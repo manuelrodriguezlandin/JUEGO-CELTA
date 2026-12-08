@@ -17,7 +17,15 @@ Todo recurso o código ajeno que entra en el repositorio se anota aquí **antes*
 
 ## Datos geográficos
 
-_Pendiente (fase "mapa real"): modelos de elevación, hidrografía y costa con licencia compatible (p. ej. IGN/CNIG, Copernicus). Cada conjunto se anotará aquí con su licencia y condiciones de atribución._
+_Ninguno integrado todavía (fase "mapa real")._ Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa antes de descargar:
+
+| Conjunto | Qué aporta | Licencia (según metadatos) | Notas |
+|---|---|---|---|
+| IGN/CNIG **MDT05** (PNOA-LiDAR, malla 5 m) | Relieve terrestre de toda Galicia | CC BY 4.0 (geoportal INSPIRE: https://inspire-geoportal.ec.europa.eu/srv/api/records/spaignMDT05) | ETRS89 UTM huso 30 extendido; descarga gratuita en el Centro de Descargas del CNIG. Candidato principal. |
+| IGN/CNIG **MDT02** (2.ª cobertura LiDAR, 2 m) | Relieve de alta resolución para zonas jugables | Sin confirmar | Verificar en el Centro de Descargas del CNIG. |
+| **Copernicus DEM GLO-30** | Relieve global 30 m (respaldo) | Licencia propia de Copernicus/WorldDEM-30, gratuita con atribución; **no es CC BY** | Exige aviso específico si se modifica. Info: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM |
+| **EMODnet Bathymetry DTM** | Fondo marino de la plataforma: necesario para reconstruir la costa de épocas con el mar más bajo | CC BY 4.0 (https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) | Atribución obligatoria; "no usar para navegación". |
+| Hidrografía (IGN, EU-Hydro u otros) | Ríos y cuencas | Pendiente de investigar | |
 
 ## Recursos gráficos y sonoros
 
