@@ -1,5 +1,6 @@
 #include "galsim/world.hpp"
 
+#include <string>
 #include <utility>
 
 namespace galsim {
@@ -31,6 +32,72 @@ std::uint64_t World::state_hash() const noexcept {
         h = hash_mix(h, system->state_hash());
     }
     return h;
+}
+
+std::vector<std::byte> World::save() const {
+    Writer out;
+    out.u32(kSaveMagic);
+    out.u32(kSaveFormatVersion);
+    out.u64(config_.seed);
+    out.i32(config_.start_year);
+    out.i64(days_elapsed_);
+    out.u32(static_cast<std::uint32_t>(systems_.size()));
+    for (const auto& system : systems_) {
+        Writer blob;
+        system->save(blob);
+        out.str(system->name());
+        out.u64(blob.bytes().size());
+        out.raw(blob.bytes());
+    }
+    return out.take();
+}
+
+bool World::load(std::span<const std::byte> data) {
+    const std::vector<std::byte> backup = save();
+    if (load_unchecked(data)) {
+        return true;
+    }
+    // Restoring our own save cannot fail; the result is ignored on purpose.
+    (void)load_unchecked(backup);
+    return false;
+}
+
+bool World::load_unchecked(std::span<const std::byte> data) {
+    Reader in(data);
+    if (in.u32() != kSaveMagic || in.u32() != kSaveFormatVersion) {
+        return false;
+    }
+    WorldConfig config;
+    config.seed = in.u64();
+    config.start_year = in.i32();
+    const std::int64_t days = in.i64();
+    const std::uint32_t count = in.u32();
+    if (!in.ok() || days < 0 || count != systems_.size()) {
+        return false;
+    }
+    // Validate the layout before touching any system.
+    std::vector<std::span<const std::byte>> blobs;
+    blobs.reserve(count);
+    for (const auto& system : systems_) {
+        const std::string name = in.str();
+        const std::uint64_t size = in.u64();
+        if (!in.ok() || name != system->name() || size > in.remaining()) {
+            return false;
+        }
+        blobs.push_back(in.raw(static_cast<std::size_t>(size)));
+    }
+    if (!in.ok() || !in.at_end()) {
+        return false;
+    }
+    config_ = config;
+    days_elapsed_ = days;
+    for (std::size_t i = 0; i < systems_.size(); ++i) {
+        Reader blob(blobs[i]);
+        if (!systems_[i]->load(blob) || !blob.ok() || !blob.at_end()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 }  // namespace galsim

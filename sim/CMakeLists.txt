@@ -4,6 +4,7 @@ add_library(galsim_core STATIC
   src/random.cpp
   src/calendar.cpp
   src/world.cpp
+  src/serialization.cpp
   src/c_api.cpp
 )
 add_library(galsim::core ALIAS galsim_core)
@@ -50,6 +51,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_random.cpp
     tests/test_calendar.cpp
     tests/test_world.cpp
+    tests/test_serialization.cpp
     tests/test_c_api.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE

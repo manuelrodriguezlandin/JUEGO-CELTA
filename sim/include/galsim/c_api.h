@@ -9,6 +9,7 @@
 #ifndef GALSIM_C_API_H
 #define GALSIM_C_API_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -34,6 +35,16 @@ void galsim_world_step_days(galsim_world* world, int64_t days);
 galsim_date galsim_world_date(const galsim_world* world);
 int64_t galsim_world_days_elapsed(const galsim_world* world);
 uint64_t galsim_world_state_hash(const galsim_world* world);
+
+/*
+ * Save game. Writes the save into `out` if `capacity` is large enough and
+ * always returns the number of bytes the save needs (0 for a NULL world).
+ * Typical use: call once with out = NULL to get the size, then again.
+ */
+size_t galsim_world_save(const galsim_world* world, uint8_t* out, size_t capacity);
+
+/* Returns 1 on success; on failure returns 0 and leaves the world unchanged. */
+int galsim_world_load(galsim_world* world, const uint8_t* data, size_t size);
 
 #ifdef __cplusplus
 }

@@ -10,12 +10,15 @@
 //  - observable: state_hash() summarises the state for reproducibility tests.
 
 #include <cstdint>
+#include <cstddef>
 #include <memory>
+#include <span>
 #include <string_view>
 #include <vector>
 
 #include "galsim/calendar.hpp"
 #include "galsim/random.hpp"
+#include "galsim/serialization.hpp"
 
 namespace galsim {
 
@@ -29,6 +32,10 @@ public:
     virtual void on_day(World& world) = 0;
     // Mixes the system's state into the world hash (for determinism tests).
     virtual std::uint64_t state_hash() const noexcept { return 0; }
+    // Save/load the system's full state. load() must return false on malformed
+    // input; the world then restores its previous state.
+    virtual void save(Writer& /*out*/) const {}
+    virtual bool load(Reader& /*in*/) { return true; }
 };
 
 struct WorldConfig {
@@ -63,7 +70,19 @@ public:
     // Stable 64-bit summary of the whole world state.
     std::uint64_t state_hash() const noexcept;
 
+    // Save game. The format is versioned and platform independent.
+    std::vector<std::byte> save() const;
+
+    // Restores a save made by a world with the same systems registered in the
+    // same order. On any error returns false and leaves the world unchanged.
+    bool load(std::span<const std::byte> data);
+
+    static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
+    static constexpr std::uint32_t kSaveFormatVersion = 1;
+
 private:
+    bool load_unchecked(std::span<const std::byte> data);
+
     WorldConfig config_;
     std::int64_t days_elapsed_ = 0;
     std::vector<std::unique_ptr<System>> systems_;

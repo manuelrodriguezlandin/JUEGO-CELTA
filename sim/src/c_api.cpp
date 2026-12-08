@@ -1,6 +1,9 @@
 #include "galsim/c_api.h"
 
+#include <cstddef>
+#include <cstring>
 #include <new>
+#include <span>
 
 #include "galsim/world.hpp"
 
@@ -41,6 +44,25 @@ int64_t galsim_world_days_elapsed(const galsim_world* world) {
 
 uint64_t galsim_world_state_hash(const galsim_world* world) {
     return world != nullptr ? world->world.state_hash() : 0;
+}
+
+size_t galsim_world_save(const galsim_world* world, uint8_t* out, size_t capacity) {
+    if (world == nullptr) {
+        return 0;
+    }
+    const std::vector<std::byte> bytes = world->world.save();
+    if (out != nullptr && capacity >= bytes.size()) {
+        std::memcpy(out, bytes.data(), bytes.size());
+    }
+    return bytes.size();
+}
+
+int galsim_world_load(galsim_world* world, const uint8_t* data, size_t size) {
+    if (world == nullptr || (data == nullptr && size != 0)) {
+        return 0;
+    }
+    const auto* bytes = reinterpret_cast<const std::byte*>(data);
+    return world->world.load(std::span<const std::byte>(bytes, size)) ? 1 : 0;
 }
 
 }  // extern "C"

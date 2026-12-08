@@ -27,5 +27,5 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Avisos como errores (`-Werror` / `/WX`). Sin `<random>` para distribuciones: usar `galsim::Rng`. Azar por entidad con `World::stream(id)`.
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
-- Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`).
+- Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).
 - Commit y push tras cada avance que funcione; `main` siempre compilando y con las pruebas pasando.

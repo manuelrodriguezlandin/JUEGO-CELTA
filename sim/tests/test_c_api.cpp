@@ -1,5 +1,7 @@
 #include <doctest.h>
 
+#include <vector>
+
 #include "galsim/c_api.h"
 #include "galsim/calendar.hpp"
 
@@ -28,4 +30,26 @@ TEST_CASE("C API tolerates null handles") {
     CHECK(galsim_world_days_elapsed(nullptr) == 0);
     CHECK(galsim_world_state_hash(nullptr) == 0);
     galsim_world_destroy(nullptr);
+}
+
+TEST_CASE("C API save and load") {
+    galsim_world* world = galsim_world_create(7, galsim::from_bce(300));
+    galsim_world_step_days(world, 500);
+
+    const size_t size = galsim_world_save(world, nullptr, 0);
+    REQUIRE(size > 0);
+    std::vector<uint8_t> buffer(size);
+    CHECK(galsim_world_save(world, buffer.data(), buffer.size()) == size);
+
+    galsim_world* copy = galsim_world_create(1, 0);
+    CHECK(galsim_world_load(copy, buffer.data(), buffer.size()) == 1);
+    CHECK(galsim_world_state_hash(copy) == galsim_world_state_hash(world));
+
+    buffer.pop_back();
+    CHECK(galsim_world_load(copy, buffer.data(), buffer.size()) == 0);
+    CHECK(galsim_world_load(copy, nullptr, 4) == 0);
+    CHECK(galsim_world_save(nullptr, nullptr, 0) == 0);
+
+    galsim_world_destroy(copy);
+    galsim_world_destroy(world);
 }
