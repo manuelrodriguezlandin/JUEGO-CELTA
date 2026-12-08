@@ -5,23 +5,27 @@ _Lo primero que lee cada sesión. Breve y al día._
 **Fase actual:** 0 · Cimientos (en curso)
 **Última actualización:** 2026-12-08
 
-## Resumen de la última sesión (2026-12-08)
+## Resumen de la última sesión (2026-12-08, sesión 1)
 
-- Creada la estructura del repositorio y de la memoria del proyecto (`docs/`, `.claude/`).
-- Decisión técnica: núcleo de simulación C++20 propio + Unreal Engine 5.8 como presentación (`docs/decisiones/0001…0003`).
-- Esqueleto del núcleo `galsim` compilando, con 18 pruebas pasando y CI en verde en Linux (GCC, Clang + detectores) y Windows (MSVC).
-- Investigación histórica inicial en marcha en `docs/historia/`.
-- Ronda 1 de preguntas al director en `docs/decisiones/pendientes.md`.
+- Estructura del repositorio y memoria del proyecto creadas (`docs/`, `.claude/`).
+- Núcleo `galsim` (C++20): azar reproducible, calendario, mundo por sistemas, **coma fija Q32.32** para que la simulación dé idéntico resultado en Linux y Windows (ADR 0005), **guardar/cargar** partidas e interfaz C para Unreal. CI en verde (GCC, Clang + detectores, MSVC) con prueba de oro entre plataformas.
+- Biblia histórica: Hierro castreño (4 documentos), conquista romana, fuentes clásicas, pueblos y onomástica. En curso: Neolítico, Calcolítico, Bronce, paleoambiente y geología.
+- Ronda 1 respondida y registrada (ADR 0004): nombre provisional *Lethes: Terra Castrexa*, solo castellano, pilares al mismo nivel, la dificultad puede suavizar el mundo y habrá aceleración del tiempo.
+- Ronda 2 (prototipo) preguntada: `docs/decisiones/pendientes.md`.
+- Entorno de nube **JUEGO-CELTA** con acceso a repositorios académicos (Dialnet, CSIC, Persée, Perseus, archive.org…).
+- **Tarea programada "Continuar proyecto Lethes"**: cada 2 h (minuto 5) reanuda esta sesión y sigue con el siguiente objetivo sin pedir permiso para lo técnico.
 
 ## Siguientes objetivos (en orden)
 
-1. **H0.2 Biblia histórica inicial** — ver criterios abajo.
-2. **H0.4 Rondas 1 y 2 respondidas** y pasadas al registro de decisiones.
-3. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
+1. **H0.2 Biblia histórica inicial**: integrar los documentos en curso (01–03, paleoambiente, zonas y geología), escribir `cronologia.md`, pasar el `revisor-historico` y cerrar marcas [SIN VERIFICAR] con las fuentes ya accesibles.
+2. **Infraestructura sin dependencias de diseño**: `data/fuentes.json` y `data/epocas.json`; registro de sucesos y generador de informes HTML (base de H1.7).
+3. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
+4. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
 
 ## Bloqueos
 
-- Respuestas del director a la ronda 1 (`docs/decisiones/pendientes.md`).
+- Ronda 2 del director (castro base, año de inicio, vecinos, tareas por sexo y edad, nombre): `docs/decisiones/pendientes.md`. No bloquea 1 y 2.
+- H0.6: especificaciones del PC del director (`docs/tareas-pc.md` §1).
 
 ---
 
@@ -36,7 +40,7 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | H0.1 Estructura y memoria | Existen todos los archivos de `<memoria>` de `CLAUDE.md`; `vision.md` es copia literal | ✅ |
 | H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | 🔄 |
 | H0.3 Decisión técnica y núcleo | ADR registrados; núcleo compila sin avisos y pasa las pruebas en Linux y Windows (CI verde) | ✅ |
-| H0.4 Entrevistas con el director | Rondas 1 (pilares, nombre, idiomas) y 2 (prototipo) respondidas y en `docs/decisiones/` | ⏳ |
+| H0.4 Entrevistas con el director | Rondas 1 (pilares, nombre, idiomas) y 2 (prototipo) respondidas y en `docs/decisiones/` | 🔄 ronda 1 ✅ |
 | H0.5 Hoja de ruta aprobada | El director da el visto bueno a esta hoja de ruta (o la ajusta) | ⏳ |
 | H0.6 Hardware del PC | Especificaciones del PC anotadas y valoradas frente a UE 5.8 (`docs/tareas-pc.md` §1) | ⏳ |
 
