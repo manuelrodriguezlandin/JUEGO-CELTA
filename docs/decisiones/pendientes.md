@@ -1,51 +1,55 @@
 # Decisiones pendientes del director
 
-Preguntas de diseño abiertas. Cada una tiene contexto, opciones con pros y contras y la recomendación del estudio (★). El director puede responder rápido, por ejemplo: "1a, 2a, 3b, 4a, 5a". Cuando responda, la decisión pasa a `docs/decisiones/` y se borra de aquí.
+Preguntas de diseño abiertas. Cada una tiene contexto, opciones con pros y contras y la recomendación del estudio (★). El director puede responder rápido, por ejemplo: "1a, 2a, 3a, 4a, 5a". Cuando responda, la decisión pasa a `docs/decisiones/` y se borra de aquí.
+
+_Ronda 1 respondida el 2026-12-08 → [0004](0004-ronda-1-pilares-realismo-idiomas-multijugador.md)._
 
 ---
 
-## Ronda 1 · Pilares, nombre e idiomas (planteada el 2026-12-08)
+## Ronda 2 · Primer prototipo "vida en el castro" (planteada el 2026-12-08)
 
-### 1. ¿Qué pilar es el corazón del juego, el que manda cuando hay que elegir o recortar?
+Base: `docs/historia/04-hierro-castreno/`. Ojo: casi no hay esqueletos de la Edad del Hierro gallega (suelos ácidos), así que la demografía se reconstruye por analogía con la demografía antigua: esperanza de vida al nacer de unos 25 años, alrededor de un 30 % de muertes en el primer año y unos 5 hijos por mujer para que la población se mantenga.
 
-Contexto: la visión tiene cuatro grandes pilares: **personas vivas** (cada una con vida propia), **rigor histórico**, **Galicia real** (territorio 1:1 y entorno de cada época) y **estrategia de supervivencia** (economía, política y guerra frente a vecinos y Roma). Todos se mantienen; la pregunta es cuál gana cuando el tiempo de desarrollo, el rendimiento o la jugabilidad obliguen a priorizar. El rigor histórico se garantiza en cualquier caso como regla (etiquetas de certeza, códice): lo que se decide aquí es dónde se invierte primero y qué no se recorta nunca.
+### 1. ¿Sobre qué castro construimos el prototipo?
 
-- **a) Personas vivas ★** — Pros: es lo que distingue al juego de Age of Empires o Total War y es justo lo que construye la Fase 1; si las personas son creíbles, la estrategia y la historia salen de ellas. Contras: es lo más caro en cálculo; obliga a ser exigentes con el rendimiento.
-- **b) Rigor histórico** — Pros: identidad muy clara ("el juego más fiel a la Galicia prerromana"). Contras: lo que no está documentado (que es mucho) quedaría pobre o fuera, y la jugabilidad podría resentirse.
-- **c) Estrategia de supervivencia** — Pros: más cercano al género clásico, más fácil de equilibrar y de entender para el público. Contras: las personas tienden a convertirse en "unidades" y se pierde lo diferencial.
+- **a) Castrolandín (Cuntis, Pontevedra) como base, sobre su terreno real ★** — castro pequeño del interior, a 1 km de Cuntis, habitado desde el s. IV a. C. hasta época romana; se excava y musealiza desde el año 2000 y unas 100 personas según la prensa que cita a sus excavadores (dato aún por cotejar). Pros: su tamaño encaja con el prototipo, la economía es la central de la época (cereal, ganado, bellota) y su relieve real servirá para la parte en Unreal. Contras: sin mar, así que sin pesca ni marisqueo en el prototipo.
+- **b) Baroña (Porto do Son, A Coruña)** — castro costero en una península con doble muralla. Pros: muy espectacular y con economía marina. Contras: su cronología está en revisión y la economía marina añade sistemas al primer prototipo.
+- **c) Un castro genérico inventado** — Pros: libertad total. Contras: menos autenticidad y sin terreno real.
 
-### 2. Cuando el realismo vuelva el juego lento o pesado, ¿qué hacemos?
+### 2. ¿En qué año empieza el prototipo?
 
-Ejemplos: caminar dos días hasta otro castro, esperar meses a la cosecha, que una herida se infecte y alguien importante muera.
+- **a) Hacia el 300 a. C. (Hierro II pleno) ★** — ya hay molino giratorio y herramientas de hierro, y llega comercio púnico; Roma aún no está en el horizonte. Pros: la época mejor documentada de la vida castreña; 50–100 años simulados no tropiezan con Roma. Contras: ninguno importante.
+- **b) Hacia el 150 a. C.** — Pros: tensión previa a Décimo Junio Bruto. Contras: Roma aparecería antes de tener los sistemas de guerra y diplomacia.
+- **c) Hacia el 500 a. C. (Hierro I)** — Pros: castros jóvenes, más cambio. Contras: menos datos; casas aún de materiales perecederos en muchos sitios.
 
-- **a) Reglas del mundo siempre realistas; la comodidad va en la interfaz ★** — acelerar el tiempo, delegar órdenes, automatizar rutinas, avisos y resúmenes. La dificultad cambia las ayudas al jugador (información, avisos, margen), no las leyes del mundo. Pros: coherente con el "hiperrealismo" de la visión; el mundo siempre es creíble. Contras: exige una interfaz muy trabajada.
-- **b) Realismo por defecto, pero la dificultad puede suavizar el mundo** (menos mortalidad, mejores cosechas en "fácil"). Pros: más accesible. Contras: en fácil la demografía y la economía dejan de ser históricas.
-- **c) Abstraer lo tedioso** (viajes instantáneos, cosechas más rápidas). Pros: ritmo ágil. Contras: rompe la simulación y la coherencia del mundo vivo.
+### 3. ¿Qué hacemos con los castros vecinos?
 
-### 3. Nombre provisional del proyecto
+Con 100–150 personas no hay parejas suficientes sin buscarlas fuera: las comunidades pequeñas casan con sus vecinos (exogamia).
 
-Solo para hablar del proyecto y nombrar carpetas; el definitivo se decidirá más adelante.
+- **a) Nuestro castro persona a persona y los vecinos simplificados ★** — los vecinos existen como comunidades resumidas que intercambian parejas, regalos y bienes, y pueden tener disputas, pero sin simular a cada persona. Pros: realista y abarcable; prepara la simulación por niveles de detalle. Contras: los vecinos son menos "vivos" de momento.
+- **b) Solo nuestro castro, cerrado** — Pros: lo más sencillo. Contras: poco realista; problemas de consanguinidad a las pocas generaciones.
+- **c) Varios castros, todos persona a persona** — Pros: lo más rico. Contras: multiplica el trabajo y el cálculo antes de validar lo básico.
 
-- **a) *Gallaecia* ★** — Pros: reconocible dentro y fuera de España; abarca todo el territorio. Contras: es el nombre que dio Roma (a partir del pueblo de los *callaeci*), así que es un nombre "del final" de la historia; se explicaría en el códice.
-- **b) *Castrexo*** — Pros: evoca la cultura castreña y suena propio. Contras: solo encaja con la Edad del Hierro, no con el Neolítico ni el Bronce.
-- **c) *Lethes*** — el "río del olvido" (el Limia) que cruzó Décimo Junio Bruto. Pros: evocador y con historia (memoria, olvido, Roma). Contras: críptico sin contexto.
+### 4. Reparto de tareas por sexo y edad
 
-### 4. Idiomas del juego (textos, interfaz y códice)
+Las fuentes clásicas dicen que las mujeres trabajaban el campo (Estrabón, sobre pueblos del norte en general); la etnografía y la arqueología sugieren tendencias (telar, cerámica doméstica, ganado, metalurgia, guerra), pero nada es seguro para los castros.
 
-Sea cual sea la respuesta, el código se prepara desde el principio para traducirse; la pregunta es qué idiomas mantenemos vivos desde ya.
+- **a) Tendencias, no reglas ★** — cada tarea tiene una tendencia por sexo y edad según las fuentes (con su certeza en el códice), pero cualquiera puede hacerla; salirse de la costumbre tiene un coste de opinión social, no una prohibición. Pros: realista, flexible y honesto con la incertidumbre. Contras: más complejo de equilibrar.
+- **b) Roles fijos por sexo y edad** — Pros: sencillo y "de época". Contras: presenta como hecho algo que no se conoce bien.
+- **c) Sin diferencias** — Pros: máxima libertad. Contras: anacrónico; desaprovecha lo que sí se sabe.
 
-- **a) Castellano, gallego e inglés desde el principio ★** — Pros: el gallego es coherente con el territorio y el público natural; el inglés abre el mercado internacional; mantener tres idiomas desde el inicio es barato y rehacerlo al final es caro. Contras: cada texto nuevo hay que escribirlo tres veces (se puede automatizar el borrador y revisar).
-- **b) Solo castellano ahora; el resto en la fase de localización.** Pros: más rápido al principio. Contras: al final suele aflorar texto "incrustado" difícil de traducir.
-- **c) Castellano e inglés.** Pros: cubre el mercado grande. Contras: deja fuera el gallego.
+### 5. Nombre provisional (mezcla de *Castrexo* y *Lethes*)
 
-### 5. ¿Un jugador o también multijugador?
-
-- **a) Solo un jugador ★** — Pros: encaja con la visión (dirigir una comunidad y saltar a una persona, controlar la velocidad del tiempo); permite simular más personas y con más detalle. Contras: renuncia a partidas compartidas.
-- **b) Un jugador ahora, con multijugador cooperativo como objetivo futuro** — Pros: deja la puerta abierta. Contras: condiciona la técnica desde ya (cálculos idénticos al bit en todos los PC, sin decimales en la lógica) y el control del tiempo se complica.
-- **c) Multijugador desde el principio** — Pros: atractivo comercial. Contras: multiplica el trabajo y choca con la velocidad del tiempo y el cambio a individuo.
+- **a) *Lethes: Terra Castrexa* ★** — *Lethes* (el río del olvido) vale para todas las épocas, porque es la historia "olvidada" que el juego rescata; *Terra Castrexa* ancla la identidad. Suena bien también fuera de Galicia.
+- **b) *Castrexo: Alén do Lethes*** ("más allá del Lethes") — más identitario, pero el título principal remite solo a la Edad del Hierro.
+- **c) *Alén do Lethes*** — muy evocador (lo que Roma encontró al cruzar el río), pero se pierde "castrexo".
 
 ---
 
-## Ronda 2 · Primer prototipo "vida en el castro" (en preparación)
+## Para rondas siguientes (anotado, aún sin plantear)
 
-Se plantea cuando la investigación inicial de la Edad del Hierro esté en `docs/historia/04-hierro-castreno/`.
+- Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
+- Sacrificios y ritos violentos que citan las fuentes clásicas: recomendación del estudio, solo en el códice, con su grado de certeza.
+- Nombres de personas en el Neolítico y el Bronce, épocas de las que no se conoce ningún nombre (propuesta en `docs/historia/pueblos-y-onomastica.md` §4.5).
+- Resistencia frente a Roma: históricamente ninguna comunidad del Noroeste conservó la independencia armada después del 19 a. C.; sobrevivir sería posible (pactos, sumisión, integración), pero una independencia duradera sería licencia creativa documentada en el códice.
+- Orden de las fases posteriores a la 1.

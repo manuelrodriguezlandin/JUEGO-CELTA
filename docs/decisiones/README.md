@@ -10,3 +10,5 @@ Cada decisión importante tiene su archivo (`NNNN-titulo.md`) con contexto, deci
 | [0001](0001-arquitectura-nucleo-y-motor.md) | Núcleo de simulación C++ propio + Unreal Engine 5.8 como presentación | Técnica | 2026-12-08 | Aceptada |
 | [0002](0002-herramientas-pruebas-y-ci.md) | C++20, CMake, doctest, generador aleatorio propio e integración continua | Técnica | 2026-12-08 | Aceptada |
 | [0003](0003-datos-y-calendario.md) | Datos en JSON con fuentes obligatorias; calendario interno | Técnica | 2026-12-08 | Aceptada |
+| [0004](0004-ronda-1-pilares-realismo-idiomas-multijugador.md) | Ronda 1: pilares con igual peso, realismo con dificultad que suaviza y aceleración del tiempo, castellano primero, un jugador (cooperativo futuro) | Diseño | 2026-12-08 | Aceptada |
+| [0005](0005-determinismo-estricto.md) | Determinismo estricto entre plataformas: lógica en coma fija y prueba de oro en CI | Técnica | 2026-12-08 | Aceptada |
