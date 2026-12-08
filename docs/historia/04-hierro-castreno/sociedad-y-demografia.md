@@ -10,7 +10,7 @@
 - El grado de desigualdad es uno de los grandes debates: unos autores ven sociedades **segmentarias e igualitarias** que frenan activamente la concentración de poder (Currás y Sastre); otros, un camino hacia la **jerarquía**, sobre todo en el sur desde el s. IV a. C. y con más fuerza en los ss. II–I a. C. (González-Ruibal).
 - Las inscripciones de época romana nombran comunidades locales con el signo **Ↄ**, que hoy la mayoría lee como *castellum*, y unidades mayores (*populi*, *civitates*) que Roma organizó en *conventus*.
 - Las fuentes clásicas atribuyen a las mujeres el trabajo agrícola y hablan de una "**ginecocracia**" entre los cántabros; son miradas romanas de la "barbarie" y no se pueden trasladar sin más a los castros gallegos.
-- **Demografía:** casi no hay esqueletos de la Edad del Hierro (suelos ácidos y ritos funerarios que no dejan huella), así que los parámetros vitales se reconstruyen por analogía con la demografía antigua: esperanza de vida al nacer de unos 25 años, alrededor de un 30 % de muertes en el primer año y unos 5 hijos por mujer para mantener la población estable.
+- **Demografía:** casi no hay esqueletos de la Edad del Hierro (suelos ácidos y ritos funerarios que no dejan huella), así que los parámetros vitales se reconstruyen por analogía con la demografía antigua: esperanza de vida al nacer de unos 25 años, alrededor de un 30 % de muertes en el primer año y unos 6 hijos por mujer, con crisis periódicas (hambre, epidemias, violencia) que frenan el crecimiento a largo plazo.
 - Un castro pequeño o medio albergaría de unas decenas a unos pocos centenares de personas; los *oppida* meridionales de 10–25 ha, de mil a varios miles según estimaciones que aún no tienen base académica firme.
 
 ## Parámetros para la simulación
@@ -27,12 +27,12 @@
 | Esperanza de vida a los 15 años (e15) | 33 años más (muerte media hacia los 48) | 30–36 | [RECONSTRUCCIÓN] | Cálculo propio con la tabla de mortalidad simplificada de abajo, coherente con el nivel 3 del modelo Oeste. |
 | Mortalidad en el primer año | 300 ‰ | 250–330 ‰ | [RECONSTRUCCIÓN] | Se estima que sobrevivía al primer año entre dos tercios y tres cuartos de los nacidos (síntesis sobre Frier y Scheidel). |
 | Muertos antes de los 5 años | 45 % | 40–50 % | [RECONSTRUCCIÓN] | Cálculo propio coherente con e0 ≈ 25. |
-| Edad al primer matrimonio, mujeres | 17 | 15–20 | [RECONSTRUCCIÓN] | Analogía romana: "modelo mediterráneo" de unos 18 años (Shaw 1987; Saller 1987). Sin dato local. |
+| Edad al primer matrimonio, mujeres | 18 | 15–21 | [RECONSTRUCCIÓN] | Analogía romana: "modelo mediterráneo" de unos 18 años (Shaw 1987; Saller 1987). Sin dato local. Antes 17; ajustado por coherencia (ver *Comprobación de coherencia*). |
 | Edad al primer matrimonio, hombres | 22 | 18–28 | [RECONSTRUCCIÓN] | Modelo romano, unos 28 años (Saller 1987), probablemente más alto que en una sociedad campesina sin servicio militar; dejar como parámetro. |
-| Edad media al primer hijo | 19 | 17–22 | [RECONSTRUCCIÓN] | Se deriva de lo anterior. |
-| Intervalo entre nacimientos (si el hijo anterior sobrevive) | 30 meses | 24–36 | [RECONSTRUCCIÓN] | Fecundidad natural con lactancia prolongada (Bongaarts y Potter; base de unos 18,5 meses + infertilidad posparto, UNU). |
-| Intervalo si el hijo anterior muere lactante | 20 meses | 15–24 | [RECONSTRUCCIÓN] | Al cortarse la lactancia se acorta la infertilidad posparto (mismo principio). |
-| Hijos nacidos vivos por mujer que vive hasta los 50 | 5,2 | 4,5–6,5 | [RECONSTRUCCIÓN] | Cálculo de reemplazo: con e0 ≈ 25 hacen falta unos 5,2 para población estable. Rango observado en poblaciones de fecundidad natural: desde 4,3 (gainj de Nueva Guinea) hacia arriba. |
+| Edad media al primer hijo | 19,5 | 17–23 | [RECONSTRUCCIÓN] | Se deriva de lo anterior. |
+| Intervalo entre nacimientos (si el hijo anterior sobrevive) | 42 meses | 32–48 | [RECONSTRUCCIÓN] | Fecundidad natural con lactancia prolongada de 2–3 años (Bongaarts y Potter; base de unos 18,5 meses + infertilidad posparto, UNU). Antes 30; con 30 meses salían unos 9 hijos por mujer (ver *Comprobación de coherencia*). |
+| Intervalo si el hijo anterior muere lactante | 30 meses | 22–36 | [RECONSTRUCCIÓN] | Al cortarse la lactancia se acorta la infertilidad posparto (mismo principio). |
+| Hijos nacidos vivos por mujer que vive hasta los 50 | 6,3 | 5,5–7 | [RECONSTRUCCIÓN] | Con e0 ≈ 25 el reemplazo exacto está en unos 5,3; el valor propuesto (6,3) deja un crecimiento de fondo de ≈ +0,4 % anual que compensan las crisis (ver *Comprobación de coherencia*). Antes 5,2. Rango observado en poblaciones de fecundidad natural: desde 4,3 (gainj de Nueva Guinea) hacia arriba. |
 | Fin de la fecundidad | caída desde los 35, casi nula a los 45 | 40–49 | [RECONSTRUCCIÓN] | Biología humana general. |
 | Muerte materna por parto | 1 % | 0,5–1,5 % | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | Analogía preindustrial europea; cifra no comprobada en esta sesión. |
 | Razón de sexos al nacer | 105 niños por 100 niñas | — | [CONSENSO] | Biología humana. |
@@ -53,6 +53,25 @@ Probabilidad anual de morir por edad, calibrada por nosotros para dar e0 ≈ 25 
 | 65 + | 0,12–0,15 | muy pocos pasan de 80 |
 
 Antes de usarla en el juego conviene recalcularla con las tablas originales de Coale-Demeny (nivel 3–5 del modelo Oeste) y añadir mortalidad de crisis (hambre, epidemias, guerra) aparte de la de fondo **[RECONSTRUCCIÓN]**.
+
+### Comprobación de coherencia (8-12-2026)
+
+Cálculo reproducible con `python3 tools/demografia.py` (tabla de vida, fecundidad por simulación de 20 000 historias reproductivas con viudedad, esterilidad que aumenta con la edad y 1 % de muerte por parto, y tasa de crecimiento de Lotka).
+
+- **La tabla de mortalidad es coherente** con lo que dice: e0 = 24,8 años, e15 = 33,1 años más, y 70 / 55 / 49 / 26 supervivientes de cada 100 a 1, 5, 15 y 50 años.
+- **Los parámetros de fecundidad de la primera versión no lo eran.** Emparejamiento a los 17 e intervalos de 30 meses (20 si muere el lactante) no dan 5,2 hijos por mujer, sino **unos 9**: la población crecería un 1,75 % anual y se duplicaría cada 40 años, frente al crecimiento casi nulo que se propone. Cada cifra era defendible por separado; lo incompatible era su combinación.
+- **Referencias de fecundidad natural:** los cazadores-recolectores !Kung tienen solo unos 4,7 hijos por mujer (Howell 1979, *Demography of the Dobe !Kung*; cifra comprobada en literatura secundaria) **[CONSENSO]**; con la agricultura la fecundidad sube, en unos 2 nacimientos por mujer según la estimación de Bocquet-Appel (2011, *Science* 333: 560–561) a partir del aumento de esqueletos infantiles en las necrópolis **[DEBATIDO]** (el método depende de cómo se fecha el inicio local del Neolítico). Una comunidad agrícola castreña encaja mejor con 6–7 hijos que con 5 **[RECONSTRUCCIÓN]**.
+- **Porcentaje de mujeres estériles por edad** usado en el cálculo (3 % a los 20, 6 % a los 25, 10 % a los 30, 16 % a los 35, 31 % a los 40, 62 % a los 45): se atribuye a Menken, Trussell y Larsen (1986, *Science* 233: 1389–1394), que lo dan como cota superior a partir de poblaciones históricas; las cifras exactas están **[SIN VERIFICAR]**. Afinarlas cambia poco el resultado: lo que más pesa es el intervalo entre nacimientos.
+
+**Sensibilidad** (sin crisis; hijos por mujer que llega a los 50 y crecimiento anual):
+
+| Emparejamiento \ intervalo | 30 meses | 36 meses | 42 meses | 48 meses |
+|---|---|---|---|---|
+| 17 años | 9,2 · +1,75 % | 7,5 · +1,10 % | 6,5 · +0,56 % | 5,7 · +0,13 % |
+| 19 años | 8,5 · +1,34 % | 7,0 · +0,72 % | 6,0 · +0,23 % | 5,3 · −0,19 % |
+| 21 años | 7,8 · +0,94 % | 6,4 · +0,34 % | 5,5 · −0,14 % | 4,9 · −0,50 % |
+
+**Conjunto coherente adoptado** **[RECONSTRUCCIÓN]**: emparejamiento de la mujer hacia los 18 años (15–21), intervalos de 42 meses si el hijo sobrevive y 30 si muere lactante (lactancia de 2–3 años), lo que da **6,3 hijos por mujer** y un crecimiento de fondo de **+0,44 % anual** (se duplicaría en unos 160 años). Como en las poblaciones preindustriales, ese excedente lo absorben las **crisis** (malas cosechas, epidemias, violencia), de modo que a largo plazo el crecimiento medio queda cerca de cero. Consecuencia para el motor: la mortalidad de crisis no es un adorno, sino parte necesaria del equilibrio demográfico; su frecuencia y gravedad se documentarán aparte y su tratamiento en el juego se consultará con el director.
 
 ## 1. Escalas de la organización social
 
@@ -131,9 +150,9 @@ Antes de usarla en el juego conviene recalcularla con las tablas originales de C
 
 ### 4.3 Fecundidad y equilibrio de la población
 
-- **[RECONSTRUCCIÓN]** Con la tabla de mortalidad propuesta, solo un 39 % de las niñas llega a la edad media de tener hijos (unos 28 años). Para que la población no disminuya, cada mujer que vive todo su periodo fértil debe tener unos **5,2 hijos nacidos vivos**. Con e0 = 30 bastarían unos 4,4.
+- **[RECONSTRUCCIÓN]** Con la tabla de mortalidad propuesta, solo un 39 % de las niñas llega a la edad media de tener hijos (unos 28 años). Para que la población no disminuya, cada mujer que vive todo su periodo fértil debe tener unos **5,3 hijos nacidos vivos** (reemplazo exacto, sin contar crisis). Con e0 = 30 bastarían unos 4,4.
 - **[RECONSTRUCCIÓN]** Los intervalos entre nacimientos de 24–36 meses son propios de la fecundidad natural con lactancia larga, que alarga la infertilidad posparto (Bongaarts y Potter: la duración de la lactancia explica gran parte de esa infertilidad; texto de la UNU: unos 18,5 meses de intervalo base más la duración del periodo posparto). Existen poblaciones de fecundidad natural con valores bajos, como los gainj de Nueva Guinea (4,3 hijos por mujer).
-- **[RECONSTRUCCIÓN]** **Aviso para el diseño:** si la simulación usa intervalos de 30 meses, matrimonio a los 17 años y fecundidad hasta los 45, saldrán 7–8 hijos por mujer y la población crecerá demasiado. Para cuadrar con la demografía documentada hay que modelar también la **viudedad**, la **esterilidad creciente con la edad**, los **abortos espontáneos** (de un 10 % a un 20 % de los embarazos, cifra [SIN VERIFICAR]) y la muerte materna.
+- **[RECONSTRUCCIÓN]** **Aviso para el diseño** (resuelto en *Comprobación de coherencia*, arriba: con 30 meses y emparejamiento a los 17 salen unos 9 hijos, no 7–8): si la simulación usa intervalos de 30 meses, matrimonio a los 17 años y fecundidad hasta los 45, saldrán 7–8 hijos por mujer y la población crecerá demasiado. Para cuadrar con la demografía documentada hay que modelar también la **viudedad**, la **esterilidad creciente con la edad**, los **abortos espontáneos** (de un 10 % a un 20 % de los embarazos, cifra [SIN VERIFICAR]) y la muerte materna.
 
 ### 4.4 Enfermedad y paleopatología
 

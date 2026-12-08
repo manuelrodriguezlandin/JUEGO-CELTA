@@ -8,7 +8,7 @@ _Ronda 1 respondida el 2026-12-08 → [0004](0004-ronda-1-pilares-realismo-idiom
 
 ## Ronda 2 · Primer prototipo "vida en el castro" (planteada el 2026-12-08)
 
-Base: `docs/historia/04-hierro-castreno/`. Ojo: casi no hay esqueletos de la Edad del Hierro gallega (suelos ácidos), así que la demografía se reconstruye por analogía con la demografía antigua: esperanza de vida al nacer de unos 25 años, alrededor de un 30 % de muertes en el primer año y unos 5 hijos por mujer para que la población se mantenga.
+Base: `docs/historia/04-hierro-castreno/`. Ojo: casi no hay esqueletos de la Edad del Hierro gallega (suelos ácidos), así que la demografía se reconstruye por analogía con la demografía antigua: esperanza de vida al nacer de unos 25 años, alrededor de un 30 % de muertes en el primer año y unos 6 hijos por mujer, con crisis (hambre, epidemias) que frenan el crecimiento a largo plazo.
 
 ### 1. ¿Sobre qué castro construimos el prototipo?
 
@@ -53,3 +53,4 @@ Las fuentes clásicas dicen que las mujeres trabajaban el campo (Estrabón, sobr
 - Nombres de personas en el Neolítico y el Bronce, épocas de las que no se conoce ningún nombre (propuesta en `docs/historia/pueblos-y-onomastica.md` §4.5).
 - Resistencia frente a Roma: históricamente ninguna comunidad del Noroeste conservó la independencia armada después del 19 a. C.; sobrevivir sería posible (pactos, sumisión, integración), pero una independencia duradera sería licencia creativa documentada en el códice.
 - Orden de las fases posteriores a la 1.
+- Crisis demográficas (hambre, epidemias, violencia): con los parámetros coherentes de la biblia, la población crece de fondo un +0,4 % anual y son las crisis las que la mantienen estable a largo plazo (`docs/historia/04-hierro-castreno/sociedad-y-demografia.md`, *Comprobación de coherencia*). Plantear en la ronda de diseño de personas (H1.1): frecuencia y gravedad, si el jugador puede mitigarlas y cómo las suaviza la dificultad.

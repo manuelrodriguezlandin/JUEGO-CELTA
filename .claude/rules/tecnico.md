@@ -7,6 +7,7 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug   #
 cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize  # con detectores ASan/UBSan
 ./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50                  # simulación sin gráficos
 python3 tools/validar_datos.py                                                 # validar data/
+python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 ```
 En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset windows`, `ctest --preset windows`.
 
