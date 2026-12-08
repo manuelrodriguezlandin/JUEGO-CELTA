@@ -1,0 +1,209 @@
+# Edad del Hierro del Noroeste · Guerra, creencias y comercio
+
+> **Ámbito:** cultura castreña, c. s. IX a. C. – s. I d. C. Fases: **Hierro I** (c. ss. IX–V a. C.), **Hierro II** (c. ss. IV–II a. C.), **fase final o galaico-romana** (finales del s. II a. C. – s. I d. C.). La conquista romana se trata en `../05-conquista-romana.md`, y los etnónimos y nombres en `../pueblos-y-onomastica.md`.
+>
+> **Nota de verificación (8-12-2026):** la red del entorno bloqueaba la lectura directa de páginas web; las fuentes se comprobaron con el buscador. Lo no cotejado lleva **[SIN VERIFICAR]** (`../README.md`).
+>
+> **Contenido:** los sacrificios y la violencia que citan las fuentes se exponen con su grado de certeza y sin recrearse en ellos, según `CLAUDE.md`.
+
+## Resumen
+
+- **Guerra:** el armamento típico de Hierro II y la fase final es el **puñal de antenas** (con tipos regionales como Cariño y Vilalba), la **lanza o jabalina** y el escudo pequeño redondo (***caetra***) que llevan las **estatuas de guerreros galaicos**, cuya datación se discute. La guerra más probable es la de **incursiones y robo de ganado** entre comunidades, no grandes batallas, hasta la llegada de Roma.
+- **Creencias:** Estrabón dice que "algunos" afirman que los galaicos **no tienen dioses** y que los montañeses sacrifican a "Ares" machos cabríos, **prisioneros** y caballos. La epigrafía de época romana, en cambio, documenta muchas **divinidades indígenas** (Bandua, Cosus, Nabia, Reue, Lugus…), de carácter discutido. Los enterramientos son casi **invisibles**. Las **saunas** tendrían una función ritual.
+- **"Celtas":** que la cultura castreña sea "celta" es un **debate abierto**. Hay nombres y teónimos de aspecto céltico y las fuentes hablan de *Celtici* en la costa, pero la arqueología muestra una evolución local desde el Bronce Final y el celtismo fue además una bandera ideológica desde el s. XIX.
+- **Comercio:** hubo un comercio **púnico-gaditano** intenso desde el s. V a. C. (al menos unos cincuenta castros con material púnico) y contactos atlánticos. Estrabón habla del **estaño** y de las islas **Casitérides**, cuya identificación se discute. Dentro del Noroeste circulaban metales, sal, moluscos y ganado, sin moneda propia.
+
+## Parámetros para la simulación
+
+| Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
+|---|---|---|---|---|
+| Hombres en edad de combatir (15–45 años) | ≈ 22 % de la población | 18–25 % | [RECONSTRUCCIÓN] | Cálculo con la tabla de mortalidad de `sociedad-y-demografia.md`. |
+| Combatientes de un castro de 150 personas | ≈ 30 | 20–40 | [RECONSTRUCCIÓN] | Ídem. |
+| Tamaño de una partida de incursión | 10–20 | 5–40 | [RECONSTRUCCIÓN] | Analogía con sociedades segmentarias de pastores y agricultores; sin dato local. |
+| Objetivo típico de una incursión | ganado (vacuno) | también grano, metales y cautivos | [RECONSTRUCCIÓN] apoyada en fuentes | Justino 44, 3, 7 (los hombres se dedican "a las armas y a la rapiña"). |
+| Arma principal (Hierro II – final) | lanza o jabalina + puñal de antenas + *caetra* | — | [CONSENSO] en la iconografía; [DEBATIDO] en la cronología | Estatuas de guerreros; Museo Arqueolóxico de Ourense (puñales). |
+| Hierro en las armas | raro antes del s. V a. C.; general desde el s. IV a. C. | — | [CONSENSO] (región cantábrica) | Kobie, Anejo 13. |
+| Castros con importaciones púnicas | ≥ 50 (Galicia, norte de Portugal, Asturias) | — | [CONSENSO] | González-Ruibal (2004b). |
+| Cronología del comercio púnico | ss. V–II a. C. (máximo en los ss. IV–III) | — | [CONSENSO] en lo general | González-Ruibal (2004a, 2004b); Sáez Romero (Gadir). |
+| Temporada de navegación de largo recorrido | abril–octubre | — | [RECONSTRUCCIÓN] | Navegación antigua en el Atlántico; sin dato local. |
+| Moneda indígena | no existe | — | [CONSENSO] [referencia concreta SIN VERIFICAR] | Intercambio por trueque, regalo y valor en ganado o metal. |
+
+## 1. Armamento
+
+### 1.1 Por fases
+
+- **[CONSENSO]** **Bronce Final (antecedente):** en Galicia hay espadas y puntas de lanza de bronce, a menudo hallazgos casuales (BSAA 1985). Ver `../03-bronce.md`.
+- **[CONSENSO]** **Hierro I:** predominio del bronce; el hierro es escaso y llega por intercambio (región cantábrica, Kobie, Anejo 13).
+- **[CONSENSO]** **Hierro II y fase final:**
+  - Los **puñales de antenas** son característicos del Noroeste, con tipos propios como **Cariño** y **Vilalba**.
+  - El Museo Arqueolóxico de Ourense propone que el tipo deriva de modelos del occidente francés y de los puñales hallstátticos del Noroeste, con desarrollos paralelos.
+  - La evolución peninsular de estas armas la estudió E. Cuadrado.
+- **[SIN VERIFICAR]** Estrabón (III 3, 6) describe el armamento de los **lusitanos**: escudo pequeño cóncavo colgado con correas, puñal o cuchillo, corazas de lino, cascos y jabalinas. Se suele extender a los pueblos del norte, pero no se ha cotejado la traducción en esta sesión.
+- **[SIN VERIFICAR]** **Honda**: uso probable como arma de caza y de guerra (glandes de piedra o plomo), sin referencia comprobada para el Noroeste.
+
+### 1.2 Las estatuas de guerreros galaicos
+
+- **[CONSENSO]** Hay estatuas de piedra de **guerreros** con *caetra*, puñal o espada corta, **torques** al cuello y brazaletes, sobre todo del área entre el Miño y el Duero y del sur de Galicia.
+- **[DEBATIDO]** **Cronología**, que sigue abierta por la falta de contexto arqueológico:
+  - Schattner las situó entre los ss. IV–III y II a. C., y después dejó abierta una fecha aún anterior.
+  - Guggisberg propone entre los ss. V–IV y II–I a. C., con poco apoyo en contextos arqueológicos.
+  - La tradición, desde Hübner (con el apoyo de Martins Sarmento), las sitúa en torno al cambio de era, ya con influencia romana.
+  - Calo Lourido señala que no hay hitos intermedios con los que trazar una secuencia evolutiva.
+- **[DEBATIDO]** **Significado:** antepasados heroizados, "príncipes" o jefes locales, protectores colocados en las entradas de los castros, o una expresión de élites guerreras en la fase final (ver el debate sobre la jerarquía en `sociedad-y-demografia.md`).
+
+## 2. Tipo de guerra
+
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Justino (44, 3, 7): en Gallaecia los hombres "se dedican a las armas y a la rapiña". Es un tópico romano de la barbarie, pero coherente con una guerra de **incursiones**.
+- **[RECONSTRUCCIÓN]** Guerra **endémica de baja intensidad** entre comunidades:
+  - robo de ganado, venganzas entre linajes, captura de personas y defensa del territorio;
+  - pactos, rescates y compensaciones para cerrar los conflictos;
+  - los grandes ejércitos aparecen con las guerras contra Roma.
+- **[DEBATIDO]** Las murallas y fosos se leen como prueba de inseguridad o como monumentos de identidad comunitaria (ver `arquitectura-y-yacimientos.md`).
+- **[SIN VERIFICAR]** Niveles de destrucción violenta o restos de combates en castros gallegos prerromanos: no se han encontrado referencias en esta sesión.
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Estrabón (III 4, 17) cuenta que en las guerras cántabras algunas madres mataron a sus hijos antes de dejarlos caer en cautividad. Se refiere a un contexto concreto de conquista, se usa como tópico de ferocidad y **no debe generalizarse**.
+- **Roma:** la campaña de Décimo Junio Bruto (138–137 a. C.), la expedición de César a *Brigantium* (61 a. C.) y las guerras cántabras (29–19 a. C.) están en `../05-conquista-romana.md`.
+
+## 3. Creencias y religión
+
+### 3.1 Lo que dicen las fuentes clásicas
+
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7): los montañeses sacrifican a **Ares** (nombre griego que da a un dios indígena desconocido) un **macho cabrío**, **prisioneros de guerra** y **caballos**.
+- **[CONSENSO sobre el texto]** Estrabón (III 4, 16): "**algunos dicen** que los galaicos no tienen dioses", mientras que los celtíberos y sus vecinos del norte sacrifican a un **dios sin nombre** en las noches de luna llena, ante las puertas, bailando hasta el amanecer. Schulten propuso que ese dios era la luna, pero es una inferencia.
+- **[DEBATIDO]** **Lectura crítica:**
+  - El "ateísmo" de los galaicos refleja la incapacidad del observador para reconocer cultos sin templos ni imágenes, y la propia epigrafía lo desmiente (Bermejo Barrera 1982).
+  - Los sacrificios humanos son un tópico de la barbarie en la etnografía grecolatina.
+  - **No hay pruebas arqueológicas** de sacrificios humanos en el Noroeste comprobadas en esta sesión [SIN VERIFICAR].
+  - El sacrificio de animales es verosímil [RECONSTRUCCIÓN].
+- **[SIN VERIFICAR]** Estrabón (III 3, 6) atribuye a los lusitanos la adivinación por las entrañas de prisioneros y la costumbre de cortar la mano derecha a los cautivos. No se ha cotejado en esta sesión. Si se usa, solo como fuente romana sobre los **lusitanos** y con advertencia.
+- **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que los montañeses ejecutan a los condenados despeñándolos o lapidándolos y que a los parricidas los lapidan fuera de sus fronteras.
+
+### 3.2 Divinidades documentadas en la epigrafía (época romana, ss. I–III d. C.)
+
+| Teónimo | Dónde | Carácter propuesto | Certeza |
+|---|---|---|---|
+| **Bandua** (Bandue, Banduae; al sur, Bandi/Bande) | Sobre todo Ourense y el norte del Duero; por ejemplo, *Bandue Veigebreago* (Xinzo de Limia) y *Bandue Bolecco* (Palas de Rei, Lugo) | Dios protector de comunidades, con epítetos ligados a lugares; a veces se le atribuye un carácter guerrero | [CONSENSO] en su existencia y distribución (Untermann; Prósper); [DEBATIDO] en su carácter |
+| **Cosus** | *Conventus Lucensis*, *Asturum* y *Bracaraugustanus*; **11 epígrafes seguros** en la Gallaecia española | Discutido: guerrero, protector de la comunidad o del territorio | [CONSENSO] en el recuento (Ramírez-Sánchez y González Rodríguez 2022); [DEBATIDO] en su carácter |
+| **Nabia** | Noroeste y Lusitania | Discutido: aguas, valles o soberanía; su forma lingüística también se discute | [DEBATIDO] |
+| **Reue** | Por ejemplo, Santa María de Castromao (Celanova) | Relacionado con montes o alturas (Olivares Pedreño); a veces con ríos | [DEBATIDO] |
+| **Lugus** (en plural, *Lucoubu*) | Noroeste [distribución SIN VERIFICAR] | Posible relación con el dios pancéltico Lugus | [SIN VERIFICAR] en esta sesión |
+
+- **[CONSENSO]** El estudio de estos dioses tiene un problema de método: hay que saber si los nombres de las inscripciones son **teónimos** o **epítetos** de un dios cuyo nombre se desconoce (Olivares Pedreño). La identificación con dioses romanos (***interpretatio***) también se estudia: por ejemplo, los epítetos de Júpiter que aluden a montes.
+- **[DEBATIDO]** Se ha propuesto que el culto a Bandua, Cosus y Nabia se extendió desde el norte (Gallaecia y Asturia) hacia Lusitania. La hipótesis no está cerrada.
+- **[CONSENSO]** Todas estas inscripciones son de **época romana**. Proyectar los dioses y sus funciones a la Edad del Hierro prerromana es razonable, pero es una **reconstrucción**.
+
+### 3.3 Lugares y prácticas rituales
+
+- **[CONSENSO]** **Saunas**: función ritual de purificación y protección (Prociuk 2019) o iniciática (otros autores). Ver `arquitectura-y-yacimientos.md`.
+- **[CONSENSO]** **Torques** y otras piezas de oro como objetos de prestigio de las élites castreñas (ver `economia-dieta-y-calendario.md`). **[SIN VERIFICAR]** Su posible uso como ofrendas o depósitos rituales.
+- **[RECONSTRUCCIÓN]** Rituales ligados al calendario agrícola y ganadero (solsticios, cosecha, matanza), banquetes comunitarios (Estrabón describe banquetes con bebida y danza [SIN VERIFICAR literal]), ofrendas en fuentes, ríos y peñas.
+
+### 3.4 Enterramientos
+
+- **[CONSENSO]** El registro funerario de la Edad del Hierro del Noroeste es el fenómeno **más difícil de identificar**. Hay muy pocos hallazgos, aunque en los últimos años aparecieron algunos "insólitos" que obligan a revisar el tema (Nión-Álvarez 2023).
+- **[CONSENSO]** Dos causas se suman: la **acidez de los suelos** destruye los huesos y las prácticas funerarias **no dejaban necrópolis visibles**.
+- **[DEBATIDO]** Hipótesis sobre esas prácticas: cremación sin cementerio con dispersión de las cenizas, exposición de los cadáveres, depósitos en ríos o en lugares fuera del castro (Parcero-Oubiña, Nión-Álvarez y González-Álvarez 2025 recopilan lugares funerarios y ceremoniales fuera de las murallas).
+- **[RECONSTRUCCIÓN]** Para el juego: un rito funerario **fuera del castro**, sin tumbas visibles ni ajuar, representado con respeto (fuego, procesión, duelo). En el códice se explica que no sabemos qué hacían.
+
+## 4. El debate "celta"
+
+- **[CONSENSO historiográfico]** El **celtismo** fue el hilo conductor de la historiografía arqueológica gallega y avanzó en paralelo al galleguismo desde el s. XIX: los primeros historiadores consideraron "celta" la cultura castreña, y esa idea se convirtió en un mito (Díaz Santana; Pereira-Menaut).
+- **[DEBATIDO]** Posturas:
+  1. **Celtismo tradicional** (s. XIX – mediados del s. XX): llegada de pueblos celtas por invasiones o migraciones y la cultura castreña como "celta". Hoy está superado en su versión invasionista.
+  2. **Crítica y autoctonismo** (desde los años 1980): la cultura castreña es una **evolución local** desde el Bronce Final atlántico, y "celta" es una etiqueta ideológica o poco útil. F. Calo Lourido prefiere el término ***cultura castrexa***; otros autores rechazan también "cultura castreña" como bloque homogéneo y hablan de un **mosaico de comunidades** de castros (González Álvarez 2011).
+  3. **Revisiones críticas:** Armada Pita (2002) sostiene que ecuaciones como "celtismo = nacionalismo" o "anticeltismo = progresismo" ya no se sostienen, y propone repensar la etnicidad del Noroeste. Autores como García Quintela o Brañas Abad comparan la religión y la sociedad castreñas con el mundo céltico [obras concretas SIN VERIFICAR en esta sesión].
+  4. **Modelo "multicultural":** González-Ruibal (2006–2007) intenta conciliar las posturas con un modelo de culturas múltiples (según Fernández Calo 2016).
+- **[CONSENSO sobre el texto]** Las fuentes clásicas mencionan ***Celtici*** en la costa noroeste:
+  - Estrabón (III 3, 5) los sitúa junto al cabo Nerio, cerca de los ártabros, y dice que procedían del Guadiana y llegaron junto con los túrdulos.
+  - Plinio nombra a los *Neri*, *Praestamarci* y *Tamarci* o *Supertamarci* en torno al Tambre.
+  - Mela sitúa *Celtici* en la costa.
+  - Comprobado solo a través de fuentes secundarias.
+- **[DEBATIDO]** **Lingüística:**
+  - La onomástica y la toponimia del Noroeste son indoeuropeas, con elementos de aspecto céltico como *-briga/-bri* ("altura, fortaleza").
+  - El **lusitano** es indoeuropeo, pero se discute si es céltico. Una postura lo ve como lengua céltica con diferencias dialectales; otra advierte que la onomástica sola no basta para probar el parentesco.
+  - La hipótesis de un **origen atlántico de las lenguas célticas** ("*Celtic from the West*", Koch y Cunliffe 2010) es muy discutida.
+- **[CONSENSO]** En la arqueología castreña **no aparece el "paquete" de La Tène** propio de la Europa central "celta", y hay continuidad desde el Bronce Final.
+- **Recomendación** **[RECONSTRUCCIÓN]**: el juego no debe llamar "celtas" a los castreños como si fuera un hecho. Mejor usar "castreños", "galaicos" o los etnónimos documentados, y explicar el debate en el códice con sus posturas.
+
+## 5. Comercio
+
+### 5.1 Antecedentes
+
+- **[CONSENSO]** Las redes del **Bronce Final atlántico** conectaban el Noroeste con las islas británicas, Francia y el sur peninsular (ver `../03-bronce.md`).
+
+### 5.2 Comercio púnico y mediterráneo (ss. V–II a. C.)
+
+- **[CONSENSO]** El comercio púnico en el Noroeste fue mucho más intenso de lo que cabría esperar por la distancia: **no menos de cincuenta castros** gallegos, portugueses y asturianos han dado algún tipo de material púnico (González-Ruibal 2004b; síntesis en González-Ruibal 2004a, "Facing two seas").
+- **[CONSENSO]** En **A Lanzada** (Sanxenxo) aparecieron ánforas púnicas, cerámica pintada púnica e ibérica y un ***askós* púnico de Ibiza** de finales del s. III a. C. Los materiales se fechan entre los ss. V y III a. C. (González-Ruibal 2004b).
+- **[CONSENSO]** El motor de ese comercio era **Gadir** (Cádiz), con sus redes atlánticas y mediterráneas (Sáez Romero). El proyecto "La ruta de las Estrímnides" (HAR2015-68310-P) estudió sistemáticamente estos materiales del sur en el Noroeste.
+- **[RECONSTRUCCIÓN]** Qué se intercambiaba:
+  - **llegaba**: vino y quizá salazones (en ánforas), cerámica fina, vidrio, objetos de metal y adornos;
+  - **salía**: **estaño**, quizá oro, metales en bruto, pieles, ganado y quizá personas.
+  - Hay que confirmar el detalle con el texto completo de González-Ruibal (2004a).
+
+### 5.3 El estaño y las Casitérides
+
+- **[SIN VERIFICAR]** Estrabón (III 2, 9) relacionaría la producción de estaño con los ártabros y el Noroeste.
+- **[SIN VERIFICAR]** Estrabón (III 5, 11) habla de las **Casitérides**, islas del estaño al norte de los puertos de los ártabros. Los fenicios de Gadir habrían guardado el secreto de la ruta hasta que un Publio Craso la mostró a los romanos.
+- **[DEBATIDO]** Dónde estaban: islas de la costa gallega, las islas británicas (Cornualles, Scilly), Bretaña, o una mezcla de geografía real y legendaria. Las **Estrímnides** del poema tardío de Avieno (*Ora maritima*) forman parte del mismo problema.
+
+### 5.4 Intercambio interno
+
+- **[CONSENSO]** En la fase avanzada de la Edad del Hierro, bivalvos de fondos arenosos llegan a yacimientos del interior, lo que sugiere un **comercio incipiente de moluscos** (Bejega García et al.).
+- **[CONSENSO]** La orfebrería castreña de la II Edad del Hierro combina producción local e intercambio (estudio de 2025 sobre el procesado de oro y plata en el Noroeste).
+- **[RECONSTRUCCIÓN]** Circulaban también metales, sal, piedras de molino, cerámicas, ganado y personas (matrimonios entre castros). El intercambio se hacía por **regalo**, **trueque**, alianzas y dotes.
+- **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que los pueblos del interior usan trueque o trozos de plata cortados en lugar de moneda.
+
+### 5.5 Fase final y Roma
+
+- **[RECONSTRUCCIÓN]** Desde finales del s. II a. C. llegan más productos itálicos (vino en ánforas, cerámicas). Con la conquista y la organización augustea aparecen la moneda, las calzadas y la minería de oro a gran escala [detalles en `../05-conquista-romana.md`; tipos de ánfora SIN VERIFICAR].
+
+## Implicaciones para el juego
+
+1. **Guerra en el prototipo:** incursiones de robo de ganado entre castros vecinos, defensa con murallas, rescates y compensaciones. No hay batallas campales hasta que llega Roma.
+2. **Armas por fase:** bronce en Hierro I; puñal de antenas, lanza y *caetra* en Hierro II y la fase final. El acceso al hierro depende del intercambio y del herrero.
+3. **Religión:** dioses locales con nombres epigráficos (Bandua, Cosus, Nabia, Reue), siempre presentados como **reconstrucción a partir de inscripciones romanas**; sacrificios de animales en fiestas; saunas como espacio ritual. Los **sacrificios humanos** solo se mencionan en el códice como afirmación de Estrabón, sin mostrarse.
+4. **Muerte:** rito fuera del castro sin tumbas; el códice explica el vacío arqueológico.
+5. **"Celtas":** no usar la palabra como etnónimo del jugador. Incluir una entrada del códice con el debate (posturas, autores y por qué importa).
+6. **Comercio exterior:** barcos púnicos en la costa en temporada (ss. V–II a. C.) que traen vino, cerámica y vidrio a cambio de estaño y metales. Es una buena base para el menú de comercio, con variables de confianza, distancia, temporada y riesgo.
+7. **Comercio interior:** intercambio entre castros de ganado, metales, sal y moluscos, con el parentesco y las alianzas matrimoniales como canales.
+
+## Lagunas y preguntas abiertas
+
+- Cronología de las estatuas de guerreros: sin resolver; afecta a si se muestran en Hierro II o solo en la fase final.
+- Estrabón III 3, 6; III 2, 9 y III 5, 11: cotejar con la traducción de Gredos (Meana y Piñero) o con el texto griego.
+- Pruebas arqueológicas de violencia (heridas, destrucciones) y de sacrificios: no se han encontrado en esta sesión.
+- Distribución y carácter de Lugus y Nabia en Galicia: falta la bibliografía específica (Olivares Pedreño 2002 en texto completo).
+- Qué salía del Noroeste a cambio de los productos púnicos: hay que leer el texto completo de González-Ruibal (2004a).
+- **Preguntas para el director:**
+  1. ¿Cómo tratar los sacrificios humanos que cita Estrabón? (a) solo en el códice, como afirmación discutida (**recomendado**); (b) como suceso raro, sin mostrarlo; (c) omitirlos.
+  2. ¿Nombre de la cultura en el juego? (a) "castreños" o "galaicos" (**recomendado**); (b) "celtas"; (c) solo los etnónimos locales.
+
+## Fuentes
+
+**Autores clásicos** (comprobados a través de traducciones y comentarios secundarios):
+- Estrabón, *Geografía* III 3, 5; III 3, 7; III 4, 16; III 4, 17. Trad. Meana y Piñero (Gredos), citada en https://gynaikesmulieres.ub.edu/wp-content/uploads/2023/10/Estrabon_Barbariea.pdf y en el material de la UOC "Los primeros etnógrafos. Estrabón y los pueblos de la Península Ibérica": https://openaccess.uoc.edu/bitstream/10609/76885/3/M%c3%a9todos%20cualitativos%20para%20la%20interpretaci%c3%b3n%20hist%c3%b3rica%2c%20casos%20de%20estudio_Caso%201_Los%20primeros%20etn%c3%b3grafos.%20Estrab%c3%b3n%20y%20los%20pueblos%20de%20la%20Pen%c3%adnsula%20Ib%c3%a9rica.pdf
+- Justino, *Epítome* 44, 3, 7: https://gynaikesmulieres.ub.edu/wp-content/uploads/2023/10/Justino_Mujer-fuera-del-hogar.pdf
+- Plinio, *Historia Natural* (libro IV, pueblos del *conventus Lucensis*) y Pomponio Mela (III), citados en el artículo de *Cuadernos de Estudios Gallegos*: https://estudiosgallegos.revistas.csic.es/index.php/estudiosgallegos/article/download/353/362/361
+
+**Bibliografía moderna:**
+- Armada Pita, X.-L. (2002). "El debate sobre los celtas y la etnicidad del noroeste peninsular. Una revisión crítica y algunas propuestas". *ArqueoWeb* 4(2). https://webs.ucm.es/info/arqueoweb/pdf/4-2/armada.pdf [año deducido del volumen].
+- Bermejo Barrera, J. C. (1982). Estudio sobre la religión de los pueblos del norte, citado a propósito del supuesto ateísmo galaico. [Título exacto SIN VERIFICAR].
+- *BSAA* 51 (1985). "Nuevas armas del Bronce Final halladas en Galicia". https://uvadoc.uva.es/bitstream/10324/10670/1/BSAA-1985-51-NuevasArmasBronceFinalHalladasGalicia.pdf [autoría SIN VERIFICAR].
+- Cuadrado, E. Puñales de antenas en territorio ibérico. *Zephyrus*. https://revistas.usal.es/uno/index.php/0514-7336/article/download/1395/1464/2577 [año SIN VERIFICAR].
+- Díaz Santana, B. Sobre el celtismo como mito en la historiografía gallega. *ArqueoWeb* 4(1). https://webs.ucm.es/info/arqueoweb/pdf/4-1/diazsantana.pdf
+- Fernández Calo, M. (2016). Artículo en *Gallaecia* 35. https://revistas.usc.gal/index.php/gallaecia/article/view/3884/4610 [título SIN VERIFICAR].
+- González Álvarez, D. (2011). Crítica del término "cultura castreña". [Referencia completa SIN VERIFICAR].
+- González-Ruibal, A. (2004a). "Facing two seas: Mediterranean and Atlantic contacts in the north-west of Iberia in the first millennium BC". *Oxford Journal of Archaeology* 23: 287–317. Registro: https://zenon.dainst.org/Record/000664609
+- González-Ruibal, A. (2004b). Artículo sobre el *askós* púnico de A Lanzada y la presencia púnica en el Noroeste. *Complutum* 15: 33–43. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0404110033A/29604 [título exacto SIN VERIFICAR].
+- González-Ruibal, A. (2006–2007). *Galaicos…*. *Brigantium* 18–19.
+- Koch, J. T.; Cunliffe, B. (eds.) (2010). *Celtic from the West*. Oxbow. Reseña crítica: https://bmcr.brynmawr.edu/2011/2011.09.57/
+- Museo Arqueolóxico Provincial de Ourense (2017). "Peza do mes", junio (puñal de antenas): https://musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf
+- Nión-Álvarez, S. (2023). "An approach to the Galician Iron Age (s. IX–I BC): funerary and burial activities". *Complutum* 34(1): 107–132. https://revistas.ucm.es/index.php/CMPL/en/article/view/88945
+- Olivares Pedreño, J. C. (2002). *Los dioses de la Hispania céltica*. [Editorial SIN VERIFICAR]. Trabajos relacionados: "Interpretatio" en *Hispania Antiqua* 32 (2008), https://uvadoc.uva.es/bitstream/handle/10324/9766/HispaniAntiqua-2008-32-InterpretatioEpigrafica.pdf ; *'Ilu* (2019), https://rua.ua.es/dspace/bitstream/10045/115375/1/Olivares_2019_Ilu.pdf
+- Parcero-Oubiña, C.; Nión-Álvarez, S.; González-Álvarez, D. (2025). "Más allá de las murallas…". *Spal*. https://revistascientificas.us.es/index.php/spal/article/download/27273/24273/140841
+- Prociuk, N. H. (2019). "Protection and purity: symbolic functions of the Iron Age saunas of the Iberian Northwest". *Cambridge Archaeological Journal* 29(1): 125–140. doi:10.1017/S0959774318000422
+- Ramírez-Sánchez, M.; González Rodríguez, M. C. (2022). Estudio sobre el teónimo Cosus. *Gerión* 40(1). https://accedacris.ulpgc.es/bitstream/10553/114300/1/Paper_2022.pdf [título exacto SIN VERIFICAR].
+- Sáez Romero, A. M. "Apuntes sobre las dinámicas comerciales de *Gadir* entre los siglos VI y III a.C.". *Gerión*. https://revistas.ucm.es/index.php/GERI/article/view/60292 [año SIN VERIFICAR].
+- Debate sobre las estatuas de guerreros (Schattner, Guggisberg, Calo Lourido, Hübner, Martins Sarmento), recogido en un trabajo de fin de grado de la Universidad de Valladolid (2025): https://uvadoc.uva.es/bitstream/handle/10324/79351/TFG_F_2025_092.pdf (fuente secundaria; conviene ir a los originales).
+- Untermann, J.; Prósper, B. M. Sobre la distribución de las formas de Bandua, citados en las síntesis consultadas con el buscador [obras concretas SIN VERIFICAR].
+- *Kobie*, Anejo 13. Metalurgia férrica prerromana en la región cantábrica. https://www.bizkaia.eus/fitxategiak/04/ondarea/Kobie/PDF/6/Kobie_Anejo_13_web_5.pdf
