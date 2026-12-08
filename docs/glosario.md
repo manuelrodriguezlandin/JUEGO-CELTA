@@ -1,0 +1,55 @@
+# Glosario
+
+Términos técnicos e históricos que aparecen en la documentación y en los mensajes del estudio. Orden alfabético dentro de cada bloque. Se amplía en cada sesión.
+
+## Términos técnicos
+
+- **ADR / registro de decisiones:** documento corto en `docs/decisiones/` que explica una decisión importante, sus alternativas y su motivo.
+- **API / interfaz C:** conjunto de funciones con las que un programa usa a otro. La nuestra (`c_api.h`) es la "puerta" por la que Unreal habla con el núcleo de simulación.
+- **Biblioteca estática:** código ya compilado que se mete dentro de otro programa al construirlo (así el núcleo se mete dentro del juego de Unreal).
+- **Blueprint:** sistema visual de programación de Unreal (cajas y cables). Lo usaremos poco: la lógica va en C++.
+- **CI (integración continua):** servicio de GitHub que, cada vez que subimos cambios, compila y ejecuta las pruebas en Linux y Windows y avisa si algo se rompe.
+- **CMake:** herramienta que describe cómo compilar el proyecto en cualquier sistema (Linux, Windows…).
+- **Commit / push:** guardar un conjunto de cambios en el historial (*commit*) y subirlo a GitHub (*push*).
+- **Compilar:** traducir el código fuente a un programa ejecutable.
+- **Determinista:** que con la misma semilla y las mismas órdenes produce exactamente el mismo resultado. Permite repetir una partida para encontrar un fallo.
+- **Huella de estado (hash):** número que resume todo el estado del mundo; si dos simulaciones dan la misma huella, han llegado al mismo estado.
+- **JSON:** formato de texto para datos (listas y campos con nombre), legible por personas y programas.
+- **Lumen / Nanite:** tecnologías de Unreal 5 para iluminación global en tiempo real (Lumen) y geometría con millones de polígonos (Nanite).
+- **MCP (Model Context Protocol):** protocolo para que un asistente de IA maneje herramientas externas; Unreal 5.8 trae un plugin experimental para conectarlo al editor.
+- **Motor (de juego):** programa base que dibuja, reproduce sonido y gestiona la interacción (aquí, Unreal Engine).
+- **MSVC:** el compilador de C++ de Microsoft, el que usa Unreal en Windows.
+- **Núcleo de simulación:** el "cerebro" del juego (personas, economía, política, historia), independiente de los gráficos; se puede ejecutar sin pantalla.
+- **Niveles de detalle (LOD):** simular o dibujar con más precisión lo que está cerca de la atención del jugador y de forma resumida lo lejano.
+- **Prueba automática:** pequeño programa que comprueba que una parte del código hace lo que debe; se ejecutan todas en cada cambio.
+- **Rama (branch):** línea de trabajo paralela en git; `main` es la principal y siempre debe funcionar.
+- **Semilla:** número que inicializa el azar de una partida; la misma semilla repite el mismo azar.
+- **Sanitizers (detectores):** modos de compilación que vigilan errores de memoria y operaciones indefinidas mientras corren las pruebas.
+
+## Términos históricos y arqueológicos
+
+- **a. C. / d. C.:** antes / después de Cristo. En el código se usa numeración astronómica (0 = 1 a. C.).
+- **Antecastro:** recinto adosado a un castro, fuera de su recinto principal.
+- **Bronce Final atlántico:** última fase de la Edad del Bronce en la fachada atlántica europea (aprox. s. XII–VIII/VII a. C.), con intensos intercambios de objetos metálicos por mar.
+- **Calcolítico:** "Edad del Cobre", transición entre el Neolítico y el Bronce, con la primera metalurgia (aprox. III milenio a. C. en el Noroeste; fechas por afinar en la biblia histórica).
+- **Castellum / castella:** término latino con el que las inscripciones de época romana designan comunidades castreñas; en el Noroeste se abrevia con el signo "Ↄ".
+- **Castro:** poblado fortificado de la Edad del Hierro del Noroeste, normalmente en un alto, con murallas, fosos y parapetos.
+- **Civitas / civitates:** unidad político-territorial romana que agrupaba a varias comunidades.
+- **Conchero:** acumulación de restos de conchas y otros desechos de alimentación, muy útil para estudiar la dieta.
+- **Conventus:** circunscripción administrativa y judicial romana; en Galicia, el *Lucensis* (Lugo) y el *Bracarensis* (Braga).
+- **Epigrafía:** estudio de las inscripciones antiguas (lápidas, aras, tésseras).
+- **Etnónimo:** nombre de un pueblo (por ejemplo, ártabros, grovios, célticos).
+- **Mámoa:** túmulo funerario megalítico del Neolítico gallego, a menudo con un dolmen (*anta*) dentro.
+- **Oppidum / oppida:** gran asentamiento fortificado de carácter protourbano; en el Noroeste, los grandes castros del sur (Santa Trega, San Cibrao de Las, Briteiros, Sanfins).
+- **Onomástica:** estudio de los nombres propios de persona (antroponimia) y de lugar (toponimia).
+- **Paleoambiente:** clima, vegetación, fauna y paisaje del pasado, reconstruidos con polen, sedimentos, turberas, restos animales, etc.
+- **Petroglifo:** grabado al aire libre sobre roca; en Galicia, sobre todo de la Edad del Bronce (combinaciones circulares, ciervos, armas).
+- **Teónimo:** nombre de una divinidad (por ejemplo, Bandua, Cosus, Nabia, Reve).
+- **Torques:** collar rígido de oro u otro metal, característico de la orfebrería castreña.
+
+## Etiquetas de certeza (biblia histórica y datos)
+
+- **[CONSENSO]:** hay acuerdo académico.
+- **[DEBATIDO]:** hay posturas enfrentadas; se explican cuáles y quién las defiende.
+- **[RECONSTRUCCIÓN]:** hueco rellenado con analogías justificadas; no es un hecho comprobado.
+- **[SIN VERIFICAR]:** dato que el estudio no ha podido comprobar en una fuente; no se usa en el juego hasta verificarlo.

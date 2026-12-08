@@ -1,0 +1,31 @@
+# Reglas técnicas (corto y siempre al día)
+
+## Comandos
+
+```bash
+cmake --preset debug && cmake --build --preset debug && ctest --preset debug   # compilar y probar
+cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize  # con detectores ASan/UBSan
+./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50                  # simulación sin gráficos
+python3 tools/validar_datos.py                                                 # validar data/
+```
+En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset windows`, `ctest --preset windows`.
+
+## Estructura
+
+- `sim/` núcleo de simulación `galsim` (C++20, sin dependencias de motor): `include/galsim/` API pública, `src/`, `apps/galsim_cli/` ejecutable sin gráficos, `tests/` (doctest).
+- `sim/include/galsim/c_api.h` frontera estable con Unreal y herramientas; cambio incompatible ⇒ subir `GALSIM_API_VERSION`.
+- `data/` contenido y equilibrio en JSON con `certeza` y `fuentes` (ver `data/README.md`).
+- `tools/` scripts (Python, solo biblioteca estándar salvo decisión documentada).
+- `third_party/` dependencias incluidas en el repo (anotadas en `docs/licencias.md`).
+- `docs/` memoria del proyecto (castellano). `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC.
+- Unreal (futuro): carpeta `game/` con el proyecto `.uproject`; aún no existe.
+
+## Convenciones
+
+- Código, identificadores y comentarios en inglés; documentación y mensajes al director en castellano.
+- Namespace `galsim`; archivos `snake_case`; tipos `PascalCase`; funciones y variables `snake_case`; miembros privados con sufijo `_`.
+- Avisos como errores (`-Werror` / `/WX`). Sin `<random>` para distribuciones: usar `galsim::Rng`. Azar por entidad con `World::stream(id)`.
+- Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
+- Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
+- Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`).
+- Commit y push tras cada avance que funcione; `main` siempre compilando y con las pruebas pasando.

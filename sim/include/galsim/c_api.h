@@ -1,0 +1,42 @@
+/*
+ * Stable C interface of the simulation core.
+ *
+ * This is the boundary that the presentation layer (Unreal Engine) and external
+ * tools (Python reports) use. It exposes only plain C types so that it can be
+ * consumed from any compiler or language without ABI problems. It grows with the
+ * game; every breaking change bumps GALSIM_API_VERSION.
+ */
+#ifndef GALSIM_C_API_H
+#define GALSIM_C_API_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define GALSIM_API_VERSION 1u
+
+typedef struct galsim_world galsim_world;
+
+typedef struct galsim_date {
+    int32_t year;        /* Astronomical year: 0 = 1 BCE, -136 = 137 BCE. */
+    int32_t day_of_year; /* 0..364 */
+} galsim_date;
+
+uint32_t galsim_api_version(void);
+
+/* Returns NULL on allocation failure. */
+galsim_world* galsim_world_create(uint64_t seed, int32_t start_year);
+void galsim_world_destroy(galsim_world* world);
+
+void galsim_world_step_days(galsim_world* world, int64_t days);
+galsim_date galsim_world_date(const galsim_world* world);
+int64_t galsim_world_days_elapsed(const galsim_world* world);
+uint64_t galsim_world_state_hash(const galsim_world* world);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* GALSIM_C_API_H */

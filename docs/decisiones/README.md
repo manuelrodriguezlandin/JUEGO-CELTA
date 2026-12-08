@@ -1,0 +1,12 @@
+# Registro de decisiones
+
+Cada decisión importante tiene su archivo (`NNNN-titulo.md`) con contexto, decisión, alternativas y consecuencias.
+
+- **Técnicas:** las toma el estudio y se registran aquí.
+- **De diseño** (todo lo que el jugador notaría al jugar): se consultan antes al director. Mientras esperan respuesta viven en [`pendientes.md`](pendientes.md); cuando el director responde, se pasan a este registro y se quitan de pendientes.
+
+| Nº | Decisión | Tipo | Fecha | Estado |
+|---|---|---|---|---|
+| [0001](0001-arquitectura-nucleo-y-motor.md) | Núcleo de simulación C++ propio + Unreal Engine 5.8 como presentación | Técnica | 2026-12-08 | Aceptada |
+| [0002](0002-herramientas-pruebas-y-ci.md) | C++20, CMake, doctest, generador aleatorio propio e integración continua | Técnica | 2026-12-08 | Aceptada |
+| [0003](0003-datos-y-calendario.md) | Datos en JSON con fuentes obligatorias; calendario interno | Técnica | 2026-12-08 | Aceptada |

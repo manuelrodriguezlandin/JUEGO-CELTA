@@ -74,3 +74,11 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Local builds and tooling
+build/
+out/
+.cache/
+__pycache__/
+*.pyc
+informes/generados/

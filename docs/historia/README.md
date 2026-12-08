@@ -1,0 +1,40 @@
+# Biblia histórica
+
+Base documental del juego sobre la Galicia prehistórica y protohistórica, del Neolítico a la conquista romana. Todo sistema, dato o texto del juego que pretenda reflejar el pasado debe apoyarse en estos documentos.
+
+## Método
+
+- **Etiquetas de certeza en cada afirmación:**
+  - **[CONSENSO]** — acuerdo académico.
+  - **[DEBATIDO]** — posturas enfrentadas; se explican y se dice quién las sostiene.
+  - **[RECONSTRUCCIÓN]** — hueco rellenado con analogías justificadas (otras regiones, etnografía, épocas cercanas). No es un hecho.
+  - **[SIN VERIFICAR]** — dato que no hemos podido comprobar en una fuente. No se usa en el juego hasta verificarlo.
+- **Fuentes comprobadas:** solo se cita lo que alguien del estudio ha consultado. Nada de páginas, DOI o cifras de memoria.
+- **Autores clásicos** (Estrabón, Plinio, Mela, Ptolomeo, Apiano, Floro, Orosio, Dión Casio…): se leen con espíritu crítico, porque escriben desde Roma, a veces de oídas y con intereses propios.
+- **Cada época es distinta:** en el Neolítico no hay castros ni "celtas"; las transiciones son graduales y desiguales según la zona.
+- **Zonas:** costa/interior, norte/sur, granito/pizarra; cuando un dato solo vale para una zona, se dice.
+- **Revisión:** antes de integrar contenido en `data/` o en textos del juego, pasa por el subagente `revisor-historico` (`.claude/agents/`).
+
+## Plantilla de documento
+
+1. Resumen (5–10 líneas).
+2. Tabla de **parámetros para la simulación**: valor, rango, certeza, fuente.
+3. Desarrollo por apartados (sociedad y parentesco, demografía, economía y dieta, tecnología y herramientas, arquitectura, guerra, creencias, comercio, paleoambiente…), con etiquetas.
+4. **Implicaciones para el juego.**
+5. **Lagunas y preguntas abiertas.**
+6. **Fuentes** (referencia completa y URL si la hay).
+
+## Índice
+
+| Documento | Contenido | Estado |
+|---|---|---|
+| [`cronologia.md`](cronologia.md) | Marco cronológico general y anclas | Fase 0 |
+| [`01-neolitico.md`](01-neolitico.md) | Neolítico (c. V–IV milenio a. C.): primeras comunidades productoras y megalitismo | Fase 0 |
+| [`02-calcolitico.md`](02-calcolitico.md) | Calcolítico: primera metalurgia, campaniforme, petroglifos | Fase 0 |
+| [`03-bronce.md`](03-bronce.md) | Bronce Inicial, Medio y Final atlántico | Fase 0 |
+| [`04-hierro-castreno/`](04-hierro-castreno/) | Edad del Hierro y cultura castreña (sociedad y demografía; economía, dieta y calendario; arquitectura y yacimientos; guerra, creencias y comercio) | Fase 0 |
+| [`05-conquista-romana.md`](05-conquista-romana.md) | De Bruto a la organización augustea; ficha para el director de eventos | Fase 0 |
+| [`fuentes-clasicas.md`](fuentes-clasicas.md) | Guía crítica de los autores grecolatinos | Fase 0 |
+| [`pueblos-y-onomastica.md`](pueblos-y-onomastica.md) | Etnónimos, *castella*, nombres de persona y de lugar | Fase 0 |
+| [`paleoambiente.md`](paleoambiente.md) | Clima, vegetación, fauna, costa y nivel del mar por época | Fase 0 |
+| [`zonas-y-geologia.md`](zonas-y-geologia.md) | Zonas de Galicia, relieve, ríos, geología y materiales | Fase 0 |

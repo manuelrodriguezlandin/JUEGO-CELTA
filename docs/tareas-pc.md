@@ -1,0 +1,46 @@
+# Tareas para el PC del director
+
+Lo que no se puede hacer en la nube (Unreal, tarjeta gráfica, Windows) se apunta aquí, paso a paso. Cuando una sesión de Claude Code trabaje en el PC, **empieza por esta lista**.
+
+Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
+
+---
+
+## 1. ⏳ Comprobar el hardware del PC (5 minutos; se puede adelantar ya)
+
+Sirve para saber si el PC llega para Unreal Engine 5.8 con calidad alta y fijar objetivos de rendimiento.
+
+**Opción rápida (sin instalar nada):**
+1. Pulsa `Windows + R`, escribe `dxdiag` y pulsa Intro. Si pregunta por firmas digitales, di que sí.
+2. En la pestaña **Sistema** apunta: *Sistema operativo*, *Procesador* y *Memoria*.
+3. En la pestaña **Pantalla** (o **Representación**) apunta: *Nombre* de la tarjeta gráfica y *Memoria de pantalla (VRAM)*.
+4. Abre el Explorador de archivos → *Este equipo* y apunta el espacio libre de cada disco y si es SSD (si no lo sabes, no pasa nada).
+5. Envíame esos datos (o una captura de las dos pestañas).
+
+**Referencia (para comparar):**
+
+| | Recomendado por Epic para UE 5.x | Lo que recomienda el estudio para este juego (mundo abierto, calidad alta) |
+|---|---|---|
+| Sistema | Windows 11 | Windows 11 |
+| Procesador | 4 núcleos, 2,5 GHz o más | 8 núcleos o más |
+| Memoria | 32 GB | 64 GB (32 GB como mínimo) |
+| Gráfica | 8 GB de VRAM o más | 12 GB de VRAM o más (gama NVIDIA RTX 4070 / AMD RX 7800 o superior) |
+| Disco | — | SSD NVMe con 300 GB libres o más |
+
+Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
+
+## 2. 💤 Instalar las herramientas (cuando empiece la parte gráfica de la Fase 1)
+
+Se detallará paso a paso cuando llegue el momento. Resumen de lo que hará falta:
+1. **Git** y **Git LFS** (para clonar el repositorio y guardar archivos grandes).
+2. **Visual Studio** con la carga de trabajo *Desarrollo de juegos con C++*. Ojo: la página de Epic y otras fuentes no coinciden sobre si usar Visual Studio 2022 (17.14) o 2026 con UE 5.8; se comprobará en la página oficial justo antes de instalar.
+3. **Epic Games Launcher** y **Unreal Engine 5.8** (unos 100 GB con las opciones necesarias).
+4. **CMake** y **Claude Code** en el PC.
+
+## 3. 💤 Integrar el núcleo de simulación en Unreal
+
+Para una sesión de Claude Code en el PC (no para el director):
+1. Compilar el núcleo con MSVC: `cmake --preset windows` y `cmake --build --preset windows`, y pasar `ctest --preset windows`.
+2. Crear el proyecto de Unreal y un módulo *ThirdParty* que enlace `galsim_core` como biblioteca estática (ver `docs/decisiones/0001-arquitectura-nucleo-y-motor.md`). Si da problemas, probar la variante DLL con la misma interfaz C.
+3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento.
+4. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets* para automatizar el editor.

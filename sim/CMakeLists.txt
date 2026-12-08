@@ -1,0 +1,59 @@
+# Simulation core: a static library with no engine or graphics dependencies.
+
+add_library(galsim_core STATIC
+  src/random.cpp
+  src/calendar.cpp
+  src/world.cpp
+  src/c_api.cpp
+)
+add_library(galsim::core ALIAS galsim_core)
+
+target_include_directories(galsim_core PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(galsim_core PUBLIC cxx_std_20)
+
+# Shared warning/sanitizer settings for every target of the core.
+add_library(galsim_build_flags INTERFACE)
+if(MSVC)
+  target_compile_options(galsim_build_flags INTERFACE /W4 /permissive- /utf-8)
+  if(GALSIM_WARNINGS_AS_ERRORS)
+    target_compile_options(galsim_build_flags INTERFACE /WX)
+  endif()
+else()
+  target_compile_options(galsim_build_flags INTERFACE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow)
+  if(GALSIM_WARNINGS_AS_ERRORS)
+    target_compile_options(galsim_build_flags INTERFACE -Werror)
+  endif()
+  if(GALSIM_SANITIZE)
+    target_compile_options(galsim_build_flags INTERFACE
+      -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(galsim_build_flags INTERFACE -fsanitize=address,undefined)
+  endif()
+endif()
+
+target_link_libraries(galsim_core PRIVATE galsim_build_flags)
+if(GALSIM_SANITIZE AND NOT MSVC)
+  # Consumers must link the sanitizer runtime too.
+  target_link_options(galsim_core INTERFACE -fsanitize=address,undefined)
+endif()
+
+if(GALSIM_BUILD_CLI)
+  add_executable(galsim_cli apps/galsim_cli/main.cpp)
+  target_link_libraries(galsim_cli PRIVATE galsim::core galsim_build_flags)
+  set_target_properties(galsim_cli PROPERTIES OUTPUT_NAME galsim)
+endif()
+
+if(GALSIM_BUILD_TESTS)
+  add_executable(galsim_tests
+    tests/test_main.cpp
+    tests/test_random.cpp
+    tests/test_calendar.cpp
+    tests/test_world.cpp
+    tests/test_c_api.cpp
+  )
+  target_include_directories(galsim_tests SYSTEM PRIVATE
+    ${PROJECT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(galsim_tests PRIVATE galsim::core galsim_build_flags)
+  add_test(NAME galsim_tests COMMAND galsim_tests)
+endif()

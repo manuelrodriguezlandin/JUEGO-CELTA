@@ -1,0 +1,83 @@
+#pragma once
+
+// The simulated world: owns time, the master seed and the list of systems.
+//
+// The core advances in whole days. Each system (demography, economy, weather...)
+// is called once per simulated day in registration order. Systems are added in
+// later phases; Phase 0 only provides the skeleton and its guarantees:
+//  - deterministic: same seed + same systems + same commands => same state;
+//  - headless: no engine, graphics or OS dependencies;
+//  - observable: state_hash() summarises the state for reproducibility tests.
+
+#include <cstdint>
+#include <memory>
+#include <string_view>
+#include <vector>
+
+#include "galsim/calendar.hpp"
+#include "galsim/random.hpp"
+
+namespace galsim {
+
+class World;
+
+class System {
+public:
+    virtual ~System() = default;
+    virtual std::string_view name() const noexcept = 0;
+    // Called once per simulated day, after the date has advanced.
+    virtual void on_day(World& world) = 0;
+    // Mixes the system's state into the world hash (for determinism tests).
+    virtual std::uint64_t state_hash() const noexcept { return 0; }
+};
+
+struct WorldConfig {
+    std::uint64_t seed = 1;
+    std::int32_t start_year = from_bce(500);  // Astronomical year.
+};
+
+class World {
+public:
+    explicit World(const WorldConfig& config);
+
+    World(const World&) = delete;
+    World& operator=(const World&) = delete;
+    World(World&&) noexcept = default;
+    World& operator=(World&&) noexcept = default;
+    ~World();
+
+    // Takes ownership. Returns a non-owning pointer for convenience.
+    System* add_system(std::unique_ptr<System> system);
+
+    void step_days(std::int64_t days);
+
+    Date date() const noexcept { return date_from_days(config_.start_year, days_elapsed_); }
+    std::int64_t days_elapsed() const noexcept { return days_elapsed_; }
+    const WorldConfig& config() const noexcept { return config_; }
+
+    // Order-free random stream for an entity or system (see Rng::for_stream).
+    Rng stream(std::uint64_t stream_id) const noexcept {
+        return Rng::for_stream(config_.seed, stream_id);
+    }
+
+    // Stable 64-bit summary of the whole world state.
+    std::uint64_t state_hash() const noexcept;
+
+private:
+    WorldConfig config_;
+    std::int64_t days_elapsed_ = 0;
+    std::vector<std::unique_ptr<System>> systems_;
+};
+
+// FNV-1a style mixing helper shared by systems that implement state_hash().
+constexpr std::uint64_t hash_mix(std::uint64_t h, std::uint64_t value) noexcept {
+    for (int i = 0; i < 8; ++i) {
+        h ^= (value >> (i * 8)) & 0xFFU;
+        h *= 0x100000001B3ULL;
+    }
+    return h;
+}
+
+inline constexpr std::uint64_t kHashSeed = 0xCBF29CE484222325ULL;
+
+}  // namespace galsim
