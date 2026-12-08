@@ -1,0 +1,74 @@
+// Cross-platform "golden" test (docs/decisiones/0005-determinismo-estricto.md).
+//
+// A fixed scenario is simulated and its state hash compared with a stored value.
+// CI runs this on Linux (GCC, Clang) and Windows (MSVC): if any platform produces
+// a different hash, the simulation is no longer bit-identical across platforms.
+// Only update kExpected deliberately, when the scenario itself changes.
+
+#include <doctest.h>
+
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+#include "galsim/fixed.hpp"
+#include "galsim/world.hpp"
+#include "test_systems.hpp"
+
+using namespace galsim;
+
+namespace {
+
+// Exercises every logic-safe primitive: Fixed arithmetic, chance, normal_fixed,
+// uniform_int and per-entity streams.
+class GoldenSystem final : public System {
+public:
+    explicit GoldenSystem(const World& world) {
+        for (std::uint64_t i = 0; i < kEntities; ++i) {
+            rngs_.push_back(world.stream(100 + i));
+            values_.push_back(Fixed::from_int(static_cast<std::int32_t>(i)));
+        }
+    }
+    std::string_view name() const noexcept override { return "golden"; }
+    void on_day(World& world) override {
+        const Fixed seasonal = Fixed::ratio(world.date().day_of_year, kDaysPerYear);
+        for (std::size_t i = 0; i < kEntities; ++i) {
+            Rng& rng = rngs_[i];
+            Fixed v = values_[i];
+            v += rng.normal_fixed(Fixed::zero(), Fixed::lit(0.1));
+            if (rng.chance(Fixed::lit(0.01) + seasonal * Fixed::lit(0.02))) {
+                v = v * Fixed::lit(0.9) / Fixed::lit(1.1);
+            }
+            v -= Fixed::ratio(rng.uniform_int(0, 3), 1000);
+            values_[i] = v;
+        }
+    }
+    std::uint64_t state_hash() const noexcept override {
+        std::uint64_t h = kHashSeed;
+        for (Fixed v : values_) {
+            h = hash_mix(h, static_cast<std::uint64_t>(v.raw()));
+        }
+        return h;
+    }
+
+private:
+    static constexpr std::size_t kEntities = 64;
+    std::vector<Rng> rngs_;
+    std::vector<Fixed> values_;
+};
+
+}  // namespace
+
+TEST_CASE("Golden scenario has the same hash on every platform") {
+    WorldConfig config;
+    config.seed = 20261208;
+    config.start_year = from_bce(300);
+    World world(config);
+    world.add_system(std::make_unique<testing::RandomWalkSystem>(world));
+    world.add_system(std::make_unique<GoldenSystem>(world));
+    world.step_days(20 * kDaysPerYear);
+
+    constexpr std::uint64_t kExpected = 0xD9892D741D68112AULL;
+    INFO("golden hash = " << world.state_hash());
+    CHECK(world.state_hash() == kExpected);
+}

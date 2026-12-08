@@ -25,6 +25,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Código, identificadores y comentarios en inglés; documentación y mensajes al director en castellano.
 - Namespace `galsim`; archivos `snake_case`; tipos `PascalCase`; funciones y variables `snake_case`; miembros privados con sufijo `_`.
 - Avisos como errores (`-Werror` / `/WX`). Sin `<random>` para distribuciones: usar `galsim::Rng`. Azar por entidad con `World::stream(id)`.
+- **Lógica solo con enteros y `galsim::Fixed`** (Q32.32, ADR 0005); `double` solo en informes/presentación. Azar lógico: `chance(Fixed)`, `uniform_fixed`, `normal_fixed`, `uniform_int`. Decimales de datos con `Fixed::parse`. La prueba de oro (`test_golden.cpp`) debe dar la misma huella en Linux y Windows.
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
 - Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).

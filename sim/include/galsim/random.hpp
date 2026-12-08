@@ -7,15 +7,17 @@
 // different results on MSVC (Unreal on Windows) and libstdc++ (cloud/CI).
 // Every distribution used by the simulation is therefore implemented here.
 //
-// Guarantees:
-//  - Integer outputs (next_u64, uniform_int, chance with integer odds) are
-//    bit-identical on every platform for the same seed and call sequence.
-//  - Floating-point outputs that use transcendental functions (normal) are
-//    deterministic per platform/build, but may differ in the last bits
-//    across standard libraries.
+// Guarantees (see docs/decisiones/0005-determinismo-estricto.md):
+//  - Integer and Fixed outputs (next_u64, uniform_int, uniform_fixed,
+//    chance(Fixed), normal_fixed) are bit-identical on every platform for the
+//    same seed and call sequence. Simulation logic must only use these.
+//  - double outputs are for tools, reports and presentation. normal() uses
+//    log/cos, whose last bits differ between standard libraries.
 
 #include <array>
 #include <cstdint>
+
+#include "galsim/fixed.hpp"
 
 namespace galsim {
 
@@ -50,6 +52,18 @@ public:
 
     // Uniform integer in [lo, hi] (both inclusive). Unbiased (bitmask rejection).
     std::int64_t uniform_int(std::int64_t lo, std::int64_t hi) noexcept;
+
+    // Uniform Fixed in [0, 1) (32 random fractional bits). Logic-safe.
+    Fixed uniform_fixed() noexcept;
+
+    // True with probability p (p <= 0 never, p >= 1 always). Exact; logic-safe.
+    bool chance(Fixed p) noexcept;
+
+    // Approximately normal value: mean + stddev * z, where z is the Irwin-Hall
+    // sum of 12 uniforms minus 6 (bounded to +-6). Integer-only; logic-safe.
+    Fixed normal_fixed(Fixed mean, Fixed stddev) noexcept;
+
+    // --- double helpers: tools/reports/presentation only, not simulation logic ---
 
     // Uniform double in [0, 1) with 53 bits of randomness.
     double uniform01() noexcept;

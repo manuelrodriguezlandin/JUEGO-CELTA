@@ -84,6 +84,30 @@ std::int64_t Rng::uniform_int(std::int64_t lo, std::int64_t hi) noexcept {
     return static_cast<std::int64_t>(static_cast<std::uint64_t>(lo) + value);
 }
 
+Fixed Rng::uniform_fixed() noexcept {
+    return Fixed::from_raw(static_cast<std::int64_t>(next_u64() >> 32));
+}
+
+bool Rng::chance(Fixed p) noexcept {
+    if (p <= Fixed::zero()) {
+        return false;
+    }
+    if (p >= Fixed::one()) {
+        return true;
+    }
+    return static_cast<std::int64_t>(next_u64() >> 32) < p.raw();
+}
+
+Fixed Rng::normal_fixed(Fixed mean, Fixed stddev) noexcept {
+    // Sum of 12 uniforms in [0, 1) has mean 6 and variance 1.
+    std::int64_t sum = 0;
+    for (int i = 0; i < 12; ++i) {
+        sum += static_cast<std::int64_t>(next_u64() >> 32);
+    }
+    const Fixed z = Fixed::from_raw(sum - 6 * Fixed::kOneRaw);
+    return mean + stddev * z;
+}
+
 double Rng::uniform01() noexcept {
     // Top 53 bits -> exactly representable double in [0, 1).
     return static_cast<double>(next_u64() >> 11) * 0x1.0p-53;

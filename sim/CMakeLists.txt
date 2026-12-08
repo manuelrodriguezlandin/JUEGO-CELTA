@@ -1,6 +1,7 @@
 # Simulation core: a static library with no engine or graphics dependencies.
 
 add_library(galsim_core STATIC
+  src/fixed.cpp
   src/random.cpp
   src/calendar.cpp
   src/world.cpp
@@ -48,11 +49,13 @@ endif()
 if(GALSIM_BUILD_TESTS)
   add_executable(galsim_tests
     tests/test_main.cpp
+    tests/test_fixed.cpp
     tests/test_random.cpp
     tests/test_calendar.cpp
     tests/test_world.cpp
     tests/test_serialization.cpp
     tests/test_c_api.cpp
+    tests/test_golden.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/doctest)
