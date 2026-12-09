@@ -11,13 +11,14 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Demografía corregida:** la biblia daba unos 9 hijos por mujer; el conjunto coherente (emparejamiento a los 18, intervalos de 42/30 meses) da 6,3 hijos y +0,44 % anual, que compensan las crisis. Herramienta `tools/demografia.py` e **informe HTML** `docs/informes/demografia.html`.
 - Biblia histórica: los 10 documentos de `docs/historia/README.md` ya existen (01–03, paleoambiente, zonas y geología y `cronologia.md` añadidos hoy). Faltan la revisión y cerrar las marcas [SIN VERIFICAR].
 - Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente: `docs/decisiones/pendientes.md`.
+- **Datos base**: `data/epocas.json` y `data/fuentes.json` con validación (`tools/validar_datos.py`) y cargador en el núcleo (`galsim::load_epochs`).
 - Tarea programada "Continuar proyecto Lethes" cada 2 h.
-- Nota técnica: los subagentes no consiguen leer páginas web (su WebFetch falla en todos los dominios) aunque `curl` desde el terminal sí funciona con los hosts académicos permitidos. La verificación de fuentes se hace desde el terminal.
+- Nota técnica: el WebFetch de los subagentes falla, y desde el terminal Dialnet, CSIC, CORE y otros cortan las conexiones automáticas (Persée y Wikipedia sí responden). Las fuentes sin texto completo leído quedan para el PC (`docs/tareas-pc.md` §4).
 
 ## Siguientes objetivos (en orden)
 
-1. **H0.2 Cerrar la biblia**: pasar el `revisor-historico` por `docs/historia/` (por bloques, máx. 2 hilos) y corregir sus hallazgos; cerrar [SIN VERIFICAR] leyendo las fuentes con `curl` desde el terminal.
-2. **Datos base**: `data/fuentes.json` (registro de fuentes citadas) y `data/epocas.json` (épocas de `cronologia.md`), con su validación en `tools/validar_datos.py` y carga en el núcleo con el lector JSON.
+1. **H0.2 Cerrar la biblia**: pasar el `revisor-historico` por `docs/historia/` (por bloques, máx. 2 hilos) y corregir sus hallazgos; cerrar las [SIN VERIFICAR] que se puedan con lo accesible; el resto, en `docs/tareas-pc.md` §4. (Revisión en curso: 01–03 + cronología, y paleoambiente + zonas.)
+2. **Base técnica de personas (sin decisiones de diseño)**: almacén de entidades con identificadores estables (nacer, morir, buscar), datos mínimos indiscutibles (fecha de nacimiento, sexo, padres), guardar/cargar y determinismo. Lo que dependa del diseño (necesidades, personalidad, reglas) espera a H1.1.
 3. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 4. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
 
