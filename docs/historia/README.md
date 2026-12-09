@@ -38,3 +38,4 @@ Base documental del juego sobre la Galicia prehistórica y protohistórica, del 
 | [`pueblos-y-onomastica.md`](pueblos-y-onomastica.md) | Etnónimos, *castella*, nombres de persona y de lugar | Fase 0 |
 | [`paleoambiente.md`](paleoambiente.md) | Clima, vegetación, fauna, costa y nivel del mar por época | Fase 0 |
 | [`zonas-y-geologia.md`](zonas-y-geologia.md) | Zonas de Galicia, relieve, ríos, geología y materiales | Fase 0 |
+| [`castros/castrolandin.md`](castros/castrolandin.md) | Ficha arqueológica de Castrolandín (Cuntis), castro base del prototipo: emplazamiento, fases, defensas, casas, población, economía y vecinos | Fase 1 |
