@@ -1,6 +1,10 @@
 #include <doctest.h>
 
+// doctest prints std::string_view operands through operator<<, which MSVC only
+// declares once <ostream> is complete.
+#include <ostream>
 #include <string>
+#include <string_view>
 
 #include "galsim/fixed.hpp"
 #include "galsim/json.hpp"
