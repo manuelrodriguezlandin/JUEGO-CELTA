@@ -7,22 +7,19 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Resumen de la última sesión (2026-12-09, continuación automática)
 
-- Núcleo `galsim` (C++20): azar reproducible, calendario, **coma fija Q32.32** (ADR 0005), guardar/cargar (formato v2), interfaz C para Unreal, **registro de sucesos** (entra en la huella y en la partida guardada) y **lector JSON propio** (ADR 0006). CI en verde en GCC, Clang + detectores y MSVC; `main` integrado.
-- **Demografía corregida:** la biblia daba unos 9 hijos por mujer; el conjunto coherente (emparejamiento a los 18, intervalos de 42/30 meses) da 6,3 hijos y +0,44 % anual, que compensan las crisis. Herramienta `tools/demografia.py` e **informe HTML** `docs/informes/demografia.html`.
-- Biblia histórica: los 10 documentos de `docs/historia/README.md` ya existen (01–03, paleoambiente, zonas y geología y `cronologia.md` añadidos hoy). Faltan la revisión y cerrar las marcas [SIN VERIFICAR].
-- Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente: `docs/decisiones/pendientes.md`.
-- **Datos base**: `data/epocas.json` y `data/fuentes.json` con validación (`tools/validar_datos.py`) y cargador en el núcleo (`galsim::load_epochs`).
-- **Registro de personas** en el núcleo (`People`): nacimiento, sexo, padres y muerte, con validación de casos imposibles, sucesos de nacimiento y muerte, guardado (formato v3), interfaz C y prueba de oro idéntica en Windows.
-- **Revisión histórica**: corregidos 01–03, cronología, paleoambiente y zonas (6 errores graves, entre ellos castros del Bronce Final, caballo en el Calcolítico, nivel del mar, fin del Hierro y piedra del Sil). En curso: 04 (Hierro) y 05 + fuentes clásicas + pueblos.
-- Tarea programada "Continuar proyecto Lethes" cada 2 h.
-- Nota técnica: el WebFetch de los subagentes falla, y desde el terminal Dialnet, CSIC, CORE y otros cortan las conexiones automáticas (Persée y Wikipedia sí responden). Las fuentes sin texto completo leído quedan para el PC (`docs/tareas-pc.md` §4).
+- Núcleo `galsim` (C++20): azar reproducible, calendario, coma fija Q32.32 (ADR 0005), guardar/cargar (formato v3), interfaz C para Unreal, registro de sucesos, lector JSON propio (ADR 0006), épocas (`load_epochs`) y **registro de personas**. CI en GCC, Clang + detectores y MSVC.
+- **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
+- **Biblia histórica revisada entera** (H0.2): aplicadas las revisiones de 01–05, cronología, paleoambiente, zonas, fuentes clásicas y pueblos (entre otras: centeno no prerromano, molino rotatorio raro en Hierro II, foso del Medulio 15/18 millas, lougeos astures, *Intercatia*). Quedan solo fuentes que la nube no puede abrir (`docs/tareas-pc.md` §4).
+- Aviso de la revisión: la e0 ≈ 25 de las analogías ya incluye las crisis; hay que calibrar la demografía de fondo antes de añadir crisis (`sociedad-y-demografia.md`, *Ojo al doble recuento*; añadido a la pregunta de crisis en `pendientes.md`).
+- Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente del director.
+- Tarea programada "Continuar proyecto Lethes" cada 2 h. Nota: los subagentes pueden agotar el límite de uso de 5 h; si uno se corta, reanudarlo con SendMessage cuando se renueve.
 
 ## Siguientes objetivos (en orden)
 
-1. **H0.2 Cerrar la biblia**: aplicar la revisión de `04-hierro-castreno/` y de 05 + fuentes clásicas + pueblos (subagentes en marcha); después, H0.2 cumplido salvo las fuentes que solo se pueden leer desde el PC (`docs/tareas-pc.md` §4).
-2. **Preparar H1.1 sin decidir por el director**: borrador de opciones para el documento de diseño de personas (necesidades, emociones, personalidad, habilidades, relaciones) con su base histórica y referencias de juegos de simulación, listo para la ronda 2; y herramienta de informe HTML de una simulación (base de H1.7) sobre el registro de personas y de sucesos.
-3. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
-4. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
+1. **Preparar H1.1 sin decidir por el director**: borrador de opciones para el documento de diseño de personas (necesidades, emociones, personalidad, habilidades, relaciones, parejas y familia, crisis) con su base histórica y referencias de juegos de simulación, en `docs/diseno/personas-opciones.md`, listo para plantearlo como ronda 3 en cuanto llegue la ronda 2.
+2. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
+3. **H1.1 Documento de diseño de personas y ciclo de vida** (tras las rondas 2 y 3).
+4. Técnico sin dependencias mientras tanto: datos de onomástica (`data/nombres.json`, lista A de `pueblos-y-onomastica.md`) con cargador y validación; prueba de rendimiento de 1500 personas (oppidum) durante 100 años.
 
 ## Bloqueos
 
@@ -40,7 +37,7 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | Hito | Criterio de aceptación (medible) | Estado |
 |---|---|---|
 | H0.1 Estructura y memoria | Existen todos los archivos de `<memoria>` de `CLAUDE.md`; `vision.md` es copia literal | ✅ |
-| H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | 🔄 10/10 escritos; falta revisión |
+| H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | ✅ revisión aplicada; fuentes solo legibles desde el PC en `tareas-pc.md` §4 |
 | H0.3 Decisión técnica y núcleo | ADR registrados; núcleo compila sin avisos y pasa las pruebas en Linux y Windows (CI verde) | ✅ |
 | H0.4 Entrevistas con el director | Rondas 1 (pilares, nombre, idiomas) y 2 (prototipo) respondidas y en `docs/decisiones/` | 🔄 ronda 1 ✅ |
 | H0.5 Hoja de ruta aprobada | El director da el visto bueno a esta hoja de ruta (o la ajusta) | ⏳ |

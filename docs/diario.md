@@ -4,6 +4,37 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 (mañana) · Continuación automática · Biblia revisada y demografía de fondo
+
+**Hecho**
+- Revisión histórica terminada: Hierro (04) y conquista romana, fuentes clásicas y pueblos. Lo más importante:
+  - El centeno no es un cultivo prerromano: como mucho, una mala hierba entre la espelta.
+  - El molino rotatorio es raro y local en Hierro II.
+  - El foso del Medulio tiene 15 millas según Orosio y 18 según Floro.
+  - Los lougeos eran astures.
+  - El castillo de la estela de Bonn es *Intercatia*.
+  - Se corrigen las cronologías de las campañas augusteas y de Paulo Fabio Máximo.
+  - Se añade Silio Itálico.
+  - Muchos pasajes de Estrabón, Plinio, Floro, Dión, Apiano y Ovidio quedan cotejados.
+  - El revisor de Roma se cortó por el límite de uso de 5 horas y se reanudó al renovarse.
+- Demografía de fondo en el núcleo (ADR 0007):
+  - Datos con fuentes en `data/demografia.json` y sistema `DemographySystem`, con pruebas de reglas, de casos absurdos, de determinismo y de guardar y cargar.
+  - Exportación JSON en `galsim` e informe HTML `docs/informes/simulacion.html`.
+  - Con 20 semillas, 20 de 20 partidas quedan dentro de los rangos de la biblia.
+- CI: dos avisos tratados como errores (GCC -O3 en el cargador y `fopen` en MSVC), corregidos.
+
+**Decidido (técnico)**
+- ADR 0007: demografía de fondo provisional, con la regla de parejas mínima compatible con la biblia. Las reglas definitivas de parejas, familia, residencia y crisis se deciden en H1.1.
+
+**Pendiente del director**
+- Ronda 2, y la pregunta de las crisis con el aviso del doble recuento (`pendientes.md`).
+- Opcional: permitir en el entorno de la nube los dominios de textos clásicos y epigrafía que la revisión encontró bloqueados (`tareas-pc.md` §4).
+
+**Sigue**
+- Borrador de opciones de diseño de personas (H1.1) y datos de onomástica.
+
+---
+
 ## 2026-12-09 · Continuación automática · Registro de sucesos, JSON, demografía y biblia completa
 
 **Hecho**
