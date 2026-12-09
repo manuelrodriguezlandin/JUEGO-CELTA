@@ -211,6 +211,8 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 
 ## Implicaciones para el juego
 
+En los datos del juego: `data/cultivos.json`, `data/ganado.json` y `data/calendario.json` (solo lo verificado; lino, habas, avena, castaño y fiestas de invierno quedan fuera hasta comprobarlos).
+
 1. **Simular** dos ciclos de cereal: de invierno (escanda, trigo, cebada) y de primavera (mijo, panizo). Diversificar reduce el riesgo, y eso da decisiones interesantes al jugador.
 2. **Bellota como recurso de reserva:** abundante, laboriosa de procesar (lavar y tostar) y menos nutritiva por persona-hora. El juego puede hacer que pese más en años malos y en montaña.
 3. **Ganado vacuno = riqueza:** sirve para pagar dotes, alianzas, compensaciones y es lo que se roba en las incursiones (ver `guerra-creencias-y-comercio.md`).

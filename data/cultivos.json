@@ -1,0 +1,95 @@
+{
+  "esquema": "cultivo",
+  "version": 1,
+  "descripcion": "Cultivos documentados por la arqueobotánica en la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §1.1). Solo la Edad del Hierro; las épocas anteriores se añadirán desde 01–03. Fuera a propósito: centeno (no es cultivo prerromano), leguminosas y lino (sin verificar), avena (aparece en las síntesis, pero sin aclarar si cultivada) y castaño (debatido). 'ciclo': invierno (siembra en otoño y siega en verano), primavera o ambos, según la biología del cultivo.",
+  "registros": [
+    {
+      "id": "espelta",
+      "nombre": "Escanda o espelta",
+      "cientifico": "Triticum spelta",
+      "ciclo": "invierno",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "nota": "Trigo vestido: se guardaba en espiguillas, sin descascarillar, en fosas (Crastoeiro), lo que lo protege mejor.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "trigo_desnudo",
+      "nombre": "Trigo desnudo",
+      "cientifico": "Triticum aestivum/durum",
+      "ciclo": "invierno",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2020",
+        "tereso_2020"
+      ],
+      "nota": "Predomina en Castelinho y en Vila do Touro (transición Bronce Final–Hierro).",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "cebada",
+      "nombre": "Cebada",
+      "cientifico": "Hordeum vulgare",
+      "ciclo": "ambos",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "nota": "La vestida es frecuente y la desnuda, rara (Crastoeiro). Se siembra en otoño o en primavera.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "mijo",
+      "nombre": "Mijo común",
+      "cientifico": "Panicum miliaceum",
+      "ciclo": "primavera",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "tereso_et_al_2016",
+        "seabra_2020",
+        "tereso_2020"
+      ],
+      "nota": "Esporádico desde el Bronce Medio y generalizado desde el Bronce Final; no tolera la helada, así que se siembra en primavera. En gallego suele llamarse millo miúdo (el uso local varía).",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "panizo",
+      "nombre": "Panizo",
+      "cientifico": "Setaria italica",
+      "ciclo": "primavera",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "nota": "Cultivo secundario. En gallego, paínzo (el uso local varía).",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    }
+  ]
+}

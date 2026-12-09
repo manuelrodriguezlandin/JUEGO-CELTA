@@ -1,0 +1,113 @@
+{
+  "esquema": "especie",
+  "version": 1,
+  "descripcion": "Ganado de la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §2.1). La certeza se refiere a la presencia de la especie; las proporciones locales están sin verificar (Ramil Rego y Fernández Rodríguez 1996, no consultado en texto completo) y el tamaño de los rebaños queda para el equilibrio de H1.5. 'usos': productos y servicios principales.",
+  "registros": [
+    {
+      "id": "vacuno",
+      "nombre": "Vacuno",
+      "cientifico": "Bos taurus",
+      "usos": [
+        "traccion",
+        "leche",
+        "carne",
+        "cuero",
+        "estiercol"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ramil_fernandez_1996"
+      ],
+      "nota": "Principal proveedor de carne en el norte peninsular; sus usos y su papel como riqueza (dote, intercambio, botín) son reconstrucción.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "ovino",
+      "nombre": "Oveja",
+      "cientifico": "Ovis aries",
+      "usos": [
+        "lana",
+        "leche",
+        "carne"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ramil_fernandez_1996"
+      ],
+      "nota": "Con las cabras, quizá los más numerosos en número de animales. La lana se arrancaba en la muda; el esquileo con tijeras de hierro es tardío.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "caprino",
+      "nombre": "Cabra",
+      "cientifico": "Capra hircus",
+      "usos": [
+        "carne",
+        "leche"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ramil_fernandez_1996",
+        "estrabon_geografia_iii"
+      ],
+      "nota": "Estrabón (III 3, 7): los montañeses comen sobre todo carne de macho cabrío.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "porcino",
+      "nombre": "Cerdo",
+      "cientifico": "Sus domesticus",
+      "usos": [
+        "carne",
+        "grasa"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ramil_fernandez_1996"
+      ],
+      "nota": "Criado con bellota y desperdicios (reconstrucción); matanza a la entrada del frío.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "caballo",
+      "nombre": "Caballo",
+      "cientifico": "Equus caballus",
+      "usos": [
+        "monta",
+        "prestigio"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ramil_fernandez_1996",
+        "estrabon_geografia_iii"
+      ],
+      "nota": "Aparece poco en la fauna; bien de prestigio y montura de guerra (reconstrucción). Estrabón cita sacrificios de caballos.",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    }
+  ]
+}

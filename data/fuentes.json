@@ -160,6 +160,66 @@
       "url": "https://ifc.dpz.es/recursos/publicaciones/40/82/02gallego.pdf",
       "verificada": false,
       "nota": "Avelea, Ullea, Cilea; autoría y zona de cada nombre sin verificar."
+    },
+    {
+      "id": "seabra_2018",
+      "cita": "Seabra, L.; Tereso, J. P.; Bettencourt, A. M. S.; Dinis, A. (2018). «Crop diversity and storage structures in the settlement of Crastoeiro (Northwest Iberia): new approaches». Trabajos de Prehistoria 75(2): 361–378.",
+      "url": "https://tp.revistas.csic.es/index.php/tp/article/download/788/812/868",
+      "verificada": false,
+      "nota": "Escanda dominante en fosas, cebada vestida, panizo y bellota constante (economia-dieta-y-calendario.md)."
+    },
+    {
+      "id": "seabra_2020",
+      "cita": "Seabra, L.; Santos, F.; Vaz, F. C.; Leite, J.; Tereso, J. P. (2020). «Crops behind closed walls: Fortified storage at Castelinho in the Late Iron Age of NW Iberia». Journal of Archaeological Science: Reports. doi:10.1016/j.jasrep.2020.102200.",
+      "verificada": false,
+      "nota": "Trigos desnudos dominantes, cebada y mijo en Castelinho."
+    },
+    {
+      "id": "tereso_2020",
+      "cita": "Tereso, J. P. et al. (2020). Cultivos y madera de Vila do Touro (Bronce Final / Hierro I). Complutum.",
+      "url": "https://revistas.ucm.es/index.php/CMPL/article/view/72484",
+      "verificada": false,
+      "nota": "Trigo desnudo y mijo almacenados, algo de cebada; título exacto sin verificar."
+    },
+    {
+      "id": "tereso_ramil_alvarez_2013",
+      "cita": "Tereso, J. P.; Ramil-Rego, P.; Álvarez González, Y. (2013). «Massive storage in As Laias/O Castelo (Ourense, NW Spain) from the Late Bronze Age/Iron Age transition to the Roman period: a palaeoethnobotanical approach». Journal of Archaeological Science 40.",
+      "verificada": false,
+      "nota": "Almacenamiento masivo de cultivos y frutos silvestres."
+    },
+    {
+      "id": "ramil_fernandez_1996",
+      "cita": "Ramil Rego, P.; Fernández Rodríguez, C. (coords.) (1996). La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste.",
+      "url": "https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02",
+      "verificada": false,
+      "nota": "Visto solo el registro bibliográfico; las proporciones de especies están por cotejar en el texto."
+    },
+    {
+      "id": "estrabon_geografia_iii",
+      "cita": "Estrabón, Geografía, libro III (III 2, 9; III 3, 7; III 4, 17). Traducción de la Loeb Classical Library y de Meana y Piñero (Gredos).",
+      "verificada": false,
+      "nota": "Pasajes de III 3, 7 cotejados en la traducción Loeb durante la revisión histórica; leer con espíritu crítico (escribe desde Roma)."
+    },
+    {
+      "id": "xunta_esfolladas",
+      "cita": "Xunta de Galicia, material educativo «As esfolladas» (siembra del millo miúdo en abril–mayo).",
+      "url": "https://edu.xunta.gal/centros/ceipcoutadabeade/system/files/As%20esfolladas%20PDF.pdf",
+      "verificada": false,
+      "nota": "Fuente etnográfica divulgativa: la faena citada es del maíz; falta una fuente etnobotánica para el mijo."
+    },
+    {
+      "id": "barreiro_painzo",
+      "cita": "Barreiro, X. Artículo sobre el millo miúdo o paínzo en Galicia.",
+      "url": "https://dialnet.unirioja.es/descarga/articulo/5962627.pdf",
+      "verificada": false,
+      "nota": "Agricultura tradicional gallega anterior al maíz; título y año sin verificar."
+    },
+    {
+      "id": "bejega_marisqueo",
+      "cita": "Bejega García, V. et al. «El marisqueo en el noroeste de la Península Ibérica durante la Edad del Hierro y la Época Romana».",
+      "url": "https://dialnet.unirioja.es/descarga/articulo/6528860.pdf",
+      "verificada": false,
+      "nota": "Concheros y dos fases del marisqueo; revista y año sin verificar."
     }
   ]
 }

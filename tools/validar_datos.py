@@ -14,7 +14,9 @@ Rules (see data/README.md):
     "demografia": contiguous mortality bands from age 0, increasing sterility
     curve ending at 1, and every parameter the core needs; "nombre": a name,
     "sexo" hombre | mujer, a positive integer "peso", epochs that exist in
-    data/epocas.json, and at least one name per sex.
+    data/epocas.json, and at least one name per sex; "cultivo", "especie" and
+    "tarea_estacional": names, known epochs, cycles, uses, months 1-12, and
+    references to crops and species that exist.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -135,12 +137,95 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta el parámetro '{missing}'")
 
 
-def epoch_ids() -> set[str]:
+def ids_in(file_name: str) -> set[str]:
     try:
-        doc = json.loads((DATA / "epocas.json").read_text(encoding="utf-8"))
+        doc = json.loads((DATA / file_name).read_text(encoding="utf-8"))
         return {rec["id"] for rec in doc["registros"] if isinstance(rec, dict) and "id" in rec}
     except (OSError, json.JSONDecodeError, KeyError, TypeError):
         return set()
+
+
+def epoch_ids() -> set[str]:
+    return ids_in("epocas.json")
+
+
+def check_text(where: str, rec: dict, key: str, errors: list[str]) -> None:
+    if not isinstance(rec.get(key), str) or not rec[key].strip():
+        errors.append(f"{where}: falta '{key}'")
+
+
+def check_id_list(where: str, rec: dict, key: str, known: set[str], what: str, errors: list[str],
+                  required: bool = True) -> None:
+    listed = rec.get(key)
+    if listed is None and not required:
+        return
+    if not isinstance(listed, list) or not listed:
+        errors.append(f"{where}: '{key}' debe ser una lista no vacía")
+        return
+    for item in listed:
+        if item not in known:
+            errors.append(f"{where}: {what} desconocido {item!r} en '{key}'")
+
+
+CROP_CYCLES = {"invierno", "primavera", "ambos"}
+TASK_SCOPES = {"campo", "ganado", "monte", "costa", "casa"}
+TASK_ZONES = {"costa", "interior"}
+
+
+def check_crops(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::crops_from_json (sim/src/farming.cpp)."""
+    epochs = epoch_ids()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        check_text(where, rec, "nombre", errors)
+        check_text(where, rec, "cientifico", errors)
+        if rec.get("ciclo") not in CROP_CYCLES:
+            errors.append(f"{where}: 'ciclo' debe ser uno de {sorted(CROP_CYCLES)}")
+        check_id_list(where, rec, "epocas", epochs, "época", errors)
+
+
+def check_species(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::species_from_json (sim/src/farming.cpp)."""
+    epochs = epoch_ids()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        check_text(where, rec, "nombre", errors)
+        check_text(where, rec, "cientifico", errors)
+        uses = rec.get("usos")
+        if not isinstance(uses, list) or not uses or not all(isinstance(u, str) and u for u in uses):
+            errors.append(f"{where}: 'usos' debe ser una lista de textos")
+        check_id_list(where, rec, "epocas", epochs, "época", errors)
+
+
+def check_tasks(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::calendar_from_json (sim/src/farming.cpp)."""
+    crops, species = ids_in("cultivos.json"), ids_in("ganado.json")
+    covered = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        check_text(where, rec, "nombre", errors)
+        months = rec.get("meses")
+        if not isinstance(months, list) or not months or not all(is_int(m) and 1 <= m <= 12 for m in months):
+            errors.append(f"{where}: 'meses' debe ser una lista de meses del 1 al 12")
+        elif len(set(months)) != len(months):
+            errors.append(f"{where}: 'meses' repetidos")
+        else:
+            covered.update(months)
+        if rec.get("ambito") not in TASK_SCOPES:
+            errors.append(f"{where}: 'ambito' debe ser uno de {sorted(TASK_SCOPES)}")
+        if "zona" in rec and rec["zona"] not in TASK_ZONES:
+            errors.append(f"{where}: 'zona' debe ser una de {sorted(TASK_ZONES)}")
+        check_id_list(where, rec, "cultivos", crops, "cultivo", errors, required=False)
+        check_id_list(where, rec, "especies", species, "especie", errors, required=False)
+    missing = sorted(set(range(1, 13)) - covered)
+    if missing:
+        errors.append(f"{rel}: meses sin ninguna tarea: {missing}")
 
 
 def check_names(rel, records: list, errors: list[str]) -> None:
@@ -171,7 +256,10 @@ def check_names(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: no hay ningún nombre de {sex}")
 
 
-SCHEMA_CHECKS = {"epoca": check_epochs, "demografia": check_demography, "nombre": check_names}
+SCHEMA_CHECKS = {
+    "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
+    "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
+}
 
 
 def main() -> int:

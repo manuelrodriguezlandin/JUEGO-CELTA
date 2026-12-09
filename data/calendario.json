@@ -1,0 +1,479 @@
+{
+  "esquema": "tarea_estacional",
+  "version": 1,
+  "descripcion": "Calendario de trabajo de un castro de Hierro II de la Galicia atlántica (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md, «Calendario de trabajo por meses»). Reconstrucción a partir del ciclo de los cultivos documentados y de la agricultura tradicional gallega anterior al maíz. 'meses': 1 = enero … 12 = diciembre. 'cultivos' y 'especies' remiten a cultivos.json y ganado.json. 'zona': solo si la tarea depende del lugar (costa). Fuera, por estar sin verificar: lino, habas y fiestas de invierno.",
+  "registros": [
+    {
+      "id": "desbroce_y_quema",
+      "nombre": "Desbroce y quema de monte para nuevas tierras",
+      "meses": [
+        1
+      ],
+      "ambito": "campo",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "arado_y_abonado",
+      "nombre": "Arar y abonar con estiércol las tierras de primavera",
+      "meses": [
+        2
+      ],
+      "ambito": "campo",
+      "especies": [
+        "vacuno"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Arado de tracción animal (bueyes o vacas)."
+    },
+    {
+      "id": "siembra_primavera",
+      "nombre": "Siembra de cebada de primavera",
+      "meses": [
+        3
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "cebada"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "La biblia cita también habas y lino, sin verificar: fuera hasta comprobarlos."
+    },
+    {
+      "id": "siembra_mijos",
+      "nombre": "Siembra de mijo y panizo",
+      "meses": [
+        4,
+        5
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "mijo",
+        "panizo"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Fuente etnográfica de la siembra del millo miúdo en abril–mayo; falta una fuente etnobotánica más sólida."
+    },
+    {
+      "id": "escarda",
+      "nombre": "Escarda de los cereales",
+      "meses": [
+        5,
+        6
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "espelta",
+        "trigo_desnudo",
+        "cebada"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "siega_invierno",
+      "nombre": "Siega del cereal de invierno",
+      "meses": [
+        7
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "espelta",
+        "trigo_desnudo",
+        "cebada"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Pico de trabajo del año: todos los brazos en la cosecha."
+    },
+    {
+      "id": "trilla_y_almacenado",
+      "nombre": "Trilla, secado y almacenamiento del grano",
+      "meses": [
+        7,
+        8
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "espelta",
+        "trigo_desnudo",
+        "cebada"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018",
+        "tereso_ramil_alvarez_2013"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "cosecha_mijos",
+      "nombre": "Cosecha de mijo y panizo",
+      "meses": [
+        8,
+        9
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "mijo",
+        "panizo"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Deducida del ciclo del cultivo (siembra en abril–mayo); sin fuente etnobotánica cotejada."
+    },
+    {
+      "id": "siembra_invierno",
+      "nombre": "Siembra de escanda, trigo y cebada de invierno",
+      "meses": [
+        10,
+        11
+      ],
+      "ambito": "campo",
+      "cultivos": [
+        "espelta",
+        "trigo_desnudo",
+        "cebada"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "ganado_al_abrigo",
+      "nombre": "Ganado al abrigo, con forraje almacenado",
+      "meses": [
+        12,
+        1,
+        2
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino",
+        "porcino",
+        "caballo"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "partos_ovicaprinos",
+      "nombre": "Partos de ovejas y cabras",
+      "meses": [
+        2
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "ovino",
+        "caprino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "pastos_bajos",
+      "nombre": "Primeros pastos y pasto en praderas bajas",
+      "meses": [
+        3,
+        4,
+        5
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "arrancado_lana",
+      "nombre": "Arrancado de la lana en la muda",
+      "meses": [
+        5,
+        6
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "ovino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "El esquileo con tijeras de hierro es tardío."
+    },
+    {
+      "id": "pastos_altos",
+      "nombre": "Ganado en los pastos altos del monte (traslados cortos)",
+      "meses": [
+        6,
+        7
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Sin pruebas de trashumancia a larga distancia."
+    },
+    {
+      "id": "rastrojos",
+      "nombre": "Ganado en los rastrojos, que abona los campos",
+      "meses": [
+        8,
+        9
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "seleccion_invernada",
+      "nombre": "Selección del ganado que pasará el invierno",
+      "meses": [
+        10
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino",
+        "porcino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "matanza",
+      "nombre": "Matanza del cerdo; ahumado y salado de la carne",
+      "meses": [
+        11
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "porcino"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "recogida_bellota",
+      "nombre": "Recogida y secado de la bellota",
+      "meses": [
+        10,
+        11
+      ],
+      "ambito": "monte",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "seabra_2018",
+        "estrabon_geografia_iii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Estrabón (III 3, 7): pan de bellota dos tercios del año entre los montañeses; la arqueobotánica la muestra constante pero no dominante [DEBATIDO]."
+    },
+    {
+      "id": "procesado_bellota",
+      "nombre": "Molienda y tostado de la bellota",
+      "meses": [
+        11
+      ],
+      "ambito": "casa",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "seabra_2018",
+        "estrabon_geografia_iii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "frutos_silvestres",
+      "nombre": "Recogida de frutos silvestres",
+      "meses": [
+        9
+      ],
+      "ambito": "monte",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "lena_y_canteria",
+      "nombre": "Leña y cantería en días secos",
+      "meses": [
+        1,
+        2
+      ],
+      "ambito": "monte",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "reparacion_casas",
+      "nombre": "Reparación de casas y murallas",
+      "meses": [
+        3
+      ],
+      "ambito": "casa",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "hilado_y_tejido",
+      "nombre": "Hilado y tejido, cestería, carpintería y reparación de herramientas",
+      "meses": [
+        12,
+        1,
+        2
+      ],
+      "ambito": "casa",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "xunta_esfolladas",
+        "barreiro_painzo",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "marisqueo",
+      "nombre": "Marisqueo a pie en las mareas vivas",
+      "meses": [
+        4,
+        5,
+        6
+      ],
+      "ambito": "costa",
+      "zona": "costa",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "bejega_marisqueo"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Los concheros de castros costeros son consenso; la estacionalidad es reconstrucción."
+    },
+    {
+      "id": "pesca_costera",
+      "nombre": "Pesca costera con buen tiempo",
+      "meses": [
+        5,
+        6
+      ],
+      "ambito": "costa",
+      "zona": "costa",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "bejega_marisqueo"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    }
+  ]
+}
