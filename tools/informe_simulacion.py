@@ -6,8 +6,10 @@ the JSON export (people and event log) and writes a self-contained HTML page:
 summary tiles, population over time, births and deaths, the final population
 pyramid, a comparison with the ranges of the history bible
 (docs/historia/04-hierro-castreno/sociedad-y-demografia.md) and a few sample
-biographies. With several seeds it adds the table that the H1.4 acceptance
-criterion needs (how many runs stay inside every range).
+biographies. With several seeds it adds the check of the H1.4 acceptance
+criterion: no extinction and bible-range growth per run, the bible measures on
+all runs pooled together, and zero absurd cases (`--comprobar` makes the exit
+code reflect it).
 
 It is an analysis tool: floating point is fine here. Standard library only.
 
@@ -15,6 +17,7 @@ Usage:
     python3 tools/informe_simulacion.py --html docs/informes/simulacion.html
     python3 tools/informe_simulacion.py --semilla 7 --castro 150 --anios 100 --partidas 20 --html out.html
     python3 tools/informe_simulacion.py --exportacion sim.json --html out.html   # an existing export
+    python3 tools/informe_simulacion.py --partidas 100 --anios 50 --comprobar      # H1.4 check
 """
 
 from __future__ import annotations
@@ -220,6 +223,89 @@ def status(ok: bool) -> str:
     return "✓ dentro" if ok else "✗ fuera"
 
 
+def merge_runs(runs: list[Run]) -> Run:
+    """All runs as one population (ids shifted so they never collide)."""
+    first = runs[0]
+    shift = max(p.id for run in runs for p in run.people) + 1
+    people: list[Person] = []
+    causes: dict[int, int] = {}
+    for k, run in enumerate(runs):
+        off = k * shift
+        moved = lambda i: i + off if i else 0  # noqa: E731
+        people += [Person(moved(p.id), p.sex, p.birth, p.death, moved(p.mother), moved(p.father), moved(p.partner))
+                   for p in run.people]
+        causes.update({pid + off: cause for pid, cause in run.causes.items()})
+    return Run(first.seed, first.start_year, first.days, first.year_days, people, causes)
+
+
+POSTHUMOUS_DAYS = 280  # A father may die before the birth, at most a pregnancy earlier.
+
+
+def absurd_cases(run: Run) -> list[str]:
+    """Impossible situations (H1.4: must be zero). Plain-language descriptions."""
+    yd = run.year_days
+    by_id = {p.id: p for p in run.people}
+    found = []
+    for p in run.people:
+        if p.death is not None and p.death < p.birth:
+            found.append(f"persona {p.id}: muere antes de nacer")
+        if (p.death if p.death is not None else run.days) - p.birth > 110 * yd:
+            found.append(f"persona {p.id}: pasa de 110 años")
+        mother, father = by_id.get(p.mother), by_id.get(p.father)
+        if mother is not None:
+            age = (p.birth - mother.birth) / yd
+            if mother.sex != FEMALE or not 14 <= age <= 50:
+                found.append(f"persona {p.id}: madre {mother.id} con {age:.1f} años")
+            if mother.death is not None and mother.death < p.birth:
+                found.append(f"persona {p.id}: nace después de morir su madre")
+        if father is not None:
+            age = (p.birth - father.birth) / yd
+            if father.sex != MALE or age < 16:
+                found.append(f"persona {p.id}: padre {father.id} con {age:.1f} años")
+            if father.death is not None and father.death < p.birth - POSTHUMOUS_DAYS:
+                found.append(f"persona {p.id}: concebida tras morir su padre")
+        partner = by_id.get(p.partner)
+        if partner is not None:
+            if partner.sex == p.sex:
+                found.append(f"persona {p.id}: pareja del mismo sexo en la regla provisional")
+            if partner.id in (p.mother, p.father) or p.id in (partner.mother, partner.father):
+                found.append(f"persona {p.id}: emparejada con su padre, madre o hijo")
+    return found
+
+
+@dataclass
+class H14Check:
+    runs: int
+    extinct: int
+    growth_ok: int
+    pooled: dict
+    pooled_ok: list[str]
+    pooled_bad: list[str]
+    absurd: list[str]
+
+    @property
+    def per_run_share(self) -> float:
+        return self.growth_ok / self.runs if self.runs else 0.0
+
+    @property
+    def passed(self) -> bool:
+        return self.per_run_share >= 0.95 and not self.pooled_bad and not self.absurd
+
+
+def check_h14(runs: list[Run]) -> H14Check:
+    extinct = growth_ok = 0
+    absurd: list[str] = []
+    for run in runs:
+        mm = measures(run)
+        extinct += mm["end_pop"] == 0
+        growth_ok += mm["end_pop"] > 0 and inside("growth", mm["growth"])
+        absurd += [f"semilla {run.seed}: {text}" for text in absurd_cases(run)]
+    pooled = measures(merge_runs(runs))
+    ok = [k for k, *_ in TARGETS if inside(k, pooled[k])]
+    bad = [k for k, *_ in TARGETS if not inside(k, pooled[k])]
+    return H14Check(len(runs), extinct, growth_ok, pooled, ok, bad, absurd)
+
+
 # -------------------------------------------------------------------- charts
 
 def population_series(run: Run, step_years: int = 1):
@@ -393,26 +479,58 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
                 + "</div>")
     body.append(f'<p class="note">Hijos por mujer: media de las {m["children_n"]} mujeres cuya vida fértil '
                 "entera cabe en la simulación. Las medidas de una sola partida pequeña tienen mucho ruido; "
-                "la tabla de varias partidas, abajo, es la que cuenta para el hito H1.4. Rangos de "
+                "el criterio de H1.4, abajo, junta varias partidas. Rangos de "
                 "<code>docs/historia/04-hierro-castreno/sociedad-y-demografia.md</code> [RECONSTRUCCIÓN].</p>")
 
     if len(runs) > 1:
-        body.append(f"<h2>{len(runs)} partidas con semillas distintas</h2>")
+        check = check_h14(runs)
+        body.append(f"<h2>Criterio del hito H1.4 con {len(runs)} partidas</h2>")
+        body.append(
+            "<p>El criterio tiene tres partes: en cada partida, que la aldea no se extinga y que su "
+            "crecimiento medio quede en el rango de la biblia (al menos el 95 % de las partidas); en el "
+            "conjunto de todas las partidas, que cada medida de la biblia quede en su rango; y ningún "
+            "caso absurdo (madres de 12 años, hijos concebidos tras morir el padre, parejas entre "
+            "padres e hijos…).</p>")
+        share = f"{check.per_run_share * 100:.0f} %"
+        body.append('<div class="tiles">'
+                    + hr.tile("Partidas sin extinción y con crecimiento en rango",
+                              f"{check.growth_ok} de {check.runs}",
+                              f"{share}; se pide al menos el 95 %. Extinguidas: {check.extinct}.")
+                    + hr.tile("Medidas del conjunto dentro de rango",
+                              f"{len(check.pooled_ok)} de {len(TARGETS)}",
+                              "Todas las partidas juntas, como una sola población.")
+                    + hr.tile("Casos absurdos", str(len(check.absurd)), "Se pide cero.")
+                    + "</div>")
+        rows = [[label, fmt(key, check.pooled[key]), ref, status(inside(key, check.pooled[key]))]
+                for key, label, unit, lo, hi, ref in TARGETS]
+        body.append('<div class="scroll">' + hr.data_table(
+            ["Medida (todas las partidas)", "Simulación", "Biblia (rango)", "Estado"], rows) + "</div>")
+        if check.absurd:
+            body.append("<p>Casos absurdos encontrados: " + "; ".join(check.absurd[:20]) + ".</p>")
+        growths = [measures(run)["growth"] for run in runs]
+        growths = [g for g in growths if g == g]
+        if len(growths) > 1:
+            spread = f"{statistics.stdev(growths) * 100:.1f}".replace(".", ",")
+            body.append(
+                f'<p class="note">El crecimiento medio de cada partida varía unos ±{spread} puntos al año '
+                "(desviación típica) por puro azar: en una aldea pequeña, unos pocos nacimientos o muertes "
+                "de más cambian mucho la cuenta. Cuanto menor es la aldea, más partidas se salen del rango "
+                "de la biblia, que es una media de largo plazo. Cómo medir esta parte del criterio está "
+                "pendiente del director (<code>docs/decisiones/pendientes.md</code>).</p>")
+
         rows = []
-        all_ok = 0
         for run in runs:
             mm = measures(run)
-            ok = all(inside(k, mm[k]) for k, *_ in TARGETS if mm[k] == mm[k])
-            all_ok += ok
             rows.append([str(run.seed), f"{mm['start_pop']} → {mm['end_pop']}", fmt("growth", mm["growth"]),
                          fmt("e0", mm["e0"]), fmt("infant", mm["infant"]), fmt("children", mm["children"]),
-                         status(ok)])
-        body.append('<div class="tiles">' + hr.tile(
-            "Partidas dentro de todos los rangos", f"{all_ok} de {len(runs)}",
-            "Criterio de H1.4: al menos el 95 % (con las crisis ya incluidas).") + "</div>")
+                         status(mm["end_pop"] > 0 and inside("growth", mm["growth"]))])
+        body.append("<details><summary>Ver cada partida</summary>")
+        body.append('<p class="note">El estado de cada fila mira solo la extinción y el crecimiento. Las demás '
+                    "medidas de una aldea pequeña tienen mucho ruido (pocos nacimientos y pocas mujeres que "
+                    "lleguen a los 50 dentro de la partida), por eso se juzgan con todas las partidas juntas.</p>")
         body.append('<div class="scroll">' + hr.data_table(
-            ["Semilla", "Población", "Crecimiento", "e0", "Mortalidad 1.er año", "Hijos por mujer", "Estado"],
-            rows) + "</div>")
+            ["Semilla", "Población", "Crecimiento", "e0", "Mortalidad 1.er año", "Hijos por mujer",
+             "Extinción y crecimiento"], rows) + "</div></details>")
 
     body.append("<h2>Biografías de ejemplo</h2>")
     body.append('<p class="note">Las personas aún no tienen nombre: la onomástica se aplicará en H1.3.</p>')
@@ -448,6 +566,8 @@ def main() -> int:
     parser.add_argument("--galsim", help="ruta del ejecutable galsim")
     parser.add_argument("--exportacion", help="usar una exportación JSON ya hecha en vez de ejecutar galsim")
     parser.add_argument("--html", default=str(ROOT / "docs" / "informes" / "simulacion.html"))
+    parser.add_argument("--comprobar", action="store_true",
+                        help="salir con código 1 si no se cumple el criterio demográfico de H1.4")
     args = parser.parse_args()
 
     if args.exportacion:
@@ -466,6 +586,19 @@ def main() -> int:
     print(f"Informe: {args.html}")
     for key, label, *_ in TARGETS:
         print(f"  {label}: {fmt(key, m[key])} ({status(inside(key, m[key]))})")
+    if len(runs) > 1 or args.comprobar:
+        check = check_h14(runs)
+        print(f"Criterio H1.4 con {check.runs} partidas:")
+        print(f"  sin extinción y con crecimiento en rango: {check.growth_ok} de {check.runs} "
+              f"({check.per_run_share * 100:.0f} %, se pide ≥ 95 %)")
+        print(f"  medidas del conjunto dentro de rango: {len(check.pooled_ok)} de {len(TARGETS)}"
+              + (f" (fuera: {', '.join(check.pooled_bad)})" if check.pooled_bad else ""))
+        print(f"  casos absurdos: {len(check.absurd)}")
+        for text in check.absurd[:10]:
+            print(f"    - {text}")
+        print("  CUMPLE" if check.passed else "  NO CUMPLE")
+        if args.comprobar and not check.passed:
+            return 1
     return 0
 
 

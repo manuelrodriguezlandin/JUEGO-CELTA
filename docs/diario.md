@@ -9,12 +9,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 **Hecho**
 - Nombres de persona: `data/nombres.json` con los 19 nombres atestiguados de la lista A (11 de hombre y 8 de mujer), con zona, peso de frecuencia, épocas de uso (solo Hierro) y 11 fuentes nuevas en `fuentes.json`, todas sin verificar y con nota de qué cotejar. Validador (`check_names`) y cargador `galsim::load_names` con sorteo ponderado reproducible y pruebas.
 - Rendimiento medido: un oppidum de 1500 personas durante 100 años tarda 0,24 s; 5000 personas, 1 s.
+- Criterio de H1.4 comprobado automáticamente en el informe (`--comprobar`): medidas del conjunto 8 de 8 en rango y 0 casos absurdos, pero 93 de 100 partidas con el crecimiento en rango (se pide 95). La causa es el azar de una aldea pequeña, no un fallo de reglas: con 300 personas salen 98. Informe regenerado con 100 partidas de 50 años.
 
 **Decidido (técnico)**
 - Solo la lista A entra en los datos. Las listas B (sin verificar) y C (reconstruidas) esperan a que el director decida cómo se nombra a la gente (H1.1/H1.3).
 
+**Pendiente del director**
+- Nueva pregunta menor: cómo medir el crecimiento por partida en el criterio de H1.4 (`pendientes.md`; va con la hoja de ruta).
+
 **Sigue**
-- Datos de cultivos, ganado y calendario (H1.2) y comprobación automática del criterio de H1.4.
+- Datos de cultivos, ganado y calendario (H1.2).
 
 ---
 

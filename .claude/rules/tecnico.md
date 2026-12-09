@@ -7,7 +7,7 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug   #
 cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize  # con detectores ASan/UBSan
 ./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50                  # simulación sin gráficos
 ./build/debug/sim/galsim --seed 42 --years 100 --castro 150 --exportar sim.json  # castro con demografía de fondo
-python3 tools/informe_simulacion.py --partidas 20                              # informe HTML (docs/informes/simulacion.html)
+python3 tools/informe_simulacion.py --partidas 100 --anios 50 --comprobar       # informe HTML (docs/informes/simulacion.html) y criterio H1.4
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 ```

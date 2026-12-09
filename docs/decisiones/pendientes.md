@@ -48,6 +48,11 @@ Las fuentes clásicas dicen que las mujeres trabajaban el campo (Estrabón, sobr
 
 ## Para rondas siguientes (anotado, aún sin plantear)
 
+- **Criterio demográfico de H1.4** (decidir con la hoja de ruta, H0.5). Hoy pide que, en al menos el 95 % de 100 partidas de 50 años, el crecimiento medio de cada partida caiga en el rango de la biblia (−0,1 % a +1,0 % anual). Con la demografía de fondo, las medias del conjunto clavan la biblia (8 de 8 medidas en rango, 0 casos absurdos), pero por puro azar el crecimiento de una aldea pequeña varía mucho: cumplen 83 de 100 partidas con 100 personas, 93 con 150 y 98 con 300 (`python3 tools/informe_simulacion.py --partidas 100 --anios 50 --castro N`). Opciones:
+  - a) Por partida, pedir solo que la aldea no se extinga ni se dispare (que en 50 años no baje de la mitad ni pase del triple), y medir los rangos de la biblia en el conjunto de partidas ★. Es lo que hace la demografía real; las crisis lo harán aún más variable.
+  - b) Mantener el criterio tal cual: obligaría a una demografía artificialmente estable o a una aldea más grande que la documentada.
+  - c) Medir el crecimiento en la comarca (castro y vecinos juntos), si en la ronda 2 se eligen vecinos simulados.
+
 - Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
 - Sacrificios y ritos violentos que citan las fuentes clásicas: recomendación del estudio, solo en el códice, con su grado de certeza.
 - Nombres de personas en el Neolítico y el Bronce, épocas de las que no se conoce ningún nombre (propuesta en `docs/historia/pueblos-y-onomastica.md` §4.5).
