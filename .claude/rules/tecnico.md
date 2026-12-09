@@ -6,6 +6,8 @@
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug   # compilar y probar
 cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize  # con detectores ASan/UBSan
 ./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50                  # simulación sin gráficos
+./build/debug/sim/galsim --seed 42 --years 100 --castro 150 --exportar sim.json  # castro con demografía de fondo
+python3 tools/informe_simulacion.py --partidas 20                              # informe HTML (docs/informes/simulacion.html)
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 ```
@@ -30,6 +32,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
 - Personas: registro `People` del mundo (ids densos que no se reutilizan; los muertos se conservan). Altas y bajas solo con `world.add_founder`, `world.record_birth` y `world.record_death`, que validan y anotan el suceso.
+- Demografía de fondo: `DemographySystem` (ADR 0007), datos en `data/demografia.json`. Azar por flujos (propósito, persona, día) con etiquetas `kTag…` que nunca se renumeran; causas de muerte en `death_cause`.
 - Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.
 - Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).
 - Commit y push tras cada avance que funcione; `main` siempre compilando y con las pruebas pasando.

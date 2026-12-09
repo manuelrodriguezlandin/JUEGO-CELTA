@@ -82,3 +82,4 @@ out/
 __pycache__/
 *.pyc
 informes/generados/
+/sim.json

@@ -25,6 +25,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Niveles de detalle (LOD):** simular o dibujar con más precisión lo que está cerca de la atención del jugador y de forma resumida lo lejano.
 - **Prueba automática:** pequeño programa que comprueba que una parte del código hace lo que debe; se ejecutan todas en cada cambio.
 - **Rama (branch):** línea de trabajo paralela en git; `main` es la principal y siempre debe funcionar.
+- **Demografía de fondo:** nacimientos y muertes «normales» de una población, sin crisis (hambres, epidemias, guerras). Las crisis se suman aparte.
+- **Esperanza de vida al nacer (e0):** años que vive de media un recién nacido. En la Edad del Hierro rondaría los 25, sobre todo por la altísima mortalidad infantil: quien llegaba a adulto solía vivir hasta los 45–50.
 - **Semilla:** número que inicializa el azar de una partida; la misma semilla repite el mismo azar.
 - **Sanitizers (detectores):** modos de compilación que vigilan errores de memoria y operaciones indefinidas mientras corren las pruebas.
 

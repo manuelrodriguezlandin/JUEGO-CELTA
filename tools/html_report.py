@@ -197,6 +197,47 @@ def line_chart(chart: LineChart, end_labels: bool = True) -> str:
             f'<details><summary>Ver los datos en tabla</summary><div class="scroll">{table}</div></details>')
 
 
+def pyramid_chart(groups: list[str], left: list[float], right: list[float],
+                  left_name: str, right_name: str, unit: str = "personas") -> str:
+    """Population pyramid: one horizontal bar per age group, left and right of a
+    shared axis (slot 1 left, slot 2 right). Oldest group on top. Each bar has a
+    native hover tooltip; a legend and a data table travel with the chart."""
+    width, row, gap = 640, 18, 2
+    top, bottom, mid_gap = 8, 28, 56
+    n = len(groups)
+    height = top + n * (row + gap) + bottom
+    half = (width - mid_gap) / 2
+    peak = max(max(left), max(right), 1)
+
+    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Pirámide de población">']
+    cx_left, cx_right = half, half + mid_gap
+    for i, label in enumerate(reversed(groups)):
+        k = n - 1 - i
+        y = top + i * (row + gap)
+        wl = left[k] / peak * (half - 8)
+        wr = right[k] / peak * (half - 8)
+        parts.append(f'<text x="{width / 2:.1f}" y="{y + row - 5}" text-anchor="middle">{_esc(label)}</text>')
+        if wl > 0:
+            parts.append(f'<rect x="{cx_left - wl:.1f}" y="{y}" width="{wl:.1f}" height="{row}" rx="2" '
+                         f'fill="var({SERIES_SLOTS[0]})"><title>{_esc(left_name)}, {_esc(label)}: '
+                         f'{left[k]:.0f} {unit}</title></rect>')
+        if wr > 0:
+            parts.append(f'<rect x="{cx_right:.1f}" y="{y}" width="{wr:.1f}" height="{row}" rx="2" '
+                         f'fill="var({SERIES_SLOTS[1]})"><title>{_esc(right_name)}, {_esc(label)}: '
+                         f'{right[k]:.0f} {unit}</title></rect>')
+    base = top + n * (row + gap) + 16
+    parts.append(f'<text x="{cx_left:.1f}" y="{base}" text-anchor="end">{_esc(left_name)} ←</text>')
+    parts.append(f'<text x="{cx_right:.1f}" y="{base}">→ {_esc(right_name)}</text>')
+    parts.append("</svg>")
+    legend = ('<div class="legend">'
+              f'<span style="--c:var({SERIES_SLOTS[0]})">{_esc(left_name)}</span>'
+              f'<span style="--c:var({SERIES_SLOTS[1]})">{_esc(right_name)}</span></div>')
+    table = data_table(["Edad", left_name, right_name],
+                       [[g, f"{a:.0f}", f"{b:.0f}"] for g, a, b in zip(groups, left, right)])
+    return (f'{legend}<div class="chart-scroll"><div class="chart">{"".join(parts)}</div></div>'
+            f'<details><summary>Ver los datos en tabla</summary><div class="scroll">{table}</div></details>')
+
+
 def data_table(header: list[str], rows: list[list[str]], marked: set[tuple[int, int]] | None = None,
                cell_styles: dict[tuple[int, int], str] | None = None) -> str:
     marked = marked or set()
