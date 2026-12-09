@@ -17,6 +17,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **JSON:** formato de texto para datos (listas y campos con nombre), legible por personas y programas.
 - **Lumen / Nanite:** tecnologías de Unreal 5 para iluminación global en tiempo real (Lumen) y geometría con millones de polígonos (Nanite).
 - **MCP (Model Context Protocol):** protocolo para que un asistente de IA maneje herramientas externas; Unreal 5.8 trae un plugin experimental para conectarlo al editor.
+- **Registro de sucesos:** diario interno de la simulación donde queda apuntado, con fecha, cada hecho notable (un nacimiento, una muerte, una disputa). Sirve para explicar por qué pasó algo y para escribir biografías e informes.
+- **Tasa neta de reproducción:** número medio de hijas que deja cada mujer recién nacida, contando las que mueren antes de tener hijos. Si vale 1, la población se mantiene; por encima de 1 crece.
 - **Motor (de juego):** programa base que dibuja, reproduce sonido y gestiona la interacción (aquí, Unreal Engine).
 - **MSVC:** el compilador de C++ de Microsoft, el que usa Unreal en Windows.
 - **Núcleo de simulación:** el "cerebro" del juego (personas, economía, política, historia), independiente de los gráficos; se puede ejecutar sin pantalla.

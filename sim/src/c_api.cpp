@@ -65,4 +65,17 @@ int galsim_world_load(galsim_world* world, const uint8_t* data, size_t size) {
     return world->world.load(std::span<const std::byte>(bytes, size)) ? 1 : 0;
 }
 
+uint64_t galsim_world_event_count(const galsim_world* world) {
+    return world != nullptr ? world->world.events().size() : 0;
+}
+
+int galsim_world_event(const galsim_world* world, uint64_t index, galsim_event* out) {
+    if (world == nullptr || out == nullptr || index >= world->world.events().size()) {
+        return 0;
+    }
+    const galsim::Event& e = world->world.events().events()[static_cast<std::size_t>(index)];
+    *out = galsim_event{e.day, e.value, e.kind, e.subject, e.object, 0};
+    return 1;
+}
+
 }  // extern "C"

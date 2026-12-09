@@ -7,7 +7,8 @@
 // later phases; Phase 0 only provides the skeleton and its guarantees:
 //  - deterministic: same seed + same systems + same commands => same state;
 //  - headless: no engine, graphics or OS dependencies;
-//  - observable: state_hash() summarises the state for reproducibility tests.
+//  - observable: state_hash() summarises the state for reproducibility tests,
+//    and the event log records what happened and why.
 
 #include <cstdint>
 #include <cstddef>
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/event_log.hpp"
 #include "galsim/random.hpp"
 #include "galsim/serialization.hpp"
 
@@ -67,7 +69,12 @@ public:
         return Rng::for_stream(config_.seed, stream_id);
     }
 
-    // Stable 64-bit summary of the whole world state.
+    // Records an event dated today (see event_log.hpp and event_kinds.hpp).
+    void record_event(std::uint32_t kind, std::uint32_t subject = 0, std::uint32_t object = 0,
+                      std::int64_t value = 0);
+    const EventLog& events() const noexcept { return events_; }
+
+    // Stable 64-bit summary of the whole world state, including the event log.
     std::uint64_t state_hash() const noexcept;
 
     // Save game. The format is versioned and platform independent.
@@ -78,13 +85,14 @@ public:
     bool load(std::span<const std::byte> data);
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
-    static constexpr std::uint32_t kSaveFormatVersion = 1;
+    static constexpr std::uint32_t kSaveFormatVersion = 2;  // 2: event log
 
 private:
     bool load_unchecked(std::span<const std::byte> data);
 
     WorldConfig config_;
     std::int64_t days_elapsed_ = 0;
+    EventLog events_;
     std::vector<std::unique_ptr<System>> systems_;
 };
 

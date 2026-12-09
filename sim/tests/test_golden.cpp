@@ -11,6 +11,7 @@
 #include <memory>
 #include <vector>
 
+#include "galsim/event_kinds.hpp"
 #include "galsim/fixed.hpp"
 #include "galsim/world.hpp"
 #include "test_systems.hpp"
@@ -20,7 +21,7 @@ using namespace galsim;
 namespace {
 
 // Exercises every logic-safe primitive: Fixed arithmetic, chance, normal_fixed,
-// uniform_int and per-entity streams.
+// uniform_int, per-entity streams and the event log.
 class GoldenSystem final : public System {
 public:
     explicit GoldenSystem(const World& world) {
@@ -38,6 +39,8 @@ public:
             v += rng.normal_fixed(Fixed::zero(), Fixed::lit(0.1));
             if (rng.chance(Fixed::lit(0.01) + seasonal * Fixed::lit(0.02))) {
                 v = v * Fixed::lit(0.9) / Fixed::lit(1.1);
+                world.record_event(event_kind::kTestFirst + 10, static_cast<std::uint32_t>(i + 1), 0,
+                                   v.raw());
             }
             v -= Fixed::ratio(rng.uniform_int(0, 3), 1000);
             values_[i] = v;
@@ -68,7 +71,7 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
     world.add_system(std::make_unique<GoldenSystem>(world));
     world.step_days(20 * kDaysPerYear);
 
-    constexpr std::uint64_t kExpected = 0xD9892D741D68112AULL;
+    constexpr std::uint64_t kExpected = 0x40F2A87FFF69572ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

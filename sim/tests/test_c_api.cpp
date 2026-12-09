@@ -53,3 +53,17 @@ TEST_CASE("C API save and load") {
     galsim_world_destroy(copy);
     galsim_world_destroy(world);
 }
+
+TEST_CASE("C API exposes the event log") {
+    galsim_world* world = galsim_world_create(3, galsim::from_bce(300));
+    galsim_world_step_days(world, 10);
+    CHECK(galsim_world_event_count(world) == 0);
+    galsim_event e{};
+    e.kind = 77;
+    CHECK(galsim_world_event(world, 0, &e) == 0);
+    CHECK(e.kind == 77);  // untouched on failure
+    CHECK(galsim_world_event(nullptr, 0, &e) == 0);
+    CHECK(galsim_world_event(world, 0, nullptr) == 0);
+    CHECK(galsim_world_event_count(nullptr) == 0);
+    galsim_world_destroy(world);
+}

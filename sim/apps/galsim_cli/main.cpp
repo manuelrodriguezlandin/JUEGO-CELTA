@@ -90,5 +90,6 @@ int main(int argc, char** argv) {
     std::printf("Días simulados: %lld\n", static_cast<long long>(world.days_elapsed()));
     std::printf("Tiempo real:    %.2f ms\n", ms);
     std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world.state_hash()));
+    std::printf("Sucesos:        %zu\n", world.events().size());
     return 0;
 }

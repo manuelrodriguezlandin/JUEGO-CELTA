@@ -25,6 +25,16 @@ typedef struct galsim_date {
     int32_t day_of_year; /* 0..364 */
 } galsim_date;
 
+/* One entry of the world's event log (kinds: galsim/event_kinds.hpp). */
+typedef struct galsim_event {
+    int64_t day;      /* Days elapsed since the start of the game. */
+    int64_t value;    /* Kind-specific payload. */
+    uint32_t kind;
+    uint32_t subject; /* 0 = none */
+    uint32_t object;  /* 0 = none */
+    uint32_t reserved;
+} galsim_event;
+
 uint32_t galsim_api_version(void);
 
 /* Returns NULL on allocation failure. */
@@ -45,6 +55,11 @@ size_t galsim_world_save(const galsim_world* world, uint8_t* out, size_t capacit
 
 /* Returns 1 on success; on failure returns 0 and leaves the world unchanged. */
 int galsim_world_load(galsim_world* world, const uint8_t* data, size_t size);
+
+/* Event log, oldest first. galsim_world_event returns 1 and fills `out` if
+ * `index` is valid; otherwise returns 0 and leaves `out` untouched. */
+uint64_t galsim_world_event_count(const galsim_world* world);
+int galsim_world_event(const galsim_world* world, uint64_t index, galsim_event* out);
 
 #ifdef __cplusplus
 }

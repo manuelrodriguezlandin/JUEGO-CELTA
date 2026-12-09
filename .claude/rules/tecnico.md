@@ -29,5 +29,6 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - **Lógica solo con enteros y `galsim::Fixed`** (Q32.32, ADR 0005); `double` solo en informes/presentación. Azar lógico: `chance(Fixed)`, `uniform_fixed`, `normal_fixed`, `uniform_int`. Decimales de datos con `Fixed::parse`. La prueba de oro (`test_golden.cpp`) debe dar la misma huella en Linux y Windows.
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
+- Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.
 - Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).
 - Commit y push tras cada avance que funcione; `main` siempre compilando y con las pruebas pasando.

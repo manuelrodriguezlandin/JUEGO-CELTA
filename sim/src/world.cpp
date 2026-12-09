@@ -23,11 +23,18 @@ void World::step_days(std::int64_t days) {
     }
 }
 
+void World::record_event(std::uint32_t kind, std::uint32_t subject, std::uint32_t object,
+                         std::int64_t value) {
+    // Days never go backwards inside a running world, so this cannot be rejected.
+    (void)events_.record(Event{days_elapsed_, value, kind, subject, object});
+}
+
 std::uint64_t World::state_hash() const noexcept {
     std::uint64_t h = kHashSeed;
     h = hash_mix(h, config_.seed);
     h = hash_mix(h, static_cast<std::uint64_t>(config_.start_year));
     h = hash_mix(h, static_cast<std::uint64_t>(days_elapsed_));
+    h = hash_mix(h, events_.hash());
     for (const auto& system : systems_) {
         h = hash_mix(h, system->state_hash());
     }
@@ -41,6 +48,7 @@ std::vector<std::byte> World::save() const {
     out.u64(config_.seed);
     out.i32(config_.start_year);
     out.i64(days_elapsed_);
+    events_.save(out);
     out.u32(static_cast<std::uint32_t>(systems_.size()));
     for (const auto& system : systems_) {
         Writer blob;
@@ -71,8 +79,12 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     config.seed = in.u64();
     config.start_year = in.i32();
     const std::int64_t days = in.i64();
+    EventLog events;
+    if (!in.ok() || days < 0 || !events.load(in, days)) {
+        return false;
+    }
     const std::uint32_t count = in.u32();
-    if (!in.ok() || days < 0 || count != systems_.size()) {
+    if (!in.ok() || count != systems_.size()) {
         return false;
     }
     // Validate the layout before touching any system.
@@ -91,6 +103,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     }
     config_ = config;
     days_elapsed_ = days;
+    events_ = std::move(events);
     for (std::size_t i = 0; i < systems_.size(); ++i) {
         Reader blob(blobs[i]);
         if (!systems_[i]->load(blob) || !blob.ok() || !blob.at_end()) {

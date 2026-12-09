@@ -4,6 +4,7 @@ add_library(galsim_core STATIC
   src/fixed.cpp
   src/random.cpp
   src/calendar.cpp
+  src/event_log.cpp
   src/world.cpp
   src/serialization.cpp
   src/c_api.cpp
@@ -52,6 +53,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_fixed.cpp
     tests/test_random.cpp
     tests/test_calendar.cpp
+    tests/test_event_log.cpp
     tests/test_world.cpp
     tests/test_serialization.cpp
     tests/test_c_api.cpp
