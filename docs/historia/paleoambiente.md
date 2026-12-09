@@ -1,6 +1,6 @@
 # Paleoambiente del Noroeste · Clima, vegetación, fauna, costa y ríos
 
-> **Ámbito:** Galicia y su entorno inmediato, del Mesolítico final a la época romana inicial. Épocas usadas en este documento: **Mesolítico final y Neolítico** (c. 5500–3000 a. C.), **Calcolítico** (c. 3000–2200 a. C.), **Bronce** (c. 2200–800 a. C., con el Bronce Final atlántico c. 1200–800 a. C.), **Hierro** (c. 800–150 a. C.) y **época romana inicial** (c. 150 a. C. – 100 d. C.). Las fronteras son orientativas; ver `cronologia.md`.
+> **Ámbito:** Galicia y su entorno inmediato, del Mesolítico final a la época romana inicial. Épocas usadas en este documento: **Mesolítico final y Neolítico** (c. 5500–2850 a. C.; sin cultivos antes de c. 4500), **Calcolítico** (c. 2850–2200 a. C.), **Bronce** (c. 2200–800 a. C., con el Bronce Final atlántico c. 1200–800 a. C.), **Hierro**, con su fase final (c. 800 a. C. – conquista efectiva, c. 19 a. C.) y **época romana inicial** (desde c. 19 a. C. hasta c. 100 d. C.). Las fronteras son orientativas; ver `cronologia.md`.
 >
 > **Conversión de fechas:** los estudios paleoambientales dan las fechas en años "cal BP" (calibrados antes de 1950). Para pasarlas a a. C. se resta 1950: 4,2 ka cal BP ≈ 2250 a. C.; 2,8 ka ≈ 850 a. C.
 >
@@ -43,11 +43,11 @@ Otros valores comprobados (AEMET):
 |---|---|---|---|
 | A Coruña (1387) | Lluvia: enero / febrero / agosto / año | 112 / 88 / 35 / 1014 mm | [CONSENSO] (dato instrumental) |
 | A Coruña (1387) | Días de lluvia ≥ 1 mm: enero / agosto / año | 14,0 / 5,7 / c. 130 | [CONSENSO] |
-| A Coruña (1387) | Días de helada en enero | 0,1 (lectura de columna deducida del orden estándar de la tabla) | [CONSENSO] / lectura a confirmar |
+| A Coruña (1387) | Días de helada en enero | 0,1 (lectura de columna deducida del orden estándar de la tabla) | [SIN VERIFICAR] (lectura de columna) |
 | Santiago Aeropuerto (1428, 370 m) | T media enero / julio / año | 7,7 / 18,6 / 13,0 °C | [CONSENSO] |
 | Santiago Aeropuerto (1428) | Lluvia enero / julio / año; días de lluvia al año; días de helada (enero / año) | 210 / 43 / 1787 mm; 139,5; 4,1 / 13,3 | [CONSENSO] |
 | Lugo Aeropuerto (1505) | Lluvia enero / julio / año; días de lluvia enero / julio / año | 114 / 34 / 1052 mm; 14,0 / 4,6 / 126,3 | [CONSENSO] |
-| Lugo Aeropuerto (1505) | Días de niebla al año | c. 94 | [CONSENSO] (lectura de columna a confirmar) |
+| Lugo Aeropuerto (1505) | Días de niebla al año | c. 94 | [SIN VERIFICAR] (lectura de columna) |
 | Ourense (1690A) | T media / máx. media / mín. media en enero | 8,0 / 12,7 / 3,4 °C | [CONSENSO] |
 | Ourense (1690A) | T media de julio | — | [SIN VERIFICAR] (no se obtuvo la fila) |
 
@@ -55,28 +55,29 @@ Otros valores comprobados (AEMET):
 
 | Época | Temperatura media anual | Precipitación | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Base preindustrial (corrección previa a todo lo demás) | −0,5 °C | −0,3 a −1,0 °C | [SIN VERIFICAR] | Las normales 1981–2010 ya incluyen parte del calentamiento reciente; falta una cifra regional comprobada. |
-| Mesolítico final y Neolítico (5500–3000 a. C.) | 0 °C | −0,5 a +1,0 °C; precipitación +5 % (0 a +15 %) | [DEBATIDO] | Óptimo térmico en la ría de Vigo (8,0–6,0 ka BP); el polen apunta a veranos más frescos y húmedos en la zona atlántica entre 8 y 4 ka (Liu et al. 2023), los quironómidos no coinciden. |
-| Calcolítico y Bronce Antiguo (3000–1800 a. C.) | −0,2 °C | −1,0 a +0,5 °C; precipitación −5 % (−15 a +5 %) | [DEBATIDO] | Aridificación ibérica de largo plazo con el evento 4,2 ka (Schirrmacher et al.); en Galicia el evento apenas se ve (Mighall et al. 2023). |
-| Bronce Medio y Final (1800–850 a. C.) | −0,3 °C | −1,0 a +0,3 °C | [RECONSTRUCCIÓN] | Alternancia de fases frías y cálidas en la turbera de mercurio (Martínez Cortizas et al. 1999), sin cifras comprobadas. |
-| Transición Bronce–Hierro y evento 2,8 ka (c. 850–700 a. C.) | −0,5 °C | −1,0 a 0 °C; precipitación ±10 % (variante fría y húmeda o seca) | [DEBATIDO] | Frío y húmedo en Irlanda hacia 750 a. C.; seco en el lago de Ocelo (Trevinca) 800–200 a. C.; difuso en el Xistral. |
-| Hierro II y fase final (c. 400–150 a. C.) | +0,3 °C | −0,3 a +1,0 °C | [RECONSTRUCCIÓN] | Transición al Período Cálido Romano. |
-| Período Cálido Romano (250 a. C. – 450 d. C.) | +0,5 °C | 0 a +1,0 °C | [CONSENSO] en su existencia / [RECONSTRUCCIÓN] en la cifra | Flujo polínico alto en la ría de Vigo, 250 a. C. – 450 d. C.; variaciones de baja amplitud, del orden de 1 °C (Desprat et al. 2003). |
+| Base preindustrial (corrección previa a todo lo demás) | −0,5 °C (−0,3 a −1,0 °C) | — | [SIN VERIFICAR] | Las normales 1981–2010 ya incluyen parte del calentamiento reciente; falta una cifra regional comprobada. |
+| Mesolítico final y Neolítico (5500–2850 a. C.) | 0 °C (−0,5 a +1,0) | +5 % (0 a +15 %) | [DEBATIDO] | Óptimo térmico en la ría de Vigo (8,0–6,0 ka BP); el polen apunta a veranos más frescos y húmedos en la zona atlántica entre 8 y 4 ka (Liu et al. 2023), los quironómidos no coinciden. |
+| Calcolítico y Bronce Antiguo (2850–1800 a. C.) | −0,2 °C (−1,0 a +0,5) | −5 % (−15 a +5 %) [RECONSTRUCCIÓN sin base regional] | [DEBATIDO] | Schirrmacher et al. describen en el **sur** peninsular un evento 4,2 ka sobre todo estival, con lluvia invernal probablemente constante, y un declive del suroeste posterior al 2850 a. C. ligado a la bajada de la lluvia invernal a largo plazo; no es trasladable a Galicia, donde el evento apenas se ve (Mighall et al. 2023). |
+| Bronce Medio y Final (1800–850 a. C.) | −0,3 °C (−1,0 a +0,3) | — | [RECONSTRUCCIÓN] | Alternancia de fases frías y cálidas en la turbera de mercurio (Martínez Cortizas et al. 1999), sin cifras comprobadas. |
+| Transición Bronce–Hierro y evento 2,8 ka (c. 850–700 a. C.) | −0,5 °C (−1,0 a 0) | ±10 % (variante fría y húmeda o seca) | [DEBATIDO] | Frío y húmedo en Irlanda hacia 750 a. C.; seco en el lago de Ocelo (Trevinca) 800–200 a. C.; difuso en el Xistral. |
+| Hierro I (c. 700–400 a. C.) | 0 °C (−0,5 a +0,5) | — | [RECONSTRUCCIÓN] | Sin registro regional con cifras; vuelta gradual a valores medios tras el evento 2,8 ka. |
+| Hierro II (c. 400–250 a. C.) | +0,3 °C (−0,3 a +1,0) | — | [RECONSTRUCCIÓN] | Transición al Período Cálido Romano. |
+| Período Cálido Romano (250 a. C. – 450 d. C.) | +0,5 °C (0 a +1,0) | — | [CONSENSO] en su existencia / [RECONSTRUCCIÓN] en la cifra | Flujo polínico alto en la ría de Vigo, 250 a. C. – 450 d. C.; variaciones de baja amplitud, del orden de 1 °C (Desprat et al. 2003). |
 | Variabilidad interanual | desviación típica de la T anual ≈ 0,6 °C; de la lluvia anual ≈ 20 % | — | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | Para generar años buenos y malos; sin cifra regional comprobada. |
 
 ### Paisaje, costa y especies por época
 
-| Parámetro | Neolítico (5500–3000) | Calcolítico (3000–2200) | Bronce (2200–800) | Hierro (800–150) | Romana inicial | Certeza |
+| Parámetro | Mesolítico final y Neolítico (5500–2850; cultivos desde c. 4500) | Calcolítico (2850–2200) | Bronce (2200–800) | Hierro y fase final (800 a. C. – c. 19 a. C.) | Romana inicial (desde c. 19 a. C.) | Certeza |
 |---|---|---|---|---|---|---|
 | Cobertura forestal en tierras bajas y medias | 80 % (65–95) | 65 % (50–80) | 55 % (40–70) | 40 % (25–55) | 35 % (20–50) | [RECONSTRUCCIÓN]: la **tendencia** es [CONSENSO]; las cifras son una propuesta de equilibrio |
 | Brezal y tojal (monte abierto) | 5 % | 15 % | 20 % | 30 % | 30 % | [RECONSTRUCCIÓN] |
 | Cultivos y prados | <2 % | 3 % | 5 % | 10–15 % | 15 % | [RECONSTRUCCIÓN] |
-| Nivel relativo del mar respecto al actual | −6 m hacia 5000 a. C. (−7 a −5); −3 m hacia 3500 a. C. (−7 a −1) | −1,5 m (−3 a 0) | −0,5 m (−1,5 a 0) | 0 m (−1 a 0) | 0 m | [DEBATIDO] (ver apartado 4) |
+| Nivel relativo del mar respecto al actual | −7 m o más hasta c. 3750 a. C. (−9 a −5; Bao et al. 2007, laguna de Traba) | −3 m (−5 a −1) [RECONSTRUCCIÓN por interpolación; revisar con Leorri et al. 2013] | −0,5 m (−1,5 a 0) | 0 m (−1 a 0) | 0 m | [DEBATIDO] (ver apartado 4) |
 | Castaño | ausente o testimonial | testimonial | testimonial | raro | en expansión | [DEBATIDO] |
-| Uro | probable | posible | incierto | muy incierto | no | [RECONSTRUCCIÓN] sobre un dato mesolítico [CONSENSO] |
-| Caballo doméstico | no | no | desde c. 1850 a. C. | sí | sí | [CONSENSO] (escala peninsular) |
+| Uro | probable | posible, como rareza | incierto | muy incierto | no | [RECONSTRUCCIÓN] sobre un dato mesolítico [CONSENSO] |
+| Caballo doméstico | no | no | en la península al menos desde c. 1850 a. C.; en Galicia, seguro solo en el Bronce Final | sí | sí | [CONSENSO] en la península (Lira Garrido et al. 2025) / [RECONSTRUCCIÓN] en Galicia antes del Bronce Final |
 | Gallina | no | no | no | solo al final y como rareza | posible | [RECONSTRUCCIÓN] / [SIN VERIFICAR] en Galicia |
-| Gato doméstico | no | no | no | no | desde el cambio de era | [CONSENSO] reciente (genómica, 2025) |
+| Gato doméstico | no | no | no | no | desde época romana | [RECONSTRUCCIÓN] sobre un estudio genómico de 2025 (De Martino et al.) |
 
 ## 1. Clima
 
@@ -94,10 +95,10 @@ Otros valores comprobados (AEMET):
 - **Holoceno inicial y evento 8,2 ka** (c. 6250 a. C.):
   - **[CONSENSO]** En la turbera de **Pena da Cadela** (sierra del Xistral, 970 m), el clima y el fuego fueron los principales motores del cambio de vegetación en el Holoceno inicial y medio, con un **retroceso breve del bosque hacia 8,2 ka cal BP** (Mighall et al. 2023).
 - **Óptimo climático del Holoceno medio:**
-  - **[CONSENSO]** Un sondeo multiproxy de la **ría de Vigo** sitúa un **óptimo térmico entre 8,0 y 6,0 ka BP**, cuando el nivel del mar se estabilizaba (estudio citado en la bibliografía de nivel del mar; autoría [SIN VERIFICAR]).
+  - **[DEBATIDO]** Un sondeo multiproxy de la **ría de Vigo** sitúa un **óptimo térmico entre 8,0 y 6,0 ka BP**, cuando el nivel del mar se estabilizaba (estudio citado en la bibliografía de nivel del mar; autoría [SIN VERIFICAR]).
   - **[DEBATIDO]** La reconstrucción polínica de 117 sitios ibéricos de Liu et al. (2023) encuentra que entre 8 y 4 ka la **zona atlántica tenía veranos más frescos y más humedad**, y advierte de que las temperaturas de verano reconstruidas con **quironómidos** (larvas de mosquito en lagos; Muñoz Sobrino et al. 2013; Tarrats et al. 2018) **no coinciden** con las del polen en los mismos sitios. Para el juego: un Neolítico templado y húmedo, sin una anomalía térmica clara.
 - **Evento 4,2 ka** (c. 2250 a. C.):
-  - **[DEBATIDO]** A escala ibérica se describe una **aridificación de largo plazo** con el evento 4,2 ka superpuesto, y un descenso de la lluvia invernal que pudo influir en una crisis demográfica del suroeste (Schirrmacher et al. [referencia completa SIN VERIFICAR]); sus autores reconocen que su manifestación en la península es poco clara por falta de archivos bien fechados.
+  - **[DEBATIDO]** A escala ibérica se describe una **aridificación de largo plazo** con el evento 4,2 ka superpuesto, y un descenso de la lluvia invernal que pudo influir en una crisis demográfica del suroeste (Schirrmacher et al. [referencia completa SIN VERIFICAR]); sus autores reconocen que su manifestación en la península es poco clara por falta de archivos bien fechados. Ojo: su registro es del sur peninsular; el evento 4,2 ka fue allí sobre todo estival y el declive del suroeste es posterior al 2850 a. C. (versión aceptada de la Universidad de Berna, 2020).
   - **[CONSENSO]** En el Xistral, los eventos **4,2 y 2,8 ka están "menos definidos"** (Mighall et al. 2023). En Galicia no se ha encontrado un estudio que ligue una sequía de 4,2 ka con cambios sociales del Calcolítico o el Bronce.
 - **Neoglacial y Bronce:**
   - **[CONSENSO]** La turbera estudiada por Martínez Cortizas et al. (1999) registra unos 4000 años radiocarbónicos de depósito de mercurio; los periodos **fríos** acumulan más mercurio y los **cálidos**, menos, lo que permite identificar fases frías y cálidas.
@@ -107,7 +108,7 @@ Otros valores comprobados (AEMET):
     - en las turberas irlandesas, el 2,8 ka es un cambio **frío y húmedo** hacia el 750 a. C.;
     - en el lago de **Ocelo** (Pena Trevinca, Galicia), un resumen de congreso (EGU 2025) liga el intervalo 800–200 a. C. al final del evento con condiciones **secas**;
     - en el Xistral, el evento apenas se distingue (Mighall et al. 2023).
-  - **[DEBATIDO]** En la ría de Vigo, Desprat et al. (2003) describen una **reducción del bosque en dos pasos desde el 975 a. C.** y la atribuyen sobre todo al **clima**; otros registros atribuyen la deforestación de esa época a la **actividad humana** (apartado 2.3).
+  - **[DEBATIDO]** En la ría de Vigo, Desprat et al. (2003) describen una **reducción del bosque en dos pasos desde el 975 a. C.** y la atribuyen sobre todo al **clima**, aunque en su discusión ligan a la acción humana que el bosque no se recuperase desde c. 950 a. C.; otros registros atribuyen la deforestación de esa época a la **actividad humana** (apartado 2.3).
 - **Período Cálido Romano:**
   - **[CONSENSO]** En la ría de Vigo, el flujo de polen es alto entre **250 a. C. y 450 d. C.**, interpretado como el Período Cálido Romano; el método detecta variaciones de **baja amplitud (en torno a 1 °C)** (Desprat et al. 2003). El mismo estudio sitúa el Período Cálido Medieval en 950–1400 d. C. y la Pequeña Edad de Hielo en 1400–1860 d. C.
 
@@ -123,12 +124,12 @@ Otros valores comprobados (AEMET):
 
 - **[CONSENSO]** Una síntesis del Noroeste citada junto al registro del Xistral sitúa los primeros **indicadores de impacto humano hacia 7600 cal BP** (c. 5650 a. C.), su **aumento hacia 4500 cal BP** (c. 2550 a. C.) y fases de deforestación generalizadas **desde época romana** [atribución exacta SIN VERIFICAR].
 - **[CONSENSO]** En **Campo Lameiro** (Pontevedra, parque de petroglifos), los suelos coluviales con carbón, polen y microfósiles muestran:
-  - un **descenso brusco del bosque desde unos 6500 cal BP** (c. 4550 a. C.) y la implantación de **matorrales de brezo y leguminosas** (*Ericaceae*, *Fabaceae*), hoy muy extendidos en el Noroeste;
+  - un **descenso brusco del bosque desde unos 6500 cal BP** (c. 4550 a. C.) y fases de **matorral de brezo y leguminosas** (*Ericaceae*, *Fabaceae*) que avanzan y retroceden (c. 6000–5500, 4000–3500 cal BP) y solo se hacen **permanentes en época romana**, hacia 1700 cal BP (Carrión Marco, Kaal, López-Sáez, López-Merino y Martínez Cortizas 2010, *The Holocene* 20(1));
   - **incendios frecuentes**, con fases intensas que coinciden con mayor presión humana en el **Neolítico, el Bronce, la época romana y la Edad Media**;
   - quemas **anteriores a la agricultura** para abrir pequeños pastos, quizá para un pastoreo incipiente o para atraer la caza;
   - una señal pastoral más intensa entre **5,9 y 4,8 ka cal BP** (c. 3950–2850 a. C.);
   - entre **4,8 y 3,4 ka cal BP** (c. 2850–1450 a. C.), fuegos ligados a convertir pastos en terreno abierto en relación con el **arte rupestre**;
-  - en el **Bronce Final y el Hierro inicial** (3,4–2,5 ka cal BP, c. 1450–550 a. C.), **presión ganadera e intensidad del fuego altas**.
+  - en el **Bronce Medio y Final y el Hierro I** (3,4–2,5 ka cal BP, c. 1450–550 a. C.), **presión ganadera e intensidad del fuego altas**.
   (Kaal et al. 2013; estudio de *The Holocene* 20(1), 2010, sobre el mismo sitio [autoría SIN VERIFICAR].)
 - **[CONSENSO]** Kaal et al. (2011) relacionan a largo plazo la historia del fuego, el cambio de vegetación y la actividad humana en el Noroeste (*Quaternary Science Reviews* 30); en esta sesión solo se ha comprobado su registro bibliográfico.
 - **[DEBATIDO]** Campo Lameiro es un "punto caliente" arqueológico; su deforestación temprana **no debe extenderse a toda Galicia**. Los registros de montaña (Xistral) muestran un bosque más persistente hasta el Bronce Final.
@@ -138,19 +139,19 @@ Otros valores comprobados (AEMET):
 - **[CONSENSO]** **Xistral** (Pena da Cadela): perturbación importante del bosque **desde unos 3,1 ka cal BP** (c. 1150 a. C.); la deforestación se intensifica al final de la Edad de los Metales y en época romana, y el bosque caducifolio **retrocede de forma permanente después de Roma**, con la expansión de la agricultura y la metalurgia (Mighall et al. 2023).
 - **[CONSENSO]** **Cruz do Bocelo** (Silva-Sánchez et al. 2014):
   - la tala para cultivar es un motor principal del cambio ambiental **al menos desde el Hierro local, hacia 2685 cal BP** (c. 735 a. C.);
-  - los cambios bruscos solo aparecen con la **tala intensa de la transición Hierro–Roma, hacia 2190 cal BP** (c. 240 a. C.), un "punto de inflexión" de la capacidad de la cuenca para amortiguar impactos (erosión del suelo, hidrología de la turbera);
+  - los cambios bruscos solo aparecen con la **tala intensa hacia 2190 cal BP** (c. 240 a. C., en pleno Hierro II gallego), un "punto de inflexión" de la capacidad de la cuenca para amortiguar impactos (erosión del suelo, hidrología de la turbera);
   - la fase de deforestación **más intensa** es la romana y germánica, y la bajomedieval;
   - la lluvia pudo acelerar la erosión en los periodos más húmedos.
 - **[CONSENSO]** **Serra da Queixa** (Ourense; Santos 2004): un bosque montano de **roble y abedul** fue destruido **hacia 2700 BP**, seguido de un aumento brusco de gramíneas y brezo; hubo fases temporales de abedul antes de la desaparición total del bosque natural y su sustitución, mucho después, por pinares plantados.
 - **[CONSENSO]** En un paisaje minero romano estudiado por López-Merino y colaboradores, el paisaje ya era **abierto en el Hierro final**, y los cambios se producen antes, durante y después de Roma [título y lugar SIN VERIFICAR].
-- **[DEBATIDO]** Clima o sociedad: Desprat et al. (2003) atribuyen la reducción del bosque desde el 975 a. C. sobre todo al clima; Silva-Sánchez et al. (2014) y Mighall et al. (2023) dan más peso a la acción humana en el Holoceno final, con el clima como acelerador. Para el juego, ambos factores.
+- **[DEBATIDO]** Clima o sociedad: Desprat et al. (2003) atribuyen la reducción del bosque desde el 975 a. C. sobre todo al clima (aunque ligan a la acción humana que no se recuperase); Silva-Sánchez et al. (2014) y Mighall et al. (2023) dan más peso a la acción humana en el Holoceno final, con el clima como acelerador. Para el juego, ambos factores.
 
 ### 2.4 El castaño
 
 - **[DEBATIDO]**:
   - **Postura tradicional:** el castaño (*Castanea sativa*) habría sido **difundido por Roma** en la península. La teoría sigue muy repetida.
   - **Postura autóctona:** Krebs et al. (2004) sitúan uno de los principales **refugios glaciares** del castaño en la **costa cantábrica**; Galicia y el noroeste de Portugal salen como zona de probabilidad media de refugio. Guillén Oterino (2009, *Zephyrus*) sostiene que el polen y los carbones prueban su presencia **muy anterior** a la expansión romana. Un estudio genético del centro de Lourizán detecta dos poblaciones genéticamente distintas en el norte y el noroeste de Galicia.
-  - **Matiz de método:** Conedera et al. (2004) recuerdan que el castaño debe tratarse como **indicador antrópico** en los diagramas polínicos, y un estudio de 2022 en *Environmental Archaeology* (Universidad de Berna) concluye que antes de la Antigüedad clásica el castaño aparece solo de forma **esporádica** en los registros europeos y que recibe un **gran impulso tras la conquista romana**.
+  - **Matiz de método:** Conedera et al. (2004) recuerdan que el castaño debe tratarse como **indicador antrópico** en los diagramas polínicos, y Krebs, Ulmke, Tinner y Conedera (2022, "The Roman Legacy on European Chestnut and Walnut Arboriculture", *Environmental Archaeology*) concluyen que antes de la Antigüedad clásica el castaño aparece solo de forma **esporádica** en los registros europeos y que recibe un **gran impulso tras la conquista romana**. El mismo estudio documenta una expansión **prerromana** del **nogal** en el occidente europeo (su presencia en Galicia antes de Roma, [SIN VERIFICAR]).
 - **[SIN VERIFICAR]** No se ha encontrado una curva de castaño de una turbera gallega con fechas por época.
 - **[RECONSTRUCCIÓN]** Para el juego: castaños **raros y silvestres** en valles abrigados antes de Roma (sin aprovechamiento sistemático de la castaña), y **soutos** (castañares cultivados) solo desde la época romana. Coherente con `04-hierro-castreno/economia-dieta-y-calendario.md`, que deja la bellota como fruto silvestre principal.
 
@@ -164,7 +165,7 @@ Otros valores comprobados (AEMET):
 | **Jabalí** (*Sus scrofa*) | Todas | [CONSENSO] | Ídem. |
 | **Corzo** (*Capreolus capreolus*) | Todas | [RECONSTRUCCIÓN] | Especie forestal actual; sin registro comprobado en esta sesión. |
 | **Uro** (*Bos primigenius*) | Mesolítico seguro; Neolítico probable; después, incierto | [CONSENSO] en el Mesolítico / [RECONSTRUCCIÓN] después | Restos en **Chan do Lindeiro** (Pedrafita do Cebreiro, Lugo), en la misma sima que la mujer mesolítica "Elba", de unos 9000 años; ADN mitocondrial emparentado con uros británicos (divulgación de un estudio de 2021 en *PLoS ONE*, quizá Gurke et al. 2021 [SIN VERIFICAR]). Para el Pleistoceno gallego, la presencia de uro frente a bisonte "sigue en duda" (López González et al. 1999). |
-| **Caballo salvaje** | Mesolítico–Bronce, cada vez más raro | [DEBATIDO] | Linaje ibérico salvaje (IBE) presente desde el Pleistoceno final (Lira Garrido et al. 2025); su pervivencia en Galicia por épocas, [SIN VERIFICAR]. |
+| **Caballo salvaje** | Mesolítico–Hierro, cada vez más raro | [DEBATIDO] | Linaje ibérico salvaje (IBE) presente desde el Pleistoceno final; a escala peninsular hay cruces con caballos domésticos hasta al menos c. 350 a. C. (Lira Garrido et al. 2025). Su pervivencia en Galicia por épocas, [SIN VERIFICAR]. |
 | **Oso pardo** (*Ursus arctos*) | Todas, sobre todo en sierras orientales | [CONSENSO] en el Holoceno de las sierras orientales | Faunas holocenas de las sierras con oso (García-Vázquez 2015, citado en el estudio de Cova dos Santos); estudio de paleodieta de oso y uro (García-Vázquez, Vidal-Gorosquieta, Grandal-d'Anglade). |
 | **Lobo** (*Canis lupus*) | Todas | [RECONSTRUCCIÓN] | Especie presente hoy; sin restos comprobados. |
 | **Zorro**, **gato montés**, **tejón**, **marta**, **garduña**, **nutria** | Todas | [RECONSTRUCCIÓN] | Fauna actual y sin barreras ecológicas en el Holoceno. |
@@ -187,19 +188,19 @@ Otros valores comprobados (AEMET):
 
 | Especie | Llegada o primera presencia | Certeza | Fuente o analogía |
 |---|---|---|---|
-| **Perro** | Ya presente en el Neolítico | [SIN VERIFICAR] para Galicia | Sin fuente comprobada en esta sesión. |
+| **Perro** | Presente desde el Mesolítico (disponible en todas las épocas del juego) | [CONSENSO] en la península / [SIN VERIFICAR] en Galicia | Perros en los concheros mesolíticos de Muge (Portugal), c. 8000 BP (Detry y Cardoso 2010, *Journal of Archaeological Science* 37: 2762–2774). |
 | **Vacuno** (*Bos taurus*) | Neolítico (con el resto del Cantábrico) | [CONSENSO] en el origen / [DEBATIDO] en la fecha gallega | Gurke et al. (2021): 18 restos de cuevas de montaña gallegas, 11 con mitogenoma; razas europeas comunes traídas por colonos; cronología paralela a Cantabria. La información genética más antigua de Galicia es **calcolítica**, porque faltan yacimientos neolíticos con fauna. |
 | **Oveja** y **cabra** | Neolítico | [RECONSTRUCCIÓN] | Paquete neolítico europeo; en Galicia, documentadas con seguridad en castros (Vázquez Varela). |
 | **Cerdo** | Neolítico | [RECONSTRUCCIÓN] | Ídem; *Sus domesticus* en castros. |
 | **Caballo doméstico** | c. 1850 a. C. en la península | [CONSENSO] | Lira Garrido et al. (2025): los caballos domésticos DOM2, de las estepas póntico-caspias, llegan a la península hacia el 1850 a. C.; antes hubo caballos salvajes del linaje ibérico. En Galicia, vaca, oveja y caballo aparecen desde el Bronce Final (ver `04-hierro-castreno/economia-dieta-y-calendario.md`). |
 | **Gallina** | En Europa, en el I milenio a. C.; en la península, quizá por los fenicios | [CONSENSO] en Europa / [SIN VERIFICAR] en Galicia | Best et al. (2022): llegada a Europa en el I milenio a. C. y un desfase de siglos entre su llegada y su uso como alimento (primero animal exótico). Hallazgos en factorías fenicias del sur peninsular (Archaeofauna). Sin datos de castros. |
-| **Gato doméstico** | Época romana | [CONSENSO] reciente | Ottoni et al. (2025, *Science*): los gatos domésticos llegan a Europa hace unos 2000 años, probablemente desde el norte de África; los gatos de yacimientos prehistóricos europeos eran **monteses**; el más antiguo identificado es de Mautern (Austria), 50 a. C. – 80 d. C. |
+| **Gato doméstico** | Época romana | [RECONSTRUCCIÓN] sobre un solo estudio | De Martino et al. (2025, *Science*; autor principal C. Ottoni; los propios autores plantean también un transporte fenicio o púnico): los gatos domésticos llegan a Europa hace unos 2000 años, probablemente desde el norte de África; los gatos de yacimientos prehistóricos europeos eran **monteses**; el más antiguo identificado es de Mautern (Austria), 50 a. C. – 80 d. C. |
 
 ## 4. Costa y nivel del mar
 
 - **[CONSENSO]** La **transgresión flandriense** (subida del mar tras la última glaciación) inundó los tramos finales de los ríos atlánticos gallegos y formó las **rías** (estudio sobre las rías gallegas en *Cuadernos de Geología Ibérica*).
 - **[CONSENSO]** En la costa atlántica europea, la subida fue máxima en el Holoceno inicial, con ritmos de unos **6,3–6,8 mm al año entre 10 y 7 ka**, y se frenó después (base de datos de nivel del mar de la costa atlántica europea, 2018, que reinterpreta a Leorri et al. 2012 [autoría SIN VERIFICAR]).
-- **[CONSENSO]** En el Cantábrico, el mar subió de forma gradual desde unos **−50 m** al inicio del Holoceno, y no hay pruebas de un nivel **más alto que el actual**, al menos hasta el Subatlántico. Es una región vecina; vale como orientación.
+- **[SIN VERIFICAR]** (falta la fuente) En el Cantábrico, el mar subió de forma gradual desde unos **−50 m** al inicio del Holoceno, y no hay pruebas de un nivel **más alto que el actual**, al menos hasta el Subatlántico. Es una región vecina; vale como orientación.
 - **[DEBATIDO]** Cifras para Galicia:
   - Alonso y Pagés (2010), citados por González-Villanueva et al., sitúan el mar **unos 5–7 m por debajo del actual hacia 7 ka BP** (c. 5000 a. C.), al inicio del "nivel alto" (*highstand*), y después una subida más lenta.
   - En la turbera de **Traba** (Laxe), Bao et al. (2007) estiman que hacia **5700 cal BP** (c. 3750 a. C.) el mar estaba **al menos 7 m por debajo** del actual, y niegan que Traba fuera nunca una laguna costera.
@@ -211,15 +212,15 @@ Otros valores comprobados (AEMET):
   - **Neolítico (c. 5000–3500 a. C.):** mar 3–7 m más bajo. A escala del mapa, cambia poco en los acantilados, pero **amplía playas, bajos y llanuras intermareales** y retrasa el interior de las rías; las barreras y lagunas actuales aún se estaban formando.
   - **Calcolítico y Bronce:** nivel cercano al actual (−1 a −3 m al principio).
   - **Hierro y época romana:** nivel prácticamente actual, pero con **estuarios menos colmatados** (marismas y fondos de ría algo más abiertos, sobre todo donde la deforestación posterior aumentó la erosión) y **sin ningún relleno, puerto, dique ni paseo marítimo moderno** (A Coruña, Vigo, Ferrol, Vilagarcía, Marín…).
-  - **Dunas y lagunas litorales** (Corrubedo, A Frouxeira, Traba, Doniños, Valdoviño…) como paisaje dinámico; su forma exacta por época es [SIN VERIFICAR].
+  - **Dunas y lagunas litorales** (Corrubedo, A Frouxeira en Valdoviño, Traba, Doniños…) como paisaje dinámico; su forma exacta por época es [SIN VERIFICAR].
 
 ## 5. Ríos
 
 - **[CONSENSO]** Régimen **pluvial oceánico**: los caudales siguen a la lluvia, con máximos de octubre a enero y estiaje en julio–agosto (ver la lluvia mensual de Ourense en la tabla de parámetros). El Miño y el Sil reciben además el agua de las montañas orientales.
-- **[CONSENSO sobre el texto]** Estrabón recoge que los túrdulos identificaron el **Limia** con el **Lethe**, el "río del olvido", y que la leyenda pesó sobre las tropas de **Décimo Junio Bruto** en su campaña hasta el Miño (c. 137 a. C.; fuentes secundarias de la Universidade de Santiago y divulgativas). Ver `05-conquista-romana.md`.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 5) explica el nombre de **Lethe** ("olvido") del **Limia** por una expedición de célticos y túrdulos que, tras cruzar el río, riñeron y perdieron a su jefe; en III 3, 4 dice que el Baenis (Miño) marcó el límite de la campaña de **Décimo Junio Bruto** (c. 137 a. C.). El episodio de los soldados de Bruto que temían cruzar el río del olvido está en otros autores (Livio, *Periocha* 55; Floro I 33, 12; Plutarco, *Cuestiones romanas* 34; cotejar). Ver `05-conquista-romana.md`.
 - **[SIN VERIFICAR]** Estrabón (III 3, 4) describiría el **Miño** como el mayor río de la zona y **navegable** en un largo tramo; la cifra concreta de estadios no se ha podido cotejar. Una vía romana posterior seguía el Miño aguas abajo por un canal navegable para **pequeñas embarcaciones** (artículo sobre vías romanas, Academia.edu).
 - **[CONSENSO]** Los grandes **embalses** del Miño, el Sil y otros ríos son del s. XX y **no deben existir** en ninguna época del juego [fechas concretas SIN VERIFICAR].
-- **[SIN VERIFICAR]** La **laguna de Antela** (depresión de A Limia), gran humedal interior desecado en el s. XX, debería estar presente en todas las épocas; su extensión por época no se ha comprobado.
+- **[CONSENSO]** La **laguna de Antela** (depresión de A Limia) existió hasta su desecación en el s. XX (ver `zonas-y-geologia.md`). **[RECONSTRUCCIÓN]** que estuviera presente en todas las épocas del juego y con qué extensión.
 - **[RECONSTRUCCIÓN]** Vados y navegación:
   - los vados se usan sobre todo en **verano**; en invierno, los ríos grandes (Miño, Sil, Ulla, Tambre, Eo, Navia) son barreras serias;
   - navegación con **barcas de cuero o monóxilas** (troncos vaciados) en tramos bajos y en las rías; las barcas de cuero las cita Estrabón (ver `04-hierro-castreno/economia-dieta-y-calendario.md`, [SIN VERIFICAR] en esa cita);
@@ -232,7 +233,7 @@ Otros valores comprobados (AEMET):
 3. **Eventos climáticos como "variantes plausibles"**, no como catástrofes seguras: 4,2 ka y 2,8 ka se ven poco en Galicia. El director de eventos puede activarlos con efectos moderados y el códice explica que son debatidos.
 4. **Paisaje que cambia con la gente:** el bosque retrocede por la acción de las comunidades (tala y fuego) y no por guion. El **fuego** es una herramienta del jugador (abrir pastos y campos) con consecuencias a largo plazo: brezales, erosión y suelos más pobres. El ritmo de referencia lo dan los registros (Campo Lameiro, Xistral, Cruz do Bocelo).
 5. **Recursos forestales por época:** roble, abedul, aliso y avellano siempre; pino y tilo, escasos; **castaño** raro antes de Roma (sin soutos).
-6. **Fauna cazable por época:** el uro solo en partidas del Neolítico (y como rareza); ciervo, corzo y jabalí siempre; oso y lobo como peligro; nada de gatos domésticos antes de Roma y gallinas solo como rareza tardía, si el director lo aprueba.
+6. **Fauna cazable por época:** el uro en partidas del Neolítico y, como rareza, del Calcolítico; ciervo, corzo y jabalí siempre; oso y lobo como peligro; nada de gatos domésticos antes de Roma y gallinas solo como rareza tardía, si el director lo aprueba.
 7. **Mapa costero:** costa actual sin obras modernas y con estuarios más abiertos desde el Bronce; mar algo más bajo en el Neolítico, con más intermareal.
 8. **Ríos:** quitar embalses; ríos grandes como barreras invernales con vados estacionales; restaurar humedales desecados (Antela) tras comprobarlos.
 
@@ -250,7 +251,7 @@ Otros valores comprobados (AEMET):
 ## Fuentes
 
 **Autores clásicos** (comprobados solo a través de fuentes secundarias):
-- Estrabón, *Geografía* III 3, 4–5 (Limia y Lethe; Miño). Edición de referencia por consultar: Gredos, vol. 288 (archive.org) o la traducción de la Loeb (H. L. Jones).
+- Estrabón, *Geografía* III 2, 9; III 3, 4–5 y III 3, 7. Traducciones: Gredos, Biblioteca Clásica Gredos 169 (libros III–IV; Meana y Piñero, 1992) y Loeb (H. L. Jones), consultada en LacusCurtius (penelope.uchicago.edu) en la revisión del 9-12-2026.
 
 **Clima:**
 - Desprat, S.; Sánchez Goñi, M. F.; Loutre, M.-F. (2003). "Revealing climatic variability of the last three millennia in northwestern Iberia using pollen influx data". *Earth and Planetary Science Letters* 213(1–2): 63–78. doi:10.1016/S0012-821X(03)00292-9
@@ -283,7 +284,7 @@ Otros valores comprobados (AEMET):
 - Ecoticias (mayo de 2021). "Los restos de tres uros hallados en Galicia" (divulgación). https://www.ecoticias.com/naturaleza/209968_restos-tres-uros-hallados-galicia
 - Lira Garrido, J. et al. (2025). "The genomic history of Iberian horses since the last Ice Age". *Nature Communications* 16. doi:10.1038/s41467-025-62266-z [inicial SIN VERIFICAR].
 - López González, F.; Vila Taboada, M.; Grandal d'Anglade, A. (1999). "Sobre los grandes bóvidos pleistocenos (Bovidae, Mammalia) en el NO de la Península Ibérica". *Cadernos do Laboratorio Xeolóxico de Laxe* 24.
-- Ottoni, C. et al. (2025). Estudio de genomas antiguos sobre la llegada del gato doméstico a Europa. *Science* [título SIN VERIFICAR; datos de prensa científica de noviembre de 2025].
+- De Martino, M. et al. (2025). "The dispersal of domestic cats from North Africa to Europe around 2000 years ago". *Science* (autor principal: C. Ottoni) [volumen y páginas SIN VERIFICAR].
 - Vázquez Varela, J. M. Trabajo sobre los ungulados del Holoceno gallego. https://core.ac.uk/download/61898206.pdf [título y año SIN VERIFICAR].
 - Vázquez Varela, J. M.; Rodríguez López, C. (1995). Concheros castreños del litoral gallego. https://dialnet.unirioja.es/descarga/articulo/83852.pdf [título SIN VERIFICAR].
 - Bejega García, V. et al. "El marisqueo en el noroeste de la Península Ibérica durante la Edad del Hierro y la Época Romana". https://dialnet.unirioja.es/descarga/articulo/6528860.pdf
@@ -298,7 +299,7 @@ Otros valores comprobados (AEMET):
 - "Cronología de la transgresión holocena en la Ria de Foz (Lugo, Galicia, España)". Registro: https://ariasmontano.uhu.es/entities/publication/5ca350f9-d635-42cf-8cbf-1df58aef70e8 [autoría y año SIN VERIFICAR].
 - González-Villanueva, R. et al. Sistemas de barrera y laguna del noroeste ibérico. https://core.ac.uk/download/188103342.pdf [título y año SIN VERIFICAR].
 - Estudio sobre la transgresión flandriense y las rías gallegas. *Cuadernos de Geología Ibérica*. https://revistas.ucm.es/index.php/CGIB/article/download/CGIB9191110037A/2616/2706 [autoría SIN VERIFICAR].
-- Cearreta, A. et al. (2013). "Lateglacial and Holocene coastal evolution in the Minho estuary (N Portugal): implications for understanding sea-level changes in Atlantic Iberia". *The Holocene*.
+- Leorri, E.; Fatela, F.; Drago, T.; Bradley, S. L.; Moreno, J.; Cearreta, A. (2013). "Lateglacial and Holocene coastal evolution in the Minho estuary (N Portugal): implications for understanding sea-level changes in Atlantic Iberia". *The Holocene* 23(3). doi 10.1177/0959683612460786 (pendiente de usar para afinar el nivel del mar del Calcolítico).
 
 **Ríos:**
 - Artículo de la Universidade de Santiago sobre la leyenda del Limia y las tropas de Bruto, y divulgación (El Debate 2023; Xataka). Ver `05-conquista-romana.md`.

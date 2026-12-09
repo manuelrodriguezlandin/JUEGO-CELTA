@@ -29,7 +29,7 @@ Las fechas de Bronce Final y Hierro I se solapan a propósito: los primeros cast
 | Fecha | Suceso | Certeza | Documento |
 |---|---|---|---|
 | 4723–4505 a. C. | Monte dos Remedios (Moaña): fecha de hábitat más antigua del sur de Galicia (una sola fecha en un sitio muy reocupado) | [SIN VERIFICAR] | `01-neolitico.md` |
-| mediados del V milenio a. C. | Polen de cereal tras las primeras deforestaciones por fuego | [CONSENSO] | `01-neolitico.md`, `paleoambiente.md` |
+| mediados del V milenio a. C. | Polen de cereal tras las primeras deforestaciones por fuego | [CONSENSO] | `01-neolitico.md` |
 | 4523–4259 a. C. | Coto dos Mouros: una de las mámoas más antiguas fechadas (tipo de muestra por confirmar; posiblemente pigmento) | [SIN VERIFICAR] | `01-neolitico.md` |
 | IV milenio a. C. | Dólmenes de corredor (Pedra Cuberta 3953–3666 a. C.; Dombate, c. 3900 a. C.) | [CONSENSO] | `01-neolitico.md` |
 | c. 2600 – 1600 a. C. | Uso del campaniforme en Galicia | [CONSENSO] | `02-calcolitico.md` |
