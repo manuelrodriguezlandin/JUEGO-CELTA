@@ -19,8 +19,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 **Pendiente del director**
 - Ronda 2 (prototipo) y nueva pregunta sobre crisis demográficas para H1.1 (`pendientes.md`).
 
+**Más tarde, el mismo día**
+- `data/epocas.json` y `data/fuentes.json`, con reglas de validación y cargador en el núcleo (`load_epochs`).
+- Registro de personas (`People`) integrado en el mundo, con sucesos de nacimiento y muerte, formato de partida v3 y prueba de oro con personas (idéntica en Windows).
+- Revisión histórica de 01–03, cronología, paleoambiente y zonas: aplicadas todas las correcciones; pasajes de Estrabón cotejados en la traducción de Loeb.
+- Desde la nube, Dialnet, CSIC, CORE y otros cortan las descargas automáticas: lista para el PC en `docs/tareas-pc.md` §4.
+
 **Sigue**
-- Revisión histórica de `docs/historia/` y cierre de [SIN VERIFICAR]; `data/fuentes.json` y `data/epocas.json`.
+- Aplicar la revisión del Hierro (04) y de 05, fuentes clásicas y pueblos; preparar las opciones de diseño de H1.1 para la ronda 2.
 
 ---
 

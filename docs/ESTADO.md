@@ -12,13 +12,15 @@ _Lo primero que lee cada sesión. Breve y al día._
 - Biblia histórica: los 10 documentos de `docs/historia/README.md` ya existen (01–03, paleoambiente, zonas y geología y `cronologia.md` añadidos hoy). Faltan la revisión y cerrar las marcas [SIN VERIFICAR].
 - Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente: `docs/decisiones/pendientes.md`.
 - **Datos base**: `data/epocas.json` y `data/fuentes.json` con validación (`tools/validar_datos.py`) y cargador en el núcleo (`galsim::load_epochs`).
+- **Registro de personas** en el núcleo (`People`): nacimiento, sexo, padres y muerte, con validación de casos imposibles, sucesos de nacimiento y muerte, guardado (formato v3), interfaz C y prueba de oro idéntica en Windows.
+- **Revisión histórica**: corregidos 01–03, cronología, paleoambiente y zonas (6 errores graves, entre ellos castros del Bronce Final, caballo en el Calcolítico, nivel del mar, fin del Hierro y piedra del Sil). En curso: 04 (Hierro) y 05 + fuentes clásicas + pueblos.
 - Tarea programada "Continuar proyecto Lethes" cada 2 h.
 - Nota técnica: el WebFetch de los subagentes falla, y desde el terminal Dialnet, CSIC, CORE y otros cortan las conexiones automáticas (Persée y Wikipedia sí responden). Las fuentes sin texto completo leído quedan para el PC (`docs/tareas-pc.md` §4).
 
 ## Siguientes objetivos (en orden)
 
-1. **H0.2 Cerrar la biblia**: pasar el `revisor-historico` por `docs/historia/` (por bloques, máx. 2 hilos) y corregir sus hallazgos; cerrar las [SIN VERIFICAR] que se puedan con lo accesible; el resto, en `docs/tareas-pc.md` §4. (Revisión en curso: 01–03 + cronología, y paleoambiente + zonas.)
-2. **Base técnica de personas (sin decisiones de diseño)**: almacén de entidades con identificadores estables (nacer, morir, buscar), datos mínimos indiscutibles (fecha de nacimiento, sexo, padres), guardar/cargar y determinismo. Lo que dependa del diseño (necesidades, personalidad, reglas) espera a H1.1.
+1. **H0.2 Cerrar la biblia**: aplicar la revisión de `04-hierro-castreno/` y de 05 + fuentes clásicas + pueblos (subagentes en marcha); después, H0.2 cumplido salvo las fuentes que solo se pueden leer desde el PC (`docs/tareas-pc.md` §4).
+2. **Preparar H1.1 sin decidir por el director**: borrador de opciones para el documento de diseño de personas (necesidades, emociones, personalidad, habilidades, relaciones) con su base histórica y referencias de juegos de simulación, listo para la ronda 2; y herramienta de informe HTML de una simulación (base de H1.7) sobre el registro de personas y de sucesos.
 3. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 4. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
 
