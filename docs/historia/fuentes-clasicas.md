@@ -58,14 +58,14 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 | Pasaje | Contenido | Certeza |
 |---|---|---|
 | III.2.9 | Oro, plata y estaño de los ártabros; las mujeres lavan el metal (cita a Posidonio) | [CONSENSO] |
-| III.3.1 | Bruto fortifica Olisipo y Morón | [SIN VERIFICAR] |
-| III.3.4 | Ríos al norte del Duero: el Lethe (Limia) y el que alcanzó Bruto | [SIN VERIFICAR] (no confirmado en esta sesión) |
+| III.3.1 | Bruto usa Morón como base de operaciones y amuralla Olisipo | [CONSENSO] sobre el texto (cotejado en Loeb) |
+| III.3.4 | Ríos al norte del Duero: el Lethe (Limia) y el Baenis (Miño), "límite de la campaña de Bruto" | [CONSENSO] sobre el texto (cotejado en Loeb) |
 | III.3.5 | Entre el Tajo y los ártabros viven unos **treinta pueblos** (*éthne*). Los ártabros viven junto al cabo Nerio y "ahora se llaman arotrebas". Célticos emparentados con los del Anas. Expedición de célticos y túrdulos que cruzó el Limia, se peleó y se dispersó, de donde viene el nombre del Lethe | [CONSENSO] en la cifra de treinta (García y Bellido); resto (cotejar) |
 | III.3.6 | Los lusitanos adivinan palpando las entrañas de las víctimas sin extraerlas y las venas del pecho; usan a cautivos de guerra; cortan las manos a los prisioneros y cuelgan la derecha | [CONSENSO] sobre el texto |
-| III.3.7 | "Montañeses" (desde los calaicos hasta los vascones): dos tercios del año comen bellotas secas, molidas y cocidas en pan; beben cerveza (*zythos*) y poco vino; usan manteca en lugar de aceite; sacrifican a Ares machos cabríos, prisioneros y caballos; llevan el pelo largo. Ejecuciones por despeñamiento y lapidación de parricidas; enfermos expuestos en los caminos para recibir consejo | [CONSENSO] en la dieta y los sacrificios; [SIN VERIFICAR] ejecuciones y enfermos (no confirmados en esta sesión) |
+| III.3.7 | "Montañeses" (desde los calaicos hasta los vascones): dos tercios del año comen bellotas secas, molidas y cocidas en pan; beben cerveza (*zythos*) y poco vino; usan manteca en lugar de aceite; sacrifican a Ares machos cabríos, prisioneros y caballos; llevan el pelo largo. Ejecuciones por despeñamiento y lapidación de parricidas; enfermos expuestos en los caminos para recibir consejo | [CONSENSO] sobre el texto (cotejado en Loeb) |
 | III.3.8 | Su dureza se explica por el aislamiento y la guerra; la paz de Augusto y Tiberio los está "civilizando" | [SIN VERIFICAR] el detalle |
 | III.4.16–18 | Costumbres de los pueblos del norte, papel de la mujer y atrocidades de la guerra cántabra (madres que matan a sus hijos, prisioneros crucificados que cantan) | [SIN VERIFICAR] el detalle en esta sesión |
-| III.4.20 | Administración augustea: gobernador, legados y tres legiones; uno de ellos encargado del territorio al norte del Duero | [DEBATIDO] (lecturas del texto: A. M.ª Canto rechaza *togátoi*) |
+| III.4.20 | Administración augustea: gobernador, legados y tres legiones; uno de ellos encargado del territorio al norte del Duero, "de los antes llamados lusitanos y ahora calaicos" | [CONSENSO] sobre el texto (cotejado en Loeb); [DEBATIDO] solo la palabra *togátoi*, que A. M.ª Canto rechaza |
 | III.5.11 | Casitérides: monopolio fenicio-gaditano, el capitán que encalla su nave, Publio Craso abre la ruta | [CONSENSO] sobre el texto |
 
 - **Sesgos.**
@@ -86,7 +86,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 
 ### Pomponio Mela, *De Chorographia*
 
-- **Fecha.** Escribe hacia 43–44 d. C. Es natural de Tingentera, en la Bética, el único autor hispano de la lista **[CONSENSO]**.
+- **Fecha.** Escribe hacia 43–44 d. C. Es natural de Tingentera, en la Bética **[CONSENSO]**. No es el único autor hispano de la lista: Orosio nació probablemente en *Gallaecia*.
 - **Qué dice del Noroeste** (libro III, en torno a III.10–13, cotejar):
   - Toda la costa la habitan **célticos**, salvo los **grovios** **[CONSENSO]** sobre el texto.
   - Menciona a los ártabros y, en la costa, las **aras Sextianas** y una ***turris Augusti***. Coloca las aras en la costa astur, a diferencia de Plinio y Ptolomeo **[DEBATIDO]** su localización.
@@ -100,8 +100,8 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 
 | Pasaje | Contenido | Certeza |
 |---|---|---|
-| III.28 | Censo de los tres *conventus* del Noroeste: **Lucensis**, 16 pueblos además de célticos y lemavos, de "nombre oscuro y bárbaro", con unos 166.000 libres; **Bracarum**, 24 *civitates* y 285.000 personas; **Asturum**, 22 pueblos y 240.000 libres. Entre los bracarenses nombra a *Bracari*, *Bibali*, *Coelerni*, *Callaeci*, *Equaesi*, *Limici* y *Querquerni* | [CONSENSO] sobre el texto; algunas fuentes modernas dan 15 pueblos lucenses y 25 *civitates* bracarenses, así que hay que cotejar |
-| IV.111–112 | Costa del *conventus Lucensis* desde el Navia: *Albiones*, *Cibarci*, *Egi* y *Varri* "llamados *Namarini*" (otras ediciones leen *Egovarri Namarini*), *Adovi*, *Arroni*, *Arrotrebae*; el promontorio Céltico; los ríos *Florius* y *Nelo*; los célticos *Neri* y los *Supertamarci* (con las aras Sextianas en una península); los *Copori*; el *oppidum* *Noeta*; los célticos *Praestamarci*; los *Cileni*. Después, en el *conventus Bracarum*: *Heleni*, *Grovi* y el *castellum Tyde*, "todos de origen griego" | [CONSENSO] en la secuencia hasta los *Cileni*; [SIN VERIFICAR] *Heleni*, *Grovi* y *Tyde*, que no aparecieron en el extracto consultado pero son coherentes con la noticia del origen griego de los grovios |
+| III.28 | Censo de los tres *conventus* del Noroeste: **Lucensis**, 16 pueblos además de célticos y lemavos, de "nombre oscuro y bárbaro", con unos 166.000 libres; **Bracarum**, 24 *civitates* y 285.000 personas; **Asturum**, 22 pueblos y 240.000 libres. Entre los bracarenses nombra a *Bracari*, *Bibali*, *Coelerni*, *Callaeci*, *Equaesi*, *Limici* y *Querquerni* | [CONSENSO] sobre el texto (cotejado en LacusCurtius: 16 y 24; las cifras de 15 y 25 de algunas obras modernas no se sostienen) |
+| IV.111–112 | Costa del *conventus Lucensis* desde el Navia: *Albiones*, *Cibarci*, *Egi* y *Varri* "llamados *Namarini*" (otras ediciones leen *Egovarri Namarini*), *Adovi*, *Arroni*, *Arrotrebae*; el promontorio Céltico; los ríos *Florius* y *Nelo*; los célticos *Neri* y los *Supertamarci* (con las aras Sextianas en una península); los *Copori*; el *oppidum* *Noeta*; los célticos *Praestamarci*; los *Cileni*. Después, en el *conventus Bracarum*: *Heleni*, *Grovi* y el *castellum Tyde*, "todos de origen griego" | [CONSENSO] sobre el texto (cotejado en LacusCurtius: *tres arae Sestianae*; *Helleni, Grovi, castellum Tyde, Graecorum subolis omnia*) |
 | XXXIII.66–78 | Minería del oro: técnicas como la *arrugia* y la *ruina montium*; según "algunos", Asturia, *Gallaecia* y Lusitania dan 20.000 libras de oro al año, la mayor parte Asturia | [CONSENSO] sobre el texto (cotejar) |
 
 - **Sesgos.**
@@ -140,7 +140,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 - **Fecha.** Siglo II d. C. Resume a Livio con mucha retórica **[CONSENSO]**.
 - **Qué dice del Noroeste:**
   - I.33.12: Bruto, el "río del Olvido" y el sol que se hunde en el Océano, "no sin cierto temor a cometer sacrilegio" **[CONSENSO]** (cotejar).
-  - II.33: guerras cántabras y astures (Segisama, Bergida, monte Vindio, Lancia, los tres campamentos atacados en el Astura, traición de los *Brigaecini*) y el **monte Medulio**, con el foso de unas 15 millas y la muerte por fuego, hierro y veneno de tejo **[CONSENSO]** sobre el contenido (cotejar).
+  - II.33: guerras cántabras y astures (Segisama, Bergida, monte Vindio, Lancia, los tres campamentos atacados en el Astura, traición de los *Brigaecini*) y el **monte Medulio**, con un foso continuo de **18 millas** (*decem et octo milium*, II.33.50) y la muerte por fuego, hierro y veneno de tejo **[CONSENSO]** sobre el contenido (cotejado en LacusCurtius).
 - **Sesgos.** Panegírico de Augusto, dramatización y confusión geográfica: coloca el Medulio en contexto cántabro, mientras que Orosio lo pone en *Gallaecia*.
 - **Traducciones.** Latín en Perseids: <https://cts.perseids.org/read/latinLit/phi1242/phi001/perseus-lat1>. Inglés (Loeb, Forster 1929) en LacusCurtius: <https://penelope.uchicago.edu/Thayer/e/roman/texts/florus/epitome/home.html> (no accesible desde el entorno).
 
@@ -152,7 +152,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
   - Pueblos menores de los **Callaici Lucenses**: *Capori*, *Cileni* (*Cilini*), *Lemavi*, *Baedyes* y *Seurri* (II.6.24–27, según el diccionario de Smith) **[CONSENSO]**.
   - Lugares del interior lucense como *Burum*, *Olina*, *Libunca*, *Pintia*, *Turuptiana* y *Ocelum*, y *Dactonium* entre los lemavos **[CONSENSO]** según Smith (cotejar).
   - Entre los **Callaici Bracari**: *Bracara Augusta*, *Caladunum*, *Pinetus* y *Complutica* **[CONSENSO]**.
-  - La lista completa de pueblos bracarenses de Ptolomeo (grovios, límicos, etc.) está **[SIN VERIFICAR]**: no la he podido leer en esta sesión.
+  - Pueblos bracarenses de Ptolomeo (II.6; en LacusCurtius, II.5, con la traducción de Stevenson, poco fiable según el propio editor): *Turodi* (*Aquae Flaviae*), *Nemetati* (*Volobriga*), *Coelerni* (*Coeliobriga*), *Bibali*, *Limici*, *Grovii* (*Tude*), *Luanci* (*Merua*), *Quaquerni*, *Lubaeni* (*Cambetum*) y *Narbasi* **[CONSENSO]** sobre el texto; cotejar con una edición crítica.
 - **Sesgos.** No es etnografía, sino una lista de coordenadas; hay errores de copia y de latitud (por ejemplo, el desajuste entre la costa astur y la gallega). Es útil para los nombres, poco para la localización exacta.
 - **Texto.** ToposText: <https://topostext.org/work/209>.
 
@@ -183,7 +183,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 - **Fecha y fuentes.** Presbítero nacido probablemente en *Gallaecia* (quizá en Bracara) **[DEBATIDO]**. Usa a Livio, epítomes y la *Crónica* de Jerónimo, que es su principal fuente cronológica **[CONSENSO]** según la bibliografía consultada.
 - **Qué dice del Noroeste:**
   - V.5.12: Bruto aplasta a 60.000 galaicos que habían acudido en ayuda de los lusitanos **[CONSENSO]** sobre el texto; cifra **[DEBATIDO]**.
-  - VI.21: guerras cántabras y astures. Antistio y Firmio someten las "partes ulteriores de *Gallaecia*", y el **monte Medulio** "junto al río Minio", rodeado por un foso de 15 millas, donde los sitiados se dan muerte por miedo a la esclavitud **[CONSENSO]** sobre el texto (cotejar).
+  - VI.21: guerras cántabras y astures. Antistio y Firmio someten las "partes ulteriores de *Gallaecia*", y el **monte Medulio** "junto al río Minio", rodeado por un foso de 15 millas (Floro da 18), donde los sitiados se dan muerte por miedo a la esclavitud **[CONSENSO]** sobre el texto según las síntesis; Orosio no se ha podido cotejar **[SIN VERIFICAR]**.
 - **Sesgos.**
   - **Apologética cristiana**: acumula las calamidades de la época pagana para mostrar que el presente cristiano es mejor.
   - Exagera las cifras.
@@ -192,8 +192,8 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 
 ### Otros testimonios útiles
 
-- **Ovidio, *Fastos* VI.** Asociaría el 9 de junio a la victoria de Bruto sobre los galaicos **[SIN VERIFICAR]**.
-- **Plutarco, *César* 12.** César somete a calaicos y lusitanos y llega al mar exterior **[SIN VERIFICAR]**.
+- **Ovidio, *Fastos* VI.461–462.** *Tum sibi Callaico Brutus cognomen ab hoste / fecit et Hispanam sanguine tinxit humum* **[CONSENSO]** sobre el texto. El 9 de junio no lo da Ovidio: se deduce de que el pasaje está en la entrada de las Vestalia **[RECONSTRUCCIÓN]**.
+- **Plutarco, *César* 12.1.** César somete a calaicos y lusitanos y llega al mar exterior **[CONSENSO]** sobre el texto (cotejado).
 - **Salustio, *Historias*.** Fragmento sobre Perperna y Cale, discutido **[SIN VERIFICAR]**.
 - **Itinerario de Antonino.** Cita *Brigantium* entre las etapas viarias **[CONSENSO]**, según el artículo de la *Revista Galega de Filoloxía* (2016).
 

@@ -25,7 +25,7 @@
 | Fase final de conquista | 29–19 a. C.; fase dura 26–19 a. C. | [CONSENSO] | Síntesis historiográficas; Dión Casio LIII–LIV (cotejar) |
 | Legiones implicadas en las guerras cántabras | unas 7 | [DEBATIDO] la lista exacta | Bibliografía en Morillo 2003 |
 | Legiones que se quedan tras 19 a. C. | 3: IV Macedonica, VI Victrix, X Gemina | [CONSENSO] | TFG UVa 2016, siguiendo a Morillo |
-| Foso de circunvalación del Medulio | 15 millas romanas (≈ 22 km) | [CONSENSO] sobre el texto; [DEBATIDO] su realidad | Floro, Orosio (cotejar) |
+| Foso de circunvalación del Medulio | 15 millas romanas (≈ 22 km) según Orosio; 18 (≈ 26,6 km) según Floro | [DEBATIDO] la cifra y su realidad; [CONSENSO] sobre el texto de Floro (II.33.50: *perpetua decem et octo milium fossa*), Orosio por cotejar | Floro II.33.50; Orosio VI.21 |
 | Fundación de Bracara / Asturica / Lucus | c. 16–15 / 15–10 / 15–13 a. C. | [DEBATIDO] en detalle | *Hispania Antiqva* XXXV (2011); EGU |
 | Oro anual del Noroeste (Plinio) | 20.000 libras romanas (≈ 6,5 t) | [DEBATIDO]: Plinio lo da como "algunos dicen" | Plinio, *NH* XXXIII.78 (cotejar) |
 | Tamaño de campamentos de campaña detectados | 1,5–2,5 ha / 4–7 ha / 10–15 ha | [CONSENSO] en la clasificación de los investigadores | Romanarmy.eu vía astures.es |
@@ -58,11 +58,11 @@
 **El relato.**
 - **Contraguerrilla al sur del Duero.** Bruto ataca las bases y los abastecimientos de la guerrilla lusitana, y luego cruza el Duero (Apiano, *Iber.* 71–72) **[CONSENSO]** (cotejar).
 - **Talábriga.** La ciudad se rinde. Bruto le exige armas, rehenes y desertores, después le quita los caballos, los víveres y el dinero público, y le devuelve la ciudad para que la habiten (Apiano, *Iber.* 73) **[CONSENSO]** sobre el texto (cotejar). Su localización, en algún punto de la costa portuguesa al sur del Duero, es **[SIN VERIFICAR]**. Es el mejor ejemplo literario de una **rendición negociada** (*deditio*, ver §9).
-- **El Lethe, "río del Olvido".** Bruto es el primer romano que piensa en cruzarlo (Apiano, *Iber.* 72) **[CONSENSO]**. Los romanos tradujeron su nombre como *Oblivio*, y se identifica con el **Limia** **[CONSENSO]**. Los soldados se negaron a cruzarlo, así que Bruto arrebató la enseña al portaestandarte y cruzó solo, y los soldados lo siguieron (tradición de Livio, *Periochae* 55, y Floro I.33.12, recogida en el diccionario de Smith) **[CONSENSO]** sobre la existencia del relato (cotejar el locus exacto). Estrabón explica el nombre del río por una expedición conjunta de célticos y túrdulos que se peleó tras cruzarlo y, al morir su jefe, se dispersó (Estrabón III.3.5) **[CONSENSO]** sobre el texto (cotejar).
+- **El Lethe, "río del Olvido".** Bruto es el primer romano que piensa en cruzarlo (Apiano, *Iber.* 72) **[CONSENSO]**. Los romanos tradujeron su nombre como *Oblivio*, y se identifica con el **Limia** **[CONSENSO]**. Los soldados se negaron a cruzarlo, así que Bruto arrebató la enseña al portaestandarte y cruzó solo, y los soldados lo siguieron (Livio, *Periochae* 55) **[CONSENSO]** sobre el texto. Floro (I.33.12) no cuenta el episodio: solo habla del "temido río del Olvido" (*formidatumque militibus flumen Oblivionis*). Estrabón explica el nombre del río por una expedición conjunta de célticos y túrdulos que se peleó tras cruzarlo y, al morir su jefe, se dispersó (Estrabón III.3.5) **[CONSENSO]** sobre el texto (cotejado en Loeb).
 - **El Miño y el Océano.** Apiano llama *Nimis* a un río que probablemente es el Miño **[DEBATIDO]**. Floro añade que Bruto recorrió la costa del Océano y no dio media vuelta hasta ver el sol hundirse en el mar, "no sin cierto temor a cometer sacrilegio" (Floro I.33.12) **[CONSENSO]** sobre el texto (cotejar).
-- **Los brácaros.** Bruto los ataca porque le habían saqueado un convoy de víveres. Sus mujeres combatieron y murieron junto a los hombres. De las capturadas, unas se suicidaron y otras mataron a sus propios hijos, porque preferían la muerte al cautiverio (Apiano, *Iber.* 72–73, según la traducción de Livius.org) **[CONSENSO]** sobre el contenido del texto, **[DEBATIDO]** su literalidad: el suicidio ante el cautiverio es un tópico recurrente en los relatos romanos sobre bárbaros (cotejar). Orosio también da noticia de la participación de mujeres **[SIN VERIFICAR]**: no he podido confirmarlo en esta sesión.
-- **La gran batalla.** Bruto aplasta a los 60.000 galaicos que habían acudido en ayuda de los lusitanos (Orosio V.5.12) **[DEBATIDO]**. Un diccionario de historia antigua atribuye a Bruto 50.000 muertos enemigos y la cifra de prisioneros circula en la bibliografía; ninguna de las dos la he visto en el texto de Orosio **[SIN VERIFICAR]**.
-- **Sobrenombre y triunfo.** Recibe el cognomen *Callaicus/Callaecus* **[CONSENSO]**. La fecha del 9 de junio se transmite en la tradición antigua; Ovidio, *Fastos* VI, la asocia a la victoria **[SIN VERIFICAR]** (no confirmado en esta sesión).
+- **Los brácaros.** Bruto los ataca porque le habían saqueado un convoy de víveres. Sus mujeres combatieron y murieron junto a los hombres. De las capturadas, unas se suicidaron y otras mataron a sus propios hijos, porque preferían la muerte al cautiverio (Apiano, *Iber.* 72; la lucha de las mujeres aparece también en el cap. 71; cotejado en Perseus) **[CONSENSO]** sobre el contenido del texto, **[DEBATIDO]** su literalidad: el suicidio ante el cautiverio es un tópico recurrente en los relatos romanos sobre bárbaros. Que Orosio también mencione a las mujeres no se ha podido confirmar **[SIN VERIFICAR]**.
+- **La gran batalla.** Bruto aplasta a los 60.000 galaicos que habían acudido en ayuda de los lusitanos (Orosio V.5.12) **[DEBATIDO]**. Según la tradición del texto latino, el mismo pasaje de Orosio da 50.000 muertos, 6000 prisioneros y "pocos" huidos (*quinquaginta milia… caesa, sex milia capta*), pero no se ha podido abrir una edición **[SIN VERIFICAR]**: cotejar con prioridad (Zangemeister, o Gredos, BCG 54).
+- **Sobrenombre y triunfo.** Recibe el cognomen *Callaicus/Callaecus* **[CONSENSO]**. Ovidio (*Fastos* VI.461–462) lo recuerda: *Tum sibi Callaico Brutus cognomen ab hoste / fecit et Hispanam sanguine tinxit humum* **[CONSENSO]** sobre el texto. Ovidio no da el día: el 9 de junio se deduce de que el pasaje está en la entrada de las Vestalia **[RECONSTRUCCIÓN]**.
 - **Fuente de Estrabón.** Según Lasserre, la información de Estrabón sobre Galicia y Lusitania procedería de testigos de la expedición de Bruto **[DEBATIDO]**.
 
 **Lectura crítica.** Las fuentes son tardías: Apiano es del siglo II d. C., Floro también, y Orosio del V. Usan modelos literarios (el general que desafía el miedo de sus tropas, el fin del mundo en el Océano, las mujeres bárbaras que prefieren la muerte). Hay que separar el núcleo verosímil (una campaña de saqueo y castigo con victorias reales y un sobrenombre ganado) de la retórica **[CONSENSO]** en la crítica moderna.
@@ -91,9 +91,9 @@
 | Actores | César, lusitanos del Herminio, galaicos de Brigantium | [CONSENSO] |
 | Fuerzas | Desconocidas; la flota se armó en Gadir | [SIN VERIFICAR] el número |
 | Motivos de Roma | Gloria militar y botín para un César muy endeudado | [RECONSTRUCCIÓN] muy extendida en la historiografía; [SIN VERIFICAR] en una fuente concreta en esta sesión |
-| Desenlace | Los de Brigantium, asustados ante unas naves que nunca habían visto, se someten sin combatir | [CONSENSO] sobre el texto de Dión Casio (cotejar) |
+| Desenlace | Los de Brigantium se asustan ante la flota, que nunca habían visto, y César los somete | [CONSENSO] sobre el texto de Dión Casio (XXXVII.53.4; el "sin combatir" se dice de los isleños, no de los de Brigantium) |
 
-- **Relato.** Según Dión Casio (XXXVII.52–53, cotejar), César ataca a los habitantes del *Mons Herminius*, que huyen a una isla cercana a la costa. César los reduce con barcos y después navega con una flota salida de Gadir, a lo largo de la costa, hasta Brigantium, ciudad de la *Gallaecia*, cuyos habitantes se someten aterrorizados **[CONSENSO]** sobre el texto. Plutarco (*César* 12) dice que sometió a los "calaicos y lusitanos" y llegó al mar exterior **[SIN VERIFICAR]** (no comprobado en esta sesión).
+- **Relato.** Según Dión Casio (XXXVII.52–53, cotejado), César ordena a los habitantes de los montes Herminios bajar al llano (XXXVII.52.3) y, cuando se niegan, los ataca; huyen a una isla cercana a la costa. César los reduce con barcos y después navega con una flota salida de Gadir, a lo largo de la costa, hasta Brigantium, ciudad de la *Gallaecia*, cuyos habitantes se someten aterrorizados **[CONSENSO]** sobre el texto. Plutarco (*César* 12.1) dice que sometió a los "calaicos y lusitanos" y llegó al mar exterior **[CONSENSO]** sobre el texto (cotejado).
 - **Dónde está Brigantium.**
   - **A Coruña** es la hipótesis mayoritaria **[DEBATIDO]**. La sostienen un artículo de *Hispania Antiqva* XL (2016), "probablemente A Coruña, en donde no encontró resistencia", y el toponimista Fernando Cabeza. Encaja con el *Flavium Brigantium* de Ptolomeo (II.6.4), con el Itinerario de Antonino y con el faro (Torre de Hércules).
   - **Betanzos** fue la identificación habitual en el siglo XIX y sigue apareciendo en parte de la bibliografía, a veces junto al nombre *Carunium* **[DEBATIDO]**, hoy minoritaria.
@@ -106,15 +106,15 @@
 
 | Año (a. C.) | Suceso | Certeza |
 |---|---|---|
-| 29–27 | Campañas de Estatilio Tauro (29), Calvisio Sabino (28) y Sexto Apuleyo (27) | [CONSENSO] en la historiografía (cotejar con los *Fasti triumphales*) |
+| 31–27 | Campañas de Calvisio Sabino (c. 31–29; triunfo *ex Hispania* el 26 de mayo de 28), Estatilio Tauro (29, Dión LI.20.5) y Sexto Apuleyo (28–27; triunfo en 26). Ojo: los años de triunfo no son los de campaña | [CONSENSO] en la historiografía (Perea Yébenes 2017, *Gerión*; solo leído el resumen) |
 | 26 | Augusto dirige en persona la ofensiva contra los cántabros desde Segisama; enferma y se retira a Tarraco (Dión LIII.25, Floro II.33, cotejar) | [CONSENSO] |
-| 26–25 | Tres frentes: Augusto y C. Antistio Veto contra los cántabros (Bergida, monte Vindio, donde los cántabros mueren de hambre); P. Carisio, legado de Lusitania, contra los astures (toma de Lancia); Antistio y "Firmio" (probablemente C. Furnio) en las "partes ulteriores de Gallaecia" (Orosio VI.21) | [CONSENSO] en el esquema, [DEBATIDO] la localización de los sitios |
-| 25 | Augusto cierra el templo de Jano como símbolo de paz. Fundación de *Emerita Augusta* con veteranos (Dión LIII.26, cotejar). Augusto vuelve a Roma en 25 o 24 a. C. según la fuente | [CONSENSO]; [DEBATIDO] la fecha del regreso |
+| 26–25 | Tres frentes: Augusto y C. Antistio Veto contra los cántabros (Bergida, monte Vindio, donde los cántabros mueren de hambre); P. Carisio, legado de Lusitania, contra los astures (toma de Lancia); Antistio y "Firmio" en las "partes ulteriores de Gallaecia" (Orosio VI.21); Floro (II.33.51) nombra a *Antistium Furniumque legatos et Agrippam*, lo que apoya que "Firmio" sea C. Furnio | [CONSENSO] en el esquema, [DEBATIDO] la localización de los sitios |
+| 25 | Augusto cierra el templo de Jano como símbolo de paz. Fundación de *Emerita Augusta* con veteranos (Dión LIII.26). Augusto vuelve a Roma en 24 a. C. (Dión LIII.28.1). Dión narra la campaña bajo el año 25 y no nombra Segisama, que sale en Floro (II.33.48) | [CONSENSO] sobre los textos |
 | 24 | Revuelta. Cántabros y astures atraen a soldados romanos con promesas de grano y los matan; L. Emilio castiga la revuelta (Dión LIII.29, cotejar) | [CONSENSO] sobre el texto |
 | 22 | Nuevas revueltas. La dureza de Carisio provoca a los astures; Furnio actúa contra los cántabros (Dión LIV.5, cotejar) | [CONSENSO] sobre el texto |
-| 19 | Agripa termina la guerra con grandes pérdidas. Cántabros vendidos como esclavos matan a sus amos y vuelven a sus montes. Una legión pierde el título de *Augusta* (Dión LIV.11, cotejar). Agripa rechaza el triunfo. Una fuente divulgativa menciona derrotas de Silio Nerva con pérdida de enseñas | [CONSENSO] el final en 19 a. C.; [SIN VERIFICAR] el detalle de Silio |
+| 19 | Agripa termina la guerra con grandes pérdidas. Cántabros vendidos como esclavos matan a sus amos y vuelven a sus montes. Una legión pierde el título de *Augusta* (Dión LIV.11, cotejado). Agripa rechaza el triunfo | [CONSENSO] el final en 19 a. C. y el texto de Dión. Una fuente divulgativa atribuía a Silio Nerva derrotas con pérdida de enseñas, pero Dión no lo sitúa en Hispania (LIV.20 trata de los Alpes): descartado |
 
-Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19), y P. Carisio como legado de Lusitania (26–22) **[CONSENSO]** en la síntesis (cotejar).
+Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19), y P. Carisio como legado de Lusitania (26–22) **[CONSENSO]** en la síntesis (cotejar). Floro (II.33.51) sitúa ya a Furnio como legado, junto a Antistio y Agripa, en la campaña del Medulio.
 
 ### 6.2 El frente galaico
 
@@ -124,7 +124,7 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 ### 6.3 El monte Medulio
 
 **Fuentes.**
-- Orosio (VI.21, cotejar) sitúa el *mons Medullius* "junto al río Minio" (*Minio flumini imminentem*), en las partes remotas de *Gallaecia*. Allí se defendía una gran multitud, y Antistio y Firmio la rodearon con un foso de 15 millas.
+- Orosio (VI.21, cotejar) sitúa el *mons Medullius* "junto al río Minio" (*Minio flumini imminentem*), en las partes remotas de *Gallaecia*. Allí se defendía una gran multitud, y Antistio y Firmio la rodearon con un foso de 15 millas. Floro (II.33.50) da **18 millas** (*decem et octo milium*) **[CONSENSO]** sobre su texto (cotejado); la diferencia es **[DEBATIDO]**.
 - Floro (II.33, cotejar) narra el mismo episodio dentro de la guerra cántabra: el cerco con foso continuo y el final de los sitiados, que prefirieron morir "por el fuego, el hierro y el veneno" que se extrae de los **tejos**.
 - Orosio, según una edición gallega, dice que se suicidaron "por temor á escravitude".
 - Ambos derivan probablemente de Livio, cuya narración se ha perdido.
@@ -134,7 +134,7 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 - **[DEBATIDO]** su historicidad en detalle. El suicidio colectivo ante el cautiverio es un tópico de la literatura romana (Numancia, Medulio), y las fuentes son tardías. Que haya un asedio real con un desenlace trágico es verosímil; la escena del suicidio general es literaria **[RECONSTRUCCIÓN]** interpretativa.
 
 **Fecha.**
-- Hay dos marcos **[DEBATIDO]**: la campaña de 26–25 a. C., que es donde lo coloca Orosio, o las revueltas de 22 a. C. Varias fuentes divulgativas atribuyen el cerco a C. Furnio y P. Carisio en 22 a. C.; Orosio da Antistio y Firmio.
+- Hay dos marcos **[DEBATIDO]**: la campaña de 26–25 a. C., que es donde lo colocan Orosio y Floro (con Antistio, Furnio y Agripa, II.33.51), o las revueltas de 22 a. C. Varias fuentes divulgativas atribuyen el cerco a C. Furnio y P. Carisio en 22 a. C.; Orosio da Antistio y Firmio.
 
 **Localizaciones propuestas.**
 
@@ -157,17 +157,17 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 - **Asturica Augusta (Astorga).** Fundada hacia 15–10 a. C. sobre un campamento legionario **[DEBATIDO]** en la fecha.
 - **Lucus Augusti (Lugo).**
   - Fundada hacia 15–13 a. C. **[DEBATIDO]**. Hay tres inscripciones dedicadas a Augusto por **Paulo Fabio Máximo**, *legatus Caesaris* (CAESARI PAVLLVS FABIVS MAXVMVS LEGAT CAESARIS), y una cuarta en Braga **[CONSENSO]**.
-  - Se discute si fue él el fundador directo, porque no se conoce con seguridad su trayectoria entre 15 y 11 a. C. **[DEBATIDO]**. Otros proponen una fecha hacia 13 a. C., tras el tercer viaje del emperador.
+  - Se discute si fue él el fundador directo **[DEBATIDO]**. Paulo Fabio Máximo se suele fechar como gobernador de la Citerior hacia **4–1 a. C.** (Diccionario Biográfico de la RAH, visto solo en resultados de búsqueda), así que las inscripciones datarían su mandato y **no la fundación** en 15–13 a. C.; Villanueva Acuña rechaza que fuera el fundador. Otros proponen una fecha hacia 13 a. C., tras el tercer viaje del emperador.
   - Varios autores suponen un campamento previo hacia 25 a. C. **[DEBATIDO]**.
 - ***Provincia Transduriana*.** Solo la conocemos por el **Edicto del Bierzo** (Bronce de Bembibre), aparecido en 1999 y fechado en 15 a. C. **[DEBATIDO]**.
-  - En la edición de Alföldy (2000), Augusto premia la lealtad de los *Paemeiobrigenses ex gente Susarrorum*, que se mantuvieron fieles cuando otros se sublevaron, con la inmunidad, y les asigna como contribuyentes a los *castellani* *Allobrigiaecini/Aiiobrigiaecini* (las lecturas varían). Los atribuye a los gigurros, dato **[SIN VERIFICAR]** en esta sesión.
+  - En la edición de Alföldy (2000), Augusto premia la lealtad de los *Paemeiobrigenses ex gente Susarrorum*, que se mantuvieron fieles cuando otros se sublevaron, con la inmunidad, y les asigna como contribuyentes a los *castellani* *Allobrigiaecini/Aiiobrigiaecini* (las lecturas varían). Los *Allobrigiaecini* son *ex gente Gigurrorum* **[CONSENSO]** sobre el texto (Archivo Epigráfico de Hispania, UCM, "Bronce de Bembibre"); la autenticidad de la pieza sigue **[DEBATIDO]**.
   - La autenticidad del bronce se discute: el contenido y las circunstancias del hallazgo llevaron a varios investigadores a dudar de él. Alföldy interpretó la Transduriana como una "provincia dentro de la provincia".
   - **Para el juego**, es el mejor ejemplo de **premio a la lealtad y castigo a la rebelión** a escala de comunidad, si es auténtico.
 - **Aras Sextianas.** Altares dedicados a Augusto y ligados a L. Sestio Quirinal, citados por Mela, Plinio (IV.111) y Ptolomeo (II.6) **[CONSENSO]** sobre su existencia literaria. Su lugar se discute **[DEBATIDO]**:
   - Mela las sitúa en la costa asturiana; un trabajo en *Archivo Español de Arqueología* 78 (2005) las relaciona con la **Campa Torres** (Gijón).
   - Plinio y Ptolomeo las ponen en los finisterres gallegos: Plinio al norte del Tambre, Ptolomeo entre el promontorio Nerio y A Coruña. Se han propuesto Fisterra y el cabo Touriñán, entre otros puntos.
-- ***Turris Augusti*.** Mela la menciona aproximadamente donde Plinio coloca las aras **[CONSENSO]** sobre el texto, según el artículo de *AEspA*. En la Campa Torres se ha excavado una "Torre de Augusto" (*AEspA* 78, 2005); otra tradición la quiere en Touriñán **[DEBATIDO]**.
-- **Encaje provincial.** Estrabón (III.4.20, cotejar) describe un gobernador con tres legiones y legados, uno de ellos encargado de la tierra al norte del Duero, "la de los antes llamados lusitanos y ahora calaicos" **[SIN VERIFICAR]** en esta sesión. Su texto, además, tiene problemas de lectura: A. M.ª Canto rechaza la palabra *togátoi* en III.4.20 **[DEBATIDO]**.
+- ***Turris Augusti*** **[DEBATIDO]**. Mela (III.11, sin cotejar) parece situarla junto al Sar (*Sars iuxta Turrem Augusti*), al sur del Tambre, mientras que Plinio pone las aras al norte del Tambre, entre los *Supertamarci*. En la Campa Torres (Gijón) se ha interpretado como "Torre de Augusto" una dedicatoria epigráfica (*AEspA* 78, 2005), lo que contradice la ubicación del propio Mela; otra tradición la quiere en Touriñán.
+- **Encaje provincial.** Estrabón (III.4.20, cotejado en Loeb) describe un gobernador con tres legiones y legados, uno de ellos encargado de la tierra al norte del Duero, "la de los antes llamados lusitanos y ahora calaicos" **[CONSENSO]** sobre el texto. Hay un problema de lectura en otro punto del pasaje: A. M.ª Canto rechaza la palabra *togátoi* **[DEBATIDO]**.
 - **Las tres legiones de Tiberio.** Un artículo de *Gerión* data hacia 17–18 d. C. la decisión de Tiberio de establecer de forma permanente tres legiones en la Península **[DEBATIDO]**.
 
 ### 7.2 Conventus y censo
@@ -176,14 +176,14 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
   - **Conventus Lucensis**: 16 pueblos, "además de los célticos y los lemavos", de nombres "oscuros y bárbaros", con unos 166.000 libres.
   - **Conventus Bracarum**: 24 *civitates* con 285.000 personas.
   - **Conventus Asturum**: 22 pueblos y 240.000 libres.
-  - Algunas fuentes modernas dan 15 pueblos para el *Lucensis* y 25 para el *Bracarum*: conviene comprobarlo en la edición crítica.
+  - El texto de Plinio (III.28, cotejado en LacusCurtius) da 16 pueblos lucenses y 24 *civitates* bracarenses; las cifras de 15 y 25 que dan algunas obras modernas no se sostienen.
 - **Creación de los *conventus*.** Plinio los da por existentes en época flavia; su fecha de creación, augustea o posterior, se discute **[DEBATIDO]**.
 - ***Conventus Arae Augustae*.** La *Tabula Lougeiorum* (ver §7.3) menciona este *conventus*, desconocido por otras fuentes **[DEBATIDO]** por la autenticidad de la pieza.
 - ***Padrão dos Povos*** (Chaves, 79 d. C.). Es un monumento con diez *civitates* del *conventus* bracarense: *Aquiflavienses*, *Aobrigenses*, *Bibali*, *Coelerni*, *Equaesi*, *Interamici*, *Limici*, *(N)aebisoci*, *Quarquerni* y *Tamagani* (EDH HD000478; varios nombres restituidos) **[CONSENSO]**. Prueba que el marco de *civitates* indígenas seguía vivo un siglo después de la conquista.
 
 ### 7.3 Pactos con la élite romana: la *Tabula Lougeiorum*
 
-- Placa de bronce fechada en el año 1 d. C., por el consulado de Gayo César y L. Emilio Paulo. La *civitas Lougeiorum* establece un pacto de hospitalidad (*hospitium*) con C. Asinio Galo y sus descendientes, y el texto menciona el *conventus Arae Augustae* **[CONSENSO]** sobre el contenido.
+- Placa de bronce fechada en el año 1 d. C., por el consulado de Gayo César y L. Emilio Paulo. La *civitas Lougeiorum*, *ex gente Asturum* según la propia pieza (es decir, astur), establece un pacto de hospitalidad (*hospitium*) con C. Asinio Galo y sus descendientes, y el texto menciona el *conventus Arae Augustae* **[CONSENSO]** sobre el contenido.
 - Su autenticidad se discute **[DEBATIDO]**:
   - Apareció en 1983 en circunstancias poco claras. El descubridor dio versiones contradictorias del lugar ("un pinar a unos 10 km de Lugo" o "a menos de 40 km de Carbedo, en el Courel") y la ofreció al Museo Británico.
   - En un coloquio de 1987, unos análisis metalográficos convencieron a casi todos los especialistas presentes de su antigüedad, aunque la paleografía resultaba sospechosa.
@@ -197,7 +197,7 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 - **Legiones** de unos 5.000 hombres, divididas en 10 cohortes, con infantería pesada ciudadana **[CONSENSO]** en los manuales (cotejar las cifras exactas).
 - **Tropas auxiliares**, reclutadas entre los no ciudadanos: cohortes de unos 500 hombres, a veces con caballería (*equitatae*), y alas de caballería **[CONSENSO]**.
 - **Flotas**: César usó una flota gaditana en 61 a. C. **[CONSENSO]**. El apoyo naval durante las guerras cántabras desde el golfo de Vizcaya está **[SIN VERIFICAR]** en esta sesión.
-- **Asedio**: el ejército romano rodea al enemigo con fosos y empalizadas (el foso de 15 millas del Medulio) y lo reduce por hambre (el monte Vindio) **[CONSENSO]** sobre el relato (cotejar).
+- **Asedio**: el ejército romano rodea al enemigo con fosos y empalizadas (el foso de 15 o 18 millas del Medulio) y lo reduce por hambre (el monte Vindio) **[CONSENSO]** sobre el relato (cotejar).
 
 ### 8.2 Legiones
 
@@ -327,9 +327,9 @@ Criterio general: cada suceso se activa cuando el año de la partida está en su
 ### Epigrafía
 
 - Bronce de Alcántara (104 a. C.): López Melero, R.; Sánchez Abal, J. L.; García Jiménez, S. (1984), *Gerión* 2. <https://revistas.ucm.es/index.php/GERI/article/view/GERI8484110265A>. EDH: <https://edh-www.adw.uni-heidelberg.de/edh/inschrift/HD002015>.
-- Edicto del Bierzo / Bronce de Bembibre: Archivo Epigráfico de Hispania (UCM), <https://www.ucm.es/archivoepigraficohispania/bronce-de-bembibre>; artículo en *AEspA*, <https://aespa.revistas.csic.es/index.php/aespa/article/viewFile/171/170>. Edición de G. Alföldy en *ZPE* (2000): **[SIN VERIFICAR]** volumen y páginas.
+- Edicto del Bierzo / Bronce de Bembibre: Archivo Epigráfico de Hispania (UCM), <https://www.ucm.es/archivoepigraficohispania/bronce-de-bembibre>; artículo en *AEspA*, <https://aespa.revistas.csic.es/index.php/aespa/article/viewFile/171/170>. Edición de G. Alföldy, *Zeitschrift für Papyrologie und Epigraphik* 131 (2000): 177–205 (datos bibliográficos comprobados por el revisor; texto no leído).
 - *Padrão dos Povos* (Chaves, 79 d. C.): EDH HD000478, <https://edh-www.adw.uni-heidelberg.de/edh/inschrift/HD000478>.
-- *Tabula Lougeiorum*: Canto, A. M.ª (1990), *CuPAUAM*, <https://revistas.uam.es/cupauam/article/download/1371/1346/3081>. Pereira Menaut, G. (1984), "Nueva *tabula patronatus*…", y Rodríguez Colmenero, A. (1997), *ZPE*: **[SIN VERIFICAR]** volumen y páginas.
+- *Tabula Lougeiorum*: Canto, A. M.ª (1990), *CuPAUAM*, <https://revistas.uam.es/cupauam/article/download/1371/1346/3081>. Pereira Menaut, G. (1984), "Nueva *tabula patronatus*…", en las *Actas del II Coloquio Gallego de Estudios Clásicos* (según búsqueda; cotejar), y Rodríguez Colmenero, A. (1997), *Zeitschrift für Papyrologie und Epigraphik* 117: 213–226.
 
 ### Bibliografía moderna
 
@@ -339,7 +339,7 @@ Criterio general: cada suceso se activa cuando el año de la partida está en su
 - Castillo Ortiz, E., *La estancia de Julio César en Hispania y su legado* (TFG, Universidad de Cantabria). <https://repositorio.unican.es/xmlui/bitstream/handle/10902/8514/CastilloOrtizEduardo.pdf>.
 - Sobre Brigantium: artículo en *Revista Galega de Filoloxía* (2016), <https://revistas.udc.es/index.php/rgf/article/download/rgf.2016.17.0.1873/g1873_pdf/5612>; artículo sobre la época flavia en *CuPAUAM* 36 (2010), <https://revistas-new.uam.es/cupauam/article/download/1175/1137/2870> (autorías **[SIN VERIFICAR]**).
 - Monte Medulio: "Localización del Monte Medulio", *Argutorio* 5 (2003), <https://dialnet.unirioja.es/descarga/articulo/2378422.pdf>; Wikipedia, "Monte Medulio", <https://es.wikipedia.org/wiki/Monte_Medulio> (solo para el estado de la cuestión); Praza Pública, "Monte Medulio, mito e realidade", <https://praza.gal/opinion/monte-medulio-mito-e-realidade>.
-- Fundaciones: "La fundación de Lucus Augusti: nuevas perspectivas", <https://www.researchgate.net/publication/315983548>; *Hispania Antiqva* XXXV (2011), pp. 67–82, <https://dialnet.unirioja.es/descarga/articulo/4087395.pdf>; Enciclopedia Galega Universal, "Lucus Augusti", <https://egu.xunta.gal/es/termo/146281/lucus-augusti>.
+- Fundaciones: Villanueva Acuña, M. "La fundación de Lucus Augusti: nuevas perspectivas". *Revista de Historia* (UC3M), <https://e-revistas.uc3m.es/index.php/REVHISTO/article/view/3586> (copia en <https://www.researchgate.net/publication/315983548>); *Hispania Antiqva* XXXV (2011), pp. 67–82, <https://dialnet.unirioja.es/descarga/articulo/4087395.pdf>; Enciclopedia Galega Universal, "Lucus Augusti", <https://egu.xunta.gal/es/termo/146281/lucus-augusti>.
 - Aras Sextianas y Torre de Augusto: "La Torre de Augusto en la Campa Torres", *Archivo Español de Arqueología* 78 (2005), <https://asociacion-amag.es/wp-content/uploads/2023/10/La-Torre-de-Augusto-en-la-Campa-Torres_AEsPA-78-2005.pdf>.
 - Morillo Cerdán, Á. (2003): artículo sobre los campamentos de Astorga y León, *Espacio, Tiempo y Forma* (título y páginas **[SIN VERIFICAR]**). Resumen de su postura en el TFG de la UVa (2016), <https://uvadoc.uva.es/bitstream/handle/10324/22287/TFG_F_2016_101.pdf>.
 - Campamentos y LiDAR:

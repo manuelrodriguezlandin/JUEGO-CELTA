@@ -17,13 +17,13 @@ Etiquetas según `README.md`. **(cotejar)**: comprobado en bibliografía secunda
 
 | Parámetro | Valor / rango | Certeza | Fuente |
 |---|---|---|---|
-| Pueblos del *conventus Lucensis* | 16, además de célticos y lemavos (algunas fuentes modernas dan 15) | [CONSENSO] sobre el texto (cotejar la cifra) | Plinio III.28 |
+| Pueblos del *conventus Lucensis* | 16, además de célticos y lemavos | [CONSENSO] sobre el texto (cotejado en LacusCurtius; algunas obras modernas dan 15) | Plinio III.28 |
 | Libres en el *conventus Lucensis* | ≈ 166.000 | [DEBATIDO] (censo de fecha y método inciertos) | Plinio III.28 |
-| *Civitates* del *conventus Bracarum* | 24 (algunas fuentes modernas dan 25) | [CONSENSO] sobre el texto (cotejar) | Plinio III.28 |
+| *Civitates* del *conventus Bracarum* | 24 | [CONSENSO] sobre el texto (cotejado en LacusCurtius; algunas obras modernas dan 25) | Plinio III.28 |
 | Personas en el *conventus Bracarum* | ≈ 285.000 | [DEBATIDO] | Plinio III.28 |
 | Pueblos entre el Tajo y los ártabros | unos 30 | [CONSENSO] sobre el texto | Estrabón III.3.5 |
-| Nombre indígena más frecuente de la Hispania antigua | *Reburrus* | [CONSENSO] | Luján 2009 |
-| Frecuencias en el occidente peninsular | *Tancinus* 113 (solo en Lusitania); *Boutius* 77; *Reburrus* y *Camalus* más de 40 cada uno | [CONSENSO] | Vallejo |
+| Nombre indígena muy frecuente en la Hispania antigua | *Reburrus* (Luján 2009 lo da como el más frecuente; las cifras de abajo, de ámbitos distintos, no lo confirman) | [DEBATIDO] que sea el primero; [CONSENSO] que es muy frecuente | Luján 2009 |
+| Frecuencias en el occidente peninsular | *Tancinus* 113 (solo en Lusitania); *Boutius* 77; *Reburrus* y *Camalus* más de 40 cada uno. Ojo: el ámbito de cada recuento no es el mismo, así que no sirven para ordenar los nombres; falta el recuento hispano de Abascal | [CONSENSO] en las cifras; ámbito por cotejar | Vallejo |
 | *Boutius* + *Boutia* en Hispania | 83 apariciones | [CONSENSO] | Abascal 1994, citado por Lois Silva |
 | Fórmula onomástica | Nombre + nombre del padre en genitivo + *f(ilius/filia)* + (*origo*: pueblo y Ↄ *castellum*) | [CONSENSO] | Pereira Menaut 1982; Albertos 1975 |
 | Nombres indígenas en las inscripciones | Muchos más en el *conventus Bracarensis* que en el *Lucensis* | [CONSENSO] en la tendencia; [SIN VERIFICAR] la cifra exacta (un resumen automático da "más de 300 frente a 70") | Luján 2006 |
@@ -33,7 +33,7 @@ Etiquetas según `README.md`. **(cotejar)**: comprobado en bibliografía secunda
 - ***Callaeci/Gallaeci*** **[CONSENSO]**.
   - Plinio (III.28) cita a los *Callaeci* como una de las *civitates* del *conventus* bracarense, al lado de *Bibali*, *Coelerni*, *Equaesi*, *Limici* y *Querquerni*: es decir, un pueblo concreto del sur.
   - Tras la campaña de Bruto (*Callaicus*) el nombre pasa a designar todo el Noroeste.
-  - Estrabón habla de los "antes llamados lusitanos y ahora calaicos" (III.4.20, cotejar).
+  - Estrabón habla de los "antes llamados lusitanos y ahora calaicos" (III.4.20, cotejado en Loeb).
   - Las formas con *C-* y con *G-* son variantes del mismo nombre **[CONSENSO]**.
 - **Lucenses y bracarenses.** Son los ***Callaici Lucenses*** y ***Callaici Bracari*** de Ptolomeo (II.6) y los *conventus* *Lucensis* y *Bracarum* de Plinio (III.28) **[CONSENSO]**. Son divisiones administrativas romanas, no tribus. Su frontera exacta, aproximadamente entre la costa de Pontevedra y el curso del Sil, se discute **[DEBATIDO]**.
 - **Diferencias internas.** La onomástica personal se distribuye de forma distinta en los dos *conventus*, con un sur bracarense más cercano al mundo lusitano (Luján 2006; Vallejo) **[CONSENSO]** en la tendencia.
@@ -60,15 +60,14 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 | *Baedyes* | Pt II.6 | Sin precisar | [CONSENSO] el nombre; [SIN VERIFICAR] el lugar |
 | *Seurri* | Pt II.6 | Sin precisar | [CONSENSO] el nombre. Luján duda de su celticidad, aunque *Seurus* es nombre de persona en Aquitania y la Germania Inferior |
 | *Celtici* (genérico) | P III.28; Me | Varios grupos costeros | [CONSENSO] |
-| *Lougei* (*civitas Lougeiorum*) | Ep: *Tabula Lougeiorum* (1 d. C.) | ¿Lugo, el Courel o el Bierzo? | [DEBATIDO] (autenticidad de la pieza) |
 
 ### 2.2 Ámbito bracarense (sur)
 
 | Etnónimo | Fuente | Localización aproximada | Certeza |
 |---|---|---|---|
 | *Bracari* | Apiano (*bracari*); P III.28; Pt II.6 | Entorno de Braga | [CONSENSO] |
-| *Grovii* / *Grovi* | Me ("toda la costa es céltica salvo los grovios"); P IV.112 (con *Heleni* y el *castellum Tyde*, "de origen griego"); Pt (*Tude*) | Bajo Miño (Tui) y costa sur de las Rías Baixas | [CONSENSO] en el nombre; [SIN VERIFICAR] el pasaje de Plinio en esta sesión. Luján no puede concluir que no fueran celtas |
-| *Heleni* | P IV.112 | Junto a los grovios | [SIN VERIFICAR] |
+| *Grovii* / *Grovi* | Me ("toda la costa es céltica salvo los grovios"); P IV.112 (con *Heleni* y el *castellum Tyde*, "de origen griego"); Pt (*Tude*) | Bajo Miño (Tui) y costa sur de las Rías Baixas | [CONSENSO] en el nombre y en el texto de Plinio (cotejado: *Helleni, Grovi, castellum Tyde, Graecorum subolis omnia*). Luján no puede concluir que no fueran celtas |
+| *Helleni* | P IV.112 | Junto a los grovios | [CONSENSO] sobre el texto (cotejado) |
 | *Callaeci* (pueblo) | P III.28 | Sur, sin precisar | [CONSENSO] el nombre; [DEBATIDO] el lugar |
 | *Bibali* | P III.28; Ep: *Padrão dos Povos* | Sureste de Ourense o norte de Trás-os-Montes | [CONSENSO] el nombre; [SIN VERIFICAR] el lugar |
 | *Coelerni* | P III.28; Ep: *Padrão dos Povos*; tésera de Castromao (pacto con la *Cohors I Celtiberorum*) | Entorno de Castromao (Celanova, Ourense) | [CONSENSO] (cotejar la tésera) |
@@ -80,14 +79,15 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 | *Aobrigenses* | Ep: *Padrão* | Sin precisar | [CONSENSO] el nombre |
 | *(N)aebisoci* | Ep: *Padrão* (lectura dudosa, *Aebisoci*); CIL II 2477 | Un estudio portugués rechaza situarlos junto al Neiva | [DEBATIDO] |
 | *Tamagani* | Ep: *Padrão* | Valle del Tâmega | [CONSENSO] el nombre; el lugar se deduce del río |
-| Otros pueblos bracarenses de Ptolomeo (*Narbasi*, *Turodi*, *Nemetati*, *Luanci*, *Lubaeni*…) | Pt II.6 | — | [SIN VERIFICAR]: no he podido leer la lista en esta sesión |
+| Otros pueblos bracarenses de Ptolomeo (*Narbasi*, *Turodi*, *Nemetati*, *Luanci*, *Lubaeni*…) | Pt II.6 | *Turodi* (*Aquae Flaviae*), *Nemetati* (*Volobriga*), *Coelerni* (*Coeliobriga*), *Luanci* (*Merua*), *Lubaeni* (*Cambetum*), *Quaquerni*, *Narbasi* | [CONSENSO] sobre el texto en la traducción de Stevenson (LacusCurtius), poco fiable según su editor: cotejar con una edición crítica |
 
-**El *Padrão dos Povos*** (Chaves, 79 d. C.; EDH HD000478) enumera diez *civitates* que costearon una obra pública bajo Vespasiano, con varios nombres restituidos **[CONSENSO]**. CIL II 2477 = 5616 es una copia del mismo texto.
+**El *Padrão dos Povos*** (Chaves, 79 d. C.; EDH HD000478) enumera diez *civitates* que costearon una obra pública bajo Vespasiano, con varios nombres restituidos **[CONSENSO]**. CIL II 2477 = 5616 parece ser la misma inscripción con doble número en el *Corpus*, no una copia (cotejar).
 
 ### 2.3 Vecinos astures que aparecen en documentos de interés
 
 - ***Gigurri*** (Plinio III.28) y ***Susarri***: los dos aparecen en el Edicto del Bierzo, con los *Paemeiobrigenses* "de la *gens* de los *Susarri*" **[DEBATIDO]** por la autenticidad de la pieza.
 - ***Zoelae*** **[CONSENSO]**.
+- ***Lougei*** (*civitas Lougeiorum*): la *Tabula Lougeiorum* (1 d. C.) dice *ex gente Asturum conventus Arae Augustae civitas Lougeiorum*, así que eran **astures** según la propia pieza; antes se los ponía en el ámbito lucense. Localización: ¿el Courel, el Bierzo? **[DEBATIDO]**, como la autenticidad de la pieza. Transcripción de Pereira Menaut (1984), vista solo citada: cotejar.
 - El área de los gigurros (Valdeorras, el Bierzo occidental) toca la Galicia actual, aunque la localización exacta está **[SIN VERIFICAR]**.
 - Entre los astures, las inscripciones registran *gentilitates* (grupos de parentesco amplio), menos frecuentes en *Gallaecia*, donde predomina el ***castellum*** **[CONSENSO]** en la tendencia (cotejar con Pereira Menaut 1982).
 
@@ -114,7 +114,7 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 - **Nombres de *castella* atestiguados**, todos **[SIN VERIFICAR]** en esta sesión (cotejar con EDH o HEpOL):
   - *Louciocelum* (*castello Louciocelo*), recogido en la Wikipedia a partir de Prósper.
   - *Cariaca*, en la inscripción de Nicer.
-  - *Intaranium*, en la estela de un soldado astur en Bonn.
+  - *Intercatia* (*castello Intercatia*), en la estela de Pintaius, soldado *Astur Transmontanus*, en Bonn (CIL XIII 8098; EDH HD078215, visto solo en resultados de búsqueda). Antes ponía, por error, *Intaranium*.
 
 ## 4. Onomástica personal
 
@@ -143,7 +143,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 | Nombre | Sexo | Zona y frecuencia | Certeza | Fuente |
 |---|---|---|---|---|
-| *Reburrus* | M | El nombre hispánico antiguo más frecuente; más de 40 en el occidente; no exclusivo de Lusitania | [CONSENSO] | Luján 2009; Vallejo |
+| *Reburrus* | M | Muy frecuente (Luján 2009 lo da como el más frecuente de Hispania, [DEBATIDO]); más de 40 en el occidente; no exclusivo de Lusitania | [CONSENSO] en que es frecuente | Luján 2009; Vallejo |
 | *Camalus* | M | Más de 40; frecuente en la *Gallaecia* bracarense (Braga, Briteiros), entre los astures zoelas y en Lusitania | [CONSENSO] en la frecuencia; la distribución detallada procede de un blog no académico (cotejar) | Vallejo; Frornarea |
 | *Boutius* / *Boutia* | M / F | 77 menciones de *Boutius* (Vallejo); 83 de *Boutius* y *Boutia* juntos (Abascal) | [CONSENSO] | Vallejo; Abascal en Lois Silva |
 | *Cloutius* (y *Vesuclotus*) | M | Galaico; relacionado con una raíz celta de "fama" | [CONSENSO] el nombre (cotejar); [DEBATIDO] la etimología | Prósper 2002, según la Wikipedia |
@@ -163,7 +163,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 ### 4.4 Nombres citados en el encargo o en la bibliografía pero NO verificados en esta sesión
 
-***Medamus*, *Clutamus*, *Arcius*, *Arquia*, *Tritia*, *Cloutia*, *Camala*, *Reburra*, *Pintaius*, *Albura*** → **[SIN VERIFICAR]**. Varios son probablemente auténticos, pero no los he visto en una fuente. Hay que comprobarlos en HEpOL, EDH o Abascal 1994 antes de usarlos como "documentados". *Tongina* y *Andaitia* aparecen como nombres indígenas, pero se discute si son masculinos o femeninos **[DEBATIDO]**.
+***Medamus*, *Clutamus*, *Arcius*, *Arquia*, *Tritia*, *Cloutia*, *Camala*, *Reburra*, *Albura*** → **[SIN VERIFICAR]**. *Pintaius* sí está documentado (estela de Bonn, CIL XIII 8098), pero es un nombre **astur**, no galaico. Varios son probablemente auténticos, pero no los he visto en una fuente. Hay que comprobarlos en HEpOL, EDH o Abascal 1994 antes de usarlos como "documentados". *Tongina* y *Andaitia* aparecen como nombres indígenas, pero se discute si son masculinos o femeninos **[DEBATIDO]**.
 
 ### 4.5 Propuesta de listas para el juego
 
@@ -175,7 +175,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 - Mujeres: Boutia, Ammia, Apana, Abana, Acca, Avelea, Ullea, Cilea.
 - Recomendación de peso: Reburrus, Camalus y Boutius/Boutia, muy frecuentes; el resto, ocasionales. En el sur (bracarenses), más peso de los nombres de tipo lusitano; en el norte (lucenses), pocas inscripciones y, por tanto, más incertidumbre **[RECONSTRUCCIÓN]** apoyada en Luján 2006 y Vallejo.
 
-**B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala, Reburra, Pintaius, Albura.
+**B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala, Reburra, Albura. (*Pintaius*, documentado pero astur: solo para personajes astures.)
 
 **C · Reconstruidos** (marcar en el juego como reconstrucción) **[RECONSTRUCCIÓN]**. Regla: formar el femenino en *-a* a partir de un masculino documentado en *-us*, siguiendo el par atestiguado *Boutius/Boutia*.
 
@@ -209,7 +209,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 | ***Brigantium*** | Mismo elemento *brig-*; *Flavium Brigantium* en Ptolomeo II.6.4; probable A Coruña | [CONSENSO] el nombre; [DEBATIDO] el lugar |
 | *Aobriga* (> *Aobrigenses*) | *Padrão dos Povos* | [CONSENSO] el nombre |
 | *Paemeiobriga* (> *Paemeiobrigenses*), *Allobrigiaecini* | Edicto del Bierzo | [DEBATIDO] (autenticidad y lecturas) |
-| *Tyde* / *Tude* (Tui) | Plinio IV.112 (*castellum Tyde*); Ptolomeo | [SIN VERIFICAR] el pasaje de Plinio; [CONSENSO] la identificación con Tui |
+| *Tyde* / *Tude* (Tui) | Plinio IV.112 (*castellum Tyde*); Ptolomeo (*Tude*, de los grovios) | [CONSENSO] sobre el texto de Plinio (cotejado) y la identificación con Tui |
 | *Noeta* (*oppidum*) | Plinio IV.111 | [CONSENSO] el nombre; [SIN VERIFICAR] el lugar |
 | *Nerium* (promontorio) | Ptolomeo, Plinio (los *Neri*) | [CONSENSO] el nombre; [DEBATIDO] el cabo |
 | *Dactonium* | Ptolomeo (lemavos) | [CONSENSO] el nombre (según Smith) |
