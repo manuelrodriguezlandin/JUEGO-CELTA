@@ -4,6 +4,26 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 · Continuación automática · Registro de sucesos, JSON, demografía y biblia completa
+
+**Hecho**
+- Registro de sucesos en el núcleo (`EventLog`): sucesos con día, tipo, sujeto, objeto y valor; entran en la huella del estado y en la partida guardada (formato v2); expuestos en la interfaz C. Prueba de oro recalculada e idéntica en Windows.
+- Lector JSON propio (ADR 0006): estricto, con línea y columna en los errores y decimales convertidos a coma fija sin pasar por `double`. Fallo de compilación en MSVC (faltaba `<ostream>` en una prueba) corregido; CI en verde en las tres plataformas.
+- Demografía: `tools/demografia.py` comprobó que la biblia daba unos 9 hijos por mujer. Se adoptó un conjunto coherente (18 años, 42/30 meses → 6,3 hijos, +0,44 % anual sin crisis) y se documentó en `sociedad-y-demografia.md`. Nuevo informe HTML con gráficas (`docs/informes/demografia.html`) y módulo reutilizable `tools/html_report.py` (base de H1.7).
+- Biblia: Neolítico, Calcolítico, Bronce, paleoambiente y zonas y geología escritos por subagentes de investigación (fuentes revisadas antes de subirlas); `cronologia.md` escrita a partir de ellos; cronología del mijo armonizada entre el Bronce y el Hierro.
+
+**Decidido (técnico)**
+- ADR 0006: lector JSON propio en vez de una biblioteca externa.
+- La verificación de fuentes se hará desde el terminal con `curl`, porque el WebFetch de los subagentes falla.
+
+**Pendiente del director**
+- Ronda 2 (prototipo) y nueva pregunta sobre crisis demográficas para H1.1 (`pendientes.md`).
+
+**Sigue**
+- Revisión histórica de `docs/historia/` y cierre de [SIN VERIFICAR]; `data/fuentes.json` y `data/epocas.json`.
+
+---
+
 ## 2026-12-08 · Sesión 1 (continuación) · Determinismo, ronda 1 y trabajo autónomo
 
 **Hecho**

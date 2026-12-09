@@ -3,22 +3,21 @@
 _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (en curso)
-**Última actualización:** 2026-12-08
+**Última actualización:** 2026-12-09
 
-## Resumen de la última sesión (2026-12-08, sesión 1)
+## Resumen de la última sesión (2026-12-09, continuación automática)
 
-- Estructura del repositorio y memoria del proyecto creadas (`docs/`, `.claude/`).
-- Núcleo `galsim` (C++20): azar reproducible, calendario, mundo por sistemas, **coma fija Q32.32** para que la simulación dé idéntico resultado en Linux y Windows (ADR 0005), **guardar/cargar** partidas e interfaz C para Unreal. CI en verde (GCC, Clang + detectores, MSVC) con prueba de oro entre plataformas.
-- Biblia histórica: Hierro castreño (4 documentos), conquista romana, fuentes clásicas, pueblos y onomástica. En curso: Neolítico, Calcolítico, Bronce, paleoambiente y geología.
-- Ronda 1 respondida y registrada (ADR 0004): nombre provisional *Lethes: Terra Castrexa*, solo castellano, pilares al mismo nivel, la dificultad puede suavizar el mundo y habrá aceleración del tiempo.
-- Ronda 2 (prototipo) preguntada: `docs/decisiones/pendientes.md`.
-- Entorno de nube **JUEGO-CELTA** con acceso a repositorios académicos (Dialnet, CSIC, Persée, Perseus, archive.org…).
-- **Tarea programada "Continuar proyecto Lethes"**: cada 2 h (minuto 5) reanuda esta sesión y sigue con el siguiente objetivo sin pedir permiso para lo técnico.
+- Núcleo `galsim` (C++20): azar reproducible, calendario, **coma fija Q32.32** (ADR 0005), guardar/cargar (formato v2), interfaz C para Unreal, **registro de sucesos** (entra en la huella y en la partida guardada) y **lector JSON propio** (ADR 0006). CI en verde en GCC, Clang + detectores y MSVC; `main` integrado.
+- **Demografía corregida:** la biblia daba unos 9 hijos por mujer; el conjunto coherente (emparejamiento a los 18, intervalos de 42/30 meses) da 6,3 hijos y +0,44 % anual, que compensan las crisis. Herramienta `tools/demografia.py` e **informe HTML** `docs/informes/demografia.html`.
+- Biblia histórica: los 10 documentos de `docs/historia/README.md` ya existen (01–03, paleoambiente, zonas y geología y `cronologia.md` añadidos hoy). Faltan la revisión y cerrar las marcas [SIN VERIFICAR].
+- Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente: `docs/decisiones/pendientes.md`.
+- Tarea programada "Continuar proyecto Lethes" cada 2 h.
+- Nota técnica: los subagentes no consiguen leer páginas web (su WebFetch falla en todos los dominios) aunque `curl` desde el terminal sí funciona con los hosts académicos permitidos. La verificación de fuentes se hace desde el terminal.
 
 ## Siguientes objetivos (en orden)
 
-1. **H0.2 Biblia histórica inicial**: integrar los documentos en curso (01–03, paleoambiente, zonas y geología), escribir `cronologia.md`, pasar el `revisor-historico` y cerrar marcas [SIN VERIFICAR] con las fuentes ya accesibles.
-2. **Infraestructura sin dependencias de diseño**: `data/fuentes.json` y `data/epocas.json`; registro de sucesos y generador de informes HTML (base de H1.7).
+1. **H0.2 Cerrar la biblia**: pasar el `revisor-historico` por `docs/historia/` (por bloques, máx. 2 hilos) y corregir sus hallazgos; cerrar [SIN VERIFICAR] leyendo las fuentes con `curl` desde el terminal.
+2. **Datos base**: `data/fuentes.json` (registro de fuentes citadas) y `data/epocas.json` (épocas de `cronologia.md`), con su validación en `tools/validar_datos.py` y carga en el núcleo con el lector JSON.
 3. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 4. **H1.1 Documento de diseño de personas y ciclo de vida** (tras la ronda 2).
 
@@ -38,7 +37,7 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | Hito | Criterio de aceptación (medible) | Estado |
 |---|---|---|
 | H0.1 Estructura y memoria | Existen todos los archivos de `<memoria>` de `CLAUDE.md`; `vision.md` es copia literal | ✅ |
-| H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | 🔄 |
+| H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | 🔄 10/10 escritos; falta revisión |
 | H0.3 Decisión técnica y núcleo | ADR registrados; núcleo compila sin avisos y pasa las pruebas en Linux y Windows (CI verde) | ✅ |
 | H0.4 Entrevistas con el director | Rondas 1 (pilares, nombre, idiomas) y 2 (prototipo) respondidas y en `docs/decisiones/` | 🔄 ronda 1 ✅ |
 | H0.5 Hoja de ruta aprobada | El director da el visto bueno a esta hoja de ruta (o la ajusta) | ⏳ |
