@@ -34,6 +34,7 @@ Todo lo que es contenido o equilibrio (épocas, edificios, herramientas, recetas
 | Archivo | Esquema | Contenido | Campos propios |
 |---|---|---|---|
 | `fuentes.json` | `fuente` | Registro de fuentes citadas por los datos | `cita`, `url`, `verificada`, `nota` |
+| `demografia.json` | `demografia` | Demografía de fondo de la Edad del Hierro, sin crisis (tabla de vida y fecundidad natural de `docs/historia/04-hierro-castreno/sociedad-y-demografia.md`) | `tipo` (`mortalidad`: `edad_desde`, `edad_hasta` y probabilidad anual en `valor`; `esterilidad`: `edad` y proporción acumulada de mujeres estériles en `valor`; `parametro`: `valor` y `unidad`) |
 | `epocas.json` | `epoca` | Épocas de `docs/historia/cronologia.md` | `nombre`, `desde`, `hasta` (años en numeración astronómica: −136 = 137 a. C.; 100 = 100 d. C.), `documento` |
 
 Las épocas van ordenadas por `desde` y pueden solaparse a propósito (las transiciones son graduales). Cualquier registro puede llevar `documento`: la ruta del documento de `docs/historia/` que lo explica; el validador comprueba que existe. El núcleo carga las épocas con `galsim::load_epochs()`.

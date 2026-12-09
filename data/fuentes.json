@@ -41,6 +41,51 @@
       "cita": "Parcero-Oubiña, C. (2000). «Tres para dos. Las formas de poblamiento en la Edad del Hierro del noroeste ibérico». Trabajos de Prehistoria 57(1): 75–95.",
       "verificada": false,
       "nota": "Formas de poblamiento y fases de la Edad del Hierro (docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md); falta comprobar en el texto que respalda la periodización usada."
+    },
+    {
+      "id": "frier_2000",
+      "cita": "Frier, B. W. (2000). «Demography». En The Cambridge Ancient History, 2.ª ed., vol. XI. Cambridge University Press.",
+      "verificada": false,
+      "nota": "Esperanza de vida romana con el modelo Coale-Demeny «Oeste», nivel 3 (docs/historia/04-hierro-castreno/sociedad-y-demografia.md); citada por síntesis, falta leerla."
+    },
+    {
+      "id": "scheidel_2001",
+      "cita": "Scheidel, W. (2001). «Roman age structure: evidence and models». Journal of Roman Studies 91.",
+      "url": "https://www.cambridge.org/core/journals/journal-of-roman-studies/article/roman-age-structure-evidence-and-models/52EFE9D5B7405EC76C7FE1ECB33BB236",
+      "verificada": false,
+      "nota": "Rango convencional de e0 entre 20 y 30 años; falta leer el texto completo."
+    },
+    {
+      "id": "shaw_1987",
+      "cita": "Shaw, B. D. (1987). «The age of Roman girls at marriage: some reconsiderations». Journal of Roman Studies 77: 30–46.",
+      "verificada": false,
+      "nota": "«Modelo mediterráneo»: mujeres casadas hacia los 18 años. Analogía, sin dato local."
+    },
+    {
+      "id": "saller_1987",
+      "cita": "Saller, R. P. (1987). «Men's age at marriage and its consequences in the Roman family». Classical Philology 82.",
+      "verificada": false,
+      "nota": "Hombres romanos casados hacia los 28 años; la biblia propone 22 para una sociedad campesina."
+    },
+    {
+      "id": "unu_lactancia",
+      "cita": "Universidad de las Naciones Unidas (UNU). Texto sobre lactancia, infertilidad posparto e intervalos entre nacimientos (resume a Bongaarts y Potter).",
+      "url": "https://archive.unu.edu/unupress/food/8F174e/8F174E0d.htm",
+      "verificada": false,
+      "nota": "Intervalo base de unos 18,5 meses más la infertilidad posparto, que alarga la lactancia."
+    },
+    {
+      "id": "menken_trussell_larsen_1986",
+      "cita": "Menken, J.; Trussell, J.; Larsen, U. (1986). «Age and infertility». Science 233: 1389–1394.",
+      "verificada": false,
+      "nota": "Proporción de mujeres estériles por edad en poblaciones históricas; cifras SIN VERIFICAR y tratadas por el artículo como cotas superiores."
+    },
+    {
+      "id": "onu_wpp",
+      "cita": "Naciones Unidas, División de Población. World Population Prospects (razón de sexos al nacer).",
+      "url": "https://population.un.org/wpp/",
+      "verificada": false,
+      "nota": "Unos 105 varones por cada 100 mujeres al nacer en poblaciones sin selección."
     }
   ]
 }

@@ -1,0 +1,302 @@
+{
+  "esquema": "demografia",
+  "version": 1,
+  "descripcion": "Demografía de fondo de la Edad del Hierro (tabla de vida y fecundidad natural), sin crisis. Valores de la «Comprobación de coherencia» de la biblia; ver docs/historia/04-hierro-castreno/sociedad-y-demografia.md.",
+  "registros": [
+    {
+      "id": "mortalidad_0",
+      "tipo": "mortalidad",
+      "edad_desde": 0,
+      "edad_hasta": 1,
+      "valor": 0.3,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Primer año de vida: sobreviven entre dos tercios y tres cuartos de los nacidos."
+    },
+    {
+      "id": "mortalidad_1",
+      "tipo": "mortalidad",
+      "edad_desde": 1,
+      "edad_hasta": 5,
+      "valor": 0.06,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Infancia."
+    },
+    {
+      "id": "mortalidad_5",
+      "tipo": "mortalidad",
+      "edad_desde": 5,
+      "edad_hasta": 15,
+      "valor": 0.01,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Niñez y adolescencia."
+    },
+    {
+      "id": "mortalidad_15",
+      "tipo": "mortalidad",
+      "edad_desde": 15,
+      "edad_hasta": 50,
+      "valor": 0.018,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Edad adulta; las mujeres suman el riesgo de parto (muerte_por_parto)."
+    },
+    {
+      "id": "mortalidad_50",
+      "tipo": "mortalidad",
+      "edad_desde": 50,
+      "edad_hasta": 65,
+      "valor": 0.05,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Madurez."
+    },
+    {
+      "id": "mortalidad_65",
+      "tipo": "mortalidad",
+      "edad_desde": 65,
+      "edad_hasta": 110,
+      "valor": 0.135,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000",
+        "scheidel_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Vejez; a los 110 años se cierra la tabla (nadie la supera)."
+    },
+    {
+      "id": "esterilidad_15",
+      "tipo": "esterilidad",
+      "edad": 15,
+      "valor": 0.03,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_20",
+      "tipo": "esterilidad",
+      "edad": 20,
+      "valor": 0.03,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_25",
+      "tipo": "esterilidad",
+      "edad": 25,
+      "valor": 0.06,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_30",
+      "tipo": "esterilidad",
+      "edad": 30,
+      "valor": 0.1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_35",
+      "tipo": "esterilidad",
+      "edad": 35,
+      "valor": 0.16,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_40",
+      "tipo": "esterilidad",
+      "edad": 40,
+      "valor": 0.31,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_45",
+      "tipo": "esterilidad",
+      "edad": 45,
+      "valor": 0.62,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "esterilidad_50",
+      "tipo": "esterilidad",
+      "edad": 50,
+      "valor": 1.0,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "menken_trussell_larsen_1986"
+      ]
+    },
+    {
+      "id": "edad_union_mujer",
+      "tipo": "parametro",
+      "valor": 18,
+      "unidad": "años",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "shaw_1987"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Edad media de la mujer al formar su primera pareja (15–21)."
+    },
+    {
+      "id": "margen_edad_union_mujer",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Variación uniforme alrededor de la edad media (± años)."
+    },
+    {
+      "id": "edad_union_hombre",
+      "tipo": "parametro",
+      "valor": 22,
+      "unidad": "años",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "saller_1987"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Edad preferida del hombre en su primera pareja (18–28)."
+    },
+    {
+      "id": "edad_minima_union_hombre",
+      "tipo": "parametro",
+      "valor": 18,
+      "unidad": "años",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "saller_1987"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Por debajo de esta edad un hombre no forma pareja."
+    },
+    {
+      "id": "espera_primer_hijo",
+      "tipo": "parametro",
+      "valor": 18,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "unu_lactancia"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Meses desde la unión hasta el primer nacimiento."
+    },
+    {
+      "id": "intervalo_nacimientos",
+      "tipo": "parametro",
+      "valor": 42,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "unu_lactancia"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Si el hijo anterior sobrevive (lactancia de 2–3 años)."
+    },
+    {
+      "id": "intervalo_si_muere_lactante",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "unu_lactancia"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Si el hijo anterior muere antes de cumplir un año, contados desde su nacimiento."
+    },
+    {
+      "id": "margen_intervalos",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "meses",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Variación uniforme (± meses) de las esperas, para que los nacimientos no vayan al compás."
+    },
+    {
+      "id": "muerte_por_parto",
+      "tipo": "parametro",
+      "valor": 0.01,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "frier_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Probabilidad de que la madre muera en cada parto [cifra SIN VERIFICAR]."
+    },
+    {
+      "id": "segundas_nupcias",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Probabilidad de que una viuda forme una nueva pareja; valor de trabajo de tools/demografia.py."
+    },
+    {
+      "id": "espera_segundas_nupcias",
+      "tipo": "parametro",
+      "valor": 24,
+      "unidad": "meses",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Meses desde la viudez hasta buscar nueva pareja."
+    },
+    {
+      "id": "varones_por_100_mujeres_al_nacer",
+      "tipo": "parametro",
+      "valor": 105,
+      "unidad": "varones por 100 mujeres",
+      "certeza": "consenso",
+      "fuentes": [
+        "onu_wpp"
+      ],
+      "nota": "Biología humana."
+    }
+  ]
+}

@@ -10,7 +10,9 @@ Rules (see data/README.md):
   * data/fuentes.json lists sources: {"id", "cita", "url" (optional), "verificada": bool}.
   * A record's optional "documento" must name an existing file of the repository.
   * Schema-specific rules (SCHEMA_CHECKS), e.g. "epoca": "nombre", integer years
-    "desde" < "hasta" in astronomical numbering, records sorted by "desde".
+    "desde" < "hasta" in astronomical numbering, records sorted by "desde";
+    "demografia": contiguous mortality bands from age 0, increasing sterility
+    curve ending at 1, and every parameter the core needs.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -70,7 +72,68 @@ def check_epochs(rel, records: list, errors: list[str]) -> None:
         previous = first
 
 
-SCHEMA_CHECKS = {"epoca": check_epochs}
+DEMOGRAPHY_PARAMETERS = {
+    "edad_union_mujer", "margen_edad_union_mujer", "edad_union_hombre",
+    "edad_minima_union_hombre", "espera_primer_hijo", "intervalo_nacimientos",
+    "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
+    "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
+}
+PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias"}
+
+
+def is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_demography(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::demography_from_json (sim/src/demography.cpp)."""
+    next_age = 0
+    sterility = []
+    parameters = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind, value = rec.get("tipo"), rec.get("valor")
+        if not is_number(value) or value < 0:
+            errors.append(f"{where}: 'valor' debe ser un número no negativo")
+            continue
+        if kind == "mortalidad":
+            first, last = rec.get("edad_desde"), rec.get("edad_hasta")
+            if not is_int(first) or not is_int(last) or first >= last:
+                errors.append(f"{where}: 'edad_desde' < 'edad_hasta' deben ser enteros")
+            elif first != next_age:
+                errors.append(f"{where}: los tramos de mortalidad deben ser contiguos desde 0 (se esperaba {next_age})")
+            else:
+                next_age = last
+            if value > 1:
+                errors.append(f"{where}: una probabilidad anual no puede pasar de 1")
+        elif kind == "esterilidad":
+            age = rec.get("edad")
+            if not is_int(age) or value > 1:
+                errors.append(f"{where}: 'edad' entera y 'valor' entre 0 y 1")
+            elif sterility and (age <= sterility[-1][0] or value < sterility[-1][1]):
+                errors.append(f"{where}: la curva de esterilidad debe crecer con la edad")
+            else:
+                sterility.append((age, value))
+        elif kind == "parametro":
+            rid = rec.get("id")
+            if rid not in DEMOGRAPHY_PARAMETERS:
+                errors.append(f"{where}: parámetro desconocido")
+            elif rid in PROBABILITY_PARAMETERS and value > 1:
+                errors.append(f"{where}: una probabilidad no puede pasar de 1")
+            parameters.add(rid)
+        else:
+            errors.append(f"{where}: 'tipo' debe ser mortalidad, esterilidad o parametro")
+    if next_age == 0:
+        errors.append(f"{rel}: faltan los tramos de mortalidad")
+    if not sterility or sterility[-1][1] != 1:
+        errors.append(f"{rel}: la curva de esterilidad debe terminar en 1")
+    for missing in sorted(DEMOGRAPHY_PARAMETERS - parameters):
+        errors.append(f"{rel}: falta el parámetro '{missing}'")
+
+
+SCHEMA_CHECKS = {"epoca": check_epochs, "demografia": check_demography}
 
 
 def main() -> int:
