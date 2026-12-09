@@ -8,6 +8,9 @@ Rules (see data/README.md):
   * Every record that is not pure game balance ("equilibrio") cites at least one
     source id in "fuentes", and every cited id exists in data/fuentes.json.
   * data/fuentes.json lists sources: {"id", "cita", "url" (optional), "verificada": bool}.
+  * A record's optional "documento" must name an existing file of the repository.
+  * Schema-specific rules (SCHEMA_CHECKS), e.g. "epoca": "nombre", integer years
+    "desde" < "hasta" in astronomical numbering, records sorted by "desde".
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -44,6 +47,32 @@ def check_container(path: Path, doc, errors: list[str]) -> list[dict]:
     return records if isinstance(records, list) else []
 
 
+def is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def check_epochs(rel, records: list, errors: list[str]) -> None:
+    previous = None
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        if not isinstance(rec.get("nombre"), str) or not rec["nombre"].strip():
+            errors.append(f"{where}: falta 'nombre'")
+        first, last = rec.get("desde"), rec.get("hasta")
+        if not is_int(first) or not is_int(last):
+            errors.append(f"{where}: 'desde' y 'hasta' deben ser años enteros (numeración astronómica)")
+            continue
+        if first >= last:
+            errors.append(f"{where}: 'desde' ({first}) debe ser anterior a 'hasta' ({last})")
+        if previous is not None and first < previous:
+            errors.append(f"{where}: las épocas deben ir ordenadas por 'desde'")
+        previous = first
+
+
+SCHEMA_CHECKS = {"epoca": check_epochs}
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -70,7 +99,11 @@ def main() -> int:
         if doc is None:
             continue
         seen: set[str] = set()
-        for i, rec in enumerate(check_container(path, doc, errors)):
+        records = check_container(path, doc, errors)
+        schema_check = SCHEMA_CHECKS.get(doc.get("esquema")) if isinstance(doc, dict) else None
+        if schema_check:
+            schema_check(rel, records, errors)
+        for i, rec in enumerate(records):
             where = f"{rel}[{i}]"
             if not isinstance(rec, dict):
                 errors.append(f"{where}: cada registro debe ser un objeto")
@@ -86,6 +119,9 @@ def main() -> int:
             if certainty not in VALID_CERTAINTY:
                 errors.append(
                     f"{where} ({rid}): 'certeza' debe ser una de {sorted(VALID_CERTAINTY)}")
+            document = rec.get("documento")
+            if document is not None and (not isinstance(document, str) or not (ROOT / document).is_file()):
+                errors.append(f"{where} ({rid}): 'documento' no existe: {document!r}")
             sources = rec.get("fuentes", [])
             if certainty != "equilibrio":
                 if not isinstance(sources, list) or not sources:

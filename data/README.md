@@ -29,6 +29,15 @@ Todo lo que es contenido o equilibrio (épocas, edificios, herramientas, recetas
 
 `data/fuentes.json` es el registro de fuentes: `id`, `cita` (referencia completa), `url` (si la hay) y `verificada` (`true` solo si alguien del estudio la ha consultado de verdad).
 
+## Archivos
+
+| Archivo | Esquema | Contenido | Campos propios |
+|---|---|---|---|
+| `fuentes.json` | `fuente` | Registro de fuentes citadas por los datos | `cita`, `url`, `verificada`, `nota` |
+| `epocas.json` | `epoca` | Épocas de `docs/historia/cronologia.md` | `nombre`, `desde`, `hasta` (años en numeración astronómica: −136 = 137 a. C.; 100 = 100 d. C.), `documento` |
+
+Las épocas van ordenadas por `desde` y pueden solaparse a propósito (las transiciones son graduales). Cualquier registro puede llevar `documento`: la ruta del documento de `docs/historia/` que lo explica; el validador comprueba que existe. El núcleo carga las épocas con `galsim::load_epochs()`.
+
 ## Validación
 
 ```bash

@@ -1,0 +1,76 @@
+{
+  "esquema": "epoca",
+  "version": 1,
+  "registros": [
+    {
+      "id": "neolitico",
+      "nombre": "Neolítico",
+      "desde": -4999,
+      "hasta": -2999,
+      "documento": "docs/historia/01-neolitico.md",
+      "certeza": "consenso",
+      "fuentes": ["fabregas_suarez_otero_1999", "carrera_fabregas_2008"],
+      "nota": "Economía productora desde el V milenio a. C.; mámoas desde el último tercio de ese milenio. El inicio exacto se discute."
+    },
+    {
+      "id": "calcolitico",
+      "nombre": "Calcolítico",
+      "desde": -2999,
+      "hasta": -2199,
+      "documento": "docs/historia/02-calcolitico.md",
+      "certeza": "debatido",
+      "fuentes": ["prieto_martinez_2023"],
+      "nota": "Se discute si en Galicia hay un Calcolítico propio o un Neolítico final. Primera metalurgia del cobre y campaniforme."
+    },
+    {
+      "id": "bronce_inicial_medio",
+      "nombre": "Bronce Inicial y Medio",
+      "desde": -2199,
+      "hasta": -1200,
+      "documento": "docs/historia/03-bronce.md",
+      "certeza": "consenso",
+      "fuentes": ["tereso_et_al_2016"],
+      "nota": "Cebadas y trigos almacenados en fosas; cistas y túmulos; orfebrería. El final del Bronce Medio se sitúa hacia 1300/1200 a. C."
+    },
+    {
+      "id": "bronce_final",
+      "nombre": "Bronce Final atlántico",
+      "desde": -1199,
+      "hasta": -699,
+      "documento": "docs/historia/03-bronce.md",
+      "certeza": "consenso",
+      "fuentes": ["tereso_et_al_2016", "armada_pita_2002"],
+      "nota": "Redes atlánticas, banquete y formación de los primeros castros. Se solapa con el Hierro I a propósito."
+    },
+    {
+      "id": "hierro_i",
+      "nombre": "Hierro I",
+      "desde": -899,
+      "hasta": -400,
+      "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md",
+      "certeza": "consenso",
+      "fuentes": ["parcero_oubina_2000"],
+      "nota": "Castros pequeños con casas de postes, entramado y barro o con zócalo de piedra."
+    },
+    {
+      "id": "hierro_ii",
+      "nombre": "Hierro II",
+      "desde": -399,
+      "hasta": -100,
+      "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md",
+      "certeza": "consenso",
+      "fuentes": ["parcero_oubina_2000"],
+      "nota": "Casas circulares de piedra, más murallas y fosos, multiplicación de castros."
+    },
+    {
+      "id": "fase_final",
+      "nombre": "Fase final galaico-romana",
+      "desde": -124,
+      "hasta": 100,
+      "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md",
+      "certeza": "consenso",
+      "fuentes": ["parcero_oubina_2000"],
+      "nota": "Grandes oppida del sur, contacto y conquista romanos. Empieza a finales del s. II a. C. y se solapa con el Hierro II."
+    }
+  ]
+}

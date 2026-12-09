@@ -4,6 +4,7 @@ add_library(galsim_core STATIC
   src/fixed.cpp
   src/random.cpp
   src/calendar.cpp
+  src/epochs.cpp
   src/event_log.cpp
   src/json.cpp
   src/world.cpp
@@ -54,6 +55,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_fixed.cpp
     tests/test_random.cpp
     tests/test_calendar.cpp
+    tests/test_epochs.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp
     tests/test_world.cpp
@@ -64,5 +66,6 @@ if(GALSIM_BUILD_TESTS)
   target_include_directories(galsim_tests SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/doctest)
   target_link_libraries(galsim_tests PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_tests PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   add_test(NAME galsim_tests COMMAND galsim_tests)
 endif()

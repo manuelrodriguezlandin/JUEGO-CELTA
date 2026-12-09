@@ -1,0 +1,46 @@
+{
+  "esquema": "fuente",
+  "version": 1,
+  "registros": [
+    {
+      "id": "fabregas_suarez_otero_1999",
+      "cita": "Fábregas Valcarce, R.; Suárez Otero, J. (1999). «El proceso de neolitización en Galicia». II Congrés del Neolític a la Península Ibèrica, Saguntum-PLAV, Extra 2.",
+      "url": "https://ojs.uv.es/index.php/saguntumextra/article/download/2800/2379",
+      "verificada": false,
+      "nota": "Comprobado su registro y resumen con el buscador (docs/historia/01-neolitico.md); falta leer el texto completo."
+    },
+    {
+      "id": "carrera_fabregas_2008",
+      "cita": "Carrera Ramírez, F.; Fábregas Valcarce, R. (2008). «Últimas dataciones directas en el noroeste de la Península Ibérica». PH Boletín 67: 78–83.",
+      "url": "https://www.iaph.es/revistaph/index.php/revistaph/article/view/2608/2608",
+      "verificada": false,
+      "nota": "Fechas de las primeras mámoas (docs/historia/01-neolitico.md); falta leer el texto completo."
+    },
+    {
+      "id": "prieto_martinez_2023",
+      "cita": "Prieto Martínez, M. P. (2023). «Funerary sites during the Bell Beaker period in Galicia (Spain)». SAGVNTVM 55. doi:10.7203/SAGVNTVM.55.22980.",
+      "verificada": false,
+      "nota": "Uso del campaniforme en Galicia, c. 2600–1600 a. C. (docs/historia/02-calcolitico.md); falta leer el texto completo."
+    },
+    {
+      "id": "tereso_et_al_2016",
+      "cita": "Tereso, J. P.; Bettencourt, A. M. S.; Ramil-Rego, P.; Teira-Brión, A.; López-Dóriga, I.; Lima, A.; Almeida, R. (2016). «Agriculture in NW Iberia during the Bronze Age: a review of archaeobotanical data». Journal of Archaeological Science: Reports 10: 44–58.",
+      "url": "https://repositorium.sdum.uminho.pt/handle/1822/45347",
+      "verificada": false,
+      "nota": "Agricultura del Bronce y cronología del mijo (docs/historia/03-bronce.md); falta leer el texto completo."
+    },
+    {
+      "id": "armada_pita_2002",
+      "cita": "Armada Pita, X.-L. (2002). Artículo sobre los calderos atlánticos de remaches, el banquete y la desigualdad. Saguntum [título exacto y volumen sin verificar].",
+      "url": "https://ojs.uv.es/index.php/saguntum/article/download/1896/1405",
+      "verificada": false,
+      "nota": "Bronce Final atlántico (docs/historia/03-bronce.md)."
+    },
+    {
+      "id": "parcero_oubina_2000",
+      "cita": "Parcero-Oubiña, C. (2000). «Tres para dos. Las formas de poblamiento en la Edad del Hierro del noroeste ibérico». Trabajos de Prehistoria 57(1): 75–95.",
+      "verificada": false,
+      "nota": "Formas de poblamiento y fases de la Edad del Hierro (docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md); falta comprobar en el texto que respalda la periodización usada."
+    }
+  ]
+}
