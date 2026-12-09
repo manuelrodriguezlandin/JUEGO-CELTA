@@ -70,7 +70,8 @@ TEST_CASE("The shipped name table loads and only offers names where they are att
         CHECK_FALSE(table.candidates(sex, "hierro_ii").empty());
         CHECK(table.candidates(sex, "neolitico").empty());
         CHECK(table.candidates(sex, "bronce_final").empty());
-        CHECK(table.candidates(sex, "hierro_i").empty());  // Pending the director: late names only by default.
+        // Iron Age I uses the same attested names as a weaker reconstruction (ADR 0008).
+        CHECK(table.candidates(sex, "hierro_i").size() == table.candidates(sex, "hierro_ii").size());
         Rng rng(7);
         CHECK(table.pick(sex, "neolitico", rng) == nullptr);
         const PersonalName* picked = table.pick(sex, "hierro_ii", rng);

@@ -30,7 +30,7 @@ json::Value parsed(std::string_view text) {
     return *result.value;
 }
 
-constexpr std::int32_t kJanuary = 0, kApril = 3, kJuly = 6, kSeptember = 8, kOctober = 9, kNovember = 10;
+constexpr std::int32_t kJanuary = 0, kApril = 3, kMay = 4, kJune = 5, kJuly = 6, kSeptember = 8, kOctober = 9, kNovember = 10;
 
 }  // namespace
 
@@ -64,7 +64,8 @@ TEST_CASE("Shipped crops, livestock and calendar load and match the history bibl
     }
 
     // Two cereal cycles: winter cereals sown in October and reaped in July,
-    // millets sown in April; acorns in autumn; pig slaughter in November.
+    // millets sown in May-June (director, ADR 0008); acorns in autumn; pig
+    // slaughter in November.
     const SeasonalTask* winter_sowing = data.find_task("siembra_invierno");
     const SeasonalTask* harvest = data.find_task("siega_invierno");
     const SeasonalTask* millet_sowing = data.find_task("siembra_mijos");
@@ -78,7 +79,9 @@ TEST_CASE("Shipped crops, livestock and calendar load and match the history bibl
     CHECK(winter_sowing->active_in(kOctober));
     CHECK(harvest->active_in(kJuly));
     CHECK_FALSE(harvest->active_in(kJanuary));
-    CHECK(millet_sowing->active_in(kApril));
+    CHECK(millet_sowing->active_in(kMay));
+    CHECK(millet_sowing->active_in(kJune));
+    CHECK_FALSE(millet_sowing->active_in(kApril));
     CHECK(acorns->active_in(kOctober));
     CHECK(slaughter->active_in(kNovember));
     CHECK_FALSE(slaughter->active_in(kSeptember));

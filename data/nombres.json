@@ -1,7 +1,7 @@
 {
   "esquema": "nombre",
   "version": 1,
-  "descripcion": "Nombres personales indígenas atestiguados (lista A de docs/historia/pueblos-y-onomastica.md §4.5). La certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], razonable para el periodo castreño final (Hierro II y fase final); su uso en Hierro I está pendiente del director. No sirven para épocas anteriores. Fuera a propósito: los nombres solo lusitanos (Tancinus, Avelea, Ullea, Cilea) y los que dependen solo de fuentes de orientación (lista B). 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional), medida sobre todo en Lusitania.",
+  "descripcion": "Nombres personales indígenas atestiguados (lista A de docs/historia/pueblos-y-onomastica.md §4.5). La certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], razonable para el periodo castreño final (Hierro II y fase final) y más débil en Hierro I, donde se usan igualmente para no dejar esa época sin nombres (decisión del estudio delegada por el director, ADR 0008 §9; el códice lo explica). No sirven para épocas anteriores. Fuera a propósito: los nombres solo lusitanos (Tancinus, Avelea, Ullea, Cilea) y los que dependen solo de fuentes de orientación (lista B). 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional), medida sobre todo en Lusitania.",
   "registros": [
     {
       "id": "reburrus",
@@ -10,6 +10,7 @@
       "peso": 3,
       "zona": "Occidente de Hispania; 46 menciones (con el femenino) en el atlas de Lusitania de Vallejo",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -28,6 +29,7 @@
       "peso": 3,
       "zona": "45 menciones de Camalus/Camala en Lusitania (Vallejo); su presencia en la Gallaecia bracarense (Braga, Briteiros) procede de una síntesis no académica: cotejar",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -45,6 +47,7 @@
       "peso": 3,
       "zona": "Occidente de Hispania; 77 menciones de Boutius y Boutia juntos en Lusitania (Vallejo), 83 en toda Hispania (Abascal)",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -63,6 +66,7 @@
       "peso": 1,
       "zona": "Galaico",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -81,6 +85,7 @@
       "peso": 1,
       "zona": "Galaico (también Totonus)",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -99,6 +104,7 @@
       "peso": 1,
       "zona": "Occidente de Asturias (albiones)",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -116,6 +122,7 @@
       "peso": 1,
       "zona": "Occidente de Asturias (albiones)",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -133,6 +140,7 @@
       "peso": 3,
       "zona": "Occidente de Hispania; ver Boutius",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -151,6 +159,7 @@
       "peso": 1,
       "zona": "Área astur (Cofiño, Parres) y también fuera del Noroeste",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -167,6 +176,7 @@
       "peso": 1,
       "zona": "Regiones meridionales y occidentales (variantes Apano, Apanonius)",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -183,6 +193,7 @@
       "peso": 1,
       "zona": "Ourense: Calpurnia Abana, altar a las ninfas en As Burgas",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -200,6 +211,7 @@
       "peso": 1,
       "zona": "Hispania en general",
       "epocas": [
+        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],

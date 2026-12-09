@@ -171,6 +171,8 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 **A · Documentados (verificados)**, para usar en la Edad del Hierro y época romana:
 
+- Uso por época (ADR 0008 §9, decisión del estudio delegada por el director): Hierro II y fase final como extrapolación razonable; **Hierro I** también, como reconstrucción **más débil** (los nombres se atestiguan siglos después), para no dejar esa época sin nombres; antes del Hierro, la propuesta D.
+
 - Hombres: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Nicer, Clutosus.
 - Mujeres: Boutia, Ammia, Apana, Abana, Acca.
 - Revisión del 9-12-2026: Avelea, Ullea y Cilea salen por ser lusitanas; Arceltius, Latronius, Rotamus y Caturo pasan a la lista B. Las frecuencias que dan el peso se midieron sobre todo en Lusitania, así que trasladarlas a Galicia es [RECONSTRUCCIÓN].

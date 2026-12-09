@@ -52,8 +52,8 @@
       "id": "siembra_mijos",
       "nombre": "Siembra de mijo y panizo",
       "meses": [
-        4,
-        5
+        5,
+        6
       ],
       "ambito": "campo",
       "cultivos": [
@@ -65,7 +65,7 @@
         "teira_brion_2022"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "La etnografía comprobada siembra el panizo entre finales de mayo y mediados de junio (Asturias) y el mijo en junio (Galicia) (Teira-Brión 2022, p. 270), más tarde que estos meses; cambiar los meses está pendiente del director (pendientes.md). Ya no se cita la faena del maíz de la Xunta."
+      "nota": "Mayo–junio por decisión del director (ADR 0008), como la etnografía comprobada: el panizo se siembra entre finales de mayo y mediados de junio (Asturias) y el mijo en junio (Galicia) (Teira-Brión 2022, p. 270). Ya no se cita la faena del maíz de la Xunta."
     },
     {
       "id": "escarda",
@@ -140,7 +140,7 @@
       ],
       "certeza": "reconstruccion",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Ciclo de 50–90 días (Teira-Brión 2022, p. 270); el mes se deduce de la siembra.",
+      "nota": "Ciclo de 50–90 días (Teira-Brión 2022, p. 270): sembrado en mayo–junio, se cosecha en agosto–septiembre.",
       "fuentes": [
         "teira_brion_2022"
       ]
