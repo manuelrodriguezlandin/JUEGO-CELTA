@@ -6,6 +6,7 @@ add_library(galsim_core STATIC
   src/calendar.cpp
   src/demography.cpp
   src/epochs.cpp
+  src/names.cpp
   src/event_log.cpp
   src/json.cpp
   src/people.cpp
@@ -61,6 +62,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_calendar.cpp
     tests/test_demography.cpp
     tests/test_epochs.cpp
+    tests/test_names.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp
     tests/test_people.cpp

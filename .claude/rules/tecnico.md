@@ -32,6 +32,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
 - Personas: registro `People` del mundo (ids densos que no se reutilizan; los muertos se conservan). Altas y bajas solo con `world.add_founder`, `world.record_birth` y `world.record_death`, que validan y anotan el suceso.
+- Nombres de persona: `NameTable` (`load_names`, `data/nombres.json`); sorteo con `pick(sexo, época, rng)`, que gasta un número del flujo.
 - Demografía de fondo: `DemographySystem` (ADR 0007), datos en `data/demografia.json`. Azar por flujos (propósito, persona, día) con etiquetas `kTag…` que nunca se renumeran; causas de muerte en `death_cause`.
 - Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.
 - Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).

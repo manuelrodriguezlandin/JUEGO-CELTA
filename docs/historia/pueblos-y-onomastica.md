@@ -173,6 +173,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 - Hombres: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Arceltius, Latronius, Rotamus, Nicer, Clutosus, Caturo.
 - Mujeres: Boutia, Ammia, Apana, Abana, Acca, Avelea, Ullea, Cilea.
+- En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar).
 - Recomendación de peso: Reburrus, Camalus y Boutius/Boutia, muy frecuentes; el resto, ocasionales. En el sur (bracarenses), más peso de los nombres de tipo lusitano; en el norte (lucenses), pocas inscripciones y, por tanto, más incertidumbre **[RECONSTRUCCIÓN]** apoyada en Luján 2006 y Vallejo.
 
 **B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala, Reburra, Albura. (*Pintaius*, documentado pero astur: solo para personajes astures.)

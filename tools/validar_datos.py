@@ -12,7 +12,9 @@ Rules (see data/README.md):
   * Schema-specific rules (SCHEMA_CHECKS), e.g. "epoca": "nombre", integer years
     "desde" < "hasta" in astronomical numbering, records sorted by "desde";
     "demografia": contiguous mortality bands from age 0, increasing sterility
-    curve ending at 1, and every parameter the core needs.
+    curve ending at 1, and every parameter the core needs; "nombre": a name,
+    "sexo" hombre | mujer, a positive integer "peso", epochs that exist in
+    data/epocas.json, and at least one name per sex.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -133,7 +135,43 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta el parámetro '{missing}'")
 
 
-SCHEMA_CHECKS = {"epoca": check_epochs, "demografia": check_demography}
+def epoch_ids() -> set[str]:
+    try:
+        doc = json.loads((DATA / "epocas.json").read_text(encoding="utf-8"))
+        return {rec["id"] for rec in doc["registros"] if isinstance(rec, dict) and "id" in rec}
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        return set()
+
+
+def check_names(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::names_from_json (sim/src/names.cpp)."""
+    epochs = epoch_ids()
+    sexes = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        if not isinstance(rec.get("nombre"), str) or not rec["nombre"].strip():
+            errors.append(f"{where}: falta 'nombre'")
+        if rec.get("sexo") not in ("hombre", "mujer"):
+            errors.append(f"{where}: 'sexo' debe ser hombre o mujer")
+        else:
+            sexes.add(rec["sexo"])
+        if not is_int(rec.get("peso")) or rec["peso"] < 1:
+            errors.append(f"{where}: 'peso' debe ser un entero positivo")
+        listed = rec.get("epocas")
+        if not isinstance(listed, list) or not listed:
+            errors.append(f"{where}: 'epocas' debe ser una lista no vacía")
+            continue
+        for epoch in listed:
+            if epoch not in epochs:
+                errors.append(f"{where}: época desconocida {epoch!r} (ver data/epocas.json)")
+    for sex in ("hombre", "mujer"):
+        if sex not in sexes:
+            errors.append(f"{rel}: no hay ningún nombre de {sex}")
+
+
+SCHEMA_CHECKS = {"epoca": check_epochs, "demografia": check_demography, "nombre": check_names}
 
 
 def main() -> int:

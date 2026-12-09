@@ -86,6 +86,80 @@
       "url": "https://population.un.org/wpp/",
       "verificada": false,
       "nota": "Unos 105 varones por cada 100 mujeres al nacer en poblaciones sin selección."
+    },
+    {
+      "id": "lujan_2009",
+      "cita": "Luján Martínez, E. R. (2009). «Pueblos celtas y no celtas de la Galicia antigua: fuentes literarias frente a fuentes epigráficas». Estudios de Lenguas y Epigrafía Antiguas 9: 219–250.",
+      "url": "http://www.racv.es/files/07_Lujan.pdf",
+      "verificada": false,
+      "nota": "Frecuencia de Reburrus y antroponimia galaica (docs/historia/pueblos-y-onomastica.md)."
+    },
+    {
+      "id": "vallejo_lusitania",
+      "cita": "Vallejo Ruiz, J. M. «Lengua lusitana y onomástica de Lusitania. 25 años después». Institución Fernando el Católico.",
+      "url": "https://ifc.dpz.es/recursos/publicaciones/39/22/19VALLEJO.pdf",
+      "verificada": false,
+      "nota": "Recuentos de Boutius, Camalus, Reburrus y Tancinus; año sin verificar."
+    },
+    {
+      "id": "abascal_1994",
+      "cita": "Abascal Palazón, J. M. (1994). Los nombres personales en las inscripciones latinas de Hispania. Murcia.",
+      "verificada": false,
+      "nota": "Citado a través de Lois Silva (Real Academia Galega); consulta directa pendiente."
+    },
+    {
+      "id": "prosper_2002",
+      "cita": "Prósper, B. M. (2002). Lenguas y religiones prerromanas del occidente de la Península Ibérica. Salamanca.",
+      "verificada": false,
+      "nota": "Citada a través de terceros (Cloutius, Toutonus); consulta directa pendiente."
+    },
+    {
+      "id": "wikipedia_callaecian",
+      "cita": "Wikipedia: «Callaecian language» (solo para orientarse).",
+      "url": "https://en.wikipedia.org/wiki/Callaecian_language",
+      "verificada": false,
+      "nota": "Fuente de orientación, no académica: los nombres que dependen solo de ella hay que cotejarlos en HEpOL, EDH o Abascal 1994."
+    },
+    {
+      "id": "edh_hd022582",
+      "cita": "Epigraphic Database Heidelberg, HD022582: estela de Nicer, hijo de Clutosus (La Pedreira, occidente de Asturias).",
+      "url": "https://edh.ub.uni-heidelberg.de/edh/inschrift/HD022582",
+      "verificada": false,
+      "nota": "Dominio bloqueado en la red de la nube; cotejar la lectura «CLVTOSL»."
+    },
+    {
+      "id": "olivares_2022",
+      "cita": "Olivares Pedreño, J. C. (2022). Artículo sobre teonimia y antroponimia lusitano-galaica. Complutum 33(1): 231–247.",
+      "url": "https://revistas.ucm.es/index.php/CMPL/en/article/download/80893/4564456560359/4564456642075",
+      "verificada": false,
+      "nota": "Consultado solo el resumen; título exacto sin verificar."
+    },
+    {
+      "id": "albertos_asturias",
+      "cita": "Albertos Firmat, M. L. «La onomástica personal en las inscripciones romanas de Asturias». Lletres Asturianes.",
+      "url": "https://lletresasturianes.alladixital.org/pdf/Artículu 2-María Lourdes Albertos Firmat-La onomástica personal en las inscripciones romanas de Asturias.pdf",
+      "verificada": false,
+      "nota": "Ammia y Apana."
+    },
+    {
+      "id": "caminos_con_arte_burgas",
+      "cita": "Caminos con Arte: divulgación sobre el altar de Calpurnia Abana a las ninfas en As Burgas (Ourense).",
+      "verificada": false,
+      "nota": "Fuente divulgativa: cotejar la inscripción en una base epigráfica."
+    },
+    {
+      "id": "hoces_acca_acco",
+      "cita": "Hoces de la Guardia, A. L. «Los nombres Acca y Acco en la epigrafía romana de Hispania». Oppidum 19.",
+      "url": "https://oppidum.es/oppidum-19/opp19.08_hoces_los.nombres.acca.y.acco.en.la.epigrafia.romana.pdf",
+      "verificada": false,
+      "nota": "Autoría deducida de la URL."
+    },
+    {
+      "id": "ifc_filiaciones_maternas",
+      "cita": "«Filiaciones maternas en la epigrafía hispanorromana». Institución Fernando el Católico.",
+      "url": "https://ifc.dpz.es/recursos/publicaciones/40/82/02gallego.pdf",
+      "verificada": false,
+      "nota": "Avelea, Ullea, Cilea; autoría y zona de cada nombre sin verificar."
     }
   ]
 }

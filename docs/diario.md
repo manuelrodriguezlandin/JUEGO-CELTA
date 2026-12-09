@@ -4,6 +4,20 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 (mediodía) · Continuación automática · Nombres y rendimiento
+
+**Hecho**
+- Nombres de persona: `data/nombres.json` con los 19 nombres atestiguados de la lista A (11 de hombre y 8 de mujer), con zona, peso de frecuencia, épocas de uso (solo Hierro) y 11 fuentes nuevas en `fuentes.json`, todas sin verificar y con nota de qué cotejar. Validador (`check_names`) y cargador `galsim::load_names` con sorteo ponderado reproducible y pruebas.
+- Rendimiento medido: un oppidum de 1500 personas durante 100 años tarda 0,24 s; 5000 personas, 1 s.
+
+**Decidido (técnico)**
+- Solo la lista A entra en los datos. Las listas B (sin verificar) y C (reconstruidas) esperan a que el director decida cómo se nombra a la gente (H1.1/H1.3).
+
+**Sigue**
+- Datos de cultivos, ganado y calendario (H1.2) y comprobación automática del criterio de H1.4.
+
+---
+
 ## 2026-12-09 (mañana) · Continuación automática · Biblia revisada y demografía de fondo
 
 **Hecho**
