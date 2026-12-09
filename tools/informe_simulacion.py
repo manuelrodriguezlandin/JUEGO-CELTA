@@ -273,11 +273,19 @@ def absurd_cases(run: Run) -> list[str]:
     return found
 
 
+def run_is_stable(mm: dict) -> bool:
+    """Per-run part of the H1.4 criterion (ADR 0008): without crises, the village neither dies
+    out nor runs away: after the simulated years it keeps between half and three times its
+    starting population. The bible's ranges are checked on all runs pooled together."""
+    start, end = mm["start_pop"], mm["end_pop"]
+    return end > 0 and 2 * end >= start and end <= 3 * start
+
+
 @dataclass
 class H14Check:
     runs: int
     extinct: int
-    growth_ok: int
+    stable: int
     pooled: dict
     pooled_ok: list[str]
     pooled_bad: list[str]
@@ -285,7 +293,7 @@ class H14Check:
 
     @property
     def per_run_share(self) -> float:
-        return self.growth_ok / self.runs if self.runs else 0.0
+        return self.stable / self.runs if self.runs else 0.0
 
     @property
     def passed(self) -> bool:
@@ -293,17 +301,17 @@ class H14Check:
 
 
 def check_h14(runs: list[Run]) -> H14Check:
-    extinct = growth_ok = 0
+    extinct = stable = 0
     absurd: list[str] = []
     for run in runs:
         mm = measures(run)
         extinct += mm["end_pop"] == 0
-        growth_ok += mm["end_pop"] > 0 and inside("growth", mm["growth"])
+        stable += run_is_stable(mm)
         absurd += [f"semilla {run.seed}: {text}" for text in absurd_cases(run)]
     pooled = measures(merge_runs(runs))
     ok = [k for k, *_ in TARGETS if inside(k, pooled[k])]
     bad = [k for k, *_ in TARGETS if not inside(k, pooled[k])]
-    return H14Check(len(runs), extinct, growth_ok, pooled, ok, bad, absurd)
+    return H14Check(len(runs), extinct, stable, pooled, ok, bad, absurd)
 
 
 # -------------------------------------------------------------------- charts
@@ -486,15 +494,15 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
         check = check_h14(runs)
         body.append(f"<h2>Criterio del hito H1.4 con {len(runs)} partidas</h2>")
         body.append(
-            "<p>El criterio tiene tres partes: en cada partida, que la aldea no se extinga y que su "
-            "crecimiento medio quede en el rango de la biblia (al menos el 95 % de las partidas); en el "
-            "conjunto de todas las partidas, que cada medida de la biblia quede en su rango; y ningún "
-            "caso absurdo (madres de 12 años, hijos concebidos tras morir el padre, parejas entre "
-            "padres e hijos…).</p>")
+            "<p>El criterio (ADR 0008) tiene tres partes: en cada partida sin crisis, que la aldea no se "
+            "extinga ni se dispare (que acabe con entre la mitad y el triple de su población inicial; al "
+            "menos el 95 % de las partidas); en el conjunto de todas las partidas, que cada medida de la "
+            "biblia quede en su rango; y ningún caso absurdo (madres de 12 años, hijos concebidos tras "
+            "morir el padre, parejas entre padres e hijos…).</p>")
         share = f"{check.per_run_share * 100:.0f} %"
         body.append('<div class="tiles">'
-                    + hr.tile("Partidas sin extinción y con crecimiento en rango",
-                              f"{check.growth_ok} de {check.runs}",
+                    + hr.tile("Partidas que ni se extinguen ni se disparan",
+                              f"{check.stable} de {check.runs}",
                               f"{share}; se pide al menos el 95 %. Extinguidas: {check.extinct}.")
                     + hr.tile("Medidas del conjunto dentro de rango",
                               f"{len(check.pooled_ok)} de {len(TARGETS)}",
@@ -515,17 +523,17 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
                 f'<p class="note">El crecimiento medio de cada partida varía unos ±{spread} puntos al año '
                 "(desviación típica) por puro azar: en una aldea pequeña, unos pocos nacimientos o muertes "
                 "de más cambian mucho la cuenta. Cuanto menor es la aldea, más partidas se salen del rango "
-                "de la biblia, que es una media de largo plazo. Cómo medir esta parte del criterio está "
-                "pendiente del director (<code>docs/decisiones/pendientes.md</code>).</p>")
+                "de la biblia, que es una media de largo plazo. Por eso ese rango se mide en el conjunto "
+                "de partidas (ADR 0008).</p>")
 
         rows = []
         for run in runs:
             mm = measures(run)
             rows.append([str(run.seed), f"{mm['start_pop']} → {mm['end_pop']}", fmt("growth", mm["growth"]),
                          fmt("e0", mm["e0"]), fmt("infant", mm["infant"]), fmt("children", mm["children"]),
-                         status(mm["end_pop"] > 0 and inside("growth", mm["growth"]))])
+                         status(run_is_stable(mm))])
         body.append("<details><summary>Ver cada partida</summary>")
-        body.append('<p class="note">El estado de cada fila mira solo la extinción y el crecimiento. Las demás '
+        body.append('<p class="note">El estado de cada fila mira solo que la aldea ni se extinga ni se dispare. Las demás '
                     "medidas de una aldea pequeña tienen mucho ruido (pocos nacimientos y pocas mujeres que "
                     "lleguen a los 50 dentro de la partida), por eso se juzgan con todas las partidas juntas.</p>")
         body.append('<div class="scroll">' + hr.data_table(
@@ -589,7 +597,7 @@ def main() -> int:
     if len(runs) > 1 or args.comprobar:
         check = check_h14(runs)
         print(f"Criterio H1.4 con {check.runs} partidas:")
-        print(f"  sin extinción y con crecimiento en rango: {check.growth_ok} de {check.runs} "
+        print(f"  ni extinguidas ni disparadas (entre la mitad y el triple): {check.stable} de {check.runs} "
               f"({check.per_run_share * 100:.0f} %, se pide ≥ 95 %)")
         print(f"  medidas del conjunto dentro de rango: {len(check.pooled_ok)} de {len(TARGETS)}"
               + (f" (fuera: {', '.join(check.pooled_bad)})" if check.pooled_bad else ""))

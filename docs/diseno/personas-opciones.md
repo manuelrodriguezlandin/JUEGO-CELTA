@@ -4,6 +4,8 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 
 **Qué hay ya en el núcleo (provisional, ADR 0007):** una demografía de fondo (tabla de vida, parejas, partos, viudez) que reproduce los números de la biblia: con 20 partidas distintas, las 20 quedan dentro de todos los rangos (`docs/informes/simulacion.html`). Las reglas de parejas son las mínimas y se sustituirán por lo que se decida aquí.
 
+**Actualización del 9-12-2026 ([ADR 0008](../decisiones/0008-ronda-2-prototipo-y-directrices.md)).** El director ya ha decidido §3 (oficios y aprendizaje), §5 (crisis y calibración) y parte de §6 (medicina), y ha pedido dos temas nuevos (§8 y §9). La ronda 3 que queda está en `docs/decisiones/pendientes.md`.
+
 **Cómo leer las opciones:** ★ marca la recomendación del estudio. "Referencias" son juegos que el director puede conocer, para hacerse una idea; no se copia nada de ellos.
 
 ---
@@ -46,6 +48,8 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 | **b)** Muy finas, al estilo de *Dwarf Fortress* | Decenas de habilidades. | Máximo detalle. | Ilegible para el jugador; mucho dato inventado. |
 | **c) ★** Amplias + aprendizaje con maestro | Como (a), y además se aprende mucho más rápido junto a alguien experto (padre, madre, pariente). Los saberes raros pueden perderse si muere quien los tenía. | Da peso a la familia y a los ancianos; crea historias ("murió el último herrero"). | Algo más de simulación. |
 
+**Decidido (0008):** c, ampliado por el director. Cada persona hace los oficios que le corresponden por sus **capacidades** y por las **necesidades del castro**, y el saber se transmite de generación en generación según la lógica del castro: a un hijo o hija, a un pariente o a quien sea más apto. Cuánto interviene el jugador: §8.
+
 ## 4. Parejas, familia y residencia
 
 **Base histórica.**
@@ -81,6 +85,8 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 - **a) ★** Bajar algo la fecundidad de fondo (unos 5,5 hijos en vez de 6,3) y calibrar la mortalidad de fondo en e0 ≈ 27–28, para que con crisis la media quede en ≈ 25.
 - b) Mantener 6,3 hijos y aceptar una e0 media de unos 22 años.
 
+**Decidido (0008):** frecuencia b y calibración a. Además, las tasas **no son fijas**: la biblia da la media de referencia, y cada castro se aparta de ella según sus recursos, sus conflictos y sus cuidados y medicina. La aldea puede extinguirse, menguar, crecer o dividirse (§9).
+
 ## 6. Salud, envejecimiento y muerte
 
 **Base histórica.** Casi no hay esqueletos de la Edad del Hierro gallega (suelos ácidos). Se recurre a la paleopatología de poblaciones comparables: caries y desgaste dental, artrosis por trabajo, infecciones, parásitos, fracturas y anemia **[RECONSTRUCCIÓN]** (`sociedad-y-demografia.md` §4.4).
@@ -88,6 +94,8 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 - a) Un único valor de salud.
 - **b) ★** Unas pocas categorías de dolencia con efectos visibles: infección, herida, desgaste por la edad o el trabajo, dolencia crónica y embarazo y parto. Los cuidados (familia, curandera o curandero) influyen. La muerte llega por la tabla de fondo o por esas causas, sin mostrarse de forma gráfica (`CLAUDE.md`, contenido).
 - c) Enfermedades concretas con nombre y síntomas detallados (mucho dato inventado).
+
+**Decidido en parte (0008):** hay medicina natural y **cada castro tiene al menos una persona especialista en curar** (plantas y cuidados), cuya habilidad influye en la salud y la mortalidad. Se propone b como base, salvo que el director diga otra cosa. Lo mitológico y los especialistas religiosos se hablarán más adelante.
 
 ## 7. Relaciones entre personas
 
@@ -97,16 +105,38 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 
 ---
 
-## Propuesta de ronda 3 (cuando llegue la ronda 2)
+## 8. Oficios: cuánto interviene el jugador (nuevo, 9-12-2026)
 
-Cinco preguntas, numeradas como siempre:
+**Base histórica.** El reparto de oficios en un castro no está documentado; lo verosímil es que lo decidieran la familia, la costumbre y la necesidad de la comunidad **[RECONSTRUCCIÓN]**. La transmisión en la familia y junto a quien domina el oficio es la norma en las sociedades preindustriales (analogía).
+
+- **a) ★** El castro reparte los oficios solo (aptitud, necesidad, familia y costumbre) y el jugador, como organizador, puede proponer cambios (quién aprende a curar, quién sustituye al herrero). Ir contra la familia o la costumbre tiene un coste de opinión. Coherente con "tendencias, no reglas" (ronda 2).
+- b) El jugador asigna cada oficio libremente, como en los juegos de gestión clásicos. Más control, menos vida propia.
+- c) Totalmente automático; el jugador solo influye a través de la persona que controla.
+
+## 9. Fundar otro asentamiento (nuevo, 9-12-2026)
+
+**Base histórica.**
+- **[CONSENSO]** Los castros se multiplican en el Hierro II (`sociedad-y-demografia.md`).
+- **[DEBATIDO]** Currás y Sastre (2020) leen las comunidades castreñas como segmentarias e igualitarias: cuando crecen las tensiones, un grupo se separa y funda otro castro (**fisión**). Otros autores ven un camino hacia la jerarquía (González-Ruibal).
+- **[RECONSTRUCCIÓN]** La falta de tierra o de comida también empujaría a segregarse.
+
+Opciones:
+- **a) ★** Nace de la comunidad cuando hay presión (falta tierra o comida, tensiones entre familias, parejas jóvenes sin casa). Un grupo propone marcharse, y el jugador puede animarlo, frenarlo o elegir el lugar. También decide si sigue con el castro de origen o se va con el grupo. El nuevo asentamiento pasa a ser un vecino, al principio aliado.
+- b) Solo cuando el jugador lo ordena.
+- c) Automático, sin intervención del jugador.
+
+---
+
+## Ronda 3 (planteada el 9-12-2026)
+
+Cinco preguntas, en `docs/decisiones/pendientes.md`:
 1. Necesidades (§1).
 2. Emociones y personalidad (§2).
-3. Habilidades y aprendizaje (§3).
-4. Parejas y residencia (§4).
-5. Crisis y calibración (§5).
+3. Parejas y residencia (§4).
+4. Oficios: intervención del jugador (§8).
+5. Fundar otro asentamiento (§9).
 
-Las §6 y §7 se proponen con la opción ★ como valor por defecto, salvo que el director quiera opinar.
+Si el director no dice otra cosa, la §6 (con la persona especialista en curar ya decidida) y la §7 siguen la opción ★.
 
 ## Fuentes y documentos
 

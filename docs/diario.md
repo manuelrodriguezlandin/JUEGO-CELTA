@@ -4,6 +4,27 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 (noche) · Respuesta del director: ronda 2 y directrices
+
+**Hecho**
+- Registrada la respuesta del director en [ADR 0008](decisiones/0008-ronda-2-prototipo-y-directrices.md).
+  - Ronda 2 con las recomendaciones: Castrolandín, 300 a. C., vecinos simplificados, tendencias por sexo y edad, y *Lethes: Terra Castrexa*.
+  - Tasas que varían por castro; la aldea puede extinguirse, crecer o dividirse.
+  - Oficios por capacidad y necesidad, transmitidos; una persona especialista en curar en cada castro.
+  - Animales con el mismo realismo que las personas; todas las fuentes de alimento; reconstrucción precisa de los castros reales.
+- Datos: el mijo se siembra en mayo–junio; los nombres también se usan en Hierro I, como reconstrucción más débil. Pruebas actualizadas.
+- Entorno de la nube: permitidos los dominios de textos e inscripciones en latín (aprobado por el director).
+- Criterio de H1.4 según 0008: por partida, ni extinción ni disparo (entre la mitad y el triple); los rangos de la biblia, en el conjunto. Con 100 partidas de 50 años **cumple**: 100 de 100, 8 de 8 medidas y 0 casos absurdos.
+- Ronda 3 planteada en `pendientes.md`: necesidades, emociones y personalidad, parejas, intervención en los oficios y fundar otro asentamiento. `personas-opciones.md` marca lo ya decidido.
+- Hoja de ruta de la Fase 1 ajustada: animales, alimentos, oficios, especialista en curar y segregación.
+- Investigación lanzada: ficha de Castrolandín y caza, pesca, recolección y fauna.
+
+**Sigue**
+- Integrar y revisar las dos investigaciones.
+- Después, medicina natural y oficios, y los datos de fauna salvaje, alimentos silvestres y oficios.
+
+---
+
 ## 2026-12-09 (16 h) · Continuación automática · Fauna de castros (sin éxito)
 
 **Hecho**
