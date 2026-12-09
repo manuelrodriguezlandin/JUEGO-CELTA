@@ -18,9 +18,9 @@
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
 | Personas por unidad doméstica | 5 | 4–7 | [RECONSTRUCCIÓN] | Cálculo con la mortalidad y fecundidad de esta tabla (pareja + 2–3 hijos vivos + 0–1 pariente). Sin dato local. |
-| Construcciones por unidad doméstica (fase final, sur) | 2–3 | 1–5 | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Recintos con vivienda, almacén y anexos en los *oppida* del sur (Ayán, Pope y Alberro; Ayán-Vila 2012). Número exacto sin verificar. |
+| Construcciones por unidad doméstica (fase final, sur) | 3 | 1–5 | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Recintos con vivienda, almacén y anexos en los *oppida* del sur (Ayán, Pope y Alberro; Ayán-Vila 2012). Número exacto sin verificar; mismo valor que en `arquitectura-y-yacimientos.md`. |
 | Población de un castro pequeño (< 1 ha) | 60 | 30–120 | [RECONSTRUCCIÓN] | Castrolandín, unas 100 personas según prensa basada en sus excavadores (fuente divulgativa). |
-| Población de un castro medio (1–3 ha) | 150 | 100–400 | [RECONSTRUCCIÓN] | Borneiro, 300–400 personas según fuente divulgativa; "de unas cincuenta a varios cientos" según síntesis divulgativas. |
+| Población de un castro medio (1–3 ha) | 150 | 100–400 | [RECONSTRUCCIÓN] | Borneiro, 300–400 personas según fuente divulgativa [SIN VERIFICAR, como su superficie]; "de unas cincuenta a varios cientos" según síntesis divulgativas. |
 | Población de un *oppidum* del sur (10–25 ha, ss. II a. C.–I d. C.) | 1500 | 1000–5000 | [DEBATIDO] / [SIN VERIFICAR] | Santa Trega: 3000–5000 según guía didáctica de la Xunta y prensa; sin estimación académica comprobada. |
 | **Prototipo recomendado** | 120–150 personas, 25–30 unidades domésticas | — | [RECONSTRUCCIÓN] | Castro de Hierro II, costa o interior del centro-norte de Galicia. |
 | Esperanza de vida al nacer (e0) | 25 años | 20–30 | [RECONSTRUCCIÓN] | Demografía romana: modelo Coale-Demeny "Oeste", nivel 3 (Frier 2000); Egipto romano 22–25 (Bagnall y Frier 1994); rango convencional 20–30 (Scheidel 2001). |
@@ -52,7 +52,7 @@ Probabilidad anual de morir por edad, calibrada por nosotros para dar e0 ≈ 25 
 | 50–64 | 0,05 | 12 a 65 años |
 | 65 + | 0,12–0,15 | muy pocos pasan de 80 |
 
-Antes de usarla en el juego conviene recalcularla con las tablas originales de Coale-Demeny (nivel 3–5 del modelo Oeste) y añadir mortalidad de crisis (hambre, epidemias, guerra) aparte de la de fondo **[RECONSTRUCCIÓN]**.
+Antes de usarla en el juego conviene recalcularla con las tablas originales de Coale-Demeny (nivel 3–5 del modelo Oeste) y añadir mortalidad de crisis (hambre, epidemias, guerra) aparte de la de fondo **[RECONSTRUCCIÓN]**. Ojo: las e0 de referencia (Frier, Scheidel) y las tablas modelo **ya incluyen** los años de crisis, así que la tabla de fondo, sin crisis, debe tener una e0 algo mayor que 25 (ver *Comprobación de coherencia*).
 
 ### Comprobación de coherencia (8-12-2026)
 
@@ -76,6 +76,8 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 
 **Conjunto coherente adoptado** **[RECONSTRUCCIÓN]**: emparejamiento de la mujer hacia los 18 años (15–21), intervalos de 42 meses si el hijo sobrevive y 30 si muere lactante (lactancia de 2–3 años), lo que da **6,3 hijos por mujer** y un crecimiento de fondo de **+0,44 % anual** (se duplicaría en unos 160 años). Como en las poblaciones preindustriales, ese excedente lo absorben las **crisis** (malas cosechas, epidemias, violencia), de modo que a largo plazo el crecimiento medio queda cerca de cero. Consecuencia para el motor: la mortalidad de crisis no es un adorno, sino parte necesaria del equilibrio demográfico; su frecuencia y gravedad se documentarán aparte y su tratamiento en el juego se consultará con el director.
 
+**Ojo al doble recuento** **[RECONSTRUCCIÓN]** (revisión del 9-12-2026): la e0 ≈ 25 de las analogías ya es una media **con** crisis. Si se suman crisis a una tabla de fondo de e0 = 25 y se mantienen 6,3 hijos, la mortalidad se cuenta dos veces: para absorber el +0,44 % anual, la e0 real bajaría a unos 22, en el límite inferior de la prueba (22–30). Con e0 ≈ 25 de media, el crecimiento nulo pide unos **5,5 hijos** por mujer (por ejemplo, emparejamiento a los 18 e intervalos de 48 meses: −0,01 % en la tabla de sensibilidad). Hay dos salidas para la calibración del motor (H1.4): (a) mantener 6,3 hijos y aceptar una e0 media de unos 22 años; (b) bajar algo la fecundidad de fondo hacia 5,5 hijos y calibrar la tabla de fondo en e0 ≈ 27–28, para que las crisis la dejen en ≈ 25. El estudio recomienda (b), que encaja mejor con las analogías; se plantea al director junto con la pregunta de las crisis.
+
 ## 1. Escalas de la organización social
 
 ### 1.1 La unidad doméstica
@@ -94,7 +96,7 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 - **[DEBATIDO]** La lectura del signo:
   - Schulten lo leyó como *centuria*; otras propuestas fueron *gens/gentilitas*, *census* o *conventus* (recopiladas por Brañas Abad).
   - Albertos (1975) y Pereira Menaut (1982) propusieron *castellum*, idea relacionada con el elemento céltico *-brig-* ("altura, fortaleza"), y es hoy la lectura mayoritaria. Equiparar cada *castellum* epigráfico con un castro arqueológico concreto sigue siendo una hipótesis.
-- **[CONSENSO]** También se documentan ***castellani***, los habitantes de un *castellum*, por ejemplo los *castellani Aiiobrigiaecini* del pueblo de los gigurros que estudia Pereira Menaut (2005). La fuente documental exacta (el llamado Edicto del Bierzo, 15 a. C.) queda **[SIN VERIFICAR]** en esta sesión.
+- **[CONSENSO]** También se documentan ***castellani***, los habitantes de un *castellum*, por la epigrafía de época romana (inscripción de Astorga; ver `../pueblos-y-onomastica.md`). **[DEBATIDO]** El ejemplo concreto de los *castellani Aiiobrigiaecini* del pueblo de los gigurros, que estudia Pereira Menaut (2005), sale del llamado Edicto del Bierzo (15 a. C.), cuya autenticidad se discute.
 
 ### 1.3 *Populi*, *civitates* y *conventus*
 
@@ -126,7 +128,7 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
   - Una postura ve en estos textos un reflejo de una participación femenina importante en la agricultura y de cierta transmisión de bienes por vía femenina (en la línea de una sociedad con matrilocalidad o derechos de herencia de las hijas).
   - Otra subraya que "ginecocracia" es una etiqueta griega cargada y que el texto dice más del observador que de los observados; la "dote del marido" podría ser un precio de la novia.
   - La revisión historiográfica distingue matriarcado (sin base), matrilinealidad y matrilocalidad (posibles, no demostradas).
-- **[SIN VERIFICAR]** Estrabón (III 3, 7) afirmaría que los montañeses "se casan como los griegos"; la traducción literal no se ha podido cotejar.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los montañeses "se casan como los griegos" (cotejado en Loeb). Qué quería decir exactamente (¿un matrimonio formal y monógamo, frente a otros "bárbaros"?) es **[DEBATIDO]**.
 
 ### 3.3 Edad de casamiento y herencia
 
@@ -154,8 +156,8 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 ### 4.3 Fecundidad y equilibrio de la población
 
 - **[RECONSTRUCCIÓN]** Con la tabla de mortalidad propuesta, solo un 39 % de las niñas llega a la edad media de tener hijos (unos 28 años). Para que la población no disminuya, cada mujer que vive todo su periodo fértil debe tener unos **5,3 hijos nacidos vivos** (reemplazo exacto, sin contar crisis). Con e0 = 30 bastarían unos 4,4.
-- **[RECONSTRUCCIÓN]** Los intervalos entre nacimientos de 24–36 meses son propios de la fecundidad natural con lactancia larga, que alarga la infertilidad posparto (Bongaarts y Potter: la duración de la lactancia explica gran parte de esa infertilidad; texto de la UNU: unos 18,5 meses de intervalo base más la duración del periodo posparto). Existen poblaciones de fecundidad natural con valores bajos, como los gainj de Nueva Guinea (4,3 hijos por mujer).
-- **[RECONSTRUCCIÓN]** **Aviso para el diseño** (resuelto en *Comprobación de coherencia*, arriba: con 30 meses y emparejamiento a los 17 salen unos 9 hijos, no 7–8): si la simulación usa intervalos de 30 meses, matrimonio a los 17 años y fecundidad hasta los 45, saldrán 7–8 hijos por mujer y la población crecerá demasiado. Para cuadrar con la demografía documentada hay que modelar también la **viudedad**, la **esterilidad creciente con la edad**, los **abortos espontáneos** (de un 10 % a un 20 % de los embarazos, cifra [SIN VERIFICAR]) y la muerte materna.
+- **[RECONSTRUCCIÓN]** Los intervalos entre nacimientos de 24–48 meses son propios de la fecundidad natural con lactancia larga (el valor adoptado es 42 meses, ver *Parámetros*), que alarga la infertilidad posparto (Bongaarts y Potter: la duración de la lactancia explica gran parte de esa infertilidad; texto de la UNU: unos 18,5 meses de intervalo base más la duración del periodo posparto). Existen poblaciones de fecundidad natural con valores bajos, como los gainj de Nueva Guinea (4,3 hijos por mujer).
+- **[RECONSTRUCCIÓN]** **Aviso para el diseño** (resuelto en *Comprobación de coherencia*, arriba): si la simulación usa intervalos de 30 meses, emparejamiento a los 17 años y fecundidad hasta los 45, salen unos 9 hijos por mujer y la población crece demasiado. Para cuadrar con la demografía documentada hay que modelar también la **viudedad**, la **esterilidad creciente con la edad**, los **abortos espontáneos** (de un 10 % a un 20 % de los embarazos, cifra [SIN VERIFICAR]) y la muerte materna.
 
 ### 4.4 Enfermedad y paleopatología
 
@@ -176,26 +178,26 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 
 - **[CONSENSO]** La gran mayoría de los castros son pequeños; los poblados de 10–25 ha (Santa Trega, San Cibrao de Las, Briteiros, Sanfins) son una excepción del sur y de la fase final (ver `arquitectura-y-yacimientos.md`).
 - **[DEBATIDO]** El número total de castros en Galicia varía enormemente según el inventario y el criterio: se citan desde unos 1300 (Barros Sivelo, s. XIX) hasta 5000 (Vaamonde) e incluso 7000–8000 en divulgación reciente. No todos fueron contemporáneos. No se ha comprobado una cifra académica actual **[SIN VERIFICAR]**.
-- **[RECONSTRUCCIÓN]** Estimación por unidades domésticas: en un castro de Hierro II, cada unidad ocupa unos 100–300 m² dentro del recinto, incluyendo espacios libres. Un recinto habitable de 0,5–1 ha puede albergar 10–25 unidades (50–125 personas). En los *oppida*, la densidad es mayor en los barrios, pero hay grandes espacios sin construir, y no todas las casas estaban en uso a la vez.
+- **[RECONSTRUCCIÓN]** Estimación por unidades domésticas: en un castro de Hierro II, cada unidad ocupa unos 100–300 m² dentro del recinto, incluyendo espacios libres. Un recinto habitable de 0,5–1 ha (5000–10 000 m²) daría entre 17 y 100 unidades con esa superficie; contando calles, murallas internas y zonas sin construir, que en muchos castros ocupan más de la mitad, una cifra razonable es de **10–25 unidades** (50–125 personas), es decir, unos **400–500 m² de recinto por unidad**. En los *oppida*, la densidad es mayor en los barrios, pero hay grandes espacios sin construir, y no todas las casas estaban en uso a la vez.
 - **[DEBATIDO]** Las cifras de 3000–5000 habitantes para Santa Trega circulan en guías didácticas y prensa, pero no se ha encontrado un cálculo académico que las respalde.
 
 ### 4.6 Diferencias por fase y zona
 
 - **Hierro I (ss. IX–V a. C.)** **[RECONSTRUCCIÓN]**: poblados más pequeños y menos numerosos, con construcciones en parte de materiales perecederos. Población por castro probablemente de pocas decenas.
 - **Hierro II (ss. IV–II a. C.)** **[CONSENSO]** sobre la multiplicación de castros y la construcción en piedra; **[RECONSTRUCCIÓN]** sobre su lectura como crecimiento demográfico.
-- **Fase final (ss. II a. C.–I d. C.)** **[CONSENSO]**: en el sur (entre el Miño y el Duero, y Ourense) surgen grandes poblados, y en el norte siguen dominando los castros pequeños. **[DEBATIDO]**: si la concentración de población en *oppida* se debe a la presión romana tras la campaña de Bruto (138–137 a. C.) o a dinámicas internas.
+- **Fase final (ss. II a. C.–I d. C.)** **[CONSENSO]**: en el sur (entre el Miño y el Duero, y Ourense) surgen grandes poblados, y en el norte siguen dominando los castros pequeños. **[DEBATIDO]**: si la concentración de población en *oppida* se debe a la presión romana tras la campaña de Bruto (c. 138–136 a. C., tradicionalmente 137) o a dinámicas internas.
 
 ## 5. Esclavitud y dependencia
 
 - **[CONSENSO]** La conquista romana convirtió en esclavos a parte de los vencidos, y las fuentes clásicas mencionan cautivos en las guerras del norte. Ver `../05-conquista-romana.md`.
-- **[SIN VERIFICAR]** No hay pruebas arqueológicas claras de esclavitud ni de dependientes no libres dentro de las comunidades castreñas antes de Roma.
+- **[CONSENSO]** No hay pruebas arqueológicas claras de esclavitud ni de dependientes no libres dentro de las comunidades castreñas antes de Roma (la ausencia de pruebas no demuestra que no existieran). **[CONSENSO sobre el texto]** Estrabón (III 3, 7) sí menciona **prisioneros de guerra** sacrificados; ver también el comercio, en el que "quizá" se intercambiaban personas (`guerra-creencias-y-comercio.md`, §5).
 - **[RECONSTRUCCIÓN]** El juego puede incluir cautivos de guerra integrados como dependientes o rescatados por intercambio, siempre como hipótesis señalada en el códice y sin recrearse en ello.
 
 ## Implicaciones para el juego
 
 1. **Simular:** unidades domésticas de 4–7 personas como base económica (almacén, campos, ganado propios); el castro como comunidad política con asamblea de cabezas de familia; el monte y los pastos como bien comunal.
 2. **Prototipo:** un castro de Hierro II de 120–150 personas (25–30 unidades). Debe ser estable durante décadas, con mortalidad infantil alta (alrededor del 30 % en el primer año) y una pirámide de población joven (con la tabla propuesta y población estable, alrededor de un 34 % de menores de 15 años **[RECONSTRUCCIÓN]**, cálculo propio).
-3. **Calibrar la fecundidad con la mortalidad:** ver el aviso del apartado 4.3. Conviene una prueba automática que compruebe que, tras 100 años simulados, la población se queda en ±30 % y la e0 entre 22 y 30.
+3. **Calibrar la fecundidad con la mortalidad:** ver el aviso del apartado 4.3. Conviene una prueba automática que compruebe que, tras 100 años simulados, la población se queda en ±30 % y la e0 entre 22 y 30, contando las crisis una sola vez (ver *Ojo al doble recuento*).
 4. **Fisión del castro:** que un grupo de familias pueda irse a fundar otro castro cuando crecen los conflictos o la población. Es una mecánica con base en la propuesta de Currás y Sastre y aporta juego emergente.
 5. **Desigualdad como variable por zona y fase:** igualitaria o heterárquica por defecto en el norte; posibilidad de linajes y "príncipes" en el sur de la fase final.
 6. **Papeles de género:** mostrar a las mujeres con gran peso en la agricultura y la casa es coherente con las fuentes. La "ginecocracia" y la herencia por hijas deberían ser una **opción marcada** como lectura de Estrabón para los cántabros, no la norma galaica.
@@ -232,7 +234,7 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 - González-Ruibal, A. (2006). "House societies vs. kinship-based societies: An archaeological case from Iron Age Europe". *Journal of Anthropological Archaeology* 25: 144–173. https://arheo.ffzg.unizg.hr/ska/tekstovi/house_vs_kinship.pdf
 - González-Ruibal, A. (2006–2007). *Galaicos. Poder y comunidad en el Noroeste de la Península Ibérica (1200 a.C.–50 d.C.)*. *Brigantium* 18–19. Museo Arqueolóxico e Histórico da Coruña. Registro: https://zenon.dainst.org/Record/000728179
 - Hopkins, K. (1965). Estudio sobre la edad de matrimonio de las muchachas romanas en *Population Studies*. [Título exacto SIN VERIFICAR].
-- López-Costas, O.; Müldner, G. (2016). "Fringes of the empire: diet and cultural change at the Roman to post-Roman transition in NW Iberia". https://centaur.reading.ac.uk/66226/ [revista SIN VERIFICAR].
+- López-Costas, O.; Müldner, G. (2016). "Fringes of the empire: diet and cultural change at the Roman to post-Roman transition in NW Iberia". *American Journal of Physical Anthropology*. https://centaur.reading.ac.uk/66226/
 - Nión-Álvarez, S. (2023). "An approach to the Galician Iron Age (s. IX–I BC): funerary and burial activities". *Complutum* 34(1): 107–132. https://revistas.ucm.es/index.php/CMPL/en/article/view/88945
 - Parcero-Oubiña, C. (2000). "Tres para dos. Las formas de poblamiento en la Edad del Hierro del noroeste ibérico". *Trabajos de Prehistoria* 57(1): 75–95.
 - Parcero-Oubiña, C.; Nión-Álvarez, S.; González-Álvarez, D. (2025). "Más allá de las murallas: recopilación de evidencias fuera de los castros de la Edad del Hierro en el Noroeste ibérico". *Spal*. https://revistascientificas.us.es/index.php/spal/article/download/27273/24273/140841

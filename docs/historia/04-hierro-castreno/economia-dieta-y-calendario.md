@@ -28,10 +28,10 @@
 | Superficie sembrada por persona | 0,4 ha | 0,3–0,6 | [RECONSTRUCCIÓN] | Cálculo con los dos parámetros anteriores; con barbecho, 0,7–1 ha de tierra de labor por persona. |
 | Pérdidas en almacén por año | 12 % | 5–25 % | [RECONSTRUCCIÓN] | Hongos, roedores e insectos; depende del método (fosa, vasija o estructura aérea). |
 | Ganado por unidad doméstica (Hierro II) | 3 vacas/bueyes, 10 ovejas/cabras, 2 cerdos | muy variable | [RECONSTRUCCIÓN] | Proporciones de especies según fauna del norte peninsular (La Campa Torres y otros); cifras absolutas inventadas para equilibrio. |
-| Molino rotatorio disponible | desde c. 350 a. C. | 2.ª mitad del s. IV a. C. | [CONSENSO] (una fuente museística) | Museo Arqueolóxico Provincial de Ourense (2017). |
+| Molino rotatorio disponible | raro y local desde c. 350 a. C.; generalizado en la fase final | 2.ª mitad del s. IV a. C. (solo en algunas áreas) – s. I a. C./I d. C. | [DEBATIDO] (una fuente museística, que dice que posiblemente no se generaliza hasta los ss. I a. C.–I d. C.) | Museo Arqueolóxico Provincial de Ourense (2017). |
 | Hierro común en herramientas | desde el s. IV a. C. | ss. V–III a. C. según la zona | [CONSENSO] para la región cantábrica; [RECONSTRUCCIÓN] para Galicia | Kobie, Anejo 13. |
 | Apogeo de la orfebrería (torques) | ss. II–I a. C. | — | [CONSENSO] | Estudios de orfebrería castreña (MAN; Museo de Asturias; *Spal* 2025). |
-| Centeno | solo al final del Hierro | finales del s. II a. C. – s. I a. C. | [CONSENSO] (un yacimiento) | Fechas de radiocarbono en Crastoeiro, las más antiguas de la península (Seabra et al. 2018). |
+| Centeno | no cultivado antes de Roma; como mucho, mala hierba entre la espelta en la fase final | primeros restos entre el s. III y la 1.ª mitad del s. I a. C.; cultivo básico hacia los ss. III–IV d. C. | [CONSENSO] | Seabra, Teira-Brión, López-Dóriga, Martín-Seijo, Almeida y Tereso 2023 (*PLoS ONE* 18(5): e0284222), que revisa Seabra et al. 2018 (Crastoeiro). |
 
 ### Calendario de trabajo por meses
 
@@ -42,8 +42,8 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 | Enero | Poco trabajo de campo; desbroce y quema de monte para nuevas tierras | Ganado al abrigo; forraje almacenado | Hilado y tejido, reparación de herramientas, leña, cantería en días secos |
 | Febrero | Arar y abonar con estiércol las tierras de primavera | Partos de ovejas y cabras (fin de invierno) | Igual que enero |
 | Marzo | Siembra de cebada de primavera, habas y lino [SIN VERIFICAR el lino] | Primeros pastos | Reparación de casas y murallas |
-| Abril | **Siembra de mijo y panizo** (abril–mayo) [CONSENSO etnográfico, fuente Xunta] | Pasto en praderas bajas | Marisqueo en mareas vivas de primavera |
-| Mayo | Siembra de mijo y panizo; escarda de cereales de invierno | Esquileo de ovejas (mayo–junio) | Pesca costera con buen tiempo |
+| Abril | **Siembra de mijo y panizo** (abril–mayo) [RECONSTRUCCIÓN; falta fuente etnobotánica: la citada trata de una faena del maíz] | Pasto en praderas bajas | Marisqueo en mareas vivas de primavera |
+| Mayo | Siembra de mijo y panizo; escarda de cereales de invierno | Arrancado de la lana en la muda (mayo–junio); el esquileo con tijeras de hierro es tardío | Pesca costera con buen tiempo |
 | Junio | Escarda; primera hierba segada | Ganado en pastos altos del monte (traslados cortos) | Pesca y marisqueo |
 | Julio | **Siega del cereal de invierno** (escanda, trigo, cebada); trilla; arranque del lino | Ganado en el monte | Máximo de trabajo: todos los brazos en la cosecha |
 | Agosto | Trilla y almacenamiento; empiezan a madurar el mijo y el panizo | Vuelta gradual a los rastrojos | Secado y guardado del grano |
@@ -62,7 +62,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
   - En **Vila do Touro**, de transición del Bronce Final al Hierro, se almacenaban sobre todo trigo desnudo y mijo, y algo de cebada (Tereso et al. 2020).
 - **[CONSENSO]** La cebada vestida es frecuente y la desnuda, rara (Crastoeiro).
 - **[CONSENSO]** El **mijo** se documenta de forma esporádica desde el Bronce Medio, se generaliza en el Bronce Final y está en varios castros gallegos (Tereso et al. 2016; ver `03-bronce.md` §3.1). El **panizo** es un cultivo secundario.
-- **[CONSENSO]** El **centeno** llegó al final de la Edad del Hierro, en época de los primeros contactos con Roma (Seabra et al. 2018). **No debe estar disponible en Hierro I ni II.**
+- **[CONSENSO]** El **centeno** aparece en la península entre el s. III y la primera mitad del s. I a. C., pero como **mala hierba** entre la espelta; desaparece unos dos siglos y vuelve ya como cultivo, que se hace básico hacia los ss. III–IV d. C. (Seabra et al. 2023, *PLoS ONE*, que revisa Seabra et al. 2018). **No debe ser un cultivo disponible en ninguna época prerromana del juego.**
 - **[CONSENSO]** Los autores destacan el uso de cultivos poco exigentes y adaptados a climas fríos y suelos pobres (Seabra et al. 2018).
 - **[CONSENSO]** Tereso y Ramil-Rego sostienen una notable continuidad de cultivos entre la Edad del Hierro y la época romana.
 - **[SIN VERIFICAR]** Leguminosas (haba, guisante) y **lino**: probables y citados en la bibliografía general, pero no se ha podido cotejar su presencia concreta en esta sesión.
@@ -85,7 +85,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 
 ### 2.1 Ganado
 
-- **[CONSENSO]** Los castros de la Edad del Hierro son la principal fuente de fauna holocena en Galicia. Vaca, oveja y caballo aparecen desde el Bronce Final.
+- **[CONSENSO]** Los castros de la Edad del Hierro son la principal fuente de fauna holocena en Galicia. Los restos óseos conservados más antiguos en castros (vaca, oveja, caballo) son del Bronce Final; no es que antes no hubiera ganado, sino que el suelo ácido no conserva el hueso (ver `01-neolitico.md`).
 - **[CONSENSO]** En la región cantábrica y el norte peninsular, el **vacuno** es el principal proveedor de carne, seguido de ovejas y cabras y del cerdo; los ovicaprinos pueden ser los más numerosos en número de individuos (La Campa Torres, Asturias, y otros yacimientos).
 - **[SIN VERIFICAR]** Las proporciones concretas en castros gallegos: los datos están en Ramil Rego y Fernández Rodríguez (coords., 1996), no consultado en texto completo.
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los montañeses comen sobre todo **carne de macho cabrío**, usan **manteca** en lugar de aceite y sacrifican cabras y caballos.
@@ -142,10 +142,10 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
   - "almacenamiento masivo" de cultivos y frutos silvestres en estructuras de barro y entramado vegetal (Tereso, Ramil-Rego y Álvarez González 2013);
   - un estudio posterior calcula su capacidad y qué se guardaba en cada recipiente (Álvarez González et al. 2020).
 - **[CONSENSO]** En **Crastoeiro** la escanda se guardaba en **fosas** sin descascarillar (en espiguillas), lo que la protege mejor (Seabra et al. 2018). En **Castelinho** hay almacenamiento fortificado de la fase final (Seabra et al. 2020).
-- **[DEBATIDO]** **Graneros elevados y "hórreos":** algunos trabajos discuten graneros sobre postes (*horrea*) en la Edad del Hierro. La forma del hórreo gallego tradicional está documentada mucho más tarde, así que no conviene ponerla en un castro sin más.
+- **[DEBATIDO]** **Graneros elevados y "hórreos":** algunos trabajos discuten graneros sobre postes en la Edad del Hierro [fuente SIN VERIFICAR; el latín *horrea* significa "almacenes", no graneros elevados]. La forma del hórreo gallego tradicional está documentada mucho más tarde, así que no conviene ponerla en un castro sin más.
 - **[CONSENSO]** Los **molinos** son quizá los útiles de piedra más abundantes de los yacimientos de la Edad del Hierro del Noroeste (Teira y Amado).
   - El **molino de vaivén** o barquiforme es el tradicional.
-  - El **molino rotatorio** nació en el mundo ibérico a finales del s. VI a. C. y ya estaba en el Noroeste en la **segunda mitad del s. IV a. C.** (Museo Arqueolóxico de Ourense 2017). Los dos tipos conviven después.
+  - El **molino rotatorio** nació en el mundo ibérico a finales del s. VI a. C. y ya estaba en **algunas áreas** del Noroeste en la **segunda mitad del s. IV a. C.**, pero posiblemente no se generaliza hasta los **ss. I a. C.–I d. C.** (Museo Arqueolóxico de Ourense 2017) **[DEBATIDO]**. Los dos tipos conviven después.
 - **[RECONSTRUCCIÓN]** El molino rotatorio aumenta mucho el rendimiento de la molienda diaria, una tarea que podía ocupar horas al día a una persona.
 
 ## 6. Sal, minería y metalurgia
@@ -160,7 +160,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 - **[CONSENSO]** En la región cantábrica los objetos de **hierro** anteriores al s. V a. C. son muy escasos; al principio llegan por intercambio y se generalizan desde el s. IV a. C. (Kobie, Anejo 13). **[RECONSTRUCCIÓN]** Para Galicia se propone un ritmo parecido: el bronce domina en Hierro I y el hierro se extiende en Hierro II.
 - **[CONSENSO]** La **orfebrería** castreña tiene raíces en el Bronce Final, se desarrolla en la Edad del Hierro y dura hasta después del cambio de era; su **apogeo** está en los **ss. II–I a. C.** Los **torques** son el tipo mejor representado, con **más de 200 ejemplares** inventariados. Hay técnicas complejas como el dorado con amalgama de mercurio, estudiado en torques de Asturias [referencia concreta SIN VERIFICAR].
 - **[SIN VERIFICAR]** Oro: el lavado de arenas auríferas a pequeña escala sería prerromano, y la gran minería hidráulica (Las Médulas) romana de los ss. I–II d. C., según el equipo de Sánchez-Palencia (CSIC). Es una idea muy extendida, pero no se ha cotejado en esta sesión.
-- **[SIN VERIFICAR]** Estaño: el Noroeste es rico en casiterita, y Estrabón (III 2, 9) lo relacionaría con los ártabros. Ver `guerra-creencias-y-comercio.md`.
+- **[CONSENSO sobre el texto]** Estaño y lavado de arenas: Estrabón (III 2, 9), citando a Posidonio, dice que entre los ártabros **las mujeres** rascan con palas la tierra que arrastran los arroyos y la lavan en cribas de cestería para sacar plata, estaño y "oro blanco" (cotejado en Loeb). Su fiabilidad es [DEBATIDO]. Ver `guerra-creencias-y-comercio.md`.
 - **[DEBATIDO]** Posición social del metalúrgico: un artículo de 2021 en *Cambridge Archaeological Journal* lo estudia como agente social en la fachada atlántica del Noroeste (ss. IX–I a. C.) [autoría SIN VERIFICAR]. Se debate si eran especialistas residentes, itinerantes o miembros de linajes destacados.
 
 ## 7. Otras artesanías
@@ -180,7 +180,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 - **[DEBATIDO]** Se trata de tópicos de inversión de roles que servían para presentar a los pueblos del norte como "bárbaros". El resumen de Justino es además tardío y puede reflejar al epitomador más que a Trogo. No obstante, una fuerte participación femenina en el campo es verosímil y tiene paralelos en la Galicia rural histórica [paralelo etnográfico SIN VERIFICAR con fuente].
 - **[RECONSTRUCCIÓN]** Propuesta para el juego (modificable por opciones):
   - **Mujeres:** siembra, escarda, siega, molienda, cocina, cerveza, lácteos, hilado y tejido, cerámica doméstica, marisqueo y crianza.
-  - **Hombres:** arado con bueyes, desbroce, cantería y construcción, metalurgia, caza, pesca de altura, guarda del ganado mayor, guerra e incursiones.
+  - **Hombres:** arado con bueyes, desbroce, cantería y construcción, metalurgia, caza, pesca en barca, guarda del ganado mayor, guerra e incursiones.
   - **Compartido:** cosecha, trilla, recogida de bellota, matanza y trabajos comunales (murallas).
   - **Niños** desde unos 6–7 años: cuidar ganado menor, recoger leña y frutos, espantar pájaros de los campos y ayudar en casa.
   - **Ancianos:** saber técnico y ritual, artesanía y cuidado de niños.
@@ -190,7 +190,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 | Herramienta | Material | Fase | Certeza | Quién la hacía (propuesta) |
 |---|---|---|---|---|
 | Molino de vaivén (barquiforme) | Granito u otra piedra dura | Todas | [CONSENSO] | Cantero o la propia familia; mucho trabajo de piqueteado |
-| Molino rotatorio | Granito | Desde la 2.ª mitad del s. IV a. C. | [CONSENSO] | Cantero especializado [RECONSTRUCCIÓN] |
+| Molino rotatorio | Granito | Raro desde la 2.ª mitad del s. IV a. C.; general en la fase final | [DEBATIDO] | Cantero especializado [RECONSTRUCCIÓN] |
 | Percutores, afiladores, pesas de red, fusayolas | Piedra, cerámica | Todas | [RECONSTRUCCIÓN] | Uso doméstico |
 | Hachas, hoces y punzones | Bronce (moldes de piedra o arcilla) | Bronce Final – Hierro I | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | Fundidor especializado |
 | Hoces, podaderas, hachas, azuelas, cuchillos, escoplos, clavos | Hierro forjado | Sobre todo Hierro II y fase final | [RECONSTRUCCIÓN] | Herrero (fragua, fuelle, yunque de piedra o hierro) |
@@ -213,8 +213,8 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 2. **Bellota como recurso de reserva:** abundante, laboriosa de procesar (lavar y tostar) y menos nutritiva por persona-hora. El juego puede hacer que pese más en años malos y en montaña.
 3. **Ganado vacuno = riqueza:** sirve para pagar dotes, alianzas, compensaciones y es lo que se roba en las incursiones (ver `guerra-creencias-y-comercio.md`).
 4. **Calendario estacional** con picos de trabajo en julio (siega) y octubre (siembra y bellota). El "hueco del hambre" de mayo–junio es un momento dramático natural.
-5. **Herramientas:** el salto a herramientas de hierro (s. IV a. C.) y al molino rotatorio deben ser **avances de época**, no tecnología disponible en Hierro I.
-6. **Centeno** solo en la fase final.
+5. **Herramientas:** el salto a herramientas de hierro (s. IV a. C.) y al molino rotatorio deben ser **avances de época**, no tecnología disponible en Hierro I; el molino rotatorio, raro y local en Hierro II y común solo en la fase final.
+6. **Centeno:** no es un cultivo prerromano (como mucho, una mala hierba entre la espelta en la fase final).
 7. **Opciones de época/dificultad:** reparto de tareas por sexo por defecto según las fuentes, con opción de "reparto flexible" marcada en el códice.
 8. **No mostrar:** maíz, patata, judías, centeno antes de la fase final, ni hórreos de tipo moderno.
 

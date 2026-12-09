@@ -97,8 +97,8 @@
 - **[DEBATIDO]**:
   - La reconstrucción más aceptada es una **cubierta cónica vegetal** (paja de cereal, juncos, retama o brezo) sobre un armazón de vigas de madera, con o sin poste central. Las reconstrucciones del s. XX en Santa Trega siguen ese modelo.
   - Como apenas se conservan restos, se han discutido otras soluciones, por ejemplo **lajas de pizarra** en zonas de pizarra o cubiertas de tierra y tepes [SIN VERIFICAR en la bibliografía].
-  - El colmo de centeno de las pallozas tradicionales **no sirve antes de la fase final**, porque el centeno llega tarde (ver `economia-dieta-y-calendario.md`).
-- **[RECONSTRUCCIÓN]** Para el juego: paja de trigo o cebada o junco en Hierro I–II; colmo de centeno posible en la fase final; teja romana solo en época galaico-romana.
+  - El colmo de centeno de las pallozas tradicionales **no sirve en ninguna época prerromana**: el centeno solo se cultiva desde época romana (ver `economia-dieta-y-calendario.md`).
+- **[RECONSTRUCCIÓN]** Para el juego: paja de trigo o cebada o junco en todo el Hierro; colmo de centeno solo en época romana; teja romana solo en época galaico-romana.
 
 ## 6. Hornos, hogares y estructuras auxiliares
 
@@ -140,7 +140,7 @@ Valores orientativos. "Divulgativa" indica una fuente institucional o turística
 | **Citânia de Sanfins** | Paços de Ferreira (Portugal) | unos 15 ha [SIN VERIFICAR, fuente enciclopédica] | Florecimiento en los ss. II–I a. C. | Establecimiento protourbano, con sauna | [SIN VERIFICAR] |
 | **Baroña** | Porto do Son (A Coruña) | unos 2,3 ha la península (divulgativa) [SIN VERIFICAR] | Tradicionalmente s. I a. C. – I d. C.; cronología **revisada** | Castro costero en promontorio con dos murallas; excavaciones en 1969–1972 y 1980–1984 (Calo y Soeiro 1986) | Cronología [DEBATIDO] |
 | **Viladonga** | Castro de Rei (Lugo) | unos 4 ha con las defensas | Materiales desde época prerromana hasta la germánica; ocupación principal entre los ss. II y V d. C.; **secuencia en revisión** (Tejerizo-García) | Gran sistema defensivo; museo de sitio | [DEBATIDO] |
-| **Elviña** | A Coruña | [SIN VERIFICAR] | Desde el s. III a. C. según fuente enciclopédica [SIN VERIFICAR] | Castro del entorno de *Brigantium* | [SIN VERIFICAR] |
+| **Elviña** | A Coruña | [SIN VERIFICAR] | Desde el s. III a. C. según fuente enciclopédica [SIN VERIFICAR] | Castro del entorno de A Coruña (su identificación con el *Brigantium* de las fuentes está [DEBATIDO], ver `05-conquista-romana.md`) | [SIN VERIFICAR] |
 | **Borneiro (A Cidá)** | Cabana de Bergantiños (A Coruña) | [SIN VERIFICAR] | Se suele dar el s. IV a. C. como inicio [SIN VERIFICAR]; la excavación de 1983 documenta un momento de principios del s. I d. C., y algunos materiales son tardorromanos (ss. III–V d. C.) | Castro interior de la Costa da Morte; 300–400 habitantes según divulgación [SIN VERIFICAR] | [DEBATIDO] |
 | **Castromao** | Celanova (Ourense) | [SIN VERIFICAR] | Edad del Hierro – época romana [SIN VERIFICAR] | Inscripción al dios **Reue** en Santa María de Castromao | Inscripción [CONSENSO]; resto [SIN VERIFICAR] |
 | **Castrovite** | A Estrada (Pontevedra) | [SIN VERIFICAR] | [SIN VERIFICAR] | Sin datos verificados en esta sesión | — |
@@ -151,7 +151,7 @@ Valores orientativos. "Divulgativa" indica una fuente institucional o turística
 | **Torroso**, **Penalba** y **Penarrubia** | Mos y Campo Lameiro (Pontevedra); Lugo | [SIN VERIFICAR] | Bronce Final – Hierro I | Sitios clave para la formación de los castros en el Bronce Final (ver `03-bronce.md` §5.2, con la advertencia sobre las fechas de Penalba) | [CONSENSO] sobre su papel |
 | **A Lanzada** | Sanxenxo (Pontevedra) | [SIN VERIFICAR] | ss. V–III a. C. para las importaciones; necrópolis romana | Castro costero con importaciones púnicas | [CONSENSO] |
 | **Punta dos Prados** | Espasante, Ortigueira (A Coruña) | [SIN VERIFICAR] | Edad del Hierro | Sauna, orfebrería (pendientes), conchero | [CONSENSO] |
-| **Crastoeiro** | Mondim de Basto (Portugal) | [SIN VERIFICAR] | Edad del Hierro – contacto romano | Fosas con escanda; centeno más antiguo de la península | [CONSENSO] |
+| **Crastoeiro** | Mondim de Basto (Portugal) | [SIN VERIFICAR] | Edad del Hierro – contacto romano | Fosas con escanda; uno de los primeros restos de centeno de la península, como mala hierba (Seabra et al. 2023) | [CONSENSO] |
 
 ## Implicaciones para el juego
 
