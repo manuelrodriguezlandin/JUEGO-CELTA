@@ -19,10 +19,10 @@
 |---|---|---|---|---|
 | Personas por unidad doméstica | 5 | 4–7 | [RECONSTRUCCIÓN] | Cálculo con la mortalidad y fecundidad de esta tabla (pareja + 2–3 hijos vivos + 0–1 pariente). Sin dato local. |
 | Construcciones por unidad doméstica (fase final, sur) | 3 | 1–5 | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Recintos con vivienda, almacén y anexos en los *oppida* del sur (Ayán, Pope y Alberro; Ayán-Vila 2012). Número exacto sin verificar; mismo valor que en `arquitectura-y-yacimientos.md`. |
-| Población de un castro pequeño (< 1 ha) | 60 | 30–120 | [RECONSTRUCCIÓN] | Castrolandín, unas 100 personas según prensa basada en sus excavadores (fuente divulgativa). |
+| Población de un castro pequeño (< 1 ha) | 60 | 30–120 | [RECONSTRUCCIÓN] | Castrolandín, unas 100 personas según prensa basada en sus excavadores (fuente divulgativa); su ficha propone unas 40 (25–60) hacia el 300 a. C. y 50–100 en el apogeo, con sus debilidades (`../castros/castrolandin.md`, §6). |
 | Población de un castro medio (1–3 ha) | 150 | 100–400 | [RECONSTRUCCIÓN] | Borneiro, 300–400 personas según fuente divulgativa [SIN VERIFICAR, como su superficie]; "de unas cincuenta a varios cientos" según síntesis divulgativas. |
 | Población de un *oppidum* del sur (10–25 ha, ss. II a. C.–I d. C.) | 1500 | 1000–5000 | [DEBATIDO] / [SIN VERIFICAR] | Santa Trega: 3000–5000 según guía didáctica de la Xunta y prensa; sin estimación académica comprobada. |
-| **Prototipo recomendado** | 120–150 personas, 25–30 unidades domésticas | — | [RECONSTRUCCIÓN] | Castro de Hierro II, costa o interior del centro-norte de Galicia. |
+| **Prototipo recomendado** | 120–150 personas, 25–30 unidades domésticas | — | [RECONSTRUCCIÓN] | Castro de Hierro II, costa o interior del centro-norte de Galicia. El castro elegido, Castrolandín, sería bastante menor hacia el 300 a. C.; ver `../castros/castrolandin.md`, §6 e *Implicaciones*, 2. |
 | Esperanza de vida al nacer (e0) | 25 años | 20–30 | [RECONSTRUCCIÓN] | Demografía romana: modelo Coale-Demeny "Oeste", nivel 3 (Frier 2000); Egipto romano 22–25 (Bagnall y Frier 1994); rango convencional 20–30 (Scheidel 2001). |
 | Esperanza de vida a los 15 años (e15) | 33 años más (muerte media hacia los 48) | 30–36 | [RECONSTRUCCIÓN] | Cálculo propio con la tabla de mortalidad simplificada de abajo, coherente con el nivel 3 del modelo Oeste. |
 | Mortalidad en el primer año | 300 ‰ | 250–330 ‰ | [RECONSTRUCCIÓN] | Se estima que sobrevivía al primer año entre dos tercios y tres cuartos de los nacidos (síntesis sobre Frier y Scheidel). |

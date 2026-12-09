@@ -4,25 +4,32 @@
 >
 > **Nota de verificación (9-12-2026):** desde la nube solo se pudieron **leer a texto completo** dos publicaciones académicas: Parcero-Oubiña, García-Vuelta y Armada (2009), que dedica varias páginas a un hallazgo de Castrolandín y resume su cronología, y Parcero Oubiña (2000), que estudia el castro vecino de Alto do Castro (Cuntis). Las memorias de excavación (*El Museo de Pontevedra* 60 y 61), la monografía *TAPA* 29 y los estudios de carbones y semillas solo se han comprobado por su **registro bibliográfico, resumen o extractos del buscador**. Digital.CSIC, CORE, Dialnet (fichas), las webs de la Deputación de Pontevedra (Trazas), de la Fundación Castrolandín y del Concello, y la prensa estaban bloqueadas. Las URL para leerlas desde el PC están en *Lagunas*.
 >
-> **Etiquetas en una ficha de yacimiento.** Se usan las de la biblia (`../README.md`) con este sentido:
-> - **[CONSENSO]**: dato publicado por los excavadores o en una publicación académica, sin discrepancias conocidas.
-> - **[DEBATIDO]**: las fuentes no coinciden; se dan las versiones.
-> - **[RECONSTRUCCIÓN]**: hueco rellenado por analogía, con la analogía explicada.
-> - **[SIN VERIFICAR]**: solo en fuentes divulgativas o no cotejadas; no pasa al juego como hecho hasta comprobarse.
+> **Etiquetas.** Las de la biblia (`../README.md`), con su mismo sentido:
+> - **[CONSENSO]**: acuerdo académico.
+> - **[DEBATIDO]**: posturas enfrentadas; se explican y se dice quién las sostiene.
+> - **[RECONSTRUCCIÓN]**: hueco rellenado con analogías justificadas. No es un hecho.
+> - **[SIN VERIFICAR]**: dato que no hemos podido comprobar en una fuente. No se usa en el juego hasta verificarlo.
+>
+> En esta ficha, todo lo que solo conocemos por un **resumen, un registro bibliográfico o una fuente divulgativa** va como [SIN VERIFICAR], aunque venga de los excavadores. Las discrepancias bibliográficas (un año, una cifra de prensa) y los resultados de búsqueda ("no hemos encontrado…") van como **Nota**, sin etiqueta de certeza.
 >
 > Además se indica el **nivel de comprobación**: *(leído)* texto completo; *(resumen)* registro, resumen o extracto; *(divulgativa)* web institucional, turística o prensa.
 
 ## Resumen
 
-- Castrolandín es un **castro pequeño del interior** de las Rías Baixas, en un cerro de unos 230–250 m de altitud, a menos de 1 km al este-nordeste de la villa termal de **Cuntis**, en la **cuenca del Umia** (su afluente el río Gallo atraviesa la villa).
-- Se excava desde **2004** con el Laboratorio de Patrimonio del CSIC y la USC (Felipe Criado, Xurxo Ayán, Carlos Otero y Alfredo González Ruibal, entre otros) y lo gestiona la **Fundación Terra Termarum**. Hay 18 estructuras documentadas, 10 visibles.
-- **Cronología en revisión.** Las publicaciones de 2008–2009 lo fechan en los **ss. II a. C.–I d. C.**, con la mayoría de lo excavado en los ss. I a. C.–I d. C. Desde c. 2015, los excavadores y la Deputación hablan de una **fundación en el s. IV a. C.**, con una primera fase de cabañas de **materiales perecederos**. Las casas circulares de piedra que se ven hoy serían de los **ss. II–I a. C.** Fuera de la muralla también hubo ocupación.
-- **Defensas:** recinto oval con muralla de piedra sobre un gran parapeto de tierra y fosos. Según la divulgación, el parapeto mide unos 5 m y hay dos fosos; no hay medidas académicas comprobadas.
-- **Casas:** cabañas circulares y ovaladas, una casa con gran vestíbulo (atrio), una unidad doméstica con patio, un área artesanal con indicios de metalurgia y un edificio rectangular de patrón romano. Fuera de la muralla se excavó una casa de unos 6 m de diámetro con un hogar monumental.
-- **Economía documentada:** trigo, cebada, mijo, panizo y haba; leña sobre todo de roble; trabajo de la madera (carpintería), algo de metalurgia y tejido. No hay fauna conservada.
-- **Hallazgos singulares:** una **arracada de oro** (pendiente) y fragmentos de una placa de oro y plata con filigrana, quizá ocultados a propósito; y cuentas de pasta vítrea.
-- **Población:** no hay ninguna estimación académica publicada. La prensa da unas 100 personas. El castro vecino de Alto do Castro (Cuntis) se estima en "no más de 60 ó 70" (Parcero 2000). Esta ficha propone unas **40 personas hacia el 300 a. C.** y hasta unas 80–100 en el apogeo.
-- **Consecuencia clave para el juego:** hacia el 300 a. C., Castrolandín sería un castro **joven, de cabañas de madera y barro**, no el poblado de piedra que se visita hoy (ver *Implicaciones*, §1).
+- Castrolandín es un **castro pequeño del interior** de las Rías Baixas, en un cerro de unos 230–250 m de altitud, a menos de 1 km al este-nordeste de la villa termal de **Cuntis**, en la **cuenca del Umia** (su afluente el río Gallo atraviesa la villa) [SIN VERIFICAR la posición exacta; ver la tabla].
+- Se excava desde **2004** con el Laboratorio de Patrimonio del CSIC y la USC (Felipe Criado, Xurxo Ayán, Carlos Otero y Alfredo González Ruibal, entre otros) *(registro)* y lo gestiona la **Fundación Terra Termarum** *(divulgativa)*. Hay 18 estructuras documentadas, 10 visibles [SIN VERIFICAR].
+- **Cronología en revisión.**
+  - Lo único leído (Parcero-Oubiña et al. 2009: 100, con información de los excavadores) dice que la **mayor parte de las estructuras excavadas** es de entre **inicios del s. I a. C. y finales del s. I d. C.**, y que hubo **al menos una fase anterior, "probablemente del siglo II ane"**, con un **fondo de cabaña de materiales perecederos** y una **pequeña construcción oval de piedra** [CONSENSO en lo publicado].
+  - Desde c. 2015, el resumen de un póster firmado por un codirector de las excavaciones y la web de la Deputación hablan de una **fundación en el s. IV a. C.** con cabañas de materiales perecederos. No hemos encontrado en qué se basa [SIN VERIFICAR].
+  - Fuera de la muralla también hubo ocupación [SIN VERIFICAR].
+- **Defensas:** recinto oval con muralla de piedra sobre un gran parapeto de tierra y fosos. Según la divulgación, el parapeto mide unos 5 m y hay dos fosos; no hay medidas académicas comprobadas [SIN VERIFICAR].
+- **Casas:**
+  - Publicado *(leído)*: una "cabaña de planta rectangular" o "construcción rectangular" en el sector 2 (Parcero-Oubiña et al. 2009: 97 y 100) [CONSENSO].
+  - Solo en divulgación o resúmenes [SIN VERIFICAR]: cabañas circulares y ovaladas, una casa con gran vestíbulo (atrio) de fecha desconocida, una unidad doméstica con patio, un área artesanal con indicios de metalurgia y, según la Deputación, un edificio rectangular "de patrón plenamente romano". Fuera de la muralla, una casa de unos 6 m de diámetro con un hogar monumental.
+- **Economía conocida por resúmenes** [SIN VERIFICAR]: trigo, cebada, mijo, panizo y haba (resumen de un póster, sin cantidades ni fase); leña sobre todo de roble; trabajo de la madera (carpintería); según la divulgación, algo de metalurgia y tejido. No hay fauna conservada.
+- **Hallazgos singulares** [CONSENSO] *(leído)*: una **arracada de oro** (pendiente) y fragmentos de una placa de oro y plata con filigrana, enterrados a propósito según los excavadores; y cuentas de pasta vítrea.
+- **Población:** no hemos encontrado ninguna estimación académica publicada. La prensa da unas 100 personas. El castro vecino de Alto do Castro (Cuntis) se estima en "no más de 60 ó 70" (Parcero 2000). Esta ficha propone **unas 40 personas hacia el 300 a. C., si el castro ya existía**, y unas 80 en el apogeo, con debilidades que se explican en §6 [RECONSTRUCCIÓN].
+- **Consecuencia clave para el juego:** no sabemos qué había en el 300 a. C. No hay ninguna estructura publicada anterior al s. II a. C. Con la cronología leída, el castro **podría no existir todavía**; si se confirma la fundación en el s. IV a. C., sería un castro **joven, de cabañas de madera y barro**. En ningún caso sería el poblado de piedra que se visita hoy (ver *Implicaciones*, §1).
 
 ## Parámetros para la simulación y el mapa
 
@@ -37,36 +44,37 @@
 | Río más cercano | río Gallo, afluente del Umia (unos 15 km de curso); el Umia atraviesa el municipio | — | [CONSENSO] (hidrografía) | Wikipedia, "Río Umia"; Xunta, notas sobre la restauración fluvial del Gallo *(resumen)*. |
 | Distancia al agua permanente | por medir | probablemente < 1 km | [SIN VERIFICAR] | Medir en el MDT con la red hidrográfica. |
 | Planta del recinto | oval o elíptica | — | [SIN VERIFICAR] | Deputación de Pontevedra (Trazas) y guías *(divulgativas)*. |
-| Superficie de la croa (recinto amurallado) | por medir; probablemente 0,1–0,5 ha | 0,1–1 ha | [SIN VERIFICAR] | "Algo más de 1000 m²" excavados y musealizados; una guía llama "planta oval de 1000 m²" a todo el recinto *(divulgativas, contradictorias)*. Los castros pequeños de la zona no superan 1 ha de superficie útil (Parcero 2000: 84, para los del Hierro I) *(leído)*. |
+| Superficie de la croa (recinto amurallado) | por medir; probablemente 0,1–0,5 ha | 0,1–1 ha | [SIN VERIFICAR] | "Algo más de 1000 m²" excavados y musealizados; una guía llama "planta oval de 1000 m²" a todo el recinto *(divulgativas, contradictorias)*. No se usa como analogía el tamaño de los castros del Hierro I del Lérez (ninguno pasa de 1 ha), porque Parcero (2000: 84) indica que los del Hierro II son, de media, mayores *(leído)*. |
 | Superficie intervenida en excavación | 4800 m² en cuatro campañas (2039 unidades estratigráficas) | — | [SIN VERIFICAR] | Turismo Rías Baixas *(divulgativa)*. |
-| Extensión con la ocupación extramuros | 2–3 veces la de la croa | — | [DEBATIDO] / [SIN VERIFICAR] | "Quizá el doble" (Trazas); "hasta tres veces más extenso" (Pontevedra Viva) *(divulgativas)*. |
+| Extensión con la ocupación extramuros | 2–3 veces la de la croa | — | [SIN VERIFICAR] | "Quizá el doble" (Trazas); "hasta tres veces más extenso" (Pontevedra Viva) *(divulgativas)*. Nota: la discrepancia es entre fuentes divulgativas. |
 | Defensas | una muralla de piedra sobre un parapeto de tierra y dos fosos | 1–2 fosos | [SIN VERIFICAR] | Trazas: "dos fosos con posible sección en V y un imponente parapeto de tierra"; muralla en todo el perímetro *(divulgativa)*. |
 | Altura del parapeto de tierra | 5 m | 3–5 m | [SIN VERIFICAR] | Guías: "muro de tierra de unos 5 metros con la muralla de piedra encima" *(divulgativa)*. |
 | Sección y medidas de los fosos | en V; medidas por medir | — | [SIN VERIFICAR] | Trazas *(divulgativa)*. Analogía medida: en Punta dos Prados, un foso en U de 5 m de boca y unos 2 m de profundidad (Parcero-Oubiña et al. 2009: 87) *(leído)*. |
 | Perímetro de la muralla | por medir | — | [SIN VERIFICAR] | LiDAR del PNOA o el levantamiento 3D del convenio Deputación–CSIC de 2020 (ver §2). |
 | Accesos | una puerta; un camino moderno corta las defensas por el sur | — | [SIN VERIFICAR] | Guías y Trazas *(divulgativas)*. Una guía habla de entrada escalonada con dos torreones; no se ha confirmado. |
-| Terreno al alcance de 15 min a pie | 0,5–0,9 km² | — | [RECONSTRUCCIÓN] | Analogía con dos castros del valle del Lérez, al sur de Cuntis: Penalba 0,51 km² y Praderrei 0,92 km² (Parcero 2000: 80) *(leído)*. |
-| Terreno al alcance de 45 min a pie | 9–11 km² | — | [RECONSTRUCCIÓN] | Mismos castros: 9,3 y 10,93 km² (Parcero 2000: 80) *(leído)*. |
+| Terreno al alcance de 15 min a pie | ≈ 0,9 km² | por medir en el MDT | [RECONSTRUCCIÓN] | Analogía con **Praderrei**, castro del Hierro II del valle del Lérez, al sur de Cuntis: 0,92 km² (Parcero 2000: 80) *(leído)*. No se usa Penalba (0,51 km²), que es del Hierro I. |
+| Terreno al alcance de 45 min a pie | ≈ 11 km² | por medir en el MDT | [RECONSTRUCCIÓN] | Praderrei: 10,93 km² (Parcero 2000: 80) *(leído)*. |
 
 ### Comunidad, casas y economía
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Fundación | s. IV a. C. | s. IV–II a. C. | [DEBATIDO] | s. IV a. C.: Martín-Seijo, Otero y Abad-Vidal (2015) *(resumen)* y Trazas *(divulgativa)*. Ss. II a. C.–I d. C.: Martín Seijo (2008) *(resumen)*. Fase anterior al s. I a. C. "probablemente del siglo II ane" (Parcero-Oubiña et al. 2009: 100) *(leído)*. |
-| Casas de piedra (las visibles hoy) | ss. II–I a. C. | — | [CONSENSO] en lo general | Parcero-Oubiña et al. 2009: 100 *(leído)*; Trazas *(divulgativa)*. |
+| Fundación | desconocida | s. IV–II a. C. | [SIN VERIFICAR] | Lo leído no la fija: hubo "al menos una fase anterior (probablemente del siglo II ane)" a la ocupación principal (Parcero-Oubiña et al. 2009: 100) *(leído)*. El s. IV a. C. solo aparece en el resumen de un póster (Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)* y en Trazas *(divulgativa)*, sin base publicada localizada. Ver §3.2. |
+| Fase más antigua publicada | "probablemente del siglo II ane": un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra, bajo la construcción rectangular | — | [CONSENSO] las estructuras; la fecha, "probablemente" según los autores | Parcero-Oubiña et al. 2009: 100, con información de los excavadores *(leído)*. Es la única prueba leída de cabañas de materiales perecederos, y es del s. II a. C., no del IV. |
 | Ocupación principal | inicios del s. I a. C. – finales del s. I d. C. | — | [CONSENSO] | "La mayor parte de las estructuras excavadas" (Parcero-Oubiña et al. 2009: 100, con información de los excavadores) *(leído)*. |
-| Abandono | s. I d. C. | finales del s. I – s. II d. C. | [DEBATIDO] | Finales del s. I d. C. (Martín Seijo 2008; Parcero-Oubiña et al. 2009); "ata finais do I-II d. C." (guía, *divulgativa*). |
+| Casas de piedra visibles hoy | ss. II–I a. C. según Trazas | — | [SIN VERIFICAR] | Trazas *(divulgativa)*. Lo leído no fecha cada casa: solo dice que la mayor parte de lo excavado es de los ss. I a. C.–I d. C. |
+| Fin de la ocupación | finales del s. I d. C. | finales del s. I – s. II d. C. | [SIN VERIFICAR] | Fin de la ocupación principal a finales del s. I d. C. (Parcero-Oubiña et al. 2009: 100 *(leído)*; Martín Seijo 2008 *(resumen)*). Una guía la alarga "ata finais do I-II d. C." *(divulgativa)*. Nota: ninguna fuente leída describe el abandono en sí. |
 | Estructuras documentadas | 18 (10 visibles en tres sectores) | — | [SIN VERIFICAR] | Trazas *(divulgativa)*. No todas son viviendas ni coetáneas. |
-| Viviendas en la croa en la fase final | unas 10 | 8–12 | [SIN VERIFICAR] | "Una decena de viviendas" (guías, *divulgativas*). |
-| Viviendas hacia el 300 a. C. | 8 cabañas de materiales perecederos | 4–10 | [RECONSTRUCCIÓN] | Fase I con agujeros de poste, fosas y zanjas (Trazas, *divulgativa*); número estimado como algo menos que en la fase final. |
+| Viviendas en la croa en la fase final | unas 10 | 8–12 | [SIN VERIFICAR] | "Una decena de viviendas" (guías, *divulgativas*). No se sabe si cuentan casas o construcciones de todo tipo. |
+| Cabañas hacia el 300 a. C. (si el castro existía) | 8, de materiales perecederos | 4–10 | [RECONSTRUCCIÓN] débil | Se parte de la "decena" de la fila anterior, que está sin verificar, y se resta algo por ser una fase temprana. Fase de agujeros de poste, fosas y zanjas según Trazas *(divulgativa)*. Si la fundación es del s. II a. C., no habría ninguna. |
+| Unidades domésticas hacia el 300 a. C. | 8 | 5–12 | [RECONSTRUCCIÓN] | **Supuesto:** una unidad por cabaña. Podrían ser menos: en fases avanzadas una unidad reúne varias construcciones (la unidad D–F tiene dos edificios, según un resumen; la biblia da 3 construcciones por unidad en la fase final del sur, `../04-hierro-castreno/sociedad-y-demografia.md`). Para fases tempranas no hay datos. |
 | Diámetro interior de la vivienda | 5 m | 4–6 m (6 m la casa extramuros) | [RECONSTRUCCIÓN] | Casa extramuros de "unos seis metros de diámetro con un lar monumental" (Carlos Otero en prensa, *divulgativa*); valor general de la biblia (`../04-hierro-castreno/arquitectura-y-yacimientos.md`). Las medidas de las casas de la croa no se han podido leer. |
-| Población hacia el 300 a. C. | 40 | 25–60 | [RECONSTRUCCIÓN] | 8 casas × 5 personas (`../04-hierro-castreno/sociedad-y-demografia.md`). |
-| Población en el apogeo (s. I a. C. – s. I d. C.) | 80 | 50–100 (hasta unos 150 si se confirma una ocupación extramuros amplia) | [RECONSTRUCCIÓN] | Unas 100 personas (prensa, 2024) y unas 50 (un listado web) *(divulgativas)*; analogía académica: Alto do Castro (Cuntis), "tal vez no más de 60 ó 70 individuos" (Parcero 2000: 92) *(leído)*. |
-| Unidades domésticas hacia el 300 a. C. | 8 | 5–12 | [RECONSTRUCCIÓN] | Ver la fila anterior. |
-| Cultivos documentados | trigo (*Triticum* sp.), cebada (*Hordeum vulgare*), mijo (*Panicum miliaceum*), panizo (*Setaria italica*) y haba (*Vicia faba*) | — | [CONSENSO] | Martín-Seijo, Otero Vilariño y Abad-Vidal (2015) *(resumen)*. Sin cantidades ni fechas por fase. |
-| Leña | roble caducifolio dominante (≈ 81 % de 47 carbones); además leguminosas leñosas (xestas y toxos), avellano, aliso, rosáceas (Maloideae) y fresno | — | [CONSENSO] en el predominio del roble; porcentajes de una muestra pequeña | Martín Seijo (2008): 5 muestras, 47 fragmentos, 6 taxones *(resumen y extractos)*. Ni castaño ni nogal entre los taxones. |
-| Ganado y caza | sin datos del yacimiento | — | laguna | Suelos ácidos; no se ha encontrado estudio de fauna. Usar la biblia (`../04-hierro-castreno/economia-dieta-y-calendario.md`). |
-| Molino | de vaivén (barquiforme) hacia el 300 a. C.; el rotatorio, posible en la fase final | — | [RECONSTRUCCIÓN] | No se han encontrado molinos publicados de Castrolandín; ver la biblia (molino rotatorio raro antes de los ss. I a. C.–I d. C.). |
+| Población hacia el 300 a. C. (si el castro existía) | 40 | 25–60 | [RECONSTRUCCIÓN] | Unidades domésticas de la fila anterior × 5 personas por unidad (`../04-hierro-castreno/sociedad-y-demografia.md`). Hereda las debilidades explicadas en §6. Nada documentado para esa fecha. |
+| Población en el apogeo (s. I a. C. – s. I d. C.) | 80 | 50–100 (hasta unos 150 si se confirma una ocupación extramuros amplia) | [RECONSTRUCCIÓN] | Unas 100 personas (prensa, 2024) y unas 50 (un listado web) *(divulgativas)*; analogía académica: Alto do Castro (Cuntis), "tal vez no más de 60 ó 70 individuos" (Parcero 2000: 92) *(leído)*. **Puede estar inflada** (§6). |
+| Cultivos | trigo (*Triticum* sp.), cebada (*Hordeum vulgare*), mijo (*Panicum miliaceum*), panizo (*Setaria italica*) y haba (*Vicia faba*) | — | [SIN VERIFICAR] en el yacimiento; [RECONSTRUCCIÓN] para el 300 a. C. | Solo el resumen de un póster (Martín-Seijo, Otero Vilariño y Abad-Vidal 2015) *(resumen)*, sin cantidades ni fase. Apoyo regional del haba en el Hierro II: habas y guisantes en los contenedores de As Laias, ss. IV–III a. C. (Álvarez González et al. 2020: 128–132, citado en `../04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`). Fuera de `data/` hasta leer el póster o la tesis de Martín Seijo. |
+| Leña | roble caducifolio dominante (≈ 81 % de 47 carbones); además leguminosas leñosas (xestas y toxos), avellano, aliso, rosáceas (Maloideae) y fresno | — | [SIN VERIFICAR] (muestra pequeña) | Martín Seijo (2008): 5 muestras, 47 fragmentos, 6 taxones *(resumen y extractos)*. Ni castaño ni nogal entre los taxones. |
+| Ganado y caza | sin datos del yacimiento | — | laguna | Suelos ácidos. Nota: no hemos encontrado estudio de fauna. Usar la biblia (`../04-hierro-castreno/economia-dieta-y-calendario.md`). |
+| Molino | de vaivén (barquiforme) hacia el 300 a. C.; el rotatorio, posible en la fase final | — | [RECONSTRUCCIÓN] | Nota: no hemos encontrado molinos publicados de Castrolandín. Ver la biblia (molino rotatorio raro antes de los ss. I a. C.–I d. C.). |
 
 ## 1. Situación y entorno
 
@@ -80,27 +88,27 @@
 
 - **[CONSENSO]** El **Umia** (67,4 km) nace en Forcarei y pasa por A Estrada, **Cuntis**, Moraña y Caldas de Reis hasta la ría de Arousa (Wikipedia, "Río Umia"). Su afluente el **río Gallo** atraviesa el municipio de Cuntis (unos 15 km de curso) y desemboca en el Umia entre Cuntis y Moraña (Xunta, notas de prensa sobre la restauración fluvial; webs locales) *(resumen)*.
 - **[SIN VERIFICAR]** Distancia del castro al Gallo o a un arroyo permanente: no publicada; se medirá en el MDT.
-- **[CONSENSO]** Cuntis es una **villa termal** de importancia en época romana, con pozos de captación en el centro del pueblo (A Burga) donde en 1908 aparecieron monedas romanas, una llave y un cuchillo (González Soutelo y Méndez Fernández 2023) *(resumen)*. **[RECONSTRUCCIÓN]** Para el 300 a. C. no hay ninguna prueba de culto ni de uso de los manantiales. Si el juego los incluye como lugar del paisaje, debe marcarse como hipótesis.
+- **[SIN VERIFICAR]** Cuntis es una **villa termal** con uso en época romana: en los pozos de captación del centro del pueblo (A Burga) aparecieron en 1908 monedas romanas, una llave y un cuchillo (González Soutelo y Méndez Fernández 2023) *(resumen)*. **[RECONSTRUCCIÓN]** Para el 300 a. C. no hay ninguna prueba de culto ni de uso de los manantiales. Si el juego los incluye como lugar del paisaje, debe marcarse como hipótesis.
 
 ### 1.3 Geología y suelos
 
-- **[RECONSTRUCCIÓN]** Cuntis está en el dominio de **granitos y rocas metamórficas** del oeste de Galicia (`../zonas-y-geologia.md`). Lo más probable es que murallas y casas sean de **mampostería de granito local**, pero no se ha encontrado una descripción publicada del aparejo ni de la roca del cerro.
-- **[SIN VERIFICAR]** El plutón de **Caldas de Reis**, a unos 8 km, es un granito biotítico postcinemático (guías geológicas regionales; monografía de Cuesta 1991, no leída). No se sabe si el cerro de Castrolandín está sobre ese granito o sobre otro. Comprobarlo en la hoja MAGNA 1:50.000 que cubre Cuntis: la 121 (A Estrada) cubre las tierras al norte y la 153 (Cerdedo) incluye parte de la cuenca del Umia, pero falta confirmar cuál corresponde.
+- **[SIN VERIFICAR]** Cuntis está en el dominio de **granitos y rocas metamórficas** del oeste de Galicia (`../zonas-y-geologia.md`). La piedra de murallas y casas puede ser **granito, gneis o esquisto** local: no hemos encontrado una descripción publicada del aparejo ni de la roca del cerro, y falta consultar la hoja MAGNA.
+- **[SIN VERIFICAR]** El plutón de **Caldas de Reis**, a unos 8 km, es un granito biotítico postcinemático (guías geológicas regionales; monografía de Cuesta 1991, no leída). No se sabe si el cerro de Castrolandín está sobre ese granito o sobre otra roca. Comprobarlo en la hoja MAGNA 1:50.000 que cubre Cuntis: la 121 (A Estrada) cubre las tierras al norte y la 153 (Cerdedo) incluye parte de la cuenca del Umia, pero falta confirmar cuál corresponde.
 - **[CONSENSO]** Los suelos de la zona son **ácidos**, lo que explica que no se conserven huesos (`../zonas-y-geologia.md`).
 - **[RECONSTRUCCIÓN]** Analogía del uso del suelo: en el valle del Lérez, a pocos kilómetros, los castros del Hierro II se sitúan en lugares menos dominantes que los del Hierro I, **rodeados de suelos profundos, fértiles y bien regados** para un cultivo intensivo con rotaciones cortas, y a veces con **terrazas** alrededor (Parcero 2000: 83–84 y 87–88) *(leído)*. Es el modelo que mejor encaja con un castro de ladera baja junto a un valle como el de Cuntis.
 
 ### 1.4 Vegetación (lo que dicen los carbones)
 
-- **[CONSENSO]** En el carbón predomina el **roble caducifolio**; le siguen las **leguminosas leñosas** (Fabaceae: xestas y toxos), el **avellano**, el **aliso**, las **rosáceas** (Maloideae: espinos, serbales, manzanos o perales silvestres) y el **fresno** (Martín Seijo 2008; Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)*.
+- **[SIN VERIFICAR]** En el carbón predomina el **roble caducifolio**; le siguen las **leguminosas leñosas** (Fabaceae: xestas y toxos), el **avellano**, el **aliso**, las **rosáceas** (Maloideae: espinos, serbales, manzanos o perales silvestres) y el **fresno** (Martín Seijo 2008; Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)*.
 - **[RECONSTRUCCIÓN]** Encaja con un paisaje de **robledal** aclarado por el cultivo y el pastoreo, con **matorral** de xestas y toxos y **bosque de ribera** (aliso, fresno) en el río.
-- **[CONSENSO]** Ni el **castaño** ni el **nogal** figuran entre los seis taxones identificados en el estudio de 2008 (5 muestras). El artículo los cita solo en relación con datos paleobotánicos regionales hacia el cambio de era *(extracto)*. Falta comprobar si aparecen en el análisis de 2015. Este dato apoya la decisión de la biblia de dejar el castaño fuera hasta verificarlo.
+- **[SIN VERIFICAR]** Ni el **castaño** ni el **nogal** figuran entre los seis taxones identificados en el estudio de 2008 (5 muestras). El artículo los cita solo en relación con datos paleobotánicos regionales hacia el cambio de era *(extracto)*. Falta comprobar si aparecen en el análisis de 2015. De confirmarse, apoyaría la decisión de la biblia de dejar el castaño fuera hasta verificarlo.
 
 ### 1.5 Vecinos posibles para la simulación
 
 | Yacimiento | Situación respecto a Castrolandín | Cronología | ¿Activo hacia el 300 a. C.? | Certeza | Fuente |
 |---|---|---|---|---|---|
 | **Alto do Castro** (Cuntis, junto a la aldea de Laxos) | Mismo municipio; distancia por medir | Tres fases fechadas por C-14: antes del s. V a. C.; ss. IV–II a. C.; de entonces al cambio de era. Hacia el s. V a. C., abandono temporal y "refundación": se levanta un parapeto nuevo del doble de alto y ancho y se añade un foso | **Sí** (fase 2) | [CONSENSO] | Parcero 2000: 91–92 *(leído)*; Cobas Fernández y Parcero-Oubiña 2006 *(registro)* |
-| **Castrovite** (Castro de Santa Mariña, Orazo, A Estrada) | Municipio limítrofe; unos 400 m de altitud *(divulgativa)*; distancia por medir | Ocupación en Hierro I, Hierro II y época galaico-romana (Parcero 2000, tabla I, a partir de Carballo 1998); ss. VIII–I a. C. según la web municipal | **Sí** | [CONSENSO] la ocupación; resto [SIN VERIFICAR] | Parcero 2000: 90 *(leído)*; Concello da Estrada *(divulgativa)*: unos 40 kg de cereal carbonizado (mijo, trigo, cebada y avena) en tres incendios accidentales de siglos distintos |
+| **Castrovite** (Castro de Santa Mariña, Orazo, A Estrada) | Municipio limítrofe; unos 400 m de altitud *(divulgativa)*; distancia por medir | Ocupación en Hierro I, Hierro II y época indígeno-romana (Parcero 2000, tabla I, a partir de Carballo 1998); ss. VIII–I a. C. según la web municipal | **Sí** | [CONSENSO] la ocupación; resto [SIN VERIFICAR] | Parcero 2000: 90 *(leído)*; Concello da Estrada *(divulgativa)*: unos 40 kg de cereal carbonizado (mijo, trigo, cebada y avena) en tres incendios accidentales de siglos distintos |
 | **Coto dos Mouros** (Moraña) | Municipio limítrofe por el sur | Solo indicios de Hierro I | Probablemente no [RECONSTRUCCIÓN] | [CONSENSO] (indicios) | Parcero 2000: 90 *(leído)* |
 | **Penalba** (Campo Lameiro) | Municipio limítrofe por el sur | Hierro I con fechas de C-14 (ver la advertencia sobre sus fechas en `../03-bronce.md` §5.2) | Probablemente no [RECONSTRUCCIÓN] | [CONSENSO] | Parcero 2000: 85 y 90 *(leído)* |
 | Petroglifos de **Cequeril** (Cuntis) | Mismo municipio | Calcolítico–Bronce, con algunos grabados medievales | Paisaje antiguo, ya visible | [SIN VERIFICAR] | Webs turísticas *(divulgativas)* |
@@ -109,28 +117,30 @@
 - **[RECONSTRUCCIÓN]** Hacia el 300 a. C., los vecinos documentados y activos son **Alto do Castro** y **Castrovite**. El resto de castros cercanos está sin estudiar o sin fechar. Para completar la red de vecinos simplificados (ADR 0008, §1, pregunta 3) hacen falta el inventario de yacimientos de la Xunta y el MDT, y los que no tengan fecha se marcarán como reconstrucción.
 - **[RECONSTRUCCIÓN]** Densidad esperable de vecinos, por analogía:
   - Parcero (2000: 76 y 84) estudia 22 castros en unos 200 km² del valle del Lérez, al sur de Cuntis; 15 de ellos responden al modelo del Hierro II *(leído)*.
-  - Cálculo propio: un castro del Hierro II cada 13 km², con una separación media de unos 3–4 km.
-  - Cabe esperar varios castros coetáneos a menos de 5 km de Castrolandín.
+  - Cálculo propio: un castro del Hierro II cada 13 km² (200 / 15), con una separación media de unos 3–4 km. **Supone que los 15 fueran coetáneos**, algo que no podemos comprobar; si no lo eran, la densidad en un momento dado sería menor.
+  - Cabe esperar algún castro coetáneo a menos de 5 km de Castrolandín.
 - **[SIN VERIFICAR]** No se sabe a qué pueblo (*populus*) pertenecía. Ver `../pueblos-y-onomastica.md`, donde la relación de los *Cileni* con Caldas de Reis está sin verificar.
 
 ## 2. Historia de la investigación
 
-| Año | Qué se hizo | Fuente | Certeza |
-|---|---|---|---|
-| 2000–2001 | Nace la Fundación Terra Termarum a partir de la asociación Amigos dos Castros, que recibe los terrenos. Tala del arbolado que ocultaba el castro. Recuperación de la fiesta de San Xoán en el castro | Trazas; prensa *(divulgativas)*; Ayán et al. (2011, borrador) *(resumen)* | [SIN VERIFICAR] (año exacto: 2000 o 2001) |
-| 2002–2003 | Propuesta de recuperación y puesta en valor: Ayán Vila (coord.), *Pasado e futuro de Castrolandín (Cuntis)*, TAPA 29 | Dialnet (2002, pp. 1–191) *(registro)*; Parcero-Oubiña et al. 2009 lo cita como 2003 *(leído)* | [CONSENSO] la obra; [DEBATIDO] el año |
-| 2004 | Primera campaña de sondeos (Ayán, Otero y González Ruibal) | *El Museo de Pontevedra* 61 (2007): 11–62 *(registro)* | [CONSENSO] |
-| 2004–2008 | Sondeos dentro del recinto: estructuras de habitación y almacenaje, organización interna y cronología | *El Museo de Pontevedra* 60 (2006): 11–82, informe valorativo dirigido por F. Criado Boado y X. M. Ayán Vila *(registro)*; Trazas *(divulgativa)* | [CONSENSO] |
-| 2005 | Hallazgo de la arracada de oro en el sector 2 (UE 112) | Parcero-Oubiña et al. 2009: 97 *(leído)* | [CONSENSO] |
-| 2007 | Publicación de las cuentas de pasta vítrea (Porto Tenreiro, *CROA* 17: 54–65) y del proyecto de gestión (Otero y Porto, IV Congreso de Musealización de Xacementos) | Dialnet *(registro)* | [CONSENSO] |
-| 2008 | Estudio de los carbones (Martín Seijo, *Estudos do Quaternário* 5: 87–98) | *(resumen)* | [CONSENSO] |
-| 2009 | Sondeo a unos 20 m de la puerta, en fuerte pendiente: **primera prueba de ocupación fuera de la croa** | Trazas *(divulgativa)* | [SIN VERIFICAR] |
-| 2011–2012 | Tesis doctoral de X. M. Ayán Vila, *Casa, familia y comunidad en la Edad del Hierro del NW* (USC), basada en parte en Castrolandín | Dialnet *(registro)* | [CONSENSO] la tesis; contenido no leído |
-| 2015 | Análisis espacial de carbones y semillas (póster en la reunión de la EAA, Glasgow) | academia.edu *(resumen)* | [CONSENSO] |
-| 2016 | Reconstrucción virtual de una unidad doméstica (empresa Parpatrimonio) | Web de la empresa *(divulgativa)* | [SIN VERIFICAR] |
-| 2020 | Convenio Deputación de Pontevedra–CSIC: levantamiento topográfico en 3D o por fotogrametría y pequeñas catas para caracterizar la estratigrafía | BOE-A-2020-14534 *(extracto)* | [SIN VERIFICAR] |
-| 2021 | Ampliación del sondeo de 2009: **segundo recinto habitado extramuros**, con dos viviendas | Trazas; prensa *(divulgativas)* | [SIN VERIFICAR] |
-| 2023 | Nueva campaña, financiada por la Deputación y promovida por el Concello: confirma actividad fuera de la muralla y quizá conexión con la aldea actual | *Diario de Pontevedra*, 21-6-2023 *(divulgativa)* | [SIN VERIFICAR] |
+Esta tabla recoge la historia de los trabajos, no datos históricos, así que no lleva etiquetas de certeza salvo [SIN VERIFICAR] para lo que solo consta en fuentes divulgativas.
+
+| Año | Qué se hizo | Fuente y comprobación |
+|---|---|---|
+| 2000–2001 | Nace la Fundación Terra Termarum a partir de la asociación Amigos dos Castros, que recibe los terrenos. Tala del arbolado que ocultaba el castro. Recuperación de la fiesta de San Xoán en el castro | Trazas; prensa *(divulgativas)*; Ayán et al. (2011, borrador) *(resumen)*. [SIN VERIFICAR] (año exacto: 2000 o 2001) |
+| 2002–2003 | Propuesta de recuperación y puesta en valor: Ayán Vila (coord.), *Pasado e futuro de Castrolandín (Cuntis)*, TAPA 29 | Dialnet *(registro)*. Nota: Dialnet la fecha en 2002 (pp. 1–191) y Parcero-Oubiña et al. 2009 la cita como 2003 *(leído)* |
+| 2004 | Primera campaña de sondeos (Ayán, Otero y González Ruibal) | *El Museo de Pontevedra* 61 (2007): 11–62 *(registro)* |
+| 2004–2008 | Campañas de sondeos dentro del recinto: estructuras de habitación y almacenaje, organización interna y cronología | El intervalo 2004–2008 solo lo da Trazas *(divulgativa)* [SIN VERIFICAR]. Las publicaciones localizadas cubren la campaña de 2004 (*El Museo de Pontevedra* 61, 2007) y un informe valorativo dirigido por F. Criado Boado y X. M. Ayán Vila (*El Museo de Pontevedra* 60, 2006: 11–82) *(registros)*, que no puede recoger los trabajos posteriores a su publicación. Hubo campaña en 2005 (Parcero-Oubiña et al. 2009: 97) *(leído)* |
+| 2005 | Hallazgo de la arracada de oro en el sector 2 (UE 112) | Parcero-Oubiña et al. 2009: 97 *(leído)* |
+| 2007 | Publicación de las cuentas de pasta vítrea (Porto Tenreiro, *CROA* 17: 54–65) y del proyecto de gestión (Otero y Porto, IV Congreso de Musealización de Xacementos) | Dialnet *(registro)* |
+| 2008 | Estudio de los carbones (Martín Seijo, *Estudos do Quaternário* 5: 87–98) | *(resumen)* |
+| 2009 | Sondeo a unos 20 m de la puerta, en fuerte pendiente: **primera prueba de ocupación fuera de la croa** | Trazas *(divulgativa)*. [SIN VERIFICAR] |
+| 2011–2012 | Tesis doctoral de X. M. Ayán Vila, *Casa, familia y comunidad en la Edad del Hierro del NW* (USC), basada en parte en Castrolandín | Dialnet *(registro)*; contenido no leído |
+| 2015 | Análisis espacial de carbones y semillas (póster en la reunión de la EAA, Glasgow) | academia.edu *(resumen)* |
+| 2016 | Reconstrucción virtual de una unidad doméstica (empresa Parpatrimonio) | Web de la empresa *(divulgativa)*. [SIN VERIFICAR] |
+| 2020 | Convenio Deputación de Pontevedra–CSIC: levantamiento topográfico en 3D o por fotogrametría y pequeñas catas para caracterizar la estratigrafía | BOE-A-2020-14534 *(extracto)*. [SIN VERIFICAR] si se llegó a ejecutar |
+| 2021 | Ampliación del sondeo de 2009: **segundo recinto habitado extramuros**, con dos viviendas | Trazas; prensa *(divulgativas)*. [SIN VERIFICAR] |
+| 2023 | Nueva campaña, financiada por la Deputación y promovida por el Concello: confirma actividad fuera de la muralla y quizá conexión con la aldea actual | *Diario de Pontevedra*, 21-6-2023 *(divulgativa)*. [SIN VERIFICAR] |
 
 ## 3. Cronología y fases
 
@@ -139,28 +149,34 @@
 | Fase | Fechas | Qué se documenta | Fuente | Certeza |
 |---|---|---|---|---|
 | Antes del castro | Bronce | Petroglifos en el entorno (Cequeril). Una guía habla de grabados en rocas del propio castro y otra de un origen "posiblemente" en el s. IX a. C. | *(divulgativas)* | [SIN VERIFICAR] |
-| **I** | Desde el s. IV a. C. | Agujeros de poste, fosas y zanjas de estructuras perecederas; una cabaña circular de materiales perecederos bajo las de piedra | Trazas *(divulgativa)*; ocupación desde el s. IV a. C. también en Martín-Seijo et al. 2015 *(resumen)* | [DEBATIDO] (ver 3.2) |
-| **II** | ss. II–I a. C. | Las cabañas se hacen de piedra, sobre todo circulares, también ovaladas. Bajo el edificio rectangular quedan un **fondo de cabaña de materiales perecederos** y una **pequeña construcción oval de piedra** de una fase anterior, "probablemente del siglo II ane" | Parcero-Oubiña et al. 2009: 100 *(leído)*; Trazas *(divulgativa)* | [CONSENSO] |
-| **III** | Inicios del s. I a. C. – finales del s. I d. C. | La mayor parte de lo excavado. Al final, un **edificio rectangular con tabique central**, el único de esta fase construido "siguiendo un patrón plenamente romano" | Parcero-Oubiña et al. 2009: 100 *(leído)*; Trazas *(divulgativa)* | [CONSENSO]; la fecha exacta del edificio rectangular, [SIN VERIFICAR] |
-| Abandono | s. I d. C. (quizá hasta el II) | Abandono casi total. Según una web turística, quedaría una sola casa, quizá como puesto de control del núcleo romano de Cuntis | *(divulgativa)* | [DEBATIDO] / la hipótesis del puesto, [SIN VERIFICAR] |
+| Fase I según Trazas | Desde el s. IV a. C. | Agujeros de poste, fosas y zanjas de estructuras perecederas; una cabaña circular de materiales perecederos bajo las de piedra | Trazas *(divulgativa)*; ocupación desde el s. IV a. C. también en Martín-Seijo et al. 2015 *(resumen)* | [SIN VERIFICAR] (ver 3.2) |
+| Fase anterior a la principal (publicada) | "Probablemente del siglo II ane" | Bajo la construcción rectangular se conservan un **fondo de cabaña de materiales perecederos** y una **pequeña construcción oval de piedra** | Parcero-Oubiña et al. 2009: 100 y nota 33, con información de los excavadores *(leído)* | [CONSENSO] las estructuras; la fecha, probable según los autores |
+| Ocupación principal (publicada) | Inicios del s. I a. C. – finales del s. I d. C. | "La mayor parte de las estructuras excavadas". Entre las construcciones de la última fase está la "cabaña de planta rectangular" o "construcción rectangular" del sector 2, junto a cuyo muro oeste apareció la arracada | Parcero-Oubiña et al. 2009: 97 y 100 *(leído)* | [CONSENSO] |
+| Casas de piedra y edificio rectangular según Trazas | Ss. II–I a. C. las casas de piedra; el edificio rectangular, al final | Cabañas de piedra, sobre todo circulares, también ovaladas. El edificio rectangular tendría un **tabique central** y sería el único construido "siguiendo un patrón plenamente romano" | Solo Trazas *(divulgativa)*; el artículo de 2009 no dice nada de esto | [SIN VERIFICAR] |
+| Fin de la ocupación | Finales del s. I d. C. (quizá hasta el II) | Abandono casi total. Según una web turística, quedaría una sola casa, quizá como puesto de control del núcleo romano de Cuntis | Parcero-Oubiña et al. 2009: 100 para el final de la ocupación principal *(leído)*; resto *(divulgativa)* | [SIN VERIFICAR] el abandono y la hipótesis del puesto |
 | Extramuros | Sin fechar con precisión | Casa de unos 6 m con hogar monumental, cuya mitad norte fue arrasada; "uso tardío" de la zona; cabañas "con diámetros superiores aos da acrópole" | Prensa, citando a Carlos Otero *(divulgativa)* | [SIN VERIFICAR] |
 
-### 3.2 El debate sobre la fundación
+Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I de Trazas es la misma que el artículo de 2009 fecha probablemente en el s. II a. C.
 
-- **[DEBATIDO]** Hay dos versiones:
-  - **Ss. II a. C.–I d. C.** Es la de las primeras publicaciones: el estudio de carbones (Martín Seijo 2008: "do s. II ANE ata finais do s. I da nosa era") y el artículo sobre la arracada (Parcero-Oubiña et al. 2009, con información de los excavadores).
-  - **Desde el s. IV a. C.** Es la de los trabajos posteriores: el resumen de 2015, firmado entre otros por un codirector de las excavaciones (Carlos Otero), y la web de la Deputación ("parece que se funda Castrolandín hacia el siglo IV a.n.e.").
-- **[SIN VERIFICAR]** No hemos encontrado publicada la base de la fecha del s. IV a. C. (dataciones de C-14 o materiales). La Deputación la formula con prudencia ("parece que…").
-- **[RECONSTRUCCIÓN]** Analogía que la hace verosímil: en **Alto do Castro**, en el mismo municipio, hay una ocupación de los ss. IV–II a. C. fechada por C-14, tras una refundación hacia el s. V a. C. (Parcero 2000: 91) *(leído)*.
+### 3.2 La fecha de fundación
+
+- **[SIN VERIFICAR]** La fecha de fundación no aparece en nada que hayamos leído. Lo que hay, por orden de solidez:
+  - **Leído.** Parcero-Oubiña et al. (2009: 100), con información de los excavadores, dicen que la mayor parte de lo excavado es de inicios del s. I a. C. a finales del s. I d. C. y que el poblado "tuvo al menos una fase anterior (probablemente del siglo II ane)". **No fijan la fundación**: "al menos" deja abierta una ocupación más antigua, pero no la prueba.
+  - **Por resumen.** El estudio de carbones da "do s. II ANE ata finais do s. I da nosa era" (Martín Seijo 2008) *(extracto)*.
+  - **Posterior y sin base localizada.** El resumen de un póster de 2015, firmado entre otros por un codirector de las excavaciones (Carlos Otero), habla de ocupación desde el s. IV a. C., y la Deputación lo formula con prudencia: "parece que se funda Castrolandín hacia el siglo IV a.n.e." *(divulgativa)*.
+- **Lectura del historiador.** No son dos versiones equivalentes. Lo publicado y leído documenta como mínimo una fase del s. II a. C.; el s. IV a. C. es una revisión posterior del propio equipo de la que solo conocemos el enunciado, no las pruebas (¿dataciones de C-14?, ¿materiales?).
+- **[RECONSTRUCCIÓN]** Lo que sí muestra la analogía: en **Alto do Castro**, en el mismo municipio, hay una ocupación de los ss. IV–II a. C. fechada por C-14 (Parcero 2000: 91) *(leído)*. Hubo castros activos en la zona en el s. IV a. C., pero eso no dice nada de la fecha de Castrolandín.
 
 ### 3.3 Qué había hacia el 300 a. C.
 
-- **[RECONSTRUCCIÓN]** Si se acepta la fundación en el s. IV a. C., hacia el 300 a. C. Castrolandín sería un **castro recién fundado o de pocas décadas**, en su **fase I**:
-  - **cabañas de materiales perecederos**: postes, entramado vegetal y barro, quizá con zócalo de piedra;
-  - **fosas y zanjas**;
-  - defensas de **foso y parapeto de tierra**, probablemente menores que las actuales, porque estos sistemas "se vuelven más complejos después del s. IV a. C." (Trazas, *divulgativa*) y porque en Alto do Castro el parapeto se dobló en la fase siguiente (Parcero 2000: 91, *leído*);
-  - **ninguna** de las casas de piedra que se visitan hoy, que son de los ss. II–I a. C.
-- **[RECONSTRUCCIÓN]** Es coherente con la secuencia general de la biblia: en el Hierro I las casas combinan postes, entramado y barro, y la casa de piedra se generaliza en el Hierro II (`../04-hierro-castreno/arquitectura-y-yacimientos.md`, §3.1). En el Noroeste, la transición fue gradual y desigual.
+- **Nota:** no hemos encontrado ninguna estructura publicada de Castrolandín fechada antes del s. II a. C.
+- **[SIN VERIFICAR]** Con la cronología leída (fase más antigua conocida, probablemente del s. II a. C.), en el 300 a. C. el castro **podría no existir todavía**.
+- **[RECONSTRUCCIÓN]** Si se confirma la fundación en el s. IV a. C., hacia el 300 a. C. sería un **castro de pocas décadas**:
+  - **cabañas de materiales perecederos**: postes, entramado vegetal y barro, quizá con zócalo de piedra, como el fondo de cabaña que el artículo de 2009 fecha en el s. II a. C. y la fase I de Trazas;
+  - **fosas y zanjas** (Trazas, *divulgativa*);
+  - **ninguna** de las casas de piedra que se visitan hoy.
+- **[RECONSTRUCCIÓN] débil** Defensas más sencillas que las actuales: su única base es Trazas, que dice que los sistemas defensivos "se vuelven más complejos después del s. IV a. C." *(divulgativa)*. La analogía académica de la zona **no la apoya**: en Alto do Castro, el parapeto del doble de alto y ancho y el foso nuevo son de la fase 2, hacia el s. V a. C., es decir, anteriores al 300 a. C. (Parcero 2000: 91), y los castros del Hierro II del Lérez se rodean "casi siempre íntegramente" de sus defensas (Parcero 2000: 88) *(leído)*.
+- **[SIN VERIFICAR]** **Posible excepción local.** La biblia da como [CONSENSO] que en el Hierro II la casa se construye en piedra (`../04-hierro-castreno/arquitectura-y-yacimientos.md`, §3.1). Una fase de cabañas de materiales perecederos en Castrolandín hacia el 300 a. C. sería, de confirmarse, una excepción local a esa regla. Hoy se apoya solo en una web divulgativa (Trazas) y en un resumen. Esta ficha no modifica §3.1; si las memorias confirmaran esa fase, matizarlo sería una consulta al director.
 
 ## 4. Defensas y recinto
 
@@ -181,72 +197,78 @@
   - **norte**: zona de viviendas, con varias cabañas circulares y ovaladas;
   - **centro**: zona artesanal, con restos de cuatro estructuras, una relacionada con la **metalurgia**;
   - **sur**: un **edificio rectangular** interpretado como almacén.
-- **[DEBATIDO]** La web de la Fundación sitúa en el sector sur una **casa con atrio**, otra circular y una rectangular *(divulgativa)*. Las dos versiones no encajan del todo; hay que leer las memorias.
+- **[SIN VERIFICAR]** La web de la Fundación sitúa en el sector sur una **casa con atrio**, otra circular y una rectangular *(divulgativa)*. Nota: las dos descripciones divulgativas no encajan del todo; hay que leer las memorias.
 - **[CONSENSO]** En el **sector 2** hay una cabaña de planta rectangular. Junto al exterior de su muro oeste apareció la arracada, en un relleno adosado a las construcciones de la última fase (Parcero-Oubiña et al. 2009: 97 y 100) *(leído)*. La planta de su figura 25 muestra un grupo de cabañas circulares al norte del cerro y otro grupo, con estructuras circulares y rectangulares, al sur.
-- **[CONSENSO]** Hay al menos una **unidad doméstica formada por los edificios D y F**, con un **patio** donde se concentran los restos de trabajar la madera. Los cultivos aparecen en zonas de almacenaje **dentro y fuera de los edificios** de dos unidades domésticas, probablemente en dos fases distintas del procesado del grano (Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)*.
+- **[SIN VERIFICAR]** Hay al menos una **unidad doméstica formada por los edificios D y F**, con un **patio** donde se concentran los restos de trabajar la madera. Los cultivos aparecen en zonas de almacenaje **dentro y fuera de los edificios** de dos unidades domésticas, probablemente en dos fases distintas del procesado del grano (Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)*. Fecha de la unidad: desconocida.
 
 ### 5.2 La casa
 
 - **[SIN VERIFICAR]** Según la Deputación *(divulgativa)*, se identifica una vivienda por su **hogar central**, una placa de arcilla rodeada de piedras hincadas, y por un **poste central de madera**.
-- **[SIN VERIFICAR]** Una de las casas tiene un **vestíbulo o atrio** grande. Un blog local la llama "la cabaña con atrio más septentrional de Galicia". Las casas con vestíbulo son típicas del sur castreño en la fase final (`../04-hierro-castreno/arquitectura-y-yacimientos.md`, §3.1), así que su presencia aquí tiene interés, pero hace falta la publicación de los excavadores.
+- **[SIN VERIFICAR]** Una de las casas tiene un **vestíbulo o atrio** grande. Un blog local la llama "la cabaña con atrio más septentrional de Galicia". Las casas con vestíbulo son típicas del sur castreño en la fase final (`../04-hierro-castreno/arquitectura-y-yacimientos.md`, §3.1), así que su presencia aquí tiene interés, pero hace falta la publicación de los excavadores. **Su fecha es desconocida.**
 - **[SIN VERIFICAR]** Fuera de la muralla se excavaron dos viviendas; una mide unos **6 m de diámetro** y tiene un **hogar monumental** en el centro (Carlos Otero, citado en prensa) *(divulgativa)*. Otras cabañas extramuros serían mayores que las de la croa.
-- **[CONSENSO]** Materiales:
+- **[SIN VERIFICAR]** Materiales:
   - **roble** como madera estructural;
   - leguminosas leñosas (xestas, toxos) como leña y, según la síntesis regional, para **entramados o cubiertas**.
 
   Lo afirma Martín-Seijo para la Edad del Hierro del Noroeste en general, no para Castrolandín en concreto *(resumen)*.
 - **[RECONSTRUCCIÓN]** Cubierta: no hay restos publicados. Se usa la reconstrucción de la biblia: **tejado cónico vegetal** (paja de cereal, junco o retama) sobre armazón de madera, con o sin poste central. Nunca colmo de centeno antes de Roma.
-- **[RECONSTRUCCIÓN]** Muros de la fase II: **mampostería de granito local** con barro, sin cal.
+- **[RECONSTRUCCIÓN]** Muros de las casas de piedra: **mampostería de piedra local** (granito, gneis o esquisto, por confirmar en la hoja MAGNA) con barro, sin cal.
 
 ### 5.3 Evolución en el tiempo
 
-**[RECONSTRUCCIÓN]** sobre la secuencia de 3.1:
-1. **Fase I** (desde el s. IV a. C.): cabañas de postes, entramado y barro; fosas.
-2. **Fase II** (ss. II–I a. C.): las cabañas se hacen de piedra, circulares y ovaladas. Aparecen la casa con vestíbulo y las unidades domésticas con patio.
-3. **Fase III** (s. I a. C.–I d. C.): edificio rectangular de patrón romano, ocupación extramuros y abandono progresivo.
+**[RECONSTRUCCIÓN]** sobre la tabla de 3.1, con la certeza de cada paso:
+1. **¿Fase del s. IV a. C.?** Cabañas de postes, entramado y barro; fosas. Solo Trazas y un resumen [SIN VERIFICAR].
+2. **Fase anterior a la principal, probablemente del s. II a. C.** Un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra (leído).
+3. **Ocupación principal, inicios del s. I a. C. – finales del s. I d. C.** La mayor parte de lo excavado, incluida la construcción rectangular del sector 2 (leído). Que ese edificio sea "de patrón romano" y que haya ocupación extramuros en esta fase, [SIN VERIFICAR].
+4. **Sin fecha:** la casa con vestíbulo y la unidad doméstica D–F con patio. No se pueden asignar a ninguna fase hasta leer las memorias.
 
 ## 6. Población
 
-- **[CONSENSO]** No se ha encontrado **ninguna estimación académica** de la población de Castrolandín.
+- **Nota:** no hemos encontrado **ninguna estimación académica** de la población de Castrolandín.
 - **[SIN VERIFICAR]** Cifras divulgativas:
   - "unas 100 personas" (*El Correo Gallego*, 12-10-2024, citando a los responsables) y "capacidad para unas cien personas" (guías);
   - unas **50** según un listado web de castillos.
   - Ninguna explica cómo se calcula.
-- **[CONSENSO]** Analogía académica más cercana: **Alto do Castro**, en el mismo municipio, "muy pequeño, incluso dentro de los parámetros de un castro del Hierro I", con "una comunidad de muy modestas dimensiones, tal vez no más de 60 ó 70 individuos" (Parcero 2000: 92) *(leído)*. El autor no detalla el método.
+- **[RECONSTRUCCIÓN]** Analogía académica más cercana *(leído)*: **Alto do Castro**, en el mismo municipio, "muy pequeño, incluso dentro de los parámetros de un castro del Hierro I", con "una comunidad de muy modestas dimensiones, tal vez no más de 60 ó 70 individuos" (Parcero 2000: 92). Es una estimación del autor, que no detalla el método.
 - **[RECONSTRUCCIÓN]** Propuesta para el juego:
-  - **Hacia el 300 a. C.:** unas 8 cabañas × 5 personas ≈ **40 personas** (25–60).
+  - **Hacia el 300 a. C., si el castro ya existía:** unas 8 cabañas → unas 8 unidades domésticas → × 5 personas ≈ **40 personas** (25–60).
   - **En el apogeo (ss. I a. C.–I d. C.):** unas 10 viviendas en la croa más la ocupación extramuros ≈ **80** (50–100). Si las campañas recientes confirman un poblado extramuros dos o tres veces mayor que la croa, podría llegar a **unas 150**.
   - Las 18 estructuras documentadas **no** equivalen a 18 viviendas a la vez: hay talleres, almacenes y fases distintas.
+- **Debilidades de la propuesta** (explícitas para no tomarla por un dato):
+  1. **Base sin verificar.** Las 8 cabañas del 300 a. C. salen de la "decena de viviendas" de las guías, que está [SIN VERIFICAR] y puede contar construcciones de cualquier tipo.
+  2. **Cabaña no es unidad doméstica.** La unidad D–F tiene dos edificios (resumen) y la biblia da 3 construcciones por unidad en la fase final del sur (`../04-hierro-castreno/sociedad-y-demografia.md`). Si las 10 "viviendas" de la croa forman 4–5 unidades, la croa sola daría unas 20–25 personas, y los **80 del apogeo pueden estar inflados**: dependen casi por completo de la ocupación extramuros, que solo conocemos por prensa.
+  3. **Nada documentado para el 300 a. C.** Ni el número de cabañas ni que el castro existiera. La cadena de cálculo (cabañas → unidades → personas) va en este orden y no se apoya en la población para fijar las unidades.
 
 ## 7. Cultura material
 
 - **Oro [CONSENSO]** *(leído: Parcero-Oubiña et al. 2009: 97–102)*:
   - Una **arracada** (pendiente) de oro con apéndice triangular "de racimo" (morfotipo IIC de Pérez Outeiriño): 1,35 × 1,2 cm y 0,6 g; aro de cuatro hilos de aleación oro-plata.
   - A menos de 10 cm, dos fragmentos de una **placa de oro y plata con filigrana**, de 7 g en conjunto, quizá un revestimiento.
-  - Contexto: UE 112, a unos 20 cm bajo su superficie. Según los excavadores, parece un **enterramiento intencionado**, quizá el pequeño depósito de un orfebre.
+  - Contexto: UE 112, a unos 20 cm bajo su superficie. Según los excavadores, parece un **enterramiento intencionado** (p. 100).
+  - **Hipótesis de los autores del artículo**, no de los excavadores: la asociación de piezas "podría hacer pensar a priori en un pequeño depósito de orfebre" (p. 98).
   - Los autores sitúan este tipo de piezas en la segunda Edad del Hierro, con apogeo en los ss. II–I a. C., y ven en Castrolandín y Punta dos Prados una amortización más tardía.
-- **Vidrio [CONSENSO]** Hay **cuentas de pasta vítrea** analizadas y publicadas (Porto Tenreiro 2007; citadas en Parcero-Oubiña et al. 2009: 103) *(registro)*. Tipo, número y procedencia: [SIN VERIFICAR].
+- **Vidrio [CONSENSO]** Hay **cuentas de pasta vítrea** de Castrolandín publicadas (Porto Tenreiro 2007, citado en Parcero-Oubiña et al. 2009: 103 *(leído)*; el artículo de Porto, solo por registro). Tipo, número y procedencia: [SIN VERIFICAR].
 - **Cerámica [SIN VERIFICAR]**:
   - Casi toda es cerámica común, sencilla y hecha a mano; la Fundación hace réplicas en un taller experimental *(divulgativa)*. Una vasija de la Fundación se expuso en la muestra del centenario de Santa Trega (2017).
-  - Se mencionan **ánforas romanas** en el edificio rectangular, pero las fuentes no coinciden.
+  - Se mencionan **ánforas romanas** en el edificio rectangular, pero las fuentes divulgativas no coinciden.
   - **[RECONSTRUCCIÓN]** Producción local, con los tipos regionales del Hierro II de las Rías Baixas (ollas, cuencos y vasos de almacenaje); falta una tipología publicada del sitio.
 - **Metal [SIN VERIFICAR]** Objetos de bronce, oro, plata y hierro, y una cifra de "más de 50 000 piezas" en total, según la web turística del Concello *(divulgativa)*. Una estructura del área central se relaciona con la metalurgia.
 - **Tejido [SIN VERIFICAR]** **Pesas de telar** y una **fusayola** *(divulgativa)*.
-- **Madera [CONSENSO]** Hay desechos de **trabajo de la madera** en los carbones, concentrados en el patio de la unidad D–F (Martín Seijo 2008; Martín-Seijo et al. 2015). Castrolandín sirve de ejemplo de carpintería en las síntesis regionales (Martín Seijo y Carrión Marco 2012) *(resúmenes)*.
-- **Molinos y útiles de piedra:** no se han encontrado publicados. **[RECONSTRUCCIÓN]** Molino de vaivén de granito en el 300 a. C.
+- **Madera [SIN VERIFICAR]** Hay desechos de **trabajo de la madera** en los carbones, concentrados en el patio de la unidad D–F (Martín Seijo 2008; Martín-Seijo et al. 2015). Castrolandín sirve de ejemplo de carpintería en las síntesis regionales (Martín Seijo y Carrión Marco 2012) *(resúmenes)*.
+- **Molinos y útiles de piedra.** Nota: no hemos encontrado ninguno publicado. **[RECONSTRUCCIÓN]** Molino de vaivén de piedra local en el 300 a. C.
 
 ## 8. Economía
 
-- **Agricultura [CONSENSO]** *(resumen)*:
+- **Agricultura [SIN VERIFICAR]** en el yacimiento *(resumen de un póster)*:
   - cultivos: trigo, cebada, mijo, panizo y haba;
   - almacenaje dentro y fuera de las casas, con indicios de dos fases del procesado del grano.
 
-  No hay datos de proporciones ni de qué trigo (¿escanda?). **[RECONSTRUCCIÓN]** Se usan las proporciones generales de la biblia.
-- **Ganadería y caza:** sin datos por la acidez del suelo. **[RECONSTRUCCIÓN]** Vacuno, ovicaprinos y cerdo según la biblia; caza del robledal (ciervo, corzo, jabalí) por documentar en el documento de fauna.
+  No hay proporciones, ni fase, ni qué trigo (¿escanda?). **[RECONSTRUCCIÓN]** Para el 300 a. C. se usan las proporciones generales de la biblia. El haba tiene apoyo regional en el Hierro II: habas y guisantes en los contenedores de As Laias, ss. IV–III a. C. (Álvarez González et al. 2020: 128–132, citado en `../04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`).
+- **Ganadería y caza:** sin datos por la acidez del suelo. **[RECONSTRUCCIÓN]** Vacuno, ovicaprinos y cerdo según la biblia; caza del robledal (ciervo, corzo, jabalí) según el documento de fauna.
 - **Pesca [RECONSTRUCCIÓN]** Pesca de río en el Gallo y el Umia (ADR 0008: "sin mar: pesca de río"). No hay restos en el yacimiento; las especies, por documentar.
-- **Recolección [RECONSTRUCCIÓN]** El roble dominante y el avellano en los carbones hacen verosímil la recogida de **bellota** y **avellana**; las rosáceas silvestres, la de frutos de espino, serbal o manzano silvestre. Ninguna está documentada como alimento en el sitio.
-- **Artesanía [CONSENSO]** en la madera; **[SIN VERIFICAR]** en metalurgia, tejido y cerámica (ver §7).
-- **Leña [CONSENSO]** sobre todo de roble. **[RECONSTRUCCIÓN]** Implica cortar y acarrear leña del robledal cercano todo el año, más en invierno.
+- **Recolección [RECONSTRUCCIÓN]** El roble dominante y el avellano en los carbones (resumen) hacen verosímil la recogida de **bellota** y **avellana**; las rosáceas silvestres, la de frutos de espino, serbal o manzano silvestre. Ninguna está documentada como alimento en el sitio.
+- **Artesanía [SIN VERIFICAR]** carpintería (resúmenes), metalurgia, tejido y cerámica (divulgativas); ver §7.
+- **Leña [SIN VERIFICAR]** sobre todo de roble (resumen). **[RECONSTRUCCIÓN]** Implica cortar y acarrear leña del robledal cercano todo el año, más en invierno.
 
 ## 9. Musealización y reconstrucciones actuales
 
@@ -263,27 +285,31 @@
 
 ## Implicaciones para el juego
 
-1. **El año 300 a. C. y las casas de piedra.** Es lo más importante de esta ficha. Hacia el 300 a. C., Castrolandín sería un castro **recién fundado**, de cabañas de postes y barro y fosas, con defensas de tierra. Las casas circulares de piedra y la casa con atrio que se visitan hoy son de los ss. II–I a. C. Como es una interpretación histórica que el jugador notaría, el estudio debe consultarlo con el director:
-   - a) **Empezar en el 300 a. C. con un castro joven de materiales perecederos** y que la comunidad "petrifique" sus casas y refuerce las defensas a lo largo de la partida. Es lo más fiel y encaja con la construcción bloque a bloque de la visión. ★ recomendación.
-   - b) Retrasar el inicio a c. 100 a. C. para jugar el castro de piedra tal como se conoce. El inconveniente es que la expedición de César (61 a. C.) llegaría en unos 40 años simulados.
-   - c) Mantener el 300 a. C. con el castro de piedra actual como **licencia creativa** documentada en el códice.
-2. **Población.** Lo documentado y las analogías apuntan a **25–60 personas en el 300 a. C.** y a unas 50–100 en el apogeo. Los 120–150 del prototipo (`../04-hierro-castreno/sociedad-y-demografia.md`; `--castro 150` en las pruebas) están **por encima**. Con 40 personas, la exogamia con los vecinos simplificados (ADR 0008, §1, pregunta 3) es imprescindible, y una crisis puede extinguir la aldea, un desenlace que el director acepta (ADR 0008, §3). También es una consulta de diseño. Hay que decidir si la demografía de prueba se mide sobre un castro de unas 40 personas o si se usa un número mayor como licencia.
+1. **Qué Castrolandín hay en el 300 a. C.** Es lo más importante de esta ficha y una consulta de diseño, porque el jugador lo notaría.
+   - Lo que sabemos: no hay ninguna estructura publicada anterior al s. II a. C. Según lo leído, la fase más antigua conocida es "probablemente del siglo II ane", con un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra, y la mayor parte de lo excavado es de los ss. I a. C.–I d. C. Con esa cronología, **en el 300 a. C. el castro quizá no existía**. La fundación en el s. IV a. C. solo la conocemos por un resumen y por la Deputación. La casa con atrio no tiene fecha.
+   - Opciones para el director (ninguna es "la más fiel" sin condiciones):
+     - a) **Castro joven de pocas décadas**, de cabañas de materiales perecederos, que la comunidad va "petrificando" durante la partida. Solo es defendible si se acepta la fundación en el s. IV a. C., hoy sin verificar; si las memorias no la confirman, pasaría a ser licencia creativa.
+     - b) **La partida empieza con la fundación del castro** por un grupo que sale de un castro vecino (por ejemplo, Alto do Castro, activo entonces). Es una reconstrucción compatible con las dos cronologías: encaja con un origen en el s. IV a. C. y, si la fundación fue más tardía, solo adelanta el momento como licencia menor documentada en el códice. Enlaza con la segregación de grupos de ADR 0008, §3, y con la construcción bloque a bloque de la visión.
+     - c) **El castro de piedra que se ve hoy, en el 300 a. C.,** como **licencia creativa** documentada en el códice.
+   - Recomendación provisional del historiador, a falta de leer las memorias: b), porque no depende de una fecha sin verificar.
+2. **Población.** Las analogías apuntan a **25–60 personas en el 300 a. C.**, si el castro existía (no hay nada documentado para esa fecha), y a unas 50–100 en el apogeo, una cifra que puede estar inflada (§6). Los 120–150 del prototipo (`../04-hierro-castreno/sociedad-y-demografia.md`; `--castro 150` en las pruebas) están **por encima**. Con 40 personas, la exogamia con los vecinos simplificados (ADR 0008, §1, pregunta 3) es imprescindible, y una crisis puede extinguir la aldea, un desenlace que el director acepta (ADR 0008, §3). También es una consulta de diseño. Hay que decidir si la demografía de prueba se mide sobre un castro de unas 40 personas o si se usa un número mayor como licencia.
 3. **Mapa.** La superficie de la croa, el perímetro de la muralla, las secciones de los fosos, la altitud y la distancia al agua deben salir del **LiDAR del PNOA** (CNIG). Ninguna cifra publicada es fiable. Es trabajo técnico de herramientas.
-4. **Vecinos con nombre y fecha.** Alto do Castro y Castrovite están documentados y activos hacia el 300 a. C. y son los mejores candidatos a vecinos simplificados. Penalba y Coto dos Mouros serían **castros abandonados** del Hierro I, ruinas visibles en el paisaje.
-5. **Economía local documentada:** trigo, cebada, mijo, panizo y haba; leña de roble; carpintería. Son los datos que pueden ir en `data/` con certeza alta para este castro.
-6. **Oro escondido.** La arracada y la placa con filigrana, quizá ocultadas a propósito, sirven de base para una mecánica o un suceso de **ocultación de bienes de prestigio**, y para una entrada del códice que explique cómo se interpreta.
-7. **Oficios visibles en el registro:** carpintería (patio D–F), metalurgia (área central), tejido y cerámica. Encajan con el sistema de oficios con transmisión (ADR 0008, §4). La única que el yacimiento documenta en una publicación académica es la carpintería.
+4. **Vecinos con nombre y fecha.** Alto do Castro y Castrovite están documentados y activos hacia el 300 a. C. y son los mejores candidatos a vecinos simplificados. Penalba y Coto dos Mouros serían, probablemente, **castros abandonados** del Hierro I, ruinas visibles en el paisaje.
+5. **Economía local conocida por resúmenes:** trigo, cebada, mijo, panizo y haba; leña de roble; carpintería. **Se quedan fuera de `data/`** hasta leer el póster de 2015 o la tesis de Martín Seijo; mientras, se usan los valores generales de la biblia.
+6. **Oro escondido.** La arracada y la placa con filigrana, enterradas a propósito según los excavadores, sirven de base para una mecánica o un suceso de **ocultación de bienes de prestigio**, y para una entrada del códice que explique cómo se interpreta. Ojo: son de la fase final, no del 300 a. C.
+7. **Oficios visibles en el registro:** carpintería (patio D–F), metalurgia (área central), tejido y cerámica. Encajan con el sistema de oficios con transmisión (ADR 0008, §4). La carpintería es la única que aparece en publicaciones académicas sobre el yacimiento, y solo la conocemos por resúmenes [SIN VERIFICAR].
 8. **Códice.** La ficha de Castrolandín en el juego debe distinguir:
-   - lo **excavado**: plantas, oro, cultivos, carbones;
-   - lo **discutido**: la fecha de fundación y la extensión;
+   - lo **excavado y publicado**: la construcción rectangular, la fase del s. II a. C., el oro; y, pendientes de verificar, cultivos y carbones;
+   - lo **en revisión**: la fecha de fundación y la extensión;
    - lo **reconstruido**: tejados, población, fauna, aspecto en el 300 a. C.
 
 ## Lagunas y preguntas abiertas
 
 - **Memorias de excavación.** Hay que leer *El Museo de Pontevedra* 60 (2006) y 61 (2007) para la planta del castro, el número y las medidas de las casas, las defensas, las fases y los materiales.
 - **Fecha de fundación.** Falta saber qué apoya el s. IV a. C. (¿dataciones de C-14?). Buscarlo en la tesis de Ayán (2012) y en las publicaciones posteriores a 2009.
+- **Cultivos.** Cantidades, proporciones y fase de cada especie: póster de 2015 o tesis de Martín Seijo (2012).
 - **Superficie y perímetro.** No hay cifras académicas; se medirán en el LiDAR o en el levantamiento 3D del convenio Deputación–CSIC (2020).
-- **Población.** No hay estimación académica; la de esta ficha es reconstrucción.
+- **Población.** No hay estimación académica; la de esta ficha es reconstrucción con las debilidades de §6.
 - **Fauna, pesca y molinos:** sin datos publicados localizados.
 - **Casa con atrio:** falta la planta, las medidas y la fecha.
 - **Campañas de 2021–2023:** solo hay prensa. Hace falta saber la extensión real de la ocupación extramuros y su fecha.
@@ -323,7 +349,7 @@
 
 ### Leídas a texto completo
 
-- Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). "Contextos y tecnologías de la orfebrería castreña: en torno a una nueva arracada de Punta dos Prados (Espasante, Ortigueira, A Coruña)". *Complutum* 20(1): 83–108. Castrolandín en pp. 97–103 y notas 17, 26, 27, 33 y 36. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0909120083A/29089/30250
+- Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). "Contextos y tecnologías de la orfebrería castreña: en torno a una nueva arracada de Punta dos Prados (Espasante, Ortigueira, A Coruña)". *Complutum* 20(1): 83–108. Los pasajes sobre Castrolandín están en las pp. 97–103 y en las notas 17, 26, 27, 33 y 36. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0909120083A/29089/30250
 - Parcero Oubiña, C. (2000). "Tres para dos. Las formas de poblamiento en la Edad del Hierro del Noroeste Ibérico". *Trabajos de Prehistoria* 57(1): 75–95. doi:10.3989/tp.2000.v57.i1.261. Alto do Castro (Cuntis) en pp. 90–93. https://tp.revistas.csic.es/index.php/tp/article/view/261
 
 ### Comprobadas por registro bibliográfico, resumen o extractos
@@ -345,6 +371,10 @@
 - González Soutelo, S.; Méndez Fernández, X. L. (2023). Artículo sobre las concreciones de las monedas romanas de Cuntis en contextos votivos de aguas minerales. *Archéologie, Société et Environnement*. doi:10.21494/ISTE.OP.2023.0963.
 - Convenio Deputación de Pontevedra–CSIC para la investigación de la arqueología castreña: BOE-A-2020-14534 (19-11-2020).
 - Wikipedia en castellano, "Cuntis", "Cuntis (parroquia)" y "Río Umia" (consultadas el 9-12-2026), solo para geografía básica.
+
+### Citadas a través de otros documentos de la biblia (no consultadas para esta ficha)
+
+- Álvarez González, Y.; Orejas Saco del Valle, A.; López González, L. F. (2020). «El almacenamiento de productos agrarios en O Castelo de Laias (Cenlle, Ourense)…». *Zephyrus* LXXXVI: 115–142. Citado, con pp. 128–132, en `../04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`.
 
 ### Divulgativas e institucionales (orientativas)
 
