@@ -13,6 +13,7 @@
 
 #include "galsim/event_kinds.hpp"
 #include "galsim/fixed.hpp"
+#include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 #include "test_systems.hpp"
 
@@ -90,6 +91,29 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
     CHECK(world.people().size() > 20);
 
     constexpr std::uint64_t kExpected = 0x995C09A2892E3186ULL;
+    INFO("golden hash = " << world.state_hash());
+    CHECK(world.state_hash() == kExpected);
+}
+
+#ifndef GALSIM_DATA_DIR
+#error "GALSIM_DATA_DIR must point to the repository's data/ folder"
+#endif
+
+// The background demography with the real data: catches platform differences in
+// the data parser, Fixed arithmetic and the demography rules. Update kExpected
+// deliberately when data/demografia.json or the demography rules change.
+TEST_CASE("Golden castro with the background demography has the same hash on every platform") {
+    WorldConfig config;
+    config.seed = 20261209;
+    config.start_year = from_bce(300);
+    World world(config);
+    const CastroSetup setup = setup_castro(world, 150, GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    world.step_days(30 * kDaysPerYear);
+    INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
+    CHECK(world.people().size() > 150);
+
+    constexpr std::uint64_t kExpected = 0x80C01885B6365F80ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

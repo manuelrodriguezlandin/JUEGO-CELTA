@@ -11,6 +11,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
 - **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Aún no se asignan a las personas (espera a H1.3).
 - **Nuevo: cultivos, ganado, calendario y economía** (H1.2) en `data/cultivos.json`, `data/ganado.json`, `data/calendario.json` y `data/economia.json`, con certeza y fuentes, validador y cargadores `galsim::load_farming` y `galsim::load_economy`. Solo datos; las mecánicas de trabajo y comida esperan a H1.1/H1.5.
+- **Prueba de oro ampliada:** un castro de 150 personas con los datos reales de demografía debe dar la misma huella en GCC, Clang y MSVC.
 - **Interfaz C para Unreal:** ya puede crear un castro con demografía (`galsim_world_create_castro`) y consultar parejas (`galsim_world_partner`), con prueba de guardar → cargar → continuar idéntico.
 - **Comprobación automática del criterio de H1.4** en el informe (`--comprobar`): con 100 partidas de 50 años, las medidas del conjunto quedan 8 de 8 en los rangos de la biblia y hay 0 casos absurdos, pero solo 93 de 100 partidas tienen el crecimiento en rango (se pide 95): es azar normal de una aldea pequeña (83 con 100 personas, 98 con 300). Propuesta de cómo medirlo en `pendientes.md` (va con la hoja de ruta, H0.5).
 - **Rendimiento medido** (compilación optimizada, 100 años): castro de 150 → 0,02 s; oppidum de 1500 → 0,24 s (10 482 personas en total); 5000 → 1,0 s. Muy por debajo del objetivo de H1.7 (< 60 s).
@@ -25,8 +26,8 @@ _Lo primero que lee cada sesión. Breve y al día._
 2. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 3. **H1.1 Documento de diseño de personas y ciclo de vida** (tras las rondas 2 y 3).
 4. Técnico sin dependencias mientras tanto:
-   - Herramientas de `economia-dieta-y-calendario.md` §9 como datos (material, época, quién la hace), con validador y cargador; base para la fase de herramientas. Los oficios esperan a la pregunta 4 de la ronda 2 (reparto de tareas).
-   - Revisar con `revisor-historico` los datos nuevos (`nombres`, `cultivos`, `ganado`, `calendario`, `economia`) frente a la biblia, por si algo se ha colado sin verificar.
+   - Aplicar la revisión de `revisor-historico` a los datos nuevos (`nombres`, `cultivos`, `ganado`, `calendario`, `economia`).
+   - Las herramientas como datos esperan a la fase de construcción y herramientas (su orden lo confirma el director); los oficios, a la pregunta 4 de la ronda 2 (reparto de tareas).
 
 ## Bloqueos
 
