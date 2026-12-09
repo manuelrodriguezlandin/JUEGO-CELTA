@@ -42,6 +42,7 @@ Se detallará paso a paso cuando llegue el momento. Resumen de lo que hará falt
 Para una sesión de Claude Code en el PC (no para el director):
 1. Compilar el núcleo con MSVC: `cmake --preset windows` y `cmake --build --preset windows`, y pasar `ctest --preset windows`.
 2. Crear el proyecto de Unreal y un módulo *ThirdParty* que enlace `galsim_core` como biblioteca estática (ver `docs/decisiones/0001-arquitectura-nucleo-y-motor.md`). Si da problemas, probar la variante DLL con la misma interfaz C.
+   - Primera prueba de humo desde Unreal: `galsim_world_create_castro(semilla, año, 150, ruta_a_data, error, tamaño)`, avanzar con `galsim_world_step_days` y leer personas con `galsim_world_person` y `galsim_world_partner` (ver `sim/include/galsim/c_api.h` y su prueba en `sim/tests/test_c_api.cpp`). La carpeta `data/` debe empaquetarse con el juego.
 3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento.
 4. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets* para automatizar el editor.
 
@@ -55,4 +56,4 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
 3. Poner `"verificada": true` solo en las fuentes leídas de verdad, y anotar en `docs/diario.md` qué se comprobó.
 4. Prioridad para el director de eventos (Roma): Orosio V.5.12 (cifras de la batalla de Bruto) y VI.21 (foso del Medulio: 15 millas frente a las 18 de Floro), Mela III.11 (*Turris Augusti*), Silio Itálico, *Punica* III 344–353, y la cronología de Paulo Fabio Máximo (Diccionario Biográfico de la RAH). También los museos de Ourense y Viladonga (puñales de antenas, tipo Cariño).
 
-Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es y uvadoc.uva.es. Es una decisión del director (ajustes del entorno).
+Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es, uvadoc.uva.es y portalcientifico.unileon.es. Es una decisión del director (ajustes del entorno).

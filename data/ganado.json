@@ -1,7 +1,7 @@
 {
   "esquema": "especie",
   "version": 1,
-  "descripcion": "Ganado de la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §2.1). La certeza se refiere a la presencia de la especie; las proporciones locales están sin verificar (Ramil Rego y Fernández Rodríguez 1996, no consultado en texto completo) y el tamaño de los rebaños queda para el equilibrio de H1.5. 'usos': productos y servicios principales.",
+  "descripcion": "Ganado de la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §2.1). La certeza se refiere a la presencia de la especie; las proporciones locales están sin verificar (Ramil Rego y Fernández Rodríguez 1996, no consultado en texto completo) y el tamaño de los rebaños queda para el equilibrio de H1.5. 'usos': productos y servicios principales. La única fuente citada solo se ha visto en el catálogo: falta una fuente faunística consultada (p. ej., La Campa Torres).",
   "registros": [
     {
       "id": "vacuno",
@@ -44,7 +44,7 @@
       "fuentes": [
         "ramil_fernandez_1996"
       ],
-      "nota": "Con las cabras, quizá los más numerosos en número de animales. La lana se arrancaba en la muda; el esquileo con tijeras de hierro es tardío.",
+      "nota": "Con las cabras, quizá los más numerosos en número de animales. Propuesta del calendario reconstruido: la lana se arrancaba en la muda, porque el esquileo con tijeras de hierro es tardío.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     },
     {

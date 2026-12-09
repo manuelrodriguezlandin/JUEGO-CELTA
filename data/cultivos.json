@@ -9,15 +9,15 @@
       "cientifico": "Triticum spelta",
       "ciclo": "invierno",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
       "certeza": "consenso",
       "fuentes": [
-        "seabra_2018"
+        "seabra_2018",
+        "tereso_2020"
       ],
-      "nota": "Trigo vestido: se guardaba en espiguillas, sin descascarillar, en fosas (Crastoeiro), lo que lo protege mejor.",
+      "nota": "Cereal dominante en los castros atlánticos (tendencia oeste–este: trigos vestidos al oeste, desnudos al interior; Tereso et al. 2020). Se guardaba en espiguillas, sin descascarillar, en fosas (Crastoeiro, ss. IV–II a. C. según una fuente secundaria). Trigos vestidos ya en el Bronce (Tereso et al. 2016), pero la espelta concreta en Hierro I está sin cotejar.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     },
     {
@@ -35,7 +35,7 @@
         "seabra_2020",
         "tereso_2020"
       ],
-      "nota": "Predomina en Castelinho y en Vila do Touro (transición Bronce Final–Hierro).",
+      "nota": "Predomina en el interior y el este (Castelinho, Torre de Moncorvo; Vila do Touro, Sabugal, transición Bronce Final–Hierro), frente a los trigos vestidos de los castros atlánticos (Tereso et al. 2020).",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     },
     {
@@ -50,7 +50,8 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "seabra_2018"
+        "seabra_2018",
+        "tereso_2020"
       ],
       "nota": "La vestida es frecuente y la desnuda, rara (Crastoeiro). Se siembra en otoño o en primavera.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
@@ -71,7 +72,7 @@
         "seabra_2020",
         "tereso_2020"
       ],
-      "nota": "Esporádico desde el Bronce Medio y generalizado desde el Bronce Final; no tolera la helada, así que se siembra en primavera. En gallego suele llamarse millo miúdo (el uso local varía).",
+      "nota": "Esporádico desde el Bronce Medio y generalizado desde el Bronce Final; no tolera la helada, así que se siembra en primavera. Atestiguado sobre todo en yacimientos del interior (Castelinho, Vila do Touro) y en varios castros gallegos. Nombre gallego tradicional sin verificar (millo miúdo o paínzo: el uso local varía y las fuentes no coinciden).",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     },
     {
@@ -80,7 +81,6 @@
       "cientifico": "Setaria italica",
       "ciclo": "primavera",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -88,7 +88,7 @@
       "fuentes": [
         "seabra_2018"
       ],
-      "nota": "Cultivo secundario. En gallego, paínzo (el uso local varía).",
+      "nota": "Cultivo secundario (Crastoeiro). Nombre gallego tradicional sin verificar.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     }
   ]

@@ -143,20 +143,20 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 | Nombre | Sexo | Zona y frecuencia | Certeza | Fuente |
 |---|---|---|---|---|
-| *Reburrus* | M | Muy frecuente (Luján 2009 lo da como el más frecuente de Hispania, [DEBATIDO]); más de 40 en el occidente; no exclusivo de Lusitania | [CONSENSO] en que es frecuente | Luján 2009; Vallejo |
-| *Camalus* | M | Más de 40; frecuente en la *Gallaecia* bracarense (Braga, Briteiros), entre los astures zoelas y en Lusitania | [CONSENSO] en la frecuencia; la distribución detallada procede de un blog no académico (cotejar) | Vallejo; Frornarea |
-| *Boutius* / *Boutia* | M / F | 77 menciones de *Boutius* (Vallejo); 83 de *Boutius* y *Boutia* juntos (Abascal) | [CONSENSO] | Vallejo; Abascal en Lois Silva |
+| *Reburrus* | M | Muy frecuente (Luján 2009 lo da como el más frecuente de Hispania, [DEBATIDO]); 46 menciones en Lusitania según el atlas que resume Vallejo 2021; no exclusivo de Lusitania | [CONSENSO] en que es frecuente | Luján 2009; Vallejo 2021 |
+| *Camalus* | M | 45 menciones de *Camalus, -a* en Lusitania (Vallejo 2021, que lo considera onomástica «típicamente local» lusitana); la presencia en la *Gallaecia* bracarense (Braga, Briteiros) y entre los astures zoelas procede de un blog no académico (cotejar) | [CONSENSO] en la frecuencia lusitana | Vallejo 2021; Frornarea |
+| *Boutius* / *Boutia* | M / F | 77 menciones de *Boutius* y *Boutia* juntos en Lusitania (Vallejo 2021); 83 en toda Hispania (Abascal) | [CONSENSO] | Vallejo 2021; Abascal en Lois Silva |
 | *Cloutius* (y *Vesuclotus*) | M | Galaico; relacionado con una raíz celta de "fama" | [CONSENSO] el nombre (cotejar); [DEBATIDO] la etimología | Prósper 2002, según la Wikipedia |
 | *Toutonus* / *Totonus* | M | Galaico; relacionado con una raíz de "pueblo, tribu" | [CONSENSO] el nombre (cotejar) | Prósper 2002, según la Wikipedia |
-| *Arceltius*, *Latronius*, *Rotamus* | M | Galaicos | [CONSENSO] los nombres (cotejar) | Wikipedia, "Callaecian language" |
+| *Arceltius*, *Latronius*, *Rotamus* | M | La Wikipedia los da como galaicos, pero no lo respalda: *Arceltius* va sin cita, *Latronius* remite a Vallejo 2005 (Lusitania) y *Rotamus* a Koch 2011 (obra discutida) | **[SIN VERIFICAR]** (revisión del 9-12-2026): pasan a la lista B | Wikipedia, "Callaecian language" |
 | *Nicer* | M | Occidente de Asturias (albiones) | [CONSENSO] | EDH HD022582 |
-| *Clutosus* | M | Ídem (padre de *Nicer*); la lectura de EDH es "CLVTOSL" | [CONSENSO] (cotejar la lectura) | EDH HD022582 |
-| *Caturo* | M | Área lusitano-galaica | [CONSENSO] | Olivares Pedreño 2022 (resumen) |
+| *Clutosus* | M | Ídem (padre de *Nicer*); las transcripciones secundarias leen "CLVTOSI" (genitivo), así que el nominativo *Clutosus* es deducido | [CONSENSO] (cotejar la lectura en EDH) | EDH HD022582 |
+| *Caturo* | M | Área lusitano-galaica | **[SIN VERIFICAR]**: no se encontró en una segunda comprobación del resumen; pasa a la lista B | Olivares Pedreño 2022 (resumen) |
 | *Ammia* | F | Área astur (Cofiño, Parres) y también fuera del Noroeste | [CONSENSO] | Albertos (Asturias) |
 | *Apana* | F | Albertos la sitúa en regiones meridionales y occidentales (variantes *Apano*, *Apanonius*) | [CONSENSO] | Albertos (Asturias) |
 | *Abana* | F | *Calpurnia Abana*, altar a las ninfas en As Burgas (Ourense) | [CONSENSO] en la inscripción; la fuente es divulgativa (cotejar) | Caminos con Arte |
 | *Acca* / *Acco* | F / M | Hispania en general | [CONSENSO] | *Oppidum* 19 |
-| *Avelea*, *Ullea*, *Cilea* | F | Nombres femeninos indígenas de Hispania; la zona exacta está [SIN VERIFICAR] | [CONSENSO] (cotejar) | IFC, "Filiaciones maternas…" |
+| *Avelea*, *Ullea*, *Cilea* | F | **Lusitanos**, no galaicos: Idanha-a-Velha (HEp 2007, 623; HEp 2003/4, 922) y Aldeia do Souto, Covilhã (HEp 2008, 222). Como *Tancinus*, no conviene usarlos para galaicos | [CONSENSO] | Gallego Franco 2024, pp. 51–52 |
 | *Seurus* | M | Aquitania y Germania Inferior; no hispano (solo como paralelo del etnónimo *Seurri*) | [CONSENSO] | Luján 2009 |
 | *Tancinus* | M | 113 menciones, **solo en Lusitania**: no conviene usarlo para galaicos | [CONSENSO] | Vallejo |
 | *Crenus*, *Arco* | M | Legados de los lusitanos *Seanoc(i)* en el Bronce de Alcántara (104 a. C.): lusitanos, no galaicos | [CONSENSO] | *Gerión* 1984 |
@@ -171,12 +171,13 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 **A · Documentados (verificados)**, para usar en la Edad del Hierro y época romana:
 
-- Hombres: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Arceltius, Latronius, Rotamus, Nicer, Clutosus, Caturo.
-- Mujeres: Boutia, Ammia, Apana, Abana, Acca, Avelea, Ullea, Cilea.
+- Hombres: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Nicer, Clutosus.
+- Mujeres: Boutia, Ammia, Apana, Abana, Acca.
+- Revisión del 9-12-2026: Avelea, Ullea y Cilea salen por ser lusitanas; Arceltius, Latronius, Rotamus y Caturo pasan a la lista B. Las frecuencias que dan el peso se midieron sobre todo en Lusitania, así que trasladarlas a Galicia es [RECONSTRUCCIÓN].
 - En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar).
 - Recomendación de peso: Reburrus, Camalus y Boutius/Boutia, muy frecuentes; el resto, ocasionales. En el sur (bracarenses), más peso de los nombres de tipo lusitano; en el norte (lucenses), pocas inscripciones y, por tanto, más incertidumbre **[RECONSTRUCCIÓN]** apoyada en Luján 2006 y Vallejo.
 
-**B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala, Reburra, Albura. (*Pintaius*, documentado pero astur: solo para personajes astures.)
+**B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala (quizá atestiguada en la entrada *Camalus, -a* del atlas lusitano), Reburra, Albura, Arceltius, Latronius, Rotamus, Caturo. (*Pintaius*, documentado pero astur: solo para personajes astures.)
 
 **C · Reconstruidos** (marcar en el juego como reconstrucción) **[RECONSTRUCCIÓN]**. Regla: formar el femenino en *-a* a partir de un masculino documentado en *-us*, siguiendo el par atestiguado *Boutius/Boutia*.
 
@@ -256,7 +257,6 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 - *Cultores* de divinidades locales del *conventus Lucensis*, *Revista de Historia* (UC3M), 2017. <https://e-revistas.uc3m.es/index.php/REVHISTO/article/download/4214/2799>.
 - Dossier del teónimo *Cosus* (ULPGC, 2022). <https://accedacris.ulpgc.es/bitstream/10553/114300/1/Paper_2022.pdf>.
 - EDH (Epigraphic Database Heidelberg): HD000478 (*Padrão dos Povos*), <https://edh-www.adw.uni-heidelberg.de/edh/inschrift/HD000478>; HD022582 (Nicer, hijo de Clutosus, La Pedreira), <https://edh.ub.uni-heidelberg.de/edh/inschrift/HD022582>.
-- "Filiaciones maternas en la epigrafía hispanorromana", Institución Fernando el Católico. <https://ifc.dpz.es/recursos/publicaciones/40/82/02gallego.pdf>.
 - Hoces de la Guardia, A. L.: "Los nombres *Acca* y *Acco* en la epigrafía romana de Hispania", *Oppidum* 19 (autoría deducida de la URL). <https://oppidum.es/oppidum-19/opp19.08_hoces_los.nombres.acca.y.acco.en.la.epigrafia.romana.pdf>.
 - Lois Silva: trabajo sobre antroponimia indígena en Galicia, en publicaciones de la Real Academia Galega (título **[SIN VERIFICAR]**). <https://publicacions.academia.gal/index.php/rag/catalog/download/279/461/693?inline=1>.
 - Luján Martínez, E. R. (2006): "The Language(s) of the Callaeci", *e-Keltoi* 6, pp. 715–748. <https://dc.uwm.edu/ekeltoi/vol6/iss1/16>.
@@ -265,7 +265,8 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 - Pereira Menaut, G. (1982): "Los *castella* y las comunidades de *Gallaecia*", *Zephyrus* XXXIV–XXXV (citado a través de la bibliografía; páginas **[SIN VERIFICAR]**).
 - Prósper, B. M. (2002): *Lenguas y religiones prerromanas del occidente de la Península Ibérica*. Salamanca (citado a través de terceros; consulta directa pendiente).
 - Untermann, J. (1965): *Elementos de un atlas antroponímico de la Hispania antigua* (citado a través de terceros).
-- Vallejo Ruiz, J. M.: "Lengua lusitana y onomástica de Lusitania. 25 años después", Institución Fernando el Católico. <https://ifc.dpz.es/recursos/publicaciones/39/22/19VALLEJO.pdf>.
+- Vallejo, J. M.ª (2021): "Lengua lusitana y onomástica de Lusitania. 25 años después", *Palaeohispanica* 21: 369–395, doi:10.36707/palaeohispanica.v21i0.409. <https://ifc.dpz.es/recursos/publicaciones/39/22/19VALLEJO.pdf>.
+- Gallego Franco, H. (2024): "Filiaciones maternas en la epigrafía hispanorromana. Propuestas de interpretación", *Palaeohispanica* 24: 45–85, doi:10.36707/palaeohispanica.v24i1.495. <https://ifc.dpz.es/recursos/publicaciones/40/82/02gallego.pdf>.
 - Wikipedia, solo para orientarse y siempre "cotejar": "Callaecian language", <https://en.wikipedia.org/wiki/Callaecian_language>; "Idioma celta galaico", <https://es.wikipedia.org/wiki/Idioma_celta_galaico>; "Grovii", <https://en.wikipedia.org/wiki/Grovii>.
 - Smith, W. (ed.) (1854): *Dictionary of Greek and Roman Geography*, entrada "Gallaecia" (pueblos lucenses de Ptolomeo). <https://en.wikisource.org/wiki/Page:Dictionary_of_Greek_and_Roman_Geography_Volume_I_Part_2.djvu/193>.
 - Fuentes clásicas: ver `fuentes-clasicas.md`. Epigrafía de la conquista (*Tabula Lougeiorum*, Edicto del Bierzo, Bronce de Alcántara): ver `05-conquista-romana.md`.

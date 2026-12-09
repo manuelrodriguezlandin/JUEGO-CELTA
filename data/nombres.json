@@ -1,16 +1,15 @@
 {
   "esquema": "nombre",
   "version": 1,
-  "descripcion": "Nombres personales indígenas documentados (lista A de docs/historia/pueblos-y-onomastica.md §4.5). La certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], más débil cuanto más atrás. No sirven para épocas anteriores al Hierro. 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional) según la recomendación de la biblia.",
+  "descripcion": "Nombres personales indígenas atestiguados (lista A de docs/historia/pueblos-y-onomastica.md §4.5). La certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], razonable para el periodo castreño final (Hierro II y fase final); su uso en Hierro I está pendiente del director. No sirven para épocas anteriores. Fuera a propósito: los nombres solo lusitanos (Tancinus, Avelea, Ullea, Cilea) y los que dependen solo de fuentes de orientación (lista B). 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional), medida sobre todo en Lusitania.",
   "registros": [
     {
       "id": "reburrus",
       "nombre": "Reburrus",
       "sexo": "hombre",
       "peso": 3,
-      "zona": "Muy frecuente en el occidente de Hispania (más de 40 en el occidente); no exclusivo de Lusitania",
+      "zona": "Occidente de Hispania; 46 menciones (con el femenino) en el atlas de Lusitania de Vallejo",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -20,16 +19,15 @@
         "vallejo_lusitania"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Luján (2009) lo da como el nombre más frecuente de Hispania; ese ranking está debatido, no su frecuencia."
+      "nota": "Luján (2009) lo da como el nombre más frecuente de Hispania (ranking debatido). El peso alto traslada a Galicia frecuencias medidas sobre todo en Lusitania [RECONSTRUCCIÓN]."
     },
     {
       "id": "camalus",
       "nombre": "Camalus",
       "sexo": "hombre",
       "peso": 3,
-      "zona": "Gallaecia bracarense (Braga, Briteiros), astures zoelas y Lusitania; más de 40 menciones",
+      "zona": "45 menciones de Camalus/Camala en Lusitania (Vallejo); su presencia en la Gallaecia bracarense (Braga, Briteiros) procede de una síntesis no académica: cotejar",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -38,16 +36,15 @@
         "vallejo_lusitania"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "La distribución detallada procede de una síntesis no académica: cotejar."
+      "nota": "Vallejo lo agrupa con Tancinus como onomástica «típicamente local» de Lusitania. Peso alto por frecuencia [RECONSTRUCCIÓN]. Camala, quizá atestiguada en la misma entrada: cotejar el Atlas antroponímico de la Lusitania romana (2003)."
     },
     {
       "id": "boutius",
       "nombre": "Boutius",
       "sexo": "hombre",
       "peso": 3,
-      "zona": "Occidente de Hispania; 77 menciones según Vallejo",
+      "zona": "Occidente de Hispania; 77 menciones de Boutius y Boutia juntos en Lusitania (Vallejo), 83 en toda Hispania (Abascal)",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -57,7 +54,7 @@
         "abascal_1994"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Par atestiguado Boutius/Boutia (83 menciones juntos según Abascal, citado por Lois Silva)."
+      "nota": "Peso alto por frecuencia; trasladarlo a Galicia es [RECONSTRUCCIÓN]."
     },
     {
       "id": "cloutius",
@@ -66,16 +63,16 @@
       "peso": 1,
       "zona": "Galaico",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
       "certeza": "consenso",
       "fuentes": [
-        "prosper_2002"
+        "prosper_2002",
+        "wikipedia_callaecian"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Raíz celta de «fama» (etimología debatida). Prósper citada a través de terceros: cotejar."
+      "nota": "Raíz celta de «fama» (etimología debatida). Prósper (2002: 211, 423) citada a través de la Wikipedia: cotejar."
     },
     {
       "id": "toutonus",
@@ -84,70 +81,16 @@
       "peso": 1,
       "zona": "Galaico (también Totonus)",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
       "certeza": "consenso",
       "fuentes": [
-        "prosper_2002"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Raíz de «pueblo, tribu». Prósper citada a través de terceros: cotejar."
-    },
-    {
-      "id": "arceltius",
-      "nombre": "Arceltius",
-      "sexo": "hombre",
-      "peso": 1,
-      "zona": "Galaico",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
+        "prosper_2002",
         "wikipedia_callaecian"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Fuente de orientación: cotejar en HEpOL o EDH antes de darlo por documentado."
-    },
-    {
-      "id": "latronius",
-      "nombre": "Latronius",
-      "sexo": "hombre",
-      "peso": 1,
-      "zona": "Galaico",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "wikipedia_callaecian"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Fuente de orientación: cotejar en HEpOL o EDH antes de darlo por documentado."
-    },
-    {
-      "id": "rotamus",
-      "nombre": "Rotamus",
-      "sexo": "hombre",
-      "peso": 1,
-      "zona": "Galaico",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "wikipedia_callaecian"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Fuente de orientación: cotejar en HEpOL o EDH antes de darlo por documentado."
+      "nota": "Raíz de «pueblo, tribu». Prósper (2002: 211, 423) citada a través de la Wikipedia: cotejar."
     },
     {
       "id": "nicer",
@@ -156,7 +99,6 @@
       "peso": 1,
       "zona": "Occidente de Asturias (albiones)",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -174,7 +116,6 @@
       "peso": 1,
       "zona": "Occidente de Asturias (albiones)",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -183,34 +124,15 @@
         "edh_hd022582"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Padre de Nicer en la misma estela; EDH lee «CLVTOSL»: cotejar la lectura."
-    },
-    {
-      "id": "caturo",
-      "nombre": "Caturo",
-      "sexo": "hombre",
-      "peso": 1,
-      "zona": "Área lusitano-galaica",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "olivares_2022"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Consultado solo el resumen del artículo."
+      "nota": "Padre de Nicer en la misma estela (La Pedreira, Piantón, Vegadeo): «NICER / CLVTOSI / Ↄ CARIACA / PRINCIPIS ALBIONVM» según transcripciones secundarias. El nominativo Clutosus se deduce del genitivo Clutosi."
     },
     {
       "id": "boutia",
       "nombre": "Boutia",
       "sexo": "mujer",
       "peso": 3,
-      "zona": "Occidente de Hispania",
+      "zona": "Occidente de Hispania; ver Boutius",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -220,7 +142,7 @@
         "abascal_1994"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Femenino del par Boutius/Boutia, el más frecuente de los documentados."
+      "nota": "Femenino del par Boutius/Boutia, el único par masculino-femenino atestiguado de la lista."
     },
     {
       "id": "ammia",
@@ -229,7 +151,6 @@
       "peso": 1,
       "zona": "Área astur (Cofiño, Parres) y también fuera del Noroeste",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -246,7 +167,6 @@
       "peso": 1,
       "zona": "Regiones meridionales y occidentales (variantes Apano, Apanonius)",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -263,7 +183,6 @@
       "peso": 1,
       "zona": "Ourense: Calpurnia Abana, altar a las ninfas en As Burgas",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -272,7 +191,7 @@
         "caminos_con_arte_burgas"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Inscripción conocida, pero la fuente consultada es divulgativa: cotejar."
+      "nota": "Inscripción conocida, pero la fuente consultada es divulgativa: cotejar. Calpurnia Abana es ya una ciudadana romana (Abana es su cognomen)."
     },
     {
       "id": "acca",
@@ -281,7 +200,6 @@
       "peso": 1,
       "zona": "Hispania en general",
       "epocas": [
-        "hierro_i",
         "hierro_ii",
         "fase_final"
       ],
@@ -291,60 +209,6 @@
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
       "nota": "El masculino Acco también está documentado."
-    },
-    {
-      "id": "avelea",
-      "nombre": "Avelea",
-      "sexo": "mujer",
-      "peso": 1,
-      "zona": "Hispania; la zona exacta está sin verificar",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "ifc_filiaciones_maternas"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Cotejar la zona."
-    },
-    {
-      "id": "ullea",
-      "nombre": "Ullea",
-      "sexo": "mujer",
-      "peso": 1,
-      "zona": "Hispania; la zona exacta está sin verificar",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "ifc_filiaciones_maternas"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Cotejar la zona."
-    },
-    {
-      "id": "cilea",
-      "nombre": "Cilea",
-      "sexo": "mujer",
-      "peso": 1,
-      "zona": "Hispania; la zona exacta está sin verificar",
-      "epocas": [
-        "hierro_i",
-        "hierro_ii",
-        "fase_final"
-      ],
-      "certeza": "consenso",
-      "fuentes": [
-        "ifc_filiaciones_maternas"
-      ],
-      "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Cotejar la zona."
     }
   ]
 }

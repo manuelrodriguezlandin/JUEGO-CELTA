@@ -90,12 +90,12 @@
       "minimo": 400,
       "maximo": 1000,
       "unidad": "kg/ha",
-      "certeza": "reconstruccion",
+      "certeza": "equilibrio",
       "fuentes": [
         "bahs_rendimientos"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Analogía con rendimientos medievales europeos; sin dato local."
+      "nota": "Analogía con rendimientos medievales europeos, sin dato local y marcada [SIN VERIFICAR] en la biblia: valor de equilibrio provisional. Los ensayos de Reynolds en Butser darían rendimientos mayores (sin comprobar)."
     },
     {
       "id": "superficie_sembrada_persona",
@@ -103,12 +103,12 @@
       "minimo": 0.3,
       "maximo": 0.6,
       "unidad": "ha",
-      "certeza": "reconstruccion",
+      "certeza": "equilibrio",
       "fuentes": [
         "bahs_rendimientos"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Cálculo con la cosecha bruta y el rendimiento por hectárea; con barbecho, 0,7–1 ha de tierra de labor por persona."
+      "nota": "Se deduce de la cosecha bruta y del rendimiento por hectárea, que es de equilibrio; con barbecho, 0,7–1 ha de tierra de labor por persona."
     },
     {
       "id": "perdidas_almacen_anio",

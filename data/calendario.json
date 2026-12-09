@@ -1,7 +1,7 @@
 {
   "esquema": "tarea_estacional",
   "version": 1,
-  "descripcion": "Calendario de trabajo de un castro de Hierro II de la Galicia atlántica (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md, «Calendario de trabajo por meses»). Reconstrucción a partir del ciclo de los cultivos documentados y de la agricultura tradicional gallega anterior al maíz. 'meses': 1 = enero … 12 = diciembre. 'cultivos' y 'especies' remiten a cultivos.json y ganado.json. 'zona': solo si la tarea depende del lugar (costa). Fuera, por estar sin verificar: lino, habas y fiestas de invierno.",
+  "descripcion": "Calendario de trabajo de un castro de Hierro II de la Galicia atlántica (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md, «Calendario de trabajo por meses»). Casi todo es reconstrucción propia a partir del ciclo de los cultivos documentados: solo llevan fuente las tareas que alguna respalda; el resto va como equilibrio provisional hasta encontrar una etnografía agraria gallega. 'meses': 1 = enero … 12 = diciembre. 'cultivos' y 'especies' remiten a cultivos.json y ganado.json. 'zona': solo si la tarea depende del lugar (costa). Fuera, por estar sin verificar: lino, habas y fiestas de invierno.",
   "registros": [
     {
       "id": "desbroce_y_quema",
@@ -10,13 +10,9 @@
         1
       ],
       "ambito": "campo",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "arado_y_abonado",
@@ -28,14 +24,9 @@
       "especies": [
         "vacuno"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Arado de tracción animal (bueyes o vacas)."
+      "nota": "Arado de tracción animal (bueyes o vacas). Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "siembra_primavera",
@@ -47,14 +38,9 @@
       "cultivos": [
         "cebada"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "La biblia cita también habas y lino, sin verificar: fuera hasta comprobarlos."
+      "nota": "La biblia cita también habas y lino, sin verificar: fuera hasta comprobarlos. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "siembra_mijos",
@@ -70,12 +56,10 @@
       ],
       "certeza": "reconstruccion",
       "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
+        "xunta_esfolladas"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Fuente etnográfica de la siembra del millo miúdo en abril–mayo; falta una fuente etnobotánica más sólida."
+      "nota": "Analogía: la fuente etnográfica describe la siembra del millo miúdo en abril–mayo dentro de una faena del maíz; falta una fuente etnobotánica del mijo."
     },
     {
       "id": "escarda",
@@ -90,13 +74,9 @@
         "trigo_desnudo",
         "cebada"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "siega_invierno",
@@ -110,14 +90,9 @@
         "trigo_desnudo",
         "cebada"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Pico de trabajo del año: todos los brazos en la cosecha."
+      "nota": "Pico de trabajo del año: todos los brazos en la cosecha. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "trilla_y_almacenado",
@@ -134,8 +109,6 @@
       ],
       "certeza": "reconstruccion",
       "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
         "seabra_2018",
         "tereso_ramil_alvarez_2013"
       ],
@@ -153,14 +126,9 @@
         "mijo",
         "panizo"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Deducida del ciclo del cultivo (siembra en abril–mayo); sin fuente etnobotánica cotejada."
+      "nota": "Deducida del ciclo del cultivo (siembra en abril–mayo); sin fuente etnobotánica cotejada. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "siembra_invierno",
@@ -175,17 +143,13 @@
         "trigo_desnudo",
         "cebada"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "ganado_al_abrigo",
-      "nombre": "Ganado al abrigo, con forraje almacenado",
+      "nombre": "Ganado al abrigo, alimentado con paja, heno cortado con hoz y ramón (hoja de árbol)",
       "meses": [
         12,
         1,
@@ -199,13 +163,9 @@
         "porcino",
         "caballo"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "partos_ovicaprinos",
@@ -218,13 +178,9 @@
         "ovino",
         "caprino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "pastos_bajos",
@@ -240,13 +196,9 @@
         "ovino",
         "caprino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "arrancado_lana",
@@ -259,14 +211,9 @@
       "especies": [
         "ovino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "El esquileo con tijeras de hierro es tardío."
+      "nota": "El esquileo con tijeras de hierro es tardío. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "pastos_altos",
@@ -281,14 +228,26 @@
         "ovino",
         "caprino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
+      "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Sin pruebas de trashumancia a larga distancia."
+      "nota": "Sin pruebas de trashumancia a larga distancia. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
+    },
+    {
+      "id": "corte_de_hierba_y_ramon",
+      "nombre": "Corte de hierba con hoz y de ramón para el invierno",
+      "meses": [
+        6,
+        9
+      ],
+      "ambito": "ganado",
+      "especies": [
+        "vacuno",
+        "ovino",
+        "caprino"
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "La biblia cita la primera hierba segada en junio; la guadaña es básicamente romana, así que se corta con hoz. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "rastrojos",
@@ -303,13 +262,9 @@
         "ovino",
         "caprino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "seleccion_invernada",
@@ -324,13 +279,9 @@
         "caprino",
         "porcino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "matanza",
@@ -342,13 +293,9 @@
       "especies": [
         "porcino"
       ],
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar). El salado depende de la sal, cuya producción prerromana está sin verificar: en el interior llegaría por intercambio."
     },
     {
       "id": "recogida_bellota",
@@ -387,13 +334,9 @@
         9
       ],
       "ambito": "monte",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "lena_y_canteria",
@@ -403,13 +346,9 @@
         2
       ],
       "ambito": "monte",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "reparacion_casas",
@@ -418,13 +357,9 @@
         3
       ],
       "ambito": "casa",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "hilado_y_tejido",
@@ -435,30 +370,35 @@
         2
       ],
       "ambito": "casa",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "xunta_esfolladas",
-        "barreiro_painzo",
-        "seabra_2018"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     },
     {
       "id": "marisqueo",
       "nombre": "Marisqueo a pie en las mareas vivas",
       "meses": [
+        1,
+        2,
+        3,
         4,
         5,
-        6
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
       ],
       "ambito": "costa",
       "zona": "costa",
-      "certeza": "reconstruccion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Los concheros de castros costeros son consenso (Bejega 2015); la estacionalidad no tiene fuente. Propuesta: todo el año, con picos en las mareas vivas de los equinoccios (marzo–abril y septiembre–octubre). Valor de equilibrio provisional.",
       "fuentes": [
         "bejega_marisqueo"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Los concheros de castros costeros son consenso; la estacionalidad es reconstrucción."
+      ]
     },
     {
       "id": "pesca_costera",
@@ -469,11 +409,9 @@
       ],
       "ambito": "costa",
       "zona": "costa",
-      "certeza": "reconstruccion",
-      "fuentes": [
-        "bejega_marisqueo"
-      ],
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
     }
   ]
 }

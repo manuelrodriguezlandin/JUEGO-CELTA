@@ -37,7 +37,7 @@ NameTable shipped_names() {
 
 TEST_CASE("The shipped name table loads and only offers names where they are attested") {
     const NameTable table = shipped_names();
-    REQUIRE(table.all().size() >= 19);  // List A of docs/historia/pueblos-y-onomastica.md §4.5.
+    REQUIRE(table.all().size() >= 12);  // List A of docs/historia/pueblos-y-onomastica.md §4.5.
 
     const PersonalName* reburrus = table.find("reburrus");
     const PersonalName* boutia = table.find("boutia");
@@ -48,6 +48,7 @@ TEST_CASE("The shipped name table loads and only offers names where they are att
     CHECK(boutia->sex == Sex::Female);
     CHECK(reburrus->weight > table.find("nicer")->weight);  // Very frequent vs occasional.
     CHECK(table.find("tancinus") == nullptr);              // Lusitanian only: excluded on purpose.
+    CHECK(table.find("avelea") == nullptr);                // Lusitanian too (Gallego Franco 2024).
 
     // Every epoch a name refers to exists, and none predates the Iron Age:
     // no personal name is known for the Neolithic, Chalcolithic or Bronze Age.
@@ -69,6 +70,7 @@ TEST_CASE("The shipped name table loads and only offers names where they are att
         CHECK_FALSE(table.candidates(sex, "hierro_ii").empty());
         CHECK(table.candidates(sex, "neolitico").empty());
         CHECK(table.candidates(sex, "bronce_final").empty());
+        CHECK(table.candidates(sex, "hierro_i").empty());  // Pending the director: late names only by default.
         Rng rng(7);
         CHECK(table.pick(sex, "neolitico", rng) == nullptr);
         const PersonalName* picked = table.pick(sex, "hierro_ii", rng);

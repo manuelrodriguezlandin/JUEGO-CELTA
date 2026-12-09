@@ -11,6 +11,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Rendimiento medido: un oppidum de 1500 personas durante 100 años tarda 0,24 s; 5000 personas, 1 s.
 - Cultivos, ganado y calendario (H1.2): `data/cultivos.json` (escanda, trigo desnudo, cebada, mijo y panizo), `data/ganado.json` (vacuno, oveja, cabra, cerdo y caballo) y `data/calendario.json` (25 tareas por meses, reconstruidas), con 9 fuentes nuevas, validador y cargador `galsim::load_farming` con pruebas. Fuera hasta verificarlos: lino, habas, avena, castaño y fiestas de invierno; el centeno, fuera por no ser prerromano.
 - Parámetros económicos (H1.2): `data/economia.json` con los 12 valores de la biblia y su rango (energía, parte del cereal y la bellota, cosecha, rendimientos, superficie, pérdidas en almacén y rebaños); las pérdidas y los rebaños, como equilibrio por no tener fuente. Cargador `galsim::load_economy` con una prueba que comprueba que los cálculos de la biblia cuadran entre sí.
+- Revisión histórica (subagente `revisor-historico`) de los datos nuevos, aplicada: sin anacronismos. Nombres: fuera Avelea, Ullea y Cilea (lusitanas, Gallego Franco 2024); Arceltius, Latronius, Rotamus y Caturo, a la lista B; recuentos de Vallejo 2021 corregidos (son de Lusitania y con los femeninos); nombres solo en Hierro II y fase final. Cultivos: tendencia oeste–este (escanda al oeste, trigo desnudo al interior). Calendario: solo 4 tareas tienen fuente que las respalde; el resto, equilibrio provisional. Rendimiento por hectárea, a equilibrio. Diez citas de `fuentes.json` corregidas.
 - Prueba de oro con un castro real (150 personas, 30 años, `data/demografia.json`): misma huella exigida en las tres plataformas de la CI.
 - Interfaz C (base de H1.8): `galsim_world_create_castro` y `galsim_world_partner`, sobre un nuevo `setup_castro` del núcleo que también usa la línea de comandos.
 - Criterio de H1.4 comprobado automáticamente en el informe (`--comprobar`): medidas del conjunto 8 de 8 en rango y 0 casos absurdos, pero 93 de 100 partidas con el crecimiento en rango (se pide 95). La causa es el azar de una aldea pequeña, no un fallo de reglas: con 300 personas salen 98. Informe regenerado con 100 partidas de 50 años.
@@ -20,9 +21,10 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 **Pendiente del director**
 - Nueva pregunta menor: cómo medir el crecimiento por partida en el criterio de H1.4 (`pendientes.md`; va con la hoja de ruta).
+- Nombres en Hierro I (añadido a la pregunta de nombres por época en `pendientes.md`).
 
 **Sigue**
-- Herramientas como datos y revisión histórica de los datos nuevos.
+- Esperar la ronda 2; mientras, buscar fuentes etnográficas para el calendario.
 
 ---
 

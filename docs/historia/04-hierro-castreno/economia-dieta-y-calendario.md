@@ -61,6 +61,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
   - En **Castelinho** (Torre de Moncorvo, Portugal) predominan los **trigos desnudos**, con cebada y **mijo** (*Panicum miliaceum*) en menor cantidad (Seabra et al. 2020).
   - En **Vila do Touro**, de transición del Bronce Final al Hierro, se almacenaban sobre todo trigo desnudo y mijo, y algo de cebada (Tereso et al. 2020).
 - **[CONSENSO]** La cebada vestida es frecuente y la desnuda, rara (Crastoeiro).
+- **[CONSENSO]** Hay una **tendencia oeste–este**: los castros atlánticos tienen como base los trigos vestidos (escanda), y el interior y la Meseta, los desnudos; Vila do Touro y Castelinho se parecen a estos últimos (Tereso et al. 2020, *Complutum* 31(2): 255–278). Para un castro de la Galicia atlántica, la escanda es el cereal principal.
 - **[CONSENSO]** El **mijo** se documenta de forma esporádica desde el Bronce Medio, se generaliza en el Bronce Final y está en varios castros gallegos (Tereso et al. 2016; ver `03-bronce.md` §3.1). El **panizo** es un cultivo secundario.
 - **[CONSENSO]** El **centeno** aparece en la península entre el s. III y la primera mitad del s. I a. C., pero como **mala hierba** entre la espelta; desaparece unos dos siglos y vuelve ya como cultivo, que se hace básico hacia los ss. III–IV d. C. (Seabra et al. 2023, *PLoS ONE*, que revisa Seabra et al. 2018). **No debe ser un cultivo disponible en ninguna época prerromana del juego.**
 - **[CONSENSO]** Los autores destacan el uso de cultivos poco exigentes y adaptados a climas fríos y suelos pobres (Seabra et al. 2018).
@@ -211,7 +212,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 
 ## Implicaciones para el juego
 
-En los datos del juego: `data/cultivos.json`, `data/ganado.json`, `data/calendario.json` y `data/economia.json` (los parámetros de la tabla; las pérdidas en almacén y los rebaños, como valores de equilibrio porque no tienen fuente) (solo lo verificado; lino, habas, avena, castaño y fiestas de invierno quedan fuera hasta comprobarlos).
+En los datos del juego: `data/cultivos.json`, `data/ganado.json`, `data/calendario.json` y `data/economia.json`. Tras la revisión del 9-12-2026, van como valores de equilibrio (sin pretensión histórica hasta encontrar fuente) las pérdidas en almacén, los rebaños, el rendimiento por hectárea y la mayoría de las tareas del calendario, que no tienen fuente etnográfica cotejada; las fuentes de la siembra del mijo tratan de faenas del maíz y solo valen como analogía (solo lo verificado; lino, habas, avena, castaño y fiestas de invierno quedan fuera hasta comprobarlos).
 
 1. **Simular** dos ciclos de cereal: de invierno (escanda, trigo, cebada) y de primavera (mijo, panizo). Diversificar reduce el riesgo, y eso da decisiones interesantes al jugador.
 2. **Bellota como recurso de reserva:** abundante, laboriosa de procesar (lavar y tostar) y menos nutritiva por persona-hora. El juego puede hacer que pese más en años malos y en montaña.
