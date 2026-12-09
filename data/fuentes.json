@@ -220,6 +220,25 @@
       "url": "https://dialnet.unirioja.es/descarga/articulo/6528860.pdf",
       "verificada": false,
       "nota": "Concheros y dos fases del marisqueo; revista y año sin verificar."
+    },
+    {
+      "id": "fao_energia_2004",
+      "cita": "FAO/OMS/UNU (2004). Human energy requirements. Report of a joint FAO/WHO/UNU expert consultation (Roma, 17–24 de octubre de 2001). FAO Food and Nutrition Technical Report Series 1.",
+      "verificada": false,
+      "nota": "Necesidades energéticas por edad, sexo y actividad; falta citar la tabla concreta."
+    },
+    {
+      "id": "columela_re_rustica",
+      "cita": "Columela, De re rustica 3.3.4 (rendimiento del grano en Italia); con Varrón y Cicerón, In Verrem, como contraste.",
+      "verificada": false,
+      "nota": "Cifras comprobadas solo a través de fuentes secundarias; Erdkamp considera sesgada la de Columela."
+    },
+    {
+      "id": "bahs_rendimientos",
+      "cita": "British Agricultural History Society, base de datos de rendimientos de cultivos (con la cita de P. Reynolds, granja experimental de Butser).",
+      "url": "https://www.bahs.org.uk/crop-yields-database/the-data/",
+      "verificada": false,
+      "nota": "Rendimientos medievales europeos como analogía; origen exacto de la cita de Reynolds sin verificar."
     }
   ]
 }

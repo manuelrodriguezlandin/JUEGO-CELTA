@@ -5,6 +5,7 @@ add_library(galsim_core STATIC
   src/random.cpp
   src/calendar.cpp
   src/demography.cpp
+  src/economy.cpp
   src/epochs.cpp
   src/farming.cpp
   src/names.cpp
@@ -62,6 +63,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_random.cpp
     tests/test_calendar.cpp
     tests/test_demography.cpp
+    tests/test_economy.cpp
     tests/test_epochs.cpp
     tests/test_farming.cpp
     tests/test_names.cpp

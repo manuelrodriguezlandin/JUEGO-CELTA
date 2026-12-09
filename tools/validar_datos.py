@@ -16,7 +16,8 @@ Rules (see data/README.md):
     "sexo" hombre | mujer, a positive integer "peso", epochs that exist in
     data/epocas.json, and at least one name per sex; "cultivo", "especie" and
     "tarea_estacional": names, known epochs, cycles, uses, months 1-12, and
-    references to crops and species that exist.
+    references to crops and species that exist; "economia": every parameter the
+    core needs, with "minimo" <= "valor" <= "maximo" and shares at most 1.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -256,9 +257,42 @@ def check_names(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: no hay ningún nombre de {sex}")
 
 
+ECONOMY_PARAMETERS = {
+    "energia_persona_dia", "parte_energia_cereal", "parte_energia_bellota",
+    "grano_consumido_persona_anio", "cosecha_bruta_persona_anio", "rendimiento_por_semilla",
+    "rendimiento_por_hectarea", "superficie_sembrada_persona", "perdidas_almacen_anio",
+    "vacuno_por_unidad_domestica", "ovicaprinos_por_unidad_domestica", "cerdos_por_unidad_domestica",
+}
+
+
+def check_economy(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::economy_from_json (sim/src/economy.cpp)."""
+    seen = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        rid = rec.get("id")
+        where = f"{rel}[{i}] ({rid})"
+        if rid not in ECONOMY_PARAMETERS:
+            errors.append(f"{where}: parámetro desconocido")
+            continue
+        seen.add(rid)
+        check_text(where, rec, "unidad", errors)
+        value, low, high = rec.get("valor"), rec.get("minimo", rec.get("valor")), rec.get("maximo", rec.get("valor"))
+        if not all(is_number(v) and v >= 0 for v in (value, low, high)):
+            errors.append(f"{where}: 'valor', 'minimo' y 'maximo' deben ser números no negativos")
+        elif not low <= value <= high:
+            errors.append(f"{where}: debe cumplirse minimo <= valor <= maximo")
+        elif rec.get("unidad") == "proporcion" and high > 1:
+            errors.append(f"{where}: una proporción no puede pasar de 1")
+    for missing in sorted(ECONOMY_PARAMETERS - seen):
+        errors.append(f"{rel}: falta el parámetro '{missing}'")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
+    "economia": check_economy,
 }
 
 

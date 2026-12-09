@@ -33,6 +33,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
 - Personas: registro `People` del mundo (ids densos que no se reutilizan; los muertos se conservan). Altas y bajas solo con `world.add_founder`, `world.record_birth` y `world.record_death`, que validan y anotan el suceso.
 - Cultivos, ganado y calendario: `FarmingData` (`load_farming(dir)` carga los tres archivos y valida sus referencias cruzadas); los meses del calendario van de 0 = enero, como `month_of()`.
+- Parámetros con nombre (demografía, economía): tabla `kParameters` de punteros a miembro en el cargador, con su lista gemela en `tools/validar_datos.py`; un parámetro nuevo se añade en los dos sitios.
 - Nombres de persona: `NameTable` (`load_names`, `data/nombres.json`); sorteo con `pick(sexo, época, rng)`, que gasta un número del flujo.
 - Demografía de fondo: `DemographySystem` (ADR 0007), datos en `data/demografia.json`. Azar por flujos (propósito, persona, día) con etiquetas `kTag…` que nunca se renumeran; causas de muerte en `death_cause`.
 - Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.

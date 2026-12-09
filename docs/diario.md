@@ -10,6 +10,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Nombres de persona: `data/nombres.json` con los 19 nombres atestiguados de la lista A (11 de hombre y 8 de mujer), con zona, peso de frecuencia, épocas de uso (solo Hierro) y 11 fuentes nuevas en `fuentes.json`, todas sin verificar y con nota de qué cotejar. Validador (`check_names`) y cargador `galsim::load_names` con sorteo ponderado reproducible y pruebas.
 - Rendimiento medido: un oppidum de 1500 personas durante 100 años tarda 0,24 s; 5000 personas, 1 s.
 - Cultivos, ganado y calendario (H1.2): `data/cultivos.json` (escanda, trigo desnudo, cebada, mijo y panizo), `data/ganado.json` (vacuno, oveja, cabra, cerdo y caballo) y `data/calendario.json` (25 tareas por meses, reconstruidas), con 9 fuentes nuevas, validador y cargador `galsim::load_farming` con pruebas. Fuera hasta verificarlos: lino, habas, avena, castaño y fiestas de invierno; el centeno, fuera por no ser prerromano.
+- Parámetros económicos (H1.2): `data/economia.json` con los 12 valores de la biblia y su rango (energía, parte del cereal y la bellota, cosecha, rendimientos, superficie, pérdidas en almacén y rebaños); las pérdidas y los rebaños, como equilibrio por no tener fuente. Cargador `galsim::load_economy` con una prueba que comprueba que los cálculos de la biblia cuadran entre sí.
 - Criterio de H1.4 comprobado automáticamente en el informe (`--comprobar`): medidas del conjunto 8 de 8 en rango y 0 casos absurdos, pero 93 de 100 partidas con el crecimiento en rango (se pide 95). La causa es el azar de una aldea pequeña, no un fallo de reglas: con 300 personas salen 98. Informe regenerado con 100 partidas de 50 años.
 
 **Decidido (técnico)**
@@ -19,7 +20,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Nueva pregunta menor: cómo medir el crecimiento por partida en el criterio de H1.4 (`pendientes.md`; va con la hoja de ruta).
 
 **Sigue**
-- Parámetros económicos, oficios y herramientas como datos (H1.2).
+- Herramientas como datos y revisión histórica de los datos nuevos.
 
 ---
 
