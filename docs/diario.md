@@ -4,6 +4,17 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 (16 h) · Continuación automática · Fauna de castros (sin éxito)
+
+**Hecho**
+- Sin respuestas nuevas del director; `main` y CI en verde.
+- Búsqueda breve de etnografía ganadera y fauna de castros gallegos para los meses del ganado: las fuentes buenas están en webs bloqueadas (revpubli y portalcientifico de la Universidad de León) o caídas (Dialnet, 503); el PDF de Zephyrus que sí se abrió es el de los mariscos de Punta dos Prados, ya citado. Queda una pista sin verificar (ovicaprinos ≈ 60 % de los restos en castros costeros, estudio de Cantodorxo), anotada en la biblia y en `tareas-pc.md` §4, paso 5.
+
+**Sigue**
+- Esperar la ronda 2 y las demás preguntas de `pendientes.md`; no insistir en la fauna desde la nube.
+
+---
+
 ## 2026-12-09 (tarde) · Continuación automática · Fuentes del calendario y robustez
 
 **Hecho**

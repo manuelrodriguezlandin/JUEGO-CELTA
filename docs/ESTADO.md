@@ -28,7 +28,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 1. **Ronda 3 preparada** (`docs/diseno/personas-opciones.md`: necesidades, emociones y personalidad, habilidades, parejas y residencia, crisis, salud y relaciones, con opciones y recomendación). Plantearla en cuanto llegue la ronda 2; mientras, no integrar nada de diseño.
 2. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 3. **H1.1 Documento de diseño de personas y ciclo de vida** (tras las rondas 2 y 3).
-4. Técnico sin dependencias mientras tanto: casi todo lo que queda depende del director. Candidatos menores: etnografía ganadera para los meses del ganado y fuentes faunísticas consultables (muchas webs bloqueadas: `tareas-pc.md` §4). Las herramientas como datos esperan a la fase de construcción y herramientas (su orden lo confirma el director); los oficios, a la pregunta 4 de la ronda 2 (reparto de tareas).
+4. Técnico sin dependencias mientras tanto: casi todo lo que queda depende del director. Candidato menor: etnografía ganadera y fauna de castros para los meses del ganado; buscado el 9-12 sin éxito (las fuentes están en webs bloqueadas o caídas; lista y pista de Cantodorxo en `tareas-pc.md` §4, paso 5). No insistir desde la nube. Las herramientas como datos esperan a la fase de construcción y herramientas (su orden lo confirma el director); los oficios, a la pregunta 4 de la ronda 2 (reparto de tareas).
 
 ## Bloqueos
 
