@@ -44,3 +44,12 @@ Para una sesión de Claude Code en el PC (no para el director):
 2. Crear el proyecto de Unreal y un módulo *ThirdParty* que enlace `galsim_core` como biblioteca estática (ver `docs/decisiones/0001-arquitectura-nucleo-y-motor.md`). Si da problemas, probar la variante DLL con la misma interfaz C.
 3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento.
 4. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets* para automatizar el editor.
+
+## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
+
+Desde la nube, Dialnet, Digital.CSIC, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.
+
+Para una sesión de Claude Code en el PC del director (no hace falta que el director haga nada a mano):
+1. Recorrer `data/fuentes.json` y las marcas **[SIN VERIFICAR]** de `docs/historia/`, empezando por las fuentes de las épocas (`data/epocas.json`) y de la demografía (`04-hierro-castreno/sociedad-y-demografia.md`).
+2. Abrir cada texto completo, comprobar que respalda lo que se le atribuye y corregir título, autoría, páginas y etiqueta de certeza.
+3. Poner `"verificada": true` solo en las fuentes leídas de verdad, y anotar en `docs/diario.md` qué se comprobó.
