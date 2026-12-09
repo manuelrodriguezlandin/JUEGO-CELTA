@@ -35,6 +35,18 @@ typedef struct galsim_event {
     uint32_t reserved;
 } galsim_event;
 
+/* One person of the registry (see people.hpp). Days are days elapsed since the
+ * start of the game; founders are born on negative days. */
+typedef struct galsim_person {
+    int64_t birth_day;
+    int64_t death_day;  /* INT64_MAX while alive. */
+    uint32_t id;        /* 1-based, never reused; 0 means nobody. */
+    uint32_t mother;    /* 0 if unknown or founder. */
+    uint32_t father;    /* 0 if unknown or founder. */
+    uint8_t sex;        /* 0 female, 1 male. */
+    uint8_t reserved[3];
+} galsim_person;
+
 uint32_t galsim_api_version(void);
 
 /* Returns NULL on allocation failure. */
@@ -60,6 +72,12 @@ int galsim_world_load(galsim_world* world, const uint8_t* data, size_t size);
  * `index` is valid; otherwise returns 0 and leaves `out` untouched. */
 uint64_t galsim_world_event_count(const galsim_world* world);
 int galsim_world_event(const galsim_world* world, uint64_t index, galsim_event* out);
+
+/* People. galsim_world_person returns 1 and fills `out` for ids 1..count;
+ * otherwise returns 0 and leaves `out` untouched. */
+uint64_t galsim_world_person_count(const galsim_world* world);
+uint64_t galsim_world_living_count(const galsim_world* world);
+int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* out);
 
 #ifdef __cplusplus
 }

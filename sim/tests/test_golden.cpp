@@ -21,7 +21,7 @@ using namespace galsim;
 namespace {
 
 // Exercises every logic-safe primitive: Fixed arithmetic, chance, normal_fixed,
-// uniform_int, per-entity streams and the event log.
+// uniform_int, per-entity streams, the event log and the people registry.
 class GoldenSystem final : public System {
 public:
     explicit GoldenSystem(const World& world) {
@@ -44,6 +44,19 @@ public:
             }
             v -= Fixed::ratio(rng.uniform_int(0, 3), 1000);
             values_[i] = v;
+        }
+        // People: rare births to adult women and rare deaths, in id order.
+        const auto living = world.people().living();
+        const std::vector<PersonId> snapshot(living.begin(), living.end());
+        Rng& rng = rngs_.front();
+        for (const PersonId id : snapshot) {
+            const Person& person = *world.people().find(id);
+            if (rng.chance(Fixed::lit(0.0001))) {
+                world.record_death(id, 1);
+            } else if (person.sex == Sex::Female && People::age_years(person, world.days_elapsed()) >= 16 &&
+                       rng.chance(Fixed::lit(0.0008))) {
+                world.record_birth(rng.chance(Fixed::lit(0.5)) ? Sex::Female : Sex::Male, id);
+            }
         }
     }
     std::uint64_t state_hash() const noexcept override {
@@ -69,9 +82,14 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
     World world(config);
     world.add_system(std::make_unique<testing::RandomWalkSystem>(world));
     world.add_system(std::make_unique<GoldenSystem>(world));
+    for (std::int32_t i = 0; i < 20; ++i) {
+        REQUIRE(world.add_founder(-(10 + 2 * i) * kDaysPerYear - i, i % 2 == 0 ? Sex::Female : Sex::Male) != kNobody);
+    }
     world.step_days(20 * kDaysPerYear);
+    INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
+    CHECK(world.people().size() > 20);
 
-    constexpr std::uint64_t kExpected = 0x40F2A87FFF69572ULL;
+    constexpr std::uint64_t kExpected = 0x995C09A2892E3186ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

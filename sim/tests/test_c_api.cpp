@@ -67,3 +67,20 @@ TEST_CASE("C API exposes the event log") {
     CHECK(galsim_world_event_count(nullptr) == 0);
     galsim_world_destroy(world);
 }
+
+TEST_CASE("C API exposes the people registry") {
+    galsim_world* world = galsim_world_create(3, galsim::from_bce(300));
+    galsim_world_step_days(world, 10);
+    CHECK(galsim_world_person_count(world) == 0);
+    CHECK(galsim_world_living_count(world) == 0);
+    galsim_person p{};
+    p.id = 77;
+    CHECK(galsim_world_person(world, 1, &p) == 0);
+    CHECK(galsim_world_person(world, 0, &p) == 0);
+    CHECK(p.id == 77);  // untouched on failure
+    CHECK(galsim_world_person(nullptr, 1, &p) == 0);
+    CHECK(galsim_world_person(world, 1, nullptr) == 0);
+    CHECK(galsim_world_person_count(nullptr) == 0);
+    CHECK(galsim_world_living_count(nullptr) == 0);
+    galsim_world_destroy(world);
+}

@@ -3,6 +3,8 @@
 #include <string>
 #include <utility>
 
+#include "galsim/event_kinds.hpp"
+
 namespace galsim {
 
 World::World(const WorldConfig& config) : config_(config) {}
@@ -29,12 +31,30 @@ void World::record_event(std::uint32_t kind, std::uint32_t subject, std::uint32_
     (void)events_.record(Event{days_elapsed_, value, kind, subject, object});
 }
 
+PersonId World::add_founder(std::int64_t birth_day, Sex sex, PersonId mother, PersonId father) {
+    if (birth_day > days_elapsed_) return kNobody;
+    return people_.add(birth_day, sex, mother, father);
+}
+
+PersonId World::record_birth(Sex sex, PersonId mother, PersonId father) {
+    const PersonId child = people_.add(days_elapsed_, sex, mother, father);
+    if (child != kNobody) record_event(event_kind::kBirth, child, mother, father);
+    return child;
+}
+
+bool World::record_death(PersonId person, std::int64_t cause) {
+    if (!people_.kill(person, days_elapsed_)) return false;
+    record_event(event_kind::kDeath, person, kNobody, cause);
+    return true;
+}
+
 std::uint64_t World::state_hash() const noexcept {
     std::uint64_t h = kHashSeed;
     h = hash_mix(h, config_.seed);
     h = hash_mix(h, static_cast<std::uint64_t>(config_.start_year));
     h = hash_mix(h, static_cast<std::uint64_t>(days_elapsed_));
     h = hash_mix(h, events_.hash());
+    h = hash_mix(h, people_.hash());
     for (const auto& system : systems_) {
         h = hash_mix(h, system->state_hash());
     }
@@ -49,6 +69,7 @@ std::vector<std::byte> World::save() const {
     out.i32(config_.start_year);
     out.i64(days_elapsed_);
     events_.save(out);
+    people_.save(out);
     out.u32(static_cast<std::uint32_t>(systems_.size()));
     for (const auto& system : systems_) {
         Writer blob;
@@ -83,6 +104,15 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     if (!in.ok() || days < 0 || !events.load(in, days)) {
         return false;
     }
+    People people;
+    if (!people.load(in)) {
+        return false;
+    }
+    for (const Person& person : people.all()) {
+        if (person.birth_day > days || (person.is_dead() && person.death_day > days)) {
+            return false;
+        }
+    }
     const std::uint32_t count = in.u32();
     if (!in.ok() || count != systems_.size()) {
         return false;
@@ -104,6 +134,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     config_ = config;
     days_elapsed_ = days;
     events_ = std::move(events);
+    people_ = std::move(people);
     for (std::size_t i = 0; i < systems_.size(); ++i) {
         Reader blob(blobs[i]);
         if (!systems_[i]->load(blob) || !blob.ok() || !blob.at_end()) {

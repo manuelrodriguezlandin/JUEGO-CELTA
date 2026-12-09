@@ -78,4 +78,31 @@ int galsim_world_event(const galsim_world* world, uint64_t index, galsim_event* 
     return 1;
 }
 
+uint64_t galsim_world_person_count(const galsim_world* world) {
+    return world != nullptr ? world->world.people().size() : 0;
+}
+
+uint64_t galsim_world_living_count(const galsim_world* world) {
+    return world != nullptr ? world->world.people().living().size() : 0;
+}
+
+int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* out) {
+    if (world == nullptr || out == nullptr) {
+        return 0;
+    }
+    const galsim::Person* p = world->world.people().find(id);
+    if (p == nullptr) {
+        return 0;
+    }
+    galsim_person result{};
+    result.birth_day = p->birth_day;
+    result.death_day = p->death_day;
+    result.id = p->id;
+    result.mother = p->mother;
+    result.father = p->father;
+    result.sex = static_cast<uint8_t>(p->sex);
+    *out = result;
+    return 1;
+}
+
 }  // extern "C"

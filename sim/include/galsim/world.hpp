@@ -19,6 +19,7 @@
 
 #include "galsim/calendar.hpp"
 #include "galsim/event_log.hpp"
+#include "galsim/people.hpp"
 #include "galsim/random.hpp"
 #include "galsim/serialization.hpp"
 
@@ -74,6 +75,18 @@ public:
                       std::int64_t value = 0);
     const EventLog& events() const noexcept { return events_; }
 
+    // Everyone who has lived in the world (see people.hpp). Changes go through
+    // the functions below so that births and deaths are always in the log.
+    const People& people() const noexcept { return people_; }
+    // A person already alive when they enter the simulation (initial population,
+    // newcomers): no birth event. birth_day must not be after today.
+    PersonId add_founder(std::int64_t birth_day, Sex sex, PersonId mother = kNobody,
+                         PersonId father = kNobody);
+    // A birth today; records event_kind::kBirth. Returns kNobody if impossible.
+    PersonId record_birth(Sex sex, PersonId mother, PersonId father = kNobody);
+    // A death today; records event_kind::kDeath with the cause code.
+    bool record_death(PersonId person, std::int64_t cause = 0);
+
     // Stable 64-bit summary of the whole world state, including the event log.
     std::uint64_t state_hash() const noexcept;
 
@@ -85,7 +98,7 @@ public:
     bool load(std::span<const std::byte> data);
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
-    static constexpr std::uint32_t kSaveFormatVersion = 2;  // 2: event log
+    static constexpr std::uint32_t kSaveFormatVersion = 3;  // 2: event log; 3: people
 
 private:
     bool load_unchecked(std::span<const std::byte> data);
@@ -93,6 +106,7 @@ private:
     WorldConfig config_;
     std::int64_t days_elapsed_ = 0;
     EventLog events_;
+    People people_;
     std::vector<std::unique_ptr<System>> systems_;
 };
 
