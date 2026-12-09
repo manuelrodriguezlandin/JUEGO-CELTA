@@ -53,3 +53,6 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
 1. Recorrer `data/fuentes.json` y las marcas **[SIN VERIFICAR]** de `docs/historia/`, empezando por las fuentes de las épocas (`data/epocas.json`) y de la demografía (`04-hierro-castreno/sociedad-y-demografia.md`).
 2. Abrir cada texto completo, comprobar que respalda lo que se le atribuye y corregir título, autoría, páginas y etiqueta de certeza.
 3. Poner `"verificada": true` solo en las fuentes leídas de verdad, y anotar en `docs/diario.md` qué se comprobó.
+4. Prioridad para el director de eventos (Roma): Orosio V.5.12 (cifras de la batalla de Bruto) y VI.21 (foso del Medulio: 15 millas frente a las 18 de Floro), Mela III.11 (*Turris Augusti*), Silio Itálico, *Punica* III 344–353, y la cronología de Paulo Fabio Máximo (Diccionario Biográfico de la RAH). También los museos de Ourense y Viladonga (puñales de antenas, tipo Cariño).
+
+Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es y uvadoc.uva.es. Es una decisión del director (ajustes del entorno).
