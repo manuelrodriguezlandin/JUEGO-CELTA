@@ -17,6 +17,11 @@ _Lo primero que lee cada sesión. Breve y al día._
   - Mijo en mayo–junio; nombres también en Hierro I (como reconstrucción más débil).
   - Dominios en latín permitidos.
   - Ronda 3 planteada en `decisiones/pendientes.md`.
+- **Investigación nueva, revisada por `revisor-historico`:**
+  - Ficha de Castrolandín (`historia/castros/castrolandin.md`). Lo leído no muestra estructuras anteriores al s. II a. C., así que en el 300 a. C. quizá no existía. Población documentada: ninguna; por analogía, 25–60 personas.
+  - Caza, pesca, recolección y fauna (`historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`). La caza es poca donde hay hueso (≈ 3 % de la carne); la bellota está en todos los yacimientos; las legumbres, confirmadas en As Laias (ss. IV–III a. C.).
+  - Corregidas citas de otros documentos (Cantodorxo está en O Grove; Fernández Rodríguez 1996 es de un solo autor).
+  - Ronda 4 planteada.
 - Núcleo `galsim` (C++20): azar reproducible, calendario, coma fija Q32.32 (ADR 0005), guardar/cargar (formato v3), interfaz C para Unreal, registro de sucesos, lector JSON propio (ADR 0006), épocas (`load_epochs`) y **registro de personas**. CI en GCC, Clang + detectores y MSVC.
 - **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
 - **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Aún no se asignan a las personas (espera a H1.3).
@@ -36,14 +41,14 @@ _Lo primero que lee cada sesión. Breve y al día._
 ## Siguientes objetivos (en orden)
 
 1. **Ronda 3** (necesidades, emociones y personalidad, parejas, intervención en los oficios, fundar otro asentamiento): planteada en `decisiones/pendientes.md`; registrar las respuestas cuando lleguen.
-2. **Investigación en curso (9-12, noche)**: ficha de Castrolandín (`historia/castros/castrolandin.md`) y caza, pesca, recolección y fauna (`historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`). Al terminar: revisión con `revisor-historico` y commit.
+2. **Ronda 4** (Castrolandín en el 300 a. C., población inicial, especies sin restos, peso de la caza, peces que remontan el Umia): planteada en `decisiones/pendientes.md`. Depende de ella la situación de partida del prototipo (`scenario.hpp`).
 3. **Investigación siguiente** (sin depender del director): medicina natural y especialistas en curar; oficios del castro con base arqueológica (herrería, orfebrería, cantería, alfarería, tejido…). Después, datos en `data/` (fauna salvaje, alimentos silvestres, oficios) con validador y cargador (H1.2).
 4. **H1.1 Documento de diseño de personas** en cuanto llegue la ronda 3.
 5. Mejoras técnicas mientras tanto (el director lo autoriza: "seguir mejorando lo que ya existe").
 
 ## Bloqueos
 
-- Ronda 3 del director: `docs/decisiones/pendientes.md`. Bloquea H1.1; no bloquea la investigación ni los datos.
+- Rondas 3 y 4 del director: `docs/decisiones/pendientes.md`. Bloquean H1.1 y la situación de partida; no bloquean la investigación ni los datos.
 - H0.6: especificaciones del PC del director (`docs/tareas-pc.md` §1).
 
 ---

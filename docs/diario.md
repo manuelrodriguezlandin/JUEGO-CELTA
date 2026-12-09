@@ -17,11 +17,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Criterio de H1.4 según 0008: por partida, ni extinción ni disparo (entre la mitad y el triple); los rangos de la biblia, en el conjunto. Con 100 partidas de 50 años **cumple**: 100 de 100, 8 de 8 medidas y 0 casos absurdos.
 - Ronda 3 planteada en `pendientes.md`: necesidades, emociones y personalidad, parejas, intervención en los oficios y fundar otro asentamiento. `personas-opciones.md` marca lo ya decidido.
 - Hoja de ruta de la Fase 1 ajustada: animales, alimentos, oficios, especialista en curar y segregación.
-- Investigación lanzada: ficha de Castrolandín y caza, pesca, recolección y fauna.
+- Investigación terminada y revisada (`revisor-historico`), con las correcciones aplicadas:
+  - **Ficha de Castrolandín.** Lo leído (Parcero-Oubiña et al. 2009) data la fase más antigua conocida "probablemente" en el s. II a. C., y la fundación en el s. IV solo consta en un resumen y en la Deputación. Población: sin estimación académica; por analogía, 25–60 personas.
+  - **Caza, pesca, recolección y fauna.** Caza ≈ 3 % de la carne (Cellagú, con la mitad, está discutido); bellota en todos los yacimientos; legumbres en As Laias; trucha y anguila en el Umia; el salmón y la lamprea, según el salto de Segade.
+- Fuentes corregidas: `fernandez_rodriguez_1996` (antes `ramil_fernandez_1996`, autoría errónea), Cantodorxo en O Grove (*Gallaecia* 17) y el enlace de Punta dos Prados en `paleoambiente.md`.
+- Ronda 4 planteada: qué Castrolandín hay en el 300 a. C., población inicial, especies sin restos, peso de la caza y peces que remontan el río.
 
 **Sigue**
-- Integrar y revisar las dos investigaciones.
-- Después, medicina natural y oficios, y los datos de fauna salvaje, alimentos silvestres y oficios.
+- Esperar las rondas 3 y 4.
+- Investigación: medicina natural y especialistas en curar; oficios del castro.
+- Datos de fauna salvaje, alimentos silvestres y legumbres en `data/`, según lo que decida la ronda 4.
 
 ---
 

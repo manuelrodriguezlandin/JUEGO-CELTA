@@ -149,7 +149,7 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
 | Zorro | Sí | Ataca corderos y cabritos | [RECONSTRUCCIÓN] | Ídem. |
 | Oso pardo | Raro | Suceso infrecuente | [RECONSTRUCCIÓN] | `../paleoambiente.md` §3.1 (sierras orientales). |
 | Lince | Dudoso | Predador menor | [SIN VERIFICAR] | §6. |
-| Cabra montés, rebeco | No en Cuntis (son de montaña) | — | [CONSENSO] en Asturias central | Adán Álvarez 2003. |
+| Cabra montés, rebeco | No en Cuntis: el entorno es un valle sin escarpes | — | Presencia en Asturias: [CONSENSO] (Cellagú) / Ausencia en Cuntis: [RECONSTRUCCIÓN] | Adán Álvarez 2003. La cabra montés portuguesa vivió en las sierras graníticas del Xurés-Gerês y de Galicia hasta 1890–1892 (§6). |
 | Uro, caballo salvaje, castor | No en el prototipo | — | [SIN VERIFICAR] en Galicia hacia el 300 a. C. | §6. |
 | Gato montés, tejón, marta, nutria | Sí | Ambiente; pieles | [RECONSTRUCCIÓN] | `../paleoambiente.md` §3.1. |
 
@@ -178,20 +178,27 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
   - el ciervo es la **única especie salvaje**: 33 restos (un **0,5 % del NR**) y un NMI de 2. Los autores concluyen que «la caza constituyó una actividad marginal» (p. 263);
   - en los niveles de los ss. II–I a. C. del mismo castro, el ciervo sube al 3,6 % del NR (Albizuri 2001, en Liesau y García 2005, fig. 4);
   - Maya y Cuesta (2001) dan para la fase prerromana un 3,8 % de caza frente a un 96,2 % de ganado (citados por Adán Álvarez 2003, p. 104).
-- **[CONSENSO] Castiello de Cellagú o Llagú** (Latores, Oviedo). Está a 280 m, sobre caliza, junto al río Gafo. Tiene más de 15 000 restos, y la fauna estudiada suma unas 1000 piezas (Adán Álvarez 2003):
-  - **fase prerromana (ss. V/IV–III a. C.):** domésticos, 49 %; caza, 51 %. Por especies: ciervo 17 %, jabalí 18 % y cabra montés 17 %, frente a bóvidos 20 %, ovicápridos 25 %, caballo 2 % y perro 2 %;
-  - **fase romana (ss. I–II d. C.):** caza, 40,6 %. Ciervo 15 %, jabalí 14 %, cabra montés 9 %, corzo 3 % y rebeco 0,3 %;
-  - **ojo:** en estas cifras no aparece el cerdo doméstico. Todos los suidos figuran como jabalí, y lo mismo ocurre en el gráfico que Liesau y García (2005, fig. 3) toman de Adán. Como cerdo y jabalí se distinguen mal en huesos fragmentados, la frontera entre caza y ganado depende de esa identificación **[DEBATIDO]**.
-- **[CONSENSO] Otros castros asturianos**, según la síntesis de Adán Álvarez (2003, p. 104):
+- **[DEBATIDO] Castiello de Cellagú o Llagú** (Latores, Oviedo). Está a 280 m, sobre caliza, junto al río Gafo.
+  - **Lo que da Adán Álvarez (2003):** el yacimiento tiene más de 15 000 restos, pero él estudió solo unas 1000 piezas, de los niveles N5–N6 (prerromanos) y N3 (romano) (nota 12). Sus porcentajes son:
+    - **fase prerromana (ss. V/IV–III a. C.):** domésticos, 49 %; caza, 51 %. Por especies, ciervo 17 %, jabalí 18 % y cabra montés 17 %, frente a bóvidos 20 %, ovicápridos 25 %, caballo 2 % y perro 2 %;
+    - **fase romana (ss. I–II d. C.):** caza, 40,6 %. Ciervo 15 %, jabalí 14 %, cabra montés 9 %, corzo 3 % y rebeco 0,3 %;
+    - en estas cifras no aparece el cerdo doméstico: todos los suidos figuran como jabalí.
+  - **La postura de Liesau y García:**
+    - en su estudio del Llagú romano (2002), el cerdo es el **29,2 %** y el ciervo el **1,8 %**, frente al 0 % de cerdo y el 40,6 % de caza de Adán;
+    - en 2005 (p. 265) sugieren que la caza abundante de Cellagú puede reflejar el **consumo de ciertas casas** más que el del poblado entero.
+  - **Qué se concluye:** la frontera entre caza y ganado depende de cómo se identifiquen los suidos (cerdo o jabalí) y de qué parte del poblado se muestree. Hasta poder comparar las dos series, el 51 % de caza de Cellagú es una cifra **discutida**, no un dato regional.
+- **[SIN VERIFICAR] Otros castros asturianos**, según la síntesis de Adán Álvarez (2003, p. 104), que da los datos de segunda mano:
   - jabalí en San Chuis;
   - ciervo en los castros del Navia y en La Campa Torres;
   - cabra montés y corzo en Caravia y La Campa Torres;
   - rebaños de ovejas en el Chao Samartín (Villa 1999).
-- **[CONSENSO] La Ulaña** (Humada, Burgos; *oppidum* de la Segunda Edad del Hierro en territorio cántabro): la única caza son 3 restos de **jabalí** (Marín Arroyo y Cisneros Cunchillos 2008, pp. 156–157). Es la Meseta norte y vale como contraste.
-- **[DEBATIDO] Lectura de conjunto.** No hay una cifra regional: hay **mucha variación entre castros**. Podría depender:
+
+  Para La Campa Torres, el estudio directo de Liesau y García (2005) da el ciervo como **única especie salvaje**, así que la cabra montés y el corzo que Adán sitúa allí quedan **[SIN VERIFICAR]**.
+- **[CONSENSO] La Ulaña** (Humada, Burgos; *oppidum* de la Segunda Edad del Hierro en territorio cántabro): la única caza son unos 3 restos de **jabalí** de un total de 216 (Marín Arroyo y Cisneros Cunchillos 2008, pp. 156–157). Es una muestra muy pequeña, de la Meseta norte, que vale solo como contraste.
+- **[DEBATIDO] Lectura de conjunto.** No hay una cifra regional. Los yacimientos medidos dan una caza baja, del 0,5 al 4 % de los restos, y Cellagú es la excepción discutida. Las diferencias podrían depender:
   - del bosque disponible;
-  - del relieve (las cabras y rebecos de Cellagú exigen roquedo calizo);
-  - de la conservación del hueso;
+  - del relieve: la cabra montés y el rebeco necesitan escarpes, que hay en las sierras calizas de Cellagú pero también en las graníticas del Xurés (§6);
+  - de la conservación del hueso y de la parte del poblado excavada;
   - quizá de las decisiones de cada comunidad.
 
 ### 1.3 Norte de Portugal
@@ -205,7 +212,7 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 6) describe a los lusitanos con varias **jabalinas**, y a algunos con lanza de punta de bronce (ver `guerra-creencias-y-comercio.md`). **[RECONSTRUCCIÓN]** Jabalina y lanza servirían también para cazar.
 - **[SIN VERIFICAR]** Arco y honda: no hemos encontrado puntas de flecha ni proyectiles de honda prerromanos ligados a la caza en el Noroeste (ver `guerra-creencias-y-comercio.md`).
 - **[CONSENSO]** Hay **perros** en los castros:
-  - en La Campa Torres hay 6 restos (NMI 3), con marcas de despiece que no descartan su consumo ocasional (Liesau y García 2005);
+  - en La Campa Torres hay 6 restos (NMI 3), con marcas de despiece. Los autores «no descartan» que se comieran de vez en cuando (Liesau y García 2005); está pendiente de confirmar;
   - en Cellagú, Adán Álvarez (2003, p. 106) cree probable que se usaran para cazar y señala huesos roídos y coprolitos.
 - **[RECONSTRUCCIÓN]** Caza mayor en grupo, con perros, batidas hacia lugares cerrados y jabalinas; caza menor con lazos, cepos, redes y hoyos. Es una analogía etnográfica general, sin prueba arqueológica en el Noroeste.
 - **[RECONSTRUCCIÓN]** Se cazaría por:
@@ -236,13 +243,17 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
   - si el río lo permitía, las migradoras **reo**, **salmón**, **lamprea** y **sábalo**.
 
   No debe aparecer ninguna especie introducida, como la carpa o el black-bass.
-- **[SIN VERIFICAR] El tramo hasta Cuntis.** Hoy hay salmónidos migradores al menos en Caldas de Reis, aguas abajo de Cuntis (ver la nota bajo la tabla de pesca). Entre Caldas y Cuntis está la **fervenza de Segade**, aprovechada por una central eléctrica desde 1901. No sabemos si cerraba el paso a salmones y lampreas antes de las obras modernas.
+- **[SIN VERIFICAR] El tramo hasta Cuntis.** Hoy hay salmónidos migradores al menos en Caldas de Reis, aguas abajo de Cuntis (ver la nota bajo la tabla de pesca). Entre Caldas y Cuntis está la **fervenza de Segade**. No sabemos si cerraba el paso a salmones y lampreas antes de las obras modernas. Pistas, todas [SIN VERIFICAR]:
+  - una web de patrimonio fecha su central eléctrica en 1899;
+  - el salto es una rampa de unos 30 m;
+  - la normativa de pesca actual pone ahí el límite de la zona de pesca de Caldas;
+  - la anguila, que trepa por rampas húmedas, podría remontarlo aunque los salmones no pudieran.
 
 ### 2.2 Artes de pesca
 
 - **[CONSENSO] Anzuelos en castros costeros.** Vázquez Varela, Rey Salgado y Camino (1993a) analizaron cinco anzuelos de Santa Trega. Su tamaño encaja con las especies capturadas, pescadas con «anzuelos en líneas o palangres» (citados por Fernández Rodríguez y Rodríguez López 1996, pp. 378–379).
 - **[SIN VERIFICAR]** Vázquez Varela (1978, «La pesca en la cultura castreña de Galicia», *Braña* 2(2): 79–90) describiría anzuelos de cobre o bronce en yacimientos costeros. Solo se ha visto un extracto del buscador.
-- **[CONSENSO]** En Cellagú (Asturias, junto al río Gafo) apareció un **anzuelo de hueso** (Adán Álvarez 2003, p. 96).
+- **[CONSENSO]** En Cellagú (Asturias, junto al río Gafo) apareció un **anzuelo de hueso** en el nivel N3, de época romana (Adán Álvarez 2003, p. 96). No hay, por tanto, un anzuelo prerromano de este yacimiento.
 - **[DEBATIDO] Pesas de red:**
   - en Santa Trega apareció un canto rodado de cuarcita con muescas, de los que se interpretan tradicionalmente como pesas de red;
   - Cano Pan (1987) niega esa función, entre otras razones porque aparecen en castros alejados de la costa (citado por Fernández Rodríguez y Rodríguez López 1996, p. 365);
@@ -278,7 +289,7 @@ El marisqueo, Punta dos Prados y las mareas están en `economia-dieta-y-calendar
   - los ovicaprinos serían casi el 60 % de los restos domésticos;
   - los mamíferos serían en torno al 2 % de todos los restos y los peces, en torno al 1 %.
 
-  Fuente: Fernández Rodríguez, Rodríguez López, Ferré y Rey, sin revista ni año localizados.
+  Fuente: «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico», *Gallaecia* 17 (1998): 177–198 (Dialnet 83852). El texto no se ha leído. El orden de autores no está claro: Dialnet pone a Rey en primer lugar y el buscador a Fernández Rodríguez [SIN VERIFICAR].
 - **[SIN VERIFICAR] Punta Atalaia** (San Cibrao, Cervo, Lugo): hay un avance de resultados sobre marisqueo, pesca y forja en su conchero (González Gómez de Agüero y Bejega García; solo el registro del catálogo Zenon).
 - **[CONSENSO] Asturias** (Adán Álvarez 2003, p. 105):
   - el castro de Caravia tiene un conchero con lapas, bígaros, berberechos y púrpura, además de otros restos de pesca;
@@ -297,7 +308,7 @@ Ver `economia-dieta-y-calendario.md` §3 (Estrabón III 3, 7 y el debate sobre s
   - «hasta 12 de las muestras tienen un contenido importante de bellotas, que va desde el 6% al 46%» (p. 134);
   - los autores la consideran relevante «tanto en la alimentación animal como humana» (p. 132);
   - entre las actividades de recolección solo dan por constatada la de la bellota (p. 128).
-- **[CONSENSO] Penalba** (Campo Lameiro, Pontevedra), castro del Hierro I del municipio vecino por el sur (`../castros/castrolandin.md` §1.5): bellotas carbonizadas, probablemente de *Q. robur*, con escanda menor (*Triticum dicoccum*) y mijo (*Panicum miliaceum*) (Álvarez Núñez, Ramil Rego y Aira Rodríguez 1990). Las fechas del resumen, de unos 2445 ± 30 y 2584 ± 126 BP, se leen mal en la página y hay que cotejarlas **[SIN VERIFICAR]**.
+- **[SIN VERIFICAR] Penalba** (Campo Lameiro, Pontevedra), castro del Hierro I del municipio vecino por el sur (`../castros/castrolandin.md` §1.5). Solo se ha leído el resumen de Álvarez Núñez, Ramil Rego y Aira Rodríguez (1990), que cita bellotas carbonizadas, probablemente de *Q. robur*, con escanda menor (*Triticum dicoccum*) y mijo (*Panicum miliaceum*). Las fechas del resumen, de unos 2445 ± 30 y 2584 ± 126 BP, se leen mal en la página y hay que cotejarlas.
 - **[CONSENSO] Frijão** (Braga): bellotas, trigo y mijo en un contexto que se interpreta como ritual, de los ss. IV–II a. C. (Álvarez González et al. 2020, p. 125, n. 11, que citan a Tereso y Silva 2014 y a Martín-Seijo et al. 2015).
 - **[RECONSTRUCCIÓN] Procesado:** secar, pelar, lavar en agua para quitar los taninos, que la hacen amarga (Wikipedia en inglés, «Acorn»), y moler. Estrabón (III 3, 7) dice que la secaban, trituraban y molían para hacer un pan que se guardaba mucho tiempo.
 
@@ -386,13 +397,18 @@ Ver `economia-dieta-y-calendario.md` §3 (Estrabón III 3, 7 y el debate sobre s
 
 Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisión.
 
-- **Corzo, cabra montés y rebeco.** **[CONSENSO]** en Asturias; **[RECONSTRUCCIÓN]** el corzo en Galicia. En los castros asturianos (Adán Álvarez 2003):
-  - cabra montés: 17 % de los restos de la fase prerromana de Cellagú;
-  - corzo (3 %) y rebeco (0,3 %): en la fase romana;
-  - además, un punzón sobre un candil de asta de corzo y una cuerna de rebeco quemada (p. 98).
+- **Corzo, cabra montés y rebeco en Cellagú** (Adán Álvarez 2003):
+  - **[CONSENSO] cabra montés:** 17 % de los restos de la fase prerromana, con la cautela de §1.2 sobre la muestra;
+  - **[CONSENSO] corzo (3 %) y rebeco (0,3 %):** solo en la fase romana (nivel N3). El punzón sobre un candil de asta de corzo es también del N3 (p. 97). Con estos datos, el corzo es [CONSENSO] en la Asturias romana y [RECONSTRUCCIÓN] en el Hierro y en Galicia;
+  - además, una cuerna de rebeco quemada (p. 98).
 
-  Esto mejora la certeza del corzo y del rebeco en `../paleoambiente.md` §3.1.
-- **[RECONSTRUCCIÓN]** Cellagú está junto a sierras calizas. Castrolandín está en un valle granítico a unos 245 m (`../castros/castrolandin.md`), sin roquedo de montaña, así que no se proponen allí ni la cabra montés ni el rebeco.
+  Esto mejora la certeza del rebeco y del corzo de época romana en `../paleoambiente.md` §3.1.
+- **[CONSENSO] La cabra montés no es solo de las calizas.** La cabra montés portuguesa (*Capra pyrenaica lusitanica*):
+  - vivió en las montañas del norte de Portugal, Galicia, Asturias y el oeste de Cantabria, incluida la sierra granítica del Xurés-Gerês;
+  - el último ejemplar conocido en España murió en 1890, y el último avistamiento fue en el Gerês en 1892.
+
+  Fuente: Wikipedia en inglés, «Portuguese ibex», que cita a Almaça (1992, *Mammalia* 56: 121–124), [por cotejar].
+- **[RECONSTRUCCIÓN]** Castrolandín está en un valle a unos 245 m (`../castros/castrolandin.md`), con cerros suaves y sin escarpes ni roquedo de montaña. Por eso no se proponen allí ni la cabra montés ni el rebeco. Sí podrían aparecer en zonas del mapa con sierras escarpadas.
 - **[CONSENSO sobre el texto] / [DEBATIDO sobre su alcance]** Estrabón (III 4, 15) dice que Iberia tiene:
   - **muchos ciervos y caballos salvajes**;
   - **cisnes** y muchas **avutardas** en las marismas;
@@ -424,10 +440,11 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
 |---|---|---|---|---|
 | La Campa Torres (Gijón) | c. s. VI a. C. | **NR de los domésticos:** vacuno 72 %, ovicaprinos 21 %, cerdo 7 %; caballo y perro, testimoniales. **Por peso:** vacuno 84 %, ovicaprinos 9 %, cerdo 6 %. **NMI:** ovicaprinos 20, vacuno 15, cerdo 7 | [CONSENSO] | Liesau y García 2005 |
 | La Campa Torres | ss. II–I a. C. | **NR del total:** vacuno 43,6 %, ovicaprinos 26,8 %, cerdo 17,1 %, ciervo 3,6 % | [CONSENSO] | Albizuri 2001, en Liesau y García 2005, fig. 4 |
-| Cellagú (Oviedo), fase prerromana | ss. V/IV–III a. C. | **NR del total:** bóvidos 20 %, ovicápridos 25 %, caballo 2 %, perro 2 %; caza, un 51 % | [CONSENSO] | Adán Álvarez 2003 |
+| Cellagú (Oviedo), fase prerromana | ss. V/IV–III a. C. | **NR del total:** bóvidos 20 %, ovicápridos 25 %, caballo 2 %, perro 2 %; caza, un 51 %. Es una muestra parcial | [DEBATIDO] (ver §1.2) | Adán Álvarez 2003 |
+| Llagú (Cellagú), fase romana | ss. I–II d. C. | cerdo 29,2 %, ciervo 1,8 % (frente al 0 % de cerdo y el 40,6 % de caza de Adán) | [DEBATIDO] | Liesau y García 2002 |
 | Santa Trega (A Guarda), concheros | s. I a. C. – mediados del s. I d. C. | **67 restos:** ovicaprinos 56,7 %, vacuno 38,8 %, cerdo 3 %, gallina 1,5 % | [CONSENSO] (muestra pequeña) | Fernández Rodríguez y Rodríguez López 1996, p. 376 |
 | Cantodorxo (O Grove), conchero | Hierro II | ovicaprinos, casi el 60 % de los domésticos | [SIN VERIFICAR] | Extracto del buscador |
-| La Ulaña (Burgos) | Segunda Edad del Hierro | **NR:** ovicaprinos 78 %, vacuno 18 %, cerdo 4 %. **Por peso:** vacuno 50,4 %, ovicaprinos 29 %, caballo 17,9 %, cerdo 2,7 % | [CONSENSO] | Marín Arroyo y Cisneros Cunchillos 2008, p. 156 |
+| La Ulaña (Burgos) | Segunda Edad del Hierro | **NR:** ovicaprinos 78 %, vacuno 18 %, cerdo 4 %. **Por peso:** vacuno 50,4 %, ovicaprinos 29 %, caballo 17,9 %, cerdo 2,7 % | [CONSENSO] (muestra muy pequeña, unos 216 restos) | Marín Arroyo y Cisneros Cunchillos 2008, p. 156 |
 
 - **[CONSENSO]** En los yacimientos con hueso conservado del norte peninsular, el **vacuno da la mayor parte de la carne**, aunque haya más ovejas y cabras en número.
 - **[CONSENSO] en Santa Trega; [SIN VERIFICAR] en Cantodorxo** En los concheros gallegos los **ovicaprinos dominan los restos**.
@@ -471,18 +488,19 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
 ## Implicaciones para el juego
 
 1. **Caza variable y con poco peso por defecto.** Ciervo, corzo y jabalí con poblaciones que crecen, se agotan si se caza mucho cerca del castro y se desplazan con el bosque.
-   - El 8 % de la carne es un punto de partida; el registro admite castros con mucha más caza (Cellagú).
+   - Un 3 % de la carne es el punto de partida, con un máximo moderado (en torno al 10 %) en malos años o en zonas muy boscosas.
+   - El 51 % de Cellagú no sirve de techo, porque está discutido (§1.2).
    - El códice debe explicar que en Galicia la caza casi no se ve por la mala conservación del hueso.
 2. **Astas y pieles como recursos.** El ciervo da asta para mangos y punzones, y la asta mudada se puede recoger sin cazar. Encaja con la mecánica de herramientas.
 3. **Pesca de río como recurso de invierno.**
    - Trucha y anguila todo el año, con nasa, anzuelo o a mano.
-   - Lamprea, salmón, reo y sábalo como recursos de temporada **solo si** se confirma que llegaban a Cuntis. Si no, quedan para castros del curso bajo (Caldas) y de otros ríos.
+   - Lamprea, salmón, reo y sábalo como recursos de temporada en Cuntis **solo si** se confirma que pasaban Segade. Si no, se pescarían yendo al curso bajo (Caldas) en su temporada, con su coste y su riesgo (pregunta 2).
 4. **Recolección por estaciones:**
    - **primavera:** verduras silvestres;
    - **final del verano:** zarzamora, saúco y miel silvestre;
    - **otoño:** avellana, uva silvestre y bellota, que sirve de reserva y de pienso para los cerdos.
 
-   La bellota y la avellana se guardan; los frutos carnosos se comen enseguida o se secan.
+   La uva silvestre, la miel y las setas solo entran si el director lo aprueba (pregunta 4). La bellota y la avellana se guardan; los frutos carnosos se comen enseguida o se secan.
 5. **Conservación limitada:**
    - reservas de grano de no más de unos tres años;
    - carne ahumada y seca;
@@ -503,23 +521,26 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
    - `economia-dieta-y-calendario.md` §1.1: el **haba** y el **guisante** están comprobados en As Laias en los ss. IV–III a. C. (Álvarez González et al. 2020, fig. 14), y el haba en Castrolandín (por resumen). Pueden dejar de ser [SIN VERIFICAR] para esa época.
    - `economia-dieta-y-calendario.md` §2.1: sitúa Cantodorxo en **Arteixo**, pero el título del estudio lo sitúa en **O Grove** (Pontevedra).
    - `economia-dieta-y-calendario.md` §6.1 (sal): añadir la sal gema de Estrabón III 3, 7 y la fecha romana de O Areal.
-   - `economia-dieta-y-calendario.md` y `data/fuentes.json`: la referencia `ramil_fernandez_1996` da como título de libro el del **artículo** de Fernández Rodríguez en *Férvedes* 3 (1996): 201–216. Ese número es un monográfico coordinado por Ramil Rego y Fernández Rodríguez («Arqueometría y paleoecología del Norte de la Península Ibérica»).
-   - `../paleoambiente.md` §3.1: corzo, rebeco y cabra montés tienen registro arqueológico en Asturias (Adán Álvarez 2003).
-   - `../paleoambiente.md`, fuentes: el enlace de Dialnet 83852, atribuido allí a «Concheros castreños del litoral gallego», aparece en el buscador junto al estudio de Cantodorxo. Hay que comprobar a cuál corresponde.
+   - `economia-dieta-y-calendario.md` y `data/fuentes.json`, referencia `ramil_fernandez_1996`:
+     - el fallo es la **autoría**: «La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste» es un artículo de **un solo autor**, Carlos Fernández Rodríguez (*Férvedes* 3, 1996: 201–216; Dialnet 6171478);
+     - Ramil Rego y Fernández Rodríguez solo coordinan ese número monográfico («Arqueometría y paleoecología del Norte de la Península Ibérica»);
+     - identificador propuesto: `fernandez_rodriguez_1996`.
+   - `../paleoambiente.md` §3.1: cabra montés (Hierro) y corzo y rebeco (época romana) tienen registro arqueológico en Cellagú (Adán Álvarez 2003). La cabra montés vivió en Galicia hasta 1890 (§6).
+   - `../paleoambiente.md`, fuentes: el enlace de Dialnet 83852 es el estudio de **Cantodorxo** (*Gallaecia* 17, 1998: 177–198), no «Concheros castreños del litoral gallego».
 
 ### Propuesta para el prototipo de Castrolandín (para revisar con el director)
 
 | Recurso | Propuesta | Motivo |
 |---|---|---|
 | Ciervo, corzo, jabalí | Incluir | Documentados en el Noroeste; base de la caza |
-| Liebre y aves | Incluir como caza menor de poco peso | Reconstrucción razonable; sin restos |
+| Liebre y aves | Decisión del director | Sin restos; el ADR 0008 §7 pide incluir solo lo documentado |
 | Cabra montés, rebeco, uro, caballo salvaje, castor | Excluir | Fuera de su hábitat o sin datos para Galicia hacia el 300 a. C. |
 | Lobo, zorro | Incluir como predadores | Reconstrucción sin duda razonable |
 | Oso | Suceso raro | Improbable en el valle |
 | Trucha y anguila | Incluir | Autóctonas; todo el año |
-| Lamprea, salmón, reo, sábalo | Pendiente de verificar el paso por Segade | Podrían no llegar a Cuntis |
+| Lamprea, salmón, reo, sábalo | En Cuntis, pendiente de verificar el paso por Segade; si no, pesca en el curso bajo en su temporada | Podrían no llegar a Cuntis |
 | Bellota, avellana, zarzamora, saúco | Incluir | Documentados en castros |
-| Uva silvestre | Incluir como fruto menor | Pepitas de Crastoeiro de estatus dudoso |
+| Uva silvestre | Decisión del director | Pepitas de Crastoeiro, sin saber si de vid silvestre o cultivada |
 | Endrina, manzana y cereza silvestres, serbal, fresa, madroño | Decisión del director | Sin frutos en castros; rosáceas en los carbones |
 | Setas, miel silvestre | Decisión del director | Sin pruebas; reconstrucción |
 | Castaña | Excluir | Debate abierto (§4.6) |
@@ -535,11 +556,11 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
   - Rodríguez López, Fernández Rodríguez y Ramil Rego (1993, *Trabalhos de Antropologia e Etnologia* XXXIII: 285–306).
 
   Ver también `docs/tareas-pc.md` §4.
-- **Cantodorxo.** Localizar la revista y el año del estudio de Fernández Rodríguez, Rodríguez López, Ferré y Rey. Comprobar si corresponde a https://dialnet.unirioja.es/descarga/articulo/83852.pdf (devolvió un error 503).
+- **Cantodorxo** (*Gallaecia* 17, 1998: 177–198). Leer el texto en https://dialnet.unirioja.es/descarga/articulo/83852.pdf (devolvió un error 503). Hay que confirmar el orden de autores y la fase del conchero.
 - **Peces de río.** No se conocen restos en castros. Buscar en memorias de castros fluviales (Miño, Ulla, Sil) y en:
   - Vázquez Varela (1978): https://sghn.org/wp-content/uploads/2020/04/Vazquez_Varela_1978_pesca_cultura_castre%C3%B1a_Galicia_BRANA_2_2_79-90.pdf
   - Vázquez Varela, Rey Salgado y Camino (1993a), «La pesca en el mundo castreño y romano de Galicia», en *Galicia: da Romanidade á xermanización*, pp. 91–100.
-- **Umia.** Saber si la fervenza de Segade era infranqueable para salmón y lamprea antes de la central de 1901, y qué especies migradoras subían. Fuentes por abrir:
+- **Umia.** Saber si la fervenza de Segade (una rampa de unos 30 m, con central desde 1899 según una web de patrimonio) era infranqueable para salmón y lamprea, y qué especies migradoras subían. Fuentes por abrir:
   - https://ficheiros-web.xunta.gal/plans/medio-ambiente/plano-sectorial-concas-hidrograficas-2000-memoria.pdf
   - https://www.miteco.gob.es/es/biodiversidad/temas/conservacion-de-especies-amenazadas/cap4fin_tcm30-195233.pdf
   - https://www.xunta.gal/dog/Publicados/1996/19960229/Anuncio3C7E_gl.html
@@ -547,7 +568,8 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
 - **Arqueobotánica: lista de frutos silvestres por castro.** Fuentes:
   - la tesis de Tereso: https://repositorio-aberto.up.pt/bitstream/10216/65095/2/24032.pdf
   - la revisión de Tereso et al.: https://repositorium.uminho.pt/bitstream/1822/45347/1/Tereso%20et%20al.%20-s2.0-S2352409X16303716-main.pdf
-- **Cellagú (Llagú).** Buscar la publicación original de su fauna, que Adán (2003) y Liesau y García (2005) citan, para tener las tablas por especie.
+- **Cellagú (Llagú).** Leer la publicación original de su fauna para comparar las dos series (§1.2): Liesau y García (2002), en Berrocal-Rangel et al., *El Castiellu de Llagú*, BAH 13: 259–282.
+- **Cabra montés portuguesa.** Cotejar con Almaça (1992, *Mammalia* 56: 121–124) los datos de Wikipedia sobre su área y su extinción.
 - **Alzada del vacuno.** Buscar datos del Noroeste (Fernández Rodríguez 2003) y cotejar el extracto vasco: https://www.aranzadi.eus/fileadmin/docs/Munibe/1990241252AA.pdf
 - **Lince.** Fuentes por leer:
   - https://eprints.ucm.es/id/eprint/57568/
@@ -561,6 +583,8 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
 
 ### Preguntas para el director
 
+> Planteadas al director el 9-12-2026 en la ronda 4 (`docs/decisiones/pendientes.md`), donde se juntan las especies y los frutos sin restos en una sola pregunta.
+
 Para la próxima ronda; las centraliza el estudio.
 
 1. **Frutos silvestres sin restos en castros** (endrina, manzana y cereza silvestres, serbal, fresa, madroño):
@@ -568,13 +592,17 @@ Para la próxima ronda; las centraliza el estudio.
    - b) dentro, como reconstrucción marcada en el códice (★ recomendación);
    - c) dentro, sin distinguirlos.
 2. **Si se confirma que salmón y lamprea no pasaban de Segade:**
-   - a) Castrolandín solo con trucha y anguila (★ recomendación);
-   - b) permitir ir a pescar al curso bajo, a unas horas de camino, con su coste y su riesgo;
+   - a) Castrolandín solo con trucha y anguila;
+   - b) trucha y anguila en Cuntis, y viajes al curso bajo (Caldas, a unas horas de camino) en la temporada del salmón y la lamprea, con su coste y su riesgo (★ recomendación: es lo más realista);
    - c) ignorar la barrera.
 3. **Peso de la caza:**
-   - a) fijo y bajo;
-   - b) variable según el bosque y las decisiones del jugador, entre casi nada y la mitad de la carne (★ recomendación);
-   - c) alto, como en Cellagú.
+   - a) fijo y bajo (≈ 3 % de la carne);
+   - b) variable según el bosque, la fauna y las decisiones del jugador: normalmente bajo (≈ 3 %), con un máximo moderado (≈ 10 %) en malos años o en zonas muy boscosas (★ recomendación);
+   - c) alto, como en Cellagú, cuyo 51 % está [DEBATIDO].
+4. **Recursos sin restos en castros** (liebre, aves, uva silvestre, setas y miel silvestre). El ADR 0008 §7 pide incluir solo lo documentado:
+   - a) fuera;
+   - b) dentro, como reconstrucción marcada en el códice (★ recomendación);
+   - c) dentro, sin distinguirlos.
 
 ## Fuentes
 
@@ -601,20 +629,20 @@ Entre corchetes, el identificador que se propone para `data/fuentes.json`.
 - Fernández Rodríguez, C.; Rodríguez López, C. (1996). «Nuevos datos acerca de los recursos económicos del poblado castreño de Santa Trega (A Guardia, Pontevedra)». *Gallaecia* 14–15: 359–392. https://dialnet.unirioja.es/descarga/articulo/2703918.pdf [`fernandez_rodriguez_santa_trega_1996`]
 - Liesau von Lettow-Vorbeck, C.; García García, J. (2005). «La fauna de mamíferos del yacimiento de La Campa Torres (Gijón, Asturias, España)». *Zephyrus* 58: 261–266. https://revistas.usal.es/index.php/0514-7336/article/download/5624/5661/ [`liesau_campa_torres_2005`]
 - Marín Arroyo, A. B.; Cisneros Cunchillos, M. (2008). «Consideraciones económicas sobre el *oppidum* de La Ulaña (Humada, Burgos): la explotación ganadera». *Zephyrus* LXII: 151–162. https://revistas.usal.es/index.php/0514-7336/article/download/1093/1171/2199 [`marin_ulana_2008`]
-- Santos Yanguas, N. «La arqueología castreña y el sector económico agropecuario». Revista y año [SIN VERIFICAR]. https://dialnet.unirioja.es/descarga/articulo/46051.pdf. Es una síntesis antigua y en parte desfasada; solo se usa para el dato de los coladores, marcado como sin verificar.
-- Seabra, L.; Tereso, J. P.; Bettencourt, A. M. S.; Dinis, A. (2018). *Trabajos de Prehistoria* 75(2): 361–378. doi:10.3989/tp.2018.12221 [`seabra_2018`, ya existente]
+- Seabra, L.; Tereso, J. P.; Bettencourt, A. M. S.; Dinis, A. (2018). «Crop diversity and storage structures in the settlement of Crastoeiro (Northwest Iberia): new approaches». *Trabajos de Prehistoria* 75(2): 361–378. doi:10.3989/tp.2018.12221 [`seabra_2018`, ya existente]
 - Valiente Cánovas, S. et al. (2017). «Sistemas de extracción, explotación y comercio de sal continental…». *De Re Metallica* 28: 35–46. https://dialnet.unirioja.es/descarga/articulo/6579608.pdf [`valiente_sal_2017`]
 
 ### Comprobadas solo por su registro o resumen
 
 Su contenido está [SIN VERIFICAR].
 
+- Santos Yanguas, N. «La arqueología castreña y el sector económico agropecuario». Revista y año [SIN VERIFICAR]. https://dialnet.unirioja.es/descarga/articulo/46051.pdf. Se leyeron las primeras páginas del PDF, pero sin datos bibliográficos no se puede dar por comprobado. Es una síntesis antigua y en parte desfasada; solo se usa para el dato de los coladores, marcado como sin verificar.
 - Álvarez Núñez, A.; Ramil Rego, P.; Aira Rodríguez, M. J. (1990). «Estudio paleocarpológico realizado en el Castro de Penalba (Campolameiro, Pontevedra. España)». *Botanica Complutensis* 16: 81–89. Resumen en revistas.ucm.es.
 - Colominas, L.; Fernández Rodríguez, C.; Iborra Eres, M. P. (2017). «Animal Husbandry and Hunting Practices in *Hispania Tarraconensis*: An Overview». *European Journal of Archaeology* 20(3): 510–534. doi:10.1017/eaa.2016.30. Resumen leído en cambridge.org.
-- Fernández Rodríguez, C. (1996). «La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste». *Férvedes* 3: 201–216. Registro: https://dialnet.unirioja.es/servlet/articulo?codigo=6171478 (sin texto completo).
+- Fernández Rodríguez, C. (1996). «La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste». *Férvedes* 3: 201–216 (número monográfico coordinado por P. Ramil Rego y C. Fernández Rodríguez). Registro: https://dialnet.unirioja.es/servlet/articulo?codigo=6171478 (sin texto completo). [`fernandez_rodriguez_1996`]
 - Fernández Rodríguez, C. (2003). *Ganadería, caza y animales de compañía en la Galicia romana: estudio arqueozoológico*. *Brigantium* 15. A Coruña: Museo Arqueolóxico e Histórico. Registro y reseña vistos en el buscador.
 - Martín Seijo, M. (2008). «Os combustibles e as manufacturas en madeira durante a Idade do Ferro: estudo antracolóxico do xacemento de Castrolandín (Cuntis, Pontevedra)». *Estudos do Quaternário* 5: 87–98. https://core.ac.uk/download/389435212.pdf. Título según `../castros/castrolandin.md`.
-- Fernández Rodríguez, C.; Rodríguez López, C.; Ferré, M. C.; Rey, J. M. «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico». Revista y año [SIN VERIFICAR].
+- Rey, J. M.; Fernández Rodríguez, C.; Rodríguez López, C.; Ferré, M. C. (1998). «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico». *Gallaecia* 17: 177–198. Registro: https://dialnet.unirioja.es/servlet/articulo?codigo=83852. El orden de autores sigue a Dialnet; el buscador pone primero a Fernández Rodríguez [SIN VERIFICAR].
 - González Gómez de Agüero, E.; Bejega García, V. «Marisqueo, pesca y forja en el castro de Punta Atalaia (San Cibrao, Lugo): avance de resultados del conchero». Registro: https://zenon.dainst.org/Record/001346058. Año y revista [SIN VERIFICAR].
 - Cardoso, J. L. (2005). «Restos faunísticos do Crasto de Palheiros (Murça)». *Portugália*, Nova Série XXVI. Solo extractos del buscador.
 - Vázquez Varela, J. M. (1978). «La pesca en la cultura castreña de Galicia». *Braña* 2(2): 79–90. Solo extracto del buscador.
@@ -623,6 +651,8 @@ Su contenido está [SIN VERIFICAR].
 
 No se han consultado directamente; en el texto aparecen como «citado por»:
 - Albizuri (2001) y Maya y Cuesta (2001), sobre La Campa Torres;
+- Almaça (1992), vía Wikipedia en inglés, «Portuguese ibex»;
+- Liesau y García (2002), en Berrocal-Rangel et al., *El Castiellu de Llagú*, BAH 13: 259–282; sus cifras llegan a través de la revisión del estudio;
 - Cano Pan (1987);
 - Castro Carreras (2006, 2008);
 - Fernández Rodríguez (1993);

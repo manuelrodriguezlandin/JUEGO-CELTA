@@ -285,6 +285,8 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 
 ## Implicaciones para el juego
 
+> Las implicaciones 1 y 2 se plantearon al director el 9-12-2026 en la ronda 4 (`docs/decisiones/pendientes.md`).
+
 1. **Qué Castrolandín hay en el 300 a. C.** Es lo más importante de esta ficha y una consulta de diseño, porque el jugador lo notaría.
    - Lo que sabemos: no hay ninguna estructura publicada anterior al s. II a. C. Según lo leído, la fase más antigua conocida es "probablemente del siglo II ane", con un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra, y la mayor parte de lo excavado es de los ss. I a. C.–I d. C. Con esa cronología, **en el 300 a. C. el castro quizá no existía**. La fundación en el s. IV a. C. solo la conocemos por un resumen y por la Deputación. La casa con atrio no tiene fecha.
    - Opciones para el director (ninguna es "la más fiel" sin condiciones):
