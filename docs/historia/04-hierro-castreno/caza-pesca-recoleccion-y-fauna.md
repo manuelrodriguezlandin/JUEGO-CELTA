@@ -9,7 +9,13 @@
 > - **Leídos en texto completo** (PDF visto página a página; las páginas que se citan son las comprobadas):
 >   - Liesau y García (2005), Adán Álvarez (2003), Fernández Rodríguez y Rodríguez López (1996) y Marín Arroyo y Cisneros Cunchillos (2008);
 >   - Álvarez González, Orejas y López González (2020) y Seabra et al. (2018);
->   - Valiente Cánovas et al. (2017) y parte de Santos Yanguas.
+>   - Valiente Cánovas et al. (2017), parte de Santos Yanguas y Belén Deamos y del Amo y de la Hera (2025), este en la web de la revista.
+> - **Revisión histórica del estudio (9-12-2026):** una segunda lectura de los PDF de Liesau y García (2005), Adán (2003), Álvarez González et al. (2020), Marín Arroyo y Cisneros Cunchillos (2008) y Seabra et al. (2018) confirmó casi todas las cifras. Corrigió:
+>   - la certeza de Cellagú;
+>   - las páginas y los niveles del corzo y del anzuelo de Cellagú;
+>   - la referencia de Cantodorxo.
+>
+>   También aportó los datos de Liesau y García (2002) sobre el Llagú romano y la cifra de La Ulaña (3 restos de 216).
 > - **Estrabón** se cotejó en la traducción de Loeb (LacusCurtius).
 > - **Datos biológicos actuales** (pesos, épocas de cría, composición de alimentos): de Wikipedia en inglés. Valen solo como orden de magnitud.
 > - **Dominios bloqueados:** core.ac.uk, repositorio-aberto.up.pt, repositorium.uminho.pt, ojs.uv.es, minerva.usc.gal, sghn.org, rodin.uca.es, aranzadi.eus, cambridge.org (PDF), miteco.gob.es, xunta.gal, turismo.gal, gl.wikipedia.org, thelatinlibrary.com, ui.adsabs.harvard.edu, astures.es y ezi2024barcelona.wordpress.com. Ver «Lagunas».
@@ -17,17 +23,20 @@
 
 ## Resumen
 
-- **El gran problema es de conservación.** Los suelos ácidos del granito gallego destruyen el hueso. Casi toda la fauna gallega publicada sale de **concheros costeros**, muchos de fase ya romanizada (Santa Trega, Cantodorxo).
+- **El gran problema es de conservación.** Los suelos ácidos del granito gallego destruyen el hueso. Casi toda la fauna gallega publicada sale de **concheros costeros**: Santa Trega (fase romanizada) y Cantodorxo (Hierro II o «castreño pleno», según extractos del buscador).
   - En ellos no aparece la caza: Fernández Rodríguez y Rodríguez López (1996, p. 379) señalan la **«ausencia de restos indicadores de actividades cinegéticas»**, que se repite en los castros del Noroeste.
   - No sabemos si esa ausencia es real o se debe a cómo se conservan y recogen los restos.
   - En Castrolandín no se ha conservado fauna (`../castros/castrolandin.md`).
 - **Fuera de Galicia la imagen cambia según el yacimiento.**
   - En La Campa Torres (Gijón, s. VI a. C.) la caza es testimonial: el ciervo supone el **0,5 % de los restos**, y el vacuno el 72 % de los domésticos (Liesau y García 2005).
-  - En el Castiello de Cellagú (Oviedo, ss. V/IV–III a. C.), sobre caliza, que conserva bien el hueso, la caza llega a la **mitad de los restos**: ciervo, jabalí y cabra montés (Adán Álvarez 2003).
-  - El peso de la caza es **[DEBATIDO]** y probablemente variaba mucho de un castro a otro.
+  - En el Castiello de Cellagú (Oviedo, ss. V/IV–III a. C.), sobre caliza, que conserva bien el hueso, Adán Álvarez (2003) da un **51 % de caza** (ciervo, jabalí y cabra montés). La cifra está **[DEBATIDO]**:
+    - sale de una muestra parcial;
+    - Liesau y García sugieren que puede reflejar el consumo de ciertas casas;
+    - en su propio estudio del Llagú romano, la caza es mucho menor (§1.2).
+  - En conjunto, las cifras medidas de caza son **bajas** (0,5–4 % de los restos), salvo en Cellagú.
 - **Pesca de río: no hay restos.**
   - No hemos encontrado restos de salmón, trucha, anguila o lamprea en ningún castro del Noroeste. En Santa Trega, junto al Miño, los autores subrayan la **ausencia de recursos fluviales** (p. 380).
-  - Las artes conocidas son anzuelos de castros costeros (Santa Trega) y un anzuelo de hueso de Cellagú. Los cantos con muescas que se llamaban «pesas de red» son de función discutida.
+  - Las artes conocidas son anzuelos de castros costeros (Santa Trega) y un anzuelo de hueso del nivel romano de Cellagú. Los cantos con muescas que se llamaban «pesas de red» son de función discutida.
   - La pesca de río en Castrolandín es una **reconstrucción**.
 - **Recolección: la bellota es lo único constante.** La acompañan:
   - **avellana** (As Laias);
@@ -43,7 +52,7 @@
   Estrabón dice que los montañeses usaban **sal gema rojiza que se vuelve blanca al molerla** (III 3, 7). Las salinas de O Areal (Vigo) son de época romana, desde la República.
 - **Ganado (complemento):**
   - el vacuno da la mayor parte de la carne en Asturias, y los ovicaprinos dominan los restos de Santa Trega;
-  - cerdo escaso, caballo pequeño y raro, y perros que a veces se comían;
+  - cerdo escaso, caballo pequeño y raro, y perros, cuyo consumo ocasional no se descarta en La Campa Torres (pendiente de confirmar);
   - la gallina solo aparece en fase romanizada;
   - ovejas de **48–62 cm de alzada** (Santa Trega) y ovejas **sin cuernos** (La Campa Torres);
   - hay indicios de leche y de tracción.
@@ -74,24 +83,24 @@ Todo es **[RECONSTRUCCIÓN]**: no hay isótopos humanos de la Edad del Hierro ga
 | Lácteos y grasa (leche, manteca, queso) | 9 % | 5–15 % | [RECONSTRUCCIÓN] | Manteca en Estrabón III 3, 7; uso del vacuno adulto para leche y tinajas perforadas en La Campa Torres (Liesau y García 2005, p. 263); edades de sacrificio (§7). |
 | Carne de ganado | 6 % | 3–12 % | [RECONSTRUCCIÓN] | Vacuno y ovicaprinos dominantes (§7). |
 | Legumbres (haba, guisante) | 4 % | 0–8 % | [RECONSTRUCCIÓN] sobre presencia [CONSENSO] | Haba (*Vicia faba*) y guisante (*Pisum*) en contenedores de As Laias de los ss. IV–III a. C. (Álvarez González et al. 2020, fig. 14, pp. 128–130); haba en Castrolandín (`../castros/castrolandin.md`, por resumen). |
-| Caza | 0,5 % | 0–5 % | [DEBATIDO] | §1: del 0,5 % de los restos en La Campa Torres a la mitad en Cellagú. |
+| Caza | 0,2 % | 0–1 % | [RECONSTRUCCIÓN] | ≈ 3 % de la carne (ver la tabla de caza). §1: entre el 0,5 y el 4 % de los restos en los yacimientos medidos; Cellagú, [DEBATIDO]. |
 | Pesca de río | 1 % | 0–5 % | [RECONSTRUCCIÓN] | §2: sin restos en castros del Noroeste. |
-| Frutos secos y frutos silvestres (sin contar la bellota) | 2,5 % | 1–5 % | [RECONSTRUCCIÓN] sobre presencia [CONSENSO] | Avellana, zarzamora y saúco (§4). |
+| Frutos secos y frutos silvestres (sin contar la bellota) | 2,8 % | 1–5 % | [RECONSTRUCCIÓN] sobre presencia [CONSENSO] | Avellana, zarzamora y saúco (§4). |
 | Verduras silvestres, miel y setas | 2 % | 0–4 % | [RECONSTRUCCIÓN] | Sin pruebas directas (§4). |
 
 ### Caza
 
 | Parámetro | Valor | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Parte de la carne que viene de la caza (por defecto en Castrolandín) | 8 % | 0,5–50 % según el castro | [DEBATIDO] | La Campa Torres: 0,5 % del NR (Liesau y García 2005, p. 263); 3,8 % según Maya y Cuesta (2001), citados por Adán Álvarez (2003, p. 104). Cellagú prerromano: en torno al 50 % del NR (Adán Álvarez 2003). La Ulaña (Burgos): 3 restos de jabalí como única caza (Marín Arroyo y Cisneros Cunchillos 2008, pp. 156–157). Galicia costera: ningún resto (Fernández Rodríguez y Rodríguez López 1996, p. 379). |
-| Especies cazables en Castrolandín | ciervo, corzo y jabalí; liebre y aves como caza menor | — | Ciervo y jabalí: [CONSENSO] en el Noroeste y [RECONSTRUCCIÓN] en Cuntis. Corzo: [CONSENSO] en Asturias y [RECONSTRUCCIÓN] en Galicia. Caza menor: [RECONSTRUCCIÓN] | §1 y §6. |
+| Parte de la carne que viene de la caza (por defecto en Castrolandín) | ≈ 3 % | 0,5–10 % | [RECONSTRUCCIÓN] | Cifras medidas:<br>• La Campa Torres, s. VI a. C.: 0,5 % del NR y 0,4 % del peso (Liesau y García 2005, p. 263).<br>• La Campa Torres prerromana: 3,8 % según Maya y Cuesta (2001), citados por Adán Álvarez (2003, p. 104).<br>• La Campa Torres, ss. II–I a. C.: 3,6 % (Albizuri 2001).<br>• La Ulaña: unos 3 restos de 216 (Marín Arroyo y Cisneros Cunchillos 2008, pp. 156–157).<br>• Galicia costera: ningún resto (Fernández Rodríguez y Rodríguez López 1996, p. 379).<br>Se sube algo sobre las cifras medidas por el sesgo de conservación: los huesos de caza se pierden o se confunden con los de animales domésticos. El 51 % de Cellagú está [DEBATIDO] y **no** se usa como techo (§1.2). |
+| Especies cazables en Castrolandín | ciervo, corzo y jabalí; liebre y aves como caza menor (decisión del director, porque no hay restos) | — | Ciervo y jabalí: [CONSENSO] en el Noroeste y [RECONSTRUCCIÓN] en Cuntis. Corzo: [CONSENSO] en la Asturias de época romana y [RECONSTRUCCIÓN] en el Hierro y en Galicia. Caza menor: [RECONSTRUCCIÓN] | §1 y §6. |
 | Peso vivo del ciervo adulto | macho 120 kg, hembra 90 kg | 53–240 kg | [RECONSTRUCCIÓN] con datos actuales | Wikipedia en inglés, «Red deer»: machos de 160–240 kg y hembras de 120–170 kg; 53–112 kg en hábitats pobres. La subespecie ibérica es más pequeña. Se proponen valores bajos para un monte atlántico fragmentado. |
 | Peso vivo del corzo adulto | 22 kg | 15–35 kg | [RECONSTRUCCIÓN] con datos actuales | Wikipedia en inglés, «Roe deer»: 20–25 kg de media (15–35 kg). |
 | Peso vivo del jabalí adulto | macho 70 kg, hembra 55 kg | 45–100 kg | [RECONSTRUCCIÓN] con datos actuales | Wikipedia en inglés, «Wild boar»: en Europa, machos de 75–100 kg y hembras de 60–80 kg; en la Europa mediterránea, medias de 50 y 45 kg (según Heptner, citado allí). |
 | Carne aprovechable por kg de peso vivo | 0,5 | 0,4–0,6 | [SIN VERIFICAR] | Cifra habitual de carnicería; sin fuente cotejada. |
 | Estación preferente de la caza mayor | otoño e invierno (octubre–febrero) | todo el año | [RECONSTRUCCIÓN] | Menos trabajo en el campo; la bellota es el alimento clave del jabalí en otoño (Wikipedia en inglés, «Wild boar»). No hay datos arqueológicos de estacionalidad en el Noroeste. |
 | Celo y partos (dinámica de poblaciones) | ciervo: celo de agosto a principios del invierno. Corzo: celo en julio–agosto, partos en junio. Jabalí: partos en marzo–mayo, con 4–6 crías | — | [RECONSTRUCCIÓN] con biología actual | Wikipedia en inglés: «Red deer», «Roe deer» y «Wild boar». |
-| Asta de ciervo y cuerna como materia prima | recurso propio (se caza o se recoge tras la muda) | — | [CONSENSO] | La Campa Torres: 21 piezas de asta, algunas de astas mudadas (Liesau y García 2005). Cellagú: útiles de asta y hueso, entre ellos un punzón sobre un candil de asta de corzo (Adán Álvarez 2003, p. 98). |
+| Asta de ciervo y cuerna como materia prima | recurso propio (se caza o se recoge tras la muda) | — | [CONSENSO] | La Campa Torres: 21 piezas de asta, algunas de astas mudadas (Liesau y García 2005). Cellagú: útiles de asta y hueso, entre ellos un punzón sobre un candil de asta de corzo, del nivel N3, romano (Adán Álvarez 2003, p. 97). |
 
 ### Pesca de río y estuario
 
@@ -131,11 +140,11 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
 | Especie | Presencia propuesta | Papel en el juego | Certeza | Fuente |
 |---|---|---|---|---|
 | Ciervo | Sí, común en el bosque y el monte | Caza mayor; astas | [CONSENSO] en el Noroeste / [RECONSTRUCCIÓN] en Cuntis | §1; `../paleoambiente.md` §3.1. |
-| Corzo | Sí | Caza mayor ligera | [CONSENSO] en Asturias / [RECONSTRUCCIÓN] en Galicia | Adán Álvarez 2003, pp. 98 y 104. |
+| Corzo | Sí | Caza mayor ligera | [CONSENSO] en la Asturias de época romana (Cellagú, nivel N3) / [RECONSTRUCCIÓN] en el Hierro y en Galicia | Adán Álvarez 2003, p. 97. |
 | Jabalí | Sí | Caza mayor; daña los cultivos | [CONSENSO] en el Noroeste / [RECONSTRUCCIÓN] en Cuntis | §1. |
-| Liebre | Sí | Caza menor con lazos o perros | [RECONSTRUCCIÓN] | Sin restos comprobados. |
+| Liebre | Decisión del director | Caza menor con lazos o perros | [RECONSTRUCCIÓN] | Sin restos comprobados. |
 | Conejo | Dudoso | — | [SIN VERIFICAR] en el Noroeste | Estrabón (III 2, 6) habla de conejos en Turdetania, no en el norte. |
-| Aves (perdiz, paloma, ánades) | Sí | Caza menor | [RECONSTRUCCIÓN] | Sin restos comprobados. |
+| Aves (perdiz, paloma, ánades) | Decisión del director | Caza menor | [RECONSTRUCCIÓN] | Sin restos comprobados. |
 | Lobo | Sí | Principal predador del ganado | [RECONSTRUCCIÓN] | Sin restos comprobados; especie presente hoy. |
 | Zorro | Sí | Ataca corderos y cabritos | [RECONSTRUCCIÓN] | Ídem. |
 | Oso pardo | Raro | Suceso infrecuente | [RECONSTRUCCIÓN] | `../paleoambiente.md` §3.1 (sierras orientales). |

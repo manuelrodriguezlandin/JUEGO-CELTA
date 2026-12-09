@@ -42,6 +42,52 @@ Base: `docs/diseno/personas-opciones.md`, con la base histórica y los pros y co
 
 ---
 
+## Ronda 4 · Castrolandín y alimentos silvestres (planteada el 2026-12-09)
+
+Base: la ficha `docs/historia/castros/castrolandin.md` y `docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`, revisadas por el revisor histórico.
+
+### 1. ¿Qué Castrolandín hay en el 300 a. C.?
+
+Lo leído en las publicaciones académicas no muestra ninguna estructura anterior al s. II a. C.: la fase más antigua conocida es "probablemente del siglo II ane" (Parcero-Oubiña et al. 2009, p. 100), y casi todo lo excavado es de los ss. I a. C.–I d. C. La fundación en el s. IV a. C. solo se conoce por un resumen de congreso y por la Deputación, sin verificar. Con lo comprobado, en el 300 a. C. el castro quizá no existía.
+
+- a) Un castro joven de pocas décadas, con cabañas de madera y barro, que la comunidad va pasando a piedra durante la partida. Solo es fiel si se confirma la fundación en el s. IV.
+- **b) La partida empieza con la fundación del castro: un grupo sale de un castro vecino (Alto do Castro, a pocos km y activo entonces), sube al cerro y lo funda. Encaja con las dos cronologías (como mucho, adelanta la fecha, y el códice lo explica), con la fundación de otros asentamientos que pediste y con la construcción bloque a bloque ★.**
+- c) El castro de piedra que se ve hoy, ya en el 300 a. C., como licencia creativa explicada en el códice.
+
+### 2. ¿Cuánta gente al empezar?
+
+No hay ninguna estimación académica de la población de Castrolandín. La prensa da unas 100 personas para su apogeo. El castro vecino de Alto do Castro se estima en "no más de 60 ó 70" (Parcero 2000). Las analogías apuntan a 25–60 personas hacia el 300 a. C. Las pruebas del prototipo usaban 150.
+
+- **a) Unas 40 personas (25–60), con los vecinos simplificados como fuente de parejas. Una crisis puede acabar con la aldea, como aceptaste. Las pruebas automáticas seguirán midiendo también castros mayores para tener estadística ★.**
+- b) Unas 100, la cifra de la prensa para el apogeo.
+- c) 150, como licencia para tener más vida en pantalla.
+
+### 3. Especies y frutos sin restos en los castros
+
+El suelo ácido gallego destruye huesos y semillas, así que muchas especies que sin duda vivían en el paisaje no aparecen en las excavaciones: liebre, aves, uva silvestre, endrina, manzana y cereza silvestres, serbal, fresa, madroño, setas y miel. Pediste incluir solo lo documentado (0008 §7).
+
+- a) Fuera hasta tener pruebas arqueológicas.
+- **b) Dentro, como reconstrucción marcada en el códice (existían en la zona y se aprovechan en toda la etnografía), con su peso pequeño en la dieta ★.**
+- c) Dentro, sin distinguirlas de lo documentado.
+
+### 4. Peso de la caza en la dieta
+
+En los yacimientos con hueso conservado, la caza es poca: 0,5 % de los restos en La Campa Torres (Asturias) y 3–4 % en otros. Solo un castro asturiano (Cellagú) llega a la mitad, y ese dato está discutido.
+
+- a) Fijo y bajo, en torno al 3 % de la carne.
+- **b) Variable según el bosque, la fauna y las decisiones: normalmente bajo (≈ 3 %), con un máximo moderado (≈ 10 %) en malos años o en zonas muy boscosas ★.**
+- c) Alto, como en Cellagú.
+
+### 5. Peces que remontan el río (salmón, lamprea, sábalo)
+
+El Umia tiene en Segade (Caldas) un salto de unos 30 m. Hay que verificar si salmón y lamprea llegaban hasta Cuntis; la anguila sí podría remontarlo. Trucha y anguila están todo el año.
+
+- a) En Castrolandín, solo trucha y anguila.
+- **b) Trucha y anguila en el río de casa, y la posibilidad de ir al curso bajo (unas horas de camino) en la temporada del salmón y la lamprea, con su coste y su riesgo ★.**
+- c) Ignorar la barrera.
+
+---
+
 ## Para rondas siguientes (anotado, aún sin plantear)
 
 - Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
