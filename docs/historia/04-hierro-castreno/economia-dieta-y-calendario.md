@@ -138,8 +138,8 @@ Para cada tarea de `data/calendario.json`, qué dicen las fuentes comprobadas en
 
 - **[CONSENSO]** Los castros de la Edad del Hierro son la principal fuente de fauna holocena en Galicia. Los restos óseos conservados más antiguos en castros (vaca, oveja, caballo) son del Bronce Final; no es que antes no hubiera ganado, sino que el suelo ácido no conserva el hueso (ver `01-neolitico.md`).
 - **[CONSENSO]** En la región cantábrica y el norte peninsular, el **vacuno** es el principal proveedor de carne, seguido de ovejas y cabras y del cerdo; los ovicaprinos pueden ser los más numerosos en número de individuos (La Campa Torres, Asturias, y otros yacimientos).
-- **[SIN VERIFICAR]** Las proporciones concretas en castros gallegos: los datos están en Ramil Rego y Fernández Rodríguez (coords., 1996), no consultado en texto completo.
-- **[SIN VERIFICAR]** Pista por comprobar (9-12-2026): un estudio del castro costero de Cantodorxo (Arteixo) diría que en los castros costeros del noroeste los **ovicaprinos** son casi el 60 % de los restos domésticos, aunque el vacuno da más carne. Solo se vio en el resumen de un buscador; el texto no se pudo abrir y la referencia está por localizar. Si se confirma, el reparto del rebaño de `data/economia.json` debería distinguir costa e interior (`docs/tareas-pc.md` §4, paso 5).
+- **[SIN VERIFICAR]** Las proporciones concretas en castros gallegos: los datos están en Fernández Rodríguez (1996), artículo de *Férvedes* 3 (número coordinado por Ramil Rego y Fernández Rodríguez), no consultado en texto completo. Datos de fuera de Galicia y lo que se sabe de caza: `caza-pesca-recoleccion-y-fauna.md`.
+- **[SIN VERIFICAR]** Pista por comprobar (9-12-2026): un estudio del castro costero de Punta de Cantodorxo (O Grove; *Gallaecia* 17, 1998: 177–198, Dialnet 83852) diría que en los castros costeros del noroeste los **ovicaprinos** son casi el 60 % de los restos domésticos, aunque el vacuno da más carne. Solo se vio en el resumen de un buscador; el texto no se pudo abrir y la referencia está por localizar. Si se confirma, el reparto del rebaño de `data/economia.json` debería distinguir costa e interior (`docs/tareas-pc.md` §4, paso 5).
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los montañeses comen sobre todo **carne de macho cabrío**, usan **manteca** en lugar de aceite y sacrifican cabras y caballos.
 - **[SIN VERIFICAR]** Plinio describiría caballos de Gallaecia y Asturia con un paso de andadura característico (*thieldones*); pendiente de cotejar.
 - **[RECONSTRUCCIÓN]**:
@@ -306,7 +306,7 @@ En los datos del juego: `data/cultivos.json`, `data/ganado.json`, `data/calendar
 
 ## Lagunas y preguntas abiertas
 
-- Faltan cifras faunísticas propias de castros gallegos (pendiente: Ramil Rego y Fernández Rodríguez 1996 y memorias de excavación).
+- Faltan cifras faunísticas propias de castros gallegos (pendiente: Fernández Rodríguez 1996 y memorias de excavación).
 - No hay isótopos humanos de la Edad del Hierro gallega; la dieta individual es una reconstrucción.
 - Rendimientos agrícolas y producción de sal: sin datos locales.
 - Especies de pescado y estacionalidad del marisqueo: la única propuesta comprobada (Vázquez Varela y Rodríguez López 1995) es una hipótesis sin meses; pendiente consultar a Bejega García en texto completo y buscar estudios de isótopos en conchas de castros.
@@ -332,7 +332,7 @@ En los datos del juego: `data/cultivos.json`, `data/ganado.json`, `data/calendar
 - López-Costas, O.; Müldner, G. (2016). "Fringes of the empire…". *American Journal of Physical Anthropology*. https://centaur.reading.ac.uk/66226/
 - Museo Arqueolóxico Provincial de Ourense (2017). "Peza do mes", diciembre (molino rotatorio): https://musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_12_esp.pdf
 - Orfebrería castreña: estudio que el buscador atribuye al Museo Arqueológico Nacional [referencia completa SIN VERIFICAR] y "El procesado de oro y plata en la II Edad del Hierro del Noroeste peninsular: producción local e intercambio", *Spal* (2025): https://revistascientificas.us.es/index.php/spal/article/download/27356/24277/140864 [autorías SIN VERIFICAR].
-- Ramil Rego, P.; Fernández Rodríguez, C. (coords.) (1996). *La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste*. Registro: https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02
+- Fernández Rodríguez, C. (1996). La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste. *Férvedes* 3: 201–216 (número coordinado por P. Ramil Rego y C. Fernández Rodríguez; autoría según Dialnet 6171478). Registro: https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02.
 - Seabra, L.; Tereso, J. P.; Bettencourt, A. M. S.; Dinis, A. (2018). "Crop diversity and storage structures in the settlement of Crastoeiro (Northwest Iberia): new approaches". *Trabajos de Prehistoria* 75(2): 361–378. https://tp.revistas.csic.es/index.php/tp/article/download/788/812/868
 - Seabra, L.; Santos, F.; Vaz, F. C.; Leite, J.; Tereso, J. P. (2020). "Crops behind closed walls: Fortified storage at Castelinho in the Late Iron Age of NW Iberia". *Journal of Archaeological Science: Reports*. doi:10.1016/j.jasrep.2020.102200
 - Teira, L.; Amado. Trabajo sobre molinos de la Edad del Hierro del Noroeste: https://www.rap.udl.cat/export/sites/Arqueologia/ca/.galleries/Documents/24.18_Teira_Amado.pdf [nombres completos y año SIN VERIFICAR].

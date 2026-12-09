@@ -286,7 +286,7 @@ Otros valores comprobados (AEMET):
 - López González, F.; Vila Taboada, M.; Grandal d'Anglade, A. (1999). "Sobre los grandes bóvidos pleistocenos (Bovidae, Mammalia) en el NO de la Península Ibérica". *Cadernos do Laboratorio Xeolóxico de Laxe* 24.
 - De Martino, M. et al. (2025). "The dispersal of domestic cats from North Africa to Europe around 2000 years ago". *Science* (autor principal: C. Ottoni) [volumen y páginas SIN VERIFICAR].
 - Vázquez Varela, J. M. Trabajo sobre los ungulados del Holoceno gallego. https://core.ac.uk/download/61898206.pdf [título y año SIN VERIFICAR].
-- Vázquez Varela, J. M.; Rodríguez López, C. (1995). Concheros castreños del litoral gallego. https://dialnet.unirioja.es/descarga/articulo/83852.pdf [título SIN VERIFICAR].
+- Vázquez Varela, J. M.; Rodríguez López, C. (1995). Nuevas aportaciones metodológicas al estudio de los concheros castreños del noroeste de la Península Ibérica: el castro de Punta dos Prados (Ortigueira, La Coruña, Galicia). *Zephyrus* XLVIII: 199–222 (`vazquez_rodriguez_1995`). El enlace que figuraba aquí (Dialnet 83852) es otro trabajo: los sondeos en el conchero de Punta de Cantodorxo (O Grove), *Gallaecia* 17 (1998): 177–198, con autoría por cotejar.
 - Bejega García, V. et al. "El marisqueo en el noroeste de la Península Ibérica durante la Edad del Hierro y la Época Romana". https://dialnet.unirioja.es/descarga/articulo/6528860.pdf
 - Castor: catálogo de hallazgos ibéricos en *Archaeofauna* (1995) y nota de la agencia SINC (2016); *Galemys* 37 (2025).
 - Cabra montés: ficha de la SECEM (*Capra pyrenaica*) y documentación del MITECO.
