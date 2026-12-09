@@ -38,6 +38,9 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }}
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
+      - name: Simulation report (smoke run)
+        if: matrix.name == 'linux-gcc'
+        run: python3 tools/informe_simulacion.py --galsim build/release/sim/galsim --partidas 5 --anios 20 --html "$RUNNER_TEMP/simulacion.html"
 
   data:
     name: Datos del juego
