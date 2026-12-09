@@ -61,7 +61,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
   - En **Castelinho** (Torre de Moncorvo, Portugal) predominan los **trigos desnudos**, con cebada y **mijo** (*Panicum miliaceum*) en menor cantidad (Seabra et al. 2020).
   - En **Vila do Touro**, de transición del Bronce Final al Hierro, se almacenaban sobre todo trigo desnudo y mijo, y algo de cebada (Tereso et al. 2020).
 - **[CONSENSO]** La cebada vestida es frecuente y la desnuda, rara (Crastoeiro).
-- **[CONSENSO]** El **mijo** aparece desde la transición del Bronce Final al Hierro y está en varios castros gallegos. El **panizo** es un cultivo secundario.
+- **[CONSENSO]** El **mijo** se documenta de forma esporádica desde el Bronce Medio, se generaliza en el Bronce Final y está en varios castros gallegos (Tereso et al. 2016; ver `03-bronce.md` §3.1). El **panizo** es un cultivo secundario.
 - **[CONSENSO]** El **centeno** llegó al final de la Edad del Hierro, en época de los primeros contactos con Roma (Seabra et al. 2018). **No debe estar disponible en Hierro I ni II.**
 - **[CONSENSO]** Los autores destacan el uso de cultivos poco exigentes y adaptados a climas fríos y suelos pobres (Seabra et al. 2018).
 - **[CONSENSO]** Tereso y Ramil-Rego sostienen una notable continuidad de cultivos entre la Edad del Hierro y la época romana.

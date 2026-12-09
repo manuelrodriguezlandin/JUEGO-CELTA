@@ -67,7 +67,7 @@
   - hay **pocas leguminosas** durante todo el periodo, en contraste con otras regiones ibéricas;
   - la productividad agrícola **aumenta** y el almacenaje principal son las **fosas**.
 - **[CONSENSO]** Desde c. 2000–1500 a. C. los datos paleoambientales del Noroeste se multiplican y marcan su historia ambiental (misma síntesis).
-- **Coherencia con `04-hierro-castreno/economia-dieta-y-calendario.md`:** ese documento dice que el mijo aparece "desde la transición del Bronce Final al Hierro". No hay contradicción de fondo: según Tereso et al. (2016) ya hay mijo esporádico en el Bronce Medio y se generaliza en el Bronce Final. Conviene **matizar** aquella frase cuando se revise.
+- **Coherencia con `04-hierro-castreno/economia-dieta-y-calendario.md`:** ese documento ya recoge (9-12-2026) que el mijo es esporádico desde el Bronce Medio y se generaliza en el Bronce Final.
 - **[RECONSTRUCCIÓN]** Campos más estables que en épocas anteriores, con barbecho y abonado con estiércol; uso del arado de madera (arado sin vertedera) probable pero **[SIN VERIFICAR]** en Galicia.
 
 ### 3.2 Ganadería, caza y recolección
