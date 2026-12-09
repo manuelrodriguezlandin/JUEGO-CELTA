@@ -38,5 +38,6 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Situaciones de partida: `scenario.hpp` (`setup_castro(world, n, datos)`), la usan la línea de comandos y la interfaz C (`galsim_world_create_castro`, `galsim_world_partner`); un front-end nuevo no monta sistemas a mano.
 - Demografía de fondo: `DemographySystem` (ADR 0007), datos en `data/demografia.json`. Azar por flujos (propósito, persona, día) con etiquetas `kTag…` que nunca se renumeran; causas de muerte en `death_cause`.
 - Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.
+- Robustez (`test_robustness.cpp`): partidas guardadas y archivos de datos corrompidos al azar deben rechazarse o seguir funcionando, sin fallos con los detectores; un cargador o sistema nuevo se añade ahí.
 - Cada sistema nuevo: prueba de determinismo (misma semilla ⇒ misma `state_hash`) e implementa `save`/`load` con prueba de guardar → cargar → continuar idéntico. Partidas guardadas: binario little-endian versionado (`World::kSaveFormatVersion`).
 - Commit y push tras cada avance que funcione; `main` siempre compilando y con las pruebas pasando.

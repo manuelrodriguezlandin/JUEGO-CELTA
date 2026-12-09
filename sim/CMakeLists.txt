@@ -62,6 +62,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_main.cpp
     tests/test_fixed.cpp
     tests/test_random.cpp
+    tests/test_robustness.cpp
     tests/test_calendar.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
