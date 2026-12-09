@@ -12,6 +12,7 @@ add_library(galsim_core STATIC
   src/event_log.cpp
   src/json.cpp
   src/people.cpp
+  src/scenario.cpp
   src/world.cpp
   src/serialization.cpp
   src/c_api.cpp

@@ -17,6 +17,7 @@
 
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
 namespace {
@@ -131,14 +132,12 @@ int main(int argc, char** argv) {
     galsim::World world(config);
     galsim::DemographySystem* demography = nullptr;
     if (castro > 0) {
-        const galsim::DemographyLoadResult params = galsim::load_demography(data_dir + "/demografia.json");
-        if (!params) {
-            std::fprintf(stderr, "No se pueden leer los datos de demografía: %s\n", params.error.c_str());
+        const galsim::CastroSetup setup = galsim::setup_castro(world, static_cast<std::size_t>(castro), data_dir);
+        if (!setup) {
+            std::fprintf(stderr, "No se pueden leer los datos de demografía: %s\n", setup.error.c_str());
             return 1;
         }
-        demography = static_cast<galsim::DemographySystem*>(
-            world.add_system(std::make_unique<galsim::DemographySystem>(*params.params)));
-        demography->add_population(world, static_cast<std::size_t>(castro));
+        demography = setup.demography;
     }
     const std::string start = galsim::format_date_es(world.date());
 

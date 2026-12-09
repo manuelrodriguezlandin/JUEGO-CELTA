@@ -84,3 +84,62 @@ TEST_CASE("C API exposes the people registry") {
     CHECK(galsim_world_living_count(nullptr) == 0);
     galsim_world_destroy(world);
 }
+
+#ifndef GALSIM_DATA_DIR
+#error "GALSIM_DATA_DIR must point to the repository's data/ folder"
+#endif
+
+TEST_CASE("C API founds a castro with the background demography") {
+    char error[256] = "unchanged";
+    galsim_world* world = galsim_world_create_castro(42, galsim::from_bce(300), 150, GALSIM_DATA_DIR, error, sizeof error);
+    INFO(error);
+    REQUIRE(world != nullptr);
+    CHECK(error[0] == '\0');
+    CHECK(galsim_world_person_count(world) == 150);
+    CHECK(galsim_world_living_count(world) == 150);
+
+    galsim_world_step_days(world, 10 * galsim::kDaysPerYear);
+    CHECK(galsim_world_person_count(world) > 150);  // Births happened.
+
+    // Partnerships are mutual and between a woman and a man.
+    std::size_t couples = 0;
+    for (uint32_t id = 1; id <= galsim_world_person_count(world); ++id) {
+        const uint32_t partner = galsim_world_partner(world, id);
+        if (partner == 0) continue;
+        ++couples;
+        CHECK(galsim_world_partner(world, partner) == id);
+        galsim_person a{};
+        galsim_person b{};
+        REQUIRE(galsim_world_person(world, id, &a) == 1);
+        REQUIRE(galsim_world_person(world, partner, &b) == 1);
+        CHECK(a.sex != b.sex);
+    }
+    CHECK(couples > 20);
+
+    // A save restores into a castro world created without founders, and both
+    // continue identically.
+    std::vector<uint8_t> save(galsim_world_save(world, nullptr, 0));
+    REQUIRE(galsim_world_save(world, save.data(), save.size()) == save.size());
+    galsim_world* resumed = galsim_world_create_castro(42, galsim::from_bce(300), 0, GALSIM_DATA_DIR, nullptr, 0);
+    REQUIRE(resumed != nullptr);
+    REQUIRE(galsim_world_load(resumed, save.data(), save.size()) == 1);
+    galsim_world_step_days(world, 5 * galsim::kDaysPerYear);
+    galsim_world_step_days(resumed, 5 * galsim::kDaysPerYear);
+    CHECK(galsim_world_state_hash(resumed) == galsim_world_state_hash(world));
+    galsim_world_destroy(resumed);
+    galsim_world_destroy(world);
+
+    // Failures report a reason and return NULL.
+    CHECK(galsim_world_create_castro(1, 0, 10, "/no/such/folder", error, sizeof error) == nullptr);
+    CHECK(error[0] != '\0');
+    char tiny[4] = "xyz";
+    CHECK(galsim_world_create_castro(1, 0, 10, nullptr, tiny, sizeof tiny) == nullptr);
+    CHECK(tiny[3] == '\0');
+    CHECK(galsim_world_create_castro(1, 0, 10, nullptr, nullptr, 0) == nullptr);
+
+    // Worlds without demography, or null handles, have no partners.
+    galsim_world* plain = galsim_world_create(1, 0);
+    CHECK(galsim_world_partner(plain, 1) == 0);
+    CHECK(galsim_world_partner(nullptr, 1) == 0);
+    galsim_world_destroy(plain);
+}

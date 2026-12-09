@@ -4,11 +4,14 @@
 #include <cstring>
 #include <new>
 #include <span>
+#include <string>
 
+#include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
 struct galsim_world {
     galsim::World world;
+    galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
 };
 
 extern "C" {
@@ -103,6 +106,41 @@ int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* o
     result.sex = static_cast<uint8_t>(p->sex);
     *out = result;
     return 1;
+}
+
+galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint32_t founders,
+                                         const char* data_dir, char* error, size_t error_capacity) {
+    auto write_error = [&](const std::string& message) {
+        if (error == nullptr || error_capacity == 0) return;
+        const std::size_t n = message.size() < error_capacity - 1 ? message.size() : error_capacity - 1;
+        std::memcpy(error, message.data(), n);
+        error[n] = '\0';
+    };
+    if (data_dir == nullptr) {
+        write_error("data_dir is NULL");
+        return nullptr;
+    }
+    galsim_world* world = galsim_world_create(seed, start_year);
+    if (world == nullptr) {
+        write_error("out of memory");
+        return nullptr;
+    }
+    const galsim::CastroSetup setup = galsim::setup_castro(world->world, founders, data_dir);
+    if (!setup) {
+        write_error(setup.error);
+        delete world;
+        return nullptr;
+    }
+    world->demography = setup.demography;
+    write_error("");
+    return world;
+}
+
+uint32_t galsim_world_partner(const galsim_world* world, uint32_t id) {
+    if (world == nullptr || world->demography == nullptr) {
+        return 0;
+    }
+    return world->demography->partner_of(id);
 }
 
 }  // extern "C"
