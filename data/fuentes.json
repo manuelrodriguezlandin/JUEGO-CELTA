@@ -239,6 +239,55 @@
       "url": "https://www.bahs.org.uk/crop-yields-database/the-data/",
       "verificada": false,
       "nota": "Rendimientos medievales europeos como analogía; origen exacto de la cita de Reynolds sin verificar."
+    },
+    {
+      "id": "saavedra_2018",
+      "cita": "Saavedra, P. (2018). «El maíz en el sistema agrario y en la alimentación en Galicia, siglos XVII-XIX». Obradoiro de Historia Moderna 27: 49–80. doi:10.15304/ohm.27.5523.",
+      "url": "https://revistas.usc.gal/index.php/ohm/article/view/5523",
+      "verificada": true,
+      "nota": "Leídas las pp. 49–74. Agricultura gallega antes del maíz (cereal de invierno y mijo; siega en verano); la semilla se llevaba el 20–25 % de la cosecha de centeno (p. 67). Analogía de época moderna."
+    },
+    {
+      "id": "teira_brion_2022",
+      "cita": "Teira-Brión, A. (2022). «Traditional millet cultivation in the Iberian Peninsula: Ethnoarchaeological reflections through the lens of social relations and economic concerns». En Kirleis, W.; Dal Corso, M.; Filipović, D. (eds.), Millet and What Else? Leiden: Sidestone Press, pp. 263–278.",
+      "url": "https://archive.org/details/oapen-20.500.12657-54262",
+      "verificada": false,
+      "nota": "Consultado mediante extractos literales del texto completo, con su página. Siembra del panizo (finales de mayo–mediados de junio, Asturias) y del mijo (junio, Galicia); ciclo de 50–90 días (p. 270); doble cosecha tras el centeno en la costa (p. 267)."
+    },
+    {
+      "id": "vazquez_rodriguez_1995",
+      "cita": "Vázquez Varela, J. M.; Rodríguez López, C. (1995). «Nuevas aportaciones metodológicas al estudio de los concheros castreños del noroeste de la Península Ibérica: el castro de Punta dos Prados (Ortigueira, La Coruña, Galicia)». Zephyrus XLVIII: 199–222.",
+      "url": "https://revistas.usal.es/uno/index.php/0514-7336/article/download/5061/5098/17050",
+      "verificada": true,
+      "nota": "Leídas las pp. 199–218. Domina la recogida a pie en la zona intermareal; la estacionalidad es una hipótesis de los autores, sin meses."
+    },
+    {
+      "id": "izco_brezales_2006",
+      "cita": "Izco, J.; Amigo, J.; Ramil-Rego, P.; Díaz, R.; Sánchez, J. M. (2006). «Brezales: biodiversidad, usos y conservación». Recursos Rurais 2: 5–24.",
+      "url": "https://revistas.usc.gal/index.php/rr/article/download/5327/5720/26941",
+      "verificada": true,
+      "nota": "Leídas las pp. 5–7 y 16–22. Quema y roza del monte, cama de matorral en la cuadra y abonado con estiércol (pp. 17–19); sin meses."
+    },
+    {
+      "id": "garcia_ramos_1909",
+      "cita": "García Ramos, A. (1909). Estilos consuetudinarios y prácticas económico-familiares y marítimas de Galicia. Memoria premiada en el XI concurso de derecho consuetudinario y economía popular.",
+      "url": "https://archive.org/details/estilos-consuetudinarios-y-practicas-economico-familiares-y-maritimas-de-galicia",
+      "verificada": false,
+      "nota": "Consultado mediante extractos del OCR completo; editorial y lugar sin verificar. Trilla vecinal, labores de otoño, ganado en rastrojos, fiadas; casi nunca da meses."
+    },
+    {
+      "id": "wikipedia_marea",
+      "cita": "Wikipedia en castellano: «Marea» (consultada el 9-12-2026).",
+      "url": "https://es.wikipedia.org/wiki/Marea",
+      "verificada": false,
+      "nota": "Fuente de orientación sin citas en línea: mareas vivas con luna nueva y llena; las mayores, en los equinoccios."
+    },
+    {
+      "id": "usda_fdc_sr_legacy",
+      "cita": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, conjunto SR Legacy: Spelt, uncooked (FDC 169745); Wheat, hard red winter (FDC 168890); Barley, hulled (FDC 170283); Millet, raw (FDC 169702).",
+      "url": "https://fdc.nal.usda.gov/",
+      "verificada": false,
+      "nota": "Dominio bloqueado desde la nube. Espelta ≈ 3380 y trigo ≈ 3270 kcal/kg vistos en fichas secundarias que enlazan las entradas; cebada ≈ 3540 y mijo ≈ 3780 sin verificar."
     }
   ]
 }

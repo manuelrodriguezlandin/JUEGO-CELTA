@@ -52,10 +52,11 @@
       "certeza": "reconstruccion",
       "fuentes": [
         "fao_energia_2004",
-        "seabra_2018"
+        "seabra_2018",
+        "usda_fdc_sr_legacy"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Cálculo: 2200 kcal × 365 × 65 % / unas 3300 kcal por kg de grano (valor energético sin verificar)."
+      "nota": "Cálculo: 2200 kcal × 365 × 65 % / unas 3300 kcal por kg de grano limpio. La tabla del USDA da ≈ 3380 para la espelta y ≈ 3270 para el trigo (cebada ≈ 3540 y mijo ≈ 3780, sin verificar): 3300 es coherente y algo prudente."
     },
     {
       "id": "cosecha_bruta_persona_anio",
@@ -79,10 +80,11 @@
       "certeza": "reconstruccion",
       "fuentes": [
         "columela_re_rustica",
-        "bahs_rendimientos"
+        "bahs_rendimientos",
+        "saavedra_2018"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Columela da apenas 1:4 en buena parte de Italia; Varrón 1:10 y Cicerón 1:8 en tierras buenas; las cifras medievales van de 1:3 a 1:10. Años malos: 1:2–1:3."
+      "nota": "Columela da apenas 1:4 en buena parte de Italia; Varrón 1:10 y Cicerón 1:8 en tierras buenas; las cifras medievales van de 1:3 a 1:10. Años malos: 1:2–1:3. En la Galicia moderna la semilla se llevaba el 20–25 % de la cosecha de centeno, es decir, 1:4–1:5 (Saavedra 2018, p. 67)."
     },
     {
       "id": "rendimiento_por_hectarea",

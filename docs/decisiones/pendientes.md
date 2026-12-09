@@ -55,6 +55,10 @@ Las fuentes clásicas dicen que las mujeres trabajaban el campo (Estrabón, sobr
 
 - Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
 - Sacrificios y ritos violentos que citan las fuentes clásicas: recomendación del estudio, solo en el códice, con su grado de certeza.
+- **Calendario agrario** (plantear en la ronda de trabajo y alimentación, H1.5). La investigación del 9-12-2026 (`economia-dieta-y-calendario.md`, «Respaldo documental de cada tarea») no encontró meses para la Edad del Hierro; solo etnografía de los ss. XVI–XX como analogía. Tres propuestas:
+  - a) Sembrar mijo y panizo en mayo–junio, como la etnografía del Noroeste, en vez de abril–mayo ★.
+  - b) Permitir la doble cosecha en el mismo campo (cereal de invierno y, en junio, mijo), documentada en la Galicia moderna; es una mecánica, así que va con el diseño de trabajo y alimentación.
+  - c) Usar el calendario de la escanda asturiana (siembra en noviembre–diciembre, siega en agosto) cuando se verifique, porque la escanda es el cereal principal del castro atlántico.
 - Nombres de personas en el Neolítico y el Bronce, épocas de las que no se conoce ningún nombre (propuesta en `docs/historia/pueblos-y-onomastica.md` §4.5). Y en Hierro I (c. 900–400 a. C.): los nombres atestiguados son de los ss. I–III d. C.; por defecto los datos solo los usan en Hierro II y la fase final (recomendación del estudio), y extenderlos a Hierro I sería una reconstrucción más débil.
 - Resistencia frente a Roma: históricamente ninguna comunidad del Noroeste conservó la independencia armada después del 19 a. C.; sobrevivir sería posible (pactos, sumisión, integración), pero una independencia duradera sería licencia creativa documentada en el códice.
 - Orden de las fases posteriores a la 1.

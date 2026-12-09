@@ -4,6 +4,23 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-09 (tarde) · Continuación automática · Fuentes del calendario
+
+**Hecho**
+- Investigación (subagente `investigador-historico`) de fuentes para el calendario agrario y la energía del grano, escrita en `economia-dieta-y-calendario.md` («Respaldo documental de cada tarea», §4.1, marisqueo de Punta dos Prados). Ninguna fuente da meses para la Edad del Hierro; la etnografía de los ss. XVI–XX respalda la práctica de 13 tareas, que pasan a reconstrucción con 7 fuentes nuevas; las otras 13 siguen como equilibrio provisional.
+- La etnografía siembra el mijo en mayo–junio, no en abril: no se cambia el dato sin el director (propuesta en `pendientes.md`). Se retira la fuente de la Xunta, que trataba una faena del maíz.
+- Las 3300 kcal/kg del grano cuadran con el USDA (espelta ≈ 3380, trigo ≈ 3270); el rendimiento 1:5 cuadra con la Galicia moderna (semilla, 20–25 % de la cosecha).
+- CI: prueba de humo del informe de simulación en Linux GCC.
+
+**Pendiente del director**
+- Propuestas del calendario agrario (para la ronda de trabajo y alimentación).
+- Opcional: más dominios bloqueados para leer fuentes (`tareas-pc.md` §4).
+
+**Sigue**
+- Esperar la ronda 2.
+
+---
+
 ## 2026-12-09 (mediodía) · Continuación automática · Nombres, criterio de H1.4 y datos agrarios
 
 **Hecho**
