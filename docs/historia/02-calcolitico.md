@@ -83,7 +83,7 @@
 
 ### 5.3 Orfebrería
 
-- **[CONSENSO]** La orfebrería es muy escasa antes del Bronce. La pieza que se presenta como la muestra más antigua de orfebrería del Noroeste es el **collar de Chaos de Barbanza** (nueve cuentas de oro), fechado en **1800–1600 a. C.** (Calcolítico final–Bronce Inicial), según la declaración de una colección en el BOE (2013). Se trata con más detalle en `03-bronce.md`.
+- **[CONSENSO]** La orfebrería es muy escasa antes del Bronce; las primeras piezas de oro conocidas del Noroeste son ya del Bronce Inicial y se tratan en `03-bronce.md` §4.4.
 - **[CONSENSO]** Las espirales del Noroeste que se han relacionado con el mundo argárico son de **plata**, no de oro, y su origen se discute (Comendador Rey 1995) **[DEBATIDO]**.
 - **[CONSENSO]** Las famosas **diademas de oro** del Noroeste (Elviña y otras) son **castreñas**, de la Edad del Hierro; no deben aparecer en el Calcolítico.
 - **[SIN VERIFICAR]** Láminas o adornos de oro campaniformes en Galicia: no se ha comprobado ningún hallazgo concreto en esta sesión.
@@ -107,7 +107,7 @@
 - **[CONSENSO]** **Reutilización de los megalitos:** hablar del mundo funerario campaniforme en Galicia es hablar del megalitismo anterior; solo unos pocos vasos campaniformes tuvieron un papel realmente funerario, y su función principal fue facilitar la **apropiación ritualizada de los espacios neolíticos** (Prieto Martínez 2023, *SAGVNTVM* 55).
 - **[CONSENSO]** Los túmulos del III milenio reciben ajuares nuevos (hachas perforadas, metal, campaniforme) y aparecen enterramientos fuera de los túmulos en fosas y cistas (A Devesa de Abaixo).
 - **[CONSENSO]** **Petroglifos** (ver §9): nuevo lenguaje simbólico grabado en rocas al aire libre, ligado al paisaje y a los caminos.
-- **[CONSENSO]** **Ídolos:** figuras de tipo **Peña Tú** (una figura humana esquemática con puñal) aparecen grabadas en Galicia: en Outeiro do Corno I junto a un puñal metálico (Fábregas et al. 2004); un petroglifo galaico de este tipo se fecha en el Calcolítico final o inicios del Bronce (artículo en *Zephyrus*). Una revisión crítica en *Complutum* discute la cronología de estos "ídolos" **[DEBATIDO]**.
+- **[CONSENSO]** **Ídolos:** figuras de tipo **Peña Tú** (una figura humana esquemática con puñal) aparecen grabadas en Galicia: en Outeiro do Corno I junto a un puñal metálico; ese petroglifo de Teo se fecha en el Calcolítico final o inicios del Bronce (Fábregas Valcarce, Guitián Castromil, Guitián Rivera y Peña Santos 2004, *Zephyrus* 57). Una revisión crítica en *Complutum* discute la cronología de estos "ídolos" **[DEBATIDO]**.
 
 ## 8. ADN antiguo y movimientos de población
 
@@ -125,7 +125,7 @@
 
 ## 9. Petroglifos: el inicio del arte rupestre al aire libre
 
-- **[CONSENSO]** Galicia tiene uno de los mayores conjuntos de **arte rupestre al aire libre** de Europa atlántica: más de **3400 rocas** grabadas conocidas, con predominio claro de las **figuras geométricas** (círculos, combinaciones circulares, cazoletas, espirales, laberintos) sobre las naturalistas (ciervos, caballos, armas, figuras humanas) (Vázquez Martínez, Rodríguez Rellán y Fábregas Valcarce 2018, *Trabajos de Prehistoria* 75 y *Cuadernos de Arte Prehistórico* 6).
+- **[CONSENSO]** Galicia tiene uno de los mayores conjuntos de **arte rupestre al aire libre** de Europa atlántica: más de **3400 rocas** grabadas conocidas, con predominio claro de las **figuras geométricas** (círculos, combinaciones circulares, cazoletas, espirales, laberintos) sobre las naturalistas (ciervos, caballos, armas, figuras humanas) (Rodríguez Rellán, Vázquez Martínez y Fábregas Valcarce 2018, *Trabajos de Prehistoria* 75; Vázquez Martínez, Rodríguez Rellán y Fábregas Valcarce 2018, *Cuadernos de Arte Prehistórico* 6).
 - **[DEBATIDO]** Cronología, un debate antiguo:
   - **Calcolítico–Bronce Inicial** (postura mayoritaria): los puñales grabados, esquemáticos, se parecen a modelos del **Calcolítico inicial y pleno**, y las **alabardas** grabadas son del tipo **Carrapatas**, de la primera Edad del Bronce y con relaciones con las Islas Británicas (Peña Santos, estudio de las alabardas en los grabados gallegos, *Zephyrus*). En Monte Penide, los petroglifos están junto a cerámica y lítica de fechas parecidas, del III milenio (Martínez Cortizas, Fábregas y Franco Maside 2000).
   - **Raíces neolíticas o duración más larga**: algunas síntesis antiguas daban a ciertos motivos raíces neolíticas; otros autores alargan el fenómeno al Bronce Medio y señalan que los grabados pierden sentido hacia el Bronce Final–Hierro y se reutilizan en construcciones.
@@ -164,7 +164,7 @@
 - Bronce de estaño generalizado, espadas, calderos u hoces de metal (Bronce; ver `03-bronce.md`); hierro.
 - Castros, murallas de piedra o casas de piedra en Galicia.
 - Diademas y torques de oro (castreños o del Bronce Final).
-- Caballo de monta y carros como algo habitual **[RECONSTRUCCIÓN]**: no hay pruebas comprobadas en Galicia.
+- Caballo doméstico (de monta o de tiro), carro y rueda: **no hay**. El caballo doméstico está en la península al menos desde c. 1850 a. C. (Lira Garrido et al. 2025; ver `paleoambiente.md`), después de esta época; en el Calcolítico solo hay caballo salvaje como presa.
 - Mijo, centeno o avena.
 - Lenguas, nombres o identidades "celtas" (ver `pueblos-y-onomastica.md`).
 
@@ -189,9 +189,9 @@ Todas comprobadas mediante el buscador (registro, resumen o extracto).
 - Comendador Rey, B. (1998). *Los inicios de la metalurgia en el Noroeste de la Península Ibérica*. A Coruña: *Brigantium* (Museo Arqueolóxico e Histórico da Coruña). Registro en https://beacomendador.webs.uvigo.es/
 - Comendador Rey, B. (1999). Estudio sobre los cambios en la escala de producción metalúrgica en el Bronce del Noroeste (recuento de hachas planas). https://www.csarmento.uminho.pt/site/files/original/fc7959fede3094ac324e8eba0975747860cf17ca.pdf [título y revista SIN VERIFICAR].
 - De Blas Cortina, M. A.; Corretgé Castañón, L. G. (2001). Hacha perforada de Asturias de cianita de Touro [título y revista SIN VERIFICAR]. https://core.ac.uk/download/236279641.pdf
-- Delibes de Castro, G. (1989). Trabajo sobre el Calcolítico y el vaso campaniforme en el Noroeste peninsular. *BSAA* 55. https://uvadoc.uva.es/bitstream/handle/10324/10949/BSAA-1989-55-CalcoliticoVasoCampaniformeNoroestePeninsular.pdf
+- Delibes de Castro, G. (1989). "Calcolítico y vaso campaniforme en el Noroeste peninsular". *BSAA* 55: 41–59. https://uvadoc.uva.es/bitstream/handle/10324/10949/BSAA-1989-55-CalcoliticoVasoCampaniformeNoroestePeninsular.pdf
 - Eguileta Franco, J. M. Estudios territoriales de la Baixa Limia, recogidos en *Gallaecia*: https://revistas.usc.gal/index.php/gallaecia/article/view/1452/1952 [referencia original SIN VERIFICAR].
-- Fábregas Valcarce, R. et al. (2004). Estudio de Outeiro do Corno I (motivo de tipo Peña Tú con puñal) [referencia completa SIN VERIFICAR].
+- Fábregas Valcarce, R.; Guitián Castromil, J.; Guitián Rivera, F.; Peña Santos, A. de la (2004). "Petroglifo galaico con una representación de tipo Peña Tú" (Outeiro do Corno I, Teo). *Zephyrus* 57. https://revistas.usal.es/index.php/0514-7336/article/view/5297 [título exacto SIN VERIFICAR; autoría comprobada en la revisión del 9-12-2026].
 - Fábregas Valcarce, R.; Bonilla Rodríguez, A.; César Vila, M. (2007). *Monte dos Remedios: un asentamiento de la Prehistoria Reciente*. Santiago de Compostela: Tórculo.
 - Gómez Fernández, A.; Fábregas Valcarce, R.; Peña Santos, A. de la (2001). "Pasaron 20 años: las excavaciones del yacimiento de Lavapés (Cangas do Morrazo)". *BSAA* 67. https://uvadoc.uva.es/bitstream/handle/10324/10079/BSAA-2001-67-Pasaron20A%c3%b1os.pdf
 - Kaal, J. (2011). Tesis doctoral sobre residuos de fuego en suelos coluviales del entorno del Parque Arqueolóxico de Arte Rupestre de Campo Lameiro [título SIN VERIFICAR].
@@ -203,7 +203,6 @@ Todas comprobadas mediante el buscador (registro, resumen o extracto).
 - Olalde, I. et al. (2019). "The genomic history of the Iberian Peninsula over the past 8000 years". *Science* 363: 1230–1234. https://pubmed.ncbi.nlm.nih.gov/30872528/ ; texto en PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC6436108
 - Peña Santos, A. de la (1984). Fecha del "Horizonte Reciente" de Lavapés, citada en la bibliografía posterior [referencia completa SIN VERIFICAR].
 - Peña Santos, A. de la. "Las representaciones de alabardas en los grabados rupestres gallegos". *Zephyrus*. https://revistas.usal.es/index.php/0514-7336/article/view/1385 [año y autoría completa SIN VERIFICAR].
-- "Petroglifo galaico con una representación de tipo Peña Tú". *Zephyrus*. https://revistas.usal.es/index.php/0514-7336/article/view/5297 [autoría y año SIN VERIFICAR].
 - "Los ídolos antropomorfos en el arte rupestre del noroeste peninsular: una revisión crítica a partir de nuevas evidencias". *Complutum*. https://revistas.ucm.es/index.php/CMPL/article/view/80884 [autoría y año SIN VERIFICAR].
 - Prieto Martínez, M. P. (1999). Trabajo sobre la tipología campaniforme en Galicia, citado por la autora [referencia completa SIN VERIFICAR].
 - Prieto Martínez, M. P. (2019). "Patrones decorativos y ciclos estilísticos de la cerámica prehistórica del noroeste ibérico". *Treballs d'Arqueologia* 23. https://ddd.uab.cat/pub/tda/tda_a2019v23/tda_a2019v23p63.pdf
@@ -216,5 +215,5 @@ Todas comprobadas mediante el buscador (registro, resumen o extracto).
 - Teira-Brión, A. (2022). "La casa imaginaria: hoyos de destoconado y desarraigo de árboles en asentamientos al aire libre de la Prehistoria Reciente". *Zephyrus* 89: 85–106. doi 10.14201/zephyrus20228985106.
 - Vázquez Liz, P.; Prieto Martínez, M. P. (2016). Síntesis sobre A Devesa de Abaixo. *Cuadernos de Estudios Gallegos* 63(129): 13–64. https://doaj.org/article/79913b22256e4e26b2a307adeb6a77e0 [título exacto SIN VERIFICAR].
 - Vázquez Martínez, A.; Rodríguez Rellán, C.; Fábregas Valcarce, R. (2018). "Petroglifos gallegos, una perspectiva desde el siglo XXI". *Cuadernos de Arte Prehistórico* 6: 61–83. https://minerva.usc.gal/entities/publication/1c19bc54-1f79-45c6-a841-3cab46b629b5
-- Vázquez Martínez, A.; Rodríguez Rellán, C.; Fábregas Valcarce, R. (2018). "Cifras e imágenes: una aproximación cuantitativa a los petroglifos gallegos". *Trabajos de Prehistoria* 75. https://digibug.ugr.es/handle/10481/109497
+- Rodríguez Rellán, C.; Vázquez Martínez, A.; Fábregas Valcarce, R. (2018). "Cifras e imágenes: una aproximación cuantitativa a los petroglifos gallegos". *Trabajos de Prehistoria* 75(1): 109–127. https://digibug.ugr.es/handle/10481/109497
 - Estudios sobre los recintos de Castelo Velho y Castanheiro do Vento (norte de Portugal), por ejemplo: https://estudogeral.sib.uc.pt/bitstream/10316/48018/1/Castanheiro%20do%20vento.pdf [autoría SIN VERIFICAR].

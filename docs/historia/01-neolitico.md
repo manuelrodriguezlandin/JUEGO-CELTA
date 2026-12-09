@@ -18,9 +18,9 @@
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
 | Inicio de la economía productora | c. 4500 a. C. | 5000–4300 a. C. | [DEBATIDO] en la fecha exacta; [CONSENSO] en el V milenio | Deforestaciones desde el V milenio y polen de cereal hacia mediados (Fábregas y Suárez Otero 1999); vaso de tipo cardial de Cova Eirós, que se propone de finales del VI milenio por tipología (Fábregas Valcarce et al. 2019) |
-| Fecha de hábitat más antigua del sur de Galicia | 4723–4505 a. C. | — | [CONSENSO] sobre la fecha; su contexto exacto [SIN VERIFICAR] | Monte dos Remedios (Fábregas, Bonilla y César Vila 2007, citado por Lorenzo Salgueiro y Rodríguez Rellán) |
+| Fecha de hábitat más antigua del sur de Galicia | 4723–4505 a. C. | — | [SIN VERIFICAR]: una sola fecha en un sitio muy reocupado; revisar Fábregas, Bonilla y César Vila 2007 y el suplemento de Teira-Brión 2022, que revisa posibles hoyos de árboles en Os Remedios | Monte dos Remedios (Fábregas, Bonilla y César Vila 2007, citado por Lorenzo Salgueiro y Rodríguez Rellán) |
 | Inicio de las mámoas | c. 4300 a. C. | 4500–4000 a. C. | [CONSENSO] en el último tercio del V milenio; [DEBATIDO] el detalle | Carrera y Fábregas 2008; Gianotti et al. 2011 (c. 4500 a. C.); Coto dos Mouros, 4523–4259 a. C. (tabla comparativa en *Radiocarbon* 2022) |
-| Dólmenes de corredor | IV milenio a. C. | 3950–3000 a. C. | [CONSENSO] | Pedra Cuberta (Vimianzo): 3953–3666 a. C. (CAMS-77923); Dombate antiguo c. 3900 a. C. (Deputación da Coruña) |
+| Dólmenes de corredor | IV milenio a. C. | 3950–3000 a. C. | [CONSENSO] | Pedra Cuberta (Vimianzo): 3953–3666 a. C. (CAMS-77923, probablemente fecha de pigmento: Steelman et al. 2005 [SIN VERIFICAR]); Dombate antiguo c. 3900 a. C. (Deputación da Coruña) |
 | Fin del uso de los megalitos como tumbas nuevas | c. 2700–2500 a. C., con reutilizaciones posteriores | 3000–2000 a. C. | [CONSENSO] en el declive; [DEBATIDO] en el ritmo | Cierre del corredor de Dombate hacia 2700 a. C. (Deputación da Coruña); fenómeno tumular c. 4200–2500 a. C. (Criado Boado, comunicación citada en *Gallaecia*) |
 | Personas por grupo residencial | 25 | 10–50 | [RECONSTRUCCIÓN] | Sin cálculo local. Analogía con sociedades agrícolas segmentarias y móviles; coherente con la dispersión del hábitat (el 66,5 % de los hallazgos domésticos del sur de Galicia son "dispersiones" de material, Lorenzo Salgueiro y Rodríguez Rellán) |
 | Unidades domésticas por grupo | 4–6 | 2–10 | [RECONSTRUCCIÓN] | Familias de 4–7 personas, como en `04-hierro-castreno/sociedad-y-demografia.md` |
@@ -32,18 +32,18 @@
 | Ganado | vaca, oveja, cabra, cerdo; perro | proporciones desconocidas | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Ganadería deducida del paleoambiente desde el IV milenio; casi no hay huesos por la acidez del suelo (estudio de Cova da Tara) |
 | Caza, pesca, recolección y marisqueo | peso alto en la dieta | 30–60 % | [RECONSTRUCCIÓN] | Analogía con el Neolítico atlántico; sin datos isotópicos gallegos |
 | Vivienda | cabaña de postes, ramas, barro y cubierta vegetal | planta circular u oval, 3–6 m de diámetro | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Agujeros de poste y pavimentos en asentamientos del Neolítico y Calcolítico (*Gallaecia*); ojo, parte de los "fondos de cabaña" son raíces de árboles arrancados (Teira-Brión 2022) |
-| Herramientas | hacha y azuela pulimentadas; cuarzo, cuarcita y algo de sílex tallados; molino de vaivén; cerámica a mano | — | [CONSENSO] salvo el molino ([RECONSTRUCCIÓN]) | Fábregas Valcarce (industria lítica megalítica); Alombera, Vaquero et al. 2018 (sílex) |
-| Bienes de prestigio | cuentas de variscita y ámbar; láminas de sílex; hachas de piedras escogidas | — | [CONSENSO] | Chousa Nova (Domínguez-Bella y Bóveda 2011); sílex en ajuares megalíticos (Alombera, Vaquero et al. 2018) |
+| Herramientas | hacha y azuela pulimentadas; cuarzo, cuarcita y algo de sílex tallados; molino de vaivén; cerámica a mano | — | [CONSENSO] salvo el molino ([RECONSTRUCCIÓN]) | Fábregas Valcarce (industria lítica megalítica); Lombera Hermida, Rodríguez Rellán y Vaquero 2016 (sílex) |
+| Bienes de prestigio | cuentas de variscita y ámbar; láminas de sílex; hachas de piedras escogidas | — | [CONSENSO] | Chousa Nova (Domínguez-Bella y Bóveda 2011); sílex en ajuares megalíticos (Lombera Hermida, Rodríguez Rellán y Vaquero 2016) |
 
 ## 1. Del Mesolítico al Neolítico
 
-- **[CONSENSO]** El Mesolítico gallego (aprox. IX–VI milenio a. C.) es muy mal conocido. En la costa cantábrica los cazadores-recolectores posglaciares se concentraron en la costa y los estuarios y dejaron concheros; parte de aquella línea de costa está hoy **sumergida** por la subida del mar, lo que explica en parte la falta de yacimientos (estudios sobre el Mesolítico asturiano, González Morales y Straus). Para Galicia no se ha comprobado en esta sesión ningún yacimiento mesolítico concreto **[SIN VERIFICAR]**.
+- **[CONSENSO]** El Mesolítico gallego (aprox. IX–VI milenio a. C.) es muy mal conocido. En la costa cantábrica los cazadores-recolectores posglaciares se concentraron en la costa y los estuarios y dejaron concheros; parte de aquella línea de costa está hoy **sumergida** por la subida del mar, lo que explica en parte la falta de yacimientos (estudios sobre el Mesolítico asturiano, González Morales y Straus). Para Galicia no se ha comprobado en esta sesión ningún yacimiento mesolítico concreto **[SIN VERIFICAR]**; los restos de uro de Chan do Lindeiro (c. 9000 años; ver `paleoambiente.md`) son fauna de cueva, no prueba de un campamento humano.
 - **[DEBATIDO]** Cómo llegó el Neolítico:
   - **Llegada temprana desde el sur o el Mediterráneo**: el vaso con decoración de concha de **Cova Eirós** (Triacastela, Lugo) recuerda a la cerámica cardial del sur peninsular y sus paralelos más cercanos están en el sur de Portugal; los autores lo llevan a finales del VI milenio a. C. (Fábregas Valcarce et al. 2019). Es una propuesta **tipológica**: las fechas de radiocarbono de esa cueva pueden reflejar removidos posteriores, según el mismo equipo.
   - **Implantación lenta y tardía**: la mayoría de las pruebas sólidas (polen de cereal, primeros túmulos) se concentran a mediados y finales del V milenio (Fábregas y Suárez Otero 1999).
   - Ambas posturas son compatibles si se piensa en **contactos tempranos y aislados** seguidos de una adopción general más lenta.
 - **[CONSENSO]** No hay base para un "Neolítico de colonos" que llega con todo el paquete de golpe: la transición fue **gradual y desigual** según la zona.
-- **[DEBATIDO]** El ADN antiguo de otras regiones de Iberia muestra que los primeros agricultores descendían en gran parte de poblaciones llegadas del Mediterráneo, mezcladas con cazadores-recolectores locales (ver `02-calcolitico.md`, §8). Para Galicia no se han comprobado en esta sesión genomas neolíticos **[SIN VERIFICAR]**.
+- **[CONSENSO]** para Iberia (Olalde et al. 2019; Roca-Rada et al. 2025): el ADN antiguo de otras regiones muestra que los primeros agricultores descendían en gran parte de poblaciones llegadas del Mediterráneo, mezcladas con cazadores-recolectores locales (ver `02-calcolitico.md`, §8). Para Galicia no se han comprobado en esta sesión genomas neolíticos **[SIN VERIFICAR]**.
 
 ## 2. Sociedad y parentesco
 
@@ -84,7 +84,7 @@
 ## 5. Tecnología y herramientas
 
 - **[CONSENSO]** **Piedra pulimentada:** las **hachas** son el objeto más repetido en los ajuares de las mámoas; Fábregas Valcarce hizo en 1992 experimentos de tala con réplicas. Se usaban para talar (roza), trabajar la madera y construir.
-- **[CONSENSO]** **Materias primas de las hachas:** rocas duras escogidas; en Galicia destacan las de **cianita** de la zona de **Touro** (cerca de Santiago), que llegaron a Asturias por intercambio (De Blas Cortina y Corretgé 2001; ver también `02-calcolitico.md` para las hachas perforadas). Hay además hachas de "piedra verde" de procedencia discutida, como la de Monte Aberto–Elviña (A Coruña), estudiada por Rodríguez Rellán, Fábregas Valcarce y otros en 2022 **[DEBATIDO]** su origen.
+- **[CONSENSO]** **Materias primas de las hachas:** rocas duras escogidas; la **cianita** de la zona de **Touro** (cerca de Santiago) está documentada en **un hacha perforada** hallada en Asturias (Marabiu, Teverga; De Blas Cortina y Corretgé 2001), pero esas hachas perforadas son del **III milenio a. C.** (ver `02-calcolitico.md`), es decir, del Neolítico final o Calcolítico, no del Neolítico pleno. Hay además hachas de "piedra verde" de procedencia discutida, como la de Monte Aberto–Elviña (A Coruña), estudiada por Rodríguez Rellán, Fábregas Valcarce y otros en 2022 **[DEBATIDO]** su origen.
 - **[CONSENSO]** **Piedra tallada:** la mayoría de la industria es de **cuarzo** y **cuarcita**, rocas locales. El **sílex** es escaso, se trató como recurso foráneo y valioso, aunque hay pequeños afloramientos locales; las **grandes láminas de sílex** de los ajuares megalíticos son importadas (Alombera, Vaquero et al. 2018).
 - **[RECONSTRUCCIÓN]** **Molienda:** molinos de vaivén (una piedra plana o cóncava, a veces de forma "barquiforme", y una mano que se mueve adelante y atrás). Son el instrumento de molienda de toda la Prehistoria reciente peninsular; no se ha comprobado en esta sesión un estudio neolítico gallego concreto.
 - **[CONSENSO]** **Cerámica:** hecha a mano, sin torno, cocida en hogueras u hoyos. Mezcla rasgos atlánticos y mediterráneos en formas y decoración (Fábregas y Suárez Otero 1999). Prieto Martínez (2019) define ciclos decorativos desde el Neolítico antiguo hasta el Bronce Final en el Noroeste. **[SIN VERIFICAR]** el detalle de las decoraciones por fase.
@@ -110,9 +110,9 @@
 
 ### 6.3 Las mámoas y los dólmenes
 
-- **[CONSENSO]** **Mámoa** es el nombre gallego del túmulo de tierra y piedra que cubre una cámara funeraria (dolmen, *anta*). Hay miles en Galicia, a menudo agrupadas en necrópolis en sierras, collados y caminos naturales.
+- **[CONSENSO]** **Mámoa** es el nombre gallego del túmulo de tierra y piedra que cubre una cámara funeraria (dolmen, *anta*). Se cuentan por miles en los inventarios (cifra actual [SIN VERIFICAR], ver arriba), a menudo agrupadas en necrópolis en sierras, collados y caminos naturales.
 - **[CONSENSO]** **Cronología:** los primeros ejemplos megalíticos se fechan en el **último tercio del V milenio a. C.** (Carrera y Fábregas 2008); los túmulos con pequeños dólmenes simples y luego los grandes **dólmenes de corredor** se extienden en el **IV milenio** (Fábregas Valcarce 1988 y trabajos posteriores, que usan fechas sin calibrar).
-  - Fechas concretas recogidas en una tabla comparativa de *Radiocarbon* (2022): **Coto dos Mouros**, 4523–4259 a. C.; **Pedra Cuberta** (Vimianzo), 5010 ± 60 BP, es decir 3953–3666 a. C. (CAMS-77923).
+  - Fechas concretas recogidas en una tabla comparativa de *Radiocarbon* (2022): **Coto dos Mouros**, 4523–4259 a. C.; **Pedra Cuberta** (Vimianzo), 5010 ± 60 BP, es decir 3953–3666 a. C. (CAMS-77923). Ambas parecen fechas directas de **pintura** megalítica (Coto dos Mouros figura entre los sitios con pintura fechada en Carrera y Fábregas 2008; CAMS es el laboratorio de Steelman et al. 2005): el tipo de muestra está **[SIN VERIFICAR]**.
   - **[DEBATIDO]** Problemas de fecha: los túmulos incorporan carbones más antiguos del suelo y las cámaras se reutilizan, así que las fechas no siempre datan la construcción (Fábregas Valcarce 1988).
   - **[DEBATIDO]** Origen: un modelo bayesiano de fechas de toda Europa sitúa el comienzo de los megalitos en el noroeste de Francia y su difusión por mar (Schulz Paulsson 2019); para Galicia, el mismo estudio indica que el inicio se prolonga hacia el IV milenio con las fechas disponibles. Los investigadores gallegos defienden fechas algo anteriores con las nuevas dataciones de pinturas (Carrera y Fábregas 2008).
 - **[CONSENSO]** **Localización:** desde finales de los años ochenta, Bello Diéguez, Criado Boado y Vázquez Varela señalan como factores la **movilidad natural** por el territorio (pasos, cordales) y la **visibilidad** del monumento; Maciñeira ya los relacionó con lugares de paso en la primera mitad del s. XX.
@@ -138,8 +138,8 @@
 - **[CONSENSO]** **Variscita y ámbar:** el túmulo 1 de **Chousa Nova** (Silleda, Pontevedra), hallado en las obras del AVE, dio un **collar de variscita y ámbar**, analizado por Domínguez-Bella y Bóveda (2011). La variscita es una roca escasa y sus cuentas se consideran productos exóticos en toda la Península (Odriozola).
   - **[DEBATIDO]** Procedencia: entre los afloramientos conocidos están **Palazuelos (Aliste, Zamora)**, **Punta Corbeiro (Sanxenxo, Pontevedra)**, Can Tintorer (Gavà) y otros de Francia y Portugal (Odriozola y Linares-Catela). No se ha comprobado en esta sesión de dónde vienen las cuentas gallegas.
   - **[SIN VERIFICAR]** Una web divulgativa fecha Chousa Nova hacia 4350 a. C.; no se ha visto la fecha en la publicación científica.
-- **[CONSENSO]** **Sílex:** láminas grandes importadas en ajuares (Alombera, Vaquero et al. 2018).
-- **[CONSENSO]** **Hachas de rocas escogidas** circulan entre regiones (cianitas de Touro hasta Asturias).
+- **[CONSENSO]** **Sílex:** láminas grandes importadas en ajuares (Lombera Hermida, Rodríguez Rellán y Vaquero 2016).
+- **[CONSENSO]** **Hachas de rocas escogidas** circulan entre regiones; el caso de la cianita de Touro hallada en Asturias es ya del III milenio a. C. (ver arriba).
 - **[RECONSTRUCCIÓN]** Intercambio entre grupos emparentados y en reuniones ceremoniales, no comercio con precio; incluye ganado, parejas matrimoniales, sal marina y alimentos de costa e interior.
 
 ## 10. Entorno local (resumen)
@@ -154,14 +154,14 @@
 2. Agricultura de roza y quema de cereal (trigos y cebada genéricos) y ganado (vaca, oveja, cabra, cerdo), con mucha caza, pesca, marisqueo y recolección.
 3. Herramientas de piedra pulimentada (hacha, azuela), cuarzo y cuarcita tallados, sílex como bien escaso, molino de vaivén, cerámica a mano. **Calidad de la herramienta según la roca y el artesano**: la elección de la piedra importa (encaja con la mecánica de herramientas de la visión).
 4. Construcción de mámoas y dólmenes como **gran proyecto colectivo** con valor de memoria y prestigio; pinturas y grabados en la cámara; ceremonias de cierre.
-5. Intercambio de bienes raros (variscita, ámbar, láminas de sílex, hachas de cianita) por redes de parentesco y reuniones.
+5. Intercambio de bienes raros (variscita, ámbar, láminas de sílex, hachas de rocas escogidas; la cianita de Touro, solo desde el final del periodo) por redes de parentesco y reuniones.
 
 **No hay en el Neolítico (anacronismos que evitar):**
 - Metal de ningún tipo; castros, murallas o casas de piedra; "celtas" o nombres celtas (ver `pueblos-y-onomastica.md`).
 - Caballo doméstico, carro, rueda y arado de tracción animal **[RECONSTRUCCIÓN]**: no hay pruebas en el Noroeste en esta época.
-- Mijo, centeno, avena o maíz (el mijo llega al final de la Edad del Bronce, el centeno al final de la Edad del Hierro; ver `03-bronce.md` y `04-hierro-castreno/economia-dieta-y-calendario.md`).
+- Mijo, centeno, avena o maíz (el mijo aparece de forma esporádica en el Bronce Medio y se generaliza en el Bronce Final; el centeno, al final de la Edad del Hierro; ver `03-bronce.md` y `04-hierro-castreno/economia-dieta-y-calendario.md`).
 - Molino rotatorio (Edad del Hierro).
-- Petroglifos al aire libre de tipo atlántico (combinaciones circulares, ciervos, armas): pertenecen al Calcolítico y la Edad del Bronce (ver `02-calcolitico.md` y `03-bronce.md`).
+- Petroglifos al aire libre de tipo atlántico (combinaciones circulares, ciervos, armas): **[DEBATIDO]** su cronología; la mayoría de autores los sitúan entre el Calcolítico y la Edad del Bronce, y algunos llevan parte de los motivos al Neolítico final (ver `02-calcolitico.md` y `03-bronce.md`).
 - Jefes hereditarios fuertes, guerreros especializados o aldeas fortificadas.
 
 **Para el códice:** explicar el "Neolítico invisible" (suelos ácidos, materiales perecederos) y que casi todo lo doméstico es reconstrucción.
@@ -178,7 +178,7 @@
 
 Todas comprobadas mediante el buscador (registro, resumen o extracto); páginas citadas solo cuando aparecían en el registro.
 
-- Alombera; Vaquero et al. (2018) [nombres e iniciales SIN VERIFICAR; equipo del IPHES y la Universitat Rovira i Virgili con un grupo gallego]. Artículo sobre el sílex en la Prehistoria de Galicia. *Cuadernos de Prehistoria y Arqueología de la Universidad de Granada* 26. doi 10.30827/cpag.v26i0.7398. https://revistaseug.ugr.es/index.php/cpag/article/view/7398 [título exacto y autoría completa SIN VERIFICAR].
+- Lombera Hermida, A. de; Rodríguez Rellán, C.; Vaquero Rodríguez, M. (2016). "El sílex en el NW de la península ibérica". *Cuadernos de Prehistoria y Arqueología de la Universidad de Granada* 26: 137–155. doi 10.30827/cpag.v26i0.7398. https://revistaseug.ugr.es/index.php/cpag/article/view/7398 (referencia corregida por la revisión del 9-12-2026; antes figuraba como "Alombera; Vaquero et al. 2018").
 - Bonilla Rodríguez, A.; César Vila, M.; Fábregas Valcarce, R. (2006). Artículo sobre la excavación en área de Os Remedios (Moaña, Pontevedra). *Zephyrus*. https://revistas.usal.es/uno/index.php/0514-7336/article/download/5651/5687 [título exacto y volumen SIN VERIFICAR].
 - Carrera Ramírez, F. (2005). *El arte parietal en monumentos megalíticos del Noroeste Peninsular: dimensión del fenómeno y propuestas de conservación*. Tesis doctoral, UNED (dir. R. Fábregas Valcarce).
 - Carrera Ramírez, F.; Fábregas Valcarce, R. (2002). Cinco fechas de cuatro monumentos gallegos sobre pintura megalítica. *Trabajos de Prehistoria* [título y volumen SIN VERIFICAR].
@@ -203,7 +203,8 @@ Todas comprobadas mediante el buscador (registro, resumen o extracto); páginas 
 - Prieto Martínez, M. P. (2019). "Patrones decorativos y ciclos estilísticos de la cerámica prehistórica del noroeste ibérico". *Treballs d'Arqueologia* 23. https://ddd.uab.cat/pub/tda/tda_a2019v23/tda_a2019v23p63.pdf
 - *Radiocarbon* (2022). Cronología radiocarbónica de los dólmenes del suroeste ibérico (El Pozuelo, Huelva), con tabla comparativa de fechas gallegas. https://www.cambridge.org/core/product/6474CFCC7EE2F0D4C0EFB94CD0BC11DD/core-reader [autoría SIN VERIFICAR].
 - Rodríguez Rellán, C.; Fábregas Valcarce, R. et al. (2022). Estudio de un hacha de piedra verde de Monte Aberto–Elviña (A Coruña) [título y revista SIN VERIFICAR].
-- Schulz Paulsson, B. (2019). Modelo bayesiano de las fechas de los megalitos europeos. *PNAS*. https://pmc.ncbi.nlm.nih.gov/articles/PMC6397522/ [título SIN VERIFICAR en esta sesión].
+- Schulz Paulsson, B. (2019). "Radiocarbon dates and Bayesian modeling support maritime diffusion model for megaliths in Europe". *PNAS*. https://pmc.ncbi.nlm.nih.gov/articles/PMC6397522/
+- Steelman, K. L. et al. (2005). "Direct radiocarbon dating of megalithic paints from north-west Iberia". *Antiquity*. https://resolve.cambridge.org/core/journals/antiquity/article/direct-radiocarbon-dating-of-megalithic-paints-from-northwest-iberia/EB3FC46AB4E06204B61060CE2D33B413 [autores completos, volumen y páginas SIN VERIFICAR; que incluya Pedra Cuberta, SIN VERIFICAR].
 - Teira-Brión, A. (2022). "La casa imaginaria: hoyos de destoconado y desarraigo de árboles en asentamientos al aire libre de la Prehistoria Reciente". *Zephyrus* 89: 85–106. doi 10.14201/zephyrus20228985106.
 - Tesis sobre *Paisajes del megalitismo. Paleoambiente y antropización en el entorno del conjunto arqueológico de Dombate (A Coruña)*. Universidad de Alcalá. https://ebuah.uah.es/dspace/handle/10017/51647 [autoría SIN VERIFICAR].
 - Estudio arqueozoológico de Cova da Tara (O Courel, Lugo), sobre la mala conservación de huesos en Galicia. https://ruc.udc.es/entities/publication/c4215500-69f8-4b5b-a246-54b76938aeed [autoría y título SIN VERIFICAR].

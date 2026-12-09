@@ -6,7 +6,7 @@
       "id": "neolitico",
       "nombre": "Neolítico",
       "desde": -4999,
-      "hasta": -2999,
+      "hasta": -2849,
       "documento": "docs/historia/01-neolitico.md",
       "certeza": "consenso",
       "fuentes": ["fabregas_suarez_otero_1999", "carrera_fabregas_2008"],
@@ -15,7 +15,7 @@
     {
       "id": "calcolitico",
       "nombre": "Calcolítico",
-      "desde": -2999,
+      "desde": -2849,
       "hasta": -2199,
       "documento": "docs/historia/02-calcolitico.md",
       "certeza": "debatido",

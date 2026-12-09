@@ -8,15 +8,15 @@
 
 - **[CONSENSO]** Las transiciones son **graduales y desiguales según la zona**: costa e interior, norte y sur, valles y sierras no cambian a la vez. Las fechas de esta tabla son orientativas y marcan cuándo un rasgo se generaliza, no cuándo aparece por primera vez.
 - **[CONSENSO]** Los nombres de las épocas son convenciones de los arqueólogos. Algunos se discuten para Galicia: por ejemplo, si existe un "Calcolítico" propio o conviene hablar de Neolítico final (`02-calcolitico.md`).
-- **[DEBATIDO]** La "celticidad" de la cultura castreña es un debate abierto (`pueblos-y-onomastica.md`, `fuentes-clasicas.md`). En el Neolítico, el Calcolítico y el Bronce no hay castros ni "celtas".
+- **[DEBATIDO]** La "celticidad" de la cultura castreña es un debate abierto (`pueblos-y-onomastica.md`, `fuentes-clasicas.md`). En el Neolítico, el Calcolítico y el Bronce Inicial y Medio no hay castros (se forman en el Bronce Final), y en ninguna de esas épocas hay "celtas".
 
 ## Épocas
 
 | Época | Fechas aproximadas | Qué la define en Galicia | Certeza de las fechas | Documento |
 |---|---|---|---|---|
 | **Neolítico** | V – IV milenio a. C. | Cereal y ganado que se implantan poco a poco; roza y quema; poblamiento móvil en cabañas; mámoas desde el último tercio del V milenio y dólmenes de corredor en el IV | [CONSENSO] en el marco; [DEBATIDO] el inicio exacto | `01-neolitico.md` |
-| **Calcolítico** (o Neolítico final) | c. 3000 – 2200 a. C. | Poblados más estables; primera metalurgia del cobre, muy escasa; campaniforme (c. 2600–1600 a. C.); probables primeros petroglifos | [CONSENSO] en el marco; [DEBATIDO] el nombre y el inicio | `02-calcolitico.md` |
-| **Bronce Inicial y Medio** | c. 2200 – 1300/1200 a. C. | Agricultura asentada (cebadas y trigos, almacenaje en fosas); cistas y túmulos; orfebrería; alabardas grabadas en petroglifos | [CONSENSO] en el marco; [SIN VERIFICAR] varias fechas de yacimiento | `03-bronce.md` |
+| **Calcolítico** (o Neolítico final) | c. 2900/2800 – 2200/2000 a. C. | Poblados más estables; primera metalurgia del cobre, muy escasa; campaniforme (c. 2600–1600 a. C.); probables primeros petroglifos | [CONSENSO] en el marco; [DEBATIDO] el nombre y el inicio | `02-calcolitico.md` |
+| **Bronce Inicial y Medio** | c. 2200 – 1300/1200 a. C. | Agricultura asentada (cebadas y trigos, almacenaje en fosas); cistas (túmulos [DEBATIDO]); orfebrería; alabardas grabadas en petroglifos | [CONSENSO] en el marco; [SIN VERIFICAR] varias fechas de yacimiento | `03-bronce.md` |
 | **Bronce Final atlántico** | c. s. XII – VIII/VII a. C. | Redes de intercambio atlánticas; hachas de talón con anillas, espadas, calderos y asadores del banquete; mijo como cultivo destacado; **formación de los primeros castros** | [CONSENSO] en el marco; [DEBATIDO] fechas de los calderos | `03-bronce.md` |
 | **Hierro I** | c. s. IX – V a. C. | Castros pequeños; casas de postes, entramado y barro o con zócalo de piedra; talleres de bronce | [CONSENSO] en el marco | `04-hierro-castreno/` |
 | **Hierro II** | c. s. IV – II a. C. | Casas circulares de piedra, más numerosas y apretadas; más murallas y fosos; multiplicación de castros | [CONSENSO] en el marco | `04-hierro-castreno/` |
@@ -28,23 +28,23 @@ Las fechas de Bronce Final y Hierro I se solapan a propósito: los primeros cast
 
 | Fecha | Suceso | Certeza | Documento |
 |---|---|---|---|
-| 4723–4505 a. C. | Monte dos Remedios (Moaña): fecha de hábitat más antigua del sur de Galicia | [CONSENSO] | `01-neolitico.md` |
+| 4723–4505 a. C. | Monte dos Remedios (Moaña): fecha de hábitat más antigua del sur de Galicia (una sola fecha en un sitio muy reocupado) | [SIN VERIFICAR] | `01-neolitico.md` |
 | mediados del V milenio a. C. | Polen de cereal tras las primeras deforestaciones por fuego | [CONSENSO] | `01-neolitico.md`, `paleoambiente.md` |
-| 4523–4259 a. C. | Coto dos Mouros: una de las mámoas más antiguas fechadas | [CONSENSO] | `01-neolitico.md` |
+| 4523–4259 a. C. | Coto dos Mouros: una de las mámoas más antiguas fechadas (tipo de muestra por confirmar; posiblemente pigmento) | [SIN VERIFICAR] | `01-neolitico.md` |
 | IV milenio a. C. | Dólmenes de corredor (Pedra Cuberta 3953–3666 a. C.; Dombate, c. 3900 a. C.) | [CONSENSO] | `01-neolitico.md` |
 | c. 2600 – 1600 a. C. | Uso del campaniforme en Galicia | [CONSENSO] | `02-calcolitico.md` |
 | c. 2500 – 2000 a. C. | Llegada a Iberia de gente con ascendencia esteparia (sin genomas gallegos publicados) | [CONSENSO] para Iberia; sin datos para Galicia | `02-calcolitico.md` |
 | c. 2500 – 1600 a. C. | Hachas planas de cobre (33 en Galicia) | [CONSENSO] | `02-calcolitico.md` |
-| c. 1850 a. C. | Llegada del caballo doméstico a la península | [CONSENSO] | `paleoambiente.md` |
+| c. 1850 a. C. | Caballo doméstico presente en la península al menos desde esta fecha (Lira Garrido et al. 2025); la fecha de llegada es [DEBATIDO] | [CONSENSO] la presencia | `paleoambiente.md` |
 | c. 1100 – 700 a. C. | Hachas de talón con anillas del Bronce Final | [CONSENSO] | `03-bronce.md` |
-| c. 735 a. C. | Inicio de la tala agrícola en Cruz do Bocelo (un caso local) | [CONSENSO] | `paleoambiente.md` |
+| c. 735 a. C. | Tala agrícola documentada al menos desde esta fecha en Cruz do Bocelo (un caso local; hay ocupación anterior en la sierra) | [CONSENSO] | `paleoambiente.md` |
 | c. s. IX – VIII a. C. | Primeros castros | [CONSENSO] en el orden de magnitud | `03-bronce.md`, `04-hierro-castreno/` |
 | c. 500 – 140 a. C. | Comercio gaditano y del estaño en la fachada atlántica | [CONSENSO] en el marco | `05-conquista-romana.md` |
 | c. 250 a. C. – 450 d. C. | Período Cálido Romano (variaciones de alrededor de 1 °C) | [CONSENSO] | `paleoambiente.md` |
 | 138–136 a. C. (trad. 137) | Décimo Junio Bruto cruza el Limia y llega al Miño | [CONSENSO] | `05-conquista-romana.md` |
 | c. 96–94 a. C. | Exploración de Craso hacia las Casitérides (qué Craso y cuándo) | [DEBATIDO] | `05-conquista-romana.md` |
 | 80–72 a. C. | Guerra sertoriana (la toma de Cale, hacia 74–73 a. C., es [DEBATIDO]) | [CONSENSO] la guerra | `05-conquista-romana.md` |
-| 61–60 a. C. | Expedición naval de César hasta Brigantium | [CONSENSO] | `05-conquista-romana.md` |
+| 61 a. C. | Expedición naval de César hasta Brigantium (propretura 61–60 a. C.) | [CONSENSO] | `05-conquista-romana.md` |
 | c. 29–19 a. C. | Guerras cántabras y astures; monte Medulio de fecha y lugar discutidos | [CONSENSO] la guerra; [DEBATIDO] Medulio | `05-conquista-romana.md` |
 | c. 16–10 a. C. | Fundación de Bracara Augusta, Asturica Augusta y Lucus Augusti | [CONSENSO] el marco; [DEBATIDO] cada fecha | `05-conquista-romana.md` |
 | 15 a. C. | Edicto del Bierzo (*provincia Transduriana*) | [DEBATIDO] (autenticidad) | `05-conquista-romana.md` |

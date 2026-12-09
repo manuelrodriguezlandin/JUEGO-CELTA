@@ -32,11 +32,11 @@
 | Mijo (*Panicum miliaceum*) | esporádico en el Bronce Medio; cultivo destacado en el Bronce Final | — | [CONSENSO] | Tereso et al. 2016 |
 | Leguminosas | pocas y poco variadas | — | [CONSENSO] | Tereso et al. 2016 |
 | Almacenaje | fosas excavadas en el suelo | — | [CONSENSO] | Tereso et al. 2016 |
-| Ganado | vaca, oveja, cabra, cerdo; caballo seguro en el Bronce Final | — | [RECONSTRUCCIÓN] / [CONSENSO] para el Bronce Final | Casi sin huesos antes de los castros; vaca, oveja y caballo desde el Bronce Final en fauna de castros (`04-hierro-castreno/economia-dieta-y-calendario.md`) |
+| Ganado | vaca, oveja, cabra, cerdo; caballo seguro en el Bronce Final | — | [RECONSTRUCCIÓN]; el caballo del Bronce Final en Galicia, [SIN VERIFICAR] (la ficha citada no da fuente; en la península está al menos desde c. 1850 a. C., Lira Garrido et al. 2025) | Casi sin huesos antes de los castros; vaca, oveja y caballo desde el Bronce Final en fauna de castros (`04-hierro-castreno/economia-dieta-y-calendario.md`) |
 | Metal | cobre arsenical → bronce de estaño → bronce con plomo (ternario) en el Bronce Final | — | [CONSENSO] en la secuencia general; [SIN VERIFICAR] las fechas exactas en Galicia | Comendador Rey 1995, 1999; Castro Pérez (bronce ternario) |
 | Hachas típicas | hachas planas (2500–1600 a. C.) → hachas de filos desarrollados (tipo Bujões-Barcelos) → hachas de talón con una o dos anillas, de cubo y de apéndices (Bronce Final, c. 1100–700 a. C.) | — | [CONSENSO] | Comendador Rey 1999 |
 | Vivienda | cabaña circular de postes, barro y cubierta vegetal | 4–7 m de diámetro | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Estructuras perecederas y fosas (Martins; Prieto-Martínez y Díaz-Rodríguez 2016) |
-| Enterramiento | cista individual de losas, a veces bajo túmulo pequeño | — | [CONSENSO] | Cistas de Atios, Gandón, Agro de Nogueira, A Forxa (Museo Arqueolóxico de Ourense) |
+| Enterramiento | cista individual de losas; si hubo túmulo encima, [DEBATIDO] (ver §7.1) | — | [CONSENSO] la cista | Cistas de Atios, Gandón, Agro de Nogueira, A Forxa (Museo Arqueolóxico de Ourense) |
 | Tesoro de Caldas de Reis | unos 13–15 kg de oro conservados (41 piezas); quizá 25 kg originalmente | — | [CONSENSO] en la existencia; [DEBATIDO] el peso original y la fecha | Museo de Pontevedra; fecha de 1800–1500 a. C. [SIN VERIFICAR] en fuente académica |
 
 ## 1. Sociedad y parentesco
@@ -45,7 +45,7 @@
 - **[CONSENSO]** Entre el Calcolítico y el inicio del Bronce Medio se producen **cambios importantes con una división social creciente** (Prieto-Martínez, sobre el poblamiento del Noroeste en el III y II milenios a. C.).
 - **[DEBATIDO]** El grado y la forma de esa desigualdad:
   - **Élites guerreras y de prestigio**: el volumen colectivo editado por Archaeopress en 2016 trata la **aparición de sociedades guerreras** y sus consecuencias; en el norte y centro de Portugal se relaciona la ocupación de cerros altos al final del Bronce con **élites que acumulan prestigio** (Cardoso).
-  - **Banquete y negociación**: Armada Pita (2002) ve en los **calderos, ganchos de carne y asadores** del Bronce Final un código simbólico atlántico en el que el **festín** y el consumo de carne sirven para **crear y negociar desigualdades**, no necesariamente para imponer un poder fijo.
+  - **Banquete y negociación**: Armada Pita (2008, "¿Carne, drogas o alcohol? Calderos y banquetes en el Bronce Final de la Península Ibérica", *CPAG* 18: 125–162; cotejar) ve en los **calderos, ganchos de carne y asadores** del Bronce Final un código simbólico atlántico en el que el **festín** y el consumo de carne sirven para **crear y negociar desigualdades**, no necesariamente para imponer un poder fijo.
   - **Continuidad de comunidades segmentarias**: la fragilidad de los poblados y la ausencia de "palacios" o tumbas principescas en Galicia invitan a no exagerar la jerarquía; la lectura igualitaria de la Edad del Hierro (Currás y Sastre; ver `04-hierro-castreno/sociedad-y-demografia.md`) se apoya en parte en esta herencia.
 - **[RECONSTRUCCIÓN]** Para el juego: familias en aldeas pequeñas; algunos hombres (y linajes) ganan prestigio con armas, oro y banquetes; el oro y el bronce se acumulan y también **se entregan** (depósitos, ofrendas), lo que frena la concentración permanente de riqueza.
 
@@ -100,11 +100,11 @@
 
 ### 4.4 Orfebrería
 
-- **[CONSENSO]** **Collar de Chaos de Barbanza** (nueve cuentas de oro), presentado como la orfebrería más antigua del Noroeste, 1800–1600 a. C. (BOE 2013).
+- **[SIN VERIFICAR]** **Collar de Chaos de Barbanza** (nueve cuentas de oro), fechado en 1800–1600 a. C. (Bronce Inicial) según la declaración de una colección en el BOE (2013); no se ha encontrado publicación académica. Es contemporáneo del tesoro de Caldas de Reis, así que no puede presentarse como "la orfebrería más antigua".
 - **[CONSENSO]** **Tesoro de Caldas de Reis** (depósito de As Silgadas, Pontevedra): hallado por azar en **1940** durante trabajos agrícolas; los descubridores se repartieron y vendieron parte; hoy se conservan **41 piezas de unos 13–15 kg** de oro en el **Museo de Pontevedra** (desde 1942), que estima que el conjunto original rondaría los **25 kg**. Fecha propuesta: Edad del Bronce, 1800–1500 a. C. según la ficha divulgativa **[SIN VERIFICAR]** en fuente académica. Es uno de los mayores tesoros de oro prehistórico de Europa occidental.
 - **[CONSENSO]** **Lúnulas** (collares de oro en forma de media luna): documentadas en Galicia y el norte de Portugal (Almagro-Gorbea 1995; García-Vuelta y Armada 2003, citados en un estudio sobre El Castillo, Navarra); son del **Bronce Antiguo** y se relacionan con las Islas Británicas, donde son típicas (Armbruster). **[SIN VERIFICAR]** inventario de las lúnulas gallegas.
 - **[CONSENSO]** **Bronce Final:** **brazaletes** y **torques** de oro macizos del "Bronce Atlántico" (colección declarada en el BOE en 2013; brazalete de **Toén**, Ourense, estudiado en *Minius*). Armbruster y Perea han estudiado el uso de **herramientas de giro** (torno) en la orfebrería del Bronce Final atlántico a partir del tesoro de Villena.
-- **[CONSENSO]** **Casco de Leiro** (Leiro, ría de Arousa; municipio [SIN VERIFICAR]): pieza de oro en forma de casco o cuenco, hallada por azar en **1976** en un saliente rocoso de la costa, probablemente parte de un depósito; se fecha a finales del Bronce Final (c. 1000–800 a. C.) y se interpreta como objeto ritual (ficha de Wikipedia, que remite a la bibliografía) **[DEBATIDO]** su función.
+- **[CONSENSO]** **Casco de Leiro** (Leiro, Rianxo, A Coruña; ría de Arousa): pieza de oro en forma de casco o cuenco, hallada por azar el 7 de abril de **1976** en un saliente rocoso de la costa (Curruncho dos Porcos); hoy en el Museo Arqueolóxico e Histórico da Coruña; probablemente parte de un depósito; se fecha a finales del Bronce Final (c. 1000–800 a. C.) y se interpreta como objeto ritual (ficha de Wikipedia, que remite al estudio de Comendador Rey, pendiente de citar directamente) **[DEBATIDO]** su función.
 - **[CONSENSO]** Los torques castreños de remates en doble escocia y las diademas son **posteriores** (Edad del Hierro), aunque la tradición orfebre nace en el Bronce Final (ver `04-hierro-castreno/economia-dieta-y-calendario.md`).
 
 ## 5. Arquitectura y poblamiento
@@ -124,8 +124,8 @@
 
 - **[CONSENSO]** En el Bronce Final del Noroeste **conviven poblados de valle y de altura**; la organización interna de los de media altura se conoce mal por falta de excavaciones en área (Bettencourt).
 - **[CONSENSO]** Muchos poblados fortificados del Noroeste **arrancan al final de la Edad del Bronce**, y el cambio fue **más lento** que en el sur (Martins).
-- **[CONSENSO]** En Galicia, las excavaciones de **Torroso** (Mos) y **Penalba** (Campo Lameiro) apoyan que la cultura castreña empieza a formarse en el Bronce Final; varios autores prefieren hablar de **"formación"** de la cultura castreña antes que de un "origen" único (Castro Pérez). Penalba parece iniciarse en la plenitud del Bronce y continúa en época castreña; tiene fechas de radiocarbono de **2445 ± 30 BP (GrN-14133)**, **2490 ± 35 BP (GrN-14134)** y **2485 ± 35 BP** (estudio paleocarpológico) **[SIN VERIFICAR]** su atribución a capas concretas y su calibración.
-- **[CONSENSO]** Los primeros castros fortificados del norte de Portugal (**Senhora da Guia** de Baiões, **São Julião** de Vila Verde, **Coto da Pena**) se relacionan con el **auge y la crisis posterior del comercio atlántico**, y comparten con el Bronce Final portugués la preferencia por **cerros de fuertes pendientes** (síntesis en *Minius*).
+- **[CONSENSO]** En Galicia, las excavaciones de **Torroso** (Mos) y **Penalba** (Campo Lameiro) apoyan que la cultura castreña empieza a formarse en el Bronce Final; varios autores prefieren hablar de **"formación"** de la cultura castreña antes que de un "origen" único (Castro Pérez). Penalba parece iniciarse en la plenitud del Bronce y continúa en época castreña; tiene fechas de radiocarbono de **2445 ± 30 BP (GrN-14133)**, **2490 ± 35 BP (GrN-14134)** y **2485 ± 35 BP** (estudio paleocarpológico) **[SIN VERIFICAR]** su atribución a capas concretas y su calibración. **Ojo:** esas fechas BP caen en la "meseta de Hallstatt" de la curva de calibración (c. 800–400 a. C.), donde el radiocarbono apenas distingue fechas, así que no sirven para anclar un inicio en el s. IX. `04-hierro-castreno/arquitectura-y-yacimientos.md` cita además **Penarrubia** (Lugo) como sitio clave de la misma fase.
+- **[DEBATIDO]** Los primeros castros fortificados del norte de Portugal (**Senhora da Guia** de Baiões, **São Julião** de Vila Verde, **Coto da Pena**) se relacionan con el **auge y la crisis posterior del comercio atlántico**, y comparten con el Bronce Final portugués la preferencia por **cerros de fuertes pendientes** (síntesis en *Minius*). La relación con la crisis del comercio es una interpretación: otras propuestas ponen el acento en el crecimiento de la población, la intensificación agrícola (Tereso et al. 2016) o la competencia entre linajes.
 - **[CONSENSO]** **As Laias** (Cenlle, Ourense) y **Vila do Touro** (Portugal) documentan la transición del Bronce Final al Hierro con almacenaje de cereal (ver `04-hierro-castreno/`).
 - **[RECONSTRUCCIÓN]** Primer castro tipo: un cerro con buen dominio visual, cierre con empalizada, terraplén o muro sencillo y foso, cabañas circulares de postes y barro con zócalo de piedra, y fosas de almacenaje. Encaja con la descripción de Hierro I de `04-hierro-castreno/arquitectura-y-yacimientos.md`.
 
@@ -144,7 +144,7 @@
 
 - **[CONSENSO]** Las **cistas** (cajas de losas de piedra para un enterramiento individual) se usan desde el **Calcolítico del III milenio hasta la Edad del Bronce**, con plantas pentagonales (**Agro de Nogueira**), trapezoidales (**Gandón**) y rectangulares (**A Forxa**, Riós, hallada por azar), con paralelos en el norte de Portugal (Museo Arqueolóxico de Ourense, "Peza do mes", 2014).
 - **[CONSENSO]** La **cista de Atios** (O Porriño) es rectangular, de cuatro grandes losas de granito y una menor, y dio un **pequeño puñal de cobre** y una pieza metálica cilíndrica (*Cuadernos de Estudios Gallegos*, 1970; reedición del IEM).
-- **[CONSENSO]** En general, el campaniforme aparece en sepulturas con ajuar metálico (Prieto Martínez 1999).
+- **[CONSENSO]** En el campaniforme gallego, pocos vasos tuvieron un papel realmente funerario; sobre todo sirvieron para reapropiarse de los megalitos (Prieto Martínez 2023; ver `02-calcolitico.md`).
 - **[DEBATIDO]** Si hubo **enterramientos bajo túmulo** en la Edad del Bronce gallega: un trabajo de la USC presenta "nuevas evidencias para el Noroeste" (título: "¿Enterramientos tumulares en la Edad del Bronce?") **[SIN VERIFICAR]** su contenido.
 - **[CONSENSO]** En el **Bronce Final** las tumbas casi desaparecen del registro gallego; el destino de los muertos es desconocido, como en la Edad del Hierro (ver `04-hierro-castreno/guerra-creencias-y-comercio.md`).
 
@@ -161,17 +161,17 @@
 - **[CONSENSO]** **Campo Lameiro** (Pontevedra): el **Parque Arqueolóxico da Arte Rupestre** (Xunta de Galicia) conserva en su sitio uno de los mayores conjuntos de petroglifos de Europa (unas 80 rocas grabadas en el parque, según Turismo de Galicia; área arqueológica de 22 ha según el folleto del parque de 2026). Destaca la **Laxe dos Carballos**, una roca de unos 60 m² con una escena centrada en un **ciervo**. La colocación de las rocas grabadas sigue **pautas muy sistemáticas** en el paisaje (estudio sobre Campo Lameiro). **[DEBATIDO]** Las fuentes divulgativas fechan la escena del ciervo unas en el Neolítico y otras en el Bronce; la investigación académica comprobada apunta al **Calcolítico–Bronce**.
 - **[SIN VERIFICAR]** Laberintos del **Outeiro dos Cogoludos** atribuidos al Bronce solo por fuentes turísticas; escena con espadas, alabardas y posibles escudos en **Auga da Laze** (Gondomar), solo por fuente divulgativa.
 - **[DEBATIDO]** Interpretación: marcas de caminos y pastos, lugares de reunión o rito, territorialidad (Santos Estévez y Güimil-Fariña 2013), exaltación de la caza y la guerra como valores de una élite masculina (lectura de algunos autores gallegos), comparaciones con las Islas Británicas (Bradley 1997).
-- **[CONSENSO]** Hacia el Bronce Final–Hierro los grabados **pierden su sentido** y algunas rocas se reutilizan en construcciones.
+- **[DEBATIDO]** Una postura sostiene que hacia el Bronce Final–Hierro los grabados **pierden su sentido** y algunas rocas se reutilizan en construcciones.
 
 ## 8. Comercio e intercambio atlántico
 
-- **[CONSENSO]** **Islas Británicas:** alabardas tipo Carrapatas y lúnulas en el Bronce Inicial; calderos de remaches cuyo origen muchos sitúan en Irlanda (con unos 20 ejemplares allí) en el Bronce Final (Armada Pita 2002).
+- **[CONSENSO]** **Islas Británicas:** alabardas tipo Carrapatas y lúnulas en el Bronce Inicial; calderos de remaches cuyo origen muchos sitúan en Irlanda (con unos 20 ejemplares allí) en el Bronce Final (Armada Pita 2002, "A propósito del Bronce Atlántico y el origen de los calderos de remaches peninsulares").
 - **[CONSENSO]** **Armórica y Francia atlántica:** el tipo de espada **Nantes**; hachas de talón y anillas que circulan por toda la fachada atlántica (proyecto ALBIMEH, que estudia el norte de Galicia junto a otras regiones).
-- **[CONSENSO]** **Sur peninsular y Mediterráneo:** espadas de lengua de carpa (Huelva, Monte Sa Idda); calderos, **ganchos de carne y asadores articulados** como objetos de prestigio con un código común atlántico (Armada Pita 2002).
+- **[CONSENSO]** **Sur peninsular y Mediterráneo:** espadas de lengua de carpa (Huelva, Monte Sa Idda); calderos, **ganchos de carne y asadores articulados** como objetos de prestigio con un código común atlántico (Armada Pita 2008).
 - **[DEBATIDO]** **Cronología de los calderos:** tradicionalmente ss. VIII–VII a. C.; fechas estratigráficas y de radiocarbono recientes los llevan a los **ss. XI–X a. C.** en la Península (Armada Pita 2002). **Origen:** inspiración oriental o egea (dinos griego) frente a origen irlandés.
 - **[DEBATIDO]** **Estaño:** probablemente uno de los bienes que el Noroeste aportaba a estas redes, junto al oro y el cobre; las pruebas directas de su exportación en el Bronce son escasas (§4.2). Las fuentes clásicas sobre las Casitérides son muy posteriores (ver `05-conquista-romana.md`, §1).
 - **[RECONSTRUCCIÓN]** Navegación de cabotaje con embarcaciones de cuero o madera, de ría en ría; intercambio de regalos entre élites y de metal en bruto o en hachas como "lingotes"; ferias en lugares costeros.
-- **[CONSENSO]** La **crisis** de estas redes al final del Bronce coincide con la aparición de los primeros castros fortificados (síntesis en *Minius*).
+- **[DEBATIDO]** La **crisis** de estas redes al final del Bronce coincide con la aparición de los primeros castros fortificados (síntesis en *Minius*); que la crisis los explique es una interpretación entre varias (ver §5.2).
 
 ## 9. Entorno local (resumen)
 
@@ -220,7 +220,8 @@
 
 Todas comprobadas mediante el buscador (registro, resumen o extracto).
 
-- Armada Pita, X.-L. (2002). Artículo sobre los calderos atlánticos de remaches, el banquete y la desigualdad. *Saguntum*. https://ojs.uv.es/index.php/saguntum/article/download/1896/1405 [título exacto y volumen SIN VERIFICAR].
+- Armada Pita, X.-L. (2002). "A propósito del Bronce Atlántico y el origen de los calderos de remaches peninsulares". *Saguntum* 34: 91–104. https://ojs.uv.es/index.php/saguntum/article/download/1896/1405 (cronología y origen de los calderos).
+- Armada Pita, X.-L. (2008). "¿Carne, drogas o alcohol? Calderos y banquetes en el Bronce Final de la Península Ibérica". *Cuadernos de Prehistoria y Arqueología de la Universidad de Granada* 18: 125–162. https://revistaseug.ugr.es/index.php/cpag/article/download/743/829 (banquete y desigualdad; cotejar).
 - Armbruster, B.; Perea, A. Estudio de la tecnología de herramientas de giro en el Bronce Final atlántico a partir del tesoro de Villena [título y revista SIN VERIFICAR].
 - Bettencourt, A. M. S. Síntesis sobre el Bronce Final del Noroeste. https://core.ac.uk/download/84048952.pdf [título y año SIN VERIFICAR].
 - BOE (15-11-2013). Declaración de una colección de orfebrería prehistórica del Noroeste (collar de Chaos de Barbanza, brazaletes y torques del Bronce atlántico). https://boe.es/boe/dias/2013/11/15/pdfs/BOE-A-2013-12001.pdf

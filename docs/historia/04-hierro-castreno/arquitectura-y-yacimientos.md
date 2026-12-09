@@ -148,7 +148,7 @@ Valores orientativos. "Divulgativa" indica una fuente institucional o turística
 | **As Laias / O Castelo** | Cenlle (Ourense) | [SIN VERIFICAR] | Transición Bronce Final–Hierro I hasta época romana altoimperial | Almacenamiento masivo de cereal | [CONSENSO] |
 | **Castrolandín** | Cuntis (Pontevedra) | [SIN VERIFICAR] | Hierro II (desde el s. IV a. C.) hasta el s. I d. C. | Castro pequeño, unas 100 personas según prensa basada en sus excavadores | Población [SIN VERIFICAR] |
 | **Punta de Muros** | Arteixo (A Coruña) | [SIN VERIFICAR] | Hierro I | Producción metalúrgica intensa | [CONSENSO] |
-| **Torroso** y **Penarrubia** | Mos (Pontevedra) y Lugo | [SIN VERIFICAR] | Bronce Final – Hierro I | Sitios clave para el origen de los castros en el Bronce Final | [CONSENSO] sobre su papel |
+| **Torroso**, **Penalba** y **Penarrubia** | Mos y Campo Lameiro (Pontevedra); Lugo | [SIN VERIFICAR] | Bronce Final – Hierro I | Sitios clave para la formación de los castros en el Bronce Final (ver `03-bronce.md` §5.2, con la advertencia sobre las fechas de Penalba) | [CONSENSO] sobre su papel |
 | **A Lanzada** | Sanxenxo (Pontevedra) | [SIN VERIFICAR] | ss. V–III a. C. para las importaciones; necrópolis romana | Castro costero con importaciones púnicas | [CONSENSO] |
 | **Punta dos Prados** | Espasante, Ortigueira (A Coruña) | [SIN VERIFICAR] | Edad del Hierro | Sauna, orfebrería (pendientes), conchero | [CONSENSO] |
 | **Crastoeiro** | Mondim de Basto (Portugal) | [SIN VERIFICAR] | Edad del Hierro – contacto romano | Fosas con escanda; centeno más antiguo de la península | [CONSENSO] |
