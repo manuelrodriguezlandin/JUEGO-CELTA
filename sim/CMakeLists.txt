@@ -4,6 +4,7 @@ add_library(galsim_core STATIC
   src/fixed.cpp
   src/random.cpp
   src/calendar.cpp
+  src/demography.cpp
   src/epochs.cpp
   src/event_log.cpp
   src/json.cpp
@@ -48,6 +49,8 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_cli apps/galsim_cli/main.cpp)
   target_link_libraries(galsim_cli PRIVATE galsim::core galsim_build_flags)
   set_target_properties(galsim_cli PROPERTIES OUTPUT_NAME galsim)
+  # Default data directory for development runs; override with --datos.
+  target_compile_definitions(galsim_cli PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 endif()
 
 if(GALSIM_BUILD_TESTS)
@@ -56,6 +59,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_fixed.cpp
     tests/test_random.cpp
     tests/test_calendar.cpp
+    tests/test_demography.cpp
     tests/test_epochs.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp

@@ -1,17 +1,21 @@
 // Headless runner for the simulation core.
 //
 //   galsim --seed 42 --start-bce 500 --years 50
+//   galsim --seed 42 --start-bce 300 --years 100 --castro 150 --exportar sim.json
 //
-// Output is in Spanish because it is read by the creative director.
+// Output is in Spanish because it is read by the creative director. The JSON
+// export feeds the readable reports (tools/informe_simulacion.py).
 
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
 
 #include "galsim/calendar.hpp"
+#include "galsim/demography.hpp"
 #include "galsim/world.hpp"
 
 namespace {
@@ -24,6 +28,9 @@ void print_usage() {
         "  --start-year N   año de inicio en numeración astronómica (0 = 1 a. C.)\n"
         "  --years N        años que se simulan (por defecto 10)\n"
         "  --days N         días que se simulan (sustituye a --years)\n"
+        "  --castro N       puebla un castro de N personas con la demografía de fondo\n"
+        "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
+        "  --exportar RUTA  guarda personas y sucesos en JSON para los informes\n"
         "  --help           muestra esta ayuda");
 }
 
@@ -37,11 +44,48 @@ bool parse_i64(const char* text, std::int64_t& out) {
     return true;
 }
 
+// Writes everyone who has lived and the event log as compact JSON arrays.
+bool export_json(const std::string& path, const galsim::World& world, const galsim::WorldConfig& config,
+                 const galsim::DemographySystem* demography) {
+    std::FILE* out = std::fopen(path.c_str(), "wb");
+    if (out == nullptr) return false;
+    std::fprintf(out, "{\"formato\":1,\"semilla\":%llu,\"anio_inicio\":%d,\"dias\":%lld,\"dias_por_anio\":%d,\n",
+                 static_cast<unsigned long long>(config.seed), config.start_year,
+                 static_cast<long long>(world.days_elapsed()), galsim::kDaysPerYear);
+    std::fputs("\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\"],\n", out);
+    std::fputs("\"personas\":[", out);
+    bool first = true;
+    for (const galsim::Person& p : world.people().all()) {
+        const galsim::PersonId partner = demography != nullptr ? demography->partner_of(p.id) : galsim::kNobody;
+        std::fprintf(out, "%s\n[%u,%u,%lld,", first ? "" : ",", p.id, static_cast<unsigned>(p.sex),
+                     static_cast<long long>(p.birth_day));
+        if (p.is_dead()) {
+            std::fprintf(out, "%lld", static_cast<long long>(p.death_day));
+        } else {
+            std::fputs("null", out);
+        }
+        std::fprintf(out, ",%u,%u,%u]", p.mother, p.father, partner);
+        first = false;
+    }
+    std::fputs("],\n\"sucesos_campos\":[\"dia\",\"tipo\",\"sujeto\",\"objeto\",\"valor\"],\n\"sucesos\":[", out);
+    first = true;
+    for (const galsim::Event& e : world.events().events()) {
+        std::fprintf(out, "%s\n[%lld,%u,%u,%u,%lld]", first ? "" : ",", static_cast<long long>(e.day), e.kind,
+                     e.subject, e.object, static_cast<long long>(e.value));
+        first = false;
+    }
+    std::fputs("]}\n", out);
+    return std::fclose(out) == 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     galsim::WorldConfig config;
     std::int64_t days = 10LL * galsim::kDaysPerYear;
+    std::int64_t castro = 0;
+    std::string data_dir = GALSIM_DATA_DIR;
+    std::string export_path;
 
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -50,6 +94,14 @@ int main(int argc, char** argv) {
         if (std::strcmp(arg, "--help") == 0) {
             print_usage();
             return 0;
+        }
+        if (has_value && std::strcmp(arg, "--datos") == 0) {
+            data_dir = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--exportar") == 0) {
+            export_path = argv[++i];
+            continue;
         }
         if (!has_value || !parse_i64(argv[i + 1], value)) {
             std::fprintf(stderr, "Opción no válida o sin valor: %s\n", arg);
@@ -67,6 +119,8 @@ int main(int argc, char** argv) {
             days = value * galsim::kDaysPerYear;
         } else if (std::strcmp(arg, "--days") == 0) {
             days = value;
+        } else if (std::strcmp(arg, "--castro") == 0 && value >= 0 && value <= 100000) {
+            castro = value;
         } else {
             std::fprintf(stderr, "Opción desconocida: %s\n", arg);
             print_usage();
@@ -75,6 +129,17 @@ int main(int argc, char** argv) {
     }
 
     galsim::World world(config);
+    galsim::DemographySystem* demography = nullptr;
+    if (castro > 0) {
+        const galsim::DemographyLoadResult params = galsim::load_demography(data_dir + "/demografia.json");
+        if (!params) {
+            std::fprintf(stderr, "No se pueden leer los datos de demografía: %s\n", params.error.c_str());
+            return 1;
+        }
+        demography = static_cast<galsim::DemographySystem*>(
+            world.add_system(std::make_unique<galsim::DemographySystem>(*params.params)));
+        demography->add_population(world, static_cast<std::size_t>(castro));
+    }
     const std::string start = galsim::format_date_es(world.date());
 
     const auto t0 = std::chrono::steady_clock::now();
@@ -92,5 +157,12 @@ int main(int argc, char** argv) {
     std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world.state_hash()));
     std::printf("Sucesos:        %zu\n", world.events().size());
     std::printf("Personas:       %zu (vivas: %zu)\n", world.people().size(), world.people().living().size());
+    if (!export_path.empty()) {
+        if (!export_json(export_path, world, config, demography)) {
+            std::fprintf(stderr, "No se puede escribir %s\n", export_path.c_str());
+            return 1;
+        }
+        std::printf("Exportado:      %s\n", export_path.c_str());
+    }
     return 0;
 }

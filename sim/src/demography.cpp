@@ -1,0 +1,468 @@
+#include "galsim/demography.hpp"
+
+#include <algorithm>
+#include <iterator>
+#include <limits>
+#include <utility>
+
+#include "galsim/calendar.hpp"
+
+namespace galsim {
+
+// ---------------------------------------------------------------- parameters
+
+Fixed DemographyParams::annual_q(std::int64_t age_years) const noexcept {
+    for (const MortalityBand& band : mortality) {
+        if (age_years >= band.first_age && age_years < band.end_age) return band.annual_q;
+    }
+    return Fixed::one();
+}
+
+std::int32_t DemographyParams::max_age() const noexcept {
+    return mortality.empty() ? 0 : mortality.back().end_age;
+}
+
+Fixed DemographyParams::girl_share() const noexcept {
+    const Fixed hundred = Fixed::from_int(100);
+    return hundred / (hundred + boys_per_100_girls);
+}
+
+namespace {
+
+DemographyLoadResult fail(std::string message) {
+    DemographyLoadResult result;
+    result.error = std::move(message);
+    return result;
+}
+
+std::optional<std::int32_t> small_int(const json::Value* value) {
+    if (value == nullptr) return std::nullopt;
+    const auto number = value->as_int();
+    if (!number || *number < 0 || *number > 1000) return std::nullopt;
+    return static_cast<std::int32_t>(*number);
+}
+
+struct ParameterSlot {
+    std::string_view id;
+    Fixed DemographyParams::*field;
+    bool probability;
+};
+
+constexpr ParameterSlot kParameters[] = {
+    {"edad_union_mujer", &DemographyParams::women_union_age, false},
+    {"margen_edad_union_mujer", &DemographyParams::women_union_spread, false},
+    {"edad_union_hombre", &DemographyParams::men_union_age, false},
+    {"edad_minima_union_hombre", &DemographyParams::men_min_union_age, false},
+    {"espera_primer_hijo", &DemographyParams::first_birth_wait, false},
+    {"intervalo_nacimientos", &DemographyParams::birth_interval, false},
+    {"intervalo_si_muere_lactante", &DemographyParams::birth_interval_infant_died, false},
+    {"margen_intervalos", &DemographyParams::interval_spread, false},
+    {"muerte_por_parto", &DemographyParams::maternal_death, true},
+    {"segundas_nupcias", &DemographyParams::remarriage, true},
+    {"espera_segundas_nupcias", &DemographyParams::remarriage_wait, false},
+    {"varones_por_100_mujeres_al_nacer", &DemographyParams::boys_per_100_girls, false},
+};
+
+}  // namespace
+
+DemographyLoadResult demography_from_json(const json::Value& document) {
+    const json::Value* schema = document.find("esquema");
+    if (schema == nullptr || schema->as_string() != std::optional<std::string_view>("demografia")) {
+        return fail("expected \"esquema\": \"demografia\"");
+    }
+    const json::Value* records = document.find("registros");
+    if (records == nullptr || !records->is_array()) return fail("missing \"registros\" array");
+
+    DemographyParams params;
+    bool seen[std::size(kParameters)] = {};
+    for (std::size_t i = 0; i < records->size(); ++i) {
+        const json::Value& record = records->items()[i];
+        const json::Value* id_value = record.find("id");
+        const auto id = id_value ? id_value->as_string() : std::nullopt;
+        const std::string where = "registros[" + std::to_string(i) + "] (" + std::string(id.value_or("?")) + ")";
+        const json::Value* kind_value = record.find("tipo");
+        const auto kind = kind_value ? kind_value->as_string() : std::nullopt;
+        const json::Value* raw = record.find("valor");
+        const auto value = raw ? raw->as_fixed() : std::nullopt;
+        if (!id || !kind) return fail(where + ": missing \"id\" or \"tipo\"");
+        if (!value || *value < Fixed::zero()) return fail(where + ": \"valor\" must be a non-negative number");
+
+        if (*kind == "mortalidad") {
+            const auto first = small_int(record.find("edad_desde"));
+            const auto end = small_int(record.find("edad_hasta"));
+            if (!first || !end || *first >= *end) return fail(where + ": bad \"edad_desde\"/\"edad_hasta\"");
+            if (*first != params.max_age()) return fail(where + ": mortality bands must be contiguous from age 0");
+            if (*value > Fixed::one()) return fail(where + ": annual probability above 1");
+            params.mortality.push_back({*first, *end, *value});
+        } else if (*kind == "esterilidad") {
+            const auto age = small_int(record.find("edad"));
+            if (!age || *value > Fixed::one()) return fail(where + ": bad \"edad\" or share");
+            if (!params.sterility.empty() &&
+                (*age <= params.sterility.back().age || *value < params.sterility.back().share)) {
+                return fail(where + ": the sterility curve must increase with age");
+            }
+            params.sterility.push_back({*age, *value});
+        } else if (*kind == "parametro") {
+            bool known = false;
+            for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+                if (kParameters[p].id != *id) continue;
+                if (kParameters[p].probability && *value > Fixed::one()) {
+                    return fail(where + ": probability above 1");
+                }
+                params.*(kParameters[p].field) = *value;
+                seen[p] = known = true;
+            }
+            if (!known) return fail(where + ": unknown parameter");
+        } else {
+            return fail(where + ": \"tipo\" must be mortalidad, esterilidad or parametro");
+        }
+    }
+    if (params.mortality.empty()) return fail("no mortality bands");
+    if (params.sterility.empty() || params.sterility.back().share != Fixed::one()) {
+        return fail("the sterility curve must end at 1");
+    }
+    for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+        if (!seen[p]) return fail("missing parameter \"" + std::string(kParameters[p].id) + "\"");
+    }
+    if (params.boys_per_100_girls == Fixed::zero()) return fail("sex ratio at birth must be positive");
+
+    DemographyLoadResult result;
+    result.params = std::move(params);
+    return result;
+}
+
+DemographyLoadResult load_demography(const std::string& path) {
+    const json::ParseResult parsed = json::parse_file(path);
+    if (!parsed) {
+        return fail(path + ":" + std::to_string(parsed.error.line) + ":" + std::to_string(parsed.error.column) +
+                    ": " + parsed.error.message);
+    }
+    DemographyLoadResult result = demography_from_json(*parsed.value);
+    if (!result) result.error = path + ": " + result.error;
+    return result;
+}
+
+// -------------------------------------------------------------------- system
+
+namespace {
+
+// Purposes of the random streams (never renumber: they change every result).
+constexpr std::uint64_t kTagLife = 1;        // background death date
+constexpr std::uint64_t kTagUnion = 2;       // union age and sterility
+constexpr std::uint64_t kTagBirth = 3;       // sex, maternal death, next interval
+constexpr std::uint64_t kTagPopulation = 4;  // founders
+constexpr std::uint64_t kTagWidow = 5;       // remarriage
+constexpr std::uint64_t kTagCouple = 6;      // first birth of a new couple
+constexpr std::uint64_t kTagInfant = 7;      // interval after an infant death
+
+constexpr std::int64_t kYear = kDaysPerYear;
+constexpr std::int64_t kPregnancyDays = 270;
+constexpr std::int64_t kFertileLimitDays = 50 * kYear;
+
+std::uint64_t stream_key(std::uint64_t tag, std::uint64_t a, std::uint64_t b = 0) {
+    return hash_mix(hash_mix(hash_mix(kHashSeed, tag), a), b);
+}
+
+std::int64_t years_to_days(Fixed years) { return (years * Fixed::from_int(kDaysPerYear)).floor_int(); }
+
+// Uniform in [-1, 1).
+Fixed signed_unit(Rng& rng) {
+    const Fixed u = rng.uniform_fixed();
+    return u + u - Fixed::one();
+}
+
+Fixed sterility_age(const DemographyParams& params, Fixed u) {
+    const auto& curve = params.sterility;
+    for (std::size_t i = 1; i < curve.size(); ++i) {
+        const auto& p0 = curve[i - 1];
+        const auto& p1 = curve[i];
+        if (u > p1.share) continue;
+        if (p1.share == p0.share) return Fixed::from_int(p0.age);
+        const Fixed above = u > p0.share ? u - p0.share : Fixed::zero();
+        return Fixed::from_int(p0.age) + Fixed::from_int(p1.age - p0.age) * above / (p1.share - p0.share);
+    }
+    return Fixed::from_int(curve.back().age);
+}
+
+bool close_kin(const Person& a, const Person& b) {
+    if (a.mother != kNobody && a.mother == b.mother) return true;
+    if (a.father != kNobody && a.father == b.father) return true;
+    return a.mother == b.id || a.father == b.id || b.mother == a.id || b.father == a.id;
+}
+
+}  // namespace
+
+DemographySystem::DemographySystem(DemographyParams params) : params_(std::move(params)) {}
+
+std::int64_t DemographySystem::months_to_days(Fixed months) const noexcept {
+    return (months * Fixed::from_int(kDaysPerYear) / Fixed::from_int(12)).floor_int();
+}
+
+std::int64_t DemographySystem::spread_days(World& world, std::uint64_t tag, PersonId id, Fixed months) const {
+    Rng rng = world.stream(stream_key(tag, id, static_cast<std::uint64_t>(world.days_elapsed())));
+    return months_to_days(months + signed_unit(rng) * params_.interval_spread);
+}
+
+PersonId DemographySystem::partner_of(PersonId id) const noexcept {
+    if (id == kNobody || id > tracks_.size()) return kNobody;
+    return tracks_[id - 1].partner;
+}
+
+void DemographySystem::add_population(World& world, std::size_t count) {
+    // Stationary population: ages are proportional to the person-years L(x).
+    const std::int32_t max_age = params_.max_age();
+    std::vector<Fixed> person_years;
+    person_years.reserve(static_cast<std::size_t>(max_age));
+    Fixed alive = Fixed::one();
+    Fixed total = Fixed::zero();
+    for (std::int32_t age = 0; age < max_age; ++age) {
+        const Fixed next = alive * (Fixed::one() - params_.annual_q(age));
+        person_years.push_back((alive + next) / Fixed::from_int(2));
+        total += person_years.back();
+        alive = next;
+    }
+    const std::int64_t today = world.days_elapsed();
+    Rng rng = world.stream(stream_key(kTagPopulation, static_cast<std::uint64_t>(today), world.people().size()));
+    for (std::size_t i = 0; i < count; ++i) {
+        Fixed u = rng.uniform_fixed() * total;
+        std::int32_t age = 0;
+        while (age + 1 < max_age && u >= person_years[static_cast<std::size_t>(age)]) {
+            u -= person_years[static_cast<std::size_t>(age)];
+            ++age;
+        }
+        const std::int64_t birth = today - (age * kYear + rng.uniform_int(0, kYear - 1));
+        const Sex sex = rng.chance(params_.girl_share()) ? Sex::Female : Sex::Male;
+        (void)world.add_founder(birth, sex);
+    }
+    track_new_people(world);
+}
+
+void DemographySystem::track_new_people(World& world) {
+    while (tracks_.size() < world.people().size()) {
+        tracks_.emplace_back();
+        const auto id = static_cast<PersonId>(tracks_.size());
+        if (!world.people().all()[id - 1].is_dead()) start_tracking(world, id);
+    }
+}
+
+void DemographySystem::start_tracking(World& world, PersonId id) {
+    const Person& person = world.people().all()[id - 1];
+    const std::int64_t today = world.days_elapsed();
+    Track& track = tracks_[id - 1];
+
+    // Background death: walk the life table from the current age.
+    Rng life = world.stream(stream_key(kTagLife, id));
+    const std::int64_t age_now = (today - person.birth_day) / kYear;
+    std::int64_t death = person.birth_day + params_.max_age() * kYear;
+    for (std::int64_t year = age_now; year < params_.max_age(); ++year) {
+        if (!life.chance(params_.annual_q(year))) continue;
+        const std::int64_t year_start = person.birth_day + year * kYear;
+        // Infant deaths cluster early in the first year (mean ~0.3 years).
+        std::int64_t last = year == 0 ? 218 : kYear - 1;
+        const std::int64_t first = std::max<std::int64_t>(0, today + 1 - year_start);
+        if (first > last) last = kYear - 1;
+        death = first > last ? today + 1 : year_start + life.uniform_int(first, last);
+        break;
+    }
+    track.death_day = std::max(death, today + 1);
+
+    if (person.sex != Sex::Female) return;
+    Rng fertility = world.stream(stream_key(kTagUnion, id));
+    const Fixed union_age = params_.women_union_age + signed_unit(fertility) * params_.women_union_spread;
+    track.union_day = person.birth_day + years_to_days(union_age);
+    track.sterile_day = person.birth_day + years_to_days(sterility_age(params_, fertility.uniform_fixed()));
+    if (track.union_day <= today) {
+        // Entered the simulation as an adult: she is treated as already living
+        // in a couple, so her first birth is not delayed by a new-union wait.
+        track.union_day = today + 1;
+        track.flags |= kSettled;
+    }
+}
+
+void DemographySystem::on_day(World& world) {
+    track_new_people(world);
+    const std::int64_t today = world.days_elapsed();
+    std::vector<PersonId> due;
+
+    for (const PersonId id : world.people().living()) {
+        if (tracks_[id - 1].death_day <= today) due.push_back(id);
+    }
+    for (const PersonId id : due) {
+        if (world.record_death(id, death_cause::kBackground)) on_death(world, id);
+    }
+
+    due.clear();
+    for (const PersonId id : world.people().living()) {
+        if (tracks_[id - 1].next_birth_day <= today) due.push_back(id);
+    }
+    for (const PersonId id : due) {
+        if (!world.people().all()[id - 1].is_dead()) give_birth(world, id);
+    }
+
+    due.clear();
+    for (const PersonId id : world.people().living()) {
+        const Track& track = tracks_[id - 1];
+        if (track.partner == kNobody && track.union_day <= today) due.push_back(id);
+    }
+    for (const PersonId id : due) {
+        if (!world.people().all()[id - 1].is_dead()) seek_partner(world, id);
+    }
+}
+
+void DemographySystem::on_death(World& world, PersonId id) {
+    const std::int64_t today = world.days_elapsed();
+    const Person person = world.people().all()[id - 1];
+    Track& track = tracks_[id - 1];
+    track.next_birth_day = kNever;
+    track.union_day = kNever;
+
+    if (track.partner != kNobody) {
+        const PersonId survivor = track.partner;
+        Track& other = tracks_[survivor - 1];
+        other.partner = kNobody;
+        track.partner = kNobody;
+        if (person.sex == Sex::Male) {
+            // A pregnancy already under way still ends in a (posthumous) birth.
+            if (other.next_birth_day != kNever && other.next_birth_day - today > kPregnancyDays) {
+                other.next_birth_day = kNever;
+                other.expected_father = kNobody;
+            }
+            Rng rng = world.stream(stream_key(kTagWidow, survivor, static_cast<std::uint64_t>(today)));
+            other.union_day = rng.chance(params_.remarriage) ? today + months_to_days(params_.remarriage_wait) : kNever;
+        }
+    }
+
+    // An infant's death ends breastfeeding: the mother's next birth comes sooner.
+    if (person.mother != kNobody && today - person.birth_day < kYear) {
+        Track& mother = tracks_[person.mother - 1];
+        if (mother.partner != kNobody && mother.next_birth_day != kNever) {
+            const std::int64_t sooner = std::max(
+                today + 1, person.birth_day + spread_days(world, kTagInfant, person.mother,
+                                                          params_.birth_interval_infant_died));
+            mother.next_birth_day = std::min(mother.next_birth_day, sooner);
+        }
+    }
+}
+
+void DemographySystem::give_birth(World& world, PersonId mother_id) {
+    const std::int64_t today = world.days_elapsed();
+    const Person& mother = world.people().all()[mother_id - 1];
+    {
+        Track& track = tracks_[mother_id - 1];
+        if (today >= track.sterile_day || today - mother.birth_day >= kFertileLimitDays) {
+            track.next_birth_day = kNever;
+            track.expected_father = kNobody;
+            return;
+        }
+    }
+    Rng rng = world.stream(stream_key(kTagBirth, mother_id, static_cast<std::uint64_t>(today)));
+    const Sex sex = rng.chance(params_.girl_share()) ? Sex::Female : Sex::Male;
+    const PersonId child = world.record_birth(sex, mother_id, tracks_[mother_id - 1].expected_father);
+    if (child != kNobody) track_new_people(world);  // may reallocate tracks_
+
+    Track& track = tracks_[mother_id - 1];
+    if (child != kNobody && track.partner != kNobody) {
+        track.next_birth_day = today + months_to_days(params_.birth_interval + signed_unit(rng) * params_.interval_spread);
+        track.expected_father = track.partner;
+    } else {
+        track.next_birth_day = kNever;
+        track.expected_father = kNobody;
+    }
+    if (child != kNobody && rng.chance(params_.maternal_death)) {
+        if (world.record_death(mother_id, death_cause::kChildbirth)) on_death(world, mother_id);
+    }
+}
+
+void DemographySystem::seek_partner(World& world, PersonId woman_id) {
+    const std::int64_t today = world.days_elapsed();
+    const Person& woman = world.people().all()[woman_id - 1];
+    Track& track = tracks_[woman_id - 1];
+    if (today >= track.sterile_day || today - woman.birth_day >= kFertileLimitDays) {
+        track.union_day = kNever;  // Irrelevant for the background demography.
+        track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
+        return;
+    }
+    const std::int64_t target = today - woman.birth_day + years_to_days(params_.men_union_age - params_.women_union_age);
+    const std::int64_t min_age = years_to_days(params_.men_min_union_age);
+    PersonId best = kNobody;
+    std::int64_t best_gap = std::numeric_limits<std::int64_t>::max();
+    for (const PersonId id : world.people().living()) {
+        const Person& man = world.people().all()[id - 1];
+        if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
+        const std::int64_t age = today - man.birth_day;
+        if (age < min_age || close_kin(woman, man)) continue;
+        const std::int64_t gap = age > target ? age - target : target - age;
+        if (gap < best_gap) {  // living() is sorted: ties go to the lowest id
+            best_gap = gap;
+            best = id;
+        }
+    }
+    if (best == kNobody) {
+        track.union_day = today + kYear;  // Nobody suitable: try again next year.
+        return;
+    }
+    track.partner = best;
+    tracks_[best - 1].partner = woman_id;
+    track.union_day = kNever;
+    track.expected_father = best;
+    if ((track.flags & kSettled) != 0) {
+        Rng rng = world.stream(stream_key(kTagCouple, woman_id, static_cast<std::uint64_t>(today)));
+        track.next_birth_day = today + 1 + rng.uniform_int(0, months_to_days(params_.birth_interval) - 1);
+        track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
+    } else {
+        track.next_birth_day = today + spread_days(world, kTagCouple, woman_id, params_.first_birth_wait);
+    }
+}
+
+std::uint64_t DemographySystem::state_hash() const noexcept {
+    std::uint64_t h = hash_mix(kHashSeed, tracks_.size());
+    for (const Track& t : tracks_) {
+        h = hash_mix(h, static_cast<std::uint64_t>(t.death_day));
+        h = hash_mix(h, static_cast<std::uint64_t>(t.union_day));
+        h = hash_mix(h, static_cast<std::uint64_t>(t.sterile_day));
+        h = hash_mix(h, static_cast<std::uint64_t>(t.next_birth_day));
+        h = hash_mix(h, (std::uint64_t{t.partner} << 32) | t.expected_father);
+        h = hash_mix(h, t.flags);
+    }
+    return h;
+}
+
+void DemographySystem::save(Writer& out) const {
+    out.u64(tracks_.size());
+    for (const Track& t : tracks_) {
+        out.i64(t.death_day);
+        out.i64(t.union_day);
+        out.i64(t.sterile_day);
+        out.i64(t.next_birth_day);
+        out.u32(t.partner);
+        out.u32(t.expected_father);
+        out.u8(t.flags);
+    }
+}
+
+bool DemographySystem::load(Reader& in) {
+    constexpr std::size_t kTrackBytes = 4 * 8 + 2 * 4 + 1;
+    const std::uint64_t count = in.u64();
+    if (!in.ok() || count > in.remaining() / kTrackBytes) return false;
+    std::vector<Track> tracks(static_cast<std::size_t>(count));
+    for (Track& t : tracks) {
+        t.death_day = in.i64();
+        t.union_day = in.i64();
+        t.sterile_day = in.i64();
+        t.next_birth_day = in.i64();
+        t.partner = in.u32();
+        t.expected_father = in.u32();
+        t.flags = in.u8();
+        if (t.partner > count || t.expected_father > count || (t.flags & ~kSettled) != 0) return false;
+    }
+    if (!in.ok()) return false;
+    // Partnerships must be mutual.
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
+        const PersonId partner = tracks[i].partner;
+        if (partner != kNobody && tracks[partner - 1].partner != static_cast<PersonId>(i + 1)) return false;
+    }
+    tracks_ = std::move(tracks);
+    return true;
+}
+
+}  // namespace galsim
