@@ -36,10 +36,11 @@
 - **[CONSENSO]** **Hierro I:** predominio del bronce; el hierro es escaso y llega por intercambio (región cantábrica, Kobie, Anejo 13).
 - **[CONSENSO]** **Hierro II y fase final:**
   - Los **puñales de antenas** son característicos del Noroeste, con tipos propios como **Cariño** y **Vilalba**.
-  - El Museo Arqueolóxico de Ourense propone que el tipo deriva de modelos del occidente francés y de los puñales hallstátticos del Noroeste, con desarrollos paralelos.
+  - El Museo Arqueolóxico de Ourense propone que el tipo deriva de modelos del occidente francés y de los puñales hallstátticos del **Nordeste** peninsular, con desarrollos paralelos (el texto consultado dice "Noroeste", probablemente una errata; [SIN VERIFICAR], no se ha podido abrir la ficha del museo).
+  - **[SIN VERIFICAR]** Según extractos del mismo museo, el tipo **Cariño** se parece a espadas del Bronce Final (tipo "lengua de carpa", Sa Idda). Antes de reservar el puñal de antenas a Hierro II conviene comprobar su cronología.
   - La evolución peninsular de estas armas la estudió E. Cuadrado.
-- **[SIN VERIFICAR]** Estrabón (III 3, 6) describe el armamento de los **lusitanos**: escudo pequeño cóncavo colgado con correas, puñal o cuchillo, corazas de lino, cascos y jabalinas. Se suele extender a los pueblos del norte, pero no se ha cotejado la traducción en esta sesión.
-- **[SIN VERIFICAR]** **Honda**: uso probable como arma de caza y de guerra (glandes de piedra o plomo), sin referencia comprobada para el Noroeste.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 6) describe el armamento de los **lusitanos** (cotejado en Loeb): escudo pequeño, de unos dos pies, cóncavo por delante y colgado con correas; puñal o cuchillo; la mayoría con corazas de lino y unos pocos de malla; cascos; grebas en la infantería; varias jabalinas, y algunos lanza con punta de bronce. **[DEBATIDO]** Se suele extender a los pueblos del norte.
+- **[SIN VERIFICAR]** **Honda**: uso probable como arma de caza y de guerra (cantos o glandes de piedra), sin referencia comprobada para el Noroeste. Los glandes de **plomo** del Noroeste son sobre todo **romanos**.
 
 ### 1.2 Las estatuas de guerreros galaicos
 
@@ -61,7 +62,7 @@
 - **[DEBATIDO]** Las murallas y fosos se leen como prueba de inseguridad o como monumentos de identidad comunitaria (ver `arquitectura-y-yacimientos.md`).
 - **[SIN VERIFICAR]** Niveles de destrucción violenta o restos de combates en castros gallegos prerromanos: no se han encontrado referencias en esta sesión.
 - **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Estrabón (III 4, 17) cuenta que en las guerras cántabras algunas madres mataron a sus hijos antes de dejarlos caer en cautividad. Se refiere a un contexto concreto de conquista, se usa como tópico de ferocidad y **no debe generalizarse**.
-- **Roma:** la campaña de Décimo Junio Bruto (138–137 a. C.), la expedición de César a *Brigantium* (61 a. C.) y las guerras cántabras (29–19 a. C.) están en `../05-conquista-romana.md`.
+- **Roma:** la campaña de Décimo Junio Bruto (c. 138–136 a. C., tradicionalmente 137), la expedición de César a *Brigantium* (61 a. C.) y las guerras cántabras (29–19 a. C.) están en `../05-conquista-romana.md`.
 
 ## 3. Creencias y religión
 
@@ -69,19 +70,20 @@
 
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 7): los montañeses sacrifican a **Ares** (nombre griego que da a un dios indígena desconocido) un **macho cabrío**, **prisioneros de guerra** y **caballos**.
 - **[CONSENSO sobre el texto]** Estrabón (III 4, 16): "**algunos dicen** que los galaicos no tienen dioses", mientras que los celtíberos y sus vecinos del norte sacrifican a un **dios sin nombre** en las noches de luna llena, ante las puertas, bailando hasta el amanecer. Schulten propuso que ese dios era la luna, pero es una inferencia.
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Silio Itálico (*Punica* III 344–353, aprox.; épica del s. I d. C.) atribuye a los jóvenes de Callaecia la adivinación por entrañas, aves y llamas, cantos en su lengua y danzas golpeando las *caetrae* (ver `sociedad-y-demografia.md` §3.1).
 - **[DEBATIDO]** **Lectura crítica:**
   - El "ateísmo" de los galaicos refleja la incapacidad del observador para reconocer cultos sin templos ni imágenes, y la propia epigrafía lo desmiente (Bermejo Barrera 1982).
   - Los sacrificios humanos son un tópico de la barbarie en la etnografía grecolatina.
   - **No hay pruebas arqueológicas** de sacrificios humanos en el Noroeste comprobadas en esta sesión [SIN VERIFICAR].
   - El sacrificio de animales es verosímil [RECONSTRUCCIÓN].
-- **[SIN VERIFICAR]** Estrabón (III 3, 6) atribuye a los lusitanos la adivinación por las entrañas de prisioneros y la costumbre de cortar la mano derecha a los cautivos. No se ha cotejado en esta sesión. Si se usa, solo como fuente romana sobre los **lusitanos** y con advertencia.
-- **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que los montañeses ejecutan a los condenados despeñándolos o lapidándolos y que a los parricidas los lapidan fuera de sus fronteras.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 6) atribuye a los lusitanos la adivinación por las entrañas de prisioneros y la costumbre de cortar la mano derecha a los cautivos para ofrecerla a los dioses (cotejado en Loeb). Si se usa, solo como fuente romana sobre los **lusitanos** y con advertencia.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los montañeses despeñan a los condenados a muerte y que a los parricidas los lapidan fuera de los límites de sus montes o ríos (cotejado en Loeb).
 
 ### 3.2 Divinidades documentadas en la epigrafía (época romana, ss. I–III d. C.)
 
 | Teónimo | Dónde | Carácter propuesto | Certeza |
 |---|---|---|---|
-| **Bandua** (Bandue, Banduae; al sur, Bandi/Bande) | Sobre todo Ourense y el norte del Duero; por ejemplo, *Bandue Veigebreago* (Xinzo de Limia) y *Bandue Bolecco* (Palas de Rei, Lugo) | Dios protector de comunidades, con epítetos ligados a lugares; a veces se le atribuye un carácter guerrero | [CONSENSO] en su existencia y distribución (Untermann; Prósper); [DEBATIDO] en su carácter |
+| **Bandua** (Bandue, Banduae; al sur, Bandi/Bande) | Noroeste (sobre todo Ourense y Lugo) y un núcleo fuerte en Lusitania (Cáceres y las Beiras); por ejemplo, *Bandue Veigebreago* (Xinzo de Limia) y *Bandue Bolecco* (Palas de Rei, Lugo) | Dios protector de comunidades, con epítetos ligados a lugares; a veces se le atribuye un carácter guerrero | [CONSENSO] en su existencia y distribución (Untermann; Prósper); [DEBATIDO] en su carácter |
 | **Cosus** | *Conventus Lucensis*, *Asturum* y *Bracaraugustanus*; **11 epígrafes seguros** en la Gallaecia española | Discutido: guerrero, protector de la comunidad o del territorio | [CONSENSO] en el recuento (Ramírez-Sánchez y González Rodríguez 2022); [DEBATIDO] en su carácter |
 | **Nabia** | Noroeste y Lusitania | Discutido: aguas, valles o soberanía; su forma lingüística también se discute | [DEBATIDO] |
 | **Reue** | Por ejemplo, Santa María de Castromao (Celanova) | Relacionado con montes o alturas (Olivares Pedreño); a veces con ríos | [DEBATIDO] |
@@ -93,9 +95,9 @@
 
 ### 3.3 Lugares y prácticas rituales
 
-- **[CONSENSO]** **Saunas**: función ritual de purificación y protección (Prociuk 2019) o iniciática (otros autores). Ver `arquitectura-y-yacimientos.md`.
-- **[CONSENSO]** **Torques** y otras piezas de oro como objetos de prestigio de las élites castreñas (ver `economia-dieta-y-calendario.md`). **[SIN VERIFICAR]** Su posible uso como ofrendas o depósitos rituales.
-- **[RECONSTRUCCIÓN]** Rituales ligados al calendario agrícola y ganadero (solsticios, cosecha, matanza), banquetes comunitarios (Estrabón describe banquetes con bebida y danza [SIN VERIFICAR literal]), ofrendas en fuentes, ríos y peñas.
+- **[DEBATIDO]** **Saunas**: función ritual de purificación y protección (Prociuk 2019) o iniciática (otros autores); no se descarta un uso termal o higiénico (García Quintela 2016). Ver `arquitectura-y-yacimientos.md`.
+- **[CONSENSO]** **Torques** y otras piezas de oro como objetos de prestigio (ver `economia-dieta-y-calendario.md`). **[DEBATIDO]** Que fueran propios de **élites**: si había élites o no es justo el debate de `sociedad-y-demografia.md` §2. **[SIN VERIFICAR]** Su posible uso como ofrendas o depósitos rituales.
+- **[RECONSTRUCCIÓN]** Rituales ligados al calendario agrícola y ganadero (solsticios, cosecha, matanza), banquetes comunitarios (Estrabón III 3, 7 describe banquetes con los parientes, con bebida y danza al son de flauta y trompeta [CONSENSO sobre el texto]), ofrendas en fuentes, ríos y peñas.
 
 ### 3.4 Enterramientos
 
@@ -142,8 +144,8 @@
 
 ### 5.3 El estaño y las Casitérides
 
-- **[SIN VERIFICAR]** Estrabón (III 2, 9) relacionaría la producción de estaño con los ártabros y el Noroeste.
-- **[SIN VERIFICAR]** Estrabón (III 5, 11) habla de las **Casitérides**, islas del estaño al norte de los puertos de los ártabros. Los fenicios de Gadir habrían guardado el secreto de la ruta hasta que un Publio Craso la mostró a los romanos.
+- **[CONSENSO sobre el texto]** Estrabón (III 2, 9), citando a Posidonio, dice que el estaño se produce entre los bárbaros que viven más allá de Lusitania y en las Casitérides, y que entre los ártabros la tierra "florece" de plata, estaño y "oro blanco", que las mujeres sacan lavando la tierra de los arroyos (ver `economia-dieta-y-calendario.md`; cotejado en Loeb). Su fiabilidad es [DEBATIDO].
+- **[CONSENSO sobre el texto]** Estrabón (III 5, 11) habla de las **Casitérides**, diez islas del estaño en alta mar al norte del puerto de los ártabros. Los fenicios de Gadir guardaban el secreto de la ruta, hasta que un **Publio Craso** pasó a ellas y la dio a conocer a los romanos (cotejado en Loeb). Su identificación es [DEBATIDO].
 - **[DEBATIDO]** Dónde estaban: islas de la costa gallega, las islas británicas (Cornualles, Scilly), Bretaña, o una mezcla de geografía real y legendaria. Las **Estrímnides** del poema tardío de Avieno (*Ora maritima*) forman parte del mismo problema.
 
 ### 5.4 Intercambio interno
@@ -151,7 +153,7 @@
 - **[CONSENSO]** En la fase avanzada de la Edad del Hierro, bivalvos de fondos arenosos llegan a yacimientos del interior, lo que sugiere un **comercio incipiente de moluscos** (Bejega García et al.).
 - **[CONSENSO]** La orfebrería castreña de la II Edad del Hierro combina producción local e intercambio (estudio de 2025 sobre el procesado de oro y plata en el Noroeste).
 - **[RECONSTRUCCIÓN]** Circulaban también metales, sal, piedras de molino, cerámicas, ganado y personas (matrimonios entre castros). El intercambio se hacía por **regalo**, **trueque**, alianzas y dotes.
-- **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que los pueblos del interior usan trueque o trozos de plata cortados en lugar de moneda.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los que viven muy hacia el interior usan, en lugar de moneda, el trueque o trozos recortados de lámina de plata (cotejado en Loeb).
 
 ### 5.5 Fase final y Roma
 
@@ -160,7 +162,7 @@
 ## Implicaciones para el juego
 
 1. **Guerra en el prototipo:** incursiones de robo de ganado entre castros vecinos, defensa con murallas, rescates y compensaciones. No hay batallas campales hasta que llega Roma.
-2. **Armas por fase:** bronce en Hierro I; puñal de antenas, lanza y *caetra* en Hierro II y la fase final. El acceso al hierro depende del intercambio y del herrero.
+2. **Armas por fase:** bronce en Hierro I; puñal de antenas, lanza y *caetra* en Hierro II y la fase final (la cronología del puñal, por comprobar: ver §1.1). El acceso al hierro depende del intercambio y del herrero.
 3. **Religión:** dioses locales con nombres epigráficos (Bandua, Cosus, Nabia, Reue), siempre presentados como **reconstrucción a partir de inscripciones romanas**; sacrificios de animales en fiestas; saunas como espacio ritual. Los **sacrificios humanos** solo se mencionan en el códice como afirmación de Estrabón, sin mostrarse.
 4. **Muerte:** rito fuera del castro sin tumbas; el códice explica el vacío arqueológico.
 5. **"Celtas":** no usar la palabra como etnónimo del jugador. Incluir una entrada del códice con el debate (posturas, autores y por qué importa).
@@ -194,7 +196,7 @@
 - Fernández Calo, M. (2016). Artículo en *Gallaecia* 35. https://revistas.usc.gal/index.php/gallaecia/article/view/3884/4610 [título SIN VERIFICAR].
 - González Álvarez, D. (2011). Crítica del término "cultura castreña". [Referencia completa SIN VERIFICAR].
 - González-Ruibal, A. (2004a). "Facing two seas: Mediterranean and Atlantic contacts in the north-west of Iberia in the first millennium BC". *Oxford Journal of Archaeology* 23: 287–317. Registro: https://zenon.dainst.org/Record/000664609
-- González-Ruibal, A. (2004b). Artículo sobre el *askós* púnico de A Lanzada y la presencia púnica en el Noroeste. *Complutum* 15: 33–43. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0404110033A/29604 [título exacto SIN VERIFICAR].
+- González-Ruibal, A. (2004b). "Un *askós* ibicenco en Galicia: notas sobre el carácter del comercio púnico en el noroeste ibérico". *Complutum* 15: 33–43. https://revistas.ucm.es/index.php/CMPL/article/view/CMPL0404110033A
 - González-Ruibal, A. (2006–2007). *Galaicos…*. *Brigantium* 18–19.
 - Koch, J. T.; Cunliffe, B. (eds.) (2010). *Celtic from the West*. Oxbow. Reseña crítica: https://bmcr.brynmawr.edu/2011/2011.09.57/
 - Museo Arqueolóxico Provincial de Ourense (2017). "Peza do mes", junio (puñal de antenas): https://musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf

@@ -32,7 +32,7 @@
 | Mijo (*Panicum miliaceum*) | esporádico en el Bronce Medio; cultivo destacado en el Bronce Final | — | [CONSENSO] | Tereso et al. 2016 |
 | Leguminosas | pocas y poco variadas | — | [CONSENSO] | Tereso et al. 2016 |
 | Almacenaje | fosas excavadas en el suelo | — | [CONSENSO] | Tereso et al. 2016 |
-| Ganado | vaca, oveja, cabra, cerdo; caballo seguro en el Bronce Final | — | [RECONSTRUCCIÓN]; el caballo del Bronce Final en Galicia, [SIN VERIFICAR] (la ficha citada no da fuente; en la península está al menos desde c. 1850 a. C., Lira Garrido et al. 2025) | Casi sin huesos antes de los castros; vaca, oveja y caballo desde el Bronce Final en fauna de castros (`04-hierro-castreno/economia-dieta-y-calendario.md`) |
+| Ganado | vaca, oveja, cabra, cerdo; caballo seguro en el Bronce Final | — | [RECONSTRUCCIÓN]; el caballo del Bronce Final en Galicia, [SIN VERIFICAR] (la ficha citada no da fuente; en la península está al menos desde c. 1850 a. C., Lira Garrido et al. 2025) | Casi sin huesos antes de los castros; los restos óseos conservados más antiguos en castros (vaca, oveja, caballo) son del Bronce Final, porque el suelo ácido no conserva el hueso (`04-hierro-castreno/economia-dieta-y-calendario.md`) |
 | Metal | cobre arsenical → bronce de estaño → bronce con plomo (ternario) en el Bronce Final | — | [CONSENSO] en la secuencia general; [SIN VERIFICAR] las fechas exactas en Galicia | Comendador Rey 1995, 1999; Castro Pérez (bronce ternario) |
 | Hachas típicas | hachas planas (2500–1600 a. C.) → hachas de filos desarrollados (tipo Bujões-Barcelos) → hachas de talón con una o dos anillas, de cubo y de apéndices (Bronce Final, c. 1100–700 a. C.) | — | [CONSENSO] | Comendador Rey 1999 |
 | Vivienda | cabaña circular de postes, barro y cubierta vegetal | 4–7 m de diámetro | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Estructuras perecederas y fosas (Martins; Prieto-Martínez y Díaz-Rodríguez 2016) |
@@ -72,7 +72,7 @@
 
 ### 3.2 Ganadería, caza y recolección
 
-- **[RECONSTRUCCIÓN]** Vaca, oveja, cabra y cerdo como base; el **caballo** está documentado desde el Bronce Final en la fauna de los primeros castros (ver `04-hierro-castreno/economia-dieta-y-calendario.md`) y aparece en los petroglifos. La leche y la lana son probables, no demostradas aquí.
+- **[RECONSTRUCCIÓN]** Vaca, oveja, cabra y cerdo como base; el **caballo** aparece entre los restos óseos de los primeros castros, del Bronce Final (los más antiguos que conserva el suelo ácido, no necesariamente su llegada) (ver `04-hierro-castreno/economia-dieta-y-calendario.md`) y aparece en los petroglifos. La leche y la lana son probables, no demostradas aquí.
 - **[RECONSTRUCCIÓN]** Caza del ciervo (protagonista de los petroglifos), pesca, marisqueo y recolección de bellotas y avellanas siguen siendo importantes.
 
 ## 4. Tecnología y herramientas

@@ -35,7 +35,7 @@
 
 ### Calendario de trabajo por meses
 
-Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTRUCCIÓN]**, salvo donde se indica. Se basa en el ciclo biológico de los cultivos documentados y en la agricultura tradicional gallega anterior al maíz, que desplazó al mijo (*paínzo*) en época moderna (Barreiro).
+Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTRUCCIÓN]**, salvo donde se indica. Se basa en el ciclo biológico de los cultivos documentados y en la agricultura tradicional gallega anterior al maíz, que desplazó al mijo (*paínzo*) en época moderna (Barreiro). Ojo con los nombres: el *millo miúdo* suele ser el mijo común (*Panicum miliaceum*) y el *paínzo*, el panizo (*Setaria italica*); el uso local varía [SIN VERIFICAR].
 
 | Mes | Campo | Ganado | Monte, costa y casa |
 |---|---|---|---|
@@ -107,12 +107,12 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
   - en las primeras fases de la Edad del Hierro, un marisqueo de **autoconsumo** en el entorno inmediato;
   - en una fase posterior, más zonas de captura, más especies y bivalvos de fondos arenosos y fangosos que llegan a **yacimientos alejados de la costa**, lo que sugiere un primer **comercio de moluscos**.
 - **[SIN VERIFICAR]** Las especies concretas (lapas, mejillones, almejas, berberechos, ostras) y las de peces, por falta de acceso a los textos completos.
-- **[RECONSTRUCCIÓN]** El marisqueo, a pie en marea baja, lo podían hacer mujeres, niños y ancianos; la pesca con anzuelo, red o nasa, desde la orilla o en embarcaciones ligeras. **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que, hasta la llegada de Bruto, usaban barcas de cuero en las rías y marismas.
+- **[RECONSTRUCCIÓN]** El marisqueo, a pie en marea baja, lo podían hacer mujeres, niños y ancianos; la pesca con anzuelo, red o nasa, desde la orilla o en embarcaciones ligeras. **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que, hasta la época de Bruto, usaban **barcas de cuero** por las mareas y los bajíos, y que en su tiempo ya eran raras incluso las canoas de un solo tronco (cotejado en Loeb).
 
 ## 3. Recolección y la bellota
 
 - **[CONSENSO]** En Crastoeiro, las **bellotas** (*Quercus*) son los únicos restos de frutos silvestres que aparecen de forma constante en los yacimientos de la Edad del Hierro (Seabra et al. 2018).
-- **[CONSENSO sobre el texto]** Estrabón (III 3, 7): durante **dos tercios del año** los montañeses comen bellotas, que **secan, trituran y muelen para hacer un pan** que se conserva mucho tiempo. Alguna traducción da "tres cuartas partes".
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7): durante **dos tercios del año** los montañeses comen bellotas, que **secan, trituran y muelen para hacer un pan** que se conserva mucho tiempo.
 - **[DEBATIDO]**:
   - La arqueología muestra comunidades sobre todo agrícolas, y Estrabón contrapone a estos "bárbaros" con la civilización romana (EXARC Journal 2013).
   - Otros autores aceptan un consumo importante de bellota, sobre todo en zonas de montaña y en años de mala cosecha.
@@ -123,7 +123,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 ## 4. Dieta
 
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 7): los montañeses beben **cerveza** (*zythos*) y casi nunca vino, y cuando lo tienen lo consumen enseguida en banquetes familiares; usan manteca en vez de aceite.
-- **[SIN VERIFICAR]** También describiría que comen sentados en bancos corridos junto a las paredes, ordenados por edad y rango.
+- **[CONSENSO sobre el texto]** También dice que comen sentados en **bancos construidos junto a las paredes**, ordenados por edad y rango, y que en los banquetes bailan al son de flauta y trompeta (cotejado en Loeb).
 - **[CONSENSO]** No hay estudios de isótopos de personas de la Edad del Hierro gallega, por falta de huesos.
 - **[CONSENSO]** En la necrópolis de **A Lanzada** (Sanxenxo), de época romana, la dieta era **mixta, marina y terrestre**. En época posromana aumentan los recursos marinos y las plantas C4, probablemente **mijo** (López-Costas y Müldner 2016).
 - **[RECONSTRUCCIÓN]** Dieta castreña tipo:
@@ -158,8 +158,8 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 
 - **[CONSENSO]** **Punta de Muros** (Arteixo, A Coruña) es un castro excepcional del Hierro I por su **intensa producción metalúrgica** de bronce.
 - **[CONSENSO]** En la región cantábrica los objetos de **hierro** anteriores al s. V a. C. son muy escasos; al principio llegan por intercambio y se generalizan desde el s. IV a. C. (Kobie, Anejo 13). **[RECONSTRUCCIÓN]** Para Galicia se propone un ritmo parecido: el bronce domina en Hierro I y el hierro se extiende en Hierro II.
-- **[CONSENSO]** La **orfebrería** castreña tiene raíces en el Bronce Final, se desarrolla en la Edad del Hierro y dura hasta después del cambio de era; su **apogeo** está en los **ss. II–I a. C.** Los **torques** son el tipo mejor representado, con **más de 200 ejemplares** inventariados. Hay técnicas complejas como el dorado con amalgama de mercurio, estudiado en torques de Asturias [referencia concreta SIN VERIFICAR].
-- **[SIN VERIFICAR]** Oro: el lavado de arenas auríferas a pequeña escala sería prerromano, y la gran minería hidráulica (Las Médulas) romana de los ss. I–II d. C., según el equipo de Sánchez-Palencia (CSIC). Es una idea muy extendida, pero no se ha cotejado en esta sesión.
+- **[CONSENSO]** La **orfebrería** castreña tiene raíces en el Bronce Final, se desarrolla en la Edad del Hierro y dura hasta después del cambio de era; su **apogeo** está en los **ss. II–I a. C.** Los **torques** son el tipo mejor representado, con **más de 200 ejemplares** inventariados [cifra SIN VERIFICAR]. Hay técnicas complejas como el dorado con amalgama de mercurio, estudiado en torques de Asturias [referencia concreta SIN VERIFICAR].
+- **[SIN VERIFICAR]** Oro: el lavado de arenas auríferas a pequeña escala sería prerromano, y la gran minería hidráulica (Las Médulas) romana de los ss. I–II d. C., según el equipo de Sánchez-Palencia (CSIC). Es una idea muy extendida, pero no se ha cotejado en esta sesión. Estrabón (III 2, 9) sí describe el lavado de arenas en el Noroeste (ver la línea siguiente).
 - **[CONSENSO sobre el texto]** Estaño y lavado de arenas: Estrabón (III 2, 9), citando a Posidonio, dice que entre los ártabros **las mujeres** rascan con palas la tierra que arrastran los arroyos y la lavan en cribas de cestería para sacar plata, estaño y "oro blanco" (cotejado en Loeb). Su fiabilidad es [DEBATIDO]. Ver `guerra-creencias-y-comercio.md`.
 - **[DEBATIDO]** Posición social del metalúrgico: un artículo de 2021 en *Cambridge Archaeological Journal* lo estudia como agente social en la fachada atlántica del Noroeste (ss. IX–I a. C.) [autoría SIN VERIFICAR]. Se debate si eran especialistas residentes, itinerantes o miembros de linajes destacados.
 
@@ -167,7 +167,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 
 - **[CONSENSO]** **Cerámica:** hay hornos cerámicos en el Noroeste (estudio de 2023 citado en el apartado 3). **[SIN VERIFICAR]** Detalles de técnica: cerámica a mano en Hierro I y torno lento o torneta y estilos regionales decorados en la fase final del sur.
 - **[RECONSTRUCCIÓN]** **Textil:** lana y lino hilados con huso y tejidos en telar vertical con pesas. Fusayolas y pesas de telar son hallazgos comunes, aunque no se ha cotejado su recuento en esta sesión.
-- **[SIN VERIFICAR]** Estrabón (III 3, 7) diría que los hombres visten de negro, con sayos de lana, y las mujeres con ropas teñidas de colores.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los hombres visten todos de negro, la mayoría con sayos (*sagos*), y las mujeres con mantos y vestidos de colores (cotejado en Loeb).
 - **[RECONSTRUCCIÓN]** **Carpintería y cestería:** armazones de tejado, puertas, bancos, arados, yugos, carros, recipientes, cestos y redes. Apenas se conservan.
 - **[CONSENSO]** **Cantería:** la construcción en piedra es general desde Hierro II (ver `arquitectura-y-yacimientos.md`). En la fase final del sur hay cantería decorativa (sogueados, motivos geométricos).
 
@@ -176,10 +176,12 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 - **[CONSENSO sobre el texto]**:
   - Justino (44, 3, 7): en Gallaecia las mujeres llevan la casa y la agricultura, y los hombres se dedican a las armas y a la rapiña.
   - Estrabón (III 4, 17): las mujeres del norte trabajan la tierra.
+  - Estrabón (III 2, 9): entre los ártabros, las mujeres lavan la tierra de los arroyos para sacar plata, estaño y "oro blanco".
+  - Silio Itálico (*Punica* III 344–353, aprox.; épica del s. I d. C.): sembrar y arar es trabajo de la mujer galaica, y todo lo que no es guerra lo lleva ella (ver `sociedad-y-demografia.md` §3.1).
   - Comentarios académicos señalan que, por ese trabajo agrícola, las mujeres estarían ligadas a la **riqueza en tierras**, y los hombres, a otras formas de riqueza.
 - **[DEBATIDO]** Se trata de tópicos de inversión de roles que servían para presentar a los pueblos del norte como "bárbaros". El resumen de Justino es además tardío y puede reflejar al epitomador más que a Trogo. No obstante, una fuerte participación femenina en el campo es verosímil y tiene paralelos en la Galicia rural histórica [paralelo etnográfico SIN VERIFICAR con fuente].
 - **[RECONSTRUCCIÓN]** Propuesta para el juego (modificable por opciones):
-  - **Mujeres:** siembra, escarda, siega, molienda, cocina, cerveza, lácteos, hilado y tejido, cerámica doméstica, marisqueo y crianza.
+  - **Mujeres:** siembra, escarda, siega, molienda, cocina, cerveza, lácteos, hilado y tejido, cerámica doméstica, marisqueo y crianza; como opción, el **lavado de arenas** para sacar estaño y oro (Estrabón III 2, 9).
   - **Hombres:** arado con bueyes, desbroce, cantería y construcción, metalurgia, caza, pesca en barca, guarda del ganado mayor, guerra e incursiones.
   - **Compartido:** cosecha, trilla, recogida de bellota, matanza y trabajos comunales (murallas).
   - **Niños** desde unos 6–7 años: cuidar ganado menor, recoger leña y frutos, espantar pájaros de los campos y ayudar en casa.
@@ -241,7 +243,7 @@ Reconstrucción para un castro de Hierro II de la Galicia atlántica **[RECONSTR
 - Bejega García, V. et al. "El marisqueo en el noroeste de la Península Ibérica durante la Edad del Hierro y la Época Romana". https://dialnet.unirioja.es/descarga/articulo/6528860.pdf [revista y año SIN VERIFICAR].
 - Camino Mayor, J.; Villa Valdés, A. (atribución probable). Estado de la metalurgia férrica prerromana en la región cantábrica. *Kobie*, Anejo 13. https://www.bizkaia.eus/fitxategiak/04/ondarea/Kobie/PDF/6/Kobie_Anejo_13_web_5.pdf [autoría SIN VERIFICAR].
 - EXARC Journal (noviembre de 2013). Artículo sobre la cultura castreña y la dieta: https://doaj.org/article/e1df3c42c11e4e4c81e12767bde01ee2
-- López-Costas, O.; Müldner, G. (2016). "Fringes of the empire…": https://centaur.reading.ac.uk/66226/ [revista SIN VERIFICAR].
+- López-Costas, O.; Müldner, G. (2016). "Fringes of the empire…". *American Journal of Physical Anthropology*. https://centaur.reading.ac.uk/66226/
 - Museo Arqueolóxico Provincial de Ourense (2017). "Peza do mes", diciembre (molino rotatorio): https://musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_12_esp.pdf
 - Orfebrería castreña: estudio que el buscador atribuye al Museo Arqueológico Nacional [referencia completa SIN VERIFICAR] y "El procesado de oro y plata en la II Edad del Hierro del Noroeste peninsular: producción local e intercambio", *Spal* (2025): https://revistascientificas.us.es/index.php/spal/article/download/27356/24277/140864 [autorías SIN VERIFICAR].
 - Ramil Rego, P.; Fernández Rodríguez, C. (coords.) (1996). *La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste*. Registro: https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02

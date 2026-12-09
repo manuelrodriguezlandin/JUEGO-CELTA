@@ -18,7 +18,7 @@ Base: `docs/historia/04-hierro-castreno/`. Ojo: casi no hay esqueletos de la Eda
 
 ### 2. ¿En qué año empieza el prototipo?
 
-- **a) Hacia el 300 a. C. (Hierro II pleno) ★** — ya hay molino giratorio y herramientas de hierro, y llega comercio púnico; Roma aún no está en el horizonte. Pros: la época mejor documentada de la vida castreña; 50–100 años simulados no tropiezan con Roma. Contras: ninguno importante.
+- **a) Hacia el 300 a. C. (Hierro II pleno) ★** — ya hay herramientas de hierro (el molino giratorio empieza a aparecer, raro y solo en algunas zonas), y llega comercio púnico; Roma aún no está en el horizonte. Pros: la época mejor documentada de la vida castreña; 50–100 años simulados no tropiezan con Roma. Contras: ninguno importante.
 - **b) Hacia el 150 a. C.** — Pros: tensión previa a Décimo Junio Bruto. Contras: Roma aparecería antes de tener los sistemas de guerra y diplomacia.
 - **c) Hacia el 500 a. C. (Hierro I)** — Pros: castros jóvenes, más cambio. Contras: menos datos; casas aún de materiales perecederos en muchos sitios.
 
@@ -53,4 +53,4 @@ Las fuentes clásicas dicen que las mujeres trabajaban el campo (Estrabón, sobr
 - Nombres de personas en el Neolítico y el Bronce, épocas de las que no se conoce ningún nombre (propuesta en `docs/historia/pueblos-y-onomastica.md` §4.5).
 - Resistencia frente a Roma: históricamente ninguna comunidad del Noroeste conservó la independencia armada después del 19 a. C.; sobrevivir sería posible (pactos, sumisión, integración), pero una independencia duradera sería licencia creativa documentada en el códice.
 - Orden de las fases posteriores a la 1.
-- Crisis demográficas (hambre, epidemias, violencia): con los parámetros coherentes de la biblia, la población crece de fondo un +0,4 % anual y son las crisis las que la mantienen estable a largo plazo (`docs/historia/04-hierro-castreno/sociedad-y-demografia.md`, *Comprobación de coherencia*). Plantear en la ronda de diseño de personas (H1.1): frecuencia y gravedad, si el jugador puede mitigarlas y cómo las suaviza la dificultad.
+- Crisis demográficas (hambre, epidemias, violencia): con los parámetros coherentes de la biblia, la población crece de fondo un +0,4 % anual y son las crisis las que la mantienen estable a largo plazo (`docs/historia/04-hierro-castreno/sociedad-y-demografia.md`, *Comprobación de coherencia*). Plantear en la ronda de diseño de personas (H1.1): frecuencia y gravedad, si el jugador puede mitigarlas y cómo las suaviza la dificultad. Ojo al doble recuento (revisión del 9-12-2026): la e0 ≈ 25 de las analogías ya incluye las crisis; para que la media con crisis quede en ≈ 25 sin crecimiento a largo plazo, la recomendación del estudio es bajar algo la fecundidad de fondo (≈ 5,5 hijos en vez de 6,3) y calibrar la mortalidad de fondo en e0 ≈ 27–28; la alternativa es mantener 6,3 hijos y aceptar una e0 media de ≈ 22.

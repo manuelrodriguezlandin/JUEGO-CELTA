@@ -72,7 +72,7 @@
 - **[RECONSTRUCCIÓN]** sobre hallazgos comunes:
   - **hogar** en el suelo, central o junto a la pared, sin chimenea, con el humo saliendo por la paja;
   - suelo de tierra apisonada o arcilla, a veces enlosado;
-  - **bancos** corridos de piedra o madera junto a la pared (en la línea de la descripción de banquetes de Estrabón, [SIN VERIFICAR]);
+  - **bancos** corridos de piedra o madera junto a la pared (Estrabón, III 3, 7, dice que los montañeses comen sentados en bancos construidos junto a las paredes [CONSENSO sobre el texto]);
   - grandes vasijas de almacenamiento;
   - zona de molienda;
   - telar vertical junto a la luz de la puerta;
@@ -141,7 +141,7 @@ Valores orientativos. "Divulgativa" indica una fuente institucional o turística
 | **Baroña** | Porto do Son (A Coruña) | unos 2,3 ha la península (divulgativa) [SIN VERIFICAR] | Tradicionalmente s. I a. C. – I d. C.; cronología **revisada** | Castro costero en promontorio con dos murallas; excavaciones en 1969–1972 y 1980–1984 (Calo y Soeiro 1986) | Cronología [DEBATIDO] |
 | **Viladonga** | Castro de Rei (Lugo) | unos 4 ha con las defensas | Materiales desde época prerromana hasta la germánica; ocupación principal entre los ss. II y V d. C.; **secuencia en revisión** (Tejerizo-García) | Gran sistema defensivo; museo de sitio | [DEBATIDO] |
 | **Elviña** | A Coruña | [SIN VERIFICAR] | Desde el s. III a. C. según fuente enciclopédica [SIN VERIFICAR] | Castro del entorno de A Coruña (su identificación con el *Brigantium* de las fuentes está [DEBATIDO], ver `05-conquista-romana.md`) | [SIN VERIFICAR] |
-| **Borneiro (A Cidá)** | Cabana de Bergantiños (A Coruña) | [SIN VERIFICAR] | Se suele dar el s. IV a. C. como inicio [SIN VERIFICAR]; la excavación de 1983 documenta un momento de principios del s. I d. C., y algunos materiales son tardorromanos (ss. III–V d. C.) | Castro interior de la Costa da Morte; 300–400 habitantes según divulgación [SIN VERIFICAR] | [DEBATIDO] |
+| **Borneiro (A Cidá)** | Cabana de Bergantiños (A Coruña) | [SIN VERIFICAR] | Se suele dar el s. IV a. C. como inicio [SIN VERIFICAR]; la excavación de 1983 documenta un momento de principios del s. I d. C., y algunos materiales son tardorromanos (ss. III–V d. C.) | Castro interior de la Costa da Morte; 300–400 habitantes según divulgación [SIN VERIFICAR]; tiene una **sauna**, incluida en el grupo cantábrico de García Quintela (2016), que llega hasta aquí | [DEBATIDO] |
 | **Castromao** | Celanova (Ourense) | [SIN VERIFICAR] | Edad del Hierro – época romana [SIN VERIFICAR] | Inscripción al dios **Reue** en Santa María de Castromao | Inscripción [CONSENSO]; resto [SIN VERIFICAR] |
 | **Castrovite** | A Estrada (Pontevedra) | [SIN VERIFICAR] | [SIN VERIFICAR] | Sin datos verificados en esta sesión | — |
 | **Cossourado** | Paredes de Coura / Vila Nova de Cerveira (Portugal) | [SIN VERIFICAR] | Edad del Hierro | Construcciones típicas de la Edad del Hierro; protegido como sitio de interés nacional | [CONSENSO] en lo general |
