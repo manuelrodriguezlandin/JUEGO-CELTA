@@ -13,6 +13,10 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 7. **Pruebas y criterios de aceptación** (medibles).
 8. **Preguntas abiertas.**
 
+## Borradores
+
+- [`personas-opciones.md`](personas-opciones.md): opciones para decidir sobre personas y ciclo de vida (H1.1), preparadas para la ronda 3.
+
 ## Sistemas
 
 | Sistema | Fase | Estado |

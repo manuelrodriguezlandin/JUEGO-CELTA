@@ -16,7 +16,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Preparar H1.1 sin decidir por el director**: borrador de opciones para el documento de diseño de personas (necesidades, emociones, personalidad, habilidades, relaciones, parejas y familia, crisis) con su base histórica y referencias de juegos de simulación, en `docs/diseno/personas-opciones.md`, listo para plantearlo como ronda 3 en cuanto llegue la ronda 2.
+1. **Ronda 3 preparada** (`docs/diseno/personas-opciones.md`: necesidades, emociones y personalidad, habilidades, parejas y residencia, crisis, salud y relaciones, con opciones y recomendación). Plantearla en cuanto llegue la ronda 2; mientras, no integrar nada de diseño.
 2. **H0.4 Ronda 2** → registrar respuestas en `docs/decisiones/` cuando lleguen.
 3. **H1.1 Documento de diseño de personas y ciclo de vida** (tras las rondas 2 y 3).
 4. Técnico sin dependencias mientras tanto: datos de onomástica (`data/nombres.json`, lista A de `pueblos-y-onomastica.md`) con cargador y validación; prueba de rendimiento de 1500 personas (oppidum) durante 100 años.
