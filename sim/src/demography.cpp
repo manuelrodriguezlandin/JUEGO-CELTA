@@ -35,6 +35,14 @@ DemographyLoadResult fail(std::string message) {
     return result;
 }
 
+// Empty when the member is missing or not a string (keeps optionals local: GCC
+// at -O3 warns about maybe-uninitialized optional<string_view> otherwise).
+std::string_view text_of(const json::Value* value) {
+    if (value == nullptr) return {};
+    const auto text = value->as_string();
+    return text ? *text : std::string_view{};
+}
+
 std::optional<std::int32_t> small_int(const json::Value* value) {
     if (value == nullptr) return std::nullopt;
     const auto number = value->as_int();
@@ -77,39 +85,38 @@ DemographyLoadResult demography_from_json(const json::Value& document) {
     bool seen[std::size(kParameters)] = {};
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& record = records->items()[i];
-        const json::Value* id_value = record.find("id");
-        const auto id = id_value ? id_value->as_string() : std::nullopt;
-        const std::string where = "registros[" + std::to_string(i) + "] (" + std::string(id.value_or("?")) + ")";
-        const json::Value* kind_value = record.find("tipo");
-        const auto kind = kind_value ? kind_value->as_string() : std::nullopt;
+        const std::string_view id = text_of(record.find("id"));
+        const std::string_view kind = text_of(record.find("tipo"));
+        const std::string where = "registros[" + std::to_string(i) + "] (" + std::string(id) + ")";
+        if (id.empty() || kind.empty()) return fail(where + ": missing \"id\" or \"tipo\"");
         const json::Value* raw = record.find("valor");
-        const auto value = raw ? raw->as_fixed() : std::nullopt;
-        if (!id || !kind) return fail(where + ": missing \"id\" or \"tipo\"");
-        if (!value || *value < Fixed::zero()) return fail(where + ": \"valor\" must be a non-negative number");
+        const std::optional<Fixed> parsed = raw ? raw->as_fixed() : std::nullopt;
+        if (!parsed || *parsed < Fixed::zero()) return fail(where + ": \"valor\" must be a non-negative number");
+        const Fixed value = *parsed;
 
-        if (*kind == "mortalidad") {
+        if (kind == "mortalidad") {
             const auto first = small_int(record.find("edad_desde"));
             const auto end = small_int(record.find("edad_hasta"));
             if (!first || !end || *first >= *end) return fail(where + ": bad \"edad_desde\"/\"edad_hasta\"");
             if (*first != params.max_age()) return fail(where + ": mortality bands must be contiguous from age 0");
-            if (*value > Fixed::one()) return fail(where + ": annual probability above 1");
-            params.mortality.push_back({*first, *end, *value});
-        } else if (*kind == "esterilidad") {
+            if (value > Fixed::one()) return fail(where + ": annual probability above 1");
+            params.mortality.push_back({*first, *end, value});
+        } else if (kind == "esterilidad") {
             const auto age = small_int(record.find("edad"));
-            if (!age || *value > Fixed::one()) return fail(where + ": bad \"edad\" or share");
+            if (!age || value > Fixed::one()) return fail(where + ": bad \"edad\" or share");
             if (!params.sterility.empty() &&
-                (*age <= params.sterility.back().age || *value < params.sterility.back().share)) {
+                (*age <= params.sterility.back().age || value < params.sterility.back().share)) {
                 return fail(where + ": the sterility curve must increase with age");
             }
-            params.sterility.push_back({*age, *value});
-        } else if (*kind == "parametro") {
+            params.sterility.push_back({*age, value});
+        } else if (kind == "parametro") {
             bool known = false;
             for (std::size_t p = 0; p < std::size(kParameters); ++p) {
-                if (kParameters[p].id != *id) continue;
-                if (kParameters[p].probability && *value > Fixed::one()) {
+                if (kParameters[p].id != id) continue;
+                if (kParameters[p].probability && value > Fixed::one()) {
                     return fail(where + ": probability above 1");
                 }
-                params.*(kParameters[p].field) = *value;
+                params.*(kParameters[p].field) = value;
                 seen[p] = known = true;
             }
             if (!known) return fail(where + ": unknown parameter");

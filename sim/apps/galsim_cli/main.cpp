@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <memory>
 #include <string>
 
@@ -47,35 +48,34 @@ bool parse_i64(const char* text, std::int64_t& out) {
 // Writes everyone who has lived and the event log as compact JSON arrays.
 bool export_json(const std::string& path, const galsim::World& world, const galsim::WorldConfig& config,
                  const galsim::DemographySystem* demography) {
-    std::FILE* out = std::fopen(path.c_str(), "wb");
-    if (out == nullptr) return false;
-    std::fprintf(out, "{\"formato\":1,\"semilla\":%llu,\"anio_inicio\":%d,\"dias\":%lld,\"dias_por_anio\":%d,\n",
-                 static_cast<unsigned long long>(config.seed), config.start_year,
-                 static_cast<long long>(world.days_elapsed()), galsim::kDaysPerYear);
-    std::fputs("\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\"],\n", out);
-    std::fputs("\"personas\":[", out);
+    std::string text;
+    text += "{\"formato\":1,\"semilla\":" + std::to_string(config.seed) +
+            ",\"anio_inicio\":" + std::to_string(config.start_year) +
+            ",\"dias\":" + std::to_string(world.days_elapsed()) +
+            ",\"dias_por_anio\":" + std::to_string(galsim::kDaysPerYear) + ",\n";
+    text += "\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\"],\n";
+    text += "\"personas\":[";
     bool first = true;
     for (const galsim::Person& p : world.people().all()) {
         const galsim::PersonId partner = demography != nullptr ? demography->partner_of(p.id) : galsim::kNobody;
-        std::fprintf(out, "%s\n[%u,%u,%lld,", first ? "" : ",", p.id, static_cast<unsigned>(p.sex),
-                     static_cast<long long>(p.birth_day));
-        if (p.is_dead()) {
-            std::fprintf(out, "%lld", static_cast<long long>(p.death_day));
-        } else {
-            std::fputs("null", out);
-        }
-        std::fprintf(out, ",%u,%u,%u]", p.mother, p.father, partner);
+        text += first ? "\n[" : ",\n[";
+        text += std::to_string(p.id) + "," + std::to_string(static_cast<unsigned>(p.sex)) + "," +
+                std::to_string(p.birth_day) + "," + (p.is_dead() ? std::to_string(p.death_day) : "null") + "," +
+                std::to_string(p.mother) + "," + std::to_string(p.father) + "," + std::to_string(partner) + "]";
         first = false;
     }
-    std::fputs("],\n\"sucesos_campos\":[\"dia\",\"tipo\",\"sujeto\",\"objeto\",\"valor\"],\n\"sucesos\":[", out);
+    text += "],\n\"sucesos_campos\":[\"dia\",\"tipo\",\"sujeto\",\"objeto\",\"valor\"],\n\"sucesos\":[";
     first = true;
     for (const galsim::Event& e : world.events().events()) {
-        std::fprintf(out, "%s\n[%lld,%u,%u,%u,%lld]", first ? "" : ",", static_cast<long long>(e.day), e.kind,
-                     e.subject, e.object, static_cast<long long>(e.value));
+        text += first ? "\n[" : ",\n[";
+        text += std::to_string(e.day) + "," + std::to_string(e.kind) + "," + std::to_string(e.subject) + "," +
+                std::to_string(e.object) + "," + std::to_string(e.value) + "]";
         first = false;
     }
-    std::fputs("]}\n", out);
-    return std::fclose(out) == 0;
+    text += "]}\n";
+    std::ofstream out(path, std::ios::binary);
+    out << text;
+    return static_cast<bool>(out.flush());
 }
 
 }  // namespace
