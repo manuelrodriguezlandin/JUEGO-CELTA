@@ -105,7 +105,7 @@ Descripción para el diseño del mapa. Las altitudes y extensiones se leerán de
 - **[CONSENSO]** Figueiredo, Rodrigues, Fonte et al. (2022) señalan que los hallazgos de metalurgia del estaño en la Edad del Hierro son **muy raros**. En **Outeiro de Baltar** (Baltar, Ourense) documentan **fundición de estaño** y producción de bronces binarios y ternarios, con estaño metálico obtenido de **casiterita local** y bronce hecho **añadiendo casiterita directamente** a la fundición del cobre. El lugar se **minó periódicamente** a lo largo del tiempo, hasta una empresa minera en los años 1940.
 - **[CONSENSO]** En Fontao (Vila de Cruces, Pontevedra) y San Finx (Lousame, A Coruña) hubo minas de estaño ricas en los ss. XIX–XX; no hay relación comprobada con la prehistoria.
 - **[SIN VERIFICAR]** La síntesis de Meunier sobre el estaño del noroeste del Bronce a Roma, solo localizada como referencia.
-- **[RECONSTRUCCIÓN]** Para el mapa: casiterita en **arenas de río y filones de zonas graníticas** del sur y el oeste (Larouco como caso seguro). La relación clásica entre estaño y **ártabros** (Estrabón III 2, 9) queda [SIN VERIFICAR] (ver `04-hierro-castreno/guerra-creencias-y-comercio.md`).
+- **[RECONSTRUCCIÓN]** Para el mapa: casiterita en **arenas de río y filones de zonas graníticas** del sur y el oeste (Larouco como caso seguro). La relación clásica entre metales y **ártabros** está en Estrabón III 2, 9, que cita a Posidonio: su tierra "florece" de plata, estaño y "oro blanco" arrastrados por los ríos, que lavan las mujeres **[CONSENSO sobre el texto]**, cotejado en Loeb; su fiabilidad, [DEBATIDO] (ver `04-hierro-castreno/guerra-creencias-y-comercio.md`).
 
 ### 4.2 Oro
 

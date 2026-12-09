@@ -143,7 +143,7 @@ Otros valores comprobados (AEMET):
   - la fase de deforestación **más intensa** es la romana y germánica, y la bajomedieval;
   - la lluvia pudo acelerar la erosión en los periodos más húmedos.
 - **[CONSENSO]** **Serra da Queixa** (Ourense; Santos 2004): un bosque montano de **roble y abedul** fue destruido **hacia 2700 BP**, seguido de un aumento brusco de gramíneas y brezo; hubo fases temporales de abedul antes de la desaparición total del bosque natural y su sustitución, mucho después, por pinares plantados.
-- **[CONSENSO]** En un paisaje minero romano estudiado por López-Merino y colaboradores, el paisaje ya era **abierto en el Hierro final**, y los cambios se producen antes, durante y después de Roma [título y lugar SIN VERIFICAR].
+- **[CONSENSO]** En un paisaje minero romano de **Asturias** (La Molina) estudiado por López-Merino y colaboradores (2014), válido solo como analogía para Galicia, el paisaje ya era **abierto en el Hierro final**, y los cambios se producen antes, durante y después de Roma [título y lugar SIN VERIFICAR].
 - **[DEBATIDO]** Clima o sociedad: Desprat et al. (2003) atribuyen la reducción del bosque desde el 975 a. C. sobre todo al clima (aunque ligan a la acción humana que no se recuperase); Silva-Sánchez et al. (2014) y Mighall et al. (2023) dan más peso a la acción humana en el Holoceno final, con el clima como acelerador. Para el juego, ambos factores.
 
 ### 2.4 El castaño
@@ -218,12 +218,12 @@ Otros valores comprobados (AEMET):
 
 - **[CONSENSO]** Régimen **pluvial oceánico**: los caudales siguen a la lluvia, con máximos de octubre a enero y estiaje en julio–agosto (ver la lluvia mensual de Ourense en la tabla de parámetros). El Miño y el Sil reciben además el agua de las montañas orientales.
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 5) explica el nombre de **Lethe** ("olvido") del **Limia** por una expedición de célticos y túrdulos que, tras cruzar el río, riñeron y perdieron a su jefe; en III 3, 4 dice que el Baenis (Miño) marcó el límite de la campaña de **Décimo Junio Bruto** (c. 137 a. C.). El episodio de los soldados de Bruto que temían cruzar el río del olvido está en otros autores (Livio, *Periocha* 55; Floro I 33, 12; Plutarco, *Cuestiones romanas* 34; cotejar). Ver `05-conquista-romana.md`.
-- **[SIN VERIFICAR]** Estrabón (III 3, 4) describiría el **Miño** como el mayor río de la zona y **navegable** en un largo tramo; la cifra concreta de estadios no se ha podido cotejar. Una vía romana posterior seguía el Miño aguas abajo por un canal navegable para **pequeñas embarcaciones** (artículo sobre vías romanas, Academia.edu).
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 4) dice que el **Miño** es el mayor río de Lusitania y que es **navegable 800 estadios** (unos 150 km); en III 3, 7 añade que hasta la época de Bruto se usaban **barcas de cuero** y que las de tronco vaciado ya eran raras (texto cotejado en la traducción de Loeb, 9-12-2026). Una vía romana posterior seguía el Miño aguas abajo por un canal navegable para **pequeñas embarcaciones** (artículo sobre vías romanas, Academia.edu).
 - **[CONSENSO]** Los grandes **embalses** del Miño, el Sil y otros ríos son del s. XX y **no deben existir** en ninguna época del juego [fechas concretas SIN VERIFICAR].
 - **[CONSENSO]** La **laguna de Antela** (depresión de A Limia) existió hasta su desecación en el s. XX (ver `zonas-y-geologia.md`). **[RECONSTRUCCIÓN]** que estuviera presente en todas las épocas del juego y con qué extensión.
 - **[RECONSTRUCCIÓN]** Vados y navegación:
   - los vados se usan sobre todo en **verano**; en invierno, los ríos grandes (Miño, Sil, Ulla, Tambre, Eo, Navia) son barreras serias;
-  - navegación con **barcas de cuero o monóxilas** (troncos vaciados) en tramos bajos y en las rías; las barcas de cuero las cita Estrabón (ver `04-hierro-castreno/economia-dieta-y-calendario.md`, [SIN VERIFICAR] en esa cita);
+  - navegación con **barcas de cuero o monóxilas** (troncos vaciados) en tramos bajos y en las rías; las barcas de cuero las cita Estrabón (III 3, 7; ver arriba) (ver `04-hierro-castreno/economia-dieta-y-calendario.md`, [SIN VERIFICAR] en esa cita);
   - las riberas tendrían **alisedas** y bosques de ribera densos, y los fondos de valle, más encharcamientos que hoy (sin drenajes modernos).
 
 ## Implicaciones para el juego
@@ -266,15 +266,15 @@ Otros valores comprobados (AEMET):
 **Vegetación y fuego:**
 - Conedera, M.; Krebs, P.; Tinner, W.; Pradella, M.; Torriani, D. (2004). "The cultivation of *Castanea sativa* (Mill.) in Europe, from its origin to its diffusion on a continental scale". *Vegetation History and Archaeobotany* 13: 161–179.
 - Estudio de 2022 sobre la influencia romana en castaño y nogal a partir del polen. *Environmental Archaeology*. https://boris.unibe.ch/179968/1/2022_EnvironArchaeol_2137648.pdf [autoría SIN VERIFICAR].
-- Gómez-Orellana, L.; Ramil-Rego, P. et al. Secuencia del humedal de Ponzos. *Boreas* [año y título SIN VERIFICAR].
+- Gómez-Orellana, L.; Ramil-Rego, P. et al. (2021). Secuencia del humedal de Ponzos. *Boreas* [título exacto SIN VERIFICAR].
 - Guillén Oterino, A. (2009). "Sobre la introducción del Castaño, *Castanea sativa*, en el Mediterráneo Occidental". *Zephyrus*. https://doaj.org/article/05b134eeda5e48af9712f51b9e5295b5 [volumen y páginas SIN VERIFICAR].
 - Kaal, J.; Carrión Marco, Y.; Asouti, E.; Martín Seijo, M.; Martínez Cortizas, A.; Costa Casáis, M.; Criado Boado, F. (2011). "Long-term deforestation in NW Spain: linking the Holocene fire history to vegetation change and human activities". *Quaternary Science Reviews* 30(1–2): 161–175. doi:10.1016/j.quascirev.2010.10.006
 - Kaal, J.; Criado-Boado, F.; Martínez Cortizas, A. et al. (2013). "Prehistoric land use at an archaeological hot-spot (the rock art park of Campo Lameiro, NW Spain)…". *Journal of Archaeological Science* 40(3).
 - Estudio sobre los cambios de vegetación holocena de Campo Lameiro. *The Holocene* 20(1) (2010) [autoría y páginas SIN VERIFICAR].
 - Krebs, P.; Conedera, M.; Pradella, M.; Torriani, D.; Felber, M.; Tinner, W. (2004). "Quaternary refugia of the sweet chestnut (*Castanea sativa* Mill.): an extended palynological approach". *Vegetation History and Archaeobotany* 13(3): 145–160. [Coautores tras Krebs SIN VERIFICAR.]
 - Centro de Investigación Forestal de Lourizán (Xunta). Estructura genética de las poblaciones de castaño (2009–2012). https://lourizan.xunta.gal/sites/default/files/2009-2012estrutura-xenetica-das-poboacions-de-castinheiro.pdf
-- López-Merino, L. et al. Estudio de un paisaje minero romano a lo largo de 2500 años [referencia completa SIN VERIFICAR].
-- Santos, L. (2004). "Late Holocene forest history and deforestation dynamics in the Queixa Sierra…". *Mountain Research and Development* 24(3). doi:10.1659/0276-4741(2004)024[0251:LHFHAD]2.0.CO;2 [nombre completo del autor SIN VERIFICAR].
+- López-Merino, L. et al. (2014). Estudio de un paisaje minero romano a lo largo de 2500 años (La Molina, **Asturias**). *Journal of Archaeological Science* 50: 208–218 [título exacto SIN VERIFICAR].
+- Santos, L. (2004). "Late Holocene forest history and deforestation dynamics in the Queixa Sierra…". *Mountain Research and Development* 24(3): 251–257 (registro desde c. 2700 BP). doi:10.1659/0276-4741(2004)024[0251:LHFHAD]2.0.CO;2 [nombre completo del autor SIN VERIFICAR].
 - Santos Fidalgo, L. et al. (1997). Secuencia holocena de las sierras gallegas [título SIN VERIFICAR].
 - Silva-Sánchez, N.; Martínez Cortizas, A.; López-Merino, L. (2014). "Linking forest cover, soil erosion and mire hydrology to late-Holocene human activity and climate in NW Spain". *The Holocene* 24(6): 714–725. doi:10.1177/0959683614526934
 
