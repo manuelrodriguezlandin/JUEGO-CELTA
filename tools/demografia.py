@@ -17,6 +17,7 @@ It is an analysis tool, not game logic: it uses floating point and Python's own 
 Usage:
     python3 tools/demografia.py                 # bible values + sensitivity table
     python3 tools/demografia.py --marriage 19 --interval 36 --interval-dead 24
+    python3 tools/demografia.py --html docs/informes/demografia.html   # readable report
 """
 
 from __future__ import annotations
@@ -59,6 +60,16 @@ class Scenario:
     remarriage: float = 0.5             # probability a widow forms a new union
     remarriage_wait: float = 24.0       # months until the new union
     maternal_death: float = 0.01        # probability of dying per birth
+
+
+# Values the bible used before the consistency check of 8-12-2026 (about 9 children
+# per woman); kept to show the director what changed and why.
+FIRST_VERSION = Scenario("primera versión", marriage_age=17.0, interval=30.0, interval_dead=20.0)
+
+# Sensitivity grid: women's age at union x months between births (if the infant dies,
+# the interval is 12 months shorter, as in the adopted 42/30).
+SENS_AGES = (17, 18, 19, 21)
+SENS_INTERVALS = (30, 36, 42, 48)
 
 
 def annual_q(age: int, bands=BIBLE_MORTALITY) -> float:
@@ -151,6 +162,108 @@ def fmt_time(r: float) -> str:
     return f"se duplica en {years:.0f} años" if r > 0 else f"se reduce a la mitad en {years:.0f} años"
 
 
+def sensitivity(base: Scenario, women: int, seed: int) -> list[list[dict]]:
+    return [[analyse(replace(base, marriage_age=age, interval=i, interval_dead=i - 12), women, seed)
+             for i in SENS_INTERVALS] for age in SENS_AGES]
+
+
+def _pct(r: float) -> str:
+    return f"{r * 100:+.2f} %".replace(".", ",")
+
+
+def _num(x: float, digits: int = 1) -> str:
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
+def write_html(path: str, base: Scenario, women: int, seed: int) -> None:
+    """Write a self-contained HTML report comparing the first and the adopted values."""
+    import html_report as hr  # same directory; imported lazily so the CLI stays light
+
+    l, _, e = life_table()
+    new = analyse(base, women, seed)
+    old = analyse(FIRST_VERSION, women, seed)
+    grid = sensitivity(base, women, seed)
+
+    body = []
+    body.append('<div class="tiles">'
+                + hr.tile("Hijos por mujer (valor adoptado)", _num(new["tfr"]),
+                          f"Primera versión: {_num(old['tfr'])}. Con e0 ≈ 25 el reemplazo está en unos 5,3.")
+                + hr.tile("Crecimiento anual sin crisis", _pct(new["r"]),
+                          f"Primera versión: {_pct(old['r'])} ({fmt_time(old['r'])}).")
+                + hr.tile("Esperanza de vida al nacer", f"{_num(e[0])} años",
+                          f"Quien llega a los 15 vive de media {_num(e[15])} años más.")
+                + "</div>")
+    body.append(
+        "<p>La biblia histórica proponía casarse a los 17 años y un hijo cada 30 meses. "
+        "Al calcularlo con su propia tabla de mortalidad salían unas <b>9 criaturas por mujer</b> "
+        "y la población se duplicaba cada 40 años: imposible durante siglos. "
+        "Con lactancia prolongada (un hijo cada 42 meses si el anterior vive, 30 si muere) y "
+        "emparejamiento a los 18 salen <b>unas 6</b>, y el pequeño crecimiento que sobra lo "
+        "compensan las malas cosechas, las epidemias y la guerra.</p>")
+
+    body.append("<h2>Cuántos llegan a cada edad</h2>"
+                "<p class=\"sub\">Supervivientes de cada 100 nacidos, según la tabla de mortalidad de la biblia.</p>")
+    ages = list(range(0, 81))
+    body.append(hr.line_chart(hr.LineChart(
+        xs=ages, series=[hr.Series("Supervivientes", [l[a] * 100 for a in ages])],
+        x_label="Edad", y_label="Supervivientes de cada 100 nacidos", y_max=100,
+        y_ticks=[0, 25, 50, 75, 100], x_ticks=[0, 10, 20, 30, 40, 50, 60, 70, 80]), end_labels=False))
+    body.append(f'<p class="note">Un 30 % muere antes de cumplir un año y solo {l[15] * 100:.0f} de cada 100 '
+                f'llegan a los 15. Es la parte más sólida de la biblia: coincide con poblaciones '
+                f'preindustriales conocidas.</p>')
+
+    years = list(range(0, 101))
+    start = 150
+    body.append("<h2>Un castro de 150 personas durante un siglo, sin crisis</h2>"
+                "<p class=\"sub\">Proyección matemática del crecimiento de fondo (no es aún la simulación del juego).</p>")
+    body.append(hr.line_chart(hr.LineChart(
+        xs=years,
+        series=[hr.Series("Valores adoptados", [start * math.exp(new["r"] * t) for t in years], slot=0),
+                hr.Series("Primera versión", [start * math.exp(old["r"] * t) for t in years], slot=1, dashed=True)],
+        x_label="Año", y_label="Habitantes", y_ticks=[0, 200, 400, 600, 800, 1000], y_max=1000,
+        x_ticks=[0, 20, 40, 60, 80, 100])))
+    body.append(f'<p class="note">Con la primera versión el castro pasaría de 150 a unas '
+                f'{start * math.exp(old["r"] * 100):.0f} personas en un siglo; con los valores adoptados, a unas '
+                f'{start * math.exp(new["r"] * 100):.0f}, que las crisis periódicas devuelven a cifras estables. '
+                f'Cuántas crisis y de qué tamaño es una pregunta de diseño pendiente.</p>')
+
+    body.append("<h2>Sensibilidad: qué pasa si cambiamos dos parámetros</h2>"
+                "<p class=\"sub\">Hijos por mujer y crecimiento anual sin crisis. "
+                "Azul: la población decrece; gris: estable; rojo: crece. Recuadro: valores adoptados.</p>")
+    header = ["Edad al emparejarse"] + [f"Cada {i} meses" for i in SENS_INTERVALS]
+    rows, styles, marked = [], {}, set()
+    for r_i, age in enumerate(SENS_AGES):
+        row = [f"{age} años"]
+        for c_i, res in enumerate(grid[r_i]):
+            row.append(f"{_num(res['tfr'])} · {_pct(res['r'])}")
+            strength = min(60, abs(res["r"]) * 100 / 1.5 * 60)
+            pole = "--div-pos" if res["r"] > 0 else "--div-neg"
+            styles[(r_i, c_i + 1)] = (f"background: color-mix(in oklab, var({pole}) {strength:.0f}%, "
+                                      f"var(--div-mid))")
+            if age == base.marriage_age and SENS_INTERVALS[c_i] == base.interval:
+                marked.add((r_i, c_i + 1))
+        rows.append(row)
+    body.append('<div class="scroll">' + hr.data_table(header, rows, marked, styles) + "</div>")
+    body.append('<p class="note">Si el hijo anterior muere lactante, el intervalo es 12 meses más corto. '
+                'Incluye esterilidad por edad, viudedad (la mitad vuelve a emparejarse a los 2 años) '
+                'y un 1 % de muerte por parto.</p>')
+
+    body.append("<h2>Grado de certeza</h2>"
+                "<p>La tabla de mortalidad y los intervalos son <b>[RECONSTRUCCIÓN]</b>: no hay datos "
+                "gallegos directos (los suelos ácidos apenas conservan huesos) y se apoyan en "
+                "poblaciones de fecundidad natural y en modelos demográficos. Las cifras de esterilidad "
+                "por edad (Menken y otros, 1986) están <b>[SIN VERIFICAR]</b> en su fuente original. "
+                "Detalle y fuentes en <i>docs/historia/04-hierro-castreno/sociedad-y-demografia.md</i>.</p>")
+    body.append(f'<p class="note">Generado con <i>tools/demografia.py --html</i> ({women} mujeres simuladas, '
+                f'semilla {seed}).</p>')
+
+    import os
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(hr.page("Demografía del castro",
+                         "Comprobación de coherencia de la biblia histórica · Fase 0", "".join(body)))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--women", type=int, default=20000, help="mujeres simuladas")
@@ -159,6 +272,7 @@ def main() -> int:
     parser.add_argument("--interval", type=float, help="meses entre nacimientos si el hijo vive")
     parser.add_argument("--interval-dead", type=float, help="meses si el hijo muere lactante")
     parser.add_argument("--no-table", action="store_true", help="omitir la tabla de sensibilidad")
+    parser.add_argument("--html", metavar="RUTA", help="escribir además un informe HTML con gráficas")
     args = parser.parse_args()
 
     l, _, e = life_table()
@@ -182,16 +296,14 @@ def main() -> int:
 
     if not args.no_table:
         print("\nSensibilidad (sin crisis): crecimiento anual según emparejamiento e intervalo")
-        print("  (intervalo si el hijo muere = intervalo − 10 meses)")
-        intervals = (30, 36, 42, 48)
-        print("  edad \\ meses " + "".join(f"{i:>16}" for i in intervals))
-        for age in (17, 19, 21):
-            cells = []
-            for i in intervals:
-                res = analyse(replace(base, marriage_age=age, interval=i, interval_dead=i - 10),
-                              max(2000, args.women // 4), args.seed)
-                cells.append(f"{res['tfr']:.1f} h · {res['r'] * 100:+.2f} %")
-            print(f"  {age:>13}" + "".join(f"{c:>16}" for c in cells))
+        print("  (intervalo si el hijo muere = intervalo − 12 meses)")
+        print("  edad \\ meses " + "".join(f"{i:>16}" for i in SENS_INTERVALS))
+        for age, row in zip(SENS_AGES, sensitivity(base, args.women, args.seed)):
+            print(f"  {age:>13}" + "".join(f"{res['tfr']:.1f} h · {res['r'] * 100:+.2f} %".rjust(16) for res in row))
+
+    if args.html:
+        write_html(args.html, base, args.women, args.seed)
+        print(f"\nInforme HTML escrito en {args.html}")
     return 0
 
 

@@ -63,13 +63,16 @@ Cálculo reproducible con `python3 tools/demografia.py` (tabla de vida, fecundid
 - **Referencias de fecundidad natural:** los cazadores-recolectores !Kung tienen solo unos 4,7 hijos por mujer (Howell 1979, *Demography of the Dobe !Kung*; cifra comprobada en literatura secundaria) **[CONSENSO]**; con la agricultura la fecundidad sube, en unos 2 nacimientos por mujer según la estimación de Bocquet-Appel (2011, *Science* 333: 560–561) a partir del aumento de esqueletos infantiles en las necrópolis **[DEBATIDO]** (el método depende de cómo se fecha el inicio local del Neolítico). Una comunidad agrícola castreña encaja mejor con 6–7 hijos que con 5 **[RECONSTRUCCIÓN]**.
 - **Porcentaje de mujeres estériles por edad** usado en el cálculo (3 % a los 20, 6 % a los 25, 10 % a los 30, 16 % a los 35, 31 % a los 40, 62 % a los 45): se atribuye a Menken, Trussell y Larsen (1986, *Science* 233: 1389–1394), que lo dan como cota superior a partir de poblaciones históricas; las cifras exactas están **[SIN VERIFICAR]**. Afinarlas cambia poco el resultado: lo que más pesa es el intervalo entre nacimientos.
 
-**Sensibilidad** (sin crisis; hijos por mujer que llega a los 50 y crecimiento anual):
+**Sensibilidad** (sin crisis; hijos por mujer que llega a los 50 y crecimiento anual; si el lactante muere, el intervalo es 12 meses más corto; `python3 tools/demografia.py`, 20 000 mujeres simuladas):
 
 | Emparejamiento \ intervalo | 30 meses | 36 meses | 42 meses | 48 meses |
 |---|---|---|---|---|
-| 17 años | 9,2 · +1,75 % | 7,5 · +1,10 % | 6,5 · +0,56 % | 5,7 · +0,13 % |
-| 19 años | 8,5 · +1,34 % | 7,0 · +0,72 % | 6,0 · +0,23 % | 5,3 · −0,19 % |
-| 21 años | 7,8 · +0,94 % | 6,4 · +0,34 % | 5,5 · −0,14 % | 4,9 · −0,50 % |
+| 17 años | 9,3 · +1,82 % | 7,7 · +1,16 % | 6,6 · +0,61 % | 5,7 · +0,17 % |
+| 18 años | 9,0 · +1,61 % | 7,4 · +0,97 % | **6,3 · +0,44 %** | 5,5 · −0,01 % |
+| 19 años | 8,6 · +1,39 % | 7,1 · +0,77 % | 6,1 · +0,26 % | 5,3 · −0,17 % |
+| 21 años | 7,9 · +0,99 % | 6,5 · +0,40 % | 5,6 · −0,09 % | 4,9 · −0,50 % |
+
+Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con `python3 tools/demografia.py --html docs/informes/demografia.html`).
 
 **Conjunto coherente adoptado** **[RECONSTRUCCIÓN]**: emparejamiento de la mujer hacia los 18 años (15–21), intervalos de 42 meses si el hijo sobrevive y 30 si muere lactante (lactancia de 2–3 años), lo que da **6,3 hijos por mujer** y un crecimiento de fondo de **+0,44 % anual** (se duplicaría en unos 160 años). Como en las poblaciones preindustriales, ese excedente lo absorben las **crisis** (malas cosechas, epidemias, violencia), de modo que a largo plazo el crecimiento medio queda cerca de cero. Consecuencia para el motor: la mortalidad de crisis no es un adorno, sino parte necesaria del equilibrio demográfico; su frecuencia y gravedad se documentarán aparte y su tratamiento en el juego se consultará con el director.
 
