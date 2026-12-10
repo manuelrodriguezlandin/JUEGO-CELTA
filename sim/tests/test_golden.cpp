@@ -100,8 +100,9 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
 #endif
 
 // The background demography with the real data: catches platform differences in
-// the data parser, Fixed arithmetic and the demography rules. Update kExpected
-// deliberately when data/demografia.json or the demography rules change.
+// the data parser, Fixed arithmetic, the demography rules and the names drawn.
+// Update kExpected deliberately when data/demografia.json, data/nombres.json,
+// data/epocas.json or the demography or naming rules change.
 TEST_CASE("Golden castro with the background demography has the same hash on every platform") {
     WorldConfig config;
     config.seed = 20261209;
@@ -113,7 +114,7 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 150);
 
-    constexpr std::uint64_t kExpected = 0x80C01885B6365F80ULL;
+    constexpr std::uint64_t kExpected = 0xFF1E4468F0A8E60EULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

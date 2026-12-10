@@ -4,6 +4,25 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-10 (mañana) · Continuación automática · Nombres en la simulación
+
+**Hecho**
+- Sin respuestas nuevas del director (rondas 3 y 4 abiertas).
+- Mejora técnica (autorizada en ADR 0008): cada persona simulada recibe un nombre de `data/nombres.json`, de su sexo y válido en la época del año en curso (en el Neolítico, ninguno).
+  - `NamingSystem` en el núcleo, con su propio flujo de azar: no cambia nacimientos ni muertes (prueba que compara el castro con y sin nombres).
+  - Partida guardada con la huella de la lista de nombres: una lista distinta o un índice imposible se rechazan.
+  - Exportación con el campo `nombre`; biografías del informe con nombres y una nota de que darlos en el Hierro es reconstrucción.
+  - Interfaz C: `galsim_world_person_name` (aditiva, la versión sigue en 1).
+  - Huella de oro actualizada a propósito (añadir el sistema cambia la huella; la población es idéntica: 312 personas, 142 vivas).
+- El cargador y el validador limitan la lista a 65 534 nombres y el peso a 65 535.
+- Comprobado: compilación debug y con detectores, todas las pruebas, validador de datos e informe (H1.4 cumple: 100 de 100).
+
+**Sigue**
+- Esperar las rondas 3 y 4.
+- Si siguen sin respuesta: más mejoras que no dependan de ellas.
+
+---
+
 ## 2026-12-10 (madrugada) · Continuación automática · Salud, medicina y oficios
 
 **Hecho**

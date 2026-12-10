@@ -23,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import math
 import statistics
@@ -51,6 +52,7 @@ class Person:
     mother: int
     father: int
     partner: int
+    name: str | None = None  # Attested Latin name; absent in older exports.
 
 
 @dataclass
@@ -232,8 +234,8 @@ def merge_runs(runs: list[Run]) -> Run:
     for k, run in enumerate(runs):
         off = k * shift
         moved = lambda i: i + off if i else 0  # noqa: E731
-        people += [Person(moved(p.id), p.sex, p.birth, p.death, moved(p.mother), moved(p.father), moved(p.partner))
-                   for p in run.people]
+        people += [Person(moved(p.id), p.sex, p.birth, p.death, moved(p.mother), moved(p.father), moved(p.partner),
+                          p.name) for p in run.people]
         causes.update({pid + off: cause for pid, cause in run.causes.items()})
     return Run(first.seed, first.start_year, first.days, first.year_days, people, causes)
 
@@ -366,16 +368,35 @@ def nice_ticks(lo: float, hi: float, count: int = 5) -> list[float]:
 
 # --------------------------------------------------------------- biographies
 
+def mention(pid: int, by_id: dict[int, Person], prefix: str = "") -> str:
+    """'Apana (n.º 5)' when the person has a name, else 'la n.º 5' / 'el n.º 5'.
+
+    `prefix` is the preposition ("de", "con"...); it contracts with "el" as Spanish
+    requires ("de el" -> "del").
+    """
+    other = by_id.get(pid)
+    if other is not None and other.name:
+        text = f"{html.escape(other.name)} (n.º {pid})"
+        return f"{prefix} {text}" if prefix else text
+    article = "la" if other is not None and other.sex == FEMALE else "el"
+    if prefix == "de" and article == "el":
+        return f"del n.º {pid}"
+    return f"{prefix} {article} n.º {pid}" if prefix else f"{article} n.º {pid}"
+
+
 def biography(run: Run, p: Person, by_id: dict[int, Person], kids_of: dict[int, list[Person]]) -> str:
     yd = run.year_days
-    who = "Mujer" if p.sex == FEMALE else "Hombre"
-    parts = [f"<b>{who} n.º {p.id}</b>."]
+    who = "mujer" if p.sex == FEMALE else "hombre"
+    if p.name:
+        parts = [f"<b>{html.escape(p.name)}</b> ({who} n.º {p.id})."]
+    else:
+        parts = [f"<b>{who.capitalize()} n.º {p.id}</b>."]
     if p.mother or p.father:
         parents = []
         if p.mother:
-            parents.append(f"de la n.º {p.mother}")
+            parents.append(mention(p.mother, by_id, "de"))
         if p.father:
-            parents.append(f"del n.º {p.father}")
+            parents.append(mention(p.father, by_id, "de"))
         parts.append(f"Nace en {year_text(run.year_of(p.birth))}, hija" if p.sex == FEMALE
                      else f"Nace en {year_text(run.year_of(p.birth))}, hijo")
         parts[-1] += " " + " y ".join(parents) + "."
@@ -384,11 +405,10 @@ def biography(run: Run, p: Person, by_id: dict[int, Person], kids_of: dict[int, 
     kids = sorted(kids_of.get(p.id, []), key=lambda k: k.birth)
     if kids:
         others = sorted({(k.father if p.sex == FEMALE else k.mother) for k in kids} - {0})
-        partner_word = "el" if p.sex == FEMALE else "la"
-        with_whom = " y ".join(f"{partner_word} n.º {o}" for o in others)
+        with_whom = " y ".join(mention(o, by_id) for o in others)
         survived = sum(1 for k in kids if k.death is None or k.death - k.birth >= 5 * yd)
         years = ", ".join(year_text(run.year_of(k.birth)) for k in kids)
-        parts.append(f"Tiene {len(kids)} {'hijo' if len(kids) == 1 else 'hijos'} con {with_whom} ({years}); "
+        parts.append(f"Tiene {len(kids)} {'hijo' if len(kids) == 1 else 'hijos'} con {with_whom}, en {years}; "
                      f"{survived} {'pasa' if survived == 1 else 'pasan'} de los cinco años.")
     if p.death is None:
         parts.append(f"Sigue viva al final, con {(run.days - p.birth) // yd} años." if p.sex == FEMALE
@@ -541,7 +561,10 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
              "Extinción y crecimiento"], rows) + "</div></details>")
 
     body.append("<h2>Biografías de ejemplo</h2>")
-    body.append('<p class="note">Las personas aún no tienen nombre: la onomástica se aplicará en H1.3.</p>')
+    body.append('<p class="note">Los nombres salen de la lista de nombres atestiguados en inscripciones latinas del '
+                "noroeste (época romana). Darlos a gente de la Edad del Hierro es una reconstrucción: es probable que "
+                "se usaran antes, pero no está escrito. Cómo se elige el nombre de cada niño (por un abuelo, por el "
+                "linaje…) queda para el diseño de las personas; por ahora se sortea entre los de su sexo.</p>")
     for p in pick_biographies(main, kids_of):
         body.append(biography(main, p, by_id, kids_of))
 

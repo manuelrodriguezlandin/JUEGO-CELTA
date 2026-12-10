@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <string>
 #include <vector>
 
 #include "galsim/c_api.h"
@@ -116,6 +117,23 @@ TEST_CASE("C API founds a castro with the background demography") {
     }
     CHECK(couples > 20);
 
+    // Everyone has an attested name; the length query and the copy agree, and a
+    // buffer too small is left untouched.
+    for (uint32_t id = 1; id <= galsim_world_person_count(world); ++id) {
+        const size_t length = galsim_world_person_name(world, id, nullptr, 0);
+        INFO("person " << id);
+        REQUIRE(length > 0);
+        std::string name(length + 1, 'x');
+        CHECK(galsim_world_person_name(world, id, name.data(), name.size()) == length);
+        CHECK(name[length] == '\0');
+        CHECK(name.find('\0') == length);
+        std::string small(length, 'x');
+        CHECK(galsim_world_person_name(world, id, small.data(), small.size()) == length);
+        CHECK(small == std::string(length, 'x'));
+    }
+    CHECK(galsim_world_person_name(world, 0, nullptr, 0) == 0);
+    CHECK(galsim_world_person_name(world, static_cast<uint32_t>(galsim_world_person_count(world) + 1), nullptr, 0) == 0);
+
     // A save restores into a castro world created without founders, and both
     // continue identically.
     std::vector<uint8_t> save(galsim_world_save(world, nullptr, 0));
@@ -141,5 +159,7 @@ TEST_CASE("C API founds a castro with the background demography") {
     galsim_world* plain = galsim_world_create(1, 0);
     CHECK(galsim_world_partner(plain, 1) == 0);
     CHECK(galsim_world_partner(nullptr, 1) == 0);
+    CHECK(galsim_world_person_name(plain, 1, nullptr, 0) == 0);
+    CHECK(galsim_world_person_name(nullptr, 1, nullptr, 0) == 0);
     galsim_world_destroy(plain);
 }

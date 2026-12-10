@@ -233,6 +233,8 @@ def check_names(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::names_from_json (sim/src/names.cpp)."""
     epochs = epoch_ids()
     sexes = set()
+    if len(records) > 65534:  # The core stores a name as a 16-bit index + 1.
+        errors.append(f"{rel}: demasiados nombres (máximo 65534)")
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -243,8 +245,8 @@ def check_names(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: 'sexo' debe ser hombre o mujer")
         else:
             sexes.add(rec["sexo"])
-        if not is_int(rec.get("peso")) or rec["peso"] < 1:
-            errors.append(f"{where}: 'peso' debe ser un entero positivo")
+        if not is_int(rec.get("peso")) or not 1 <= rec["peso"] <= 65535:
+            errors.append(f"{where}: 'peso' debe ser un entero entre 1 y 65535")
         listed = rec.get("epocas")
         if not isinstance(listed, list) or not listed:
             errors.append(f"{where}: 'epocas' debe ser una lista no vacía")

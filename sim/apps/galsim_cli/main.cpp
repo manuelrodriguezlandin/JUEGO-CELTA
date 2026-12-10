@@ -14,9 +14,11 @@
 #include <fstream>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/naming.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
@@ -46,23 +48,44 @@ bool parse_i64(const char* text, std::int64_t& out) {
     return true;
 }
 
+// JSON string literal for `text` (names come from data files: escape them).
+std::string json_string(std::string_view text) {
+    std::string out = "\"";
+    for (const char c : text) {
+        const auto byte = static_cast<unsigned char>(c);
+        if (c == '"' || c == '\\') {
+            out += '\\';
+            out += c;
+        } else if (byte < 0x20) {
+            char escaped[8];
+            std::snprintf(escaped, sizeof escaped, "\\u%04x", byte);
+            out += escaped;
+        } else {
+            out += c;  // UTF-8 passes through unchanged.
+        }
+    }
+    return out + "\"";
+}
+
 // Writes everyone who has lived and the event log as compact JSON arrays.
 bool export_json(const std::string& path, const galsim::World& world, const galsim::WorldConfig& config,
-                 const galsim::DemographySystem* demography) {
+                 const galsim::DemographySystem* demography, const galsim::NamingSystem* naming) {
     std::string text;
     text += "{\"formato\":1,\"semilla\":" + std::to_string(config.seed) +
             ",\"anio_inicio\":" + std::to_string(config.start_year) +
             ",\"dias\":" + std::to_string(world.days_elapsed()) +
             ",\"dias_por_anio\":" + std::to_string(galsim::kDaysPerYear) + ",\n";
-    text += "\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\"],\n";
+    text += "\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\",\"nombre\"],\n";
     text += "\"personas\":[";
     bool first = true;
     for (const galsim::Person& p : world.people().all()) {
         const galsim::PersonId partner = demography != nullptr ? demography->partner_of(p.id) : galsim::kNobody;
+        const galsim::PersonalName* name = naming != nullptr ? naming->name_of(p.id) : nullptr;
         text += first ? "\n[" : ",\n[";
         text += std::to_string(p.id) + "," + std::to_string(static_cast<unsigned>(p.sex)) + "," +
                 std::to_string(p.birth_day) + "," + (p.is_dead() ? std::to_string(p.death_day) : "null") + "," +
-                std::to_string(p.mother) + "," + std::to_string(p.father) + "," + std::to_string(partner) + "]";
+                std::to_string(p.mother) + "," + std::to_string(p.father) + "," + std::to_string(partner) + "," +
+                (name != nullptr ? json_string(name->name) : "null") + "]";
         first = false;
     }
     text += "],\n\"sucesos_campos\":[\"dia\",\"tipo\",\"sujeto\",\"objeto\",\"valor\"],\n\"sucesos\":[";
@@ -131,13 +154,15 @@ int main(int argc, char** argv) {
 
     galsim::World world(config);
     galsim::DemographySystem* demography = nullptr;
+    galsim::NamingSystem* naming = nullptr;
     if (castro > 0) {
         const galsim::CastroSetup setup = galsim::setup_castro(world, static_cast<std::size_t>(castro), data_dir);
         if (!setup) {
-            std::fprintf(stderr, "No se pueden leer los datos de demografía: %s\n", setup.error.c_str());
+            std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
             return 1;
         }
         demography = setup.demography;
+        naming = setup.naming;
     }
     const std::string start = galsim::format_date_es(world.date());
 
@@ -157,7 +182,7 @@ int main(int argc, char** argv) {
     std::printf("Sucesos:        %zu\n", world.events().size());
     std::printf("Personas:       %zu (vivas: %zu)\n", world.people().size(), world.people().living().size());
     if (!export_path.empty()) {
-        if (!export_json(export_path, world, config, demography)) {
+        if (!export_json(export_path, world, config, demography, naming)) {
             std::fprintf(stderr, "No se puede escribir %s\n", export_path.c_str());
             return 1;
         }

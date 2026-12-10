@@ -5,8 +5,9 @@
 // Only attested names (Roman-era Latin inscriptions of the north-west) are listed.
 // Using them for Iron Age people is an extrapolation, so every name records the
 // epochs it may be used in; for earlier epochs no personal name is known and the
-// table offers none. Names are not attached to people yet: that waits for the
-// design of person identity (H1.3).
+// table offers none. NamingSystem (naming.hpp) gives each simulated person one
+// of these names; how names are chosen culturally (after a grandparent, by
+// lineage...) waits for the director's design of person identity.
 
 #include <cstdint>
 #include <optional>

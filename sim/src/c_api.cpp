@@ -12,6 +12,7 @@
 struct galsim_world {
     galsim::World world;
     galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
+    galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
 };
 
 extern "C" {
@@ -132,6 +133,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
         return nullptr;
     }
     world->demography = setup.demography;
+    world->naming = setup.naming;
     write_error("");
     return world;
 }
@@ -141,6 +143,22 @@ uint32_t galsim_world_partner(const galsim_world* world, uint32_t id) {
         return 0;
     }
     return world->demography->partner_of(id);
+}
+
+size_t galsim_world_person_name(const galsim_world* world, uint32_t id, char* out, size_t capacity) {
+    if (world == nullptr || world->naming == nullptr) {
+        return 0;
+    }
+    const galsim::PersonalName* name = world->naming->name_of(id);
+    if (name == nullptr) {
+        return 0;
+    }
+    const std::string& text = name->name;
+    if (out != nullptr && capacity > text.size()) {
+        std::memcpy(out, text.data(), text.size());
+        out[text.size()] = '\0';
+    }
+    return text.size();
 }
 
 }  // extern "C"

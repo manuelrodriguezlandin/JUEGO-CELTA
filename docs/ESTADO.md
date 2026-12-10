@@ -3,10 +3,11 @@
 _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (en curso)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-10
 
 ## Resumen de la última sesión (2026-12-09, continuación automática)
 
+- **Nuevo (10-12): cada persona simulada tiene nombre.** `NamingSystem` sortea uno de la lista documentada (`data/nombres.json`) según su sexo y la época; no hay nombres antes del Hierro. Sale en la exportación (`nombre`), en las biografías del informe («Ammia (mujer n.º 195), hija de Apana…») y en la interfaz C (`galsim_world_person_name`). No cambia quién nace ni quién muere (H1.4 sigue cumpliendo). Cómo se elige el nombre de cada niño queda para el diseño de personas.
 - **Respuesta del director (9-12, noche) → [ADR 0008](decisiones/0008-ronda-2-prototipo-y-directrices.md).**
   - Ronda 2 aceptada: Castrolandín, 300 a. C., vecinos simplificados, tendencias por sexo y edad, y *Lethes: Terra Castrexa*.
   - Las tasas de natalidad y mortalidad varían por castro según recursos, conflictos y medicina.
@@ -27,7 +28,7 @@ _Lo primero que lee cada sesión. Breve y al día._
   - Oficios y artesanía (`historia/04-hierro-castreno/oficios-y-artesania.md`): oficios con aprendizaje y tareas domésticas. El oro se desarrolla en los ss. II–I a. C., así que en el 300 a. C. sería raro; solo lana (el lino, sin verificar); la sal llega de la costa.
 - Núcleo `galsim` (C++20): azar reproducible, calendario, coma fija Q32.32 (ADR 0005), guardar/cargar (formato v3), interfaz C para Unreal, registro de sucesos, lector JSON propio (ADR 0006), épocas (`load_epochs`) y **registro de personas**. CI en GCC, Clang + detectores y MSVC.
 - **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
-- **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Aún no se asignan a las personas (espera a H1.3).
+- **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Desde el 10-12 se asignan a las personas (`NamingSystem`).
 - **Nuevo: cultivos, ganado, calendario y economía** (H1.2) en `data/cultivos.json`, `data/ganado.json`, `data/calendario.json` y `data/economia.json`, con certeza y fuentes, validador y cargadores `galsim::load_farming` y `galsim::load_economy`. Solo datos; las mecánicas de trabajo y comida esperan a H1.1/H1.5.
 - **Prueba de robustez:** 300 partidas guardadas y 900 archivos de datos corrompidos al azar se rechazan limpiamente o siguen funcionando, sin fallos con los detectores de memoria.
 - **Calendario con fuentes:** la investigación encontró etnografía gallega (Saavedra 2018, Teira-Brión 2022, Izco et al. 2006, García Ramos 1909, Punta dos Prados) que respalda la práctica de 13 de las 26 tareas, pero ningún mes para la Edad del Hierro; las otras 13 siguen como equilibrio provisional. Las 3300 kcal/kg del grano cuadran con la tabla del USDA. Tres propuestas sobre el calendario (mijo en mayo–junio, doble cosecha, calendario de la escanda) en `pendientes.md` para la ronda de trabajo y alimentación.

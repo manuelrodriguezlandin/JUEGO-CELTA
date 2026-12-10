@@ -62,6 +62,8 @@ NameLoadResult names_from_json(const json::Value& document) {
     if (text_of(document.find("esquema")) != "nombre") return fail("expected \"esquema\": \"nombre\"");
     const json::Value* records = document.find("registros");
     if (records == nullptr || !records->is_array()) return fail("missing \"registros\" array");
+    // People store a name as a 16-bit index plus one (NamingSystem), 0 meaning none.
+    if (records->size() >= std::numeric_limits<std::uint16_t>::max()) return fail("too many names (max 65534)");
 
     std::vector<PersonalName> names;
     names.reserve(records->size());

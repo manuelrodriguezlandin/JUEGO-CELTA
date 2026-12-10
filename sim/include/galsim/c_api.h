@@ -83,13 +83,21 @@ int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* o
  * galsim_world_create plus `founders` people (0 = none, e.g. before loading a
  * save made by such a world), reading data_dir/demografia.json. Returns NULL on
  * failure and, if `error` is not NULL, writes a NUL-terminated reason (cut to
- * `error_capacity` bytes). Free with galsim_world_destroy. */
+ * `error_capacity` bytes). People are named from data_dir/nombres.json and
+ * epocas.json. Free with galsim_world_destroy. */
 galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint32_t founders,
                                          const char* data_dir, char* error, size_t error_capacity);
 
 /* Current partner of a living or dead person, or 0 if none (or if the world has
  * no demography). */
 uint32_t galsim_world_partner(const galsim_world* world, uint32_t id);
+
+/* Name of a person (UTF-8, the attested form, e.g. "Reburrus"). Writes it
+ * NUL-terminated into `out` when it fits in `capacity` bytes and always returns
+ * its length in bytes without the NUL; returns 0 when the person has no name
+ * (epochs without attested names, worlds without the castro systems, invalid
+ * ids or a NULL world). Typical use: call with out = NULL to get the length. */
+size_t galsim_world_person_name(const galsim_world* world, uint32_t id, char* out, size_t capacity);
 
 #ifdef __cplusplus
 }

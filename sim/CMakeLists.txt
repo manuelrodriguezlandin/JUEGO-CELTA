@@ -9,6 +9,7 @@ add_library(galsim_core STATIC
   src/epochs.cpp
   src/farming.cpp
   src/names.cpp
+    src/naming.cpp
   src/event_log.cpp
   src/json.cpp
   src/people.cpp
@@ -69,6 +70,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_epochs.cpp
     tests/test_farming.cpp
     tests/test_names.cpp
+    tests/test_naming.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp
     tests/test_people.cpp
