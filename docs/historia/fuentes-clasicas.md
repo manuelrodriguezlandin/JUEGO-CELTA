@@ -183,7 +183,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 - **Fecha y fuentes.** Presbítero nacido probablemente en *Gallaecia* (quizá en Bracara) **[DEBATIDO]**. Usa a Livio, epítomes y la *Crónica* de Jerónimo, que es su principal fuente cronológica **[CONSENSO]** según la bibliografía consultada.
 - **Qué dice del Noroeste:**
   - V.5.12: Bruto aplasta a 60.000 galaicos que habían acudido en ayuda de los lusitanos **[CONSENSO]** sobre el texto; cifra **[DEBATIDO]**.
-  - VI.21: guerras cántabras y astures. Antistio y Firmio someten las "partes ulteriores de *Gallaecia*", y el **monte Medulio** "junto al río Minio", rodeado por un foso de 15 millas (Floro da 18), donde los sitiados se dan muerte por miedo a la esclavitud **[CONSENSO]** sobre el texto según las síntesis; Orosio no se ha podido cotejar **[SIN VERIFICAR]**.
+  - VI.21: guerras cántabras y astures. Antistio y Firmio someten las "partes ulteriores de *Gallaecia*", y el **monte Medulio** "junto al río Minio", rodeado por un foso de 15 millas (Floro da 18), donde los sitiados se dan muerte por miedo a la esclavitud **[CONSENSO]** sobre el texto. Cotejado en The Latin Library (VI 21, 7–8): *Medullium montem Minio flumini inminentem*, *per quindecim milia passuum fossa circumsaeptum*, *seruitutis timore*, y mueren *igne ferro ac ueneno*, sin nombrar el tejo (https://www.thelatinlibrary.com/orosius/orosius6.shtml).
 - **Sesgos.**
   - **Apologética cristiana**: acumula las calamidades de la época pagana para mostrar que el presente cristiano es mejor.
   - Exagera las cifras.

@@ -22,6 +22,9 @@ _Lo primero que lee cada sesión. Breve y al día._
   - Caza, pesca, recolección y fauna (`historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`). La caza es poca donde hay hueso (≈ 3 % de la carne); la bellota está en todos los yacimientos; las legumbres, confirmadas en As Laias (ss. IV–III a. C.).
   - Corregidas citas de otros documentos (Cantodorxo está en O Grove; Fernández Rodríguez 1996 es de un solo autor).
   - Ronda 4 planteada.
+- **Investigación del 10-12, revisada:**
+  - Salud, medicina y curación (`historia/04-hierro-castreno/salud-medicina-y-curacion.md`): dolencias por analogía (no hay esqueletos), las fuentes clásicas leídas en el original (Estrabón, Plinio, Floro, Orosio, Silio), las saunas y las divinidades termales (romanas), sin druidas documentados en Hispania, y una propuesta para la persona que cura marcada como equilibrio.
+  - Oficios y artesanía (`historia/04-hierro-castreno/oficios-y-artesania.md`): oficios con aprendizaje y tareas domésticas. El oro se desarrolla en los ss. II–I a. C., así que en el 300 a. C. sería raro; solo lana (el lino, sin verificar); la sal llega de la costa.
 - Núcleo `galsim` (C++20): azar reproducible, calendario, coma fija Q32.32 (ADR 0005), guardar/cargar (formato v3), interfaz C para Unreal, registro de sucesos, lector JSON propio (ADR 0006), épocas (`load_epochs`) y **registro de personas**. CI en GCC, Clang + detectores y MSVC.
 - **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
 - **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Aún no se asignan a las personas (espera a H1.3).
@@ -42,7 +45,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 1. **Ronda 3** (necesidades, emociones y personalidad, parejas, intervención en los oficios, fundar otro asentamiento): planteada en `decisiones/pendientes.md`; registrar las respuestas cuando lleguen.
 2. **Ronda 4** (Castrolandín en el 300 a. C., población inicial, especies sin restos, peso de la caza, peces que remontan el Umia): planteada en `decisiones/pendientes.md`. Depende de ella la situación de partida del prototipo (`scenario.hpp`).
-3. **Investigación siguiente** (sin depender del director): medicina natural y especialistas en curar; oficios del castro con base arqueológica (herrería, orfebrería, cantería, alfarería, tejido…). Después, datos en `data/` (fauna salvaje, alimentos silvestres, oficios) con validador y cargador (H1.2).
+3. **Datos (H1.2)** cuando responda a la ronda 4: fauna salvaje, alimentos silvestres, legumbres y oficios en `data/`, con validador y cargador. La base ya está investigada y revisada: `caza-pesca-recoleccion-y-fauna.md`, `oficios-y-artesania.md` y `salud-medicina-y-curacion.md`.
 4. **H1.1 Documento de diseño de personas** en cuanto llegue la ronda 3.
 5. Mejoras técnicas mientras tanto (el director lo autoriza: "seguir mejorando lo que ya existe").
 

@@ -4,6 +4,22 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-10 (madrugada) · Continuación automática · Salud, medicina y oficios
+
+**Hecho**
+- Sin respuestas nuevas del director (rondas 3 y 4 abiertas).
+- Dos investigaciones nuevas, revisadas por `revisor-historico` y corregidas:
+  - **Salud, medicina y curación** (`historia/04-hierro-castreno/salud-medicina-y-curacion.md`). Ningún hallazgo grave. Se corrigen el contagio (la tuberculosis no es solo zoonosis), el efecto de las termas (solo bienestar) y varias citas de Plinio, Silio, Catulo y Díez de Velasco. Orosio VI 21 queda cotejado en el original (`fuentes-clasicas.md` y `05-conquista-romana.md`).
+  - **Oficios y artesanía** (`historia/04-hierro-castreno/oficios-y-artesania.md`). El oro del s. IV pasa a debatido (desarrollo en los ss. II–I a. C.); solo lana; la sal, desde la costa; los estilos cerámicos sin verificar para el 300 a. C.; la construcción, un solo oficio. La cita de Nión-Álvarez 2022 se corrige también en la biblia de economía.
+- Las preguntas de salud y oficios quedan en `pendientes.md` para la ronda en que se diseñen esos sistemas.
+- Incidencia: a las 2–4 h UTC se agotó el límite de uso de 5 horas y los agentes se pararon; se reanudaron a las 4:05 sin perder trabajo.
+
+**Sigue**
+- Esperar las rondas 3 y 4.
+- Datos de fauna salvaje, alimentos silvestres, legumbres y oficios en `data/` cuando se responda la ronda 4.
+
+---
+
 ## 2026-12-09 (noche) · Respuesta del director: ronda 2 y directrices
 
 **Hecho**

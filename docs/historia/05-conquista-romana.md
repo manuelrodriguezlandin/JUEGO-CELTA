@@ -25,7 +25,7 @@
 | Fase final de conquista | 29–19 a. C.; fase dura 26–19 a. C. | [CONSENSO] | Síntesis historiográficas; Dión Casio LIII–LIV (cotejar) |
 | Legiones implicadas en las guerras cántabras | unas 7 | [DEBATIDO] la lista exacta | Bibliografía en Morillo 2003 |
 | Legiones que se quedan tras 19 a. C. | 3: IV Macedonica, VI Victrix, X Gemina | [CONSENSO] | TFG UVa 2016, siguiendo a Morillo |
-| Foso de circunvalación del Medulio | 15 millas romanas (≈ 22 km) según Orosio; 18 (≈ 26,6 km) según Floro | [DEBATIDO] la cifra y su realidad; [CONSENSO] sobre el texto de Floro (II.33.50: *perpetua decem et octo milium fossa*), Orosio por cotejar | Floro II.33.50; Orosio VI.21 |
+| Foso de circunvalación del Medulio | 15 millas romanas (≈ 22 km) según Orosio; 18 (≈ 26,6 km) según Floro | [DEBATIDO] la cifra y su realidad; [CONSENSO] sobre el texto de Floro (II.33.50: *perpetua decem et octo milium fossa*) y de Orosio (VI.21.7: *per quindecim milia passuum*, cotejado en The Latin Library) | Floro II.33.50; Orosio VI.21.7 |
 | Fundación de Bracara / Asturica / Lucus | c. 16–15 / 15–10 / 15–13 a. C. | [DEBATIDO] en detalle | *Hispania Antiqva* XXXV (2011); EGU |
 | Oro anual del Noroeste (Plinio) | 20.000 libras romanas (≈ 6,5 t) | [DEBATIDO]: Plinio lo da como "algunos dicen" | Plinio, *NH* XXXIII.78 (cotejar) |
 | Tamaño de campamentos de campaña detectados | 1,5–2,5 ha / 4–7 ha / 10–15 ha | [CONSENSO] en la clasificación de los investigadores | Romanarmy.eu vía astures.es |
@@ -124,9 +124,9 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 ### 6.3 El monte Medulio
 
 **Fuentes.**
-- Orosio (VI.21, cotejar) sitúa el *mons Medullius* "junto al río Minio" (*Minio flumini imminentem*), en las partes remotas de *Gallaecia*. Allí se defendía una gran multitud, y Antistio y Firmio la rodearon con un foso de 15 millas. Floro (II.33.50) da **18 millas** (*decem et octo milium*) **[CONSENSO]** sobre su texto (cotejado); la diferencia es **[DEBATIDO]**.
+- Orosio (VI.21.7, cotejado en The Latin Library) sitúa el *mons Medullius* "junto al río Minio" (*Minio flumini inminentem*), en las partes remotas de *Gallaecia*. Allí se defendía una gran multitud, y Antistio y Firmio la rodearon con un foso de 15 millas. Floro (II.33.50) da **18 millas** (*decem et octo milium*) **[CONSENSO]** sobre su texto (cotejado); la diferencia es **[DEBATIDO]**.
 - Floro (II.33, cotejar) narra el mismo episodio dentro de la guerra cántabra: el cerco con foso continuo y el final de los sitiados, que prefirieron morir "por el fuego, el hierro y el veneno" que se extrae de los **tejos**.
-- Orosio, según una edición gallega, dice que se suicidaron "por temor á escravitude".
+- Orosio (VI.21.8) dice que se dieron muerte *seruitutis timore*, "por temor á escravitude" en una edición gallega, y casi todos *igne ferro ac ueneno*, sin nombrar el tejo (cotejado en The Latin Library).
 - Ambos derivan probablemente de Livio, cuya narración se ha perdido.
 
 **Hechos y relato.**

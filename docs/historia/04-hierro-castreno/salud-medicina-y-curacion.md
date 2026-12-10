@@ -18,11 +18,11 @@
 ## Resumen
 
 - **No hay medicina castreña documentada directamente.** No conservamos esqueletos de la Edad del Hierro gallega, ni instrumental médico prerromano, ni restos de plantas que se puedan atribuir con seguridad a un uso curativo. Todo lo que sigue se apoya en analogías, en fuentes romanas y en datos de época romana o posterior.
-- **Enfermedades probables:** diarreas infantiles (sobre todo al destete), infecciones respiratorias, parásitos, zoonosis por convivir con el ganado, anemia en años de hambre, caries, artrosis, heridas, fracturas y complicaciones del parto. En la necrópolis de **A Lanzada** (Sanxenxo, ss. IV–VII d. C.) hay marcas de **tuberculosis y brucelosis** crónicas (López-Costas 2021).
+- **Enfermedades probables:** diarreas infantiles (sobre todo al destete), infecciones respiratorias, parásitos, zoonosis como la brucelosis por convivir con el ganado, tuberculosis (humana, contagiosa entre personas, o bovina), anemia en años de hambre, caries, artrosis, heridas, fracturas y complicaciones del parto. En la necrópolis de **A Lanzada** (Sanxenxo, ss. IV–VII d. C.) hay marcas de dos posibles casos crónicos de **tuberculosis** y dos de **brucelosis** (López-Costas 2021).
 - **Estrabón** (III 3, 7) cuenta que los montañeses del norte sacaban a los enfermos a los caminos para que les aconsejaran quienes habían pasado por la misma enfermedad. Es un tópico etnográfico (el texto griego dice "egipcios" o "asirios" según la edición), pero sugiere un **saber compartido** por experiencia más que médicos de oficio.
 - **Plantas:** Plinio atribuye a pueblos hispanos el descubrimiento de hierbas medicinales (la *vettonica* de los vetones y la *cantabrica* de los cántabros) y una bebida "saludable" de cien hierbas. Las plantas presentes en castros y en sus carbones (roble, avellano, saúco, malva, rosáceas, fresno, xestas) tienen usos medicinales en la **etnobotánica gallega actual**, que solo sirve como analogía.
 - **Saunas:** su uso como baño de vapor está aceptado; su función se discute (iniciación de guerreros, santuario comunal, purificación y protección, reintegración de los guerreros). Un uso higiénico o "saludable" es posible pero no está demostrado. No se conoce ninguna en la zona de Castrolandín.
-- **Aguas termales:** las únicas divinidades de nombre indígena ligadas a la curación son **termales y de época romana**: *Bormanicus* (Caldas de Vizela) y *Edovius* (Caldas de Reis, junto a Cuntis). Su culto prerromano es probable por paralelos galos, pero no está probado.
+- **Aguas termales:** Díez de Velasco (1998: 122) reúne tres divinidades **termales** de nombre no romano, todas del Noroeste y documentadas en época romana: *Bormanicus* (Caldas de Vizela), *Edovius* (Caldas de Reis, junto a Cuntis) y la dudosa *Cohvetena* (Parga, Lugo). Su culto prerromano es probable por paralelos galos, pero no está probado.
 - **Quién curaba:** no hay **druidas** en las fuentes sobre Hispania y se acepta que no hubo un sacerdocio jerarquizado de tipo galo; sí se discute la existencia de especialistas religiosos de otro tipo. Lo más defendible para el juego es un **saber repartido** en las casas, con alguna persona reconocida por su habilidad, y prácticas rituales entrelazadas con las curativas.
 
 ## Parámetros para la simulación
@@ -35,8 +35,8 @@
 |---|---|---|---|---|
 | Personas que curan por castro | 1 especialista reconocido; el resto de adultos con saber doméstico | 1–3 según tamaño | Decisión del director (ADR 0008 §5); históricamente [RECONSTRUCCIÓN] | No hay pruebas de especialistas médicos en los castros (§6). La etnografía gallega muestra varias figuras que curan a la vez (Leirós Vilas 2025: 4). |
 | Categorías de dolencia | infección y fiebre; diarrea (sobre todo al destete); respiratoria; herida; fractura o luxación; desgaste (articulaciones, dientes); crónica; embarazo y parto | — | [RECONSTRUCCIÓN] | `sociedad-y-demografia.md` §4.4; opción b de `../../diseno/personas-opciones.md` §6; §1 de este documento. |
-| Tuberculosis y brucelosis | presentes, como dolencias crónicas; frecuencia por fijar (equilibrio) | — | Presencia: [CONSENSO] en A Lanzada, ss. IV–VII d. C.; [RECONSTRUCCIÓN] en el Hierro | López-Costas 2021: 789, que deduce más casos agudos que los crónicos visibles en el hueso. |
-| Estatura media adulta | mujeres 157 cm; hombres 165 cm | ±5 cm | [CONSENSO] para A Lanzada (ss. I–VII d. C., 10 esqueletos por sexo); [RECONSTRUCCIÓN] para el Hierro | López-Costas 2021: 789. Útil para los modelos de personaje. |
+| Tuberculosis y brucelosis | presentes, como dolencias crónicas; frecuencia por fijar (equilibrio). Brucelosis: contagio desde el ganado. Tuberculosis: entre personas (humana) o desde el ganado (bovina) | — | Dos posibles casos de cada una: [CONSENSO] sobre el hallazgo, con diagnóstico posible, en A Lanzada, ss. IV–VII d. C.; [RECONSTRUCCIÓN] en el Hierro | López-Costas 2021: 789, que deduce más casos agudos que los crónicos visibles en el hueso. En el hueso no se distingue la tuberculosis humana de la bovina sin ADN antiguo (§1.2). |
+| Estatura media adulta | mujeres 157 cm; hombres 165 cm; algo menos en el Hierro | ±5 cm | [CONSENSO] para A Lanzada (ss. I–VII d. C., 10 esqueletos por sexo); [RECONSTRUCCIÓN] para el Hierro | López-Costas 2021: 789. Las de A Lanzada son estaturas medio-altas o altas para la península, y la media sube en época romana, así que en el Hierro podrían ser algo menores. Útil para los modelos de personaje. |
 | Reducción del riesgo de morir por una **herida o fractura** con la habilidad máxima | 30 % | 0–40 % | Equilibrio | Lo que se podía hacer: limpiar, comprimir, vendar, inmovilizar y recolocar huesos; sin antisepsia ni antibióticos (§5). Con habilidad media, la mitad del efecto. |
 | Ídem, **diarrea infantil** | 20 % | 0–25 % | Equilibrio | Dar agua y alimento, cuidados, astringentes (analogía etnobotánica, §3.2). |
 | Ídem, **complicaciones del parto** | 15 % | 0–20 % | Equilibrio | Asistencia experimentada; nada contra una hemorragia grave o un parto obstruido (§5.3). |
@@ -45,7 +45,8 @@
 | Persona enferma sin nadie que la cuide | riesgo mayor que con cuidados familiares básicos | — | Equilibrio sobre base [RECONSTRUCCIÓN] | Agua, comida, abrigo y compañía pesan más que cualquier remedio. |
 | Tiempo para formar a una persona que cura | 5 años junto a una maestra o un maestro | 3–10 | Equilibrio | Aprendizaje con maestro y saberes que pueden perderse (ADR 0008 §4). |
 | Remedios conocidos al empezar | 4–8 de una lista común y 0–2 propios del castro | — | Equilibrio | Medicina variable por castro (ADR 0008 §2 y §5). |
-| Contagio al exponer a un enfermo en el camino (§2.1) | aumenta el riesgo para quienes se acercan | — | Equilibrio | Consecuencia lógica de la costumbre que cuenta Estrabón; la fuente no lo dice. |
+| Contagio al exponer a un enfermo en el camino (§2.1) | aumenta el riesgo para quienes se acercan, solo si la dolencia es contagiosa entre personas (infecciones, diarreas, respiratorias, tuberculosis); nunca con heridas, fracturas, desgaste ni brucelosis | — | Equilibrio | Consecuencia lógica de la costumbre que cuenta Estrabón; la fuente no lo dice. |
+| Baño en aguas termales o en sauna | mejora del bienestar y del ánimo; sin efecto directo en la mortalidad | — | Equilibrio | No hay pruebas de efectos curativos (§4.4 y §6.4). |
 | Sauna en Castrolandín | no por defecto | — | [CONSENSO] sobre la distribución conocida | No se conoce ninguna en la zona central de Galicia entre los dos grupos (García Quintela 2016: 110). Ver §4. |
 | Aguas termales cercanas a Castrolandín | manantiales de Cuntis y de Caldas de Reis | — | Manantiales: dato actual (balnearios de hoy, fuentes divulgativas). Culto en Caldas: [CONSENSO] para época romana. Uso prerromano: [RECONSTRUCCIÓN] | Díez de Velasco 1998: 64 (*Edovius*). Cuntis no figura en su catálogo de lugares con culto termal (índice, p. 178). |
 
@@ -57,7 +58,7 @@ Cruce entre lo que aparece en el registro arqueológico del Noroeste y los usos 
 |---|---|---|---|
 | Roble (*Quercus robur*, carballo) | Bellota constante en castros; carbón dominante en Castrolandín (`caza-pesca-recoleccion-y-fauna.md` §4.1; `../castros/castrolandin.md` §1.4) | Corteza en cocción: contra la diarrea y las hemorragias (Romero Franco et al. 2013: 37) | [RECONSTRUCCIÓN] |
 | Avellano (*Corylus avellana*, avelaira) | Avellana en As Laias; carbón en Castrolandín | Hojas y corteza: contra la diarrea (p. 37) | [RECONSTRUCCIÓN] |
-| Saúco (*Sambucus nigra*, sabugueiro) | Huesos de saúco en Crastoeiro (Seabra et al. 2018, vía `caza-pesca-recoleccion-y-fauna.md` §4.3) | Flores: catarros y lavados de boca; frutos: laxante (p. 37) | [RECONSTRUCCIÓN] |
+| Saúco (*Sambucus*, sabugueiro) | Huesos de *Sambucus* sp., sin especie, en Crastoeiro (Seabra et al. 2018, vía `caza-pesca-recoleccion-y-fauna.md` §4.3). En Galicia crecen *S. nigra* y el yezgo (*S. ebulus*) | *S. nigra*. Flores: catarros y lavados de boca; frutos: laxante (p. 37) | [RECONSTRUCCIÓN] |
 | Malva (*Malva*) | Semillas en Crastoeiro, como mala hierba de los cultivos (ídem, §4.4) | Hojas, en uso externo: llagas de la boca y faringitis (p. 37) | [RECONSTRUCCIÓN] |
 | Rosáceas silvestres: espino albar (*Crataegus*), rosal silvestre (*Rosa*), serbal (*Sorbus aucuparia*) | Carbón de rosáceas (Maloideae) en Castrolandín, sin frutos | Espino, flores: tranquilizante; rosal, frutos: contra la diarrea; serbal, frutos: diurético y laxante (p. 37) | [RECONSTRUCCIÓN] |
 | Fresno (*Fraxinus excelsior*, freixo) | Carbón en Castrolandín | Corteza: catarros (p. 37) | [RECONSTRUCCIÓN] |
@@ -65,10 +66,14 @@ Cruce entre lo que aparece en el registro arqueológico del Noroeste y los usos 
 | Milenrama (*Achillea millefolium*), hipérico (*Hypericum perforatum*, corazonciño), ombligo de Venus (*Umbilicus rupestris*, capelo) | Sin restos comprobados; plantas autóctonas | Las tres, para curar heridas en uso externo; el hipérico, también para regular la menstruación (p. 37) | [RECONSTRUCCIÓN] más débil (sin registro) |
 | Helecho macho (*Dryopteris filix-mas*), polipodio (*Polypodium vulgare*) | Sin restos comprobados | Contra las lombrices (vermífugos) (p. 37) | [RECONSTRUCCIÓN] más débil |
 | Ortiga (*Urtica dioica*) | Sin restos comprobados | Lavados de boca, diarrea (p. 37) | [RECONSTRUCCIÓN] más débil |
-| **Tejo** (*Taxus baccata*, teixo) | Sin restos comprobados en castros | Solo el arilo (la "baya" roja), en jarabe para la tos (p. 37). Plinio lo da por mortal, "sobre todo en Hispania" (§2.4) | Toxicidad: [CONSENSO sobre el texto] de Plinio. Uso curativo: no aplicar |
-| Hierba "casi como el perejil" | Ninguna identificación segura | — | [DEBATIDO]: cicuta, apio sardónico u otra umbelífera (nota del editor de Loeb a Estrabón III 4, 18; §2.3) |
+| **Tejo** (*Taxus baccata*, teixo) | Sin restos comprobados en castros | Solo el arilo (la "baya" roja), en jarabe para la tos (p. 37). Plinio da por mortales sus *bacae*, "sobre todo en Hispania" (§2.4), sin precisar la parte | Toxicidad de hojas y semillas (no del arilo): [CONSENSO] de la toxicología moderna. Lo de Plinio: [CONSENSO sobre el texto]. En el juego, tóxicas las hojas y las semillas; uso curativo: no aplicar |
+| Hierba "casi como el perejil" | Ninguna identificación segura | — | [DEBATIDO]: una umbelífera silvestre (cicuta menor, cicuta mayor o cicuta acuática) o la hierba sarda de Pausanias, probablemente *Ranunculus sceleratus* (apio sardónico), que no es umbelífera (nota del editor de Loeb a Estrabón III 4, 18; §2.3) |
 
-**Excluidas** por ser introducidas o tardías, aunque aparezcan en la etnobotánica gallega: romero, ruda, salvia, perejil, laurel, nogal y maíz (Romero Franco et al. 2013: 36–37, donde se marcan como cultivadas). El castaño sigue fuera hasta verificarlo (`caza-pesca-recoleccion-y-fauna.md` §4.6).
+**Fuera de la tabla**, aunque aparezcan en la etnobotánica gallega (Romero Franco et al. 2013: 36–37 las marca como cultivadas en Triacastela; eso no prueba que sean introducidas):
+- **Romero, ruda, salvia y perejil:** plantas de huerto en Triacastela, sin restos conocidos en castros. Su presencia en el Noroeste prerromano no está comprobada **[SIN VERIFICAR]**.
+- **Laurel y nogal:** su estatus en el Noroeste antes de Roma se discute **[DEBATIDO]**. Para el nogal, `../paleoambiente.md` §2.4 recoge una expansión prerromana en el occidente europeo (Krebs et al. 2022), con su presencia en Galicia antes de Roma sin verificar. El laurel aún no está tratado en la biblia.
+- **Maíz:** americano, llegado en época moderna **[CONSENSO]**.
+- **Castaño:** sigue fuera hasta verificarlo (`caza-pesca-recoleccion-y-fauna.md` §4.6).
 
 ## 1. Qué enfermedades podían tener
 
@@ -80,9 +85,14 @@ Cruce entre lo que aparece en el registro arqueológico del Noroeste y los usos 
 
 ### 1.2 Los datos más cercanos: A Lanzada (época romana y tardoantigua)
 
-- **[CONSENSO para ese yacimiento]** En la necrópolis de A Lanzada no hay grandes diferencias de morfotipo ni de estatura entre las áreas funerarias romana (ss. I–IV) y tardoantigua (ss. IV–VII). La estatura media es de **157 ± 5 cm en mujeres y 165 ± 5 cm en hombres**, con series de 10 esqueletos por sexo (López-Costas 2021: 788–789, que resume López-Costas 2012).
-- **[CONSENSO para ese yacimiento]** En la segunda fase (ss. IV–VII) aparecen marcas compatibles con **dos posibles casos crónicos de tuberculosis y dos de brucelosis**. Como solo dejan huella en el hueso los casos crónicos, la autora deduce que hubo bastantes más casos agudos y que ambas enfermedades estaban extendidas; no observa un aumento respecto a otras poblaciones peninsulares del periodo (López-Costas 2021: 789).
-- **[RECONSTRUCCIÓN]** La brucelosis y la tuberculosis bovina se transmiten desde el ganado, así que encajan con comunidades que convivían con vacas, ovejas y cabras. Esto apoya, para época romana, la mención de las zoonosis que `sociedad-y-demografia.md` §4.4 dejaba **[SIN VERIFICAR]**; su presencia en el Hierro sigue siendo una reconstrucción.
+- **[CONSENSO para ese yacimiento]** En la necrópolis de A Lanzada no hay grandes diferencias de morfotipo ni de estatura entre las áreas funerarias romana (ss. I–IV) y tardoantigua (ss. IV–VII). La estatura media es de **157 ± 5 cm en mujeres y 165 ± 5 cm en hombres**, con series de 10 esqueletos por sexo (López-Costas 2021: 788–789, que resume López-Costas 2012). La autora las considera medio-altas en los hombres y altas en las mujeres frente a otras poblaciones peninsulares, y señala un aumento de la robustez y de la estatura media en época romana y tardoantigua, observado también en Galicia (p. 789). **[RECONSTRUCCIÓN]** En el Hierro las estaturas podrían ser algo menores.
+- **[CONSENSO sobre el hallazgo, con diagnóstico posible]** En la segunda fase (ss. IV–VII) aparecen marcas compatibles con **dos posibles casos crónicos de tuberculosis y otros dos de brucelosis**. La autora habla de contacto con «enfermedades infecciosas bacterianas». Como solo dejan huella en el hueso los casos crónicos, deduce que hubo bastantes más casos agudos. Añade que estas enfermedades estaban también presentes en otras poblaciones peninsulares del periodo y que no parece haber un aumento en la Tardoantigüedad (López-Costas 2021: 789, que cita a Menéndez Bueyes 2013 y 2016).
+- **[CONSENSO para ese yacimiento]** Que no haya casos en la primera fase (romana) no significa que no los hubiera: la autora lo atribuye a que en su excavación no se recogieron los huesos cortos (López-Costas 2021: 789). La ausencia puede deberse a cómo se excavó.
+- **[RECONSTRUCCIÓN]** Hay que distinguir las dos enfermedades:
+  - La **brucelosis** es una zoonosis: se contrae del ganado (vacas, ovejas, cabras), por contacto o por la leche cruda.
+  - La **tuberculosis** puede ser humana (*Mycobacterium tuberculosis*), que se contagia de persona a persona por el aire, o bovina, que viene del ganado. En el hueso no se distinguen sin análisis de ADN antiguo, y López-Costas no precisa cuál era.
+
+  Esto apoya, para la Antigüedad tardía (ss. IV–VII), la mención de las zoonosis que `sociedad-y-demografia.md` §4.4 dejaba **[SIN VERIFICAR]**; su presencia en el Hierro sigue siendo una reconstrucción.
 
 ### 1.3 Lista de dolencias para el juego
 
@@ -90,7 +100,7 @@ Amplía `sociedad-y-demografia.md` §4.4, sin repetirlo. Todo es **[RECONSTRUCCI
 
 - **Diarreas y parásitos intestinales**, sobre todo en niños pequeños al dejar el pecho, con agua sin tratar y animales dentro o junto a las casas. En la etnobotánica gallega actual, lo más tratado con plantas son las dolencias digestivas, las respiratorias y los golpes (Romero Franco et al. 2013: 35) **[CONSENSO]** para esa comunidad actual.
 - **Infecciones respiratorias**, agravadas por el humo de casas sin chimenea y el frío húmedo del invierno atlántico.
-- **Zoonosis**: brucelosis y tuberculosis (ver §1.2).
+- **Brucelosis** (zoonosis, desde el ganado) y **tuberculosis** (humana, contagiosa entre personas, o bovina): ver §1.2.
 - **Anemia y retraso del crecimiento** en años de hambre; el final de la primavera es el momento crítico (`economia-dieta-y-calendario.md` §4).
 - **Dientes**: caries, desgaste por la molienda en piedra y abscesos.
 - **Articulaciones y espalda**: artrosis por el trabajo del campo, la molienda y la cantería.
@@ -114,28 +124,29 @@ Amplía `sociedad-y-demografia.md` §4.4, sin repetirlo. Todo es **[RECONSTRUCCI
 
 - **[CONSENSO sobre el texto]** "Some of the peoples that dwell next to the Durius River live, it is said, after the manner of the Laconians": usan dos veces al día salas para ungirse, toman "baths in vapours that rise from heated stones", se bañan en agua fría y comen una sola vez al día, de forma limpia y sencilla (Loeb, III 3, 6). La nota del editor rechaza la lectura "un solo tipo de comida".
 - **[DEBATIDO]** Habla de pueblos junto al Duero, en un pasaje dedicado a los **lusitanos**, y lo presenta como algo que "se dice". Es el texto que Almagro-Gorbea y Moltó (1992) relacionaron con las saunas castreñas (ver §4).
-- **[DEBATIDO]** Justino (44, 2, 6) afirma de los hispanos en general: *Aqua calida lavari post secundum Punicum bellum a Romanis didicere*, es decir, que aprendieron de los romanos a bañarse con agua caliente después de la segunda guerra púnica. Díez de Velasco (1998: 50–51) señala que se refiere al baño con agua calentada artificialmente, no a las aguas termales naturales. Las dos noticias, la de Estrabón y la de Justino, no tienen por qué contradecirse: una habla de vapor y la otra de agua caliente, y ambas generalizan.
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Justino (44, 2, 6) afirma de los hispanos en general: *Aqua calida lavari post secundum Punicum bellum a Romanis didicere*, es decir, que aprendieron de los romanos a bañarse con agua caliente después de la segunda guerra púnica. Díez de Velasco (1998: 50–51) señala que se refiere al baño con agua calentada artificialmente, no a las aguas termales naturales. Las dos noticias, la de Estrabón y la de Justino, no tienen por qué contradecirse: una habla de vapor y la otra de agua caliente, y ambas generalizan.
 
 ### 2.3 Higiene, partos y venenos (Estrabón III 3, 7 y III 4, 16–18)
 
 - **[CONSENSO sobre el texto]** Los montañeses "lead a simple life, are water-drinkers, sleep on the ground" (III 3, 7). Dormir en el suelo lo comparten, dice, íberos y celtas (III 4, 16).
-- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Se dice que los cántabros y sus vecinos "bathe with urine which they have aged in cisterns, and wash their teeth with it, both they and their wives" (III 4, 16). Catulo se burla del celtíbero Egnacio con lo mismo (poemas 37 y 39: *dens Hibera defricatus urina*). Es un tópico de la barbarie hispana en Roma; no debe usarse en el juego salvo en el códice, como afirmación romana.
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Se dice que los cántabros y sus vecinos "bathe with urine which they have aged in cisterns, and wash their teeth with it, both they and their wives" (III 4, 16). Catulo se burla del celtíbero Egnacio con lo mismo (37, 20: *dens Hibera defricatus urina*; el poema 39 vuelve sobre el tema con otras palabras). Es un tópico de la barbarie hispana en Roma; no debe usarse en el juego salvo en el códice, como afirmación romana.
 - **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Las mujeres de Iberia, mientras trabajan en el campo, se apartan a un arroyo, dan a luz, bañan al niño y lo envuelven; y luego acuestan al marido en su lugar y lo atienden (la **covada**). Estrabón añade que son rasgos compartidos con celtas, tracios y escitas (III 4, 17). Esa lista de pueblos delata el tópico etnográfico. Ver `sociedad-y-demografia.md` §3.1.
-- **[CONSENSO sobre el texto]** Es costumbre ibérica tener a mano un veneno sacado de una hierba "nearly like parsley and painless", para cualquier desgracia (III 4, 18). La nota del editor de Loeb la identifica, con dudas, con una umbelífera silvestre (cicuta menor, cicuta mayor o cicuta acuática; la cicuta mayor, "more likely") o con la hierba sarda de Pausanias, probablemente *Ranunculus sceleratus*. La identificación es **[DEBATIDO]**.
+- **[CONSENSO sobre el texto]** Es costumbre ibérica tener a mano un veneno sacado de una hierba "nearly like parsley and painless", para cualquier desgracia (III 4, 18). La nota del editor de Loeb la identifica, con dudas, con una umbelífera silvestre (cicuta menor, cicuta mayor o cicuta acuática; la cicuta mayor, "more likely") o con la hierba sarda de Pausanias, probablemente *Ranunculus sceleratus* (apio sardónico, que no es umbelífera). La identificación es **[DEBATIDO]**.
 - **[RECONSTRUCCIÓN]** Estos pasajes muestran que, para los romanos, los pueblos del norte **conocían las plantas tóxicas**. Quien sabe curar con plantas sabe también cuáles matan.
 
 ### 2.4 El tejo
 
 - **[CONSENSO sobre el texto]** Floro (II 33, 50) cuenta que los sitiados del monte Medulio se dieron muerte "por el fuego, el hierro y el veneno" que allí se saca del tejo. Las ediciones difieren en la letra: el latín de LacusCurtius lee *venenoque, quod ibi volgo taxo exprimitur* (con nota: *taxo* es corrección del editor sobre *taxeo* del manuscrito) y un foso de *decem et octo milium*; The Latin Library lee *quod ibi ex arboribus taxeis exprimitur* y *quindecim milium*. La lectura del tejo es segura en ambas; la cifra del foso, no (ver «Lagunas»).
 - **[CONSENSO sobre el texto]** Orosio (VI 21, 7–8), que sitúa el Medulio junto al Miño, solo dice que casi todos se mataron *igne ferro ac ueneno*, sin nombrar el tejo.
-- **[CONSENSO sobre el texto]** Silio Itálico (*Punica* III 326–331, numeración aproximada) dice de los cántabros que, al llegar la vejez, se adelantan a los años sin guerra *saxo*, con una peña. **No hemos encontrado el tejo en el libro III**; no se ha revisado el resto del poema. La atribución a Silio de un suicidio con tejo queda, por ahora, sin base.
-- **[CONSENSO sobre el texto]** Plinio (XVI 50) dice que las bayas del tejo tienen un veneno mortal, *in Hispania praecipue*, y que en la Galia se comprobó que vasijas de viaje hechas con su madera envenenaban el vino; y (XVI 51) que hay quien deriva de *taxus* el nombre de los venenos de flecha, *toxica*. César (VI 31, 5) cuenta que Catuvolco, rey de los eburones de la Galia, se envenenó con tejo, *cuius magna in Gallia Germaniaque copia est*.
+- **[CONSENSO sobre el texto]** Silio Itálico (*Punica* III 328–329) dice de los cántabros que, al llegar la vejez, se adelantan a los años sin guerra *saxo*, con una peña. **No hemos encontrado el tejo en el libro III**; no se ha revisado el resto del poema ni el aparato crítico de las ediciones (falta cotejarlo).
+- **[CONSENSO sobre el texto]** Plinio (XVI 50) dice que las bayas (*bacae*) del tejo tienen un veneno mortal, *in Hispania praecipue*, y que en la Galia se comprobó que vasijas de viaje hechas con su madera envenenaban el vino; y (XVI 51) que hay quien deriva de *taxus* el nombre de los venenos de flecha, *toxica*. César (VI 31, 5) cuenta que Catuvolco, rey de los eburones de la Galia, se envenenó con tejo, *cuius magna in Gallia Germaniaque copia est*.
+- **[CONSENSO]** Según la toxicología moderna, en el tejo es tóxica toda la planta, por sus alcaloides (taxinas), salvo el arilo rojo carnoso que rodea la semilla; lo que suele causar intoxicaciones son las hojas y las semillas (síntesis consultada: artículo "Taxus baccata" de la Wikipedia en inglés, que remite a Garland y Barr 1998 y a TOXBASE; fuentes primarias no leídas). Las "bayas" de Plinio, por tanto, son una indicación imprecisa: el peligro está en la semilla que contienen.
 - **[DEBATIDO]** Los suicidios colectivos ante la derrota son un tópico de la historiografía romana de la conquista (`../fuentes-clasicas.md`, criterios; `../05-conquista-romana.md`). Lo que sí sale de estos textos es que los romanos asociaban el tejo con el veneno en Hispania y el norte.
-- **[RECONSTRUCCIÓN] Para el juego:** el tejo existe como **planta peligrosa** que la persona que cura conoce y enseña a evitar. Los suicidios del Medulio se cuentan en el códice como relato romano, sin mostrarse.
+- **[RECONSTRUCCIÓN] Para el juego:** el tejo existe como **planta peligrosa** (hojas y semillas) que la persona que cura conoce y enseña a evitar. Los suicidios del Medulio se cuentan en el códice como relato romano, sin mostrarse.
 
 ### 2.5 Hierbas hispanas en Plinio (XXV 84–85)
 
-- **[CONSENSO sobre el texto]** Los **vetones** de Hispania descubrieron la *vettonica*, "la más alabada de todas las hierbas" según Plinio, que se seca, se muele y se toma en vino o vinagre para el estómago y la vista; la casa donde crecía se tenía por protegida de todo mal (XXV 84). Plinio la da también contra mordeduras y escorpiones, como antídoto y para la inflamación de los ojos (XXV 101, 122, 125, 127 y 145).
+- **[CONSENSO sobre el texto]** Los **vetones** de Hispania descubrieron la *vettonica*, "la más alabada de todas las hierbas" según Plinio. Con ella se hacen vino y vinagre (*fit vinum ex ea et acetum*), buenos para el estómago y la vista, y sus hojas se secan y se muelen para muchos usos (*folia siccantur in farinam plurimos ad usus*); la casa donde crecía se tenía por protegida de todo mal (XXV 84). Plinio la da también contra mordeduras y escorpiones, como antídoto y para la inflamación de los ojos (XXV 101, 122, 125, 127 y 145).
 - **[CONSENSO sobre el texto]** *In eadem Hispania inventa est Cantabrica per divi Augusti tempora a Cantabris reperta*: los **cántabros** descubrieron en tiempos de Augusto la *cantabrica*, de tallo de junco de un pie, con florecillas alargadas como cestillos y semilla muy menuda (XXV 85). Plinio la da contra la mordedura de serpiente (XXV 101).
 - **[CONSENSO sobre el texto]** *nec alias defuere Hispaniae herbis exquirendis*: los hispanos tampoco han dejado de buscar hierbas, y aún hoy, en los banquetes alegres, creen que una bebida de **cien hierbas** con vino de miel es *saluberrimam suavissimamque*, aunque nadie sabe ya qué hierbas son (XXV 85).
 - **[DEBATIDO]** La identificación de estas plantas con especies actuales (la *vettonica* con la betónica, por ejemplo) no se ha comprobado en esta sesión. Los vetones viven en el oeste de la Meseta y los cántabros al este de los astures: ninguno es galaico.
@@ -143,7 +154,7 @@ Amplía `sociedad-y-demografia.md` §4.4, sin repetirlo. Todo es **[RECONSTRUCCI
 
 ### 2.6 Adivinación y sacrificio: ¿relación con la salud?
 
-- **[CONSENSO sobre el texto]** Estrabón (III 3, 6) atribuye a los **lusitanos** la adivinación por las entrañas, también humanas, a cargo de un adivino; y (III 3, 7) a los montañeses el sacrificio a "Ares" de machos cabríos, prisioneros y caballos. Silio Itálico (III 344–348) dice que la "rica Callaecia" envió jóvenes expertos en adivinar por las entrañas, el vuelo de las aves y las llamas. Ver `guerra-creencias-y-comercio.md` §3.1.
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 6) atribuye a los **lusitanos** la adivinación por las entrañas, también humanas, a cargo de un adivino; y (III 3, 7) a los montañeses el sacrificio a "Ares" de machos cabríos, prisioneros y caballos. Silio Itálico (III 344–345) dice que la "rica Callaecia" envió jóvenes expertos en adivinar por las entrañas, el vuelo de las aves y las llamas. Ver `guerra-creencias-y-comercio.md` §3.1.
 - **[CONSENSO]** Ninguno de estos textos relaciona la adivinación o el sacrificio con la **curación**. En Silio, quien adivina es la juventud guerrera, no un sacerdote.
 - **[CONSENSO sobre el texto], solo para la Galia:**
   - César (VI 16, 2) dice que entre los galos *qui sunt adfecti gravioribus morbis* ofrecen o prometen sacrificios humanos, con los druidas como ministros.
@@ -174,7 +185,7 @@ Amplía `sociedad-y-demografia.md` §4.4, sin repetirlo. Todo es **[RECONSTRUCCI
 
 ### 3.3 Un molino en una sauna
 
-- **[CONSENSO sobre el hallazgo]** En el atrio de la sauna de **Castelón de Castañoso** (A Fonsagrada, Lugo) apareció *in situ* un molino de mano de tamaño menor del usual (García Quintela 2016: 112 y 119, fig. 11).
+- **[CONSENSO sobre el hallazgo]** En el atrio de la sauna de **Castelón de Castañoso** (A Fonsagrada, Lugo) apareció *in situ* un molino de mano de tamaño menor del usual (García Quintela 2016: 119, fig. 11).
 - **[DEBATIDO]** García Quintela propone que serviría para preparar sustancias que complementaran el baño de vapor "con efectos sensoriales o salutíferos", como los usos medicinales conocidos en las saunas mayas (p. 119, que cita a Groark 1997). Es una hipótesis, no una prueba.
 
 ## 4. Baños y saunas: higiene, salud o rito
@@ -199,7 +210,7 @@ El edificio (atrio, cámara, horno y *pedra formosa*) está descrito en `arquite
 - **[DEBATIDO] Iniciación de jóvenes guerreros.** Almagro-Gorbea y Moltó (1992) y Almagro-Gorbea y Álvarez Sanchís (1993) leen las saunas como lugares de ceremonias, quizá ordálicas, de **iniciación de jóvenes guerreros**, apoyándose en el modo de vida "laconio" de Estrabón III 3, 6 (resumido por Díez de Velasco 1998: 143 y por García Quintela 2016: 120). Para García Quintela, esa propuesta no explica la materialidad del edificio y supondría un uso muy restringido (p. 120).
 - **[DEBATIDO] Santuarios comunales.** Villa Valdés (2012) habla de "santuarios urbanos", inspirados en el uso de las saunas finesas y rusas, donde cualquier momento es bueno para un baño de vapor: un uso **generalizado** (García Quintela 2016: 120).
 - **[DEBATIDO] Protección y purificación.** Prociuk (2019) defiende una función simbólica de purificación y protección de la comunidad (resumido en `arquitectura-y-yacimientos.md` §7; no releído en esta sesión).
-- **[DEBATIDO] Metáfora del útero y reintegración del guerrero.** García Quintela (2016) propone que la sala de vapor, de la que se sale arrastrándose por la estrecha abertura de la *pedra formosa*, empapado de vapor, sudor y agua, sería una **metáfora en piedra del útero y del parto** (p. 121). Por su lugar junto a las puertas o en la periferia de los castros, la relaciona con el **regreso del guerrero** a la comunidad tras la campaña: un uso "no tan esporádico como una ceremonia de iniciación" ni "tan cotidiano como para usarse con cualquier motivo" (p. 126).
+- **[DEBATIDO] Metáfora del útero y reintegración del guerrero.** García Quintela (2016: 121) desarrolla la idea de la "sauna-útero", «sugerida por Villa (2012: 96)»: la sala de vapor, de la que se sale arrastrándose por la estrecha abertura de la *pedra formosa*, empapado de vapor, sudor y agua, sería una **metáfora en piedra del útero y del parto**. Por su lugar junto a las puertas o en la periferia de los castros, la relaciona con el **regreso del guerrero** a la comunidad tras la campaña: un uso "no tan esporádico como una ceremonia de iniciación" ni "tan cotidiano como para usarse con cualquier motivo" (p. 126).
 - **[DEBATIDO] Contra el uso termal.** Según extractos del buscador **[SIN VERIFICAR]**, S. Ríos González (2000) objetó que en algunos edificios el horno es demasiado grande y el espacio demasiado pequeño para un uso termal (citado por X.-L. Armada Pita). Sus trabajos posteriores sobre el "termalismo castreño" prerromano (*Nailos* 4, 2017) no se han podido leer.
 - **[SIN VERIFICAR]** F. Matos da Silva (2017) los consideraría los primeros balnearios termales de la península, precursores de las termas romanas, con posible función ritual (visto solo en el buscador).
 
@@ -207,7 +218,7 @@ El edificio (atrio, cámara, horno y *pedra formosa*) está descrito en `arquite
 
 - **[CONSENSO]** Ninguna prueba arqueológica demuestra un uso **terapéutico** de las saunas castreñas.
 - **[DEBATIDO]** García Quintela advierte contra el vocabulario del "culto al agua": el uso higiénico o lustral del agua en los ritos es un medio para dirigirse a los dioses, no un fin (2016: 119, siguiendo a Scheid 1992). Al mismo tiempo recuerda que en Rusia la importancia simbólica de la sauna convive con nacimientos, funerales, bodas y "usos salutíferos e higiénicos" (p. 119).
-- **[CONSENSO sobre el hallazgo] / [DEBATIDO sobre su sentido]** En Briteiros, una inscripción rupestre (*CIL* II 5594) a la entrada del monumento con *pedra formosa* nombra a un *Medamus Camali*, quizá el mismo, o un homónimo, que dedicó un ara a *Bormanicus* en el balneario de Caldas de Vizela, muy cerca. Díez de Velasco la relaciona funcionalmente con el monumento y la usa para conectar saunas y culto termal (1998: 53–54 y 143), aunque reconoce que la datación de los epígrafes del Noroeste impide afirmar que fueran contemporáneos.
+- **[CONSENSO sobre el hallazgo] / [DEBATIDO sobre su sentido]** En Briteiros, una inscripción (*CIL* II 5594), hallada en 1879 y que, según Díez de Velasco (1998: 54), «parece que originalmente estaba grabada en la roca frente a la *pedra fermosa*», nombra a un *Medamus Camali*, quizá el mismo, o un homónimo, que dedicó un ara a *Bormanicus* en el balneario de Caldas de Vizela, muy cerca. Díez de Velasco la relaciona funcionalmente con el monumento y la usa para conectar saunas y culto termal (1998: 53–54 y 143), aunque reconoce que la datación de los epígrafes del Noroeste impide afirmar que fueran contemporáneos.
 - **[RECONSTRUCCIÓN]** Lo más prudente para el juego: un baño de vapor seguido de agua fría (Estrabón III 3, 6) tendría efectos de **limpieza y bienestar**, y un sentido ritual de purificación que la comunidad viviría como protector. No debe tener efectos curativos fuertes.
 
 ## 5. Heridas, fracturas, cirugía y partos
@@ -244,9 +255,9 @@ El edificio (atrio, cámara, horno y *pedra formosa*) está descrito en `arquite
 ### 6.2 Especialistas religiosos: el debate
 
 - **[DEBATIDO]** Crespo Ortiz de Zárate (1997: 17) sostiene que las comunidades "celtas" de la península tenían "expertos religiosos o sacerdotes" encargados del culto "que no poseían carácter druídico", ligados a cultos de grupo o de familia, que llama "religiones privadas" (pp. 19–20). Reconoce que las referencias a esos "ministros del culto" son aún más escasas que las de los dioses (p. 21).
-- **[DEBATIDO] Lectura crítica (valoración del estudio):** Crespo razona desde un esquema evolucionista (sociedades "poco evolucionadas", una gradación del "chamán" al sacerdote, pp. 19–20) que hoy se discute, y su argumento es más teórico que documental. Es un ejemplo de cómo la palabra "chamán" ha entrado en la historiografía española sin base en las fuentes del Noroeste.
-- **[CONSENSO sobre el texto]** Las únicas figuras rituales que nombran las fuentes son el **adivino** de los lusitanos (Estrabón III 3, 6) y la **juventud** galaica experta en adivinación (Silio III 344–346). Ninguna cura.
-- **[DEBATIDO]** Sobre los especialistas en Lusitania, García Quintela (1991) solo considera el testimonio de Estrabón (según un extracto del buscador **[SIN VERIFICAR]**).
+- **[DEBATIDO] Lectura crítica (valoración del estudio):** Crespo razona desde un esquema evolucionista (sociedades "poco evolucionadas", una gradación del "chamán" al sacerdote, pp. 19–20) que hoy se discute, y su argumento es más teórico que documental.
+- **[CONSENSO sobre el texto]** Las únicas figuras rituales que nombran las fuentes son el **adivino** de los lusitanos (Estrabón III 3, 6) y la **juventud** galaica experta en adivinación (Silio III 344–345). Ninguna cura.
+- **[SIN VERIFICAR]** Sobre los especialistas en Lusitania, García Quintela (1991) solo consideraría el testimonio de Estrabón (según un extracto del buscador).
 
 ### 6.3 Lo más verosímil
 
@@ -304,17 +315,16 @@ Lo que sigue son **propuestas**: todo lo que el jugador notaría debe consultars
 5. **Medicina variable por castro** (ADR 0008 §2): la mortalidad de cada castro depende de:
    - la habilidad de quien cura y del repertorio del castro;
    - las plantas que ofrecen la zona y la época (costa o interior, granito o pizarra, altitud);
-   - el acceso a aguas termales, como en la comarca de Cuntis;
    - la alimentación y los conflictos.
 
-   La media de muchas partidas debe seguir dando la e0 de la biblia (22–30 años), contando las crisis una sola vez.
-6. **"Consulta en el camino"** (Estrabón III 3, 7): mecánica con base en una fuente. Llevar a un enfermo a un camino o a un lugar de paso le da el consejo de quienes superaron la misma dolencia (bonificación si alguien la ha pasado), a cambio de **riesgo de contagio**. En el códice, como costumbre que cuenta Estrabón, con la duda sobre si es un tópico.
+   La media de muchas partidas debe seguir dando la e0 de la biblia (22–30 años), contando las crisis una sola vez. Las **aguas termales**, como las de la comarca de Cuntis, no entran en esta lista: no hay pruebas de que curaran, así que solo mejoran el bienestar y el ánimo (punto 7), como valor de **equilibrio**.
+6. **"Consulta en el camino"** (Estrabón III 3, 7): mecánica con base en una fuente. Llevar a un enfermo a un camino o a un lugar de paso le da el consejo de quienes superaron la misma dolencia (bonificación si alguien la ha pasado). Si la dolencia se contagia entre personas (infecciones, diarreas, respiratorias, tuberculosis), tiene además **riesgo de contagio** para quienes se acercan; con heridas, fracturas, desgaste o brucelosis no lo hay. En el códice, como costumbre que cuenta Estrabón, con la duda sobre si es un tópico.
 7. **Lo sagrado, sin diseñar aún la mitología:**
    - ofrendas en fuentes y manantiales;
    - baños de purificación;
    - gestos y palabras al curar.
 
-   Sus efectos, sobre el **ánimo** y la confianza de las personas (sistema de emociones), no sobre la biología. La sauna, solo en las zonas y fases con base (grupo cantábrico del norte y Duero–Miño del sur, Hierro II y fase final), como edificio comunal de función discutida.
+   Sus efectos, sobre el **ánimo**, el bienestar y la confianza de las personas (sistema de emociones), no sobre la biología; lo mismo vale para los baños en aguas termales (valor de equilibrio). La sauna, solo en las zonas y fases con base (grupo cantábrico del norte y Duero–Miño del sur, Hierro II y fase final), como edificio comunal de función discutida.
 8. **Venenos y muerte:** los suicidios del Medulio y el veneno ibérico de Estrabón, solo en el códice, como relatos romanos y sin escenas (`CLAUDE.md`, contenido).
 9. **Entradas del códice propuestas:**
    - "¿Había médicos en los castros?": no lo sabemos; Estrabón y su tópico; saber repartido;
@@ -347,11 +357,12 @@ Lo que sigue son **propuestas**: todo lo que el jugador notaría debe consultars
 - **Especialistas religiosos:** leer Marco Simón (2005, *e-Keltoi* 6): https://dc.uwm.edu/ekeltoi/vol6/iss1/6 ; García Quintela (1991) y Sopeña (1995), citados por Díez de Velasco (1998: 123).
 - **Etnografía gallega:** Lis Quibén (1949), *La medicina popular en Galicia*, y Freire (2006), *Menciñeiros, saludadores e compoñedores*, solo citados; trabajos etnobotánicos de Blanco (1996), Blanco et al. (1999, O Courel), Latorre (2008) y Anllo (2011), sin leer.
 - **Trepanaciones peninsulares** (Camino del Molino, El Pendón): solo vistas en el buscador; el PDF de Digital.CSIC queda bloqueado por el sistema anti-robots.
-- **Avisos para otros documentos de la biblia** (detectados en esta sesión; no se han corregido):
+- **Avisos para otros documentos de la biblia** (detectados en esta sesión; salvo el de Orosio, no se han corregido):
   - `../fuentes-clasicas.md` y `../05-conquista-romana.md`: el foso del Medulio en Floro mide 18 millas en el latín de LacusCurtius (*decem et octo milium*, II 33, 50), pero 15 en el de The Latin Library (*quindecim milium*). La diferencia entre Floro y Orosio depende de la edición.
   - `../fuentes-clasicas.md`, Justino: el monte sagrado de los galaicos que no se puede herir con el hierro (44, 3, 6: *In huius gentis finibus sacer mons est, quem ferro violari nefas habetur*) ya está comprobado en The Latin Library; el mismo párrafo dice que el oro que dejan al descubierto los rayos se recoge como regalo de los dioses.
-  - `sociedad-y-demografia.md` §4.4: la tuberculosis y la brucelosis están documentadas en Galicia en época tardoantigua (López-Costas 2021: 789); y Estrabón III 3, 7 dice "egipcios" o "asirios" según la edición (§2.1).
-  - La atribución a Silio Itálico de un suicidio con tejo no se sostiene con el libro III.
+  - `sociedad-y-demografia.md` §4.4: hay dos posibles casos de tuberculosis y dos de brucelosis en Galicia en la Antigüedad tardía (López-Costas 2021: 789). La brucelosis es una zoonosis; la tuberculosis puede ser humana (contagio entre personas) o bovina. Y Estrabón III 3, 7 dice "egipcios" o "asirios" según la edición (§2.1).
+  - Orosio VI 21, 7–8 ya está cotejado en The Latin Library: el Medulio está junto al *Minio*, el foso mide 15 millas (*per quindecim milia passuum*) y los sitiados mueren *seruitutis timore* e *igne ferro ac ueneno*, sin nombrar el tejo. Ya se ha anotado en `../fuentes-clasicas.md` (Orosio, VI.21) y en `../05-conquista-romana.md` (tabla de parámetros y §6.3).
+  - Silio Itálico: ningún documento de la biblia le atribuye un suicidio con tejo. En el libro III, los cántabros viejos se dan muerte *saxo* (III 328–329), y el tejo no aparece; falta cotejar el resto del poema y el aparato crítico.
 
 ## Fuentes
 
@@ -359,7 +370,7 @@ Lo que sigue son **propuestas**: todo lo que el jugador notaría debe consultars
 - Estrabón, *Geografía* III 3, 6–7; III 4, 16–18; XVI 1, 20. Trad. inglesa de H. L. Jones (Loeb), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html , https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3D*.html y https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16A*.html . Texto griego de III 3, 7 en Perseus: https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0197:book=3:chapter=3:section=7
 - Floro, *Epítome* II 33, 50. Latín en LacusCurtius: https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Florus/Epitome/2I*.html ; y en The Latin Library: https://www.thelatinlibrary.com/florus2.html
 - Orosio, *Historias contra los paganos* VI 21, 7–8: https://www.thelatinlibrary.com/orosius/orosius6.shtml
-- Silio Itálico, *Punica* III 326–331 y 344–348: https://www.thelatinlibrary.com/silius/silius3.shtml
+- Silio Itálico, *Punica* III 328–329 y 344–345: https://www.thelatinlibrary.com/silius/silius3.shtml
 - Plinio el Viejo, *Historia natural* XVI 50–51 y 249–251; XXV 84–85, 101, 122, 125, 127 y 145; XXX 13. Latín en LacusCurtius: https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Pliny_the_Elder/16*.html , https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Pliny_the_Elder/25*.html y https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Pliny_the_Elder/30*.html
 - César, *Guerra de las Galias* VI 13, 4; 13, 11; 16, 2; 31, 5: https://www.thelatinlibrary.com/caesar/gall6.shtml
 - Justino, *Epítome de Pompeyo Trogo* 44, 2, 6 y 44, 3, 2–7: https://www.thelatinlibrary.com/justin/44.html
@@ -380,6 +391,7 @@ Lo que sigue son **propuestas**: todo lo que el jugador notaría debe consultars
 - Fernández Vega, P. A. et al. (2014). "La sauna de la Segunda Edad del Hierro del oppidum de Monte Ornedo (Cantabria, España)". *Munibe Antropologia-Arkeologia* 65: 177–195 (ídem, p. 128).
 - Groark, K. P. (1997). "To Warm the Blood, to Warm the Flesh: The Role of the Steambath in Highland Maya (Tzeltal-Tzotzil) Ethnomedicine". *Journal of Latin American Lore* 20(1): 3–96 (ídem).
 - López-Costas, O. (2012). Tesis doctoral, Universidad de Granada (citada en López-Costas 2021) [título SIN VERIFICAR].
+- Menéndez Bueyes (2013 y 2016), citado por López-Costas (2021: 789, n. 91) sobre la tuberculosis y la brucelosis en la península tardoantigua [referencias completas SIN VERIFICAR].
 - Lis Quibén, V. (1949). *La medicina popular en Galicia*. Pontevedra (citada en Leirós Vilas 2025).
 - Quintía Pereira (2023) y Lisón Tolosana (2004, 2014), citados en Leirós Vilas (2025) [referencias completas SIN VERIFICAR].
 - Scheid, J. (1992). "Épigraphie et sanctuaires guérisseurs en Gaule". *Mélanges de l'École française de Rome. Antiquité* 104(1): 25–40 (según García Quintela 2016: 129).
