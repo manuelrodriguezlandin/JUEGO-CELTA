@@ -32,7 +32,7 @@ Base documental del juego sobre la Galicia prehistórica y protohistórica, del 
 | [`01-neolitico.md`](01-neolitico.md) | Neolítico (c. V–IV milenio a. C.): primeras comunidades productoras y megalitismo | Fase 0 |
 | [`02-calcolitico.md`](02-calcolitico.md) | Calcolítico: primera metalurgia, campaniforme, petroglifos | Fase 0 |
 | [`03-bronce.md`](03-bronce.md) | Bronce Inicial, Medio y Final atlántico | Fase 0 |
-| [`04-hierro-castreno/`](04-hierro-castreno/) | Edad del Hierro y cultura castreña (sociedad y demografía; economía, dieta y calendario; arquitectura y yacimientos; guerra, creencias y comercio; caza, pesca, recolección y fauna; salud, medicina y curación) | Fase 0–1 |
+| [`04-hierro-castreno/`](04-hierro-castreno/) | Edad del Hierro y cultura castreña (sociedad y demografía; economía, dieta y calendario; arquitectura y yacimientos; guerra, creencias y comercio; caza, pesca, recolección y fauna; salud, medicina y curación; oficios y artesanía) | Fase 0–1 |
 | [`05-conquista-romana.md`](05-conquista-romana.md) | De Bruto a la organización augustea; ficha para el director de eventos | Fase 0 |
 | [`fuentes-clasicas.md`](fuentes-clasicas.md) | Guía crítica de los autores grecolatinos | Fase 0 |
 | [`pueblos-y-onomastica.md`](pueblos-y-onomastica.md) | Etnónimos, *castella*, nombres de persona y de lugar | Fase 0 |
