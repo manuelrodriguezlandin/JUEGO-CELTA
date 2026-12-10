@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Maqueta de Castrolandín</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c9d6df; font-family: "Segoe UI", system-ui, sans-serif; }
+  canvas { display: block; }
+  .hud { position: absolute; color: #f4efe4; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+  .bar { top: 0; left: 0; right: 0; padding: 10px 18px; display: flex; gap: 28px; align-items: baseline;
+         background: linear-gradient(rgba(30,24,18,.78), rgba(30,24,18,0)); font-size: 15px; }
+  .bar b { font-size: 17px; letter-spacing: .02em; }
+  .card { right: 18px; bottom: 18px; width: 290px; padding: 12px 14px; background: rgba(32,26,20,.82);
+          border: 1px solid rgba(220,200,160,.35); border-radius: 6px; font-size: 13.5px; line-height: 1.45; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; color: #f0d9a8; }
+  .card .k { color: #cbbd9f; }
+  .stamp { left: 18px; bottom: 16px; font-size: 12.5px; max-width: 520px; color: #fff; opacity: .92; }
+  .title { left: 18px; top: 46px; font-size: 22px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<script type="importmap">{ "imports": { "three": "./three.module.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+
+// ----------------------------------------------------------------- inputs
+const params = new URLSearchParams(location.search);
+const VIEW = params.get("vista") || "llegada";      // llegada | decadas | persona
+const W = 1600, H = 900;
+const hm = await (await fetch("heightmap.json")).json();
+const people = await (await fetch(VIEW === "llegada" ? "gente_llegada.json" : "gente_decadas.json")).json();
+const settled = VIEW !== "llegada";
+
+// Deterministic randomness so the same view always renders the same.
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rand = rng(300);
+function noise2(x, z) {  // cheap smooth value noise
+  const s = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  return (s(xi, zi) * (1 - u) + s(xi + 1, zi) * u) * (1 - v) + (s(xi, zi + 1) * (1 - u) + s(xi + 1, zi + 1) * u) * v;
+}
+const fbm = (x, z) => noise2(x, z) * 0.55 + noise2(x * 2.1, z * 2.1) * 0.3 + noise2(x * 4.3, z * 4.3) * 0.15;
+
+// ----------------------------------------------------------------- terrain
+const N = hm.cells, SIZE = hm.size_m, STEP = SIZE / (N - 1);
+const base = hm.heights[(N - 1) / 2][(N - 1) / 2];
+// Enclosure: oval platform, long axis north-south (z), on the shoulder of the slope.
+const RX = 28, RZ = 38;
+const PLAT = base + 2.0;
+function rawHeight(x, z) {   // metres above the castro point, bilinear on the grid
+  const gx = (x + SIZE / 2) / STEP, gz = (z + SIZE / 2) / STEP;
+  const i = Math.max(0, Math.min(N - 2, Math.floor(gx))), j = Math.max(0, Math.min(N - 2, Math.floor(gz)));
+  const fx = Math.min(1, Math.max(0, gx - i)), fz = Math.min(1, Math.max(0, gz - j));
+  const h = hm.heights;
+  return (h[j][i] * (1 - fx) + h[j][i + 1] * fx) * (1 - fz) + (h[j + 1][i] * (1 - fx) + h[j + 1][i + 1] * fx) * fz;
+}
+const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+function ovalQ(x, z) { return Math.hypot(x / RX, z / RZ); }
+function height(x, z) {
+  let h = rawHeight(x, z);
+  const q = ovalQ(x, z);
+  const blend = 1 - smooth((q - 1.0) / 0.9);       // levelled platform and its edge
+  h = h * (1 - blend) + PLAT * blend;
+  if (settled) {
+    // Earth parapet just outside the platform and a ditch beyond it, in metres
+    // from the platform edge [RECONSTRUCCIÓN; ditch like Punta dos Prados: 5 m wide, 2 m deep].
+    const e = (q - 1) * (RX + RZ) / 2;
+    const bank = Math.max(0, 1 - Math.abs(e - 5) / 5);
+    const ditch = Math.max(0, 1 - Math.abs(e - 15.5) / 3);
+    h += 3.5 * smooth(bank) - 2.2 * smooth(ditch);
+  }
+  return h + (fbm(x * 0.05, z * 0.05) - 0.5) * 0.8 - base;
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+{
+  const c = document.createElement("canvas"); c.width = 2; c.height = 256;
+  const g = c.getContext("2d"), grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "#6f95b8"); grad.addColorStop(0.55, "#a9c1d3"); grad.addColorStop(1, "#d7dfe0");
+  g.fillStyle = grad; g.fillRect(0, 0, 2, 256);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+}
+scene.fog = new THREE.Fog(0xcbd6dc, 260, 2100);
+
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+sun.position.set(-260, 340, 180);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left = -170; sc.right = 170; sc.top = 170; sc.bottom = -170; sc.near = 10; sc.far = 1200;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd8e6f0, 0x5a5236, 1.05));
+
+// Fields around the castro once it is settled: irregular plots on gentle ground.
+const fields = [];
+if (settled) {
+  for (let k = 0; k < 80 && fields.length < 26; k++) {
+    const a = rand() * Math.PI * 2, d = 70 + rand() * 230;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const slope = Math.abs(height(x + 5, z) - height(x - 5, z)) + Math.abs(height(x, z + 5) - height(x, z - 5));
+    if (slope > 3.2) continue;
+    fields.push({ x, z, w: 28 + rand() * 30, l: 40 + rand() * 45, rot: rand() * Math.PI, kind: Math.floor(rand() * 3) });
+  }
+}
+function fieldAt(x, z) {
+  for (const f of fields) {
+    const c = Math.cos(f.rot), s = Math.sin(f.rot);
+    const lx = (x - f.x) * c + (z - f.z) * s, lz = -(x - f.x) * s + (z - f.z) * c;
+    if (Math.abs(lx) < f.w / 2 && Math.abs(lz) < f.l / 2) return f;
+  }
+  return null;
+}
+
+// Simple drainage network from the elevation (D8 flow accumulation).
+const acc = new Float32Array(N * N).fill(1);
+{
+  const order = [...Array(N * N).keys()].sort((a, b) => hm.heights[Math.floor(b / N)][b % N] - hm.heights[Math.floor(a / N)][a % N]);
+  for (const id of order) {
+    const j = Math.floor(id / N), i = id % N, h0 = hm.heights[j][i];
+    let best = -1, drop = 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const jj = j + dj, ii = i + di; if (jj < 0 || ii < 0 || jj >= N || ii >= N) continue;
+      const d = (h0 - hm.heights[jj][ii]) / Math.hypot(di, dj);
+      if (d > drop) { drop = d; best = jj * N + ii; }
+    }
+    if (best >= 0) acc[best] += acc[id];
+  }
+}
+const streamAt = (x, z) => {
+  const i = Math.round((x + SIZE / 2) / STEP), j = Math.round((z + SIZE / 2) / STEP);
+  return i >= 0 && j >= 0 && i < N && j < N ? acc[j * N + i] : 0;
+};
+
+const SEG = 520;
+const geo = new THREE.PlaneGeometry(2, 2, SEG, SEG);
+geo.rotateX(-Math.PI / 2);
+const pos = geo.attributes.position, colors = [];
+const warp = u => Math.sign(u) * Math.pow(Math.abs(u), 1.8) * SIZE / 2;   // ≈ 0.5 m spacing at the castro, 8 m at the edge
+for (let v = 0; v < pos.count; v++) { pos.setX(v, warp(pos.getX(v))); pos.setZ(v, warp(pos.getZ(v))); }
+const cGrass = new THREE.Color(0x6f8a3c), cDark = new THREE.Color(0x4e6b2e), cScrub = new THREE.Color(0x8a8a3e);
+const cSoil = new THREE.Color(0x6e523a), cCereal = new THREE.Color(0x7f9a3a), cRipe = new THREE.Color(0x9a9d5c);
+const cTrod = new THREE.Color(0x8c7a5c), cWater = new THREE.Color(0x48606a), tmp = new THREE.Color();
+for (let v = 0; v < pos.count; v++) {
+  const x = pos.getX(v), z = pos.getZ(v);
+  const y = height(x, z);
+  pos.setY(v, y);
+  const n = fbm(x * 0.02, z * 0.02), d = Math.hypot(x, z);
+  tmp.copy(cGrass).lerp(cDark, smooth((n - 0.35) * 2.2));
+  const dry = fbm(x * 0.007 + 11, z * 0.007 - 5);
+  tmp.lerp(new THREE.Color(0x8f8d4c), smooth((dry - 0.55) * 3) * 0.5);
+  tmp.multiplyScalar(0.92 + fbm(x * 0.15, z * 0.15) * 0.16);
+  if (n > 0.62) tmp.lerp(cScrub, (n - 0.62) * 2.5);
+  const f = fieldAt(x, z);
+  if (f) {   // spring: young cereal sown in autumn, soil being readied for millet, fallow
+    tmp.copy([cSoil, cCereal, cRipe][f.kind]);
+    const furrow = 0.5 + 0.5 * Math.sin(((x - f.x) * Math.cos(f.rot) + (z - f.z) * Math.sin(f.rot)) * 2.4);
+    tmp.lerp(cSoil, f.kind === 1 ? furrow * 0.25 : f.kind === 0 ? furrow * 0.15 : 0);
+  }
+  const q = ovalQ(x, z);
+  if (q < 1.02) tmp.lerp(cTrod, (settled ? 0.9 : 0.45) * smooth((fbm(x * 0.22, z * 0.22) - 0.28) * 2.6));
+  if (settled && q > 1.33 && q < 1.52) tmp.lerp(cSoil, 0.6);
+  if (streamAt(x, z) > 900) tmp.lerp(cWater, 0.85);
+  else if (streamAt(x, z) > 300) tmp.lerp(new THREE.Color(0x3f5a2a), 0.5);
+  colors.push(tmp.r, tmp.g, tmp.b);
+}
+geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+geo.computeVertexNormals();
+const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ----------------------------------------------------------------- vegetation
+function instanced(geometry, material, items, castShadow = true) {
+  const m = new THREE.InstancedMesh(geometry, material, items.length);
+  const o = new THREE.Object3D();
+  items.forEach((it, k) => { o.position.set(it.x, it.y, it.z); o.rotation.set(0, it.r || 0, 0);
+    o.scale.set(it.sx || 1, it.sy || 1, it.sz || it.sx || 1); o.updateMatrix(); m.setMatrixAt(k, o.matrix);
+    if (it.c) m.setColorAt(k, it.c); });
+  m.castShadow = castShadow; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const trunks = [], crowns = [], bushes = [];
+const clearing = settled ? 330 : 120;
+for (let k = 0; k < 30000 && crowns.length < 24000; k++) {
+  const x = (rand() - 0.5) * SIZE * 0.96, z = (rand() - 0.5) * SIZE * 0.96, d = Math.hypot(x, z);
+  const wet = streamAt(x, z) > 400;
+  const forest = fbm(x * 0.006 + 3, z * 0.006 + 7);
+  const keep = wet ? 0.9 : smooth((d - clearing) / 260) * smooth((forest - 0.3) * 3);
+  if (rand() > keep || fieldAt(x, z) || ovalQ(x, z) < 1.7) continue;
+  const y = height(x, z), s = 0.8 + rand() * 0.7;
+  trunks.push({ x, y, z, sx: s, sy: s * 1.4 });
+  const g = 0.7 + rand() * 0.4, col = new THREE.Color(wet ? 0x4d6a34 : 0x3d5824).multiplyScalar(g);
+  for (let b = 0; b < 3; b++) {
+    const a = rand() * 6.3, o = b ? 2.6 * s : 0;
+    crowns.push({ x: x + Math.cos(a) * o, y: y + (8.5 + (b ? -1.2 + rand() * 1.5 : 1.2)) * s, z: z + Math.sin(a) * o, r: rand() * 6,
+      sx: s * (b ? 0.75 : 1) * (wet ? 0.8 : 1), sy: s * 0.75, c: col.clone().multiplyScalar(0.9 + rand() * 0.2) });
+  }
+}
+for (let k = 0; k < 9000 && bushes.length < 3500; k++) {   // gorse and broom (xestas e toxos)
+  const x = (rand() - 0.5) * SIZE * 0.9, z = (rand() - 0.5) * SIZE * 0.9;
+  if (fbm(x * 0.02, z * 0.02) < 0.55 || fieldAt(x, z) || ovalQ(x, z) < 1.7) continue;
+  bushes.push({ x, y: height(x, z) + 0.4, z, sx: 0.9 + rand(), sy: 0.6 + rand() * 0.5,
+    c: new THREE.Color(rand() < 0.3 ? 0x9c9a3a : 0x55642c) });
+}
+instanced(new THREE.CylinderGeometry(0.28, 0.45, 5, 6).translate(0, 2.5, 0), new THREE.MeshLambertMaterial({ color: 0x4a3b2c }), trunks);
+instanced(new THREE.IcosahedronGeometry(3.6, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 1 }), crowns);
+instanced(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), bushes, false);
+
+// ----------------------------------------------------------------- huts
+const daub = new THREE.MeshLambertMaterial({ color: 0xb79c76 });
+const thatch = new THREE.MeshStandardMaterial({ color: 0x9a8550, roughness: 1, flatShading: true });
+const wood = new THREE.MeshLambertMaterial({ color: 0x5b4632 });
+function hut(x, z, r, stage) {   // stage: 2 finished, 1 walls + roof frame, 0 posts only
+  const y = height(x, z), g = new THREE.Group();
+  g.position.set(x, y, z);
+  if (stage >= 1) {
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.03, 1.9, 22, 1, true), daub);
+    wall.position.y = 0.95; wall.material.side = THREE.DoubleSide; g.add(wall);
+  }
+  if (stage === 2) {
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(r * 1.34, 3.6, 18, 3), thatch.clone());
+    roof.material.color.multiplyScalar(0.85 + rand() * 0.25);
+    roof.position.y = 1.9 + 1.8; g.add(roof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.3), new THREE.MeshLambertMaterial({ color: 0x2b2118 }));
+    door.position.set(0, 0.75, r); g.add(door);
+  } else {
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, stage ? 2.1 : 2.3, 5), wood);
+      post.position.set(Math.cos(a) * r, 1.1, Math.sin(a) * r); g.add(post);
+      if (stage === 1) {
+        const rafter = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, Math.hypot(r * 1.3, 3.4), 4), wood);
+        rafter.position.set(Math.cos(a) * r * 0.65, 1.9 + 1.7, Math.sin(a) * r * 0.65);
+        rafter.lookAt(new THREE.Vector3(0, 1.9 + 3.4, 0).add(g.position)); rafter.rotateX(Math.PI / 2); g.add(rafter);
+      }
+    }
+  }
+  g.rotation.y = Math.atan2(-x, -z) + (rand() - 0.5) * 0.8;  // doors face the open centre
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(g);
+}
+const hutSpots = settled
+  ? [[-14, -22], [4, -27], [17, -14], [-19, -4], [19, 6], [-12, 14], [6, 22], [-2, -8], [12, 30]]
+  : [[-10, -16], [8, -20], [-16, 2]];
+hutSpots.forEach(([x, z], k) => hut(x, z, 2.4 + rand() * 0.6, settled ? 2 : [1, 0, 0][k]));
+if (!settled) {   // timber piles and a fire for the first night
+  for (let k = 0; k < 14; k++) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 4 + rand() * 2, 6), wood);
+    log.rotation.z = Math.PI / 2; log.rotation.y = 0.3 + rand() * 0.1;
+    log.position.set(4 + (k % 4) * 0.32, height(4, 8) + 0.2 + Math.floor(k / 4) * 0.28, 8 + (k % 4) * 0.05);
+    log.castShadow = true; scene.add(log);
+  }
+}
+function fire(x, z) {
+  const y = height(x, z);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.18, 6, 12), new THREE.MeshLambertMaterial({ color: 0x6d6a63 }));
+  ring.rotation.x = Math.PI / 2; ring.position.set(x, y + 0.1, z); scene.add(ring);
+  const flame = new THREE.PointLight(0xffa040, 6, 14); flame.position.set(x, y + 0.8, z); scene.add(flame);
+  for (let k = 0; k < 6; k++) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.45 + k * 0.32, 10, 8),
+      new THREE.MeshLambertMaterial({ color: 0xcfcdc6, transparent: true, opacity: 0.16 - k * 0.022, depthWrite: false }));
+    puff.position.set(x + k * 0.7, y + 1.3 + k * 1.5, z - k * 0.4); scene.add(puff);
+  }
+}
+fire(0, 2);
+if (settled) fire(-4, -14);
+
+// Cattle pen outside the parapet once settled.
+if (settled) {
+  const px = 58, pz = 26;
+  for (let k = 0; k < 36; k++) {
+    const a = k / 36 * Math.PI * 2, x = px + Math.cos(a) * 13, z = pz + Math.sin(a) * 9;
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.4, 4), wood);
+    stake.position.set(x, height(x, z) + 0.7, z); stake.castShadow = true; scene.add(stake);
+  }
+}
+
+// ----------------------------------------------------------------- animals and people
+const animals = { cattle: [], small: [], pig: [] };
+function herd(cx, cz, spread, nC, nS, nP) {
+  const put = (list, n, col) => { for (let k = 0; k < n; k++) {
+    const x = cx + (rand() - 0.5) * spread, z = cz + (rand() - 0.5) * spread;
+    list.push({ x, y: height(x, z), z, r: rand() * 6.3, c: new THREE.Color(col[Math.floor(rand() * col.length)]) }); } };
+  put(animals.cattle, nC, [0x5a3c26, 0x6e4a2c, 0x3d2c20]);
+  put(animals.small, nS, [0xd8d0bf, 0xbcb3a2, 0x5e5247, 0x8a7a66]);
+  put(animals.pig, nP, [0x5a4436, 0x7a5f4c]);
+}
+const groupPath = [];
+if (!settled) {
+  // The group climbs from the valley (south-west) towards the levelled top.
+  for (let k = 0; k <= 40; k++) { const t = k / 40; groupPath.push([-120 + 110 * t + Math.sin(t * 6) * 8, 95 - 90 * t]); }
+  herd(-95, 75, 22, 9, 18, 5);
+} else {
+  herd(58, 26, 18, 10, 0, 0);
+  herd(-150, -120, 60, 0, 30, 0);
+  herd(-30, 75, 16, 0, 0, 7);
+}
+const bodyGeo = new THREE.BoxGeometry(2.1, 0.95, 0.85), legGeo = new THREE.BoxGeometry(1.7, 0.7, 0.6);
+const cattleBody = animals.cattle.map(a => ({ ...a, y: a.y + 1.15 }));
+const cattleLegs = animals.cattle.map(a => ({ ...a, y: a.y + 0.35, c: new THREE.Color(0x2a2018) }));
+const cattleHead = animals.cattle.map(a => ({ ...a, x: a.x + Math.cos(-a.r) * 1.2, z: a.z + Math.sin(-a.r) * 1.2, y: a.y + 1.35 }));
+const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
+instanced(bodyGeo, white, cattleBody); instanced(legGeo, white, cattleLegs);
+instanced(new THREE.BoxGeometry(0.6, 0.55, 0.5), white, cattleHead.map((h, k) => ({ ...h, c: animals.cattle[k].c })));
+instanced(new THREE.BoxGeometry(1.0, 0.6, 0.45), white, animals.small.map(a => ({ ...a, y: a.y + 0.65 })));
+instanced(new THREE.BoxGeometry(1.1, 0.55, 0.55), white, animals.pig.map(a => ({ ...a, y: a.y + 0.45 })));
+
+const living = people.personas.filter(p => p[3] === null);
+const today = people.dias;
+const tunics = [0x7a5a3a, 0x8b6b4a, 0x6b4a32, 0x5d5a48, 0x7d3f2c, 0x4f5a62, 0x9a8a68, 0x5a4a3e];
+const bodies = [], heads = [], hair = [], legs = [];
+const CAM = { x: 9, z: -12 };
+living.forEach((p, k) => {
+  const age = Math.floor((today - p[2]) / people.dias_por_anio);
+  const s = age < 2 ? 0.45 : age < 12 ? 0.55 + age * 0.035 : age < 16 ? 0.9 : p[1] === 1 ? 1.0 : 0.95;
+  let x, z;
+  if (!settled) { const [gx, gz] = groupPath[k % groupPath.length]; x = gx + (rand() - 0.5) * 6; z = gz + (rand() - 0.5) * 6; }
+  else if (k % 3 === 0 && fields.length) { const f = fields[k % fields.length]; x = f.x + (rand() - 0.5) * f.w * 0.7; z = f.z + (rand() - 0.5) * f.l * 0.7; }
+  else { const a = rand() * Math.PI * 2, q = Math.sqrt(rand()) * 0.85; x = Math.cos(a) * RX * q; z = Math.sin(a) * RZ * q; }
+  if (VIEW === "persona" && Math.hypot(x - CAM.x, z - CAM.z) < 6) { x += 9; z += 7; }
+  const y = height(x, z), r = rand() * 6.3;
+  bodies.push({ x, y: y + 0.95 * s, z, r, sx: s, sy: s, c: new THREE.Color(tunics[(p[0] * 7) % tunics.length]) });
+  legs.push({ x, y: y + 0.22 * s, z, r, sx: s, sy: s, c: new THREE.Color(0x3a2e24) });
+  heads.push({ x, y: y + 1.6 * s, z, sx: s, sy: s, c: new THREE.Color(0xc89f7c).multiplyScalar(0.85 + (p[0] % 5) * 0.04) });
+  hair.push({ x, y: y + 1.66 * s, z, sx: s, sy: s, c: new THREE.Color([0x3b2a1e, 0x5a3e28, 0x2a221c, 0x7a5a3a][p[0] % 4]) });
+});
+instanced(new THREE.CylinderGeometry(0.17, 0.3, 1.0, 8), white, bodies);
+instanced(new THREE.BoxGeometry(0.34, 0.45, 0.2), white, legs);
+instanced(new THREE.SphereGeometry(0.13, 10, 8), white, heads);
+instanced(new THREE.SphereGeometry(0.14, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), white, hair);
+
+// ----------------------------------------------------------------- cameras
+const camera = new THREE.PerspectiveCamera(VIEW === "persona" ? 62 : 45, W / H, 0.3, 4000);
+if (VIEW === "llegada") { camera.position.set(-175, height(-175, 150) + 38, 150); camera.lookAt(-55, height(-55, 50) - 2, 50); }
+else if (VIEW === "decadas") { camera.position.set(-110, height(-110, 105) + 48, 105); camera.lookAt(0, -1, 0); }
+else { camera.position.set(CAM.x, height(CAM.x, CAM.z) + 1.65, CAM.z); camera.lookAt(-70, height(-70, 80) + 4, 80); }
+
+renderer.render(scene, camera);
+
+// ----------------------------------------------------------------- HUD (mock-up)
+const year = 300 - Math.floor(today / people.dias_por_anio);
+const named = living.filter(p => p[7]);
+const pick = named.find(p => (today - p[2]) / people.dias_por_anio > 25) || named[0];
+const nameOf = id => { const q = people.personas[id - 1]; return q && q[7] ? q[7] : "—"; };
+const pickAge = Math.floor((today - pick[2]) / people.dias_por_anio);
+const titles = { llegada: "Llegada del grupo de Alto do Castro", decadas: "Castrolandín, unas décadas después", persona: "Vista de una persona" };
+document.getElementById("hud").innerHTML = `
+  <div class="hud bar"><b>Castrolandín</b><span>Primavera del ${year} a. C.</span><span>${living.length} personas</span>
+    <span>Vista: ${VIEW === "persona" ? "individuo" : "organizador"}</span></div>
+  <div class="hud title">${titles[VIEW]}</div>
+  <div class="hud card"><h3>${pick[7]}</h3>
+    <div><span class="k">${pick[1] === 1 ? "Hombre" : "Mujer"}, ${pickAge} años</span></div>
+    ${pick[4] ? `<div><span class="k">Madre:</span> ${nameOf(pick[4])} · <span class="k">Padre:</span> ${nameOf(pick[5])}</div>` : "<div class='k'>Llegó con el grupo fundador</div>"}
+    ${pick[6] ? `<div><span class="k">Pareja:</span> ${nameOf(pick[6])}</div>` : ""}
+    <div class="k" style="margin-top:6px;font-size:12px">Datos reales de la simulación (semilla 42)</div></div>
+  <div class="hud stamp">Maqueta técnica, no el aspecto final del juego. Relieve real aproximado (≈ 30 m de resolución);
+    posición del castro ± 200 m. Cabañas de madera, barro y paja y parapeto de tierra: reconstrucción para el s. III a. C.</div>`;
+document.title = "ready";
+</script>
+</body>
+</html>

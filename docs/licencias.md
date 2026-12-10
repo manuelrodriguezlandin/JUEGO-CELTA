@@ -7,6 +7,7 @@ Todo recurso o código ajeno que entra en el repositorio se anota aquí **antes*
 | Componente | Versión | Licencia | Origen | Ubicación | Uso |
 |---|---|---|---|---|---|
 | doctest | 2.4.11 | MIT | https://github.com/doctest/doctest | `third_party/doctest/` (incluye `LICENSE.txt`) | Pruebas automáticas del núcleo |
+| three.js | 0.160.0 | MIT | https://www.npmjs.com/package/three | No se incluye en el repositorio; se descarga con npm al generar la maqueta (`tools/maqueta/README.md`) | Maqueta visual previa a Unreal (solo capturas) |
 
 ## Algoritmos implementados por el estudio a partir de referencias públicas
 
@@ -26,6 +27,7 @@ _Ninguno integrado todavía (fase "mapa real")._ Candidatos investigados el 2026
 | **Copernicus DEM GLO-30** | Relieve global 30 m (respaldo) | Licencia propia de Copernicus/WorldDEM-30, gratuita con atribución; **no es CC BY** | Exige aviso específico si se modifica. Info: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM |
 | **EMODnet Bathymetry DTM** | Fondo marino de la plataforma: necesario para reconstruir la costa de épocas con el mar más bajo | CC BY 4.0 (https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) | Atribución obligatoria; "no usar para navegación". |
 | Hidrografía (IGN, EU-Hydro u otros) | Ríos y cuencas | Pendiente de investigar | |
+| **Terrain Tiles** de AWS Open Data (formato Terrarium, zoom 15) | Relieve aproximado (≈ 30 m) para la maqueta de `docs/capturas/maqueta/` | Mezcla de fuentes abiertas con atribución (SRTM, EU-DEM © Copernicus y otras, según la documentación del conjunto: https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Solo para la maqueta; el juego usará el MDT05/MDT02 del IGN. Si alguna captura se publica, citar las fuentes de esa página. |
 
 ## Recursos gráficos y sonoros
 
