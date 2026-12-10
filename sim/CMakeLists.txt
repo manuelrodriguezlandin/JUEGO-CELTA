@@ -9,7 +9,7 @@ add_library(galsim_core STATIC
   src/epochs.cpp
   src/farming.cpp
   src/names.cpp
-    src/naming.cpp
+  src/naming.cpp
   src/event_log.cpp
   src/json.cpp
   src/people.cpp
@@ -84,4 +84,26 @@ if(GALSIM_BUILD_TESTS)
   target_link_libraries(galsim_tests PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_tests PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   add_test(NAME galsim_tests COMMAND galsim_tests)
+
+  # The public C interface used from plain C11, as a foreign front-end would.
+  # Linked as C++ so that the core's C++ runtime comes along.
+  add_executable(c_api_smoke tests/c_api_smoke.c)
+  target_link_libraries(c_api_smoke PRIVATE galsim::core)
+  set_target_properties(c_api_smoke PROPERTIES LINKER_LANGUAGE CXX)
+  target_compile_definitions(c_api_smoke PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  if(MSVC)
+    target_compile_options(c_api_smoke PRIVATE /W4 /utf-8)
+    if(GALSIM_WARNINGS_AS_ERRORS)
+      target_compile_options(c_api_smoke PRIVATE /WX)
+    endif()
+  else()
+    target_compile_options(c_api_smoke PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow)
+    if(GALSIM_WARNINGS_AS_ERRORS)
+      target_compile_options(c_api_smoke PRIVATE -Werror)
+    endif()
+    if(GALSIM_SANITIZE)
+      target_compile_options(c_api_smoke PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    endif()
+  endif()
+  add_test(NAME c_api_smoke COMMAND c_api_smoke)
 endif()

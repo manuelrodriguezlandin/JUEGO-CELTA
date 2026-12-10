@@ -1,0 +1,126 @@
+/*
+ * Uses the public C interface from plain C (C11, no C++), the way a foreign
+ * front-end or language binding would. It proves that c_api.h is valid C, that
+ * its structs have the same layout everywhere, and that the main calls work end
+ * to end: found a castro, simulate, read people, names and events, save, load
+ * and continue identically. Exit code 0 on success; each failure is printed.
+ */
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "galsim/c_api.h"
+
+#ifndef GALSIM_DATA_DIR
+#error "GALSIM_DATA_DIR must point to the repository's data/ folder"
+#endif
+
+/* The layout is part of the interface: a front-end may mirror these structs. */
+_Static_assert(sizeof(galsim_date) == 8, "galsim_date layout changed");
+_Static_assert(sizeof(galsim_event) == 32, "galsim_event layout changed");
+_Static_assert(offsetof(galsim_event, kind) == 16, "galsim_event layout changed");
+_Static_assert(sizeof(galsim_person) == 32, "galsim_person layout changed");
+_Static_assert(offsetof(galsim_person, id) == 16, "galsim_person layout changed");
+_Static_assert(offsetof(galsim_person, sex) == 28, "galsim_person layout changed");
+
+static int failures = 0;
+
+static void expect(int ok, const char* text, int line) {
+    if (!ok) {
+        fprintf(stderr, "%s:%d: failed: %s\n", __FILE__, line, text);
+        ++failures;
+    }
+}
+#define EXPECT(condition) expect((condition) ? 1 : 0, #condition, __LINE__)
+
+#define DAYS_PER_YEAR INT64_C(365)
+#define FOUNDERS UINT32_C(60)
+
+int main(void) {
+    char error[256] = "";
+    galsim_world* world;
+    galsim_world* resumed;
+    uint8_t* save;
+    size_t save_size;
+    uint32_t id;
+    uint64_t people;
+    uint64_t named = 0;
+    galsim_person person;
+    galsim_event event;
+    galsim_date date;
+
+    EXPECT(galsim_api_version() == GALSIM_API_VERSION);
+
+    /* 300 BCE is astronomical year -299. */
+    world = galsim_world_create_castro(42u, -299, FOUNDERS, GALSIM_DATA_DIR, error, sizeof error);
+    if (world == NULL) {
+        fprintf(stderr, "cannot create the castro: %s\n", error);
+        return EXIT_FAILURE;
+    }
+    EXPECT(galsim_world_person_count(world) == FOUNDERS);
+
+    galsim_world_step_days(world, 10 * DAYS_PER_YEAR);
+    date = galsim_world_date(world);
+    EXPECT(date.year == -289);
+    EXPECT(date.day_of_year == 0);
+    EXPECT(galsim_world_days_elapsed(world) == 10 * DAYS_PER_YEAR);
+
+    people = galsim_world_person_count(world);
+    EXPECT(people > FOUNDERS);
+    EXPECT(galsim_world_living_count(world) <= people);
+    for (id = 1; id <= people; ++id) {
+        char name[64];
+        size_t length;
+        EXPECT(galsim_world_person(world, id, &person) == 1);
+        EXPECT(person.id == id);
+        EXPECT(person.sex <= 1);
+        EXPECT(person.birth_day < person.death_day);
+        length = galsim_world_person_name(world, id, name, sizeof name);
+        if (length > 0 && length < sizeof name) {
+            EXPECT(strlen(name) == length);
+            ++named;
+        }
+    }
+    EXPECT(named == people);
+    EXPECT(galsim_world_person(world, 0, &person) == 0);
+
+    EXPECT(galsim_world_event_count(world) > 0);
+    EXPECT(galsim_world_event(world, 0, &event) == 1);
+    EXPECT(galsim_world_event(world, galsim_world_event_count(world), &event) == 0);
+
+    /* Save, restore into a castro world without founders, continue in step. */
+    save_size = galsim_world_save(world, NULL, 0);
+    EXPECT(save_size > 0);
+    save = (uint8_t*)malloc(save_size);
+    if (save == NULL) {
+        galsim_world_destroy(world);
+        return EXIT_FAILURE;
+    }
+    EXPECT(galsim_world_save(world, save, save_size) == save_size);
+    resumed = galsim_world_create_castro(42u, -299, 0, GALSIM_DATA_DIR, NULL, 0);
+    EXPECT(resumed != NULL);
+    if (resumed != NULL) {
+        EXPECT(galsim_world_load(resumed, save, save_size) == 1);
+        EXPECT(galsim_world_load(resumed, save, save_size / 2) == 0);
+        galsim_world_step_days(world, 5 * DAYS_PER_YEAR);
+        galsim_world_step_days(resumed, 5 * DAYS_PER_YEAR);
+        EXPECT(galsim_world_state_hash(resumed) == galsim_world_state_hash(world));
+        galsim_world_destroy(resumed);
+    }
+    free(save);
+    galsim_world_destroy(world);
+
+    /* NULL handles are safe. */
+    EXPECT(galsim_world_person_count(NULL) == 0);
+    EXPECT(galsim_world_person_name(NULL, 1, NULL, 0) == 0);
+    galsim_world_destroy(NULL);
+
+    if (failures != 0) {
+        fprintf(stderr, "%d check(s) failed\n", failures);
+        return EXIT_FAILURE;
+    }
+    puts("c_api_smoke: ok");
+    return EXIT_SUCCESS;
+}

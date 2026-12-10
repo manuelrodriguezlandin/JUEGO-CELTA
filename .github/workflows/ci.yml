@@ -16,14 +16,17 @@ jobs:
           - name: linux-gcc
             os: ubuntu-24.04
             preset: release
+            cc: gcc
             cxx: g++
           - name: linux-clang-sanitize
             os: ubuntu-24.04
             preset: sanitize
+            cc: clang
             cxx: clang++
           - name: windows-msvc
             os: windows-2022
             preset: windows
+            cc: ""
             cxx: ""
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +35,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ninja-build
       - name: Configure
         env:
+          CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
         run: cmake --preset ${{ matrix.preset }}
       - name: Build

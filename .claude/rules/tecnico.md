@@ -16,7 +16,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 ## Estructura
 
 - `sim/` núcleo de simulación `galsim` (C++20, sin dependencias de motor): `include/galsim/` API pública, `src/`, `apps/galsim_cli/` ejecutable sin gráficos, `tests/` (doctest).
-- `sim/include/galsim/c_api.h` frontera estable con Unreal y herramientas; cambio incompatible ⇒ subir `GALSIM_API_VERSION`.
+- `sim/include/galsim/c_api.h` frontera estable con Unreal y herramientas; cambio incompatible ⇒ subir `GALSIM_API_VERSION`. Debe seguir siendo C11 puro: `sim/tests/c_api_smoke.c` la usa desde C y fija el tamaño de sus estructuras (prueba `c_api_smoke` de ctest).
 - `data/` contenido y equilibrio en JSON con `certeza` y `fuentes` (ver `data/README.md`).
 - `tools/` scripts (Python, solo biblioteca estándar salvo decisión documentada).
 - `third_party/` dependencias incluidas en el repo (anotadas en `docs/licencias.md`).
