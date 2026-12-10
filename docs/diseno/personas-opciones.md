@@ -6,6 +6,8 @@ _Preparación de H1.1. **Nada de esto está decidido**: son las opciones que el 
 
 **Actualización del 9-12-2026 ([ADR 0008](../decisiones/0008-ronda-2-prototipo-y-directrices.md)).** El director ya ha decidido §3 (oficios y aprendizaje), §5 (crisis y calibración) y parte de §6 (medicina), y ha pedido dos temas nuevos (§8 y §9). La ronda 3 que queda está en `docs/decisiones/pendientes.md`.
 
+**Actualización del 10-12-2026 ([ADR 0009](../decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md)).** Ronda 3 respondida: §1 c (ampliable), §2 c (ampliable), §4 b, §8 a y §9 a, con maestría en los oficios. Como el director no dijo otra cosa, §6 (salud) y §7 (relaciones) siguen la opción ★. Este borrador pasa a ser la base del documento de diseño `personas.md` (H1.1).
+
 **Cómo leer las opciones:** ★ marca la recomendación del estudio. "Referencias" son juegos que el director puede conocer, para hacerse una idea; no se copia nada de ellos.
 
 ---
