@@ -20,7 +20,10 @@ Rules (see data/README.md):
     core needs, with "minimo" <= "valor" <= "maximo" and shares at most 1;
     "alimento_silvestre": names, known kinds and epochs, months 1-12, a boolean
     "restos_en_castros" (false only with "certeza": reconstruccion) and a
-    positive "kcal_100g" when present.
+    positive "kcal_100g" when present; "yacimiento": name and municipality, UTM
+    metres inside Galicia's range with zone 29 or 30 and a known datum, optional
+    altitude and enclosure size, and phases with "desde" <= "hasta", a known
+    certainty and chronological order.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -296,6 +299,61 @@ def check_names(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: no hay ningún nombre de {sex}")
 
 
+UTM_RANGE_X = (100000, 900000)
+UTM_RANGE_Y = (4400000, 4900000)
+DATUMS = {"ETRS89", "ED50", "sin_declarar"}
+
+
+def check_sites(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::sites_from_json (sim/src/sites.cpp)."""
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        check_text(where, rec, "nombre", errors)
+        check_text(where, rec, "municipio", errors)
+        others = rec.get("otros_nombres", [])
+        if not isinstance(others, list) or not all(isinstance(o, str) and o.strip() for o in others):
+            errors.append(f"{where}: 'otros_nombres' debe ser una lista de nombres")
+        utm = rec.get("utm")
+        if not isinstance(utm, dict):
+            errors.append(f"{where}: falta el objeto 'utm'")
+        else:
+            x, y = utm.get("x"), utm.get("y")
+            if not (is_int(x) and UTM_RANGE_X[0] <= x <= UTM_RANGE_X[1]
+                    and is_int(y) and UTM_RANGE_Y[0] <= y <= UTM_RANGE_Y[1]):
+                errors.append(f"{where}: 'utm' x e y deben ser metros enteros dentro de Galicia")
+            if utm.get("huso") not in (29, 30) or isinstance(utm.get("huso"), bool):
+                errors.append(f"{where}: el huso UTM debe ser 29 o 30")
+            if utm.get("datum") not in DATUMS:
+                errors.append(f"{where}: 'datum' debe ser uno de {sorted(DATUMS)}")
+        if "altitud_m" in rec and not (is_int(rec["altitud_m"]) and 0 <= rec["altitud_m"] <= 2200):
+            errors.append(f"{where}: 'altitud_m' debe ser un entero entre 0 y 2200")
+        if "croa_m" in rec:
+            croa = rec["croa_m"]
+            if not (isinstance(croa, list) and len(croa) == 2 and all(is_int(c) and 1 <= c <= 5000 for c in croa)):
+                errors.append(f"{where}: 'croa_m' debe ser [largo, ancho] en metros enteros")
+        phases = rec.get("fases", [])
+        if not isinstance(phases, list):
+            errors.append(f"{where}: 'fases' debe ser una lista")
+            continue
+        previous = None
+        for k, phase in enumerate(phases):
+            at = f"{where} fases[{k}]"
+            if not isinstance(phase, dict):
+                errors.append(f"{at}: debe ser un objeto")
+                continue
+            start, end = phase.get("desde"), phase.get("hasta")
+            if not (is_int(start) and is_int(end) and -12000 <= start <= end <= 2100):
+                errors.append(f"{at}: necesita años enteros con 'desde' <= 'hasta'")
+                continue
+            if phase.get("certeza") not in VALID_CERTAINTY:
+                errors.append(f"{at}: 'certeza' debe ser una de {sorted(VALID_CERTAINTY)}")
+            if previous is not None and start < previous:
+                errors.append(f"{at}: las fases deben ir en orden cronológico")
+            previous = start
+
+
 ECONOMY_PARAMETERS = {
     "energia_persona_dia", "parte_energia_cereal", "parte_energia_bellota",
     "grano_consumido_persona_anio", "cosecha_bruta_persona_anio", "rendimiento_por_semilla",
@@ -332,6 +390,7 @@ SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
+    "yacimiento": check_sites,
 }
 
 

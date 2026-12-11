@@ -39,7 +39,7 @@
     {
       "id": "parcero_oubina_2000",
       "cita": "Parcero-Oubiña, C. (2000). «Tres para dos. Las formas de poblamiento en la Edad del Hierro del noroeste ibérico». Trabajos de Prehistoria 57(1): 75–95.",
-      "verificada": false,
+      "verificada": true,
       "nota": "Formas de poblamiento y fases de la Edad del Hierro (docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md); falta comprobar en el texto que respalda la periodización usada."
     },
     {
@@ -327,6 +327,33 @@
       "url": "https://revistas.usal.es/uno/index.php/0514-7336/article/download/1955/2012/4776",
       "verificada": true,
       "nota": "Leídas las pp. 249–258 el 11-12-2026: transcribe CIL II 2484 (Camalus Burni f.) y las inscripciones de Albura y Tridia con el signo Ↄ (castellum)."
+    },
+    {
+      "id": "cobas_parcero_2006",
+      "cita": "Cobas Fernández, I.; Parcero Oubiña, C. (2006). Alto do Castro (Cuntis, Pontevedra). Síntesis de resultados y estudio de materiales, campaña 1993. Traballos de Arqueoloxía e Patrimonio (TAPA) 37. Santiago de Compostela: CSIC.",
+      "url": "https://digital.csic.es/handle/10261/20939",
+      "verificada": true,
+      "nota": "Memoria de la excavación de 1993; leída entera el 11-12-2026 (docs/historia/castros/alto-do-castro.md)."
+    },
+    {
+      "id": "ayan_coord_2002",
+      "cita": "Ayán Vila, X. M. (coord.) (2002). Pasado e futuro de Castrolandín (Cuntis): unha proposta de recuperación e revalorización. Traballos de Arqueoloxía e Patrimonio (TAPA) 29. Santiago de Compostela: CSIC.",
+      "url": "https://digital.csic.es/handle/10261/6164",
+      "verificada": true,
+      "nota": "Inventario de castros de Cuntis (pp. 50–57) y síntesis de Parcero sobre Alto do Castro (pp. 58–70); leída el 11-12-2026."
+    },
+    {
+      "id": "parcero_garcia_armada_2009",
+      "cita": "Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). «Contextos y tecnologías de la orfebrería castreña: en torno a una nueva arracada de Punta dos Prados (Espasante, Ortigueira, A Coruña)». Complutum 20(1): 83–108.",
+      "url": "https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0909120083A/29089/30250",
+      "verificada": true,
+      "nota": "Cronología de Castrolandín (p. 100, con información de los excavadores); leída el 9-12-2026."
+    },
+    {
+      "id": "martin_seijo_2015",
+      "cita": "Martín-Seijo, M.; Otero Vilariño, C.; Abad-Vidal, E. (2015). Póster sobre la arqueobotánica de Castrolandín (Cuntis); título exacto sin verificar.",
+      "verificada": false,
+      "nota": "Solo se ha visto el resumen: ocupación desde el s. IV a. C. y cultivos, sin cantidades ni fase (castrolandin.md)."
     }
   ]
 }

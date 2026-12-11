@@ -10,6 +10,7 @@ add_library(galsim_core STATIC
   src/farming.cpp
   src/names.cpp
   src/wild_foods.cpp
+  src/sites.cpp
   src/naming.cpp
   src/event_log.cpp
   src/json.cpp
@@ -73,6 +74,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_farming.cpp
     tests/test_names.cpp
     tests/test_wild_foods.cpp
+    tests/test_sites.cpp
     tests/test_naming.cpp
     tests/test_settlements.cpp
     tests/test_founding.cpp

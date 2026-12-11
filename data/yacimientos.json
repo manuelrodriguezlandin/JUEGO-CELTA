@@ -1,0 +1,310 @@
+{
+  "esquema": "yacimiento",
+  "version": 1,
+  "descripcion": "Yacimientos documentados que el juego coloca en el mapa: posición (UTM en metros), altitud, tamaño de la croa y fases de ocupación fechadas (años astronómicos: 300 a. C. = -299), cada una con su certeza. La certeza del registro se refiere a la existencia y la posición del yacimiento. Ver docs/historia/castros/.",
+  "registros": [
+    {
+      "id": "alto_do_castro",
+      "nombre": "Alto do Castro",
+      "otros_nombres": [
+        "Castro de Laxos"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 537000,
+        "y": 4719980,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 272,
+      "croa_m": [
+        50,
+        40
+      ],
+      "fases": [
+        {
+          "desde": -549,
+          "hasta": -400,
+          "certeza": "reconstruccion",
+          "nota": "Fase 1: termina a finales del s. V a. C. (C-14 del abandono: 410–370 a. C.); el comienzo no está fechado y se toma hacia el 550 a. C."
+        },
+        {
+          "desde": -399,
+          "hasta": -200,
+          "certeza": "consenso",
+          "nota": "Fase 2 (ss. IV–III a. C.): todo el recinto habitado, defensas ampliadas, metalurgia del bronce."
+        },
+        {
+          "desde": -199,
+          "hasta": 0,
+          "certeza": "consenso",
+          "nota": "Fase 3 (ss. II–I a. C.), hasta el abandono hacia el cambio de era."
+        }
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "cobas_parcero_2006",
+        "ayan_coord_2002",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/castros/alto-do-castro.md",
+      "nota": "Croa de 50 × 40 m con terrazas al oeste (todo el yacimiento visible, 120 × 140 m). Entre fases hubo abandonos de duración desconocida. Coordenadas de la hoja 152-II del 1:25 000, sin datum declarado."
+    },
+    {
+      "id": "castrolandin",
+      "nombre": "Castrolandín",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 536850,
+        "y": 4720805,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 245,
+      "croa_m": [
+        100,
+        60
+      ],
+      "fases": [
+        {
+          "desde": -399,
+          "hasta": -200,
+          "certeza": "debatido",
+          "nota": "Fundación en el s. IV a. C. según un póster de 2015 y la Deputación; no se ha localizado su base publicada. Es la fecha que usa el juego (ADR 0009)."
+        },
+        {
+          "desde": -199,
+          "hasta": -100,
+          "certeza": "consenso",
+          "nota": "Fase anterior a la principal, «probablemente del siglo II ane»: un fondo de cabaña y una pequeña construcción oval de piedra."
+        },
+        {
+          "desde": -99,
+          "hasta": 100,
+          "certeza": "consenso",
+          "nota": "Ocupación principal: de inicios del s. I a. C. a finales del s. I d. C."
+        }
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002",
+        "parcero_garcia_armada_2009",
+        "martin_seijo_2015"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Catálogo de Patrimonio GA36015009. Croa oval de unos 100 × 60 m según la descripción de 2002, sin decir si incluye el parapeto. Sus excavadores ven su ocupación como «claramente sucesiva» a la de Alto do Castro."
+    },
+    {
+      "id": "meira",
+      "nombre": "Castro de Meira",
+      "otros_nombres": [
+        "O Castelo"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 535800,
+        "y": 4719000,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 199,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "El más bajo del municipio; restos de molinos circulares en los muros de las fincas del interior. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "sebil",
+      "nombre": "Castro Sebil",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 538025,
+        "y": 4719000,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 545,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "El más alto del municipio; defensa natural de bloques de granito al sur. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "xinzo",
+      "nombre": "Castro de Xinzo",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 536950,
+        "y": 4718500,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 305,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Pequeño, con antecastro al sur; cerámica de superficie y algún molino circular. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "montesandeu",
+      "nombre": "Castro de Montesandeu",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 534200,
+        "y": 4722750,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 333,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Pequeño; foso y muralla visibles al norte. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "vilar_de_mato",
+      "nombre": "Castro de Vilar de Mato",
+      "otros_nombres": [
+        "Coto dos Castros"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 535500,
+        "y": 4723900,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Grupo de outeiros en la ladera del monte Cádavo, a unos 500 m de altitud. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "braganha",
+      "nombre": "Castro da Bragaña",
+      "otros_nombres": [
+        "Monte da Cruz"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 533300,
+        "y": 4722250,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 340,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Sin catalogar en 2002; muy alterado por repoblaciones. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "arcos",
+      "nombre": "Castro de Arcos",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 539500,
+        "y": 4723500,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 502,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Buena conservación. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "sobrada",
+      "nombre": "Castro de Sobrada",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 533100,
+        "y": 4719700,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 206,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Pequeño, junto a tierras de cultivo; partes de la muralla visibles. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "entrecastros",
+      "nombre": "Castro de Entrecastros",
+      "otros_nombres": [
+        "Coto da Raposeira"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 539600,
+        "y": 4717850,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 391,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Restos de muralla; cerca del río Umia. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "castroloureiro",
+      "nombre": "Castroloureiro",
+      "otros_nombres": [
+        "A Aurela"
+      ],
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 538500,
+        "y": 4725000,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 334,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "«Sen dúbida o máis grande»: antecastro y recinto amurallado de 4–7 m; en un paso entre dos valles, luego vía romana. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "herves",
+      "nombre": "Castro de Hervés",
+      "municipio": "Cuntis",
+      "utm": {
+        "x": 533000,
+        "y": 4717550,
+        "huso": 29,
+        "datum": "sin_declarar"
+      },
+      "altitud_m": 207,
+      "certeza": "consenso",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Junto al Umia; de un muro salió un fragmento de estela funeraria romana de los ss. I–III d. C. Inventario de castros de Cuntis de Ayán coord. (2002: 50–57). Sin excavar ni fechar: que estuviera ocupado en una época concreta es [RECONSTRUCCIÓN]."
+    }
+  ]
+}

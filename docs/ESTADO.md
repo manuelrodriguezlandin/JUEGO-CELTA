@@ -10,6 +10,8 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Caza y pesca:** documento corregido tras la revisión histórica (modelo de poblaciones, cupos sostenibles, pesca recalculada). Sus cinco preguntas urgentes forman la **ronda 6** de `decisiones/pendientes.md`; las otras siete quedan anotadas.
 - **Ficha de Alto do Castro** (`historia/castros/alto-do-castro.md`), con las memorias de excavación leídas enteras: tres fases fechadas (ss. V–I a. C.); hacia el 300 a. C. está en su fase más activa, con metalurgia. Sus excavadores ven Castrolandín como su continuación.
 - **Castrolandín:** medidas y coordenadas de 2002, a 0,8 km de Alto do Castro, e inventario de 14 castros de Cuntis con distancias (para los vecinos).
+- **Datos de yacimientos** (`data/yacimientos.json`, cargador `load_sites`): 13 castros de Cuntis con coordenadas, altitud, croa y fases fechadas con su certeza.
+- **Informe:** mide cuánto tarda cada partida (hoy, 100 años de castro en unas 20 milésimas; el objetivo de H1.7 es menos de 60 s).
 - **Nombres:** 24 de hombre y 22 de mujer (antes 7 y 5), comprobados en el diccionario de Albertos Firmat; la base de Heidelberg sigue bloqueada para descargas automáticas.
 - Antes (11-12, tarde): situación de partida (`create_founding`), regla «solo adultos» (ADR 0011), alimentos silvestres y legumbres.
 
@@ -25,8 +27,8 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Informe y demo (H1.7, parte técnica):** medir que 100 años de un castro del tamaño documentado tardan menos de 60 s en la nube y añadir al informe HTML biografías de ejemplo sacadas del registro de sucesos. Aceptación: tiempo medido y anotado en el informe; 3 biografías legibles; pruebas en verde.
-2. **Datos de asentamientos:** `data/asentamientos.json` con Castrolandín, Alto do Castro y los castros de Cuntis (coordenadas, altitud, tamaño, fases y certeza), con cargador, validador y pruebas. Es la base del mapa y de los vecinos simplificados.
+1. **Investigación del ganado (para H1.5):** documento de la biblia sobre el ganado del Hierro del Noroeste como individuos: edades de sacrificio, partos y crías, leche, lana y trabajo, enfermedades y pérdidas, tamaño de los rebaños por unidad doméstica, con la revisión histórica aplicada. Aceptación: documento con etiquetas y fuentes, preguntas de diseño preparadas para una ronda.
+2. **Investigación del clima año a año (para la ronda 5, pregunta 2):** variabilidad del tiempo en la Galicia atlántica (lluvia, heladas, sequías) y cómo afecta a cada cultivo, para calibrar malas cosechas sea cual sea la respuesta del director.
 3. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
