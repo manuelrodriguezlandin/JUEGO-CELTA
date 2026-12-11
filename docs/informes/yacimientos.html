@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Yacimientos de Cuntis</title><style>
+:root { color-scheme: light;
+  --surface: #ffffff; --surface-2: #f6f6f4; --text: #191919; --text-2: #666666;
+  --grid: #e6e6e6; --axis: #b8b8b8; --series-1: #257de0; --series-2: #f47230;
+  --div-neg: #2370cd; --div-mid: #efefef; --div-pos: #ec4647; --accent-border: #191919; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --surface: #191919; --surface-2: #232323; --text: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #555555; --series-1: #338ced; --series-2: #e76624;
+  --div-neg: #338ced; --div-mid: #383838; --div-pos: #eb6263; --accent-border: #efefef; } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --surface: #191919; --surface-2: #232323; --text: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #555555; --series-1: #338ced; --series-2: #e76624;
+  --div-neg: #338ced; --div-mid: #383838; --div-pos: #eb6263; --accent-border: #efefef; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; } h2 { font-size: 1.2rem; margin: 32px 0 4px; }
+.sub { color: var(--text-2); margin: 0 0 16px; }
+p { margin: 8px 0; } .note { color: var(--text-2); font-size: .9rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 12px 16px; }
+.tile .label { color: var(--text-2); font-size: .85rem; }
+.tile .value { font-size: 2rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .detail { font-size: .9rem; }
+.chart-scroll { overflow-x: auto; margin: 8px 0; }
+.chart { position: relative; min-width: 520px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-2); font-size: 12px; }
+.chart .end-label { fill: var(--text); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin: 4px 0; }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 0; margin-right: 6px;
+  vertical-align: middle; border-top: 3px solid var(--c); }
+.legend span.dashed::before { border-top-style: dashed; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--text);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; font-size: .85rem;
+  white-space: nowrap; opacity: 0; transition: opacity .1s; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.tip b { font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 8px 0; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+td { white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-2); font-weight: 600; font-size: .9rem; }
+td.mark { outline: 2px solid var(--accent-border); outline-offset: -2px; font-weight: 650; }
+details { margin: 8px 0; } summary { cursor: pointer; color: var(--text-2); }
+.scroll { overflow-x: auto; }
+</style></head><body><main><h1>Yacimientos de Cuntis</h1><p class="sub">Castrolandín, Alto do Castro y sus vecinos documentados</p>
+<style>
+.chart.site-map { min-width: 0; max-width: 600px; margin: 8px auto; }
+.site-map .ring { fill: none; stroke: var(--grid); stroke-dasharray: 4 4; }
+.site-map .other { fill: var(--text-2); }
+.site-map .label { fill: var(--text); font-size: 14px; }
+.site-map .ring-label, .site-map .scale text { fill: var(--text-2); font-size: 12px; }
+.site-map .scale line { stroke: var(--text-2); stroke-width: 2; }
+.site-map .mark { stroke: var(--surface); stroke-width: 2; }
+.timeline .axis line { stroke: var(--grid); }
+.timeline .axis text, .timeline .row-label { fill: var(--text-2); font-size: 12px; }
+.timeline .row-label.main { fill: var(--text); font-size: 13px; }
+.timeline .start line { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.timeline .start text { fill: var(--text); font-size: 12px; }
+.key { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin: 4px 0 12px; align-items: center; }
+.key svg { vertical-align: middle; margin-right: 6px; }
+</style>
+<p>Los castros documentados que el juego colocará en el mapa, leídos de <code>data/yacimientos.json</code>. Castrolandín es el castro del jugador; Alto do Castro, el castro del que sale el grupo fundador y su socio principal. Los demás salen del inventario de castros de Cuntis de 2002: están localizados pero <b>sin excavar ni fechar</b>, así que si estaban habitados hacia el 300 a. C. es una reconstrucción.</p><div class="tiles"><div class="tile"><div class="label">Castros documentados</div><div class="value">13</div><div class="detail">11 sin fechar</div></div><div class="tile"><div class="label">Alto do Castro</div><div class="value">0,8 km</div><div class="detail">al S de Castrolandín; sus excavadores hablan de «apenas 750 metros»</div></div><div class="tile"><div class="label">Fases fechadas de Alto do Castro</div><div class="value">3</div><div class="detail">ss. V–I a. C., por carbono 14 y cerámica</div></div></div><h2>Mapa</h2><div class="legend"><span style="--c:var(--series-1)">Castrolandín</span><span style="--c:var(--series-2)">Alto do Castro</span><span style="--c:var(--text-2)">Otros castros de Cuntis (sin fechar)</span></div><div class="chart site-map"><svg viewBox="0 0 560 560" role="img" aria-label="Mapa de los castros de Cuntis alrededor de Castrolandín"><circle class="ring" cx="280.0" cy="280.0" r="47.2"/><text class="ring-label" x="317.5" y="242.5">1 km</text><circle class="ring" cx="280.0" cy="280.0" r="117.9"/><text class="ring-label" x="367.7" y="192.3">2,5 km</text><circle class="ring" cx="280.0" cy="280.0" r="235.8"/><text class="ring-label" x="451.5" y="108.5">5 km</text><g class="scale"><text x="532" y="24" text-anchor="middle">N</text><line x1="532" y1="30" x2="532" y2="54"/><line x1="24" y1="536" x2="71.2" y2="536"/><text x="24" y="528">1 km</text></g><circle class="other mark" cx="230.5" cy="365.1" r="5"><title>Castro de Meira, 199 m de altitud · 2,1 km al SO de Castrolandín</title></circle><text class="label" x="240.5" y="369.1" text-anchor="start">Meira</text><circle class="other mark" cx="335.4" cy="365.1" r="5"><title>Castro Sebil, 545 m de altitud · 2,2 km al SE de Castrolandín</title></circle><text class="label" x="345.4" y="369.1" text-anchor="start">Sebil</text><circle class="other mark" cx="284.7" cy="388.7" r="5"><title>Castro de Xinzo, 305 m de altitud · 2,3 km al S de Castrolandín</title></circle><text class="label" x="294.7" y="392.7" text-anchor="start">Xinzo</text><circle class="other mark" cx="155.0" cy="188.3" r="5"><title>Castro de Montesandeu, 333 m de altitud · 3,3 km al NO de Castrolandín</title></circle><text class="label" x="165.0" y="192.3" text-anchor="start">Montesandeu</text><circle class="other mark" cx="216.3" cy="134.0" r="5"><title>Castro de Vilar de Mato · 3,4 km al NO de Castrolandín</title></circle><text class="label" x="226.3" y="138.0" text-anchor="start">Vilar de Mato</text><circle class="other mark" cx="112.5" cy="211.8" r="5"><title>Castro da Bragaña, 340 m de altitud · 3,8 km al O de Castrolandín</title></circle><text class="label" x="122.5" y="215.8" text-anchor="start">Bragaña</text><circle class="other mark" cx="405.0" cy="152.9" r="5"><title>Castro de Arcos, 502 m de altitud · 3,8 km al NE de Castrolandín</title></circle><text class="label" x="395.0" y="156.9" text-anchor="end">Arcos</text><circle class="other mark" cx="103.1" cy="332.1" r="5"><title>Castro de Sobrada, 206 m de altitud · 3,9 km al O de Castrolandín</title></circle><text class="label" x="113.1" y="336.1" text-anchor="start">Sobrada</text><circle class="other mark" cx="409.7" cy="419.4" r="5"><title>Castro de Entrecastros, 391 m de altitud · 4,0 km al SE de Castrolandín</title></circle><text class="label" x="399.7" y="423.4" text-anchor="end">Entrecastros</text><circle class="other mark" cx="357.8" cy="82.1" r="5"><title>Castroloureiro, 334 m de altitud · 4,5 km al N de Castrolandín</title></circle><text class="label" x="367.8" y="86.1" text-anchor="start">Castroloureiro</text><circle class="other mark" cx="98.4" cy="433.5" r="5"><title>Castro de Hervés, 207 m de altitud · 5,0 km al SO de Castrolandín</title></circle><text class="label" x="108.4" y="437.5" text-anchor="start">Hervés</text><circle class="mark" cx="287.1" cy="318.9" r="7" style="fill:var(--series-2)"><title>Alto do Castro, 272 m de altitud · 0,8 km al S de Castrolandín</title></circle><text class="label" x="297.1" y="334.9" text-anchor="start" style="font-weight:650">Alto do Castro</text><circle class="mark" cx="280.0" cy="280.0" r="7" style="fill:var(--series-1)"><title>Castrolandín, 245 m de altitud</title></circle><text class="label" x="290.0" y="284.0" text-anchor="start" style="font-weight:650">Castrolandín</text></svg></div><p class="note">Coordenadas UTM del huso 29 publicadas en las hojas 1:25 000, sin datum declarado (probablemente ED50, a unos 200 m del actual ETRS89; las distancias entre castros no cambian). Pasa el ratón por un punto para ver su altitud y su distancia. El relieve real llegará con el modelo digital del terreno.</p><h2>Cronología</h2><div class="key"><span><svg width="28" height="14"><rect x="1" y="1" width="26" height="12" rx="3" style="fill:var(--text-2)"/></svg>consenso</span><span><svg width="28" height="14"><defs><pattern id="k-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--text-2)" stroke-width="2.5"/></pattern></defs><rect x="1" y="1" width="26" height="12" rx="3" fill="url(#k-hatch)" style="stroke:var(--text-2)"/></svg>debatido</span><span><svg width="28" height="14"><rect x="1" y="1" width="26" height="12" rx="3" fill="none" style="stroke:var(--text-2)" stroke-width="2" stroke-dasharray="4 3"/></svg>reconstrucción</span></div><div class="chart-scroll"><div class="chart timeline"><svg viewBox="0 0 760 152" role="img" aria-label="Fases de ocupación fechadas"><defs><pattern id="hatch-alto_do_castro" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--series-2)" stroke-width="3"/></pattern><pattern id="hatch-castrolandin" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--series-1)" stroke-width="3"/></pattern></defs><g class="axis"><line x1="210.6" y1="22" x2="210.6" y2="126"/><text x="210.6" y="144" text-anchor="middle">501 a. C.</text><line x1="292.1" y1="22" x2="292.1" y2="126"/><text x="292.1" y="144" text-anchor="middle">401 a. C.</text><line x1="373.5" y1="22" x2="373.5" y2="126"/><text x="373.5" y="144" text-anchor="middle">301 a. C.</text><line x1="455.0" y1="22" x2="455.0" y2="126"/><text x="455.0" y="144" text-anchor="middle">201 a. C.</text><line x1="536.4" y1="22" x2="536.4" y2="126"/><text x="536.4" y="144" text-anchor="middle">101 a. C.</text><line x1="617.8" y1="22" x2="617.8" y2="126"/><text x="617.8" y="144" text-anchor="middle">1 a. C.</text><line x1="699.3" y1="22" x2="699.3" y2="126"/><text x="699.3" y="144" text-anchor="middle">100 d. C.</text></g><text class="row-label main" x="120" y="52" text-anchor="end">Alto do Castro</text><rect x="171.7" y="38" width="120.2" height="22" rx="4" fill="var(--surface)" style="stroke:var(--series-2)" stroke-width="2" stroke-dasharray="4 3"><title>550 a. C. – 401 a. C. (reconstrucción). Fase 1: termina a finales del s. V a. C. (C-14 del abandono: 410–370 a. C.); el comienzo no está fechado y se toma hacia el 550 a. C.</title></rect><rect x="293.9" y="38" width="160.9" height="22" rx="4" style="fill:var(--series-2)"><title>400 a. C. – 201 a. C. (consenso). Fase 2 (ss. IV–III a. C.): todo el recinto habitado, defensas ampliadas, metalurgia del bronce.</title></rect><rect x="456.8" y="38" width="160.9" height="22" rx="4" style="fill:var(--series-2)"><title>200 a. C. – 1 a. C. (consenso). Fase 3 (ss. II–I a. C.), hasta el abandono hacia el cambio de era.</title></rect><text class="row-label main" x="120" y="96" text-anchor="end">Castrolandín</text><rect x="293.9" y="82" width="160.9" height="22" rx="4" fill="url(#hatch-castrolandin)" style="stroke:var(--series-1)" stroke-width="1.5"><title>400 a. C. – 201 a. C. (debatido). Fundación en el s. IV a. C. según un póster de 2015 y la Deputación; no se ha localizado su base publicada. Es la fecha que usa el juego (ADR 0009).</title></rect><rect x="456.8" y="82" width="79.4" height="22" rx="4" style="fill:var(--series-1)"><title>200 a. C. – 101 a. C. (consenso). Fase anterior a la principal, «probablemente del siglo II ane»: un fondo de cabaña y una pequeña construcción oval de piedra.</title></rect><rect x="538.2" y="82" width="160.9" height="22" rx="4" style="fill:var(--series-1)"><title>100 a. C. – 100 d. C. (consenso). Ocupación principal: de inicios del s. I a. C. a finales del s. I d. C.</title></rect><g class="start"><line x1="374.3" y1="16" x2="374.3" y2="126"/><text x="380.3" y="14">inicio de la partida (300 a. C.)</text></g></svg></div></div><p class="note">El relleno indica la certeza de cada fase. Entre las fases de Alto do Castro hubo abandonos de duración desconocida. La fase de Castrolandín del s. IV–III a. C. es «debatido»: la propone un póster de 2015 sin base publicada que hayamos localizado; es la fecha que usa la partida (ADR 0009). Sus excavadores ven la ocupación de Castrolandín como «claramente sucesiva» a la de Alto do Castro.</p><h2>Tabla</h2><div class="scroll"><table><thead><tr><th>Castro</th><th>Otros nombres</th><th>Altitud</th><th>Desde Castrolandín</th><th>Fechado</th></tr></thead><tbody><tr><td>Castrolandín</td><td>—</td><td>245 m</td><td>—</td><td>sí</td></tr><tr><td>Alto do Castro</td><td>Castro de Laxos</td><td>272 m</td><td>0,8 km S</td><td>sí</td></tr><tr><td>Castro de Meira</td><td>O Castelo</td><td>199 m</td><td>2,1 km SO</td><td>no</td></tr><tr><td>Castro Sebil</td><td>—</td><td>545 m</td><td>2,2 km SE</td><td>no</td></tr><tr><td>Castro de Xinzo</td><td>—</td><td>305 m</td><td>2,3 km S</td><td>no</td></tr><tr><td>Castro de Montesandeu</td><td>—</td><td>333 m</td><td>3,3 km NO</td><td>no</td></tr><tr><td>Castro de Vilar de Mato</td><td>Coto dos Castros</td><td>—</td><td>3,4 km NO</td><td>no</td></tr><tr><td>Castro de Arcos</td><td>—</td><td>502 m</td><td>3,8 km NE</td><td>no</td></tr><tr><td>Castro da Bragaña</td><td>Monte da Cruz</td><td>340 m</td><td>3,8 km O</td><td>no</td></tr><tr><td>Castro de Sobrada</td><td>—</td><td>206 m</td><td>3,9 km O</td><td>no</td></tr><tr><td>Castro de Entrecastros</td><td>Coto da Raposeira</td><td>391 m</td><td>4,0 km SE</td><td>no</td></tr><tr><td>Castroloureiro</td><td>A Aurela</td><td>334 m</td><td>4,5 km N</td><td>no</td></tr><tr><td>Castro de Hervés</td><td>—</td><td>207 m</td><td>5,0 km SO</td><td>no</td></tr></tbody></table></div><p class="note">Fuentes: Cobas Fernández y Parcero Oubiña (2006), <i>TAPA</i> 37; Ayán Vila (coord., 2002), <i>TAPA</i> 29; Parcero Oubiña (2000). Fichas completas en <code>docs/historia/castros/</code>. Reproducir: <code>python3 tools/informe_yacimientos.py</code>.</p></main><script>
+document.querySelectorAll('.chart[data-series]').forEach(function (box) {
+  var d = JSON.parse(box.dataset.series), svg = box.querySelector('svg'),
+      tip = box.querySelector('.tip'), cross = svg.querySelector('.cross'),
+      dots = svg.querySelectorAll('.dot'), hit = svg.querySelector('.hit');
+  function show(ev) {
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var i = Math.round((p.x - d.x0) / (d.x1 - d.x0) * (d.xs.length - 1));
+    i = Math.max(0, Math.min(d.xs.length - 1, i));
+    var x = d.x0 + (d.x1 - d.x0) * i / (d.xs.length - 1);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.style.opacity = 1;
+    var rows = ['<div>' + d.xlabel + ' ' + d.xs[i] + '</div>'];
+    d.series.forEach(function (s, k) {
+      dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', s.py[i]); dots[k].style.opacity = 1;
+      rows.push('<div><i style="background:var(' + s.color + ')"></i>' + s.name + ': <b>' + s.fmt[i] + '</b></div>');
+    });
+    tip.innerHTML = rows.join('');
+    var r = box.getBoundingClientRect(), left = ev.clientX - r.left + 12;
+    if (left + tip.offsetWidth > r.width) left = ev.clientX - r.left - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (ev.clientY - r.top - 10) + 'px';
+    tip.style.opacity = 1;
+  }
+  function hide() { tip.style.opacity = 0; cross.style.opacity = 0;
+    dots.forEach(function (c) { c.style.opacity = 0; }); }
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerleave', hide);
+});
+</script></body></html>
