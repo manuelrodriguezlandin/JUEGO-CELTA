@@ -1,5 +1,6 @@
 #include "galsim/naming.hpp"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -31,7 +32,11 @@ void NamingSystem::name_newcomers(const World& world) {
     const auto sibling_names = [&](const Person& person) {
         std::vector<const PersonalName*> taken;
         if (person.mother == kNobody && person.father == kNobody) return taken;
-        for (PersonId id = 1; id < person.id; ++id) {
+        // Siblings are born after their parents: start the search there.
+        PersonId first = person.id;
+        if (person.mother != kNobody) first = std::min(first, person.mother);
+        if (person.father != kNobody) first = std::min(first, person.father);
+        for (PersonId id = first + 1; id < person.id; ++id) {
             const Person& other = people[id - 1];
             if (other.is_dead()) continue;
             if ((person.mother != kNobody && other.mother == person.mother) ||
