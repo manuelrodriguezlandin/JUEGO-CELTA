@@ -62,11 +62,34 @@ El director decidió ([0009](0009-rondas-3-y-4-personas-castrolandin-y-alimentos
   - sin asentamientos, nadie se muda.
 - **Prueba de oro nueva:** dos asentamientos (42 + 28 personas, 30 años) con los datos reales, que debe dar la misma huella en GCC, Clang y MSVC. Las dos pruebas de oro anteriores cambian de huella a propósito; la población es idéntica (312 personas, 142 vivas en el castro de oro).
 
+## Situación de partida: la fundación de Castrolandín (añadido el 11-12)
+
+`create_founding(semilla, año, datos, opciones)` en `scenario.hpp`; en la línea de comandos `--alto N --grupo M --historia A`, y en la interfaz C `galsim_world_create_founding`.
+
+1. **Historia previa.** Alto do Castro se simula `historia` años (30 por defecto) antes del 300 a. C. con las mismas reglas que la partida. Así hay padres, hermanos, viudas y primos reales. Empieza un poco más pequeño (≈ +0,5 % anual sin crisis) para acabar cerca del tamaño pedido.
+2. **Repetición reproducible.**
+   - La historia es azarosa: tras 30 años, 60 personas dan 66 ± 14.
+   - Si no termina a menos de un 10 % de los tamaños pedidos (como mínimo, 2 personas), se prueba otra historia, con una semilla derivada de la de la partida y del número de intento. Misma semilla, mismo mundo.
+   - Tras 64 intentos se usa la más cercana y se avisa.
+   - Con 70 y 28, las 20 semillas de prueba cuadran, casi siempre en pocos intentos.
+   - Escoger historias por su tamaño final condiciona un poco su demografía; con una banda del 10 % alrededor de lo esperable, el sesgo es pequeño.
+3. **Salida en primavera.** El primer día de primavera del año de inicio (20 de marzo), un grupo sale de Alto do Castro y funda Castrolandín: suceso `kSettlementFounded` y una mudanza `kFounding` por persona. La partida empieza ese día.
+4. **Quién se va: familias enteras.** Es una regla provisional, reconstrucción del estudio, pendiente del visto bueno de `personas.md` §10.
+   - **Qué es una familia:** una pareja, o un padre o una madre sin pareja, con sus hijos menores de `edad_dependencia`; un adulto sin hijos pequeños es una familia de uno.
+   - **Quién puede irse:** las familias en las que la mujer de la pareja, o el adulto solo, tiene menos de 40 años. Los adultos solos, solo desde los 18. Las segregaciones las encabezan familias jóvenes.
+   - **Cómo se eligen:** al azar hasta llegar al tamaño del grupo sin pasarse.
+   - **Los huérfanos** se quedan con la comunidad.
+5. **Tamaños provisionales.** Por defecto, 70 personas antes de la salida (la estimación de Parcero 2000) y 28 que se van: la opción ★ c de la ronda 5. Se cambian con un parámetro cuando el director responda.
+6. **Partidas guardadas.** La partida de la fundación se carga en un mundo de castro creado sin personas: los sistemas son los mismos.
+
+**Pruebas:**
+- 20 semillas: tamaños, comienzo en primavera, sucesos, familias enteras, todos con nombre y parientes entre los dos castros;
+- determinismo; guardar → cargar → continuar;
+- opciones inválidas; otros tamaños;
+- interfaz C;
+- nueva prueba de oro de la fundación más 10 años, con dos intentos, que ejercita la semilla derivada.
+
 ## Siguiente paso
 
-La **situación de partida** de 0009:
-- Alto do Castro con familias reales;
-- la salida de un grupo formado por familias;
-- la fundación de Castrolandín en la primavera del 300 a. C.
-
-Depende del tamaño de los dos asentamientos (ronda 5, pregunta 1). El método previsto es técnico: simular unas décadas de Alto do Castro antes del 300 a. C. para que existan parentescos reales, y elegir después las familias que se van.
+- Informe de la partida de la fundación: población de los dos castros, parejas entre ellos y mudanzas.
+- Cuando el director responda la ronda 5, fijar los tamaños.

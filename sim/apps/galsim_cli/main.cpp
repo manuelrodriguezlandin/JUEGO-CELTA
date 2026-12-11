@@ -2,6 +2,7 @@
 //
 //   galsim --seed 42 --start-bce 500 --years 50
 //   galsim --seed 42 --start-bce 300 --years 100 --castro 150 --exportar sim.json
+//   galsim --seed 42 --start-bce 300 --years 50 --alto 70 --grupo 28 --exportar sim.json
 //
 // Output is in Spanish because it is read by the creative director. The JSON
 // export feeds the readable reports (tools/informe_simulacion.py).
@@ -13,6 +14,7 @@
 #include <cstring>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -33,6 +35,10 @@ void print_usage() {
         "  --years N        años que se simulan (por defecto 10)\n"
         "  --days N         días que se simulan (sustituye a --years)\n"
         "  --castro N       puebla un castro de N personas con la demografía de fondo\n"
+        "  --alto N         partida de la fundación: Alto do Castro con N personas antes\n"
+        "                   de la salida (por defecto 70, provisional)\n"
+        "  --grupo N        personas que salen a fundar Castrolandín (por defecto 28)\n"
+        "  --historia N     años de Alto do Castro simulados antes del inicio (por defecto 30)\n"
         "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
         "  --exportar RUTA  guarda personas y sucesos en JSON para los informes\n"
         "  --help           muestra esta ayuda");
@@ -68,11 +74,13 @@ std::string json_string(std::string_view text) {
 }
 
 // Writes everyone who has lived and the event log as compact JSON arrays.
-bool export_json(const std::string& path, const galsim::World& world, const galsim::WorldConfig& config,
-                 const galsim::DemographySystem* demography, const galsim::NamingSystem* naming) {
+bool export_json(const std::string& path, const galsim::World& world, const galsim::DemographySystem* demography,
+                 const galsim::NamingSystem* naming, std::int64_t start_day) {
+    const galsim::WorldConfig& config = world.config();
     std::string text;
     text += "{\"formato\":1,\"semilla\":" + std::to_string(config.seed) +
             ",\"anio_inicio\":" + std::to_string(config.start_year) +
+            ",\"dia_inicio_partida\":" + std::to_string(start_day) +
             ",\"dias\":" + std::to_string(world.days_elapsed()) +
             ",\"dias_por_anio\":" + std::to_string(galsim::kDaysPerYear) + ",\n";
     text += "\"asentamientos_campos\":[\"id\",\"nombre\",\"fundacion\",\"origen\"],\n\"asentamientos\":[";
@@ -118,6 +126,8 @@ int main(int argc, char** argv) {
     galsim::WorldConfig config;
     std::int64_t days = 10LL * galsim::kDaysPerYear;
     std::int64_t castro = 0;
+    bool founding = false;
+    galsim::FoundingOptions founding_options;
     std::string data_dir = GALSIM_DATA_DIR;
     std::string export_path;
 
@@ -155,6 +165,15 @@ int main(int argc, char** argv) {
             days = value;
         } else if (std::strcmp(arg, "--castro") == 0 && value >= 0 && value <= 100000) {
             castro = value;
+        } else if (std::strcmp(arg, "--alto") == 0 && value > 0 && value <= 100000) {
+            founding = true;
+            founding_options.mother_size = static_cast<std::uint32_t>(value);
+        } else if (std::strcmp(arg, "--grupo") == 0 && value > 0 && value <= 100000) {
+            founding = true;
+            founding_options.group_size = static_cast<std::uint32_t>(value);
+        } else if (std::strcmp(arg, "--historia") == 0 && value > 0 && value <= 200) {
+            founding = true;
+            founding_options.history_years = static_cast<std::int32_t>(value);
         } else {
             std::fprintf(stderr, "Opción desconocida: %s\n", arg);
             print_usage();
@@ -162,18 +181,49 @@ int main(int argc, char** argv) {
         }
     }
 
-    galsim::World world(config);
+    if (founding && castro > 0) {
+        std::fprintf(stderr, "--castro no se puede combinar con --alto, --grupo ni --historia\n");
+        return 2;
+    }
+    std::optional<galsim::World> holder;
     galsim::DemographySystem* demography = nullptr;
     galsim::NamingSystem* naming = nullptr;
-    if (castro > 0) {
-        const galsim::CastroSetup setup = galsim::setup_castro(world, static_cast<std::size_t>(castro), data_dir);
+    std::int64_t start_day = 0;
+    std::string founding_text;
+    if (founding) {
+        galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
-            std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
+            std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
             return 1;
         }
+        holder.emplace(std::move(*setup.world));
         demography = setup.demography;
         naming = setup.naming;
+        start_day = setup.start_day;
+        auto living_in = [&](galsim::SettlementId home) {
+            std::size_t n = 0;
+            for (const galsim::PersonId id : holder->people().living()) n += holder->people().all()[id - 1].home == home;
+            return n;
+        };
+        founding_text = "Fundación:      " + std::to_string(living_in(setup.founded)) + " personas salen de " +
+                        founding_options.mother_name + " (quedan " + std::to_string(living_in(setup.mother)) +
+                        ") y fundan " + founding_options.new_name + "\n" + "Historia previa: " +
+                        std::to_string(founding_options.history_years) + " años, " + std::to_string(setup.attempts) +
+                        (setup.attempts == 1 ? " intento" : " intentos") +
+                        (setup.sizes_met ? "" : " (ninguno cuadró del todo: se usa el más cercano)") + "\n";
+    } else {
+        holder.emplace(config);
+        if (castro > 0) {
+            const galsim::CastroSetup setup = galsim::setup_castro(*holder, static_cast<std::size_t>(castro), data_dir);
+            if (!setup) {
+                std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
+                return 1;
+            }
+            demography = setup.demography;
+            naming = setup.naming;
+        }
     }
+    galsim::World& world = *holder;
     const std::string start = galsim::format_date_es(world.date());
 
     const auto t0 = std::chrono::steady_clock::now();
@@ -182,17 +232,21 @@ int main(int argc, char** argv) {
     const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 
     const galsim::Date end = world.date();
-    std::printf("Semilla:        %llu\n", static_cast<unsigned long long>(config.seed));
+    std::printf("Semilla:        %llu", static_cast<unsigned long long>(config.seed));
+    if (world.config().seed != config.seed) {
+        std::printf(" (historia derivada: %llu)", static_cast<unsigned long long>(world.config().seed));
+    }
+    std::printf("\n%s", founding_text.c_str());
     std::printf("Inicio:         %s\n", start.c_str());
     std::printf("Final:          %s (%s)\n", galsim::format_date_es(end).c_str(),
                 galsim::season_name_es(galsim::season_of(end.day_of_year)));
-    std::printf("Días simulados: %lld\n", static_cast<long long>(world.days_elapsed()));
+    std::printf("Días simulados: %lld\n", static_cast<long long>(world.days_elapsed() - start_day));
     std::printf("Tiempo real:    %.2f ms\n", ms);
     std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world.state_hash()));
     std::printf("Sucesos:        %zu\n", world.events().size());
     std::printf("Personas:       %zu (vivas: %zu)\n", world.people().size(), world.people().living().size());
     if (!export_path.empty()) {
-        if (!export_json(export_path, world, config, demography, naming)) {
+        if (!export_json(export_path, world, demography, naming, start_day)) {
             std::fprintf(stderr, "No se puede escribir %s\n", export_path.c_str());
             return 1;
         }

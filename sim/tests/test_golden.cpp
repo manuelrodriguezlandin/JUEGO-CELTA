@@ -147,3 +147,21 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
+
+// The starting situation of the game (ADR 0009/0010): decades of history of Alto
+// do Castro, the departure of whole families and ten years of both castros.
+// Update kExpected deliberately when the data, the demography, the naming or the
+// founding rules change.
+TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
+    FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& world = *setup.world;
+    world.step_days(10 * kDaysPerYear);
+    INFO("attempts = " << setup.attempts << ", people = " << world.people().size()
+                       << ", living = " << world.people().living().size());
+    CHECK(setup.sizes_met);
+
+    constexpr std::uint64_t kExpected = 0xC012DBBB013BDC9FULL;
+    INFO("golden hash = " << world.state_hash());
+    CHECK(world.state_hash() == kExpected);
+}

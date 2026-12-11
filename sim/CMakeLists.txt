@@ -73,6 +73,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_names.cpp
     tests/test_naming.cpp
     tests/test_settlements.cpp
+    tests/test_founding.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp
     tests/test_people.cpp

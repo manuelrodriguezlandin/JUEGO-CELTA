@@ -1,44 +1,243 @@
 #include "galsim/scenario.hpp"
 
+#include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include <utility>
+#include <vector>
+
+#include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
 
 namespace galsim {
+
+namespace {
+
+// Everything a castro world needs from data/, read once.
+struct CastroData {
+    std::optional<DemographyParams> demography;
+    std::optional<NameTable> names;
+    std::optional<EpochTable> epochs;
+    std::string error;
+};
+
+CastroData load_castro_data(const std::string& data_dir) {
+    CastroData data;
+    DemographyLoadResult demography = load_demography(data_dir + "/demografia.json");
+    if (!demography) {
+        data.error = demography.error;
+        return data;
+    }
+    NameLoadResult names = load_names(data_dir + "/nombres.json");
+    if (!names) {
+        data.error = names.error;
+        return data;
+    }
+    EpochLoadResult epochs = load_epochs(data_dir + "/epocas.json");
+    if (!epochs) {
+        data.error = epochs.error;
+        return data;
+    }
+    data.demography = std::move(demography.params);
+    data.names = std::move(names.table);
+    data.epochs = std::move(epochs.table);
+    return data;
+}
+
+bool valid_name(std::string_view name) { return !name.empty() && name.size() <= Settlements::kMaxNameBytes; }
+
+// Adds the systems of a castro world, in the order every front end uses.
+CastroSetup add_castro_systems(World& world, const CastroData& data) {
+    CastroSetup setup;
+    setup.demography =
+        static_cast<DemographySystem*>(world.add_system(std::make_unique<DemographySystem>(*data.demography)));
+    setup.naming = static_cast<NamingSystem*>(world.add_system(std::make_unique<NamingSystem>(*data.names, *data.epochs)));
+    return setup;
+}
+
+// ------------------------------------------------------------------ founding
+
+constexpr std::uint64_t kAttemptSeedStream = 0x464F554E44000000ULL;  // "FOUND"
+constexpr std::uint64_t kGroupStream = 0x47524F5550000000ULL;        // "GROUP"
+constexpr std::uint32_t kMaxAttempts = 64;
+
+std::uint64_t attempt_seed(std::uint64_t seed, std::uint32_t attempt) {
+    if (attempt == 0) return seed;
+    Rng rng = Rng::for_stream(seed, kAttemptSeedStream | attempt);
+    return rng.next_u64();
+}
+
+std::int64_t tolerance(std::int64_t target) { return std::max<std::int64_t>(2, target / 10); }
+
+// A family that leaves or stays together, in id order.
+using Family = std::vector<PersonId>;
+
+// Families of the living people of `home` that may leave (FoundingOptions).
+std::vector<Family> movable_families(const World& world, const DemographySystem& demography, SettlementId home,
+                                     const FoundingOptions& options) {
+    const People& people = world.people();
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t dependent = (demography.params().dependent_age * Fixed::from_int(kDaysPerYear)).floor_int();
+    auto lives_here = [&](PersonId id) {
+        const Person* p = people.find(id);
+        return p != nullptr && !p->is_dead() && p->home == home;
+    };
+    auto is_child = [&](const Person& p) { return today - p.birth_day < dependent; };
+
+    std::vector<std::size_t> family_of(people.size() + 1, SIZE_MAX);
+    std::vector<Family> families;
+    std::vector<PersonId> heads;
+    // Adults: couples (keyed by the woman) and single adults.
+    for (const PersonId id : people.living()) {
+        const Person& p = people.all()[id - 1];
+        if (p.home != home || is_child(p) || family_of[id] != SIZE_MAX) continue;
+        const PersonId partner = demography.partner_of(id);
+        Family family{id};
+        PersonId head = id;
+        if (partner != kNobody && lives_here(partner)) {
+            family.push_back(partner);
+            head = p.sex == Sex::Female ? id : partner;
+        }
+        for (const PersonId member : family) family_of[member] = families.size();
+        families.push_back(std::move(family));
+        heads.push_back(head);
+    }
+    // Children go with their mother, or with their father if she is not here.
+    for (const PersonId id : people.living()) {
+        const Person& p = people.all()[id - 1];
+        if (p.home != home || !is_child(p)) continue;
+        PersonId parent = lives_here(p.mother) ? p.mother : (lives_here(p.father) ? p.father : kNobody);
+        if (parent == kNobody || family_of[parent] == SIZE_MAX) continue;  // orphans stay with the community
+        family_of[id] = family_of[parent];
+        families[family_of[parent]].push_back(id);
+    }
+    std::vector<Family> movable;
+    for (std::size_t i = 0; i < families.size(); ++i) {
+        const Person& head = people.all()[heads[i] - 1];
+        const std::int64_t age = People::age_years(head, today);
+        if (age >= options.max_head_age) continue;
+        if (families[i].size() == 1 && age < options.min_single_age) continue;
+        std::sort(families[i].begin(), families[i].end());
+        movable.push_back(std::move(families[i]));
+    }
+    return movable;
+}
+
+// Picks families at random until the group reaches the target (within the
+// tolerance), never overshooting it by more than the tolerance.
+std::vector<PersonId> pick_group(const World& world, std::vector<Family> families, std::int64_t target) {
+    Rng rng = world.stream(kGroupStream);
+    for (std::size_t i = families.size(); i > 1; --i) {  // Fisher-Yates
+        const auto j = static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(i) - 1));
+        std::swap(families[i - 1], families[j]);
+    }
+    const std::int64_t slack = tolerance(target);
+    std::vector<PersonId> group;
+    for (const Family& family : families) {
+        const auto size = static_cast<std::int64_t>(group.size() + family.size());
+        if (size > target + slack) continue;
+        group.insert(group.end(), family.begin(), family.end());
+        if (static_cast<std::int64_t>(group.size()) >= target - slack) break;
+    }
+    std::sort(group.begin(), group.end());
+    return group;
+}
+
+std::size_t living_in(const World& world, SettlementId home) {
+    std::size_t n = 0;
+    for (const PersonId id : world.people().living()) n += world.people().all()[id - 1].home == home ? 1U : 0U;
+    return n;
+}
+
+}  // namespace
 
 CastroSetup setup_castro(World& world, std::size_t founders, const std::string& data_dir,
                          std::string_view name) {
     CastroSetup setup;
-    if (founders > 0 && (name.empty() || name.size() > Settlements::kMaxNameBytes)) {
+    if (founders > 0 && !valid_name(name)) {
         setup.error = "invalid settlement name";
         return setup;
     }
-    const DemographyLoadResult params = load_demography(data_dir + "/demografia.json");
-    if (!params) {
-        setup.error = params.error;
+    const CastroData data = load_castro_data(data_dir);
+    if (!data.error.empty()) {
+        setup.error = data.error;
         return setup;
     }
-    NameLoadResult names = load_names(data_dir + "/nombres.json");
-    if (!names) {
-        setup.error = names.error;
-        return setup;
-    }
-    EpochLoadResult epochs = load_epochs(data_dir + "/epocas.json");
-    if (!epochs) {
-        setup.error = epochs.error;
-        return setup;
-    }
-    auto* demography =
-        static_cast<DemographySystem*>(world.add_system(std::make_unique<DemographySystem>(*params.params)));
-    auto* naming = static_cast<NamingSystem*>(
-        world.add_system(std::make_unique<NamingSystem>(std::move(*names.table), std::move(*epochs.table))));
+    setup = add_castro_systems(world, data);
     if (founders > 0) {
         setup.settlement = world.add_settlement(name, world.days_elapsed());
-        demography->add_population(world, founders, setup.settlement);
+        setup.demography->add_population(world, founders, setup.settlement);
     }
-    naming->name_newcomers(world);
-    setup.demography = demography;
-    setup.naming = naming;
+    setup.naming->name_newcomers(world);
     return setup;
+}
+
+FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const std::string& data_dir,
+                              const FoundingOptions& options) {
+    FoundingSetup result;
+    if (options.group_size == 0 || options.mother_size <= options.group_size || options.mother_size > 100000) {
+        result.error = "the group must be smaller than the mother settlement (and both positive)";
+        return result;
+    }
+    if (options.history_years < 1 || options.history_years > 200) {
+        result.error = "history_years must be between 1 and 200";
+        return result;
+    }
+    if (!valid_name(options.mother_name) || !valid_name(options.new_name)) {
+        result.error = "invalid settlement name";
+        return result;
+    }
+    const CastroData data = load_castro_data(data_dir);
+    if (!data.error.empty()) {
+        result.error = data.error;
+        return result;
+    }
+
+    const auto group_target = static_cast<std::int64_t>(options.group_size);
+    const auto rest_target = static_cast<std::int64_t>(options.mother_size - options.group_size);
+    // The history grows about 0.5 % a year without crises (ADR 0007): start
+    // smaller so that it ends near the requested size.
+    const auto initial = static_cast<std::size_t>(
+        std::max<std::int64_t>(2, static_cast<std::int64_t>(options.mother_size) * 1000 /
+                                      (1000 + 5 * static_cast<std::int64_t>(options.history_years))));
+    std::int64_t best_error = INT64_MAX;
+
+    for (std::uint32_t attempt = 0; attempt < kMaxAttempts; ++attempt) {
+        WorldConfig config;
+        config.seed = attempt_seed(seed, attempt);
+        config.start_year = start_year - options.history_years;
+        World world(config);
+        CastroSetup systems = add_castro_systems(world, data);
+        const SettlementId mother = world.add_settlement(options.mother_name, 0);
+        systems.demography->add_population(world, initial, mother);
+        systems.naming->name_newcomers(world);
+
+        world.step_days(static_cast<std::int64_t>(options.history_years) * kDaysPerYear);
+        while (season_of(world.date().day_of_year) != Season::Spring) world.step_days(1);
+
+        const std::vector<PersonId> group = pick_group(
+            world, movable_families(world, *systems.demography, mother, options), group_target);
+        const auto leaving = static_cast<std::int64_t>(group.size());
+        const auto staying = static_cast<std::int64_t>(living_in(world, mother)) - leaving;
+        const std::int64_t error = std::abs(leaving - group_target) + std::abs(staying - rest_target);
+        const bool fits = std::abs(leaving - group_target) <= tolerance(group_target) &&
+                          std::abs(staying - rest_target) <= tolerance(rest_target);
+        if (error >= best_error && !fits) continue;
+        best_error = error;
+
+        const SettlementId founded = world.found_settlement(options.new_name, mother);
+        for (const PersonId id : group) (void)world.move_person(id, founded, event_kind::move_reason::kFounding);
+        result.world.emplace(std::move(world));
+        result.demography = systems.demography;
+        result.naming = systems.naming;
+        result.mother = mother;
+        result.founded = founded;
+        result.start_day = result.world->days_elapsed();
+        result.attempts = attempt + 1;
+        result.sizes_met = fits;
+        if (fits) break;
+    }
+    return result;
 }
 
 }  // namespace galsim

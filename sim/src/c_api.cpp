@@ -17,6 +17,14 @@ struct galsim_world {
 
 namespace {
 
+// Writes a NUL-terminated message into `error` (cut to `capacity` bytes).
+void write_error(char* error, size_t capacity, const std::string& message) {
+    if (error == nullptr || capacity == 0) return;
+    const std::size_t n = message.size() < capacity - 1 ? message.size() : capacity - 1;
+    std::memcpy(error, message.data(), n);
+    error[n] = '\0';
+}
+
 // Copies `text` NUL-terminated into `out` when it fits; returns its length.
 size_t copy_text(const std::string& text, char* out, size_t capacity) {
     if (out != nullptr && capacity > text.size()) {
@@ -124,30 +132,44 @@ int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* o
 
 galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint32_t founders,
                                          const char* data_dir, char* error, size_t error_capacity) {
-    auto write_error = [&](const std::string& message) {
-        if (error == nullptr || error_capacity == 0) return;
-        const std::size_t n = message.size() < error_capacity - 1 ? message.size() : error_capacity - 1;
-        std::memcpy(error, message.data(), n);
-        error[n] = '\0';
-    };
     if (data_dir == nullptr) {
-        write_error("data_dir is NULL");
+        write_error(error, error_capacity, "data_dir is NULL");
         return nullptr;
     }
     galsim_world* world = galsim_world_create(seed, start_year);
     if (world == nullptr) {
-        write_error("out of memory");
+        write_error(error, error_capacity, "out of memory");
         return nullptr;
     }
     const galsim::CastroSetup setup = galsim::setup_castro(world->world, founders, data_dir);
     if (!setup) {
-        write_error(setup.error);
+        write_error(error, error_capacity, setup.error);
         delete world;
         return nullptr;
     }
     world->demography = setup.demography;
     world->naming = setup.naming;
-    write_error("");
+    write_error(error, error_capacity, "");
+    return world;
+}
+
+galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, uint32_t mother_size,
+                                           uint32_t group_size, const char* data_dir, char* error,
+                                           size_t error_capacity) {
+    if (data_dir == nullptr) {
+        write_error(error, error_capacity, "data_dir is NULL");
+        return nullptr;
+    }
+    galsim::FoundingOptions options;
+    options.mother_size = mother_size;
+    options.group_size = group_size;
+    galsim::FoundingSetup setup = galsim::create_founding(seed, start_year, data_dir, options);
+    if (!setup) {
+        write_error(error, error_capacity, setup.error);
+        return nullptr;
+    }
+    galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming};
+    write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
 

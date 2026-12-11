@@ -166,6 +166,34 @@ TEST_CASE("C API founds a castro with the background demography") {
     CHECK(tiny[3] == '\0');
     CHECK(galsim_world_create_castro(1, 0, 10, nullptr, nullptr, 0) == nullptr);
 
+    // The founding: two settlements, Castrolandín just founded by part of Alto do Castro.
+    galsim_world* founding = galsim_world_create_founding(7, galsim::from_bce(300), 70, 28, GALSIM_DATA_DIR, error,
+                                                          sizeof error);
+    REQUIRE_MESSAGE(founding != nullptr, error);
+    CHECK(error[0] == '\0');
+    REQUIRE(galsim_world_settlement_count(founding) == 2);
+    CHECK(galsim_world_date(founding).year == galsim::from_bce(300));
+    CHECK(galsim_world_days_elapsed(founding) > 30 * galsim::kDaysPerYear);
+    uint64_t in_landin = 0;
+    for (uint32_t id = 1; id <= galsim_world_person_count(founding); ++id) {
+        galsim_person person{};
+        REQUIRE(galsim_world_person(founding, id, &person) == 1);
+        if (person.death_day == INT64_MAX && galsim_world_person_home(founding, id) == 2) ++in_landin;
+    }
+    CHECK(in_landin >= 26);
+    CHECK(in_landin <= 30);
+    std::vector<uint8_t> founding_save(galsim_world_save(founding, nullptr, 0));
+    REQUIRE(galsim_world_save(founding, founding_save.data(), founding_save.size()) == founding_save.size());
+    galsim_world* reloaded = galsim_world_create_castro(1, 0, 0, GALSIM_DATA_DIR, nullptr, 0);
+    REQUIRE(reloaded != nullptr);
+    REQUIRE(galsim_world_load(reloaded, founding_save.data(), founding_save.size()) == 1);
+    CHECK(galsim_world_state_hash(reloaded) == galsim_world_state_hash(founding));
+    galsim_world_destroy(reloaded);
+    galsim_world_destroy(founding);
+    CHECK(galsim_world_create_founding(1, 0, 10, 10, GALSIM_DATA_DIR, error, sizeof error) == nullptr);
+    CHECK(error[0] != '\0');
+    CHECK(galsim_world_create_founding(1, 0, 70, 28, nullptr, nullptr, 0) == nullptr);
+
     // Worlds without demography, or null handles, have no partners.
     galsim_world* plain = galsim_world_create(1, 0);
     CHECK(galsim_world_partner(plain, 1) == 0);

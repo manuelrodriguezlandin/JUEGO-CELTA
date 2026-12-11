@@ -7,6 +7,7 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug   #
 cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize  # con detectores ASan/UBSan
 ./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50                  # simulación sin gráficos
 ./build/debug/sim/galsim --seed 42 --years 100 --castro 150 --exportar sim.json  # castro con demografía de fondo
+./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50 --alto 70 --grupo 28  # partida de la fundación (ADR 0010)
 python3 tools/informe_simulacion.py --partidas 100 --anios 50 --comprobar       # informe HTML (docs/informes/simulacion.html) y criterio H1.4
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
@@ -36,7 +37,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Cultivos, ganado y calendario: `FarmingData` (`load_farming(dir)` carga los tres archivos y valida sus referencias cruzadas); los meses del calendario van de 0 = enero, como `month_of()`.
 - Parámetros con nombre (demografía, economía): tabla `kParameters` de punteros a miembro en el cargador, con su lista gemela en `tools/validar_datos.py`; un parámetro nuevo se añade en los dos sitios.
 - Nombres de persona: `NameTable` (`load_names`, `data/nombres.json`); sorteo con `pick(sexo, época, rng)`, que gasta un número del flujo. `NamingSystem` (lo añade `setup_castro`) nombra a cada persona nueva con su propio flujo (etiqueta `NAME`), sin tocar el azar del resto; la partida guardada lleva la huella de la lista y rechaza otra distinta.
-- Situaciones de partida: `scenario.hpp` (`setup_castro(world, n, datos)`), la usan la línea de comandos y la interfaz C (`galsim_world_create_castro`, `galsim_world_partner`); un front-end nuevo no monta sistemas a mano.
+- Situaciones de partida: `scenario.hpp` (`setup_castro(world, n, datos)` y `create_founding(semilla, año, datos, opciones)`, que simula la historia previa de Alto do Castro y la salida del grupo), las usan la línea de comandos y la interfaz C (`galsim_world_create_castro`, `galsim_world_create_founding`); un front-end nuevo no monta sistemas a mano. La partida de la fundación empieza con `days_elapsed() > 0` (los años de historia).
 - Demografía de fondo: `DemographySystem` (ADR 0007), datos en `data/demografia.json`. Azar por flujos (propósito, persona, día) con etiquetas `kTag…` que nunca se renumeran; causas de muerte en `death_cause`.
 - Sucesos notables con `world.record_event(kind, sujeto, objeto, valor)`; tipos en `event_kinds.hpp` (solo añadir, nunca renumerar). El registro entra en la huella y en la partida guardada.
 - Robustez (`test_robustness.cpp`): partidas guardadas y archivos de datos corrompidos al azar deben rechazarse o seguir funcionando, sin fallos con los detectores; un cargador o sistema nuevo se añade ahí.

@@ -88,6 +88,20 @@ int galsim_world_person(const galsim_world* world, uint32_t id, galsim_person* o
 galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint32_t founders,
                                          const char* data_dir, char* error, size_t error_capacity);
 
+/* The starting situation of the game: Alto do Castro with `mother_size` living
+ * people (its last decades simulated before start_year, so that families are
+ * real) and `group_size` of them, in whole families, leaving to found
+ * Castrolandín on the first day of spring of start_year. The returned world is
+ * already at that day (galsim_world_days_elapsed gives the days of history);
+ * settlement 1 is Alto do Castro and 2 Castrolandín. Reads the same data as
+ * galsim_world_create_castro, and its saves load into a world made by
+ * galsim_world_create_castro with 0 founders. Returns NULL on failure, with the
+ * reason in `error` as above. The sizes are provisional (round 5 of the
+ * director's decisions): 70 and 28 are the studio's recommendation. */
+galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, uint32_t mother_size,
+                                           uint32_t group_size, const char* data_dir, char* error,
+                                           size_t error_capacity);
+
 /* Current partner of a living or dead person, or 0 if none (or if the world has
  * no demography). */
 uint32_t galsim_world_partner(const galsim_world* world, uint32_t id);
