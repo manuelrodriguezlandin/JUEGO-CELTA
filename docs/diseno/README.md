@@ -15,17 +15,19 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 
 ## Borradores
 
-- [`personas-opciones.md`](personas-opciones.md): opciones para decidir sobre personas y ciclo de vida (H1.1), preparadas para la ronda 3.
+- [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio.
+- [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 
 ## Sistemas
 
 | Sistema | Fase | Estado |
 |---|---|---|
-| Personas: necesidades, emociones, personalidad | 1 | Pendiente de entrevista (ronda 2) |
-| Ciclo de vida: parejas, nacimientos, envejecimiento, enfermedad, muerte | 1 | Pendiente de entrevista (ronda 2) |
-| Trabajo, oficios y habilidades | 1 | Pendiente de entrevista (ronda 2) |
-| Alimentación y calendario agrícola-ganadero | 1 | Pendiente de entrevista (ronda 2) |
-| Relaciones, cooperación y conflicto | 1 | Pendiente de entrevista (ronda 2) |
+| Personas: necesidades, emociones, personalidad | 1 | Borrador en `personas.md`, pendiente del visto bueno |
+| Ciclo de vida: parejas, nacimientos, envejecimiento, enfermedad, muerte | 1 | Borrador en `personas.md`; crisis en la ronda 5 |
+| Trabajo, oficios y habilidades | 1 | Oficios y maestría en `personas.md`; trabajo, pendiente de la investigación de caza y pesca |
+| Alimentación, animales y calendario agrícola-ganadero | 1 | Investigación en curso (caza, pesca y poblaciones de fauna) |
+| Relaciones, cooperación y conflicto | 1 | Borrador en `personas.md` (§7, §10) |
+| Asentamientos: Castrolandín y Alto do Castro en paralelo | 1 | Borrador en `personas.md` (§10); tamaño en la ronda 5 |
 | Control: organizador ⇄ individuo | 1 (Unreal) | Sin empezar |
 | Construcción y herramientas | posterior | Sin empezar |
 | Mapa real y mundo vivo | posterior | Sin empezar |
