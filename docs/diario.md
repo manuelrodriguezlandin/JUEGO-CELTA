@@ -15,6 +15,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 **Decidido (técnico)**
 - Pesos de los nombres según los testimonios vistos en el Noroeste (3 si hay cuatro o más, 2 si dos o tres, 1 si uno).
+- Prohibir las parejas en línea directa (abuelos, bisabuelos) es la corrección de un fallo, no una decisión de diseño: la regla ya impedía padres e hijos.
 
 **Incidencias**
 - La base epigráfica de Heidelberg (EDH) bloquea las descargas automáticas con una protección contra robots, así que no hay números EDH; se usó el diccionario de Albertos en archive.org.
@@ -24,6 +25,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Yacimientos en datos** (`data/yacimientos.json`): Alto do Castro, Castrolandín y los otros 11 castros de Cuntis con coordenadas UTM, altitud y, en los dos excavados, fases fechadas con su certeza. El núcleo los carga (`load_sites`), mide distancias en metros enteros y dice qué castros estaban ocupados un año dado. Tiene pruebas propias y de robustez, y reglas en el validador.
 - **Página de yacimientos** (`tools/informe_yacimientos.py` → `docs/informes/yacimientos.html`): mapa de los castros alrededor de Castrolandín y cronología de las fases con el relleno según la certeza.
 - **Glosario:** croa, carbono 14, fase de ocupación, memoria de excavación, molino de vaivén, UTM y datum.
+- **Parentesco** (`sim/include/galsim/kinship.hpp`): el núcleo calcula el antepasado común más cercano de dos personas (hermanos, tío y sobrina, primos…). Al medir las parejas salió un fallo: el reparto permitía abuelo y nieta (2 casos en 3364 parejas de 40 partidas). Ahora nunca une ascendiente y descendiente ni hermanos, y el informe lo comprueba como caso absurdo. La prueba de oro no cambia.
+- **Dos preguntas nuevas** en «Para rondas siguientes»: qué otros parientes pueden emparejarse (hoy, un 12 % de primos hermanos y un 3 % de tío o tía con sobrina o sobrino) y la diferencia de edad en las parejas (un 8 % con el hombre 20 años mayor o más). El informe de la fundación tiene una tabla nueva con el parentesco de las parejas.
 
 **Sigue**
 - Integrar la investigación del ganado (H1.5) y la del tiempo año a año (ronda 5, pregunta 2), que están en marcha.
