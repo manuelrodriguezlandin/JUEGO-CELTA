@@ -89,6 +89,33 @@ TEST_CASE("Every person of an Iron Age castro gets a name of their sex, founders
     CHECK(setup.naming->name_of(static_cast<PersonId>(world.people().size() + 1)) == nullptr);
 }
 
+TEST_CASE("Living brothers and sisters do not share a name") {
+    World world = make_world(20261211, from_bce(300));
+    const CastroSetup setup = setup_castro(world, 120, kDataDir);
+    REQUIRE_MESSAGE(setup, setup.error);
+    world.step_days(40 * kDaysPerYear);
+    const std::span<const Person> people = world.people().all();
+    std::size_t checked = 0;
+    std::size_t clashes = 0;
+    for (const Person& child : people) {
+        if (child.mother == kNobody) continue;
+        for (PersonId id = 1; id < child.id; ++id) {
+            const Person& other = people[id - 1];
+            const bool sibling = other.mother == child.mother ||
+                                 (child.father != kNobody && other.father == child.father);
+            const bool alive_at_birth = !other.is_dead() || other.death_day > child.birth_day;
+            if (!sibling || !alive_at_birth) continue;
+            ++checked;
+            if (setup.naming->name_of(id) == setup.naming->name_of(child.id)) ++clashes;
+        }
+    }
+    INFO("sibling pairs = " << checked << ", clashes = " << clashes);
+    CHECK(checked > 200);
+    // The draw leaves out the names of living siblings (only five women's names
+    // today, so without it clashes would be common in large families).
+    CHECK(clashes == 0);
+}
+
 TEST_CASE("Names are deterministic and do not touch the rest of the simulation") {
     World a = make_world(99, from_bce(300));
     World b = make_world(99, from_bce(300));

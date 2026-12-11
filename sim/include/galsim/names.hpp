@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -45,6 +46,10 @@ public:
     // Weighted draw among candidates(sex, epoch_id); nullptr when there is none.
     // Consumes exactly one draw from `rng` when there are candidates.
     const PersonalName* pick(Sex sex, std::string_view epoch_id, Rng& rng) const;
+    // The same draw leaving out the names in `avoid` (unless that leaves none:
+    // then it draws among all candidates). Also consumes exactly one draw.
+    const PersonalName* pick(Sex sex, std::string_view epoch_id, Rng& rng,
+                             std::span<const PersonalName* const> avoid) const;
 
 private:
     std::vector<PersonalName> names_;

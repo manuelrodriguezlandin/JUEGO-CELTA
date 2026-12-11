@@ -1,5 +1,7 @@
 #include "galsim/names.hpp"
 
+#include <algorithm>
+
 #include <limits>
 #include <utility>
 
@@ -28,7 +30,18 @@ std::vector<const PersonalName*> NameTable::candidates(Sex sex, std::string_view
 }
 
 const PersonalName* NameTable::pick(Sex sex, std::string_view epoch_id, Rng& rng) const {
-    const std::vector<const PersonalName*> pool = candidates(sex, epoch_id);
+    return pick(sex, epoch_id, rng, {});
+}
+
+const PersonalName* NameTable::pick(Sex sex, std::string_view epoch_id, Rng& rng,
+                                    std::span<const PersonalName* const> avoid) const {
+    std::vector<const PersonalName*> pool = candidates(sex, epoch_id);
+    if (pool.empty()) return nullptr;
+    std::vector<const PersonalName*> allowed;
+    for (const PersonalName* name : pool) {
+        if (std::find(avoid.begin(), avoid.end(), name) == avoid.end()) allowed.push_back(name);
+    }
+    if (!allowed.empty()) pool = std::move(allowed);
     std::int64_t total = 0;
     for (const PersonalName* name : pool) total += name->weight;
     if (total == 0) return nullptr;

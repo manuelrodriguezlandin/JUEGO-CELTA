@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "galsim/epochs.hpp"
 #include "galsim/json.hpp"
@@ -102,6 +103,28 @@ TEST_CASE("Name draws are deterministic and follow the weights") {
         CHECK(counts[name->id] > expected * 0.85);
         CHECK(counts[name->id] < expected * 1.15);
     }
+}
+
+TEST_CASE("A name draw can leave out names already taken") {
+    const NameTable table = shipped_names();
+    const std::vector<const PersonalName*> women = table.candidates(Sex::Female, "hierro_ii");
+    REQUIRE(women.size() >= 2);
+    const std::vector<const PersonalName*> all_but_last(women.begin(), women.end() - 1);
+    Rng rng(7);
+    std::size_t only_free = 0;
+    for (int i = 0; i < 200; ++i) {
+        // Only one name is free: it always comes out.
+        if (table.pick(Sex::Female, "hierro_ii", rng, all_but_last) == women.back()) ++only_free;
+    }
+    CHECK(only_free == 200);
+    // Every name taken: the draw falls back to all candidates.
+    Rng a(9);
+    Rng b(9);
+    CHECK(table.pick(Sex::Female, "hierro_ii", a, women) == table.pick(Sex::Female, "hierro_ii", b));
+    // Nothing to avoid: the same name as the plain draw.
+    Rng c(11);
+    Rng d(11);
+    CHECK(table.pick(Sex::Female, "hierro_ii", c, {}) == table.pick(Sex::Female, "hierro_ii", d));
 }
 
 TEST_CASE("The name loader rejects malformed documents") {
