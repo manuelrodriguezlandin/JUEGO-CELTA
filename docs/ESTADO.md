@@ -5,14 +5,13 @@ _Lo primero que lee cada sesión. Breve y al día._
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
 **Última actualización:** 2026-12-11
 
-## Resumen de la última sesión (11-12, tarde)
+## Resumen de la última sesión (11-12, noche)
 
-- **Situación de partida hecha:** 30 años de historia de Alto do Castro y, en la primavera del 300 a. C., un grupo de unas 28 personas, por familias enteras, funda Castrolandín (`create_founding`; `galsim --alto 70 --grupo 28`). Informe legible en `informes/fundacion.html`.
-- **Regla de contenido «solo adultos»** ([ADR 0011](decisiones/0011-regla-de-contenido-solo-adultos.md)): nadie forma pareja ni tiene hijos antes de los 18. La mujer se empareja a los 19 ± 1 (licencia creativa). H1.4 sigue cumpliendo.
-- **Nombres:** dos hermanos vivos ya no se llaman igual.
-- **Datos H1.2:** alimentos silvestres (`data/silvestres.json`, con cargador y validador); haba y guisante en los cultivos.
-- **En marcha (subagentes):** correcciones de la revisión de caza y pesca; verificación de nombres nuevos en la base epigráfica de Heidelberg.
-- Antes (10 y 11-12): rondas 3 y 4 (ADR 0009), maqueta visual, borrador de `diseno/personas.md`, crisis demográficas y varios asentamientos (ADR 0010).
+- **Caza y pesca:** documento corregido tras la revisión histórica (modelo de poblaciones, cupos sostenibles, pesca recalculada). Sus cinco preguntas urgentes forman la **ronda 6** de `decisiones/pendientes.md`; las otras siete quedan anotadas.
+- **Ficha de Alto do Castro** (`historia/castros/alto-do-castro.md`), con las memorias de excavación leídas enteras: tres fases fechadas (ss. V–I a. C.); hacia el 300 a. C. está en su fase más activa, con metalurgia. Sus excavadores ven Castrolandín como su continuación.
+- **Castrolandín:** medidas y coordenadas de 2002, a 0,8 km de Alto do Castro, e inventario de 14 castros de Cuntis con distancias (para los vecinos).
+- **Nombres:** 24 de hombre y 22 de mujer (antes 7 y 5), comprobados en el diccionario de Albertos Firmat; la base de Heidelberg sigue bloqueada para descargas automáticas.
+- Antes (11-12, tarde): situación de partida (`create_founding`), regla «solo adultos» (ADR 0011), alimentos silvestres y legumbres.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
 
@@ -26,16 +25,16 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Caza, pesca y poblaciones de fauna:** integrar el documento corregido tras la revisión, pasar sus preguntas a `decisiones/pendientes.md` (ronda 6) y, cuando se respondan, escribir el diseño de trabajo, alimentación y animales (H1.5) y los datos de fauna (H1.2).
-2. **Nombres:** integrar en `data/nombres.json` los nombres verificados en la base epigráfica de Heidelberg (hoy solo hay 12 y se repiten mucho). Aceptación: unos 25 o más por sexo, cada uno con su inscripción, validador y pruebas en verde.
-3. **Ficha de Alto do Castro** en `docs/historia/castros/`.
-4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, con validador y cargador, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
-5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan.
+1. **Informe y demo (H1.7, parte técnica):** medir que 100 años de un castro del tamaño documentado tardan menos de 60 s en la nube y añadir al informe HTML biografías de ejemplo sacadas del registro de sucesos. Aceptación: tiempo medido y anotado en el informe; 3 biografías legibles; pruebas en verde.
+2. **Datos de asentamientos:** `data/asentamientos.json` con Castrolandín, Alto do Castro y los castros de Cuntis (coordenadas, altitud, tamaño, fases y certeza), con cargador, validador y pruebas. Es la base del mapa y de los vecinos simplificados.
+3. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
+4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
+5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
 
 ## Bloqueos
 
 - **Del director:**
-  - ronda 5 (`decisiones/pendientes.md`);
+  - rondas 5 y 6 (`decisiones/pendientes.md`);
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
   - especificaciones del PC (H0.6, `tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, *Minius*, entre otros). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).

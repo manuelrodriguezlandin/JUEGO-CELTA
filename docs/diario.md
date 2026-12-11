@@ -4,6 +4,29 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-11 (noche) · Caza revisada, Alto do Castro y nombres ampliados
+
+**Hecho**
+- **Caza y pesca** (`historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`): aplicadas todas las correcciones del revisor. Modelo de poblaciones nuevo (crece hasta un techo sin pasarse), densidades y cupos sostenibles rehechos (ciervo 11 %, corzo 15 %, jabalí 20 % al año), pesca de río recalculada (0,2–0,8 % de la energía) y etiquetas y fuentes corregidas. Comprobé con un guion las cifras del modelo; corregí una (el ciervo se agota en unos 12 años, no 10–11).
+- **Ronda 6** en `decisiones/pendientes.md`: las cinco preguntas de caza que bloquean los datos (métodos, escala de las poblaciones, maestría con la edad, cómo ve el jugador la caza que queda, vedas). Las otras siete, anotadas para después.
+- **Ficha de Alto do Castro** (`historia/castros/alto-do-castro.md`), con las dos memorias de excavación leídas enteras en Digital.CSIC (*TAPA* 37 y 29): tres fases fechadas por carbono 14 (hasta finales del s. V a. C.; ss. IV–III; ss. II–I hasta el cambio de era), defensas, metalurgia del bronce en la fase 2, molinos de vaivén, escanda menor y cebada desnuda, bellotas, importaciones, población de 60–70 y la ocupación «claramente sucesiva» de Castrolandín según sus excavadores.
+- **Castrolandín:** coordenadas, croa de unos 100 × 60 m y parapeto de unos 7 m según la descripción académica de 2002; Alto do Castro a 0,8 km; inventario de 14 castros de Cuntis con distancias (vecinos posibles, sin fechar); corregida la fecha de la reforma de Alto do Castro (comienzos del s. IV a. C.).
+- **Nombres:** `data/nombres.json` pasa de 12 a 46 (24 de hombre y 22 de mujer), comprobados en el diccionario de Albertos Firmat y, en tres casos, en las transcripciones de Pereira Menaut 1982. Comprobé al azar 8 entradas en el texto del diccionario. Boutius baja a peso 2 y Boutia a 1 porque casi no aparecen en *Gallaecia*. Prueba de oro actualizada a propósito.
+
+**Decidido (técnico)**
+- Pesos de los nombres según los testimonios vistos en el Noroeste (3 si hay cuatro o más, 2 si dos o tres, 1 si uno).
+
+**Incidencias**
+- La base epigráfica de Heidelberg (EDH) bloquea las descargas automáticas con una protección contra robots, así que no hay números EDH; se usó el diccionario de Albertos en archive.org.
+- Un commit de la ficha arrastró sin querer el documento de nombres antes de revisarlo; lo revisé después y no hubo que cambiar nada salvo la decisión de Boutius/Boutia.
+
+**Sigue**
+- Medir el rendimiento de 100 años de castro y añadir biografías al informe (H1.7).
+- `data/asentamientos.json` con los castros documentados.
+- Esperar las rondas 5 y 6.
+
+---
+
 ## 2026-12-11 (tarde) · Situación de partida, regla de solo adultos, nombres y alimentos silvestres
 
 **Hecho**
