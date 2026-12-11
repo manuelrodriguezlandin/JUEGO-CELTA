@@ -4,6 +4,42 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-10 (tarde) y 2026-12-11 · Rondas 3 y 4, maqueta, crisis y varios asentamientos
+
+**Hecho**
+- **Respuesta del director a las rondas 3 y 4** registrada en [ADR 0009](decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md):
+  - la partida empieza con la llegada a Castrolandín de un grupo de unas 40 personas de Alto do Castro, que existe, es el socio principal y se simula entero en paralelo;
+  - oficios con niveles de maestría;
+  - caza con varios métodos y presas, maestría y poblaciones que el jugador solo estima;
+  - especies sin restos como reconstrucción; pesca en el río de casa y salidas al curso bajo.
+- **Ronda 5** planteada (tamaño de Alto do Castro y cuatro preguntas de diseño de las crisis).
+- **Maqueta visual** pedida por el director: tres capturas del castro sobre el relieve real (teselas de elevación de AWS) con personas y nombres de la simulación (`tools/maqueta/`, `docs/capturas/maqueta/`). Avisado de que es técnica, no el aspecto del juego.
+- **Diseño de personas (H1.1):** borrador en `diseno/personas.md` con lo decidido, lo propuesto y lo pendiente, para el visto bueno del director.
+- **Biblia: crisis demográficas** (`historia/04-hierro-castreno/crisis-demograficas.md`):
+  - revisión de `revisor-historico` aplicada: Estrabón III 3, 5 sí cubre el sur de Gallaecia; la gravedad de las epidemias pasa a ser un valor de equilibrio; frecuencias marginales con probabilidades de base de 1/16 y 1/34, que comprobé; etiquetas de la peste y de las destrucciones corregidas;
+  - calibración comprobada con `tools/demografia.py`: fondo con los riesgos × 0,90 (e0 = 27,7, +0,35 % anual con 5,5 hijos) y, con crisis, e0 = 24,6 y −0,07 % anual.
+- **Núcleo:**
+  - prueba de la interfaz C desde C puro (`c_api_smoke`), compilada como C11 en CI;
+  - **varios asentamientos** ([ADR 0010](decisiones/0010-varios-asentamientos.md)): registro de asentamientos, residencia de cada persona, sucesos `kUnion`, `kSettlementFounded` y `kMove`, partida guardada v4, interfaz C y exportación con asentamientos;
+  - la demografía prefiere pareja del propio asentamiento (un hombre de otro cuenta como 2 años más lejos de la edad ideal); la pareja vive en uno de los dos al 50 %; los hijos menores de 14 años se mudan con su padre o madre. Con 42 y 28 personas, en 40 años, 16 de 50 uniones fueron entre los dos castros.
+  - Nueva prueba de oro con dos asentamientos (CI verde en GCC, Clang + detectores y MSVC). Las huellas de oro anteriores cambian a propósito; la población del castro de oro es idéntica (312 personas, 142 vivas). H1.4 sigue cumpliendo: 100 de 100.
+- El informe lee las columnas de la exportación por nombre, para que los campos nuevos no lo rompan.
+
+**Decidido**
+- 0009 (director): rondas 3 y 4.
+- 0010 (técnico): varios asentamientos en el núcleo, con dos reglas provisionales (pareja de otro asentamiento y residencia) en `data/demografia.json`.
+
+**Incidencias**
+- Límite semanal de uso: los subagentes se pararon el 10-12 a las 10:00 UTC y se reanudaron el 11-12 tras la renovación (11:00 UTC), sin perder trabajo.
+- Muchas revistas académicas siguen bloqueadas por la red de la nube (anotado en Bloqueos de ESTADO).
+
+**Sigue**
+- Situación de partida: historia previa de Alto do Castro y salida del grupo por familias.
+- Integrar la investigación de caza, pesca y poblaciones de fauna (en marcha) y su revisión.
+- Esperar la ronda 5 y el visto bueno de `personas.md`.
+
+---
+
 ## 2026-12-10 (mañana) · Continuación automática · Nombres en la simulación
 
 **Hecho**

@@ -2,58 +2,50 @@
 
 _Lo primero que lee cada sesión. Breve y al día._
 
-**Fase actual:** 0 · Cimientos (en curso)
-**Última actualización:** 2026-12-10
+**Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
+**Última actualización:** 2026-12-11
 
-## Resumen de la última sesión (2026-12-09, continuación automática)
+## Resumen de la última sesión (10 y 11-12)
 
-- **Nuevo (10-12): cada persona simulada tiene nombre.** `NamingSystem` sortea uno de la lista documentada (`data/nombres.json`) según su sexo y la época; no hay nombres antes del Hierro. Sale en la exportación (`nombre`), en las biografías del informe («Ammia (mujer n.º 195), hija de Apana…») y en la interfaz C (`galsim_world_person_name`). No cambia quién nace ni quién muere (H1.4 sigue cumpliendo). Cómo se elige el nombre de cada niño queda para el diseño de personas.
-- **Respuesta del director (9-12, noche) → [ADR 0008](decisiones/0008-ronda-2-prototipo-y-directrices.md).**
-  - Ronda 2 aceptada: Castrolandín, 300 a. C., vecinos simplificados, tendencias por sexo y edad, y *Lethes: Terra Castrexa*.
-  - Las tasas de natalidad y mortalidad varían por castro según recursos, conflictos y medicina.
-  - La aldea puede extinguirse, crecer o dividirse para fundar otro asentamiento.
-  - Oficios según capacidad y necesidad, transmitidos por familia o aptitud; una persona especialista en curar en cada castro.
-  - Animales con el mismo realismo que las personas, y todas las fuentes de alimento.
-  - Reconstrucción precisa de los castros reales.
-  - Mijo en mayo–junio; nombres también en Hierro I (como reconstrucción más débil).
-  - Dominios en latín permitidos.
-  - Ronda 3 planteada en `decisiones/pendientes.md`.
-- **Investigación nueva, revisada por `revisor-historico`:**
-  - Ficha de Castrolandín (`historia/castros/castrolandin.md`). Lo leído no muestra estructuras anteriores al s. II a. C., así que en el 300 a. C. quizá no existía. Población documentada: ninguna; por analogía, 25–60 personas.
-  - Caza, pesca, recolección y fauna (`historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md`). La caza es poca donde hay hueso (≈ 3 % de la carne); la bellota está en todos los yacimientos; las legumbres, confirmadas en As Laias (ss. IV–III a. C.).
-  - Corregidas citas de otros documentos (Cantodorxo está en O Grove; Fernández Rodríguez 1996 es de un solo autor).
-  - Ronda 4 planteada.
-- **Investigación del 10-12, revisada:**
-  - Salud, medicina y curación (`historia/04-hierro-castreno/salud-medicina-y-curacion.md`): dolencias por analogía (no hay esqueletos), las fuentes clásicas leídas en el original (Estrabón, Plinio, Floro, Orosio, Silio), las saunas y las divinidades termales (romanas), sin druidas documentados en Hispania, y una propuesta para la persona que cura marcada como equilibrio.
-  - Oficios y artesanía (`historia/04-hierro-castreno/oficios-y-artesania.md`): oficios con aprendizaje y tareas domésticas. El oro se desarrolla en los ss. II–I a. C., así que en el 300 a. C. sería raro; solo lana (el lino, sin verificar); la sal llega de la costa.
-- Núcleo `galsim` (C++20): azar reproducible, calendario, coma fija Q32.32 (ADR 0005), guardar/cargar (formato v3), interfaz C para Unreal, registro de sucesos, lector JSON propio (ADR 0006), épocas (`load_epochs`) y **registro de personas**. CI en GCC, Clang + detectores y MSVC.
-- **Nuevo: demografía de fondo provisional** (ADR 0007): `data/demografia.json` (tabla de vida y fecundidad de la biblia, con fuentes) y `DemographySystem` en el núcleo (muertes, parejas, nacimientos, viudez). `galsim --castro 150 --exportar sim.json` y **informe HTML** `tools/informe_simulacion.py` → `docs/informes/simulacion.html`: con 20 semillas, **20 de 20** partidas dentro de todos los rangos de la biblia (e0 25, 6,3 hijos, +0,47 % anual sin crisis). 100 años en 0,2 s.
-- **Nuevo: nombres de persona** documentados (lista A de la biblia) en `data/nombres.json`, con fuentes, validador y cargador `galsim::load_names` (sorteo ponderado y reproducible; solo épocas del Hierro: antes no se conoce ningún nombre). Desde el 10-12 se asignan a las personas (`NamingSystem`).
-- **Nuevo: cultivos, ganado, calendario y economía** (H1.2) en `data/cultivos.json`, `data/ganado.json`, `data/calendario.json` y `data/economia.json`, con certeza y fuentes, validador y cargadores `galsim::load_farming` y `galsim::load_economy`. Solo datos; las mecánicas de trabajo y comida esperan a H1.1/H1.5.
-- **Prueba de robustez:** 300 partidas guardadas y 900 archivos de datos corrompidos al azar se rechazan limpiamente o siguen funcionando, sin fallos con los detectores de memoria.
-- **Calendario con fuentes:** la investigación encontró etnografía gallega (Saavedra 2018, Teira-Brión 2022, Izco et al. 2006, García Ramos 1909, Punta dos Prados) que respalda la práctica de 13 de las 26 tareas, pero ningún mes para la Edad del Hierro; las otras 13 siguen como equilibrio provisional. Las 3300 kcal/kg del grano cuadran con la tabla del USDA. Tres propuestas sobre el calendario (mijo en mayo–junio, doble cosecha, calendario de la escanda) en `pendientes.md` para la ronda de trabajo y alimentación.
-- **Revisión histórica de los datos nuevos aplicada:** sin anacronismos ni fallos graves. Salen 3 nombres lusitanos (Avelea, Ullea, Cilea) y 4 pasan a «pendientes de verificar»; quedan 12 nombres (7 de hombre, 5 de mujer), solo en Hierro II y fase final (Hierro I, pendiente del director). La escanda, cereal principal de la Galicia atlántica (el trigo desnudo, del interior). Las tareas del calendario sin fuente pasan a equilibrio provisional. Citas de fuentes corregidas.
-- **Prueba de oro ampliada:** un castro de 150 personas con los datos reales de demografía debe dar la misma huella en GCC, Clang y MSVC.
-- **Interfaz C para Unreal:** ya puede crear un castro con demografía (`galsim_world_create_castro`) y consultar parejas (`galsim_world_partner`), con prueba de guardar → cargar → continuar idéntico.
-- **Comprobación automática del criterio de H1.4** en el informe (`--comprobar`), con el criterio de ADR 0008: con 100 partidas de 50 años, **cumple**. 100 de 100 aldeas ni se extinguen ni se disparan, las 8 medidas del conjunto quedan en los rangos de la biblia y no hay ningún caso absurdo.
-- **Rendimiento medido** (compilación optimizada, 100 años): castro de 150 → 0,02 s; oppidum de 1500 → 0,24 s (10 482 personas en total); 5000 → 1,0 s. Muy por debajo del objetivo de H1.7 (< 60 s).
-- **Biblia histórica revisada entera** (H0.2): aplicadas las revisiones de 01–05, cronología, paleoambiente, zonas, fuentes clásicas y pueblos (entre otras: centeno no prerromano, molino rotatorio raro en Hierro II, foso del Medulio 15/18 millas, lougeos astures, *Intercatia*). Quedan solo fuentes que la nube no puede abrir (`docs/tareas-pc.md` §4).
-- Aviso de la revisión: la e0 ≈ 25 de las analogías ya incluye las crisis; hay que calibrar la demografía de fondo antes de añadir crisis (`sociedad-y-demografia.md`, *Ojo al doble recuento*; añadido a la pregunta de crisis en `pendientes.md`).
-- Ronda 1 registrada (ADR 0004). Ronda 2 (prototipo) pendiente del director.
-- Tarea programada "Continuar proyecto Lethes" cada 2 h. Nota: los subagentes pueden agotar el límite de uso de 5 h; si uno se corta, reanudarlo con SendMessage cuando se renueve.
+- **Respuesta del director a las rondas 3 y 4 → [ADR 0009](decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md).** La partida empieza con la llegada a Castrolandín de unas 40 personas de **Alto do Castro**, que existe, es el socio principal y se simula entero en paralelo. Oficios con maestría; caza con métodos, maestría y poblaciones que el jugador solo estima; necesidades y emociones ampliables.
+- **Maqueta visual** del castro sobre el relieve real, con nombres simulados (`docs/capturas/maqueta/`, `tools/maqueta/`). Es técnica, no el aspecto final.
+- **Diseño de personas (H1.1):** borrador completo en `diseno/personas.md`, pendiente del visto bueno del director.
+- **Ronda 5** planteada en `decisiones/pendientes.md`: tamaño de Alto do Castro y diseño de las crisis.
+- **Biblia:** crisis demográficas (`historia/04-hierro-castreno/crisis-demograficas.md`), revisada y corregida. Una mala cosecha grave cada 15 años y una epidemia grave cada 30; el fondo recalibrado da e0 = 24,6 y crecimiento ≈ 0 %.
+- **Núcleo:**
+  - nombres de persona (`NamingSystem`);
+  - prueba de la interfaz C desde C puro;
+  - **varios asentamientos** ([ADR 0010](decisiones/0010-varios-asentamientos.md)): residencia de cada persona, sucesos de unión, fundación y mudanza, parejas entre castros (reglas provisionales en `data/demografia.json`), partida guardada v4 y prueba de oro con dos asentamientos. H1.4 sigue cumpliendo (100 de 100).
+- **Incidencia:** el límite semanal de uso paró a los subagentes del 10-12 a las 10:00 UTC hasta el 11-12 a las 11:00 UTC; se reanudaron sin perder trabajo.
+
+## Qué existe ya (resumen; detalle en `diario.md`)
+
+- **Biblia histórica** revisada (H0.2) y fichas de Castrolandín, caza y pesca, salud, oficios y crisis.
+- **Núcleo `galsim`** (C++20), con CI en GCC, Clang + detectores y MSVC:
+  - base técnica: azar reproducible, coma fija, calendario, guardar y cargar, registro de sucesos, lector JSON;
+  - población: personas, asentamientos, demografía de fondo y nombres;
+  - datos con cargador: épocas, cultivos, ganado, calendario y economía;
+  - interfaz C para Unreal.
+- **Informe HTML** de simulación (`tools/informe_simulacion.py`) con la comprobación de H1.4: cumple.
 
 ## Siguientes objetivos (en orden)
 
-1. **Ronda 3** (necesidades, emociones y personalidad, parejas, intervención en los oficios, fundar otro asentamiento): planteada en `decisiones/pendientes.md`; registrar las respuestas cuando lleguen.
-2. **Ronda 4** (Castrolandín en el 300 a. C., población inicial, especies sin restos, peso de la caza, peces que remontan el Umia): planteada en `decisiones/pendientes.md`. Depende de ella la situación de partida del prototipo (`scenario.hpp`).
-3. **Datos (H1.2)** cuando responda a la ronda 4: fauna salvaje, alimentos silvestres, legumbres y oficios en `data/`, con validador y cargador. La base ya está investigada y revisada: `caza-pesca-recoleccion-y-fauna.md`, `oficios-y-artesania.md` y `salud-medicina-y-curacion.md`.
-4. **H1.1 Documento de diseño de personas** en cuanto llegue la ronda 3.
-5. Mejoras técnicas mientras tanto (el director lo autoriza: "seguir mejorando lo que ya existe").
+1. **Situación de partida (técnica, en curso):** Alto do Castro con familias reales y salida de un grupo por familias que funda Castrolandín en la primavera del 300 a. C.
+   - Método: simular unas décadas antes del 300 a. C. y repetirlas de forma reproducible hasta acercarse al tamaño pedido.
+   - El tamaño espera a la ronda 5, pregunta 1; mientras, se usan parámetros.
+   - Aceptación: con cualquier semilla salen los dos asentamientos con los tamaños pedidos (±10 %), el grupo está formado por familias, hay parentesco entre los dos castros y las pruebas de determinismo, guardado y oro pasan.
+2. **Investigación de caza, pesca y poblaciones de fauna** (en marcha) → revisión histórica → documento de diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
+3. **Ficha de Alto do Castro** en `docs/historia/castros/`.
+4. **Datos (H1.2):** alimentos silvestres, legumbres y oficios con niveles de maestría en `data/`, con validador y cargador.
+5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan; mostrar los dos asentamientos.
 
 ## Bloqueos
 
-- Rondas 3 y 4 del director: `docs/decisiones/pendientes.md`. Bloquean H1.1 y la situación de partida; no bloquean la investigación ni los datos.
-- H0.6: especificaciones del PC del director (`docs/tareas-pc.md` §1).
+- **Del director:**
+  - ronda 5 (`decisiones/pendientes.md`);
+  - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
+  - especificaciones del PC (H0.6, `tareas-pc.md` §1).
+- **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, *Minius*, entre otros). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).
 
 ---
 
@@ -79,11 +71,11 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | Hito | Criterio de aceptación (medible) |
 |---|---|
 | H1.1 Diseño de personas y ciclo de vida | `docs/diseno/` con personas, ciclo de vida, oficios, trabajo y alimentación, animales, relaciones y fundación de asentamientos; aprobado por el director |
-| H1.2 Datos de la comunidad | `data/` con demografía, cultivos, ganado, fauna salvaje, pesca y recolección, calendario estacional y oficios (con la especialista o el especialista en curar), todo con certeza y fuente; ficha de Castrolandín en `docs/historia/`; `validar_datos.py` en verde |
-| H1.3 Personas | Cada persona tiene edad, sexo, salud, necesidades, emociones, personalidad y habilidades que mejoran con la práctica; los oficios se reparten por capacidad y necesidad del castro y se transmiten por familia o aptitud; siempre hay alguien que sabe curar o aprendiendo a hacerlo; pruebas de cada regla y de determinismo |
+| H1.2 Datos de la comunidad | `data/` con demografía, cultivos, ganado, fauna salvaje (con sus poblaciones y métodos de caza), pesca del río de casa y del curso bajo, recolección (especies sin restos marcadas como reconstrucción), calendario estacional y oficios con niveles de maestría (con la especialista o el especialista en curar), todo con certeza y fuente; fichas de Castrolandín y Alto do Castro en `docs/historia/`; `validar_datos.py` en verde |
+| H1.3 Personas | Cada persona tiene edad, sexo, salud, necesidades (ampliables desde `data/`), emociones, personalidad y habilidades con niveles de maestría que mejoran con la práctica; los oficios se reparten por capacidad y necesidad del castro y se transmiten por familia o aptitud; siempre hay alguien que sabe curar o aprendiendo a hacerlo; pruebas de cada regla y de determinismo |
 | H1.4 Ciclo de vida | Parejas, nacimientos, envejecimiento, enfermedad y muerte, con crisis calibradas (ADR 0008). En 100 simulaciones de 50 años **sin crisis**: ≥ 95 % sin extinción y sin bajar de la mitad ni pasar del triple de la población inicial. En el **conjunto** de partidas: crecimiento anual medio, esperanza de vida al nacer y a los 15 años, mortalidad infantil, edad al primer hijo e intervalo entre nacimientos dentro de los rangos de `docs/historia/04-hierro-castreno/sociedad-y-demografia.md`, también con crisis. Las tasas de cada castro varían con sus recursos, conflictos y cuidados. 0 casos absurdos (comprobados automáticamente: padres más jóvenes que sus hijos, parejas con menores, edades imposibles) |
-| H1.5 Trabajo, alimentación y animales | Calendario agrícola-ganadero según la biblia; todas las fuentes de alimento (cultivos, ganado, caza, pesca de río, recolección y conservación); ganado como individuos (edad, sexo, salud, heridas, alimentación, crías y muerte) y fauna salvaje por poblaciones; las reservas siguen el ciclo anual; un año de mala cosecha causa escasez y más mortalidad pero no la extinción en ≥ 90 % de las simulaciones; el rebaño no se dispara ni se extingue sin causa en 50 años |
-| H1.6 Relaciones, cooperación y conflicto | Parentesco, amistad, rivalidad; ayuda mutua y disputas con causas trazables (cada conflicto se puede explicar desde el registro de sucesos); un grupo puede separarse y fundar otro asentamiento, que pasa a ser un vecino |
+| H1.5 Trabajo, alimentación y animales | Calendario agrícola-ganadero según la biblia; todas las fuentes de alimento (cultivos, ganado, caza con varios métodos y presas, pesca de río y salidas al curso bajo, recolección y conservación); quien tiene más maestría caza más y piezas mayores; las poblaciones salvajes cambian con la caza y el jugador solo ve estimaciones que mejoran con la exploración, la experiencia y las capturas (lo mismo con los demás recursos); ganado como individuos (edad, sexo, salud, heridas, alimentación, crías y muerte) y fauna salvaje por poblaciones; las reservas siguen el ciclo anual; un año de mala cosecha causa escasez y más mortalidad pero no la extinción en ≥ 90 % de las simulaciones; el rebaño no se dispara ni se extingue sin causa en 50 años |
+| H1.6 Relaciones, cooperación y conflicto | Alto do Castro simulado en paralelo con las mismas reglas desde la llegada a Castrolandín (ADR 0009), con parentesco, parejas y visitas entre los dos; parentesco, amistad, rivalidad; ayuda mutua y disputas con causas trazables (cada conflicto se puede explicar desde el registro de sucesos); un grupo puede separarse y fundar otro asentamiento, que pasa a ser un vecino |
 | H1.7 Informe legible y demo | Página HTML con gráficas (pirámide de población, nacimientos y muertes por año, comida, oficios) y biografías de ejemplo; 100 años de un castro del tamaño documentado en < 60 s en la nube |
 
 **1B · Unreal (en el PC del director)**
