@@ -12,6 +12,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Castrolandín:** medidas y coordenadas de 2002, a 0,8 km de Alto do Castro, e inventario de 14 castros de Cuntis con distancias (para los vecinos).
 - **Datos de yacimientos** (`data/yacimientos.json`, cargador `load_sites`): 13 castros de Cuntis con coordenadas, altitud, croa y fases fechadas con su certeza. Página con su mapa y su cronología: `docs/informes/yacimientos.html` (`tools/informe_yacimientos.py`).
 - **Informe:** mide cuánto tarda cada partida (hoy, 100 años de castro en unas 20 milésimas; el objetivo de H1.7 es menos de 60 s).
+- **Parentesco** (`kinship.hpp`): corregido un fallo que permitía parejas abuelo–nieta. Dos preguntas nuevas en «Para rondas siguientes»: qué otros parientes pueden emparejarse y la diferencia de edad en las parejas.
 - **Nombres:** 24 de hombre y 22 de mujer (antes 7 y 5), comprobados en el diccionario de Albertos Firmat; la base de Heidelberg sigue bloqueada para descargas automáticas.
 - Antes (11-12, tarde): situación de partida (`create_founding`), regla «solo adultos» (ADR 0011), alimentos silvestres y legumbres.
 
