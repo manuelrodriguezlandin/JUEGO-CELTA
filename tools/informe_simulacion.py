@@ -28,6 +28,7 @@ import json
 import math
 import statistics
 import subprocess
+import time
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -64,6 +65,7 @@ class Run:
     year_days: int
     people: list[Person]
     causes: dict[int, int]  # person id -> death cause
+    seconds: float | None = None  # Wall time of the galsim run that produced it (None for a loaded export).
 
     def year_of(self, day: int) -> int:
         return self.start_year + day // self.year_days
@@ -100,8 +102,12 @@ def find_galsim(explicit: str | None) -> Path:
 def run_galsim(galsim: Path, seed: int, castro: int, years: int, start_bce: int, out: Path) -> Run:
     cmd = [str(galsim), "--seed", str(seed), "--start-bce", str(start_bce), "--years", str(years),
            "--castro", str(castro), "--exportar", str(out)]
+    started = time.perf_counter()
     subprocess.run(cmd, check=True, capture_output=True, text=True)
-    return load_export(out)
+    elapsed = time.perf_counter() - started
+    run = load_export(out)
+    run.seconds = elapsed
+    return run
 
 
 # ------------------------------------------------------------------ measures
@@ -473,8 +479,8 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
         "<p>Simulación sin gráficos del núcleo del juego: un castro de "
         f"{castro} personas durante {years} años, desde {year_text(main.start_year)}, "
         "solo con la <b>demografía de fondo</b> de la biblia histórica (tabla de vida, parejas, "
-        "lactancia y partos). Todavía no hay crisis, trabajo, comida, casas ni vecinos: esas reglas "
-        "dependen de las decisiones de diseño de la ronda 2 y de H1.1. Por eso la población crece "
+        "lactancia y partos). Todavía no hay crisis, trabajo, comida ni casas: esas reglas "
+        "dependen de las rondas 5 y 6 y del diseño de las personas (H1.1). Por eso la población crece "
         "despacio, como prevé la biblia sin crisis.</p>")
     body.append('<div class="tiles">'
                 + hr.tile("Población", f"{m['start_pop']} → {m['end_pop']}",
@@ -581,12 +587,22 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
     body.append("<h2>Cómo se ha hecho</h2>")
     body.append(
         "<p>Cada persona tiene una fecha de muerte «de fondo» sacada de la tabla de vida de la biblia; "
-        "las mujeres forman pareja hacia los 18 años con el hombre libre de edad más parecida a la "
-        "preferida (22 años si ella tiene 18), nunca con un hermano, padre o hijo; el primer hijo llega "
+        "las mujeres forman pareja hacia los 19 años, nunca antes de los 18 (regla de contenido, ADR 0011), "
+        "con el hombre libre de edad más parecida a la preferida (tres años más que ella), nunca con un "
+        "hermano, padre o hijo; el primer hijo llega "
         "unos 18 meses después y los siguientes cada 42 meses, o 30 si el anterior muere lactante. "
         "Un 1 % de los partos acaba con la muerte de la madre; la mitad de las viudas busca nueva pareja. "
         "Todo sale de <code>data/demografia.json</code>, con su certeza y sus fuentes. Es una regla "
         "provisional (ADR 0007): las reglas definitivas de parejas, familia y residencia se deciden en H1.1.</p>")
+    timed = [r.seconds for r in runs if r.seconds is not None]
+    if timed:
+        body.append("<h2>Rendimiento</h2>")
+        body.append(
+            f"<p>Cada partida de {years} años de un castro de {castro} personas tardó de media "
+            f"<b>{sum(timed) / len(timed):.3f} s</b> (la más lenta, {max(timed):.3f} s), contando el arranque "
+            "del programa y la escritura de la exportación. El objetivo de H1.7 es que 100 años tarden menos "
+            "de 60 s en la nube. Hoy solo funciona la demografía de fondo: la cifra subirá con cada sistema "
+            "nuevo (trabajo, comida, relaciones) y este apartado sirve para vigilarla.</p>")
     body.append(f'<p class="note">Reproducir: <code>python3 tools/informe_simulacion.py --semilla {main.seed} '
                 f'--castro {castro} --anios {years} --partidas {len(runs)}</code>. '
                 "Misma semilla, mismo resultado en cualquier ordenador.</p>")
@@ -625,6 +641,9 @@ def main() -> int:
     write_html(Path(args.html), runs, castro)
     m = measures(runs[0])
     print(f"Informe: {args.html}")
+    timed = [r.seconds for r in runs if r.seconds is not None]
+    if timed:
+        print(f"  tiempo medio por partida: {sum(timed) / len(timed):.3f} s (máximo {max(timed):.3f} s)")
     for key, label, *_ in TARGETS:
         print(f"  {label}: {fmt(key, m[key])} ({status(inside(key, m[key]))})")
     if len(runs) > 1 or args.comprobar:
