@@ -17,10 +17,11 @@
       "certeza": "consenso",
       "fuentes": [
         "lujan_2009",
-        "vallejo_lusitania"
+        "vallejo_lusitania",
+        "albertos_onomastica"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Luján (2009) lo da como el nombre más frecuente de Hispania (ranking debatido). El peso alto traslada a Galicia frecuencias medidas sobre todo en Lusitania [RECONSTRUCCIÓN]."
+      "nota": "Luján (2009) lo da como el nombre más frecuente de Hispania (ranking debatido). El peso alto traslada a Galicia frecuencias medidas sobre todo en Lusitania [RECONSTRUCCIÓN]. Revisión del 11-12-2026: repertorio (Albertos, entrada leída literalmente en el OCR); ficha EDH no accesible; CIL II 2482 (Chaves (Vila Real, Portugal); un Sambrucolensis); CIL II 2387 (Vila Real (Portugal)); CIL II 2394a (Vilar de Maçada (Vila Real, Portugal)); CIL II 2610 (Valdeorras (Ourense); un Gigurrus Calubrigensis (astur))."
     },
     {
       "id": "camalus",
@@ -35,16 +36,18 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "vallejo_lusitania"
+        "vallejo_lusitania",
+        "albertos_onomastica",
+        "pereira_menaut_1982"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Vallejo lo agrupa con Tancinus como onomástica «típicamente local» de Lusitania. Peso alto por frecuencia [RECONSTRUCCIÓN]. Camala, quizá atestiguada en la misma entrada: cotejar el Atlas antroponímico de la Lusitania romana (2003)."
+      "nota": "Vallejo lo agrupa con Tancinus como onomástica «típicamente local» de Lusitania. Peso alto por frecuencia [RECONSTRUCCIÓN]. Camala, quizá atestiguada en la misma entrada: cotejar el Atlas antroponímico de la Lusitania romana (2003). Revisión del 11-12-2026: texto (CIL II 2484, transcrito por Pereira Menaut 1982) y repertorio (Albertos); CIL II 2484 (Pastoria (Chaves, Portugal)); CIL II 2402 (Caldas de Vizela (Braga, Portugal)); CIL II 5589 (Citânia de Briteiros (Guimarães, Portugal)); MM 1944, p. 196 (Lugo)."
     },
     {
       "id": "boutius",
       "nombre": "Boutius",
       "sexo": "hombre",
-      "peso": 3,
+      "peso": 2,
       "zona": "Occidente de Hispania; 77 menciones de Boutius y Boutia juntos en Lusitania (Vallejo), 83 en toda Hispania (Abascal)",
       "epocas": [
         "hierro_i",
@@ -54,10 +57,11 @@
       "certeza": "consenso",
       "fuentes": [
         "vallejo_lusitania",
-        "abascal_1994"
+        "abascal_1994",
+        "albertos_onomastica"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Peso alto por frecuencia; trasladarlo a Galicia es [RECONSTRUCCIÓN]."
+      "nota": "Peso alto por frecuencia; trasladarlo a Galicia es [RECONSTRUCCIÓN]. Revisión del 11-12-2026: peso de 3 a 2; en el Noroeste, Albertos solo recoge un soldado de la cohorte I de lucenses «domo Luco Aug(usti)» (CIL III 9834) y Picote (Miranda do Douro, astur)."
     },
     {
       "id": "cloutius",
@@ -137,7 +141,7 @@
       "id": "boutia",
       "nombre": "Boutia",
       "sexo": "mujer",
-      "peso": 3,
+      "peso": 1,
       "zona": "Occidente de Hispania; ver Boutius",
       "epocas": [
         "hierro_i",
@@ -147,10 +151,11 @@
       "certeza": "consenso",
       "fuentes": [
         "vallejo_lusitania",
-        "abascal_1994"
+        "abascal_1994",
+        "albertos_onomastica"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Femenino del par Boutius/Boutia, el único par masculino-femenino atestiguado de la lista."
+      "nota": "Femenino del par Boutius/Boutia, uno de los pares masculino-femenino atestiguados de la lista (con Reburrus/Reburra). Revisión del 11-12-2026: peso de 3 a 1; Albertos lo da como «muy frecuente en toda la Península», pero sus testimonios son lusitanos (Pombeiro da Beira, Trujillo…), ninguno en Gallaecia."
     },
     {
       "id": "ammia",
@@ -199,10 +204,11 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "caminos_con_arte_burgas"
+        "caminos_con_arte_burgas",
+        "albertos_onomastica"
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
-      "nota": "Inscripción conocida, pero la fuente consultada es divulgativa: cotejar. Calpurnia Abana es ya una ciudadana romana (Abana es su cognomen)."
+      "nota": "Inscripción conocida, pero la fuente consultada es divulgativa: cotejar. Calpurnia Abana es ya una ciudadana romana (Abana es su cognomen). Revisión del 11-12-2026: repertorio (Albertos); CIL II 2527 (Ourense)."
     },
     {
       "id": "acca",
@@ -221,6 +227,622 @@
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
       "nota": "El masculino Acco también está documentado."
+    },
+    {
+      "id": "caturo",
+      "nombre": "Caturo",
+      "sexo": "hombre",
+      "peso": 3,
+      "zona": "Gallaecia bracarense (Porto, Braga, Caldas de Vizela)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica",
+        "pereira_menaut_1982"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos) y texto (genitivo Caturonis en Pereira Menaut 1982). Testimonios: CIL II 2378 (Porto (Portugal)); CIL II 2433 (Caldas de Vizela (Braga, Portugal)); CIL II 2430 (Braga (Portugal)); Le Roux y Tranoy 1973, p. 193 ss. (citado por Pereira Menaut 1982) (castellum Letiobri (lugar de hallazgo no visto)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "medamus",
+      "nombre": "Medamus",
+      "sexo": "hombre",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Caldas de Vizela, Citânia de Briteiros)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2402 (Caldas de Vizela (Braga, Portugal)); CIL II 2520 (lugar ilegible en el OCR; la entrada menciona un 'castello Meidunio'); CIL II 5594 (Citânia de Briteiros (Guimarães, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "arquius",
+      "nombre": "Arquius",
+      "sexo": "hombre",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Porto, Braga); también Astorga",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2373 (Alvarelhos (Maia, Porto, Portugal)); CIL II 2435 (Braga (Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "adronus",
+      "nombre": "Adronus",
+      "sexo": "hombre",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Braga; Castro de Rubiás, Ourense)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos; el OCR corta la inicial: 'ironus'). Testimonios: CIL II 2430 (Braga (Portugal)); CIL II 2519 (Castro de Rubiás (Ourense)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "pintamus",
+      "nombre": "Pintamus",
+      "sexo": "hombre",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Porto, Tagilde); compartido con Lusitania (Trujillo)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2578 (Porto (Portugal)); EE IX 264 (dos veces) (Tagilde (Vizela, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "viriatus",
+      "nombre": "Viriatus",
+      "sexo": "hombre",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Braga, Citânia); compartido con Lusitania y otras zonas",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2435 (Braga (Portugal)); CIL II 5586 (Citânia de Briteiros (Guimarães, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "clutamus",
+      "nombre": "Clutamus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Lugo (conventus Lucensis); también Astorga (pacto de los zoelas)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2584 (Lugo); CIL II 2633 (Astorga (León); pacto de los zoelas, astur). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "vecius",
+      "nombre": "Vecius",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Lugo (conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos); la Wikipedia en inglés reproduce 'VECIUS VEROBLII F(ilius)…' con foto (orientación). Testimonios: CIL II 2584 (Lugo). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "veroblius",
+      "nombre": "Veroblius",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Lugo (conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2585 (Lugo). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "burnus",
+      "nombre": "Burnus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Chaves (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica",
+        "pereira_menaut_1982"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: texto (Pereira Menaut 1982) y repertorio (Albertos). Testimonios: CIL II 2484 (Pastoria (Chaves, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "andergus",
+      "nombre": "Andergus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Valença do Minho (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2465 (Valença do Minho (Viana do Castelo, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "alluquius",
+      "nombre": "Alluquius",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Valença do Minho (conventus Bracarensis); variantes en Lusitania",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2465 (Valença do Minho (Viana do Castelo, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "aucalus",
+      "nombre": "Aucalus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Vila Real (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 5556 (Vila Real (Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "triteus",
+      "nombre": "Triteus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Braga (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2443 (dos veces en la misma pieza) (Braga (Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "vereus",
+      "nombre": "Vereus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Vizela (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2410 (São Adrião de Vizela (Braga, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "mearus",
+      "nombre": "Mearus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Chaves (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2497 (Friães (Chaves, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "cilenus",
+      "nombre": "Cilenus",
+      "sexo": "hombre",
+      "peso": 1,
+      "zona": "Braga (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2449 (Lomar (Braga, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "albura",
+      "nombre": "Albura",
+      "sexo": "mujer",
+      "peso": 2,
+      "zona": "Gallaecia bracarense (Braga) y una mujer del castellum Letiobri",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica",
+        "pereira_menaut_1982"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: texto (Pereira Menaut 1982) y repertorio (Albertos). Testimonios: BE VIII 118 (Braga (Portugal)); Le Roux y Tranoy 1973, p. 193 ss. (citado por Pereira Menaut 1982) (castellum Letiobri (lugar de hallazgo no visto)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "reburra",
+      "nombre": "Reburra",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "A Coruña (conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos: '…; Reburra CIL II 2566 Sta. María de la Ribera, La Coruña', dentro de la entrada Reburrus). Testimonios: CIL II 2566 (Santa María de la Ribera (A Coruña), según Albertos). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "tridia",
+      "nombre": "Tridia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Mujer de los Seurri Transminienses (lucenses), castellum Serante; hallada fuera, en Moncorvo según Albertos",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica",
+        "pereira_menaut_1982"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: texto (Pereira Menaut 1982). Testimonios: O Arqueólogo Português 29 (1930-31), p. 158 (citado por Pereira Menaut 1982) (Torre de Moncorvo (Bragança, Portugal), según Albertos). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "aetura",
+      "nombre": "Aetura",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Valença do Minho (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos, dentro de la entrada Aeturus). Testimonios: CIL II 2465 add. (Valença do Minho (Viana do Castelo, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "anderca",
+      "nombre": "Anderca",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Provincia del Miño (norte de Portugal, conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: O Arqueólogo Português 1904, p. 74 ('Prov. Minho' (sin localidad en el OCR)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "bloena",
+      "nombre": "Bloena",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Braga (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: BE VIII 119 (Braga (Portugal)); CIL II 5654 ('Terras de São Sebastião' (sin identificar)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "comea",
+      "nombre": "Comea",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Lugo (conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2589 (Lugo). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "colupata",
+      "nombre": "Colupata",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "A Estrada (Pontevedra), comarca vecina de Cuntis",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos: 'Colupata BE XX 283 Estrada, Galicia'). Testimonios: BE XX 283 (A Estrada (Pontevedra)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "condisa",
+      "nombre": "Condisa",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Chaves (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos; OCR 'Gondlsa'). Testimonios: CIL II 2485 (Chaves (Vila Real, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "corollea",
+      "nombre": "Corollea",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Bajo Duero (conventus Bracarensis, cerca de Lusitania)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2376 (São Martinho de Várzea do Douro (Marco de Canaveses, Porto, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "louessa",
+      "nombre": "Louessa",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Vinhais (Bragança, Portugal); frontera bracarense-astur",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 2467 (Vinhais (Bragança, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "praenia",
+      "nombre": "Praenia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Lemos (Lugo, conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: CIL II 5621 (Lemos (Lugo)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "mantia",
+      "nombre": "Mantia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Lugo (conventus Lucensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos); el OCR lee 'lantia', pero la entrada está en la serie alfabética de Ma-. Testimonios: CIL II 2588 (Lugo (el OCR da 'Villadega')). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "meiduena",
+      "nombre": "Meiduena",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Ourense (conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos; OCR 'Me l dueña'). Testimonios: MM 1948, p. 105 (Ourense). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "talavia",
+      "nombre": "Talavia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Maceda (Ourense, conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos: 'Talauia … Castro del Escuadro, Maceda'). Testimonios: BIEA / Boletín de 1904 y 1914 (citado por Albertos) (Castro do Escuadro, Maceda (Ourense)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "dovaecia",
+      "nombre": "Dovaecia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Maceda (Ourense, conventus Bracarensis)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos: 'Douaecia … Castro del Escuadro, Maceda'). Testimonios: Boletín de 1904 y 1914 (citado por Albertos) (Castro do Escuadro, Maceda (Ourense)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "deocena",
+      "nombre": "Deocena",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Picote, Miranda do Douro (Bragança): conventus Asturum occidental (zoelas), segunda opción",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Verificación: repertorio (Albertos). Testimonios: EE IX 292 (Picote (Miranda do Douro, Bragança, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
     }
   ]
 }

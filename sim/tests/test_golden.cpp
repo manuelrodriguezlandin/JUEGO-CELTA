@@ -114,7 +114,7 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 150);
 
-    constexpr std::uint64_t kExpected = 0xA7BD8A4A7E68B4E8ULL;
+    constexpr std::uint64_t kExpected = 0x6D96B70F0EE61AFFULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
@@ -161,7 +161,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x23108A609233C743ULL;
+    constexpr std::uint64_t kExpected = 0x6C07EB7A218DCB41ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

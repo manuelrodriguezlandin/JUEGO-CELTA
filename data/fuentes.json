@@ -313,6 +313,20 @@
       "cita": "Decisión del director, ronda 4, pregunta 3 (docs/decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md): las especies y frutos sin restos en los castros entran en el juego como reconstrucción, marcada en el códice y con poco peso en la dieta.",
       "verificada": true,
       "nota": "No es una fuente histórica: deja constancia de por qué un alimento sin restos arqueológicos está en el juego."
+    },
+    {
+      "id": "albertos_onomastica",
+      "cita": "Albertos Firmat, M. L. Onomástica personal primitiva de la Península Ibérica. Tesis doctoral (año y universidad sin verificar; bibliografía interna hasta los años cincuenta).",
+      "url": "https://archive.org/details/celt-ling-onomastica-personal-primitiva-peninsula-iberica-albertos-firmat-tese",
+      "verificada": true,
+      "nota": "Diccionario de nombres con la referencia (CIL II, EE, HAE…) y el lugar de cada inscripción. Consultado en el texto OCR el 11-12-2026 (pueblos-y-onomastica.md §4.3)."
+    },
+    {
+      "id": "pereira_menaut_1982",
+      "cita": "Pereira Menaut, G. (1982). «Los castella y las comunidades de Gallaecia». Zephyrus 34–35: 249 y ss.",
+      "url": "https://revistas.usal.es/uno/index.php/0514-7336/article/download/1955/2012/4776",
+      "verificada": true,
+      "nota": "Leídas las pp. 249–258 el 11-12-2026: transcribe CIL II 2484 (Camalus Burni f.) y las inscripciones de Albura y Tridia con el signo Ↄ (castellum)."
     }
   ]
 }

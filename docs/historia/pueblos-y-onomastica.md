@@ -281,8 +281,8 @@ Limitaciones **[CONSENSO]** sobre el método:
   - Se descartan para galaicos **Arquia** y **Tritia**, solo atestiguadas fuera del Noroeste.
   - Siguen sin verificar *Arcius*, *Cloutia*, *Camala*, *Arceltius*, *Rotamus* y *Latronius*.
   - EDH no fue accesible (protección anti-robots), así que no hay números EDH nuevos (detalle en §4.3).
-  - Ojo: *Boutius/Boutia* tienen peso 3 en los datos por su frecuencia **lusitana**, pero en lo leído no aparecen en *Gallaecia*. Recomendación: bajarlos a 1 o 2 para los castros gallegos **[RECONSTRUCCIÓN]**; es una decisión de equilibrio que toma el estudio.
-- En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar). La propuesta de integración de esta revisión está preparada con el formato de los datos, pendiente del validador.
+  - *Boutius/Boutia* tenían peso 3 por su frecuencia **lusitana**. En Albertos, *Boutius* solo tiene en el Noroeste un soldado de la cohorte I de lucenses «domo Luco Aug(usti)» (CIL III 9834) y Picote (astur), y *Boutia* ningún testimonio en *Gallaecia*. Decisión de equilibrio del estudio (11-12-2026): *Boutius* pasa a peso 2 y *Boutia* a 1 **[RECONSTRUCCIÓN]**.
+- En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar). La lista de esta revisión se integró el 11-12-2026: 24 nombres de hombre y 22 de mujer, con las fuentes `albertos_onomastica` y `pereira_menaut_1982`.
 - **Recomendación de peso** (recuento mínimo del §4.3):
   - Muy frecuentes (3): Reburrus, Camalus y Caturo.
   - Frecuentes (2): Medamus, Arquius, Adronus, Pintamus, Viriatus y Albura.
