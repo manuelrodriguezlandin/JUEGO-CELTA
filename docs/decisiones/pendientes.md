@@ -54,6 +54,11 @@ No hay datos de muertes violentas en los castros gallegos anteriores a Roma; las
 
 ## Para rondas siguientes (anotado, aún sin plantear)
 
+- **Crisis, dos preguntas más** (preparadas en `docs/historia/04-hierro-castreno/crisis-demograficas.md`, «Para el director», 4 y 6; plantear con el diseño de salud o cuando se implementen las crisis):
+  - Qué hace la gente ante una epidemia: solo cuidados; ★ además, evitar a enfermos y visitantes con coste social (reconstrucción, en choque con el tópico de Estrabón III 3, 7 de sacar a los enfermos al camino); o nada.
+  - Relaciones entre crisis, estaciones y natalidad: ★ todas (hambre de abril a julio, epidemias de verano, más riesgo de epidemia tras una mala cosecha grave, crisis de distinta fuerza en castros vecinos, menos concepciones y bodas durante la crisis y rebote después); solo las estacionales; o ninguna.
+  - Y si los **demás vecinos simplificados** (no Alto do Castro, que ya tiene sus crisis) sufren también crisis propias, para pedir o prestar ayuda y traer epidemias.
+
 - Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
 - Sacrificios y ritos violentos que citan las fuentes clásicas: recomendación del estudio, solo en el códice, con su grado de certeza.
 - **Calendario agrario** (plantear en la ronda de trabajo y alimentación, H1.5). La investigación del 9-12-2026 (`economia-dieta-y-calendario.md`, «Respaldo documental de cada tarea») no encontró meses para la Edad del Hierro; solo etnografía de los ss. XVI–XX como analogía. Ya decidido: el mijo se siembra en mayo–junio (0008). Quedan dos propuestas:
