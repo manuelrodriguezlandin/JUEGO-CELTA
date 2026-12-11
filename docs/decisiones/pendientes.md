@@ -52,7 +52,56 @@ No hay datos de muertes violentas en los castros gallegos anteriores a Roma; las
 
 ---
 
+## Ronda 6 · Caza (planteada el 2026-12-11)
+
+Base: [0009](0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md) (caza con varios métodos, oficios con maestría, poblaciones afectadas por la caza que el jugador solo estima) y `docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`, revisado por el revisor histórico. Estas cinco bloquean los datos de caza; hay siete más, menos urgentes, abajo.
+
+### 1. ¿Qué métodos de caza hay en el prototipo?
+
+Lo único con algo de base en el Noroeste es la lanza o jabalina y los perros; lo demás es analogía con otros pueblos.
+
+- a) Solo rececho, espera y batida con lanza y perros. Lo más defendible, pero con poca variedad y sin caza pasiva.
+- **b) Además, lazos, cepos y hoyos, marcados como reconstrucción en el códice; los hoyos con un tope para que no vacíen el monte. Da variedad y tareas a los jóvenes; la trampa de hoyo es tradicional en Galicia (los foxos do lobo, como analogía). No hay pruebas para el Hierro ★.**
+- c) Todo lo anterior y redes grandes. Plinio cita el lino de Gallaecia para redes de caza, pero es un dato de época romana y una red grande pide mucha fibra.
+
+### 2. ¿A qué escala se simulan los animales salvajes?
+
+- a) Una población por especie para todo el territorio. Barato, pero no se ve cómo la caza vacía el entorno del castro.
+- **b) Zonas de cerca de 1 km² con animales que pasan de una a otra: la caza agota primero lo cercano y hay que ir más lejos, que es lo que se observa en pueblos cazadores. Cuesta poco de cálculo, pero más de equilibrar ★.**
+- c) Animal a animal. Máximo detalle, pero de mil animales en el prototipo a cientos de miles en Galicia sin ganar realismo en las cifras; podría usarse solo cerca del jugador, en Unreal.
+
+### 3. ¿Cómo cambia con la edad la maestría del cazador?
+
+- **a) Máximo hacia los 30–40 años y declive lento, sobre todo en la caza mayor. Es lo que muestra la mayor síntesis sobre cazadores actuales (Koster y otros, 2020, 40 pueblos), aunque de otras ecologías ★.**
+- b) Máximo hacia los 25, con la fuerza. Intuitivo, pero contradice esos datos.
+- c) Solo la experiencia, sin efecto de la edad. Un anciano cazaría como nunca.
+
+### 4. ¿Cómo ve el jugador cuánta caza queda?
+
+- a) En palabras (abundante, normal, escasa, agotada) con una marca de confianza. Inmersivo, pero poco útil para planificar.
+- b) Una cifra con su horquilla. Útil, pero poco verosímil para una persona del Hierro.
+- **c) Palabras en la vista de persona y horquilla en la de organizador ★.**
+
+### 5. ¿Se respetan las hembras preñadas o con crías?
+
+No hay pruebas para el Hierro, y si los pueblos cazadores cuidan a propósito la fauna es un debate abierto (hay casos en los dos sentidos).
+
+- a) Ninguna norma: solo cuenta cuántos animales nacen y mueren. Prudente, pero el jugador no puede responder al agotamiento con costumbres.
+- **b) Sin norma al empezar; el organizador puede proponer una costumbre de veda (no matar hembras con crías, no cazar en la época de partos) que el castro acepta o rechaza, con su coste de opinión. El códice explica el debate ★.**
+- c) Norma fija desde el principio. Presentaría como hecho algo sin pruebas.
+
+---
+
 ## Para rondas siguientes (anotado, aún sin plantear)
+
+- **Caza y pesca, siete preguntas más** (preparadas con su contexto en `docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`, «Preguntas para el director», 2, 3, 6, 8, 10, 11 y 12):
+  - Arco en la caza indígena del Hierro: ★ fuera (no hay puntas de flecha prerromanas en castros), disponible en el Neolítico y el Calcolítico.
+  - Honda: ★ solo para pastores y caza menor, como reconstrucción (no se conserva, así que no encontrarla es lo esperable).
+  - Prestigio de cazador: ★ sale de lo que ve la comunidad (piezas grandes, batidas, carne regalada) y puede no coincidir con la habilidad.
+  - Lo que sabe cada cazador sobre la caza: ★ se comparte al hablar, con la duda y el sesgo de quien lo cuenta.
+  - Heridas: ★ en todos los métodos, leves y graves por separado, menos con más maestría.
+  - Pesqueiras de piedra: ★ fuera en todas las épocas (la única datación es de c. 700 d. C.).
+  - Peso de la pesca de río en la dieta: ★ que salga de la simulación, con objetivo de calibración del 0,3–1 %.
 
 - **Crisis, dos preguntas más** (preparadas en `docs/historia/04-hierro-castreno/crisis-demograficas.md`, «Para el director», 4 y 6; plantear con el diseño de salud o cuando se implementen las crisis):
   - Qué hace la gente ante una epidemia: solo cuidados; ★ además, evitar a enfermos y visitantes con coste social (reconstrucción, en choque con el tópico de Estrabón III 3, 7 de sacar a los enfermos al camino); o nada.
