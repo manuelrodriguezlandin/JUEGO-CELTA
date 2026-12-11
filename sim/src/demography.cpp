@@ -7,6 +7,7 @@
 
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
 
 namespace galsim {
 
@@ -202,10 +203,12 @@ Fixed sterility_age(const DemographyParams& params, Fixed u) {
     return Fixed::from_int(curve.back().age);
 }
 
-bool close_kin(const Person& a, const Person& b) {
-    if (a.mother != kNobody && a.mother == b.mother) return true;
-    if (a.father != kNobody && a.father == b.father) return true;
-    return a.mother == b.id || a.father == b.id || b.mother == a.id || b.father == a.id;
+// Unions the background demography never forms: one partner descends from the
+// other, or they are (half-)siblings. Which other kin may pair (aunts and
+// uncles, cousins) is a pending design question (docs/decisiones/pendientes.md).
+bool forbidden_kin(const Ancestry& her, const People& people, PersonId man) {
+    const auto link = kinship(her, Ancestry(people, man, Ancestry::kMaxDepth));
+    return link && (link->lineal() || (link->up_a == 1 && link->up_b == 1));
 }
 
 }  // namespace
@@ -404,13 +407,14 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     const std::int64_t target = today - woman.birth_day + years_to_days(params_.men_union_age - params_.women_union_age);
     const std::int64_t min_age = years_to_days(params_.men_min_union_age);
     const std::int64_t elsewhere = years_to_days(params_.other_settlement_penalty);
+    const Ancestry her_line(world.people(), woman_id, Ancestry::kMaxDepth);
     PersonId best = kNobody;
     std::int64_t best_gap = std::numeric_limits<std::int64_t>::max();
     for (const PersonId id : world.people().living()) {
         const Person& man = world.people().all()[id - 1];
         if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
         const std::int64_t age = today - man.birth_day;
-        if (age < min_age || close_kin(woman, man)) continue;
+        if (age < min_age || forbidden_kin(her_line, world.people(), id)) continue;
         std::int64_t gap = age > target ? age - target : target - age;
         if (man.home != woman.home) gap += elsewhere;
         if (gap < best_gap) {  // living() is sorted: ties go to the lowest id

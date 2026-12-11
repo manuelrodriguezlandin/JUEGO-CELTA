@@ -8,6 +8,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/world.hpp"
 
 using namespace galsim;
@@ -131,6 +132,25 @@ TEST_CASE("content rule: every child is conceived by two adults") {
         CHECK(e.day - people.all()[e.subject - 1].birth_day >= kAdultAge * kYear);
         CHECK(e.day - people.all()[e.object - 1].birth_day >= kAdultAge * kYear);
     }
+}
+
+TEST_CASE("unions never join a person with an ancestor or a sibling") {
+    Village village(11, 300);
+    village.world.step_days(100 * kYear);
+    const People& people = village.world.people();
+    std::size_t unions = 0;
+    std::size_t cousins = 0;
+    for (const Event& e : village.world.events().events()) {
+        if (e.kind != event_kind::kUnion) continue;
+        ++unions;
+        const auto link = kinship(people, e.subject, e.object, Ancestry::kMaxDepth);
+        if (!link) continue;
+        CHECK_FALSE(link->lineal());
+        CHECK_FALSE((link->up_a == 1 && link->up_b == 1));
+        if (link->up_a == 2 && link->up_b == 2) ++cousins;
+    }
+    CHECK(unions > 200);
+    CHECK(cousins > 0);  // Still allowed: which other kin may pair is a pending design question.
 }
 
 TEST_CASE("founders follow the life table and the sex ratio") {

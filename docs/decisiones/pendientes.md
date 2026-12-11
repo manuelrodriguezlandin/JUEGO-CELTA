@@ -109,7 +109,7 @@ No hay pruebas para el Hierro, y si los pueblos cazadores cuidan a propósito la
   - Y si los **demás vecinos simplificados** (no Alto do Castro, que ya tiene sus crisis) sufren también crisis propias, para pedir o prestar ayuda y traer epidemias.
 
 - **Destino de Alto do Castro** (plantear con la fase de eras y sucesos). En la realidad se abandona hacia el cambio de era y sus excavadores ven la ocupación de Castrolandín como "claramente sucesiva" (`docs/historia/castros/alto-do-castro.md` §7). Opciones: ★ que dependa de la partida (presión, crisis, atractivo de Castrolandín), con el abandono real como desenlace probable y explicado en el códice; que ocurra siempre hacia esa fecha; o que no se abandone nunca.
-- **Parejas entre parientes** (plantear con el diseño de relaciones, H1.6). Hoy la simulación solo impide las parejas entre padres e hijos y entre hermanos o medio hermanos. Medido el 11-12-2026 en 40 partidas de la fundación a 100 años (3364 parejas con hijos):
+- **Parejas entre parientes** (plantear con el diseño de relaciones, H1.6). Hoy la simulación impide las parejas entre ascendientes y descendientes (hasta bisabuelos; el 11-12-2026 se corrigió un fallo que permitía abuelo y nieta, 2 casos en 3364) y entre hermanos o medio hermanos. Medido el 11-12-2026 en 40 partidas de la fundación a 100 años (3364 parejas con hijos):
   - un 69 % sin parentesco cercano;
   - un 16 % de primos segundos;
   - un 12 % de primos hermanos;
@@ -121,6 +121,15 @@ No hay pruebas para el Hierro, y si los pueblos cazadores cuidan a propósito la
   - a) dejarlo como está;
   - b) ★ impedir también tío o tía con sobrina o sobrino (tabú casi general en las sociedades conocidas) y dejar los primos con menos probabilidad, como [RECONSTRUCCIÓN] explicada en el códice;
   - c) impedir también los primos hermanos, lo que exige parejas de los castros vecinos.
+- **Diferencia de edad en las parejas** (plantear con la anterior). La simulación prefiere que el hombre tenga unos tres años más (ADR 0011), pero si no hay nadie cerca de esa edad elige al más próximo, sea cual sea. En las mismas 40 partidas, al formarse la pareja:
+  - el hombre es mayor por 20–30 años en un 4 % de las parejas;
+  - por más de 30 años en otro 4 %;
+  - la mujer es mayor en un 20 %.
+
+  Los viudos mayores que se vuelven a casar con mujeres jóvenes están documentados en muchas sociedades preindustriales, pero un 8 % con 20 años o más parece alto y en gran parte es efecto de que solo haya dos castros. Opciones:
+  - a) dejarlo como está;
+  - b) ★ un límite blando: cuanto mayor sea la diferencia, más probable es esperar un año a otra pareja;
+  - c) un límite fijo, por ejemplo 15 años.
 - Cómo llama el juego a la cultura del Hierro ("castreños", "galaicos", etnónimos de cada zona…) y cómo trata el debate "celta" (recomendación del estudio: no usar "celtas" como nombre de la cultura; explicar el debate en el códice).
 - Sacrificios y ritos violentos que citan las fuentes clásicas: recomendación del estudio, solo en el códice, con su grado de certeza.
 - **Calendario agrario** (plantear en la ronda de trabajo y alimentación, H1.5). La investigación del 9-12-2026 (`economia-dieta-y-calendario.md`, «Respaldo documental de cada tarea») no encontró meses para la Edad del Hierro; solo etnografía de los ss. XVI–XX como analogía. Ya decidido: el mijo se siembra en mayo–junio (0008). Quedan dos propuestas:

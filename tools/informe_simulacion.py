@@ -282,13 +282,29 @@ def absurd_cases(run: Run) -> list[str]:
                 found.append(f"persona {p.id}: padre {father.id} con {age:.1f} años al concebir")
             if father.death is not None and father.death < p.birth - POSTHUMOUS_DAYS:
                 found.append(f"persona {p.id}: concebida tras morir su padre")
+        if mother is not None and father is not None and forbidden_kin(by_id, mother.id, father.id):
+            found.append(f"persona {p.id}: sus padres son ascendiente y descendiente, o hermanos")
         partner = by_id.get(p.partner)
         if partner is not None:
             if partner.sex == p.sex:
                 found.append(f"persona {p.id}: pareja del mismo sexo en la regla provisional")
-            if partner.id in (p.mother, p.father) or p.id in (partner.mother, partner.father):
-                found.append(f"persona {p.id}: emparejada con su padre, madre o hijo")
+            if forbidden_kin(by_id, p.id, partner.id):
+                found.append(f"persona {p.id}: emparejada con un ascendiente, un descendiente o un hermano")
     return found
+
+
+def forbidden_kin(by_id: dict, a: int, b: int, depth: int = 4) -> bool:
+    """Same rule as the core (kinship.hpp, demography.cpp): one descends from the other, or they share a parent."""
+    def ancestors(pid: int) -> set[int]:
+        found, front = set(), {pid}
+        for _ in range(depth):
+            front = {x for q in front if q in by_id for x in (by_id[q].mother, by_id[q].father) if x}
+            found |= front
+        return found
+
+    pa, pb = by_id.get(a), by_id.get(b)
+    shared_parent = pa and pb and ({pa.mother, pa.father} & {pb.mother, pb.father}) - {0}
+    return bool(shared_parent) or a in ancestors(b) or b in ancestors(a)
 
 
 def run_is_stable(mm: dict) -> bool:
