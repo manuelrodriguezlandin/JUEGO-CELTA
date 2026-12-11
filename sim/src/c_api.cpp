@@ -15,6 +15,19 @@ struct galsim_world {
     galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
 };
 
+namespace {
+
+// Copies `text` NUL-terminated into `out` when it fits; returns its length.
+size_t copy_text(const std::string& text, char* out, size_t capacity) {
+    if (out != nullptr && capacity > text.size()) {
+        std::memcpy(out, text.data(), text.size());
+        out[text.size()] = '\0';
+    }
+    return text.size();
+}
+
+}  // namespace
+
 extern "C" {
 
 uint32_t galsim_api_version(void) { return GALSIM_API_VERSION; }
@@ -153,12 +166,27 @@ size_t galsim_world_person_name(const galsim_world* world, uint32_t id, char* ou
     if (name == nullptr) {
         return 0;
     }
-    const std::string& text = name->name;
-    if (out != nullptr && capacity > text.size()) {
-        std::memcpy(out, text.data(), text.size());
-        out[text.size()] = '\0';
+    return copy_text(name->name, out, capacity);
+}
+
+uint32_t galsim_world_settlement_count(const galsim_world* world) {
+    return world != nullptr ? static_cast<uint32_t>(world->world.settlements().size()) : 0U;
+}
+
+size_t galsim_world_settlement_name(const galsim_world* world, uint32_t id, char* out, size_t capacity) {
+    if (world == nullptr) {
+        return 0;
     }
-    return text.size();
+    const galsim::Settlement* settlement = world->world.settlements().find(id);
+    return settlement != nullptr ? copy_text(settlement->name, out, capacity) : 0;
+}
+
+uint32_t galsim_world_person_home(const galsim_world* world, uint32_t id) {
+    if (world == nullptr) {
+        return 0;
+    }
+    const galsim::Person* person = world->world.people().find(id);
+    return person != nullptr ? person->home : 0U;
 }
 
 }  // extern "C"

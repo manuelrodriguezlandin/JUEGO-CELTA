@@ -134,6 +134,17 @@ TEST_CASE("C API founds a castro with the background demography") {
     CHECK(galsim_world_person_name(world, 0, nullptr, 0) == 0);
     CHECK(galsim_world_person_name(world, static_cast<uint32_t>(galsim_world_person_count(world) + 1), nullptr, 0) == 0);
 
+    // The castro is one settlement, home of everyone.
+    REQUIRE(galsim_world_settlement_count(world) == 1);
+    const size_t settlement_length = galsim_world_settlement_name(world, 1, nullptr, 0);
+    std::string settlement(settlement_length + 1, 'x');
+    CHECK(galsim_world_settlement_name(world, 1, settlement.data(), settlement.size()) == settlement_length);
+    CHECK(settlement.c_str() == std::string("Castro"));
+    CHECK(galsim_world_settlement_name(world, 0, nullptr, 0) == 0);
+    CHECK(galsim_world_settlement_name(world, 2, nullptr, 0) == 0);
+    for (uint32_t id = 1; id <= galsim_world_person_count(world); ++id) CHECK(galsim_world_person_home(world, id) == 1);
+    CHECK(galsim_world_person_home(world, 0) == 0);
+
     // A save restores into a castro world created without founders, and both
     // continue identically.
     std::vector<uint8_t> save(galsim_world_save(world, nullptr, 0));
@@ -161,5 +172,10 @@ TEST_CASE("C API founds a castro with the background demography") {
     CHECK(galsim_world_partner(nullptr, 1) == 0);
     CHECK(galsim_world_person_name(plain, 1, nullptr, 0) == 0);
     CHECK(galsim_world_person_name(nullptr, 1, nullptr, 0) == 0);
+    CHECK(galsim_world_settlement_count(plain) == 0);
+    CHECK(galsim_world_settlement_count(nullptr) == 0);
+    CHECK(galsim_world_settlement_name(nullptr, 1, nullptr, 0) == 0);
+    CHECK(galsim_world_person_home(plain, 1) == 0);
+    CHECK(galsim_world_person_home(nullptr, 1) == 0);
     galsim_world_destroy(plain);
 }

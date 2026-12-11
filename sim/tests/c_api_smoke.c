@@ -82,8 +82,15 @@ int main(void) {
             EXPECT(strlen(name) == length);
             ++named;
         }
+        EXPECT(galsim_world_person_home(world, id) == 1u);
     }
     EXPECT(named == people);
+    EXPECT(galsim_world_settlement_count(world) == 1u);
+    {
+        char settlement[64];
+        EXPECT(galsim_world_settlement_name(world, 1u, settlement, sizeof settlement) == 6u);
+        EXPECT(strcmp(settlement, "Castro") == 0);
+    }
     EXPECT(galsim_world_person(world, 0, &person) == 0);
 
     EXPECT(galsim_world_event_count(world) > 0);
@@ -115,6 +122,8 @@ int main(void) {
     /* NULL handles are safe. */
     EXPECT(galsim_world_person_count(NULL) == 0);
     EXPECT(galsim_world_person_name(NULL, 1, NULL, 0) == 0);
+    EXPECT(galsim_world_settlement_count(NULL) == 0u);
+    EXPECT(galsim_world_person_home(NULL, 1u) == 0u);
     galsim_world_destroy(NULL);
 
     if (failures != 0) {

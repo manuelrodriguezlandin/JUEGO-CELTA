@@ -53,6 +53,7 @@ class Person:
     father: int
     partner: int
     name: str | None = None  # Attested Latin name; absent in older exports.
+    home: int = 0            # Settlement id (0 = none); absent in older exports.
 
 
 @dataclass
@@ -74,7 +75,12 @@ def year_text(year: int) -> str:
 
 def load_export(path: Path) -> Run:
     doc = json.loads(path.read_text(encoding="utf-8"))
-    people = [Person(*row) for row in doc["personas"]]
+    # Read rows by field name so that new export fields never break the report.
+    fields = doc.get("personas_campos",
+                     ["id", "sexo", "nacimiento", "muerte", "madre", "padre", "pareja", "nombre"])
+    names = {"id": "id", "sexo": "sex", "nacimiento": "birth", "muerte": "death", "madre": "mother",
+             "padre": "father", "pareja": "partner", "nombre": "name", "asentamiento": "home"}
+    people = [Person(**{names[f]: v for f, v in zip(fields, row) if f in names}) for row in doc["personas"]]
     causes = {e[2]: e[4] for e in doc["sucesos"] if e[1] == KIND_DEATH}
     return Run(doc["semilla"], doc["anio_inicio"], doc["dias"], doc["dias_por_anio"], people, causes)
 

@@ -118,9 +118,9 @@ TEST_CASE("People: hash, save and load") {
 
     SUBCASE("a corrupted record is rejected and leaves the target unchanged") {
         std::vector<std::byte> bytes = out.bytes();
-        // Record 3 (the child) starts after the count (8) and two records (25 each);
+        // Record 3 (the child) starts after the count (8) and two records (29 each);
         // make its mother id point to itself (offset of `mother` = 1 + 8 + 8).
-        const std::size_t mother_at = 8 + 2 * 25 + 17;
+        const std::size_t mother_at = 8 + 2 * 29 + 17;
         bytes[mother_at] = std::byte{3};
         People target = copy;
         Reader bad(bytes);

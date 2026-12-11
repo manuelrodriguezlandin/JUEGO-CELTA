@@ -82,8 +82,9 @@ DEMOGRAPHY_PARAMETERS = {
     "edad_minima_union_hombre", "espera_primer_hijo", "intervalo_nacimientos",
     "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
     "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
+    "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia",
 }
-PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias"}
+PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias", "residencia_con_la_mujer"}
 
 
 def is_number(value) -> bool:

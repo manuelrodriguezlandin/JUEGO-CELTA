@@ -31,15 +31,39 @@ void World::record_event(std::uint32_t kind, std::uint32_t subject, std::uint32_
     (void)events_.record(Event{days_elapsed_, value, kind, subject, object});
 }
 
-PersonId World::add_founder(std::int64_t birth_day, Sex sex, PersonId mother, PersonId father) {
+SettlementId World::add_settlement(std::string_view name, std::int64_t founded_day, SettlementId parent) {
+    if (founded_day > days_elapsed_) return kNoSettlement;
+    return settlements_.add(name, founded_day, parent);
+}
+
+SettlementId World::found_settlement(std::string_view name, SettlementId parent) {
+    const SettlementId id = settlements_.add(name, days_elapsed_, parent);
+    if (id != kNoSettlement) record_event(event_kind::kSettlementFounded, id, parent);
+    return id;
+}
+
+PersonId World::add_founder(std::int64_t birth_day, Sex sex, PersonId mother, PersonId father,
+                            SettlementId home) {
     if (birth_day > days_elapsed_) return kNobody;
-    return people_.add(birth_day, sex, mother, father);
+    if (home != kNoSettlement && !settlements_.contains(home)) return kNobody;
+    return people_.add(birth_day, sex, mother, father, home);
 }
 
 PersonId World::record_birth(Sex sex, PersonId mother, PersonId father) {
-    const PersonId child = people_.add(days_elapsed_, sex, mother, father);
+    const Person* m = people_.find(mother);
+    const SettlementId home = m != nullptr ? m->home : kNoSettlement;
+    const PersonId child = people_.add(days_elapsed_, sex, mother, father, home);
     if (child != kNobody) record_event(event_kind::kBirth, child, mother, father);
     return child;
+}
+
+bool World::move_person(PersonId person, SettlementId to, std::uint32_t reason) {
+    const Person* p = people_.find(person);
+    if (p == nullptr || p->is_dead() || !settlements_.contains(to) || p->home == to) return false;
+    const SettlementId from = p->home;
+    if (!people_.move(person, to)) return false;
+    record_event(event_kind::kMove, person, to, event_kind::move_value(from, reason));
+    return true;
 }
 
 bool World::record_death(PersonId person, std::int64_t cause) {
@@ -54,6 +78,7 @@ std::uint64_t World::state_hash() const noexcept {
     h = hash_mix(h, static_cast<std::uint64_t>(config_.start_year));
     h = hash_mix(h, static_cast<std::uint64_t>(days_elapsed_));
     h = hash_mix(h, events_.hash());
+    h = hash_mix(h, settlements_.hash());
     h = hash_mix(h, people_.hash());
     for (const auto& system : systems_) {
         h = hash_mix(h, system->state_hash());
@@ -69,6 +94,7 @@ std::vector<std::byte> World::save() const {
     out.i32(config_.start_year);
     out.i64(days_elapsed_);
     events_.save(out);
+    settlements_.save(out);
     people_.save(out);
     out.u32(static_cast<std::uint32_t>(systems_.size()));
     for (const auto& system : systems_) {
@@ -104,12 +130,24 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     if (!in.ok() || days < 0 || !events.load(in, days)) {
         return false;
     }
+    Settlements settlements;
+    if (!settlements.load(in)) {
+        return false;
+    }
+    for (const Settlement& settlement : settlements.all()) {
+        if (settlement.founded_day > days) {
+            return false;
+        }
+    }
     People people;
     if (!people.load(in)) {
         return false;
     }
     for (const Person& person : people.all()) {
         if (person.birth_day > days || (person.is_dead() && person.death_day > days)) {
+            return false;
+        }
+        if (person.home != kNoSettlement && !settlements.contains(person.home)) {
             return false;
         }
     }
@@ -134,6 +172,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     config_ = config;
     days_elapsed_ = days;
     events_ = std::move(events);
+    settlements_ = std::move(settlements);
     people_ = std::move(people);
     for (std::size_t i = 0; i < systems_.size(); ++i) {
         Reader blob(blobs[i]);

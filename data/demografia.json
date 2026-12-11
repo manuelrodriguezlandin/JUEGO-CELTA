@@ -297,6 +297,33 @@
         "onu_wpp"
       ],
       "nota": "Biología humana."
+    },
+    {
+      "id": "penalizacion_pareja_otro_asentamiento",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0010-varios-asentamientos.md",
+      "nota": "Provisional. Un hombre de otro asentamiento solo se prefiere si su edad se acerca a la ideal al menos 2 años más que la del mejor candidato del propio. Deja frecuentes las uniones con el asentamiento vecino, como propone docs/diseno/personas.md §8, sin que sean la norma; se ajustará cuando haya relaciones entre asentamientos."
+    },
+    {
+      "id": "residencia_con_la_mujer",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Provisional y sin tendencia: no se sabe dónde vivían las parejas tras la unión (sociedad-y-demografia.md §3). La tendencia, si la hay, se decide con el diseño de personas (0009 §3); hasta entonces, la pareja de dos asentamientos vive en el de ella o en el de él con la misma probabilidad."
+    },
+    {
+      "id": "edad_dependencia",
+      "tipo": "parametro",
+      "valor": 14,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/personas.md",
+      "nota": "Los hijos menores de esta edad se mudan con el padre o la madre que cambia de asentamiento. Es el comienzo de la juventud en la propuesta de etapas de la vida (personas.md §2)."
     }
   ]
 }

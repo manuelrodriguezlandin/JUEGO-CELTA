@@ -14,6 +14,7 @@ add_library(galsim_core STATIC
   src/json.cpp
   src/people.cpp
   src/scenario.cpp
+  src/settlements.cpp
   src/world.cpp
   src/serialization.cpp
   src/c_api.cpp
@@ -71,6 +72,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_farming.cpp
     tests/test_names.cpp
     tests/test_naming.cpp
+    tests/test_settlements.cpp
     tests/test_event_log.cpp
     tests/test_json.cpp
     tests/test_people.cpp

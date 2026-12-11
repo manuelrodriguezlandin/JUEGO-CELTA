@@ -10,7 +10,11 @@
 // on. Pairing uses the simplest rule compatible with the history bible:
 // monogamous couples, no unions between parents and children or between
 // (half-)siblings, the woman's union age and the man's preferred age from the
-// data. Households, residence, crises and neighbouring communities come with the
+// data. With several settlements, a partner from the woman's own settlement is
+// preferred (a man from elsewhere must be closer to the preferred age by
+// `other_settlement_penalty` years) and the couple lives with one of the two,
+// drawn with `residence_with_woman`; dependent children move with their parent
+// (ADR 0010). Households, crises and the residence tendency come with the
 // design decisions of H1.1 and are deliberately absent here.
 //
 // Every random draw comes from a stream keyed by (purpose, person, day), so the
@@ -56,6 +60,9 @@ struct DemographyParams {
     Fixed remarriage;                 // probability that a widow seeks a new union
     Fixed remarriage_wait;            // months
     Fixed boys_per_100_girls;
+    Fixed other_settlement_penalty;   // years added to the age gap of a man from elsewhere
+    Fixed residence_with_woman;       // probability that a couple from two settlements lives in hers
+    Fixed dependent_age;              // years; younger children move with a parent who moves
 
     // Annual probability of death at a given age; 1 beyond the end of the table.
     Fixed annual_q(std::int64_t age_years) const noexcept;
@@ -90,10 +97,11 @@ public:
     void save(Writer& out) const override;
     bool load(Reader& in) override;
 
-    // Adds `count` founders whose ages follow the stationary population of the
-    // life table and whose sexes follow the sex ratio at birth. Adult women are
-    // treated as already living in a couple when they find a partner.
-    void add_population(World& world, std::size_t count);
+    // Adds `count` founders living in `home` whose ages follow the stationary
+    // population of the life table and whose sexes follow the sex ratio at
+    // birth. Adult women are treated as already living in a couple when they
+    // find a partner.
+    void add_population(World& world, std::size_t count, SettlementId home = kNoSettlement);
 
     // Current partner, or kNobody.
     PersonId partner_of(PersonId id) const noexcept;
@@ -119,6 +127,7 @@ private:
     void on_death(World& world, PersonId id);
     void give_birth(World& world, PersonId mother);
     void seek_partner(World& world, PersonId woman);
+    void move_with_dependents(World& world, PersonId person, SettlementId to);
     std::int64_t months_to_days(Fixed months) const noexcept;
     std::int64_t spread_days(World& world, std::uint64_t tag, PersonId id, Fixed months) const;
 

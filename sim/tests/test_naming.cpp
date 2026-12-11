@@ -107,7 +107,7 @@ TEST_CASE("Names are deterministic and do not touch the rest of the simulation")
     REQUIRE_MESSAGE(params, params.error);
     World c = make_world(99, from_bce(300));
     auto* demography = static_cast<DemographySystem*>(c.add_system(std::make_unique<DemographySystem>(*params.params)));
-    demography->add_population(c, 60);
+    demography->add_population(c, 60, c.add_settlement("Castro", c.days_elapsed()));
     c.step_days(6 * kDaysPerYear);
     REQUIRE(c.people().size() == a.people().size());
     for (std::size_t i = 0; i < c.people().size(); ++i) CHECK(c.people().all()[i] == a.people().all()[i]);

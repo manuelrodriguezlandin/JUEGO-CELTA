@@ -24,7 +24,7 @@ bool People::valid_parents(std::int64_t birth_day, PersonId mother, PersonId fat
     return true;
 }
 
-PersonId People::add(std::int64_t birth_day, Sex sex, PersonId mother, PersonId father) {
+PersonId People::add(std::int64_t birth_day, Sex sex, PersonId mother, PersonId father, SettlementId home) {
     if (sex != Sex::Female && sex != Sex::Male) return kNobody;
     if (birth_day == Person::kAlive) return kNobody;
     if (people_.size() >= std::numeric_limits<PersonId>::max() - 1) return kNobody;
@@ -35,6 +35,7 @@ PersonId People::add(std::int64_t birth_day, Sex sex, PersonId mother, PersonId 
     person.birth_day = birth_day;
     person.mother = mother;
     person.father = father;
+    person.home = home;
     people_.push_back(person);
     living_.push_back(person.id);  // New ids are the largest: order is kept.
     return person.id;
@@ -62,6 +63,14 @@ bool People::kill(PersonId id, std::int64_t day) {
     Person& person = people_[id - 1];
     if (!can_die_on(person, day)) return false;
     mark_dead(person, day);
+    return true;
+}
+
+bool People::move(PersonId id, SettlementId home) {
+    if (id == kNobody || id > people_.size()) return false;
+    Person& person = people_[id - 1];
+    if (person.is_dead()) return false;
+    person.home = home;
     return true;
 }
 
@@ -95,6 +104,7 @@ std::uint64_t People::hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(person.death_day));
         h = hash_mix(h, person.mother);
         h = hash_mix(h, person.father);
+        h = hash_mix(h, person.home);
     }
     return h;
 }
@@ -107,11 +117,12 @@ void People::save(Writer& out) const {
         out.i64(person.death_day);
         out.u32(person.mother);
         out.u32(person.father);
+        out.u32(person.home);
     }
 }
 
 bool People::load(Reader& in) {
-    constexpr std::size_t kRecordBytes = 1 + 8 + 8 + 4 + 4;
+    constexpr std::size_t kRecordBytes = 1 + 8 + 8 + 4 + 4 + 4;
     const std::uint64_t count = in.u64();
     if (!in.ok() || count > in.remaining() / kRecordBytes) return false;
 
@@ -124,9 +135,10 @@ bool People::load(Reader& in) {
         const std::int64_t death = in.i64();
         const PersonId mother = in.u32();
         const PersonId father = in.u32();
+        const SettlementId home = in.u32();
         if (!in.ok() || sex > 1) return false;
         // Parents always have smaller ids, so they are already loaded.
-        const PersonId id = loaded.add(birth, static_cast<Sex>(sex), mother, father);
+        const PersonId id = loaded.add(birth, static_cast<Sex>(sex), mother, father, home);
         if (id != i + 1) return false;
         if (death != Person::kAlive) deaths.emplace_back(id, death);
     }

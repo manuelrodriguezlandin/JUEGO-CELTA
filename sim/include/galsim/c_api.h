@@ -99,6 +99,15 @@ uint32_t galsim_world_partner(const galsim_world* world, uint32_t id);
  * ids or a NULL world). Typical use: call with out = NULL to get the length. */
 size_t galsim_world_person_name(const galsim_world* world, uint32_t id, char* out, size_t capacity);
 
+/* Settlements (castros, hamlets), ids 1..count in order of registration. */
+uint32_t galsim_world_settlement_count(const galsim_world* world);
+/* Name of a settlement (UTF-8, e.g. "Castrolandín"), with the same contract as
+ * galsim_world_person_name; 0 for invalid ids or a NULL world. */
+size_t galsim_world_settlement_name(const galsim_world* world, uint32_t id, char* out, size_t capacity);
+/* Settlement where a person lives (or lived when they died); 0 if none or for
+ * an invalid id or NULL world. */
+uint32_t galsim_world_person_home(const galsim_world* world, uint32_t id);
+
 #ifdef __cplusplus
 }
 #endif

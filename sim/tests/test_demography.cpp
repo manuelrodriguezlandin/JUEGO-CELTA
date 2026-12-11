@@ -48,7 +48,8 @@ std::string with_records(const std::string& extra) {
     for (const char* id : {"edad_union_mujer", "margen_edad_union_mujer", "edad_union_hombre",
                            "edad_minima_union_hombre", "espera_primer_hijo", "intervalo_nacimientos",
                            "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
-                           "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer"}) {
+                           "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
+                           "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia"}) {
         doc += std::string(R"(,{"id":")") + id + R"(","tipo":"parametro","valor":1})";
     }
     return doc + extra + "]}";

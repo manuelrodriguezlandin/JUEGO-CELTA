@@ -32,6 +32,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Años en numeración astronómica (`from_bce(137) == -136`); paso de simulación = 1 día.
 - Nada de lógica dependiente del orden de `unordered_*` ni de punteros.
 - Personas: registro `People` del mundo (ids densos que no se reutilizan; los muertos se conservan). Altas y bajas solo con `world.add_founder`, `world.record_birth` y `world.record_death`, que validan y anotan el suceso.
+- Asentamientos: registro `Settlements` del mundo (mismas garantías; ADR 0010) y residencia `Person::home` (se nace en el de la madre). Altas con `world.add_settlement` (ya existentes) o `world.found_settlement` (suceso); mudanzas solo con `world.move_person(id, destino, motivo)`, que anota `kMove` con origen y motivo (`event_kind::move_reason`).
 - Cultivos, ganado y calendario: `FarmingData` (`load_farming(dir)` carga los tres archivos y valida sus referencias cruzadas); los meses del calendario van de 0 = enero, como `month_of()`.
 - Parámetros con nombre (demografía, economía): tabla `kParameters` de punteros a miembro en el cargador, con su lista gemela en `tools/validar_datos.py`; un parámetro nuevo se añade en los dos sitios.
 - Nombres de persona: `NameTable` (`load_names`, `data/nombres.json`); sorteo con `pick(sexo, época, rng)`, que gasta un número del flujo. `NamingSystem` (lo añade `setup_castro`) nombra a cada persona nueva con su propio flujo (etiqueta `NAME`), sin tocar el azar del resto; la partida guardada lleva la huella de la lista y rechaza otra distinta.

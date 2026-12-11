@@ -90,7 +90,7 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 20);
 
-    constexpr std::uint64_t kExpected = 0x995C09A2892E3186ULL;
+    constexpr std::uint64_t kExpected = 0xD256B426E47B2C7EULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
@@ -114,7 +114,36 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 150);
 
-    constexpr std::uint64_t kExpected = 0xFF1E4468F0A8E60EULL;
+    constexpr std::uint64_t kExpected = 0xC2ABB5EA05E0B8EEULL;
+    INFO("golden hash = " << world.state_hash());
+    CHECK(world.state_hash() == kExpected);
+}
+
+// Two settlements with the real demography data: partners from the other castro,
+// moves and the settlement registry must also match on every platform. Update
+// kExpected deliberately when data/demografia.json or the demography or
+// settlement rules change.
+TEST_CASE("Golden pair of settlements has the same hash on every platform") {
+    WorldConfig config;
+    config.seed = 20261211;
+    config.start_year = from_bce(300);
+    World world(config);
+    const DemographyLoadResult params = load_demography(GALSIM_DATA_DIR "/demografia.json");
+    REQUIRE_MESSAGE(params, params.error);
+    auto* demography =
+        static_cast<DemographySystem*>(world.add_system(std::make_unique<DemographySystem>(*params.params)));
+    const SettlementId alto = world.add_settlement("Alto do Castro", -150 * kDaysPerYear);
+    const SettlementId landin = world.add_settlement("Castrolandín", 0, alto);
+    demography->add_population(world, 42, alto);
+    demography->add_population(world, 28, landin);
+    world.step_days(30 * kDaysPerYear);
+    std::size_t moves = 0;
+    for (const Event& e : world.events().events()) moves += e.kind == event_kind::kMove ? 1U : 0U;
+    INFO("people = " << world.people().size() << ", living = " << world.people().living().size()
+                     << ", moves = " << moves);
+    CHECK(moves > 0);
+
+    constexpr std::uint64_t kExpected = 0x117B5CE4FE199673ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

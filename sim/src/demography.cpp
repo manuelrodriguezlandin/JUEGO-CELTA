@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
 
 namespace galsim {
 
@@ -69,6 +70,9 @@ constexpr ParameterSlot kParameters[] = {
     {"segundas_nupcias", &DemographyParams::remarriage, true},
     {"espera_segundas_nupcias", &DemographyParams::remarriage_wait, false},
     {"varones_por_100_mujeres_al_nacer", &DemographyParams::boys_per_100_girls, false},
+    {"penalizacion_pareja_otro_asentamiento", &DemographyParams::other_settlement_penalty, false},
+    {"residencia_con_la_mujer", &DemographyParams::residence_with_woman, true},
+    {"edad_dependencia", &DemographyParams::dependent_age, false},
 };
 
 }  // namespace
@@ -161,6 +165,7 @@ constexpr std::uint64_t kTagPopulation = 4;  // founders
 constexpr std::uint64_t kTagWidow = 5;       // remarriage
 constexpr std::uint64_t kTagCouple = 6;      // first birth of a new couple
 constexpr std::uint64_t kTagInfant = 7;      // interval after an infant death
+constexpr std::uint64_t kTagResidence = 8;   // where a couple from two settlements lives
 
 constexpr std::int64_t kYear = kDaysPerYear;
 constexpr std::int64_t kPregnancyDays = 270;
@@ -215,7 +220,7 @@ PersonId DemographySystem::partner_of(PersonId id) const noexcept {
     return tracks_[id - 1].partner;
 }
 
-void DemographySystem::add_population(World& world, std::size_t count) {
+void DemographySystem::add_population(World& world, std::size_t count, SettlementId home) {
     // Stationary population: ages are proportional to the person-years L(x).
     const std::int32_t max_age = params_.max_age();
     std::vector<Fixed> person_years;
@@ -239,7 +244,7 @@ void DemographySystem::add_population(World& world, std::size_t count) {
         }
         const std::int64_t birth = today - (age * kYear + rng.uniform_int(0, kYear - 1));
         const Sex sex = rng.chance(params_.girl_share()) ? Sex::Female : Sex::Male;
-        (void)world.add_founder(birth, sex);
+        (void)world.add_founder(birth, sex, kNobody, kNobody, home);
     }
     track_new_people(world);
 }
@@ -391,6 +396,7 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     }
     const std::int64_t target = today - woman.birth_day + years_to_days(params_.men_union_age - params_.women_union_age);
     const std::int64_t min_age = years_to_days(params_.men_min_union_age);
+    const std::int64_t elsewhere = years_to_days(params_.other_settlement_penalty);
     PersonId best = kNobody;
     std::int64_t best_gap = std::numeric_limits<std::int64_t>::max();
     for (const PersonId id : world.people().living()) {
@@ -398,7 +404,8 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
         if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
         const std::int64_t age = today - man.birth_day;
         if (age < min_age || close_kin(woman, man)) continue;
-        const std::int64_t gap = age > target ? age - target : target - age;
+        std::int64_t gap = age > target ? age - target : target - age;
+        if (man.home != woman.home) gap += elsewhere;
         if (gap < best_gap) {  // living() is sorted: ties go to the lowest id
             best_gap = gap;
             best = id;
@@ -412,12 +419,42 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     tracks_[best - 1].partner = woman_id;
     track.union_day = kNever;
     track.expected_father = best;
+
+    // A couple from two settlements lives in one of them (provisional rule,
+    // ADR 0010); the other partner moves with their dependent children.
+    SettlementId home = woman.home;
+    const SettlementId his_home = world.people().all()[best - 1].home;
+    if (his_home != home) {
+        Rng residence = world.stream(stream_key(kTagResidence, woman_id, static_cast<std::uint64_t>(today)));
+        if (residence.chance(params_.residence_with_woman)) {
+            move_with_dependents(world, best, home);
+        } else {
+            move_with_dependents(world, woman_id, his_home);
+            home = his_home;
+        }
+    }
+    world.record_event(event_kind::kUnion, woman_id, best, static_cast<std::int64_t>(home));
     if ((track.flags & kSettled) != 0) {
         Rng rng = world.stream(stream_key(kTagCouple, woman_id, static_cast<std::uint64_t>(today)));
         track.next_birth_day = today + 1 + rng.uniform_int(0, months_to_days(params_.birth_interval) - 1);
         track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
     } else {
         track.next_birth_day = today + spread_days(world, kTagCouple, woman_id, params_.first_birth_wait);
+    }
+}
+
+void DemographySystem::move_with_dependents(World& world, PersonId person, SettlementId to) {
+    const SettlementId from = world.people().all()[person - 1].home;
+    if (!world.move_person(person, to, event_kind::move_reason::kUnion)) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t dependent = years_to_days(params_.dependent_age);
+    // Children always have larger ids than their parents; living() is sorted.
+    for (const PersonId id : world.people().living()) {
+        if (id <= person) continue;
+        const Person& child = world.people().all()[id - 1];
+        if ((child.mother != person && child.father != person) || child.home != from) continue;
+        if (today - child.birth_day >= dependent) continue;
+        (void)world.move_person(id, to, event_kind::move_reason::kFollowsParent);
     }
 }
 

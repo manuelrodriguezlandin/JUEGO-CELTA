@@ -22,6 +22,7 @@
 #include "galsim/people.hpp"
 #include "galsim/random.hpp"
 #include "galsim/serialization.hpp"
+#include "galsim/settlements.hpp"
 
 namespace galsim {
 
@@ -75,17 +76,34 @@ public:
                       std::int64_t value = 0);
     const EventLog& events() const noexcept { return events_; }
 
+    // Every settlement of the world (see settlements.hpp). Changes go through
+    // the functions below so that foundations and moves are always in the log.
+    const Settlements& settlements() const noexcept { return settlements_; }
+    // A settlement that already exists when it enters the simulation (initial
+    // situation): no event. founded_day must not be after today.
+    SettlementId add_settlement(std::string_view name, std::int64_t founded_day,
+                                SettlementId parent = kNoSettlement);
+    // A settlement founded today; records event_kind::kSettlementFounded.
+    SettlementId found_settlement(std::string_view name, SettlementId parent = kNoSettlement);
+
     // Everyone who has lived in the world (see people.hpp). Changes go through
-    // the functions below so that births and deaths are always in the log.
+    // the functions below so that births, deaths and moves are always in the log.
     const People& people() const noexcept { return people_; }
     // A person already alive when they enter the simulation (initial population,
-    // newcomers): no birth event. birth_day must not be after today.
+    // newcomers): no birth event. birth_day must not be after today and `home`
+    // must be a registered settlement (or kNoSettlement).
     PersonId add_founder(std::int64_t birth_day, Sex sex, PersonId mother = kNobody,
-                         PersonId father = kNobody);
-    // A birth today; records event_kind::kBirth. Returns kNobody if impossible.
+                         PersonId father = kNobody, SettlementId home = kNoSettlement);
+    // A birth today, at the mother's home; records event_kind::kBirth. Returns
+    // kNobody if impossible.
     PersonId record_birth(Sex sex, PersonId mother, PersonId father = kNobody);
     // A death today; records event_kind::kDeath with the cause code.
     bool record_death(PersonId person, std::int64_t cause = 0);
+    // A living person goes to live in another registered settlement today;
+    // records event_kind::kMove with the reason (event_kind::move_reason).
+    // Returns false for an unknown or dead person, an unknown settlement or a
+    // move to the current home.
+    bool move_person(PersonId person, SettlementId to, std::uint32_t reason);
 
     // Stable 64-bit summary of the whole world state, including the event log.
     std::uint64_t state_hash() const noexcept;
@@ -98,7 +116,8 @@ public:
     bool load(std::span<const std::byte> data);
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
-    static constexpr std::uint32_t kSaveFormatVersion = 3;  // 2: event log; 3: people
+    // 2: event log; 3: people; 4: settlements and homes
+    static constexpr std::uint32_t kSaveFormatVersion = 4;
 
 private:
     bool load_unchecked(std::span<const std::byte> data);
@@ -106,6 +125,7 @@ private:
     WorldConfig config_;
     std::int64_t days_elapsed_ = 0;
     EventLog events_;
+    Settlements settlements_;
     People people_;
     std::vector<std::unique_ptr<System>> systems_;
 };

@@ -75,7 +75,17 @@ bool export_json(const std::string& path, const galsim::World& world, const gals
             ",\"anio_inicio\":" + std::to_string(config.start_year) +
             ",\"dias\":" + std::to_string(world.days_elapsed()) +
             ",\"dias_por_anio\":" + std::to_string(galsim::kDaysPerYear) + ",\n";
-    text += "\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\",\"nombre\"],\n";
+    text += "\"asentamientos_campos\":[\"id\",\"nombre\",\"fundacion\",\"origen\"],\n\"asentamientos\":[";
+    bool first_settlement = true;
+    for (const galsim::Settlement& s : world.settlements().all()) {
+        text += first_settlement ? "\n[" : ",\n[";
+        text += std::to_string(s.id) + "," + json_string(s.name) + "," + std::to_string(s.founded_day) + "," +
+                std::to_string(s.parent) + "]";
+        first_settlement = false;
+    }
+    text += "],\n";
+    text += "\"personas_campos\":[\"id\",\"sexo\",\"nacimiento\",\"muerte\",\"madre\",\"padre\",\"pareja\",\"nombre\","
+            "\"asentamiento\"],\n";
     text += "\"personas\":[";
     bool first = true;
     for (const galsim::Person& p : world.people().all()) {
@@ -85,7 +95,7 @@ bool export_json(const std::string& path, const galsim::World& world, const gals
         text += std::to_string(p.id) + "," + std::to_string(static_cast<unsigned>(p.sex)) + "," +
                 std::to_string(p.birth_day) + "," + (p.is_dead() ? std::to_string(p.death_day) : "null") + "," +
                 std::to_string(p.mother) + "," + std::to_string(p.father) + "," + std::to_string(partner) + "," +
-                (name != nullptr ? json_string(name->name) : "null") + "]";
+                (name != nullptr ? json_string(name->name) : "null") + "," + std::to_string(p.home) + "]";
         first = false;
     }
     text += "],\n\"sucesos_campos\":[\"dia\",\"tipo\",\"sujeto\",\"objeto\",\"valor\"],\n\"sucesos\":[";

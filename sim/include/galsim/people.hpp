@@ -17,6 +17,10 @@
 //
 // Days are world day indices (World::days_elapsed()); founders of the initial
 // population are born before the simulation starts, i.e. on negative days.
+//
+// Each person also has a home settlement (0 = none, e.g. in tests). The registry
+// stores it but cannot check it: World validates it against its settlements.
+// The dead keep the home where they died.
 
 #include <cstddef>
 #include <cstdint>
@@ -25,6 +29,7 @@
 #include <vector>
 
 #include "galsim/serialization.hpp"
+#include "galsim/settlements.hpp"
 
 namespace galsim {
 
@@ -42,6 +47,7 @@ struct Person {
     std::int64_t death_day = kAlive;
     PersonId mother = kNobody;
     PersonId father = kNobody;
+    SettlementId home = kNoSettlement;
 
     bool alive_on(std::int64_t day) const noexcept { return day >= birth_day && day < death_day; }
     bool is_dead() const noexcept { return death_day != kAlive; }
@@ -59,7 +65,12 @@ public:
     // parent not yet born at the child's birth, the mother dead before it, the
     // father dead more than kMaxPosthumousDays before it, or the same person as
     // both parents. Parents are optional (founders, unknown fathers).
-    PersonId add(std::int64_t birth_day, Sex sex, PersonId mother = kNobody, PersonId father = kNobody);
+    PersonId add(std::int64_t birth_day, Sex sex, PersonId mother = kNobody, PersonId father = kNobody,
+                 SettlementId home = kNoSettlement);
+
+    // Changes the home of a living person. Returns false for an unknown or dead
+    // person.
+    bool move(PersonId id, SettlementId home);
 
     // Records a death on `day`. Returns false (and changes nothing) for an
     // unknown or already dead person, a day before their birth, a mother dying
