@@ -10,7 +10,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Caza y pesca:** documento corregido tras la revisión histórica (modelo de poblaciones, cupos sostenibles, pesca recalculada). Sus cinco preguntas urgentes forman la **ronda 6** de `decisiones/pendientes.md`; las otras siete quedan anotadas.
 - **Ficha de Alto do Castro** (`historia/castros/alto-do-castro.md`), con las memorias de excavación leídas enteras: tres fases fechadas (ss. V–I a. C.); hacia el 300 a. C. está en su fase más activa, con metalurgia. Sus excavadores ven Castrolandín como su continuación.
 - **Castrolandín:** medidas y coordenadas de 2002, a 0,8 km de Alto do Castro, e inventario de 14 castros de Cuntis con distancias (para los vecinos).
-- **Datos de yacimientos** (`data/yacimientos.json`, cargador `load_sites`): 13 castros de Cuntis con coordenadas, altitud, croa y fases fechadas con su certeza.
+- **Datos de yacimientos** (`data/yacimientos.json`, cargador `load_sites`): 13 castros de Cuntis con coordenadas, altitud, croa y fases fechadas con su certeza. Página con su mapa y su cronología: `docs/informes/yacimientos.html` (`tools/informe_yacimientos.py`).
 - **Informe:** mide cuánto tarda cada partida (hoy, 100 años de castro en unas 20 milésimas; el objetivo de H1.7 es menos de 60 s).
 - **Nombres:** 24 de hombre y 22 de mujer (antes 7 y 5), comprobados en el diccionario de Albertos Firmat; la base de Heidelberg sigue bloqueada para descargas automáticas.
 - Antes (11-12, tarde): situación de partida (`create_founding`), regla «solo adultos» (ADR 0011), alimentos silvestres y legumbres.

@@ -4,7 +4,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
-## 2026-12-11 (noche) · Caza revisada, Alto do Castro y nombres ampliados
+## 2026-12-11 (noche) · Caza revisada, Alto do Castro, nombres ampliados y yacimientos
 
 **Hecho**
 - **Caza y pesca** (`historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`): aplicadas todas las correcciones del revisor. Modelo de poblaciones nuevo (crece hasta un techo sin pasarse), densidades y cupos sostenibles rehechos (ciervo 11 %, corzo 15 %, jabalí 20 % al año), pesca de río recalculada (0,2–0,8 % de la energía) y etiquetas y fuentes corregidas. Comprobé con un guion las cifras del modelo; corregí una (el ciervo se agota en unos 12 años, no 10–11).
@@ -20,9 +20,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - La base epigráfica de Heidelberg (EDH) bloquea las descargas automáticas con una protección contra robots, así que no hay números EDH; se usó el diccionario de Albertos en archive.org.
 - Un commit de la ficha arrastró sin querer el documento de nombres antes de revisarlo; lo revisé después y no hubo que cambiar nada salvo la decisión de Boutius/Boutia.
 
+- **Rendimiento:** el informe de la simulación mide el tiempo de cada partida. En la versión optimizada, 100 años de un castro de 150 personas tardan unos 0,02 s y 50 años unos 0,01 s, de sobra para simular siglos en minutos.
+- **Yacimientos en datos** (`data/yacimientos.json`): Alto do Castro, Castrolandín y los otros 11 castros de Cuntis con coordenadas UTM, altitud y, en los dos excavados, fases fechadas con su certeza. El núcleo los carga (`load_sites`), mide distancias en metros enteros y dice qué castros estaban ocupados un año dado. Tiene pruebas propias y de robustez, y reglas en el validador.
+- **Página de yacimientos** (`tools/informe_yacimientos.py` → `docs/informes/yacimientos.html`): mapa de los castros alrededor de Castrolandín y cronología de las fases con el relleno según la certeza.
+- **Glosario:** croa, carbono 14, fase de ocupación, memoria de excavación, molino de vaivén, UTM y datum.
+
 **Sigue**
-- Medir el rendimiento de 100 años de castro y añadir biografías al informe (H1.7).
-- `data/asentamientos.json` con los castros documentados.
+- Integrar la investigación del ganado (H1.5) y la del tiempo año a año (ronda 5, pregunta 2), que están en marcha.
+- Biografías en el informe (H1.7).
 - Esperar las rondas 5 y 6.
 
 ---
