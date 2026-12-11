@@ -186,6 +186,35 @@ def kin_left_behind(run: Run) -> list[str]:
     return out
 
 
+KIN_ORDER = ["hermanos o medio hermanos", "tío o tía y sobrina o sobrino", "primos hermanos",
+             "tío o tía abuelos", "primos segundos", "sin parentesco cercano"]
+
+
+def kinship(by_id: dict[int, Person], a: int, b: int) -> str:
+    """Closest kinship between two people, from the recorded parents."""
+
+    def parents(pid: int) -> set[int]:
+        p = by_id.get(pid)
+        return {x for x in (p.mother, p.father) if x} if p else set()
+
+    def up(ids: set[int]) -> set[int]:
+        return set().union(*(parents(i) for i in ids)) if ids else set()
+
+    pa, pb = parents(a), parents(b)
+    ga, gb = up(pa), up(pb)
+    if pa & pb:
+        return KIN_ORDER[0]
+    if (pa & gb) or (pb & ga):
+        return KIN_ORDER[1]
+    if ga & gb:
+        return KIN_ORDER[2]
+    if (pa & up(gb)) or (pb & up(ga)):
+        return KIN_ORDER[3]
+    if up(ga) & up(gb):
+        return KIN_ORDER[4]
+    return KIN_ORDER[5]
+
+
 def series(run: Run, home: int, years: int) -> list[int]:
     return [len(run.living_in(home, run.start_day + y * run.year_days)) for y in range(years + 1)]
 
@@ -306,6 +335,25 @@ def write_html(path: Path, runs: list[Run], args) -> None:
                 f"para vivir con su pareja y {by_reason[REASON_FOLLOWS]} niños se fueron con su padre o su madre. "
                 "Por ahora la pareja vive en el castro de ella o en el de él con la misma probabilidad: dónde "
                 "vivían las parejas no se sabe y la tendencia se decidirá con el diseño de personas.</p>")
+
+    kin_counts = {k: 0 for k in KIN_ORDER}
+    for r in runs:
+        people_by_id = {q.id: q for q in r.people}
+        for day_u, woman, man, _home in r.unions:
+            if day_u > r.start_day:
+                kin_counts[kinship(people_by_id, woman, man)] += 1
+    total_unions = sum(kin_counts.values())
+    if total_unions:
+        body.append("<h2>Parentesco de las parejas</h2>")
+        rows = [[k, str(v), f"{100 * v / total_unions:.1f} %".replace(".", ",")] for k, v in kin_counts.items()]
+        body.append('<div class="scroll">' + hr.data_table(["Parentesco más cercano", "Parejas", "Porcentaje"], rows)
+                    + "</div>")
+        body.append(f'<p class="note">Parejas formadas después de la salida del grupo, en {len(runs)} partidas. '
+                    "Hoy solo se impiden las parejas entre padres e hijos y entre hermanos o medio hermanos; qué más "
+                    "se impide es una pregunta pendiente (parejas entre parientes, en "
+                    "<code>docs/decisiones/pendientes.md</code>). Solo se simulan dos castros, así que hay menos "
+                    "parejas posibles que en la realidad; y de quienes vivían antes de la historia simulada no se conocen "
+                    "los padres, así que el parentesco lejano sale por debajo del real.</p>")
 
     title = "La fundación de Castrolandín"
     subtitle = (f"Simulación sin gráficos del núcleo · {len(runs)} partidas de {years} años desde la primavera del "
