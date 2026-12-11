@@ -59,6 +59,13 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Filiación:** forma de indicar de quién es hijo alguien en una inscripción (*Nicer, hijo de Clutosus*). Muestra que padres e hijos podían llamarse igual o distinto.
 - **Licencia creativa:** algo del juego que se aparta a sabiendas de lo que se sabe de la historia, por una decisión del director o por una regla del proyecto, y que el códice explica al jugador. Por ejemplo, que nadie forme pareja antes de los 18 años.
 
+- **Croa:** recinto principal de un castro, en lo alto, rodeado por las defensas; fuera pueden quedar terrazas y antecastros.
+- **Datación por carbono 14 (C-14):** método que fecha restos orgánicos (carbón, madera, hueso) por la desintegración del carbono 14. Da una edad "convencional" en años BP (antes de 1950) que hay que **calibrar** para pasarla a años de calendario; el resultado es un intervalo (por ejemplo, 410–370 a. C. con un 95 % de probabilidad, "2 sigma").
+- **Fase de ocupación:** periodo en que un yacimiento estuvo habitado, separado de otros por abandonos, reformas o cambios en los materiales. Alto do Castro tiene tres.
+- **Memoria de excavación:** informe completo de una excavación arqueológica, con lo encontrado capa a capa, los materiales y las fechas.
+- **Molino de vaivén (o barquiforme):** piedra plana sobre la que se muele el grano moviendo otra piedra adelante y atrás; el **molino circular** (rotatorio), que gira, llega más tarde y es raro antes de los ss. I a. C.–I d. C.
+- **UTM y datum:** las coordenadas UTM dan la posición en metros hacia el este (x) y hacia el norte (y) dentro de un huso (Galicia está en el 29 y, por el este, en el 30). El datum es el modelo de la Tierra que se usa; entre el antiguo ED50 y el actual ETRS89 hay unos 200 m de diferencia.
+
 ## Etiquetas de certeza (biblia histórica y datos)
 
 - **[CONSENSO]:** hay acuerdo académico.
