@@ -78,13 +78,16 @@ def check_epochs(rel, records: list, errors: list[str]) -> None:
 
 
 DEMOGRAPHY_PARAMETERS = {
-    "edad_union_mujer", "margen_edad_union_mujer", "edad_union_hombre",
+    "edad_union_mujer", "margen_edad_union_mujer", "edad_minima_union_mujer", "edad_union_hombre",
     "edad_minima_union_hombre", "espera_primer_hijo", "intervalo_nacimientos",
     "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
     "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
     "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia",
 }
 PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias", "residencia_con_la_mujer"}
+# Project content rule (CLAUDE.md): couples and reproduction only between adults.
+ADULT_AGE = 18
+ADULT_ONLY_PARAMETERS = {"edad_minima_union_mujer", "edad_minima_union_hombre"}
 
 
 def is_number(value) -> bool:
@@ -128,6 +131,8 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: parámetro desconocido")
             elif rid in PROBABILITY_PARAMETERS and value > 1:
                 errors.append(f"{where}: una probabilidad no puede pasar de 1")
+            elif rid in ADULT_ONLY_PARAMETERS and value < ADULT_AGE:
+                errors.append(f"{where}: regla de contenido, solo parejas entre adultos ({ADULT_AGE} años o más)")
             parameters.add(rid)
         else:
             errors.append(f"{where}: 'tipo' debe ser mortalidad, esterilidad o parametro")

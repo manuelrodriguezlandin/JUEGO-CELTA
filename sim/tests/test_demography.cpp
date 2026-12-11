@@ -38,15 +38,19 @@ json::Value parse_ok(const std::string& text) {
     return std::move(*parsed.value);
 }
 
-std::string with_records(const std::string& extra) {
+std::string with_records(const std::string& extra, int min_union_age = kAdultAge) {
     // A minimal valid document; `extra` is appended to the record list.
     std::string doc = R"({"esquema":"demografia","version":1,"registros":[
         {"id":"m0","tipo":"mortalidad","edad_desde":0,"edad_hasta":110,"valor":0.05},
         {"id":"s15","tipo":"esterilidad","edad":15,"valor":0.0},
         {"id":"s50","tipo":"esterilidad","edad":50,"valor":1}
     )";
+    for (const char* id : {"edad_minima_union_mujer", "edad_minima_union_hombre"}) {
+        doc += std::string(R"(,{"id":")") + id + R"(","tipo":"parametro","valor":)" +
+               std::to_string(min_union_age) + "}";
+    }
     for (const char* id : {"edad_union_mujer", "margen_edad_union_mujer", "edad_union_hombre",
-                           "edad_minima_union_hombre", "espera_primer_hijo", "intervalo_nacimientos",
+                           "espera_primer_hijo", "intervalo_nacimientos",
                            "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
                            "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
                            "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia"}) {
@@ -64,7 +68,8 @@ TEST_CASE("demography data loads from data/demografia.json") {
     CHECK(p.annual_q(109) == Fixed::lit(0.135));
     CHECK(p.annual_q(110) == Fixed::one());
     CHECK(p.max_age() == 110);
-    CHECK(p.women_union_age == Fixed::from_int(18));
+    CHECK(p.women_union_age == Fixed::from_int(19));
+    CHECK(p.women_min_union_age == Fixed::from_int(kAdultAge));
     CHECK(p.birth_interval == Fixed::from_int(42));
     CHECK(p.birth_interval_infant_died == Fixed::from_int(30));
     CHECK(p.sterility.back().share == Fixed::one());
@@ -98,6 +103,33 @@ TEST_CASE("demography loader rejects malformed documents") {
     }
     SUBCASE("wrong schema") {
         CHECK_FALSE(demography_from_json(parse_ok(R"({"esquema":"epoca","registros":[]})")));
+    }
+    SUBCASE("content rule: unions only between adults") {
+        const DemographyLoadResult result = demography_from_json(parse_ok(with_records("", kAdultAge - 1)));
+        CHECK_FALSE(result);
+        CHECK(result.error.find("adults only") != std::string::npos);
+    }
+}
+
+TEST_CASE("content rule: every child is conceived by two adults") {
+    // Project rule (CLAUDE.md): couples and reproduction only between adults.
+    // Covers the founders, who enter the world already living in couples.
+    Village village(11, 300);
+    village.world.step_days(60 * kYear);
+    const People& people = village.world.people();
+    std::size_t children = 0;
+    for (const Person& child : people.all()) {
+        if (child.mother == kNobody) continue;
+        ++children;
+        const std::int64_t conceived = child.birth_day - 270;
+        CHECK(conceived - people.all()[child.mother - 1].birth_day >= kAdultAge * kYear);
+        CHECK(conceived - people.all()[child.father - 1].birth_day >= kAdultAge * kYear);
+    }
+    CHECK(children > 300);
+    for (const Event& e : village.world.events().events()) {
+        if (e.kind != event_kind::kUnion) continue;
+        CHECK(e.day - people.all()[e.subject - 1].birth_day >= kAdultAge * kYear);
+        CHECK(e.day - people.all()[e.object - 1].birth_day >= kAdultAge * kYear);
     }
 }
 

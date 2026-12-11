@@ -170,23 +170,32 @@
     {
       "id": "edad_union_mujer",
       "tipo": "parametro",
-      "valor": 18,
+      "valor": 19,
       "unidad": "años",
       "certeza": "reconstruccion",
       "fuentes": [
         "shaw_1987"
       ],
       "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
-      "nota": "Edad media de la mujer al formar su primera pareja (15–21)."
+      "nota": "Edad media de la mujer al formar su primera pareja. Históricamente 15–21 (analogía romana, unos 18); en el juego 18–20 por la regla de contenido (solo adultos): licencia creativa documentada en el códice."
     },
     {
       "id": "margen_edad_union_mujer",
       "tipo": "parametro",
-      "valor": 2,
+      "valor": 1,
       "unidad": "años",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
-      "nota": "Variación uniforme alrededor de la edad media (± años)."
+      "nota": "Variación uniforme alrededor de la edad media (± años): 18–20."
+    },
+    {
+      "id": "edad_minima_union_mujer",
+      "tipo": "parametro",
+      "valor": 18,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
+      "nota": "Regla de contenido del proyecto: parejas y reproducción solo entre adultos. El núcleo rechaza valores por debajo de 18 (también en edad_minima_union_hombre)."
     },
     {
       "id": "edad_union_hombre",

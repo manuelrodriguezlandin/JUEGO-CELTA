@@ -35,6 +35,10 @@
 
 namespace galsim {
 
+// Project content rule (CLAUDE.md): couples and reproduction only between
+// adults. Data files cannot lower the minimum union ages below this.
+inline constexpr std::int32_t kAdultAge = 18;
+
 struct DemographyParams {
     struct MortalityBand {
         std::int32_t first_age;  // completed years, inclusive
@@ -50,8 +54,9 @@ struct DemographyParams {
     std::vector<SterilityPoint> sterility;  // increasing, last share == 1
     Fixed women_union_age;            // years
     Fixed women_union_spread;         // +- years (uniform)
+    Fixed women_min_union_age;        // years; never below kAdultAge (content rule)
     Fixed men_union_age;              // years; the man's preferred age
-    Fixed men_min_union_age;          // years
+    Fixed men_min_union_age;          // years; never below kAdultAge (content rule)
     Fixed first_birth_wait;           // months from union to first birth
     Fixed birth_interval;             // months, if the previous infant survives
     Fixed birth_interval_infant_died; // months from the birth of an infant who died

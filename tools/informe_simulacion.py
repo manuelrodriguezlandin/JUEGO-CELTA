@@ -247,6 +247,8 @@ def merge_runs(runs: list[Run]) -> Run:
 
 
 POSTHUMOUS_DAYS = 280  # A father may die before the birth, at most a pregnancy earlier.
+ADULT_AGE = 18  # Project content rule (ADR 0011): couples and reproduction only between adults.
+PREGNANCY_DAYS = 270  # As kPregnancyDays in sim/src/demography.cpp.
 
 
 def absurd_cases(run: Run) -> list[str]:
@@ -260,16 +262,18 @@ def absurd_cases(run: Run) -> list[str]:
         if (p.death if p.death is not None else run.days) - p.birth > 110 * yd:
             found.append(f"persona {p.id}: pasa de 110 años")
         mother, father = by_id.get(p.mother), by_id.get(p.father)
+        # Content rule (ADR 0011): every child is conceived by two adults.
+        conceived = p.birth - PREGNANCY_DAYS
         if mother is not None:
-            age = (p.birth - mother.birth) / yd
-            if mother.sex != FEMALE or not 14 <= age <= 50:
-                found.append(f"persona {p.id}: madre {mother.id} con {age:.1f} años")
+            age = (conceived - mother.birth) / yd
+            if mother.sex != FEMALE or not ADULT_AGE <= age <= 50:
+                found.append(f"persona {p.id}: madre {mother.id} con {age:.1f} años al concebir")
             if mother.death is not None and mother.death < p.birth:
                 found.append(f"persona {p.id}: nace después de morir su madre")
         if father is not None:
-            age = (p.birth - father.birth) / yd
-            if father.sex != MALE or age < 16:
-                found.append(f"persona {p.id}: padre {father.id} con {age:.1f} años")
+            age = (conceived - father.birth) / yd
+            if father.sex != MALE or age < ADULT_AGE:
+                found.append(f"persona {p.id}: padre {father.id} con {age:.1f} años al concebir")
             if father.death is not None and father.death < p.birth - POSTHUMOUS_DAYS:
                 found.append(f"persona {p.id}: concebida tras morir su padre")
         partner = by_id.get(p.partner)
@@ -523,7 +527,7 @@ def write_html(path: Path, runs: list[Run], castro: int) -> None:
             "<p>El criterio (ADR 0008) tiene tres partes: en cada partida sin crisis, que la aldea no se "
             "extinga ni se dispare (que acabe con entre la mitad y el triple de su población inicial; al "
             "menos el 95 % de las partidas); en el conjunto de todas las partidas, que cada medida de la "
-            "biblia quede en su rango; y ningún caso absurdo (madres de 12 años, hijos concebidos tras "
+            "biblia quede en su rango; y ningún caso absurdo (hijos concebidos por menores de 18 años, que la regla de contenido prohíbe; hijos concebidos tras "
             "morir el padre, parejas entre padres e hijos…).</p>")
         share = f"{check.per_run_share * 100:.0f} %"
         body.append('<div class="tiles">'

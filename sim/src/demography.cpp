@@ -60,6 +60,7 @@ struct ParameterSlot {
 constexpr ParameterSlot kParameters[] = {
     {"edad_union_mujer", &DemographyParams::women_union_age, false},
     {"margen_edad_union_mujer", &DemographyParams::women_union_spread, false},
+    {"edad_minima_union_mujer", &DemographyParams::women_min_union_age, false},
     {"edad_union_hombre", &DemographyParams::men_union_age, false},
     {"edad_minima_union_hombre", &DemographyParams::men_min_union_age, false},
     {"espera_primer_hijo", &DemographyParams::first_birth_wait, false},
@@ -136,6 +137,11 @@ DemographyLoadResult demography_from_json(const json::Value& document) {
         if (!seen[p]) return fail("missing parameter \"" + std::string(kParameters[p].id) + "\"");
     }
     if (params.boys_per_100_girls == Fixed::zero()) return fail("sex ratio at birth must be positive");
+    // Project content rule: couples and reproduction only between adults.
+    if (params.women_min_union_age < Fixed::from_int(kAdultAge) ||
+        params.men_min_union_age < Fixed::from_int(kAdultAge)) {
+        return fail("minimum union ages must be at least " + std::to_string(kAdultAge) + " (adults only)");
+    }
 
     DemographyLoadResult result;
     result.params = std::move(params);
@@ -280,7 +286,8 @@ void DemographySystem::start_tracking(World& world, PersonId id) {
 
     if (person.sex != Sex::Female) return;
     Rng fertility = world.stream(stream_key(kTagUnion, id));
-    const Fixed union_age = params_.women_union_age + signed_unit(fertility) * params_.women_union_spread;
+    const Fixed union_age = std::max(params_.women_min_union_age,
+                                     params_.women_union_age + signed_unit(fertility) * params_.women_union_spread);
     track.union_day = person.birth_day + years_to_days(union_age);
     track.sterile_day = person.birth_day + years_to_days(sterility_age(params_, fertility.uniform_fixed()));
     if (track.union_day <= today) {
@@ -437,6 +444,12 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     if ((track.flags & kSettled) != 0) {
         Rng rng = world.stream(stream_key(kTagCouple, woman_id, static_cast<std::uint64_t>(today)));
         track.next_birth_day = today + 1 + rng.uniform_int(0, months_to_days(params_.birth_interval) - 1);
+        // She entered the world already in a couple; even so, the child is
+        // never conceived before both parents are adults.
+        const Person& man = world.people().all()[best - 1];
+        const std::int64_t adult_from = std::max(woman.birth_day + years_to_days(params_.women_min_union_age),
+                                                 man.birth_day + years_to_days(params_.men_min_union_age));
+        track.next_birth_day = std::max(track.next_birth_day, adult_from + kPregnancyDays);
         track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
     } else {
         track.next_birth_day = today + spread_days(world, kTagCouple, woman_id, params_.first_birth_wait);
