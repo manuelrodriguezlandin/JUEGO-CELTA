@@ -31,6 +31,9 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Sanitizers (detectores):** modos de compilación que vigilan errores de memoria y operaciones indefinidas mientras corren las pruebas.
 - **Flujo de azar:** serie de números al azar reservada a una cosa concreta (por ejemplo, el nombre de una persona). Como cada cosa tiene su flujo, añadir un sistema nuevo no cambia el azar de los demás: con nombres o sin ellos nacen y mueren las mismas personas.
 - **Prueba de oro:** prueba que guarda la huella exacta de una partida de referencia; si cambia sin querer en algún ordenador, la prueba avisa.
+- **Asentamiento (en el núcleo):** cada poblado que existe en la simulación (por ahora, Alto do Castro y Castrolandín). Cada persona vive en uno y puede mudarse a otro, por ejemplo al formar pareja; la mudanza queda en el registro de sucesos.
+- **Situación de partida:** cómo está el mundo el primer día de la partida. En *Lethes* se simulan antes unas décadas de Alto do Castro para que las familias, edades y parentescos sean creíbles, y después sale el grupo que funda Castrolandín.
+- **Cargador y validador de datos:** el cargador es la parte del núcleo que lee un archivo de `data/` y rechaza lo que no tenga sentido; el validador (`tools/validar_datos.py`) comprueba lo mismo, y además las fuentes y la certeza, en cada cambio.
 
 ## Términos históricos y arqueológicos
 
@@ -52,6 +55,9 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Petroglifo:** grabado al aire libre sobre roca; en Galicia, sobre todo de la Edad del Bronce (combinaciones circulares, ciervos, armas).
 - **Teónimo:** nombre de una divinidad (por ejemplo, Bandua, Cosus, Nabia, Reve).
 - **Torques:** collar rígido de oro u otro metal, característico de la orfebrería castreña.
+- **Arqueobotánica:** estudio de los restos de plantas (semillas, frutos, carbones) de los yacimientos; dice qué se cultivaba y recogía. Por ejemplo, los contenedores de As Laias (Ourense) guardaban bellota, haba y guisante.
+- **Filiación:** forma de indicar de quién es hijo alguien en una inscripción (*Nicer, hijo de Clutosus*). Muestra que padres e hijos podían llamarse igual o distinto.
+- **Licencia creativa:** algo del juego que se aparta a sabiendas de lo que se sabe de la historia, por una decisión del director o por una regla del proyecto, y que el códice explica al jugador. Por ejemplo, que nadie forme pareja antes de los 18 años.
 
 ## Etiquetas de certeza (biblia histórica y datos)
 
