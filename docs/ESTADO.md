@@ -5,18 +5,14 @@ _Lo primero que lee cada sesión. Breve y al día._
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
 **Última actualización:** 2026-12-11
 
-## Resumen de la última sesión (10 y 11-12)
+## Resumen de la última sesión (11-12, tarde)
 
-- **Respuesta del director a las rondas 3 y 4 → [ADR 0009](decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md).** La partida empieza con la llegada a Castrolandín de unas 40 personas de **Alto do Castro**, que existe, es el socio principal y se simula entero en paralelo. Oficios con maestría; caza con métodos, maestría y poblaciones que el jugador solo estima; necesidades y emociones ampliables.
-- **Maqueta visual** del castro sobre el relieve real, con nombres simulados (`docs/capturas/maqueta/`, `tools/maqueta/`). Es técnica, no el aspecto final.
-- **Diseño de personas (H1.1):** borrador completo en `diseno/personas.md`, pendiente del visto bueno del director.
-- **Ronda 5** planteada en `decisiones/pendientes.md`: tamaño de Alto do Castro y diseño de las crisis.
-- **Biblia:** crisis demográficas (`historia/04-hierro-castreno/crisis-demograficas.md`), revisada y corregida. Una mala cosecha grave cada 15 años y una epidemia grave cada 30; el fondo recalibrado da e0 = 24,6 y crecimiento ≈ 0 %.
-- **Núcleo:**
-  - nombres de persona (`NamingSystem`);
-  - prueba de la interfaz C desde C puro;
-  - **varios asentamientos** ([ADR 0010](decisiones/0010-varios-asentamientos.md)): residencia de cada persona, sucesos de unión, fundación y mudanza, parejas entre castros (reglas provisionales en `data/demografia.json`), partida guardada v4 y prueba de oro con dos asentamientos. H1.4 sigue cumpliendo (100 de 100).
-- **Incidencia:** el límite semanal de uso paró a los subagentes del 10-12 a las 10:00 UTC hasta el 11-12 a las 11:00 UTC; se reanudaron sin perder trabajo.
+- **Situación de partida hecha:** 30 años de historia de Alto do Castro y, en la primavera del 300 a. C., un grupo de unas 28 personas, por familias enteras, funda Castrolandín (`create_founding`; `galsim --alto 70 --grupo 28`). Informe legible en `informes/fundacion.html`.
+- **Regla de contenido «solo adultos»** ([ADR 0011](decisiones/0011-regla-de-contenido-solo-adultos.md)): nadie forma pareja ni tiene hijos antes de los 18. La mujer se empareja a los 19 ± 1 (licencia creativa). H1.4 sigue cumpliendo.
+- **Nombres:** dos hermanos vivos ya no se llaman igual.
+- **Datos H1.2:** alimentos silvestres (`data/silvestres.json`, con cargador y validador); haba y guisante en los cultivos.
+- **En marcha (subagentes):** correcciones de la revisión de caza y pesca; verificación de nombres nuevos en la base epigráfica de Heidelberg.
+- Antes (10 y 11-12): rondas 3 y 4 (ADR 0009), maqueta visual, borrador de `diseno/personas.md`, crisis demográficas y varios asentamientos (ADR 0010).
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
 
@@ -30,14 +26,11 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Situación de partida (técnica, en curso):** Alto do Castro con familias reales y salida de un grupo por familias que funda Castrolandín en la primavera del 300 a. C.
-   - Método: simular unas décadas antes del 300 a. C. y repetirlas de forma reproducible hasta acercarse al tamaño pedido.
-   - El tamaño espera a la ronda 5, pregunta 1; mientras, se usan parámetros.
-   - Aceptación: con cualquier semilla salen los dos asentamientos con los tamaños pedidos (±10 %), el grupo está formado por familias, hay parentesco entre los dos castros y las pruebas de determinismo, guardado y oro pasan.
-2. **Investigación de caza, pesca y poblaciones de fauna** (en marcha) → revisión histórica → documento de diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
+1. **Caza, pesca y poblaciones de fauna:** integrar el documento corregido tras la revisión, pasar sus preguntas a `decisiones/pendientes.md` (ronda 6) y, cuando se respondan, escribir el diseño de trabajo, alimentación y animales (H1.5) y los datos de fauna (H1.2).
+2. **Nombres:** integrar en `data/nombres.json` los nombres verificados en la base epigráfica de Heidelberg (hoy solo hay 12 y se repiten mucho). Aceptación: unos 25 o más por sexo, cada uno con su inscripción, validador y pruebas en verde.
 3. **Ficha de Alto do Castro** en `docs/historia/castros/`.
-4. **Datos (H1.2):** alimentos silvestres, legumbres y oficios con niveles de maestría en `data/`, con validador y cargador.
-5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan; mostrar los dos asentamientos.
+4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, con validador y cargador, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
+5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan.
 
 ## Bloqueos
 

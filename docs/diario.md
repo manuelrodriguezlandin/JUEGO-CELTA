@@ -4,6 +4,37 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-11 (tarde) · Situación de partida, regla de solo adultos, nombres y alimentos silvestres
+
+**Hecho**
+- **Situación de partida** (`create_founding` en `scenario.hpp`): se simulan 30 años de historia de Alto do Castro (empieza con unas 61 personas y llega a unas 70), y en la primavera del 300 a. C. sale un grupo de unas 28 personas, siempre por familias enteras, que funda Castrolandín. Se repite de forma reproducible hasta acercarse a los tamaños pedidos (±10 %; 20 de 20 semillas cumplen). En la línea de comandos: `--alto`, `--grupo` y `--historia`. En la interfaz C: `galsim_world_create_founding`. Hay prueba de oro nueva.
+- **Informe de la fundación** (`tools/informe_fundacion.py` → `docs/informes/fundacion.html`): quién sale y quién se queda, las familias del grupo con nombres y edades, la población de los dos castros en 50 partidas y las parejas entre castros. Con la semilla 42 salen 26 personas en 11 familias; Castrolandín tiene una mediana de 36 personas a los 50 años y no se extingue en ninguna de las 50 partidas.
+- **Regla de contenido «solo adultos»** ([ADR 0011](decisiones/0011-regla-de-contenido-solo-adultos.md)). El informe de la fundación destapó que algunas mujeres formaban pareja y tenían hijos con 16 o 17 años (la edad se sorteaba entre 16 y 20). Ahora:
+  - hay una edad mínima de 18 años para los dos sexos, que el núcleo y el validador imponen;
+  - la edad media de la mujer al emparejarse pasa a 19 ± 1, como licencia creativa documentada en la biblia;
+  - el primer hijo de las parejas iniciales nunca se concibe antes de los 18;
+  - hay una prueba nueva y un caso absurdo nuevo en el informe.
+  - Efecto: 6,1 hijos por mujer (antes 6,3) y +0,23 % anual sin crisis (antes +0,36 %). H1.4 sigue cumpliendo.
+- **Nombres:** dos hermanos vivos ya no comparten nombre; el sorteo deja fuera los de los hermanos. Padres e hijos sí pueden coincidir, como en las filiaciones atestiguadas.
+- **Datos H1.2:**
+  - `data/silvestres.json`: 14 alimentos silvestres con su temporada, sus restos en castros (los que no tienen entran como reconstrucción, por la ronda 4) y su energía donde hay fuente. Cargador `load_wild_foods`, validador, pruebas y robustez.
+  - Haba y guisante entran en `cultivos.json` por los contenedores de As Laias.
+- **Caza y pesca:** la investigación (`historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`) recibió la revisión histórica. Fallos graves:
+  - el modelo de poblaciones no daba sus propias cifras;
+  - las puntas de flecha estaban mal atribuidas;
+  - había decisiones de diseño presentadas como tomadas.
+  Un subagente está aplicando las correcciones. Otro verifica en la base epigráfica de Heidelberg (EDH, ya accesible) nombres nuevos para ampliar la lista, que solo tiene 12.
+
+**Decidido**
+- 0011 (contenido y técnica): parejas e hijos solo entre adultos; edad de emparejamiento de la mujer 19 ± 1 como licencia creativa.
+
+**Sigue**
+- Integrar la caza y pesca corregida y pasar sus preguntas a `pendientes.md`.
+- Integrar los nombres verificados en `data/nombres.json`.
+- Ficha de Alto do Castro; datos de oficios con maestría cuando se apruebe `personas.md`.
+
+---
+
 ## 2026-12-10 (tarde) y 2026-12-11 · Rondas 3 y 4, maqueta, crisis y varios asentamientos
 
 **Hecho**
