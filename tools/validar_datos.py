@@ -17,7 +17,10 @@ Rules (see data/README.md):
     data/epocas.json, and at least one name per sex; "cultivo", "especie" and
     "tarea_estacional": names, known epochs, cycles, uses, months 1-12, and
     references to crops and species that exist; "economia": every parameter the
-    core needs, with "minimo" <= "valor" <= "maximo" and shares at most 1.
+    core needs, with "minimo" <= "valor" <= "maximo" and shares at most 1;
+    "alimento_silvestre": names, known kinds and epochs, months 1-12, a boolean
+    "restos_en_castros" (false only with "certeza": reconstruccion) and a
+    positive "kcal_100g" when present.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -235,6 +238,34 @@ def check_tasks(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: meses sin ninguna tarea: {missing}")
 
 
+WILD_FOOD_KINDS = {"fruto_seco", "fruto", "verdura", "seta", "miel"}
+
+
+def check_wild_foods(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::wild_foods_from_json (sim/src/wild_foods.cpp)."""
+    epochs = epoch_ids()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        check_text(where, rec, "nombre", errors)
+        if rec.get("tipo") not in WILD_FOOD_KINDS:
+            errors.append(f"{where}: 'tipo' debe ser uno de {sorted(WILD_FOOD_KINDS)}")
+        months = rec.get("meses")
+        if not isinstance(months, list) or not months or not all(is_int(m) and 1 <= m <= 12 for m in months):
+            errors.append(f"{where}: 'meses' debe ser una lista de meses del 1 al 12")
+        elif len(set(months)) != len(months):
+            errors.append(f"{where}: 'meses' repetidos")
+        remains = rec.get("restos_en_castros")
+        if not isinstance(remains, bool):
+            errors.append(f"{where}: 'restos_en_castros' debe ser true o false")
+        elif not remains and rec.get("certeza") != "reconstruccion":
+            errors.append(f"{where}: sin restos en castros solo puede ser 'reconstruccion'")
+        if "kcal_100g" in rec and (not is_number(rec["kcal_100g"]) or rec["kcal_100g"] <= 0):
+            errors.append(f"{where}: 'kcal_100g' debe ser un número positivo")
+        check_id_list(where, rec, "epocas", epochs, "época", errors)
+
+
 def check_names(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::names_from_json (sim/src/names.cpp)."""
     epochs = epoch_ids()
@@ -300,7 +331,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
-    "economia": check_economy,
+    "economia": check_economy, "alimento_silvestre": check_wild_foods,
 }
 
 

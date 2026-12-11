@@ -1,0 +1,321 @@
+{
+  "esquema": "alimento_silvestre",
+  "version": 1,
+  "descripcion": "Alimentos silvestres que recoge un castro de la Edad del Hierro (docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md §4). La certeza se refiere a que se recolectara como alimento. 'restos_en_castros': false marca las especies sin restos que entran como reconstrucción por decisión del director (ADR 0009, ronda 4, pregunta 3), con poco peso en la dieta y explicadas en el códice. 'meses': 1 = enero … 12 = diciembre. 'kcal_100g': solo donde hay fuente. Solo la Edad del Hierro; las épocas anteriores se añadirán desde 01–03. Fuera a propósito: la castaña (debatida; ADR 0008 §7).",
+  "registros": [
+    {
+      "id": "bellota",
+      "nombre": "Bellota",
+      "cientifico": "Quercus robur",
+      "tipo": "fruto_seco",
+      "meses": [
+        10,
+        11
+      ],
+      "restos_en_castros": true,
+      "kcal_100g": 387,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2018",
+        "alvarez_laias_2020",
+        "estrabon_geografia_iii",
+        "usda_fdc_frutos_secos"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "El fruto silvestre más abundante y constante en los castros (Crastoeiro; As Laias, donde llega a casi la mitad de lo almacenado en dos muestras). Estrabón (III 3, 7) cuenta que la secaban, molían y hacían pan. Hay que quitarle los taninos. La energía (387 kcal/100 g) es [SIN VERIFICAR] para el roble europeo. Los meses de recogida son los del calendario del juego, sin fuente."
+    },
+    {
+      "id": "avellana",
+      "nombre": "Avellana",
+      "cientifico": "Corylus avellana",
+      "tipo": "fruto_seco",
+      "meses": [
+        9,
+        10
+      ],
+      "restos_en_castros": true,
+      "kcal_100g": 628,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "alvarez_laias_2020",
+        "usda_fdc_frutos_secos"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Una muestra en los contenedores de As Laias; avellano entre los carbones de Castrolandín (sin cotejar). Muy energética y se guarda bien seca. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "zarzamora",
+      "nombre": "Zarzamora",
+      "cientifico": "Rubus sp.",
+      "tipo": "fruto",
+      "meses": [
+        8,
+        9
+      ],
+      "restos_en_castros": true,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Semillas «quite common» y media drupa en Crastoeiro (Seabra et al. 2018, p. 370). Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "sauco",
+      "nombre": "Saúco",
+      "cientifico": "Sambucus sp.",
+      "tipo": "fruto",
+      "meses": [
+        8,
+        9
+      ],
+      "restos_en_castros": true,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Huesos en Crastoeiro; los autores dicen que pudo recogerse para comer, sin afirmarlo, así que su consumo es reconstrucción. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "uva_silvestre",
+      "nombre": "Uva silvestre",
+      "cientifico": "Vitis vinifera subsp. sylvestris",
+      "tipo": "fruto",
+      "meses": [
+        9
+      ],
+      "restos_en_castros": true,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "debatido",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Pepitas en Crastoeiro, sin saber si de vid silvestre o cultivada (Seabra et al. 2018, p. 370): se discute. En el juego, solo la vid silvestre de ribera como fruto menor. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "verduras_silvestres",
+      "nombre": "Verduras silvestres (malva, acederas, ortigas, berros)",
+      "tipo": "verdura",
+      "meses": [
+        3,
+        4,
+        5
+      ],
+      "restos_en_castros": true,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Semillas de malva, acederilla y Polygonum en Crastoeiro, como malas hierbas de los cultivos (Seabra et al. 2018, tab. 5). Que se comieran en primavera, cuando escasean las reservas, es reconstrucción por la Galicia tradicional. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "endrina",
+      "nombre": "Endrina",
+      "cientifico": "Prunus spinosa",
+      "tipo": "fruto",
+      "meses": [
+        9,
+        10
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Arbusto del bosque atlántico y sus bordes; sin restos en castros. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "cereza_silvestre",
+      "nombre": "Cereza silvestre",
+      "cientifico": "Prunus avium",
+      "tipo": "fruto",
+      "meses": [
+        6,
+        7
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Árbol del bosque atlántico; sin restos en castros. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "manzana_silvestre",
+      "nombre": "Manzana silvestre",
+      "cientifico": "Malus sylvestris",
+      "tipo": "fruto",
+      "meses": [
+        9,
+        10
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Sin restos del fruto en castros. Entre los carbones de Castrolandín habría rosáceas (Maloideae: espino, serbal, manzano o peral silvestres), según extractos sin cotejar. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "serbal",
+      "nombre": "Serbal",
+      "cientifico": "Sorbus sp.",
+      "tipo": "fruto",
+      "meses": [
+        9,
+        10
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Sin restos del fruto en castros; ver la nota de la manzana silvestre sobre los carbones de Castrolandín. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "fresa_silvestre",
+      "nombre": "Fresa silvestre",
+      "cientifico": "Fragaria vesca",
+      "tipo": "fruto",
+      "meses": [
+        5,
+        6,
+        7
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Planta de claros y bordes de bosque; sin restos en castros. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "madrono",
+      "nombre": "Madroño",
+      "cientifico": "Arbutus unedo",
+      "tipo": "fruto",
+      "meses": [
+        10,
+        11,
+        12
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Sin restos en castros. Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "setas",
+      "nombre": "Setas",
+      "tipo": "seta",
+      "meses": [
+        10,
+        11
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Ninguna prueba arqueológica. La biblia propone que tengan riesgo de intoxicación y dependan del saber de quien las recoge (pendiente del diseño, H1.5). Los meses son [RECONSTRUCCIÓN] con la biología actual de la planta; ninguna fuente da los de la Edad del Hierro."
+    },
+    {
+      "id": "miel_silvestre",
+      "nombre": "Miel silvestre y cera",
+      "tipo": "miel",
+      "meses": [
+        8,
+        9
+      ],
+      "restos_en_castros": false,
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "decision_ronda_4",
+        "belen_miel_2025"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "nota": "Sin pruebas de miel, colmenas ni cera en castros del Noroeste; en el sur peninsular hay recipientes para miel desde finales del s. V a. C. En el juego, miel de enjambres silvestres a finales del verano, con riesgo de picaduras y sin colmenas mientras no haya pruebas."
+    }
+  ]
+}

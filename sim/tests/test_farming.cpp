@@ -47,6 +47,12 @@ TEST_CASE("Shipped crops, livestock and calendar load and match the history bibl
     CHECK(data.find_crop("espelta")->cycle == CropCycle::Winter);
     CHECK(data.find_crop("mijo")->cycle == CropCycle::Spring);
     CHECK(data.find_crop("cebada")->cycle == CropCycle::Both);
+    // Legumes: broad beans and peas in the As Laias containers (ss. IV-III BCE).
+    for (const char* id : {"haba", "guisante"}) {
+        INFO(id);
+        REQUIRE(data.find_crop(id) != nullptr);
+        CHECK(data.find_crop(id)->epochs.front() == "hierro_ii");
+    }
 
     const Species* cattle = data.find_species("vacuno");
     REQUIRE(cattle != nullptr);

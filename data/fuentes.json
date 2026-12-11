@@ -288,6 +288,31 @@
       "url": "https://fdc.nal.usda.gov/",
       "verificada": false,
       "nota": "Dominio bloqueado desde la nube. Espelta ≈ 3380 y trigo ≈ 3270 kcal/kg vistos en fichas secundarias que enlazan las entradas; cebada ≈ 3540 y mijo ≈ 3780 sin verificar."
+    },
+    {
+      "id": "alvarez_laias_2020",
+      "cita": "Álvarez González, Y.; Orejas Saco del Valle, A.; López González, L. F. (2020). «El almacenamiento de productos agrarios en O Castelo de Laias (Cenlle, Ourense). Estrategias de conservación y consumo». Zephyrus LXXXVI: 115–142. doi:10.14201/zephyrus202086115142.",
+      "url": "https://revistas.usal.es/index.php/0514-7336/article/download/zephyrus202086115142/24919/",
+      "verificada": true,
+      "nota": "PDF leído en la revisión del 9-12-2026 (docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md): bellota, avellana, haba y guisante en los contenedores de los ss. IV–III a. C. (fig. 14, pp. 128–134)."
+    },
+    {
+      "id": "belen_miel_2025",
+      "cita": "Belén Deamos, M.; del Amo y de la Hera, M. (2025). «Envases para miel en el poblado protohistórico de El Castañuelo (Huelva)». Complutum 36(1): 241–248. doi:10.5209/cmpl.102428.",
+      "verificada": false,
+      "nota": "Fuera del Noroeste: recipientes para miel desde finales del s. V a. C.; solo como analogía."
+    },
+    {
+      "id": "usda_fdc_frutos_secos",
+      "cita": "U.S. Department of Agriculture, FoodData Central: bellota cruda (FDC 170157) y avellana cruda (FDC 1100524), consultadas a través de la Wikipedia en inglés («Acorn», «Hazelnut»).",
+      "verificada": false,
+      "nota": "Valores actuales; la tabla de la bellota no dice de qué especie es y su grasa (24 %) hace dudar de que valga para Quercus robur."
+    },
+    {
+      "id": "decision_ronda_4",
+      "cita": "Decisión del director, ronda 4, pregunta 3 (docs/decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md): las especies y frutos sin restos en los castros entran en el juego como reconstrucción, marcada en el códice y con poco peso en la dieta.",
+      "verificada": true,
+      "nota": "No es una fuente histórica: deja constancia de por qué un alimento sin restos arqueológicos está en el juego."
     }
   ]
 }

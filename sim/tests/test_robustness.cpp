@@ -22,6 +22,7 @@
 #include "galsim/names.hpp"
 #include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/wild_foods.hpp"
 #include "galsim/world.hpp"
 
 using namespace galsim;
@@ -111,7 +112,7 @@ TEST_CASE("Corrupt castro saves are rejected or still run") {
 TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     const std::string dir = GALSIM_DATA_DIR;
     const std::string files[] = {"demografia.json", "nombres.json", "economia.json", "cultivos.json",
-                                 "ganado.json", "calendario.json"};
+                                 "ganado.json", "calendario.json", "silvestres.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -145,6 +146,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "economia.json") {
                 const EconomyLoadResult r = economy_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "silvestres.json") {
+                const WildFoodLoadResult r = wild_foods_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else {
                 const FarmingLoadResult r =

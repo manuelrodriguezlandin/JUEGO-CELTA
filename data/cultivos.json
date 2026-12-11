@@ -1,7 +1,7 @@
 {
   "esquema": "cultivo",
   "version": 1,
-  "descripcion": "Cultivos documentados por la arqueobotánica en la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §1.1). Solo la Edad del Hierro; las épocas anteriores se añadirán desde 01–03. Fuera a propósito: centeno (no es cultivo prerromano), leguminosas y lino (sin verificar), avena (aparece en las síntesis, pero sin aclarar si cultivada) y castaño (debatido). 'ciclo': invierno (siembra en otoño y siega en verano), primavera o ambos, según la biología del cultivo.",
+  "descripcion": "Cultivos documentados por la arqueobotánica en la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §1.1). Solo la Edad del Hierro; las épocas anteriores se añadirán desde 01–03. Leguminosas: haba y guisante, por los contenedores de As Laias (ss. IV–III a. C.). Fuera a propósito: centeno (no es cultivo prerromano), lino (sin verificar), avena (aparece en las síntesis, pero sin aclarar si cultivada) y castaño (debatido). 'ciclo': invierno (siembra en otoño y siega en verano), primavera o ambos, según la biología del cultivo.",
   "registros": [
     {
       "id": "espelta",
@@ -90,6 +90,38 @@
       ],
       "nota": "Cultivo secundario (Crastoeiro). Nombre gallego tradicional sin verificar.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+    },
+    {
+      "id": "haba",
+      "nombre": "Haba",
+      "cientifico": "Vicia faba",
+      "ciclo": "ambos",
+      "epocas": [
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "alvarez_laias_2020"
+      ],
+      "nota": "En los contenedores de As Laias (Cenlle, Ourense), ss. IV–III a. C., junto a cereales y bellota (fig. 14). En Castrolandín solo la cita el resumen de un póster (Martín-Seijo, Otero y Abad-Vidal 2015), sin cotejar. El ciclo (siembra en otoño o a finales del invierno) es [RECONSTRUCCIÓN] con la biología de la planta; el calendario de la biblia la pone en marzo.",
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md"
+    },
+    {
+      "id": "guisante",
+      "nombre": "Guisante",
+      "cientifico": "Pisum sativum",
+      "ciclo": "ambos",
+      "epocas": [
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "alvarez_laias_2020"
+      ],
+      "nota": "En los contenedores de As Laias (Cenlle, Ourense), ss. IV–III a. C. (fig. 14). El ciclo es [RECONSTRUCCIÓN] con la biología de la planta.",
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md"
     }
   ]
 }
