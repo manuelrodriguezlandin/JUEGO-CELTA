@@ -13,6 +13,8 @@
 
 Etiquetas según `README.md`. **(cotejar)**: comprobado en bibliografía secundaria, no en el texto o corpus original (LacusCurtius y Perseus estaban bloqueados por la red del entorno). Las inscripciones se identifican por su número en la base EDH (Epigraphic Database Heidelberg) o en el CIL (*Corpus Inscriptionum Latinarum*) cuando lo he podido ver.
 
+Revisión del 11-12-2026: lista de nombres ampliada (§4.3–4.5). La EDH siguió sin poder consultarse: su protección contra robots bloquea las descargas automáticas. Por eso los nombres nuevos se comprobaron en el diccionario de Albertos Firmat y en Pereira Menaut 1982 (método y límites en el §4.3).
+
 ## Parámetros para la simulación
 
 | Parámetro | Valor / rango | Certeza | Fuente |
@@ -115,6 +117,18 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
   - *Louciocelum* (*castello Louciocelo*), recogido en la Wikipedia a partir de Prósper.
   - *Cariaca*, en la inscripción de Nicer.
   - *Intercatia* (*castello Intercatia*), en la estela de Pintaius, soldado *Astur Transmontanus*, en Bonn (CIL XIII 8098; EDH HD078215, visto solo en resultados de búsqueda). Antes ponía, por error, *Intaranium*.
+- **Nombres de *castella* leídos en Pereira Menaut 1982** (11-12-2026), **[CONSENSO]** sobre su texto, que transcribe cada inscripción:
+  - *Letiobri* (*Albura Caturonis f.*).
+  - *Tarbi* (CIL II 2484, Chaves).
+  - *Serante* (*Tridia*, *Seurra Transminiensis*).
+  - *Arcuce* (un límico).
+  - *Ercoriobri* (CIL II 2711, un albión; lectura del nombre dudosa para el propio autor).
+  - *Vacoeci* (IRG IV 119).
+  - *Iureobriga* (CIL II 2480, Chaves).
+  - *Acrip(…)*.
+  - *Aviliobris*: ara de Cores, Malpica (A Coruña), dedicada a Júpiter por la propia comunidad. Es la primera mención en nominativo, y confirma que el elemento *-bris* es un nombre de lugar.
+
+  Pereira Menaut cuenta 22 menciones de Ↄ referidas a personas, y 13 que expresan la *origo* dentro de *Gallaecia*.
 
 ## 4. Onomástica personal
 
@@ -139,31 +153,111 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 
 Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *Reburrus Camali f(ilius), Limicus, Ↄ [nombre del castro]*, que se leería "Reburro, hijo de Camalo, límico, del *castellum* X".
 
-### 4.3 Nombres documentados (verificados en esta sesión)
+### 4.3 Nombres documentados (verificados)
 
-| Nombre | Sexo | Zona y frecuencia | Certeza | Fuente |
-|---|---|---|---|---|
-| *Reburrus* | M | Muy frecuente (Luján 2009 lo da como el más frecuente de Hispania, [DEBATIDO]); 46 menciones en Lusitania según el atlas que resume Vallejo 2021; no exclusivo de Lusitania | [CONSENSO] en que es frecuente | Luján 2009; Vallejo 2021 |
-| *Camalus* | M | 45 menciones de *Camalus, -a* en Lusitania (Vallejo 2021, que lo considera onomástica «típicamente local» lusitana); la presencia en la *Gallaecia* bracarense (Braga, Briteiros) y entre los astures zoelas procede de un blog no académico (cotejar) | [CONSENSO] en la frecuencia lusitana | Vallejo 2021; Frornarea |
-| *Boutius* / *Boutia* | M / F | 77 menciones de *Boutius* y *Boutia* juntos en Lusitania (Vallejo 2021); 83 en toda Hispania (Abascal) | [CONSENSO] | Vallejo 2021; Abascal en Lois Silva |
-| *Cloutius* (y *Vesuclotus*) | M | Galaico; relacionado con una raíz celta de "fama" | [CONSENSO] el nombre (cotejar); [DEBATIDO] la etimología | Prósper 2002, según la Wikipedia |
-| *Toutonus* / *Totonus* | M | Galaico; relacionado con una raíz de "pueblo, tribu" | [CONSENSO] el nombre (cotejar) | Prósper 2002, según la Wikipedia |
-| *Arceltius*, *Latronius*, *Rotamus* | M | La Wikipedia los da como galaicos, pero no lo respalda: *Arceltius* va sin cita, *Latronius* remite a Vallejo 2005 (Lusitania) y *Rotamus* a Koch 2011 (obra discutida) | **[SIN VERIFICAR]** (revisión del 9-12-2026): pasan a la lista B | Wikipedia, "Callaecian language" |
-| *Nicer* | M | Occidente de Asturias (albiones) | [CONSENSO] | EDH HD022582 |
-| *Clutosus* | M | Ídem (padre de *Nicer*); las transcripciones secundarias leen "CLVTOSI" (genitivo), así que el nominativo *Clutosus* es deducido | [CONSENSO] (cotejar la lectura en EDH) | EDH HD022582 |
-| *Caturo* | M | Área lusitano-galaica | **[SIN VERIFICAR]**: no se encontró en una segunda comprobación del resumen; pasa a la lista B | Olivares Pedreño 2022 (resumen) |
-| *Ammia* | F | Área astur (Cofiño, Parres) y también fuera del Noroeste | [CONSENSO] | Albertos (Asturias) |
-| *Apana* | F | Albertos la sitúa en regiones meridionales y occidentales (variantes *Apano*, *Apanonius*) | [CONSENSO] | Albertos (Asturias) |
-| *Abana* | F | *Calpurnia Abana*, altar a las ninfas en As Burgas (Ourense) | [CONSENSO] en la inscripción; la fuente es divulgativa (cotejar) | Caminos con Arte |
-| *Acca* / *Acco* | F / M | Hispania en general | [CONSENSO] | *Oppidum* 19 |
-| *Avelea*, *Ullea*, *Cilea* | F | **Lusitanos**, no galaicos: Idanha-a-Velha (HEp 2007, 623; HEp 2003/4, 922) y Aldeia do Souto, Covilhã (HEp 2008, 222). Como *Tancinus*, no conviene usarlos para galaicos | [CONSENSO] | Gallego Franco 2024, pp. 51–52 |
-| *Seurus* | M | Aquitania y Germania Inferior; no hispano (solo como paralelo del etnónimo *Seurri*) | [CONSENSO] | Luján 2009 |
-| *Tancinus* | M | 113 menciones, **solo en Lusitania**: no conviene usarlo para galaicos | [CONSENSO] | Vallejo |
-| *Crenus*, *Arco* | M | Legados de los lusitanos *Seanoc(i)* en el Bronce de Alcántara (104 a. C.): lusitanos, no galaicos | [CONSENSO] | *Gerión* 1984 |
+**Método de la revisión del 11-12-2026.** El objetivo era comprobar cada nombre en su inscripción con la base EDH, pero EDH no se pudo consultar: su protección contra robots (Anubis) bloquea la descarga automática de fichas y de su API. HEpOL, el *Ficheiro Epigráfico* de Coímbra y los repositorios de la Academia Galega y de la USC quedan fuera de los dominios permitidos. Por eso la comprobación se hizo con dos fuentes académicas:
 
-### 4.4 Nombres citados en el encargo o en la bibliografía pero NO verificados en esta sesión
+1. **Albertos Firmat**, *Onomástica personal primitiva de la Península Ibérica* (tesis doctoral; copia escaneada en archive.org). Es un diccionario de nombres con la referencia de cada inscripción (CIL II, EE, HAE, BE, MM…) y el lugar del hallazgo. Lo leí por tramos del texto OCR, pidiendo la cita literal de cada entrada.
+2. **Pereira Menaut (1982)**, leído directamente en las páginas escaneadas (pp. 249–258). Transcribe varias inscripciones con el signo Ↄ.
 
-***Medamus*, *Clutamus*, *Arcius*, *Arquia*, *Tritia*, *Cloutia*, *Camala*, *Reburra*, *Albura*** → **[SIN VERIFICAR]**. *Pintaius* sí está documentado (estela de Bonn, CIL XIII 8098), pero es un nombre **astur**, no galaico. Varios son probablemente auténticos, pero no los he visto en una fuente. Hay que comprobarlos en HEpOL, EDH o Abascal 1994 antes de usarlos como "documentados". *Tongina* y *Andaitia* aparecen como nombres indígenas, pero se discute si son masculinos o femeninos **[DEBATIDO]**.
+Limitaciones **[CONSENSO]** sobre el método:
+- No hay **ningún número EDH nuevo**.
+- De la mayoría de los nombres he visto la **referencia en un repertorio académico**, no la transcripción de la pieza.
+- Las referencias de Albertos son de los años sesenta: los lugares van con grafías antiguas y algunas lecturas pueden haberse revisado después.
+- El OCR tiene errores; los casos dudosos van marcados.
+- No he podido fechar cada pieza. Todas son de los siglos I–III d. C. Según Pereira Menaut, las que llevan Ↄ están entre las más antiguas, del siglo I d. C. **[CONSENSO]** en la tendencia.
+
+**Verificación**: **T** = he visto la transcripción del texto (Pereira Menaut 1982); **R** = he visto la entrada del repertorio de Albertos con la referencia y el lugar; **S** = solo fuente secundaria no académica o ficha EDH no abierta.
+
+**Peso propuesto** (contando solo los testimonios del Noroeste que he visto literalmente): **3** = 4 o más; **2** = 2 o 3; **1** = 1. Es un **recuento mínimo**, no exhaustivo, porque Albertos es anterior a los hallazgos de los últimos sesenta años; sirve para ordenar los nombres, no como frecuencia real **[RECONSTRUCCIÓN]**.
+
+**A1 · Hombres atestiguados en *Gallaecia***
+
+| Nombre | Inscripciones | Lugar (*conventus*) | ¿Solo NO? | Peso (conteo) | Verif. | Certeza |
+|---|---|---|---|---|---|---|
+| *Reburrus* | CIL II 2482 (un *Sambrucolensis*); 2387; 2394a; 2610 (un *Gigurrus Calubrigensis*) | Chaves; Vila Real; Vilar de Maçada (Vila Real): bracarense. Valdeorras (Ourense): ámbito gigurro, astur | Compartido; muy extendido en Hispania (Luján 2009 lo da como el más frecuente, [DEBATIDO]; 46 menciones en Lusitania, Vallejo 2021) | 3 (4) | R | [CONSENSO] |
+| *Camalus* | CIL II 2484 (*Camalus / Burni f. / hic situs / est annor. / III et S Ↄ Tarbi / frater facie / ndu curavit*); CIL II 2402; 5589; MM 1944, p. 196 | Pastoria (Chaves); Caldas de Vizela; Citânia de Briteiros: bracarense. Lugo: lucense | Compartido con Lusitania (45 menciones de *Camalus, -a*, Vallejo 2021) | 3 (4) | T, R | [CONSENSO]; su presencia en *Gallaecia* ya no depende del blog citado antes |
+| *Caturo* | CIL II 2378; 2433; 2430; genitivo *Caturonis* en *Albura Caturonis f(ilia) Ↄ Letiobri* (Le Roux y Tranoy 1973, citado por Pereira Menaut) | Porto; Caldas de Vizela; Braga: bracarense | Sin testimonios fuera del NO en lo leído (Albertos cita además piezas de la Citânia y Briteiros que no he visto literalmente) | 3 (4) | R, T | [CONSENSO]; sale de la lista B |
+| *Medamus* | CIL II 2402; 2520 (la entrada cita un *castello Meidunio*); 5594 | Caldas de Vizela; lugar de 2520 ilegible en el OCR; Citânia de Briteiros: bracarense | Solo NO en lo leído | 2 (3) | R | [CONSENSO]; sale de la lista B |
+| *Arquius* | CIL II 2373; 2435 | Alvarelhos (Maia, Porto); Braga: bracarense; también en Astorga | Compartido (el femenino *Arquia* solo en Lusitania, CIL II 377) | 2 (2; el resumen añade CIL II 2458, 2465 y Estorãos, no vistos literalmente) | R | [CONSENSO]; sustituye a *Arcius* |
+| *Adronus* | CIL II 2430; 2519 | Braga; Castro de Rubiás (Ourense): bracarense | Solo NO | 2 (2) | R | [CONSENSO] |
+| *Pintamus* | CIL II 2578; EE IX 264 (dos veces) | Porto; Tagilde (Vizela): bracarense | Compartido con Lusitania (Trujillo) | 2 (2 piezas) | R | [CONSENSO] |
+| *Viriatus* | CIL II 2435; 5586 | Braga; Citânia: bracarense | Compartido (Lusitania y otras zonas) | 2 (2) | R | [CONSENSO]. Nombre del caudillo lusitano: decidir si conviene usarlo |
+| *Clutamus* | CIL II 2584 | Lugo: lucense; también Astorga (CIL II 2633, pacto de los zoelas) | NO (galaico y astur) | 1 | R | [CONSENSO]; sale de la lista B |
+| *Vecius* | CIL II 2584 | Lugo: lucense | — | 1 | R (la Wikipedia reproduce "VECIUS VEROBLII F(ilius)…" con foto: cotejar) | [CONSENSO] |
+| *Veroblius* | CIL II 2585 (genitivo *Veroblii*) | Lugo: lucense | — | 1 | R | [CONSENSO]; nominativo deducido |
+| *Burnus* | CIL II 2484 (genitivo *Burni*, padre de *Camalus*) | Chaves: bracarense | — | 1 | T, R | [CONSENSO]; nominativo deducido |
+| *Andergus* | CIL II 2465 | Valença do Minho: bracarense | — | 1 | R | [CONSENSO] |
+| *Alluquius* | CIL II 2465 | Valença do Minho: bracarense | Compartido (*Aluquius*, *Alucius* en Lusitania) | 1 | R | [CONSENSO] |
+| *Aucalus* | CIL II 5556 | Vila Real: bracarense | — | 1 | R | [CONSENSO] |
+| *Triteus* | CIL II 2443 (dos veces en la pieza) | Braga: bracarense | — | 1 | R | [CONSENSO] |
+| *Vereus* | CIL II 2410 | São Adrião de Vizela: bracarense | — | 1 | R | [CONSENSO] |
+| *Mearus* | CIL II 2497 | Friães (Chaves): bracarense | — | 1 | R | [CONSENSO] |
+| *Cilenus* | CIL II 2449 | Lomar (Braga): bracarense | Recuerda el etnónimo *Cileni*; femenino *Cilena* en Astorga (CIL II 2649) | 1 | R | [CONSENSO] |
+| *Nicer* | EDH HD022582 (AE 1946, 121) | La Pedreira (Vegadeo, Asturias): *princeps Albionum*, lucense | NO | 1 | S | [CONSENSO] (cotejar) |
+| *Clutosus* | Ídem, genitivo *Clutosi* | Ídem | NO | 1 | S: el buscador resume la ficha EDH (que pone "(gente?)" tras CLVTOSI donde otros leen Ↄ) y la Wikipedia da NICER / CLVTOSI / Ↄ CARI/ACA…; ficha no abierta | [CONSENSO] (cotejar); nominativo deducido |
+| *Cloutius* (y *Vesuclotus*) | Albertos da CIL II 2323 (Almodóvar del Río, Bética); el resumen añade CIL II 5563 (Ronfe, Guimarães) y Astorga, no vistos literalmente | — | Compartido | 1 | S | [CONSENSO] el nombre (cotejar); [DEBATIDO] la etimología (raíz celta de "fama", Prósper 2002 según la Wikipedia) |
+| *Toutonus* / *Totonus* | En Albertos solo aparece un *Touton-* en Villalcampo (Zamora) | — | Sin testimonio gallego visto | 1 | S | [CONSENSO] el nombre (cotejar); testimonio galaico **[SIN VERIFICAR]** |
+| *Boutius* | Albertos solo da testimonios lusitanos (San Martín de Trevejo; Holguera); el resumen añade Picote (Miranda do Douro), astur | — | Sobre todo Lusitania (77 menciones con *Boutia*, Vallejo 2021; 83 en Hispania, Abascal) | 3 en los datos; **en el NO no lo justifica lo visto** | S | [CONSENSO] el nombre; presencia galaica **[SIN VERIFICAR]** |
+
+**A2 · Mujeres atestiguadas en *Gallaecia***
+
+| Nombre | Inscripciones | Lugar (*conventus*) | ¿Solo NO? | Peso (conteo) | Verif. | Certeza |
+|---|---|---|---|---|---|---|
+| *Albura* | BE VIII 118; *Albura Caturonis f(ilia) Ↄ Letiobri* (Le Roux y Tranoy 1973, citado y transcrito por Pereira Menaut) | Braga; *castellum Letiobri* (lugar de hallazgo no visto): bracarense | Masculino *Alburus* fuera del NO (Trujillo; Santa Colomba de Somoza) | 2 (2) | T, R | [CONSENSO]; sale de la lista B. Un resultado del buscador lee en Braga *Albura Carisi f(ilia) et Carisius Camali f(ilius)*; quizá sea la misma BE VIII 118, **[SIN VERIFICAR]** |
+| *Reburra* | CIL II 2566 | Santa María de la Ribera (A Coruña), según Albertos: lucense | Pareja de *Reburrus* | 1 | R | [CONSENSO]; sale de la lista B y deja de ser reconstrucción |
+| *Abana* | CIL II 2527 | Ourense: bracarense (*Calpurnia Abana*, As Burgas, según la fuente divulgativa anterior) | Grupo *Abanus/Apanus* | 1 | R | [CONSENSO]; ya tiene referencia académica |
+| *Tridia* | *Tridia Modesti f. Seurra Transm(iniensis) exs Ↄ Serante* (*O Arqueólogo Português* 29, 1930–31, p. 158) | Mujer de los *Seurri* "de más allá del Miño" (lucenses), del *castellum Serante*; hallada en Moncorvo (Bragança) según Albertos | Origo galaica | 1 | T | [CONSENSO]; sustituye a *Tritia* |
+| *Aetura* | CIL II 2465 add. | Valença do Minho: bracarense | Masculino *Aeturus* | 1 | R | [CONSENSO] |
+| *Anderca* | *O Arqueólogo Português* 1904, p. 74 | "Provincia del Miño" (Portugal), sin localidad: bracarense | — | 1 | R | [CONSENSO] |
+| *Bloena* | BE VIII 119; CIL II 5654 | Braga; "Terras de São Sebastião" (sin identificar): bracarense | — | 1 | R | [CONSENSO] |
+| *Comea* | CIL II 2589 | Lugo: lucense | — | 1 | R | [CONSENSO] |
+| *Colupata* | BE XX 283 | A Estrada (Pontevedra), vecina de Cuntis | — | 1 | R | [CONSENSO]. Es el testimonio más cercano a Castrolandín |
+| *Condisa* | CIL II 2485 | Chaves: bracarense | — | 1 | R | [CONSENSO] |
+| *Corollea* | CIL II 2376 | São Martinho de Várzea do Douro (Marco de Canaveses): bracarense | Tipo en *-ea*, como los lusitanos *Avelea* o *Ullea* | 1 | R | [CONSENSO]; mejor para el Duero que para el norte |
+| *Louessa* | CIL II 2467 | Vinhais (Bragança): frontera bracarense-astur | Masculino en genitivo *Louessi* en Xinzo de Limia (CIL II 2518) | 1 | R | [CONSENSO] |
+| *Praenia* | CIL II 5621 | Lemos (Lugo): lucense | — | 1 | R | [CONSENSO]; origen lingüístico incierto (Albertos: Holder no la recoge) |
+| *Mantia* | CIL II 2588 | Lugo (el OCR da "Villadega"): lucense | — | 1 | R | [CONSENSO] con la inicial por cotejar (el OCR lee *lantia*, pero va en la serie de *Ma-*) |
+| *Meiduena* | MM 1948, p. 105 | Ourense: bracarense | Masculino *Meiduenus* (Prósper 2005, según la Wikipedia) | 1 | R | [CONSENSO] con la forma por cotejar (OCR *Me l dueña*) |
+| *Talavia* (*Talauia*) | Boletines de 1904 y 1914, citados por Albertos | Castro do Escuadro, Maceda (Ourense): bracarense | Masculino en genitivo *Talaui* en Braga (CIL II 2442) | 1 | R | [CONSENSO]; lectura antigua, por cotejar |
+| *Dovaecia* (*Douaecia*) | Ídem | Ídem | — | 1 | R | [CONSENSO]; lectura antigua, por cotejar |
+| *Deocena* | EE IX 292 | Picote (Miranda do Douro): *conventus Asturum* occidental, zoelas | No es *Gallaecia* propiamente | 1 | R | [CONSENSO]; solo para vecinos del este |
+| *Ammia* | Albertos (Asturias): Cofiño (Parres); el diccionario de Albertos da también Itálica, Cádiz, Astorga y León | — | Compartido; sin testimonio galaico visto | 1 | R | [CONSENSO] el nombre; presencia galaica **[SIN VERIFICAR]** |
+| *Apana* | Albertos (Asturias); la Wikipedia da una estela de Mera (Lugo): APANA AMBOLLI F(ilia) CELTICA…, con un hermano *Apanus* (cotejar) | — | Compartido (regiones meridionales y occidentales) | 1 | S | [CONSENSO] el nombre; la estela de Mera, **[SIN VERIFICAR]** |
+| *Acca* / *Acco* | *Oppidum* 19 | Hispania en general | Compartido | 1 | S | [CONSENSO] |
+| *Boutia* | Albertos: CIL II 2380, Pombeiro da Beira (Lusitania) | — | Sobre todo Lusitania | 3 en los datos; **en el NO no lo justifica lo visto** | R | [CONSENSO] el nombre; presencia galaica **[SIN VERIFICAR]** |
+
+**Nombres que NO son galaicos** (siguen fuera de las listas para galaicos) **[CONSENSO]**:
+- *Avelea*, *Ullea* y *Cilea* (F) son **lusitanos**: Idanha-a-Velha (HEp 2007, 623; HEp 2003/4, 922) y Aldeia do Souto, Covilhã (HEp 2008, 222), según Gallego Franco 2024, pp. 51–52.
+- *Tancinus* (M): 113 menciones, solo en Lusitania (Vallejo).
+- *Crenus* y *Arco* (M): legados de los lusitanos *Seanoc(i)* en el Bronce de Alcántara (104 a. C.), según *Gerión* 1984.
+- *Seurus* (M): de Aquitania y la Germania Inferior; solo sirve como paralelo del etnónimo *Seurri* (Luján 2009).
+- *Pintaius* (estela de Bonn, CIL XIII 8098) es **astur**: solo para personajes astures.
+
+### 4.4 Nombres pendientes o descartados (revisión del 11-12-2026)
+
+**De la antigua lista B:**
+- ***Arcius*** → **[SIN VERIFICAR]**. Albertos solo recoge *Areius* (CIL II 5556, Vila Real) y se pregunta si no será *Arquius*. Se usa *Arquius*, que sí está verificado.
+- ***Arquia*** → **descartada para galaicos**: Albertos solo la da en Condeixa-a-Nova (CIL II 377), en Lusitania.
+- ***Tritia*** → **descartada para galaicos**: Albertos solo la da en Villalcampo (Zamora). La sustituye *Tridia*, la *Seurra* del *castellum Serante* (lista A2).
+- ***Cloutia*** y ***Camala*** → **[SIN VERIFICAR]**: no tienen entrada propia en Albertos. Siguen como reconstrucción (lista C).
+- ***Arceltius*** y ***Rotamus*** → **[SIN VERIFICAR]**: no aparecen en Albertos. Solo los da la Wikipedia, sin cita o citando a Koch 2011. Se recomienda **no usarlos**.
+- ***Latronius*** → **[SIN VERIFICAR]**, pero es prometedor. No aparece en Albertos. La Wikipedia muestra la foto de una estela de Verín (Ourense) con LATRONIUS CELTIATI F(ilius) H(ic) S(itus) E(st), y Vallejo 2005 lo cita en Lusitania. Hay que cotejarlo en HEpOL o EDH; si se confirma, entra en A1 con *Celtiatus*.
+
+**Atestiguados, pero con forma, sexo o carácter dudosos** (no usar hasta cotejar):
+- *Visala*: CIL II 2482, Chaves; no se sabe si es mujer o la filiación de un hombre. Por su parte, *Visalia* es hija de un *Visalus* en Astorga (CIL II 2657).
+- *Clutimo*: CIL II 2465, Valença; forma de caso incierta.
+- *Louessus*: deducido del genitivo *Louessi* (CIL II 2518, Xinzo de Limia); podría ser *Louessius*.
+- *Talavus*: deducido del genitivo *Talaui* (CIL II 2442, Braga).
+- *Caelicus*: CIL II 2419–2420, Braga (*…licus Fronto Arcobrigensis Ambimogidus fecit*); no está claro si es nombre o sobrenombre.
+- *Ambatus*: en Braga solo según el resumen automático; muy frecuente fuera del Noroeste.
+- *Celtiatus* y *Ambollus*: solo los pies de foto de la Wikipedia.
+- *Coelipna*, Lugo (HAE 321); *Couneancua*, Tresminas (CIL II 2390); *Apolta*, Vila Real (CIL II 5566): lecturas del OCR inseguras.
+- *Nauius*, Padrón (CIL II 5631): *Navius* es también un gentilicio latino.
+- *Pintaulus*, Padrón (CIL II 5631): ¿error por *Pintaius*?
+- *Toio*, Padrón (CIL II 5651).
+- *Anna*, "Quiroga" (CIL II 2605): el nombre es también latino y griego.
+- *Tongina* y *Andaitia*: se discute si son masculinos o femeninos **[DEBATIDO]**.
 
 ### 4.5 Propuesta de listas para el juego
 
@@ -173,19 +267,44 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 - Uso por época (ADR 0008 §9, decisión del estudio delegada por el director): Hierro II y fase final como extrapolación razonable; **Hierro I** también, como reconstrucción **más débil** (los nombres se atestiguan siglos después), para no dejar esa época sin nombres; antes del Hierro, la propuesta D.
 
-- Hombres: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Nicer, Clutosus.
-- Mujeres: Boutia, Ammia, Apana, Abana, Acca.
+- **Hombres**:
+  - Antes: Reburrus, Camalus, Boutius, Cloutius, Toutonus, Nicer, Clutosus.
+  - Se añaden: Caturo, Medamus, Arquius, Adronus, Pintamus, Viriatus, Clutamus, Vecius, Veroblius, Burnus, Andergus, Alluquius, Aucalus, Triteus, Vereus, Mearus y Cilenus.
+  - Total: **24**.
+- **Mujeres**:
+  - Antes: Boutia, Ammia, Apana, Abana, Acca.
+  - Se añaden: Albura, Reburra, Tridia, Aetura, Anderca, Bloena, Comea, Colupata, Condisa, Corollea, Louessa, Praenia, Mantia, Meiduena, Talavia, Dovaecia y Deocena (esta, astur occidental).
+  - Total: **22**.
 - Revisión del 9-12-2026: Avelea, Ullea y Cilea salen por ser lusitanas; Arceltius, Latronius, Rotamus y Caturo pasan a la lista B. Las frecuencias que dan el peso se midieron sobre todo en Lusitania, así que trasladarlas a Galicia es [RECONSTRUCCIÓN].
-- En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar).
-- Recomendación de peso: Reburrus, Camalus y Boutius/Boutia, muy frecuentes; el resto, ocasionales. En el sur (bracarenses), más peso de los nombres de tipo lusitano; en el norte (lucenses), pocas inscripciones y, por tanto, más incertidumbre **[RECONSTRUCCIÓN]** apoyada en Luján 2006 y Vallejo.
+- **Revisión del 11-12-2026**: lista A ampliada con 17 hombres y 17 mujeres comprobados en el repertorio de Albertos (referencia CIL u otra y lugar de hallazgo) y, cuando se pudo, en la transcripción de Pereira Menaut 1982.
+  - De la lista B suben **Caturo, Medamus, Clutamus, Albura y Reburra**. *Arquius* sustituye a *Arcius*, y *Tridia* a *Tritia*.
+  - Se descartan para galaicos **Arquia** y **Tritia**, solo atestiguadas fuera del Noroeste.
+  - Siguen sin verificar *Arcius*, *Cloutia*, *Camala*, *Arceltius*, *Rotamus* y *Latronius*.
+  - EDH no fue accesible (protección anti-robots), así que no hay números EDH nuevos (detalle en §4.3).
+  - Ojo: *Boutius/Boutia* tienen peso 3 en los datos por su frecuencia **lusitana**, pero en lo leído no aparecen en *Gallaecia*. Recomendación: bajarlos a 1 o 2 para los castros gallegos **[RECONSTRUCCIÓN]**; es una decisión de equilibrio que toma el estudio.
+- En los datos del juego: `data/nombres.json` (con sus fuentes; las que dependen de obras de divulgación o de la Wikipedia, marcadas para cotejar). La propuesta de integración de esta revisión está preparada con el formato de los datos, pendiente del validador.
+- **Recomendación de peso** (recuento mínimo del §4.3):
+  - Muy frecuentes (3): Reburrus, Camalus y Caturo.
+  - Frecuentes (2): Medamus, Arquius, Adronus, Pintamus, Viriatus y Albura.
+  - Ocasionales (1): el resto.
+  - En el sur (bracarenses), donde hay muchas más inscripciones, pesan más los nombres de tipo lusitano.
+  - En el norte (lucenses) hay pocos testimonios, y por tanto más incertidumbre: Clutamus, Vecius, Veroblius, Comea, Mantia, Praenia, Reburra y Nicer **[RECONSTRUCCIÓN]**, apoyada en Luján 2006 y Vallejo.
+- **Para Castrolandín (Cuntis)**, en la frontera discutida entre los dos *conventus*:
+  - El testimonio más cercano es *Colupata* (A Estrada).
+  - Le siguen los de Padrón, Santiago y A Coruña.
+  - Una mezcla de nombres lucenses y bracarenses es razonable **[RECONSTRUCCIÓN]**.
+- **Hermanos**: con 24 y 22 nombres, la repetición entre hermanos baja mucho. Las normas de nombrar (por ejemplo, repetir el nombre del abuelo) no están documentadas para la Edad del Hierro gallega **[SIN VERIFICAR]**.
 
-**B · Pendientes de verificar** (no usar hasta comprobar): Medamus, Clutamus, Arcius, Arquia, Tritia, Cloutia, Camala (quizá atestiguada en la entrada *Camalus, -a* del atlas lusitano), Reburra, Albura, Arceltius, Latronius, Rotamus, Caturo. (*Pintaius*, documentado pero astur: solo para personajes astures.)
+**B · Pendientes de verificar** (no usar hasta comprobar):
+- *Arcius*, *Cloutia*, *Camala* (quizá atestiguada en la entrada *Camalus, -a* del atlas lusitano), *Arceltius*, *Rotamus* y *Latronius* (este, prometedor; ver §4.4).
+- Los dudosos del §4.4.
+- (*Pintaius*, documentado pero astur: solo para personajes astures.)
 
-**C · Reconstruidos** (marcar en el juego como reconstrucción) **[RECONSTRUCCIÓN]**. Regla: formar el femenino en *-a* a partir de un masculino documentado en *-us*, siguiendo el par atestiguado *Boutius/Boutia*.
+**C · Reconstruidos** (marcar en el juego como reconstrucción) **[RECONSTRUCCIÓN]**. Regla: formar el femenino en *-a* a partir de un masculino documentado en *-us*. Se apoya en los pares atestiguados *Boutius/Boutia* y, ahora, *Reburrus/Reburra* y *Aeturus/Aetura*.
 
-- Mujeres: *Camala\**, *Reburra\**, *Cloutia\**, *Toutona\**, *Latronia\**, *Rotama\**.
-- Hombres: formas masculinas de femeninos documentados (*Ammius\**, *Apanus\**), con prudencia.
-- \* = forma reconstruida. Algunas (*Camala*, *Reburra*, *Cloutia*) podrían estar documentadas; si se verifican, pasan a la lista A.
+- Mujeres: *Camala\**, *Cloutia\**, *Toutona\**, *Medama\**…; *Latronia\** y *Rotama\**, no, mientras sus masculinos no estén verificados.
+- Hombres: formas masculinas de femeninos documentados (*Ammius\**, *Apanus\**; *Apanus* quizá documentado en Mera, sin verificar), con prudencia.
+- \* = forma reconstruida. *Reburra* ya está documentada (CIL II 2566) y sale de esta lista; si se verifican *Camala* o *Cloutia*, pasan a la lista A.
 - Para el uso diario en el juego se pueden castellanizar (Reburro, Camalo, Boutia…), anotando la forma latina en el códice.
 
 **D · Épocas sin nombres conocidos** (Neolítico, Calcolítico, Bronce). Propuesta para el director: en esas épocas, usar **apodos descriptivos** en castellano ("la del río", "el de la piedra") o un sistema de nombres inventados, explícitamente marcados como ficción en el códice. Cualquier lista de nombres "prehistóricos" sería invención pura **[RECONSTRUCCIÓN]**.
@@ -246,6 +365,8 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 
 - Faltan por verificar: la lista bracarense de Ptolomeo, Plinio IV.112 (*Heleni*, *Grovi*, *Tyde*), los nombres de la lista B y los teónimos *Lugoves*, *Berobreus*, *Edovius*, *Crougia* y *Lahe*.
 - Hace falta un **corpus de nombres con frecuencia por *conventus***, que se puede sacar de HEpOL o EDH, para dar pesos realistas por zona. Es una tarea técnica que podría automatizarse si se permite el acceso a esas bases.
+  - Hoy EDH bloquea las descargas automáticas. HEpOL (hepol.uah.es), el *Ficheiro Epigráfico* (uc.pt), Redentor 2017 (dl.uc.pt), Lois Silva (publicacions.academia.gal) y Vallejo, "Intentos de definición de un área antroponímica galaica" (libros-xestion.usc.gal), quedan fuera de la red permitida.
+  - Una sesión desde el PC del director, o con esos dominios permitidos, podría poner números EDH/HEp y fechas a cada nombre del §4.3 y cotejar las lecturas dudosas del OCR de Albertos.
 - La localización de muchos pueblos (*Cibarci*, *Adovi*, *Arroni*, *Baedyes*, *Seurri*, *Equaesi*, *Interamici*…) sigue sin resolver; el mapa del juego necesitará zonas "difusas".
 - Postura de cada autor sobre ártabros frente a *arrotrebae*: pendiente.
 - El debate lingüístico requiere leer directamente a Prósper (2002), Luján (2006, 2009) y Gorrochategui.
@@ -253,6 +374,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 ## Fuentes
 
 - Abascal Palazón, J. M. (1994): *Los nombres personales en las inscripciones latinas de Hispania*. Murcia (citado a través de Lois Silva; consulta directa pendiente).
+- Albertos Firmat, M. L.: *Onomástica personal primitiva de la Península Ibérica*, tesis doctoral. Copia escaneada (OCR) en archive.org: <https://archive.org/details/celt-ling-onomastica-personal-primitiva-peninsula-iberica-albertos-firmat-tese>. Año, universidad y relación con la versión publicada **[SIN VERIFICAR]**; la bibliografía interna llega a los años cincuenta. Consultada el 11-12-2026 por tramos del OCR, con citas literales de las entradas del §4.3.
 - Albertos Firmat, M. L.: "La onomástica personal en las inscripciones romanas de Asturias", *Lletres Asturianes*. <https://lletresasturianes.alladixital.org/pdf/Artículu 2-María Lourdes Albertos Firmat-La onomástica personal en las inscripciones romanas de Asturias.pdf>. Albertos (1975), sobre las organizaciones suprafamiliares y el signo Ↄ: citado por Pereira Menaut; título exacto **[SIN VERIFICAR]**.
 - Artículo sobre el signo Ↄ y los *castella*, *Cuadernos de Estudios Gallegos* (2004), autoría **[SIN VERIFICAR]**. <https://doaj.org/article/f51a9950c1444579954ec6515a9687c5>.
 - Artículo sobre *castellum* en la epigrafía (ejemplos CIL II 2484 y 774), *Gerión*, autoría **[SIN VERIFICAR]**. <https://revistas.ucm.es/index.php/GERI/article/download/GERI9595110339A/14481/15410>.
@@ -264,7 +386,7 @@ Ejemplo **esquemático** (no es una inscripción real) **[RECONSTRUCCIÓN]**: *R
 - Luján Martínez, E. R. (2006): "The Language(s) of the Callaeci", *e-Keltoi* 6, pp. 715–748. <https://dc.uwm.edu/ekeltoi/vol6/iss1/16>.
 - Luján Martínez, E. R. (2009): "Pueblos celtas y no celtas de la Galicia antigua: fuentes literarias frente a fuentes epigráficas", *Estudios de Lenguas y Epigrafía Antiguas* 9, pp. 219–250. <http://www.racv.es/files/07_Lujan.pdf>; Dialnet: <https://dialnet.unirioja.es/servlet/articulo?codigo=3155550>.
 - Olivares Pedreño, J. C. (2022): artículo sobre teonimia y antroponimia lusitano-galaica, *Complutum* 33(1), pp. 231–247. <https://revistas.ucm.es/index.php/CMPL/en/article/download/80893/4564456560359/4564456642075>. Olivares Pedreño (2002), *Los dioses de la Hispania céltica* (consulta directa pendiente).
-- Pereira Menaut, G. (1982): "Los *castella* y las comunidades de *Gallaecia*", *Zephyrus* XXXIV–XXXV (citado a través de la bibliografía; páginas **[SIN VERIFICAR]**).
+- Pereira Menaut, G. (1982): "Los *castella* y las comunidades de *Gallaecia*", *Zephyrus* XXXIV–XXXV, pp. 249 y ss. (leídas las pp. 249–258 el 11-12-2026; página final **[SIN VERIFICAR]**). <https://revistas.usal.es/uno/index.php/0514-7336/article/download/1955/2012/4776>.
 - Prósper, B. M. (2002): *Lenguas y religiones prerromanas del occidente de la Península Ibérica*. Salamanca (citado a través de terceros; consulta directa pendiente).
 - Untermann, J. (1965): *Elementos de un atlas antroponímico de la Hispania antigua* (citado a través de terceros).
 - Vallejo, J. M.ª (2021): "Lengua lusitana y onomástica de Lusitania. 25 años después", *Palaeohispanica* 21: 369–395, doi:10.36707/palaeohispanica.v21i0.409. <https://ifc.dpz.es/recursos/publicaciones/39/22/19VALLEJO.pdf>.

@@ -41,3 +41,4 @@ Base documental del juego sobre la Galicia prehistórica y protohistórica, del 
 | [`paleoambiente.md`](paleoambiente.md) | Clima, vegetación, fauna, costa y nivel del mar por época | Fase 0 |
 | [`zonas-y-geologia.md`](zonas-y-geologia.md) | Zonas de Galicia, relieve, ríos, geología y materiales | Fase 0 |
 | [`castros/castrolandin.md`](castros/castrolandin.md) | Ficha arqueológica de Castrolandín (Cuntis), castro base del prototipo: emplazamiento, fases, defensas, casas, población, economía y vecinos | Fase 1 |
+| [`castros/alto-do-castro.md`](castros/alto-do-castro.md) | Ficha arqueológica de Alto do Castro o castro de Laxos (Cuntis), de donde sale el grupo fundador y socio principal: tres fases fechadas por C-14 (ss. V–I a. C.), defensas, cultura material, población y relación con Castrolandín. Fuentes leídas a texto completo (TAPA 37 y 29) | Fase 1 |

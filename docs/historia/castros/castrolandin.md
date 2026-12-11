@@ -38,17 +38,18 @@
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
 | Coordenadas de la croa (WGS84) | 42,6369 N; 8,5524 O | ± 0,2 km | [SIN VERIFICAR] | Agregador web (aroundus.com) *(divulgativa)*. Coherente con "a un kilómetro del centro de Cuntis" (Turismo Rías Baixas, *divulgativa*): cálculo propio de 0,8 km al ENE del punto de Cuntis en la Wikipedia (42,6353 N; 8,5618 O). Confirmar con el catálogo de patrimonio de la Xunta o con LiDAR. |
-| Altitud de la croa | 245 m | 229–251 m | [SIN VERIFICAR] | 245 m (Turismo Rías Baixas), 242 m (Wikiloc), 229 m (aroundus), unos 251 m (guía local) *(divulgativas)*. Se tomará del modelo digital del terreno (MDT). |
+| Coordenadas UTM | 536 850 / 4 720 805 (hoja 152-II del 1:25 000) | — | [CONSENSO] | Ayán coord. 2002: 51 *(leído)*; sin datum declarado (probablemente ED50). Catálogo de Patrimonio GA36015009. A 0,8 km al NNO de Alto do Castro. |
+| Altitud de la croa | 245 m | 229–251 m | [CONSENSO] | 245 m en Ayán coord. 2002: 51 *(leído)*; también 245 m (Turismo Rías Baixas), 242 m (Wikiloc), 229 m (aroundus), unos 251 m (guía local) *(divulgativas)*. Se tomará del modelo digital del terreno (MDT). |
 | Forma del cerro | pequeño monte con la cima allanada ("Chan do Castro") | — | [SIN VERIFICAR] | Guías *(divulgativas)*. El LiDAR del PNOA mostrará el aterrazamiento. |
 | Distancia a la villa y a los manantiales termales de Cuntis | 0,8–1 km | — | [RECONSTRUCCIÓN] (cálculo) | Ver fila de coordenadas. Manantiales de 28–60 °C (Turismo de Galicia, *divulgativa*). No hay prueba de uso prerromano. |
 | Río más cercano | río Gallo, afluente del Umia (unos 15 km de curso); el Umia atraviesa el municipio | — | [CONSENSO] (hidrografía) | Wikipedia, "Río Umia"; Xunta, notas sobre la restauración fluvial del Gallo *(resumen)*. |
 | Distancia al agua permanente | por medir | probablemente < 1 km | [SIN VERIFICAR] | Medir en el MDT con la red hidrográfica. |
-| Planta del recinto | oval o elíptica | — | [SIN VERIFICAR] | Deputación de Pontevedra (Trazas) y guías *(divulgativas)*. |
+| Planta del recinto | oval, de unos 100 × 60 m (NO–SE × NE–SO); unas 0,47 ha si es una elipse | — | [CONSENSO] las medidas de superficie; el área es cálculo propio | Ayán coord. 2002: 51 *(leído)*, antes de excavar; no dice si incluye el parapeto. También oval en Trazas y en las guías *(divulgativas)*. |
 | Superficie de la croa (recinto amurallado) | por medir; probablemente 0,1–0,5 ha | 0,1–1 ha | [SIN VERIFICAR] | "Algo más de 1000 m²" excavados y musealizados; una guía llama "planta oval de 1000 m²" a todo el recinto *(divulgativas, contradictorias)*. No se usa como analogía el tamaño de los castros del Hierro I del Lérez (ninguno pasa de 1 ha), porque Parcero (2000: 84) indica que los del Hierro II son, de media, mayores *(leído)*. |
 | Superficie intervenida en excavación | 4800 m² en cuatro campañas (2039 unidades estratigráficas) | — | [SIN VERIFICAR] | Turismo Rías Baixas *(divulgativa)*. |
 | Extensión con la ocupación extramuros | 2–3 veces la de la croa | — | [SIN VERIFICAR] | "Quizá el doble" (Trazas); "hasta tres veces más extenso" (Pontevedra Viva) *(divulgativas)*. Nota: la discrepancia es entre fuentes divulgativas. |
 | Defensas | una muralla de piedra sobre un parapeto de tierra y dos fosos | 1–2 fosos | [SIN VERIFICAR] | Trazas: "dos fosos con posible sección en V y un imponente parapeto de tierra"; muralla en todo el perímetro *(divulgativa)*. |
-| Altura del parapeto de tierra | 5 m | 3–5 m | [SIN VERIFICAR] | Guías: "muro de tierra de unos 5 metros con la muralla de piedra encima" *(divulgativa)*. |
+| Altura del parapeto de tierra | 7 m | 5–7 m | [CONSENSO] la medida de 2002 | "Varios tramos de parapeto" de unos 7 m de media, salvo al oeste, y un pequeño foso al este (Ayán coord. 2002: 51) *(leído)*. Las guías dan unos 5 m con la muralla de piedra encima *(divulgativa)*. |
 | Sección y medidas de los fosos | en V; medidas por medir | — | [SIN VERIFICAR] | Trazas *(divulgativa)*. Analogía medida: en Punta dos Prados, un foso en U de 5 m de boca y unos 2 m de profundidad (Parcero-Oubiña et al. 2009: 87) *(leído)*. |
 | Perímetro de la muralla | por medir | — | [SIN VERIFICAR] | LiDAR del PNOA o el levantamiento 3D del convenio Deputación–CSIC de 2020 (ver §2). |
 | Accesos | una puerta; un camino moderno corta las defensas por el sur | — | [SIN VERIFICAR] | Guías y Trazas *(divulgativas)*. Una guía habla de entrada escalonada con dos torreones; no se ha confirmado. |
@@ -107,13 +108,33 @@
 
 | Yacimiento | Situación respecto a Castrolandín | Cronología | ¿Activo hacia el 300 a. C.? | Certeza | Fuente |
 |---|---|---|---|---|---|
-| **Alto do Castro** (Cuntis, junto a la aldea de Laxos) | Mismo municipio; distancia por medir | Tres fases fechadas por C-14: antes del s. V a. C.; ss. IV–II a. C.; de entonces al cambio de era. Hacia el s. V a. C., abandono temporal y "refundación": se levanta un parapeto nuevo del doble de alto y ancho y se añade un foso | **Sí** (fase 2) | [CONSENSO] | Parcero 2000: 91–92 *(leído)*; Cobas Fernández y Parcero-Oubiña 2006 *(registro)* |
+| **Alto do Castro** o castro de Laxos (Cuntis) | 0,8 km al SSE (Castrolandín está "a apenas 750 metros al NW" de él) | Tres fases fechadas por C-14 y cerámica: hasta finales del s. V a. C.; ss. IV–III a. C.; ss. II–I a. C., hasta el cambio de era. Tras un abandono, a comienzos del s. IV a. C. se reocupa todo el recinto, el parapeto norte dobla su alto y su ancho y se cava un foso nuevo | **Sí** (fase 2) | [CONSENSO] | Ficha propia: `alto-do-castro.md`; Parcero 2000: 91–92; Cobas y Parcero 2006; Ayán coord. 2002 *(leídos)* |
 | **Castrovite** (Castro de Santa Mariña, Orazo, A Estrada) | Municipio limítrofe; unos 400 m de altitud *(divulgativa)*; distancia por medir | Ocupación en Hierro I, Hierro II y época indígeno-romana (Parcero 2000, tabla I, a partir de Carballo 1998); ss. VIII–I a. C. según la web municipal | **Sí** | [CONSENSO] la ocupación; resto [SIN VERIFICAR] | Parcero 2000: 90 *(leído)*; Concello da Estrada *(divulgativa)*: unos 40 kg de cereal carbonizado (mijo, trigo, cebada y avena) en tres incendios accidentales de siglos distintos |
 | **Coto dos Mouros** (Moraña) | Municipio limítrofe por el sur | Solo indicios de Hierro I | Probablemente no [RECONSTRUCCIÓN] | [CONSENSO] (indicios) | Parcero 2000: 90 *(leído)* |
 | **Penalba** (Campo Lameiro) | Municipio limítrofe por el sur | Hierro I con fechas de C-14 (ver la advertencia sobre sus fechas en `../03-bronce.md` §5.2) | Probablemente no [RECONSTRUCCIÓN] | [CONSENSO] | Parcero 2000: 85 y 90 *(leído)* |
 | Petroglifos de **Cequeril** (Cuntis) | Mismo municipio | Calcolítico–Bronce, con algunos grabados medievales | Paisaje antiguo, ya visible | [SIN VERIFICAR] | Webs turísticas *(divulgativas)* |
 | Tesoro de **Caldas de Reis** | Municipio limítrofe por el oeste | Bronce Inicial | Memoria del pasado (no se sabría de él) | ver `../03-bronce.md` | — |
 
+**Castros de Cuntis sin excavar ni fechar.** Inventario de Ayán coord. (2002: 50–57) *(leído)*: "polo menos 14 castros" en el municipio. Coordenadas UTM de la hoja 1:25 000, sin datum declarado (probablemente ED50). Distancia y rumbo desde Castrolandín, cálculo propio con esas coordenadas.
+
+| Castro | UTM | Altitud | Distancia y rumbo | Notas de la fuente |
+|---|---|---|---|---|
+| Castrolandín | 536 850 / 4 720 805 | 245 m | — | Catálogo de Patrimonio GA36015009 |
+| Meira, "O Castelo" | 535 800 / 4 719 000 | 199 m | 2,1 km SO | El más bajo; restos de molinos circulares en los muros de las fincas del interior |
+| Sebil | 538 025 / 4 719 000 | 545 m | 2,2 km SE | El más alto; defensa natural de bloques de granito al sur |
+| Xinzo | 536 950 / 4 718 500 | 305 m | 2,3 km S | Pequeño; antecastro al sur; cerámica de superficie y algún molino circular |
+| Sin nombre claro en el texto | 534 900 / 4 723 000 | — | 2,9 km NO | "A croa é ampla"; la maquetación no deja claro a qué castro corresponde |
+| Montesandeu | 534 200 / 4 722 750 | 333 m | 3,3 km NO | Pequeño; foso y muralla al norte |
+| Vilar de Mato (Coto dos Castros) | 535 500 / 4 723 900 | unos 500 m | 3,4 km NO | Grupo de *outeiros* en la ladera del monte Cádavo |
+| Bragaña (Monte da Cruz) | 533 300 / 4 722 250 | 340 m | 3,8 km O | Sin catalogar; muy alterado |
+| Arcos | 539 500 / 4 723 500 | 502 m | 3,8 km NE | Buena conservación |
+| Sobrada | 533 100 / 4 719 700 | 206 m | 3,9 km O | Pequeño, junto a tierras de cultivo |
+| Entrecastros (Coto da Raposeira) | 539 600 / 4 717 850 | 391 m | 4,0 km SE | Restos de muralla, cerca del Umia |
+| Castroloureiro o A Aurela | 538 500 / 4 725 000 | 334 m | 4,5 km N | "Sen dúbida o máis grande"; antecastro y recinto amurallado de 4–7 m; en un paso entre dos valles, luego vía romana |
+| Hervés (Troáns) | 533 000 / 4 717 550 | 207 m | 5,0 km SO | Junto al Umia; fragmento de estela funeraria romana de los ss. I–III d. C. |
+| Piñeiro | — | 293 m | — | Sin coordenadas en el texto |
+
+- **[SIN VERIFICAR]** **Ninguno está fechado.** Que estuvieran ocupados hacia el 300 a. C. es una reconstrucción. Sirven para colocar en el mapa los vecinos simplificados, a la espera del inventario de la Xunta. Dan unos 14 castros en los 79,8 km² del municipio (superficie según la Wikipedia en español): un castro cada 5,7 km², más del doble de densidad que el cálculo del Lérez para el Hierro II (uno cada 13 km², abajo). No se pueden comparar sin fechas: los de Cuntis incluyen castros de todas las épocas, y no todos serían coetáneos.
 - **[RECONSTRUCCIÓN]** Hacia el 300 a. C., los vecinos documentados y activos son **Alto do Castro** y **Castrovite**. El resto de castros cercanos está sin estudiar o sin fechar. Para completar la red de vecinos simplificados (ADR 0008, §1, pregunta 3) hacen falta el inventario de yacimientos de la Xunta y el MDT, y los que no tengan fecha se marcarán como reconstrucción.
 - **[RECONSTRUCCIÓN]** Densidad esperable de vecinos, por analogía:
   - Parcero (2000: 76 y 84) estudia 22 castros en unos 200 km² del valle del Lérez, al sur de Cuntis; 15 de ellos responden al modelo del Hierro II *(leído)*.
@@ -166,6 +187,7 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
   - **Posterior y sin base localizada.** El resumen de un póster de 2015, firmado entre otros por un codirector de las excavaciones (Carlos Otero), habla de ocupación desde el s. IV a. C., y la Deputación lo formula con prudencia: "parece que se funda Castrolandín hacia el siglo IV a.n.e." *(divulgativa)*.
 - **Lectura del historiador.** No son dos versiones equivalentes. Lo publicado y leído documenta como mínimo una fase del s. II a. C.; el s. IV a. C. es una revisión posterior del propio equipo de la que solo conocemos el enunciado, no las pruebas (¿dataciones de C-14?, ¿materiales?).
 - **[RECONSTRUCCIÓN]** Lo que sí muestra la analogía: en **Alto do Castro**, en el mismo municipio, hay una ocupación de los ss. IV–II a. C. fechada por C-14 (Parcero 2000: 91) *(leído)*. Hubo castros activos en la zona en el s. IV a. C., pero eso no dice nada de la fecha de Castrolandín.
+- **[CONSENSO] en lo publicado** Los excavadores de Alto do Castro escriben en 2006 que Castrolandín, "a apenas 750 metros al NW", "parece mostrar una ocupación claramente sucesiva con la de Alto do Castro" (Cobas y Parcero 2006: 81, nota, citando a Ayán coord. 2003) *(leído)*. Si la sucesión es literal, Castrolandín tomaría el relevo hacia los ss. II–I a. C., cuando Alto do Castro entra en su última fase. Encaja con lo publicado de Castrolandín (fase anterior del s. II a. C.), no con la fundación del s. IV a. C. Ver `alto-do-castro.md` §7.
 
 ### 3.3 Qué había hacia el 300 a. C.
 
@@ -175,12 +197,19 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
   - **cabañas de materiales perecederos**: postes, entramado vegetal y barro, quizá con zócalo de piedra, como el fondo de cabaña que el artículo de 2009 fecha en el s. II a. C. y la fase I de Trazas;
   - **fosas y zanjas** (Trazas, *divulgativa*);
   - **ninguna** de las casas de piedra que se visitan hoy.
-- **[RECONSTRUCCIÓN] débil** Defensas más sencillas que las actuales: su única base es Trazas, que dice que los sistemas defensivos "se vuelven más complejos después del s. IV a. C." *(divulgativa)*. La analogía académica de la zona **no la apoya**: en Alto do Castro, el parapeto del doble de alto y ancho y el foso nuevo son de la fase 2, hacia el s. V a. C., es decir, anteriores al 300 a. C. (Parcero 2000: 91), y los castros del Hierro II del Lérez se rodean "casi siempre íntegramente" de sus defensas (Parcero 2000: 88) *(leído)*.
+- **[RECONSTRUCCIÓN] débil** Defensas más sencillas que las actuales: su única base es Trazas, que dice que los sistemas defensivos "se vuelven más complejos después del s. IV a. C." *(divulgativa)*. La analogía académica de la zona **no la apoya**: en Alto do Castro, el parapeto del doble de alto y ancho y el foso nuevo son de la reforma de comienzos del s. IV a. C. (fase 2), es decir, anteriores al 300 a. C. (Parcero 2000: 91; Cobas y Parcero 2006: 79–81; ver `alto-do-castro.md`), y los castros del Hierro II del Lérez se rodean "casi siempre íntegramente" de sus defensas (Parcero 2000: 88) *(leído)*.
 - **[SIN VERIFICAR]** **Posible excepción local.** La biblia da como [CONSENSO] que en el Hierro II la casa se construye en piedra (`../04-hierro-castreno/arquitectura-y-yacimientos.md`, §3.1). Una fase de cabañas de materiales perecederos en Castrolandín hacia el 300 a. C. sería, de confirmarse, una excepción local a esa regla. Hoy se apoya solo en una web divulgativa (Trazas) y en un resumen. Esta ficha no modifica §3.1; si las memorias confirmaran esa fase, matizarlo sería una consulta al director.
 
 ## 4. Defensas y recinto
 
-- **[SIN VERIFICAR]** Según la Deputación y las guías *(divulgativas)*:
+- **[CONSENSO] Descripción académica antes de excavar** (Ayán coord. 2002: 51) *(leído)*:
+  - castro de **recinto único** con una croa **oval** de unos **100 m (NO–SE) × 60 m (NE–SO)**, a 245 m;
+  - varios tramos de **parapeto de unos 7 m de alto** de media, salvo al **oeste**, donde desaparece aprovechando la fuerte pendiente;
+  - un **pequeño foso al este**;
+  - deterioro medio: uso forestal, un acceso para vehículos hasta la croa, una pista por el norte que afecta a un tramo de parapeto, extracción de piedra y catas sin control.
+
+  No dice si las medidas incluyen el parapeto. Una elipse de 100 × 60 m tiene unas 0,47 ha (cálculo propio).
+- **[SIN VERIFICAR]** Según la Deputación y las guías *(divulgativas)*, que no coinciden del todo con la descripción anterior:
   - el recinto es **oval**;
   - un **parapeto de tierra** de unos 5 m, hecho con la tierra sacada de los fosos, sostiene una **muralla de piedra** que recorre todo el perímetro;
   - delante hay **dos fosos**, con posible sección en V;
@@ -354,9 +383,11 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 - Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). "Contextos y tecnologías de la orfebrería castreña: en torno a una nueva arracada de Punta dos Prados (Espasante, Ortigueira, A Coruña)". *Complutum* 20(1): 83–108. Los pasajes sobre Castrolandín están en las pp. 97–103 y en las notas 17, 26, 27, 33 y 36. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0909120083A/29089/30250
 - Parcero Oubiña, C. (2000). "Tres para dos. Las formas de poblamiento en la Edad del Hierro del Noroeste Ibérico". *Trabajos de Prehistoria* 57(1): 75–95. doi:10.3989/tp.2000.v57.i1.261. Alto do Castro (Cuntis) en pp. 90–93. https://tp.revistas.csic.es/index.php/tp/article/view/261
 
+- Ayán Vila, X. M. (coord.) (2002, con fecha de noviembre de 2002 en la portada; 2003 según Parcero-Oubiña et al. 2009). *Pasado e futuro de Castrolandín (Cuntis): unha proposta de recuperación e revalorización*. TAPA 29. Santiago: CSIC. Leída el 11-12-2026: inventario de castros de Cuntis (pp. 50–57) y síntesis de Parcero sobre Alto do Castro (pp. 58–70). Es anterior a las excavaciones de Castrolandín, así que no trae su cronología. https://digital.csic.es/handle/10261/6164
+- Cobas Fernández, I.; Parcero Oubiña, C. (2006). *Alto do Castro (Cuntis, Pontevedra). Síntesis de resultados y estudio de materiales, campaña 1993*. TAPA 37. Santiago: CSIC. Leída el 11-12-2026; ver `alto-do-castro.md`. https://digital.csic.es/handle/10261/20939
+
 ### Comprobadas por registro bibliográfico, resumen o extractos
 
-- Ayán Vila, X. M. (coord.) (2002 según Dialnet; 2003 según Parcero-Oubiña et al. 2009). *Pasado e futuro de Castrolandín (Cuntis): unha proposta de recuperación e revalorización*. TAPA 29. Laboratorio de Patrimonio, Paleoambiente e Paisaxe, Santiago. 191 pp.
 - Criado Boado, F.; Ayán Vila, X. M. (dirs.) [Laboratorio de Patrimonio, Paleoambiente e Paisaxe] (2006). "Sondaxes arqueolóxicas no Castro de Castrolandín (Cuntis, Pontevedra): informe valorativo". *El Museo de Pontevedra* 60: 11–82.
 - Ayán Vila, X. M.; Otero Vilariño, C.; González Ruibal, A. (2007). "Sondaxes arqueolóxicas no Castro de Castrolandín (Cuntis, Pontevedra): campaña 2004". *El Museo de Pontevedra* 61: 11–62.
 - Porto Tenreiro, Y. (2007). "Doas de pasta vítrea de Castrolandín (Cuntis, Pontevedra)". *CROA* 17: 54–65.
