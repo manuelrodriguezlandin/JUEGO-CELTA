@@ -19,11 +19,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Parentesco y parejas** (`historia/04-hierro-castreno/parentesco-y-parejas.md`): ADN antiguo, epigrafía de los *castella*, endogamia y distancias de boda en Terra de Montes (s. XVIII), diferencia de edad, tabúes comparados y clásicos. El revisor confirmó las cifras en los escaneos y pidió medir la causa de tantos primos en vez de suponerla: con un castro de 1000 personas los primos hermanos bajan al 0,4 % de las parejas (12 % en la partida de la fundación a 100 años), pero si la mitad de las parejas sigue saliendo del propio castro, los vecinos no bastan. Corregidas las etiquetas (el ADN pasa a sin verificar; lecturas de un autor sin [CONSENSO]), la inscripción de Fabia ya no se usa como prueba, y se añaden los parientes políticos y la endogamia de aldea.
 - **Preguntas de parejas** en «Para rondas siguientes»: tres en vez de dos (parientes de sangre, parientes políticos y criados en la misma casa, diferencia de edad).
 
+- **Informe de la fundación:** nueva columna de nacidos según el parentesco de sus padres, que es lo comparable con el ADN antiguo: en 50 partidas de 50 años, el 5,6 % de los nacidos tiene padres primos hermanos y el 1,7 % tío o tía con sobrina o sobrino.
+- **Cooperación y conflicto** (`historia/04-hierro-castreno/cooperacion-y-conflicto.md`): trabajo comunal, casa y comunidad, ayuda mutua, banquetes, disputas, violencia, prestigio y la relación entre los dos castros. Base: Sastre 2004 leído entero, Estrabón y Diodoro en la Loeb, y García Ramos 1909 y Dias 1948 (Vilarinho da Furna) como analogías. El revisor confirmó las citas de Sastre, pero encontró una cita de Dias recortada (en Vilarinho solo votaban las mujeres viudas o con el marido emigrado, justo lo contrario de lo que parecía), tamaños de población distintos de los de la partida, un cálculo del parapeto que no avisaba de que mide el parapeto final (el rango pasa a 2500–12 000 jornadas) y la *timé* y los banquetes de rango, que Sastre atribuye a los grandes castros. Las *esfolladas* son del maíz. De paso, la exogamia de los castros pequeños ya tiene autor: es un argumento demográfico de Sastre, no epigráfico (añadido a `parentesco-y-parejas.md`).
+- **Cinco preguntas de cooperación y conflicto** en «Para rondas siguientes» (quién decide, obras comunes, ayuda mutua, disputas, banquetes).
+
 **Incidencias**
 - El límite de uso cortó el 11-12 por la noche la revisión y la investigación del ganado; se reanudaron al día siguiente desde donde estaban. Los borradores se guardaron antes en la rama.
 
 **Sigue**
-- Investigación de la cooperación y el conflicto dentro y entre castros (ESTADO, objetivo 1); el resto de objetivos depende del director.
+- Todo lo pendiente de diseño depende del director (rondas 5 y 6, `personas.md`, hoja de ruta y PC). Mientras tanto, investigación de apoyo (residencia y herencia; trabajo diario por sexo y edad) y herramientas del núcleo.
 
 ---
 

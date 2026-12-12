@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | Hombres en edad de combatir (15–45 años) | ≈ 22 % de la población | 18–25 % | [RECONSTRUCCIÓN] | Cálculo con la tabla de mortalidad de `sociedad-y-demografia.md`. |
 | Combatientes de un castro de 150 personas | ≈ 30 | 20–40 | [RECONSTRUCCIÓN] | Ídem. |
-| Tamaño de una partida de incursión | 10–20 | 5–40 | [RECONSTRUCCIÓN] | Analogía con sociedades segmentarias de pastores y agricultores; sin dato local. |
+| Tamaño de una partida de incursión | 10–20 (castros grandes o alianzas); 3–8 en castros de 30–70 personas | 5–40 | [RECONSTRUCCIÓN] | Analogía con sociedades segmentarias de pastores y agricultores; sin dato local. Para castros pequeños, `cooperacion-y-conflicto.md` (la partida no puede vaciar el castro). |
 | Objetivo típico de una incursión | ganado (vacuno) | también grano, metales y cautivos | [RECONSTRUCCIÓN] apoyada en fuentes | Justino 44, 3, 7 (los hombres se dedican "a las armas y a la rapiña"). |
 | Arma principal (Hierro II – final) | lanza o jabalina + puñal de antenas + *caetra* | — | [CONSENSO] en la iconografía; [DEBATIDO] en la cronología | Estatuas de guerreros; Museo Arqueolóxico de Ourense (puñales). |
 | Hierro en las armas | raro antes del s. V a. C.; general desde el s. IV a. C. | — | [CONSENSO] (región cantábrica) | Kobie, Anejo 13. |

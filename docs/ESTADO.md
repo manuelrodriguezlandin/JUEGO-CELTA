@@ -12,6 +12,8 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Datos del ganado** (`data/ganado_ciclo.json`, cargador `load_life_history`): gestación, primer parto, partos al año, crías, fin de la cría y, donde hay fuente, destete, edad máxima y mortalidad de las cinco especies de granja, con rango, certeza y fuente; lo que no tiene fuente queda vacío. En `ganado.json`, el perro y la carne de caballo.
 - **Página del ganado** (`docs/informes/ganado.html`, `tools/informe_ganado.py`): cuánto crecería cada rebaño sin sacrificios, con los valores propuestos y con los extremos del rango; para cerdas y yeguas, sin mortalidad con fuente, las pérdidas que aguantan sin menguar.
 - **Parentesco y parejas** (`historia/04-hierro-castreno/parentesco-y-parejas.md`), revisado y corregido: el ADN antiguo da en torno a un 3 % de hijos de primos o parientes más cercanos (sin verificar); la exogamia entre castros no aparece en la epigrafía; endogamia y distancias de boda en la Galicia del s. XVIII. Medido con la simulación: el tamaño del grupo de candidatos pesa mucho, pero los castros vecinos no bastan sin desfavorecer a los primos. Tres preguntas en «Para rondas siguientes» (parientes de sangre, parientes políticos, diferencia de edad).
+- **Cooperación y conflicto** (`historia/04-hierro-castreno/cooperacion-y-conflicto.md`), revisado y corregido: no hay datos directos sobre quién mandaba ni cómo se resolvían las disputas; modelo segmentario de Sastre frente a la «sociedad de casas», ayuda mutua por analogía con las aldeas de los ss. XIX–XX y cálculo propio del parapeto final de Castrolandín (de 2500 a 12 000 jornadas). Cinco preguntas en «Para rondas siguientes».
+- **Informe de la fundación:** añade los nacidos según el parentesco de sus padres (5,6 % de padres primos hermanos a 50 años), la cifra que se compara con el ADN antiguo.
 - Antes (11-12, noche): caza y pesca (ronda 6), ficha de Alto do Castro, datos y página de yacimientos (`docs/informes/yacimientos.html`), parentesco (`kinship.hpp`, corregido un fallo de parejas abuelo–nieta) y 46 nombres comprobados.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
@@ -26,10 +28,10 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Investigación de la cooperación y el conflicto dentro y entre castros (para H1.6), en marcha:** trabajo comunal (murallas, casas), ayuda mutua y reciprocidad, hospitalidad y banquetes, disputas (lindes, agua, ganado) y cómo se resolvían, violencia interpersonal y debate sobre la «sociedad de casas» y el igualitarismo, con analogías de la Galicia rural (andecha, roga, montes vecinales) marcadas como tales. Aceptación: documento de la biblia con etiquetas y fuentes, revisado, con parámetros e implicaciones para el diseño de relaciones.
-2. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
-3. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
-4. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
+1. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
+2. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
+3. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
+4. **Mientras tanto (sin depender del director):** investigación de apoyo para las rondas siguientes (residencia y herencia, que deciden quién encabeza una casa; trabajo diario por sexo y edad para H1.5) y herramientas o pruebas del núcleo.
 
 ## Bloqueos
 
