@@ -63,7 +63,7 @@
 - **[CONSENSO]** La **casa circular** es el rasgo más característico del espacio doméstico castreño, con una larga continuidad desde la Edad del Hierro hasta la época romana (síntesis diacrónica de Ayán, Pope y Alberro; comparación con Britania en Alberro 2008).
 - **[CONSENSO]** Las primeras construcciones (Hierro I) combinan **postes, entramado y barro** con zócalos de piedra. Existen paralelos en Trás-os-Montes: cabañas circulares de postes y alzados de barro en Quinta de Crestelos.
 - **[CONSENSO]** En Hierro II la casa se construye **en piedra**.
-- **[CONSENSO]** En la **fase final del sur**, varias construcciones circulares (vivienda, cocina, almacén, establo) se agrupan en **recintos con patio**. Algunas casas tienen **vestíbulo** o atrio delante de la puerta [detalle por yacimiento SIN VERIFICAR].
+- **[CONSENSO]** En la **fase final del sur** (ss. II a. C. – I d. C.), varias construcciones circulares de una misma unidad familiar se agrupan en **recintos con patio**. **[RECONSTRUCCIÓN]** Que cada una tuviera una función fija (vivienda, cocina, almacén, establo) es una interpretación; no hay establos identificados con seguridad (`ganado-rebanos-y-manejo.md` §4). Algunas casas tienen **vestíbulo** o atrio delante de la puerta [detalle por yacimiento SIN VERIFICAR].
 - **[CONSENSO]** Con la romanización se extienden las **plantas cuadrangulares de esquinas redondeadas**, como forma de transición, y luego las **rectangulares**.
 - **[CONSENSO]** En el castro asturiano de **Chao Samartín** las viviendas son redondeadas, sin paredes compartidas ni divisiones internas (Villa Valdés 2008). Sirve como modelo de casa de una sola estancia.
 

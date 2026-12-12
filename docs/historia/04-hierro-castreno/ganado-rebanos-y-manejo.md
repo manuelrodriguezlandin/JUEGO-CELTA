@@ -3,7 +3,7 @@
 > **Ámbito:** ganado doméstico de la cultura castreña (c. s. IX a. C. – s. I d. C.), con el foco en un castro de interior como **Castrolandín** (Cuntis, unos 245 m, sin fauna conservada) hacia el **300 a. C.** Sirve para el hito **H1.5**: ganado simulado animal a animal (edad, sexo, salud, heridas, alimentación, crías y muerte) y rebaños que no se disparen ni se extingan sin causa en 50 años.
 >
 > **No repite** lo que ya está en la biblia; lo cita:
-> - `economia-dieta-y-calendario.md` §2.1 (vacuno como principal fuente de carne y forma de riqueza, Estrabón III 3, 7), §8 (reparto de tareas) y el calendario (`ganado_al_abrigo`, `partos_ovicaprinos`, `pastos_altos`…, casi sin fuentes);
+> - `economia-dieta-y-calendario.md` §2.1 (el vacuno como principal fuente de carne sale de la arqueozoología, y como forma de riqueza es [RECONSTRUCCIÓN]; Estrabón III 3, 7 habla de carne de macho cabrío, manteca y sacrificios), §8 (reparto de tareas) y el calendario (`ganado_al_abrigo`, `partos_ovicaprinos`, `pastos_altos`…, casi sin fuentes);
 > - `caza-pesca-recoleccion-y-fauna.md` §7 (proporciones de especies de La Campa Torres, Cellagú, Santa Trega y La Ulaña; edades de sacrificio; alzada de las ovejas de Santa Trega), «Cómo leer las cifras de fauna» (NR, NMI y peso) y §6 (lobo y otros predadores);
 > - `guerra-creencias-y-comercio.md` (el robo de ganado como objetivo de las incursiones);
 > - `salud-medicina-y-curacion.md` §1.2 (brucelosis y tuberculosis, zoonosis del ganado);
@@ -15,16 +15,17 @@
 > - **Solo el resumen:** Roderick, Stevenson y Ndungu (1998), en cambridge.org.
 > - **Datos actuales de razas y biología:** Wikipedia en inglés y en castellano («Sheep», «Cattle», «Pig», «Goat», «Soay sheep», «Dexter cattle», «Ovella galega», «Livestock grazing comparison», «Asturcón (caballo)»). Solo como orden de magnitud.
 > - **Etnografía gallega:** García Ramos (1909), OCR de archive.org, por extractos literales cortos y sin número de página (como en `economia-dieta-y-calendario.md`).
+> - **Revisado por el revisor histórico el 12-12-2026 y corregido.** Comprobó Cantodorxo, La Campa Torres, La Ulaña, Izco et al. y los pasajes de Varrón y Columela (se corrigieron cuatro números de pasaje). Cambios principales: la edad de sacrificio de los cerdos se apoya en un solo animal; la diferencia de rebaño entre costa e interior no tiene base; el número de caballos por castro es reconstrucción y el caballo también se comía; el «establo» de los recintos con patio es una interpretación.
 > - **Hosts bloqueados o caídos:** redalyc.org, mapa.gob.es y servicio.mapama.gob.es, fao.org, arxiv.org, discovery.ucl.ac.uk, link.springer.com, pmc.ncbi.nlm.nih.gov, revistas.udc.gal, estudiosgallegos.revistas.csic.es, dl.uc.pt, polired.upm.es y revistascientificas.us.es (no resuelven); core.ac.uk (403); el PDF de Dialnet 5968968 (503). Lo visto solo en el buscador lleva **[SIN VERIFICAR]** y no pasa al juego hasta comprobarse.
 
 ## Resumen
 
 - **Hay muy pocos huesos.** En Galicia la fauna sale casi solo de concheros costeros. El estudio de **Cantodorxo** (O Grove, Hierro II, ss. IV–II a. C.), leído entero por primera vez, confirma la pista de la biblia: los ovicaprinos son **casi el 60 %** de los restos domésticos, el vacuno da más carne y el cerdo es secundario. Pero la muestra es mínima: **55 restos** identificables de macromamíferos.
 - **Animales pequeños.** En los castros prerromanos del Noroeste las vacas miden de media **108,5 cm** a la cruz (101–116) y las ovejas **49,8 cm** (45–60), según la síntesis de Fernández Rodríguez (2003), vista en una tabla reproducida por otros autores. Con Roma crecen. El caballo es raro y pequeño.
-- **Usos mixtos.** Del vacuno salen carne de animales jóvenes, leche, tracción (exostosis en los huesos) y carne de adultos viejos. De las ovejas, carne de subadultos, lana y leche. Los cerdos se sacrifican sistemáticamente con **1,5–2 años**. Cada yacimiento da un perfil algo distinto: la estrategia variaba.
+- **Usos mixtos.** Del vacuno salen carne de animales jóvenes, leche, tracción (exostosis en los huesos) y carne de adultos viejos. De las ovejas, carne de subadultos, lana y leche. En Cantodorxo hay un cerdo de **1,5–2 años** (sus autores dicen que esa edad se repite en los castros, pero lo apoyan en trabajos en parte galaico-romanos); en Asturias y Burgos se sacrificaban a todas las edades. Cada yacimiento da un perfil algo distinto: la estrategia variaba.
 - **Reproducción.** No hay datos del Hierro, así que la reproducción es **reconstrucción** con agrónomos romanos (Varrón, Columela) y ganadería tradicional actual. La vaca es lenta: primer parto hacia los 3–4 años y una cría cada 1–2 años según el forraje. Ovejas y cabras crecen deprisa, y los cerdos, muchísimo.
 - **Para la simulación:** con los parámetros propuestos, un rebaño de vacas apenas crece (del 0 al 5 % al año según el forraje), mientras que ovejas, cabras y cerdos pueden dispararse si nada los frena. El freno debe venir del **forraje**, de los **sacrificios** y de las **pérdidas** (lobo, enfermedad, invierno, robo), no de un tope fijo.
-- **El rebaño de `data/economia.json`** (3 vacas, 10 ovicaprinos y 2 cerdos por casa) da para Castrolandín una carne y unos lácteos del orden de los que propone la biblia. Pero los huesos sugieren **menos ovicaprinos por vaca en el interior**.
+- **El rebaño de `data/economia.json`** (3 vacas, 10 ovicaprinos y 2 cerdos por casa) da para Castrolandín una carne y unos lácteos del orden de los que propone la biblia. Corregidos por la renovación de cada especie, los huesos apuntan a **menos ovicaprinos por vaca** que esa proporción, pero las muestras son minúsculas, el cálculo es en parte circular y **no hay ningún yacimiento de interior**: cuántas ovejas y cabras tiene cada casa es una decisión de calibración.
 
 ## Parámetros para la simulación
 
@@ -34,40 +35,40 @@ Valores de partida para los futuros archivos de `data/`. Casi todo es **[RECONST
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Alzada a la cruz (vaca adulta) | 108 cm | 101–116 cm | [CONSENSO] sobre las medidas (pocas) | Media de 108,5 cm (101,3–115,8) en los castros prerromanos, según Fernández Rodríguez (2003), en la tabla 3 de Pérez Rama et al. (2015, p. 120). Una vaca de Cantodorxo, 108,8 cm (Fernández Rodríguez et al. 1998, p. 182). |
+| Alzada a la cruz (vaca adulta) | 108 cm | 101–116 cm | [CONSENSO] sobre el dato publicado, leído de segunda mano (pocas medidas) | Media de 108,5 cm (101,3–115,8) en los castros prerromanos, según Fernández Rodríguez (2003), en la tabla 3 de Pérez Rama et al. (2015, p. 120). Una vaca de Cantodorxo, 108,8 cm (Fernández Rodríguez et al. 1998, p. 182). |
 | Peso vivo (vaca adulta) | 230 kg | 170–320 | [RECONSTRUCCIÓN] | Sin dato arqueológico. Como tope: la vaca Dexter actual, de 97–107 cm, pesa unos 325 kg de media bien alimentada (Wikipedia, «Dexter cattle», que cita la base DAD-IS de la FAO). Una vaca de monte del Hierro pesaría menos. |
 | Gestación | 285 días | 270–300 | [CONSENSO] (biología) | Unos nueve meses (Wikipedia, «Cattle»); diez meses en Varrón (II 5, 13) y en Columela (VI 24, 2). |
 | Edad al primer parto | 3,5 años | 3–4,5 | [RECONSTRUCCIÓN] | No cubrir antes de los dos años (Columela VI 21, 2; Varrón II 5, 13, que prefiere los cuatro). Unos 4 años en ganado pastoral de pocos recursos (Roderick et al. 1998). |
 | Partos por vaca y año | 0,6 | 0,45 (forraje escaso) – 0,85 (abundante) | [RECONSTRUCCIÓN] | Columela (VI 24, 4): las vacas paren cada año donde sobra el forraje y en años alternos donde escasea; las de trabajo, en años alternos. En Kenia: el 65,6 % de las hembras de cría pare cada año, con 609–649 días entre partos (Roderick et al. 1998). |
 | Crías por parto | 1 | gemelos muy raros | [SIN VERIFICAR] la tasa de gemelos | — |
 | Época de partos | marzo–mayo | febrero–junio | [RECONSTRUCCIÓN] | Columela (VI 24, 1): cubrir en julio para que nazcan en primavera (en Italia). No hay dato gallego. |
-| Destete | 8 meses | 6–12 | [RECONSTRUCCIÓN] | Varrón (II 5, 16–17): los terneros pastan con sus madres desde el equinoccio de otoño y comen salvado a los seis meses. Según la extracción, Columela (VI 24, 4) los cría con leche un año (pasaje por cotejar). |
+| Destete | 8 meses | 6–12 | [RECONSTRUCCIÓN] | Varrón (II 5, 16–17): los terneros pastan con sus madres desde el equinoccio de otoño y comen salvado a los seis meses. Columela (VI 24, 4) da a los terneros «abundance of milk for the space of a year», pero habla de las vacas de trabajo que crían en años alternos: no es una regla general de destete. |
 | Mortalidad en el primer año | 20 % | 10–30 % | [RECONSTRUCCIÓN] | 22,1 % en ganado pastoral de Kenia (Roderick et al. 1998). |
 | Mortalidad de 1 a 3 años | 6 % al año | 4–8 % | [RECONSTRUCCIÓN] | 6,7 % en novillas y 7,8 % en machos destetados (ibíd.). |
 | Mortalidad adulta natural (sin sacrificio) | 6 % al año | 4–9 % | [RECONSTRUCCIÓN] | 8,9 % en vacas de cría de Kenia (ibíd.), en un medio semiárido más duro que el atlántico. |
-| Fin de la vida reproductiva | 11 años | 10–12 | [RECONSTRUCCIÓN] | Inútiles para criar después de los diez años (Columela VI 21, 1); la mayoría paren hasta los diez (Varrón II 5, 13). |
+| Fin de la vida reproductiva | 11 años | 10–12 | [RECONSTRUCCIÓN] | Inútiles para criar después de los diez años (Columela VI 21, 2); la mayoría paren hasta los diez (Varrón II 5, 13). |
 | Edad máxima | 18 años | 15–25 | [RECONSTRUCCIÓN] | Vida natural de 25–30 años (Wikipedia, «Cattle»); casi ninguna llegaría a esa edad en una casa castreña. |
-| Toros por vaca | 1 por 15 | 1:15 – 1:35 | [RECONSTRUCCIÓN] | Columela (VI 24, 3): uno basta para quince vacas. Varrón (II 5, 12): dos por setenta. |
+| Toros por vaca | 1 por 15 | 1:15 – 1:35 | [RECONSTRUCCIÓN] | Columela (VI 24, 3): uno basta para quince vacas; los toros de menos de cuatro años o de más de doce no deben cubrir (VI 24, 1). Varrón (II 5, 12): dos por setenta. |
 | Edad de doma de los bueyes | 3–5 años | — | [RECONSTRUCCIÓN] | Columela (VI 2, 1): ni antes del tercer año ni después del quinto. |
 
 ### Oveja y cabra
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Alzada de la oveja | 50 cm | 45–60 cm | [CONSENSO] sobre las medidas (pocas) | Castros prerromanos: 49,8 cm (45,3–59,6), según Fernández Rodríguez (2003), en Pérez Rama et al. (2015, p. 120). Cantodorxo: 49,9 cm (p. 181). Santa Trega, ya romanizada: 48,2–62,3 cm (`caza-pesca-recoleccion-y-fauna.md` §7.3). |
+| Alzada de la oveja | 50 cm | 45–60 cm | [CONSENSO] sobre el dato publicado, leído de segunda mano (pocas medidas) | Castros prerromanos: 49,8 cm (45,3–59,6), según Fernández Rodríguez (2003), en Pérez Rama et al. (2015, p. 120). Cantodorxo: 49,9 cm (p. 181). Santa Trega, ya romanizada: 48,2–62,3 cm (`caza-pesca-recoleccion-y-fauna.md` §7.3). |
 | Alzada de la cabra | sin dato prerromano | 64,4 cm en un castro romanizado (un solo animal) | [CONSENSO] sobre ese dato | Tabla 3 de Pérez Rama et al. (2015, p. 120). |
 | Peso vivo de la oveja | 25 kg | 18–35 | [RECONSTRUCCIÓN] | La oveja gallega de montaña actual pesa 20–35 kg, y el carnero, 35–45 (Wikipedia en inglés, «Ovella galega», sin cita). |
 | Gestación | 150 días | 145–155 | [CONSENSO] (biología) | Varrón (II 2, 14); «about five months» (Wikipedia, «Sheep»); unos 150 días en la cabra (Wikipedia, «Goat»). Varrón (II 3, 8) dice cuatro meses para la cabra; es un error o una forma de contar. |
 | Primer parto (oveja) | 2 años | 1–3 | [RECONSTRUCCIÓN] | No antes de los dos años, mejor a los tres (Varrón II 2, 14); cubrir después del segundo año (Columela VII 3, 6). La pubertad llega a los 6–8 meses (Wikipedia, «Sheep»), pero se retrasa con mala alimentación. |
-| Primer parto (cabra) | 1,5 años | 1–2 | [RECONSTRUCCIÓN] | Pubertad entre los 3 y los 15 meses según la raza y la comida (Wikipedia, «Goat»). Columela (VII 7, 8) aconseja quitar la cría a la cabra de un año. |
+| Primer parto (cabra) | 1,5 años | 1–2 | [RECONSTRUCCIÓN] | Pubertad entre los 3 y los 15 meses según la raza y la comida (Wikipedia, «Goat»). Columela (VII 6, 8) aconseja quitar la cría a la cabra de un año. |
 | Hembras que paren al año | 85 % | 70–95 % | [RECONSTRUCCIÓN] | Sin dato. |
 | Crías por parto | oveja 1,1; cabra 1,5 | 1,0–1,3; 1,2–1,8 | [RECONSTRUCCIÓN] | Las ovejas tienen uno o dos (Wikipedia, «Sheep»); Varrón (II 2, 18) prefiere carneros hijos de madres que suelen tener gemelos, lo que sugiere que los gemelos no eran lo normal. En la cabra lo normal son gemelos (Wikipedia, «Goat») y a veces trillizos (Columela VII 6, 7). |
 | Época de partos | marzo–abril | febrero–mayo | [RECONSTRUCCIÓN] | Celo en otoño (Wikipedia, «Sheep», en ovejas asilvestradas; Columela VII 6, 6, cabras cubiertas antes de diciembre) más cinco meses de gestación. En Italia se preferían partos de otoño (Varrón II 2, 13–14), con rebaños manejados a propósito. |
 | Destete | oveja 4 meses; cabra 3 | 2–5 | [RECONSTRUCCIÓN] | Varrón (II 2, 17): los corderos maman hasta los cuatro meses. Los cabritos pasan al rebaño a los tres (II 3, 8). |
 | Mortalidad en el primer año | 25 % | 10–40 % | [RECONSTRUCCIÓN] | No hay un dato comprobado. Un conjunto de la FAO daría un 28,1 % de corderos muertos entre los 3 días y el destete; solo se ha visto en un extracto [SIN VERIFICAR]. |
 | Mortalidad adulta natural | 10 % al año | 5–15 % | [RECONSTRUCCIÓN] | Un 14,8 % anual en ovejas del mismo conjunto [SIN VERIFICAR]. Columela (VII 3, 14): el buen pastor repone cada año las bajas. |
-| Fin de la vida reproductiva | oveja 7 años; cabra 8 | 6–9 | [RECONSTRUCCIÓN] | La oveja se agota pasado el séptimo año (Columela VII 3, 6). No conviene tener cabras madres pasados los ocho (VII 7, 8). |
-| Edad máxima | oveja 11; cabra 14 | 10–18 | [CONSENSO] (biología actual) | 10–12 años la oveja (Wikipedia, «Sheep»); 15–18 la cabra (Wikipedia, «Goat»). |
+| Fin de la vida reproductiva | oveja 7 años; cabra 8 | 6–9 | [RECONSTRUCCIÓN] | La oveja se agota pasado el séptimo año (Columela VII 3, 6). No conviene tener cabras madres pasados los ocho (VII 6, 8). |
+| Edad máxima | oveja 11; cabra 14 | 10–18 | [RECONSTRUCCIÓN] (parámetro del juego; solo Wikipedia) | 10–12 años la oveja (Wikipedia, «Sheep»); 15–18 la cabra (Wikipedia, «Goat»). |
 | Machos por hembra | 1 por 20 (oveja); 1 por 15 (cabra) | 1:10 – 1:40 | [RECONSTRUCCIÓN] | Cabras: de 1:10 a 1:20 según Varrón (II 3, 10). Ovejas: no se ha encontrado cifra. |
 
 ### Cerdo, caballo y perro
@@ -77,23 +78,23 @@ Valores de partida para los futuros archivos de `data/`. Casi todo es **[RECONST
 | Peso del cerdo al sacrificio | 40 kg | 30–60 | [RECONSTRUCCIÓN] | Sin dato. La hembra de jabalí pesa unos 55 kg (`caza-pesca-recoleccion-y-fauna.md`). |
 | Gestación de la cerda | 115 días | 112–120 | [CONSENSO] (biología) | Cuatro meses (Varrón II 4, 7); 112–120 días (Wikipedia, «Pig»). |
 | Primer parto de la cerda | 1,5 años | 1–2 | [RECONSTRUCCIÓN] | No antes del año, mejor cubrirla a los veinte meses para que para a los dos años (Varrón II 4, 7); puede concebir al año (Columela VII 9, 3). |
-| Partos por cerda y año | 1 | 1–2 | [DEBATIDO] | Dos al año en la Italia romana (Varrón II 4, 14; Columela VII 9, 4). En la Europa medieval, uno al año, y dos ya en el s. XIX (Wikipedia, «Pig»). Para un castro con poco grano sobrante, uno. |
-| Lechones destetados por parto | 5 | 3–8 | [RECONSTRUCCIÓN] | No más de ocho (Columela VII 9, 13; Varrón II 4, 19). El jabalí tiene unas 4 crías (3–6) (`caza-pesca-recoleccion-y-fauna.md`). |
+| Partos por cerda y año | 1 | 1–2 | [RECONSTRUCCIÓN] (elección entre dos analogías) | Dos al año en la Italia romana (Varrón II 4, 14; Columela VII 9, 4). En la Europa medieval, uno al año, y dos ya en el s. XIX (Wikipedia, «Pig»). Para un castro con poco grano sobrante, uno. |
+| Lechones destetados por parto | 5 | 3–8 | [RECONSTRUCCIÓN] | No más de ocho (Columela VII 9, 13); según Varrón (II 4, 19), la cerda cría ocho al principio, pero los criadores le quitan la mitad. El jabalí tiene unas 4 crías (3–6) (`caza-pesca-recoleccion-y-fauna.md`). |
 | Destete del lechón | 2 meses | — | [RECONSTRUCCIÓN] | Varrón (II 4, 13). |
 | Fin de la vida reproductiva de la cerda | 6 años | 5–7 | [RECONSTRUCCIÓN] | Hasta los siete años (Varrón II 4, 7; Columela VII 9, 3). |
-| Edad de sacrificio del cerdo | 1,5–2 años | 1–3 | [CONSENSO] en Cantodorxo | En Cantodorxo, un individuo de año y medio a dos años, una edad que según los autores se repite «sistemáticamente» en los castros del Noroeste (Fernández Rodríguez et al. 1998, pp. 182–183). En La Campa Torres se sacrificaban a todas las edades, con preferencia por los juveniles (Liesau y García 2005, p. 264). |
-| Caballos por castro pequeño | 0–1 | 0–3 | [CONSENSO] (escaso) | NMI de 1 sobre 46 animales domésticos en La Campa Torres (p. 263) y de 1 en La Ulaña (p. 156); el caballo «no es muy frecuente» en la Edad del Hierro (Marín Arroyo y Cisneros Cunchillos 2008, p. 157). |
-| Alzada del caballo | 125 cm | 115–140 | [RECONSTRUCCIÓN] | «Talla reducida» en La Campa Torres (Liesau y García 2005, p. 263). El asturcón actual mide 130–147 cm (Wikipedia en castellano, «Asturcón (caballo)»). |
-| Reproducción de la yegua | primer potro a los 3–4 años; uno cada 1,5 años; gestación de 11–12 meses; cría hasta los 12 | — | [RECONSTRUCCIÓN] | Las yeguas pueden concebir a los dos años y parir a los tres, y no sirven pasados los diez (Columela VI 28, 1). Las corrientes paren cada año y las de raza, en años alternos (VI 27, 13). Gestación de doce meses (Varrón II 7, 7; Columela VI 27, 3). |
-| Perros | 1–2 por casa con ganado | — | Presencia: [CONSENSO]. Número: [RECONSTRUCCIÓN] | La Campa Torres: dos adultos y uno senil, de talla media (Liesau y García 2005, p. 264). Varrón (II 9, 16): un perro por pastor en el monte y dos por granja. Columela (VII 12, 9): el perro de pastor debe rechazar al lobo. |
+| Edad de sacrificio del cerdo | 1,5–2 años | 0,5–3 | [DEBATIDO] | [CONSENSO] solo para el dato de Cantodorxo: al menos un individuo de año y medio a dos años (Fernández Rodríguez et al. 1998, pp. 182–183). Que esa edad se repita «sistemáticamente» en los castros del Noroeste es una afirmación de los autores, apoyada en sus trabajos anteriores, en parte sobre yacimientos galaico-romanos (p. 189) [SIN VERIFICAR]. En La Campa Torres, a todas las edades con preferencia por los juveniles (Liesau y García 2005, p. 264); en La Ulaña, «desde infantiles a adultos» (Marín Arroyo y Cisneros 2008, p. 156). |
+| Caballos por castro pequeño | 0–1 | 0–3 | Escaso en la fauna: [CONSENSO]. Número por castro: [RECONSTRUCCIÓN] | NMI de 1 sobre 46 animales domésticos en La Campa Torres (p. 263) y de 1 sobre 13 en la muralla norte de La Ulaña (p. 156); el caballo «no es muy frecuente» en la Edad del Hierro (Marín Arroyo y Cisneros Cunchillos 2008, p. 157). Son partes de un vertedero, no caballos vivos. En La Ulaña es un juvenil con huellas de manipulación «para su consumo» (p. 157): también se comía. |
+| Alzada del caballo | 125 cm | 115–140 | [RECONSTRUCCIÓN] | «Talla reducida» de un solo individuo en La Campa Torres (Liesau y García 2005, p. 263). El asturcón actual mide normalmente 125–135 cm y nunca más de 147, según el estándar de la raza (Gobierno de Asturias 2012, citado en Wikipedia en inglés, «Asturcón»). |
+| Reproducción de la yegua | primer potro a los 3–4 años; uno cada 1,5 años; gestación de unos 11 meses; cría hasta los 10 | — | [RECONSTRUCCIÓN] | Las yeguas pueden concebir a los dos años y parir a los tres, y no sirven pasados los diez (Columela VI 28, 1; Varrón II 7, 1). Las corrientes paren cada año y las de raza, en años alternos (VI 27, 13). El potro nace «el décimo día del duodécimo mes» (Varrón II 7, 7) o «en el duodécimo mes» (Columela VI 27, 3): unos 11 meses. |
+| Perros | 1–2 por rebaño | — | Presencia: [CONSENSO]. Número: [RECONSTRUCCIÓN] | La Campa Torres: «presencia esporádica», dos adultos y uno senil, de talla media, con huellas del procesado de sus carcasas, así que pudieron comerse (Liesau y García 2005, p. 264). Varrón (II 9, 16): un perro por pastor como regla general, dos por granja si el rebaño pasta cerca y más en los pastos lejanos; «por casa» sería extrapolar una hacienda italiana. Columela (VII 12, 9): el perro de pastor debe rechazar al lobo. |
 
 ### Alimentación, pasto y productos
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Meses de forraje en el establo | 3 (diciembre–febrero) | 2–5 (más en altura) | [RECONSTRUCCIÓN] | Calendario del juego (`ganado_al_abrigo`, sin fuente para los meses). Cuntis está a poca altura y tiene invierno suave. |
-| Forraje de invierno | hojas y ramas (ramón), paja, tojo y brezo tiernos, bellota; heno solo si se aprueba | — | [RECONSTRUCCIÓN] (§4) | Columela (VI 3, 6): hojas de olmo, fresno y álamo; bellota en noviembre–diciembre (VI 3, 8). As Laias: bellota guardada para personas y animales (`caza-pesca-recoleccion-y-fauna.md` §4.1). |
-| Consumo relativo (vaca adulta = 1) | oveja o cabra 0,2; cerdo 0,3; caballo 0,7; ternero de menos de 6 meses 0,1; novillo de 1–2 años 0,4 | — | [RECONSTRUCCIÓN] con escala actual | Unidades de ganado mayor (UGB): oveja y cabra 0,17, cerdo 0,26, caballo 0,7 y vaca de carne 0,8 (Wikipedia, «Livestock grazing comparison»). |
+| Meses de forraje a cubierto o junto a la casa | 3 (diciembre–febrero) | 2–5 (más en altura) | [RECONSTRUCCIÓN] | Calendario del juego (`ganado_al_abrigo`, sin fuente para los meses). Cuntis está a poca altura y tiene invierno suave. |
+| Forraje de invierno | hojas y ramas (ramón), paja, tojo y brezo tiernos, bellota; heno solo si se aprueba | — | [RECONSTRUCCIÓN] (§4) | Columela (VI 3, 7): hojas de olmo, fresno y álamo; bellota en noviembre–diciembre (VI 3, 8). As Laias: bellota guardada para personas y animales (`caza-pesca-recoleccion-y-fauna.md` §4.1). |
+| Consumo relativo (vaca adulta = 1) | oveja o cabra 0,2; cerdo 0,3; caballo 0,9; ternero de menos de 6 meses 0,1; novillo de 1–2 años 0,4 | — | [RECONSTRUCCIÓN] con escala actual | Unidades de ganado mayor (UGB): oveja y cabra 0,17, cerdo 0,26, caballo 0,7 y vaca de carne 0,8 (Wikipedia, «Livestock grazing comparison»); con la vaca = 1, oveja 0,21, cerdo 0,33 y caballo unos 0,9. Otros sistemas dan a la oveja 0,08. |
 | Pasto por vaca adulta (monte y prado sin mejorar, todo el año) | 3 ha | 1,5–6 | [RECONSTRUCCIÓN] | No hay dato antiguo. Como tope, el monte gallego **mejorado** de hoy sostendría 1,4 vacas o 15 ovejas por hectárea. Es un estudio del INIA visto solo en un extracto del buscador; no se ha identificado de qué publicación sale [SIN VERIFICAR]. |
 | Pasto por oveja o cabra | 0,5 ha | 0,25–1 | [RECONSTRUCCIÓN] | Deducido con la equivalencia anterior. |
 | Leche que queda para la casa (vaca, por parto) | 200 L | 100–400 | [RECONSTRUCCIÓN] | Las estimaciones para vacas neolíticas (360–700 L al año) y para la ganadería tradicional de Nigeria (281 L al año, de los que 112 sobran tras criar al ternero) solo se han visto en extractos [SIN VERIFICAR]. |
@@ -108,23 +109,23 @@ Valores de partida para los futuros archivos de `data/`. Casi todo es **[RECONST
 |---|---|---|---|---|
 | Animales adultos muertos por el lobo | 2 % al año | 0–10 % | [RECONSTRUCCIÓN] | No hay dato antiguo. Depende de la guarda: perros, pastor y encierro de noche (§6). |
 | Crías y potros muertos por el lobo | buena parte de la mortalidad juvenil en el monte | — | [SIN VERIFICAR] | En los ponis en libertad de Galicia, el lobo sería la principal causa de muerte de los potros (Lagos y Bárcena; visto solo en extracto). |
-| Epizootia grave | 1 cada 15–30 años; mata al 20–50 % de una especie en la comarca | — | [RECONSTRUCCIÓN] | No hay dato antiguo. En 1909 García Ramos recuerda «el terrible azote de la epizootia» que mermó la riqueza ganadera gallega. En las ovejas Soay de St Kilda, sin manejo humano, la población cayó dos tercios en 12 semanas en 1989 (Wikipedia, «Soay sheep»). |
-| Invierno duro | duplica la mortalidad de crías y viejos | — | [RECONSTRUCCIÓN] | En las ovejas Soay, la supervivencia de machos y corderos depende del tiempo del invierno (Coulson et al. 2001, citados en Wikipedia, «Soay sheep»). |
+| Epizootia grave | 1 cada 15–30 años; mata al 20–50 % de una especie en la comarca | — | [RECONSTRUCCIÓN] | No hay dato antiguo. En 1909 García Ramos recuerda «el terrible azote de la epizootia» que mermó la riqueza ganadera gallega. |
+| Invierno duro | duplica la mortalidad de crías y viejos | — | [RECONSTRUCCIÓN] | En las ovejas Soay, la supervivencia de machos y corderos depende del tiempo del invierno (Coulson et al. 2001, citados en Wikipedia, «Soay sheep»). En St Kilda, sin manejo humano, la población cayó dos tercios en unas 12 semanas del invierno de 1989, por hambre y parásitos al haber demasiados animales, no por una epizootia (Gulland 1992, citado ibíd.). |
 
 ### Rebaño por unidad doméstica
 
-| Especie | `data/economia.json` | Propuesta para el interior (Castrolandín) | Propuesta para la costa | Certeza | Motivo (§7) |
+| Especie | `data/economia.json` | Propuesta para Castrolandín | Para un castro costero (sin base zonal propia) | Certeza | Motivo (§7) |
 |---|---|---|---|---|---|
 | Vacuno | 3 | 3 (2–5), con 1–2 vacas de cría | 2–3 | [RECONSTRUCCIÓN] | Coherente con la carne y la leche de la biblia. Para la Galicia del s. XVIII hay unas pocas cabezas por explotación según la provincia, pero los extractos se contradicen [SIN VERIFICAR] (§7). |
-| Oveja y cabra | 10 | 6 (4–10) | 10 (8–14) | [RECONSTRUCCIÓN] | Las proporciones de huesos, corregidas por la renovación de cada especie, dan menos ovicaprinos por vaca que 10:3 en Asturias; en los concheros gallegos dominan. |
+| Oveja y cabra | 10 | 6–10 | 6–10 | [RECONSTRUCCIÓN] sin base zonal | Corregidos por la renovación de cada especie, los huesos de La Campa Torres y de Cantodorxo (los dos costeros) dan unos 0,8–1,7 ovicaprinos por vaca, menos que el 10:3 actual; pero el cálculo usa tasas de este mismo documento y muestras minúsculas, y no hay ningún yacimiento de interior. Es una decisión de calibración. |
 | Cerdo (en invierno, tras la matanza) | 2 | 1–2 (una cerda y su cría) | 1–2 | [RECONSTRUCCIÓN] | Limitado por la bellota y los desperdicios, no por la cría. |
-| Caballo | — | 0–1 por castro | 0–1 | [CONSENSO] (escaso) | §1. |
-| Perro | — | 1–2 | 1–2 | [RECONSTRUCCIÓN] | §6. |
+| Caballo | — | 0–1 por castro | 0–1 | [RECONSTRUCCIÓN] (escaso en la fauna: [CONSENSO]) | §1. |
+| Perro | — | 1–2 por rebaño | 1–2 por rebaño | [RECONSTRUCCIÓN] | §6. |
 
 ## 1. Especies, tamaño y peso
 
 - **[CONSENSO]** Las especies del castro son las de `data/ganado.json`: vacuno, oveja, cabra, cerdo y caballo, más el **perro**, que no está en los datos. La gallina solo aparece en época romanizada (`caza-pesca-recoleccion-y-fauna.md` §7.2).
-- **[CONSENSO] sobre el dato; muestra pequeña.** Fernández Rodríguez (2003) reunió las alzadas a la cruz de los castros del Noroeste. Su tabla la reproducen Pérez Rama et al. (2015, p. 120, tabla 3) (*leída*; el libro original no):
+- **[CONSENSO] sobre el dato publicado, leído de segunda mano; muestra pequeña y de tamaño desconocido** (probablemente incluye Cantodorxo, del mismo autor, así que los dos datos no son independientes). Fernández Rodríguez (2003) reunió las alzadas a la cruz de los castros del Noroeste. Su tabla la reproducen Pérez Rama et al. (2015, p. 120, tabla 3) (*leída*; el libro original no):
 
   | Especie | Castreño prerromano | Castreño romano | Romano |
   |---|---|---|---|
@@ -139,9 +140,9 @@ Valores de partida para los futuros archivos de `data/`. Casi todo es **[RECONST
 - **[RECONSTRUCCIÓN] Peso vivo.** No hay pesos antiguos. Se proponen 230 kg para la vaca (tope: Dexter, unos 325 kg con 97–107 cm) y 25 kg para la oveja (oveja gallega de montaña, 20–35 kg). Son analogías con razas actuales mejor alimentadas, así que el peso real sería igual o menor.
 - **[RECONSTRUCCIÓN] Razas actuales como referencia visual, no como descendientes.**
   - La vaca **Cachena** mide 100–130 cm a la cruz las hembras y 105–135 los machos (Xunta de Galicia 2000, citada por Pérez Rama et al. 2015, p. 121). Es una raza de montaña, en régimen extensivo o semiextensivo, con alzadas «próximas» a las prerromanas (ibíd.).
-  - La **oveja gallega** de montaña (ver arriba) y el **asturcón** (130–147 cm).
+  - La **oveja gallega** de montaña (ver arriba) y el **asturcón** (normalmente 125–135 cm y nunca más de 147, según el estándar de la raza).
   - No hay pruebas de continuidad genética directa con el Hierro.
-- **[CONSENSO] Caballo:** escaso y pequeño (ver la tabla). **[SIN VERIFICAR]** Plinio describiría caballos galaicos y ástures de paso de andadura (`economia-dieta-y-calendario.md` §2.1); sigue sin cotejar.
+- **[CONSENSO] Caballo:** escaso entre los huesos; que fuera pequeño sale de un solo individuo de La Campa Torres. En La Ulaña se comía (un juvenil con marcas de consumo, p. 157). **[SIN VERIFICAR]** Plinio describiría caballos galaicos y ástures de paso de andadura (probablemente *Historia natural* VIII 166; `economia-dieta-y-calendario.md` §2.1); sigue sin cotejar.
 
 ## 2. Composición del rebaño y edades de sacrificio
 
@@ -169,7 +170,8 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 - **[CONSENSO] Edades de sacrificio** (pp. 181–183):
   - **ovicaprinos:** un recental de menos de dos meses, uno de entre 12–16 meses y tres años, y otro adulto de más de 3–3,5 años; las dos ovejas identificadas tenían más de tres años;
   - **vacuno:** dos adultos, uno de menos de tres años y medio y otro mayor;
-  - **cerdo:** uno de año y medio a dos años.
+  - **cerdo:** «al menos un ejemplar» de año y medio a dos años. Que esa edad se repita «sistemáticamente» en los castros del Noroeste lo dicen los autores remitiendo a sus trabajos anteriores (Rodríguez López et al. 1993; Dopazo et al. 1996, sobre yacimientos galaico-romanos) [SIN VERIFICAR];
+  - el texto da «al menos dos» vacunos y «al menos un» cerdo (pp. 181–182), menos que la suma de los NMI de los dos sondeos de la tabla I.
 - **[CONSENSO] Otros datos:**
   - hay marcas de despiece en oveja y vacuno (pp. 181–182);
   - el **zorro** solo está representado por una pata y la cola, y los autores lo leen como restos de una **piel**, no de consumo (p. 183).
@@ -200,7 +202,7 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 
 ## 3. Reproducción y ciclo de vida
 
-- **[CONSENSO]** Ningún estudio del Noroeste da tasas de reproducción. Todo lo de este apartado es **[RECONSTRUCCIÓN]** con tres tipos de analogía, de mejor a peor ajuste:
+- No hemos encontrado ningún estudio del Noroeste con tasas de reproducción. Todo lo de este apartado es **[RECONSTRUCCIÓN]** con tres tipos de analogía, de mejor a peor ajuste:
   1. la biología de las especies;
   2. los agrónomos romanos (Varrón y Columela): manejo premoderno, pero de haciendas comerciales italianas con razas seleccionadas;
   3. la ganadería tradicional actual de pocos recursos (Kenia), más dura que la atlántica.
@@ -212,16 +214,16 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
   - cubrición en primavera y potros al año siguiente para el caballo.
 
   La vaca y la cerda pueden criar todo el año. Columela fija la cubrición de las vacas en julio para que los terneros nazcan en primavera (VI 24, 1) y la primera de las cerdas en febrero (VII 9, 3). En el juego, nacimientos concentrados en primavera, con algunos fuera de temporada en vacas y cerdas.
-- **[RECONSTRUCCIÓN] Gestión de la reproducción.** La revisión anual de Columela es el modelo de la decisión de otoño: cada año se apartan las vacas viejas y las estériles, y las estériles pueden domarse para el arado (VI 22, 1; Varrón II 5, 17). El calendario del juego ya tiene esa decisión (`seleccion_invernada`, octubre, sin fuente para el mes).
-- **[RECONSTRUCCIÓN] Machos y castración.** Con 1 toro por cada 15 vacas (Columela VI 24, 3), un castro de 8–12 casas necesita **uno o dos toros**; el toro sería un bien compartido o prestado entre casas o castros. La castración de terneros (Varrón II 5, 17: no antes de los dos años) da bueyes. En La Campa Torres hay un posible castrado (p. 263).
-- **[RECONSTRUCCIÓN] Cerdos.** Los agrónomos romanos dan dos partos al año, y la Europa medieval uno [DEBATIDO]. Con uno al año y unos 5 lechones destetados, una sola cerda puede dar 4–5 cerdos de matanza al año. El límite real es la comida.
+- **[RECONSTRUCCIÓN] Gestión de la reproducción.** La revisión anual de Columela es el modelo de la decisión de otoño: cada año se apartan las vacas viejas y las estériles, y las estériles pueden domarse para el arado (VI 22, 1). El calendario del juego ya tiene esa decisión (`seleccion_invernada`, octubre, sin fuente para el mes).
+- **[RECONSTRUCCIÓN] Machos y castración.** Con 1 toro por cada 15 vacas (Columela VI 24, 3), un castro de 8–12 casas necesita **uno o dos toros**; el toro sería un bien compartido o prestado entre casas o castros. La castración de novillos (Varrón II 5, 17: no antes de los dos años) da bueyes. En La Campa Torres hay un posible castrado (p. 263).
+- **[RECONSTRUCCIÓN] Cerdos.** Los agrónomos romanos dan dos partos al año, y la Europa medieval uno: es elegir entre dos analogías. Con uno al año y unos 5 lechones destetados, una sola cerda puede dar 4–5 cerdos de matanza al año. El límite real es la comida.
 
 ## 4. Alimentación, pasto y alojamiento
 
-- **[CONSENSO] Pastoreo extensivo en el monte (época posterior).** En Cova da Tara (O Courel, Lugo), hacia el 1500 BP (época sueva), dos vacas pequeñas, de talla similar a la del vacuno prerromano, entraron vivas en la cueva. Su desgaste dental y los isótopos indican una dieta poco abrasiva, probablemente de arbustos. Los autores lo leen como ganado que «deambulaba libremente» en un pastoreo extensivo (Pérez Rama et al. 2015, resumen y pp. 120–123). **[RECONSTRUCCIÓN]** Es la mejor analogía local, aunque tardía, para el vacuno del monte.
+- **Pastoreo extensivo en el monte (época posterior; un yacimiento y dos animales).** En Cova da Tara (O Courel, Lugo), hacia el 1500 BP (época sueva), dos vacas pequeñas, de talla similar a la del vacuno prerromano, entraron vivas en la cueva. Su desgaste dental y los isótopos indican una dieta poco abrasiva, probablemente de arbustos. Los autores lo leen como ganado que «deambulaba libremente» en un pastoreo extensivo (Pérez Rama et al. 2015, resumen y pp. 120–123): [CONSENSO] sobre los datos; la lectura es la de los autores. **[RECONSTRUCCIÓN]** Es la mejor analogía local, aunque tardía, para el vacuno del monte.
 - **[CONSENSO] para la época actual; [RECONSTRUCCIÓN] para el Hierro.** El ganado vacuno y equino rústico vive «en régimen de libertad» en los brezales de montaña. El fuego rejuvenece el matorral y da rebrotes tiernos para el pasto directo (Izco et al. 2006, pp. 17–18). La quema del monte en el Hierro está en `../paleoambiente.md` §2.
 - **[RECONSTRUCCIÓN] Forraje de invierno.** No hay pruebas directas en el Noroeste:
-  - **ramón** (hojas y ramas) de roble y fresno. Columela (VI 3, 6) pone primero las hojas de olmo, luego las de fresno y luego las de álamo;
+  - **ramón** (hojas y ramas) de roble y fresno. Columela (VI 3, 7) pone primero las hojas de olmo, luego las de fresno y luego las de álamo;
   - **paja** de cereal;
   - **tojo y brezo** tiernos;
   - **bellota**, para cerdos y también para bueyes: Columela (VI 3, 8) da a los bueyes en noviembre y diciembre todo el pienso que quieran, con un modio de bellota por cabeza como cantidad típica;
@@ -229,14 +231,15 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 - **[RECONSTRUCCIÓN] Raciones.** Columela (VI 3, 3–8) da a un buey de trabajo unas 40 libras romanas de heno al día en marzo y abril; la equivalencia (unos 13 kg) está [SIN VERIFICAR]. Una vaca castreña de 230 kg comería bastante menos. Para equilibrar, mejor partir de la tabla de consumo relativo (vaca = 1, oveja 0,2…) y calibrar la cantidad absoluta con el pasto disponible.
 - **[RECONSTRUCCIÓN] Pasto.** Unas 3 ha de monte, prado y rastrojo por vaca adulta (1,5–6) y 0,5 ha por oveja. Sin dato antiguo. Con 8 casas y el rebaño de `data/economia.json` (24 vacas, 80 ovicaprinos y 16 cerdos, que equivalen a unas 45 vacas):
   - harían falta unas **130 ha** (70–270) de pasto, monte y rastrojo, es decir, un radio de 650 m alrededor del castro (de 470 a 930 m);
-  - es mucho más que las tierras de labor: unas 16 ha sembradas para 40 personas, con 0,4 ha por persona (`economia-dieta-y-calendario.md`).
+  - es mucho más que las tierras de labor: unas 16 ha sembradas para 40 personas, con 0,4 ha por persona, o 28–40 ha de labor contando el barbecho (`economia-dieta-y-calendario.md`; nota de `data/economia.json`).
 
   El monte es el gran espacio del rebaño, y el mapa del juego debe tenerlo.
-- **[CONSENSO] para la arquitectura de la fase final del sur.** Las unidades familiares agrupan vivienda, cocina, almacén y establo alrededor de un patio (`arquitectura-y-yacimientos.md`; el detalle por yacimiento está [SIN VERIFICAR]).
+- **[CONSENSO] para los recintos con patio de la fase final del sur** (ss. II a. C. – I d. C., no el 300 a. C.), que agrupan varias construcciones de una unidad familiar (`arquitectura-y-yacimientos.md`; el detalle por yacimiento está [SIN VERIFICAR]). **[RECONSTRUCCIÓN]** Que una de ellas fuera un establo es una interpretación.
 - **[RECONSTRUCCIÓN] Alojamiento en un castro del Hierro II.** No hemos encontrado establos identificados con seguridad. Se propone:
   - de noche, el ganado se encierra en el recinto o en cercados junto a él, por el lobo y el robo;
   - en invierno, cuadras o cobertizos con cama de matorral, que da estiércol para los campos. Esa práctica está documentada en la Galicia moderna, con orines y excrementos de vacas, cerdos o caballos (Izco et al. 2006, p. 19; `economia-dieta-y-calendario.md`, `arado_y_abonado`);
-  - de primavera a otoño, en el monte y en los rastrojos.
+  - de primavera a otoño, en el monte y en los rastrojos;
+  - **[RECONSTRUCCIÓN] por analogía moderna, sin cuadra:** el «esterco frío», matorral echado en los caminos por donde pasa el ganado, que se pudre con sus excrementos (Izco et al. 2006, p. 19). Encaja con un castro sin establos seguros.
 
   Las estructuras fuera de los castros se revisan en Parcero-Oubiña, Nión-Álvarez y González-Álvarez (2025, *Spal*), que no se ha podido abrir [SIN VERIFICAR].
 - **[RECONSTRUCCIÓN] Sin trashumancia.** Se mantiene lo de `economia-dieta-y-calendario.md` §2.1: movimientos cortos al monte y ninguna trashumancia larga probada. Cuntis está a poca altura, así que basta con subir al monte cercano.
@@ -278,7 +281,7 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 - **[RECONSTRUCCIÓN]** De dónde sale la carne:
   - machos jóvenes y terneros sobrantes;
   - vacas viejas o estériles tras la revisión de otoño;
-  - cerdos de 1,5–2 años;
+  - cerdos, a menudo jóvenes (uno de 1,5–2 años en Cantodorxo; de todas las edades en Asturias y Burgos);
   - corderos y cabritos sobrantes;
   - animales muertos por accidente o enfermedad, con riesgo para la salud.
 - **[RECONSTRUCCIÓN]** Con partos en primavera, un cerdo sacrificado a los 18 meses muere en el **otoño** del año siguiente, después de engordar con bellota. Encaja con la matanza a la entrada del frío del calendario (`matanza`, noviembre, [SIN VERIFICAR] en la biblia).
@@ -289,7 +292,7 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 - **[RECONSTRUCCIÓN] Zoonosis.** La brucelosis y la tuberculosis bovina enlazan el ganado con la salud de las personas (`salud-medicina-y-curacion.md` §1.2; solo hay casos de la Antigüedad tardía).
 - **[RECONSTRUCCIÓN] Epizootias.** Son raras y graves, y se extienden por la comarca con los contactos: intercambio, préstamo del toro, robo. Es la misma lógica que la ronda 5 propone para las epidemias humanas (`docs/decisiones/pendientes.md`, ronda 5, pregunta 4).
   - No hay ningún dato antiguo de frecuencia. El dato gallego más cercano es el «terrible azote de la epizootia» de García Ramos (1909).
-  - Las ovejas Soay muestran que una población sin control puede perder dos tercios en unas 12 semanas de invierno (Wikipedia, «Soay sheep»). Es un caso extremo, sin pastores ni forraje.
+  - La caída de las ovejas Soay de St Kilda en 1989 no fue una epizootia, sino hambre y parásitos al haber demasiados animales (Gulland 1992, citado en Wikipedia, «Soay sheep»): vale para el invierno duro, no aquí.
 - **[RECONSTRUCCIÓN] Lobo** (ver `caza-pesca-recoleccion-y-fauna.md` §6):
   - ataca sobre todo a crías, potros y animales sueltos en el monte, más en invierno;
   - los perros (Columela VII 12, 9; Varrón II 9, 16), el pastor y el encierro nocturno reducen las pérdidas.
@@ -297,7 +300,7 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 - **[RECONSTRUCCIÓN] Zorro:** amenaza a corderos y cabritos. En Cantodorxo se cazaba o se aprovechaba su piel (p. 183).
 - **[RECONSTRUCCIÓN] sobre fuentes; ver `guerra-creencias-y-comercio.md`. Robo de ganado.**
   - El ganado, y sobre todo el vacuno, es la riqueza que se mueve. Las incursiones lo buscan, de noche y en el monte.
-  - Robar vacas es difícil, porque son lentas y dejan rastro; robar ovejas, más fácil.
+  - Qué se roba con más facilidad es una hipótesis sin fuente: las vacas dejan rastro, pero caminan más deprisa y más lejos que las ovejas.
   - Los animales robados siguen vivos y se pueden reconocer, recuperar o devolver en un pacto. Es una buena fuente de conflictos con causa trazable (hito H1.6).
 - **[RECONSTRUCCIÓN] por analogía moderna. Préstamo y aparcería.** En la Galicia de 1909 el ganado se daba «á media ganancia»: un dueño confiaba sus animales a otra familia, que los mantenía, y las ganancias se repartían «á partes iguales». Había también seguros mutuos de ganado (García Ramos 1909, extractos). No hay pruebas para el Hierro, pero sugiere una mecánica de alianzas: prestar vacas, toros o bueyes a parientes y aliados.
 
@@ -311,20 +314,20 @@ Las proporciones de La Campa Torres, Cellagú, Santa Trega y La Ulaña ya están
 
   Si se corrigen así los NMI:
   - **La Campa Torres** (20 ovicaprinos, 15 vacunos y 7 cerdos; Liesau y García 2005, p. 263) daría un rebaño vivo de **0,8 ovicaprinos y 0,13 cerdos por vaca**;
-  - **Cantodorxo** (unos 5–6 ovicaprinos, 3 vacunos y 2 cerdos) daría **1 ovicaprino y 0,2 cerdos por vaca**.
+  - **Cantodorxo** (unos 5–6 ovicaprinos, 3 vacunos y 2 cerdos sumando los NMI de los dos sondeos; el texto dice «al menos dos» vacunos y «al menos un» cerdo) daría **1,1–1,7 ovicaprinos y unos 0,15–0,2 cerdos por vaca**.
 
-  Las proporciones de `data/economia.json` son 3,3 ovicaprinos y 0,67 cerdos por vaca. Las muestras son minúsculas y el cálculo es tosco, pero apunta a **menos ovicaprinos y cerdos por vaca** que los datos actuales, al menos en Asturias. En los concheros gallegos los ovicaprinos dominan los restos, y eso apoya un reparto distinto en la costa.
+  Las proporciones de `data/economia.json` son 3,3 ovicaprinos y 0,67 cerdos por vaca. Las muestras son minúsculas y el cálculo es tosco y en parte circular (usa las tasas de este mismo documento), pero apunta a **menos ovicaprinos y cerdos por vaca** que los datos actuales. Los dos yacimientos son costeros, así que **no hay base para distinguir costa e interior**. Para la costa, los autores de Cantodorxo dicen que el dominio de los ovicaprinos es «norma habitual» en los castros del Noroeste (p. 180, que remite a Rodríguez López y Fernández Rodríguez 1996).
 - **[SIN VERIFICAR] Una analogía gallega muy posterior.** P. Saavedra estudia el vacuno por explotación en las provincias gallegas con el Catastro de Ensenada (1749–1753), y advierte que el catastro oculta mucho ganado. Solo se ha visto en extractos del buscador, y se contradicen:
   - uno da de 1,7 a 5,4 cabezas por explotación;
   - otro, con la tabla mal leída, unas 13 en Santiago, 8 en Ourense y 6 en Lugo.
 
   El PDF está en un host bloqueado. Es otra economía (maíz, mercados, aparcería), pero apunta a que una casa campesina gallega tenía **pocas vacas**, del orden del 3 actual o algo más. Hay que leer la tabla antes de usarla.
-- **[RECONSTRUCCIÓN] Comprobación con la dieta de la biblia.** Castrolandín con 8 casas, unas 40 personas y el rebaño de `data/economia.json`:
+- **[RECONSTRUCCIÓN] Comprobación con la dieta de la biblia.** Castrolandín con 8 casas, unas 40 personas (si el castro existía; no hay nada documentado para el 300 a. C., `../castros/castrolandin.md`) y el rebaño de `data/economia.json`:
   - **Rebaño:** 24 vacunos, con unas 11 vacas de cría; 80 ovicaprinos, con unas 45 hembras; y 16 cerdos.
   - **Carne:** 4–5 vacunos al año, unos 20 ovicaprinos y los cerdos que permita la bellota dan **unos 900–1100 kg de carne**. Con 1500–2500 kcal/kg [SIN VERIFICAR: valor de tabla no cotejado] es el **5–7 % de la energía**. La biblia propone un 6 % (3–12 %) (`caza-pesca-recoleccion-y-fauna.md`, tabla de la dieta).
   - **Leche:** unas 6–7 lactaciones de vaca de 200 L y unas 38 de oveja o cabra de 30 L dan unos 2500 L. Con unas 600–700 kcal/L [SIN VERIFICAR] es el **5–6 % de la energía**. La biblia propone un 9 % (5–15 %).
 
-  El rebaño actual **cuadra en orden de magnitud** con la dieta de la biblia. Si se reducen los ovicaprinos en el interior, habría que compensar con algo más de leche de vaca o aceptar menos lácteos.
+  El rebaño actual **cuadra en orden de magnitud** con la dieta de la biblia. Si se reducen los ovicaprinos, habría que compensar con algo más de leche de vaca o aceptar menos lácteos.
 - **[RECONSTRUCCIÓN] El tamaño cambia con el año.** El rebaño crece en primavera con los partos y baja en otoño con la revisión y la matanza. Conviene definir las cifras de los datos como **cabezas en invierno, después de la matanza**.
 - **[RECONSTRUCCIÓN] Escala de trabajo.** Varrón calcula un pastor por cada 80–100 ovejas (II 10, 11; II 2, 20), y Columela no quiere más de cien cabras por recinto (VII 6, 5). Un castro de 8–12 casas tiene un solo rebaño de ovicaprinos pequeño: lo guardan **uno o dos pastores**, niños o jóvenes por turnos (`economia-dieta-y-calendario.md` §8), con perro. Que hubiera turnos comunales está [SIN VERIFICAR] para el Hierro.
 
@@ -362,8 +365,8 @@ Sirve para saber qué frena a cada especie en la simulación.
    - riqueza y política: dote, préstamo, regalo, compensación y botín;
    - conflictos: robo y daños en los sembrados;
    - salud: zoonosis y carne de animales enfermos.
-4. **El monte es imprescindible:** unas 130 ha de pasto y monte para un castro de 8 casas, frente a unas 16 de labor. El mapa y la propiedad del monte (comunal o no) importan.
-5. **Diferencias entre la costa y el interior**, entre una casa y otra y según la estrategia (carne, leche o trabajo) que elija cada una. El códice explica que en Galicia apenas quedan huesos y que los datos vienen de concheros y de Asturias.
+4. **El monte es imprescindible:** unas 130 ha de pasto y monte para un castro de 8 casas, frente a unas 16 sembradas (28–40 de labor con el barbecho). El mapa y la propiedad del monte (comunal o no) importan.
+5. **Diferencias entre una casa y otra** y según la estrategia (carne, leche o trabajo) que elija cada una; entre la costa y el interior no hay datos de fauna que las sostengan. El códice explica que en Galicia apenas quedan huesos y que los datos vienen de concheros y de Asturias.
 6. **Posibles ajustes del calendario** (son de diseño y van a consulta):
    - adelantar `partos_ovicaprinos` de febrero a **marzo–abril**, que encaja mejor con un celo de otoño y cinco meses de gestación;
    - añadir los partos del vacuno (marzo–mayo) y los potros (primavera);
@@ -417,6 +420,7 @@ Relacionada con la pregunta 5 de la ronda 5 (violencia y conflictos).
   - Fernández Rodríguez, C. (2003), *Ganadería, caza y animales de compañía en la Galicia romana*, *Brigantium* 15: tablas completas de alzadas y edades de los castros (aquí solo se ha visto la tabla resumen de Pérez Rama et al. 2015);
   - Fernández Rodríguez (1996), *Férvedes* 3: 201–216 (Dialnet 6171478 no tiene el texto completo);
   - Rodríguez López, Fernández Rodríguez y Ramil Rego (1993), *Trabalhos de Antropologia e Etnologia* XXXIII: 285–306;
+  - Rodríguez López, C.; Fernández Rodríguez, C. (1996), en *Biogeografía pleistocena-holocena de la Península Ibérica*, pp. 363–375: la fuente que da Cantodorxo para el dominio de los ovicaprinos en los castros costeros (p. 180);
   - Dopazo, Fernández Rodríguez y Ramil Rego (1996), «Arqueometría aplicada a yacimientos galaico-romanos del NW peninsular», en *Biogeografía pleistocena y holocena de la Península Ibérica*, pp. 317–332 (citado en Cantodorxo, p. 189).
 - **Tasas de reproducción y mortalidad premodernas en Europa atlántica.** No hemos podido leer ninguna fuente directa. Por abrir (hosts bloqueados):
   - lamb mortality de la FAO: https://www.fao.org/4/x5522e/x5522e05.htm;
@@ -430,8 +434,8 @@ Relacionada con la pregunta 5 de la ronda 5 (violencia y conflictos).
 - **Establos y cercados.** Parcero-Oubiña, Nión-Álvarez y González-Álvarez (2025, *Spal*): https://revistascientificas.us.es/index.php/spal/article/download/27273/24273/140841.
 - **Leche.** Análisis de residuos en cerámica de castros: no hemos encontrado ninguno publicado.
 - **Heno.** Pruebas de prados de siega y de guadañas o hoces de hierba prerromanas en el Noroeste.
-- **Plinio y los caballos galaicos** (*thieldones*, *asturcones*): sigue sin cotejar.
-- **Pasajes de Columela.** Cotejar en el texto de Loeb los pasajes leídos por extracción, sobre todo VI 24, 1 (edades de cría) y VI 24, 4 (lactancia de un año), cuya lectura no es del todo segura.
+- **Plinio y los caballos galaicos** (*thieldones*, *asturcones*; probablemente *Historia natural* VIII 166): sigue sin cotejar.
+- **Pasajes de Columela y Varrón:** comprobados por el revisor histórico el 12-12-2026 en LacusCurtius y en el OCR de Loeb; se corrigieron cuatro números de pasaje (VI 3, 7; VI 21, 2; VII 6, 8 y la atribución de II 5, 17).
 - **Equivalencias y energía.** Comprobar la libra romana, la energía de la leche y de la carne (FoodData Central o BEDCA) y la tasa de gemelos del vacuno.
 
 ## Avisos para otros documentos
@@ -441,6 +445,9 @@ Los aplica quien mantenga cada documento.
 - `caza-pesca-recoleccion-y-fauna.md` §3 y §7.1, y «Fuentes»: el estudio de **Cantodorxo** ya se ha leído. El orden de autores del artículo es **Fernández Rodríguez, Rodríguez López, Ferré y Rey** (p. 177), no el de Dialnet. Los «casi el 60 %» de ovicaprinos y los mamíferos en torno al 2 % y los peces al 1 % quedan **comprobados** (pp. 179–180), con fecha de fase II o «castreño pleno», ss. IV–II a. C. (p. 178).
 - `economia-dieta-y-calendario.md` §2.1: la pista de Cantodorxo pasa de [SIN VERIFICAR] a **[CONSENSO] para ese yacimiento** (muestra pequeña).
 - `caza-pesca-recoleccion-y-fauna.md` §7.3: la alzada del vacuno prerromano del Noroeste ya tiene dato. Son 108,5 cm de media (101,3–115,8), según Fernández Rodríguez (2003), a través de Pérez Rama et al. (2015, p. 120), y 108,8 cm en Cantodorxo. La propuesta de 105–115 cm se confirma.
+- `data/ganado.json`: entre los usos del caballo falta la **carne** (La Ulaña, p. 157; `caza-pesca-recoleccion-y-fauna.md` §7.2).
+- `arquitectura-y-yacimientos.md` (fase final del sur): el «establo» de los recintos con patio ya va como interpretación ([RECONSTRUCCIÓN]); corregido el 12-12-2026.
+- `data/calendario.json`, `ganado_al_abrigo`: su nombre dice «heno cortado con hoz», pero el heno prerromano está [SIN VERIFICAR] aquí; si se corta hierba es una decisión de diseño pendiente.
 - `data/ganado.json`: añadir el **perro** (presencia [CONSENSO] en La Campa Torres y Cellagú). Las fuentes de la ficha pueden pasar de `fernandez_rodriguez_1996` (no leído) a las comprobadas: Liesau y García (2005), Fernández Rodríguez et al. (1998) y Pérez Rama et al. (2015).
 
 ## Fuentes
@@ -448,7 +455,7 @@ Los aplica quien mantenga cada documento.
 ### Autores clásicos (analogía premoderna, Italia romana)
 
 - Varrón, *Res rusticae* II (Loeb, 1934), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Varro/de_Re_Rustica/2*.html. Pasajes usados: II 2, 13–20; II 3, 4–10; II 4, 7–22; II 5, 12–18; II 7, 1–12; II 9, 16; II 10, 11; II 11 (leche, queso, esquileo y arrancado). Consultado por extracción automática del texto.
-- Columela, *De re rustica* V–IX, vol. II de Loeb (E. S. Forster y E. H. Heffner), OCR en archive.org: https://archive.org/details/onagriculturewit02coluuoft. Pasajes usados: VI 2, 1; VI 3, 2–8; VI 21, 1–2; VI 22, 1–2; VI 23, 1; VI 24, 1–4; VI 25, 1; VI 27, 3–13; VI 28, 1; VII 2, 11; VII 3, 6–17; VII 6, 3–7; VII 7, 7–8; VII 8, 1–5; VII 9, 2–13; VII 12, 3–12. Consultado por extracción automática del texto; los números de pasaje son los que da la extracción.
+- Columela, *De re rustica* V–IX, vol. II de Loeb (E. S. Forster y E. H. Heffner), OCR en archive.org: https://archive.org/details/onagriculturewit02coluuoft. Pasajes usados: VI 2, 1; VI 3, 2–8; VI 21, 2; VI 22, 1–2; VI 23, 1; VI 24, 1–4; VI 25, 1; VI 27, 3–13; VI 28, 1; VII 2, 11; VII 3, 6–17; VII 6, 3–8; VII 8, 1–5; VII 9, 2–13; VII 12, 3–12. Consultado por extracción automática del texto; los números de pasaje son los que da la extracción.
 - Estrabón III 3, 7 (manteca, macho cabrío y sacrificios): ver `economia-dieta-y-calendario.md`.
 
 ### Leídas en texto completo (páginas comprobadas)
