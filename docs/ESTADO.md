@@ -3,22 +3,17 @@
 _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-12
 
-## Resumen de la última sesión (11-12, noche)
+## Resumen de la última sesión (12-12)
 
-- **Caza y pesca:** documento corregido tras la revisión histórica (modelo de poblaciones, cupos sostenibles, pesca recalculada). Sus cinco preguntas urgentes forman la **ronda 6** de `decisiones/pendientes.md`; las otras siete quedan anotadas.
-- **Ficha de Alto do Castro** (`historia/castros/alto-do-castro.md`), con las memorias de excavación leídas enteras: tres fases fechadas (ss. V–I a. C.); hacia el 300 a. C. está en su fase más activa, con metalurgia. Sus excavadores ven Castrolandín como su continuación.
-- **Castrolandín:** medidas y coordenadas de 2002, a 0,8 km de Alto do Castro, e inventario de 14 castros de Cuntis con distancias (para los vecinos).
-- **Datos de yacimientos** (`data/yacimientos.json`, cargador `load_sites`): 13 castros de Cuntis con coordenadas, altitud, croa y fases fechadas con su certeza. Página con su mapa y su cronología: `docs/informes/yacimientos.html` (`tools/informe_yacimientos.py`).
-- **Informe:** mide cuánto tarda cada partida (hoy, 100 años de castro en unas 20 milésimas; el objetivo de H1.7 es menos de 60 s).
-- **Parentesco** (`kinship.hpp`): corregido un fallo que permitía parejas abuelo–nieta. Dos preguntas nuevas en «Para rondas siguientes»: qué otros parientes pueden emparejarse y la diferencia de edad en las parejas.
-- **Nombres:** 24 de hombre y 22 de mujer (antes 7 y 5), comprobados en el diccionario de Albertos Firmat; la base de Heidelberg sigue bloqueada para descargas automáticas.
-- Antes (11-12, tarde): situación de partida (`create_founding`), regla «solo adultos» (ADR 0011), alimentos silvestres y legumbres.
+- **El tiempo de cada año y las cosechas** (`historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`), revisado y corregido: análogos de la Galicia moderna (rogativas de Santiago, diezmos), sensibilidad de cada cultivo y un generador de años normales y lluviosos con siete sucesos. Calibrado con 2 millones de años simulados: 1 año de escasez de cada 6 y 1 mala cosecha grave de cada 16. Cinco preguntas en «Para rondas siguientes» de `decisiones/pendientes.md`.
+- **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`), revisado y corregido: Cantodorxo leído entero, reproducción con Varrón y Columela, rebaño por casa y modelo de crecimiento de cada especie (vacas 0–5 % al año según el forraje; ovejas, cabras y cerdos se disparan sin freno). La revisión quitó tres conclusiones sin base (edad fija de sacrificio de los cerdos, menos ovejas en el interior, caballo pequeño como hecho). Cinco preguntas en «Para rondas siguientes».
+- Antes (11-12, noche): caza y pesca (ronda 6), ficha de Alto do Castro, datos y página de yacimientos (`docs/informes/yacimientos.html`), parentesco (`kinship.hpp`, corregido un fallo de parejas abuelo–nieta) y 46 nombres comprobados.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
 
-- **Biblia histórica** revisada (H0.2) y fichas de Castrolandín, caza y pesca, salud, oficios y crisis.
+- **Biblia histórica** revisada (H0.2) y fichas de Castrolandín, Alto do Castro, caza y pesca, salud, oficios, crisis, tiempo de cada año y ganado.
 - **Núcleo `galsim`** (C++20), con CI en GCC, Clang + detectores y MSVC:
   - base técnica: azar reproducible, coma fija, calendario, guardar y cargar, registro de sucesos, lector JSON;
   - población: personas, asentamientos, demografía de fondo y nombres;
@@ -28,8 +23,8 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-1. **Investigación del ganado (para H1.5):** documento de la biblia sobre el ganado del Hierro del Noroeste como individuos: edades de sacrificio, partos y crías, leche, lana y trabajo, enfermedades y pérdidas, tamaño de los rebaños por unidad doméstica, con la revisión histórica aplicada. Aceptación: documento con etiquetas y fuentes, preguntas de diseño preparadas para una ronda.
-2. **Investigación del clima año a año (para la ronda 5, pregunta 2):** variabilidad del tiempo en la Galicia atlántica (lluvia, heladas, sequías) y cómo afecta a cada cultivo, para calibrar malas cosechas sea cual sea la respuesta del director.
+1. **Datos del ganado (H1.2):** pasar a `data/ganado.json` los parámetros de ciclo de vida del documento del ganado (primer parto, intervalo entre partos, crías por parto, gestación, edad máxima y de retiro de la cría, mortalidad de crías y adultos), cada uno con su certeza y fuente; las fuentes faunísticas ya leídas (Cantodorxo, La Campa Torres, La Ulaña) en `data/fuentes.json`; la carne entre los usos del caballo. Aceptación: cargador en el núcleo y reglas en `validar_datos.py`, pruebas, prueba de robustez y huella de oro sin cambios (el ganado aún no entra en la simulación).
+2. **Investigación del parentesco y la edad en las parejas (para H1.6):** uniones entre parientes que detecta el ADN antiguo de la península y del Atlántico, exogamia en la epigrafía del Noroeste y diferencias de edad en sociedades comparables, para apoyar las dos preguntas de «Para rondas siguientes». Aceptación: apartado de la biblia con etiquetas y fuentes, revisado, y preguntas actualizadas.
 3. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
@@ -40,7 +35,7 @@ _Lo primero que lee cada sesión. Breve y al día._
   - rondas 5 y 6 (`decisiones/pendientes.md`);
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
   - especificaciones del PC (H0.6, `tareas-pc.md` §1).
-- **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, *Minius*, entre otros). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).
+- **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).
 
 ---
 

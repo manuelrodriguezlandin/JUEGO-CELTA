@@ -10,13 +10,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **El tiempo de cada año y las cosechas** (`historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`), para la ronda 5, pregunta 2. Cada año agrícola es normal o lluvioso, con rachas, y hay siete sucesos por ventana del calendario con su efecto en cada cultivo. La cuenta, comprobada con un guion de 2 millones de años, da 1 año de escasez de cada 6 y 1 de mala cosecha grave de cada 16, con el doble de riesgo tras otro año grave. Mezclar cultivos protege de la catástrofe, no de la escasez.
 - **Revisión histórica aplicada.** El revisor comprobó en los PDF las heladas de Lugo, las rogativas de Santiago y la tabla de 1677–1711, y encontró un error grave: las lluvias de mayo impedían sembrar el **maíz** y el lino, no el mijo (en el s. XVII el maíz se llamaba «millo»). También corrigió las rogativas de julio–septiembre (mitad por lluvia, mitad por sequía), los recuentos de diezmos (son mínimos) y varias etiquetas. Probé la mezcla con menos mijo: los años graves pasan a 1 de cada 14.
 - **Cinco preguntas del tiempo** en «Para rondas siguientes», entre ellas qué cuenta como «mala cosecha grave», que decide cuándo sube la mortalidad por hambre.
-- **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`): reproducción, alimentación, productos, pérdidas y rebaño por casa, con Cantodorxo leído entero (casi un 60 % de ovicaprinos, vacas de unos 108 cm a la cruz, cerdos sacrificados a los 1,5–2 años). Recalculé su tabla de crecimiento con un modelo por edades: el vacuno crece del 0 al 5 % al año según el forraje, y ovejas, cabras y cerdos se disparan si nada los frena. Pendiente de la revisión histórica.
+- **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`): reproducción, alimentación, productos, pérdidas y rebaño por casa, con Cantodorxo leído entero (casi un 60 % de ovicaprinos, vacas de unos 108 cm a la cruz). Recalculé su tabla de crecimiento con un modelo por edades: el vacuno crece del 0 al 5 % al año según el forraje, y ovejas, cabras y cerdos se disparan si nada los frena.
+- **Revisión histórica del ganado aplicada.** El revisor confirmó las fuentes principales, pero quitó tres conclusiones sin base: la edad de 1,5–2 años para los cerdos sale de un solo animal (en Asturias y Burgos se sacrificaban a todas las edades); no hay ningún yacimiento de interior con fauna, así que no se puede decir que allí hubiera menos ovejas; y el número de caballos por castro es reconstrucción (además, en La Ulaña se comían). También corrigió el «establo» de los recintos con patio, que es una interpretación (cambiado también en `arquitectura-y-yacimientos.md`), y cuatro números de pasaje de Columela y Varrón.
+- **Cinco preguntas del ganado** en «Para rondas siguientes» (escala, qué frena el rebaño, quién decide el sacrificio, qué ve el jugador y robo), con dos ajustes del calendario.
 
 **Incidencias**
 - El límite de uso cortó el 11-12 por la noche la revisión y la investigación del ganado; se reanudaron al día siguiente desde donde estaban. Los borradores se guardaron antes en la rama.
 
 **Sigue**
-- Aplicar la revisión del ganado, pasar sus cinco preguntas a pendientes e integrar en `main`.
+- Datos del ganado en `data/ganado.json` (ciclo de vida con certeza y fuente) e investigación del parentesco y la edad en las parejas (ESTADO, objetivos 1 y 2).
 
 ---
 
