@@ -1,7 +1,7 @@
 {
   "esquema": "especie",
   "version": 1,
-  "descripcion": "Ganado de la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §2.1). La certeza se refiere a la presencia de la especie; las proporciones locales están sin verificar (Ramil Rego y Fernández Rodríguez 1996, no consultado en texto completo) y el tamaño de los rebaños queda para el equilibrio de H1.5. 'usos': productos y servicios principales. La única fuente citada solo se ha visto en el catálogo: falta una fuente faunística consultada (p. ej., La Campa Torres).",
+  "descripcion": "Ganado de la Edad del Hierro del Noroeste (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md §2.1 y ganado-rebanos-y-manejo.md). La certeza se refiere a la presencia de la especie. 'usos': productos y servicios principales. Fauna leída en texto completo: Cantodorxo (O Grove), La Campa Torres (Gijón) y La Ulaña (Burgos); en Galicia casi solo hay huesos de concheros costeros y ninguno de interior. El ciclo de vida de cada especie está en ganado_ciclo.json; el tamaño de los rebaños, en economia.json.",
   "registros": [
     {
       "id": "vacuno",
@@ -21,10 +21,12 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "fernandez_rodriguez_1996"
+        "fernandez_rodriguez_1996",
+        "fernandez_rodriguez_cantodorxo_1998",
+        "liesau_campa_torres_2005"
       ],
       "nota": "Principal proveedor de carne en el norte peninsular; sus usos y su papel como riqueza (dote, intercambio, botín) son reconstrucción.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
     },
     {
       "id": "ovino",
@@ -42,10 +44,12 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "fernandez_rodriguez_1996"
+        "fernandez_rodriguez_1996",
+        "fernandez_rodriguez_cantodorxo_1998",
+        "liesau_campa_torres_2005"
       ],
       "nota": "Con las cabras, quizá los más numerosos en número de animales. Propuesta del calendario reconstruido: la lana se arrancaba en la muda, porque el esquileo con tijeras de hierro es tardío.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
     },
     {
       "id": "caprino",
@@ -63,10 +67,12 @@
       "certeza": "consenso",
       "fuentes": [
         "fernandez_rodriguez_1996",
+        "fernandez_rodriguez_cantodorxo_1998",
+        "liesau_campa_torres_2005",
         "estrabon_geografia_iii"
       ],
       "nota": "Estrabón (III 3, 7): los montañeses comen sobre todo carne de macho cabrío.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
     },
     {
       "id": "porcino",
@@ -83,10 +89,12 @@
       ],
       "certeza": "consenso",
       "fuentes": [
-        "fernandez_rodriguez_1996"
+        "fernandez_rodriguez_1996",
+        "fernandez_rodriguez_cantodorxo_1998",
+        "liesau_campa_torres_2005"
       ],
       "nota": "Criado con bellota y desperdicios (reconstrucción); matanza a la entrada del frío.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
     },
     {
       "id": "caballo",
@@ -94,7 +102,8 @@
       "cientifico": "Equus caballus",
       "usos": [
         "monta",
-        "prestigio"
+        "prestigio",
+        "carne"
       ],
       "epocas": [
         "hierro_i",
@@ -104,10 +113,34 @@
       "certeza": "consenso",
       "fuentes": [
         "fernandez_rodriguez_1996",
+        "liesau_campa_torres_2005",
+        "marin_ulana_2008",
         "estrabon_geografia_iii"
       ],
-      "nota": "Aparece poco en la fauna; bien de prestigio y montura de guerra (reconstrucción). Estrabón cita sacrificios de caballos.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "nota": "Aparece poco en la fauna: un individuo en La Campa Torres y otro en La Ulaña, este juvenil y con huellas de manipulación para su consumo (Marín Arroyo y Cisneros 2008, p. 157), así que también se comía. Bien de prestigio y montura de guerra (reconstrucción). Estrabón cita sacrificios de caballos.",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
+    },
+    {
+      "id": "perro",
+      "nombre": "Perro",
+      "cientifico": "Canis familiaris",
+      "usos": [
+        "guarda",
+        "pastoreo"
+      ],
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "consenso",
+      "fuentes": [
+        "liesau_campa_torres_2005",
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii"
+      ],
+      "nota": "Presencia esporádica en La Campa Torres (dos adultos y uno senil, de talla media), con huellas del procesado de sus carcasas: pudieron comerse. La guarda del rebaño frente al lobo es analogía de los agrónomos romanos (Varrón II 9, 16: un perro por pastor; Columela VII 12, 9), no un dato del Noroeste. Sin ciclo de vida en ganado_ciclo.json.",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md"
     }
   ]
 }

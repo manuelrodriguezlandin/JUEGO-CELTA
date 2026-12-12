@@ -19,6 +19,7 @@
 #include "galsim/economy.hpp"
 #include "galsim/farming.hpp"
 #include "galsim/json.hpp"
+#include "galsim/livestock.hpp"
 #include "galsim/names.hpp"
 #include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
@@ -114,13 +115,15 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     const std::string dir = GALSIM_DATA_DIR;
     const std::string files[] = {"demografia.json", "nombres.json", "economia.json", "cultivos.json",
                                  "ganado.json", "calendario.json", "silvestres.json",
-                                 "yacimientos.json"};
+                                 "yacimientos.json", "ganado_ciclo.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
     REQUIRE(crops);
     REQUIRE(species);
     REQUIRE(calendar);
+    const FarmingLoadResult farming = farming_from_json(*crops.value, *species.value, *calendar.value);
+    REQUIRE(farming);
 
     Rng rng(4242);
     int rejected = 0;
@@ -154,6 +157,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "yacimientos.json") {
                 const SiteLoadResult r = sites_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "ganado_ciclo.json") {
+                const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else {
                 const FarmingLoadResult r =

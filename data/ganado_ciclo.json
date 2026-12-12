@@ -1,0 +1,583 @@
+{
+  "esquema": "ciclo_ganado",
+  "version": 1,
+  "descripcion": "Ciclo de vida de cada especie de ganado («Parámetros para la simulación» de docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md). Un registro por especie y parámetro, con id «especie.parametro». Casi todo es reconstrucción con agrónomos romanos (Varrón, Columela) y ganadería tradicional actual: el registro del Noroeste da tamaños y edades de sacrificio, no tasas. Obligatorios para cada especie que aparezca: gestacion, primer_parto, partos_por_hembra_anio, crias_por_parto y fin_cria; los demás faltan donde no hay dato. 'minimo' y 'maximo': rango plausible (opcional).",
+  "registros": [
+    {
+      "id": "vacuno.gestacion",
+      "especie": "vacuno",
+      "parametro": "gestacion",
+      "valor": 285,
+      "minimo": 270,
+      "maximo": 300,
+      "unidad": "dias",
+      "certeza": "consenso",
+      "fuentes": [
+        "wikipedia_ganado_actual",
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Unos nueve meses (Wikipedia, «Cattle»); diez meses en Varrón (II 5, 13) y en Columela (VI 24, 2). Biología."
+    },
+    {
+      "id": "vacuno.primer_parto",
+      "especie": "vacuno",
+      "parametro": "primer_parto",
+      "valor": 3.5,
+      "minimo": 3,
+      "maximo": 4.5,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "varron_res_rusticae_ii",
+        "roderick_kenia_1998"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No cubrir antes de los dos años (Columela VI 21, 2; Varrón II 5, 13, que prefiere los cuatro). Unos 4 años en ganado pastoral de pocos recursos (Roderick et al. 1998)."
+    },
+    {
+      "id": "vacuno.partos_por_hembra_anio",
+      "especie": "vacuno",
+      "parametro": "partos_por_hembra_anio",
+      "valor": 0.6,
+      "minimo": 0.45,
+      "maximo": 0.85,
+      "unidad": "partos",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "roderick_kenia_1998"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "0,45 con forraje escaso y 0,85 con forraje abundante: las vacas paren cada año donde sobra el forraje y en años alternos donde escasea (Columela VI 24, 4). En Kenia pare cada año el 65,6 % de las hembras de cría (Roderick et al. 1998). Con 0,6 el rebaño crece cerca de un 3 % al año (modelo por edades del documento, §7.1)."
+    },
+    {
+      "id": "vacuno.crias_por_parto",
+      "especie": "vacuno",
+      "parametro": "crias_por_parto",
+      "valor": 1,
+      "unidad": "crias",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Una cría; los gemelos son muy raros (tasa sin verificar)."
+    },
+    {
+      "id": "vacuno.destete",
+      "especie": "vacuno",
+      "parametro": "destete",
+      "valor": 8,
+      "minimo": 6,
+      "maximo": 12,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Varrón (II 5, 16–17): los terneros pastan con sus madres desde el equinoccio de otoño y comen salvado a los seis meses."
+    },
+    {
+      "id": "vacuno.fin_cria",
+      "especie": "vacuno",
+      "parametro": "fin_cria",
+      "valor": 11,
+      "minimo": 10,
+      "maximo": 12,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Inútiles para criar después de los diez años (Columela VI 21, 2); la mayoría paren hasta los diez (Varrón II 5, 13)."
+    },
+    {
+      "id": "vacuno.edad_maxima",
+      "especie": "vacuno",
+      "parametro": "edad_maxima",
+      "valor": 18,
+      "minimo": 15,
+      "maximo": 25,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Vida natural de 25–30 años (Wikipedia, «Cattle»); casi ninguna llegaría a esa edad en una casa castreña."
+    },
+    {
+      "id": "vacuno.mortalidad_primer_anio",
+      "especie": "vacuno",
+      "parametro": "mortalidad_primer_anio",
+      "valor": 0.2,
+      "minimo": 0.1,
+      "maximo": 0.3,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "roderick_kenia_1998"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "22,1 % en ganado pastoral de Kenia (Roderick et al. 1998)."
+    },
+    {
+      "id": "vacuno.mortalidad_adulta_anio",
+      "especie": "vacuno",
+      "parametro": "mortalidad_adulta_anio",
+      "valor": 0.06,
+      "minimo": 0.04,
+      "maximo": 0.09,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "roderick_kenia_1998"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Mortalidad natural, sin sacrificio. 8,9 % en vacas de cría de Kenia, en un medio semiárido más duro que el atlántico; de 1 a 3 años, 6 % (4–8 %): 6,7 % en novillas y 7,8 % en machos destetados (Roderick et al. 1998)."
+    },
+    {
+      "id": "ovino.gestacion",
+      "especie": "ovino",
+      "parametro": "gestacion",
+      "valor": 150,
+      "minimo": 145,
+      "maximo": 155,
+      "unidad": "dias",
+      "certeza": "consenso",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Varrón (II 2, 14); unos cinco meses (Wikipedia, «Sheep»). Biología."
+    },
+    {
+      "id": "ovino.primer_parto",
+      "especie": "ovino",
+      "parametro": "primer_parto",
+      "valor": 2,
+      "minimo": 1,
+      "maximo": 3,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii",
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No antes de los dos años, mejor a los tres (Varrón II 2, 14); cubrir después del segundo año (Columela VII 3, 6). La pubertad llega a los 6–8 meses (Wikipedia, «Sheep»), pero se retrasa con mala alimentación."
+    },
+    {
+      "id": "ovino.partos_por_hembra_anio",
+      "especie": "ovino",
+      "parametro": "partos_por_hembra_anio",
+      "valor": 0.85,
+      "minimo": 0.7,
+      "maximo": 0.95,
+      "unidad": "partos",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Hembras que paren al año. Sin dato antiguo ni moderno comprobado."
+    },
+    {
+      "id": "ovino.crias_por_parto",
+      "especie": "ovino",
+      "parametro": "crias_por_parto",
+      "valor": 1.1,
+      "minimo": 1.0,
+      "maximo": 1.3,
+      "unidad": "crias",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Uno o dos (Wikipedia, «Sheep»); Varrón (II 2, 18) prefiere carneros hijos de madres que suelen tener gemelos, lo que sugiere que los gemelos no eran lo normal."
+    },
+    {
+      "id": "ovino.destete",
+      "especie": "ovino",
+      "parametro": "destete",
+      "valor": 4,
+      "minimo": 2,
+      "maximo": 5,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Los corderos maman hasta los cuatro meses (Varrón II 2, 17)."
+    },
+    {
+      "id": "ovino.fin_cria",
+      "especie": "ovino",
+      "parametro": "fin_cria",
+      "valor": 7,
+      "minimo": 6,
+      "maximo": 9,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "La oveja se agota pasado el séptimo año (Columela VII 3, 6)."
+    },
+    {
+      "id": "ovino.edad_maxima",
+      "especie": "ovino",
+      "parametro": "edad_maxima",
+      "valor": 11,
+      "minimo": 10,
+      "maximo": 12,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "10–12 años (Wikipedia, «Sheep»)."
+    },
+    {
+      "id": "ovino.mortalidad_primer_anio",
+      "especie": "ovino",
+      "parametro": "mortalidad_primer_anio",
+      "valor": 0.25,
+      "minimo": 0.1,
+      "maximo": 0.4,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fao_mortalidad_corderos"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No hay un dato comprobado; un conjunto de la FAO daría un 28,1 % de corderos muertos entre los 3 días y el destete, visto solo en un extracto."
+    },
+    {
+      "id": "ovino.mortalidad_adulta_anio",
+      "especie": "ovino",
+      "parametro": "mortalidad_adulta_anio",
+      "valor": 0.1,
+      "minimo": 0.05,
+      "maximo": 0.15,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fao_mortalidad_corderos",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Mortalidad natural, sin sacrificio. Un 14,8 % anual en ovejas del mismo conjunto, sin verificar. Columela (VII 3, 14): el buen pastor repone cada año las bajas."
+    },
+    {
+      "id": "caprino.gestacion",
+      "especie": "caprino",
+      "parametro": "gestacion",
+      "valor": 150,
+      "minimo": 145,
+      "maximo": 155,
+      "unidad": "dias",
+      "certeza": "consenso",
+      "fuentes": [
+        "wikipedia_ganado_actual",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Unos 150 días (Wikipedia, «Goat»). Varrón (II 3, 8) dice cuatro meses: es un error o una forma de contar. Biología."
+    },
+    {
+      "id": "caprino.primer_parto",
+      "especie": "caprino",
+      "parametro": "primer_parto",
+      "valor": 1.5,
+      "minimo": 1,
+      "maximo": 2,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Pubertad entre los 3 y los 15 meses según la raza y la comida (Wikipedia, «Goat»). Columela (VII 6, 8) aconseja quitar la cría a la cabra de un año."
+    },
+    {
+      "id": "caprino.partos_por_hembra_anio",
+      "especie": "caprino",
+      "parametro": "partos_por_hembra_anio",
+      "valor": 0.85,
+      "minimo": 0.7,
+      "maximo": 0.95,
+      "unidad": "partos",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Hembras que paren al año. Sin dato antiguo ni moderno comprobado; el mismo valor que la oveja."
+    },
+    {
+      "id": "caprino.crias_por_parto",
+      "especie": "caprino",
+      "parametro": "crias_por_parto",
+      "valor": 1.5,
+      "minimo": 1.2,
+      "maximo": 1.8,
+      "unidad": "crias",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Lo normal son gemelos (Wikipedia, «Goat») y a veces trillizos (Columela VII 6, 7)."
+    },
+    {
+      "id": "caprino.destete",
+      "especie": "caprino",
+      "parametro": "destete",
+      "valor": 3,
+      "minimo": 2,
+      "maximo": 5,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Los cabritos pasan al rebaño a los tres meses (Varrón II 3, 8)."
+    },
+    {
+      "id": "caprino.fin_cria",
+      "especie": "caprino",
+      "parametro": "fin_cria",
+      "valor": 8,
+      "minimo": 6,
+      "maximo": 9,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No conviene tener cabras madres pasados los ocho años (Columela VII 6, 8)."
+    },
+    {
+      "id": "caprino.edad_maxima",
+      "especie": "caprino",
+      "parametro": "edad_maxima",
+      "valor": 14,
+      "minimo": 10,
+      "maximo": 18,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "15–18 años (Wikipedia, «Goat»); casi ninguna llegaría a esa edad en una casa castreña."
+    },
+    {
+      "id": "caprino.mortalidad_primer_anio",
+      "especie": "caprino",
+      "parametro": "mortalidad_primer_anio",
+      "valor": 0.25,
+      "minimo": 0.1,
+      "maximo": 0.4,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fao_mortalidad_corderos"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Sin dato propio: el mismo valor que la oveja."
+    },
+    {
+      "id": "caprino.mortalidad_adulta_anio",
+      "especie": "caprino",
+      "parametro": "mortalidad_adulta_anio",
+      "valor": 0.1,
+      "minimo": 0.05,
+      "maximo": 0.15,
+      "unidad": "proporcion",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fao_mortalidad_corderos"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Mortalidad natural, sin sacrificio. Sin dato propio: el mismo valor que la oveja."
+    },
+    {
+      "id": "porcino.gestacion",
+      "especie": "porcino",
+      "parametro": "gestacion",
+      "valor": 115,
+      "minimo": 112,
+      "maximo": 120,
+      "unidad": "dias",
+      "certeza": "consenso",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Cuatro meses (Varrón II 4, 7); 112–120 días (Wikipedia, «Pig»). Biología."
+    },
+    {
+      "id": "porcino.primer_parto",
+      "especie": "porcino",
+      "parametro": "primer_parto",
+      "valor": 1.5,
+      "minimo": 1,
+      "maximo": 2,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No antes del año, mejor cubrirla a los veinte meses para que para a los dos años (Varrón II 4, 7); puede concebir al año (Columela VII 9, 3)."
+    },
+    {
+      "id": "porcino.partos_por_hembra_anio",
+      "especie": "porcino",
+      "parametro": "partos_por_hembra_anio",
+      "valor": 1,
+      "minimo": 1,
+      "maximo": 2,
+      "unidad": "partos",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii",
+        "wikipedia_ganado_actual"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Dos al año en la Italia romana (Varrón II 4, 14; Columela VII 9, 4); uno en la Europa medieval y dos ya en el s. XIX (Wikipedia, «Pig»). Para un castro con poco grano sobrante, uno."
+    },
+    {
+      "id": "porcino.crias_por_parto",
+      "especie": "porcino",
+      "parametro": "crias_por_parto",
+      "valor": 5,
+      "minimo": 3,
+      "maximo": 8,
+      "unidad": "crias",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Lechones destetados por parto, con la mortalidad de la lactancia ya descontada. No más de ocho (Columela VII 9, 13); según Varrón (II 4, 19), la cerda cría ocho al principio, pero los criadores le quitan la mitad. El jabalí tiene unas 4 crías."
+    },
+    {
+      "id": "porcino.destete",
+      "especie": "porcino",
+      "parametro": "destete",
+      "valor": 2,
+      "unidad": "meses",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Varrón (II 4, 13)."
+    },
+    {
+      "id": "porcino.fin_cria",
+      "especie": "porcino",
+      "parametro": "fin_cria",
+      "valor": 6,
+      "minimo": 5,
+      "maximo": 7,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Hasta los siete años (Varrón II 4, 7; Columela VII 9, 3)."
+    },
+    {
+      "id": "caballo.gestacion",
+      "especie": "caballo",
+      "parametro": "gestacion",
+      "valor": 340,
+      "minimo": 330,
+      "maximo": 365,
+      "unidad": "dias",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "varron_res_rusticae_ii",
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "El potro nace «el décimo día del duodécimo mes» (Varrón II 7, 7) o «en el duodécimo mes» (Columela VI 27, 3): unos 11 meses."
+    },
+    {
+      "id": "caballo.primer_parto",
+      "especie": "caballo",
+      "parametro": "primer_parto",
+      "valor": 3.5,
+      "minimo": 3,
+      "maximo": 4,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Las yeguas pueden concebir a los dos años y parir a los tres (Columela VI 28, 1; Varrón II 7, 1)."
+    },
+    {
+      "id": "caballo.partos_por_hembra_anio",
+      "especie": "caballo",
+      "parametro": "partos_por_hembra_anio",
+      "valor": 0.67,
+      "minimo": 0.5,
+      "maximo": 1,
+      "unidad": "partos",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Uno cada año y medio: las yeguas corrientes paren cada año y las de raza, en años alternos (Columela VI 27, 13)."
+    },
+    {
+      "id": "caballo.crias_por_parto",
+      "especie": "caballo",
+      "parametro": "crias_por_parto",
+      "valor": 1,
+      "unidad": "crias",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Un potro por parto: dato biológico, no cotejado en las fuentes del documento."
+    },
+    {
+      "id": "caballo.fin_cria",
+      "especie": "caballo",
+      "parametro": "fin_cria",
+      "valor": 10,
+      "unidad": "anios",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "columela_libros_vi_vii",
+        "varron_res_rusticae_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "No sirven para criar pasados los diez años (Columela VI 28, 1; Varrón II 7, 1)."
+    }
+  ]
+}

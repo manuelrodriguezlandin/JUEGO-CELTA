@@ -354,6 +354,60 @@
       "cita": "Martín-Seijo, M.; Otero Vilariño, C.; Abad-Vidal, E. (2015). Póster sobre la arqueobotánica de Castrolandín (Cuntis); título exacto sin verificar.",
       "verificada": false,
       "nota": "Solo se ha visto el resumen: ocupación desde el s. IV a. C. y cultivos, sin cantidades ni fase (castrolandin.md)."
+    },
+    {
+      "id": "fernandez_rodriguez_cantodorxo_1998",
+      "cita": "Fernández Rodríguez, C.; Rodríguez López, C.; Ferré, M. C.; Rey, J. M. (1998). «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico». Gallaecia 17: 177–198.",
+      "url": "https://dialnet.unirioja.es/descarga/articulo/83852.pdf",
+      "verificada": true,
+      "nota": "PDF escaneado, leído como imagen: pp. 177–184, 188–189 y 191–195. Hierro II (ss. IV–II a. C.): casi un 60 % de ovicaprinos; vaca de 108,8 cm y ovejas de 49,9 cm a la cruz; al menos un cerdo de 1,5–2 años."
+    },
+    {
+      "id": "liesau_campa_torres_2005",
+      "cita": "Liesau von Lettow-Vorbeck, C.; García García, J. (2005). «La fauna de mamíferos del yacimiento de La Campa Torres (Gijón, Asturias, España)». Zephyrus 58: 261–266.",
+      "url": "https://revistas.usal.es/index.php/0514-7336/article/download/5624/5661/",
+      "verificada": true,
+      "nota": "Leídas las pp. 263–265. NMI de 20 ovicaprinos, 15 vacunos, 7 cerdos y 1 caballo de talla reducida; cerdos de todas las edades; perros de presencia esporádica con huellas de procesado."
+    },
+    {
+      "id": "marin_ulana_2008",
+      "cita": "Marín Arroyo, A. B.; Cisneros Cunchillos, M. (2008). «Consideraciones económicas sobre el oppidum de La Ulaña (Humada, Burgos): la explotación ganadera». Zephyrus LXII: 151–162.",
+      "url": "https://revistas.usal.es/index.php/0514-7336/article/download/1093/1171/2199",
+      "verificada": true,
+      "nota": "Leídas las pp. 156–158. Cerdos sacrificados «desde infantiles a adultos»; un caballo juvenil con huellas de manipulación para su consumo (p. 157)."
+    },
+    {
+      "id": "roderick_kenia_1998",
+      "cita": "Roderick, S.; Stevenson, P.; Ndungu, J. (1998). «The production parameters influencing the composition and structure of pastoral cattle herds in a semi-arid area of Kenya». Animal Science 66(3): 585–594. doi:10.1017/S1357729800009164.",
+      "url": "https://doi.org/10.1017/S1357729800009164",
+      "verificada": false,
+      "nota": "Solo el resumen (cambridge.org): 65,6 % de partos al año, 609–649 días entre partos, 22,1 % de mortalidad de terneros, 6,7–7,8 % de jóvenes y 8,9 % de vacas de cría. Analogía de ganadería pastoral de pocos recursos."
+    },
+    {
+      "id": "varron_res_rusticae_ii",
+      "cita": "Varrón, Res rusticae, libro II. Trad. de W. D. Hooper y H. B. Ash (Loeb Classical Library, 1934), en LacusCurtius.",
+      "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Varro/de_Re_Rustica/2*.html",
+      "verificada": true,
+      "nota": "Consultado por extracción automática del texto; pasajes comprobados por el revisor histórico el 12-12-2026 (II 2, 13–20; II 3, 4–10; II 4, 7–22; II 5, 12–18; II 7, 1–12; II 9, 16; II 11). Analogía: Italia romana."
+    },
+    {
+      "id": "columela_libros_vi_vii",
+      "cita": "Columela, De re rustica, libros VI y VII. Trad. de E. S. Forster y E. H. Heffner (Loeb Classical Library, vol. II).",
+      "url": "https://archive.org/details/onagriculturewit02coluuoft",
+      "verificada": true,
+      "nota": "OCR de archive.org, consultado por extracción automática; números de pasaje corregidos por el revisor histórico el 12-12-2026. Analogía: Italia romana."
+    },
+    {
+      "id": "wikipedia_ganado_actual",
+      "cita": "Wikipedia en inglés: «Cattle», «Sheep», «Goat», «Pig» y «Soay sheep» (consultadas el 11-12-2026).",
+      "verificada": true,
+      "nota": "Solo para la biología actual y el orden de magnitud (gestación, crías por parto, pubertad y edad máxima)."
+    },
+    {
+      "id": "fao_mortalidad_corderos",
+      "cita": "FAO: datos de mortalidad de corderos y ovejas en ganadería tradicional (publicación sin identificar).",
+      "verificada": false,
+      "nota": "Visto solo en un extracto del buscador: 28,1 % de corderos muertos entre los 3 días y el destete y 14,8 % anual en ovejas. Sin cotejar."
     }
   ]
 }

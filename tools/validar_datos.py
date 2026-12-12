@@ -23,7 +23,12 @@ Rules (see data/README.md):
     positive "kcal_100g" when present; "yacimiento": name and municipality, UTM
     metres inside Galicia's range with zone 29 or 30 and a known datum, optional
     altitude and enclosure size, and phases with "desde" <= "hasta", a known
-    certainty and chronological order.
+    certainty and chronological order; "ciclo_ganado": one record per species
+    of data/ganado.json and known parameter, with id "especie.parametro", the
+    parameter's unit, "minimo" <= "valor" <= "maximo", shares at most 1 and other
+    values above zero, the required parameters of every species present, first
+    birth before the end of breeding, the end of breeding no later than the
+    maximum age, and no more births a year than gestation allows.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -386,11 +391,65 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta el parámetro '{missing}'")
 
 
+# Parameter -> (unit, required). Mirrors kParameters in sim/src/livestock.cpp.
+LIFE_HISTORY_PARAMETERS = {
+    "gestacion": ("dias", True), "primer_parto": ("anios", True),
+    "partos_por_hembra_anio": ("partos", True), "crias_por_parto": ("crias", True),
+    "fin_cria": ("anios", True), "destete": ("meses", False), "edad_maxima": ("anios", False),
+    "mortalidad_primer_anio": ("proporcion", False), "mortalidad_adulta_anio": ("proporcion", False),
+}
+
+
+def check_life_history(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::life_history_from_json (sim/src/livestock.cpp)."""
+    species = ids_in("ganado.json")
+    values: dict[str, dict[str, tuple]] = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        rid, sp, par = rec.get("id"), rec.get("especie"), rec.get("parametro")
+        where = f"{rel}[{i}] ({rid})"
+        if not isinstance(sp, str) or not isinstance(par, str) or rid != f"{sp}.{par}":
+            errors.append(f"{where}: 'id' debe ser 'especie.parametro'")
+            continue
+        if sp not in species:
+            errors.append(f"{where}: especie desconocida {sp!r}")
+            continue
+        if par not in LIFE_HISTORY_PARAMETERS:
+            errors.append(f"{where}: parámetro desconocido")
+            continue
+        unit = LIFE_HISTORY_PARAMETERS[par][0]
+        if rec.get("unidad") != unit:
+            errors.append(f"{where}: 'unidad' debe ser {unit!r}")
+        value, low, high = rec.get("valor"), rec.get("minimo", rec.get("valor")), rec.get("maximo", rec.get("valor"))
+        if not all(is_number(x) and x >= 0 for x in (value, low, high)):
+            errors.append(f"{where}: 'valor', 'minimo' y 'maximo' deben ser números no negativos")
+            continue
+        if not low <= value <= high:
+            errors.append(f"{where}: debe cumplirse minimo <= valor <= maximo")
+        elif unit == "proporcion" and high > 1:
+            errors.append(f"{where}: una proporción no puede pasar de 1")
+        elif unit != "proporcion" and low <= 0:
+            errors.append(f"{where}: debe ser mayor que cero")
+        values.setdefault(sp, {})[par] = (value, low, high)
+    for sp, params in sorted(values.items()):
+        missing = [p for p, (_, required) in LIFE_HISTORY_PARAMETERS.items() if required and p not in params]
+        if missing:
+            errors.append(f"{rel}: a la especie {sp!r} le faltan {missing}")
+            continue
+        if params["primer_parto"][0] >= params["fin_cria"][0]:
+            errors.append(f"{rel}: en {sp!r} el primer parto debe ser anterior al fin de la cría")
+        if "edad_maxima" in params and params["fin_cria"][0] > params["edad_maxima"][0]:
+            errors.append(f"{rel}: en {sp!r} la cría no puede acabar después de la edad máxima")
+        if params["partos_por_hembra_anio"][2] * params["gestacion"][0] > 365:
+            errors.append(f"{rel}: en {sp!r} hay más partos al año de los que permite la gestación")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
-    "yacimiento": check_sites,
+    "yacimiento": check_sites, "ciclo_ganado": check_life_history,
 }
 
 

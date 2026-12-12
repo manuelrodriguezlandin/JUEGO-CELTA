@@ -445,10 +445,10 @@ Los aplica quien mantenga cada documento.
 - `caza-pesca-recoleccion-y-fauna.md` §3 y §7.1, y «Fuentes»: el estudio de **Cantodorxo** ya se ha leído. El orden de autores del artículo es **Fernández Rodríguez, Rodríguez López, Ferré y Rey** (p. 177), no el de Dialnet. Los «casi el 60 %» de ovicaprinos y los mamíferos en torno al 2 % y los peces al 1 % quedan **comprobados** (pp. 179–180), con fecha de fase II o «castreño pleno», ss. IV–II a. C. (p. 178).
 - `economia-dieta-y-calendario.md` §2.1: la pista de Cantodorxo pasa de [SIN VERIFICAR] a **[CONSENSO] para ese yacimiento** (muestra pequeña).
 - `caza-pesca-recoleccion-y-fauna.md` §7.3: la alzada del vacuno prerromano del Noroeste ya tiene dato. Son 108,5 cm de media (101,3–115,8), según Fernández Rodríguez (2003), a través de Pérez Rama et al. (2015, p. 120), y 108,8 cm en Cantodorxo. La propuesta de 105–115 cm se confirma.
-- `data/ganado.json`: entre los usos del caballo falta la **carne** (La Ulaña, p. 157; `caza-pesca-recoleccion-y-fauna.md` §7.2).
+- `data/ganado.json`: la **carne** ya está entre los usos del caballo (La Ulaña, p. 157) y el **perro** ya figura; los parámetros de ciclo de vida de las tablas de arriba están en `data/ganado_ciclo.json` (12-12-2026).
 - `arquitectura-y-yacimientos.md` (fase final del sur): el «establo» de los recintos con patio ya va como interpretación ([RECONSTRUCCIÓN]); corregido el 12-12-2026.
 - `data/calendario.json`, `ganado_al_abrigo`: su nombre dice «heno cortado con hoz», pero el heno prerromano está [SIN VERIFICAR] aquí; si se corta hierba es una decisión de diseño pendiente.
-- `data/ganado.json`: añadir el **perro** (presencia [CONSENSO] en La Campa Torres y Cellagú). Las fuentes de la ficha pueden pasar de `fernandez_rodriguez_1996` (no leído) a las comprobadas: Liesau y García (2005), Fernández Rodríguez et al. (1998) y Pérez Rama et al. (2015).
+- `data/ganado.json`: hecho el 12-12-2026. Las fichas citan ya las fuentes leídas (Fernández Rodríguez et al. 1998, Liesau y García 2005 y, en el caballo, Marín Arroyo y Cisneros 2008) además de `fernandez_rodriguez_1996` (no leído).
 
 ## Fuentes
 

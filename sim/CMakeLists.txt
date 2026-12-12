@@ -8,6 +8,7 @@ add_library(galsim_core STATIC
   src/economy.cpp
   src/epochs.cpp
   src/farming.cpp
+  src/livestock.cpp
   src/names.cpp
   src/wild_foods.cpp
   src/kinship.cpp
@@ -73,6 +74,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_economy.cpp
     tests/test_epochs.cpp
     tests/test_farming.cpp
+    tests/test_livestock.cpp
     tests/test_names.cpp
     tests/test_wild_foods.cpp
     tests/test_kinship.cpp
