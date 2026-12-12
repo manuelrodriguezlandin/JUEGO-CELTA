@@ -24,7 +24,7 @@
 - **Animales pequeños.** En los castros prerromanos del Noroeste las vacas miden de media **108,5 cm** a la cruz (101–116) y las ovejas **49,8 cm** (45–60), según la síntesis de Fernández Rodríguez (2003), vista en una tabla reproducida por otros autores. Con Roma crecen. El caballo es raro y pequeño.
 - **Usos mixtos.** Del vacuno salen carne de animales jóvenes, leche, tracción (exostosis en los huesos) y carne de adultos viejos. De las ovejas, carne de subadultos, lana y leche. En Cantodorxo hay un cerdo de **1,5–2 años** (sus autores dicen que esa edad se repite en los castros, pero lo apoyan en trabajos en parte galaico-romanos); en Asturias y Burgos se sacrificaban a todas las edades. Cada yacimiento da un perfil algo distinto: la estrategia variaba.
 - **Reproducción.** No hay datos del Hierro, así que la reproducción es **reconstrucción** con agrónomos romanos (Varrón, Columela) y ganadería tradicional actual. La vaca es lenta: primer parto hacia los 3–4 años y una cría cada 1–2 años según el forraje. Ovejas y cabras crecen deprisa, y los cerdos, muchísimo.
-- **Para la simulación:** con los parámetros propuestos, un rebaño de vacas apenas crece (del 0 al 5 % al año según el forraje), mientras que ovejas, cabras y cerdos pueden dispararse si nada los frena. El freno debe venir del **forraje**, de los **sacrificios** y de las **pérdidas** (lobo, enfermedad, invierno, robo), no de un tope fijo.
+- **Para la simulación:** con los parámetros propuestos, un rebaño de vacas apenas crece (un 3 % al año con los valores propuestos; de −7 a +14 % entre los extremos del rango), mientras que ovejas, cabras y cerdos pueden dispararse si nada los frena. El freno debe venir del **forraje**, de los **sacrificios** y de las **pérdidas** (lobo, enfermedad, invierno, robo), no de un tope fijo.
 - **El rebaño de `data/economia.json`** (3 vacas, 10 ovicaprinos y 2 cerdos por casa) da para Castrolandín una carne y unos lácteos del orden de los que propone la biblia. Corregidos por la renovación de cada especie, los huesos apuntan a **menos ovicaprinos por vaca** que esa proporción, pero las muestras son minúsculas, el cálculo es en parte circular y **no hay ningún yacimiento de interior**: cuántas ovejas y cabras tiene cada casa es una decisión de calibración.
 
 ## Parámetros para la simulación
@@ -341,13 +341,14 @@ Sirve para saber qué frena a cada especie en la simulación.
 
 | Especie y supuesto | R0 | Crecimiento sin sacrificios | Qué lo frena en el juego |
 |---|---|---|---|
-| Vacuno, forraje escaso (0,5 partos al año, primer parto a los 4 años, 22 % de mortalidad de terneros, 7 % de adultos) | ≈ 1,0 | ≈ 0 % al año | Casi nada que sacrificar. Un mal invierno o un robo lo hacen menguar. |
-| Vacuno, valores propuestos (0,6 partos, 4 años, 20 %, 6 %) | ≈ 1,3 | ≈ 3 % al año (≈ 4–5 % con el primer parto a los 3,5 años de la tabla) | Revisión de otoño: se sacrifican los machos sobrantes y las vacas viejas. |
-| Vacuno, forraje abundante (0,8 partos, 3 años, 15 %, 5 %) | ≈ 2,3 | ≈ 12 % al año (máximo teórico) | El pasto disponible. |
-| Oveja (85 % paren, 1,1 crías, primer parto a los 2 años, 25 % y 10 %, cría hasta los 8 años) | ≈ 1,6 | ≈ 10 % al año | Sacrificio de corderos y pasto. |
-| Cabra (igual, con 1,4 crías) | ≈ 2,1 | ≈ 15 % al año | Igual. |
-| Cerdo (un parto al año, 5 destetados, primer parto a los 2 años, 15 % de mortalidad de cerdas) | ≈ 7 | ≈ 55 % al año | **La comida** (bellota y desperdicios) y la matanza. Sin ese freno, el rebaño de cerdos se dispara en pocos años. |
-| Caballo (0,5 potros al año, primer potro a los 4 años, 25 % de mortalidad de potros, 6 % de adultos) | ≈ 1,1 | ≈ 1 % al año | El lobo y el robo. |
+| Vacuno, valores propuestos (0,6 partos al año, primer parto a los 3,5 años, 20 % de mortalidad de terneros, 6 % de adultos, cría hasta los 11 años) | 1,27 | +3,3 % al año (se dobla en unos 21 años) | Revisión de otoño: se sacrifican los machos sobrantes y las vacas viejas; de las hembras, solo un 3 % al año sin que el rebaño mengüe. |
+| Vacuno, extremos del rango (todo desfavorable o todo favorable) | 0,58–2,46 | de −6,6 % a +14 % al año | Con todo en contra, casi nada que sacrificar: un mal invierno o un robo lo hacen menguar. Con todo a favor, el pasto disponible. |
+| Oveja, valores propuestos (85 % paren, 1,1 crías, primer parto a los 2 años, 25 % y 10 %, cría hasta los 7 años) | 1,29 | +5,6 % al año (de −13 % a +31 % en los extremos) | Sacrificio de corderos y pasto. |
+| Cabra, valores propuestos (85 % paren, 1,5 crías, primer parto al año y medio, 25 % y 10 %, cría hasta los 8 años) | 2,26 | +20 % al año (de −2 % a +45 %) | Igual, con mucho más excedente. |
+| Cerdo (un parto al año, 5 lechones destetados, primer parto al año y medio, cría hasta los 6 años) | 11 si ninguna muriera | Sin mortalidad con fuente: el rebaño se mantiene aunque pierda o sacrifique un **63 %** de sus hembras al año | **La comida** (bellota y desperdicios) y la matanza. Sin ese freno, el rebaño de cerdos se dispara en pocos años. |
+| Caballo (0,67 potros al año, primer potro a los 3,5 años, cría hasta los 10 años) | 2,2 si ninguna muriera | Sin mortalidad con fuente: solo aguanta un **12 %** de pérdidas al año, potros incluidos | El lobo y el robo. |
+
+Calculado con `tools/informe_ganado.py` sobre `data/ganado_ciclo.json` (página `docs/informes/ganado.html`), con los valores de las tablas de arriba. La primera versión de esta tabla usaba algunos supuestos distintos (oveja que cría hasta los 8 años, cabra con 1,4 crías y primer parto a los 2, yegua con 0,5 potros al año) y daba un 10 % para la oveja y un 15 % para la cabra.
 
 - **Conclusión para H1.5:**
   - el vacuno vive al límite: un castro que coma demasiada carne de vaca o pierda animales se queda sin bueyes y sin leche;

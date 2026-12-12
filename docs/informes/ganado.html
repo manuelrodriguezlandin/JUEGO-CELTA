@@ -1,0 +1,89 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crecimiento de los rebaños</title><style>
+:root { color-scheme: light;
+  --surface: #ffffff; --surface-2: #f6f6f4; --text: #191919; --text-2: #666666;
+  --grid: #e6e6e6; --axis: #b8b8b8; --series-1: #257de0; --series-2: #f47230;
+  --div-neg: #2370cd; --div-mid: #efefef; --div-pos: #ec4647; --accent-border: #191919; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --surface: #191919; --surface-2: #232323; --text: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #555555; --series-1: #338ced; --series-2: #e76624;
+  --div-neg: #338ced; --div-mid: #383838; --div-pos: #eb6263; --accent-border: #efefef; } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --surface: #191919; --surface-2: #232323; --text: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #555555; --series-1: #338ced; --series-2: #e76624;
+  --div-neg: #338ced; --div-mid: #383838; --div-pos: #eb6263; --accent-border: #efefef; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; } h2 { font-size: 1.2rem; margin: 32px 0 4px; }
+.sub { color: var(--text-2); margin: 0 0 16px; }
+p { margin: 8px 0; } .note { color: var(--text-2); font-size: .9rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 12px 16px; }
+.tile .label { color: var(--text-2); font-size: .85rem; }
+.tile .value { font-size: 2rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .detail { font-size: .9rem; }
+.chart-scroll { overflow-x: auto; margin: 8px 0; }
+.chart { position: relative; min-width: 520px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-2); font-size: 12px; }
+.chart .end-label { fill: var(--text); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin: 4px 0; }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 0; margin-right: 6px;
+  vertical-align: middle; border-top: 3px solid var(--c); }
+.legend span.dashed::before { border-top-style: dashed; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--text);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; font-size: .85rem;
+  white-space: nowrap; opacity: 0; transition: opacity .1s; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.tip b { font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 8px 0; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+td { white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-2); font-weight: 600; font-size: .9rem; }
+td.mark { outline: 2px solid var(--accent-border); outline-offset: -2px; font-weight: 650; }
+details { margin: 8px 0; } summary { cursor: pointer; color: var(--text-2); }
+.scroll { overflow-x: auto; }
+</style></head><body><main><h1>Crecimiento de los rebaños</h1><p class="sub">Qué pasaría con cada rebaño si nadie sacrificara ni faltara forraje, con los datos del ciclo de vida del ganado.</p>
+<style>
+.chart.range { min-width: 0; max-width: 520px; }
+.range .zero { stroke: var(--axis); stroke-width: 1.5; }
+.range .gridline { stroke: var(--grid); }
+.range .span { stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; }
+.range .end { fill: var(--surface); stroke: var(--series-1); stroke-width: 2; }
+.range .mid { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+.range text { fill: var(--text-2); font-size: 14px; }
+.range .row-label { fill: var(--text); font-size: 15px; }
+.range .value { fill: var(--text); font-size: 15px; font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin: 4px 0 12px; align-items: center; }
+.key svg { vertical-align: middle; margin-right: 6px; }
+</style>
+<div class="tiles"><div class="tile"><div class="label">Vacas</div><div class="value">+3,3 % al año</div><div class="detail">se dobla en 21 años, sin sacrificios</div></div><div class="tile"><div class="label">Ovejas</div><div class="value">+5,6 % al año</div><div class="detail">se dobla en 13 años, sin sacrificios</div></div><div class="tile"><div class="label">Cabras</div><div class="value">+20 % al año</div><div class="detail">se dobla en 4 años, sin sacrificios</div></div></div><p>Con los valores propuestos, las vacas apenas crecen y las ovejas y, sobre todo, las cabras se multiplican si nada las frena. Es lo que pide la pregunta 2 del ganado: qué freno pone el juego (forraje, invierno, lobo, enfermedad y sacrificio de otoño).</p><h2>Del forraje escaso al abundante</h2><div class="key"><span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="var(--series-1)"/></svg>valores propuestos</span><span><svg width="44" height="16"><line x1="6" x2="38" y1="8" y2="8" stroke="var(--series-1)" stroke-width="2"/><circle cx="6" cy="8" r="4.5" fill="var(--surface)" stroke="var(--series-1)" stroke-width="2"/><circle cx="38" cy="8" r="4.5" fill="var(--surface)" stroke="var(--series-1)" stroke-width="2"/></svg>del forraje escaso (izquierda) al abundante (derecha)</span></div><div class="chart range"><svg viewBox="0 0 400 246" role="img" aria-label="Crecimiento anual de cada rebaño, del forraje escaso al abundante"><line class="gridline" x1="66.0" x2="66.0" y1="22" y2="204"/><text x="66.0" y="222" text-anchor="middle">−20</text><line class="gridline" x1="111.7" x2="111.7" y1="22" y2="204"/><text x="111.7" y="222" text-anchor="middle">−10</text><line class="zero" x1="157.4" x2="157.4" y1="22" y2="204"/><text x="157.4" y="222" text-anchor="middle">0</text><line class="gridline" x1="203.1" x2="203.1" y1="22" y2="204"/><text x="203.1" y="222" text-anchor="middle">+10</text><line class="gridline" x1="248.9" x2="248.9" y1="22" y2="204"/><text x="248.9" y="222" text-anchor="middle">+20</text><line class="gridline" x1="294.6" x2="294.6" y1="22" y2="204"/><text x="294.6" y="222" text-anchor="middle">+30</text><line class="gridline" x1="340.3" x2="340.3" y1="22" y2="204"/><text x="340.3" y="222" text-anchor="middle">+40</text><line class="gridline" x1="386.0" x2="386.0" y1="22" y2="204"/><text x="386.0" y="222" text-anchor="middle">+50</text><text x="226.0" y="242" text-anchor="middle">crecimiento al año (%)</text><g><title>Vacas: −6,6 % con forraje escaso, +3,3 % con los valores propuestos, +14 % con forraje abundante</title><text class="row-label" x="56" y="63.0" text-anchor="end">Vacas</text><line class="span" x1="127.2" x2="220.4" y1="58.0" y2="58.0"/><circle class="end" cx="127.2" cy="58.0" r="5"/><circle class="end" cx="220.4" cy="58.0" r="5"/><circle class="mid" cx="172.7" cy="58.0" r="7"/><text class="value" x="172.7" y="45.0" text-anchor="middle">+3,3 %</text></g><g><title>Ovejas: −13 % con forraje escaso, +5,6 % con los valores propuestos, +31 % con forraje abundante</title><text class="row-label" x="56" y="119.0" text-anchor="end">Ovejas</text><line class="span" x1="99.7" x2="300.3" y1="114.0" y2="114.0"/><circle class="end" cx="99.7" cy="114.0" r="5"/><circle class="end" cx="300.3" cy="114.0" r="5"/><circle class="mid" cx="182.9" cy="114.0" r="7"/><text class="value" x="182.9" y="101.0" text-anchor="middle">+5,6 %</text></g><g><title>Cabras: −2,3 % con forraje escaso, +20 % con los valores propuestos, +45 % con forraje abundante</title><text class="row-label" x="56" y="175.0" text-anchor="end">Cabras</text><line class="span" x1="147.0" x2="364.3" y1="170.0" y2="170.0"/><circle class="end" cx="147.0" cy="170.0" r="5"/><circle class="end" cx="364.3" cy="170.0" r="5"/><circle class="mid" cx="246.9" cy="170.0" r="7"/><text class="value" x="246.9" y="157.0" text-anchor="middle">+20 %</text></g></svg></div><p class="note">«Escaso» junta todos los valores desfavorables del rango (menos partos y crías, primer parto más tardío, más mortalidad) y «abundante», todos los favorables: son los extremos, no años normales.</p><h2>Las cifras</h2><div class="scroll"><table><thead><tr><th>Rebaño</th><th>Supuesto</th><th>Hijas por hembra</th><th>Crecimiento al año</th><th>Con ese ritmo</th><th>Hembras a los 20 años, de 10</th><th>Se puede sacrificar al año</th></tr></thead><tbody><tr><td>Vacas</td><td>escaso</td><td>0,58</td><td>−6,6 %</td><td>se reduce a la mitad en 10 años</td><td>3</td><td>nada</td></tr><tr><td>Vacas</td><td>propuesto</td><td>1,27</td><td>+3,3 %</td><td>se dobla en 21 años</td><td>19</td><td>3,2 %</td></tr><tr><td>Vacas</td><td>abundante</td><td>2,46</td><td>+14 %</td><td>se dobla en 5 años</td><td>132</td><td>12 %</td></tr><tr><td>Ovejas</td><td>escaso</td><td>0,48</td><td>−13 %</td><td>se reduce a la mitad en 5 años</td><td>1</td><td>nada</td></tr><tr><td>Ovejas</td><td>propuesto</td><td>1,29</td><td>+5,6 %</td><td>se dobla en 13 años</td><td>30</td><td>5,3 %</td></tr><tr><td>Ovejas</td><td>abundante</td><td>2,94</td><td>+31 %</td><td>se dobla en 3 años</td><td>2303</td><td>24 %</td></tr><tr><td>Cabras</td><td>escaso</td><td>0,89</td><td>−2,3 %</td><td>se reduce a la mitad en 30 años</td><td>6</td><td>nada</td></tr><tr><td>Cabras</td><td>propuesto</td><td>2,26</td><td>+20 %</td><td>se dobla en 4 años</td><td>357</td><td>16 %</td></tr><tr><td>Cabras</td><td>abundante</td><td>4,64</td><td>+45 %</td><td>se dobla en 2 años</td><td>17501</td><td>31 %</td></tr></tbody></table></div><p class="note">«Hijas por hembra»: hijas que llega a criar cada hembra en su vida (si es más de 1, el rebaño crece). «Se puede sacrificar al año»: parte de las hembras que se puede quitar cada año sin que el rebaño mengüe, repartida entre todas las edades. Los machos sobrantes se pueden sacrificar casi todos, salvo los sementales y los bueyes.</p><h2>Cerdas y yeguas: falta la mortalidad</h2><p>No hay fuente para su mortalidad ni para su edad máxima, así que los datos las dejan vacías. Lo que sí se puede calcular es cuántas tendrían que morir o sacrificarse cada año para que el rebaño no cambie:</p><div class="scroll"><table><thead><tr><th>Rebaño</th><th>Hijas por hembra si ninguna muriera</th><th>Pérdidas al año que lo dejan estable</th></tr></thead><tbody><tr><td>Cerdas</td><td>11,2</td><td>63 %</td></tr><tr><td>Yeguas</td><td>2,2</td><td>12 %</td></tr></tbody></table></div><p class="note">Para las cerdas, las crías son lechones ya destetados. Una piara puede perder o sacrificar cada año más de la mitad de sus hembras sin menguar: su freno es la comida (bellota y desperdicios) y la matanza. Las yeguas solo aguantan un 12 % de pérdidas al año, potros incluidos, menos de lo que mueren los terneros en su primer año: el lobo y el robo pueden acabar con ellas.</p><h2>Cómo se calcula</h2><p class="note">Datos: <code>data/ganado_ciclo.json</code>, sacados de las tablas de <code>docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md</code>, casi todo reconstrucción con Varrón, Columela y ganadería tradicional actual. Modelo por edades año a año (matriz de Leslie) que cuenta solo hembras: la mitad de las crías son hembras (equilibrio, sin fuente); cada hembra pare desde la edad del primer parto hasta el fin de la cría; muere con la mortalidad del primer año y luego con la adulta, igual a todas las edades. No hay límite de forraje, sacrificios, epizootias, lobo ni robo: es el crecimiento máximo con esos parámetros, no lo que pasará en el juego.</p></main><script>
+document.querySelectorAll('.chart[data-series]').forEach(function (box) {
+  var d = JSON.parse(box.dataset.series), svg = box.querySelector('svg'),
+      tip = box.querySelector('.tip'), cross = svg.querySelector('.cross'),
+      dots = svg.querySelectorAll('.dot'), hit = svg.querySelector('.hit');
+  function show(ev) {
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var i = Math.round((p.x - d.x0) / (d.x1 - d.x0) * (d.xs.length - 1));
+    i = Math.max(0, Math.min(d.xs.length - 1, i));
+    var x = d.x0 + (d.x1 - d.x0) * i / (d.xs.length - 1);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.style.opacity = 1;
+    var rows = ['<div>' + d.xlabel + ' ' + d.xs[i] + '</div>'];
+    d.series.forEach(function (s, k) {
+      dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', s.py[i]); dots[k].style.opacity = 1;
+      rows.push('<div><i style="background:var(' + s.color + ')"></i>' + s.name + ': <b>' + s.fmt[i] + '</b></div>');
+    });
+    tip.innerHTML = rows.join('');
+    var r = box.getBoundingClientRect(), left = ev.clientX - r.left + 12;
+    if (left + tip.offsetWidth > r.width) left = ev.clientX - r.left - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (ev.clientY - r.top - 10) + 'px';
+    tip.style.opacity = 1;
+  }
+  function hide() { tip.style.opacity = 0; cross.style.opacity = 0;
+    dots.forEach(function (c) { c.style.opacity = 0; }); }
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerleave', hide);
+});
+</script></body></html>

@@ -34,6 +34,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Asentamiento (en el núcleo):** cada poblado que existe en la simulación (por ahora, Alto do Castro y Castrolandín). Cada persona vive en uno y puede mudarse a otro, por ejemplo al formar pareja; la mudanza queda en el registro de sucesos.
 - **Situación de partida:** cómo está el mundo el primer día de la partida. En *Lethes* se simulan antes unas décadas de Alto do Castro para que las familias, edades y parentescos sean creíbles, y después sale el grupo que funda Castrolandín.
 - **Cargador y validador de datos:** el cargador es la parte del núcleo que lee un archivo de `data/` y rechaza lo que no tenga sentido; el validador (`tools/validar_datos.py`) comprueba lo mismo, y además las fuentes y la certeza, en cada cambio.
+- **Matriz de Leslie (modelo por edades):** forma de calcular cómo crece una población contando cuántas hembras hay de cada edad, cuántas crías tiene cada edad y cuántas sobreviven de un año al siguiente. Con ella sale el crecimiento anual de cada rebaño en `docs/informes/ganado.html`.
+- **Ciclo de vida (del ganado):** los datos biológicos de cada especie: gestación, edad del primer parto, partos al año, crías por parto, hasta qué edad cría, edad máxima y mortalidad. Están en `data/ganado_ciclo.json`.
 
 ## Términos históricos y arqueológicos
 

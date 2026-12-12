@@ -10,6 +10,7 @@ cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset san
 ./build/debug/sim/galsim --seed 42 --start-bce 300 --years 50 --alto 70 --grupo 28  # partida de la fundación (ADR 0010)
 python3 tools/informe_simulacion.py --partidas 100 --anios 50 --comprobar       # informe HTML (docs/informes/simulacion.html) y criterio H1.4
 python3 tools/informe_yacimientos.py                                            # mapa y cronología de los castros (docs/informes/yacimientos.html)
+python3 tools/informe_ganado.py --comprobar                                     # crecimiento de los rebaños sin freno (docs/informes/ganado.html)
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 ```
