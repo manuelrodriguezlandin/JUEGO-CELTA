@@ -9,6 +9,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 - **El tiempo de cada año y las cosechas** (`historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`), revisado y corregido: análogos de la Galicia moderna (rogativas de Santiago, diezmos), sensibilidad de cada cultivo y un generador de años normales y lluviosos con siete sucesos. Calibrado con 2 millones de años simulados: 1 año de escasez de cada 6 y 1 mala cosecha grave de cada 16. Cinco preguntas en «Para rondas siguientes» de `decisiones/pendientes.md`.
 - **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`), revisado y corregido: Cantodorxo leído entero, reproducción con Varrón y Columela, rebaño por casa y modelo de crecimiento de cada especie (vacas 0–5 % al año según el forraje; ovejas, cabras y cerdos se disparan sin freno). La revisión quitó tres conclusiones sin base (edad fija de sacrificio de los cerdos, menos ovejas en el interior, caballo pequeño como hecho). Cinco preguntas en «Para rondas siguientes».
+- **Datos del ganado** (`data/ganado_ciclo.json`, cargador `load_life_history`): gestación, primer parto, partos al año, crías, fin de la cría y, donde hay fuente, destete, edad máxima y mortalidad de las cinco especies de granja, con rango, certeza y fuente; lo que no tiene fuente queda vacío. En `ganado.json`, el perro y la carne de caballo.
 - Antes (11-12, noche): caza y pesca (ronda 6), ficha de Alto do Castro, datos y página de yacimientos (`docs/informes/yacimientos.html`), parentesco (`kinship.hpp`, corregido un fallo de parejas abuelo–nieta) y 46 nombres comprobados.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
@@ -17,14 +18,14 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Núcleo `galsim`** (C++20), con CI en GCC, Clang + detectores y MSVC:
   - base técnica: azar reproducible, coma fija, calendario, guardar y cargar, registro de sucesos, lector JSON;
   - población: personas, asentamientos, demografía de fondo y nombres;
-  - datos con cargador: épocas, cultivos, ganado, calendario y economía;
+  - datos con cargador: épocas, cultivos, ganado (con su ciclo de vida), calendario, economía, alimentos silvestres y yacimientos;
   - interfaz C para Unreal.
 - **Informe HTML** de simulación (`tools/informe_simulacion.py`) con la comprobación de H1.4: cumple.
 
 ## Siguientes objetivos (en orden)
 
-1. **Datos del ganado (H1.2):** pasar a `data/ganado.json` los parámetros de ciclo de vida del documento del ganado (primer parto, intervalo entre partos, crías por parto, gestación, edad máxima y de retiro de la cría, mortalidad de crías y adultos), cada uno con su certeza y fuente; las fuentes faunísticas ya leídas (Cantodorxo, La Campa Torres, La Ulaña) en `data/fuentes.json`; la carne entre los usos del caballo. Aceptación: cargador en el núcleo y reglas en `validar_datos.py`, pruebas, prueba de robustez y huella de oro sin cambios (el ganado aún no entra en la simulación).
-2. **Investigación del parentesco y la edad en las parejas (para H1.6):** uniones entre parientes que detecta el ADN antiguo de la península y del Atlántico, exogamia en la epigrafía del Noroeste y diferencias de edad en sociedades comparables, para apoyar las dos preguntas de «Para rondas siguientes». Aceptación: apartado de la biblia con etiquetas y fuentes, revisado, y preguntas actualizadas.
+1. **Investigación del parentesco y la edad en las parejas (para H1.6), en marcha:** uniones entre parientes que detecta el ADN antiguo de la península y del Atlántico, exogamia en la epigrafía del Noroeste y diferencias de edad en sociedades comparables, para apoyar las dos preguntas de «Para rondas siguientes». Aceptación: apartado de la biblia con etiquetas y fuentes, revisado, y preguntas actualizadas.
+2. **Página del ganado** (`tools/informe_ganado.py` → `docs/informes/ganado.html`): con `data/ganado_ciclo.json`, cuánto crecería cada rebaño sin freno, con el valor propuesto y con los extremos del rango (forraje escaso o abundante), y su estructura de edades; apoyo para la pregunta 2 del ganado. Aceptación: cifras que cuadran con §7.1 del documento del ganado, legible en móvil y en modo oscuro.
 3. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 4. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 5. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).

@@ -13,12 +13,13 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`): reproducción, alimentación, productos, pérdidas y rebaño por casa, con Cantodorxo leído entero (casi un 60 % de ovicaprinos, vacas de unos 108 cm a la cruz). Recalculé su tabla de crecimiento con un modelo por edades: el vacuno crece del 0 al 5 % al año según el forraje, y ovejas, cabras y cerdos se disparan si nada los frena.
 - **Revisión histórica del ganado aplicada.** El revisor confirmó las fuentes principales, pero quitó tres conclusiones sin base: la edad de 1,5–2 años para los cerdos sale de un solo animal (en Asturias y Burgos se sacrificaban a todas las edades); no hay ningún yacimiento de interior con fauna, así que no se puede decir que allí hubiera menos ovejas; y el número de caballos por castro es reconstrucción (además, en La Ulaña se comían). También corrigió el «establo» de los recintos con patio, que es una interpretación (cambiado también en `arquitectura-y-yacimientos.md`), y cuatro números de pasaje de Columela y Varrón.
 - **Cinco preguntas del ganado** en «Para rondas siguientes» (escala, qué frena el rebaño, quién decide el sacrificio, qué ve el jugador y robo), con dos ajustes del calendario.
+- **Datos del ganado** (`data/ganado_ciclo.json`): un registro por especie y parámetro (gestación, primer parto, partos al año, crías por parto, fin de la cría, destete, edad máxima y mortalidad), con rango, certeza y fuente. El cerdo y el caballo no tienen mortalidad ni edad máxima porque no hay fuente: quedan vacíos, no inventados. El núcleo los carga (`load_life_history`) y comprueba la biología (el primer parto antes del fin de la cría, los partos que caben en un año según la gestación). En `ganado.json`, el perro, la carne de caballo y las fuentes de fauna ya leídas; ocho fuentes nuevas.
 
 **Incidencias**
 - El límite de uso cortó el 11-12 por la noche la revisión y la investigación del ganado; se reanudaron al día siguiente desde donde estaban. Los borradores se guardaron antes en la rama.
 
 **Sigue**
-- Datos del ganado en `data/ganado.json` (ciclo de vida con certeza y fuente) e investigación del parentesco y la edad en las parejas (ESTADO, objetivos 1 y 2).
+- Investigación del parentesco y la edad en las parejas, en marcha (ESTADO, objetivo 1).
 
 ---
 
