@@ -67,6 +67,11 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Memoria de excavación:** informe completo de una excavación arqueológica, con lo encontrado capa a capa, los materiales y las fechas.
 - **Molino de vaivén (o barquiforme):** piedra plana sobre la que se muele el grano moviendo otra piedra adelante y atrás; el **molino circular** (rotatorio), que gira, llega más tarde y es raro antes de los ss. I a. C.–I d. C.
 - **UTM y datum:** las coordenadas UTM dan la posición en metros hacia el este (x) y hacia el norte (y) dentro de un huso (Galicia está en el 29 y, por el este, en el 30). El datum es el modelo de la Tierra que se usa; entre el antiguo ED50 y el actual ETRS89 hay unos 200 m de diferencia.
+- **Casa y compañía:** fórmula de las escrituras gallegas de los ss. XVII–XIX: el hijo o la hija que se queda a vivir con los padres y los cuida recibe a cambio una parte mayor de la herencia. Es una analogía moderna, no un dato del Hierro.
+- **Familia troncal:** casa en la que conviven los padres con un solo hijo o hija casado, que heredará la casa; los demás hermanos se van. Frente a ella, la familia nuclear (padres e hijos solteros).
+- **Matrilocalidad / patrilocalidad:** costumbre de que la pareja, al unirse, vaya a vivir con la familia de la mujer (matrilocalidad) o con la del hombre (patrilocalidad). Se estudia con el ADN antiguo y los isótopos, que muestran quién nació lejos del lugar donde está enterrado.
+- **Mejora (del tercio y el quinto):** parte de la herencia que el derecho castellano permitía dar de más a un hijo o hija; en la Galicia moderna servía para que uno heredara la casa casi entera. Se generaliza en los ss. XVII–XIX, así que no es una costumbre antigua.
+- **Petrucio:** en la Galicia tradicional, el cabeza de la casa (el hombre de la generación mayor), que la dirige mientras vive.
 
 ## Etiquetas de certeza (biblia histórica y datos)
 
