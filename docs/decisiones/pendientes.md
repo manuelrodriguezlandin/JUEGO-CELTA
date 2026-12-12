@@ -94,6 +94,13 @@ No hay pruebas para el Hierro, y si los pueblos cazadores cuidan a propósito la
 
 ## Para rondas siguientes (anotado, aún sin plantear)
 
+- **Tiempo de cada año** (plantear con la respuesta a la ronda 5, pregunta 2, si es la b o la c). Base: `docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`, revisado. Modelo propuesto: cada año agrícola es normal o lluvioso, con rachas, y siete sucesos por ventana del calendario (otoño de siembra lluvioso, ola de frío, helada tardía, mayo–junio lluvioso, siega lluviosa, verano muy seco, septiembre lluvioso), con su efecto en cada cultivo. Comprobado con un guion: 1 año de escasez de cada 6 y 1 de mala cosecha grave de cada 16, con el doble de riesgo tras otro año grave. Lo que más estropea la cosecha es la lluvia, no la sequía. Cinco preguntas:
+  1. ¿Cuánto sabe el jugador del tiempo que viene? ★ señales con fiabilidad limitada (lo que ya ha pasado este año y el saber de los mayores), en palabras en la vista de persona y como horquilla de riesgo en la de organizador; otras: nada hasta que ocurre, o una previsión numérica (anacrónica).
+  2. ¿Comparten el tiempo los castros vecinos? ★ el mismo para la comarca, con diferencias locales (hondonadas con más heladas, granizo en unas parcelas, distinta mezcla de cultivos); otras: independiente en cada castro, o idéntico sin diferencias.
+  3. ¿Puede haber rachas de años malos? ★ persistencia moderada (un año lluvioso se repite en un 43 % de los casos), como 1708–1711 y 1768–69; otras: años independientes, o ciclos marcados de unos 8 años (sin verificar).
+  4. ¿Años fríos de origen volcánico con fecha, como el 43–42 a. C.? ★ solo los fechados, como suceso del director de eventos con efecto moderado y la incertidumbre en el códice; otras: no, o además «años terribles» al azar.
+  5. ¿Qué es una «mala cosecha grave», que dispara la mortalidad por hambre? ★ por debajo del 60 % de una cosecha normal, y «dos malas seguidas» actúa a través de las reservas agotadas; otras: la definición de `crisis-demograficas.md` (menos de la mitad o dos seguidas, sale 1 de cada 11 años), o sin clases, solo con la comida de cada casa.
+
 - **Caza y pesca, siete preguntas más** (preparadas con su contexto en `docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md`, «Preguntas para el director», 2, 3, 6, 8, 10, 11 y 12):
   - Arco en la caza indígena del Hierro: ★ fuera (no hay puntas de flecha prerromanas en castros), disponible en el Neolítico y el Calcolítico.
   - Honda: ★ solo para pastores y caza menor, como reconstrucción (no se conserva, así que no encontrarla es lo esperable).
