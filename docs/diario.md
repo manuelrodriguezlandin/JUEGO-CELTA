@@ -16,11 +16,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Datos del ganado** (`data/ganado_ciclo.json`): un registro por especie y parámetro (gestación, primer parto, partos al año, crías por parto, fin de la cría, destete, edad máxima y mortalidad), con rango, certeza y fuente. El cerdo y el caballo no tienen mortalidad ni edad máxima porque no hay fuente: quedan vacíos, no inventados. El núcleo los carga (`load_life_history`) y comprueba la biología (el primer parto antes del fin de la cría, los partos que caben en un año según la gestación). En `ganado.json`, el perro, la carne de caballo y las fuentes de fauna ya leídas; ocho fuentes nuevas.
 - **Página del ganado** (`tools/informe_ganado.py` → `docs/informes/ganado.html`): con esos datos y un modelo por edades, sin sacrificios las vacas crecen un 3 % al año, las ovejas un 6 % y las cabras un 20 %; con todos los valores del rango en contra, las tres menguan, y con todos a favor, se disparan. Una piara aguanta perder un 63 % de sus hembras al año sin menguar y las yeguas solo un 12 %. Corregida la tabla §7.1 del documento, que usaba supuestos algo distintos de sus propias tablas (daba un 10 % a la oveja y un 15 % a la cabra).
 
+- **Parentesco y parejas** (`historia/04-hierro-castreno/parentesco-y-parejas.md`): ADN antiguo, epigrafía de los *castella*, endogamia y distancias de boda en Terra de Montes (s. XVIII), diferencia de edad, tabúes comparados y clásicos. El revisor confirmó las cifras en los escaneos y pidió medir la causa de tantos primos en vez de suponerla: con un castro de 1000 personas los primos hermanos bajan al 0,4 % de las parejas (12 % en la partida de la fundación a 100 años), pero si la mitad de las parejas sigue saliendo del propio castro, los vecinos no bastan. Corregidas las etiquetas (el ADN pasa a sin verificar; lecturas de un autor sin [CONSENSO]), la inscripción de Fabia ya no se usa como prueba, y se añaden los parientes políticos y la endogamia de aldea.
+- **Preguntas de parejas** en «Para rondas siguientes»: tres en vez de dos (parientes de sangre, parientes políticos y criados en la misma casa, diferencia de edad).
+
 **Incidencias**
 - El límite de uso cortó el 11-12 por la noche la revisión y la investigación del ganado; se reanudaron al día siguiente desde donde estaban. Los borradores se guardaron antes en la rama.
 
 **Sigue**
-- Investigación del parentesco y la edad en las parejas, en marcha (ESTADO, objetivo 1).
+- Investigación de la cooperación y el conflicto dentro y entre castros (ESTADO, objetivo 1); el resto de objetivos depende del director.
 
 ---
 
