@@ -337,23 +337,37 @@ def write_html(path: Path, runs: list[Run], args) -> None:
                 "vivían las parejas no se sabe y la tendencia se decidirá con el diseño de personas.</p>")
 
     kin_counts = {k: 0 for k in KIN_ORDER}
+    birth_counts = {k: 0 for k in KIN_ORDER}
     for r in runs:
         people_by_id = {q.id: q for q in r.people}
         for day_u, woman, man, _home in r.unions:
             if day_u > r.start_day:
                 kin_counts[kinship(people_by_id, woman, man)] += 1
+        for q in r.people:
+            if q.birth > r.start_day and q.mother and q.father:
+                birth_counts[kinship(people_by_id, q.mother, q.father)] += 1
     total_unions = sum(kin_counts.values())
+    total_births = sum(birth_counts.values())
     if total_unions:
+        def share(v: int, total: int) -> str:
+            return f"{100 * v / total:.1f} %".replace(".", ",") if total else "—"
+
         body.append("<h2>Parentesco de las parejas</h2>")
-        rows = [[k, str(v), f"{100 * v / total_unions:.1f} %".replace(".", ",")] for k, v in kin_counts.items()]
-        body.append('<div class="scroll">' + hr.data_table(["Parentesco más cercano", "Parejas", "Porcentaje"], rows)
-                    + "</div>")
-        body.append(f'<p class="note">Parejas formadas después de la salida del grupo, en {len(runs)} partidas. '
-                    "Hoy solo se impiden las parejas entre padres e hijos y entre hermanos o medio hermanos; qué más "
-                    "se impide es una pregunta pendiente (parejas entre parientes, en "
-                    "<code>docs/decisiones/pendientes.md</code>). Solo se simulan dos castros, así que hay menos "
-                    "parejas posibles que en la realidad; y de quienes vivían antes de la historia simulada no se conocen "
-                    "los padres, así que el parentesco lejano sale por debajo del real.</p>")
+        rows = [[k, str(kin_counts[k]), share(kin_counts[k], total_unions), str(birth_counts[k]),
+                 share(birth_counts[k], total_births)] for k in KIN_ORDER]
+        body.append('<div class="scroll">' + hr.data_table(
+            ["Parentesco más cercano", "Parejas", "% de parejas", "Nacidos de padres así", "% de nacidos"], rows)
+            + "</div>")
+        body.append(f'<p class="note">Parejas formadas y niños nacidos después de la salida del grupo, en {len(runs)} '
+                    "partidas. El porcentaje de nacidos es el que se compara con el ADN antiguo, que da en torno a un "
+                    "3 % de personas hijas de primos hermanos o parientes más cercanos (un solo estudio, sin "
+                    "verificar). Hoy solo se impiden las parejas en línea directa (hasta bisabuelos) y entre hermanos o "
+                    "medio hermanos; qué más se impide es una pregunta pendiente (parejas, en "
+                    "<code>docs/decisiones/pendientes.md</code>, con la investigación en "
+                    "<code>docs/historia/04-hierro-castreno/parentesco-y-parejas.md</code>). Solo se simulan dos "
+                    "castros, así que hay menos parejas posibles que en la realidad; y de quienes vivían antes de la "
+                    "historia simulada no se conocen los padres, así que el parentesco lejano sale por debajo del "
+                    "real.</p>")
 
     title = "La fundación de Castrolandín"
     subtitle = (f"Simulación sin gráficos del núcleo · {len(runs)} partidas de {years} años desde la primavera del "
