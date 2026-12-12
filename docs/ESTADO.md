@@ -14,6 +14,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 - **Parentesco y parejas** (`historia/04-hierro-castreno/parentesco-y-parejas.md`), revisado y corregido: el ADN antiguo da en torno a un 3 % de hijos de primos o parientes más cercanos (sin verificar); la exogamia entre castros no aparece en la epigrafía; endogamia y distancias de boda en la Galicia del s. XVIII. Medido con la simulación: el tamaño del grupo de candidatos pesa mucho, pero los castros vecinos no bastan sin desfavorecer a los primos. Tres preguntas en «Para rondas siguientes» (parientes de sangre, parientes políticos, diferencia de edad).
 - **Cooperación y conflicto** (`historia/04-hierro-castreno/cooperacion-y-conflicto.md`), revisado y corregido: no hay datos directos sobre quién mandaba ni cómo se resolvían las disputas; modelo segmentario de Sastre frente a la «sociedad de casas», ayuda mutua por analogía con las aldeas de los ss. XIX–XX y cálculo propio del parapeto final de Castrolandín (de 2500 a 12 000 jornadas). Cinco preguntas en «Para rondas siguientes».
 - **Informe de la fundación:** añade los nacidos según el parentesco de sus padres (5,6 % de padres primos hermanos a 50 años), la cifra que se compara con el ADN antiguo.
+- **Residencia, cabeza de casa y herencia** (`historia/04-hierro-castreno/residencia-y-herencia.md`), revisado y corregido: sin datos del Hierro; en la Galicia occidental del s. XVIII, tres de cada cinco parejas empezaban con unos padres, casi a partes iguales con los de él y los de ella, y la viuda solía seguir al frente de la casa; la casa troncal del interior es de los ss. XVI–XIX. Cinco preguntas en «Para rondas siguientes».
 - Antes (11-12, noche): caza y pesca (ronda 6), ficha de Alto do Castro, datos y página de yacimientos (`docs/informes/yacimientos.html`), parentesco (`kinship.hpp`, corregido un fallo de parejas abuelo–nieta) y 46 nombres comprobados.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
@@ -31,7 +32,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 1. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 2. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 3. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
-4. **Mientras tanto (sin depender del director):** investigación de apoyo para las rondas siguientes (residencia y herencia, que deciden quién encabeza una casa; trabajo diario por sexo y edad para H1.5) y herramientas o pruebas del núcleo.
+4. **Mientras tanto (sin depender del director):** investigación de apoyo para las rondas siguientes (trabajo diario por sexo y edad para H1.5; quizá Nión-Álvarez 2023 sobre la casa del Hierro final) y herramientas o pruebas del núcleo.
 
 ## Bloqueos
 
