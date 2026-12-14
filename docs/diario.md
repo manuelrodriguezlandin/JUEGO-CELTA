@@ -49,7 +49,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - Tres posturas (de pie, andando y con un cesto a la cadera), niños con la cabeza proporcionalmente mayor y ancianos algo encorvados y con canas.
   - Vacas de 1,08 m a la cruz de media (dato de la biblia), con cuello y papada, cabeza que pace o mira al frente, cuernos en lira, patas con corvejón y rabo con borla. La forma y el color son elección estética, sin estándar de raza.
   - Lámina de revisión `figuras.py` (con `--old` para comparar con las figuras anteriores). Las anteriores siguen en `assets.py` como `person_old` y `cow_old`.
-- **Segunda revisión histórica** de `trabajo-tiempos-y-rendimientos.md`, en marcha (`revisor-historico`).
+  - Rebaño de 14 ovejas junto a las vacas: 0,50 m a la cruz (dato de la biblia), hembras sin cuernos (como las de La Campa Torres) y carneros con cuernos enroscados; lana parda oscura como la Soay (reconstrucción).
+  - En la escena hay ahora 28 personas, el tamaño del grupo fundador, y van por el suelo pisado de la croa en vez de pegadas a las casas, donde las tapaban los muros. Rehechas las vistas a ras de suelo y aérea.
+- **Segunda revisión histórica** de `trabajo-tiempos-y-rendimientos.md`: 18 hallazgos (uno alto), sin anacronismos, todos aplicados (el de la pregunta del sexo, completado aquí).
+  - Las filas sin fuente comprobada (trilla, molienda, hilado y tela) quedan como valores de equilibrio, sin citar su origen sin verificar.
+  - La escarda se cuenta por pasada, con dos pasadas. Los totales por hectárea ya casan con sus horquillas: 28 jornadas con bueyes y 40 a mano.
+  - La mampostería de la muralla baja de 0,5 a 0,3 m³ por persona y día, para casar con la piedra de una casa; el aviso de `cooperacion-y-conflicto.md` §1.3 cambia con ella.
+  - La cabaña perecedera pasa de 60 a 90 jornadas.
+  - La trilla se hace con varas o con la pisada del ganado (Plinio dice *perticis*); el mayal articulado queda sin verificar.
+  - Pastoreo: un pastor por 80–100 ovejas, pero por unas 50 cabras.
+  - Preguntas: la de la molienda dice ahora 1,5–3 h por casa de 5; «cuánto trabaja cada casa» y «esfuerzo extra» van por separado, y hay una nueva sobre el sexo y la fuerza. Son 7 preguntas (E3–E9 en `preguntas.html`, que suma 33).
 
 **Sigue**
 - Que el director conteste `preguntas.html` (sobre todo A1, su PC).
