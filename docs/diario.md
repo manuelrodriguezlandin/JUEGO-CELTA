@@ -42,7 +42,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Se para pronto, para no acumular trabajo sin copia en GitHub.
 
 **Hecho (noche, a petición del director: «continúa»)**
-- GitHub sigue sin cuenta vinculada (403 en git y en la API) en todas las ejecuciones de la tarde; el trabajo sigue en local.
+- GitHub estuvo sin cuenta vinculada (403 en git y en la API) desde media mañana. Por la noche el director lo reconectó: se subieron los 8 avances pendientes, la CI salió verde (4/4) y `main` se integró por avance rápido.
 - **Personas y vacas nuevas en el render** (`tools/render/creatures.py`): cuerpos hechos con secciones encadenadas en lugar de cilindros sueltos.
   - Personas con hombros caídos, cinturón, pliegues en la falda de la túnica y mangas que salen del torso.
   - Ropa según Estrabón III 3, 7: los hombres, casi todos con sayo oscuro abierto por delante y prendido al hombro; las mujeres, con vestido largo de color, cenefa en el bajo y a veces manto. Pelo largo pintado sobre la cabeza con línea de nacimiento, trenza en algunas mujeres y barba en algunos hombres.
