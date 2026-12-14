@@ -127,6 +127,18 @@ La excavación muestra las últimas fases (ss. I a. C. – I d. C.); la partida 
 
 ## Para rondas siguientes (anotado, aún sin plantear)
 
+- **Homónimos en el mismo castro** (14-12-2026).
+  - **Contexto:**
+    - La lista tiene 46 nombres verificados (24 de hombre y 22 de mujer). En un castro de unas 40 mujeres vivas, repetir nombres es inevitable, y lo sería también en uno real.
+    - Desde el 14-12, el núcleo ya evita repetir el nombre de un vivo del mismo sexo y castro nacido a menos de 15 años, mientras quede algún nombre libre.
+    - En la crónica de la semilla 42, las parejas de homónimos de edad parecida bajan de 16 a 4, pero quedan repetidos entre generaciones.
+    - Las inscripciones del Noroeste distinguen a las personas por el nombre del padre en genitivo («*Latronius Celtiati f(ilius)*»), a veces con el *castellum* de origen. Ese uso está documentado en época romana; aplicarlo antes de Roma es [RECONSTRUCCIÓN].
+  - **Pregunta: ¿cómo ve el jugador a dos personas con el mismo nombre?**
+    - ★ a) Con el nombre del padre cuando haga falta («Camalus, el de Reburrus»), o de la madre si no hay padre conocido. Pro: el uso documentado y claro. Contra: textos más largos.
+    - b) Añadir los femeninos reconstruidos de la lista C (*Camala\**, *Cloutia\**, *Toutona\**, *Medama\**), marcados en el códice. Pro: más variedad. Contra: son nombres inventados por analogía.
+    - c) a y b juntas.
+    - d) Dejarlo como está, con la edad para distinguirlos.
+
 - **Tiempo de cada año** (plantear con la respuesta a la ronda 5, pregunta 2, si es la b o la c). Base: `docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`, revisado. Modelo propuesto: cada año agrícola es normal o lluvioso, con rachas, y siete sucesos por ventana del calendario (otoño de siembra lluvioso, ola de frío, helada tardía, mayo–junio lluvioso, siega lluviosa, verano muy seco, septiembre lluvioso), con su efecto en cada cultivo. Comprobado con un guion: 1 año de escasez de cada 6 y 1 de mala cosecha grave de cada 16, con el doble de riesgo tras otro año grave. Lo que más estropea la cosecha es la lluvia, no la sequía. Cinco preguntas:
   1. ¿Cuánto sabe el jugador del tiempo que viene? ★ señales con fiabilidad limitada (lo que ya ha pasado este año y el saber de los mayores), en palabras en la vista de persona y como horquilla de riesgo en la de organizador; otras: nada hasta que ocurre, o una previsión numérica (anacrónica).
   2. ¿Comparten el tiempo los castros vecinos? ★ el mismo para la comarca, con diferencias locales (hondonadas con más heladas, granizo en unas parcelas, distinta mezcla de cultivos); otras: independiente en cada castro, o idéntico sin diferencias.

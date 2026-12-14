@@ -20,6 +20,11 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Crónica en vídeo** (`tools/render/cronica.py`): 50 años de la partida de la fundación (semilla 42) sobre el render aéreo, con el registro de sucesos del núcleo tal cual.
 - **Estudio:** cuatro agentes nuevos en `.claude/agents/` y reglas en `docs/estudio.md`. Ronda 7 (PC, orden de trabajo, recursos gráficos, MetaHuman, castro al empezar) y una página con las 24 preguntas abiertas (`docs/informes/preguntas.html`).
 
+**Hecho (madrugada, tarea programada)**
+- **Nombres repetidos** (objetivo 0 bis): en la crónica nacían tres Albura en un año. `NamingSystem` evita ahora, además del nombre de un hermano vivo, el de cualquier vivo del mismo sexo y castro nacido a menos de 15 años, mientras quede algún nombre libre. Es una regla blanda, con prueba nueva en `test_naming.cpp`.
+- Cambian a propósito las huellas de oro del castro y de la fundación; la de dos asentamientos no cambia, porque no usa nombres. Pruebas en verde, también con los detectores.
+- En la semilla 42, las parejas de homónimos de edad parecida bajan de 16 a 4. Las repeticiones restantes son entre generaciones, porque solo hay 46 nombres verificados. Pregunta de diseño «Homónimos» en pendientes.md: distinguirlos por el nombre del padre, como las inscripciones.
+
 **Sigue**
 - Que el director conteste `preguntas.html` (sobre todo A1, su PC).
 - Más calidad visual: personas y vacas con detalle, roca real del cerro, MDT02 o LiDAR del CNIG para el parapeto, vídeo con cámara en movimiento.

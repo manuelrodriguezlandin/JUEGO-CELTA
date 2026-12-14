@@ -1,5 +1,7 @@
 #include "galsim/naming.hpp"
 
+#include "galsim/calendar.hpp"
+
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -13,6 +15,12 @@ namespace {
 constexpr std::uint64_t kNamingStreamTag = 0x4E414D45ULL << 32;  // "NAME"
 
 constexpr std::uint16_t kNoName = 0;
+
+// Two living people of the same settlement born less than this apart do not get
+// the same name when the list allows it: three girls called Albura in one year in
+// a castro of thirty people reads as a bug. Older namesakes stay possible, so a
+// child can still be named after a parent or grandparent.
+constexpr std::int64_t kCohortDays = 15 * kDaysPerYear;
 
 }  // namespace
 
@@ -46,11 +54,35 @@ void NamingSystem::name_newcomers(const World& world) {
         }
         return taken;
     };
+    // Names of the living people of the same settlement and sex born within
+    // kCohortDays of the person (already named, so with a lower id).
+    const auto cohort_names = [&](const Person& person) {
+        std::vector<const PersonalName*> taken;
+        if (person.home == kNoSettlement) return taken;
+        for (PersonId id = 1; id < person.id; ++id) {
+            const Person& other = people[id - 1];
+            if (other.is_dead() || other.home != person.home || other.sex != person.sex) continue;
+            const std::int64_t gap = other.birth_day - person.birth_day;
+            if (gap >= kCohortDays || gap <= -kCohortDays) continue;
+            if (const PersonalName* name = name_of(id)) taken.push_back(name);
+        }
+        return taken;
+    };
     const auto pick_for = [&](const Person& person) -> std::uint16_t {
         for (auto it = epochs.rbegin(); it != epochs.rend(); ++it) {
-            if (names_.candidates(person.sex, (*it)->id).empty()) continue;
+            const std::vector<const PersonalName*> pool = names_.candidates(person.sex, (*it)->id);
+            if (pool.empty()) continue;
+            // Siblings first; the cohort of the settlement only while some name is left.
+            std::vector<const PersonalName*> avoid = sibling_names(person);
+            std::vector<const PersonalName*> wider = avoid;
+            const std::vector<const PersonalName*> cohort = cohort_names(person);
+            wider.insert(wider.end(), cohort.begin(), cohort.end());
+            const bool any_left = std::any_of(pool.begin(), pool.end(), [&](const PersonalName* name) {
+                return std::find(wider.begin(), wider.end(), name) == wider.end();
+            });
+            if (any_left) avoid = std::move(wider);
             Rng rng = world.stream(kNamingStreamTag | person.id);
-            const PersonalName* picked = names_.pick(person.sex, (*it)->id, rng, sibling_names(person));
+            const PersonalName* picked = names_.pick(person.sex, (*it)->id, rng, avoid);
             if (picked == nullptr) return kNoName;
             return static_cast<std::uint16_t>(picked - names_.all().data() + 1);
         }

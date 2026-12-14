@@ -7,7 +7,10 @@
 // sex usable in the epoch of that day (data/epocas.json; the most recent epoch
 // containing the year that offers names), weighted by frequency, from a random
 // stream of its own keyed by the person id. Naming therefore never changes the
-// draws of any other system. In epochs without known names (before the Iron Age)
+// draws of any other system. The draw leaves out the names of living brothers and
+// sisters and, while the list allows it, those of the living people of the same
+// settlement and sex born less than 15 years apart (older namesakes, such as a
+// parent, stay possible). In epochs without known names (before the Iron Age)
 // people stay unnamed; the design of names for those epochs is still open
 // (docs/historia/pueblos-y-onomastica.md §4.5 D, ADR 0008 §9).
 

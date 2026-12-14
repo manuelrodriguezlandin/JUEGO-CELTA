@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -113,6 +114,50 @@ TEST_CASE("Living brothers and sisters do not share a name") {
     CHECK(checked > 200);
     // The draw leaves out the names of living siblings (only five women's names
     // today, so without it clashes would be common in large families).
+    CHECK(clashes == 0);
+}
+
+TEST_CASE("Living people of a castro born less than 15 years apart do not share a name while the list allows it") {
+    World world = make_world(42, from_bce(300));
+    const CastroSetup setup = setup_castro(world, 40, kDataDir);
+    REQUIRE_MESSAGE(setup, setup.error);
+    world.step_days(50 * kDaysPerYear);
+    const std::span<const Person> people = world.people().all();
+    const NameTable& table = setup.naming->names();
+    std::size_t checked = 0;
+    std::size_t clashes = 0;
+    for (const Person& person : people) {
+        // Who was alive in the castro when the person was named (at birth, or at
+        // setup for the founders, who are named together).
+        const bool founder = person.mother == kNobody && person.father == kNobody;
+        std::vector<const PersonalName*> cohort;
+        std::vector<PersonId> cohort_ids;
+        std::vector<const PersonalName*> taken;  // cohort and living siblings of the same sex
+        for (PersonId id = 1; id < person.id; ++id) {
+            const Person& other = people[id - 1];
+            const bool alive = founder || other.death_day > person.birth_day;
+            const bool sibling = (person.mother != kNobody && other.mother == person.mother) ||
+                                 (person.father != kNobody && other.father == person.father);
+            if (alive && sibling && other.sex == person.sex) taken.push_back(setup.naming->name_of(id));
+            const std::int64_t gap = other.birth_day - person.birth_day;
+            if (!alive || other.sex != person.sex || gap >= 15 * kDaysPerYear || gap <= -15 * kDaysPerYear) continue;
+            cohort.push_back(setup.naming->name_of(id));
+            cohort_ids.push_back(id);
+            taken.push_back(setup.naming->name_of(id));
+        }
+        // Skip the cases where the cohort already used every name of the list.
+        const std::vector<const PersonalName*> pool = table.candidates(person.sex, "hierro_ii");
+        const bool exhausted = std::all_of(pool.begin(), pool.end(), [&](const PersonalName* name) {
+            return std::find(taken.begin(), taken.end(), name) != taken.end();
+        });
+        if (exhausted || cohort.empty()) continue;
+        ++checked;
+        for (const PersonId id : cohort_ids) {
+            if (setup.naming->name_of(id) == setup.naming->name_of(person.id)) ++clashes;
+        }
+    }
+    INFO("people checked = " << checked << ", clashes = " << clashes);
+    CHECK(checked > 40);
     CHECK(clashes == 0);
 }
 
