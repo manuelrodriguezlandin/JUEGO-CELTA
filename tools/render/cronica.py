@@ -280,7 +280,7 @@ def main() -> int:
         d.text((64, 52), "CASTROLANDÍN", font=f_small_caps, fill=(*INK_2, a))
         d.text((60, 76), f"{ch.year_bce(day)} a. C.", font=f_title, fill=(*INK, a))
         years_in = k // run.year_days
-        sub = f"{SEASON[month_of(day % run.year_days)].capitalize()} · año {years_in + 1} de la fundación"
+        sub = f"{SEASON[month_of(day % run.year_days)].capitalize()}, año {years_in + 1} de la fundación"
         d.text((64, 196), sub, font=f_sub, fill=(*INK_2, a))
         # panel
         img.alpha_composite(panel.point(lambda v: int(v * fade)) if fade < 1 else panel, panel_box[:2])
