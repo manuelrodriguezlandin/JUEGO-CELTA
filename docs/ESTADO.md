@@ -51,6 +51,7 @@ _Lo primero que lee cada sesión. Breve y al día._
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
   - especificaciones del PC (H0.6, `tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).
+  - **IGME** (`info.igme.es` y `mapas.igme.es`, hoja geológica MAGNA 152): sin acceso no se puede comprobar la roca del cerro, y la piedra de los renders sigue siendo granito provisional. Se pidió permitirlos el 14-12 de madrugada, pero la petición quedó interrumpida; se vuelve a plantear al director en el mensaje, sin repetir la petición sola.
 
 ---
 

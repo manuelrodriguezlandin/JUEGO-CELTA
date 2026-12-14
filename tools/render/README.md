@@ -12,7 +12,7 @@ Imágenes fotorrealistas del castro hechas en la nube, sin Unreal, para enseñar
 | Casa con atrio y su puerta | Identificación propia con la «casa con atrio» de la divulgación; la puerta se abre al vestíbulo | Reconstrucción |
 | Parapeto de tierra (+1,4 m sobre el relieve actual) | «Varios tramos de parapeto» salvo al oeste, donde «desaparece aprovechando la fuerte pendiente» (Ayán coord. 2002: 51); el render no lo pone en el tramo oeste | Reconstrucción |
 | Muralla de piedra sobre el parapeto (1,6 m de alto, 1,4 m de grueso) | Solo la divulgación la menciona [SIN VERIFICAR]; Ayán coord. 2002 describe parapeto y foso, no muralla. Altura y grosor sin analogía publicada (en Alto do Castro solo hay un muro de contención interior en el parapeto) | Reconstrucción |
-| Foso del este | «Pequeño foso al este» (Ayán coord. 2002: 51). Sección en V según Trazas (divulgativa, «posible»); 5 m de boca y 2 m de fondo por analogía con un foso en U de Punta dos Prados | Reconstrucción |
+| Foso del este | «Pequeño foso al este» (Ayán coord. 2002: 51). Sección en V según Trazas (divulgativa, «posible»); 5 m de boca y 2 m de fondo por analogía con un foso en U de Punta dos Prados; se cierra en los últimos 9 m de cada extremo (forma de los extremos, sin dato) | Reconstrucción |
 | Puerta | Posición desconocida. Se pone donde entra hoy la senda, que es el corte moderno de las defensas (no es indicio de puerta) | Reconstrucción |
 | Dos muros paralelos al oeste | Cruzan el borde de la croa; pueden ser un pasillo de acceso, una cata o la musealización | No se dibujan |
 | Cubiertas | Cónicas de paja en las casas circulares y a cuatro aguas en el edificio rectangular (`docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md`; paja de trigo, cebada o junco, sin centeno) | Reconstrucción |
@@ -32,6 +32,12 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
 
 - **Vistas:** `aerial` (desde el sureste), `ground` (dentro de la croa), `valley` (desde el noroeste) y `top` (cenital, a la misma escala que la ortofoto `croa.jpg`, para comparar).
 - **Sol:** `SUN_EL` es la altura del sol en grados y `SUN_AZ`, su dirección.
+- **Vuelo en órbita** (`--view orbit`): arco de 170° del oeste-suroeste al este, acercándose y bajando, con sol de media tarde del sur-suroeste (`SUN_EL=32 SUN_AZ=200`, para no mirar nunca a contraluz). `--frames 240` guarda fotogramas numerados (la salida lleva `####`) y se salta los que ya existen, así que un render cortado se reanuda. Con `--first`/`--last` se reparte en tramos y con `--only 0,120,239` se sacan fotogramas sueltos para comprobar. Cada fotograma de 1280×720 con 16 muestras tarda unos 30 s; después se montan con ffmpeg:
+  ```bash
+  SUN_EL=32 SUN_AZ=200 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp/castro-datos --view orbit --res 1280x720 --samples 16 --frames 240 --out orbita/f####.png
+  ffmpeg -framerate 24 -i orbita/f%04d.png -c:v libx264 -crf 20 -pix_fmt yuv420p orbita.mp4
+  ```
+- **EEVEE no sirve aquí:** sin tarjeta gráfica funciona por software (Mesa), pero con esta escena tarda más que Cycles (más de 10 min para una imagen de 960×540). En un PC con tarjeta gráfica sería otra cosa, pero allí se usará Unreal.
 - **Prueba rápida:** `--res 800x450 --samples 12` (unos 15 s).
 - **Tiempo de un render final:** unos 5–8 min por vista en 4 núcleos.
 

@@ -392,8 +392,12 @@ def castro_mods(x, y, z):
     z = z + bank
     # Eastern ditch: V section, 5 m wide, 2 m deep, 11 m outside the edge, along RING[4..9].
     seg = ring[planta.DITCH_FROM * RING_SUB:planta.DITCH_TO * RING_SUB + 1]
-    dd, _ = poly_dist(x, y, seg + np.array([10.0, 0.0]), closed=False)
-    ditch = np.clip(1 - dd / 2.6, 0, 1) * 2.0 * (~inside)
+    seg = seg + np.array([10.0, 0.0])
+    dd, _ = poly_dist(x, y, seg, closed=False)
+    # Shallower over the last 9 m of each end, so the ditch closes instead of stopping square.
+    to_end = np.minimum(np.hypot(x - seg[0, 0], y - seg[0, 1]), np.hypot(x - seg[-1, 0], y - seg[-1, 1]))
+    taper = np.clip(to_end / 9.0, 0, 1) ** 0.7
+    ditch = np.clip(1 - dd / 2.6, 0, 1) * 2.0 * taper * (~inside)
     z = z - ditch
     return z, d, inside
 
@@ -905,7 +909,10 @@ def scatter_vegetation(tiers, houses, ring, colls):
     xs = (GX + RNG.uniform(-sp / 2, sp / 2, GX.shape)).ravel()
     ys = (GY + RNG.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
     z, a = sample(tiers[0], xs, ys)
-    keep = (RNG.uniform(size=len(xs)) < (0.85 - a["trodden"] * 1.3 - a["field"] * 0.6))
+    # Soft, irregular round edge instead of the square of the grid, which shows from afar.
+    r_edge = 60.0 + 9.0 * np.sin(np.arctan2(ys, xs) * 3.0 + 1.3) + 4.0 * np.sin(xs / 7.0) * np.cos(ys / 9.0)
+    fade = np.clip((r_edge - np.hypot(xs, ys)) / 12.0, 0.0, 1.0)
+    keep = (RNG.uniform(size=len(xs)) < (0.85 - a["trodden"] * 1.3 - a["field"] * 0.6) * fade)
     for (cx, cy, rx, ry, zg) in houses:
         keep &= np.hypot(xs - cx, ys - cy) > max(rx, ry) + 0.2
     n = keep.sum()
@@ -1076,7 +1083,23 @@ def camera(view, z_of):
         cam.lens = 40
         co.location = (-420.0, 260.0, z_of(-420, 260) + 25)
         look_at(co, (0, 0, z_of(0, 0)))
+    elif view == "orbit":
+        cam.lens = 30
+        orbit_pose(co, z_of, 0.0)
     return co
+
+
+def orbit_pose(co, z_of, t):
+    """Camera of the flyover at t in [0, 1]: a 170-degree arc from the west-south-west round
+    the south to the ditch on the east, closing in and coming down. Meant for a sun from the
+    south-south-west, high enough (SUN_EL about 32) that the camera never faces it."""
+    e = t * t * (3.0 - 2.0 * t)  # ease in and out
+    ang = math.radians(-170.0 + 170.0 * e)
+    radius = 150.0 - 50.0 * e
+    height = 58.0 - 26.0 * e
+    top = z_of(0, 0)
+    co.location = (radius * math.cos(ang), radius * math.sin(ang), top + height)
+    look_at(co, (-6.0 * (1 - e), 2.0 * (1 - e), top - 4.0))
 
 
 # ----------------------------------------------------------------------------- main
@@ -1092,6 +1115,11 @@ def main():
     ap.add_argument("--no-grass", action="store_true")
     ap.add_argument("--haze", type=float, default=0.0)
     ap.add_argument("--save-blend", default="")
+    ap.add_argument("--frames", type=int, default=1,
+                    help="frames of the orbit view; the output is then a pattern with ####")
+    ap.add_argument("--first", type=int, default=0)
+    ap.add_argument("--last", type=int, default=-1)
+    ap.add_argument("--only", default="", help="comma-separated frame numbers, for checks")
     args = ap.parse_args(argv)
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1189,9 +1217,30 @@ def main():
     print("build s", round(time.time() - t0, 1))
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=args.save_blend)
+    if args.frames > 1:
+        render_frames(args, z_of)
+        return
     t1 = time.time()
     bpy.ops.render.render(write_still=True)
     print("render s", round(time.time() - t1, 1))
+
+
+def render_frames(args, z_of):
+    """Render frames first..last of the flyover as numbered PNGs, skipping those already
+    on disk so an interrupted run can resume. The scene stays loaded between frames."""
+    sc = bpy.context.scene
+    sc.render.use_persistent_data = True
+    last = args.frames - 1 if args.last < 0 else min(args.last, args.frames - 1)
+    frames = [int(f) for f in args.only.split(",")] if args.only else range(args.first, last + 1)
+    for k in frames:
+        path = args.out.replace("####", f"{k:04d}")
+        if os.path.exists(path):
+            continue
+        orbit_pose(sc.camera, z_of, k / (args.frames - 1))
+        sc.render.filepath = path
+        t1 = time.time()
+        bpy.ops.render.render(write_still=True)
+        print("frame", k, "render s", round(time.time() - t1, 1), flush=True)
 
 
 if __name__ == "__main__":
