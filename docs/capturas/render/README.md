@@ -4,7 +4,7 @@ Hechos en la nube con `tools/render/` (Blender, Cycles en CPU) a partir del reli
 
 | Archivo | Qué muestra | En qué fijarse |
 |---|---|---|
-| `castrolandin-aerial.jpg` | El castro desde el sureste, a unos 50 m de altura | Forma real de la croa y del cerro; casas en su sitio; paja, piedra y robledal |
+| `castrolandin-aerial.jpg` | El castro desde el sureste, a unos 50 m de altura (rehecha el 14-12 por la noche con la gente nueva) | Forma real de la croa y del cerro; casas en su sitio; paja, piedra y robledal; las 28 personas por los caminos de la croa |
 | `castrolandin-ground.jpg` | Dentro de la croa, a la altura de los ojos, desde el grupo sur (rehecha el 14-12 por la noche con la gente nueva) | Paja por haces, muros de piedra, el edificio rectangular y la casa con atrio; la gente va por el suelo pisado entre las casas (28 personas, el tamaño del grupo fundador; solo unas pocas caen en el encuadre) |
 | `castrolandin-valley.jpg` | El cerro desde el noroeste, a unos 500 m | Relieve real del entorno; manchas de bosque, pasto y matorral |
 | `castrolandin-top.jpg` | Vista cenital a la misma escala que la ortofoto | Para comparar la planta con la excavación |
