@@ -118,7 +118,8 @@ class Chronicle:
                     feed.append((day, "death", text))
             elif kind == KIND_UNION:
                 if value == CASTRO:
-                    feed.append((day, "union", f"{self.name(subj)} y {self.name(obj)} forman pareja"))
+                    feed.append((day, "union", f"{self.name(subj)} ({self.age(subj, day)}) y "
+                                               f"{self.name(obj)} ({self.age(obj, day)}) forman pareja"))
             elif kind == KIND_MOVE:
                 origin, reason = value & 0xFFFFFFFF, value >> 32
                 deltas.append((day, origin, -1))
@@ -185,6 +186,7 @@ def main() -> int:
     ap.add_argument("--salida", required=True)
     ap.add_argument("--seg-anio", type=float, default=2.0, help="seconds of video per simulated year")
     ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--crf", type=int, default=23, help="x264 quality (lower is better and bigger)")
     ap.add_argument("--limite", type=int, default=0, help="render only N frames (tests)")
     ap.add_argument("--fotogramas", default="", help="comma-separated seconds: save those frames as PNG and stop")
     args = ap.parse_args()
@@ -253,7 +255,7 @@ def main() -> int:
     stills = [float(v) for v in args.fotogramas.split(",") if v.strip()]
     ff = None if stills else subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "medium",
-                           "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", args.salida],
+                           "-crf", str(args.crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", args.salida],
                           stdin=subprocess.PIPE)
 
     panel_box = (1428, 60, 1868, 760)
