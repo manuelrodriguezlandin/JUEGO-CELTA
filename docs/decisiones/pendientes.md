@@ -2,7 +2,7 @@
 
 Preguntas de diseño abiertas. Cada una tiene contexto, opciones con pros y contras y la recomendación del estudio (★). El director puede responder rápido, por ejemplo: "1a, 2a, 3a, 4a, 5a". Cuando responda, la decisión pasa a `docs/decisiones/` y se borra de aquí.
 
-_Ronda 1 respondida el 2026-12-08 → [0004](0004-ronda-1-pilares-realismo-idiomas-multijugador.md). Ronda 2 y directrices, el 2026-12-09 → [0008](0008-ronda-2-prototipo-y-directrices.md). Rondas 3 y 4, el 2026-12-10 → [0009](0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md)._
+_Ronda 1 respondida el 2026-12-08 → [0004](0004-ronda-1-pilares-realismo-idiomas-multijugador.md). Ronda 2 y directrices, el 2026-12-09 → [0008](0008-ronda-2-prototipo-y-directrices.md). Rondas 3 y 4, el 2026-12-10 → [0009](0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md). Residencia y herencia, el 2026-12-14 → [0012](0012-residencia-casa-herencia-y-viudez.md)._
 
 ---
 
@@ -89,6 +89,39 @@ No hay pruebas para el Hierro, y si los pueblos cazadores cuidan a propósito la
 - a) Ninguna norma: solo cuenta cuántos animales nacen y mueren. Prudente, pero el jugador no puede responder al agotamiento con costumbres.
 - **b) Sin norma al empezar; el organizador puede proponer una costumbre de veda (no matar hembras con crías, no cazar en la época de partos) que el castro acepta o rechaza, con su coste de opinión. El códice explica el debate ★.**
 - c) Norma fija desde el principio. Presentaría como hecho algo sin pruebas.
+
+---
+
+## Ronda 7 · Producción y gráficos (planteada el 2026-12-14)
+
+Contexto: el 14-12 el director pidió gráficos «más top», un castro fiel a la excavación y un relieve preciso, y dio autonomía para montar un estudio con varios agentes hacia un producto profesional. Las cinco preguntas, con sus opciones, están también en `docs/informes/preguntas.html` (bloque A), junto con las rondas 5 y 6 y las de relaciones.
+
+### 1. ¿Qué ordenador tiene el director para el juego?
+Sin conocer la CPU, la GPU y la memoria no se puede fijar la calidad ni los objetivos de rendimiento (H0.6).
+- **a) Que mande una captura de Administrador de tareas → Rendimiento (CPU, GPU y memoria) ★.**
+- b) Aún no tiene un PC adecuado: preparar opciones con precio.
+- c) Verlo más adelante (retrasa todo lo de Unreal).
+
+### 2. ¿En qué orden se trabaja?
+- **a) Seguir con la simulación de la vida en el castro en la nube y, con el PC, empezar en paralelo una porción vertical en Unreal (Castrolandín y su entorno real, unas decenas de personas, un año jugable con gráficos finales) ★.**
+- b) Parar la simulación y centrarse en los gráficos.
+- c) Terminar toda la Fase 1 antes de tocar Unreal.
+
+### 3. ¿De dónde salen los recursos gráficos de alta calidad?
+- **a) Bibliotecas con licencia clara (Quixel Megascans en Fab, tras comprobar licencia y coste; Poly Haven, CC0) y modelos propios para lo que es de época ★.**
+- b) Solo material propio y procedural (más lento, peor resultado).
+- c) Lo anterior más presupuesto para encargar modelos de época (con coste propuesto).
+
+### 4. ¿Cómo se hacen las personas?
+- **a) MetaHuman (tras comprobar su licencia) con ropa, peinados y rasgos de época hechos aparte ★.**
+- b) Modelos propios: más control, menos realismo.
+- c) Decidirlo con el PC delante.
+
+### 5. ¿Cómo es Castrolandín al empezar la partida (300 a. C.)?
+La excavación muestra las últimas fases (ss. I a. C. – I d. C.); la partida empieza con la llegada del grupo de Alto do Castro (0009).
+- **a) Cerro, relieve y borde de la croa reales desde el principio; el grupo levanta cabañas de madera y barro y con los años puede llegar a la planta conocida, que el códice enseña como «lo que se sabe que se construyó» ★.**
+- b) El castro ya construido como en la excavación (anacrónico; licencia creativa).
+- c) Construcción libre, sin referencia a la planta real.
 
 ---
 

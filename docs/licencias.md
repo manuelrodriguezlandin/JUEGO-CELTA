@@ -8,6 +8,7 @@ Todo recurso o código ajeno que entra en el repositorio se anota aquí **antes*
 |---|---|---|---|---|---|
 | doctest | 2.4.11 | MIT | https://github.com/doctest/doctest | `third_party/doctest/` (incluye `LICENSE.txt`) | Pruebas automáticas del núcleo |
 | three.js | 0.160.0 | MIT | https://www.npmjs.com/package/three | No se incluye en el repositorio; se descarga con npm al generar la maqueta (`tools/maqueta/README.md`) | Maqueta visual previa a Unreal (solo capturas) |
+| Blender como módulo de Python (`bpy`) | 5.3.1 | GPL 2.0 o posterior (el programa); las imágenes que genera son nuestras y no quedan sujetas a la GPL | https://pypi.org/project/bpy/ | No se incluye en el repositorio; se instala con pip en un entorno aparte (`tools/render/README.md`) | Renders fuera de Unreal: herramienta, no forma parte del juego |
 
 ## Algoritmos implementados por el estudio a partir de referencias públicas
 
@@ -18,7 +19,14 @@ Todo recurso o código ajeno que entra en el repositorio se anota aquí **antes*
 
 ## Datos geográficos
 
-_Ninguno integrado todavía (fase "mapa real")._ Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa antes de descargar:
+**En uso desde el 2026-12-14 (solo para renders; no se guardan en el repositorio, se descargan con `tools/render/bajar_datos.py`):**
+
+| Conjunto | Servicio | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| IGN **MDT05** (malla de 5 m, alturas en metros enteros en este servicio) y **MDT25** | WCS de elevaciones del IGN (`servicios.idee.es/wcs-inspire/mdt`) | CC BY 4.0 (productos del IGN/CNIG) | Relieve de los renders de Castrolandín y su entorno | «MDT05 y MDT25 © Instituto Geográfico Nacional, CC BY 4.0» |
+| **PNOA** máxima actualidad (ortofoto) | WMS del IGN (`www.ign.es/wms-inspire/pnoa-ma`) | CC BY 4.0 | Digitalizar la planta de las estructuras excavadas y comprobar la fidelidad; no se usa como textura | «PNOA cedido por © Instituto Geográfico Nacional, CC BY 4.0» |
+
+Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa antes de descargar:
 
 | Conjunto | Qué aporta | Licencia (según metadatos) | Notas |
 |---|---|---|---|

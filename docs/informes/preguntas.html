@@ -1,0 +1,187 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Preguntas pendientes</title><style>
+
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#2a2620;--muted:#6b6256;--line:#ddd4c4;--accent:#7a4b1e;--rec:#eaf1e3;--recline:#5f7f3a}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--ink:#ece6dc;--muted:#a89f92;--line:#3b362f;--accent:#e0a868;--rec:#26301f;--recline:#9cc06f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.2rem;margin:2rem 0 .3rem;color:var(--accent)}
+.lead{color:var(--muted)}.tip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:16px 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.q h3{margin:0 0 4px;font-size:1.02rem}.code{display:inline-block;min-width:2.4em;font-weight:700;color:var(--accent)}
+.ctx{color:var(--muted);font-size:.93rem;margin:2px 0 8px}ol{margin:0;padding:0;list-style:none}
+li{padding:6px 10px;border-radius:8px;margin:3px 0;border:1px solid transparent}li b{display:inline-block;width:1.4em}
+li.rec{background:var(--rec);border-color:var(--recline)}small{color:var(--muted)}
+
+</style></head><body><main>
+<h1>Preguntas pendientes para el director</h1>
+<p class='lead'>Lethes: Terra Castrexa · 14-12-2026 · 24 preguntas. La opción recomendada va en verde con ★.</p>
+<div class='tip'><b>Para contestar rápido:</b> escribe los códigos, por ejemplo «A1a, A2a, B1c…». Si estás de acuerdo con todas las recomendadas de un bloque, basta con «B todas ★» (o «todas ★»). Puedes añadir lo que quieras con tus palabras, como hiciste con la herencia.</div>
+<h2>Ronda 7 · Producción y gráficos (nueva)</h2><p class='ctx'>Para llegar a un juego profesional necesito estas cinco decisiones. Son las que más pesan ahora.</p>
+<div class='q'><h3><span class='code'>A1</span>¿Qué ordenador tienes para el juego?</h3>
+<p class='ctx'>Unreal Engine 5 con calidad alta necesita una tarjeta gráfica potente. Sin saber tu equipo no puedo fijar la calidad ni el rendimiento (hito H0.6).</p>
+<ol>
+<li class='rec'><b>a)</b> Te mando los datos: en Windows, Administrador de tareas → Rendimiento; una captura de CPU, GPU y memoria me vale ★</li>
+<li><b>b)</b> Aún no tengo un PC adecuado: prepárame opciones con precio</li>
+<li><b>c)</b> Prefiero que lo veamos más adelante (retrasa todo lo de Unreal)</li>
+</ol></div>
+<div class='q'><h3><span class='code'>A2</span>¿En qué orden trabajamos?</h3>
+<p class='ctx'>Hoy el núcleo simula la demografía (nacer, emparejarse, morir, mudarse) y hay investigación para casi todo. Falta el trabajo diario, la comida, las casas y la parte gráfica jugable.</p>
+<ol>
+<li class='rec'><b>a)</b> Seguir con la simulación de la vida en el castro en la nube y, en cuanto tenga tu PC, empezar en paralelo una «porción vertical» en Unreal: Castrolandín y su entorno real, unas decenas de personas y un año jugable con gráficos finales ★</li>
+<li><b>b)</b> Parar la simulación y centrarnos ya en los gráficos</li>
+<li><b>c)</b> Terminar toda la simulación de la Fase 1 antes de tocar Unreal</li>
+</ol></div>
+<div class='q'><h3><span class='code'>A3</span>¿De dónde sacamos los recursos gráficos de alta calidad?</h3>
+<p class='ctx'>Para un nivel tipo Manor Lords hacen falta rocas, suelos y plantas escaneados de verdad. Lo de estas imágenes es todo procedural y propio.</p>
+<ol>
+<li class='rec'><b>a)</b> Bibliotecas gratuitas con licencia clara: Quixel Megascans en Fab (escaneos fotográficos; compruebo la licencia y el coste antes de usarlos) y Poly Haven (CC0), más modelos propios para lo que es de época (casas, ropa, herramientas) ★</li>
+<li><b>b)</b> Solo material propio y procedural: más lento y peor resultado</li>
+<li><b>c)</b> Lo anterior y, además, presupuesto para encargar modelos de época a artistas (te propondría el coste)</li>
+</ol></div>
+<div class='q'><h3><span class='code'>A4</span>¿Cómo hacemos a las personas?</h3>
+<p class='ctx'>MetaHuman es la herramienta de Epic para personas muy realistas dentro de Unreal, con rostros, cuerpos y animación.</p>
+<ol>
+<li class='rec'><b>a)</b> MetaHuman (compruebo su licencia) con ropa, peinados y rasgos de época hechos aparte ★</li>
+<li><b>b)</b> Personas modeladas por nosotros: más control, menos realismo</li>
+<li><b>c)</b> Decidirlo cuando tengamos tu PC</li>
+</ol></div>
+<div class='q'><h3><span class='code'>A5</span>¿Cómo es Castrolandín al empezar la partida, en el 300 a. C.?</h3>
+<p class='ctx'>La excavación muestra el castro en sus últimas fases (ss. I a. C. – I d. C.). Ya decidiste que la partida empieza con la llegada del grupo de Alto do Castro (0009).</p>
+<ol>
+<li class='rec'><b>a)</b> El cerro, el relieve y el borde de la croa son los reales desde el principio. El grupo levanta sus primeras cabañas de madera y barro y, con los años, puede llegar a la planta que conocemos. El códice enseña la planta excavada como «lo que se sabe que se construyó» ★</li>
+<li><b>b)</b> Empezar con el castro ya construido como en la excavación (anacrónico; licencia creativa)</li>
+<li><b>c)</b> Construcción libre, sin referencia a la planta real</li>
+</ol></div>
+<h2>Ronda 5 · Alto do Castro y crisis (pendiente desde el 10-12)</h2><p class='ctx'>Base: docs/historia/04-hierro-castreno/crisis-demograficas.md.</p>
+<div class='q'><h3><span class='code'>B1</span>¿Cuánta gente hay en Alto do Castro?</h3>
+<p class='ctx'>La única estimación académica es «tal vez no más de 60 ó 70» (Parcero 2000: 92). Si se van 40, quedan 30.</p>
+<ol>
+<li><b>a)</b> Castrolandín 40 y Alto do Castro 30: 70 en total, la cifra de Parcero; Alto do Castro queda frágil</li>
+<li><b>b)</b> Castrolandín 40 y Alto do Castro 60: 100 en total, licencia explicada en el códice</li>
+<li class='rec'><b>c)</b> Castrolandín unas 28 y Alto do Castro unas 42: 70 en total, dentro de tu rango; la aldea empieza más expuesta ★</li>
+</ol></div>
+<div class='q'><h3><span class='code'>B2</span>¿De dónde salen las malas cosechas?</h3>
+<p class='ctx'>Analogías: una escasez cada 5–7 años y una mala cosecha grave cada 10–25.</p>
+<ol>
+<li><b>a)</b> Un suceso al azar con esa probabilidad</li>
+<li class='rec'><b>b)</b> Del tiempo de cada año (lluvia, heladas, sequía) sobre cada cultivo, calibrado a esa frecuencia; el jugador se protege con cultivos variados y reservas ★</li>
+<li><b>c)</b> El tiempo de cada año más unos «años terribles» raros aparte</li>
+</ol></div>
+<div class='q'><h3><span class='code'>B3</span>¿Cómo mata el hambre?</h3>
+<p class='ctx'>En las crisis gallegas modernas, las muertes suben un 30–150 % en el año malo, sobre todo entre niños pequeños y viejos.</p>
+<ol>
+<li><b>a)</b> Un multiplicador de mortalidad por edad durante la crisis</li>
+<li class='rec'><b>b)</b> Según lo que come cada persona (reservas, reparto, ayuda de parientes, bellota), con esas cifras como objetivo ★</li>
+<li><b>c)</b> El multiplicador ahora y la comida de cada persona cuando exista ese sistema</li>
+</ol></div>
+<div class='q'><h3><span class='code'>B4</span>¿Cómo llegan las epidemias?</h3>
+<p class='ctx'>En castros pequeños, muchas enfermedades llegan de fuera, golpean y se van.</p>
+<ol>
+<li><b>a)</b> Un sorteo en cada castro</li>
+<li class='rec'><b>b)</b> Por los contactos (visitas, parejas, intercambio): puede pasar de Alto do Castro a Castrolandín ★</li>
+<li><b>c)</b> Un sorteo para toda la comarca a la vez</li>
+</ol></div>
+<div class='q'><h3><span class='code'>B5</span>¿De dónde sale la violencia?</h3>
+<p class='ctx'>No hay datos de muertes violentas en los castros gallegos anteriores a Roma.</p>
+<ol>
+<li><b>a)</b> Un suceso al azar más</li>
+<li class='rec'><b>b)</b> Del sistema de conflictos con los vecinos (robos de ganado, incursiones, venganzas), con causas que se pueden seguir ★</li>
+<li><b>c)</b> Fuera del prototipo hasta la fase de guerra</li>
+</ol></div>
+<h2>Ronda 6 · Caza (pendiente desde el 11-12)</h2><p class='ctx'>Base: docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md.</p>
+<div class='q'><h3><span class='code'>C1</span>¿Qué métodos de caza hay?</h3>
+<p class='ctx'>Solo la lanza y los perros tienen algo de base en el Noroeste; lo demás es analogía.</p>
+<ol>
+<li><b>a)</b> Solo rececho, espera y batida con lanza y perros</li>
+<li class='rec'><b>b)</b> Además lazos, cepos y hoyos, marcados como reconstrucción; los hoyos con un tope ★</li>
+<li><b>c)</b> Todo lo anterior y redes grandes</li>
+</ol></div>
+<div class='q'><h3><span class='code'>C2</span>¿A qué escala se simulan los animales salvajes?</h3>
+<ol>
+<li><b>a)</b> Una población por especie para todo el territorio</li>
+<li class='rec'><b>b)</b> Zonas de cerca de 1 km²: la caza agota primero lo cercano y hay que ir más lejos ★</li>
+<li><b>c)</b> Animal a animal</li>
+</ol></div>
+<div class='q'><h3><span class='code'>C3</span>¿Cómo cambia con la edad la maestría del cazador?</h3>
+<ol>
+<li class='rec'><b>a)</b> Máximo hacia los 30–40 años y declive lento (Koster y otros 2020) ★</li>
+<li><b>b)</b> Máximo hacia los 25, con la fuerza</li>
+<li><b>c)</b> Solo la experiencia, sin efecto de la edad</li>
+</ol></div>
+<div class='q'><h3><span class='code'>C4</span>¿Cómo ve el jugador cuánta caza queda?</h3>
+<ol>
+<li><b>a)</b> En palabras (abundante, normal, escasa…)</li>
+<li><b>b)</b> Una cifra con su horquilla</li>
+<li class='rec'><b>c)</b> Palabras en la vista de persona y horquilla en la de organizador ★</li>
+</ol></div>
+<div class='q'><h3><span class='code'>C5</span>¿Se respetan las hembras preñadas o con crías?</h3>
+<p class='ctx'>No hay pruebas para el Hierro; es un debate abierto.</p>
+<ol>
+<li><b>a)</b> Ninguna norma</li>
+<li class='rec'><b>b)</b> Sin norma al empezar; el organizador puede proponer una costumbre de veda que el castro acepta o rechaza ★</li>
+<li><b>c)</b> Norma fija desde el principio</li>
+</ol></div>
+<h2>Relaciones: parejas, cooperación y huérfanos (preparadas el 12-12 y el 14-12)</h2><p class='ctx'>Base: parentesco-y-parejas.md, cooperacion-y-conflicto.md y residencia-y-herencia.md.</p>
+<div class='q'><h3><span class='code'>D1</span>Parejas entre parientes de sangre</h3>
+<p class='ctx'>Hoy, a 100 años, salen un 12 % de parejas de primos hermanos y un 3–4 % de tío o tía con sobrina o sobrino; el ADN antiguo da en torno a un 3 % de hijos de parientes cercanos.</p>
+<ol>
+<li><b>a)</b> Dejarlo como está</li>
+<li class='rec'><b>b)</b> Impedir tío o tía con sobrina o sobrino y desfavorecer a los primos hermanos (objetivo 1–3 % de nacidos de primos) ★</li>
+<li><b>c)</b> Como la b, pero tío o tía con sobrina o sobrino muy raro en vez de imposible</li>
+<li><b>d)</b> Impedir también los primos hermanos</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D2</span>Parientes políticos y criados en la misma casa</h3>
+<p class='ctx'>Con las segundas nupcias pueden salir padrastro con hijastra o suegra con yerno.</p>
+<ol>
+<li><b>a)</b> Ninguna regla</li>
+<li class='rec'><b>b)</b> Impedir padrastros con hijastros y suegros con nueras o yernos; los hermanastros criados juntos, menos probables ★</li>
+<li><b>c)</b> Como la b, y además impedir del todo las parejas criadas en la misma casa</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D3</span>Diferencia de edad en las parejas</h3>
+<p class='ctx'>Hoy, en un 8 % de las parejas el hombre es mayor por 20 años o más.</p>
+<ol>
+<li><b>a)</b> Dejarlo como está</li>
+<li class='rec'><b>b)</b> Un límite blando, más tolerante con los viudos; objetivo de un 2 % o menos con 20 años o más de diferencia ★</li>
+<li><b>c)</b> Un límite fijo de 15 años</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D4</span>¿Quién decide en el castro?</h3>
+<p class='ctx'>No hay datos directos; el cabeza de casa ya está decidido (0012).</p>
+<ol>
+<li><b>a)</b> Nadie: cada casa lo suyo y el jugador lo común</li>
+<li class='rec'><b>b)</b> Una asamblea de cabezas de casa donde pesan la edad y el prestigio, sin jefe hereditario; el jugador es una voz con mucho peso ★</li>
+<li><b>c)</b> Un jefe con autoridad</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D5</span>¿Cómo se hacen las obras comunes (muralla, foso, parapeto)?</h3>
+<p class='ctx'>Cálculo propio: el parapeto final de Castrolandín costaría de 2500 a 12 000 jornadas.</p>
+<ol>
+<li><b>a)</b> El jugador asigna a cada persona</li>
+<li class='rec'><b>b)</b> La asamblea acuerda la obra, cada casa aporta según sus adultos, en temporada baja y con banquete al terminar ★</li>
+<li><b>c)</b> Obra abstracta con «puntos de trabajo»</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D6</span>¿Hay ayuda mutua entre casas?</h3>
+<p class='ctx'>Analogía de la Galicia de 1909: la roga o axuda, devuelta jornada por jornada.</p>
+<ol>
+<li><b>a)</b> No</li>
+<li class='rec'><b>b)</b> Intercambio de jornadas con la cuenta guardada, más ayuda a quien no puede trabajar ★</li>
+<li><b>c)</b> Como la b, y además turnos de pastoreo</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D7</span>¿Cómo se resuelven las disputas?</h3>
+<ol>
+<li><b>a)</b> Solo con el jugador como juez</li>
+<li class='rec'><b>b)</b> Una escala: arreglo entre casas, mediación, compensación, exclusión, represalia y, al final, que un grupo se vaya ★</li>
+<li><b>c)</b> Solo cambian la opinión</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D8</span>Banquetes y prestigio</h3>
+<ol>
+<li><b>a)</b> Sin banquetes</li>
+<li class='rec'><b>b)</b> Familiares y comunitarios en el calendario, con asiento por edad y prestigio modesto para quien convida ★</li>
+<li><b>c)</b> Banquetes como herramienta principal del jugador</li>
+</ol></div>
+<div class='q'><h3><span class='code'>D9</span>Huérfanos</h3>
+<p class='ctx'>Lo único que no comentaste en residencia y herencia; está aplicado de forma provisional.</p>
+<ol>
+<li class='rec'><b>a)</b> Van con el pariente más cercano que encabece una casa, que guarda la casa hasta que el mayor sea adulto ★</li>
+<li><b>b)</b> Los cuida la comunidad</li>
+<li><b>c)</b> Lo decide la familia, como la herencia</li>
+</ol></div>
+<p><small>El detalle de cada pregunta, con sus fuentes, está en docs/decisiones/pendientes.md y en los documentos de docs/historia/.</small></p></main></body></html>

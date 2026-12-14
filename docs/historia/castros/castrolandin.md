@@ -37,7 +37,7 @@
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
 |---|---|---|---|---|
-| Coordenadas de la croa (WGS84) | 42,6369 N; 8,5524 O | ± 0,2 km | [SIN VERIFICAR] | Agregador web (aroundus.com) *(divulgativa)*. Coherente con "a un kilómetro del centro de Cuntis" (Turismo Rías Baixas, *divulgativa*): cálculo propio de 0,8 km al ENE del punto de Cuntis en la Wikipedia (42,6353 N; 8,5618 O). Confirmar con el catálogo de patrimonio de la Xunta o con LiDAR. |
+| Coordenadas de la croa (WGS84) | 42,63682 N; 8,55234 O (centro de la croa, medido en la ortofoto PNOA el 14-12-2026, §5.1 bis) | ± 10 m | [CONSENSO sobre lo visible] | Ortofoto PNOA y MDT05 del IGN (CC BY 4.0). Concuerda con el agregador web (aroundus.com, *divulgativa*; a unos 10 m) y con las UTM de Ayán coord. 2002: 51, que pasadas de ED50 a ETRS89 (cálculo propio, sin rejilla de cambio) quedan a unos 23 m. |
 | Coordenadas UTM | 536 850 / 4 720 805 (hoja 152-II del 1:25 000) | — | [CONSENSO] | Ayán coord. 2002: 51 *(leído)*; sin datum declarado (probablemente ED50). Catálogo de Patrimonio GA36015009. A 0,8 km al NNO de Alto do Castro. |
 | Altitud de la croa | 245 m | 229–251 m | [CONSENSO] | 245 m en Ayán coord. 2002: 51 *(leído)*; también 245 m (Turismo Rías Baixas), 242 m (Wikiloc), 229 m (aroundus), unos 251 m (guía local) *(divulgativas)*. Se tomará del modelo digital del terreno (MDT). |
 | Forma del cerro | pequeño monte con la cima allanada ("Chan do Castro") | — | [SIN VERIFICAR] | Guías *(divulgativas)*. El LiDAR del PNOA mostrará el aterrazamiento. |
@@ -229,6 +229,23 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 - **[SIN VERIFICAR]** La web de la Fundación sitúa en el sector sur una **casa con atrio**, otra circular y una rectangular *(divulgativa)*. Nota: las dos descripciones divulgativas no encajan del todo; hay que leer las memorias.
 - **[CONSENSO]** En el **sector 2** hay una cabaña de planta rectangular. Junto al exterior de su muro oeste apareció la arracada, en un relleno adosado a las construcciones de la última fase (Parcero-Oubiña et al. 2009: 97 y 100) *(leído)*. La planta de su figura 25 muestra un grupo de cabañas circulares al norte del cerro y otro grupo, con estructuras circulares y rectangulares, al sur.
 - **[SIN VERIFICAR]** Hay al menos una **unidad doméstica formada por los edificios D y F**, con un **patio** donde se concentran los restos de trabajar la madera. Los cultivos aparecen en zonas de almacenaje **dentro y fuera de los edificios** de dos unidades domésticas, probablemente en dos fases distintas del procesado del grano (Martín-Seijo, Otero y Abad-Vidal 2015) *(resumen)*. Fecha de la unidad: desconocida.
+
+### 5.1 bis Lo que se ve en la ortofoto y el MDT05 (medido el 14-12-2026)
+
+- **[CONSENSO sobre lo visible]** La ortofoto PNOA de máxima actualidad del IGN (0,12 m por píxel; consultada el 14-12-2026) muestra con claridad las estructuras excavadas y consolidadas. Coinciden con la figura 25 de Parcero-Oubiña et al. 2009 *(leída)*: un grupo norte de cabañas circulares y un grupo sur con estructuras circulares y una rectangular. La digitalización está en `tools/render/planta.py` (ADR 0013).
+- **[RECONSTRUCCIÓN] (medidas propias sobre la ortofoto, ± 0,5 m; diámetros exteriores de los zócalos consolidados):**
+  - **Grupo norte:** al menos cuatro cabañas circulares claras, de 4,2 a 5,2 m. Otras tres estructuras circulares, de unos 4 m, se ven solo en parte. Hay también un recinto rectangular pequeño, de unos 4 × 3 m, y dos muros largos y paralelos al oeste, de unos 12 m.
+  - **Grupo sur:**
+    - una casa circular de unos 6,6 m con un muro curvo que la rodea por el norte, de unos 9 × 5 m: es la **«casa con atrio»** de la divulgación;
+    - el **edificio rectangular**, de unos 5 × 9 m;
+    - una casa **oval** de unos 5,4 × 4,5 m;
+    - una estructura circular pequeña de unos 3,7 m.
+  - **Edificio rectangular:** su posición encaja con la «cabaña de planta rectangular» del sector 2 (Parcero-Oubiña et al. 2009: 97 y 100).
+  - **Qué no se puede saber desde arriba:** la fase de cada estructura. Según la figura 25, conviven estructuras de la última fase y de la anterior.
+- **[RECONSTRUCCIÓN] (cálculo propio):**
+  - **Medidas de la croa:** mide unos **93 × 55 m** según sus ejes (el mayor, de NNO a SSE), con unos **0,41 ha** y un borde de unos **243 m**. Lo coherente con los «100 × 60 m» medidos antes de excavar (Ayán coord. 2002: 51) sugiere que esas medidas no incluían el parapeto.
+  - **Cotas:** la plataforma está a unos 240–245 m. El MDT05 de 5 m del IGN (en metros enteros) recoge la plataforma y el escarpe, pero no resuelve la muralla ni los fosos.
+- **[CONSENSO sobre lo visible]** Posición: el centro de la croa está en **42,63682 N; 8,55234 O** (ETRS89, medido en la ortofoto), a unos 10 m del punto del agregador web y a unos 23 m de las UTM de Ayán coord. 2002 pasadas a ETRS89. Resuelve la incertidumbre de ± 200 m.
 
 ### 5.2 La casa
 
