@@ -7,6 +7,8 @@ import math
 
 import numpy as np
 
+from creatures import cow, person  # noqa: F401  (lofted builders; the old ones are kept below)
+
 
 class MeshBuf:
     def __init__(self):
@@ -284,8 +286,8 @@ def grass_clump(seed):
     return buf.arrays()
 
 
-def person(seed, sex, age):
-    """Low-poly figure in a wool tunic (cloak for some). Materials: 0 skin, 1 cloth, 2 hair."""
+def person_old(seed, sex, age):
+    """Previous low-poly figure, kept for before/after comparisons. Low-poly figure in a wool tunic (cloak for some). Materials: 0 skin, 1 cloth, 2 hair."""
     rng = np.random.default_rng(seed)
     buf = MeshBuf()
     scale = 1.0 if age >= 16 else max(0.45, 0.45 + age / 16 * 0.55)
@@ -328,8 +330,8 @@ def person(seed, sex, age):
     return buf.arrays()
 
 
-def cow(seed):
-    """Small dark-brown cattle (Iron Age cattle were small). Material 0 with vertex colour."""
+def cow_old(seed):
+    """Previous cattle, kept for before/after comparisons. Small dark-brown cattle (Iron Age cattle were small). Material 0 with vertex colour."""
     rng = np.random.default_rng(seed)
     buf = MeshBuf()
     col = [(0.18, 0.11, 0.07), (0.28, 0.18, 0.10), (0.12, 0.09, 0.07)][rng.integers(0, 3)]

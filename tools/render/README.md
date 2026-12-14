@@ -18,7 +18,8 @@ Imágenes fotorrealistas del castro hechas en la nube, sin Unreal, para enseñar
 | Cubiertas | Cónicas de paja en las casas circulares y a cuatro aguas en el edificio rectangular (`docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md`; paja de trigo, cebada o junco, sin centeno) | Reconstrucción |
 | Piedra | Granito, provisional: la roca del cerro está sin comprobar (granito, gneis o esquisto; hoja MAGNA 152) | Reconstrucción |
 | Vegetación | Taxones de los carbones de Castrolandín (Martín Seijo 2008, por resumen): robledal con avellano; aliso y fresno solo en los fondos de valle, junto al agua; tojo y brezo en las laderas (brezo en el polen de Alto do Castro); campos en las tierras llanas | Reconstrucción |
-| Gente y ganado | Túnicas de lana; vacas pequeñas, de 1,1 m a la cruz (biblia) | Reconstrucción |
+| Gente | Ropa de lana: los hombres, casi todos con sayo oscuro sobre una túnica corta ceñida, y las mujeres con vestidos largos de colores y a veces manto; todos con el pelo largo (Estrabón III 3, 7, que habla de los montañeses del norte en general, no solo de los galaicos). Colores de tintes vegetales sin identificar; cortes, cinturón, calzado, barbas y trenzas sin fuente (`creatures.py`) | Reconstrucción (el texto de Estrabón es dato; su aplicación a Castrolandín, no) |
+| Ganado | Vacas de 1,08 m a la cruz de media, con variación de ±5 % (101–116 cm en los castros prerromanos, biblia: `ganado-rebanos-y-manejo.md`). Cuernos en lira, hocico claro y capa castaña: elección estética por analogía genérica con el vacuno rústico pequeño, sin cotejar con ningún estándar de raza | Alzada: dato; forma y color: reconstrucción |
 
 Se muestran **juntas todas las estructuras consolidadas visibles hoy**; no está demostrado que fueran coetáneas (la casa oval contigua al edificio rectangular podría ser de la fase anterior, del s. II a. C.). La escena representa el castro hacia el **50 a. C.**, antes de la conquista: la ocupación principal llega a finales del s. I d. C., ya en época galaico-romana, cuando aparecen tejas que aquí no se dibujan. Hacia el **300 a. C.**, cuando empieza la partida, en el cerro habría como mucho cabañas de materiales perecederos, si el castro existía (`docs/historia/castros/castrolandin.md`, §3.3); las casas de piedra son unos dos siglos posteriores. En el juego serán el resultado de lo que construya la comunidad.
 
@@ -36,6 +37,10 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
   ```bash
   SUN_EL=32 SUN_AZ=200 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp/castro-datos --view orbit --res 1280x720 --samples 16 --frames 240 --out orbita/f####.png
   ffmpeg -framerate 24 -i orbita/f%04d.png -c:v libx264 -crf 20 -pix_fmt yuv420p orbita.mp4
+  ```
+- **Figuras de cerca** (`figuras.py`): una lámina con las 13 personas y las 4 vacas sobre un prado liso, para revisarlas sin la escena. `--shot cattle` acerca la cámara y `--old` dibuja las figuras anteriores, para comparar:
+  ```bash
+  /tmp/blendenv/bin/python tools/render/figuras.py --out figuras.png --res 1280x720 --samples 32 --shot cattle
   ```
 - **EEVEE no sirve aquí:** sin tarjeta gráfica funciona por software (Mesa), pero con esta escena tarda más que Cycles (más de 10 min para una imagen de 960×540). En un PC con tarjeta gráfica sería otra cosa, pero allí se usará Unreal.
 - **Prueba rápida:** `--res 800x450 --samples 12` (unos 15 s).

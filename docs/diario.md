@@ -41,9 +41,19 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **LiDAR de Castrolandín:** el Centro de Descargas del CNIG tiene la tercera cobertura del PNOA (2024, 5 puntos por m²) en la hoja `PNOA-2024-GAL-536-4721-H29-NPC01.LAZ`, que contiene el castro. Su descarga directa lleva una protección contra programas automáticos (un campo trampa y una firma de navegador), que no se salta. La descarga queda como tarea manual en `tareas-pc.md` §5. El servicio WCS del IGN llega solo a 5 m.
 - Se para pronto, para no acumular trabajo sin copia en GitHub.
 
+**Hecho (noche, a petición del director: «continúa»)**
+- GitHub sigue sin cuenta vinculada (403 en git y en la API) en todas las ejecuciones de la tarde; el trabajo sigue en local.
+- **Personas y vacas nuevas en el render** (`tools/render/creatures.py`): cuerpos hechos con secciones encadenadas en lugar de cilindros sueltos.
+  - Personas con hombros caídos, cinturón, pliegues en la falda de la túnica y mangas que salen del torso.
+  - Ropa según Estrabón III 3, 7: los hombres, casi todos con sayo oscuro abierto por delante y prendido al hombro; las mujeres, con vestido largo de color, cenefa en el bajo y a veces manto. Pelo largo pintado sobre la cabeza con línea de nacimiento, trenza en algunas mujeres y barba en algunos hombres.
+  - Tres posturas (de pie, andando y con un cesto a la cadera), niños con la cabeza proporcionalmente mayor y ancianos algo encorvados y con canas.
+  - Vacas de 1,08 m a la cruz de media (dato de la biblia), con cuello y papada, cabeza que pace o mira al frente, cuernos en lira, patas con corvejón y rabo con borla. La forma y el color son elección estética, sin estándar de raza.
+  - Lámina de revisión `figuras.py` (con `--old` para comparar con las figuras anteriores). Las anteriores siguen en `assets.py` como `person_old` y `cow_old`.
+- **Segunda revisión histórica** de `trabajo-tiempos-y-rendimientos.md`, en marcha (`revisor-historico`).
+
 **Sigue**
 - Que el director conteste `preguntas.html` (sobre todo A1, su PC).
-- Más calidad visual: personas y vacas con detalle, roca real del cerro, MDT02 o LiDAR del CNIG para el parapeto, vídeo con cámara en movimiento.
+- Más calidad visual: roca real del cerro (IGME), LiDAR del CNIG para el parapeto, gente en las vistas del castro y ovejas, cabras y cerdos.
 - Confirmar con el director qué pasa con los huérfanos.
 
 ---

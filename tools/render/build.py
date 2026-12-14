@@ -923,13 +923,47 @@ def scatter_vegetation(tiers, houses, ring, colls):
     print("grass tufts", n)
 
 
-def scatter_life(z_of, houses, people, colls):
+def life_spots(tier0, ring, houses, count):
+    """Open, trodden ground inside the croa at least 1.2 m from any house and 3 m apart."""
+    ob, X, Y, Z, A, step = tier0
+    half = X[0, -1]
+    n = X.shape[0]
+    xs = RNG.uniform(-60, 60, 8000)
+    ys = RNG.uniform(-60, 60, 8000)
+    _, inside = poly_dist(xs, ys, ring)
+    c = np.clip(((xs + half) / step).astype(int), 0, n - 1)
+    r = np.clip(((ys + half) / step).astype(int), 0, n - 1)
+    clear = inside.copy()
+    for (cx, cy, rx, ry, zg) in houses:
+        clear &= np.hypot(xs - cx, ys - cy) > max(rx, ry) + 1.2
+    spots = []
+    for ok in (clear & (A["trodden"][r, c] > 0.3), clear):  # trodden ground first, then any clear ground
+        for x, y in zip(xs[ok], ys[ok]):
+            if len(spots) >= count:
+                return spots
+            if all(math.hypot(x - qx, y - qy) > 3.0 for qx, qy in spots):
+                spots.append((float(x), float(y)))
+    return spots
+
+
+def scatter_life(z_of, houses, people, colls, tier0=None, ring=None):
+    """People on the open ground of the croa (children next to the adult before them) and
+    cattle grazing outside the gate. Without tier0/ring, people stand next to the houses."""
     pos, rot, scl, var = [], [], [], []
+    spots = life_spots(tier0, ring, houses, len(people)) if tier0 is not None and ring is not None else []
+    k = 0
     for i, (sex, age) in enumerate(people):
-        h = houses[i % len(houses)]
-        ang = RNG.uniform(0, 2 * math.pi)
-        r = max(h[2], h[3]) + RNG.uniform(1.0, 6.0)
-        x, y = h[0] + r * math.cos(ang), h[1] + r * math.sin(ang)
+        if age < 12 and pos:
+            a = RNG.uniform(0, 2 * math.pi)
+            x, y = pos[-1][0] + 1.0 * math.cos(a), pos[-1][1] + 1.0 * math.sin(a)
+        elif k < len(spots):
+            x, y = spots[k]
+            k += 1
+        else:
+            h = houses[i % len(houses)]
+            ang = RNG.uniform(0, 2 * math.pi)
+            rr = max(h[2], h[3]) + RNG.uniform(1.0, 6.0)
+            x, y = h[0] + rr * math.cos(ang), h[1] + rr * math.sin(ang)
         pos.append([x, y, z_of(x, y)])
         rot.append([0, 0, RNG.uniform(0, 6.28)])
         scl.append([1, 1, 1])
@@ -1155,10 +1189,10 @@ def main():
             "leaf": mat_vertex_color("leaf", 0.6, 0.0),
             "grass": mat_vertex_color("grassblade", 0.6, 0.0),
             "straw": mat_vertex_color("straw", 0.85, 0.0),
-            "skin": mat_simple("skin", (0.50, 0.34, 0.25), 0.6),
-            "cloth": mat_vertex_color("cloth", 0.9),
-            "hair": mat_simple("hair", (0.08, 0.06, 0.04), 0.7),
-            "hide": mat_vertex_color("hide", 0.7)}
+            "skin": mat_vertex_color("skin", 0.55, sss=0.15),
+            "cloth": mat_vertex_color("cloth", 0.92),
+            "hair": mat_vertex_color("hair", 0.55),
+            "hide": mat_vertex_color("hide", 0.8)}
     tiers = build_terrain(near, far, mats["ground"])
     Z0 = tiers[0]
 
@@ -1196,19 +1230,22 @@ def main():
         "grass": variant_collection("grass", [lambda s=s: assets.grass_clump(s) for s in range(20, 26)], [mats["grass"]]),
         "cattle": variant_collection("cattle", [lambda s=s: assets.cow(s) for s in range(30, 34)], [mats["hide"]]),
     }
+    # 28 people, the size of the founding group of the game's starting situation (ADR 0010).
     people = [("M", 35), ("F", 32), ("M", 14), ("F", 9), ("M", 60), ("F", 58), ("M", 24), ("F", 22),
-              ("M", 6), ("F", 40), ("M", 45), ("F", 17), ("M", 28), ("F", 27), ("M", 3), ("F", 65)]
+              ("M", 6), ("F", 40), ("M", 45), ("F", 17), ("M", 28), ("F", 27), ("M", 3), ("F", 65),
+              ("M", 31), ("F", 29), ("F", 7), ("M", 52), ("F", 47), ("M", 11), ("M", 19), ("F", 36),
+              ("M", 4), ("F", 24), ("M", 40), ("F", 13)]
     if args.people:
         import json
         data = json.load(open(args.people))
-        people = [(p.get("sexo", "M")[0].upper(), p.get("edad", 30)) for p in data][:40] or people
-    colls["people_n"] = people[:12]
+        people = [(p.get("sexo", "M")[0].upper(), p.get("edad", 30)) for p in data][:28] or people
+    colls["people_n"] = people[:28]
     colls["people"] = variant_collection("person", [lambda s=s, p=p: assets.person(s, *p) for s, p in
-                                                    enumerate(people[:12], start=40)],
+                                                    enumerate(people[:28], start=40)],
                                          [mats["skin"], mats["cloth"], mats["hair"]])
     if not args.no_grass:
         scatter_vegetation(tiers, houses, ring, colls)
-    scatter_life(z_of, houses, people, colls)
+    scatter_life(z_of, houses, people, colls, tiers[0], ring)
     sun_elev, sun_az = (float(os.environ.get("SUN_EL", 24)), float(os.environ.get("SUN_AZ", 245))) if args.view != "top" else (55, 200)
     setup_world(sun_elev, math.degrees(math.radians(sun_az)), args.haze if args.view != "top" else 0.0)
     camera(args.view, z_of)

@@ -1,0 +1,557 @@
+"""People and cattle for the Castrolandín renders, built from lofted sections.
+
+Each body part is a tube through a few landmarks with an elliptical (or squarer) section,
+so silhouettes read as bodies rather than as stacked cylinders. Everything is a
+reconstruction for illustration (see tools/render/README.md); the measurable parts come
+from the history bible:
+
+- Clothing after Strabo III 3, 7 (men mostly in black cloaks, sagum; women in long, coloured
+  garments) and his note that the northern men wear their hair long. Undyed and plant-dyed
+  wool; the colours and cut are a reconstruction (docs/historia/04-hierro-castreno/
+  oficios-y-artesania.md §7).
+- Cattle 101-116 cm at the withers in pre-Roman castros of the northwest (Fernández
+  Rodríguez 2003, via the bible: ganado-rebanos-y-manejo.md). Horn shape and coat are an
+  aesthetic choice after small rustic cattle in general, not checked against any breed standard.
+
+Builders return (vertices, faces, per-face material, per-vertex colour) like assets.py.
+Forward is +x, up is +z, the origin is between the feet (or hooves) on the ground.
+"""
+import math
+
+import numpy as np
+
+
+class Buf:
+    def __init__(self):
+        self.v, self.f, self.mat, self.col = [], [], [], []
+        self.n = 0
+
+    def add(self, verts, faces, mat, cols):
+        verts = np.asarray(verts, float)
+        cols = np.asarray(cols, float)
+        if cols.ndim == 1:
+            cols = np.tile(cols, (len(verts), 1))
+        self.v.append(verts)
+        self.col.append(cols)
+        for f in faces:
+            self.f.append([self.n + i for i in f])
+            self.mat.append(mat)
+        self.n += len(verts)
+
+    def merge(self, other, xform=None):
+        if other.n == 0:
+            return
+        v, f, m, c = other.arrays()
+        if xform is not None:
+            v = xform(v)
+        self.v.append(v)
+        self.col.append(c)
+        for face, mi in zip(f, m):
+            self.f.append([self.n + i for i in face])
+            self.mat.append(int(mi))
+        self.n += len(v)
+
+    def arrays(self):
+        return np.concatenate(self.v), self.f, np.array(self.mat, int), np.concatenate(self.col)
+
+
+def _unit(v):
+    n = np.linalg.norm(v)
+    return v / n if n > 1e-9 else v
+
+
+def _frames(pts, ref):
+    """Tangent, side and 'ref' axes at each point of a polyline."""
+    pts = np.asarray(pts, float)
+    n = len(pts)
+    out = []
+    for i in range(n):
+        d = _unit(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)])
+        u = np.asarray(ref, float) - d * np.dot(ref, d)
+        if np.linalg.norm(u) < 1e-6:
+            a = np.array([1.0, 0, 0]) if abs(d[0]) < 0.9 else np.array([0, 1.0, 0])
+            u = np.cross(d, a)
+        u = _unit(u)
+        out.append((d, np.cross(d, u), u))
+    return out
+
+
+def loft(buf, pts, ra, rb, mat, cols, sides=12, ref=(0, 0, 1), cap0=True, cap1=True, square=2.0,
+         wobble=None, arc=None, face_mat=None):
+    """Tube through pts. ra: half-width along the side axis; rb: half-size along `ref`.
+
+    cols: one colour, one per ring, or a function (ring, theta, point) -> colour.
+    square > 2 makes squarer sections (superellipse). wobble(ring, theta) -> radius factor.
+    arc=(a0, a1) builds an open sheet over that angle range (cloaks) instead of a closed tube.
+    face_mat(ring, theta) -> material of the quad starting there (default: mat for all).
+    """
+    pts = np.asarray(pts, float)
+    fr = _frames(pts, ref)
+    closed = arc is None
+    if closed:
+        thetas = np.linspace(0, 2 * math.pi, sides, endpoint=False)
+    else:
+        thetas = np.linspace(arc[0], arc[1], sides)
+    e = 2.0 / square
+    verts, colours = [], []
+    for i, (p, (d, s, u)) in enumerate(zip(pts, fr)):
+        for t in thetas:
+            c, sn = math.cos(t), math.sin(t)
+            c = math.copysign(abs(c) ** e, c)
+            sn = math.copysign(abs(sn) ** e, sn)
+            k = wobble(i, t) if wobble else 1.0
+            q = p + (ra[i] * c * s + rb[i] * sn * u) * k
+            verts.append(q)
+            if callable(cols):
+                colours.append(cols(i, t, q))
+            elif np.ndim(cols) == 2:
+                colours.append(cols[i])
+            else:
+                colours.append(cols)
+    m = len(thetas)
+    faces = []
+    fmats = []
+    span = m if closed else m - 1
+    for i in range(len(pts) - 1):
+        for j in range(span):
+            j1 = (j + 1) % m
+            faces.append([i * m + j, i * m + j1, (i + 1) * m + j1, (i + 1) * m + j])
+            fmats.append(face_mat(i, thetas[j]) if face_mat else mat)
+    if closed and cap0:
+        verts.append(pts[0])
+        colours.append(colours[0])
+        c0 = len(verts) - 1
+        faces += [[c0, (j + 1) % m, j] for j in range(m)]
+    if closed and cap1:
+        verts.append(pts[-1])
+        colours.append(colours[-m])
+        c1 = len(verts) - 1
+        b = (len(pts) - 1) * m
+        faces += [[c1, b + j, b + (j + 1) % m] for j in range(m)]
+    if face_mat is None:
+        buf.add(verts, faces, mat, colours)
+        return
+    n_side = len(fmats)
+    last = len(pts) - 2
+    fmats += [face_mat(0, t) for t in thetas] * int(closed and cap0)
+    fmats += [face_mat(last, t) for t in thetas] * int(closed and cap1)
+    base = buf.n
+    buf.add(verts, [], mat, colours)
+    for f, mi in zip(faces, fmats):
+        buf.f.append([base + k for k in f])
+        buf.mat.append(mi)
+    del n_side
+
+
+def blob(buf, c, r, mat, col, lat=7, lon=12):
+    """Axis-aligned ellipsoid with centre c and radii r."""
+    c = np.asarray(c, float)
+    v, f, cols = [], [], []
+    for i in range(lat + 1):
+        th = math.pi * i / lat
+        for j in range(lon):
+            ph = 2 * math.pi * j / lon
+            p = c + np.array([r[0] * math.sin(th) * math.cos(ph), r[1] * math.sin(th) * math.sin(ph),
+                              r[2] * math.cos(th)])
+            v.append(p)
+            cols.append(col(p) if callable(col) else col)
+    for i in range(lat):
+        for j in range(lon):
+            f.append([i * lon + j, (i + 1) * lon + j, (i + 1) * lon + (j + 1) % lon, i * lon + (j + 1) % lon])
+    buf.add(v, f, mat, cols)
+
+
+def _rot_y(v, pivot, ang):
+    """Rotate points about the y axis through pivot (positive angle tips +x downwards)."""
+    c, s = math.cos(ang), math.sin(ang)
+    p = v - pivot
+    x = p[:, 0] * c + p[:, 2] * s
+    z = -p[:, 0] * s + p[:, 2] * c
+    out = p.copy()
+    out[:, 0], out[:, 2] = x, z
+    return out + pivot
+
+
+def _mix(a, b, t):
+    return np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
+
+
+def _jit(rng, col, amount):
+    return np.clip(np.asarray(col, float) * rng.uniform(1 - amount, 1 + amount, 3), 0, 1)
+
+
+# ----------------------------------------------------------------------------- people
+SKIN, CLOTH, HAIR = 0, 1, 2
+
+# Linear (scene-referred) wool colours. Men's cloaks: dark undyed or black (Strabo III 3, 7).
+CLOAK_MEN = [(0.030, 0.026, 0.024), (0.045, 0.038, 0.032), (0.055, 0.048, 0.044), (0.038, 0.034, 0.034)]
+TUNIC_NATURAL = [(0.40, 0.34, 0.25), (0.24, 0.18, 0.12), (0.29, 0.28, 0.25), (0.13, 0.11, 0.09),
+                 (0.33, 0.27, 0.19)]
+# Women's coloured wool: plant dyes plausible for the region (madder-type reds, weld-type yellows,
+# woad-type blues); the actual dyes of the castros are unknown.
+DRESS_COLOURED = [(0.36, 0.11, 0.06), (0.46, 0.36, 0.13), (0.13, 0.19, 0.29), (0.29, 0.13, 0.08),
+                  (0.20, 0.25, 0.13), (0.40, 0.34, 0.25)]
+HAIR_COLS = [(0.020, 0.015, 0.012), (0.035, 0.024, 0.016), (0.06, 0.04, 0.025), (0.10, 0.06, 0.035),
+             (0.14, 0.06, 0.03)]
+LEATHER = (0.09, 0.06, 0.04)
+
+
+def person(seed, sex, age, pose=None):
+    """A person in wool clothing. Materials: 0 skin, 1 cloth (and leather), 2 hair."""
+    rng = np.random.default_rng(seed)
+    male = sex == "M"
+    adult = age >= 15
+    growth = 1.0 if age >= 16 else 0.45 + age / 16 * 0.55
+    H = (1.66 if male else 1.55) * growth * rng.uniform(0.96, 1.04)
+    w = (H / (1.66 if male else 1.55)) ** 1.15 * rng.uniform(0.93, 1.08)  # width factor
+    head_frac = 0.133 + 0.067 * float(np.clip((14 - age) / 11, 0, 1))
+    head_h = head_frac * H
+    body = (H - head_h) / (1 - 0.133)  # landmark scale below the chin
+
+    def z(f):
+        return f * body
+
+    if pose is None:
+        options = ["stand", "walk", "carry"] if adult else ["stand", "walk"]
+        pose = options[rng.integers(0, len(options))]
+    stride = {"stand": 0.0, "walk": math.radians(16 if male else 12), "carry": math.radians(4)}[pose]
+
+    skin = _jit(rng, (0.50, 0.33, 0.23) if adult else (0.55, 0.37, 0.27), 0.08)
+    hair = np.asarray(HAIR_COLS[min(rng.integers(0, 5), rng.integers(0, 5))], float)
+    if age > 45:
+        hair = _mix(hair, (0.38, 0.37, 0.35), float(np.clip((age - 45) / 25, 0, 0.9)))
+    if male:
+        tunic = _jit(rng, TUNIC_NATURAL[rng.integers(0, len(TUNIC_NATURAL))], 0.1)
+    else:
+        tunic = _jit(rng, DRESS_COLOURED[rng.integers(0, len(DRESS_COLOURED))], 0.1)
+    band = _mix(tunic, (0.45, 0.40, 0.30) if np.mean(tunic) < 0.2 else (0.05, 0.04, 0.03), 0.6)
+
+    buf = Buf()
+    # Legs: hip -> knee -> calf -> ankle, swung for the stride (front leg forward, back leg bent).
+    hip_z, knee_z, ankle_z = z(0.47), z(0.285), z(0.045)
+    bare = male or not adult
+    wraps = male and adult and rng.uniform() < 0.5
+    for side, swing in ((-1, stride), (1, -stride)):
+        y = side * 0.085 * w
+        hip = np.array([0.0, y, hip_z])
+        thigh = hip_z - knee_z
+        shin = knee_z - ankle_z
+        bend = 0.25 if swing < 0 else 0.05
+        knee = hip + thigh * np.array([math.sin(swing), 0, -math.cos(swing)])
+        a2 = swing - bend
+        ankle = knee + shin * np.array([math.sin(a2), 0, -math.cos(a2)])
+        lift = max(0.0, -ankle[2] + 0.04 * body)
+        ankle[2] += lift
+        calf = knee + 0.45 * (ankle - knee)
+        pts = [hip + [0, 0, 0.02], hip + 0.55 * (knee - hip), knee, calf, ankle]
+        ra = np.array([0.085, 0.068, 0.050, 0.055, 0.035]) * w
+        rb = np.array([0.090, 0.070, 0.052, 0.062, 0.038]) * w
+        leg_cols = [tunic, skin if bare else tunic, skin if bare else tunic,
+                    (_mix(LEATHER, tunic, 0.3) if wraps else (skin if bare else tunic)),
+                    (_mix(LEATHER, tunic, 0.3) if wraps else (skin if bare else tunic))]
+        loft(buf, pts, ra, rb, SKIN if bare else CLOTH, np.array(leg_cols), sides=10, ref=(1, 0, 0))
+        # Foot: a leather shoe (children barefoot).
+        foot_len = 0.125 * body
+        fc = ankle + np.array([0.05 * body, 0, -0.012 * body])
+        blob(buf, fc, (foot_len * 0.62, 0.042 * w, 0.032 * body), CLOTH if adult else SKIN,
+             LEATHER if adult else skin, lat=5, lon=10)
+
+    # Tunic or dress, from the hem to the neck, with soft vertical folds below the belt.
+    if male:
+        hem = 0.31 if adult else 0.26
+    else:
+        hem = 0.035 if adult else 0.10
+    levels = [hem, (hem + 0.47) / 2, 0.47, 0.565, 0.60, 0.64, 0.72, 0.775, 0.808, 0.828, 0.84]
+    if male:
+        rA = [0.245, 0.21, 0.185, 0.165, 0.155, 0.165, 0.180, 0.192, 0.165, 0.110, 0.070]
+        rB = [0.195, 0.16, 0.130, 0.115, 0.105, 0.112, 0.122, 0.112, 0.095, 0.075, 0.062]
+    else:
+        rA = [0.235, 0.205, 0.190, 0.160, 0.140, 0.150, 0.165, 0.172, 0.145, 0.095, 0.062]
+        rB = [0.215, 0.170, 0.135, 0.110, 0.098, 0.110, 0.126, 0.106, 0.088, 0.068, 0.056]
+    if not adult:
+        rA = [r * 0.95 for r in rA]
+    pts = [np.array([0.0, 0, z(f)]) for f in levels]
+    pts[0][0] += 0.01 * stride * 20
+    ra = np.array(rA) * w
+    rb = np.array(rB) * w
+    phase = rng.uniform(0, 6.28)
+
+    def folds(i, t):
+        if i > 2:
+            return 1.0
+        amp = (0.07, 0.04, 0.012)[i]
+        return 1.0 + amp * math.sin(9 * t + phase) + 0.4 * amp * math.sin(4 * t + 2 * phase)
+
+    def dress_col(i, t, p):
+        c = tunic
+        if i == 0 or (i == 1 and not male and abs(math.sin(10 * t)) > 0.85):
+            c = band  # hem band and, on women's dresses, a simple lozenge row above it
+        if i == len(levels) - 1:
+            c = band
+        return c * (0.75 + 0.25 * min(1.0, i / 2.0))  # darker inside the hem
+
+    loft(buf, pts, ra, rb, CLOTH, dress_col, sides=24, ref=(1, 0, 0), cap0=False, cap1=True, wobble=folds)
+    # Belt.
+    bz = z(0.60)
+    ring = [np.array([0.0, 0, bz]) + np.array([1.05 * rB[4] * w * math.sin(t), 1.05 * rA[4] * w * math.cos(t), 0])
+            for t in np.linspace(0, 2 * math.pi, 17)]
+    loft(buf, ring, np.full(17, 0.012), np.full(17, 0.018 * body), CLOTH, LEATHER, sides=6, ref=(0, 0, 1),
+         cap0=False, cap1=False)
+
+    # Arms: sleeve to the elbow, skin below; swing opposite to the legs.
+    sh_z = z(0.775)
+    carry_side = 1 if rng.uniform() < 0.5 else -1
+    for side in (-1, 1):
+        y = side * (rA[7] * w - 0.035)
+        shoulder = np.array([0.0, y, sh_z])
+        upper = 0.175 * body
+        fore = 0.155 * body
+        swing = -stride * side * 1.2
+        if pose == "carry" and side == carry_side:
+            elbow = shoulder + upper * np.array([0.05, side * 0.25, -0.97])
+            wrist = elbow + fore * _unit(np.array([0.75, side * 0.35, 0.15]))
+        else:
+            abd = side * 0.12
+            elbow = shoulder + upper * _unit(np.array([math.sin(swing), abd, -1.0]))
+            wrist = elbow + fore * _unit(np.array([math.sin(swing) + 0.25, abd * 0.8, -1.0]))
+        s_end = elbow + 0.25 * (wrist - elbow)
+        loft(buf, [shoulder + [0, -side * 0.05, 0.0], shoulder, 0.5 * (shoulder + elbow), s_end],
+             np.array([0.050, 0.056, 0.050, 0.046]) * w, np.array([0.055, 0.060, 0.052, 0.048]) * w, CLOTH,
+             tunic, sides=10, ref=(1, 0, 0), cap0=True, cap1=True)
+        loft(buf, [elbow, 0.5 * (elbow + wrist), wrist], np.array([0.040, 0.036, 0.026]) * w,
+             np.array([0.042, 0.040, 0.030]) * w, SKIN, skin, sides=8, ref=(1, 0, 0))
+        hand = wrist + 0.045 * body * _unit(wrist - elbow)
+        blob(buf, hand, (0.024 * w, 0.020 * w, 0.040 * body), SKIN, skin, lat=5, lon=8)
+        if pose == "carry" and side == carry_side:
+            # A wicker basket held at the hip.
+            bc = hand + np.array([0.02, side * 0.06, -0.02])
+            bpts = [bc + [0, 0, -0.10 * body], bc + [0, 0, -0.04 * body], bc + [0, 0, 0.05 * body]]
+            straw = _jit(rng, (0.30, 0.22, 0.11), 0.1)
+            loft(buf, bpts, np.array([0.065, 0.085, 0.095]) * body, np.array([0.055, 0.075, 0.085]) * body, CLOTH,
+                 lambda i, t, p: straw * (0.8 + 0.2 * (math.sin(18 * t) > 0)), sides=18, cap0=True, cap1=False)
+
+    # Neck and head (lofted from chin to crown, chin forward), nose and ears.
+    neck_top = H - head_h * 0.92
+    loft(buf, [np.array([0.0, 0, z(0.81)]), np.array([0.01, 0, neck_top + 0.02 * head_h])],
+         np.array([0.050, 0.046]) * w * (1.0 if male else 0.9), np.array([0.052, 0.048]) * w, SKIN, skin,
+         sides=10, ref=(1, 0, 0), cap0=False, cap1=False)
+    hh = head_h / 2
+    hc_z = H - hh
+    prof_t = [0.0, 0.10, 0.28, 0.48, 0.68, 0.84, 0.95, 1.0]
+    prof_w = [0.30, 0.52, 0.62, 0.66, 0.67, 0.58, 0.40, 0.08]
+    prof_d = [0.40, 0.64, 0.80, 0.86, 0.88, 0.80, 0.56, 0.10]
+    prof_x = [0.30, 0.20, 0.08, 0.02, -0.02, -0.05, -0.06, -0.06]
+    hpts = [np.array([x * hh, 0, H - head_h + t * head_h]) for t, x in zip(prof_t, prof_x)]
+
+    def face_col(i, t, p):
+        c = skin
+        if 2 <= i <= 4 and math.cos(t) > 0.5:  # cheeks a little warmer
+            c = c * np.array([1.05, 0.97, 0.95])
+        return c
+
+    fine_t = np.linspace(0, 1, 21)
+    fw = np.interp(fine_t, prof_t, prof_w)
+    fd = np.interp(fine_t, prof_t, prof_d)
+    fx = np.interp(fine_t, prof_t, prof_x)
+    hpts = [np.array([x * hh, 0, H - head_h + t * head_h]) for t, x in zip(fine_t, fx)]
+    bald = male and age > 50 and rng.uniform() < 0.3
+    front_line = 0.80 + (0.08 if bald else 0.0) - 0.04 * (age < 12)
+
+    def hairline(t):
+        """Height fraction of the hairline at angle t (pi/2 is the face, 3pi/2 the nape)."""
+        f = math.sin(t)
+        return 0.60 + (front_line - 0.60) * f if f > 0 else 0.60 + 0.32 * f
+
+    def is_hair(i, t):
+        return fine_t[i] >= hairline(t) - 0.02
+
+    def head_col(i, t, p):
+        if is_hair(i, t):
+            return hair
+        c = skin
+        if 0.3 <= fine_t[i] <= 0.6 and math.sin(t) > 0.5:  # cheeks a little warmer
+            c = c * np.array([1.05, 0.97, 0.95])
+        return c
+
+    def scalp(i, t):
+        k = float(np.clip((fine_t[i] - hairline(t) + 0.04) / 0.10, 0, 1))
+        return 1.0 + 0.11 * k
+
+    # One material with vertex colour, so the hairline is a soft gradient rather than a staircase.
+    loft(buf, hpts, fw * hh, fd * hh, SKIN, head_col, sides=28, ref=(1, 0, 0), wobble=scalp)
+    eye_z = H - head_h + 0.55 * head_h
+    blob(buf, (0.86 * hh, 0, eye_z - 0.17 * hh), (0.16 * hh, 0.10 * hh, 0.20 * hh), SKIN, skin, lat=4, lon=8)
+    blob(buf, (0.78 * hh, 0, eye_z + 0.08 * hh), (0.10 * hh, 0.40 * hh, 0.07 * hh), SKIN, skin * 0.92, lat=3, lon=8)
+    for side in (-1, 1):
+        blob(buf, (0.80 * hh, side * 0.26 * hh, eye_z), (0.05 * hh, 0.09 * hh, 0.05 * hh), SKIN,
+             np.array([0.03, 0.025, 0.02]), lat=3, lon=6)
+        blob(buf, (0.0, side * 0.66 * hh, eye_z - 0.05 * hh), (0.10 * hh, 0.05 * hh, 0.20 * hh), SKIN, skin,
+             lat=4, lon=6)
+
+    # Hair: a cap over the crown and, for most, long hair down the back (Strabo III 3, 7); women
+    # often with a plait. Some adult men with a short beard (reconstruction).
+    long_hair = rng.uniform() < (0.85 if male else 0.6) and age >= 6
+    if long_hair:
+        top = np.array([-0.45 * hh, 0, hc_z + 0.35 * hh])
+        end_z = z(0.79) if male else z(0.68)
+        hp = [top, np.array([-0.70 * hh, 0, hc_z - 0.3 * hh]), np.array([-0.80 * hh, 0, hc_z - 1.0 * hh]),
+              np.array([-0.85 * hh, 0, end_z])]
+        loft(buf, hp, np.array([0.55, 0.62, 0.55, 0.42]) * hh, np.array([0.40, 0.32, 0.20, 0.10]) * hh, HAIR, hair,
+             sides=12, ref=(1, 0, 0))
+    elif not male and age >= 6:
+        hp = [np.array([-0.85 * hh, 0, hc_z]), np.array([-0.95 * hh, 0, z(0.80)]), np.array([-0.88 * hh, 0, z(0.66)])]
+        loft(buf, hp, np.array([0.18, 0.15, 0.10]) * hh, np.array([0.18, 0.15, 0.10]) * hh, HAIR, hair, sides=8,
+             ref=(1, 0, 0))
+    if male and age >= 20 and rng.uniform() < 0.5:
+        blob(buf, (0.62 * hh, 0, H - head_h + 0.08 * head_h), (0.32 * hh, 0.52 * hh, 0.30 * hh), HAIR, hair,
+             lat=5, lon=10)
+
+    # Cloak: a sheet over the back and shoulders, open at the front, pinned on the right shoulder.
+    cloak = (male and adult and rng.uniform() < 0.75) or (not male and adult and rng.uniform() < 0.35)
+    if cloak:
+        ccol = (np.asarray(CLOAK_MEN[rng.integers(0, len(CLOAK_MEN))]) if male
+                else _jit(rng, DRESS_COLOURED[rng.integers(0, len(DRESS_COLOURED))], 0.1) * 0.7)
+        bottom = 0.36 if male else 0.22
+        cl = [0.86, 0.80, 0.70, 0.55, bottom]
+        cpts = [np.array([-0.01, 0, z(f)]) for f in cl]
+        ca = np.array([0.10, 0.225, 0.215, 0.215, 0.26]) * w
+        cb = np.array([0.085, 0.135, 0.150, 0.165, 0.21]) * w
+        ph2 = rng.uniform(0, 6.28)
+
+        def cfold(i, t):
+            amp = (0.0, 0.01, 0.03, 0.05, 0.08)[i]
+            return 1.0 + amp * math.sin(7 * t + ph2)
+
+        loft(buf, cpts, ca, cb, CLOTH, lambda i, t, p: ccol * (0.85 + 0.15 * math.sin(7 * t + ph2)), sides=22,
+             ref=(1, 0, 0), arc=(math.pi / 2 + 0.75, math.pi / 2 + 2 * math.pi - 0.75), wobble=cfold)
+        blob(buf, (0.06 * w, -0.13 * w, z(0.79)), (0.02, 0.025, 0.025), CLOTH, np.array([0.30, 0.22, 0.12]),
+             lat=4, lon=8)
+
+    v, f, m, c = buf.arrays()
+    if age >= 62:
+        # Stoop: bend the upper body forward progressively above the hips.
+        stoop = math.radians(10 + (age - 62) * 0.5)
+        hz = hip_z
+        sel = v[:, 2] > hz
+        k = (v[sel, 2] - hz) / (H - hz)
+        for idx, kk in zip(np.nonzero(sel)[0], k):
+            v[idx] = _rot_y(v[idx:idx + 1], np.array([0, 0, hz]), stoop * kk)[0]
+    return v, f, m, c
+
+
+# ----------------------------------------------------------------------------- cattle
+HIDE = [(0.15, 0.085, 0.045), (0.20, 0.12, 0.065), (0.075, 0.05, 0.035), (0.24, 0.16, 0.095)]
+
+
+def cow(seed, pose=None, young=None):
+    """Small cattle, 1.08 m at the withers on average (bible: 101-116 cm). Material 0 hide."""
+    rng = np.random.default_rng(seed)
+    if young is None:
+        young = seed % 4 == 3
+    if pose is None:
+        pose = "graze" if seed % 2 == 0 else "up"
+    W = 1.08 * rng.uniform(0.95, 1.05) * (0.82 if young else 1.0)
+    s = W / 1.08
+    base = np.asarray(HIDE[rng.integers(0, len(HIDE))], float) * rng.uniform(0.9, 1.1)
+    light = _mix(base, (0.45, 0.36, 0.25), 0.55)
+    dark = base * 0.45
+
+    def hide(p):
+        """Darker legs and head front, lighter belly; mealy ring round the muzzle comes later."""
+        c = base
+        zr = p[2] / W
+        if zr < 0.42:
+            c = _mix(base, dark, float(np.clip((0.42 - zr) / 0.25, 0, 1)))
+        return c
+
+    buf = Buf()
+    # Barrel: squarer sections, deepest behind the girth.
+    xs = np.array([-0.66, -0.58, -0.42, -0.15, 0.12, 0.35, 0.52, 0.64]) * s
+    top = np.array([0.97, 1.00, 1.00, 0.97, 0.97, 1.00, 1.00, 0.92]) * W
+    bot = np.array([0.80, 0.66, 0.55, 0.47, 0.46, 0.48, 0.52, 0.56]) * W
+    half_w = np.array([0.09, 0.19, 0.24, 0.29, 0.29, 0.25, 0.19, 0.13]) * s
+    pts = [np.array([x, 0, (t + b) / 2]) for x, t, b in zip(xs, top, bot)]
+
+    def body_col(i, t, p):
+        c = hide(p)
+        if math.sin(t) < -0.6:  # belly
+            c = _mix(c, light, 0.35)
+        return c
+
+    loft(buf, pts, half_w, (top - bot) / 2, 0, body_col, sides=18, ref=(0, 0, 1), square=2.6)
+    for side in (-1, 1):  # hooks (hip bones) and shoulder blades under the skin
+        blob(buf, (-0.42 * s, side * 0.18 * s, 0.92 * W), (0.07 * s, 0.06 * s, 0.05 * W), 0, base)
+
+    # Legs (front: straight; hind: angled hock), hooves dark.
+    def leg(p0, joints, radii):
+        path = [np.asarray(p0, float)] + [np.asarray(j, float) for j in joints]
+        r = np.asarray(radii, float) * s
+        cols = [hide(p) for p in path[:-1]] + [np.array([0.03, 0.025, 0.02])]
+        loft(buf, path, r[:, 0], r[:, 1], 0, np.array(cols), sides=10, ref=(1, 0, 0))
+
+    for side in (-1, 1):
+        y = side * 0.13 * s
+        jig = rng.normal(0, 0.02, 4) * s
+        leg((0.42 * s, y, 0.66 * W), [(0.40 * s + jig[0], y, 0.47 * W), (0.43 * s + jig[1], y * 0.95, 0.27 * W),
+                                      (0.45 * s + jig[1], y * 0.95, 0.07 * W), (0.47 * s + jig[1], y * 0.95, 0.0)],
+            [(0.11, 0.13), (0.08, 0.095), (0.05, 0.06), (0.046, 0.05), (0.05, 0.055)])
+        y = side * 0.15 * s
+        leg((-0.42 * s, y, 0.75 * W), [(-0.36 * s, y, 0.47 * W), (-0.52 * s + jig[2], y * 0.9, 0.30 * W),
+                                       (-0.47 * s + jig[3], y * 0.85, 0.07 * W), (-0.45 * s + jig[3], y * 0.85, 0.0)],
+            [(0.13, 0.21), (0.085, 0.13), (0.05, 0.07), (0.046, 0.05), (0.05, 0.055)])
+    if not young:
+        blob(buf, (-0.33 * s, 0, 0.44 * W), (0.12 * s, 0.10 * s, 0.07 * W), 0, _mix(base, (0.45, 0.28, 0.22), 0.6))
+    # Tail with a switch.
+    tail = [(-0.66 * s, 0, 0.95 * W), (-0.71 * s, 0, 0.86 * W), (-0.72 * s, 0, 0.55 * W), (-0.70 * s, 0.02, 0.33 * W)]
+    loft(buf, tail, np.array([0.035, 0.022, 0.016, 0.014]) * s, np.array([0.035, 0.022, 0.016, 0.014]) * s, 0,
+         base, sides=6, ref=(1, 0, 0))
+    blob(buf, (-0.70 * s, 0.02, 0.28 * W), (0.035 * s, 0.035 * s, 0.08 * W), 0, dark, lat=5, lon=8)
+
+    # Neck from the shoulder to the poll, with a dewlap below.
+    if pose == "graze":
+        poll = np.array([0.90 * s, 0, 0.46 * W])
+        head_ang = math.radians(-85)
+        neck = [np.array([0.50 * s, 0, 0.80 * W]), np.array([0.70 * s, 0, 0.68 * W]), poll + [-0.04 * s, 0, 0.06 * W]]
+    else:
+        poll = np.array([0.86 * s, 0, 1.02 * W])
+        head_ang = math.radians(-58 + rng.normal(0, 6))
+        neck = [np.array([0.50 * s, 0, 0.80 * W]), np.array([0.70 * s, 0, 0.92 * W]), poll + [-0.04 * s, 0, -0.02 * W]]
+    loft(buf, neck, np.array([0.15, 0.12, 0.09]) * s, np.array([0.24, 0.17, 0.12]) * W, 0, lambda i, t, p: hide(p),
+         sides=14, ref=(0, 0, 1))
+    dew = [np.array([0.62 * s, 0, 0.58 * W]), 0.5 * (neck[1] + neck[2]) + [0, 0, -0.12 * W]]
+    loft(buf, dew, np.array([0.035, 0.025]) * s, np.array([0.08, 0.05]) * W, 0, base, sides=8, ref=(0, 0, 1))
+
+    # Head built at a reference angle of -60 degrees, then turned to head_ang about the poll.
+    head = Buf()
+    ref_ang = math.radians(-60)
+    hd = np.array([math.cos(ref_ang), 0, math.sin(ref_ang)])
+    L = 0.42 * s
+    hp = [poll + hd * L * t for t in (0.0, 0.22, 0.55, 0.85, 1.0)]
+    hw = np.array([0.085, 0.10, 0.075, 0.068, 0.045]) * s
+    hb = np.array([0.10, 0.10, 0.085, 0.078, 0.05]) * s
+
+    def head_col(i, t, p):
+        if i >= 4:
+            return np.array([0.035, 0.03, 0.03])  # nose
+        if i == 3:
+            return light  # light muzzle ring (aesthetic choice, see the module docstring)
+        return _mix(base, dark, 0.25 * (i == 2))
+
+    loft(head, hp, hw, hb, 0, head_col, sides=14, ref=(0, 0, 1))
+    up = np.array([0.0, 0, 1])
+    brow = np.array([math.cos(ref_ang + math.pi / 2), 0, math.sin(ref_ang + math.pi / 2)])
+    for side in (-1, 1):
+        eye = poll + hd * L * 0.28 + np.array([0, side * 0.095 * s, 0]) + brow * 0.03 * s
+        blob(head, eye, (0.02 * s, 0.015 * s, 0.02 * s), 0, np.array([0.02, 0.015, 0.012]), lat=4, lon=6)
+        blob(head, poll + np.array([0, side * 0.15 * s, 0]) + up * 0.02 * s - hd * 0.02,
+             (0.035 * s, 0.075 * s, 0.022 * s), 0, base, lat=4, lon=8)
+        hl = (0.6 if young else 1.0) * s * rng.uniform(0.85, 1.1)
+        b0 = poll + np.array([0, side * 0.07 * s, 0]) + up * 0.05 * s
+        # Lyre-shaped: out sideways, then up and a little forward.
+        horn = [b0] + [b0 + np.array([fx, side * fy, fz]) * hl
+                       for fx, fy, fz in ((0.0, 0.09, 0.02), (0.01, 0.16, 0.10), (0.04, 0.17, 0.20), (0.07, 0.13, 0.27))]
+        hc = [_mix((0.50, 0.44, 0.34), (0.03, 0.025, 0.02), t) for t in (0.0, 0.2, 0.5, 0.8, 1.0)]
+        loft(head, horn, np.array([0.030, 0.024, 0.018, 0.012, 0.004]) * s,
+             np.array([0.030, 0.024, 0.018, 0.012, 0.004]) * s, 0, np.array(hc), sides=8, ref=(1, 0, 0))
+    buf.merge(head, lambda v: _rot_y(v, poll, -(head_ang - ref_ang)))
+    return buf.arrays()

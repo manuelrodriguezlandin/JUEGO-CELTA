@@ -5,11 +5,12 @@ Hechos en la nube con `tools/render/` (Blender, Cycles en CPU) a partir del reli
 | Archivo | Qué muestra | En qué fijarse |
 |---|---|---|
 | `castrolandin-aerial.jpg` | El castro desde el sureste, a unos 50 m de altura | Forma real de la croa y del cerro; casas en su sitio; paja, piedra y robledal |
-| `castrolandin-ground.jpg` | Dentro de la croa, a la altura de los ojos, desde el grupo sur | Paja por haces, muros de piedra, el edificio rectangular y la casa con atrio |
+| `castrolandin-ground.jpg` | Dentro de la croa, a la altura de los ojos, desde el grupo sur (rehecha el 14-12 por la noche con la gente nueva) | Paja por haces, muros de piedra, el edificio rectangular y la casa con atrio; la gente va por el suelo pisado entre las casas (28 personas, el tamaño del grupo fundador; solo unas pocas caen en el encuadre) |
 | `castrolandin-valley.jpg` | El cerro desde el noroeste, a unos 500 m | Relieve real del entorno; manchas de bosque, pasto y matorral |
 | `castrolandin-top.jpg` | Vista cenital a la misma escala que la ortofoto | Para comparar la planta con la excavación |
 | `comparacion.jpg` | Ortofoto PNOA y render cenital, lado a lado | Las casas coinciden en posición y tamaño con los zócalos consolidados |
 | `cronica-fundacion.mp4` | 50 años de la partida de la fundación (semilla 42) sobre el render aéreo | Cada nombre, edad, pareja, nacimiento y muerte sale tal cual del núcleo `galsim`; la imagen es fija |
+| `figuras-antes-ahora.jpg` | Las personas y las vacas de cerca: las de antes (izquierda) y las nuevas (derecha), con `tools/render/figuras.py` | Hombros, pelo largo, sayo oscuro abierto por delante, vestidos de color con cenefa, cesto; vacas de 1,08 m a la cruz con cuernos, papada y rabo. Siguen siendo figuras sencillas para vistas lejanas: las del juego se harán en Unreal |
 | `vuelo-castrolandin.mp4` | Vuelo de 14 s alrededor del castro, del oeste-suroeste al foso del este (240 fotogramas de Cycles a 1280×720, unas 2 h en la nube) | Relieve real del IGN y planta medida en la ortofoto; muralla, casas, foso y vegetación son la misma reconstrucción que las imágenes fijas |
 
 Se muestran juntas todas las estructuras consolidadas hoy, aunque no está demostrado que fueran coetáneas; la escena representa el castro hacia el 50 a. C. Atribución: «Contiene datos del Instituto Geográfico Nacional (IGN): MDT05, MDT25 y PNOA, CC BY 4.0».
