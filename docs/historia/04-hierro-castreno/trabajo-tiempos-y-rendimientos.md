@@ -1,0 +1,483 @@
+# Edad del Hierro del Noroeste · Trabajo: tiempos, rendimientos y capacidad por sexo y edad
+
+> **Ámbito:** tareas cotidianas de un castro del Hierro II del noroeste peninsular (c. 300–50 a. C.), con el foco en **Castrolandín** (Cuntis) hacia el **300 a. C.** Sirve para el hito **H1.5** (trabajo, alimentación y animales): cuánto tiempo y esfuerzo cuesta cada tarea, cuánto rinde y quién puede hacerla según su edad y su sexo.
+>
+> **No repite** lo que ya está en la biblia; lo cita:
+> - `economia-dieta-y-calendario.md`: reparto cualitativo del trabajo por sexo y edad con Justino, Estrabón y Silio Itálico (§8), molinos (§5), herramientas (§9), calendario por meses y consumo de grano (160 kg de grano limpio por persona y año; 0,4 ha sembradas por persona; 700 kg/ha como equilibrio);
+> - `oficios-y-artesania.md`: oficios, aprendizaje y tiempos del oro (Tabla 2);
+> - `ganado-rebanos-y-manejo.md`: rebaños, leche, lana arrancada en la muda y pasto;
+> - `cooperacion-y-conflicto.md` §1.3: cálculo del parapeto de Castrolandín (2500–12 000 jornadas) y rendimiento de ≈ 1 m³ por persona y día (Abrams 1994, [SIN VERIFICAR]);
+> - `arquitectura-y-yacimientos.md`: casa circular de 150 jornadas como equilibrio sin base y grosor de muro de 0,6 m.
+>
+> **Nota de verificación (14-12-2026).**
+> - **Leídos en el original** (páginas vistas una a una o texto completo): Lana Berasain (2000), pp. 127 y 130–138, que tabula la memoria del ingeniero Celso Jaén (1904) sobre Navarra en 1895; Struška et al. (2021), texto completo en HTML (introducción y bibliografía); Torres-Martínez et al. (2015), pp. 57 y 74–77; Basso Rial y Soriano (2023), pp. 375–377.
+> - **Autores clásicos:** Columela II 4, 9 y 12 (Loeb, vol. I, 1941) y Varrón I 18, 50 y 52 y II 10–11 (Loeb), en LacusCurtius; Plinio XVIII 72 en la traducción de Bostock y Riley (vol. IV, pp. 103–104, OCR de archive.org). Se consultaron por **extracción automática del texto**, con frases literales cortas y su pasaje. Describen la Italia romana: valen como **analogía premoderna**, no como dato castreño.
+> - **OCR de archive.org, por extractos literales cortos:** García Ramos (1909); Humphrey (1916); Sahlins (1972), en una copia subida por un usuario sin datos de licencia (se usan las cifras que Sahlins toma de Chayanov y de varias etnografías; conviene cotejarlas en una edición impresa).
+> - **Wikipedia en inglés** (consultada el 14-12-2026), solo como obra de referencia: «Jugerum», «Threshing», «Roundhouse (dwelling)», «Granite», «Drinking water» y «Milking».
+> - **Vistos solo en el buscador:** todo lo marcado **[SIN VERIFICAR]**. No pasa al juego hasta comprobarse (`../README.md`).
+> - **Bloqueados o ilegibles desde la nube:** la lista está en *Lagunas*. Digital.CSIC rechaza la conexión con una protección contra robots; ScienceDirect y CORE devuelven 403; los libros en préstamo de archive.org no dejan leer el texto.
+
+## Resumen
+
+- **No hay ninguna medida de tiempos de trabajo de la Edad del Hierro del noroeste.** Todo lo que sigue sale de analogías: agrónomos romanos, la Navarra de 1895, la etnografía gallega y de otros continentes y la arqueología experimental. Cada cifra dice de dónde sale y cuánto se fía uno de ella.
+- **Campo.** Varias analogías independientes coinciden en el orden de magnitud. Una yunta de bueyes ara **unos 0,25 ha al día en cada pasada** (la definición romana de la yugada, Columela y la Navarra de 1895). Segar con hoz cuesta **de 4 a 12 jornadas por hectárea**. Una hectárea de cereal de invierno cuesta **unas 25–45 jornadas con bueyes y 40–90 cavando a mano**, sin contar la trilla ni la molienda.
+- **Molienda.** Es la tarea diaria más pesada. La literatura experimental y etnográfica que resume Struška et al. (2021) da **de 1,5 a 7 horas diarias** con molino de vaivén y **unas 1,3 horas** con el rotatorio. Que el rotatorio sea unas **cuatro veces más eficiente** está **[SIN VERIFICAR]**.
+- **Hilado y tejido.** Los experimentos daneses darían **35–50 m de hilo por hora** según el peso de la fusayola **[SIN VERIFICAR]**. Una prenda cuesta cientos de horas. En la Galicia de 1909 se hilaba **mientras se hacían otras cosas** (cuidar las vacas, ir a la fuente o al molino), y eso conviene simularlo.
+- **Ganado.** Varrón pone **un pastor por cada 80–100 ovejas** y deja el ganado menor a niños y niñas; el ordeño a mano de una vaca lechera de 1916 llevaba unos **7 minutos**, techo holgado para una vaca castreña.
+- **Edad.** No hay datos castreños. Por analogía etnográfica, **adolescentes y ancianos rinden la mitad que un adulto** (los kapauku, según Sahlins) y los niños empiezan con el ganado menor (Varrón). La curva por edad que se propone es **reconstrucción y equilibrio**.
+- **El año.** Columela reserva **45 días** para lluvia y fiestas y **30 de descanso** tras la siembra; Saserna (en Varrón) añade **13 días de cada 45** por enfermedad, mal tiempo y pereza. Las familias campesinas rusas que estudió Chayanov trabajaban de **79 a 216 días al año por trabajador**, y más cuantas más bocas tenían que alimentar.
+
+## Parámetros para la simulación (resumen)
+
+Resumen de los datos de partida. Las cifras de equilibrio que se proponen para el juego están al final, en «Parámetros propuestos para la simulación».
+
+| Parámetro | Valor | Horquilla | Unidad | Certeza | Fuente |
+|---|---|---|---|---|---|
+| Arado con yunta de bueyes, una pasada | 4 | 3–8 | yunta-días/ha | [CONSENSO] sobre los textos; [RECONSTRUCCIÓN] para el castro | Plinio XVIII (vía Wikipedia, «Jugerum»); Columela II 12, 8; Jaén 1904 (Lana Berasain 2000: 134) |
+| Cava a mano (preparar el suelo) | 16 | 16–46 | jornadas/ha | [CONSENSO] sobre los textos; [RECONSTRUCCIÓN] para el castro | Saserna en Varrón I 18, 2; Jaén 1904 (Lana Berasain 2000: 134) |
+| Siega con hoz | 7 | 4–12 | jornadas/ha | Ídem | Varrón I 50, 3; Columela II 12, 1; Jaén 1904 |
+| Escarda (una pasada) | 5 | 4–20 | jornadas/ha | Ídem | Columela II 12, 1; Jaén 1904; *LRA* 1881 (en Lana Berasain 2000: 135, n. 12) |
+| Trilla con mayal | ≈ 27 | — | kg de grano por hora | [SIN VERIFICAR] (Wikipedia cita un manual de historia económica de EE. UU.) | §3.6 |
+| Molienda con molino de vaivén | 1,5–7 | — | horas diarias de una persona | [CONSENSO] sobre la literatura que resume el artículo; [RECONSTRUCCIÓN] para el castro | Struška et al. 2021 (introducción) |
+| Molienda con molino rotatorio | ≈ 1,3 | — | horas diarias de una persona | Ídem | Struška et al. 2021 |
+| Eficiencia del rotatorio frente al de vaivén | ×4,3 | — | — | [SIN VERIFICAR] | Sládek et al. 2016, solo resumen en el buscador |
+| Hilado con huso | 35–50 | — | m de hilo por hora (fusayolas de 4–18 g) | [SIN VERIFICAR] | Experimentos del Centre for Textile Research (Copenhague), vistos en extractos |
+| Pastores por rebaño de ovejas | 1 | 1 por 80–100 | pastor por ovejas | [CONSENSO] sobre el texto; [RECONSTRUCCIÓN] para el castro | Varrón II 10, 11 |
+| Ordeño a mano de una vaca | ≤ 7 | — | minutos | [RECONSTRUCCIÓN] (techo) | Humphrey 1916: 2 |
+| Días perdidos por lluvia, fiestas, enfermedad | 12–29 % | — | de los días del año o de la faena | [CONSENSO] sobre los textos; [RECONSTRUCCIÓN] para el castro | Columela II 12, 9; Saserna en Varrón I 18, 2 |
+| Días de trabajo agrícola por trabajador y año | 99–161 (medias) | 79–216 | días | [RECONSTRUCCIÓN] por analogía | Chayanov (1966: 78), citado por Sahlins (1972, tabla 2.10) |
+| Capacidad de adolescentes y ancianos | 0,5 | — | trabajador adulto = 1 | [RECONSTRUCCIÓN] por analogía etnográfica | Pospisil, citado por Sahlins (1972, tabla 3.4) |
+| Casa circular de piedra con cubierta vegetal | 150 | 80–300 | jornadas | Equilibrio sin base (no cambia) | `arquitectura-y-yacimientos.md` |
+| Muralla de piedra y tierra | 0,4–1 | — | m³ por persona y día | [RECONSTRUCCIÓN] | Cálculo con Manching (Torres-Martínez et al. 2015: 76) y Abrams 1994 ([SIN VERIFICAR]) |
+
+## 1. Cómo leer estas cifras
+
+- **Jornada.** Columela y Varrón cuentan *operae*, el trabajo de un hombre en un día, sin decir cuántas horas. La memoria navarra de 1895 da jornadas de **8 a 10 horas** en el periodo normal y de **9 a 12 en verano** según la zona (Jaén 1904, en Lana Berasain 2000: 134, cuadro 3) **[CONSENSO]** sobre el dato. En este documento, «jornada» es una jornada completa de trabajo de campo; donde la fuente da horas, se dan horas.
+- **Luz del día en Cuntis** (unos 42,6° N). **[CONSENSO]** (cálculo astronómico con la fórmula estándar del orto y el ocaso, incluida la refracción): unas **9 h** de luz en el solsticio de invierno y unas **15 h 20 min** en el de verano. El trabajo al aire libre de diciembre no puede pasar de unas 8 horas.
+- **Sesgos de las analogías** **[RECONSTRUCCIÓN]**:
+  - Columela y Varrón escriben para **haciendas esclavistas italianas** con herramientas de hierro y suelos y cereales mediterráneos. Sus cifras son normas de capataz, no medidas.
+  - La Navarra de 1895 tiene **arados de vertedera, mulas y trillos**, y siembra trigo en secano mediterráneo y en regadío. Tiende a dar trabajos **más rápidos** que en un castro con arado de madera y hierro escaso.
+  - Las etnografías de África, Nueva Guinea o Filipinas (a través de Sahlins) son de climas y cultivos tropicales.
+  - Los experimentos se hacen con voluntarios que no han trabajado así toda la vida: pueden ser **más lentos** que una persona experta del Hierro.
+  - Ninguna de estas fuentes es una prueba de lo que pasaba en un castro. Sirven para fijar **órdenes de magnitud** y proporciones entre tareas.
+- **Trabajo activo y tiempo de espera.** Muchas tareas tienen poco trabajo y mucha espera: secar bellota, remojarla, cuajar la leche, curar el queso. **[RECONSTRUCCIÓN]** La simulación debería separar las horas de trabajo de la duración del proceso.
+
+## 2. Molienda
+
+### 2.1 Qué se sabe
+
+| Dato | Valor | Certeza | Fuente |
+|---|---|---|---|
+| Horas diarias de molienda con molino de vaivén | 1,5–7 h | [CONSENSO] sobre lo que dice el artículo; [RECONSTRUCCIÓN] para el castro | Struška et al. (2021), introducción: «may have spent 1.5–7 h/day grinding on saddle quern or 1.3 h/day grinding on rotary quern». Resume datos experimentales y etnográficos (Sládek et al. 2016; Samuel 2010; Hamon y Le Gall 2013; Searcy 2006) y se refiere a mujeres de comienzos del Holoceno, no a la Edad del Hierro |
+| Horas diarias con molino rotatorio | ≈ 1,3 h (9,1 h a la semana) | Ídem | Struška et al. (2021), que toma la cifra semanal de Sládek et al. (2016) |
+| Eficiencia relativa | el de vaivén, 4,3 veces menos eficiente que el rotatorio; el doble de actividad muscular por kg de grano | [SIN VERIFICAR] | Sládek et al. (2016), *Journal of Archaeological Science* 72: 142–156 (referencia comprobada en la bibliografía de Struška et al. 2021). El resumen solo se ha visto en el buscador (16 voluntarias, según ese resumen); ScienceDirect devuelve 403. En el experimento de 2021, con los mismos molinos, se molió trigo almidonero (*emmer*) descascarillado (Struška et al. 2021, métodos) |
+| Calidad de la harina | el de vaivén da 2,5 veces menos harina muy fina y 4 veces más gruesa | [SIN VERIFICAR] | Ídem |
+| Kilos por hora con molino de vaivén | 1,2 kg de almidonero en algo menos de 2 h (≈ 0,6 kg/h) con una réplica egipcia | [SIN VERIFICAR] | Samuel (2010), citado en un extracto del buscador |
+| Molino rotatorio en el castro | raro en el Hierro II; común en la fase final | [DEBATIDO] | `economia-dieta-y-calendario.md` §5 |
+
+- **[CONSENSO]** sobre el texto. Plinio (XVIII 72) dice que ese trigo, «as it is difficult to be threshed», se guarda con su cascabillo, quitándole solo la paja y la barba (Bostock y Riley, vol. IV, p. 104). La traducción inglesa dice *spelt*; qué trigo vestido exacto designa el original está [SIN VERIFICAR]. Coincide con la escanda guardada en espiguilla en las fosas de Crastoeiro (`economia-dieta-y-calendario.md` §5). Antes de moler la escanda hay que **descascarillarla**, un paso más que el trigo desnudo no necesita.
+- **[CONSENSO]** para la etnografía actual. El mijo se descascarillaba en morteros y se comía en gachas, sin molerlo (Teira-Brión 2022, en `economia-dieta-y-calendario.md` §1.1). No todo el grano pasa por el molino.
+- **[SIN VERIFICAR]** Cifras sin autor en páginas divulgativas (0,3–1,3 kg/h con el de vaivén y 2–8 kg/h con el rotatorio). No se usan.
+
+### 2.2 Cuántas horas al día para una casa (cálculo propio)
+
+**[RECONSTRUCCIÓN]**, con supuestos explícitos:
+
+1. Casa de 5 personas × 160 kg de grano limpio al año (`economia-dieta-y-calendario.md`) = 800 kg al año, unos **2,2 kg al día**.
+2. Si un 30 % se come sin moler (mijo en gachas, grano cocido), quedan unos **1,5 kg al día** para moler.
+3. Con un molino de vaivén a 0,5–1 kg/h ([SIN VERIFICAR]; la cifra de Samuel da 0,6), salen **1,5–3 horas diarias**, más el descascarillado de la escanda.
+4. Con un rotatorio 4 veces más eficiente ([SIN VERIFICAR]), **unos 20–45 minutos**.
+
+El resultado cae dentro de las horquillas de Struška et al. (2021), que es lo que se busca. La bellota (§5.3) se muele igual y suma horas en invierno y en los años malos.
+
+- **Descascarillado de la escanda:** no hay ninguna cifra comprobada. Los trabajos etnográficos de Peña-Chocarro y Zapata sobre la escanda asturiana, que deberían tenerla, no se han podido leer (*Lagunas*). Se propone como equilibrio.
+- **Quién muele:** la tendencia femenina de la biblia (§8) es **[RECONSTRUCCIÓN]**. Los experimentos de Sládek y Struška usan voluntarias porque estudian la molienda como actividad de las mujeres de comienzos del Holoceno (Struška et al. 2021, introducción); no es un dato del Hierro.
+
+## 3. Cultivo
+
+### 3.1 Tiempos por tarea
+
+Las cifras por hectárea son **cálculo propio** a partir de cada fuente (1 yugada romana = unos 0,25 ha, de 240 × 120 pies romanos; Wikipedia, «Jugerum»).
+
+| Tarea | Columela y Varrón (Italia, s. I a. C. – I d. C.) | Navarra, 1895 (Jaén 1904, en Lana Berasain 2000: 134, cuadro 3) | Certeza |
+|---|---|---|---|
+| **Desbroce y quema del monte** | — | — | **Sin dato.** El trabajo de las rozas gallegas de la Edad Moderna (Sobrado Correa 2023) no se ha podido leer |
+| **Arado con bueyes (una pasada)** | La yugada se definía como la tierra que una yunta ara en un día (Plinio, citado en Wikipedia, «Jugerum») → **4 yunta-días/ha**. Columela (II 12, 8), para 25 yugadas de tierra dura: romper 50 días, binar 25, terciar y sembrar 40 → **7,9, 4,0 y 6,3 yunta-días/ha** | Alzar (primera labor) en secano: **34–37 h/ha con bueyes**, 45–59 con vacas y 20–30 con mulas o caballos. Todas las labores con yunta juntas (alzar, binar, terciar, cohechar): 70–130 h/ha | Textos: [CONSENSO]. Aplicado al castro: [RECONSTRUCCIÓN] |
+| **Cava a mano** | Saserna (en Varrón I 18, 2): un hombre cava una yugada en 4 días → **16 jornadas/ha** | «Laboreo a brazo» en secano (todas las labores a mano): **162–461 h/ha**; en regadío, 204–239 h/ha | Ídem |
+| **Siembra** | Rastrillado para cubrir la semilla: 1 día por yugada (Columela II 12, 1) → **4 jornadas/ha** | Siembra a voleo (hombres): **19–24 h/ha** en siete zonas y 65–68 en dos | Ídem |
+| **Escarda** | Dos cavas de escarda (2 + 1 días por yugada) y una de limpieza (1 día) (Columela II 12, 1) → **12 + 4 jornadas/ha** | Escarda a mano (mujeres): **37–67 h/ha** en seis zonas y 136–208 en tres. En 1881, «con mugeres y muchachos que se emplean por cada hectárea cinco» (*La Revista Agrícola*, en Lana Berasain 2000: 135, n. 12) | Ídem |
+| **Siega con hoz** | Una yugada, «approximately a day's work for one man» (Varrón I 50, 3) → **4 jornadas/ha**. Trigo: 1,5 días por yugada (Columela II 12, 1) → **6 jornadas/ha**; cebada, 1 día → 4 | **69–117 h/ha** a jornal (mediana unos 96) y **61–85 h/ha** a destajo | Ídem |
+| **Trilla** | Por bueyes con trillo o por su pisada (Varrón I 52, 1–2); con trillo, pisada de yeguas o **mayales** (Plinio XVIII 72) | Cuadrillas de 2 a 8 peones y de 2 a 6 caballerías (Jaén 1904: 146, en Lana Berasain 2000: 136); sin horas | Métodos: [CONSENSO] sobre los textos. Tiempo: §3.6 |
+| **Aventado** | Con aventadores u horcas, para que el viento se lleve la paja (Varrón I 52, 2) | — | Método: [CONSENSO] sobre el texto. Tiempo: **sin dato** |
+
+- **[CONSENSO]** sobre el texto. Varrón (I 50, 1–2) describe tres maneras de segar: cortar la caña a ras de suelo con la hoz (Umbría), con un mango curvo de madera con una sierra de hierro (Piceno), o agarrar la parte alta con la mano izquierda y cortar la caña por la mitad (cerca de Roma). Plinio (XVIII 72) añade que en las Galias el mijo y el panizo se recogen **espiga a espiga con un peine** (Bostock y Riley, vol. IV, p. 103).
+- **[RECONSTRUCCIÓN]** Cortar alto o arrancar solo las espigas es más rápido que segar a ras y atar haces, y puede explicar parte de la diferencia entre las 4–6 jornadas de los romanos y las 7–12 de Navarra. La siega de la escanda asturiana con *mesorias* (arrancando las espigas) sería la mejor analogía para el castro atlántico, pero sigue **[SIN VERIFICAR]** (`economia-dieta-y-calendario.md`, conclusión 3 del calendario).
+
+### 3.2 Totales por hectárea
+
+| Sistema | Jornadas por hectárea (sin trilla ni molienda) | Certeza | Fuente |
+|---|---|---|---|
+| Trigo en Columela (4 de arado con yunta + 1 de rastrillo + 3 de cava + 1 de escarda + 1,5 de siega por yugada) | **10,5 por yugada ≈ 42/ha**, de ellas 16 con yunta y gañán | [CONSENSO] sobre el texto; [RECONSTRUCCIÓN] aplicado | Columela II 12, 1 («four or five modii of common wheat take up four days' work of the ploughmen, one of the harrower…»). Esos 4–5 modios son la siembra de una yugada (II 9) |
+| Cebada en Columela | **6,5 por yugada ≈ 26/ha** | Ídem | Columela II 12, 2 |
+| Navarra 1895, modelo a mano (labores, siembra y escarda a mano, siega con hoz) | **35–87/ha**; en siete de ocho zonas, 35–55 | [CONSENSO] sobre el dato; [RECONSTRUCCIÓN] aplicado | Jaén 1904, en Lana Berasain 2000: 134 |
+| Navarra 1895, modelo con yunta (labores con animales, el resto a mano) | **19–51/ha**; en seis de ocho zonas, 19–29 | Ídem | Ídem |
+
+- **[RECONSTRUCCIÓN]** Para un castro con arado de madera tirado por bueyes, escarda a mano y hoz de hierro, la horquilla razonable es **25–45 jornadas por hectárea** de cereal de invierno, y **40–90** si se cava todo a mano (casas sin bueyes).
+- **[CONSENSO]** sobre el texto. Columela (II 12, 7) concluye que 200 yugadas (unas 50 ha) sin árboles se trabajan con **dos yuntas, dos gañanes y seis peones**. Es una hacienda esclavista con barbecho; da una idea de lo que una persona adulta podía atender: unas 6 ha de tierra de labor, la mitad en barbecho.
+
+### 3.3 Grano por jornada de siega (cálculo propio)
+
+**[RECONSTRUCCIÓN]** El rendimiento del castro no se conoce; la biblia propone **700 kg/ha** (400–1000) como equilibrio.
+
+| Jornadas de siega por hectárea | Grano bruto (en espiga o espiguilla) por jornada, con 700 kg/ha | Con 400–1000 kg/ha |
+|---|---|---|
+| 4 (Varrón) | 175 kg | 100–250 kg |
+| 6 (Columela) | 117 kg | 67–167 kg |
+| 7 (valor propuesto) | 100 kg | 57–143 kg |
+| 10–12 (Navarra) | 58–70 kg | 33–100 kg |
+
+El dato robusto es el **área segada por jornada** (0,08–0,25 ha); el grano por jornada depende de la cosecha del año. Es mejor simular la siega por superficie.
+
+### 3.4 Efecto de la herramienta y del incentivo
+
+- **[CONSENSO]** sobre el dato; **[RECONSTRUCCIÓN]** como analogía. En la Navarra de 1895, segar con guadaña costaba **44–52 h/ha**, la mitad que con hoz (Jaén 1904, cuadro 3), y ahorraba un 32–55 % del coste de la siega a jornal (Lana Berasain 2000: 136). La guadaña de siega del cereal no es castreña; el dato solo sirve para medir cuánto puede cambiar el tiempo una herramienta.
+- **[CONSENSO]** sobre el dato; **[RECONSTRUCCIÓN]** como analogía. La siega **a destajo** (pagada por superficie) llevaba entre un 7 y un 35 % menos de horas que la siega **a jornal** (pagada por día) en las seis zonas con las dos cifras (cálculo propio con el cuadro 3). Para el juego: la motivación (trabajar para la propia casa, la prisa por la lluvia) puede cambiar la velocidad tanto como la herramienta.
+
+### 3.5 Cargas anuales (cálculo propio)
+
+**[RECONSTRUCCIÓN]** Con 0,4 ha sembradas por persona (`economia-dieta-y-calendario.md`), una casa de 5 siembra unas 2 ha:
+
+- con bueyes, a 25–45 jornadas/ha: **50–90 jornadas al año** de campo de cereal, más trilla, aventado, transporte y molienda;
+- sin bueyes, a 40–90 jornadas/ha: **80–180 jornadas al año**.
+
+Con dos o tres adultos por casa, sale el orden de magnitud de las etnografías citadas por Sahlins (§9.2): de 80 a 160 días de trabajo agrícola por adulto y año.
+
+### 3.6 Trilla
+
+- **[SIN VERIFICAR]** en su origen. Wikipedia («Threshing») dice que trillar a mano con mayal era lento, «with a bushel of wheat taking about an hour», y cita a Atack y Passell (1994: 282–283), un manual de historia económica de Estados Unidos. Un *bushel* de trigo son 60 libras, unos **27 kg**. La misma página da, sin cita, 8 *bushels* de trigo al día como media.
+- **[SIN VERIFICAR]** en su origen. También dice que a finales del s. XVIII, antes de mecanizarse, la trilla se llevaba **una cuarta parte** del trabajo agrícola (Clark 2007: 286, citado allí).
+- **[RECONSTRUCCIÓN]** Para el castro: trillar la escanda solo separa las espiguillas (Plinio XVIII 72); el grano sigue vestido. Con unos 25 kg/h, la cosecha de 2 ha a 700 kg/ha costaría unas **6 jornadas** de trilla, más el aventado y el descascarillado al ir consumiendo. Es trabajo cooperativo en la etnografía gallega (la *malla*, `economia-dieta-y-calendario.md`, `trilla_y_almacenado`).
+
+## 4. Hilado y tejido
+
+### 4.1 Qué se sabe
+
+| Dato | Valor | Certeza | Fuente |
+|---|---|---|---|
+| Hilo por hora con huso y fusayola | 35 m/h (fusayola de 4 g), 40 m/h (8 g), 50 m/h (18 g) | [SIN VERIFICAR] | Ensayos de lana del Centre for Textile Research de Copenhague (Andersson Strand et al. 2008; Mårtensson, Nosch y Andersson Strand 2009), vistos solo en extractos del buscador; la web del centro está bloqueada |
+| Peso de la fusayola y tipo de hilo | «trabajos experimentales han destacado que el peso es posiblemente la variable fundamental en el hilado»; las ligeras, para hilos «finos y delicados», y las pesadas, para hilos «más fuertes y gruesos» | [CONSENSO] sobre lo que dice el artículo | Basso Rial y Soriano 2023: 377, que citan a Andersson y Nosch 2015, Barber 1991, Gleba 2008 y otros |
+| Peso máximo útil de una fusayola | unos 150 g | [CONSENSO] sobre lo que dice el artículo | Basso Rial y Soriano 2023: 377, citando a Barber 1991 |
+| Tela completa en un telar de pesas | sarga de 3 × 2 m en 529 h, de ellas 332 de hilado (≈ 88 h/m², 55 de hilado) | [SIN VERIFICAR] | Experimento del museo de Düppel (Berlín), visto solo en un extracto del buscador |
+| Proporción hilado / tejido | varias horas de hilado por cada hora de tejido | [SIN VERIFICAR] | Barber, citada en un extracto del buscador |
+| Hilar mientras se hace otra cosa | las mozas hilaban el lino «cuando vigilan las vacas, van á la fuente ó al molino y en casa, en las veladas invernales» | [CONSENSO] sobre el texto (Galicia, 1909); [RECONSTRUCCIÓN] para el castro | García Ramos 1909, «Auxilios cooperativos» (*fiadas*) |
+| Lino repartido en una *fiada* | «una libra ó libra y media á cada moza del rueiro», que lo devolvían hilado un domingo acordado | Ídem | García Ramos 1909; no dice cuántos días tardaban |
+
+- **[CONSENSO]** No se conservan tejidos castreños; tampoco hay estudios publicados del peso de las fusayolas y las pesas de Castrolandín (`oficios-y-artesania.md` §7 y *Lagunas*). No se sabe qué grosor de hilo se hacía.
+- **[CONSENSO]** sobre el texto. Estrabón (III 3, 7) dice que los hombres visten **sayos** negros y las mujeres mantos y vestidos de colores (`economia-dieta-y-calendario.md` §7). Es un texto de hacia el cambio de era.
+
+### 4.2 Horas por kilo y por prenda (cálculo propio)
+
+**[RECONSTRUCCIÓN]** con supuestos explícitos, porque falta el dato clave (el grosor del hilo):
+
+- Un hilo de lana de 100 a 300 tex (gramos por kilómetro; **supuesto sin fuente**) da de 3300 a 10 000 m por kilo. A 35–50 m/h, **un kilo de hilo cuesta de 70 a 290 horas** de hilado. Hay que sumar la limpieza y el cardado o peinado de la lana, sin dato.
+- Con la cifra de Düppel ([SIN VERIFICAR]), **una tela de lana cuesta unas 90 horas por metro cuadrado**, de ellas unas 55 de hilado.
+- Prendas (medidas supuestas, sin fuente): una **túnica** de 2–3 m² costaría **180–270 horas**; un **sayo o capa** de 2,5–4 m², **220–350 horas**.
+- Consecuencia para el juego: la ropa es **cara**. Si una mujer dedica a hilar y tejer unas 300 horas al año, sobre todo en invierno y en los ratos libres, produce **una o dos prendas al año**. Por eso conviene que el hilado sea una tarea que se pueda hacer a la vez que otras (§4.1, García Ramos).
+
+## 5. Leña, agua y bellota
+
+### 5.1 Leña
+
+- **[SIN VERIFICAR]** No hay ninguna cifra comprobada de consumo de leña en un castro. En Castrolandín se quemaba sobre todo roble (`../castros/castrolandin.md`, por resumen). Las encuestas actuales de países en desarrollo, vistas solo en extractos, dan desde unos **5 kg al día por familia** solo para cocinar (Camboya) hasta **8,8 kg por persona y día** con calefacción en el Himalaya; son climas y cocinas muy distintos.
+- **[CONSENSO]** sobre el dato físico. La madera seca da unos **16 MJ/kg**, y la verde pesa un 70–100 % más por el agua y rinde menos (Wikipedia, «Firewood», que cita al gobierno de Australia Occidental; la segunda cifra lleva «cita requerida»). Se debe recoger leña seca o dejarla secar.
+- **[CONSENSO]** sobre el texto. Varrón (II 10, 7) dice que las mujeres del Ilírico que acompañan a los pastores no son inferiores a los hombres en el trabajo: cuidan el ganado, **acarrean leña** y cocinan. La biblia ya da la leña a los niños (§8).
+- **[RECONSTRUCCIÓN]** Propuesta de equilibrio en «Parámetros propuestos».
+
+### 5.2 Agua
+
+- **[SIN VERIFICAR]** No hay datos del castro. Los castros suelen tener fuentes cerca o dentro de las defensas; Monte Bernorio engloba en su multivallado «casi todas las fuentes y puntos de aguada» de su entorno (Torres-Martínez et al. 2015: 74) **[CONSENSO]** para ese yacimiento.
+- **[CONSENSO]** sobre la definición. Hoy la OMS y UNICEF cuentan como acceso básico al agua una fuente a **no más de 30 minutos ida y vuelta** (Wikipedia, «Drinking water», que cita su informe de 2017). Es un umbral moderno, no un dato antiguo.
+- **[RECONSTRUCCIÓN]** Beber, cocinar y lavar lo mínimo: unos 5–8 litros por persona y día, sin fuente comprobada. El ganado bebe sobre todo en los ríos y fuentes del pasto; el que está en la cuadra en invierno habría que abrevarlo.
+
+### 5.3 Bellota
+
+- **[CONSENSO]** sobre el texto. Estrabón (III 3, 7): los montañeses **secan, trituran y muelen** la bellota para hacer un pan que se conserva mucho (`economia-dieta-y-calendario.md` §3).
+- **[CONSENSO]** sobre el resumen. El **vareo** (sacudir las ramas con una vara larga y flexible) es una técnica de recolección de bellota documentada en la iconografía y en la etnografía del bosque mediterráneo desde el Neolítico (García Gómez, Ruiz Taboada y Pereira Sieso 2020, resumen). No da tiempos.
+- **[SIN VERIFICAR]** Una reconstrucción experimental de torta de bellota en el Pirineo occidental (Ayerdi et al. 2016, *Vegetation History and Archaeobotany* 25(5): 443–457) debería tener tiempos, pero Springer está bloqueado.
+- **[RECONSTRUCCIÓN]** Etapas para el juego: recoger (trabajo activo), secar (días de espera), descascarillar (trabajo activo, lento), quitar el amargor de la bellota de roble, rica en taninos, con remojo o tostado (sobre todo espera), y moler como el grano (§2). Los tiempos son equilibrio.
+
+## 6. Ganado
+
+### 6.1 Pastoreo
+
+- **[CONSENSO]** sobre el texto (Italia romana). Varrón (II 10):
+  - «For herds of larger cattle older men, for the smaller even boys» (§1); en la finca, «not only boys but even girls tend the flocks» (§1);
+  - ni los viejos ni los niños aguantan bien los caminos largos de la trashumancia (§3);
+  - un pastor por cada **80 ovejas** de lana según Cosinio, y uno por cada **100** según Ático; dos hombres para **50 yeguas** (§11).
+- **[RECONSTRUCCIÓN]** Para Castrolandín, con unas 80 cabezas de ovicaprinos en todo el castro (`ganado-rebanos-y-manejo.md`, 8 casas × 10), basta **un pastor al día** para el ganado menor y otro para el vacuno, si se juntan los rebaños de varias casas. Los turnos entre casas por número de animales están documentados en el Minho de los años cuarenta (`cooperacion-y-conflicto.md`), como analogía moderna. Con 1–2 perros por rebaño (`ganado-rebanos-y-manejo.md`).
+- **[RECONSTRUCCIÓN]** Es un trabajo de **vigilancia** que deja las manos libres: en la Galicia de 1909 se hilaba mientras se cuidaban las vacas (§4.1).
+
+### 6.2 Ordeño, manteca y queso
+
+- **[CONSENSO]** sobre el dato. En las granjas lecheras de Estados Unidos de 1916, con rebaños de 15 vacas o menos, ordeñar una vaca a mano llevaba «a fraction over 7 minutes» (Humphrey 1916: 2). **[RECONSTRUCCIÓN]** Una vaca castreña pequeña, que da poca leche y la comparte con el ternero (`ganado-rebanos-y-manejo.md` §5.1), se ordeñaría en menos tiempo: 7 minutos es un **techo**.
+- **Sin dato comprobado** para ovejas y cabras.
+- **[CONSENSO]** sobre el texto. Varrón (II 11, 4): en primavera, la leche para el queso se ordeña por la mañana, y en otras estaciones hacia mediodía; el queso se hace desde la salida de las Pléyades en primavera hasta su salida en verano. Para el castro, **[RECONSTRUCCIÓN]**: un ordeño al día en los meses de leche (abril–agosto, `ganado-rebanos-y-manejo.md`).
+- **Sin dato comprobado** del tiempo de batir la manteca o de hacer el queso. Se propone como equilibrio, separando el trabajo activo de la espera (cuajado, escurrido, curación).
+
+## 7. Construcción
+
+### 7.1 Casa circular de piedra
+
+- **No hay ninguna medida** de las horas de trabajo de una casa castreña. La biblia usa **150 jornadas** (80–300) como equilibrio sin base (`arquitectura-y-yacimientos.md`), y se mantiene.
+- **[SIN VERIFICAR]** La reconstrucción de una casa redonda de la Edad del Bronce en Butser (Inglaterra) llevó **1144 horas de voluntarios** en 266 jornadas, a lo largo de ocho meses, con el techado incluido (blog de Butser, visto en el buscador). Es una casa de madera y de otra época: solo sirve como orden de magnitud (unas 115 jornadas de 10 h).
+- **Cálculo propio** de los materiales de una casa de 4–5 m de diámetro interior **[RECONSTRUCCIÓN]**:
+  - **Muro:** con 0,5–0,6 m de grosor (`arquitectura-y-yacimientos.md`: 0,6 m) y 1,8–2 m de alto, el muro tiene de **13 a 21 m³** (perímetro en el eje del muro por grosor por altura).
+  - **Peso de la piedra:** el granito pesa 2,65–2,75 t/m³ (Wikipedia, «Granite») **[CONSENSO]**; con los huecos y el barro de una mampostería, unas 2 t/m³ (supuesto) → **26–42 toneladas** de piedra que hay que arrancar, acarrear y colocar. A 30–40 kg por viaje a hombros (supuesto), unos **mil viajes**: la casa «bloque a bloque» de la visión tiene aquí su escala.
+  - **Cubierta:** las reconstrucciones británicas sugieren que un tejado cónico de unos 45° es el más resistente y eficiente (Wikipedia, «Roundhouse (dwelling)») **[CONSENSO]** sobre esos experimentos; aplicarlo al castro es **[RECONSTRUCCIÓN]**. Con un radio de 3–3,5 m contando el alero, la superficie del tejado es de **40–55 m²** de paja o junco (cálculo geométrico).
+- **[RECONSTRUCCIÓN]** Un reparto razonable de las 150 jornadas: piedra (arrancar, acarrear y asentar), la mitad; madera del armazón (cortar, acarrear, labrar y montar), una cuarta parte; cubierta (recoger, secar, atar y colocar la paja), otra cuarta parte. Es equilibrio.
+
+### 7.2 Murallas y fosos
+
+- **[CONSENSO]** sobre el texto citado. Para el *murus gallicus* de Manching (Baviera) se emplearon unos **6900 m³** de piedra solo para la fachada, **90 000 m³** de tierra y piedra de relleno y **100 000 m³** de tierra para la rampa, y harían falta unas **2000 personas durante 250 días** (Sievers 2003, citado por Torres-Martínez et al. 2015: 76). **Cálculo propio:** unos 197 000 m³ entre 500 000 jornadas = **≈ 0,4 m³ por persona y día**, con toda la obra (también clavos y madera).
+- **[CONSENSO]** sobre el texto citado. Para la gran muralla de Châteaumeillant (Francia), de 80–90 m de largo, 30–40 de ancho y 15–17 de alto, con un foso de 45 m de ancho y 3 de hondo, entre 2000 y 3000 hombres tardarían un mes, y menos de 500, unos seis meses (Krausz 2008 y 2011, citado ibíd.). **Cálculo propio:** del orden de 60 000–90 000 jornadas.
+- **[DEBATIDO]** Para Torres-Martínez et al. (2015: 76), las grandes defensas del norte peninsular superaban la mano de obra de un solo poblado y pedían la del entorno; citan cálculos de Camino Mayor (1995b: 161–164) para castros asturianos, que no se han podido leer **[SIN VERIFICAR]**. Es una lectura de grandes *oppida*; en un castro pequeño como Castrolandín, la obra sería más modesta y más lenta (`cooperacion-y-conflicto.md` §1.3).
+- **[RECONSTRUCCIÓN]** Rendimiento para el juego: de **0,4 m³** (muralla de piedra trabada, con cantera y acarreo; Manching) a **1 m³ por persona y día** (terraplén de tierra y piedra suelta; Abrams 1994, [SIN VERIFICAR], en `cooperacion-y-conflicto.md`).
+- **Cálculo propio por metro lineal** **[RECONSTRUCCIÓN]**, con secciones supuestas:
+  - **Muralla** de 2–3 m de ancho y 2–4 m de alto: 4–12 m³ por metro → **4–30 jornadas por metro**.
+  - **Foso** en U de 5 m de ancho y 2 m de hondo, como el de Punta dos Prados (`../castros/castrolandin.md`): unos 7–10 m³ por metro → **7–25 jornadas por metro**, según se acarree la tierra lejos o se amontone al lado.
+- **[CONSENSO]** sobre el texto. Las defensas exigen **mantenimiento** y reparaciones continuas (Torres-Martínez et al. 2015: 76, citando a Ralston, Collis y Fernández-Götz).
+
+## 8. Capacidad de trabajo por edad y sexo
+
+No hay ninguna prueba directa de cuánto trabajaban los niños o los ancianos de un castro. Lo que sigue son **analogías**, y la curva final es **reconstrucción y equilibrio**. El reparto de tareas por sexo y edad como tendencias ya está decidido (ADR 0008 §4; `economia-dieta-y-calendario.md` §8).
+
+### 8.1 Analogías comprobadas
+
+| Analogía | Qué dice | Certeza | Fuente |
+|---|---|---|---|
+| Italia romana | Hombres mayores con el ganado mayor y niños, e incluso niñas, con el menor junto a la finca; ni viejos ni niños para los caminos largos | [CONSENSO] sobre el texto | Varrón II 10, 1 y 3 |
+| Kapauku (Nueva Guinea) | Adolescentes y ancianos de ambos sexos cuentan como **0,5 trabajadores**; los niños, 0,5 consumidores; los ancianos, 0,8 | [CONSENSO] sobre la convención del etnógrafo; [RECONSTRUCCIÓN] aplicada | Pospisil, citado por Sahlins (1972, tabla 3.4 y su nota) |
+| Mazulu (África) | Niños preadolescentes, **0,5 consumidores**; mujeres adultas, 0,8 | Ídem | Sahlins (1972, cap. 3) |
+| Bushong (Congo) | El hombre es productivo desde antes de los 20 años hasta después de los 60; los lele, vecinos, se retiran antes | [CONSENSO] sobre el texto | Douglas, citada por Sahlins (1972, fig. 2.1) |
+| !kung (cazadores-recolectores) | Los jóvenes no tienen que aportar comida de forma regular hasta casarse (ellas, a los 15–20 años; ellos, unos cinco años después) | [CONSENSO] sobre el texto; no aplicable a campesinos | Lee, citado por Sahlins (1972, caps. 1 y 2) |
+| Galicia, 1909 | Dos de los remeros de una traíña eran «jóvenes aprendices», los *rapaces da lancha*; las mozas hilaban mientras cuidaban las vacas | [CONSENSO] sobre el texto | García Ramos 1909 |
+| Maya de Yucatán | Las niñas cubrirían el 76 % de lo que consumen antes de irse de casa a los 19 años, y los niños el 82 % antes de los 22 | [SIN VERIFICAR] (resumen visto en el buscador) | Lee y Kramer 2002 |
+| Galicia contemporánea | En el campo los niños trabajaban «desde que tenían fuerzas para hacerlo» | [SIN VERIFICAR] (extracto) | X. Castro, *Minius* (revista bloqueada) |
+
+### 8.2 Curva propuesta (reconstrucción)
+
+**[RECONSTRUCCIÓN]** y equilibrio. Se separan **fuerza** (arar, cavar, cantería, acarreo pesado) y **destreza** (hilar, tejer, cestería, cuidar ganado, ordeñar), porque la vejez quita antes fuerza que destreza y la niñez tiene poca de las dos. Adulto en su mejor edad = 1.
+
+| Edad | Fuerza | Destreza y resistencia en tareas ligeras | Tareas típicas (tendencias de la biblia, §8) | Apoyo |
+|---|---|---|---|---|
+| 0–4 | 0 | 0 | — | — |
+| 5–7 | 0,1 | 0,2 | espantar pájaros, recoger leña menuda y frutos, cuidar a los hermanos | biblia §8 (desde 6–7 años) |
+| 8–11 | 0,25 | 0,4 | ganado menor cerca de casa, recoger, aprender a hilar | Varrón II 10, 1 |
+| 12–15 | 0,5 | 0,7 | pastoreo, siega, escarda, molienda | Kapauku (0,5) |
+| 16–19 | 0,8 | 0,9 | todas | — |
+| 20–49 | 1 | 1 | todas | — |
+| 50–59 | 0,8 | 1 | todas, menos las más pesadas | — |
+| 60–69 | 0,5 | 0,8 | artesanía, ganado cerca de casa, cuidado de niños | Kapauku (0,5); Bushong |
+| 70 y más | 0,2 | 0,5 | hilado, cestería, consejo | — |
+
+- **Modificadores** **[RECONSTRUCCIÓN]**, sin fuente comprobada: la salud (enfermedad, heridas), el final del embarazo y los primeros meses de crianza (menos trabajo pesado y lejos de casa, no menos trabajo), la alimentación (con hambre se rinde menos) y la **maestría**, que multiplica el rendimiento en las tareas con habilidad (`oficios-y-artesania.md`).
+- **Sexo.** **[RECONSTRUCCIÓN]** Por término medio, los hombres adultos tienen más fuerza en las tareas pesadas; en las de destreza no hay motivo para distinguir. Las diferencias de reparto son **costumbre** (tendencias con coste de opinión, ADR 0008), no capacidad. Estrabón y Justino atribuyen a las mujeres el trabajo agrícola (`economia-dieta-y-calendario.md` §8): el juego no debe darles menos capacidad agrícola.
+
+## 9. Días de trabajo al año, jornada y estacionalidad
+
+### 9.1 Días perdidos
+
+| Dato | Valor | Certeza | Fuente |
+|---|---|---|---|
+| Días sin arar por lluvia y fiestas | 45 al año (12 %) | [CONSENSO] sobre el texto; [RECONSTRUCCIÓN] aplicado | Columela II 12, 9: «Forty-five days also are allowed for rainy weather and holidays, on which no ploughing is done» |
+| Descanso tras la siembra de otoño | 30 días | Ídem | Columela II 12, 9 |
+| Días perdidos en una faena | 13 de cada 45 (29 %) «for such things as illness, bad weather, idleness, and laxness» | Ídem | Saserna, en Varrón I 18, 2: un hombre cava 8 yugadas en 45 días, aunque podría cavar una en 4 (8 × 4 = 32; 32 + 13 = 45) |
+| Días de lluvia al año en Santiago | 139,5 | [CONSENSO] (dato instrumental actual) | AEMET, en `../paleoambiente.md`; no todos impiden trabajar |
+| Jornada en Navarra, 1895 | 8–10 h normales; 9–12 h en verano | [CONSENSO] sobre el dato | Jaén 1904, en Lana Berasain 2000: 134 |
+
+- **[CONSENSO]** sobre el texto. En la cuenta de Columela (II 12, 8–9), la siembra de otoño, las leguminosas, la lluvia, las fiestas y el descanso ocupan ocho meses y diez días; quedan tres meses y veinticinco para los cultivos de primavera y para acarrear heno, forraje y estiércol.
+- **Fiestas.** No hay ningún calendario festivo castreño. Estrabón habla de banquetes con baile (`economia-dieta-y-calendario.md` §4) y la biblia propone fiestas de invierno [SIN VERIFICAR]. No se ha podido comprobar el número de días festivos de la Galicia moderna (los estudios de la USC sobre sociabilidad campesina están bloqueados). **[RECONSTRUCCIÓN]** Las fiestas del juego deben ser pocas y estar ligadas al ciclo agrario (fin de la siega, matanza, solsticios), marcadas como reconstrucción.
+
+### 9.2 Días trabajados
+
+| Población | Valor | Certeza | Fuente |
+|---|---|---|---|
+| 25 familias campesinas de Volokolamsk (Rusia, primeros del s. XX) | **79–216 días de trabajo por trabajador y año**; medias de 99, 102, 157 y 161 días según suben las bocas por trabajador (de 1,01–1,20 a más de 1,61) | [CONSENSO] sobre el dato; [RECONSTRUCCIÓN] aplicado | Chayanov (1966: 78), citado por Sahlins (1972, tabla 2.10) |
+| Tupuri (Camerún y Chad) | **105,5 días** al año de trabajo agrícola los hombres y **82,1** las mujeres | Ídem | Guillard, citado por Sahlins (1972, tabla 2.6) |
+| Hanunóo (Filipinas) | **1200 horas** al año de roza, unas 3 h 20 min al día | Ídem | Conklin, citado por Sahlins (1972, cap. 1) |
+| Bemba (Zambia) | Jornada completa media de **4,7 h** (hombres) y **4,4 h** (mujeres) | Ídem | Richards, citada por Sahlins (1972, tabla 2.4) |
+
+- **[DEBATIDO]** Estas cifras miden sobre todo la **obtención de alimento**. El propio Sahlins advierte, para los !kung, que su cifra excluye cocinar y preparar útiles. No son el trabajo total de una persona: hay que sumar molienda, leña, agua, cocina, ropa, cuidado de niños y reparaciones, que en un castro serían varias horas diarias (§2, §4 y §5).
+- **[CONSENSO]** sobre el dato; **[RECONSTRUCCIÓN]** aplicado. La «regla de Chayanov», en palabras de Sahlins, dice que la intensidad del trabajo en la producción doméstica para el propio consumo varía en sentido inverso a la capacidad relativa de trabajo de la casa: las casas con más bocas por trabajador trabajan más días (tabla anterior). Es un buen mecanismo de simulación: el esfuerzo de cada casa responde a su necesidad, con el cansancio y la salud como límite.
+
+### 9.3 Estacionalidad
+
+- **[RECONSTRUCCIÓN]** Los picos del calendario de la biblia: **siega y trilla** en verano (julio–agosto) y **siembra de otoño y bellota** en octubre–noviembre; el invierno, con poca luz (unas 9 h en diciembre), queda para molienda, hilado, tejido, cestería, reparaciones y leña.
+- **[CONSENSO]** sobre el dato. En Navarra la jornada de verano era hasta dos horas más larga que la normal (cuadro 3). Para el castro, **[RECONSTRUCCIÓN]**: en la siega trabaja todo el que puede y durante más horas, porque la lluvia puede arruinar la cosecha (`tiempo-anual-y-cosechas.md`).
+- **[RECONSTRUCCIÓN]** Cuello de botella: si una casa de 5 siembra 2 ha y debe segar en unas tres semanas, necesita 14 jornadas de siega (a 7 por hectárea) en 15–20 días útiles. Lo puede hacer sola, pero sin margen para la lluvia ni para la enfermedad; ahí entra la ayuda entre casas (*roga*, `cooperacion-y-conflicto.md`).
+
+## Implicaciones para el juego
+
+> Lo que cambia reglas o equilibrio es **diseño** y va a consulta del director (`docs/decisiones/pendientes.md`). Aquí solo se propone.
+
+1. **Medir el trabajo en horas, con rendimientos por hora o por superficie.** Las tareas diarias (moler, agua, leña, ordeño) son de una a tres horas; las de campo, de jornadas. Una unidad de una jornada entera sería demasiado gruesa.
+2. **Separar trabajo activo y espera** (secar, remojar, cuajar, curar) para que las personas puedan hacer otras cosas mientras tanto.
+3. **Tareas compatibles.** Hilar mientras se vigila el ganado o se cuida a los niños (García Ramos 1909). Sin esto, la ropa no sale.
+4. **El molino rotatorio como avance que libera tiempo.** Si se confirma la eficiencia ×4 ([SIN VERIFICAR]), pasar del molino de vaivén al rotatorio libera de 1 a 2 horas diarias de una persona por casa: un cambio de época con efecto visible.
+5. **Los bueyes valen jornadas.** Con yunta, una hectárea cuesta la mitad de trabajo que cavando a mano (§3.2). Una casa sin bueyes depende de los vecinos (`ganado-rebanos-y-manejo.md` §5.3) o cultiva menos.
+6. **La siega es el cuello de botella** y la ocasión natural de la ayuda mutua; un verano lluvioso con gente enferma puede perder parte de la cosecha.
+7. **Esfuerzo según la necesidad** (regla de Chayanov): más bocas por trabajador, más días de trabajo, con cansancio y salud como límite.
+8. **Capacidad por edad con dos componentes** (fuerza y destreza), con los modificadores de salud, embarazo y crianza, hambre y maestría.
+9. **Herramienta e incentivo cambian el tiempo** (§3.4): la calidad de la hoz o del molino y la motivación deberían notarse en el rendimiento, como pide la visión.
+10. **Códice:** entradas «¿Cuánto se trabajaba en un castro?» (analogías y sus límites), «La molienda de cada día» y «Por qué la ropa era cara», todas como reconstrucción.
+
+## Parámetros propuestos para la simulación
+
+**Todos son valores de equilibrio** para empezar a calibrar, salvo donde se dice. Se basan en las secciones anteriores; la columna «Base» indica de dónde sale cada uno. Cuando el modelo funcione, se ajustan para que las casas coman sin trabajar todas las horas de luz ni quedarse ociosas.
+
+| Parámetro | Valor | Horquilla | Unidad | Naturaleza | Base |
+|---|---|---|---|---|---|
+| Horas de trabajo por jornada | 8 (nov–feb), 9 (mar–abr, sep–oct), 10 (may–ago); hasta 12 en la siega | 7–12 | h | Equilibrio | Jaén 1904; luz del día (§1) |
+| Días sin trabajo de campo por mal tiempo | según el tiempo del día del generador de `tiempo-anual-y-cosechas.md`; en media, ≈ 10 % | 5–15 % | días | Equilibrio | Columela (45 días con fiestas) |
+| Fiestas comunitarias | 6 | 4–12 | días al año | Equilibrio, [RECONSTRUCCIÓN] | Sin fuente castreña (§9.1) |
+| Arado con bueyes | 4 (romper tierra dura: 8) | 3–8 | yunta-días/ha y pasada | [RECONSTRUCCIÓN] | §3.1 |
+| Pasadas de arado antes de sembrar | 2 | 1–3 | — | Equilibrio | Columela usa 3–4; el castro, probablemente menos |
+| Cava a mano | 20 | 16–46 | jornadas/ha | [RECONSTRUCCIÓN] | Saserna 16; Navarra 16–46 (a 10 h/jornada) |
+| Siembra a voleo y tapado | 3 | 2–6 | jornadas/ha | [RECONSTRUCCIÓN] | Navarra 2; rastrillado de Columela 4 |
+| Escarda | 6 (una pasada) | 4–12 | jornadas/ha | [RECONSTRUCCIÓN] | Columela, Navarra, 1881 |
+| Siega con hoz de hierro | 7 | 4–12 | jornadas/ha | [RECONSTRUCCIÓN] | §3.1 |
+| Siega con hoz de bronce o de mala calidad | ×1,3 sobre el anterior | ×1,1–×1,6 | — | Equilibrio | Sin fuente; efecto de herramienta (§3.4) |
+| Trilla | 25 | 15–30 | kg de grano por hora | [SIN VERIFICAR] / equilibrio | §3.6 |
+| Aventado | 50 | — | kg por hora | Equilibrio sin fuente | — |
+| Grano que se come sin moler | 30 % | 10–50 % | del grano | Equilibrio | §2.2 |
+| Molienda, molino de vaivén | 0,6 | 0,4–1 | kg por hora | [SIN VERIFICAR] / equilibrio | §2.1 |
+| Molienda, molino rotatorio | 2,5 | 1,5–4 | kg por hora | [SIN VERIFICAR] / equilibrio | ×4,3 de Sládek et al. 2016 |
+| Descascarillado de la escanda | 0,5 h por cada hora de molienda | 0,3–1 | h | Equilibrio sin fuente | — |
+| Hilado | 40 (con fusayola de 8 g) | 35–50 | m por hora | [SIN VERIFICAR] | §4.1 |
+| Hilado, rendimiento a la vez que otra tarea | 50 % | 30–70 % | del normal | Equilibrio | García Ramos 1909 (práctica, sin cifra) |
+| Tela de lana | 90 | 60–120 | h por m² (con hilado) | [SIN VERIFICAR] / equilibrio | Düppel (§4.1) |
+| Leña por casa | 6 (verano) – 12 (invierno) | 4–20 | kg por día | Equilibrio, [RECONSTRUCCIÓN] | §5.1 |
+| Recogida de leña | 15 | 8–25 | kg por hora (con el camino) | Equilibrio sin fuente | — |
+| Agua por persona | 6 | 4–10 | litros por día | Equilibrio, [RECONSTRUCCIÓN] | §5.2 |
+| Viaje a la fuente | 15 L en 15 min | 5–30 min | — | Equilibrio | Depende del mapa |
+| Recogida de bellota | 10 | 5–20 | kg por hora | Equilibrio sin fuente | — |
+| Pastoreo | 1 persona por rebaño reunido de hasta 100 cabezas de ganado menor; 1 por 25 vacas | — | — | [RECONSTRUCCIÓN] | Varrón II 10, 11 (ovejas) |
+| Ordeño a mano | vaca 5, cabra 3, oveja 2 | vaca 3–7 | minutos por animal y ordeño | Equilibrio; techo en Humphrey 1916 | §6.2 |
+| Ordeños al día en los meses de leche | 1 | 1–2 | — | [RECONSTRUCCIÓN] | Varrón II 11, 4 |
+| Manteca o queso | 1 h activa por cada 10 L de leche | 0,5–2 | h | Equilibrio sin fuente | — |
+| Casa circular de piedra (4–5 m) | 150 | 80–300 | jornadas | Equilibrio sin base (biblia) | §7.1 |
+| Muralla de piedra | 0,5 | 0,4–1 | m³ por persona y día | [RECONSTRUCCIÓN] | Manching; Abrams [SIN VERIFICAR] |
+| Foso (excavar y amontonar al lado) | 1,5 | 1–2,6 | m³ por persona y día | [RECONSTRUCCIÓN] | Abrams [SIN VERIFICAR] |
+| Capacidad por edad | tabla de §8.2 | — | — | [RECONSTRUCCIÓN] / equilibrio | §8 |
+| Días de trabajo de campo por adulto y año | resultado, no entrada; objetivo de calibración 80–160 | 79–216 | días | Comprobación | Chayanov; Tupuri (§9.2) |
+
+## Preguntas para el director
+
+Solo las de diseño; con la respuesta se escribirá el documento de diseño de trabajo y alimentación (H1.5).
+
+**1. ¿En qué unidad se mide el trabajo?**
+- **a) ★ En horas de cada persona, con rendimientos por hora o por superficie** (moler 0,6 kg por hora, segar 7 jornadas por hectárea…). Permite mezclar tareas cortas diarias (agua, molienda, ordeño) con las largas de campo.
+- b) En jornadas completas: cada persona hace una tarea al día. Más simple, pero no encaja con tareas de una o dos horas.
+- c) Solo por casa: cada casa tiene un presupuesto de trabajo y lo reparte sin seguir a cada persona.
+
+**2. ¿Se pueden hacer dos tareas a la vez?**
+- a) No: cada hora, una tarea.
+- **b) ★ Sí, unas pocas tareas «de manos» (hilar, cestería ligera) a la vez que otras «de vigilancia» (pastorear, cuidar a los niños, vigilar el fuego), con un rendimiento menor.** Lo documenta la Galicia de 1909 y hace posible que haya ropa.
+- c) Sí, cualquier combinación, sin coste.
+
+**3. ¿Cómo cambia la capacidad de trabajo con la edad y el estado de cada persona?**
+- a) Una sola cifra por edad.
+- **b) ★ Dos componentes por edad (fuerza y destreza), con modificadores de salud, embarazo y crianza, hambre y maestría.** Así un anciano sigue siendo buen tejedor y un adolescente ya siega.
+- c) Solo tres estados: niño (no trabaja), adulto y anciano (no trabaja).
+
+**4. ¿Qué días no se trabaja?**
+- a) Solo los de mal tiempo y enfermedad.
+- **b) ★ Mal tiempo, enfermedad y unas pocas fiestas comunitarias ligadas al ciclo agrario (fin de la siega, matanza, solsticios), presentadas en el códice como reconstrucción.**
+- c) Los que el organizador decida, con efectos en el ánimo.
+
+**5. ¿Cuánto trabaja cada casa?**
+- a) Una jornada fija para todos.
+- **b) ★ Lo que necesita: más días cuando tiene más bocas por trabajador o va retrasada, menos cuando le sobra (la regla de Chayanov), con el cansancio y la salud como límite.** El organizador puede pedir más esfuerzo, con coste en ánimo.
+- c) Lo que fije el jugador para cada casa.
+
+## Lagunas y preguntas abiertas
+
+- **No hay ninguna medida de tiempos de trabajo de la Edad del Hierro del noroeste.** Lo más cercano serían la etnoarqueología de la escanda asturiana y la experimentación con molinos castreños, que no se han podido leer.
+- **Escanda:** tiempos de siega con *mesorias*, trilla y descascarillado (Peña-Chocarro y Zapata 2003 y 2014; Peña-Chocarro et al. 2000 sobre la escaña del Rif).
+- **Molienda:** las cifras de kg por hora (Sládek et al. 2016; Samuel 2010; Hamon y Le Gall 2013; Alonso et al. 2014 sobre los molinos rotatorios de las mujeres ouarten de Túnez; Hora et al. 2025) y los molinos castreños (Teira y Amado).
+- **Textil:** grosor de los hilos castreños (sin tejidos conservados), pesos de las fusayolas de Castrolandín y los informes técnicos del Centre for Textile Research.
+- **Edad:** las tablas de tiempo por edad de Kramer (2005) y Lee y Kramer (2002), y los coeficientes originales de Chayanov (1966); libros en préstamo en archive.org y revistas bloqueadas.
+- **Leña, agua, bellota, ordeño y queso:** ninguna cifra comprobada. La tesis de Martín-Seijo (USC, 2012) sobre combustibles en el noroeste podría tener estimaciones; Ayerdi et al. (2016), la torta de bellota.
+- **Construcción:** ninguna casa castreña reconstruida con registro de horas. Los cálculos de Camino Mayor (1995b) para castros asturianos están sin leer.
+- **Fiestas y días festivos** de la Galicia moderna como analogía (estudios de sociabilidad campesina de la USC).
+- **Desbroce y rozas:** Sobrado Correa (2023).
+
+**Hosts y URL bloqueados desde la nube** (para leer desde el PC del director, `docs/tareas-pc.md` §4):
+- raco.cat (Revista d'Arqueologia de Ponent y *Butlletí Arqueològic*; molienda experimental del proyecto PlantCult): https://raco.cat/index.php/RAP/article/download/288711/376962 y https://raco.cat/index.php/ButlletiArq/article/download/375704/478408/555788 [contenido exacto SIN VERIFICAR].
+- webs.uab.cat, procesado de cereales (Menasanch 2002): https://webs.uab.cat/asome/wp-content/uploads/sites/387/2016/04/menasanch_2002_procesado_cereales.pdf
+- journals.ed.ac.uk (*Journal of Lithic Studies*, molienda en Egipto): https://journals.ed.ac.uk/lithicstudies/article/download/1462/1997/5546?inline=1 y https://journals.ed.ac.uk/lithicstudies/article/download/1680/2311?inline=1
+- natur.cuni.cz, Hora et al. (2025), gasto de energía al moler: https://natur.cuni.cz/data/users/user_549/Hora-et-al_2025_Energy-expenditure-during-grain-grinding-using-reciprocal-quern-and-rotary-quern.pdf (no probado; dominio fuera de la lista).
+- ctr.hum.ku.dk, informes técnicos de hilado y tejido: https://ctr.hum.ku.dk/research-programmes-and-projects/previous-programmes-and-projects/tools/technical_report_1_experimental_archaeology.pdf
+- diva-portal.org, tesis «Weighing the Evidence» (fusayolas): https://www.diva-portal.org/smash/get/diva2:601626/fulltext01.pdf
+- ojs.uv.es (*Saguntum Extra*, etnoarqueología de la escaña en el Rif): https://ojs.uv.es/index.php/saguntumextra/article/download/2855/2434
+- revistas.uam.es (*Boletín de Arqueología Experimental*: cabaña experimental y bellota): https://revistas.uam.es/arqexp/article/download/5794/6248/12123 y https://revistas.uam.es/arqexp/article/download/5687/6101/11964
+- revistavegueta.ulpgc.es, molinos rotatorios ibéricos: https://revistavegueta.ulpgc.es/ojs/index.php/revistavegueta/article/view/294
+- webs.ucm.es (*Arqueoweb*, bellota): https://webs.ucm.es/info/arqueoweb/pdf/4-2/pereira.pdf
+- www.usc.gal (sociabilidad campesina, trabajo infantil): https://www.usc.gal/hmoderna/wp-content/uploads/2022/11/5492b68b4a-sociabilidad-campesina-3.pdf
+- minerva.usc.gal (Sobrado Correa 2023, rozas): https://minerva.usc.gal/bitstreams/2a49351d-3411-4699-a995-b61610de50ed/download [que sea ese PDF, SIN VERIFICAR]
+- 3d-repository.hs-mainz.de (Ayán, Pope y Alberro, «Una Edad del Hierro redonda»): https://3d-repository.hs-mainz.de/sites/default/files/2023-09/Una_Edad_del_Hierro_redonda_La_cabana_ci.pdf (no probado).
+- ideas.repec.org (resumen de Lee y Kramer 2002); gl.wikipedia.org; el espejo de descargas de archive.org (dn721800.ca.archive.org).
+- **Digital.CSIC:** la protección contra robots (Anubis) devuelve «Access denied» incluso en las fichas (por ejemplo, https://digital.csic.es/handle/10261/146725).
+- **ScienceDirect y CORE:** 403. **Springer y PMC:** bloqueados (ya anotado en otros documentos).
+- **archive.org, libros en préstamo** (sin texto accesible): Reynolds (1979), *Iron-Age Farm: The Butser Experiment*; Barber (1991), *Prehistoric Textiles*; Moritz (1958), *Grain-Mills and Flour in Classical Antiquity*; Kramer (2005), *Maya Children*; Chayanov (1966), *The Theory of Peasant Economy*.
+
+## Fuentes
+
+### Leídas en el original (páginas comprobadas)
+
+- Basso Rial, R. E.; Soriano, E. (2023). «Actividades textiles durante el III y II milenio cal ANE en el Nordeste peninsular: los instrumentos de hilado». *Complutum* 34(2): 375–394. doi:10.5209/cmpl.92260. https://revistas.ucm.es/index.php/CMPL/article/view/92260 (leídas las pp. 375–377).
+- Lana Berasain, J. M. (2000). «Técnicas y procesos de trabajo en la agricultura del sur de Navarra entre los siglos XIX y XX». *Historia Agraria* 21: 127–156. https://dialnet.unirioja.es/descarga/articulo/197362.pdf (leídas las pp. 127 y 130–138; cuadros 2 y 3, a partir de Jaén, C. (1904), memoria sobre la agricultura navarra de 1895, no consultada directamente).
+- Struška, M.; Hora, M.; Rocek, T. R.; Sládek, V. (2021). «Influence of upper limb training and analyzed muscles on estimate of physical activity during cereal grinding using saddle quern and rotary quern». *PLoS ONE* 16(8): e0243669. doi:10.1371/journal.pone.0243669. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0243669 (introducción y bibliografía).
+- Torres-Martínez, J. F.; Fernández-Götz, M.; Martínez, A.; Cabanillas de la Torre, G.; Vacas Madrid, D.; Martín Hernández, E. (2015). «Las fortificaciones protohistóricas del área cantábrica: aspectos defensivos, sociales y simbólicos». *Gallaecia* 34: 57–82. https://revistas.usc.gal/index.php/gallaecia/article/view/3307 (leídas las pp. 57 y 74–77).
+
+### Autores clásicos
+
+- Columela, *De re rustica* II 4, 9 y 12. Loeb Classical Library, vol. I (1941), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Columella/de_Re_Rustica/2*.html
+- Varrón, *Res rusticae* I 18, 50 y 52; II 10 y 11. Loeb Classical Library, en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Varro/de_Re_Rustica/1*.html y https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Varro/de_Re_Rustica/2*.html
+- Plinio el Viejo, *Historia Natural* XVIII 72. Trad. J. Bostock y H. T. Riley, *The Natural History of Pliny*, vol. IV, Londres, H. G. Bohn, pp. 103–104 (OCR): https://archive.org/details/naturalhistoryof04plin. La definición de la yugada (libro XVIII), a través de Wikipedia («Jugerum»).
+- Estrabón, *Geografía* III 3, 7: a través de `economia-dieta-y-calendario.md` y `oficios-y-artesania.md` (cotejado allí en Loeb).
+
+### Leídas por OCR de archive.org (extractos literales cortos)
+
+- García Ramos, A. (1909). *Estilos consuetudinarios y prácticas económico-familiares y marítimas de Galicia*. https://archive.org/details/estilos-consuetudinarios-y-practicas-economico-familiares-y-maritimas-de-galicia (apartados «Auxilios cooperativos» y «Aparcerías marítimas»; sin números de página).
+- Humphrey, H. N. (1916). *Labor Requirements of Dairy Farms as Influenced by Milking Machines*. U.S. Department of Agriculture, Bulletin 423. https://archive.org/details/laborrequirement423hump (p. 2).
+- Sahlins, M. (1972). *Stone Age Economics*. Chicago: Aldine. Copia subida por un usuario, sin datos de licencia: https://archive.org/details/StoneAgeEconomics_201611 (caps. 1–3; tablas 2.4, 2.6, 2.10 y 3.4). Recoge datos de Chayanov (1966), Lee, Woodburn, Conklin, Richards, Guillard, Pospisil y Douglas, no consultados directamente.
+
+### Obras de referencia (Wikipedia en inglés, consultada el 14-12-2026)
+
+- «Jugerum» (cita a Plinio, trad. Bostock y Riley, 1855); «Threshing» (cita a Atack y Passell 1994: 282–283 y a Clark 2007: 286); «Roundhouse (dwelling)»; «Granite» (densidad, cita a *EduMine*); «Drinking water» (cita el informe de la OMS y UNICEF de 2017); «Firewood» (energía de la madera, cita al gobierno de Australia Occidental).
+
+### Vistas solo como resumen, registro, cita en otra obra o extracto del buscador [SIN VERIFICAR en su contenido]
+
+- Alonso, N.; Cantero, F. J.; Jornet, R.; López, D.; Montes, E.; Prats, G.; Valenzuela, S. (2014). «Milling wheat and barley with rotary querns: the Ouarten women (Dahmani, El Kef, Tunisia)». En *Seen through a millstone*, AmS-Skrifter, pp. 11–30.
+- Andersson Strand, E. et al. (2008) y Mårtensson, L.; Nosch, M.-L.; Andersson Strand, E. (2009). «Shape of Things: Understanding a Loom Weight». *Oxford Journal of Archaeology* 28(4): 373–398 (referencia comprobada en Wikipedia, «Warp-weighted loom»; las cifras de hilado, solo en extractos).
+- Ayerdi, M. et al. (2016). «Acorn cake during the Holocene: experimental reconstruction of its preparation in the western Pyrenees, Iberia». *Vegetation History and Archaeobotany* 25(5): 443–457.
+- Butser Ancient Farm, blog sobre la reconstrucción de una casa redonda de la Edad del Bronce (1144 horas de voluntarios).
+- Camino Mayor, J. (1995b), citado por Torres-Martínez et al. (2015: 75–76) para el coste de las defensas de los castros asturianos [título SIN VERIFICAR].
+- Castro, X., artículo sobre la historia de la infancia en la Galicia contemporánea, *Minius* XVI [referencia completa SIN VERIFICAR].
+- García Gómez, E.; Ruiz Taboada, A.; Pereira Sieso, J. (2020). «El vareo de bellotas: pervivencia de una técnica de recolección prehistórica en el bosque mediterráneo». *Complutum* 31(1): 159–176. doi:10.5209/cmpl.71654 (leído solo el resumen en la web de la revista).
+- Hamon, C.; Le Gall, V. (2013). «Millet and sauce: The uses and functions of querns among the Minyanka (Mali)». *Journal of Anthropological Archaeology* 32: 109–121 (referencia comprobada en la bibliografía de Struška et al. 2021).
+- Krausz, S. (2008 y 2011) y Sievers, S. (2003), citados por Torres-Martínez et al. (2015: 76).
+- Lee, R. D.; Kramer, K. L. (2002). «Children's economic roles in the Maya family life cycle: Cain, Caldwell, and Chayanov revisited». *Population and Development Review* 28(3): 475–499.
+- Kramer, K. L. (2005). *Maya Children: Helpers at the Farm*. Cambridge (Mass.): Harvard University Press.
+- Nicholson, K. (2015). «The Effect of Spindle Whorl Design on Wool Thread Production: A Practical Experiment Based on Examples from Eighth-Century Denmark». En R. Netherton y G. R. Owen-Crocker (eds.), *Medieval Clothing and Textiles* 11, pp. 29–48 (solo la ficha de Cambridge Core).
+- Peña-Chocarro, L.; Zapata, L. (2003). «Post-harvest processing of hulled wheats: an ethnoarchaeological approach». Antibes: APDCA; y (2014) «Parching and Dehusking Hulled Wheats», Oxbow, pp. 226–232.
+- Samuel, D. (2010). «Experimental grinding and ancient Egyptian flour production». En S. Ikram y A. Dodson (eds.), *Beyond the Horizon*. El Cairo: American University in Cairo Press, pp. 456–477 (referencia comprobada en Struška et al. 2021; la cifra, solo en un extracto).
+- Searcy, M. (2006). «The daily grind: An analysis of maize-grinding times in Mesoamerica». *Journal of Inquiry and Student Cross-Cultural Field Research* 1: 73–82 (referencia comprobada en Struška et al. 2021).
+- Sládek, V.; Hora, M.; Farkašová, K.; Rocek, T. R. (2016). «Impact of grinding technology on bilateral asymmetry in muscle activity of the upper limb». *Journal of Archaeological Science* 72: 142–156 (referencia comprobada en Struška et al. 2021; el resumen, solo en el buscador).
+- Sobrado Correa, H. (2023). «Rozas, estivadas y pan de vedro…». *Historia Agraria* 89: 61–94 (ya en `economia-dieta-y-calendario.md`; solo registro).
+- Encuestas actuales de consumo de leña (Himalaya occidental, *Energy, Sustainability and Society*, 2024; Camboya, *Energy*, 2012): solo extractos.
+
+### Citadas a través de otros documentos de la biblia
+
+- Abrams (1994), en `cooperacion-y-conflicto.md`; Teira-Brión (2022), Saavedra (2018) e Izco et al. (2006), en `economia-dieta-y-calendario.md`; AEMET (días de lluvia de Santiago), en `../paleoambiente.md`.
