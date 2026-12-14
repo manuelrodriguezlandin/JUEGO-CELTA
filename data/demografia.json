@@ -319,11 +319,12 @@
     {
       "id": "residencia_con_la_mujer",
       "tipo": "parametro",
-      "valor": 0.5,
+      "valor": 0.4,
       "unidad": "probabilidad",
-      "certeza": "equilibrio",
-      "documento": "docs/historia/04-hierro-castreno/sociedad-y-demografia.md",
-      "nota": "Provisional y sin tendencia: no se sabe dónde vivían las parejas tras la unión (sociedad-y-demografia.md §3). La tendencia, si la hay, se decide con el diseño de personas (0009 §3); hasta entonces, la pareja de dos asentamientos vive en el de ella o en el de él con la misma probabilidad."
+      "certeza": "reconstruccion",
+      "documento": "docs/decisiones/0012-residencia-casa-herencia-y-viudez.md",
+      "fuentes": ["decision_residencia", "fernandez_cortizo_2015"],
+      "nota": "Decidido por el director (0012 §1): tendencia suave hacia la familia del hombre, 60 % frente a 40 %, que solo decide cuando no lo hacen las razones prácticas (padres que cuidar, casa libre, brazos que faltan; llegarán con las casas). No hay datos del Hierro: se apoya sobre todo en ADN antiguo de otras regiones, sin verificar, y en la Galicia del s. XVIII las parejas se repartían casi por igual (residencia-y-herencia.md §2)."
     },
     {
       "id": "edad_dependencia",

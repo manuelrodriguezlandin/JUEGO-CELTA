@@ -315,6 +315,19 @@
       "nota": "No es una fuente histórica: deja constancia de por qué un alimento sin restos arqueológicos está en el juego."
     },
     {
+      "id": "decision_residencia",
+      "cita": "Decisión del director sobre residencia, cabeza de casa, herencia y viudez, pregunta 1 (docs/decisiones/0012-residencia-casa-herencia-y-viudez.md): cuando las razones prácticas no deciden, la pareja tiende a vivir con la familia del hombre, 60 % frente a 40 %.",
+      "verificada": true,
+      "nota": "No es una fuente histórica: deja constancia de por qué el juego usa esa tendencia, que es una reconstrucción."
+    },
+    {
+      "id": "fernandez_cortizo_2015",
+      "cita": "Fernández Cortizo, C. (2015). «\"En el mundo que hemos perdido\". Padres ancianos e hijos en la Galicia occidental a mediados del siglo XVIII». Obradoiro de Historia Moderna 24: 195–224. doi:10.15304/ohm.24.2739.",
+      "url": "https://revistas.usc.gal/index.php/ohm/article/view/2739/3069",
+      "verificada": true,
+      "nota": "Cotobade (1749–1752): con quién empezaban las parejas, casas encabezadas por mujeres y ancianos (residencia-y-herencia.md §2.5, §3 y §5). Leído entero el 12-12-2026."
+    },
+    {
       "id": "albertos_onomastica",
       "cita": "Albertos Firmat, M. L. Onomástica personal primitiva de la Península Ibérica. Tesis doctoral (año y universidad sin verificar; bibliografía interna hasta los años cincuenta).",
       "url": "https://archive.org/details/celt-ling-onomastica-personal-primitiva-peninsula-iberica-albertos-firmat-tese",

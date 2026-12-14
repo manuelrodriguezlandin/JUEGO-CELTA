@@ -3,10 +3,12 @@
 _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
-**Última actualización:** 2026-12-12
+**Última actualización:** 2026-12-14
 
-## Resumen de la última sesión (12-12)
+## Resumen de la última sesión (12-12 y 14-12)
 
+- **14-12 · Respuestas del director sobre residencia, casa, herencia y viudez** (ADR 0012): residencia 60/40 hacia la familia del hombre (aplicado: `residencia_con_la_mujer` = 0,4); empezar con los padres y casa propia después; cabeza de casa, el hombre mayor y luego su viuda; herencia variable por familia salvo costumbre del castro; la viuda conserva la casa y lo bien visto es que se vaya a la del nuevo marido; personas con memoria de lo vivido y de lo que pasa entre otros. Huérfanos, pendiente de confirmar.
+- **14-12 · Petición del director:** ver simulación con gráficos mucho mejores que la maqueta de three.js, y un castro fiel a los planos de excavación y al relieve real. Es el objetivo 1.
 - **El tiempo de cada año y las cosechas** (`historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`), revisado y corregido: análogos de la Galicia moderna (rogativas de Santiago, diezmos), sensibilidad de cada cultivo y un generador de años normales y lluviosos con siete sucesos. Calibrado con 2 millones de años simulados: 1 año de escasez de cada 6 y 1 mala cosecha grave de cada 16. Cinco preguntas en «Para rondas siguientes» de `decisiones/pendientes.md`.
 - **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`), revisado y corregido: Cantodorxo leído entero, reproducción con Varrón y Columela, rebaño por casa y modelo de crecimiento de cada especie (sin sacrificios, vacas +3 % al año, ovejas +6 %, cabras +20 % y cerdos mucho más). La revisión quitó tres conclusiones sin base (edad fija de sacrificio de los cerdos, menos ovejas en el interior, caballo pequeño como hecho). Cinco preguntas en «Para rondas siguientes».
 - **Datos del ganado** (`data/ganado_ciclo.json`, cargador `load_life_history`): gestación, primer parto, partos al año, crías, fin de la cría y, donde hay fuente, destete, edad máxima y mortalidad de las cinco especies de granja, con rango, certeza y fuente; lo que no tiene fuente queda vacío. En `ganado.json`, el perro y la carne de caballo.
@@ -29,6 +31,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
+0. **Maqueta fiel y con mejores gráficos (petición del director, 14-12):** planta real de Castrolandín según las excavaciones, relieve preciso (LiDAR del IGN si la red lo permite) y render de más calidad; enseñar también la simulación en marcha. Los gráficos definitivos siguen dependiendo de Unreal en el PC (H0.6).
 1. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 2. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 3. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).

@@ -140,12 +140,21 @@ La tabla concreta de tendencias saldrá de la biblia y se presentará con los of
 - **Parentesco.** Es una red aparte que pesa en la opinión y en las obligaciones: ayudar en la cosecha, prestar comida, vengar una ofensa.
 - **Conflictos trazables.** Cada conflicto se puede seguir en el registro de sucesos (H1.6).
 
+**Decidido (0012 §6):** cada persona guarda memoria de lo que hizo, de lo que le pasó y de lo que pasó entre otras personas (lo que vio o le contaron), y esos recuerdos pesan en su opinión y en sus decisiones (por ejemplo, a quién deja la casa). Actúa con autonomía y lo más parecido posible a alguien de su época.
+
 ## 8. Parejas y residencia
 
 **Decidido (0009 §3):**
 - **Quién decide.** Las familias pesan mucho (parentesco, prestigio, alianzas con otros castros) y la afinidad también cuenta.
 - **El papel del jugador.** Puede proponer o favorecer uniones, pero no imponerlas sin coste.
 - **Dónde viven.** La pareja vive donde convenga (casa libre, tierras, brazos que falten), con una tendencia que el códice explica como reconstrucción.
+
+**Decidido (0012):**
+- **Tendencia.** Cuando nada práctico decide, 60 % con la familia del hombre y 40 % con la de la mujer.
+- **Casa.** La pareja empieza en casa de unos padres si hacen falta brazos o cuidados y hace la suya cuando hay sitio; uno de los hijos suele quedarse con los padres mayores.
+- **Cabeza de casa.** El hombre de la generación mayor hasta su muerte; después, su viuda, con voto en la asamblea.
+- **Herencia.** La decide cada familia según sus circunstancias, sus relaciones y sus recuerdos, salvo que una autoridad o un consenso del castro fije una costumbre, que entonces se cumple.
+- **Viudas.** Conservan su casa y sus bienes. Si vuelven a emparejarse, lo bien visto es irse a la casa del nuevo marido. Si él se muda a la de ella, está mal visto y no manda más que ella ni que un pariente cercano de sangre. Las dos familias pueden juntar sus bienes si quieren.
 
 **Propuesta:**
 - **Cuándo.** Mujeres hacia los 18 años y hombres hacia los 22 (biblia).

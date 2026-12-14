@@ -143,7 +143,7 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
                      << ", moves = " << moves);
     CHECK(moves > 0);
 
-    constexpr std::uint64_t kExpected = 0x134A75B26FE2893FULL;
+    constexpr std::uint64_t kExpected = 0x841E14E7F9527119ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

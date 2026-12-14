@@ -4,6 +4,21 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-14 · Residencia, casa y herencia decididas
+
+**Hecho**
+- El director pidió parar el 12-12 para no gastar uso: se desactivó la tarea programada y se reactiva hoy, a petición suya.
+- Respuestas de residencia y herencia pasadas al registro (ADR 0012) y quitadas de pendientes. `residencia_con_la_mujer` pasa a 0,4 (con fuentes `decision_residencia` y `fernandez_cortizo_2015`); cambia a propósito la huella de oro de los dos asentamientos. `diseno/personas.md` recoge las decisiones y la directriz de memoria y autonomía.
+
+**Decidido**
+- 0012: residencia 60/40 hacia la familia del hombre; casa con los padres según la investigación; cabeza de casa, el hombre mayor y luego su viuda; herencia variable por familia salvo costumbre del castro; viudas que se van a la casa del nuevo marido (lo contrario, mal visto y sin más autoridad que ella o un pariente de sangre); bienes que se juntan si quieren.
+
+**Sigue**
+- Petición del director: maqueta fiel a los planos de excavación y al relieve real, con mejores gráficos y la simulación en marcha.
+- Confirmar con el director qué pasa con los huérfanos.
+
+---
+
 ## 2026-12-12 · El tiempo de cada año y el ganado
 
 **Hecho**
