@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 
 import assets  # noqa: E402
+import creatures  # noqa: E402
 import geo  # noqa: E402
 import planta  # noqa: E402
 
@@ -979,6 +980,16 @@ def scatter_life(z_of, houses, people, colls, tier0=None, ring=None):
         scl.append([1, 1, 1])
         var.append(i % 4)
     point_cloud("cattle", pos, rot, scl, var, colls["cattle"])
+    # A small flock of sheep, loosely bunched beside the cattle.
+    pos, rot, scl, var = [], [], [], []
+    cx, cy = gx + 12 + RNG.normal(0, 4), gy - 40 + RNG.normal(0, 4)
+    for i in range(14):
+        x, y = cx + RNG.normal(0, 4.5), cy + RNG.normal(0, 3.5)
+        pos.append([x, y, z_of(x, y)])
+        rot.append([0, 0, RNG.uniform(0, 6.28)])
+        scl.append([1, 1, 1])
+        var.append(i % 6)
+    point_cloud("sheep", pos, rot, scl, var, colls["sheep"])
 
 
 # ----------------------------------------------------------------------------- world & camera
@@ -1229,6 +1240,7 @@ def main():
                                                 (15, "bracken"), (16, "gorse"))], [mats["bark"], mats["leaf"]]),
         "grass": variant_collection("grass", [lambda s=s: assets.grass_clump(s) for s in range(20, 26)], [mats["grass"]]),
         "cattle": variant_collection("cattle", [lambda s=s: assets.cow(s) for s in range(30, 34)], [mats["hide"]]),
+        "sheep": variant_collection("sheep", [lambda s=s: creatures.sheep(s) for s in range(60, 66)], [mats["hide"]]),
     }
     # 28 people, the size of the founding group of the game's starting situation (ADR 0010).
     people = [("M", 35), ("F", 32), ("M", 14), ("F", 9), ("M", 60), ("F", 58), ("M", 24), ("F", 22),

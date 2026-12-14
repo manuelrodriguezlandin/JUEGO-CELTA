@@ -555,3 +555,90 @@ def cow(seed, pose=None, young=None):
              np.array([0.030, 0.024, 0.018, 0.012, 0.004]) * s, 0, np.array(hc), sides=8, ref=(1, 0, 0))
     buf.merge(head, lambda v: _rot_y(v, poll, -(head_ang - ref_ang)))
     return buf.arrays()
+
+
+# ----------------------------------------------------------------------------- sheep
+FLEECE = [(0.055, 0.033, 0.020), (0.030, 0.025, 0.020), (0.12, 0.08, 0.05), (0.075, 0.045, 0.028)]
+
+
+def sheep(seed, pose=None):
+    """Small primitive sheep, 0.50 m at the withers (bible: 45-60 cm in pre-Roman castros).
+
+    Ewes hornless, as at La Campa Torres; rams with curled horns. Dark brown fleece with a
+    lighter belly, like the Soay sheep, is a reconstruction (ganado-rebanos-y-manejo.md).
+    Material 0 with vertex colour.
+    """
+    rng = np.random.default_rng(seed)
+    ram = seed % 5 == 0
+    if pose is None:
+        pose = "graze" if rng.uniform() < 0.65 else "up"
+    W = 0.50 * rng.uniform(0.92, 1.08) * (1.08 if ram else 1.0)
+    s = W / 0.50
+    wool = np.asarray(FLEECE[rng.integers(0, len(FLEECE))], float) * rng.uniform(0.9, 1.1)
+    belly = _mix(wool, (0.25, 0.20, 0.14), 0.35)
+    dark = np.array([0.03, 0.024, 0.02])
+    buf = Buf()
+    # Barrel of wool: short and round, lumpy.
+    xs = np.array([-0.32, -0.27, -0.15, 0.0, 0.15, 0.26, 0.31]) * s
+    top = np.array([0.90, 1.02, 1.06, 1.05, 1.05, 1.02, 0.92]) * W
+    bot = np.array([0.70, 0.56, 0.48, 0.46, 0.48, 0.56, 0.70]) * W
+    hw = np.array([0.08, 0.16, 0.20, 0.21, 0.20, 0.16, 0.09]) * s
+    pts = [np.array([x, 0, (t + b) / 2]) for x, t, b in zip(xs, top, bot)]
+    ph = rng.uniform(0, 6.28, 3)
+
+    def fleece(i, t):
+        return 1.0 + 0.07 * math.sin(5 * t + ph[0] + i * 1.7) + 0.04 * math.sin(11 * t + ph[1] - 2 * i)
+
+    loft(buf, pts, hw, (top - bot) / 2, 0, lambda i, t, p: belly if math.sin(t) < -0.75 else wool, sides=20,
+         square=2.2, wobble=fleece)
+    for _ in range(7):  # tufts that break the outline
+        x = rng.uniform(-0.25, 0.22) * s
+        a = rng.uniform(0.15, math.pi - 0.15)
+        y = math.cos(a) * 0.19 * s
+        z = (0.76 + 0.27 * math.sin(a)) * W
+        r = rng.uniform(0.05, 0.08) * s
+        blob(buf, (x, y, z), (r * 1.3, r, r * 0.8), 0, wool * rng.uniform(0.85, 1.15), lat=4, lon=8)
+    for fx, side in ((0.20, -1), (0.20, 1), (-0.21, -1), (-0.21, 1)):
+        x0, y0 = fx * s + rng.normal(0, 0.01), side * 0.075 * s
+        leg = [np.array([x0, y0, 0.55 * W]), np.array([x0 + 0.01, y0, 0.28 * W]), np.array([x0 + 0.015, y0, 0.0])]
+        loft(buf, leg, np.array([0.04, 0.018, 0.016]) * s, np.array([0.045, 0.02, 0.018]) * s, 0,
+             np.array([wool, dark, dark * 0.6]), sides=8, ref=(1, 0, 0))
+    loft(buf, [np.array([-0.31 * s, 0, 0.90 * W]), np.array([-0.36 * s, 0, 0.72 * W])], np.array([0.035, 0.02]) * s,
+         np.array([0.035, 0.02]) * s, 0, wool, sides=6)
+    if pose == "graze":
+        poll = np.array([0.38 * s, 0, 0.34 * W])
+        ang = math.radians(-82)
+    else:
+        poll = np.array([0.38 * s, 0, 1.10 * W])
+        ang = math.radians(-48 + rng.normal(0, 5))
+    base = np.array([0.25 * s, 0, 0.84 * W])
+    loft(buf, [base, 0.5 * (base + poll) + np.array([0.02, 0, 0.02]) * s, poll],
+         np.array([0.075, 0.055, 0.04]) * s, np.array([0.09, 0.065, 0.045]) * s, 0, wool, sides=10)
+
+    # Head, ears and horns at a reference angle of -50 degrees, then turned about the poll.
+    head = Buf()
+    ref_ang = math.radians(-50)
+    hd = np.array([math.cos(ref_ang), 0, math.sin(ref_ang)])
+    L = 0.15 * s
+    face = _mix(wool, dark, 0.4)
+    loft(head, [poll + hd * L * t for t in (0.0, 0.4, 0.85, 1.0)], np.array([0.040, 0.038, 0.026, 0.015]) * s,
+         np.array([0.050, 0.045, 0.030, 0.017]) * s, 0,
+         np.array([face, face, _mix(face, (0.30, 0.26, 0.21), 0.35), dark]), sides=10)
+    for side in (-1, 1):
+        blob(head, poll + np.array([-0.01, side * 0.055 * s, 0.005]), (0.018 * s, 0.04 * s, 0.01 * s), 0, face,
+             lat=3, lon=6)
+        blob(head, poll + hd * L * 0.35 + np.array([0, side * 0.035 * s, 0.015 * s]), (0.008 * s,) * 3, 0,
+             dark * 0.5, lat=3, lon=6)
+        if ram:
+            c = poll + np.array([-0.01, side * 0.04 * s, 0.03 * s])
+            d0 = np.array([-0.5, 0, 0.85])
+            nrm = np.array([-0.85, 0, -0.5])
+            r = 0.045 * s
+            a = np.linspace(0, 1.6 * math.pi, 9)
+            horn = [c + r * nrm + r * (1 - 0.15 * ak) * (-nrm * math.cos(ak) + d0 * math.sin(ak))
+                    + np.array([0, side * 0.045 * s * ak / a[-1], 0]) for ak in a]
+            loft(head, horn, np.linspace(0.018, 0.006, 9) * s, np.linspace(0.018, 0.006, 9) * s, 0,
+                 np.array([_mix((0.30, 0.26, 0.20), (0.10, 0.08, 0.06), t) for t in np.linspace(0, 1, 9)]),
+                 sides=6, ref=(0, 1, 0))
+    buf.merge(head, lambda v: _rot_y(v, poll, -(ang - ref_ang)))
+    return buf.arrays()

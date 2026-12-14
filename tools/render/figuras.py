@@ -1,4 +1,4 @@
-"""Close-up sheet of the people and cattle used in the Castrolandín renders, for review.
+"""Close-up sheet of the people, cattle and sheep used in the Castrolandín renders, for review.
 
 Usage: python figuras.py --out figuras.png [--res 1920x1080] [--samples 64] [--old]
 --old renders the previous builders (assets.person_old / assets.cow_old) for a before/after.
@@ -28,7 +28,7 @@ def main(argv):
     ap.add_argument("--res", default="1920x1080")
     ap.add_argument("--samples", type=int, default=64)
     ap.add_argument("--old", action="store_true")
-    ap.add_argument("--shot", default="people", choices=["people", "cattle"])
+    ap.add_argument("--shot", default="people", choices=["people", "cattle", "sheep"])
     args = ap.parse_args(argv)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -70,6 +70,12 @@ def main(argv):
         ob = build.new_mesh_object(f"c{k}", v, f, mats=[mats["hide"]], mat_idx=mi, colors=col)
         ob.location = (-3.2, (k - 1.5) * 2.4, 0.0)
         ob.rotation_euler = (0, 0, math.radians(-90 + 20 * (k % 2)))
+    if not args.old:
+        for k, seed in enumerate(range(60, 66)):
+            v, f, mi, col = creatures.sheep(seed)
+            ob = build.new_mesh_object(f"s{k}", v, f, mats=[mats["hide"]], mat_idx=mi, colors=col)
+            ob.location = (-1.4 - 0.6 * (k % 2), (k - 2.5) * 1.1 + 0.4, 0.0)
+            ob.rotation_euler = (0, 0, math.radians(-70 + 35 * (k % 3)))
     build.setup_world(28.0, 210.0, 0.0)
     cam = bpy.data.cameras.new("cam")
     co = bpy.data.objects.new("cam", cam)
@@ -79,10 +85,17 @@ def main(argv):
         cam.lens = 40
         co.location = (9.5, -2.2, 1.7)
         build.look_at(co, (-1.0, 0.0, 0.75))
-    else:
+    elif args.shot == "cattle":
         cam.lens = 50
         co.location = (1.8, -5.5, 1.5)
         build.look_at(co, (-3.2, 0.0, 0.55))
+    else:
+        cam.lens = 45
+        co.location = (-1.0, -5.2, 0.9)
+        build.look_at(co, (-1.7, -0.5, 0.3))
+        for ob in bpy.data.objects:
+            if ob.name.startswith("p"):
+                ob.hide_render = True
     bpy.ops.render.render(write_still=True)
 
 
