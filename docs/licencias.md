@@ -9,6 +9,8 @@ Todo recurso o código ajeno que entra en el repositorio se anota aquí **antes*
 | doctest | 2.4.11 | MIT | https://github.com/doctest/doctest | `third_party/doctest/` (incluye `LICENSE.txt`) | Pruebas automáticas del núcleo |
 | three.js | 0.160.0 | MIT | https://www.npmjs.com/package/three | No se incluye en el repositorio; se descarga con npm al generar la maqueta (`tools/maqueta/README.md`) | Maqueta visual previa a Unreal (solo capturas) |
 | Blender como módulo de Python (`bpy`) | 5.3.1 | GPL 2.0 o posterior (el programa); las imágenes que genera son nuestras y no quedan sujetas a la GPL | https://pypi.org/project/bpy/ | No se incluye en el repositorio; se instala con pip en un entorno aparte (`tools/render/README.md`) | Renders fuera de Unreal: herramienta, no forma parte del juego |
+| Pillow | la instalada en el sistema (13.0) | MIT-CMU (HPND) | https://python-pillow.org | No se incluye en el repositorio | Crónica en vídeo y hoja de comparación (`tools/render/cronica.py`, `comparar.py`): herramienta |
+| FFmpeg con libx264 | la del sistema | LGPL 2.1+ / GPL 2+ (con x264); los vídeos que genera son nuestros | https://ffmpeg.org | Se llama como programa externo; no se incluye ni se enlaza | Codifica la crónica en MP4: herramienta |
 
 ## Algoritmos implementados por el estudio a partir de referencias públicas
 

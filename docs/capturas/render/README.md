@@ -1,0 +1,16 @@
+# Renders de Castrolandín (14-12-2026)
+
+Hechos en la nube con `tools/render/` (Blender, Cycles en CPU) a partir del relieve MDT05/MDT25 y la ortofoto PNOA del IGN (CC BY 4.0). No son capturas del juego: los gráficos del juego se harán en Unreal Engine 5. Qué es dato y qué es reconstrucción: `tools/render/README.md`.
+
+| Archivo | Qué muestra | En qué fijarse |
+|---|---|---|
+| `castrolandin-aerial.jpg` | El castro desde el sureste, a unos 50 m de altura | Forma real de la croa y del cerro; casas en su sitio; paja, piedra y robledal |
+| `castrolandin-ground.jpg` | Dentro de la croa, a la altura de los ojos, desde el grupo sur | Paja por haces, muros de piedra, el edificio rectangular y la casa con atrio |
+| `castrolandin-valley.jpg` | El cerro desde el noroeste, a unos 500 m | Relieve real del entorno; manchas de bosque, pasto y matorral |
+| `castrolandin-top.jpg` | Vista cenital a la misma escala que la ortofoto | Para comparar la planta con la excavación |
+| `comparacion.jpg` | Ortofoto PNOA y render cenital, lado a lado | Las casas coinciden en posición y tamaño con los zócalos consolidados |
+| `cronica-fundacion.mp4` | 50 años de la partida de la fundación (semilla 42) sobre el render aéreo | Cada nombre, edad, pareja, nacimiento y muerte sale tal cual del núcleo `galsim`; la imagen es fija |
+
+Se muestran juntas todas las estructuras consolidadas hoy, aunque no está demostrado que fueran coetáneas; la escena representa el castro hacia el 50 a. C. Atribución: «Contiene datos del Instituto Geográfico Nacional (IGN): MDT05, MDT25 y PNOA, CC BY 4.0».
+
+La maqueta de three.js (`../maqueta/`) queda archivada (ADR 0013).
