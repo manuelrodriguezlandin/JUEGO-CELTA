@@ -58,3 +58,16 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
 5. Fauna de los castros (para los meses del ganado y el reparto del rebaño de `data/economia.json`): Fernández Rodríguez (1996), *Férvedes* 3: 201–216 (número coordinado por Ramil Rego y Fernández Rodríguez), en `https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02`; el número de *Estudios Humanísticos. Historia* en `https://revpubli.unileon.es/ojs/index.php/EEHHHistoria/issue/download/470/50`; `https://dialnet.unirioja.es/descarga/articulo/6528860.pdf` (devolvió 503); y el estudio del castro de Punta de Cantodorxo, O Grove (*Gallaecia* 17, 1998: 177–198; ovicaprinos ≈ 60 % en castros costeros, sin verificar). Buscar edades de sacrificio y cualquier indicio de estación (partos, matanza, esquileo, estabulación).
 
 Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es, uvadoc.uva.es, portalcientifico.unileon.es y revpubli.unileon.es; y, para el calendario agrario y la composición de alimentos, fdc.nal.usda.gov, api.nal.usda.gov, www.ars.usda.gov, www.bedca.net, ria.asturias.es, link.springer.com, estudiosgallegos.revistas.csic.es, www.mapa.gob.es, www.usc.gal, cultures.alladixital.org, ressources.ciheam.org, www.fao.org y semanticscholar.org. Es una decisión del director (ajustes del entorno).
+
+## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
+
+Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).
+
+1. Abre https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3 (PNOA-LiDAR, tercera cobertura).
+2. Busca por municipio (Cuntis) o por coordenadas (42,6368 N; 8,5523 O). El archivo es **`PNOA-2024-GAL-536-4721-H29-NPC01.LAZ`** (2024, 5 puntos por m², 53,69 MB).
+3. Pulsa el icono de descarga y acepta la licencia.
+4. Para que lo use la nube, adjúntalo en el chat con Claude. Si no se puede, guárdalo en el PC; la primera sesión de Claude Code allí lo procesará.
+
+Alternativa más antigua y menos densa: `PNOA-2015-GAL-W-536-4722-ORT-CLA-COL.LAZ` (segunda cobertura, en la serie LIDA2).
+
+Qué se hará con él: un relieve de 0,5 m del cerro, perfiles medidos del parapeto y del foso para la ficha `docs/historia/castros/castrolandin.md`, y la escena de `tools/render/` sobre el relieve real.

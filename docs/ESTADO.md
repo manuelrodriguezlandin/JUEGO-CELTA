@@ -37,7 +37,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-0. **Calidad visual (petición del director, 14-12), en marcha:** hechos los renders con datos reales, la crónica en vídeo y el vuelo en órbita. Siguiente: personas y vacas con más detalle, piedra según la roca real (hoja MAGNA 152), MDT02 o nube LiDAR del CNIG para el parapeto. Los gráficos del juego siguen dependiendo de Unreal en el PC (H0.6, ronda 7).
+0. **Calidad visual (petición del director, 14-12), en marcha:** hechos los renders con datos reales, la crónica en vídeo y el vuelo en órbita. Siguiente: personas y vacas con más detalle, piedra según la roca real (hoja MAGNA 152), nube LiDAR del CNIG para medir el parapeto y el foso (la de 2024 tiene 5 puntos por m², pero la descarga solo se puede hacer a mano: `tareas-pc.md` §5). Los gráficos del juego siguen dependiendo de Unreal en el PC (H0.6, ronda 7).
 0 bis. ~~Nombres repetidos en el mismo castro~~ (hecho el 14-12):
    - `NamingSystem` evita ahora, de forma blanda, el nombre de un vivo del mismo sexo y castro nacido a menos de 15 años. En la semilla 42, las parejas de homónimos de edad parecida bajan de 16 a 4.
    - El resto depende de la lista: con 46 nombres verificados, los repetidos entre generaciones son inevitables.

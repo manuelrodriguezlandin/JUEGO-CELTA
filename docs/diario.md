@@ -36,6 +36,11 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Red:** la petición de permitir el IGME (hoja MAGNA, para la roca del cerro) quedó interrumpida; anotada en los bloqueos de ESTADO.
 - **GitHub:** a media mañana la subida falló porque había que reconectar la cuenta de GitHub. Los commits se quedan en local hasta que se pueda subir.
 
+**Hecho (08:05, tarea programada)**
+- GitHub sigue devolviendo 403 en la subida y la descarga, y pide reconectar la cuenta.
+- **LiDAR de Castrolandín:** el Centro de Descargas del CNIG tiene la tercera cobertura del PNOA (2024, 5 puntos por m²) en la hoja `PNOA-2024-GAL-536-4721-H29-NPC01.LAZ`, que contiene el castro. Su descarga directa lleva una protección contra programas automáticos (un campo trampa y una firma de navegador), que no se salta. La descarga queda como tarea manual en `tareas-pc.md` §5. El servicio WCS del IGN llega solo a 5 m.
+- Se para pronto, para no acumular trabajo sin copia en GitHub.
+
 **Sigue**
 - Que el director conteste `preguntas.html` (sobre todo A1, su PC).
 - Más calidad visual: personas y vacas con detalle, roca real del cerro, MDT02 o LiDAR del CNIG para el parapeto, vídeo con cámara en movimiento.
