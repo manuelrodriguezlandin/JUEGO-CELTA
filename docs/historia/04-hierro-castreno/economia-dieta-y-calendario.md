@@ -269,6 +269,7 @@ Valores por 100 g de grano crudo y limpio (sin la cascarilla no comestible) de l
   - **Compartido:** cosecha, trilla, recogida de bellota, matanza y trabajos comunales (murallas).
   - **Niños** desde unos 6–7 años: cuidar ganado menor, recoger leña y frutos, espantar pájaros de los campos y ayudar en casa.
   - **Ancianos:** saber técnico y ritual, artesanía y cuidado de niños.
+- Tiempos y rendimientos de cada tarea, capacidad por edad y días de trabajo al año: `trabajo-tiempos-y-rendimientos.md`.
 
 ## 9. Herramientas: qué había, de qué material, cómo se hacían y quién las hacía
 

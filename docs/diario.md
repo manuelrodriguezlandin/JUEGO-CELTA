@@ -25,6 +25,17 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - Cambian a propósito las huellas de oro del castro y de la fundación; la de dos asentamientos no cambia, porque no usa nombres. Pruebas en verde, también con los detectores.
 - En la semilla 42, las parejas de homónimos de edad parecida bajan de 16 a 4. Las repeticiones restantes son entre generaciones, porque solo hay 46 nombres verificados. Pregunta de diseño «Homónimos» en pendientes.md: distinguirlos por el nombre del padre, como las inscripciones.
 
+**Hecho (mañana, tareas programadas)**
+- **Vuelo en órbita del castro** (`docs/capturas/render/vuelo-castrolandin.mp4`): vista `orbit` en `build.py`, con fotogramas numerados que se reanudan si se corta el proceso, y `montar_vuelo.py` para el rótulo y la nota final. Son 240 fotogramas de 1280×720 con 16 muestras, a unos 30 s cada uno.
+  - La primera prueba miraba a contraluz en la segunda mitad. Se cambió a un sol de media tarde del sur-suroeste y a un arco que acaba al este.
+  - Al moverse la cámara se veían dos defectos: el cuadrado de la hierba, ahora con borde difuminado, y el foso cortado en seco, que ahora se cierra en los últimos 9 m.
+  - Entre fotogramas no hay saltos: la diferencia sigue la curva de la cámara.
+- **EEVEE**: funciona sin tarjeta gráfica tras instalar Mesa (EGL), pero con esta escena tarda más de 10 min por imagen pequeña. Descartado en la nube.
+- **Crónica en vídeo regenerada** con la regla nueva de nombres.
+- **Tiempos y rendimientos del trabajo** (H1.5): investigación con agente, revisión histórica (24 hallazgos; los graves eran una cuenta de días por adulto mal hecha y un 0,5 de Sahlins que es una convención contable, no una medida) y corrección. Cinco preguntas de diseño en pendientes.md. Las cifras no pasan a `data/` sin una segunda revisión.
+- **Red:** la petición de permitir el IGME (hoja MAGNA, para la roca del cerro) quedó interrumpida; anotada en los bloqueos de ESTADO.
+- **GitHub:** a media mañana la subida falló porque había que reconectar la cuenta de GitHub. Los commits se quedan en local hasta que se pueda subir.
+
 **Sigue**
 - Que el director conteste `preguntas.html` (sobre todo A1, su PC).
 - Más calidad visual: personas y vacas con detalle, roca real del cerro, MDT02 o LiDAR del CNIG para el parapeto, vídeo con cámara en movimiento.

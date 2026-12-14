@@ -96,6 +96,8 @@
 6. Con unas 15 personas útiles y 50 días al año cada una (≈ 750 jornadas al año): **3–7 años**; con las ≈ 10 personas útiles de un castro de 28 (≈ 500 jornadas al año), **5–10 años**. Si Alto do Castro aportara otras tantas jornadas al año, la mitad.
 7. **Sensibilidad.** La sección es la mayor incertidumbre: si los 7 m fueran todos de obra, con taludes de unos 35°, saldrían ≈ 70 m² y ≈ 12 000 m³ (unos 16 años con 15 personas). Hasta medirlo con el LiDAR, el rango es de **2500 a 12 000 jornadas**.
 
+> **Aviso (14-12-2026):** `trabajo-tiempos-y-rendimientos.md` §7.2 mantiene este ≈ 1 m³ por persona y día (0,5–1,5) para los terraplenes, pero añade dos rendimientos distintos: el **foso** con la tierra echada al lado (1,5; 1–2,5) y la **mampostería de piedra** (0,5; 0,3–1, equilibrio sin fuente). Las cifras de Abrams en que se apoyan siguen [SIN VERIFICAR] y quizá sean de jornadas de 5 horas. El cálculo de este apartado no cambia.
+
 Consecuencia para el juego: la muralla no es una tarea de un verano, sino un **proyecto de varios años** (o de generaciones, si la sección fuera la mayor) que la comunidad decide, reparte y sostiene, y que compite con el campo y el ganado. Encaja con una construcción por fases (primero un tramo, luego otro) y con reformas posteriores, como la de Alto do Castro.
 
 ### 1.4 Cómo se organizaría (reconstrucción)

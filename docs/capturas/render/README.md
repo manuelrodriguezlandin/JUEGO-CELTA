@@ -10,6 +10,7 @@ Hechos en la nube con `tools/render/` (Blender, Cycles en CPU) a partir del reli
 | `castrolandin-top.jpg` | Vista cenital a la misma escala que la ortofoto | Para comparar la planta con la excavación |
 | `comparacion.jpg` | Ortofoto PNOA y render cenital, lado a lado | Las casas coinciden en posición y tamaño con los zócalos consolidados |
 | `cronica-fundacion.mp4` | 50 años de la partida de la fundación (semilla 42) sobre el render aéreo | Cada nombre, edad, pareja, nacimiento y muerte sale tal cual del núcleo `galsim`; la imagen es fija |
+| `vuelo-castrolandin.mp4` | Vuelo de 14 s alrededor del castro, del oeste-suroeste al foso del este (240 fotogramas de Cycles a 1280×720, unas 2 h en la nube) | Relieve real del IGN y planta medida en la ortofoto; muralla, casas, foso y vegetación son la misma reconstrucción que las imágenes fijas |
 
 Se muestran juntas todas las estructuras consolidadas hoy, aunque no está demostrado que fueran coetáneas; la escena representa el castro hacia el 50 a. C. Atribución: «Contiene datos del Instituto Geográfico Nacional (IGN): MDT05, MDT25 y PNOA, CC BY 4.0».
 
