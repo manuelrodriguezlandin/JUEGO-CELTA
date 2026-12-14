@@ -4,7 +4,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
-## 2026-12-14 · Residencia, casa y herencia decididas
+## 2026-12-14 · Residencia decidida, renders con datos del IGN y crónica en vídeo
 
 **Hecho**
 - El director pidió parar el 12-12 para no gastar uso: se desactivó la tarea programada y se reactiva hoy, a petición suya.
@@ -13,8 +13,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 **Decidido**
 - 0012: residencia 60/40 hacia la familia del hombre; casa con los padres según la investigación; cabeza de casa, el hombre mayor y luego su viuda; herencia variable por familia salvo costumbre del castro; viudas que se van a la casa del nuevo marido (lo contrario, mal visto y sin más autoridad que ella o un pariente de sangre); bienes que se juntan si quieren.
 
+**Hecho (tarde)**
+- **Renders con datos reales** (ADR 0013): el director permitió los servidores del IGN. Relieve MDT05/MDT25 y ortofoto PNOA de máxima actualidad, en la que se ven con claridad las estructuras consolidadas. Planta digitalizada (`tools/render/planta.py`) y comprobada con la fig. 25 de Parcero-Oubiña et al. 2009: croa de 93 × 55 m, 0,41 ha y 243 m de borde, y posición con ± 10 m (antes ± 200 m). Escena en Blender (`bpy` 5.3, Cycles en CPU): piedra hilada a hilada, paja por haces (unos 29 000), hierba, robledal en manchas, matorral, gente y vacas.
+- **Fallos vistos al mirar los renders y corregidos:** muralla con esquinas rectas (ahora una curva suave), escalones del MDT en metros enteros en las laderas (más suavizado), tejados que desde el suelo parecían pirámides de madera (ahora paja por haces con el borde deshilachado) y árboles que de cerca parecían cubos (ahora ramilletes de hojas).
+- **Revisión histórica** (20 puntos, aplicada): etiquetas de las medidas propias («[CONSENSO sobre lo visible]» no existía), la muralla no la menciona Ayán, el foso en V no viene de Punta dos Prados, la puerta no tiene posición conocida, las fases de la fig. 25 se habían leído mal y la casa con atrio es identificación propia. En la escena: el muro del atrio estaba al sur de la casa y pasa al norte, con la puerta hacia él; el parapeto ya no rodea el tramo oeste; el foso estaba mal situado por un índice del anillo; vegetación de los carbones del yacimiento (avellano en vez de abedul, aliso y fresno solo en los fondos de valle). Hoja MAGNA del castro: la 152. Las UTM de Ayán quedan a 24–39 m del punto medido según la transformación.
+- **Crónica en vídeo** (`tools/render/cronica.py`): 50 años de la partida de la fundación (semilla 42) sobre el render aéreo, con el registro de sucesos del núcleo tal cual.
+- **Estudio:** cuatro agentes nuevos en `.claude/agents/` y reglas en `docs/estudio.md`. Ronda 7 (PC, orden de trabajo, recursos gráficos, MetaHuman, castro al empezar) y una página con las 24 preguntas abiertas (`docs/informes/preguntas.html`).
+
 **Sigue**
-- Petición del director: maqueta fiel a los planos de excavación y al relieve real, con mejores gráficos y la simulación en marcha.
+- Que el director conteste `preguntas.html` (sobre todo A1, su PC).
+- Más calidad visual: personas y vacas con detalle, roca real del cerro, MDT02 o LiDAR del CNIG para el parapeto, vídeo con cámara en movimiento.
 - Confirmar con el director qué pasa con los huérfanos.
 
 ---

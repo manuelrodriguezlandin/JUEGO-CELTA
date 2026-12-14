@@ -122,9 +122,14 @@ def _leaf_cluster(buf, rng, centre, radius, count, leaf, mat, base_col, var, squ
         u /= np.linalg.norm(u)
         w = np.cross(n, u)
         s = leaf * rng.uniform(0.7, 1.3)
-        quad = [p - u * s - w * s * 0.6, p + u * s - w * s * 0.6, p + u * s + w * s * 0.6, p - u * s + w * s * 0.6]
+        # Irregular spray of leaves: a fan of 7 lobes instead of a square card, so crowns do not
+        # read as stacks of cubes at close range.
+        k = 7
+        angs = np.linspace(0, 2 * math.pi, k, endpoint=False) + rng.uniform(0, 1)
+        rad = s * rng.uniform(0.55, 1.15, k)
+        rim = [p + (math.cos(a) * u + math.sin(a) * w * 0.75) * r for a, r in zip(angs, rad)]
         c = np.clip(np.array(base_col) * (1 + rng.uniform(-var, var, 3) * 0.6 + rng.uniform(-var, var)), 0, 1)
-        buf.add(quad, [[0, 1, 2, 3]], mat, c)
+        buf.add([p] + rim, [[0, 1 + i, 1 + (i + 1) % k] for i in range(k)], mat, c)
 
 
 def tree(seed, kind="oak"):
@@ -143,6 +148,13 @@ def tree(seed, kind="oak"):
         trunk_r = rng.uniform(0.12, 0.18)
         n_main, spread, leaf_col = rng.integers(6, 9), 0.35, (0.20, 0.26, 0.07)
         bark = (0.62, 0.60, 0.56)
+    elif kind == "hazel":
+        return hazel(seed)
+    elif kind == "ash":
+        height = rng.uniform(12, 17)
+        trunk_r = rng.uniform(0.2, 0.3)
+        n_main, spread, leaf_col = rng.integers(5, 7), 0.5, (0.12, 0.18, 0.06)
+        bark = (0.30, 0.29, 0.26)
     else:  # alder
         height = rng.uniform(7, 11)
         trunk_r = rng.uniform(0.15, 0.22)
@@ -179,6 +191,31 @@ def tree(seed, kind="oak"):
     # Fill the crown interior a bit so it does not look hollow from above.
     centre = top + np.array([0, 0, (height - split) * 0.55])
     _leaf_cluster(buf, rng, centre, crown_r * 1.35, 900, 0.26, 1, tuple(np.array(leaf_col) * 0.8), 0.2, squash=0.75)
+    return buf.arrays()
+
+
+def hazel(seed):
+    """Hazel: a clump of stems from the stool, 4-7 m, broad low crown."""
+    rng = np.random.default_rng(seed)
+    buf = MeshBuf()
+    bark = (0.27, 0.22, 0.18)
+    leaf_col = (0.13, 0.19, 0.05)
+    height = rng.uniform(4, 7)
+    n = int(rng.integers(6, 10))
+    for _ in range(n):
+        ang = rng.uniform(0, 2 * math.pi)
+        tilt = rng.uniform(0.15, 0.5)
+        base = np.array([*(rng.normal(0, 0.25, 2)), -0.2])
+        d = np.array([math.cos(ang) * tilt, math.sin(ang) * tilt, 1.0])
+        d /= np.linalg.norm(d)
+        length = height * rng.uniform(0.7, 1.0)
+        mid = base + d * length * 0.55
+        end = base + (d + np.array([math.cos(ang), math.sin(ang), 0]) * 0.25) * length
+        _tube(buf, base, mid, 0.06, 0.04, 5, 0, bark)
+        _tube(buf, mid, end, 0.04, 0.015, 4, 0, bark)
+        _leaf_cluster(buf, rng, (mid + end) / 2 + [0, 0, 0.4], height * 0.28, 120, 0.2, 1, leaf_col, 0.25)
+    _leaf_cluster(buf, rng, np.array([0, 0, height * 0.6]), height * 0.45, 500, 0.22, 1,
+                  tuple(np.array(leaf_col) * 0.8), 0.2, squash=0.7)
     return buf.arrays()
 
 
@@ -315,4 +352,43 @@ def cow(seed):
     head_dir = rng.choice([-1, 1]) * 0 + 1
     _tube(buf, np.array([L / 2 - 0.05, 0, H * 0.85]), np.array([L / 2 + 0.45 * head_dir, 0, H * (0.55 if rng.uniform() < 0.6 else 0.95)]), 0.16, 0.10, 8, 0, col)
     _tube(buf, np.array([-L / 2, 0, H * 0.8]), np.array([-L / 2 - 0.05, 0, H * 0.3]), 0.03, 0.02, 4, 0, col)
+    return buf.arrays()
+
+
+def thatch_tuft(seed):
+    """A bundle of straws lying along local +X (root at the origin, butts at +X).
+
+    Thatch is laid in courses with the butt ends facing down the slope, so the visible
+    surface is a field of cut stalk ends. Material 0 with vertex colour.
+    """
+    rng = np.random.default_rng(seed)
+    buf = MeshBuf()
+    for _ in range(26):
+        length = rng.uniform(0.42, 0.58)
+        y0 = rng.uniform(-0.06, 0.06)
+        lift = rng.uniform(0.0, 0.035)
+        droop = rng.uniform(0.0, 0.03)
+        w = rng.uniform(0.0035, 0.006)
+        spread = rng.normal(0, 0.02)
+        verts = []
+        segs = 2
+        for s in range(segs + 1):
+            t = s / segs
+            x = length * t
+            y = y0 + spread * t
+            z = lift * (1 - t) + 0.012 - droop * t * t
+            verts += [[x, y - w, z], [x, y + w, z + 0.002]]
+        faces = [[2 * s, 2 * s + 1, 2 * s + 3, 2 * s + 2] for s in range(segs)]
+        tone = rng.uniform(0.75, 1.2)
+        weather = rng.uniform(0.0, 1.0)
+        fresh = np.array([0.36, 0.29, 0.16])
+        grey = np.array([0.20, 0.18, 0.15])
+        c_root = (fresh * (1 - weather) + grey * weather) * tone * 0.55
+        c_butt = (fresh * (1 - weather) + grey * weather) * tone
+        cols = []
+        for s in range(segs + 1):
+            t = s / segs
+            cc = c_root * (1 - t) + c_butt * t
+            cols += [cc, cc]
+        buf.add(verts, faces, 0, np.array(cols))
     return buf.arrays()

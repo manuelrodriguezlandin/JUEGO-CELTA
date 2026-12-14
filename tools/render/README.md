@@ -6,16 +6,21 @@ Imágenes fotorrealistas del castro hechas en la nube, sin Unreal, para enseñar
 
 | Elemento | Origen | Certeza |
 |---|---|---|
-| Relieve | MDT05 (5 m) y MDT25 del IGN, suavizados para quitar el escalonado de metro entero | Dato (relieve actual) |
-| Posición y forma de la croa | Ortofoto PNOA y curvas de nivel del MDT05 | Dato |
-| Planta de las casas excavadas | Ortofoto PNOA de las estructuras consolidadas, cotejada con Parcero-Oubiña et al. 2009, fig. 25 (`planta.py`) | Dato (planta); alzados, reconstrucción |
-| Muralla de piedra sobre el parapeto | Ayán coord. 2002: 51 y la divulgación del yacimiento; altura de 2,2 m | Reconstrucción |
-| Foso del este | «Pequeño foso al este» (Ayán coord. 2002: 51); sección en V de 5 × 2 m por analogía con Punta dos Prados | Reconstrucción |
-| Puerta | Donde entra hoy la senda, al sur | Reconstrucción |
-| Cubiertas cónicas de paja | Modelo más aceptado (`docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md`) | Reconstrucción |
-| Vegetación, campos, gente y ganado | Robledal atlántico con abedul y aliso, tojo y brezo en las laderas, campos en las tierras llanas; personas y vacas pequeñas | Reconstrucción |
+| Relieve | MDT05 (5 m) y MDT25 del IGN, suavizados para quitar el escalonado de metro entero | Dato (relieve actual, ya alterado por la pista, el acceso de vehículos y la extracción de piedra) |
+| Forma de la croa (coronación del parapeto) | Digitalizada a mano sobre la ortofoto PNOA y las curvas de nivel del MDT05 | Medida propia sobre el estado actual (± 0,5 m) |
+| Planta de las casas excavadas | Zócalos consolidados de hoy en la ortofoto PNOA, cotejados en la disposición general con Parcero-Oubiña et al. 2009, fig. 25 (un plano de hacia 2005) (`planta.py`) | Medida propia (planta); alzados, reconstrucción |
+| Casa con atrio y su puerta | Identificación propia con la «casa con atrio» de la divulgación; la puerta se abre al vestíbulo | Reconstrucción |
+| Parapeto de tierra (+1,4 m sobre el relieve actual) | «Varios tramos de parapeto» salvo al oeste, donde «desaparece aprovechando la fuerte pendiente» (Ayán coord. 2002: 51); el render no lo pone en el tramo oeste | Reconstrucción |
+| Muralla de piedra sobre el parapeto (1,6 m de alto, 1,4 m de grueso) | Solo la divulgación la menciona [SIN VERIFICAR]; Ayán coord. 2002 describe parapeto y foso, no muralla. Altura y grosor sin analogía publicada (en Alto do Castro solo hay un muro de contención interior en el parapeto) | Reconstrucción |
+| Foso del este | «Pequeño foso al este» (Ayán coord. 2002: 51). Sección en V según Trazas (divulgativa, «posible»); 5 m de boca y 2 m de fondo por analogía con un foso en U de Punta dos Prados | Reconstrucción |
+| Puerta | Posición desconocida. Se pone donde entra hoy la senda, que es el corte moderno de las defensas (no es indicio de puerta) | Reconstrucción |
+| Dos muros paralelos al oeste | Cruzan el borde de la croa; pueden ser un pasillo de acceso, una cata o la musealización | No se dibujan |
+| Cubiertas | Cónicas de paja en las casas circulares y a cuatro aguas en el edificio rectangular (`docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md`; paja de trigo, cebada o junco, sin centeno) | Reconstrucción |
+| Piedra | Granito, provisional: la roca del cerro está sin comprobar (granito, gneis o esquisto; hoja MAGNA 152) | Reconstrucción |
+| Vegetación | Taxones de los carbones de Castrolandín (Martín Seijo 2008, por resumen): robledal con avellano; aliso y fresno solo en los fondos de valle, junto al agua; tojo y brezo en las laderas (brezo en el polen de Alto do Castro); campos en las tierras llanas | Reconstrucción |
+| Gente y ganado | Túnicas de lana; vacas pequeñas, de 1,1 m a la cruz (biblia) | Reconstrucción |
 
-El castro se muestra en su **última fase excavada (ss. I a. C. – I d. C.)**. La partida empieza en el 300 a. C. con la llegada del grupo fundador, así que en el juego estas casas serán el resultado de lo que construya la comunidad.
+Se muestran **juntas todas las estructuras consolidadas visibles hoy**; no está demostrado que fueran coetáneas (la casa oval contigua al edificio rectangular podría ser de la fase anterior, del s. II a. C.). La escena representa el castro hacia el **50 a. C.**, antes de la conquista: la ocupación principal llega a finales del s. I d. C., ya en época galaico-romana, cuando aparecen tejas que aquí no se dibujan. Hacia el **300 a. C.**, cuando empieza la partida, en el cerro habría como mucho cabañas de materiales perecederos, si el castro existía (`docs/historia/castros/castrolandin.md`, §3.3); las casas de piedra son unos dos siglos posteriores. En el juego serán el resultado de lo que construya la comunidad.
 
 ## Cómo generarlos
 
@@ -35,5 +40,6 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
 - `bajar_datos.py`: descarga el MDT05, el MDT25 y las ortofotos (licencia CC BY 4.0, ver `docs/licencias.md`).
 - `geo.py`: sistema local en metros (origen en el centro de la croa) y muestreo del relieve.
 - `planta.py`: planta digitalizada (anillo de la croa, casas, edificio rectangular, muros), en píxeles de la ortofoto.
-- `assets.py`: piedras de granito irregulares, árboles, matorral, hierba, personas y vacas, todos procedurales.
+- `assets.py`: piedras irregulares, haces de paja, árboles (roble, avellano, aliso y fresno), matorral, hierba, personas y vacas, todos procedurales.
+- `cronica.py`: vídeo con la crónica de una partida de la fundación (la salida real de `galsim`) sobre un render; necesita Pillow y ffmpeg.
 - `build.py`: monta la escena, los materiales, la luz y la cámara, y renderiza con Cycles.

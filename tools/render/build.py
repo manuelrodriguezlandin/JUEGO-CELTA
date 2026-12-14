@@ -321,7 +321,10 @@ def mat_thatch():
 
 
 # ----------------------------------------------------------------------------- terrain
-def _catmull_rom_closed(P, per_seg=8):
+RING_SUB = 8  # smoothed ring points per digitised segment
+
+
+def _catmull_rom_closed(P, per_seg=RING_SUB):
     out = []
     n = len(P)
     for i in range(n):
@@ -334,6 +337,8 @@ def _catmull_rom_closed(P, per_seg=8):
 
 
 _RING = None
+_GRIDS = (None, None)  # (near, far) elevation grids, set in main()
+_CLEAR = None  # (x, y, r): no trees or shrubs within r of the camera (valley view foreground)
 
 
 def ring_local():
@@ -378,11 +383,15 @@ def castro_mods(x, y, z):
     """Reconstruction of the earthworks: parapet bank along the ring and the eastern ditch."""
     ring = ring_local()
     d, inside = poly_dist(x, y, ring)
-    # Parapet bank: +1.4 m crest just outside the croa edge, 7 m wide.
-    bank = 1.4 * np.exp(-((d - 1.5) / 3.2) ** 2) * np.where(inside & (d > 3), 0.0, 1.0)
+    # Parapet bank: +1.4 m crest just outside the croa edge, 7 m wide; none on the steep west
+    # run, where the parapet "disappears" (Ayán coord. 2002: 51).
+    west = ring[planta.NO_PARAPET_FROM * RING_SUB:planta.NO_PARAPET_TO * RING_SUB + 1]
+    dw, _ = poly_dist(x, y, west, closed=False)
+    keep = np.clip((dw - d) / 6.0, 0, 1)
+    bank = 1.4 * np.exp(-((d - 1.5) / 3.2) ** 2) * np.where(inside & (d > 3), 0.0, 1.0) * keep
     z = z + bank
-    # Eastern ditch: V section, 5 m wide, 2 m deep, 11 m outside the edge, along ring[4..9].
-    seg = ring[planta.DITCH_FROM:planta.DITCH_TO + 1]
+    # Eastern ditch: V section, 5 m wide, 2 m deep, 11 m outside the edge, along RING[4..9].
+    seg = ring[planta.DITCH_FROM * RING_SUB:planta.DITCH_TO * RING_SUB + 1]
     dd, _ = poly_dist(x, y, seg + np.array([10.0, 0.0]), closed=False)
     ditch = np.clip(1 - dd / 2.6, 0, 1) * 2.0 * (~inside)
     z = z - ditch
@@ -591,7 +600,94 @@ def roof_cone(name, cx, cy, rx, ry, rot_deg, z_eave, height, mat, overhang=0.45)
     return ob
 
 
-def roof_hip(name, corners, z_eave, height, mat, overhang=0.5):
+
+def _cone_point(cx, cy, rx, ry, c, s, z_eave, height, overhang, t, a):
+    rr = 1 - t
+    px = (rx + overhang) * rr * np.cos(a)
+    py = (ry + overhang) * rr * np.sin(a)
+    z = z_eave + height * t - 0.25 * (1 - t) ** 3
+    return np.stack([cx + px * c - py * s, cy + px * s + py * c, z * np.ones_like(px)], axis=-1)
+
+
+def _tuft_frame(d, rng, n):
+    yaw = np.arctan2(d[:, 1], d[:, 0])
+    pitch = np.arcsin(np.clip(-d[:, 2], -1, 1))
+    roll = rng.normal(0, 0.08, n)
+    return np.stack([roll, pitch, yaw], axis=1)
+
+
+def thatch_cone(cx, cy, rx, ry, rot_deg, z_eave, height, seed, overhang=0.45, row=0.19, step=0.075):
+    """Tufts covering a conical roof in courses, butts facing down the slope."""
+    rng = np.random.default_rng(seed)
+    c, s = math.cos(math.radians(rot_deg)), math.sin(math.radians(rot_deg))
+    R = max(rx, ry) + overhang
+    slant = math.hypot(R, height)
+    pos, rot = [], []
+    # first course: roots 0.28 m above the eave so the butts hang past it
+    t = 0.28 / slant
+    k = 0
+    while t < 0.9:
+        circ = 2 * math.pi * (0.5 * (rx + ry) + overhang) * (1 - t)
+        n = max(8, int(circ / step))
+        a = (np.arange(n) + 0.5 * (k % 2)) * 2 * math.pi / n + rng.normal(0, 0.25 / n, n)
+        tt = np.full(n, t) + rng.normal(0, 0.012, n)
+        P = _cone_point(cx, cy, rx, ry, c, s, z_eave, height, overhang, tt, a)
+        Q = _cone_point(cx, cy, rx, ry, c, s, z_eave, height, overhang, tt - 0.01, a)
+        d = Q - P
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        pos.append(P + np.array([0, 0, 0.03]))
+        rot.append(_tuft_frame(d, rng, n))
+        t += row / slant
+        k += 1
+    pos = np.concatenate(pos)
+    rot = np.concatenate(rot)
+    scl = np.stack([rng.uniform(0.85, 1.15, len(pos)), rng.uniform(0.9, 1.3, len(pos)), np.ones(len(pos))], axis=1)
+    return pos, rot, scl, rng.integers(0, 6, len(pos))
+
+
+def thatch_planes(polys, seed, row=0.19, step=0.075):
+    """Tufts covering planar roof faces (hip roof)."""
+    rng = np.random.default_rng(seed)
+    pos, rot = [], []
+    for poly in polys:
+        P = np.asarray(poly, float)
+        nrm = np.cross(P[1] - P[0], P[2] - P[0])
+        nrm /= np.linalg.norm(nrm)
+        if nrm[2] < 0:
+            nrm = -nrm
+        d = np.array([0, 0, -1.0]) - nrm * (-nrm[2])
+        d /= np.linalg.norm(d)
+        u = np.cross(nrm, d)
+        top = P[np.argmax(P[:, 2])]
+        U = (P - top) @ u
+        S = (P - top) @ d
+        s_max = S.max()
+        uu, ss = np.meshgrid(np.arange(U.min(), U.max(), step), np.arange(-0.0, s_max - 0.28 + 1e-6, row))
+        ss = ss + (np.arange(ss.shape[1]) * 0 + 0)  # rows
+        uu = uu + (np.arange(uu.shape[0])[:, None] % 2) * step * 0.5
+        uu, ss = uu.ravel(), ss.ravel()
+        # point in polygon (2D, face coordinates)
+        poly2 = np.stack([U, S], axis=1)
+        inside = np.zeros(len(uu), bool)
+        j = len(poly2) - 1
+        for i in range(len(poly2)):
+            xi, yi = poly2[i]
+            xj, yj = poly2[j]
+            cond = ((yi > ss) != (yj > ss)) & (uu < (xj - xi) * (ss - yi) / (yj - yi + 1e-12) + xi)
+            inside ^= cond
+            j = i
+        uu, ss = uu[inside], ss[inside]
+        # roots sit one row length above the butt line so the eave course overhangs
+        Pts = top + np.outer(uu, u) + np.outer(ss, d)
+        pos.append(Pts + nrm * 0.03)
+        rot.append(_tuft_frame(np.tile(d, (len(Pts), 1)), rng, len(Pts)))
+    pos = np.concatenate(pos)
+    rot = np.concatenate(rot)
+    scl = np.stack([rng.uniform(0.85, 1.15, len(pos)), rng.uniform(0.9, 1.3, len(pos)), np.ones(len(pos))], axis=1)
+    return pos, rot, scl, rng.integers(0, 6, len(pos))
+
+
+def hip_geometry(corners, z_eave, height, overhang=0.5):
     c = np.mean(corners, axis=0)
     P = np.asarray(corners, float)
     # axis along the long side
@@ -615,11 +711,18 @@ def roof_hip(name, corners, z_eave, height, mat, overhang=0.5):
             faces.append([i, j, a])
         else:
             faces.append([i, j, b, a])
+    return verts, faces
+
+
+
+def roof_hip(name, corners, z_eave, height, mat, overhang=0.5):
+    verts, faces = hip_geometry(corners, z_eave, height, overhang)
     return new_mesh_object(name, verts, faces, mats=[mat], smooth=False)
 
 
-def build_castro(z_of, mats, stone_coll):
+def build_castro(z_of, mats, stone_coll, thatch_coll=None):
     pos, rot, scl, var = [], [], [], []
+    th = [[], [], [], []]
 
     def add(data):
         for lst, d in zip((pos, rot, scl, var), data):
@@ -640,8 +743,10 @@ def build_castro(z_of, mats, stone_coll):
         dd = np.linalg.norm(q - [gx, gy])
         if dd < best:
             best, gate_s = dd, cum[i] + t * seglen[i]
-    add(stones_along(ring, True, 2.2, 1.7, z_of, gap_at=gate_s, gap_w=3.0))
-    wall_core("enclosure_core", ring, True, 2.1, 1.7, z_of, mats["earth"], gap_at=gate_s, gap_w=3.0)
+    # Stone wall on the parapet: only in popular sources [SIN VERIFICAR]; height and thickness
+    # have no published analogue (reconstruction).
+    add(stones_along(ring, True, 1.7, 1.4, z_of, gap_at=gate_s, gap_w=3.0))
+    wall_core("enclosure_core", ring, True, 1.6, 1.4, z_of, mats["earth"], gap_at=gate_s, gap_w=3.0)
     print("enclosure perimeter m", round(cum[-1], 1))
 
     houses = []
@@ -651,7 +756,7 @@ def build_castro(z_of, mats, stone_coll):
         # Door facing roughly SE (towards the open area); gap of 0.9 m
         circ = circle_path(cx, cy, rx - 0.25, ry - 0.25, rdeg, n=72)
         L = np.linalg.norm(np.diff(np.vstack([circ, circ[:1]]), axis=0), axis=1).sum()
-        door_s = L * (300.0 / 360.0)  # angle ~ -60 deg from east
+        door_s = L * (planta.DOORS.get(k, 300.0) / 360.0)  # default ~ -60 deg from east (SE)
         zg = float(np.min([z_of(*p) for p in circ]))
 
         def zf(x, y, zg=zg):
@@ -659,6 +764,8 @@ def build_castro(z_of, mats, stone_coll):
         add(stones_along(circ, True, 1.9, 0.55, zf, gap_at=door_s, gap_w=0.95))
         wall_core(f"house_core_{k}", circ, True, 1.9, 0.55, zf, mats["earth"], gap_at=door_s, gap_w=0.95)
         roof_cone(f"roof_{k}", cx, cy, rx, ry, rdeg, zg + 1.95, max(dx, dy) * 0.72, mats["thatch"])
+        for lst, d in zip(th, thatch_cone(cx, cy, rx, ry, rdeg, zg + 1.95, max(dx, dy) * 0.72, 500 + k)):
+            lst.append(d)
         houses.append((cx, cy, rx, ry, zg))
     # Atrium of the big south house
     at = planta.ATRIUM
@@ -674,6 +781,9 @@ def build_castro(z_of, mats, stone_coll):
     add(stones_along(rect, True, 1.9, 0.6, lambda x, y: zr, gap_at=perim * 0.62, gap_w=1.0))
     wall_core("rect_core", rect, True, 1.9, 0.6, lambda x, y: zr, mats["earth"], gap_at=perim * 0.62, gap_w=1.0)
     roof_hip("roof_rect", rect, zr + 1.95, 2.6, mats["thatch"])
+    hv, hf = hip_geometry(rect, zr + 1.95, 2.6)
+    for lst, d in zip(th, thatch_planes([[hv[i] for i in f] for f in hf], 600)):
+        lst.append(d)
     room = np.array([geo.ortho_px_to_local(*p) for p in planta.RECT_ROOM])
     zrm = float(np.min([z_of(*p) for p in room]))
     add(stones_along(room, True, 1.0, 0.5, lambda x, y: zrm))
@@ -682,6 +792,9 @@ def build_castro(z_of, mats, stone_coll):
         zl = float(np.min([z_of(*p) for p in pl]))
         add(stones_along(pl, False, 1.0, 0.5, lambda x, y, zl=zl: zl))
     point_cloud("stones", pos, rot, scl, var, stone_coll)
+    if thatch_coll is not None:
+        point_cloud("thatch", *[np.concatenate(x) for x in th], thatch_coll)
+        print("thatch tufts", sum(len(x) for x in th[0]))
     print("stones", len(pos))
     return houses, ring
 
@@ -733,9 +846,21 @@ def scatter_vegetation(tiers, houses, ring, colls):
     _, inside = poly_dist(xs, ys, ring)
     dring, _ = poly_dist(xs, ys, ring)
     ok = (RNG.uniform(size=len(xs)) < dens) & (field < 0.5) & (trod < 0.2) & (~inside) & (dring > 45)
+    if _CLEAR is not None:
+        ok &= np.hypot(xs - _CLEAR[0], ys - _CLEAR[1]) > _CLEAR[2]
     n = ok.sum()
     kinds = RNG.uniform(size=n)
-    variant = np.where(kinds < 0.72, RNG.integers(0, 4, n), np.where(kinds < 0.88, 4 + RNG.integers(0, 2, n), 6))
+    # Valley bottoms (topographic position below the surroundings) count as "by the water".
+    tx, ty, tz = xs[ok], ys[ok], zs[ok]
+    ring_mean = np.zeros(n)
+    for ang in np.linspace(0, 2 * math.pi, 8, endpoint=False):
+        ring_mean += terrain_height(_GRIDS[0], _GRIDS[1], tx + 60 * math.cos(ang), ty + 60 * math.sin(ang))
+    tpi = tz - ring_mean / 8
+    wet = tpi < -3.0
+    dry_v = np.where(kinds < 0.78, RNG.integers(0, 4, n), 4 + RNG.integers(0, 2, n))
+    wet_v = np.where(kinds < 0.5, 6, np.where(kinds < 0.75, 7, RNG.integers(0, 4, n)))
+    variant = np.where(wet, wet_v, dry_v)
+    print("trees by water", int(wet.sum()))
     sc = RNG.uniform(0.75, 1.15, n)
     point_cloud("trees", np.stack([xs[ok], ys[ok], zs[ok] - 0.2], 1),
                 np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1),
@@ -763,6 +888,8 @@ def scatter_vegetation(tiers, houses, ring, colls):
     dring, _ = poly_dist(xs, ys, ring)
     dens = np.where(dring < 25, dens * 0.15, dens)
     ok = (RNG.uniform(size=len(xs)) < dens) & (field < 0.5) & (trod < 0.2) & (~inside) & (tf < 2) & (dring > 4)
+    if _CLEAR is not None:
+        ok &= np.hypot(xs - _CLEAR[0], ys - _CLEAR[1]) > _CLEAR[2]
     n = ok.sum()
     variant = RNG.integers(0, 6, n)
     sc = RNG.uniform(0.7, 1.3, n)
@@ -990,11 +1117,16 @@ def main():
     sc.render.filepath = args.out
 
     near, far = geo.load_grids(args.lidar)
+    global _GRIDS, _CLEAR
+    _GRIDS = (near, far)
+    if args.view == "valley":
+        _CLEAR = (-420.0, 260.0, 90.0)
     mats = {"ground": mat_ground(), "granite": mat_granite(), "thatch": mat_thatch(),
             "earth": mat_simple("earth", (0.09, 0.075, 0.06), 1.0),
             "bark": mat_simple("bark", (0.20, 0.18, 0.15), 0.9),
             "leaf": mat_vertex_color("leaf", 0.6, 0.0),
             "grass": mat_vertex_color("grassblade", 0.6, 0.0),
+            "straw": mat_vertex_color("straw", 0.85, 0.0),
             "skin": mat_simple("skin", (0.50, 0.34, 0.25), 0.6),
             "cloth": mat_vertex_color("cloth", 0.9),
             "hair": mat_simple("hair", (0.08, 0.06, 0.04), 0.7),
@@ -1018,13 +1150,17 @@ def main():
         v, f = assets.stone(seed)
         return v, f, np.zeros(len(f), int), np.ones((len(v), 3))
     stone_coll = variant_collection("stone", [lambda k=k: stone_b(100 + k) for k in range(10)], [mats["granite"]])
-    houses, ring = build_castro(z_of, mats, stone_coll)
+    thatch_coll = variant_collection("thatch", [lambda s=s: assets.thatch_tuft(s) for s in range(700, 706)], [mats["straw"]])
+    houses, ring = build_castro(z_of, mats, stone_coll, thatch_coll)
 
     def tree_b(seed, kind):
         return lambda: assets.tree(seed, kind)
     colls = {
+        # Woody taxa of the charcoal record of Castrolandín (Martín Seijo 2008, by abstract): oak
+        # dominant, hazel, alder and ash; no birch. Alder and ash only by the water.
         "trees": variant_collection("tree", [tree_b(1, "oak"), tree_b(2, "oak"), tree_b(3, "oak"), tree_b(4, "oak"),
-                                             tree_b(5, "birch"), tree_b(6, "birch"), tree_b(7, "alder")],
+                                             tree_b(5, "hazel"), tree_b(6, "hazel"), tree_b(7, "alder"),
+                                             tree_b(8, "ash")],
                                     [mats["bark"], mats["leaf"]]),
         "shrubs": variant_collection("shrub", [lambda s=s, k=k: assets.shrub(s, k) for s, k in
                                                ((11, "gorse"), (12, "gorse"), (13, "heather"), (14, "heather"),
