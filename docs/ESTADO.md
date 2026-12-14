@@ -35,6 +35,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 ## Siguientes objetivos (en orden)
 
 0. **Calidad visual (petición del director, 14-12), en marcha:** hecho el primer paso (renders con datos reales y crónica en vídeo). Siguiente: personas y vacas con más detalle, piedra según la roca real (hoja MAGNA 152), MDT02 o nube LiDAR del CNIG para el parapeto, y un vídeo con cámara en movimiento. Los gráficos del juego siguen dependiendo de Unreal en el PC (H0.6, ronda 7).
+0 bis. **Nombres repetidos en el mismo castro:** en la crónica (semilla 42) nacen tres Albura en un año en un castro de 30 personas. `NamingSystem` solo evita el nombre de un hermano vivo; falta evitar, de forma blanda, los nombres de vivos del mismo asentamiento y de los nacidos hace pocos años (cambia las huellas de oro a propósito). Para distinguir homónimos, plantear al director el uso del nombre del padre como en la epigrafía (diseño).
 1. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
 2. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
 3. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
