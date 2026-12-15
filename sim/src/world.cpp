@@ -27,7 +27,8 @@ void World::step_days(std::int64_t days) {
 }
 
 void World::apply_due_orders() {
-    for (const OrderId id : orders_.take_due(days_elapsed_)) {
+    for (OrderId id = orders_.take_next_due(days_elapsed_); id != kNoOrder;
+         id = orders_.take_next_due(days_elapsed_)) {
         // A copy: a system may submit orders (for later days) while applying it.
         const Order order = *orders_.find(id);
         OrderResult result;
@@ -53,6 +54,10 @@ void World::apply_due_orders() {
 }
 
 OrderId World::submit_order(const OrderRequest& request) { return orders_.submit(request, days_elapsed_); }
+
+OrderId World::submit_test_order(const OrderRequest& request) {
+    return orders_.submit(request, days_elapsed_, true);
+}
 
 bool World::cancel_order(OrderId id) {
     const Order* order = orders_.find(id);

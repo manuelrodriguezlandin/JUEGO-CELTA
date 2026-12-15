@@ -156,7 +156,10 @@ uint32_t galsim_world_person_home(const galsim_world* world, uint32_t id);
  * Each order's outcome is also in the event log (kinds 6 applied, 7 rejected,
  * 8 cancelled; subject = order id). galsim_world_cancel_order withdraws a
  * pending order: 1 on success, 0 otherwise. galsim_world_order returns 1 and
- * fills `out` for ids 1..count; otherwise returns 0 and leaves `out` untouched. */
+ * fills `out` for ids 1..count; otherwise returns 0 and leaves `out` untouched.
+ * Order ids belong to the game: after galsim_world_load they are those of the
+ * loaded save, so a front-end must forget any ids it kept from before. Kinds
+ * reserved for the automated tests (0xFFFF0000 and above) are refused. */
 uint32_t galsim_world_submit_order(galsim_world* world, const galsim_order* order);
 int galsim_world_cancel_order(galsim_world* world, uint32_t id);
 uint32_t galsim_world_order_count(const galsim_world* world);

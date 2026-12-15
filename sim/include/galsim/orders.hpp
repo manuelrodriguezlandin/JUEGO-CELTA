@@ -19,6 +19,10 @@
 //
 // A world in which no order was ever submitted hashes and runs exactly as
 // before the queue existed.
+//
+// While an order is being applied, a system may submit orders (for later days)
+// or cancel any order still pending, including a later one of the same day;
+// the order being applied can no longer be cancelled.
 
 #include <array>
 #include <cstddef>
@@ -51,6 +55,8 @@ inline constexpr std::uint32_t kMarker = 1;
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
+// Test kinds; World::submit_order refuses them (tests use submit_test_order).
+constexpr bool is_test(std::uint32_t kind) noexcept { return kind >= kTestFirst; }
 }  // namespace order_kind
 
 // Why an order was rejected on its day (high half of a kOrderRejected value).
@@ -103,14 +109,17 @@ struct OrderResult {
 class OrderQueue {
 public:
     // Adds an order for request.day, which must be after `today` (today's
-    // orders were applied when the day began) and of a kind other than kNone.
-    // Returns its id, or kNoOrder if refused.
-    OrderId submit(const OrderRequest& request, std::int64_t today);
+    // orders were applied when the day began) and of a kind other than kNone
+    // (nor a test kind, unless allow_test_kinds). Returns its id, or kNoOrder
+    // if refused.
+    OrderId submit(const OrderRequest& request, std::int64_t today, bool allow_test_kinds = false);
     // Cancels a pending order. Returns false for unknown or resolved orders.
     bool cancel(OrderId id);
-    // Removes and returns the pending orders due on or before `day`, in
-    // application order (day, then id).
-    std::vector<OrderId> take_due(std::int64_t day);
+    // Removes and returns the next pending order due on or before `day`, in
+    // application order (day, then id); kNoOrder if none. One at a time, so
+    // that a system applying an order can still cancel a later one of the
+    // same day.
+    OrderId take_next_due(std::int64_t day);
     // Marks a taken order as applied or rejected.
     void resolve(OrderId id, OrderStatus status, std::uint32_t reason);
 

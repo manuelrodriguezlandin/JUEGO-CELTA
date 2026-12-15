@@ -115,6 +115,9 @@ public:
     // request.day, which must be after today; returns its id or kNoOrder. Due
     // orders are applied at the start of their day, before the systems run.
     OrderId submit_order(const OrderRequest& request);
+    // As submit_order, but also accepts the kinds reserved for the automated
+    // tests (order_kind::kTestFirst..kTestLast). Only for tests.
+    OrderId submit_test_order(const OrderRequest& request);
     // Cancels a pending order today; records event_kind::kOrderCancelled.
     bool cancel_order(OrderId id);
     const OrderQueue& orders() const noexcept { return orders_; }

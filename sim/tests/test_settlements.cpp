@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -161,9 +163,9 @@ TEST_CASE("World: settlements and homes survive save and load; bad homes are rej
     target.step_days(3 * kYear);
     CHECK(target.state_hash() == pair.world.state_hash());
 
-    // A person whose home is beyond the registered settlements is rejected. In
-    // a world without systems the save ends with the last person's home (u32),
-    // the order count (u32 = 0) and the system count (u32 = 0).
+    // A person whose home is beyond the registered settlements is rejected.
+    // The founder's record is found by its contents (sex, birth day, death
+    // day, mother, father), and the home follows it.
     World one(WorldConfig{31, from_bce(300)});
     const SettlementId only = one.add_settlement("Alto do Castro", -10 * kYear);
     REQUIRE(one.add_founder(-30 * kYear, Sex::Male, kNobody, kNobody, only) != kNobody);
@@ -171,8 +173,20 @@ TEST_CASE("World: settlements and homes survive save and load; bad homes are rej
     World victim(WorldConfig{1, from_bce(300)});
     REQUIRE(victim.load(bytes));
     CHECK(victim.people().find(1)->home == only);
-    REQUIRE(bytes[bytes.size() - 12] == std::byte{1});
-    bytes[bytes.size() - 12] = std::byte{2};  // home 2 does not exist
+    std::vector<std::byte> record;
+    const auto put = [&](std::uint64_t value, int width) {
+        for (int i = 0; i < width; ++i) record.push_back(static_cast<std::byte>((value >> (8 * i)) & 0xFFU));
+    };
+    put(static_cast<std::uint64_t>(Sex::Male), 1);
+    put(static_cast<std::uint64_t>(-30 * kYear), 8);
+    put(static_cast<std::uint64_t>(victim.people().find(1)->death_day), 8);
+    put(kNobody, 4);
+    put(kNobody, 4);
+    const auto found = std::search(bytes.begin(), bytes.end(), record.begin(), record.end());
+    REQUIRE(found != bytes.end());
+    const auto home = static_cast<std::size_t>(found - bytes.begin()) + record.size();
+    REQUIRE(bytes[home] == std::byte{1});
+    bytes[home] = std::byte{2};  // home 2 does not exist
     const std::uint64_t before = victim.state_hash();
     CHECK_FALSE(victim.load(bytes));
     CHECK(victim.state_hash() == before);

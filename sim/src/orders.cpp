@@ -1,6 +1,7 @@
 #include "galsim/orders.hpp"
 
 #include <algorithm>
+#include <initializer_list>
 #include <limits>
 #include <optional>
 #include <string>
@@ -19,8 +20,8 @@ bool comes_before(const Order& a, const Order& b) noexcept {
 
 }  // namespace
 
-OrderId OrderQueue::submit(const OrderRequest& request, std::int64_t today) {
-    if (request.kind == order_kind::kNone || request.day <= today || today < 0 ||
+OrderId OrderQueue::submit(const OrderRequest& request, std::int64_t today, bool allow_test_kinds) {
+    if (request.kind == order_kind::kNone || (!allow_test_kinds && order_kind::is_test(request.kind)) || request.day <= today || today < 0 ||
         orders_.size() >= std::numeric_limits<OrderId>::max() - 1U) {
         return kNoOrder;
     }
@@ -47,12 +48,11 @@ bool OrderQueue::cancel(OrderId id) {
     return true;
 }
 
-std::vector<OrderId> OrderQueue::take_due(std::int64_t day) {
-    const auto end = std::find_if(pending_.begin(), pending_.end(),
-                                  [&](OrderId id) { return orders_[id - 1].day > day; });
-    std::vector<OrderId> due(pending_.begin(), end);
-    pending_.erase(pending_.begin(), end);
-    return due;
+OrderId OrderQueue::take_next_due(std::int64_t day) {
+    if (pending_.empty() || orders_[pending_.front() - 1].day > day) return kNoOrder;
+    const OrderId id = pending_.front();
+    pending_.erase(pending_.begin());
+    return id;
 }
 
 void OrderQueue::resolve(OrderId id, OrderStatus status, std::uint32_t reason) {
@@ -146,8 +146,24 @@ bool OrderQueue::load(Reader& in, std::int64_t today) {
 
 namespace {
 
+// False (and the offending key in `error`) if `object` has a key not in `allowed`:
+// a misspelt key must not be ignored silently.
+bool only_keys(const json::Value& object, std::initializer_list<std::string_view> allowed, std::string& error) {
+    for (const json::Value::Member& member : object.members()) {
+        if (std::find(allowed.begin(), allowed.end(), member.first) == allowed.end()) {
+            error = "unknown key \"" + member.first + "\"";
+            return false;
+        }
+    }
+    return true;
+}
+
 OrderScript script_from_json(const json::Value& root) {
     OrderScript script;
+    if (!root.is_object() || !only_keys(root, {"formato", "ordenes"}, script.error)) {
+        if (script.error.empty()) script.error = "the script must be an object";
+        return script;
+    }
     const json::Value* format = root.find("formato");
     if (format == nullptr || format->as_int() != std::optional<std::int64_t>(1)) {
         script.error = "\"formato\" must be 1";
@@ -164,19 +180,25 @@ OrderScript script_from_json(const json::Value& root) {
         const std::string where = "order " + std::to_string(i) + ": ";
         const json::Value* day = item.find("dia");
         const json::Value* kind = item.find("tipo");
-        const std::optional<std::int64_t> day_value = day != nullptr ? day->as_int() : std::nullopt;
-        const std::optional<std::int64_t> kind_value = kind != nullptr ? kind->as_int() : std::nullopt;
-        if (!day_value || *day_value < 1 || *day_value > kMaxDay) {
+        if (!item.is_object() || !only_keys(item, {"dia", "tipo", "sujeto", "parametros"}, script.error)) {
+            script.error = where + (script.error.empty() ? std::string("must be an object") : script.error);
+            return script;
+        }
+        // 0 is invalid for both, so a missing or non-integer value reads as 0.
+        // (No std::optional through a ternary: GCC -O3 warns maybe-uninitialized.)
+        const std::int64_t day_value = day != nullptr ? day->as_int().value_or(0) : 0;
+        const std::int64_t kind_value = kind != nullptr ? kind->as_int().value_or(0) : 0;
+        if (day_value < 1 || day_value > kMaxDay) {
             script.error = where + "\"dia\" must be an integer from 1";
             return script;
         }
-        if (!kind_value || *kind_value <= 0 || *kind_value > std::numeric_limits<std::uint32_t>::max()) {
+        if (kind_value <= 0 || kind_value > std::int64_t{std::numeric_limits<std::uint32_t>::max()}) {
             script.error = where + "\"tipo\" must be a positive 32-bit integer";
             return script;
         }
         OrderRequest request;
-        request.day = *day_value;
-        request.kind = static_cast<std::uint32_t>(*kind_value);
+        request.day = day_value;
+        request.kind = static_cast<std::uint32_t>(kind_value);
         if (const json::Value* target = item.find("sujeto")) {
             const std::optional<std::int64_t> value = target->as_int();
             if (!value || *value < 0 || *value > std::numeric_limits<std::uint32_t>::max()) {

@@ -28,6 +28,7 @@ namespace {
 constexpr std::uint32_t kAdd = order_kind::kTestFirst;         // applied: adds params[0]
 constexpr std::uint32_t kRefuse = order_kind::kTestFirst + 1;  // rejected: invalid params
 constexpr std::uint32_t kShrug = order_kind::kTestFirst + 2;   // rejected without a reason
+constexpr std::uint32_t kCancel = order_kind::kTestFirst + 3;  // cancels order params[0]
 
 // Handles the test kinds; remembers on which of its own days each order came.
 class OrderTakerSystem final : public System {
@@ -44,6 +45,11 @@ public:
         }
         if (order.kind == kRefuse) return OrderResult::rejected(order_reason::kInvalidParams);
         if (order.kind == kShrug) return OrderResult::rejected(order_reason::kNone);
+        if (order.kind == kCancel) {
+            return world.cancel_order(static_cast<OrderId>(order.params[0]))
+                       ? OrderResult::applied()
+                       : OrderResult::rejected(order_reason::kNotPossible);
+        }
         return OrderResult::not_mine();
     }
     std::uint64_t state_hash() const noexcept override {
@@ -142,12 +148,39 @@ TEST_CASE("Orders are refused at submission when they cannot be applied") {
     CHECK(world.orders().find(2)->submitted_day == 10);
 }
 
+TEST_CASE("Test kinds only come through the tests' own door") {
+    World world = testing::make_test_world(11);
+    CHECK(world.submit_order(request(5, kAdd)) == kNoOrder);
+    CHECK(world.submit_order(request(5, order_kind::kTestLast)) == kNoOrder);
+    CHECK(world.submit_test_order(request(5, kAdd)) == 1);
+    CHECK(world.submit_order(request(5, order_kind::kTestFirst - 1)) == 2);  // an ordinary kind
+}
+
+TEST_CASE("A system applying an order can cancel a later one of the same day") {
+    World world = testing::make_test_world(12);
+    auto* taker = static_cast<OrderTakerSystem*>(world.add_system(std::make_unique<OrderTakerSystem>()));
+    const OrderId canceller = world.submit_test_order(request(3, kCancel, 3));
+    const OrderId self = world.submit_test_order(request(3, kCancel, 2));  // itself: already taken
+    const OrderId victim = world.submit_test_order(request(3, kAdd, 50));
+    world.step_days(3);
+    CHECK(taker->total() == 0);
+    CHECK(world.orders().find(canceller)->status == OrderStatus::kApplied);
+    CHECK(world.orders().find(victim)->status == OrderStatus::kCancelled);
+    CHECK(world.orders().find(self)->status == OrderStatus::kRejected);
+    const std::vector<Event> log = order_events(world);
+    REQUIRE(log.size() == 3);
+    CHECK(log[0].kind == event_kind::kOrderCancelled);  // recorded while order 1 was applied
+    CHECK(log[0].subject == victim);
+    CHECK(log[1].kind == event_kind::kOrderApplied);
+    CHECK(log[2].kind == event_kind::kOrderRejected);
+}
+
 TEST_CASE("Orders are applied at the start of their day, in (day, id) order, before the systems") {
     World world = testing::make_test_world(2);
     auto* taker = static_cast<OrderTakerSystem*>(world.add_system(std::make_unique<OrderTakerSystem>()));
-    const OrderId late = world.submit_order(request(9, kAdd, 100));
-    const OrderId early = world.submit_order(request(4, kAdd, 10));
-    const OrderId same_day = world.submit_order(request(4, kAdd, 1));
+    const OrderId late = world.submit_test_order(request(9, kAdd, 100));
+    const OrderId early = world.submit_test_order(request(4, kAdd, 10));
+    const OrderId same_day = world.submit_test_order(request(4, kAdd, 1));
     const OrderId marker = world.submit_order(request(6, order_kind::kMarker, 5, 33));
 
     world.step_days(5);
@@ -178,9 +211,9 @@ TEST_CASE("Orders are applied at the start of their day, in (day, id) order, bef
 TEST_CASE("Rejected orders say why") {
     World world = testing::make_test_world(3);
     world.add_system(std::make_unique<OrderTakerSystem>());
-    const OrderId refused = world.submit_order(request(2, kRefuse, 0, 7));
-    const OrderId shrugged = world.submit_order(request(2, kShrug));
-    const OrderId unknown = world.submit_order(request(2, order_kind::kTestFirst + 99));
+    const OrderId refused = world.submit_test_order(request(2, kRefuse, 0, 7));
+    const OrderId shrugged = world.submit_test_order(request(2, kShrug));
+    const OrderId unknown = world.submit_test_order(request(2, order_kind::kTestFirst + 99));
     world.step_days(2);
     const auto reason = [&](OrderId id) {
         const Order* o = world.orders().find(id);
@@ -205,9 +238,9 @@ TEST_CASE("Only the first system that claims an order sees it") {
     World world = testing::make_test_world(4);
     auto* taker = static_cast<OrderTakerSystem*>(world.add_system(std::make_unique<OrderTakerSystem>()));
     auto* greedy = static_cast<GreedySystem*>(world.add_system(std::make_unique<GreedySystem>()));
-    world.submit_order(request(1, kAdd, 5));
-    world.submit_order(request(1, kRefuse));
-    world.submit_order(request(1, order_kind::kTestFirst + 50));
+    world.submit_test_order(request(1, kAdd, 5));
+    world.submit_test_order(request(1, kRefuse));
+    world.submit_test_order(request(1, order_kind::kTestFirst + 50));
     world.submit_order(request(1, order_kind::kMarker));  // the world's own: no system sees it
     world.step_days(1);
     CHECK(taker->total() == 5);
@@ -218,8 +251,8 @@ TEST_CASE("Only the first system that claims an order sees it") {
 TEST_CASE("Pending orders can be cancelled, once") {
     World world = testing::make_test_world(5);
     auto* taker = static_cast<OrderTakerSystem*>(world.add_system(std::make_unique<OrderTakerSystem>()));
-    const OrderId kept = world.submit_order(request(8, kAdd, 1));
-    const OrderId dropped = world.submit_order(request(8, kAdd, 1000, 4));
+    const OrderId kept = world.submit_test_order(request(8, kAdd, 1));
+    const OrderId dropped = world.submit_test_order(request(8, kAdd, 1000, 4));
     world.step_days(3);
     CHECK(world.cancel_order(dropped));
     CHECK_FALSE(world.cancel_order(dropped));
@@ -239,9 +272,9 @@ TEST_CASE("Same seed and same orders give the same game; other orders do not") {
     const auto play = [](std::int64_t amount, bool cancel) {
         World world = testing::make_test_world(6);
         world.add_system(std::make_unique<OrderTakerSystem>());
-        world.submit_order(request(30, kAdd, amount));
+        world.submit_test_order(request(30, kAdd, amount));
         world.step_days(10);
-        const OrderId id = world.submit_order(request(40, kAdd, 2));
+        const OrderId id = world.submit_test_order(request(40, kAdd, 2));
         world.submit_order(request(40, order_kind::kMarker));
         if (cancel) world.cancel_order(id);
         world.step_days(100);
@@ -281,11 +314,11 @@ TEST_CASE("Marker orders leave the castro's people and life events untouched") {
 TEST_CASE("Save, load and continue with pending orders is identical") {
     World original = testing::make_test_world(8);
     original.add_system(std::make_unique<OrderTakerSystem>());
-    original.submit_order(request(5, kAdd, 7));
-    original.submit_order(request(300, kAdd, 11));
-    original.submit_order(request(200, kRefuse));
+    original.submit_test_order(request(5, kAdd, 7));
+    original.submit_test_order(request(300, kAdd, 11));
+    original.submit_test_order(request(200, kRefuse));
     original.submit_order(request(250, order_kind::kMarker));
-    const OrderId cancelled = original.submit_order(request(260, kAdd, 1000));
+    const OrderId cancelled = original.submit_test_order(request(260, kAdd, 1000));
     original.step_days(100);
     original.cancel_order(cancelled);
     const std::vector<std::byte> save = original.save();
@@ -307,7 +340,7 @@ TEST_CASE("A castro saved with pending orders continues identically") {
     World original = castro(32, 60);
     original.step_days(kDaysPerYear);
     original.submit_order(request(kDaysPerYear + 10, order_kind::kMarker, 1, 1));
-    original.submit_order(request(3 * kDaysPerYear, order_kind::kTestFirst + 7));  // no system takes it
+    original.submit_test_order(request(3 * kDaysPerYear, order_kind::kTestFirst + 7));  // no system takes it
     const std::vector<std::byte> save = original.save();
     World resumed = castro(1, 0);
     REQUIRE(resumed.load(save));
@@ -365,6 +398,11 @@ TEST_CASE("Order scripts are read strictly") {
              R"({"formato": 1, "ordenes": [{"dia": 1, "tipo": 1, "parametros": [1, 2, 3, 4, 5]}]})",
              R"({"formato": 1, "ordenes": [{"dia": 1, "tipo": 1, "parametros": [0.5]}]})",
              R"({"formato": 1, "ordenes": [{"dia": 1, "tipo": 1)",
+             R"({"formato": 1, "ordenes": [{"dia": 1, "tipo": 1, "parametro": [5]}]})",  // misspelt key
+             R"({"formato": 1, "ordenes": [{"dia": 1, "tipo": 1, "objetivo": 2}]})",
+             R"({"formato": 1, "ordenes": [], "extra": true})",
+             R"({"formato": 1, "ordenes": [1]})",
+             R"([{"formato": 1, "ordenes": []}])",
          }) {
         INFO(bad);
         CHECK_FALSE(parse_order_script(bad));

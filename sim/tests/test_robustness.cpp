@@ -250,7 +250,7 @@ TEST_CASE("Corrupt order queues in a save are rejected or still run") {
         request.kind = i % 3 == 0 ? order_kind::kTestFirst + 1 : order_kind::kMarker;  // rejected / applied
         request.target = static_cast<std::uint32_t>(i);
         request.params[0] = static_cast<std::int64_t>(i);
-        REQUIRE(original.submit_order(request) != kNoOrder);
+        REQUIRE(original.submit_test_order(request) != kNoOrder);
     }
     REQUIRE(original.cancel_order(kOrders));
     original.step_days(200);  // some applied or rejected, some still pending
