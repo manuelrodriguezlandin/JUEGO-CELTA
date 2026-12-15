@@ -19,10 +19,49 @@ System* World::add_system(std::unique_ptr<System> system) {
 void World::step_days(std::int64_t days) {
     for (std::int64_t i = 0; i < days; ++i) {
         ++days_elapsed_;
+        if (orders_.pending_count() > 0) apply_due_orders();
         for (auto& system : systems_) {
             system->on_day(*this);
         }
     }
+}
+
+void World::apply_due_orders() {
+    for (const OrderId id : orders_.take_due(days_elapsed_)) {
+        // A copy: a system may submit orders (for later days) while applying it.
+        const Order order = *orders_.find(id);
+        OrderResult result;
+        if (order.kind == order_kind::kMarker) {
+            result = OrderResult::applied();
+        } else {
+            for (auto& system : systems_) {
+                result = system->on_order(*this, order);
+                if (result.handling != OrderResult::Handling::kNotMine) break;
+            }
+        }
+        if (result.handling == OrderResult::Handling::kApplied) {
+            orders_.resolve(id, OrderStatus::kApplied, order_reason::kNone);
+            record_event(event_kind::kOrderApplied, id, order.target, order.kind);
+        } else {
+            const std::uint32_t reason = result.handling == OrderResult::Handling::kNotMine ? order_reason::kUnknownKind
+                                         : result.reason == order_reason::kNone            ? order_reason::kNotPossible
+                                                                                           : result.reason;
+            orders_.resolve(id, OrderStatus::kRejected, reason);
+            record_event(event_kind::kOrderRejected, id, order.target, event_kind::order_value(order.kind, reason));
+        }
+    }
+}
+
+OrderId World::submit_order(const OrderRequest& request) { return orders_.submit(request, days_elapsed_); }
+
+bool World::cancel_order(OrderId id) {
+    const Order* order = orders_.find(id);
+    if (order == nullptr) return false;
+    const std::uint32_t target = order->target;
+    const std::uint32_t kind = order->kind;
+    if (!orders_.cancel(id)) return false;
+    record_event(event_kind::kOrderCancelled, id, target, kind);
+    return true;
 }
 
 void World::record_event(std::uint32_t kind, std::uint32_t subject, std::uint32_t object,
@@ -80,6 +119,9 @@ std::uint64_t World::state_hash() const noexcept {
     h = hash_mix(h, events_.hash());
     h = hash_mix(h, settlements_.hash());
     h = hash_mix(h, people_.hash());
+    // Only worlds that ever received an order mix the queue in, so games
+    // without orders keep their hashes (and the golden tests) unchanged.
+    if (!orders_.empty()) h = hash_mix(h, orders_.hash());
     for (const auto& system : systems_) {
         h = hash_mix(h, system->state_hash());
     }
@@ -96,6 +138,7 @@ std::vector<std::byte> World::save() const {
     events_.save(out);
     settlements_.save(out);
     people_.save(out);
+    orders_.save(out);
     out.u32(static_cast<std::uint32_t>(systems_.size()));
     for (const auto& system : systems_) {
         Writer blob;
@@ -119,7 +162,11 @@ bool World::load(std::span<const std::byte> data) {
 
 bool World::load_unchecked(std::span<const std::byte> data) {
     Reader in(data);
-    if (in.u32() != kSaveMagic || in.u32() != kSaveFormatVersion) {
+    if (in.u32() != kSaveMagic) {
+        return false;
+    }
+    const std::uint32_t version = in.u32();
+    if (version < kOldestSaveFormatVersion || version > kSaveFormatVersion) {
         return false;
     }
     WorldConfig config;
@@ -151,6 +198,10 @@ bool World::load_unchecked(std::span<const std::byte> data) {
             return false;
         }
     }
+    OrderQueue orders;
+    if (version >= 6 && !orders.load(in, days)) {
+        return false;
+    }
     const std::uint32_t count = in.u32();
     if (!in.ok() || count != systems_.size()) {
         return false;
@@ -174,6 +225,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     events_ = std::move(events);
     settlements_ = std::move(settlements);
     people_ = std::move(people);
+    orders_ = std::move(orders);
     for (std::size_t i = 0; i < systems_.size(); ++i) {
         Reader blob(blobs[i]);
         if (!systems_[i]->load(blob) || !blob.ok() || !blob.at_end()) {

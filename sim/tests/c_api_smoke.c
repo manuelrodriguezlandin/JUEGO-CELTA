@@ -24,6 +24,10 @@ _Static_assert(offsetof(galsim_event, kind) == 16, "galsim_event layout changed"
 _Static_assert(sizeof(galsim_person) == 32, "galsim_person layout changed");
 _Static_assert(offsetof(galsim_person, id) == 16, "galsim_person layout changed");
 _Static_assert(offsetof(galsim_person, sex) == 28, "galsim_person layout changed");
+_Static_assert(sizeof(galsim_order) == 48, "galsim_order layout changed");
+_Static_assert(offsetof(galsim_order, kind) == 40, "galsim_order layout changed");
+_Static_assert(sizeof(galsim_order_info) == 72, "galsim_order_info layout changed");
+_Static_assert(offsetof(galsim_order_info, id) == 56, "galsim_order_info layout changed");
 
 static int failures = 0;
 
@@ -50,6 +54,10 @@ int main(void) {
     galsim_person person;
     galsim_event event;
     galsim_date date;
+    galsim_order order;
+    galsim_order_info info;
+    uint32_t marker;
+    uint32_t unknown;
 
     EXPECT(galsim_api_version() == GALSIM_API_VERSION);
 
@@ -97,6 +105,25 @@ int main(void) {
     EXPECT(galsim_world_event(world, 0, &event) == 1);
     EXPECT(galsim_world_event(world, galsim_world_event_count(world), &event) == 0);
 
+    /* Two orders still pending when the game is saved: a marker, applied on
+     * its day, and a kind no system handles, rejected on its day. */
+    memset(&order, 0, sizeof order);
+    order.day = galsim_world_days_elapsed(world);
+    order.kind = GALSIM_ORDER_KIND_MARKER;
+    EXPECT(galsim_world_submit_order(world, &order) == 0u); /* today is too late */
+    order.day += 30;
+    order.params[0] = 7;
+    marker = galsim_world_submit_order(world, &order);
+    EXPECT(marker == 1u);
+    order.kind = 999u;
+    order.day += 10;
+    unknown = galsim_world_submit_order(world, &order);
+    EXPECT(unknown == 2u);
+    EXPECT(galsim_world_order_count(world) == 2u);
+    EXPECT(galsim_world_order(world, marker, &info) == 1);
+    EXPECT(info.status == GALSIM_ORDER_PENDING);
+    EXPECT(info.order.params[0] == 7);
+
     /* Save, restore into a castro world without founders, continue in step. */
     save_size = galsim_world_save(world, NULL, 0);
     EXPECT(save_size > 0);
@@ -114,6 +141,13 @@ int main(void) {
         galsim_world_step_days(world, 5 * DAYS_PER_YEAR);
         galsim_world_step_days(resumed, 5 * DAYS_PER_YEAR);
         EXPECT(galsim_world_state_hash(resumed) == galsim_world_state_hash(world));
+        EXPECT(galsim_world_order(resumed, marker, &info) == 1);
+        EXPECT(info.status == GALSIM_ORDER_APPLIED);
+        EXPECT(galsim_world_order(resumed, unknown, &info) == 1);
+        EXPECT(info.status == GALSIM_ORDER_REJECTED);
+        EXPECT(info.reason == 1u);
+        EXPECT(galsim_world_order(resumed, 3u, &info) == 0);
+        EXPECT(galsim_world_cancel_order(resumed, marker) == 0); /* already applied */
         galsim_world_destroy(resumed);
     }
     free(save);
@@ -124,6 +158,8 @@ int main(void) {
     EXPECT(galsim_world_person_name(NULL, 1, NULL, 0) == 0);
     EXPECT(galsim_world_settlement_count(NULL) == 0u);
     EXPECT(galsim_world_person_home(NULL, 1u) == 0u);
+    EXPECT(galsim_world_submit_order(NULL, &order) == 0u);
+    EXPECT(galsim_world_order_count(NULL) == 0u);
     galsim_world_destroy(NULL);
 
     if (failures != 0) {

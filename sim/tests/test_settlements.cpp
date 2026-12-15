@@ -162,8 +162,8 @@ TEST_CASE("World: settlements and homes survive save and load; bad homes are rej
     CHECK(target.state_hash() == pair.world.state_hash());
 
     // A person whose home is beyond the registered settlements is rejected. In
-    // a world without systems the save ends with the last person's home (u32)
-    // and the system count (u32 = 0).
+    // a world without systems the save ends with the last person's home (u32),
+    // the order count (u32 = 0) and the system count (u32 = 0).
     World one(WorldConfig{31, from_bce(300)});
     const SettlementId only = one.add_settlement("Alto do Castro", -10 * kYear);
     REQUIRE(one.add_founder(-30 * kYear, Sex::Male, kNobody, kNobody, only) != kNobody);
@@ -171,8 +171,8 @@ TEST_CASE("World: settlements and homes survive save and load; bad homes are rej
     World victim(WorldConfig{1, from_bce(300)});
     REQUIRE(victim.load(bytes));
     CHECK(victim.people().find(1)->home == only);
-    REQUIRE(bytes[bytes.size() - 8] == std::byte{1});
-    bytes[bytes.size() - 8] = std::byte{2};  // home 2 does not exist
+    REQUIRE(bytes[bytes.size() - 12] == std::byte{1});
+    bytes[bytes.size() - 12] = std::byte{2};  // home 2 does not exist
     const std::uint64_t before = victim.state_hash();
     CHECK_FALSE(victim.load(bytes));
     CHECK(victim.state_hash() == before);

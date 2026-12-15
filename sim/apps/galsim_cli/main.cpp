@@ -3,6 +3,7 @@
 //   galsim --seed 42 --start-bce 500 --years 50
 //   galsim --seed 42 --start-bce 300 --years 100 --castro 150 --exportar sim.json
 //   galsim --seed 42 --start-bce 300 --years 50 --alto 70 --grupo 28 --exportar sim.json
+//   galsim --seed 42 --start-bce 300 --years 1 --alto 70 --grupo 28 --ordenes ordenes.json
 //
 // Output is in Spanish because it is read by the creative director. The JSON
 // export feeds the readable reports (tools/informe_simulacion.py).
@@ -21,6 +22,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/naming.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
@@ -41,6 +43,7 @@ void print_usage() {
         "  --historia N     años de Alto do Castro simulados antes del inicio (por defecto 30)\n"
         "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
         "  --exportar RUTA  guarda personas y sucesos en JSON para los informes\n"
+        "  --ordenes RUTA   órdenes del jugador (JSON; \"dia\" 1 = el día siguiente al inicio)\n"
         "  --help           muestra esta ayuda");
 }
 
@@ -130,6 +133,7 @@ int main(int argc, char** argv) {
     galsim::FoundingOptions founding_options;
     std::string data_dir = GALSIM_DATA_DIR;
     std::string export_path;
+    std::string orders_path;
 
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -141,6 +145,10 @@ int main(int argc, char** argv) {
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {
             data_dir = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--ordenes") == 0) {
+            orders_path = argv[++i];
             continue;
         }
         if (has_value && std::strcmp(arg, "--exportar") == 0) {
@@ -225,6 +233,21 @@ int main(int argc, char** argv) {
     }
     galsim::World& world = *holder;
     const std::string start = galsim::format_date_es(world.date());
+    if (!orders_path.empty()) {
+        const galsim::OrderScript script = galsim::load_order_script(orders_path);
+        if (!script) {
+            std::fprintf(stderr, "No se pueden leer las órdenes: %s\n", script.error.c_str());
+            return 1;
+        }
+        for (galsim::OrderRequest request : script.orders) {
+            request.day += world.days_elapsed();
+            if (world.submit_order(request) == galsim::kNoOrder) {
+                std::fprintf(stderr, "Orden no válida (día %lld, tipo %u)\n",
+                             static_cast<long long>(request.day - world.days_elapsed()), request.kind);
+                return 1;
+            }
+        }
+    }
 
     const auto t0 = std::chrono::steady_clock::now();
     world.step_days(days);
@@ -245,6 +268,12 @@ int main(int argc, char** argv) {
     std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world.state_hash()));
     std::printf("Sucesos:        %zu\n", world.events().size());
     std::printf("Personas:       %zu (vivas: %zu)\n", world.people().size(), world.people().living().size());
+    if (!world.orders().empty()) {
+        std::size_t by_status[4] = {0, 0, 0, 0};
+        for (const galsim::Order& order : world.orders().all()) ++by_status[static_cast<std::size_t>(order.status)];
+        std::printf("Órdenes:        %zu (aplicadas %zu, rechazadas %zu, anuladas %zu, pendientes %zu)\n",
+                    world.orders().size(), by_status[1], by_status[2], by_status[3], by_status[0]);
+    }
     if (!export_path.empty()) {
         if (!export_json(export_path, world, demography, naming, start_day)) {
             std::fprintf(stderr, "No se puede escribir %s\n", export_path.c_str());
