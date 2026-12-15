@@ -18,6 +18,7 @@ _Lo primero que lee cada sesión. Breve y al día._
   - **Nombres reconstruidos (0015 §1):** Camala, Cloutia, Toutona y Medama. La crónica distingue a los homónimos por el padre («Albura, la de Camalus»).
   - **Piedra del cerro:** granitoide migmatítico del Grupo de Lage, comprobado en la hoja MAGNA 152 (`castros/castrolandin.md` §1.3). Material y forma de las piedras de los renders según ella: caras partidas, hiladas desiguales y calzos. Capturas nuevas en `docs/capturas/render/`.
   - `fundacion.html` regenerado y con los textos al día (residencia 60/40 de 0012; tamaños de 0016).
+  - La tarea programada «Continuar proyecto Lethes» (cada 2 h, en esa rama) queda **desactivada** al cerrar; desde ahora trabaja el estudio. La propuesta del mapa de habilidades no llegó a escribirse: pasa a Roi (objetivo 3).
 - **15-12 · Ronda 8 respondida: «1a, 2b, 3a, 4b, 5c»** → [0020](decisiones/0020-ronda-8-rumbo-del-estudio.md):
   - primero, «Un año en Castrolandín» (objetivo 2);
   - al director solo van las preguntas de rumbo, 5 por ronda como máximo; lo de detalle se aplica como provisional en `decisiones/provisionales.md` (también en `CLAUDE.md`);
