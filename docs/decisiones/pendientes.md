@@ -24,64 +24,9 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-Cada ronda lleva 5 como máximo. Las tres primeras bloquean trabajo en curso.
+Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso; las de primera persona (10–12) se aplican con la ★ como provisional hasta que responda.
 
-### 1. Construcción libre e «influir, no decretar» (nueva, 15-12; bloquea)
-
-- **Por qué es de rumbo:** decide la forma de jugar del gestor y si el juego se parece a *Age of Empires* en lo más visible, que es construir.
-- **Qué bloquea:** las obras de la porción vertical en Unreal y la forma de las órdenes de construcción de la cola que usará Unreal (Antía).
-- **Contexto:**
-  - El director pidió construcción libre, «donde y como quiera», más allá de la planta excavada (0014 §5).
-  - También pidió que el gestor influya y no decrete (0018 §10), y que las obras comunes las acuerde la asamblea y las hagan las casas según sus adultos (0018 §5).
-  - Las dos cosas se pueden combinar de varias maneras.
-- **Opciones:**
-  - **a) ★ El jugador traza libremente qué se construye y dónde, con las reglas de materiales y trabajo de cada época; levantarlo lo deciden quienes lo hacen.**
-    - La obra común, la asamblea; la casa de una familia, esa familia.
-    - En modo persona, el jugador construye lo suyo con sus manos y con quien quiera ayudarle.
-    - A favor: es coherente con 0018 y con la planta excavada como patrón de lo que la comunidad hace sola.
-    - En contra: el castro crece más despacio de lo que el jugador dibuja.
-  - b) Construcción directa, como en *Age of Empires*: el gestor coloca la obra y la gente la hace, con coste de opinión si la comunidad no la quiere.
-    - A favor: inmediato y reconocible.
-    - En contra: choca con «no decreta».
-  - c) Solo en modo persona: el gestor propone y construye la persona que lleva el jugador.
-    - A favor: muy inmersivo.
-    - En contra: el gestor pierde su herramienta más visible.
-- **Base:** `docs/diseno/un-ano-en-castrolandin.md` §9.
-
-### 2. Cómo llama el juego a la cultura del Hierro y cómo trata el debate «celta» (bloquea)
-
-- **Por qué es de rumbo:** es una interpretación histórica que se ve en todas partes (textos, códice, presentación del juego).
-- **Qué bloquea:** los textos del códice v0 (Iria) y los del prototipo.
-- **Contexto:**
-  - El carácter «celta» de la cultura castreña es un debate abierto (`CLAUDE.md`).
-  - *Callaeci*, de donde viene «galaicos», es el nombre que dio Roma; aparece con la expedición de Bruto (137 a. C.).
-  - El título provisional ya dice *Terra Castrexa*.
-- **Opciones:**
-  - **a) ★ «Castreños» para la cultura y «galaicos» para el conjunto de pueblos del Noroeste, con los etnónimos locales donde se conozcan; «celta», nunca como nombre de la cultura, y el debate, explicado en el códice.**
-  - b) «Celtas» o «celtas castreños», como en la divulgación.
-  - c) Solo los etnónimos locales y «la gente del castro», sin un nombre general.
-- **Base:** `docs/historia/04-hierro-castreno/guerra-creencias-y-comercio.md`, pregunta 2. Iria afina el matiz cronológico de «galaicos».
-
-### 3. Hoja de ruta (H0.5) y orden de las fases posteriores a la 1 (bloquea H0.5 desde el 9-12)
-
-- **Por qué es de rumbo:** cambia el alcance y el orden del proyecto.
-- **Opciones:**
-  - a) Aprobar el orden actual de `ESTADO.md`:
-    - 2, construcción;
-    - 3, mapa de Galicia;
-    - 4, economía y comercio;
-    - 5, política;
-    - 6, guerra;
-    - 7, Roma;
-    - 8, épocas y dificultad;
-    - 9, pulido;
-    - 10, personaje propio.
-  - **b) ★ (Roi) El mismo orden, pero con la economía y el comercio con los vecinos de la comarca antes que el mapa de toda Galicia.**
-    - El bucle de juego gana pronto decisiones entre castros (intercambio, alianzas, robos) sobre el terreno real de Cuntis, que es el que necesita la porción vertical.
-    - El mapa completo crece después, por zonas.
-    - Antía y Xoán deben opinar sobre el coste.
-  - c) Adelantar la guerra.
-- **Antes, 9-12:** visto bueno a la hoja de ruta de `ESTADO.md`, ya ajustada con la respuesta del 9-12.
+_Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
 ### 4. Mapa de habilidades (0017 §3; cuando esté escrito, objetivo 3 de `ESTADO.md`)
 
