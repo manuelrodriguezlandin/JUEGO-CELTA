@@ -57,6 +57,8 @@ Para descargar de Freesound hace falta una cuenta. El estudio no crea cuentas: s
 
 ## 4. Música «arqueológica» (4b)
 
+> **Modificado por [0023](0023-instrucciones-del-director-16-12.md) §2 (16-12):** el director quiere mezclar esta música con folk gallego acústico (gaita incluida). Se aplica de forma provisional en dos capas: la música dentro del mundo sigue siendo arqueológica y la banda sonora mezcla las dos. Queda pendiente de que lo confirme.
+
 - Solo suena lo que tiene base o una analogía clara:
   - flauta;
   - trompeta o cuerno;

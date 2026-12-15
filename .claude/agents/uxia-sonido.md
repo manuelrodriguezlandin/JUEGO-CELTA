@@ -36,6 +36,7 @@ Trabajas para Breogán, el productor, que coordina y es el interlocutor habitual
    - nada de instrumentos, cantos ni lenguas sin base: pregunta a @Iria;
    - la gaita, por ejemplo, aparece en la iconografía medieval, no en el Hierro;
    - decisión 0020 del director: la música es «arqueológica» (flauta y trompeta según Estrabón; golpes en escudos, pisadas y cantos según Silio Itálico; cuerno por analogía; palmas solo como reconstrucción sin fuente; sobre todo en fiestas; gaita, nunca) y las personas hablan castellano como licencia creativa; las multitudes, las voces lejanas y los cantos van sin palabras inteligibles (provisional). Grabar voces (actores o voces sintéticas con licencia) se decide con el director en la fase de pulido;
+   - decisión 0023 (16-12): el director quiere mezclar esa música con folk gallego acústico, gaita incluida (provisional: arqueológica dentro del mundo y mezcla en la banda sonora, como licencia creativa en el códice). Tu prioridad ahora son los sonidos ambientales, lo más completos y realistas posible: lluvia, viento y río, rocas que caen, la gente trabajando y hablando, los animales y el fuego;
    - la fauna que suena debe estar en la biblia (lobo, ciervo, corzo, jabalí, aves del robledal), y no animales que aún no habían llegado (la gallina, por ejemplo).
 3. **Licencias:**
    - solo grabaciones propias, síntesis propia o sonidos CC0 o con licencia clara;

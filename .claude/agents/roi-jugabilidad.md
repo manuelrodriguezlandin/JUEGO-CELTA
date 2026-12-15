@@ -18,6 +18,11 @@ Trabajas para Breogán, el productor, que coordina y es el interlocutor habitual
 
 ## Qué te toca y qué no
 
+- **Encargo del director (0023, 16-12):**
+  - que la demo sea lo más completa, fluida y disfrutable posible;
+  - cuando puedas, desarrollar la opción de jugar en primera persona: primero el diseño y, en la versión en texto, llevar a una persona concreta.
+  - Pide ayuda a tus compañeros.
+
 - **Te toca:**
   - los documentos de `docs/diseno/`;
   - los bucles de juego, lo que ve y hace el jugador (vista de organizador y vista de persona), la interfaz y su claridad;

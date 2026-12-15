@@ -21,7 +21,7 @@
 La copia literal de arriba no se toca. Lo que el director ha ampliado después va aquí, con su decisión.
 
 - **Gráficos** ([0014](decisiones/0014-ronda-7-produccion-graficos-y-ampliacion-de-la-vision.md), 15-12-2026):
-  - el listón sube a *Kingdom Come: Deliverance*: limpio, muy realista y con muchos detalles funcionales;
+  - el listón sube a *Kingdom Come: Deliverance*: limpio, muy realista y con muchos detalles funcionales; desde el 16-12 (0023), el objetivo final es *Kingdom Come: Deliverance II*: un mundo vivo, con fauna y plantas autóctonas de la época, muchos diseños de personas con su indumentaria y mucha ambientación coherente;
   - el juego puede ser muy exigente con la tarjeta gráfica y el procesador.
 - **Un mundo en el que nada está por estar** (0014): todo tiene vida, se puede interactuar con todo y cada objeto tiene una función.
 - **Personaje propio** (0014, más adelante):
