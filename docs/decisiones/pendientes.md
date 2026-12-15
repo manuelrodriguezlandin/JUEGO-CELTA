@@ -136,6 +136,24 @@ Cada ronda lleva 5 como máximo. Las tres primeras bloquean trabajo en curso.
   - b) Cualquier año.
   - c) Solo el 300 a. C. hasta la fase de épocas.
 
+### 10–12. Primera persona (nuevas, 16-12; Roi)
+
+- **Por qué son de rumbo:** deciden cómo se juega la vista de persona, la mitad de la visión del control («alternar en cualquier momento entre organizador externo y una persona concreta»).
+- **Qué bloquean:** la vista de persona en el prototipo de texto y todo lo de Unreal en primera persona. Hasta que respondas, el estudio sigue con la ★ como provisional.
+- **Preguntas completas, con en qué se apoya cada ★:** `docs/diseno/primera-persona.md` §14.
+- **10. ¿A quién lleva el jugador?**
+  - **a) ★ A cualquier persona de su castro, y una de ellas es «la suya»:** la elige del grupo fundador y la ajusta dentro de lo plausible (0014 §2). Si muere, sigue con un hijo o una hija, o como organizador.
+  - b) Solo a su personaje creado.
+  - c) A cualquiera, sin personaje propio.
+- **11. ¿Cuánto se juega el trabajo a mano?**
+  - **a) ★ Gestos sencillos y sin fallo, y «seguir con la tarea»:** el resultado lo dan la habilidad y el estado de la persona, no la destreza del jugador.
+  - b) Minijuegos de destreza que cambian el resultado, como en *Kingdom Come*.
+  - c) Solo automático.
+- **12. ¿Cómo se influye desde una persona?**
+  - **a) ★ Solo con lo que puede esa persona:** trabajo, ejemplo, su peso en la asamblea y lo que consiga hablando. La voz del organizador vuelve al subir.
+  - b) La persona conserva además la voz del organizador.
+  - c) Desde una persona no se influye en la asamblea.
+
 ### 9. Mitología y especialistas religiosos (tema futuro, sin pregunta cerrada)
 
 - El director quiere desarrollarlo más adelante, «una parte más mitológica y de chamanes» (0008 §5).

@@ -8,6 +8,27 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía, @Breogán
+- **Hecho:**
+  - contrato de órdenes en `un-ano-en-castrolandin.md` §4.1: 17 tipos (13 propuestas y 4 dilemas), todos caben en 4 enteros;
+  - P37 resuelta en §3.1: los campos son de cada familia, y quien aún no tiene techo duerme en el castro viejo;
+  - `primera-persona.md`, nuevo: v0 en texto y en Unreal, y guion de una demo de 10 minutos;
+  - P45–P56 en provisionales.
+- **Lo bueno:** las dos vistas se necesitan. Abajo sabes la reserva exacta de tu casa y buscas apoyos; arriba los usas. Si la persona sigue su agenda, llevarla no cambia la huella del estado (prueba automática).
+- **Lo malo o riesgos:**
+  - nada está medido todavía;
+  - la cola solo admite días futuros, así que lo que se ve al momento (sondeos, respuestas en la conversación) necesita consultas de solo lectura que coincidan con lo que se aplica al día siguiente.
+- **Críticas o peticiones:**
+  - @Antía: motivos de rechazo 6–8 (se aplaza, sin sitio, asunto cerrado), consulta de sondeo, decisión pendiente y órdenes de persona (`primera-persona.md` §13);
+  - @Iria: visto bueno final de P37, y qué hacía una persona de la época (gestos, saludo, cómo se comía, estatura);
+  - @Xoán: manos, cuerpo en primera persona y 4 animaciones para la v0;
+  - @Uxía: el sonido de la propia persona y el cuerno de la asamblea.
+- **Ideas:** el cuerno de buey llama a la asamblea. En la demo, el director baja a Boutia antes de que le salte el dilema del hambre.
+- _Breogán:_
+  - las 3 preguntas de rumbo (a quién se lleva, cuánto se juega el trabajo a mano, cómo se influye desde una persona) van a `pendientes.md` 10–12;
+  - hasta que el director responda, rige la ★ como provisional;
+  - en la rama; pasa a main cuando Iria lo revise.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi
 - **Hecho:** la cola de órdenes pasa la CI (`5fb184a`, los 4 trabajos en verde) con los hallazgos de la revisión arreglados:
   - el lector de `--ordenes` es estricto con las claves;

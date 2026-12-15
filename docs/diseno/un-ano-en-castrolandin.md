@@ -1,6 +1,6 @@
 # «Un año en Castrolandín» · Documento de diseño del prototipo jugable en texto
 
-_Estado: **borrador de Roi (jugabilidad), 15-12-2026**, para el objetivo 2 de `ESTADO.md`. Lo pidió el director en [0020](../decisiones/0020-ronda-8-rumbo-del-estudio.md) §1 («1a»). Se construye en la rama `claude/un-ano-en-castrolandin` y se le enseña al director antes de integrarlo._
+_Estado: **borrador de Roi (jugabilidad), 15-12-2026**, para el objetivo 2 de `ESTADO.md`. Lo pidió el director en [0020](../decisiones/0020-ronda-8-rumbo-del-estudio.md) §1 («1a»). Se construye en la rama `claude/un-ano-en-castrolandin` y se le enseña al director antes de integrarlo. Puesta al día del 16-12 (Roi): contrato de órdenes con la cola de Antía (§4.1) y respuesta a Iria sobre la salida preparada (§3.1)._
 
 _Cómo leerlo:_
 - **Decidido:** lo que ya aprobó el director, con su decisión (0009, 0012, 0014–0018, 0020).
