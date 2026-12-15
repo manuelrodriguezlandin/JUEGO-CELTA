@@ -321,6 +321,12 @@
       "nota": "No es una fuente histórica: deja constancia de por qué el juego usa esa tendencia, que es una reconstrucción."
     },
     {
+      "id": "decision_parentesco",
+      "cita": "Decisión del director sobre parejas entre parientes y diferencia de edad, puntos 1, 2 y 3 (docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md): impedir siempre tío o tía con sobrina o sobrino y los parientes políticos directos (padrastro o madrastra con hijastra o hijastro, suegro o suegra con nuera o yerno); primos hermanos y tíos abuelos solo como último recurso; hermanastros, posibles pero menos probables; un límite blando a la diferencia de edad, más ancho en las segundas uniones.",
+      "verificada": true,
+      "nota": "No es una fuente histórica: deja constancia de por qué el juego usa esas reglas, que son una reconstrucción apoyada en docs/historia/04-hierro-castreno/parentesco-y-parejas.md («Preguntas para el director»)."
+    },
+    {
       "id": "fernandez_cortizo_2015",
       "cita": "Fernández Cortizo, C. (2015). «\"En el mundo que hemos perdido\". Padres ancianos e hijos en la Galicia occidental a mediados del siglo XVIII». Obradoiro de Historia Moderna 24: 195–224. doi:10.15304/ohm.24.2739.",
       "url": "https://revistas.usc.gal/index.php/ohm/article/view/2739/3069",

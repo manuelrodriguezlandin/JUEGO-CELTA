@@ -75,6 +75,9 @@ constexpr ParameterSlot kParameters[] = {
     {"penalizacion_pareja_otro_asentamiento", &DemographyParams::other_settlement_penalty, false},
     {"residencia_con_la_mujer", &DemographyParams::residence_with_woman, true},
     {"edad_dependencia", &DemographyParams::dependent_age, false},
+    {"limite_diferencia_edad", &DemographyParams::age_gap_limit, false},
+    {"limite_diferencia_edad_viudos", &DemographyParams::age_gap_limit_widowed, false},
+    {"penalizacion_pareja_hermanastros", &DemographyParams::step_sibling_penalty, false},
 };
 
 }  // namespace
@@ -143,6 +146,10 @@ DemographyLoadResult demography_from_json(const json::Value& document) {
         params.men_min_union_age < Fixed::from_int(kAdultAge)) {
         return fail("minimum union ages must be at least " + std::to_string(kAdultAge) + " (adults only)");
     }
+    // Second unions are more tolerant of age differences, never less.
+    if (params.age_gap_limit_widowed < params.age_gap_limit) {
+        return fail("limite_diferencia_edad_viudos must not be below limite_diferencia_edad");
+    }
 
     DemographyLoadResult result;
     result.params = std::move(params);
@@ -203,15 +210,16 @@ Fixed sterility_age(const DemographyParams& params, Fixed u) {
     return Fixed::from_int(curve.back().age);
 }
 
-// Unions the background demography never forms: one partner descends from the
-// other, or they are (half-)siblings. Which other kin may pair (aunts and
-// uncles, cousins) is a pending design question (docs/decisiones/pendientes.md).
-bool forbidden_kin(const Ancestry& her, const People& people, PersonId man) {
-    const auto link = kinship(her, Ancestry(people, man, Ancestry::kMaxDepth));
-    return link && (link->lineal() || (link->up_a == 1 && link->up_b == 1));
-}
+std::int64_t abs_days(std::int64_t days) { return days < 0 ? -days : days; }
 
 }  // namespace
+
+KinPairing kin_pairing(const std::optional<Kinship>& link) noexcept {
+    if (!link) return KinPairing::kAllowed;
+    const int generations = link->up_a + link->up_b;
+    if (link->lineal() || generations <= 3) return KinPairing::kForbidden;
+    return generations == 4 ? KinPairing::kLastResort : KinPairing::kAllowed;
+}
 
 DemographySystem::DemographySystem(DemographyParams params) : params_(std::move(params)) {}
 
@@ -227,6 +235,17 @@ std::int64_t DemographySystem::spread_days(World& world, std::uint64_t tag, Pers
 PersonId DemographySystem::partner_of(PersonId id) const noexcept {
     if (id == kNobody || id > tracks_.size()) return kNobody;
     return tracks_[id - 1].partner;
+}
+
+std::span<const PersonId> DemographySystem::partners_of(PersonId id) const noexcept {
+    if (id == kNobody || id > partners_.size()) return {};
+    return partners_[id - 1];
+}
+
+void DemographySystem::add_union(PersonId woman, PersonId man) {
+    unions_.push_back({woman, man});
+    partners_[woman - 1].push_back(man);
+    partners_[man - 1].push_back(woman);
 }
 
 void DemographySystem::add_population(World& world, std::size_t count, SettlementId home) {
@@ -261,6 +280,7 @@ void DemographySystem::add_population(World& world, std::size_t count, Settlemen
 void DemographySystem::track_new_people(World& world) {
     while (tracks_.size() < world.people().size()) {
         tracks_.emplace_back();
+        partners_.emplace_back();
         const auto id = static_cast<PersonId>(tracks_.size());
         if (!world.people().all()[id - 1].is_dead()) start_tracking(world, id);
     }
@@ -397,7 +417,8 @@ void DemographySystem::give_birth(World& world, PersonId mother_id) {
 
 void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     const std::int64_t today = world.days_elapsed();
-    const Person& woman = world.people().all()[woman_id - 1];
+    const People& people = world.people();
+    const Person& woman = people.all()[woman_id - 1];
     Track& track = tracks_[woman_id - 1];
     if (today >= track.sterile_day || today - woman.birth_day >= kFertileLimitDays) {
         track.union_day = kNever;  // Irrelevant for the background demography.
@@ -407,21 +428,40 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     const std::int64_t target = today - woman.birth_day + years_to_days(params_.men_union_age - params_.women_union_age);
     const std::int64_t min_age = years_to_days(params_.men_min_union_age);
     const std::int64_t elsewhere = years_to_days(params_.other_settlement_penalty);
-    const Ancestry her_line(world.people(), woman_id, Ancestry::kMaxDepth);
-    PersonId best = kNobody;
-    std::int64_t best_gap = std::numeric_limits<std::int64_t>::max();
-    for (const PersonId id : world.people().living()) {
-        const Person& man = world.people().all()[id - 1];
+    const std::int64_t step_sibling = years_to_days(params_.step_sibling_penalty);
+    const std::int64_t first_limit = years_to_days(params_.age_gap_limit);
+    const std::int64_t second_limit = years_to_days(params_.age_gap_limit_widowed);
+    // Unions end only with a death: anyone single with a past partner is widowed.
+    const bool she_widowed = !partners_[woman_id - 1].empty();
+    const Ancestry her_line(people, woman_id, Ancestry::kMaxDepth);
+    // Best candidate of each tier: [0] ordinary, [1] last resort (close kin),
+    // chosen only when there is no ordinary one.
+    PersonId best_of[2] = {kNobody, kNobody};
+    bool ordinary_too_far = false;
+    std::int64_t gap_of[2] = {std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::int64_t>::max()};
+    for (const PersonId id : people.living()) {
+        const Person& man = people.all()[id - 1];
         if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
         const std::int64_t age = today - man.birth_day;
-        if (age < min_age || forbidden_kin(her_line, world.people(), id)) continue;
-        std::int64_t gap = age > target ? age - target : target - age;
+        if (age < min_age) continue;
+        const KinPairing kin = kin_pairing(kinship(her_line, Ancestry(people, id, Ancestry::kMaxDepth)));
+        if (kin == KinPairing::kForbidden || forbidden_in_law(people, woman_id, id)) continue;
+        const bool second_union = she_widowed || !partners_[id - 1].empty();
+        if (abs_days(man.birth_day - woman.birth_day) > (second_union ? second_limit : first_limit)) {
+            // Too far apart in age: this year she waits rather than turn to close kin.
+            ordinary_too_far = ordinary_too_far || kin == KinPairing::kAllowed;
+            continue;
+        }
+        std::int64_t gap = abs_days(age - target);
         if (man.home != woman.home) gap += elsewhere;
-        if (gap < best_gap) {  // living() is sorted: ties go to the lowest id
-            best_gap = gap;
-            best = id;
+        if (step_siblings(people, woman_id, id)) gap += step_sibling;
+        const int tier = kin == KinPairing::kLastResort ? 1 : 0;
+        if (gap < gap_of[tier]) {  // living() is sorted: ties go to the lowest id
+            gap_of[tier] = gap;
+            best_of[tier] = id;
         }
     }
+    const PersonId best = best_of[0] != kNobody ? best_of[0] : ordinary_too_far ? kNobody : best_of[1];
     if (best == kNobody) {
         track.union_day = today + kYear;  // Nobody suitable: try again next year.
         return;
@@ -430,6 +470,7 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     tracks_[best - 1].partner = woman_id;
     track.union_day = kNever;
     track.expected_father = best;
+    add_union(woman_id, best);
 
     // A couple from two settlements lives in one of them (provisional rule,
     // ADR 0010); the other partner moves with their dependent children.
@@ -460,6 +501,39 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     }
 }
 
+// Relatives by marriage who never pair (Gaius I 63): he has been the partner of
+// her mother (stepfather) or of a daughter of hers (son-in-law), or she has been
+// the partner of his father (stepmother) or of a son of his (daughter-in-law).
+// Past unions count even when that partner has died.
+bool DemographySystem::forbidden_in_law(const People& people, PersonId woman_id, PersonId man_id) const {
+    const Person* woman = people.find(woman_id);
+    const Person* man = people.find(man_id);
+    if (woman == nullptr || man == nullptr) return true;
+    for (const PersonId other : partners_of(man_id)) {
+        const Person* partner = people.find(other);
+        if (other == woman->mother || (partner != nullptr && partner->mother == woman_id)) return true;
+    }
+    for (const PersonId other : partners_of(woman_id)) {
+        const Person* partner = people.find(other);
+        if (other == man->father || (partner != nullptr && partner->father == man_id)) return true;
+    }
+    return false;
+}
+
+// A parent of hers and a parent of his have been a couple at some time. Blood
+// siblings never get here (they are forbidden kin).
+bool DemographySystem::step_siblings(const People& people, PersonId woman_id, PersonId man_id) const {
+    const Person* woman = people.find(woman_id);
+    const Person* man = people.find(man_id);
+    if (woman == nullptr || man == nullptr) return false;
+    for (const PersonId parent : {woman->mother, woman->father}) {
+        for (const PersonId other : partners_of(parent)) {
+            if (other == man->mother || other == man->father) return true;
+        }
+    }
+    return false;
+}
+
 void DemographySystem::move_with_dependents(World& world, PersonId person, SettlementId to) {
     const SettlementId from = world.people().all()[person - 1].home;
     if (!world.move_person(person, to, event_kind::move_reason::kUnion)) return;
@@ -485,6 +559,8 @@ std::uint64_t DemographySystem::state_hash() const noexcept {
         h = hash_mix(h, (std::uint64_t{t.partner} << 32) | t.expected_father);
         h = hash_mix(h, t.flags);
     }
+    h = hash_mix(h, unions_.size());
+    for (const Union& u : unions_) h = hash_mix(h, (std::uint64_t{u.woman} << 32) | u.man);
     return h;
 }
 
@@ -499,10 +575,16 @@ void DemographySystem::save(Writer& out) const {
         out.u32(t.expected_father);
         out.u8(t.flags);
     }
+    out.u64(unions_.size());
+    for (const Union& u : unions_) {
+        out.u32(u.woman);
+        out.u32(u.man);
+    }
 }
 
 bool DemographySystem::load(Reader& in) {
     constexpr std::size_t kTrackBytes = 4 * 8 + 2 * 4 + 1;
+    constexpr std::size_t kUnionBytes = 2 * 4;
     const std::uint64_t count = in.u64();
     if (!in.ok() || count > in.remaining() / kTrackBytes) return false;
     std::vector<Track> tracks(static_cast<std::size_t>(count));
@@ -516,13 +598,30 @@ bool DemographySystem::load(Reader& in) {
         t.flags = in.u8();
         if (t.partner > count || t.expected_father > count || (t.flags & ~kSettled) != 0) return false;
     }
+    const std::uint64_t union_count = in.u64();
+    if (!in.ok() || union_count > in.remaining() / kUnionBytes) return false;
+    std::vector<Union> unions(static_cast<std::size_t>(union_count));
+    std::vector<std::vector<PersonId>> partners(static_cast<std::size_t>(count));
+    for (Union& u : unions) {
+        u.woman = in.u32();
+        u.man = in.u32();
+        if (u.woman == kNobody || u.man == kNobody || u.woman > count || u.man > count || u.woman == u.man) {
+            return false;
+        }
+        partners[u.woman - 1].push_back(u.man);
+        partners[u.man - 1].push_back(u.woman);
+    }
     if (!in.ok()) return false;
-    // Partnerships must be mutual.
+    // Partnerships must be mutual and be the latest union of both.
     for (std::size_t i = 0; i < tracks.size(); ++i) {
         const PersonId partner = tracks[i].partner;
-        if (partner != kNobody && tracks[partner - 1].partner != static_cast<PersonId>(i + 1)) return false;
+        if (partner == kNobody) continue;
+        if (tracks[partner - 1].partner != static_cast<PersonId>(i + 1)) return false;
+        if (partners[i].empty() || partners[i].back() != partner) return false;
     }
     tracks_ = std::move(tracks);
+    unions_ = std::move(unions);
+    partners_ = std::move(partners);
     return true;
 }
 

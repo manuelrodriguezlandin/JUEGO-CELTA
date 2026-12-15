@@ -116,8 +116,9 @@ public:
     bool load(std::span<const std::byte> data);
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
-    // 2: event log; 3: people; 4: settlements and homes
-    static constexpr std::uint32_t kSaveFormatVersion = 4;
+    // 2: event log; 3: people; 4: settlements and homes; 5: union history of
+    // the demography (relatives by marriage, ADR 0018)
+    static constexpr std::uint32_t kSaveFormatVersion = 5;
 
 private:
     bool load_unchecked(std::span<const std::byte> data);

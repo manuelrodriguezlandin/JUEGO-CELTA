@@ -7,15 +7,31 @@
 //
 // PROVISIONAL (see docs/decisiones/0007-demografia-de-fondo.md): this is the
 // statistical background that the life-cycle design (milestone H1.1) will build
-// on. Pairing uses the simplest rule compatible with the history bible:
-// monogamous couples, no unions between parents and children or between
-// (half-)siblings, the woman's union age and the man's preferred age from the
-// data. With several settlements, a partner from the woman's own settlement is
-// preferred (a man from elsewhere must be closer to the preferred age by
-// `other_settlement_penalty` years) and the couple lives with one of the two,
-// drawn with `residence_with_woman`; dependent children move with their parent
-// (ADR 0010). Households, crises and the residence tendency come with the
+// on. Pairing: monogamous couples; the woman's union age and the man's preferred
+// age from the data. With several settlements, a partner from the woman's own
+// settlement is preferred (a man from elsewhere must be closer to the preferred
+// age by `other_settlement_penalty` years) and the couple lives with one of the
+// two, drawn with `residence_with_woman`; dependent children move with their
+// parent (ADR 0010). Households, crises and the residence tendency come with the
 // design decisions of H1.1 and are deliberately absent here.
+//
+// Who may pair with whom (director's decision, docs/decisiones/0018; research in
+// docs/historia/04-hierro-castreno/parentesco-y-parejas.md):
+//  - blood kin (kin_pairing): never a lineal ancestor or descendant, a
+//    (half-)sibling or an aunt or uncle with a niece or nephew; first cousins
+//    and great-aunts or great-uncles only as a last resort, when that year she
+//    has no other valid candidate anywhere;
+//  - relatives by marriage (Gaius I 63): never a man who has ever been the
+//    partner of her mother or of a daughter of hers, nor a man whose father or
+//    son has ever been her partner, alive or dead; step-siblings (a parent of
+//    each has ever been a couple) may pair, but `step_sibling_penalty` years
+//    are added to the age gap, like a man from another settlement;
+//  - age (a soft limit): a man whose age differs from hers by more than
+//    `age_gap_limit` years is not a candidate (`age_gap_limit_widowed` when she
+//    or he has had a partner before); with nobody valid she tries again a year
+//    later, when the pool has changed.
+// Every union is kept in a history (saved with the game), so "ever been the
+// partner" survives deaths and save games.
 //
 // Every random draw comes from a stream keyed by (purpose, person, day), so the
 // result does not depend on processing order and the system needs no RNG state
@@ -24,12 +40,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "galsim/fixed.hpp"
 #include "galsim/json.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/people.hpp"
 #include "galsim/world.hpp"
 
@@ -68,6 +86,9 @@ struct DemographyParams {
     Fixed other_settlement_penalty;   // years added to the age gap of a man from elsewhere
     Fixed residence_with_woman;       // probability that a couple from two settlements lives in hers
     Fixed dependent_age;              // years; younger children move with a parent who moves
+    Fixed age_gap_limit;              // years; larger age differences wait (first unions)
+    Fixed age_gap_limit_widowed;      // years; the same when she or he has had a partner before
+    Fixed step_sibling_penalty;       // years added to the age gap of a step-sibling
 
     // Annual probability of death at a given age; 1 beyond the end of the table.
     Fixed annual_q(std::int64_t age_years) const noexcept;
@@ -85,6 +106,15 @@ struct DemographyLoadResult {
 
 DemographyLoadResult demography_from_json(const json::Value& document);
 DemographyLoadResult load_demography(const std::string& path);
+
+// How the background demography treats a pair of blood relatives (see the
+// header comment): `link` is their nearest kinship (kinship.hpp), or nothing.
+// The rule depends only on the generations to the nearest common ancestor:
+// lineal kin or up_a + up_b <= 3 (siblings, aunts and uncles, also half kin)
+// are forbidden; up_a + up_b == 4 (first cousins, great-aunts and
+// great-uncles: the same share of blood) is a last resort.
+enum class KinPairing : std::uint8_t { kAllowed, kLastResort, kForbidden };
+KinPairing kin_pairing(const std::optional<Kinship>& link) noexcept;
 
 // Cause codes stored as the value of event_kind::kDeath events.
 namespace death_cause {
@@ -110,6 +140,9 @@ public:
 
     // Current partner, or kNobody.
     PersonId partner_of(PersonId id) const noexcept;
+    // Everyone this person has formed a union with, in order (the current
+    // partner, if any, is the last one). Empty for unknown ids.
+    std::span<const PersonId> partners_of(PersonId id) const noexcept;
     const DemographyParams& params() const noexcept { return params_; }
 
     static constexpr std::int64_t kNever = INT64_MAX;
@@ -132,12 +165,23 @@ private:
     void on_death(World& world, PersonId id);
     void give_birth(World& world, PersonId mother);
     void seek_partner(World& world, PersonId woman);
+    bool forbidden_in_law(const People& people, PersonId woman, PersonId man) const;
+    bool step_siblings(const People& people, PersonId woman, PersonId man) const;
     void move_with_dependents(World& world, PersonId person, SettlementId to);
     std::int64_t months_to_days(Fixed months) const noexcept;
     std::int64_t spread_days(World& world, std::uint64_t tag, PersonId id, Fixed months) const;
 
+    struct Union {
+        PersonId woman = kNobody;
+        PersonId man = kNobody;
+        friend bool operator==(const Union&, const Union&) = default;
+    };
+    void add_union(PersonId woman, PersonId man);
+
     DemographyParams params_;
-    std::vector<Track> tracks_;  // index = PersonId - 1
+    std::vector<Track> tracks_;                    // index = PersonId - 1
+    std::vector<Union> unions_;                    // every union formed, in order (saved)
+    std::vector<std::vector<PersonId>> partners_;  // rebuilt from unions_; index = PersonId - 1
 };
 
 }  // namespace galsim

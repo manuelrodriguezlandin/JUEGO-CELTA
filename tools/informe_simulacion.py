@@ -283,28 +283,32 @@ def absurd_cases(run: Run) -> list[str]:
             if father.death is not None and father.death < p.birth - POSTHUMOUS_DAYS:
                 found.append(f"persona {p.id}: concebida tras morir su padre")
         if mother is not None and father is not None and forbidden_kin(by_id, mother.id, father.id):
-            found.append(f"persona {p.id}: sus padres son ascendiente y descendiente, o hermanos")
+            found.append(f"persona {p.id}: sus padres son ascendiente y descendiente, hermanos, o tío o tía y sobrina o sobrino")
         partner = by_id.get(p.partner)
         if partner is not None:
             if partner.sex == p.sex:
                 found.append(f"persona {p.id}: pareja del mismo sexo en la regla provisional")
             if forbidden_kin(by_id, p.id, partner.id):
-                found.append(f"persona {p.id}: emparejada con un ascendiente, un descendiente o un hermano")
+                found.append(f"persona {p.id}: emparejada con un ascendiente, un descendiente, un hermano o un tío o sobrino")
     return found
 
 
 def forbidden_kin(by_id: dict, a: int, b: int, depth: int = 4) -> bool:
-    """Same rule as the core (kinship.hpp, demography.cpp): one descends from the other, or they share a parent."""
-    def ancestors(pid: int) -> set[int]:
-        found, front = set(), {pid}
-        for _ in range(depth):
+    """Same rule as the core (kin_pairing in demography.cpp, ADR 0018): one descends from the other
+    (up to `depth` generations), or they have a common ancestor at most three generations away in
+    total: (half-)siblings, or an aunt or uncle with a niece or nephew."""
+    def ancestors(pid: int) -> dict[int, int]:
+        found, front = {}, {pid}
+        for generation in range(1, depth + 1):
             front = {x for q in front if q in by_id for x in (by_id[q].mother, by_id[q].father) if x}
-            found |= front
+            for x in front:
+                found.setdefault(x, generation)
         return found
 
-    pa, pb = by_id.get(a), by_id.get(b)
-    shared_parent = pa and pb and ({pa.mother, pa.father} & {pb.mother, pb.father}) - {0}
-    return bool(shared_parent) or a in ancestors(b) or b in ancestors(a)
+    up_a, up_b = ancestors(a), ancestors(b)
+    if a in up_b or b in up_a:
+        return True
+    return any(up_a[x] + up_b[x] <= 3 for x in up_a.keys() & up_b.keys())
 
 
 def run_is_stable(mm: dict) -> bool:

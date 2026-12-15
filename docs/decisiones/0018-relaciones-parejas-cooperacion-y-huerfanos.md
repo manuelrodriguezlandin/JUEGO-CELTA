@@ -16,7 +16,7 @@ Las bases son tres documentos de `docs/historia/04-hierro-castreno/`, revisados 
 1. **Parientes de sangre (D1, «impedir por lo general»).**
    - **Siempre impedido:** línea directa, hermanos y medio hermanos (como hasta ahora) y, además, tío o tía con sobrina o sobrino.
    - **Impedido salvo último recurso:** primos hermanos y tío abuelo o tía abuela con sobrina o sobrino nieto (el mismo grado de sangre). Solo se emparejan si no hay ningún otro candidato posible.
-   - **Choque con la historia:** el ADN antiguo da en torno a un 3 % de nacidos de padres primos o más cercanos, cifra leída solo en extractos y sin verificar. Con esta regla saldrán muchos menos. El códice lo explica como licencia: la regla es del juego, y la costumbre real del Noroeste se desconoce.
+   - **Choque con la historia:** el ADN antiguo da en torno a un 3 % de nacidos de padres primos o más cercanos, cifra leída solo en extractos y sin verificar. Con esta regla salen muchos menos (medido abajo). El códice lo explica como licencia: la regla es del juego, y la costumbre real del Noroeste se desconoce.
 2. **Parientes políticos y criados en la misma casa (D2, opción b).**
    - **Impedido:**
      - padrastro o madrastra con hijastros;
@@ -28,6 +28,18 @@ Las bases son tres documentos de `docs/historia/04-hierro-castreno/`, revisados 
    - Un límite blando: si el candidato es demasiado mayor o demasiado joven, la persona espera un año o busca en otro castro.
    - Más tolerante en las segundas uniones de viudas y viudos.
    - Objetivo: un 2 % o menos de parejas con 20 años o más de diferencia.
+
+**Cómo se aplica en la demografía (15-12, medido).**
+- Parámetros en `data/demografia.json`: `limite_diferencia_edad` = 20 años, `limite_diferencia_edad_viudos` = 23 y `penalizacion_pareja_hermanastros` = 5 años de más al comparar candidatos.
+- El límite de edad es un filtro: quien está fuera no es candidato ese año. Si hay algún candidato sin parentesco pero todos están fuera del límite, ella **espera un año** en vez de recurrir a un primo (así se lee juntos el §1, «solo si no hay ningún otro candidato», y el §3, «espera un año»). Sin esta lectura, el límite de edad empujaba hacia los primos: 2,9 % de nacidos de primos a los 100 años.
+- Partida de la fundación (`--alto 70 --grupo 28`), 300 semillas, antes → después:
+  - nacidos de primos hermanos: 5,9 % → 0,2 % a 50 años y 12,4 % → 0,4 % a 100 años;
+  - nacidos de tío o tía con sobrina o sobrino: 2,0–2,9 % → 0;
+  - parejas con 20 años o más de diferencia: 7 % → 1,3–1,4 % (casi todas, segundas uniones);
+  - parientes políticos prohibidos: 5–31 casos → 0; hermanastros: 0,5 % → 0,15 % de las parejas;
+  - población media de Castrolandín: 79,9 → 78,1 a 50 años y 90,6 → 87,1 a 100;
+  - mujeres de 30 años que nunca tuvieron pareja: 3,4 % → 4,4 %; parejas en que ella es mayor: 20 % → 27 % (la investigación da 15–40 %).
+- El criterio H1.4 se sigue cumpliendo (100 de 100 partidas estables, 8 de 8 medidas, 0 casos absurdos).
 4. **Quién decide (D4, opción b, con un matiz del director).**
    - Decide una asamblea de cabezas de casa en la que pesan la edad y el prestigio, sin jefe hereditario.
    - El jugador es una voz con mucho peso, y abusar de ella cuesta opinión.

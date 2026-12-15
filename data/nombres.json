@@ -1,7 +1,7 @@
 {
   "esquema": "nombre",
   "version": 1,
-  "descripcion": "Nombres personales indígenas atestiguados (lista A de docs/historia/pueblos-y-onomastica.md §4.5). La certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], razonable para el periodo castreño final (Hierro II y fase final) y más débil en Hierro I, donde se usan igualmente para no dejar esa época sin nombres (decisión del estudio delegada por el director, ADR 0008 §9; el códice lo explica). No sirven para épocas anteriores. Fuera a propósito: los nombres solo lusitanos (Tancinus, Avelea, Ullea, Cilea) y los que dependen solo de fuentes de orientación (lista B). 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional), medida sobre todo en Lusitania.",
+  "descripcion": "Nombres personales indígenas: los atestiguados de la lista A de docs/historia/pueblos-y-onomastica.md §4.5 y cuatro femeninos reconstruidos de la lista C (Camala, Cloutia, Toutona y Medama, con \"certeza\": \"reconstruccion\"; decisión del director, docs/decisiones/0015-nombres-roca-y-trabajo-diario.md), formados en -a a partir de su masculino documentado en -us; el juego y el códice los marcan como reconstrucción. En los atestiguados, la certeza se refiere a que el nombre está atestiguado; todos proceden de inscripciones latinas de los siglos I–III d. C. y su uso en la Edad del Hierro es una extrapolación [RECONSTRUCCIÓN], razonable para el periodo castreño final (Hierro II y fase final) y más débil en Hierro I, donde se usan igualmente para no dejar esa época sin nombres (decisión del estudio delegada por el director, ADR 0008 §9; el códice lo explica). No sirven para épocas anteriores. Fuera a propósito: los nombres solo lusitanos (Tancinus, Avelea, Ullea, Cilea) y los que dependen solo de fuentes de orientación (lista B). 'peso': frecuencia relativa aproximada (3 = muy frecuente, 1 = ocasional), medida sobre todo en Lusitania.",
   "registros": [
     {
       "id": "reburrus",
@@ -843,6 +843,82 @@
       ],
       "documento": "docs/historia/pueblos-y-onomastica.md",
       "nota": "Verificación: repertorio (Albertos). Testimonios: EE IX 292 (Picote (Miranda do Douro, Bragança, Portugal)). Atestiguado en inscripciones latinas de los ss. I–III d. C.; su uso en la Edad del Hierro es extrapolación [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "camala",
+      "nombre": "Camala",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Reconstruido; ver Camalus (forma masculina)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "vallejo_lusitania",
+        "albertos_onomastica",
+        "pereira_menaut_1982"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Forma reconstruida [RECONSTRUCCIÓN] (lista C de pueblos-y-onomastica.md §4.5), añadida por decisión del director (docs/decisiones/0015-nombres-roca-y-trabajo-diario.md): femenino en -a formado a partir del masculino documentado Camalus, por analogía con los pares atestiguados Boutius/Boutia, Reburrus/Reburra y Aeturus/Aetura. Mismas épocas y fuentes que Camalus. Camala quizá esté atestiguada en la entrada «Camalus, -a» del atlas antroponímico de la Lusitania romana de Vallejo [SIN VERIFICAR]; si se verifica, pasa a la lista A."
+    },
+    {
+      "id": "cloutia",
+      "nombre": "Cloutia",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Reconstruido; ver Cloutius (forma masculina)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "prosper_2002",
+        "wikipedia_callaecian"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Forma reconstruida [RECONSTRUCCIÓN] (lista C de pueblos-y-onomastica.md §4.5), añadida por decisión del director (docs/decisiones/0015-nombres-roca-y-trabajo-diario.md): femenino en -a formado a partir del masculino documentado Cloutius, por analogía con los pares atestiguados Boutius/Boutia, Reburrus/Reburra y Aeturus/Aetura. Mismas épocas y fuentes que Cloutius."
+    },
+    {
+      "id": "toutona",
+      "nombre": "Toutona",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Reconstruido; ver Toutonus (forma masculina)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "prosper_2002",
+        "wikipedia_callaecian"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Forma reconstruida [RECONSTRUCCIÓN] (lista C de pueblos-y-onomastica.md §4.5), añadida por decisión del director (docs/decisiones/0015-nombres-roca-y-trabajo-diario.md): femenino en -a formado a partir del masculino documentado Toutonus, por analogía con los pares atestiguados Boutius/Boutia, Reburrus/Reburra y Aeturus/Aetura. Mismas épocas y fuentes que Toutonus. El testimonio galaico de Toutonus está [SIN VERIFICAR] (Prósper 2002, citada a través de la Wikipedia)."
+    },
+    {
+      "id": "medama",
+      "nombre": "Medama",
+      "sexo": "mujer",
+      "peso": 1,
+      "zona": "Reconstruido; ver Medamus (forma masculina)",
+      "epocas": [
+        "hierro_i",
+        "hierro_ii",
+        "fase_final"
+      ],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "albertos_onomastica"
+      ],
+      "documento": "docs/historia/pueblos-y-onomastica.md",
+      "nota": "Forma reconstruida [RECONSTRUCCIÓN] (lista C de pueblos-y-onomastica.md §4.5), añadida por decisión del director (docs/decisiones/0015-nombres-roca-y-trabajo-diario.md): femenino en -a formado a partir del masculino documentado Medamus, por analogía con los pares atestiguados Boutius/Boutia, Reburrus/Reburra y Aeturus/Aetura. Mismas épocas y fuentes que Medamus."
     }
   ]
 }

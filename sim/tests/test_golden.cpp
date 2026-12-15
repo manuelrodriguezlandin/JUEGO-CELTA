@@ -103,6 +103,9 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
 // the data parser, Fixed arithmetic, the demography rules and the names drawn.
 // Update kExpected deliberately when data/demografia.json, data/nombres.json,
 // data/epocas.json or the demography or naming rules change.
+// Last update: pairing rules for kin, in-laws and age gaps, with the union
+// history in the demography hash (ADR 0018), and four reconstructed women's
+// names in data/nombres.json (ADR 0015).
 TEST_CASE("Golden castro with the background demography has the same hash on every platform") {
     WorldConfig config;
     config.seed = 20261209;
@@ -114,7 +117,7 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 150);
 
-    constexpr std::uint64_t kExpected = 0x34CE1775BEF17407ULL;
+    constexpr std::uint64_t kExpected = 0x580FCEDB69F5C40AULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
@@ -122,7 +125,7 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
 // Two settlements with the real demography data: partners from the other castro,
 // moves and the settlement registry must also match on every platform. Update
 // kExpected deliberately when data/demografia.json or the demography or
-// settlement rules change.
+// settlement rules change. Last update: pairing rules of ADR 0018.
 TEST_CASE("Golden pair of settlements has the same hash on every platform") {
     WorldConfig config;
     config.seed = 20261211;
@@ -143,7 +146,7 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
                      << ", moves = " << moves);
     CHECK(moves > 0);
 
-    constexpr std::uint64_t kExpected = 0x841E14E7F9527119ULL;
+    constexpr std::uint64_t kExpected = 0xDDC7DE8936E4EE36ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
@@ -151,7 +154,7 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // The starting situation of the game (ADR 0009/0010): decades of history of Alto
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
-// founding rules change.
+// founding rules change. Last update: ADR 0018 pairing rules and ADR 0015 names.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -161,7 +164,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x0BADF83F1A207DDBULL;
+    constexpr std::uint64_t kExpected = 0x7AD18DF97C56129CULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

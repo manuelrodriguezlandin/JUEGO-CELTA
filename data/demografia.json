@@ -334,6 +334,36 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/personas.md",
       "nota": "Los hijos menores de esta edad se mudan con el padre o la madre que cambia de asentamiento. Es el comienzo de la juventud en la propuesta de etapas de la vida (personas.md §2)."
+    },
+    {
+      "id": "limite_diferencia_edad",
+      "tipo": "parametro",
+      "valor": 20,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/parentesco-y-parejas.md",
+      "fuentes": ["decision_parentesco"],
+      "nota": "Decisión del director (docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md, punto 3: límite blando). En una primera unión, un hombre que se lleva con ella más de estos años (en valor absoluto, sea él o ella el mayor) no es candidato; si no queda ningún candidato válido, ella vuelve a buscar al año siguiente, cuando han cambiado los candidatos. Calibrado en la partida de la fundación (--alto 70 --grupo 28, 300 semillas, 50 y 100 años) junto con limite_diferencia_edad_viudos: es el valor más alto con el que ninguna primera unión llega a 20 años de diferencia, y cuanto más alto, menos uniones entre primos hermanos como último recurso (2,8–3,0 % de los nacidos a 100 años con 20, frente a 3,1–3,7 % con 15). Sin distribución histórica verificada: la diferencia media de las primeras uniones va de +1 (Galicia, s. XVIII) a +10 (epitafios romanos)."
+    },
+    {
+      "id": "limite_diferencia_edad_viudos",
+      "tipo": "parametro",
+      "valor": 23,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/parentesco-y-parejas.md",
+      "fuentes": ["decision_parentesco"],
+      "nota": "Decisión del director (0018, punto 3): el límite es más ancho cuando ella o él han tenido pareja antes (en la simulación, las uniones solo acaban con una muerte: son viudos). Calibrado para el objetivo de un 2 % o menos de parejas con 20 años o más de diferencia: con 23 años salen un 1,4–1,5 % en la partida de la fundación a 50 y 100 años (300 semillas), todas segundas uniones, como esperaba la investigación (parentesco-y-parejas.md §3.4); con 25, un 2,3 %. Sin la regla salía un 7 %."
+    },
+    {
+      "id": "penalizacion_pareja_hermanastros",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "años",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/parentesco-y-parejas.md",
+      "fuentes": ["decision_parentesco"],
+      "nota": "Decisión del director (0018, punto 2): los hermanastros (un progenitor de ella y uno de él fueron pareja alguna vez, sin ser hermanos de sangre) pueden emparejarse, pero con menos probabilidad: se suman estos años a la diferencia de edad con la ideal, como con un hombre de otro asentamiento (penalizacion_pareja_otro_asentamiento). Valor de equilibrio sin fuente: en la partida de la fundación a 100 años las parejas de hermanastros bajan del 0,5 % al 0,1–0,2 %."
     }
   ]
 }

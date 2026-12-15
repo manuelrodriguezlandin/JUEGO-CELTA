@@ -12,7 +12,8 @@ Rules (see data/README.md):
   * Schema-specific rules (SCHEMA_CHECKS), e.g. "epoca": "nombre", integer years
     "desde" < "hasta" in astronomical numbering, records sorted by "desde";
     "demografia": contiguous mortality bands from age 0, increasing sterility
-    curve ending at 1, and every parameter the core needs; "nombre": a name,
+    curve ending at 1, every parameter the core needs, and an age-gap limit for
+    second unions not below the one for first unions; "nombre": a name,
     "sexo" hombre | mujer, a positive integer "peso", epochs that exist in
     data/epocas.json, and at least one name per sex; "cultivo", "especie" and
     "tarea_estacional": names, known epochs, cycles, uses, months 1-12, and
@@ -94,6 +95,7 @@ DEMOGRAPHY_PARAMETERS = {
     "intervalo_si_muere_lactante", "margen_intervalos", "muerte_por_parto",
     "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
     "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia",
+    "limite_diferencia_edad", "limite_diferencia_edad_viudos", "penalizacion_pareja_hermanastros",
 }
 PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias", "residencia_con_la_mujer"}
 # Project content rule (CLAUDE.md): couples and reproduction only between adults.
@@ -110,6 +112,7 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
     next_age = 0
     sterility = []
     parameters = set()
+    values = {}
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -145,6 +148,7 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
             elif rid in ADULT_ONLY_PARAMETERS and value < ADULT_AGE:
                 errors.append(f"{where}: regla de contenido, solo parejas entre adultos ({ADULT_AGE} años o más)")
             parameters.add(rid)
+            values[rid] = value
         else:
             errors.append(f"{where}: 'tipo' debe ser mortalidad, esterilidad o parametro")
     if next_age == 0:
@@ -153,6 +157,10 @@ def check_demography(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: la curva de esterilidad debe terminar en 1")
     for missing in sorted(DEMOGRAPHY_PARAMETERS - parameters):
         errors.append(f"{rel}: falta el parámetro '{missing}'")
+    # Second unions are more tolerant of age differences, never less.
+    if is_number(values.get("limite_diferencia_edad")) and is_number(values.get("limite_diferencia_edad_viudos")) \
+            and values["limite_diferencia_edad_viudos"] < values["limite_diferencia_edad"]:
+        errors.append(f"{rel}: 'limite_diferencia_edad_viudos' no puede ser menor que 'limite_diferencia_edad'")
 
 
 def ids_in(file_name: str) -> set[str]:

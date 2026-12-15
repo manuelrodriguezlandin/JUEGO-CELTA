@@ -5,6 +5,7 @@
 
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
@@ -109,6 +110,124 @@ TEST_CASE("Corrupt castro saves are rejected or still run") {
     }
     MESSAGE("corrupt saves: " << rejected << " rejected, " << accepted << " accepted and still running");
     CHECK(rejected > 0);
+}
+
+namespace {
+
+std::uint64_t get_u64(const std::vector<std::byte>& data, std::size_t at) {
+    std::uint64_t value = 0;
+    for (std::size_t i = 0; i < 8; ++i) value |= std::uint64_t{std::to_integer<unsigned char>(data[at + i])} << (8 * i);
+    return value;
+}
+
+std::uint32_t get_u32(const std::vector<std::byte>& data, std::size_t at) {
+    std::uint32_t value = 0;
+    for (std::size_t i = 0; i < 4; ++i) value |= std::uint32_t{std::to_integer<unsigned char>(data[at + i])} << (8 * i);
+    return value;
+}
+
+void put_le(std::vector<std::byte>& data, std::size_t at, std::uint64_t value, std::size_t width) {
+    for (std::size_t i = 0; i < width; ++i) data[at + i] = static_cast<std::byte>((value >> (8 * i)) & 0xFFU);
+}
+
+}  // namespace
+
+// Save format 5 keeps the union history of the demography (ADR 0018): it must
+// be checked like the rest, and saves of other formats are refused.
+TEST_CASE("Corrupt union histories in a save are rejected or still run") {
+    WorldConfig config;
+    config.seed = 78;
+    config.start_year = from_bce(300);
+    World original(config);
+    const CastroSetup setup = setup_castro(original, 120, GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    original.step_days(15 * kDaysPerYear);
+    const std::vector<std::byte> save = original.save();
+
+    // Find the demography blob: u32 name length, the name, u64 size, the blob,
+    // which holds u64 n, n tracks of 41 bytes, u64 u and u unions (woman, man).
+    const std::string name(setup.demography->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    const std::size_t history = blob + 8 + static_cast<std::size_t>(get_u64(save, blob)) * 41;
+    const std::size_t unions = static_cast<std::size_t>(get_u64(save, history));
+    const std::size_t first = history + 8;
+    REQUIRE(unions > 10);
+    REQUIRE(first + unions * 8 <= save.size());
+    // The saved history is the one the system reports.
+    for (std::size_t k = 0; k < unions; ++k) {
+        const PersonId woman = get_u32(save, first + 8 * k);
+        const PersonId man = get_u32(save, first + 8 * k + 4);
+        const auto partners = setup.demography->partners_of(woman);
+        CHECK(std::find(partners.begin(), partners.end(), man) != partners.end());
+    }
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+
+    SUBCASE("known corruptions are refused") {
+        std::vector<std::byte> bad = save;
+        put_le(bad, first, kNobody, 4);  // a union with nobody
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, first + 4, 0x00FFFFFFU, 4);  // with someone who never existed
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, first + 4, get_u32(save, first), 4);  // with herself
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, history, std::uint64_t{1} << 40, 8);  // more unions than bytes
+        CHECK(refused(bad));
+        // A current couple whose union is not in the history.
+        std::size_t current = unions;
+        for (std::size_t k = unions; k-- > 0;) {
+            const PersonId woman = get_u32(save, first + 8 * k);
+            if (setup.demography->partner_of(woman) == get_u32(save, first + 8 * k + 4)) {
+                current = k;
+                break;
+            }
+        }
+        REQUIRE(current < unions);
+        const std::size_t other = current == 0 ? 1 : 0;
+        bad = save;
+        put_le(bad, first + 8 * current + 4, get_u32(save, first + 8 * other + 4), 4);
+        CHECK(refused(bad));
+    }
+    SUBCASE("a save in another format is refused") {
+        std::vector<std::byte> bad = save;
+        put_le(bad, 4, World::kSaveFormatVersion - 1, 4);
+        CHECK(refused(bad));
+    }
+    SUBCASE("random corruptions of the history are refused or still run") {
+        Rng rng(20261215);
+        int rejected = 0;
+        for (int i = 0; i < 200; ++i) {
+            std::vector<std::byte> bad = save;
+            const auto at = static_cast<std::size_t>(
+                rng.uniform_int(static_cast<std::int64_t>(history), static_cast<std::int64_t>(first + unions * 8) - 1));
+            bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+            INFO("mutation " << i << " at byte " << at);
+            if (refused(bad)) {
+                ++rejected;
+                continue;
+            }
+            World target = castro_world(0);
+            REQUIRE(target.load(std::span<const std::byte>(bad)));
+            target.step_days(kDaysPerYear);
+            CHECK(target.days_elapsed() > 0);
+        }
+        MESSAGE("corrupt union histories: " << rejected << " of 200 rejected");
+        CHECK(rejected > 0);
+    }
 }
 
 TEST_CASE("Corrupt data files are rejected or loaded without crashing") {

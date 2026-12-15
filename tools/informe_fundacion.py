@@ -252,8 +252,8 @@ def write_html(path: Path, runs: list[Run], args) -> None:
         "castros siguen viviendo en paralelo: nacen, mueren, forman parejas entre ellos y se mudan.</p>",
         '<p class="note">Todavía <b>no hay crisis, trabajo, comida, casas ni conflictos</b>; solo la demografía '
         f"de fondo. Los tamaños ({args.alto} personas en Alto do Castro antes de la salida, {args.grupo} que se "
-        "van) son la recomendación del estudio a la <b>ronda 5</b>, aún sin decidir. Quién puede irse (familias "
-        "jóvenes enteras) es una propuesta del documento de diseño de personas, pendiente de tu visto bueno.</p>",
+        "van) son los que decidiste en la ronda 5 (ADR 0016). Quién puede irse (familias jóvenes enteras) es una "
+        "propuesta del documento de diseño de personas, pendiente de tu visto bueno.</p>",
     ]
 
     unions_across = [sum(1 for u in r.unions if u[0] > r.start_day and any(
@@ -323,7 +323,7 @@ def write_html(path: Path, runs: list[Run], args) -> None:
                     ["Años", "Castrolandín", "(10–90 %)", "Alto do Castro", "(10–90 %)"], rows) + "</div>")
     extinct = sum(1 for s in end_landin if s == 0)
     body.append(f'<p class="note">Castrolandín se extingue en {extinct} de {len(runs)} partidas. Con unas 28 '
-                "personas, la suerte pesa mucho: es lo que se discute en la pregunta 1 de la ronda 5.</p>")
+                "personas, la suerte pesa mucho; las crisis (ADR 0016) aún no están en la simulación.</p>")
 
     moves = [m for r in runs for p in r.people for m in p.moves if m[0] > r.start_day]
     by_reason = {REASON_UNION: 0, REASON_FOLLOWS: 0}
@@ -333,8 +333,8 @@ def write_html(path: Path, runs: list[Run], args) -> None:
     body.append("<h2>Mudanzas entre los dos castros</h2>")
     body.append(f"<p>En {len(runs)} partidas de {years} años: {by_reason[REASON_UNION]} personas se mudaron "
                 f"para vivir con su pareja y {by_reason[REASON_FOLLOWS]} niños se fueron con su padre o su madre. "
-                "Por ahora la pareja vive en el castro de ella o en el de él con la misma probabilidad: dónde "
-                "vivían las parejas no se sabe y la tendencia se decidirá con el diseño de personas.</p>")
+                "La pareja suele irse a vivir con la familia de él y a veces con la de ella (60/40, decisión 0012): "
+                "dónde vivían las parejas no se sabe y es una reconstrucción.</p>")
 
     kin_counts = {k: 0 for k in KIN_ORDER}
     birth_counts = {k: 0 for k in KIN_ORDER}
@@ -361,9 +361,10 @@ def write_html(path: Path, runs: list[Run], args) -> None:
         body.append(f'<p class="note">Parejas formadas y niños nacidos después de la salida del grupo, en {len(runs)} '
                     "partidas. El porcentaje de nacidos es el que se compara con el ADN antiguo, que da en torno a un "
                     "3 % de personas hijas de primos hermanos o parientes más cercanos (un solo estudio, sin "
-                    "verificar). Hoy solo se impiden las parejas en línea directa (hasta bisabuelos) y entre hermanos o "
-                    "medio hermanos; qué más se impide es una pregunta pendiente (parejas, en "
-                    "<code>docs/decisiones/pendientes.md</code>, con la investigación en "
+                    "verificar). Nunca se forman parejas en línea directa, entre hermanos o medio hermanos, entre tío o tía y "
+                    "sobrina o sobrino, ni entre padrastro o madrastra e hijastros o suegros y yernos o nueras; los "
+                    "primos hermanos y los tíos abuelos solo se eligen si ese año no hay otro candidato válido "
+                    "(decisión del director, <code>docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md</code>, con la investigación en "
                     "<code>docs/historia/04-hierro-castreno/parentesco-y-parejas.md</code>). Solo se simulan dos "
                     "castros, así que hay menos parejas posibles que en la realidad; y de quienes vivían antes de la "
                     "historia simulada no se conocen los padres, así que el parentesco lejano sale por debajo del "

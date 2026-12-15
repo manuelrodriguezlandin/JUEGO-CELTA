@@ -57,14 +57,33 @@ TEST_CASE("The shipped name table loads and only offers names where they are att
     REQUIRE(epochs);
     const Epoch* iron_i = epochs.table->find("hierro_i");
     REQUIRE(iron_i != nullptr);
+    std::size_t reconstructed = 0;
     for (const PersonalName& name : table.all()) {
         INFO(name.id);
-        CHECK_FALSE(name.reconstructed);  // List A holds attested names only.
         for (const std::string& epoch_id : name.epochs) {
             const Epoch* epoch = epochs.table->find(epoch_id);
             REQUIRE(epoch != nullptr);
             CHECK(epoch->first_year >= iron_i->first_year);
         }
+        if (!name.reconstructed) continue;  // List A: attested names.
+        // List C (docs/decisiones/0015): a feminine in -a formed from an attested
+        // masculine in -us, with its epochs and an occasional weight.
+        ++reconstructed;
+        CHECK(name.sex == Sex::Female);
+        CHECK(name.weight == 1U);
+        REQUIRE(name.id.size() > 1);
+        REQUIRE(name.id.back() == 'a');
+        const PersonalName* masculine = table.find(name.id.substr(0, name.id.size() - 1) + "us");
+        REQUIRE(masculine != nullptr);
+        CHECK_FALSE(masculine->reconstructed);
+        CHECK(masculine->sex == Sex::Male);
+        CHECK(masculine->epochs == name.epochs);
+    }
+    CHECK(reconstructed == 4U);
+    for (const char* id : {"camala", "cloutia", "toutona", "medama"}) {
+        INFO(id);
+        REQUIRE(table.find(id) != nullptr);
+        CHECK(table.find(id)->reconstructed);
     }
 
     for (const Sex sex : {Sex::Female, Sex::Male}) {
