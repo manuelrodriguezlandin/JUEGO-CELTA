@@ -95,7 +95,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 | # | Quién (esfuerzo) | Qué | Hecho cuando… |
 |---|---|---|---|
 | 1 | Roi · Iria | ✅ Diseño de «Un año en Castrolandín», preguntas clasificadas, guía de habla y códice v0. Iria dio el visto bueno con cambios (16-12) y está en main | — |
-| 2 | Antía (alto) | **En curso:** cola de órdenes en el núcleo (rama `claude/un-ano-en-castrolandin`) | Pruebas de determinismo, guardar → cargar → continuar y robustez; CI verde; en main |
+| 2 | Antía (alto) | ✅ Cola de órdenes en el núcleo (ADR 0022): revisión independiente, CI 4/4 y en main desde el 16-12 | — |
 | 3 | Xoán (bajo) | ✅ Crónica rehecha con rótulo fijo; Iria levantó el veto el 16-12 | — |
 | 4 | Uxía (medio) | **Sonidos ambientales, prioridad del director:**<br>• catálogo completo y realista (lluvia, viento, río, rocas que caen, la gente trabajando y hablando, animales, fuego), por estación, hora, tiempo y lugar, con sonidos candidatos y su licencia leída en Freesound, xeno-canto y Sonniss;<br>• un paisaje sonoro de muestra de Castrolandín;<br>• `docs/diseno/sonido.md`, con la música en dos capas (0023 §2) | Documento, lista de licencias y audio de muestra en `docs/` |
 | 5 | Xoán (alto) · Iria (medio) | **Biblia visual del mundo vivo** (0023 §3):<br>• fauna y flora autóctonas de la época en el entorno de Castrolandín;<br>• 8–12 tipos de personas con su indumentaria, peinados y adornos;<br>• herramientas, enseres y decoración de la casa y la croa;<br>• referencias de calidad (*Kingdom Come: Deliverance II*, *Total War*) y referencias arqueológicas. Iria pone la base histórica | `docs/arte/biblia-visual.md` con fuentes y certeza; primeros bocetos o renders de personas vestidas |

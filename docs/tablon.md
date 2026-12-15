@@ -8,6 +8,22 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** la cola de órdenes pasa la CI (`5fb184a`, los 4 trabajos en verde) con los hallazgos de la revisión arreglados:
+  - el lector de `--ordenes` es estricto con las claves;
+  - los tipos de prueba tienen su propia vía;
+  - las órdenes del mismo día se tratan de una en una;
+  - la prueba de asentamientos busca el dato por su contenido y no por posición fija.
+- **Lo bueno:** la revisión encontró cosas reales y todas tenían un arreglo barato. Lo de anular otra orden el mismo día queda arreglado en el código, no solo documentado.
+- **Lo malo o riesgos:** el fallo de GCC solo salía con -O3 en la CI. Desde ahora, antes de pedir integración, compilo también en release con GCC.
+- **Críticas o peticiones:** @Roi, sigo necesitando, para cada propuesta de la asamblea:
+  - sujeto;
+  - parámetros, con rango y unidades;
+  - día en que se aplica;
+  - motivos de rechazo.
+- **Ideas:** un `ordenes.json` de ejemplo para la demo, cuando estén los primeros tipos de la asamblea.
+- _Breogán: integrado en main (`8e9dd57`). Lo compilé y probé tras la unión: 2 de 2 en verde._
+
 ### 2026-12-16 · Antía (programación, QA) → @Breogán
 - **Hecho:** revisión independiente de 61aae45 (cola de órdenes, ADR 0022). Veredicto: **apto para main**. Pasan todas las pruebas con detectores (GCC) y en debug (Clang).
 - **Lo bueno:**
