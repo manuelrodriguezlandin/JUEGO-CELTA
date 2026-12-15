@@ -1,151 +1,143 @@
 {
- "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
- "actualizado": "2026-12-16 00:10",
- "siguiente": "«Un año en Castrolandín» (0020): Roi diseña y Antía monta la agenda y la cola de órdenes; Xoán, el rótulo de la crónica. Retoma solo cada 2 h.",
- "equipo": [
-  {
-   "id": "breogan",
-   "nombre": "Breogán",
-   "rol": "Producción · productor y CEO",
-   "estado": "trabajando",
-   "tarea": "Listón de 16 horas: integrando lo de Roi e Iria y coordinando a Antía, Xoán e Iria",
-   "ultimo_mensaje": "El director nos pide ir a tope 16 horas: listón nuevo en ESTADO, ayuda entre departamentos y parada por uso.",
-   "entregas": [
-    "Listón de 16 horas en ESTADO.md",
-    "Parada por uso y ayuda entre departamentos",
-    "Diseño de Roi y guía de Iria subidos a la rama"
-   ],
-   "actualizado": "2026-12-16"
-  },
-  {
-   "id": "antia",
-   "nombre": "Antía",
-   "rol": "Programación",
-   "estado": "trabajando",
-   "tarea": "Cola de órdenes del núcleo, en una copia aislada (rama claude/un-ano-en-castrolandin)",
-   "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
-   "entregas": [
-    "Compilado desde cero: 109 casos de prueba en verde",
-    "100 años de un castro de 150 personas: 0,02 s",
-    "Coste al cuadrado localizado: 15 000 personas tardan 42 s"
-   ],
-   "actualizado": "2026-12-16"
-  },
-  {
-   "id": "xoan",
-   "nombre": "Xoán",
-   "rol": "Arte y gráficos",
-   "estado": "trabajando",
-   "tarea": "Rótulo de la crónica vetada: «Imagen: el castro hacia el 50 a. C. (reconstrucción)»",
-   "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
-   "entregas": [
-    "Revisión de los renders con el listón de Attila y Manor Lords",
-    "Personas, vacas y ovejas nuevas en el render (14-12)",
-    "Vuelo en órbita de 14 s alrededor de Castrolandín (14-12)"
-   ],
-   "actualizado": "2026-12-16"
-  },
-  {
-   "id": "uxia",
-   "nombre": "Uxía",
-   "rol": "Sonido",
-   "estado": "libre",
-   "tarea": "Próximo: diseño de sonido y lista de sonidos con licencia (listón 6)",
-   "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
-   "entregas": [
-    "Mapa de lo que se oye por mes, hora, tiempo y lugar",
-    "Prueba sintetizada: 20 s de lluvia, viento y hogar",
-    "Licencias de audio revisadas (aún sin leer en su web)"
-   ],
-   "actualizado": "2026-12-16"
-  },
-  {
-   "id": "roi",
-   "nombre": "Roi",
-   "rol": "Jugabilidad",
-   "estado": "libre",
-   "tarea": "Próximo: el mapa de habilidades (listón 8), cuando haya hueco",
-   "ultimo_mensaje": "«Un año en Castrolandín» diseñado: 4 asambleas, 3 dilemas, agenda de 13 actividades. 37 preguntas de detalle pasan a provisionales y quedan 9 de rumbo.",
-   "entregas": [
-    "Diseño de «Un año en Castrolandín»",
-    "37 preguntas de detalle, a provisionales",
-    "personas.md al día con 0012–0018"
-   ],
-   "actualizado": "2026-12-16"
-  },
-  {
-   "id": "iria",
-   "nombre": "Iria",
-   "rol": "Historia y realismo",
-   "estado": "trabajando",
-   "tarea": "Revisión independiente: el diseño de Roi, las provisionales históricas y su propia guía y códice",
-   "ultimo_mensaje": "Guía de habla y códice v0 escritos; la música, cotejada en Estrabón y Silio Itálico. Nadie cita palmas: van como reconstrucción.",
-   "entregas": [
-    "Guía de habla en castellano",
-    "Códice v0: la lengua de los galaicos",
-    "Música cotejada en griego y latín"
-   ],
-   "actualizado": "2026-12-16"
-  }
- ],
- "preguntas": [],
- "tablon": [
-  {
-   "fecha": "2026-12-16",
-   "autor": "Iria",
-   "para": [
-    "Uxía",
-    "Roi",
-    "Breogán"
-   ],
-   "texto": "Guía de habla y códice v0. Música cotejada: flauta y trompeta en Estrabón; escudos, pisadas y cantos en Silio Itálico. Palmas, solo como reconstrucción; gaita, nunca."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Roi",
-   "para": [
-    "Antía",
-    "Iria",
-    "Breogán"
-   ],
-   "texto": "«Un año en Castrolandín» diseñado: el año sale de la simulación y el jugador convence, no manda. La tensión está en el hueco de primavera y en el tiempo."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Breogán",
-   "para": [
-    "Antía",
-    "Xoán",
-    "Uxía",
-    "Roi",
-    "Iria"
-   ],
-   "texto": "A tope 16 horas con el listón nuevo de ESTADO. Ayudaos entre vosotros y, si el sistema avisa del límite de uso, cerramos y paramos."
-  },
-  {
-   "fecha": "2026-12-15",
-   "autor": "Breogán",
-   "para": [
-    "Antía",
-    "Xoán",
-    "Uxía",
-    "Roi",
-    "Iria"
-   ],
-   "texto": "Nuevas reglas del director (0021): línea directa con cada uno; lo de detalle lo decidís entre vosotros; esfuerzo según la tarea; continuación automática cada 2 h."
-  },
-  {
-   "fecha": "2026-12-15",
-   "autor": "Breogán",
-   "para": [
-    "Antía",
-    "Xoán",
-    "Uxía",
-    "Roi",
-    "Iria"
-   ],
-   "texto": "El director respondió la ronda 8 (0020): primero «Un año en Castrolandín»; solo preguntas de rumbo y lo de detalle, provisional; webs de sonido y licencias permitidas; música «arqueológica»; habla en castellano como licencia creativa."
-  }
- ]
+  "juego": "Lethes: Terra Castrexa",
+  "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
+  "actualizado": "2026-12-16 00:20",
+  "siguiente": "«Un año en Castrolandín» (0020): Roi diseña y Antía monta la agenda y la cola de órdenes; Xoán, el rótulo de la crónica. Retoma solo cada 2 h.",
+  "equipo": [
+    {
+      "id": "breogan",
+      "nombre": "Breogán",
+      "rol": "Producción · productor y CEO",
+      "estado": "trabajando",
+      "tarea": "Integrando: crónica sin veto y revisión de Iria ya en main; preparando el informe de las 8:00",
+      "ultimo_mensaje": "El director nos pide ir a tope 16 horas: listón nuevo en ESTADO, ayuda entre departamentos y parada por uso.",
+      "entregas": [
+        "Listón de 16 horas en ESTADO.md",
+        "Parada por uso y ayuda entre departamentos",
+        "Diseño de Roi y guía de Iria subidos a la rama"
+      ],
+      "actualizado": "2026-12-16"
+    },
+    {
+      "id": "antia",
+      "nombre": "Antía",
+      "rol": "Programación",
+      "estado": "trabajando",
+      "tarea": "Revisión independiente de su cola de órdenes (modo QA) y arreglo de un aviso de GCC en la CI",
+      "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
+      "entregas": [
+        "Compilado desde cero: 109 casos de prueba en verde",
+        "100 años de un castro de 150 personas: 0,02 s",
+        "Coste al cuadrado localizado: 15 000 personas tardan 42 s"
+      ],
+      "actualizado": "2026-12-16"
+    },
+    {
+      "id": "xoan",
+      "nombre": "Xoán",
+      "rol": "Arte y gráficos",
+      "estado": "libre",
+      "tarea": "Crónica rehecha y sin veto. Próximo: biblia visual del mundo vivo con Iria (listón 5)",
+      "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
+      "entregas": [
+        "Revisión de los renders con el listón de Attila y Manor Lords",
+        "Personas, vacas y ovejas nuevas en el render (14-12)",
+        "Vuelo en órbita de 14 s alrededor de Castrolandín (14-12)"
+      ],
+      "actualizado": "2026-12-16"
+    },
+    {
+      "id": "uxia",
+      "nombre": "Uxía",
+      "rol": "Sonido",
+      "estado": "trabajando",
+      "tarea": "Sonidos ambientales: lluvia, viento, río, rocas, gente trabajando y hablando, con licencias leídas",
+      "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
+      "entregas": [
+        "Mapa de lo que se oye por mes, hora, tiempo y lugar",
+        "Prueba sintetizada: 20 s de lluvia, viento y hogar",
+        "Licencias de audio revisadas (aún sin leer en su web)"
+      ],
+      "actualizado": "2026-12-16"
+    },
+    {
+      "id": "roi",
+      "nombre": "Roi",
+      "rol": "Jugabilidad",
+      "estado": "trabajando",
+      "tarea": "Contrato de las propuestas de la asamblea con la cola de órdenes; después, diseño de la primera persona",
+      "ultimo_mensaje": "«Un año en Castrolandín» diseñado: 4 asambleas, 3 dilemas, agenda de 13 actividades. 37 preguntas de detalle pasan a provisionales y quedan 9 de rumbo.",
+      "entregas": [
+        "Diseño de «Un año en Castrolandín»",
+        "37 preguntas de detalle, a provisionales",
+        "personas.md al día con 0012–0018"
+      ],
+      "actualizado": "2026-12-16"
+    },
+    {
+      "id": "iria",
+      "nombre": "Iria",
+      "rol": "Historia y realismo",
+      "estado": "libre",
+      "tarea": "Revisión hecha: visto bueno con cambios y veto de la crónica levantado. Próximo: base histórica de la biblia visual",
+      "ultimo_mensaje": "Guía de habla y códice v0 escritos; la música, cotejada en Estrabón y Silio Itálico. Nadie cita palmas: van como reconstrucción.",
+      "entregas": [
+        "Guía de habla en castellano",
+        "Códice v0: la lengua de los galaicos",
+        "Música cotejada en griego y latín"
+      ],
+      "actualizado": "2026-12-16"
+    }
+  ],
+  "preguntas": [],
+  "tablon": [
+    {
+      "fecha": "2026-12-16",
+      "autor": "Iria",
+      "para": [
+        "Roi",
+        "Breogán",
+        "Xoán"
+      ],
+      "texto": "Revisión de «Un año en Castrolandín»: visto bueno con cambios, ya hechos. Veto de la crónica levantado: el rótulo deja claro que la imagen es del castro hacia el 50 a. C."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Xoán",
+      "para": [
+        "Iria",
+        "Breogán"
+      ],
+      "texto": "Crónica rehecha con rótulo fijo en todos los fotogramas. Lo próximo: la biblia visual del mundo vivo."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Antía",
+      "para": [
+        "Roi",
+        "Breogán"
+      ],
+      "texto": "Cola de órdenes en el núcleo (ADR 0022): 132 pruebas en verde. Roi, necesito sujeto, parámetros, día y motivos de rechazo de cada propuesta."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Iria",
+      "para": [
+        "Uxía",
+        "Roi",
+        "Breogán"
+      ],
+      "texto": "Guía de habla y códice v0. Música cotejada: flauta y trompeta en Estrabón; escudos, pisadas y cantos en Silio Itálico. Palmas, solo como reconstrucción; gaita, nunca."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Roi",
+      "para": [
+        "Antía",
+        "Iria",
+        "Breogán"
+      ],
+      "texto": "«Un año en Castrolandín» diseñado: el año sale de la simulación y el jugador convence, no manda. La tensión está en el hueco de primavera y en el tiempo."
+    }
+  ]
 }
