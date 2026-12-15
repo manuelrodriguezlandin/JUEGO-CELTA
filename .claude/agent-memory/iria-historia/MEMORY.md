@@ -12,3 +12,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## Revisión del 16-12-2026 (diseño «Un año en Castrolandín», guía de habla y códice v0)
 - Visto bueno con cambios. Pendiente de Roi: por qué duermen sin techo a 750 m de Alto do Castro; campos = parte de las tierras que ya trabajaban; «roga» y «croa» explicadas como términos de hoy si llegan al jugador.
 - P31 (enfermos en el camino) es tópico (Estrabón XVI 1, 20, babilonios); P7: la fecha del Okmok es de McConnell et al. 2020, no de Sigl 2015.
+
+## Accesos comprobados el 16-12 (indumentaria)
+- Funcionan: revistas.ucm.es (Complutum, descarga directa), LacusCurtius (también Diodoro `Diodorus_Siculus/5B*.html`), en.wikipedia.org, Dialnet `descarga/articulo/N.pdf` (la búsqueda de Dialnet no).
+- Bloqueados: minds.wisc.edu y dc.uwm.edu (e-Keltoi), ojs.letras.up.pt (Portvgalia), csarmento.uminho.pt, nhm.at, tidsskrift.dk, estudiosgallegos.revistas.csic.es, www.ucm.es, journals.uco.es, pt.wikipedia.org; core.ac.uk da 403 (no forzarlo). tp.revistas.csic.es no respondió ese día. Perseus, 503 intermitente.
+- Pendiente para la revisión independiente: `04-hierro-castreno/indumentaria-y-aspecto.md` (sin revisar).

@@ -65,6 +65,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 
 - **a. C. / d. C.:** antes / después de Cristo. En el código se usa numeración astronómica (0 = 1 a. C.).
 - **Antecastro:** recinto adosado a un castro, fuera de su recinto principal.
+- **Arracada:** pendiente de oro castreño. A veces el nombre se reserva para los que llevan una pieza que se sujeta por encima de la oreja.
 - **Bronce Final atlántico:** última fase de la Edad del Bronce en la fachada atlántica europea (aprox. s. XII–VIII/VII a. C.), con intensos intercambios de objetos metálicos por mar.
 - **Calcolítico:** "Edad del Cobre", transición entre el Neolítico y el Bronce, con la primera metalurgia (aprox. III milenio a. C. en el Noroeste; fechas por afinar en la biblia histórica).
 - **Castellum / castella:** término latino con el que las inscripciones de época romana designan comunidades castreñas; en el Noroeste se abrevia con el signo "Ↄ".
@@ -72,19 +73,26 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Civitas / civitates:** unidad político-territorial romana que agrupaba a varias comunidades.
 - **Conchero:** acumulación de restos de conchas y otros desechos de alimentación, muy útil para estudiar la dieta.
 - **Conventus:** circunscripción administrativa y judicial romana; en Galicia, el *Lucensis* (Lugo) y el *Bracarensis* (Braga).
+- **Cuenta «de ojos»:** cuenta de vidrio de colores con círculos que parecen ojos, llegada por el comercio mediterráneo (ss. V–III a. C.).
 - **Epigrafía:** estudio de las inscripciones antiguas (lápidas, aras, tésseras).
 - **Etnónimo:** nombre de un pueblo (por ejemplo, ártabros, grovios, célticos).
+- **Fíbula:** broche de metal, con resorte y aguja, para sujetar la ropa.
+- **Fusayola:** pieza de barro o piedra con un agujero que da peso y giro al huso para hilar.
+- **Hierro I, Hierro II y fase final:** las tres etapas de la cultura castreña: c. ss. IX–V a. C., ss. V–II a. C. y ss. II a. C. – I d. C. (con matices según la zona).
 - **Mámoa:** túmulo funerario megalítico del Neolítico gallego, a menudo con un dolmen (*anta*) dentro.
 - **Oppidum / oppida:** gran asentamiento fortificado de carácter protourbano; en el Noroeste, los grandes castros del sur (Santa Trega, San Cibrao de Las, Briteiros, Sanfins).
 - **Onomástica:** estudio de los nombres propios de persona (antroponimia) y de lugar (toponimia).
 - **Paleoambiente:** clima, vegetación, fauna y paisaje del pasado, reconstruidos con polen, sedimentos, turberas, restos animales, etc.
 - **Petroglifo:** grabado al aire libre sobre roca; en Galicia, sobre todo de la Edad del Bronce (combinaciones circulares, ciervos, armas).
+- **Puñal de antenas:** puñal de hierro del Hierro II cuya empuñadura acaba en dos remates curvados, como antenas.
+- **Sayo (*sagum*):** capa grande de lana gruesa, prendida al hombro, que según Estrabón llevaban los hombres del norte y que de noche servía de manta.
+- **Sogueado:** motivo decorativo en piedra que imita una cuerda retorcida, propio de la fase final y del sur.
+- **Telar vertical de pesas:** telar apoyado en la pared en el que los hilos verticales (la urdimbre) se tensan con pesas de barro colgadas.
 - **Teónimo:** nombre de una divinidad (por ejemplo, Bandua, Cosus, Nabia, Reve).
 - **Torques:** collar rígido de oro u otro metal, característico de la orfebrería castreña.
 - **Arqueobotánica:** estudio de los restos de plantas (semillas, frutos, carbones) de los yacimientos; dice qué se cultivaba y recogía. Por ejemplo, los contenedores de As Laias (Ourense) guardaban bellota, haba y guisante.
 - **Filiación:** forma de indicar de quién es hijo alguien en una inscripción (*Nicer, hijo de Clutosus*). Muestra que padres e hijos podían llamarse igual o distinto.
 - **Licencia creativa:** algo del juego que se aparta a sabiendas de lo que se sabe de la historia, por una decisión del director o por una regla del proyecto, y que el códice explica al jugador. Por ejemplo, que nadie forme pareja antes de los 18 años.
-
 - **Croa:** recinto principal de un castro, en lo alto, rodeado por las defensas; fuera pueden quedar terrazas y antecastros.
 - **Datación por carbono 14 (C-14):** método que fecha restos orgánicos (carbón, madera, hueso) por la desintegración del carbono 14. Da una edad "convencional" en años BP (antes de 1950) que hay que **calibrar** para pasarla a años de calendario; el resultado es un intervalo (por ejemplo, 410–370 a. C. con un 95 % de probabilidad, "2 sigma").
 - **Fase de ocupación:** periodo en que un yacimiento estuvo habitado, separado de otros por abandonos, reformas o cambios en los materiales. Alto do Castro tiene tres.
@@ -96,6 +104,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Matrilocalidad / patrilocalidad:** costumbre de que la pareja, al unirse, vaya a vivir con la familia de la mujer (matrilocalidad) o con la del hombre (patrilocalidad). Se estudia con el ADN antiguo y los isótopos, que muestran quién nació lejos del lugar donde está enterrado.
 - **Mejora (del tercio y el quinto):** parte de la herencia que el derecho castellano permitía dar de más a un hijo o hija; en la Galicia moderna servía para que uno heredara la casa casi entera. Se generaliza en los ss. XVII–XIX, así que no es una costumbre antigua.
 - **Petrucio:** en la Galicia tradicional, el cabeza de la casa (el hombre de la generación mayor), que la dirige mientras vive.
+- **Viriae:** brazaletes de los guerreros del norte peninsular; según Plinio, la palabra sería celtibérica (sin cotejar).
 - **Zoonosis:** enfermedad que pasa de los animales a las personas (por ejemplo, la brucelosis, por la leche o el contacto con el ganado).
 - **Regla de Chayanov:** observación del economista ruso A. Chayanov sobre las familias campesinas: cuantas más bocas hay por cada persona que trabaja, más trabaja cada una. El juego la usa para decidir cuánto trabaja cada casa.
 - **Homónimos:** personas con el mismo nombre. En el juego se distinguen con el nombre del padre («Camalus, el de Reburrus»), como en las inscripciones del Noroeste.

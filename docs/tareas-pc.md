@@ -80,6 +80,17 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
 
 Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es, uvadoc.uva.es, portalcientifico.unileon.es y revpubli.unileon.es; y, para el calendario agrario y la composición de alimentos, fdc.nal.usda.gov, api.nal.usda.gov, www.ars.usda.gov, www.bedca.net, ria.asturias.es, link.springer.com, estudiosgallegos.revistas.csic.es, www.mapa.gob.es, www.usc.gal, cultures.alladixital.org, ressources.ciheam.org, www.fao.org y semanticscholar.org. Es una decisión del director (ajustes del entorno).
 
+7. Indumentaria y aspecto (`docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md`, 16-12-2026). Webs bloqueadas desde la nube:
+   - González-Ruibal 2004, *e-Keltoi* 6, en `minds.wisc.edu` o `dc.uwm.edu`;
+   - Ríos González 2021–2022, *Portvgalia*, en `ojs.letras.up.pt`;
+   - las fíbulas de Ponte, en `csarmento.uminho.pt`;
+   - el trabajo de máster de 2012 sobre las estatuas de guerreros, en `zaguan.unizar.es`;
+   - los textiles de Hallstatt, en `nhm.at`;
+   - *Archaeological Textiles Review*, en `tidsskrift.dk`;
+   - `pt.wikipedia.org`.
+   
+   Comprobar sobre todo las estatuas de guerreros (ropa, torques, *viriae*), las fíbulas y los tintes, hoy [SIN VERIFICAR].
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).

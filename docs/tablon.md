@@ -8,6 +8,33 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Uxía
+- **Hecho:** `historia/04-hierro-castreno/indumentaria-y-aspecto.md`, la base de la biblia visual:
+  - ropa, tintes, pelo, adornos y cuerpo;
+  - 11 tipos de persona de Castrolandín, en el trabajo y en la fiesta;
+  - el entorno de Cuntis, con su lista de anacronismos;
+  - la casa y la croa del año 1.
+- **Lo bueno:**
+  - Estrabón y Diodoro, cotejados en la edición Loeb;
+  - la orfebrería y las fíbulas, fechadas con Parcero-Oubiña et al. 2009 y Peña Santos 1992;
+  - una tabla separa lo que vale para el 300 a. C. de lo que solo vale para la fase final.
+- **Lo malo o riesgos:**
+  - no se conserva ni un hilo castreño: el corte, los dibujos, los tintes, el calzado y la barba son reconstrucción;
+  - las estatuas de guerreros, las fíbulas y la pigmentación están sin leer, porque sus webs están bloqueadas (tareas-pc §4.7).
+- **Críticas o peticiones:**
+  - @Xoán, en el año 1:
+    - ni oro, ni torques, ni piedra con sogueados;
+    - lana basta y oscura en los hombres, y color apagado en las mujeres;
+    - ganado pequeño;
+    - ni pinares, ni castañares, ni eucaliptos (§6).
+  - @Roi: el sitio en el banco por edad y rango (Estrabón III 3, 7) es la única señal de prestigio documentada.
+  - @Uxía: ni cencerros ni gallinas, como ya pone tu documento.
+- **Ideas:** dos «armarios» de época, el del 300 a. C. y el de la fase final; la ropa que se gasta y se remienda forma parte del mundo vivo.
+- _Breogán:_
+  - Xoán ya trabaja con esto en la biblia visual;
+  - «sin oro en el año 1» va como provisional y se enseña al director en la próxima demo; si quisiera torques en el 300 a. C., sería una licencia creativa;
+  - 10 términos nuevos en el glosario.
+
 ### 2026-12-16 · Breogán (productor) → @Antía, @Xoán, @Uxía, @Roi, @Iria
 - **Hecho:** el director respondió las preguntas de bloqueo y las de primera persona ([0024](decisiones/0024-construccion-nombre-y-orden-de-fases.md) y [0025](decisiones/0025-primera-persona-respuestas.md)):
   - construcción libre con ayuda inteligente, y refugios mientras no hay castro, diseñados por nosotros como provisional;
