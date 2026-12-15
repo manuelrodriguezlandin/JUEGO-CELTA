@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina del estudio</title>
+<meta name="claude:search" content="Oficina en pixel art animado de un pequeño estudio de videojuegos, vista desde arriba. Seis personajes trabajan en sus mesas, se reúnen o esperan, con bocadillos que dicen su tarea; al pulsar uno se abre su ficha. Llueve en la ventana y hay pósters de un castro y de un hórreo. Incluye un tablón con los últimos mensajes y un panel de preguntas con opciones para responder rápido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--field:light-dark(#2e4a59,#111b22);--field2:light-dark(#3b5b6b,#1a2832);--fink:#eef3f5;--fmut:light-dark(#c6d5dc,#9fb0ba);
+--bg:light-dark(#f3f1ec,#161a1f);--card:light-dark(#ffffff,#1f252c);--ink:light-dark(#1b2126,#e8ecef);
+--mut:light-dark(#57626b,#a2adb6);--line:light-dark(#dcd8cf,#343c45);--acc:#e8a33a;--acc2:light-dark(#8a5a0c,#f3c06c);
+--sel:light-dark(#fff2d6,#3a2f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;line-height:1.05}
+h1,h2,h3,p{margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top,.office{background:var(--field);color:var(--fink)}
+.top{padding-top:24px;padding-bottom:14px}
+.head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px)}
+.sub{color:var(--fmut);margin-top:6px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.sum span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.office{padding-bottom:30px}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1040px){.grid{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:start}.grid>div:first-child{position:sticky;top:16px}}
+.stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#20303a;box-shadow:0 0 0 3px #0d161c,0 12px 32px rgba(0,0,0,.35)}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:crisp-edges;image-rendering:pixelated}
+#layer{position:absolute;inset:0}
+.hit{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
+.hit:focus-visible,.spot:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.spot{position:absolute;background:transparent;border:0;cursor:pointer;padding:0}
+.plate{position:absolute;transform:translate(-50%,-50%);font:700 13px/1 "Pixelify Sans",monospace;color:#f6efe2;background:#3a2716;border:1px solid #1d130a;border-radius:2px;padding:2px 5px 3px;white-space:nowrap;pointer-events:none}
+.badge{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;display:grid;place-items:center;font:700 13px/1 "Pixelify Sans",monospace;background:#fff;color:#a52a23;border:2px solid #a52a23;border-radius:11px;pointer-events:none}
+.bub{position:absolute;transform:translate(var(--sx,-50%),-100%);width:max-content;max-width:min(25%,240px);background:#fffdf7;color:#1b2126;border:2px solid #1b2126;border-radius:3px;padding:4px 8px 6px;font-size:13px;line-height:1.3;box-shadow:3px 3px 0 rgba(0,0,0,.3);opacity:0;transition:opacity .35s;pointer-events:none}
+.bub.on{opacity:1}
+.bub::after{content:"";position:absolute;left:calc(var(--tx,50%) - 5px);bottom:-7px;width:9px;height:9px;background:#fffdf7;border-right:2px solid #1b2126;border-bottom:2px solid #1b2126;transform:rotate(45deg)}
+.bub b{font:700 14px "Pixelify Sans",monospace;margin-right:4px}
+.bub i{font-style:normal;font-size:13px;color:#56616a}
+.bub span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.narrow .bub{max-width:min(72%,280px)}
+#team{display:none;list-style:none;margin:14px 0 0;padding:0;gap:8px}
+.narrow #team{display:grid}
+#team button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;text-align:left;background:var(--field2);color:var(--fink);border:0;border-radius:6px;padding:10px 12px;font:inherit;min-height:44px;cursor:pointer}
+#team .dot{margin-top:7px}
+#team small{grid-column:2;color:var(--fmut);font-size:14px}
+.card{background:var(--card);color:var(--ink);border-radius:8px;padding:20px}
+.dir h2{font-size:30px}
+.lead{color:var(--mut);margin-top:6px;font-size:15px}
+#qs{list-style:none;margin:0;padding:0}
+.q{margin-top:18px}
+.qt{font-weight:700}
+.qc{margin-top:4px;color:var(--mut);font-size:15px}
+.op{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:6px;margin-top:6px;cursor:pointer;min-height:44px;font-size:15px}
+.op input{position:absolute;opacity:0;pointer-events:none}
+.op .l{width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:4px;font:700 15px/1 "Pixelify Sans",monospace}
+.op:has(input:checked){border-color:var(--ink);background:var(--sel)}
+.op:has(input:checked) .l{background:var(--ink);color:var(--card)}
+.op:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.op em{grid-column:2;font-style:normal;font-size:13px;font-weight:700;color:var(--acc2)}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+button.b{font:700 15px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.b.main{background:var(--ink);color:var(--card)}
+button.b:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#out{flex-basis:100%;font-weight:700;min-height:1.5em}
+.none{margin-top:14px;color:var(--mut)}
+.board{padding-top:36px;padding-bottom:44px}
+.board h2{font-size:clamp(28px,3.4vw,36px)}
+.board .lead{margin-bottom:6px}
+#tab{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:18px}
+#tab li{background:var(--card);border-radius:8px;padding:14px 16px;border-top:6px solid var(--c,#888)}
+#tab .m{font-size:14px;color:var(--mut);margin-bottom:6px}
+#tab .m b{color:var(--ink);font:700 16px "Pixelify Sans",monospace;margin-right:6px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+.foot b{color:var(--ink)}
+dialog{border:0;border-radius:10px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(10,16,20,.6)}
+.fh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 18px 0}
+#fcv{width:72px;height:104px;image-rendering:crisp-edges;image-rendering:pixelated;border-radius:6px}
+.fh h3{font-size:30px}
+#frol{color:var(--mut);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--sel)}
+.x{width:44px;height:44px;border-radius:6px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 22px/1 system-ui;cursor:pointer}
+.fb{padding:6px 18px 20px}
+.fb h4{font:700 15px "Pixelify Sans",monospace;margin:16px 0 4px;color:var(--mut)}
+.fb ul{margin:0;padding-left:20px}
+#fper{margin-top:12px;font-style:italic}
+#fupd{margin-top:16px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bub{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap head">
+  <div>
+   <h1>Oficina del estudio</h1>
+   <p class="sub"><span id="juego"></span> · <span id="fase"></span></p>
+  </div>
+  <p class="sum" id="sum" aria-label="Resumen del equipo"></p>
+ </div>
+</header>
+<main>
+ <section class="band office" aria-label="La oficina">
+  <div class="wrap grid">
+   <div>
+    <div class="stage" id="stage">
+     <canvas id="cv" width="256" height="192" role="img" aria-label="Oficina en pixel art con las seis personas del estudio"></canvas>
+     <div id="layer"></div>
+    </div>
+    <ul id="team" aria-label="Quién hace qué"></ul>
+   </div>
+   <aside class="card dir" id="director" aria-labelledby="dir-t">
+    <h2 id="dir-t">Para el director</h2>
+    <p class="lead">Marca una opción en cada pregunta y copia la respuesta para pegarla en el chat. La recomendada por el estudio va señalada.</p>
+    <ol id="qs"></ol>
+    <div class="ans" id="ans">
+     <button class="b" id="rec" type="button">Marcar las recomendadas</button>
+     <button class="b main" id="copy" type="button">Copiar respuesta</button>
+     <output id="out" aria-live="polite"></output>
+    </div>
+   </aside>
+  </div>
+ </section>
+ <section class="band board" id="tablon" aria-labelledby="tab-t">
+  <div class="wrap">
+   <h2 id="tab-t">Tablón</h2>
+   <p class="lead">Los cinco últimos mensajes entre departamentos.</p>
+   <ol id="tab"></ol>
+   <div class="foot"><p>Siguiente objetivo: <b id="next"></b></p><p>Actualizado el <span id="upd"></span></p></div>
+  </div>
+ </section>
+</main>
+<dialog id="ficha" aria-labelledby="fname">
+ <div class="fh">
+  <canvas id="fcv" width="18" height="26" aria-hidden="true"></canvas>
+  <div><h3 id="fname"></h3><p id="frol"></p><p class="chip" id="fst"></p></div>
+  <button class="x" id="fx" type="button" aria-label="Cerrar la ficha">×</button>
+ </div>
+ <div class="fb">
+  <p id="fper"></p>
+  <h4>Tarea actual</h4><p id="ftask"></p>
+  <h4>Último mensaje en el tablón</h4><p id="fmsg"></p>
+  <h4>Últimas entregas</h4><ul id="fent"></ul>
+  <p id="fupd"></p>
+ </div>
+</dialog>
+<script id="estado" type="application/json">
+{
+ "juego": "Lethes: Terra Castrexa",
+ "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
+ "actualizado": "2026-12-15 23:40",
+ "siguiente": "Terminar las reglas de pareja y los nombres; después, «Un año en Castrolandín» (0020), en una rama aparte para enseñártelo antes de integrarlo.",
+ "equipo": [
+  {
+   "id": "breogan",
+   "nombre": "Breogán",
+   "rol": "Producción · productor y CEO",
+   "estado": "trabajando",
+   "tarea": "Repartiendo tus respuestas a la ronda 8 (0020) y coordinando a Roi e Iria",
+   "ultimo_mensaje": "Ronda 8 respondida: primero «Un año en Castrolandín»; solo preguntas de rumbo; webs nuevas permitidas; música «arqueológica»; habla en castellano como licencia creativa.",
+   "entregas": [
+    "Ronda 8 registrada en la decisión 0020",
+    "Webs de sonido y licencias permitidas en el entorno",
+    "Registro de decisiones provisionales creado"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "antia",
+   "nombre": "Antía",
+   "rol": "Programación",
+   "estado": "libre",
+   "tarea": "Próximo: agenda por franjas y cola de órdenes, cuando las reglas de pareja entren en main",
+   "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
+   "entregas": [
+    "Compilado desde cero: 109 casos de prueba en verde",
+    "100 años de un castro de 150 personas: 0,02 s",
+    "Coste al cuadrado localizado: 15 000 personas tardan 42 s"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "xoan",
+   "nombre": "Xoán",
+   "rol": "Arte y gráficos",
+   "estado": "libre",
+   "tarea": "Próximo: rótulo de la crónica vetada, cuando la otra rama entre en main",
+   "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
+   "entregas": [
+    "Revisión de los renders con el listón de Attila y Manor Lords",
+    "Personas, vacas y ovejas nuevas en el render (14-12)",
+    "Vuelo en órbita de 14 s alrededor de Castrolandín (14-12)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "uxia",
+   "nombre": "Uxía",
+   "rol": "Sonido",
+   "estado": "libre",
+   "tarea": "Próximo: música «arqueológica» y fuentes de sonido; ya puede leer Freesound, xeno-canto y Sonniss",
+   "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
+   "entregas": [
+    "Mapa de lo que se oye por mes, hora, tiempo y lugar",
+    "Prueba sintetizada: 20 s de lluvia, viento y hogar",
+    "Licencias de audio revisadas (aún sin leer en su web)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "roi",
+   "nombre": "Roi",
+   "rol": "Jugabilidad",
+   "estado": "trabajando",
+   "tarea": "Diseño de «Un año en Castrolandín» y clasificación de las preguntas en rumbo y detalle",
+   "ultimo_mensaje": "Aún no hay bucle de juego: «un acuario que se mira». Propone «Un año en Castrolandín», un prototipo jugable con un consejo por estación.",
+   "entregas": [
+    "Revisión del proyecto con ojos de jugador",
+    "Recuento de la cola: de 68 preguntas, solo 8 bloqueaban",
+    "Borrador del diseño de personas (personas.md)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "iria",
+   "nombre": "Iria",
+   "rol": "Historia y realismo",
+   "estado": "trabajando",
+   "tarea": "Guía de habla en castellano y primera entrada del códice: la lengua de los galaicos",
+   "ultimo_mensaje": "Veto a la crónica en vídeo: rotula la fundación del 300 a. C. sobre el castro de hacia el 50 a. C. El Hierro está muy bien cubierto; Neolítico, Bronce y Roma, flojos.",
+   "entregas": [
+    "Revisión histórica del proyecto: 10 hallazgos y un veto",
+    "Estrabón III 3, 7 cotejado en LacusCurtius",
+    "Tiempos de trabajo: segunda revisión aplicada (14-12)"
+   ],
+   "actualizado": "2026-12-15"
+  }
+ ],
+ "preguntas": [],
+ "tablon": [
+  {
+   "fecha": "2026-12-15",
+   "autor": "Breogán",
+   "para": [
+    "Antía",
+    "Xoán",
+    "Uxía",
+    "Roi",
+    "Iria"
+   ],
+   "texto": "El director respondió la ronda 8 (0020): primero «Un año en Castrolandín»; solo preguntas de rumbo y lo de detalle, provisional; webs de sonido y licencias permitidas; música «arqueológica»; habla en castellano como licencia creativa."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Breogán",
+   "para": [
+    "Antía",
+    "Xoán",
+    "Uxía",
+    "Roi",
+    "Iria"
+   ],
+   "texto": "Cierre de la primera reunión. Mientras nos reuníamos, el director respondió 33 preguntas (0014–0018). Prioridad propuesta por unanimidad: «Un año en Castrolandín» sobre la agenda y la cola de órdenes de Antía. Veto de Iria aplicado a la crónica en vídeo."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Xoán",
+   "para": [
+    "Iria"
+   ],
+   "texto": "De acuerdo con el veto: la crónica llevará fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)». El fondo del 300 a. C., con cabañas de postes y barro, cuando lleguen las referencias."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Iria",
+   "para": [
+    "Xoán"
+   ],
+   "texto": "Lo que debe dominar la imagen es el parapeto de tierra de unos 7 m (Ayán 2002); la muralla de piedra, como paramento bajo encima y marcada como reconstrucción. Croa de tierra pisada, sin césped, y paisaje abierto con robledal en manchas."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Roi",
+   "para": [
+    "Antía"
+   ],
+   "texto": "Tu cola de órdenes es la capa de órdenes que yo pedía: se hace una sola vez. Te preparo el catálogo: unas 12 actividades, 6 lugares y 3 franjas al día."
+  }
+ ]
+}
+</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('estado').textContent || '{}');
+const W = 256, H = 192;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}${m[4] ? ' a las ' + m[4] : ''}` : String(s || ''); };
+
+// Fixed look of each member: colours, hair, desk and character.
+const LOOK = {
+ breogan:{color:'#e8a33a',skin:'#e2ad88',skinD:'#c48f6b',skinL:'#f1c6a6',hair:'#a29c96',style:'bald',beard:'#8f8984',beardD:'#6a6561',shirt:'#f1efe9',shirtD:'#cfc9bf',jacket:'#2f3f4d',pants:'#2f3f4d',per:'Productor. Reparte el trabajo, modera las reuniones y es el único que habla contigo.'},
+ antia:{color:'#1f9d94',skin:'#f1c8a6',skinD:'#d6a983',hair:'#3a2a22',style:'bun',glasses:'#262626',shirt:'#1f7f78',shirtD:'#17625d',pants:'#383d52',hoodie:true,per:'Pragmática: si no compila, no rinde y no tiene pruebas, no está hecho.'},
+ xoan:{color:'#e07b24',skin:'#d9a27c',skinD:'#bd8762',hair:'#2b211b',style:'curly',beard:'#3d2e24',beardD:'#2b211b',shirt:'#d39a2c',shirtD:'#ad7c1f',pants:'#4a4f39',per:'Perfeccionista visual: listón mínimo Total War: Attila; la meta, Kingdom Come: Deliverance.'},
+ uxia:{color:'#a8508f',skin:'#f3cdb0',skinD:'#d9ae90',hair:'#a3452c',style:'long',shirt:'#8e3f78',shirtD:'#71315f',pants:'#2d3340',phones:'#e8a33a',per:'Vive del ambiente: lluvia, viento atlántico, fuego y ganado. No inventa instrumentos ni lenguas.'},
+ roi:{color:'#d9483b',skin:'#c98e66',skinD:'#ad754f',hair:'#d8b15a',style:'spiky',shirt:'#d9483b',shirtD:'#b4392e',pants:'#3b5a7a',per:'Defiende la diversión, el ritmo y la claridad frente a la complejidad que aburre.'},
+ iria:{color:'#3c6fb0',skin:'#efc19e',skinD:'#d3a37f',hair:'#1e1b1d',streak:'#bdb8b3',style:'bob',glasses:'#7a4b2a',shirt:'#3c5f8f',shirtD:'#2e4a72',scarf:'#e0a636',pants:'#4a3b33',per:'Puntillosa con las fuentes. Tiene veto histórico: nada con un anacronismo entra sin su visto bueno.'}
+};
+const DESK = {antia:[16,0],breogan:[100,0],xoan:[184,0],uxia:[16,1],roi:[100,1],iria:[184,1]};
+const ROWY = [68,150];
+const FREE = [{x:38,y:90,k:'stand'},{x:202,y:92,k:'sofa'},{x:218,y:92,k:'sofa'},{x:54,y:94,k:'stand'},{x:234,y:92,k:'sofa'},{x:178,y:90,k:'stand'}];
+const ST = {'trabajando':['work','#3f9a5f'],'en reunión':['meet','#3c6fb0'],'esperando al director':['wait','#e8a33a'],'libre':['free','#8a949c']};
+
+const team = (D.equipo || []).map((m, i) => ({...m, L: LOOK[m.id] || LOOK.breogan, k: (ST[m.estado] || ST.libre)[0], sc: (ST[m.estado] || ST.libre)[1], seed: i * 7 + 3}));
+let mi = 0, fi = 0;
+const nMeet = team.filter(p => p.k === 'meet').length;
+for (const p of team) {
+ const d = DESK[p.id] || [16 + (team.indexOf(p) % 3) * 84, team.indexOf(p) > 2 ? 1 : 0];
+ p.dx = d[0]; p.row = d[1]; p.dy = ROWY[d[1]];
+ if (p.k === 'meet') { p.x = Math.round(128 - nMeet * 7) + mi * 14; p.y = 90; p.at = 'meet'; mi++; }
+ else if (p.k === 'free') { const s = FREE[fi++ % FREE.length]; p.x = s.x; p.y = s.y; p.at = s.k; }
+ else { p.x = p.dx + 22; p.y = p.dy - 14; p.at = 'desk'; }
+}
+
+// ---------- drawing ----------
+const cv = $('#cv');
+let g = cv.getContext('2d');
+let f = 0, night = false;
+const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+const PAL = {
+ day:{ceil:'#a8977d',wall:'#dccdb2',wall2:'#cdbb9d',base:'#7b5b3f',floor:'#c4935e',fl:'#b98957',fd:'#a67945',gT:'#9fb3c3',gB:'#d1dbe2',h1:'#8aa18d',h2:'#5f7d67',rain:'#f2f7fa',fr:'#efe9de',frD:'#b9ad99',desk:'#9a6b43',deskT:'#b27e51',deskD:'#6e4a2c',met:'#3a4047',metL:'#59616a',scr:'#9bdcff',rug:'#2f5d7c',rugL:'#3d7097',paper:'#fbfaf6',sofa:'#35607d',sofaL:'#42739a',sofaD:'#28495f',glow:null,shade:'rgba(60,35,15,.16)'},
+ night:{ceil:'#25212b',wall:'#4b4453',wall2:'#403a48',base:'#2d2420',floor:'#5c4535',fl:'#553f31',fd:'#4b382b',gT:'#0d1723',gB:'#22344a',h1:'#1d2c2a',h2:'#132220',rain:'#7f97ad',fr:'#8c8577',frD:'#6a6358',desk:'#5e4129',deskT:'#6e4d32',deskD:'#3e2a19',met:'#202429',metL:'#30363c',scr:'#7fd0ff',rug:'#1e3a4f',rugL:'#26496a',paper:'#d4d0c6',sofa:'#22404f',sofaL:'#2b5063',sofaD:'#183140',glow:'rgba(255,196,110,.14)',shade:'rgba(0,0,0,.25)'}
+};
+const lerp = (a, b, t) => { const p = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const ell = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); R(cx - w, cy + dy, w * 2 + 1, 1, c); } };
+
+const drops = Array.from({length: 28}, () => ({x: 10 + Math.random() * 54, y: 9 + Math.random() * 26, v: 1 + Math.random() * 1.5}));
+const smoke = [0, 4, 8];
+
+function room(P) {
+ R(0, 0, W, 4, P.ceil); R(0, 4, W, 34, P.wall); R(0, 36, W, 8, P.wall2); R(0, 44, W, 2, P.base);
+ R(0, 46, W, H - 46, P.floor);
+ for (let y = 46, r = 0; y < H; y += 6, r++) { R(0, y, W, 1, P.fd); for (let x = (r % 2) * 24 + 10; x < W; x += 48) R(x, y + 1, 1, 5, P.fl); }
+}
+function windowScene(P) {
+ R(8, 7, 58, 30, P.fr);
+ for (let i = 0; i < 26; i++) R(10, 9 + i, 54, 1, lerp(P.gT, P.gB, i / 25));
+ for (let x = 10; x < 64; x++) {
+  const t1 = 22 + Math.round(3 * Math.sin(x * 0.12) + 2 * Math.sin(x * 0.31));
+  R(x, t1, 1, 35 - t1, P.h1);
+  const t2 = 28 + Math.round(2 * Math.sin(x * 0.2 + 1));
+  R(x, t2, 1, 35 - t2, P.h2);
+ }
+ // a castro on the far hill: stone rings and a thread of smoke
+ const st = night ? '#4c5552' : '#b7b2a6', th = night ? '#5a4a2a' : '#a98543';
+ R(26, 19, 6, 1, st); R(25, 20, 8, 1, st); R(27, 18, 2, 1, th); R(30, 18, 2, 1, th);
+ if (!night) for (const s of smoke) { const yy = 17 - ((s + f / 3) % 8); R(28 + ((yy | 0) % 2), yy, 1, 1, '#e8ebec'); }
+ for (const d of drops) R(d.x, d.y, 1, 2, P.rain);
+ R(36, 9, 2, 26, P.fr); R(10, 21, 54, 2, P.fr); R(6, 36, 62, 3, P.frD);
+}
+function posters(P) {
+ // castro poster (round stone houses above the sea)
+ R(73, 9, 26, 27, '#2b2f33'); R(75, 11, 22, 23, '#ead9a4'); R(75, 28, 22, 6, '#4f7f9c'); R(75, 27, 22, 1, '#6f9bb5');
+ for (let x = 75; x < 97; x++) { const t = 23 + Math.round(2 * Math.sin(x * 0.4)); R(x, t, 1, 28 - t, '#7b8a5a'); }
+ const hut = (x, y) => { R(x, y + 2, 5, 3, '#8d8579'); R(x + 1, y, 3, 2, '#b48a3c'); R(x, y + 1, 5, 1, '#9c7632'); R(x + 2, y + 3, 1, 2, '#3b3530'); };
+ hut(77, 18); hut(83, 16); hut(89, 19); R(77, 12, 18, 2, '#2b2f33');
+ // hórreo poster
+ R(103, 9, 24, 27, '#2b2f33'); R(105, 11, 20, 23, '#c9533f');
+ R(108, 27, 2, 5, '#e3dccf'); R(119, 27, 2, 5, '#e3dccf'); R(107, 26, 4, 1, '#f3ede2'); R(118, 26, 4, 1, '#f3ede2');
+ R(107, 19, 15, 7, '#efe4cc'); for (let k = 0; k < 7; k++) R(108 + k * 2, 20, 1, 5, '#b8a585');
+ R(106, 17, 17, 2, '#6d3326'); R(108, 16, 13, 1, '#6d3326'); R(110, 15, 9, 1, '#6d3326');
+ R(121, 12, 1, 4, '#f3ede2'); R(120, 13, 3, 1, '#f3ede2'); R(108, 14, 1, 2, '#f3ede2');
+ R(106, 32, 18, 1, '#e8b7a8');
+}
+function whiteboard(P) {
+ R(131, 7, 60, 29, P.metL); R(133, 9, 56, 25, night ? '#b9bdbf' : '#f7f8f6');
+ R(151, 10, 1, 23, '#c9ced1'); R(170, 10, 1, 23, '#c9ced1');
+ const notes = (D.tablon || []).slice(0, 5);
+ notes.forEach((n, i) => { const m = team.find(p => p.nombre === n.autor); const c = m ? m.L.color : '#f7d54a'; const x = 135 + (i % 3) * 19, y = 11 + Math.floor(i / 3) * 10; R(x, y, 8, 7, c); R(x + 1, y + 2, 6, 1, 'rgba(255,255,255,.55)'); R(x + 1, y + 4, 4, 1, 'rgba(255,255,255,.55)'); });
+ R(173, 25, 7, 6, '#f7d54a'); R(181, 24, 6, 6, '#9fd38b');
+ R(138, 34, 46, 2, '#8a9096'); R(146, 33, 5, 1, '#d9483b'); R(153, 33, 5, 1, '#3c6fb0');
+}
+function clock(P) {
+ const cx = 204, cy = 18;
+ ell(cx, cy, 7, 7, '#2b2f33'); ell(cx, cy, 6, 6, night ? '#cfcac0' : '#f6f2ea');
+ const now = new Date(), m = now.getMinutes(), h = now.getHours() % 12 + m / 60;
+ const hand = (a, len, c) => { for (let t = 0; t <= len; t += 0.5) R(cx + Math.round(Math.cos(a) * t), cy + Math.round(Math.sin(a) * t), 1, 1, c); };
+ hand(m / 60 * Math.PI * 2 - Math.PI / 2, 5, '#2b2f33'); hand(h / 12 * Math.PI * 2 - Math.PI / 2, 3, '#a52a23');
+}
+function door(P) {
+ R(220, 7, 28, 39, P.deskD); R(222, 9, 24, 37, P.desk); R(225, 25, 18, 1, P.deskD); R(225, 25, 1, 18, P.deskD); R(242, 25, 1, 18, P.deskD);
+ R(227, 12, 14, 9, P.gT); R(227, 12, 14, 1, P.gB); R(241, 30, 2, 2, '#d4b45a');
+ // mailbox for the director's questions
+ const q = (D.preguntas || []).length;
+ R(209, 27, 10, 2, '#a52a23'); R(210, 29, 8, 8, '#c8342c'); R(211, 31, 6, 1, '#5a1612'); R(210, 36, 8, 1, '#8e231d');
+ R(218, q ? 23 : 29, 1, q ? 7 : 1, '#5e5e5e'); if (q) R(218, 23, 3, 2, '#f1c232');
+}
+function rack(P) {
+ R(2, 48, 11, 38, P.met); for (let y = 51; y < 84; y += 5) R(3, y, 9, 4, P.metL);
+ for (let i = 0; i < 7; i++) R(10, 52 + i * 5, 1, 1, (f + i * 3) % 9 < 6 ? '#55e07a' : '#1f5a2c');
+ R(4, 52, 3, 1, '#2a2e33'); R(4, 62, 3, 1, '#2a2e33');
+}
+function plant(x, y, s) {
+ R(x, y + 10 * s, 8 * s, 7 * s, '#9c4f2c'); R(x, y + 10 * s, 8 * s, 1, '#b8623a');
+ const lv = [[3,0],[0,3],[6,2],[1,7],[5,6],[3,4],[7,6],[-1,6]];
+ for (const [a, b] of lv) { R(x + a * s, y + b * s, 3 * s, 2 * s, '#3f8a4d'); R(x + a * s, y + b * s, 2 * s, 1, '#5fae6a'); }
+}
+function coffee(P) {
+ R(4, 98, 30, 3, P.deskT); R(4, 101, 30, 15, P.deskD); R(6, 103, 12, 11, P.desk); R(20, 103, 12, 11, P.desk); R(17, 107, 1, 2, '#d4b45a');
+ R(7, 86, 11, 12, '#2b2f33'); R(8, 88, 9, 3, '#454b52'); R(11, 93, 3, 3, '#1b1d20'); R(15, 89, 1, 1, f % 10 < 5 ? '#e74c3c' : '#7a2620');
+ R(22, 94, 3, 4, '#f3efe6'); R(27, 94, 3, 4, '#e8a33a'); R(25, 95, 1, 2, '#f3efe6');
+}
+function rugTable(P) {
+ R(76, 92, 104, 36, P.rug); R(79, 95, 98, 30, P.rugL); R(81, 97, 94, 26, P.rug);
+}
+function meetingChairs(P) { for (let i = 0; i < 6; i++) { const x = 87 + i * 14; R(x - 1, 92, 14, 9, P.metL); R(x, 93, 12, 7, P.met); } }
+function meetingTable(P) {
+ R(82, 104, 92, 10, P.deskT); R(82, 104, 92, 1, lerp(P.deskT, '#ffffff', 0.25)); R(82, 114, 92, 4, P.deskD); R(84, 118, 2, 6, P.deskD); R(170, 118, 2, 6, P.deskD);
+ R(98, 106, 8, 5, P.paper); R(146, 106, 8, 5, P.paper); R(124, 106, 5, 4, '#f3efe6');
+ if (P.glow) ell(128, 109, 34, 8, P.glow);
+}
+function sofaBack(P) { R(194, 98, 58, 10, P.sofa); R(194, 98, 58, 1, P.sofaL); }
+function sofaFront(P) { R(194, 106, 58, 10, P.sofaL); R(194, 115, 58, 2, P.sofaD); R(191, 99, 5, 18, P.sofaD); R(250, 99, 5, 18, P.sofaD); }
+function monitor(mx, my, P, on, side) {
+ R(mx, my, 14, 10, P.met); R(mx + 1, my + 1, 12, 8, P.metL); R(mx + 5, my + 10, 4, 2, P.met); R(mx + 3, my + 11, 8, 1, P.met);
+ if (on) { R(side === 'right' ? mx + 13 : mx, my, 1, 10, P.scr); if (P.glow) ell(mx + 7, my + 5, 12, 7, 'rgba(130,200,255,.12)'); }
+}
+function chair(x, y, P) { R(x - 2, y + 4, 16, 10, P.metL); R(x - 1, y + 5, 14, 8, P.met); }
+function desk(p, P) {
+ const {dx, dy} = p, on = p.at === 'desk' && p.k === 'work';
+ R(dx, dy, 56, 10, P.deskT); R(dx, dy, 56, 1, lerp(P.deskT, '#ffffff', 0.25)); R(dx, dy + 10, 56, 6, P.deskD); R(dx + 1, dy + 16, 2, 6, P.deskD); R(dx + 53, dy + 16, 2, 6, P.deskD);
+ R(dx, dy + 22, 56, 1, P.shade);
+ monitor(dx + 5, dy - 9, P, on, 'right');
+ R(dx + 22, dy + 4, 12, 3, '#d5d8db'); for (let k = 0; k < 5; k++) R(dx + 23 + k * 2, dy + 5, 1, 1, '#a5abb0');
+ switch (p.id) {
+  case 'antia': monitor(dx + 38, dy - 9, P, on, 'left'); R(dx + 49, dy + 4, 4, 3, '#f4cf3a'); R(dx + 52, dy + 4, 2, 1, '#e8862a'); R(dx + 50, dy + 3, 2, 1, '#f4cf3a'); R(dx + 40, dy + 3, 3, 4, '#f3efe6'); break;
+  case 'breogan': R(dx + 39, dy + 2, 10, 7, P.paper); R(dx + 40, dy + 4, 7, 1, '#b8bcc0'); R(dx + 40, dy + 6, 6, 1, '#b8bcc0'); R(dx + 51, dy + 2, 3, 6, '#1f2226'); R(dx + 51, dy + 3, 3, 3, f % 30 < 4 ? '#9bdcff' : '#2c3238'); R(dx + 44, dy - 3, 4, 3, '#9c4f2c'); R(dx + 43, dy - 6, 2, 3, '#3f8a4d'); R(dx + 46, dy - 7, 2, 4, '#5fae6a'); break;
+  case 'xoan': R(dx + 38, dy + 2, 13, 7, '#2a2d31'); R(dx + 39, dy + 3, 11, 5, '#3a3f45'); R(dx + 42 + (on ? (f % 6) : 2), dy + 1, 1, 4, '#ececec'); R(dx + 52, dy + 1, 2, 2, '#c94f3d'); R(dx + 52, dy + 3, 2, 2, '#4f7f9c'); R(dx + 52, dy + 5, 2, 2, '#7b8a5a'); R(dx + 52, dy + 7, 2, 2, '#e3dccf'); break;
+  case 'uxia': R(dx + 38, dy + 2, 14, 7, '#5d6369'); for (let k = 0; k < 4; k++) { R(dx + 39 + k * 3, dy + 3, 1, 1, ['#e74c3c','#f1c232','#55e07a','#3498db'][k]); R(dx + 39 + k * 3, dy + 5 + ((f + k) % 3 && on ? 0 : 1), 1, 2, '#ececec'); } R(dx + 53, dy - 7, 2, 4, '#2b2b2b'); R(dx + 54, dy - 3, 1, 6, '#8a8a8a'); R(dx + 52, dy + 3, 4, 1, '#2b2b2b'); break;
+  case 'roi': R(dx + 40, dy + 3, 10, 4, '#4a4f56'); R(dx + 39, dy + 5, 2, 3, '#4a4f56'); R(dx + 49, dy + 5, 2, 3, '#4a4f56'); R(dx + 42, dy + 4, 1, 3, '#1d1f22'); R(dx + 41, dy + 5, 3, 1, '#1d1f22'); R(dx + 47, dy + 4, 1, 1, '#e74c3c'); R(dx + 46, dy + 5, 1, 1, '#3498db'); R(dx + 6, dy - 8, 3, 3, '#f7d54a'); R(dx + 15, dy - 7, 3, 3, '#f29ac0'); R(dx + 53, dy + 2, 2, 3, '#f7d54a'); break;
+  case 'iria': R(dx + 38, dy - 3, 14, 3, '#7a2e2e'); R(dx + 39, dy - 6, 12, 3, '#2e5a7a'); R(dx + 38, dy - 9, 13, 3, '#c8a24a'); R(dx + 39, dy - 8, 11, 1, '#e3c77a'); R(dx + 40, dy + 2, 12, 7, P.paper); R(dx + 46, dy + 2, 1, 7, '#b8ab90'); R(dx + 41, dy + 4, 4, 1, '#b8bcc0'); R(dx + 48, dy + 4, 3, 1, '#b8bcc0'); R(dx + 53, dy + 5, 3, 2, '#b5603a'); R(dx + 54, dy + 4, 2, 1, '#c97a50'); break;
+ }
+}
+function hair(L, x, y) {
+ const h = L.hair;
+ switch (L.style) {
+  case 'bun': R(x + 2, y, 8, 3, h); R(x + 1, y + 1, 1, 5, h); R(x + 10, y + 1, 1, 5, h); R(x + 4, y - 2, 4, 2, h); R(x + 5, y - 3, 2, 1, h); R(x + 2, y + 3, 2, 1, h); break;
+  case 'spiky': R(x + 2, y, 8, 3, h); R(x + 1, y + 1, 1, 3, h); R(x + 10, y + 1, 1, 3, h); R(x + 3, y - 1, 1, 1, h); R(x + 5, y - 1, 2, 1, h); R(x + 8, y - 1, 1, 1, h); R(x + 6, y + 3, 3, 1, h); break;
+  case 'curly': R(x + 1, y, 10, 3, h); R(x + 2, y - 1, 2, 1, h); R(x + 5, y - 1, 2, 1, h); R(x + 8, y - 1, 2, 1, h); R(x + 1, y + 3, 1, 3, h); R(x + 10, y + 3, 1, 3, h); R(x + 3, y + 3, 1, 1, h); R(x + 7, y + 3, 1, 1, h); break;
+  case 'long': R(x + 2, y, 8, 3, h); R(x + 1, y + 1, 1, 12, h); R(x + 10, y + 1, 1, 12, h); R(x + 2, y + 1, 1, 6, h); R(x + 9, y + 1, 1, 6, h); R(x + 3, y + 3, 3, 1, h); break;
+  case 'bob': R(x + 1, y, 10, 3, h); R(x + 1, y + 3, 2, 5, h); R(x + 9, y + 3, 2, 5, h); R(x + 3, y + 3, 4, 1, h); R(x + 8, y + 1, 2, 1, L.streak); break;
+  case 'bald': R(x + 2, y + 3, 1, 3, h); R(x + 9, y + 3, 1, 3, h); R(x + 4, y + 1, 3, 1, L.skinL); break;
+ }
+}
+function person(p, o = {}) {
+ const L = p.L, x = p.x, y = p.y, stand = p.at === 'stand' || o.stand;
+ const talk = o.talk, blink = (f + p.seed) % 41 === 0, look = p.k === 'wait' && (f + p.seed) % 60 < 30 ? 1 : 0;
+ if (L.style === 'long') R(x + 1, y + 2, 10, 12, L.hair);
+ R(x + 2, y + 9, 8, 1, L.shirt); R(x + 1, y + 10, 10, 7, L.shirt); R(x + 1, y + 10, 1, 7, L.shirtD); R(x + 10, y + 10, 1, 7, L.shirtD);
+ if (L.jacket) { R(x + 1, y + 10, 3, 7, L.jacket); R(x + 8, y + 10, 3, 7, L.jacket); R(x + 2, y + 9, 2, 1, L.jacket); R(x + 8, y + 9, 2, 1, L.jacket); }
+ if (L.hoodie) { R(x + 2, y + 9, 8, 1, L.shirtD); R(x + 4, y + 11, 1, 2, '#e9e9e9'); R(x + 7, y + 11, 1, 2, '#e9e9e9'); }
+ R(x + 5, y + 9, 2, 1, L.skinD);
+ R(x + 2, y + 1, 8, 8, L.skin); R(x + 9, y + 2, 1, 6, L.skinD); R(x + 1, y + 4, 1, 2, L.skin); R(x + 10, y + 4, 1, 2, L.skinD);
+ hair(L, x, y);
+ if (blink) { R(x + 4, y + 5, 1, 1, L.skinD); R(x + 7, y + 5, 1, 1, L.skinD); }
+ else { R(x + 4 + look, y + 5, 1, 1, '#1d1b1a'); R(x + 7 + look, y + 5, 1, 1, '#1d1b1a'); }
+ if (L.glasses) { R(x + 3, y + 4, 6, 1, L.glasses); R(x + 3, y + 5, 1, 1, L.glasses); R(x + 8, y + 5, 1, 1, L.glasses); R(x + 5, y + 5, 2, 1, L.glasses); }
+ if (L.beard) { R(x + 2, y + 6, 8, 3, L.beard); R(x + 3, y + 9, 6, 1, L.beard); R(x + 5, y + 7, 2, 1, talk ? '#3a1f1a' : L.beardD); }
+ else R(x + 5, y + 7, 2, talk ? 2 : 1, talk ? '#6b2a24' : L.skinD);
+ if (L.scarf) { R(x + 2, y + 9, 8, 2, L.scarf); R(x + 7, y + 11, 2, 3, L.scarf); }
+ if (L.phones) { R(x + 1, y - 1, 10, 1, '#24262a'); R(x, y + 3, 2, 4, L.phones); R(x + 10, y + 3, 2, 4, L.phones); }
+ if (stand) {
+  R(x, y + 10, 1, 6, L.shirt); R(x + 11, y + 10, 1, 6, L.shirtD); R(x, y + 16, 1, 1, L.skin);
+  R(x + 3, y + 17, 3, 4, L.pants); R(x + 6, y + 17, 3, 4, L.pants); R(x + 2, y + 21, 4, 1, '#2a2522'); R(x + 6, y + 21, 4, 1, '#2a2522');
+  if (p.at === 'stand') { R(x + 11, y + 13, 3, 3, '#f3efe6'); R(x + 14, y + 14, 1, 1, '#f3efe6'); R(x + 11, y + 15, 1, 1, L.skin); if (!o.still) { const s = f % 6; R(x + 12, y + 11 - (s >> 1), 1, 1, '#e9ecee'); } }
+  else R(x + 11, y + 16, 1, 1, L.skin);
+ }
+ if (p.at === 'sofa') { R(x + 8, y + 12, 3, 3, '#f3efe6'); R(x + 7, y + 13, 1, 1, L.skin); }
+ if (p.k === 'wait' && p.at === 'desk') {
+  const b = (f >> 2) % 2;
+  R(x + 12, y - 4 - b, 7, 8, '#ffffff'); R(x + 12, y + 4 - b, 2, 1, '#ffffff');
+  R(x + 14, y - 3 - b, 3, 1, '#2b2f33'); R(x + 16, y - 2 - b, 1, 1, '#2b2f33'); R(x + 15, y - 1 - b, 1, 1, '#2b2f33'); R(x + 15, y + 1 - b, 1, 1, '#2b2f33');
+ }
+}
+function hands(p, sy) {
+ const L = p.L, x = p.x, t = p.k === 'work' ? f % 2 : 0;
+ R(x + 1, sy + 1, 3, 2, L.shirt); R(x + 8, sy + 1, 3, 2, L.shirt);
+ if (L.jacket) { R(x + 1, sy + 1, 3, 2, L.jacket); R(x + 8, sy + 1, 3, 2, L.jacket); }
+ R(x + 2, sy + 3 - t, 2, 2, L.skin); R(x + 8, sy + 2 + t, 2, 2, L.skin);
+}
+
+function draw() {
+ g = cv.getContext('2d');
+ const P = night ? PAL.night : PAL.day;
+ room(P); windowScene(P); posters(P); whiteboard(P); clock(P); door(P); rack(P);
+ plant(244, 44, 1); coffee(P); rugTable(P);
+ const at = (row) => team.filter(p => p.row === row);
+ for (const p of at(0)) { chair(p.dx + 22, p.dy - 14, P); if (p.at === 'desk') person(p); }
+ for (const p of at(0)) { desk(p, P); if (p.at === 'desk') hands(p, p.dy); }
+ const meet = team.filter(p => p.at === 'meet');
+ const speaker = meet.length ? meet[Math.floor(f / 18) % meet.length] : null;
+ for (const p of team.filter(p => p.at === 'stand' && p.y < 92)) person(p);
+ meetingChairs(P);
+ for (const p of meet) person(p, {talk: p === speaker && f % 4 < 2});
+ meetingTable(P);
+ for (const p of meet) hands(p, 104);
+ for (const p of team.filter(p => p.at === 'stand' && p.y >= 92)) person(p);
+ sofaBack(P);
+ for (const p of team.filter(p => p.at === 'sofa')) person(p);
+ sofaFront(P);
+ for (const p of at(1)) { chair(p.dx + 22, p.dy - 14, P); if (p.at === 'desk') person(p); }
+ for (const p of at(1)) { desk(p, P); if (p.at === 'desk') hands(p, p.dy); }
+ plant(4, 170, 1); plant(242, 170, 1);
+ if (P.glow) { ell(56, 60, 40, 10, 'rgba(255,196,110,.05)'); ell(200, 60, 40, 10, 'rgba(255,196,110,.05)'); }
+}
+
+// ---------- overlay: bubbles, plates, hit areas ----------
+const layer = $('#layer');
+const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
+const head = p => [p.x + 6, p.y - (p.L.style === 'bun' ? 6 : 3)];
+let html = '';
+for (const p of team) {
+ html += `<span class="plate" style="left:${pct(p.dx + 28, W)};top:${pct(p.dy + 13, H)}">${esc(p.nombre)}</span>`;
+}
+for (const [i, p] of team.entries()) {
+ const [hx, hy] = head(p), a = hx / W * 100, sx = a < 16 ? -12 : a > 84 ? -88 : -50;
+ html += `<div class="bub" id="b${i}" style="left:${a.toFixed(2)}%;top:${pct(hy, H)};--sx:${sx}%;--tx:${-sx}%"><b>${esc(p.nombre)}</b><i>${esc(p.estado)}</i><span>${esc(p.tarea)}</span></div>`;
+ html += `<button class="hit" type="button" data-i="${i}" aria-label="${esc(p.nombre)}, ${esc(p.rol)}: ${esc(p.estado)}. Ver su ficha" style="left:${pct(p.x - 8, W)};top:${pct(p.y - 6, H)};width:${pct(28, W)};height:${pct(p.at === 'stand' ? 32 : 26, H)}"></button>`;
+}
+const nq = (D.preguntas || []).length;
+html += `<button class="spot" type="button" id="mail" aria-label="Buzón del director: ${nq} preguntas pendientes" style="left:${pct(204, W)};top:${pct(20, H)};width:${pct(20, W)};height:${pct(20, H)}"></button>`;
+if (nq) html += `<span class="badge" style="left:${pct(214, W)};top:${pct(20, H)}">${nq}</span>`;
+html += `<button class="spot" type="button" id="wb" aria-label="Pizarra: ver el tablón" style="left:${pct(131, W)};top:${pct(7, H)};width:${pct(60, W)};height:${pct(29, H)}"></button>`;
+layer.innerHTML = html;
+
+const stage = $('#stage');
+const bubs = team.map((p, i) => document.getElementById('b' + i));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rot = 0;
+function bubbles() {
+ const narrow = stage.clientWidth < 600;
+ document.body.classList.toggle('narrow', narrow);
+ const meet = team.map((p, i) => i).filter(i => team[i].at === 'meet');
+ const fixed = team.map((p, i) => i).filter(i => team[i].at !== 'meet');
+ let show;
+ if (narrow) show = reduce ? [] : [rot % team.length];
+ else {
+  // Bubbles that would overlap take turns; the rest stay visible.
+  const cand = fixed.concat(meet.length ? [meet[rot % meet.length]] : []);
+  const k = rot % cand.length, order = cand.slice(k).concat(cand.slice(0, k)), rects = [];
+  const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+  show = [];
+  for (const i of order) {
+   const r = bubs[i].getBoundingClientRect();
+   if (rects.some(q => hit(q, r))) continue;
+   rects.push(r); show.push(i);
+  }
+ }
+ bubs.forEach((b, i) => b && b.classList.toggle('on', show.includes(i)));
+}
+const ro = new ResizeObserver(bubbles); ro.observe(stage);
+if (!reduce) setInterval(() => { rot++; bubbles(); }, 4500);
+
+// ---------- page text ----------
+$('#juego').textContent = D.juego || '';
+$('#fase').textContent = D.fase || '';
+$('#upd').textContent = fmt(D.actualizado);
+$('#next').textContent = D.siguiente || '';
+const counts = {};
+for (const p of team) counts[p.estado] = (counts[p.estado] || 0) + 1;
+$('#sum').innerHTML = Object.keys(ST).filter(k => counts[k]).map(k => `<span><i class="dot" style="background:${ST[k][1]}"></i>${counts[k]} ${esc(k)}</span>`).join('');
+$('#team').innerHTML = team.map((p, i) => `<li><button type="button" data-i="${i}"><i class="dot" style="background:${p.L.color}"></i><span><b>${esc(p.nombre)}</b> · ${esc(p.estado)}</span><small>${esc(p.tarea)}</small></button></li>`).join('');
+
+const Q = D.preguntas || [];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('oficina-respuestas') || '{}'); } catch (e) { saved = {}; }
+$('#qs').innerHTML = Q.length ? Q.map(q => `<li class="q"><p class="qt">${esc(q.n)}. ${esc(q.pregunta)}</p>${q.contexto ? `<p class="qc">${esc(q.contexto)}</p>` : ''}<div role="radiogroup" aria-label="Pregunta ${esc(q.n)}">${(q.opciones || []).map(o => `<label class="op"><input type="radio" name="q${esc(q.n)}" value="${esc(o.letra)}"${saved[q.pregunta] === o.letra ? ' checked' : ''}><span class="l">${esc(o.letra)}</span><span>${esc(o.texto)}</span>${o.recomendada ? '<em>★ Recomendada por el estudio</em>' : ''}</label>`).join('')}</div></li>`).join('') : '';
+if (!Q.length) { $('#ans').hidden = true; $('#qs').insertAdjacentHTML('afterend', '<p class="none">No hay preguntas pendientes.</p>'); }
+$('#qs').addEventListener('change', e => { const q = Q.find(q => 'q' + q.n === e.target.name); if (!q) return; saved[q.pregunta] = e.target.value; try { localStorage.setItem('oficina-respuestas', JSON.stringify(saved)); } catch (err) {} });
+$('#rec').addEventListener('click', () => { for (const q of Q) { const o = (q.opciones || []).find(o => o.recomendada); const el = o && document.querySelector(`input[name="q${q.n}"][value="${o.letra}"]`); if (el) { el.checked = true; saved[q.pregunta] = o.letra; } } try { localStorage.setItem('oficina-respuestas', JSON.stringify(saved)); } catch (err) {} });
+$('#copy').addEventListener('click', async () => {
+ const txt = Q.map(q => { const c = document.querySelector(`input[name="q${q.n}"]:checked`); return c ? q.n + c.value : null; }).filter(Boolean).join(', ');
+ const out = $('#out');
+ if (!txt) { out.textContent = 'Marca al menos una opción.'; return; }
+ try { await navigator.clipboard.writeText(txt); out.textContent = 'Copiado: ' + txt; } catch (e) { out.textContent = 'Cópialo a mano: ' + txt; }
+});
+
+const tab = D.tablon || [];
+$('#tab').innerHTML = tab.map(e => { const m = team.find(p => p.nombre === e.autor); return `<li style="--c:${m ? m.L.color : '#888'}"><p class="m"><b>${esc(e.autor)}</b>${(e.para || []).length ? '→ ' + esc(e.para.join(', ')) + ' · ' : ''}${esc(fmt(e.fecha))}</p><p>${esc(e.texto)}</p></li>`; }).join('');
+
+// ---------- the profile dialog ----------
+const dlg = $('#ficha');
+function open(i) {
+ const p = team[i]; if (!p) return;
+ $('#fname').textContent = p.nombre; $('#frol').textContent = p.rol;
+ $('#fst').innerHTML = `<i class="dot" style="background:${p.sc}"></i>${esc(p.estado)}`;
+ $('#fper').textContent = p.L.per || ''; $('#ftask').textContent = p.tarea; $('#fmsg').textContent = p.ultimo_mensaje;
+ $('#fent').innerHTML = (p.entregas || []).map(e => `<li>${esc(e)}</li>`).join('');
+ $('#fupd').textContent = 'Actualizado el ' + fmt(p.actualizado);
+ const fc = $('#fcv'), save = g; g = fc.getContext('2d');
+ R(0, 0, 18, 26, p.L.color); R(0, 20, 18, 6, 'rgba(0,0,0,.18)');
+ person({...p, x: 3, y: 3, at: 'portrait', k: 'free'}, {stand: true, still: true});
+ g = save;
+ if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+const close = () => { if (dlg.open) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); } };
+$('#fx').addEventListener('click', close);
+dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i); });
+$('#mail').addEventListener('click', () => { $('#director').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
+$('#wb').addEventListener('click', () => { $('#tablon').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
+
+// ---------- theme and animation ----------
+const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
+const isNight = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+night = isNight();
+const mo = new MutationObserver(() => { night = isNight(); draw(); });
+mo.observe(root, {attributes: true, attributeFilter: ['data-theme']});
+mq.addEventListener('change', () => { night = isNight(); draw(); });
+draw(); bubbles();
+if (!reduce) setInterval(() => {
+ if (document.hidden) return;
+ f++;
+ for (const d of drops) { d.y += d.v; d.x -= 0.15; if (d.y > 34) { d.y = 9; d.x = 10 + Math.random() * 54; } if (d.x < 10) d.x = 63; }
+ draw();
+}, 125);
+}
+</script>
+</body>
+</html>

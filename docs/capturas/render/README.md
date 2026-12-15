@@ -1,5 +1,7 @@
 # Renders de Castrolandín (14-12-2026)
 
+> **Aviso del 15-12-2026 (veto histórico de Iria):** no enseñar `cronica-fundacion.mp4` tal como está. Rotula la fundación del 300 a. C. sobre el castro de piedra de hacia el 50 a. C., y lo más antiguo publicado de Castrolandín es del s. II a. C. Xoán le pondrá el rótulo «Imagen: el castro hacia el 50 a. C. (reconstrucción)». Por la misma razón, las 28 personas de las vistas son una escala de referencia, no el grupo fundador en su castro: en el 300 a. C. no había casas de piedra (0014 §5: se empieza con el relieve real y las primeras cabañas). Además, la casa oval junto al edificio rectangular podría ser de una fase anterior, conservada bajo él (Parcero-Oubiña et al. 2009: 100), aunque en la vista desde el suelo parezcan convivir.
+
 Hechos en la nube con `tools/render/` (Blender, Cycles en CPU) a partir del relieve MDT05/MDT25 y la ortofoto PNOA del IGN (CC BY 4.0). No son capturas del juego: los gráficos del juego se harán en Unreal Engine 5. Qué es dato y qué es reconstrucción: `tools/render/README.md`.
 
 | Archivo | Qué muestra | En qué fijarse |

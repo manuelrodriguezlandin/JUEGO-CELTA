@@ -13,7 +13,9 @@ python3 tools/informe_yacimientos.py                                            
 python3 tools/informe_ganado.py --comprobar                                     # crecimiento de los rebaños sin freno (docs/informes/ganado.html)
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
+python3 tools/oficina.py                                                       # validar oficina/estado.json y copiarlo en oficina/index.html (--comprobar: solo verificar)
 ```
+Varios departamentos a la vez: cada uno compila en su carpeta (`cmake --preset debug -B build/<nombre>`, `cmake --build build/<nombre>`, `ctest --test-dir build/<nombre>`).
 En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset windows`, `ctest --preset windows`.
 
 ## Estructura
@@ -23,7 +25,9 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - `data/` contenido y equilibrio en JSON con `certeza` y `fuentes` (ver `data/README.md`).
 - `tools/` scripts (Python, solo biblioteca estándar salvo decisión documentada).
 - `third_party/` dependencias incluidas en el repo (anotadas en `docs/licencias.md`).
-- `docs/` memoria del proyecto (castellano). `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC.
+- `docs/` memoria del proyecto (castellano); `docs/tablon.md` y `docs/estudio.md` para el trabajo del estudio. `oficina/` página de la oficina (`estado.json` + `index.html` autónomo, publicada como artefacto privado; enlace en ESTADO.md).
+- `.claude/agents/` fichas de los departamentos (Antía, Xoán, Uxía, Roi, Iria).
+- `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC.
 - Unreal (futuro): carpeta `game/` con el proyecto `.uproject`; aún no existe.
 
 ## Convenciones
