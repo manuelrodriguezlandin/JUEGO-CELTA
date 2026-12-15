@@ -247,24 +247,52 @@ def mat_ground():
 
 
 def mat_granite():
+    """Local rock of the hill: the 'migmatitic granitoid' of the MAGNA 152 sheet (IGME), a light grey
+    two-mica granite of fine to medium grain with a faint flow banding and dark biotite-rich streaks
+    (restitic schlieren), weathered with iron stains and lichen (docs/historia/castros/castrolandin.md §1.3)."""
     m, nt, bsdf = mat_nodes("granite")
     oi = nt.nodes.new("ShaderNodeObjectInfo")
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    n1 = noise(nt, 9.0, 8, 0.7, tc.outputs["Object"])
+
+    def map_range(src, lo, hi, top=1.0):
+        r = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(src, r.inputs["Value"])
+        r.inputs["From Min"].default_value = lo
+        r.inputs["From Max"].default_value = hi
+        r.inputs["To Max"].default_value = top
+        return r.outputs["Result"]
+
+    # Banded coordinates: the flow fabric runs along local x.
+    band = nt.nodes.new("ShaderNodeMapping")
+    band.inputs["Scale"].default_value = (0.35, 2.4, 2.4)
+    nt.links.new(tc.outputs["Object"], band.inputs["Vector"])
+
+    # Each stone its own tone: grey, warm grey and iron-stained beige.
+    base = ramp(nt, oi.outputs["Random"], [(0.0, (0.15, 0.145, 0.13)), (0.35, (0.21, 0.20, 0.18)),
+                                           (0.7, (0.235, 0.21, 0.17)), (1.0, (0.18, 0.17, 0.15))])
+    # Biotite specks (dark grains) over the light quartz-feldspar ground.
     vor = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 60
+    vor.inputs["Scale"].default_value = 95
     nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
-    base = ramp(nt, oi.outputs["Random"], [(0.0, (0.16, 0.15, 0.13)), (0.5, (0.27, 0.25, 0.22)), (1.0, (0.22, 0.19, 0.15))])
-    speck = mix(nt, vor.outputs["Distance"], (0.12, 0.11, 0.10), base.outputs["Color"])
-    lichen_m = nt.nodes.new("ShaderNodeMapRange")
-    n2 = noise(nt, 2.5, 4, 0.6, tc.outputs["Object"])
-    nt.links.new(n2.outputs["Fac"], lichen_m.inputs["Value"])
-    lichen_m.inputs["From Min"].default_value = 0.6
-    lichen_m.inputs["From Max"].default_value = 0.68
-    c = mix(nt, lichen_m.outputs["Result"], speck, (0.38, 0.40, 0.30))
-    c = mix(nt, n1.outputs["Fac"], c, (0.25, 0.23, 0.20))
+    biot = map_range(vor.outputs["Distance"], 0.16, 0.07)
+    c = mix(nt, biot, base.outputs["Color"], (0.07, 0.07, 0.07))
+    # Faint banding and darker schlieren along the fabric.
+    nb = noise(nt, 2.2, 6, 0.6, band.outputs["Vector"])
+    c = mix(nt, map_range(nb.outputs["Fac"], 0.40, 0.70, 0.25), c, (0.27, 0.26, 0.24))
+    sch = map_range(nb.outputs["Fac"], 0.60, 0.66)
+    c = mix(nt, sch, c, (0.17, 0.16, 0.15))
+    # Weathering: iron-oxide stains, then crustose lichen, then grime.
+    n_fe = noise(nt, 1.4, 4, 0.55, tc.outputs["Object"])
+    c = mix(nt, map_range(n_fe.outputs["Fac"], 0.60, 0.74), c, (0.30, 0.22, 0.14))
+    n_li = noise(nt, 2.5, 4, 0.6, tc.outputs["Object"])
+    c = mix(nt, map_range(n_li.outputs["Fac"], 0.57, 0.63), c, (0.30, 0.31, 0.25))
+    # Dark biofilm in broad patches, then fine grime.
+    n_bf = noise(nt, 1.1, 3, 0.5, tc.outputs["Object"])
+    c = mix(nt, map_range(n_bf.outputs["Fac"], 0.50, 0.72), c, (0.09, 0.09, 0.085))
+    n1 = noise(nt, 9.0, 8, 0.7, tc.outputs["Object"])
+    c = mix(nt, map_range(n1.outputs["Fac"], 0.45, 0.70), c, (0.13, 0.12, 0.11))
     nt.links.new(c, bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.9
+    bsdf.inputs["Roughness"].default_value = 0.88
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.6
     bump.inputs["Distance"].default_value = 0.02

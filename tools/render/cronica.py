@@ -69,7 +69,40 @@ class Chronicle:
     def __init__(self, run):
         self.run = run
         self.by_id = {p.id: p for p in run.people}
-        self.name = lambda pid: (self.by_id[pid].name or f"n.º {pid}") if pid in self.by_id else "?"
+        self.by_name = {}
+        for p in run.people:
+            if p.name:
+                self.by_name.setdefault(p.name, []).append(p)
+
+    def filiation(self, pid: int, day: int) -> str:
+        """'el de Reburrus' when a namesake lives in the same castro that day (the father's name, or
+        the mother's), as the inscriptions of the Northwest do (ADR 0015 §1); '' otherwise."""
+        p = self.by_id.get(pid)
+        if p is None or not p.name:
+            return ""
+        home = p.home_on(day)
+        if not any(q.id != pid and q.birth <= day and (q.death is None or q.death >= day)
+                   and q.home_on(day) == home for q in self.by_name[p.name]):
+            return ""
+        for parent_id in (p.father, p.mother):
+            parent = self.by_id.get(parent_id)
+            if parent is not None and parent.name and parent.name != p.name:
+                return f"{'la' if p.sex == FEMALE else 'el'} de {parent.name}"
+        return ""
+
+    def name(self, pid: int, day: int, age: bool = False, close: bool = False) -> str:
+        """Name, optional age in brackets and, for namesakes, the filiation between commas
+        ('Camalus (26), el de Aetura,'); `close` adds the closing comma when the sentence goes on."""
+        p = self.by_id.get(pid)
+        if p is None:
+            return "?"
+        text = p.name or f"n.º {pid}"
+        if age:
+            text += f" ({self.age(pid, day)})"
+        fil = self.filiation(pid, day)
+        if fil:
+            text += f", {fil}" + ("," if close else "")
+        return text
 
     def year_bce(self, day: int) -> int:
         return 1 - (self.run.start_year + day // self.run.year_days)
@@ -95,10 +128,10 @@ class Chronicle:
                     child = self.by_id[subj]
                     who = "hija" if child.sex == FEMALE else "hijo"
                     # Ages after the parents' names: names repeat across families.
-                    parents = f"{self.name(obj)} ({self.age(obj, day)})"
+                    parents = self.name(obj, day, age=True, close=bool(value))
                     if value:
-                        parents += f" y {self.name(value)} ({self.age(value, day)})"
-                    feed.append((day, "birth", f"Nace {self.name(subj)}, {who} de {parents}"))
+                        parents += f" y {self.name(value, day, age=True)}"
+                    feed.append((day, "birth", f"Nace {self.by_id[subj].name or self.name(subj, day)}, {who} de {parents}"))
             elif kind == KIND_DEATH:
                 p = self.by_id[subj]
                 home = p.home_on(day)
@@ -106,20 +139,20 @@ class Chronicle:
                 if home == CASTRO:
                     a = self.age(subj, day)
                     if value == 2:
-                        text = f"Muere {self.name(subj)}, a los {a} años, en el parto"
+                        text = f"Muere {self.name(subj, day)}, a los {a} años, en el parto"
                     elif a == 0:
-                        text = f"Muere {self.name(subj)}, de pocos meses"
+                        text = f"Muere {self.name(subj, day)}, de pocos meses"
                     elif a == 1:
-                        text = f"Muere {self.name(subj)}, de 1 año"
+                        text = f"Muere {self.name(subj, day)}, de 1 año"
                     elif a < 15:
-                        text = f"Muere {self.name(subj)}, de {a} años"
+                        text = f"Muere {self.name(subj, day)}, de {a} años"
                     else:
-                        text = f"Muere {self.name(subj)}, a los {a} años"
+                        text = f"Muere {self.name(subj, day)}, a los {a} años"
                     feed.append((day, "death", text))
             elif kind == KIND_UNION:
                 if value == CASTRO:
-                    feed.append((day, "union", f"{self.name(subj)} ({self.age(subj, day)}) y "
-                                               f"{self.name(obj)} ({self.age(obj, day)}) forman pareja"))
+                    feed.append((day, "union", f"{self.name(subj, day, age=True, close=True)} y "
+                                               f"{self.name(obj, day, age=True, close=True)} forman pareja"))
             elif kind == KIND_MOVE:
                 origin, reason = value & 0xFFFFFFFF, value >> 32
                 deltas.append((day, origin, -1))
@@ -130,13 +163,15 @@ class Chronicle:
                     dest = self.run.settlements.get(obj, "?")
                     src = self.run.settlements.get(origin, "?")
                     if reason == REASON_UNION and obj == CASTRO:
-                        text = f"{self.name(subj)} llega de {src} para vivir con su pareja"
+                        text = f"{self.name(subj, day, close=True)} llega de {src} para vivir con su pareja"
                     elif reason == REASON_UNION:
-                        text = f"{self.name(subj)} se va a vivir a {dest} con su pareja"
+                        text = f"{self.name(subj, day, close=True)} se va a vivir a {dest} con su pareja"
                     elif reason == REASON_FOLLOWS:
-                        text = f"{self.name(subj)}, de {self.age(subj, day)} años, se muda con su familia a {dest}"
+                        a = self.age(subj, day)
+                        years = "de meses" if a == 0 else ("de 1 año" if a == 1 else f"de {a} años")
+                        text = f"{self.name(subj, day)}, {years}, se muda con su familia a {dest}"
                     else:
-                        text = f"{self.name(subj)} se muda a {dest}"
+                        text = f"{self.name(subj, day, close=True)} se muda a {dest}"
                     feed.append((day, "move", text))
         return feed, deltas
 

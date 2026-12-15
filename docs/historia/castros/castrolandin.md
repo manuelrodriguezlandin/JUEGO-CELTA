@@ -93,8 +93,17 @@
 
 ### 1.3 Geología y suelos
 
-- **[SIN VERIFICAR]** Cuntis está en el dominio de **granitos y rocas metamórficas** del oeste de Galicia (`../zonas-y-geologia.md`). La piedra de murallas y casas puede ser **granito, gneis o esquisto** local: no hemos encontrado una descripción publicada del aparejo ni de la roca del cerro, y falta consultar la hoja MAGNA.
-- **[SIN VERIFICAR]** El plutón de **Caldas de Reis**, a unos 8 km, es un granito biotítico postcinemático (guías geológicas regionales; monografía de Cuesta 1991, no leída). No se sabe si el cerro de Castrolandín está sobre ese granito o sobre otra roca. Comprobarlo en la hoja MAGNA 1:50.000 que cubre el castro: es la **152**, porque Ayán coord. 2002: 51 lo sitúa en la hoja 152-II del 1:25 000, que es un cuarto de la 152 del 1:50 000 (las 121 y 153 que se propusieron antes no son las del castro).
+- **[CONSENSO] Roca del cerro (hoja MAGNA 152, consultada el 15-12-2026).** El castro está sobre la unidad **«granitoide migmatítico»** del Grupo de Lage (dominio migmatítico y de las rocas graníticas). La consulta se hizo al servicio de mapas del IGME en el centro de la croa (42,63682 N, 8,55234 O) y en una malla de 600 × 600 m a su alrededor:
+  - toda la croa y el entorno inmediato están sobre esa unidad;
+  - a unos 300 m al noreste empieza una banda de **«esquistos y paragneises»**;
+  - Alto do Castro está sobre la misma unidad que Castrolandín;
+  - a escala 1:50 000 los contactos tienen un margen de decenas de metros.
+- **[CONSENSO] Cómo es esa roca** (memoria de la hoja, IGME, §4.1.2, leída). La unidad junta dos rocas que en el campo casi no se distinguen:
+  - **nebulitas y diatexitas:** rocas granudas algo orientadas, con «schlieren» restíticos, es decir, vetas y manchas oscuras ricas en biotita que conservan la estructura de la roca anterior; minerales: cuarzo, feldespato potásico, plagioclasa y biotita, con sillimanita a veces y moscovita en proporción variable;
+  - **granitos de dos micas:** grano fino a medio, con biotita (negra) y moscovita (plateada) y una orientación por flujo.
+  - **Para la vista:** un granito gris claro de grano fino a medio, con brillos de mica, un ligero bandeado y vetas oscuras.
+- **[CONSENSO] No es el granito de Caldas.** El plutón postectónico de Caldas de Reis, a unos 8 km, es otra roca (memoria de la hoja, §4).
+- **[RECONSTRUCCIÓN] Piedra de las construcciones.** No hay una descripción publicada del aparejo de Castrolandín. Lo más probable es que murallas y casas se hicieran con esta roca, sacada del propio cerro o muy cerca. Los esquistos del noreste podrían dar lajas, pero no hay pruebas de que se usaran.
 - **[CONSENSO]** Los suelos de la zona son **ácidos**, lo que explica que no se conserven huesos (`../zonas-y-geologia.md`).
 - **[RECONSTRUCCIÓN]** Analogía del uso del suelo: en el valle del Lérez, a pocos kilómetros, los castros del Hierro II se sitúan en lugares menos dominantes que los del Hierro I, **rodeados de suelos profundos, fértiles y bien regados** para un cultivo intensivo con rotaciones cortas, y a veces con **terrazas** alrededor (Parcero 2000: 83–84 y 87–88) *(leído)*. Es el modelo que mejor encaja con un castro de ladera baja junto a un valle como el de Cuntis.
 
@@ -259,7 +268,7 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 
   Lo afirma Martín-Seijo para la Edad del Hierro del Noroeste en general, no para Castrolandín en concreto *(resumen)*.
 - **[RECONSTRUCCIÓN]** Cubierta: no hay restos publicados. Se usa la reconstrucción de la biblia: **tejado cónico vegetal** (paja de cereal, junco o retama) sobre armazón de madera, con o sin poste central. Nunca colmo de centeno antes de Roma.
-- **[RECONSTRUCCIÓN]** Muros de las casas de piedra: **mampostería de piedra local** (granito, gneis o esquisto, por confirmar en la hoja MAGNA) con barro, sin cal.
+- **[RECONSTRUCCIÓN]** Muros de las casas de piedra: **mampostería de piedra local** con barro, sin cal. La piedra sería el granitoide migmatítico del cerro (§1.3), un granito de dos micas gris claro, de grano fino a medio, con vetas oscuras.
 
 ### 5.3 Evolución en el tiempo
 
@@ -362,7 +371,7 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 - **Fauna, pesca y molinos:** sin datos publicados localizados.
 - **Casa con atrio:** falta la planta, las medidas y la fecha.
 - **Campañas de 2021–2023:** solo hay prensa. Hace falta saber la extensión real de la ocupación extramuros y su fecha.
-- **Geología del cerro y de la piedra de las casas:** hay que confirmarla con la hoja MAGNA.
+- **Piedra de las casas:** la roca del cerro ya está comprobada en la hoja MAGNA (§1.3). Falta una descripción publicada del aparejo que confirme que se usó esa piedra.
 - **Pueblo** al que pertenecía y **nombre antiguo** del lugar: desconocidos.
 - **Leyendas locales** (Trazas tiene una página "Mitos y leyendas"): pueden servir para el códice como folclore moderno, nunca como dato de la Edad del Hierro.
 
@@ -398,6 +407,7 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 
 ### Leídas a texto completo
 
+- IGME. *Mapa Geológico de España 1:50.000 (MAGNA)*, hoja 152 (Villagarcía de Arosa). Se usaron la capa de litologías del servicio de mapas (https://mapas.igme.es/gis/rest/services/Cartografia_Geologica/IGME_MAGNA_50/MapServer, consultada el 15-12-2026 en el castro y a su alrededor) y la memoria, leída en el §4.1 (https://info.igme.es/cartografiadigital/datos/magna50/memorias/MMagna0152.pdf).
 - Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). "Contextos y tecnologías de la orfebrería castreña: en torno a una nueva arracada de Punta dos Prados (Espasante, Ortigueira, A Coruña)". *Complutum* 20(1): 83–108. Los pasajes sobre Castrolandín están en las pp. 97–103 y en las notas 17, 26, 27, 33 y 36. https://revistas.ucm.es/index.php/CMPL/article/download/CMPL0909120083A/29089/30250
 - Parcero Oubiña, C. (2000). "Tres para dos. Las formas de poblamiento en la Edad del Hierro del Noroeste Ibérico". *Trabajos de Prehistoria* 57(1): 75–95. doi:10.3989/tp.2000.v57.i1.261. Alto do Castro (Cuntis) en pp. 90–93. https://tp.revistas.csic.es/index.php/tp/article/view/261
 

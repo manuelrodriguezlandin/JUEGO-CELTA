@@ -6,11 +6,24 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 ---
 
-## 1. ⏳ Comprobar el hardware del PC (5 minutos; se puede adelantar ya)
+## 1. ⏳ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
 
-Sirve para saber si el PC llega para Unreal Engine 5.8 con calidad alta y fijar objetivos de rendimiento.
+Sirve para fijar los objetivos de rendimiento. El director ya dijo que su PC es potente y que el juego puede ser muy exigente (ADR 0014), así que **no tiene que hacer nada**: la primera sesión de Claude Code en ese PC lo mide sola con PowerShell y anota aquí el resultado:
 
-**Opción rápida (sin instalar nada):**
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed
+Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum
+Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion
+Get-PhysicalDisk | Select-Object FriendlyName, MediaType, Size
+Get-Volume | Select-Object DriveLetter, SizeRemaining, Size
+```
+
+La memoria de vídeo (VRAM) que da `Win32_VideoController` se queda corta por encima de 4 GB, así que se lee con `dxdiag /t dxdiag.txt` (sección *Display Devices*, *Dedicated Memory*). Con esas cifras se fijan los objetivos de fotogramas por segundo de cada calidad.
+
+Si el director prefiere adelantarlo, puede seguir la opción manual de abajo.
+
+**Opción manual (sin instalar nada):**
 1. Pulsa `Windows + R`, escribe `dxdiag` y pulsa Intro. Si pregunta por firmas digitales, di que sí.
 2. En la pestaña **Sistema** apunta: *Sistema operativo*, *Procesador* y *Memoria*.
 3. En la pestaña **Pantalla** (o **Representación**) apunta: *Nombre* de la tarjeta gráfica y *Memoria de pantalla (VRAM)*.
@@ -29,7 +42,7 @@ Sirve para saber si el PC llega para Unreal Engine 5.8 con calidad alta y fijar 
 
 Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
 
-## 2. 💤 Instalar las herramientas (cuando empiece la parte gráfica de la Fase 1)
+## 2. ⏳ Instalar las herramientas (en la primera sesión en el PC: la porción vertical en Unreal empieza en cuanto haya acceso, ADR 0014)
 
 Se detallará paso a paso cuando llegue el momento. Resumen de lo que hará falta:
 1. **Git** y **Git LFS** (para clonar el repositorio y guardar archivos grandes).
