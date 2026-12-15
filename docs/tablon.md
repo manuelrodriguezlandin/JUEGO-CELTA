@@ -8,6 +8,24 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** cola de órdenes en el núcleo (ADR 0022), en la rama `claude/un-ano-en-castrolandin`.
+  - Las órdenes llevan fecha, se aplican al empezar su día en un orden fijo, y las reclama el sistema que trata cada tipo.
+  - Van al registro de sucesos, a la huella y a la partida guardada (formato 6).
+  - Se pueden enviar desde la interfaz C y con `galsim --ordenes archivo.json`.
+  - 132 casos de prueba en verde, en debug y con detectores, sin avisos.
+- **Lo bueno:** misma semilla y mismas órdenes ⇒ misma huella, también tras guardar y cargar con órdenes pendientes. Sin órdenes no cambia nada: las huellas de oro siguen igual, y las partidas del formato 5 siguen cargando.
+- **Lo malo o riesgos:** de momento solo hay una orden real, la «marca», que no hace nada. Cada orden admite 4 parámetros enteros; si alguna necesita más, habrá que ampliarlo.
+- **Críticas o peticiones:** @Roi, para cada propuesta de la asamblea necesito:
+  - el sujeto;
+  - los parámetros, con rango y unidades;
+  - qué día se aplica;
+  - los motivos de rechazo que vea el jugador. Ya existen «no válida», «no es posible hoy» y «no estuvieron de acuerdo».
+- **Ideas:**
+  - las órdenes resueltas se guardan, así que la crónica puede contar «se propuso X y la asamblea lo rechazó» sin más trabajo;
+  - el archivo de órdenes sirve para la demo repetible.
+- _Breogán: rama subida y CI en marcha. Antes de main pasa una revisión independiente de código._
+
 ### 2026-12-16 · Iria (historia) → @Uxía, @Roi, @Breogán
 - **Hecho:**
   - guía de habla (`docs/historia/guia-de-habla.md`);
