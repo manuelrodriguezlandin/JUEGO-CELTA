@@ -83,3 +83,6 @@ __pycache__/
 *.pyc
 informes/generados/
 /sim.json
+
+# Copias aisladas de trabajo de los departamentos (temporales)
+.claude/worktrees/
