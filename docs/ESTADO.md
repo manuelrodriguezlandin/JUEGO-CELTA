@@ -8,6 +8,16 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Resumen de la última sesión (14-12 y 15-12)
 
+- **15-12 (noche) · La rama de la tarea programada (`claude/nifty-shannon-wtlgv3`) ya está en main:**
+  - **Reglas de pareja (0018 §1–3) en la demografía:**
+    - nunca tíos con sobrinos ni parientes políticos;
+    - primos hermanos solo como último recurso;
+    - límite blando de edad (20 años; 23 en segundas uniones).
+    - Nacidos de primos a los 100 años: del 12,4 % al 0,4 %; parejas con 20 años o más de diferencia: del 7 % al 1,4 %.
+    - H1.4 sigue cumpliendo; CI 4/4. Cifras en 0018.
+  - **Nombres reconstruidos (0015 §1):** Camala, Cloutia, Toutona y Medama. La crónica distingue a los homónimos por el padre («Albura, la de Camalus»).
+  - **Piedra del cerro:** granitoide migmatítico del Grupo de Lage, comprobado en la hoja MAGNA 152 (`castros/castrolandin.md` §1.3). Material y forma de las piedras de los renders según ella: caras partidas, hiladas desiguales y calzos. Capturas nuevas en `docs/capturas/render/`.
+  - `fundacion.html` regenerado y con los textos al día (residencia 60/40 de 0012; tamaños de 0016).
 - **15-12 · Ronda 8 respondida: «1a, 2b, 3a, 4b, 5c»** → [0020](decisiones/0020-ronda-8-rumbo-del-estudio.md):
   - primero, «Un año en Castrolandín» (objetivo 2);
   - al director solo van las preguntas de rumbo, 5 por ronda como máximo; lo de detalle se aplica como provisional en `decisiones/provisionales.md` (también en `CLAUDE.md`);
@@ -68,21 +78,18 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-**Ojo:** la sesión de la tarea programada trabaja en la rama `claude/nifty-shannon-wtlgv3`: reglas de pareja y nombres, roca MAGNA 152 y piedra de los renders, y cambios en `tools/render/cronica.py`. Hay que integrarla en main antes de tocar esos archivos.
-
 0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:
-   - la roca real del cerro (hoja MAGNA 152 del IGME, ya accesible) en la piedra de los renders;
    - investigación de personas realistas del Noroeste (0014 §4);
    - cabras y cerdos, y gente haciendo tareas (moler, hilar, acarrear);
    - preparar el paso a Unreal en `tareas-pc.md`: licencias de Megascans, Poly Haven y MetaHuman, cadena de importación y porción vertical.
    - La nube LiDAR del CNIG solo se puede descargar a mano (`tareas-pc.md` §5).
-   - **Veto de Iria (15-12), lo primero:** rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)» en la crónica (`tools/render/cronica.py`, líneas 200 y 351–352) y vídeo rehecho. Después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
-1. **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1), en curso:** demografía, datos y prueba de oro; medir antes y después.
-   - Antía, a continuación: rehacer `docs/informes/fundacion.html` (dice residencia 50/50 y es 60/40 desde la 0012) y una prueba de rendimiento en la CI; el coste crece al cuadrado con la población (`demography.cpp:413`, `naming.cpp:62`: 15 000 personas tardan 42 s).
+   - **Veto de Iria (15-12), lo primero:** rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)» en la crónica (`tools/render/cronica.py`: los rótulos del año y de la portada, hoy en torno a las líneas 316 y 386, tras el cambio de los homónimos) y vídeo rehecho. Después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
+1. ✅ **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1):** en main desde el 15-12, con las cifras en 0018.
+   - Antía, a continuación: una prueba de rendimiento en la CI. El coste crece al cuadrado con la población (`demography.cpp`, búsqueda de pareja; `naming.cpp`): 15 000 personas tardan 42 s. `fundacion.html` ya está corregido.
 2. **«Un año en Castrolandín» (0020 §1),** en la rama `claude/un-ano-en-castrolandin`; se enseña al director antes de integrarlo. Son unas 4–6 sesiones.
    - **Qué es:** un prototipo jugable en texto que se detiene en cada estación para influir en la asamblea, con 2 o 3 dilemas que salen de la simulación.
    - **Roi:** documento en `docs/diseno/` y catálogo de actividades y lugares (unas 12 actividades, 6 lugares y 3 franjas al día). Además, clasifica `pendientes.md` en rumbo y detalle (0020 §2).
-   - **Antía:** agenda por franjas y cola de órdenes reproducible (en el registro de sucesos y en la partida guardada), cuando las reglas de pareja estén en main.
+   - **Antía:** agenda por franjas y cola de órdenes reproducible (en el registro de sucesos y en la partida guardada); las reglas de pareja ya están en main.
    - **Criterio de aceptación:** se juega un año completo de 4 estaciones desde la línea de comandos con la misma semilla, dando el mismo resultado; cada orden queda en el registro de sucesos; guardar → cargar → continuar idéntico.
 3. **Mapa de habilidades (0017 §3):** propuesta en `docs/diseno/` con:
    - los diez niveles y su curva de experiencia;

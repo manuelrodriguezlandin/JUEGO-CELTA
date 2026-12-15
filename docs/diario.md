@@ -4,6 +4,44 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-15 (noche) · Cierre de la rama de la tarea programada: reglas de pareja, roca y piedra, en main
+
+_Trabajo de la sesión de la tarea programada (rama `claude/nifty-shannon-wtlgv3`), en paralelo a la del estudio. El director pidió cerrarla e integrarla en main para que el estudio tenga acceso a todo._
+
+**Hecho**
+- **Roca del cerro** (E2, IGME permitido): en la hoja MAGNA 152, consultada en una malla de 600 m alrededor de la croa, Castrolandín y Alto do Castro están sobre el granitoide migmatítico del Grupo de Lage; los esquistos empiezan a unos 300 m al noreste. Con la memoria de la hoja (§4.1.2) se describe la roca en `castros/castrolandin.md` §1.3. Que se construyera con ella es una reconstrucción.
+- **Piedra de los renders** según esa roca:
+  - un granitoide gris claro de dos micas, con motas de biotita, bandeado, óxido, líquenes y suciedad;
+  - piedras con caras partidas en vez de cantos redondeados;
+  - hiladas de altura desigual, calzos en las juntas y piedras de remate.
+  - El primer intento salió casi blanco por un fallo de mezcla en el bandeado; corregido. Capturas de suelo y aérea nuevas.
+  - No resuelve lo que señalaron Xoán e Iria en la reunión (parapeto de tierra dominante, brezal, tierra pisada); sigue pendiente.
+- **Crónica:** los homónimos vivos del mismo castro se distinguen por el padre o la madre («Albura (22), la de Camalus»), como pidió el director (E1); los recién nacidos, sin filiación. El veto de Iria al rótulo sigue en pie.
+- **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1)**, por el programador del núcleo:
+  - parentesco con `kin_pairing`;
+  - historial de uniones para los parientes políticos (partida guardada en formato 5);
+  - límite de edad como filtro;
+  - pruebas construidas a mano para cada caso;
+  - huellas de oro actualizadas a propósito.
+  - Con la primera versión, el límite de edad empujaba hacia los primos (2,9 % de nacidos a los 100 años). Se integró la variante que aplica el texto de 0018 («espera un año»): 0,4 %.
+  - Antes → después, a los 100 años: primos 12,4 % → 0,4 %; tíos con sobrinos 2,9 % → 0; parejas con 20 años o más de diferencia 7 % → 1,4 %.
+  - Pruebas en verde con GCC, con detectores y en Clang; CI 4/4 (también MSVC); H1.4 cumple (100 de 100).
+- **Informes:** `simulacion.html` y `fundacion.html` regenerados. La fundación ya no dice «sin decidir» de los tamaños ni que la residencia sea 50/50 (es 60/40 desde 0012; el parámetro ya lo era, solo fallaba el texto).
+- **`tareas-pc.md` §1:** el estudio mide el hardware del PC con PowerShell en la primera sesión allí, sin pedírselo al director.
+- Las 33 respuestas del director están todas en 0014–0018 (comprobado una a una).
+- Main se unió en la rama sin conflictos y la rama se integró en main.
+
+**Decidido (técnico)**
+- Lectura conjunta de 0018 §1 y §3: si hay algún candidato sin parentesco y todos están fuera del límite de edad, se espera un año antes de recurrir a un primo. Está anotado en 0018.
+
+**Sigue** (para el estudio)
+- Xoán: el rótulo vetado de la crónica y las vistas con parapeto de tierra y brezal.
+- Antía: «Un año en Castrolandín» (ya puede empezar: las reglas de pareja están en main) y la prueba de rendimiento.
+- Roi: el mapa de habilidades (0017 §3), junto con «Un año en Castrolandín».
+- Trabajo diario a `data/`, e investigación de epidemias y de personas realistas.
+
+---
+
 ## 2026-12-15 · Nace el estudio y primera reunión (acta)
 
 **Hecho**
