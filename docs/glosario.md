@@ -36,6 +36,11 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Cargador y validador de datos:** el cargador es la parte del núcleo que lee un archivo de `data/` y rechaza lo que no tenga sentido; el validador (`tools/validar_datos.py`) comprueba lo mismo, y además las fuentes y la certeza, en cada cambio.
 - **Matriz de Leslie (modelo por edades):** forma de calcular cómo crece una población contando cuántas hembras hay de cada edad, cuántas crías tiene cada edad y cuántas sobreviven de un año al siguiente. Con ella sale el crecimiento anual de cada rebaño en `docs/informes/ganado.html`.
 - **Ciclo de vida (del ganado):** los datos biológicos de cada especie: gestación, edad del primer parto, partos al año, crías por parto, hasta qué edad cría, edad máxima y mortalidad. Están en `data/ganado_ciclo.json`.
+- **Porción vertical (*vertical slice*):** un trozo pequeño del juego terminado de punta a punta, con gráficos, sonido y mecánicas finales (aquí, Castrolandín y su entorno con el grupo fundador durante un año), para comprobar que todo encaja antes de crecer.
+- **MetaHuman:** herramienta de Epic Games para crear personas digitales muy realistas (cara, cuerpo, pelo y animación) dentro de Unreal.
+- **Quixel Megascans / Poly Haven:** bibliotecas de rocas, suelos, plantas y objetos escaneados de la realidad con fotografía. Megascans se distribuye en Fab, la tienda de Epic; Poly Haven es CC0, libre del todo.
+- **Mapa (o árbol) de habilidades:** esquema de las ventajas que una persona puede ir eligiendo a medida que sube de nivel en un oficio o habilidad; cada elección abre unas y cierra otras.
+- **Modelo epidemiológico SEIR:** forma clásica de simular una epidemia contando a cada persona como susceptible (puede enfermar), expuesta (contagiada, aún sin síntomas), infectada (enferma y contagiosa) o recuperada (curada, con o sin inmunidad). En *Lethes* se aplicará persona a persona, con los contactos reales de la simulación.
 
 ## Términos históricos y arqueológicos
 
@@ -72,6 +77,9 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Matrilocalidad / patrilocalidad:** costumbre de que la pareja, al unirse, vaya a vivir con la familia de la mujer (matrilocalidad) o con la del hombre (patrilocalidad). Se estudia con el ADN antiguo y los isótopos, que muestran quién nació lejos del lugar donde está enterrado.
 - **Mejora (del tercio y el quinto):** parte de la herencia que el derecho castellano permitía dar de más a un hijo o hija; en la Galicia moderna servía para que uno heredara la casa casi entera. Se generaliza en los ss. XVII–XIX, así que no es una costumbre antigua.
 - **Petrucio:** en la Galicia tradicional, el cabeza de la casa (el hombre de la generación mayor), que la dirige mientras vive.
+- **Zoonosis:** enfermedad que pasa de los animales a las personas (por ejemplo, la brucelosis, por la leche o el contacto con el ganado).
+- **Regla de Chayanov:** observación del economista ruso A. Chayanov sobre las familias campesinas: cuantas más bocas hay por cada persona que trabaja, más trabaja cada una. El juego la usa para decidir cuánto trabaja cada casa.
+- **Homónimos:** personas con el mismo nombre. En el juego se distinguen con el nombre del padre («Camalus, el de Reburrus»), como en las inscripciones del Noroeste.
 
 ## Etiquetas de certeza (biblia histórica y datos)
 

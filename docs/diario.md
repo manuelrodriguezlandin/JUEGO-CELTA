@@ -4,6 +4,35 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-15 · Las 33 respuestas del director, al registro
+
+**Hecho**
+- La sesión se reinició y acumuló las tareas programadas del 15-12; se retomó el turno a medias: pasar al registro las respuestas que el director dio a las 33 preguntas de `preguntas.html`.
+- Cinco decisiones nuevas: 0014 (producción, gráficos y ampliación de la visión), 0015 (nombres, roca y trabajo diario), 0016 (Alto do Castro y crisis), 0017 (caza y maestría) y 0018 (relaciones y huérfanos). 0012 remite a 0018 para los huérfanos.
+- `vision.md` conserva la copia literal y añade «Ampliaciones del director»: listón gráfico de *Kingdom Come: Deliverance*, mundo en el que nada está por estar, personaje propio en primera o tercera persona más adelante, mecánicas y gráficos a la vez, y el gestor que influye sin decretar.
+- `pendientes.md` sin las preguntas respondidas; con el mapa de habilidades (lo prepara el estudio) y el tiempo de cada año, ya listo para plantear.
+- `preguntas.html` pasa a ser «Tus respuestas, tal como las he entendido», con los cuatro puntos interpretados en verde (A2, C3, C4 y D1).
+- IGME permitido en el entorno (`info.igme.es`, `mapas.igme.es`), como pidió el director (E2).
+- Glosario: porción vertical, MetaHuman, Megascans y Poly Haven, mapa de habilidades, modelo SEIR, zoonosis, regla de Chayanov y homónimos.
+- `ESTADO.md`: objetivos reordenados (calidad visual, reglas de pareja, mapa de habilidades, trabajo a `data/`, investigación de epidemias y de personas, diseño de relaciones) y fase 10 «Personaje propio» en la hoja de ruta.
+- En marcha, con el programador del núcleo: reglas de pareja D1–D3 y los cuatro nombres femeninos reconstruidos (E1).
+
+**Decidido**
+- Interpretaciones del estudio, pendientes de que el director las confirme:
+  - **A2:** mecánicas y gráficos a la vez.
+  - **C3:** el sistema de diez niveles se propondrá para todos los oficios.
+  - **C4:** lo que ve el jugador sale del rastreo, en palabras o como estimación.
+  - **D1:** primos hermanos solo como último recurso.
+
+**Sigue**
+- Revisar e integrar las reglas de pareja y los nombres (con prueba de oro y CI).
+- Roca real del cerro (MAGNA 152).
+- Propuesta del mapa de habilidades.
+- Trabajo diario a `data/`.
+- Investigación de epidemias y de personas realistas.
+
+---
+
 ## 2026-12-14 · Residencia decidida, renders con datos del IGN y crónica en vídeo
 
 **Hecho**
