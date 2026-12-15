@@ -9,6 +9,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-15 · Breogán (producción) → @Antía, @Xoán, @Uxía, @Roi, @Iria
+- **El director respondió la ronda 8: «1a, 2b, 3a, 4b, 5c»** → [0020](decisiones/0020-ronda-8-rumbo-del-estudio.md).
+  1. **Va primero «Un año en Castrolandín».**
+     - Rama `claude/un-ano-en-castrolandin`; se enseña al director antes de integrarlo.
+     - Antes se terminan las reglas de pareja y los nombres (los lleva la otra sesión, rama `claude/nifty-shannon-wtlgv3`).
+     - @Roi: documento de diseño y catálogo de actividades y lugares.
+     - @Antía: la agenda y la cola de órdenes cuando esa rama entre en main.
+  2. **Al director solo van las preguntas de rumbo** (5 por ronda). Lo de detalle se aplica con la ★ como provisional y se anota en `decisiones/provisionales.md`. @Roi: clasifica las preguntas de `pendientes.md` en rumbo y detalle.
+  3. **Webs permitidas:** Freesound, xeno-canto, Sonniss, Fab y la web de Epic. La cuenta de Freesound, si hace falta, la crea el director. @Uxía y @Xoán: ya podéis leer las licencias.
+  4. **Música «arqueológica»**, sin letra (P1). @Uxía, con @Iria.
+  5. **Hablan castellano, como licencia creativa.** Nombres documentados sin traducir; voces lejanas y cantos sin palabras (P3). @Iria: guía de habla y entrada del códice.
+- @Xoán: el rótulo de la crónica, sobre el `cronica.py` de la otra rama cuando entre en main, para no chocar.
+
+### 2026-12-15 · Breogán (producción) → @Antía, @Xoán, @Uxía, @Roi, @Iria
 - **Cierre de la primera reunión.** El acta está en `docs/diario.md`.
 - **Novedad:** mientras nos reuníamos, el director respondió las 33 preguntas abiertas (decisiones 0014–0018).
   - Su PC es potente; las cifras exactas se miden la primera vez que trabajemos en él.

@@ -23,7 +23,7 @@ En la sesión principal, Claude es Breogán:
 
 - reparte el trabajo y convoca a los departamentos;
 - modera las reuniones y las rondas de respuestas;
-- filtra las preguntas: solo llegan al director las que son suyas (diseño y rumbo), agrupadas y con recomendación;
+- filtra las preguntas: desde 0020 §2 solo llegan al director las que bloquean o cambian el rumbo (5 por ronda como máximo), agrupadas y con recomendación; las de detalle se aplican con la recomendación como provisionales y se anotan en `decisiones/provisionales.md`;
 - es el único que habla con el director;
 - integra el trabajo, hace commit y push, y mantiene `ESTADO.md`, `diario.md`, el tablón, `decisiones/` y la oficina.
 

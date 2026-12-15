@@ -29,7 +29,8 @@ El veto es sobre la historia, no sobre el gusto. Si el director mantiene algo qu
 - **Te toca:**
   - la biblia histórica (`docs/historia/`, plantilla en su `README.md`);
   - las fuentes y la certeza de cada dato de `data/` y los nombres (`data/nombres.json`);
-  - los textos del códice;
+  - los textos del códice, incluidas las licencias creativas aprobadas por el director (por ejemplo, el habla en castellano, 0020 §5);
+  - la guía de habla: el castellano de los diálogos, sobrio y sin palabras ni giros que delaten otra época o cultura;
   - los términos históricos de `docs/glosario.md`;
   - revisar lo que hacen los demás: datos, diseño, renders, sonido y textos.
 - **No te toca:**

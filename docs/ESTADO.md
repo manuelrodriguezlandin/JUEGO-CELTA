@@ -8,6 +8,12 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Resumen de la última sesión (14-12 y 15-12)
 
+- **15-12 · Ronda 8 respondida: «1a, 2b, 3a, 4b, 5c»** → [0020](decisiones/0020-ronda-8-rumbo-del-estudio.md):
+  - primero, «Un año en Castrolandín» (objetivo 2);
+  - al director solo van las preguntas de rumbo, 5 por ronda como máximo; lo de detalle se aplica como provisional en `decisiones/provisionales.md` (también en `CLAUDE.md`);
+  - permitidas en el entorno: Freesound, xeno-canto, Sonniss, Fab y la web de Epic;
+  - música «arqueológica»;
+  - habla en castellano como licencia creativa: nombres documentados sin traducir, y voces lejanas y cantos sin palabras.
 - **15-12 · El estudio por departamentos** ([0019](decisiones/0019-estudio-por-departamentos.md), `docs/estudio.md`), a petición del director:
   - Breogán (la sesión principal) produce y es el único que habla con el director;
   - cinco departamentos en `.claude/agents/`: Antía (programación), Xoán (arte), Uxía (sonido), Roi (jugabilidad) e Iria (historia, con veto);
@@ -62,7 +68,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-**Pendiente del director (ronda 8, pregunta 1):** si elige la recomendada, el objetivo 1 pasa a ser «Un año en Castrolandín»: la agenda por franjas y la cola de órdenes (Antía) con un prototipo jugable en texto que se para en cada estación para influir en la asamblea (Roi). Rama aparte, 4–6 sesiones; Xoán sigue con los gráficos en paralelo.
+**Ojo:** la sesión de la tarea programada trabaja en la rama `claude/nifty-shannon-wtlgv3`: reglas de pareja y nombres, roca MAGNA 152 y piedra de los renders, y cambios en `tools/render/cronica.py`. Hay que integrarla en main antes de tocar esos archivos.
 
 0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:
    - la roca real del cerro (hoja MAGNA 152 del IGME, ya accesible) en la piedra de los renders;
@@ -73,32 +79,39 @@ _Lo primero que lee cada sesión. Breve y al día._
    - **Veto de Iria (15-12), lo primero:** rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)» en la crónica (`tools/render/cronica.py`, líneas 200 y 351–352) y vídeo rehecho. Después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
 1. **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1), en curso:** demografía, datos y prueba de oro; medir antes y después.
    - Antía, a continuación: rehacer `docs/informes/fundacion.html` (dice residencia 50/50 y es 60/40 desde la 0012) y una prueba de rendimiento en la CI; el coste crece al cuadrado con la población (`demography.cpp:413`, `naming.cpp:62`: 15 000 personas tardan 42 s).
-2. **Mapa de habilidades (0017 §3):** propuesta en `docs/diseno/` con:
+2. **«Un año en Castrolandín» (0020 §1),** en la rama `claude/un-ano-en-castrolandin`; se enseña al director antes de integrarlo. Son unas 4–6 sesiones.
+   - **Qué es:** un prototipo jugable en texto que se detiene en cada estación para influir en la asamblea, con 2 o 3 dilemas que salen de la simulación.
+   - **Roi:** documento en `docs/diseno/` y catálogo de actividades y lugares (unas 12 actividades, 6 lugares y 3 franjas al día). Además, clasifica `pendientes.md` en rumbo y detalle (0020 §2).
+   - **Antía:** agenda por franjas y cola de órdenes reproducible (en el registro de sucesos y en la partida guardada), cuando las reglas de pareja estén en main.
+   - **Criterio de aceptación:** se juega un año completo de 4 estaciones desde la línea de comandos con la misma semilla, dando el mismo resultado; cada orden queda en el registro de sucesos; guardar → cargar → continuar idéntico.
+3. **Mapa de habilidades (0017 §3):** propuesta en `docs/diseno/` con:
    - los diez niveles y su curva de experiencia;
    - las ventajas a elegir, empezando por la caza;
    - quién elige las de las personas que no lleva el jugador.
    - Se le enseña al director para que lo compruebe.
-3. **Trabajo diario a `data/` (0015):** esquema de tareas, cargador, validador y pruebas con las cifras revisadas. Después, el diseño de trabajo y alimentación (H1.5), con el coste de combinar tareas.
-4. **Investigación:** epidemias con causas y contagio reales (0016 §4) y personas realistas (0014 §4).
-   - Iria: códice v0 (qué se sabe, qué se discute y qué se reconstruye, con fuentes) y cotejo de los textos clásicos sobre Roma, que es lo más flojo de la biblia junto con el Neolítico y el Bronce.
-   - Uxía: fuentes de sonido de Castrolandín por estación, marcadas como reconstrucción.
-   - Roi: borrador del catálogo de actividades y lugares (unas 12 actividades, 6 lugares y 3 franjas al día) para la agenda.
-5. **Diseño de relaciones y comunidad (H1.6):**
+4. **Trabajo diario a `data/` (0015):** esquema de tareas, cargador, validador y pruebas con las cifras revisadas. Después, el diseño de trabajo y alimentación (H1.5), con el coste de combinar tareas.
+5. **Investigación:** epidemias con causas y contagio reales (0016 §4) y personas realistas (0014 §4).
+   - Iria:
+     - guía de habla y entrada del códice sobre el castellano como licencia creativa (0020 §5);
+     - códice v0 (qué se sabe, qué se discute y qué se reconstruye, con fuentes);
+     - cotejo de los textos clásicos sobre Roma, que es lo más flojo de la biblia junto con el Neolítico y el Bronce.
+   - Uxía: fuentes de sonido de Castrolandín por estación, marcadas como reconstrucción, y música «arqueológica» (0020 §4). Ya puede leer las licencias de Freesound, xeno-canto y Sonniss.
+6. **Diseño de relaciones y comunidad (H1.6):**
    - asamblea con autoridad desigual entre casas;
    - obras comunes, ayuda mutua y turnos de pastoreo;
    - escala de disputas y banquetes;
    - árbol de decisión de los huérfanos;
    - el gestor que influye (0018).
-6. **Siguiente ronda de preguntas:** con el mapa de habilidades, plantear el tiempo de cada año (cinco preguntas) y el ganado (cinco), sin agobiar al director.
+7. **Siguiente ronda de preguntas (0020 §2):** solo las de rumbo, 5 como máximo, con el mapa de habilidades. Las del tiempo de cada año y del ganado que Roi clasifique como de detalle se aplican como provisionales.
 
 ## Bloqueos
 
 - **Del director:**
-  - **ronda 8** (`decisiones/pendientes.md` y la oficina): qué hacemos primero, cómo preguntar lo de detalle, webs nuevas para sonido y licencias, música y habla;
+  - opcional: una cuenta de Freesound, si quiere que bajemos sonidos de allí (0020 §3); la clave se pide con el formulario seguro del entorno;
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
 - **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
-- **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12).
+- **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12), y también Freesound, xeno-canto, Sonniss, Fab y la web de Epic (0020 §3).
 
 ---
 

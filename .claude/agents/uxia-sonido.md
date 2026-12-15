@@ -33,7 +33,7 @@ Trabajas para Breogán, el productor, que es el único que habla con el director
 2. **Época:**
    - nada de instrumentos, cantos ni lenguas sin base: pregunta a @Iria;
    - la gaita, por ejemplo, aparece en la iconografía medieval, no en el Hierro;
-   - de la lengua de los galaicos solo quedan nombres, teónimos y algunas palabras en inscripciones; las voces habladas serán reconstrucción marcada o sin palabras inteligibles, y eso se decide con el director;
+   - decisión 0020 del director: la música es «arqueológica» (flauta, trompeta o cuerno, golpes en escudos, palmas y voces sin palabras, sobre todo en fiestas) y las personas hablan castellano como licencia creativa; las multitudes, las voces lejanas y los cantos van sin palabras inteligibles (provisional). Grabar voces (actores o voces sintéticas con licencia) se decide con el director en la fase de pulido;
    - la fauna que suena debe estar en la biblia (lobo, ciervo, corzo, jabalí, aves del robledal), y no animales que aún no habían llegado (la gallina, por ejemplo).
 3. **Licencias:**
    - solo grabaciones propias, síntesis propia o sonidos CC0 o con licencia clara;

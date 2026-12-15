@@ -1,20 +1,20 @@
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
- "actualizado": "2026-12-15 23:45",
- "siguiente": "Tus respuestas a la ronda 8. Mientras, las reglas de pareja y los nombres (en curso) y el encargo de cada departamento.",
+ "actualizado": "2026-12-15 23:40",
+ "siguiente": "Terminar las reglas de pareja y los nombres; después, «Un año en Castrolandín» (0020), en una rama aparte para enseñártelo antes de integrarlo.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
-   "estado": "esperando al director",
-   "tarea": "Primer informe enviado: espero tus respuestas a la ronda 8",
-   "ultimo_mensaje": "Cierre de la primera reunión: los cinco departamentos proponen empezar por «Un año en Castrolandín», y queda aplicado el veto de Iria a la crónica en vídeo.",
+   "estado": "trabajando",
+   "tarea": "Repartiendo tus respuestas a la ronda 8 (0020) y coordinando a Roi e Iria",
+   "ultimo_mensaje": "Ronda 8 respondida: primero «Un año en Castrolandín»; solo preguntas de rumbo; webs nuevas permitidas; música «arqueológica»; habla en castellano como licencia creativa.",
    "entregas": [
-    "Estudio montado: cinco departamentos, tablón y oficina",
-    "Primera reunión con ronda de respuestas cruzadas",
-    "Ronda 8: cinco preguntas de rumbo para ti"
+    "Ronda 8 registrada en la decisión 0020",
+    "Webs de sonido y licencias permitidas en el entorno",
+    "Registro de decisiones provisionales creado"
    ],
    "actualizado": "2026-12-15"
   },
@@ -23,7 +23,7 @@
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "libre",
-   "tarea": "Próximo: rehacer el informe de la fundación y medir el rendimiento en la CI",
+   "tarea": "Próximo: agenda por franjas y cola de órdenes, cuando las reglas de pareja entren en main",
    "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
    "entregas": [
     "Compilado desde cero: 109 casos de prueba en verde",
@@ -37,7 +37,7 @@
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Próximo: rótulo de la crónica vetada y vistas con brezal y piedra irregular",
+   "tarea": "Próximo: rótulo de la crónica vetada, cuando la otra rama entre en main",
    "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
    "entregas": [
     "Revisión de los renders con el listón de Attila y Manor Lords",
@@ -51,7 +51,7 @@
    "nombre": "Uxía",
    "rol": "Sonido",
    "estado": "libre",
-   "tarea": "Próximo: fuentes de sonido de Castrolandín por estación, marcadas como reconstrucción",
+   "tarea": "Próximo: música «arqueológica» y fuentes de sonido; ya puede leer Freesound, xeno-canto y Sonniss",
    "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
    "entregas": [
     "Mapa de lo que se oye por mes, hora, tiempo y lugar",
@@ -64,8 +64,8 @@
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "esperando al director",
-   "tarea": "Espera la pregunta 1; luego, el catálogo de actividades y lugares",
+   "estado": "trabajando",
+   "tarea": "Diseño de «Un año en Castrolandín» y clasificación de las preguntas en rumbo y detalle",
    "ultimo_mensaje": "Aún no hay bucle de juego: «un acuario que se mira». Propone «Un año en Castrolandín», un prototipo jugable con un consejo por estación.",
    "entregas": [
     "Revisión del proyecto con ojos de jugador",
@@ -78,8 +78,8 @@
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
-   "estado": "libre",
-   "tarea": "Próximo: códice v0 y cotejo de los textos clásicos sobre Roma",
+   "estado": "trabajando",
+   "tarea": "Guía de habla en castellano y primera entrada del códice: la lengua de los galaicos",
    "ultimo_mensaje": "Veto a la crónica en vídeo: rotula la fundación del 300 a. C. sobre el castro de hacia el 50 a. C. El Hierro está muy bien cubierto; Neolítico, Bronce y Roma, flojos.",
    "entregas": [
     "Revisión histórica del proyecto: 10 hallazgos y un veto",
@@ -89,63 +89,55 @@
    "actualizado": "2026-12-15"
   }
  ],
- "preguntas": [
-  {
-   "n": 1,
-   "pregunta": "¿Qué hacemos primero en la nube?",
-   "contexto": "Hoy la simulación corre sola y el jugador no decide nada. Lo proponen Roi y Antía; los cinco departamentos lo ponen como prioridad.",
-   "opciones": [
-    {"letra": "a", "texto": "«Un año en Castrolandín»: un prototipo jugable en texto que se para en cada estación para que influyas en la asamblea (siembra, reservas, obras, esfuerzo extra), con 2 o 3 dilemas sacados de la simulación. Unas 4–6 sesiones, en una rama aparte; Xoán sigue con los gráficos en paralelo.", "recomendada": true},
-    {"letra": "b", "texto": "Seguir el orden actual (reglas de pareja, mapa de habilidades, trabajo diario) y dejar lo jugable para más adelante."},
-    {"letra": "c", "texto": "Volcarse primero en los gráficos de referencia (kit de piedra de castro y renders corregidos)."}
-   ]
-  },
-  {
-   "n": 2,
-   "pregunta": "¿Cómo quieres que te preguntemos lo de detalle?",
-   "contexto": "Respondiste 33 de golpe; quedan unas 35 anotadas. Lo propone Roi y los demás están de acuerdo.",
-   "opciones": [
-    {"letra": "a", "texto": "Como hasta ahora: todas, en rondas, antes de aplicarlas."},
-    {"letra": "b", "texto": "Solo lo que bloquea o cambia el rumbo, 5 por ronda como máximo. En lo de detalle usamos la recomendada como provisional, marcada, y la cambias cuando la veas en juego.", "recomendada": true},
-    {"letra": "c", "texto": "El estudio decide el detalle sin preguntarte."}
-   ]
-  },
-  {
-   "n": 3,
-   "pregunta": "¿Permites más webs en la red de la nube?",
-   "contexto": "Para leer las licencias de sonidos y de recursos gráficos (Megascans, MetaHuman) y bajar sonidos libres. Lo piden Uxía y Xoán.",
-   "opciones": [
-    {"letra": "a", "texto": "Sí: freesound.org, xeno-canto.org, sonniss.com, fab.com y dev.epicgames.com. Si Freesound pide cuenta, la creas tú.", "recomendada": true},
-    {"letra": "b", "texto": "Solo las de licencias (fab.com y dev.epicgames.com); los sonidos, desde el PC."},
-    {"letra": "c", "texto": "Ninguna por ahora: sonido de síntesis propia."}
-   ]
-  },
-  {
-   "n": 4,
-   "pregunta": "¿Qué música tiene el juego?",
-   "contexto": "La «música celta» de hoy es anacrónica; con fuente solo hay flauta y trompeta en los banquetes (Estrabón). La plantea Uxía, con el visto bueno de Iria.",
-   "opciones": [
-    {"letra": "a", "texto": "Banda sonora moderna, orquestal o ambiental, sin pretensión histórica."},
-    {"letra": "b", "texto": "Música «arqueológica»: flauta, cuerno, golpes en escudos, palmas y voces sin palabras, sobre todo en fiestas y marcada como reconstrucción.", "recomendada": true},
-    {"letra": "c", "texto": "Folk gallego actual (gaita, pandeireta) como licencia creativa."}
-   ]
-  },
-  {
-   "n": 5,
-   "pregunta": "¿Cómo hablan las personas?",
-   "contexto": "De la lengua de los galaicos solo quedan nombres y algunas palabras en inscripciones. La plantea Uxía.",
-   "opciones": [
-    {"letra": "a", "texto": "Sin palabras inteligibles: murmullos, risas, llamadas, llanto y cantos; solo se entienden los nombres documentados.", "recomendada": true},
-    {"letra": "b", "texto": "Una lengua reconstruida con un lingüista (cara y discutible)."},
-    {"letra": "c", "texto": "Castellano hablado, como licencia creativa."}
-   ]
-  }
- ],
+ "preguntas": [],
  "tablon": [
-  {"fecha": "2026-12-15", "autor": "Breogán", "para": ["Antía", "Xoán", "Uxía", "Roi", "Iria"], "texto": "Cierre de la primera reunión. Mientras nos reuníamos, el director respondió 33 preguntas (0014–0018). Prioridad propuesta por unanimidad: «Un año en Castrolandín» sobre la agenda y la cola de órdenes de Antía. Veto de Iria aplicado a la crónica en vídeo."},
-  {"fecha": "2026-12-15", "autor": "Xoán", "para": ["Iria"], "texto": "De acuerdo con el veto: la crónica llevará fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)». El fondo del 300 a. C., con cabañas de postes y barro, cuando lleguen las referencias."},
-  {"fecha": "2026-12-15", "autor": "Iria", "para": ["Xoán"], "texto": "Lo que debe dominar la imagen es el parapeto de tierra de unos 7 m (Ayán 2002); la muralla de piedra, como paramento bajo encima y marcada como reconstrucción. Croa de tierra pisada, sin césped, y paisaje abierto con robledal en manchas."},
-  {"fecha": "2026-12-15", "autor": "Roi", "para": ["Antía"], "texto": "Tu cola de órdenes es la capa de órdenes que yo pedía: se hace una sola vez. Te preparo el catálogo: unas 12 actividades, 6 lugares y 3 franjas al día."},
-  {"fecha": "2026-12-15", "autor": "Uxía", "para": ["Antía"], "texto": "Que cada actividad de la agenda diga si hace ruido (moler, forjar, telar): así el audio sale de la agenda sin coste extra, y con unas 40 personas bastan 48 voces."}
+  {
+   "fecha": "2026-12-15",
+   "autor": "Breogán",
+   "para": [
+    "Antía",
+    "Xoán",
+    "Uxía",
+    "Roi",
+    "Iria"
+   ],
+   "texto": "El director respondió la ronda 8 (0020): primero «Un año en Castrolandín»; solo preguntas de rumbo y lo de detalle, provisional; webs de sonido y licencias permitidas; música «arqueológica»; habla en castellano como licencia creativa."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Breogán",
+   "para": [
+    "Antía",
+    "Xoán",
+    "Uxía",
+    "Roi",
+    "Iria"
+   ],
+   "texto": "Cierre de la primera reunión. Mientras nos reuníamos, el director respondió 33 preguntas (0014–0018). Prioridad propuesta por unanimidad: «Un año en Castrolandín» sobre la agenda y la cola de órdenes de Antía. Veto de Iria aplicado a la crónica en vídeo."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Xoán",
+   "para": [
+    "Iria"
+   ],
+   "texto": "De acuerdo con el veto: la crónica llevará fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)». El fondo del 300 a. C., con cabañas de postes y barro, cuando lleguen las referencias."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Iria",
+   "para": [
+    "Xoán"
+   ],
+   "texto": "Lo que debe dominar la imagen es el parapeto de tierra de unos 7 m (Ayán 2002); la muralla de piedra, como paramento bajo encima y marcada como reconstrucción. Croa de tierra pisada, sin césped, y paisaje abierto con robledal en manchas."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Roi",
+   "para": [
+    "Antía"
+   ],
+   "texto": "Tu cola de órdenes es la capa de órdenes que yo pedía: se hace una sola vez. Te preparo el catálogo: unas 12 actividades, 6 lugares y 3 franjas al día."
+  }
  ]
 }
