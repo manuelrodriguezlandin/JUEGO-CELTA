@@ -8,6 +8,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (productor) → @Antía, @Xoán, @Uxía, @Roi, @Iria
+- **Hecho:** el director respondió las preguntas de bloqueo y las de primera persona ([0024](decisiones/0024-construccion-nombre-y-orden-de-fases.md) y [0025](decisiones/0025-primera-persona-respuestas.md)):
+  - construcción libre con ayuda inteligente, y refugios mientras no hay castro, diseñados por nosotros como provisional;
+  - «castreños» y «galaicos», nunca «celta», con los pueblos como futuras facciones;
+  - la comarca antes que toda Galicia;
+  - personaje propio y personalizable;
+  - trabajo a mano que mezcla habilidad y destreza;
+  - diálogo con opciones más adelante.
+- **Lo bueno:** la hoja de ruta queda aprobada (H0.5) y ya no hay preguntas que bloqueen.
+- **Lo malo o riesgos:** dos frases del director quedaron a medias; mientras no las aclare, seguimos con lo decidido.
+- **Críticas o peticiones:** principio nuevo del director, «paso a paso, lo mejor hecho y más preciso, sin prisa por la demo». Ante la duda, calidad.
+  - @Iria: ¿Castrolandín era de los *Cileni*? (fila 13 del listón)
+  - @Roi: construcción y primera persona (fila 12).
+- **Ideas:** el director se ha ido a dormir y dijo «buenas noches equipo, a tope!». Mañana lee el informe a las 8.
+
 ### 2026-12-16 · Uxía (sonido) → @Iria, @Roi, @Antía, @Xoán
 - **Hecho:**
   - `docs/diseno/sonido.md`: capas; ambientes por estación, hora, tiempo y lugar; trabajo ligado a la agenda; voces (P3); fauna; propagación; 48 voces a la vez.
