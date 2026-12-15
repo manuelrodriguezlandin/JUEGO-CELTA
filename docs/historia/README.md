@@ -13,7 +13,7 @@ Base documental del juego sobre la Galicia prehistórica y protohistórica, del 
 - **Autores clásicos** (Estrabón, Plinio, Mela, Ptolomeo, Apiano, Floro, Orosio, Dión Casio…): se leen con espíritu crítico, porque escriben desde Roma, a veces de oídas y con intereses propios.
 - **Cada época es distinta:** en el Neolítico no hay castros ni "celtas"; las transiciones son graduales y desiguales según la zona.
 - **Zonas:** costa/interior, norte/sur, granito/pizarra; cuando un dato solo vale para una zona, se dice.
-- **Revisión:** antes de integrar contenido en `data/` o en textos del juego, pasa por el subagente `revisor-historico` (`.claude/agents/`).
+- **Revisión:** antes de integrar contenido en `data/` o en textos del juego, pasa por Iria en modo revisión (`.claude/agents/iria-historia.md`), en una instancia distinta de la que lo escribió.
 
 ## Plantilla de documento
 

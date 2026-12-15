@@ -6,6 +6,51 @@ _Ronda 1 respondida el 2026-12-08 → [0004](0004-ronda-1-pilares-realismo-idiom
 
 ---
 
+## Ronda 8 · Rumbo del estudio (planteada el 2026-12-15, primera reunión del estudio)
+
+Salen de la primera reunión de los departamentos (`docs/tablon.md`, acta en `docs/diario.md`). Están también en la oficina, en el panel «Para el director».
+
+### 1. ¿Qué hacemos primero en la nube?
+Lo proponen Roi y Antía, y los cinco departamentos lo ponen como prioridad. Hoy la simulación corre sola y el jugador no decide nada: «un acuario que se mira» (Roi).
+- **a) «Un año en Castrolandín» ★.**
+  - Es un prototipo jugable en texto que se detiene en cada estación para que, como gestor, influyas en la asamblea (0018 §10): qué sembrar, cuánto guardar, qué obra hacer, si se pide un esfuerzo extra.
+  - Entre medias aparecen 2 o 3 dilemas que salen de la propia simulación.
+  - Se apoya en la agenda de cada persona (qué hace y dónde) y en una cola de órdenes que se guarda en la partida, que Unreal también necesitará.
+  - Unas 4–6 sesiones, en una rama aparte para enseñártelo antes de integrarlo. Xoán sigue con los gráficos en paralelo (0014: mecánicas y gráficos a la vez).
+- b) Seguir el orden actual de `ESTADO.md` (reglas de pareja, mapa de habilidades, trabajo diario en los datos) y dejar lo jugable para cuando estén la comida y el trabajo.
+- c) Volcarse primero en los gráficos de referencia (kit de piedra de castro y renders corregidos).
+
+### 2. ¿Cómo quieres que te preguntemos lo de detalle?
+Lo propone Roi, y los demás están de acuerdo. El 15-12 respondiste 33 preguntas de golpe; quedan unas 35 anotadas abajo, ninguna planteada.
+- a) Como hasta ahora: todas, en rondas, antes de aplicarlas.
+- **b) Solo lo que bloquea o cambia el rumbo, con 5 preguntas por ronda como máximo ★.**
+  - En lo de detalle aplicamos la recomendada como provisional, marcada en los datos y en el códice.
+  - La cambias cuando la veas en juego: es tocar un dato, no código (Antía).
+  - Lo que cueste mucho rehacer (modelos, animaciones) espera a tu respuesta firme (Xoán).
+- c) El estudio decide el detalle sin preguntarte. Cambiaría una regla de `CLAUDE.md`.
+
+### 3. ¿Permites más webs en la red de la nube?
+La piden Uxía y Xoán: sirven para leer las licencias de sonidos y de recursos gráficos (Megascans en Fab, MetaHuman) y para bajar sonidos con licencia libre.
+- **a) Sí: freesound.org, xeno-canto.org, sonniss.com, fab.com y dev.epicgames.com ★.** Las descargas de Freesound piden cuenta: si la quieres, la creas tú, porque el estudio no crea cuentas.
+- b) Solo las de licencias (fab.com y dev.epicgames.com); los sonidos se bajan desde el PC.
+- c) Ninguna por ahora: el sonido sale de síntesis propia.
+
+### 4. ¿Qué música tiene el juego?
+La plantea Uxía, con el visto bueno de Iria. La «música celta» de hoy (gaita, bodhrán) es anacrónica. Lo único con fuente es la flauta y la trompeta de los banquetes (Estrabón III 3, 7).
+- a) Banda sonora moderna, orquestal o ambiental, sin pretensión histórica.
+- **b) Música «arqueológica» ★.**
+  - Solo lo que tiene base o una analogía clara: flauta, trompeta o cuerno, golpes en escudos, palmas y voces sin palabras.
+  - Suena sobre todo en las fiestas y va marcada como reconstrucción en el códice; el resto del tiempo manda el ambiente.
+- c) Folk gallego actual (gaita, pandeireta) como licencia creativa. Suena «a Galicia», pero son instrumentos medievales y modernos.
+
+### 5. ¿Cómo hablan las personas?
+La plantea Uxía. De la lengua de los galaicos solo quedan nombres, teónimos y algunas palabras en inscripciones; se discute si era celta, lusitana o una mezcla.
+- **a) Sin palabras inteligibles ★.** Se oyen murmullos, risas, llamadas, llanto y cantos con vocales; solo se entienden los nombres documentados.
+- b) Una lengua reconstruida con un lingüista. Es más inmersiva, pero cara y discutible.
+- c) Castellano hablado, como licencia creativa.
+
+---
+
 ## Para rondas siguientes (anotado, aún sin plantear)
 
 - **Mapa de habilidades** (lo prepara el estudio; 0017 §3). El director pidió maestría por experiencia en diez niveles, cada vez más difíciles, con ventajas a elegir en cada nivel, y que el estudio le proponga el mapa para comprobarlo. La propuesta irá en `docs/diseno/` con:

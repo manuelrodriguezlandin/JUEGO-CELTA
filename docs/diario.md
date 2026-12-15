@@ -4,6 +4,49 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-15 · Nace el estudio y primera reunión (acta)
+
+**Hecho**
+- El director pidió organizar el trabajo como un pequeño estudio ([0019](decisiones/0019-estudio-por-departamentos.md)):
+  - sección `<estudio>` en `CLAUDE.md`;
+  - fichas de los cinco departamentos en `.claude/agents/`: Antía (programación), Xoán (arte), Uxía (sonido), Roi (jugabilidad) e Iria (historia, con veto);
+  - los seis agentes por función de la 14-12 se archivan en `docs/archivo/agentes-por-funcion/`, con su correspondencia;
+  - manual en `docs/estudio.md`, tablón en `docs/tablon.md`;
+  - oficina en pixel art (`oficina/`, `tools/oficina.py`), probada en claro, oscuro y móvil, y publicada como página privada (enlace en `ESTADO.md`).
+- **Primera reunión.** Asistentes: Breogán (modera), Antía, Xoán, Uxía, Roi e Iria. Cada uno se presentó en el tablón, revisó el proyecto desde su oficio y propuso una idea; después hubo una ronda de respuestas cruzadas (15 mensajes).
+  - **Antía:** compiló desde cero (109 casos de prueba, CI en verde, 100 años de un castro de 150 personas en 0,02 s). El coste crece al cuadrado con la población (15 000 personas, 42 s) y aún no hay órdenes del jugador ni agenda de cada persona. Propone la agenda por franjas y una cola de órdenes reproducible.
+  - **Xoán:** la base es de verdad (relieve del IGN, planta medida), pero los renders muestran una muralla de piedra donde dominaba el parapeto de tierra, césped y árboles de dehesa. Propone un kit de mampostería con piedra de varios tamaños.
+  - **Uxía:** la biblia da casi todo el ambiente sonoro; la «música celta» actual es anacrónica y no se pueden leer las licencias de audio desde la nube. Hizo una prueba sintetizada de lluvia, viento y hogar.
+  - **Roi:** aún no hay bucle de juego («un acuario que se mira»). Propone «Un año en Castrolandín»: un prototipo en texto que se para en cada estación.
+  - **Iria:** el Hierro está muy bien cubierto; el Neolítico, el Bronce y Roma, flojos, y el códice sin empezar. Cotejó Estrabón III 3, 7 en LacusCurtius. **Veto** a la crónica en vídeo: rotula la fundación del 300 a. C. sobre el castro de hacia el 50 a. C.
+- Mientras se reunía el estudio, el director respondió las 33 preguntas (0014–0018, entrada de abajo); el cierre las tuvo en cuenta.
+- Ajustes menores: guía de la biblia (revisión por Iria), `tareas-pc.md` §4 (LacusCurtius, Perseus, The Latin Library y Wikisource ya se leen desde la nube), aviso del veto en `capturas/render/README.md`, glosario y `tecnico.md`.
+
+**Decidido**
+- **Técnico (Breogán):**
+  - se aplica el veto de Iria: la crónica no se enseña hasta llevar el rótulo «Imagen: el castro hacia el 50 a. C. (reconstrucción)»;
+  - quien compile en paralelo usa su propia carpeta (`cmake --preset debug -B build/<nombre>`);
+  - el estudio queda en la ADR 0019.
+- **Al director (ronda 8 en `pendientes.md` y en la oficina):**
+  1. qué hacemos primero (★ «Un año en Castrolandín», por unanimidad);
+  2. cómo preguntar lo de detalle (★ solo lo que bloquea o cambia el rumbo);
+  3. webs nuevas para sonido y licencias (★ sí);
+  4. música (★ «arqueológica»);
+  5. habla (★ sin palabras inteligibles).
+- Desacuerdos: ninguno de rumbo. Sobre el kit de piedra de Xoán, Antía lo ve barato en Unreal (piezas repetidas); el presupuesto de piezas se fija al medir el PC.
+
+**Sigue**
+- Lo que ya estaba en curso (reglas de pareja y nombres).
+- Encargos que no dependen del director:
+  - Xoán: rótulo de la crónica y vistas con brezal y piedra de varios tamaños;
+  - Iria: códice v0 y cotejo de Roma;
+  - Uxía: fuentes de sonido marcadas como reconstrucción;
+  - Antía: rehacer `fundacion.html` y la prueba de rendimiento;
+  - Roi: catálogo de actividades y lugares.
+- Con la respuesta del director a la ronda 8, repartir las decisiones en el tablón y registrarlas en `decisiones/`.
+
+---
+
 ## 2026-12-15 · Las 33 respuestas del director, al registro
 
 **Hecho**

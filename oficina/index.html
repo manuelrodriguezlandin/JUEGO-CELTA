@@ -32,7 +32,7 @@ h1{font-size:clamp(32px,5vw,48px)}
 .dot{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
 .office{padding-bottom:30px}
 .grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1040px){.grid{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:start}}
+@media(min-width:1040px){.grid{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:start}.grid>div:first-child{position:sticky;top:16px}}
 .stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#20303a;box-shadow:0 0 0 3px #0d161c,0 12px 32px rgba(0,0,0,.35)}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:crisp-edges;image-rendering:pixelated}
 #layer{position:absolute;inset:0}
@@ -154,7 +154,246 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
  </div>
 </dialog>
 <script id="estado" type="application/json">
-{}
+{
+ "juego": "Lethes: Terra Castrexa",
+ "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
+ "actualizado": "2026-12-15 23:45",
+ "siguiente": "Tus respuestas a la ronda 8. Mientras, las reglas de pareja y los nombres (en curso) y el encargo de cada departamento.",
+ "equipo": [
+  {
+   "id": "breogan",
+   "nombre": "Breogán",
+   "rol": "Producción · productor y CEO",
+   "estado": "esperando al director",
+   "tarea": "Primer informe enviado: espero tus respuestas a la ronda 8",
+   "ultimo_mensaje": "Cierre de la primera reunión: los cinco departamentos proponen empezar por «Un año en Castrolandín», y queda aplicado el veto de Iria a la crónica en vídeo.",
+   "entregas": [
+    "Estudio montado: cinco departamentos, tablón y oficina",
+    "Primera reunión con ronda de respuestas cruzadas",
+    "Ronda 8: cinco preguntas de rumbo para ti"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "antia",
+   "nombre": "Antía",
+   "rol": "Programación",
+   "estado": "libre",
+   "tarea": "Próximo: rehacer el informe de la fundación y medir el rendimiento en la CI",
+   "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
+   "entregas": [
+    "Compilado desde cero: 109 casos de prueba en verde",
+    "100 años de un castro de 150 personas: 0,02 s",
+    "Coste al cuadrado localizado: 15 000 personas tardan 42 s"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "xoan",
+   "nombre": "Xoán",
+   "rol": "Arte y gráficos",
+   "estado": "libre",
+   "tarea": "Próximo: rótulo de la crónica vetada y vistas con brezal y piedra irregular",
+   "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
+   "entregas": [
+    "Revisión de los renders con el listón de Attila y Manor Lords",
+    "Personas, vacas y ovejas nuevas en el render (14-12)",
+    "Vuelo en órbita de 14 s alrededor de Castrolandín (14-12)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "uxia",
+   "nombre": "Uxía",
+   "rol": "Sonido",
+   "estado": "libre",
+   "tarea": "Próximo: fuentes de sonido de Castrolandín por estación, marcadas como reconstrucción",
+   "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
+   "entregas": [
+    "Mapa de lo que se oye por mes, hora, tiempo y lugar",
+    "Prueba sintetizada: 20 s de lluvia, viento y hogar",
+    "Licencias de audio revisadas (aún sin leer en su web)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "roi",
+   "nombre": "Roi",
+   "rol": "Jugabilidad",
+   "estado": "esperando al director",
+   "tarea": "Espera la pregunta 1; luego, el catálogo de actividades y lugares",
+   "ultimo_mensaje": "Aún no hay bucle de juego: «un acuario que se mira». Propone «Un año en Castrolandín», un prototipo jugable con un consejo por estación.",
+   "entregas": [
+    "Revisión del proyecto con ojos de jugador",
+    "Recuento de la cola: de 68 preguntas, solo 8 bloqueaban",
+    "Borrador del diseño de personas (personas.md)"
+   ],
+   "actualizado": "2026-12-15"
+  },
+  {
+   "id": "iria",
+   "nombre": "Iria",
+   "rol": "Historia y realismo",
+   "estado": "libre",
+   "tarea": "Próximo: códice v0 y cotejo de los textos clásicos sobre Roma",
+   "ultimo_mensaje": "Veto a la crónica en vídeo: rotula la fundación del 300 a. C. sobre el castro de hacia el 50 a. C. El Hierro está muy bien cubierto; Neolítico, Bronce y Roma, flojos.",
+   "entregas": [
+    "Revisión histórica del proyecto: 10 hallazgos y un veto",
+    "Estrabón III 3, 7 cotejado en LacusCurtius",
+    "Tiempos de trabajo: segunda revisión aplicada (14-12)"
+   ],
+   "actualizado": "2026-12-15"
+  }
+ ],
+ "preguntas": [
+  {
+   "n": 1,
+   "pregunta": "¿Qué hacemos primero en la nube?",
+   "contexto": "Hoy la simulación corre sola y el jugador no decide nada. Lo proponen Roi y Antía; los cinco departamentos lo ponen como prioridad.",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "«Un año en Castrolandín»: un prototipo jugable en texto que se para en cada estación para que influyas en la asamblea (siembra, reservas, obras, esfuerzo extra), con 2 o 3 dilemas sacados de la simulación. Unas 4–6 sesiones, en una rama aparte; Xoán sigue con los gráficos en paralelo.",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "Seguir el orden actual (reglas de pareja, mapa de habilidades, trabajo diario) y dejar lo jugable para más adelante."
+    },
+    {
+     "letra": "c",
+     "texto": "Volcarse primero en los gráficos de referencia (kit de piedra de castro y renders corregidos)."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "pregunta": "¿Cómo quieres que te preguntemos lo de detalle?",
+   "contexto": "Respondiste 33 de golpe; quedan unas 35 anotadas. Lo propone Roi y los demás están de acuerdo.",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Como hasta ahora: todas, en rondas, antes de aplicarlas."
+    },
+    {
+     "letra": "b",
+     "texto": "Solo lo que bloquea o cambia el rumbo, 5 por ronda como máximo. En lo de detalle usamos la recomendada como provisional, marcada, y la cambias cuando la veas en juego.",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "El estudio decide el detalle sin preguntarte."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "pregunta": "¿Permites más webs en la red de la nube?",
+   "contexto": "Para leer las licencias de sonidos y de recursos gráficos (Megascans, MetaHuman) y bajar sonidos libres. Lo piden Uxía y Xoán.",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Sí: freesound.org, xeno-canto.org, sonniss.com, fab.com y dev.epicgames.com. Si Freesound pide cuenta, la creas tú.",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "Solo las de licencias (fab.com y dev.epicgames.com); los sonidos, desde el PC."
+    },
+    {
+     "letra": "c",
+     "texto": "Ninguna por ahora: sonido de síntesis propia."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "pregunta": "¿Qué música tiene el juego?",
+   "contexto": "La «música celta» de hoy es anacrónica; con fuente solo hay flauta y trompeta en los banquetes (Estrabón). La plantea Uxía, con el visto bueno de Iria.",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Banda sonora moderna, orquestal o ambiental, sin pretensión histórica."
+    },
+    {
+     "letra": "b",
+     "texto": "Música «arqueológica»: flauta, cuerno, golpes en escudos, palmas y voces sin palabras, sobre todo en fiestas y marcada como reconstrucción.",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Folk gallego actual (gaita, pandeireta) como licencia creativa."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "pregunta": "¿Cómo hablan las personas?",
+   "contexto": "De la lengua de los galaicos solo quedan nombres y algunas palabras en inscripciones. La plantea Uxía.",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Sin palabras inteligibles: murmullos, risas, llamadas, llanto y cantos; solo se entienden los nombres documentados.",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "Una lengua reconstruida con un lingüista (cara y discutible)."
+    },
+    {
+     "letra": "c",
+     "texto": "Castellano hablado, como licencia creativa."
+    }
+   ]
+  }
+ ],
+ "tablon": [
+  {
+   "fecha": "2026-12-15",
+   "autor": "Breogán",
+   "para": [
+    "Antía",
+    "Xoán",
+    "Uxía",
+    "Roi",
+    "Iria"
+   ],
+   "texto": "Cierre de la primera reunión. Mientras nos reuníamos, el director respondió 33 preguntas (0014–0018). Prioridad propuesta por unanimidad: «Un año en Castrolandín» sobre la agenda y la cola de órdenes de Antía. Veto de Iria aplicado a la crónica en vídeo."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Xoán",
+   "para": [
+    "Iria"
+   ],
+   "texto": "De acuerdo con el veto: la crónica llevará fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)». El fondo del 300 a. C., con cabañas de postes y barro, cuando lleguen las referencias."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Iria",
+   "para": [
+    "Xoán"
+   ],
+   "texto": "Lo que debe dominar la imagen es el parapeto de tierra de unos 7 m (Ayán 2002); la muralla de piedra, como paramento bajo encima y marcada como reconstrucción. Croa de tierra pisada, sin césped, y paisaje abierto con robledal en manchas."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Roi",
+   "para": [
+    "Antía"
+   ],
+   "texto": "Tu cola de órdenes es la capa de órdenes que yo pedía: se hace una sola vez. Te preparo el catálogo: unas 12 actividades, 6 lugares y 3 franjas al día."
+  },
+  {
+   "fecha": "2026-12-15",
+   "autor": "Uxía",
+   "para": [
+    "Antía"
+   ],
+   "texto": "Que cada actividad de la agenda diga si hace ruido (moler, forjar, telar): así el audio sale de la agenda sin coste extra, y con unas 40 personas bastan 48 voces."
+  }
+ ]
+}
 </script>
 <script>
 {
@@ -168,7 +407,7 @@ const fmt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.ex
 const LOOK = {
  breogan:{color:'#e8a33a',skin:'#e2ad88',skinD:'#c48f6b',skinL:'#f1c6a6',hair:'#a29c96',style:'bald',beard:'#8f8984',beardD:'#6a6561',shirt:'#f1efe9',shirtD:'#cfc9bf',jacket:'#2f3f4d',pants:'#2f3f4d',per:'Productor. Reparte el trabajo, modera las reuniones y es el único que habla contigo.'},
  antia:{color:'#1f9d94',skin:'#f1c8a6',skinD:'#d6a983',hair:'#3a2a22',style:'bun',glasses:'#262626',shirt:'#1f7f78',shirtD:'#17625d',pants:'#383d52',hoodie:true,per:'Pragmática: si no compila, no rinde y no tiene pruebas, no está hecho.'},
- xoan:{color:'#e07b24',skin:'#d9a27c',skinD:'#bd8762',hair:'#2b211b',style:'curly',beard:'#3d2e24',beardD:'#2b211b',shirt:'#d39a2c',shirtD:'#ad7c1f',pants:'#4a4f39',per:'Perfeccionista visual: su listón es Total War: Attila y aspira a Manor Lords.'},
+ xoan:{color:'#e07b24',skin:'#d9a27c',skinD:'#bd8762',hair:'#2b211b',style:'curly',beard:'#3d2e24',beardD:'#2b211b',shirt:'#d39a2c',shirtD:'#ad7c1f',pants:'#4a4f39',per:'Perfeccionista visual: listón mínimo Total War: Attila; la meta, Kingdom Come: Deliverance.'},
  uxia:{color:'#a8508f',skin:'#f3cdb0',skinD:'#d9ae90',hair:'#a3452c',style:'long',shirt:'#8e3f78',shirtD:'#71315f',pants:'#2d3340',phones:'#e8a33a',per:'Vive del ambiente: lluvia, viento atlántico, fuego y ganado. No inventa instrumentos ni lenguas.'},
  roi:{color:'#d9483b',skin:'#c98e66',skinD:'#ad754f',hair:'#d8b15a',style:'spiky',shirt:'#d9483b',shirtD:'#b4392e',pants:'#3b5a7a',per:'Defiende la diversión, el ritmo y la claridad frente a la complejidad que aburre.'},
  iria:{color:'#3c6fb0',skin:'#efc19e',skinD:'#d3a37f',hair:'#1e1b1d',streak:'#bdb8b3',style:'bob',glasses:'#7a4b2a',shirt:'#3c5f8f',shirtD:'#2e4a72',scarf:'#e0a636',pants:'#4a3b33',per:'Puntillosa con las fuentes. Tiene veto histórico: nada con un anacronismo entra sin su visto bueno.'}
@@ -411,7 +650,18 @@ function bubbles() {
  const fixed = team.map((p, i) => i).filter(i => team[i].at !== 'meet');
  let show;
  if (narrow) show = reduce ? [] : [rot % team.length];
- else show = fixed.concat(meet.length ? [meet[rot % meet.length]] : []);
+ else {
+  // Bubbles that would overlap take turns; the rest stay visible.
+  const cand = fixed.concat(meet.length ? [meet[rot % meet.length]] : []);
+  const k = rot % cand.length, order = cand.slice(k).concat(cand.slice(0, k)), rects = [];
+  const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+  show = [];
+  for (const i of order) {
+   const r = bubs[i].getBoundingClientRect();
+   if (rects.some(q => hit(q, r))) continue;
+   rects.push(r); show.push(i);
+  }
+ }
  bubs.forEach((b, i) => b && b.classList.toggle('on', show.includes(i)));
 }
 const ro = new ResizeObserver(bubbles); ro.observe(stage);

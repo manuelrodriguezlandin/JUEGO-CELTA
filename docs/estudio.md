@@ -12,7 +12,7 @@ Cada departamento es un **subagente**: un ayudante de IA con un papel, una perso
 |---|---|---|---|---|
 | **Breogán** | Producción y dirección del estudio (la sesión principal) | Coordina, modera y resume; decide lo técnico | — (este documento y `CLAUDE.md`) | Decidir el diseño sin el director |
 | **Antía** | Programación: núcleo `sim/`, herramientas, CI, rendimiento, interfaz con Unreal; QA en modo revisión | Pragmática; todo debe compilar, rendir y tener pruebas | `antia-programacion.md` | Decidir mecánicas |
-| **Xoán** | Arte y gráficos: renders, terreno real, materiales, luz, personas y animales en imagen, recursos con licencia | Perfeccionista visual; listón *Total War: Attila*, aspira a *Manor Lords* | `xoan-arte.md` | Usar recursos sin licencia clara |
+| **Xoán** | Arte y gráficos: renders, terreno real, materiales, luz, personas y animales en imagen, recursos con licencia | Perfeccionista visual; listón *Total War: Attila*, aspira a *Manor Lords* y, desde 0014, a *Kingdom Come: Deliverance* | `xoan-arte.md` | Usar recursos sin licencia clara |
 | **Uxía** | Sonido: ambientes, música, voces, licencias de audio, prototipos | Obsesionada con el ambiente; se apoya en Iria para no inventar | `uxia-sonido.md` | Inventar instrumentos o lenguas |
 | **Roi** | Jugabilidad: documentos de diseño, bucles de juego, interfaz y experiencia, equilibrio, preguntas de diseño | Defiende la diversión, el ritmo y la claridad | `roi-jugabilidad.md` | Decidir por el director |
 | **Iria** | Historia y realismo: biblia histórica, fuentes y certeza, onomástica, códice; revisión de todo | Puntillosa con las fuentes; **veto histórico** | `iria-historia.md` | Decidir mecánicas |
@@ -52,6 +52,7 @@ Hasta el 14-12 había seis agentes por función. Sus instrucciones se han integr
 
 ### Cómo se convoca a un departamento
 
+- **Compilar en paralelo:** cada departamento que compile a la vez que otro usa su propia carpeta (`cmake --preset debug -B build/<nombre>`, `cmake --build build/<nombre>`, `ctest --test-dir build/<nombre>`), porque dos compilaciones en `build/debug` se pisan.
 - Con la herramienta de subagentes, por su nombre (`antia-programacion`, `xoan-arte`, `uxia-sonido`, `roi-jugabilidad`, `iria-historia`).
 - Si la sesión no los tiene cargados (por ejemplo, porque los archivos se crearon en esa misma sesión), se usa un agente general con la orden de leer su ficha en `.claude/agents/` y actuar según ella.
 - El encargo lleva siempre:
@@ -123,7 +124,7 @@ Es una página en pixel art donde el director ve qué hace cada miembro del equi
 - **`oficina/estado.json`:** los datos.
   - Por cada miembro (los 6): nombre, rol, estado (`trabajando`, `en reunión`, `esperando al director` o `libre`), tarea actual en una frase, último mensaje del tablón resumido, últimas entregas y fecha de actualización.
   - Además, las preguntas pendientes para el director y las 5 últimas entradas del tablón.
-- **`oficina/index.html`:** la página, autocontenida (no carga nada de fuera). Como una página publicada no puede leer el repositorio, lleva los datos de `estado.json` dentro.
+- **`oficina/index.html`:** la página, autocontenida: de fuera solo carga dos tipos de letra de Google Fonts y, si fallan, usa las del sistema. Como una página publicada no puede leer el repositorio, lleva los datos de `estado.json` dentro.
 - **`python3 tools/oficina.py`:** valida `estado.json` y lo copia dentro de `index.html`. Se ejecuta cada vez que cambia `estado.json`, antes de publicar.
-- **Publicación:** artefacto privado del director, siempre en el mismo enlace (está en `ESTADO.md`). Cada sesión se republica en ese enlace, no se crea otro. Si una sesión no puede publicar, actualiza los archivos del repositorio y lo anota en `ESTADO.md`.
+- **Publicación:** artefacto privado del director, siempre en el mismo enlace (está en `ESTADO.md`; identificador `7c22c1ba-242d-4cf2-8016-a3ace12b70a0`). Para republicar: `get_artifact` con ese identificador para saber la versión viva y `publish_files` con `slug`, `base_version` y el archivo `index.html`. Nunca se crea otro. Si una sesión no puede publicar, actualiza los archivos del repositorio y lo anota en `ESTADO.md`.
 - **Esfuerzo:** el diseño de la oficina es del estudio y no se consulta. La prioridad es el juego, así que se le dedica poco esfuerzo una vez creada.

@@ -4,9 +4,16 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
 **Última actualización:** 2026-12-15
+**Oficina del estudio:** https://claude.ai/artifact/GL58YPvQMNtQoYb8RMhz71 (página privada del director; cada sesión se republica en este mismo enlace, ver `estudio.md` § La oficina)
 
 ## Resumen de la última sesión (14-12 y 15-12)
 
+- **15-12 · El estudio por departamentos** ([0019](decisiones/0019-estudio-por-departamentos.md), `docs/estudio.md`), a petición del director:
+  - Breogán (la sesión principal) produce y es el único que habla con el director;
+  - cinco departamentos en `.claude/agents/`: Antía (programación), Xoán (arte), Uxía (sonido), Roi (jugabilidad) e Iria (historia, con veto);
+  - tablón en `docs/tablon.md` y oficina en pixel art en `oficina/`, publicada como página privada (enlace arriba);
+  - los agentes por función de la 14-12 quedan archivados en `docs/archivo/agentes-por-funcion/`.
+  - **Primera reunión:** los cinco proponen por unanimidad «Un año en Castrolandín» (ronda 8, pregunta 1). Iria vetó la crónica en vídeo: rotula la fundación del 300 a. C. sobre el castro de hacia el 50 a. C.; no se enseña hasta corregirla.
 - **15-12 · El director respondió las 33 preguntas** (rondas 5, 6 y 7, nombres, roca, trabajo diario, parejas, cooperación y huérfanos) → [0014](decisiones/0014-ronda-7-produccion-graficos-y-ampliacion-de-la-vision.md) a [0018](decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md). La página `docs/informes/preguntas.html` enseña cómo se ha entendido cada respuesta; cuatro puntos interpretados, en verde, para que los confirme. Lo principal:
   - **Visión ampliada** (`vision.md`, «Ampliaciones del director»):
     - gráficos al nivel de *Kingdom Come: Deliverance*;
@@ -42,7 +49,6 @@ _Lo primero que lee cada sesión. Breve y al día._
   - personas, vacas y ovejas nuevas: 28 personas por la croa.
   - Todo en `docs/capturas/render/`.
 - **14-12 · Investigación:** tiempos y rendimientos del trabajo (dos revisiones), tiempo de cada año, ganado, parentesco, cooperación y conflicto, residencia y herencia (ADR 0012). Detalle en `diario.md`.
-- **14-12 · Estudio:** agentes en `.claude/agents/` (arte técnico, programador del núcleo, diseñador de sistemas, QA, revisor e investigador histórico) y reglas de trabajo en `docs/estudio.md`.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
 
@@ -56,13 +62,17 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
+**Pendiente del director (ronda 8, pregunta 1):** si elige la recomendada, el objetivo 1 pasa a ser «Un año en Castrolandín»: la agenda por franjas y la cola de órdenes (Antía) con un prototipo jugable en texto que se para en cada estación para influir en la asamblea (Roi). Rama aparte, 4–6 sesiones; Xoán sigue con los gráficos en paralelo.
+
 0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:
    - la roca real del cerro (hoja MAGNA 152 del IGME, ya accesible) en la piedra de los renders;
    - investigación de personas realistas del Noroeste (0014 §4);
    - cabras y cerdos, y gente haciendo tareas (moler, hilar, acarrear);
    - preparar el paso a Unreal en `tareas-pc.md`: licencias de Megascans, Poly Haven y MetaHuman, cadena de importación y porción vertical.
    - La nube LiDAR del CNIG solo se puede descargar a mano (`tareas-pc.md` §5).
+   - **Veto de Iria (15-12), lo primero:** rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)» en la crónica (`tools/render/cronica.py`, líneas 200 y 351–352) y vídeo rehecho. Después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
 1. **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1), en curso:** demografía, datos y prueba de oro; medir antes y después.
+   - Antía, a continuación: rehacer `docs/informes/fundacion.html` (dice residencia 50/50 y es 60/40 desde la 0012) y una prueba de rendimiento en la CI; el coste crece al cuadrado con la población (`demography.cpp:413`, `naming.cpp:62`: 15 000 personas tardan 42 s).
 2. **Mapa de habilidades (0017 §3):** propuesta en `docs/diseno/` con:
    - los diez niveles y su curva de experiencia;
    - las ventajas a elegir, empezando por la caza;
@@ -70,6 +80,9 @@ _Lo primero que lee cada sesión. Breve y al día._
    - Se le enseña al director para que lo compruebe.
 3. **Trabajo diario a `data/` (0015):** esquema de tareas, cargador, validador y pruebas con las cifras revisadas. Después, el diseño de trabajo y alimentación (H1.5), con el coste de combinar tareas.
 4. **Investigación:** epidemias con causas y contagio reales (0016 §4) y personas realistas (0014 §4).
+   - Iria: códice v0 (qué se sabe, qué se discute y qué se reconstruye, con fuentes) y cotejo de los textos clásicos sobre Roma, que es lo más flojo de la biblia junto con el Neolítico y el Bronce.
+   - Uxía: fuentes de sonido de Castrolandín por estación, marcadas como reconstrucción.
+   - Roi: borrador del catálogo de actividades y lugares (unas 12 actividades, 6 lugares y 3 franjas al día) para la agenda.
 5. **Diseño de relaciones y comunidad (H1.6):**
    - asamblea con autoridad desigual entre casas;
    - obras comunes, ayuda mutua y turnos de pastoreo;
@@ -81,6 +94,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 ## Bloqueos
 
 - **Del director:**
+  - **ronda 8** (`decisiones/pendientes.md` y la oficina): qué hacemos primero, cómo preguntar lo de detalle, webs nuevas para sonido y licencias, música y habla;
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
 - **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).

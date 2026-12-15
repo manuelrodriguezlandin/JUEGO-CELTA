@@ -42,6 +42,19 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Mapa (o árbol) de habilidades:** esquema de las ventajas que una persona puede ir eligiendo a medida que sube de nivel en un oficio o habilidad; cada elección abre unas y cierra otras.
 - **Modelo epidemiológico SEIR:** forma clásica de simular una epidemia contando a cada persona como susceptible (puede enfermar), expuesta (contagiada, aún sin síntomas), infectada (enferma y contagiosa) o recuperada (curada, con o sin inmunidad). En *Lethes* se aplicará persona a persona, con los contactos reales de la simulación.
 
+## Términos del estudio y de diseño
+
+- **Agenda por franjas:** lo que hace cada persona en cada parte del día (mañana, tarde, noche): una actividad en un lugar. Es la base para que el juego sepa dónde está cada cual y qué se ve y se oye.
+- **Artefacto (página privada):** página web que Claude publica en la cuenta del director, visible solo para él salvo que la comparta. Así se publica la oficina del estudio.
+- **Bucle de juego:** lo que el jugador hace una y otra vez (mirar, decidir, ver la consecuencia, volver a decidir). Sin él, la simulación es «un acuario que se mira».
+- **Cola de órdenes:** lista de lo que el jugador pide al mundo (por ejemplo, proponer en la asamblea sembrar más mijo), que el núcleo atiende en orden y de forma reproducible.
+- **Departamento / subagente:** cada miembro del estudio (Antía, Xoán, Uxía, Roi e Iria) es un asistente de IA con su ficha en `.claude/agents/`, que Breogán convoca para una tarea concreta.
+- **LUFS:** unidad de volumen percibido del sonido; sirve para que todos los sonidos del juego suenen a un nivel parecido.
+- **Oficina:** página en pixel art con el estado de cada departamento, el tablón y las preguntas para el director (`oficina/`).
+- **Productor:** Breogán, el papel de la sesión principal: reparte el trabajo, modera, integra y es el único que habla con el director.
+- **Tablón:** `docs/tablon.md`, donde los departamentos publican lo que hacen, lo que ven bien y mal, y lo que piden a los demás.
+- **Veto histórico:** derecho de Iria a frenar cualquier cosa con un anacronismo hasta que se corrija o el director la apruebe como licencia creativa.
+
 ## Términos históricos y arqueológicos
 
 - **a. C. / d. C.:** antes / después de Cristo. En el código se usa numeración astronómica (0 = 1 a. C.).
