@@ -47,6 +47,35 @@ typedef struct galsim_person {
     uint8_t reserved[3];
 } galsim_person;
 
+/* A player order (galsim/orders.hpp, ADR 0022): what the player proposes,
+ * applied at the start of `day` (days elapsed, after today). The kind gives the
+ * meaning of `target` (person, house or settlement id; 0 none) and `params`
+ * (integers or raw Q32.32 values). Kinds are only ever appended. */
+#define GALSIM_ORDER_PARAMS 4
+#define GALSIM_ORDER_KIND_MARKER 1u /* No effect on the simulation: a bookmark. */
+
+typedef struct galsim_order {
+    int64_t day;
+    int64_t params[GALSIM_ORDER_PARAMS];
+    uint32_t kind;
+    uint32_t target;
+} galsim_order;
+
+/* galsim_order_info.status */
+#define GALSIM_ORDER_PENDING 0u
+#define GALSIM_ORDER_APPLIED 1u
+#define GALSIM_ORDER_REJECTED 2u
+#define GALSIM_ORDER_CANCELLED 3u
+
+typedef struct galsim_order_info {
+    galsim_order order;
+    int64_t submitted_day; /* Days elapsed when it was submitted. */
+    uint32_t id;           /* 1-based, in submission order, never reused. */
+    uint32_t status;       /* GALSIM_ORDER_PENDING... */
+    uint32_t reason;       /* Why it was rejected (order_reason); 0 otherwise. */
+    uint32_t reserved;
+} galsim_order_info;
+
 uint32_t galsim_api_version(void);
 
 /* Returns NULL on allocation failure. */
@@ -121,6 +150,20 @@ size_t galsim_world_settlement_name(const galsim_world* world, uint32_t id, char
 /* Settlement where a person lives (or lived when they died); 0 if none or for
  * an invalid id or NULL world. */
 uint32_t galsim_world_person_home(const galsim_world* world, uint32_t id);
+
+/* Player orders. galsim_world_submit_order queues an order and returns its id,
+ * or 0 if refused (NULL arguments, kind 0, or a day that is not after today).
+ * Each order's outcome is also in the event log (kinds 6 applied, 7 rejected,
+ * 8 cancelled; subject = order id). galsim_world_cancel_order withdraws a
+ * pending order: 1 on success, 0 otherwise. galsim_world_order returns 1 and
+ * fills `out` for ids 1..count; otherwise returns 0 and leaves `out` untouched.
+ * Order ids belong to the game: after galsim_world_load they are those of the
+ * loaded save, so a front-end must forget any ids it kept from before. Kinds
+ * reserved for the automated tests (0xFFFF0000 and above) are refused. */
+uint32_t galsim_world_submit_order(galsim_world* world, const galsim_order* order);
+int galsim_world_cancel_order(galsim_world* world, uint32_t id);
+uint32_t galsim_world_order_count(const galsim_world* world);
+int galsim_world_order(const galsim_world* world, uint32_t id, galsim_order_info* out);
 
 #ifdef __cplusplus
 }

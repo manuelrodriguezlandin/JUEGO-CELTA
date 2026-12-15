@@ -22,6 +22,7 @@
 #include "galsim/json.hpp"
 #include "galsim/livestock.hpp"
 #include "galsim/names.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/sites.hpp"
@@ -204,7 +205,9 @@ TEST_CASE("Corrupt union histories in a save are rejected or still run") {
     }
     SUBCASE("a save in another format is refused") {
         std::vector<std::byte> bad = save;
-        put_le(bad, 4, World::kSaveFormatVersion - 1, 4);
+        put_le(bad, 4, World::kOldestSaveFormatVersion - 1, 4);
+        CHECK(refused(bad));
+        put_le(bad, 4, World::kSaveFormatVersion + 1, 4);
         CHECK(refused(bad));
     }
     SUBCASE("random corruptions of the history are refused or still run") {
@@ -228,6 +231,128 @@ TEST_CASE("Corrupt union histories in a save are rejected or still run") {
         MESSAGE("corrupt union histories: " << rejected << " of 200 rejected");
         CHECK(rejected > 0);
     }
+}
+
+// Save format 6 keeps the player orders (ADR 0022): a corrupt queue is refused
+// or leaves a world that keeps running.
+TEST_CASE("Corrupt order queues in a save are rejected or still run") {
+    WorldConfig config;
+    config.seed = 79;
+    config.start_year = from_bce(300);
+    World original(config);
+    const CastroSetup setup = setup_castro(original, 60, GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    original.step_days(kDaysPerYear);
+    constexpr std::size_t kOrders = 12;
+    for (std::size_t i = 0; i < kOrders; ++i) {
+        OrderRequest request;
+        request.day = original.days_elapsed() + 1 + static_cast<std::int64_t>(i) * 40;
+        request.kind = i % 3 == 0 ? order_kind::kTestFirst + 1 : order_kind::kMarker;  // rejected / applied
+        request.target = static_cast<std::uint32_t>(i);
+        request.params[0] = static_cast<std::int64_t>(i);
+        REQUIRE(original.submit_test_order(request) != kNoOrder);
+    }
+    REQUIRE(original.cancel_order(kOrders));
+    original.step_days(200);  // some applied or rejected, some still pending
+    REQUIRE(original.orders().pending_count() > 0);
+    const std::vector<std::byte> save = original.save();
+
+    // The queue ends where the system list begins: u32 count, then the first
+    // system's name (u32 length and bytes).
+    const std::string name(setup.demography->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    constexpr std::size_t kBytesPerOrder = 8 + 4 + 4 + 8 * kOrderParams + 8 + 1 + 4;
+    const std::size_t end = static_cast<std::size_t>(found - save.begin()) - 4;
+    const std::size_t start = end - 4 - kOrders * kBytesPerOrder;
+    REQUIRE(get_u32(save, start) == kOrders);
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        WorldConfig c;
+        c.seed = 79;
+        c.start_year = from_bce(300);
+        World target(c);
+        REQUIRE(setup_castro(target, 0, GALSIM_DATA_DIR));
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) {
+            target.step_days(kDaysPerYear);
+            CHECK(target.days_elapsed() > 0);
+            return false;
+        }
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    CHECK_FALSE(refused(save));
+
+    SUBCASE("known corruptions are refused") {
+        const std::size_t first = start + 4;
+        const auto field = [&](std::size_t order, std::size_t offset) { return first + order * kBytesPerOrder + offset; };
+        constexpr std::size_t kSubmitted = 8 + 4 + 4 + 8 * kOrderParams;
+        constexpr std::size_t kStatus = kSubmitted + 8;
+        const std::int64_t today = original.days_elapsed();
+        std::vector<std::byte> bad = save;
+        put_le(bad, start, std::uint64_t{0xFFFFFFF0U}, 4);  // more orders than bytes
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(0, 8), order_kind::kNone, 4);  // an order without a kind
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(0, kStatus), 9, 1);  // unknown status
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(kOrders - 2, 0), static_cast<std::uint64_t>(today), 8);  // pending, but due today
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(1, kStatus), static_cast<std::uint64_t>(OrderStatus::kPending), 1);  // applied in the past, yet pending
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(0, kStatus + 1), 0, 4);  // rejected without a reason
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, field(2, kSubmitted), static_cast<std::uint64_t>(today + 1), 8);  // submitted tomorrow
+        CHECK(refused(bad));
+    }
+    SUBCASE("random corruptions of the queue are refused or still run") {
+        Rng rng(20261216);
+        int rejected = 0;
+        for (int i = 0; i < 300; ++i) {
+            std::vector<std::byte> bad = save;
+            const auto at = static_cast<std::size_t>(
+                rng.uniform_int(static_cast<std::int64_t>(start), static_cast<std::int64_t>(end) - 1));
+            bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+            INFO("mutation " << i << " at byte " << at);
+            if (refused(bad)) ++rejected;
+        }
+        MESSAGE("corrupt order queues: " << rejected << " of 300 rejected");
+        CHECK(rejected > 0);
+    }
+}
+
+TEST_CASE("Corrupt order scripts are rejected or read without crashing") {
+    const std::string script =
+        R"({"formato": 1, "ordenes": [{"dia": 10, "tipo": 1, "sujeto": 3, "parametros": [1, -2]}, {"dia": 400, "tipo": 1}]})";
+    REQUIRE(parse_order_script(script));
+    Rng rng(20261217);
+    int rejected = 0;
+    for (int i = 0; i < 500; ++i) {
+        std::string bad = script;
+        const auto at = static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(bad.size()) - 1));
+        bad[at] = static_cast<char>(rng.uniform_int(0, 255));
+        const OrderScript parsed = parse_order_script(bad);
+        if (!parsed) {
+            ++rejected;
+            continue;
+        }
+        // Whatever was read can be submitted to a world without breaking it.
+        World world(WorldConfig{});
+        for (const OrderRequest& r : parsed.orders) (void)world.submit_order(r);
+        world.step_days(500);
+        CHECK(world.days_elapsed() == 500);
+    }
+    CHECK(rejected > 0);
 }
 
 TEST_CASE("Corrupt data files are rejected or loaded without crashing") {

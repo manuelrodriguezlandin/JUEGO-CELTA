@@ -29,6 +29,17 @@ inline constexpr std::uint32_t kSettlementFounded = 4;
 // value = move_value(origin, reason); see move_origin() and move_reason().
 inline constexpr std::uint32_t kMove = 5;
 
+// Player orders (world.hpp: World::submit_order, orders.hpp; ADR 0022).
+// kOrderApplied: subject = order id, object = order target, value = order kind.
+inline constexpr std::uint32_t kOrderApplied = 6;
+// kOrderRejected: subject = order id, object = order target,
+// value = order_value(order kind, order_reason); see order_kind_of() and
+// order_reason_of().
+inline constexpr std::uint32_t kOrderRejected = 7;
+// kOrderCancelled: a pending order withdrawn by the player. subject = order id,
+// object = order target, value = order kind.
+inline constexpr std::uint32_t kOrderCancelled = 8;
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
@@ -47,6 +58,16 @@ constexpr std::uint32_t move_origin(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU);
 }
 constexpr std::uint32_t move_reason_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
+}
+
+constexpr std::int64_t order_value(std::uint32_t kind, std::uint32_t reason) noexcept {
+    return static_cast<std::int64_t>((std::uint64_t{reason} << 32) | kind);
+}
+constexpr std::uint32_t order_kind_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU);
+}
+constexpr std::uint32_t order_reason_of(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
 }
 

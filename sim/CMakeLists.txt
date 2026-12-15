@@ -15,6 +15,7 @@ add_library(galsim_core STATIC
   src/sites.cpp
   src/naming.cpp
   src/event_log.cpp
+  src/orders.cpp
   src/json.cpp
   src/people.cpp
   src/scenario.cpp
@@ -86,6 +87,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_json.cpp
     tests/test_people.cpp
     tests/test_world.cpp
+    tests/test_orders.cpp
     tests/test_serialization.cpp
     tests/test_c_api.cpp
     tests/test_golden.cpp

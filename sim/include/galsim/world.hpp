@@ -19,6 +19,7 @@
 
 #include "galsim/calendar.hpp"
 #include "galsim/event_log.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/people.hpp"
 #include "galsim/random.hpp"
 #include "galsim/serialization.hpp"
@@ -40,6 +41,11 @@ public:
     // input; the world then restores its previous state.
     virtual void save(Writer& /*out*/) const {}
     virtual bool load(Reader& /*in*/) { return true; }
+    // A player order due today (see orders.hpp), offered before any system's
+    // on_day. Return OrderResult::not_mine() for kinds this system does not
+    // handle; otherwise apply or reject it. The world logs the outcome after
+    // the events the system records while applying it.
+    virtual OrderResult on_order(World& /*world*/, const Order& /*order*/) { return OrderResult::not_mine(); }
 };
 
 struct WorldConfig {
@@ -105,6 +111,17 @@ public:
     // move to the current home.
     bool move_person(PersonId person, SettlementId to, std::uint32_t reason);
 
+    // Player orders (orders.hpp, ADR 0022). submit_order queues an order for
+    // request.day, which must be after today; returns its id or kNoOrder. Due
+    // orders are applied at the start of their day, before the systems run.
+    OrderId submit_order(const OrderRequest& request);
+    // As submit_order, but also accepts the kinds reserved for the automated
+    // tests (order_kind::kTestFirst..kTestLast). Only for tests.
+    OrderId submit_test_order(const OrderRequest& request);
+    // Cancels a pending order today; records event_kind::kOrderCancelled.
+    bool cancel_order(OrderId id);
+    const OrderQueue& orders() const noexcept { return orders_; }
+
     // Stable 64-bit summary of the whole world state, including the event log.
     std::uint64_t state_hash() const noexcept;
 
@@ -117,17 +134,21 @@ public:
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"
     // 2: event log; 3: people; 4: settlements and homes; 5: union history of
-    // the demography (relatives by marriage, ADR 0018)
-    static constexpr std::uint32_t kSaveFormatVersion = 5;
+    // the demography (relatives by marriage, ADR 0018); 6: player orders
+    // (ADR 0022). Saves of format 5 still load, with no orders.
+    static constexpr std::uint32_t kSaveFormatVersion = 6;
+    static constexpr std::uint32_t kOldestSaveFormatVersion = 5;
 
 private:
     bool load_unchecked(std::span<const std::byte> data);
+    void apply_due_orders();
 
     WorldConfig config_;
     std::int64_t days_elapsed_ = 0;
     EventLog events_;
     Settlements settlements_;
     People people_;
+    OrderQueue orders_;
     std::vector<std::unique_ptr<System>> systems_;
 };
 

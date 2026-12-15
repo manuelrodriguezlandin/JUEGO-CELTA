@@ -6,6 +6,8 @@
 #include <span>
 #include <string>
 
+#include "galsim/event_kinds.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
@@ -14,6 +16,15 @@ struct galsim_world {
     galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
     galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
 };
+
+static_assert(GALSIM_ORDER_PARAMS == galsim::kOrderParams);
+static_assert(GALSIM_ORDER_KIND_MARKER == galsim::order_kind::kMarker);
+static_assert(GALSIM_ORDER_PENDING == static_cast<unsigned>(galsim::OrderStatus::kPending));
+static_assert(GALSIM_ORDER_APPLIED == static_cast<unsigned>(galsim::OrderStatus::kApplied));
+static_assert(GALSIM_ORDER_REJECTED == static_cast<unsigned>(galsim::OrderStatus::kRejected));
+static_assert(GALSIM_ORDER_CANCELLED == static_cast<unsigned>(galsim::OrderStatus::kCancelled));
+static_assert(galsim::event_kind::kOrderApplied == 6 && galsim::event_kind::kOrderRejected == 7 &&
+              galsim::event_kind::kOrderCancelled == 8);
 
 namespace {
 
@@ -209,6 +220,47 @@ uint32_t galsim_world_person_home(const galsim_world* world, uint32_t id) {
     }
     const galsim::Person* person = world->world.people().find(id);
     return person != nullptr ? person->home : 0U;
+}
+
+uint32_t galsim_world_submit_order(galsim_world* world, const galsim_order* order) {
+    if (world == nullptr || order == nullptr) {
+        return 0;
+    }
+    galsim::OrderRequest request;
+    request.day = order->day;
+    request.kind = order->kind;
+    request.target = order->target;
+    for (std::size_t i = 0; i < galsim::kOrderParams; ++i) request.params[i] = order->params[i];
+    return world->world.submit_order(request);
+}
+
+int galsim_world_cancel_order(galsim_world* world, uint32_t id) {
+    return world != nullptr && world->world.cancel_order(id) ? 1 : 0;
+}
+
+uint32_t galsim_world_order_count(const galsim_world* world) {
+    return world != nullptr ? static_cast<uint32_t>(world->world.orders().size()) : 0U;
+}
+
+int galsim_world_order(const galsim_world* world, uint32_t id, galsim_order_info* out) {
+    if (world == nullptr || out == nullptr) {
+        return 0;
+    }
+    const galsim::Order* order = world->world.orders().find(id);
+    if (order == nullptr) {
+        return 0;
+    }
+    galsim_order_info info{};
+    info.order.day = order->day;
+    for (std::size_t i = 0; i < galsim::kOrderParams; ++i) info.order.params[i] = order->params[i];
+    info.order.kind = order->kind;
+    info.order.target = order->target;
+    info.submitted_day = order->submitted_day;
+    info.id = order->id;
+    info.status = static_cast<uint32_t>(order->status);
+    info.reason = order->reason;
+    *out = info;
+    return 1;
 }
 
 }  // extern "C"
