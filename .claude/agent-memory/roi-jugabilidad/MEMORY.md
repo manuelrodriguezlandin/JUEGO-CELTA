@@ -7,3 +7,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Parámetros de órdenes = cantidades enteras validadas por rango; el catálogo de opciones vive en `asamblea.json` y en la interfaz. Contrato en `un-ano-en-castrolandin.md` §4.1; persona en `primera-persona.md` §13.
 - Iria revisa frases de la gente con la guía de habla: nada de meses ni «Alto do Castro» en boca de nadie («el castro viejo», «en la siega»).
 - Breogán puede hacer commits de seguridad de mi trabajo a medias; no es un problema.
+
+## Aprendido (16-12, construcción y 0025)
+- Construcción: diseño en `docs/diseno/construccion.md` (P57–P68). Clave: la ayuda inteligente = la misma función de valoración que usan familias y asamblea (predice el voto). Pregunta de rumbo abierta: qué significa «bloque a bloque» para el jugador (★ diseña, la gente levanta piedra a piedra).
+- 0025: personaje propio personalizable (P69), destreza ±5–14 % según maestría con «seguir» = rendimiento normal (P70), diálogo con opciones más adelante (P71). Reciprocidad en primera persona: P67.
+- Frases del director sin terminar («pero eso…», «Luego también.»): no rellenarlas; Breogán pregunta.
+- La red de la nube bloquea muchos PDF académicos; no insistir, marcar → Iria.

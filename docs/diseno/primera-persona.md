@@ -2,11 +2,13 @@
 
 _Estado: **borrador de Roi (jugabilidad), 16-12-2026**. Lo pidió el director en [0023](../decisiones/0023-instrucciones-del-director-16-12.md) §4: que se empiece a desarrollar la opción de jugar en primera persona. En la nube no hay Unreal, así que se empieza por el diseño y por la versión en texto._
 
+_Puesta al día del 16-12 (Roi): el director respondió las tres preguntas de rumbo de §14 en [0025](../decisiones/0025-primera-persona-respuestas.md) (10a con personaje propio personalizable, 11 mezcla de gesto y destreza, 12a con diálogo de opciones más adelante) y añadió que en primera persona no se manda en la construcción ([0024](../decisiones/0024-construccion-nombre-y-orden-de-fases.md) §1, añadido 3). Cambian §2, §3, §8, §9, §11–§15 y se añade §9 bis (construir: favores, deudas y reciprocidad). Provisionales nuevas P67 (reciprocidad) y P69–P71; ajustadas P47, P48 y P54._
+
 _Cómo leerlo:_
 - **Decidido:** lo que ya aprobó el director, con su decisión (visión, 0004, 0014, 0015, 0018, 0023).
-- **(provisional, P45–P56):** detalle que el estudio aplica con su recomendación sin esperar al director (0020 §2). Cada uno tiene su fila en [`../decisiones/provisionales.md`](../decisiones/provisionales.md) y se enseña en la demo.
+- **(provisional, P45–P56, P67 y P69–P71):** detalle que el estudio aplica con su recomendación sin esperar al director (0020 §2). Cada uno tiene su fila en [`../decisiones/provisionales.md`](../decisiones/provisionales.md) y se enseña en la demo.
 - **Propuesta:** regla de Roi que concreta lo decidido.
-- **Preguntas de rumbo:** tres, en §14.
+- **Preguntas de rumbo:** las tres de §14, respondidas en 0025.
 
 ---
 
@@ -56,13 +58,24 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 | **Comer, descansar y dormir** | Sus necesidades corren igual que las de los demás | Sí | Sí | — |
 
 **Lo que no hace:**
-- **Mandar a otros:** pide y propone, y le dicen que sí o que no (0018 §10).
+- **Mandar a otros:** pide y propone, y le dicen que sí o que no (0018 §10, 0025 §3).
+- **Decidir obras:** no tiene la herramienta de construcción del organizador; para lo suyo pide ayuda, ofrece algo a cambio o le ayuda su familia (0024 §1, añadido 3; §9 bis).
 - **Saber lo que la persona no sabe:** ni cifras de otras casas, ni el tiempo que hará.
 - **Hacer lo que su cuerpo no puede:** una embarazada en el último tramo no ara, y un viejo no carga lo que un mozo (0015 §5 y §7).
 
 ## 3. Entrar y salir
 
-**Quién se puede llevar (provisional, P47):** cualquier persona viva del castro del jugador desde los 12 años, cuando ya trabaja (`trabajo-tiempos-y-rendimientos.md` §8.2). Los niños pequeños, los bebés y la gente de otros castros, más adelante. Si existe «personaje propio» se pregunta al director (§14, pregunta 1).
+**Quién se puede llevar (decidido, 0025 §1; detalle provisional, P47):** cualquier persona viva del castro del jugador desde los 12 años, cuando ya trabaja (`trabajo-tiempos-y-rendimientos.md` §8.2), en cualquier momento. Los niños pequeños, los bebés y la gente de otros castros, más adelante.
+
+**El personaje propio (decidido, 0025 §1; límites provisionales, P69):**
+- Al empezar, el jugador elige a una persona del grupo fundador como «la suya». Vive con las mismas reglas que las demás: no es más fuerte, no sabe más y no se libra de enfermar.
+- **Qué se personaliza, dentro de lo plausible para la época y la zona:**
+  - **nombre:** de la lista documentada de `data/nombres.json` para su sexo y época (los reconstruidos, marcados), o el que ya tiene;
+  - **aspecto:** cara, pelo, ojos y complexión dentro de los rangos de la biblia visual (Iria y Xoán; 0014 §4); peinado, adornos y ropa de diario de lo documentado;
+  - **rasgos:** hasta 2 rasgos de personalidad, de los del sistema de personas (`personas.md`), a cambio de que el resto los sortee la partida;
+  - **un oficio en el que destaca**, de los del prototipo (P33), con la maestría que corresponda a su edad.
+- **Qué no se elige:** el sexo y la edad son los de la persona elegida (se elige a otra si se quiere otra cosa), el parentesco, la salud, la fuerza y la posición de su casa. Es una persona del grupo, no una creada aparte, para que su familia y su historia sean reales.
+- **Si muere:** el jugador sigue con un hijo o una hija vivos (que pasa a ser «la suya», sin volver a personalizar salvo el aspecto que aún pueda cambiar, como el peinado) o como organizador.
 
 **Entrar (provisional, P48):**
 - desde el organizador: se elige a la persona en la vista o en su ficha, o desde un suceso de la crónica, y se pulsa «Llevar a Boutia»;
@@ -73,7 +86,7 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 - con una tecla, la cámara sube al organizador;
 - la persona sigue su agenda desde donde está; si estaba a media tarea, la termina sola.
 
-**Si la persona muere mientras la llevas:** fundido a negro, su línea en la crónica y vuelta al organizador. No hay fin de partida: el castro sigue (0008 §3).
+**Si la persona muere mientras la llevas:** fundido a negro, su línea en la crónica y vuelta al organizador. Si era «la suya», se ofrece seguir con un hijo o una hija (0025 §1). No hay fin de partida: el castro sigue (0008 §3).
 
 ## 4. La agenda mientras la llevas
 
@@ -140,17 +153,31 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 
 ## 8. Trabajo con herramientas
 
-**El principio (propuesta; la forma concreta es la pregunta de rumbo 2):** el resultado del trabajo sale de la **persona**, no de los reflejos del jugador.
-- **Lo que pone la persona:** fuerza, destreza, maestría y estado (cansancio, hambre, salud, embarazo), con las reglas de 0015 §5 y §7 y 0017.
-- **Lo que pone el jugador son decisiones:**
-  - qué hacer, dónde y con qué herramienta;
-  - a qué ritmo: «a buen paso» rinde más y cansa más;
-  - con quién: trabajar juntos rinde y une;
-  - cuándo parar.
-- **El gesto:** cada tarea tiene un gesto sencillo y sin fallo, al ritmo de la animación: un puñado de mies, un golpe de hacha, una vuelta de la muela. Da la sensación física del trabajo sin convertirlo en un minijuego. Después, «seguir con la tarea».
+**El principio (decidido, 0025 §2: «una mezcla entre la a y la b»):** el resultado del trabajo sale ante todo de la **persona**; la destreza del jugador lo **modula dentro de lo que permite su habilidad**, y siempre se puede elegir «seguir con la tarea».
+- **Lo que pone la persona:** fuerza, destreza, maestría y estado (cansancio, hambre, salud, embarazo), con las reglas de 0015 §5 y §7 y 0017. Eso fija su rendimiento normal y su techo.
+- **Lo que pone el jugador:**
+  - decisiones: qué hacer, dónde y con qué herramienta; a qué ritmo («a buen paso» rinde más y cansa más); con quién (trabajar juntos rinde y une); cuándo parar;
+  - y, en unas pocas tareas, **el gesto con destreza** (abajo).
 - **Combinar tareas (0015 §4):** hilar mientras se guarda el ganado se ve: el huso en la mano y el rebaño delante. El coste es el de las reglas de la simulación.
-- **Aprender:** la persona mejora con la práctica igual que si la llevara la simulación. El jugador no la hace aprender más deprisa.
+- **Aprender:** la persona mejora con la práctica igual que si la llevara la simulación. Jugar bien el gesto no la hace aprender más deprisa.
 - **Herramientas:** en la v0 son atrezo fijo de cada actividad. El sistema de herramientas (fabricación, calidad y desgaste) es una fase propia de la hoja de ruta.
+
+**La destreza del jugador (provisional, P70):**
+- **Cuánto pesa:** «seguir con la tarea» da **el rendimiento normal de la persona**, el mismo que si nadie la llevara (así la prueba de «llevar sin desviarse no cambia nada» sigue valiendo). Jugar el gesto mueve ese rendimiento dentro de un margen que **crece con la maestría**: ±5 % con maestría 1 y un punto más por nivel, hasta ±14 % con maestría 10 (0017 §3; equilibrio). Una aprendiza torpe apenas gana jugando bien; una maestra que juega mal pierde parte de lo suyo. Nunca se pasa del techo de la persona.
+- **Por qué con signo y no solo a favor:** si jugar solo sumara, «seguir con la tarea» sería siempre peor y el gesto se volvería obligatorio. Con margen a los dos lados, quien no quiere jugar el gesto no pierde nada frente a la simulación.
+- **Qué mide el gesto:** el ritmo y el punto justo, no los reflejos de un juego de acción. Ventana generosa, sin fallos que corten la tarea, y una sola tecla o un movimiento del ratón.
+- **En qué tareas, empezando por pocas:**
+
+| Tarea (actividad de P38) | Gesto de destreza | Qué cambia | Cuándo |
+|---|---|---|---|
+| **Segar** (`segar_trillar`) | Agarrar el puñado y cortar al compás: el corte en el momento justo | Superficie segada y espiga perdida en el suelo | v0 en Unreal |
+| **Cortar leña** (`acarrear`, en el bosque) | Dónde y con qué ángulo cae el hacha | Leña por hora y cansancio | v0 en Unreal |
+| **Hilar** (`hilar_tejer`) | Mantener el huso girando y estirar la hebra al ritmo | Hilo por hora y su regularidad | Después de la v0 |
+| **Asentar piedra** (`construir`) | Elegir, de las 3 piedras a mano, la que mejor encaja en la hilada | Calidad de la celda del muro (`construccion.md` §4.5) | Con la construcción |
+| **Moler** (`moler`) | Sin destreza: es aguante y ritmo; solo gesto sencillo y «seguir» | — | — |
+
+- **En la v0 en texto no hay destreza:** solo decisiones y «seguir con la tarea».
+- **Cómo entra en la simulación (para Antía, §13):** al acabar la franja, la interfaz manda el modificador medio de la destreza de esa franja con una orden propia; el núcleo lo recorta al margen de la persona.
 
 ## 9. Conversación
 
@@ -176,6 +203,46 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 - **Voces:**
   - en la v0, sin voz, con subtítulos;
   - más adelante, las conversaciones cercanas en castellano y el murmullo lejano sin palabras (P3), con Uxía.
+
+**Diálogo con opciones de respuesta (decidido, 0025 §3; más adelante, no en la v0):** queda previsto así (provisional, P71):
+- **Sobre los mismos temas:** cuando el otro responde, el jugador puede contestar con 2–4 opciones en vez de cerrar el tema. Las opciones también salen de plantillas, no de árboles escritos a mano.
+- **Las opciones cambian la respuesta, no la arreglan:** cada una tiene un tono (conciliador, firme, evasivo, con humor) y la otra persona reacciona según su personalidad, la relación y lo que ya se dijo. Insistir, prometer o mentir dejan memoria.
+- **La persona limita lo que puede decir:** solo aparece lo que ella sabe (0009) y lo que su posición le permite (una muchacha de 13 años no reprocha una deuda al cabeza de otra casa como lo haría su padre).
+- **Habla:** con la guía de habla de Iria (P2, P41–P43): castellano sobrio, sin meses ni «Alto do Castro» en boca de nadie.
+- **Lo que hay que dejar preparado desde la v0:** que cada respuesta del núcleo lleve un código de reacción (no solo la frase), para que más adelante se le puedan colgar opciones; y que la orden «Hablar» tenga sitio para el tono (p3, hoy 0).
+
+## 9 bis. Construir en primera persona: pedir, ofrecer y la familia
+
+**Decidido (0024 §1, añadido 3; 0025 §3):** «Cuando juegas en primera persona no tienes control de las decisiones de construcción, puedes pedir ayuda, ofrecer un favor o intercambio de algo por la ayuda o tu familia te ayudará…». **La frase termina en «pero eso…» y se le está preguntando al director qué quería añadir:** hasta que conteste se aplica lo de abajo y nada más.
+
+**Lo que puede y lo que no** (propuesta):
+- **No puede:** trazar planos, elegir sitios con la ayuda inteligente ni proponer obras con la voz del organizador (`construccion.md` §5.7).
+- **Puede:**
+  - trabajar con sus manos en la obra de su casa y en su parte de la obra común, con el gesto o con «seguir con la tarea»;
+  - hablar con los suyos para que su casa haga una obra o la haga antes (tema «buscar apoyo»), como cualquiera de la casa; quién decide la obra de la casa sigue siendo la casa (`construccion.md` §4.3);
+  - **pedir ayuda** para la obra de su casa, **ofrecer algo a cambio** y **devolver** lo que debe.
+- **La familia ayuda sin que se lo pidan:** cuando su casa levanta su cabaña, los de la casa trabajan en ella según la agenda. Los parientes cercanos de otras casas (padres, hijos, hermanos) pueden venir solos si ven que la obra va atrasada, según su relación y lo que tengan que hacer.
+
+**Favores, deudas y reciprocidad (provisional, P67).** Quién ayuda y con qué cuenta depende de lo cerca que esté (base: *roga* con «estricta reciprocidad de número», *emparzar*, y comida a cargo de quien recibe, García Ramos 1909, analogía [RECONSTRUCCIÓN]; 0018 §6; el espectro de reciprocidad de Sahlins, [SIN VERIFICAR], → Iria):
+
+| Círculo | Cómo ayuda | Cómo se lleva la cuenta | Si no se devuelve |
+|---|---|---|---|
+| **Su casa** | Es la obra de todos: no hay favor | Sin cuenta | — |
+| **Parientes cercanos** de otras casas | Ayudan por ser quien es, dentro de lo que pueden | Sin cuenta exacta, pero se recuerda el saldo del año | Si el saldo se descompensa mucho (más de 15 jornadas en un año, equilibrio), baja la opinión poco a poco: «siempre venís a pedir» |
+| **Vecinos y parientes lejanos** del castro | Jornada por jornada (*roga*) | Cuenta exacta, guardada en la memoria de las dos casas | Baja la opinión; se comenta; a la próxima, «no»; si es grande, entra en la escala de disputas (0018 §7) |
+| **Gente de otro castro** | Con algo a cambio y con fiador o parentesco | Cuenta exacta; un bien o una prenda | Afecta a la relación entre castros |
+
+- **Quien recibe ayuda da de comer** a quien viene a trabajar ese día: sale de la comida de su casa, siempre (0018 §6).
+- **Qué se puede ofrecer:** jornadas a devolver («en tu siega»), grano, lana, un animal joven, prestar la yunta o una herramienta, o un **favor abierto** («lo que necesites»). El favor abierto convence más, pero deja una deuda sin medida que el otro puede cobrar cuando quiera, y negarse entonces cuesta caro.
+- **Qué pesa en la respuesta:** lo que tiene que hacer el otro esa temporada (en la siega nadie presta jornadas), la relación y el parentesco, su carácter (generosa o celosa de lo suyo, P40), lo que ya se deben, el prestigio de quien pide y lo que se ofrece. La respuesta es una de cuatro: sí; sí, pero menos; ahora no, más adelante; no, con su razón en una frase.
+- **Las deudas se ven** en «Lo que sabes»: «Debes 4 jornadas a la casa de Medamus, desde la siembra». Cuando el otro cobra, aparece en «lo que se espera de ti hoy».
+- **La misma cuenta para todos:** es la cuenta de la *roga* de 0018 §6, la que usa la asamblea y la que usan las personas que nadie lleva. Pedir desde una persona no crea deudas de otra clase.
+- **En la v0 en texto:** tema «Pedir» → «ayuda para nuestra obra», con cuántas jornadas y qué se ofrece, elegido de una lista corta. La respuesta se ve al momento (consulta de solo lectura) y entra en la simulación al día siguiente con la orden «Trato» (§13).
+
+**Métricas** (sin medir):
+- sin el jugador, el 80 % o más de las jornadas prestadas entre casas se devuelven en 12 meses, y ninguna casa acumula más de 30 jornadas de deuda;
+- pedir sin ofrecer nada funciona con los parientes cercanos y casi nunca con los vecinos; pedir lo mismo varias veces seguidas a la misma persona funciona cada vez menos (contra el abuso).
+
 
 ## 10. La información sin interfaz invasiva
 
@@ -205,7 +272,8 @@ Objetivo: inmersión al nivel de *Kingdom Come: Deliverance II* (0023 §3). Todo
 - **La asamblea:**
   - si la persona llevada va a la asamblea (es cabeza de casa o acompaña a la suya), se juega desde dentro: oye las razones y vota o habla con su voz;
   - si no va, se avisa y el jugador puede ir o subir al organizador.
-- **Una sola voz a la vez:** mientras llevas a alguien no hay voz del organizador en la asamblea; cuenta la de la persona, con su peso. Es la pregunta de rumbo 3.
+- **Una sola voz a la vez (decidido, 0025 §3):** mientras llevas a alguien no hay voz del organizador en la asamblea; cuenta la de la persona, con su peso. Al subir, la voz del organizador vuelve.
+- **La construcción, igual:** el libro de planos y la herramienta de construir son del organizador; abajo se construye con las manos y con tratos (§9 bis).
 - **Las propuestas del organizador siguen en pie** aunque bajes.
 - **La confianza de las casas en el organizador** (§3.2 del prototipo) no cambia por lo que haga la persona. Su opinión sobre la persona es otra cosa.
 - **Los dilemas** llegan como en el organizador, pero, si afectan a la persona, se viven: es su casa la que pasa hambre.
@@ -242,11 +310,13 @@ Objetivo: inmersión al nivel de *Kingdom Come: Deliverance II* (0023 §3). Todo
 2. los animales;
 3. las herramientas con calidad y desgaste;
 4. los cuidados;
-5. el personaje propio (según la pregunta 1);
-6. la caza;
-7. otros castros y caminos;
-8. el combate, con la fase de guerra;
-9. los niños pequeños.
+5. el editor del personaje propio (§3; 0025 §1), con Xoán e Iria;
+6. el diálogo con opciones de respuesta (§9; 0025 §3);
+7. la destreza en hilar y en asentar piedra (§8);
+8. la caza;
+9. otros castros y caminos;
+10. el combate, con la fase de guerra;
+11. los niños pequeños.
 
 ### 12.1 Métricas para comprobarlo
 
@@ -270,6 +340,11 @@ Objetivo: inmersión al nivel de *Kingdom Come: Deliverance II* (0023 §3). Todo
 | **Parte de la franja** («lo que hizo») | La persona | p0: franja (0 mañana, 1 tarde, 2 velada). p1: actividad (código de P38). p2: lugar (código de P38). p3: minutos dedicados (0–360) | El día siguiente al que se cuenta, porque la cola solo admite días futuros. Se corrige el día anterior al empezar el nuevo |
 | **Hablar** | La persona que habla | p0: con quién (persona). p1: tema (código, §9). p2: de qué (una persona, una propuesta o una cantidad, según el tema). p3: 0 | Ídem |
 | **Postura en la asamblea** | La persona (cabeza de casa) | p0: tipo de propuesta (el código del contrato de `un-ano-en-castrolandin.md` §4.1). p1: postura (−2 a +2). p2 y p3: 0 | El de la asamblea |
+| **Trato** (pedir ayuda para la obra de su casa, §9 bis) | La persona que pide | p0: a quién (persona). p1: jornadas que pide (1–20). p2: qué ofrece (0 nada, por parentesco; 1 jornadas iguales; 2 grano; 3 lana; 4 un animal joven; 5 favor abierto; solo se añaden códigos). p3: cuánto ofrece (jornadas, kg, unidades; 0 con el favor abierto o sin oferta) | El siguiente al de la conversación, como «Hablar». La obra es la que tiene en marcha su casa; si no tiene ninguna, se rechaza: «Vuestra casa no está levantando nada.» |
+| **Destreza de la franja** (§8) | La persona llevada | p0: franja. p1: actividad (código de P38). p2: modificador medio en milésimas (−140 a +140); el núcleo lo recorta al margen de su maestría. p3: 0 | Ídem |
+
+- **Hablar,** previsto para el diálogo con opciones: p3 llevará el tono de la respuesta elegida (hoy 0).
+- **Las deudas** entre personas y casas son las mismas de la *roga* de 0018 §6: el núcleo las guarda en la partida y las enseña en «Lo que sabes».
 
 **No caben:** dar u ofrecer un objeto concreto con su estado, o una tarea con su sitio exacto (qué árbol, qué tramo del campo). Llegarán con los objetos del mundo, que tendrán su número, y la orden lo citará.
 
@@ -307,6 +382,8 @@ Objetivo: inmersión al nivel de *Kingdom Come: Deliverance II* (0023 §3). Todo
 - **Estados visibles:** mojado, barro, cansancio en la postura, enfermedad, embarazo y edad.
 - **Caras de cerca:** con las expresiones básicas (alegría, enfado, pena, miedo) para la conversación (MetaHuman o similar, 0014 §4).
 - **El vuelo de cámara** del organizador a la persona.
+- **El editor del personaje propio** (0025 §1): cara, pelo, ojos y complexión dentro de los rangos de la biblia visual; peinado, adornos y ropa de diario documentados (§3).
+- **Los gestos con destreza** de segar y cortar leña (§8): una ventana de tiempo clara de ver en la propia animación, sin barras.
 
 ### Uxía (sonido)
 
@@ -330,27 +407,18 @@ Lo que hace una persona de la época:
 - cómo se come: sentados en el suelo o en bancos corridos;
 - estatura y complexión;
 - la ropa de diario frente a la de fiesta;
-- lo que lleva encima cada uno.
+- lo que lleva encima cada uno;
+- **los límites del personaje propio** (§3): rangos de aspecto, peinados y adornos por época y zona, y qué rasgos de personalidad son verosímiles;
+- **la reciprocidad** de §9 bis: ¿vale el espectro de Sahlins como analogía? (`construccion.md` §10, punto 10).
 
-## 14. Preguntas para el director (rumbo)
+## 14. Preguntas para el director (rumbo): respondidas
 
-**1. ¿A quién lleva el jugador?**
-- **a) ★ A cualquier persona de su castro, y además una puede ser «la suya».** Al empezar, el jugador elige a una persona del grupo fundador y puede ajustarla dentro de lo plausible: aspecto, nombre de la lista documentada y algún rasgo. Es su personaje (0014 §2), pero vive en el mundo con las mismas reglas que los demás. Puede llevar a cualquier otra cuando quiera. Si la suya muere, elige a un hijo o una hija, como en *Crusader Kings*, o sigue como organizador.
-- b) Solo a su personaje creado, como en *Kingdom Come* o *Mount & Blade*; las demás personas son solo de la simulación. Es más sencillo, pero pierde el «una persona concreta del mundo, en cualquier momento» de la visión.
-- c) A cualquiera, sin personaje propio. Es fiel a la visión, pero deja fuera lo que pidió en 0014 §2.
-- _En qué me apoyo:_ la visión («una persona concreta del mundo», «en cualquier momento») y 0014 §2 («crear su personaje»). La a junta las dos cosas.
+El director respondió las tres el 16-12: **[0025](../decisiones/0025-primera-persona-respuestas.md)**.
+1. **¿A quién lleva el jugador?** → **10a con un añadido:** a cualquier persona de su castro, y una es «la suya», que se personaliza al empezar. Recogido en §3 (P47, P48 y P69).
+2. **¿Cuánto se juega el trabajo a mano?** → **una mezcla entre la a y la b:** mandan la habilidad y el estado de la persona; la destreza del jugador modula dentro de lo que permite esa habilidad, y siempre se puede «seguir con la tarea». Recogido en §8 (P70).
+3. **¿Cómo se influye desde una persona?** → **12a con un añadido:** solo con lo que puede esa persona; habrá diálogo con opciones de respuesta más adelante, no en la v0. Recogido en §9, §9 bis y §11 (P54 y P71).
 
-**2. ¿Cuánto se juega el trabajo a mano?**
-- **a) ★ Gestos sencillos y sin fallo, y «seguir con la tarea».** El resultado lo dan la habilidad y el estado de la persona. El jugador pone las decisiones: qué, con qué, a qué ritmo, con quién y cuándo parar.
-- b) Minijuegos de destreza que cambian el resultado, como la forja o la alquimia de *Kingdom Come*. Es más jugable de cerca, pero entonces el jugador sabe más que la persona, y su maestría (0009, 0017) pesa menos.
-- c) Solo automático: la persona trabaja sola y el jugador mira y decide. Es el más barato, pero el menos físico.
-- _En qué me apoyo:_ la maestría de cada persona (0009, 0017), la capacidad por fuerza y destreza (0015 §5 y §7), y que el realismo pide que una hilandera torpe no hile bien por mucho que el jugador sea hábil.
-
-**3. ¿Cómo se influye desde una persona?**
-- **a) ★ Solo con lo que puede esa persona.** Su trabajo, su ejemplo, su peso en la asamblea y lo que consiga hablando, como buscar apoyos antes de votar. Mientras la llevas, la voz del organizador no está; al subir, vuelve.
-- b) La persona conserva además la voz del organizador. Es más fácil, pero la convierte en «la elegida» y rompe el «uno más».
-- c) Desde una persona no se influye en la asamblea; solo se vive.
-- _En qué me apoyo:_ 0018 §4 (cada casa pesa según su edad, prestigio y parientes) y §10 (influir, no decretar). La a da a cada vista su manera de influir, y bajar tiene sentido estratégico.
+**Por confirmar con el director:** dos frases suyas quedaron sin terminar («… o tu familia te ayudará pero eso…», en 0024 §1, y «Luego también.», en 0025). Breogán se lo pregunta; mientras, se aplica lo de arriba sin rellenarlas.
 
 ## 15. Riesgos
 
@@ -358,7 +426,11 @@ Lo que hace una persona de la época:
 |---|---|---|
 | **Tedio** | Trabajar de verdad, a tiempo de juego, es repetitivo | «Seguir con la tarea» y «dormir»; la escala de P50, ajustable; la recompensa de bajar está en la información y en la influencia, no en repetir gestos |
 | **La persona como superpoder** | La persona llevada no se cansa, siempre rinde o sabe todo | Las mismas reglas de cuerpo, habilidad y conocimiento; la prueba «llevar sin desviarse no cambia nada» |
-| **Doble influencia** | Organizador y persona a la vez | Una sola voz a la vez (pregunta 3) |
+| **Doble influencia** | Organizador y persona a la vez | Una sola voz a la vez (0025 §3) |
+| **La destreza manda más que la persona** | El jugador hábil convierte a una aprendiza en maestra | Margen pequeño que crece con la maestría y nunca pasa del techo de la persona (§8, P70) |
+| **El gesto se hace obligatorio** | Si jugarlo solo suma, «seguir con la tarea» se siente como perder | Margen a los dos lados: «seguir» da lo mismo que la simulación (§8) |
+| **Pedir sin dar** | Tratos repetidos para que otros levanten la casa | Cuenta guardada, opinión y respuestas que empeoran con cada petición seguida (§9 bis) |
+| **El personaje propio, superhéroe** | Personalización que da ventajas | Solo 2 rasgos y un oficio en que destaca, con la maestría de su edad; sin tocar la fuerza ni la salud (§3, P69) |
 | **Diálogo repetitivo** | Las plantillas suenan a máquina | Bancos de frases grandes, variación por personalidad y relación, guía de Iria; medir cuántas frases se repiten en un día |
 | **Desfase entre lo que se ve y lo que se simula** | La respuesta que se ve no es la que se aplica | Consulta de solo lectura con su propio flujo de azar y confirmación por la cola (§13) |
 | **Coste de producción** | *Kingdom Come* es obra de un estudio enorme, con historias escritas a mano | Ni misiones ni historias escritas: la historia sale de la simulación. Alcance por versiones (§12). Las manos, la ropa y las 4 tareas de la v0 primero |

@@ -83,6 +83,16 @@ _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) 
 
 _Las preguntas 10–12 (primera persona) las respondió el director el 16-12: [0025](0025-primera-persona-respuestas.md)._
 
+### 13. Qué quiere decir «bloque a bloque» para el jugador (nueva, 16-12; Roi)
+
+- **Por qué es de rumbo:** la visión pide construcción «bloque a bloque, con piedra extraída irregular», y la respuesta cambia lo que hace el jugador al construir y cuánto cuesta producirlo.
+- **Qué bloquea:** nada todavía. Hasta que responda, rige la ★ como P60.
+- **Opciones:**
+  - **a) ★ El jugador diseña la obra (forma, sitio, puerta, alto, materiales) y la gente la levanta piedra a piedra.** Cada piedra se ve colocar y sale de una cantera real, con la forma que da esa roca. La calidad del muro es la de quien lo hizo. El jugador no coloca piedras sueltas.
+  - b) Además, un modo de detalle para retocar a mano hiladas, remates o una puerta concreta. Da más control, pero suma microgestión y trabajo de producción.
+  - c) El jugador coloca cada piedra, como en un juego de construcción libre. Es lo más literal, pero una muralla de 2000–4000 tramos serían horas de clics, y choca con 0024 §1 («lo levantan quienes lo deciden»).
+- **Base:** `docs/diseno/construccion.md` §11.
+
 ### 9. Mitología y especialistas religiosos (tema futuro, sin pregunta cerrada)
 
 - El director quiere desarrollarlo más adelante, «una parte más mitológica y de chamanes» (0008 §5).

@@ -1,0 +1,412 @@
+# Construcción · Documento de diseño (libre, con ayuda inteligente, y dónde dormir mientras no hay castro)
+
+_Estado: **borrador de Roi (jugabilidad), 16-12-2026**, para la fila 12 del listón de `ESTADO.md`. Lo pidió el director en [0024](../decisiones/0024-construccion-nombre-y-orden-de-fases.md) §1 («1a», con tres añadidos) y dijo «piensa en algo y adelante con eso»: todo lo de detalle se aplica como **provisional (0020 §2), P57–P68**, y se le enseña en la siguiente demo. La base histórica la pone Iria; hoy está con otro encargo, así que lo que he reunido yo va marcado con su certeza y con una lista «→ Iria» (§10)._
+
+_Cómo leerlo:_
+- **Decidido:** lo que ya aprobó el director (visión, 0014 §5, 0015, 0018 §4–§6 y §10, 0024 §1).
+- **(provisional, Pnn):** detalle que aplica el estudio con su recomendación, con su fila en [`../decisiones/provisionales.md`](../decisiones/provisionales.md).
+- **Propuesta:** regla de Roi que concreta lo decidido.
+- **Equilibrio:** valor de partida sin base histórica, para ajustar midiendo.
+- **Pregunta de rumbo:** una sola, en §11.
+
+La parte de **construir en primera persona** (añadido 3 de 0024 §1) está en [`primera-persona.md`](primera-persona.md) §9 bis, porque es de ese modo de juego; aquí solo se enlaza (§7).
+
+---
+
+## 0. En una frase
+
+El organizador traza lo que quiera donde quiera, con los materiales y el trabajo reales de su época y su zona; el juego le enseña, como lo haría un mayor del castro, qué tiene de bueno y de malo ese sitio y dónde lo pondría la propia comunidad; y lo levantan quienes lo deciden, la asamblea o la familia, piedra a piedra y con sus manos. Mientras tanto, cada familia duerme y guarda su grano donde puede, y eso también cuesta.
+
+## 1. Objetivo y sensación de juego
+
+**Objetivo.** Que construir sea **una decisión con consecuencias**, no un catálogo de edificios que aparecen. Cada obra cuesta jornadas que salen de otra cosa (el campo, la leña, el descanso), depende del sitio, de la estación y de la gente que la hace, y deja huella durante años: una casa en el lado del viento quema más leña cada invierno; una fosa en suelo húmedo pierde grano; una muralla bien trazada aprovecha la pendiente y se acaba antes.
+
+**Sensación que buscamos:**
+- **Libertad con sentido.** Puedo trazar lo que quiera (0014 §5), pero entiendo en segundos por qué sería mejor otro sitio, y decido yo.
+- **El saber de la comunidad a la vista.** La ayuda no es un ordenador que optimiza: es lo que sabe la gente del castro, con sus razones («ahí no: en invierno no le da el sol»), y predice lo que votarán.
+- **Obras de personas.** Se ve quién pone cada piedra, quién ayuda y quién no; la calidad del muro es la de quien lo levantó.
+- **Sin microgestión.** El jugador decide qué, dónde y con qué prioridad; no reparte peones ni coloca cada piedra a mano (ver la pregunta de rumbo de §11).
+- **Lo provisional pesa.** Los primeros meses se nota no tener casa: camino, apretura, frío, grano que se estropea. Las ganas de acabar la cabaña salen de ahí, no de un contador.
+
+**Referencias de mecánica** (sin copiar contenido):
+- ***Manor Lords*:** construcción sin cuadrícula, con libertad de sitio y giro, y parcelas que se adaptan a los caminos; al abrir la herramienta de construir aparecen capas del terreno (agua subterránea y fertilidad de cada cultivo) ([wiki oficial](https://wiki.hoodedhorse.com/Manor_Lords/Buildings/en); [Siliconera](https://www.siliconera.com/?p=1024606); [VideoGamer](https://videogamer.com/guides/manor-lords-best-layout-settlement)). Tomamos las capas a demanda; no tomamos que todo se levante sin que nadie lo decida.
+- ***Foundation*:** los aldeanos eligen dónde construir su casa y la mejoran ellos, cerca de los caminos que usan, y el atractivo de cada zona decide dónde se asientan ([PC Gamer](https://pcgamer.com/foundation-is-a-freeform-medieval-city-builder-with-no-grids-to-follow); [PCGamesN](https://www.pcgamesn.com:443/foundation/roads-desire-paths-city-builders); [Notebookcheck](https://www.notebookcheck.net/Fresh-out-of-Early-Access-City-builder-with-gridless-construction-and-organic-growth.956481.0.html)). Es lo más cercano a «la familia decide su casa»; nosotros añadimos la asamblea y la voz del jugador.
+- ***Farthest Frontier*:** al colocar un campo se ven las horas de trabajo para prepararlo, la fertilidad y la cosecha mínima y máxima; al mover un edificio se ve cómo cambia el atractivo de las casas vecinas ([guía oficial de capas](https://www.farthestfrontier.com/guide/information/overlays/); [guía de cultivo](https://www.farthestfrontier.com/guide/gameplay/farming)). Tomamos la ficha con el coste y la horquilla **mientras se mueve el plano**.
+- ***Dwarf Fortress* y *RimWorld*:** la calidad de una obra sale de la habilidad de quien la hace y se recuerda quién la hizo.
+
+## 2. Base histórica
+
+Lo que usa este documento; el detalle y las fuentes están en la biblia. **Hacia el 300 a. C. en Castrolandín no sabemos qué había** (`../historia/castros/castrolandin.md` §3.3): por eso la comunidad empieza con cabañas perecederas y el castro «se petrifica» después, siguiendo la planta excavada (0014 §5).
+
+| Qué | Certeza | Dónde |
+|---|---|---|
+| Castros en cerros y espolones; defensas (muralla, terraplén o parapeto, foso, antecastro, puerta en entrante) que se adaptan al relieve | [CONSENSO] | `arquitectura-y-yacimientos.md` §1–§2 |
+| En Castrolandín, el parapeto de unos 7 m **desaparece al oeste, «aprovechando la fuerte pendiente»**, y hay un pequeño foso al este | [CONSENSO] (Ayán coord. 2002: 51, leído) | `castros/castrolandin.md` §4 |
+| Hierro I: cabañas de postes, entramado y barro, a veces con zócalo de piedra; Hierro II: casa circular de piedra; fase final del sur: recintos con patio, calles, saunas | [CONSENSO] en lo general; cronologías [DEBATIDO] | `arquitectura-y-yacimientos.md` §1, §3.1 |
+| Fase más antigua publicada de Castrolandín (probablemente s. II a. C.): un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra | [CONSENSO] las estructuras | `castros/castrolandin.md` §3.1 |
+| Cabañas perecederas en Castrolandín hacia el 300 a. C. | [RECONSTRUCCIÓN]; su fase del s. IV a. C. solo por divulgación [SIN VERIFICAR] | `castros/castrolandin.md` §3.3 |
+| Mampostería de piedra local trabada con barro; **sin cal antes de Roma**; granito en bloques irregulares (oeste y sur), pizarra y esquisto en lajas (norte y este) | [CONSENSO] | `arquitectura-y-yacimientos.md` §4; `zonas-y-geologia.md` |
+| Roca del cerro de Castrolandín: granitoide migmatítico (granito de dos micas, gris claro); esquistos a unos 300 m al noreste | [CONSENSO] (hoja MAGNA 152) | `castros/castrolandin.md` §1.3 |
+| Cubierta cónica vegetal (paja de trigo o cebada, junco, retama o brezo); nunca colmo de centeno ni teja antes de Roma | [DEBATIDO] la forma; [RECONSTRUCCIÓN] para el juego | `arquitectura-y-yacimientos.md` §5 |
+| Almacenaje en **fosas** (Bronce; escanda en espiguilla en fosas excavadas en la roca de Crastoeiro), **vasijas** y **estructuras de barro y entramado** (As Laias, desde la transición Bronce Final–Hierro) | [CONSENSO] | `economia-dieta-y-calendario.md` §5; `03-bronce.md` |
+| Graneros elevados y «hórreos» | [DEBATIDO]; el hórreo gallego tradicional, mucho más tarde: **no se pone** | `economia-dieta-y-calendario.md` §5; `arquitectura-y-yacimientos.md`, implicación 6 |
+| Trabajo: cabaña perecedera 90 jornadas (40–150), casa de piedra 150 (80–300), mampostería ≈ 0,3 m³ por persona y día (0,15–0,6), terraplén ≈ 1 (0,5–1,5), foso 1–2,5; muralla de piedra 13–40 jornadas por metro | Equilibrio y [RECONSTRUCCIÓN] | `trabajo-tiempos-y-rendimientos.md` §7 |
+| Piedra de menos de 1–2 km; piezas especiales hasta unos 12 km | [RECONSTRUCCIÓN] (un caso del Navia) | `zonas-y-geologia.md`, implicación 2 |
+| Obras comunes repartidas por casas según sus adultos, en temporada baja, con banquete al terminar | Decidido (0018 §5); [RECONSTRUCCIÓN] la base | `cooperacion-y-conflicto.md` §1 |
+| Ayuda entre casas jornada por jornada con la cuenta guardada; la casa que recibe da de comer | Decidido (0018 §6); [RECONSTRUCCIÓN] por analogía (García Ramos 1909) | `cooperacion-y-conflicto.md` §3.1 |
+
+**Lo que no se ha encontrado** (va a «→ Iria», §10): refugios provisionales en la fundación de un castro (son casi invisibles en arqueología); la secuencia de obra de una cabaña de postes; la orientación de las puertas en las casas castreñas; el viento dominante de invierno en Cuntis; cuánto duran los postes de roble hincados.
+
+## 3. Decisiones del director en que se apoya
+
+- **Visión:** construcción bloque a bloque, con piedra extraída irregular como la de los castros reales; menú profundo con todo lo que tenga base arqueológica; diseño y materiales coherentes con cada zona.
+- **0014 §5 (A5):** lo que construye la comunidad por su cuenta sigue la planta excavada; además, construcción libre imprescindible, «donde y como quiera», más allá de la planta conocida, con las reglas de materiales y trabajo de cada época. El códice enseña la planta excavada como «lo que se sabe que se construyó».
+- **0015 §3, §5, §7 y §9:** trabajo en horas; fuerza y destreza por separado (la cantería y el acarreo son de fuerza); esfuerzo extra con coste de ánimo.
+- **0018 §4–§6 y §10:** la asamblea decide lo común, el jugador es una voz con peso, las obras comunes se reparten por casas, la ayuda entre casas lleva la cuenta, y el organizador influye sin decretar.
+- **0024 §1 (1a):** el jugador traza qué y dónde; lo levantan quienes lo deciden (la asamblea la obra común, la familia su casa). **Añadido 1:** construcción inteligente que ayude a construir según lo más conveniente y coherente, sin quitar libertad. **Añadido 2:** una alternativa para dormir y guardar mientras no hay castro. **Añadido 3:** en primera persona no se manda en la construcción (en `primera-persona.md` §9 bis).
+
+---
+
+## 4. Parte A · Construcción libre como organizador
+
+### 4.1 El ciclo de una obra
+
+```
+trazar el plano ─► ver la ficha del sitio ─► llevarlo a quien decide ─► preparar materiales ─► levantar ─► usar y mantener
+   (gratis)          (construcción              (asamblea o familia;      (cantera, monte,      (por fases,     (cubierta, barro,
+                      inteligente, §5)           pueden decir que no)      paja de la siega)    bloque a bloque)  reparaciones)
+```
+
+- **Trazar no compromete a nada** (provisional, P57). El plano es un borrador del jugador: se guarda en su «libro de planos», se puede mover, copiar y borrar. Solo pesa en la simulación cuando se lleva a la asamblea o a una familia.
+- **Cada plano tiene su número** y la orden de la obra lo cita (propuesta ya hecha en `un-ano-en-castrolandin.md` §4.1, «Lo que no cabe»). Una vez citado en una orden, el plano queda **congelado**: lo que se aprobó es lo que se construye. Para cambiarlo, se traza otro y se vuelve a proponer.
+
+### 4.2 Qué lleva un plano
+
+| Campo | Qué es | Ejemplo |
+|---|---|---|
+| **Tipo** | Una entrada del catálogo de la época y la zona (§4.4) | Cabaña perecedera, fosa, tramo de parapeto |
+| **Forma y sitio** | Las cerradas (casa, fosa, granero, cercado), por centro y medidas (círculo, óvalo o rectángulo, con su giro); las lineales (muralla, parapeto, foso, cercado, camino), por una línea de puntos. En metros locales, con decímetros enteros | Círculo de 4 m de diámetro interior en (112,4; 37,0) |
+| **Puerta** | Posición en el contorno y ancho | Al sureste, 0,9 m |
+| **Medidas dentro del rango del catálogo** | Grosor y alto del muro, alto del parapeto, hondo del foso | Muro de 0,5 m; parapeto de 3 m |
+| **Materiales** | Solo los posibles en esa época y zona | Zócalo de piedra sí o no; cubierta de paja, junco, retama o brezo |
+
+- **Lo imposible no se traza** (provisional, P59): lo que no existe en la época o la zona no está en el menú (cal, teja, chimenea, hórreo, colmo de centeno antes de Roma, sauna donde no hay base, P30). No es un aviso: no aparece. Así nunca hay un anacronismo «permitido con advertencia».
+- **Lo físicamente imposible tampoco:** una casa encima de otra, un muro que corta el plano de otro aprobado o una fosa más honda que la roca que se puede picar.
+
+### 4.3 Quién lo decide (provisional, P58)
+
+| Obra | Quién decide | Cómo influye el organizador | Cómo se reparte el trabajo |
+|---|---|---|---|
+| **Comunes:** muralla, parapeto, foso, puerta del recinto, cercado común, era, fosas o granero comunes, camino | La **asamblea**, con las reglas de `un-ano-en-castrolandin.md` §3.2 (peso de cada casa, voz del jugador, insistir con coste de confianza) | La propone con su plano; ve en el sondeo la postura de cada casa y sus dos razones, una de las cuales puede ser el sitio (§5.5) | Cada casa según sus adultos (0018 §5), en temporada baja, y banquete al terminar |
+| **De una familia:** su cabaña o casa, su fosa o sus vasijas, su cercado, su cobertizo, su abrigo provisional | La **familia** (su cabeza, con su carácter: P40) | Le **sugiere** un plano (orden nueva, §4.6). La casa dice sí, sí con cambios (lo mueve al sitio que ella prefiere) o no, con su razón. Insistir, una vez, con el coste de P36 | La propia casa; si se queda corta, pide ayuda a parientes y vecinos con la cuenta guardada (0018 §6) |
+| **Reparaciones** (cubierta, barro, un tramo caído) | Quien es dueño: la familia o la asamblea | Avisos en el resumen de estación; puede proponer adelantarlas | Igual que la obra |
+
+- **Lo que hace la gente sin el jugador:** cada familia decide sola su casa, su fosa y sus reparaciones, y la asamblea propone sola sus obras cuando hacen falta (por ejemplo, rehacer un tramo caído o cercar el ganado tras un robo). Lo hacen con la misma función de valoración que ve el jugador (§5.5) y con la planta excavada como guía (0014 §5). Si el jugador no hace nada, Castrolandín crece parecido a como creció.
+- **El suelo del recinto es de la comunidad** (propuesta, [RECONSTRUCCIÓN]): una familia elige su sitio dentro de lo libre; si dos planos de casas distintas quieren el mismo, es una disputa que sigue la escala de 0018 §7. No hay «solares» asignados por el jugador.
+
+### 4.4 Catálogo por época y zona (provisional, P59; revisa Iria)
+
+Cada entrada lleva su certeza en el menú y una línea del códice. **Hierro II, valle del Umia (Castrolandín, hacia el 300 a. C.)**, que es lo que se jugará primero:
+
+| Obra | Materiales (Castrolandín) | Trabajo (equilibrio) | Lo que la comunidad hace sola | Certeza |
+|---|---|---|---|---|
+| **Cabaña perecedera** circular u oval: postes de roble, entramado de varas, manteado de barro, cubierta vegetal; zócalo de piedra opcional | Roble, avellano o varas, barro, paja de la siega o brezo; granitoide del cerro para el zócalo | 90 jornadas (40–150); con zócalo, +15 (equilibrio) | Sí, desde el primer día | [RECONSTRUCCIÓN] para el 300 a. C. (`castrolandin.md` §3.3) |
+| **Casa circular de piedra** con cubierta vegetal, 3–5,5 m de diámetro interior | Mampostería de granitoide del cerro trabada con barro | 150 jornadas (80–300) | Solo cuando la comunidad «petrifica» (§4.7) | [CONSENSO] en el Hierro II en general; en Castrolandín, la piedra se fecha desde el s. II a. C. (`trabajo-tiempos-y-rendimientos.md` §7.1) |
+| **Construcción oval pequeña de piedra** (almacén o taller) | Ídem | 40–80 (equilibrio) | Sí, tras las primeras casas | [CONSENSO] que existe en la fase antigua de Castrolandín; su uso, [RECONSTRUCCIÓN] |
+| **Fosa de almacenamiento** (silo), sellada con barro | Tierra o roca; barro para sellar | 2–4 jornadas en tierra, 5–10 en roca (equilibrio; foso a 1–2,5 m³ por persona y día) | Sí | [CONSENSO] las fosas (Crastoeiro, Bronce); el sellado, [RECONSTRUCCIÓN] |
+| **Granero de barro y entramado** | Varas, barro, cubierta | 10–25 (equilibrio) | Solo si sobra grano | [CONSENSO] en As Laias (Ourense); en Castrolandín, [RECONSTRUCCIÓN] |
+| **Cercado de ganado** (varas y seto o piedra seca baja) | Varas, toxo, piedra | Por metro, 0,1–0,3 (equilibrio) | Sí, el primer verano | [RECONSTRUCCIÓN] (`ganado-rebanos-y-manejo.md` §6) |
+| **Era** (tierra apisonada o roca) | — | 3–8 (equilibrio) | Sí, antes de la siega | [RECONSTRUCCIÓN] |
+| **Parapeto de tierra y piedra** | Tierra del foso y del cerro | ≈ 1 m³ por persona y día | Sí, por tramos | [CONSENSO] en Castrolandín (el actual) |
+| **Foso** en V o en U | — | 3–10 jornadas por metro (tierra al lado); 5–20 si se acarrea | Sí, con el parapeto | [CONSENSO] el foso; la sección, [SIN VERIFICAR] |
+| **Muralla de mampostería** sobre el parapeto | Granitoide del cerro | 13–40 jornadas por metro | Tras el parapeto | [SIN VERIFICAR] en Castrolandín (solo divulgación) |
+| **Puerta del recinto** en entrante o corredor | Piedra, madera | Equilibrio | Con la muralla | [CONSENSO] en general |
+| **Abrigo provisional** (§6) | Ramas, varas, helecho o brezo, tepes | 3 jornadas (2–6) | Sí, si no hay techo | [RECONSTRUCCIÓN] sin fuente |
+
+**Otras épocas y zonas** (para cuando haya mapa y elección de época; el detalle, con Iria):
+
+| Época | Lo propio | Lo que no hay |
+|---|---|---|
+| Neolítico, Calcolítico y Bronce Inicial–Medio | Poblados abiertos de cabañas de postes y barro, fosas; mámoas en el Neolítico (obra funeraria comunal) | Castros, murallas de piedra |
+| Bronce Final – Hierro I | Primeros castros: empalizada, terraplén o muro sencillo y foso; cabañas de postes con zócalo; fosas | Casas de piedra en serie |
+| Hierro II | Lo de la tabla de arriba; antecastro; almacén | Recintos con patio y calles |
+| Fase final (ss. II a. C.–I d. C.) | Recintos familiares con patio, calles empedradas, cantería decorada y saunas con *pedra formosa* en el sur; saunas de tipo cantábrico en el norte | Teja (hasta lo galaico-romano) |
+| Galaico-romana | Plantas cuadrangulares de esquinas redondeadas y rectangulares, teja, cal | — |
+
+**Zona:** la roca de cada sitio sale del mapa geológico y decide la pieza: **bloques irregulares de granito** (más trabajo, muros más estables) o **lajas de pizarra y esquisto** en hiladas (`zonas-y-geologia.md`). La misma casa cuesta y se ve distinta en Baroña, en Viladonga o en Castrolandín.
+
+### 4.5 Bloque a bloque (provisional, P60, hasta la pregunta de §11)
+
+La visión pide «bloque a bloque, con piedra extraída irregular». Propuesta para que sea verdad sin hundir el rendimiento ni al jugador:
+- **La piedra existe en el núcleo por clases.** Al picar en la cantera salen piedras de tres tamaños (grandes, medianas y ripio para calzar), en una proporción que depende de la roca (el granito da bloques; el esquisto, lajas) y de la maestría de quien pica. Se acarrean y se apilan junto a la obra: el montón se ve y se agota.
+- **El muro avanza por celdas:** un tramo de 1 m de largo por una hilada (0,25–0,4 m de alto, según la roca). Cada celda guarda quién la puso y con qué calidad (su maestría, su cansancio y la piedra que había). Una casa de 4 m tiene unas 80–120 celdas; la muralla de Castrolandín, unas 2000–4000.
+- **Unreal pone cada piedra:** dentro de cada celda, coloca piedras irregulares concretas con una semilla fija por plano y celda, de modo que la misma partida muestra siempre el mismo muro. El núcleo no sigue piedra a piedra: sigue celdas, que es lo que cambia la simulación (avance, calidad, derrumbe).
+- **La calidad se ve y se paga:** una celda mal trabada abomba con los años y puede caer con un temporal (riesgo por año que sube con la edad y baja con la calidad; equilibrio). La gente lo sabe: «ese tramo lo levantó Clutamus con prisa». Base: «la calidad del muro depende de la habilidad del constructor (trabazón, verticalidad, relleno)», [RECONSTRUCCIÓN] (`arquitectura-y-yacimientos.md` §4).
+- **Las perecederas avanzan por fases**, no por celdas: replanteo, zanja y agujeros de poste, postes y armazón, cubierta, entramado de paredes, manteado de barro, hogar. La fase «habitable» es la de §6.2.
+
+### 4.6 Encaje con la asamblea y las órdenes (contrato de `un-ano-en-castrolandin.md` §4.1)
+
+- **Obra común (propuesta de invierno, ya en el contrato):** p0 tipo, p1 tramos, **p2 número de plano** (0 = sin plano: la comunidad la sitúa sola con la planta excavada como guía, que es lo que hace el prototipo del año 1). Con plano, la ficha del sitio (§5) se enseña en el sondeo.
+- **Fuera del prototipo:** la obra común se puede proponer en cualquier asamblea; el trabajo cae en la temporada baja siguiente (0018 §5), salvo que la asamblea acepte adelantarlo con esfuerzo extra (0015 §9).
+- **Orden nueva: sugerir una obra a una casa** (provisional, P68; el número lo pone Antía):
+
+| Orden | Sujeto | p0 | p1 | p2 | p3 | Día | Rechazos propios (texto) |
+|---|---|---|---|---|---|---|---|
+| **Sugerir obra a una casa** | La casa | Número de plano | Plazo en días (0 = cuando puedan; 1–180) | Reservado (0) | Insistir (0 o 1) | El siguiente al de la orden | No: «La casa de Boutia prefiere levantarla junto a su hermana.» · No es posible: «Ese plano no es de una casa.» · «Esa casa ya está levantando otra.» |
+
+- **Sí con cambios:** si la casa acepta la obra pero no el sitio, la mueve al que prefiere según su valoración y el suceso lo dice («la levantará, pero más abajo, al abrigo»). Es la regla que da sentido a la ayuda: si el plano es bueno, se acepta tal cual.
+- **El libro de planos no es una orden:** trazar no cambia la simulación. Antía decide cómo guarda los planos (en la partida y en el archivo de órdenes) y cómo se valida uno al citarlo.
+
+### 4.7 Cómo crece Castrolandín solo: la planta excavada como guía (0014 §5)
+
+- **Atracción, no calco** (propuesta). En la valoración de cada sitio (§5.5), la comunidad suma un poco por acercarse a una estructura de la planta conocida del mismo tipo (el grupo norte de cabañas circulares, el grupo sur con la construcción oval y la rectangular; `castrolandin.md` §5.1 bis). Con el tiempo, el castro se parece al real sin repetirlo.
+- **«Petrificar»:** la comunidad pasa de las cabañas perecederas a las casas de piedra cuando una cabaña se hace vieja (postes podridos o cubierta que hay que rehacer) y la casa tiene brazos y piedra cerca. El jugador puede proponer la piedra desde el primer día: es coherente con el Hierro II (§4.4), solo que más caro.
+- **El códice** enseña la planta excavada como «lo que se sabe que se construyó» y la compara con lo que ha crecido en la partida.
+
+---
+
+## 5. Parte B · Construcción inteligente
+
+### 5.1 El principio: el saber de los mayores, a la vista (provisional, P61)
+
+La ayuda es **la misma cuenta que usan las familias y la asamblea para decidir**. No hay un «consejero» aparte que sepa más que la gente: el juego le enseña al jugador lo que piensa la comunidad del sitio, y por eso la ayuda predice si su propuesta saldrá. Tres consecuencias de diseño:
+- **Libertad intacta:** la ayuda nunca prohíbe (salvo lo imposible, §4.2).
+- **Información imperfecta** (0009, 0017 §4): lo que se ve (pendiente, sol, distancia) va claro; lo que se predice (cuánto se estropeará el grano, cuántas jornadas) va en horquilla y en palabras, como en P39.
+- **Un solo modelo:** la misma función sirve a la IA de las familias, a la postura en la asamblea y a la ficha del jugador. Menos código, y ninguna incoherencia entre lo que el juego aconseja y lo que hace la gente.
+
+### 5.2 Qué evalúa
+
+Cada criterio da una nota de −2 a +2 por sitio y tipo de obra, con su razón en una frase. Los pesos por tipo de obra van a `data/construccion.json` (equilibrio).
+
+| Criterio | Qué mide | Para qué obras pesa más | Consecuencia en la simulación | Base |
+|---|---|---|---|---|
+| **Pendiente** | Inclinación del suelo en el sitio | Casas, eras, graneros | Más del 10 %: hay que explanar (jornadas extra por m², equilibrio). Más del 35 %: solo con terraza (otra obra) | Croa allanada («Chan do Castro»), [SIN VERIFICAR] el nombre; terrazas alrededor de los castros del Lérez (Parcero 2000: 83–88), [RECONSTRUCCIÓN] |
+| **Sol de invierno** | Horas de sol directo en el solsticio de invierno, con el horizonte real | Casas, eras (secado) | Casa con poco sol: más leña y más humedad dentro. Era a la sombra: la mies seca peor | Física del sol [CONSENSO]; su efecto en la casa, [RECONSTRUCCIÓN] |
+| **Viento** | Exposición al viento dominante de invierno; el parapeto y el relieve abrigan | Casas, puerta de la casa | Más leña; la puerta al viento enfría (la casa no tiene chimenea: el humo sale por la paja) | El viento dominante de Cuntis, [SIN VERIFICAR] (→ Iria); el resto, [RECONSTRUCCIÓN] |
+| **Agua** | Minutos a pie hasta la fuente o el arroyo | Casas | Horas de `acarrear` agua de la casa (5–8 litros por persona y día, `trabajo-tiempos-y-rendimientos.md`) | Distancia al agua de Castrolandín, [SIN VERIFICAR] (se medirá en el MDT) |
+| **Humedad y drenaje** | Dónde se junta el agua de lluvia según el relieve | Fosas, graneros, suelos de casa | Pérdidas de grano en la fosa (base del 12 % al año, 5–25 %, equilibrio): ×2 en sitio encharcado; casa húmeda: algo menos de ánimo y, cuando exista la salud, más riesgo en niños y viejos | Pérdidas: `economia-dieta-y-calendario.md` (equilibrio); el resto, [RECONSTRUCCIÓN] |
+| **Suelo y roca** | Hondura de la tierra hasta la roca, y roca aflorante | Fosas, postes, muros | Roca a poca hondura: la fosa cuesta más jornadas pero queda más seca; los postes necesitan calzos. Roca aflorante cerca: cantera a mano | Fosas en la roca de Crastoeiro [CONSENSO]; la roca del cerro, hoja MAGNA [CONSENSO] |
+| **Defensa** | Para muralla, parapeto y foso: seguir el borde de la pendiente; para la puerta, el acceso más fácil de vigilar; para el resto, quedar dentro del recinto | Defensas, cercado, casas | Muralla fuera del borde: más metros y más alta para lo mismo. Al oeste de Castrolandín, «la pendiente ya defiende» | Ayán coord. 2002: 51 [CONSENSO]; defensas adaptadas al relieve [CONSENSO] |
+| **Distancias de trabajo** | Minutos a los campos de la casa, al bosque (madera y leña), a la cantera, al barro y a la era | Todas | Horas de camino y de acarreo, cada día o en la obra | `trabajo-tiempos-y-rendimientos.md`; piedra a menos de 1–2 km, [RECONSTRUCCIÓN] |
+| **Vecindad** | Distancia a las casas de los suyos y a los demás; sitio de paso | Casas | Cerca de los parientes: más ayuda y cuidado; muy pegada: riesgo de que el fuego salte de una cubierta a otra; en un paso: roces | [RECONSTRUCCIÓN] |
+| **Lo que haría la comunidad** | Parecido con la planta excavada (§4.7) y con la costumbre del castro | Todas | Solo pesa en la postura de la gente, no en la física | 0014 §5 |
+
+### 5.3 Cómo lo enseña (provisional, P62)
+
+**a) Capas del terreno, a demanda.** Al abrir la herramienta de construir, el jugador puede encender una capa a la vez: pendiente, sol de invierno, viento, agua, humedad, roca, defensa, distancias. Por defecto, ninguna: el terreno se ve como es.
+
+**b) La ficha del sitio, mientras se mueve el plano.** Siempre visible al trazar, y se actualiza al moverlo. Cinco líneas como mucho: las dos mejores y las dos peores razones, más el coste. Maqueta de texto (valores de ejemplo, sin medir):
+
+```
+CABAÑA DE LA CASA DE BOUTIA · aquí
+  + Al abrigo del parapeto: poco viento en invierno.
+  + Cerca de su hermana Toutona (dos casas más allá).
+  − Poco sol en invierno: más leña y más humedad dentro.
+  − Suelo blando junto al borde: los postes piden calzos.
+  Coste: unas 85–110 jornadas; la casa de Boutia tiene 2 brazos → acabada hacia la siega, si nadie ayuda.
+  Lo que dirá la casa: «Bien, pero preferiría más arriba, al sol.»
+```
+
+**c) Dónde lo pondrían ellos.** Un botón marca en el terreno los 1–3 sitios mejor valorados para ese tipo de obra y esa casa, con su razón principal. Al elegir uno, el plano salta allí sin cambiar de forma.
+
+**d) Ajustar al terreno.** Para las obras lineales (muralla, parapeto, foso, cercado): el jugador traza a grandes rasgos y «ajustar» pega la línea al borde de la pendiente más cercano (a menos de 10 m, equilibrio). Es lo que hacían los castros reales, y ahorra el trazado fino con el ratón.
+
+**e) Plantillas por yacimiento y época.** Planos ya hechos que el jugador coloca y adapta, cada uno con su certeza:
+
+| Plantilla | Época y zona | Certeza que se enseña |
+|---|---|---|
+| Cabaña de postes y barro de Castrolandín | Hierro II, interior granítico | [RECONSTRUCCIÓN] |
+| Casa circular de piedra de Castrolandín (grupo norte, 4–5 m por fuera) | Fase final, interior granítico | Medida en la ortofoto [RECONSTRUCCIÓN]; su fecha, desconocida |
+| Casa con atrio (grupo sur de Castrolandín) | Fase final | [SIN VERIFICAR] (solo divulgación) |
+| Recinto de Castrolandín: parapeto con foso al este y sin parapeto al oeste | — | [CONSENSO] (Ayán coord. 2002: 51) |
+| Casa de pizarra en lajas (Chao Samartín) | Hierro, zona de pizarra | [CONSENSO] |
+| Castro costero en promontorio con dos murallas (Baroña) | Costa, cronología [DEBATIDO] | [DEBATIDO] |
+| Recinto familiar con patio (Santa Trega, San Cibrao de Las) | Fase final, sur | [CONSENSO] el tipo; cronologías [DEBATIDO] |
+
+Las plantillas de otra época o zona aparecen en gris, con la razón: «Esto es de los grandes poblados del sur, dos siglos después.»
+
+**f) Avisos de incoherencia, en tres grados.** Nunca bloquean; se leen en una línea en la ficha:
+- **Caro:** «La piedra más cercana de este tipo está a 2 km: el doble de jornadas.»
+- **Raro para la gente:** «Ninguna casa del castro deja la puerta al viento del oeste.» Se acompaña de lo que costará en la asamblea o en la casa.
+- **Arriesgado:** «En este hoyo se junta el agua: el grano de la fosa se estropeará.»
+
+**g) Tres niveles de ayuda**, como en la primera persona (P53): **sin ayuda** (solo el coste), **discreta, por defecto** (la ficha y los avisos) y **completa** (además, las capas encendidas por defecto y los sitios sugeridos siempre a la vista). La dificultad podrá cambiar el nivel por defecto, nunca quitar el coste.
+
+### 5.4 Qué pasa si el jugador lo ignora (provisional, P63)
+
+- **Nada se prohíbe salvo lo imposible** (§4.2). Ni multas, ni puntuaciones de «coherencia».
+- **Las consecuencias salen de la simulación**, con su causa en la crónica: más horas de agua y de leña, grano perdido en la fosa, una casa más fría, un tramo de muralla más largo, un poste que se pudre antes.
+- **Y de la gente:** quien tiene que levantarlo lo valora con la misma cuenta. Un sitio malo es una razón en contra en la asamblea o en la casa: más difícil de aprobar, más caro de insistir, y alguna casa que cumple a medias (cumplimiento de §3.2 del prototipo).
+- **Lo que no pasa:** que la gente obedezca un plano absurdo sin rechistar, o que la ayuda castigue al jugador que quiere un castro «a su manera». Si el jugador convence (o insiste y paga la confianza), se construye donde él dijo, y el juego cuenta lo que resulta.
+
+### 5.5 La cuenta que valora un sitio (para Antía)
+
+**Valor de un sitio** para un tipo de obra y una casa (o la comunidad) = suma de las notas de §5.2 por sus pesos, más la atracción de la planta excavada (§4.7), con un ruido pequeño por casa (su carácter, P40: la atrevida pesa menos el riesgo; la celosa de lo suyo, más la vecindad con los suyos).
+- **En la IA:** cada casa elige el mejor sitio libre de entre unos cuantos candidatos.
+- **En la postura de la asamblea y de la casa** (`un-ano-en-castrolandin.md` §3.2): la razón «sitio» entra como sexta razón de la postura, con la diferencia entre el valor del sitio propuesto y el del mejor sitio que conoce la casa. Si supera un umbral, es una de las dos razones que se enseñan.
+- **En la ficha del jugador:** las notas, el coste en horquilla y la postura probable.
+
+### 5.6 Qué cálculos pide al núcleo (para Antía)
+
+**Capas fijas del terreno** (no cambian durante la partida; se calculan una vez con `tools/` a partir del MDT05 del IGN, que ya baja `tools/render/bajar_datos.py`, y más adelante del LiDAR, `tareas-pc.md` §5). El núcleo solo las lee, en enteros:
+- cota y pendiente;
+- orientación y horas de sol en el solsticio de invierno, con el horizonte;
+- exposición al viento dominante (cuando Iria dé la dirección);
+- humedad por el relieve (dónde se junta el agua);
+- distancia al agua permanente (con la hidrografía);
+- roca: tipo (del mapa geológico) y hondura estimada (por la pendiente y los afloramientos; [RECONSTRUCCIÓN]).
+- **Ojo:** a 5 m por celda, la croa entera tiene unas 18 × 11 celdas y el MDT05 no ve el parapeto ni los fosos (`castrolandin.md` §5.1 bis). Para valorar casas dentro de la croa hace falta el LiDAR (1–2 m). Hasta tenerlo, la ficha funciona, pero gruesa.
+
+**Capas que cambian** (las lleva el núcleo): lo ocupado por obras y planos aprobados; los campos de cada casa; los montones de material; las defensas existentes; los caminos que se van marcando.
+
+**Consultas de solo lectura** (no cambian el mundo, como el sondeo de §4.1 del prototipo):
+- **valorar un plano:** notas por criterio con su código de razón, coste en jornadas (horquilla), materiales y de dónde salen, plazo con la gente disponible y postura probable de quien decide;
+- **sugerir sitios:** los 1–3 mejores para un tipo, una casa y una zona;
+- **ajustar una línea** al borde de la pendiente;
+- **validar un plano** (imposibles de §4.2), con el motivo.
+
+**Rendimiento (objetivo):** valorar un plano, menos de 1 ms; sugerir sitios en toda la croa y su entorno, menos de 10 ms (en `debug`). Las capas fijas, precalculadas.
+
+**Datos nuevos:** `data/construccion.json` (catálogo por época y zona, trabajo por fase, pesos de la valoración, umbrales; todo con certeza y fuentes) y las capas del terreno de Castrolandín. Lo técnico (formato de las capas, si van en JSON o en otro formato de texto, cómo se guardan los planos) es de Antía.
+
+### 5.7 Qué se ve (para Xoán)
+
+Lo que la imagen tiene que **comunicar**; el cómo es de Xoán:
+- **El plano en el terreno, como lo haría la gente:** estacas y cuerda para el replanteo (círculo de la casa, línea de la muralla), no un holograma. El color de la cuerda o de las estacas dice si el sitio es bueno, regular o malo, y además con una forma distinta para quien no distingue colores.
+- **Capas suaves**, como una veladura sobre el terreno real, nunca colores de neón: frío o cálido para el sol, flechas largas y finas para el viento, manchas oscuras donde se junta el agua, la roca que asoma resaltada.
+- **El sol de invierno:** al encender esa capa, el arco del sol del solsticio y la sombra que hace el parapeto a mediodía.
+- **Los sitios sugeridos:** dos o tres siluetas tenues de la obra en los sitios que prefiere la gente, con un rótulo de una palabra («abrigo», «sol»).
+- **La obra en marcha:** cada fase se ve (zanja y agujeros de poste, postes, armazón, cubierta, entramado, barro); los montones de piedra por tamaños, los troncos y los haces de paja junto a la obra; quién trabaja y qué hace.
+- **La calidad:** un tramo mal trabado se ve torcido o abombado; uno bueno, aplomado. Sin iconos.
+- **En primera persona no hay herramienta de construcción:** ni estacas fantasma ni capas (0024 §1, añadido 3).
+
+---
+
+## 6. Parte C · Dónde dormir y guardar mientras no hay castro
+
+### 6.1 Las opciones de cada familia (provisional, P64)
+
+Sustituye y amplía la regla de P37 (`un-ano-en-castrolandin.md` §3.1), que solo tenía la primera opción. **Lo decide cada familia** según su carácter y su situación; el organizador influye con «¿Techo o campo primero?» y sugiriendo obras (§4.6).
+
+| Opción | Cuándo se puede | Cuesta montarla | Cuesta cada día o semana | Lo bueno | Base y certeza |
+|---|---|---|---|---|---|
+| **1. Dormir en el castro viejo** con los padres o hermanos | Si hay parientes con sitio en Alto do Castro | Nada | **Camino:** unos 30 min por persona y día. **Apretura:** el ánimo baja un poco cada semana, más con niños pequeños. **Paciencia del castro viejo:** desde la 4.ª semana, la relación con Alto do Castro baja un poco cada semana. **Guarda del ganado:** turnos de noche en el cerro, con cansancio para quien guarda | Seco, caliente y con el grano a salvo | P37; distancia, Cobas y Parcero 2006: 81; dormir con parientes, [RECONSTRUCCIÓN] por sentido común |
+| **2. Abrigo provisional** en el cerro nuevo: armazón de varas o ramas apoyadas, cubierto de brezo, helecho o tepes | Siempre | 3 jornadas (2–6) | **Duerme mal:** en las noches de lluvia o frío, el descanso recupera un 25 % menos (10–40 %). **Dura poco:** aguanta hasta los temporales de otoño (120–200 días). Cuando exista la salud, algo más de riesgo para bebés y viejos | Sin camino; la guarda del ganado va incluida; se ve la obra desde la puerta | [RECONSTRUCCIÓN] sin fuente: estructuras así casi no dejan huella (→ Iria) |
+| **3. La cabaña a medio hacer, ya habitable** | Cuando su obra pasa del 55 % (P65, §6.2) | Ninguno aparte: es la casa definitiva | Más frío y viento mientras no estén las paredes barradas: más leña (+20 %, equilibrio) | Es ya su casa; cada día de obra la mejora | Secuencia de obra, [RECONSTRUCCIÓN] (→ Iria) |
+| **4. Con parientes que ya tienen techo** en el cerro nuevo | Si una casa emparentada ya está bajo techo y cabe | Nada | **Apretura** según el sitio: más de una persona por cada 2,5 m² de suelo baja el ánimo de las dos casas (equilibrio; una cabaña de 4 m tiene unos 12,5 m²). Sin desgaste con el castro viejo | Sin camino ni abrigo | [RECONSTRUCCIÓN] |
+
+**Lo que hace cada familia sin el jugador** (propuesta; los valores son de equilibrio):
+1. Si su cabaña es habitable, duerme en ella.
+2. Si no, y hay parientes con techo en el cerro nuevo y caben, con ellos.
+3. Si no: la casa **prudente** baja al castro viejo; la **atrevida** levanta un abrigo y se queda arriba.
+4. Al pasar 6 semanas en el castro viejo, la casa prudente también sube a un abrigo si ya no es invierno (la paciencia de abajo se acaba).
+5. Antes de los temporales de otoño, toda casa sin techo propio pone su cabaña por delante de todo lo que no sea la siega.
+
+### 6.2 La cabaña habitable: techo antes que paredes (provisional, P65)
+
+**Propuesta:** la cabaña de postes se puede habitar **cuando tiene postes, armazón y cubierta y las paredes cerradas con ramaje**, aunque falte barrarlas y el hogar. Es el **55 %** de su trabajo (45–70 %, equilibrio). Lo que falta se hace viviendo dentro.
+- **Por qué:** en una cabaña de postes, la cubierta descansa en los postes y no en las paredes, así que puede ir antes que el barro. Es lógica constructiva, [RECONSTRUCCIÓN] (→ Iria).
+- **Efecto en la partida:** con las cabañas al 30–60 % de P37, alguna casa (en torno a 1 de cada 6, cálculo a mano sin medir) empieza ya durmiendo arriba. Así «¿techo o campo primero?» pesa distinto en cada casa, que es lo que lo hace interesante.
+
+### 6.3 Dónde se guarda (provisional, P66)
+
+| Método | Para qué | Cuesta | Pérdidas al año (base del 12 %, equilibrio) | Base y certeza |
+|---|---|---|---|---|
+| **Vasijas y cestos en casa de parientes del castro viejo** | La comida del día a día, mientras se duerme allí | Nada; si ya no se duerme allí, bajar a por ella (unos 15 min al día) | Como en casa (×1) | [RECONSTRUCCIÓN] |
+| **Vasijas y cestos en el abrigo** | Lo de pocos días | Nada | ×2: humedad y ratones (equilibrio) | [RECONSTRUCCIÓN] |
+| **Vasijas y cestos en la cabaña** (habitable o acabada) | El día a día | — | ×1 | Grandes vasijas de almacenamiento en la casa, [RECONSTRUCCIÓN] sobre hallazgos (`arquitectura-y-yacimientos.md` §3.2) |
+| **Fosa sellada** en el cerro nuevo | La simiente y la reserva, que no se tocan a diario; mejor en espiguilla | 2–4 jornadas en tierra, 5–10 en roca (§4.4). Cada vez que se abre, hay que volver a sellarla (medio día) | ×0,5 en sitio seco y bien sellada; ×2 en sitio húmedo (§5.2) | Fosas [CONSENSO] (Crastoeiro: escanda en espiguilla en fosas excavadas en la roca; Bronce); el efecto del sellado, [RECONSTRUCCIÓN] |
+| **Granero de barro y entramado** | Excedente de varias casas o de una casa grande | 10–25 jornadas | ×0,75 (equilibrio) | [CONSENSO] en As Laias; en Castrolandín, [RECONSTRUCCIÓN]. **Sin hórreo** |
+
+- **La fosa es lo primero que conviene hacer arriba,** porque la simiente de primavera y la reserva aguantan mejor ahí que en un abrigo. Y es una decisión de sitio (§5): en roca cuesta más, pero queda seca. La construcción inteligente aparece desde el primer día.
+- **El ganado:** de noche, en el cercado del cerro nuevo con guarda (P37). El cercado es obra común del primer verano (§4.4).
+
+### 6.4 De lo provisional a lo definitivo
+
+- **Cada familia tiene un estado de vivienda:** castro viejo → abrigo o con parientes → cabaña habitable → cabaña acabada (y, años después, casa de piedra). **Cada reserva tiene su sitio:** castro viejo, abrigo, fosa, cabaña o granero.
+- **Los cambios son sucesos con causa:** «La casa de Clutamus ya duerme bajo su techo», «La casa de Boutia baja su grano a la fosa nueva». Se ven en el resumen de la estación.
+- **La residencia no cambia:** las familias fundadoras ya son de Castrolandín desde la salida (`create_founding`, ADR 0010); dormir abajo es estar «fuera» en la agenda (lugar `fuera` de P38), no mudarse. No hace falta `move_person`.
+- **Lo provisional se deshace solo:** el abrigo abandonado se convierte en leña; la fosa queda como almacén definitivo; las vasijas suben con la familia.
+- **Plazo natural:** los temporales de otoño y el primer invierno. Si una casa llega a noviembre sin techo propio, es un dilema (propuesta, reserva del catálogo): pedir sitio a otra casa del cerro, volver al castro viejo todo el invierno o una ayuda de jornadas de las demás casas para acabar su cabaña.
+
+### 6.5 Encaje con el prototipo «Un año en Castrolandín»
+
+- **«¿Techo o campo primero?»** sigue igual; ahora decide también cuántas familias pasan la primavera en el castro viejo, en un abrigo o ya en su cabaña.
+- **Lo que sale en la pantalla de estación** (§2.2 del prototipo): en la fila de cada casa, «cómo está su cabaña» pasa a «dónde duerme» y «dónde guarda», en palabras («en el castro viejo; el grano, con su madre»).
+- **Datos:** `partida_fundacion.json` ganará el estado de vivienda y de reserva de cada casa al llegar; los costes de §6.1 van a `construccion.json`.
+
+---
+
+## 7. Construir en primera persona
+
+Está en [`primera-persona.md`](primera-persona.md) §9 bis: quien lleva a una persona no tiene la herramienta de construcción; para lo suyo pide ayuda, ofrece un favor o un intercambio, o le ayuda su familia, con favores, deudas y reciprocidad. **La frase del director termina en «pero eso…» y se le está preguntando qué quería añadir:** hasta que conteste, rige lo que dice 0024 §1, sin rellenar el resto.
+
+## 8. Interacción con otros sistemas
+
+| Sistema | Qué le pide la construcción | Qué le da |
+|---|---|---|
+| **Asamblea** (`un-ano-en-castrolandin.md` §3.2–§3.3, §4.1) | Postura con la razón «sitio» y el sondeo de una obra con plano | Obras comunes aprobadas, con su reparto por casas |
+| **Trabajo y agenda** (P38, actividad 10 `construir`) | Horas de cada persona en la obra, por fases y por fuerza o destreza | Avance de la obra; cansancio |
+| **Comida** | Pérdidas según dónde se guarda (§6.3) | Simiente y reserva más o menos seguras |
+| **Campos y calendario** | Paja después de la siega para las cubiertas; temporada baja para las obras | Eras, cercados, caminos a los campos |
+| **Ganado** | Cercado y guarda de noche | Menos robo y lobo (P13) |
+| **Relaciones y ayuda mutua** (0018 §6–§7) | La cuenta de jornadas entre casas; las disputas por el sitio | Deudas, favores y prestigio de quien ayuda |
+| **Casas y herencia** (0012) | La cabaña es de la casa y se hereda con ella | — |
+| **Salud** (cuando exista) | Casa húmeda o abrigo en invierno: algo más de riesgo en niños y viejos | — |
+| **Herramientas** (fase propia) | Cuñas, palancas, mazas, hachas y azadas, con su calidad | Desgaste de las herramientas por obra |
+| **Mapa** | Capas del terreno (§5.6), roca por zona | Caminos que se marcan |
+| **Primera persona** | Sin herramienta de construcción; trabajo con las manos; tratos de ayuda | — |
+| **Sonido** (Uxía) | Ruido por fase: picar piedra, golpes de mazo, el hacha, el barro que se amasa, voces de acarreo | — |
+| **Códice** | Planta excavada frente a la de la partida; certeza de cada obra | — |
+
+## 9. Pruebas, métricas y criterios de aceptación
+
+| Métrica | Objetivo | Cómo se mide |
+|---|---|---|
+| **Castrolandín crece solo de forma creíble** | Sin el jugador, a los 50 y 100 años: casas dentro del recinto o pegadas a él; dos grupos como en la planta (norte y sur); diámetros interiores de 3–5,5 m; parapeto donde lo hay en la realidad y no al oeste | Informe nuevo `tools/informe_construccion.py` sobre 100 partidas, con un plano de cada una |
+| **La ayuda dice la verdad** | Los sitios sugeridos cuestan, de media, menos horas de agua y leña y pierden menos grano que los sitios al azar (fosas: al menos la mitad de pérdidas) | Guiones: mismo año con obras en los sitios sugeridos y en sitios al azar |
+| **La ayuda predice el voto** | Una obra común en un sitio con nota baja sale menos veces (menos del 40 % sin insistir) y su razón aparece en el sondeo | Sondeos automáticos sobre planos buenos y malos |
+| **Ignorarla se sobrevive** | Un jugador que lo pone todo en los peores sitios pierde como mucho un 15 % más de horas al año y no causa muertes por sí solo | Guion «el testarudo» |
+| **Lo provisional dura lo que debe** | Sin el jugador, el 90 % o más de las casas duerme bajo su techo antes del primer invierno; las que bajan al castro viejo pasan allí 3–8 semanas; la relación con Alto do Castro no se rompe | Informe del año, 100 partidas |
+| **Bloque a bloque** | Una casa de 4 m tiene 80–120 celdas, con quién puso cada una; los tramos mal hechos caen más en los temporales | Prueba del núcleo y del informe |
+| **Determinismo y guardado** | Misma semilla y mismas órdenes (con planos) ⇒ misma huella; guardar → cargar → seguir, idéntico | Pruebas de siempre (`tecnico.md`) |
+| **Coste** | Valorar un plano < 1 ms; sugerir sitios < 10 ms | Medición en `debug` |
+
+**Criterio de aceptación del diseño:** documento revisado por Iria (lista de §10) y por Antía (§5.6), con las provisionales P57–P68 en su sitio. Nada de esto está medido todavía.
+
+## 10. Lista «→ Iria»
+
+1. **Refugios provisionales** en la fundación de un castro o un poblado (Noroeste o analogías atlánticas): ¿hay algo publicado? Si no, ¿vale como [RECONSTRUCCIÓN] el abrigo de varas y brezo o tepes? ¿Hay analogía etnográfica gallega fiable (chozos o cabanas de pastor) y de qué época?
+2. **Secuencia de obra de una cabaña de postes** del Hierro: ¿puede ir la cubierta antes que el manteado de barro? ¿Hay fragmentos de manteado con improntas de varas en castros gallegos (para el aspecto y el coste)?
+3. **Fosas:** tamaño y forma típicos en el Noroeste; si se sellaban con barro; si las de Crastoeiro son de la Edad del Hierro antigua o reciente; si hay fosas en las primeras fases de castros cercanos (Alto do Castro, Castrovite, Penalba).
+4. **As Laias:** las estructuras de barro y entramado ¿eran aéreas o a ras de suelo? ¿Vale como modelo de granero en un castro pequeño del Umia en el 300 a. C.?
+5. **Casa de piedra en el 300 a. C.:** ¿confirmas que dejar al jugador hacerla desde el primer día es coherente con el Hierro II, aunque la comunidad empiece con cabañas perecederas?
+6. **Empalizada:** ¿hay empalizadas documentadas en castros del Hierro I gallegos, o solo en la Meseta? (Hoy está fuera del catálogo del 300 a. C.)
+7. **Orientación de las puertas** de las casas castreñas: ¿hay algún estudio? Si no, la ayuda no dirá nada de la puerta salvo el viento.
+8. **Viento dominante de invierno** en Cuntis y en el Umia (para la capa de viento), con su certeza.
+9. **Duración de los postes de roble hincados** y de una cubierta de paja o brezo en clima atlántico (hoy, 12 años la cubierta; los postes, sin dato).
+10. **Espectro de la reciprocidad** (Sahlins, *Stone Age Economics*, cap. 5: generalizada entre parientes, equilibrada entre vecinos): ¿está en la edición que cita la biblia y vale como analogía? Lo uso en `primera-persona.md` §9 bis.
+11. **Nada de hórreo** en el catálogo, salvo que digas otra cosa.
+
+## 11. Pregunta para el director (rumbo)
+
+Solo una cambia el rumbo; el resto va como provisional.
+
+**1. ¿Qué quiere decir «bloque a bloque» para el jugador?** (La visión pide construcción «bloque a bloque, con piedra extraída irregular».)
+- **a) ★ El jugador diseña la obra (forma, sitio, puerta, alto, materiales) y la gente la levanta piedra a piedra.** Cada piedra se ve colocar, sale de una cantera real con la forma que da esa roca, y la calidad del muro es la de quien lo hizo. El jugador no coloca piedras sueltas.
+- b) Además, un modo de detalle para retocar a mano hiladas, remates o una puerta concreta. Más control, pero más microgestión y más trabajo de producción.
+- c) El jugador coloca cada piedra, como en un juego de construcción libre. Es lo más literal, pero convierte una muralla de 2000–4000 tramos en horas de clics, y choca con 0024 §1 («lo levantan quienes lo deciden»).
+- _En qué me apoyo:_ 0024 §1 (el jugador traza; la gente levanta), 0018 §10 (influir, no decretar) y el ritmo: la a mantiene el «bloque a bloque» en lo que se ve y en lo que se simula (§4.5) sin convertirlo en trabajo manual del jugador.
+
+## 12. Riesgos
+
+| Riesgo | Qué lo haría aburrido o falso | Cómo se evita |
+|---|---|---|
+| **La ayuda decide por el jugador** | Siempre se elige el sitio verde y la libertad no sirve | Varias razones que tiran en sentidos opuestos (sol frente a viento, roca seca frente a más jornadas); los sitios sugeridos son de la gente, no «el óptimo»; nivel «sin ayuda» |
+| **Tablero de colores** | Capas chillonas que rompen la imagen de *Kingdom Come* | Capas a demanda, una a la vez, como veladura; estacas y cuerda en vez de hologramas (§5.7) |
+| **Microgestión de obras** | Repartir peones, cuadrar montones | La gente reparte el trabajo (0018 §5); el jugador solo prioriza y propone |
+| **Precisión falsa** | La ficha da cifras exactas que nadie en el castro podría saber | Horquillas y palabras (P39); cifras exactas solo de lo visible (distancia, pendiente) |
+| **El MDT05 es grueso** | Sugerencias absurdas dentro de la croa | Avisar en el informe; pedir el LiDAR al PC del director (`tareas-pc.md` §5) antes de la demo con mapa |
+| **Lo provisional se eterniza** | Familias que viven años en abrigos | Duración del abrigo, plazo de otoño y dilema de noviembre (§6.4); métrica del 90 % |
+| **Anacronismos por la puerta de atrás** | Plantillas o materiales de otra época mezclados | Lo imposible no está en el menú (§4.2); plantillas de otra época en gris; revisión de Iria |
+| **Coste de producción** | Celdas, fases y piedras individuales para todo | El núcleo sigue celdas, no piedras; Unreal coloca piedras con semilla fija; las perecederas, por fases |

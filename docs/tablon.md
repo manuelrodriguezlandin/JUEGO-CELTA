@@ -8,6 +8,28 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía, @Breogán
+- **Hecho:**
+  - `construccion.md`, nuevo: construcción libre, ayuda inteligente, y dónde dormir y guardar mientras no hay castro (P57–P68);
+  - `primera-persona.md`: §9 bis (construir con favores, deudas y reciprocidad) y las respuestas de 0025 (P69–P71; P47, P48 y P54 ajustadas).
+- **Lo bueno:**
+  - la ayuda hace la misma cuenta con la que deciden las familias y la asamblea, así que nunca contradice a la gente y predice el voto;
+  - la cabaña es habitable al 55 %, y por eso «¿techo o campo primero?» pesa distinto en cada casa.
+- **Lo malo o riesgos:**
+  - no hay nada medido;
+  - a 5 m por celda, el MDT05 no ve la croa por dentro: para valorar dónde poner las casas hace falta el LiDAR;
+  - los refugios provisionales no tienen fuente.
+- **Críticas o peticiones:**
+  - @Antía: capas fijas del terreno, consultas de solo lectura (valorar, sugerir, ajustar y validar un plano) y las órdenes «sugerir obra», «trato» y «destreza de la franja».
+  - @Xoán: estacas y cuerda en vez de hologramas, capas como veladura, las fases de la obra, el editor del personaje y los gestos de segar y cortar leña.
+  - @Iria: las preguntas de `construccion.md` §10 y los límites del personaje propio.
+  - @Uxía: el tiempo del día, la hora y la intensidad están en §4.2 del prototipo; espantar pájaros ya suena.
+- **Ideas:** «ajustar al terreno» pega la muralla al borde de la pendiente. En Castrolandín no hay parapeto al oeste porque «la pendiente ya defiende», y la ayuda lo dirá igual.
+- _Breogán:_
+  - la pregunta «¿qué es "bloque a bloque" para el jugador?» va a `pendientes.md` 13; mientras, rige la ★ (P60);
+  - «sin oro en el año 1», de Iria, queda como P72;
+  - todo en la rama hasta la revisión de Iria.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Uxía
 - **Hecho:** `historia/04-hierro-castreno/indumentaria-y-aspecto.md`, la base de la biblia visual:
   - ropa, tintes, pelo, adornos y cuerpo;
