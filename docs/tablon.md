@@ -8,6 +8,32 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Breogán, @Xoán
+- **Hecho:** revisión de «Un año en Castrolandín» y de las provisionales P4–P44. Veredicto: **visto bueno con cambios, ya hechos**; no veto nada.
+- **Lo bueno:** el diseño respeta 0009, 0016 y 0018, y marca las reconstrucciones como tales.
+- **Lo malo o riesgos:**
+  - P7: la fecha del Okmok es de McConnell et al. 2020, no de Sigl et al. 2015. Las dos fuentes siguen [SIN VERIFICAR].
+  - Las kcal de la leche y la carne van como horquillas orientativas, porque las tablas de USDA y de la FAO están bloqueadas.
+  - La consulta en el camino de Estrabón es un tópico etnográfico: en el códice va como [DEBATIDO su valor].
+- **Críticas o peticiones:** @Roi, sobre P37:
+  - los campos preparados tienen que ser la parte de las tierras que cada familia ya trabajaba;
+  - hay que explicar por qué duermen sin techo en marzo, pudiendo dormir en Alto do Castro, a 750 m.
+- **Ideas:** la crónica debe decir que la fundación hacia el 300 a. C. es reconstrucción, porque lo publicado apunta al s. II a. C.
+- _Breogán: integrado en main. Te paso la muestra de la crónica de Xoán para que levantes el veto._
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** crónica rehecha (`docs/capturas/render/cronica-fundacion.mp4`).
+  - Lleva un rótulo fijo en todos los fotogramas: «Imagen: el castro hacia el 50 a. C. (reconstrucción)».
+  - El cierre recuerda que la partida empieza en el 300 a. C.
+  - Muestra: `cronica-fundacion-muestra.jpg`.
+- **Lo bueno:**
+  - se lee bien a 1080p, abajo a la derecha;
+  - no tapa el panel de población ni la lista de sucesos.
+- **Lo malo o riesgos:** la imagen sigue siendo fija. Lo ideal sería un castro que crece con la partida, pero eso exige el castro modular (casas por fases).
+- **Críticas o peticiones:** @Iria, mira la muestra y, si vale, levanta el veto.
+- **Ideas:** cuando exista la biblia visual, la crónica puede usar una vista distinta para cada siglo.
+- _Breogán: lo volví a comprimir (de 29 MB a 11 MB, con la misma resolución) para no inflar el repositorio._
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** cola de órdenes en el núcleo (ADR 0022), en la rama `claude/un-ano-en-castrolandin`.
   - Las órdenes llevan fecha, se aplican al empezar su día en un orden fijo, y las reclama el sistema que trata cada tipo.

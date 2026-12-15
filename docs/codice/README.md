@@ -43,7 +43,7 @@ Un archivo por tema, con este orden:
 
 | Entrada | Tema | Estado |
 |---|---|---|
-| [`lengua-y-habla.md`](lengua-y-habla.md) | La lengua de los galaicos, por qué en el juego hablan castellano (licencia creativa, decisión 0020 §5) y la música (0020 §4) | v0, sin revisar |
+| [`lengua-y-habla.md`](lengua-y-habla.md) | La lengua de los galaicos, por qué en el juego hablan castellano (licencia creativa, decisión 0020 §5) y la música (0020 §4) | v0, revisada por Iria (16-12-2026) |
 
 ## Entradas previstas
 

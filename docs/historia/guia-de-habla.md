@@ -1,7 +1,7 @@
 # Guía de habla: cómo hablan en castellano las personas del juego
 
 > **Para quién:** cualquiera que escriba lo que dice una persona del juego, sean diálogos, frases sueltas, gritos o textos para voces (Roi, Uxía, Antía, Xoán y el códice).
-> **Estado:** registro **provisional** (decisión 0020, §2 y §5). Se aplica ya, se enseña en la próxima demo y el director lo puede cambiar.
+> **Estado:** registro **provisional** (decisión 0020, §2 y §5). Se aplica ya, se enseña en la próxima demo y el director lo puede cambiar. Revisada por Iria en una instancia independiente el 16-12-2026 (sin cambios de fondo).
 > **Método:** cada etimología está comprobada en el diccionario etimológico de Corominas y Pascual (DCECH; ver *Fuentes*). Las etimologías que no pude comprobar no se citan. La parte que ve el jugador está en el códice: `docs/codice/lengua-y-habla.md`.
 
 ## Resumen
@@ -220,7 +220,7 @@
 
 | Sonido | Qué dicen las fuentes | Certeza | Cómo usarlo |
 |---|---|---|---|
-| «Flauta» | Estrabón (III 3, 7): en los banquetes, «entre copa y copa», bailan «al son de flauta y trompeta». El griego dice *aulós*, que no es una flauta de bisel: en la iconografía ibérica se identifica con un aerófono de doble lengüeta «posiblemente similar al aulós» (caja funeraria de Torredonjimeno, Jaén; Jiménez Pasalodos et al., pp. 19–20) | [CONSENSO sobre el texto]; el instrumento concreto, [RECONSTRUCCIÓN] | Un caramillo de caña o de hueso, de lengüeta (lo más cercano al *aulós*) o de bisel, con melodías simples |
+| «Flauta» | Estrabón (III 3, 7), hablando de los montañeses del norte (galaicos, astures y cántabros, hasta los vascones): en los banquetes, «entre copa y copa», bailan «al son de flauta y trompeta». El griego dice *aulós*, que no es una flauta de bisel: en la iconografía ibérica se identifica con un aerófono de doble lengüeta «posiblemente similar al aulós» (caja funeraria de Torredonjimeno, Jaén; Jiménez Pasalodos et al., pp. 19–20) | [CONSENSO sobre el texto]; el instrumento concreto, [RECONSTRUCCIÓN] | Un caramillo de caña o de hueso, de lengüeta (lo más cercano al *aulós*) o de bisel, con melodías simples |
 | Trompeta o cuerno | Estrabón dice *sálpinx* (trompeta). No conocemos ningún instrumento hallado en un castro del Noroeste. En la península hay trompetas de cerámica (sobre todo de Numancia), de caracola marina y quizá la boquilla de bronce de una trompa de cuerno de época celtíbero-romana (Novallas, Zaragoza). En Europa hay trompas de cuerno con piezas de bronce desde la Edad del Bronce (Wismar) y en la Edad del Hierro escandinava (Barva) (Jiménez Pasalodos et al., pp. 11–12 y 16–17). En Irlanda, en el Bronce Final atlántico, hay trompas de bronce (depósito de Dowris, hacia 900–600 a. C.; solo [SIN VERIFICAR] en una fuente académica) | Texto: [CONSENSO]; cuerno de buey: [RECONSTRUCCIÓN] por analogía | Cuerno de vaca o de buey, con llamadas largas. Fuera de las fiestas, como señal: la etnografía lo usa para el ganado, para la caza con perros y para avisar entre lugares cercanos, y se oye a más de un kilómetro (Jiménez Pasalodos et al., p. 21). Es una idea para Roi |
 | Golpes en escudos | Silio (III 347–348): bailan golpeando al compás las *caetrae* que resuenan (*ad numerum resonas… plaudere caetras*) | [CONSENSO sobre el texto] / [DEBATIDO su valor] (poema épico del s. I d. C.) | Danza de los jóvenes en las fiestas |
 | Pisadas | Silio (III 347): golpean el suelo con un pie y otro (*pedis alterno percussa verbere terra*) | Ídem | Es mejor que las palmas, porque está en el texto |

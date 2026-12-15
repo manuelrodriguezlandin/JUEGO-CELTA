@@ -1,6 +1,6 @@
 # ¿Qué lengua hablaban? Y por qué en el juego hablan castellano
 
-> Entrada del códice, v0 (15-12-2026). Sin revisar: antes de entrar en el juego, la revisa Iria en una instancia independiente.
+> Entrada del códice, v0 (15-12-2026). Revisada por Iria en una instancia independiente el 16-12-2026.
 
 ## En pocas palabras
 
@@ -21,7 +21,7 @@
 
 **Los nombres de persona.**
 - Los conocemos por lápidas y altares. Por ejemplo, *Reburrus*, *Camalus*, *Caturo*, *Albura* o *Colupata*. Esta última aparece en una inscripción de A Estrada, el municipio vecino de Cuntis.
-- Muchas inscripciones siguen una fórmula: el nombre, el de su padre y su comunidad. Así, *Albura Caturonis f(ilia) Ↄ Letiobri* quiere decir «Albura, hija de Caturo, del castro de Letiobri» (inscripción transcrita por Pereira Menaut, 1982).
+- Muchas inscripciones siguen una fórmula: el nombre, el de su padre y su comunidad. Así, *Albura Caturonis f(ilia) Ↄ Letiobri* quiere decir «Albura, hija de Caturo, del castro de Letiobri» (inscripción publicada por Le Roux y Tranoy en 1973, que conocemos por la transcripción de Pereira Menaut, 1982).
 - La Ↄ (una C al revés) significa *castellum*, la palabra latina para el castro y su comunidad. Aparece casi solo en el Noroeste: la gente se identificaba por su castro.
 
 **Los nombres de dioses.**
@@ -96,16 +96,15 @@
 ## Cantos y música
 
 **Lo que se sabe** (textos antiguos, leídos con cautela):
-- **Estrabón** (geógrafo griego, de época de Augusto) cuenta que los pueblos de las montañas del norte, en sus banquetes, «entre copa y copa», bailan en corro al son de flauta y trompeta, y también saltando y agachándose (III 3, 7).
+- **Estrabón** (geógrafo griego, de época de Augusto) cuenta que los pueblos de las montañas del norte, en sus banquetes, «entre copa y copa», bailan en corro al son de flauta y trompeta, y también saltando y agachándose (III 3, 7). La «flauta» es el *aulós* del texto griego, un instrumento de lengüeta, como una chirimía sencilla.
 - **Silio Itálico** escribe que los jóvenes de *Callaecia* cantaban en su lengua, golpeaban el suelo con los pies y hacían sonar sus escudos al compás (*Punica* III 346–348). Es un poema épico, con los tópicos romanos sobre los «bárbaros».
 - **No conocemos ningún instrumento musical hallado en un castro del Noroeste.**
 - **En otras tierras sí se han encontrado:**
   - trompetas de barro en Numancia (Soria);
-  - trompas hechas con cuerno de buey y piezas de bronce, en el norte de Europa;
-  - trompas de bronce en Irlanda, de finales de la Edad del Bronce (Jiménez Pasalodos y otros; Wikipedia, «Dowris Hoard», solo como orientación).
+  - trompas hechas con cuerno de buey y piezas de bronce, en el norte de Europa (Jiménez Pasalodos y otros).
 
 **Lo que hemos reconstruido.** La música suena sobre todo en las fiestas y los banquetes (decisión 0020 §4):
-- una flauta sencilla de caña o de hueso;
+- un caramillo (una flauta sencilla) de caña o de hueso;
 - un cuerno;
 - golpes en escudos y pisadas;
 - palmas, que ninguna fuente menciona;
@@ -132,7 +131,6 @@ No hay gaitas. La palabra *gaita* aparece escrita en el siglo XII (DCECH), y en 
 - Prósper, B. M. (2002): *Lenguas y religiones prerromanas del occidente de la Península Ibérica*.
 - Gorrochategui, J.: sobre la diversidad lingüística de *Gallaecia*.
 
-**Solo como orientación:** Wikipedia, «Dowris Hoard».
 
 ## Para el estudio (no se enseña al jugador)
 

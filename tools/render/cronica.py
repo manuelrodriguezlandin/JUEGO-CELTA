@@ -225,6 +225,7 @@ def main() -> int:
     ap.add_argument("--limite", type=int, default=0, help="render only N frames (tests)")
     ap.add_argument("--fotogramas", default="", help="comma-separated seconds: save those frames as PNG and stop")
     args = ap.parse_args()
+    CAPTION = "Imagen: el castro hacia el 50 a. C. (reconstrucción)"
 
     if args.json:
         path = Path(args.json)
@@ -277,6 +278,7 @@ def main() -> int:
     f_intro = font(SERIF_B, 76)
     f_intro2 = font(SERIF_I, 40)
     f_names = font(SANS, 24)
+    f_caption = font(SANS_M, 24)
 
     fps = args.fps
     intro_s, outro_s = 9.0, 11.0
@@ -417,7 +419,7 @@ def main() -> int:
                 "Cada nombre es una persona de la simulación, con sus padres, su pareja y su edad:",
                 f"la salida real del núcleo galsim (semilla {args.semilla}), sin retoques.",
                 "Aún no se simulan el trabajo, la comida, las casas ni las emociones (hitos H1.2–H1.6),",
-                "y la imagen es un render fijo: todavía nadie se mueve por el castro.",
+                "y la imagen es un render fijo del castro de piedra hacia el 50 a. C.: en el 300 a. C. no lo había.",
                 "",
                 "Relieve: MDT05 del IGN · Planta: ortofoto PNOA (IGN, CC BY 4.0) y Parcero-Oubiña et al. 2009",
             ]
@@ -425,6 +427,13 @@ def main() -> int:
                 d.text((W // 2, 470 + i * 44), line, font=f_label if i < 4 else f_axis,
                        fill=(*(INK if i < 4 else INK_3), a), anchor="mm")
             img.alpha_composite(layer)
+        # Fixed caption (Iria's veto 15-12): the background is the stone castro c. 50 BCE, not the founding.
+        cap = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dc = ImageDraw.Draw(cap)
+        bx = dc.textbbox((W - 48, H - 40), CAPTION, font=f_caption, anchor="rd")
+        dc.rounded_rectangle((bx[0] - 16, bx[1] - 10, bx[2] + 16, bx[3] + 10), radius=10, fill=(0, 0, 0, 170))
+        dc.text((W - 48, H - 40), CAPTION, font=f_caption, fill=(*INK, 255), anchor="rd")
+        img.alpha_composite(cap)
         if ff is None:
             out = Path(args.salida).with_suffix("").as_posix() + f"-{fi / fps:05.1f}s.png"
             img.convert("RGB").save(out)
