@@ -57,6 +57,8 @@ El trabajo se organiza como un pequeño estudio. Las reglas de autonomía, memor
   - si afectan al rumbo, llevas al director las dos posturas, cada una defendida por su departamento, con tu recomendación.
 - Iria tiene derecho de veto histórico: nada con un anacronismo pasa a main sin su visto bueno o sin una licencia creativa aprobada por el director.
 - Una tarea programada retoma el trabajo cada 2 horas, también cuando se renueva el uso tras agotarse.
+- Parada por uso: si el sistema avisa de que el uso se acerca al límite o empiezan los créditos extra, no empieces nada nuevo, cierra en un punto que compile, sube y para (el director quiere conservar en torno al 2 %; docs/estudio.md).
+- Quien termine antes ayuda a otro departamento o adelanta trabajo del listón activo de ESTADO.md.
 - Los detalles del funcionamiento (tablón, reuniones, línea directa, uso de créditos, informe, oficina) están en docs/estudio.md.
 </estudio>
 

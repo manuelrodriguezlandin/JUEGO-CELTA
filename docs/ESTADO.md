@@ -83,6 +83,29 @@ _Lo primero que lee cada sesión. Breve y al día._
   - interfaz C para Unreal.
 - **Informe HTML** de simulación (`tools/informe_simulacion.py`) con la comprobación de H1.4: cumple.
 
+## Listón activo: 16 horas (del 15-12 a las 24:00 al 16-12 a las 16:00)
+
+Lo pidió el director: trabajar todo lo posible aunque no esté conectado, ayudándose entre departamentos y adelantando trabajo, y parar al acercarse al límite de uso (`estudio.md`, «Parada por uso»). Va en orden de prioridad. Lo que no dé tiempo pasa al siguiente listón.
+
+| # | Quién (esfuerzo) | Qué | Hecho cuando… |
+|---|---|---|---|
+| 1 | Roi (alto) · Iria (medio) | **En curso:** diseño de «Un año en Castrolandín» y clasificación de preguntas (Roi); guía de habla y entrada del códice sobre la lengua (Iria) | Documentos en `docs/`, revisados por Breogán y subidos |
+| 2 | Antía (alto) | **Cola de órdenes** en el núcleo: órdenes con fecha que se aplican al empezar el día, en el registro de sucesos, en la partida guardada y en la interfaz C | Pruebas de determinismo, guardar → cargar → continuar y robustez; CI verde; en main |
+| 3 | Xoán (bajo → medio) | **Rótulo de la crónica vetada** y vídeo rehecho; después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños | Iria levanta el veto; capturas en `docs/capturas/render/` |
+| 4 | Iria (medio) | **Revisión histórica** del diseño de Roi; después, códice v0 con 3–5 entradas (el castro, la casa, la comida, las creencias) | Sin anacronismos pendientes; entradas en `docs/codice/` |
+| 5 | Antía (alto) | **Agenda por franjas** con el catálogo de Roi en `data/` (cargador, validador y pruebas) | Cada persona tiene actividad y lugar en cada franja; CI verde |
+| 6 | Uxía (medio) | **Diseño de sonido** (`docs/diseno/sonido.md`): ambientes por estación, hora, tiempo y lugar; música «arqueológica» con la lista de Iria; voces; presupuesto. Además, una lista de sonidos candidatos con su licencia leída en Freesound, xeno-canto y Sonniss | Documento y lista en `docs/`; licencias anotadas |
+| 7 | Antía (alto) · Roi (medio) | **Prototipo en texto v0:** un año con 4 paradas de estación, propuestas a la asamblea y 2–3 dilemas, con partida guardada | Se juega un año completo desde la línea de comandos; misma semilla y mismas órdenes ⇒ mismo resultado; demo con pasos para el director |
+| 8 | Roi (alto) · Xoán (bajo) | **Mapa de habilidades** (objetivo 3); Xoán hace un boceto de cómo se vería en pantalla | Propuesta en `docs/diseno/` lista para enseñar |
+| 9 | Antía (medio) | **Rendimiento:** prueba en la CI y fuera el coste al cuadrado de la demografía y los nombres | 15 000 personas en mucho menos de 42 s; huella de la prueba de oro explicada si cambia |
+| 10 | Breogán | **Cierre:** acta, oficina y un informe corto para el director con lo que se pueda probar | Todo en main |
+
+**Ayuda entre departamentos.** Quien termine antes coge la tarea de apoyo más útil del listón. Por ejemplo:
+- Xoán ayuda a Roi con bocetos de pantalla y a Antía con la página de la demo.
+- Uxía ayuda a Roi con el ruido de cada actividad y a Iria buscando fuentes de música.
+- Iria revisa lo de todos.
+- Antía revisa la viabilidad de lo que diseña Roi.
+
 ## Siguientes objetivos (en orden)
 
 0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:

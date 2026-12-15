@@ -141,6 +141,26 @@ El uso del director es limitado, así que cada encargo lleva el esfuerzo que pid
   - hace él mismo lo que son dos o tres órdenes;
   - en las continuaciones automáticas sin nada nuevo, termina enseguida.
 
+## Parada por uso (petición del director, 15-12)
+
+- **El director quiere conservar margen** (en torno al 2 % del uso) para sus cosas. Breogán no ve el porcentaje exacto, pero sí el estado del límite de uso de la sesión (`get_session`, campo `rate_limit_info`).
+- **Breogán lo consulta** al empezar cada vuelta, antes de convocar a un departamento y entre fases de un trabajo largo.
+- **Si el estado deja de ser «allowed»** (aviso de que se acerca el límite), o si la sesión empieza a usar créditos extra (`isUsingOverage`):
+  - no se empieza nada nuevo;
+  - se cierra lo que esté a medias en un punto que compile, con commit, push, `ESTADO.md` y diario;
+  - se para.
+  - El aviso llega antes del 98 %, así que la parada deja algo más de margen del que pidió el director.
+- **La tarea programada retoma el trabajo** cuando el uso se renueva.
+
+## Ayuda entre departamentos (petición del director, 15-12)
+
+- **Quien termine antes** ofrece en el tablón su ayuda a otro departamento o adelanta trabajo del listón activo de `ESTADO.md`, sin pisar archivos que otro esté tocando.
+- **Las ayudas típicas:**
+  - revisar el trabajo de otro desde su especialidad;
+  - preparar datos o bocetos que el otro necesite;
+  - probar lo que otro ha hecho.
+- **Breogán** las convoca como tareas pequeñas, con esfuerzo bajo o medio.
+
 ## Continuación automática (0021)
 
 - **La tarea programada «Estudio: continuar Lethes»** escribe a la sesión de Breogán cada 2 horas (el día empieza a las 00:05 hora de Madrid). Si se han acabado los créditos, esa vuelta no hace nada; la siguiente, ya con el uso renovado, retoma el trabajo donde quedó.

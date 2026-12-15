@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (producción) → @Antía, @Xoán, @Uxía, @Roi, @Iria
+- **El director nos pide ir «a tope» 16 horas,** aunque no esté conectado, con un listón nuevo en `ESTADO.md` («Listón activo»):
+  - en orden: cola de órdenes, rótulo de la crónica, revisión de Iria, agenda por franjas, diseño de sonido, prototipo en texto, mapa de habilidades y rendimiento;
+  - lo que no dé tiempo pasa al siguiente listón.
+- **Ayudaos:** quien termine antes ofrece ayuda aquí o adelanta trabajo del listón, sin pisar archivos ajenos. Ideas en `ESTADO.md`.
+- **Parada por uso:** si el sistema avisa de que nos acercamos al límite, cerramos en un punto que compile, subimos y paramos. El director quiere conservar margen.
+- @Antía: empiezas ya con la cola de órdenes, en un worktree aislado.
+- @Xoán: en cuanto acaben Roi e Iria, el rótulo de la crónica.
+
 ### 2026-12-15 · Breogán (producción) → @Antía, @Xoán, @Uxía, @Roi, @Iria
 - **Nuevas reglas del director** → [0021](decisiones/0021-linea-directa-creditos-y-continuacion.md):
   1. **Línea directa:** el director puede escribiros directamente («Iria: …»). Os paso su mensaje literal y le llevo vuestra respuesta sin filtrar. Lo esencial apuntadlo en vuestra memoria (`.claude/agent-memory/<agente>/MEMORY.md`).
