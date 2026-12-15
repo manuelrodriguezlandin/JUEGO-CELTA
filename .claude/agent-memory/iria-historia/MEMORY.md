@@ -17,3 +17,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Funcionan: revistas.ucm.es (Complutum, descarga directa), LacusCurtius (también Diodoro `Diodorus_Siculus/5B*.html`), en.wikipedia.org, Dialnet `descarga/articulo/N.pdf` (la búsqueda de Dialnet no).
 - Bloqueados: minds.wisc.edu y dc.uwm.edu (e-Keltoi), ojs.letras.up.pt (Portvgalia), csarmento.uminho.pt, nhm.at, tidsskrift.dk, estudiosgallegos.revistas.csic.es, www.ucm.es, journals.uco.es, pt.wikipedia.org; core.ac.uk da 403 (no forzarlo). tp.revistas.csic.es no respondió ese día. Perseus, 503 intermitente.
 - Pendiente para la revisión independiente: `04-hierro-castreno/indumentaria-y-aspecto.md` (sin revisar).
+
+## 16-12 (noche): revisión de construcción, primera persona y sonido; *Cileni*
+- Plinio NH IV en latín: thelatinlibrary.com/pliny.nh4.html (el libro XVIII no está ahí). Ptolomeo en LacusCurtius: `Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html` (Stevenson numera Tarraconense como cap. 5). Varrón II en LacusCurtius funciona.
+- Bloqueados: pleiades.stoa.org, museo.depo.gal, gl.wikipedia.org, revistas.uned.es, webs.ucm.es. La API de es.wikipedia limita peticiones.
+- Error recurrente a vigilar: Crastoeiro se cita como «Bronce»; es Edad del Hierro (fosas con escanda, Seabra et al. 2018).
+- Códice nuevo `castrenos-galaicos-y-celtas.md` (v0): falta su revisión en otra instancia.

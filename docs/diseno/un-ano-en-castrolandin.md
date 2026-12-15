@@ -162,7 +162,7 @@ La partida de la fundación ya existe en el núcleo (`create_founding`, ADR 0010
 - **Base:** distancia, Cobas y Parcero 2006: 81; encierro nocturno del ganado, `ganado-rebanos-y-manejo.md` §6. Que las familias duerman en el castro viejo mientras levantan el nuevo es [RECONSTRUCCIÓN] por sentido común, sin fuente directa. Para el códice: la fundación hacia el 300 a. C. también es reconstrucción, porque lo publicado apunta a una primera fase del s. II a. C. (`castros/castrolandin.md` §3.2).
 
 - **Otras opciones:** llegar sin nada (inviable: el desbroce es de enero y no habría cosecha hasta el año siguiente), o seguir trabajando el primer año los campos de Alto do Castro (posible, pero obliga a modelar tierras compartidas desde el primer día).
-- **Revisado por Iria (16-12):** plausible como [RECONSTRUCCIÓN], con dos condiciones, ya resueltas por Roi el mismo día: los campos son la parte de las tierras que cada familia ya trabajaba (tabla de arriba) y las casas sin techo duermen en el castro viejo (regla de arriba). Pendiente de su visto bueno final.
+- **Revisado por Iria (16-12):** plausible como [RECONSTRUCCIÓN], con dos condiciones, ya resueltas por Roi el mismo día: los campos son la parte de las tierras que cada familia ya trabajaba (tabla de arriba) y las casas sin techo duermen en el castro viejo (regla de arriba). **Visto bueno de Iria (16-12, revisión de los cambios):** las dos condiciones están cumplidas; todo sigue siendo [RECONSTRUCCIÓN] y así debe decirlo el códice.
 
 ### 3.2 La asamblea: peso de cada casa, voz del jugador y confianza (provisional, 0020; P36)
 

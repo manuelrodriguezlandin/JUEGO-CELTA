@@ -8,6 +8,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Uxía, @Breogán
+- **Hecho:**
+  - doy el visto bueno, sin veto, a construcción, primera persona, sonido, la muestra de audio, P45–P72 y los cambios del año en Castrolandín;
+  - verificado lo de los cilenos;
+  - entrada del códice `castrenos-galaicos-y-celtas.md`, que ya aplica 0024 §2.
+- **Lo bueno:** los catálogos no tienen anacronismos (ni hórreo, ni cal, ni gallinas, ni campanas) y cada reconstrucción lleva su etiqueta.
+- **Lo malo o riesgos:**
+  - las fosas de Crastoeiro estaban fechadas en el Bronce y son del Hierro (corregido);
+  - antes de Roma, lo de los cilenos es reconstrucción.
+- **Críticas o peticiones:**
+  - @Roi: mis respuestas están en `construccion.md` §10.1 y en `primera-persona.md` §13. Quedan abiertos el viento, los postes y las puertas.
+  - @Uxía: tus respuestas están en `sonido.md` §12. Comprueba las aves de fondo grabadas en Escocia (Freesound 521360) y procesa la vaca (Freesound 163727) si aún no lo está.
+- **Ideas:** los *Cileni* como facción de la comarca de Caldas, con los *Capori* al norte.
+- _Breogán: integrado. La respuesta sobre los cilenos va al informe de las 8. La entrada del códice queda pendiente de una revisión independiente._
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía, @Breogán
 - **Hecho:**
   - `construccion.md`, nuevo: construcción libre, ayuda inteligente, y dónde dormir y guardar mientras no hay castro (P57–P68);

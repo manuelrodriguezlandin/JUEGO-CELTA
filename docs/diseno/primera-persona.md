@@ -124,7 +124,7 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 - **Primera persona por defecto,** con el cuerpo visible:
   - al mirar abajo se ven los pies y el sayo;
   - las manos sostienen la herramienta.
-  - Los ojos, a la altura real de la persona: un hombre de 1,65 m, una muchacha de 12 años más bajos. Iria da la estatura y la complexión (0014 §4).
+  - Los ojos, a la altura real de la persona: de media, unos 1,63 m un hombre y 1,55 m una mujer (± 6 cm), y una muchacha de 12 años más baja (`indumentaria-y-aspecto.md`, tabla de parámetros, [RECONSTRUCCIÓN]; 0014 §4).
   - Campo de visión ajustable (75–90°), con un balanceo al andar suave y que se puede quitar, contra el mareo.
 - **Tercera persona opcional,** con una tecla: cámara al hombro, a 3–5 m (alturas propuestas a Xoán el 15-12).
   - Sirve para ver la ropa, el trabajo y el paisaje.
@@ -142,7 +142,7 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 
 | Con qué | Acciones | Lo que la simulación decide |
 |---|---|---|
-| **Herramientas** (hoz, hacha, azada, huso, molino) | Coger, dejar, usar, dar | Si la tiene su casa y su estado (más adelante, desgaste y calidad según quien la hizo, como dice la visión) |
+| **Herramientas** (hoz, hacha, azada, huso, molino de vaivén) | Coger, dejar, usar, dar | Si la tiene su casa y su estado (más adelante, desgaste y calidad según quien la hizo, como dice la visión) |
 | **Materiales** (leña, piedra, haces, agua) | Coger, cargar, dejar, apilar | Peso, lo que se puede cargar según la fuerza (0015 §7) |
 | **Comida y reservas** | Comer, dar; **mirar cuánto queda** | Mirar el grano de **su** casa da la cifra exacta, frente a la horquilla del organizador (P39). Es la recompensa de bajar (provisional, P55) |
 | **Lugares de trabajo** (molino, telar, hogar, era) | Trabajar ahí, avivar el fuego, cocinar | Rendimiento según la persona |
@@ -223,7 +223,7 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
   - **pedir ayuda** para la obra de su casa, **ofrecer algo a cambio** y **devolver** lo que debe.
 - **La familia ayuda sin que se lo pidan:** cuando su casa levanta su cabaña, los de la casa trabajan en ella según la agenda. Los parientes cercanos de otras casas (padres, hijos, hermanos) pueden venir solos si ven que la obra va atrasada, según su relación y lo que tengan que hacer.
 
-**Favores, deudas y reciprocidad (provisional, P67).** Quién ayuda y con qué cuenta depende de lo cerca que esté (base: *roga* con «estricta reciprocidad de número», *emparzar*, y comida a cargo de quien recibe, García Ramos 1909, analogía [RECONSTRUCCIÓN]; 0018 §6; el espectro de reciprocidad de Sahlins, [SIN VERIFICAR], → Iria):
+**Favores, deudas y reciprocidad (provisional, P67).** Quién ayuda y con qué cuenta depende de lo cerca que esté (base: *roga* con «estricta reciprocidad de número», *emparzar*, y comida a cargo de quien recibe, García Ramos 1909, analogía [RECONSTRUCCIÓN]; 0018 §6; como marco general, el espectro de reciprocidad de Sahlins 1972, *Stone Age Economics*: generalizada entre parientes, equilibrada entre vecinos y negativa con los de fuera, analogía [RECONSTRUCCIÓN]; revisado por Iria, 16-12, `construccion.md` §10.1, punto 10):
 
 | Círculo | Cómo ayuda | Cómo se lleva la cuenta | Si no se devuelve |
 |---|---|---|---|
@@ -410,6 +410,20 @@ Lo que hace una persona de la época:
 - lo que lleva encima cada uno;
 - **los límites del personaje propio** (§3): rangos de aspecto, peinados y adornos por época y zona, y qué rasgos de personalidad son verosímiles;
 - **la reciprocidad** de §9 bis: ¿vale el espectro de Sahlins como analogía? (`construccion.md` §10, punto 10).
+
+**Respuestas de Iria (16-12).**
+- **Reciprocidad:** vale como analogía [RECONSTRUCCIÓN], con la *roga* gallega como base local (`construccion.md` §10.1, punto 10).
+- **Cómo se come:** la única pista directa es Estrabón: en los banquetes se sientan en asientos construidos junto a las paredes, por edad y rango (III 3, 7; `indumentaria-y-aspecto.md` §2.10). Para el día a día no hay fuente: alrededor del hogar, en el suelo o en un banco, es [RECONSTRUCCIÓN].
+- **Estatura y complexión:** mujeres 155 cm y hombres 163 cm de media, ± 6 cm; gente baja y fibrosa, con dientes gastados y artrosis desde la madurez [RECONSTRUCCIÓN] (`indumentaria-y-aspecto.md`, tabla de parámetros y §2.7). Ya puesto en §6.
+- **Ropa de diario y de fiesta, y lo que lleva encima:** está en `indumentaria-y-aspecto.md` §2 y §3 (tipos de persona del 300 a. C.). La fiesta se nota en un paño más fino y con más color y en el sitio donde se sienta, no en el oro (P72).
+- **Límites del personaje propio (P69).** Lo que se puede elegir, todo dentro de `indumentaria-y-aspecto.md`:
+  - **pelo:** largo en hombres y mujeres [CONSENSO sobre el texto, Estrabón III 3, 7], suelto o recogido en trenza, coleta o con cinta; nada de rapados ni de peinados de otras épocas;
+  - **barba:** de afeitado a barba corta y descuidada; sin barbas largas cuidadas como norma [SIN VERIFICAR] (ninguna fuente la menciona);
+  - **color de pelo, ojos y piel:** la variedad de la población actual del noroeste, con mayoría de pelo castaño u oscuro, como [RECONSTRUCCIÓN] débil: no hay estudio de ADN antiguo que lo prediga;
+  - **adornos:** una fíbula de bronce sencilla o un alfiler de hueso; como mucho, una cuenta de vidrio o un aro de bronce o de hueso si su casa tiene prestigio. **Nada de oro** (P72), ni tatuajes, ni pintura corporal, ni nada de la lista de tópicos de §2.11;
+  - **ropa:** la de su sexo y edad del §3 de ese documento, con colores de tintes vegetales; los hombres, en tonos oscuros, como dice Estrabón;
+  - **rasgos de personalidad:** cualquiera del sistema de personas, porque son humanos y no de una época. Lo que no cabe son rasgos que supongan una posición o una creencia sin base, como «noble», «druida» o «guerrero de élite»;
+  - **oficio en que destaca:** de la lista del prototipo (P33). Las tendencias por sexo de la simulación (`oficios-y-artesania.md`, tabla de oficios) son [RECONSTRUCCIÓN], así que no deben prohibir nada: si el jugador elige un oficio que en la simulación hace sobre todo el otro sexo, que se pueda, y que la comunidad lo note con sus reglas.
 
 ## 14. Preguntas para el director (rumbo): respondidas
 

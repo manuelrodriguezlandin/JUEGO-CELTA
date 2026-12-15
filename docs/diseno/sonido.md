@@ -89,7 +89,7 @@ Cada lugar tiene un lecho propio que se mezcla con el tiempo y la hora. Las capa
 | **Invierno** (dic–feb) | Lluvia y temporales; noches largas; helada algún día | Cantería y obra común (temporada baja), leña y hacha (corta en enero–febrero), molino y telar en las veladas, ganado al abrigo | Lobo de noche, cárabo, cuervo y corneja, ganado en la cuadra; pájaro carpintero tamborilea desde enero |
 | **Primavera** (mar–may) | Chubascos y claros; coro del alba fuerte | Arado y abonado (feb), siembra (mar), reparación de casas (mar), escarda (may) | Partos: corderos y cabritos que balan (cría estacional), cuco desde abril, ranas en el río |
 | **Verano** (jun–ago) | Calor al mediodía; tormenta rara | Siega con hoz, acarreo de haces, trilla con varas en la era (golpes rítmicos), fiesta de fin de siega | Insectos, golondrinas (→ Iria), ganado en pastos altos (más lejos), chotacabras de noche (→ Iria) |
-| **Otoño** (sep–nov) | Llovizna, niebla en el valle, hojas secas | Siembra de invierno, vareo y recogida de bellota, procesado de bellota en casa, matanza (nov) y su fiesta | Berrea del ciervo (sep–oct) de noche y al alba, jabalí en el robledal, grullas o ánades de paso (→ Iria), petirrojo cantando |
+| **Otoño** (sep–nov) | Llovizna, niebla en el valle, hojas secas | Siembra de invierno, vareo y recogida de bellota, procesado de bellota en casa, matanza (nov) y su fiesta | Berrea del ciervo (sep–oct) de noche y al alba, jabalí en el robledal, ánades de paso (las grullas, fuera: hoy apenas cruzan el occidente gallego; revisión de Iria, §12), petirrojo cantando |
 
 ---
 
@@ -255,3 +255,24 @@ Del registro de sucesos (`event_kinds.hpp`) y de la agenda:
 - El oyente va en la cabeza de la persona: sus pasos según el suelo y el tiempo, su respiración (más fuerte con cansancio o frío), el roce de su ropa de lana y su propio trabajo en primer plano.
 - Lo que la persona no ve se oye: guía hacia el ganado que se escapa o el perro que avisa.
 - Al entrar en una casa, el mundo de fuera se apaga en 1–2 s (la muestra lo hace en el segundo 66).
+
+## 12. Respuestas de Iria (16-12)
+
+Lo que puedo responder con fuente o con una analogía declarada; lo demás queda **abierto**.
+
+- **Aves (§4.3).** Vale la propuesta: especies **autóctonas actuales** del robledal atlántico y del monte, como [RECONSTRUCCIÓN], porque no hay restos de aves publicados en los castros que conocemos (`paleoambiente.md`, fauna; `caza-pesca-recoleccion-y-fauna.md`). Dos ajustes:
+  - **grullas, fuera** del valle del Umia: la grulla inverna sobre todo en el interior peninsular y su paso por el occidente gallego es raro hoy [SIN VERIFICAR] para el pasado. Ánades, sí;
+  - **chotacabras, sí**: es ave estival de brezales y claros, autóctona [RECONSTRUCCIÓN].
+- **Golondrina:** sí, como [RECONSTRUCCIÓN]. Hoy anida casi siempre en construcciones humanas; en una cabaña de postes y paja lo haría en las vigas, bajo la cubierta o el alero. No hay prueba arqueológica, pero tampoco nada en contra. De marzo–abril a septiembre.
+- **Gorrión común:** sí, como [RECONSTRUCCIÓN]. Los estudios genéticos lo ligan a la expansión de la agricultura: la separación de su pariente no comensal hacia hace 11 000 años y la expansión por Europa con la agricultura neolítica (Sætre et al. 2012; Ravinet et al. 2018, *Proceedings of the Royal Society B*, PubMed Central PMC6111181; los dos, vistos solo en un resumen de búsqueda [SIN VERIFICAR] en el detalle). Un poblado con grano en el 300 a. C. es su sitio. No hay restos del Noroeste que lo confirmen.
+- **Ranas y sapos:** la fauna autóctona actual de las tierras bajas atlánticas, como [RECONSTRUCCIÓN]: rana patilarga (*Rana iberica*) en arroyos, rana común (*Pelophylax perezi*), ranita de San Antonio (*Hyla molleri*, el coro más fuerte de las noches de primavera), sapo partero (*Alytes obstetricans*, su nota aflautada) y sapo común. La lista es de conocimiento general [SIN VERIFICAR]: hay que cotejarla con un atlas de anfibios antes de elegir grabaciones.
+- **Xestas:** confirmadas. Hay carbón de xestas y toxos en Castrolandín (`castros/castrolandin.md` §1.4), así que el chasquido de las vainas en verano vale.
+- **Útiles de hierro o de bronce.** El hierro se generaliza en el Noroeste en los ss. V–IV a. C. [CONSENSO] (Nión-Álvarez 2022: 493 y 496), y Castrovite, vecino de Castrolandín, ya lo tenía en fases antiguas. Hacia el 300 a. C.:
+  - **hacha, hoz y azada de hierro**, escasas y valiosas [RECONSTRUCCIÓN] (`oficios-y-artesania.md` §1.1). No he comprobado hoces ni azadas concretas halladas en castros gallegos: **abierto**;
+  - **hachas de bronce en uso, no**: las de bronce son del Bronce Final; hacia el 300 a. C. el bronce es para fíbulas, adornos y recipientes, y una hacha vieja sería metal para refundir [RECONSTRUCCIÓN];
+  - **arado:** de madera [RECONSTRUCCIÓN]; si la reja llevaba punta de hierro, **abierto**. Que suene sobre todo madera en la tierra;
+  - **cantería:** cuñas y palancas, y percutores de piedra para cantear; picos y cuñas de hierro, posibles [RECONSTRUCCIÓN]. No hay estudios de canteras de la Edad del Hierro gallega (`oficios-y-artesania.md`, construcción).
+- **Cantos de trabajo:** como analogía, vale **el hecho** de cantar o marcar el ritmo con la voz al trabajar en grupo, que es casi universal; **no valen las melodías** de los cantos de trabajo gallegos recogidos en los siglos XIX y XX, que son de su tiempo. Voces sin palabras, al compás de la tarea, sin melodías reconocibles: [RECONSTRUCCIÓN]. El grito agudo y prolongado (Silio Itálico, III 346: *ululantem*) es de la danza, no del trabajo.
+- **El duelo:** no se conoce el rito funerario castreño; no hay tumbas en los castros (`guerra-creencias-y-comercio.md` §3.4). Lo que propongo, como [RECONSTRUCCIÓN]: en la casa, el trabajo se para; llanto contenido, voces bajas y el fuego; las visitas de los parientes. **Nada de plañideras ni de lamentos cantados**, que son tradiciones mediterráneas o muy posteriores y no tienen base aquí. El rito fuera del castro, con respeto y sin mostrar el cuerpo (`CLAUDE.md`, contenido).
+- **Gatos domésticos, fuera:** de acuerdo; no conozco restos de gato doméstico en castros prerromanos del Noroeste [SIN VERIFICAR].
+

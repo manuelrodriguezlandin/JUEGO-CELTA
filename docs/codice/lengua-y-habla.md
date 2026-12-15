@@ -60,7 +60,7 @@
 - *Callaeci*, de donde viene «galaicos», fue al principio el nombre de un solo pueblo del sur (Plinio III 28). Roma lo extendió después a todo el Noroeste.
 - Muchos nombres de pueblos los conocemos a través de la administración romana, y no sabemos si coinciden con cómo se veían ellos (biblia, `pueblos-y-onomastica.md` §1).
 
-**¿Eran «celtas»?** La lengua es solo una parte de este debate, que es también arqueológico y político desde el siglo XIX. Tendrá su propia entrada.
+**¿Eran «celtas»?** La lengua es solo una parte de este debate, que es también arqueológico y político desde el siglo XIX. Lo contamos en la entrada «¿Cómo se llamaban? Castreños, galaicos, cilenos… ¿y celtas?» (`castrenos-galaicos-y-celtas.md`).
 
 ## Lo que hemos reconstruido
 

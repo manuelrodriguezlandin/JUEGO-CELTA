@@ -57,7 +57,7 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 | *Supertamarci* | P IV.111; Me | "Más allá del *Tamaris*" (Tambre), al norte | [CONSENSO] el nombre; [DEBATIDO] el lugar |
 | *Celtici Praestamarci* | P IV.111; Me | "Antes del Tambre", al sur, según Luján 2009 | [CONSENSO] |
 | *Copori* (P) / *Capori* (Pt) | P IV.111; Pt II.6 | Según Smith, Lugo era la ciudad principal de los *Capori* | [DEBATIDO]: no es seguro que sean el mismo pueblo ni que ocuparan esa zona |
-| *Cileni* / *Cilini* | P IV.111; Pt II.6 | Costa de las Rías Baixas; la relación con *Aquae Calidae* (¿Caldas de Reis?) está [SIN VERIFICAR] | [CONSENSO] el nombre |
+| *Cileni* / *Cilini* | P IV.111 (cotejado); Pt II.6 (cotejado en traducción); Itinerario de Antonino (*Aquis Celenis*) | Último pueblo del *conventus Lucensis* hacia el sur, en torno a Caldas de Reis (*Aquae Celenae*), entre el Ulla y el Lérez; ver §2.6 | [CONSENSO] el nombre y su zona en época romana; [DEBATIDO] sus límites; [RECONSTRUCCIÓN] antes de Roma |
 | *Lemavi* | P III.28 (fuera de los 16 pueblos); Pt II.6 (ciudad: *Dactonium*) | Se relaciona con la tierra de Lemos (Monforte), por el nombre | [DEBATIDO]; la relación con Lemos está [SIN VERIFICAR] en una fuente académica |
 | *Baedyes* | Pt II.6 | Sin precisar | [CONSENSO] el nombre; [SIN VERIFICAR] el lugar |
 | *Seurri* | Pt II.6 | Sin precisar | [CONSENSO] el nombre. Luján duda de su celticidad, aunque *Seurus* es nombre de persona en Aquitania y la Germania Inferior |
@@ -104,6 +104,39 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 
 - Las fuentes llaman *Celtici* a varios pueblos de la costa occidental: los *Neri*, *Praestamarci* y *Supertamarci*, más los "célticos" que Plinio pone fuera de los 16 pueblos lucenses. Estrabón los emparenta con los célticos del Anas (Guadiana) **[CONSENSO]** sobre los textos.
 - Luján (2009) clasifica los pueblos en tres grupos: los que las fuentes llaman celtas, los que no consideran celtas y los que no tienen atribución. Concluye que se acepta en general su celticidad, quizá con la excepción de los *Seurri*, y con dudas sobre los grovios **[DEBATIDO]**.
+
+### 2.6 Los *Cileni* y Castrolandín (verificación del 16-12-2026)
+
+Pregunta del director (0024 §2): «¿en Castrolandín eran cilenos?».
+
+**Resumen.** Es **probable que Castrolandín quedara en tierra de los *Cileni* en época romana** (siglos I–II d. C.), porque su lugar central, *Aquae Celenae*, se identifica con Caldas de Reis, a unos 8 km. Lo que **no sabemos** es si esa agrupación existía ya hacia el 300 a. C., ni dónde pasaba su límite con los *Capori*, que tenían Iria Flavia a unos 14 km al noroeste.
+
+| Dato | Valor | Certeza | Fuente |
+|---|---|---|---|
+| Posición de los *Cileni* en Plinio | Último pueblo del *conventus Lucensis* antes del bracarense: «… *Celtici cognomine Praestamarci, Cileni. ex insulis nominandae Corticata et Aunios.* [112] *a Cilenis conventus Bracarum Helleni, Grovi, castellum Tyde* …» | [CONSENSO] sobre el texto | Plinio, *Historia natural* IV 111–112, texto latino de The Latin Library, cotejado el 16-12 |
+| «Aguas calientes» de los *Cilini* en Ptolomeo | «*of the Cilini: Aqua calida*», 6°20′ de longitud y 44°20′ de latitud, en la lista de los *Callaici Lucenses*, justo después de los *Capori* (*Iria Flavia*, 6°25′ y 44°30′; también *Lucus Augusti*) | [CONSENSO] sobre el texto (en traducción); las coordenadas de Ptolomeo son aproximadas | Ptolomeo, *Geografía* II 6 (libro II, cap. 5 en la traducción inglesa de Stevenson, 1932, en LacusCurtius), cotejado el 16-12. El griego (*Hýdata thermá*) no lo he visto |
+| *Aquis Celenis* en el Itinerario de Antonino | Mansión de la vía XIX, entre *Turoqua* (Pontevedra) e *Iria* (Padrón) | [CONSENSO] el orden de las mansiones; las millas, [SIN VERIFICAR] (no he podido leer el texto del Itinerario) | Wikipedia en español, «Vía XIX» y «Caldas de Reyes», que citan a Sáez Taboada 2002 y Pérez Losada 2002 (no leídos) |
+| *Aquae Celenae* = Caldas de Reis | Identificación general; no he encontrado ninguna otra propuesta para la mansión de la vía XIX | [CONSENSO] | Trismegistos (lugar 27642) y Pleiades (Barrington Atlas, mapa 24 C2), vistos solo en resultados de búsqueda; Wikipedia en español. La mención de la vía XX sí se discute: González Crespán (2016, en Academia.edu, sin revisión por pares) la lleva a la desembocadura del Miño |
+| Encaje de Ptolomeo con Caldas | Sus «aguas calientes» quedan unos 10′ al sur de Iria Flavia; en la realidad, Caldas está unos 8′ al sur de Padrón | [RECONSTRUCCIÓN] (comparación propia; las coordenadas de Ptolomeo tienen errores mucho mayores en otros puntos, como poner *Lucus Augusti* entre los *Capori*) | Ptolomeo, arriba |
+| Territorio de los *Cileni* | Entre el Ulla y el Lérez | [SIN VERIFICAR] | Wikipedia en español, «Caldas de Reyes», que cita a Pérez Losada 2002 (no leído) |
+| Distancia de Castrolandín a Caldas de Reis | 8,2 km en línea recta, rumbo OSO (244°) | [RECONSTRUCCIÓN] (cálculo propio con el centro de la croa y un centro aproximado del casco de Caldas, 42,605 N 8,642 O) | `castros/castrolandin.md`, tabla de parámetros |
+| Distancia de Castrolandín a Padrón (*Iria Flavia*, de los *Capori*) | Unos 14 km, rumbo NO | [RECONSTRUCCIÓN] (cálculo propio, coordenadas aproximadas de Padrón) | Ídem |
+| Cuntis también tiene aguas termales | Manantiales de 28–60 °C a 0,8–1 km de Castrolandín | [CONSENSO] los manantiales; uso en época romana, [SIN VERIFICAR] (monedas romanas en A Burga, 1908, según el resumen de González Soutelo y Méndez Fernández 2023); sin prueba de uso prerromano | `castros/castrolandin.md` §1.2 y tabla de parámetros. No he encontrado ninguna propuesta que lleve *Aquae Celenae* a Cuntis: la mansión está en la vía XIX, y se sitúa en Caldas. Las «aguas calientes» de Ptolomeo podrían en teoría referirse a toda la zona termal; es una idea mía sin apoyo publicado, que no se usa |
+| Nombre de persona relacionado | *Cilenus* en Lomar (Braga), *Cilena* en Astorga | [CONSENSO] | CIL II 2449 y 2649 (§4.3) |
+
+**Desarrollo.**
+- **[CONSENSO]** Plinio pone a los *Cileni* como el último pueblo del *conventus Lucensis* por la costa, antes del bracarense, y nombra a continuación dos islas, *Corticata* y *Aunios*, lo que los sitúa en las Rías Baixas. Ptolomeo les atribuye unas «aguas calientes», y el Itinerario tiene una mansión *Aquis Celenis* en la vía XIX entre Pontevedra y Padrón. Todo apunta a Caldas de Reis.
+- **[RECONSTRUCCIÓN] probable** En época romana, Castrolandín (a 8 km al ENE de Caldas, en el valle del Umia, que pasa por Caldas camino de la ría de Arousa) quedaría dentro de los *Cileni*. No es seguro: no conocemos sus límites, y los *Capori* de Iria Flavia están a unos 14 km. Ninguna inscripción de Cuntis nombra a un pueblo.
+- **[DEBATIDO] La cronología, que es lo importante para el juego.** Los nombres de pueblos son de fuentes de los siglos I y II d. C. (Plinio muere en el 79; Ptolomeo escribe hacia el 150; el Itinerario es del s. III). La partida empieza hacia el 300 a. C., unos 350–400 años antes. Además, el *populus* o la *civitas* puede ser una creación o una reorganización romana sobre comunidades de castros que antes eran autónomas (§3). Hay dos posturas:
+  - el pueblo es una agrupación indígena anterior que Roma reconoció y usó para administrar;
+  - el pueblo lo fija o lo crea Roma al organizar el territorio, y antes la identidad era sobre todo la del castro.
+  Con lo que sabemos no se puede decidir para los *Cileni*.
+
+**Implicaciones para el juego** (propuesta; la decisión de cómo se usa es de diseño):
+1. En el mapa, la interfaz y el códice: «Castrolandín, en tierra de los *Cileni* (cilenos)» como **[RECONSTRUCCIÓN] probable**, con la explicación de arriba. Nunca como hecho para el 300 a. C.
+2. En boca de la gente, hacia el 300 a. C., la identidad es la del castro y la familia: «los de Castrolandín», «los del castro viejo». Que nadie diga «nosotros, los cilenos» en el año 1 (guía de habla; P42 y P45).
+3. Para las facciones futuras del mapa (0024 §2): los *Cileni* pueden ser la facción de la comarca de Caldas, marcada como reconstrucción antes de Roma y como dato documentado desde la organización augustea. Los vecinos documentados serían los *Capori* (Iria) al norte y, ya en el *conventus Bracarum*, los *Helleni* y *Grovii* al sur.
+4. Lo que queda abierto: leer a Pérez Losada 2002 y a Sáez Taboada 2002 para los límites; buscar epigrafía de Caldas y Cuntis (por ejemplo, el ara a *Edovius* del Museo de Pontevedra, cuya procedencia de Caldas está [SIN VERIFICAR]: su ficha no se ha podido abrir desde la nube).
 
 ## 3. *Civitates* y *castella*
 
@@ -395,3 +428,8 @@ Limitaciones **[CONSENSO]** sobre el método:
 - Wikipedia, solo para orientarse y siempre "cotejar": "Callaecian language", <https://en.wikipedia.org/wiki/Callaecian_language>; "Idioma celta galaico", <https://es.wikipedia.org/wiki/Idioma_celta_galaico>; "Grovii", <https://en.wikipedia.org/wiki/Grovii>.
 - Smith, W. (ed.) (1854): *Dictionary of Greek and Roman Geography*, entrada "Gallaecia" (pueblos lucenses de Ptolomeo). <https://en.wikisource.org/wiki/Page:Dictionary_of_Greek_and_Roman_Geography_Volume_I_Part_2.djvu/193>.
 - Fuentes clásicas: ver `fuentes-clasicas.md`. Epigrafía de la conquista (*Tabula Lougeiorum*, Edicto del Bierzo, Bronce de Alcántara): ver `05-conquista-romana.md`.
+- **Para §2.6 (*Cileni*, 16-12-2026):**
+  - Plinio, *Historia natural* IV 111–112, texto latino (cotejado): <https://www.thelatinlibrary.com/pliny.nh4.html>.
+  - Ptolomeo, *Geografía* II 6, traducción inglesa de E. L. Stevenson (1932), libro II, cap. 5 en su numeración (cotejado): <https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html>.
+  - Wikipedia en español, «Vía XIX» y «Caldas de Reyes» (solo para orientarse; citan a Sáez Taboada 2002, Pérez Losada 2002, González Soutelo 2005 y González Crespán 2016, que no he leído).
+  - Trismegistos, lugar 27642, y Pleiades, lugar 236333 (Barrington Atlas 24 C2): vistos solo en resultados de búsqueda; pleiades.stoa.org está bloqueado desde la nube.

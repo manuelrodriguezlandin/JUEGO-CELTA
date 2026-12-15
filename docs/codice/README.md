@@ -44,6 +44,7 @@ Un archivo por tema, con este orden:
 | Entrada | Tema | Estado |
 |---|---|---|
 | [`lengua-y-habla.md`](lengua-y-habla.md) | La lengua de los galaicos, por qué en el juego hablan castellano (licencia creativa, decisión 0020 §5) y la música (0020 §4) | v0, revisada por Iria (16-12-2026) |
+| [`castrenos-galaicos-y-celtas.md`](castrenos-galaicos-y-celtas.md) | Cómo llamamos a la gente del juego (castreños, galaicos y los pueblos, decisión 0024 §2), el debate «celta» y si Castrolandín era de los *Cileni* | v0, pendiente de revisión de Iria en otra instancia |
 
 ## Entradas previstas
 
@@ -63,5 +64,4 @@ Ya están prometidas en las decisiones y en la biblia. El orden es orientativo.
 - **El castro:**
   - la planta excavada de Castrolandín como «lo que se sabe que se construyó» (0014);
   - la imagen del castro hacia el 50 a. C.
-- **¿Eran celtas?** El debate arqueológico e historiográfico (`04-hierro-castreno/guerra-creencias-y-comercio.md` §4).
 - **Las fuentes antiguas:** quién escribe sobre el Noroeste y desde dónde (`fuentes-clasicas.md`).
