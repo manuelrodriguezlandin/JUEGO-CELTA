@@ -5,9 +5,15 @@ _Lo primero que lee cada sesión. Breve y al día._
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
 **Última actualización:** 2026-12-15
 **Oficina del estudio:** https://claude.ai/artifact/GL58YPvQMNtQoYb8RMhz71 (página privada del director; cada sesión se republica en este mismo enlace, ver `estudio.md` § La oficina)
+**Continuación automática:** la tarea programada «Estudio: continuar Lethes» escribe a la sesión de Breogán (`claude/vigilant-euler-9wrezh`) cada 2 h, a las 00:05, 02:05… hora de Madrid, y retoma el trabajo cuando se renueva el uso ([0021](decisiones/0021-linea-directa-creditos-y-continuacion.md)).
 
 ## Resumen de la última sesión (14-12 y 15-12)
 
+- **15-12 (noche) · Cómo trabaja el estudio desde ahora** ([0021](decisiones/0021-linea-directa-creditos-y-continuacion.md)):
+  - **Línea directa:** el director puede hablar con cada departamento («Iria: …»). Cada uno tiene memoria propia en `.claude/agent-memory/`.
+  - **Decisiones de detalle:** las toman los departamentos entre ellos, con todo el contexto; si no hay acuerdo, decide Breogán. Quedan como provisionales.
+  - **Créditos:** esfuerzo medio por defecto en cada departamento y ajustado a cada tarea (tabla en `estudio.md`); como mucho 2 departamentos a la vez.
+  - **Continuación automática:** tarea programada nueva, cada 2 h, que retoma el trabajo al renovarse el uso.
 - **15-12 (noche) · La rama de la tarea programada (`claude/nifty-shannon-wtlgv3`) ya está en main:**
   - **Reglas de pareja (0018 §1–3) en la demografía:**
     - nunca tíos con sobrinos ni parientes políticos;

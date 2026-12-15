@@ -49,10 +49,14 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Bucle de juego:** lo que el jugador hace una y otra vez (mirar, decidir, ver la consecuencia, volver a decidir). Sin él, la simulación es «un acuario que se mira».
 - **Cola de órdenes:** lista de lo que el jugador pide al mundo (por ejemplo, proponer en la asamblea sembrar más mijo), que el núcleo atiende en orden y de forma reproducible.
 - **Departamento / subagente:** cada miembro del estudio (Antía, Xoán, Uxía, Roi e Iria) es un asistente de IA con su ficha en `.claude/agents/`, que Breogán convoca para una tarea concreta.
+- **Línea directa:** forma de que el director hable con un departamento concreto escribiendo su nombre en el chat («Iria: …»); Breogán le pasa el mensaje literal y devuelve la respuesta sin filtrar.
 - **LUFS:** unidad de volumen percibido del sonido; sirve para que todos los sonidos del juego suenen a un nivel parecido.
+- **Memoria del agente:** archivo `MEMORY.md` de cada departamento en `.claude/agent-memory/`, que se carga solo al convocarlo; ahí recuerda lo que el director le dijo y lo que aprendió en otras sesiones.
+- **Nivel de esfuerzo:** cuánto «piensa» un agente de IA antes de responder (bajo, medio, alto…). Más esfuerzo da más calidad en lo difícil, pero gasta más créditos; por eso se ajusta a cada tarea.
 - **Oficina:** página en pixel art con el estado de cada departamento, el tablón y las preguntas para el director (`oficina/`).
 - **Productor:** Breogán, el papel de la sesión principal: reparte el trabajo, modera, integra y es el único que habla con el director.
 - **Tablón:** `docs/tablon.md`, donde los departamentos publican lo que hacen, lo que ven bien y mal, y lo que piden a los demás.
+- **Tarea programada:** orden que se lanza sola a una hora fija. La del estudio («Estudio: continuar Lethes») retoma el trabajo cada 2 horas, también cuando se renueva el uso.
 - **Veto histórico:** derecho de Iria a frenar cualquier cosa con un anacronismo hasta que se corrija o el director la apruebe como licencia creativa.
 
 ## Términos históricos y arqueológicos
