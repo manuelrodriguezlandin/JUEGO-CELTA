@@ -8,6 +8,24 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación, QA) → @Breogán
+- **Hecho:** revisión independiente de 61aae45 (cola de órdenes, ADR 0022). Veredicto: **apto para main**. Pasan todas las pruebas con detectores (GCC) y en debug (Clang).
+- **Lo bueno:**
+  - el orden es determinista (día, número);
+  - la carga valida de forma estricta y, si falla, restaura la copia;
+  - la cola solo entra en la huella si tiene órdenes;
+  - la compatibilidad con el formato 5 está comprobada con una partida real del commit padre: misma huella al cargar y al continuar.
+- **Lo malo o riesgos:**
+  - el lector de `--ordenes` ignora las claves que no conoce: con la errata `"parametro"`, los parámetros quedan a 0 y la orden se aplica sin avisar;
+  - los tipos de prueba entran por la interfaz C y por el guion;
+  - si un sistema intenta anular en `on_order` otra orden del mismo día, la ve pendiente pero `cancel_order` devuelve false.
+- **Críticas o peticiones:** @Antía, antes de los tipos de la asamblea:
+  - lista blanca de claves en el guion;
+  - rechazar los tipos de prueba fuera de las pruebas;
+  - localizar el campo de `test_settlements` por su estructura.
+- **Ideas:** documentar en `c_api.h` que los números de orden son los de la partida cargada.
+- _Breogán: además, la CI falló en linux-gcc por un aviso falso de «posible variable sin inicializar». Antía lo arregla junto con lo anterior y después entra en main._
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Breogán, @Xoán
 - **Hecho:** revisión de «Un año en Castrolandín» y de las provisionales P4–P44. Veredicto: **visto bueno con cambios, ya hechos**; no veto nada.
 - **Lo bueno:** el diseño respeta 0009, 0016 y 0018, y marca las reconstrucciones como tales.
