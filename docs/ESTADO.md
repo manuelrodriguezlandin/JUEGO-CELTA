@@ -155,7 +155,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 - **Del director:**
   - opcional: una cuenta de Freesound, si quiere que bajemos sonidos de allí (0020 §3); la clave se pide con el formulario seguro del entorno;
   - visto bueno a `diseno/personas.md` (H1.1);
-  - las preguntas de primera persona (`pendientes.md` 10–12) y el final de su frase sobre construir en primera persona («pero eso…», 0024 §1); mientras, rige la ★;
+  - dos frases sin terminar: «… tu familia te ayudará pero eso…» (0024 §1) y «Luego también.» (0025); mientras, se aplica lo decidido;
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
 - **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12), y también Freesound, xeno-canto, Sonniss, Fab y la web de Epic (0020 §3).
