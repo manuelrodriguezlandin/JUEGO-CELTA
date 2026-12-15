@@ -3,28 +3,46 @@
 _Lo primero que lee cada sesión. Breve y al día._
 
 **Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
-**Última actualización:** 2026-12-14
+**Última actualización:** 2026-12-15
 
-## Resumen de la última sesión (12-12 y 14-12)
+## Resumen de la última sesión (14-12 y 15-12)
 
-- **14-12 · Respuestas del director sobre residencia, casa, herencia y viudez** (ADR 0012): residencia 60/40 hacia la familia del hombre (aplicado: `residencia_con_la_mujer` = 0,4); empezar con los padres y casa propia después; cabeza de casa, el hombre mayor y luego su viuda; herencia variable por familia salvo costumbre del castro; la viuda conserva la casa y lo bien visto es que se vaya a la del nuevo marido; personas con memoria de lo vivido y de lo que pasa entre otros. Huérfanos, pendiente de confirmar.
-- **14-12 · Petición del director:** ver simulación con gráficos mucho mejores que la maqueta de three.js, y un castro fiel a los planos de excavación y al relieve real; después, autonomía total para montar un estudio con varios agentes hacia un producto profesional.
-- **14-12 · Renders con Blender y datos del IGN** (ADR 0013, `tools/render/`): relieve MDT05/MDT25 y ortofoto PNOA (hosts del IGN ya permitidos), planta de Castrolandín digitalizada de la ortofoto y cotejada con la fig. 25 de Parcero-Oubiña et al. 2009 (croa de 93 × 55 m, 0,41 ha), escena en Cycles con piedra hilada a hilada, paja por haces, robledal con avellano y aliso y fresno en los fondos de valle. Cuatro vistas y una hoja de comparación en `docs/capturas/render/`. La revisión histórica corrigió etiquetas y tres fallos de la escena (atrio, parapeto oeste, abedul). La maqueta de three.js queda archivada.
-- **14-12 · Crónica en vídeo** (`tools/render/cronica.py`): 50 años de la partida de la fundación (semilla 42) sobre el render, con cada nacimiento, pareja, muerte y mudanza de Castrolandín con nombres y edades, la población de los dos castros y su gráfica. Es la salida real del núcleo; el render es fijo.
-- **14-12 (tarde, tareas programadas) · Vuelo en órbita** (`docs/capturas/render/vuelo-castrolandin.mp4`, 14 s): 240 fotogramas de Cycles alrededor del castro, del oeste-suroeste al foso del este, con rótulo y nota de qué es dato. De paso se arreglaron dos defectos que solo se veían en movimiento: el borde cuadrado de la hierba y el foso que acababa en corte recto. EEVEE por software, probado y descartado (más lento que Cycles con esta escena).
-- **14-12 (noche) · Personas, vacas y ovejas nuevas en el render** (`tools/render/creatures.py`, comparación en `docs/capturas/render/figuras-antes-ahora.jpg`): cuerpos con hombros, pelo largo, sayo oscuro abierto por delante en los hombres y vestidos de color en las mujeres (Estrabón III 3, 7), tres posturas, niños y ancianos; vacas de 1,08 m a la cruz con cuernos y papada; ovejas de 0,50 m, mochas las hembras. 28 personas (el grupo fundador) por el suelo pisado de la croa. Siguen siendo figuras sencillas para vistas de conjunto.
-- **14-12 · Nombres:** ya no nacen homónimos de edad parecida en el mismo castro (la crónica en vídeo, regenerada). Pregunta «Homónimos» en pendientes.
-- **14-12 · Tiempos y rendimientos del trabajo** (`historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md`), con dos revisiones aplicadas (24 y 18 hallazgos): no hay medidas del Hierro del noroeste; por analogía, moler a mano lleva de 1,5 a 3 h al día por casa de 5 y una hectárea de cereal de invierno, 25–45 jornadas con bueyes o 40–90 a mano. Parámetros de equilibrio para H1.5 y siete preguntas en «Para rondas siguientes» (E3–E9 en `preguntas.html`). Ya se pueden llevar a `data/` el arado, la siega y los valores de equilibrio que no dependen de las preguntas; lo que depende de ellas espera.
-- **14-12 · Estudio:** agentes nuevos en `.claude/agents/` (arte técnico, programador del núcleo, diseñador de sistemas, QA) y reglas de trabajo en `docs/estudio.md`. Ronda 7 (producción y gráficos) en `decisiones/pendientes.md` y todas las preguntas abiertas en `docs/informes/preguntas.html` (hoy 33).
-- **El tiempo de cada año y las cosechas** (`historia/04-hierro-castreno/tiempo-anual-y-cosechas.md`), revisado y corregido: análogos de la Galicia moderna (rogativas de Santiago, diezmos), sensibilidad de cada cultivo y un generador de años normales y lluviosos con siete sucesos. Calibrado con 2 millones de años simulados: 1 año de escasez de cada 6 y 1 mala cosecha grave de cada 16. Cinco preguntas en «Para rondas siguientes» de `decisiones/pendientes.md`.
-- **Ganado** (`historia/04-hierro-castreno/ganado-rebanos-y-manejo.md`), revisado y corregido: Cantodorxo leído entero, reproducción con Varrón y Columela, rebaño por casa y modelo de crecimiento de cada especie (sin sacrificios, vacas +3 % al año, ovejas +6 %, cabras +20 % y cerdos mucho más). La revisión quitó tres conclusiones sin base (edad fija de sacrificio de los cerdos, menos ovejas en el interior, caballo pequeño como hecho). Cinco preguntas en «Para rondas siguientes».
-- **Datos del ganado** (`data/ganado_ciclo.json`, cargador `load_life_history`): gestación, primer parto, partos al año, crías, fin de la cría y, donde hay fuente, destete, edad máxima y mortalidad de las cinco especies de granja, con rango, certeza y fuente; lo que no tiene fuente queda vacío. En `ganado.json`, el perro y la carne de caballo.
-- **Página del ganado** (`docs/informes/ganado.html`, `tools/informe_ganado.py`): cuánto crecería cada rebaño sin sacrificios, con los valores propuestos y con los extremos del rango; para cerdas y yeguas, sin mortalidad con fuente, las pérdidas que aguantan sin menguar.
-- **Parentesco y parejas** (`historia/04-hierro-castreno/parentesco-y-parejas.md`), revisado y corregido: el ADN antiguo da en torno a un 3 % de hijos de primos o parientes más cercanos (sin verificar); la exogamia entre castros no aparece en la epigrafía; endogamia y distancias de boda en la Galicia del s. XVIII. Medido con la simulación: el tamaño del grupo de candidatos pesa mucho, pero los castros vecinos no bastan sin desfavorecer a los primos. Tres preguntas en «Para rondas siguientes» (parientes de sangre, parientes políticos, diferencia de edad).
-- **Cooperación y conflicto** (`historia/04-hierro-castreno/cooperacion-y-conflicto.md`), revisado y corregido: no hay datos directos sobre quién mandaba ni cómo se resolvían las disputas; modelo segmentario de Sastre frente a la «sociedad de casas», ayuda mutua por analogía con las aldeas de los ss. XIX–XX y cálculo propio del parapeto final de Castrolandín (de 2500 a 12 000 jornadas). Cinco preguntas en «Para rondas siguientes».
-- **Informe de la fundación:** añade los nacidos según el parentesco de sus padres (5,6 % de padres primos hermanos a 50 años), la cifra que se compara con el ADN antiguo.
-- **Residencia, cabeza de casa y herencia** (`historia/04-hierro-castreno/residencia-y-herencia.md`), revisado y corregido: sin datos del Hierro; en la Galicia occidental del s. XVIII, tres de cada cinco parejas empezaban con unos padres, casi a partes iguales con los de él y los de ella, y la viuda solía seguir al frente de la casa; la casa troncal del interior es de los ss. XVI–XIX. Cinco preguntas en «Para rondas siguientes».
-- Antes (11-12, noche): caza y pesca (ronda 6), ficha de Alto do Castro, datos y página de yacimientos (`docs/informes/yacimientos.html`), parentesco (`kinship.hpp`, corregido un fallo de parejas abuelo–nieta) y 46 nombres comprobados.
+- **15-12 · El director respondió las 33 preguntas** (rondas 5, 6 y 7, nombres, roca, trabajo diario, parejas, cooperación y huérfanos) → [0014](decisiones/0014-ronda-7-produccion-graficos-y-ampliacion-de-la-vision.md) a [0018](decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md). La página `docs/informes/preguntas.html` enseña cómo se ha entendido cada respuesta; cuatro puntos interpretados, en verde, para que los confirme. Lo principal:
+  - **Visión ampliada** (`vision.md`, «Ampliaciones del director»):
+    - gráficos al nivel de *Kingdom Come: Deliverance*;
+    - un mundo vivo en el que todo es interactivo y nada está por estar;
+    - más adelante, personaje propio en primera o tercera persona, además del gestor;
+    - mecánicas y gráficos a la vez;
+    - el gestor influye en las situaciones, no decreta.
+  - **PC del director:** potente; el juego puede ser muy exigente. Sus cifras las mido yo en ese PC.
+  - **Castrolandín** empieza con el relieve real, crece siguiendo la planta excavada y admite construcción libre.
+  - **Trabajo:** en horas; tareas combinables con coste según experiencia, materiales y estado; fuerza persona a persona, con la media algo menor en las mujeres.
+  - **Crisis:**
+    - malas cosechas del tiempo de cada año, más años terribles raros;
+    - hambre según lo que come cada persona;
+    - epidemias por causas reales y contagio realista (investigación nueva);
+    - violencia del sistema de conflictos.
+  - **Caza:**
+    - todos los métodos;
+    - fauna por zonas con ciclo de vida;
+    - **maestría en diez niveles con ventajas a elegir** (el estudio propone el mapa);
+    - caza según el rastreo, con conflictos por territorio y chozos;
+    - las hembras preñadas no se cazan salvo necesidad extrema.
+  - **Relaciones:**
+    - nada de parejas entre parientes hasta primos hermanos (estos, solo como último recurso) ni entre parientes políticos;
+    - límite blando de edad;
+    - asamblea con autoridad desigual entre casas;
+    - ayuda mutua con turnos de pastoreo;
+    - huérfanos por árbol de decisión.
+- **15-12 · IGME permitido** en el entorno de la nube (`info.igme.es`, `mapas.igme.es`), como pidió el director.
+- **14-12 · Gráficos fuera de Unreal** (ADR 0013, `tools/render/`):
+  - renders en Cycles con el relieve y la ortofoto del IGN;
+  - planta de Castrolandín digitalizada y cotejada con la excavación;
+  - crónica en vídeo de 50 años y vuelo en órbita;
+  - personas, vacas y ovejas nuevas: 28 personas por la croa.
+  - Todo en `docs/capturas/render/`.
+- **14-12 · Investigación:** tiempos y rendimientos del trabajo (dos revisiones), tiempo de cada año, ganado, parentesco, cooperación y conflicto, residencia y herencia (ADR 0012). Detalle en `diario.md`.
+- **14-12 · Estudio:** agentes en `.claude/agents/` (arte técnico, programador del núcleo, diseñador de sistemas, QA, revisor e investigador histórico) y reglas de trabajo en `docs/estudio.md`.
 
 ## Qué existe ya (resumen; detalle en `diario.md`)
 
@@ -38,24 +56,35 @@ _Lo primero que lee cada sesión. Breve y al día._
 
 ## Siguientes objetivos (en orden)
 
-0. **Calidad visual (petición del director, 14-12), en marcha:** hechos los renders con datos reales, la crónica en vídeo, el vuelo en órbita y las personas, vacas y ovejas nuevas. Siguiente: cabras y cerdos, gente haciendo tareas (moler, hilar, acarrear), piedra según la roca real (hoja MAGNA 152), nube LiDAR del CNIG para medir el parapeto y el foso (la de 2024 tiene 5 puntos por m², pero la descarga solo se puede hacer a mano: `tareas-pc.md` §5). Los gráficos del juego siguen dependiendo de Unreal en el PC (H0.6, ronda 7).
-0 bis. ~~Nombres repetidos en el mismo castro~~ (hecho el 14-12):
-   - `NamingSystem` evita ahora, de forma blanda, el nombre de un vivo del mismo sexo y castro nacido a menos de 15 años. En la semilla 42, las parejas de homónimos de edad parecida bajan de 16 a 4.
-   - El resto depende de la lista: con 46 nombres verificados, los repetidos entre generaciones son inevitables.
-   - Queda la pregunta de diseño «Homónimos» en pendientes.md (nombre del padre, como en la epigrafía).
-1. **Caza, pesca y poblaciones de fauna:** cuando el director responda la ronda 6, diseño de trabajo, alimentación y animales (H1.5) y datos de fauna (H1.2).
-2. **Datos (H1.2):** oficios con niveles de maestría en `data/`, en cuanto el director apruebe `diseno/personas.md` (los niveles son diseño).
-3. **Informe:** medir las crisis por año-castro (no sumando partidas) cuando existan (dependen de la ronda 5).
-4. **Mientras tanto (sin depender del director):** investigación de apoyo para las rondas siguientes (hecho: tiempos de trabajo por sexo y edad para H1.5, con su segunda revisión; quizá Nión-Álvarez 2023 sobre la casa del Hierro final) y herramientas o pruebas del núcleo.
+0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:
+   - la roca real del cerro (hoja MAGNA 152 del IGME, ya accesible) en la piedra de los renders;
+   - investigación de personas realistas del Noroeste (0014 §4);
+   - cabras y cerdos, y gente haciendo tareas (moler, hilar, acarrear);
+   - preparar el paso a Unreal en `tareas-pc.md`: licencias de Megascans, Poly Haven y MetaHuman, cadena de importación y porción vertical.
+   - La nube LiDAR del CNIG solo se puede descargar a mano (`tareas-pc.md` §5).
+1. **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1), en curso:** demografía, datos y prueba de oro; medir antes y después.
+2. **Mapa de habilidades (0017 §3):** propuesta en `docs/diseno/` con:
+   - los diez niveles y su curva de experiencia;
+   - las ventajas a elegir, empezando por la caza;
+   - quién elige las de las personas que no lleva el jugador.
+   - Se le enseña al director para que lo compruebe.
+3. **Trabajo diario a `data/` (0015):** esquema de tareas, cargador, validador y pruebas con las cifras revisadas. Después, el diseño de trabajo y alimentación (H1.5), con el coste de combinar tareas.
+4. **Investigación:** epidemias con causas y contagio reales (0016 §4) y personas realistas (0014 §4).
+5. **Diseño de relaciones y comunidad (H1.6):**
+   - asamblea con autoridad desigual entre casas;
+   - obras comunes, ayuda mutua y turnos de pastoreo;
+   - escala de disputas y banquetes;
+   - árbol de decisión de los huérfanos;
+   - el gestor que influye (0018).
+6. **Siguiente ronda de preguntas:** con el mapa de habilidades, plantear el tiempo de cada año (cinco preguntas) y el ganado (cinco), sin agobiar al director.
 
 ## Bloqueos
 
 - **Del director:**
-  - rondas 5, 6 y 7 y las de relaciones (`decisiones/pendientes.md`; todas juntas en `docs/informes/preguntas.html`);
   - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
-  - especificaciones del PC (H0.6, `tareas-pc.md` §1).
-- **Red de la nube:** varias revistas y repositorios académicos están bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Hay que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4).
-  - **IGME** (`info.igme.es` y `mapas.igme.es`, hoja geológica MAGNA 152): sin acceso no se puede comprobar la roca del cerro, y la piedra de los renders sigue siendo granito provisional. Se pidió permitirlos el 14-12 de madrugada, pero la petición quedó interrumpida; se vuelve a plantear al director en el mensaje, sin repetir la petición sola.
+  - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
+- **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
+- **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12).
 
 ---
 
@@ -98,6 +127,8 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 
 ### Fases siguientes (orden a confirmar con el director)
 
+Listón gráfico de todas las fases: *Kingdom Come: Deliverance* (0014). Construcción libre desde la Fase 2, con la planta excavada como patrón de lo que levanta la comunidad sola.
+
 | Fase | Objetivo | Criterio orientativo |
 |---|---|---|
 | 2 · Construcción y herramientas | Construcción bloque a bloque con piedra irregular; herramientas cuya calidad depende de quién las hace | Reproducir en el juego una casa y un tramo de muralla de un yacimiento de referencia con sus medidas y materiales |
@@ -108,3 +139,4 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | 7 · Eras, transiciones y Roma | Transiciones graduales y director de eventos histórico | Los sucesos romanos se activan en ventanas coherentes y se puede sobrevivir con estrategias realistas |
 | 8 · Dificultad, velocidad y época de inicio | Elección de época, dificultad y velocidad del tiempo | Cada época de inicio jugable 50 años sin anacronismos detectados por el revisor |
 | 9 · Pulido | Sonido, interfaz, rendimiento, localización | Objetivos de rendimiento cumplidos en el PC de referencia |
+| 10 · Personaje propio (0014) | Crear un personaje y jugar con él en primera o en tercera persona, además de la vista de gestor | El personaje creado vive con las mismas reglas que el resto; cambio de cámara y de modo sin cortes ni pausa |

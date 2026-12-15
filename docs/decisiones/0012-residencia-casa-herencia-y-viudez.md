@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-14
 - **Tipo:** diseño (respuestas del director a las cinco preguntas de `docs/historia/04-hierro-castreno/residencia-y-herencia.md`) y un dato aplicado
-- **Estado:** aceptada (la parte de los huérfanos, provisional hasta que el director la confirme)
+- **Estado:** aceptada (la regla provisional de los huérfanos la sustituye [0018](0018-relaciones-parejas-cooperacion-y-huerfanos.md) §9)
 
 ## Contexto
 

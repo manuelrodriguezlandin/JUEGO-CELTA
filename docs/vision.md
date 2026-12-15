@@ -16,6 +16,20 @@
 - **Historia:** máxima precisión en sociedad, cultura, tecnología y entorno. La expansión y la política de cada partida pueden divergir, pero los sucesos y batallas históricas, sobre todo las romanas, ocurren cuando la partida llega a un punto coherente con el año y la situación. Roma intenta tomar Galicia de forma realista, y se le puede plantar cara y sobrevivir.
 - **Gráficos:** lo más realistas posible; como mínimo al nivel de Total War: Attila, aspirando a referencias recientes como Manor Lords.
 
+## Ampliaciones del director (después de la visión inicial)
+
+La copia literal de arriba no se toca. Lo que el director ha ampliado después va aquí, con su decisión.
+
+- **Gráficos** ([0014](decisiones/0014-ronda-7-produccion-graficos-y-ampliacion-de-la-vision.md), 15-12-2026):
+  - el listón sube a *Kingdom Come: Deliverance*: limpio, muy realista y con muchos detalles funcionales;
+  - el juego puede ser muy exigente con la tarjeta gráfica y el procesador.
+- **Un mundo en el que nada está por estar** (0014): todo tiene vida, se puede interactuar con todo y cada objeto tiene una función.
+- **Personaje propio** (0014, más adelante):
+  - crear tu personaje y jugar con él en primera o en tercera persona;
+  - y, además, la vista de gestor, como en *Total War* o *Age of Empires* pero más realista.
+- **Mecánicas y gráficos a la vez** (0014): las dos cosas muy elaboradas, sin sacrificar ninguna.
+- **El gestor influye, no decreta** ([0018](decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md) §10): el juego le presenta las situaciones de la comunidad y él puede influir en lo que ocurre.
+
 ## Principios que se derivan de la visión (para orientar el trabajo)
 
 Estos principios no añaden nada a la visión; son la forma en que el estudio la aplica. Los pilares definitivos los fija el director (ver `docs/decisiones/pendientes.md`).
