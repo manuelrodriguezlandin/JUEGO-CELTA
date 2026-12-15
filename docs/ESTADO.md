@@ -94,14 +94,14 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 
 | # | Quién (esfuerzo) | Qué | Hecho cuando… |
 |---|---|---|---|
-| 1 | Roi · Iria | ✅ Diseño de «Un año en Castrolandín», preguntas clasificadas, guía de habla y códice v0 (en la rama). **En curso:** revisión independiente de Iria | Iria da su visto bueno y todo pasa a main |
+| 1 | Roi · Iria | ✅ Diseño de «Un año en Castrolandín», preguntas clasificadas, guía de habla y códice v0. Iria dio el visto bueno con cambios (16-12) y está en main | — |
 | 2 | Antía (alto) | **En curso:** cola de órdenes en el núcleo (rama `claude/un-ano-en-castrolandin`) | Pruebas de determinismo, guardar → cargar → continuar y robustez; CI verde; en main |
-| 3 | Xoán (bajo) | **En curso:** rótulo de la crónica vetada y vídeo rehecho | Iria levanta el veto |
+| 3 | Xoán (bajo) | ✅ Crónica rehecha con rótulo fijo; Iria levantó el veto el 16-12 | — |
 | 4 | Uxía (medio) | **Sonidos ambientales, prioridad del director:**<br>• catálogo completo y realista (lluvia, viento, río, rocas que caen, la gente trabajando y hablando, animales, fuego), por estación, hora, tiempo y lugar, con sonidos candidatos y su licencia leída en Freesound, xeno-canto y Sonniss;<br>• un paisaje sonoro de muestra de Castrolandín;<br>• `docs/diseno/sonido.md`, con la música en dos capas (0023 §2) | Documento, lista de licencias y audio de muestra en `docs/` |
 | 5 | Xoán (alto) · Iria (medio) | **Biblia visual del mundo vivo** (0023 §3):<br>• fauna y flora autóctonas de la época en el entorno de Castrolandín;<br>• 8–12 tipos de personas con su indumentaria, peinados y adornos;<br>• herramientas, enseres y decoración de la casa y la croa;<br>• referencias de calidad (*Kingdom Come: Deliverance II*, *Total War*) y referencias arqueológicas. Iria pone la base histórica | `docs/arte/biblia-visual.md` con fuentes y certeza; primeros bocetos o renders de personas vestidas |
 | 6 | Antía (alto) | **Agenda por franjas** con el catálogo de Roi en `data/` (cargador, validador y pruebas) | Cada persona tiene actividad y lugar en cada franja; CI verde |
 | 7 | Antía (alto) · Roi (medio) | **Prototipo en texto v0** de «Un año en Castrolandín»: completo, fluido y disfrutable (0023 §4) | Se juega un año completo desde la línea de comandos; misma semilla y mismas órdenes ⇒ mismo resultado; demo con pasos para el director |
-| 8 | Roi (alto) | **Primera persona** (0023 §4):<br>• diseño en `docs/diseno/primera-persona.md`: qué hace el jugador con su persona, cámara, controles, cómo convive con la simulación y con el organizador;<br>• en el prototipo en texto, llevar a una persona concreta | Documento con preguntas de rumbo (si las hay) para el director |
+| 8 | Roi (alto) | **En curso:** contrato de las propuestas con la cola de órdenes y peticiones de Iria; después, **primera persona** (0023 §4):<br>• diseño en `docs/diseno/primera-persona.md`: qué hace el jugador con su persona, cámara, controles, cómo convive con la simulación y con el organizador;<br>• en el prototipo en texto, llevar a una persona concreta | Documento con preguntas de rumbo (si las hay) para el director |
 | 9 | Roi (alto) · Xoán (bajo) | Mapa de habilidades (objetivo 3); boceto de pantalla | Propuesta en `docs/diseno/` |
 | 10 | Antía (medio) | Rendimiento: prueba en la CI y fuera el coste al cuadrado de la demografía y los nombres | 15 000 personas en mucho menos de 42 s |
 | 11 | Breogán | **Informe de las 8:00** (16-12): lo hecho, cómo probarlo, propuestas para completar la visión y como mucho 5 preguntas de rumbo. Oficina y acta al día | Mensaje en el chat y oficina publicada antes de las 8:00 |
@@ -119,7 +119,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
    - cabras y cerdos, y gente haciendo tareas (moler, hilar, acarrear);
    - preparar el paso a Unreal en `tareas-pc.md`: licencias de Megascans, Poly Haven y MetaHuman, cadena de importación y porción vertical.
    - La nube LiDAR del CNIG solo se puede descargar a mano (`tareas-pc.md` §5).
-   - **Veto de Iria (15-12), lo primero:** rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)» en la crónica (`tools/render/cronica.py`: los rótulos del año y de la portada, hoy en torno a las líneas 316 y 386, tras el cambio de los homónimos) y vídeo rehecho. Después, vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
+   - ✅ Veto de Iria a la crónica, resuelto el 16-12 (rótulo fijo «Imagen: el castro hacia el 50 a. C. (reconstrucción)»). Siguiente: vistas fijas con el parapeto de tierra dominante, croa de tierra pisada, brezal y piedra de varios tamaños (Xoán, con referencias de Iria).
 1. ✅ **Reglas de pareja (0018 §1–3) y nombres reconstruidos (0015 §1):** en main desde el 15-12, con las cifras en 0018.
    - Antía, a continuación: una prueba de rendimiento en la CI. El coste crece al cuadrado con la población (`demography.cpp`, búsqueda de pareja; `naming.cpp`): 15 000 personas tardan 42 s. `fundacion.html` ya está corregido.
 2. **«Un año en Castrolandín» (0020 §1),** en la rama `claude/un-ano-en-castrolandin`; se enseña al director antes de integrarlo. Son unas 4–6 sesiones.
