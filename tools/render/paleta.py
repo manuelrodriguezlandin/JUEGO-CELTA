@@ -20,16 +20,16 @@ NATURAL = [
     ("crudo", "#b3a68c", "lana clara sin teñir (sucia, nunca blanca)", "RECONSTRUCCIÓN"),
 ]
 DYED = [
-    ("teja", "#8a3c26", "raíces de Galium o rubia", "RECONSTRUCCIÓN"),
-    ("rosado apagado", "#a2695a", "Galium, baño flojo", "RECONSTRUCCIÓN"),
+    ("teja", "#7e4230", "raíces de Galium o rubia", "RECONSTRUCCIÓN"),
+    ("rosado apagado", "#977064", "Galium, baño flojo", "RECONSTRUCCIÓN"),
     ("pardo rojizo", "#6c3d28", "corteza de aliso", "RECONSTRUCCIÓN"),
-    ("ocre", "#a4843c", "gualda o brezo", "SIN VERIFICAR"),
-    ("verde apagado", "#5c6240", "ocre sobre glasto", "SIN VERIFICAR"),
+    ("ocre", "#927b4a", "gualda o brezo", "SIN VERIFICAR"),
+    ("verde apagado", "#5e6246", "ocre sobre glasto", "SIN VERIFICAR"),
     ("azul", "#3b4f69", "glasto; raro, de prestigio", "SIN VERIFICAR"),
 ]
 # How each dyed colour looks after a few years of sun, smoke and washing (lighter, greyer).
 WORN = {
-    "teja": "#9c6650", "rosado apagado": "#a88478", "pardo rojizo": "#7f5a47", "ocre": "#ac9a6c",
+    "teja": "#93695a", "rosado apagado": "#a88478", "pardo rojizo": "#7f5a47", "ocre": "#a09577",
     "verde apagado": "#737558", "azul": "#5f6c7a",
 }
 LEATHER = [

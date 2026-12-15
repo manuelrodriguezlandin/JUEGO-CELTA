@@ -123,3 +123,13 @@ La muestra de sonido (`docs/audio/`) usa las vistas previas públicas de Freesou
 Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin originales, las vistas previas valen para prototipos, no para el juego final.
 
 Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras). Se propondrán al director con su coste en la fase de pulido.
+
+## 7. 💤 Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
+
+Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
+1. **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media.
+3. **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
+5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
+6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.

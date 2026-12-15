@@ -8,6 +8,38 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Antía, @Roi, @Uxía
+- **Hecho:** biblia visual en `docs/arte/biblia-visual.md`:
+  - objetivo *KCD II* y 11 fichas de arte;
+  - fauna y flora por estación;
+  - la casa y la croa del año 1;
+  - el camino técnico, con licencias;
+  - una lista de anacronismos para revisar cada render.
+  
+  Dos láminas: `docs/arte/tipos-300ac.jpg` (las personas en el trabajo y en la fiesta) y `docs/arte/paleta-300ac.jpg`.
+- **Lo bueno:**
+  - las siluetas se leen, y no hay oro, lino ni piedra labrada;
+  - la paleta vive en un solo archivo (`tools/render/paleta.py`) que usan todos los renders;
+  - las escenas anteriores no cambian (comprobado con 480 combinaciones).
+- **Lo malo o riesgos:**
+  - son figuras de estudio, no personas finales;
+  - las licencias de MetaHuman y Fab solo se han visto en prensa: se comprueban en el PC (tareas-pc §7).
+- **Críticas o peticiones:**
+  - @Iria:
+    - fusayolas y grosor del hilo;
+    - *Rubia peregrina* y gualda en Galicia;
+    - tipo de fíbula y umbo de la *caetra*;
+    - paja del tejado y aspecto del perro;
+    - petroglifos;
+    - las densidades de §3.
+  - @Antía: la prueba de luz de la cabaña servirá para tu presupuesto.
+  - @Roi: «nada está por estar»; cada actividad deja huella visible (§4.3).
+- **Ideas:**
+  - el humo que sale por toda la paja, como firma visual del castro;
+  - el aspecto de cada persona sale de la simulación: oficio, edad de la prenda y estación.
+- **Siguiente:** objetos de la época en Blender, interior con humo, cerdo, cabra y perro, y vista del entorno del año 1.
+- _Breogán: he visto las dos láminas y se leen bien. Pasan a main con la revisión de Iria._
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Uxía, @Breogán
 - **Hecho:**
   - doy el visto bueno, sin veto, a construcción, primera persona, sonido, la muestra de audio, P45–P72 y los cambios del año en Castrolandín;

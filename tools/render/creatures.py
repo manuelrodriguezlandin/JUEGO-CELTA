@@ -292,6 +292,13 @@ def person(seed, sex, age, pose=None, outfit=None):
         rB = [0.215, 0.170, 0.135, 0.110, 0.098, 0.110, 0.126, 0.106, 0.088, 0.068, 0.056]
     if not adult:
         rA = [r * 0.95 for r in rA]
+    narrow = "band" in o  # outfits: a narrow woven border at the hem instead of a wide gradient
+    if narrow:
+        k = 0.06 / max(1e-6, levels[1] - levels[0])
+        levels = [levels[0], levels[0] + 0.03, levels[0] + 0.06] + levels[1:]
+        rA = [rA[0], rA[0] + (rA[1] - rA[0]) * k * 0.5, rA[0] + (rA[1] - rA[0]) * k] + rA[1:]
+        rB = [rB[0], rB[0] + (rB[1] - rB[0]) * k * 0.5, rB[0] + (rB[1] - rB[0]) * k] + rB[1:]
+    off = 2 if narrow else 0
     pts = [np.array([0.0, 0, z(f)]) for f in levels]
     pts[0][0] += 0.01 * stride * 20
     ra = np.array(rA) * w
@@ -299,6 +306,7 @@ def person(seed, sex, age, pose=None, outfit=None):
     phase = rng.uniform(0, 6.28)
 
     def folds(i, t):
+        i = max(0, i - off)
         if i > 2:
             return 1.0
         amp = (0.07, 0.04, 0.012)[i]
@@ -308,21 +316,25 @@ def person(seed, sex, age, pose=None, outfit=None):
 
     def dress_col(i, t, p):
         c = tunic
-        if i == 0 or (i == 1 and not male and abs(math.sin(10 * t)) > 0.85):
+        if narrow:
+            if i <= 1:
+                c = band
+        elif i == 0 or (i == 1 and not male and abs(math.sin(10 * t)) > 0.85):
             c = band  # hem band and, on women's dresses, a simple lozenge row above it
         if i == len(levels) - 1:
             c = band
         for pi, pt, pc in patches:
             if i == pi and abs(math.atan2(math.sin(t - pt), math.cos(t - pt))) < 0.35:
                 c = np.asarray(pc, float)
-        if i <= 1 and mud:
-            c = _mix(c, MUD, mud * (0.6 if i == 0 else 0.3))
-        return c * (0.75 + 0.25 * min(1.0, i / 2.0))  # darker inside the hem
+        if i <= 1 + off and mud:
+            c = _mix(c, MUD, mud * (0.6 if i <= off else 0.3))
+        return c * (0.75 + 0.25 * min(1.0, max(0, i - off) / 2.0))  # darker inside the hem
 
     loft(buf, pts, ra, rb, CLOTH, dress_col, sides=24, ref=(1, 0, 0), cap0=False, cap1=True, wobble=folds)
     # Belt.
     bz = z(0.60)
-    ring = [np.array([0.0, 0, bz]) + np.array([1.05 * rB[4] * w * math.sin(t), 1.05 * rA[4] * w * math.cos(t), 0])
+    ring = [np.array([0.0, 0, bz]) + np.array([1.05 * rB[4 + off] * w * math.sin(t),
+                                                1.05 * rA[4 + off] * w * math.cos(t), 0])
             for t in np.linspace(0, 2 * math.pi, 17)]
     loft(buf, ring, np.full(17, 0.012), np.full(17, 0.018 * body), CLOTH, belt_col, sides=6, ref=(0, 0, 1),
          cap0=False, cap1=False)
@@ -334,7 +346,7 @@ def person(seed, sex, age, pose=None, outfit=None):
     hands, elbows, shoulders = {}, {}, {}
     arm_skin = _mix(skin, (0.035, 0.03, 0.028), 0.65 * soot)
     for side in (-1, 1):
-        y = side * (rA[7] * w - 0.035)
+        y = side * (rA[7 + off] * w - 0.035)
         shoulder = np.array([0.0, y, sh_z])
         upper = 0.175 * body
         fore = 0.155 * body
@@ -484,7 +496,7 @@ def person(seed, sex, age, pose=None, outfit=None):
 
             def ccolf(i, t, p):
                 c = ccol * (0.85 + 0.15 * math.sin(7 * t + ph2))
-                if edge is not None and (t - a0 < 0.22 or a1 - t < 0.22 or i == len(cl) - 1):
+                if edge is not None and (t - a0 < 0.22 or a1 - t < 0.22):
                     c = np.asarray(edge, float)
                 return c
             sides = 30 if edge is not None else 22
@@ -504,7 +516,7 @@ def person(seed, sex, age, pose=None, outfit=None):
         _hood(buf, o["hood"], H, head_h, hh, hc_z, z, w)
 
     ctx = dict(H=H, body=body, w=w, z=z, hands=hands, elbows=elbows, shoulders=shoulders, hh=hh, hc_z=hc_z,
-               head_h=head_h, rA=rA, rB=rB, fine_t=fine_t, fw=fw, fd=fd, fx=fx, seed=seed, male=male)
+               head_h=head_h, rA=rA[off:], rB=rB[off:], fine_t=fine_t, fw=fw, fd=fd, fx=fx, seed=seed, male=male)
     for prop in o.get("props", []):
         _prop(buf, prop, ctx)
 
@@ -551,10 +563,11 @@ def _prop(buf, prop, c):
     z, w, body, H = c["z"], c["w"], c["body"], c["H"]
     rh, lh = c["hands"][-1], c["hands"][1]
     if name in ("staff", "cane", "goad"):
-        top = {"staff": H * 0.98, "cane": rh[2] + 0.04, "goad": rh[2] + 0.55}[name]
-        foot = rh + np.array([0.10 if name != "goad" else 0.35, -0.02, 0.0])
-        foot[2] = 0.0 if name != "goad" else rh[2] - 0.9
-        _pole(buf, foot, rh + np.array([0.0, 0, top - rh[2]]) + (0, 0, 0),
+        # Shepherd's staff, walking stick, or the long goad used to drive the oxen, resting on the ground.
+        top = {"staff": H * 0.98, "cane": rh[2] + 0.04, "goad": H * 1.18}[name]
+        foot = rh + np.array([0.10 if name != "goad" else 0.22, -0.02, 0.0])
+        foot[2] = 0.0
+        _pole(buf, foot, rh + np.array([-0.02 if name == "goad" else 0.0, 0, top - rh[2]]),
               0.016 if name != "cane" else 0.014, WOOD_PALE if name == "goad" else WOOD)
     elif name == "hoe":
         # Wooden hoe: shaft from the hand down to a flat blade on the ground in front.
@@ -572,12 +585,12 @@ def _prop(buf, prop, c):
                  np.array([0.004, 0.006, 0.001]), METAL, IRON, sides=6, ref=(1, 0, 0))
     elif name == "caetra":
         # Small round shield (~60 cm, Strabo III 3, 6), wood under leather, slung on the left side.
-        n = _unit(np.array([0.45, 0.89, 0.0]))
+        n = _unit(np.array([0.75, 0.66, 0.0]))
         cc = np.array([0.02, 0.0, z(0.60)]) + n * (c["rA"][6] * w + 0.07)
         R = 0.30
         rings = [cc - n * 0.03, cc - n * 0.005, cc + n * 0.02, cc + n * 0.035, cc + n * 0.05, cc + n * 0.075]
         rr = np.array([R * 0.97, R, R * 0.93, 0.10, 0.075, 0.001])
-        leather = np.array([0.075, 0.048, 0.028])
+        leather = np.array([0.11, 0.072, 0.042])
 
         def scol(i, t, p):
             if i <= 1:

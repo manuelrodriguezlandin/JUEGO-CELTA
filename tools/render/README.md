@@ -43,6 +43,15 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
   ```bash
   /tmp/blendenv/bin/python tools/render/figuras.py --out figuras.png --res 1280x720 --samples 32 --shot cattle
   ```
+- **Tipos de persona y paleta** (`tipos.py`, `lamina_paleta.py`, `paleta.py`): los 11 tipos de persona del 300 a. C. en el trabajo y en la fiesta, y la lámina de tejidos y tintes, según `docs/arte/biblia-visual.md` §2. La cámara es ortográfica (sin perspectiva, como una lámina de vestuario). Cada lámina tarda unos 40 s con 32 muestras:
+  ```bash
+  /tmp/blendenv/bin/pip install pillow
+  /tmp/blendenv/bin/python tools/render/tipos.py --mode trabajo --out /tmp/trabajo.png
+  /tmp/blendenv/bin/python tools/render/tipos.py --mode fiesta --out /tmp/fiesta.png
+  /tmp/blendenv/bin/python tools/render/tipos.py --compose /tmp/trabajo.png /tmp/fiesta.png --out docs/arte/tipos-300ac.jpg
+  /tmp/blendenv/bin/python tools/render/lamina_paleta.py --out docs/arte/paleta-300ac.jpg
+  ```
+  `creatures.person(..., outfit={...})` fija la ropa, los colores y los útiles en vez de sortearlos; sin `outfit`, las personas de las escenas salen idénticas a antes (comprobado con 480 combinaciones de semilla, sexo y edad).
 - **EEVEE no sirve aquí:** sin tarjeta gráfica funciona por software (Mesa), pero con esta escena tarda más que Cycles (más de 10 min para una imagen de 960×540). En un PC con tarjeta gráfica sería otra cosa, pero allí se usará Unreal.
 - **Prueba rápida:** `--res 800x450 --samples 12` (unos 15 s).
 - **Tiempo de un render final:** unos 5–8 min por vista en 4 núcleos.
@@ -54,4 +63,6 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
 - `planta.py`: planta digitalizada (anillo de la croa, casas, edificio rectangular, muros), en píxeles de la ortofoto.
 - `assets.py`: piedras irregulares, haces de paja, árboles (roble, avellano, aliso y fresno), matorral, hierba, personas y vacas, todos procedurales.
 - `cronica.py`: vídeo con la crónica de una partida de la fundación (la salida real de `galsim`) sobre un render; necesita Pillow y ffmpeg.
+- `paleta.py`: colores de lana, tintes, cuero, adornos, piel y pelo del 300 a. C., con su certeza (fuente única de las láminas y de `tipos.py`).
+- `tipos.py` y `lamina_paleta.py`: láminas de los tipos de persona y de la paleta (`docs/arte/`).
 - `build.py`: monta la escena, los materiales, la luz y la cámara, y renderiza con Cycles.
