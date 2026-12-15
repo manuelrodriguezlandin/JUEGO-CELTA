@@ -5,6 +5,11 @@ _Estado: **borrador para el visto bueno del director** (criterio de H1.1). Reún
 - **Propuesta:** lo que el estudio concreta para poder construirlo. Va marcado y necesita su visto bueno.
 - **Pendiente:** lo que espera a otra ronda (`../decisiones/pendientes.md`).
 
+_Puesta al día del 15-12-2026 (Roi):_
+- _Después se decidieron [0012](../decisiones/0012-residencia-casa-herencia-y-viudez.md), [0015](../decisiones/0015-nombres-roca-y-trabajo-diario.md), [0016](../decisiones/0016-ronda-5-alto-do-castro-y-crisis.md), [0017](../decisiones/0017-ronda-6-caza-y-maestria.md) y [0018](../decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md)._
+- _Desde [0020](../decisiones/0020-ronda-8-rumbo-del-estudio.md) §2, las preguntas de detalle se aplican como [provisionales](../decisiones/provisionales.md) (P1, P2…)._
+- _En cada apartado se indica lo que ya no está abierto; lo sustituido se conserva marcado como tal._
+
 _Base: las opciones y su justificación histórica en [`personas-opciones.md`](personas-opciones.md), y la biblia (`../historia/`). Trabajo, alimentación y animales tendrán su propio documento (H1.5), cuando se integre la investigación de caza y pesca._
 
 ---
@@ -15,7 +20,7 @@ Cada persona del mundo es un individuo con vida propia, no un número. El núcle
 
 | Bloque | Contenido | Estado |
 |---|---|---|
-| Identidad | Nombre (lista documentada, `data/nombres.json`), sexo, fecha de nacimiento, asentamiento y casa | Ya en el núcleo (nombre sorteado; la costumbre de poner nombres está pendiente) |
+| Identidad | Nombre (lista documentada, `data/nombres.json`), sexo, fecha de nacimiento, asentamiento y casa | Ya en el núcleo (nombre sorteado; homónimos con el nombre del padre, 0015 §1) |
 | Familia | Madre, padre, pareja, hijos e hijas; la red de parentesco se deduce de ahí | Ya en el núcleo (madre, padre y pareja) |
 | Cuerpo | Salud, dolencias, heridas, embarazo, fuerza según la edad | §9 |
 | Necesidades | 4 básicas + 3 sociales, ampliables | §3 |
@@ -96,9 +101,15 @@ Cada persona del mundo es un individuo con vida propia, no un número. El núcle
 - **Maestría.** Cada oficio tiene niveles: cuanta más experiencia, más eficacia y mejor calidad. En la caza, quien más sabe caza más y piezas mayores.
 - **Quien cura.** Cada castro tiene al menos una persona especialista en curar.
 
-**Propuesta: habilidades.** Doce habilidades amplias, ampliables en `data/`: labranza, ganadería, caza, pesca, recolección, construcción, carpintería, metalurgia, alfarería, tejido y cestería, curar, y trato social. La guerra y el ritual se añaden en sus fases. La lista de oficios concreta sale de `../historia/04-hierro-castreno/oficios-y-artesania.md` y está pendiente de una ronda.
+**Propuesta: habilidades.** Doce habilidades amplias, ampliables en `data/`: labranza, ganadería, caza, pesca, recolección, construcción, carpintería, metalurgia, alfarería, tejido y cestería, curar, y trato social. La guerra y el ritual se añaden en sus fases. La lista de oficios concreta sale de `../historia/04-hierro-castreno/oficios-y-artesania.md`; la del prototipo se aplica como provisional P33.
 
-**Propuesta: niveles de maestría.** Cinco niveles con nombres llanos. Las cifras son de equilibrio y se calibran con la etnografía de la investigación de caza en curso.
+**Sustituido por 0017 §3.** El director decidió **diez niveles**, cada uno más difícil que el anterior, con **ventajas a elegir en cada nivel**, como un mapa de habilidades.
+- El mapa lo propone el estudio y lo comprueba el director (pendientes, pregunta de rumbo 4).
+- Con la edad cambia el cuerpo, no la maestría.
+
+La propuesta anterior de cinco niveles se conserva solo como referencia para calibrar los rendimientos:
+
+_Propuesta anterior (cinco niveles con nombres llanos, ya no vigente):_
 
 | Nivel | Experiencia orientativa | Rendimiento | Calidad |
 |---|---|---|---|
@@ -158,7 +169,11 @@ La tabla concreta de tendencias saldrá de la biblia y se presentará con los of
 
 **Propuesta:**
 - **Cuándo.** Mujeres hacia los 18 años y hombres hacia los 22 (biblia).
-- **Dentro de la familia.** Nunca entre hermanos, padres e hijos ni parientes muy cercanos.
+- **Dentro de la familia.** Sustituido por lo decidido en 0018 §1–3 y aplicado en la demografía (15-12):
+  - **Siempre impedido:** línea directa, hermanos y medio hermanos, y tío o tía con sobrina o sobrino.
+  - **Solo como último recurso:** primos hermanos y el mismo grado de sangre.
+  - **Impedido también con parientes políticos:** padrastro o madrastra y suegros, aunque haya muerto quien los unía.
+  - **Diferencia de edad:** límite blando, con el que se espera un año o se busca en otro castro.
 - **Con otros castros.** Las uniones con Alto do Castro son frecuentes al principio: el grupo fundador sale de allí y comparte parientes. Sirven para mantener la alianza y evitan que una aldea de 30–40 personas se quede sin parejas.
 - **Viudez.** Se puede volver a formar pareja, como ya hace la demografía de fondo.
 
@@ -168,7 +183,16 @@ La tabla concreta de tendencias saldrá de la biblia y se presentará con los of
 - **Dolencias.** Unas pocas categorías con efectos visibles: infección, herida, desgaste por la edad o el trabajo, dolencia crónica, y embarazo y parto.
 - **Cuidados.** Los de la familia y los de la persona que cura influyen en la curación.
 - **Muerte.** Llega por la tabla de fondo, por estas causas o por las crisis, sin mostrarse de forma gráfica.
-- **Pendiente.** Cuatro preguntas de salud (nombre del oficio, saunas, la consulta en el camino de Estrabón y tendencias por sexo) y el diseño de las crisis (ronda 5).
+- **Crisis: decidido (0016 §2–5).**
+  - Malas cosechas por el tiempo de cada año, más unos años terribles raros.
+  - Hambre según lo que come cada persona.
+  - Epidemias con causas y vías de contagio reales.
+  - Violencia que sale de los conflictos.
+- **Salud: provisionales P29–P32.**
+  - El oficio se llama «curandera» o «curandero».
+  - Sin sauna en Castrolandín.
+  - La consulta en el camino, con contagio solo en las enfermedades infecciosas.
+  - Sin tendencia por sexo, salvo en la asistencia a los partos.
 
 ## 10. Asentamientos: Castrolandín, Alto do Castro y la fundación de otros
 
@@ -184,7 +208,8 @@ La tabla concreta de tendencias saldrá de la biblia y se presentará con los of
 **Propuesta:**
 - **Presión.** Se mide con indicadores visibles: comida por persona en el último año, tierra cultivable por casa, casas libres, parejas jóvenes sin casa y tensiones entre familias, que salen de las opiniones medias entre casas.
 - **Quién se va.** El grupo que se marcha se forma por familias, no por personas sueltas. Es lo que ocurrió con la fundación de Castrolandín: familias enteras de Alto do Castro.
-- **Pendiente (ronda 5, pregunta 1).** Cuánta gente hay en Alto do Castro antes y después de la salida.
+- **Población: decidido (0016 §1).** Unas 70 personas en total: unas 28 fundan Castrolandín y unas 42 quedan en Alto do Castro.
+- **El destino de Alto do Castro** depende de la partida (provisional P25).
 
 ## 11. Conocimiento del entorno: el jugador estima, no lo sabe todo
 
@@ -219,15 +244,19 @@ La tabla concreta de tendencias saldrá de la biblia y se presentará con los of
 
 ## 13. Pendiente y siguiente
 
-- **Ronda 5** (`../decisiones/pendientes.md`): tamaño de Alto do Castro y diseño de las crisis.
-- **Para rondas siguientes:**
-  - costumbre de poner nombres;
-  - lista de oficios del prototipo;
-  - las cuatro preguntas de salud;
-  - calendario (doble cosecha y escanda);
-  - nombre de la cultura;
-  - mitología y especialistas religiosos.
-- **Trabajo, alimentación y animales (H1.5).** Documento propio cuando se integre la investigación de métodos de caza y pesca y de poblaciones de la fauna.
+**Ya decidido o aplicado (15-12):**
+- tamaño de Alto do Castro y crisis (0016);
+- costumbre de los nombres (0015 §1);
+- oficios del prototipo (P33);
+- salud (P29–P32);
+- calendario de la escanda y doble cosecha (P27 y P28).
+
+**Sigue abierto, de rumbo (`../decisiones/pendientes.md`):**
+- nombre de la cultura (pregunta 2);
+- mapa de habilidades (pregunta 4);
+- mitología y especialistas religiosos (pregunta 9).
+
+**Trabajo, alimentación y animales (H1.5).** Su primera versión mínima, lo justo para un año jugable, está en [`un-ano-en-castrolandin.md`](un-ano-en-castrolandin.md) §3.6–3.8 y §4.4. El documento completo de H1.5 sigue pendiente.
 
 ## 14. Plan técnico (para el estudio; el director no necesita leerlo)
 

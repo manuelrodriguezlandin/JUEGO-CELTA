@@ -60,9 +60,13 @@ Para descargar de Freesound hace falta una cuenta. El estudio no crea cuentas: s
 - Solo suena lo que tiene base o una analogía clara:
   - flauta;
   - trompeta o cuerno;
-  - golpes en escudos y palmas;
+  - golpes en escudos, pisadas y, como [RECONSTRUCCIÓN] sin fuente, palmas;
   - voces sin palabras.
-- Fuentes: Estrabón III 3, 7 (flauta y trompeta en los banquetes; danzas). Iria confirma cada instrumento.
+- Fuentes (cotejadas por Iria en el original, 15-12):
+  - Estrabón III 3, 7: *aulós* («flauta») y *sálpinx* (trompeta) en los banquetes, y danzas;
+  - Silio Itálico III 344–353: golpes en los escudos, pisadas y cantos «en su lengua».
+  - Las palmas no las cita nadie.
+  - No se conoce ningún instrumento hallado en un castro del Noroeste; lo demás son analogías (`docs/historia/guia-de-habla.md` §8 y `docs/codice/lengua-y-habla.md`).
 - Suena sobre todo en las fiestas y los banquetes, y el resto del tiempo manda el ambiente sonoro.
 - El códice la explica como reconstrucción.
 - Las canciones van sin letra inteligible (provisional, 0020 §2), para no chocar con el habla en castellano (§5).

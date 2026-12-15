@@ -97,6 +97,11 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Zoonosis:** enfermedad que pasa de los animales a las personas (por ejemplo, la brucelosis, por la leche o el contacto con el ganado).
 - **Regla de Chayanov:** observación del economista ruso A. Chayanov sobre las familias campesinas: cuantas más bocas hay por cada persona que trabaja, más trabaja cada una. El juego la usa para decidir cuánto trabaja cada casa.
 - **Homónimos:** personas con el mismo nombre. En el juego se distinguen con el nombre del padre («Camalus, el de Reburrus»), como en las inscripciones del Noroeste.
+- **Aulós:** instrumento de viento griego de lengüeta, que las traducciones suelen llamar «flauta». Es la palabra que usa Estrabón para la música de los banquetes de los pueblos del norte; qué instrumento tocaban en realidad no se sabe.
+- **Caetra:** escudo pequeño y redondo de los guerreros del Noroeste y de Lusitania. Lo llevan las estatuas de guerreros galaicos y, según el poeta Silio Itálico, se hacía sonar al bailar.
+- **Códice:** parte del juego que se puede consultar y que explica, con fuentes, qué se sabe, qué se discute, qué se ha reconstruido y qué licencias se toma el juego (`docs/codice/`).
+- **DCECH:** el *Diccionario crítico etimológico castellano e hispánico* de Corominas y Pascual, la obra de referencia sobre el origen de las palabras castellanas. De ahí salen las etimologías de la guía de habla.
+- **Lusitano (lengua):** lengua indígena del oeste de la península, conocida por unas pocas inscripciones con letras latinas (Cabeço das Fráguas, Lamas de Moledo, Arroyo de la Luz). Se discute si es celta y cuánto se parecía a la de los galaicos.
 
 ## Etiquetas de certeza (biblia histórica y datos)
 

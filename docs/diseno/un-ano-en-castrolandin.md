@@ -1,0 +1,488 @@
+# «Un año en Castrolandín» · Documento de diseño del prototipo jugable en texto
+
+_Estado: **borrador de Roi (jugabilidad), 15-12-2026**, para el objetivo 2 de `ESTADO.md`. Lo pidió el director en [0020](../decisiones/0020-ronda-8-rumbo-del-estudio.md) §1 («1a»). Se construye en la rama `claude/un-ano-en-castrolandin` y se le enseña al director antes de integrarlo._
+
+_Cómo leerlo:_
+- **Decidido:** lo que ya aprobó el director, con su decisión (0009, 0012, 0014–0018, 0020).
+- **(provisional, 0020):** detalle que el estudio aplica con su recomendación ★ sin esperar al director (0020 §2). Cada uno tiene su fila en [`../decisiones/provisionales.md`](../decisiones/provisionales.md) (P34–P40) y se le enseña en la demo para que lo cambie si quiere.
+- **Propuesta:** regla de juego de Roi que concreta lo decidido; se enseña en la demo.
+- **Pregunta de rumbo:** al final (§9) y en `pendientes.md`.
+
+---
+
+## 0. En una frase
+
+Un año entero de la comunidad fundadora de Castrolandín, de la primavera del 300 a. C. a la del 299 a. C., que se para cuatro veces para que el jugador lleve propuestas a la asamblea de las casas y dos o tres veces más cuando la propia simulación crea un dilema; entre paradas, la gente vive y trabaja sola, y al final se ve qué cambió por lo que propuso el jugador y qué habría pasado sin él.
+
+## 1. Objetivo y sensación de juego
+
+**Objetivo.** Convertir la simulación en un juego: hoy es «un acuario que se mira» (50 años en 28 ms sin ninguna decisión). El prototipo prueba, con el mínimo de sistemas, el bucle central de la vista de organizador: **mirar → proponer → ver cómo responde la comunidad → vivir las consecuencias**.
+
+**Sensación que buscamos:**
+- **Pesar sin mandar.** El jugador es una voz con mucho peso, no un rey (0018 §4 y §10). Debe sentir que convence o no convence, y por qué.
+- **Decisiones con precio.** Cada propuesta cambia algo que duele: comida, descanso, ánimo, la relación con Alto do Castro o la confianza de las casas. No hay opción «buena» siempre.
+- **Información imperfecta.** El jugador sabe lo que le cuentan las casas y lo que ya ha pasado, no las cifras exactas ni el tiempo que hará (0009, 0017 §4).
+- **Consecuencias legibles.** Todo lo que pasa se explica con su causa: «se perdió un 15 % de la escanda porque llovió con la mies en el campo y se esperó».
+- **Ritmo.** Un año se juega en unos 20 minutos: unas 12–15 decisiones, ninguna de trámite.
+
+**Referencias de mecánica** (sin copiar contenido): la confianza de las casas como precio de la voz, a lo *Crusader Kings* (opinión de los vasallos); el año agrícola con ventanas de trabajo, a lo *Manor Lords* y *Banished*; los dilemas que salen del estado, a lo *RimWorld*.
+
+## 2. Qué ve y qué hace el jugador
+
+### 2.1 El año, de un vistazo
+
+| Momento | Fecha | Qué pasa | Lo que está en juego |
+|---|---|---|---|
+| **Asamblea de primavera** | 20 de marzo de 300 a. C. (llegada al cerro) | Primera asamblea de Castrolandín | ¿Techo o campo primero? Siembra de primavera. ¿Se raciona hasta la siega? |
+| Primavera | 20 mar – 20 jun | Cabañas, siembra del mijo y las habas, escarda, pastos | El «hueco de primavera»: las reservas tienen que llegar a julio (dilema 1) |
+| **Asamblea de verano** | 21 de junio (solsticio) | | Esfuerzo extra en la siega, ayuda con Alto do Castro, cuánto se guarda |
+| Verano | 21 jun – 21 sep | Siega y trilla del cereal de invierno, cosecha del mijo, banquete de fin de siega | Lluvia sobre la mies (dilema 2) |
+| **Asamblea de otoño** | 22 de septiembre | | Siembra de invierno (cuánto y de qué), simiente o comida, bellota, ganado que invierna |
+| Otoño | 22 sep – 20 dic | Siembra de invierno, bellota, selección del ganado, matanza | |
+| **Asamblea de invierno** | 21 de diciembre (solsticio) | | La obra común del invierno, roturar monte, cómo se pasa el invierno |
+| Invierno | 21 dic – 19 mar | Obra común, leña, hilado y tejido, ganado al abrigo | La casa que no cumple (dilema 3) |
+| **Balance del año** | 20 de marzo de 299 a. C. | Fin del prototipo | Cómo llega el castro al segundo año |
+
+- **Paradas (provisional, 0020; P34):** solo las cuatro asambleas, los dilemas y el balance. Nada más interrumpe; lo demás va al resumen de la siguiente parada. Base: la asamblea se reúne «cuando hay un asunto, y al menos en los cambios de estación» (`../historia/04-hierro-castreno/cooperacion-y-conflicto.md`, tabla de parámetros: equilibrio, entre la junta semanal de Vilarinho y la anual de Laraño). Que las de verano e invierno caigan en los solsticios encaja con las fiestas del ciclo agrario (0015 §6, [RECONSTRUCCIÓN]).
+- Las fechas de las estaciones son las del núcleo (`calendar.hpp`, `season_of`: equinoccios y solsticios).
+
+### 2.2 La pantalla de estación (qué ve)
+
+Al llegar a cada asamblea el jugador ve, en este orden:
+
+1. **Lo que ha pasado desde la última parada:** de 5 a 8 líneas, cada una con su causa (una orden suya, una decisión de una casa o un suceso del registro). Sin causa no hay línea.
+2. **Las casas:** una fila por casa, con su cabeza (0012), cuántas personas y cuántos brazos tiene, la comida que dice tener (en semanas y como horquilla, no la cifra exacta: provisional, 0020; P39), cómo está su cabaña, su ánimo en una palabra y cuánto te escucha (la confianza, §3.2).
+3. **El castro:** campos (hectáreas por cultivo y en qué estado), ganado (recuentos), la obra común (avance) y el tiempo: lo que ya ha pasado este año y lo que temen los mayores, en palabras (P4).
+4. **Alto do Castro:** una línea (cómo les va, cómo está la relación, si piden algo).
+
+**Maqueta de texto de la primera parada** (cifras de la cuenta a mano de §3.8; los nombres, de `data/nombres.json`):
+
+```
+PRIMAVERA DEL 300 a. C. · CASTROLANDÍN · día 1
+Habéis subido al cerro: 26 personas en 6 casas. Alto do Castro queda a la vista, a unos 800 m.
+
+LAS CASAS            gente (brazos)  comida, según dicen   cabaña        ánimo     te escuchan
+Reburrus, 42         6 (4)           unas 18–22 semanas    a medio techo  bueno     bastante
+Camalus, 35          5 (3)           unas 15–18 semanas    sin techo      bueno     bastante
+Boutia, viuda, 38    4 (2)           unas 11–13 semanas    sin techo      inquieto  mucho
+Clutamus, 30         7 (2)           unas 12–15 semanas    a medio techo  bueno     poco
+Medamus, 27          2 (2)           unas 16–20 semanas    postes         alegre    bastante
+Arquius, 33          2 (2)           unas 17–21 semanas    postes         bueno     bastante
+
+EL CASTRO
+Campos: 5 ha de escanda y cebada sembradas en otoño, ya verdes. Simiente de mijo, panizo y habas para unas 4 ha.
+Ganado: 12 cabezas de vacuno (2 yuntas), 42 ovejas y cabras, 8 cerdos.
+El tiempo: el invierno fue corriente. Los mayores no ven señales ni buenas ni malas.
+ALTO DO CASTRO: 42 personas. Buena relación: casi todos tenéis allí padres o hermanos.
+
+ASAMBLEA DE PRIMAVERA · puedes llevar hasta 3 propuestas (o ninguna)
+ 1. ¿Qué va primero, el techo o el campo?
+ 2. ¿Cuánto mijo, panizo y habas se siembra?
+ 3. ¿Se raciona la comida hasta la siega?
+ 4. ¿Se pide a Alto do Castro que preste una yunta para labrar?
+```
+
+### 2.3 La asamblea: qué propone el jugador y cómo responde
+
+**Qué hace el jugador.** Elige hasta tres propuestas del catálogo de la estación (§3.3) y, en cada una, una opción cerrada (de tres a cuatro). Siempre ve también **«lo que harían sin ti»**: lo que las casas decidirían solas (provisional, 0020; P35). No proponer nada es una jugada legítima y la simulación funciona sin órdenes.
+
+**Cómo responde la asamblea** (decidido en 0018 §4; reglas en §3.2):
+- Hablan los cabezas de casa. Cada casa tiene un **peso** distinto (edad, prestigio y parientes), pero todas cuentan.
+- Cada casa toma postura según **su** situación: comida, brazos, carácter y confianza en el jugador.
+- La voz del jugador pesa más que la de cualquier casa sola, pero no más que toda la asamblea.
+- **Resultados posibles:** sale adelante; sale adelante con rebaja (una versión menor, si la propuesta la tiene); se aplaza; no sale.
+- **Insistir:** una vez por propuesta, el jugador puede insistir. Gana peso, pero pierde confianza en las casas que estaban en contra (0018 §4: «abusar de ella cuesta opinión»).
+- **Se ven las razones.** Por cada casa, su postura, su peso y su razón principal, en una frase de su época (castellano sobrio, P2):
+
+```
+Propuesta: «Las cabañas primero, hasta mediados de abril; luego, el campo»
+→ SALE ADELANTE CON REBAJA: las cabañas hasta el 10 de abril.
+   Reburrus   a favor     peso alto    «Con niños pequeños no se duerme al raso.»
+   Clutamus   en contra   peso medio   «Si el mijo entra tarde, las primeras lluvias de otoño nos lo mojan.»
+   Boutia     a favor     peso medio   «Mi casa no tiene techo.»
+   Medamus    en contra   peso bajo    «Somos dos; nos basta con el abrigo.»
+   Tu voz     a favor     (te escuchan bastante)
+```
+
+- **Influir no es mandar.** Una norma aprobada (por ejemplo, racionar) la cumple cada casa en su cocina, porque el almacenamiento es de cada familia (Sastre 2004: 102, en `cooperacion-y-conflicto.md` §2.1, [DEBATIDO]). La casa que estaba muy en contra o pasa apuros puede no cumplirla, y eso sale en el siguiente resumen o como dilema 3.
+
+### 2.4 Los dilemas
+
+Entre asambleas, la simulación para el tiempo cuando el estado de una casa o del castro lo pide (§3.4). El jugador ve:
+- el contexto en 3–4 líneas;
+- las opciones como las diría la gente, sin cifras exactas;
+- **lo que pasará si no dice nada**.
+
+Elige una opción. Es una propuesta a los afectados, que la siguen o no con la misma regla de la asamblea.
+
+### 2.5 El balance del año
+
+El 20 de marzo de 299 a. C., en el texto y en un informe HTML (§7.2):
+- **cómo llega el castro al segundo año:** semanas de reserva para el próximo hueco de primavera, campos sembrados, cabañas, obra común, ganado, gente (nacimientos, muertes, parejas, mudanzas);
+- **la confianza de cada casa en el jugador,** y por qué subió o bajó;
+- **la cronología** de las decisiones y sus efectos;
+- **«lo que habría pasado sin ti»:** la misma semilla sin órdenes, al lado. Es lo que demuestra que decidir importa.
+
+### 2.6 Lo que el jugador no hace (límites del prototipo)
+
+- No asigna tareas a personas ni mueve a nadie: eso lo hacen las casas (0009 §4, 0018 §10).
+- No ve cifras exactas de la comida de cada casa ni el tiempo que viene.
+- No juega la vista de persona: es la siguiente pieza, y la agenda (§3.5) la prepara.
+- No construye planos: la obra común se elige de una lista. Cómo se combina la construcción libre de 0014 §5 con la asamblea es una pregunta de rumbo (§9, pregunta 1).
+
+## 3. Reglas y parámetros
+
+Todos los valores de esta sección son de **equilibrio** salvo donde se cita otra cosa, y van a `data/` con su certeza.
+
+### 3.1 Situación de partida (provisional, 0020; P37)
+
+La partida de la fundación ya existe en el núcleo (`create_founding`, ADR 0010): sale de Alto do Castro un grupo de familias enteras de 26–28 personas. Medido con las semillas 1–5 y 42: 13–19 adultos de 16 a 49 años, 0–2 de 12 a 15, 7–12 menores de 12, 0–1 mayores de 60 y 5–8 parejas; unas 6 casas. Falta lo que tiene cada casa al llegar. **Propuesta: la salida se preparó durante el invierno anterior**, desde Alto do Castro, a unos 800 m:
+
+| Qué | Valor | Rango | Certeza y base |
+|---|---|---|---|
+| Campos de cereal de invierno ya sembrados (otoño anterior) | 70 % de lo que necesita la casa (0,4 ha por persona × 0,7 de cereal de invierno) | 60–80 % | [RECONSTRUCCIÓN] de una salida preparada; superficie por persona de `data/economia.json` (equilibrio) |
+| Campos de primavera | Labrados en febrero, listos para sembrar | — | `data/calendario.json` (`arado_y_abonado`, febrero) |
+| Cabaña de cada casa | A medio hacer (postes o techo a medias) | 30–60 % de 90 jornadas | Cabaña de materiales perecederos hacia el 300 a. C. (`../historia/castros/castrolandin.md` §3.3); 90 jornadas (40–150), equilibrio de `trabajo-tiempos-y-rendimientos.md` |
+| Comida de cada casa | Su parte de la última cosecha de Alto do Castro: 16–20 semanas de media | ±30 % entre casas | Equilibrio, calibrado para que el dilema 1 salte en el 40–80 % de las partidas (§6) |
+| Simiente de primavera | Para la superficie de mijo, panizo y habas de la casa | — | Rendimiento 1:5 (`data/economia.json`) |
+| Bellota seca del otoño anterior | 2–4 semanas de la casa | — | Equilibrio; bellota ≈ 10 % de la energía (`data/economia.json`) |
+| Ganado por casa | 70 % de la media de `data/economia.json` (familias jóvenes): unas 2 cabezas de vacuno, 7 ovejas y cabras y 1–2 cerdos | 50–90 % | Equilibrio |
+| Yuntas de bueyes | Una cada 2–3 casas | — | Equilibrio; «los bueyes valen jornadas» (`trabajo-tiempos-y-rendimientos.md`, implicación 5) |
+| Confianza de cada casa en el jugador | Entre «bastante» y «poca» | 40–70 sobre 100 | Equilibrio |
+
+- **Otras opciones:** llegar sin nada (inviable: el desbroce es de enero y no habría cosecha hasta el año siguiente), o seguir trabajando el primer año los campos de Alto do Castro (posible, pero obliga a modelar tierras compartidas desde el primer día).
+- **@Iria:** revisar que una salida preparada así sea plausible y cómo se cuenta en el códice.
+
+### 3.2 La asamblea: peso de cada casa, voz del jugador y confianza (provisional, 0020; P36)
+
+**Decidido (0018 §4):** asamblea de cabezas de casa en la que pesan la edad y el prestigio, sin jefe hereditario; el jugador es una voz con mucho peso, y abusar de ella cuesta opinión; una casa puede tener más autoridad que otra, pero todas se tienen en cuenta.
+
+**Propuesta, con valores de equilibrio:**
+
+| Pieza | Regla | Parámetros (equilibrio) |
+|---|---|---|
+| **Peso de cada casa** | 1 de base, más la edad del cabeza, su prestigio y sus parientes en el castro | De 1 a 2,5. Edad: +0,5 a partir de 45 años. Prestigio: 0–0,5 (en el primer año, de la historia previa; luego, de banquetes, ayudas y aciertos). Parientes: 0–0,5. Ninguna casa baja de 1: «todas se tienen en cuenta» |
+| **Postura de cada casa** | De −1 a +1. Suma cinco razones: necesidad (¿mejora su comida o su techo?), esfuerzo (¿le cuesta más brazos de los que tiene?), riesgo (según su carácter), solidaridad (¿ayuda a otros?) y confianza en el jugador | Las dos razones que más pesan son las que se enseñan |
+| **Voz del jugador** | Un peso que crece con la confianza media de las casas | Hasta 0,4 × la suma de los pesos de las casas con confianza plena; con 6 casas, como dos casas grandes |
+| **Resultado** | Apoyo = suma de peso × postura + voz del jugador | Sale si supera +0,15 × la suma de los pesos. Entre −0,15 y +0,15, sale con rebaja o se aplaza. Por debajo, no sale |
+| **Insistir** | Una vez por propuesta: la voz del jugador ×1,5 | Cada casa en contra pierde de 5 a 15 puntos de confianza, según lo en contra que estuviera |
+| **Confianza** | De 0 a 100 por casa, visible en palabras (mucho, bastante, poco, nada) | Sube cuando una propuesta que la casa apoyó sale bien o cuando el jugador la ayuda; baja cuando insiste contra ella o cuando una propuesta suya sale mal. Cada cambio queda en el registro con su causa |
+| **Cumplir una norma** | Cada casa la cumple con una probabilidad que sube con su postura y su confianza | Postura −1 y confianza baja: cerca de 0,3. Postura positiva: más de 0,9 |
+| **Carácter de cada casa** (provisional, 0020; P40) | Dos ejes: prudente o atrevida, y generosa o celosa de lo suyo. Sustituye por ahora a la personalidad del cabeza (0009 §2), que aún no existe en el núcleo | Sorteado al fundar la casa con su propio flujo de azar |
+
+- **Sin «fin de partida» por perder la confianza.** Si nadie escucha al jugador, la comunidad sigue viviendo a su manera, y él puede recuperar la confianza con aciertos y ayuda. La partida solo termina si el castro desaparece (0008 §3).
+- **Por qué la confianza es visible:** es el precio de la voz. Si el jugador no la ve, insistir parece gratis y el sistema se vuelve un menú de órdenes, que es justo lo que 0018 §10 descarta.
+
+### 3.3 Catálogo de propuestas por estación (provisional, 0020; P35)
+
+Hasta tres por asamblea. Cada una tiene opciones cerradas; la marcada con «·» es lo que harían las casas sin el jugador.
+
+| Estación | Propuesta | Opciones | Qué está en juego | Base |
+|---|---|---|---|---|
+| Primavera | **¿Techo o campo primero?** | a) Cabañas primero hasta tenerlas · b) a medias c) campo primero | Dormir bajo el abrigo (ánimo, frío) frente a sembrar el mijo tarde (expuesto a un septiembre lluvioso, suceso G) | `tiempo-anual-y-cosechas.md` (sembrar el mijo tarde esquiva mayo y arriesga septiembre) |
+| Primavera | **Siembra de primavera** | a) La mezcla de siempre · b) más mijo y panizo (aguantan la sequía, temen septiembre) c) más habas (temen la humedad de la primavera) d) menos campo y más tiempo para las cabañas | Repartir el riesgo entre cultivos | Ídem, tabla de respuesta de los cultivos |
+| Primavera, invierno | **¿Se raciona hasta la siega?** | a) Ración plena · b) ración prudente (90 %) c) ración corta (80 %) y más bellota | Estirar las reservas frente a rendir menos y peor ánimo | 0016 §3 (el hambre según lo que come cada persona) |
+| Primavera | **Pedir una yunta prestada a Alto do Castro** | a) Sí, a cambio de jornadas en su siega b) no · | Labrar más deprisa frente a deber trabajo en julio | `ganado-rebanos-y-manejo.md` §5.3 (préstamo); 0018 §6 |
+| Verano | **Esfuerzo extra en la siega** | a) Todos, con jornadas largas, hasta acabar b) solo si llueve · c) no | Acortar la exposición a la lluvia frente a cansancio y ánimo | 0015 §9; `trabajo-tiempos-y-rendimientos.md` §9.3 |
+| Verano | **Ayuda con Alto do Castro en la siega** | a) Intercambio de jornadas, con la cuenta guardada b) solo pedir · c) nada | Más brazos cuando hacen falta frente a deudas de trabajo | 0018 §6 (*roga* con la cuenta guardada) |
+| Verano | **¿Cuánto se guarda tras la siega?** | a) Todo el año más la simiente para ampliar campos b) lo justo, y un banquete de fin de siega · c) además, una reserva para un año malo | Comer y celebrar (ánimo, pertenencia, prestigio) frente a seguridad | 0015 §6 (fiesta de fin de siega); 0018 §8 |
+| Otoño | **Siembra de invierno** | Superficie: a) mantener · b) ampliar hasta lo que pide cada casa (más simiente, que sale de la comida) c) reducir. Mezcla: más escanda (aguanta frío y humedad, teme la siega lluviosa), más cebada o repartir | El dilema de comer o sembrar: ampliar a la superficie completa pide unos 1000 kg de simiente (§3.8) | `tiempo-anual-y-cosechas.md`; `data/economia.json` |
+| Otoño | **Bellota** | a) Lo normal · b) mucha, como reserva de año malo | Seguro para el año siguiente frente a horas en el pico de la siembra | `data/economia.json` (10 %, 5–25 %); Estrabón III 3, 7 |
+| Otoño | **Ganado que pasa el invierno** | a) Guardar más (si el forraje no llega, se pierden animales) b) lo de cada casa · c) sacrificar más (carne para el invierno, banquete de matanza) | Rebaño futuro frente a comida y forraje de hoy | P10 y P11 (`provisionales.md`) |
+| Invierno | **La obra común del invierno** | a) Parapeto o cerca del recinto b) fosas para guardar grano c) cercado para el ganado de noche d) ninguna · (cada casa a lo suyo). Tamaño: un tramo o dos | Seguridad, reservas o rebaño frente al descanso y el hilado | 0018 §5; `cooperacion-y-conflicto.md` §1 |
+| Invierno | **Roturar monte en enero** | a) Sí, para el año que viene b) no · | Más campo frente a menos monte para el ganado y horas de invierno | `data/calendario.json` (`desbroce_y_quema`, enero) |
+| Invierno | **Banquete del solsticio** | a) Sí, cada casa aporta b) no · | Pertenencia, ánimo y prestigio frente a reservas | 0015 §6; 0018 §8 |
+
+### 3.4 Los dilemas que salen de la simulación
+
+Tres dilemas, más uno de reserva. Todos los dispara el estado de la simulación, nunca una fecha fija. Las cifras de las opciones son de equilibrio.
+
+**Dilema 1 · El hueco de primavera.**
+- **Disparador:** entre abril y julio, la comida que le queda a una casa, al ritmo de la ración acordada, no llega a su primera cosecha más dos semanas de margen. O una persona lleva siete días comiendo menos del 80 % de lo que necesita.
+- **Lo que pasa si no dices nada:** la casa raciona sola, tira de la bellota y, si no basta, come parte de la simiente de mijo.
+- **Opciones:**
+  - a) Proponer que las casas con más reservas le presten grano, a devolver tras la siega. La casa aguanta; las que prestan pierden margen y queda una deuda en el registro.
+  - b) Pedir ayuda a los parientes de Alto do Castro: grano a cambio de jornadas en su siega, justo cuando hacen falta en casa. La relación mejora si se devuelve.
+  - c) Que la casa tire de la bellota y de la recolección: más horas, menos campo y peor ánimo, sin coste para los demás.
+  - d) Comer parte de la simiente de mijo: alivia ya, pero se siembra menos y la cosecha de septiembre será menor.
+- **Base:** hambre de abril a julio (`crisis-demograficas.md`, P23); ayuda mutua y ayuda caritativa (0018 §6; García Ramos 1909, [RECONSTRUCCIÓN]); hambre según lo que come cada persona (0016 §3).
+
+**Dilema 2 · Lluvia sobre la mies.**
+- **Disparador:** el cereal de invierno está maduro o casi (desde finales de junio) y empieza una racha de lluvia de la ventana de la siega (suceso E del tiempo de cada año), o la siega se retrasa por falta de brazos.
+- **Por qué es un dilema de tiempo y no de brazos:** con todos los adultos, segar las 5 ha cuesta de 2 a 5 días (§3.8). Lo que aprieta es la ventana, como dice `trabajo-tiempos-y-rendimientos.md` §9.3.
+- **Lo que pasa si no dices nada:** se espera a que escampe.
+- **Opciones:**
+  - a) Segar ya, entre aguaceros, y secar la mies bajo techo: se salva casi todo, pero cuesta horas de secado y el grano guardado húmedo se pierde más en el almacén.
+  - b) Esperar a que escampe: sin coste ahora; si sigue lloviendo, la pérdida crece cada día, hasta la del suceso E (escanda ×0,68).
+  - c) Cortar solo las espigas, alto: es más rápido, pero queda menos paja para los techos y para el ganado en invierno.
+  - d) Pedir ayuda a Alto do Castro: como el tiempo es de toda la comarca (P5), allí también están segando, así que la ayuda es menor y deja una deuda.
+- **Base:** siega lluviosa y su efecto por cultivo (`tiempo-anual-y-cosechas.md`, suceso E; 1679, la mies sin segar ni trillar); cortar alto o arrancar las espigas (Varrón I 50; Plinio XVIII 297, en `trabajo-tiempos-y-rendimientos.md` §3.1, [RECONSTRUCCIÓN] para el castro); la paja de los tejados como subproducto de la siega (`arquitectura-y-yacimientos.md`, implicación 4).
+
+**Dilema 3 · La casa que no cumple.**
+- **Disparador:** con una obra común aprobada, una casa lleva tres semanas aportando menos del 60 % de su parte (según sus adultos, 0018 §5). O una deuda de jornadas (*roga*) o de grano sigue sin devolverse seis semanas después de pedirla.
+- **Lo que pasa si no dices nada:** las casas lo arreglan entre ellas según su relación, y puede escalar.
+- **Por qué pasa:** la casa tiene muchas bocas y pocos brazos (la regla de Chayanov, 0015 §8), tiene un enfermo o un parto, o es de carácter celoso de lo suyo. El jugador ve la causa.
+- **Opciones** (los primeros pasos de la escala de 0018 §7):
+  - a) Mediar: ajustar su parte a sus brazos. Gasta algo de la confianza de las otras casas si la causa no se ve.
+  - b) Pedir compensación: ganado o jornadas más adelante.
+  - c) Excluirla de la ayuda mutua hasta que cumpla: es duro y puede acabar en ruptura o en que la casa se vaya.
+  - d) No intervenir.
+- **Base:** 0018 §5–§7; `cooperacion-y-conflicto.md` §1.4 y §5.3 ([RECONSTRUCCIÓN] por analogía).
+
+**Dilema de reserva · Una boda con Alto do Castro.** Solo si en el año no saltan dos de los anteriores.
+- **Disparador:** una pareja entre los dos castros (suceso `kUnion` que ya produce la demografía) se va a vivir a Alto do Castro y la casa de origen se queda con menos de dos brazos.
+- **Opciones:** ofrecer ayuda para levantarles una cabaña si se quedan; aceptarlo; proponer que se queden hasta la siega.
+- **Base:** residencia 60/40 y razones prácticas (0012 §1–2), que ya están en el núcleo.
+
+**Límites (provisional, 0020; P34):** como mucho cinco paradas por dilema en un año, y nunca el mismo dilema dos veces para la misma casa en 60 días. Si se cumplen varias condiciones a la vez, salta el más grave y los demás van al resumen.
+
+### 3.5 La agenda: franjas, lugares y actividades (provisional, 0020; P38)
+
+La agenda dice **qué hace y dónde está cada persona en cada franja del día**. La calcula el núcleo; no la decide el jugador. Sirve a tres cosas: al prototipo (las horas de trabajo que dan las cosechas y las obras), a Unreal (qué animación y dónde, para Xoán) y al sonido (qué suena y dónde, para Uxía).
+
+**Franjas (3):**
+
+| Franja | Horas | Qué cabe |
+|---|---|---|
+| Mañana | La mitad de la jornada del mes: 4 h (noviembre–febrero), 4,5 h (marzo–abril y septiembre–octubre) o 5 h (mayo–agosto); hasta 6 con esfuerzo extra | Todo |
+| Tarde | La otra mitad | Todo |
+| Velada | Junto al hogar al anochecer: 2 h (abril–septiembre), 3 h (octubre–marzo) | Solo en casa o en la croa: hilar y tejer, moler, cuidar, reunirse, descansar |
+
+- **Base:** la jornada de 8, 9 y 10 h, hasta 12 en la siega (`trabajo-tiempos-y-rendimientos.md`, «Parámetros propuestos», equilibrio sobre Jaén 1904 y la luz de Cuntis: unas 9 h de luz en diciembre). La velada de invierno se apoya en las «veladas invernales» en que se hilaba (García Ramos 1909, analogía de la práctica). El resto del día es sueño.
+
+**Lugares (6, más «fuera»):**
+
+| Código | Lugar | Qué es | Base y certeza |
+|---|---|---|---|
+| `casa` | La cabaña de cada familia, con su hogar | Hacia el 300 a. C., cabaña de postes, entramado y barro | [RECONSTRUCCIÓN], `castros/castrolandin.md` §3.3 |
+| `croa` | El recinto: el espacio entre cabañas, la era y el borde del parapeto | Recinto oval de unos 100 × 60 m | [CONSENSO] para el recinto actual (Ayán 2002: 51); su estado en el 300 a. C. es [RECONSTRUCCIÓN] |
+| `campos` | Las tierras de cultivo en la ladera y el valle | Suelos profundos y regados alrededor del castro | [RECONSTRUCCIÓN] por analogía con el Lérez (Parcero 2000: 83–88), `castrolandin.md` §1.3 |
+| `pasto_monte` | Brezal, matorral de xestas y toxos, y pastos | Paisaje abierto | Carbones (Fabaceae) en `castrolandin.md` §1.4, [SIN VERIFICAR] (solo resumen); polen de lugares análogos, según Iria (tablón, 15-12) |
+| `bosque` | Robledal en manchas y en las vaguadas; bosque de ribera | Leña, madera, bellota, caza | Carbones de roble, avellano y aliso (`castrolandin.md` §1.4), [SIN VERIFICAR] |
+| `rio_fuente` | El río Gallo, sus arroyos y el punto de agua del castro | Agua, pesca | Río Gallo [CONSENSO] (`castrolandin.md` §1.2); distancia al agua [SIN VERIFICAR], se medirá en el MDT |
+| `fuera` | En otro asentamiento o de camino (Alto do Castro, a unos 800 m) | Visitas, ayuda, bodas | Distancia: `castrolandin.md`, tabla de parámetros |
+
+**Actividades (12, más «descansar»).** Los códigos son fijos: solo se añaden, nunca se renumeran, como los tipos de suceso, porque Unreal casará cada uno con una animación (petición de Xoán) y el sonido con un ruido (petición de Uxía).
+
+| N.º | Código | Qué incluye | Lugar | Quién, como tendencia (0008) | Cuándo (`data/calendario.json`) | Se combina con | Ruido (para Uxía) | Fuerza o destreza (0015 §5 y §7) | Base y certeza |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | `descansar` | Comer, dormir, estar enfermo o de parto, ocio | casa | Todos | Siempre | — | No | — | — |
+| 1 | `labrar` | Arar con bueyes o cavar a mano; roturar | campos (`pasto_monte` al roturar) | Arar: hombres adultos. Cavar: quien tenga fuerza | Febrero (`arado_y_abonado`), octubre–noviembre (`siembra_invierno`), enero (`desbroce_y_quema`) | — | Suave: voces al buey, el arado | Fuerza | Tiempos: `trabajo-tiempos-y-rendimientos.md` §3.1 [RECONSTRUCCIÓN]. Reparto: `economia-dieta-y-calendario.md` §8 [RECONSTRUCCIÓN] sobre Justino y Estrabón [DEBATIDO] |
+| 2 | `sembrar_escardar` | Sembrar a voleo y tapar; escardar; espantar pájaros | campos | Mujeres; niños y niñas en la escarda y espantando pájaros | Marzo (`siembra_primavera`), mayo–junio (`siembra_mijos`, `escarda`), octubre–noviembre | — | No | Destreza | Ídem; Justino 44, 3, 7, Estrabón III 4, 17 y Silio, tópicos [DEBATIDO] |
+| 3 | `segar_trillar` | Segar con hoz, acarrear los haces, trillar con varas o con la pisada del ganado, aventar | campos (la era, en la croa) | Todos; algo más mujeres en la siega | Julio–agosto (`siega_invierno`, `trilla_y_almacenado`), agosto–septiembre (`cosecha_mijos`) | — | Trillar: sí (golpes de varas). Segar: suave | Destreza | §3.1 y §3.6 de `trabajo-tiempos-y-rendimientos.md`; varas: Plinio XVIII 298, [RECONSTRUCCIÓN] para el castro |
+| 4 | `pastorear` | Guardar el ganado en su turno, ordeñar, arrancar la lana, dar de comer al ganado al abrigo | `pasto_monte`; en invierno, casa | Niños y niñas con el ganado menor; adultos con el mayor; turnos por casa | Todo el año (`pastos_bajos`, `pastos_altos`, `rastrojos`); de diciembre a febrero, al abrigo | Hilar | No (los animales, sí) | Destreza | Varrón II 10, 1, analogía; turnos (*vezeira*): Dias 1948, analogía, y 0018 §6 |
+| 5 | `moler` | Descascarillar la escanda y moler en el molino de vaivén; moler la bellota | casa | Mujeres | Todos los días; bellota en noviembre (`procesado_bellota`) | Cuidar | Sí: piedra contra piedra, rítmico | Destreza y aguante | `trabajo-tiempos-y-rendimientos.md` §2 (la tendencia femenina es [RECONSTRUCCIÓN]) |
+| 6 | `hilar_tejer` | Cardar, hilar con huso, tejer en telar de pesas | casa (y donde se pastorea) | Mujeres, también ancianas | Todo el año; más en invierno y en las veladas (`hilado_y_tejido`) | Pastorear, cuidar, velada | Tejer: suave (el telar). Hilar: no | Destreza | `trabajo-tiempos-y-rendimientos.md` §4; García Ramos 1909, analogía de la práctica |
+| 7 | `acarrear` | Leña y agua | `bosque` (leña), `rio_fuente` (agua) | Todos; niños desde los 6–7 años la leña menuda | Todos los días; más leña en invierno; corta en enero–febrero (`lena_y_canteria`) | — | Leña: sí (hacha). Agua: no | Fuerza | Ídem §5; Varrón II 10, 7 |
+| 8 | `recolectar` | Bellota (vareo), frutos, setas y miel | `bosque`, `pasto_monte` | Todos, con niños | Bellota en octubre–noviembre (`recogida_bellota`); frutos en septiembre; `data/silvestres.json` | — | Vareo: suave | Destreza | Ídem §5.3; 0009 (especies sin restos, como reconstrucción) |
+| 9 | `cazar_pescar` | Rececho, espera, batida con perros, lazos; pesca de trucha y anguila | `bosque`, `rio_fuente` | Hombres; jóvenes con lazos | Todo el año, sin cazar hembras preñadas (0017 §5) | — | Batida: sí (perros, voces). Lo demás: no | Fuerza y destreza | 0009, 0017; `caza-pesca-metodos-y-poblaciones.md` |
+| 10 | `construir` | Cabaña de la casa u obra común (parapeto, foso, cercado, fosas) | croa y su borde | Todos en el acarreo; hombres en la cantería; cada casa según sus adultos | Temporada baja: diciembre–marzo y entre la siega y la siembra de otoño; reparaciones en marzo (`reparacion_casas`) | — | Sí: madera, piedra, tierra | Fuerza | `trabajo-tiempos-y-rendimientos.md` §7; 0018 §5 |
+| 11 | `cuidar` | Cocinar; cuidar a bebés, niños, enfermos y ancianos; curar; asistir partos | casa | Madres, abuelas y hermanas mayores; la persona que cura | Siempre | Hilar, moler | No | Destreza | `personas.md` §9; `salud-medicina-y-curacion.md` |
+| 12 | `reunirse` | Asamblea, banquete, fiesta, visita a otra casa | croa, casa o `fuera` | Cabezas de casa en la asamblea; todos en las fiestas | Asambleas de estación; fiestas de fin de siega, matanza y solsticios (0015 §6) | — | Sí: voces; música en las fiestas (0020 §4) | — | 0018 §4 y §8; 0015 §6 |
+
+- **Ruido por lugar:** el sonido sale de la actividad y el lugar juntos. Por ejemplo, `acarrear` en el bosque es el hacha y junto al río no suena. Uxía no necesita más campos.
+- **Combinar tareas (0015 §4):** en el prototipo solo se combina hilar con pastorear, con cuidar o en la velada, al **50 % del rendimiento del hilado** (30–70 %, equilibrio de `trabajo-tiempos-y-rendimientos.md`). El coste según la experiencia, los materiales y el estado llega con el mapa de habilidades (provisional, 0020; P38).
+- **Forjar, alfarería y curtir** no están en el año 1: el grupo fundador no tiene por qué llevar herrero, y el bronce llega de Alto do Castro (`castros/alto-do-castro.md`, implicación 2). Entran con los oficios (P33) añadiendo códigos al final.
+
+### 3.6 Cómo reparte cada casa su trabajo
+
+Cada día, cada casa (propuesta, con reglas que ya decidió el director):
+1. **Tareas diarias fijas:** moler, agua, leña, cocinar y cuidar a los bebés, en horas según sus bocas (`trabajo-tiempos-y-rendimientos.md`, «Parámetros propuestos»).
+2. **Turnos del castro:** pastoreo por turnos según los animales de cada casa (0018 §6) y su parte de la obra común, según sus adultos y en temporada baja (0018 §5).
+3. **Tareas del calendario** con su ventana: la urgencia es lo que falta dividido entre lo que queda de ventana. Lo que no se hace a tiempo se pierde: menos superficie sembrada o más pérdida en la siega.
+4. **Cuántas horas quiere trabajar la casa** (regla de Chayanov, 0015 §8): más cuantas más bocas por brazo tenga o cuanto más retrasada vaya, menos si va sobrada, con el cansancio como límite. Con el esfuerzo extra (0015 §9) se alarga la jornada hasta 12 h y se descansa menos, a costa de cansancio y ánimo.
+5. **Quién hace qué:** cada persona apta va a la tarea más urgente que puede hacer, prefiriendo la costumbre por sexo y edad como peso, no como regla (0008), y la fuerza o la destreza que pida la tarea. La capacidad por edad es la tabla de `trabajo-tiempos-y-rendimientos.md` §8.2, y la fuerza va persona a persona (0015 §5 y §7). Quien no tiene tarea descansa.
+6. **Embarazo y crianza:** en el último tramo del embarazo y en los 40 días tras el parto, sin trabajo pesado ni lejos de casa; con un bebé de menos de un año, solo tareas cerca de casa (0015 §5; equilibrio).
+7. **Mal tiempo:** los días de lluvia fuerte del generador del tiempo no hay trabajo de campo; se pasa a las tareas de casa.
+8. **Fiestas:** fin de la siega, matanza y solsticios: `reunirse` (0015 §6).
+
+**Las horas no sobran: se pagan en descanso.** La cuenta de §3.8 da un 39–50 % de la capacidad máxima, pero esa capacidad no es gratis. Lo que no se trabaja se descansa, y el descanso mantiene el ánimo y la salud (Chayanov: se trabaja lo que hace falta). Por eso la obra común y el esfuerzo extra cuestan cansancio y ánimo, no «horas libres».
+
+### 3.7 Comida: lo mínimo de H1.5 para que el año no mienta
+
+| Pieza | Regla mínima | Parámetros | Base |
+|---|---|---|---|
+| **Comida de cada casa** | Una reserva en kilocalorías y, aparte, la simiente de cada cultivo. La simiente no se come salvo decisión de la casa (dilema 1, opción d) | — | Almacenamiento familiar (Sastre 2004: 102, [DEBATIDO]) |
+| **Consumo** | Por persona y día, según unidades de consumo por edad y sexo: niños de 0–9, 0,5; 10–14, 0,8; 15–19, 1,0; mujeres adultas, 0,8; hombres adultos, 1,0; mayores de 60, 0,8; embarazo y lactancia, +0,15. La unidad se fija para que la media del castro dé 2200 kcal por persona y día (con el grupo fundador, unas 2800 kcal la unidad) | 2000–2500 kcal por persona | `data/economia.json` (`energia_persona_dia`); pesos de Sahlins como convención (`trabajo-tiempos-y-rendimientos.md` §8.1), [RECONSTRUCCIÓN] |
+| **Cosecha** | Al terminar la trilla: superficie × rendimiento × multiplicador del tiempo del año × parte segada a tiempo | 700 kg/ha (400–1000); 3300 kcal/kg | `data/economia.json`; `economia-dieta-y-calendario.md` §4.1; `tiempo-anual-y-cosechas.md` |
+| **Tiempo del año** | El generador de `tiempo-anual-y-cosechas.md`: año normal o lluvioso con rachas, y siete sucesos por ventana con su efecto en cada cultivo | Probabilidades de su tabla | 0016 §2; P5, P6 y P8 |
+| **Leche y carne** | Leche de abril a agosto por cabeza que pare; carne en la selección de otoño y la matanza | Leche por parto: 200 L la vaca, 25 L la oveja y 50 L la cabra | `ganado-rebanos-y-manejo.md` §5.1 [RECONSTRUCCIÓN]. Las kcal por litro y por kilo de carne no están en la biblia: equilibrio hasta que @Iria dé la fuente |
+| **Bellota, caza, pesca y recolección** | Por horas trabajadas, con un rendimiento fijo por estación (aún sin poblaciones que se agoten) | Bellota 10 kg/h recogida, más procesado; caza y pesca, pequeñas (≈ 3 % de la carne, 0009) | `trabajo-tiempos-y-rendimientos.md` §5.3; 0009 |
+| **Pérdidas en el almacén** | Al día, y más si el grano se guardó húmedo (dilema 2, opción a) | 12 % al año (5–25 %) | `data/economia.json` |
+| **Ración** | La casa come su necesidad si tiene; con una norma de ración, el 90 % o el 80 %; si no tiene, lo que haya | — | 0016 §3 |
+| **Hambre** | Cada persona acumula los días que come menos del 80 % de su necesidad. Con hambre baja la capacidad de trabajo (×0,9 y luego ×0,75), y con hambre larga sube la mortalidad de menores de 5 y mayores de 60, enganchada a la demografía de fondo | Calibración de 0016 §3: en el año malo, de +30 a +150 % de muertes | 0016 §3; `crisis-demograficas.md` |
+| **Cansancio y ánimo** | Uno de cada por persona, de 0 a 100. El cansancio sube con las horas por encima de lo normal y baja al descansar; el ánimo, con el hambre, el esfuerzo extra, el abrigo, las fiestas y los resultados | Equilibrio | `personas.md` §3–§4, reducido a lo mínimo |
+
+**Lo que se queda fuera del año 1, y se dice en la demo:**
+- el ganado va en recuentos por casa con partos y muertes por tasas, no animal a animal (P9 llega con el sistema de ganado);
+- la fauna no se agota todavía;
+- no hay maestría (la capacidad depende de la edad, el sexo y el estado);
+- no hay epidemias, solo la mortalidad de fondo;
+- no hay conflictos con los vecinos, comercio ni intercambios con los vecinos simplificados.
+
+Así el prototipo no miente: lo simplificado se ve como simplificado y ninguna cifra se enseña con más precisión de la que tiene (semanas en horquilla, no kilos).
+
+### 3.8 Cuenta a mano del año (sin medir en la simulación)
+
+Guion propio con las cifras de `trabajo-tiempos-y-rendimientos.md`, `data/economia.json` y la situación de partida de §3.1, para un grupo de 26 personas: 16 adultos, 1 de 12–15 años, 4 de 6–11 y 5 de 0–5, en 6 casas. **No es una medición:** la repetirá Antía con el prototipo (§6).
+
+| Qué | Cifra | Lectura |
+|---|---|---|
+| Comida que necesita el castro en un año | 20,9 millones de kcal (unos 6300 kg de grano equivalente) | — |
+| Campos objetivo | 10,4 ha de cereal: 7,3 de invierno y 3,1 de mijos, más 1 ha de habas | Al llegar hay sembradas 5,1 ha de invierno (70 %) |
+| Hueco de primavera (del 20 de marzo al 15 de julio) | 6,7 millones de kcal; con algo de leche, unos 1900 kg de grano | Una reserva media de 16 semanas da 1940 kg: llega justa, y las casas por debajo de la media no llegan → **dilema 1** |
+| Cosecha de invierno del año 1 | Unos 3600 kg | Sembrar en otoño la superficie completa (7,3 ha) pide unos 1030 kg de simiente: **comer o sembrar** |
+| Comida producida en el año (cereal, mijo, habas, leche, carne, bellota y caza) | Unos 20 millones de kcal | Casi la necesidad del año. El castro llega al segundo hueco de primavera algo corto si amplía campos: la tensión del segundo año |
+| Horas de trabajo del año sin obra común | Unas 26 000 h: campo, 4000; molienda y descascarillado, 6300 (casi una cuarta parte del total); leña, 1900; agua, 950; cocina, 2200; pastoreo, 3900; hilado y tejido, 2400; cabañas, 2400; bellota, 1200 | Unas 1450 h por adulto (cada niño cuenta según su edad) |
+| Con una obra común de 50 jornadas por adulto | +7200 h → 33 000 h | Unas 1850 h por adulto, en el extremo alto de las analogías (los tupuri, unos 190 días de todo tipo de trabajo). **La obra común se paga en descanso** |
+| Uso de la capacidad máxima (jornada más velada, 320 días) | 39 % sin obra; 50 % con obra | El trabajo no es el cuello de botella; lo son el calendario, el tiempo y la comida |
+| Siega de julio | 5,1 ha: de 2 a 5 días de siega con todos o con la mitad de los adultos | **El dilema 2 es de ventana de tiempo, no de brazos** |
+
+Conclusiones para el diseño:
+1. La tensión del año está en la **comida a destiempo** (primavera), en el **tiempo** (siega) y en el **descanso** (obra común), no en la falta de manos.
+2. La molienda es la tarea más pesada: el molino rotatorio será un salto visible más adelante (`trabajo-tiempos-y-rendimientos.md`, implicación 4).
+3. La reserva de partida es el mando principal de la dificultad del primer año.
+
+## 4. Qué necesita del núcleo (para Antía)
+
+Antía hará la agenda por franjas y la cola de órdenes (0020 §1). Lo técnico es suyo; aquí va **qué tiene que entrar y salir** para que el diseño funcione.
+
+### 4.1 Las órdenes de la cola
+
+Solo dos tipos para el año 1 (los nombres en el código, en inglés, los pone Antía):
+
+| Orden | Campos | Cuándo se aplica |
+|---|---|---|
+| Proponer en la asamblea | asamblea (id), propuesta (código del catálogo), opción, insistir (sí o no) | El día de la asamblea, antes de resolverla |
+| Responder a un dilema | dilema (id), opción | El día en que se abrió el dilema |
+
+- **Paradas:** el núcleo marca una **decisión pendiente** (asamblea o dilema) y la simulación no pasa de ese día hasta recibir las órdenes o la orden de «nada». En las partidas por lotes, un guion de órdenes da las respuestas; sin guion, se aplica «lo que harían sin ti».
+- **Reproducible:** misma semilla y mismas órdenes, mismo resultado. Las órdenes se guardan en la partida y en el registro de sucesos.
+- **Pausa y velocidad** no son órdenes: no cambian la simulación.
+- La misma cola servirá en Unreal. Las órdenes de construcción esperan a la pregunta de rumbo 1 (§9).
+
+### 4.2 Lo que sale
+
+- **Agenda:** por persona viva (de Castrolandín y de Alto do Castro), día y franja: actividad principal, lugar y actividad secundaria (0 si no hay). Se consulta por la interfaz C para un día dado.
+- **Por casa:** cabeza; miembros; bocas (unidades de consumo) y brazos (adultos equivalentes); comida en kcal y en semanas; simiente por cultivo; campos por cultivo (hectáreas y estado); ganado (recuentos por especie); deudas de jornadas o de grano con cada casa; parte de la obra común y lo aportado; confianza en el jugador; peso en la asamblea; carácter; ánimo y cansancio medios.
+- **Por castro:** obras (tipo, jornadas hechas y necesarias); sucesos del tiempo ya observados y la señal de riesgo en palabras (P4); la decisión pendiente, con sus opciones y «lo que harían sin ti».
+- **Por asamblea:** por propuesta, la opción, la postura, el peso y las dos razones principales de cada casa, la voz del jugador y el resultado.
+- **Sucesos nuevos** (Antía les da número; solo se añaden): orden aplicada, asamblea celebrada, resultado de una propuesta, norma incumplida, dilema abierto, dilema respondido, siembra, cosecha (casa, cultivo, kg, pérdidas y su causa), escasez en una casa, ayuda o préstamo entre casas, deuda saldada, avance de una obra (25, 50, 75 y 100 %), suceso del tiempo (A–G y T), fiesta o banquete, cambio de confianza (casa, cantidad y causa). La muerte por hambre usa `kDeath` con una causa nueva.
+
+### 4.3 Datos nuevos en `data/` (con cargador, validador y pruebas)
+
+| Archivo | Contenido | Estado |
+|---|---|---|
+| `actividades.json` | Las 13 actividades y los 7 lugares de §3.5: código, lugares, tendencias por sexo y edad, fuerza o destreza, combinable con, ruido, certeza y fuentes | Nuevo (P38) |
+| `trabajo.json` | Rendimientos de las tareas, jornada por mes y capacidad por edad de `trabajo-tiempos-y-rendimientos.md`, con la fuerza persona a persona (0015 §7) | Ya desbloqueado por 0015 (objetivo 4 de `ESTADO.md`); el año 1 necesita solo las filas de §3.6–§3.7 |
+| `clima.json` | El generador de `tiempo-anual-y-cosechas.md` y la respuesta de cada cultivo | Nuevo (P5, P6 y P8) |
+| `asamblea.json` | Pesos, voz del jugador, umbrales, costes de insistir y cambios de confianza (§3.2); catálogo de propuestas con sus opciones (§3.3); disparadores y límites de los dilemas (§3.4) | Nuevo, todo de equilibrio (P34–P36) |
+| `partida_fundacion.json` | Situación de partida de §3.1 | Nuevo (P37) |
+
+Se usan los que ya existen: `cultivos`, `calendario`, `economia`, `ganado`, `ganado_ciclo` y `silvestres`.
+
+### 4.4 Lo mínimo de H1.5 y en qué orden
+
+Sin esto el año no tiene sentido; por orden de dependencia:
+1. **Casas** (0012): cabeza, miembros, cada familia fundadora como casa; las parejas nuevas, según 0012 §2.
+2. **Trabajo en horas** con la capacidad por edad y sexo, y el reparto de §3.6, que es lo que produce la agenda.
+3. **Campos por casa** con el calendario y sus ventanas.
+4. **Tiempo del año** (generador).
+5. **Comida por casa** (§3.7): consumo, cosechas, leche y carne en recuentos, bellota, pérdidas y ración.
+6. **Hambre, cansancio y ánimo** mínimos, con el enganche a la mortalidad de fondo.
+7. **Asamblea, confianza y dilemas** (§3.2–§3.4) y la cola de órdenes.
+8. **Alto do Castro con las mismas reglas,** sin jugador (0009). Es el socio de las ayudas y la prueba de que lo que no se mira sigue funcionando.
+
+## 5. Interacción con otros sistemas
+
+| Sistema | Qué toma o qué da |
+|---|---|
+| Demografía y nombres (ADR 0007, 0010; 0018 §1–3) | Nacimientos, muertes, parejas y mudanzas siguen como están; el hambre añade un multiplicador de mortalidad; la boda entre castros alimenta el dilema de reserva |
+| Casa, residencia y herencia (0012) | La casa es la unidad de comida, trabajo y voto |
+| Tiempo y cosechas (0016 §2) | Generador y respuesta por cultivo; da el dilema 2 |
+| Crisis (0016) | El hambre del año 1 es la primera crisis real; las epidemias y la violencia esperan |
+| Cooperación (0018 §5–§8) | Asamblea, obras, *roga*, turnos de pastoreo, escala de disputas y banquetes |
+| Trabajo (0015) | Horas, combinación de tareas, capacidad, días sin trabajo, Chayanov, esfuerzo extra |
+| Ganado (P9–P15) | Recuentos por casa en el año 1; el sistema completo después |
+| Arte (Xoán) | Código de actividad ↔ postura en Blender y animación en Unreal; lugar ↔ zona del terreno |
+| Sonido (Uxía) | Actividad y lugar ↔ ruido; la música, solo en `reunirse` durante las fiestas (0020 §4); un aviso sonoro por dilema |
+| Unreal | Agenda y cola de órdenes por la interfaz C |
+| Códice (Iria) | Entradas de la salida preparada (§3.1), la asamblea, la *roga*, el hueco de primavera y la siega lluviosa |
+
+## 6. Métricas para comprobarlo en la simulación
+
+Se miden con `galsim` por lotes y un informe nuevo en `tools/`, con **cinco guiones de órdenes** que hacen de jugadores tipo:
+- sin órdenes;
+- prudente (reservas y diversificar);
+- atrevido (más escanda, ampliar campos y obra grande);
+- trabajador (esfuerzo extra siempre y obra);
+- festivo (banquetes y ración plena).
+
+Todos los umbrales son de equilibrio y se ajustan con la demo.
+
+| Métrica | Objetivo | Por qué |
+|---|---|---|
+| Supervivencia del castro en el año 1, sin órdenes, en 200 semillas | ≥ 99 % | La comunidad vive sola (0009) |
+| Muertes por hambre en el año 1 | 0–1 en ≥ 95 % de las semillas | «Escasez frecuente, hambre mortal rara» (`tiempo-anual-y-cosechas.md`, implicación 5) |
+| Partidas con alguna casa en escasez (dilema 1) | 40–80 % | Ni siempre ni nunca |
+| Dilemas distintos por año | ≥ 2 en el 80 % de las semillas; nunca más de 5 paradas | Ritmo (§3.4) |
+| Las decisiones importan | Entre el mejor y el peor guion, ≥ 4 semanas de diferencia media en la reserva para el segundo hueco de primavera | Si no se nota, no es una decisión |
+| No hay estrategia dominante | Ningún guion es el mejor a la vez en reserva final, avance de la obra, ánimo medio y confianza en más del 70 % de las semillas | Dilemas con coste |
+| Propuestas que salen sin insistir | 50–85 % | Si sale todo, la asamblea es decorado; si no sale nada, frustra |
+| Coste de insistir | Insistir siempre deja la confianza media por debajo de «poco» antes de fin de año en ≥ 80 % de las semillas | Que abusar cueste (0018 §4) |
+| Horas por adulto y año | 1400–2000 sin contar la obra; días de campo y ganado, 80–160 | `trabajo-tiempos-y-rendimientos.md` §9.2 |
+| Siega | Pérdida media por lluvia sin intervenir cerca de la del suceso E; con la opción a, menos de la mitad | Que la opción tenga efecto y no sea gratis (más pérdidas en el almacén) |
+| Agenda coherente | 0 personas sin agenda; 0 menores de 6 años trabajando; 0 actividades de fuerza en el último tramo del embarazo; 0 actividades de campo en día de lluvia fuerte | Comprobación automática de absurdos |
+| Rendimiento | Un año de los dos castros con agenda en menos de 0,5 s en `debug` en la nube | Que se puedan correr lotes |
+
+## 7. Criterios de aceptación y demo
+
+### 7.1 Criterios de aceptación
+
+Amplían los de `ESTADO.md`, objetivo 2:
+1. Se juega un año completo (4 asambleas, los dilemas que salten y el balance) desde la línea de comandos, respondiendo en pantalla o con un guion de órdenes.
+2. Misma semilla y mismas órdenes ⇒ misma huella del estado (prueba automática). Guardar → cargar → continuar da lo mismo, también guardando en una parada pendiente.
+3. Cada orden, cada resultado de asamblea y cada dilema queda en el registro de sucesos. Cada línea del resumen de estación remite a uno o más sucesos (comprobación automática: ninguna línea sin causa).
+4. La agenda existe para todas las personas vivas de los dos castros, se consulta por la interfaz C y pasa las comprobaciones de absurdos de §6.
+5. Las métricas de §6 están medidas en un informe y las que no se cumplen se explican.
+6. Todo lo provisional está en `provisionales.md` y se ve en la demo.
+
+### 7.2 Cómo se le enseña al director
+
+1. **Una partida por chat** (cabe en una sesión): Breogán juega con él el año con la semilla 42. Cada asamblea llega como una ronda numerada, igual que las preguntas, y él contesta «1b, 2a, 3c». Breogán ejecuta el guion y le pega el resumen de la estación. Son 4 rondas, más los 2 o 3 dilemas y el balance.
+2. **Informe HTML del año** (`docs/informes/un-ano.html`): cronología con causas, comida de cada casa por semanas, horas por actividad y estación, confianza y ánimo, y **la misma semilla jugada con otras decisiones** (sin órdenes, prudente y atrevida), lado a lado.
+3. **En qué fijarse:**
+   - si las decisiones se sienten como decisiones;
+   - si las razones de las casas se entienden a la primera;
+   - si el año dura lo justo (el objetivo son unos 20 minutos);
+   - la lista de provisionales que se ven en juego (P34–P40 y las del tiempo), para cambiarlas si quiere.
+4. **Para jugarlo él**, cuando haya compilación de Windows: los pasos, en `docs/tareas-pc.md`.
+
+## 8. Riesgos
+
+| Riesgo | Qué lo haría aburrido o falso | Cómo se evita |
+|---|---|---|
+| **El H1.5 mínimo se convierte en el H1.5 entero** | Seis sesiones se vuelven quince | La lista cerrada de §4.4 y lo que se queda fuera en §3.7; lo que no esté ahí va a la siguiente versión |
+| **La asamblea parece azar** | El jugador no entiende por qué le dicen que no y deja de proponer | Razones por casa en una frase; peso y postura a la vista; «lo que harían sin ti» siempre visible |
+| **Menús de trámite** | Doce decisiones iguales cada año | Tres propuestas como mucho, opciones cerradas con precio y dilemas que solo salen del estado; medir con la demo |
+| **El año sale fácil** | Con un 39–50 % de la capacidad ocupada, nada aprieta | La tensión está en la comida a destiempo, el tiempo y el descanso (§3.8); la reserva de partida es el mando; medir con los guiones |
+| **El año sale imposible** | Hambre segura en primavera | La misma reserva, calibrada al 40–80 % de partidas con escasez |
+| **Cifras sin base que parecen datos** | El prototipo «miente» | Todo parámetro con su certeza en `data/`; horquillas en pantalla; la lista de simplificaciones en la demo |
+| **La salida preparada no es plausible** | Un anacronismo de partida | Revisión de Iria (§3.1); en el códice, como reconstrucción |
+| **Carácter de casa provisional** | Hay que tirarlo al llegar la personalidad | Dos ejes que se derivan después de los cinco de 0009 §2 sin cambiar las reglas |
+| **Diseñar un juego por turnos sin querer** | El prototipo se para por estaciones y el juego completo es de tiempo continuo (visión, 0004 §2) | Las paradas son una herramienta del prototipo; el ritmo del juego completo es una pregunta de rumbo tras la demo (§9, pregunta 2) |
+| **Alto do Castro con las mismas reglas duplica el equilibrio** | Alto se muere de hambre o rebosa sin que nadie mire | Las mismas métricas de §6 también para Alto do Castro |
+
+## 9. Preguntas para el director (rumbo)
+
+Las de detalle de este documento ya van como provisionales (P34–P40). De rumbo quedan dos, apuntadas en `pendientes.md`:
+
+**1. ¿Cómo encaja la construcción libre con «influir, no decretar»?** El director pidió construcción libre, donde y como quiera el jugador (0014 §5), y también que el gestor influya sin decretar y que las obras comunes las acuerde la asamblea (0018 §5 y §10). Afecta a las obras del prototipo y a las órdenes de construcción que usará Unreal.
+- **a) ★ El jugador traza libremente qué se construye y dónde (planos sin el límite de la planta excavada, con las reglas de materiales y trabajo de cada época), pero levantarlo lo deciden quienes lo hacen:** la obra común, la asamblea; la casa de una familia, esa familia; en modo persona, lo suyo con sus manos y con quien quiera ayudarle. Es coherente con 0018 y con la planta como patrón de lo que la comunidad hace sola.
+- b) Construcción directa, como en *Age of Empires*: el gestor coloca la obra y la gente la hace, con coste de opinión si la comunidad no la quiere. Más inmediato, pero choca con «no decreta».
+- c) Solo en modo persona: el gestor propone y quien construye es la persona que lleva el jugador. Muy inmersivo, pero el gestor pierde su herramienta más visible.
+
+**2. (Después de la demo) ¿Se para el juego completo en cada estación?** El prototipo se para por estaciones para poder probar el bucle. En el juego completo, con mapa y tiempo continuo (0004 §2: pausa y velocidades), puede no tener sentido.
+- **a) ★ (a confirmar con lo que se mida en la demo) No: el tiempo corre; las asambleas y los dilemas llegan como avisos con la estación, y solo paran si el jugador quiere o si son graves.**
+- b) Sí, como el prototipo: un juego de estrategia por estaciones.
+- c) Que lo elija el jugador al empezar la partida.

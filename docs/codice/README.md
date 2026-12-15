@@ -1,0 +1,67 @@
+# El códice
+
+El códice es la parte del juego que se puede consultar en cualquier momento para saber qué hay de cierto en lo que ves. Cada entrada le cuenta al jugador:
+- **qué se sabe** del pasado,
+- **qué se discute**,
+- **qué hemos reconstruido** para poder jugar,
+- **qué licencias** se toma el juego a sabiendas.
+
+Todo va con sus fuentes. Es la cara visible del rigor histórico del proyecto (`CLAUDE.md`, `<rigor_historico>`).
+
+Por ahora vive aquí, en Markdown. Cómo entra en el juego (formato de datos, pantalla, enlaces desde la interfaz) lo deciden Antía y Roi.
+
+## Quién lo escribe
+
+- **Iria (historia)** escribe y mantiene las entradas, a partir de la biblia histórica (`docs/historia/`).
+- **Antes de entrar en el juego,** cada entrada pasa una revisión de Iria en una instancia distinta de la que la escribió, como el resto de la biblia (`docs/historia/README.md`).
+- **Las licencias creativas** solo entran si el director las ha aprobado, con la decisión enlazada.
+
+## Formato de cada entrada
+
+Un archivo por tema, con este orden:
+
+1. **Título,** en forma de pregunta o de tema claro («¿Qué lengua hablaban?»).
+2. **En pocas palabras:** de 3 a 5 frases para quien no quiera leer más.
+3. **Lo que se sabe** ([CONSENSO]): acuerdo entre especialistas o un dato directo (un hallazgo, una inscripción, un texto antiguo). De un texto antiguo, se dice quién lo escribe y desde dónde.
+4. **Lo que se discute** ([DEBATIDO]): las posturas, cada una con quién la defiende.
+5. **Lo que hemos reconstruido** ([RECONSTRUCCIÓN]): qué hueco rellena el juego y con qué analogía.
+6. **Licencias creativas:** en qué se aparta el juego de lo que se sabe, por qué y qué decisión del director lo respalda. Se omite si no hay ninguna.
+7. **Fuentes:** autor, año, título y enlace. Se dice si el estudio la leyó entera, en parte o solo citada por otros.
+8. **Para el estudio** (no se enseña al jugador): los documentos de la biblia, los datos y las decisiones relacionadas.
+
+**Lo que está [SIN VERIFICAR] no entra en el códice.** Si hace falta nombrarlo, se dice que no se ha podido comprobar.
+
+## Cómo se escribe
+
+- **Para el jugador:** frases cortas, sin jerga. Los términos técnicos se explican la primera vez («una inscripción: un texto grabado en piedra»).
+- **El estudio habla en primera persona del plural** («hemos reconstruido»; provisional).
+- **Tono serio,** como pide `CLAUDE.md` (`<contenido>`): los temas duros se cuentan con su grado de certeza y sin recrearse en ellos.
+- **Las fechas,** en años antes o después de Cristo («hacia el 300 a. C.»). Las medidas, en el sistema métrico: el códice es la voz del juego, no la de sus personas (`docs/historia/guia-de-habla.md` §1).
+- **Los autores antiguos** se citan con su obra y su pasaje (Estrabón III 3, 7), y se recuerda que escriben desde Roma o desde Grecia.
+
+## Entradas
+
+| Entrada | Tema | Estado |
+|---|---|---|
+| [`lengua-y-habla.md`](lengua-y-habla.md) | La lengua de los galaicos, por qué en el juego hablan castellano (licencia creativa, decisión 0020 §5) y la música (0020 §4) | v0, sin revisar |
+
+## Entradas previstas
+
+Ya están prometidas en las decisiones y en la biblia. El orden es orientativo.
+
+- **Licencias creativas:**
+  - nadie forma pareja antes de los 18 años (0011);
+  - la regla de los primos frente al ADN antiguo (0018).
+- **Nombres:**
+  - nombres de inscripciones romanas usados en el Hierro, que en el Hierro I son una reconstrucción más débil (0008 §9);
+  - los cuatro femeninos reconstruidos y el nombre del padre antes de Roma (0015).
+- **Sociedad:**
+  - dónde vive la pareja, la casa y la herencia (0012);
+  - la ayuda mutua y los banquetes (0018);
+  - la asamblea de las casas.
+- **Salud:** qué enfermedades había y cuáles no (0016).
+- **El castro:**
+  - la planta excavada de Castrolandín como «lo que se sabe que se construyó» (0014);
+  - la imagen del castro hacia el 50 a. C.
+- **¿Eran celtas?** El debate arqueológico e historiográfico (`04-hierro-castreno/guerra-creencias-y-comercio.md` §4).
+- **Las fuentes antiguas:** quién escribe sobre el Noroeste y desde dónde (`fuentes-clasicas.md`).

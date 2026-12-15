@@ -70,7 +70,7 @@
 
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 7): los montañeses sacrifican a **Ares** (nombre griego que da a un dios indígena desconocido) un **macho cabrío**, **prisioneros de guerra** y **caballos**.
 - **[CONSENSO sobre el texto]** Estrabón (III 4, 16): "**algunos dicen** que los galaicos no tienen dioses", mientras que los celtíberos y sus vecinos del norte sacrifican a un **dios sin nombre** en las noches de luna llena, ante las puertas, bailando hasta el amanecer. Schulten propuso que ese dios era la luna, pero es una inferencia.
-- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Silio Itálico (*Punica* III 344–353, aprox.; épica del s. I d. C.) atribuye a los jóvenes de Callaecia la adivinación por entrañas, aves y llamas, cantos en su lengua y danzas golpeando las *caetrae* (ver `sociedad-y-demografia.md` §3.1).
+- **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Silio Itálico (*Punica* III 344–353, cotejado en latín el 15-12-2026; épica del s. I d. C.) atribuye a los jóvenes de Callaecia la adivinación por entrañas, aves y llamas, cantos en su lengua y danzas golpeando las *caetrae* (ver `sociedad-y-demografia.md` §3.1).
 - **[DEBATIDO]** **Lectura crítica:**
   - El "ateísmo" de los galaicos refleja la incapacidad del observador para reconocer cultos sin templos ni imágenes, y la propia epigrafía lo desmiente (Bermejo Barrera 1982).
   - Los sacrificios humanos son un tópico de la barbarie en la etnografía grecolatina.

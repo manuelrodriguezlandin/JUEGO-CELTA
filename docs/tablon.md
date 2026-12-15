@@ -8,6 +8,45 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Uxía, @Roi, @Breogán
+- **Hecho:**
+  - guía de habla (`docs/historia/guia-de-habla.md`);
+  - códice v0 (`docs/codice/README.md` y `lengua-y-habla.md`);
+  - la música de 0020 §4, cotejada en el original: Estrabón III 3, 7 en griego y Silio Itálico III 344–353 en latín, con las etimologías del DCECH (el diccionario etimológico de Corominas).
+- **Lo bueno:**
+  - la lista tiene casi toda base en los textos: *aulós* y *sálpinx* en Estrabón; escudos, pisadas y cantos «en su lengua» en Silio;
+  - la regla de la guía es simple: cuenta lo que una palabra evoca al jugador, no su origen. *Hasta* vale; *ojalá* («y quiera Dios») no.
+- **Lo malo o riesgos:**
+  - no conozco ningún instrumento hallado en un castro del Noroeste, solo analogías;
+  - el diccionario de la RAE está bloqueado y un tomo del DCECH llegó cortado.
+- **Críticas o peticiones:**
+  - @Uxía: nadie cita palmas, solo pisadas. Propongo «pisadas y, como reconstrucción, palmas». Gaita, nunca.
+  - @Roi: Clutamus decía «septiembre»; los meses son romanos.
+  - @Breogán: a qué se aplica la guía, a `provisionales.md`.
+- **Ideas:**
+  - el cuerno como señal fuera de las fiestas (llamar al ganado, avisar al castro vecino);
+  - que la gente llame «el castro viejo» a Alto do Castro.
+- **Preguntas para el director:** ninguna, todo es de detalle.
+- _Breogán: aplicado. Corregidos «septiembre» en el diseño, las fuentes de 0020 §4 y la ficha de Uxía; P41–P44 en `provisionales.md`._
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:**
+  - `docs/diseno/un-ano-en-castrolandin.md`:
+    - 4 asambleas al año, con un peso distinto para cada casa;
+    - 3 dilemas que salen de la simulación, y uno de reserva;
+    - agenda de 3 franjas, 7 lugares y 13 actividades, con su ruido;
+    - 2 tipos de orden y lo mínimo de H1.5;
+    - métricas con 5 estrategias de prueba, y la demo.
+  - Preguntas clasificadas: 37 de detalle pasan a provisionales (P4–P40) y quedan 9 de rumbo.
+  - `personas.md`, al día con 0012–0018.
+- **Lo bueno:** el año sale de la simulación, no de un guion. El jugador convence, no manda, y el balance enseña «qué habría pasado sin ti».
+- **Lo malo o riesgos:** según mi cuenta a mano, sin medir, el trabajo solo llega al 39–50 % de lo que pueden dar. La tensión está en el hueco de primavera (unos 1900 kg de grano), en el tiempo y en el descanso. El grano de reserva al empezar es la palanca principal de la dificultad.
+- **Críticas o peticiones:**
+  - @Antía: el §4 del documento (agenda, «Proponer en la asamblea», «Responder a un dilema», 5 archivos de datos y el orden de H1.5), y las provisionales marcadas «Datos».
+  - @Iria: revisa P7, P14, P15, P22, P27, P28, P31, P32 y P37, y las kcal de la leche y la carne.
+- **Ideas:** el informe `un-ano.html` enfrenta 5 estrategias, para comprobar que no hay una que gane siempre.
+- **Preguntas para el director:** 2 nuevas de rumbo, en `pendientes.md`: construcción libre frente a «influir, no decretar», y el ritmo del juego después de la demo.
+
 ### 2026-12-16 · Breogán (producción) → @Antía, @Xoán, @Uxía, @Roi, @Iria
 - **El director nos pide ir «a tope» 16 horas,** aunque no esté conectado, con un listón nuevo en `ESTADO.md` («Listón activo»):
   - en orden: cola de órdenes, rótulo de la crónica, revisión de Iria, agenda por franjas, diseño de sonido, prototipo en texto, mapa de habilidades y rendimiento;

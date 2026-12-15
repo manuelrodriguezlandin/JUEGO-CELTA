@@ -15,19 +15,28 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 
 ## Borradores
 
-- [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio.
+- [`un-ano-en-castrolandin.md`](un-ano-en-castrolandin.md): **«Un año en Castrolandín»**, el prototipo de texto de 0020 §1 (15-12-2026). Contiene:
+  - el bucle por estaciones, con asambleas y dilemas;
+  - la agenda (franjas, lugares y actividades);
+  - las órdenes y los datos que necesita del núcleo;
+  - lo mínimo de comida y trabajo de H1.5;
+  - los criterios de aceptación y la demo.
+
+  Los detalles van como provisionales P34–P40; quedan dos preguntas de rumbo.
+- [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio; puesto al día con 0012–0018 el 15-12.
 - [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 
 ## Sistemas
 
 | Sistema | Fase | Estado |
 |---|---|---|
+| Prototipo de texto «Un año en Castrolandín» (bucle, asamblea, dilemas, agenda) | 1 | Borrador en `un-ano-en-castrolandin.md`; detalles provisionales P34–P40 |
 | Personas: necesidades, emociones, personalidad | 1 | Borrador en `personas.md`, pendiente del visto bueno |
-| Ciclo de vida: parejas, nacimientos, envejecimiento, enfermedad, muerte | 1 | Borrador en `personas.md`; crisis en la ronda 5 |
-| Trabajo, oficios y habilidades | 1 | Oficios y maestría en `personas.md`; trabajo, pendiente de la investigación de caza y pesca |
-| Alimentación, animales y calendario agrícola-ganadero | 1 | Investigación en curso (caza, pesca y poblaciones de fauna) |
+| Ciclo de vida: parejas, nacimientos, envejecimiento, enfermedad, muerte | 1 | Borrador en `personas.md`; parejas en 0018, crisis en 0016, salud en P29–P32 |
+| Trabajo, oficios y habilidades | 1 | Oficios en `personas.md` (P33); maestría de diez niveles (0017 §3), con el mapa por proponer; trabajo mínimo en `un-ano-en-castrolandin.md` §3.6 |
+| Alimentación, animales y calendario agrícola-ganadero | 1 | Versión mínima en `un-ano-en-castrolandin.md` §3.7; ganado y caza en P9–P21; documento completo de H1.5 pendiente |
 | Relaciones, cooperación y conflicto | 1 | Borrador en `personas.md` (§7, §10) |
-| Asentamientos: Castrolandín y Alto do Castro en paralelo | 1 | Borrador en `personas.md` (§10); tamaño en la ronda 5 |
+| Asentamientos: Castrolandín y Alto do Castro en paralelo | 1 | Borrador en `personas.md` (§10); tamaño decidido en 0016 §1 |
 | Control: organizador ⇄ individuo | 1 (Unreal) | Sin empezar |
 | Construcción y herramientas | posterior | Sin empezar |
 | Mapa real y mundo vivo | posterior | Sin empezar |

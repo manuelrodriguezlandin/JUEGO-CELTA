@@ -98,6 +98,7 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 - Estrabón (III.3.5, cotejar) dice expresamente que los ártabros "ahora" se llaman **arotrebas**. Plinio usa *Arrotrebae*; Mela, ártabros; Ptolomeo habla del "puerto de los ártabros" **[CONSENSO]** sobre los textos.
 - **[DEBATIDO]**: *Artabri* parece la forma de la tradición griega (Posidonio y Estrabón) y *Arrotrebae* la forma latina administrativa, posiblemente más cercana al nombre indígena. No he localizado en esta sesión al autor moderno que sostenga cada postura **[SIN VERIFICAR]**.
 - **Recomendación para el juego**: usar "ártabros" en castellano, por tradición, y mencionar *Arrotrebae* en el códice.
+  - **Actualización del 15-12-2026 (decisión 0020 §5):** en boca de las personas del juego, los pueblos se nombran en su forma documentada, sin castellanizar (`guia-de-habla.md` §5). Si el códice y la interfaz usan la forma castellana tradicional para explicar, lo deciden Roi y Breogán.
 
 ### 2.5 ¿Pueblos celtas?
 
@@ -305,7 +306,7 @@ Limitaciones **[CONSENSO]** sobre el método:
 - Mujeres: *Camala\**, *Cloutia\**, *Toutona\**, *Medama\**…; *Latronia\** y *Rotama\**, no, mientras sus masculinos no estén verificados.
 - Hombres: formas masculinas de femeninos documentados (*Ammius\**, *Apanus\**; *Apanus* quizá documentado en Mera, sin verificar), con prudencia.
 - \* = forma reconstruida. *Reburra* ya está documentada (CIL II 2566) y sale de esta lista; si se verifican *Camala* o *Cloutia*, pasan a la lista A.
-- Para el uso diario en el juego se pueden castellanizar (Reburro, Camalo, Boutia…), anotando la forma latina en el códice.
+- ~~Para el uso diario en el juego se pueden castellanizar (Reburro, Camalo, Boutia…), anotando la forma latina en el códice.~~ **Sustituido el 15-12-2026 por la decisión 0020 §5:** los nombres se dicen tal como están documentados, sin traducir ni castellanizar (`guia-de-habla.md` §5).
 
 **D · Épocas sin nombres conocidos** (Neolítico, Calcolítico, Bronce). Propuesta para el director: en esas épocas, usar **apodos descriptivos** en castellano ("la del río", "el de la piedra") o un sistema de nombres inventados, explícitamente marcados como ficción en el códice. Cualquier lista de nombres "prehistóricos" sería invención pura **[RECONSTRUCCIÓN]**.
 
@@ -357,7 +358,7 @@ Limitaciones **[CONSENSO]** sobre el método:
 1. **Mapa político del Hierro final**: se puede poblar con los etnónimos de las tablas del §2, indicando en el códice la fuente y la certeza de cada uno, y dejando "sin nombre conocido" las zonas sin dato.
 2. **Unidad básica**: el ***castellum*** (castro). Por encima, el pueblo (*populus/civitas*), cuya existencia política prerromana es discutida. El jugador debería ver que Roma refuerza y fija esas unidades tras la conquista.
 3. **Nombres de personas**: lista A por defecto, lista C marcada como reconstrucción y lista B solo tras verificarla. Con el paso a época romana, introducir gradualmente nombres latinos y filiaciones a la romana.
-4. **Formato del nombre en pantalla**: "Reburro, hijo de Camalo, del castro de X", fiel a la fórmula epigráfica.
+4. **Formato del nombre en pantalla**: "Reburrus, hijo de Camalus", fiel a la fórmula epigráfica y sin castellanizar (decisión 0020 §5; corregido el 15-12-2026, antes decía "Reburro, hijo de Camalo"). El castro se nombra aparte: el nombre antiguo de Castrolandín no se conoce.
 5. **Épocas sin nombres** (Neolítico–Bronce): necesitan una **decisión de diseño del director** (apodos descriptivos o nombres inventados marcados como ficción).
 6. **Religión**: Nabia, Bandua, Reve y Cosus se pueden usar con su grado de certeza; los demás teónimos, tras verificarlos.
 
