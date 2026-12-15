@@ -82,7 +82,7 @@ def stone(seed):
     # Round the block (superellipsoid-like) and add lumpy noise.
     r = np.abs(v).max(axis=1, keepdims=True)
     sph = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9) * 0.5
-    v = v * 0.88 + sph * 0.12
+    v = v * 0.94 + sph * 0.06
     v *= 1.0 + 0.16 * _noise3(v, seed, 3.5)[:, None] + 0.06 * _noise3(v, seed + 1, 11.0)[:, None]
     # Random skew and taper so no two blocks share a silhouette.
     v[:, 0] += v[:, 2] * rng.uniform(-0.25, 0.25)
@@ -90,6 +90,15 @@ def stone(seed):
     v[:, 2] *= 1.0 + v[:, 0] * rng.uniform(-0.35, 0.35)
     # Flatter top and bottom like a split granite block.
     v[:, 2] = np.clip(v[:, 2], -0.46 - rng.uniform(0, 0.03), 0.46 + rng.uniform(0, 0.03))
+    # Split facets: granite quarried from outcrops breaks along flat planes, so cut a few
+    # corners and edges off with random planes (vertices beyond a plane are projected onto it).
+    for _ in range(rng.integers(4, 9)):
+        nrm = rng.normal(0, 1, 3)
+        nrm[2] *= 0.5  # mostly on the sides and the ends, the faces that show
+        nrm /= np.linalg.norm(nrm)
+        depth = np.max(v @ nrm) * rng.uniform(0.62, 0.88)
+        over = v @ nrm - depth
+        v -= np.maximum(over, 0)[:, None] * nrm[None, :]
     del r
     return v, faces
 

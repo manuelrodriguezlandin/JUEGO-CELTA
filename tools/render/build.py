@@ -526,11 +526,17 @@ def stones_along(path, closed, height, thickness, z_of, faces=(1, -1), course=0.
         d = (pts[i + 1] - pts[i]) / max(seglen[i], 1e-9)
         return p, d
 
-    n_courses = max(1, int(height / course))
+    # Courses of uneven height (rubble masonry of local stone, not ashlar).
+    heights = []
+    while sum(heights) < height - course * 0.5:
+        heights.append(course * RNG.uniform(0.6, 1.45))
+    heights[-1] = max(course * 0.5, heights[-1] - (sum(heights) - height))
+    n_courses = len(heights)
+    base = np.concatenate([[0.0], np.cumsum(heights)])
     for c in range(n_courses):
         s = RNG.uniform(0, 0.4)
         while s < total:
-            L = RNG.uniform(0.25, 0.8) if RNG.uniform() < 0.85 else RNG.uniform(0.12, 0.22)
+            L = RNG.uniform(0.25, 0.9) if RNG.uniform() < 0.8 else RNG.uniform(0.12, 0.24)
             mid = s + L / 2
             if gap_at is not None and abs(mid - gap_at) < gap_w / 2:
                 s += L
@@ -538,16 +544,23 @@ def stones_along(path, closed, height, thickness, z_of, faces=(1, -1), course=0.
             p, d = at(min(mid, total - 1e-6))
             nrm = np.array([-d[1], d[0]])
             for side in faces:
-                off = nrm * side * (thickness / 2 - 0.12 + RNG.normal(0, 0.025))
+                off = nrm * side * (thickness / 2 - 0.12 + RNG.normal(0, 0.03))
                 q = p + off
-                zc = z_of(q[0], q[1]) + course * (c + 0.5) + RNG.normal(0, 0.025)
-                h = course * RNG.uniform(0.7, 1.15)
+                zc = z_of(q[0], q[1]) + base[c] + heights[c] * 0.5 + RNG.normal(0, 0.02)
+                h = heights[c] * RNG.uniform(0.78, 1.12)
                 pos.append([q[0], q[1], zc])
-                ang = math.atan2(d[1], d[0]) + RNG.normal(0, 0.07)
-                rot.append([RNG.normal(0, 0.06), RNG.normal(0, 0.06), ang])
-                scl.append([L * 0.98, RNG.uniform(0.26, 0.34), h])
+                ang = math.atan2(d[1], d[0]) + RNG.normal(0, 0.09)
+                rot.append([RNG.normal(0, 0.08), RNG.normal(0, 0.08), ang])
+                scl.append([L * 0.97, RNG.uniform(0.24, 0.36), h])
                 var.append(RNG.integers(0, 10))
-            s += L + RNG.uniform(0.0, 0.03)
+                # Small wedge stones (calzos) in some of the joints.
+                if RNG.uniform() < 0.35 and c + 1 < n_courses:
+                    w = p + d * (L / 2) + nrm * side * (thickness / 2 - 0.10)
+                    pos.append([w[0], w[1], z_of(w[0], w[1]) + base[c + 1] - RNG.uniform(0.0, 0.05)])
+                    rot.append([RNG.normal(0, 0.3), RNG.normal(0, 0.3), RNG.uniform(0, math.pi)])
+                    scl.append([RNG.uniform(0.07, 0.14), RNG.uniform(0.10, 0.16), RNG.uniform(0.05, 0.09)])
+                    var.append(RNG.integers(0, 10))
+            s += L + RNG.uniform(0.0, 0.04)
     # Coping stones on top.
     s = 0.0
     while s < total:
@@ -555,7 +568,7 @@ def stones_along(path, closed, height, thickness, z_of, faces=(1, -1), course=0.
         mid = s + L / 2
         if not (gap_at is not None and abs(mid - gap_at) < gap_w / 2):
             p, d = at(min(mid, total - 1e-6))
-            pos.append([p[0], p[1], z_of(p[0], p[1]) + n_courses * course + 0.06])
+            pos.append([p[0], p[1], z_of(p[0], p[1]) + base[-1] + 0.06])
             rot.append([0, 0, math.atan2(d[1], d[0]) + RNG.normal(0, 0.15)])
             scl.append([L, thickness * RNG.uniform(0.5, 0.8), 0.16])
             var.append(RNG.integers(0, 10))
