@@ -92,3 +92,15 @@ Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hac
 Alternativa más antigua y menos densa: `PNOA-2015-GAL-W-536-4722-ORT-CLA-COL.LAZ` (segunda cobertura, en la serie LIDA2).
 
 Qué se hará con él: un relieve de 0,5 m del cerro, perfiles medidos del parapeto y del foso para la ficha `docs/historia/castros/castrolandin.md`, y la escena de `tools/render/` sobre el relieve real.
+
+## 6. 💤 Bajar los originales de audio de Freesound (cuando el sonido entre en Unreal)
+
+La muestra de sonido (`docs/audio/`) usa las vistas previas públicas de Freesound, comprimidas a 128 kb/s. Para el juego hacen falta los **originales sin comprimir** (WAV o FLAC), y Freesound solo los deja bajar con una **cuenta gratuita** (el estudio no crea cuentas: `CLAUDE.md`, límites).
+
+1. Si te parece bien, crea una cuenta gratuita en https://freesound.org. Si prefieres no hacerlo, se sigue con las vistas previas y con grabaciones propias.
+2. Con la sesión abierta, baja cada sonido de la lista «Muestra: sí» de `docs/audio/fuentes.md` con el botón *Download*.
+3. Guárdalos en el PC (no en el repositorio: pesan mucho); la sesión de Claude Code en el PC los importará a Unreal.
+
+Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin originales, las vistas previas valen para prototipos, no para el juego final.
+
+Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras). Se propondrán al director con su coste en la fase de pulido.

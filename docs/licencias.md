@@ -41,4 +41,33 @@ Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa 
 
 ## Recursos gráficos y sonoros
 
-_Ninguno todavía._
+### Audio (en la muestra `docs/audio/castrolandin-otono-llovizna.ogg`, 2026-12-16)
+
+Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de candidatos y descartes en `docs/audio/fuentes.md`. Hoy solo se usan las vistas previas públicas (128 kb/s), no se guardan los originales en el repositorio.
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [28136](https://freesound.org/people/HerbertBoland/sounds/28136/) «Regen_inhet_Bos_kort.wav» | HerbertBoland | **CC BY 4.0** | Llovizna en el bosque | «Regen_inhet_Bos_kort.wav» de HerbertBoland, CC BY 4.0; recortado y mezclado |
+| [521360](https://freesound.org/people/BurghRecords/sounds/521360/) | BurghRecords | CC0 1.0 | Aves bajo la lluvia | No obligatoria (el autor la pide; se cita) |
+| [446019](https://freesound.org/people/BurghRecords/sounds/446019/) | BurghRecords | CC0 1.0 | Río | — |
+| [26220](https://freesound.org/people/Walter_Odington/sounds/26220/) | Walter_Odington | CC0 1.0 | Chubasco | — |
+| [778374](https://freesound.org/people/BlondPanda/sounds/778374/) | BlondPanda | CC0 1.0 | Truenos | — |
+| [276294](https://freesound.org/people/Sandermotions/sounds/276294/) | Sandermotions | CC0 1.0 | Viento en hojas | — |
+| [414767](https://freesound.org/people/samarobryn/sounds/414767/) | samarobryn | CC0 1.0 | Fuego del hogar | — |
+| [179365](https://freesound.org/people/lolamadeus/sounds/179365/) | lolamadeus | CC0 1.0 | Golpes de piedra | — |
+| [567249](https://freesound.org/people/iwanPlays/sounds/567249/), [567251](https://freesound.org/people/iwanPlays/sounds/567251/) | iwanPlays | CC0 1.0 | Piedras que caen y ruedan | — |
+| [753925](https://freesound.org/people/xkeril/sounds/753925/) | xkeril | CC0 1.0 | Hacha | — |
+| [535629](https://freesound.org/people/leo153/sounds/535629/) | leo153 | CC0 1.0 | Mazo de madera | — |
+| [465699](https://freesound.org/people/Breviceps/sounds/465699/) | Breviceps | CC0 1.0 | Murmullo (filtrado, sin palabras) | — |
+| [371377](https://freesound.org/people/goldkelchen/sounds/371377/) | goldkelchen | CC0 1.0 | Niños | — |
+| [342838](https://freesound.org/people/tuhinpaul/sounds/342838/) | tuhinpaul | CC0 1.0 | Risas | — |
+| [163727](https://freesound.org/people/felix.blume/sounds/163727/) | felix.blume | CC0 1.0 | Vaca | — |
+| [210511](https://freesound.org/people/Yuval/sounds/210511/) | Yuval | CC0 1.0 | Ovejas | — |
+| [581240](https://freesound.org/people/Kinoton/sounds/581240/) | Kinoton | CC0 1.0 | Cabra | — |
+| [257858](https://freesound.org/people/tompallant/sounds/257858/) | tompallant | CC0 1.0 | Cerdo | — |
+| [440865](https://freesound.org/people/v23/sounds/440865/) | v23 | CC0 1.0 | Perro lejano | — |
+| [418425](https://freesound.org/people/naturenotesuk/sounds/418425/) | naturenotesuk | CC0 1.0 | Petirrojo | — |
+| [56234](https://freesound.org/people/Q.K./sounds/56234/) | Q.K. | CC0 1.0 | Cornejas | — |
+| [231317](https://freesound.org/people/jonccox/sounds/231317/) | jonccox | CC0 1.0 | Pasos en barro | — |
+
+El molino de vaivén, los golpes de cantería y las reverberaciones son **síntesis propia** (`docs/audio/mezcla_muestra.py`).

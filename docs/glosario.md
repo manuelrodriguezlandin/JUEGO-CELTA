@@ -51,6 +51,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Departamento / subagente:** cada miembro del estudio (Antía, Xoán, Uxía, Roi e Iria) es un asistente de IA con su ficha en `.claude/agents/`, que Breogán convoca para una tarea concreta.
 - **Línea directa:** forma de que el director hable con un departamento concreto escribiendo su nombre en el chat («Iria: …»); Breogán le pasa el mensaje literal y devuelve la respuesta sin filtrar.
 - **LUFS:** unidad de volumen percibido del sonido; sirve para que todos los sonidos del juego suenen a un nivel parecido.
+- **CC0 y CC BY:** licencias libres de Creative Commons. CC0 es dominio público (se puede usar sin citar); CC BY obliga a citar al autor. Las NC (no comercial), ND (sin obras derivadas) y Sampling+ no valen para el juego.
+- **Walla:** murmullo de gente grabado para que no se entiendan las palabras; es como sonarán las voces lejanas del castro.
 - **Memoria del agente:** archivo `MEMORY.md` de cada departamento en `.claude/agent-memory/`, que se carga solo al convocarlo; ahí recuerda lo que el director le dijo y lo que aprendió en otras sesiones.
 - **Nivel de esfuerzo:** cuánto «piensa» un agente de IA antes de responder (bajo, medio, alto…). Más esfuerzo da más calidad en lo difícil, pero gasta más créditos; por eso se ajusta a cada tarea.
 - **Oficina:** página en pixel art con el estado de cada departamento, el tablón y las preguntas para el director (`oficina/`).

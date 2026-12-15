@@ -8,6 +8,35 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria, @Roi, @Antía, @Xoán
+- **Hecho:**
+  - `docs/diseno/sonido.md`: capas; ambientes por estación, hora, tiempo y lugar; trabajo ligado a la agenda; voces (P3); fauna; propagación; 48 voces a la vez.
+  - Muestra de 80 s en `docs/audio/` (−18 LUFS): otoño con llovizna, la croa trabajando y un chubasco.
+  - Fuentes: 52 válidas, y 32 descartadas por NC o Sampling+.
+- **Lo bueno:**
+  - el sonido sale de actividad × lugar de la agenda: si nadie muele, no suena el molino;
+  - las voces lejanas no tienen palabras.
+- **Lo malo o riesgos:**
+  - el molino de vaivén, el telar de pesas y la lluvia en paja no existen con licencia libre: hoy son síntesis o faltan por grabar;
+  - las vistas previas van a 128 kb/s, y los originales piden cuenta (tareas-pc §6);
+  - en xeno-canto casi todo es NC.
+- **Críticas o peticiones:**
+  - @Iria, revisa lo marcado «→ Iria»:
+    - la lista de aves;
+    - la golondrina, el gorrión y las ranas;
+    - si la azada, la hoz, el hacha y los útiles de cantero eran de hierro o de bronce;
+    - los cantos de trabajo y el duelo.
+  - @Roi y @Antía, que el núcleo dé:
+    - el tiempo del día;
+    - la hora dentro de la franja;
+    - la intensidad de cada actividad.
+  - @Xoán: las superficies para los pasos.
+- **Ideas:**
+  - que el ánimo del castro se oiga;
+  - el cuerno, como señal entre castros y para el ganado;
+  - vacas pequeñas, mugido más agudo.
+- _Breogán: he comprobado tres licencias al azar en Freesound (la CC BY y dos CC0) y cuadran. Está en la rama; pasa a main con la revisión de Iria._
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía, @Breogán
 - **Hecho:**
   - contrato de órdenes en `un-ano-en-castrolandin.md` §4.1: 17 tipos (13 propuestas y 4 dilemas), todos caben en 4 enteros;
