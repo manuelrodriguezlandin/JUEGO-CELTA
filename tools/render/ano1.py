@@ -1222,13 +1222,22 @@ def caption(args):
         except OSError:
             return ImageFont.load_default()
 
-    lines = [
-        (args.title, sans_sb, 26),
-        ("Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.", sans, 21),
-        ("RECONSTRUCCIÓN, todo lo demás: sitio y forma de los abrigos de ramas y brezo (sin fuente), la cabaña de postes y", sans, 21),
-        ("barro y la que se está levantando, la fosa sellada, el banco de tierra a medio hacer, la zanja y el montón de piedra,", sans, 21),
-        ("el brezal y los tocones, la ropa, el ganado y la gente. No se conoce ninguna estructura de Castrolandín de esta fecha.", sans, 21),
-    ]
+    # Caption text per view (Iria, 16-12): each view lists only what it shows.
+    if args.recinto:
+        body = [
+            "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
+            "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro, el banco de tierra",
+            "a medio hacer, la zanja y los montones de piedra, el cercado, el brezal y los tocones, la ropa, el ganado y la gente.",
+            "No se conoce ninguna estructura de Castrolandín de esta fecha.",
+        ]
+    else:
+        body = [
+            "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
+            "RECONSTRUCCIÓN, todo lo demás: sitio y forma de los abrigos de ramas y brezo (sin fuente), la cabaña de postes y",
+            "barro y la que se está levantando, la leña, la fosa sellada, el cercado del ganado, el brezal y los tocones, la ropa,",
+            "el ganado y la gente. No se conoce ninguna estructura de Castrolandín de esta fecha.",
+        ]
+    lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
     hbox = pad * 2 + int(sum(sz * 1.42 for _t, _f, sz in lines) * s)
     out = img.copy()
@@ -1258,13 +1267,17 @@ def main(argv):
     ap.add_argument("--smoke", type=float, default=2.0)
     ap.add_argument("--wind", type=float, default=160.0, help="direction the smoke drifts to, degrees from east")
     ap.add_argument("--caption")
-    ap.add_argument("--title", default="Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
+    ap.add_argument("--title", help="caption title (default depends on --recinto)")
     ap.add_argument("--check", action="store_true", help="print where people and animals fall in the frame")
     ap.add_argument("--recinto", action="store_true",
                     help="the hill some 10-20 years on: bank and trench being raised, nine houses")
     ap.add_argument("--grid-wood", dest="groves", action="store_false",
                     help="keep the old jittered-grid oak wood instead of ragged groves")
     args = ap.parse_args(argv)
+    if args.title is None:
+        args.title = ("Castrolandín hacia el año 10–20 de la partida (hacia el 290–280 a. C.): nueve casas y el recinto a medio levantar"
+                      if args.recinto else
+                      "Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
     if args.recinto:
         global RECINTO, SHELTERS
         RECINTO = True
