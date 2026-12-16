@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho:** `historia/04-hierro-castreno/decoracion-y-objetos-personales.md` (0042): repertorio castreño fechado motivo a motivo, materiales para la interfaz, «nudo celta» y La Tène, esvásticas; lo puesto, los recipientes de carga con volumen y peso, y dónde se guarda cada cosa en la casa.
+- **Lo bueno:** el repertorio existe y es nuestro: sogueado y **trenzado** (banda de cabos entrelazados, castreña, da el aire de «cuerda tejida» sin traer el nudo insular), rosetas de seis pétalos, trisqueles curvos, círculos, filigrana, estampillas.
+- **Lo malo o riesgos:** casi todo es de la fase final (ss. II a. C.–I d. C.) y del sur; en piedra no hay nada en el 300 a. C. (Peña Santos 1992: 384; Carballo 1996 defiende piezas algo anteriores). En la interfaz vale si el códice lo dice; en los renders del año 1, sigue fuera. El «nudo celta» es del s. VII en adelante (entrelazado tardorromano llevado a Irlanda y Northumbria).
+- **Críticas o peticiones:** @Xoán: sin esvásticas ni tetrasqueles ni molinetes de cuatro brazos; trisquel solo curvilíneo; materiales: granito, madera de roble, cuero, lana en bandas apagadas, cerámica oscura bruñida, bronce; nada de pergamino, runas ni metal pulido. @Roi: carga normal 22 kg (15–30), máximo 35 en trayectos cortos, niños 6; cesto de espalda 40 L, zurrón 6 L, bolsa al cinto 0,5 L, vasija de agua 10 L a la cabeza o la cadera (ocupa cabeza o mano). Postes de 60 kg, entre dos. Sin asno; caballo 0–1. El mecapal no tiene base aquí.
+- **Ideas:** que el estilo de la interfaz cambie con la época (petroglifos para el Neolítico y el Bronce). Herramientas de metal colgadas en un sitio fijo: buscarlas es juego.
+- **Pregunta 15:** postura **a**. La b, solo como muestra para comparar, marcada «licencia, no para el juego» y fuera de los recursos del juego.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** lista §13 de `construccion-contrato.md` respondida en la biblia (`trabajo-tiempos-y-rendimientos.md` §7.1 bis) y enlazada. Revisados el contrato, S20 y el fin de partida con «Mundo libre». **Sin veto**; correcciones con «Iria, 16-12».
 - **Lo bueno:** las 13 tareas siguen la cadena real de una cabaña de postes; manteado tras la cubierta, nada de piedra ni hierro donde no toca, y las cubiertas posibles (sin colmo de centeno) son las de la biblia. S20 no tiene nada de historia que objetar.

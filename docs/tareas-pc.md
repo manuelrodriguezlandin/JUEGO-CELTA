@@ -119,6 +119,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Apiano, *Iberia* 73, en `livius.org` y `cts.perseids.org` (Bruto en el Limia), y el artículo 8086812 de Dialnet (error 503 ese día);
    - también `revistaseug.ugr.es`, `uvadoc.uva.es` y `publicacions.iec.cat`.
    Sirven para cerrar las [SIN VERIFICAR] de esos archivos (fecha de la vía XIX, cronología de la *caetra*, campamentos cerca de Cuntis).
+10. Decoración y objetos personales (Iria, 16-12-2026: `04-hierro-castreno/decoracion-y-objetos-personales.md`). Bloqueadas desde la nube:
+   - `revistas.uvigo.es` (*Minius*, Carballo Arceo 1996, sobre la fecha de la decoración en piedra);
+   - `musarqourense.xunta.gal`, `nhm-wien.ac.at` (los sacos de Hallstatt) y `academia.gal` (*goxo* y *patela* en el diccionario de la RAG);
+   - `hortosurbanos.deputacionlugo.org`, y `minds.wisc.edu` y `dc.uwm.edu` (*e-Keltoi*, González-Ruibal 2004).
+   Sirven para fechar la decoración castreña y fijar las capacidades de los recipientes.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

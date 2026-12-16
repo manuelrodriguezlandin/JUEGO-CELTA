@@ -79,3 +79,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Sin veto. Respuesta a §13 en `trabajo-tiempos-y-rendimientos.md` §7.1 bis (materiales de la cabaña de 4 m, distancias, paja año 1 = 0, temporales).
 - Butser = casa de Dunch Hill (2021, Operation Nightingale); 1144 h solo por extracto del buscador. Bloqueados: butserancientfarm.co.uk, the-past.com, link.springer.com.
 - Vigilar: sierras y clavos en obras de madera hacia el 300 a. C.; «lo que pasó de verdad» por «lo que se sabe»; nombres de ejemplo que no estén en nombres.json; Bruto ≠ Roma en Cuntis.
+
+## 16-12 (0042: decoración castreña y objetos personales)
+- Doc nuevo `04-hierro-castreno/decoracion-y-objetos-personales.md` (primera pasada, falta revisión independiente). Postura P15: a; b solo como muestra marcada.
+- Leídos: García Quintela 2016 (Complutum 27(1), saunas: sur sin fecha físico-química; Monte Ornedo s. II–I a. C.), González García 2011 (Complutum 22(1): 119, «latenización»). Peña Santos 1992: 384 nombra «sogueados, trenzados», «esvásticas, trísqueles, rosáceas, molinetes».
+- Bloqueados: revistas.uvigo.es (Minius, Carballo 1996), nhm-wien.ac.at, academia.gal, hortosurbanos.deputacionlugo.org.

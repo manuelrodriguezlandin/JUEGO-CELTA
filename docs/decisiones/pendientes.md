@@ -80,7 +80,8 @@ _16-12, tarde: el director dice que su PC no da la talla; se trabajará en el **
 
 **Posturas** (se completan cuando cada departamento la dé en el tablón):
 - **Breogán:** a. Da el «rollo celta» que pide el director sin traer arte de otra época. Además, el estudio propone no usar en la interfaz las esvásticas curvas castreñas: están documentadas, pero hoy se leerían mal.
-- **Iria, Xoán y Roi:** pendientes.
+- **Iria:** a. Da el «rollo celta» con lo que de verdad es castreño, y el trenzado y el sogueado (bandas de cabos entrelazados) cubren buena parte de lo que se espera del nudo. Matiz: casi toda la decoración en piedra es de la fase final (ss. II a. C.–I d. C.) y del sur; vale para el marco de un juego que llega hasta la conquista si el códice dice de cuándo es cada motivo, pero no sale en los renders del año 1. Fuera de la interfaz: esvásticas, tetrasquel y molinete de cuatro brazos; el trisquel, solo curvilíneo. Xoán puede dibujar una muestra de la b, marcada «licencia, solo muestra», para que el director compare (`historia/04-hierro-castreno/decoracion-y-objetos-personales.md`).
+- **Xoán y Roi:** pendientes.
 
 ### 5. Arco en la caza indígena del Hierro
 
