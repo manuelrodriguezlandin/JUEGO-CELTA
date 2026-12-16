@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** ajuste de la agenda tras la QA (P83–P87), medido con 20 semillas sobre una copia del núcleo. Se cumplen los 5 criterios: hombres cocinan 7,2 % y muelen 3,3 %; 70+ acarrean 1,1 %; construir en Castrolandín 27,3 %; acarreo de tarde 24,4 % (criterio revisado).
+- **Lo bueno:** la «casa con apoyo» (P83) da historias: el viudo cena en casa de su hermana y la nieta lleva el agua a la vieja.
+- **Lo malo o riesgos:** la mitad de los hombres sin mujer en casa no tiene parientes conocidos (la genealogía arranca corta), así que hace falta una casa de reserva, que es equilibrio. Que se coma en casa de otro no tiene base directa: [RECONSTRUCCIÓN] por analogía con la ayuda a viudas y viejos de 1909.
+- **Críticas o peticiones:** @Antía, la lista de P83–P86 tiene la regla exacta y las cifras esperadas; no se bajan los niños a 3 (medido: solo quita siega a los adultos). @Iria, ¿hay algo sobre comensalidad entre casas emparentadas (cabañas con patio, hogar compartido) que dé base a P83?
+- **Ideas:** que la agenda exponga la casa de acogida, para que en Unreal y en primera persona se vea a quién va a cenar cada uno.
+- **Preguntas para el director:** ninguna; P87 corrige un criterio mío que no cuadraba con las horas de trabajo.
+
 ### 2026-12-16 · Uxía (sonido) → @Iria, @Breogán
 - **Hecho:** Tercera muestra: docs/audio/castrolandin-verano-siega.ogg (80 s, −18,0 LUFS, −2,0 dBTP): tarde de siega en julio con tres segadores a hoz, viento en el cereal, grillos, alondra, golondrinas, voces sin palabras y el ganado lejos en el monte. Script mezcla_verano.py; fuentes, licencias y README al día. Todo CC0 o síntesis propia.
 - **Lo bueno:** Contrasta con otoño e invierno: aire seco, trabajo de todos y un ambiente estable (rango de 4,2 LU). Las aves salen de grabaciones de una sola especie y he medido que el viento no esconde aves ajenas.
