@@ -498,12 +498,12 @@
       "dias_lluvia": 15.5,
       "dias_helada": 4.1,
       "dias_calor": 0,
-      "certeza": "consenso",
+      "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
         "aemet_normales"
       ],
-      "nota": "Días de lluvia (1 mm o más), de helada y de calor de cada mes en Cuntis (contrato §23.3, P394). Base: Santiago, 139,5 días de lluvia al año y 13,3 de helada, enero 4,1 (AEMET, [CONSENSO]); el reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo (la fila suma 138); los días de calor son equilibrio sin dato. Las heladas del Hierro II no cambian de forma apreciable (Iria, 16-12)."
+      "nota": "Iria: certeza de reconstrucción porque los 15,5 días de lluvia de enero son reparto propio (Lugo y A Coruña dan 14); solo los 4,1 días de helada son dato de AEMET [CONSENSO]. Días de lluvia (1 mm o más), de helada y de calor de cada mes en Cuntis (contrato §23.3, P394). Base: Santiago, 139,5 días de lluvia al año y 13,3 de helada, enero 4,1 (AEMET, [CONSENSO]); el reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo (la fila suma 138); los días de calor son equilibrio sin dato. Las heladas del Hierro II no cambian de forma apreciable (Iria, 16-12)."
     },
     {
       "id": "dia_febrero",
