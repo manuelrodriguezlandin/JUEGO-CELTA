@@ -224,6 +224,7 @@ std::string parse(const json::Value& document, const AgendaData& agenda, NeedsDa
     data.hardness.assign(agenda.activities.size(), Fixed::zero());
     data.rain.assign(agenda.activities.size(), kCovered);
     data.drizzle.assign(agenda.activities.size(), kCovered);
+    data.storm.assign(agenda.activities.size(), kCovered);
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& r = records->items()[i];
         const std::string id = text_of(r.find("id"));
@@ -261,6 +262,12 @@ std::string parse(const json::Value& document, const AgendaData& agenda, NeedsDa
             if (!rain || !drizzle) return where + ": \"lluvia\" and \"orballo\" must be a_cubierto, aplaza, vuelve or sigue";
             data.rain[code] = *rain;
             data.drizzle[code] = *drizzle;
+            data.storm[code] = *rain;
+            if (r.find("temporal") != nullptr) {
+                const std::optional<std::uint8_t> storm = code_of(r.find("temporal"), kRainIds);
+                if (!storm) return where + ": \"temporal\" must be a_cubierto, aplaza, vuelve or sigue";
+                data.storm[code] = *storm;
+            }
         } else if (type == "dormir") {
             std::size_t site = kSites;
             for (std::size_t k = 0; k < kSites; ++k) {
@@ -349,7 +356,8 @@ Fixed NeedsData::night_c(std::int32_t month) const noexcept {
 
 std::uint8_t NeedsData::rain_behaviour(std::uint8_t activity, std::uint8_t intensity) const noexcept {
     if (intensity == weather_code::kDry || activity >= rain.size()) return kCovered;
-    return intensity == weather_code::kDrizzle ? drizzle[activity] : rain[activity];
+    if (intensity == weather_code::kDrizzle) return drizzle[activity];
+    return intensity == weather_code::kStorm ? storm[activity] : rain[activity];
 }
 
 std::int32_t NeedsData::soak_minutes(std::uint8_t intensity, bool forest) const noexcept {
@@ -546,6 +554,15 @@ bool NeedsSystem::slept_away(PersonId id) const noexcept {
     return n != nullptr && (n->flags & kSleptAway) != 0;
 }
 
+bool NeedsSystem::out_of_bed(PersonId id) const noexcept {
+    if (agenda_ == nullptr) return false;
+    for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+        const SlotPlan* plan = agenda_->plan(id, s);
+        if (plan != nullptr && (plan->activity != agenda_code::kRest || plan->place != agenda_code::kHome)) return true;
+    }
+    return false;
+}
+
 bool NeedsSystem::bedridden(PersonId id) const noexcept {
     const PersonNeeds* n = person(id);
     return n != nullptr && (n->health == kFever || n->health == kChest);
@@ -621,6 +638,61 @@ Fixed NeedsSystem::factor_for(Fixed level) const noexcept {
     return p.factor_exhausted;
 }
 
+OrderResult NeedsSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kPersonNight && order.kind != order_kind::kPersonWet) return OrderResult::not_mine();
+    const std::span<const Person> all = world.people().all();
+    if (order.target == kNobody || order.target > all.size() || all[order.target - 1].is_dead() ||
+        !enabled_for(all[order.target - 1].home)) {
+        return OrderResult::rejected(order_reason::kInvalidTarget);
+    }
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (order.kind == order_kind::kPersonNight ? (q[0] < 0 || q[0] > 2 || q[1] != 0)
+                                               : (q[0] < 0 || q[0] >= static_cast<std::int64_t>(agenda_code::kSlots) ||
+                                                  q[1] < 0 || q[1] > 1)) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    if (q[2] != 0 || q[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+    if (orders_day_ != world.days_elapsed()) {
+        day_orders_.clear();
+        orders_day_ = world.days_elapsed();
+    }
+    DayOrders* d = nullptr;
+    for (DayOrders& o : day_orders_) {
+        if (o.id == order.target) d = &o;
+    }
+    if (d == nullptr) {
+        day_orders_.push_back(DayOrders{});
+        d = &day_orders_.back();
+        d->id = order.target;
+    }
+    if (order.kind == order_kind::kPersonNight) {
+        d->night = static_cast<std::uint8_t>(q[0]);
+    } else {
+        const auto bit = static_cast<std::uint8_t>(1U << q[0]);
+        d->dry_mask = static_cast<std::uint8_t>(q[1] == 0 ? d->dry_mask | bit : d->dry_mask & ~bit);
+        d->endure_mask = static_cast<std::uint8_t>(q[1] == 1 ? d->endure_mask | bit : d->endure_mask & ~bit);
+    }
+    return OrderResult::applied();
+}
+
+const NeedsSystem::DayOrders* NeedsSystem::orders_of(const World& world, PersonId id) const noexcept {
+    if (orders_day_ != world.days_elapsed()) return nullptr;
+    for (const DayOrders& o : day_orders_) {
+        if (o.id == id) return &o;
+    }
+    return nullptr;
+}
+
+std::size_t NeedsSystem::night_site(const World& world, PersonId id) const noexcept {
+    const std::span<const Person> all = world.people().all();
+    if (id == kNobody || id > all.size()) return kFinishedHut;
+    const std::size_t home = site_of(id, all[id - 1].home);
+    const DayOrders* o = orders_of(world, id);
+    if (o == nullptr || o->night != 1 || agenda_ == nullptr) return home;
+    const SlotPlan* evening = agenda_->plan(id, agenda_code::kEvening);
+    return evening != nullptr && evening->place != agenda_code::kHome ? kOpenAir : home;
+}
+
 NeedsSystem::Exposure NeedsSystem::exposure(const World& world, PersonId id) const {
     const PersonNeeds* n = person(id);
     if (n == nullptr || agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != world.days_elapsed()) {
@@ -630,18 +702,20 @@ NeedsSystem::Exposure NeedsSystem::exposure(const World& world, PersonId id) con
         return e;
     }
     return exposure_with(world, id, *n, weather_today(world), month_of(world.date().day_of_year),
-                         site_of(id, world.people().all()[id - 1].home));
+                         site_of(id, world.people().all()[id - 1].home), orders_of(world, id), night_site(world, id));
 }
 
 NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id, const PersonNeeds& person_needs,
-                                                 const DayWeather& w, std::int32_t month, std::size_t site) const {
+                                                 const DayWeather& w, std::int32_t month, std::size_t site,
+                                                 const DayOrders* orders, std::size_t night_place) const {
     (void)world;
+    if (night_place >= kSites) night_place = site;
     Exposure e;
     e.worked.fill(Fixed::one());
     e.climate.fill(Fixed::one());
     const PersonNeeds* n = &person_needs;
     const NeedsParams& p = data_.params;
-    if (!w.rains() && !w.frost && !w.heat && n->wet_min == 0) {
+    if (!w.rains() && !w.frost && !w.heat && n->wet_min == 0 && night_place == site) {
         // A dry, mild day for someone dry: nothing to soak or dry (the most common case).
         for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
             const SlotPlan* plan = agenda_->plan(id, s);
@@ -687,14 +761,18 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
         const std::uint8_t behaviour = data_.rain_behaviour(plan->activity, rain);
         std::int32_t worked = minutes;
         // §25.2: whoever starts the slot wet goes home to dry first, unless the task does not wait.
-        if (wet.soaked && behaviour != kKeepOn && !test_.no_rain_rule && !(shelter_home && rain == weather_code::kStorm)) {
+        // The led person may endure (604 p1 = 1) or dry even in a task that does not wait (p1 = 0).
+        const bool endure = orders != nullptr && agenda_code::has_slot(orders->endure_mask, s);
+        const bool dries = orders != nullptr && agenda_code::has_slot(orders->dry_mask, s);
+        if (wet.soaked && (behaviour != kKeepOn || dries) && !endure && !test_.no_rain_rule &&
+            !(shelter_home && rain == weather_code::kStorm)) {
             const std::int32_t took = dry(wet, minutes, home_dry, tolerance);
             e.dried[s] = took;
             worked -= took;
         }
         if (rain != weather_code::kDry) {
             const std::int32_t soak = data_.soak_minutes(rain, forest);
-            if (behaviour == kReturn && !test_.no_rain_rule) {
+            if (behaviour == kReturn && !test_.no_rain_rule && !endure) {
                 const std::int32_t out = std::min(worked, to_soak(wet, soak) + p.return_min);
                 expose(wet, out, soak);
                 const std::int32_t back = worked - out;
@@ -720,7 +798,7 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
     // The night where the house sleeps (§24.3).
     const std::int32_t night = std::max(0, 24 * 60 - day_minutes);
     const std::uint8_t rain = w.rain[weather_code::kNight];
-    if (site == kOpenAir && rain != weather_code::kDry) {
+    if (night_place == kOpenAir && rain != weather_code::kDry) {
         expose(wet, night, data_.soak_minutes(rain, false));
     } else {
         at_home(night, rain);
@@ -752,6 +830,8 @@ Fixed NeedsSystem::work_factor(const World& world, PersonId id, std::size_t slot
     }
     if (n->health == kCough) f = f * data_.params.cough_factor;
     if (n->health == kConvalescent) f = f * data_.params.convalescent_factor;
+    // Out with fever or the mal de pecho, against the advice (§31): half.
+    if (slot < agenda_code::kSlots && bedridden(id) && out_of_bed(id)) f = f * Fixed::lit(0.5);
     return f;
 }
 
@@ -1051,9 +1131,12 @@ void NeedsSystem::on_day(World& world) {
         PersonNeeds& n = people_[id - 1];
         const std::size_t site_code = site_of(id, sid);
         const bool planned = agenda_ != nullptr && agenda_->enabled() && agenda_->planned_day() == today;
+        // The led person's orders (602, 604), if any today.
+        const DayOrders* orders = orders_day_ == today && !day_orders_.empty() ? orders_of(world, id) : nullptr;
+        const std::size_t night_code = orders != nullptr ? night_site(world, id) : site_code;
         Exposure e;
         if (planned) {
-            e = exposure_with(world, id, n, weather, month, site_code);
+            e = exposure_with(world, id, n, weather, month, site_code, orders, night_code);
         } else {
             e.worked.fill(Fixed::one());
             e.climate.fill(Fixed::one());
@@ -1068,15 +1151,31 @@ void NeedsSystem::on_day(World& world) {
         HouseHealth house = house_of(id);
         if (!bedridden(id) && age >= minding_age) --house.able_carers;  // someone else must care
         if (house.first == id) house.first = kNobody;
-        // The night.
+        // The night (awake with the order 602 p0 = 2: no rest at all).
         const std::size_t wet_night = e.wet_night ? 1 : 0;
-        const Fixed quality = night_quality[wet_night][site_code];
+        const bool awake = orders != nullptr && orders->night == 2;
+        const Fixed quality = awake ? Fixed::zero() : night_quality[wet_night][night_code];
         n.evening_level = end;
         n.sleep_quality = quality;
-        n.site = static_cast<std::uint8_t>(site_code);
-        n.cold = night_cold[wet_night][site_code];
+        n.site = static_cast<std::uint8_t>(night_code);
+        n.cold = night_cold[wet_night][night_code];
         n.cold_nights = n.cold >= p.cold_night ? n.cold_nights + 1 : std::max(0, n.cold_nights - 1);
         n.flags = static_cast<std::uint8_t>(n.flags & ~kSleptAway);
+        if (night_code != site_code) n.flags = static_cast<std::uint8_t>(n.flags | kSleptAway);
+        if (orders != nullptr && planned) {
+            for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+                // Drying in a task that does not wait leaves it half done (§31, P389).
+                const SlotPlan* plan = agenda_->plan(id, s);
+                if (plan == nullptr || !agenda_code::has_slot(orders->dry_mask, s) || weather.rain[s] == weather_code::kDry ||
+                    data_.rain_behaviour(plan->activity, weather.rain[s]) != kKeepOn || e.dried[s] == 0) {
+                    continue;
+                }
+                world.record_event(event_kind::kSlotNeglected, id, static_cast<std::uint32_t>(s),
+                                   plan->activity | (std::int64_t{agenda_code::kRest} << 8));
+            }
+        }
+        // Out with fever, against the advice (§31): one more day of fever.
+        if (n.health == kFever && planned && out_of_bed(id)) ++n.fever_days;
         if (end < p.level_exhausted) {
             if (n.exhausted_days == 0) world.record_event(event_kind::kExhaustion, id, 0, end.floor_int());
             ++n.exhausted_days;
@@ -1169,6 +1268,9 @@ void NeedsSystem::save(Writer& out) const {
 }
 
 bool NeedsSystem::load(Reader& in) {
+    // The orders of a led person belong to one day of this world (602, 604).
+    day_orders_.clear();
+    orders_day_ = -1;
     const std::uint8_t on = in.u8();
     if (!in.ok() || on > 1) return false;
     if (on == 0) {

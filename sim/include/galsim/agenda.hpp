@@ -101,6 +101,38 @@ constexpr bool has_slot(std::uint8_t mask, std::size_t slot) noexcept {
 }
 }  // namespace agenda_code
 
+// Why a slot order (600) of the led person cannot be done (check_slot; contract
+// §12, V9). Fixed codes: the text turns them into words.
+namespace slot_check {
+inline constexpr std::uint8_t kOk = 0;
+inline constexpr std::uint8_t kNobody = 1;    // dead, without a home, or no agenda in the castro
+inline constexpr std::uint8_t kSlot = 2;      // the activity is not done in that slot
+inline constexpr std::uint8_t kAge = 3;       // too young for the activity
+inline constexpr std::uint8_t kSeason = 4;    // not in that place this month
+inline constexpr std::uint8_t kNearHome = 5;  // late pregnancy or a baby: only near home
+inline constexpr std::uint8_t kStrength = 6;  // late pregnancy or just given birth: no strength tasks
+}  // namespace slot_check
+
+// Conversations (order 603, §14). Fixed codes.
+namespace talk_code {
+inline constexpr std::uint8_t kHowAreYou = 1;
+inline constexpr std::uint8_t kHelp = 2;
+inline constexpr std::uint8_t kCareForMe = 5;
+// Reactions to "how are you" (high byte of a kConversation value).
+inline constexpr std::uint8_t kFine = 0;
+inline constexpr std::uint8_t kTired = 1;
+inline constexpr std::uint8_t kIll = 4;
+inline constexpr std::uint8_t kAbsent = 5;  // not in the same slot and place: no conversation
+// Why a request for help was turned down (high byte of a kHelpAsked value).
+inline constexpr std::uint8_t kYes = 0;
+inline constexpr std::uint8_t kFixedTask = 1;  // a fixed task of the house in the next slot
+inline constexpr std::uint8_t kWornOut = 2;    // exhausted (or in bed)
+inline constexpr std::uint8_t kTooYoung = 3;   // under 12
+inline constexpr std::uint8_t kNotThere = 4;   // not in the same slot and place
+inline constexpr std::uint8_t kRather = 5;     // could, but would rather not (the draw)
+inline constexpr std::uint8_t kNoLater = 6;    // asked in the evening: no next slot
+}  // namespace talk_code
+
 // Conditions of a variant ("condicion"; ADR 0026, 0043). Fixed codes.
 namespace variant_condition {
 inline constexpr std::uint8_t kNone = 0;
@@ -279,9 +311,19 @@ public:
     AgendaSystem(AgendaData data, const DemographySystem* demography);
 
     std::string_view name() const noexcept override { return "agenda"; }
-    void on_day(World& world) override {
-        if (enabled_) plan_today(world);
-    }
+    void on_day(World& world) override;
+    // The orders of the led person (contract §12, B1; ADR 0050): 600 (a slot)
+    // and 603 (talk). They are put on top of the plan after everyone is planned
+    // (P385): nobody else moves, and the task left is not done that day.
+    OrderResult on_order(World& world, const Order& order) override;
+    // Whether `id` could do `activity` at `place` in `slot` today
+    // (slot_check::kOk) or why not: the same checks as for anyone (§12, V9).
+    std::uint8_t check_slot(const World& world, PersonId id, std::size_t slot, std::uint8_t activity,
+                            std::uint8_t place) const;
+    // What the agenda expected of a person in a slot today before the orders
+    // of the led person and the help asked (§13; derived, not saved): the plan
+    // itself for everyone else.
+    const SlotPlan* expected(PersonId id, std::size_t slot) const noexcept;
 
     // A disabled agenda plans nothing and has no state, so it stays out of the
     // world hash: worlds that never enable it keep their hashes (ADR 0026).
@@ -362,6 +404,39 @@ private:
     std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
     std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
+
+    // The orders of the led person for today (taken in on_order, used by the
+    // plan of the same day; never saved: a world is saved between days).
+    struct SlotOrder {
+        PersonId id = kNobody;
+        std::uint8_t slot = 0;
+        std::uint8_t activity = 0;
+        std::uint8_t place = 0;
+    };
+    struct TalkOrder {
+        PersonId who = kNobody;
+        PersonId with = kNobody;
+        std::uint8_t topic = 0;
+        std::uint8_t slot = 0;
+    };
+    struct PendingEvent {
+        std::uint32_t kind = 0;
+        PersonId subject = kNobody;
+        std::uint32_t object = 0;
+        std::int64_t value = 0;
+    };
+    struct Expected {
+        PersonId id = kNobody;
+        DayPlan plan{};
+    };
+    void apply_person_orders(const World& world);
+    void remember_expected(PersonId id);
+    void recount_carer(const World& world, PersonId member);
+    std::int64_t orders_day_ = -1;
+    std::vector<SlotOrder> slot_orders_;
+    std::vector<TalkOrder> talk_orders_;
+    std::vector<PendingEvent> pending_events_;  // recorded by on_day after the plan
+    std::vector<Expected> expected_;            // derived, not saved
 };
 
 }  // namespace galsim

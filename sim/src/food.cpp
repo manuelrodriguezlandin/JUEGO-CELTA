@@ -604,6 +604,26 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
 }
 
 OrderResult FoodSystem::on_order(World& world, const Order& order) {
+    if (order.kind == order_kind::kPersonMeal) {
+        const std::span<const Person> all = world.people().all();
+        if (order.target == kNobody || order.target > all.size() || all[order.target - 1].is_dead() ||
+            !enabled_for(all[order.target - 1].home)) {
+            return OrderResult::rejected(order_reason::kInvalidTarget);
+        }
+        const std::int64_t meal = order.params[0];
+        const std::int64_t pct = order.params[1];
+        if ((meal != 0 && meal != 1) || (pct != 0 && pct != 50 && pct != 100) || order.params[2] != 0 ||
+            order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (meals_day_ != world.days_elapsed()) {
+            meals_.clear();
+            meals_day_ = world.days_elapsed();
+        }
+        std::erase_if(meals_, [&](const PersonMeal& m) { return m.id == order.target && m.meal == meal; });
+        meals_.push_back(PersonMeal{order.target, static_cast<std::uint8_t>(meal), static_cast<std::uint8_t>(pct)});
+        return OrderResult::applied();
+    }
     if (order.kind != kTestFoodNorm) return OrderResult::not_mine();
     const auto kind = static_cast<std::uint32_t>(order.params[0]);
     if (!executes(kind) || !enabled_for(order.target)) return OrderResult::rejected(order_reason::kInvalidParams);
@@ -1163,12 +1183,22 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             Fixed e = Fixed::one();
             if (needs_ != nullptr) {
                 const Fixed dawn = needs_->data().params.breakfast_share;
-                if (needs_->slept_away(id)) e = e - dawn;
+                Fixed lunch = needs_->slept_away(id) ? Fixed::zero() : dawn;
+                Fixed dinner = Fixed::one() - dawn;
                 const SlotPlan* evening = agenda_->plan(id, agenda_code::kEvening);
                 if (evening != nullptr && evening->place < agenda_->data().places.size() &&
                     !agenda_->data().places[evening->place].near_home) {
-                    e = e - (Fixed::one() - dawn);
+                    dinner = Fixed::zero();
                 }
+                // What the led person chose to eat of each meal (601).
+                if (meals_day_ == today) {
+                    for (const PersonMeal& m : meals_) {
+                        if (m.id != id) continue;
+                        Fixed& part = m.meal == 0 ? lunch : dinner;
+                        part = part * Fixed::ratio(m.pct, 100);
+                    }
+                }
+                e = lunch + dinner;
                 e = std::clamp(e, Fixed::zero(), Fixed::one());
             }
             eats.push_back(e);
@@ -1550,6 +1580,9 @@ void FoodSystem::save(Writer& out) const {
 }
 
 bool FoodSystem::load(Reader& in) {
+    // The meals of a led person belong to one day of this world (601).
+    meals_.clear();
+    meals_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;

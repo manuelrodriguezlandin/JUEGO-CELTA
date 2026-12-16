@@ -763,19 +763,19 @@
       "id": "complicacion_madura",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 2.5,
+      "valor": 1.8,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto de edad_madura a edad_vieja (§28.1)."
+      "nota": "× esto de edad_madura a edad_vieja (§28.1; P411, antes 2,5)."
     },
     {
       "id": "complicacion_vieja",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 4,
+      "valor": 2.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto desde edad_vieja (§28.1)."
+      "nota": "× esto desde edad_vieja (§28.1; P411, antes 4)."
     },
     {
       "id": "complicacion_hambre_media",
@@ -889,10 +889,10 @@
       "id": "letal_vieja",
       "tipo": "parametro",
       "unidad": "probabilidad",
-      "valor": 0.45,
+      "valor": 0.35,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "Desde edad_vieja (§28.2)."
+      "nota": "Desde edad_vieja (§28.2; P411, antes 0,45)."
     },
     {
       "id": "letal_sin_cuidado",
@@ -1196,8 +1196,9 @@
       "id": "construir",
       "tipo": "dureza",
       "valor": 1.0,
-      "lluvia": "aplaza",
+      "lluvia": "vuelve",
       "orballo": "vuelve",
+      "temporal": "aplaza",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Cortar, cavar y levantar"

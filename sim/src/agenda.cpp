@@ -13,6 +13,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
@@ -598,6 +599,7 @@ constexpr std::uint64_t kPurposeDemand = 1;                       // fixed tasks
 constexpr std::uint64_t kPurposePerson = 2;                       // free choices of a person
 constexpr std::uint64_t kPurposeBuildNorm = 3;                    // the norm 100 moves a slot (ADR 0043)
 constexpr std::uint64_t kPurposeRain = 4;                         // a slot postponed by the rain (ADR 0049)
+constexpr std::uint64_t kPurposeTalk = 5;                         // the answers to the led person (ADR 0050)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -979,6 +981,8 @@ void AgendaSystem::plan_today(const World& world) {
     rain_moved_.assign(all.size(), {kNone, kNone, kNone});
     carer_.assign(all.size(), kNobody);
     free_.assign(all.size(), 0);
+    expected_.clear();
+    pending_events_.clear();
     planned_day_ = today;
 
     // ---- who is who today
@@ -1722,6 +1726,242 @@ void AgendaSystem::plan_today(const World& world) {
             if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
         }
     }
+
+    // ---- the led person, on top of everyone's plan (P385)
+    if (orders_day_ == today && (!slot_orders_.empty() || !talk_orders_.empty())) apply_person_orders(world);
+}
+
+void AgendaSystem::on_day(World& world) {
+    if (enabled_) {
+        plan_today(world);
+        for (const PendingEvent& e : pending_events_) world.record_event(e.kind, e.subject, e.object, e.value);
+        pending_events_.clear();
+    }
+    slot_orders_.clear();
+    talk_orders_.clear();
+}
+
+OrderResult AgendaSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kPersonSlot && order.kind != order_kind::kPersonTalk) return OrderResult::not_mine();
+    const std::int64_t today = world.days_elapsed();
+    if (orders_day_ != today) {
+        slot_orders_.clear();
+        talk_orders_.clear();
+        orders_day_ = today;
+    }
+    const std::span<const Person> all = world.people().all();
+    const auto led = [&](PersonId id) {
+        if (!enabled_ || id == kNobody || id > all.size()) return false;
+        const Person& p = all[id - 1];
+        return !p.is_dead() && p.home != kNoSettlement && People::age_years(p, today) >= data_.params.hearth_age;
+    };
+    if (!led(order.target)) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (order.kind == order_kind::kPersonSlot) {
+        if (q[0] < 0 || q[0] >= static_cast<std::int64_t>(kSlots) || q[1] < 0 ||
+            q[1] >= static_cast<std::int64_t>(data_.activities.size()) || q[2] < 0 ||
+            q[2] >= static_cast<std::int64_t>(data_.places.size()) || q[3] < 0 || q[3] > 24 * 60) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        const auto slot = static_cast<std::uint8_t>(q[0]);
+        const auto activity = static_cast<std::uint8_t>(q[1]);
+        const auto place = static_cast<std::uint8_t>(q[2]);
+        if (check_slot(world, order.target, slot, activity, place) != slot_check::kOk) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
+        // A later order for the same slot replaces the earlier one.
+        std::erase_if(slot_orders_, [&](const SlotOrder& o) { return o.id == order.target && o.slot == slot; });
+        slot_orders_.push_back(SlotOrder{order.target, slot, activity, place});
+        return OrderResult::applied();
+    }
+    // 603: someone of the same castro, alive.
+    const auto with = static_cast<std::uint64_t>(q[0]);
+    if (q[0] <= 0 || with > all.size() || with == order.target || all[with - 1].is_dead() ||
+        all[with - 1].home != all[order.target - 1].home) {
+        return OrderResult::rejected(order_reason::kInvalidTarget);
+    }
+    if ((q[1] != talk_code::kHowAreYou && q[1] != talk_code::kHelp && q[1] != talk_code::kCareForMe) || q[2] < 0 ||
+        q[2] >= static_cast<std::int64_t>(kSlots) || q[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    talk_orders_.push_back(TalkOrder{order.target, static_cast<PersonId>(with), static_cast<std::uint8_t>(q[1]),
+                                     static_cast<std::uint8_t>(q[2])});
+    return OrderResult::applied();
+}
+
+std::uint8_t AgendaSystem::check_slot(const World& world, PersonId id, std::size_t slot, std::uint8_t activity,
+                                      std::uint8_t place) const {
+    const std::span<const Person> all = world.people().all();
+    if (!enabled_ || id == kNobody || id > all.size() || all[id - 1].is_dead() || all[id - 1].home == kNoSettlement) {
+        return slot_check::kNobody;
+    }
+    if (slot >= kSlots || activity >= data_.activities.size() || place >= data_.places.size()) return slot_check::kSlot;
+    const Activity& a = data_.activities[activity];
+    const Person& p = all[id - 1];
+    const std::int64_t today = world.days_elapsed();
+    const AgendaParams& params = data_.params;
+    if (!a.allowed_in(slot)) return slot_check::kSlot;
+    if (People::age_years(p, today) < a.min_age) return slot_check::kAge;
+    // Resting is possible anywhere (§12); anything else, where and when it is done.
+    const std::int32_t month = month_of(world.date().day_of_year);
+    if (activity != kRest) {
+        const bool active = std::any_of(a.variants.begin(), a.variants.end(), [&](const ActivityVariant& v) {
+            return v.place == place && v.active_in(month);
+        });
+        if (!active) return slot_check::kSeason;
+    }
+    // The same restrictions as for anyone: late pregnancy, a birth, a baby.
+    bool near_home = false;
+    bool no_strength = false;
+    if (demography_ != nullptr && p.sex == Sex::Female) {
+        const std::int64_t due = demography_->days_to_birth(id, today);
+        if (due >= 0 && due <= params.late_pregnancy_days) near_home = no_strength = true;
+        for (const PersonId child : world.people().children_of(id)) {
+            const Person& c = all[child - 1];
+            const std::int64_t days_old = today - c.birth_day;
+            if (c.is_dead() || c.home != p.home || days_old >= params.nursing_days) continue;
+            near_home = true;
+            if (days_old < params.postpartum_days) no_strength = true;
+        }
+    }
+    if (near_home && !data_.places[place].near_home) return slot_check::kNearHome;
+    if (no_strength && a.effort == Effort::Strength) return slot_check::kStrength;
+    return slot_check::kOk;
+}
+
+const SlotPlan* AgendaSystem::expected(PersonId id, std::size_t slot) const noexcept {
+    if (slot >= kSlots) return nullptr;
+    for (const Expected& e : expected_) {
+        if (e.id == id) return e.plan[slot].activity == kNone ? nullptr : &e.plan[slot];
+    }
+    return plan(id, slot);
+}
+
+void AgendaSystem::remember_expected(PersonId id) {
+    for (const Expected& e : expected_) {
+        if (e.id == id) return;
+    }
+    expected_.push_back(Expected{id, plans_[id - 1]});
+}
+
+// Who cares for the ill of the house of `member` after the orders (P414): a
+// carer who left "cuidar" no longer counts, and whoever took it up does.
+void AgendaSystem::recount_carer(const World& world, PersonId member) {
+    const PersonId house = household_of(member);
+    if (house == kNobody || needs_ == nullptr) return;
+    std::vector<PersonId> members;
+    for (const PersonId id : world.people().living()) {
+        if (household_of(id) == house) members.push_back(id);
+    }
+    bool ill = false;
+    for (const PersonId m : members) ill = ill || needs_->bedridden(m);
+    if (!ill) return;
+    PersonId carer = kNobody;
+    for (const PersonId m : members) {
+        for (std::size_t s = 0; s < kEvening && carer == kNobody; ++s) {
+            const SlotPlan& slot = plans_[m - 1][s];
+            if (slot.activity == care_activity_ && slot.place == kHome && !needs_->bedridden(m)) carer = m;
+        }
+    }
+    for (const PersonId m : members) carer_[m - 1] = m == carer ? kNobody : carer;
+}
+
+void AgendaSystem::apply_person_orders(const World& world) {
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t today = world.days_elapsed();
+    std::vector<PersonId> touched;
+    const auto put = [&](PersonId id, std::size_t s, std::uint8_t activity, std::uint8_t place) {
+        remember_expected(id);
+        SlotPlan& slot = plans_[id - 1][s];
+        slot.activity = activity;
+        slot.place = place;
+        slot.secondary = kRest;
+        free_[id - 1] = static_cast<std::uint8_t>(free_[id - 1] & ~(1U << s));
+        touched.push_back(id);
+    };
+    std::optional<Rng> rng;
+    const auto answer = [&](const TalkOrder& t) {
+        const auto event = [&](std::uint32_t kind, std::int64_t value) {
+            pending_events_.push_back(PendingEvent{kind, t.who, t.with, value});
+        };
+        const SlotPlan& mine = plans_[t.who - 1][t.slot];
+        const SlotPlan& theirs = plans_[t.with - 1][t.slot];
+        const bool present = mine.activity != kNone && theirs.activity != kNone && mine.place == theirs.place;
+        if (t.topic == talk_code::kHowAreYou) {
+            std::uint8_t reaction = talk_code::kFine;
+            if (!present) {
+                reaction = talk_code::kAbsent;
+            } else if (needs_ != nullptr && needs_->person(t.with) != nullptr) {
+                const NeedsSystem::PersonNeeds* n = needs_->person(t.with);
+                if (n->health != needs_code::kHealthy) {
+                    reaction = talk_code::kIll;
+                } else if (n->rest < needs_->data().params.level_tired) {
+                    reaction = talk_code::kTired;
+                }
+            }
+            event(event_kind::kConversation, t.topic | (std::int64_t{reaction} << 8));
+            return;
+        }
+        // Help (§14) or "care for me" (§31): the next slot.
+        std::uint8_t why = talk_code::kYes;
+        const std::size_t next = std::size_t{t.slot} + 1;
+        if (next >= kSlots) {
+            why = talk_code::kNoLater;
+        } else if (!present) {
+            why = talk_code::kNotThere;
+        } else if (People::age_years(all[t.with - 1], today) < data_.params.hearth_age) {
+            why = talk_code::kTooYoung;
+        } else if (needs_ != nullptr && (needs_->bedridden(t.with) ||
+                                         (needs_->person(t.with) != nullptr &&
+                                          needs_->person(t.with)->rest < needs_->data().params.level_exhausted))) {
+            why = talk_code::kWornOut;
+        } else if (!has_slot(free_[t.with - 1], next) && plans_[t.with - 1][next].activity != kRest) {
+            why = talk_code::kFixedTask;
+        } else {
+            // Yes with 0.9 in the house, 0.6 for kin (<= 4 generations), 0.3 otherwise (P388).
+            Fixed p = Fixed::lit(0.3);
+            if (household_of(t.with) != kNobody && household_of(t.with) == household_of(t.who)) {
+                p = Fixed::lit(0.9);
+            } else {
+                const std::optional<Kinship> k = kinship(world.people(), t.who, t.with, 3);
+                if (k && k->up_a + k->up_b <= data_.params.max_host_kinship) p = Fixed::lit(0.6);
+            }
+            if (!rng) rng.emplace(world.stream(stream_key(kPurposeTalk, t.who, static_cast<std::uint64_t>(today))));
+            if (!rng->chance(p)) why = talk_code::kRather;
+        }
+        event(event_kind::kHelpAsked, (why == talk_code::kYes ? 1 : 0) | (std::int64_t{why} << 8));
+        if (why != talk_code::kYes) return;
+        if (t.topic == talk_code::kCareForMe) {
+            put(t.with, next, care_activity_ != kNone ? care_activity_ : kRest, kHome);
+        } else {
+            const SlotPlan& hers = plans_[t.who - 1][next];
+            if (check_slot(world, t.with, next, hers.activity, hers.place) == slot_check::kOk) {
+                put(t.with, next, hers.activity, hers.place);
+            }
+        }
+    };
+    for (std::size_t s = 0; s <= kSlots; ++s) {
+        // The slot orders of slot s, then the talks of the slot before (whose
+        // help goes to what she does in slot s, already decided).
+        for (const SlotOrder& o : slot_orders_) {
+            if (o.slot != s || plans_[o.id - 1][s].activity == kNone) continue;
+            const SlotPlan before = plans_[o.id - 1][s];
+            if (before.activity != kRest && (before.activity != o.activity || before.place != o.place)) {
+                pending_events_.push_back(PendingEvent{event_kind::kSlotNeglected, o.id, static_cast<std::uint32_t>(s),
+                                                       before.activity | (std::int64_t{o.activity} << 8)});
+            }
+            put(o.id, s, o.activity, o.place);
+        }
+        for (const TalkOrder& t : talk_orders_) {
+            if (std::size_t{t.slot} + 1 == s || (s == kSlots && t.slot + 1U == kSlots)) {
+                if (plans_[t.who - 1][t.slot].activity != kNone) answer(t);
+            }
+        }
+    }
+    // A carer who left the ill, or someone who took up caring (P414, §31).
+    std::sort(touched.begin(), touched.end());
+    touched.erase(std::unique(touched.begin(), touched.end()), touched.end());
+    for (const PersonId id : touched) recount_carer(world, id);
 }
 
 const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
@@ -1787,6 +2027,12 @@ void AgendaSystem::save(Writer& out) const {
 }
 
 bool AgendaSystem::load(Reader& in) {
+    // The orders of a led person belong to one day of this world (600, 603).
+    slot_orders_.clear();
+    talk_orders_.clear();
+    pending_events_.clear();
+    expected_.clear();
+    orders_day_ = -1;
     const std::uint8_t enabled = in.u8();
     const std::int64_t day = in.i64();
     const std::uint32_t count = in.u32();

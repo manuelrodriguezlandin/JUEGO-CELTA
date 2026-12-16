@@ -78,6 +78,16 @@ constexpr KindInfo kCatalog[] = {
     {order_kind::kWorkForeman, "dirige", "Quién dirige una obra", "cuando quieras", "sujeto: la obra; p0 la persona"},
     {order_kind::kWorkPause, "pausa-obra", "Pausar, seguir o dejar una obra", "cuando quieras",
      "sujeto: la obra; p0 0 pausar, 1 seguir, 2 dejar"},
+    {order_kind::kPersonSlot, "franja", "Lo que hizo la persona que llevas en una franja", "modo persona",
+     "sujeto: la persona; p0 franja (0-2), p1 actividad, p2 lugar, p3 minutos (0 = toda)"},
+    {order_kind::kPersonMeal, "comida", "Lo que come la persona que llevas", "modo persona",
+     "sujeto: la persona; p0 0 almuerzo, 1 cena; p1 % (0, 50, 100)"},
+    {order_kind::kPersonNight, "noche", "Dónde pasa la noche la persona que llevas", "modo persona",
+     "sujeto: la persona; p0 0 donde su casa, 1 al raso donde está, 2 en vela"},
+    {order_kind::kPersonTalk, "hablar", "La persona que llevas habla con alguien", "modo persona",
+     "sujeto: quien habla; p0 con quién, p1 tema (1 cómo está, 2 ayuda, 5 cuídame), p2 franja"},
+    {order_kind::kPersonWet, "mojado", "Secarse o aguantar mojada", "modo persona",
+     "sujeto: la persona; p0 franja, p1 0 secarse primero, 1 aguantar"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -327,6 +337,16 @@ std::vector<std::byte> TextGame::save() const {
     out.u32(mother_);
     out.u32(castro_);
     out.i64(start_day_);
+    // Version 2: the person mode (P390).
+    out.u32(led_);
+    out.u8(static_cast<std::uint8_t>(slot_));
+    out.u32(static_cast<std::uint32_t>(decisions_.size()));
+    for (const OrderRequest& r : decisions_) {
+        out.i64(r.day);
+        out.u32(r.kind);
+        out.u32(r.target);
+        for (const std::int64_t q : r.params) out.i64(q);
+    }
     const std::vector<std::byte> core = world_.save();
     out.u64(core.size());
     out.raw(core);
@@ -347,7 +367,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         error = kDamaged;
         return nullptr;
     }
-    if (version != kSaveVersion) {
+    if (version < kOldestSaveVersion || version > kSaveVersion) {
         error = "es de otra versión del juego (archivo de formato " + std::to_string(version) +
                 "; esta versión lee el formato " + std::to_string(kSaveVersion) + ")";
         return nullptr;
@@ -374,6 +394,26 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     const SettlementId mother = in.u32();
     const SettlementId castro = in.u32();
     const std::int64_t start_day = in.i64();
+    PersonId led = kNobody;
+    std::uint8_t slot = 0;
+    std::vector<OrderRequest> decisions;
+    if (version >= 2) {
+        led = in.u32();
+        slot = in.u8();
+        const std::uint32_t count = in.u32();
+        if (!in.ok() || count > 64) {
+            error = kDamaged;
+            return nullptr;
+        }
+        for (std::uint32_t i = 0; i < count && in.ok(); ++i) {
+            OrderRequest r;
+            r.day = in.i64();
+            r.kind = in.u32();
+            r.target = in.u32();
+            for (std::int64_t& q : r.params) q = in.i64();
+            decisions.push_back(r);
+        }
+    }
     const std::uint64_t core_size = in.u64();
     const std::span<const std::byte> core =
         in.ok() && core_size <= in.remaining() ? in.raw(static_cast<std::size_t>(core_size)) : std::span<const std::byte>{};
@@ -449,6 +489,29 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         scripted.day = o.day - start_day;
         scripted.sent = o.submitted_day - start_day;
         game->recorded_.push_back(scripted);
+    }
+    // The person mode (version 2): who is led, the slot and the decisions of the day.
+    if (led != kNobody) {
+        const std::span<const Person> all = game->world_.people().all();
+        bool fits = led <= all.size() && !all[led - 1].is_dead() && all[led - 1].home == castro &&
+                    slot <= agenda_code::kSlots;
+        for (const OrderRequest& r : decisions) {
+            fits = fits && r.day == game->world_.days_elapsed() + 1 && order_kind::is_person(r.kind) && r.target == led;
+        }
+        if (!fits) {
+            error = kDamaged;
+            return nullptr;
+        }
+        game->led_ = led;
+        game->slot_ = slot;
+        game->decisions_ = std::move(decisions);
+        if (!game->rebuild_copy()) {
+            error = "no se puede rehacer el día de la persona que llevabas";
+            return nullptr;
+        }
+    } else if (slot != 0 || !decisions.empty()) {
+        error = kDamaged;
+        return nullptr;
     }
     return game;
 }
@@ -534,6 +597,7 @@ void TextGame::load_game(std::span<const std::string_view> words, std::ostream& 
         << " de la partida.\n";
     (void)write_record(out);
     report(out);
+    if (led_ != kNobody) show_slot(out);
 }
 
 TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
@@ -586,6 +650,7 @@ void TextGame::intro(std::ostream& out) {
             << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
         report(out);
+        if (led_ != kNobody) show_slot(out);
         return;
     }
     std::size_t founders = 0;
@@ -2198,6 +2263,15 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     const std::string command = lower_ascii(words[0]);
     const std::span<const std::string_view> rest = std::span<const std::string_view>(words).subspan(1);
 
+    // The person mode has its own commands (§13); saving, loading and the hash are shared.
+    if (led_ != kNobody && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
+        command != "salir") {
+        return execute_person(command, rest, out);
+    }
+    if (command == "llevar") {
+        take_person(rest, out);
+        return true;
+    }
     const auto count = [&](std::int64_t fallback) -> std::optional<std::int64_t> {
         if (rest.empty()) return fallback;
         return to_int(rest[0]);
@@ -2221,6 +2295,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
                "  pausar <n.º>   ·   seguir-obra <n.º>   ·   dejar <n.º> (solo si no ha pasado del replanteo, o un abrigo)\n"
                "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
+               "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
                "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"

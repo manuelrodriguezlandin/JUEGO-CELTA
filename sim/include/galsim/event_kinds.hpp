@@ -114,6 +114,16 @@ inline constexpr std::uint32_t kCatarro = 27;
 // kChestIllness: a fever turned into mal de pecho (§28.1). subject = person,
 // object = 0, value = days it will last in bed.
 inline constexpr std::uint32_t kChestIllness = 28;
+// The person mode (contract §12, B1; ADR 0050). kSlotNeglected: the led person
+// left the task the agenda expected of a slot (P389, P414). subject = person,
+// object = slot, value = expected activity | done activity << 8.
+inline constexpr std::uint32_t kSlotNeglected = 29;
+// kConversation: order 603 (§14). subject = who speaks, object = with whom,
+// value = topic | reaction << 8 (talk_code::kReaction...).
+inline constexpr std::uint32_t kConversation = 30;
+// kHelpAsked: order 603 with topic 2 or 5 (§14, §31). subject = who asks,
+// object = whom, value = 1 yes / 0 no | reason << 8 (talk_code::kNo...).
+inline constexpr std::uint32_t kHelpAsked = 31;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

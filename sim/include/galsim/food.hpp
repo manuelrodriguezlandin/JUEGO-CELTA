@@ -469,6 +469,15 @@ private:
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
     std::vector<ForcedNorm> forced_;       // in order of arrival
+    // Order 601 of the led person (contract §12, B1): what she eats of a meal
+    // today. Taken in on_order and used the same day; never saved.
+    struct PersonMeal {
+        PersonId id = kNobody;
+        std::uint8_t meal = 0;  // 0 lunch, 1 dinner
+        std::uint8_t pct = 100;
+    };
+    std::int64_t meals_day_ = -1;
+    std::vector<PersonMeal> meals_;
     YearWeather weather_;
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;

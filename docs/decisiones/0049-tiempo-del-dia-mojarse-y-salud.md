@@ -42,6 +42,13 @@
 
 **Lectura de S7/S8:** el fondo se resta bien en los jóvenes, pero en 50–64 y 65+ el mal de pecho mata más que la parte que se resta (29 % y 51 % de sus muertes frente a 21 % y 24 %). Para que S8 cuadre harían falta partes de ~0,33 y ~0,6 (la segunda choca con la cuarta parte que Iria da por analogía), o menos complicación o letalidad en los viejos. Es diseño: va a Roi. 65+ tiene pocos casos (220 años-persona).
 
+## Tras P411–P414 (Roi, 16-12)
+
+- **Datos:** complicación × 1,8 en 50–64 y × 2,5 en 65 o más; letalidad de 65 o más 0,35 (P411). `construir` «vuelve» con orballo y con lluvia y solo «aplaza» con temporal: campo opcional nuevo `temporal` en cada `dureza` (si falta, vale lo de `lluvia`; P412). Huella de oro de la fundación: `0x55A69332AFCCB040`.
+- **S7 y S8 con viejos:** `galsim_needs_criteria` suma a las 100 partidas de 30 años 40 castros de 150 personas con la estructura de edades de fondo y todo encendido, 15 años (`--viejos`, `--anios-viejos`, `--personas-viejos`); 65 o más pasa de 220 a 3 113 años-persona. S8 compara con y sin salud tramo a tramo, primer año incluido (±5 %).
+- **Medido:** S7 OK (6 %, 13 %, 16 %, 22 %, 20 %). S8: primer año −0,5 %, 1–4 +4,2 %, 50–64 −1,5 %; **5–49 +6,6 % y 65 o más −10,4 % no cumplen** (el mal de pecho da el 16 % de las muertes de 5–49 frente a una parte de 0,11, y el 20 % de las de 65 o más frente a 0,24). S12: 15 % de obra perdida (antes 20 %). **K4a 22,5 %** (antes 23,3 %; pide 5–20 %). **N8: horas por cabaña +13 %** (pide ±5 %; antes +3,9 %): volver a casa a secarse alarga las obras. **K11:** 11 fallos en 47 481 comprobaciones, todos en la semilla 74: una casa de la agenda formada por un niño de 6 años solo, en un abrigo, que la asamblea no cuenta; es un caso raro de las casas provisionales que el camino nuevo de P412 destapa, no de la lluvia.
+- P413 y P414: confirmadas; P414 entra con B1 (ADR 0050).
+
 ## Lo que se interpretó (para Roi)
 
 - Con orballo, lo que «aplaza» con lluvia sigue (construir, que «vuelve», también vuelve).

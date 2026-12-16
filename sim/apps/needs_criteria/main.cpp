@@ -313,9 +313,17 @@ struct HRun {
     double person_days = 0;
 };
 
+// What HealthWatch reads: the castro and its agenda and needs (the founding's
+// Castrolandín, or a castro of setup_castro with elders).
+struct Watched {
+    const AgendaSystem* agenda = nullptr;
+    const NeedsSystem* needs = nullptr;
+    SettlementId founded = kNoSettlement;
+};
+
 class HealthWatch final : public SystemObserver {
 public:
-    HealthWatch(const World& world, const FoundingSetup& setup, std::size_t needs_index, HRun& run)
+    HealthWatch(const World& world, const Watched& setup, std::size_t needs_index, HRun& run)
         : world_(world), setup_(setup), needs_index_(needs_index), run_(run) {
         const AgendaData& a = setup.agenda->data();
         for (std::size_t i = 0; i < a.activities.size(); ++i) {
@@ -433,7 +441,7 @@ public:
 
 private:
     const World& world_;
-    const FoundingSetup& setup_;
+    Watched setup_;
     std::size_t needs_index_;
     HRun& run_;
     std::uint8_t herd_ = agenda_code::kNone;
@@ -462,7 +470,36 @@ HRun play_health(std::uint64_t seed, const std::string& data_dir, int years, con
     for (std::size_t i = 0; i < world.system_count(); ++i) {
         if (world.system_name(i) == "needs") needs_index = i;
     }
-    HealthWatch watch(world, setup, needs_index, r);
+    HealthWatch watch(world, Watched{setup.agenda, setup.needs, setup.founded}, needs_index, r);
+    world.set_observer(&watch);
+    world.step_days(static_cast<std::int64_t>(years) * kDaysPerYear);
+    world.set_observer(nullptr);
+    watch.finish();
+    return r;
+}
+
+// S8 with elders (P411): a castro of setup_castro with the background age
+// structure and every system on, with and without health.
+HRun play_old_castro(std::uint64_t seed, const std::string& data_dir, std::size_t people, int years,
+                     const NeedsSystem::TestOptions& test) {
+    HRun r;
+    WorldConfig config;
+    config.seed = seed;
+    config.start_year = from_bce(300);
+    World world(config);
+    CastroOptions options;
+    options.agenda = options.food = options.skills = options.construction = options.needs = true;
+    const CastroSetup setup = setup_castro(world, people, data_dir, "Castro", options);
+    if (!setup) {
+        std::fprintf(stderr, "castro %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
+        std::exit(2);
+    }
+    setup.needs->set_test(test);
+    std::size_t needs_index = world.system_count();
+    for (std::size_t i = 0; i < world.system_count(); ++i) {
+        if (world.system_name(i) == "needs") needs_index = i;
+    }
+    HealthWatch watch(world, Watched{setup.agenda, setup.needs, setup.settlement}, needs_index, r);
     world.set_observer(&watch);
     world.step_days(static_cast<std::int64_t>(years) * kDaysPerYear);
     world.set_observer(nullptr);
@@ -510,6 +547,9 @@ int main(int argc, char** argv) {
     int health_years = 3;
     int long_seeds = 100;
     int long_years = 30;
+    int old_castros = 20;
+    int old_years = 10;
+    int old_people = 150;
     bool check = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg = argv[i];
@@ -525,12 +565,18 @@ int main(int argc, char** argv) {
             long_seeds = std::atoi(argv[++i]);
         } else if (arg == "--anios-largas" && i + 1 < argc) {
             long_years = std::atoi(argv[++i]);
+        } else if (arg == "--viejos" && i + 1 < argc) {
+            old_castros = std::atoi(argv[++i]);
+        } else if (arg == "--anios-viejos" && i + 1 < argc) {
+            old_years = std::atoi(argv[++i]);
+        } else if (arg == "--personas-viejos" && i + 1 < argc) {
+            old_people = std::atoi(argv[++i]);
         } else if (arg == "--comprobar") {
             check = true;
         } else {
             std::fprintf(stderr,
                          "uso: galsim_needs_criteria [--semillas N] [--anios N] [--salud N] [--largas N] "
-                         "[--anios-largas N] [--datos carpeta] [--comprobar]\n");
+                         "[--anios-largas N] [--viejos N] [--anios-viejos N] [--personas-viejos N] [--datos carpeta] [--comprobar]\n");
             return 2;
         }
     }
@@ -703,6 +749,18 @@ int main(int argc, char** argv) {
         add(with_health, play_health(s, data_dir, long_years, none));
         add(without_health, play_health(s, data_dir, long_years, healthless));
     }
+    // S7 and S8 by band with elders (P411): castros with the background age structure.
+    HRun old_with;
+    HRun old_without;
+    for (int c = 1; c <= old_castros; ++c) {
+        const auto s = static_cast<std::uint64_t>(5000 + c);
+        add(old_with, play_old_castro(s, data_dir, static_cast<std::size_t>(std::max(old_people, 10)), old_years, none));
+        add(old_without, play_old_castro(s, data_dir, static_cast<std::size_t>(std::max(old_people, 10)), old_years, healthless));
+    }
+    HRun band_with = with_health;
+    HRun band_without = without_health;
+    add(band_with, old_with);
+    add(band_without, old_without);
     const double s1a = share(normal.adult_colds, normal.adult_years);
     const double s1c = share(normal.child_colds, normal.child_years);
     lines.push_back({"S1", "catarros por persona y año: adultos 1-2,5; menores de 12, 1-3",
@@ -740,29 +798,34 @@ int main(int argc, char** argv) {
     std::string bands7;
     bool bands_ok = true;
     for (std::size_t b = 0; b < kBands; ++b) {
-        const double part = share(with_health.band_chest[b], with_health.band_deaths[b]);
+        const double part = share(band_with.band_chest[b], band_with.band_deaths[b]);
         bands7 += fmt(b == 0 ? "%.0f %%" : ", %.0f %%", 100 * part);
         bands_ok = bands_ok && part <= 0.30;
     }
     lines.push_back({"S7", "hecho demográfico, no masacre: muertes por mal de pecho 5-15 por 100 partidas-año (fundación); por tramo, <= 30 % de las muertes",
-                     fmt("%.1f; por tramo (%.0f partidas de %.0f años): ", s7, long_seeds, long_years) + bands7,
+                     fmt("%.1f; por tramo (%.0f partidas de %.0f años ", s7, long_seeds, long_years) +
+                         fmt("y %.0f castros de %.0f con viejos, %.0f años): ", static_cast<double>(old_castros),
+                             static_cast<double>(old_people), static_cast<double>(old_years)) + bands7,
                      s7 >= 5 && s7 <= 15 && bands_ok});
     std::string bands8;
     bool s8_ok = true;
+    const double q0 = share(band_with.infant_deaths, band_with.births);
+    const double q0_off = share(band_without.infant_deaths, band_without.births);
+    const double q0_ratio = share(q0, q0_off);
+    s8_ok = std::abs(q0_ratio - 1) <= 0.05;
+    bands8 += fmt(" primer año %.3f frente a %.3f (%+.1f %%, ", q0, q0_off, 100 * (q0_ratio - 1)) +
+              fmt("%.0f nacidos);", band_with.births);
     for (std::size_t b = 1; b < kBands; ++b) {
-        const double with = share(with_health.band_deaths[b], with_health.band_years[b]);
-        const double without = share(without_health.band_deaths[b], without_health.band_years[b]);
+        const double with = share(band_with.band_deaths[b], band_with.band_years[b]);
+        const double without = share(band_without.band_deaths[b], band_without.band_years[b]);
         const double ratio = share(with, without);
         bands8 += std::string(" ") + kBandNames[b] + fmt(" %.4f frente a %.4f (%+.1f %%, ", with, without,
                                                                     100 * (ratio - 1)) +
-                  fmt("%.0f años-persona);", with_health.band_years[b]);
+                  fmt("%.0f años-persona);", band_with.band_years[b]);
         s8_ok = s8_ok && std::abs(ratio - 1) <= 0.05;
     }
-    const double q0 = share(with_health.infant_deaths, with_health.births);
-    const double q0_off = share(without_health.infant_deaths, without_health.births);
-    s8_ok = s8_ok && std::abs(q0 - 0.30) <= 0.015;
-    lines.push_back({"S8", "la demografía no cambia sin querer, por tramos: con salud, mortalidad de cada tramo a +-5 % de sin salud; infantil 0,30 +- 0,015",
-                     fmt("infantil %.3f (sin salud %.3f; %.0f nacidos);", q0, q0_off, with_health.births) + bands8, s8_ok});
+    lines.push_back({"S8", "la demografía no cambia sin querer: igual con y sin salud, tramo a tramo (+-5 %, P411); primer año incluido",
+                     bands8, s8_ok});
     const double s9 = share(with_health.worst_year_chest, long_seeds);
     lines.push_back({"S9", "sin masacres: partidas con un año de más de 3 muertes por mal de pecho en el castro <= 1 %",
                      fmt("%.1f %% de %.0f partidas de %.0f años", 100 * s9, long_seeds, long_years), s9 <= 0.01});

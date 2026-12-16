@@ -249,6 +249,7 @@ public:
     std::array<std::uint8_t, 12> health_season{};  // needs_code::kSeasonCold...
     std::vector<std::uint8_t> rain;        // by activity code: needs_code::kCovered... with rain or storm
     std::vector<std::uint8_t> drizzle;     // by activity code: with drizzle
+    std::vector<std::uint8_t> storm;       // by activity code: with storm ("temporal"; default, as with rain; P412)
     std::uint64_t fingerprint = 0;         // a save of other data is rejected
 
     // What `activity` does with the rain `intensity` of a period (weather_code).
@@ -314,6 +315,13 @@ public:
     std::string_view name() const noexcept override { return "needs"; }
     void on_day(World& world) override;
     bool has_state() const noexcept override { return !settlements_.empty(); }
+    // The orders of the led person (contract §12, §31, B1; ADR 0050): 602 (the
+    // night: where the house sleeps, at the open where she is, or awake) and
+    // 604 (dry first or endure in a slot). Used the same day; never saved.
+    OrderResult on_order(World& world, const Order& order) override;
+    // Where a person sleeps tonight (needs_code::kFinishedHut...), with the
+    // order 602 of today if any.
+    std::size_t night_site(const World& world, PersonId id) const noexcept;
 
     // Switches the needs on for `settlement` today: everyone living there starts
     // at nivel_inicial. False if already on or unknown.
@@ -354,6 +362,9 @@ public:
     // In bed or at home with fever (yesterday's state): the agenda leaves them
     // resting at home, without fixed tasks (§27.1, §28.1).
     bool bedridden(PersonId id) const noexcept;
+    // Whether today's plan takes the person out of bed (only the led person
+    // can be, with an order 600 against the advice, §31).
+    bool out_of_bed(PersonId id) const noexcept;
     // What a person's day under today's weather is, slot by slot (§24-§26): a
     // pure function of yesterday's state, today's plan and today's weather.
     struct Exposure {
@@ -415,8 +426,17 @@ private:
         PersonId first = kNobody;       // the lowest of them
         std::int32_t able_carers = 0;   // of the minding age and not in bed
     };
+    // Today's orders of a led person (602, 604), or nullptr.
+    struct DayOrders {
+        PersonId id = kNobody;
+        std::uint8_t night = 0;      // 0 where the house sleeps, 1 at the open where she is, 2 awake
+        std::uint8_t dry_mask = 0;   // slots where she dries first (604 p1 = 0)
+        std::uint8_t endure_mask = 0;  // slots where she endures wet (604 p1 = 1)
+    };
+    const DayOrders* orders_of(const World& world, PersonId id) const noexcept;
     Exposure exposure_with(const World& world, PersonId id, const PersonNeeds& n, const DayWeather& w,
-                           std::int32_t month, std::size_t site) const;
+                           std::int32_t month, std::size_t site, const DayOrders* orders = nullptr,
+                           std::size_t night = needs_code::kSites) const;
     bool run_health(World& world, PersonId id, PersonNeeds& n, const Exposure& e, const HouseHealth& house,
                     std::int64_t age_years, std::uint8_t season);
     Fixed vulnerability(const World& world, PersonId id, const PersonNeeds& n, std::int64_t age_years) const noexcept;
@@ -439,6 +459,8 @@ private:
     std::vector<HouseHealth> houses_;  // scratch of on_day
     std::vector<PersonId> locals_;     // scratch of on_day: the living of castros with needs
     std::vector<PersonId> dying_;      // derived from the kDying flags (rebuilt after a load)
+    std::int64_t orders_day_ = -1;     // the day of day_orders_ (never saved: a world is saved between days)
+    std::vector<DayOrders> day_orders_;
 };
 
 }  // namespace galsim

@@ -18,6 +18,7 @@
 // keyboard or from a script, so that the tests and the CI do not need a
 // keyboard. Output is in Spanish because the director reads it.
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
@@ -29,6 +30,7 @@
 #include <vector>
 
 #include "galsim/death_causes.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -89,13 +91,29 @@ public:
     static std::uint64_t checksum(std::span<const std::byte> bytes) noexcept;
 
     static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
-    static constexpr std::uint32_t kSaveVersion = 1;
+    // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
+    static constexpr std::uint32_t kSaveVersion = 2;
+    static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
     // Days since the start of play (0 = the day of the arrival).
     std::int64_t day() const noexcept { return world_.days_elapsed() - start_day_; }
     // Orders the world accepted, in submission order, as they go to the script.
     std::span<const ScriptedOrder> recorded() const noexcept { return recorded_; }
+
+    // ---- the person mode (contract §11-§15, B1; ADR 0050)
+    // The person the player leads (kNobody in the organizer) and the slot
+    // being lived (0 morning, 1 afternoon, 2 evening, 3 the night).
+    PersonId led() const noexcept { return led_; }
+    std::size_t living_slot() const noexcept { return slot_; }
+    // The decisions of the day being lived, not yet in the world's queue.
+    std::span<const OrderRequest> decisions() const noexcept { return decisions_; }
+    // Hash of every plan of the day lived in the copy for the slots before
+    // `slots` (everyone's), and of the led person's levels at their start:
+    // V4 checks that a decision never changes what was already lived.
+    std::uint64_t lived_hash(std::size_t slots);
+    // Time of the last view (the copy loaded and its day lived), seconds (V10).
+    double last_view_seconds() const noexcept { return view_seconds_; }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
@@ -156,6 +174,25 @@ private:
     std::string weather_line() const;         // "Tiempo: llueve fuerte por la tarde; helada al amanecer." (§30)  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
 
+    // The person mode (person_mode.cpp).
+    bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
+    void take_person(std::span<const std::string_view> words, std::ostream& out);  // llevar
+    void release_person(std::ostream& out);                                         // soltar
+    // Rebuilds the copy of the day being lived with the decisions so far
+    // (World::load of the real world, the decisions as orders, one day).
+    bool rebuild_copy();
+    void show_slot(std::ostream& out);
+    void show_night(std::ostream& out);
+    void show_me(std::ostream& out);
+    void show_home(std::ostream& out);
+    // Adds a decision (replacing an earlier one of the same kind and slot or meal)
+    // and rebuilds the copy; false (and why, in words) if the copy refused it.
+    bool decide(const OrderRequest& request, std::ostream& out);
+    // Closes the day: the decisions go to the queue, the world lives the day.
+    void close_day(std::ostream& out, bool quiet);
+    std::string slot_refusal_words(std::uint8_t why, std::uint8_t activity, std::uint8_t place) const;
+    std::string rest_words(Fixed level, bool female) const;
+
     std::string name_of(PersonId id) const;
     std::string plain_name(PersonId id) const;  // without the id
     std::string settlement_name(SettlementId id) const;
@@ -181,6 +218,21 @@ private:
     std::vector<ScriptedOrder> recorded_;
     bool record_failed_ = false;
     std::string loaded_from_;  // the save this game was loaded from (empty: a new game)
+
+    // The person mode: the led person, the slot lived, the decisions of the day.
+    PersonId led_ = kNobody;
+    std::size_t slot_ = 0;
+    std::vector<OrderRequest> decisions_;
+    // The copy of the day (§11 c): a world with the same systems, loaded from
+    // the real one, that lives the day ahead with the decisions so far.
+    std::unique_ptr<World> copy_;
+    CastroSetup copy_systems_;
+    std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
+    std::int64_t real_bytes_day_ = -1;
+    std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot
+    NeedsSystem::Exposure copy_exposure_{};
+    std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here
+    double view_seconds_ = 0;
 };
 
 // Spanish text of an order kind and of a rejection reason, for front-ends.

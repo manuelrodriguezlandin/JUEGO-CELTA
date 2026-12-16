@@ -1808,7 +1808,9 @@ def check_needs(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'valor' debe estar entre 0 y 1,5")
             else:
                 hardness[rid] = value
-            for key in ("lluvia", "orballo"):
+            for key in ("lluvia", "orballo", "temporal"):
+                if key == "temporal" and key not in rec:
+                    continue  # optional: as with "lluvia" (P412)
                 if rec.get(key) not in NEEDS_RAIN:
                     errors.append(f"{where}: '{key}' debe ser una de {list(NEEDS_RAIN)}")
         elif kind == "dormir":
