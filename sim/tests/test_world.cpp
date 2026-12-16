@@ -1,6 +1,7 @@
 #include <doctest.h>
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "galsim/world.hpp"
@@ -70,7 +71,7 @@ TEST_CASE("An observer of the daily loop sees every system and changes nothing (
     REQUIRE(counter.before_calls.size() == watched.system_count() + 1);
     CHECK(counter.before_calls == counter.after_calls);
     for (const int calls : counter.before_calls) CHECK(calls == 400);
-    CHECK(watched.system_name(0) == "random_walk");
-    CHECK(watched.system_name(watched.system_count()) == "orders");
+    CHECK(std::string(watched.system_name(0)) == "random_walk");
+    CHECK(std::string(watched.system_name(watched.system_count())) == "orders");
     CHECK(watched.system_name(watched.system_count() + 1).empty());
 }
