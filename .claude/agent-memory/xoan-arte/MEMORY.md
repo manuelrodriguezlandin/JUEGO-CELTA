@@ -28,7 +28,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Director (vía Breogán, 16-12): «muy chulo el menú de inicio» (composición, luz y humo: conservar).
 - inicio v2: desde Castrolandín, Alto do Castro se ve casi de canto y desde abajo: un parapeto con la cresta a ~0,4 m bajo el centro de la croa tapa los muros y deja ver los conos; más alto lo tapa todo. Para mirar de cerca: `--lens 260 --target 178 -818 13`. Los árboles del cerro lejano (arriba a la izquierda) no salen del objeto «trees»: no les afecta `irregular_wood`.
 - Playwright: `require.resolve('playwright',{paths:['tools/render/maqueta_menus']})`; el panel de la comarca, con `#S8&o=M&cap=1`.
+- Menús v3 (0042, 16-12): fuentes OFL de raw.githubusercontent.com/google/fonts (funciona desde la nube). Texturas SVG con feTurbulence: `color-interpolation-filters="sRGB"` o salen lavadas. Corte de cabaña: `cabana_corte.py` (lens 20, target −1,45 −0,25 1,45 deja la cabaña entera entre la barra y la tabla). Para revisar capturas con hash, partir el argumento solo por el primer «=». Contraste: ink2 #432c17 sobre la piel más oscura da 4,7:1.
+- Postura pregunta 15: a (castreños) en la interfaz; b solo como muestra rotulada.
 
 ## Pendiente mío (siguiente)
-- Objetos de la época (molino de vaivén, telar, vasijas, hoz, caetra, fíbula; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
+- Objetos de la época (ya hechos en el corte de cabaña: molino, telar, vasijas; faltan hoz, caetra, fíbula en 3D; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
 - Año 1 (16-12, 2.ª vuelta, Iria): el año 1 va SIN recinto (es el objetivo del cap. 4); el banco y la zanja solo con `ano1.py --recinto` (vista «año 10–20», 9 casas en 3 grupos). Robles en bosquetes por defecto (`irregular_wood`). Maqueta: `castro-ano10-20.jpg` solo en S3. Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).

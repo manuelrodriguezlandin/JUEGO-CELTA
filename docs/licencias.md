@@ -99,3 +99,15 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 | [512741](https://freesound.org/people/exe2be/sounds/512741/) «Man breathing regularly then faster» | exe2be | CC0 1.0 | Respiración en primera persona (muestra de cámara) | — |
 
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
+
+### Maqueta de los menús v3 (`tools/render/maqueta_menus/`, `docs/maquetas/menus/`, 2026-12-16, decisión 0042)
+
+**Tipos de letra** (bajados de github.com/google/fonts; licencia y texto completo en `tools/render/maqueta_menus/fuentes/OFL-*.txt`; van incrustados en `docs/maquetas/menus/index.html`):
+
+| Fuente | Autor | Licencia | Uso |
+|---|---|---|---|
+| Marcellus SC | Brian J. Bonislawsky (Astigmatic), 2012; nombre reservado «Marcellus» | SIL OFL 1.1 | Títulos y botones grandes (letra «inciso» romana, no uncial) |
+| Alegreya Sans (Regular, Italic, Medium) | The Alegreya Sans Project Authors, 2013 | SIL OFL 1.1 | Texto de la interfaz |
+| Alegreya (variable) | The Alegreya Project Authors, 2011 | SIL OFL 1.1 | Frases de los personajes en el diálogo |
+
+**Material propio, sin terceros:** los motivos (sogueado, trenzado, roseta, trisquel curvo, círculos, estampillas, cordel y la muestra del entrelazado de la pregunta 15) y las texturas de roble, lana, cuero, piel, hueso y papel (`motivos.py`, SVG procedural); los iconos (`iconos.svg`, dibujados a mano); y el corte de la cabaña (`tools/render/cabana_corte.py`, Blender, geometría y materiales procedurales).

@@ -1,4 +1,4 @@
-// Screenshots of the menu mock-up (docs/maquetas/menus/index.html) for the director and for
+// Screenshots of the menu mock-up (v3) (docs/maquetas/menus/index.html) for the director and for
 // Iria's review: 1600x900 at deviceScaleFactor 2, into docs/capturas/maqueta-menus/.
 //   python3 tools/render/maqueta_menus.py && node tools/render/maqueta_menus/capturas.js
 const path = require('path');
@@ -33,6 +33,21 @@ const shots = [
   ['21-codice-grano', 'S14&e=grano'],
   ['22-historia', 'S15'],
   ['23-mapa-de-pantallas', 'S1&m=1'],
+  // v3 (decision 0042): new and remade screens
+  ['24-tutorial', 'S20'],
+  ['25-capas-entera', 'S8&z=1'],
+  ['26-capas-sin-techos', 'S8&z=2'],
+  ['27-capas-sin-paredes', 'S8&z=3'],
+  ['28-rueda-hablar', 'S9&w=h'],
+  ['29-dialogo', 'S9&dlg=1'],
+  ['30-dialogo-apoyo', 'S9&dlg=2'],
+  ['31-dialogo-tonos', 'S9&dlg=3'],
+  ['32-tu-cuadricula', 'S9&tu=1&inv=a'],
+  ['33-tu-lista', 'S9&tu=1&inv=b'],
+  ['34-mapa-de-la-persona', 'S9&mapa=1'],
+  ['35-pregunta-15-marcos', 'Q15'],
+  ['36-iconos', 'ICO'],
+  ['37-iconos-sin-palabras', 'ICO&nw=1'],
 ];
 
 (async () => {

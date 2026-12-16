@@ -163,7 +163,7 @@ def cordel_esquina(size=34):
 # ------------------------------------------------------------------ materials (procedural noise)
 def turb(name, w, h, freq, octaves, matrix, seed=3):
     return svg(w, h, f'<rect width="{w}" height="{h}" filter="url(#{name})"/>',
-               f'<filter id="{name}" x="0" y="0" width="100%" height="100%">'
+               f'<filter id="{name}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
                f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="{octaves}" seed="{seed}" '
                f'stitchTiles="stitch"/><feColorMatrix type="matrix" values="{matrix}"/></filter>')
 
@@ -183,18 +183,18 @@ def ramp(lo, hi, alpha=1.0):
 def materials():
     return {
         # Oak with the grain along the board (frames, buttons, the bottom bar).
-        "roble-h": turb("w", 512, 64, "0.0035 0.16", 4, ramp("#3e2816", "#86603a")),
-        "roble-v": turb("w", 64, 512, "0.16 0.0035", 4, ramp("#3e2816", "#86603a")),
+        "roble-h": turb("w", 512, 64, "0.0035 0.16", 4, ramp("#4a3019", "#8e663e")),
+        "roble-v": turb("w", 64, 512, "0.16 0.0035", 4, ramp("#4a3019", "#8e663e")),
         # Light oak for the tokens and hanging tablets (dark carving reads on it).
-        "roble-claro": turb("w", 256, 256, "0.004 0.12", 4, ramp("#8f6a43", "#c09869")),
+        "roble-claro": turb("w", 256, 256, "0.004 0.12", 4, ramp("#c09a6c", "#e6cda4")),
         # Wool: a faint heather in the yarn under the twill drawn in CSS.
         "lana": turb("l", 256, 256, "0.9 0.35", 2, ramp("#2a1d13", "#3f2c1d")),
         # Leather: mottled tan.
         "cuero": turb("c", 256, 256, "0.035", 4, ramp("#3f2513", "#6c4527")),
         # Tanned hide for the map and the "Tú" sheet: pale, uneven.
-        "piel": turb("p", 512, 512, "0.012", 5, ramp("#a88a62", "#dcc39a")),
+        "piel": turb("p", 512, 512, "0.012", 5, ramp("#b49670", "#e2cba3")),
         # Bone: creamy with faint pores.
-        "hueso": turb("h", 128, 128, "0.08 0.02", 3, ramp("#cdbf9f", "#f1e7d0")),
+        "hueso": turb("h", 128, 128, "0.08 0.02", 3, ramp("#d8cbab", "#f5ecd8")),
         # Field notebook (the códice): squared paper, the voice of today.
         "cuaderno": svg(24, 24, '<rect width="24" height="24" fill="#ece5d3"/>'
                                 '<path d="M24 0 V24 M0 24 H24" stroke="#9fb3c2" stroke-opacity=".45" stroke-width="1"/>'),
