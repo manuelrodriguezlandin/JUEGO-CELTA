@@ -81,10 +81,11 @@ if(NOT orders_straight STREQUAL orders_resumed)
 endif()
 
 # 3. Clear refusals, with a non-zero exit.
-foreach(case "guion:${GUION}:no es una partida guardada" "falta:${WORK}/no-existe.partida:no existe el archivo")
-  string(REPLACE ":" ";" parts "${case}")
-  list(GET parts 1 path)
-  list(GET parts 2 needle)
+# "|" separates path and message: a Windows path has a ":" after its drive letter.
+foreach(case "${GUION}|no es una partida guardada" "${WORK}/no-existe.partida|no existe el archivo")
+  string(REPLACE "|" ";" parts "${case}")
+  list(GET parts 0 path)
+  list(GET parts 1 needle)
   execute_process(COMMAND "${TEXTO}" --cargar "${path}" --guion "${WORK}/segunda.txt"
     WORKING_DIRECTORY "${WORK}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result)
   string(FIND "${err}" "${needle}" at)
