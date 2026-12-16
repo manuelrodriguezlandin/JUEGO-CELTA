@@ -1348,6 +1348,83 @@ th{color:var(--muted)}
 #S22 .expl22 .prov{font-size:12px;color:var(--tinta2);margin-top:8px}
 #S22 .pie22{position:absolute;left:28px;bottom:10px;white-space:nowrap;padding:3px 12px;background:rgba(238,226,200,.86);border-radius:3px;font-family:'Alegreya Sans',sans-serif;font-size:13px;color:var(--tinta2)}
 #S22 .back22{position:absolute;left:32px;bottom:44px}
+
+/* ================= v5d (0054 §7): el menú de la persona con iconos, no rótulos =================
+   Saquito (lo que llevas), cara de ánimo en cinco grados, árbol que crece (lo que sabes) y diario (hoy).
+   Tinta y aguada del cuaderno: --washo enciende la aguada de los símbolos tu-*. */
+#tu .ltabs{right:64px;top:-6px;gap:10px}
+#tu .ltab{width:74px;height:86px;padding:12px 0 0;display:flex;justify-content:center;align-items:flex-start;position:relative;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);background:#b4976a!important}
+#tu .ltab.on{background:var(--almagre)!important;height:100px;padding-bottom:0}
+#tu .ltab .ti{width:46px;height:46px;color:#2f2114;--washo:.95;--face:#f2dfb8;--wash:#efe2c4}
+#tu .ltab.on .ti{color:#2a160a}
+#tu .ltab .ti{filter:drop-shadow(0 1px 0 rgba(255,245,225,.35))}
+#tu .ltab .tl{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-style:italic;
+  letter-spacing:0;font-size:14px;color:var(--tinta2);opacity:0;transition:opacity .15s;pointer-events:none}
+#tu .ltabs{clip-path:none}
+#tu .ltab:hover .tl,#tu .ltab.hover .tl{opacity:1}
+#tu .ltab:hover{filter:brightness(1.06)}
+#tu [data-tupane="sientes"],#tu [data-tupane="sabes"],#tu [data-tupane="hoy"]{position:absolute!important;inset:0!important;font-size:17px!important}
+#tu [data-tupane] .ej{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--tinta2)}
+/* cómo estás: las cinco caras en la página izquierda, la de ahora grande y rodeada */
+#tu .moods{position:absolute;left:10px;top:40px;width:600px;display:flex;justify-content:space-between;align-items:flex-end}
+#tu .mood{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--tinta);opacity:.55;width:110px}
+#tu .mood svg{width:80px;height:80px;--washo:.75;--face:#e3c293}
+#tu .mood span{font-family:var(--serif);font-style:italic;font-size:15px;text-align:center;white-space:nowrap}
+#tu[data-tab]:not([data-tab="llevas"]) .fig{display:none}
+#tu .mood.on{opacity:1}
+#tu .mood.on svg{width:150px;height:150px;stroke-width:1.8;--washo:.95;border-radius:50%;box-shadow:0 0 0 2px var(--almagre),0 0 0 7px rgba(138,52,18,.12)}
+#tu .mood.on span{font-size:19px;color:var(--almagre);font-style:normal;font-family:var(--title);letter-spacing:.04em}
+#tu .mood:nth-child(1) svg,#tu .mood:nth-child(2) svg{--face:#efc98a}
+#tu .mood:nth-child(4) svg,#tu .mood:nth-child(5) svg{--face:#c9c4b4}
+#tu .moods::after{content:"";position:absolute;left:30px;right:30px;bottom:-22px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.35}
+#tu .why2{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--tinta)}
+#tu .why2>div{margin-bottom:16px}
+#tu .why2 b{display:block;font-family:var(--title);font-weight:normal;font-size:14px;letter-spacing:.1em}
+#tu .why2 .up{color:#3d6a26}#tu .why2 .dn{color:var(--almagre)}
+#tu .body2{position:absolute;left:728px;top:420px;display:flex;gap:26px;font-family:var(--serif);font-size:17px;color:var(--tinta)}
+#tu .body2 span{display:flex;align-items:center;gap:8px}#tu .body2 .off{opacity:.55}
+#tu .body2 svg{width:26px;height:26px}
+#tu [data-tupane="sientes"] .ej{position:absolute;left:728px;top:480px}
+#tu [data-tupane="sientes"]::before{content:"";position:absolute;left:40px;top:340px;width:560px;height:420px;background:var(--acu-tu) 50% 100%/contain no-repeat;mix-blend-mode:multiply;opacity:.5}
+/* lo que sabes: un roble que crece; cada hoja es una habilidad, más grande cuanto más se sabe */
+#tu .treebox{position:absolute;left:-10px;top:100px;width:760px;height:600px;transform:scale(.84);transform-origin:0 0}
+#tu .tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tu .tree path{fill:none;stroke:var(--tinta);stroke-linecap:round}
+#tu .tree .crown{fill:rgba(120,150,80,.16);stroke:rgba(47,33,20,.25);stroke-width:1.2;stroke-dasharray:3 5}
+#tu .tree .trunk{stroke-width:3}
+#tu .tree .br{stroke-width:2.4}
+#tu .tree .tw{stroke-width:1.4;opacity:.8}
+#tu .tree .root{stroke-width:1.6;opacity:.6}
+#tu .tree .buds circle{fill:rgba(150,130,100,.3);stroke:var(--tinta);stroke-width:1.2}
+#tu .sk{position:absolute;display:flex;align-items:center;gap:8px;font-family:var(--serif);color:var(--tinta);white-space:nowrap;
+  --h:16px;transform:translate(calc(var(--h) * -1),-50%)}
+#tu .sk.l{flex-direction:row-reverse;transform:translate(calc(-100% + var(--h)),-50%)}
+#tu .sk i{display:block;width:calc(var(--h) * 2);height:calc(var(--h) * 2);border-radius:60% 4% 60% 4%;transform:rotate(-20deg);background:rgba(110,140,70,.6);border:1.6px solid var(--tinta);flex:none}
+#tu .sk.l i{transform:rotate(70deg)}
+#tu .sk[data-l="1"]{--h:10px}#tu .sk[data-l="2"]{--h:13px}#tu .sk[data-l="3"]{--h:16px}
+#tu .sk[data-l="4"]{--h:19px}#tu .sk[data-l="5"]{--h:22px}#tu .sk[data-l="6"]{--h:26px}#tu .sk[data-l="6"] i{background:rgba(90,125,50,.78)}
+#tu .sk b{font-weight:normal;font-size:20px;background:rgba(237,226,200,.7);padding:0 3px;border-radius:2px}
+#tu .sk em{font-family:var(--title);font-style:normal;font-size:21px;color:var(--almagre)}
+#tu .treebox .bud{position:absolute;left:60px;top:640px;width:640px;text-align:center;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--tinta2)}
+#tu .sknote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:18px;line-height:1.45;color:var(--tinta)}
+#tu .sknote p{margin:0 0 12px}
+#tu .sknote code{font-size:13px}
+/* hoy: una página del diario con las tres franjas */
+#tu .day{position:absolute;left:40px;top:110px;width:560px;display:flex;flex-direction:column;gap:30px}
+#tu .fr{display:grid;grid-template-columns:64px 120px 1fr;align-items:center;gap:14px;font-family:var(--serif);font-size:20px;color:var(--tinta);
+  padding-bottom:18px;border-bottom:1px solid rgba(47,33,20,.2)}
+#tu .fr svg{width:52px;height:52px}
+#tu .fr b{font-family:var(--title);font-weight:normal;letter-spacing:.06em;font-size:20px}
+#tu .fr i{grid-column:3;font-size:14px;color:var(--tinta2)}
+#tu .fr i.done{text-decoration:line-through;text-decoration-color:rgba(47,33,20,.3)}
+#tu .fr.now b,#tu .fr.now i{color:var(--almagre)}
+#tu .fr.now{border-bottom:2px solid var(--almagre)}
+#tu .dnote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:20px;line-height:1.5;color:var(--tinta)}
+#tu .dnote p:first-child{font-style:italic;font-size:22px}
+/* pausa de la persona: iconos en vez de «Lo que sientes» y «Lo que se espera de ti hoy» */
+.persona-block .pk{display:flex;align-items:center;gap:10px}
+.persona-block .pk svg{width:28px;height:28px;flex:none;--washo:.9;--face:#e3c293;--wash:#efe2c4}
 </style>
 </head>
 <body>
@@ -1868,20 +1945,23 @@ th{color:var(--muted)}
           <div class="body2"><span><svg><use href="#ic-cansancio"/></svg>cansada</span><span><svg><use href="#ic-sed"/></svg>algo de sed</span><span class="off"><svg><use href="#ic-comida"/></svg>comió esta mañana</span></div>
           <p class="ej">El ánimo todavía no existe en el núcleo: esta cara y sus razones son de ejemplo.</p></div>
         <div data-tupane="sabes" style="display:none">
-          <svg class="tree" viewBox="0 0 760 560">
-            <path class="trunk" d="M372 552 C366 470 364 420 370 360 C374 310 372 270 376 220 M384 552 C392 480 394 420 388 360 C384 310 388 270 384 220"/>
-            <path class="br" d="M376 300 C330 280 270 270 200 290 M380 250 C330 200 270 170 210 160 M380 230 C380 170 380 120 380 70 M384 250 C430 200 490 170 550 160 M384 300 C430 280 490 270 560 290 M372 400 C330 390 280 400 230 420 M388 400 C430 390 480 400 530 420"/>
-            <path class="root" d="M372 548 C350 552 330 556 300 556 M386 548 C410 552 430 556 460 556"/>
+          <div class="treebox"><svg class="tree" viewBox="0 0 760 600">
+            <path class="crown" d="M120 300 C70 230 110 140 190 120 C220 50 320 20 380 40 C450 15 540 50 570 115 C650 130 700 220 650 300 C690 370 630 440 560 430 C520 470 440 470 400 445 C350 470 260 470 220 430 C140 440 90 380 120 300 Z"/>
+            <path class="trunk" d="M366 596 C362 520 360 460 366 400 C370 350 368 300 372 250 C374 200 376 150 378 80 M392 596 C398 520 398 460 392 400 C388 350 390 300 388 250 C386 200 384 150 382 80"/>
+            <path class="br" d="M372 300 C330 280 270 270 200 290 M374 250 C330 200 270 175 215 165 M386 250 C430 200 490 175 545 165 M388 300 C430 280 490 270 560 290 M368 400 C330 392 285 400 240 418 M392 400 C430 392 475 400 520 418"/>
+            <path class="tw" d="M300 280 C290 260 280 250 266 244 M460 280 C470 262 480 252 494 246 M300 197 C292 180 286 170 278 160 M462 197 C470 180 476 170 484 160 M310 398 C300 380 292 372 282 366 M452 398 C462 380 470 372 480 366 M380 140 C360 130 350 118 342 104 M380 140 C400 130 410 118 418 104"/>
+            <path class="root" d="M366 592 C340 596 320 598 292 598 M392 592 C420 596 440 598 468 598"/>
+            <g class="buds"><circle cx="266" cy="244" r="5"/><circle cx="494" cy="246" r="5"/><circle cx="278" cy="160" r="5"/><circle cx="484" cy="160" r="5"/><circle cx="282" cy="366" r="5"/><circle cx="480" cy="366" r="5"/><circle cx="342" cy="104" r="5"/><circle cx="418" cy="104" r="5"/></g>
           </svg>
-          <div class="sk" style="left:130px;top:262px" data-l="3"><i></i><b>Campo</b><em>3</em></div>
-          <div class="sk" style="left:145px;top:135px" data-l="4"><i></i><b>Recolección</b><em>4</em></div>
-          <div class="sk" style="left:332px;top:42px" data-l="6"><i></i><b>Hilar y tejer</b><em>6</em></div>
-          <div class="sk" style="left:520px;top:135px" data-l="5"><i></i><b>Molienda y cocina</b><em>5</em></div>
-          <div class="sk" style="left:530px;top:262px" data-l="2"><i></i><b>Cestería y cuerda</b><em>2</em></div>
-          <div class="sk" style="left:170px;top:394px" data-l="2"><i></i><b>Ganado</b><em>2</em></div>
-          <div class="sk" style="left:500px;top:394px" data-l="1"><i></i><b>Curar</b><em>1</em></div>
-          <div class="sk bud" style="left:40px;top:480px"><i></i><b>Alfarería · Piel · Madera · Construcción · Metal · Caza · Pesca · Palabra</b><em>aún sin brotar</em></div>
-          <div class="sknote"><p><b>Lo que más ha crecido:</b> hilar y tejer. <span class="ink2">Cada hoja engorda con la práctica (0037); a la de Burnus, la casa le pide el metal.</span></p>
+          <div class="sk" style="left:380px;top:80px" data-l="6"><i></i><b>Hilar y tejer</b><em>6</em></div>
+          <div class="sk l" style="left:215px;top:165px" data-l="4"><i></i><b>Recolección</b><em>4</em></div>
+          <div class="sk" style="left:545px;top:165px" data-l="5"><i></i><b>Molienda y cocina</b><em>5</em></div>
+          <div class="sk l" style="left:200px;top:290px" data-l="3"><i></i><b>Campo</b><em>3</em></div>
+          <div class="sk" style="left:560px;top:290px" data-l="2"><i></i><b>Cestería y cuerda</b><em>2</em></div>
+          <div class="sk l" style="left:240px;top:418px" data-l="2"><i></i><b>Ganado</b><em>2</em></div>
+          <div class="sk" style="left:520px;top:418px" data-l="1"><i></i><b>Curar</b><em>1</em></div>
+          <div class="bud">Yemas sin brotar: alfarería, piel, madera, construcción, metal, caza, pesca y palabra.</div>
+          </div><div class="sknote"><p><b>Lo que más ha crecido:</b> hilar y tejer. <span class="ink2">Cada hoja crece con lo que haces (la práctica, 0037) y se seca un poco si lo dejas años.</span></p>
             <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
             <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce.</p>
             <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p>
@@ -2577,7 +2657,7 @@ function setZ(z){
 }
 function setForm(f){const tu=$('#tu');tu.classList.toggle('form-a',f==='a');tu.classList.toggle('form-b',f==='b');
   $$('#formsw .o').forEach(o=>o.classList.toggle('on',o.dataset.form===f));}
-function tuTab(t){$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
+function tuTab(t){$('#tu').dataset.tab=t;$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
   $$('#tu [data-tupane]').forEach(p=>p.style.display=p.dataset.tupane===t?'block':'none');
   $('#tu .tufoot').style.visibility=t==='llevas'?'':'hidden';$('#formsw').style.display=t==='llevas'?'':'none';}
 function openTu(t){if(cur!=='S9')show('S9');closeOverlays();$('#tu').classList.add('on');tuTab(t||'llevas');}
@@ -2589,7 +2669,7 @@ function setDlg(n){if(cur!=='S9')show('S9');if(!n){closeOverlays();return;}
 setForm('a');
 /* the wheel: 7 sectors (menus.md §20.7), the first one at the top, clockwise */
 const WS=[['Seguir con la tarea','F','ic-tarea',''],['Hablar con…','E','ic-hablar','dlg'],['Hacer otra cosa','','ic-otra',''],
-  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','ic-llevas','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
+  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','tu-saco','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
 (function(){const svg=$('#wheelsvg');let g='';const C=300,R0=78,R1=288,n=WS.length;
   const P=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)];
   for(let k=0;k<n;k++){const a=(-90+(k+.5)*360/n)*Math.PI/180;const p0=P(R0,a),p1=P(R1-6,a);

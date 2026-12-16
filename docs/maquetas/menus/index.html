@@ -1348,6 +1348,83 @@ th{color:var(--muted)}
 #S22 .expl22 .prov{font-size:12px;color:var(--tinta2);margin-top:8px}
 #S22 .pie22{position:absolute;left:28px;bottom:10px;white-space:nowrap;padding:3px 12px;background:rgba(238,226,200,.86);border-radius:3px;font-family:'Alegreya Sans',sans-serif;font-size:13px;color:var(--tinta2)}
 #S22 .back22{position:absolute;left:32px;bottom:44px}
+
+/* ================= v5d (0054 §7): el menú de la persona con iconos, no rótulos =================
+   Saquito (lo que llevas), cara de ánimo en cinco grados, árbol que crece (lo que sabes) y diario (hoy).
+   Tinta y aguada del cuaderno: --washo enciende la aguada de los símbolos tu-*. */
+#tu .ltabs{right:64px;top:-6px;gap:10px}
+#tu .ltab{width:74px;height:86px;padding:12px 0 0;display:flex;justify-content:center;align-items:flex-start;position:relative;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);background:#b4976a!important}
+#tu .ltab.on{background:var(--almagre)!important;height:100px;padding-bottom:0}
+#tu .ltab .ti{width:46px;height:46px;color:#2f2114;--washo:.95;--face:#f2dfb8;--wash:#efe2c4}
+#tu .ltab.on .ti{color:#2a160a}
+#tu .ltab .ti{filter:drop-shadow(0 1px 0 rgba(255,245,225,.35))}
+#tu .ltab .tl{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-style:italic;
+  letter-spacing:0;font-size:14px;color:var(--tinta2);opacity:0;transition:opacity .15s;pointer-events:none}
+#tu .ltabs{clip-path:none}
+#tu .ltab:hover .tl,#tu .ltab.hover .tl{opacity:1}
+#tu .ltab:hover{filter:brightness(1.06)}
+#tu [data-tupane="sientes"],#tu [data-tupane="sabes"],#tu [data-tupane="hoy"]{position:absolute!important;inset:0!important;font-size:17px!important}
+#tu [data-tupane] .ej{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--tinta2)}
+/* cómo estás: las cinco caras en la página izquierda, la de ahora grande y rodeada */
+#tu .moods{position:absolute;left:10px;top:40px;width:600px;display:flex;justify-content:space-between;align-items:flex-end}
+#tu .mood{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--tinta);opacity:.55;width:110px}
+#tu .mood svg{width:80px;height:80px;--washo:.75;--face:#e3c293}
+#tu .mood span{font-family:var(--serif);font-style:italic;font-size:15px;text-align:center;white-space:nowrap}
+#tu[data-tab]:not([data-tab="llevas"]) .fig{display:none}
+#tu .mood.on{opacity:1}
+#tu .mood.on svg{width:150px;height:150px;stroke-width:1.8;--washo:.95;border-radius:50%;box-shadow:0 0 0 2px var(--almagre),0 0 0 7px rgba(138,52,18,.12)}
+#tu .mood.on span{font-size:19px;color:var(--almagre);font-style:normal;font-family:var(--title);letter-spacing:.04em}
+#tu .mood:nth-child(1) svg,#tu .mood:nth-child(2) svg{--face:#efc98a}
+#tu .mood:nth-child(4) svg,#tu .mood:nth-child(5) svg{--face:#c9c4b4}
+#tu .moods::after{content:"";position:absolute;left:30px;right:30px;bottom:-22px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.35}
+#tu .why2{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--tinta)}
+#tu .why2>div{margin-bottom:16px}
+#tu .why2 b{display:block;font-family:var(--title);font-weight:normal;font-size:14px;letter-spacing:.1em}
+#tu .why2 .up{color:#3d6a26}#tu .why2 .dn{color:var(--almagre)}
+#tu .body2{position:absolute;left:728px;top:420px;display:flex;gap:26px;font-family:var(--serif);font-size:17px;color:var(--tinta)}
+#tu .body2 span{display:flex;align-items:center;gap:8px}#tu .body2 .off{opacity:.55}
+#tu .body2 svg{width:26px;height:26px}
+#tu [data-tupane="sientes"] .ej{position:absolute;left:728px;top:480px}
+#tu [data-tupane="sientes"]::before{content:"";position:absolute;left:40px;top:340px;width:560px;height:420px;background:var(--acu-tu) 50% 100%/contain no-repeat;mix-blend-mode:multiply;opacity:.5}
+/* lo que sabes: un roble que crece; cada hoja es una habilidad, más grande cuanto más se sabe */
+#tu .treebox{position:absolute;left:-10px;top:100px;width:760px;height:600px;transform:scale(.84);transform-origin:0 0}
+#tu .tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tu .tree path{fill:none;stroke:var(--tinta);stroke-linecap:round}
+#tu .tree .crown{fill:rgba(120,150,80,.16);stroke:rgba(47,33,20,.25);stroke-width:1.2;stroke-dasharray:3 5}
+#tu .tree .trunk{stroke-width:3}
+#tu .tree .br{stroke-width:2.4}
+#tu .tree .tw{stroke-width:1.4;opacity:.8}
+#tu .tree .root{stroke-width:1.6;opacity:.6}
+#tu .tree .buds circle{fill:rgba(150,130,100,.3);stroke:var(--tinta);stroke-width:1.2}
+#tu .sk{position:absolute;display:flex;align-items:center;gap:8px;font-family:var(--serif);color:var(--tinta);white-space:nowrap;
+  --h:16px;transform:translate(calc(var(--h) * -1),-50%)}
+#tu .sk.l{flex-direction:row-reverse;transform:translate(calc(-100% + var(--h)),-50%)}
+#tu .sk i{display:block;width:calc(var(--h) * 2);height:calc(var(--h) * 2);border-radius:60% 4% 60% 4%;transform:rotate(-20deg);background:rgba(110,140,70,.6);border:1.6px solid var(--tinta);flex:none}
+#tu .sk.l i{transform:rotate(70deg)}
+#tu .sk[data-l="1"]{--h:10px}#tu .sk[data-l="2"]{--h:13px}#tu .sk[data-l="3"]{--h:16px}
+#tu .sk[data-l="4"]{--h:19px}#tu .sk[data-l="5"]{--h:22px}#tu .sk[data-l="6"]{--h:26px}#tu .sk[data-l="6"] i{background:rgba(90,125,50,.78)}
+#tu .sk b{font-weight:normal;font-size:20px;background:rgba(237,226,200,.7);padding:0 3px;border-radius:2px}
+#tu .sk em{font-family:var(--title);font-style:normal;font-size:21px;color:var(--almagre)}
+#tu .treebox .bud{position:absolute;left:60px;top:640px;width:640px;text-align:center;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--tinta2)}
+#tu .sknote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:18px;line-height:1.45;color:var(--tinta)}
+#tu .sknote p{margin:0 0 12px}
+#tu .sknote code{font-size:13px}
+/* hoy: una página del diario con las tres franjas */
+#tu .day{position:absolute;left:40px;top:110px;width:560px;display:flex;flex-direction:column;gap:30px}
+#tu .fr{display:grid;grid-template-columns:64px 120px 1fr;align-items:center;gap:14px;font-family:var(--serif);font-size:20px;color:var(--tinta);
+  padding-bottom:18px;border-bottom:1px solid rgba(47,33,20,.2)}
+#tu .fr svg{width:52px;height:52px}
+#tu .fr b{font-family:var(--title);font-weight:normal;letter-spacing:.06em;font-size:20px}
+#tu .fr i{grid-column:3;font-size:14px;color:var(--tinta2)}
+#tu .fr i.done{text-decoration:line-through;text-decoration-color:rgba(47,33,20,.3)}
+#tu .fr.now b,#tu .fr.now i{color:var(--almagre)}
+#tu .fr.now{border-bottom:2px solid var(--almagre)}
+#tu .dnote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:20px;line-height:1.5;color:var(--tinta)}
+#tu .dnote p:first-child{font-style:italic;font-size:22px}
+/* pausa de la persona: iconos en vez de «Lo que sientes» y «Lo que se espera de ti hoy» */
+.persona-block .pk{display:flex;align-items:center;gap:10px}
+.persona-block .pk svg{width:28px;height:28px;flex:none;--washo:.9;--face:#e3c293;--wash:#efe2c4}
 </style>
 </head>
 <body>
@@ -1594,6 +1671,16 @@ th{color:var(--muted)}
   <path d="M22 40 C14 38 12 26 15 14 C17 8 22 10 22 16 Z"/><path d="M26 40 C34 38 36 26 33 14 C31 8 26 10 26 16 Z"/></g></symbol>
 <symbol id="ic-zona" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
   <path d="M8 16 L28 8 L41 20 L36 39 L12 36 Z" stroke-dasharray="5 4"/><path d="M16 30 L32 18 M20 34 L35 23" stroke-width="2"/></g></symbol>
+<!-- v5d (decisión 0054 §7): el menú de la persona con iconos. Tinta con currentColor y una aguada opcional
+     (--washo, opacidad; --wash y --face, colores) para el cuaderno pintado. Cinco caras de ánimo: 1 muy contenta … 5 muy triste. -->
+<symbol id="tu-saco" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15.5 C12 20 8.5 29 10.5 35.5 C12.5 41.5 19 43 24 43 C29 43 35.5 41.5 37.5 35.5 C39.5 29 36 20 29 15.5 Z" style="fill:var(--wash,#c9a46e);fill-opacity:var(--washo,.0)"/><path d="M19 15.5 C17.5 12.5 18 9 20.5 7.5 C22 9 22.5 10.5 24 10.5 C25.5 10.5 26 9 27.5 7.5 C30 9 30.5 12.5 29 15.5" style="fill:var(--wash,#c9a46e);fill-opacity:var(--washo,.0)"/><path d="M17.5 15.8 C21.5 17.6 26.5 17.6 30.5 15.8" stroke-width="2.8"/><path d="M27 17 C30 19.5 31 22.5 30 25" stroke-width="1.6"/><path d="M16 30 C17 34 19 37 22 38.5 M30.5 28.5 C31.5 31.5 31 35 29 37.5" stroke-width="1.3" opacity=".7"/></g></symbol>
+<symbol id="tu-cara-1" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5 C35 6.2 42 14 41.6 24.4 C41.3 34.6 33.8 41.8 23.6 41.5 C13.2 41.2 6.4 33.6 6.6 23.6 C6.8 13.6 13.6 6.8 24 6.5 Z" style="fill:var(--face,#e7c99a);fill-opacity:var(--washo,.0)"/><path d="M15 20.5 C16.5 17.5 19.5 17.5 21 20.5 M27 20.5 C28.5 17.5 31.5 17.5 33 20.5" stroke-width="2.2"/><path d="M13.5 27 C16 35.5 32 35.5 34.5 27 C27.5 29.5 20.5 29.5 13.5 27 Z" stroke-width="2.2"/><path d="M11.5 25 l-2 1.2 M36.5 25 l2 1.2" stroke-width="1.4"/></g></symbol>
+<symbol id="tu-cara-2" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5 C35 6.2 42 14 41.6 24.4 C41.3 34.6 33.8 41.8 23.6 41.5 C13.2 41.2 6.4 33.6 6.6 23.6 C6.8 13.6 13.6 6.8 24 6.5 Z" style="fill:var(--face,#e7c99a);fill-opacity:var(--washo,.0)"/><circle cx="18" cy="20" r="1.9" fill="currentColor" stroke="none"/><circle cx="30" cy="20" r="1.9" fill="currentColor" stroke="none"/><path d="M15.5 28.5 C19 33.5 29 33.5 32.5 28.5"/></g></symbol>
+<symbol id="tu-cara-3" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5 C35 6.2 42 14 41.6 24.4 C41.3 34.6 33.8 41.8 23.6 41.5 C13.2 41.2 6.4 33.6 6.6 23.6 C6.8 13.6 13.6 6.8 24 6.5 Z" style="fill:var(--face,#e7c99a);fill-opacity:var(--washo,.0)"/><circle cx="18" cy="20.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="30" cy="20.5" r="1.9" fill="currentColor" stroke="none"/><path d="M16.5 31 C21 31.6 27 30.6 31.5 31.2"/></g></symbol>
+<symbol id="tu-cara-4" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5 C35 6.2 42 14 41.6 24.4 C41.3 34.6 33.8 41.8 23.6 41.5 C13.2 41.2 6.4 33.6 6.6 23.6 C6.8 13.6 13.6 6.8 24 6.5 Z" style="fill:var(--face,#e7c99a);fill-opacity:var(--washo,.0)"/><circle cx="18" cy="21" r="1.9" fill="currentColor" stroke="none"/><circle cx="30" cy="21" r="1.9" fill="currentColor" stroke="none"/><path d="M16 34 C19.5 29 28.5 29 32 34"/><path d="M14.5 16.5 L20 15.5 M33.5 16.5 L28 15.5" stroke-width="1.8"/></g></symbol>
+<symbol id="tu-cara-5" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5 C35 6.2 42 14 41.6 24.4 C41.3 34.6 33.8 41.8 23.6 41.5 C13.2 41.2 6.4 33.6 6.6 23.6 C6.8 13.6 13.6 6.8 24 6.5 Z" style="fill:var(--face,#e7c99a);fill-opacity:var(--washo,.0)"/><path d="M15 21.5 C16.5 19.8 19.5 19.8 21 21.5 M27 21.5 C28.5 19.8 31.5 19.8 33 21.5" stroke-width="2.2"/><path d="M15 35.5 C18.5 28.5 29.5 28.5 33 35.5"/><path d="M14 17.5 L20.5 14.5 M34 17.5 L27.5 14.5" stroke-width="1.8"/><path d="M31.5 24.5 C30.6 26.8 30.4 28 31.6 28.8 C32.8 28 32.6 26.8 31.5 24.5 Z" stroke-width="1.4" style="fill:#7fa3bd"/></g></symbol>
+<symbol id="tu-arbol" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43 V25 M24 31 C20 29 16 26 13.5 21 M24 27 C28 25 31.5 21.5 33.5 16.5 M24 25 C23.5 20 24 15 24 10.5 M18.5 26 C16.5 27 13 27.5 10 26 M29 22.5 C32 23.5 35.5 23 38 21"/><path d="M19 43 C21 41.5 27 41.5 29 43" stroke-width="2"/><circle cx="24" cy="8" r="3.4" style="fill:var(--wash,#7f9a52);fill-opacity:var(--washo,.0)"/><circle cx="12.5" cy="18.5" r="3.4" style="fill:var(--wash,#7f9a52);fill-opacity:var(--washo,.0)"/><circle cx="35" cy="14" r="3.4" style="fill:var(--wash,#7f9a52);fill-opacity:var(--washo,.0)"/><circle cx="8" cy="25.5" r="2.6" style="fill:var(--wash,#7f9a52);fill-opacity:var(--washo,.0)"/><circle cx="40" cy="20.5" r="2.6"/><path d="M22.6 9.4 L25.4 6.6" stroke-width="1.2"/><path d="M11.1 19.9 L13.9 17.1" stroke-width="1.2"/><path d="M33.6 15.4 L36.4 12.6" stroke-width="1.2"/></g></symbol>
+<symbol id="tu-diario" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13 C19 10 12 9.5 6.5 10.5 V38 C12 37 19 37.5 24 40.5 C29 37.5 36 37 41.5 38 V10.5 C36 9.5 29 10 24 13 Z" style="fill:var(--wash,#efe2c4);fill-opacity:var(--washo,.0)"/><path d="M24 13 V40.5"/><circle cx="15" cy="19" r="3.2" style="fill:var(--wash,#e2a845);fill-opacity:var(--washo,.0)"/><path d="M15 13.6 V12.4 M15 25.6 V24.4 M9.6 19 H8.4 M21.6 19 H20.4 M11.2 15.2 l-.8-.8 M18.8 22.8 l.8 .8 M11.2 22.8 l-.8 .8 M18.8 15.2 l.8-.8" stroke-width="1.3"/><path d="M10 29 C13 28.6 17 28.8 20.5 29.6 M10 33 C13 32.6 17 32.8 20.5 33.6" stroke-width="1.4"/><path d="M28 17 C31 16.6 35 16.8 38 17.4 M28 21 C31 20.6 35 20.8 38 21.4 M28 25 C31 24.6 35 24.8 38 25.4 M28 29 C30.5 28.7 33 28.8 35 29.1" stroke-width="1.4"/><path d="M33 9.6 V16.5 L35 15 L37 16.5 V9.9" stroke-width="1.6" style="fill:#8a3412;fill-opacity:var(--washo,.0)"/></g></symbol>
 </svg>
 
 <div id="wrap"><div id="stage">
@@ -2047,7 +2134,7 @@ th{color:var(--muted)}
   </div>
   <div class="hideback" id="tu"><div class="v5flood"></div>
     <div class="hidesheet" data-seed="3"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
-      <div class="ltabs"><span class="ltab on" data-tutab="llevas"><svg class="ico"><use href="#ic-llevas"/></svg> Lo que llevas</span><span class="ltab" data-tutab="sientes">Lo que sientes</span><span class="ltab" data-tutab="sabes">Lo que sabes</span><span class="ltab" data-tutab="hoy">Hoy</span></div>
+      <div class="ltabs"><span class="ltab on" data-tutab="llevas" title="Lo que llevas"><svg class="ti"><use href="#tu-saco"/></svg><span class="tl">Lo que llevas</span></span><span class="ltab" data-tutab="sientes" title="Cómo estás"><svg class="ti"><use href="#tu-cara-3"/></svg><span class="tl">Cómo estás</span></span><span class="ltab" data-tutab="sabes" title="Lo que sabes y lo que has aprendido"><svg class="ti"><use href="#tu-arbol"/></svg><span class="tl">Lo que sabes</span></span><span class="ltab" data-tutab="hoy" title="Hoy"><svg class="ti"><use href="#tu-diario"/></svg><span class="tl">Hoy</span></span></div>
       <div class="formsw" id="formsw">maqueta · forma: <span class="o on" data-form="a">A · cuadrícula</span><span class="o" data-form="b">B · lista (Roi)</span></div>
       <div class="content">
         <div class="tuhead"><h2>COMEA <span style="font-size:17px;letter-spacing:.04em" class="ink2">· 33 · casa de Burnus · vuelve del monte</span></h2>
@@ -2106,14 +2193,39 @@ th{color:var(--muted)}
         </div>
       </div>
         </div>
-        <div data-tupane="sientes" style="display:none;padding-top:18px;font-size:17px;max-width:900px"><p>Cansada: llevas la carga desde el monte. Algo de sed.</p><p class="ink2">El frío, el dolor y el ánimo llegarán con las necesidades y las emociones.</p></div>
-        <div data-tupane="sabes" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
-          <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce. <span class="ink2">La cifra exacta (abajo se sabe lo propio, P55) llegará con el modo persona.</span></p>
-          <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p></div>
-        <div data-tupane="hoy" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Mañana:</b> traer brezo del monte para el techo · <b>Tarde:</b> moler, en casa · <b>Velada:</b> descansar.</p>
-          <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div>
+        <div data-tupane="sientes" style="display:none">
+          <div class="moods"><div class="mood"><svg><use href="#tu-cara-1"/></svg><span>muy contenta</span></div><div class="mood"><svg><use href="#tu-cara-2"/></svg><span>contenta</span></div><div class="mood on"><svg><use href="#tu-cara-3"/></svg><span>ni bien ni mal</span></div><div class="mood"><svg><use href="#tu-cara-4"/></svg><span>triste</span></div><div class="mood"><svg><use href="#tu-cara-5"/></svg><span>muy triste</span></div></div>
+          <div class="why2"><div><b class="up">Le sube</b>la segunda cabaña ya tiene techo · Andergus le ayudó con el haz</div><div><b class="dn">Le baja</b>la carga desde el monte · la casa de Boutius pasa hambre y es de los suyos</div></div>
+          <div class="body2"><span><svg><use href="#ic-cansancio"/></svg>cansada</span><span><svg><use href="#ic-sed"/></svg>algo de sed</span><span class="off"><svg><use href="#ic-comida"/></svg>comió esta mañana</span></div>
+          <p class="ej">El ánimo todavía no existe en el núcleo: esta cara y sus razones son de ejemplo.</p></div>
+        <div data-tupane="sabes" style="display:none">
+          <div class="treebox"><svg class="tree" viewBox="0 0 760 600">
+            <path class="crown" d="M120 300 C70 230 110 140 190 120 C220 50 320 20 380 40 C450 15 540 50 570 115 C650 130 700 220 650 300 C690 370 630 440 560 430 C520 470 440 470 400 445 C350 470 260 470 220 430 C140 440 90 380 120 300 Z"/>
+            <path class="trunk" d="M366 596 C362 520 360 460 366 400 C370 350 368 300 372 250 C374 200 376 150 378 80 M392 596 C398 520 398 460 392 400 C388 350 390 300 388 250 C386 200 384 150 382 80"/>
+            <path class="br" d="M372 300 C330 280 270 270 200 290 M374 250 C330 200 270 175 215 165 M386 250 C430 200 490 175 545 165 M388 300 C430 280 490 270 560 290 M368 400 C330 392 285 400 240 418 M392 400 C430 392 475 400 520 418"/>
+            <path class="tw" d="M300 280 C290 260 280 250 266 244 M460 280 C470 262 480 252 494 246 M300 197 C292 180 286 170 278 160 M462 197 C470 180 476 170 484 160 M310 398 C300 380 292 372 282 366 M452 398 C462 380 470 372 480 366 M380 140 C360 130 350 118 342 104 M380 140 C400 130 410 118 418 104"/>
+            <path class="root" d="M366 592 C340 596 320 598 292 598 M392 592 C420 596 440 598 468 598"/>
+            <g class="buds"><circle cx="266" cy="244" r="5"/><circle cx="494" cy="246" r="5"/><circle cx="278" cy="160" r="5"/><circle cx="484" cy="160" r="5"/><circle cx="282" cy="366" r="5"/><circle cx="480" cy="366" r="5"/><circle cx="342" cy="104" r="5"/><circle cx="418" cy="104" r="5"/></g>
+          </svg>
+          <div class="sk" style="left:380px;top:80px" data-l="6"><i></i><b>Hilar y tejer</b><em>6</em></div>
+          <div class="sk l" style="left:215px;top:165px" data-l="4"><i></i><b>Recolección</b><em>4</em></div>
+          <div class="sk" style="left:545px;top:165px" data-l="5"><i></i><b>Molienda y cocina</b><em>5</em></div>
+          <div class="sk l" style="left:200px;top:290px" data-l="3"><i></i><b>Campo</b><em>3</em></div>
+          <div class="sk" style="left:560px;top:290px" data-l="2"><i></i><b>Cestería y cuerda</b><em>2</em></div>
+          <div class="sk l" style="left:240px;top:418px" data-l="2"><i></i><b>Ganado</b><em>2</em></div>
+          <div class="sk" style="left:520px;top:418px" data-l="1"><i></i><b>Curar</b><em>1</em></div>
+          <div class="bud">Yemas sin brotar: alfarería, piel, madera, construcción, metal, caza, pesca y palabra.</div>
+          </div><div class="sknote"><p><b>Lo que más ha crecido:</b> hilar y tejer. <span class="ink2">Cada hoja crece con lo que haces (la práctica, 0037) y se seca un poco si lo dejas años.</span></p>
+            <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
+            <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce.</p>
+            <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p>
+            <p class="ej">Niveles de 0 a 10 de ejemplo; las quince habilidades son las de <code>habilidades.json</code>.</p></div></div>
+        <div data-tupane="hoy" style="display:none">
+          <div class="day"><div class="fr"><svg><use href="#ic-tarea"/></svg><b>Mañana</b><span>traer brezo del monte para el techo</span><i class="done">hecho</i></div>
+            <div class="fr now"><svg><use href="#ic-comida"/></svg><b>Tarde</b><span>moler, en casa</span><i>ahora</i></div>
+            <div class="fr"><svg><use href="#ic-dormir"/></svg><b>Velada</b><span>descansar</span><i></i></div></div>
+          <div class="dnote"><p>«Subí del monte con el haz. Andergus cargó la mitad del camino.»</p>
+            <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div></div>
         <div class="tufoot"><button class="btn"><span class="key">E</span> Coger</button><button class="btn"><span class="key">G</span> Dejar</button><button class="btn">Dar a…</button><button class="btn">Comer</button><button class="btn formBonly">Pasar a…</button>
           <span class="hint">El tiempo va a la cuarta parte</span></div>
       </div>
@@ -2339,8 +2451,8 @@ th{color:var(--muted)}
     </ul>
     <div class="persona-block" id="pblock">
       <div class="serif" style="font-size:19px">BOUTIUS · media mañana, en casa</div>
-      <div><span class="muted">Lo que se espera de ti hoy:</span> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
-      <div><span class="muted">Lo que sientes:</span> algo de hambre.</div>
+      <div class="pk"><svg title="Hoy"><use href="#tu-diario"/></svg> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
+      <div class="pk"><svg title="Cómo estás"><use href="#tu-cara-4"/></svg> triste · algo de hambre <span class="muted">(ánimo de ejemplo)</span></div>
       <div style="margin-top:8px"><button class="btn" data-go="S9" data-pficha="1"><svg class="ico"><use href="#ic-llevas"/></svg> Tú: lo que llevas y sabes</button></div>
     </div>
     <div class="dim small" style="margin-top:22px">Guardado: «castrolandin», día 84 · hace 12 minutos</div>
@@ -2799,7 +2911,7 @@ function setZ(z){
 }
 function setForm(f){const tu=$('#tu');tu.classList.toggle('form-a',f==='a');tu.classList.toggle('form-b',f==='b');
   $$('#formsw .o').forEach(o=>o.classList.toggle('on',o.dataset.form===f));}
-function tuTab(t){$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
+function tuTab(t){$('#tu').dataset.tab=t;$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
   $$('#tu [data-tupane]').forEach(p=>p.style.display=p.dataset.tupane===t?'block':'none');
   $('#tu .tufoot').style.visibility=t==='llevas'?'':'hidden';$('#formsw').style.display=t==='llevas'?'':'none';}
 function openTu(t){if(cur!=='S9')show('S9');closeOverlays();$('#tu').classList.add('on');tuTab(t||'llevas');}
@@ -2811,7 +2923,7 @@ function setDlg(n){if(cur!=='S9')show('S9');if(!n){closeOverlays();return;}
 setForm('a');
 /* the wheel: 7 sectors (menus.md §20.7), the first one at the top, clockwise */
 const WS=[['Seguir con la tarea','F','ic-tarea',''],['Hablar con…','E','ic-hablar','dlg'],['Hacer otra cosa','','ic-otra',''],
-  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','ic-llevas','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
+  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','tu-saco','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
 (function(){const svg=$('#wheelsvg');let g='';const C=300,R0=78,R1=288,n=WS.length;
   const P=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)];
   for(let k=0;k<n;k++){const a=(-90+(k+.5)*360/n)*Math.PI/180;const p0=P(R0,a),p1=P(R1-6,a);

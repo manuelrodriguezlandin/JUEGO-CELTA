@@ -67,6 +67,10 @@ const shots = [
   ['49-comarca', 'S22'],
   ['50-comarca-caza', 'S22&capa=caza'],
   ['51-comarca-explorar', 'S22&explorar=1'],
+  // v5d (0054 §7): el menú de la persona con iconos (saquito, cinco caras, árbol, diario)
+  ['52-tu-animo', 'S9&tu=sientes'],
+  ['53-tu-lo-que-sabes', 'S9&tu=sabes'],
+  ['54-tu-hoy', 'S9&tu=hoy'],
 ];
 
 (async () => {
