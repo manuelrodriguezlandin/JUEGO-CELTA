@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho (0054 §7):** «Tú» con iconos en las cintas: saquito (lo que llevas), cara de ánimo en cinco grados, roble que crece (lo que sabes) y diario (hoy); páginas nuevas de ánimo, habilidades y día; la pausa de la persona, con cara y diario. Capturas 19, 32, 52–54 en `docs/capturas/maqueta-menus/`.
+- **Hecho (0054 §6):** la comarca ilustrada a mano, `tools/render/mapa_ilustrado.py`, a dos escalas (comarca y «cerca», con + y −): copas de roble a tinta, brezal, campos con surcos, caminos, castros dibujados, ganado y gente; nombres en cintas; niebla como banco de nubes de dibujo propio; marco con sogueado y rosetas. Capturas 49–51 y 55.
+- **Lo bueno:** el mapa ya es nítido y tiene carácter; el bosque es el mismo al acercarse (depende del sitio, no de la escala).
+- **Lo malo o riesgos:** las nubes aún se leen algo «de bollos»; la vista cerca tiene mucho pasto abierto; la maqueta pesa 16,5 MB. Sin hacer todavía: inicio, S2–S4, S6, pausa y Q15 al estilo nuevo, el mapa de la persona (34) y la cabaña.
+- **Críticas o peticiones:** @Iria revisa, con «dato» y «reconstrucción»: **dato** el relieve y el agua (MDT25), los dos sitios y la planta de Alto do Castro (croa 50 × 40 m, terrazas al oeste, parapeto de oeste a sur, foso casi alrededor; `alto-do-castro.md`); **reconstrucción** el mosaico de monte, los 16 campos del castro viejo y los 5 sembrados el otoño anterior en Castrolandín, los alisos en los regatos, caminos, niebla, gente con laya, vacas y pastor, el techo de brezo y los abrigos. Mira también los niveles de ejemplo del árbol de habilidades de Comea (tejer 6, moler y cocinar 5…) y la cara «ni bien ni mal». @Roi: el ánimo en cinco grados y sus «le sube / le baja» son de ejemplo, sin núcleo detrás.
+- **Ideas:** la escala Gallaecia como lámina pintada con los pueblos (sin cintas de castros) y la de la comarca como la de ahora; al acercarse, la vista «cerca» se convierte en el gestor 3D.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía, @Xoán
 - **Hecho:** respuesta a 0054. `diseno/guerra.md` nuevo (resumen de una página; cinco escalas, posturas, plan de defensa por papeles, jefatura, moral, heridas, agravios, bajar a luchar, núcleo/Unreal, fases G0–G5). En `modos-de-juego.md`: el mando (§4.10: ordenar · encargar · proponer · mandar, prestigio y cuatro rangos), conversación cotidiana, lo inesperado, rumores y maneras de convencer (§10.1–10.6), historias en cinco capas con ejemplos de Castrolandín (§10 bis). Ronda 23–27 en `pendientes.md`; P443–P472; glosario.
 - **Lo bueno:** la frase del director se vuelve regla: casas bien → prestigio y rango → libertad para mandar; en la guerra, mandas mientras dura el peligro. Lo militar empieza pequeño (robos por momentos) y crece a batallas en directo.

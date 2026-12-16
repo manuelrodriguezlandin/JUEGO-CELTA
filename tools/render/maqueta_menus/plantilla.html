@@ -1438,7 +1438,7 @@ th{color:var(--muted)}
 #S22 .rib path.fold{fill:#8e7650;stroke:#3a2513;stroke-width:1}
 #S22 .rib text.t{font-family:'Marcellus SC',serif;font-size:18px;letter-spacing:.06em;fill:#2f2114}
 #S22 .rib text.s{font-family:'Alegreya Sans',sans-serif;font-size:13px;fill:#2f2114;paint-order:stroke;stroke:rgba(239,228,198,.92);stroke-width:4px;stroke-linejoin:round}
-#S22 .rib .pin{fill:#efe4c6;stroke:#3a2513;stroke-width:1.5}
+#S22 .rib .pin{fill:#3a2513;stroke:none}
 #S22 .rib line.lead{stroke:#3a2513;stroke-width:1.1;stroke-dasharray:2 3}
 #S22 .rib.oidas path.band{fill:rgba(239,228,198,.72);stroke-dasharray:4 3}
 #S22 .rib.oidas path.tail{fill:rgba(205,184,140,.6);stroke-dasharray:4 3}
@@ -2109,8 +2109,8 @@ th{color:var(--muted)}
 
     <!-- zonas marcadas por el jugador (§7.5) -->
     <g class="g-zonas">
-      <path class="zona" d="M836 418 C850 412 866 411 872 414 L879 440 C866 446 852 448 842 447 Z" fill="url(#hz-campo)" stroke="#a8741f"/>
-      <text class="lbl sm" x="881" y="424" style="fill:#7a5414">campo</text>
+      <path class="zona" d="M776 482 C790 476 806 475 812 478 L819 504 C806 510 792 512 782 511 Z" fill="url(#hz-campo)" stroke="#a8741f"/>
+      <text class="lbl sm" x="822" y="494" style="fill:#7a5414">campo</text>
       <path class="zona" d="M866 352 C890 342 914 340 924 346 L934 384 C916 394 892 398 876 396 Z" fill="url(#hz-pasto)" stroke="#5f7a32"/>
       <text class="lbl sm" x="936" y="362" style="fill:#4a5f26">pasto</text>
       <path class="zona" d="M716 398 C736 390 756 388 768 392 L774 432 C758 438 738 440 722 436 Z" fill="url(#hz-lena)" stroke="#6b4a2a"/>
@@ -2126,7 +2126,7 @@ th{color:var(--muted)}
     <text class="lbl sm oi" x="746" y="600" text-anchor="end">hozadas de jabalí · hace 3 días</text>
 
     <!-- castros: nombre en una cinta; uno de oídas, cinta pálida y punteada -->
-    <g class="rib" data-x="690" data-y="470" data-t="Castrolandín" data-s="el cerro nuevo · 27 personas" data-m="800 450"></g>
+    <g class="rib" data-x="650" data-y="480" data-t="Castrolandín" data-s="el cerro nuevo · 27 personas" data-m="800 450"></g>
     <g class="rib" data-x="1000" data-y="604" data-t="El castro viejo" data-s="Alto do Castro · 40 personas" data-m="825 588"></g>
     <g class="rib oidas" data-x="1468" data-y="214" data-t="El castro grande" data-s="por lo que cuentan · Castrovite (A Estrada)" data-m="1586 184"></g>
     <text class="lbl oi" x="730" y="846" style="font-size:15px">río abajo, por lo que cuentan</text>
@@ -2861,7 +2861,7 @@ fromHash();
   s.querySelectorAll('.rib').forEach(g=>{
     const x=+g.dataset.x,y=+g.dataset.y,[mx,my]=g.dataset.m.split(' ').map(Number);
     el('line',{class:'lead',x1:mx,y1:my,x2:x,y2:y+14},g);
-    el('circle',{class:'pin',cx:mx,cy:my,r:4},g);
+    el('circle',{class:'pin',cx:mx,cy:my,r:2.2},g);
     const t=el('text',{class:'t',x:x,y:y+6,'text-anchor':'middle'},null);t.textContent=g.dataset.t;g.appendChild(t);
     const w=(t.getComputedTextLength()||t.textContent.length*11.6)+34,h=26,l=x-w/2,r=x+w/2,tp=y-h/2;
     const tails=el('g',{},null);
