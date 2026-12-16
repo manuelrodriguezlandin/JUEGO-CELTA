@@ -55,6 +55,19 @@ private:
     // assigned_[id - 1]: 0 = no name, otherwise index + 1 into names_.all().
     // Its size is the number of people already seen (ids are dense).
     std::vector<std::uint16_t> assigned_;
+
+    // Derived indexes over the people already named (not saved, not hashed: they
+    // are rebuilt from the registry after a load). They keep naming linear in the
+    // size of the sibship and the cohort instead of the whole registry (ADR 0029).
+    void index_person(const Person& person);
+    std::size_t indexed_ = 0;                          // people[0, indexed_) are indexed
+    std::vector<std::vector<PersonId>> children_of_;   // [parent id - 1] -> ids, ascending
+    struct BirthKey {
+        std::int64_t birth_day;
+        PersonId id;
+    };
+    std::vector<BirthKey> by_birth_;                   // sorted by (birth_day, id)
+    std::vector<std::uint8_t> mark_;                   // scratch, one per name
 };
 
 }  // namespace galsim

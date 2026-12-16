@@ -109,6 +109,9 @@ private:
 
     std::vector<Person> people_;    // people_[id - 1]
     std::vector<PersonId> living_;  // sorted ascending
+    // Latest birth day of any record: a death on or after it cannot precede the
+    // birth of a child, so kill() skips the scan of the children (ADR 0029).
+    std::int64_t latest_birth_ = std::numeric_limits<std::int64_t>::min();
 
     static constexpr std::uint64_t kEmptyHash = 0xBB67AE8584CAA73BULL;
 };
