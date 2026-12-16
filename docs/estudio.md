@@ -160,6 +160,11 @@ El uso del director es limitado, así que cada encargo lleva el esfuerzo que pid
   - preparar datos o bocetos que el otro necesite;
   - probar lo que otro ha hecho.
 - **Breogán** las convoca como tareas pequeñas, con esfuerzo bajo o medio.
+- **Calidad (QA, 0052 §9):**
+  - Uxía es además la responsable de calidad cuando el sonido le deja tiempo.
+  - Juega las demos y el prototipo de texto como el director y publica en el tablón lo que falla, con cómo reproducirlo.
+  - Comprueba que lo entregado cumple lo que pidió el director.
+  - Su ficha lo detalla.
 
 ## Continuación automática (0021)
 
