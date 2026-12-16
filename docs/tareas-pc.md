@@ -106,6 +106,7 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - el trabajo de 2021 de *Graellsia* sobre los ortópteros de la colección de Lourizán (`graellsia.revistas.csic.es`), para saber qué grillos y saltamontes viven en el valle del Umia y cuándo cantan;
    - el latín de Plinio, *NH* XVIII (siega y trilla), en la edición de Mayhoff, para fijar el número de párrafo.
 
+8. Música e instrumentos (Iria y Uxía, 16-12-2026): siguen bloqueadas desde la nube `cimmedieval.com`, `commons.wikimedia.org` (las miniaturas de las *Cantigas*), `cultura.deputacionlugo.gal`, `www.culturagalega.gal`, `www.diariodepontevedra.es`, `gl.wikipedia.org` y `cervantesvirtual.com`. Sirven para cotejar las fechas de los instrumentos y la gaita de Campañó. El catálogo del Consello da Cultura Galega (`consellodacultura.gal`) se abrió el 16-12.
 7. Agua de Castrolandín (Xoán, 16-12-2026): cotejar con la red hidrográfica del IGN (o la de Augas de Galicia) los cauces que `tools/render/cauce.py` saca del relieve. Hoy: cabecera de arroyo a unos 120 m al norte de la croa (menos de 1 km² de cuenca, quizá seca en verano), arroyo de unos 7 km² a unos 270 m al sur-sureste y un río de más de 20 km² a unos 875 m al oeste (¿el Gallo?, sin comprobar). Desde la nube, OpenStreetMap devuelve 403. Pasar lo comprobado a `docs/historia/castros/castrolandin.md` (fila «Distancia al agua permanente»).
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
