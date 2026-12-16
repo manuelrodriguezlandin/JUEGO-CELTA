@@ -81,6 +81,11 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_agenda_criteria apps/agenda_criteria/main.cpp)
   target_link_libraries(galsim_agenda_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_agenda_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
+  # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
+  add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
+  target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_assembly_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 endif()
 
 if(GALSIM_BUILD_TESTS)

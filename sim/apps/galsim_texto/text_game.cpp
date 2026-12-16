@@ -460,7 +460,7 @@ void TextGame::show_houses(std::ostream& out) const {
         const Person& head = world_.people().all()[h.head - 1];
         std::string who = name_of(h.head) + ", " + std::to_string(People::age_years(head, tomorrow));
         if (who.size() < 26) who.resize(26, ' ');
-        out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13 : 12, ' ')
+        out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13U : 12U, ' ')
             << decimal(h.weight) << "    " << assembly_->data().trust_word(h.trust) << "\n";
     }
     out << "  (La comida, la cabaña y el ánimo de cada casa llegarán con sus sistemas.)\n";

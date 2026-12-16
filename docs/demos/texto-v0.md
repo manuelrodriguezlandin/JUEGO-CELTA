@@ -1,5 +1,7 @@
 # Demo · Prototipo en texto v0 de «Un año en Castrolandín» (etapa 1)
 
+_La etapa 2 (la asamblea) está en [texto-v1.md](texto-v1.md); esta página describe la etapa 1._
+
 _Antía, 16-12-2026. Rama `claude/texto-v0`. Decisión técnica: [0027](../decisiones/0027-prototipo-en-texto-etapa-1.md)._
 
 ## Qué es

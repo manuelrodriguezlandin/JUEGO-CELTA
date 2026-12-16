@@ -798,21 +798,14 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         }
         return result;
     };
-    std::uint32_t reason = order_reason::kNone;
     if (out.support > out.threshold) {
         out.outcome = assembly_outcome::kPassed;
         out.approved = with_castro(option.params);
     } else if (out.support >= -out.threshold) {
-        if (option.has_reduction) {
-            out.outcome = assembly_outcome::kReduced;
-            out.approved = with_castro(option.reduction);
-        } else {
-            out.outcome = assembly_outcome::kPostponed;
-            reason = order_reason::kPostponed;
-        }
+        out.outcome = option.has_reduction ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
+        if (option.has_reduction) out.approved = with_castro(option.reduction);
     } else {
         out.outcome = assembly_outcome::kDeclined;
-        reason = order_reason::kDeclined;
     }
 
     // ---- insisting costs trust in the houses against (posture taken before).
@@ -832,7 +825,6 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         }
     }
     session.kinds.push_back(order.kind);
-    (void)reason;
     return order_reason::kNone;
 }
 

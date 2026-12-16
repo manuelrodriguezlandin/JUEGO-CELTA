@@ -49,6 +49,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Agenda por franjas:** lo que hace cada persona en cada parte del día (mañana, tarde, noche): una actividad en un lugar. Es la base para que el juego sepa dónde está cada cual y qué se ve y se oye.
 - **Artefacto (página privada):** página web que Claude publica en la cuenta del director, visible solo para él salvo que la comparta. Así se publica la oficina del estudio.
 - **Bucle de juego:** lo que el jugador hace una y otra vez (mirar, decidir, ver la consecuencia, volver a decidir). Sin él, la simulación es «un acuario que se mira».
+- **Sondeo:** consulta de solo lectura que dice qué votaría cada casa de una propuesta y qué saldría, sin cambiar nada; coincide con la votación del día siguiente.
+- **Norma aprobada:** propuesta que la asamblea aprobó (entera o con rebaja). En la etapa 2 del prototipo se guarda y se enseña, pero aún no se cumple.
 - **Cola de órdenes:** lista de lo que el jugador pide al mundo (por ejemplo, proponer en la asamblea sembrar más mijo), que el núcleo atiende en orden y de forma reproducible.
 - **Departamento / subagente:** cada miembro del estudio (Antía, Xoán, Uxía, Roi e Iria) es un asistente de IA con su ficha en `.claude/agents/`, que Breogán convoca para una tarea concreta.
 - **Línea directa:** forma de que el director hable con un departamento concreto escribiendo su nombre en el chat («Iria: …»); Breogán le pasa el mensaje literal y devuelve la respuesta sin filtrar.

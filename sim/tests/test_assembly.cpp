@@ -1,8 +1,9 @@
 #include <algorithm>
 #include <cstdint>
-#include <cstdio>
+#include <fstream>
 #include <optional>
 #include <span>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -63,19 +64,11 @@ std::string replace_once(std::string text, const std::string& from, const std::s
 }
 
 std::string read_data() {
-    const json::ParseResult parsed = json::parse_file(kDataDir + "/asamblea.json");
-    REQUIRE(parsed);
-    // Re-read as text to edit it.
-    std::string text;
-    {
-        std::FILE* f = std::fopen((kDataDir + "/asamblea.json").c_str(), "rb");
-        REQUIRE(f != nullptr);
-        char buffer[4096];
-        std::size_t n = 0;
-        while ((n = std::fread(buffer, 1, sizeof buffer, f)) > 0) text.append(buffer, n);
-        std::fclose(f);
-    }
-    return text;
+    std::ifstream file(kDataDir + "/asamblea.json", std::ios::binary);
+    REQUIRE(file);
+    std::ostringstream text;
+    text << file.rdbuf();
+    return text.str();
 }
 
 AssemblyLoadResult parse_text(const std::string& text) {
