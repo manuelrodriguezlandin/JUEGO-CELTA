@@ -77,4 +77,6 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
 - `tipos.py` y `lamina_paleta.py`: láminas de los tipos de persona y de la paleta (`docs/arte/`).
 - `ano1.py`: la vista del año 1 de la fundación (ver arriba); reutiliza el relieve, los materiales y la vegetación de `build.py`.
 - `animales.py`: lámina del ganado a la misma escala.
+- `inicio.py`: fondo del menú de inicio (S1): Castrolandín en invierno con Alto do Castro humeando al fondo (casas, humo y niebla por volumen); reutiliza `ano1.py`. `--res 1600x900 --samples 48 --threads 3 --glow 0.45 0.6` (unos 3,5 min).
+- `maqueta_menus.py` y `maqueta_menus/`: maqueta pulsable de los menús (`docs/maquetas/menus/index.html`, un solo archivo con las imágenes dentro). `python3 tools/render/maqueta_menus.py` la monta desde `plantilla.html` y comprueba nombres obligatorios y prohibidos; `node tools/render/maqueta_menus/capturas.js` saca las capturas a `docs/capturas/maqueta-menus/` (Playwright, a 2×).
 - `build.py`: monta la escena, los materiales, la luz y la cámara, y renderiza con Cycles.

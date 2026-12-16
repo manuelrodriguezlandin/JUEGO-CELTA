@@ -21,6 +21,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - El rótulo de `--caption` tapa el 18 % inferior: lo importante tiene que quedar por encima.
 - Una zanja vista desde el sur se funde con la cara del banco si es del mismo color: tierra húmica oscura dentro (atributo `dark`).
 - Desde la nube, overpass-api.de da 403 (OSM bloqueado).
+- Humo y niebla lejanos sin grano: emisión proporcional a la densidad (`inicio.lit_by_density`) y `volume_step_rate` por material (niebla 4, humo 0,5); el paso global a 4 hace rayas.
+- `data/yacimientos.json` parece ED50: restar ~110 m E y ~207 m N para casar con el MDT (ETRS89). Croa de Alto do Castro ≈ local (178..184, −818..−823), 270 m.
+- Maqueta de menús (encargo 0036, 16-12): plantilla en `tools/render/maqueta_menus/`; la clase `.sel` choca con `tr.sel` (usar `div.sel`). Momento fijo: semilla 42, día 85 (13 jun 300 a. C.), suceso «Lo que pide Boutius».
 
 ## Pendiente mío (siguiente)
 - Objetos de la época (molino de vaivén, telar, vasijas, hoz, caetra, fíbula; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.

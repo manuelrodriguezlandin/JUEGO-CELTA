@@ -32,9 +32,11 @@ import numpy as np  # noqa: E402
 
 ALTO = (178.0, -818.0)        # centre of the croa of Alto do Castro, local metres
 ALTO_CROA = (25.0, 20.0)      # semi-axes of the 50 x 40 m croa
-WRNG = np.random.default_rng(4401)  # own stream for everything added here
+WRNG = np.random.default_rng(4401)
+SMOKE_GLOW = 0.6   # emission per unit density of the far smoke (calibrated by eye)
+FOG_GLOW = 0.6  # own stream for everything added here
 
-TWIG = (0.075, 0.064, 0.058)
+TWIG = (0.085, 0.072, 0.072)
 DRY_OAK = (0.20, 0.10, 0.035)
 
 
@@ -53,7 +55,7 @@ def _winter_crown(buf, rng, assets, centre, radius, count, brown_share, squash=0
         u /= np.linalg.norm(u)
         w = np.cross(n, u)
         brown = rng.uniform() < brown_share
-        s = (0.16 if brown else 0.22) * rng.uniform(0.6, 1.3)
+        s = (0.09 if brown else 0.15) * rng.uniform(0.6, 1.3)
         k = 5
         angs = np.linspace(0, 2 * math.pi, k, endpoint=False) + rng.uniform(0, 1)
         # Twig sprays are thin stars, dry leaves small round fans.
@@ -79,7 +81,7 @@ def winter_tree(seed, kind="oak", spring=False):
     else:  # alder
         height, trunk_r = rng.uniform(7, 11), rng.uniform(0.15, 0.22)
         n_main, spread, bark = rng.integers(6, 9), 0.45, (0.20, 0.19, 0.17)
-    split = height * rng.uniform(0.35, 0.5)
+    split = height * rng.uniform(0.25, 0.38)  # lower fork than assets.tree: bare crowns read too high
     lean = rng.normal(0, 0.06, 2)
     top = np.array([lean[0] * split, lean[1] * split, split])
     assets._tube(buf, np.zeros(3) - [0, 0, 0.4], top, trunk_r * 1.15, trunk_r * 0.8, 8, 0, bark)
@@ -101,11 +103,13 @@ def winter_tree(seed, kind="oak", spring=False):
             assets._tube(buf, mid, end, trunk_r * 0.22, trunk_r * 0.06, 5, 0, bark)
             ends.append(end)
     crown_r = (height - split) * (0.48 if kind == "oak" else 0.30)
-    brown = 0.22 if kind == "oak" else 0.0
+    brown = 0.14 if kind == "oak" else 0.0
     for e in ends:
-        _winter_crown(buf, rng, assets, e, crown_r * rng.uniform(0.7, 1.0), 70, brown)
-    centre = top + np.array([0, 0, (height - split) * 0.55])
-    _winter_crown(buf, rng, assets, centre, crown_r * 1.2, 260, brown * 0.6, squash=0.75)
+        _winter_crown(buf, rng, assets, e, crown_r * rng.uniform(0.7, 1.0), 110, brown, squash=1.0)
+    # A rounded haze of fine twigs filling the crown, so bare trees do not read as flat-topped
+    # umbrellas from afar.
+    centre = top + np.array([0, 0, (height - split) * 0.5])
+    _winter_crown(buf, rng, assets, centre, crown_r * 1.3, 900, brown * 0.5, squash=1.15)
     return buf.arrays()
 
 
@@ -188,6 +192,61 @@ def winter_broom(seed):
     return buf.arrays()
 
 
+def mat_smoke_far(build, density):
+    """ano1.mat_smoke for plumes seen from 800 m: broader, softer noise (the fine noise of the
+    near hearth turns into a dotted comb at this distance), and a bluish wood-smoke grey."""
+    import ano1
+    m = ano1.mat_smoke(density)
+    m.name = "smoke_far"
+    m.cycles.volume_step_rate = 0.5
+    nt = m.node_tree
+    for nd in nt.nodes:
+        if nd.type == "TEX_NOISE":
+            nd.inputs["Scale"].default_value = 0.45
+            nd.inputs["Detail"].default_value = 2.0
+        if nd.type == "MAP_RANGE":
+            nd.inputs["From Min"].default_value = 0.30
+            nd.inputs["From Max"].default_value = 0.75
+    lit_by_density(m, (0.55, 0.57, 0.62), SMOKE_GLOW)
+    return m
+
+
+def lit_by_density(m, colour, k):
+    """Replace the scattering of a volume by emission proportional to its density (plus its
+    absorption): without scattered light to sample there is no grain, and seen from far off in
+    the diffuse light of a winter morning, smoke and mist glow about evenly anyway."""
+    nt = m.node_tree
+    vol = next(nd for nd in nt.nodes if nd.type == "PRINCIPLED_VOLUME")
+    src = vol.inputs["Density"].links[0].from_socket
+    vol.inputs["Color"].default_value = (0, 0, 0, 1)
+    vol.inputs["Emission Color"].default_value = (*colour, 1)
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    mul.inputs[1].default_value = k
+    nt.links.new(src, mul.inputs[0])
+    nt.links.new(mul.outputs[0], vol.inputs["Emission Strength"])
+
+
+def winter_ground(bpy):
+    """Greener winter pasture (Galicia is green in December) and fields in winter tones: brown
+    ploughed or sown earth, the green haze of the autumn-sown cereal and pale stubble."""
+    m = bpy.data.materials.get("ground")
+    if m is None:
+        return
+    for nd in m.node_tree.nodes:
+        if nd.type != "VALTORGB":
+            continue
+        els = nd.color_ramp.elements
+        if len(els) == 2 and abs(els[0].color[0] - 0.040) < 1e-3:
+            els[0].color = (0.026, 0.068, 0.018, 1)
+            els[1].color = (0.050, 0.100, 0.026, 1)
+        elif len(els) == 6:
+            cols = [(0.12, 0.085, 0.055), (0.16, 0.11, 0.065), (0.07, 0.10, 0.03), (0.10, 0.075, 0.05),
+                    (0.09, 0.115, 0.035), (0.24, 0.20, 0.12)]
+            for e, c in zip(els, cols):
+                e.color = (*c, 1)
+
+
 def in_croa(x, y, grow=0.0):
     ax, ay = ALTO_CROA
     return ((x - ALTO[0]) / (ax + grow)) ** 2 + ((y - ALTO[1]) / (ay + grow)) ** 2 < 1.0
@@ -228,10 +287,24 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
             sm.materials.append(mats["smoke"])
             so = bpy.data.objects.new(f"alto_smoke_{k}", sm)
             bpy.context.scene.collection.objects.link(so)
-            s = WRNG.uniform(2.6, 3.4)
+            s = WRNG.uniform(3.8, 5.0)
             so.scale = (s, s, s)
             so.location = (x, y, zg + wall_h + 1.2)
             so.rotation_euler = (0, 0, math.radians(200.0 + WRNG.normal(0, 8)))
+    # Optional (--haze): under a winter inversion the smoke stops rising and spreads into a thin
+    # layer over the village, a flat soft volume some 20 m above the roofs. Off by default: at
+    # this distance it read as a band, not as smoke.
+    if mats.get("haze") is not None:
+        hz = bpy.data.meshes.new("alto_haze")
+        bx = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+                      float)
+        hz.from_pydata(bx.tolist(), [], [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6],
+                                         [3, 0, 4, 7]])
+        hz.materials.append(mats["haze"])
+        ho = bpy.data.objects.new("alto_haze", hz)
+        bpy.context.scene.collection.objects.link(ho)
+        ho.location = (ALTO[0] + 60.0, ALTO[1] - 10.0, z_of(*ALTO) + 16.0)
+        ho.scale = (120.0, 55.0, 18.0)
     # Earth bank from west to south (Cobas y Parcero 2006: 12): a low ridge just outside the croa.
     pts = []
     for a in np.linspace(math.radians(160), math.radians(300), 60):
@@ -283,6 +356,33 @@ def clear_round_alto(bpy):
         print(name, "hidden round Alto do Castro", int(hide.sum()))
 
 
+def clear_view(bpy, cam, target):
+    """Oaks felled in the first months for the huts and the fire (reconstruction): thin the near
+    wood on the slope below the croa in the direction of the view, out to about 220 m."""
+    vx, vy = target[0] - cam[0], target[1] - cam[1]
+    vn = math.hypot(vx, vy)
+    vx, vy = vx / vn, vy / vn
+    for name in ("near_oaks", "trees"):
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            continue
+        me = ob.data
+        n = len(me.vertices)
+        co = np.zeros(n * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        dx, dy = co[:, 0] - cam[0], co[:, 1] - cam[1]
+        along = dx * vx + dy * vy
+        across = np.abs(-dx * vy + dy * vx)
+        hide = (along > 0) & (along < 220) & (across < 25 + along * 0.35) & (WRNG.uniform(size=n) < 0.85)
+        scl = np.zeros(n * 3, np.float32)
+        me.attributes["scl"].data.foreach_get("vector", scl)
+        scl = scl.reshape(-1, 3)
+        scl[hide] = 0.0
+        me.attributes["scl"].data.foreach_set("vector", scl.ravel())
+        print(name, "felled in the view", int(hide.sum()))
+
+
 def fields_round_alto(bpy):
     """Small fields (winter cereal sown in autumn, fallow) on the gentle ground round Alto do
     Castro: written into the 'field' attribute of the middle terrain tier."""
@@ -313,35 +413,68 @@ def fields_round_alto(bpy):
     print("field vertices round Alto do Castro", int(m.sum()))
 
 
-def mat_fog(build, density):
+def mat_fog(build, density, colour=(0.85, 0.87, 0.9), radial=False):
     """Valley mist: dense at the bottom, fading out by its top (object Z from 0 to 1)."""
     m, nt, _b = build.mat_nodes("fog")
     nt.nodes.remove(nt.nodes["Principled BSDF"])
     out = nt.nodes["Material Output"]
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Color"].default_value = (0.85, 0.87, 0.9, 1)
+    vol.inputs["Color"].default_value = (*colour, 1)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     mr = nt.nodes.new("ShaderNodeMapRange")
     nt.links.new(sep.outputs[2], mr.inputs["Value"])
-    mr.inputs["From Min"].default_value = 1.0
-    mr.inputs["From Max"].default_value = 0.35
+    if radial:  # bell in height: zero at the bottom and the top, full in the middle
+        mr.interpolation_type = "SMOOTHSTEP"
+        ab = nt.nodes.new("ShaderNodeMath")
+        ab.operation = "ABSOLUTE"
+        sb = nt.nodes.new("ShaderNodeMath")
+        sb.operation = "SUBTRACT"
+        sb.inputs[1].default_value = 0.5
+        nt.links.new(sep.outputs[2], sb.inputs[0])
+        nt.links.new(sb.outputs[0], ab.inputs[0])
+        nt.links.remove(mr.inputs["Value"].links[0])
+        nt.links.new(ab.outputs[0], mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = 0.5
+        mr.inputs["From Max"].default_value = 0.0
+    else:
+        mr.inputs["From Min"].default_value = 1.0
+        mr.inputs["From Max"].default_value = 0.35
     nz = build.noise(nt, 0.004, 3, 0.5, tc.outputs["Object"])
     mul = nt.nodes.new("ShaderNodeMath")
     mul.operation = "MULTIPLY"
     nt.links.new(mr.outputs["Result"], mul.inputs[0])
     nt.links.new(nz.outputs["Fac"], mul.inputs[1])
+    src = mul.outputs[0]
+    if radial:  # soft round edge in plan (generated X, Y from 0 to 1)
+        vm = nt.nodes.new("ShaderNodeVectorMath")
+        vm.operation = "DISTANCE"
+        vm.inputs[1].default_value = (0.5, 0.5, 0.0)
+        cz = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(sep.outputs[0], cz.inputs[0])
+        nt.links.new(sep.outputs[1], cz.inputs[1])
+        nt.links.new(cz.outputs[0], vm.inputs[0])
+        rr = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(vm.outputs["Value"], rr.inputs["Value"])
+        rr.inputs["From Min"].default_value = 0.5
+        rr.inputs["From Max"].default_value = 0.1
+        m3 = nt.nodes.new("ShaderNodeMath")
+        m3.operation = "MULTIPLY"
+        nt.links.new(src, m3.inputs[0])
+        nt.links.new(rr.outputs["Result"], m3.inputs[1])
+        src = m3.outputs[0]
     mul2 = nt.nodes.new("ShaderNodeMath")
     mul2.operation = "MULTIPLY"
     mul2.inputs[1].default_value = density
-    nt.links.new(mul.outputs[0], mul2.inputs[0])
+    nt.links.new(src, mul2.inputs[0])
     nt.links.new(mul2.outputs[0], vol.inputs["Density"])
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
     return m
 
 
 def main(argv):
+    global SMOKE_GLOW, FOG_GLOW
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--lidar", required=True)
@@ -349,21 +482,24 @@ def main(argv):
     ap.add_argument("--res", default="800x450")
     ap.add_argument("--samples", type=int, default=12)
     ap.add_argument("--threads", type=int, default=0)
-    ap.add_argument("--cam", type=float, nargs=3, default=[-26.0, 4.0, 3.0])
-    ap.add_argument("--target", type=float, nargs=3, default=[150.0, -800.0, 20.0])
-    ap.add_argument("--lens", type=float, default=38.0)
-    ap.add_argument("--sun-el", type=float, default=11.0)
+    ap.add_argument("--cam", type=float, nargs=3, default=[0.0, -12.0, 9.0])
+    ap.add_argument("--target", type=float, nargs=3, default=[229.0, -810.0, 17.0])
+    ap.add_argument("--lens", type=float, default=75.0)
+    ap.add_argument("--sun-el", type=float, default=13.0)
     ap.add_argument("--sun-az", type=float, default=215.0)
     ap.add_argument("--exposure", type=float, default=-0.2)
-    ap.add_argument("--fog-top", type=float, default=214.0, help="height of the top of the valley mist (m)")
-    ap.add_argument("--fog", type=float, default=0.012)
-    ap.add_argument("--alto-smoke", type=float, default=1.2)
+    ap.add_argument("--fog-top", type=float, default=228.0, help="height of the top of the valley mist (m)")
+    ap.add_argument("--fog", type=float, default=0.015)
+    ap.add_argument("--alto-smoke", type=float, default=0.35)
+    ap.add_argument("--haze", type=float, default=0.0, help="density of the smoke layer over Alto do Castro")
     ap.add_argument("--summer", action="store_true", help="keep the spring plants of ano1.py")
+    ap.add_argument("--glow", type=float, nargs=2, default=[SMOKE_GLOW, FOG_GLOW], help="emission of smoke and mist")
     a = ap.parse_args(argv)
 
     import assets
     import build
     import ano1
+    SMOKE_GLOW, FOG_GLOW = a.glow
 
     if not a.summer:
         assets.tree = winter_tree
@@ -383,9 +519,13 @@ def main(argv):
         mats = {"wall": build.mat_simple("alto_wall", (0.16, 0.14, 0.12), 0.95),
                 "thatch": build.mat_simple("alto_thatch", (0.20, 0.15, 0.08), 0.9),
                 "bank": build.mat_simple("alto_bank", (0.06, 0.075, 0.03), 0.95),
-                "smoke": ano1.mat_smoke(a.alto_smoke)}
+                "smoke": mat_smoke_far(build, a.alto_smoke),
+                "haze": mat_fog(build, a.haze, (0.62, 0.62, 0.64), radial=True) if a.haze > 0 else None}
         add_alto(bpy, build, ano1, z_of, mats, a.alto_smoke)
         clear_round_alto(bpy)
+        clear_view(bpy, a.cam, a.target)
+        if not a.summer:
+            winter_ground(bpy)
         fields_round_alto(bpy)
         if a.fog > 0:
             fz0 = 150.0
@@ -393,12 +533,14 @@ def main(argv):
             L = 2600.0
             bx = [[-L, -L, 0], [L, -L, 0], [L, L, 0], [-L, L, 0], [-L, -L, 1], [L, -L, 1], [L, L, 1], [-L, L, 1]]
             me.from_pydata(bx, [], [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
-            me.materials.append(mat_fog(build, a.fog))
+            fm = mat_fog(build, a.fog)
+            lit_by_density(fm, (0.80, 0.82, 0.86), FOG_GLOW)
+            me.materials.append(fm)
             fo = bpy.data.objects.new("fog", me)
             bpy.context.scene.collection.objects.link(fo)
             fo.location = (0, -400, fz0)
             fo.scale = (1, 1, a.fog_top - fz0)
-            bpy.context.scene.cycles.volume_step_rate = 4.0
+            fo.data.materials[0].cycles.volume_step_rate = 4.0  # coarse steps for the big mist box only
         # Winter air: more haze, colder colour.
         orig_mist(120.0, 2600.0, (0.66, 0.70, 0.76))
 

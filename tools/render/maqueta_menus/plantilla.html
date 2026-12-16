@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lethes · Terra Castrexa · maqueta de los menús (0036)</title>
+<!--
+  Maqueta que se puede pulsar de los menús (encargo 0036, docs/diseno/menus.md §15).
+  Xoán (arte), 16-12-2026. Generada con tools/render/maqueta_menus.py a partir de
+  tools/render/maqueta_menus/plantilla.html: no se edita a mano, se edita la plantilla.
+  No corre la simulación: los datos son fijos y salen de la semilla 42 (galsim_texto,
+  partida de la fundación sin órdenes, día 85 = 13 de junio del 300 a. C.).
+-->
+<style>
+:root{--img-inicio:url(@@IMG:inicio@@);--img-castro:url(@@IMG:castro@@);--img-persona:url(@@IMG:persona@@);}
+:root{
+  --ink:#14110e; --ink2:#1d1915; --panel:rgba(22,19,15,.86); --panel2:rgba(30,26,21,.92);
+  --line:rgba(236,228,214,.16); --line2:rgba(236,228,214,.30);
+  --text:#ece4d6; --muted:#bdb2a0; --dim:#7f7668; --ochre:#c9a25a; --ochre2:#e0bd78; --madder:#b0604a;
+  --c-sabe:#8fb07a; --c-discute:#d6a64c; --c-recons:#86a6c6; --c-licencia:#c193b8;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--text);font-family:var(--sans);overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1600px;height:900px;transform-origin:center center;overflow:hidden;background:var(--ink);
+  font-size:15px;line-height:1.45;user-select:none}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.shade-left{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,6,.86) 0%,rgba(10,8,6,.62) 26%,rgba(10,8,6,.10) 52%,rgba(10,8,6,0) 70%)}
+.shade-bottom{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(0deg,rgba(10,8,6,.75),rgba(10,8,6,0))}
+.serif{font-family:var(--serif)}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;margin:0}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+.small{font-size:13px} .tiny{font-size:12px}
+a{color:inherit}
+
+/* ---------- buttons: normal, encima, pulsado, gris con su razón, nuevo ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line2);border-radius:3px;
+  background:rgba(20,17,14,.55);color:var(--text);font:inherit;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover,.btn.hover{background:rgba(201,162,90,.16);border-color:var(--ochre)}
+.btn:active,.btn.pressed{background:rgba(201,162,90,.30);transform:translateY(1px)}
+.btn.primary{border-color:var(--ochre);background:rgba(201,162,90,.18)}
+.btn.primary:hover{background:rgba(201,162,90,.30)}
+.btn[disabled],.btn.off{color:var(--dim);border-color:rgba(236,228,214,.10);background:rgba(20,17,14,.35);cursor:not-allowed;transform:none}
+.why{color:var(--dim);font-size:12.5px;font-style:italic}
+.key{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--line2);border-radius:3px;font-size:11.5px;
+  line-height:18px;text-align:center;color:var(--muted);font-family:var(--sans);font-style:normal}
+.new{display:inline-block;margin-left:8px;padding:0 6px;border-radius:8px;background:var(--ochre);color:#1a140c;font-size:10.5px;
+  font-weight:600;letter-spacing:.04em;text-transform:uppercase;line-height:16px;vertical-align:middle}
+
+/* ---------- certeza: etiqueta escrita y color discreto, igual en todas partes ---------- */
+.cert{display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 7px;border-radius:2px;font-size:12px;line-height:20px;
+  border:1px solid currentColor;white-space:nowrap;font-family:var(--sans);font-style:normal;background:rgba(0,0,0,.25)}
+.cert::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.cert.sabe{color:var(--c-sabe)} .cert.discute{color:var(--c-discute)} .cert.recons{color:var(--c-recons)} .cert.licencia{color:var(--c-licencia)}
+.qs{color:var(--ochre2);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(224,189,120,.45);text-underline-offset:3px}
+.qs:hover{color:#f3d79c}
+
+/* ---------- S0 ---------- */
+#S0{background:#000;cursor:pointer}
+#S0 .t{position:absolute;left:0;right:0;top:360px;text-align:center}
+#S0 .t h1{font-size:64px;letter-spacing:.32em;color:#e8dcc4;animation:fadein 1.6s ease}
+#S0 .t div{margin-top:10px;font-family:var(--serif);font-size:22px;letter-spacing:.5em;color:var(--muted);animation:fadein 2.4s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ---------- S1 ---------- */
+#S1 .title{position:absolute;left:96px;top:92px}
+#S1 .title h1{font-size:76px;letter-spacing:.20em;line-height:1;color:#f0e6d2;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+#S1 .title .sub{font-family:var(--serif);font-size:25px;letter-spacing:.42em;color:#d9ccb3;margin-top:12px;padding-left:4px}
+#S1 .menu{position:absolute;left:96px;top:300px;display:flex;flex-direction:column;gap:2px}
+.mitem{position:relative;font-family:var(--serif);font-size:31px;line-height:1.05;padding:9px 0 9px 22px;color:#e9dfcd;cursor:pointer;
+  transition:color .12s,padding .12s;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.mitem::before{content:"";position:absolute;left:0;top:50%;width:3px;height:0;background:var(--ochre);transform:translateY(-50%);transition:height .15s}
+.mitem:hover,.mitem.hover{color:#fff;padding-left:28px}
+.mitem:hover::before,.mitem.hover::before{height:30px}
+.mitem:active{color:var(--ochre2)}
+.mitem .line{display:block;font-family:var(--sans);font-size:13.5px;color:var(--muted);margin-top:3px;letter-spacing:.01em}
+.mitem.off{color:var(--dim);cursor:not-allowed}
+.mitem.off:hover{padding-left:22px}
+.mitem.off::before{display:none}
+#S1 .ver{position:absolute;right:34px;bottom:26px;text-align:right;color:var(--muted);font-size:13px}
+#S1 .pie{position:absolute;left:34px;bottom:24px;max-width:780px;color:rgba(236,228,214,.62);font-size:12px;line-height:1.4}
+
+/* ---------- generic menu screens ---------- */
+.mscreen{background:radial-gradient(ellipse at 70% 30%,#2a241d 0%,#16130f 60%,#0e0c0a 100%)}
+.mhead{position:absolute;left:80px;top:56px;right:80px;display:flex;align-items:baseline;justify-content:space-between}
+.mhead h2{font-size:38px;letter-spacing:.08em;color:#efe5d2}
+.code{font-family:var(--sans);font-size:12px;letter-spacing:.12em;color:var(--dim);border:1px solid var(--line);padding:1px 7px;border-radius:2px}
+.foot{position:absolute;left:80px;right:80px;bottom:46px;display:flex;gap:12px;align-items:center}
+.foot .sp{flex:1}
+.hint{position:absolute;right:80px;bottom:18px;color:var(--dim);font-size:12px}
+
+/* S2 cards */
+.cards{position:absolute;left:80px;right:80px;top:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{border:1px solid var(--line2);background:rgba(20,17,14,.6);border-radius:3px;overflow:hidden}
+.card .img{height:230px;background-size:cover;background-position:center}
+.card .body{padding:18px 20px 20px}
+.card h3{font-size:26px;letter-spacing:.06em}
+.card.off{opacity:.55}
+.card.off .img{filter:grayscale(1) brightness(.5)}
+
+/* S3 */
+#S3 .img{position:absolute;left:80px;top:140px;width:560px;height:600px;background-size:cover;background-position:58% 50%;border:1px solid var(--line)}
+#S3 .img .cap{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:rgba(10,8,6,.72);font-size:11.5px;color:var(--muted)}
+#S3 .txt{position:absolute;left:690px;right:80px;top:140px}
+#S3 .lede{font-family:var(--serif);font-size:19px;line-height:1.55;color:#e6dcc8}
+.chap{display:grid;grid-template-columns:28px 230px 170px 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.chap .n{color:var(--muted);font-family:var(--serif);font-size:17px}
+.chap .t{font-family:var(--serif);font-size:18px}
+.chap.off{color:var(--dim)}
+.chap.off .t{color:var(--dim)}
+.chap .st{font-size:13px}
+.chap .st.ok{color:var(--c-sabe)}
+.qsbox{margin-top:16px;padding:12px 14px;border-left:3px solid var(--c-recons);background:rgba(134,166,198,.08);font-size:14px}
+
+/* S4 */
+.rows{position:absolute;left:80px;right:80px;top:150px}
+.row{display:grid;grid-template-columns:170px 520px 1fr;gap:18px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.row .lab{font-family:var(--serif);font-size:20px;color:#e6dcc8}
+div.sel{display:flex;align-items:center;gap:10px}
+div.sel .arr{width:30px;height:30px;border:1px solid var(--line2);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+div.sel .arr:hover{border-color:var(--ochre);color:var(--text)}
+div.sel .val{flex:1;font-size:17px}
+div.sel .val.off{color:var(--dim)}
+.row .help{font-size:13.5px;color:var(--muted)}
+
+/* S5 */
+.ways{position:absolute;left:80px;right:80px;top:140px}
+.way{display:grid;grid-template-columns:1fr 290px;gap:20px;align-items:center;padding:9px 18px;border:1px solid var(--line);background:rgba(20,17,14,.55);margin-bottom:10px;border-radius:3px}
+.way:hover{border-color:var(--line2)}
+.way .who{font-family:var(--serif);font-size:21px}
+.way .btn{white-space:nowrap}
+.way>div:last-child,.way>button{justify-self:end}
+.way .why2{color:var(--muted);font-size:14.5px;margin-top:2px}
+.houses{position:absolute;left:80px;right:80px;top:548px;columns:3;column-gap:34px}
+.house{break-inside:avoid;margin-bottom:12px;font-size:14px}
+.house h4{margin:0 0 3px;font-family:var(--serif);font-weight:normal;font-size:15.5px;letter-spacing:.06em;color:#e6dcc8}
+.pp{display:inline-block;padding:1px 7px;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:2px;cursor:pointer}
+.pp:hover{border-color:var(--ochre);background:rgba(201,162,90,.14)}
+.pp.off{color:var(--dim);cursor:not-allowed;border-style:dashed}
+.pp.off:hover{background:none;border-color:var(--line)}
+
+/* box screens */
+.box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:780px;padding:34px 40px 30px;border:1px solid var(--line2);background:var(--panel2);border-radius:3px}
+.box h2{font-size:32px;letter-spacing:.05em;margin:6px 0 14px}
+.box ul{margin:8px 0 18px;padding-left:20px;color:var(--muted)}
+.box li{margin:4px 0}
+.box .exits{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.box .note{font-size:12.5px;color:var(--dim);margin-top:14px}
+
+/* S7 */
+#S7 .bg{filter:saturate(.8) brightness(.55)}
+#S7 .est{position:absolute;left:120px;right:520px;bottom:150px}
+#S7 .est h2{font-size:40px;letter-spacing:.06em}
+#S7 .est .d{color:var(--muted);margin:4px 0 18px;letter-spacing:.06em}
+#S7 .est p{font-family:var(--serif);font-size:21px;line-height:1.6;color:#efe5d2;margin:0}
+#S7 .tip{position:absolute;left:120px;bottom:60px;color:var(--muted);font-size:14px}
+#S7 .go{position:absolute;right:80px;bottom:56px;color:var(--muted);font-size:14px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- S8 gestor ---------- */
+#S8 .bg,#S9 .bg{transition:filter .2s}
+.topbar{position:absolute;left:0;right:0;top:0;padding:10px 22px 22px;background:linear-gradient(180deg,rgba(12,10,8,.86) 0%,rgba(12,10,8,.70) 70%,rgba(12,10,8,0) 100%)}
+.tb1{display:flex;align-items:center;gap:18px;font-size:15.5px}
+.tb1 .when{font-family:var(--serif);font-size:18px;letter-spacing:.04em}
+.tb1 .sp{flex:1}
+.speed{display:flex;gap:3px}
+.speed span{padding:1px 8px;border:1px solid var(--line);border-radius:2px;cursor:pointer;font-size:13px;color:var(--muted)}
+.speed span:hover{border-color:var(--ochre);color:var(--text)}
+.speed span.on{border-color:var(--ochre);color:#1a140c;background:var(--ochre)}
+.tb2,.tb3{font-size:14px;color:#ddd2bf;margin-top:3px}
+.tb3 .obj{font-family:var(--serif);font-size:15.5px;color:#efe5d2}
+.sep{color:var(--dim);margin:0 7px}
+.avisos{position:absolute;right:18px;top:120px;width:330px;display:flex;flex-direction:column;gap:8px}
+.aviso{padding:9px 12px 10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:2px;font-size:13.5px;cursor:pointer}
+.aviso:hover{border-color:var(--line2)}
+.aviso .h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between}
+.aviso.pide{border-left-color:var(--ochre);background:rgba(40,32,20,.92)}
+.aviso.pide .h{color:var(--ochre2)}
+.aviso.pide{animation:glow 2.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 1px rgba(201,162,90,.45)}}
+.ficha{position:absolute;left:18px;bottom:78px;width:360px;padding:12px 14px 13px;background:var(--panel);border:1px solid var(--line);border-radius:2px;font-size:14px}
+.ficha h3{font-size:18px;letter-spacing:.05em;margin-bottom:6px}
+.ficha .kv{display:grid;grid-template-columns:105px 1fr;gap:2px 8px}
+.ficha .kv .k{color:var(--muted)}
+.ficha .acts{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.ficha .acts .btn{padding:4px 10px;font-size:13px}
+.bbar{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 14px;display:flex;gap:8px;align-items:flex-end;background:linear-gradient(0deg,rgba(12,10,8,.85),rgba(12,10,8,0))}
+.bbar .btn{padding:6px 12px;font-size:14px;flex-direction:column;align-items:flex-start;gap:0}
+.bbar .btn .l{display:flex;gap:7px;align-items:center}
+.bbar .btn .why{font-size:11px;margin-top:1px}
+.bbar .sp{flex:1}
+.labels .lb{position:absolute;transform:translate(-50%,-100%);padding:1px 7px;background:rgba(12,10,8,.72);border:1px solid var(--line);border-radius:2px;font-size:12px;white-space:nowrap}
+.labels .lb::after{content:"";position:absolute;left:50%;bottom:-7px;width:1px;height:6px;background:var(--line2)}
+.labels{display:none}
+.dens-completa .labels{display:block}
+.dens-limpia .tb2,.dens-limpia .tb3,.dens-limpia .ficha,.dens-limpia .aviso:not(.pide),.dens-limpia .bbar .btn:not(.keep){display:none}
+.dens-limpia .bbar .btn.keep{opacity:.8}
+.denslab{position:absolute;right:22px;bottom:64px;font-size:12px;color:var(--muted);text-shadow:0 1px 4px #000}
+
+/* panels */
+.panel{position:absolute;left:400px;top:112px;width:820px;max-height:700px;overflow:auto;background:var(--panel2);border:1px solid var(--line2);border-radius:3px;padding:18px 22px 20px;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.panel.on{display:block}
+.panel h2{font-size:26px;letter-spacing:.06em}
+.panel .ph{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.close{cursor:pointer;color:var(--muted);font-size:13px}
+.close:hover{color:var(--text)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{padding:6px 12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-size:14px}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--ochre)}
+.tab.off{color:var(--dim);cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:normal;color:var(--muted);font-size:12.5px;letter-spacing:.04em;border-bottom:1px solid var(--line2);padding:5px 8px}
+td{padding:6px 8px;border-bottom:1px solid var(--line)}
+tr.sel td{background:rgba(201,162,90,.10)}
+tr.click{cursor:pointer}
+tr.click:hover td{background:rgba(201,162,90,.07)}
+.prop{border:1px solid var(--line);border-radius:3px;padding:10px 12px;margin-bottom:10px}
+.prop h4{margin:0 0 6px;font-family:var(--serif);font-weight:normal;font-size:18px}
+.opt{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:14.5px}
+.opt .dot{width:14px;text-align:center;color:var(--ochre2)}
+.opt .lw{color:var(--dim);font-size:12px}
+.opt .btns{margin-left:auto;display:flex;gap:6px}
+.opt .btns .btn{padding:2px 9px;font-size:12.5px}
+.sondeo{margin:8px 0 2px;padding:9px 12px;background:rgba(0,0,0,.25);border-left:3px solid var(--ochre);font-size:13.5px;display:none}
+.sondeo.on{display:block}
+.sondeo .vote{display:grid;grid-template-columns:110px 110px 72px 140px 1fr;gap:6px;padding:1px 0}
+.sondeo .res{margin-top:6px;font-weight:600;color:var(--ochre2)}
+.queue{margin-top:6px;font-size:14px;color:var(--muted)}
+.queue b{color:var(--text);font-weight:600}
+
+/* suceso */
+.modal-back{position:absolute;inset:0;background:rgba(8,6,4,.55);display:none}
+.modal-back.on{display:block}
+.suceso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:860px;background:var(--panel2);border:1px solid var(--ochre);border-radius:3px;padding:22px 28px 22px;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+.suceso .k{font-size:12px;letter-spacing:.14em;color:var(--ochre2);text-transform:uppercase}
+.suceso h2{font-size:34px;letter-spacing:.04em;margin:4px 0 2px}
+.suceso .d{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.suceso blockquote{margin:0 0 14px;font-family:var(--serif);font-size:19px;line-height:1.55;color:#efe5d2}
+.choice{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:3px;margin-bottom:7px;cursor:pointer}
+.choice:hover{border-color:var(--ochre);background:rgba(201,162,90,.10)}
+.choice.sel{border-color:var(--ochre);background:rgba(201,162,90,.18)}
+.choice .l{font-family:var(--serif);font-size:19px;color:var(--ochre2)}
+.choice .c{font-size:15px}
+.choice .e{font-size:13px;color:var(--muted);margin-top:2px}
+.choice.nada{border-style:dashed}
+.suceso .acts{display:flex;gap:10px;align-items:center;margin-top:12px}
+.suceso .acts .sp{flex:1}
+
+/* ---------- S9 persona ---------- */
+.p-look{position:absolute;transform:translate(-50%,-100%);text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.p-look .n{font-family:var(--serif);font-size:19px;color:#f3ead8}
+.p-look .a{font-size:13px;color:#e0d6c2;margin-top:2px}
+.p-line{position:absolute;right:70px;bottom:70px;width:560px;border-top:1px solid rgba(236,228,214,.35);padding-top:8px;font-family:var(--serif);font-size:19px;color:#f3ead8;text-shadow:0 1px 8px rgba(0,0,0,.9);animation:fadeline 6s ease forwards}
+@keyframes fadeline{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:.18}}
+.aid-ninguna .p-look,.aid-ninguna .p-line{display:none}
+.full-only{display:none}
+.aid-completas .full-only{display:block}
+.compass{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:520px;height:30px;border-bottom:1px solid rgba(236,228,214,.4);
+  display:flex;justify-content:space-between;font-size:12px;color:#e8dfcd;text-shadow:0 1px 4px #000;padding:0 10px}
+.status{position:absolute;left:28px;bottom:28px;display:flex;gap:10px}
+.status span{padding:3px 9px;background:rgba(12,10,8,.6);border:1px solid var(--line);border-radius:12px;font-size:12.5px}
+.marker{position:absolute;transform:translate(-50%,-100%);font-size:12px;padding:1px 6px;border:1px solid var(--ochre);background:rgba(12,10,8,.6);border-radius:2px}
+.s9hint{position:absolute;left:22px;top:16px;font-size:12px;color:rgba(236,228,214,.85);background:rgba(12,10,8,.55);padding:5px 10px;border-radius:3px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wheel{position:absolute;left:50%;top:50%;width:560px;height:560px;transform:translate(-50%,-50%);display:none}
+.wheel.on{display:block}
+.wheel .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(12,10,8,.55) 0 28%,rgba(12,10,8,.78) 29% 70%,rgba(12,10,8,0) 71%)}
+.wheel .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:16px;color:var(--muted);text-align:center}
+.wheel .sec{position:absolute;transform:translate(-50%,-50%);width:150px;text-align:center;font-family:var(--serif);font-size:17px;padding:6px;border-radius:3px;cursor:pointer}
+.wheel .sec:hover{background:rgba(201,162,90,.22);color:#fff}
+.wheel .slow{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.pficha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:var(--panel2);border:1px solid var(--line2);border-radius:3px;padding:18px 24px 22px;display:none}
+.pficha.on{display:block}
+.pficha p{margin:6px 0}
+
+/* ---------- S10 pausa ---------- */
+.pause-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(3px) brightness(.38) saturate(.7);transform:scale(1.02)}
+.pause-menu{position:absolute;left:110px;top:120px;width:470px}
+.pause-menu h2{font-size:44px;letter-spacing:.18em;margin-bottom:20px}
+.pitem{display:flex;justify-content:space-between;align-items:center;font-family:var(--serif);font-size:24px;padding:8px 0 8px 18px;position:relative;cursor:pointer;color:#e9dfcd}
+.pitem::before{content:"";position:absolute;left:0;top:50%;width:3px;height:0;background:var(--ochre);transform:translateY(-50%);transition:height .15s}
+.pitem:hover{color:#fff}
+.pitem:hover::before{height:24px}
+.pitem .key{font-size:11px}
+.pause-info{position:absolute;left:680px;top:130px;width:800px;padding-left:34px;border-left:1px solid var(--line2)}
+.pause-info .when{font-family:var(--serif);font-size:24px;letter-spacing:.04em}
+.objs{margin:10px 0 0;padding:0;list-style:none}
+.objs li{padding:4px 0;font-size:15.5px}
+.objs .m{display:inline-block;width:22px;color:var(--ochre2)}
+.objs .sub{color:var(--muted);font-size:13.5px;margin-left:22px}
+.persona-block{margin-top:22px;padding:14px 16px;border:1px solid var(--line);background:rgba(20,17,14,.6);border-radius:3px}
+
+/* ---------- S14 códice ---------- */
+.cod-left{position:absolute;left:80px;top:140px;width:390px;bottom:110px;overflow:auto;padding-right:10px}
+.cod-left h4{margin:12px 0 4px;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.citem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:2px;cursor:pointer;font-family:var(--serif);font-size:17px}
+.citem:hover{background:rgba(201,162,90,.10)}
+.citem.on{background:rgba(201,162,90,.18)}
+.citem.off{color:var(--dim);cursor:not-allowed;font-size:15px}
+.citem.off:hover{background:none}
+.search{width:100%;padding:7px 10px;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:3px;color:var(--text);font:inherit}
+.cod-right{position:absolute;left:510px;right:80px;top:140px;bottom:110px;overflow:auto;padding-right:12px}
+.entry{display:none}
+.entry.on{display:block}
+.entry h3{font-size:32px;letter-spacing:.03em;margin-bottom:10px}
+.entry h5{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;display:flex;align-items:center;gap:10px}
+.entry p,.entry li{font-size:15.5px;line-height:1.55}
+.entry ul{margin:4px 0;padding-left:20px}
+.lc-note{margin:8px 0;padding:8px 12px;border-left:3px solid var(--c-licencia);background:rgba(193,147,184,.08);font-size:14px}
+.fuentes{font-size:13px;color:var(--muted)}
+
+/* ---------- S15 historia ---------- */
+#S15 .img{position:absolute;left:80px;top:140px;width:470px;height:300px;background-size:cover;background-position:center;border:1px solid var(--line)}
+#S15 .est{position:absolute;left:80px;top:456px;width:470px;font-family:var(--serif);font-size:16.5px;line-height:1.55;color:#e6dcc8}
+#S15 .est .c{font-family:var(--sans);font-size:11.5px;color:var(--dim);margin-top:6px}
+#S15 .right{position:absolute;left:600px;right:80px;top:140px}
+.obj{padding:10px 0;border-bottom:1px solid var(--line)}
+.obj .t{font-family:var(--serif);font-size:20px}
+.obj .t .m{display:inline-block;width:26px;color:var(--ochre2)}
+.obj .s{font-size:14px;color:var(--muted);margin-left:26px}
+.obj .cond{display:grid;grid-template-columns:330px 1fr;margin-left:26px;font-size:14px;padding:1px 0}
+.obj .cond .v.off{color:var(--dim);font-style:italic}
+.sucesos{margin-top:14px}
+.sv{display:grid;grid-template-columns:90px 1fr auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.sv .d{color:var(--muted);font-size:13px}
+
+/* helper (maqueta) */
+#helper{position:absolute;right:10px;top:8px;z-index:50;font-size:12px}
+#helper .tg{padding:2px 9px;background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:10px;color:var(--muted);cursor:pointer}
+#helper .tg:hover{color:var(--text)}
+#map{position:absolute;inset:0;z-index:60;background:rgba(10,8,6,.96);display:none;padding:40px 70px;overflow:auto}
+#map.on{display:block}
+#map h2{font-size:30px;margin-bottom:6px}
+#map .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+#map .sc{border:1px solid var(--line);padding:9px 12px;border-radius:3px;cursor:pointer}
+#map .sc:hover{border-color:var(--ochre)}
+#map .sc .c{font-size:11px;color:var(--dim);letter-spacing:.1em}
+#map .sc .t{font-family:var(--serif);font-size:17px}
+#map .sc.full .c{color:var(--ochre2)}
+#map .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:13.5px}
+#help{position:absolute;inset:0;z-index:55;background:rgba(10,8,6,.9);display:none;padding:50px 90px}
+#help.on{display:block}
+#help table{font-size:14px;max-width:1100px}
+#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);padding:8px 16px;background:var(--panel2);border:1px solid var(--ochre);border-radius:3px;font-size:14px;display:none;z-index:40}
+#toast.on{display:block}
+.cap-mode #helper{display:none}
+.cap-mode .p-line{animation:none}
+.cap-mode .aviso.pide{animation:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- =========================================================== S0 -->
+<section class="screen" id="S0" data-title="Arranque">
+  <div class="t"><h1>LETHES</h1><div>TERRA CASTREXA</div></div>
+  <div class="hint" style="left:0;right:0;text-align:center;bottom:60px">Pulsa cualquier tecla</div>
+</section>
+
+<!-- =========================================================== S1 -->
+<section class="screen" id="S1" data-title="Inicio">
+  <div class="bg" style="background-image:var(--img-inicio);background-position:60% 50%"></div>
+  <div class="shade-left"></div><div class="shade-bottom"></div>
+  <div class="title"><h1>LETHES</h1><div class="sub">TERRA CASTREXA</div></div>
+  <nav class="menu">
+    <div class="mitem" data-go="S7" data-from="continuar">Continuar<span class="line">final de primavera del 300 a. C. · Castrolandín · «castrolandin», llevabas a Boutius</span></div>
+    <div class="mitem" data-go="S2">Campaña<span class="new">nuevo</span></div>
+    <div class="mitem" data-go="S4" data-libre="1">Partida libre</div>
+    <div class="mitem" data-go="S11">Cargar</div>
+    <div class="mitem" data-go="S14">Códice</div>
+    <div class="mitem" data-go="S13">Opciones</div>
+    <div class="mitem" data-go="S19" data-salir="1">Salir</div>
+  </nav>
+  <div class="pie">Al fondo, Alto do Castro, el castro viejo, desde la croa de Castrolandín en invierno: unos 840 m al sur-sureste y 27 m más alto.
+    Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0). Reconstrucción: las casas, el humo, el parapeto, los campos, el robledal y la niebla.</div>
+  <div class="ver">v0.4 · prototipo<br><span class="dim">Lo que falta, en gris</span></div>
+</section>
+
+<!-- =========================================================== S2 -->
+<section class="screen mscreen" id="S2" data-title="Campañas">
+  <div class="mhead"><h2>CAMPAÑAS</h2><span class="code">S2</span></div>
+  <div class="cards">
+    <div class="card">
+      <div class="img" style="background-image:var(--img-castro)"></div>
+      <div class="body">
+        <h3>CASTROLANDÍN</h3>
+        <div class="serif" style="font-size:18px">Los del cerro nuevo</div>
+        <div class="muted small" style="margin:4px 0 12px">Cuntis · desde el 300 a. C. · 7 capítulos · 1 disponible</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" data-go="S5" data-camp="1">Empezar el capítulo 1</button>
+          <button class="btn" data-go="S3">Ver la ficha</button>
+        </div>
+      </div>
+    </div>
+    <div class="card off">
+      <div class="img" style="background-image:var(--img-inicio);background-position:70% 50%"></div>
+      <div class="body">
+        <h3>EL RÍO DEL OLVIDO</h3>
+        <div class="muted small" style="margin:4px 0 12px">138–136 a. C. · entre el Limia y el Miño</div>
+        <button class="btn" disabled>Ver</button> <span class="why">Llegará con Roma (fase 7)</span>
+      </div>
+    </div>
+    <div class="card off">
+      <div class="img" style="background-image:var(--img-castro);background-position:20% 80%"></div>
+      <div class="body">
+        <h3>BARCOS DEL SUR</h3>
+        <div class="muted small" style="margin:4px 0 12px">61–60 a. C. · la costa de los ártabros</div>
+        <button class="btn" disabled>Ver</button> <span class="why">Llegará con Roma (fase 7)</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn" data-back>Volver</button><span class="sp"></span><span class="dim small">Esc · volver</span></div>
+</section>
+
+<!-- =========================================================== S3 -->
+<section class="screen mscreen" id="S3" data-title="Ficha de campaña">
+  <div class="mhead"><h2>CASTROLANDÍN · LOS DEL CERRO NUEVO</h2><span class="code">S3</span></div>
+  <div style="position:absolute;left:80px;top:104px" class="muted">Cuntis, valle del Umia · primavera del 300 a. C.</div>
+  <div class="img" style="background-image:var(--img-castro)"><div class="cap">Castrolandín en el año 1 de la partida. Dato: el relieve (IGN). Reconstrucción: todo lo demás.</div></div>
+  <div class="txt">
+    <div class="lede">En esta historia, nueve casas de Alto do Castro suben al cerro de enfrente a fundar un castro propio.
+      Tienen grano para unas semanas, la siembra de otoño ya verde y un invierno por delante sin techo.
+      Lo que pase después depende de ellas, y un poco de ti.</div>
+    <div style="margin:22px 0 6px" class="muted small">CAPÍTULOS</div>
+    <div class="chap"><span class="n">1</span><span class="t">El cerro nuevo</span><span>300–299 a. C.</span><span class="st ok">disponible</span></div>
+    <div class="chap off"><span class="n">2</span><span class="t">Echar raíces</span><span>299–c. 290 a. C.</span><span class="st why">llegará con la construcción (fase 2)</span></div>
+    <div class="chap off"><span class="n">3</span><span class="t">El castro de piedra</span><span>s. II a. C.</span><span class="st why">llegará con la construcción y la economía</span></div>
+    <div class="chap off"><span class="n">4</span><span class="t">Noticias del sur</span><span>138–136 a. C.</span><span class="st why">llegará con la política y Roma</span></div>
+    <div class="chap off"><span class="n">5</span><span class="t">Velas en la costa</span><span>61–60 a. C.</span><span class="st why">llegará con Roma</span></div>
+    <div class="chap off"><span class="n">6</span><span class="t">La guerra de Augusto</span><span>29–19 a. C.</span><span class="st why">llegará con la guerra y Roma</span></div>
+    <div class="chap off"><span class="n">7</span><span class="t">Bajo Roma</span><span>desde c. 15 a. C.</span><span class="st why">llegará con Roma</span></div>
+    <div class="qsbox"><span class="cert recons">Reconstruido</span>&nbsp; La fundación hacia el 300 a. C. es una reconstrucción: lo más antiguo publicado del castro es, probablemente, del s. II a. C.
+      <span class="qs" data-codex="fundacion">Códice: «¿Cuándo se fundó Castrolandín?»</span></div>
+  </div>
+  <div class="foot"><button class="btn primary" data-go="S5" data-camp="1">Empezar el capítulo 1</button><button class="btn" data-go="S4" data-camp="1">Ajustes</button><button class="btn" data-back>Volver</button><span class="sp"></span><span class="dim small">Esc · volver</span></div>
+</section>
+
+<!-- =========================================================== S4 -->
+<section class="screen mscreen" id="S4" data-title="Ajustes de partida">
+  <div class="mhead"><h2>NUEVA PARTIDA · ajustes</h2><span><span id="s4mode" class="muted" style="margin-right:14px">Partida libre</span><span class="code">S4</span></span></div>
+  <div class="rows">
+    <div class="row"><span class="lab">Época</span><div class="sel" data-sel="epoca"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
+    <div class="row"><span class="lab">Lugar</span><div class="sel" data-sel="lugar"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
+    <div class="row"><span class="lab">Dificultad</span><div class="sel" data-sel="dificultad"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
+    <div class="row"><span class="lab">Ritmo</span><div class="sel" data-sel="ritmo"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
+    <div class="row"><span class="lab">Ayudas</span><div class="sel" data-sel="ayudas"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
+    <div class="row"><span class="lab">Mundo n.º</span><div class="sel"><span class="val serif" id="seed" style="font-size:22px">42</span><button class="btn" id="seedbtn" style="padding:3px 10px;font-size:13px">Otro al azar</button></div>
+      <span class="help">Cada número es otra gente, otro tiempo y otras cosechas. Con el mismo número, el mismo mundo.<br><span class="dim">En la maqueta, lo que se ve después es siempre el mundo 42.</span></span></div>
+  </div>
+  <div class="foot"><button class="btn primary" data-go="S5">Seguir: ¿quién eres tú?</button><span class="sp"></span><button class="btn" data-back>Volver</button></div>
+</section>
+
+<!-- =========================================================== S5 -->
+<section class="screen mscreen" id="S5" data-title="¿Quién eres tú?">
+  <div class="mhead"><h2>¿QUIÉN ERES TÚ?</h2><span class="muted small">Puedes cambiar de persona cuando quieras; esta es la tuya. <span class="code">S5</span></span></div>
+  <div class="ways">
+    <div class="muted small" style="margin-bottom:8px">TRES MANERAS DE EMPEZAR · las saca la partida de la gente real del grupo</div>
+    <div class="way"><div><div class="who">Boutius, 30</div><div class="why2">Su casa es la que sube con menos grano: unas 12–16 semanas, y la siega queda lejos. Con él, Anderca y la pequeña Medama.</div></div>
+      <button class="btn primary" data-go="S7" data-me="Boutius">Ser Boutius</button></div>
+    <div class="way"><div><div class="who">Veroblius, 22, y Reburra, 19</div><div class="why2">Dos en una casa, sin hijos; todo por hacer.</div></div>
+      <div style="display:flex;gap:6px"><button class="btn" data-go="S7" data-me="Veroblius">Ser Veroblius</button><button class="btn" data-go="S7" data-me="Reburra">Ser Reburra</button></div></div>
+    <div class="way"><div><div class="who">Burnus, 48</div><div class="why2">Cabeza de la casa que más pesa en la asamblea. Lo que dice, cuenta.</div></div>
+      <button class="btn" data-go="S7" data-me="Burnus">Ser Burnus</button></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:4px"><button class="btn" data-go="S7" data-me="">Elegir después</button><span class="why">Empiezas como organizador; te lo pediremos la primera vez que bajes a alguien.</span>
+      <span style="flex:1"></span><span class="qs" data-go="S6">Personalizar a la elegida…</span></div>
+  </div>
+  <div style="position:absolute;left:80px;top:516px" class="muted small">O CUALQUIERA DESDE LOS 12 AÑOS, CASA POR CASA · 27 personas en 9 casas · <span class="why">los menores de 12, en gris: solo desde los 12 años</span></div>
+  <div class="houses" id="houses"></div>
+  <div class="foot" style="bottom:30px"><button class="btn" data-back>Volver</button></div>
+</section>
+
+<!-- =========================================================== S6 -->
+<section class="screen mscreen" id="S6" data-title="Personalizar">
+  <div class="box"><span class="code">S6</span><h2>Personalizar</h2>
+    <div class="muted">Lo que no se elige: su edad, su familia, su salud y el lugar de su casa.</div>
+    <ul><li>Nombre, de la lista documentada (los reconstruidos, marcados <span class="cert recons">Reconstruido</span>)</li>
+      <li>Aspecto (Xoán e Iria)</li><li>Hasta 2 rasgos</li><li>El oficio en el que destaca (P69, P138)</li></ul>
+    <div class="exits"><button class="btn primary" data-go="S7">Empezar</button><button class="btn" data-back>Volver</button></div>
+    <div class="note">Pantalla en caja: llegará completa con el personaje propio (0025 §1).</div></div>
+</section>
+
+<!-- =========================================================== S7 -->
+<section class="screen" id="S7" data-title="Estampa de carga">
+  <div class="bg" style="background-image:var(--img-castro)"></div>
+  <div class="shade-bottom" style="height:520px"></div>
+  <div class="est">
+    <h2>CAPÍTULO 1 · EL CERRO NUEVO</h2><div class="d">300–299 a. C. · Castrolandín, Cuntis</div>
+    <p>Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos.
+      Varias casas suben al cerro de enfrente, a menos de un kilómetro, con su ganado, la simiente y el grano que les queda del invierno.
+      No sabemos cuándo se fundó de verdad Castrolandín; aquí lo fundan ellas.</p>
+  </div>
+  <div class="tip">Consejo · Antes de proponer, sondea: verás qué piensa cada casa.</div>
+  <div class="go">Pulsa cualquier tecla para seguir</div>
+</section>
+
+<!-- =========================================================== S8 -->
+<section class="screen" id="S8" data-title="Gestor">
+  <div class="bg" style="background-image:var(--img-castro)"></div>
+  <div class="labels">
+    <div class="lb" style="left:600px;top:282px">Cabaña de postes y barro · casa de Burnus · unas 8–12 sem.</div>
+    <div class="lb" style="left:855px;top:262px">Cabaña en obra</div>
+    <div class="lb" style="left:735px;top:538px">Reburrus · construir</div>
+    <div class="lb" style="left:893px;top:520px">Vereus · construir</div>
+    <div class="lb" style="left:1010px;top:512px">Camala · construir</div>
+    <div class="lb" style="left:330px;top:548px">Camalus · pastorear</div>
+    <div class="lb" style="left:1000px;top:356px">Brezo y helecho para el techo</div>
+  </div>
+  <div class="topbar">
+    <div class="tb1"><span class="when">FINAL DE PRIMAVERA · 300 a. C.</span><span class="sep">·</span><span>media mañana</span><span class="sep">·</span><span>final de primavera muy lluvioso</span>
+      <span class="sp"></span>
+      <div class="speed" id="speed"><span data-sp="0" class="on" title="Espacio">‖</span><span data-sp="1" title="1">▶</span><span data-sp="2" title="2">▶▶</span><span data-sp="3" title="3">▶▶▶</span><span data-sp="4" title="4: hasta el próximo aviso">▶|</span></div>
+      <span class="muted small" id="speedlab">parado: un suceso pide respuesta</span>
+      <span class="sep">·</span><span>Castrolandín: <b>27</b></span></div>
+    <div class="tb2">Comida de las casas: de unas 4–6 semanas a unas 16–24 <span class="dim">(nada apartado)</span><span class="sep">·</span>Normas: ninguna<span class="sep">·</span>Asamblea: en 8 días (verano)</div>
+    <div class="tb3">Historia <span class="sep">·</span><span class="obj">«Nadie pasa el hueco con hambre»</span> <span class="muted">(hasta la siega)</span> &nbsp;<span class="key">H</span></div>
+  </div>
+  <div class="avisos">
+    <div class="aviso pide" data-open="suceso"><div class="h"><span>Suceso · pide respuesta</span><span>hoy</span></div>Boutius viene a la croa: quiere hablar contigo de la comida de su casa.</div>
+    <div class="aviso" data-act="ficha-vecius"><div class="h"><span>Muerte</span><span>ayer</span></div>Muere Reburra, la niña de Albura, a las 8 semanas de nacer, de unas fiebres. Casa de Vecius.</div>
+    <div class="aviso" data-open="J"><div class="h"><span>Asamblea</span><span>en 8 días</span></div>Asamblea de verano: puedes llevar hasta 3 propuestas.</div>
+  </div>
+  <div class="ficha">
+    <h3>CASA DE BOUTIUS · 3 <span class="muted small">(2 brazos)</span></h3>
+    <div class="kv">
+      <span class="k">Comida</span><span>unas 4–6 semanas · racionan por su cuenta</span>
+      <span class="k">Cabaña</span><span>sin techo</span>
+      <span class="k">Ánimo</span><span class="why">llegará con las emociones</span>
+      <span class="k">Te escuchan</span><span>bastante</span>
+      <span class="k">Gente</span><span>Boutius 31 · Anderca 27 · Medama 8</span>
+    </div>
+    <div class="acts"><button class="btn primary" data-go="S9">Llevar a Boutius</button><button class="btn" data-open="C">Castro</button><span class="qs small" data-codex="grano" style="align-self:center">¿Qué se sabe?</span></div>
+  </div>
+  <div class="bbar">
+    <button class="btn" data-open="C"><span class="l"><span class="key">C</span>Castro</span></button>
+    <button class="btn keep" data-open="J"><span class="l"><span class="key">J</span>Asamblea</span></button>
+    <button class="btn off" disabled title="Llegará con la construcción (fase 2)"><span class="l"><span class="key">O</span>Obras</span><span class="why">llegará con la construcción (fase 2)</span></button>
+    <button class="btn" data-open="R"><span class="l"><span class="key">R</span>Crónica</span></button>
+    <button class="btn keep" data-go="S15"><span class="l"><span class="key">H</span>Historia</span></button>
+    <button class="btn" data-open="M"><span class="l"><span class="key">M</span>Mapa</span></button>
+    <button class="btn keep" data-go="S9"><span class="l"><span class="key">Tab</span>Llevar a Boutius</span></button>
+    <button class="btn" data-go="S14"><span class="l"><span class="key">L</span>Códice</span></button>
+    <span class="sp"></span>
+    <button class="btn keep" data-go="S10a"><span class="l"><span class="key">Esc</span>Menú</span></button>
+  </div>
+  <div class="denslab" id="denslab">Densidad: discreta · <span class="key">F2</span></div>
+
+  <!-- C · Castro -->
+  <div class="panel" id="pC">
+    <div class="ph"><h2>EL CASTRO</h2><span class="close" data-close>cerrar · Esc</span></div>
+    <div class="tabs"><span class="tab on" data-tab="casas">Casas</span><span class="tab" data-tab="comida">Comida</span><span class="tab" data-tab="campos">Campos y ganado</span><span class="tab off" title="Llegará con las habilidades (0034)">Oficios <span class="why">· llegará con las habilidades</span></span><span class="tab" data-tab="gente">Gente</span></div>
+    <div data-pane="casas">
+      <table><tr><th>Casa (cabeza)</th><th>gente (brazos)</th><th>comida, según dicen</th><th>cabaña</th><th>peso</th><th>te escuchan</th></tr>
+        <tr class="click" data-pick="Reburrus"><td>Reburrus, 37</td><td>3 (1)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Alluquius, 31</td><td>5 (3)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Vecius, 34</td><td>4 (3)</td><td>unas 6–8 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td>Burnus, 48</td><td>4 (3)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,6</td><td>bastante</td></tr>
+        <tr class="click sel"><td>Boutius, 31</td><td>3 (2)</td><td>unas 4–6 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td>Deocena, 27</td><td>2 (1)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td>Camalus, 26</td><td>3 (2)</td><td>unas 12–16 semanas</td><td>sin techo</td><td>1,1</td><td>bastante</td></tr>
+        <tr class="click"><td>Veroblius, 23</td><td>2 (2)</td><td>unas 16–24 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Medamus, 19</td><td>1 (1)</td><td>unas 12–16 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
+      </table>
+      <div class="dim small" style="margin-top:8px">El ánimo de cada casa llegará con las emociones. «Sin techo» es hoy el mismo indicador para todas (P91); lo dará la construcción.</div>
+    </div>
+    <div data-pane="comida" style="display:none">
+      <p>Cada casa guarda y come lo suyo; aquí ves lo que <b>dice</b> tener, en horquilla. Racionan por su cuenta: <b>Boutius</b> (nueve partes de cada diez).</p>
+      <p>Normas de la asamblea en vigor: <b>ninguna</b>. En primavera no llevaste propuestas y la asamblea siguió con lo de siempre.</p>
+      <p>Apartado para un año malo: <b>nada</b> todavía.</p>
+      <p class="muted small">Lo que ha pasado: el 1 de abril y el 31 de mayo, en la casa de Boutius vieron que la comida no llegaba a la siega y empezaron a racionar y a tirar de la bellota; el 16 de abril, lo mismo en la de Vecius.</p>
+    </div>
+    <div data-pane="campos" style="display:none">
+      <p>Cereal de invierno (escanda y cebada) sembrado en otoño, en espiga; se segará en verano. Mijo, panizo y habas sembrados esta primavera.</p>
+      <p class="why">Las hectáreas y el estado de cada campo, y el recuento del ganado, llegarán a esta pestaña cuando el núcleo los dé por casa.</p>
+    </div>
+    <div data-pane="gente" style="display:none">
+      <p class="muted small">Haz clic en una persona para ver su ficha y llevarla.</p>
+      <div id="gentelist"></div>
+    </div>
+  </div>
+
+  <!-- J · Asamblea -->
+  <div class="panel" id="pJ">
+    <div class="ph"><h2>ASAMBLEA DE VERANO</h2><span class="close" data-close>cerrar · Esc</span></div>
+    <div class="muted" style="margin:-6px 0 12px">En 8 días, al empezar el verano · votan las 9 casas · «·» = lo que harían sin ti · puedes llevar hasta 3 propuestas, o ninguna</div>
+    <div class="prop"><h4>Esfuerzo extra en la siega</h4>
+      <div class="opt"><span class="dot"></span>a) Todos, con jornadas largas, hasta acabar<span class="btns"><button class="btn" data-sondeo="s1">Sondear</button><button class="btn" data-proponer="Esfuerzo extra en la siega: a">Proponer</button><button class="btn" data-sondeo="s1i">Insistir…</button></span></div>
+      <div class="opt"><span class="dot">·</span>b) Solo si amenaza lluvia <span class="lw">lo que harían sin ti</span></div>
+      <div class="opt"><span class="dot"></span>c) No</div>
+      <div class="sondeo" id="s1">
+        <div class="muted small" style="margin-bottom:4px">SONDEO · a) Todos, con jornadas largas, hasta acabar · no cambia nada</div>
+        <div class="small" style="margin-bottom:4px">Seis casas (Vecius, Burnus, Boutius, Deocena, Camalus y Medamus): «Es mucho trabajo para los brazos que tenemos.»<br>
+          Cuatro casas (Vecius, Burnus, Boutius y Deocena): «Con lo que queda en mi casa, esto nos ayuda a llegar a la cosecha.»</div>
+        <div class="vote"><span>Reburrus</span><span>no se decide</span><span>peso 1,0</span><span>te escucha poco</span><span></span></div>
+        <div class="vote"><span>Alluquius</span><span style="color:var(--madder)">en contra</span><span>peso 1,0</span><span>te escucha poco</span><span></span></div>
+        <div class="vote"><span>Vecius</span><span>no se decide</span><span>peso 1,0</span><span>te escucha bastante</span><span></span></div>
+        <div class="vote"><span>Burnus</span><span>no se decide</span><span>peso 1,6</span><span>te escucha bastante</span><span></span></div>
+        <div class="vote"><span>Boutius</span><span>no se decide</span><span>peso 1,0</span><span>te escucha bastante</span><span></span></div>
+        <div class="vote"><span>Deocena</span><span>no se decide</span><span>peso 1,0</span><span>te escucha bastante</span><span></span></div>
+        <div class="vote"><span>Camalus</span><span>no se decide</span><span>peso 1,1</span><span>te escucha bastante</span><span class="muted">«Más vale ir con cuidado.»</span></div>
+        <div class="vote"><span>Veroblius</span><span style="color:var(--madder)">en contra</span><span>peso 1,0</span><span>te escucha poco</span><span></span></div>
+        <div class="vote"><span>Medamus</span><span>no se decide</span><span>peso 1,0</span><span>te escucha bastante</span><span class="muted">«Más vale ir con cuidado.»</span></div>
+        <div class="vote"><span><b>Tu voz</b></span><span style="color:var(--c-sabe)">a favor</span><span>peso 2,1</span><span>te escuchan bastante</span><span class="dim">de media</span></div>
+        <div class="res">Resultado probable: saldrá.</div>
+      </div>
+      <div class="sondeo" id="s1i">
+        <div class="muted small" style="margin-bottom:4px">INSISTIR · tu voz pesa 3,1 en vez de 2,1 · resultado probable: saldrá</div>
+        <div>Cuesta confianza: <b>Alluquius</b> y <b>Veroblius</b>, que están en contra, te escucharán menos (perderían 6 y 7 de confianza), y eso cuenta ya para tus siguientes propuestas de esta asamblea.</div>
+        <div style="margin-top:6px"><button class="btn" data-proponer="Esfuerzo extra en la siega: a, insistiendo">Proponer insistiendo</button></div>
+      </div>
+    </div>
+    <div class="prop"><h4>Ayuda con el castro viejo en la siega</h4>
+      <div class="opt"><span class="dot"></span>a) Intercambio de jornadas, con la cuenta guardada<span class="btns"><button class="btn" data-sondeo="s2">Sondear</button><button class="btn" data-proponer="Ayuda con el castro viejo en la siega: a">Proponer</button></span></div>
+      <div class="opt"><span class="dot">·</span>b) Solo pedir <span class="lw">lo que harían sin ti</span></div>
+      <div class="opt"><span class="dot"></span>c) Nada</div>
+      <div class="sondeo" id="s2">
+        <div class="small">Seis casas (Vecius, Burnus, Boutius, Deocena, Camalus y Medamus): «Es mucho trabajo para los brazos que tenemos.» · Tres casas (Burnus, Boutius y Camalus): «Que cada casa mire por lo suyo.»</div>
+        <div class="small" style="margin-top:4px">En contra: Reburrus, Alluquius, Burnus (peso 1,6), Boutius y Camalus. No se deciden: Vecius y Deocena («Lo que es de todos, entre todos.»), Veroblius y Medamus («Me fío de tu juicio.»). Tu voz, a favor (2,1).</div>
+        <div class="res">Resultado probable: va justo.</div>
+      </div>
+    </div>
+    <div class="prop"><h4>¿Cuánto se guarda tras la siega?</h4>
+      <div class="opt"><span class="dot"></span>a) Todo el año y simiente para ampliar campos, sin banquete</div>
+      <div class="opt"><span class="dot">·</span>b) Lo justo, y un banquete de fin de siega <span class="lw">lo que harían sin ti</span></div>
+      <div class="opt"><span class="dot"></span>c) Además, una reserva para un año malo<span class="btns"><button class="btn" data-sondeo="s3">Sondear</button><button class="btn" data-proponer="¿Cuánto se guarda tras la siega?: c">Proponer</button></span></div>
+      <div class="sondeo" id="s3">
+        <div class="small">Seis casas (Vecius, Burnus, Boutius, Deocena, Camalus y Medamus): «Con lo poco que nos queda, no podemos.» · Cuatro casas: «Más vale ir con cuidado.»</div>
+        <div class="small" style="margin-top:4px">En contra: Alluquius, Vecius, Burnus («Tanto cuidado nos hará perder el año.»), Boutius y Veroblius. No se deciden: Reburrus, Deocena, Camalus y Medamus. Tu voz, a favor (2,1).</div>
+        <div class="res">Resultado probable: va justo.</div>
+      </div>
+    </div>
+    <div class="queue" id="queue">Tus propuestas: <b>ninguna</b> (0 de 3). Normas aprobadas: ninguna.</div>
+    <div class="dim small" style="margin-top:8px">Sondear no cambia nada y no cuesta. Proponer no es mandar: votan las casas, y cada una cumple la norma en su cocina.</div>
+  </div>
+
+  <!-- R · Crónica -->
+  <div class="panel" id="pR">
+    <div class="ph"><h2>CRÓNICA</h2><span class="close" data-close>cerrar · Esc</span></div>
+    <div class="muted small" style="margin-bottom:8px">Lo que ha pasado, con su causa · filtrar: <span class="pp">todo</span><span class="pp">casa</span><span class="pp">persona</span><span class="pp">tipo</span></div>
+    <table>
+      <tr><td class="muted">12 de junio</td><td>Muere Reburra, a las 8 semanas de nacer, en Castrolandín, de unas fiebres. Casa de Vecius.</td></tr>
+      <tr><td class="muted">31 de mayo</td><td>En la casa de Boutius ven que la comida no llega a la siega (les quedan unas 6–8 semanas): racionan y tiran de la bellota.</td></tr>
+      <tr><td class="muted">19 de mayo</td><td>En el castro viejo muere Pintamus, de 4 años, de unas fiebres.</td></tr>
+      <tr><td class="muted">15 de mayo</td><td>Final de primavera muy lluvioso.</td></tr>
+      <tr><td class="muted">16 de abril</td><td>En la casa de Vecius ven que la comida no llega a la siega (unas 12–16 semanas): racionan y tiran de la bellota.</td></tr>
+      <tr><td class="muted">16 de abril</td><td>Nace Reburra, hija de Albura, en Castrolandín: la primera nacida en el cerro.</td></tr>
+      <tr><td class="muted">1 de abril</td><td>En la casa de Boutius ven que la comida no llega a la siega (unas 12–16 semanas): racionan y tiran de la bellota.</td></tr>
+      <tr><td class="muted">21 de marzo</td><td>Asamblea de primavera: no llevaste ninguna propuesta; la asamblea sigue con lo de siempre.</td></tr>
+      <tr><td class="muted">20 de marzo</td><td>Se funda Castrolandín: 27 personas dejan el castro viejo.</td></tr>
+    </table>
+    <div class="dim small" style="margin-top:8px">Cada línea es un suceso del registro de la simulación (semilla 42, sin órdenes). «¿Por qué?» abrirá su causa.</div>
+  </div>
+
+  <!-- M · Mapa -->
+  <div class="panel" id="pM">
+    <div class="ph"><h2>LA COMARCA</h2><span class="close" data-close>cerrar · Esc</span></div>
+    <svg viewBox="0 0 760 380" width="760" height="380" style="display:block;background:#1c1914;border:1px solid var(--line)">
+      <g stroke="rgba(236,228,214,.10)" fill="none">
+        <path d="M0 300 C120 260 220 330 380 280 S640 240 760 260"/><path d="M0 250 C140 210 240 280 400 230 S620 190 760 210"/>
+        <path d="M0 200 C150 170 260 220 420 180 S630 140 760 160"/><path d="M0 120 C160 110 300 150 430 120 S640 80 760 95"/>
+      </g>
+      <path d="M40 360 C160 330 250 300 330 250 S470 200 520 120" stroke="rgba(120,150,180,.45)" stroke-width="2" fill="none"/>
+      <g font-family="Georgia,serif" font-size="15" fill="#ece4d6">
+        <circle cx="300" cy="110" r="9" fill="#c9a25a"/><text x="316" y="106">Castrolandín</text><text x="316" y="124" font-size="12" fill="#bdb2a0">242 m · 27 personas</text>
+        <circle cx="330" cy="285" r="9" fill="#d9ccb3"/><text x="346" y="281">Alto do Castro, el castro viejo</text><text x="346" y="299" font-size="12" fill="#bdb2a0">270 m · 40 personas</text>
+        <line x1="300" y1="122" x2="330" y2="272" stroke="#bdb2a0" stroke-dasharray="4 4"/><text x="240" y="205" font-size="12" fill="#bdb2a0">≈ 840 m</text>
+      </g>
+      <g font-family="Inter,sans-serif" font-size="12" fill="#7f7668">
+        <circle cx="560" cy="300" r="6" fill="none" stroke="#7f7668" stroke-dasharray="2 2"/><text x="572" y="304">otros castros: sin habitar en el 300 a. C.</text>
+        <text x="20" y="24">N ↑</text>
+      </g>
+    </svg>
+    <div class="why" style="margin-top:8px">El mapa grande (caminos, monte, vecinos y tratos) llegará con la fase del mapa. Boceto sin escala exacta.</div>
+  </div>
+
+  <!-- suceso -->
+  <div class="modal-back" id="mSuceso">
+    <div class="suceso">
+      <div class="k">Suceso · capítulo 1</div>
+      <h2>Lo que pide Boutius</h2>
+      <div class="d">Final de primavera del 300 a. C. · día 85 · el tiempo se ha parado hasta que respondas</div>
+      <blockquote>Boutius viene a la croa con Medama. «En mi casa queda grano para una luna, poco más, y hasta la siega faltan casi dos lunas.
+        No quiero que los míos pasen hambre. Cuando se junten las casas, que se diga que todos comamos menos.»</blockquote>
+      <div class="choice" data-choice="a"><span class="l">a</span><div><div class="c">Llevarlo a la asamblea de verano</div><div class="e">Objetivo nuevo: que salga una norma de ración. Si sale, Boutius te escuchará más.</div></div></div>
+      <div class="choice" data-choice="b"><span class="l">b</span><div><div class="c">Pedir a la casa de Veroblius, que va más holgada, que le preste grano</div><div class="e">Es una propuesta: Veroblius dirá que sí o que no, con su razón.</div></div></div>
+      <div class="choice nada" data-choice="c"><span class="l">c</span><div><div class="c">No decir nada</div><div class="e">Lo que pasará: su casa irá a menos y lo pasará mal antes de la siega.</div></div></div>
+      <div class="acts">
+        <span class="cert recons">Reconstruido</span><span class="qs small" data-codex="grano">¿Qué se sabe? · ¿Quién guardaba el grano?</span>
+        <span class="sp"></span>
+        <button class="btn" data-go="S9">Llevar a Boutius</button>
+        <span class="why" id="respwhy">elige una opción</span><button class="btn primary" id="responder" disabled title="Elige una opción">Responder</button>
+        <button class="btn" data-close>Más tarde</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== S9 -->
+<section class="screen" id="S9" data-title="Persona">
+  <div class="bg" style="background-image:var(--img-persona)"></div>
+  <div class="s9hint">Llevas a <b>Boutius</b> · <span class="key">Q</span> rueda · <span class="key">I</span> lo que sabes · <span class="key">Tab</span> subir · <span class="key">Esc</span> pausa</div>
+  <div class="p-look" style="left:378px;top:528px"><div class="n">Anderca · tu pareja</div><div class="a"><span class="key">E</span> Hablar</div></div>
+  <div class="p-line">Esta mañana descansas en casa. Por la tarde toca acarrear agua del río y de la fuente.</div>
+  <div class="full-only">
+    <div class="compass"><span>O</span><span>SO</span><span>S · <span style="color:var(--ochre2)">el castro viejo</span></span><span>SE</span><span>E</span></div>
+    <div class="marker" style="left:860px;top:470px">Río y fuente · esta tarde</div>
+    <div class="status"><span>Algo de hambre</span><span class="dim">Cansancio: llegará con las necesidades</span><span>Media mañana</span></div>
+  </div>
+  <div class="wheel" id="wheel"><div class="ring"></div>
+    <div class="c">Q</div>
+    <div class="sec" style="left:50%;top:9%">Seguir con la tarea</div>
+    <div class="sec" style="left:80%;top:24%">Hablar con…</div>
+    <div class="sec" style="left:90%;top:50%">Pedir u ofrecer</div>
+    <div class="sec" style="left:80%;top:76%">Hacer otra cosa</div>
+    <div class="sec" style="left:50%;top:91%" data-go="S8">Subir al organizador</div>
+    <div class="sec" style="left:20%;top:76%" data-pficha="1">Lo que sabes</div>
+    <div class="sec" style="left:10%;top:50%">Dormir o descansar</div>
+    <div class="sec" style="left:20%;top:24%">Ir a…</div>
+    <div class="slow">El tiempo va a la cuarta parte mientras la rueda está abierta</div>
+  </div>
+  <div class="pficha" id="pficha">
+    <div class="ph" style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:26px">BOUTIUS · 31</h2><span class="close" data-close>cerrar · Esc</span></div>
+    <div class="tabs"><span class="tab" data-tab="sientes">Lo que sientes</span><span class="tab on" data-tab="sabes">Lo que sabes</span><span class="tab" data-tab="hoy">Lo que se espera de ti hoy</span></div>
+    <div data-pane="sientes" style="display:none"><p>Algo de hambre: en tu casa se come menos desde la primavera.</p><p class="why">El cansancio, el frío, el dolor y el ánimo llegarán con las necesidades y las emociones.</p></div>
+    <div data-pane="sabes">
+      <p><b>Tu casa:</b> Anderca, tu pareja, 27; Medama, 8. Tres en casa, dos brazos.</p>
+      <p><b>La comida de tu casa:</b> grano para una luna, poco más. <span class="why">La cifra exacta (abajo se sabe lo propio, P55) llegará con el modo persona.</span></p>
+      <p><b>Lo que viste:</b> ayer murió la niña de Albura, Reburra, de unas fiebres. Hasta la siega faltan casi dos lunas.</p>
+      <p><b>Oficios y ventajas:</b> <span class="why">llegarán con las habilidades (0034).</span></p>
+    </div>
+    <div data-pane="hoy" style="display:none">
+      <table><tr><th>Mañana</th><th>Tarde</th><th>Velada</th></tr><tr><td>Descansar, en casa</td><td>Acarrear, al río y la fuente</td><td>Descansar, en casa</td></tr></table>
+      <p class="muted small">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== S10a -->
+<section class="screen" id="S10a" data-title="Pausa (gestor)">
+  <div class="pause-bg" style="background-image:var(--img-castro)"></div>
+  <div class="pause-menu"><h2>PAUSA</h2>
+    <div class="pitem" data-back>Seguir <span class="key">Esc</span></div>
+    <div class="pitem" data-go="S12">Guardar <span class="key">F5</span></div>
+    <div class="pitem" data-go="S11">Cargar <span class="key">F9</span></div>
+    <div class="pitem" data-go="S15">Historia: objetivos <span class="key">H</span></div>
+    <div class="pitem" data-go="S14">Códice <span class="key">L</span></div>
+    <div class="pitem" data-go="S13">Opciones</div>
+    <div class="pitem" data-help>Atajos y ayuda <span class="key">F1</span></div>
+    <div class="pitem" data-go="S19">Salir al menú de inicio</div>
+    <div class="pitem" data-go="S19" data-salir="1">Salir del juego</div>
+  </div>
+  <div class="pause-info">
+    <div class="when">FINAL DE PRIMAVERA DEL 300 a. C. · media mañana</div>
+    <div class="muted">Castrolandín · 27 personas · mundo 42 · Realista</div>
+    <div style="margin-top:22px" class="serif">Historia · Capítulo 1: El cerro nuevo</div>
+    <ul class="objs">
+      <li><span class="m">○</span>Que el cerro sea casa <div class="sub">hasta los primeros pastos del año que viene · las 9 casas siguen aquí</div></li>
+      <li><span class="m">○</span>Nadie pasa el hueco con hambre <div class="sub">la casa de Boutius va justa: unas 4–6 semanas</div></li>
+      <li><span class="m">○</span>Que te escuchen <div class="sub">6 de 9 casas te escuchan «bastante»</div></li>
+      <li><span class="m">○</span>Simiente para crecer <div class="sub">en otoño</div></li>
+    </ul>
+    <div class="persona-block" id="pblock">
+      <div class="serif" style="font-size:19px">BOUTIUS · media mañana, en casa</div>
+      <div><span class="muted">Lo que se espera de ti hoy:</span> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
+      <div><span class="muted">Lo que sientes:</span> algo de hambre.</div>
+      <div style="margin-top:8px"><button class="btn" data-go="S9" data-pficha="1">Lo que sabes</button></div>
+    </div>
+    <div class="dim small" style="margin-top:22px">Guardado: «castrolandin», día 84 · hace 12 minutos</div>
+  </div>
+</section>
+
+<!-- =========================================================== S11–S13, S16–S19: cajas -->
+<section class="screen mscreen" id="S11" data-title="Cargar partida">
+  <div class="box" style="width:960px"><span class="code">S11</span><h2>Cargar</h2>
+    <table>
+      <tr class="click" data-go="S7"><td>castrolandin</td><td class="muted">Castrolandín · final de primavera del 300 a. C. · cap. 1 · 27 personas · llevabas a Boutius</td><td class="muted">hoy, 18:40</td></tr>
+      <tr class="click" data-go="S7"><td>auto · asamblea</td><td class="muted">Castrolandín · víspera de la primavera, 300 a. C. · cap. 1 · 27 personas</td><td class="muted">hoy, 18:31</td></tr>
+      <tr class="click" data-go="S7"><td>mitad</td><td class="muted">Castrolandín · verano del 300 a. C. · partida libre · mundo 7 · Sin ayudas</td><td class="muted">ayer</td></tr>
+    </table>
+    <div class="exits"><button class="btn" data-back>Volver</button></div>
+    <div class="note">Si no carga, los mensajes de 0033 §5, tal cual. Columnas: nombre, castro, estación y año, capítulo, personas, a quién llevabas, mundo, dificultad y fecha.</div></div>
+</section>
+<section class="screen mscreen" id="S12" data-title="Guardar partida">
+  <div class="box"><span class="code">S12</span><h2>Guardar</h2>
+    <div>Nombre: <span class="pp" style="cursor:text">castrolandin · final de primavera, 300 a. C.</span></div>
+    <ul><li>Ranuras con nombre, sin límite, y tres automáticas que rotan (víspera de asamblea e inicio de capítulo)</li><li>Al sobrescribir, pregunta</li><li>En «Sin ayudas», solo las automáticas</li></ul>
+    <div class="exits"><button class="btn primary" data-toast="Guardado: «castrolandin»" data-back>Guardar</button><button class="btn" data-back>Volver</button></div></div>
+</section>
+<section class="screen mscreen" id="S13" data-title="Opciones">
+  <div class="box"><span class="code">S13</span><h2>Opciones</h2>
+    <ul><li><b>Juego:</b> dificultad (Más llevadero · Realista · Sin ayudas · A medida), ritmo, avisos que paran el tiempo</li>
+      <li><b>Ayudas:</b> de la persona, del libro de planos y densidad del gestor</li>
+      <li><b>Interfaz · Sonido · Imagen · Controles</b></li>
+      <li><b>Idioma:</b> castellano · <span class="why">los demás llegarán con la localización</span></li></ul>
+    <div class="exits"><button class="btn" data-back>Volver</button></div></div>
+</section>
+<section class="screen mscreen" id="S16" data-title="Fin de capítulo">
+  <div class="box"><span class="code">S16</span><h2>Fin del capítulo 1 · El cerro nuevo</h2>
+    <ul><li>Qué se cumplió y qué no, y por qué</li><li>Cómo queda el castro: el balance del año</li><li>Lo que habría pasado sin ti, al lado</li></ul>
+    <div class="exits"><button class="btn primary" data-go="S8">Seguir jugando</button><button class="btn" data-go="S7">Saltar al siguiente capítulo</button></div>
+    <div class="note">Se llega al cumplirse o vencer el objetivo principal (los primeros pastos del año 2).</div></div>
+</section>
+<section class="screen mscreen" id="S17" data-title="Fin de la partida">
+  <div class="box"><span class="code">S17</span><h2>Fin de la partida</h2>
+    <ul><li>Victoria corta o larga, o el castro perdido</li><li>La crónica entera y «lo que pasó de verdad» (el códice del lugar)</li></ul>
+    <div class="exits"><button class="btn primary" data-go="S8">Seguir en partida libre</button><button class="btn" data-go="S1">Volver al inicio</button></div></div>
+</section>
+<section class="screen mscreen" id="S18" data-title="¿Con quién sigues?">
+  <div class="box"><span class="code">S18</span><h2>¿Con quién sigues?</h2>
+    <div class="muted">Si muere la tuya: fundido a negro, su línea en la crónica y la elección. No es el fin de la partida.</div>
+    <ul><li>Un hijo o una hija vivos desde los 12 años</li><li>O el organizador</li></ul>
+    <div class="exits"><button class="btn" data-go="S9">Seguir con un hijo o una hija</button><button class="btn" data-go="S8">Seguir como organizador</button></div></div>
+</section>
+<section class="screen mscreen" id="S19" data-title="Confirmar salida">
+  <div class="box" style="width:560px"><span class="code">S19</span><h2>¿Guardar antes de salir?</h2>
+    <div class="exits"><button class="btn primary" data-go="S1">Guardar y salir</button><button class="btn" data-go="S1">Salir sin guardar</button><button class="btn" data-back>Volver</button></div>
+    <div class="note">Desde el inicio no pregunta: no hay nada sin guardar.</div></div>
+</section>
+
+<!-- =========================================================== S14 -->
+<section class="screen mscreen" id="S14" data-title="Códice">
+  <div class="mhead"><h2>CÓDICE</h2><span style="display:flex;gap:14px;align-items:center"><span class="cert sabe">Se sabe</span><span class="cert discute">Se discute</span><span class="cert recons">Reconstruido</span><span class="cert licencia">Licencia creativa</span><span class="code">S14</span></span></div>
+  <div class="cod-left">
+    <input class="search" id="csearch" placeholder="Buscar">
+    <h4>Visto en tu partida</h4>
+    <div class="citem" data-entry="fundacion">¿Cuándo se fundó Castrolandín? <span class="cert recons">Reconstruido</span></div>
+    <div class="citem" data-entry="grano">¿Quién guardaba el grano? <span class="cert discute">Se discute</span></div>
+    <div class="citem" data-entry="fiesta">La fiesta de los primeros pastos <span class="cert recons">Reconstruido</span></div>
+    <div class="citem" data-entry="lengua">¿Qué lengua hablaban? <span class="cert licencia">Licencia creativa</span></div>
+    <div class="citem" data-entry="gaita">La gaita <span class="cert licencia">Licencia creativa</span></div>
+    <h4>Temas</h4>
+    <div class="citem" data-entry="lengua">La gente</div>
+    <div class="citem" data-entry="grano">La casa y la comida</div>
+    <div class="citem" data-entry="fiesta">El trabajo y las fiestas</div>
+    <div class="citem" data-entry="gaita">La música</div>
+    <div class="citem off" title="Llegará con las entradas de Iria">Las creencias <span class="why">· en preparación</span></div>
+    <div class="citem off" title="Llegará con Roma (fase 7)">Roma <span class="why">· llegará con Roma</span></div>
+  </div>
+  <div class="cod-right">
+    <div class="entry" data-e="fundacion"><h3>¿Cuándo se fundó Castrolandín?</h3>
+      <h5>En pocas palabras</h5><p>No lo sabemos. Lo más antiguo que se ha publicado del castro es, probablemente, del siglo II a. C. En el juego, un grupo de Alto do Castro lo funda hacia el 300 a. C.: es una reconstrucción que encaja con lo que se sabe de los dos castros.</p>
+      <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
+      <ul><li>La fase más antigua excavada en Castrolandín es probablemente del siglo II a. C.: un fondo de cabaña de materiales que se pudren (madera, barro, paja) y una pequeña construcción oval de piedra.</li>
+        <li>La ocupación principal va de inicios del siglo I a. C. a finales del siglo I d. C.</li>
+        <li>Alto do Castro, a menos de un kilómetro, estaba habitado en los siglos IV–III a. C. y en los siglos II–I a. C.</li></ul>
+      <h5>Lo que hemos reconstruido <span class="cert recons">Reconstruido</span></h5>
+      <p>Que la gente de Alto do Castro, el castro viejo, subiera a fundar Castrolandín hacia el 300 a. C. Es compatible con las dos cronologías, pero ninguna excavación lo demuestra.</p>
+      <h5>Fuentes</h5><p class="fuentes">Parcero-Oubiña et al. 2009: 100 (leído). Cobas y Parcero 2006 (leído). Ficha del estudio: historia/castros/castrolandin.md.</p></div>
+    <div class="entry" data-e="grano"><h3>¿Quién guardaba el grano?</h3>
+      <h5>En pocas palabras</h5><p>En el juego cada casa guarda y come lo suyo, y la asamblea puede pedir que todas racionen, pero cada una lo cumple en su cocina. Es la lectura más extendida para los castros pequeños, aunque se discute. Que una casa ayude a otra con grano es una reconstrucción.</p>
+      <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
+      <ul><li>En Alto do Castro, el cereal (escanda menor y algo de cebada desnuda) aparece solo dentro de las casas, y las bellotas, solo fuera.</li></ul>
+      <h5>Lo que se discute <span class="cert discute">Se discute</span></h5>
+      <ul><li>Para unos, en castros pequeños como los de Cuntis cada familia almacenaba lo suyo y la comunidad la gobernaban los cabezas de familia, sin nadie por encima.</li>
+        <li>Para otros, ya desde el siglo IV a. C. había «casas» con linajes y desigualdad creciente, sobre todo en el sur.</li></ul>
+      <h5>Lo que hemos reconstruido <span class="cert recons">Reconstruido</span></h5>
+      <p>La ayuda entre casas, con la cuenta guardada, está tomada de la <i>roga</i> o <i>axuda</i> de la Galicia de los siglos XIX y XX: un mecanismo verosímil, no una herencia demostrada de la Edad del Hierro.</p>
+      <h5>Fuentes</h5><p class="fuentes">Cobas y Parcero 2006: 75–76 (leído). Sastre 2004: 102 (leído). González-Ruibal 2006 (citado). García Ramos 1909; Dias 1948 (leídos).</p></div>
+    <div class="entry" data-e="fiesta"><h3>La fiesta de los primeros pastos</h3>
+      <h5>En pocas palabras</h5><p>Hacia el 20 de marzo, la gente del castro saca el ganado a los pastos bajos y por la noche come en común en la croa. Esta fiesta la hemos reconstruido nosotros: no hay ninguna fiesta de primavera documentada en el Noroeste antes de Roma. No tiene ritos inventados.</p>
+      <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
+      <p>No conocemos ninguna fiesta de la gente de los castros. Estrabón, geógrafo griego de época de Augusto, describe banquetes con danza y música entre los pueblos del norte (III 3, 7), sin decir cuándo; escribe desde lejos y de oídas.</p>
+      <h5>Lo que hemos reconstruido <span class="cert recons">Reconstruido</span></h5>
+      <p>Que haya una fiesta, su fecha y que sea la salida del ganado. Los turnos de pastoreo por casa están tomados de un pueblo del norte de Portugal a mediados del siglo XX.</p>
+      <h5>Fuentes</h5><p class="fuentes">Estrabón, Geografía III 3, 7 y III 4, 16. Dias 1948. Izco y otros 2006.</p></div>
+    <div class="entry" data-e="lengua"><h3>¿Qué lengua hablaban?</h3>
+      <h5>En pocas palabras</h5><p>La gente de los castros no dejó nada escrito. De su lengua quedan sobre todo nombres, copiados en inscripciones latinas de época romana. En el juego hablan castellano para que las entiendas.</p>
+      <h5>Lo que se discute <span class="cert discute">Se discute</span></h5>
+      <ul><li>Una lengua celta.</li><li>Una pariente del lusitano, que se hablaba más al sur.</li><li>O varias hablas distintas entre el norte y el sur.</li></ul>
+      <h5>Licencias creativas <span class="cert licencia">Licencia creativa</span></h5>
+      <p>Las personas hablan castellano, que nació del latín muchos siglos después. Sus nombres sí son de la época, tal como aparecen en las inscripciones (salvo cuatro que hemos reconstruido).</p>
+      <h5>Fuentes</h5><p class="fuentes">Biblia del estudio, pueblos-y-onomastica.md §4.1 y §7.</p></div>
+    <div class="entry" data-e="gaita"><h3>La gaita y los instrumentos gallegos</h3>
+      <div class="lc-note"><span class="cert licencia">Licencia creativa</span>&nbsp; El juego se aparta a sabiendas de lo que se sabe; lo decidió el director.</div>
+      <h5>En pocas palabras</h5><p>De la música de los castros sabemos muy poco. <b>La gaita no existía en la Edad del Hierro gallega:</b> la palabra aparece escrita en el siglo XII. Aun así, en el juego suena, porque lo decidió el director, para que sientas que estás en Galicia. Junto a ella suena siempre lo que sí cuentan las fuentes antiguas: la flauta sencilla, el cuerno, los cantos, las pisadas y los escudos.</p>
+      <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
+      <ul><li>Estrabón cuenta danzas en corro al son de flauta y trompeta (<i>Geografía</i> III 3, 7); Silio Itálico, cantos y golpes de escudo (<i>Punica</i> III 344–353). Ninguno estuvo en un castro.</li>
+        <li>No conocemos ningún instrumento publicado de un castro del Noroeste.</li>
+        <li>Las primeras imágenes gallegas de la gaita son de los siglos XII–XIII.</li></ul>
+      <h5>Lo que se discute <span class="cert discute">Se discute</span></h5>
+      <p>Si la gaita es «celta»: no hay ninguna prueba de que la gaita gallega descienda de la música de los castros.</p>
+      <h5>Lo que hemos reconstruido <span class="cert recons">Reconstruido</span></h5>
+      <p>Un caramillo, un cuerno de buey, pisadas y golpes en los escudos, cantos sin palabras que se entiendan. Las melodías son nuevas, compuestas para el juego.</p>
+      <h5>Licencias creativas <span class="cert licencia">Licencia creativa</span></h5>
+      <p>La gaita de un punteiro y un ronco, el tamboril, el pandero y las tablillas, dentro del mundo; la gama tradicional gallega en la música de fondo (decisiones 0023 §2 y 0032 §2).</p>
+      <h5>Fuentes</h5><p class="fuentes">Estrabón III 3, 7. Silio Itálico, Punica III. Carpintero Arias. Corominas, DCECH.</p></div>
+  </div>
+  <div class="foot" style="bottom:36px"><button class="btn" data-back>Volver</button><span class="sp"></span><span class="dim small">Esc · volver · las etiquetas de certeza son las mismas en las fichas, los sucesos y el códice</span></div>
+</section>
+
+<!-- =========================================================== S15 -->
+<section class="screen mscreen" id="S15" data-title="Historia">
+  <div class="mhead"><h2>HISTORIA · CAPÍTULO 1: EL CERRO NUEVO</h2><span><span class="muted" style="margin-right:14px">Castrolandín, los del cerro nuevo · 300–299 a. C.</span><span class="code">S15</span></span></div>
+  <div class="img" style="background-image:var(--img-castro)"></div>
+  <div class="est">«Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos. Varias casas suben al cerro de enfrente…»
+    <div class="c">La imagen y la fundación hacia el 300 a. C. son reconstrucción. <span class="qs" data-codex="fundacion">¿Qué se sabe?</span></div></div>
+  <div class="right">
+    <div class="muted small">OBJETIVO PRINCIPAL</div>
+    <div class="obj"><div class="t"><span class="m">○</span>Que el cerro sea casa</div><div class="s" style="margin-bottom:4px">hasta los primeros pastos del año que viene</div>
+      <div class="cond"><span>· todas las casas siguen aquí</span><span class="v">sí (9 de 9)</span></div>
+      <div class="cond"><span>· todas con techo</span><span class="v off">aún no se mide (llegará con la construcción)</span></div>
+      <div class="cond"><span>· la siembra de invierno</span><span class="v">en otoño</span></div></div>
+    <div class="muted small" style="margin-top:14px">SECUNDARIOS</div>
+    <div class="obj"><div class="t"><span class="m">○</span>Nadie pasa el hueco con hambre</div><div class="s">en marcha, hasta la siega: la casa de Boutius va justa, unas 4–6 semanas</div></div>
+    <div class="obj"><div class="t"><span class="m">○</span>Que te escuchen</div><div class="s">6 de 9 casas te escuchan «bastante»; hacen falta dos de cada tres en los primeros pastos</div></div>
+    <div class="obj"><div class="t"><span class="m">○</span>Simiente para crecer</div><div class="s">en otoño</div></div>
+    <div class="dim small" style="margin-top:6px">● cumplido · ○ en marcha · ✕ fallado, con su causa</div>
+    <div class="sucesos"><div class="muted small">SUCESOS VIVIDOS</div>
+      <div class="sv"><span class="d">día 0</span><span>El primer fuego en el cerro</span><span class="cert recons">Reconstruido</span></div>
+      <div class="sv"><span class="d">día 27</span><span>La primera nacida en el cerro: Reburra, hija de Albura</span><span></span></div>
+      <div class="sv"><span class="d">día 84</span><span>La primera muerte en el cerro: Reburra, a las 8 semanas. La despidieron los suyos.</span><span class="qs small" data-codex="fundacion">¿Qué se sabe?</span></div>
+      <div class="sv"><span class="d">día 85</span><span>Lo que pide Boutius · <span class="muted">sin responder</span></span><span class="qs small" data-open-s8="suceso">Responder</span></div>
+    </div>
+  </div>
+  <div class="foot" style="bottom:30px"><button class="btn" data-back>Volver</button><span class="sp"></span><span class="dim small">Esc · volver</span></div>
+</section>
+
+<!-- =========================================================== helper overlays -->
+<div id="toast"></div>
+<div id="help">
+  <h2 style="font-size:30px;margin-bottom:14px">ATAJOS Y AYUDA <span class="code">F1</span></h2>
+  <table>
+    <tr><th>Tecla</th><th>Gestor</th><th>Persona</th><th>Menús</th></tr>
+    <tr><td><span class="key">Esc</span></td><td>Pausa</td><td>Pausa</td><td>Atrás</td></tr>
+    <tr><td><span class="key">Espacio</span></td><td>Parar o seguir el tiempo</td><td>Pasar la frase de un diálogo</td><td>Aceptar</td></tr>
+    <tr><td><span class="key">1</span> <span class="key">2</span> <span class="key">3</span> <span class="key">4</span></td><td>Velocidades y «hasta el próximo aviso»</td><td>—</td><td>—</td></tr>
+    <tr><td><span class="key">Tab</span></td><td>Llevar a la persona seleccionada o a la tuya</td><td>Subir al organizador</td><td>—</td></tr>
+    <tr><td><span class="key">Q</span></td><td>Girar la cámara</td><td>La rueda (mantener)</td><td>—</td></tr>
+    <tr><td><span class="key">I</span></td><td>—</td><td>Lo que sientes, sabes y se espera de ti</td><td>—</td></tr>
+    <tr><td><span class="key">C</span> <span class="key">J</span> <span class="key">O</span> <span class="key">R</span> <span class="key">M</span></td><td>Castro · Asamblea · Obras · Crónica · Mapa</td><td>—</td><td>—</td></tr>
+    <tr><td><span class="key">H</span> <span class="key">L</span></td><td>Historia · Códice</td><td>Historia · Códice</td><td>—</td></tr>
+    <tr><td><span class="key">F2</span></td><td>Densidad: limpia, discreta, completa</td><td>Ayudas: ninguna, discretas, completas</td><td>—</td></tr>
+    <tr><td><span class="key">F5</span> <span class="key">F9</span></td><td>Guardado y carga rápidos</td><td>Ídem</td><td>—</td></tr>
+  </table>
+  <p class="muted" style="margin-top:16px">Todas se pueden cambiar en Opciones · Controles. Pulsa <span class="key">F1</span> o <span class="key">Esc</span> para cerrar.</p>
+</div>
+<div id="helper"><span class="tg" id="maptg">Maqueta · mapa de pantallas</span></div>
+<div id="map">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Maqueta de los menús · mapa de pantallas</h2><span class="close" id="mapclose">cerrar · Esc</span></div>
+  <div class="muted">Encargo 0036 · <i>menus.md</i> §2 y §15. Las pantallas completas, en ocre; las demás, en caja con su título y sus salidas. No corre la simulación: los datos son fijos, de la semilla 42 (partida de la fundación sin órdenes; el juego está en el día 85, el 13 de junio del 300 a. C.).</div>
+  <div class="grid" id="mapgrid"></div>
+  <div class="legend"><span class="muted">Estados de un botón:</span>
+    <button class="btn">Normal</button><button class="btn hover">Encima</button><button class="btn pressed">Pulsado</button>
+    <span><button class="btn" disabled>Obras</button> <span class="why">llegará con la construcción (fase 2)</span></span>
+    <button class="btn">Campaña <span class="new">nuevo</span></button></div>
+  <div class="legend"><span class="muted">Certeza, igual en todas partes:</span><span class="cert sabe">Se sabe</span><span class="cert discute">Se discute</span><span class="cert recons">Reconstruido</span><span class="cert licencia">Licencia creativa</span></div>
+  <div class="legend"><span class="muted">Variantes:</span>
+    <button class="btn" data-variant="S8|limpia">Gestor · limpia</button><button class="btn" data-variant="S8|discreta">Gestor · discreta</button><button class="btn" data-variant="S8|completa">Gestor · completa</button>
+    <button class="btn" data-variant="S9|ninguna">Persona · sin ayudas</button><button class="btn" data-variant="S9|discretas">Persona · discretas</button><button class="btn" data-variant="S9|completas">Persona · completas</button></div>
+  <p class="muted small" style="margin-top:18px">Cómo se recorre: del inicio al castro, <b>Campaña · Empezar el capítulo 1 · Ser Boutius</b> (3 pulsaciones) y cualquier tecla en la estampa. En el castro: <span class="key">J</span> asamblea, <span class="key">C</span> castro, <span class="key">H</span> historia, <span class="key">L</span> códice, <span class="key">Tab</span> bajar a Boutius y volver, <span class="key">Esc</span> pausa, <span class="key">F1</span> atajos, <span class="key">F2</span> densidad.</p>
+</div>
+
+</div></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+
+const FULL=['S1','S3','S4','S5','S8','S9','S10a','S10b','S14','S15'];
+const ORDER=['S0','S1','S2','S3','S4','S5','S6','S7','S8','S9','S10a','S10b','S11','S12','S13','S14','S15','S16','S17','S18','S19'];
+const NAMES={S10b:'Pausa (persona)'};
+let cur=null, stack=[], dens='discreta', aids='discretas', mode='gestor', proposals=[];
+
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.from((r||document).querySelectorAll(s))}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
+
+function closeOverlays(){
+  let any=false;
+  $$('.panel.on,.modal-back.on,.pficha.on,.wheel.on').forEach(e=>{e.classList.remove('on');any=true});
+  return any;
+}
+function show(id,push){
+  let target=id, m=null;
+  if(id==='S10b'){target='S10a';m='persona';}
+  else if(id==='S10a'){m=cur==='S9'?'persona':(cur==='S8'?'gestor':mode);}
+  if(push!==false && cur && cur!==target) stack.push(cur);
+  closeOverlays();
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===target));
+  cur=target;
+  if(m) mode=m;
+  if(target==='S10a'){
+    const p=mode==='persona';
+    $('#S10a .pause-bg').style.backgroundImage=getComputedStyle($(p?'#S9 .bg':'#S8 .bg')).backgroundImage;
+    $('#pblock').style.display=p?'block':'none';
+  }
+  if(target==='S8'){mode='gestor';applyDens();}
+  if(target==='S9'){mode='persona';applyAids();restartLine();}
+  if(target==='S0'){clearTimeout(show._t);show._t=setTimeout(()=>{if(cur==='S0')show('S1')},2600);}
+}
+function back(){
+  if(closeOverlays())return;
+  if(cur==='S8'){show('S10a');return;}
+  if(cur==='S9'){show('S10b');return;}
+  if(cur==='S7'){show('S8');return;}
+  if(cur==='S10a'){const prev=stack.pop();show(prev&&prev!=='S10a'?prev:(mode==='persona'?'S9':'S8'),false);return;}
+  const prev=stack.pop(); if(prev) show(prev,false); else if(cur!=='S1') show('S1',false);
+}
+function restartLine(){const l=$('#S9 .p-line');if(!l)return;l.style.animation='none';void l.offsetWidth;l.style.animation='';}
+function applyDens(){const s=$('#S8');s.classList.remove('dens-limpia','dens-discreta','dens-completa');s.classList.add('dens-'+dens);$('#denslab').innerHTML='Densidad: '+dens+' · <span class="key">F2</span>';}
+function applyAids(){const s=$('#S9');s.classList.remove('aid-ninguna','aid-discretas','aid-completas');s.classList.add('aid-'+aids);}
+function openPanel(k){
+  if(k==='suceso'){closeOverlays();$('#mSuceso').classList.add('on');return;}
+  const p=$('#p'+k); if(!p) return; const was=p.classList.contains('on'); closeOverlays(); if(!was) p.classList.add('on');
+}
+function openCodex(e){show('S14');selEntry(e);}
+function selEntry(e){
+  let first=true;$$('#S14 .citem').forEach(c=>{const on=first&&c.dataset.entry===e;if(on)first=false;c.classList.toggle('on',on);});
+  $$('#S14 .entry').forEach(x=>x.classList.toggle('on',x.dataset.e===e));}
+
+/* data-driven clicks */
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-go],[data-back],[data-open],[data-close],[data-codex],[data-sondeo],[data-proponer],[data-choice],[data-tab],[data-entry],[data-variant],[data-pficha],[data-help],[data-open-s8],[data-toast],.speed span,[data-sel] .arr,.pp[data-person],#seedbtn,#maptg,#mapclose,#S0,#S7');
+  if(!t) return;
+  if(t.disabled||t.classList.contains('off')) return;
+  if(t.id==='maptg'){$('#map').classList.toggle('on');return;}
+  if(t.id==='mapclose'){$('#map').classList.remove('on');return;}
+  if(t.dataset.variant){const [s,v]=t.dataset.variant.split('|');$('#map').classList.remove('on');if(s==='S8'){dens=v;show('S8');}else{aids=v;show('S9');}return;}
+  if(t.id==='S0'){show('S1');return;}
+  if(t.id==='S7'){show('S8');return;}
+  if(t.id==='seedbtn'){$('#seed').textContent=String(1+Math.floor(Math.random()*99999));return;}
+  if(t.dataset.toast){toast(t.dataset.toast);}
+  if(t.dataset.help!==undefined){$('#help').classList.add('on');return;}
+  if(t.matches('.speed span')){$$('#speed span').forEach(s=>s.classList.remove('on'));t.classList.add('on');
+    $('#speedlab').textContent=t.dataset.sp==='0'?'parado':(t.dataset.sp==='4'?'hasta el próximo aviso: se para en el suceso':'×'+t.dataset.sp+' · un suceso espera respuesta');return;}
+  if(t.matches('[data-sel] .arr')){const sel=t.parentNode;stepSel(sel.dataset.sel,t.textContent==='►'?1:-1);return;}
+  if(t.dataset.tab){const box=t.closest('.panel,.pficha');$$('.tab',box).forEach(x=>x.classList.toggle('on',x===t));$$('[data-pane]',box).forEach(p=>p.style.display=p.dataset.pane===t.dataset.tab?'block':'none');return;}
+  if(t.dataset.entry){selEntry(t.dataset.entry);return;}
+  if(t.dataset.codex){openCodex(t.dataset.codex);return;}
+  if(t.dataset.sondeo){const s=$('#'+t.dataset.sondeo);const on=!s.classList.contains('on');$$('.sondeo').forEach(x=>x.classList.remove('on'));if(on)s.classList.add('on');return;}
+  if(t.dataset.proponer){const p=t.dataset.proponer;if(proposals.includes(p)){toast('Ya está en la cola');return;}
+    if(proposals.length>=3){toast('Ya llevas 3 propuestas');return;}proposals.push(p);
+    $('#queue').innerHTML='Tus propuestas ('+proposals.length+' de 3): <b>'+proposals.join('</b> · <b>')+'</b>. Se votan al empezar el verano. Normas aprobadas: ninguna.';toast('Propuesta para la asamblea de verano');return;}
+  if(t.dataset.choice){$$('.choice').forEach(c=>c.classList.toggle('sel',c===t));$('#responder').disabled=false;$('#respwhy').style.display='none';return;}
+  if(t.dataset.openS8){show('S8');openPanel(t.dataset.openS8);return;}
+  if(t.dataset.open){openPanel(t.dataset.open);return;}
+  if(t.dataset.close!==undefined){closeOverlays();return;}
+  if(t.dataset.pficha){if(cur!=='S9')show('S9');closeOverlays();$('#pficha').classList.add('on');return;}
+  if(t.dataset.back!==undefined){back();return;}
+  if(t.dataset.go){
+    if(t.dataset.camp) $('#s4mode').textContent='Campaña · Castrolandín, capítulo 1';
+    if(t.dataset.libre) $('#s4mode').textContent='Partida libre';
+    if(t.dataset.me!==undefined) toast(t.dataset.me?('Eres '+t.dataset.me):'Eliges después');
+    show(t.dataset.go);return;}
+});
+$('#responder').addEventListener('click',()=>{const c=$('.choice.sel');if(!c)return;$('#mSuceso').classList.remove('on');
+  toast(c.dataset.choice==='a'?'Llevarás lo de Boutius a la asamblea de verano':c.dataset.choice==='b'?'Se lo pedirás a la casa de Veroblius: mañana dirá':'No dices nada');
+  $$('.aviso.pide').forEach(a=>a.style.display='none');});
+
+/* S4 selectors */
+const SEL={
+  epoca:{i:0,o:[['Hierro: la cultura de los castros · 300 a. C.',1,'Las fechas que se podrán elegir dependen de la pregunta 8.'],['Bronce',0,'Llegará con la fase de épocas'],['Calcolítico',0,'Llegará con la fase de épocas'],['Neolítico',0,'Llegará con la fase de épocas']]},
+  lugar:{i:0,o:[['Castrolandín (Cuntis)',1,'El primer castro con el relieve real del IGN.'],['Otros lugares',0,'Llegarán con el mapa grande']]},
+  dificultad:{i:1,o:[['Más llevadero',1,'Cosechas algo mejores y menos muertes en la infancia y en las crisis; ayudas completas. Cada cambio, anotado en el códice.'],['Realista',1,'Lo más cerca que sabemos de cómo era; lo reconstruido, marcado en el códice.'],['Sin ayudas',1,'El mundo de Realista; sin ayudas, horquillas más anchas y solo los guardados de estación y al salir.'],['A medida',1,'Cada mando por separado, con su valor histórico al lado.']]},
+  ritmo:{i:0,o:[['Se para en las asambleas y en los dilemas',1,'Como el prototipo, hasta que decidas la pregunta 6.'],['El tiempo corre y avisa',1,'Pendiente de la pregunta 6.'],['Por estaciones',1,'Pendiente de la pregunta 6.']]},
+  ayudas:{i:1,o:[['Ninguna',1,'Para la persona, el gestor y el libro de planos a la vez.'],['Discretas',1,'Para la persona, el gestor y el libro de planos a la vez.'],['Completas',1,'Para la persona, el gestor y el libro de planos a la vez.']]}
+};
+function renderSel(k){const s=SEL[k],o=s.o[s.i],el=$('[data-sel="'+k+'"]');const v=$('.val',el);
+  v.innerHTML=o[0]+(k==='dificultad'&&s.i===1?' <span class="dim small">(por defecto)</span>':'')+(o[1]?'':' <span class="why">· '+o[2]+'</span>');v.classList.toggle('off',!o[1]);
+  el.parentNode.querySelector('.help').textContent=o[1]?o[2]:'';}
+function stepSel(k,d){const s=SEL[k];s.i=(s.i+d+s.o.length)%s.o.length;renderSel(k);}
+Object.keys(SEL).forEach(renderSel);
+
+/* S5 houses (seed 42, day 0) */
+const H=[['Reburrus',[['Reburrus',36],['Camalus',10],['Boutius',7]]],['Alluquius',[['Alluquius',30],['Corollea',27],['Vereus',20],['Meiduena',3],['Mantia',0]]],
+ ['Vecius',[['Vecius',34],['Albura',33],['Camala',13],['Adronus',3]]],['Burnus',[['Burnus',48],['Comea',33],['Andergus',12],['Alluquius',8]]],
+ ['Boutius',[['Boutius',30],['Anderca',27],['Medama',7]]],['Deocena',[['Deocena',27],['Reburrus',7]]],['Camalus',[['Camalus',25],['Dovaecia',23],['Condisa',0]]],
+ ['Veroblius',[['Veroblius',22],['Reburra',19]]],['Medamus',[['Medamus',19]]]];
+$('#houses').innerHTML=H.map(([h,m])=>'<div class="house"><h4>CASA DE '+h.toUpperCase()+' ('+m.length+')</h4>'+
+  m.map(([n,a])=>a>=12?'<span class="pp" data-go="S7" data-me="'+n+'">'+n+' '+a+'</span>':'<span class="pp off" title="Solo desde los 12 años">'+n+' '+a+'</span>').join('')+'</div>').join('');
+$('#gentelist').innerHTML=H.map(([h,m])=>'<div style="margin-bottom:6px"><span class="muted small">CASA DE '+h.toUpperCase()+'</span> '+m.map(([n,a])=>'<span class="pp">'+n+'</span>').join('')+'</div>').join('');
+
+/* map of screens */
+$('#mapgrid').innerHTML=ORDER.map(id=>{const el=document.getElementById(id==='S10b'?'S10a':id);const t=NAMES[id]||(el?el.dataset.title:id);
+  return '<div class="sc'+(FULL.includes(id)?' full':'')+'" data-go="'+id+'"><div class="c">'+id+(FULL.includes(id)?' · completa':' · en caja')+'</div><div class="t">'+t+'</div></div>';}).join('')+
+  '<div class="sc full" data-open-s8="suceso"><div class="c">S8 · ventana</div><div class="t">Suceso: Lo que pide Boutius</div></div>'+
+  '<div class="sc full" data-open-s8="J"><div class="c">S8 · panel J</div><div class="t">J · Asamblea</div></div>'+
+  '<div class="sc full" data-open-s8="C"><div class="c">S8 · panel C</div><div class="t">C · Castro</div></div>';
+$('#mapgrid').addEventListener('click',()=>$('#map').classList.remove('on'));
+
+/* keyboard */
+let qHeld=false;
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if($('#help').classList.contains('on')){if(k==='Escape'||k==='F1'){e.preventDefault();$('#help').classList.remove('on');}return;}
+  if($('#map').classList.contains('on')){if(k==='Escape'){$('#map').classList.remove('on');}return;}
+  if(document.activeElement && document.activeElement.tagName==='INPUT'){if(k==='Escape')document.activeElement.blur();return;}
+  if(cur==='S0'){show('S1');return;}
+  if(cur==='S7'){e.preventDefault();show('S8');return;}
+  if(k==='Escape'){e.preventDefault();back();return;}
+  if(k==='F1'){e.preventDefault();$('#help').classList.add('on');return;}
+  const u=k.length===1?k.toUpperCase():k;
+  if(cur==='S8'){
+    if(k==='Tab'){e.preventDefault();show('S9');return;}
+    if(u==='C'||u==='J'||u==='R'||u==='M'){openPanel(u);return;}
+    if(u==='O'){toast('Obras: llegará con la construcción (fase 2)');return;}
+    if(u==='H'){show('S15');return;}
+    if(u==='L'){show('S14');return;}
+    if(k==='F2'){e.preventDefault();dens={limpia:'discreta',discreta:'completa',completa:'limpia'}[dens];applyDens();return;}
+    if(k==='F5'){e.preventDefault();toast('Guardado rápido: «castrolandin»');return;}
+    if(k==='F9'){e.preventDefault();show('S11');return;}
+    if(k===' '||'1234'.includes(k)){e.preventDefault();const i=k===' '?($('#speed .on').dataset.sp==='0'?'1':'0'):k;$('#speed [data-sp="'+i+'"]').click();return;}
+  }
+  if(cur==='S9'){
+    if(k==='Tab'){e.preventDefault();show('S8');return;}
+    if(u==='Q'&&!qHeld){qHeld=true;$('#wheel').classList.add('on');return;}
+    if(u==='I'){const p=$('#pficha');p.classList.toggle('on');return;}
+    if(u==='F'){toast('Sigues con la tarea hasta que pase algo');return;}
+    if(u==='E'){toast('Hablar con Anderca: llegará con las conversaciones (P54)');return;}
+    if(u==='V'){toast('Tercera persona');return;}
+    if(u==='H'){show('S15');return;}
+    if(u==='L'){show('S14');return;}
+    if(k==='F2'){e.preventDefault();aids={ninguna:'discretas',discretas:'completas',completas:'ninguna'}[aids];applyAids();toast('Ayudas: '+aids);return;}
+    if(k==='F5'){e.preventDefault();toast('Guardado rápido: «castrolandin»');return;}
+  }
+  if(cur==='S10a'&&(u==='H')){show('S15');return;}
+  if(cur==='S10a'&&(u==='L')){show('S14');return;}
+});
+addEventListener('keyup',e=>{if((e.key==='q'||e.key==='Q')&&qHeld){qHeld=false;setTimeout(()=>$('#wheel').classList.remove('on'),0);}});
+$('#S9').addEventListener('dblclick',()=>$('#wheel').classList.toggle('on'));
+$('#csearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$$('#S14 .citem').forEach(c=>c.style.display=!q||c.textContent.toLowerCase().includes(q)?'':'none');});
+
+/* start: #S8&d=completa&o=J  (cap=1 hides the helper, for the captures) */
+function fromHash(){
+  const h=location.hash.slice(1).split('&');const id=h[0]||'S0';const prm={};h.slice(1).forEach(x=>{const [a,b]=x.split('=');prm[a]=b||'1'});
+  if(prm.cap) document.body.classList.add('cap-mode');
+  if(prm.d) dens=prm.d; if(prm.a) aids=prm.a;
+  stack=[];
+  if(id==='S10b'){show('S9',false);show('S10b',false);}
+  else show(id,false);
+  if(prm.o) openPanel(prm.o);
+  if(prm.s){$('#'+prm.s).classList.add('on');}
+  if(prm.e) selEntry(prm.e);
+  if(prm.w) $('#wheel').classList.add('on');
+  if(prm.f) $('#pficha').classList.add('on');
+  if(prm.m) $('#map').classList.add('on');
+  if(id==='S14'&&!prm.e) selEntry('gaita');
+}
+fromHash();
+})();
+</script>
+</body>
+</html>
