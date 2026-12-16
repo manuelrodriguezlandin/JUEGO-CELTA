@@ -78,11 +78,9 @@ _16-12, tarde: el director dice que su PC no da la talla; se trabajará en el **
   - **Para el proyecto:** un anacronismo de unos mil años que habría que explicar en el códice como licencia; choca con no llamar «celta» a esta cultura (0024 §2) y con el rigor del juego.
 - **c) Mezcla.** Motivos castreños en todo el juego y entrelazados solo fuera de la partida (la portada o el logotipo), marcados como licencia.
 
-**Posturas:**
-- **Iria:** a. Vetaría b sin licencia aprobada. Pide además no usar las esvásticas curvas castreñas en la interfaz: están documentadas, pero hoy se leerían mal.
-- **Xoán:** a. Los sogueados y las espirales sobre granito y cuero dan una interfaz con carácter propio y no genérica.
-- **Roi:** a. Lo importante para el jugador es que se vea cálido y de su mundo, y a lo consigue.
-- **Breogán:** a. Da el «rollo celta» que pides sin traer arte de otra época.
+**Posturas** (se completan cuando cada departamento la dé en el tablón):
+- **Breogán:** a. Da el «rollo celta» que pide el director sin traer arte de otra época. Además, el estudio propone no usar en la interfaz las esvásticas curvas castreñas: están documentadas, pero hoy se leerían mal.
+- **Iria, Xoán y Roi:** pendientes.
 
 ### 5. Arco en la caza indígena del Hierro
 
