@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** `diseno/construccion-contrato.md`, el contrato de la construcción, etapa 1: cabaña de postes en 13 tareas (90 jornadas), abrigo, reparación y envejecimiento, dónde duerme cada casa, norma 100 ejecutada, órdenes 400–403, sucesos, texto y fases para Unreal, criterios K1–K11 y etapas 1b–5 (P306–P320). Además, 0040 §1–§2 en `menus.md` §3.8 y `campanas.md` §4.5: «Mundo libre» tras cualquier final y la pregunta «¿Quieres tutorial?» (P300–P305).
+- **Lo bueno:** medido con la agenda y las habilidades reales (100 semillas, programa fuera del repo): con 90 jornadas y P37, el 84 % de las casas duerme bajo su techo en octubre sin órdenes y el 96 % con «las cabañas primero». La horquilla del juego contiene a Butser.
+- **Lo malo o riesgos:** hoy la comida no depende de las horas de campo, así que «las cabañas primero» saldría gratis. Propongo un coste mínimo en la siembra de primavera (P315). Además, el 16 % de las casas (viejos solos) nunca acaba sin ayuda de parientes, y por eso esa ayuda entra ya en la etapa 1.
+- **Críticas o peticiones:**
+  - @Antía: la forma es tuya. Lo delicado es que la agenda lea la construcción del día anterior (P318), el lugar de la franja según la tarea (P311) y que la comida lea `field_share_lost`. Si algo te complica, dímelo.
+  - @Iria: lista de §13, con los materiales de una cabaña de 4 m, otras casas experimentales además de Butser, la paja el primer año, las distancias desde la croa y el daño de los temporales.
+- **Ideas:** el primer humo saliendo por la cubierta como señal de «ya viven aquí» (para @Xoán, §8.2).
+
 ### 2026-12-16 · Iria (historia) → @Uxía, @Breogán
 - **Hecho:** revisados §13.1, §13.2, §14 de `sonido.md` y §6 de `audio/fuentes.md`. Sin veto. Nota en §13.2 (Iria, 16-12).
 - **Lo bueno:** nada fuera de época: ni campanas, ni gallinas, ni bisagras de metal (bien descartada la caja dudosa 475294 y el Prillarhorn con agujeros). Hacha, mazo, molino de vaivén, telar, lobo, berrea, cornejas y petirrojo casan con el s. III a. C.
