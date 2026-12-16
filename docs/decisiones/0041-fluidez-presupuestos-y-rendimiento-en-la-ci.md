@@ -33,11 +33,11 @@ Tras 0040 el director quiere centrarse en gráficos, ambientación, mecánicas y
 
    | Prueba | Qué | Medido (nube) | Tope |
    |---|---|---|---|
-   | `rendimiento_castro_15000` | 15 000 fundadores, 100 años, solo demografía | 1,4–1,7 s (CI: 1,7 Linux, 1,9 Windows) | **8 s** (antes 20) |
-   | `rendimiento_sistemas_6000` | 6 000 fundadores con agenda, comida y habilidades, 1 año | 4,2–4,4 s (antes 51,6 s) | **15 s** |
-   | `rendimiento_texto` | un año de `galsim_texto` con sus órdenes y partes | 0,03 s | **1 s** |
+   | `rendimiento_castro_15000` | 15 000 fundadores, 100 años, solo demografía | 1,4–1,7 s (CI: 1,7 Linux, 1,9–2,3 Windows) | **8 s** (antes 20) |
+   | `rendimiento_sistemas_6000` | 6 000 fundadores con agenda, comida y habilidades, 1 año | 4,2–4,4 s (antes 51,6 s); CI: 3,8 s Linux, 6,7 s Windows | **20 s** |
+   | `rendimiento_texto` | un año de `galsim_texto` con sus órdenes y partes | 0,03 s (CI: 0,03 Linux, 0,05 Windows) | **1 s** |
 
-   El tope del castro de 15 000 baja a 8 s porque con 20 s solo cazaba la vuelta del coste al cuadrado entero (42 s); 8 s deja más de 4 veces de margen sobre la CI.
+   El tope del castro de 15 000 baja a 8 s porque con 20 s solo cazaba la vuelta del coste al cuadrado entero (42 s); 8 s deja más de 3 veces de margen sobre la CI. El de 6 000 con sistemas queda en 20 s porque Windows tarda casi el doble que Linux (6,7 s); sigue cazando la vuelta de lo cuadrático (51,6 s).
 
 ## Medidas (release, GCC, contenedor de la nube de 4 núcleos compartido; lo mejor de 3)
 

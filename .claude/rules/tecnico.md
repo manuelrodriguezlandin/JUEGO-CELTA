@@ -23,7 +23,7 @@ python3 tools/informe_ganado.py --comprobar                                     
 ./build/release/sim/galsim_food_criteria --semillas 200 --pares 500 --comprobar  # criterios de la comida C1–C9 (ADR 0031); --solo C1,C7 --tipo malo --detalle 7
 ./build/debug/sim/galsim_texto --pruebas                                         # vista de pruebas: sondeo exacto con cifras (ADR 0030)
 ./build/release/sim/galsim_skill_criteria --semillas 20 --anios 50 --comprobar   # métricas M1–M10 de las habilidades (ADR 0037); --practica, --coste
-cmake --preset release && cmake --build --preset release && ctest --preset release -L lento  # pruebas de rendimiento: castro de 15 000 (8 s), 6 000 con sistemas (15 s), año de texto (1 s) (ADR 0029, 0041)
+cmake --preset release && cmake --build --preset release && ctest --preset release -L lento  # pruebas de rendimiento: castro de 15 000 (8 s), 6 000 con sistemas (20 s), año de texto (1 s) (ADR 0029, 0041)
 ./build/release/sim/galsim_bench --fundacion --perfil                           # tiempo de cada sistema por día y persona-día (ADR 0041); --castro N --sistemas, --texto (dia/semana/seguir)
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
