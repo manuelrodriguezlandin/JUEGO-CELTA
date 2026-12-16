@@ -432,3 +432,35 @@ TEST_CASE("guardar and cargar inside the game, through a file") {
     CHECK(loaded.str().find("Hoy en Castrolandín:\n") != std::string::npos);  // full report after loading
     std::filesystem::remove_all(dir);
 }
+
+TEST_CASE("Skills in the text game: oficios and a sheet of 12 lines at most (P140, M10)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream ignored;
+    REQUIRE(game->execute("dia 30", ignored));
+    std::ostringstream all;
+    REQUIRE(game->execute("oficios", all));
+    const std::string table = all.str();
+    CHECK(table.find("LOS OFICIOS DE Castrolandín") != std::string::npos);
+    CHECK(table.find("Caza") != std::string::npos);
+    CHECK(table.find("Curar") != std::string::npos);
+    const std::uint64_t before = game->world().state_hash();
+    int sheets = 0;
+    for (const PersonId id : game->world().people().living()) {
+        if (game->world().people().all()[id - 1].home == kNoSettlement) continue;
+        std::ostringstream sheet;
+        REQUIRE(game->execute("oficios " + std::to_string(id), sheet));
+        const std::string text = sheet.str();
+        const auto lines = std::count(text.begin(), text.end(), '\n');
+        CHECK(lines <= 12);
+        CHECK(text.find(std::to_string(id)) != std::string::npos);
+        ++sheets;
+    }
+    CHECK(sheets > 0);
+    std::ostringstream nobody;
+    REQUIRE(game->execute("oficios Nadie", nobody));
+    CHECK(nobody.str().find("No encuentro") != std::string::npos);
+    // Looking changes nothing.
+    CHECK(game->world().state_hash() == before);
+}

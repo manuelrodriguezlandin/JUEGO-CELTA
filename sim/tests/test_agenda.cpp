@@ -344,6 +344,7 @@ TEST_CASE("The agenda only adds its own state: the rest of the simulation is unc
     FoundingOptions off;
     off.agenda = false;
     off.food = false;  // the food (ADR 0031) changes lives: off, as before it existed
+    off.skills = false;  // the skills (ADR 0037) change who does what: off, as before they existed
     FoundingSetup setup = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE_MESSAGE(setup, setup.error);
     CHECK_FALSE(setup.agenda->has_state());
