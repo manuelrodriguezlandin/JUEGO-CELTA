@@ -70,6 +70,13 @@ constexpr KindInfo kCatalog[] = {
      "p0 número del dilema, p1 opción (1-4), p2 jornadas que se piden (opción 4)"},
     {order_kind::kDilemmaDefaulter, "dilema-casa", "Dilema 3 · La casa que no cumple", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-4), p2 jornadas o días"},
+    {order_kind::kSuggestWork, "sugerir-obra", "Sugerir una obra a una casa", "cuando quieras",
+     "sujeto: una persona de la casa; p0 obra (1 cabaña, 2 abrigo, 3 reparar la cubierta), p1 sitio, p2 diámetro en dm, p3 cubierta"},
+    {order_kind::kWorkPriority, "prioridad", "Prioridad de una obra", "cuando quieras",
+     "sujeto: la obra; p0 1 urgente, 2 normal, 3 con calma"},
+    {order_kind::kWorkForeman, "dirige", "Quién dirige una obra", "cuando quieras", "sujeto: la obra; p0 la persona"},
+    {order_kind::kWorkPause, "pausa-obra", "Pausar, seguir o dejar una obra", "cuando quieras",
+     "sujeto: la obra; p0 0 pausar, 1 seguir, 2 dejar"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -79,6 +86,26 @@ const KindInfo* find_kind(std::uint32_t kind) {
         if (info.kind == kind) return &info;
     }
     return nullptr;
+}
+
+// `text` padded with spaces to `width` characters (UTF-8 aware: accents count once).
+std::string padded(const std::string& text, std::size_t width) {
+    std::size_t chars = 0;
+    for (const char c : text) chars += (static_cast<unsigned char>(c) & 0xC0U) != 0x80U ? 1U : 0U;
+    return chars >= width ? text + " " : text + std::string(width - chars, ' ');
+}
+
+const char* decline_phrase(std::int64_t reason) {
+    switch (reason) {
+        case event_kind::work_decline::kHasHouse: return "Ya tenemos casa";
+        case event_kind::work_decline::kBusy: return "Ya estamos con la nuestra";
+        case event_kind::work_decline::kRoofHolds: return "Nuestra cubierta aguanta";
+        case event_kind::work_decline::kNoHurry: return "No vemos la prisa";
+        case event_kind::work_decline::kNotSkilled: return "No sabe lo bastante";
+        case event_kind::work_decline::kNoPause: return "Sin techo y con el invierno encima, no paramos";
+        case event_kind::work_decline::kHasRoof: return "Ya dormimos bajo techo";
+        default: return "No";
+    }
 }
 
 std::string lower_ascii(std::string_view text) {
@@ -401,6 +428,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.assembly = systems.assembly;
     setup.food = systems.food;
     setup.skills = systems.skills;
+    setup.construction = systems.construction;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -515,6 +543,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       assembly_(setup.assembly),
       food_(setup.food),
       skills_(setup.skills),
+      construction_(setup.construction),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -708,6 +737,46 @@ void TextGame::report(std::ostream& out) {
                 if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
                 break;
             }
+            case event_kind::kWorkOpened:
+                if (e.object != 0) lines.push_back(when + "la casa de " + plain_name(e.object) + " empieza " + work_label(e.subject) + ".");
+                break;
+            case event_kind::kHousing: {
+                const std::string house = "la casa de " + plain_name(e.subject);
+                switch (e.value) {
+                    case build_code::kOldCastro: lines.push_back(when + house + " duerme en " + settlement_name(mother_) + "."); break;
+                    case build_code::kInShelter: lines.push_back(when + house + " duerme en un abrigo."); break;
+                    case build_code::kWithKin: {
+                        const ConstructionSystem::Work* w = construction_ != nullptr ? construction_->find(e.object) : nullptr;
+                        lines.push_back(when + house + " duerme con " +
+                                        (w != nullptr && w->owner != kNobody ? "la de " + plain_name(w->owner) : std::string("parientes")) +
+                                        ".");
+                        break;
+                    }
+                    case build_code::kOwnHabitable: lines.push_back(when + house + " ya duerme bajo su techo."); break;
+                    default: break;  // own and finished: told by the last task
+                }
+                break;
+            }
+            case event_kind::kWorkDamage:
+                lines.push_back(when + "un temporal se lleva parte de la cubierta de " + work_label(e.subject) + ".");
+                break;
+            case event_kind::kWorkCondition: {
+                const std::string work = work_label(e.subject);
+                if (e.value == build_code::kLeaking) lines.push_back(when + "la cubierta de " + work + " gotea.");
+                if (e.value == build_code::kRoofless) lines.push_back(when + work + " se queda sin cubierta.");
+                if (e.value == build_code::kTwisted) lines.push_back(when + "los postes de " + work + " se tuercen.");
+                break;
+            }
+            case event_kind::kWorkClosed:
+                if (e.value == event_kind::work_close::kRuined) lines.push_back(when + work_label(e.subject) + " se viene abajo.");
+                if (e.value == event_kind::work_close::kLeft) lines.push_back(when + "se deja " + work_label(e.subject) + ".");
+                if (e.value == event_kind::work_close::kFinished) lines.push_back(when + "queda arreglada la cubierta: " + work_label(e.subject) + ".");
+                break;
+            case event_kind::kWorkDeclined:
+                lines.push_back(when + "orden " + std::to_string(e.subject) + ": " +
+                                (e.object != 0 ? "en la casa de " + plain_name(e.object) + " dicen" : std::string("dicen")) +
+                                " «" + decline_phrase(e.value) + "».");
+                break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
@@ -718,6 +787,10 @@ void TextGame::report(std::ostream& out) {
                     (event_kind::order_reason_of(e.value) == order_reason::kPostponed ||
                      event_kind::order_reason_of(e.value) == order_reason::kDeclined)) {
                     break;  // in the assembly block
+                }
+                if (order_kind::is_build(event_kind::order_kind_of(e.value)) &&
+                    event_kind::order_reason_of(e.value) == order_reason::kDeclined) {
+                    break;  // the house's own words (kWorkDeclined)
                 }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(event_kind::order_kind_of(e.value)) + "»): rechazada; " +
@@ -856,15 +929,20 @@ std::int64_t TextGame::next_stop() const {
 void TextGame::show_houses(std::ostream& out) const {
     const std::int64_t tomorrow = world_.days_elapsed() + 1;
     const std::vector<AssemblyHouse> houses = assembly_->houses(world_, tomorrow);
-    out << "LAS CASAS (votan mañana)   gente (brazos)   peso   te escuchan\n";
+    const bool built = construction_ != nullptr && construction_->enabled_for(castro_);
+    out << "LAS CASAS (votan mañana)   gente (brazos)   peso   te escuchan" << (built ? "      dónde duerme · cómo está su casa" : "")
+        << "\n";
     for (const AssemblyHouse& h : houses) {
         const Person& head = world_.people().all()[h.head - 1];
         std::string who = name_of(h.head) + ", " + std::to_string(People::age_years(head, tomorrow));
         if (who.size() < 26) who.resize(26, ' ');
         out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13U : 12U, ' ')
-            << decimal(h.weight) << "    " << assembly_->data().trust_word(h.trust) << "\n";
+            << decimal(h.weight) << "    " << padded(assembly_->data().trust_word(h.trust), 16);
+        if (built) out << sleeps_text(h.house) << " · " << house_state_text(h.house);
+        out << "\n";
     }
-    out << "  (La cabaña y el ánimo de cada casa llegarán con sus sistemas; la comida, en el parte.)\n";
+    out << (built ? "  (El ánimo de cada casa llegará con su sistema; la comida, en el parte.)\n"
+                  : "  (La cabaña y el ánimo de cada casa llegarán con sus sistemas; la comida, en el parte.)\n");
 }
 
 bool TextGame::applied(std::uint32_t kind) const {
@@ -1243,13 +1321,6 @@ std::string level_words(std::int32_t level, Sex sex) {
     return woman ? "maestra" : "maestro";
 }
 
-// `text` padded with spaces to `width` characters (UTF-8 aware: accents count once).
-std::string padded(const std::string& text, std::size_t width) {
-    std::size_t chars = 0;
-    for (const char c : text) chars += (static_cast<unsigned char>(c) & 0xC0U) != 0x80U ? 1U : 0U;
-    return chars >= width ? text + " " : text + std::string(width - chars, ' ');
-}
-
 constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"las manos", "el trabajo de fuerza y oficio",
                                                                 "el monte", "la gente"};
 
@@ -1495,6 +1566,336 @@ void TextGame::show_people(std::ostream& out) const {
     }
 }
 
+// ------------------------------------------------------------------ construction (ADR 0043, P320)
+
+namespace {
+
+const char* grade_word(std::size_t grade) {
+    static const char* const kWords[] = {"tosca", "corriente", "buena", "fina", "de las que se recuerdan"};
+    return kWords[std::min<std::size_t>(grade, 4)];
+}
+
+std::string metres(std::int32_t dm) {
+    std::string text = std::to_string(dm / 10);
+    if (dm % 10 != 0) text += "," + std::to_string(dm % 10);
+    return text + " m";
+}
+
+std::string bar(std::int32_t per_mille) {
+    const std::int32_t filled = std::clamp(per_mille / 100, 0, 10);
+    std::string text;
+    for (std::int32_t i = 0; i < 10; ++i) text += i < filled ? "#" : ".";
+    return text + " " + std::to_string(per_mille / 10) + " %";
+}
+
+std::string lower_first(std::string text) {
+    if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
+    return text;
+}
+
+// Metres (integer or with a decimal comma or point) to decimetres.
+std::optional<std::int32_t> to_dm(std::string_view text) {
+    std::string digits(text);
+    std::replace(digits.begin(), digits.end(), ',', '.');
+    const std::size_t dot = digits.find('.');
+    const std::optional<std::int64_t> whole = to_int(std::string_view(digits).substr(0, dot));
+    if (!whole || *whole < -10000 || *whole > 10000) return std::nullopt;
+    std::int64_t tenths = 0;
+    if (dot != std::string::npos) {
+        const std::string_view frac = std::string_view(digits).substr(dot + 1);
+        if (frac.size() != 1 || frac[0] < '0' || frac[0] > '9') return std::nullopt;
+        tenths = frac[0] - '0';
+    }
+    return static_cast<std::int32_t>(*whole * 10 + (*whole < 0 || digits[0] == '-' ? -tenths : tenths));
+}
+
+}  // namespace
+
+std::string TextGame::work_label(WorkId id) const {
+    const ConstructionSystem::Work* w = construction_ != nullptr ? construction_->find(id) : nullptr;
+    if (w == nullptr) return "la obra " + std::to_string(id);
+    const BuildWorkDef& def = construction_->data().works[w->type];
+    const std::string what = def.cls == build_code::kShelter  ? "el abrigo"
+                             : def.cls == build_code::kRepair ? "el arreglo de la cubierta"
+                                                              : "la cabaña";
+    return what + (w->owner != kNobody ? " de " + plain_name(w->owner) : std::string()) + " (obra " + std::to_string(id) + ")";
+}
+
+std::string TextGame::sleeps_text(PersonId member) const {
+    const ConstructionSystem::PersonState* s = construction_ != nullptr ? construction_->person(member) : nullptr;
+    if (s == nullptr) return "-";
+    switch (s->housing) {
+        case build_code::kOldCastro: return "en " + settlement_name(mother_);
+        case build_code::kInShelter: return "en un abrigo";
+        case build_code::kWithKin: {
+            const ConstructionSystem::Work* w = construction_->find(s->sleeps_in);
+            return w != nullptr && w->owner != kNobody ? "con la casa de " + plain_name(w->owner) : "con parientes";
+        }
+        case build_code::kOwnHabitable:
+        case build_code::kOwnFinished: return "bajo su techo";
+        default: return "-";
+    }
+}
+
+std::string TextGame::house_state_text(PersonId member) const {
+    const ConstructionSystem::PersonState* s = construction_ != nullptr ? construction_->person(member) : nullptr;
+    if (s == nullptr) return "-";
+    const ConstructionData& data = construction_->data();
+    const auto next_task = [&](const ConstructionSystem::Work& w) -> std::string {
+        const BuildWorkDef& def = data.works[w.type];
+        for (std::size_t i = 0; i < w.tasks.size(); ++i) {
+            if (w.tasks[i].done < w.tasks[i].required) return lower_first(data.tasks[def.tasks[i]].name);
+        }
+        return std::string();
+    };
+    if (s->housing >= build_code::kOwnHabitable) {
+        const ConstructionSystem::Work* w = construction_->find(s->sleeps_in);
+        if (w == nullptr) return "-";
+        std::string text;
+        switch (w->condition) {
+            case build_code::kLeaking: text = "la cubierta gotea"; break;
+            case build_code::kRoofless: text = "sin cubierta"; break;
+            case build_code::kTwisted: text = "los postes se tuercen"; break;
+            default: text = w->roof < data.params.roof_repair ? "la cubierta pide arreglo" : "la cubierta aguanta"; break;
+        }
+        if (w->status == build_code::kHabitable) {
+            const std::string missing = next_task(*w);
+            if (!missing.empty()) text += "; le falta " + missing;
+        }
+        return text;
+    }
+    const PersonId house = agenda_ != nullptr ? agenda_->household_of(member) : member;
+    for (const ConstructionSystem::Work& w : construction_->works()) {
+        if (w.status != build_code::kBuilding || data.works[w.type].cls != build_code::kHouse || w.owner == kNobody) continue;
+        if ((agenda_ != nullptr ? agenda_->household_of(w.owner) : w.owner) != house) continue;
+        return "cabaña a medias (" + std::to_string(construction_->habitable_progress(w) / 10) + " % para entrar)" +
+               (w.paused ? ", parada" : "");
+    }
+    return "sin cabaña";
+}
+
+void TextGame::show_works(std::ostream& out) const {
+    if (construction_ == nullptr || !construction_->enabled_for(castro_)) {
+        out << "En esta partida no hay obras.\n";
+        return;
+    }
+    const ConstructionData& data = construction_->data();
+    out << "OBRAS · " << settlement_name(castro_) << " · " << format_date_es(world_.date()) << ", día " << day() << "\n"
+        << " n.º  Obra                             Casa            Dirige             Va por                               Avance           Duerme\n";
+    std::size_t shown = 0;
+    for (const ConstructionSystem::Work& w : construction_->works()) {
+        if (w.settlement != castro_ || w.status == build_code::kClosed) continue;
+        const BuildWorkDef& def = data.works[w.type];
+        if (def.cls == build_code::kHouse && w.status == build_code::kFinished) continue;  // a house, not a work
+        ++shown;
+        std::string name = def.name;
+        if (def.cls == build_code::kHouse) name += ", " + metres(w.diameter_dm);
+        std::string what;
+        for (std::size_t i = 0; i < w.tasks.size() && what.empty(); ++i) {
+            if (w.tasks[i].done < w.tasks[i].required) what = lower_first(data.tasks[def.tasks[i]].name);
+        }
+        if (w.paused) what = "parada";
+        const bool standing = def.cls == build_code::kShelter && w.status != build_code::kBuilding;
+        if (standing) what = "en pie";
+        const PersonId foreman = construction_->foreman_of(world_, w);
+        std::string boss = "-";
+        if (foreman != kNobody) {
+            boss = plain_name(foreman);
+            if (skills_ != nullptr) boss += " (" + std::to_string(skills_->level(foreman, data.building_skill)) + ")";
+        }
+        out << " " << padded(std::to_string(w.id), 4) << " " << padded(name, 32) << " "
+            << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 18) << " "
+            << padded(what.empty() ? "acabando" : what, 36) << " " << padded(bar(construction_->progress(w)), 16) << " "
+            << (def.cls == build_code::kHouse && w.owner != kNobody ? sleeps_text(w.owner) : "-")
+            << (standing ? ""
+                : w.priority == build_code::kUrgent ? "  [urgente]"
+                : w.priority == build_code::kCalm   ? "  [con calma]"
+                                                    : "")
+            << "\n";
+    }
+    if (shown == 0) out << "  Ninguna obra abierta.\n";
+    // Who works today, and where.
+    std::vector<PersonId> people;
+    std::map<std::string, std::size_t> places;
+    if (construction_->worked_day() == world_.days_elapsed()) {
+        for (const ConstructionSystem::Assignment& a : construction_->today()) {
+            if (std::find(people.begin(), people.end(), a.person) == people.end()) people.push_back(a.person);
+            if (agenda_ != nullptr && a.place < agenda_->data().places.size()) ++places[agenda_->data().places[a.place].name];
+        }
+    }
+    out << "  Hoy en obra: " << people.size() << (people.size() == 1 ? " persona" : " personas");
+    for (const auto& [place, n] : places) out << " · " << lower_first(place) << " " << n;
+    out << ".\n";
+}
+
+void TextGame::show_work(std::string_view number, std::ostream& out) const {
+    const std::optional<std::int64_t> n = to_int(number);
+    const ConstructionSystem::Work* w =
+        construction_ != nullptr && n && *n > 0 && *n <= 0xFFFFFFFFLL ? construction_->find(static_cast<WorkId>(*n)) : nullptr;
+    if (w == nullptr) {
+        out << "No hay ninguna obra con ese número. Escribe «obras».\n";
+        return;
+    }
+    const ConstructionData& data = construction_->data();
+    const BuildWorkDef& def = data.works[w->type];
+    out << def.name << " · obra " << w->id << (w->owner != kNobody ? " · casa de " + name_of(w->owner) : std::string())
+        << " · empezada el " << format_date_es(date_from_days(world_.config().start_year, w->opened)) << "\n";
+    if (def.cls == build_code::kHouse || def.cls == build_code::kShelter) {
+        out << "  " << metres(w->diameter_dm) << " de diámetro";
+        if (w->cover < data.materials.size()) out << ", cubierta de " << lower_first(data.materials[w->cover].name);
+        out << ".\n";
+    }
+    const char* status = w->status == build_code::kBuilding  ? "en obra"
+                         : w->status == build_code::kHabitable ? "ya se vive en ella; quedan tareas"
+                         : w->status == build_code::kFinished  ? "acabada"
+                                                               : "cerrada";
+    out << "  Estado: " << status << (w->paused ? " (parada)" : "") << ". Avance " << construction_->progress(*w) / 10
+        << " %; para entrar a vivir, " << construction_->habitable_progress(*w) / 10 << " %. Horas de trabajo: "
+        << w->real_hours.round_int() << ".\n";
+    const bool today = construction_->worked_day() == world_.days_elapsed();
+    for (std::size_t i = 0; i < w->tasks.size(); ++i) {
+        const ConstructionSystem::TaskState& t = w->tasks[i];
+        const bool done = t.done >= t.required;
+        out << "  " << (done ? "[x] " : "[ ] ") << padded(data.tasks[def.tasks[i]].name, 34);
+        if (!done && t.required > Fixed::zero()) {
+            out << " " << (t.done * Fixed::from_int(100) / t.required).floor_int() << " %";
+        }
+        if (t.hours > Fixed::zero()) out << " · " << grade_word(data.grade_of(construction_->task_quality(*w, i)));
+        std::vector<std::string> who;
+        if (today) {
+            for (const ConstructionSystem::Assignment& a : construction_->today()) {
+                if (a.work == w->id && a.task == i) {
+                    const std::string name = plain_name(a.person);
+                    if (std::find(who.begin(), who.end(), name) == who.end()) who.push_back(name);
+                }
+            }
+        }
+        if (!who.empty()) {
+            out << " · hoy:";
+            for (std::size_t k = 0; k < who.size(); ++k) out << (k == 0 ? " " : ", ") << who[k];
+        }
+        out << "\n";
+    }
+    if (w->status == build_code::kHabitable || w->status == build_code::kFinished) {
+        out << "  Cubierta: " << (w->roof * Fixed::from_int(100)).floor_int() << " % ("
+            << grade_word(data.grade_of(w->roof_quality)) << "); postes: " << (w->posts * Fixed::from_int(100)).floor_int()
+            << " % (" << grade_word(data.grade_of(w->posts_quality)) << ").";
+        if (w->owner != kNobody) out << " " << house_state_text(w->owner) << ".";
+        out << "\n";
+    }
+}
+
+void TextGame::send_build(OrderRequest request, std::ostream& out) {
+    request.day = world_.days_elapsed() + 1;
+    const OrderId id = world_.submit_order(request);
+    if (id == kNoOrder) {
+        out << "La cola no admite esa orden.\n";
+        return;
+    }
+    record_order(request);
+    out << "Orden " << id << " enviada: «" << order_kind_name(request.kind) << "»; se resuelve mañana, antes del trabajo.\n";
+    (void)write_record(out);
+}
+
+void TextGame::build_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
+    if (construction_ == nullptr || !construction_->enabled_for(castro_)) {
+        out << "En esta partida no hay obras.\n";
+        return;
+    }
+    const ConstructionData& data = construction_->data();
+    OrderRequest request;
+    if (command == "sugerir-obra") {
+        if (words.size() < 2) {
+            out << "Di la casa (una persona, por nombre o número) y la obra: cabana, abrigo o reparar.\n";
+            return;
+        }
+        const std::vector<PersonId> who = find_people(words[0]);
+        if (who.size() != 1) {
+            out << (who.empty() ? "No encuentro a «" : "Hay varias personas llamadas «") << words[0]
+                << "»; usa su número (lo ves en «gente»).\n";
+            return;
+        }
+        const std::string kind = lower_ascii(words[1]);
+        const std::uint8_t cls = kind == "cabana" ? build_code::kHouse
+                                 : kind == "abrigo" ? build_code::kShelter
+                                 : kind == "reparar" ? build_code::kRepair
+                                                     : 0xFF;
+        const BuildWorkDef* def = cls == 0xFF ? nullptr : data.first_of_class(cls);
+        if (def == nullptr) {
+            out << "La obra puede ser cabana, abrigo o reparar.\n";
+            return;
+        }
+        request.kind = order_kind::kSuggestWork;
+        request.target = who[0];
+        request.params[0] = data.work_index(def) + 1;
+        std::vector<std::int32_t> numbers;
+        for (std::size_t i = 2; i < words.size(); ++i) {
+            const std::string w = lower_ascii(words[i]);
+            bool material = false;
+            for (std::size_t m = 0; m < data.materials.size(); ++m) {
+                if (data.materials[m].id.substr(0, w.size()) == w && !w.empty()) {
+                    request.params[3] = static_cast<std::int64_t>(m) + 1;
+                    material = true;
+                    break;
+                }
+            }
+            if (material) continue;
+            const std::optional<std::int32_t> dm = to_dm(words[i]);
+            if (!dm) {
+                out << "«" << words[i] << "» no es ni un número ni una cubierta (paja, brezo, retama, junco).\n";
+                return;
+            }
+            numbers.push_back(*dm);
+        }
+        if (numbers.size() > 3) {
+            out << "Como mucho: x y (en metros desde el centro de la croa) y el diámetro.\n";
+            return;
+        }
+        const auto pack = [](std::int32_t low, std::int32_t high) {
+            return static_cast<std::int64_t>((static_cast<std::uint64_t>(static_cast<std::uint32_t>(high)) << 32) |
+                                             static_cast<std::uint32_t>(low));
+        };
+        if (numbers.size() >= 2) request.params[1] = pack(numbers[0], numbers[1]);
+        if (numbers.size() == 1 || numbers.size() == 3) request.params[2] = pack(numbers.back(), 0);
+        send_build(request, out);
+        return;
+    }
+    if (words.empty()) {
+        out << "Di el número de la obra (lo ves en «obras»).\n";
+        return;
+    }
+    const std::optional<std::int64_t> work = to_int(words[0]);
+    if (!work || *work < 1 || *work > 0xFFFFFFFFLL) {
+        out << "«" << words[0] << "» no es un número de obra.\n";
+        return;
+    }
+    request.target = static_cast<std::uint32_t>(*work);
+    if (command == "prioridad") {
+        const std::string level = words.size() > 1 ? lower_ascii(words[1]) : std::string();
+        request.kind = order_kind::kWorkPriority;
+        request.params[0] = level == "urgente" ? build_code::kUrgent
+                            : level == "normal" ? build_code::kNormal
+                            : level == "calma"  ? build_code::kCalm
+                                                : 0;
+        if (request.params[0] == 0) {
+            out << "La prioridad es urgente, normal o calma.\n";
+            return;
+        }
+    } else if (command == "dirige") {
+        const std::vector<PersonId> who = words.size() > 1 ? find_people(words[1]) : std::vector<PersonId>{};
+        if (who.size() != 1) {
+            out << "Di quién dirige (nombre o número; si hay dos con el mismo nombre, el número).\n";
+            return;
+        }
+        request.kind = order_kind::kWorkForeman;
+        request.params[0] = who[0];
+    } else {
+        request.kind = order_kind::kWorkPause;
+        request.params[0] = command == "pausar" ? 0 : command == "seguir-obra" ? 1 : 2;
+    }
+    send_build(request, out);
+}
+
 void TextGame::show_catalog(std::ostream& out) const {
     out << "Órdenes en cifras (contrato de diseño §4.1), para pruebas: para jugar, usa «proponer» y «sondear».\n"
            "Se escriben «orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]»; p3 es siempre «insistir» (0 o 1) y\n"
@@ -1651,7 +2052,13 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
-               "  gente          quién vive en cada castro, casa por casa\n"
+               "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
+               "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
+               "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
+               "  sugerir-obra <casa> cabana|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
+               "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
+               "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
+               "  pausar <n.º>   ·   seguir-obra <n.º>   ·   dejar <n.º> (solo si no ha pasado del replanteo, o un abrigo)\n"
                "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
@@ -1726,6 +2133,23 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "gente") {
         show_people(out);
+        return true;
+    }
+    if (command == "obras") {
+        show_works(out);
+        return true;
+    }
+    if (command == "obra") {
+        if (rest.empty()) {
+            show_works(out);
+        } else {
+            show_work(rest[0], out);
+        }
+        return true;
+    }
+    if (command == "sugerir-obra" || command == "prioridad" || command == "dirige" || command == "pausar" ||
+        command == "seguir-obra" || command == "dejar") {
+        build_order(command, rest, out);
         return true;
     }
     if (command == "ordenes") {

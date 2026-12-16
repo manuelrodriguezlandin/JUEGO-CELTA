@@ -103,7 +103,8 @@ std::int64_t spring_area(const FoodSystem& food, const World& world, SettlementI
 
 // Counters of absurd cases (K5).
 struct Absurd {
-    std::int64_t two_huts = 0;   // house-days with two huts being built
+    std::int64_t opened_second = 0;  // a house opened a hut while it had one being built
+    std::int64_t two_huts = 0;       // house-days with two huts being built after two houses became one
     std::int64_t minors = 0;     // under-age people assigned
     std::int64_t ghost = 0;      // work-days that advanced without anybody
     std::int64_t build_slots = 0;
@@ -132,7 +133,18 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
     }
     std::sort(open.begin(), open.end());
     for (std::size_t i = 1; i < open.size(); ++i) {
-        if (open[i].first == open[i - 1].first && open[i].first != kNobody) ++out.two_huts;
+        if (open[i].first != open[i - 1].first || open[i].first == kNobody) continue;
+        // A second hut opened by a house that had one is absurd; two huts in
+        // a house because two houses became one (a union, an orphan taken in)
+        // are counted apart.
+        const auto* first = c.find(open[i - 1].second);
+        const auto* second = c.find(open[i].second);
+        const std::int64_t newest = std::max(first->opened, second->opened);
+        if (first->opened != second->opened && newest >= world.days_elapsed() - 1) {
+            ++out.opened_second;
+        } else if (newest < world.days_elapsed() - 1) {
+            ++out.two_huts;
+        }
     }
 }
 
@@ -278,9 +290,7 @@ struct LongRun {
     std::int64_t without_long = 0;  // houses without their own dwelling for more than a year
     Fixed hard;
     Fixed hard_able;
-    std::int64_t minors = 0;
-    std::int64_t build_slots = 0;
-    std::int64_t lost_slots = 0;
+    Absurd absurd;
 };
 
 LongRun play_long(std::uint64_t seed, const std::string& data_dir, int years) {
@@ -292,10 +302,12 @@ LongRun play_long(std::uint64_t seed, const std::string& data_dir, int years) {
     const AgendaSystem& agenda = *setup.agenda;
     const SettlementId castro = setup.founded;
     std::vector<std::int64_t> last_own;  // per person: last day with their own dwelling (or first seen)
+    std::vector<std::int64_t> done_before;
     const std::int64_t end = setup.start_day + std::int64_t{years} * kDaysPerYear;
     while (world.days_elapsed() < end) {
         world.step_days(1);
         const std::int64_t today = world.days_elapsed();
+        check_absurd(world, c, agenda, done_before, r.absurd);
         last_own.resize(world.people().size(), -1);
         for (const PersonId id : world.people().living()) {
             const auto* s = c.person(id);
@@ -320,9 +332,9 @@ LongRun play_long(std::uint64_t seed, const std::string& data_dir, int years) {
     }
     r.hard = st.hard_hours;
     r.hard_able = st.hard_hours_able;
-    r.minors = st.minors;
-    r.build_slots = st.build_slots;
-    r.lost_slots = st.lost_slots;
+    r.absurd.minors = st.minors;
+    r.absurd.build_slots = st.build_slots;
+    r.absurd.lost_slots = st.lost_slots;
     return r;
 }
 
@@ -395,6 +407,7 @@ int main(int argc, char** argv) {
         moved_a += a.moved;
         moved_c += c.moved;
         for (const YearOne* y : {&a, &c}) {
+            absurd.opened_second += y->absurd.opened_second;
             absurd.two_huts += y->absurd.two_huts;
             absurd.minors += y->absurd.minors;
             absurd.ghost += y->absurd.ghost;
@@ -438,9 +451,12 @@ int main(int argc, char** argv) {
         total.without_long += r.without_long;
         hard += r.hard;
         hard_able += r.hard_able;
-        absurd.minors += r.minors;
-        absurd.build_slots += r.build_slots;
-        absurd.lost_slots += r.lost_slots;
+        absurd.opened_second += r.absurd.opened_second;
+        absurd.two_huts += r.absurd.two_huts;
+        absurd.ghost += r.absurd.ghost;
+        absurd.minors += r.absurd.minors;
+        absurd.build_slots += r.absurd.build_slots;
+        absurd.lost_slots += r.absurd.lost_slots;
     }
 
     const auto mean = [](const std::vector<double>& v) {
@@ -469,19 +485,24 @@ int main(int argc, char** argv) {
     const double lost = absurd.build_slots > 0
                             ? static_cast<double>(absurd.lost_slots) / static_cast<double>(absurd.build_slots)
                             : 0;
-    lines.push_back({"K5", "sin absurdos: casa con dos cabañas, menores en la obra, obra que avanza sin nadie (0 casos)",
-                     fmt("%.0f, %.0f, %.0f", static_cast<double>(absurd.two_huts), static_cast<double>(absurd.minors),
+    lines.push_back({"K5a", "sin absurdos: casa que abre una segunda cabaña, menores en la obra, obra que avanza sin nadie (0 casos)",
+                     fmt("%.0f, %.0f, %.0f", static_cast<double>(absurd.opened_second), static_cast<double>(absurd.minors),
                          static_cast<double>(absurd.ghost)),
-                     absurd.two_huts == 0 && absurd.minors == 0 && absurd.ghost == 0});
+                     absurd.opened_second == 0 && absurd.minors == 0 && absurd.ghost == 0});
+    lines.push_back({"K5b", "casa con dos cabañas a medias porque dos casas se juntaron (0 casos)",
+                     fmt("%.0f casas-día", static_cast<double>(absurd.two_huts)), absurd.two_huts == 0});
     lines.push_back({"K5", "franjas de construir sin obra: < 2 %",
                      fmt("%.2f %% de %.0f franjas", 100 * lost, static_cast<double>(absurd.build_slots)), lost < 0.02});
     if (long_seeds > 0) {
-        const double renewals = total.roofs_restored + static_cast<double>(total.new_huts);
-        const double per_roof = renewals > 0 ? total.dwelling_years / renewals : 0;
+        // A roof redone = a whole roof restored by repairs (a repair of half a
+        // roof counts half). New huts replace twisted posts: reported apart.
+        const double per_roof = total.roofs_restored > 0 ? total.dwelling_years / total.roofs_restored : 0;
+        const double per_hut = total.new_huts > 0 ? total.dwelling_years / static_cast<double>(total.new_huts) : 0;
         lines.push_back({"K6a", "cubierta rehecha cada 8-20 años de media",
-                         fmt("%.1f años (%.0f años de vivienda; %.1f cubiertas por reparación", per_roof,
+                         fmt("%.1f años (%.0f años de vivienda; %.1f cubiertas enteras por reparación)", per_roof,
                              total.dwelling_years, total.roofs_restored) +
-                             fmt(" y %.0f cabañas nuevas)", static_cast<double>(total.new_huts)),
+                             fmt("; una cabaña nueva cada %.1f años de vivienda (%.0f)", per_hut,
+                                 static_cast<double>(total.new_huts)),
                          per_roof >= 8 && per_roof <= 20});
         const double without = total.house_samples > 0
                                    ? static_cast<double>(total.without_long) / static_cast<double>(total.house_samples)
