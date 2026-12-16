@@ -723,7 +723,7 @@ th{color:var(--muted)}
   --ret-anderca:url(@@IMG:ret-anderca@@);--ret-medama:url(@@IMG:ret-medama@@);--ret-andergus:url(@@IMG:ret-andergus@@);
   --ret-alluquius:url(@@IMG:ret-alluquius@@);--ret-deocena:url(@@IMG:ret-deocena@@);
   --tu-frente:url(@@IMG:tu-frente@@);--tu-espalda:url(@@IMG:tu-espalda@@);--tu-ligera:url(@@IMG:tu-ligera@@);
-  --mini-acabada:url(@@IMG:mini-acabada@@);--mini-medio:url(@@IMG:mini-medio@@);--mini-sintecho:url(@@IMG:mini-sintecho@@);
+  --mini-acabada:url(@@IMG:mini-acabada@@);--mini-medio:url(@@IMG:mini-medio@@);--mini-sintecho:url(@@IMG:mini-sintecho@@);--mini-abrigo:url(@@IMG:mini-abrigo@@);
   --vin-muerte:url(@@IMG:vin-muerte@@);--vin-asamblea:url(@@IMG:vin-asamblea@@);
   --t-fast:.1s;--t-panel:.22s}
 /* --- respuesta: lo que se pulsa sobresale, se levanta al pasar y se hunde al pulsar (≤ 0,1 s) --- */
@@ -1009,7 +1009,7 @@ th{color:var(--muted)}
     <div class="casa-head"><span class="retr big" style="background-image:var(--ret-boutius)" title="Boutius, 31, cabeza de la casa"></span>
       <div class="who"><h3>CASA DE BOUTIUS</h3><div class="muted small">Boutius, 31 · 3 en casa, 2 brazos</div>
         <div class="faces"><span class="retr sm" style="background-image:var(--ret-anderca)" title="Anderca, 27"></span><span class="retr sm kid" style="background-image:var(--ret-medama)" title="Medama, 8"></span><span class="lbl">Anderca 27 · Medama 8</span></div></div>
-      <div class="mini" style="background-image:var(--mini-sintecho)"><span>cabaña sin techo</span></div></div>
+      <div class="mini" style="background-image:var(--mini-abrigo)" title="Sin cabaña propia todavía: la casa duerme en un abrigo de varas y brezo. «Sin techo» es hoy el mismo indicador para todas las casas (P91); las dos cabañas de la vista aún no cuentan hasta que llegue la construcción"><span>sin techo: abrigo</span></div></div>
     <div class="stats">
       <div class="st warn"><svg><use href="#ic-comida"/></svg><b>4–6</b><i>semanas · racionan</i></div>
       <div class="st off"><svg><use href="#ic-animo"/></svg><b>—</b><i>ánimo: llegará con las emociones</i></div>
@@ -1060,15 +1060,15 @@ th{color:var(--muted)}
     <div class="tabs"><span class="tab on" data-tab="casas">Casas</span><span class="tab" data-tab="comida">Comida</span><span class="tab" data-tab="campos">Campos y ganado</span><span class="tab off" title="Llegará con las habilidades (0034)">Oficios <span class="why">· llegará con las habilidades</span></span><span class="tab" data-tab="gente">Gente</span></div>
     <div data-pane="casas">
       <table><tr><th>Casa (cabeza)</th><th>gente (brazos)</th><th>comida, según dicen</th><th>cabaña</th><th>peso</th><th>te escuchan</th></tr>
-        <tr class="click" data-pick="Reburrus"><td>Reburrus, 37</td><td>3 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Alluquius, 31</td><td>5 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Vecius, 34</td><td>4 (3)</td><td>unas 6–8 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-burnus)"></span>Burnus, 48</td><td>4 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,6</td><td>bastante</td></tr>
-        <tr class="click sel"><td><span class="retr xs" style="background-image:var(--ret-boutius)"></span>Boutius, 31</td><td>3 (2)</td><td>unas 4–6 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-deocena)"></span>Deocena, 27</td><td>2 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td>Camalus, 26</td><td>3 (2)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,1</td><td>bastante</td></tr>
-        <tr class="click"><td>Veroblius, 23</td><td>2 (2)</td><td>unas 16–24 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Medamus, 19</td><td>1 (1)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click" data-pick="Reburrus"><td>Reburrus, 37</td><td>3 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Alluquius, 31</td><td>5 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Vecius, 34</td><td>4 (3)</td><td>unas 6–8 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-burnus)"></span>Burnus, 48</td><td>4 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,6</td><td>bastante</td></tr>
+        <tr class="click sel"><td><span class="retr xs" style="background-image:var(--ret-boutius)"></span>Boutius, 31</td><td>3 (2)</td><td>unas 4–6 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-deocena)"></span>Deocena, 27</td><td>2 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td>Camalus, 26</td><td>3 (2)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,1</td><td>bastante</td></tr>
+        <tr class="click"><td>Veroblius, 23</td><td>2 (2)</td><td>unas 16–24 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Medamus, 19</td><td>1 (1)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-abrigo)"></span>sin techo · abrigo</td><td>1,0</td><td>bastante</td></tr>
       </table>
       <div class="dim small" style="margin-top:8px">El ánimo de cada casa llegará con las emociones. «Sin techo» es hoy el mismo indicador para todas (P91); lo dará la construcción.</div>
     </div>

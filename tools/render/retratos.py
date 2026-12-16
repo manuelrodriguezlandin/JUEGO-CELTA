@@ -49,7 +49,8 @@ HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82,
 PEOPLE = {
     "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="plait", length=0.42, front=True,
                   band=P["teja"], dress=P["teja apagado"], fade=0.25, border=P["pardo oscuro"], pin="neck",
-                  face=dict(nose_w=0.3, cheek=0.6, jaw_w=-0.2, lips=0.2, chin=0.2), iris=(0.09, 0.05, 0.022),
+                  face=dict(nose_w=0.4, nose_len=0.7, brow=0.4, cheek=-0.3, jaw_w=0.3, lips=-0.3, chin=0.6, face_len=0.7),
+                  lean=0.55, iris=(0.09, 0.05, 0.022),
                   seed=1),
     "burnus": dict(sex="M", age=48, h=1.64, skin="media", hair="castaño", grey=0.35, style="loose", length=0.24,
                    beard=0.016, dress=P["pardo oscuro"], cloak=P["negro pardo"], pin="shoulder",
@@ -61,14 +62,20 @@ PEOPLE = {
                     iris=(0.11, 0.07, 0.03), seed=3),
     "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño claro", style="bun", length=0.40,
                     band=P["crudo"], dress=P["ocre pardo"], border=P["pardo oscuro"], pin="neck",
-                    face=dict(nose_w=-0.3, cheek=0.2, jaw_w=-0.5, lips=0.5, face_len=-0.3), iris=(0.12, 0.08, 0.035),
+                    face=dict(nose_w=-0.4, nose_len=-0.6, cheek=0.9, jaw_w=-0.3, lips=0.7, chin=-0.5, face_len=-0.8),
+                    lean=0.1, iris=(0.12, 0.08, 0.035),
                     seed=4),
     "medama": dict(sex="F", age=8, h=1.24, skin="clara", hair="castaño", style="loose", length=0.16,
-                   dress=P["crudo"], face=dict(cheek=0.4, nose_w=-0.2), iris=(0.12, 0.08, 0.035), seed=5),
-    "andergus": dict(sex="M", age=12, h=1.42, skin="media", hair="castaño oscuro", style="loose", length=0.14,
-                     dress=P["pardo"], face=dict(nose_len=0.3, jaw_w=0.1), iris=(0.09, 0.05, 0.022), seed=6),
+                   dress=P["crudo"], face=dict(cheek=0.9, nose_w=-0.5, nose_len=-0.4, lips=0.5, face_len=-0.5, chin=-0.3),
+                   iris=(0.12, 0.08, 0.035), seed=5),
+    "andergus": dict(sex="M", age=12, h=1.42, skin="media", hair="castaño oscuro", style="loose", length=0.12,
+                     dress=P["pardo"], messy=True,
+                     face=dict(nose_len=0.8, nose_w=0.2, jaw_w=0.5, cheek=-0.4, brow=0.4, face_len=0.7, chin=0.3),
+                     lean=0.6, iris=(0.09, 0.05, 0.022), seed=6),
     "alluquius": dict(sex="M", age=8, h=1.24, skin="media", hair="castaño oscuro", style="loose", length=0.11,
-                      dress=P["crudo"], face=dict(cheek=0.3, nose_w=0.2), iris=(0.09, 0.05, 0.022), seed=7),
+                      dress=P["crudo"], messy=True,
+                      face=dict(nose_w=0.7, nose_len=-0.3, cheek=0.4, jaw_w=0.6, lips=-0.5, chin=-0.6, face_len=-0.3),
+                      iris=(0.07, 0.045, 0.02), seed=7),
     "deocena": dict(sex="F", age=27, h=1.57, skin="morena", hair="negro", style="plait", length=0.45,
                     band=P["pardo rojizo"], dress=P["pardo rosado"], fade=0.3, border=P["pardo rojizo"],
                     pin="neck", face=dict(nose_w=0.4, nose_len=0.4, cheek=0.7, jaw_w=0.2, lips=0.4),
@@ -151,7 +158,7 @@ def person(p, rng, spec=None, pre=None, bust=False, look_at=None, extra=None):
     face = p.get("face")
     # Weathered: work and sun make an adult face look older than in a modern population.
     look_age = p["age"] + (6 if p["age"] >= 25 else 0)
-    fig = figura.Figure(p["sex"], look_age, p["h"], face=face, spec=spec, pre=pre)
+    fig = figura.Figure(p["sex"], look_age, p["h"], face=face, spec=spec, lean=p.get("lean", 0.35), pre=pre)
     fig.age = p["age"]
     adult = p["age"] >= 15
     hc = HAIR[p["hair"]]
@@ -166,7 +173,7 @@ def person(p, rng, spec=None, pre=None, bust=False, look_at=None, extra=None):
     figura.lashes(fig, (0.03, 0.022, 0.016))
     if not getattr(ARGS, "no_hair", False):
         figura.hair(fig, p["style"], rng, n=(24000 if bust else 16000) * (1 if p["style"] == "loose" else 3) // 2, colour=hc, grey=grey, length=p["length"],
-                    band=p.get("band"), front=p.get("front", False))
+                    band=p.get("band"), front=p.get("front", False), messy=p.get("messy", False))
     if p.get("forehead_band"):
         figura.band_round_head(fig, p["band"])
     figura.brows(fig, hc, rng, density=1.0 if adult else 0.7, grey=grey * 0.5)
@@ -182,11 +189,11 @@ def dress_person(fig, p, rng, full=False):
     belt_z = fig.joint("spine04____head")[2] if "spine04____head" in __import__("humano").base()["joints"] else None
     figura.garment(fig, "dress", p["dress"], rng, sleeve=0.55 if male else 0.40, neck_drop=0.25 if male else 0.32,
                    skirt=full, border=p.get("border") if full else None, belt_z=belt_z, thickness=0.003,
-                   fade=p.get("fade", 0.0))
+                   fade=p.get("fade", 0.0), blouse_depth=0.006 if p.get("cloak") is not None else 0.016)
     if p.get("cloak") is not None:
         neck = fig.joint("neck01____head")
         figura.drape(fig, "cloak", p["cloak"], rng, neck[2] - 0.005, neck[2] - (0.85 if full else 0.45),
-                     gap_deg=110, gap_centre_deg=-30, offset=0.010)
+                     gap_deg=110, gap_centre_deg=-30, offset=0.022)   # clear of the tunic (it showed through)
     return fig
 
 
@@ -224,7 +231,8 @@ def bust_scene(name, args):
     rng = np.random.default_rng(p["seed"])
     sc = setup(args.res, args.samples, args.threads)
     import figura
-    fig0 = figura.Figure(p["sex"], p["age"] + (6 if p["age"] >= 25 else 0), p["h"], face=p.get("face"))
+    fig0 = figura.Figure(p["sex"], p["age"] + (6 if p["age"] >= 25 else 0), p["h"], face=p.get("face"),
+                         lean=p.get("lean", 0.35))
     eye = fig0.lm["eye"]
     yaw = math.radians(args.yaw)
     dist = (1.05 if p["age"] >= 15 else 0.85) * args.zoom
@@ -316,9 +324,14 @@ def vignettes(dest):
     from PIL import Image, ImageEnhance, ImageOps
     M = os.path.join(ROOT, "docs", "maquetas", "menus")
     castro = Image.open(os.path.join(M, "castro-ano1.jpg")).convert("RGB")
-    cuts = {"mini-acabada": (castro, (470, 345, 690, 510)), "mini-medio": (castro, (820, 345, 1040, 510)),
+    persona = Image.open(os.path.join(M, "persona-ano1.jpg")).convert("RGB")
+    # mini-medio: the second hut of the year 1 seen close, its wattle wall only half daubed
+    cuts = {"mini-acabada": (castro, (455, 355, 695, 535)), "mini-medio": (persona, (800, 300, 1320, 690)),
             "mini-sintecho": (Image.open(os.path.join(M, "corte-2-techo.jpg")).convert("RGB"), (420, 150, 1180, 720)),
-            "vin-asamblea": (castro, (640, 300, 860, 465)),
+            "vin-asamblea": (castro, (680, 320, 900, 540)),
+            # where a house without a hut of its own sleeps in the year 1 (the «sin techo» of P91)
+            "mini-abrigo": (Image.open(os.path.join(ROOT, "docs", "capturas", "render", "castrolandin-ano1-abrigo.jpg"))
+                            .convert("RGB"), (500, 150, 1500, 900)),
             "vin-muerte": (Image.open(os.path.join(ROOT, "docs", "capturas", "render", "castrolandin-ano1-abrigo.jpg")).convert("RGB"),
                            (560, 180, 1460, 860))}
     for name, (img, box) in cuts.items():

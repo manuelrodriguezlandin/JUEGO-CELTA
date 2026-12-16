@@ -452,7 +452,8 @@ def _over_top(u0, u1, up, fwd, left, step):
     return _arc(u0, u1, step)
 
 
-def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, band=None, front=False):
+def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, band=None, front=False,
+         messy=False):
     """Strands for a style:
     'loose'  long hair parted in the middle, falling behind the shoulders (men, Strabo);
     'tied'   pulled back to the nape and tied there, with a short tail (work);
@@ -532,7 +533,7 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
         d0 = r0 - C
         u0 = d0 / np.linalg.norm(d0)
         if style == "loose":
-            off = rng.uniform(0.003, 0.014)
+            off = rng.uniform(0.006, 0.024) if messy else rng.uniform(0.003, 0.014)
         else:
             # volume: thicker over the crown and the sides, every strand at its own height
             # a little fuller than loose hair over the crown (it is gathered, not flattened)
@@ -547,7 +548,10 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             fb = float(np.clip((u0 @ fwd + 0.6) / 1.4, 0, 1))      # 0 at the back, 1 at the front
             # spread per strand, so the side hair hangs as a sheet and not as a few ropes
             ue = left * side * (0.55 + 0.35 * fb) - up * rng.uniform(0.2, 0.55) \
-                + fwd * (-0.70 + 0.85 * fb + rng.normal(0, 0.22))
+                + fwd * (-0.70 + 0.85 * fb + rng.normal(0, 0.45 if messy else 0.22))
+            if messy:                       # tousled: locks every which way, but never over the face
+                ue = ue + left * rng.normal(0, 0.3) + up * rng.normal(0, 0.25)
+                ue = ue - fwd * max(0.0, float(ue @ fwd) + 0.15)
             ue = ue / np.linalg.norm(ue)
             w = u0 + ue + up * 1.3                                     # over the crown and the temple
             w /= np.linalg.norm(w)
@@ -557,17 +561,34 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
                 pts.append(p)
             # Then fall: down and a little out, resting on the back and shoulders.
             p = pts[-1].copy()
-            L = length * rng.uniform(0.8, 1.05)
+            L = length * (rng.uniform(0.35, 1.1) * (1 - 0.75 * fb) if messy else rng.uniform(0.8, 1.05))
             seg = 0.012
             nseg = int(L / seg)
             ph = rng.uniform(0, 6.28)
+            if messy:
+                # locks that stick out and flick: along the head, away from it, then down
+                hz_ = ue - up * float(ue @ up)
+                hz_ = hz_ / max(1e-6, float(np.linalg.norm(hz_)))
+                kick = rng.uniform(0.3, 0.9)
             for s in range(nseg):
-                p = p + np.array([0, 0, -seg]) + left * side * 0.0015 + (-fwd) * 0.001
+                if messy:
+                    t_ = s / max(1, nseg)
+                    dirf = np.array([0, 0, -1.0]) * (0.35 + 0.65 * t_) + hz_ * kick * (1 - t_)
+                    p = p + dirf / np.linalg.norm(dirf) * seg
+                else:
+                    p = p + np.array([0, 0, -seg]) + left * side * 0.0015 + (-fwd) * 0.001
                 p = p + (left * math.sin(ph + s * 0.35) * 0.0012)
+                if messy:
+                    p = p + rng.normal(0, 0.0018, 3) + fwd * math.sin(ph + s * 0.6) * 0.0015
                 p = _skull_push_one(p, C, ax, radii, off)
                 if p[2] < C[2] - 0.06:
                     p = out_of_body(prof, p, off * 0.8)
                 pts.append(p.copy())
+            if messy:
+                # no stray lock across the face: drop a strand that comes down in front of it
+                Q = np.array(pts) - C
+                if ((Q @ fwd > radii[3] * 0.55) & (Q @ up < 0.01)).any():
+                    continue
             greys.append(1.0 if rng.uniform() < grey else 0.0)
             strands.append(np.array(pts))
             continue

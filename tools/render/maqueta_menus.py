@@ -29,7 +29,7 @@ IMAGES = {"inicio": "inicio.jpg", "castro": "castro-ano1.jpg", "castro10": "cast
 # tools/render/retratos.py (--componer) into docs/maquetas/menus/v4/.
 for _n in ("comea", "burnus", "boutius", "anderca", "medama", "andergus", "alluquius", "deocena"):
     IMAGES[f"ret-{_n}"] = f"v4/{_n}.jpg"
-for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio", "mini-sintecho", "vin-muerte",
+for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio", "mini-sintecho", "mini-abrigo", "vin-muerte",
            "vin-asamblea"):
     IMAGES[_n] = f"v4/{_n}.jpg"
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
