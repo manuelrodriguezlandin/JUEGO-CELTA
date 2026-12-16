@@ -28,29 +28,68 @@ Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
-### 4. Mapa de habilidades (0017 §3; propuesta escrita el 16-12: [`diseno/habilidades.md`](../diseno/habilidades.md))
+### 4. Mapa de habilidades (0017 §3; propuesta del 16-12 en [`diseno/habilidades.md`](../diseno/habilidades.md), revisada por Iria)
 
-- **Por qué es de rumbo:** el director pidió comprobarlo, y define la progresión de todas las personas y la del jugador.
-- **La propuesta, en pocas líneas:**
-  - **Diez niveles con nombre:** aprendiz, se defiende, buena mano, experto y maestro.
-  - **Se sube trabajando**, el doble de rápido con un maestro de la familia. Cada nivel cuesta un 60 % más que el anterior, y la rutina no hace maestros: para pasar del 8 hay que hacer lo difícil.
-  - **Quince habilidades amplias**, agrupadas por oficios.
-  - **Una ventaja a elegir en cada nivel**, de una lista por oficio. La caza está completa: 22 ventajas en tres caminos (rastro, golpe y cuadrilla).
-  - Lo de detalle va como provisional: P125–P140.
-  - Los oficios del prototipo (P33) se enseñan con él.
-- **Preguntas** (el detalle, en §15 de `habilidades.md`):
-  - **4.1 ¿Vale el mismo sistema de diez niveles con ventajas para todos los oficios?**
-    - **a) ★ Sí, todos, cada uno con su mapa:** los oficios de aprendizaje, con un mapa largo como el de la caza; las tareas de casa, con uno corto. A favor: un solo sistema que se aprende una vez, y todos tienen algo que los distingue. En contra: mucho contenido que escribir, que se hace por partes.
-    - b) Solo la caza y los oficios de aprendizaje (metal, alfarería, construcción y curar); lo demás, con niveles pero sin ventajas. A favor: menos que escribir. En contra: hilar o labrar no darían identidad.
-    - c) Solo la caza. A favor: lo que pidió el director, sin más. En contra: dos sistemas distintos para lo mismo.
-  - **4.2 ¿Quién elige las ventajas cuando alguien sube de nivel?**
-    - **a) ★ Cada persona, según su familia, su carácter y lo que le falta al castro.** El jugador elige las de su personaje y las de quien lleve en ese momento, y como organizador puede aconsejar a cualquiera: le hace caso según la confianza de su casa. A favor: la gente tiene vida propia y el gestor influye, no decreta. En contra: a veces eligen lo que tú no querías.
-    - b) El jugador elige las de cualquiera de su castro. A favor: control total. En contra: microgestión y menos vida propia.
-    - c) Solo las de su personaje; las demás, siempre ellas, sin consejo. A favor: lo más sencillo. En contra: el organizador no pinta nada en cómo se forma su gente.
-  - **4.3 ¿Cuánto cuesta llegar arriba?**
-    - **a) ★ El 9 y el 10 son raros:** cada castro tiene varios expertos (7–8) y quizá un maestro (9–10) en una generación. Tu personaje llega a 7–8 en una vida si se dedica, y a 9 si además hace lo difícil. A favor: un maestro vale mucho y su muerte se nota. En contra: las ventajas cumbre se verán poco.
-    - b) Más rápido: quien se dedica llega a 9–10 hacia los 40, y hay varios maestros por castro. A favor: más progresión visible. En contra: «maestro» deja de significar algo.
-    - c) Más lento todavía: casi nadie pasa del 7. A favor: lo más prudente. En contra: las ventajas altas apenas existirían.
+_Rehechas el 16-12 con el formato de 0032 §6 (Roi)._
+
+- **Por qué es tuyo:** pediste comprobar el mapa de la maestría (0017 §3), y decide cómo progresan todas las personas del juego y tu propio personaje.
+- **La propuesta, en pocas líneas:** diez niveles con nombre (aprendiz, se defiende, buena mano, experto, maestro); se sube trabajando, el doble de rápido con un maestro de la familia; cada nivel cuesta un 60 % más que el anterior y la rutina no hace maestros; quince habilidades amplias; en cada nivel se elige una ventaja de la lista del oficio (la caza, completa: 22 ventajas en tres caminos). El detalle va como provisional (P125–P140). **Iria:** apta con cambios, ya aplicados; sin veto.
+
+#### 4.1 ¿El sistema de niveles con ventajas vale para todos los oficios?
+
+_Contexto:_ en 0017 lo pediste para la caza. La duda es si cada oficio (hilar, labrar, forjar, curar…) funciona igual o si algunos se quedan más simples.
+
+- **a) ★ Todos los oficios con el mismo sistema; cada uno con su lista de ventajas.**
+  - _Qué es:_ los quince oficios tienen niveles y ventajas. Los de aprendizaje largo (caza, metal, alfarería, construcción, curar) llevan una lista larga, como la caza; las tareas de casa (moler, recolectar, cestería), una corta de 4–7 ventajas más las comunes.
+  - _Qué verías:_ cada persona tiene una manera propia de hacer las cosas: la hilandera que pastorea sin perder hilo, el forjador que repara mejor que nadie, la cazadora de perros. Se aprende una vez y sirve para todo.
+  - _Qué supone:_ mucho texto que escribir (15 oficios × 8–22 ventajas) y que revisar con Iria. Se hace por partes: primero la caza y los oficios del prototipo; los demás, con su lista corta. Riesgo histórico bajo: cada ventaja lleva su base y su certeza.
+- **b) Ventajas solo en los oficios de aprendizaje** (caza, metal, alfarería, construcción y curar); los demás, con niveles pero sin ventajas.
+  - _Qué verías:_ los artesanos se distinguen; el resto de la gente se diferencia solo por un número (quién siega más deprisa).
+  - _Qué supone:_ la mitad de trabajo. Pero las tareas que más horas ocupan (campo, hilar, ganado) no darían identidad a nadie, y son las de casi todas las mujeres y los niños.
+- **c) Solo la caza,** como pediste en 0017; los demás oficios, sin niveles nuevos.
+  - _Qué verías:_ la caza con su progresión; lo demás, como ahora (capacidad por edad y fuerza).
+  - _Qué supone:_ lo mínimo, pero dos sistemas distintos para lo mismo, y habría que rehacerlo al añadir oficios.
+- **Mixta posible (a por fases):** la a como meta, con este orden de entrada: caza → construcción, metal y curar → los de casa. Es lo que hará el estudio si eliges la a.
+- **Por qué la ★:** un solo sistema se aprende una vez y deja a todas las personas ser distintas por lo que saben, que es lo que pide la visión («cada una tiene vida propia»). El coste se reparte por fases.
+
+#### 4.2 ¿Quién elige las ventajas cuando alguien sube de nivel?
+
+_Contexto:_ en un castro de 30 personas hay decenas de subidas al año. Alguien tiene que elegir la ventaja de cada una.
+
+- **a) ★ Cada persona la elige sola; tú eliges la de tu personaje y la de quien lleves, y puedes aconsejar a cualquiera.**
+  - _Qué es:_ cada uno elige según su familia (lo que hace su maestro o sus padres), lo que le falta a su casa o al castro y su carácter. Como organizador puedes aconsejarle otra en los 7 días siguientes, y te hace caso según la confianza de su casa en ti.
+  - _Qué verías:_ un aviso agrupado por semana: «Boutius elegirá *Paso callado II*: es callado y prudente», con la opción de aconsejar. Salen linajes («los de Camalus cazan con perros») sin que tú lo montes.
+  - _Qué supone:_ trabajo medio (una regla de elección y el aviso). A veces eligen lo que tú no querías; eso es parte del juego.
+- **b) Tú eliges las de cualquiera de tu castro.**
+  - _Qué verías:_ control total: decides que el castro tenga tres rastreadores y un herrero remendón.
+  - _Qué supone:_ microgestión (decenas de menús al año) y la gente pierde vida propia; choca con «el organizador influye, no decreta» (0018 §10).
+- **c) Solo las de tu personaje; las demás, siempre ellas, sin consejo.**
+  - _Qué verías:_ menos avisos; pero como organizador no pintas nada en cómo se forma tu gente.
+  - _Qué supone:_ lo más sencillo de hacer.
+- **Mixta posible:** la a con un ajuste para quien no quiera avisos: «aconsejar» se puede apagar en las opciones, y entonces queda la c.
+- **Por qué la ★:** encaja con lo que ya decidiste (vida propia de cada persona, influir sin decretar) y deja una decisión con sabor sin hacer falta tocar cada subida.
+
+#### 4.3 ¿Cuánto cuesta llegar a lo más alto?
+
+_Contexto:_ decide cuántos maestros (niveles 9 y 10) hay en un castro y hasta dónde llega tu personaje en una vida. Se ha medido con una maqueta, no con la simulación todavía.
+
+- **a) ★ El 9 y el 10 son raros.**
+  - _Qué es:_ un castro tiene varios expertos (7–8) y quizá un maestro en una generación. Tu personaje llega a 7–8 si se dedica, y al 9 si además hace lo difícil (las batidas de jabalí, las telas finas, las murallas).
+  - _Qué verías:_ un maestro es alguien conocido en la comarca, y su muerte sin aprendiz es una crisis («murió el último que sabía…»). Las ventajas cumbre se ven poco y por eso valen.
+  - _Qué supone:_ es lo que dan hoy los números propuestos (en la maqueta, nadie pasa del 8 sin hacer lo difícil). Sin riesgo histórico: la biblia da 5–10 años para dominar los oficios largos.
+- **b) Más rápido:** quien se dedica llega a 9–10 hacia los 40, y hay varios maestros por castro.
+  - _Qué verías:_ más progresión y más ventajas cumbre en pantalla.
+  - _Qué supone:_ «maestro» deja de significar algo y perder a uno no se nota. Solo cambian dos cifras.
+- **c) Más lento todavía:** casi nadie pasa del 7.
+  - _Qué verías:_ muy poca progresión en tu personaje adulto; las ventajas altas casi no existirían.
+  - _Qué supone:_ lo más prudente, pero tiramos el trabajo de las listas largas.
+- **Mixta posible:** la a por defecto, con la b como opción de dificultad («progresión rápida») al empezar la partida, como la velocidad del tiempo.
+- **Por qué la ★:** da valor al saber y a enseñarlo, que es el corazón del sistema, y tu personaje sigue teniendo hacia dónde crecer toda su vida.
+
+**Para el chat:**
+- 4.1 — **a ★** todos los oficios con niveles y su lista de ventajas, por fases (más texto que escribir, todos distintos) · b solo los de aprendizaje (la mitad de trabajo; el campo y el hilado sin identidad) · c solo la caza (lo mínimo; dos sistemas distintos).
+- 4.2 — **a ★** cada persona elige su ventaja según familia, carácter y necesidad; tú eliges la tuya y aconsejas a quien quieras (te hace caso según la confianza) · b tú eliges las de todos (control total, mucha microgestión) · c solo la tuya, sin consejo (lo más simple; el organizador no pinta).
+- 4.3 — **a ★** maestros raros: uno por generación; tu personaje llega a 7–8, y a 9 si hace lo difícil · b rápido: varios maestros por castro hacia los 40 (más progresión, menos valor) · c lento: casi nadie pasa del 7 (realista, poca progresión).
 
 ### 5. Arco en la caza indígena del Hierro
 
