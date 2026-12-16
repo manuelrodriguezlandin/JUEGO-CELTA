@@ -447,13 +447,14 @@ def render(world, name, seed=0):
     # cut and grazed round the castros: wide round the old one (centuries of fields and grazing), only a
     # small clearing round the new one in its first year (it was oak wood with heath, as its charcoal says)
     open_near = np.maximum(np.clip((9 - tA) / 4, 0, 1), np.clip((3.2 - tC) / 1.4, 0, 1))
+    open_near = np.maximum(open_near, np.clip((36 * E - np.hypot(gx, gy)) / (8 * E), 0, 1))   # room for the miniatures
     wood = 0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
     wood_m = wood > 0.12
     # grazed grass only within reach of the herds (the old castro's centuries of grazing, the new one's first
     # year), heath and gorse on the rest of the open ground, as the pollen under the old parapet says
-    grazed = (tA + 2.5 * n2 < 14) | (tC + 2.5 * n2 < 6)
+    grazed = (tA + 2.5 * n2 < 12) | (tC + 2.5 * n2 < 6) | (rel + 14 * n2 < -12)       # and the wet valley floors
     heath_m = (~wood_m) & ((rel + 18 * n2 > 6) | (n1 + 0.4 * n2 > 0.25) | ~grazed) & (t > 5)
-    worn = (dC < 70) | (dA < 62)
+    worn = (dC < 20 * E) | (np.hypot(gx - world.A[0] + 12 * E, gy - world.A[1]) < 42 * E)                       # trodden round the huts (drawn at scale E)
     base = np.empty((H, W, 3))
     base[:] = np.array([0.74, 0.74, 0.50])                     # pasture
     base[heath_m] = np.array([0.66, 0.58, 0.48])
