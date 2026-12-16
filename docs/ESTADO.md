@@ -166,7 +166,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
   - visto bueno a `diseno/personas.md` (H1.1);
   - dos frases sin terminar: «… tu familia te ayudará pero eso…» (0024 §1) y «Luego también.» (0025); mientras, se aplica lo decidido;
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
-- **CI de GitHub:** estuvo parada el 16-12 desde las 03:19 UTC por la facturación. El director hizo **público el repositorio** el 16-12 hacia las 10:40 UTC (0032 §1), y se relanzó la CI sobre main (5ed9d1d). **Falta:** añadir a la CI la prueba de rendimiento (Antía).
+- **CI de GitHub:** estuvo parada el 16-12 desde las 03:19 UTC por la facturación. El director hizo **público el repositorio** el 16-12 hacia las 10:40 UTC (0032 §1), y se relanzó la CI sobre main (5ed9d1d). ✅ La CI tiene un paso propio de rendimiento (Linux y Windows, ADR 0041, 16-12).
 - **PC de trabajo (H0.6):** el del hermano del director (0040 §7); el del director no da la talla. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12), y también Freesound, xeno-canto, Sonniss, Fab y la web de Epic (0020 §3).
 
