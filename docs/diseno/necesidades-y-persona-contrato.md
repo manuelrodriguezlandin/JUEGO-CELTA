@@ -70,7 +70,7 @@ Ejemplo recortado (cifras de §5–§6):
 **Hoy** (`food.hpp`): cada persona guarda su parte de la casa (`Share`), la casa come junta y cada miembro come **la misma parte de su necesidad** (P112). El contador de hambre (`Share::hunger`, P106) ya es por persona, pero se decide por casa: un día es «de hambre» si la casa come menos del `umbral_hambre` (0,8) de su necesidad (`food.cpp`, en `process`). Sus efectos ya existen: el factor de trabajo (0,9 a los 7 días, 0,75 a los 21) y, desde los 42, la mortalidad añadida de menores de 5 y mayores de 60.
 
 **Etapa 1 (provisional, P372–P374):**
-1. **Dos comidas:** **al salir**, por la mañana (1/3 de lo del día), y **la cena junto al hogar**, en la velada (2/3). Es una reconstrucción pendiente de Iria: Estrabón (III 3, 6) dice de unos pueblos del Duero que «comen una sola vez al día», y lo presenta como algo que «se dice» (`salud-medicina-y-curacion.md` §2.2). Si Iria prefiere una sola comida, basta con poner `parte_almuerzo` a 0.
+1. **Dos comidas:** **al salir**, por la mañana (1/3 de lo del día), y **la cena junto al hogar**, en la velada (2/3). Es una reconstrucción pendiente de Iria: Estrabón (III 3, 6) dice de unos pueblos del Duero que «comen una sola vez al día», y lo presenta como algo que «se dice» (`salud-medicina-y-curacion.md` §2.2). Si Iria prefiere una sola comida, basta con poner `parte_almuerzo` a 0. _Iria (16-12): dos comidas, [RECONSTRUCCIÓN] sin fuente del Noroeste; la de Estrabón es de oídas, de pueblos del Duero y dentro de un tópico laconio; en el códice, las dos posturas (`historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10.1)._
 2. **Quién come cada comida:**
    - **el almuerzo**, quien durmió donde duerme su casa (P314);
    - **la cena**, quien pasa la velada en un lugar `near_home` (casa o croa).
@@ -110,8 +110,8 @@ Ejemplo recortado (cifras de §5–§6):
 | sembrar_escardar (2) | 0,7 | Agachada, pero menos fuerza |
 | segar_trillar (3) | 1,0 | La jornada más dura del año, con más horas de luz |
 | pastorear (4) | 0,4 | Andar y vigilar |
-| moler (5) | 0,8 | Molino de mano: de rodillas, horas seguidas |
-| hilar_tejer (6) | 0,2 | Sentada |
+| moler (5) | 0,8 | Molino de vaivén: de rodillas, horas seguidas (el rotatorio es raro hacia el 300 a. C., [DEBATIDO]) |
+| hilar_tejer (6) | 0,2 | Hilar, sentada o andando; tejer, de pie ante el telar de pesas |
 | acarrear (7) | 0,9 | Carga a la espalda (hasta que exista la carga por peso, O4) |
 | recolectar (8) | 0,5 | Andar y agacharse |
 | cazar_pescar (9) | 0,6 | Andar mucho, a ratos |
@@ -119,7 +119,7 @@ Ejemplo recortado (cifras de §5–§6):
 | cuidar (11) | 0,3 | En casa |
 | reunirse (12) | 0,1 | De pie o sentada |
 
-Una base posible para Iria: los costes energéticos de actividades de las tablas de FAO/OMS/ONU (2004) [SIN VERIFICAR: no las he leído para este contrato].
+Una base posible para Iria: los costes energéticos de actividades de las tablas de FAO/OMS/ONU (2004) [SIN VERIFICAR: no las he leído para este contrato]. _Iria (16-12): el orden es [RECONSTRUCCIÓN] razonable; las cifras, equilibrio. FAO 2004 sigue sin leer (fao.org bloqueado, `tareas-pc.md` §4) (`trabajo-tiempos-y-rendimientos.md` §10.3)._
 
 ### 5.3 Dónde se duerme (P377, sobre P64 y P314)
 
@@ -134,6 +134,8 @@ La construcción ya da dónde duerme cada casa (`ConstructionSystem::person(id)-
 | Abrigo (`kInShelter`) | 0,8 | +4 (fuego delante) | sí | — | P64: «recupera un 25 % menos (10–40 %)»; un fuego por abrigo (Iria) |
 | Al raso (solo la persona llevada) | 0,6 | 0 | no | — | Equilibrio |
 | Sin vivienda aún (`kNoHousing`) | Como el abrigo | | | | Para no inventar otro caso |
+
+_Iria (16-12): el orden de la tabla es [RECONSTRUCCIÓN] razonable y los grados, equilibrio (sin mediciones de casas experimentales leídas). El lecho: Estrabón (III 3, 7) dice que duermen en el suelo, sobre paja, envueltos en el sayo; el primer año no hay paja guardada (`trabajo-tiempos-y-rendimientos.md` §7.1 bis), así que en Castrolandín el lecho es de helecho, brezo u hoja seca, y así debe decirlo el texto (§10.4)._
 
 ### 5.4 Parámetros (equilibrio salvo lo marcado)
 
@@ -151,13 +153,13 @@ La construcción ya da dónde duerme cada casa (`ConstructionSystem::person(id)-
 
 ### 6.1 La noche (P378)
 
-- **Temperatura de la noche** = media del mes (`temperatura`) − `noche_bajo_media` (4,5 °C) + `correccion_epoca` (+0,3 °C en el Hierro II, `paleoambiente.md`, [RECONSTRUCCIÓN]).
+- **Temperatura de la noche** = media del mes (`temperatura`) − `noche_bajo_media` (4,5 °C) + `correccion_epoca` (−0,2 °C en el Hierro II: +0,3 de la época y −0,5 de la base preindustrial, que `paleoambiente.md` pone «previa a todo lo demás»; [RECONSTRUCCIÓN] / [SIN VERIFICAR]; corregido por Iria, antes +0,3). Sin corrección por altitud: los +0,8 °C de bajar de 370 a 245 m se los come de noche el aire frío del valle (`tiempo-anual-y-cosechas.md` §1.2).
   - **Ola de frío** (suceso B, `food_code::kColdSpell` en `YearWeather::has`): − `ola_frio_c` (4 °C) durante `ola_frio_dias` (10) desde su fecha de `clima.json` (1 de diciembre). Es una propuesta: → Iria 4.
   - **Meses de partida (°C de media), Santiago a 370 m:** enero 7,7 y julio 18,6 están comprobados (AEMET, `paleoambiente.md`); el resto, interpolado y [RECONSTRUCCIÓN] (8,5 · 10,3 · 11,3 · 13,6 · 16,6 · 18,6 · 16,8 · 13,9 · 10,4 · 8,5). Iria afina para Castrolandín (→ Iria 4).
-- **Temperatura que siente** = noche + abrigo del sitio (§5.3) + `ropa_c` (3: sayo o manto de lana, igual para todos hasta O4) + `lecho_c` (2, si hay lecho).
+- **Temperatura que siente** = noche + abrigo del sitio (§5.3) + `ropa_c` (3: el sayo de lana, en el que duermen según Estrabón III 3, 7; igual para todos hasta O4) + `lecho_c` (2, si hay lecho).
 - **Frío de la noche** = máx(0, `confort_c` (16) − lo que siente), en grados.
 - **Efecto en el sueño:** la calidad del sitio × (1 − `frio_calidad_k` (0,05) × frío), nunca menos de `frio_calidad_min` (0,4).
-- **Fuego:** en la etapa 1, toda casa y todo abrigo tienen su fuego por la noche. Desde O3, el fuego gasta leña, y sin leña el abrigo del sitio baja (gancho, A2).
+- **Fuego:** en la etapa 1, toda casa y todo abrigo tienen su fuego por la noche. _Iria: en la cabaña, brasas cubiertas con ceniza (poco calor, poca leña; un fuego vivo bajo la paja es riesgo de incendio); en el abrigo, fuego vivo con alguien que lo atiende. [RECONSTRUCCIÓN], `trabajo-tiempos-y-rendimientos.md` §10.4._ Desde O3, el fuego gasta leña, y sin leña el abrigo del sitio baja (gancho, A2).
 
 ### 6.2 Lo que se guarda
 
@@ -166,12 +168,13 @@ La construcción ya da dónde duerme cada casa (`ConstructionSystem::person(id)-
 - Es el gancho de la salud: cuando exista, sube el riesgo de enfermedad respiratoria (`personas.md` §3). Hoy no hace nada más.
 - **Lo que vale en la práctica:**
   - en una cabaña, el frío de la noche es 0 todo el año;
-  - en un abrigo, enero da unos 3,5 grados («algo de frío») y la ola de frío unos 7,5;
-  - al raso en enero, unos 7,5 grados sin ola.
+  - en un abrigo, enero da unos 4 grados («frío») y la ola de frío unos 8;
+  - al raso en enero, sin lecho, unos 10 grados sin ola («mucho frío»).
+  - _Iria (16-12): cifras rehechas con `correccion_epoca` −0,2; el «al raso» de antes (7,5) contaba un lecho que la tabla de §5.3 no le da. N6 hay que volver a medirlo._
 
 ### 6.3 Parámetros
 
-`noche_bajo_media` 4,5 (2–8; Ourense, enero: media 8,0 y mínima media 3,4, `paleoambiente.md`) · `correccion_epoca` +0,3 (−1 a +1, [RECONSTRUCCIÓN]) · `ola_frio_c` 4 (0–10) · `ola_frio_dias` 10 (1–30) · `ropa_c` 3 (0–8) · `lecho_c` 2 (0–5) · `confort_c` 16 (10–20) · `frio_calidad_k` 0,05 (0–0,2) · `frio_calidad_min` 0,4 (0–1) · `umbral_noche_fria` 4 (1–15). Todos de equilibrio salvo los marcados.
+`noche_bajo_media` 4,5 (2–8; Ourense, enero: media 8,0 y mínima media 3,4, `paleoambiente.md`) · `correccion_epoca` −0,2 (−1,5 a +0,5, [RECONSTRUCCIÓN] / [SIN VERIFICAR]) · `ola_frio_c` 4 (0–10) · `ola_frio_dias` 10 (1–30) · `ropa_c` 3 (0–8) · `lecho_c` 2 (0–5) · `confort_c` 16 (10–20) · `frio_calidad_k` 0,05 (0–0,2) · `frio_calidad_min` 0,4 (0–1) · `umbral_noche_fria` 4 (1–15). Todos de equilibrio salvo los marcados.
 
 ## 7. Efectos
 
@@ -219,6 +222,7 @@ Siempre en palabras; las cifras, solo en la vista de pruebas (`--pruebas`). Las 
 | **Hambre** | Hoy, por comidas: «has comido bien» · «has comido poco» · «no has comido». Por días (contador P106): sin hambre (0) · con hambre (1–6) · hambrienta, rinde menos (7–20) · débil (21–41) · muy débil (≥ 42) |
 | **Frío** (anoche) | bien abrigada (0) · algo de frío (hasta 3) · frío (hasta 6) · mucho frío (hasta 10) · aterida (más de 10) |
 
+- **Género:** las palabras van en masculino o femenino según la persona (descansado o descansada, abrigado o abrigada, aterido o aterida). _Iria: revisadas con la guía de habla; sirven tal cual._
 - **En el organizador:** `gente` y `agenda <persona>` añaden una palabra solo si es notable: muy cansada, agotada, hambrienta o mucho frío. Así no se llena de ruido.
 - **En el parte:** una línea si alguien del castro está agotado o si una casa duerme con mucho frío.
 
@@ -351,8 +355,8 @@ Caben en los 4 enteros de la cola. Sujeto: la persona llevada (o, en 603, quien 
 
 ```
 — Tarde · 14 de mayo · Anderca (31 años), de la casa de Boutius —
-Estás en los campos, con Boutius y Clutamus. Escardáis el mijo.
-Se oye la azada de Clutamus y, lejos, un cuco en el robledal.
+Estás en los campos, con Boutius y Clutamus. Escardáis la escanda.
+Se oye a Clutamus arrancar hierbas y, lejos, un cuco en el robledal.
 Se espera de ti: escardar hasta que caiga el sol.
 Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 > seguir · hacer <tarea> [en <lugar>] · ir <lugar> · descansar · hablar <persona> como-esta|ayuda · casa · yo · ayuda
@@ -450,7 +454,7 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 | P375 | Descanso: coste 3 por hora de dureza 1; la noche recupera 0,5 × calidad × lo que falta; descanso de día 0,04 por hora; velar, nada | Coste fijo por día; recuperación fija | Cansancio de todos |
 | P376 | Dureza de las 13 actividades (tabla de §5.2) | Por tipo de esfuerzo de la agenda | Cansancio por tarea |
 | P377 | Calidad y abrigo por sitio de dormir (tabla de §5.3, sobre P64) | Igual en todos | Abrigo frente a cabaña |
-| P378 | Frío: noche = media del mes − 4,5 + 0,3; ropa +3, lecho +2; confort 16; calidad × (1 − 0,05 por grado); ola de frío −4 °C 10 días | Sin frío hasta la salud | Noches de abrigo y al raso |
+| P378 | Frío: noche = media del mes − 4,5 − 0,2 (corregido por Iria); ropa +3, lecho +2; confort 16; calidad × (1 − 0,05 por grado); ola de frío −4 °C 10 días | Sin frío hasta la salud | Noches de abrigo y al raso |
 | P379 | Rendimiento por nivel al empezar la franja (1 · 0,9 · 0,75 · 0,5) en horas de obra y siega con lluvia; calidad −1 y −2 niveles | Sin efecto; factor continuo | Obra y siega |
 | P380 | Agenda: quien no llevas, con < 35 descansa más (×3) y con < 15 solo tareas fijas; la llevada puede, con aviso | Sin efecto en la agenda | Gente agotada |
 | P381 | Accidentes y salud solo como ganchos (riesgo calculado, contadores) | Accidentes ya | Nada visible hasta la salud |
@@ -484,6 +488,7 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
     - **Qué es:** retrasar la v0 hasta tener enfermedades con contagio.
     - **Qué supone:** semanas más de investigación y núcleo.
 - **★ b**, porque cumple lo que pediste (el frío tiene consecuencias de verdad) sin esperar a un sistema grande. Además, deja montado el gancho para la salud completa.
+- **Iria (16-12): b**, si el riesgo sube sobre todo con el invierno, el hambre y el agotamiento (que el frío por sí solo cause el catarro está discutido) y el códice dice que «sin contagio» es una simplificación (`trabajo-tiempos-y-rendimientos.md` §10.5).
 - **Para el chat:**
   - **a)** sin enfermar todavía, solo frío y cansancio;
   - **b) ★** un catarro sencillo, sin contagio ni muerte;
@@ -491,7 +496,7 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 
 ## 20. Lista → Iria y → Antía
 
-**→ Iria:**
+**→ Iria:** _respondido el 16-12 en `historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10, con las correcciones marcadas «Iria» en este documento._
 1. **Comidas al día y cuándo** (P372). Estrabón III 3, 6 («una sola vez al día», de pueblos del Duero) frente a la analogía campesina. ¿Una, dos o tres comidas, y cuál es la principal?
 2. **Horas de sueño y la noche de invierno.** Hoy la noche no limita (deja 11–12 h libres), pero hace falta para `velar` y, en Unreal, para dormir unas horas. ¿Hay base para el sueño en dos tramos o es una idea discutida?
 3. **Dureza de las 13 actividades** (P376). ¿Tablas de coste energético (FAO/OMS/ONU 2004, [SIN VERIFICAR]) o lo que diga `trabajo-tiempos-y-rendimientos.md`? En especial, moler a mano, segar y acarrear.

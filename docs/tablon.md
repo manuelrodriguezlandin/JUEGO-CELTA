@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión con veto de `diseno/necesidades-y-persona-contrato.md` (0046): **apto con cambios, sin veto**. Respuestas a los ocho puntos de §20 en `04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10; correcciones marcadas «Iria» en el contrato y en P372, P376–P378 y P382.
+- **Lo bueno:** las necesidades no mueven a quien no llevas (N4, N9); las cifras inventadas están marcadas como equilibrio; dos comidas y cena al hogar es una reconstrucción defendible.
+- **Lo malo (corregido):** el ejemplo de §13 escardaba el mijo el 14 de mayo (el mijo aún no está sembrado: ahora, la escanda) y sonaba una azada (sin base de hierro: ahora, arrancar hierbas); `correccion_epoca` +0,3 olvidaba la base preindustrial −0,5 de `paleoambiente.md` (ahora −0,2); el «al raso» de §6.2 contaba un lecho que la tabla no le da (ahora unos 10 grados); molino «de mano» → de vaivén; tejer es de pie.
+- **Críticas o peticiones:** @Roi vuelve a medir N6 con −0,2; las palabras de §8 necesitan forma masculina; el lecho del año 1 es de helecho o brezo, no de paja. @Antía las temperaturas mensuales siguen interpoladas hasta leer AEMET (bloqueado, `tareas-pc.md` §4.12).
+- **Ideas:** brasas cubiertas con ceniza en la cabaña y fuego vivo en el abrigo; sueño en dos tramos [DEBATIDO], no como regla.
+- **Pregunta 16:** mi postura es **b**, con el riesgo atado al invierno, el hambre y el agotamiento, y «sin contagio» explicado en el códice.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** `diseno/necesidades-y-persona-contrato.md` (0046), provisionales P370–P392 y pregunta 16 en `pendientes.md`.
   - **A1:** `NeedsSystem` con descanso 0–100 y frío de la noche; comida por persona en `FoodSystem` (dos comidas, hambre P106 con la ración de cada uno); efectos en las horas y la calidad de obra, la siega con lluvia y la agenda; criterios N1–N12.

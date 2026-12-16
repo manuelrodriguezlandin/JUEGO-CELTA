@@ -93,3 +93,12 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## 16-12 (ambientación año 1 y año 10–20 de Xoán, 0044 §3)
 - Apta con cambios, sin veto. Vigilar en renders: troncos con puntas planas (= sierra; pedir bisel de hacha), vasijas claras uniformes (pedir pardo-negro con manchas de hoguera), «bajar» al castro viejo (Alto do Castro está más alto), «ninguna estructura se conoce» sin decir «en Castrolandín».
 - La construcción oval de piedra de Castrolandín es de la fase «probablemente s. II a. C.»: no en vistas del s. III.
+
+## 16-12 (maqueta v4 de Xoán: bustos, «Tú», renders año 1 y 10–20)
+- Apta con cambios, sin veto. Vigilar en figuras: pelo de mujer que se lee rapado (casquete corto + trenza = «undercut» moderno; Estrabón III 3, 7 pide pelo largo); cinta en la frente + dos trenzas delante = tópico de indio norteamericano (la banda frontal es de hombres antes de combatir); vestidos ceñidos como punto; caras y flequillos clónicos.
+- Respuestas de vestuario dadas: sayo en busto sí, en trabajo de junio no; teja apagada y desigual (no crudo: *anthinaí* pide color); alfiler de hueso sí, fíbula sencilla solo en la cabeza de más peso. Estatuas de guerreros: no usarlas para la barba (sin leer, Portvgalia bloqueada).
+
+## 16-12 (contrato de necesidades de Roi, 0046)
+- Apto con cambios, sin veto. Respuestas en `trabajo-tiempos-y-rendimientos.md` §10. Postura en la 16: b (catarro atado a invierno, hambre y agotamiento).
+- Vigilar: «escardar el mijo» en mayo (aún sin sembrar); correcciones de época que olvidan la base preindustrial −0,5 de `paleoambiente.md`; lecho de paja el año 1 (no hay paja).
+- Bloqueado: www.aemet.es. Verificados por buscador: Yetish 2015 (Curr Biol 25: 2862–2868), Wehr 1992 (J Sleep Res 1: 103–107), Ekirch 2001 (AHR 106: 343–387), Johnson y Eccles 2005 (Fam Pract 22: 608–613).
