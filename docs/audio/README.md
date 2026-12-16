@@ -126,16 +126,16 @@ Todas son CC0: esta muestra no exige atribución. Licencias leídas en la págin
 Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias leídas en la página de cada sonido el 16-12.
 
 **Base para la época y qué es reconstrucción:**
-- **Siega en verano:** [RECONSTRUCCIÓN] con respaldo parcial (siega de junio a agosto; julio, provisional: `economia-dieta-y-calendario.md`, fila `siega_invierno`). **Hoz de hierro:** generalización del hierro en los ss. V–IV a. C. [CONSENSO]; hoces concretas halladas en castros gallegos, **abierto** (`sonido.md` §12). El corte suena a paja, no a metal: no hay afilado ni golpes de hierro.
-- **Sin trilla:** la trilla con varas o con mallo está pendiente de Iria (abajo); esta muestra no la lleva.
+- **Siega en verano:** [RECONSTRUCCIÓN] con respaldo parcial (siega de junio a agosto; julio, provisional: `economia-dieta-y-calendario.md`, fila `siega_invierno`). **Hoz de hierro:** generalización del hierro en los ss. V–IV a. C. [CONSENSO]; hay una hoz de hierro de enmangue tubular en Torroso (Mos), de finales del s. VII a. C. (De la Peña Santos 1992, p. 381), pero ninguna comprobada del Hierro II: la del 300 a. C. es [RECONSTRUCCIÓN] coherente (`economia-dieta-y-calendario.md`, «Respuestas a Uxía»). El corte suena a paja, no a metal: no hay afilado ni golpes de hierro.
+- **Sin trilla:** esta muestra no la lleva. Para otra: varas sueltas sobre suelo duro, a pocas manos, como [RECONSTRUCCIÓN]; ni mayal ni trilla con animales (respuesta de Iria, mismo documento).
 - **Sin cigarras** (§4.2): grillo de campo, abejas y nada más. Grillos y busardo sintetizados con parámetros aproximados [SIN VERIFICAR].
 - **Aves:** alondra, golondrina, gorrión, paloma torcaz, corneja y busardo, todas autóctonas y en la lista de §4.3 (la paloma torcaz y el busardo, en «bosque» y «monte»), como [RECONSTRUCCIÓN]. Todas de grabaciones de una sola especie o sintetizadas. Ni vencejos (543683, descartado), ni tórtolas.
-- **Atar los haces con pajas retorcidas** y que las niñas espiguen detrás de los segadores: [RECONSTRUCCIÓN] por analogía etnográfica general, sin fuente del Noroeste.
+- **Atar los haces con pajas retorcidas** y que las niñas espiguen detrás de los segadores: [RECONSTRUCCIÓN], sin fuente del Noroeste antiguo. Los haces se siguen de segar con hoz. Lo de espigar tiene una analogía asturiana moderna que no he podido verificar [SIN VERIFICAR]. Si la escanda se cosechaba arrancando la espiga (*mesorias*, también sin verificar), no habría haces de escanda; la hoz sigue valiendo para la cebada y el trigo desnudo.
 
 ### Lo que hay que mejorar (crítica propia)
 
 - La siega sale de solo 15 cortes reordenados: con atención se oye la repetición. Hace falta grabar siega a hoz de verdad, larga y con varias personas.
 - Falta el **canto de trabajo** sin palabras (§6): no lo he sintetizado porque una voz sintética suena falsa; grabación propia.
-- Los grillos sintéticos son correctos de lejos, pero demasiado regulares de cerca; y en julio el grillo de campo ya canta menos: lo propio de la tarde serían también saltamontes del prado y, al anochecer, la chicharra verde. Falta saber qué especies, con un atlas.
+- Los grillos sintéticos son correctos de lejos, pero demasiado regulares de cerca; y en julio el grillo de campo ya canta menos: lo propio de la tarde serían también saltamontes del prado y, al anochecer, la chicharra verde. Falta saber qué especies, con un atlas: no se ha podido consultar ninguno (Iria, «Respuestas a Uxía», 3); la chicharra verde, si entra, al atardecer y de noche, no de día en el campo segado.
 - El murmullo sigue siendo de interior filtrado (como en otoño).
 - Falta el silencio del calor «de verdad» (el mediodía casi mudo de §3.1): esta es la tarde, con algo más de vida.

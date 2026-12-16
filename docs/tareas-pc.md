@@ -99,6 +99,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
 
    Comprobar sobre todo los límites del territorio de los *Cileni* (Pérez Losada 2002, probablemente en *Brigantium* 13 [SIN VERIFICAR]; Sáez Taboada 2002) y las millas del Itinerario de Antonino entre *Turoqua*, *Aquis Celenis* e *Iria*.
 
+9. Siega, trilla e insectos de verano (`04-hierro-castreno/economia-dieta-y-calendario.md`, «Respuestas a Uxía», 16-12-2026). Webs bloqueadas o protegidas desde la nube:
+   - el artículo de *Agricultura* (MAPA) 2002, n.º 837: 228–230, sobre la escanda y las *mesorias* (`www.mapa.gob.es`), y «La escanda: su origen, su cultivo» (`digibuo.uniovi.es`, handle 10651/43507);
+   - Sigaut (1978 y 1985) en Persée (verificación humana) y Peña-Chocarro (1996, *Hulled Wheats*, IPGRI);
+   - el folleto de Viladonga en `www.cultura.gal` (hoces de hierro: ¿de qué fase?);
+   - el trabajo de 2021 de *Graellsia* sobre los ortópteros de la colección de Lourizán (`graellsia.revistas.csic.es`), para saber qué grillos y saltamontes viven en el valle del Umia y cuándo cantan;
+   - el latín de Plinio, *NH* XVIII (siega y trilla), en la edición de Mayhoff, para fijar el número de párrafo.
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).

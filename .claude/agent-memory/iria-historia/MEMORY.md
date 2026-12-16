@@ -30,3 +30,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Mela III (Latin Library §7, §9): «Totam Celtici colunt… Artabri… Celticae gentis». Estrabón III 3, 5: céltico junto al Nerio (Loeb p. 69).
 - Vigilar: etiquetas [CONSENSO] puestas a un solo hallazgo (cuenta de Punta dos Prados) y al puñal de antenas (cronología debatida).
 - 16-12: calendario del juego = año solar atado a solsticios con convención gregoriana actual (21-6, 21-12); juliano descartado (reforma del 45 a. C. y analogías etnográficas en fechas gregorianas). Fiesta 11-11 = «fiesta de la matanza», nunca San Martiño ni Samaín. Respuestas en economia-dieta-y-calendario.md («Respuestas a la agenda diaria»).
+
+## 16-12 (sonido de verano de Uxía)
+- Plinio NH XVIII en inglés: Perseus `1999.02.0137` book=18 chapter=72 (siega y trilla), con WebFetch offset 300000. Mayhoff `1999.02.0138` usa otra numeración de capítulos.
+- De la Peña Santos 1992 (Complutum 2/3) se descarga entera de revistas.ucm.es: hoz de hierro de Torroso, p. 381.
+- Bloqueados: www.mapa.gob.es, digibuo.uniovi.es, www.cultura.gal, graellsia.revistas.csic.es; Persée PDF pide verificación humana (altcha).
