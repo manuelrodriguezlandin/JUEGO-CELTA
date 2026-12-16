@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "galsim/agenda.hpp"
+#include "galsim/skills.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -1090,7 +1091,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             for (std::size_t k = 0; k < kSpecies; ++k) t.heads[k] += s.heads[k];
             last_shortage = std::max(last_shortage, s.last_shortage);
             if (People::age_years(all[id - 1], today) >= agenda_->data().params.adult_age) {
-                work_sum += work_factor(id);
+                work_sum += skills_ != nullptr ? work_factor(id) * skills_->yield_factor(id, skill_code::kField)
+                                               : work_factor(id);
                 ++workers;
             }
         }

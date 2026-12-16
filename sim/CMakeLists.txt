@@ -17,6 +17,7 @@ add_library(galsim_core STATIC
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
+  src/skills.cpp
   src/naming.cpp
   src/event_log.cpp
   src/orders.cpp
@@ -92,6 +93,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_food_criteria apps/food_criteria/main.cpp)
   target_link_libraries(galsim_food_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_food_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the skills (ADR 0037): galsim_skill_criteria --comprobar.
+  add_executable(galsim_skill_criteria apps/skill_criteria/main.cpp)
+  target_link_libraries(galsim_skill_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_skill_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -109,6 +114,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_skills.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

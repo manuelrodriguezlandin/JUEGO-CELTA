@@ -1,5 +1,6 @@
 #include "galsim/world.hpp"
 
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -183,7 +184,14 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     config.start_year = in.i32();
     const std::int64_t days = in.i64();
     EventLog events;
-    if (!in.ok() || days < 0 || !events.load(in, days)) {
+    if (!in.ok() || days < 0 || days > kMaxDaysElapsed) {
+        return false;
+    }
+    const std::int64_t last_year = std::int64_t{config.start_year} + days / kDaysPerYear;
+    if (last_year > std::numeric_limits<std::int32_t>::max()) {
+        return false;
+    }
+    if (!events.load(in, days)) {
         return false;
     }
     Settlements settlements;

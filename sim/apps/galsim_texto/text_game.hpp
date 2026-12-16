@@ -128,6 +128,11 @@ private:
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
     void show_agenda(std::string_view who, std::ostream& out) const;
     void show_people(std::ostream& out) const;
+    // oficios [quién] (P140, ADR 0037): the castro's skills at a glance, or one person's sheet.
+    void show_skills(std::string_view who, std::ostream& out) const;
+    void show_skill_sheet(PersonId id, std::ostream& out) const;
+    // People by number or name (living, for names); empty if nobody.
+    std::vector<PersonId> find_people(std::string_view who) const;
     void show_orders(std::ostream& out) const;
     void show_catalog(std::ostream& out) const;
     void submit(std::span<const std::string_view> words, std::ostream& out);
@@ -148,6 +153,7 @@ private:
     const AgendaSystem* agenda_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

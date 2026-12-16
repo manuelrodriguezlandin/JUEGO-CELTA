@@ -144,6 +144,11 @@ public:
     // (ADR 0022). Saves of format 5 still load, with no orders.
     static constexpr std::uint32_t kSaveFormatVersion = 6;
     static constexpr std::uint32_t kOldestSaveFormatVersion = 5;
+    // Longest span a save may cover: 20 000 years, three times the whole game
+    // (Neolithic to the Roman conquest). A save with more days, or whose last
+    // year does not fit in the 32-bit year of Date, is rejected (it can only
+    // come from a corrupt or forged file and would overflow the calendar).
+    static constexpr std::int64_t kMaxDaysElapsed = std::int64_t{20000} * kDaysPerYear;
 
 private:
     bool load_unchecked(std::span<const std::byte> data);

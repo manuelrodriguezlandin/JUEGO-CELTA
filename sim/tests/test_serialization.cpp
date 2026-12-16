@@ -118,6 +118,30 @@ TEST_CASE("Loading invalid data fails and leaves the world unchanged") {
         save.push_back(std::byte{1});
         CHECK_FALSE(world.load(save));
     }
+    SUBCASE("absurd number of days (header: magic, version, seed, start year, days)") {
+        constexpr std::size_t kDaysOffset = 4 + 4 + 8 + 4;
+        const auto put_days = [&](std::int64_t days) {
+            for (std::size_t i = 0; i < 8; ++i) {
+                save[kDaysOffset + i] = static_cast<std::byte>((static_cast<std::uint64_t>(days) >> (8 * i)) & 0xFFU);
+            }
+        };
+        put_days(World::kMaxDaysElapsed + 1);
+        CHECK_FALSE(world.load(save));
+        put_days(std::numeric_limits<std::int64_t>::max());
+        CHECK_FALSE(world.load(save));
+        put_days(-1);
+        CHECK_FALSE(world.load(save));
+    }
+    SUBCASE("a start year whose last year overflows") {
+        constexpr std::size_t kYearOffset = 4 + 4 + 8;
+        const std::uint32_t year = static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max() - 1);
+        for (std::size_t i = 0; i < 4; ++i) save[kYearOffset + i] = static_cast<std::byte>((year >> (8 * i)) & 0xFFU);
+        constexpr std::int64_t kDays = 3 * kDaysPerYear;
+        for (std::size_t i = 0; i < 8; ++i) {
+            save[kYearOffset + 4 + i] = static_cast<std::byte>((static_cast<std::uint64_t>(kDays) >> (8 * i)) & 0xFFU);
+        }
+        CHECK_FALSE(world.load(save));
+    }
     SUBCASE("different systems") {
         World other(WorldConfig{});
         CHECK_FALSE(world.load(other.save()));
