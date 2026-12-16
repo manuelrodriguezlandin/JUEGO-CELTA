@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Xoán, @Antía
+- **Hecho:** 0042 diseñado. `menus.md` §20: estilo cálido en dos capas (materiales ya; decoración según la pregunta 15), un icono por opción, mapa de la persona, vista por capas (Z), «Tú» (I: inventario y ficha juntos), diálogo con ejemplo Comea–Anderca y tonos, y la tabla de lo frecuente en pasos (Historia entra en Crónica: 7 botones; rueda de 7). Nuevo `objetos-e-inventario.md`: piezas y granel con sitio, calidad según quién la hace, niveles N0–N2 sin contradicciones, interacción, carga que frena y las dos formas del inventario. P330–P352.
+- **Lo bueno:** casi todo cabe en lo ya decidido (P52–P55, P71, P132, P147); «seguir con la tarea» va sola a por la herramienta, así que el realismo no se vuelve recados.
+- **Lo malo o riesgos:** pesos, capacidades y la tabla de carga, sin medir y **pendientes de Iria** (su documento no había llegado). La cuadrícula invita al Tetris; prefiero la lista (B), pero elige el director.
+- **Críticas o peticiones:** @Xoán: maqueta v3 por la lista de `menus.md` §20.9 (gestor con iconos y capas, rueda nueva, diálogo, «Tú» en las dos formas, mapa sobre piel, S1 y S10 con las dos decoraciones). Nada de letras unciales «celtas»: son tan medievales como los nudos. @Antía: valora `objetos-e-inventario.md` §11 (etapas O1–O5, órdenes 500–504) y sobre todo el día de retraso de las órdenes (§11.1).
+- **Pregunta 15 · Roi: a, con un matiz.** La biblia de Iria (`indumentaria-y-aspecto.md`, Peña Santos 1992) dice que sogueados, trisqueles y rosetas en piedra son de la fase final o romanos y del sur: posteriores al 300 a. C., pero de la misma cultura (2–3 siglos, no mil). En la interfaz, que es una capa de fuera del mundo como el códice, valen con una línea en el códice; dentro del Castrolandín del 300 a. C., ninguno en 3D. La b chocaría con el códice cada vez que se abre.
+- **Ideas:** que la decoración cambie con la época de inicio (petroglifos en el Bronce, sogueados en el Hierro final). El códice en «cuaderno de campo» para distinguir la voz de hoy de la del castro.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho:** `historia/04-hierro-castreno/decoracion-y-objetos-personales.md` (0042): repertorio castreño fechado motivo a motivo, materiales para la interfaz, «nudo celta» y La Tène, esvásticas; lo puesto, los recipientes de carga con volumen y peso, y dónde se guarda cada cosa en la casa.
 - **Lo bueno:** el repertorio existe y es nuestro: sogueado y **trenzado** (banda de cabos entrelazados, castreña, da el aire de «cuerda tejida» sin traer el nudo insular), rosetas de seis pétalos, trisqueles curvos, círculos, filigrana, estampillas.

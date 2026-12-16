@@ -706,3 +706,295 @@ Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los reto
 - **Atajos que chocan** entre el gestor y la persona: el mismo dedo hace cosas distintas (Q gira la cámara arriba y abre la rueda abajo). Se prueba en la maqueta; si confunde, la rueda pasa al botón central del ratón.
 - **La dificultad «Más llevadero» toca el mundo:** es fácil que se convierta en la que todos juegan y que el juego se mida con ella. Los criterios (C1–C9, H1.4) se miden siempre con «Realista».
 - **Elegir después** (P189) se aparta de la letra de 0025 §1. Si el director quiere la elección obligatoria, basta con quitar el botón.
+
+## 20. Revisión de 0042: estilo cálido, iconos, mapa, capas, inventario y diálogo
+
+_Roi, 16-12-2026, tarde. Encargo de [0042](../decisiones/0042-interfaz-calida-inventario-interaccion-y-capas.md). Lo de detalle, provisional (P345–P352, §20.10). El estilo concreto de la decoración espera a la pregunta 15 de `pendientes.md`; todo lo demás sirve con cualquier respuesta._
+
+### 20.1 El estilo cálido en todas las pantallas (0042 §2 y §7; P346)
+
+**El principio:** la interfaz parece **hecha a mano con los materiales del castro**, no impresa. Se separa en dos capas para que Xoán pueda avanzar ya:
+
+1. **Materiales (valen con cualquier respuesta a la pregunta 15):**
+   - **Paneles de lana tejida** (sarga o pata de gallo, en pardos, crudos, negro y los tintes de `indumentaria-y-aspecto.md` §2.5), tensados en **bastidores de madera de roble** con la veta a la vista.
+   - **Botones de madera tallada o de hueso**, que se hunden al pulsarlos; las pestañas, de **cuero cosido** con su puntada.
+   - **Esquinas atadas con cordel**; separadores de cuerda.
+   - **El mapa, sobre piel curtida** (§20.3); los avisos, como **tablillas de madera** colgadas.
+   - **Lo que no es del mundo se distingue:** el códice (la voz de hoy, de la arqueología) va en **papel de cuaderno de campo**, con su lápiz y su escala. Así el jugador sabe, sin leerlo, cuándo le habla el castro y cuándo le habla el estudio.
+2. **Decoración (depende de la pregunta 15):** cenefas en los bordes, adornos en las esquinas y en los botones principales.
+   - Con **a** o **c**: el repertorio castreño que verifique Iria (sogueado o cordón, espirales, trisqueles, rosetas, círculos), **sin esvásticas curvas** (postura de Breogán).
+   - Con **b**: entrelazados en esa misma capa, nada más.
+
+**Reglas de claridad (no negociables, para que lo bonito no se vuelva difícil):**
+- **Nada de adorno detrás del texto.** El texto va siempre sobre un fondo liso (el crudo de la lana o el pardo del cuero) con contraste suficiente para leerse de un vistazo (objetivo: 4,5 a 1, la norma habitual de accesibilidad).
+- **Densidad según la pantalla:** marcos grandes y ricos en el inicio (S1), la pausa (S10), el códice y los fines (S16–S17); **marcos finos** en el gestor (la barra y los paneles) y **casi nada** en el modo persona, que sigue sin interfaz (P53).
+- **Tipografía:** títulos con letra de aspecto **inciso** (como grabada), y el cuerpo con una letra muy legible y de buen tamaño. **Nada de letras «celtas» unciales:** son de los manuscritos irlandeses medievales, el mismo anacronismo que los nudos (Iria lo confirma). Fuentes de licencia libre (OFL), en `licencias.md` (Xoán).
+- **Los colores dicen algo y siempre igual:** la certeza (Se sabe · Se discute · Reconstruido · Licencia creativa) con su color discreto de P197; lo gris, con su razón; lo nuevo, con un brillo de brasa. Ningún significado solo por el color (daltonismo): siempre con palabra o forma.
+- **Sonido de materia** (P198, Uxía): madera, paño, cuero y piedra; casa con los materiales.
+
+**Cada pantalla** (para la maqueta v3):
+
+| Pantalla | Cómo se viste |
+|---|---|
+| S1 Inicio | Las opciones en un bastidor de madera grande sobre el paisaje; la opción activa, con su icono grabado |
+| S8 Gestor | Barra de arriba como una **correa de cuero** con la estación y la comida; botones de abajo como **fichas de madera** con su icono y su letra; paneles de lana en bastidor fino |
+| Ventana de asamblea y sucesos | Un **paño grande** con las casas en corro alrededor de la propuesta |
+| S9 Persona | Nada fijo. La rueda (Q), un **disco de madera** con los iconos tallados |
+| «Tú» (I) | La piel extendida en el suelo con lo que se lleva encima (§20.5) |
+| Mapa (M) | Piel curtida (§20.3) |
+| Diálogo | Una **banda de lana** a lo ancho, abajo (§20.6) |
+| S10 Pausa, S11–S13 | Bastidor grande; las ranuras de guardado como tablillas |
+| S14 Códice | Cuaderno de campo (la voz de hoy) |
+
+### 20.2 Un icono por opción (0042 §1; P345)
+
+**La regla:** si existe un símbolo universal (pausa, velocidades, guardar), se mantiene, **dibujado con el estilo** (grabado en madera); si no, un **objeto o un lugar del 300 a. C.** que se entienda sin leer. Cada icono va siempre con su palabra y su tecla. Los dibuja Xoán (material propio); Iria revisa que cada objeto sea de la época.
+
+**Gestor (botones de abajo y barra):**
+
+| Opción | Icono | Por qué |
+|---|---|---|
+| **Castro** (C) | Una **cabaña redonda con cubierta cónica** y un hilo de humo | Es la casa del 300 a. C. en Castrolandín; el humo es «aquí vive gente» |
+| **Asamblea** (J) | Un **cuerno** de llamada | El cuerno llama a la asamblea en el mundo (§13, idea de Iria): el icono y el sonido dicen lo mismo |
+| **Obras** (O) | **Dos estacas con una cuerda tendida** (el replanteo) | El primer gesto de toda obra (`construccion.md` §7); no se confunde con «Castro» |
+| **Crónica** (R), con **Historia** dentro (§20.7) | Un **hogar con su fuego** | Lo que pasó se cuenta junto al fuego; no hay escritura en el castro |
+| **Mapa** (M) | Un **cerro con un río** que serpentea al pie | El cerro de Castrolandín y el Umia |
+| **Llevar** (Tab) | Una **huella de pie descalzo** | Bajar al suelo, ir a pie |
+| **Códice** (L) | Una **paleta de arqueólogo** | Es la voz de hoy, no del castro: lo dice el icono |
+| **Menú / pausa** (Esc) | **‖** grabado | Universal |
+| **Velocidades** | **▶ ▶▶ ▶▶▶ ▶|** grabados | Universal |
+| **Comida** (barra) | Un **cuenco con grano** | Lo que se mide |
+| **Gente** (barra) | **Tres figuras** de pie | Ídem |
+
+**Persona (la rueda de Q y la ficha):**
+
+| Opción | Icono |
+|---|---|
+| Seguir con la tarea (F) | Dos manos con la hoz |
+| Hacer otra cosa | La hoz y el huso cruzados |
+| Ir a… (abre el mapa) | Huellas que se alejan |
+| Hablar con… (incluye pedir y ofrecer, §20.7) | Dos cabezas de perfil, frente a frente |
+| Dormir o descansar | El sayo enrollado |
+| Tú: lo que llevas, sientes y sabes (I) | El zurrón |
+| Subir al organizador (Tab) | Un ave planeando (la vista desde arriba) |
+| Mapa (M) | El cerro con el río (el mismo que en el gestor) |
+
+**Estados**, con las ayudas completas (P53): cuenco vacío (hambre), brasas apagadas (frío), espalda doblada (cansancio), gota (sed). Con las discretas, no salen: se ven en el mundo.
+
+### 20.3 El mapa de la persona (0042 §3; P347)
+
+**Qué es:** el mapa de lo que **ella** conoce, no el del mundo. Se abre con **M** (o desde «Ir a…» en la rueda), ocupa casi toda la pantalla y **frena el tiempo a la cuarta parte**, como la rueda (P194). **Sin minimapa fijo:** la persona sigue sin interfaz (P53); con las ayudas completas, solo una pequeña brújula arriba.
+
+**Cómo se ve:** **piel curtida extendida**, con el relieve sombreado en tierra y ocre, los ríos en trazo oscuro y los sitios dibujados como pequeños dibujos (la cabaña, el campo, el bosque). **No pretende ser un objeto del castro:** no hay prueba de mapas en la cultura castreña, y el códice lo dice («El mapa es una ayuda del juego: dibuja lo que esta persona conoce»). Es piel porque el papel no existe y el estilo pide materia; **la tablilla tallada** se descarta porque no se lee igual de bien con el zoom.
+
+**Qué enseña:**
+- **Dónde está ella:** una marca clara (su silueta pequeña con la dirección a la que mira). Es lo primero que se ve: el mapa se abre centrado en ella.
+- **Lo que conoce de sobra,** dibujado entero: su casa, los campos de su casa, la croa, la fuente, el pasto y el monte donde va, el castro viejo y el camino entre los dos. Salen de los lugares de la agenda (casa, croa, campos, pasto_monte, bosque, rio_fuente) y de su historia (dónde nació, dónde vivió).
+- **Lo que ha pisado:** lo que se va descubriendo a medida que anda, con el trazo seguro.
+- **Lo que solo conoce de oídas** (le han contado, `personas.md` §11): trazo suave y punteado, con su nombre en su voz («donde dicen que hay buen junco»).
+- **Lo que no conoce:** la piel en blanco, sin dibujo. Ni niebla de guerra en cuadrícula ni «?»: simplemente, no está.
+- **Nombres en su voz** (guía de habla): «el castro viejo», «la fuente», «el monte de los robles»; nunca «Alto do Castro» ni topónimos de hoy. Con las ayudas completas, al pasar el ratón, el nombre de hoy entre paréntesis y en el color del códice.
+- **Dos acercamientos:** **el castro** (las casas y la croa, con la de los suyos marcada) y **los alrededores** (el territorio de `territorio-del-castro.md`). Más allá, cuando exista el mapa grande, la comarca que conozca.
+
+**Qué no enseña:** a otras personas (no hay «dónde está Camalus»: hay que buscarlo o preguntar), lo que ella no sabe (ni el ganado ajeno ni lo que hay en otras casas), cifras.
+
+**Qué hace:** clic en un sitio conocido → **«Ir allí»** (anda sola hasta allí, como «Ir a…»; el tiempo vuelve a correr normal mientras anda y se puede interrumpir con cualquier tecla de movimiento). Así «Ir a…» y el mapa son la misma cosa (§20.7).
+
+```
+┌ LO QUE CONOCE COMEA ──────────────────────────────────────── [castro] [alrededores] ┐
+│                         ·  ·  ·  ·  (monte, de oídas: «donde dicen que hay junco»)   │
+│        ≈≈ bosque de robles ≈≈                                                        │
+│                  ╲                                                                   │
+│        campos de  ╲      ▲ CROA                                                      │
+│        tu casa ▦▦  ╲    ◯◯◯  ◯ ← tu casa                                             │
+│                     ╲  ◯ ◯ ◯                                                         │
+│          ~~~~~~~~~   ●➤ estás aquí (camino del castro viejo)                         │
+│      ~~ río ~~~~                ╲                                                     │
+│                                   ▲▲ el castro viejo                                 │
+│                                                                                      │
+│  Clic en un sitio: Ir allí · Rueda: acercar · M o Esc: cerrar                        │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+**En el gestor**, M sigue siendo el mapa de la comarca (§4.2) con el mismo aspecto de piel, pero con todo lo que sabe el castro y no lo de una sola persona.
+
+**En `galsim_texto`:** `mapa` en modo persona da la lista de lugares que conoce, con el que está marcado y los de oídas aparte; `ir <lugar>` sigue igual.
+
+### 20.4 La vista por capas (0042 §8; P348)
+
+**Qué hace:** quita por capas lo que tapa el interior. **Z** pasa por tres estados y vuelve al primero; también hay un botón de tres posiciones en la barra del gestor (icono: una cabaña cortada).
+
+| Estado | Qué se ve |
+|---|---|
+| **1 · Entera** | Como es |
+| **2 · Sin techos** | Fuera las cubiertas (y los aleros); se ven el suelo, el hogar, los bancos, las vasijas, la gente dentro y el armazón cortado a la altura de las paredes |
+| **3 · Sin paredes** | Las paredes cortadas a la altura de la rodilla; se ve el interior entero, la planta y, en las obras, qué tareas están hechas (postes, entramado, barro) y, con la piedra (etapa 3), las hiladas con su calidad |
+
+**En el gestor:**
+- **Sin nada seleccionado,** Z corta **todas** las construcciones del castro: sirve para ver de un golpe quién duerme bajo techo y qué tiene cada casa.
+- **Con una casa u obra seleccionada,** Z corta **solo esa**, y la cámara se acerca un poco: el «corte de una cabaña» que enseñará Xoán.
+- **Lo que se ve dentro** es el estado real (objetos en su sitio, `objetos-e-inventario.md` §5; gente en su franja). No da cifras nuevas: el grano se ve en sus vasijas, no en kilos.
+
+**En el modo persona (límites):**
+- Solo funciona en la **cámara en tercera persona** (en primera persona no hace falta: se ve lo que tienes delante).
+- Solo corta **la construcción en la que está ella** o una de **su casa** o de **su obra** a menos de unos 20 m. Las casas ajenas no se abren: verlas por dentro sería saber lo que ella no sabe (información imperfecta, 0009) y espiar en un juego de gente con vida propia.
+- Solo llega al **estado 2** (sin techo); el 3 es del gestor. Dentro de la casa, el corte se hace solo al entrar si la cámara choca con la cubierta (como en cualquier juego en tercera persona), y Z lo deja fijo.
+- Con las ayudas en «inmersión total» no está.
+
+**En `galsim_texto`:** no aplica (no hay cámara). `mirar` dentro de una casa ya cuenta lo que hay.
+
+### 20.5 El inventario y la ficha juntos: «Tú» (I) (0042 §4; P349)
+
+- **I** abre un solo panel, **«Tú»**, con cuatro pestañas: **Lo que llevas** (el inventario, se abre por defecto), **Lo que sientes**, **Lo que sabes** y **Hoy** (lo que se espera de ti). Sustituye a la ficha de §5.3, que tenía tres pestañas en I: así hay **un botón de inventario** (lo que pide el director) sin una tecla más para la ficha.
+- **Lo que llevas:** las dos formas de `objetos-e-inventario.md` §8.4 (cuadrícula o lista); el director elige en la demo.
+- **Abrir «Tú» frena el tiempo** a la cuarta parte, como la rueda y el mapa (en todas, la misma regla).
+
+### 20.6 El diálogo (0042 §6; P350)
+
+**Sobre lo diseñado** (`primera-persona.md` §9, P54, P71): se habla por temas y la respuesta sale de la simulación (relación, carácter, ánimo, parentesco, lo que sabe), deja memoria y una línea en la crónica. Lo nuevo es **cómo se ve** y **cómo crece**.
+
+**Cómo se ve:**
+- Una **banda de lana** a lo ancho, en el tercio de abajo; la cámara se acerca a la otra persona por encima del hombro de la tuya. El mundo sigue y se ve detrás.
+- **Arriba de la banda:** su nombre, su relación contigo o su casa (P53) y **su gesto en palabras** («te mira con cansancio»). Ninguna cifra de relación ni de ánimo; con las ayudas completas, una línea más: «Os lleváis bien · le debes dos jornadas».
+- **En medio:** lo que dice, entre comillas latinas, en castellano sobrio (guía de habla de Iria). Espacio pasa la frase.
+- **Abajo:** los temas como **fichas de madera** con su icono; los que no se pueden, en gris con su razón.
+- **Al acabar:** una línea que se desvanece con lo que queda: «Anderca lo recordará: la ayudaste».
+- **El tiempo** se frena a la cuarta parte mientras se habla (como la rueda): hablar cuesta un rato, pero el mundo no se para.
+
+**Conversación de ejemplo** (semilla 42, primavera del 300 a. C., día 40). El jugador lleva a **Comea**, de la casa de Burnus. En la fuente se encuentra a **Anderca**, la mujer de Boutius: su casa es la que subió con menos grano (`campanas.md` §6). Frases de ejemplo, **pendientes de la revisión de Iria**.
+
+```
+                                    (la fuente; Anderca llena un odre, Medama a su lado)
+┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+│  ANDERCA · de la casa de Boutius · te mira con cansancio                                     │
+│                                                                                              │
+│  «Bien no estamos. El grano se nos va antes de tiempo y hasta la siega queda mucho.         │
+│   Medama come como una mayor.»                                                               │
+│                                                                                              │
+│  [Cómo está] [Preguntar por…] [Pedir…] [Ofrecer…] [Buscar apoyo…] [Contar…] [Consolar]       │
+│  [Reprochar — no hay nada que reprocharle]                                      [Despedirse] │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+El jugador elige **Buscar apoyo… → «Que todas las casas coman menos hasta la siega»** (la ración de la asamblea de verano):
+
+```
+│  ANDERCA · lo piensa                                                                         │
+│  «Si lo pide tu casa, Boutius no dirá que no; es lo que él quería. Pero que sea igual para  │
+│   todas: que no coman menos solo los que tienen menos.»                                      │
+│                                                                                              │
+│  · La casa de Boutius apoyará la ración en la asamblea de verano                       (se va)│
+```
+
+La respuesta sale de la simulación: su casa va justa (la propuesta le conviene), su relación con la casa de Burnus es buena y su carácter pide justicia en el reparto. Con otra persona o en otro momento, otra respuesta. **Lo que se consigue abajo sirve arriba:** la postura de la casa de Boutius cambia en el sondeo del gestor.
+
+**Más adelante, con respuestas de tono** (0025 §3, P71). Tras su frase, el jugador contesta con 2–4 opciones, cada una con su tono marcado por un pequeño icono (mano abierta, conciliador; puño, firme; perfil vuelto, evasivo; sonrisa, con humor):
+
+```
+│  ANDERCA                                                                                     │
+│  «…Pero que sea igual para todas.»                                                           │
+│                                                                                              │
+│  1 ✋ «Mientras tanto, os podemos dejar algo de grano hasta la siega.»   (promete: deja deuda)│
+│  2 ✊ «Cada casa llega con lo suyo. La ración es para que nadie se quede atrás.»             │
+│  3 ◐ «Eso lo dirán las casas cuando se junten.»                                              │
+│  4 ☺ «Con lo que come Medama, a vosotros os tocaría ración doble.»                           │
+```
+
+- **Las opciones cambian la respuesta, no la arreglan:** con la 1, Anderca agradece y la casa de Burnus queda comprometida (si no cumple, reproche más adelante); con la 2, según su carácter, se ofende o lo respeta; la 3 no compromete y no gana nada; la 4 puede acercar o sentar mal, según el ánimo y la relación.
+- **Lo que no puede decir no sale:** Comea no puede prometer grano de una casa que no encabeza sin que cuente como promesa suya (P71: la posición limita).
+- **Qué necesita el núcleo:** ya previsto en `primera-persona.md` §13 (código de reacción en cada respuesta y el tono en p3 de la orden «Hablar»). Lo nuevo: el tema **Ofrecer** como tema propio (antes iba en «Pedir u ofrecer» de la rueda).
+
+**En `galsim_texto`:** `hablar anderca apoyo` y la respuesta en dos líneas, como hoy; con tonos, `responder <n>`.
+
+### 20.7 Que sea completo e intuitivo: lo frecuente, en cuántos pasos (P351)
+
+**Lo que un jugador quiere hacer a menudo, en el gestor:**
+
+| Quiere… | Cómo | Pasos | Cambio |
+|---|---|---|---|
+| Saber si hay comida | Mirar la barra | 0 | — |
+| Saber qué pasa y por qué | Clic en un aviso (la cámara va allí y abre la causa) | 1 | — |
+| Ver una casa | Clic en ella | 1 | — |
+| Parar o acelerar | Espacio, 1–4 | 1 | — |
+| Ver por dentro | Z (con la casa seleccionada, solo esa) | 1–2 | **Nuevo** |
+| Bajar a una persona | Doble clic | 1 | — |
+| Sondear o proponer en la asamblea | J · elegir · Sondear o Proponer | 3 | — |
+| Ver cómo va una obra | Clic en la obra (o O · elegir) | 1–2 | — |
+| Sugerir una obra | O · plano · colocar · confirmar | 4 | — |
+| Lo que ha pasado en una casa | Su ficha → «Lo que ha pasado» | 2 | **Junta:** la crónica filtrada desde la ficha |
+| Ver los objetivos | H | 1 | **Junta:** Historia es una pestaña de Crónica; H va directo |
+| Saber qué herramientas faltan | C → Herramientas y almacén | 2 | **Nuevo** |
+| Leer qué se sabe de algo | Seleccionar · L | 2 | — |
+| Guardar | F5 | 1 | — |
+
+**Lo que un jugador quiere hacer a menudo, llevando a una persona:**
+
+| Quiere… | Cómo | Pasos | Cambio |
+|---|---|---|---|
+| Hacer lo que toca | F (va sola a por la herramienta) | 1 | **Nuevo:** sin recados (`objetos-e-inventario.md` P336) |
+| Hablar con alguien | Mirarlo · E · tema | 2 | — |
+| Pedir u ofrecer algo | Mirarlo · E · Pedir u Ofrecer | 2 | **Junta:** fuera de la rueda; son temas del diálogo |
+| Coger algo | Acercarse · E (entra donde quepa) | 1 | **Nuevo** |
+| Dejar lo de la mano | G | 1 | **Nuevo** |
+| Dar algo a alguien | Mirarlo · mantener E · Dar · elegir | 3 | **Nuevo** |
+| Ver qué llevo | I | 1 | **Nuevo** |
+| Comer | E sobre la comida (o I · comer) | 1 | **Nuevo** |
+| Saber dónde estoy | M | 1 | **Nuevo** |
+| Ir a un sitio | M · clic · Ir allí (o Q · Ir a… · clic) | 2–3 | **Junta:** «Ir a…» abre el mapa |
+| Cuánto grano tiene su casa | Abrir la vasija (E) o I · Lo que sabes | 1–2 | — |
+| Cómo se siente | I · Lo que sientes | 2 | **Junta:** la ficha está dentro de «Tú» |
+| Dormir | Q · Dormir | 2 | — |
+| Ver dentro de su casa | Z (tercera persona) | 1 | **Nuevo** |
+| Volver al gestor | Tab | 1 | — |
+
+**Lo que se quita o se junta:**
+1. **Crónica e Historia, un solo botón** (Crónica, con la pestaña Historia; H sigue llevando directo). El gestor pasa de 8 botones a 7.
+2. **La rueda de la persona, de 8 sectores a 7:** fuera «Pedir u ofrecer» (son temas del diálogo) y «Lo que sabes» (está en «Tú», I); entra **«Lo que llevas»** (I). «Ir a…» abre el mapa.
+3. **Ficha e inventario, un solo panel** («Tú», §20.5).
+4. **Una sola regla de tiempo** para todo lo que se abre en el modo persona (rueda, mapa, «Tú», diálogo): frena a la cuarta parte; nada lo para salvo la pausa.
+
+**La rueda queda así:**
+
+```
+                          Seguir con la tarea (F)
+               Ir a… (mapa)                       Hablar con…
+        Dormir o descansar        ( Q )            Hacer otra cosa
+               Lo que llevas (I)                  Subir al organizador (Tab)
+```
+
+**Lo que sigue sin estar, a propósito:** botones de «mandar» en el gestor (0018 §10); minimapa y barras en la persona (P53).
+
+### 20.8 Atajos nuevos (P352)
+
+Añadidos a §12: **M** en la persona (su mapa), **Z** en los dos modos (capas), **G** en la persona (dejar lo de la mano) e **I** como «Tú» (inventario y ficha). Ninguna choca: en el gestor Z, G e I estaban libres; en la persona, M, Z y G. Riesgo: Z está junto a la A de andar; si en la maqueta se pulsa sin querer, pasa a la tecla N.
+
+### 20.9 Lo que necesita Xoán para la maqueta v3
+
+**Pantallas nuevas o rehechas, por prioridad:**
+1. **S8 Gestor** con los iconos de §20.2, la barra de cuero y los 7 botones; **la misma pantalla con Z en el estado 2 y 3** (todas las casas cortadas) y con **una cabaña seleccionada cortada** (el corte que pide 0042 §8).
+2. **S9 Persona** con la rueda nueva (7 sectores con iconos) y **el diálogo** de §20.6 (las dos primeras capturas; la de tonos, como «más adelante»).
+3. **«Tú» (I)** con **las dos formas** del inventario (cuadrícula y lista), con el contenido de `objetos-e-inventario.md` §8.4 (Comea con el cesto de brezo).
+4. **El mapa de la persona** (§20.3), con Comea entre su casa y el castro viejo.
+5. **S1 Inicio** y **S10 Pausa** con el marco grande, en **dos versiones de decoración** (pregunta 15: castreña y entrelazada), con los mismos materiales debajo.
+
+**Lo que tiene que comunicar:**
+- cálido y hecho a mano, nunca un menú frío, **sin perder legibilidad** (reglas de §20.1);
+- cada icono se entiende sin leer su palabra (prueba: enseñar los iconos sueltos y adivinar);
+- el mapa enseña lo que ella conoce, no el mundo;
+- las capas dejan ver dentro sin quitar el castro de su sitio;
+- el códice se distingue del castro (cuaderno de campo frente a lana y madera).
+
+**Cómo se comprueba:** la tabla de §20.7 contada en la maqueta (ningún paso de más) y la primera vez del director: ¿encuentra el inventario, el mapa y las capas sin preguntar?
+
+### 20.10 Provisionales de detalle (P345–P352)
+
+| N.º | Decisión provisional (★) | Otras opciones | Dónde se nota |
+|---|---|---|---|
+| P345 | Un icono por opción: símbolo universal si existe (pausa, velocidades), si no, un objeto o lugar del 300 a. C.: cabaña con humo (Castro), cuerno (Asamblea), estacas con cuerda (Obras), hogar (Crónica), cerro y río (Mapa), huella descalza (Llevar), paleta de arqueólogo (Códice); en la persona, los de §20.2 | Iconos abstractos; todo con objetos de época | Gestor y persona |
+| P346 | Estilo en dos capas: materiales (lana en bastidor de roble, madera tallada, hueso, cuero cosido, cordel, piel curtida para el mapa) y decoración según la pregunta 15; el códice en cuaderno de campo; nada de adorno detrás del texto, contraste 4,5 a 1, sin letras unciales «celtas» | Un solo estilo para todo; sin distinguir el códice | Todas las pantallas |
+| P347 | Mapa de la persona con M (o «Ir a…»), a pantalla casi completa sobre piel, frena el tiempo a ¼; solo lo que ella conoce (entero, pisado o de oídas), sin personas ni cifras; nombres en su voz; «Ir allí» con un clic; sin minimapa | Minimapa fijo; mapa del mundo entero; tablilla tallada | Modo persona |
+| P348 | Vista por capas con Z: entera, sin techos, sin paredes (a la rodilla); en el gestor, todo o lo seleccionado; en la persona, solo en tercera persona, solo su sitio, su casa o su obra (≤ 20 m) y solo sin techos | Capas libres también en la persona; solo en el gestor | Gestor y persona |
+| P349 | «Tú» (I): inventario y ficha en un panel con cuatro pestañas (lo que llevas, sientes, sabes, hoy), abierto en el inventario; frena a ¼ | Inventario y ficha en teclas distintas | Modo persona |
+| P350 | Diálogo en una banda de lana abajo, gesto en palabras, temas como fichas, línea final de lo que queda; frena a ¼; «Ofrecer» como tema propio; tonos con icono cuando lleguen (P71) | Ventana central que para el tiempo | Conversación |
+| P351 | Juntar: Historia dentro de Crónica (7 botones), rueda de 7 sectores (fuera «Pedir u ofrecer» y «Lo que sabes», dentro «Lo que llevas»), «Ir a…» abre el mapa, una sola regla de tiempo en la persona | Mantener los 8 botones y la rueda de P194 | Gestor y persona |
+| P352 | Atajos nuevos: M (mapa de la persona), Z (capas), G (dejar), I («Tú») | Otras letras (N si Z se pulsa sin querer) | Controles |
