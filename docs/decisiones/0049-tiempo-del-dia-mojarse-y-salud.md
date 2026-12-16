@@ -49,6 +49,21 @@
 - **Medido:** S7 OK (6 %, 13 %, 16 %, 22 %, 20 %). S8: primer año −0,5 %, 1–4 +4,2 %, 50–64 −1,5 %; **5–49 +6,6 % y 65 o más −10,4 % no cumplen** (el mal de pecho da el 16 % de las muertes de 5–49 frente a una parte de 0,11, y el 20 % de las de 65 o más frente a 0,24). S12: 15 % de obra perdida (antes 20 %). **K4a 22,5 %** (antes 23,3 %; pide 5–20 %). **N8: horas por cabaña +13 %** (pide ±5 %; antes +3,9 %): volver a casa a secarse alarga las obras. **K11:** 11 fallos en 47 481 comprobaciones, todos en la semilla 74: una casa de la agenda formada por un niño de 6 años solo, en un abrigo, que la asamblea no cuenta; es un caso raro de las casas provisionales que el camino nuevo de P412 destapa, no de la lluvia.
 - P413 y P414: confirmadas; P414 entra con B1 (ADR 0050).
 
+## Tras P415–P419 (Roi, 16-12)
+
+- **Datos:** las partes de P403 pasan a ser las medidas: 0,06 · 0,13 · 0,16 · 0,22 · 0,20 (P415). `siembra_coste_norma` baja a 0,40 (P416). Se añaden dos parámetros: `coste_velar` (12) y `complicacion_salir` (1,5).
+- **P419:** la complicación se sortea al final de cada día de calentura. La probabilidad de §28.1 (edad, hambre, agotada) se reparte entre los días medios de calentura (3), igual que la letalidad. Cada día lleva sus factores: frío o mojada esa noche, nadie la cuidó ese día y, para la persona llevada, que saliera de casa. Repartirla entre los días de calentura de cada persona habría pedido guardar su duración; con la media no cambia el formato.
+- **S8, después de P419:** salía 50–64 −7,4 % y 65+ −5,8 %, porque el mal de pecho mataba menos que lo restado. Como pide P415, se ajustó la complicación del tramo y no la letalidad, aunque al alza: `complicacion_madura` 2,2 (antes 1,8) y `complicacion_vieja` 3,8 (antes 2,5).
+- **Medido** (100 partidas de 30 años y 40 castros con viejos de 15 años):
+  - S7: 6 · 11 · 15 · 23 · 20 %.
+  - S8: primer año −1,1 %, 1–4 +0,3 %, 5–49 −0,2 %, 50–64 −3,0 % y 65+ +0,2 %. **Todos cumplen.**
+  - S6: 11,0 frente a 84,3.
+- **K1–K11 cumplen todos** (200 semillas y 20 × 50 años). K4a da **20,0 %**, justo en el límite. K11 da 0 fallos.
+- **N8 cumple** con la regla de P417 (horas +13,0 %, dentro de −5 a +15 %). No hay otra forma de separar «con el tiempo del día y sin necesidades», porque el tiempo del día solo existe con las necesidades.
+- **N12:** 150–152 ns con la máquina cargada.
+- **K11, la causa:** dos huérfanos hermanos menores de edad se juntaban entre sí, por la regla de los hermanos, y la regla del huérfano solo miraba a los niños solos. Así quedaba una casa sin ningún adulto. Ahora la regla del huérfano mira las familias sin adultos, y los hermanos se van juntos con el pariente adulto más cercano (`provisional_households`).
+- **Huellas de oro:** la de la fundación es `0xD7B73226686939C3`; sin necesidades, `0x871826ED82AE9FD7` (por P416).
+
 ## Lo que se interpretó (para Roi)
 
 - Con orballo, lo que «aplaza» con lluvia sigue (construir, que «vuelve», también vuelve).

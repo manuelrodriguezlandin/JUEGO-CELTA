@@ -1742,6 +1742,8 @@ NEEDS_PARAMETERS = {
     "complicacion_agotada": ("factor", 1, 10, "num"),
     "complicacion_frio_mojada": ("factor", 1, 10, "num"),
     "complicacion_sin_cuidado": ("factor", 1, 10, "num"),
+    "complicacion_salir": ("factor", 1, 10, "num"),
+    "coste_velar": ("puntos", 0, 50, "num"),
     "pecho_dias_min": ("dias", 1, 60, "int"),
     "pecho_dias_max": ("dias", 1, 60, "int"),
     "convalecencia_dias": ("dias", 0, 90, "int"),
