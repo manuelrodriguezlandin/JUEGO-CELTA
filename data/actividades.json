@@ -260,7 +260,7 @@
       "variantes": [
         {"lugar": "bosque", "peso": 0},
         {"lugar": "rio_fuente", "peso": 0},
-        {"tarea": "lena_y_canteria", "lugar": "bosque", "peso": 2}
+        {"tarea": "lena_y_canteria", "lugar": "bosque", "peso": 1}
       ],
       "ruido": "si",
       "certeza": "reconstruccion",
@@ -320,12 +320,12 @@
         {"tarea": "reparacion_casas", "lugar": "croa", "peso": 3},
         {"meses": [12, 1, 2], "lugar": "croa", "peso": 1},
         {"meses": [9], "lugar": "croa", "peso": 1},
-        {"meses": [3, 4, 5, 6, 9], "lugar": "croa", "peso": 4, "condicion": "castro_nuevo"}
+        {"meses": [3, 4, 5, 6, 9], "lugar": "croa", "peso": 5, "condicion": "castro_nuevo"}
       ],
       "ruido": "si",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja. El primer año de un castro nuevo (dias_castro_nuevo), construir pesa 4 de marzo a junio y en septiembre (P80)."
+      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja. El primer año de un castro nuevo (dias_castro_nuevo), construir pesa 5 de marzo a junio y en septiembre (P80, P86)."
     },
     {
       "id": "cuidar",
@@ -416,10 +416,11 @@
       "franjas": ["manana"],
       "por_casa": 1,
       "personas_por_turno": 5,
+      "hogar": true,
       "condicion": "siempre",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Molienda diaria de cada casa: 1,5–3 h para una casa de 5 (trabajo-tiempos-y-rendimientos.md §2.2), media franja larga. Cada día toca con probabilidad personas de la casa ÷ 5 (como mucho 1; P74): una casa de 2 muele 2 días de cada 5."
+      "nota": "Molienda diaria de cada casa: 1,5–3 h para una casa de 5 (trabajo-tiempos-y-rendimientos.md §2.2), media franja larga. Cada día toca con probabilidad personas de la casa ÷ 5 (como mucho 1; P74): una casa de 2 muele 2 días de cada 5. Tarea del hogar: una casa sin mujer ni chica de edad_lleva_el_hogar come en la de una pariente, y esa casa muele contando también a sus invitados (P83)."
     },
     {
       "id": "cuidado_de_los_ninos",
@@ -441,10 +442,11 @@
       "franjas": ["tarde"],
       "por_casa": 1,
       "personas_por_turno": 5,
+      "brazos": true,
       "condicion": "siempre",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Agua y leña de cada día (§3.6, punto 1), con probabilidad personas de la casa ÷ 5 (como mucho 1; P74)."
+      "nota": "Agua y leña de cada día (§3.6, punto 1), con probabilidad personas de la casa ÷ 5 (como mucho 1; P74). Una casa sin nadie con fuerza para ello (capacidad_minima_fija) la recibe de una casa pariente, que cuenta a los ayudados en el turno (P83)."
     },
     {
       "id": "cocina",
@@ -453,10 +455,11 @@
       "ambito": "casa",
       "franjas": ["velada"],
       "por_casa": 1,
+      "hogar": true,
       "condicion": "siempre",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Cocinar para la casa al anochecer, junto al hogar (§3.6, punto 1): unas 2200 h al año para el grupo fundador (§3.8), menos de una franja de día por casa."
+      "nota": "Cocinar para la casa al anochecer, junto al hogar (§3.6, punto 1): unas 2200 h al año para el grupo fundador (§3.8), menos de una franja de día por casa. Tarea del hogar: una casa sin quien lo lleve come en la de una pariente (P83)."
     },
     {
       "id": "solsticio_de_invierno",
@@ -612,6 +615,24 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/provisionales.md",
       "nota": "Días desde la fundación en que un castro cuenta como nuevo (variantes con condicion castro_nuevo; P80)."
+    },
+    {
+      "id": "edad_lleva_el_hogar",
+      "tipo": "parametro",
+      "valor": 12,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Una casa tiene hogar si vive en ella una mujer o una chica de esta edad o más; si no, las tareas del hogar las hace la casa que la acoge (P83)."
+    },
+    {
+      "id": "parentesco_maximo_hogar",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "generaciones",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Parentesco máximo (generaciones hasta el antepasado común, sumando los dos lados: hermanos 2, tíos 3, primos hermanos 4) para que una casa acoja a otra; sin pariente, la casa con menos bocas (P83)."
     },
     {
       "id": "umbral_combinar",

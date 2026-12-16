@@ -32,6 +32,11 @@
 //     in that slot. Who does a task is drawn weighted by (custom x capacity)
 //     raised to "exponente_tareas_fijas"; nobody below "capacidad_minima_fija"
 //     gets it while someone in the pool reaches it.
+//     A family without a woman or girl to keep the hearth, or without anyone
+//     strong enough for water and firewood, is helped by another family of
+//     the settlement (the nearest kinswoman's, or else the one with the fewest
+//     mouths): its "hogar" and "brazos" tasks are drawn in that family, which
+//     counts the guests in "personas_por_turno" (P83).
 //  3. Feast days: only the tasks the feast keeps ("mantiene") run; everyone
 //     else gathers where the feast says, in every slot, with no secondary.
 //  4. Everyone else, in each daytime slot, picks among the seasonal activities
@@ -141,6 +146,8 @@ struct AgendaDemand {
     std::int32_t per_house = 1;         // house: people per family
     std::int32_t houses_per_person = 1; // settlement: one person per this many families (rounded up)
     std::int32_t people_per_turn = 0;   // house: falls with chance size / this (capped at 1); 0 = every day
+    bool needs_hearth = false;          // house: "hogar" (done by the host for a family with no hearth)
+    bool needs_arms = false;            // house: "brazos" (done by the host for a family with no arms)
 };
 
 struct CapacityBand {
@@ -171,6 +178,8 @@ struct AgendaParams {
     std::int32_t fixed_task_exponent = 2;       // 1..2
     Fixed min_fixed_capacity;                   // 0..1
     std::int32_t new_settlement_days = 365;
+    std::int32_t hearth_age = 12;               // years: a woman or girl keeps the hearth (P83)
+    std::int32_t max_host_kinship = 4;          // generations up_a + up_b to a host kinswoman (P83)
     Fixed combine_threshold;               // 0..1
 };
 

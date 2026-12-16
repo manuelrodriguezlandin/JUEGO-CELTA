@@ -412,7 +412,8 @@ AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
     "dias_puerperio": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
-    "dias_castro_nuevo": "dias", "umbral_combinar": "proporcion",
+    "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
+    "umbral_combinar": "proporcion",
 }
 AGENDA_SLOTS = ["manana", "tarde", "velada"]
 AGENDA_TYPES = {"franja", "lugar", "actividad", "combinacion", "demanda", "fiesta", "capacidad", "parametro"}
@@ -578,14 +579,18 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'por_casa' debe ser un entero entre 1 y 10")
             if text_id(rec.get("condicion")) not in ("siempre", "con_ninos"):
                 errors.append(f"{where}: 'condicion' debe ser siempre o con_ninos")
+            for flag in ("hogar", "brazos"):
+                if flag in rec and not isinstance(rec[flag], bool):
+                    errors.append(f"{where}: '{flag}' debe ser true o false")
             turn = rec.get("personas_por_turno")
             if turn is not None and not (is_int(turn) and 1 <= turn <= 100):
                 errors.append(f"{where}: 'personas_por_turno' debe ser un entero entre 1 y 100")
         elif scope == "castro":
             if not (is_int(rec.get("casas_por_persona")) and 1 <= rec["casas_por_persona"] <= 1000):
                 errors.append(f"{where}: 'casas_por_persona' debe ser un entero entre 1 y 1000")
-            if "personas_por_turno" in rec:
-                errors.append(f"{where}: 'personas_por_turno' solo en demandas de casa")
+            for key in ("personas_por_turno", "hogar", "brazos"):
+                if key in rec:
+                    errors.append(f"{where}: '{key}' solo en demandas de casa")
         else:
             errors.append(f"{where}: 'ambito' debe ser casa o castro")
 
