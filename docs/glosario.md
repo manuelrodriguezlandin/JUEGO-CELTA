@@ -74,17 +74,22 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Capori:** pueblo del Noroeste que citan Plinio y Ptolomeo, al norte de los *Cileni*, hacia la zona de Lugo.
 - **Castellum / castella:** término latino con el que las inscripciones de época romana designan comunidades castreñas; en el Noroeste se abrevia con el signo "Ↄ".
 - **Castro:** poblado fortificado de la Edad del Hierro del Noroeste, normalmente en un alto, con murallas, fosos y parapetos.
+- **Cazoleta (de petroglifo):** hoyuelo redondo grabado en la roca, el motivo más común de los petroglifos gallegos.
+- **Celtici (célticos):** pueblos que los autores romanos (Mela, Plinio, Estrabón) llaman «célticos» en la costa del Noroeste. No es el nombre de toda la cultura castreña (0024 §2).
 - **Cileni (cilenos):** pueblo del Noroeste que citan Plinio y Ptolomeo (ss. I–II d. C.) en la comarca de Caldas. Castrolandín estaría «en tierra de los *Cileni*» en época romana; antes de Roma es reconstrucción.
 - **Civitas / civitates:** unidad político-territorial romana que agrupaba a varias comunidades.
 - **Conchero:** acumulación de restos de conchas y otros desechos de alimentación, muy útil para estudiar la dieta.
 - **Conventus:** circunscripción administrativa y judicial romana; en Galicia, el *Lucensis* (Lugo) y el *Bracarensis* (Braga).
 - **Cuenta «de ojos»:** cuenta de vidrio de colores con círculos que parecen ojos, llegada por el comercio mediterráneo (ss. V–III a. C.).
 - **Epigrafía:** estudio de las inscripciones antiguas (lápidas, aras, tésseras).
+- **Escanda (trigo vestido):** trigo antiguo cuyo grano sale de la espiga con su cascarilla y hay que descascarillarlo; su paja larga sirve para techar.
 - **Etnónimo:** nombre de un pueblo (por ejemplo, ártabros, grovios, célticos).
 - **Fíbula:** broche de metal, con resorte y aguja, para sujetar la ropa.
 - **Fusayola:** pieza de barro o piedra con un agujero que da peso y giro al huso para hilar.
 - **Glasto (*Isatis tinctoria*):** planta de la que se saca tinte azul; en Galicia, sin verificar para la Edad del Hierro.
+- **Gualda (*Reseda luteola*):** planta de la que se saca tinte amarillo; en Galicia, sin verificar para la Edad del Hierro.
 - **Hierro I, Hierro II y fase final:** las tres etapas de la cultura castreña: c. ss. IX–V a. C., ss. V–II a. C. y ss. II a. C. – I d. C. (con matices según la zona).
+- **Hórreo:** granero elevado sobre pies típico de Galicia. Hay un texto romano que habla de graneros elevados (Varrón), pero en los castros no está documentado: no aparece en el juego del Hierro.
 - **Itinerario de Antonino:** lista romana de rutas con sus paradas y las millas entre ellas (s. III d. C.). Es la fuente de *Aquis Celenis*.
 - **Mámoa:** túmulo funerario megalítico del Neolítico gallego, a menudo con un dolmen (*anta*) dentro.
 - **Mansión (*mansio*):** parada de una vía romana, con alojamiento y cambio de caballos.
@@ -92,9 +97,12 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Oppidum / oppida:** gran asentamiento fortificado de carácter protourbano; en el Noroeste, los grandes castros del sur (Santa Trega, San Cibrao de Las, Briteiros, Sanfins).
 - **Onomástica:** estudio de los nombres propios de persona (antroponimia) y de lugar (toponimia).
 - **Paleoambiente:** clima, vegetación, fauna y paisaje del pasado, reconstruidos con polen, sedimentos, turberas, restos animales, etc.
+- **Palloza:** casa redonda tradicional de piedra con techo de paja de la montaña de Lugo y León; su relación con la casa castreña es discutida.
+- **Pesa de telar:** pieza de barro que cuelga de los hilos del telar vertical para tensarlos.
 - **Petroglifo:** grabado al aire libre sobre roca; en Galicia, sobre todo de la Edad del Bronce (combinaciones circulares, ciervos, armas).
 - **Puñal de antenas:** puñal de hierro del Hierro II cuya empuñadura acaba en dos remates curvados, como antenas.
 - **Reciprocidad (generalizada, equilibrada y negativa):** formas de dar y devolver que describe el antropólogo Marshall Sahlins: entre los más cercanos se da sin llevar la cuenta; con los vecinos, se devuelve lo mismo en un plazo; con los extraños, cada uno intenta sacar ventaja. El juego la usa como analogía para pedir ayuda en primera persona.
+- **Rubia silvestre (*Rubia peregrina*):** planta autóctona del Atlántico cuyas raíces dan tinte rojo; distinta de la rubia cultivada, que no se usa en el juego.
 - **Sarga:** tejido en el que los hilos forman diagonales (como la tela vaquera); junto con el tafetán, el más común en los textiles de la Edad del Hierro europea.
 - **Sayo (*sagum*):** capa grande de lana gruesa, prendida al hombro, que según Estrabón llevaban los hombres del norte y que de noche servía de manta.
 - **Sogueado:** motivo decorativo en piedra que imita una cuerda retorcida, propio de la fase final y del sur.
@@ -109,6 +117,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Fase de ocupación:** periodo en que un yacimiento estuvo habitado, separado de otros por abandonos, reformas o cambios en los materiales. Alto do Castro tiene tres.
 - **Memoria de excavación:** informe completo de una excavación arqueológica, con lo encontrado capa a capa, los materiales y las fechas.
 - **Molino de vaivén (o barquiforme):** piedra plana sobre la que se muele el grano moviendo otra piedra adelante y atrás; el **molino circular** (rotatorio), que gira, llega más tarde y es raro antes de los ss. I a. C.–I d. C.
+- **Umbo:** pieza de metal abombada en el centro de un escudo, que protege la mano.
 - **UTM y datum:** las coordenadas UTM dan la posición en metros hacia el este (x) y hacia el norte (y) dentro de un huso (Galicia está en el 29 y, por el este, en el 30). El datum es el modelo de la Tierra que se usa; entre el antiguo ED50 y el actual ETRS89 hay unos 200 m de diferencia.
 - **Casa y compañía:** fórmula de las escrituras gallegas de los ss. XVII–XIX: el hijo o la hija que se queda a vivir con los padres y los cuida recibe a cambio una parte mayor de la herencia. Es una analogía moderna, no un dato del Hierro.
 - **Familia troncal:** casa en la que conviven los padres con un solo hijo o hija casado, que heredará la casa; los demás hermanos se van. Frente a ella, la familia nuclear (padres e hijos solteros).

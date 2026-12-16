@@ -9,7 +9,7 @@
 ## Resumen
 
 - **No se conserva ni un hilo de ropa castreña.** Lo que sabemos sale de un texto de hacia el cambio de era (Estrabón), de esculturas de fecha discutida (los guerreros), de joyas que en su mayoría son de los ss. II–I a. C. y de útiles (fusayolas, pesas de telar). Para el **300 a. C.** casi todo es **reconstrucción**, y así hay que enseñarlo en el códice.
-- **Lo que dice la única fuente escrita** [CONSENSO sobre el texto]: los hombres de los pueblos del norte visten de negro, sobre todo con capas bastas (*sagos*) en las que duermen sobre lechos de paja; las mujeres, con mantos largos y vestidos de colores; todos llevan el pelo largo y lo atan a la frente para combatir (Estrabón III 3, 7). Escribe unos tres siglos después del 300 a. C. y mete en el mismo saco a galaicos, astures, cántabros y vascones.
+- **Lo que dice la única fuente escrita** [CONSENSO sobre el texto]: los hombres de los pueblos del norte visten de negro, sobre todo con capas bastas (*sagos*) en las que duermen sobre lechos de paja; las mujeres, con vestidos y ropas de colores («floridas»); todos llevan el pelo largo y lo atan a la frente para combatir (Estrabón III 3, 7). El «manto largo» de las mujeres es una elección de la traducción inglesa de Jones: el griego no lo dice (§2.3). Escribe unos tres siglos después del 300 a. C. y mete en el mismo saco a galaicos, astures, cántabros y vascones.
 - **Tejido de lana**, hilado con huso y fusayola y tejido en telar vertical de pesas, en cada casa [RECONSTRUCCIÓN sobre útiles hallados]. El **lino**, sin verificar en el Hierro gallego: fuera del prototipo. Pieles y cuero para capas, gorros, cinturones y calzado [RECONSTRUCCIÓN].
 - **Hacia el 300 a. C., casi nada de oro.** Torques, arracadas y diademas son sobre todo de los **ss. II–I a. C.**; en el 300 a. C. hay trabajo del oro solo en contextos aislados. En el grupo fundador de Castrolandín lo normal es **ninguna pieza de oro**. El adorno de diario sería de **bronce, hueso, madera y alguna cuenta de vidrio**.
 - **Las estatuas de guerreros** (*caetra*, puñal, torques, brazaletes) son la mejor imagen de un hombre armado, pero su fecha se discute (del s. V a. C. al cambio de era) y se concentran al sur de Castrolandín. Sirven para el joven armado de una fiesta, **sin el torques de oro**.
@@ -53,7 +53,7 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 ### 2.1 Fibras, tejidos y pieles
 
 - **[RECONSTRUCCIÓN] sobre útiles hallados.** La lana se hila con huso y fusayola y se teje en un **telar vertical de pesas**, deducido de las pesas de barro que aparecen en los castros (`oficios-y-artesania.md` §7). En Alto do Castro hay una pesa de telar (`../castros/alto-do-castro.md` §4) [CONSENSO]; en Castrolandín se citan pesas y una fusayola solo en fuentes divulgativas [SIN VERIFICAR].
-- **[CONSENSO sobre el texto]** El vestido de lana va implícito en Estrabón (III 3, 7): capas bastas los hombres; mantos largos y vestidos de colores las mujeres (Loeb, p. 75) *(leído)*. Diodoro (V 33, 2) dice de los **celtíberos**, no de los galaicos, que llevan capas negras y ásperas cuya lana parece pelo de cabra (Loeb, p. 185) *(leído)*: buena analogía para el aspecto del paño.
+- **[CONSENSO sobre el texto]** El vestido de lana va implícito en Estrabón (III 3, 7): capas bastas los hombres; vestidos y ropas de colores las mujeres (Loeb, p. 75; griego en Perseus) *(leído)*. Diodoro (V 33, 2) dice de los **celtíberos**, no de los galaicos, que llevan capas negras y ásperas cuya lana parece pelo de cabra (Loeb, p. 185) *(leído)*: buena analogía para el aspecto del paño.
 - **[RECONSTRUCCIÓN]** **La lana se arranca en la muda**, sin tijeras (las de esquilar de hierro son tardías; `oficios-y-artesania.md` §7). Es lana de ovejas primitivas, de fibra desigual y con pelo: el paño sería **grueso, áspero y algo peludo**, no liso como el de un tejido moderno.
 - **[SIN VERIFICAR]** **Lino:** su cultivo en el Hierro gallego no está comprobado; el lino de Zoela de Plinio (XIX 2) es del s. I d. C. y de un lugar sin localizar (`oficios-y-artesania.md` §7). **Fuera del año 1**: nada de camisas blancas de lino.
 - **[RECONSTRUCCIÓN] por analogía (Dinamarca).** La mujer de Huldremose (fechada entre 160 a. C. y 340 d. C.) llevaba dos capas de **piel de oveja** con el pelo hacia fuera, una falda y un pañuelo de lana a cuadros y una prenda interior de fibra vegetal (Wikipedia, «Huldremose Woman», que cita a Mannering 2010 y a Mannering et al. 2010) *(ref.)*. El hombre de Tollund (405–380 a. C., casi contemporáneo del 300 a. C.) llevaba un **gorro puntiagudo de piel de oveja y lana** atado bajo la barbilla y un cinturón de cuero (Wikipedia, «Tollund Man», que cita a Van der Plicht et al. 2004 y a Glob) *(ref.)*. Son de otra región y otro clima: valen para los **materiales y cortes posibles** (capas de piel, gorros de piel, cinturones de cuero), no como traje galaico.
@@ -68,8 +68,8 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 
 ### 2.3 Mujeres
 
-- **[CONSENSO sobre el texto]** «But the women always go clad in long mantles and gay-coloured gowns» (Estrabón III 3, 7; Loeb, p. 75) *(leído)*. Lo único que sabemos es: **manto largo** y **vestido de color**. No dice cómo se cortaba, ni si los colores eran lisos, en rayas o en cuadros.
-- **[RECONSTRUCCIÓN]** **El vestido:** una túnica larga de lana, hasta el tobillo o la pantorrilla, ceñida con un cinturón o una faja tejida, con o sin mangas cortas. Por encima, el **manto largo**, prendido con una fíbula o un alfiler, que cubre también la cabeza con frío o lluvia.
+- **[CONSENSO sobre el texto]** El griego dice αἱ γυναῖκες δ᾽ ἐν ἐνδύμασι καὶ ἀνθίναις ἐσθήσεσι διάγουσιν: «las mujeres van con vestidos (*endýmata*, prendas que se ponen encima del cuerpo) y ropas floridas o de colores vivos» (*anthinaí*, de *ánthos*, «flor») (Estrabón III 3, 7; texto de Meineke en Perseus, cotejado el 16-12-2026). La traducción de Jones (Loeb, p. 75) da «always go clad in long mantles and gay-coloured gowns»: **«long mantles» y «always» no están en el griego**, son interpretación del traductor. Lo único que sabemos es: **vestido** y **ropa de color o con dibujo vistoso**. No dice cómo se cortaba, ni si los colores eran lisos, en rayas o en cuadros. *Anthinós* puede indicar tanto color vivo como tejido con motivos: el texto no pide ropa apagada (la idea de tonos apagados es nuestra, por los tintes vegetales y el uso, §2.5).
+- **[RECONSTRUCCIÓN]** **El vestido:** una túnica larga de lana, hasta el tobillo o la pantorrilla, ceñida con un cinturón o una faja tejida, con o sin mangas cortas. Por encima, un **manto largo** (reconstrucción: en el clima gallego hace falta una prenda de abrigo, y la traducción de Jones lo sugiere, pero el griego no lo nombra), prendido con una fíbula o un alfiler, que cubre también la cabeza con frío o lluvia.
 - **[RECONSTRUCCIÓN]** **Colores y dibujos:** lisos, en bandas o en cuadros sencillos de dos o tres colores, con una **cenefa** en el bajo. Analogías: los cuadros de la falda y el pañuelo de Huldremose, tejidos con hilos de al menos cinco colores (Wikipedia, que cita a Mannering 2010) *(ref.)*; en Hallstatt, rayas, cuadros y cintas tejidas con tablillas (§2.5) *(extracto)*. Mejor pocas combinaciones y apagadas que muchos dibujos.
 - **[DEBATIDO] Lo que no hay que aplicar a las galaicas.** Estrabón (III 4, 17), siguiendo a Artemidoro, cuenta que algunas mujeres de Iberia llevan collares de hierro con varillas curvas sobre la cabeza para colgar el velo, otras un tocado redondo («tympanium») en la nuca, otras se depilan la frente y otras enrollan el pelo en una varilla de un pie de alto cubierta con un velo negro (Loeb, pp. 109–111) *(leído)*. Lo atribuye a los pueblos ibéricos en general, «especially the northerners», sin nombrar a los galaicos. Son costumbres llamativas y de otro ámbito: **no se usan** en Castrolandín; como mucho, una entrada del códice.
 
@@ -83,10 +83,10 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 - **[CONSENSO sobre el texto]** Negro u oscuro en los hombres, color en las mujeres (Estrabón III 3, 7) *(leído)*.
 - **[RECONSTRUCCIÓN]** **El «negro» de los hombres** sería sobre todo **lana parda o negra natural** de las ovejas oscuras, quizá oscurecida con taninos (corteza o agallas de roble) y hierro. En Hallstatt, muchos textiles pardos del Bronce son de lana de ovejas pardas, y se han detectado taninos (síntesis del proyecto HallTex, vista solo en extracto del buscador) [SIN VERIFICAR].
 - **[SIN VERIFICAR]** Según esa misma síntesis, en Hallstatt el azul es de **glasto** (*Isatis tinctoria*), el amarillo de **gualda** (*Reseda luteola*) y de manzanilla, el rojo de **raíces de rubiáceas** (amor de hortelano o *Galium*, y rubia), y el verde de teñir dos veces, azul y amarillo.
-- **[RECONSTRUCCIÓN] Paleta para Castrolandín.** En el Noroeste no se ha identificado ningún tinte (`oficios-y-artesania.md` §7). Por analogía, con plantas de las que hay rastro en la zona:
+- **[RECONSTRUCCIÓN] Paleta para Castrolandín.** En el Noroeste no se ha identificado ningún tinte (`oficios-y-artesania.md` §7). Por analogía, con plantas de las que hay rastro en Castrolandín o en el Noroeste:
   - **pardos, negros y grises:** lana natural y corteza de roble o de aliso (los dos, en los carbones de Castrolandín; `../castros/castrolandin.md` §1.4);
   - **amarillos y ocres:** plantas como la gualda o el brezo [SIN VERIFICAR su uso en la zona];
-  - **rojos apagados, de teja a rosado:** raíces de *Galium*, cuyas semillas hay entre las malas hierbas de Crastoeiro (`caza-pesca-recoleccion-y-fauna.md` §4.4); que se usaran para teñir es [RECONSTRUCCIÓN];
+  - **rojos apagados, de teja a rosado:** raíces de *Galium*, cuyas semillas hay entre las malas hierbas de Crastoeiro (Trás-os-Montes, a unos 150 km de Castrolandín; `caza-pesca-recoleccion-y-fauna.md` §4.4), o de **rubia silvestre** (*Rubia peregrina*; ver «Respuestas a Xoán», 2); que se usaran para teñir es [RECONSTRUCCIÓN]. La rubia **cultivada** (*Rubia tinctorum*) no consta en el Noroeste prerromano: no se usa;
   - **azul:** solo si se acepta el glasto, cuya presencia en Galicia está [SIN VERIFICAR]: azul **raro**, de prestigio.
 - **[RECONSTRUCCIÓN]** Nada de colores vivos y uniformes de tinte moderno: los tintes vegetales sobre lana dan tonos **cálidos, desiguales y que destiñen** con el uso. Una prenda vieja es más clara que una nueva.
 
@@ -120,7 +120,7 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 ### 2.9 Armas y aspecto del hombre armado
 
 - **[CONSENSO sobre el texto]** De los **lusitanos**: escudo pequeño de dos pies de diámetro (unos 60 cm), cóncavo por delante y colgado del hombro con correas, «sin asas ni abrazaderas»; puñal o cuchillo; la mayoría con corazas de lino, unos pocos de malla, algunos con cascos; varias jabalinas y alguna lanza con punta de bronce (Estrabón III 3, 6; Loeb, pp. 71–73) *(leído)*. Diodoro (V 34, 4) da a los lusitanos escudos muy pequeños entretejidos con cuerdas de tendón (Loeb, p. 189) *(leído)*. **[DEBATIDO]** Se suele extender a los pueblos del norte.
-- **[CONSENSO]** En el Hierro II del Noroeste: **puñal de antenas**, lanza o jabalina y *caetra*, como en las estatuas (`guerra-creencias-y-comercio.md` §1.1–1.2).
+- **[CONSENSO] en la iconografía; [DEBATIDO] la cronología.** En el Hierro II del Noroeste: **puñal de antenas**, lanza o jabalina y *caetra*, como en las estatuas (`guerra-creencias-y-comercio.md` §1.1–1.2, tabla: «[CONSENSO] en la iconografía; [DEBATIDO] en la cronología»; el tipo Cariño podría ser anterior, §1.1).
 - **[CONSENSO sobre el texto] / [DEBATIDO su valor]** Los jóvenes de Callaecia danzan golpeando al compás las *caetrae* (Silio Itálico III 344–353; `../guia-de-habla.md`).
 - **[RECONSTRUCCIÓN] Para un castro pequeño hacia el 300 a. C.:** escudo redondo de madera forrado de cuero; una o dos jabalinas; puñal al cinto; **sin casco, sin coraza de malla y sin espada larga**. El pelo atado a la frente con una banda (Estrabón: «antes de combatir»), también en la danza.
 
@@ -165,7 +165,7 @@ Comunidad del año 1: el grupo fundador, unas 28 personas salidas de Alto do Cas
 
 - **Trabajo:** vestido largo de lana hasta la pantorrilla, de color teja o pardo, ceñido con una faja; mangas recogidas o sin mangas para moler; pelo recogido en trenza o moño atado con una cinta; descalza dentro de casa. **Moliendo:** de rodillas ante el molino de vaivén, empujando la mano de piedra adelante y atrás. **Hilando:** huso con fusayola de barro y la rueca o el copo de lana bajo el brazo, a la puerta de casa o andando.
 - **Fiesta:** el vestido de más color, con cenefa; **manto largo** de lana prendido al hombro con una fíbula de bronce; quizá un collar de cuentas de hueso o, rarísimo, una de vidrio.
-- **Certeza:** vestido de color y manto largo, [CONSENSO sobre el texto] (Estrabón III 3, 7); molino de vaivén, [CONSENSO] (`oficios-y-artesania.md` §10); tendencia femenina de la molienda y del hilado, [RECONSTRUCCIÓN] (ídem §7 y §10); el resto, [RECONSTRUCCIÓN].
+- **Certeza:** vestido de color, [CONSENSO sobre el texto] (Estrabón III 3, 7); manto largo, [RECONSTRUCCIÓN] (§2.3: no está en el griego); molino de vaivén, [CONSENSO] (`oficios-y-artesania.md` §10); tendencia femenina de la molienda y del hilado, [RECONSTRUCCIÓN] (ídem §7 y §10); el resto, [RECONSTRUCCIÓN].
 
 ### 3.4 Hombre labrando (unos 35 años)
 
@@ -208,13 +208,13 @@ Comunidad del año 1: el grupo fundador, unas 28 personas salidas de Alto do Cas
 
 - **Fiesta:** túnica corta ceñida con cinturón de cuero; **pelo largo atado a la frente** con una banda; *caetra* (escudo redondo de unos 60 cm, de madera forrada de cuero, colgado del hombro con correas); **puñal de antenas** al cinto; una o dos jabalinas. Danza en grupo, saltando y agachándose, golpeando el escudo al compás.
 - **Trabajo:** como el hombre labrando o el pastor; el escudo y las jabalinas, colgados en casa.
-- **Certeza:** escudo pequeño con correas, [CONSENSO sobre el texto] para los lusitanos (Estrabón III 3, 6) y [DEBATIDO] para el norte; puñal de antenas y *caetra* en el Hierro II, [CONSENSO] (`guerra-creencias-y-comercio.md` §1); la danza con las *caetrae*, Silio Itálico (s. I d. C.), [DEBATIDO su valor]; saltar y agacharse en la danza, Estrabón III 3, 7 (`../guia-de-habla.md`); la banda a la frente en la danza, [RECONSTRUCCIÓN] (Estrabón solo la cita para combatir). **Sin torques** en el año 1, aunque lo lleven las estatuas.
+- **Certeza:** escudo pequeño con correas, [CONSENSO sobre el texto] para los lusitanos (Estrabón III 3, 6) y [DEBATIDO] para el norte; puñal de antenas y *caetra* en el Hierro II, [CONSENSO] en la iconografía y [DEBATIDO] la cronología (`guerra-creencias-y-comercio.md` §1); la danza con las *caetrae*, Silio Itálico (s. I d. C.), [DEBATIDO su valor]; saltar y agacharse en la danza, Estrabón III 3, 7 (`../guia-de-habla.md`); la banda a la frente en la danza, [RECONSTRUCCIÓN] (Estrabón solo la cita para combatir). **Sin torques** en el año 1, aunque lo lleven las estatuas.
 
 ### 3.11 Forastero de paso
 
 - **Quién:** alguien de un castro de la costa de Arousa que sube con **sal** para cambiarla (la sal llega solo por intercambio desde la costa; `oficios-y-artesania.md` §11), o un pariente de Alto do Castro o de Castrovite.
 - **Aspecto:** como los de Castrolandín, con detalles distintos: otro color o dibujo en el paño, otra forma de fíbula, un manto de viaje grueso, un bastón y la carga a la espalda en un cesto o un saco de piel. Si viene de la costa, quizá un **collar de cuentas de vidrio azul con «ojos»**, llegadas por el comercio púnico (§2.8).
-- **Certeza:** [RECONSTRUCCIÓN]; cuentas de ese tipo en los ss. V–III a. C. en el Noroeste, [CONSENSO] (Parcero-Oubiña et al. 2009: 91); comercio púnico con máximo en los ss. IV–III a. C., [CONSENSO] (`guerra-creencias-y-comercio.md`).
+- **Certeza:** [RECONSTRUCCIÓN]; una cuenta de ese tipo en Punta dos Prados, fechada por su tipología en los ss. V–III a. C., [CONSENSO sobre el hallazgo] (Parcero-Oubiña et al. 2009: 91); que hubiera más en la costa de Arousa, [RECONSTRUCCIÓN]; comercio púnico con máximo en los ss. IV–III a. C., [CONSENSO] (`guerra-creencias-y-comercio.md`).
 
 ## 4. El entorno visual de Castrolandín hacia el 300 a. C.
 
@@ -234,7 +234,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 | **Vid silvestre** | Rara, trepando en la ribera | [DEBATIDO] | Ídem §4.3 |
 | **Tejo** | Muy raro, algún ejemplar | [RECONSTRUCCIÓN] | `salud-medicina-y-curacion.md` §2.4 |
 
-- **[RECONSTRUCCIÓN] Composición del paisaje:** en tierras bajas y medias, un 40 % de bosque (25–55), un 30 % de monte abierto y un 10–15 % de campos y prados (`../paleoambiente.md`, tabla). Hacia el 240 a. C. hay en otra cuenca gallega una **tala intensa** que marca un punto de inflexión (Cruz do Bocelo; ídem §2.3) [CONSENSO]: el paisaje del 300 a. C. ya está muy tocado por el fuego y el hacha, sin llegar al desarbolado de épocas posteriores.
+- **[RECONSTRUCCIÓN] Composición del paisaje:** en tierras bajas y medias, un 40 % de bosque (25–55), un 30 % de monte abierto y un 10–15 % de campos y prados (`../paleoambiente.md`, tabla). Hacia el 240 a. C. hay en otra cuenca gallega una **tala intensa** que marca un punto de inflexión (Cruz do Bocelo; ídem §2.3) [CONSENSO sobre el dato publicado; es un solo registro polínico]: el paisaje del 300 a. C. ya está muy tocado por el fuego y el hacha, sin llegar al desarbolado de épocas posteriores.
 - **[RECONSTRUCCIÓN]** Junto a un castro recién fundado: tocones y árboles talados en la ladera, troncos apilados para las cabañas, rozas quemadas para los primeros campos y humo de las quemas de monte.
 
 ### 4.2 Cultivos
@@ -263,7 +263,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 | Cuervo, corneja, cárabo, pájaro carpintero | Frecuentes | [RECONSTRUCCIÓN] | `../../diseno/sonido.md` (paisaje sonoro) |
 | Peces del Gallo y el Umia | En el río | [RECONSTRUCCIÓN] | `caza-pesca-recoleccion-y-fauna.md` §2 |
 
-- **No:** cabra montés y rebeco (el valle no tiene escarpes), uro, caballo salvaje y castor ([SIN VERIFICAR] en Galicia hacia el 300 a. C.), conejo ([SIN VERIFICAR] en el Noroeste) (ídem §6).
+- **No:** cabra montés y rebeco (el valle no tiene escarpes), uro, caballo salvaje y castor ([SIN VERIFICAR] en Galicia hacia el 300 a. C.), conejo ([SIN VERIFICAR] en el Noroeste; ojo: Estrabón III 2, 6 dice que la plaga de conejos se da «en casi toda Iberia» y llega hasta Marsella (Loeb, p. 35) *(leído)*, así que **no es un anacronismo seguro**: no se pone hasta tener restos del Noroeste, pero no entra en la lista de anacronismos) (ídem §6).
 
 ### 4.4 Ganado: las razas antiguas frente a las actuales
 
@@ -290,7 +290,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 | **Castañares cultivados (soutos)** | La castaña está fuera del juego hasta verificarla; los soutos, desde época romana | [DEBATIDO] (ver dudosos) | `../paleoambiente.md` §2.4 |
 | **Pinares y repoblaciones en hilera** | Pino escaso desde el Holoceno medio; pinares plantados muy posteriores | [CONSENSO] la tendencia; [DEBATIDO] el pino autóctono (dudosos) | `../paleoambiente.md` §2.1 y §2.3 |
 | **Gallinas, gatos domésticos** | Ver §4.4 | [CONSENSO] / [SIN VERIFICAR] | `../paleoambiente.md` §3.3 |
-| **Hórreos, cruceiros, pallozas, cabazos** | El hórreo es muy posterior; el grano se guarda en fosas, vasijas y construcciones de barro y entramado; la palloza es una casa de época moderna de las sierras orientales | [CONSENSO] lo que sí hay; [SIN VERIFICAR] la fecha del hórreo | `economia-dieta-y-calendario.md`; `arquitectura-y-yacimientos.md` §6; `../castros/castrolandin.md` §9 |
+| **Hórreos, cruceiros, pallozas, cabazos** | El hórreo como el de hoy es muy posterior; el grano se guarda en fosas, vasijas y construcciones de barro y entramado. Varrón (*De re rustica* I 57, 3) cita graneros elevados y ventilados por abajo «en la Hispania citerior y en Apulia» en el s. I a. C. *(leído en latín, LacusCurtius)*: no se refiere al Noroeste ni al 300 a. C. La palloza que se conserva es arquitectura popular de las sierras orientales; su supuesto origen castreño se discute | [CONSENSO] lo que sí hay; [SIN VERIFICAR] la fecha del hórreo; [DEBATIDO] el origen de la palloza (sin fuente leída aquí) | `economia-dieta-y-calendario.md`; `arquitectura-y-yacimientos.md` §6; `../castros/castrolandin.md` §9 |
 | **Teja, cal, chimeneas, ventanas con cristal** | Teja y mortero de cal solo con Roma; el humo sale por la paja | [CONSENSO] | `arquitectura-y-yacimientos.md` §3.2, §4 y §5 |
 | **Piedra labrada con sogueados, trísqueles o rosetas; *pedras formosas*; saunas** | Decoración y edificios de la fase final o romanos, y del sur | [CONSENSO] en lo publicado | Peña Santos 1992: 384 *(leído)*; `oficios-y-artesania.md` (construcción); `arquitectura-y-yacimientos.md` §7 |
 | **Casas de piedra con vestíbulo o en recintos con patio** | Fase final del sur (ss. II a. C. – I d. C.) | [CONSENSO] | `arquitectura-y-yacimientos.md` §3.1 |
@@ -327,7 +327,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 | **Husos y fusayolas** | Varilla de madera con un disco o tronco de cono de barro o piedra | [RECONSTRUCCIÓN] sobre hallazgos | Ídem |
 | **Cerámica** | **A mano**, de superficies oscuras, a veces bruñidas, con decoración incisa o plástica sencilla; ollas, cuencos y grandes vasijas de almacenaje | [CONSENSO] a mano; los estilos regionales en el 300 a. C., [SIN VERIFICAR]; **sin estampillado** | `oficios-y-artesania.md` §6; Alto do Castro, cerámica local a mano (`../castros/alto-do-castro.md` §4) |
 | **Madera** | Cuencos, cucharas, artesas, cubos, mangos, bancos, puertas | [RECONSTRUCCIÓN]; trabajo de la madera en Castrolandín, [SIN VERIFICAR] (resúmenes) | `../castros/castrolandin.md` §7; `economia-dieta-y-calendario.md` §9 |
-| **Cestería** | Cestos, cribas, esteras, nasas; de mimbre, junco y varas de avellano | [RECONSTRUCCIÓN] (cribas de cestería en Estrabón III 2, 9) | `oficios-y-artesania.md` §8 |
+| **Cestería** | Cestos, cribas, esteras, nasas; de mimbre, junco y varas de avellano | [RECONSTRUCCIÓN] (cribas «tejidas como cestos» para lavar el mineral en Turdetania, Estrabón III 2, 9; Loeb, p. 47 *(leído)*) | `oficios-y-artesania.md` §8 |
 | **Cuero y piel** | Odres, zurrones, correas, pieles en el suelo y en los lechos | [RECONSTRUCCIÓN] | Ídem §9 |
 | **Útiles de metal** | Pocos y cuidados: algún cuchillo y una hoz de hierro, un hacha; quizá un caldero de bronce en la casa con más medios | [RECONSTRUCCIÓN]; filos de hoz o cuchillo de hierro en Alto do Castro [CONSENSO] | `../castros/alto-do-castro.md` §4; `oficios-y-artesania.md` §1–2 |
 | **Útiles de piedra** | Percutores, afiladores, alisadores | [RECONSTRUCCIÓN] / [CONSENSO] en Alto do Castro (cuarzos tallados, una pieza para alisar cerámica) | Ídem |
@@ -360,7 +360,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 - **[CONSENSO] en lo publicado hasta 1992** Las cabezas humanas y de animales, las figuras de guerreros y la decoración de aspecto doméstico (jambas y dinteles con sogueados y trenzados, esvásticas, trísqueles, rosáceas) «tampoco ha aparecido por el momento en niveles anteriores a la romanización», y se concentran en el sur, en lo que luego será el *conventus* bracarense (Peña Santos 1992: 384, citando a Calo 1983) *(leído)*. La labra decorativa es del sur y de la fase final (`oficios-y-artesania.md`, resumen).
 - **[RECONSTRUCCIÓN] (hipótesis de Calo, recogida por Peña Santos 1992: 384)** Esos motivos pudieron tallarse antes **en madera**, como sugieren algunos temas que recuerdan la cestería, y pasar a la piedra solo en época romana. **Para el arte:** en el año 1, algún motivo geométrico sencillo tallado en una puerta, un banco o un cuenco de madera, **con mesura**; nunca en piedra.
 - **[CONSENSO]** En Alto do Castro apareció **una piedra grabada** (Cobas y Parcero 2006, en `../castros/alto-do-castro.md` §4); no sabemos qué representa.
-- **[SIN VERIFICAR]** **Petroglifos** del Calcolítico y del Bronce en el entorno (Cequeril, Cuntis; `../castros/castrolandin.md` §1.5): ya eran **antiguos** en el 300 a. C. Se pueden ver en rocas del monte, cubiertos de líquenes, como parte del paisaje.
+- **[SIN VERIFICAR]** **Petroglifos** del Calcolítico y del Bronce en el entorno (parroquia de Cequeril, Cuntis; `../castros/castrolandin.md` §1.5): ya eran **antiguos** en el 300 a. C. Se pueden ver en rocas del monte, cubiertos de líquenes, como parte del paisaje. Su lugar exacto sigue abierto («Respuestas a Xoán», 5).
 
 ## 6. Para Xoán: lo imprescindible
 
@@ -385,6 +385,28 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 - La fecha de las estatuas de guerreros y si su prenda es túnica o coraza.
 - El color de piel, ojos y pelo de la población.
 - Qué había en Castrolandín en el 300 a. C. (cuántas cabañas, qué defensas).
+
+## Respuestas a Xoán (revisión independiente del 16-12-2026)
+
+Preguntas de la biblia visual (`../../arte/biblia-visual.md`). Lo que no se ha podido resolver queda **abierto**.
+
+1. **Peso de fusayolas y pesas de telar (Alto do Castro, Castrolandín).** **Abierto.** La biblia solo tiene una pesa de telar en Alto do Castro, sin peso (`../castros/alto-do-castro.md` §4), y en Castrolandín pesas y una fusayola citadas por fuentes divulgativas [SIN VERIFICAR]. Una búsqueda del 16-12-2026 no dio ninguna publicación con pesos. Hay que mirar las memorias de Castrolandín (*El Museo de Pontevedra* 60 y 61) y Cobas y Parcero (2006) para Alto do Castro. Que el peso de la fusayola permita estimar el grosor del hilo es un método de la arqueología textil que no hemos leído aquí [SIN VERIFICAR]. **Hasta entonces:** hilo grueso e irregular [RECONSTRUCCIÓN] (§2.1).
+2. **Rubia silvestre y gualda.** La *Rubia peregrina* es planta nativa desde las Canarias orientales y el noroeste de Europa hasta el Mediterráneo, según Plants of the World Online (Kew), que cita *Flora iberica* vol. 15 *(ref.)*. Por eso su presencia en Galicia es **probable**, pero [SIN VERIFICAR] en un registro gallego: no hemos cotejado *Flora iberica* ni el herbario SANT. Tampoco hemos leído ninguna fuente sobre el uso tintóreo de sus raíces [SIN VERIFICAR]. La rubia cultivada (*R. tinctorum*) no consta: no se usa. **Gualda** (*Reseda luteola*) en Galicia: **abierto**, [SIN VERIFICAR]. **Para el arte:** el rojo teja puede quedarse como reconstrucción con *Galium* o rubia silvestre; el ocre, raro y más apagado (§2.5).
+3. **Fíbula del 300 a. C. y *caetra*.**
+   - **Fíbula: abierto.** La anular hispánica es, según Cuadrado (visto solo en un extracto del buscador), un tipo de la II Edad del Hierro peninsular, sobre todo de la Meseta y el este. No hemos leído nada que la sitúe en los castros gallegos hacia el 300 a. C. [SIN VERIFICAR]. **No se usa** hasta comprobarlo. Se mantiene la fíbula de arco y resorte genérica (§2.8). En el Hierro I del Noroeste sí constan una de doble resorte y una de tipo navicella (Peña Santos 1992: 381) *(leído)*.
+   - **Caetra:** las estatuas de guerreros llevan una *caetra* decorada (`guerra-creencias-y-comercio.md` §1.2), pero su fecha se discute [DEBATIDO]. Para el año 1, **escudo liso** de madera con cuero, con, a lo sumo, un refuerzo central de madera o de cuero [RECONSTRUCCIÓN]. Ni umbo de metal ni decoración tallada: no tenemos ninguna prueba de ellos en el 300 a. C. La decoración de las estatuas, como mucho, en la fase final.
+4. **Paja del tejado y perro.**
+   - **Tejado:** no se conserva ninguna cubierta castreña. La biblia propone una «cubierta cónica vegetal (paja de cereal, juncos, retama o brezo)» (`arquitectura-y-yacimientos.md` §5) [RECONSTRUCCIÓN]. Para el año 1:
+     - si hay paja de cereal, que sea de **escanda** u otro trigo vestido, de paja larga, y no de trigo moderno;
+     - la de **cebada** es más corta y peor para cubrir [SIN VERIFICAR, conocimiento general];
+     - en un castro recién fundado, antes de la primera cosecha propia, también vale el **junco**, la **xesta** o el **brezo** del monte [RECONSTRUCCIÓN].
+     - **Nunca colmo de centeno.**
+   - **Perro:** solo sabemos que en La Campa Torres (Asturias) los perros son de **talla media** (Liesau y García 2005: 264, en `ganado-rebanos-y-manejo.md`). No hay datos del pelo, las orejas ni el color [SIN VERIFICAR]. Propuesta: un perro mediano de aspecto genérico (pelo corto o medio, pardo o mezclado), que no recuerde a ninguna raza actual [RECONSTRUCCIÓN].
+5. **Petroglifos cerca de Castrolandín.** Están en la **parroquia de Cequeril (Cuntis)**, según webs de turismo, que dicen que los descubrió Sobrino Buhigas y que salen en su *Corpus Petroglyphorum Gallaeciae* (1935) *(divulgativa)* [SIN VERIFICAR]. Una guía habla también de grabados en rocas del propio castro [SIN VERIFICAR] (`../castros/castrolandin.md` §1.5 y §2). **Abierto:** la roca exacta, su distancia al castro y sus motivos. Hay que mirar el Catálogo del Patrimonio Cultural de Galicia o el *Corpus* de Sobrino. Hasta entonces, las rocas grabadas se ponen **en el monte, no en la croa**, con motivos genéricos (combinaciones circulares, cazoletas), musgo y líquenes.
+6. **Densidades y fenología (biblia visual §3.1–3.3).**
+   - **Densidades:** son propuestas de arte sin dato antiguo detrás, y así están marcadas. Tienen sentido como orden de magnitud. El matorral de 0,5 a 1,5 m se queda corto: el tojo y la xesta viejos pasan de 2 m [SIN VERIFICAR, conocimiento botánico general]. Mejor de 0,5 a 2,5 m, más bajo donde pasta o se quema.
+   - **Fenología** [SIN VERIFICAR, conocimiento botánico general, no cotejado en *Flora iberica*]: en Galicia hay **varios tojos**. *Ulex europaeus* florece sobre todo de finales del otoño a la primavera; *U. gallii* y *U. minor* lo hacen a finales del verano y en otoño. Así que **hay tojo en flor casi todo el año**, junto a la flor morada del brezo en agosto y septiembre. Con los **brezos** pasa algo parecido: *Erica australis* y *E. umbellata* florecen en primavera, y *E. cinerea* y la *Calluna*, en verano y otoño. Lo demás de la tabla (amentos, xesta, roble, espino, saúco y berrea) es correcto como orden general.
+   - **Fauna:** el **conejo** no debe estar entre los anacronismos. Estrabón (III 2, 6) lo da en «casi toda Iberia» (§4.3). Es un dato sin verificar en el Noroeste, no un anacronismo.
 
 ## Implicaciones para el juego
 
@@ -413,6 +435,8 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 - Estrabón, *Geografía* III 3, 6–7 y III 4, 16–17. Traducción de H. L. Jones (Loeb), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html> (pp. 71–77) y <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3D*.html> (pp. 109–111). Consultadas el 16-12-2026. El griego (Perseus) daba error 503 ese día; la guía de habla lo cotejó el 15-12-2026.
 - Diodoro Sículo, *Biblioteca histórica* V 33–34. Traducción de C. H. Oldfather (Loeb), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/5B*.html> (pp. 185–189). Consultada el 16-12-2026.
 - Silio Itálico, *Punica* III 344–353: ver `../guia-de-habla.md`.
+- Estrabón III 3, 7 en griego (texto de Meineke), Perseus: <https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0197:book=3:chapter=3:section=7>. Cotejado el 16-12-2026 (revisión): ropa de hombres y mujeres. Estrabón III 2, 6 y 9 (Loeb, pp. 35 y 47), en LacusCurtius, también el 16-12-2026.
+- Varrón, *De re rustica* I 57, 3 (latín), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Varro/de_Re_Rustica/1*.html>. Consultado el 16-12-2026.
 
 ### Leídas a texto completo
 
@@ -434,6 +458,8 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 - Argota Recaj (2012). Trabajo de fin de máster sobre las estatuas de guerreros, Universidad de Zaragoza. <https://zaguan.unizar.es/record/9777/files/TAZ-TFM-2012-1212.pdf> (bloqueado; visto solo el índice).
 - Calo Lourido, F. (1994), sobre las fíbulas de largo travesaño como indicio cronológico, citado en un artículo de *Minius* (revistas.uvigo.es) visto en extracto.
 - Proyecto HallTex (R. Hofmann-de Keijzer, K. Grömer y otros), tintes y colores de los textiles de Hallstatt. Museo de Historia Natural de Viena: <https://www.nhm.at/hallstatt/en/textiles/quality_of_textiles/colors_and_dyeing> (bloqueado).
+- Petroglifos de Cequeril: Turismo Rías Baixas y Páxinas Galegas (divulgativas), vistas en extracto el 16-12-2026: <https://turismoriasbaixas.com/en/search/petroglifos-de-cequeril>.
+- Plants of the World Online (Kew), *Rubia peregrina*: <https://powo.science.kew.org/taxon/765320-1> (área nativa; cita *Flora iberica* 15). Vista en extracto el 16-12-2026.
 - Olalde, I. et al. (2019). «The genomic history of the Iberian Peninsula over the past 8000 years». *Science* 363: 1230–1234 [páginas SIN VERIFICAR]. Registro en PubMed: <https://pubmed.ncbi.nlm.nih.gov/30872528/>.
 
 ### Obras de referencia y prensa (no académicas)

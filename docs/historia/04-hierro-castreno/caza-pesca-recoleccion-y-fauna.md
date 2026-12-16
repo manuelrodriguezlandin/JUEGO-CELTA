@@ -143,7 +143,7 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
 | Corzo | Sí | Caza mayor ligera | [CONSENSO] en la Asturias de época romana (Cellagú, nivel N3) / [RECONSTRUCCIÓN] en el Hierro y en Galicia | Adán Álvarez 2003, p. 97. |
 | Jabalí | Sí | Caza mayor; daña los cultivos | [CONSENSO] en el Noroeste / [RECONSTRUCCIÓN] en Cuntis | §1. |
 | Liebre | Decisión del director | Caza menor con lazos o perros | [RECONSTRUCCIÓN] | Sin restos comprobados. |
-| Conejo | Dudoso | — | [SIN VERIFICAR] en el Noroeste | Estrabón (III 2, 6) habla de conejos en Turdetania, no en el norte. |
+| Conejo | Dudoso | — | [SIN VERIFICAR] en el Noroeste | Estrabón (III 2, 6) los describe a propósito de Turdetania, pero dice que la plaga se da «en casi toda Iberia» y llega hasta Marsella (Loeb, p. 35; cotejado el 16-12-2026). No hay restos del Noroeste en la biblia: sin verificar, pero no es un anacronismo. |
 | Aves (perdiz, paloma, ánades) | Decisión del director | Caza menor | [RECONSTRUCCIÓN] | Sin restos comprobados. |
 | Lobo | Sí | Principal predador del ganado | [RECONSTRUCCIÓN] | Sin restos comprobados; especie presente hoy. |
 | Zorro | Sí | Ataca corderos y cabritos | [RECONSTRUCCIÓN] | Ídem. |

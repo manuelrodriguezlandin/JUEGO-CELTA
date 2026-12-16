@@ -23,3 +23,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Bloqueados: pleiades.stoa.org, museo.depo.gal, gl.wikipedia.org, revistas.uned.es, webs.ucm.es. La API de es.wikipedia limita peticiones.
 - Error recurrente a vigilar: Crastoeiro se cita como «Bronce»; es Edad del Hierro (fosas con escanda, Seabra et al. 2018).
 - Códice nuevo `castrenos-galaicos-y-celtas.md` (v0): falta su revisión en otra instancia.
+
+## 16-12 (revisión independiente: biblia visual, indumentaria, códice celtas)
+- Estrabón III 3, 7 en griego: mujeres «ἐν ἐνδύμασι καὶ ἀνθίναις ἐσθήσεσι»; el «long mantles… always» es de Jones, no del griego. Perseus funciona con `offset` 100000 en WebFetch.
+- Estrabón III 2, 6: conejos «en casi toda Iberia» (Loeb p. 35): el conejo no es anacronismo. Varrón I 57, 3: graneros elevados en la Hispania citerior (s. I a. C.).
+- Mela III (Latin Library §7, §9): «Totam Celtici colunt… Artabri… Celticae gentis». Estrabón III 3, 5: céltico junto al Nerio (Loeb p. 69).
+- Vigilar: etiquetas [CONSENSO] puestas a un solo hallazgo (cuenta de Punta dos Prados) y al puñal de antenas (cronología debatida).

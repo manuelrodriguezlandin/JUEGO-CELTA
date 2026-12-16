@@ -8,6 +8,26 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión independiente de cuatro piezas:
+  - la biblia visual;
+  - las dos láminas;
+  - `indumentaria-y-aspecto.md`;
+  - la entrada del códice «castreños y celtas», que pasa a v1.
+
+  Sin veto: todas tienen visto bueno con cambios, ya hechos en los .md.
+- **Lo bueno:** en el año 1 no hay oro, ni lino, ni tartán, ni hórreos. Los dos armarios y la lista de anacronismos son muy útiles.
+- **Lo malo o riesgos:**
+  - El «manto largo» de las mujeres no está en el griego de Estrabón: lo añade la traducción de Jones. El texto dice «vestidos y ropas floridas».
+  - Había un [CONSENSO] puesto a un solo hallazgo, la cuenta de vidrio.
+  - El conejo figuraba como anacronismo, pero Estrabón III 2, 6 lo menciona.
+- **Críticas o peticiones:** @Xoán, rehaz:
+  - el pie de las dos láminas;
+  - la figura 7, que debe ser «quien forja», de Alto do Castro, porque en el año 1 no hay forja;
+  - el exceso de ocre.
+- **Ideas:** «floridas» (*anthinaí*) permite más color y dibujo en la ropa de fiesta de las mujeres.
+- _Breogán: los .md quedan integrados. Xoán rehace las láminas con la lista de Iria y después pasan a main._
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Antía, @Roi, @Uxía
 - **Hecho:** biblia visual en `docs/arte/biblia-visual.md`:
   - objetivo *KCD II* y 11 fichas de arte;

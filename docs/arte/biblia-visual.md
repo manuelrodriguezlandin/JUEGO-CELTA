@@ -92,25 +92,25 @@ Nota de verificación: los análisis técnicos de *KCD II* se han leído solo en
 La paleta completa, con su origen y su certeza, está en [`paleta-300ac.jpg`](paleta-300ac.jpg) y en `tools/render/paleta.py`, que es la fuente única de los colores de los renders.
 
 - **Lana natural** (los hombres, sobre todo): negro pardo `#2b2420`, pardo oscuro `#4a3628`, pardo `#6b4f37`, gris `#736e66` y crudo `#b3a68c` (sucio, nunca blanco).
-  - El «negro» de Estrabón es sobre todo lana de oveja negra o parda [CONSENSO sobre el texto]; oscurecerla con corteza de roble y hierro es [SIN VERIFICAR].
+  - Que los hombres vistan de negro es [CONSENSO sobre el texto]; que ese «negro» sea sobre todo lana natural de oveja negra o parda es [RECONSTRUCCIÓN] (IA §2.5); oscurecerla con corteza de roble y hierro es [SIN VERIFICAR].
   - **Propuesta de arte:** entre el 70 y el 85 % de las prendas exteriores de los hombres, en los tres tonos más oscuros (IA da del 60 al 90 %).
 - **Tintes vegetales** (las mujeres, sobre todo). Ninguno está identificado en el Noroeste (IA §2.5), así que todo esto es reconstrucción:
-  - teja `#7e4230` y rosado apagado `#977064`, de raíces de *Galium* o rubia;
+  - teja `#7e4230` y rosado apagado `#977064`, de raíces de *Galium* o de rubia **silvestre** (*Rubia peregrina*, probable en Galicia y [SIN VERIFICAR]); nunca la rubia cultivada (IA, «Respuestas a Xoán», 2);
   - pardo rojizo `#6c3d28`, de corteza de aliso;
-  - ocre `#927b4a`, de gualda o brezo [SIN VERIFICAR].
+  - ocre `#927b4a`, de gualda o brezo [SIN VERIFICAR]. Es el tinte menos seguro de los cálidos: raro y apagado, nunca en dos prendas enteras de la misma escena.
   - El **verde** `#5e6246` y el **azul** `#3b4f69` dependen del glasto [SIN VERIFICAR en Galicia]. **Raros y de prestigio:** como mucho, en una prenda de todo el grupo fundador.
 - **Gastado:** cada tinte tiene su versión gastada (la mitad derecha de cada muestra de la lámina), más clara y más gris. Una prenda de diario de una mujer es casi siempre la gastada. **Propuesta de arte:** la mujer adulta del año 1 lleva:
   - en el trabajo, un vestido teñido gastado (60 %) o de lana natural (40 %);
   - en la fiesta, el teñido nuevo.
-- **Dibujos:** lisos, en bandas o en cuadros sencillos de dos o tres colores, y una cenefa en el bajo [RECONSTRUCCIÓN por analogía con Huldremose y Hallstatt]. **Pocas combinaciones**, nunca un tartán: como mucho, uno de cada cinco paños con dibujo.
+- **Dibujos:** lisos, en bandas o en cuadros sencillos de dos o tres colores, y una cenefa en el bajo [RECONSTRUCCIÓN por analogía con Huldremose y Hallstatt]. Estrabón llama a la ropa de las mujeres *anthinaí*, «floridas» o de colores vivos (IA §2.3): el texto admite color vistoso y dibujo en la fiesta. **Pocas combinaciones**, nunca un tartán: como mucho, uno de cada cinco paños con dibujo.
 - **Cuero y pieles:** cuero curtido con corteza de roble `#4b3221`, cuero crudo `#86684a` y piel de oveja con el pelo hacia fuera `#8a785c`.
-- **Adornos del año 1:** bronce `#9b7038` (con pátina `#5f5a3c`), hueso `#cdbf9f` y una cuenta de vidrio azul de «ojos» `#2f6aa3`, rarísima [CONSENSO por Punta dos Prados]. **Ni oro ni plata.**
+- **Adornos del año 1:** bronce `#9b7038` (con pátina `#5f5a3c`), hueso `#cdbf9f` y una cuenta de vidrio azul de «ojos» `#2f6aa3`, rarísima [RECONSTRUCCIÓN sobre un hallazgo: una cuenta así en Punta dos Prados, fechada por su tipo en los ss. V–III a. C.; IA §2.8]. **Ni oro ni plata.**
 
 ### 2.3 Texturas (para los materiales de Unreal)
 
 | Material | Cómo es | Notas para el material | Certeza |
 |---|---|---|---|
-| **Lana basta** | Hilo hilado a mano, desigual, de ovejas primitivas, con pelo (*kemp*): paño grueso, áspero y algo peludo | Sarga 2/2 o tafetán; hilo grueso y de grosor irregular; capa de pelusa (*fuzz* o *sheen* en Substrate) que da un halo claro a contraluz; variaciones de tono por hilos | [RECONSTRUCCIÓN] (IA §2.1). El grosor real del hilo, sin datos: haría falta el peso de las fusayolas (pregunta a Iria) |
+| **Lana basta** | Hilo hilado a mano, desigual, de ovejas primitivas, con pelo (*kemp*): paño grueso, áspero y algo peludo | Sarga 2/2 o tafetán; hilo grueso y de grosor irregular; capa de pelusa (*fuzz* o *sheen* en Substrate) que da un halo claro a contraluz; variaciones de tono por hilos | [RECONSTRUCCIÓN] (IA §2.1). El grosor real del hilo, sin datos: el peso de las fusayolas sigue **abierto** (IA, «Respuestas a Xoán», 1) |
 | **Paño fino de fiesta** | El mismo tejido, más prieto y regular | Menos pelusa y un dibujo más nítido | [RECONSTRUCCIÓN] (IA §2.10) |
 | **Lino** | **No hay en el año 1** | No se crea el material para el año 1 | [SIN VERIFICAR] (IA §2.1) |
 | **Cuero curtido** | Pardo, mate, con arrugas en los pliegues y brillo de roce en los bordes | Correas, cinturones, zapatos, delantal de la forja y zurrones | [RECONSTRUCCIÓN] (IA §2.1) |
@@ -160,7 +160,7 @@ Las figuras de [`tipos-300ac.jpg`](tipos-300ac.jpg) siguen estas fichas. Son **f
 - **Paleta:** teja gastado o pardo, con una cenefa oscura.
 - **Hilando:** huso que cuelga, copo bajo el brazo y el hilo tenso entre los dos (pide animación propia).
 - **Moliendo:** de rodillas ante el molino de vaivén, con polvo de harina en antebrazos y delantera.
-- **Fiesta:** teja nuevo con cenefa ocre, manto largo pardo rojizo prendido al hombro con una **fíbula de bronce** y collar de cuentas de hueso. Vestido largo y manto: [CONSENSO sobre el texto].
+- **Fiesta:** teja nuevo con cenefa ocre, manto largo pardo rojizo prendido al hombro con una **fíbula de bronce** y collar de cuentas de hueso. Vestido de color: [CONSENSO sobre el texto]; el manto largo es [RECONSTRUCCIÓN] (no está en el griego de Estrabón, solo en la traducción de Jones; IA §2.3).
 - **Fase final:** más color y más dibujo; quizá arracadas pequeñas, escasas.
 
 **4. Hombre labrando (unos 35 años)**
@@ -213,7 +213,7 @@ Las figuras de [`tipos-300ac.jpg`](tipos-300ac.jpg) siguen estas fichas. Son **f
 - **Armas:** *caetra* de unos 60 cm (madera forrada de cuero, colgada del hombro con correas), puñal de antenas al cinto y una o dos jabalinas con punta de hierro.
 - **Danza en grupo:** saltos, agacharse y golpes al escudo (pide animación propia).
 - **Sin** casco, malla, espada larga ni torques.
-- **Certeza:** escudo y puñal en el Hierro II, [CONSENSO]; la danza, [DEBATIDO su valor].
+- **Certeza:** escudo y puñal en el Hierro II, [CONSENSO] en la iconografía y [DEBATIDO] la cronología; *caetra* lisa en el año 1, sin umbo de metal ni decoración [RECONSTRUCCIÓN] (IA, «Respuestas a Xoán», 3); la danza, [DEBATIDO su valor].
 - **En el trabajo:** como el labrador o el pastor; las armas, colgadas en casa.
 - **Fase final:** las estatuas de guerreros como modelo, con torques y brazaletes, y la decoración de la *caetra* según confirme Iria.
 
@@ -221,7 +221,7 @@ Las figuras de [`tipos-300ac.jpg`](tipos-300ac.jpg) siguen estas fichas. Son **f
 - **Quién:** alguien de la costa de Arousa que sube con **sal**, o un pariente de Alto do Castro o de Castrovite.
 - **Silueta:** manto de viaje grueso con **otro dibujo** en el borde, bastón, cesto a la espalda con un saco y piernas envueltas.
 - **Paleta:** otro gris u otro ribete que los de Castrolandín: se le reconoce por el detalle, no por el disfraz.
-- **Adorno:** si viene de la costa, quizá un collar de **cuentas de vidrio azul de «ojos»** [CONSENSO: cuentas así de los ss. V–III a. C. en el Noroeste].
+- **Adorno:** si viene de la costa, quizá un collar de **cuentas de vidrio azul de «ojos»** [RECONSTRUCCIÓN: hay una cuenta así, fechada por su tipo en los ss. V–III a. C., en Punta dos Prados; IA §2.8].
 - **Fase final:** más comercio a la vista.
 
 ### 2.6 Los dos armarios: 300 a. C. y fase final
@@ -232,7 +232,7 @@ Las figuras de [`tipos-300ac.jpg`](tipos-300ac.jpg) siguen estas fichas. Son **f
 | Fíbulas | De resorte sencilla, o alfiler de hueso | Se añade la de largo travesaño [DEBATIDO] |
 | Color | Poco: lana natural y tintes apagados | Algo más de color y dibujo [RECONSTRUCCIÓN] |
 | Molino | Solo de vaivén | Rotatorio, cada vez más [DEBATIDO] |
-| Casa | Postes, barro y paja | Zócalos y muros de piedra; decoración en piedra **solo** en el sur |
+| Casa | Postes, barro y paja | Zócalos y muros de piedra; decoración en piedra **solo** en el sur (lo que será el *conventus* bracarense, al sur de Castrolandín) |
 | Cerámica | A mano, oscura | Se añade la estampillada (desde mediados del s. II a. C.) |
 
 **Regla:** el armario lo elige el año de la partida, y cada pieza tardía entra cuando la simulación la ha hecho posible (comercio, oficio, riqueza), no antes.
@@ -266,7 +266,7 @@ Base: IA §4, `paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md` y `ganado-
 |---|---|---|---|
 | Bosque | **Roble carballo** dominante: viejos y grandes junto a rebrotes; avellano en los bordes | Manchas de robledal aclarado, de 150 a 300 pies por hectárea, con claros; nunca masa continua cerrada cerca del castro | [CONSENSO] en el Noroeste; [SIN VERIFICAR] los carbones de Castrolandín (por resumen) |
 | Ribera | **Aliso**, fresno y sauces en galería continua junto al Gallo y el Umia | Banda de 5 a 20 m a cada lado del agua | [SIN VERIFICAR] / [RECONSTRUCCIÓN] los sauces |
-| Monte | **Tojo, xesta y brezo**, con helechos en las vaguadas y abedul en las alturas pobres | Matorral de 0,5 a 1,5 m que cubre del 60 al 90 % del suelo del monte, con piedras asomando | [RECONSTRUCCIÓN] la cifra |
+| Monte | **Tojo, xesta y brezo**, con helechos en las vaguadas y abedul en las alturas pobres | Matorral de 0,5 a 2,5 m (más bajo donde pasta el ganado o se quema) que cubre del 60 al 90 % del suelo del monte, con piedras asomando | [RECONSTRUCCIÓN] la cifra |
 | Setos y bordes | Espino, serbal, manzano y peral silvestres; zarzas y saúco | En líneas a lo largo de los campos y caminos | [SIN VERIFICAR] (carbón de Maloideae); [CONSENSO] la zarza y el saúco en Crastoeiro |
 | Campos | Escanda, cebada, mijo, panizo, haba y guisante | Parcelas pequeñas e irregulares de 0,1 a 0,5 ha, con tocones, cercadas por setos, muretes de piedra suelta o vallas de ramas | [CONSENSO] los cultivos; [RECONSTRUCCIÓN] la forma |
 | Rarezas | Vid silvestre trepando en la ribera; algún tejo | Uno o dos ejemplares en todo el valle | [DEBATIDO] / [RECONSTRUCCIÓN] |
@@ -296,6 +296,8 @@ Fenología de las especies actuales [CONSENSO botánico]; que fuera igual en el 
 | **Verano** (jun–ago) | Verde oscuro y denso; saúco en flor y luego en baya | **Brezo en flor morada**; helecho alto | **Siega de la escanda y la cebada en julio**: campos dorados, haces, rastrojos y era | Ganado en pastos más lejos; polvo |
 | **Otoño** (sep–nov) | Robles de pardo a ocre; bellotas; moras y endrinas; avellanas | Helecho que se vuelve rojizo | Mijo y panizo cosechados (ago–sep); siembra de invierno (oct); ganado en los rastrojos | **Berrea** del ciervo (sep–oct); jabalí en el robledal; matanza del cerdo (nov) |
 
+**Matiz de Iria** [SIN VERIFICAR, botánica general]: en Galicia hay varios tojos y varios brezos. *Ulex gallii* y *U. minor* florecen a finales del verano y en otoño, y *Erica australis* y *E. umbellata*, en primavera. Habrá algo de tojo en flor casi todo el año y brezo en flor en primavera y en verano (IA, «Respuestas a Xoán», 6).
+
 ### 3.3 Fauna salvaje: qué se ve y con qué frecuencia
 
 **Propuesta de arte** para un día de juego en el entorno del castro, sobre la abundancia de IA §4.3:
@@ -312,7 +314,7 @@ Fenología de las especies actuales [CONSENSO botánico]; que fuera igual en el 
 | Cuervo, corneja, cárabo y pito | Frecuentes: siluetas en el cielo y en los árboles | Todo | [RECONSTRUCCIÓN] |
 | Liebre, perdiz, palomas y ánades | Según lo que decida el director (IA §4.3) | — | [RECONSTRUCCIÓN] |
 
-**Nunca:** cabra montés, rebeco, uro, caballo salvaje, castor ni conejo, ninguno de ellos verificado en Galicia hacia el 300 a. C. (IA §4.3).
+**No se ponen** (sin verificar en Galicia hacia el 300 a. C.; IA §4.3): cabra montés, rebeco, uro, caballo salvaje, castor y conejo. El conejo **no es un anacronismo**: Estrabón (III 2, 6) lo da en «casi toda Iberia»; falta comprobarlo en el Noroeste.
 
 ### 3.4 El ganado antiguo frente al actual
 
@@ -342,7 +344,7 @@ Base: IA §5. **Regla de oro (0014, «nada está por estar»):** cada objeto que
 
 ### 4.1 La casa por dentro (año 1)
 
-- **La cabaña:** circular, de unos **4 m** de diámetro interior, de postes, entramado y barro, con tejado cónico de paja de trigo o cebada, o de junco [RECONSTRUCCIÓN].
+- **La cabaña:** circular, de unos **4 m** de diámetro interior, de postes, entramado y barro, con tejado cónico vegetal [RECONSTRUCCIÓN]: paja larga de escanda (trigo vestido) o de cebada; en el año 1, antes de la primera cosecha propia, también junco, xesta o brezo del monte (IA, «Respuestas a Xoán», 4; `arquitectura-y-yacimientos.md` §5).
   - **Nueva:** barro claro, paja dorada y madera sin ennegrecer.
   - **Con los años:** hollín por dentro y paja gris por fuera.
 - **Luz:** la **puerta** es la única luz de día; el **hogar**, la de noche.
@@ -393,7 +395,7 @@ Cada actividad de la agenda (`docs/diseno/un-ano-en-castrolandin.md`) deja huell
 - **Junto a la puerta:** leña de roble y haces de tojo y xesta (leña, cama del ganado y abono).
 - **Detrás de la casa:** estiércol y desperdicios.
 - **Al aire:** paja para el tejado, piedras sacadas al abrir los campos y bellotas secándose al aire o junto al fuego en otoño.
-- **Grano:** alguna fosa forrada y tapada [CONSENSO: fosas y vasijas]; **nunca hórreos** ni cabazos.
+- **Grano:** alguna fosa forrada y tapada [CONSENSO: fosas y vasijas]; **nunca hórreos** ni cabazos como los de hoy. (Varrón, *De re rustica* I 57, 3, habla de graneros elevados en la Hispania citerior en el s. I a. C.; no constan en el Noroeste ni en el 300 a. C.: IA §4.5).
 - **Tendido al sol:** ropa y pieles, sobre setos o en estacas.
 
 ### 4.5 Barro, huellas y desgaste del suelo
@@ -403,7 +405,7 @@ Cada actividad de la agenda (`docs/diseno/un-ano-en-castrolandin.md`) deja huell
 - **Arrastre:** surcos de las rastras y de los troncos. **Nunca rodadas de carro** con ruedas de radios; el carro prerromano del Noroeste está [SIN VERIFICAR].
 - **Barro en las paredes:** las salpicaduras de lluvia suben de 20 a 40 cm por las paredes de las cabañas, y más en la cara del viento dominante.
 - **Musgo y líquenes:** en piedras y troncos viejos; en el año 1, la obra es nueva y está limpia.
-- **Petroglifos** del Calcolítico y del Bronce en las rocas del monte, cubiertos de líquenes. Ya eran **antiguos** en el 300 a. C. [SIN VERIFICAR su lugar exacto].
+- **Petroglifos** del Calcolítico y del Bronce en las rocas del monte (parroquia de Cequeril, Cuntis), cubiertos de líquenes. Ya eran **antiguos** en el 300 a. C. [SIN VERIFICAR su lugar exacto]: en el monte, no en la croa (IA, «Respuestas a Xoán», 5).
 
 ---
 
@@ -482,7 +484,7 @@ Se pasa **en cada render** antes de enseñarlo. Si algo falla, no se enseña o s
 **Casa y croa (año 1)**
 - [ ] Nada de teja, cal, mortero, chimeneas, ventanas con cristal ni puertas con bisagras de hierro.
 - [ ] Nada de piedra labrada con sogueados, trísqueles o rosetas, *pedras formosas*, saunas, casas con vestíbulo ni recintos con patio.
-- [ ] Los tejados, de paja de trigo o cebada, o de junco; **nunca colmo de centeno**.
+- [ ] Los tejados, de paja de escanda o cebada, o de junco, xesta o brezo; **nunca colmo de centeno**.
 - [ ] Ningún hórreo, cabazo, cruceiro ni palloza.
 - [ ] Ningún molino de agua; el rotatorio, como mucho, como novedad vista en otro castro.
 - [ ] La cerámica, a mano y oscura: ni torno rápido, ni estampillado, ni vidriado, ni *sigillata*, ni ánforas romanas.
@@ -499,7 +501,7 @@ Se pasa **en cada render** antes de enseñarlo. Si algo falla, no se enseña o s
 - [ ] La floración y el estado del campo, de acuerdo con el mes del render (sección 3.2).
 
 **Animales**
-- [ ] Ni gallinas, gatos, asnos, mulos, patos, ocas ni conejos.
+- [ ] Ni gallinas, gatos, asnos, mulos, patos ni ocas. (Conejos: no se ponen por ahora, sin verificar en el Noroeste, pero no son anacronismo.)
 - [ ] Ni cabra montés, rebeco, uro, caballo salvaje ni castor.
 - [ ] Las vacas, de 1,01 a 1,16 m; las ovejas, de 45 a 60 cm y de colores mezclados; los cerdos, oscuros, peludos y con aspecto de jabalí.
 - [ ] Ningún animal con herraduras, marcas, crotales ni cencerros.
