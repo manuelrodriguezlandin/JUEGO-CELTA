@@ -66,6 +66,8 @@ TEST_CASE("The skills load from data/habilidades.json with their fixed codes and
     // Unpractised crafts (P176) and practised ones.
     CHECK(data.skills[skill_code::kHunting].practised);
     CHECK_FALSE(data.skills[skill_code::kMetal].practised);
+    CHECK_FALSE(data.skills[skill_code::kHealing].forgets);
+    CHECK(data.skills[skill_code::kHunting].forgets);
     CHECK_FALSE(data.skills[skill_code::kPottery].start_mix.empty());
     CHECK(data.effects.yield[7] == Fixed::one());
 }
@@ -220,6 +222,11 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
         CHECK_FALSE(setup.skills->tracked(id));
         CHECK(setup.skills->yield_factor(id, skill_code::kField) == Fixed::one());
     }
+    // The golden founding without the skills keeps the hash it had before them (ADR 0035).
+    FoundingSetup golden = create_founding(20261211, from_bce(300), kDataDir, off);
+    REQUIRE(golden);
+    golden.world->step_days(10 * kDaysPerYear);
+    CHECK(golden.world->state_hash() == 0x8D44877F655D023DULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {
@@ -248,8 +255,9 @@ TEST_CASE("Forgetting: a year of grace, then a level every three years, never mo
             if (world.people().all()[living[i] - 1].is_dead()) continue;
             for (std::size_t k = 0; k < data.skills.size(); ++k) {
                 const std::int32_t expected =
-                    data.skills[k].practised ? std::max(0, start[i][k] - std::min(lost, data.curve.max_forgotten))
-                                             : start[i][k];
+                    data.skills[k].practised && data.skills[k].forgets
+                        ? std::max(0, start[i][k] - std::min(lost, data.curve.max_forgotten))
+                        : start[i][k];
                 CHECK(setup.skills->level(living[i], k) == expected);
                 CHECK(setup.skills->best_level(living[i], k) == start[i][k]);
             }

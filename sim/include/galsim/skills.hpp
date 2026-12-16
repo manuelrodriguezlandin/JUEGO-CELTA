@@ -28,7 +28,8 @@
 // Forgetting (P131): after gracia_dias without practice, one level every
 // dias_por_nivel, never more than max_niveles below the best. Skills that no
 // activity of this version teaches (basketry, leather, pottery, metal) neither
-// gain nor lose: they keep the level the person arrived with (P176).
+// gain nor lose: they keep the level the person arrived with (P176); healing
+// is not forgotten either ("olvida": false, P179).
 //
 // Effects in this stage (ADR 0037): the agenda weighs who does a task by
 // base + por_nivel x level of its main skill (P136), and the food uses the
@@ -119,6 +120,9 @@ struct SkillDef {
     Fixed specialist_share_woman;
     Fixed specialist_share_man;
     Fixed specialist_hours;
+    // "olvida": false keeps the level without practice (P179: healing, until
+    // the core has sick people to tend).
+    bool forgets = true;
     // Derived at load.
     std::array<Fixed, skill_code::kLevels> cost{};  // cost[n] = hours of level n (cost[0] = 0)
     std::vector<TaskShare> start_mix;  // the practice mixes weighted by share; all tasks alike if none
@@ -301,6 +305,22 @@ private:
     std::vector<SkillState> skills_;         // index = (PersonId - 1) x skills + skill
     std::vector<Practice> today_;            // derived
     std::int64_t practised_day_ = -1;        // derived
+
+    // Scratch buffers of on_day, reused every day (no state).
+    struct Entry {
+        PersonId id = kNobody;
+        std::uint8_t slot = 0;
+        std::uint8_t skill = 0;
+        std::uint16_t rule = 0;
+        std::int32_t age = 0;
+        Fixed hours;
+        PersonId teacher = kNobody;
+        bool family = false;
+    };
+    std::vector<PersonId> active_;
+    std::vector<Entry> entries_;
+    std::vector<std::pair<std::uint64_t, std::uint32_t>> order_;  // (group key, entry)
+    std::vector<std::int32_t> taking_;
 };
 
 }  // namespace galsim

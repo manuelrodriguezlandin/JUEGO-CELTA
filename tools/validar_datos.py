@@ -1341,6 +1341,8 @@ def check_skills(rel, records: list, errors: list[str]) -> None:
             num(where, rec, "horas_nivel_1", 1, 10000, True)
             num(where, rec, "edad_inicio", 0, 30, True)
             num(where, rec, "peso_maestria", 0, 1)
+            if "olvida" in rec and not isinstance(rec["olvida"], bool):
+                errors.append(f"{where}: 'olvida' debe ser true o false")
             tasks = rec.get("tareas")
             names: set = set()
             if not isinstance(tasks, list) or not tasks:

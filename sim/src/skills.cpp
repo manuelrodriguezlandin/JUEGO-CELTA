@@ -231,6 +231,11 @@ std::string parse_skill(const json::Value& r, const std::string& where, SkillsDa
         }
         s.tasks.push_back(std::move(task));
     }
+    if (const json::Value* forgets = r.find("olvida"); forgets != nullptr) {
+        const std::optional<bool> value = forgets->as_bool();
+        if (!value) return where + ": \"olvida\" must be true or false";
+        s.forgets = *value;
+    }
     const json::Value* start = object(r, "inicio");
     const json::Value* hours = start != nullptr ? object(*start, "horas_anio") : nullptr;
     if (hours == nullptr) return where + ": missing \"inicio\".\"horas_anio\"";
@@ -477,6 +482,9 @@ std::uint16_t per_mille(Fixed value) {
     return static_cast<std::uint16_t>(std::clamp<std::int64_t>((value * Fixed::from_int(1000)).floor_int(), 0, 65535));
 }
 
+// A per mille value as Fixed (talent and constancy), with an integer division.
+Fixed from_per_mille(std::int64_t value) { return Fixed::from_raw(value * Fixed::kOneRaw / 1000); }
+
 std::uint64_t level_value(std::int32_t level, std::uint32_t cause) {
     return (std::uint64_t{cause} << 32) | static_cast<std::uint32_t>(level);
 }
@@ -527,12 +535,12 @@ std::int64_t SkillsSystem::last_practice(PersonId id, std::size_t skill) const n
 
 Fixed SkillsSystem::talent(PersonId id, std::size_t aptitude) const noexcept {
     if (!tracked(id) || aptitude >= kAptitudes) return Fixed::one();
-    return Fixed::ratio(traits_[id - 1].talent[aptitude], 1000);
+    return from_per_mille(traits_[id - 1].talent[aptitude]);
 }
 
 Fixed SkillsSystem::constancy(PersonId id) const noexcept {
     if (!tracked(id)) return Fixed::one();
-    return Fixed::ratio(traits_[id - 1].constancy, 1000);
+    return from_per_mille(traits_[id - 1].constancy);
 }
 
 Fixed SkillsSystem::yield_factor(PersonId id, std::size_t skill) const noexcept {
@@ -622,7 +630,7 @@ void SkillsSystem::seed_person(World& world, PersonId id) {
     // The life before (P139, P177).
     Rng life = world.stream(stream_key(kPurposeLife, id));
     const std::int32_t adult_age = agenda_ != nullptr ? agenda_->data().params.adult_age : 16;
-    const Fixed constancy_f = Fixed::ratio(t.constancy, 1000);
+    const Fixed constancy_f = from_per_mille(t.constancy);
     for (std::size_t k = 0; k < data_.skills.size(); ++k) {
         const SkillDef& def = data_.skills[k];
         SkillState& s = skills_[(id - 1) * data_.skills.size() + k];
@@ -631,7 +639,7 @@ void SkillsSystem::seed_person(World& world, PersonId id) {
             def.has_specialists && life.chance(p.sex == Sex::Female ? def.specialist_share_woman : def.specialist_share_man);
         const Fixed dedication =
             c.start_dedication_min + (c.start_dedication_max - c.start_dedication_min) * life.uniform_fixed();
-        const Fixed talent_f = Fixed::ratio(t.talent[def.aptitude], 1000);
+        const Fixed talent_f = from_per_mille(t.talent[def.aptitude]);
         for (std::int64_t y = def.start_age; y < age && s.level < kMaxLevel; ++y) {
             const bool adult = y >= adult_age;
             const std::size_t group = p.sex == Sex::Female ? (adult ? 2U : 0U) : (adult ? 3U : 1U);
@@ -703,109 +711,103 @@ void SkillsSystem::on_day(World& world) {
     skills_.resize(all.size() * n_skills);
     today_.clear();
     practised_day_ = today;
+    const auto at = [&](PersonId id, std::size_t skill) -> SkillState& { return skills_[(id - 1) * n_skills + skill]; };
 
     // 1. Who lives in a castro with skills (and newcomers get their life).
-    std::vector<PersonId> active;
+    active_.clear();
     for (const PersonId id : people.living()) {
         if (!enabled_for(all[id - 1].home)) continue;
         if (!tracked(id)) seed_person(world, id);
-        active.push_back(id);
+        active_.push_back(id);
     }
 
-    // 2. What each one practised in each slot of today's agenda.
-    struct Entry {
-        PersonId id = kNobody;
-        SettlementId home = kNoSettlement;
-        std::uint8_t slot = 0;
-        std::uint8_t activity = 0;
-        std::uint8_t place = 0;
-        std::uint8_t skill = 0;
-        std::size_t rule = 0;
-        Fixed hours;
-        PersonId teacher = kNobody;
-        bool family = false;
-    };
-    std::vector<Entry> entries;
+    // 2. What each one practised in each slot of today's agenda, in order of
+    // person, slot, main or secondary activity and rule.
+    entries_.clear();
     const bool planned = agenda_ != nullptr && agenda_->enabled() && agenda_->planned_day() == today;
-    for (const PersonId id : active) {
+    for (const PersonId id : active_) {
         if (!planned) break;
-        const std::int64_t age = People::age_years(all[id - 1], today);
+        const auto age = static_cast<std::int32_t>(People::age_years(all[id - 1], today));
         for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
             const SlotPlan* plan = agenda_->plan(id, s);
             if (plan == nullptr || plan->activity == agenda_code::kNone) continue;
             for (int pass = 0; pass < 2; ++pass) {
                 const std::uint8_t act = pass == 0 ? plan->activity : plan->secondary;
                 if (pass == 1 && act == agenda_code::kRest) break;
-                const Fixed part = pass == 0 ? Fixed::one() : c.secondary_share;
+                const Fixed part = pass == 0 ? c.slot_hours[s] : c.slot_hours[s] * c.secondary_share;
                 for (std::size_t r = 0; r < data_.practice.size(); ++r) {
                     const PracticeRule& rule = data_.practice[r];
                     if (rule.activity != act || (rule.place >= 0 && rule.place != plan->place) ||
                         !agenda_code::has_slot(rule.slot_mask, s) || age < data_.skills[rule.skill].start_age) {
                         continue;
                     }
-                    entries.push_back(Entry{id, all[id - 1].home, static_cast<std::uint8_t>(s), act, plan->place,
-                                            rule.skill, r, c.slot_hours[s] * rule.share * part});
+                    entries_.push_back(Entry{id, static_cast<std::uint8_t>(s), rule.skill, static_cast<std::uint16_t>(r),
+                                             age, part * rule.share});
                 }
             }
         }
     }
 
-    // 3. Masters (P129): within each group doing the same in the same slot,
-    // place and castro, the apprentices from the lowest level take the best
-    // master with room, of their family first.
-    {
-        std::vector<std::size_t> order(entries.size());
-        std::iota(order.begin(), order.end(), std::size_t{0});
-        const auto key = [&](const Entry& e) {
-            return std::make_tuple(e.home, e.slot, e.activity, e.place, e.skill);
+    // 3. Masters (P129): within each group doing the same activity in the
+    // same slot, place and castro, the apprentices from the lowest level take
+    // the best master with room, of their family first. Groups are found by
+    // sorting a packed key: castro, slot, activity, place, skill, then the
+    // level from the highest; ties in entry order.
+    order_.clear();
+    for (std::size_t i = 0; i < entries_.size(); ++i) {
+        const Entry& e = entries_[i];
+        const SlotPlan& plan = *agenda_->plan(e.id, e.slot);
+        const PracticeRule& rule = data_.practice[e.rule];
+        const std::uint64_t group = (std::uint64_t{all[e.id - 1].home} << 30) | (std::uint64_t{e.slot} << 28) |
+                                    (std::uint64_t{rule.activity} << 20) | (std::uint64_t{plan.place} << 12) |
+                                    (std::uint64_t{e.skill} << 4);
+        order_.emplace_back(group | static_cast<std::uint64_t>(kMaxLevel - at(e.id, e.skill).level),
+                            static_cast<std::uint32_t>(i));
+    }
+    std::sort(order_.begin(), order_.end());
+    taking_.assign(entries_.size(), 0);
+    constexpr std::uint64_t kGroupMask = ~std::uint64_t{0xF};
+    for (std::size_t begin = 0; begin < order_.size();) {
+        std::size_t end = begin + 1;
+        while (end < order_.size() && (order_[end].first & kGroupMask) == (order_[begin].first & kGroupMask)) ++end;
+        const auto lvl = [&](std::size_t k) {
+            return kMaxLevel - static_cast<std::int32_t>(order_[k].first & 0xF);
         };
-        const auto lvl = [&](const Entry& e) { return skills_[(e.id - 1) * n_skills + e.skill].level; };
-        std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
-            const Entry& x = entries[a];
-            const Entry& y = entries[b];
-            if (key(x) != key(y)) return key(x) < key(y);
-            if (lvl(x) != lvl(y)) return lvl(x) > lvl(y);
-            return a < b;
-        });
-        std::vector<std::int32_t> taking(entries.size(), 0);
-        for (std::size_t begin = 0; begin < order.size();) {
-            std::size_t end = begin + 1;
-            while (end < order.size() && key(entries[order[end]]) == key(entries[order[begin]])) ++end;
-            // Masters come first (level descending); apprentices from the end.
+        if (end - begin > 1 && lvl(begin) >= c.master_min_level) {
+            // Apprentices from the lowest level (the end of the group).
             for (std::size_t i = end; i-- > begin;) {
-                Entry& app = entries[order[i]];
-                const std::int32_t need = lvl(app) + c.master_min_gap;
+                Entry& app = entries_[order_[i].second];
+                const std::int32_t need = lvl(i) + c.master_min_gap;
                 std::size_t chosen = SIZE_MAX;
                 bool family = false;
                 for (std::size_t j = begin; j < end; ++j) {
-                    const Entry& m = entries[order[j]];
-                    if (lvl(m) < c.master_min_level || lvl(m) < need) break;
-                    if (m.id == app.id || taking[order[j]] >= c.master_max_apprentices) continue;
-                    const bool fam = is_family(people, app.id, m.id);
+                    if (lvl(j) < c.master_min_level || lvl(j) < need) break;
+                    const std::uint32_t m = order_[j].second;
+                    if (entries_[m].id == app.id || taking_[m] >= c.master_max_apprentices) continue;
+                    const bool fam = is_family(people, app.id, entries_[m].id);
                     if (chosen == SIZE_MAX || (fam && !family)) {
-                        chosen = order[j];
+                        chosen = m;
                         family = fam;
                     }
                     if (family) break;
                 }
                 if (chosen == SIZE_MAX) continue;
-                ++taking[chosen];
-                app.teacher = entries[chosen].id;
+                ++taking_[chosen];
+                app.teacher = entries_[chosen].id;
                 app.family = family;
             }
-            begin = end;
         }
+        begin = end;
     }
 
-    // 4. The hours, in order of person, slot and rule.
-    today_.reserve(entries.size());
-    for (const Entry& e : entries) {
-        SkillState& s = skills_[(e.id - 1) * n_skills + e.skill];
+    // 4. The hours, in entry order.
+    today_.reserve(entries_.size());
+    for (const Entry& e : entries_) {
+        SkillState& s = at(e.id, e.skill);
         const SkillDef& def = data_.skills[e.skill];
         const Traits& t = traits_[e.id - 1];
-        Fixed eff = e.hours * data_.age_factor(People::age_years(all[e.id - 1], today)) *
-                    Fixed::ratio(t.talent[def.aptitude], 1000) * Fixed::ratio(t.constancy, 1000) *
-                    data_.routine(data_.practice[e.rule].mix, s.level);
+        Fixed eff = e.hours * data_.age_factor(e.age) * from_per_mille(t.talent[def.aptitude]) *
+                    from_per_mille(t.constancy) * data_.routine(data_.practice[e.rule].mix, s.level);
         if (e.teacher != kNobody) eff = eff * (e.family ? c.master_family : c.master_community);
         if (s.level < s.best) eff = eff * c.recover;
         s.last = today;
@@ -814,12 +816,13 @@ void SkillsSystem::on_day(World& world) {
         today_.push_back(Practice{e.id, e.slot, e.skill, e.teacher, e.family, e.hours, eff});
     }
 
-    // 5. Forgetting (P131), only for skills some activity teaches (P176).
+    // 5. Forgetting (P131), only for skills some activity teaches (P176) and
+    // that are forgotten (P179).
     const std::int64_t first_loss = std::int64_t{c.grace_days} + c.days_per_level;
-    for (const PersonId id : active) {
+    for (const PersonId id : active_) {
         for (std::size_t k = 0; k < n_skills; ++k) {
-            if (!data_.skills[k].practised) continue;
-            SkillState& s = skills_[(id - 1) * n_skills + k];
+            if (!data_.skills[k].practised || !data_.skills[k].forgets) continue;
+            SkillState& s = at(id, k);
             if (s.level == 0 || s.level + c.max_forgotten <= s.best || today - s.forget_from < first_loss) continue;
             --s.level;
             s.hours = Fixed::zero();

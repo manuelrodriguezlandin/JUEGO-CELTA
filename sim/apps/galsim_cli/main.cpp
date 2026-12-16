@@ -46,7 +46,7 @@ void print_usage() {
         "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
         "  --exportar RUTA  guarda personas y sucesos en JSON para los informes\n"
         "  --ordenes RUTA   órdenes del jugador (JSON; \"dia\" 1 = el día siguiente al inicio)\n"
-        "  --agenda         activa la agenda diaria desde el inicio y muestra la del último día\n"
+        "  --agenda         activa la agenda diaria (y, en la fundación, las habilidades) y muestra la del último día\n"
         "                   (qué hace y dónde cada persona en la mañana, la tarde y la velada)\n"
         "  --help           muestra esta ayuda");
 }
@@ -247,6 +247,7 @@ int main(int argc, char** argv) {
     std::string founding_text;
     if (founding) {
         founding_options.agenda = show_agenda;  // batch runs for reports go faster without it
+        founding_options.skills = show_agenda;  // the skills learn from the agenda (ADR 0037)
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());

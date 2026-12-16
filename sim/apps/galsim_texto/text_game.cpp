@@ -20,6 +20,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/serialization.hpp"
+#include "galsim/skills.hpp"
 
 namespace galsim::text {
 
@@ -399,6 +400,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.agenda = systems.agenda;
     setup.assembly = systems.assembly;
     setup.food = systems.food;
+    setup.skills = systems.skills;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -512,6 +514,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       agenda_(setup.agenda),
       assembly_(setup.assembly),
       food_(setup.food),
+      skills_(setup.skills),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1211,6 +1214,200 @@ void TextGame::advance(std::int64_t days, std::ostream& out) {
     report(out);
 }
 
+std::vector<PersonId> TextGame::find_people(std::string_view who) const {
+    std::vector<PersonId> people;
+    if (const std::optional<std::int64_t> number = to_int(who)) {
+        if (*number >= 1 && static_cast<std::uint64_t>(*number) <= world_.people().size()) {
+            people.push_back(static_cast<PersonId>(*number));
+        }
+        return people;
+    }
+    const std::string wanted = lower_ascii(who);
+    for (const PersonId id : world_.people().living()) {
+        const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+        if (name != nullptr && lower_ascii(name->name) == wanted) people.push_back(id);
+    }
+    return people;
+}
+
+namespace {
+
+// The level in words (P125).
+std::string level_words(std::int32_t level, Sex sex) {
+    const bool woman = sex == Sex::Female;
+    if (level <= 0) return "no sabe";
+    if (level <= 2) return "aprendiz";
+    if (level <= 4) return "se defiende";
+    if (level <= 6) return "buena mano";
+    if (level <= 8) return woman ? "experta" : "experto";
+    return woman ? "maestra" : "maestro";
+}
+
+// `text` padded with spaces to `width` characters (UTF-8 aware: accents count once).
+std::string padded(const std::string& text, std::size_t width) {
+    std::size_t chars = 0;
+    for (const char c : text) chars += (static_cast<unsigned char>(c) & 0xC0U) != 0x80U ? 1U : 0U;
+    return chars >= width ? text + " " : text + std::string(width - chars, ' ');
+}
+
+constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"las manos", "el trabajo de fuerza y oficio",
+                                                                "el monte", "la gente"};
+
+}  // namespace
+
+void TextGame::show_skills(std::string_view who, std::ostream& out) const {
+    if (skills_ == nullptr || !skills_->enabled_for(castro_)) {
+        out << "Los oficios están apagados en esta partida.\n";
+        return;
+    }
+    if (!who.empty()) {
+        const std::vector<PersonId> people = find_people(who);
+        if (people.empty()) {
+            out << "No encuentro a nadie con ese nombre o número. Escribe «gente» para ver la lista.\n";
+            return;
+        }
+        for (const PersonId id : people) show_skill_sheet(id, out);
+        return;
+    }
+    const SkillsData& data = skills_->data();
+    const std::int64_t today = world_.days_elapsed();
+    std::vector<PersonId> residents;
+    for (const PersonId id : world_.people().living()) {
+        if (world_.people().all()[id - 1].home == castro_) residents.push_back(id);
+    }
+    out << "LOS OFICIOS DE " << settlement_name(castro_)
+        << "  (1-2 aprendiz · 3-4 se defiende · 5-6 buena mano · 7-8 experto · 9-10 maestro)\n";
+    for (std::size_t k = 0; k < data.skills.size(); ++k) {
+        std::vector<PersonId> best = residents;
+        std::stable_sort(best.begin(), best.end(), [&](PersonId a, PersonId b) {
+            return skills_->level(a, k) > skills_->level(b, k);
+        });
+        std::string line;
+        int shown = 0;
+        int able = 0;
+        for (const PersonId id : best) {
+            const std::int32_t level = skills_->level(id, k);
+            if (level >= 4) ++able;
+            if (level < 3 || shown >= 3) continue;
+            line += (shown > 0 ? " · " : "") + plain_name(id) + " " + std::to_string(level);
+            ++shown;
+        }
+        std::string learning;
+        std::vector<PersonId> seen;
+        if (skills_->practised_day() == today) {
+            for (const SkillsSystem::Practice& p : skills_->today()) {
+                if (p.skill != k || p.teacher == kNobody ||
+                    std::find(seen.begin(), seen.end(), p.person) != seen.end() || seen.size() >= 2) {
+                    continue;
+                }
+                seen.push_back(p.person);
+                learning += (learning.empty() ? "" : ", ") + plain_name(p.person) + " (" +
+                            std::to_string(People::age_years(world_.people().all()[p.person - 1], today)) + ") con " +
+                            plain_name(p.teacher);
+            }
+        }
+        std::string warning;
+        if (k == skill_code::kHealing && able == 0) warning = "Nadie cura bien: hace falta que alguien aprenda";
+        if (k == skill_code::kHealing && able == 1) warning = "Solo una persona sabe curar; si le pasa algo...";
+        if (k == skill_code::kMetal && shown == 0) warning = "Nadie forja: para reparar, a " + settlement_name(mother_);
+        out << "  " << padded(data.skills[k].name, 19) << (line.empty() ? "—" : line);
+        if (!learning.empty()) out << "  · hoy aprenden: " << learning;
+        if (!warning.empty()) out << "  · " << warning;
+        out << "\n";
+    }
+    out << "  («oficios <nombre o número>» para la ficha de una persona)\n";
+}
+
+void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
+    const SkillsData& data = skills_->data();
+    const Person& p = world_.people().all()[id - 1];
+    const std::int64_t today = world_.days_elapsed();
+    out << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de " << People::age_years(p, today)
+        << ", " << settlement_name(p.home);
+    if (p.is_dead()) {
+        out << ": murió.\n";
+        return;
+    }
+    if (!skills_->tracked(id)) {
+        out << ": sus oficios no se siguen en esta partida (no vive en " << settlement_name(castro_) << ").\n";
+        return;
+    }
+    out << "\n  OFICIO             NIVEL               CÓMO VA\n";
+    std::vector<std::size_t> order(data.skills.size());
+    for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+    std::stable_sort(order.begin(), order.end(),
+                     [&](std::size_t a, std::size_t b) { return skills_->level(id, a) > skills_->level(id, b); });
+    std::string also;
+    int rows = 0;
+    for (const std::size_t k : order) {
+        const std::int32_t level = skills_->level(id, k);
+        if (level <= 0) continue;
+        if (rows >= 5 || level < 3) {
+            also += (also.empty() ? "" : ", ") + data.skills[k].name + " " + std::to_string(level);
+            continue;
+        }
+        ++rows;
+        std::string how;
+        const std::int64_t last = skills_->last_practice(id, k);
+        if (!data.skills[k].practised) {
+            how = "sin práctica en esta versión";
+        } else if (data.skills[k].forgets && last >= 0 && today - last > data.curve.grace_days) {
+            how = "oxidándose (no lo practica desde hace " + std::to_string((today - last) / kDaysPerYear) + " años)";
+        } else if (level < skill_code::kMaxLevel &&
+                   skills_->hours(id, k) * Fixed::from_int(2) >= skills_->hours_to_next(id, k)) {
+            how = "le falta poco para subir";
+        } else if (last >= today - 30) {
+            how = "subiendo";
+        } else {
+            how = "afianzado";
+        }
+        out << "  " << padded(data.skills[k].name, 19) << (level < 10 ? " " : "") << level << " · "
+            << padded(level_words(level, p.sex), 15) << how;
+        if (options_.details) {
+            out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
+                << " h]";
+        }
+        out << "\n";
+    }
+    if (rows == 0 && also.empty()) out << "  todavía no sabe ningún oficio\n";
+    if (!also.empty()) out << "  y además: " << also << "\n";
+    // What they learn or teach today.
+    if (skills_->practised_day() == today) {
+        std::string learns;
+        std::string teaches;
+        for (const SkillsSystem::Practice& pr : skills_->today()) {
+            if (pr.person == id && pr.teacher != kNobody && learns.empty()) {
+                learns = data.skills[pr.skill].name + " con " + name_of(pr.teacher) +
+                         (pr.family ? " (de su familia)" : " (no es de su familia)");
+            }
+            if (pr.teacher == id && teaches.find(plain_name(pr.person)) == std::string::npos) {
+                teaches += (teaches.empty() ? "" : ", ") + plain_name(pr.person) + " (" + data.skills[pr.skill].name + ")";
+            }
+        }
+        if (!learns.empty()) out << "  Hoy aprende " << learns << "\n";
+        if (!teaches.empty()) out << "  Hoy enseña a " << teaches << "\n";
+    }
+    // Talent in words, only for aptitudes of something they already do (P130).
+    std::string talent;
+    for (std::size_t a = 0; a < skill_code::kAptitudes; ++a) {
+        bool known = false;
+        for (std::size_t k = 0; k < data.skills.size(); ++k) {
+            known = known || (data.skills[k].aptitude == a && skills_->level(id, k) >= 1);
+        }
+        const Fixed t = skills_->talent(id, a);
+        if (!known) continue;
+        if (options_.details) {
+            talent += std::string(talent.empty() ? "" : "; ") + kAptitudeWords[a] + " " + t.to_string(2);
+        } else if (t >= Fixed::lit(1.15)) {
+            talent += std::string(talent.empty() ? "tiene mano para " : ", para ") + kAptitudeWords[a];
+        } else if (t <= Fixed::lit(0.85)) {
+            talent += std::string(talent.empty() ? "le cuesta " : ", le cuesta ") + kAptitudeWords[a];
+        }
+    }
+    if (options_.details) talent += "; constancia " + skills_->constancy(id).to_string(2);
+    if (!talent.empty()) out << "  " << (options_.details ? "Talento: " : "") << talent << "\n";
+}
+
 void TextGame::show_agenda(std::string_view who, std::ostream& out) const {
     if (agenda_ == nullptr || !agenda_->enabled()) {
         out << "La agenda está apagada en esta partida.\n";
@@ -1455,6 +1652,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa\n"
+               "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
                "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
@@ -1520,6 +1718,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "agenda") {
         show_agenda(rest.empty() ? std::string_view{} : rest[0], out);
+        return true;
+    }
+    if (command == "oficios") {
+        show_skills(rest.empty() ? std::string_view{} : rest[0], out);
         return true;
     }
     if (command == "gente") {
