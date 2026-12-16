@@ -1,0 +1,1568 @@
+#include "galsim/zones.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <utility>
+
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/demography.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/serialization.hpp"
+#include "galsim/skills.hpp"
+
+namespace galsim {
+
+namespace {
+
+using namespace zone_code;
+
+ZonesLoadResult fail(std::string message) {
+    ZonesLoadResult result;
+    result.error = std::move(message);
+    return result;
+}
+
+std::string text_of(const json::Value* value) {
+    if (value == nullptr) return {};
+    const std::optional<std::string_view> s = value->as_string();
+    return s ? std::string(*s) : std::string();
+}
+
+bool int_in(const json::Value* value, std::int64_t lo, std::int64_t hi, std::int64_t& out) {
+    if (value == nullptr) return false;
+    const std::optional<std::int64_t> v = value->as_int();
+    if (!v || *v < lo || *v > hi) return false;
+    out = *v;
+    return true;
+}
+
+bool fixed_in(const json::Value* value, Fixed lo, Fixed hi, Fixed& out) {
+    if (value == nullptr) return false;
+    const std::optional<Fixed> v = value->as_fixed();
+    if (!v || *v < lo || *v > hi) return false;
+    out = *v;
+    return true;
+}
+
+std::vector<std::string> words_of(const json::Value* list) {
+    std::vector<std::string> words;
+    if (list == nullptr || !list->is_array()) return words;
+    for (const json::Value& w : list->items()) {
+        const std::optional<std::string_view> s = w.as_string();
+        if (s && !s->empty()) words.emplace_back(*s);
+    }
+    return words;
+}
+
+// Months 1-12 as a mask (bit 0 = January); 0 on any error.
+std::uint16_t month_mask_of(const json::Value* list) {
+    if (list == nullptr || !list->is_array() || list->size() == 0) return 0;
+    std::uint16_t mask = 0;
+    for (const json::Value& m : list->items()) {
+        const std::optional<std::int64_t> v = m.as_int();
+        if (!v || *v < 1 || *v > 12) return 0;
+        mask = static_cast<std::uint16_t>(mask | (1U << (*v - 1)));
+    }
+    return mask;
+}
+
+std::optional<std::uint8_t> place_code(const AgendaData& agenda, std::string_view id) {
+    for (std::size_t p = 0; p < agenda.places.size(); ++p) {
+        if (agenda.places[p].id == id) return static_cast<std::uint8_t>(p);
+    }
+    return std::nullopt;
+}
+
+std::optional<std::uint8_t> activity_code(const AgendaData& agenda, std::string_view id) {
+    for (std::size_t a = 0; a < agenda.activities.size(); ++a) {
+        if (agenda.activities[a].id == id) return static_cast<std::uint8_t>(a);
+    }
+    return std::nullopt;
+}
+
+const Fixed kMaxRate = Fixed::from_int(100000);
+const Fixed kMaxStockHa = Fixed::from_int(10000000);
+const Fixed kMaxHa = Fixed::from_int(100000);
+
+struct ParamDef {
+    const char* id;
+    const char* unit;
+    bool fixed;
+    std::int64_t lo;
+    std::int64_t hi;
+    std::int32_t ZonesParams::*int_member;
+    Fixed ZonesParams::*fixed_member;
+};
+
+// Twin list: ZONES_PARAMETERS in tools/validar_datos.py.
+const ParamDef kParameters[] = {
+    {"max_zonas", "zonas", false, 1, 64, &ZonesParams::max_zones, nullptr},
+    {"dias_max_encargo", "dias", false, 1, 30, &ZonesParams::max_errand_days, nullptr},
+    {"edad_min_encargo", "anios", false, 6, 30, &ZonesParams::errand_min_age, nullptr},
+    {"edad_max_encargo", "anios", false, 30, 100, &ZonesParams::errand_max_age, nullptr},
+    {"si_mucha_confianza", "proporcion", true, 0, 1, nullptr, &ZonesParams::yes_much},
+    {"si_bastante_confianza", "proporcion", true, 0, 1, nullptr, &ZonesParams::yes_enough},
+    {"si_poca_confianza", "proporcion", true, 0, 1, nullptr, &ZonesParams::yes_little},
+    {"si_sin_confianza", "proporcion", true, 0, 1, nullptr, &ZonesParams::yes_none},
+    {"dias_encargo_casa_estacion", "dias", false, 1, 92, &ZonesParams::house_errand_days, nullptr},
+    {"dias_despues_max", "dias", false, 0, 90, &ZonesParams::later_max_days, nullptr},
+    {"minutos_lejos", "minutos", false, 1, 240, &ZonesParams::far_minutes, nullptr},
+    {"minutos_campo_lejos", "minutos", false, 1, 240, &ZonesParams::field_far_minutes, nullptr},
+    {"no_campo_lejos", "proporcion", true, 0, 1, nullptr, &ZonesParams::field_far_no},
+    {"meses_siega_desde", "mes", false, 1, 12, &ZonesParams::harvest_from, nullptr},
+    {"meses_siega_hasta", "mes", false, 1, 12, &ZonesParams::harvest_to, nullptr},
+};
+
+std::string parse_kind(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
+    std::int64_t code = 0;
+    if (!int_in(r.find("codigo"), 0, 255, code) || code != static_cast<std::int64_t>(data.kinds.size())) {
+        return where + ": 'codigo' debe seguir el orden del archivo desde 0";
+    }
+    ZoneKind k;
+    k.id = text_of(r.find("id"));
+    k.name = text_of(r.find("nombre"));
+    if (k.name.empty()) return where + ": falta 'nombre'";
+    k.words = words_of(r.find("palabras"));
+    const json::Value* places = r.find("lugares");
+    if (places == nullptr || !places->is_array() || places->size() == 0) return where + ": faltan 'lugares'";
+    for (const json::Value& p : places->items()) {
+        const std::optional<std::uint8_t> c = place_code(agenda, p.as_string().value_or(""));
+        if (!c) return where + ": lugar desconocido";
+        k.places.push_back(*c);
+    }
+    const json::Value* acts = r.find("actividades");
+    if (acts == nullptr || !acts->is_array() || acts->size() == 0) return where + ": faltan 'actividades'";
+    for (const json::Value& a : acts->items()) {
+        const std::optional<std::uint8_t> c = activity_code(agenda, a.as_string().value_or(""));
+        if (!c) return where + ": actividad desconocida";
+        k.activities.push_back(*c);
+    }
+    const std::string command = text_of(r.find("mando"));
+    if (command == "directo") {
+        k.command = kDirect;
+    } else if (command == "casa") {
+        k.command = kHouse;
+    } else {
+        return where + ": 'mando' debe ser directo o casa";
+    }
+    k.month_mask = month_mask_of(r.find("meses"));
+    if (k.month_mask == 0) return where + ": 'meses' debe ser una lista de meses 1-12";
+    const json::Value* slots = r.find("franjas");
+    if (slots == nullptr || !slots->is_array() || slots->size() == 0) return where + ": faltan 'franjas'";
+    for (const json::Value& s : slots->items()) {
+        const std::string_view id = s.as_string().value_or("");
+        if (id == "manana") {
+            k.slot_mask = static_cast<std::uint8_t>(k.slot_mask | 1U);
+        } else if (id == "tarde") {
+            k.slot_mask = static_cast<std::uint8_t>(k.slot_mask | 2U);
+        } else {
+            return where + ": las franjas de una zona son manana y tarde";
+        }
+    }
+    std::int64_t v = 0;
+    if (!int_in(r.find("gente_max"), 0, 20, v)) return where + ": 'gente_max' debe ser un entero 0-20";
+    k.max_people = static_cast<std::int32_t>(v);
+    if (!int_in(r.find("gente"), 0, k.max_people, v)) return where + ": 'gente' debe ser un entero 0-gente_max";
+    k.people = static_cast<std::int32_t>(v);
+    if (!int_in(r.find("edad_min"), 0, 40, v)) return where + ": 'edad_min' debe ser un entero 0-40";
+    k.min_age = static_cast<std::int32_t>(v);
+    const std::string unit = text_of(r.find("unidad"));
+    k.unit = unit == "kcal" ? kKcal : unit == "cargas" ? kLoads : unit == "jornadas" ? kDays : 0xFF;
+    if (k.unit == 0xFF) return where + ": 'unidad' debe ser kcal, cargas o jornadas";
+    if (k.unit != kDays) {
+        const json::Value* rate = r.find("por_hora");
+        if (rate == nullptr || !rate->is_array() || rate->size() != 2 ||
+            !fixed_in(&rate->items()[0], Fixed::zero(), kMaxRate, k.rate_min) ||
+            !fixed_in(&rate->items()[1], k.rate_min, kMaxRate, k.rate_max) || k.rate_max <= Fixed::zero()) {
+            return where + ": 'por_hora' debe ser [mínimo, máximo] con 0 <= mínimo <= máximo y máximo > 0";
+        }
+    }
+    k.month_factor.fill(Fixed::one());
+    if (const json::Value* f = r.find("factor_mes")) {
+        if (!f->is_array() || f->size() != 12) return where + ": 'factor_mes' debe tener 12 números";
+        for (std::size_t m = 0; m < 12; ++m) {
+            if (!fixed_in(&f->items()[m], Fixed::zero(), Fixed::from_int(10), k.month_factor[m])) {
+                return where + ": 'factor_mes' fuera de 0-10";
+            }
+        }
+    }
+    const std::string model = text_of(r.find("modelo"));
+    if (model.empty()) {
+        k.model = kNoStock;
+    } else if (model == "logistico" || model == "rebrote") {
+        k.model = model == "logistico" ? kLogistic : kRegrowth;
+        if (k.unit == kDays) return where + ": un modelo de reserva necesita kcal o cargas";
+        if (!fixed_in(r.find("reserva_ha"), Fixed::zero(), kMaxStockHa, k.stock_per_ha) ||
+            k.stock_per_ha <= Fixed::zero() || !fixed_in(r.find("inicio"), Fixed::zero(), Fixed::one(), k.start_share) ||
+            k.start_share <= Fixed::zero() || !fixed_in(r.find("crecimiento"), Fixed::zero(), Fixed::from_int(2), k.growth) ||
+            !fixed_in(r.find("cupo"), Fixed::zero(), Fixed::one(), k.quota) ||
+            !fixed_in(r.find("umbral_resiente"), Fixed::zero(), Fixed::one(), k.strained_share)) {
+            return where + ": reserva_ha > 0, inicio 0-1, crecimiento 0-2, cupo 0-1 y umbral_resiente 0-1";
+        }
+    } else {
+        return where + ": 'modelo' debe ser logistico o rebrote";
+    }
+    if (const json::Value* h = r.find("hectareas_utiles")) {
+        if (!fixed_in(h, Fixed::zero(), kMaxHa, k.useful_ha)) return where + ": 'hectareas_utiles' fuera de rango";
+    }
+    if (const json::Value* h = r.find("cabezas_ha")) {
+        if (!fixed_in(h, Fixed::zero(), Fixed::from_int(100), k.heads_per_ha)) return where + ": 'cabezas_ha' fuera de rango";
+    }
+    if (const json::Value* m = r.find("meses_consumo_alto")) {
+        k.high_use_mask = month_mask_of(m);
+        if (k.high_use_mask == 0 || !fixed_in(r.find("consumo_casa_alto"), Fixed::zero(), Fixed::from_int(100), k.use_high) ||
+            !fixed_in(r.find("consumo_casa_bajo"), Fixed::zero(), Fixed::from_int(100), k.use_low)) {
+            return where + ": consumo de leña: meses_consumo_alto, consumo_casa_alto y consumo_casa_bajo";
+        }
+    }
+    data.kinds.push_back(std::move(k));
+    return {};
+}
+
+std::string parse_site(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
+    std::int64_t code = 0;
+    if (!int_in(r.find("codigo"), 0, 255, code) || code != static_cast<std::int64_t>(data.sites.size())) {
+        return where + ": 'codigo' debe seguir el orden de los sitios desde 0";
+    }
+    ZoneSite s;
+    s.id = text_of(r.find("id"));
+    s.name = text_of(r.find("nombre"));
+    if (s.name.empty()) return where + ": falta 'nombre'";
+    s.words = words_of(r.find("palabras"));
+    const std::optional<std::uint8_t> place = place_code(agenda, text_of(r.find("lugar")));
+    if (!place) return where + ": lugar desconocido";
+    s.place = *place;
+    std::int64_t minutes = 0;
+    if (!int_in(r.find("minutos"), 0, 240, minutes)) return where + ": 'minutos' debe ser un entero 0-240";
+    s.minutes = static_cast<std::int32_t>(minutes);
+    if (!fixed_in(r.find("hectareas"), Fixed::zero(), kMaxHa, s.hectares) || s.hectares <= Fixed::zero() ||
+        !fixed_in(r.find("calidad"), Fixed::zero(), Fixed::from_int(5), s.quality) || s.quality <= Fixed::zero()) {
+        return where + ": 'hectareas' > 0 y 'calidad' en (0, 5]";
+    }
+    const json::Value* kinds = r.find("tipos");
+    if (kinds == nullptr || !kinds->is_array() || kinds->size() == 0) return where + ": faltan 'tipos'";
+    for (const json::Value& k : kinds->items()) {
+        const std::string_view id = k.as_string().value_or("");
+        bool found = false;
+        for (std::size_t i = 0; i < data.kinds.size(); ++i) {
+            if (data.kinds[i].id != id) continue;
+            if (std::find(data.kinds[i].places.begin(), data.kinds[i].places.end(), s.place) == data.kinds[i].places.end()) {
+                return where + ": el tipo " + std::string(id) + " no se hace en ese lugar";
+            }
+            s.kinds = static_cast<std::uint8_t>(s.kinds | (1U << i));
+            found = true;
+        }
+        if (!found) return where + ": tipo de zona desconocido (los tipos van antes que los sitios)";
+    }
+    data.sites.push_back(std::move(s));
+    return {};
+}
+
+std::string parse_place(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
+    ZonePlace p;
+    const std::optional<std::uint8_t> place = place_code(agenda, text_of(r.find("lugar")));
+    if (!place) return where + ": lugar desconocido";
+    p.place = *place;
+    for (const ZonePlace& other : data.places) {
+        if (other.place == p.place) return where + ": lugar repetido";
+    }
+    std::int64_t minutes = 0;
+    if (!int_in(r.find("minutos"), 0, 240, minutes)) return where + ": 'minutos' debe ser un entero 0-240";
+    p.minutes = static_cast<std::int32_t>(minutes);
+    if (!fixed_in(r.find("calidad"), Fixed::zero(), Fixed::from_int(5), p.quality) || p.quality <= Fixed::zero() ||
+        !fixed_in(r.find("hectareas"), Fixed::zero(), kMaxHa, p.hectares)) {
+        return where + ": 'calidad' en (0, 5] y 'hectareas' >= 0";
+    }
+    p.words = words_of(r.find("palabras"));
+    p.in = text_of(r.find("en"));
+    if (p.in.empty()) return where + ": falta 'en' (\"en el río\")";
+    data.places.push_back(std::move(p));
+    return {};
+}
+
+std::string parse_errand(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
+    std::int64_t code = 0;
+    if (!int_in(r.find("codigo"), 0, 255, code) || code != static_cast<std::int64_t>(data.errands.size())) {
+        return where + ": 'codigo' debe seguir el orden de los encargos desde 0";
+    }
+    ErrandKind e;
+    e.id = text_of(r.find("id"));
+    e.name = text_of(r.find("nombre"));
+    if (e.name.empty()) return where + ": falta 'nombre'";
+    e.words = words_of(r.find("palabras"));
+    const std::optional<std::uint8_t> act = activity_code(agenda, text_of(r.find("actividad")));
+    if (!act) return where + ": actividad desconocida";
+    e.activity = *act;
+    if (const json::Value* kind = r.find("tipo_zona")) {
+        const std::string_view id = kind->as_string().value_or("");
+        for (std::size_t i = 0; i < data.kinds.size(); ++i) {
+            if (data.kinds[i].id == id) e.zone_kind = static_cast<std::uint8_t>(i);
+        }
+        if (e.zone_kind == kNoKind) return where + ": tipo_zona desconocido";
+    }
+    const json::Value* places = r.find("lugares");
+    if (places == nullptr || !places->is_array() || places->size() == 0) return where + ": faltan 'lugares'";
+    for (const json::Value& p : places->items()) {
+        const std::optional<std::uint8_t> c = place_code(agenda, p.as_string().value_or(""));
+        if (!c || *c >= 32) return where + ": lugar desconocido";
+        e.places |= 1U << *c;
+    }
+    std::int64_t age = 0;
+    if (!int_in(r.find("edad_min"), 0, 40, age)) return where + ": 'edad_min' debe ser un entero 0-40";
+    e.min_age = static_cast<std::int32_t>(age);
+    data.errands.push_back(std::move(e));
+    return {};
+}
+
+std::string parse_seen(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
+    SeenLine line;
+    const std::optional<std::uint8_t> place = place_code(agenda, text_of(r.find("lugar")));
+    if (!place) return where + ": lugar desconocido";
+    line.place = *place;
+    line.text = text_of(r.find("texto"));
+    if (line.text.empty()) return where + ": falta 'texto'";
+    if (const json::Value* errand = r.find("encargo")) {
+        const std::string_view id = errand->as_string().value_or("");
+        for (std::size_t i = 0; i < data.errands.size(); ++i) {
+            if (data.errands[i].id == id) line.errand = static_cast<std::uint8_t>(i);
+        }
+        if (line.errand == 0xFF) return where + ": encargo desconocido (los encargos van antes que las vistas)";
+    }
+    data.seen.push_back(std::move(line));
+    return {};
+}
+
+std::string parse_movable(const json::Value& r, const std::string& where, const AgendaData& agenda,
+                          std::vector<std::uint8_t>& movable) {
+    const json::Value* acts = r.find("actividades");
+    if (acts == nullptr || !acts->is_array() || acts->size() == 0) return where + ": faltan 'actividades'";
+    for (const json::Value& a : acts->items()) {
+        const std::optional<std::uint8_t> c = activity_code(agenda, a.as_string().value_or(""));
+        if (!c) return where + ": actividad desconocida";
+        movable.push_back(*c);
+    }
+    return {};
+}
+
+constexpr std::uint64_t kStreamTag = 0x5A4F4E4500000000ULL;  // "ZONE"
+constexpr std::uint64_t kPurposeRate = 1;
+constexpr std::uint64_t kPurposeAnswer = 2;
+constexpr std::uint64_t kPurposeSeen = 3;
+constexpr std::uint64_t kPurposeOffer = 4;
+
+std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
+    return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
+}
+
+// sqrt(x) for a Fixed x >= 0 (Newton; rare: once per zone and day).
+Fixed fixed_sqrt(Fixed x) {
+    if (x <= Fixed::zero()) return Fixed::zero();
+    Fixed r = x > Fixed::one() ? x : Fixed::one();
+    for (int i = 0; i < 40; ++i) {
+        const Fixed next = Fixed::from_raw((r + x / r).raw() / 2);
+        if (next == r) break;
+        r = next;
+    }
+    return r;
+}
+
+// Fixed a / Fixed b, 0 for b <= 0.
+Fixed fixed_div(Fixed a, Fixed b) { return b > Fixed::zero() ? a / b : Fixed::zero(); }
+
+constexpr Fixed kPerMinute = Fixed::lit(1.0 / 60.0);
+
+bool same_home_alive(const std::span<const Person> all, PersonId id, SettlementId home) {
+    return id != kNobody && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == home;
+}
+
+}  // namespace
+
+// ------------------------------------------------------------------ data
+
+std::uint8_t ZonesData::kind_for(std::uint8_t activity, std::uint8_t place) const noexcept {
+    const std::size_t i = std::size_t{activity} * agenda_places + place;
+    return place < agenda_places && i < kind_of.size() ? kind_of[i] : kNoKind;
+}
+
+const ZonePlace* ZonesData::place(std::uint8_t agenda_place) const noexcept {
+    for (const ZonePlace& p : places) {
+        if (p.place == agenda_place) return &p;
+    }
+    return nullptr;
+}
+
+ZonesLoadResult zones_from_json(const json::Value& document, const AgendaData& agenda) {
+    const json::Value* schema = document.find("esquema");
+    if (schema == nullptr || schema->as_string().value_or("") != "zonas") return fail("'esquema' debe ser \"zonas\"");
+    const json::Value* records = document.find("registros");
+    if (records == nullptr || !records->is_array()) return fail("faltan 'registros'");
+    ZonesData data;
+    std::vector<std::uint8_t> movable;
+    std::vector<std::uint8_t> seen_params(std::size(kParameters), 0);
+    std::size_t index = 0;
+    for (const json::Value& r : records->items()) {
+        const std::string where = "registro " + std::to_string(index++) + " (" + text_of(r.find("id")) + ")";
+        if (!r.is_object()) return fail(where + ": debe ser un objeto");
+        const std::string kind = text_of(r.find("tipo"));
+        std::string error;
+        if (kind == "tipo_zona") {
+            error = parse_kind(r, where, agenda, data);
+        } else if (kind == "sitio") {
+            error = parse_site(r, where, agenda, data);
+        } else if (kind == "lugar_zona") {
+            error = parse_place(r, where, agenda, data);
+        } else if (kind == "encargo") {
+            error = parse_errand(r, where, agenda, data);
+        } else if (kind == "vista") {
+            error = parse_seen(r, where, agenda, data);
+        } else if (kind == "movibles") {
+            error = parse_movable(r, where, agenda, movable);
+        } else if (kind == "parametro") {
+            const std::string id = text_of(r.find("id"));
+            bool found = false;
+            for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+                const ParamDef& def = kParameters[p];
+                if (id != def.id) continue;
+                found = true;
+                if (seen_params[p] != 0) return fail(where + ": parámetro repetido");
+                seen_params[p] = 1;
+                if (text_of(r.find("unidad")) != def.unit) return fail(where + ": 'unidad' debe ser " + def.unit);
+                if (def.fixed) {
+                    Fixed v;
+                    if (!fixed_in(r.find("valor"), Fixed::from_int(static_cast<std::int32_t>(def.lo)),
+                                  Fixed::from_int(static_cast<std::int32_t>(def.hi)), v)) {
+                        return fail(where + ": 'valor' fuera de rango");
+                    }
+                    data.params.*(def.fixed_member) = v;
+                } else {
+                    std::int64_t v = 0;
+                    if (!int_in(r.find("valor"), def.lo, def.hi, v)) return fail(where + ": 'valor' fuera de rango");
+                    data.params.*(def.int_member) = static_cast<std::int32_t>(v);
+                }
+            }
+            if (!found) return fail(where + ": parámetro desconocido");
+        } else {
+            return fail(where + ": tipo desconocido");
+        }
+        if (!error.empty()) return fail(error);
+    }
+    for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+        if (seen_params[p] == 0) return fail(std::string("falta el parámetro ") + kParameters[p].id);
+    }
+    if (data.kinds.size() != kKinds) return fail("deben ser 7 tipos de zona");
+    if (data.errands.size() != kErrands) return fail("deben ser 6 encargos");
+    if (data.kinds[kField].command != kHouse) return fail("el campo se ofrece a una casa (mando casa)");
+    if (data.params.harvest_from > data.params.harvest_to) return fail("meses_siega_desde > meses_siega_hasta");
+    // Months 1-12 in the file, 0-11 in the core.
+    data.params.harvest_from -= 1;
+    data.params.harvest_to -= 1;
+    data.agenda_places = agenda.places.size();
+    data.kind_of.assign(agenda.activities.size() * agenda.places.size(), kNoKind);
+    for (std::size_t k = 0; k < data.kinds.size(); ++k) {
+        for (const std::uint8_t a : data.kinds[k].activities) {
+            for (const std::uint8_t p : data.kinds[k].places) {
+                std::uint8_t& slot = data.kind_of[std::size_t{a} * agenda.places.size() + p];
+                if (slot != kNoKind) return fail("dos tipos de zona para la misma actividad y lugar: " + data.kinds[k].id);
+                slot = static_cast<std::uint8_t>(k);
+            }
+        }
+    }
+    for (const ErrandKind& e : data.errands) {
+        if (e.zone_kind == kNoKind) continue;
+        for (std::uint8_t p = 0; p < 32; ++p) {
+            if (((e.places >> p) & 1U) != 0 && data.kind_for(e.activity, p) != e.zone_kind) {
+                return fail("el encargo " + e.id + " no hace el trabajo de su tipo_zona en todos sus lugares");
+            }
+        }
+    }
+    for (const ZoneKind& k : data.kinds) {
+        for (const std::uint8_t p : k.places) {
+            if (data.place(p) == nullptr) return fail("falta el lugar_zona de un lugar del tipo " + k.id);
+        }
+    }
+    // The movable activities go into the agenda's view through the kinds:
+    // stored as a mask on the data (activities < 32).
+    if (movable.empty()) return fail("falta el registro 'movibles'");
+    for (const std::uint8_t a : movable) {
+        if (a >= 32) return fail("actividad movible con código >= 32");
+    }
+    std::uint32_t mask = 0;
+    for (const std::uint8_t a : movable) mask |= 1U << a;
+    data.movable = mask;
+    ZonesLoadResult result;
+    result.data = std::move(data);
+    return result;
+}
+
+ZonesLoadResult load_zones(const std::string& path, const AgendaData& agenda) {
+    const json::ParseResult parsed = json::parse_file(path);
+    if (!parsed) {
+        return fail(path + ":" + std::to_string(parsed.error.line) + ":" + std::to_string(parsed.error.column) + ": " +
+                    parsed.error.message);
+    }
+    ZonesLoadResult result = zones_from_json(*parsed.value, agenda);
+    if (!result) result.error = path + ": " + result.error;
+    return result;
+}
+
+// ------------------------------------------------------------------ system
+
+ZonesSystem::ZonesSystem(ZonesData data, const AgendaSystem* agenda, const DemographySystem* demography)
+    : data_(std::move(data)), agenda_(agenda), demography_(demography) {}
+
+bool ZonesSystem::enabled_for(SettlementId settlement) const noexcept { return castro(settlement) != nullptr; }
+
+const CastroZones* ZonesSystem::castro(SettlementId id) const noexcept {
+    const auto it = std::lower_bound(castros_.begin(), castros_.end(), id,
+                                     [](const CastroZones& c, SettlementId s) { return c.id < s; });
+    return it != castros_.end() && it->id == id ? &*it : nullptr;
+}
+
+CastroZones* ZonesSystem::castro_mut(SettlementId id) noexcept {
+    const auto it = std::lower_bound(castros_.begin(), castros_.end(), id,
+                                     [](const CastroZones& c, SettlementId s) { return c.id < s; });
+    return it != castros_.end() && it->id == id ? &*it : nullptr;
+}
+
+Fixed ZonesSystem::unzoned_cap(const CastroZones& c, std::uint8_t kind) const noexcept {
+    (void)c;
+    const ZoneKind& k = data_.kinds[kind];
+    Fixed ha;
+    for (const std::uint8_t p : k.places) {
+        if (const ZonePlace* zp = data_.place(p)) ha += zp->hectares;
+    }
+    return ha * k.stock_per_ha;
+}
+
+bool ZonesSystem::enable(World& world, SettlementId settlement) {
+    if (!world.settlements().contains(settlement) || enabled_for(settlement)) return false;
+    CastroZones c;
+    c.id = settlement;
+    c.season = static_cast<std::int32_t>(season_of(world.date().day_of_year));
+    c.year = world.date().year;
+    for (std::size_t k = 0; k < kKinds; ++k) {
+        const ZoneKind& kind = data_.kinds[k];
+        if (kind.model != kNoStock) c.stock[k] = unzoned_cap(c, static_cast<std::uint8_t>(k)) * kind.start_share;
+    }
+    const auto it = std::lower_bound(castros_.begin(), castros_.end(), settlement,
+                                     [](const CastroZones& a, SettlementId s) { return a.id < s; });
+    castros_.insert(it, c);
+    return true;
+}
+
+const Zone* ZonesSystem::zone(ZoneId id) const noexcept {
+    return id != kNoZone && id <= zones_.size() ? &zones_[id - 1] : nullptr;
+}
+
+const Errand* ZonesSystem::errand_today(PersonId id, std::int64_t today) const noexcept {
+    for (const Errand& e : errands_) {
+        if (e.person == id && today >= e.start_day && today < e.start_day + e.days) return &e;
+    }
+    return nullptr;
+}
+
+ZonesSystem::PersonZones& ZonesSystem::person(PersonId id) {
+    if (people_.size() < id) people_.resize(id);
+    return people_[id - 1];
+}
+
+std::int32_t ZonesSystem::turns(PersonId id) const noexcept {
+    return id != kNobody && id <= people_.size() ? people_[id - 1].turns : 0;
+}
+
+std::int64_t ZonesSystem::delivered_kcal(PersonId id) const noexcept {
+    return id != kNobody && id <= people_.size() ? people_[id - 1].pending : 0;
+}
+
+ZoneId ZonesSystem::worked_zone(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= worked_.size() && slot < 2 ? worked_[id - 1][slot] : kNoZone;
+}
+
+std::int32_t ZonesSystem::walk_minutes(const Zone& zone) const noexcept {
+    return zone.site < data_.sites.size() ? data_.sites[zone.site].minutes : 0;
+}
+
+Fixed ZonesSystem::cap_of(const Zone& zone) const noexcept {
+    const ZoneKind& k = data_.kinds[zone.kind];
+    return data_.sites[zone.site].hectares * k.stock_per_ha * data_.sites[zone.site].quality;
+}
+
+void ZonesSystem::grow(Fixed& stock, const ZoneKind& kind, Fixed cap) const {
+    if (cap <= Fixed::zero()) return;
+    if (kind.model == kRegrowth) {
+        stock = std::min(cap, stock + cap * kind.growth * Fixed::lit(1.0 / 365.0));
+    } else if (kind.model == kLogistic) {
+        const Fixed share = std::min(Fixed::one(), fixed_div(stock, cap));
+        const Fixed g = stock * kind.growth * Fixed::lit(1.0 / 365.0) * (Fixed::one() - share * share);
+        stock = std::clamp(stock + g, Fixed::zero(), cap);
+    }
+}
+
+std::uint8_t ZonesSystem::word_of(const ZoneKind& kind, Fixed stock, Fixed cap, Fixed taken) const noexcept {
+    if (kind.model == kNoStock || cap <= Fixed::zero()) return kHolds;
+    const Fixed share = fixed_div(stock, cap);
+    if (kind.model == kRegrowth) {
+        if (share < kind.strained_share) return kCleared;
+        return share < kind.strained_share + kind.strained_share ? kStrained : kHolds;
+    }
+    if (share < Fixed::from_raw(kind.strained_share.raw() / 2)) return kCleared;
+    if (share < kind.strained_share || taken > stock * kind.quota) return kStrained;
+    return kHolds;
+}
+
+std::uint8_t ZonesSystem::limit(const Zone& zone) const noexcept {
+    const ZoneKind& k = data_.kinds[zone.kind];
+    if (k.model == kNoStock) return kWhyOk;
+    const Fixed cap = cap_of(zone);
+    if (k.model == kRegrowth) return zone.stock < cap * k.strained_share ? kWhyCleared : kWhyOk;
+    // The prudent quota: the share of the stock at the start of the year (taken + left).
+    return zone.year_taken >= (zone.stock + zone.year_taken) * k.quota ? kWhyQuota : kWhyOk;
+}
+
+void ZonesSystem::new_season(World& world, CastroZones& c, std::int32_t season, std::int32_t year) {
+    c.season = season;
+    c.minutes.fill(0);
+    c.walk.fill(0);
+    c.slots.fill(0);
+    c.yield.fill(Fixed::zero());
+    c.wood_burnt = Fixed::zero();
+    for (Zone& z : zones_) {
+        if (z.settlement != c.id) continue;
+        z.season_minutes = 0;
+        z.season_walk = 0;
+        z.season_slots = 0;
+        z.season_yield = Fixed::zero();
+    }
+    const std::span<const Person> all = world.people().all();
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != c.id || id > people_.size()) continue;
+        people_[id - 1].turns = 0;
+        people_[id - 1].errand_days = 0;
+    }
+    if (year != c.year) {
+        c.year = year;
+        c.year_taken.fill(Fixed::zero());
+        for (Zone& z : zones_) {
+            if (z.settlement == c.id) z.year_taken = Fixed::zero();
+        }
+    }
+}
+
+void ZonesSystem::on_day(World& world) {
+    if (castros_.empty()) return;
+    const std::int64_t today = world.days_elapsed();
+    const Date date = world.date();
+    const std::int32_t month = month_of(date.day_of_year);
+    const std::int32_t season = static_cast<std::int32_t>(season_of(date.day_of_year));
+    const std::span<const Person> all = world.people().all();
+
+    // What the food took this morning.
+    for (const PersonId id : pending_ids_) {
+        if (id <= people_.size()) people_[id - 1].pending = 0;
+    }
+    pending_ids_.clear();
+    const auto bring = [&](PersonId id, std::int64_t kcal) {
+        if (kcal <= 0) return;
+        PersonZones& p = person(id);
+        if (p.pending == 0) pending_ids_.push_back(id);
+        p.pending += kcal;
+    };
+    worked_.assign(all.size(), {kNoZone, kNoZone});
+
+    for (CastroZones& c : castros_) {
+        if (c.season != season || c.year != date.year) {
+            if (c.season != season) {
+                new_season(world, c, season, date.year);
+            } else {
+                c.year = date.year;
+                c.year_taken.fill(Fixed::zero());
+                for (Zone& z : zones_) {
+                    if (z.settlement == c.id) z.year_taken = Fixed::zero();
+                }
+            }
+        }
+        // Growth of the stocks.
+        for (std::size_t k = 0; k < kKinds; ++k) {
+            if (data_.kinds[k].model != kNoStock) grow(c.stock[k], data_.kinds[k], unzoned_cap(c, static_cast<std::uint8_t>(k)));
+        }
+        for (Zone& z : zones_) {
+            if (z.settlement == c.id && z.open && data_.kinds[z.kind].model != kNoStock) grow(z.stock, data_.kinds[z.kind], cap_of(z));
+        }
+    }
+
+    // Today's rate and stock factor of each zone and of each unzoned kind (lazy).
+    struct Today {
+        bool set = false;
+        Fixed per_minute;  // rate x quality x month factor x stock factor / 60
+    };
+    std::vector<Today> zone_today(zones_.size());
+    std::vector<Today> unzoned_today(castros_.size() * kKinds);
+    const auto rate_for = [&](std::uint64_t key, const ZoneKind& kind, Fixed quality, Fixed stock, Fixed cap) {
+        Rng rng = world.stream(stream_key(kPurposeRate, key, static_cast<std::uint64_t>(today)));
+        Fixed rate = kind.rate_min + (kind.rate_max - kind.rate_min) * rng.uniform_fixed();
+        rate = rate * quality * kind.month_factor[static_cast<std::size_t>(month)];
+        if (kind.model == kLogistic && cap > Fixed::zero() && kind.start_share > Fixed::zero()) {
+            // Hyperstability: the catch falls as the square root of the stock (§4.1).
+            const Fixed rel = fixed_div(fixed_div(stock, cap), kind.start_share);
+            rate = rate * std::min(Fixed::lit(1.2), fixed_sqrt(rel));
+        } else if (kind.model == kRegrowth && cap > Fixed::zero()) {
+            // A cleared wood: the loads get scarce below twice the threshold.
+            const Fixed share = fixed_div(stock, cap);
+            const Fixed full = kind.strained_share + kind.strained_share;
+            if (share < full && full > Fixed::zero()) rate = rate * fixed_div(share, full);
+        }
+        return rate * kPerMinute;
+    };
+
+    // Index of today's errands by person (few).
+    std::vector<std::pair<PersonId, std::size_t>> away;
+    for (std::size_t i = 0; i < errands_.size(); ++i) {
+        const Errand& e = errands_[i];
+        if (today >= e.start_day && today < e.start_day + e.days) away.emplace_back(e.person, i);
+    }
+    std::sort(away.begin(), away.end());
+
+    // ---- the work of the day, person by person
+    for (const PersonId id : world.people().living()) {
+        const Person& p = all[id - 1];
+        CastroZones* c = p.home != kNoSettlement ? castro_mut(p.home) : nullptr;
+        if (c == nullptr || agenda_ == nullptr) continue;
+        const std::size_t ci = static_cast<std::size_t>(c - castros_.data());
+        Errand* errand = nullptr;
+        const auto it = std::lower_bound(away.begin(), away.end(), std::make_pair(id, std::size_t{0}));
+        if (it != away.end() && it->first == id) errand = &errands_[it->second];
+        const SlotPlan* plans[2] = {agenda_->plan(id, 0), agenda_->plan(id, 1)};
+        if (plans[0] == nullptr || plans[1] == nullptr) continue;
+        if (errand != nullptr) ++person(id).errand_days;
+        const std::int64_t age = People::age_years(p, today);
+        for (std::size_t s = 0; s < 2; ++s) {
+            const SlotPlan& plan = *plans[s];
+            std::uint8_t kind = data_.kind_for(plan.activity, plan.place);
+            if (errand != nullptr) {
+                if (plan.place != errand->place) continue;
+                kind = data_.errands[errand->kind].zone_kind;
+            }
+            if (kind == kNoKind && errand == nullptr) continue;
+            // Which zone: the agenda's turn, the house's field, the first open
+            // zone of the kind there; else where it falls.
+            Zone* z = nullptr;
+            if (kind != kNoKind) {
+                const ZoneId tag = errand == nullptr ? agenda_->zone_tag(id, s) : kNoZone;
+                if (tag != kNoZone && tag <= zones_.size() && zones_[tag - 1].open && zones_[tag - 1].kind == kind) {
+                    z = &zones_[tag - 1];
+                } else {
+                    const PersonId house = agenda_->household_of(id);
+                    for (Zone& candidate : zones_) {
+                        if (!candidate.open || candidate.settlement != c->id || candidate.kind != kind ||
+                            data_.sites[candidate.site].place != plan.place) {
+                            continue;
+                        }
+                        if (kind == kField && (candidate.owner == kNobody || house == kNobody ||
+                                               agenda_->household_of(candidate.owner) != house)) {
+                            continue;
+                        }
+                        z = &candidate;
+                        break;
+                    }
+                }
+            }
+            const ZonePlace* zp = data_.place(plan.place);
+            const std::int32_t walk = z != nullptr ? walk_minutes(*z) : zp != nullptr ? zp->minutes : 0;
+            const std::size_t other = 1 - s;
+            const bool same = plans[other]->place == plan.place;
+            const std::int32_t trips = s == 0 ? (same ? 1 : 2) : (same ? 1 : 2);
+            const std::int32_t minutes = agenda_->slot_minutes(s, month);
+            const std::int32_t walked = std::min(minutes, walk * trips);
+            const std::int32_t effective = minutes - walked;
+            Fixed got;
+            if (kind != kNoKind) {
+                const ZoneKind& k = data_.kinds[kind];
+                if (k.unit != kDays && effective > 0) {
+                    Fixed* stock = nullptr;
+                    Fixed cap;
+                    Today* t = nullptr;
+                    if (z != nullptr) {
+                        t = &zone_today[z->id - 1];
+                        stock = &z->stock;
+                        cap = cap_of(*z);
+                        if (!t->set) {
+                            t->per_minute = rate_for(z->id, k, data_.sites[z->site].quality, z->stock, cap);
+                            t->set = true;
+                        }
+                    } else {
+                        t = &unzoned_today[ci * kKinds + kind];
+                        stock = &c->stock[kind];
+                        cap = unzoned_cap(*c, kind);
+                        if (!t->set) {
+                            const std::uint64_t key = (std::uint64_t{c->id} << 8) | kind | (std::uint64_t{1} << 63);
+                            t->per_minute = rate_for(key, k, zp != nullptr ? zp->quality : Fixed::one(), *stock, cap);
+                            t->set = true;
+                        }
+                    }
+                    const Effort effort = agenda_->data().activities[plan.activity].effort;
+                    got = Fixed::from_int(effective) * t->per_minute * agenda_->data().capacity_for(age, effort);
+                    if (skills_ != nullptr) {
+                        const std::size_t skill = kind == kHunt ? skill_code::kHunting
+                                                  : kind == kFish ? skill_code::kFishing
+                                                  : kind == kGather ? skill_code::kGathering
+                                                  : kind == kWood ? skill_code::kWood
+                                                                  : skill_code::kBuilding;
+                        got = got * skills_->yield_factor(id, skill);
+                    }
+                    if (k.model != kNoStock) {
+                        got = std::min(got, *stock);
+                        *stock -= got;
+                    }
+                }
+                if (z != nullptr) {
+                    z->season_minutes += effective;
+                    z->season_walk += walked;
+                    ++z->season_slots;
+                    z->season_yield += got;
+                    z->year_taken += got;
+                    worked_[id - 1][s] = z->id;
+                    if (agenda_->zone_tag(id, s) == z->id) ++person(id).turns;
+                } else {
+                    c->minutes[kind] += effective;
+                    c->walk[kind] += walked;
+                    ++c->slots[kind];
+                    c->yield[kind] += got;
+                    c->year_taken[kind] += got;
+                }
+                if (got > Fixed::zero()) {
+                    if (errand != nullptr) {
+                        errand->carried += got;
+                    } else if (k.unit == kKcal) {
+                        bring(id, got.floor_int());
+                    } else if (kind == kWood) {
+                        c->wood += got;
+                    } else {
+                        c->stone += got;
+                    }
+                }
+            }
+            if (errand != nullptr) errand->minutes += effective;
+        }
+    }
+
+    // ---- the castros: firewood burnt, the zones' day as the agenda saw it, words
+    for (CastroZones& c : castros_) {
+        const ZoneKind& wood = data_.kinds[kWood];
+        if (wood.high_use_mask != 0) {
+            std::vector<PersonId> houses;
+            for (const PersonId id : world.people().living()) {
+                if (all[id - 1].home != c.id) continue;
+                const PersonId h = agenda_ != nullptr ? agenda_->household_of(id) : id;
+                if (h == id) houses.push_back(h);  // a house is named by its lowest member
+            }
+            const bool high = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
+            const Fixed use = (high ? wood.use_high : wood.use_low) * Fixed::from_int(static_cast<std::int32_t>(houses.size()));
+            const Fixed burnt = std::min(c.wood, use);
+            c.wood -= burnt;
+            c.wood_burnt += burnt;
+        }
+    }
+    for (Zone& z : zones_) {
+        if (!z.open) continue;
+        for (std::size_t s = 0; s < 2; ++s) {
+            const ZoneSlotDay* d = agenda_ != nullptr ? agenda_->zone_day(z.id, s) : nullptr;
+            z.asked[s] = d != nullptr ? d->asked : 0;
+            z.got[s] = d != nullptr ? d->got : 0;
+            z.why[s] = d != nullptr ? d->why : kWhyOk;
+            z.busy[s] = d != nullptr ? d->busy : agenda_code::kNone;
+        }
+        const ZoneKind& k = data_.kinds[z.kind];
+        if (k.model != kNoStock) {
+            const std::uint8_t w = word_of(k, z.stock, cap_of(z), z.year_taken);
+            if (w != z.word) {
+                z.word = w;
+                world.record_event(event_kind::kZoneChanged, z.id, 0, kChangeWord | (std::int64_t{w} << 8));
+            }
+        }
+        if (z.owner != kNobody && !same_home_alive(all, z.owner, z.settlement)) {
+            z.owner = kNobody;
+            world.record_event(event_kind::kZoneChanged, z.id, 0, kChangeOwnerGone);
+        }
+    }
+
+    // ---- errands that end today (or must end)
+    for (std::size_t i = 0; i < errands_.size();) {
+        Errand& e = errands_[i];
+        std::uint8_t how = 0xFF;
+        const bool alive = e.person <= all.size() && !all[e.person - 1].is_dead() && all[e.person - 1].home != kNoSettlement &&
+                           enabled_for(all[e.person - 1].home);
+        if (!alive) {
+            how = kBackGone;
+        } else if (today >= e.start_day && needs_ != nullptr && needs_->bedridden(e.person)) {
+            how = kBackIll;
+        } else if (today >= e.start_day + e.days - 1 && today >= e.start_day) {
+            how = e.recalled ? kBackRecalled : kBackDone;
+        }
+        if (how == 0xFF) {
+            ++i;
+            continue;
+        }
+        std::uint32_t line = 0xFFFF;
+        if (how != kBackGone && today >= e.start_day) {
+            std::vector<std::uint32_t> options;
+            for (std::size_t l = 0; l < data_.seen.size() && l < 0xFFFF; ++l) {
+                const SeenLine& s = data_.seen[l];
+                if (s.place == e.place && (s.errand == 0xFF || s.errand == e.kind)) options.push_back(static_cast<std::uint32_t>(l));
+            }
+            if (!options.empty()) {
+                Rng rng = world.stream(stream_key(kPurposeSeen, e.person, static_cast<std::uint64_t>(today)));
+                line = options[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(options.size()) - 1))];
+            }
+        }
+        const std::uint8_t zk = data_.errands[e.kind].zone_kind;
+        std::int64_t amount = 0;
+        if (zk != kNoKind && how != kBackGone) {
+            const ZoneKind& k = data_.kinds[zk];
+            if (k.unit == kKcal) {
+                amount = e.carried.floor_int();
+                bring(e.person, amount);
+            } else if (k.unit == kLoads) {
+                amount = (e.carried * Fixed::from_int(100)).floor_int();
+                if (CastroZones* c = castro_mut(all[e.person - 1].home)) {
+                    (zk == kWood ? c->wood : c->stone) += e.carried;
+                }
+            }
+        }
+        world.record_event(event_kind::kErrandBack, e.person, e.kind | (std::uint32_t{e.place} << 8) | (line << 16),
+                           amount * 4 + how);
+        errands_.erase(errands_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+    for (const PersonId id : pending_ids_) {
+        if (CastroZones* c = all[id - 1].home != kNoSettlement ? castro_mut(all[id - 1].home) : nullptr) {
+            c->kcal_brought += people_[id - 1].pending;
+        }
+    }
+}
+
+// ------------------------------------------------------------------ answers
+
+Fixed ZonesSystem::yes_chance(PersonId id) const noexcept {
+    const ZonesParams& p = data_.params;
+    if (assembly_ == nullptr) return p.yes_enough;
+    const std::optional<std::int32_t> trust = assembly_->trust_of(id);
+    if (!trust) return p.yes_enough;
+    const AssemblyParams& ap = assembly_->data().params;
+    if (*trust >= ap.trust_much) return p.yes_much;
+    if (*trust >= ap.trust_enough) return p.yes_enough;
+    if (*trust >= ap.trust_little) return p.yes_little;
+    return p.yes_none;
+}
+
+ZonesSystem::Answer ZonesSystem::errand_answer(const World& world, PersonId id, std::uint8_t errand,
+                                               std::uint8_t place) const {
+    (void)place;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const Person& p = all[id - 1];
+    const std::int64_t age = People::age_years(p, today);
+    const ZonesParams& zp = data_.params;
+    const AgendaParams& ap = agenda_->data().params;
+    Answer a;
+    a.answer = kNo;
+    if (age < data_.errands[errand].min_age) {
+        a.reason = kTooYoung;
+        return a;
+    }
+    if (age > zp.errand_max_age) {
+        a.reason = kTooOld;
+        return a;
+    }
+    for (const Errand& e : errands_) {
+        if (e.person == id) {
+            a.reason = kAlreadyOut;
+            return a;
+        }
+    }
+    if (needs_ != nullptr && needs_->bedridden(id)) {
+        a.reason = kIll;
+        return a;
+    }
+    if (needs_ != nullptr && needs_->person(id) != nullptr && needs_->person(id)->rest < needs_->data().params.level_exhausted) {
+        a.reason = kTired;
+        return a;
+    }
+    if (p.sex == Sex::Female && demography_ != nullptr) {
+        const std::int64_t due = demography_->days_to_birth(id, today);
+        if (due >= 0 && due <= ap.late_pregnancy_days) {
+            a.reason = kBaby;
+            return a;
+        }
+    }
+    const std::vector<PersonId> houses = provisional_households(world, ap, demography_, today);
+    const PersonId house = id <= houses.size() ? houses[id - 1] : kNobody;
+    std::int32_t arms = 0;
+    std::int32_t small = 0;
+    std::int32_t errand_days = 0;
+    for (const PersonId m : world.people().living()) {
+        if (m > houses.size() || houses[m - 1] != house || house == kNobody) continue;
+        const Person& q = all[m - 1];
+        const std::int64_t q_age = People::age_years(q, today);
+        if (q.mother == id && today - q.birth_day < ap.nursing_days) {
+            a.reason = kBaby;
+            return a;
+        }
+        if (m != id && needs_ != nullptr && needs_->bedridden(m)) {
+            a.reason = kIllAtHome;
+            return a;
+        }
+        if (m != id) {
+            for (const Errand& e : errands_) {
+                if (e.person == m) {
+                    a.reason = kHouseOut;
+                    return a;
+                }
+            }
+        }
+        if (m <= people_.size()) errand_days += people_[m - 1].errand_days;
+        if (m != id && q_age >= ap.adult_age) ++arms;
+        if (q_age < ap.work_age) ++small;
+    }
+    if (errand_days >= zp.house_errand_days) {
+        a.reason = kEnough;
+        return a;
+    }
+    if (arms == 0 && small > 0) {
+        a.reason = kNoArms;
+        return a;
+    }
+    const std::int32_t month = month_of(world.date().day_of_year);
+    if (age >= ap.adult_age && month >= zp.harvest_from && month <= zp.harvest_to) {
+        std::int32_t days = 0;
+        std::int32_t doy = world.date().day_of_year;
+        while (month_of(doy) <= zp.harvest_to && month_of(doy) >= zp.harvest_from && days < 400) {
+            ++days;
+            doy = (doy + 1) % kDaysPerYear;
+        }
+        a.reason = kHarvest;
+        if (days > zp.later_max_days) return a;
+        a.answer = kLater;
+        a.delay = days;
+    }
+    Rng rng = world.stream(stream_key(kPurposeAnswer, id, static_cast<std::uint64_t>(today)));
+    if (!rng.chance(yes_chance(id))) {
+        a.answer = kNo;
+        a.reason = kRather;
+        a.delay = 0;
+        return a;
+    }
+    if (a.answer != kLater) {
+        a.answer = kYes;
+        a.reason = kOk;
+    }
+    return a;
+}
+
+ZonesSystem::Answer ZonesSystem::offer_answer(const World& world, PersonId id, const Zone& zone) const {
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const AgendaParams& ap = agenda_->data().params;
+    Answer a;
+    a.answer = kNo;
+    const std::vector<PersonId> houses = provisional_households(world, ap, demography_, today);
+    const PersonId house = id <= houses.size() ? houses[id - 1] : kNobody;
+    for (const Zone& z : zones_) {
+        if (!z.open || z.kind != kField || z.owner == kNobody || z.id == zone.id || z.owner > houses.size()) continue;
+        if (houses[z.owner - 1] == house) {
+            a.reason = kHasField;
+            return a;
+        }
+    }
+    std::int32_t arms = 0;
+    for (const PersonId m : world.people().living()) {
+        if (m > houses.size() || houses[m - 1] != house) continue;
+        if (People::age_years(all[m - 1], today) >= ap.adult_age && !(needs_ != nullptr && needs_->bedridden(m))) ++arms;
+    }
+    if (arms == 0) {
+        a.reason = kNoArms;
+        return a;
+    }
+    Rng rng = world.stream(stream_key(kPurposeOffer, id, static_cast<std::uint64_t>(today)));
+    if (data_.sites[zone.site].minutes > data_.params.field_far_minutes && rng.chance(data_.params.field_far_no)) {
+        a.reason = kFar;
+        return a;
+    }
+    if (!rng.chance(yes_chance(id))) {
+        a.reason = kRather;
+        return a;
+    }
+    a.answer = kYes;
+    a.reason = kOk;
+    return a;
+}
+
+// ------------------------------------------------------------------ orders
+
+OrderResult ZonesSystem::on_order(World& world, const Order& order) {
+    if (!order_kind::is_zone(order.kind)) return OrderResult::not_mine();
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    const auto person_in = [&](std::int64_t id, SettlementId home) {
+        return id > 0 && static_cast<std::uint64_t>(id) <= all.size() &&
+               same_home_alive(all, static_cast<PersonId>(id), home);
+    };
+    const auto offer = [&](Zone& z, PersonId who) {
+        const Answer a = offer_answer(world, who, z);
+        world.record_event(event_kind::kZoneOffered, z.id, who, a.answer | (std::int64_t{a.reason} << 8));
+        if (a.answer == kYes) z.owner = who;
+    };
+    switch (order.kind) {
+        case order_kind::kZoneMark: {
+            const SettlementId castro = order.target;
+            if (!world.settlements().contains(castro) || agenda_ == nullptr || !agenda_->enabled()) {
+                return OrderResult::rejected(order_reason::kInvalidTarget);
+            }
+            if (q[0] < 0 || q[0] >= static_cast<std::int64_t>(kKinds) || q[1] < 0 ||
+                q[1] >= static_cast<std::int64_t>(data_.sites.size()) || q[3] < 0) {
+                return OrderResult::rejected(order_reason::kInvalidParams);
+            }
+            const auto kind = static_cast<std::uint8_t>(q[0]);
+            const auto site = static_cast<std::uint8_t>(q[1]);
+            const ZoneKind& k = data_.kinds[kind];
+            if (((data_.sites[site].kinds >> kind) & 1U) == 0 || q[3] > k.max_people) {
+                return OrderResult::rejected(order_reason::kInvalidParams);
+            }
+            if (q[2] != 0 && (kind != kField || !person_in(q[2], castro))) {
+                return OrderResult::rejected(order_reason::kInvalidTarget);
+            }
+            std::int32_t open = 0;
+            for (const Zone& z : zones_) {
+                if (!z.open || z.settlement != castro) continue;
+                ++open;
+                if (kind != kField && z.kind == kind && z.site == site) return OrderResult::rejected(order_reason::kNotPossible);
+            }
+            if (open >= data_.params.max_zones) return OrderResult::rejected(order_reason::kNotPossible);
+            enable(world, castro);
+            Zone z;
+            z.id = static_cast<ZoneId>(zones_.size() + 1);
+            z.settlement = castro;
+            z.kind = kind;
+            z.site = site;
+            z.people = static_cast<std::uint8_t>(q[3] > 0 ? q[3] : k.people);
+            z.marked_day = today;
+            if (k.model != kNoStock) z.stock = cap_of(z) * k.start_share;
+            zones_.push_back(z);
+            world.record_event(event_kind::kZoneMarked, z.id, castro,
+                               kind | (std::int64_t{site} << 8) | (std::int64_t{z.people} << 16));
+            if (q[2] != 0) offer(zones_.back(), static_cast<PersonId>(q[2]));
+            return OrderResult::applied();
+        }
+        case order_kind::kZoneOffer:
+        case order_kind::kZonePeople:
+        case order_kind::kZoneRemove: {
+            if (order.target == kNoZone || order.target > zones_.size() || !zones_[order.target - 1].open) {
+                return OrderResult::rejected(order_reason::kInvalidTarget);
+            }
+            Zone& z = zones_[order.target - 1];
+            if (order.kind == order_kind::kZoneOffer) {
+                if (z.kind != kField) return OrderResult::rejected(order_reason::kNotPossible);
+                if (!person_in(q[0], z.settlement)) return OrderResult::rejected(order_reason::kInvalidTarget);
+                offer(z, static_cast<PersonId>(q[0]));
+            } else if (order.kind == order_kind::kZonePeople) {
+                if (q[0] < 0 || q[0] > data_.kinds[z.kind].max_people) return OrderResult::rejected(order_reason::kInvalidParams);
+                z.people = static_cast<std::uint8_t>(q[0]);
+                world.record_event(event_kind::kZoneChanged, z.id, 0, kChangePeople | (q[0] << 8));
+            } else {
+                z.open = false;
+                world.record_event(event_kind::kZoneChanged, z.id, 0, kChangeRemoved);
+            }
+            return OrderResult::applied();
+        }
+        case order_kind::kErrand: {
+            const PersonId id = order.target;
+            if (id == kNobody || id > all.size() || all[id - 1].is_dead() || all[id - 1].home == kNoSettlement ||
+                agenda_ == nullptr || !agenda_->enabled()) {
+                return OrderResult::rejected(order_reason::kInvalidTarget);
+            }
+            if (q[0] < 0 || q[0] >= static_cast<std::int64_t>(kErrands) || q[1] < 0 || q[1] >= 32 || q[2] < 1 ||
+                q[2] > data_.params.max_errand_days || q[3] != 0) {
+                return OrderResult::rejected(order_reason::kInvalidParams);
+            }
+            const auto kind = static_cast<std::uint8_t>(q[0]);
+            const auto place = static_cast<std::uint8_t>(q[1]);
+            if (((data_.errands[kind].places >> place) & 1U) == 0) return OrderResult::rejected(order_reason::kInvalidParams);
+            enable(world, all[id - 1].home);
+            const Answer a = errand_answer(world, id, kind, place);
+            world.record_event(event_kind::kErrandAnswer, id,
+                               kind | (std::uint32_t{place} << 8) | (static_cast<std::uint32_t>(q[2]) << 16),
+                               a.answer | (std::int64_t{a.reason} << 8) | (std::int64_t{a.delay} << 16));
+            if (a.answer == kNo) return OrderResult::rejected(order_reason::kDeclined);
+            Errand e;
+            e.person = id;
+            e.kind = kind;
+            e.place = place;
+            e.start_day = today + a.delay;
+            e.days = static_cast<std::int32_t>(q[2]);
+            errands_.push_back(e);
+            return OrderResult::applied();
+        }
+        case order_kind::kErrandRecall: {
+            for (std::size_t i = 0; i < errands_.size(); ++i) {
+                Errand& e = errands_[i];
+                if (e.person != order.target) continue;
+                if (e.start_day > today) {
+                    errands_.erase(errands_.begin() + static_cast<std::ptrdiff_t>(i));
+                } else {
+                    e.days = static_cast<std::int32_t>(today - e.start_day + 1);
+                    e.recalled = true;
+                }
+                return OrderResult::applied();
+            }
+            return OrderResult::rejected(order_reason::kInvalidTarget);
+        }
+        default:
+            break;
+    }
+    return OrderResult::rejected(order_reason::kInvalidParams);
+}
+
+// ------------------------------------------------------------------ views
+
+std::pair<Fixed, Fixed> ZonesSystem::season_range(const Zone& zone, std::int32_t month, const AgendaSystem& agenda) const {
+    const ZoneKind& k = data_.kinds[zone.kind];
+    const std::int32_t people = std::max<std::int32_t>(1, zone.people);
+    const std::int32_t walk = walk_minutes(zone);
+    const std::int32_t slots = std::popcount(static_cast<unsigned>(k.slot_mask));
+    Fixed low;
+    Fixed high;
+    for (std::int32_t i = 0; i < 3; ++i) {
+        const std::int32_t m = (month + i) % 12;
+        if (!k.in_season(m)) continue;
+        std::int32_t minutes = 0;
+        for (std::size_t s = 0; s < 2; ++s) {
+            if (((k.slot_mask >> s) & 1U) != 0) minutes += agenda.slot_minutes(s, m);
+        }
+        minutes = std::max(0, minutes - 2 * walk * (slots == 2 ? 1 : slots));
+        const Fixed person_minutes = Fixed::from_int(30 * people * minutes);
+        if (k.unit == kDays) {
+            low += person_minutes * kPerMinute;
+            high += person_minutes * kPerMinute;
+            continue;
+        }
+        const Fixed f = data_.sites[zone.site].quality * k.month_factor[static_cast<std::size_t>(m)] * kPerMinute;
+        low += person_minutes * k.rate_min * f;
+        high += person_minutes * k.rate_max * f;
+    }
+    if (k.model == kLogistic) {
+        const Fixed cap = cap_of(zone);
+        if (cap > Fixed::zero() && k.start_share > Fixed::zero()) {
+            const Fixed factor = std::min(Fixed::lit(1.2), fixed_sqrt(fixed_div(fixed_div(zone.stock, cap), k.start_share)));
+            low = low * factor;
+            high = high * factor;
+        }
+        // Never more than the prudent quota left this year... shown as the cap.
+    }
+    return {low, high};
+}
+
+std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementId settlement, std::int64_t day) const {
+    std::vector<OrderRequest> orders;
+    const auto score = [&](const ZoneSite& s, const ZoneKind& k) {
+        Fixed v = s.quality * Fixed::from_int(std::max(0, 300 - 2 * s.minutes));
+        if (k.useful_ha > Fixed::zero() && s.hectares < k.useful_ha) v = v * fixed_div(s.hectares, k.useful_ha);
+        return v;
+    };
+    for (std::size_t kind = 0; kind < kKinds; ++kind) {
+        const ZoneKind& k = data_.kinds[kind];
+        if (k.command != kDirect || k.people == 0) continue;
+        std::optional<std::size_t> best;
+        Fixed best_score;
+        for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+            if (((data_.sites[s].kinds >> kind) & 1U) == 0) continue;
+            const Fixed v = score(data_.sites[s], k);
+            if (!best || v > best_score) {
+                best = s;
+                best_score = v;
+            }
+        }
+        if (!best) continue;
+        OrderRequest r;
+        r.day = day;
+        r.kind = order_kind::kZoneMark;
+        r.target = settlement;
+        r.params = {static_cast<std::int64_t>(kind), static_cast<std::int64_t>(*best), 0, 0};
+        orders.push_back(r);
+    }
+    // A field for each house, on the best field site.
+    std::optional<std::size_t> field;
+    Fixed field_score;
+    for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+        if (((data_.sites[s].kinds >> kField) & 1U) == 0) continue;
+        const Fixed v = score(data_.sites[s], data_.kinds[kField]);
+        if (!field || v > field_score) {
+            field = s;
+            field_score = v;
+        }
+    }
+    if (field && agenda_ != nullptr) {
+        const std::vector<PersonId> houses =
+            provisional_households(world, agenda_->data().params, demography_, world.days_elapsed());
+        const std::span<const Person> all = world.people().all();
+        for (const PersonId id : world.people().living()) {
+            if (all[id - 1].home != settlement || id > houses.size() || houses[id - 1] != id) continue;
+            OrderRequest r;
+            r.day = day;
+            r.kind = order_kind::kZoneMark;
+            r.target = settlement;
+            r.params = {kField, static_cast<std::int64_t>(*field), static_cast<std::int64_t>(id), 0};
+            orders.push_back(r);
+        }
+    }
+    return orders;
+}
+
+// ------------------------------------------------------------------ state
+
+std::uint64_t ZonesSystem::state_hash() const noexcept {
+    std::uint64_t h = kHashSeed;
+    h = hash_mix(h, castros_.size());
+    for (const CastroZones& c : castros_) {
+        h = hash_mix(h, c.id);
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.season)));
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.year)));
+        for (std::size_t k = 0; k < kKinds; ++k) {
+            h = hash_mix(h, static_cast<std::uint64_t>(c.stock[k].raw()));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.minutes[k]));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.walk[k]));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.slots[k]));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.yield[k].raw()));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.year_taken[k].raw()));
+        }
+        h = hash_mix(h, static_cast<std::uint64_t>(c.wood.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(c.stone.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(c.wood_burnt.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(c.kcal_brought));
+    }
+    h = hash_mix(h, zones_.size());
+    for (const Zone& z : zones_) {
+        h = hash_mix(h, z.settlement);
+        h = hash_mix(h, z.kind);
+        h = hash_mix(h, z.site);
+        h = hash_mix(h, z.people);
+        h = hash_mix(h, z.open ? 1U : 0U);
+        h = hash_mix(h, z.owner);
+        h = hash_mix(h, static_cast<std::uint64_t>(z.marked_day));
+        h = hash_mix(h, static_cast<std::uint64_t>(z.stock.raw()));
+        h = hash_mix(h, z.word);
+        h = hash_mix(h, static_cast<std::uint64_t>(z.season_minutes));
+        h = hash_mix(h, static_cast<std::uint64_t>(z.season_walk));
+        h = hash_mix(h, static_cast<std::uint64_t>(z.season_slots));
+        h = hash_mix(h, static_cast<std::uint64_t>(z.season_yield.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(z.year_taken.raw()));
+        for (std::size_t s = 0; s < 2; ++s) {
+            h = hash_mix(h, z.asked[s]);
+            h = hash_mix(h, z.got[s]);
+            h = hash_mix(h, z.why[s]);
+            h = hash_mix(h, z.busy[s]);
+        }
+    }
+    h = hash_mix(h, errands_.size());
+    for (const Errand& e : errands_) {
+        h = hash_mix(h, e.person);
+        h = hash_mix(h, e.kind);
+        h = hash_mix(h, e.place);
+        h = hash_mix(h, static_cast<std::uint64_t>(e.start_day));
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(e.days)));
+        h = hash_mix(h, static_cast<std::uint64_t>(e.carried.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(e.minutes));
+        h = hash_mix(h, e.recalled ? 1U : 0U);
+    }
+    h = hash_mix(h, people_.size());
+    for (const PersonZones& p : people_) {
+        h = hash_mix(h, static_cast<std::uint64_t>(p.pending));
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(p.turns)));
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(p.errand_days)));
+    }
+    return h;
+}
+
+void ZonesSystem::save(Writer& out) const {
+    out.u32(static_cast<std::uint32_t>(castros_.size()));
+    if (castros_.empty()) return;
+    for (const CastroZones& c : castros_) {
+        out.u32(c.id);
+        out.i32(c.season);
+        out.i32(c.year);
+        for (std::size_t k = 0; k < kKinds; ++k) {
+            out.i64(c.stock[k].raw());
+            out.i64(c.minutes[k]);
+            out.i64(c.walk[k]);
+            out.i64(c.slots[k]);
+            out.i64(c.yield[k].raw());
+            out.i64(c.year_taken[k].raw());
+        }
+        out.i64(c.wood.raw());
+        out.i64(c.stone.raw());
+        out.i64(c.wood_burnt.raw());
+        out.i64(c.kcal_brought);
+    }
+    out.u32(static_cast<std::uint32_t>(zones_.size()));
+    for (const Zone& z : zones_) {
+        out.u32(z.settlement);
+        out.u8(z.kind);
+        out.u8(z.site);
+        out.u8(z.people);
+        out.boolean(z.open);
+        out.u32(z.owner);
+        out.i64(z.marked_day);
+        out.i64(z.stock.raw());
+        out.u8(z.word);
+        out.i64(z.season_minutes);
+        out.i64(z.season_walk);
+        out.i64(z.season_slots);
+        out.i64(z.season_yield.raw());
+        out.i64(z.year_taken.raw());
+        for (std::size_t s = 0; s < 2; ++s) {
+            out.u8(z.asked[s]);
+            out.u8(z.got[s]);
+            out.u8(z.why[s]);
+            out.u8(z.busy[s]);
+        }
+    }
+    out.u32(static_cast<std::uint32_t>(errands_.size()));
+    for (const Errand& e : errands_) {
+        out.u32(e.person);
+        out.u8(e.kind);
+        out.u8(e.place);
+        out.i64(e.start_day);
+        out.i32(e.days);
+        out.i64(e.carried.raw());
+        out.i64(e.minutes);
+        out.boolean(e.recalled);
+    }
+    out.u32(static_cast<std::uint32_t>(people_.size()));
+    for (const PersonZones& p : people_) {
+        out.i64(p.pending);
+        out.i32(p.turns);
+        out.i32(p.errand_days);
+    }
+}
+
+bool ZonesSystem::load(Reader& in) {
+    constexpr std::int64_t kMaxAmount = std::int64_t{1} << 56;  // raw or plain: far from overflowing
+    constexpr std::uint32_t kMaxCount = 10'000'000;
+    const auto amount_ok = [&](std::int64_t v) { return v >= 0 && v <= kMaxAmount; };
+    const std::uint32_t count = in.u32();
+    if (!in.ok() || count > kMaxCount || count > in.remaining() / 8 + 1) return false;
+    std::vector<CastroZones> castros(count);
+    std::vector<Zone> zones;
+    std::vector<Errand> errands;
+    std::vector<PersonZones> people;
+    if (count > 0) {
+        for (CastroZones& c : castros) {
+            c.id = in.u32();
+            c.season = in.i32();
+            c.year = in.i32();
+            for (std::size_t k = 0; k < kKinds; ++k) {
+                c.stock[k] = Fixed::from_raw(in.i64());
+                c.minutes[k] = in.i64();
+                c.walk[k] = in.i64();
+                c.slots[k] = in.i64();
+                c.yield[k] = Fixed::from_raw(in.i64());
+                c.year_taken[k] = Fixed::from_raw(in.i64());
+                if (!amount_ok(c.stock[k].raw()) || !amount_ok(c.minutes[k]) || !amount_ok(c.walk[k]) ||
+                    !amount_ok(c.slots[k]) || !amount_ok(c.yield[k].raw()) || !amount_ok(c.year_taken[k].raw())) {
+                    return false;
+                }
+            }
+            c.wood = Fixed::from_raw(in.i64());
+            c.stone = Fixed::from_raw(in.i64());
+            c.wood_burnt = Fixed::from_raw(in.i64());
+            c.kcal_brought = in.i64();
+            if (!in.ok() || c.id == kNoSettlement || c.season < 0 || c.season > 3 || !amount_ok(c.wood.raw()) ||
+                !amount_ok(c.stone.raw()) || !amount_ok(c.wood_burnt.raw()) || !amount_ok(c.kcal_brought)) {
+                return false;
+            }
+        }
+        for (std::size_t i = 1; i < castros.size(); ++i) {
+            if (castros[i - 1].id >= castros[i].id) return false;
+        }
+        const std::uint32_t nz = in.u32();
+        if (!in.ok() || nz > in.remaining() / 64) return false;
+        zones.resize(nz);
+        for (std::size_t i = 0; i < zones.size(); ++i) {
+            Zone& z = zones[i];
+            z.id = static_cast<ZoneId>(i + 1);
+            z.settlement = in.u32();
+            z.kind = in.u8();
+            z.site = in.u8();
+            z.people = in.u8();
+            z.open = in.boolean();
+            z.owner = in.u32();
+            z.marked_day = in.i64();
+            z.stock = Fixed::from_raw(in.i64());
+            z.word = in.u8();
+            z.season_minutes = in.i64();
+            z.season_walk = in.i64();
+            z.season_slots = in.i64();
+            z.season_yield = Fixed::from_raw(in.i64());
+            z.year_taken = Fixed::from_raw(in.i64());
+            for (std::size_t s = 0; s < 2; ++s) {
+                z.asked[s] = in.u8();
+                z.got[s] = in.u8();
+                z.why[s] = in.u8();
+                z.busy[s] = in.u8();
+                if (z.why[s] > kWhyNotAsked) return false;
+            }
+            if (!in.ok() || z.kind >= kKinds || z.site >= data_.sites.size() ||
+                ((data_.sites[z.site].kinds >> z.kind) & 1U) == 0 || z.people > data_.kinds[z.kind].max_people ||
+                z.word > kCleared || z.marked_day < 0 || z.marked_day > (std::int64_t{1} << 40) ||
+                !amount_ok(z.stock.raw()) || !amount_ok(z.season_minutes) || !amount_ok(z.season_walk) ||
+                !amount_ok(z.season_slots) || !amount_ok(z.season_yield.raw()) || !amount_ok(z.year_taken.raw()) ||
+                (z.owner != kNobody && z.kind != kField)) {
+                return false;
+            }
+            if (std::none_of(castros.begin(), castros.end(), [&](const CastroZones& c) { return c.id == z.settlement; })) {
+                return false;
+            }
+        }
+        const std::uint32_t ne = in.u32();
+        if (!in.ok() || ne > in.remaining() / 32) return false;
+        errands.resize(ne);
+        for (Errand& e : errands) {
+            e.person = in.u32();
+            e.kind = in.u8();
+            e.place = in.u8();
+            e.start_day = in.i64();
+            e.days = in.i32();
+            e.carried = Fixed::from_raw(in.i64());
+            e.minutes = in.i64();
+            e.recalled = in.boolean();
+            if (!in.ok() || e.person == kNobody || e.kind >= kErrands || e.place >= 32 ||
+                ((data_.errands[e.kind].places >> e.place) & 1U) == 0 || e.days < 1 ||
+                e.days > data_.params.max_errand_days || e.start_day < 0 || e.start_day > (std::int64_t{1} << 40) ||
+                !amount_ok(e.carried.raw()) || !amount_ok(e.minutes)) {
+                return false;
+            }
+        }
+        const std::uint32_t np = in.u32();
+        if (!in.ok() || np > in.remaining() / 16) return false;
+        people.resize(np);
+        for (PersonZones& p : people) {
+            p.pending = in.i64();
+            p.turns = in.i32();
+            p.errand_days = in.i32();
+            if (!in.ok() || !amount_ok(p.pending) || p.turns < 0 || p.errand_days < 0) return false;
+        }
+    }
+    if (!in.ok()) return false;
+    castros_ = std::move(castros);
+    zones_ = std::move(zones);
+    errands_ = std::move(errands);
+    people_ = std::move(people);
+    pending_ids_.clear();
+    for (std::size_t i = 0; i < people_.size(); ++i) {
+        if (people_[i].pending != 0) pending_ids_.push_back(static_cast<PersonId>(i + 1));
+    }
+    worked_.clear();
+    return true;
+}
+
+}  // namespace galsim

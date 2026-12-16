@@ -24,6 +24,7 @@ struct CastroData {
     std::optional<SkillsData> skills;
     std::optional<ConstructionData> construction;
     std::optional<NeedsData> needs;
+    std::optional<ZonesData> zones;
     std::string error;
 };
 
@@ -80,6 +81,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = needs.error;
         return data;
     }
+    ZonesLoadResult zones = load_zones(data_dir + "/zonas.json", *agenda.data);
+    if (!zones) {
+        data.error = zones.error;
+        return data;
+    }
+    data.zones = std::move(zones.data);
     data.needs = std::move(needs.data);
     data.construction = std::move(construction.data);
     data.skills = std::move(skills.data);
@@ -122,6 +129,14 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.construction->set_needs(setup.needs);
     setup.needs->set_skills(setup.skills);
     setup.demography->set_needs(setup.needs);
+    setup.zones = static_cast<ZonesSystem*>(
+        world.add_system(std::make_unique<ZonesSystem>(*data.zones, setup.agenda, setup.demography)));
+    setup.zones->set_needs(setup.needs);
+    setup.zones->set_skills(setup.skills);
+    setup.zones->set_assembly(setup.assembly);
+    setup.zones->set_food(setup.food);
+    setup.agenda->set_zones(setup.zones);
+    setup.food->set_zones(setup.zones);
     return setup;
 }
 
@@ -321,6 +336,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->enable(world, founded);
         }
         if (options.needs) systems.needs->enable(world, founded);
+        if (options.zones && options.agenda) systems.zones->enable(world, founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -331,6 +347,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.skills = systems.skills;
         result.construction = systems.construction;
         result.needs = systems.needs;
+        result.zones = systems.zones;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

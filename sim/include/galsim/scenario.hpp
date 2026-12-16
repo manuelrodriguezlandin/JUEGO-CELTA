@@ -16,6 +16,7 @@
 #include "galsim/food.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/zones.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/world.hpp"
 
@@ -30,6 +31,7 @@ struct CastroSetup {
     SkillsSystem* skills = nullptr;          // Owned by the world; on only where enabled (ADR 0037).
     ConstructionSystem* construction = nullptr;  // Owned by the world; on only where enabled (ADR 0043).
     NeedsSystem* needs = nullptr;            // Owned by the world; on only where enabled (ADR 0047).
+    ZonesSystem* zones = nullptr;            // Owned by the world; on from the first zone or errand order (ADR 0055).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -106,6 +108,12 @@ struct FoundingOptions {
     // reports may leave them off (then nobody tires and the food, the
     // construction and the agenda run as without them).
     bool needs = true;
+    // Count the work of the zones (ADR 0055) from the departure, without any
+    // zone marked: the criteria compare "without zones" against "with zones"
+    // with the same counting. Off by default: the zones switch themselves on
+    // with the first zone or errand order, so games without them keep their
+    // hashes.
+    bool zones = false;
     // Test option of the criteria tools (P105): force the class of the first
     // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
     // food_code::kAnyYear to draw it; and weather events forced into it (mask).
@@ -125,6 +133,7 @@ struct FoundingSetup {
     SkillsSystem* skills = nullptr;          // Owned by the world; on for `founded` unless options.skills is false.
     ConstructionSystem* construction = nullptr;  // Owned by the world; on for `founded` unless options.construction is false.
     NeedsSystem* needs = nullptr;            // Owned by the world; on for `founded` unless options.needs is false.
+    ZonesSystem* zones = nullptr;            // Owned by the world; on for `founded` if options.zones (or from the first zone order).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

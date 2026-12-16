@@ -1,0 +1,1175 @@
+{
+ "esquema": "zonas",
+ "version": 1,
+ "descripcion": "Zonas de trabajo y encargos de El común (modos-de-juego.md §7.5-§7.6, ADR 0055). Provisional hasta el diseño de Roi; los textos los revisa Iria.",
+ "registros": [
+  {
+   "id": "campo",
+   "tipo": "tipo_zona",
+   "codigo": 0,
+   "nombre": "Campo",
+   "palabras": [
+    "campo",
+    "campos",
+    "cultivo",
+    "cultivos",
+    "agra"
+   ],
+   "lugares": [
+    "campos"
+   ],
+   "actividades": [
+    "sembrar_escardar",
+    "labrar",
+    "segar_trillar"
+   ],
+   "mando": "casa",
+   "meses": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11
+   ],
+   "franjas": [
+    "manana"
+   ],
+   "gente": 1,
+   "gente_max": 2,
+   "edad_min": 12,
+   "unidad": "jornadas",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.5: el campo es de una casa; se ofrece y la casa acepta o no (0054 §2, mando mixto provisional). Una persona de la casa va cada mañana de los meses de labor si está libre. La cosecha la sigue contando la comida por superficie: la zona organiza el trabajo y ahorra camino.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "pasto",
+   "tipo": "tipo_zona",
+   "codigo": 1,
+   "nombre": "Pasto",
+   "palabras": [
+    "pasto",
+    "pastos",
+    "brana",
+    "ganado"
+   ],
+   "lugares": [
+    "pasto_monte",
+    "campos"
+   ],
+   "actividades": [
+    "pastorear"
+   ],
+   "mando": "directo",
+   "meses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "franjas": [
+    "manana",
+    "tarde"
+   ],
+   "gente": 0,
+   "gente_max": 2,
+   "edad_min": 8,
+   "unidad": "jornadas",
+   "cabezas_ha": 0.5,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.5: comunal. El turno de pastoreo ya existe (vezeira); la zona dice adónde va el ganado y si el pasto aguanta. Carga de 0,5 cabezas por hectárea, equilibrio sin fuente.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lena",
+   "tipo": "tipo_zona",
+   "codigo": 2,
+   "nombre": "Leña",
+   "palabras": [
+    "lena",
+    "leña",
+    "madera",
+    "tala",
+    "talar"
+   ],
+   "lugares": [
+    "bosque",
+    "pasto_monte"
+   ],
+   "actividades": [
+    "acarrear"
+   ],
+   "mando": "directo",
+   "meses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "franjas": [
+    "tarde"
+   ],
+   "gente": 1,
+   "gente_max": 4,
+   "edad_min": 12,
+   "unidad": "cargas",
+   "por_hora": [
+    0.25,
+    0.5
+   ],
+   "modelo": "rebrote",
+   "reserva_ha": 100,
+   "inicio": 1.0,
+   "crecimiento": 0.25,
+   "cupo": 0.25,
+   "umbral_resiente": 0.3,
+   "hectareas_utiles": 40,
+   "meses_consumo_alto": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "consumo_casa_alto": 1.0,
+   "consumo_casa_bajo": 0.4,
+   "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+   "nota": "Una carga es lo que se lleva a la espalda (unos 25 kg). Cortar, rajar y acarrear: 0,25–0,5 cargas por hora útil. El monte cercano se aclara con los años (paleoambiente): 100 cargas por hectárea que rebrotan un 25 % al año. Gasto del hogar: 1 carga por casa y día de noviembre a marzo y 0,4 el resto. Todo equilibrio, sin fuente; la leña aún no calienta en las necesidades.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "caza",
+   "tipo": "tipo_zona",
+   "codigo": 3,
+   "nombre": "Caza",
+   "palabras": [
+    "caza",
+    "cazar",
+    "monteria"
+   ],
+   "lugares": [
+    "bosque",
+    "pasto_monte"
+   ],
+   "actividades": [
+    "cazar_pescar"
+   ],
+   "mando": "directo",
+   "meses": [
+    1,
+    2,
+    3,
+    9,
+    10,
+    11,
+    12
+   ],
+   "franjas": [
+    "manana"
+   ],
+   "gente": 2,
+   "gente_max": 6,
+   "edad_min": 14,
+   "unidad": "kcal",
+   "por_hora": [
+    50,
+    250
+   ],
+   "modelo": "logistico",
+   "reserva_ha": 3000,
+   "inicio": 0.7,
+   "crecimiento": 0.3,
+   "cupo": 0.15,
+   "umbral_resiente": 0.5,
+   "hectareas_utiles": 200,
+   "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
+   "nota": "Ciervo, corzo y jabalí juntos, en kcal (caza-pesca-metodos §4.8: unos 2100 kcal por hectárea de monte hoy, el 70 % de K). Crecimiento 0,3 al año y cupo prudente r/2 = 15 % (§4.1). La gente no se manda de abril a agosto (las crías; 0017: las preñadas no se cazan salvo hambre). Rendimiento por hora, equilibrio sobre 60 000–200 000 kcal al año para unas 40 personas. Las poblaciones θ-logísticas por especie llegan con H1.5.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "pesca",
+   "tipo": "tipo_zona",
+   "codigo": 4,
+   "nombre": "Pesca",
+   "palabras": [
+    "pesca",
+    "pescar",
+    "rio",
+    "río"
+   ],
+   "lugares": [
+    "rio_fuente"
+   ],
+   "actividades": [
+    "cazar_pescar"
+   ],
+   "mando": "directo",
+   "meses": [
+    1,
+    2,
+    3,
+    4,
+    11,
+    12
+   ],
+   "franjas": [
+    "manana"
+   ],
+   "gente": 1,
+   "gente_max": 4,
+   "edad_min": 10,
+   "unidad": "kcal",
+   "por_hora": [
+    10,
+    60
+   ],
+   "factor_mes": [
+    1.5,
+    1.8,
+    1.8,
+    1.5,
+    1.2,
+    1.0,
+    0.8,
+    0.5,
+    0.6,
+    0.8,
+    1.0,
+    1.2
+   ],
+   "modelo": "logistico",
+   "reserva_ha": 100000,
+   "inicio": 0.7,
+   "crecimiento": 0.5,
+   "cupo": 0.25,
+   "umbral_resiente": 0.5,
+   "hectareas_utiles": 0.5,
+   "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
+   "nota": "Trucha y anguila todo el año (100 kg por hectárea de río, 800–1200 kcal/kg, §4.7–4.8, sin verificar); más de enero a abril (lamprea) y de febrero a julio (salmón y reo), si pasaban Segade [RECONSTRUCCIÓN]; poco en agosto (aguas bajas). Factores por mes, equilibrio. La agenda manda gente de noviembre a abril: la pesca de río encaja en los meses de poco trabajo del campo y la lamprea a finales del invierno (caza-pesca-recoleccion §2.3, [RECONSTRUCCIÓN] por analogía con A Guarda); el resto del año pesca quien quiere.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "recoleccion",
+   "tipo": "tipo_zona",
+   "codigo": 5,
+   "nombre": "Recolección",
+   "palabras": [
+    "recoleccion",
+    "recolección",
+    "recoger",
+    "frutos",
+    "avellanas"
+   ],
+   "lugares": [
+    "bosque",
+    "pasto_monte"
+   ],
+   "actividades": [
+    "recolectar"
+   ],
+   "mando": "directo",
+   "meses": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "franjas": [
+    "manana"
+   ],
+   "gente": 2,
+   "gente_max": 6,
+   "edad_min": 6,
+   "unidad": "kcal",
+   "por_hora": [
+    150,
+    500
+   ],
+   "factor_mes": [
+    0,
+    0,
+    0.2,
+    0.3,
+    0.3,
+    0.4,
+    0.6,
+    0.8,
+    1.0,
+    0.4,
+    0.3,
+    0.1
+   ],
+   "hectareas_utiles": 10,
+   "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+   "nota": "Avellana (628 kcal/100 g), moras, endrinas, setas y verduras (silvestres.json). En octubre y noviembre casi todo el trabajo es la bellota, que ya cuenta la comida (fecha_bellota): de ahí el factor bajo. Equilibrio sin fuente para las horas.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "piedra_barro",
+   "tipo": "tipo_zona",
+   "codigo": 6,
+   "nombre": "Piedra y barro",
+   "palabras": [
+    "piedra",
+    "barro",
+    "cantera",
+    "barrero",
+    "xabre"
+   ],
+   "lugares": [
+    "barrero"
+   ],
+   "actividades": [
+    "acarrear"
+   ],
+   "mando": "directo",
+   "meses": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "franjas": [
+    "manana"
+   ],
+   "gente": 1,
+   "gente_max": 4,
+   "edad_min": 12,
+   "unidad": "cargas",
+   "por_hora": [
+    0.8,
+    1.5
+   ],
+   "documento": "docs/diseno/construccion.md",
+   "nota": "Sacar y acarrear piedra suelta y barro para la obra (construccion.md §7), en tiempo seco. Se junta en un montón del castro; la obra aún no lo gasta (sus tareas ya cuentan su barrero).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_campos",
+   "tipo": "lugar_zona",
+   "lugar": "campos",
+   "en": "en los campos",
+   "minutos": 15,
+   "calidad": 1.0,
+   "hectareas": 0,
+   "palabras": [
+    "campo",
+    "campos",
+    "agra",
+    "huerta"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Sin zona, cada uno va a donde caiga: 15 min de media a los campos de la ladera y el valle (equilibrio; el MDT dará las distancias).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_pasto_monte",
+   "tipo": "lugar_zona",
+   "lugar": "pasto_monte",
+   "en": "en el monte",
+   "minutos": 25,
+   "calidad": 0.9,
+   "hectareas": 400,
+   "palabras": [
+    "monte",
+    "pasto",
+    "brana",
+    "brezal"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "El monte del valle, compartido con Alto do Castro: lejos de media y sin escoger. 400 ha de brezal y pasto (equilibrio).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_bosque",
+   "tipo": "lugar_zona",
+   "lugar": "bosque",
+   "en": "en el bosque",
+   "minutos": 25,
+   "calidad": 0.9,
+   "hectareas": 300,
+   "palabras": [
+    "bosque",
+    "robledal",
+    "carballal"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Manchas de robledal y bosque de ribera del valle (equilibrio).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_rio_fuente",
+   "tipo": "lugar_zona",
+   "lugar": "rio_fuente",
+   "en": "en el río",
+   "minutos": 15,
+   "calidad": 0.8,
+   "hectareas": 1.5,
+   "palabras": [
+    "rio",
+    "río",
+    "fuente",
+    "gallo",
+    "arroyo"
+   ],
+   "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
+   "nota": "El Gallo cercano, 1,5–2,5 ha de río (§4.7).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_barrero",
+   "tipo": "lugar_zona",
+   "lugar": "barrero",
+   "en": "en el barrero",
+   "minutos": 10,
+   "calidad": 0.9,
+   "hectareas": 0,
+   "palabras": [
+    "barrero",
+    "cantera"
+   ],
+   "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+   "nota": "Barro y xabre a unos 100 m (0–300) del castro (§7.1 bis).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lugar_fuera",
+   "tipo": "lugar_zona",
+   "lugar": "fuera",
+   "en": "por el camino",
+   "minutos": 20,
+   "calidad": 1.0,
+   "hectareas": 0,
+   "palabras": [
+    "fuera",
+    "camino",
+    "alto",
+    "lejos",
+    "valle"
+   ],
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "De camino o hacia Alto do Castro (a unos 800 m): solo para encargos.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "agra_de_abajo",
+   "tipo": "sitio",
+   "codigo": 0,
+   "nombre": "El agra de abajo",
+   "lugar": "campos",
+   "minutos": 5,
+   "hectareas": 2,
+   "calidad": 1.1,
+   "tipos": [
+    "campo"
+   ],
+   "palabras": [
+    "agra",
+    "abajo"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Tierra honda al pie del castro: cerca y buena (reconstrucción del terreno, sin MDT).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "ladera_del_sol",
+   "tipo": "sitio",
+   "codigo": 1,
+   "nombre": "La ladera del sol",
+   "lugar": "campos",
+   "minutos": 10,
+   "hectareas": 2,
+   "calidad": 1.0,
+   "tipos": [
+    "campo"
+   ],
+   "palabras": [
+    "ladera",
+    "sol"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Ladera al mediodía: algo más lejos, tierra corriente.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "veiga_del_rio",
+   "tipo": "sitio",
+   "codigo": 2,
+   "nombre": "La vega del río",
+   "lugar": "campos",
+   "minutos": 18,
+   "hectareas": 3,
+   "calidad": 1.2,
+   "tipos": [
+    "campo",
+    "pasto"
+   ],
+   "palabras": [
+    "vega",
+    "veiga"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "La tierra más rica, junto al Gallo: lejos y se encharca.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "monte_del_castro",
+   "tipo": "sitio",
+   "codigo": 3,
+   "nombre": "El monte del castro",
+   "lugar": "pasto_monte",
+   "minutos": 8,
+   "hectareas": 25,
+   "calidad": 0.8,
+   "tipos": [
+    "pasto",
+    "lena",
+    "recoleccion"
+   ],
+   "palabras": [
+    "monte",
+    "toxal"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Toxos y xestas alrededor del castro: a mano, pero ya muy pisado.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "brana_alta",
+   "tipo": "sitio",
+   "codigo": 4,
+   "nombre": "La braña alta",
+   "lugar": "pasto_monte",
+   "minutos": 35,
+   "hectareas": 80,
+   "calidad": 1.2,
+   "tipos": [
+    "pasto",
+    "caza",
+    "recoleccion"
+   ],
+   "palabras": [
+    "brana",
+    "alta"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Pasto húmedo de altura: lejos, bueno para el ganado y con ciervo.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "collado",
+   "tipo": "sitio",
+   "codigo": 5,
+   "nombre": "El collado",
+   "lugar": "pasto_monte",
+   "minutos": 25,
+   "hectareas": 150,
+   "calidad": 1.0,
+   "tipos": [
+    "caza",
+    "pasto"
+   ],
+   "palabras": [
+    "collado",
+    "paso"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Paso del monte hacia el valle vecino: buena caza, en el camino de los de Alto do Castro.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "robledal_vaguada",
+   "tipo": "sitio",
+   "codigo": 6,
+   "nombre": "El robledal de la vaguada",
+   "lugar": "bosque",
+   "minutos": 10,
+   "hectareas": 15,
+   "calidad": 0.9,
+   "tipos": [
+    "lena",
+    "recoleccion",
+    "caza"
+   ],
+   "palabras": [
+    "vaguada",
+    "carballeira"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Mancha de robles cerca del castro: leña a mano, pero poca.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "robledal_valle",
+   "tipo": "sitio",
+   "codigo": 7,
+   "nombre": "El robledal del valle",
+   "lugar": "bosque",
+   "minutos": 28,
+   "hectareas": 60,
+   "calidad": 1.2,
+   "tipos": [
+    "lena",
+    "caza",
+    "recoleccion"
+   ],
+   "palabras": [
+    "robledal",
+    "valle"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "El bosque grande del valle: más lejos, mucha leña y caza.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "aliseda_del_rio",
+   "tipo": "sitio",
+   "codigo": 8,
+   "nombre": "La aliseda del río",
+   "lugar": "bosque",
+   "minutos": 18,
+   "hectareas": 20,
+   "calidad": 1.0,
+   "tipos": [
+    "lena",
+    "recoleccion"
+   ],
+   "palabras": [
+    "aliseda",
+    "ribera"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Alisos, sauces y avellanos de la ribera: frutos y leña blanda.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "pozo_grande",
+   "tipo": "sitio",
+   "codigo": 9,
+   "nombre": "El pozo grande",
+   "lugar": "rio_fuente",
+   "minutos": 15,
+   "hectareas": 0.8,
+   "calidad": 1.0,
+   "tipos": [
+    "pesca"
+   ],
+   "palabras": [
+    "pozo"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Pozo hondo del Gallo con truchas y anguilas.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vado",
+   "tipo": "sitio",
+   "codigo": 10,
+   "nombre": "El vado",
+   "lugar": "rio_fuente",
+   "minutos": 20,
+   "hectareas": 0.6,
+   "calidad": 1.2,
+   "tipos": [
+    "pesca"
+   ],
+   "palabras": [
+    "vado"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Tramo de corriente y piedras: el mejor para nasas y para esperar la subida.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "regato",
+   "tipo": "sitio",
+   "codigo": 11,
+   "nombre": "El regato",
+   "lugar": "rio_fuente",
+   "minutos": 5,
+   "hectareas": 0.2,
+   "calidad": 0.6,
+   "tipos": [
+    "pesca"
+   ],
+   "palabras": [
+    "regato",
+    "arroyo"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Arroyo junto al castro: a mano, pero da poco.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "xabre_del_cerro",
+   "tipo": "sitio",
+   "codigo": 12,
+   "nombre": "El xabre del cerro",
+   "lugar": "barrero",
+   "minutos": 5,
+   "hectareas": 1,
+   "calidad": 1.0,
+   "tipos": [
+    "piedra_barro"
+   ],
+   "palabras": [
+    "xabre",
+    "cerro"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Granito descompuesto y barro del propio cerro (construccion.md §7).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "pena_suelta",
+   "tipo": "sitio",
+   "codigo": 13,
+   "nombre": "La peña suelta",
+   "lugar": "barrero",
+   "minutos": 15,
+   "hectareas": 2,
+   "calidad": 1.2,
+   "tipos": [
+    "piedra_barro"
+   ],
+   "palabras": [
+    "pena",
+    "peña",
+    "lajas"
+   ],
+   "documento": "docs/historia/castros/castrolandin.md",
+   "nota": "Bolos y lajas de granito sueltos al pie del monte: buena piedra, más lejos.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "explorar",
+   "tipo": "encargo",
+   "codigo": 0,
+   "nombre": "Explorar",
+   "palabras": [
+    "explorar",
+    "mirar",
+    "ver"
+   ],
+   "actividad": "explorar",
+   "lugares": [
+    "pasto_monte",
+    "bosque",
+    "rio_fuente",
+    "fuera"
+   ],
+   "edad_min": 14,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6: ir y volver contando lo que ha visto. La niebla real espera al terreno: de momento, una línea.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "cazar",
+   "tipo": "encargo",
+   "codigo": 1,
+   "nombre": "Cazar",
+   "palabras": [
+    "cazar",
+    "caza"
+   ],
+   "actividad": "cazar_pescar",
+   "lugares": [
+    "bosque",
+    "pasto_monte"
+   ],
+   "edad_min": 14,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6.",
+   "tipo_zona": "caza",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "pescar",
+   "tipo": "encargo",
+   "codigo": 2,
+   "nombre": "Pescar",
+   "palabras": [
+    "pescar",
+    "pesca"
+   ],
+   "actividad": "cazar_pescar",
+   "lugares": [
+    "rio_fuente"
+   ],
+   "edad_min": 10,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6.",
+   "tipo_zona": "pesca",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "recoger",
+   "tipo": "encargo",
+   "codigo": 3,
+   "nombre": "Recoger",
+   "palabras": [
+    "recoger",
+    "recolectar",
+    "frutos"
+   ],
+   "actividad": "recolectar",
+   "lugares": [
+    "bosque",
+    "pasto_monte"
+   ],
+   "edad_min": 8,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6.",
+   "tipo_zona": "recoleccion",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "piedra",
+   "tipo": "encargo",
+   "codigo": 4,
+   "nombre": "Buscar piedra o barro",
+   "palabras": [
+    "piedra",
+    "barro"
+   ],
+   "actividad": "acarrear",
+   "lugares": [
+    "barrero"
+   ],
+   "edad_min": 12,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6.",
+   "tipo_zona": "piedra_barro",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vigilar",
+   "tipo": "encargo",
+   "codigo": 5,
+   "nombre": "Vigilar",
+   "palabras": [
+    "vigilar",
+    "guardar",
+    "otear"
+   ],
+   "actividad": "explorar",
+   "lugares": [
+    "pasto_monte",
+    "fuera"
+   ],
+   "edad_min": 14,
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "§7.6: otear el valle y el camino. Las amenazas llegan con la defensa (M5).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_00",
+   "tipo": "vista",
+   "lugar": "pasto_monte",
+   "texto": "Rastros de ciervo en la braña alta; las xestas están altas.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_01",
+   "tipo": "vista",
+   "lugar": "pasto_monte",
+   "texto": "Desde el collado se ve el humo de Alto do Castro.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_02",
+   "tipo": "vista",
+   "lugar": "pasto_monte",
+   "texto": "El pasto de arriba aún está verde; abajo, pisado.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_03",
+   "tipo": "vista",
+   "lugar": "pasto_monte",
+   "texto": "Un rebaño ajeno cerca del collado; se fue solo.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "encargo": "vigilar",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_04",
+   "tipo": "vista",
+   "lugar": "bosque",
+   "texto": "Huellas de jabalí hozando bajo los robles.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_05",
+   "tipo": "vista",
+   "lugar": "bosque",
+   "texto": "En la vaguada hay avellanos cargados.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_06",
+   "tipo": "vista",
+   "lugar": "bosque",
+   "texto": "Un roble grande caído junto al camino: leña para rato.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_07",
+   "tipo": "vista",
+   "lugar": "rio_fuente",
+   "texto": "El Gallo baja crecido; el vado no se pasa.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_08",
+   "tipo": "vista",
+   "lugar": "rio_fuente",
+   "texto": "Truchas en el pozo grande, bajo los alisos.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_09",
+   "tipo": "vista",
+   "lugar": "rio_fuente",
+   "texto": "Buenas piedras para una nasa en el vado.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_10",
+   "tipo": "vista",
+   "lugar": "fuera",
+   "texto": "Gente de Alto do Castro en el camino, con ganado.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_11",
+   "tipo": "vista",
+   "lugar": "fuera",
+   "texto": "Nada fuera de lo de siempre en el camino.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_12",
+   "tipo": "vista",
+   "lugar": "fuera",
+   "texto": "Nadie a la vista en todo el día.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "encargo": "vigilar",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_13",
+   "tipo": "vista",
+   "lugar": "fuera",
+   "texto": "Un sendero nuevo baja hacia el valle de al lado.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "encargo": "explorar",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_14",
+   "tipo": "vista",
+   "lugar": "barrero",
+   "texto": "Buena peña suelta al pie del cerro.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "vista_15",
+   "tipo": "vista",
+   "lugar": "barrero",
+   "texto": "El barro de la vaguada está en su punto.",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "movibles",
+   "tipo": "movibles",
+   "actividades": [
+    "descansar",
+    "hilar_tejer",
+    "moler",
+    "recolectar",
+    "cazar_pescar",
+    "acarrear"
+   ],
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "De qué se puede sacar a alguien para mandarlo a una zona comunal (mando directo, provisional): el descanso y lo que puede esperar. La labor del campo, la obra, el ganado y los cuidados no se tocan: si solo queda gente en eso, la zona dice por qué no va nadie («En la siega no sobra nadie»).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "max_zonas",
+   "tipo": "parametro",
+   "valor": 24,
+   "unidad": "zonas",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Zonas abiertas como mucho por castro.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "dias_max_encargo",
+   "tipo": "parametro",
+   "valor": 10,
+   "unidad": "dias",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Días que puede durar un encargo.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "edad_min_encargo",
+   "tipo": "parametro",
+   "valor": 14,
+   "unidad": "anios",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Nadie más joven sale de encargo (salvo pescar o recoger, con su edad).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "edad_max_encargo",
+   "tipo": "parametro",
+   "valor": 65,
+   "unidad": "anios",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Más mayor, «ya no estoy para eso».",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "si_mucha_confianza",
+   "tipo": "parametro",
+   "valor": 0.95,
+   "unidad": "proporcion",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Probabilidad del sí con mucha confianza de su casa (asamblea).",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "si_bastante_confianza",
+   "tipo": "parametro",
+   "valor": 0.85,
+   "unidad": "proporcion",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Con bastante confianza.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "si_poca_confianza",
+   "tipo": "parametro",
+   "valor": 0.7,
+   "unidad": "proporcion",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Con poca.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "si_sin_confianza",
+   "tipo": "parametro",
+   "valor": 0.5,
+   "unidad": "proporcion",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Con ninguna, o sin asamblea.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "dias_encargo_casa_estacion",
+   "tipo": "parametro",
+   "valor": 12,
+   "unidad": "dias",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Días de encargo que una casa da en una estación antes de decir «ya hemos dado bastante».",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "dias_despues_max",
+   "tipo": "parametro",
+   "valor": 20,
+   "unidad": "dias",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Lo más que se aplaza un «sí, pero después»; más, es «no».",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "minutos_lejos",
+   "tipo": "parametro",
+   "valor": 30,
+   "unidad": "minutos",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Más de 30 minutos a pie es lejos (§7.5): la zona lo dice.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "minutos_campo_lejos",
+   "tipo": "parametro",
+   "valor": 15,
+   "unidad": "minutos",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Un campo a más de 15 minutos: la casa puede decir que queda lejos.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "no_campo_lejos",
+   "tipo": "parametro",
+   "valor": 0.5,
+   "unidad": "proporcion",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Probabilidad de que una casa rechace un campo lejano.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "meses_siega_desde",
+   "tipo": "parametro",
+   "valor": 7,
+   "unidad": "mes",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "La siega: del mes 7 (julio)…",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "meses_siega_hasta",
+   "tipo": "parametro",
+   "valor": 8,
+   "unidad": "mes",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "…al 8 (agosto): «sí, pero después de la siega».",
+   "certeza": "equilibrio"
+  }
+ ]
+}

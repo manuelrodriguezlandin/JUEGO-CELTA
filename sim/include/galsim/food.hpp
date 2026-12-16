@@ -70,6 +70,7 @@ class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
 class SkillsSystem;
+class ZonesSystem;
 
 namespace food_code {
 // Crops of the food (fixed codes; data/clima.json has one response per crop).
@@ -312,9 +313,10 @@ struct FoodLedger {
     std::int64_t person_days = 0;
     std::int64_t hunger_deaths = 0;
     std::int64_t arrived = 0;         // brought by people who came to live here
+    std::int64_t wild = 0;            // hunted, fished and gathered (zones, ADR 0055)
     std::int64_t stores() const noexcept {
-        return initial + arrived + harvested + milk + meat + acorns_gathered + seed_to_food - eaten - lost_storage - feasts -
-               seed_from_food - departed;
+        return initial + arrived + harvested + milk + meat + acorns_gathered + seed_to_food + wild - eaten - lost_storage -
+               feasts - seed_from_food - departed;
     }
     friend bool operator==(const FoodLedger&, const FoodLedger&) = default;
 };
@@ -394,6 +396,11 @@ public:
     // of the morning's rest in the reaping under rain. With everyone at both
     // meals, the food is exactly as without needs (N7).
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // The zones (owned by the same world, may be null; ADR 0055): the kcal a
+    // member brought yesterday from the hunting, fishing and gathering go to
+    // the house's food (ledger "wild"), and whoever is away on an errand eats
+    // what they carried (both meals, from the house).
+    void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
     // Share in % of their need a person ate on the last day processed (derived,
     // not saved): their meals x the house's ration. 100 for someone the food
     // did not process.
@@ -465,6 +472,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
     std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1

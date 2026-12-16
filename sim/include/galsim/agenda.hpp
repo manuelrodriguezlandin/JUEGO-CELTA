@@ -73,6 +73,17 @@ class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
 class SkillsSystem;
+class ZonesSystem;
+
+// What the agenda counted for a zone in a day slot (ADR 0055; derived, not
+// saved): people asked, people sent and, if fewer, why (zone_code::kWhy...)
+// and the protected activity behind kWhyBusy.
+struct ZoneSlotDay {
+    std::uint8_t asked = 0;
+    std::uint8_t got = 0;
+    std::uint8_t why = 0;
+    std::uint8_t busy = 0xFF;
+};
 
 // What the construction tells the agenda about a person for a day
 // (ConstructionSystem::plan_view, ADR 0043): flags build_code::kView..., the
@@ -347,6 +358,19 @@ public:
     // the free choice x descanso_peso_cansada; below umbral_agotada, only the
     // fixed tasks and rest. The agenda reads the level left by last night.
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // The zones (owned by the same world, may be null; ADR 0055): people on an
+    // errand are planned first at its place all day (their house has one pair
+    // of arms less); after the free choice, each open common zone in its
+    // season takes the people it asks from the free slots of rest and chores
+    // that can wait (houses with fewer turns first, then a draw from its own
+    // stream), and a field zone takes one of its house. The agenda reads the
+    // zones as they were at the start of the day and still writes nothing.
+    void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // Derived from the day's planning like moved_from (not saved): the zone a
+    // day slot (0 morning, 1 afternoon) was sent to (0 if none), and what the
+    // agenda counted for a zone in a slot (nullptr if no such zone today).
+    std::uint32_t zone_tag(PersonId id, std::size_t slot) const noexcept;
+    const ZoneSlotDay* zone_day(std::uint32_t zone, std::size_t slot) const noexcept;
     bool has_state() const noexcept override { return enabled_; }
 
     // Plans today for every living person with a home (replaces the plan).
@@ -391,6 +415,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
@@ -402,6 +427,8 @@ private:
     std::vector<std::array<std::uint8_t, agenda_code::kSlots>> rain_moved_;  // derived, not saved
     std::vector<PersonId> carer_;            // derived, not saved; index = PersonId - 1
     std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
+    std::vector<std::array<std::uint32_t, 2>> zone_tag_;   // derived, not saved (ADR 0055)
+    std::vector<std::array<ZoneSlotDay, 2>> zone_day_;     // derived, not saved; index = zone id - 1
     std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
 

@@ -46,6 +46,10 @@ Rules (see data/README.md):
     going up, the four species with their amounts; "clima": every named parameter
     (CLIMATE_PARAMETERS), the eight weather events with codes, letters and dates,
     and one response per crop with the multipliers A-G and T in 0..1;
+    "zonas" (ADR 0055): seven kinds and six errands with dense codes, known
+    places and activities, one kind per (activity, place), sites on a place of
+    their kinds, a "lugar_zona" for every place of a kind, every named
+    parameter once (ZONES_PARAMETERS);
     "necesidades" (ADR 0047): every named parameter once (NEEDS_PARAMETERS),
     the word thresholds going down, one "dureza" in 0..1.5 for every activity
     of actividades.json (0 for "descansar"), the six places to sleep
@@ -1872,6 +1876,198 @@ def check_needs(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: dias_contagio y calentura_dias_max no pueden pasar de catarro_dias_min")
 
 
+ZONES_PARAMETERS = {
+    # id: (unidad, mínimo, máximo, tipo) — twin of kParameters in sim/src/zones.cpp
+    "max_zonas": ("zonas", 1, 64, "int"),
+    "dias_max_encargo": ("dias", 1, 30, "int"),
+    "edad_min_encargo": ("anios", 6, 30, "int"),
+    "edad_max_encargo": ("anios", 30, 100, "int"),
+    "si_mucha_confianza": ("proporcion", 0, 1, "num"),
+    "si_bastante_confianza": ("proporcion", 0, 1, "num"),
+    "si_poca_confianza": ("proporcion", 0, 1, "num"),
+    "si_sin_confianza": ("proporcion", 0, 1, "num"),
+    "dias_encargo_casa_estacion": ("dias", 1, 92, "int"),
+    "dias_despues_max": ("dias", 0, 90, "int"),
+    "minutos_lejos": ("minutos", 1, 240, "int"),
+    "minutos_campo_lejos": ("minutos", 1, 240, "int"),
+    "no_campo_lejos": ("proporcion", 0, 1, "num"),
+    "meses_siega_desde": ("mes", 1, 12, "int"),
+    "meses_siega_hasta": ("mes", 1, 12, "int"),
+}
+
+
+def check_zones(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::zones_from_json (sim/src/zones.cpp), file zonas.json (ADR 0055)."""
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    places = [r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "lugar"]
+    activities = [r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"]
+    kinds: list = []
+    kind_places: dict = {}
+    kind_of: dict = {}
+    sites = 0
+    zone_places: set = set()
+    errands: list = []
+    errand_recs: list = []
+    seen: dict = {}
+    movable = False
+
+    def months_ok(value) -> bool:
+        return isinstance(value, list) and value and all(is_int(m) and 1 <= m <= 12 for m in value)
+
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "tipo_zona":
+            if rec.get("codigo") != len(kinds):
+                errors.append(f"{where}: 'codigo' debe seguir el orden del archivo desde 0")
+            kinds.append(rec.get("id"))
+            check_text(where, rec, "nombre", errors)
+            lugares = rec.get("lugares")
+            acts = rec.get("actividades")
+            if not isinstance(lugares, list) or not lugares or any(p not in places for p in lugares):
+                errors.append(f"{where}: 'lugares' debe ser una lista de lugares de actividades.json")
+                lugares = []
+            if not isinstance(acts, list) or not acts or any(a not in activities for a in acts):
+                errors.append(f"{where}: 'actividades' debe ser una lista de actividades de actividades.json")
+                acts = []
+            kind_places[rec.get("id")] = set(lugares)
+            for a in acts:
+                for p in lugares:
+                    if (a, p) in kind_of:
+                        errors.append(f"{where}: dos tipos de zona para {a} en {p}")
+                    kind_of[(a, p)] = rec.get("id")
+            if rec.get("mando") not in ("directo", "casa"):
+                errors.append(f"{where}: 'mando' debe ser directo o casa")
+            if not months_ok(rec.get("meses")):
+                errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12")
+            franjas = rec.get("franjas")
+            if not isinstance(franjas, list) or not franjas or any(f not in ("manana", "tarde") for f in franjas):
+                errors.append(f"{where}: las franjas de una zona son manana y tarde")
+            gmax = rec.get("gente_max")
+            if not is_int(gmax) or not 0 <= gmax <= 20:
+                errors.append(f"{where}: 'gente_max' debe ser un entero 0-20")
+                gmax = 20
+            if not is_int(rec.get("gente")) or not 0 <= rec.get("gente") <= gmax:
+                errors.append(f"{where}: 'gente' debe ser un entero 0-gente_max")
+            if not is_int(rec.get("edad_min")) or not 0 <= rec.get("edad_min") <= 40:
+                errors.append(f"{where}: 'edad_min' debe ser un entero 0-40")
+            unit = rec.get("unidad")
+            if unit not in ("kcal", "cargas", "jornadas"):
+                errors.append(f"{where}: 'unidad' debe ser kcal, cargas o jornadas")
+            if unit in ("kcal", "cargas"):
+                rate = rec.get("por_hora")
+                if not (isinstance(rate, list) and len(rate) == 2 and all(is_number(v) for v in rate)
+                        and 0 <= rate[0] <= rate[1] <= 100000 and rate[1] > 0):
+                    errors.append(f"{where}: 'por_hora' debe ser [mínimo, máximo] con 0 <= mínimo <= máximo y máximo > 0")
+            factor = rec.get("factor_mes")
+            if factor is not None and not (isinstance(factor, list) and len(factor) == 12
+                                           and all(is_number(v) and 0 <= v <= 10 for v in factor)):
+                errors.append(f"{where}: 'factor_mes' debe tener 12 números 0-10")
+            model = rec.get("modelo")
+            if model is not None:
+                if model not in ("logistico", "rebrote") or unit == "jornadas":
+                    errors.append(f"{where}: 'modelo' debe ser logistico o rebrote, con kcal o cargas")
+                ok = (is_number(rec.get("reserva_ha")) and 0 < rec.get("reserva_ha") <= 10000000
+                      and is_number(rec.get("inicio")) and 0 < rec.get("inicio") <= 1
+                      and is_number(rec.get("crecimiento")) and 0 <= rec.get("crecimiento") <= 2
+                      and is_number(rec.get("cupo")) and 0 <= rec.get("cupo") <= 1
+                      and is_number(rec.get("umbral_resiente")) and 0 <= rec.get("umbral_resiente") <= 1)
+                if not ok:
+                    errors.append(f"{where}: reserva_ha > 0, inicio 0-1, crecimiento 0-2, cupo 0-1 y umbral_resiente 0-1")
+            if "meses_consumo_alto" in rec:
+                if not months_ok(rec.get("meses_consumo_alto")) or not all(
+                        is_number(rec.get(k)) and 0 <= rec.get(k) <= 100 for k in ("consumo_casa_alto", "consumo_casa_bajo")):
+                    errors.append(f"{where}: consumo de leña: meses_consumo_alto, consumo_casa_alto y consumo_casa_bajo")
+        elif kind == "sitio":
+            if rec.get("codigo") != sites:
+                errors.append(f"{where}: 'codigo' debe seguir el orden de los sitios desde 0")
+            sites += 1
+            check_text(where, rec, "nombre", errors)
+            if rec.get("lugar") not in places:
+                errors.append(f"{where}: lugar desconocido")
+            if not is_int(rec.get("minutos")) or not 0 <= rec.get("minutos") <= 240:
+                errors.append(f"{where}: 'minutos' debe ser un entero 0-240")
+            if not (is_number(rec.get("hectareas")) and 0 < rec.get("hectareas") <= 100000
+                    and is_number(rec.get("calidad")) and 0 < rec.get("calidad") <= 5):
+                errors.append(f"{where}: 'hectareas' > 0 y 'calidad' en (0, 5]")
+            tipos = rec.get("tipos")
+            if not isinstance(tipos, list) or not tipos:
+                errors.append(f"{where}: faltan 'tipos'")
+            else:
+                for t in tipos:
+                    if t not in kind_places:
+                        errors.append(f"{where}: tipo de zona desconocido '{t}' (los tipos van antes que los sitios)")
+                    elif rec.get("lugar") not in kind_places[t]:
+                        errors.append(f"{where}: el tipo {t} no se hace en ese lugar")
+        elif kind == "lugar_zona":
+            place = rec.get("lugar")
+            if place not in places or place in zone_places:
+                errors.append(f"{where}: lugar desconocido o repetido")
+            zone_places.add(place)
+            if not is_int(rec.get("minutos")) or not 0 <= rec.get("minutos") <= 240:
+                errors.append(f"{where}: 'minutos' debe ser un entero 0-240")
+            if not (is_number(rec.get("calidad")) and 0 < rec.get("calidad") <= 5
+                    and is_number(rec.get("hectareas")) and 0 <= rec.get("hectareas") <= 100000):
+                errors.append(f"{where}: 'calidad' en (0, 5] y 'hectareas' >= 0")
+            check_text(where, rec, "en", errors)
+        elif kind == "encargo":
+            if rec.get("codigo") != len(errands):
+                errors.append(f"{where}: 'codigo' debe seguir el orden de los encargos desde 0")
+            errands.append(rec.get("id"))
+            errand_recs.append((where, rec))
+            check_text(where, rec, "nombre", errors)
+            if rec.get("actividad") not in activities:
+                errors.append(f"{where}: actividad desconocida")
+            if "tipo_zona" in rec and rec.get("tipo_zona") not in kinds:
+                errors.append(f"{where}: tipo_zona desconocido")
+            lugares = rec.get("lugares")
+            if not isinstance(lugares, list) or not lugares or any(p not in places for p in lugares):
+                errors.append(f"{where}: 'lugares' debe ser una lista de lugares de actividades.json")
+            if not is_int(rec.get("edad_min")) or not 0 <= rec.get("edad_min") <= 40:
+                errors.append(f"{where}: 'edad_min' debe ser un entero 0-40")
+        elif kind == "vista":
+            if rec.get("lugar") not in places:
+                errors.append(f"{where}: lugar desconocido")
+            check_text(where, rec, "texto", errors)
+            if "encargo" in rec and rec.get("encargo") not in errands:
+                errors.append(f"{where}: encargo desconocido (los encargos van antes que las vistas)")
+        elif kind == "movibles":
+            movable = True
+            acts = rec.get("actividades")
+            if not isinstance(acts, list) or not acts or any(a not in activities for a in acts):
+                errors.append(f"{where}: 'actividades' debe ser una lista de actividades de actividades.json")
+            elif any(activities.index(a) >= 32 for a in acts):
+                errors.append(f"{where}: actividad movible con código >= 32")
+        elif kind == "parametro":
+            check_named_parameters(rel, where, rec, ZONES_PARAMETERS, seen, errors)
+        else:
+            errors.append(f"{where}: tipo desconocido")
+    for pid in ZONES_PARAMETERS:
+        if pid not in seen:
+            errors.append(f"{rel}: falta el parámetro {pid}")
+    if len(kinds) != 7:
+        errors.append(f"{rel}: deben ser 7 tipos de zona")
+    if len(errands) != 6:
+        errors.append(f"{rel}: deben ser 6 encargos")
+    if not movable:
+        errors.append(f"{rel}: falta el registro 'movibles'")
+    if seen.get("meses_siega_desde", 1) > seen.get("meses_siega_hasta", 12):
+        errors.append(f"{rel}: meses_siega_desde > meses_siega_hasta")
+    for kid, kplaces in kind_places.items():
+        for p in kplaces:
+            if p not in zone_places:
+                errors.append(f"{rel}: falta el lugar_zona de {p} (tipo {kid})")
+    for where, rec in errand_recs:
+        if "tipo_zona" not in rec:
+            continue
+        for p in rec.get("lugares") or []:
+            if kind_of.get((rec.get("actividad"), p)) != rec.get("tipo_zona"):
+                errors.append(f"{where}: el encargo no hace el trabajo de su tipo_zona en {p}")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -1880,6 +2076,7 @@ SCHEMA_CHECKS = {
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
     "construccion": check_construction, "necesidades": check_needs,
+    "zonas": check_zones,
 }
 
 

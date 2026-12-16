@@ -1,0 +1,48 @@
+# Zonas y encargos de El común (ADR 0055): un año con zonas de trabajo y encargos.
+# Lo usan las pruebas texto_zonas y texto_zonas_guardar de ctest y la demo.
+# Las líneas que empiezan por # no se leen.
+#
+# Día 0: la llegada. Los sitios del valle y lo que vale cada uno.
+zona
+# Las zonas comunales se mandan directamente; el campo se ofrece a una casa.
+zona lena bosque
+zona caza collado gente 2
+zona pesca vado
+zona recoleccion aliseda
+zona piedra xabre
+zona pasto monte
+zona campo agra 7
+zona campo ladera 18
+zona campo vega 39
+# Un encargo: explorar el camino de Alto do Castro tres días.
+gente
+dia
+zonas
+encargo 18 explorar fuera 3
+encargo 72 pescar rio 2
+encargo 91 explorar bosque 2
+semana
+zonas
+seguir
+# Víspera del verano: la siega está encima; un encargo ahora se aplaza o se rechaza.
+encargo 43 cazar bosque 4
+encargo 59 recoger monte 2
+zona gente 3 4
+dia
+seguir
+# Mitad del año: la prueba texto_zonas_guardar corta aquí, guarda, sale, carga y sigue.
+zonas
+encargo 39 recoger bosque 3
+encargo 66 vigilar monte 2
+zona quitar 4
+dia
+seguir
+# Víspera del invierno.
+zonas
+seguir
+# Víspera de la primavera siguiente: un día más y se cumple el año.
+dia
+zonas
+mis-ordenes
+huella
+fin

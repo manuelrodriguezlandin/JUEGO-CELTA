@@ -124,6 +124,22 @@ inline constexpr std::uint32_t kConversation = 30;
 // kHelpAsked: order 603 with topic 2 or 5 (§14, §31). subject = who asks,
 // object = whom, value = 1 yes / 0 no | reason << 8 (talk_code::kNo...).
 inline constexpr std::uint32_t kHelpAsked = 31;
+// 32-39: the modes of play (claude/modos-m1).
+// Zones and errands (ADR 0055; codes in zone_code). kZoneMarked: subject =
+// zone, object = settlement, value = kind | site << 8 | people << 16.
+inline constexpr std::uint32_t kZoneMarked = 40;
+// kZoneOffered: a field offered to a house. subject = zone, object = the
+// person asked, value = answer (0 yes, 2 no) | reason << 8.
+inline constexpr std::uint32_t kZoneOffered = 41;
+// kZoneChanged: subject = zone, value = change | detail << 8 (zone_code::kChange...).
+inline constexpr std::uint32_t kZoneChanged = 42;
+// kErrandAnswer: subject = person, object = errand | place << 8 | days << 16,
+// value = answer (0 yes, 1 later, 2 no) | reason << 8 | delay days << 16.
+inline constexpr std::uint32_t kErrandAnswer = 43;
+// kErrandBack: subject = person, object = errand | place << 8 | seen line << 16
+// (0xFFFF none), value = amount x 4 + how (zone_code::kBack...); amount in kcal,
+// or hundredths of a load.
+inline constexpr std::uint32_t kErrandBack = 44;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
