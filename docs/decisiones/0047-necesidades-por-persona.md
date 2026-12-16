@@ -57,4 +57,5 @@ Medido en la fundación (28 + 46 personas, 59 KB): `World::save` 0,19 ms, `World
 ## Consecuencias
 
 - La gente que no llevas casi nunca se cansa de verdad (N9 0,9991): las cifras de la comida y de la obra apenas se mueven, como pide el contrato. Se nota en la siega (53 de media en julio y agosto), con la norma 104 y en los abrigos de invierno.
+- La etapa A2a (tiempo del día, mojarse, catarro y mal de pecho) sube el bloque a la versión 2 y cambia la huella de oro: ver **0049**.
 - B1 (modo persona en `galsim_texto`, órdenes 600–603, V1–V10) no está hecho; ver ESTADO.md.

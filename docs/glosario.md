@@ -42,6 +42,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Ciclo de vida (del ganado):** los datos biológicos de cada especie: gestación, edad del primer parto, partos al año, crías por parto, hasta qué edad cría, edad máxima y mortalidad. Están en `data/ganado_ciclo.json`.
 - **Porción vertical (*vertical slice*):** un trozo pequeño del juego terminado de punta a punta, con gráficos, sonido y mecánicas finales (aquí, Castrolandín y su entorno con el grupo fundador durante un año), para comprobar que todo encaja antes de crecer.
 - **Fotogrametría:** técnica que convierte cientos de fotos de un objeto real (una piedra, un muro) en un modelo 3D con su textura; así se "escanea" la piedra de un castro.
+- **Función pura:** cálculo que da siempre el mismo resultado con los mismos datos y no guarda nada; el tiempo de cada día (lluvia, helada, calor) se calcula así y no hace falta guardarlo en la partida (ADR 0049).
 - **MetaHuman:** herramienta de Epic Games para crear personas digitales muy realistas (cara, cuerpo, pelo y animación) dentro de Unreal.
 - **PCG (generación procedural de Unreal):** herramienta de Unreal que reparte plantas, piedras y objetos por el terreno siguiendo reglas (pendiente, altura, distancia al río), en vez de colocarlos uno a uno.
 - **Quixel Megascans / Poly Haven:** bibliotecas de rocas, suelos, plantas y objetos escaneados de la realidad con fotografía. Megascans se distribuye en Fab, la tienda de Epic; Poly Haven es CC0, libre del todo.

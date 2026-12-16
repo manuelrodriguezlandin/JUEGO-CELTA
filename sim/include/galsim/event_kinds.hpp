@@ -107,6 +107,13 @@ inline constexpr std::uint32_t kWorkHandedOver = 25;
 // not (needs, ADR 0047; for the chronicle). subject = person, object = 0,
 // value = rest level at the end of the day (whole points).
 inline constexpr std::uint32_t kExhaustion = 26;
+// kCatarro: a person caught a catarro (needs, ADR 0049; §27). subject = person,
+// object = who passed it on (contagion) or 0, value = cause
+// (needs_code::kCauseSeason...) + 4 if it comes with fever.
+inline constexpr std::uint32_t kCatarro = 27;
+// kChestIllness: a fever turned into mal de pecho (§28.1). subject = person,
+// object = 0, value = days it will last in bed.
+inline constexpr std::uint32_t kChestIllness = 28;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

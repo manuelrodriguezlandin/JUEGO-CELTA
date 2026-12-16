@@ -16,6 +16,7 @@
 #include "galsim/kinship.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
+#include "galsim/weather.hpp"
 
 namespace galsim {
 
@@ -596,6 +597,7 @@ constexpr std::uint64_t kAgendaStreamTag = 0x41474E44ULL << 32;  // "AGND"
 constexpr std::uint64_t kPurposeDemand = 1;                       // fixed tasks of a settlement
 constexpr std::uint64_t kPurposePerson = 2;                       // free choices of a person
 constexpr std::uint64_t kPurposeBuildNorm = 3;                    // the norm 100 moves a slot (ADR 0043)
+constexpr std::uint64_t kPurposeRain = 4;                         // a slot postponed by the rain (ADR 0049)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -943,7 +945,12 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
 }
 
 AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
-    : data_(std::move(data)), demography_(demography) {}
+    : data_(std::move(data)), demography_(demography) {
+    const Activity* herd = data_.find_activity("pastorear");
+    if (herd != nullptr) herd_activity_ = static_cast<std::uint8_t>(herd - data_.activities.data());
+    const Activity* care = data_.find_activity("cuidar");
+    if (care != nullptr) care_activity_ = static_cast<std::uint8_t>(care - data_.activities.data());
+}
 
 void AgendaSystem::set_enabled(bool enabled) {
     enabled_ = enabled;
@@ -969,6 +976,9 @@ void AgendaSystem::plan_today(const World& world) {
     host_.assign(all.size(), kNobody);
     near_home_.assign(all.size(), 0);
     moved_.assign(all.size(), {kNone, kNone, kNone});
+    rain_moved_.assign(all.size(), {kNone, kNone, kNone});
+    carer_.assign(all.size(), kNobody);
+    free_.assign(all.size(), 0);
     planned_day_ = today;
 
     // ---- who is who today
@@ -1326,6 +1336,13 @@ void AgendaSystem::plan_today(const World& world) {
         return done;
     };
 
+    // ---- the ill in bed or with fever rest at home all day, without fixed
+    // tasks (yesterday's state of the needs; §27.1, §28.1; ADR 0049).
+    const auto with_needs = [&](PersonId id) { return needs_ != nullptr && needs_->enabled_for(all[id - 1].home); };
+    for (const PersonId id : people.living()) {
+        if (facts[id].planned && with_needs(id) && needs_->bedridden(id)) assign(id, 0b111, kRest, kHome);
+    }
+
     const Feast* feast = nullptr;
     for (const Feast& f : data_.feasts) {
         if (f.month == month && f.day == mday) feast = &f;
@@ -1459,6 +1476,7 @@ void AgendaSystem::plan_today(const World& world) {
         for (std::size_t s = 0; s < kSlots; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             if (slot.activity != kNone) continue;
+            free_[id - 1] = static_cast<std::uint8_t>(free_[id - 1] | (1U << s));
             if (exhausted && s != kEvening) {
                 slot.activity = kRest;
                 slot.place = kHome;
@@ -1538,12 +1556,163 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    // ---- the weather and the ill (ADR 0049; contract §25, §28.3)
+    if (needs_ != nullptr) {
+        const NeedsData& nd = needs_->data();
+        const DayWeather& weather = needs_->weather_today(world);
+        // Rain (§25.1): under a roof, the croa goes home; what can wait is redone
+        // among the tasks of the house with its own stream; the rest goes on
+        // (the needs count the soaking, the drying and the way back).
+        if (weather.rains() && !needs_->test().no_rain_rule) {
+            std::vector<std::pair<std::uint8_t, std::uint8_t>>& home_choices = choices;
+            std::vector<Fixed>& weights = candidate_weights;
+            for (const PersonId id : people.living()) {
+                const Facts& f = facts[id];
+                if (!f.planned || f.age < params.work_age || !with_needs(id)) continue;
+                std::optional<Rng> rain_rng;
+                for (std::size_t s = 0; s < kSlots; ++s) {
+                    const std::uint8_t rain = weather.rain[s];
+                    SlotPlan& slot = plans_[id - 1][s];
+                    if (rain == weather_code::kDry || slot.activity == kNone || slot.place == kHome) continue;
+                    const std::uint8_t behaviour = nd.rain_behaviour(slot.activity, rain);
+                    if (behaviour == needs_code::kCovered) {
+                        if (data_.places[slot.place].near_home) slot.place = kHome;
+                        continue;
+                    }
+                    if (behaviour != needs_code::kPostpone) continue;
+                    home_choices.clear();
+                    weights.clear();
+                    for (std::size_t a = 0; a < data_.activities.size(); ++a) {
+                        const Activity& activity = data_.activities[a];
+                        if (activity.evening_weight <= Fixed::zero() || nd.rain[a] != needs_code::kCovered) continue;
+                        const Fixed person_score = score(id, activity);
+                        if (person_score <= Fixed::zero()) continue;
+                        for (const ActivityVariant& v : activity.variants) {
+                            if (v.place != kHome || (a != kRest && !workable(id, activity, v))) continue;
+                            if (a == kRest && !v.active_in(month)) continue;
+                            home_choices.emplace_back(static_cast<std::uint8_t>(a), kHome);
+                            weights.push_back(activity.evening_weight * person_score * mastery(id, s, a, kHome));
+                            break;
+                        }
+                    }
+                    if (!rain_rng) rain_rng.emplace(world.stream(stream_key(kPurposeRain, id, static_cast<std::uint64_t>(today))));
+                    const std::size_t i = pick_weighted(weights, *rain_rng);
+                    rain_moved_[id - 1][s] = slot.activity;
+                    slot.activity = i < home_choices.size() ? home_choices[i].first : kRest;
+                    slot.place = kHome;
+                    slot.secondary = kRest;
+                }
+            }
+            // The relay of the cattle (§25.2): whoever ends the morning soaked
+            // herding does not go back in the afternoon if someone of the house
+            // is free for the turn (the one who herds best).
+            const std::int32_t morning = slot_minutes(kMorning, month);
+            const std::uint8_t rain = weather.rain[kMorning];
+            for (const PersonId id : people.living()) {
+                if (herd_activity_ == kNone || rain == weather_code::kDry || !facts[id].planned || !with_needs(id)) continue;
+                SlotPlan& am = plans_[id - 1][kMorning];
+                SlotPlan& pm = plans_[id - 1][kAfternoon];
+                if (am.activity != herd_activity_ || pm.activity != herd_activity_ || am.place == kHome ||
+                    pm.place == kHome || nd.soak_minutes(rain, false) > morning) {
+                    continue;
+                }
+                const Activity& herd = data_.activities[herd_activity_];
+                PersonId best = kNobody;
+                Fixed best_score;
+                for (const PersonId m : families[facts[id].family].members) {
+                    const Facts& f = facts[m];
+                    if (m == id || !f.planned || f.age < params.work_age || f.age < herd.min_age || f.near_home_only ||
+                        (f.no_strength && herd.effort == Effort::Strength) || !has_slot(free_[m - 1], kAfternoon) ||
+                        rain_moved_[m - 1][kAfternoon] != kNone || needs_->bedridden(m)) {
+                        continue;
+                    }
+                    const Fixed sc = score(m, herd);
+                    if (sc > best_score) {
+                        best = m;
+                        best_score = sc;
+                    }
+                }
+                if (best == kNobody) continue;
+                SlotPlan& theirs = plans_[best - 1][kAfternoon];
+                rain_moved_[best - 1][kAfternoon] = theirs.activity;
+                rain_moved_[id - 1][kAfternoon] = herd_activity_;
+                std::swap(theirs, pm);
+                free_[best - 1] = static_cast<std::uint8_t>(free_[best - 1] & ~(1U << kAfternoon));
+            }
+        }
+        // Caring (§28.3): a house with someone with fever keeps someone in
+        // "cuidar" at home one slot of the day; with the mal de pecho, both.
+        for (const Family& family : families) {
+            if (care_activity_ == kNone || family.members.empty() || !with_needs(family.members.front())) continue;
+            std::int32_t need = 0;
+            for (const PersonId m : family.members) {
+                const NeedsSystem::PersonNeeds* n = needs_->person(m);
+                if (n != nullptr && n->health == needs_code::kChest) need = 2;
+                if (n != nullptr && n->health == needs_code::kFever) need = std::max(need, 1);
+            }
+            if (need == 0) continue;
+            std::uint8_t covered = 0;
+            for (const PersonId m : family.members) {
+                for (std::size_t s = 0; s < kEvening; ++s) {
+                    const SlotPlan& slot = plans_[m - 1][s];
+                    if (slot.activity == care_activity_ && slot.place == kHome && !needs_->bedridden(m)) {
+                        covered = static_cast<std::uint8_t>(covered | (1U << s));
+                    }
+                }
+            }
+            const auto count = [](std::uint8_t mask) { return (mask & 1U) + ((mask >> 1) & 1U); };
+            while (static_cast<std::int32_t>(count(covered)) < need) {
+                // Who: whoever already cares, the mother or the partner of the ill, the eldest woman, the eldest.
+                PersonId carer = kNobody;
+                std::tuple<int, std::int64_t, PersonId> best_rank{99, 0, 0};
+                for (const PersonId m : family.members) {
+                    const Facts& f = facts[m];
+                    const std::uint8_t open = static_cast<std::uint8_t>(free_[m - 1] & 0b011 & ~covered);
+                    if (!f.planned || f.age < params.minding_age || needs_->bedridden(m) || open == 0) continue;
+                    int rank = all[m - 1].sex == Sex::Female ? 3 : 4;
+                    for (const PersonId ill : family.members) {
+                        if (!needs_->bedridden(ill)) continue;
+                        if (all[ill - 1].mother == m) rank = std::min(rank, 1);
+                        if (demography_ != nullptr && demography_->partner_of(ill) == m) rank = std::min(rank, 2);
+                    }
+                    for (std::size_t s = 0; s < kEvening; ++s) {
+                        if (plans_[m - 1][s].activity == care_activity_) rank = 0;
+                    }
+                    const std::tuple<int, std::int64_t, PersonId> r{rank, -f.age, m};
+                    if (carer == kNobody || r < best_rank) {
+                        carer = m;
+                        best_rank = r;
+                    }
+                }
+                if (carer == kNobody) break;
+                const std::uint8_t open = static_cast<std::uint8_t>(free_[carer - 1] & 0b011 & ~covered);
+                const std::size_t s = (open & (1U << kAfternoon)) != 0 ? kAfternoon : kMorning;
+                SlotPlan& slot = plans_[carer - 1][s];
+                if (rain_moved_[carer - 1][s] == kNone) rain_moved_[carer - 1][s] = slot.activity;
+                slot.activity = care_activity_;
+                slot.place = kHome;
+                slot.secondary = kRest;
+                free_[carer - 1] = static_cast<std::uint8_t>(free_[carer - 1] & ~(1U << s));
+                covered = static_cast<std::uint8_t>(covered | (1U << s));
+            }
+            // Who cares in this house today (the needs read it for the risk).
+            PersonId carer = kNobody;
+            for (const PersonId m : family.members) {
+                for (std::size_t s = 0; s < kEvening && carer == kNobody; ++s) {
+                    const SlotPlan& slot = plans_[m - 1][s];
+                    if (slot.activity == care_activity_ && slot.place == kHome && !needs_->bedridden(m)) carer = m;
+                }
+            }
+            for (const PersonId m : family.members) carer_[m - 1] = m == carer ? kNobody : carer;
+        }
+    }
+
     // ---- small children rest where their mother is, if she is near home
     for (const PersonId id : people.living()) {
         const Facts& f = facts[id];
         if (!f.planned || f.age >= params.work_age) continue;
         const Person& p = all[id - 1];
-        const bool with_mother = same_home_alive(p.mother, p.home);
+        const bool with_mother = same_home_alive(p.mother, p.home) && !(with_needs(id) && needs_->bedridden(id));
         for (std::size_t s = 0; s < kSlots; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             slot.activity = kRest;
@@ -1575,6 +1744,14 @@ bool AgendaSystem::near_home_only(PersonId id) const noexcept {
 
 std::uint8_t AgendaSystem::moved_from(PersonId id, std::size_t slot) const noexcept {
     return id == kNobody || id > moved_.size() || slot >= kSlots ? kNone : moved_[id - 1][slot];
+}
+
+std::uint8_t AgendaSystem::rain_moved(PersonId id, std::size_t slot) const noexcept {
+    return id == kNobody || id > rain_moved_.size() || slot >= kSlots ? kNone : rain_moved_[id - 1][slot];
+}
+
+PersonId AgendaSystem::carer_of(PersonId id) const noexcept {
+    return id == kNobody || id > carer_.size() ? kNobody : carer_[id - 1];
 }
 
 std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {
@@ -1639,6 +1816,8 @@ bool AgendaSystem::load(Reader& in) {
     plans_ = std::move(plans);
     household_.clear();
     host_.clear();
+    rain_moved_.clear();
+    carer_.clear();
     return true;
 }
 

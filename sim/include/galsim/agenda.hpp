@@ -326,6 +326,13 @@ public:
     // the norm 100 moved it to "construir" (agenda_code::kNone if not moved).
     bool near_home_only(PersonId id) const noexcept;
     std::uint8_t moved_from(PersonId id, std::size_t slot) const noexcept;
+    // Derived like moved_from (ADR 0049; contract §25, §28.3): the activity a
+    // slot had before the rain moved it (postponed, the relay of the cattle) or
+    // before someone was put to care for the ill (agenda_code::kNone if not),
+    // and who of the house cares today for a person with fever or the mal de
+    // pecho (kNobody if nobody, or for the carer themself).
+    std::uint8_t rain_moved(PersonId id, std::size_t slot) const noexcept;
+    PersonId carer_of(PersonId id) const noexcept;
     // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
     std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
     const AgendaData& data() const noexcept { return data_; }
@@ -350,6 +357,11 @@ private:
     std::vector<std::uint8_t> near_home_;  // derived, not saved; index = PersonId - 1
     std::vector<std::array<std::uint8_t, agenda_code::kSlots>> moved_;  // derived, not saved
     std::vector<BuildPlanView> build_view_;  // scratch of plan_today
+    std::vector<std::array<std::uint8_t, agenda_code::kSlots>> rain_moved_;  // derived, not saved
+    std::vector<PersonId> carer_;            // derived, not saved; index = PersonId - 1
+    std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
+    std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
+    std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
 };
 
 }  // namespace galsim

@@ -120,6 +120,8 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.agenda->set_needs(setup.needs);
     setup.food->set_needs(setup.needs);
     setup.construction->set_needs(setup.needs);
+    setup.needs->set_skills(setup.skills);
+    setup.demography->set_needs(setup.needs);
     return setup;
 }
 

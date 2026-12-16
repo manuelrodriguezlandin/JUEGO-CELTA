@@ -152,7 +152,8 @@ private:
     std::string house_state_text(PersonId member) const;
     // The needs worth telling the organizer (P382): "muy cansada", "agotada",
     // "hambrienta", "mucho frío"; empty if none.
-    std::string needs_note(PersonId id) const;  // "la cubierta aguanta", "cabaña a medias (40 %)"...
+    std::string needs_note(PersonId id) const;
+    std::string weather_line() const;         // "Tiempo: llueve fuerte por la tarde; helada al amanecer." (§30)  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
 
     std::string name_of(PersonId id) const;

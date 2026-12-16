@@ -1,6 +1,7 @@
 #include "text_game.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cstdio>
 #include <filesystem>
@@ -636,6 +637,8 @@ void TextGame::report(std::ostream& out) {
     }
 
     show_food(out);
+    const std::string weather = weather_line();
+    if (!weather.empty()) out << weather << "\n";
     // The houses that sleep with much cold (P382), one line.
     if (needs_ != nullptr) {
         std::vector<PersonId> cold;
@@ -658,6 +661,8 @@ void TextGame::report(std::ostream& out) {
     // What happened since the last report.
     std::vector<std::string> lines;
     std::map<std::pair<SettlementId, SettlementId>, std::size_t> founders;  // (from, to) -> people
+    // New catarros, grouped by day and house (§30: a house with two ill or more, one line).
+    std::map<std::pair<std::int64_t, PersonId>, std::vector<const Event*>> colds;
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         const std::string when = format_date_es(date_from_days(world_.config().start_year, e.day)) + ": ";
         switch (e.kind) {
@@ -681,6 +686,8 @@ void TextGame::report(std::ostream& out) {
                     line += ", al dar a luz";
                 } else if (e.value == death_cause::kHunger) {
                     line += ", de hambre";
+                } else if (e.value == death_cause::kRespiratory) {
+                    line += ", del mal de pecho";
                 } else if (e.value == death_cause::kBackground && causes_) {
                     // How people would tell a child's death (P104): not a diagnosis.
                     const DeathCause* cause = causes_->told_cause(world_, p);
@@ -793,6 +800,16 @@ void TextGame::report(std::ostream& out) {
                 if (e.value == event_kind::work_close::kLeft) lines.push_back(when + "se deja " + work_label(e.subject) + ".");
                 if (e.value == event_kind::work_close::kFinished) lines.push_back(when + "queda arreglada la cubierta: " + work_label(e.subject) + ".");
                 break;
+            case event_kind::kCatarro: {
+                if (world_.people().all()[e.subject - 1].home != castro_) break;
+                const PersonId house = agenda_ != nullptr ? agenda_->household_of(e.subject) : kNobody;
+                colds[{e.day, house != kNobody ? house : e.subject}].push_back(&e);
+                break;
+            }
+            case event_kind::kChestIllness:
+                if (world_.people().all()[e.subject - 1].home != castro_) break;
+                lines.push_back(when + "a " + name_of(e.subject) + " se le complica la calentura: mal de pecho, grave.");
+                break;
             case event_kind::kExhaustion: {
                 const Person& p = world_.people().all()[e.subject - 1];
                 if (p.home != castro_) break;
@@ -835,6 +852,42 @@ void TextGame::report(std::ostream& out) {
                 break;
             default:
                 break;
+        }
+    }
+    for (const auto& [key, group] : colds) {
+        const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
+        const auto cause_of = [&](const Event* e) -> std::string {
+            const auto cause = static_cast<std::uint8_t>(e->value % 4);
+            if (cause == needs_code::kCauseContagion && e->object != kNobody) return "se lo ha pegado " + plain_name(e->object);
+            if (cause == needs_code::kCauseWet) return "se empapó";
+            const Season season = season_of(date_from_days(world_.config().start_year, e->day).day_of_year);
+            return season == Season::Winter ? "es invierno" : season == Season::Autumn ? "es otoño"
+                   : season == Season::Spring ? "es primavera" : "es verano";
+        };
+        const auto fever = [](const Event* e) { return e->value >= 4; };
+        if (group.size() == 1) {
+            const Event* e = group.front();
+            const auto cause = static_cast<std::uint8_t>(e->value % 4);
+            std::string line;
+            if (cause == needs_code::kCauseContagion && e->object != kNobody) {
+                line = name_of(e->subject) + " ha cogido el catarro de " + plain_name(e->object);
+            } else if (cause == needs_code::kCauseWet) {
+                line = name_of(e->subject) + " ha cogido un catarro: se empapó y ya tose";
+            } else {
+                const std::string season = cause_of(e).substr(3);  // "invierno"...
+                line = std::string("con ") + (season == "primavera" ? "la " : "el ") + season + ", " + name_of(e->subject) +
+                       " ha cogido un catarro";
+            }
+            if (fever(e)) line += "; tiene calentura y hoy no sale";
+            lines.push_back(when + line + ".");
+        } else {
+            std::string names;
+            for (std::size_t i = 0; i < group.size(); ++i) {
+                const Event* e = group[i];
+                names += (i == 0 ? "" : i + 1 == group.size() ? " y " : ", ") + name_of(e->subject) + " (" + cause_of(e) +
+                         (fever(e) ? ", con calentura" : "") + ")";
+            }
+            lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
         }
     }
     for (const auto& [route, count] : founders) {
@@ -1577,9 +1630,55 @@ std::string TextGame::needs_note(PersonId id) const {
     }
     if (n->cold > 10) words.emplace_back(female ? "aterida de frío por la noche" : "aterido de frío por la noche");
     else if (n->cold > 6) words.emplace_back("pasa mucho frío por la noche");
+    // Wet and ill (§30): only what is notable.
+    if (n->wet_excess_min > 0) {
+        words.emplace_back(std::string(female ? "empapada" : "empapado") + " más de " +
+                           std::to_string(p.wet_tolerance_min / 60) + " horas");
+    }
+    switch (n->health) {
+        case needs_code::kCough: words.emplace_back(n->health_days <= 2 ? "ya se le pasa el catarro" : "tose"); break;
+        case needs_code::kFever: words.emplace_back("con calentura: hoy no sale"); break;
+        case needs_code::kChest: words.emplace_back("mal de pecho: grave"); break;
+        case needs_code::kConvalescent: words.emplace_back("convaleciente del mal de pecho"); break;
+        default: break;
+    }
     std::string text;
     for (const std::string& w : words) text += (text.empty() ? "" : ", ") + w;
     return text;
+}
+
+std::string TextGame::weather_line() const {
+    if (needs_ == nullptr || !needs_->enabled_for(castro_)) return {};
+    const DayWeather& w = needs_->weather_today(world_);
+    static constexpr const char* kRain[] = {"", "orballo", "llueve", "llueve fuerte"};
+    static constexpr const char* kWhen[] = {"por la mañana", "por la tarde", "en la velada", "de noche"};
+    // "a", "a y b", "a, b y c".
+    const auto join = [](const std::vector<std::string>& items, const char* sep) {
+        std::string joined;
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            joined += (i == 0 ? "" : i + 1 == items.size() ? " y " : sep) + items[i];
+        }
+        return joined;
+    };
+    std::vector<std::string> parts;
+    // The periods with the same rain go together, in the order the day meets them:
+    // "llueve por la mañana y en la velada; orballo por la tarde".
+    std::array<bool, 4> told{};
+    for (std::size_t k = 0; k < weather_code::kPeriods; ++k) {
+        const std::uint8_t rain = w.rain[k];
+        if (rain == weather_code::kDry || told[rain]) continue;
+        told[rain] = true;
+        std::vector<std::string> when;
+        for (std::size_t j = k; j < weather_code::kPeriods; ++j) {
+            if (w.rain[j] == rain) when.emplace_back(kWhen[j]);
+        }
+        parts.push_back(std::string(kRain[rain]) + " " + join(when, ", "));
+    }
+    if (w.frost) parts.emplace_back("helada al amanecer");
+    if (w.heat) parts.emplace_back("aprieta el calor por la tarde");
+    std::string text = parts.empty() ? std::string("seco") : join(parts, "; ");
+    text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return "Tiempo de hoy: " + text + ".";
 }
 
 void TextGame::show_people(std::ostream& out) const {
