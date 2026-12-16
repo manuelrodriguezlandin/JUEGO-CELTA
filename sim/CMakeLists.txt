@@ -15,6 +15,7 @@ add_library(galsim_core STATIC
   src/food.cpp
   src/livestock.cpp
   src/names.cpp
+  src/needs.cpp
   src/wild_foods.cpp
   src/death_causes.cpp
   src/kinship.cpp
@@ -122,6 +123,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_food.cpp
     tests/test_skills.cpp
     tests/test_construction.cpp
+    tests/test_needs.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

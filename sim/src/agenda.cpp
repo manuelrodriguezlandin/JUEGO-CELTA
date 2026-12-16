@@ -14,6 +14,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
 
 namespace galsim {
@@ -1450,9 +1451,19 @@ void AgendaSystem::plan_today(const World& world) {
         Rng rng = world.stream(stream_key(kPurposePerson, id, static_cast<std::uint64_t>(today)));
         std::optional<Rng> norm_rng;
         std::vector<Fixed>& weights = candidate_weights;
+        // The rest of the morning (P380, ADR 0047): the very tired rest more in
+        // the free choice and the exhausted only do their fixed tasks.
+        const std::optional<Fixed> rest_level = needs_ != nullptr ? needs_->morning_level(id) : std::nullopt;
+        const bool very_tired = rest_level && *rest_level < needs_->data().params.level_very;
+        const bool exhausted = rest_level && *rest_level < needs_->data().params.level_exhausted;
         for (std::size_t s = 0; s < kSlots; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             if (slot.activity != kNone) continue;
+            if (exhausted && s != kEvening) {
+                slot.activity = kRest;
+                slot.place = kHome;
+                continue;
+            }
             weights.clear();
             choices.clear();
             for (std::size_t a = 0; a < data_.activities.size(); ++a) {
@@ -1478,6 +1489,7 @@ void AgendaSystem::plan_today(const World& world) {
                     if (a == kRest && !v.active_in(month)) continue;
                     choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
                     Fixed weight = v.weight * person_score * mastery(id, s, a, v.place);
+                    if (a == kRest && very_tired) weight = weight * needs_->data().params.rest_weight_tired;
                     if (v.condition >= variant_condition::kHouseWork) {
                         // Priority of the work (order 401): x1.5, x1, x0.5.
                         const BuildPlanView* bv = view(id);

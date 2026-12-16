@@ -491,6 +491,13 @@
       "cita": "Decisión del director sobre las obras comunes, punto 5 (docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md): se trabaja en temporada baja y se celebra un banquete al terminar.",
       "verificada": true,
       "nota": "Decisión de diseño; los meses concretos son equilibrio."
+    },
+    {
+      "id": "aemet_normales",
+      "cita": "AEMET, valores climatológicos normales: A Coruña (1387), Santiago Aeropuerto (1428), Lugo Aeropuerto (1505) y Ourense (1690A). https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos",
+      "url": "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos",
+      "verificada": true,
+      "nota": "Comprobados en la tabla de la estación solo los valores marcados «v» en docs/historia/paleoambiente.md (Santiago: media de enero 7,7 °C y de julio 18,6 °C); el resto de meses está interpolado."
     }
   ]
 }

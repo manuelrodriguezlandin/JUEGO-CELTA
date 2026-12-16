@@ -1,0 +1,615 @@
+{
+  "esquema": "necesidades",
+  "version": 1,
+  "descripcion": "Necesidades por persona, etapa 1 (ADR 0047; contrato docs/diseno/necesidades-y-persona-contrato.md §3–§7, P370–P383; decisión 0046 del director): parámetros del descanso y del frío de la noche, dureza de cada actividad de actividades.json (por id), dónde se duerme (un registro por vivienda de la construcción y al raso) y la temperatura media de cada mes. Casi todo es equilibrio o reconstrucción (Iria, trabajo-tiempos-y-rendimientos.md §10).",
+  "registros": [
+    {
+      "id": "nivel_inicial",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Descanso de todos al encender (0–100; 100 = del todo descansada). Contrato §5.4, P375."
+    },
+    {
+      "id": "coste_hora",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Puntos de descanso por hora de una tarea de dureza 1 (P375). Si en la demo «no pasa nada», se sube y se mide con N1–N3."
+    },
+    {
+      "id": "recuperacion_noche",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Parte de lo que falta hasta 100 que recupera una noche de calidad 1 (P375)."
+    },
+    {
+      "id": "recuperacion_descanso_hora",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.04,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Parte de lo que falta que recupera cada hora de «descansar» de día (P375)."
+    },
+    {
+      "id": "coste_menores",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Factor del coste para quien no ha cumplido edad_coste_completo (P375)."
+    },
+    {
+      "id": "edad_coste_completo",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 12,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Edad desde la que el trabajo cansa como a un adulto (P375)."
+    },
+    {
+      "id": "umbral_algo",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo: «algo cansada» (§8, P382)."
+    },
+    {
+      "id": "umbral_cansada",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 55,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo: «cansada» (§8)."
+    },
+    {
+      "id": "umbral_muy",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo: «muy cansada, rinde menos»; factor_muy, un grado menos de calidad y más descanso en la agenda (§7, P379–P380)."
+    },
+    {
+      "id": "umbral_agotada",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo: «agotada»; factor_agotada, dos grados menos y solo las tareas fijas (§7)."
+    },
+    {
+      "id": "umbral_rinde",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde aquí rinde entero (factor 1, P379)."
+    },
+    {
+      "id": "factor_cansada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Factor de trabajo entre umbral_muy y umbral_rinde (P379)."
+    },
+    {
+      "id": "factor_muy",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Factor de trabajo entre umbral_agotada y umbral_muy (P379)."
+    },
+    {
+      "id": "factor_agotada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Factor de trabajo por debajo de umbral_agotada (P379)."
+    },
+    {
+      "id": "calidad_menos_muy",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Niveles menos al calcular la calidad de una tarea de obra, muy cansada (P379)."
+    },
+    {
+      "id": "calidad_menos_agotada",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Niveles menos, agotada (P379)."
+    },
+    {
+      "id": "descanso_peso_cansada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Peso de «descansar» en la elección libre de quien empieza el día por debajo de umbral_muy (P380)."
+    },
+    {
+      "id": "parte_almuerzo",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.3333,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Parte de lo del día que se come al salir; la cena junto al hogar es el resto (P372). Dos comidas: [RECONSTRUCCIÓN] sin fuente del Noroeste; Estrabón III 3, 6 («una sola vez al día», de oídas y de pueblos del Duero) es la otra postura: con 0, una sola comida.",
+      "fuentes": [
+        "estrabon_geografia_iii"
+      ]
+    },
+    {
+      "id": "noche_bajo_media",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 4.5,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "La noche está esta cantidad por debajo de la media del mes (Ourense, enero: media 8,0 y mínima media 3,4; Ourense oscila más que Cuntis). Iria, trabajo-tiempos §10.",
+      "fuentes": [
+        "aemet_normales"
+      ]
+    },
+    {
+      "id": "correccion_epoca",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": -0.2,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Hierro II: +0,3 de la época y −0,5 de la base preindustrial (paleoambiente.md, «Clima por época»); corregido por Iria el 16-12 (antes +0,3). [RECONSTRUCCIÓN] / [SIN VERIFICAR]. Sin corrección por altitud: el aire frío del valle del Umia se come los +0,8 °C de bajar de 370 a 245 m.",
+      "fuentes": [
+        "aemet_normales"
+      ]
+    },
+    {
+      "id": "ola_frio_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "La ola de frío (suceso B del clima) baja la noche estos grados (equilibrio, ninguna cifra comprobada; Iria §10)."
+    },
+    {
+      "id": "ola_frio_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Días de la ola de frío desde su fecha de clima.json (equilibrio; Iria §10)."
+    },
+    {
+      "id": "ropa_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El sayo de lana en el que duermen (Estrabón III 3, 7); igual para todos hasta O4. Los grados, equilibrio."
+    },
+    {
+      "id": "lecho_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El lecho del suelo: paja según Estrabón III 3, 7; el primer año en Castrolandín, helecho, brezo u hoja seca (Iria §10.4). Los grados, equilibrio."
+    },
+    {
+      "id": "confort_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 16,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo de lo que siente, cada grado es frío (P378)."
+    },
+    {
+      "id": "frio_calidad_k",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Cada grado de frío quita esta parte de la calidad del sueño (P378)."
+    },
+    {
+      "id": "frio_calidad_min",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "La calidad del sueño nunca baja de aquí por el frío (P378)."
+    },
+    {
+      "id": "umbral_noche_fria",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Noche que cuenta para noches_frio, el gancho de la salud (§6.2)."
+    },
+    {
+      "id": "riesgo_muy",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Gancho de accidentes (P381): riesgo por franja de fuerza con nivel entre umbral_agotada y umbral_muy. No hace nada hasta la salud."
+    },
+    {
+      "id": "riesgo_agotada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Gancho de accidentes (P381) por debajo de umbral_agotada."
+    },
+    {
+      "id": "riesgo_hambre",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Gancho de accidentes (P381): con hambre_media_dias de hambre o más, se multiplica."
+    },
+    {
+      "id": "descansar",
+      "tipo": "dureza",
+      "valor": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio."
+    },
+    {
+      "id": "labrar",
+      "tipo": "dureza",
+      "valor": 1.0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Laya o arado, de fuerza"
+    },
+    {
+      "id": "sembrar_escardar",
+      "tipo": "dureza",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Agachada, pero menos fuerza"
+    },
+    {
+      "id": "segar_trillar",
+      "tipo": "dureza",
+      "valor": 1.0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. La jornada más dura del año"
+    },
+    {
+      "id": "pastorear",
+      "tipo": "dureza",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y vigilar; en el monte de Cuntis, en el límite bajo (Iria §10.3)"
+    },
+    {
+      "id": "moler",
+      "tipo": "dureza",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Molino de vaivén, de rodillas y empujando con todo el cuerpo (Iria §10.3)"
+    },
+    {
+      "id": "hilar_tejer",
+      "tipo": "dureza",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Hilar sentada o andando; tejer de pie ante el telar de pesas"
+    },
+    {
+      "id": "acarrear",
+      "tipo": "dureza",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Carga a la espalda (hasta la carga por peso, O4)"
+    },
+    {
+      "id": "recolectar",
+      "tipo": "dureza",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y agacharse"
+    },
+    {
+      "id": "cazar_pescar",
+      "tipo": "dureza",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar mucho, a ratos"
+    },
+    {
+      "id": "construir",
+      "tipo": "dureza",
+      "valor": 1.0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Cortar, cavar y levantar"
+    },
+    {
+      "id": "cuidar",
+      "tipo": "dureza",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. En casa"
+    },
+    {
+      "id": "reunirse",
+      "tipo": "dureza",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. De pie o sentada"
+    },
+    {
+      "id": "cabana_acabada",
+      "tipo": "dormir",
+      "calidad": 1.0,
+      "abrigo_c": 9,
+      "lecho": true,
+      "camino_min": 0,
+      "camino_dureza": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). Cabaña con hogar: brasas cubiertas con ceniza por la noche (Iria §10.4)."
+    },
+    {
+      "id": "cabana_habitable",
+      "tipo": "dormir",
+      "calidad": 0.95,
+      "abrigo_c": 8,
+      "lecho": true,
+      "camino_min": 0,
+      "camino_dureza": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). P64: más frío y viento mientras no estén las paredes barradas."
+    },
+    {
+      "id": "con_parientes",
+      "tipo": "dormir",
+      "calidad": 0.95,
+      "abrigo_c": 9,
+      "lecho": true,
+      "camino_min": 0,
+      "camino_dureza": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). P64: la apretura baja el ánimo, no el sueño (ánimo, A2)."
+    },
+    {
+      "id": "castro_viejo",
+      "tipo": "dormir",
+      "calidad": 1.0,
+      "abrigo_c": 9,
+      "lecho": true,
+      "camino_min": 30,
+      "camino_dureza": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). P64: unos 30 min de camino por persona y día."
+    },
+    {
+      "id": "abrigo",
+      "tipo": "dormir",
+      "calidad": 0.8,
+      "abrigo_c": 4,
+      "lecho": true,
+      "camino_min": 0,
+      "camino_dureza": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). P64: el descanso recupera un 25 % menos (10–40 %); fuego vivo delante, con alguien que lo atiende (Iria §10.4). También quien aún no tiene vivienda."
+    },
+    {
+      "id": "al_raso",
+      "tipo": "dormir",
+      "calidad": 0.6,
+      "abrigo_c": 0,
+      "lecho": false,
+      "camino_min": 0,
+      "camino_dureza": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Orden de los sitios: [RECONSTRUCCIÓN] de Iria (§10.4); los grados, equilibrio (sin mediciones de casas experimentales leídas). Solo la persona que lleva el jugador (B1)."
+    },
+    {
+      "id": "enero",
+      "tipo": "temperatura",
+      "mes": 1,
+      "media_c": 7.7,
+      "certeza": "consenso",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Media del mes en Santiago Aeropuerto (370 m), comprobada en AEMET."
+    },
+    {
+      "id": "febrero",
+      "tipo": "temperatura",
+      "mes": 2,
+      "media_c": 8.5,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "marzo",
+      "tipo": "temperatura",
+      "mes": 3,
+      "media_c": 10.3,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "abril",
+      "tipo": "temperatura",
+      "mes": 4,
+      "media_c": 11.3,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "mayo",
+      "tipo": "temperatura",
+      "mes": 5,
+      "media_c": 13.6,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "junio",
+      "tipo": "temperatura",
+      "mes": 6,
+      "media_c": 16.6,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "julio",
+      "tipo": "temperatura",
+      "mes": 7,
+      "media_c": 18.6,
+      "certeza": "consenso",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Media del mes en Santiago Aeropuerto (370 m), comprobada en AEMET."
+    },
+    {
+      "id": "agosto",
+      "tipo": "temperatura",
+      "mes": 8,
+      "media_c": 18.6,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "septiembre",
+      "tipo": "temperatura",
+      "mes": 9,
+      "media_c": 16.8,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "octubre",
+      "tipo": "temperatura",
+      "mes": 10,
+      "media_c": 13.9,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "noviembre",
+      "tipo": "temperatura",
+      "mes": 11,
+      "media_c": 10.4,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    },
+    {
+      "id": "diciembre",
+      "tipo": "temperatura",
+      "mes": 12,
+      "media_c": 8.5,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Interpolada entre enero y julio comprobados y la media anual de 13,0 °C de Santiago; sustituir por la tabla completa de AEMET (paleoambiente.md)."
+    }
+  ]
+}
