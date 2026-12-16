@@ -77,6 +77,8 @@ constexpr ParameterSlot kParameters[] = {
     {"exponente_tareas_fijas", "exponente", &AgendaParams::fixed_task_exponent, nullptr},
     {"capacidad_minima_fija", "proporcion", nullptr, &AgendaParams::min_fixed_capacity},
     {"dias_castro_nuevo", "dias", &AgendaParams::new_settlement_days, nullptr},
+    {"edad_lleva_el_hogar", "anios", &AgendaParams::hearth_age, nullptr},
+    {"parentesco_maximo_hogar", "generaciones", &AgendaParams::max_host_kinship, nullptr},
     {"umbral_combinar", "proporcion", nullptr, &AgendaParams::combine_threshold},
 };
 
@@ -315,6 +317,14 @@ std::string parse_demand(const json::Value& record, const std::string& where, Ag
         demand.scope = DemandScope::House;
         if (!int_in(record.find("por_casa"), 1, 10, count)) return where + ": \"por_casa\" must be 1-10";
         demand.per_house = static_cast<std::int32_t>(count);
+        for (const auto& [key, field] : {std::pair{"hogar", &AgendaDemand::needs_hearth},
+                                         std::pair{"brazos", &AgendaDemand::needs_arms}}) {
+            const json::Value* flag = record.find(key);
+            if (flag == nullptr) continue;
+            const std::optional<bool> value = flag->as_bool();
+            if (!value) return where + ": \"" + key + "\" must be true or false";
+            demand.*field = *value;
+        }
         const std::string condition = text_of(record.find("condicion"));
         if (condition == "con_ninos") {
             demand.only_with_children = true;
@@ -332,7 +342,10 @@ std::string parse_demand(const json::Value& record, const std::string& where, Ag
             return where + ": \"casas_por_persona\" must be 1-1000";
         }
         demand.houses_per_person = static_cast<std::int32_t>(count);
-        if (record.find("personas_por_turno") != nullptr) return where + ": \"personas_por_turno\" only for casa";
+        if (record.find("personas_por_turno") != nullptr || record.find("hogar") != nullptr ||
+            record.find("brazos") != nullptr) {
+            return where + ": \"personas_por_turno\", \"hogar\" and \"brazos\" only for casa";
+        }
     } else {
         return where + ": \"ambito\" must be casa or castro";
     }
@@ -583,6 +596,11 @@ struct Family {
     SettlementId home = kNoSettlement;
     std::vector<PersonId> members;  // id order
     bool small_children = false;    // some member under the working age
+    bool hearth = false;            // a woman or girl of edad_lleva_el_hogar keeps the hearth
+    bool arms = false;              // someone of working age strong enough for fixed tasks
+    std::size_t host = SIZE_MAX;    // family that helps (P83), if this one lacks hearth or arms
+    std::int64_t guests_hearth = 0; // members of families eating at this hearth
+    std::int64_t guests_arms = 0;   // members of families this one fetches water for
 };
 
 }  // namespace
@@ -594,6 +612,8 @@ void AgendaSystem::set_enabled(bool enabled) {
     enabled_ = enabled;
     if (!enabled_) {
         plans_.clear();
+        household_.clear();
+        host_.clear();
         planned_day_ = -1;
     }
 }
@@ -608,6 +628,8 @@ void AgendaSystem::plan_today(const World& world) {
     const AgendaParams& params = data_.params;
 
     plans_.assign(all.size(), DayPlan{});
+    household_.assign(all.size(), kNobody);
+    host_.assign(all.size(), kNobody);
     planned_day_ = today;
 
     // ---- who is who today
@@ -833,6 +855,92 @@ void AgendaSystem::plan_today(const World& world) {
         facts[id].family = family_of_root[r];
     }
 
+    // ---- support between houses (P83): a family without someone to keep the
+    // hearth, or without arms for water and firewood, is helped by another
+    // family of the settlement that has both: the one of the nearest kinswoman
+    // (adult, kinship within parentesco_maximo_hogar generations in total,
+    // looked at from every member of working age), or else the one with the
+    // fewest mouths. Recomputed every day; no state.
+    for (Family& family : families) {
+        for (const PersonId id : family.members) {
+            if (all[id - 1].sex == Sex::Female && facts[id].age >= params.hearth_age) family.hearth = true;
+            if (facts[id].age >= params.work_age && facts[id].strength >= params.min_fixed_capacity) family.arms = true;
+        }
+    }
+    {
+        // Built at most once per person and day, and only if a family needs help.
+        std::vector<std::optional<Ancestry>> ancestry;
+        const auto ancestry_of = [&](PersonId id) -> const Ancestry& {
+            if (ancestry.empty()) ancestry.resize(all.size() + 1);
+            if (!ancestry[id]) ancestry[id].emplace(people, id, Ancestry::kMaxDepth);
+            return *ancestry[id];
+        };
+        const auto supports = [](const Family& f) { return f.hearth && f.arms; };
+        // Adult women of families that can help, gathered once.
+        std::vector<PersonId> helpers;
+        for (const PersonId woman : people.living()) {
+            const Facts& f = facts[woman];
+            if (f.planned && all[woman - 1].sex == Sex::Female && f.age >= params.adult_age && supports(families[f.family])) {
+                helpers.push_back(woman);
+            }
+        }
+        for (std::size_t g = 0; g < families.size(); ++g) {
+            Family& family = families[g];
+            if (family.hearth && family.arms) continue;
+            std::size_t best = SIZE_MAX;
+            int best_total = 0;
+            int best_farther = 0;
+            PersonId best_woman = kNobody;
+            for (const PersonId member : family.members) {
+                if (facts[member].age < params.work_age) continue;
+                for (const PersonId woman : helpers) {
+                    const Facts& f = facts[woman];
+                    if (f.family == g || all[woman - 1].home != family.home) continue;
+                    const std::optional<Kinship> link = kinship(ancestry_of(member), ancestry_of(woman));
+                    if (!link) continue;
+                    const int total = link->up_a + link->up_b;
+                    const int farther = link->farther();
+                    if (total > params.max_host_kinship) continue;
+                    if (best == SIZE_MAX || total < best_total || (total == best_total && farther < best_farther) ||
+                        (total == best_total && farther == best_farther && woman < best_woman)) {
+                        best = f.family;
+                        best_total = total;
+                        best_farther = farther;
+                        best_woman = woman;
+                    }
+                }
+            }
+            if (best == SIZE_MAX) {
+                // No kin: the supporting family with the fewest mouths (members
+                // and guests so far); on a tie, the first one.
+                std::int64_t least = 0;
+                for (std::size_t o = 0; o < families.size(); ++o) {
+                    const Family& other = families[o];
+                    if (o == g || other.home != family.home || !supports(other)) continue;
+                    const std::int64_t mouths = static_cast<std::int64_t>(other.members.size()) +
+                                                std::max(other.guests_hearth, other.guests_arms);
+                    if (best == SIZE_MAX || mouths < least) {
+                        best = o;
+                        least = mouths;
+                    }
+                }
+            }
+            if (best == SIZE_MAX) continue;
+            family.host = best;
+            const auto size = static_cast<std::int64_t>(family.members.size());
+            if (!family.hearth) families[best].guests_hearth += size;
+            if (!family.arms) families[best].guests_arms += size;
+        }
+    }
+
+    for (const Family& family : families) {
+        const PersonId host = family.host != SIZE_MAX ? families[family.host].members.front() : kNobody;
+        for (const PersonId id : family.members) {
+            household_[id - 1] = family.members.front();
+            host_[id - 1] = host;
+        }
+    }
+
     // ---- helpers
     // Settlements founded less than dias_castro_nuevo days ago.
     std::vector<std::uint8_t> is_new(world.settlements().size() + 1, 0);
@@ -1013,8 +1121,16 @@ void AgendaSystem::plan_today(const World& world) {
                         });
                         if (minded) continue;
                     }
+                    // Done by the host family for a family without hearth or arms.
+                    if (family.host != SIZE_MAX && ((demand.needs_hearth && !family.hearth) ||
+                                                    (demand.needs_arms && !family.arms))) {
+                        continue;
+                    }
                     if (demand.people_per_turn > 0) {
-                        const auto size = static_cast<std::int64_t>(family.members.size());
+                        // The host grinds and fetches for its guests too.
+                        const std::int64_t guests = (demand.needs_hearth ? family.guests_hearth : 0) +
+                                                    (demand.needs_arms ? family.guests_arms : 0);
+                        const auto size = static_cast<std::int64_t>(family.members.size()) + guests;
                         // True with probability size / people_per_turn (exact, integers only).
                         if (size < demand.people_per_turn && rng.uniform_int(1, demand.people_per_turn) > size) {
                             continue;
@@ -1115,6 +1231,14 @@ const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept
     return entry.activity == kNone ? nullptr : &entry;
 }
 
+PersonId AgendaSystem::household_of(PersonId id) const noexcept {
+    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
+}
+
+PersonId AgendaSystem::host_of(PersonId id) const noexcept {
+    return id == kNobody || id > host_.size() ? kNobody : host_[id - 1];
+}
+
 std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {
     if (slot >= data_.slots.size() || month < 0 || month >= 12) return 0;
     return data_.slots[slot].minutes[static_cast<std::size_t>(month)];
@@ -1175,6 +1299,8 @@ bool AgendaSystem::load(Reader& in) {
     enabled_ = enabled == 1;
     planned_day_ = day;
     plans_ = std::move(plans);
+    household_.clear();
+    host_.clear();
     return true;
 }
 

@@ -22,6 +22,7 @@
 #include "galsim/naming.hpp"
 #include "galsim/farming.hpp"
 #include "galsim/json.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
@@ -137,6 +138,8 @@ TEST_CASE("The agenda loader refuses broken data") {
     CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_de_nada\""));
     CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_invierno\", \"mes\": 7"));
     CHECK_FALSE(load_edited("\"valor\": 2,\n      \"unidad\": \"exponente\"", "\"valor\": 3,\n      \"unidad\": \"exponente\""));
+    CHECK_FALSE(load_edited("\"hogar\": true", "\"hogar\": 1"));
+    CHECK_FALSE(load_edited("\"casas_por_persona\": 6,", "\"casas_por_persona\": 6, \"brazos\": true,"));
     // An evening activity must have somewhere near home to do it.
     CHECK_FALSE(load_edited("[{\"lugar\": \"casa\", \"peso\": 0}]", "[{\"lugar\": \"bosque\", \"peso\": 0}]"));
     // And the error says why.
@@ -297,6 +300,8 @@ TEST_CASE("The agenda is deterministic") {
     CHECK(a.agenda->state_hash() == b.agenda->state_hash());
     for (const PersonId id : a.world->people().living()) {
         for (std::size_t s = 0; s < kSlots; ++s) CHECK(*a.agenda->plan(id, s) == *b.agenda->plan(id, s));
+        CHECK(a.agenda->household_of(id) == b.agenda->household_of(id));
+        CHECK(a.agenda->host_of(id) == b.agenda->host_of(id));
     }
     // Another seed plans other days.
     FoundingSetup c = founding(6);
@@ -323,6 +328,11 @@ TEST_CASE("Saving and loading the agenda continues identically") {
     original.step_days(300);
     resumed.step_days(300);
     CHECK(resumed.state_hash() == original.state_hash());
+    // Households and hosts (P83) are derived each day: the same after a load.
+    for (const PersonId id : original.people().living()) {
+        CHECK(systems.agenda->household_of(id) == setup.agenda->household_of(id));
+        CHECK(systems.agenda->host_of(id) == setup.agenda->host_of(id));
+    }
 }
 
 TEST_CASE("The agenda only adds its own state: the rest of the simulation is unchanged") {
@@ -419,4 +429,145 @@ TEST_CASE("Castro saves from before the agenda still load") {
     const std::uint64_t before = planned.state_hash();
     CHECK_FALSE(planned.load(save));
     CHECK(planned.state_hash() == before);
+}
+
+namespace {
+
+bool living_here(const World& world, PersonId id, SettlementId home) {
+    if (id == kNobody) return false;
+    const Person& p = world.people().all()[id - 1];
+    return !p.is_dead() && p.home == home;
+}
+
+}  // namespace
+
+// P83: unmarried brothers left without a woman or girl at home (their mother dies;
+// their father, a widower under 60, stays with them) eat at the hearth of
+// their married sister: her house hosts theirs and they do not cook.
+TEST_CASE("Brothers without a hearth eat at their married sister's") {
+    // Unmarried adult sons at home next to a married sister are rare in the
+    // founding (none in 20 seeds); from 10 years they already work.
+    constexpr std::int64_t kBrotherAge = 10;
+    bool tested = false;
+    for (std::uint64_t seed = 1; seed <= 20 && !tested; ++seed) {
+      FoundingSetup setup = founding(seed);
+      World& world = *setup.world;
+      const DemographySystem& demography = *setup.demography;
+      const AgendaSystem& agenda = *setup.agenda;
+      const AgendaParams& params = agenda.data().params;
+      for (int month = 0; month < 12 && !tested; ++month) {
+        world.step_days(30);
+        const auto all = world.people().all();
+        const std::int64_t today = world.days_elapsed();
+        for (const PersonId sister : world.people().living()) {
+            const Person& her = all[sister - 1];
+            if (her.sex != Sex::Female || !living_here(world, demography.partner_of(sister), her.home) ||
+                !living_here(world, her.mother, her.home) || !living_here(world, her.father, her.home) ||
+                demography.partner_of(her.father) != her.mother ||
+                People::age_years(all[her.father - 1], today) >= params.elder_with_children_age) {
+                continue;
+            }
+            const PersonId house = agenda.household_of(her.father);
+            if (house == agenda.household_of(sister)) continue;
+            std::vector<PersonId> brothers;
+            for (const PersonId id : world.people().living()) {
+                const Person& p = all[id - 1];
+                if (p.sex == Sex::Male && p.mother == her.mother && agenda.household_of(id) == house &&
+                    People::age_years(p, today) >= kBrotherAge && demography.partners_of(id).empty()) {
+                    brothers.push_back(id);
+                }
+            }
+            if (brothers.size() < 2) continue;
+            // Their mother and every woman or girl of their house die today.
+            for (const PersonId id : world.people().living()) {
+                if (agenda.household_of(id) == house && all[id - 1].sex == Sex::Female) {
+                    REQUIRE(world.record_death(id));
+                }
+            }
+            const std::uint8_t care = code_of(agenda.data(), "cuidar");
+            int evenings = 0;
+            int cooking = 0;
+            int hosted_by_sister = 0;
+            for (int day = 0; day < 60; ++day) {
+                world.step_days(1);
+                if (world.people().all()[sister - 1].is_dead()) break;
+                for (const PersonId brother : brothers) {
+                    if (world.people().all()[brother - 1].is_dead()) continue;
+                    // The nearest kinswoman with a hearth is the sister (up 1
+                    // from the father, up 1 and 1 from them); on a tie with
+                    // another one as near, the lowest id.
+                    const PersonId host = agenda.host_of(brother);
+                    REQUIRE(host != kNobody);
+                    if (host == agenda.household_of(sister)) ++hosted_by_sister;
+                    bool kin_there = false;
+                    for (const PersonId other : world.people().living()) {
+                        if (agenda.household_of(other) != host || world.people().all()[other - 1].sex != Sex::Female) continue;
+                        const std::optional<Kinship> link = kinship(world.people(), her.father, other, Ancestry::kMaxDepth);
+                        kin_there = kin_there || (link && link->up_a + link->up_b <= 1);
+                    }
+                    CHECK(kin_there);
+                    ++evenings;
+                    if (agenda.plan(brother, kEvening)->activity == care) ++cooking;
+                }
+            }
+            // The cooking is done at her hearth: theirs is only the rare free
+            // choice of tending the fire (about 4 % of a man's evenings).
+            MESSAGE("seed " << seed << ": " << evenings << " evenings, " << hosted_by_sister
+                            << " hosted by the sister, cooking " << cooking);
+            CHECK(evenings > 0);
+            CHECK(cooking * 100 <= evenings * 15);
+            tested = true;
+            break;
+        }
+      }
+    }
+    CHECK(tested);
+}
+
+// P83: a lone old woman without kin and without the strength to fetch water
+// gets it from another house of her settlement (the one with the fewest mouths).
+TEST_CASE("A lone old woman without kin gets her water from another house") {
+    int checked = 0;
+    int carrying = 0;
+    for (std::uint64_t seed = 1; seed <= 12 && checked == 0; ++seed) {
+        FoundingSetup setup = founding(seed);
+        World& world = *setup.world;
+        const AgendaSystem& agenda = *setup.agenda;
+        const AgendaParams& params = agenda.data().params;
+        for (int day = 0; day < 30; ++day) {
+            world.step_days(1);
+            const auto all = world.people().all();
+            const std::int64_t today = world.days_elapsed();
+            std::map<PersonId, int> size;
+            for (const PersonId id : world.people().living()) ++size[agenda.household_of(id)];
+            for (const PersonId id : world.people().living()) {
+                const Person& her = all[id - 1];
+                const std::int64_t age = People::age_years(her, today);
+                if (her.sex != Sex::Female || size[agenda.household_of(id)] != 1 ||
+                    agenda.data().capacity_for(age, Effort::Strength) >= params.min_fixed_capacity) {
+                    continue;
+                }
+                bool kin = false;
+                for (const PersonId other : world.people().living()) {
+                    const Person& p = all[other - 1];
+                    if (other == id || p.sex != Sex::Female || p.home != her.home || People::age_years(p, today) < params.adult_age) {
+                        continue;
+                    }
+                    const std::optional<Kinship> link = kinship(world.people(), id, other, Ancestry::kMaxDepth);
+                    kin = kin || (link && link->up_a + link->up_b <= params.max_host_kinship);
+                }
+                if (kin) continue;
+                const PersonId host = agenda.host_of(id);
+                REQUIRE(host != kNobody);
+                CHECK(host != agenda.household_of(id));
+                CHECK(all[host - 1].home == her.home);
+                if (agenda.plan(id, kAfternoon)->activity == code_of(agenda.data(), "acarrear")) ++carrying;
+                ++checked;
+            }
+        }
+    }
+    // Her own afternoon carrying is only the rare free choice of firewood.
+    MESSAGE("lone old women without kin: " << checked << " afternoons, carrying " << carrying);
+    CHECK(checked > 0);
+    CHECK(carrying * 100 <= checked * 10);
 }

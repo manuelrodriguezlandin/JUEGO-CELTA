@@ -13,6 +13,7 @@ cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset san
 python3 tools/informe_simulacion.py --partidas 100 --anios 50 --comprobar       # informe HTML (docs/informes/simulacion.html) y criterio H1.4
 python3 tools/informe_yacimientos.py                                            # mapa y cronología de los castros (docs/informes/yacimientos.html)
 python3 tools/informe_ganado.py --comprobar                                     # crecimiento de los rebaños sin freno (docs/informes/ganado.html)
+./build/release/sim/galsim_agenda_criteria --comprobar                          # criterios de la agenda (ADR 0026), 20 semillas
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 python3 tools/oficina.py                                                       # validar oficina/estado.json y copiarlo en oficina/index.html (--comprobar: solo verificar)

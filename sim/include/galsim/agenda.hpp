@@ -32,6 +32,11 @@
 //     in that slot. Who does a task is drawn weighted by (custom x capacity)
 //     raised to "exponente_tareas_fijas"; nobody below "capacidad_minima_fija"
 //     gets it while someone in the pool reaches it.
+//     A family without a woman or girl to keep the hearth, or without anyone
+//     strong enough for water and firewood, is helped by another family of
+//     the settlement (the nearest kinswoman's, or else the one with the fewest
+//     mouths): its "hogar" and "brazos" tasks are drawn in that family, which
+//     counts the guests in "personas_por_turno" (P83).
 //  3. Feast days: only the tasks the feast keeps ("mantiene") run; everyone
 //     else gathers where the feast says, in every slot, with no secondary.
 //  4. Everyone else, in each daytime slot, picks among the seasonal activities
@@ -141,6 +146,8 @@ struct AgendaDemand {
     std::int32_t per_house = 1;         // house: people per family
     std::int32_t houses_per_person = 1; // settlement: one person per this many families (rounded up)
     std::int32_t people_per_turn = 0;   // house: falls with chance size / this (capped at 1); 0 = every day
+    bool needs_hearth = false;          // house: "hogar" (done by the host for a family with no hearth)
+    bool needs_arms = false;            // house: "brazos" (done by the host for a family with no arms)
 };
 
 struct CapacityBand {
@@ -171,6 +178,8 @@ struct AgendaParams {
     std::int32_t fixed_task_exponent = 2;       // 1..2
     Fixed min_fixed_capacity;                   // 0..1
     std::int32_t new_settlement_days = 365;
+    std::int32_t hearth_age = 12;               // years: a woman or girl keeps the hearth (P83)
+    std::int32_t max_host_kinship = 4;          // generations up_a + up_b to a host kinswoman (P83)
     Fixed combine_threshold;               // 0..1
 };
 
@@ -247,6 +256,12 @@ public:
     const SlotPlan* plan(PersonId id, std::size_t slot) const noexcept;
     // Day the current plan was made for (-1 if none).
     std::int64_t planned_day() const noexcept { return planned_day_; }
+    // Provisional household of a person on the planned day, named by its
+    // lowest member id, and the household that helps it (P83), or kNobody.
+    // Derived from the day's planning, not saved: kNobody after a load until
+    // the next day is planned.
+    PersonId household_of(PersonId id) const noexcept;
+    PersonId host_of(PersonId id) const noexcept;
     // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
     std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
     const AgendaData& data() const noexcept { return data_; }
@@ -263,6 +278,8 @@ private:
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
+    std::vector<PersonId> household_;  // derived, not saved; index = PersonId - 1
+    std::vector<PersonId> host_;       // derived, not saved; index = PersonId - 1
 };
 
 }  // namespace galsim
