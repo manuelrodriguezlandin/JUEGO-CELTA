@@ -439,6 +439,20 @@
       "cita": "Biblia histórica del estudio: causas de muerte infantil tal como las contaría la gente (docs/historia/04-hierro-castreno/sociedad-y-demografia.md §4.4, «Causa de la muerte infantil en el texto del juego», P104; salud-medicina-y-curacion.md §1.3; crisis-demograficas.md §3.1). Analogía con poblaciones agrícolas preindustriales: no hay restos óseos del Hierro gallego",
       "verificada": false,
       "nota": "Reconstrucción por analogía, sin proporciones. El pico de diarreas infantiles en verano está [SIN VERIFICAR] con cita y página."
+    },
+    {
+      "id": "fernandez_cortizo_2016",
+      "cita": "Fernández Cortizo, C. (2016). «La pequeña edad de hielo en Galicia: estado de la cuestión y estudio histórico». Obradoiro de Historia Moderna 25: 9–39. doi:10.15304/ohm.25.3710.",
+      "url": "https://revistas.usc.gal/index.php/ohm/article/view/3710/3964",
+      "verificada": true,
+      "nota": "Rogativas por el tiempo en Santiago y Pontevedra (1675–1715), años malos y rachas (tiempo-anual-y-cosechas.md). Leídas las pp. 9–34."
+    },
+    {
+      "id": "vilatte_ruiz_2008",
+      "cita": "Vilatte, C. A.; Ruiz Nogueira, B. (2008). «Régimen y riesgo agroclimático de heladas en Lugo, provincia de Lugo, Galicia, España». Recursos Rurais 1(4): 13–18.",
+      "url": "https://revistas.usc.gal/index.php/rr/article/view/5309/5733",
+      "verificada": true,
+      "nota": "Heladas tardías en Lugo (tiempo-anual-y-cosechas.md §1.2). Leído entero."
     }
   ]
 }

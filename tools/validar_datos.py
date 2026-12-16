@@ -41,7 +41,11 @@ Rules (see data/README.md):
     (ASSEMBLY_PARAMETERS), the five indicators with their codes, one phrase for
     every reason the vote can show, one proposal for each kind 100-112 with
     known seasons, 1-3 parameters, one default option, and amounts and
-    reductions in range that tell the options apart.
+    reductions in range that tell the options apart; "comida": every named
+    parameter once (FOOD_PARAMETERS, dates "MM-DD"), consumption units from age 0
+    going up, the four species with their amounts; "clima": every named parameter
+    (CLIMATE_PARAMETERS), the eight weather events with codes, letters and dates,
+    and one response per crop with the multipliers A-G and T in 0..1.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -754,6 +758,8 @@ ASSEMBLY_PARAMETERS = {
     "ninos_edad": ("anios", 1, 18, True), "ninos_factor": ("factor", 0, 100, False),
     "sustituto_sin_techo": ("indicador", 0, 1, False), "sustituto_poca_comida": ("indicador", 0, 1, False),
     "sustituto_ganado": ("indicador", 0, 1, False),
+    "poca_comida_semanas": ("semanas", 0, 52, False), "poca_comida_escala": ("semanas", 0.1, 52, False),
+    "ganado_factor": ("factor", 0, 10, False),
 }
 ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
 ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
@@ -1000,12 +1006,189 @@ def check_death_causes(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta al menos una 'regla'")
 
 
+FOOD_PARAMETERS = {
+    # id: (unit, lo, hi, kind) with kind "int", "num" or "fecha". Twin of
+    # kFoodParameters in sim/src/food.cpp.
+    "uc_embarazo_lactancia": ("unidades", 0, 1, "num"), "dias_lactancia": ("dias", 0, 1095, "int"),
+    "semanas_iniciales": ("semanas", 0, 52, "num"), "semanas_iniciales_variacion": ("proporcion", 0, 1, "num"),
+    "bellota_inicial_minima": ("semanas", 0, 52, "int"), "bellota_inicial_maxima": ("semanas", 0, 52, "int"),
+    "parte_sembrada_inicial": ("proporcion", 0, 1, "num"), "ganado_inicial_minimo": ("proporcion", 0, 2, "num"),
+    "ganado_inicial_maximo": ("proporcion", 0, 2, "num"), "parte_ovino": ("proporcion", 0, 1, "num"),
+    "superficie_invierno_persona": ("ha", 0, 5, "num"), "superficie_primavera_persona": ("ha", 0, 5, "num"),
+    "parte_mijo": ("proporcion", 0, 1, "num"), "kcal_por_kg": ("kcal", 1000, 6000, "num"),
+    "fecha_partos": ("fecha", 0, 0, "fecha"), "fecha_siembra_haba": ("fecha", 0, 0, "fecha"),
+    "fecha_siembra_mijos": ("fecha", 0, 0, "fecha"), "fecha_cosecha_invierno": ("fecha", 0, 0, "fecha"),
+    "fecha_cosecha_haba": ("fecha", 0, 0, "fecha"), "fecha_cosecha_mijos": ("fecha", 0, 0, "fecha"),
+    "fecha_seleccion_ganado": ("fecha", 0, 0, "fecha"), "fecha_siembra_invierno": ("fecha", 0, 0, "fecha"),
+    "fecha_bellota": ("fecha", 0, 0, "fecha"), "fecha_matanza": ("fecha", 0, 0, "fecha"),
+    "fecha_banquete_solsticio": ("fecha", 0, 0, "fecha"), "fecha_leche_desde": ("fecha", 0, 0, "fecha"),
+    "fecha_leche_hasta": ("fecha", 0, 0, "fecha"), "fecha_escasez_desde": ("fecha", 0, 0, "fecha"),
+    "fecha_escasez_hasta": ("fecha", 0, 0, "fecha"),
+    "umbral_hambre": ("proporcion", 0, 1, "num"), "hambre_baja_dias": ("dias", 1, 365, "int"),
+    "hambre_media_dias": ("dias", 1, 365, "int"), "hambre_larga_dias": ("dias", 1, 365, "int"),
+    "trabajo_hambre_baja": ("factor", 0, 1, "num"), "trabajo_hambre_media": ("factor", 0, 1, "num"),
+    "trabajo_racion_corta": ("factor", 0, 1, "num"), "racion_corta": ("proporcion", 0, 1, "num"),
+    "mortalidad_hambre_factor": ("factor", 1, 20, "num"), "edad_hambre_nino": ("anios", 0, 18, "int"),
+    "edad_hambre_mayor": ("anios", 30, 120, "int"), "racion_propia": ("proporcion", 0.5, 1, "num"),
+    "racion_propia_minima": ("proporcion", 0.5, 1, "num"),
+    "margen_escasez_semanas": ("semanas", 0, 26, "int"), "dias_entre_escaseces": ("dias", 1, 365, "int"),
+    "simiente_comestible": ("proporcion", 0, 1, "num"), "bellota_parte_racion": ("proporcion", 0, 1, "num"),
+    "banquete_fin_siega_dias": ("dias", 0, 10, "int"), "semanas_recien_llegado": ("semanas", 0, 52, "int"),
+    "ayuda_dias": ("dias", 0, 60, "int"), "ayuda_semanas_minimas": ("semanas", 0, 52, "int"),
+    "perdida_siega_todos": ("factor", 0, 3, "num"), "perdida_siega_sin_esfuerzo": ("factor", 0, 3, "num"),
+}
+CLIMATE_PARAMETERS = {
+    # Twin of kClimateParameters in sim/src/food.cpp.
+    "p_normal_a_lluvioso": ("probabilidad", 0, 1, "num"), "p_lluvioso_sigue": ("probabilidad", 0, 1, "num"),
+    "p_humedo_lluvioso": ("probabilidad", 0, 1, "num"), "p_humedo_normal": ("probabilidad", 0, 1, "num"),
+    "p_helada_tardia": ("probabilidad", 0, 1, "num"), "p_ola_frio": ("probabilidad", 0, 1, "num"),
+    "p_seco_normal": ("probabilidad", 0, 1, "num"), "p_seco_lluvioso": ("probabilidad", 0, 1, "num"),
+    "p_tormenta": ("probabilidad", 0, 1, "num"), "parte_parcelas_tormenta": ("probabilidad", 0, 1, "num"),
+    "ruido_cultivo": ("desviacion", 0, 0.5, "num"), "fecha_inicio_anio": ("fecha", 0, 0, "fecha"),
+    "umbral_escasez": ("proporcion", 0, 1, "num"), "umbral_anio_malo": ("proporcion", 0, 1, "num"),
+}
+FOOD_SPECIES = ["vacuno", "ovino", "caprino", "porcino"]
+FOOD_SPECIES_FIELDS = {"partos_por_cabeza": 20, "leche_litros_por_parto": 5000, "kcal_por_litro": 3000,
+                       "sacrificio_anual": 1, "kg_carne_por_cabeza": 1000, "kcal_por_kg_carne": 9000}
+CLIMATE_EVENTS = ["otono_lluvioso", "ola_de_frio", "helada_tardia", "primavera_lluviosa", "siega_lluviosa",
+                  "verano_seco", "fin_verano_lluvioso", "tormenta"]
+CLIMATE_CROPS = ["espelta", "cebada", "mijo", "panizo", "haba"]
+MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def valid_date(value) -> bool:
+    if not isinstance(value, str) or len(value) != 5 or value[2] != "-" or not (value[:2] + value[3:]).isdigit():
+        return False
+    month, day = int(value[:2]), int(value[3:])
+    return 1 <= month <= 12 and 1 <= day <= MONTH_DAYS[month - 1]
+
+
+def check_named_parameters(rel, where, rec, table, seen, errors) -> None:
+    rid = rec.get("id")
+    if rid not in table:
+        errors.append(f"{where}: parámetro desconocido")
+        return
+    if rid in seen:
+        errors.append(f"{where}: parámetro repetido")
+    unit, lo, hi, kind = table[rid]
+    if rec.get("unidad") != unit:
+        errors.append(f"{where}: 'unidad' debe ser '{unit}'")
+    value = rec.get("valor")
+    if kind == "fecha":
+        if not valid_date(value):
+            errors.append(f"{where}: 'valor' debe ser una fecha \"MM-DD\"")
+            return
+    elif not is_number(value) or not lo <= value <= hi or (kind == "int" and not is_int(value)):
+        errors.append(f"{where}: 'valor' debe ser {'un entero' if kind == 'int' else 'un número'} entre {lo} y {hi}")
+        return
+    seen[rid] = value
+
+
+def check_food(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::food_from_json (sim/src/food.cpp), file comida.json."""
+    seen: dict = {}
+    species: set[str] = set()
+    last_band = None
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, FOOD_PARAMETERS, seen, errors)
+        elif kind == "unidad_consumo":
+            start = rec.get("desde")
+            if not is_int(start) or not 0 <= start <= 120:
+                errors.append(f"{where}: 'desde' debe ser una edad de 0 a 120")
+                continue
+            if (last_band is None and start != 0) or (last_band is not None and start <= last_band):
+                errors.append(f"{where}: las unidades de consumo empiezan en 0 y van subiendo")
+            last_band = start
+            for key in ("mujer", "hombre"):
+                if not is_number(rec.get(key)) or not 0.1 <= rec[key] <= 2:
+                    errors.append(f"{where}: '{key}' debe ser un número entre 0,1 y 2")
+        elif kind == "especie":
+            if rec.get("id") not in FOOD_SPECIES:
+                errors.append(f"{where}: las especies son {FOOD_SPECIES}")
+                continue
+            if rec["id"] in species:
+                errors.append(f"{where}: especie repetida")
+            species.add(rec["id"])
+            for key, hi in FOOD_SPECIES_FIELDS.items():
+                if not is_number(rec.get(key)) or not 0 <= rec[key] <= hi:
+                    errors.append(f"{where}: '{key}' debe ser un número entre 0 y {hi}")
+        else:
+            errors.append(f"{where}: 'tipo' debe ser parametro, unidad_consumo o especie")
+    for missing in sorted(set(FOOD_PARAMETERS) - set(seen)):
+        errors.append(f"{rel}: falta el parámetro '{missing}'")
+    for missing in [s for s in FOOD_SPECIES if s not in species]:
+        errors.append(f"{rel}: falta la especie '{missing}'")
+    if last_band is None:
+        errors.append(f"{rel}: faltan las unidades de consumo")
+    p = seen
+    for low, high in (("bellota_inicial_minima", "bellota_inicial_maxima"),
+                      ("ganado_inicial_minimo", "ganado_inicial_maximo"),
+                      ("hambre_baja_dias", "hambre_media_dias"), ("hambre_media_dias", "hambre_larga_dias"),
+                      ("racion_propia_minima", "racion_propia"), ("fecha_leche_desde", "fecha_leche_hasta"),
+                      ("fecha_escasez_desde", "fecha_escasez_hasta")):
+        if low in p and high in p and p[low] > p[high]:
+            errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
+
+
+def check_climate(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::food_from_json (sim/src/food.cpp), file clima.json."""
+    seen: dict = {}
+    events: set[str] = set()
+    crops: set[str] = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, CLIMATE_PARAMETERS, seen, errors)
+        elif kind == "suceso":
+            rid = rec.get("id")
+            if rid not in CLIMATE_EVENTS or rec.get("codigo") != CLIMATE_EVENTS.index(rid):
+                errors.append(f"{where}: los sucesos son {CLIMATE_EVENTS} con códigos 0 a 7")
+                continue
+            events.add(rid)
+            if rec.get("letra") != "ABCDEFGT"[rec["codigo"]]:
+                errors.append(f"{where}: 'letra' debe ser {'ABCDEFGT'[rec['codigo']]}")
+            if not valid_date(rec.get("fecha")):
+                errors.append(f"{where}: 'fecha' debe ser \"MM-DD\"")
+            if not isinstance(rec.get("humedo"), bool):
+                errors.append(f"{where}: 'humedo' debe ser true o false")
+        elif kind == "respuesta":
+            crop = rec.get("cultivo")
+            if crop not in CLIMATE_CROPS:
+                errors.append(f"{where}: 'cultivo' debe ser uno de {CLIMATE_CROPS}")
+                continue
+            if crop in crops:
+                errors.append(f"{where}: cultivo repetido")
+            crops.add(crop)
+            mult = rec.get("multiplicadores")
+            if not isinstance(mult, dict) or any(not is_number(mult.get(k)) or not 0 <= mult[k] <= 1 for k in "ABCDEFGT"):
+                errors.append(f"{where}: 'multiplicadores' necesita las letras A-G y T, entre 0 y 1")
+        else:
+            errors.append(f"{where}: 'tipo' debe ser parametro, suceso o respuesta")
+    for missing in sorted(set(CLIMATE_PARAMETERS) - set(seen)):
+        errors.append(f"{rel}: falta el parámetro '{missing}'")
+    for missing in [e for e in CLIMATE_EVENTS if e not in events]:
+        errors.append(f"{rel}: falta el suceso '{missing}'")
+    for missing in [c for c in CLIMATE_CROPS if c not in crops]:
+        errors.append(f"{rel}: falta la respuesta de '{missing}'")
+    if "umbral_anio_malo" in seen and "umbral_escasez" in seen and seen["umbral_anio_malo"] > seen["umbral_escasez"]:
+        errors.append(f"{rel}: 'umbral_anio_malo' no puede ser mayor que 'umbral_escasez'")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
+    "comida": check_food, "clima": check_climate,
 }
 
 

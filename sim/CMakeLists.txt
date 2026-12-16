@@ -10,6 +10,7 @@ add_library(galsim_core STATIC
   src/economy.cpp
   src/epochs.cpp
   src/farming.cpp
+  src/food.cpp
   src/livestock.cpp
   src/names.cpp
   src/wild_foods.cpp
@@ -87,6 +88,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_bench apps/galsim_bench/main.cpp)
   target_link_libraries(galsim_bench PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_bench PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the food (ADR 0031): galsim_food_criteria --comprobar.
+  add_executable(galsim_food_criteria apps/food_criteria/main.cpp)
+  target_link_libraries(galsim_food_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_food_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)

@@ -1,0 +1,409 @@
+#pragma once
+
+// Minimal food of H1.5 (design docs/diseno/un-ano-en-castrolandin.md §3.7 and
+// the criteria of §3.7.1; ADR 0031): what each house has to eat, what it
+// harvests, what it loses in the store, what it eats under the rationing norms
+// of the assembly, and the hunger that follows, hooked to the background
+// mortality of the demography.
+//
+// What a house holds is kept PER PERSON, as that person's share of the house
+// (ADR 0031): food (grain, legumes, milk and meat already in the store, kcal),
+// acorns (kcal), a reserve for a bad year (kcal), seed per crop (g), sown area
+// per crop (m2) and livestock per species (expected heads, Fixed raw). Every
+// day the shares of the members of each provisional household (P93) are pooled,
+// the house acts on its totals, and the totals are split again among the
+// members in proportion to their consumption units (the remainder to the
+// lowest id), so houses may split, merge and change members without losing or
+// creating a single unit. The share of someone who dies or leaves the castro
+// goes to the lowest living member of their household of the day before.
+//
+// What runs (dates and amounts in data/comida.json, weather in data/clima.json,
+// energy, yields and losses in data/economia.json):
+//  - weather: one draw per agricultural year (1 October) for the whole
+//    district (P5): normal or wet year with persistence (P6) and the events
+//    A-G; the storm T and the noise of each crop are local (castro, house);
+//  - consumption: units by age and sex, plus pregnancy and nursing; the unit is
+//    fixed when the food is switched on so that the castro eats
+//    energia_persona_dia per person on average;
+//  - harvests on their dates: area x yield x weather x noise (x the part reaped
+//    in time, for the rain at the harvest, event E); the seed for the next
+//    sowing is kept and the rest goes to the store;
+//  - sowing on its dates, with the seed kept (short seed comes out of the food;
+//    spare seed goes back to it);
+//  - livestock in counts: milk from April to August, meat at the autumn
+//    selection and at the pig slaughter, replacement in spring;
+//  - acorns gathered in autumn, in weeks of the house's food;
+//  - storage losses every day;
+//  - the ration: the house eats its need, or the share of the rationing norm,
+//    or, in the spring gap when the food will not last until the harvest, the
+//    share it takes on its own (what the houses do without the player); every
+//    member eats the same share of their need (P112);
+//  - hunger counter per person (P106) and its effects: work factor and, with
+//    long hunger, the extra mortality of under-5s and over-60s;
+//  - the norms of the assembly on food (kinds 101, 102, 104, 106-109, 112)
+//    are carried out; without a norm, the default option of the catalogue.
+//
+// Determinism: integers and Fixed only; draws from World::stream keyed by
+// (purpose, entity, day or year); settlements, houses and people in id order.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/calendar.hpp"
+#include "galsim/economy.hpp"
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/people.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class AgendaSystem;
+class AssemblySystem;
+class DemographySystem;
+
+namespace food_code {
+// Crops of the food (fixed codes; data/clima.json has one response per crop).
+inline constexpr std::size_t kEmmer = 0;    // espelta (winter)
+inline constexpr std::size_t kBarley = 1;   // cebada (winter)
+inline constexpr std::size_t kMillet = 2;   // mijo (spring)
+inline constexpr std::size_t kFoxtail = 3;  // panizo (spring)
+inline constexpr std::size_t kBean = 4;     // haba (spring)
+inline constexpr std::size_t kCrops = 5;
+// Species (fixed codes; "especie" records of data/comida.json).
+inline constexpr std::size_t kCattle = 0;
+inline constexpr std::size_t kSheep = 1;
+inline constexpr std::size_t kGoat = 2;
+inline constexpr std::size_t kPig = 3;
+inline constexpr std::size_t kSpecies = 4;
+// Weather events (codes of data/clima.json, letters of tiempo-anual-y-cosechas.md).
+inline constexpr std::size_t kAutumnRain = 0;  // A
+inline constexpr std::size_t kColdSpell = 1;   // B
+inline constexpr std::size_t kLateFrost = 2;   // C
+inline constexpr std::size_t kSpringRain = 3;  // D
+inline constexpr std::size_t kHarvestRain = 4; // E
+inline constexpr std::size_t kDrySummer = 5;   // F
+inline constexpr std::size_t kLateRain = 6;    // G
+inline constexpr std::size_t kStorm = 7;       // T (local)
+inline constexpr std::size_t kEvents = 8;
+// Year class by the joint harvest (P105).
+inline constexpr std::uint8_t kNormalYear = 0;
+inline constexpr std::uint8_t kScarceYear = 1;
+inline constexpr std::uint8_t kBadYear = 2;
+inline constexpr std::uint8_t kAnyYear = 0xFF;  // not forced
+// Feasts (object of event_kind::kFeast).
+inline constexpr std::uint32_t kHarvestFeast = 1;
+inline constexpr std::uint32_t kSolsticeFeast = 2;
+}  // namespace food_code
+
+// The test order that forces a food norm without a vote (criteria tools):
+// target = settlement, params = {proposal kind, p0, p1, p2}.
+inline constexpr std::uint32_t kTestFoodNorm = order_kind::kTestFirst + 0x0F00U;
+
+struct ConsumptionBand {
+    std::int32_t from_age = 0;
+    Fixed woman;
+    Fixed man;
+};
+
+struct SpeciesFood {
+    Fixed births_per_head;       // births a year per head
+    Fixed milk_litres_per_birth;
+    Fixed kcal_per_litre;
+    Fixed slaughter_share;       // share of the herd slaughtered a year by default
+    Fixed meat_kg_per_head;
+    Fixed kcal_per_kg_meat;
+};
+
+// Named parameters (kFoodParameters in food.cpp, FOOD_PARAMETERS in
+// tools/validar_datos.py). Dates are days of the year (0 = 1 January).
+struct FoodParams {
+    Fixed pregnancy_nursing_units;
+    std::int32_t nursing_days = 365;
+    Fixed initial_weeks;
+    Fixed initial_weeks_spread;
+    std::int32_t initial_acorn_weeks_min = 2;
+    std::int32_t initial_acorn_weeks_max = 4;
+    Fixed initial_sown_share;
+    Fixed initial_herd_min;
+    Fixed initial_herd_max;
+    Fixed sheep_share;
+    Fixed winter_area_per_person;  // ha
+    Fixed spring_area_per_person;  // ha
+    Fixed millet_share;
+    Fixed kcal_per_kg;
+    std::int32_t day_births = 59;
+    std::int32_t day_sow_beans = 90;
+    std::int32_t day_sow_millets = 139;
+    std::int32_t day_harvest_winter = 211;
+    std::int32_t day_harvest_beans = 221;
+    std::int32_t day_harvest_millets = 272;
+    std::int32_t day_selection = 287;
+    std::int32_t day_sow_winter = 297;
+    std::int32_t day_acorns = 318;
+    std::int32_t day_pig_slaughter = 323;
+    std::int32_t day_solstice_feast = 354;
+    std::int32_t day_milk_from = 90;
+    std::int32_t day_milk_to = 242;
+    std::int32_t day_shortage_from = 90;
+    std::int32_t day_shortage_to = 211;
+    Fixed hunger_threshold;
+    std::int32_t hunger_low_days = 7;
+    std::int32_t hunger_mid_days = 21;
+    std::int32_t hunger_long_days = 42;
+    Fixed work_hunger_low;
+    Fixed work_hunger_mid;
+    Fixed work_short_ration;
+    Fixed short_ration;
+    Fixed hunger_mortality_factor;
+    std::int32_t hunger_child_age = 5;
+    std::int32_t hunger_elder_age = 60;
+    Fixed own_ration;
+    Fixed own_ration_min;
+    std::int32_t shortage_margin_weeks = 2;
+    std::int32_t days_between_shortages = 60;
+    Fixed edible_seed_share;
+    Fixed acorn_ration_share;
+    std::int32_t harvest_feast_days = 2;
+    std::int32_t newcomer_weeks = 17;
+    std::int32_t help_days = 7;
+    std::int32_t help_min_weeks = 8;
+    Fixed harvest_loss_all_days;
+    Fixed harvest_loss_no_effort;
+};
+
+struct ClimateParams {
+    Fixed p_normal_to_wet;
+    Fixed p_wet_stays;
+    Fixed p_wet_event_wet_year;
+    Fixed p_wet_event_normal_year;
+    Fixed p_late_frost;
+    Fixed p_cold_spell;
+    Fixed p_dry_normal;
+    Fixed p_dry_wet;
+    Fixed p_storm;
+    Fixed storm_house_share;
+    Fixed crop_noise;
+    std::int32_t year_start_day = 273;  // 1 October
+    Fixed scarce_threshold;
+    Fixed bad_threshold;
+};
+
+struct WeatherEventDef {
+    std::string id;
+    char letter = '?';
+    std::int32_t day = 0;  // day of the year it shows (and is logged)
+    bool wet = false;
+};
+
+class FoodData {
+public:
+    FoodParams params;
+    std::vector<ConsumptionBand> bands;  // ascending from age 0
+    std::array<SpeciesFood, food_code::kSpecies> species{};
+    ClimateParams climate;
+    std::array<WeatherEventDef, food_code::kEvents> events{};
+    std::array<std::array<Fixed, food_code::kEvents>, food_code::kCrops> response{};
+    EconomyParams economy;
+
+    // Consumption units of a person of `age` (without pregnancy or nursing).
+    Fixed units_for(std::int64_t age_years, Sex sex) const noexcept;
+    // Seed needed per hectare (kg): yield per hectare / yield per seed.
+    Fixed seed_kg_per_ha() const noexcept;
+};
+
+struct FoodLoadResult {
+    std::optional<FoodData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/comida.json ({"esquema": "comida"}) and
+// data/clima.json ({"esquema": "clima"}), with the economy already loaded.
+// Mirrors tools/validar_datos.py: every named parameter once, with its unit and
+// range; dates "MM-DD"; contiguous consumption bands from age 0; the four
+// species; the eight weather events with their codes; one response per crop,
+// with the eight multipliers in 0..1.
+FoodLoadResult food_from_json(const json::Value& food, const json::Value& climate, const EconomyParams& economy);
+
+// Reads comida.json, clima.json and economia.json from `data_dir`.
+FoodLoadResult load_food(const std::string& data_dir);
+
+// The weather of an agricultural year (1 October to 30 September).
+struct YearWeather {
+    std::int32_t year = 0;        // astronomical year of its 1 October
+    bool wet = false;             // wet type of year (P6)
+    std::uint32_t events = 0;     // bit e = event e (food_code::kAutumnRain...), district-wide
+    Fixed joint;                  // joint harvest of the default mix, without noise (P105)
+    std::uint8_t year_class = food_code::kNormalYear;
+    bool has(std::size_t event) const noexcept { return event < 32 && ((events >> event) & 1U) != 0; }
+    friend bool operator==(const YearWeather&, const YearWeather&) = default;
+};
+
+// What a castro has eaten, produced and lost since the food was switched on
+// (kcal unless noted). The food in the stores (food + acorns + reserve of every
+// share) always equals initial + harvested + milk + meat + acorns_gathered +
+// seed_to_food + arrived - eaten - lost_storage - feasts - seed_from_food - departed.
+struct FoodLedger {
+    std::int64_t initial = 0;
+    std::int64_t harvested = 0;       // to the store, after keeping the seed
+    std::int64_t milk = 0;
+    std::int64_t meat = 0;
+    std::int64_t acorns_gathered = 0;
+    std::int64_t seed_to_food = 0;    // spare seed eaten as food
+    std::int64_t eaten = 0;           // from the stores
+    std::int64_t eaten_acorns = 0;    // part of eaten
+    std::int64_t eaten_seed = 0;      // from the seed (not part of eaten)
+    std::int64_t lost_storage = 0;
+    std::int64_t feasts = 0;
+    std::int64_t seed_from_food = 0;  // food turned into seed
+    std::int64_t departed = 0;        // shares lost with a house that died out or left
+    std::int64_t need = 0;            // sum of daily needs at full ration
+    std::int64_t person_days = 0;
+    std::int64_t hunger_deaths = 0;
+    std::int64_t arrived = 0;         // brought by people who came to live here
+    std::int64_t stores() const noexcept {
+        return initial + arrived + harvested + milk + meat + acorns_gathered + seed_to_food - eaten - lost_storage - feasts -
+               seed_from_food - departed;
+    }
+    friend bool operator==(const FoodLedger&, const FoodLedger&) = default;
+};
+
+// A house as the food sees it (the last day processed).
+struct HouseFood {
+    PersonId house = kNobody;  // provisional household id (lowest member)
+    SettlementId settlement = kNoSettlement;
+    std::vector<PersonId> members;
+    std::int64_t need_day = 0;  // kcal at full ration
+    std::int64_t food = 0;
+    std::int64_t acorns = 0;
+    std::int64_t reserve = 0;
+    std::array<std::int64_t, food_code::kCrops> seed_g{};
+    std::array<std::int64_t, food_code::kCrops> area_m2{};
+    std::array<Fixed, food_code::kSpecies> heads{};
+    std::int32_t ration_pct = 100;  // share of the need eaten on the last day
+    std::int32_t max_hunger = 0;
+    bool shortage = false;          // in the spring gap (dilemma 1 trigger) within the last 60 days
+    // Weeks of food (P109): stores without seed / weekly need at full ration, in tenths.
+    std::int64_t weeks_x10() const noexcept;
+};
+
+class FoodSystem final : public System {
+public:
+    // `agenda` gives the households and capacities, `demography` the partners,
+    // pregnancies, the life table and the deaths; `assembly` the norms. All
+    // owned by the same world; none may be null.
+    FoodSystem(FoodData data, const AgendaSystem* agenda, DemographySystem* demography,
+               const AssemblySystem* assembly);
+
+    std::string_view name() const noexcept override { return "food"; }
+    void on_day(World& world) override;
+    OrderResult on_order(World& world, const Order& order) override;
+    // No state until switched on for a settlement: worlds without food keep
+    // their hashes (ADR 0026 pattern).
+    bool has_state() const noexcept override { return !settlements_.empty(); }
+
+    // Switches the food on for `settlement` today (the situation of §3.1 for
+    // each house) and draws the weather of the current agricultural year (the
+    // first time). False if already on or unknown.
+    bool enable(World& world, SettlementId settlement);
+    bool enabled_for(SettlementId settlement) const noexcept;
+    // Test option (criteria tools, P105): the next agricultural year drawn
+    // (including the one drawn by enable) is redrawn until its class is
+    // `year_class`. Cleared once used. Part of the state.
+    void force_next_year(std::uint8_t year_class) noexcept { forced_year_ = year_class; }
+    // Test option (C6-style experiments): force a weather event in the next
+    // drawn year (bit mask added to the draw). Cleared once used.
+    void force_next_events(std::uint32_t mask) noexcept { forced_events_ = mask; }
+
+    // Whether a proposal kind is carried out by the food (P92: the others are
+    // still kept without effect).
+    static bool executes(std::uint32_t kind) noexcept;
+
+    // The houses of a settlement on the last day processed, in house-id order.
+    std::vector<HouseFood> houses(const World& world, SettlementId settlement) const;
+    // The house food of an arbitrary group of living people (their shares
+    // summed), with the need of `day`. For the assembly, whose houses are those
+    // of its own day.
+    HouseFood group(const World& world, std::span<const PersonId> members, std::int64_t day) const;
+    std::int32_t hunger_of(PersonId id) const noexcept;
+    // Work factor of a person from hunger and ration (1, 0.9, 0.75...).
+    Fixed work_factor(PersonId id) const noexcept;
+    const FoodLedger* ledger(SettlementId settlement) const noexcept;
+    // Kcal of one consumption unit a day in `settlement` (0 if off).
+    std::int64_t unit_kcal(SettlementId settlement) const noexcept;
+    const YearWeather& weather() const noexcept { return weather_; }
+    const FoodData& data() const noexcept { return data_; }
+
+    std::uint64_t state_hash() const noexcept override;
+    void save(Writer& out) const override;
+    bool load(Reader& in) override;
+
+    // A person's share of their house (see the header comment).
+    struct Share {
+        std::int64_t food = 0;
+        std::int64_t acorns = 0;
+        std::int64_t reserve = 0;
+        std::array<std::int64_t, food_code::kCrops> seed_g{};
+        std::array<std::int64_t, food_code::kCrops> area_m2{};
+        std::array<std::int64_t, food_code::kSpecies> heads{};  // Fixed raw
+        std::int32_t hunger = 0;
+        std::int32_t ration_pct = 100;
+        std::int64_t last_shortage = INT64_MIN / 2;
+        friend bool operator==(const Share&, const Share&) = default;
+    };
+
+    struct ForcedNorm {
+        std::int64_t day = 0;
+        SettlementId settlement = kNoSettlement;
+        std::uint32_t kind = 0;
+        std::array<std::int64_t, 3> params{};
+        friend bool operator==(const ForcedNorm&, const ForcedNorm&) = default;
+    };
+
+    struct CastroFood {
+        SettlementId id = kNoSettlement;
+        std::int64_t unit_kcal = 0;
+        FoodLedger ledger;
+        friend bool operator==(const CastroFood&, const CastroFood&) = default;
+    };
+
+private:
+    struct Norm {
+        bool found = false;  // false: no params (an option without an order)
+        std::int64_t day = 0;
+        std::array<std::int64_t, 3> params{};
+    };
+    Norm norm(std::uint32_t kind, SettlementId settlement, std::int64_t day) const;
+    void draw_year(World& world, std::int32_t year);
+    void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
+    void settle_departures(World& world);
+    std::int64_t need_of(const World& world, PersonId id, std::int64_t day, std::int64_t unit) const;
+    std::int64_t units_x100(const World& world, PersonId id, std::int64_t day) const;
+    Share& share(PersonId id);
+
+    FoodData data_;
+    const AgendaSystem* agenda_ = nullptr;
+    DemographySystem* demography_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
+    std::vector<CastroFood> settlements_;  // sorted by id
+    std::vector<Share> shares_;            // index = PersonId - 1
+    std::vector<ForcedNorm> forced_;       // in order of arrival
+    YearWeather weather_;
+    bool has_weather_ = false;
+    std::uint8_t forced_year_ = food_code::kAnyYear;
+    std::uint32_t forced_events_ = 0;
+    // Derived (not saved): household of each person on the last day processed
+    // (rebuilt after a load) and the events already read.
+    std::vector<PersonId> house_;
+    std::size_t events_seen_ = 0;
+    bool rebuild_ = false;
+};
+
+}  // namespace galsim

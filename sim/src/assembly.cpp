@@ -9,6 +9,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
 
 namespace galsim {
@@ -106,6 +107,9 @@ constexpr ParameterSlot kParameters[] = {
                Fixed::lit(1.0)),
     fixed_slot("sustituto_ganado", "indicador", &AssemblyParams::substitute_livestock, Fixed::lit(0.0),
                Fixed::lit(1.0)),
+    fixed_slot("poca_comida_semanas", "semanas", &AssemblyParams::low_food_weeks, Fixed::lit(0.0), Fixed::lit(52.0)),
+    fixed_slot("poca_comida_escala", "semanas", &AssemblyParams::low_food_scale, Fixed::lit(0.1), Fixed::lit(52.0)),
+    fixed_slot("ganado_factor", "factor", &AssemblyParams::livestock_factor, Fixed::lit(0.0), Fixed::lit(10.0)),
 };
 
 constexpr std::string_view kIndicatorIds[kIndicators] = {"sin_techo", "poca_comida", "pocos_brazos", "ninos",
@@ -597,6 +601,25 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
     }
     const Settlement* s = world.settlements().find(settlement);
     const Fixed roofless = day - s->founded_day < agenda.params.new_settlement_days ? p.substitute_roofless : Fixed::zero();
+    // The real food of each house, where it is on (ADR 0031).
+    const bool with_food = food_ != nullptr && food_->enabled_for(settlement);
+    std::vector<Fixed> low_food(groups.size(), p.substitute_low_food);
+    std::vector<Fixed> livestock(groups.size(), p.substitute_livestock);
+    if (with_food) {
+        std::vector<Fixed> heads(groups.size());
+        Fixed total;
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            const HouseFood food = food_->group(world, groups[g], day);
+            const Fixed weeks = Fixed::ratio(food.weeks_x10(), 10);
+            low_food[g] = clamp01((p.low_food_weeks - weeks) / p.low_food_scale);
+            for (const Fixed h : food.heads) heads[g] += h;
+            total += heads[g];
+        }
+        const Fixed mean = groups.empty() ? Fixed::zero() : total / Fixed::from_int(static_cast<std::int32_t>(groups.size()));
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            livestock[g] = mean > Fixed::zero() ? clamp01(p.livestock_factor * heads[g] / mean) : Fixed::zero();
+        }
+    }
 
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -659,8 +682,8 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
             if (age < p.children_age) ++house.small_children;
         }
         house.indicators[kRoofless] = roofless;
-        house.indicators[kLowFood] = p.substitute_low_food;
-        house.indicators[kLivestock] = p.substitute_livestock;
+        house.indicators[kLowFood] = low_food[g];
+        house.indicators[kLivestock] = livestock[g];
         house.indicators[kFewArms] =
             house.arms == 0 ? Fixed::one()
                             : clamp01((Fixed::ratio(house.members, house.arms) - p.few_arms_threshold) / p.few_arms_scale);
