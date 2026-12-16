@@ -343,6 +343,13 @@ Limitaciones **[CONSENSO]** sobre el método:
 
 **D · Épocas sin nombres conocidos** (Neolítico, Calcolítico, Bronce). Propuesta para el director: en esas épocas, usar **apodos descriptivos** en castellano ("la del río", "el de la piedra") o un sistema de nombres inventados, explícitamente marcados como ficción en el códice. Cualquier lista de nombres "prehistóricos" sería invención pura **[RECONSTRUCCIÓN]**.
 
+### 4.6 ¿El nombre del padre o de la madre? (respuesta a Roi, 16-12-2026)
+
+- **Qué sabemos.** La filiación epigráfica (*X Y f.*) permite ver si un hijo repite el nombre del padre. Creo recordar casos así en la epigrafía hispana indígena, pero no los he comprobado esta sesión **[SIN VERIFICAR]**. No conozco ningún estudio que lo muestre como costumbre del Noroeste, y para las madres hay muy pocos datos (filiaciones maternas escasas, §4.2).
+- **Qué no sabemos.** Si era habitual, raro o evitado. Además, todo es de época romana (§4.1).
+- **Decisión para el juego [RECONSTRUCCIÓN, regla de jugabilidad]:** se evita, porque no hay base para hacerlo habitual y en pantalla parece una errata.
+- **Regla para Antía:** al nombrar a un recién nacido, se excluye el nombre de su progenitor del mismo sexo (la madre para una hija, el padre para un hijo), esté vivo o muerto. Esta exclusión tiene la misma prioridad que la del hermano vivo: solo se levanta si no queda ningún nombre libre en la lista de esa época y sexo. El nombre del progenitor del otro sexo no se puede repetir por construcción, porque las listas van por sexo.
+
 ## 5. Teónimos indígenas
 
 | Teónimo | Dato | Certeza |

@@ -175,6 +175,22 @@ Informe legible con gráficas: `docs/informes/demografia.html` (se regenera con 
 - **[CONSENSO sobre el texto] / [DEBATIDO sobre su valor]** Estrabón (III 3, 7) cuenta que los montañeses exponían a los enfermos en los caminos para que quienes habían sufrido lo mismo les aconsejaran remedios, como los egipcios. Es probablemente un **tópico** literario (Heródoto atribuye una costumbre parecida a los babilonios), aunque indica medicina popular compartida.
 - **[DEBATIDO]** Las "saunas" castreñas pudieron tener una función higiénica además de ritual (ver `arquitectura-y-yacimientos.md`).
 
+#### Causa de la muerte infantil en el texto del juego (P104, 16-12-2026)
+
+No hay restos ni proporciones del Noroeste (arriba). La tabla de Roi vale como **lo que diría la gente**, no como diagnóstico, con estas certezas:
+
+| Edad o momento | Frase | Certeza | Base |
+|---|---|---|---|
+| Menos de 28 días | «a los N días de nacer» (sin causa) | [CONSENSO] que esta es la etapa de más riesgo; sin causa porque nadie la sabría | Demografía histórica general |
+| Destete (edad sin fecha en el Noroeste) | «de unas diarreas» o «de unas fiebres» | [RECONSTRUCCIÓN] | §4.4 (analogía con poblaciones agrícolas preindustriales) |
+| Verano | «de unas diarreas» o «de unas fiebres» | [RECONSTRUCCIÓN] | El pico de diarreas infantiles en verano es conocido en la Europa preindustrial; no tengo a mano una cita con página **[SIN VERIFICAR]** |
+| Invierno | «de un mal de pecho» o «de unas fiebres» | [RECONSTRUCCIÓN] | §4.4 (humo del hogar, frío) |
+| Resto | «de unas fiebres» | [RECONSTRUCCIÓN] | Expresión vaga a propósito |
+| Nada encaja | «sin que se supiera de qué» | — | — |
+
+- **Ajuste:** «de unas fiebres» siempre entra entre las posibles, para que la estación sugiera sin dictar. Los pesos iguales son **equilibrio**, no dato.
+- El códice debe decir que son causas tal como las contarían, no medidas.
+
 ### 4.5 Tamaño de los asentamientos y población
 
 - **[CONSENSO]** La gran mayoría de los castros son pequeños; los poblados de 10–25 ha (Santa Trega, San Cibrao de Las, Briteiros, Sanfins) son una excepción del sur y de la fase final (ver `arquitectura-y-yacimientos.md`).
