@@ -1479,18 +1479,28 @@ def moorland(bpy, build, heights, field, ring, cam_xy, coll, thr=None, tiers=Non
         ys = (GY + rng.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
         d = np.hypot(xs, ys)
         m = (d >= r0) & (d < r1)
-        xs, ys = xs[m], ys[m]
+        xs, ys, d = xs[m], ys[m], d[m]
         dring, inside = build.poly_dist(xs, ys, ring)
         p = moor_mask(xs, ys, thr)          # grazed clearings stay grass
+        # the scrub margin of every grove (gorse, broom, young oak and hazel at the edge), also
+        # next to a grazed clearing: it hides the bare trunks that read as a park
+        Fx = field(xs, ys)
+        p = np.maximum(p, np.clip(1 - np.abs(Fx - thr - 0.02) / 0.06, 0, 1) * 0.9)
+        # and where the groves were cut back round the hill (no trees within ~110-140 m): the
+        # scrub that grows back on the felled edge
+        p = np.where((Fx > thr) & (d < 230), np.maximum(p, 0.55), p)
         ok = (~inside) & (dring > 30) & (rng.uniform(size=len(xs)) < 0.92 * p)
         ok &= np.hypot(xs - cam_xy[0], ys - cam_xy[1]) > 14
         if tiers is not None:       # not on the plots of the other communities, not on the paths
             ok[ok] &= (tier_attr(tiers, "field", xs[ok], ys[ok]) < 0.5) & (tier_attr(tiers, "trodden", xs[ok], ys[ok]) < 0.2)
-        xs, ys = xs[ok], ys[ok]
+        xs, ys, Fx = xs[ok], ys[ok], Fx[ok]
         n = len(xs)
         u = rng.uniform(size=n)
         v = np.where(u < 0.55, rng.integers(0, 3, n), np.where(u < 0.80, 3, np.where(u < 0.92, rng.integers(4, 6, n), 6)))
         s_ = rng.uniform(0.8, 1.45, n) * k
+        margin = Fx > thr - 0.04            # the wood margin: tall gorse, broom, hazel
+        v = np.where(margin, np.where(u < 0.5, 3, rng.integers(4, 6, n)), v)
+        s_ = np.where(margin, s_ * 1.6, s_)
         pts.append(np.stack([xs, ys, heights(xs, ys) - 0.06], 1))
         scl.append(np.stack([s_, s_, s_ * rng.uniform(0.8, 1.15, n)], 1))
         var.append(v)
