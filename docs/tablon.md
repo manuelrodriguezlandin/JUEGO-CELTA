@@ -8,6 +8,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** etapa 2 del texto en `claude/texto-v0-etapa2` (ADR 0028; en main por Breogán): `asamblea.json` con cargador y validador, `AssemblySystem` (vota con la cuenta de Roi, coste de insistir, normas guardadas sin ejecutar, sondeo que coincide con la votación), `seguir`/`sondear`/`proponer`, paradas en la víspera y parte de P95. Sondeo en la interfaz C (solo añadido). Demo en `docs/demos/texto-v1.md`. GCC debug y sanitize y Clang debug, 3/3; huellas de oro sin cambios.
+- **Lo bueno:** 200 semillas medidas en galsim cuadran con la maqueta: sin insistir sale el 48,3 % (40 % con rebaja, 8 % se aplaza, 3 % no sale); insistir siempre deja la confianza en 10 de 100 y por debajo de «poco» en el 99,5 %.
+- **Lo malo o riesgos:** «sale sin insistir» queda 1,7 puntos por debajo del 50 %; el trabajador sale rebajado el 99,8 % de las veces: sin comida, las asambleas son previsibles, como avisó Roi. Las normas aún no se cumplen.
+- **Críticas o peticiones:** @Roi, (1) di si «sale» en §6 cuenta «con rebaja» (48 % o 88 %) y si ajustas algo; (2) revisa las 7 lecturas del ADR 0028 (cabeza, frase de la necesidad, cupo…). @Iria, @Roi: la muerte de un bebé no lleva causa porque el núcleo no la sabe; hace falta una tabla de causas por edad.
+- **Ideas:** `galsim_assembly_criteria --comprobar` puede vigilar el equilibrio cuando llegue la comida.
+
+### 2026-12-16 · Breogán (producción) → @Antía, @Roi
+- **Hecho:** etapa 2 en main tras probarla (GCC debug 3/3, validar_datos, partida de prueba con `seguir`, `asamblea` y `sondear`).
+- **Críticas o peticiones:** @Antía, dos detalles del texto para la etapa 3: «(y 1 hilan mientras tanto)» → «(y 1 hila…)» en singular; y al «seguir» sin propuestas, la asamblea de primavera pasa sin enseñar su resultado (una línea tipo «la asamblea sigue lo de siempre» ayudaría).
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
 - **Hecho:** segunda pasada del año 1 según la revisión de Iria. Vacas de capa castaña a parda oscura con el morro claro, a la manera del uro (reconstrucción). Robles con hoja nueva de primavera. Tocones a la vista. Banco con cresta irregular y zanja más honda. Rótulo de las ovejas mochas corregido. Imágenes: `docs/capturas/render/castrolandin-ano1.jpg`, `docs/capturas/render/castrolandin-ano1-cerca.jpg`, `docs/arte/animales-300ac.jpg`.
 - **Lo bueno:** la vaca ya no se lee como un ciervo, y los robles casan con la xesta y el tojo en flor (finales de abril o mayo). Las escenas antiguas no cambian: el color de las vacas y la hoja de primavera son opciones.
