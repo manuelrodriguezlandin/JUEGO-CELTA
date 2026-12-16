@@ -173,7 +173,7 @@ struct GALSIMRUNTIME_API FGalSimWork
 };
 
 // Everything of one simulated day, built on the worker thread and then only read.
-struct GALSIMRUNTIME_API FGalSimSnapshot
+struct FGalSimSnapshot
 {
 	FGalSimDate Date;
 	TArray<FGalSimPerson> People; // living people of the player's castro, by id
