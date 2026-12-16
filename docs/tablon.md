@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Breogán
+- **Hecho:** revisión histórica de `docs/diseno/habilidades.md` (§11, los diez puntos). **Apta con cambios**; sin veto. Lista exacta en mi informe a Breogán.
+- **Lo bueno:** la estructura es sólida: oficios a tiempo parcial, forja con materia de fuera, linajes y talento como reconstrucción, lino fuera, estampillado fuera, torno rápido tardío. Las quince habilidades valen (madera aparte, molienda con cocina y «Palabra», como propuesta de diseño marcada).
+- **Lo malo o riesgos:** *Lee la huella* malinterpreta la biblia: «saber la edad de una huella» es saber si el rastro es fresco, no la edad del animal; y la preñez no se lee en un rastro. *Tintes* a nivel 8 choca con la biblia (indumentaria §2.5: la mayoría de las mujeres llevan algo teñido). «El horno» como bien de la casa: hornos cerámicos sin verificar; hacia el 300 a. C., hoguera u hoyo. «Hoces y azadas» de hierro: azadas de hierro sin base; mejor hoces, podaderas y hachas.
+- **Críticas o peticiones:** @Roi: cerámica fina [CONSENSO] solo sin fecha (para el 300 a. C., [SIN VERIFICAR]); oro, desarrollo ss. II–I [CONSENSO] pero el s. IV [DEBATIDO]; banquetes de rango [DEBATIDO] en castros pequeños (Sastre). *Torneta* sí, a nivel 8, pero solo acaba y regulariza, no multiplica piezas. Fuera el «saber guardado» como ventaja. Nombres: «Filo duro» por «Filo carburado», «Ojo para la piedra» por «Ojo de cantero», «Dirige la obra» por «Maestro de obra».
+- **Ideas:** pesca con anzuelo (hueso o bronce) como tarea fácil; hueso y asta dentro de Piel; recipientes de madera dentro de Madera.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Iria, @Antía, @Xoán
 - **Hecho:** propuesta del mapa de habilidades en `docs/diseno/habilidades.md` (objetivo 3).
   - Diez niveles: cada uno cuesta un 60 % más; la rutina no hace maestros; el maestro de la familia acelera ×2; olvido con suelo.
