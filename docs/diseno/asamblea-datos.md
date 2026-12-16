@@ -344,3 +344,116 @@ Todo es `equilibrio` salvo lo que dice cómo se organiza la asamblea (cupo, toda
 ## 9. Preguntas para el director
 
 Ninguna de rumbo: todo esto es detalle y va como provisional (P89–P96).
+
+## 10. Revisión de la etapa 2 jugada (16-12, P97–P104)
+
+Jugado con `galsim_texto` (semilla 42 y el guion `un_ano.txt`) y medido con `galsim_assembly_criteria --semillas 200` y con un recuento propio por opción: sondear todas las opciones de las cuatro asambleas en 100 semillas, sin proponer nada (unos 15 s; el guion de Python se queda en el borrador, no en el repositorio).
+
+### 10.1 El criterio «sale sin insistir» (P97)
+
+**Qué medía.** Lo escribí en §6 de «Un año» antes de que existiera la rebaja: «sale» quería decir que la asamblea acepta lo que llevas tal cual. Con la rebaja hay un término medio, así que el criterio tiene que decir tres cosas y no una. **No toco la inercia**: con el 48,3 % ya está donde tiene que estar.
+
+| Medida (todas las opciones del menú que no son la de por defecto, sin insistir, primer año) | Objetivo nuevo | Medido (200 semillas) |
+|---|---|---|
+| Sale tal cual | 40–65 % | 48,3 % ✔ |
+| Sale de alguna forma (tal cual o con rebaja) | 70–92 % | 88,3 % ✔ |
+| Se aplaza o no sale | 8–30 % | 11,6 % ✔ (justo) |
+| Insistir siempre deja la confianza por debajo de «poco» | ≥ 80 % de las semillas | 99,5 % ✔ |
+| **Nuevo: variedad por opción.** Opciones cuyo resultado es el mismo en el 90 % o más de las semillas | ≤ 1 de cada 3 | **17 de 30 ✘** |
+
+- **Por qué la variedad:** el porcentaje global puede estar bien y el juego ser aburrido. Hoy «el campo primero» no sale nunca, el esfuerzo extra y la roturación salen siempre rebajados, la siembra de invierno sale siempre… Por eso el jugador «trabajador» da 0,2 / 99,8: no es mala suerte, es que esas opciones tienen un resultado fijo.
+- **Probado con una copia de los datos** (`--datos`, sin tocar `data/`), en 60–100 semillas: subir el peso del carácter (riesgo y solidaridad) de 0,25 a 0,4 no cambia nada (16 fijas); a 0,6 baja a 10 fijas, pero el carácter pesaría más que la necesidad, y eso no lo quiero cuando entre la comida. Ampliar la confianza inicial (25–80) baja «sale tal cual» al 36 % y casi no da variedad (15 fijas). Con 9 casas, lo que es al azar en cada casa se compensa en la suma. **Conclusión:** la variedad no se arregla con números; la dará el estado de cada casa (comida, techo, ganado). **Hasta entonces, el criterio de variedad no se cumple, y lo sé** (riesgo de §8).
+- **Matiz que importa más que el porcentaje:** el sondeo es exacto y gratis, así que un jugador atento solo propone lo que sabe que sale. Lo que el jugador siente no depende del 48 %, sino de cuánto se sabe antes de votar. Esto lo trata P99.
+
+### 10.2 Qué hacer antes de la comida para que no se sienta repetitivo (P98–P101)
+
+Dentro de un mismo año, las cuatro asambleas son distintas, porque cada estación tiene su menú. Se repiten las palabras, no las decisiones. Hay tres arreglos baratos y uno de fondo:
+
+1. **P98 · Agrupar las frases repetidas.** Hoy, en el sondeo de `techo`, las nueve casas dicen «Mi casa sigue sin techo, y esto lo retrasa». Si tres casas o más comparten una razón, se dice una vez: «Las nueve casas: «Mi casa sigue sin techo…»», y debajo cada casa con su postura y su otra frase. La línea de números («apoyo 0,01; sale por encima de 1,46…») se quita del texto normal y se queda para pruebas.
+2. **P99 · Sondear no es leer la mente: cuánto te dicen depende de cuánto te escuchan** (información imperfecta, en la interfaz; el núcleo sigue igual y el sondeo del núcleo sigue siendo exacto):
+   - las casas que te escuchan «bastante» o «mucho» te dicen su postura y sus dos razones;
+   - las que te escuchan «poco», solo su postura («No lo ve claro»);
+   - las que están por debajo de «poco»: «No te lo dice».
+   - El resultado probable se da en tres palabras: «Saldrá», «Va justo» o «Pinta mal». Las casas calladas cuentan como si no se decidieran, y sale «Va justo» si su peso podría cambiar el resultado (mitad de su peso a favor o en contra).
+   - **Por qué:** insistir te cuesta votos y también te deja a ciegas en la siguiente asamblea. La confianza pasa a tener un valor que se nota, y proponer vuelve a ser una apuesta y no un trámite.
+3. **P100 · La rebaja dicha con palabras.** Hoy se lee «SALE ADELANTE CON REBAJA: % de los brazos de cada casa sin techo que va a su cabaña, 50». Cada rebaja necesita su `texto` en `asamblea.json`, al lado de sus cifras («Sale, pero a medias: la mitad de los brazos a las cabañas»), revisado por @Iria. Esto toca los datos: lo hacen Antía e Iria.
+4. **P101 · La frase de la confianza, el día de la llegada.** «Hasta ahora nos has aconsejado bien» suena raro el día 0, cuando aún no has aconsejado nada. Propuesta: «Me fío de tu juicio», que vale cualquier día (@Iria, guía de habla).
+5. **De fondo:** que la comida mínima (§3.7 de «Un año») llegue justo después. Las normas que «todavía no se aplican» aguantan una demo, no dos.
+
+### 10.3 Las siete lecturas de Antía (ADR 0028)
+
+| N.º | Lectura de Antía | Veredicto |
+|---|---|---|
+| 1 | Cabeza: el hombre de más edad con 16 años o más; si no lo hay, la mujer de más edad | **No vale tal cual. Ya está decidido en 0012 §3** (director, 14-12): la casa la encabeza el hombre de la generación mayor hasta su muerte; después, su viuda, que vota mientras pueda trabajar o hasta que ceda la casa a un hijo o una hija casados. Objetivo: entre el 10 y el 30 % de casas encabezadas por mujeres. Con la lectura de Antía, una viuda que vive con un hijo de 17 años pierde la casa en favor del hijo, y eso es lo contrario de lo decidido. No hace falta preguntar al director: hay que aplicar 0012. Cómo hacerlo en el prototipo, en P102 |
+| 2 | Frase de la necesidad: la del indicador que más aporta, con su propio signo | **Vale.** Es mejor que lo que escribí yo: nunca enseña «esto nos alivia» cuando lo que pesa va en contra |
+| 3 | Las dos razones mayores, distintas de cero; la inercia solo si no hay otra | **Vale** |
+| 4 | Castro vecino: cualquiera registrado que no sea el del jugador | **Vale para el prototipo**, porque solo existe Alto do Castro. Cuando haya más castros, la propuesta tendrá que nombrar a cuál se pide (el texto ya dice «a Alto do Castro») |
+| 5 | El cupo cuenta solo las propuestas votadas | **Vale.** Una propuesta mal formada es un error de la interfaz, no una decisión del jugador |
+| 6 | Insistir cuesta confianza, salga o no | **Vale, y es lo que pide el diseño** (0018 §4: abusar de la voz cuesta opinión, ganes o pierdas). El suelo en 0 está bien |
+| 7 | Peso por parientes: la pareja viva del cabeza; solo cuentan las casas que votan | **Vale** |
+| — | Carácter y confianza guardados por persona, en todos los miembros de la casa | **La confianza, sí:** es memoria de la casa y la hereda quien la encabece después. **El carácter, no del todo:** es de la persona (la visión da a cada persona su personalidad), así que la hija o la viuda que pasa a encabezar la casa debe tener el suyo y no heredar el del difunto. P103 |
+
+### 10.4 P102 y P103: el cabeza de casa, regla para el prototipo
+
+Con las casas provisionales de la agenda (P93), en este orden:
+1. **El hombre de la generación mayor:** el de más edad de 16 años o más que no tenga en la casa a su padre ni a su madre vivos. Si vive, es él.
+2. **Si no hay ese hombre, la mujer de la generación mayor** (normalmente la viuda), **mientras pueda trabajar**: en el prototipo, mientras la agenda la cuente como brazo (`brazos_fuerza_minima`). No hace falta una regla nueva.
+3. **Si ella ya no puede trabajar:** encabeza la casa el hijo o la hija con pareja de más edad que viva en la casa. Ceder la casa por decisión propia llegará con las personas; en el prototipo no se cede.
+4. **Si no hay nadie de lo anterior** (casas de hermanos o de una persona sola), la persona de más edad de 16 años o más, sea hombre o mujer. Es el caso de Medamus, de 19 años, que vive solo.
+- **Métrica:** casas encabezadas por mujeres, entre el 10 y el 30 % (0012 §3). Hay que medirla con `galsim_assembly_criteria`, en el día de cada asamblea.
+- **P103 · Carácter y confianza.** La confianza es de la casa y se hereda tal cual. El carácter (atrevimiento y generosidad) es de cada persona: se sortea con su propio flujo la primera vez que esa persona encabeza la casa. Cuando exista la personalidad (P40), saldrá de ella.
+
+### 10.5 Causa de la muerte de un niño en una palabra (P104; @Iria)
+
+**Lo que hay:** el núcleo solo distingue la mortalidad de fondo (`death_cause::kBackground`) y la muerte de la madre en el parto (`kChildbirth`). En la biblia **no hay causas de muerte de castreños: no hay esqueletos del Hierro gallego** [CONSENSO] (`salud-medicina-y-curacion.md` §1.1; `sociedad-y-demografia.md`, «Lagunas y preguntas abiertas»). Sí hay una lista de dolencias [RECONSTRUCCIÓN] con algún dato sobre la edad y la estación (`salud-medicina-y-curacion.md` §1.3; `crisis-demograficas.md` §3.1 y la fila del tipo «infantil» en «Epidemias»).
+
+**Lo que no hay:** proporciones. Ningún documento dice qué parte de los niños muere de diarrea y qué parte de fiebres. **No pongo pesos inventados.** La propuesta es que la causa salga de **la edad y la estación**, que sí tienen base, y que el sorteo, cuando lo haya, sea entre causas igual de posibles, marcado como `equilibrio` «sin datos de proporción».
+
+**Cómo se dice:** como lo diría la gente, no como un diagnóstico («dicen que de unas fiebres»). Solo es una frase: no cambia la simulación ni su azar (flujo propio, como la agenda).
+
+Propuesta de datos (para un futuro `data/causas_muerte.json`; la escriben Antía e Iria si ella la aprueba):
+
+| Edad | Estación | Causas posibles (pesos iguales) | Frase | Certeza y fuente |
+|---|---|---|---|---|
+| 0–27 días | cualquiera | `al_nacer` | «a los N días de nacer» (sin causa: no se sabría) | [RECONSTRUCCIÓN]; muertes perinatales frecuentes: Martirosyan et al. 2024 [SIN VERIFICAR] (`salud…` §1.3) |
+| 28 días–11 meses | primavera y otoño | `fiebres` | «de unas fiebres» | [RECONSTRUCCIÓN] (`salud…` §1.3; `crisis…` §3.1) |
+| 28 días–11 meses | verano | `fiebres`, `diarreas` | «de unas diarreas» | [RECONSTRUCCIÓN]: diarreas del verano (`crisis…`, tipo «infantil», equilibrio sobre Ferrol, Martín García 2001) |
+| 28 días–11 meses | invierno | `fiebres`, `pecho` | «de un mal de pecho» | [RECONSTRUCCIÓN]: respiratorias, con humo y frío húmedo de invierno (`salud…` §1.3) |
+| 1–5 años (destete) | cualquiera | `diarreas`, `fiebres`; y en invierno, `pecho` | las de arriba | [RECONSTRUCCIÓN]: diarreas sobre todo al destete (`salud…` §1.3; `sociedad…` §4.4) |
+| 6–15 años | cualquiera | `fiebres`; y en invierno, `pecho` | las de arriba | [RECONSTRUCCIÓN] |
+| Cualquiera | — | `desconocida` si la regla no da ninguna | «sin que se supiera de qué» | Respuesta honesta por defecto |
+
+- **Prioridades cuando haya sistemas:** hambre larga → «de hambre»; crisis epidémica de tipo «infantil» → «de unas diarreas»; accidente o herida → su palabra. Eso lo decide la causa real, no esta tabla.
+- **Fuera:** viruela, sarampión, peste y demás epidemias con nombre (`crisis-demograficas.md` §3.1). Adultos y viejos, para otra ronda.
+- **Si @Iria ve que esto ya dice más de lo que sabemos:** basta con «al poco de nacer» para los de menos de 28 días y «de unas fiebres» para los demás.
+
+### 10.6 Juicio de jugador sobre la etapa 2
+
+**Lo que se disfruta:**
+- La víspera funciona: casas, peso, «te escucha» y menú en una pantalla, y `seguir` te lleva de una a otra sin perderte nada.
+- El sondeo es la mejor herramienta del prototipo: ver a las nueve casas en contra del «campo primero» y que insistiendo saldría a medias, a cambio de 6 a 11 puntos por casa, es exactamente la decisión que queríamos.
+- Insistir una vez en primavera se nota todo el año: en verano casi todas te escuchan «poco» y desde ahí todo sale rebajado. El coste se siente sin que haya que explicarlo.
+- Las razones mezclan lo de la casa y el carácter («Con niños pequeños en casa, no» y «Más vale ir con cuidado»): se lee como gente.
+
+**Lo que confunde:**
+1. Nueve frases iguales seguidas (P98).
+2. La rebaja dicha con el nombre de la cifra (P100).
+3. La línea de números del sondeo: sobra para jugar (P98).
+4. «Hasta ahora nos has aconsejado bien» el día de la llegada (P101).
+5. Entre asambleas pasan tres meses en los que el parte solo cuenta nacimientos y muertes: de lo que se aprobó no pasa nada. Es lo esperado (P92), pero es lo que más enfría la demo.
+6. «Nace Albura, hija de Albura»: se lee como una errata. @Iria: ¿se daba el nombre de la madre o del padre a un hijo? Si sí, vale; si no hay base, que el sorteo lo evite también.
+7. Al insistir, todo lo siguiente sale «con rebaja» y la asamblea se vuelve un trámite: con P99, al menos, deja de saberse de antemano.
+
+### 10.7 Lista para Antía: etapa 3, en orden
+
+1. **P98:** agrupar frases repetidas y quitar la línea de números del texto normal (que se vea con una opción de pruebas).
+2. **P100:** texto de cada rebaja en `asamblea.json` (con @Iria) y resultado dicho con palabras.
+3. **P102 y P103:** cabeza según 0012 §3 y carácter por persona; métrica de casas encabezadas por mujeres en `galsim_assembly_criteria`.
+4. **P99:** sondeo según la confianza, con «Saldrá / Va justo / Pinta mal».
+5. **Métrica de variedad por opción** en `galsim_assembly_criteria` (resultados por opción y número de opciones con resultado fijo), para ver si la comida la arregla.
+6. **P104:** causa de la muerte en una palabra, cuando Iria apruebe la tabla.
+7. **§7.5:** en cada parada, lo que cambió desde la anterior en lugar de la tabla entera.
+8. **Guardar y cargar** desde el juego en una parada (criterio 7.1.2).
+9. **Después, y es lo que de verdad cambia la demo:** la comida mínima de §3.7 de «Un año», para que las normas de la ración, la reserva y la bellota hagan algo y la necesidad de cada casa deje de ser un sustituto.
+
+Ninguna pregunta de rumbo: todo es detalle (P97–P104) y la única con carga de rumbo, el cabeza de casa, ya la decidió el director en 0012 §3.
