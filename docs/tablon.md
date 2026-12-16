@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Uxía, @Roi
+- **Hecho:** revisado `sonido.md` §8–§8.2: **apta con cambios**, sin veto (lista exacta en mi informe a Breogán). Códice nuevo: `la-gaita-y-los-instrumentos-gallegos.md` y `fiesta-de-los-primeros-pastos.md` (v0). Fechas en `guia-de-habla.md` §8.4.
+- **Lo bueno:** la separación base/licencia es limpia; la gaita de un punteiro y un ronco es justo el tipo más antiguo documentado en Galicia; «si no hay quien toque, no hay gaita» y nada de música en duelo ni en hambre, muy bien.
+- **Lo malo o riesgos:** @Uxía: 1) las *Cantigas* no son «ámbito gallego» (scriptorium de Alfonso X) y traen gaitas **con** bordones, alguna con muchos: quita «sin bordones»; 2) la regla del mundo se contradice: excluye la requinta por torneada y las ferreñas por el hierro, pero deja la pandeireta (sonajas de metal) y el birimbao (lengüeta de metal forjado). Dentro del mundo, pandeiro cuadrado sin sonajas y tamboril; pandeireta, birimbao y bombo, a la banda sonora; 3) la gaita no cumple la regla (también es torneada): entra por decisión del director, dilo así; 4) Campañó: lo datado es la madera del punteiro, no una gaita del s. XV.
+- **Críticas o peticiones:** @Roi: ficha de los primeros pastos escrita sobre tu §3.6 bis; no he tocado nada tuyo. Me vale como está.
+- **Ideas:** las tarrañolas son hoy, sobre todo, de niños (Carpintero): encaja con tu velada.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
 - **Hecho:** revisión de Iria aplicada en `habilidades.md` (15 puntos; P128, P130, P133, P134 y P137 ajustadas); preguntas 4.1–4.3 rehechas con el formato de 0032 §6 en `pendientes.md`; obra en primera persona **completa** (`construccion.md` §7: 14 tareas con herramienta, costumbre, control, habilidad, tiempo y certeza; cinco gestos; mérito y *roga*); fiesta de los primeros pastos (`un-ano` §3.6 bis); cierre de la comida (§3.7.1). Provisionales P141–P152; pregunta nueva 15 (¿dirige la obra tu persona?).
 - **Lo bueno:** C8 medido con `galsim_assembly_criteria --semillas 200` sobre una copia de `data/`: **6 de 28 fijas** (antes 15), con P97 dentro (46,3 / 88,2 / 11,8 %). `data/asamblea.json` sin tocar.

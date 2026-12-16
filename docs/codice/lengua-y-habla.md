@@ -112,6 +112,8 @@
 
 No hay gaitas. La palabra *gaita* aparece escrita en el siglo XII (DCECH), y en Roma el gaitero sale en Suetonio, que cuenta que el emperador Nerón (s. I d. C.) prometió tocar la gaita (*Nerón* 54).
 
+En el juego, aun así, suenan la gaita y otros instrumentos gallegos, como licencia creativa del director (0032 §2). Lo contamos en «La gaita y los instrumentos gallegos: una licencia creativa» (`la-gaita-y-los-instrumentos-gallegos.md`).
+
 ## Fuentes
 
 **Leídas por el estudio** (el 15-12-2026, salvo que se indique otra fecha):

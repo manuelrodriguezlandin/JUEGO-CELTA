@@ -45,6 +45,8 @@ Un archivo por tema, con este orden:
 |---|---|---|
 | [`lengua-y-habla.md`](lengua-y-habla.md) | La lengua de los galaicos, por qué en el juego hablan castellano (licencia creativa, decisión 0020 §5) y la música (0020 §4) | v0, revisada por Iria (16-12-2026) |
 | [`castrenos-galaicos-y-celtas.md`](castrenos-galaicos-y-celtas.md) | Cómo llamamos a la gente del juego (castreños, galaicos y los pueblos, decisión 0024 §2), el debate «celta» y si Castrolandín era de los *Cileni* | v0, pendiente de revisión de Iria en otra instancia |
+| [`la-gaita-y-los-instrumentos-gallegos.md`](la-gaita-y-los-instrumentos-gallegos.md) | Qué se sabe de la música del Hierro, desde cuándo hay noticia de la gaita y de los demás instrumentos gallegos, y la licencia creativa que los hace sonar (0032 §2) | v0, pendiente de revisión de Iria en otra instancia; fechas de Carpintero Arias pendientes |
+| [`fiesta-de-los-primeros-pastos.md`](fiesta-de-los-primeros-pastos.md) | La quinta fiesta, hacia el 20-3: salida del ganado, asamblea y comida (0032 §3), toda [RECONSTRUCCIÓN] | v0, pendiente de revisión de Iria en otra instancia |
 
 ## Entradas previstas
 

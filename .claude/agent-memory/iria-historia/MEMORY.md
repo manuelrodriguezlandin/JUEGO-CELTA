@@ -38,3 +38,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - 16-12: revisé vista año 1 (Xoán) y frases de asamblea (Roi). Ojo recurrente en renders: coherencia estación-follaje y capa del ganado (biblia §3.4 pide pardo/castaño). En frases: evitar refranes castellanos reconocibles y coloquialismos («jugársela»).
 - 16-12 (año 1, 3.ª pasada, y comida de Roi): apta con cambios. Vigilar tocones sobre tierra removida o dentro de plantas de casa. Diseño de hambre: el exceso de mortalidad va a todas las edades con el reparto de `crisis-demograficas.md` (no solo <5 y >60). Estrabón III 3, 7 (Loeb II p. 75): orden por edad y rango, no cantidades.
 - 16-12 (habilidades de Roi): apta con cambios. Errores a vigilar: «edad de una huella» (caza-pesca §3) = frescura del rastro, no edad del animal; tintes son domésticos (indumentaria §2.5), no de maestra; hornos cerámicos [SIN VERIFICAR] (300 a. C.: hoguera u hoyo); azadas de hierro sin base (tabla §9 de economía: hoces, podaderas, hachas).
+
+## 16-12 (música: gaita e instrumentos gallegos, 0032 §2)
+- Carpintero Arias, *Os instrumentos musicais na tradición galega*, está entero en línea en consellodacultura.gal/asg/instrumentos/ (bloqueado en la nube; el buscador con allowed_domains da resúmenes útiles). Pistas en guia-de-habla §8.4.
+- Bloqueados también: cimmedieval.com, commons.wikimedia.org, cultura.deputacionlugo.gal, www.culturagalega.gal, www.diariodepontevedra.es. Dialnet: curl da «connection reset», pero WebFetch guarda el PDF y pdftotext lo lee.
+- Le Barbier Ramos 2006 (*Liño* 12, Dialnet 2106678): organistrum, Pórtico 1188, Portomarín «quizá anterior».
+- Errores a vigilar: «Cantigas = ámbito gallego» y «Cantigas sin bordones»; Campañó = madera del punteiro datada, no gaita del s. XV; pandeireta y birimbao llevan metal.
