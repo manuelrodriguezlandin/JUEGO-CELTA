@@ -96,14 +96,17 @@ def earthworks(x, y, z):
     h = 1.5 * np.clip(fb / 0.12, 0, 1) * np.clip((1 - fb) / 0.06, 0, 1)
     h *= 0.75 + 0.25 * np.sin(fb * 23.0)  # stretches at different stages
     h *= np.where(fb > 0.72, 0.45, 1.0)   # the part nearest the gate only just begun
-    prof = np.clip(1 - (db / 2.0) ** 2, 0, 1) ** 0.45
+    h *= 0.8 + 0.2 * np.sin(fb * 71.0 + 1.3) * np.sin(fb * 37.0)  # dumped basket by basket: lumpy crest
+    # Asymmetric section: steeper on the outside (towards the trench) than inside.
+    outside = np.hypot(x - c[0], y - c[1]) > np.hypot(bank[:, 0].mean() - c[0], bank[:, 1].mean() - c[1])
+    prof = np.clip(1 - (db / np.where(outside, 1.5, 2.4)) ** 2, 0, 1) ** 0.45
     z = z + h * prof
     trench = ring_run(TRENCH_FROM, TRENCH_TO)
     out = trench - c
     trench = trench + out / np.linalg.norm(out, axis=1, keepdims=True) * 6.5
     dt, ft = _nearest(x, y, trench)
     taper = np.clip(np.minimum(ft, 1 - ft) / 0.1, 0, 1)
-    z = z - 0.9 * np.clip(1 - (dt / 0.9) ** 2, 0, 1) * taper
+    z = z - 1.1 * np.clip(1 - (dt / 1.2) ** 2, 0, 1) * taper
     fresh = np.maximum(np.clip((2.1 - db) / 0.5, 0, 1) * (h > 0.08), np.clip((1.5 - dt) / 0.5, 0, 1) * (taper > 0))
     return z, d_ring, inside, fresh
 
@@ -567,7 +570,7 @@ def cast():
         (9, 202, "stand", ["hoe"], 16.0, -44.0, (14.0, -47.0)),
         (9, 203, "carry", [], 19.0, -42.5, (12.0, -36.0)),
         (3, 204, "carry", [], 10.5, -46.0, (6.0, -46.5)),
-        (1, 205, "walk", [], 20.5, -44.0, (16.0, -39.0)),
+        (1, 205, "carry", [], 20.5, -44.0, (16.0, -39.0)),
         # At the stone heap.
         (10, 206, "carry", [], B[0] + 2.4, B[1] + 0.8, (B[0], B[1])),
         (3, 207, "stand", [], B[0] - 2.2, B[1] - 1.0, (B[0], B[1])),
@@ -641,7 +644,8 @@ def place_animals(z_of, mat):
     herds.append(("dog", 700, 9.5, 8.6, math.radians(-120)))
     herds.append(("dog", 701, 2.5, -31.0, math.radians(-80)))
     for k, (kind, seed, x, y, yaw) in enumerate(herds):
-        v, f, _mi, colours = getattr(creatures, kind)(seed)
+        v, f, _mi, colours = (creatures.cow(seed, coat="aurochs") if kind == "cow"
+                                 else getattr(creatures, kind)(seed))
         ob = build.new_mesh_object(f"{kind}_{k}", v, f, mats=[mat], colors=colours)
         ob.location = (x, y, z_of(x, y) - 0.02)
         ob.rotation_euler = (0, 0, yaw)
@@ -863,7 +867,7 @@ def scene(args):
 
     # Vegetation: the general scatter of build.py, then the year-1 additions.
     colls = {
-        "trees": build.variant_collection("tree", [(lambda s=s, k=k: assets.tree(s, k)) for s, k in
+        "trees": build.variant_collection("tree", [(lambda s=s, k=k: assets.tree(s, k, spring=True)) for s, k in
                                                    ((1, "oak"), (2, "oak"), (3, "oak"), (4, "oak"), (5, "hazel"),
                                                     (6, "hazel"), (7, "alder"), (8, "ash"))],
                                           [mats["bark"], mats["leaf"]]),
@@ -903,12 +907,12 @@ def scene(args):
     near_work = np.zeros(len(xs), bool)
     for hx, hy, hrx, hry, _zz in houses:
         near_work |= np.hypot(xs - hx, ys - hy) < max(hrx, hry) + 1.0
-    prob = np.where(inside, 0.05, np.where(dring < 30, 0.08, 0.0))
+    prob = np.where(inside, 0.09, np.where(dring < 30, 0.16, 0.0))
     ok = (RNG.uniform(size=len(xs)) < prob) & ~near_work
     n = ok.sum()
     zs = np.array([z_of(x, y) for x, y in zip(xs[ok], ys[ok])])
     build.point_cloud("stumps", np.stack([xs[ok], ys[ok], zs], 1),
-                      np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1), np.ones((n, 3)),
+                      np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1), np.full((n, 3), 1.4),
                       RNG.integers(0, 6, n), stumps)
     # Heath in the croa: heather, gorse and broom in flower where nobody works yet.
     heath = build.variant_collection("croa_heath", [lambda: assets.shrub(51, "heather"), lambda: assets.shrub(52, "heather"),

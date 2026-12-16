@@ -143,8 +143,9 @@ def _leaf_cluster(buf, rng, centre, radius, count, leaf, mat, base_col, var, squ
         buf.add([p] + rim, [[0, 1 + i, 1 + (i + 1) % k] for i in range(k)], mat, c)
 
 
-def tree(seed, kind="oak"):
+def tree(seed, kind="oak", spring=False):
     """Broadleaf tree with tube branches and leaf cards (no alpha textures).
+    spring=True (oak only): new, pale yellow-green and still thin leaf (late April-May).
 
     Materials: 0 bark, 1 leaves (vertex colour)."""
     rng = np.random.default_rng(seed)
@@ -196,12 +197,16 @@ def tree(seed, kind="oak"):
             _tube(buf, mid, end, trunk_r * 0.25, trunk_r * 0.08, 5, 0, bark)
             ends.append(end)
     crown_r = (height - split) * (0.48 if kind == "oak" else 0.30)
+    thin = 1.0
+    if spring and kind == "oak":
+        leaf_col, thin = (0.24, 0.32, 0.06), 0.6
     for e in ends:
-        _leaf_cluster(buf, rng, e, crown_r * rng.uniform(0.8, 1.1), int(170 * (1.2 if kind == "oak" else 0.9)),
+        _leaf_cluster(buf, rng, e, crown_r * rng.uniform(0.8, 1.1), int(170 * (1.2 if kind == "oak" else 0.9) * thin),
                       0.22, 1, leaf_col, 0.25)
     # Fill the crown interior a bit so it does not look hollow from above.
     centre = top + np.array([0, 0, (height - split) * 0.55])
-    _leaf_cluster(buf, rng, centre, crown_r * 1.35, 900, 0.26, 1, tuple(np.array(leaf_col) * 0.8), 0.2, squash=0.75)
+    _leaf_cluster(buf, rng, centre, crown_r * 1.35, int(900 * thin), 0.26, 1, tuple(np.array(leaf_col) * 0.8), 0.2,
+                  squash=0.75)
     return buf.arrays()
 
 

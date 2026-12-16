@@ -19,7 +19,7 @@ LINEUP = [
     ("Vaca", "1,08 m a la cruz (1,01-1,16)|dato de hueso", "cow", 31, "up", 0.0),
     ("Vaca paciendo", "otra capa|capa y cuernos: reconstrucción", "cow", 32, "graze", 1.9),
     ("Oveja", "0,50 m (0,45-0,60)|dato de hueso", "sheep", 61, "up", 3.45),
-    ("Carnero", "cuernos enroscados|ovejas mochas: dato", "sheep", 60, "up", 4.4),
+    ("Carnero", "cuernos enroscados|ovejas mochas: dato de|La Campa Torres (Asturias)", "sheep", 60, "up", 4.4),
     ("Cabra", "0,64 m (un hueso,|castro romanizado)", "goat", 70, "up", 5.4),
     ("Cabra", "otra capa; cuernos y|barba: reconstrucción", "goat", 73, "graze", 6.45),
     ("Cerdo", "como un jabalí, unos 40 kg|alzada 0,58 m: reconstrucción", "pig", 81, "up", 7.75),
@@ -57,7 +57,7 @@ def render(args):
     build.new_mesh_object("ground", gv, [[0, 1, 2, 3]], mats=[ground])
     for k, (_l, _s, kind, seed, pose, x) in enumerate(LINEUP):
         fn = getattr(creatures, kind)
-        v, f, mi, colours = fn(seed, pose)
+        v, f, mi, colours = fn(seed, pose, coat="aurochs") if kind == "cow" else fn(seed, pose)
         ob = build.new_mesh_object(f"a{k}", v, f, mats=[hide], mat_idx=np.zeros(len(f), int), colors=colours)
         # Side view, head to the right of the picture (the camera looks along +y from -y... see below).
         ob.location = (x - CENTRE_X, 0.0, 0.0)

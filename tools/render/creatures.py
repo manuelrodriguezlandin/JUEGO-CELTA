@@ -714,10 +714,15 @@ def _prop(buf, prop, c):
 
 # ----------------------------------------------------------------------------- cattle
 HIDE = [(0.15, 0.085, 0.045), (0.20, 0.12, 0.065), (0.075, 0.05, 0.035), (0.24, 0.16, 0.095)]
+# Aurochs-like coats (Iria, year-1 review; reconstruction): red-chestnut to dark brown, one
+# nearly black. Used only with coat="aurochs" so older scenes keep their colours.
+HIDE_AUROCHS = [(0.070, 0.026, 0.011), (0.050, 0.022, 0.011), (0.036, 0.019, 0.012), (0.085, 0.033, 0.013),
+                (0.018, 0.013, 0.011), (0.060, 0.030, 0.017)]
 
 
-def cow(seed, pose=None, young=None):
-    """Small cattle, 1.08 m at the withers on average (bible: 101-116 cm). Material 0 hide."""
+def cow(seed, pose=None, young=None, coat=None):
+    """Small cattle, 1.08 m at the withers on average (bible: 101-116 cm). Material 0 hide.
+    coat="aurochs": darker red-brown coats, darker forequarters and head, mealy muzzle."""
     rng = np.random.default_rng(seed)
     if young is None:
         young = seed % 4 == 3
@@ -728,13 +733,21 @@ def cow(seed, pose=None, young=None):
     base = np.asarray(HIDE[rng.integers(0, len(HIDE))], float) * rng.uniform(0.9, 1.1)
     light = _mix(base, (0.45, 0.36, 0.25), 0.55)
     dark = base * 0.45
+    aurochs = coat == "aurochs"
+    if aurochs:
+        crng = np.random.default_rng(seed + 9001)  # own stream: shape stays as with the old coat
+        base = np.asarray(HIDE_AUROCHS[crng.integers(0, len(HIDE_AUROCHS))], float) * crng.uniform(0.88, 1.12)
+        light = np.array([0.34, 0.28, 0.20])  # mealy muzzle
+        dark = base * 0.4
 
     def hide(p):
         """Darker legs and head front, lighter belly; mealy ring round the muzzle comes later."""
         c = base
         zr = p[2] / W
+        if aurochs and p[0] > 0.25 * s:  # forequarters and neck darker
+            c = _mix(base, dark, float(np.clip((p[0] / s - 0.25) / 0.4, 0, 0.6)))
         if zr < 0.42:
-            c = _mix(base, dark, float(np.clip((0.42 - zr) / 0.25, 0, 1)))
+            c = _mix(c, dark, float(np.clip((0.42 - zr) / 0.25, 0, 1)))
         return c
 
     buf = Buf()
@@ -747,7 +760,7 @@ def cow(seed, pose=None, young=None):
 
     def body_col(i, t, p):
         c = hide(p)
-        if math.sin(t) < -0.6:  # belly
+        if math.sin(t) < -0.6 and not aurochs:  # belly
             c = _mix(c, light, 0.35)
         return c
 
@@ -808,6 +821,8 @@ def cow(seed, pose=None, young=None):
             return np.array([0.035, 0.03, 0.03])  # nose
         if i == 3:
             return light  # light muzzle ring (aesthetic choice, see the module docstring)
+        if aurochs:
+            return _mix(base, dark, 0.55)
         return _mix(base, dark, 0.25 * (i == 2))
 
     loft(head, hp, hw, hb, 0, head_col, sides=14, ref=(0, 0, 1))
