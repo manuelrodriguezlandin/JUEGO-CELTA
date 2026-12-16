@@ -666,6 +666,436 @@ def broom(seed):
     return buf.arrays()
 
 
+# ----------------------------------------------------------------------------- dressing (16-12, 2)
+def cone_point(cx, cy, R, z_eave, peak, t, a, overhang=0.45):
+    """Point on the roof cone of build.roof_cone at slant fraction t (0 eave, 1 apex)."""
+    rr = (R + overhang) * (1 - t)
+    return np.array([cx + rr * math.cos(a), cy + rr * math.sin(a), z_eave + peak * t - 0.25 * (1 - t) ** 3])
+
+
+def roof_cap(parts, tufts, cx, cy, R, z_eave, peak, colour, seed, overhang=0.45):
+    """Finish of the cone apex, where the thatch courses stop (build.thatch_cone covers t < 0.9):
+    a collar of the same material folded over the top, tied at the neck with two twisted withies
+    (no metal), and the ends left standing in a short brush. Reconstruction by building logic
+    (Butser-type roundhouses); no apex finish is known from a Galician site. Adds tuft instances
+    pointing up and out to `tufts` (list of (pos, rot, scale))."""
+    rng = np.random.default_rng(seed)
+    top = z_eave + peak
+    p80 = cone_point(cx, cy, R, z_eave, peak, 0.80, 0.0, overhang)
+    p88 = cone_point(cx, cy, R, z_eave, peak, 0.88, 0.0, overhang)
+    r80, r88 = p80[0] - cx, p88[0] - cx
+    prof = [(r80 + 0.04, p80[2] - 0.03), (r88 + 0.11, p88[2] + 0.02), (r88 * 0.55 + 0.13, top - 0.12),
+            (0.15, top - 0.02), (0.13, top + 0.06), (0.17, top + 0.14), (0.10, top + 0.20)]
+    seg = 28
+    v, f = lathe(prof, seg=seg, jitter=0.035, seed=seed)
+    v = v + [cx, cy, 0.0]
+    a = np.arctan2(v[:, 1] - cy, v[:, 0] - cx)
+    # Fibrous look: stripes down the collar and a darker, weathered lower lip.
+    stripe = 0.82 + 0.18 * np.sin(a * 37 + seed) * np.sin(a * 11 + 2 * seed)
+    lip = np.clip((v[:, 2] - p80[2]) / 0.35, 0.55, 1.0)
+    cols = np.clip(np.outer(stripe * lip * rng.uniform(0.9, 1.1, len(v)), colour), 0, 1)
+    parts.add("brush", v, f, cols)
+    # Two withies round the neck and the collar.
+    for rr, zz in ((0.155, top - 0.04), (r88 * 0.8 + 0.12, (p88[2] + top) / 2 - 0.08)):
+        ring = [(cx + rr * math.cos(t), cy + rr * math.sin(t), zz + 0.01 * math.sin(3 * t + seed))
+                for t in np.linspace(0, 2 * math.pi, 19)]
+        for p0, p1 in zip(ring[:-1], ring[1:]):
+            pole(parts, "rods", p0, p1, 0.014, sides=4)
+    # Brush of loose ends above the tie.
+    for k in range(16):
+        t_ = 2 * math.pi * k / 16 + rng.normal(0, 0.1)
+        d = np.array([0.5 * math.cos(t_), 0.5 * math.sin(t_), 0.86])
+        d /= np.linalg.norm(d)
+        pos = [cx + 0.05 * math.cos(t_), cy + 0.05 * math.sin(t_), top + 0.02]
+        rot = [rng.normal(0, 0.1), math.asin(-d[2]), math.atan2(d[1], d[0])]
+        s_ = rng.uniform(0.45, 0.6)
+        tufts.append((pos, rot, [s_, s_, s_]))
+
+
+def wattle(parts, z_of, path, closed, height, done, rng, post_gap=0.45, rod_gap=0.06):
+    """Woven fence: stakes driven every `post_gap` m along `path` (x, y points) and rods woven in
+    and out of them. `done(z)` gives the share of the length already woven at height z (1: all),
+    so a fence in progress shows a stepped front with the bare stakes beyond it."""
+    P = np.asarray(path, float)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    seg = np.hypot(*(P[1:] - P[:-1]).T)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    L = s[-1]
+
+    def at(u):
+        i = min(np.searchsorted(s, u, side="right") - 1, len(seg) - 1)
+        t = (u - s[i]) / max(seg[i], 1e-9)
+        p = P[i] + (P[i + 1] - P[i]) * t
+        d = (P[i + 1] - P[i]) / max(seg[i], 1e-9)
+        return p, np.array([-d[1], d[0]])
+
+    n_posts = max(2, int(L / post_gap))
+    us = np.linspace(0, L, n_posts + (0 if closed else 1), endpoint=not closed)
+    for k, u in enumerate(us):
+        p, _n = at(u)
+        z0 = z_of(*p)
+        pole(parts, "wood", (*p, z0 - 0.2), (*p, z0 + height + rng.uniform(0.05, 0.2)), rng.uniform(0.028, 0.04),
+             sides=6)
+    for i, zz in enumerate(np.arange(0.1, height - 0.02, rod_gap)):
+        u1 = L * done(zz) + rng.normal(0, 0.15)
+        if u1 <= post_gap:
+            continue
+        uu = np.arange(0, min(u1, L), post_gap / 3)
+        pts = []
+        for u in uu:
+            p, nrm = at(u)
+            w = 0.035 * math.sin(u / post_gap * math.pi + i * math.pi)
+            q = p + nrm * w
+            pts.append((q[0], q[1], z_of(*p) + zz + 0.01 * math.sin(u * 1.7 + i)))
+        for p0, p1 in zip(pts[:-1], pts[1:]):
+            pole(parts, "rods", p0, p1, rng.uniform(0.016, 0.022), sides=4)
+
+
+def rod_bundle(parts, p, heading, rng, n=14, length=2.4):
+    """A bundle of hazel rods for the weaving, tied twice, lying on the ground at p (x, y, z)."""
+    h = math.radians(heading)
+    u = np.array([math.cos(h), math.sin(h), 0.0])
+    w = np.array([-u[1], u[0], 0.0])
+    base = np.asarray(p, float)
+    for _ in range(n):
+        off = w * rng.normal(0, 0.05) + np.array([0, 0, abs(rng.normal(0, 0.04)) + 0.03])
+        a = base - u * length / 2 + off + u * rng.normal(0, 0.1)
+        b = a + u * length * rng.uniform(0.9, 1.05)
+        pole(parts, "rods", a, b, rng.uniform(0.012, 0.018), sides=4)
+    for t in (-0.6, 0.6):
+        c = base + u * t + np.array([0, 0, 0.05])
+        ring = [c + w * 0.1 * math.cos(a) + np.array([0, 0, 0.07 * math.sin(a)]) for a in np.linspace(0, 6.3, 9)]
+        for p0, p1 in zip(ring[:-1], ring[1:]):
+            pole(parts, "wood", p0, p1, 0.01, sides=4)
+
+
+def woodpile(parts, z_of, cx, cy, R, a0, a1, rng, rows=7, depth=0.5):
+    """Split oak stacked against the curved wall of a hut, ends out, between angles a0 and a1."""
+    zg = None
+    for row in range(rows):
+        shrink = 0.06 * row * rng.uniform(0.6, 1.2)
+        n = max(2, int((a1 - a0 - 2 * shrink) * (R + 0.3) / 0.13))
+        for k in range(n):
+            t = a0 + shrink + (k + 0.5 * (row % 2) + rng.normal(0, 0.1)) * (a1 - a0 - 2 * shrink) / n
+            if t > a1 - shrink:
+                continue
+            ca, sa = math.cos(t), math.sin(t)
+            if zg is None:
+                zg = z_of(cx + (R + 0.3) * ca, cy + (R + 0.3) * sa)
+            r_ = rng.uniform(0.045, 0.075)
+            zc = zg + r_ + row * 0.125
+            p0 = (cx + (R + 0.04) * ca, cy + (R + 0.04) * sa, zc)
+            p1 = (cx + (R + 0.04 + depth * rng.uniform(0.85, 1.1)) * ca, cy + (R + 0.04 + depth) * sa,
+                  zc + rng.normal(0, 0.015))
+            v, f = cylinder(np.array(p0), np.array(p1), r_, r_, 5)
+            parts.add("cut" if rng.uniform() < 0.35 else "logs", v, f)
+
+
+def faggots(parts, z_of, x, y, heading, rng, n=6, colour=(0.075, 0.085, 0.035)):
+    """Bundles of cut gorse and broom (fuel, bedding for the stock and manure), stacked loosely:
+    rough spindles of brush with vertex colour."""
+    h = math.radians(heading)
+    u = np.array([math.cos(h), math.sin(h), 0.0])
+    w = np.array([-u[1], u[0], 0.0])
+    z0 = z_of(x, y)
+    for k in range(n):
+        layer = 0 if k < 4 else 1
+        off = (k - 1.5) * 0.42 if layer == 0 else (k - 4.5) * 0.42
+        c = np.array([x, y, z0]) + w * off + np.array([0, 0, 0.2 + layer * 0.34]) + u * rng.normal(0, 0.12)
+        L = rng.uniform(1.0, 1.3)
+        prof = [(0.06, -L / 2), (0.2, -L / 4), (0.22, 0.0), (0.24, L / 4), (0.12, L / 2)]
+        v, f = lathe(prof, seg=10, jitter=0.18, seed=int(rng.integers(1 << 30)))
+        # lathe axis is z: lay it along u
+        M = np.stack([w, np.cross(u, w) * -1, u], 1)   # columns: local x, y, z -> world
+        v = v @ M.T + c
+        col = np.clip(np.outer(rng.uniform(0.6, 1.3, len(v)), colour), 0, 1)
+        parts.add("brush", v, f, col)
+
+
+def stretched_hide(parts, x, y, z, heading, rng, w=1.3, hgt=1.0, lean=0.28):
+    """An ox hide laced into a frame of four poles leaning on a wall: home tanning with oak bark
+    (oficios-y-artesania.md §9, reconstruction)."""
+    h = math.radians(heading)
+    u = np.array([math.cos(h), math.sin(h), 0.0])          # along the frame
+    out = np.array([-u[1], u[0], 0.0])                      # away from the wall
+    up = np.array([0, 0, 1.0]) - out * lean
+    up /= np.linalg.norm(up)
+    o = np.array([x, y, z]) + out * lean * hgt * 1.1
+    c = [o - u * w / 2, o + u * w / 2, o + u * w / 2 + up * hgt * 1.25, o - u * w / 2 + up * hgt * 1.25]
+    for p0, p1 in ((c[0] - u * 0.1, c[1] + u * 0.1), (c[3] - u * 0.1, c[2] + u * 0.1),
+                   (c[0] - up * 0.1, c[3] + up * 0.15), (c[1] - up * 0.1, c[2] + up * 0.15)):
+        pole(parts, "wood", p0, p1, 0.03, sides=5)
+    # Hide: irregular outline (legs and neck), slightly sagging, inset in the frame.
+    ctr = o + up * hgt * 0.62
+    n = 24
+    v, cols = [ctr - out * 0.02], [np.array([0.30, 0.22, 0.14])]
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        lobe = 1 + 0.18 * max(0, math.cos(4 * a + 0.4)) ** 3 - 0.08 * math.cos(2 * a)
+        p = ctr + u * (w * 0.4 * lobe * math.cos(a)) + up * (hgt * 0.5 * lobe * math.sin(a))
+        v.append(p)
+        cols.append(np.array([0.26, 0.17, 0.10]) * rng.uniform(0.75, 1.15))
+    f = [[0, 1 + k, 1 + (k + 1) % n] for k in range(n)]
+    parts.add("hide_cloth", np.array(v), f, np.array(cols))
+    # Lacing: thongs from the hide edge to the frame.
+    for k in range(0, n, 2):
+        p = np.asarray(v[1 + k])
+        q = ctr + (p - ctr) * 1.28
+        pole(parts, "rods", p, q, 0.006, sides=3)
+
+
+def drying_rail(parts, z_of, x, y, heading, rng, cloths):
+    """Two forked posts and a pole with wool cloth and fleeces hung over it to dry (wool is
+    woven in every house, indumentaria-y-aspecto.md §2.1). `cloths`: list of vertex colours."""
+    h = math.radians(heading)
+    u = np.array([math.cos(h), math.sin(h), 0.0])
+    w = np.array([-u[1], u[0], 0.0])
+    L = 2.6
+    ends = [np.array([x, y, 0.0]) - u * L / 2, np.array([x, y, 0.0]) + u * L / 2]
+    tops = []
+    for e in ends:
+        z0 = z_of(e[0], e[1])
+        pole(parts, "wood", (e[0], e[1], z0 - 0.2), (e[0], e[1], z0 + 1.55), 0.035, sides=6)
+        tops.append(np.array([e[0], e[1], z0 + 1.5]))
+    pole(parts, "wood", tops[0] - u * 0.15, tops[1] + u * 0.15, 0.025, sides=6)
+    # Cloths: a sheet folded over the pole, hanging on both sides with a slight sag.
+    n_c = len(cloths)
+    for k, col in enumerate(cloths):
+        t0 = 0.08 + k * (0.84 / n_c)
+        t1 = t0 + 0.84 / n_c - 0.04
+        drop = rng.uniform(0.55, 0.85)
+        nu, nv = 6, 6
+        verts, cols, faces = [], [], []
+        for i in range(nu + 1):
+            t = t0 + (t1 - t0) * i / nu
+            top = tops[0] + (tops[1] - tops[0]) * t
+            for j in range(nv + 1):
+                s = j / nv * 2 - 1            # -1 one side, +1 the other
+                side = math.copysign(1, s) if s != 0 else 0
+                d = abs(s)
+                p = top + w * side * (0.03 + 0.05 * d) - np.array([0, 0, drop * d ** 1.2]) \
+                    + w * side * 0.02 * math.sin(i * 1.3 + j)
+                verts.append(p)
+                cols.append(np.asarray(col) * (0.85 + 0.15 * math.sin(i * 2.1 + j)))
+        for i in range(nu):
+            for j in range(nv):
+                a = i * (nv + 1) + j
+                faces.append([a, a + 1, a + nv + 2, a + nv + 1])
+        parts.add("hide_cloth", np.array(verts), faces, np.array(cols))
+
+
+def sealed_pit(parts, pos, rot, scl, x, y, z, rng, r=0.75):
+    """Storage pit sealed with a clay cap and ringed with stones (construccion.md, fosa)."""
+    v, f = lathe([(0.0, 0.14), (r * 0.5, 0.11), (r * 0.85, 0.04), (r, -0.1)], seg=18, jitter=0.03,
+                 seed=int(rng.integers(1 << 30)))
+    parts.add("clay", v + [x, y, z], [face[::-1] for face in f])
+    for a in np.linspace(0, 2 * math.pi, 8, endpoint=False) + rng.uniform(0, 0.5):
+        pos.append([x + (r + 0.12) * math.cos(a), y + (r + 0.12) * math.sin(a), z - 0.05])
+        rot.append([rng.normal(0, 0.3), rng.normal(0, 0.3), a])
+        s_ = rng.uniform(0.16, 0.24)
+        scl.append([s_, s_ * 0.8, s_ * 0.6])
+
+
+def storage_pot(parts, x, y, z, rng, lid=True):
+    """Large hand-made storage jar, dark, with a wooden lid."""
+    r_ = rng.uniform(0.24, 0.32)
+    v, f = lathe([(0.0, 0.0), (r_ * 0.55, 0.0), (r_, r_ * 0.9), (r_ * 1.02, r_ * 1.6), (r_ * 0.75, r_ * 2.2),
+                  (r_ * 0.8, r_ * 2.35)], seg=16, jitter=0.012, seed=int(rng.integers(1 << 30)))
+    parts.add("pot", v + [x, y, z - 0.03], f)
+    if lid:
+        v, f = lathe([(0.0, 0.05), (r_ * 0.9, 0.03), (r_ * 0.95, 0.0)], seg=14)
+        parts.add("wood", v + [x, y, z - 0.03 + r_ * 2.35], [face[::-1] for face in f])
+
+
+def lean_to(parts, roof_tufts, z_of, cx, cy, R, zg, a0, a1, rng, depth=1.6):
+    """Lean-to against the wall of a hut, under its eave: posts, a sloping roof of brush and
+    heather tufts, a wattle end and a bed of cut heather and gorse for a calf or the ewes in
+    winter (cobertizo of construccion.md; bedding of scrub, ganado-rebanos-y-manejo.md, a
+    modern Galician practice used as an analogy)."""
+    n = 6
+    angs = np.linspace(a0, a1, n + 1)
+    lo, hi = 1.15, 1.55
+    for a in angs[::2]:
+        p = (cx + (R + depth) * math.cos(a), cy + (R + depth) * math.sin(a))
+        pole(parts, "wood", (*p, z_of(*p) - 0.2), (*p, zg + lo + 0.02), 0.05, sides=6)
+    plate = [(cx + (R + depth) * math.cos(a), cy + (R + depth) * math.sin(a), zg + lo) for a in np.linspace(a0, a1, 13)]
+    for p0, p1 in zip(plate[:-1], plate[1:]):
+        pole(parts, "wood", p0, p1, 0.04, sides=5)
+    polys = []
+    for b0, b1 in zip(angs[:-1], angs[1:]):
+        q = [(cx + (R + 0.05) * math.cos(b0), cy + (R + 0.05) * math.sin(b0), zg + hi),
+             (cx + (R + 0.05) * math.cos(b1), cy + (R + 0.05) * math.sin(b1), zg + hi),
+             (cx + (R + depth + 0.3) * math.cos(b1), cy + (R + depth + 0.3) * math.sin(b1), zg + lo - 0.08),
+             (cx + (R + depth + 0.3) * math.cos(b0), cy + (R + depth + 0.3) * math.sin(b0), zg + lo - 0.08)]
+        polys.append(q)
+        v = np.array(q) - [0, 0, 0.04]
+        parts.add("brush", v, [[0, 1, 2, 3], [3, 2, 1, 0]], np.tile([0.07, 0.055, 0.04], (4, 1)))
+    roof_tufts.append(polys)
+    # Wattle at the windward end.
+    a = a1
+    p_in = (cx + R * math.cos(a), cy + R * math.sin(a))
+    p_out = (cx + (R + depth) * math.cos(a), cy + (R + depth) * math.sin(a))
+    wattle(parts, z_of, [p_in, p_out], False, lo - 0.05, lambda z: 1.0, rng, post_gap=0.4)
+    # Bedding of cut scrub on the floor.
+    am = (a0 + a1) / 2
+    bx, by = cx + (R + depth * 0.5) * math.cos(am), cy + (R + depth * 0.5) * math.sin(am)
+    v, f = lathe([(0.0, 0.18), (0.5, 0.15), (0.9, 0.05), (1.0, -0.05)], seg=16, jitter=0.12,
+                 seed=int(rng.integers(1 << 30)))
+    v = v * [1.0, 0.55, 1.0]
+    c, s = math.cos(am + math.pi / 2), math.sin(am + math.pi / 2)
+    v = np.stack([v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c, v[:, 2]], 1) + [bx, by, z_of(bx, by)]
+    parts.add("brush", v, [face[::-1] for face in f], np.tile([0.085, 0.07, 0.045], (len(v), 1))
+              * rng.uniform(0.7, 1.3, (len(v), 1)))
+
+
+def roof_smoke(bpy, sc, x, y, z_top, density, wind_deg, seed):
+    """Smoke from the hearth seeping out through the upper thatch (no chimney: construccion.md
+    §5.2): a broad, thin plume starting below the apex."""
+    me = bpy.data.meshes.new(f"roofsmoke_{seed}")
+    bx = np.array([[-1.2, -1.1, 0.0], [4.0, -1.1, 0.0], [4.0, 1.1, 0.0], [-1.2, 1.1, 0.0],
+                   [-1.2, -1.1, 6.5], [4.0, -1.1, 6.5], [4.0, 1.1, 6.5], [-1.2, 1.1, 6.5]])
+    me.from_pydata(bx.tolist(), [], [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+    me.materials.append(mat_smoke(density))
+    ob = bpy.data.objects.new(f"roofsmoke_{seed}", me)
+    sc.collection.objects.link(ob)
+    ob.location = (x, y, z_top - 0.55)
+    ob.scale = (1.6, 1.6, 1.0)
+    ob.rotation_euler = (0, 0, math.radians(wind_deg))
+    ob.data.materials[0].cycles.volume_step_rate = 0.5
+
+
+def dress_households(bpy, parts, z_of, doors, caps, stone_coll, mats):
+    """Life round the houses some 10-20 years on, only with things the bible lists
+    (indumentaria-y-aspecto.md §5.2-5.3, construccion.md §6 and the catalogue): oak split and
+    stacked under the eaves, faggots of gorse and broom, lean-tos with a bed of cut scrub, large
+    storage jars by the doors, a group of sealed storage pits, an ox hide stretched in a frame
+    and wool cloth drying on a rail. No granary and no hórreo. All of it is a reconstruction;
+    the positions are invented. Own random stream (3301): the rest of the scene does not move."""
+    import assets
+    import build
+    from paleta import col
+    rng = np.random.default_rng(3301)
+    pos, rot, scl = [], [], []
+    lean_polys = []
+    for k, (hx, hy, R, zg, door) in enumerate(doors):
+        d = math.radians(door)
+        # Firewood under the eave, beside the door (most houses).
+        if k not in (4, 7):
+            side = 1 if k % 2 else -1
+            a0 = d + side * math.radians(48)
+            a1 = a0 + side * math.radians(rng.uniform(38, 55))
+            woodpile(parts, z_of, hx, hy, R, min(a0, a1), max(a0, a1), rng, rows=int(rng.integers(5, 8)))
+        # One or two storage jars by the door, on the other side.
+        for j in range(int(rng.integers(1, 3))):
+            a = d - (1 if k % 2 else -1) * math.radians(30 + 14 * j)
+            x_, y_ = hx + (R + 0.38) * math.cos(a), hy + (R + 0.38) * math.sin(a)
+            storage_pot(parts, x_, y_, z_of(x_, y_), rng, lid=rng.uniform() < 0.7)
+        # Lean-to at the back of three houses, with its faggots of gorse and broom.
+        if k in (2, 5, 7):
+            b = d + math.pi + math.radians(rng.uniform(-20, 20))
+            lean_to(parts, lean_polys, z_of, hx, hy, R, zg, b - math.radians(32), b + math.radians(32), rng)
+            a = b + math.radians(58)
+            x_, y_ = hx + (R + 1.3) * math.cos(a), hy + (R + 1.3) * math.sin(a)
+            faggots(parts, z_of, x_, y_, math.degrees(a) + 90, rng, n=int(rng.integers(4, 7)))
+        # An ox hide in its frame against the sunny wall of one house.
+        if k == 6:
+            a = d - math.radians(80)
+            x_, y_ = hx + (R + 0.05) * math.cos(a), hy + (R + 0.05) * math.sin(a)
+            stretched_hide(parts, x_, y_, z_of(x_, y_), math.degrees(a) - 90, rng)
+    # Faggots by the cluster to the east too.
+    faggots(parts, z_of, 9.5, -12.5, 35, rng, n=6)
+    # Wool cloth and a fleece drying on a rail between the southern houses.
+    drying_rail(parts, z_of, -1.5, -21.0, 18.0, rng,
+                [col("crudo"), col("pardo rojizo"), col("pardo oscuro"), col("crudo", 0.85)])
+    # Group of sealed storage pits between the northern houses.
+    for x_, y_ in ((-4.6, 4.4), (-2.8, 5.9), (-6.1, 6.3)):
+        sealed_pit(parts, pos, rot, scl, x_, y_, z_of(x_, y_), rng, r=rng.uniform(0.6, 0.8))
+    build.point_cloud("stones_dress", pos, rot, scl, rng.integers(0, 10, len(pos)), stone_coll)
+    heather = build.variant_collection("lean_heather", [lambda s=s: assets.heather_tuft(s) for s in range(760, 766)],
+                                       [build.mat_vertex_color("lean_heather", 0.92)])
+    for k, polys in enumerate(lean_polys):
+        build.point_cloud(f"lean_tufts_{k}", *build.thatch_planes(polys, 4500 + k), heather)
+
+
+def natural_wood(bpy, heights):
+    """Oak wood without a grid (16-12, 2nd round): trees drawn together in clumps of a few
+    crowns, groves with ragged edges and clearings, younger trees and hazel at the edges of the
+    groves, a few broad old oaks standing alone. Replaces inicio.irregular_wood for ano1.py
+    (the start screen keeps its own pass). Own random stream: nothing else moves."""
+    rng = np.random.default_rng(5260)
+    # Low-frequency field: sum of plane waves with random directions (groves 60-400 m).
+    waves = []
+    for lam, amp in ((420, 1.0), (260, 0.8), (150, 0.6), (90, 0.45), (38, 0.25), (17, 0.12)):
+        for _ in range(2):
+            th = rng.uniform(0, math.pi)
+            waves.append((2 * math.pi / lam * math.cos(th), 2 * math.pi / lam * math.sin(th),
+                          rng.uniform(0, 2 * math.pi), amp))
+    norm = math.sqrt(sum(w[3] ** 2 for w in waves) / 2)
+
+    def field(x, y):
+        F = np.zeros_like(x)
+        for kx, ky, ph, amp in waves:
+            F += amp * np.cos(kx * x + ky * y + ph)
+        return F / norm
+
+    for name, thr in (("trees", 0.05), ("near_oaks", -0.05)):
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            continue
+        me = ob.data
+        n = len(me.vertices)
+        co = np.zeros(n * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3).astype(float)
+        x, y = co[:, 0] + rng.uniform(-5, 5, n), co[:, 1] + rng.uniform(-5, 5, n)
+        # Clumps: pull every tree half-way to the nearest of a set of random centres (one per
+        # 13 m cell, anywhere in it), so crowns touch in small groups with gaps between them.
+        cell = 13.0
+        ix, iy = np.floor(x / cell).astype(int), np.floor(y / cell).astype(int)
+        best = np.full(n, 1e18)
+        bx, by = x.copy(), y.copy()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                jx, jy = ix + dx, iy + dy
+                h = ((jx * 73856093) ^ (jy * 19349663) ^ 5260) & 0xFFFFFFFF
+                hx = ((h * 2654435761) % 4294967296) / 4294967296.0
+                hy = (((h ^ 0x5bd1e995) * 2246822519) % 4294967296) / 4294967296.0
+                px, py = (jx + hx) * cell, (jy + hy) * cell
+                d = (px - x) ** 2 + (py - y) ** 2
+                m = d < best
+                best[m], bx[m], by[m] = d[m], px[m], py[m]
+        pull = rng.uniform(0.35, 0.6, n)
+        x, y = x + (bx - x) * pull, y + (by - y) * pull
+        F = field(x, y)
+        grove = F > thr
+        lone = (~grove) & (rng.uniform(size=n) < 0.035)
+        keep = grove | lone
+        edge = np.clip((F - thr) / 0.35, 0, 1)           # 0 at the edge of a grove, 1 well inside
+        scl = np.zeros(n * 3, np.float32)
+        me.attributes["scl"].data.foreach_get("vector", scl)
+        scl = scl.reshape(-1, 3).astype(float)
+        base = np.where(lone, rng.uniform(1.15, 1.45, n),
+                        0.5 + 0.55 * edge + rng.uniform(-0.12, 0.25, n))
+        sapling = grove & (rng.uniform(size=n) < 0.12)
+        base = np.where(sapling, rng.uniform(0.4, 0.6, n), base)
+        broad = np.where(lone, 1.15, 1.0)                 # old open-grown oaks spread wider
+        scl[:, 0] *= base * broad
+        scl[:, 1] *= base * broad
+        scl[:, 2] *= base * np.where(lone, 0.92, 1.0)
+        scl[~keep] = 0.0
+        var = np.zeros(n, np.int32)
+        me.attributes["variant"].data.foreach_get("value", var)
+        hazel_edge = grove & (edge < 0.35) & (rng.uniform(size=n) < 0.45)
+        var = np.where(hazel_edge, rng.integers(4, 6, n), var).astype(np.int32)
+        me.attributes["variant"].data.foreach_set("value", var)
+        co[:, 0], co[:, 1] = x, y
+        co[:, 2] = heights(x, y) - 0.2
+        me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+        me.attributes["scl"].data.foreach_set("vector", scl.astype(np.float32).ravel())
+        print(name, "natural wood kept", int(keep.sum()), "of", n, "lone", int(lone.sum()))
+
+
 # ----------------------------------------------------------------------------- people
 def cast():
     """The working group: outfits from tools/render/tipos.py (year-1 wardrobe) with brooches
@@ -834,7 +1264,8 @@ def scene(args):
             "logs": mat_wood("logs", (0.10, 0.085, 0.07), 0.9),
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
             "fire": mat_fire(),
-            "hide": build.mat_vertex_color("hide", 0.85)}
+            "hide": build.mat_vertex_color("hide", 0.85),
+            "hide_cloth": build.mat_vertex_color("hide_cloth", 0.9)}
     metal = build.mat_vertex_color("metal", 0.4)
     people_mats = [build.mat_vertex_color("skin", 0.55, sss=0.15), build.mat_vertex_color("cloth", 0.95),
                    build.mat_vertex_color("hair", 0.55), metal]
@@ -870,6 +1301,12 @@ def scene(args):
     build.point_cloud("thatch_tufts", *build.thatch_cone(HOUSE[0], HOUSE[1], HOUSE[2], HOUSE[2], 0, zg + H + 0.02,
                                                          3.2, 911), roof_coll)
     houses.append((HOUSE[0], HOUSE[1], HOUSE[2] + 0.5, HOUSE[2] + 0.5, zg))
+    # Apex finish (own streams: nothing else moves). caps[collection] = tuft instances.
+    caps = {roof_coll.name: (roof_coll, [])}
+    cap_col = (0.30, 0.235, 0.12) if RECINTO else (0.085, 0.068, 0.054)
+    roof_cap(parts, caps[roof_coll.name][1], HOUSE[0], HOUSE[1], HOUSE[2], zg + H + 0.02, 3.2, cap_col, 4401)
+    smokes = [(HOUSE[0], HOUSE[1], zg + H + 0.02 + 3.2, 0.45 if RECINTO else 0.35)]
+    doors = [(HOUSE[0], HOUSE[1], HOUSE[2], zg, -40.0)]
     if RECINTO:
         # Years on: the frame is a finished hut and the rest of the households have theirs.
         # Own random stream, so the year-1 layout does not move.
@@ -886,6 +1323,13 @@ def scene(args):
                                                                     920 + k),
                               thatch_coll if k in (0, 3) else old_coll)
             houses.append((hx, hy, hr + 0.5, hr + 0.5, zh))
+            cc = thatch_coll if k in (0, 3) else old_coll
+            caps.setdefault(cc.name, (cc, []))
+            roof_cap(parts, caps[cc.name][1], hx, hy, hr, zh + Hh + 0.02, peak,
+                     (0.30, 0.235, 0.12) if k in (0, 3) else (0.17, 0.15, 0.115), 4410 + k)
+            doors.append((hx, hy, hr, zh, door))
+            if k in (1, 2, 4, 6):   # fires lit in four of the other houses
+                smokes.append((hx, hy, zh + Hh + 0.02 + peak, 0.4))
     else:
         zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG)
         houses.append((FRAME[0], FRAME[1], FRAME[2] + 0.3, FRAME[2] + 0.3, zf))
@@ -922,7 +1366,7 @@ def scene(args):
     bx = np.array([[-2.5, -2.0, 0.3], [5.5, -2.0, 0.3], [5.5, 2.0, 0.3], [-2.5, 2.0, 0.3],
                    [-2.5, -2.0, 11], [5.5, -2.0, 11], [5.5, 2.0, 11], [-2.5, 2.0, 11]])
     smoke.from_pydata(bx.tolist(), [], [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
-    smoke.materials.append(mat_smoke(args.smoke))
+    smoke.materials.append(mat_smoke(args.smoke * (0.6 if RECINTO else 1.0)))
     so = bpy.data.objects.new("smoke", smoke)
     sc.collection.objects.link(so)
     so.location = (HEARTH[0], HEARTH[1], hz)
@@ -1045,24 +1489,33 @@ def scene(args):
             mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2 - 0.06)
             pole(parts, "rods", p0, mid, 0.006, sides=4)
             pole(parts, "rods", mid, p1, 0.006, sides=4)
-    # Wattle pen for the stock at night, half woven, with a gap for the gate.
-    pz0 = z_of(PEN[0], PEN[1])
-    angs = np.linspace(0, 2 * math.pi, 44, endpoint=False)
-    for k, a in enumerate(angs):
-        if 0.1 < a < 0.45:
-            continue
-        p = (PEN[0] + PEN[2] * math.cos(a), PEN[1] + PEN[2] * math.sin(a))
-        pole(parts, "wood", (*p, z_of(*p) - 0.2), (*p, z_of(*p) + 1.15 + 0.1 * math.sin(k)), 0.035, sides=6)
-    for i, zz in enumerate(np.arange(0.15, 0.95, 0.09)):
-        a1 = 0.45 + (2 * math.pi - 0.45) * (0.65 if zz < 0.5 else 0.4)
-        pts = []
-        for t in np.linspace(0.45, a1, 120):
-            rr = PEN[2] + 0.03 * math.sin(t / (2 * math.pi / 44) * math.pi + i * math.pi)
-            x_, y_ = PEN[0] + rr * math.cos(t), PEN[1] + rr * math.sin(t)
-            pts.append((x_, y_, z_of(x_, y_) + zz))
-        for p0, p1 in zip(pts[:-1], pts[1:]):
-            pole(parts, "rods", p0, p1, 0.014, sides=4)
+    # Wattle pen for the stock at night, with a gap for the gate: half woven in year 1 (a stepped
+    # front, bare stakes beyond it and bundles of rods waiting), finished years on (own stream).
+    wrng = np.random.default_rng(3401)
+    arc = [(PEN[0] + PEN[2] * math.cos(t), PEN[1] + PEN[2] * math.sin(t))
+           for t in np.linspace(0.45, 2 * math.pi + 0.1, 90)]
+    if RECINTO:
+        wattle(parts, z_of, arc, False, 1.15, lambda z: 1.0, wrng)
+        # A woven hurdle leaning across the gate.
+        g0 = np.array([PEN[0] + PEN[2] * math.cos(0.12), PEN[1] + PEN[2] * math.sin(0.12)])
+        g1 = np.array([PEN[0] + PEN[2] * math.cos(0.43), PEN[1] + PEN[2] * math.sin(0.43)])
+        wattle(parts, z_of, [g0 + (g1 - g0) * 0.05, g0 + (g1 - g0) * 0.95], False, 1.0, lambda z: 1.0, wrng,
+               post_gap=0.35)
+    else:
+        wattle(parts, z_of, arc, False, 1.15, lambda z: 0.72 - 0.42 * z + 0.05 * math.sin(z * 23), wrng)
+        for t, hd in ((4.6, 15.0), (4.9, 30.0), (5.4, -70.0)):
+            p = (PEN[0] + (PEN[2] + 1.4) * math.cos(t), PEN[1] + (PEN[2] + 1.4) * math.sin(t))
+            rod_bundle(parts, (*p, z_of(*p)), math.degrees(t) + 90 + hd, wrng)
+    if RECINTO:
+        dress_households(bpy, parts, z_of, doors, caps, stone_coll, mats)
     parts.build(mats)
+    for name, (coll, tl) in caps.items():
+        if tl:
+            build.point_cloud(f"cap_{name}", [t[0] for t in tl], [t[1] for t in tl], [t[2] for t in tl],
+                              np.random.default_rng(4400).integers(0, 6, len(tl)), coll)
+    if getattr(args, "groves", None) is not None:   # not when inicio.py borrows the scene
+        for k, (x_, y_, zt, dens) in enumerate(smokes):
+            roof_smoke(bpy, sc, x_, y_, zt, args.smoke * dens, args.wind, k)
 
     # Vegetation: the general scatter of build.py, then the year-1 additions.
     colls = {
@@ -1099,9 +1552,8 @@ def scene(args):
     if getattr(args, "groves", False):
         # Oaks in ragged groves with clearings, not on the jittered grid that reads as an orchard
         # (Iria, 16-12, point 8). Same pass as the winter start screen (inicio.py).
-        import inicio
-        inicio.irregular_wood(bpy, lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float),
-                                                                          np.asarray(ys_, float)))
+        natural_wood(bpy, lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float),
+                                                                 np.asarray(ys_, float)))
     stumps = build.variant_collection("stump", [lambda s=s: stump_variant(s) for s in range(6)], [mats["stump_bark"], mats["cut"]])
     sp = 3.2
     g = np.arange(-90, 90, sp)

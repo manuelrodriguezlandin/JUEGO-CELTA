@@ -382,7 +382,9 @@ def heather_tuft(seed):
     buf = MeshBuf()
     stem_c = np.array([0.090, 0.076, 0.062])
     leaf_c = np.array([0.080, 0.078, 0.052])
-    flower_c = np.array([0.20, 0.135, 0.130])
+    # Dry flower in cut heather is a rusty brown, not the mauve of the living plant (with a high
+    # sun the old pinkish tone read as mauve on the roof).
+    flower_c = np.array([0.155, 0.098, 0.068])
     lump = rng.uniform(0.0, 0.05)   # bundles sit unevenly: a lumpier surface than straw
 
     def strip(pts, w, c0, c1):
@@ -409,7 +411,7 @@ def heather_tuft(seed):
             y += rng.normal(0, 0.018)            # crooked, wiry stems
             z += rng.normal(0, 0.012) - 0.004
         w = rng.uniform(0.004, 0.008)
-        tip_c = flower_c if rng.uniform() < 0.3 else leaf_c
+        tip_c = flower_c if rng.uniform() < 0.22 else leaf_c
         strip(pts, w, stem_c * tone * 0.6, tip_c * tone)
         # Two or three side shoots near the tip: the bushy, uneven end that shows on the roof.
         for _k in range(rng.integers(2, 4)):
@@ -418,7 +420,7 @@ def heather_tuft(seed):
             dl = rng.uniform(0.06, 0.14)
             d = np.array([dl, rng.normal(0, 0.06), rng.uniform(-0.01, 0.03)])
             sh = [p0, p0 + d * 0.5 + [0, rng.normal(0, 0.01), 0], p0 + d]
-            c_tip = flower_c if rng.uniform() < 0.35 else leaf_c
+            c_tip = flower_c if rng.uniform() < 0.25 else leaf_c
             strip(sh, w * 0.7, stem_c * tone * 0.8, c_tip * tone * rng.uniform(0.8, 1.15))
     return buf.arrays()
 
