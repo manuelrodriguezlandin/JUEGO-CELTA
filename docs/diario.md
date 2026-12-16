@@ -29,6 +29,22 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - todo a main;
   - oficina al día.
 
+### Añadido (16-12, primera tarde) · Campaña tutorial, maqueta de los menús y Roma, en main
+
+- **El director (0039):** se podrán gobernar varios castros y formar una dinastía, con una diplomacia muy elaborada (fase 5, con la cautela de Iria: el mando hereditario se discute). Cada campaña se diseña por separado. Castrolandín será una **campaña tutorial** de unos 20 años, sin Roma. Pidió un boceto y dijo del menú de inicio: «muy chulo».
+- **Roi** rehízo `campanas.md` como tutorial (4 capítulos; la versión de 7, archivada en `diseno/archivo/`) y ajustó las habilidades para Antía (P210–P223). **Boceto para el director:** [artefacto](https://claude.ai/artifact/AhgQvRS1NVpen47MxotT3x).
+- **Xoán:** maqueta de los menús v2, que se puede pulsar ([artefacto](https://claude.ai/artifact/8z5pwnZ2qG75XBvJEzk768)), con la piedra del castro viejo más fiel y los textos de certeza corregidos.
+- **Iria:**
+  - base histórica de Roma (cultura material, si gana Roma) y el territorio de un castro;
+  - revisión con veto de la campaña tutorial y de la maqueta v2: apta, sin veto; estampas 2–4 escritas, recinto corregido (el parapeto falta al oeste y el foso está al este);
+  - la imagen del año 1 enseñaba el recinto ya hecho: su pie dice ahora «hacia el año 10–20».
+- **Breogán:** correcciones de Iria en el boceto y en la maqueta (Castrovite sin rumbo, Boutius sin «croa»), capturas rehechas, los dos artefactos republicados y todo a main por avance rápido (b5167a8).
+- **Siguiente:**
+  - Roi, los 4 puntos de diseño de Iria (P240 en adelante);
+  - Antía, la calibración de las habilidades (rama `claude/habilidades-calibracion`);
+  - Xoán, render del año 1 sin recinto;
+  - esperar la opinión del director sobre el boceto.
+
 ### Añadido (16-12, mediodía) · Guardar y cargar, y cierre de la comida, en main
 
 - **Antía, dos ramas integradas en main** tras compilar y probar la mezcla en una copia limpia (GCC debug 4/4, `validar_datos.py` correcto):

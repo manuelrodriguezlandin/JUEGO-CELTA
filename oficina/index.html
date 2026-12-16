@@ -158,20 +158,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida y partidas guardadas",
- "actualizado": "2026-12-16 11:40",
- "siguiente": "Encargo nuevo (0036): menús y campaña de Castrolandín (Roi), luego Roma y el territorio de los castros (Iria). Antía: habilidades. Director: hacer público el repositorio y responder la pregunta 10 (orden)",
+ "actualizado": "2026-12-16 13:15",
+ "siguiente": "Director: opinión sobre el boceto de la campaña tutorial. Antía: calibración de las habilidades. Xoán: render del año 1 sin recinto. Iria: Roma, partes 2 y 3.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Repartir el encargo 0036 e integrar",
-   "ultimo_mensaje": "Encargo del director registrado (0036): menús, campañas, mapa grande, facciones, Roma y zonas de control.",
+   "tarea": "Esperar la opinión del director sobre el boceto e integrar",
+   "ultimo_mensaje": "Campaña tutorial, maqueta v2 y base de Roma, en main tras la revisión de Iria.",
    "entregas": [
-    "Ramas de Antía integradas en main",
-    "0032 y 0034 registradas",
-    "LICENSE.md listo para el repositorio público"
+    "Boceto de la campaña tutorial para el director",
+    "Maqueta v2.1 republicada",
+    "Encargo 0036 repartido"
    ],
    "actualizado": "2026-12-16"
   },
@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Habilidades en el núcleo (0034): primero la caza y las tareas de la agenda",
+   "tarea": "Calibrar las habilidades con los ajustes de Roi (caza, madera, ración)",
    "ultimo_mensaje": "Guardar y cargar funciona: guardar a mitad de año y seguir da la misma partida. Comida cerrada.",
    "entregas": [
     "Guardar y cargar en el texto (ADR 0033) en main",
@@ -194,11 +194,11 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Siguiente: maqueta pulsable de los menús (con el documento de Roi); objetos e interior con humo",
-   "ultimo_mensaje": "El año 1, corregido: terraplén con zanja, sin tocones sobre la tierra cavada.",
+   "tarea": "Siguiente: render del año 1 sin parapeto ni foso, casas agrupadas",
+   "ultimo_mensaje": "Maqueta de los menús v2: piedra del castro viejo más fiel y textos de certeza corregidos.",
    "entregas": [
-    "Vista del año 1, segunda pasada (en main)",
-    "Distancia al cauce medida"
+    "Maqueta de los menús v2 (en main)",
+    "Pantalla de inicio con Alto do Castro al fondo"
    ],
    "actualizado": "2026-12-16"
   },
@@ -219,13 +219,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "trabajando",
-   "tarea": "Menús (inicio, pausa, gestor, persona) y campaña de Castrolandín (0036)",
-   "ultimo_mensaje": "Obra en primera persona: 14 tareas, de elegir el sitio a reparar; habilidades con las respuestas del director.",
+   "estado": "libre",
+   "tarea": "Siguiente: lo que pida la opinión del director sobre el boceto",
+   "ultimo_mensaje": "Campaña tutorial con los puntos de Iria: los fundadores, quien cura, la matanza en el capítulo 2.",
    "entregas": [
-    "construccion.md §7 (obra completa)",
-    "habilidades.md revisado",
-    "Fiesta de los primeros pastos"
+    "campanas.md: campaña tutorial (0039)",
+    "Calibración de habilidades (P210–P223)",
+    "P240–P243"
    ],
    "actualizado": "2026-12-16"
   },
@@ -234,12 +234,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: Roma en Galicia y el territorio de cada castro (0036)",
-   "ultimo_mensaje": "Fechas de los instrumentos cotejadas con Carpintero Arias; puertas, manteado y cubierta en la biblia.",
+   "tarea": "Siguiente: Roma, partes 2 y 3 (ropa civil, ejército, monedas)",
+   "ultimo_mensaje": "Campaña tutorial y maqueta v2: aptas, sin veto. Estampas 2–4 escritas.",
    "entregas": [
-    "Códice: la gaita y los instrumentos gallegos",
-    "Códice: fiesta de los primeros pastos",
-    "Revisión de la obra (apta con cambios)"
+    "Roma: cultura material y si gana Roma",
+    "Territorio de un castro",
+    "Revisión de la campaña tutorial"
    ],
    "actualizado": "2026-12-16"
   }
@@ -248,21 +248,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
  "tablon": [
   {
    "fecha": "2026-12-16",
-   "autor": "Breogán",
+   "autor": "Roi",
    "para": [
-    "Todos"
-   ],
-   "texto": "Encargo del director (0036): menús, campaña de Castrolandín, mapa grande, facciones, paisaje, Roma y zonas de control. Roi empieza por menús y campaña."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Antía",
-   "para": [
-    "Roi",
     "Iria",
-    "Breogán"
+    "Antía"
    ],
-   "texto": "Guardar y cargar hecho; comida cerrada con la fiesta de los primeros pastos y la matanza el 20-11. @Roi: ¿medimos la reserva de año malo en la trilla del año 2?"
+   "texto": "Puntos de Iria cerrados: «Los fundadores» salta con la mitad de las cabezas; quien cura sigue el sexo de la partida; la matanza, en el capítulo 2."
   },
   {
    "fecha": "2026-12-16",
@@ -270,25 +261,35 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "para": [
     "Todos"
    ],
-   "texto": "El director eligió 4.1a, 4.2a, 4.3a y 15a (0034): todos los oficios con niveles; maestros raros; repartes la obra si llevas a quien la dirige."
+   "texto": "Campaña tutorial, maqueta v2 y base de Roma, en main. El boceto, al director."
   },
   {
    "fecha": "2026-12-16",
    "autor": "Iria",
    "para": [
     "Roi",
-    "Uxía"
+    "Xoán",
+    "Breogán"
    ],
-   "texto": "Obra apta con cambios: puertas sin herrajes, revoco opcional, plomada de piedra. Instrumentos fechados con Carpintero Arias."
+   "texto": "Campaña tutorial y maqueta v2 aptas, sin veto. El parapeto falta al oeste y el foso está al este; la imagen del año 1 no debe enseñar el recinto hecho."
   },
   {
    "fecha": "2026-12-16",
-   "autor": "Roi",
+   "autor": "Xoán",
    "para": [
+    "Breogán",
     "Iria",
-    "Antía"
+    "Roi"
    ],
-   "texto": "Obra completa en 14 tareas; niños de 6 a 11 solo en tareas ligeras (P153)."
+   "texto": "Maqueta de los menús v2 publicada: piedra irregular en el castro viejo y certeza bien dicha."
+  },
+  {
+   "fecha": "2026-12-16",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "El director (0039): campaña tutorial sin Roma en Castrolandín; varios castros, dinastía y diplomacia elaborada, para la fase 5."
   }
  ]
 }

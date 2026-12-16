@@ -31,7 +31,7 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
 - **Objetivos de influencia:** cada capítulo tiene 2–4, que no cierran nada pero cambian lo que viene después. Por ejemplo:
   - «Devolver lo que se debe» al castro viejo: la próxima vez te prestan la yunta con más facilidad, o con menos.
   - «El monte compartido»: lo que se acuerde con Alto do Castro decide si en el capítulo 4 es pariente, socio o rival.
-  - «Una aprendiza para la que cura»: si quien cura muere sin enseñar a nadie, ese saber se pierde.
+  - «Aprender de quien cura»: si quien cura muere sin enseñar a nadie, ese saber se pierde (los nombres siguen el sexo de las personas de la partida: «la que cura» o «el que cura», «una aprendiza» o «un aprendiz», P242).
 - **Sucesos escritos:** unos 6–8 por capítulo. Saltan por lo que pasa en tu partida y los protagoniza tu gente (13c). Se suman a los dilemas que nacen solos.
 - **Cómo se gana y cómo se pierde** (12b):
   - **Victoria:** el recinto hecho con la gente al menos igual que al fundarlo: «El castro está hecho».
@@ -148,7 +148,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 | Objetivo | Plazo | Medidor | ¿Mide ya? | Qué cambia después |
 |---|---|---|---|---|
 | **«Nadie pasa hambre hasta la siega»** | Hasta la trilla del año 1 | Ningún `kFoodShortage` (dilema 1) en el castro | **Sí** | Todas las casas suben un grado de confianza. **Medido** (200 semillas, año normal): 23,5 % sin órdenes, 69 % con la ración prudente y 94 % con la corta (P207) |
-| **«Que te escuchen»** | Al cierre | Dos tercios de las casas te escuchan «bastante» o más (P216) | **Sí** (`kTrustChange`) | En el capítulo 2, la primera casa a la que se pide una aprendiza dice que sí sin pasar por la asamblea. Sin medir |
+| **«Que te escuchen»** | Al cierre | Dos tercios de las casas te escuchan «bastante» o más (P216) | **Sí** (`kTrustChange`) | En el capítulo 2, la primera casa a la que se pide aprendiz o aprendiza dice que sí sin pasar por la asamblea. Sin medir |
 | **«Simiente para crecer»** | Al acabar la siembra de otoño | Sembrar la superficie completa de invierno (unas 7,3 ha) sin comerse la simiente | **Sí** (superficie; `kSeedEaten`) | El capítulo 2 empieza con más campo: su premio es la cosecha, no un regalo |
 | **«Devolver lo que se debe»** | Al cierre | Si se pidió la yunta o ayuda en la siega, devueltas las jornadas a Alto do Castro | **Medirá** (la cuenta de ayuda mutua, 0018 §6) | La próxima petición al castro viejo sale con más facilidad, con la causa a la vista («Han visto que el cerro devuelve lo que pide»). Si se debe, sale más difícil. Si no se pidió nada, no cambia (revisión de Iria, P201) |
 
@@ -199,12 +199,12 @@ Base: fosas de almacenamiento [CONSENSO] (Crastoeiro, Seabra et al. 2018; `const
 | Objetivo | Medidor | ¿Mide ya? | Qué cambia después |
 |---|---|---|---|
 | **«Sin pasar apuros»:** ninguna casa en el dilema 1 antes de la siega del año 2 | `kFoodShortage` del 20-3 a la trilla | **Sí, pero hoy no se puede cumplir:** con el año 1 normal, el 99 % de las partidas tiene alguna casa en el dilema 1 en ese hueco, y con la ración prudente, el 95 % (`un-ano-en-castrolandin.md` §3.7.1). **Hay que revisar el segundo hueco antes de usarlo**; mientras tanto no se enseña | Todas las casas suben un grado de confianza |
-| **«Una aprendiza para la que cura»:** alguien empieza a aprender a curar con quien cura | Un aprendizaje de curar decidido (`habilidades.md` §13 bis.6) | **Medirá** (aprendices, siguiente etapa de habilidades) | Si se cumple, el suceso del capítulo 3 «La que cura» no llega a pasar. Si no, la muerte de la curandera deja el castro sin quien cure |
+| **«Aprender de quien cura»** («una aprendiza para la que cura» o «un aprendiz para el que cura», según la partida, P242): alguien empieza a aprender a curar con quien cura | Un aprendizaje de curar decidido (`habilidades.md` §13 bis.6) | **Medirá** (aprendices, siguiente etapa de habilidades) | Si se cumple, el suceso del capítulo 3 «Quien cura» no llega a pasar. Si no, la muerte de quien cura deja el castro sin quien cure |
 | **«Devolver lo que se debe»** (sigue del capítulo 1) | Jornadas devueltas | Medirá | Como en el capítulo 1 |
 
 **Sucesos** (primera pasada):
 - **Pedir al castro viejo:** solo si el año es malo; el parentesco como seguro (→ Iria).
-- **La fiesta de la matanza:** hito; enseña el ganado.
+- **La fiesta de la matanza:** hito; enseña el ganado. Cae en el capítulo 2, hacia el 11-11 del segundo año, y no en el 1 (P243).
 - **El que sabe de lazos:** el primer muchacho que aprende a cazar con un pariente; hito; enseña los oficios.
 - **Los que se volvieron:** de la rama del capítulo 1.
 
@@ -246,7 +246,7 @@ Base: casa de piedra en el Hierro II, [CONSENSO] en general (`arquitectura-y-yac
 **Sucesos** (→ Iria):
 - **El monte compartido:** decisión; `cooperacion-y-conflicto.md`.
 - **La casa nueva:** decisión; residencia de 0012.
-- **La que cura:** solo si no hay aprendiza. Muere o enferma quien cura: ¿quién aprende ahora y de quién?
+- **Quien cura** («La que cura» o «El que cura», P242): solo si no hay quien aprenda. Muere o enferma quien cura: ¿quién aprende ahora y de quién?
 - **El que levanta bien:** hito; el primer «experto» en construcción.
 - **El linaje:** hito; nace el primer nieto de tu persona, y la Historia empieza a enseñar su casa.
 
@@ -278,7 +278,7 @@ Base: Ayán coord. 2002: 51; Parcero 2000: 91 y Cobas y Parcero 2006 (`alto-do-c
 - **«Un oficio que no tenemos»:** alguien con Metal 3 o más (habilidades; el metal aún no tiene actividad, P176).
 
 **Sucesos** (→ Iria):
-- **Los fundadores:** hito; muere el último de quienes encabezaban las casas que subieron.
+- **Los fundadores:** hito; salta cuando ha muerto la mitad (redondeando hacia arriba) de quienes encabezaban las casas que subieron, y avisa con la primera muerte (P240). Sin medir
 - **Crecer o partir:** solo si el castro ha crecido mucho. Unos jóvenes quieren fundar otro castro, como hicieron sus padres (corregido por Iria: a los 20 años de la fundación, quienes subieron son los padres de los jóvenes, no sus abuelos). En el tutorial, la respuesta solo cambia el epílogo («Más adelante, otros subieron a otro cerro»). Es el indicio de gobernar varios castros, que no se promete aquí (0039 §3). Base: en los castros segmentarios, las familias tienen autonomía para «ir a fundar nuevos asentamientos» (Sastre 2004: 105, modelo de León extendido al área galaica interior; llevarlo a Cuntis es extrapolación, `residencia-y-herencia.md`). [RECONSTRUCCIÓN].
 - **La obra del recinto:** decisión; cuántos brazos se quitan al campo y cuándo.
 
@@ -300,7 +300,7 @@ Base: Ayán coord. 2002: 51; Parcero 2000: 91 y Cobas y Parcero 2006 (`alto-do-c
 | `kUnion` con el castro de cada uno | Sí | 4 (plazo), 3 «Casarse fuera» |
 | `kMove` con motivo «vuelve» | No (el tipo sí; falta el motivo y la regla) | 1, 2 y 3 (obligatorios y ramas) |
 | Estado de vivienda; obras terminadas | No (construcción, Fase 2) | 1, 3 y 4 |
-| Aprendizajes decididos; niveles | Niveles sí (ADR 0037); aprendizajes no | 2 «Una aprendiza», 4 «Un oficio» |
+| Aprendizajes decididos; niveles | Niveles sí (ADR 0037); aprendizajes no | 2 «Aprender de quien cura», 4 «Un oficio» |
 | Cuenta de ayuda mutua con Alto do Castro; relación entre castros | No | 1 y 2 «Devolver», 3 «El monte compartido», 4 |
 
 **Lo que necesita el núcleo** (la forma es de Antía):
@@ -367,7 +367,7 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 | **Ritmo** | Sucesos con decisión por estación (campaña + dilemas + asambleas) | 3–4 por estación; nunca dos el mismo día (P203) |
 | **El castro no se pierde sin jugar** | Capítulos 1 y 2 sin órdenes, 200 semillas | Se pierde en menos del 1 % |
 | **Dejar pasar los años no mata en silencio** | Capítulos 3 y 4 con todos los años pasados, 200 semillas | Toda pérdida del castro pasa antes por una parada «grave» |
-| **El plazo del capítulo 4** | 200 semillas: año de partida de la primera unión de alguien nacido en el cerro | Mediana de 18 a 22 años; ninguna antes de 14. Si no, se cambia la regla del plazo |
+| **El plazo del capítulo 4** | 200 semillas: año de partida de la primera unión de alguien nacido en el cerro | Mediana de 18 a 22 años; ninguna después de 26 (antes de unos 18–19 no puede caer: la edad mínima de unión es 18, P241). Si no, se cambia la regla del plazo |
 | **Determinismo** | Repetir una campaña con sus respuestas; guardar, cargar y seguir | Misma huella |
 | **El protagonista tiene sentido** | Revisión de 50 sucesos sorteados | Ningún absurdo (un niño que pide en la asamblea, un muerto que habla) |
 
@@ -383,7 +383,7 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 ## 10. Lo que revisa Iria (→ Iria)
 
 1. **Las estampas** de los capítulos 2–4. Que el recinto en los primeros 20 años se cuente como reconstrucción.
-2. **Los sucesos nuevos o movidos:** El que sabe de lazos, La que cura, El linaje, Los fundadores y Crecer o partir (fisión).
+2. **Los sucesos nuevos o movidos:** El que sabe de lazos, Quien cura, El linaje, Los fundadores y Crecer o partir (fisión).
 3. **«Casarse fuera»:** si Castrovite tiene fase activa hacia el 300 a. C., o si debe ser otro vecino.
 4. **La cifra de la estampa:** «{Nueve} casas se van» en lugar de «Seis casas suben» (P215 y tu 2.5).
 5. **El plazo del capítulo 4** («cuando los nacidos aquí formen su casa»): que la frase encaje con la guía de habla.

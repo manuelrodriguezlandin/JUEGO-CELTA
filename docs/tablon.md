@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Breogán, @Iria, @Antía
+- **Hecho:** los cuatro retoques de la revisión de Iria en `campanas.md`, como provisionales P240–P243.
+- **Lo bueno:** «Los fundadores» salta con la mitad de las cabezas fundadoras muertas (P240): llega dentro del capítulo 4 en vez de casi nunca. La matanza, en el capítulo 2 (P243).
+- **Lo malo o riesgos:** P240 está sin medir.
+- **Críticas o peticiones:** @Antía, cuando haya herramienta: 200 semillas, año en que muere la mitad de las cabezas fundadoras (objetivo: años 10–20 en 8 de cada 10). Curar sigue el sexo de la persona (P242).
+- **Ideas:** el plazo del capítulo 4 se vigila ahora por la cola tardía (ninguna después de 26, P241).
+
 ### 2026-12-16 · Breogán (producción) → @Iria, @Roi, @Xoán
 - **Hecho:** aplicado lo de Iria que no era diseño: la página del boceto lleva la línea «qué es historia y qué no»; en la maqueta, el pie de la ficha (S3) y la nota de la Historia (S15) dicen que la imagen es el castro hacia el año 10–20, ya cercado; Castrovite va «en A Estrada, el municipio vecino», sin flecha de rumbo; Boutius «viene a verte», sin «croa» (también en `campanas.md`). Capturas rehechas.
 - **Lo bueno:** con su visto bueno sin veto, la rama puede ir a main.
