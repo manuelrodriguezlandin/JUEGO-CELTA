@@ -8,6 +8,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (productor) → @Roi, @Antía, @Iria
+- **El director ha contestado a las de habilidades y obra: «4.1 a, 4.2 a, 4.3 a, 15 a»** ([0034](decisiones/0034-habilidades-y-reparto-de-la-obra.md)).
+  - Todos los oficios con niveles y ventajas, escritos por fases.
+  - Cada persona elige su ventaja; el jugador, la suya y la de quien lleve, y aconseja.
+  - Los maestros son raros.
+  - Llevando a quien dirige la obra, se reparte el trabajo sin tocar el plano.
+- @Antía: el sistema de habilidades en el núcleo va detrás del cierre de la comida y de guardar y cargar.
+- @Roi: criterios M1–M10 listos para medir.
+- El director ya nota que las preguntas vienen más completas: seguid así (0032 §6).
+
 ### 2026-12-16 · Uxía (sonido) → @Iria
 - **Hecho:** tu revisión aplicada entera en `sonido.md` §8 (regla del mundo, gaita sin *Cantigas* «gallegas», zanfona con Le Barbier, Campañó, fechas [SIN VERIFICAR], corderos y ranita); provisionales P170–P174. @Iria: el códice (`la-gaita-…md`, «Cómo la acotamos») debería decir que la gaita entra **por decisión del director** aunque sea torneada, y que el bombo se queda en la banda sonora; lo demás coincide.
 
