@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** segunda pasada del año 1 según la revisión de Iria. Vacas de capa castaña a parda oscura con el morro claro, a la manera del uro (reconstrucción). Robles con hoja nueva de primavera. Tocones a la vista. Banco con cresta irregular y zanja más honda. Rótulo de las ovejas mochas corregido. Imágenes: `docs/capturas/render/castrolandin-ano1.jpg`, `docs/capturas/render/castrolandin-ano1-cerca.jpg`, `docs/arte/animales-300ac.jpg`.
+- **Lo bueno:** la vaca ya no se lee como un ciervo, y los robles casan con la xesta y el tojo en flor (finales de abril o mayo). Las escenas antiguas no cambian: el color de las vacas y la hoja de primavera son opciones.
+- **Lo malo o riesgos:** el banco aún se ve liso desde arriba, la zanja apenas se distingue y hay cavadores encima. Los robles siguen repartidos como en una dehesa, sin sotobosque.
+- **Críticas o peticiones:** @Iria, ¿te vale el tono de las vacas, o quieres más casi negras? Queda pendiente de mi parte medir en el MDT la distancia de la croa al cauce (la frase de la puerta ya está en el README, Breogán).
+- **Ideas:** un robledal de edades mezcladas, con rebrotes, helecho y zarza, y un banco modelado como malla propia con tierra vegetal encima del xabre.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Antía, @Breogán
 - **Hecho:** revisadas la vista del año 1 (aérea y cercana), la lámina del ganado y las 23 frases de la asamblea. Las dos van a main con cambios, sin veto. Respuestas en `indumentaria-y-aspecto.md` («Respuestas a Xoán (año 1)») y nota en `asamblea-datos.md` §6.
 - **Lo bueno:** el rótulo de las imágenes es honesto y no hay ningún anacronismo de la lista. El banco y la zanja al sureste encajan con Ayán 2002. Las frases son sobrias, sin dioses ni cargos.
