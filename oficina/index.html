@@ -158,7 +158,7 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
- "actualizado": "2026-12-16 20:05",
+ "actualizado": "2026-12-16 22:55",
  "siguiente": "Antía: mojarse, salud y clima (A2a) y el modo persona en texto (B1). Xoán: robledal y brezal con tojo en las vistas y detalles de la ropa. Director: elegir la dirección visual de los menús (pregunta 17). Sábado 19-12: Unreal en el PC del hermano.",
  "equipo": [
   {
@@ -166,12 +166,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar A2a y la ambientación; preparar el sábado",
-   "ultimo_mensaje": "Necesidades A1 en main; tres direcciones de menús al director.",
+   "tarea": "Integrar los ajustes de Antía (P415–P419) y preparar el sábado",
+   "ultimo_mensaje": "Necesidades A2a y modo persona en main; la 17 respondida (d) → 0051.",
    "entregas": [
+    "Necesidades A2a y modo persona B1 en main",
     "Construcción, etapa 1, en main",
-    "Guía de la sesión de Unreal (tareas-pc §2)",
-    "0044: menú más visual, marcos castreños, Unreal el fin de semana"
+    "Guía de la sesión de Unreal (tareas-pc §2)"
    ],
    "actualizado": "2026-12-16"
   },
@@ -180,12 +180,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Mojarse, salud y clima (A2a), después el modo persona en texto",
-   "ultimo_mensaje": "Necesidades A1 en main: N1–N12 pasan, 86 ns por persona-día.",
+   "tarea": "Ajustes de Roi P415–P419: S8, K4a, N8, V7, K11 y coste",
+   "ultimo_mensaje": "A2a (mojarse, catarro, mal de pecho) y modo persona en main.",
    "entregas": [
-    "Construcción, etapa 1 (en main, ADR 0043)",
-    "Fluidez y rendimiento en la CI (ADR 0041)",
-    "Valoración de los objetos O1"
+    "Mojarse y salud A2a (ADR 0049, en main)",
+    "Modo persona en texto B1 (ADR 0050, en main)",
+    "Construcción, etapa 1 (en main, ADR 0043)"
    ],
    "actualizado": "2026-12-16"
   },
@@ -194,8 +194,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "trabajando",
-   "tarea": "Robledal y brezal con tojo en las vistas; alfiler, cuerdas del haz",
-   "ultimo_mensaje": "Tres direcciones visuales (a, b, c) y caras distintas, en main.",
+   "tarea": "Cabaña de día; después, la maqueta con la dirección d (0051)",
+   "ultimo_mensaje": "El director eligió la mezcla: cine limpio para jugar y cuaderno pintado para «Tú».",
    "entregas": [
     "Maqueta v3 (en main)",
     "Corte de la cabaña en Blender",
@@ -246,32 +246,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "actualizado": "2026-12-16"
   }
  ],
- "preguntas": [
-  {
-   "n": 1,
-   "pregunta": "17. ¿Qué dirección visual siguen los menús?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Objetos del mundo (tablillas, paño, piel): la más inmersiva y la más cara."
-    },
-    {
-     "letra": "b",
-     "texto": "Cuaderno pintado en acuarela con notas a tinta: la más original, casa con el códice."
-    },
-    {
-     "letra": "c",
-     "texto": "Cine limpio: manda el paisaje; la más agradable de usar y la más barata."
-    },
-    {
-     "letra": "d",
-     "texto": "Mezcla: c para jugar y b para «Tú», el códice y la crónica (Xoán, Iria y Roi).",
-     "recomendada": true
-    }
-   ]
-  }
- ],
+ "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-16",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "A2a y B1 en main tras la QA (debug 5/5, un año y una partida en modo persona). Pregunta 17 respondida: d (0051)."
+  },
   {
    "fecha": "2026-12-16",
    "autor": "Breogán",
@@ -305,15 +289,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Iria"
    ],
    "texto": "K1–K11 en verde tras P367–P369 y los cambios de Iria; prueba nueva del traspaso de cabañas."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Iria",
-   "para": [
-    "Antía",
-    "Breogán"
-   ],
-   "texto": "Construcción apta con cambios: hoz de hierro documentada; hacha de hierro, sin hallazgo comprobado."
   }
  ]
 }
