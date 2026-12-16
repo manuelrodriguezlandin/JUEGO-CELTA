@@ -154,7 +154,11 @@ def paint_skin(fig, tone, flush=1.0, sun=0.5, dirt=0.0, hair_rgb=None):
         C *= 1 - (0.12 * flush * ear)[:, None] * np.array([-0.1, 0.5, 0.5])
     if hair_rgb is not None:
         # Under the hair the skin takes the hair colour, so gaps between strands read as hair.
-        hm = scalp_mask(fig, **({"line_front": 0.20} if fig.age < 14 else {})).astype(float)
+        kw_ = {"line_front": 0.36} if fig.age < 14 else {}
+        hm = scalp_mask(fig, **kw_).astype(float)
+        # a soft edge: the paint fades in over the first centimetre above the hairline (a hard
+        # painted line read as a cut fringe)
+        hm *= np.clip(hair_margin(fig, fig.V, **kw_) / 0.12, 0.0, 1.0) ** 0.8
         hrgb = np.asarray(hair_rgb, float)
         C = C * (1 - 0.85 * hm[:, None]) + hrgb * 0.85 * hm[:, None]
         for key, s in (("eye_l", 1), ("eye_r", -1)):
@@ -342,19 +346,26 @@ def head_frame(fig):
     return C, (fwd, up, left), (rx, ry, rzb, rzf)
 
 
-def hair_margin(fig, P, line_front=0.24, nape=-0.62, temple=-0.05):
+def _hairline(f, line_front, nape, temple):
+    """Height of the hairline (up component) by the forward component f of the direction: low at
+    the nape, down in front of the ear (the hair covers the temples), up to the forehead."""
+    return np.interp(f, [-1.0, -0.4, 0.0, 0.25, 0.5, 0.75, 1.0],
+                     [nape, nape * 0.9, temple, temple * 1.4, line_front * 0.45, line_front, line_front])
+
+
+def hair_margin(fig, P, line_front=0.42, nape=-0.62, temple=-0.20):
     """How far above the hairline each point is (in units of the direction's 'up' component)."""
     C, (fwd, up, left), _r = head_frame(fig)
     d = P - C
     r = np.linalg.norm(d, axis=1)
     u = d / np.maximum(r[:, None], 1e-9)
     f, y, x = u @ fwd, u @ up, u @ left
-    line = np.interp(f, [-1.0, -0.4, 0.0, 0.35, 0.7, 1.0], [nape, nape * 0.9, temple, line_front * 0.75, line_front, line_front])
-    line = line + 0.16 * np.abs(x) * np.clip(f / 0.5, 0, 1)   # an arch: the corners of the forehead recede
+    line = _hairline(f, line_front, nape, temple)
+    line = line + 0.10 * np.abs(x) * np.clip(f / 0.5, 0, 1)   # an arch: the corners of the forehead recede
     return y - line
 
 
-def scalp_mask(fig, line_front=0.24, nape=-0.62, temple=-0.05):
+def scalp_mask(fig, line_front=0.42, nape=-0.62, temple=-0.20):
     """Vertices of the scalp: above a hairline that runs from the forehead (line_front, as the
     'up' component of the unit direction from the skull centre) down past the temples to the
     nape. Ears are left out."""
@@ -363,9 +374,10 @@ def scalp_mask(fig, line_front=0.24, nape=-0.62, temple=-0.05):
     r = np.linalg.norm(d, axis=1)
     u = d / np.maximum(r[:, None], 1e-9)
     f, y, x = u @ fwd, u @ up, u @ left
-    line = np.interp(f, [-1.0, -0.4, 0.0, 0.35, 0.7, 1.0], [nape, nape * 0.9, temple, line_front * 0.75, line_front, line_front])
-    line = line + 0.16 * np.abs(x) * np.clip(f / 0.5, 0, 1)
-    ears = (np.abs(x) > 0.8) & (y < 0.15) & (f > -0.45)
+    line = _hairline(f, line_front, nape, temple)
+    line = line + 0.10 * np.abs(x) * np.clip(f / 0.5, 0, 1)
+    # the ears only (a wider box left the sides of the head bare: a «shaved» look)
+    ears = (np.abs(x) > 0.78) & (y < 0.04) & (y > -0.55) & (f > -0.35) & (f < 0.22)
     m = (y > line) & (r < 0.15) & ~ears
     mask = np.zeros(len(fig.V), bool)
     mask[fig.body_ids] = m[fig.body_ids]
@@ -450,11 +462,11 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     close to the head where it is gathered (Strabo III 3, 7: long hair; no shaved look)."""
     C, ax, radii = head_frame(fig)
     fwd, up, left = ax
-    mask = scalp_mask(fig, **({"line_front": 0.20} if fig.age < 14 else {}))
+    mask = scalp_mask(fig, **({"line_front": 0.36} if fig.age < 14 else {}))
     roots, normals = sample_surface(fig.V, fig.body_faces, mask, n, rng)
     # A soft hairline: fewer roots in the last few millimetres (no hard, cut edge).
-    mg = hair_margin(fig, roots, **({"line_front": 0.20} if fig.age < 14 else {}))
-    keep = rng.uniform(size=len(roots)) < np.clip(mg / 0.04, 0.25, 1.0)
+    mg = hair_margin(fig, roots, **({"line_front": 0.36} if fig.age < 14 else {}))
+    keep = rng.uniform(size=len(roots)) < np.clip(mg / (0.04 if style == "loose" else 0.10), 0.2, 1.0)
     roots, normals = roots[keep], normals[keep]
     n = len(roots)
     prof = body_profile(fig)
@@ -463,6 +475,31 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     nape = C - fwd * (radii[2] * 0.95) - up * (radii[1] * 0.55)
     tail_dir = -up * 0.92 - fwd * 0.38
     tail_dir /= np.linalg.norm(tail_dir)
+    # Radius of the head surface by direction from C, on a grid (for the pulled-back styles).
+    Hv = fig.V[fig.body_ids] - C
+    hr = np.linalg.norm(Hv, axis=1)
+    hl = np.stack([Hv @ left, Hv @ up, Hv @ fwd], 1) / np.maximum(hr[:, None], 1e-9)
+    selh = (hr < 0.16) & (hl[:, 1] > -0.75)
+    selh &= ~((np.abs(hl[:, 0]) > 0.78) & (hl[:, 1] < 0.04) & (hl[:, 1] > -0.55) & (hl[:, 2] > -0.35) & (hl[:, 2] < 0.22))
+    NA, NE = 96, 48
+    az = ((np.arctan2(hl[selh, 0], hl[selh, 2]) + math.pi) / (2 * math.pi) * NA).astype(int) % NA
+    el = np.clip(((np.arcsin(np.clip(hl[selh, 1], -1, 1)) + math.pi / 2) / math.pi * NE).astype(int), 0, NE - 1)
+    grid = np.zeros((NE, NA))
+    np.maximum.at(grid, (el, az), hr[selh])
+    for _ in range(6):                     # fill the empty bins from their neighbours
+        g2 = np.maximum.reduce([grid, np.roll(grid, 1, 1), np.roll(grid, -1, 1),
+                                np.vstack([grid[:1], grid[:-1]]), np.vstack([grid[1:], grid[-1:]])])
+        grid = np.where(grid > 0, grid, g2)
+    grid = np.maximum.reduce([grid, np.roll(grid, 1, 1), np.roll(grid, -1, 1)])   # a little margin
+
+    def skin_r(u):
+        lx, ly, lz = u @ left, u @ up, u @ fwd
+        a_ = int((math.atan2(lx, lz) + math.pi) / (2 * math.pi) * NA) % NA
+        e_ = min(NE - 1, max(0, int((math.asin(max(-1.0, min(1.0, ly))) + math.pi / 2) / math.pi * NE)))
+        r_ = grid[e_, a_]
+        if r_ <= 0:
+            return float(np.linalg.norm(_skull_push_one(C + u * 0.2, C, ax, radii, 0.0, project=True) - C))
+        return float(r_)
     if style == "plait" and front:
         # The plait brought forward over the left shoulder (it shows in a portrait).
         neck = fig.joint("neck01____head")
@@ -498,8 +535,11 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             off = rng.uniform(0.003, 0.014)
         else:
             # volume: thicker over the crown and the sides, every strand at its own height
+            # a little fuller than loose hair over the crown (it is gathered, not flattened)
             crown = float(np.clip(u0 @ up, 0, 1))
-            off = rng.uniform(0.005, 0.012) + 0.012 * crown ** 1.5 + 0.007 * abs(float(u0 @ left))
+            off = rng.uniform(0.002, 0.014) + 0.009 * crown ** 1.5
+            if rng.uniform() < 0.04 and crown > 0.4:
+                off += rng.uniform(0.006, 0.016)          # a few loose hairs: not a helmet
         pts = [r0, r0 + normals[i] * 0.0015]
         if style == "loose":
             side = 1.0 if (d0 @ left) >= 0 else -1.0
@@ -531,21 +571,36 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             greys.append(1.0 if rng.uniform() < grey else 0.0)
             strands.append(np.array(pts))
             continue
-        # Pulled back: over the skull to the nape, close to the head.
+        # Pulled back with a middle parting: over the crown and the temple, down over the top of
+        # the ear, and round the back of the head to the nape where it is gathered. Long hair
+        # dressed close to the head, not a cap (Iria, 16-12; Strabo III 3, 7).
         g = nape + left * rng.normal(0, 0.006) + up * rng.normal(0, 0.004)
         ug = (g - C) / np.linalg.norm(g - C)
-        path = _over_top(u0, ug, up, fwd, left, 0.10)
+        side = 1.0 if (d0 @ left) >= 0 else -1.0
+        fb = float(np.clip((u0 @ fwd + 0.6) / 1.4, 0, 1))
+        ue = left * side * (0.75 + 0.2 * fb) - up * rng.uniform(0.05, 0.3) \
+            + fwd * (-0.75 + 0.55 * fb + rng.normal(0, 0.12))
+        ue = ue / np.linalg.norm(ue)
+        w = u0 + ue + up * (0.3 + 1.0 * max(0.0, float(u0 @ up)))
+        w /= np.linalg.norm(w)
+        path = _arc(u0, w, 0.12) + _arc(w, ue, 0.12) + _arc(ue, ug, 0.12)
+        n1 = len(_arc(u0, w, 0.12)) + len(_arc(w, ue, 0.12))
         wob = rng.normal(0, 0.0012, 3)
-        for s, u in enumerate(path):
-            t = (s + 1) / len(path)
-            p = C + u * 0.2
-            # loose over the head, drawn in only at the gathering point
-            p = _skull_push_one(p, C, ax, radii, off * (1 - 0.75 * t ** 3) * (1 + 0.35 * math.sin(math.pi * t)),
-                                project=True)
-            pts.append(p + wob * math.sin(math.pi * t))
+        for s_, u in enumerate(path):
+            t = (s_ + 1) / len(path)
+            # full over the head, drawn in only towards the gathering point
+            k_ = 1.0 if s_ < n1 else 1.0 - 0.7 * ((s_ - n1 + 1) / max(1, len(path) - n1)) ** 2
+            rise = min(1.0, (s_ + 1) / 8.0)          # thin over the forehead, full at the crown: no brim
+            rise = rise * rise * (3 - 2 * rise)
+            # on the real head surface (the fitted ellipsoid sinks under the forehead and the
+            # strands dived into the skin and came out again as stubble)
+            p = C + u * (max(skin_r(u), float(np.linalg.norm(_skull_push_one(C + u * 0.2, C, ax, radii, 0.0,
+                                                                              project=True) - C)) - 0.004)
+                         + 0.0012 + off * k_ * rise)
+            pts.append(p + wob * math.sin(math.pi * t) * rise)
         if style == "bun":
             # wound round a knot at the nape: a spiral that grows and turns back on itself
-            bc = nape - fwd * 0.028 - up * 0.004
+            bc = nape - fwd * 0.016 - up * 0.004
             a_, b_ = left, up
             ph = rng.uniform(0, 2 * math.pi)
             r0b = rng.uniform(0.006, 0.012)
@@ -554,8 +609,8 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             for s in range(1, nb + 1):
                 t = s / nb
                 ang = ph + 2 * math.pi * turns * t
-                rad = r0b + 0.024 * math.sin(math.pi * min(1.0, t * 1.1)) + rng.normal(0, 0.0008)
-                dep = 0.02 * math.sin(math.pi * t) + rng.normal(0, 0.001)
+                rad = r0b + 0.026 * math.sin(math.pi * min(1.0, t * 1.1)) + rng.normal(0, 0.0008)
+                dep = 0.011 * math.sin(math.pi * t) + rng.normal(0, 0.001)
                 p = bc + (a_ * math.cos(ang) + b_ * math.sin(ang)) * rad - fwd * dep
                 if s <= 3:
                     p = pts[-1] + (p - pts[-1]) * (s / 3)
@@ -594,7 +649,8 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
         greys.append(1.0 if rng.uniform() < grey else 0.0)
         strands.append(np.array(pts))
     mat = mat_hair(colour[0], colour[1], grey)
-    ob = curves_object("hair", strands, (0.00016, 0.00006), mat, greys if grey > 0 else None)
+    ob = curves_object("hair", strands, (0.00016, 0.00006) if style == "loose" else (0.00022, 0.00008), mat,
+                       greys if grey > 0 else None)
     extras = []
     if style in ("tied", "plait", "bun"):
         # The tie at the nape: a few turns of woollen band (cinta) or cord.
@@ -830,7 +886,7 @@ def stretch_skirt(f, hem_y_frac=1.0, flare=1.0):
 
 def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt=True, offset=0.004,
             fold=1.0, belt_z=None, border=None, border_w=0.05, thickness=0.003, tunic_top=True,
-            hang_iters=30, blouse_depth=0.016, fade=0.0):
+            hang_iters=20, blouse_depth=0.016, fade=0.0):
     """Dress or tunic from the tights (torso, sleeves) and skirt helpers of the base mesh.
     sleeve: fraction of the upper arm covered; neck_drop: depth of the round neckline (dm in the
     base mesh); hem: lowest height (m, Blender) kept, None = all of the skirt helper."""
@@ -880,7 +936,7 @@ def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt
         + top_fold * np.maximum(0.0, np.sin(5 * theta + ph2) + 0.3 * np.sin(11 * theta + ph1))
     body = Vg.copy()
     Vg = Vg + N * off[:, None]
-    Vg = relax_out(Vg, F, N, iters=hang_iters)
+    Vg = relax_out(Vg, F, N, iters=hang_iters, rate=0.5)
     if belt_z is not None:
         # The sash pulls the cloth in, and the wool bags out over it.
         k = np.exp(-0.5 * ((hz - belt_z) / 0.02) ** 2)
@@ -920,13 +976,24 @@ def relax_out(V, F, N, iters=30, rate=0.6):
     deg[deg == 0] = 1
     V = V.copy()
     V0 = V.copy()
+    # open edges (neckline, sleeves, hem) stay where they are
+    pin = np.zeros(len(V), bool)
+    for loop in boundary_loops(F):
+        pin[list(loop)] = True
     for _ in range(iters):
         acc = np.zeros_like(V)
         np.add.at(acc, a, V[b])
         d = (acc / deg[:, None] - V) * rate
+        d[pin] = 0.0
         V = V + d
-        dn = ((V - V0) * N).sum(1)
+        dv = V - V0
+        dn = (dv * N).sum(1)
         V = V - N * np.minimum(dn, 0.0)[:, None]      # never inside the first, eased surface
+        # and never more than a few centimetres off it, along the normal or across
+        dv = V - V0
+        ln = np.linalg.norm(dv, axis=1)
+        k = np.minimum(1.0, 0.025 / np.maximum(ln, 1e-9))
+        V = V0 + dv * k[:, None]
     return V
 
 

@@ -37,7 +37,7 @@ def lin(h):
 P = {"negro pardo": lin("#2b2420"), "negro de roble": lin("#211f1d"), "pardo oscuro": lin("#4a3628"),
      "pardo": lin("#6b4f37"), "gris": lin("#736e66"), "crudo": lin("#b3a68c"), "teja": lin("#7e4230"),
      "rosado apagado": lin("#977064"), "pardo rojizo": lin("#6c3d28"), "hueso": lin("#cdbf9f"),
-     "teja gastado": lin("#93695a"), "teja apagado": lin("#74503f"), "ocre pardo": lin("#7a6343")}
+     "teja gastado": lin("#93695a"), "teja apagado": lin("#6e4535"), "ocre pardo": lin("#736250"), "pardo rosado": lin("#7b6259")}
 SKIN = {"clara": (0.42, 0.27, 0.19), "media": (0.32, 0.19, 0.125), "morena": (0.22, 0.13, 0.085)}  # linear, weathered
 # Hair as (melanin, redness) of the Principled hair shader: from black to light brown.
 HAIR_RGB = {"negro": (0.012, 0.010, 0.009), "castaño oscuro": (0.022, 0.014, 0.010), "castaño": (0.045, 0.026, 0.016),
@@ -48,7 +48,7 @@ HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82,
 # The people of the mock-up (semilla 42, día 85; their ages in the year of the foundation).
 PEOPLE = {
     "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="plait", length=0.42, front=True,
-                  band=P["teja"], dress=P["teja apagado"], fade=0.6, border=P["pardo oscuro"], pin="neck",
+                  band=P["teja"], dress=P["teja apagado"], fade=0.25, border=P["pardo oscuro"], pin="neck",
                   face=dict(nose_w=0.3, cheek=0.6, jaw_w=-0.2, lips=0.2, chin=0.2), iris=(0.09, 0.05, 0.022),
                   seed=1),
     "burnus": dict(sex="M", age=48, h=1.64, skin="media", hair="castaño", grey=0.35, style="loose", length=0.24,
@@ -70,7 +70,7 @@ PEOPLE = {
     "alluquius": dict(sex="M", age=8, h=1.24, skin="media", hair="castaño oscuro", style="loose", length=0.11,
                       dress=P["crudo"], face=dict(cheek=0.3, nose_w=0.2), iris=(0.09, 0.05, 0.022), seed=7),
     "deocena": dict(sex="F", age=27, h=1.57, skin="morena", hair="negro", style="plait", length=0.45,
-                    band=P["pardo rojizo"], dress=P["rosado apagado"], fade=0.3, border=P["pardo rojizo"],
+                    band=P["pardo rojizo"], dress=P["pardo rosado"], fade=0.3, border=P["pardo rojizo"],
                     pin="neck", face=dict(nose_w=0.4, nose_len=0.4, cheek=0.7, jaw_w=0.2, lips=0.4),
                     iris=(0.06, 0.04, 0.02), seed=8),
 }
