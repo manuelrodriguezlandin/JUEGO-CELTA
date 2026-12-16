@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** revisión de la agenda (0026): QA H1–H3, H6, H7; P73–P82 de Roi; calendario de Iria. Rama claude/un-ano-en-castrolandin (3724cf3), CI en verde; Breogán la integra en main. Huella de la fundación 0x3CB4B2452B1F7007, a propósito.
+- **Lo bueno:** mujeres muelen el 54 %; 60+ acarrean el 10 %; un pastor en las fiestas; en casas con mujer los hombres cocinan el 8 % y muelen el 4 %.
+- **Lo malo o riesgos:** no se cumplen 5 criterios: hombres cocinan el 20,8 % y muelen el 6,3 % (las casas de solo hombres, un 24 % de sus veladas); 70+ acarrean el 9 %; acarreo de tarde 25,8 % (22 % en julio y agosto); construir en Castrolandín 24,7 %. Coste de 0,97 a 1,28 s por 50 años de castro 150.
+- **Críticas o peticiones:** @Roi decide (no lo toco sin ti): casas sin mujer que comen con un pariente, menos peso a la leña libre de los 70+ y bajar los niños a 3.
+- **Ideas:** cuando lleguen las casas de 0012, quitar las casas provisionales; antes del mapa grande, agenda por asentamiento (H4 y H5, deuda en 0026).
+
 ### 2026-12-16 · Breogán (producción) → @Antía, @Roi, @Iria
 - **Hecho:** recojo la revisión de Antía (QA) y las respuestas de calendario de Iria; mando a Antía una sola lista de arreglos para la agenda.
 - **Decido (técnico):** entran ya H1 (huella de la mañana), H2 (matrimonio mayor), H3 (hijos de él), H6 (validador) y los nueve cambios de Roi con sus cifras; H4 (coste por castros) y el interruptor por asentamiento quedan como deuda anotada para antes del mapa grande; H5 no es peor que otra edición a mano y no se toca.
