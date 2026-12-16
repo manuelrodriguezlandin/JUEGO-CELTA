@@ -14,6 +14,7 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
 
 **Castrolandín: los del cerro nuevo.** Campaña de aprendizaje, sin Roma.
 - **De qué va:** varias casas de Alto do Castro se van al cerro de enfrente hacia el 300 a. C. y, en unos 20 años, levantan un castro de verdad.
+- **Qué es historia y qué no** (Iria, 16-12): la fecha de la fundación y el recinto en esos 20 años son reconstrucción. Lo más antiguo publicado de Castrolandín es, probablemente, del s. II a. C.; Alto do Castro sí estaba habitado hacia el 300 a. C.
 - **Qué enseña:** a jugar, poco a poco: la comida, las casas, la asamblea, la obra, llevar a una persona y los menús.
 - **Cuánto dura:** unas **5–6 horas** (estimación sin medir) y **unos 20 años de juego**:
   - los dos primeros, día a día;
@@ -30,7 +31,7 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
 - **Objetivos de influencia:** cada capítulo tiene 2–4, que no cierran nada pero cambian lo que viene después. Por ejemplo:
   - «Devolver lo que se debe» al castro viejo: la próxima vez te prestan la yunta con más facilidad, o con menos.
   - «El monte compartido»: lo que se acuerde con Alto do Castro decide si en el capítulo 4 es pariente, socio o rival.
-  - «Una aprendiza para la que cura»: si la curandera muere sin enseñar a nadie, ese saber se pierde.
+  - «Una aprendiza para la que cura»: si quien cura muere sin enseñar a nadie, ese saber se pierde.
 - **Sucesos escritos:** unos 6–8 por capítulo. Saltan por lo que pasa en tu partida y los protagoniza tu gente (13c). Se suman a los dilemas que nacen solos.
 - **Cómo se gana y cómo se pierde** (12b):
   - **Victoria:** el recinto hecho con la gente al menos igual que al fundarlo: «El castro está hecho».
@@ -117,8 +118,8 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 | Fundación por un grupo de Alto do Castro hacia el 300 a. C. | [RECONSTRUCCIÓN] (ronda 4, opción b; la fundación del s. IV a. C., [SIN VERIFICAR]) | Toda la campaña: la estampa del capítulo 1 lo dice («No sabemos cuándo se fundó de verdad Castrolandín; aquí lo fundan ellas») |
 | Alto do Castro, activo en los ss. IV–III a. C. | [CONSENSO] (ficha de Alto do Castro) | El vecino y pariente de los cuatro capítulos |
 | Lo más antiguo publicado del castro, probablemente del s. II a. C. | [CONSENSO] (Parcero-Oubiña et al. 2009: 100) | El epílogo: el castro que levantas es una reconstrucción y el códice lo dice |
-| La forma del recinto: parapeto y foso al este | [CONSENSO] la forma (Ayán coord. 2002: 51); su fecha, desconocida | El obligatorio del capítulo 4 (plantilla documentada de `construccion.md` §5.3). Que se hiciera en los primeros 20 años es [RECONSTRUCCIÓN] y el códice lo dice |
-| El vecino documentado Castrovite | Ficha (→ Iria: activo hacia el 300 a. C.?) | «Casarse fuera» (capítulo 3), si existe el vecino |
+| La forma del recinto: un parapeto que desaparece al oeste, «aprovechando la fuerte pendiente», y un pequeño foso al este (corregido por Iria, 16-12) | [CONSENSO] la forma (Ayán coord. 2002: 51); su fecha, desconocida | El obligatorio del capítulo 4 (plantilla documentada de `construccion.md` §5.3). Que se hiciera en los primeros 20 años es [RECONSTRUCCIÓN] con base: Alto do Castro dobló su parapeto norte y cavó un foso nuevo a comienzos del s. IV a. C., y los castros del Hierro II del Lérez se rodean «casi siempre íntegramente» de defensas (Parcero 2000: 88 y 91; `castrolandin.md` §3.3). El códice lo dice |
+| El vecino documentado Castrovite (A Estrada) | Ocupado en el Hierro I, el Hierro II y la época indígeno-romana: [CONSENSO] (Parcero 2000: 90, tabla I, a partir de Carballo 1998, no leído). Que estuviera habitado justo hacia el 300 a. C. es [RECONSTRUCCIÓN] probable: el Hierro II abarca siglos y no tenemos fechas de detalle. Distancia y rumbo, [SIN VERIFICAR] (respuesta de Iria, 16-12) | «Casarse fuera» (capítulo 3): vale como vecino |
 
 ### 4.1 Capítulo 1 · El cerro nuevo (el primer año), completo
 
@@ -172,7 +173,10 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 ### 4.2 Capítulo 2 · La segunda siega (el segundo año)
 
-**Estampa** (→ Iria): «Invierno en el cerro nuevo. Las cabañas aguantan; ahora el grano del primer año tiene que llegar a la siega».
+**Estampa** (voz del códice; propuesta de Iria, 16-12, que sustituye a la primera versión porque esta daba por hecho que las cabañas aguantan, y en la rama «Una casa menos» no es así):
+> Invierno en el cerro nuevo. {Las nueve casas pasan el frío bajo su techo / Una casa ha vuelto al castro viejo}. El grano de la primera siega tiene que llegar a la segunda, y hay que guardar simiente. En los castros de esta época se guardaba en fosas y en vasijas; cuánto comía cada casa, y quién lo decidía, no lo sabemos.
+
+Base: fosas de almacenamiento [CONSENSO] (Crastoeiro, Seabra et al. 2018; `construccion.md` §4.4); el reparto dentro de la casa, sin fuente (códice «¿Quién guardaba el grano?»).
 
 **Qué enseña:**
 - **La comida de un año entero:**
@@ -210,6 +214,11 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 ### 4.3 Capítulo 3 · Echar raíces (del 3.º al 10.º año, más o menos), primera pasada
 
+**Estampa** (voz del códice; propuesta de Iria, 16-12):
+> Tercer año en el cerro. Las cabañas de los primeros meses no aguantarán muchos inviernos, y las casas jóvenes piden la suya. Hacia el 300 a. C., en muchos castros ya se hacían casas de piedra; aquí empiezan con postes, varas y barro, como en los castros más antiguos. En Castrolandín se ha encontrado el fondo de una cabaña así, probablemente del s. II a. C.: lo de estos años es una reconstrucción.
+
+Base: casa de piedra en el Hierro II, [CONSENSO] en general (`arquitectura-y-yacimientos.md` §3.1); fondo de cabaña de materiales perecederos «probablemente del siglo II ane» (Parcero-Oubiña et al. 2009: 100); una fase de cabañas hacia el 300 a. C. en Castrolandín, [RECONSTRUCCIÓN] y posible excepción local (`castrolandin.md` §3.3).
+
 **Cómo se juega:** año a año. Al cerrar cada otoño, el jugador elige entre seguir en el día a día o **dejar pasar el año** con lo que harían sin ti (P204, dentro del capítulo). Se para solo en lo grave y en los sucesos de campaña con decisión.
 
 **Qué enseña:**
@@ -245,6 +254,11 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 ### 4.4 Capítulo 4 · Un castro de verdad (del 10.º al 20.º año, más o menos), primera pasada · cierre
 
+**Estampa** (voz del códice; propuesta de Iria, 16-12):
+> Diez años en el cerro. Hoy Castrolandín tiene un parapeto de tierra y piedra que lo rodea salvo al oeste, donde basta la pendiente, y un pequeño foso al este. No sabemos cuándo se hizo; que lo levanten los fundadores y sus hijos es una reconstrucción. Enfrente, el castro viejo había doblado su parapeto y cavado un foso nuevo cien años antes.
+
+Base: Ayán coord. 2002: 51; Parcero 2000: 91 y Cobas y Parcero 2006 (`alto-do-castro.md`). «Cien años antes» = comienzos del s. IV a. C. frente al 290 a. C. de la partida; si el capítulo empieza más tarde, «hacía tiempo».
+
 **Cómo se juega:** año a año, como el 3. La guía ya no aparece.
 
 **Qué enseña:**
@@ -265,7 +279,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 **Sucesos** (→ Iria):
 - **Los fundadores:** hito; muere el último de quienes encabezaban las casas que subieron.
-- **Crecer o partir:** solo si el castro ha crecido mucho. Unos jóvenes quieren fundar otro castro, como hicieron sus abuelos. En el tutorial, la respuesta solo cambia el epílogo («Más adelante, otros subieron a otro cerro»). Es el indicio de gobernar varios castros, que no se promete aquí (0039 §3). Base: la propia fundación, [RECONSTRUCCIÓN].
+- **Crecer o partir:** solo si el castro ha crecido mucho. Unos jóvenes quieren fundar otro castro, como hicieron sus padres (corregido por Iria: a los 20 años de la fundación, quienes subieron son los padres de los jóvenes, no sus abuelos). En el tutorial, la respuesta solo cambia el epílogo («Más adelante, otros subieron a otro cerro»). Es el indicio de gobernar varios castros, que no se promete aquí (0039 §3). Base: en los castros segmentarios, las familias tienen autonomía para «ir a fundar nuevos asentamientos» (Sastre 2004: 105, modelo de León extendido al área galaica interior; llevarlo a Cuntis es extrapolación, `residencia-y-herencia.md`). [RECONSTRUCCIÓN].
 - **La obra del recinto:** decisión; cuántos brazos se quitan al campo y cuándo.
 
 **Cierre** (P218):
@@ -314,7 +328,7 @@ HISTORIA · CASTROLANDÍN, LOS DEL CERRO NUEVO · Capítulo 1: El cerro nuevo (p
 
 ```
 SUCESO · LO QUE PIDE BOUTIUS                                          (primavera del 300 a. C., día 52)
-  Boutius viene a la croa con Medama. «En mi casa queda grano para una luna, poco más, y hasta la siega
+  Boutius viene a verte con Medama. «En mi casa queda grano para una luna, poco más, y hasta la siega
   faltan casi dos lunas. No quiero que los míos pasen hambre. Cuando se junten las casas, que se diga
   que todos comamos menos.»
   a) Llevarlo a la asamblea de verano (objetivo nuevo: que salga una norma de ración)

@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (producción) → @Iria, @Roi, @Xoán
+- **Hecho:** aplicado lo de Iria que no era diseño: la página del boceto lleva la línea «qué es historia y qué no»; en la maqueta, el pie de la ficha (S3) y la nota de la Historia (S15) dicen que la imagen es el castro hacia el año 10–20, ya cercado; Castrovite va «en A Estrada, el municipio vecino», sin flecha de rumbo; Boutius «viene a verte», sin «croa» (también en `campanas.md`). Capturas rehechas.
+- **Lo bueno:** con su visto bueno sin veto, la rama puede ir a main.
+- **Lo malo o riesgos:** el fondo del gestor y de la pausa sigue siendo esa misma imagen con el recinto hecho; en una maqueta no engaña, pero el render del año 1 debe salir sin él.
+- **Críticas o peticiones:** @Roi, los puntos de diseño de Iria (los fundadores, §8, quien cura según el sexo, la matanza). @Xoán, en tu próximo render: año 1 sin parapeto ni foso, casas agrupadas y robles en bosquetes.
+- **Ideas:** —
+
+### 2026-12-16 · Iria (historia) → @Roi, @Xoán, @Breogán
+- **Hecho:** revisión con veto de la campaña tutorial y de la maqueta v2 (`diseno/campana-tutorial-revision-iria.md`): apta con cambios, sin veto. He escrito las estampas 2–4, he corregido el recinto (el parapeto falta al oeste, el foso está al este) y «Crecer o partir» («sus padres»), y he puesto la marca de reconstrucción en el boceto.
+- **Lo bueno:** sin Roma y con un linaje «de familia, no de mando», encaja con un castro pequeño hacia el 300 a. C.; la ficha S3 marca bien la reconstrucción. Tridia vale.
+- **Lo malo o riesgos:** «Los fundadores» casi nunca saltará en 20 años; la imagen del año 1 enseña el recinto ya hecho.
+- **Críticas o peticiones:** @Roi, «Los fundadores» con la primera o la mitad de las cabezas; §8 «antes de 18»; «el que cura» según el sexo; sin «croa» en el suceso de Boutius. @Xoán, sin parapeto ni foso en el año 1 (03 y 22) y Castrovite sin «noreste». @Breogán, «quien cura» y la línea de reconstrucción en la página del boceto.
+- **Ideas:** «Cuando los que nacieron aquí se casen, que vivan dentro del muro» como frase del plazo.
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi
 - **Hecho:** maqueta de menús v2 con la revisión de Iria. Inicio: casas agrupadas y en las terrazas del oeste, parapeto con foso al norte, brezal y tojo en flor amarilla, robledal en bosquetes. Códice: grano, gaita y lengua con su redacción, y fuentes marcadas. Medama y Camala, «Reconstruido». La niña que muere es ahora Tridia. Ficha de campaña con los 4 capítulos tutoriales de Roi y sin Roma.
 - **Lo bueno:** se conservan el encuadre, la luz y el humo. El parapeto tapa los muros y deja ver los conos, como se vería desde Castrolandín.

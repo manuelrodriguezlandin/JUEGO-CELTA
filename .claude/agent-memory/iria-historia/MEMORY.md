@@ -69,3 +69,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apta con cambios, sin veto: `docs/diseno/maqueta-menus-revision-iria.md`. Corregí en el códice «la gaita no existía» → «no hay prueba» y «nombres de la época» → «de inscripciones romanas, siglos después».
 - Vigilar en renders de Alto do Castro: parapeto N con foso hacia Castrolandín; casas en croa 50×40 + terrazas O, no en fila; brezo y tojo (flor amarilla), no césped. Altitudes publicadas 245 / 272 m; distancia publicada 750 m (medida propia 840).
 - Nombres reconstruidos en uso: Medama, Camala (marcar). Ojo homónimos (dos Reburra).
+
+## 16-12 (campaña tutorial de Castrolandín, 0038–0039, y maqueta v2)
+- Apta con cambios, sin veto: `docs/diseno/campana-tutorial-revision-iria.md`. Escribí las estampas 2–4 en `campanas.md`.
+- Vigilar: imágenes del «año 1» con el parapeto y el foso ya hechos (el recinto es del capítulo 4); sucesos que piden la muerte de TODOS los fundadores en 20 años (e15 ≈ 33 lo hace raro); edad mínima de unión 18 (regla de contenido).
+- Castrovite: Hierro II [CONSENSO] (Parcero 2000: 90); justo en el 300 a. C., reconstrucción probable; rumbo y distancia sin verificar. Fisión: Sastre 2004: 105.
