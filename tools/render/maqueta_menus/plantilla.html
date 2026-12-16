@@ -1425,6 +1425,49 @@ th{color:var(--muted)}
 /* pausa de la persona: iconos en vez de «Lo que sientes» y «Lo que se espera de ti hoy» */
 .persona-block .pk{display:flex;align-items:center;gap:10px}
 .persona-block .pk svg{width:28px;height:28px;flex:none;--washo:.9;--face:#e3c293;--wash:#efe2c4}
+
+/* ================= v5d (0054 §6): la comarca ilustrada a mano, a dos escalas =================
+   Lámina de tools/render/mapa_ilustrado.py; nombres en cintas; marco de tinta con sogueado y rosetas. */
+/* the two maps go straight in the rules: a custom property longer than about 2 MB is dropped by Chromium */
+#S22 .l-ilus{background-image:url(@@IMG:ilus-comarca@@)}
+#S22.cerca .l-ilus{background-image:url(@@IMG:ilus-cerca@@)}
+#S22 .l-grano{opacity:.28}
+#S22.cerca .ov-com,#S22:not(.cerca) .ov-cerca,#S22.cerca .l-caza,#S22.cerca .zonas22,#S22.cerca .expl22,#S22.cerca .cazaley{display:none!important}
+#S22 .rib path.band{fill:#efe4c6;stroke:#3a2513;stroke-width:1.4;stroke-linejoin:round}
+#S22 .rib path.tail{fill:#cdb88c;stroke:#3a2513;stroke-width:1.3;stroke-linejoin:round}
+#S22 .rib path.fold{fill:#8e7650;stroke:#3a2513;stroke-width:1}
+#S22 .rib text.t{font-family:'Marcellus SC',serif;font-size:18px;letter-spacing:.06em;fill:#2f2114}
+#S22 .rib text.s{font-family:'Alegreya Sans',sans-serif;font-size:13px;fill:#2f2114;paint-order:stroke;stroke:rgba(239,228,198,.92);stroke-width:4px;stroke-linejoin:round}
+#S22 .rib .pin{fill:#efe4c6;stroke:#3a2513;stroke-width:1.5}
+#S22 .rib line.lead{stroke:#3a2513;stroke-width:1.1;stroke-dasharray:2 3}
+#S22 .rib.oidas path.band{fill:rgba(239,228,198,.72);stroke-dasharray:4 3}
+#S22 .rib.oidas path.tail{fill:rgba(205,184,140,.6);stroke-dasharray:4 3}
+#S22 .rib.oidas text.t{font-style:italic;fill:#4a321b}
+#S22 .frame22{position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 2px #2f2114,inset 0 0 0 14px #e8dbbb,inset 0 0 0 16px #2f2114,inset 0 0 0 18px #e8dbbb,inset 0 0 0 19.5px #2f2114,inset 0 0 70px rgba(40,25,10,.42)}
+#S22 .frame22::before,#S22 .frame22::after{content:"";position:absolute;left:30px;right:30px;height:10px;top:3px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.75}
+#S22 .frame22::after{top:auto;bottom:3px}
+#S22 .frame22 i{position:absolute;width:30px;height:30px;background:#e8dbbb var(--ros-tinta) center/24px no-repeat;border:2px solid #2f2114;border-radius:50%}
+#S22 .frame22 .c1{left:-4px;top:-4px}#S22 .frame22 .c2{right:-4px;top:-4px}#S22 .frame22 .c3{left:-4px;bottom:-4px}#S22 .frame22 .c4{right:-4px;bottom:-4px}
+#S22 .head22{left:44px;top:28px;padding:4px 18px 6px;background:rgba(232,219,187,.86);border:1.5px solid #2f2114;border-radius:2px;box-shadow:3px 4px 0 -1px rgba(47,33,20,.25)}
+#S22 .head22 h2{font-size:30px}
+#S22 .tools22{top:30px;right:40px}
+#S22 .zonas22{top:112px;left:40px}
+#S22 .ley22{right:40px;bottom:66px}
+#S22 .back22{left:40px;bottom:48px}
+#S22 .pie22{left:34px;bottom:24px}
+#S22 .sw.s0{background:#7f8f4a}
+#S22 .sw.s1{background:#b5b57a}
+#S22 .sw.s2{background:linear-gradient(rgba(232,219,187,.55),rgba(232,219,187,.55)),#b5b57a;border:1px solid rgba(60,40,20,.3)}
+#S22 .sw.s3{background:radial-gradient(circle at 30% 70%,#cdcec8 0 8px,#3a3c40 8.5px 9.6px,transparent 10px),radial-gradient(circle at 72% 62%,#cdcec8 0 10px,#3a3c40 10.5px 11.6px,transparent 12px),#c8c9c3}
+#S22 .zoom22{position:absolute;right:40px;top:400px;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(232,219,187,.9);
+  border:1.5px solid #2f2114;border-radius:3px;box-shadow:3px 4px 0 -1px rgba(47,33,20,.25)}
+#S22 .zoom22 .zb{width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-family:'Marcellus SC',serif;font-size:26px;color:#2f2114;cursor:pointer}
+#S22 .zoom22 .zb:hover{background:rgba(138,52,18,.1)}
+#S22 .zoom22 .zl{width:24px;height:44px;background:linear-gradient(#2f2114,#2f2114) center/1.5px 100% no-repeat}
+#S22 .zoom22 .zl::after{content:"";display:block;width:14px;height:6px;margin:0 auto;background:#8a3412;border-radius:2px;transform:translateY(32px)}
+#S22.cerca .zoom22 .zl::after{transform:translateY(4px)}
+#S22 .ov .g-zonas{opacity:.92}
 </style>
 </head>
 <body>
@@ -2043,8 +2086,8 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S22 · la comarca (v5c) -->
 <section class="screen" id="S22" data-title="La comarca">
-  <div class="lay l-base"></div><div class="lay l-caza"></div><div class="lay l-niebla"></div><div class="lay l-grano"></div>
-  <svg class="ov" viewBox="0 0 1600 900">
+  <div class="lay l-ilus"></div><div class="lay l-caza"></div><div class="lay l-grano"></div>
+  <svg class="ov ov-com" viewBox="0 0 1600 900">
     <defs>
       <g id="mhut"><ellipse cx="0" cy="0" rx="7" ry="2.3" fill="#e6d8b8" stroke="#3a2513" stroke-width="1.1"/><path d="M-7 0 V-4.5 M7 0 V-4.5" stroke="#3a2513" stroke-width="1.1"/>
         <path d="M-8.8 -4.2 L0 -14 L8.8 -4.2 Q0 -1.8 -8.8 -4.2 Z" fill="#c9ad74" stroke="#3a2513" stroke-width="1.1" stroke-linejoin="round"/><path d="M-4 -5 L-1.5 -11 M0 -4.4 V-11.5 M4 -5 L1.5 -11" stroke="#6b4a26" stroke-width=".8"/></g>
@@ -2078,28 +2121,14 @@ th{color:var(--muted)}
       <text class="lbl sm" x="566" y="760" style="fill:#7a2a0c">caza</text>
     </g>
 
-    <!-- lo visto hace poco: humo, rastros (§9) -->
-    <path class="humo" d="M804 435 c-3 -6 4 -9 1 -15 c-3 -6 3 -9 1 -14"/>
-    <path class="humo" d="M818 572 c-3 -6 4 -9 1 -15 c-3 -6 3 -9 1 -14 M832 576 c-2 -5 3 -8 1 -13"/>
+    <!-- lo visto hace poco: rastros (§9); humo, casas, parapeto y foso van dibujados en la lámina (mapa_ilustrado.py) -->
     <g opacity=".85"><use href="#mfoot" x="728" y="566"/><use href="#mfoot" x="738" y="574"/><use href="#mfoot" x="747" y="568"/></g>
     <text class="lbl sm oi" x="746" y="600" text-anchor="end">hozadas de jabalí · hace 3 días</text>
 
-    <!-- castros: miniatura de lo que se sabe; uno de oídas, símbolo y nombre -->
-    <use href="#mhut" x="804" y="450"/><use href="#mhut2" x="818" y="458"/>
-    <text class="lbl" x="784" y="472" text-anchor="end" font-weight="700">Castrolandín</text>
-    <text class="lbl sm" x="784" y="488" text-anchor="end">el cerro nuevo · 27 personas</text>
-    <!-- castro viejo hacia el 300 a. C.: parapeto de oeste a sur y foso que rodea casi todo el recinto, reformados a comienzos del s. IV a. C. (Cobas y Parcero 2006: 12) -->
-    <path d="M857.7 576.2 A35 35 0 1 1 835.1 557.2" fill="none" stroke="#4a3220" stroke-width="4.2" stroke-linecap="round"/>
-    <path d="M857.7 576.2 A35 35 0 1 1 835.1 557.2" fill="none" stroke="#c4ab7c" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M802.4 586.8 A24 24 0 0 0 830.2 614.6" fill="none" stroke="#3a2513" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M800.4 586.5 L795.5 585.6 M800.0 591.5 L795.0 591.5 M800.6 596.4 L795.7 597.4 M802.1 601.2 L797.5 603.1 M804.4 605.5 L800.3 608.3 M807.6 609.4 L804.1 612.9 M811.5 612.6 L808.7 616.7 M815.8 614.9 L813.9 619.5 M820.6 616.4 L819.6 621.3 M825.5 617.0 L825.5 622.0 M830.5 616.6 L831.4 621.5" stroke="#3a2513" stroke-width="1.1" stroke-linecap="round"/>
-    <use href="#mhut" x="811" y="582"/><use href="#mhut" x="822" y="577"/><use href="#mhut" x="834" y="581"/><use href="#mhut" x="816" y="593"/>
-    <use href="#mhut" x="829" y="591"/><use href="#mhut" x="841" y="594"/><use href="#mhut" x="823" y="603"/>
-    <text class="lbl" x="868" y="600" font-weight="700">el castro viejo</text>
-    <text class="lbl sm" x="868" y="616">Alto do Castro · 40 personas</text>
-    <circle cx="1586" cy="184" r="9" fill="none" stroke="#5a3f26" stroke-width="1.6" stroke-dasharray="2 3"/>
-    <text class="lbl oi" x="1578" y="216" text-anchor="end">«el castro grande del otro lado»</text>
-    <text class="lbl sm" x="1578" y="233" text-anchor="end">por lo que cuentan · Castrovite (A Estrada)</text>
+    <!-- castros: nombre en una cinta; uno de oídas, cinta pálida y punteada -->
+    <g class="rib" data-x="690" data-y="470" data-t="Castrolandín" data-s="el cerro nuevo · 27 personas" data-m="800 450"></g>
+    <g class="rib" data-x="1000" data-y="604" data-t="El castro viejo" data-s="Alto do Castro · 40 personas" data-m="825 588"></g>
+    <g class="rib oidas" data-x="1468" data-y="214" data-t="El castro grande" data-s="por lo que cuentan · Castrovite (A Estrada)" data-m="1586 184"></g>
     <text class="lbl oi" x="730" y="846" style="font-size:15px">río abajo, por lo que cuentan</text>
     <text class="lbl oi" x="1410" y="650">el monte alto</text>
     <text class="lbl oi" x="282" y="482" style="font-size:16px">«dicen que en ese monte hay lobos»</text>
@@ -2126,6 +2155,14 @@ th{color:var(--muted)}
     <g transform="translate(1560 345)" fill="#3a2513"><path d="M0 -22 L7 4 L0 -1 L-7 4 Z"/><text x="-6" y="24" font-size="16">N</text></g>
   </svg>
 
+  <svg class="ov ov-cerca" viewBox="0 0 1600 900">
+    <g class="rib" data-x="560" data-y="196" data-t="Castrolandín" data-s="el cerro nuevo · año 1" data-m="750 175"></g>
+    <g class="rib" data-x="1110" data-y="700" data-t="El castro viejo" data-s="parapeto de oeste a sur · foso alrededor" data-m="850 725"></g>
+    <g transform="translate(150 842)"><path d="M0 0 H133 M0 -5 V5 M67 -3 V3 M133 -5 V5" stroke="#3a2513" stroke-width="1.5"/>
+      <text class="lbl sm" x="149" y="5">200 m · dos o tres minutos andando</text></g>
+  </svg>
+  <div class="frame22"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+  <div class="zoom22"><span class="zb" data-zoom="1" title="Acercar">+</span><span class="zl"></span><span class="zb" data-zoom="0" title="Alejar">−</span></div>
   <div class="head22"><h2>LA COMARCA</h2><span class="sub">Lo que sabe tu gente · final de primavera del 300 a. C.</span></div>
   <div class="tools22">
     <button class="btn" data-s22="caza"><svg><use href="#ic-caza"/></svg>Caza y pesca</button>
@@ -2147,10 +2184,10 @@ th{color:var(--muted)}
 
   <div class="card22 ley22">
     <h3>LO QUE SABE TU GENTE</h3>
-    <div class="g"><i class="sw s0"></i><div><b>Visto hace poco</b><span>humo, rastros y gente de esta estación</span></div></div>
+    <div class="g"><i class="sw s0"></i><div><b>Visto hace poco</b><span>con su vida: humo, ganado, gente, rastros</span></div></div>
     <div class="g"><i class="sw s1"></i><div><b>Conocido</b><span>relieve, agua, caminos y lo que da</span></div></div>
-    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span>borde punteado; los nombres son los de la gente</span></div></div>
-    <div class="g"><i class="sw s3"></i><div><b>Desconocido</b><span>nadie de los tuyos ha ido</span></div></div>
+    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span>dibujo pálido; los nombres son los de la gente</span></div></div>
+    <div class="g"><i class="sw s3"></i><div><b>Desconocido</b><span>entre nubes: nadie de los tuyos ha ido</span></div></div>
     <div class="cazaley"><h3 style="margin-top:10px">CAZA Y PESCA</h3>
       <div class="crow"><i style="background:rgba(153,87,41,.55)"></i>mucha</div><div class="crow"><i style="background:rgba(173,122,66,.45)"></i>alguna</div><div class="crow"><i style="background:rgba(194,163,107,.4)"></i>poca</div>
       <div class="n" style="font-size:13px;color:var(--tinta2);margin-top:4px">Es lo que cree tu gente, no lo que hay: cambia con lo que cuentan los cazadores.</div></div>
@@ -2168,7 +2205,7 @@ th{color:var(--muted)}
   </div>
 
   <button class="btn back22" data-back>Volver</button>
-  <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © Instituto Geográfico Nacional, CC BY 4.0. Los nombres de los castros son los de hoy. Caminos, niebla, caza y zonas: reconstrucción a partir del tiempo andando.</div>
+  <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © IGN, CC BY 4.0. Nombres de castros, los de hoy. Reconstrucción: monte, campos, caminos, niebla, caza y zonas; castros, casas, gente y ganado, dibujados más grandes que en la realidad.</div>
 </section>
 
 <!-- =========================================================== S10a -->
@@ -2814,6 +2851,30 @@ fromHash();
   const h=location.hash;
   if(/[#&]capa=caza/.test(h)){s.classList.add('caza');s.querySelector('[data-s22="caza"]').classList.add('on');}
   if(/[#&]explorar=1/.test(h)){s.classList.add('expl');s.querySelector('.tools22 [data-s22="expl"]').classList.add('on');}
+})();
+
+/* v5d: cintas con los nombres (0054 §6) y acercar o alejar (#S22&zoom=1) */
+(function(){
+  const s=document.getElementById('S22'); if(!s) return;
+  const NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  s.querySelectorAll('.rib').forEach(g=>{
+    const x=+g.dataset.x,y=+g.dataset.y,[mx,my]=g.dataset.m.split(' ').map(Number);
+    el('line',{class:'lead',x1:mx,y1:my,x2:x,y2:y+14},g);
+    el('circle',{class:'pin',cx:mx,cy:my,r:4},g);
+    const t=el('text',{class:'t',x:x,y:y+6,'text-anchor':'middle'},null);t.textContent=g.dataset.t;g.appendChild(t);
+    const w=(t.getComputedTextLength()||t.textContent.length*11.6)+34,h=26,l=x-w/2,r=x+w/2,tp=y-h/2;
+    const tails=el('g',{},null);
+    el('path',{class:'tail',d:`M${l+6} ${tp+7} H${l-22} L${l-12} ${tp+h/2+7} L${l-22} ${tp+h+7} H${l+6} Z`},tails);
+    el('path',{class:'tail',d:`M${r-6} ${tp+7} H${r+22} L${r+12} ${tp+h/2+7} L${r+22} ${tp+h+7} H${r-6} Z`},tails);
+    el('path',{class:'fold',d:`M${l} ${tp+h} L${l+6} ${tp+h+7} L${l+6} ${tp+h} Z M${r} ${tp+h} L${r-6} ${tp+h+7} L${r-6} ${tp+h} Z`},tails);
+    const band=el('path',{class:'band',d:`M${l} ${tp} Q${x} ${tp-5} ${r} ${tp} L${r} ${tp+h} Q${x} ${tp+h-5} ${l} ${tp+h} Z`},null);
+    g.insertBefore(band,t);g.insertBefore(tails,band);
+    if(g.dataset.s){const s2=el('text',{class:'s',x:x,y:y+h/2+24,'text-anchor':'middle'},g);s2.textContent=g.dataset.s;}
+  });
+  s.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();s.classList.toggle('cerca',z.dataset.zoom==='1');
+    s.querySelector('.head22 h2').textContent=s.classList.contains('cerca')?'CASTROLANDÍN Y EL CASTRO VIEJO':'LA COMARCA';}});
+  if(/[#&]zoom=1/.test(location.hash)){s.classList.add('cerca');s.querySelector('.head22 h2').textContent='CASTROLANDÍN Y EL CASTRO VIEJO';}
 })();
 </script>
 </body>

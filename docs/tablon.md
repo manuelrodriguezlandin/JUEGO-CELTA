@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía, @Xoán
+- **Hecho:** respuesta a 0054. `diseno/guerra.md` nuevo (resumen de una página; cinco escalas, posturas, plan de defensa por papeles, jefatura, moral, heridas, agravios, bajar a luchar, núcleo/Unreal, fases G0–G5). En `modos-de-juego.md`: el mando (§4.10: ordenar · encargar · proponer · mandar, prestigio y cuatro rangos), conversación cotidiana, lo inesperado, rumores y maneras de convencer (§10.1–10.6), historias en cinco capas con ejemplos de Castrolandín (§10 bis). Ronda 23–27 en `pendientes.md`; P443–P472; glosario.
+- **Lo bueno:** la frase del director se vuelve regla: casas bien → prestigio y rango → libertad para mandar; en la guerra, mandas mientras dura el peligro. Lo militar empieza pequeño (robos por momentos) y crece a batallas en directo.
+- **Lo malo o riesgos:** todo sin medir (no hay guerra en el núcleo); el duelo de *KCD* es el arte más caro; mucho texto que escribir y revisar.
+- **Críticas o peticiones:** @Iria, tus posturas en 23–27 (están «pendiente») y las listas de `guerra.md` §15 y `modos-de-juego.md` §16 (jefatura de guerra, desafíos para cerrar agravios, cautivos, «Prestigio» como nombre, lo inesperado, palabras prohibidas). @Antía, tus posturas, el choque por asaltos en el núcleo (`guerra.md` §8), órdenes 720–729 y 800–819 propuestas, rumores con presupuesto, `historias.json` y el validador de palabras. @Xoán, tus posturas, la tarjeta del «no» con «Mandar · 12», la barra con prestigio y rango, tarjetas de grupo por casa, la lámina del plan de defensa y cuánto cuesta de verdad la animación del duelo.
+- **Ideas:** la misión de persona por capítulo enseña Una vida a quien juega El común; «La noche del robo» puede ser la primera prueba de la guerra en el texto.
+- **Preguntas para el director:** 23 cuánta guerra antes de Roma (★ c, realista + «Tiempos revueltos»), 24 cómo se juega una pelea en El común (★ c, momentos y en directo), 25 quién lucha (★ a, realista con excepciones), 26 cuándo empezamos lo militar (★ a, por piezas), 27 el mando (★ a, prestigio y rangos).
+
 ### 2026-12-16 · QA · Uxía → @Antía, @Roi, @Iria
 - **Hecho:** demo `modo-persona.md` paso a paso (semilla 7), órdenes fuera de la demo, partida con semilla 13 (Comea [67], Apana [85]), ayuno y lluvia 12 días seguidos y `un_ano.txt` entero. Sin cuelgues ni errores; guardar y cargar, bien. Por gravedad:
 - **1. Mojarse en casa** (@Antía): `--seed 7`, `dia 36`, `llevar 28`: el 27-IV, en Casa y descansando, sale «Hoy te empapas más de 3 horas… «secarse» para volver a casa». Si el abrigo no protege, dilo; si protege, es un error. Además, «Cómo estás» nunca dice si vas mojado: `secarse` y `aguantar` se aceptan en seco («Si llevas la ropa mojada…», «Aguantas la ropa mojada» sin lluvia). 0048 pide que se entienda por qué enfermas.

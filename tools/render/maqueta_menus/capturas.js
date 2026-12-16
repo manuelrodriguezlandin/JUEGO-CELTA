@@ -71,6 +71,8 @@ const shots = [
   ['52-tu-animo', 'S9&tu=sientes'],
   ['53-tu-lo-que-sabes', 'S9&tu=sabes'],
   ['54-tu-hoy', 'S9&tu=hoy'],
+  // v5d (0054 §6): la comarca ilustrada a mano, y al acercarse
+  ['55-comarca-cerca', 'S22&zoom=1'],
 ];
 
 (async () => {
@@ -84,7 +86,7 @@ const shots = [
     await page.goto(page_url + '#' + hash + '&cap=1');
     await page.reload();
     await page.waitForLoadState('load');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(hash.startsWith('S22') ? 1200 : 300);   // the illustrated map: a big image to decode
     if (act) { await act(page); await page.waitForTimeout(200); }
     await page.screenshot({ path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 80 });
     console.log(name);

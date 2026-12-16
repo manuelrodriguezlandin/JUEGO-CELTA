@@ -1,0 +1,651 @@
+"""The illustrated map of the comarca (decision 0054 §6): hand-drawn, crisp, with personality.
+
+The director asked for a map in the spirit of the one in Kingdom Come: Deliverance II mixed with Total War
+and Manor Lords: an illustration drawn by hand, sharp, whose detail changes with the scale, with clouds as
+fog and names on ribbons. Nothing is copied from those games: the drawing, the clouds, the lettering and
+the frame are our own, in a castro language (round huts with conical roofs, the parapet and the ditch of
+the old castro, oak groves, heath, cattle and people at work, the river).
+
+Two scales of the same world, from the same data (the land cover is a function of the place in metres,
+so the woods keep their outline when you zoom):
+  - comarca: 9.6 x 5.4 km around Castrolandín (the window of mapa.py, so the overlays of S22 still fit);
+    castros drawn as miniatures larger than life, fog as a bank of clouds where nobody has been;
+  - cerca: 1.92 x 1.08 km round the two castros; huts, fields, cattle and people, still larger than life.
+
+Data: the relief and the water (MDT25 © IGN, CC BY 4.0, via mapa.py and cauce.py), the castro sites
+(data/yacimientos.json) and the old castro's plan (docs/historia/castros/alto-do-castro.md: croa 50 x 40 m,
+140 x 120 m in all, parapet west to south, a ditch round almost all of it, terraces to the west).
+Reconstruction: the woods, heath, pastures and fields (a mosaic after the pollen of Alto do Castro and the
+charcoal of Castrolandín), the paths (least walking time), the fog and everything alive.
+
+  python3 tools/render/mapa_ilustrado.py --mdt /tmp/castro-datos   # -> docs/maquetas/menus/v5/ilus-*.jpg, ilus.json
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+
+import acuarela  # noqa: E402
+import mapa  # noqa: E402
+
+DEST = mapa.DEST
+W, H = 3200, 1800                         # 2x the 1600 x 900 screen
+VIEWS = {
+    # name: (x0, x1, y0, y1) in local metres, Castrolandín at 0, 0
+    "comarca": (mapa.X0, mapa.X1, mapa.Y0, mapa.Y1),
+    "cerca": (-1125.0, 1275.0, -1087.0, 263.0),
+}
+PAPER = np.array([0.90, 0.85, 0.73])
+INK = (52, 36, 22)
+WOOD = [(112, 128, 72), (98, 117, 62), (124, 136, 78), (90, 108, 58), (132, 140, 84)]
+ALDER = [(80, 100, 62), (72, 94, 58), (88, 108, 66)]
+
+
+# ---------------------------------------------------------------- noise in world coordinates
+def _hash(ix, iy, seed):
+    h = (ix.astype(np.int64) * 374761393 + iy.astype(np.int64) * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+    h = (h ^ (h >> 13)) * 1274126177 & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 32767.5 - 1.0
+
+
+def wnoise(x, y, cell, seed):
+    """Value noise in [-1, 1] on a lattice of `cell` metres: the same place gives the same value at any scale."""
+    fx, fy = x / cell, y / cell
+    ix, iy = np.floor(fx), np.floor(fy)
+    tx, ty = fx - ix, fy - iy
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    a, b = _hash(ix, iy, seed), _hash(ix + 1, iy, seed)
+    c, d = _hash(ix, iy + 1, seed), _hash(ix + 1, iy + 1, seed)
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+
+
+def fbm(x, y, cell, seed, oct_=3):
+    s, a, tot = 0.0, 1.0, 0.0
+    for k in range(oct_):
+        s = s + a * wnoise(x, y, cell / 2 ** k, seed + 17 * k)
+        tot += a
+        a *= 0.5
+    return s / tot
+
+
+# ---------------------------------------------------------------- shared world data (comarca grids)
+class World:
+    def __init__(self, mdt):
+        self.far = np.load(os.path.join(mdt, "far.npy")).astype(float)
+        self.segs = mapa.rivers(self.far)
+        step = 24.0
+        self.step = step
+        cw, ch = int((mapa.X1 - mapa.X0) / step), int((mapa.Y1 - mapa.Y0) / step)
+        self.cx = np.linspace(mapa.X0, mapa.X1, cw)
+        self.cy = np.linspace(mapa.Y1, mapa.Y0, ch)
+        zc = mapa.sample(self.far, *np.meshgrid(self.cx, self.cy))
+        big = np.zeros((ch, cw))
+        for p0, p1, acc in self.segs:
+            if acc > 8:
+                for t_ in np.linspace(0, 1, 6):
+                    x, y = p0[0] + (p1[0] - p0[0]) * t_, p0[1] + (p1[1] - p0[1]) * t_
+                    c, r = int((x - mapa.X0) / step), int((mapa.Y1 - y) / step)
+                    if 0 <= r < ch and 0 <= c < cw:
+                        big[r, c] = 1
+        S = mapa.sites()
+        self.A = (S["alto_do_castro"][1], S["alto_do_castro"][2])
+        self.sites = S
+
+        def cell(x, y):
+            return int(np.clip((mapa.Y1 - y) / step, 0, ch - 1)), int(np.clip((x - mapa.X0) / step, 0, cw - 1))
+        cC, cA = cell(0, 0), cell(*self.A)
+        self.tC, prevC = mapa.walking_time(zc, step, [cC], 1 + 7 * big)
+        self.tA, prevA = mapa.walking_time(zc, step, [cA], 1 + 7 * big)
+        t = np.minimum(self.tC, self.tA)
+        river_cells = np.argwhere(big > 0)
+        rc = min(map(tuple, river_cells), key=lambda q: self.tC[q]) if len(river_cells) else cC
+        zmax = np.unravel_index(np.argmax(np.where(self.tC < 70, zc, -1)), zc.shape)
+        edge_ne = min(((r, cw - 1) for r in range(0, ch // 3)), key=lambda q: self.tA[q])
+        edge_sw = min(((ch - 1, c) for c in range(0, cw // 2)), key=lambda q: self.tC[q])
+        routes = [("C-A", mapa.trace(prevC, cA)), ("C-rio", mapa.trace(prevC, rc)), ("C-altos", mapa.trace(prevC, zmax)),
+                  ("A-NE", mapa.trace(prevA, edge_ne)), ("C-SW", mapa.trace(prevC, edge_sw))]
+        path_mask = np.zeros((ch, cw), bool)
+        self.paths = []
+        for name, cells in routes:
+            for r, c in cells:
+                path_mask[r, c] = True
+            self.paths.append((name, np.array([(self.cx[c], self.cy[r]) for r, c in cells])))
+        near_path = acuarela.blur(path_mask.astype(float), 5) > 0.03
+        wide_path = acuarela.blur(path_mask.astype(float), 14) > 0.02
+        grade = np.full(t.shape, 3.0)                                # same four grades as mapa.py (P430)
+        grade[(t < 50) | (wide_path & (t < 150))] = 2
+        grade[(t < 30) | (near_path & (t < 120))] = 1
+        grade[self.tC < 14] = 0
+        self.grade = acuarela.blur(grade, 2.5)
+        self.t = t
+        self.zc = zc
+
+    def grid(self, arr, x, y):
+        """Bilinear sample of a comarca grid (24 m) at world points."""
+        fc = (x - mapa.X0) / self.step
+        fr = (mapa.Y1 - y) / self.step
+        r0 = np.clip(np.floor(fr).astype(int), 0, arr.shape[0] - 2)
+        c0 = np.clip(np.floor(fc).astype(int), 0, arr.shape[1] - 2)
+        a, b = np.clip(fr - r0, 0, 1), np.clip(fc - c0, 0, 1)
+        return (arr[r0, c0] * (1 - a) * (1 - b) + arr[r0 + 1, c0] * a * (1 - b) + arr[r0, c0 + 1] * (1 - a) * b
+                + arr[r0 + 1, c0 + 1] * a * b)
+
+
+# ---------------------------------------------------------------- sprites
+def crown_sprite(r, col, seed, alder=False):
+    """A tree crown seen from above and a little from the south: lobed, lit from the upper left, inked."""
+    k = 4
+    R = r * k
+    size = int(R * 2.9)
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(seed)
+    cx = cy = size / 2
+    ang = np.linspace(0, 2 * math.pi, 64, endpoint=False)
+    lobes = 5 + int(rng.integers(0, 3)) if not alder else 7
+    ph = rng.uniform(0, 6.3)
+    rad = R * (1 + 0.10 * np.sin(lobes * ang + ph) + 0.05 * np.sin(3 * ang + 2 * ph))
+    poly = [(cx + rr * math.cos(a), cy + rr * math.sin(a) * 0.92) for rr, a in zip(rad, ang)]
+    # cast shadow, lower right
+    sh = [(x + R * 0.32, y + R * 0.38) for x, y in poly]
+    d.polygon(sh, fill=(40, 46, 26, 95))
+    d.polygon(poly, fill=col + (255,))
+    # shade: the lower right half darker, a lit patch upper left
+    dark = tuple(int(c * 0.72) for c in col)
+    shade = [(cx + rr * 0.98 * math.cos(a), cy + rr * 0.9 * math.sin(a)) for rr, a in zip(rad, ang) if -0.6 < a < 2.6]
+    shade += [(cx + R * 0.15, cy + R * 0.2)]
+    d.polygon(shade, fill=dark + (255,))
+    lit = tuple(min(255, int(c * 1.16 + 10)) for c in col)
+    d.ellipse([cx - R * 0.62, cy - R * 0.66, cx + R * 0.05, cy - R * 0.02], fill=lit + (255,))
+    d.line(poly + [poly[0]], fill=INK + (255,), width=int(k * 1.15))
+    # a few inner leaf ticks
+    for _ in range(3):
+        a = rng.uniform(-2.6, 0.5)
+        x0, y0 = cx + R * 0.45 * math.cos(a), cy + R * 0.45 * math.sin(a)
+        d.arc([x0 - R * 0.28, y0 - R * 0.28, x0 + R * 0.28, y0 + R * 0.28], 20, 120, fill=INK + (150,), width=int(k * 0.8))
+    return im.resize((size // k, size // k), Image.LANCZOS)
+
+
+def lobe_sprite(R, seed, edge=True):
+    """One billow of a cloud bank (our own drawing): pale top, shaded underside, inked rim on the edge
+    billows and a faint rim inside the bank, and two short engraved arcs in the shade."""
+    k = 3
+    S = int(R * k * 2.3)
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    rr = R * k
+    fill = (204, 205, 199)
+    d.ellipse([c - rr, c - rr, c + rr, c + rr], fill=fill + (255,))
+    # shade: a crescent along the underside, hatched like an engraving
+    sh = Image.new("L", (S, S), 0)
+    ds = ImageDraw.Draw(sh)
+    ds.ellipse([c - rr, c - rr, c + rr, c + rr], fill=255)
+    ds.ellipse([c - rr * 1.02, c - rr * 1.22, c + rr * 0.9, c + rr * 0.62], fill=0)
+    shade = Image.new("RGBA", (S, S), (150, 152, 150, 255))
+    im.paste(shade, (0, 0), sh)
+    for j_ in range(-6, 7):
+        x_ = c + j_ * rr * 0.16
+        d.line([(x_ - rr * 0.1, c + rr * 0.35), (x_ + rr * 0.25, c + rr)], fill=(110, 112, 112, 120), width=int(k * 0.8))
+    im.putalpha(Image.eval(sh.point(lambda v: 255), lambda v: v) if False else im.getchannel("A"))
+    mask = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(mask).ellipse([c - rr, c - rr, c + rr, c + rr], fill=255)
+    im.putalpha(mask)
+    d = ImageDraw.Draw(im)
+    rim = (52, 54, 58, 175) if edge else (84, 88, 92, 110)
+    d.arc([c - rr, c - rr, c + rr, c + rr], 150, 390, fill=rim, width=int(k * (1.4 if edge else 1.0)))
+    d.arc([c - rr, c - rr, c + rr, c + rr], 30, 150, fill=(60, 62, 66, 150 if edge else 90), width=int(k * 1.1))
+    return im.resize((S // k, S // k), Image.LANCZOS)
+
+
+# ---------------------------------------------------------------- drawing helpers
+def chaikin(p, n=3):
+    p = np.asarray(p, float)
+    for _ in range(n):
+        if len(p) < 3:
+            return p
+        a, b = p[:-1], p[1:]
+        mid = np.empty((len(a) * 2, 2))
+        mid[0::2] = 0.75 * a + 0.25 * b
+        mid[1::2] = 0.25 * a + 0.75 * b
+        p = np.vstack([p[:1], mid, p[-1:]])
+    return p
+
+
+def thick(d, pts, w, fill):
+    pts = [tuple(map(float, q)) for q in pts]
+    if len(pts) < 2:
+        return
+    d.line(pts, fill=fill, width=max(1, int(round(w))), joint="curve")
+    r = w / 2
+    for q in (pts[0], pts[-1]):
+        d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=fill)
+
+
+def river_chains(segs):
+    """Join the drainage segments into smooth polylines (from each source or confluence downstream)."""
+    key = lambda p: (round(p[0], 1), round(p[1], 1))  # noqa: E731
+    down, acc, ups = {}, {}, {}
+    for p0, p1, a in segs:
+        k0, k1 = key(p0), key(p1)
+        down[k0] = k1
+        acc[k0] = a
+        ups.setdefault(k1, []).append(k0)
+    starts = [k for k in down if len(ups.get(k, [])) != 1]
+    chains = []
+    for s in starts:
+        pts, accs, k = [s], [acc[s]], s
+        while k in down:
+            k = down[k]
+            pts.append(k)
+            accs.append(acc.get(k, accs[-1]))
+            if len(ups.get(k, [])) != 1:
+                break
+        chains.append((np.array(pts), np.array(accs)))
+    return chains
+
+
+# ---------------------------------------------------------------- the old castro and the new one
+def hut(d, x, y, r, roof=(196, 170, 112), wall=(214, 196, 160), done=True, k=1.0):
+    """A round hut seen from the south and above: wall as a short drum, roof a cone with straw strokes."""
+    lw = max(1, int(round(1.3 * k)))
+    h = r * 0.55
+    d.ellipse([x - r, y - r * 0.38 + h * 0.2, x + r, y + r * 0.38 + h * 0.2], fill=(70, 56, 36))       # ground shadow
+    d.rectangle([x - r, y - h, x + r, y], fill=wall)
+    d.ellipse([x - r, y - r * 0.36, x + r, y + r * 0.36], fill=wall, outline=INK, width=lw)
+    d.line([(x - r, y - h), (x - r, y)], fill=INK, width=lw)
+    d.line([(x + r, y - h), (x + r, y)], fill=INK, width=lw)
+    if not done:                                    # the second hut: posts and rafters, no cover yet
+        for a in np.linspace(math.pi * 1.05, math.pi * 1.95, 5):
+            d.line([(x + r * math.cos(a), y - h + r * 0.3 * math.sin(a)), (x, y - h - r * 1.15)], fill=INK, width=lw)
+        return
+    apex = (x, y - h - r * 1.25)
+    base = [(x + r * 1.12 * math.cos(a), y - h + r * 0.42 * math.sin(a)) for a in np.linspace(0, math.pi, 12)]
+    d.polygon([apex] + base[::-1] + [base[-1]], fill=roof)
+    darker = tuple(int(c * 0.78) for c in roof)
+    d.polygon([apex] + [q for q in base if q[0] >= x], fill=darker)
+    for q in base[1:-1:2]:
+        d.line([apex, q], fill=tuple(int(c * 0.6) for c in roof), width=max(1, lw - 1))
+    d.line([base[0], apex, base[-1]], fill=INK, width=lw)
+    d.arc([x - r * 1.12, y - h - r * 0.42, x + r * 1.12, y - h + r * 0.42], 0, 180, fill=INK, width=lw)
+    d.ellipse([apex[0] - r * 0.18, apex[1] - r * 0.12, apex[0] + r * 0.18, apex[1] + r * 0.14], fill=darker, outline=INK)
+
+
+def smoke(d, x, y, s, k=1.0):
+    pts = [(x + s * 0.18 * math.sin(t * 2.2), y - s * t) for t in np.linspace(0, 1.4, 16)]
+    d.line(pts, fill=(96, 92, 86), width=max(1, int(1.4 * k)), joint="curve")
+    pts = [(x + s * 0.12 + s * 0.16 * math.sin(t * 2.0 + 1), y - s * 0.3 - s * t) for t in np.linspace(0, 1.0, 12)]
+    d.line(pts, fill=(130, 124, 116), width=max(1, int(1.0 * k)), joint="curve")
+
+
+def cow(d, x, y, s, col=(104, 72, 46), face=1):
+    lw = max(1, int(s * 0.12))
+    d.ellipse([x - s, y - s * 0.45, x + s, y + s * 0.35], fill=col, outline=INK, width=lw)
+    for dx in (-0.7, -0.4, 0.45, 0.75):
+        d.line([(x + dx * s, y + s * 0.2), (x + dx * s, y + s * 0.75)], fill=INK, width=lw)
+    hx = x + face * s * 1.15
+    d.ellipse([hx - s * 0.32, y - s * 0.62, hx + s * 0.32, y - s * 0.02], fill=col, outline=INK, width=lw)
+    d.line([(hx - s * 0.3, y - s * 0.6), (hx - s * 0.55, y - s * 0.85)], fill=(230, 220, 196), width=lw)
+    d.line([(hx + s * 0.3, y - s * 0.6), (hx + s * 0.55, y - s * 0.85)], fill=(230, 220, 196), width=lw)
+
+
+def person(d, x, y, s, cloth=(150, 92, 60), load=None, tool=None):
+    """A figure about 2.2 s tall standing at (x, y) (its feet)."""
+    lw = max(1, int(s * 0.14))
+    d.polygon([(x - s * 0.42, y), (x + s * 0.42, y), (x + s * 0.2, y - s * 1.45), (x - s * 0.2, y - s * 1.45)], fill=cloth, outline=INK)
+    d.ellipse([x - s * 0.24, y - s * 2.0, x + s * 0.24, y - s * 1.5], fill=(214, 176, 140), outline=INK, width=lw)
+    if load == "brezo":
+        d.polygon([(x + s * 0.1, y - s * 0.6), (x + s * 0.55, y - s * 0.6), (x + s * 0.6, y - s * 2.6), (x + s * 0.0, y - s * 2.5)],
+                  fill=(118, 86, 92), outline=INK)
+    if tool == "vara":
+        d.line([(x - s * 0.55, y + s * 0.1), (x - s * 0.35, y - s * 2.3)], fill=INK, width=lw)
+    if tool == "laya":
+        d.line([(x + s * 0.3, y - s * 1.2), (x + s * 0.9, y + s * 0.1)], fill=INK, width=lw)
+        d.polygon([(x + s * 0.8, y + s * 0.05), (x + s * 1.05, y + s * 0.05), (x + s * 1.0, y + s * 0.35)], fill=INK)
+
+
+# ---------------------------------------------------------------- one view
+def render(world, name, seed=0):
+    x0, x1, y0, y1 = VIEWS[name]
+    mpp = (x1 - x0) / W                                         # metres per pixel
+    near = name == "cerca"
+    k = 1.6 if near else 1.0                                     # line weight
+    E = 3.4 if not near else 1.6                                 # castros larger than life: layout
+    Hs = 8.5 if not near else 22.0                               # and huts (radius in pixels)
+
+    def P(x, y):
+        return (x - x0) / mpp, (y1 - y) / mpp
+
+    xs = x0 + (np.arange(W) + 0.5) * mpp
+    ys = y1 - (np.arange(H) + 0.5) * mpp
+    gx, gy = np.meshgrid(xs, ys)
+    z = mapa.sample(world.far, gx, gy)
+    z = acuarela.blur(z, 12 / mpp if near else 3)
+    dzy, dzx = np.gradient(z, mpp)
+    az, alt = math.radians(315), math.radians(40)
+    exag = 1.0 if near else 1.6
+    nx, ny = -dzx * exag, dzy * exag
+    shade = (math.sin(alt) + math.cos(alt) * (-nx * math.sin(az) + ny * math.cos(az))) / np.sqrt(1 + nx ** 2 + ny ** 2)
+    shade = np.clip(shade, 0, 1)
+    slope = np.hypot(dzx, dzy)
+    rel = z - acuarela.blur(z, 500 / mpp)                       # height over the surroundings (ridges +)
+    t = world.grid(world.t, gx, gy)
+    tC = world.grid(world.tC, gx, gy)
+    g = world.grid(world.grade, gx, gy)
+    dA = np.hypot(gx - world.A[0], gy - world.A[1])
+    dC = np.hypot(gx, gy)
+
+    # ---- land cover (reconstruction): woods, heath, pasture, worn ground
+    n1 = fbm(gx, gy, 700, 11)
+    n2 = fbm(gx, gy, 160, 12)
+    open_near = np.clip((10 - t) / 5, 0, 1)                    # cut and grazed round the castros
+    wood = 0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
+    wood_m = wood > 0.12
+    heath_m = (~wood_m) & ((rel + 18 * n2 > 6) | (n1 + 0.4 * n2 > 0.25)) & (t > 5)
+    worn = (dC < 70) | (dA < 62)
+    base = np.empty((H, W, 3))
+    base[:] = np.array([0.74, 0.74, 0.50])                     # pasture
+    base[heath_m] = np.array([0.66, 0.58, 0.48])
+    base[wood_m] = np.array([0.60, 0.64, 0.44])                # floor under the woods (mostly hidden)
+    base[worn] = np.array([0.78, 0.70, 0.54])
+    tint = 0.03 * fbm(gx, gy, 90, 13)[..., None]
+    col = base * (1 + tint) * (0.66 + 0.46 * shade[..., None])
+    # paper underneath, a touch of grain
+    col = col * 0.92 + PAPER * 0.08
+    col *= (1 + 0.035 * acuarela.noise(H, W, 3, 14))[..., None]
+    img = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(100 + seed)
+
+    # ---- hachures on steep open slopes, drawn downhill
+    step_h = 26 if not near else 34
+    for py in range(0, H, step_h):
+        for px_ in range(0, W, step_h):
+            jx, jy = px_ + rng.uniform(0, step_h), py + rng.uniform(0, step_h)
+            ix, iy = int(jx) % W, int(jy) % H
+            s_ = slope[iy, ix] * (1 if near else 1.0)
+            if wood_m[iy, ix] or s_ < (0.16 if not near else 0.2) or worn[iy, ix]:
+                continue
+            gxv, gyv = dzx[iy, ix], -dzy[iy, ix]
+            n_ = math.hypot(gxv, gyv) + 1e-9
+            L = (5 + 10 * min(s_, 0.5)) * (1.4 if near else 1)
+            d.line([(jx, jy), (jx - gxv / n_ * L, jy - gyv / n_ * L)], fill=(92, 70, 46, 150), width=1)
+
+    # ---- fields (reconstruction): the old castro's, and the few sown last autumn at Castrolandín
+    fields = []
+    frng = np.random.default_rng(7)
+    for cx0, cy0, rmin, rmax, n in ((world.A[0], world.A[1], 75 * E + 20, 75 * E + 260, 16), (0.0, 0.0, 30 * E + 30, 30 * E + 150, 5)):
+        tries = 0
+        while n > 0 and tries < 400:
+            tries += 1
+            a = frng.uniform(0, 2 * math.pi)
+            r = frng.uniform(rmin, rmax)
+            fx, fy = cx0 + r * math.cos(a), cy0 + r * math.sin(a)
+            ip, jp = P(fx, fy)
+            if not (0 <= ip < W and 0 <= jp < H):
+                continue
+            ii, jj = int(jp), int(ip)
+            if slope[ii, jj] > 0.16 or any(math.hypot(fx - f[0], fy - f[1]) < 70 for f in fields):
+                continue
+            ang = math.atan2(dzy[ii, jj], dzx[ii, jj]) + math.pi / 2     # long side along the contour
+            fields.append((fx, fy, ang, frng.uniform(55, 95), frng.uniform(26, 40), frng.integers(0, 3)))
+            n -= 1
+    FCOL = [(196, 186, 104), (178, 168, 92), (172, 148, 104)]          # green-gold cereal, greener, fallow
+    for fx, fy, ang, L, Wd, kind in fields:
+        ca, sa = math.cos(ang), math.sin(ang)
+        corners = []
+        for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            wx = fx + u * L / 2 * ca - v * Wd / 2 * sa + frng.normal(0, 3)
+            wy = fy + u * L / 2 * sa + v * Wd / 2 * ca + frng.normal(0, 3)
+            corners.append(P(wx, wy))
+        d.polygon(corners, fill=FCOL[kind])
+        # furrows along the long side
+        for f in np.linspace(-0.4, 0.4, 7 if near else 4):
+            a0 = P(fx - L / 2 * ca * 0.92 - f * Wd * sa, fy - L / 2 * sa * 0.92 + f * Wd * ca)
+            a1 = P(fx + L / 2 * ca * 0.92 - f * Wd * sa, fy + L / 2 * sa * 0.92 + f * Wd * ca)
+            d.line([a0, a1], fill=(128, 104, 60), width=1)
+        d.line(corners + [corners[0]], fill=INK, width=max(1, int(1.2 * k)))
+
+    # ---- water
+    chains = river_chains(world.segs)
+    wpx = (lambda a: (2.0 + 2.6 * math.log10(1 + a)) / mpp * (1.0 if near else 1.0)) if near else \
+        (lambda a: 1.6 + 4.6 * math.log10(1 + a) ** 1.3)
+    pix_chains = []
+    for pts, accs in chains:
+        p = chaikin([P(*q) for q in pts], 3)
+        a = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(accs)), accs)
+        pix_chains.append((p, a))
+    for p, a in pix_chains:                                   # ink banks, then the water on top
+        for i in range(0, len(p) - 1, 2):
+            thick(d, p[i:i + 3], wpx(a[i]) + 2.6 * k, INK + (255,))
+    for p, a in pix_chains:
+        for i in range(0, len(p) - 1, 2):
+            thick(d, p[i:i + 3], wpx(a[i]), (118, 150, 160, 255))
+    for p, a in pix_chains:                                   # a light ripple line on the wider water
+        if a.max() > 20:
+            q = [tuple(v) for v, aa in zip(p, a) if aa > 20]
+            if len(q) > 3:
+                d.line(q, fill=(176, 198, 200, 255), width=max(1, int(k)), joint="curve")
+
+    # ---- paths: pale worn earth between inked edges
+    for i, (pname, pts) in enumerate(world.paths):
+        p = mapa.wobble(np.array([P(*q) for q in pts]), 2.0 * k, 40 + i)
+        main = pname in ("C-A", "C-rio")
+        w_ = (5.5 if main else 4.0) * k
+        if pname in ("A-NE", "C-SW"):                          # known only by hearsay beyond a point
+            w_ *= 0.85
+        thick(d, p, w_ + 2.4 * k, (78, 56, 34, 255))
+        thick(d, p, w_, (228, 214, 180, 255))
+
+    # ---- heath: tufts of heather and gorse
+    sp = 9 if not near else 13
+    yy, xx = np.mgrid[0:H:sp, 0:W:sp]
+    jx = xx + rng.uniform(0, sp, xx.shape)
+    jy = yy + rng.uniform(0, sp, yy.shape)
+    for px_, py_ in zip(jx.ravel(), jy.ravel()):
+        ix, iy = int(px_) % W, int(py_) % H
+        if not heath_m[iy, ix] or worn[iy, ix] or rng.random() < 0.35:
+            continue
+        s_ = (2.2 if not near else 3.6) * rng.uniform(0.8, 1.2)
+        c_ = (128, 84, 104) if rng.random() < 0.55 else (150, 132, 62)    # heather (purple) or gorse (yellow-green)
+        d.ellipse([px_ - s_, py_ - s_ * 0.7, px_ + s_, py_ + s_ * 0.5], fill=c_)
+        d.arc([px_ - s_, py_ - s_ * 0.9, px_ + s_, py_ + s_ * 0.6], 190, 350, fill=INK + (200,), width=1)
+    # pasture: a few grass ticks
+    sp2 = 22 if not near else 18
+    for py_ in range(0, H, sp2):
+        for px_ in range(0, W, sp2):
+            jx_, jy_ = px_ + rng.uniform(0, sp2), py_ + rng.uniform(0, sp2)
+            ix, iy = int(jx_) % W, int(jy_) % H
+            if wood_m[iy, ix] or heath_m[iy, ix] or worn[iy, ix] or rng.random() < 0.4:
+                continue
+            for dx in (-1.6, 0, 1.6):
+                d.line([(jx_ + dx * k, jy_), (jx_ + dx * 1.6 * k, jy_ - 3.5 * k)], fill=(96, 108, 58, 200), width=1)
+
+    # ---- trees: crowns on a jittered grid in metres, drawn from the back (north) to the front
+    sprites = {}
+    r_px = (7.0, 10.0) if not near else (11.0, 17.0)
+    spacing = (28.0 if not near else 10.0)
+    cells = int((x1 - x0) / spacing), int((y1 - y0) / spacing)
+    trng = np.random.default_rng(31 if not near else 32)
+    tx = x0 + (np.arange(cells[0])[None, :] + trng.uniform(0, 1, (cells[1], cells[0]))) * spacing
+    ty = y1 - (np.arange(cells[1])[:, None] + trng.uniform(0, 1, (cells[1], cells[0]))) * spacing
+    tx, ty = tx.ravel(), ty.ravel()
+    ip = ((tx - x0) / mpp).astype(int).clip(0, W - 1)
+    jp = ((y1 - ty) / mpp).astype(int).clip(0, H - 1)
+    river_px = np.zeros((H, W), bool)
+    rimg = Image.new("L", (W, H), 0)
+    rd = ImageDraw.Draw(rimg)
+    for p, a in pix_chains:
+        if a.max() > 1.5:
+            rd.line([tuple(v) for v in p], fill=255, width=int((22 if near else 10) * (1 if near else 1)))
+    river_px = (np.asarray(rimg) > 0) & ~worn
+    keep = []
+    for i_, (a_, b_) in enumerate(zip(ip, jp)):
+        if g[b_, a_] > 2.6:                                   # under the clouds: not drawn
+            continue
+        if wood_m[b_, a_]:
+            keep.append((i_, False))
+        elif river_px[b_, a_] and trng.random() < 0.55:      # alders along the streams
+            keep.append((i_, True))
+        elif not worn[b_, a_] and trng.random() < (0.012 if not near else 0.004) * (0.5 if heath_m[b_, a_] else 1):
+            keep.append((i_, False))                          # a lone oak in the open
+    keep.sort(key=lambda q: jp[q[0]])
+    for i_, alder in keep:
+        r = trng.uniform(*r_px) * (0.8 if alder else 1)
+        pal = ALDER if alder else WOOD
+        ci = int(trng.integers(0, len(pal)))
+        key = (int(r * 2), ci, alder, int(trng.integers(0, 4)))
+        if key not in sprites:
+            sprites[key] = crown_sprite(key[0] / 2, pal[ci], hash(key) & 0xFFFF, alder)
+        sp_ = sprites[key]
+        img.alpha_composite(sp_, (int(ip[i_] - sp_.width / 2), int(jp[i_] - sp_.height / 2)))
+    d = ImageDraw.Draw(img)
+
+    # ---- the two castros (larger than life: E for the layout, Hs for the huts)
+
+    def L(cx0, cy0, dx, dy):
+        return P(cx0 + dx * E, cy0 + dy * E)
+    ax, ay = world.A
+    # Alto do Castro: ditch round almost all of it, parapet west to south, croa 50 x 40 m, terraces west
+    ditch = [L(ax, ay, 72 * math.cos(a), 62 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
+    thick(d, ditch, (7 if near else 4.5) * k, (70, 56, 40, 255))
+    thick(d, ditch, (3.4 if near else 2.0) * k, (126, 112, 92, 255))
+    bank = [L(ax, ay, 58 * math.cos(a), 50 * math.sin(a)) for a in np.linspace(math.radians(180), math.radians(270), 30)]
+    thick(d, bank, (12 if near else 6) * k, (132, 104, 70, 255))
+    thick(d, bank, (5 if near else 2.6) * k, (170, 146, 104, 255))
+    for a in np.linspace(math.radians(182), math.radians(268), 14 if near else 9):     # hachures down the outer face
+        p0 = L(ax, ay, 60 * math.cos(a), 52 * math.sin(a))
+        p1 = L(ax, ay, 67 * math.cos(a), 58 * math.sin(a))
+        d.line([p0, p1], fill=INK, width=max(1, int(k)))
+    croa = [L(ax, ay, 25 * math.cos(a), 20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    d.polygon(croa, fill=(196, 176, 136), outline=INK)
+    terr = [L(ax - 40, ay + 4, 17 * math.cos(a), 15 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 30)]
+    d.polygon(terr, fill=(190, 170, 128), outline=INK)
+    huts_A = [(-8, 6), (8, 8), (-12, -6), (5, -7), (16, -2), (-42, 9), (-36, -6), (-50, 0)]
+    for hx, hy in sorted(huts_A, key=lambda q: -q[1]):
+        X, Y = L(ax, ay, hx, hy)
+        hut(d, X, Y, Hs, k=k)
+    for hx, hy in ((-8, 6), (5, -7), (-42, 9)):
+        X, Y = L(ax, ay, hx, hy)
+        smoke(d, X, Y - Hs * 2.0, Hs * 2.2, k)
+    # Castrolandín, year 1: one hut, a second with posts and rafters, three lean-to shelters, a round fold
+    fold = [P(28 * E + 9 * E * math.cos(a), 14 * E + 9 * E * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    d.line(fold + [fold[0]], fill=INK, width=max(1, int(1.6 * k)))
+    for a in np.linspace(0, 2 * math.pi, 22 if near else 12, endpoint=False):
+        q = P(28 * E + 9 * E * math.cos(a), 14 * E + 9 * E * math.sin(a))
+        d.line([q, (q[0], q[1] - 3.5 * k)], fill=INK, width=max(1, int(k)))
+    for sx, sy in ((-14, 10), (-20, -2), (-6, 20)):             # shelters: a ridge and two slopes of heath
+        X, Y = P(sx * E, sy * E)
+        s_ = Hs * 0.9
+        d.polygon([(X - s_, Y - s_ * 0.15), (X - s_ * 0.8, Y - s_ * 0.75), (X + s_ * 0.8, Y - s_ * 0.75), (X + s_, Y - s_ * 0.15)],
+                  fill=(120, 92, 86), outline=INK)                              # the sloping heather roof
+        d.polygon([(X - s_, Y - s_ * 0.15), (X + s_, Y - s_ * 0.15), (X + s_ * 0.9, Y + s_ * 0.12), (X - s_ * 0.9, Y + s_ * 0.12)],
+                  fill=(70, 52, 40), outline=INK)                               # the dark open mouth
+        for f in (-0.5, 0, 0.5):
+            d.line([(X + f * s_ * 0.8, Y - s_ * 0.72), (X + f * s_, Y - s_ * 0.2)], fill=(84, 60, 50), width=1)
+    hut(d, *P(-2 * E, 2 * E), Hs, roof=(124, 98, 90), k=k)            # heather roof the first year
+    hut(d, *P(12 * E, -6 * E), Hs, done=False, k=k)
+    X, Y = P(-2 * E, 2 * E)
+    smoke(d, X, Y - Hs * 2.0, Hs * 2.2, k)
+
+    # ---- life where it was seen lately: cattle, herders, people carrying heather, at work in the fields
+    lrng = np.random.default_rng(55)
+    s_c = 3.2 if not near else 11.0
+    herds = [(140, 90, 7), (-160, -120, 5), (world.A[0] + 210, world.A[1] + 20, 6)]
+    for hx, hy, n in herds:
+        for i in range(n):
+            X, Y = P(hx + lrng.normal(0, 22), hy + lrng.normal(0, 16))
+            cow(d, X, Y, s_c, col=[(104, 72, 46), (78, 56, 40), (128, 92, 60)][i % 3], face=1 if lrng.random() < 0.5 else -1)
+        X, Y = P(hx + 30, hy - 18)
+        if near:
+            person(d, X, Y, 8.5, cloth=(110, 96, 70), tool="vara")
+    if near:
+        for (fx, fy, ang, Lf, Wd, kind) in fields[:6]:
+            if kind != 2:
+                X, Y = P(fx + 8, fy)
+                person(d, X, Y, 8.5, cloth=(150, 96, 62), tool="laya")
+        for q in (0.35, 0.55):                              # carrying heather down from the high ground
+            pts = world.paths[2][1]
+            X, Y = P(*pts[int(len(pts) * q)])
+            person(d, X + 14, Y, 9.0, cloth=(160, 104, 70), load="brezo")
+        for ox, oy in ((10, -2), (-10, 12), (0, 8)):
+            X, Y = P(ox * E, oy * E)
+            person(d, X, Y, 8.5, cloth=[(150, 96, 62), (118, 104, 78), (170, 120, 84)][int(lrng.integers(0, 3))])
+        for ox, oy in ((-22, 0), (12, 2), (-30, -14)):
+            X, Y = L(ax, ay, ox, oy)
+            person(d, X, Y + 14, 8.5, cloth=(140, 100, 70))
+
+    # ---- what is only heard of: a pale veil; what nobody has seen: a bank of clouds
+    arr = np.asarray(img).astype(float) / 255
+    veil = np.clip((g - 1.45) * 2.2, 0, 1) * 0.5
+    veil = acuarela.blur(veil, 6)
+    arr[..., :3] = arr[..., :3] * (1 - veil[..., None]) + PAPER * veil[..., None]
+    img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    rag = fbm(gx, gy, 600, 41) * 0.35
+    cloud = (g + rag) > 2.35
+    if cloud.any():
+        # a flat body, then lobes along and inside, from the top down so the lower ones overlap
+        body = acuarela.blur(cloud.astype(float), 18) > 0.62
+        arr = np.asarray(img).astype(float) / 255
+        arr[body, :3] = np.array([200, 202, 198]) / 255
+        img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
+        crng = np.random.default_rng(77)
+        soft = acuarela.blur(cloud.astype(float), 55)
+        lobes = []
+        for sp3, band, rmin, rmax, edge in ((58, (0.97, 2), 34, 96, False), (34, (0.25, 0.97), 20, 78, True)):
+            for py_ in range(-30, H + 60, sp3):
+                for px_ in range(-30, W + 60, sp3):
+                    jx_, jy_ = px_ + crng.uniform(0, sp3), py_ + crng.uniform(0, sp3)
+                    ix, iy = int(np.clip(jx_, 0, W - 1)), int(np.clip(jy_, 0, H - 1))
+                    if cloud[iy, ix] and band[0] <= soft[iy, ix] < band[1]:
+                        lobes.append((jy_, jx_, jy_, crng.uniform(rmin, rmax), edge))
+        lobes.sort(key=lambda q: q[0])                       # inside billows first, then the rim from the top down
+        cache = {}
+        for _, X, Y, R, edge in lobes:
+            key = (int(R / 5), edge)
+            if key not in cache:
+                cache[key] = lobe_sprite(key[0] * 5, key[0], edge)
+            sp_ = cache[key]
+            img.alpha_composite(sp_, (int(X - sp_.width / 2), int(Y - sp_.height / 2)))
+    # paper grain over all, so ink and clouds sit on the same sheet
+    arr = np.asarray(img).astype(float) / 255
+    arr[..., :3] *= (1 + 0.04 * acuarela.noise(H, W, 2, 90) + 0.03 * acuarela.noise(H, W, 40, 91))[..., None]
+    out = Image.fromarray((np.clip(arr[..., :3], 0, 1) * 255).astype(np.uint8))
+    out = out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+    path = os.path.join(DEST, f"ilus-{name}.jpg")
+    out.save(path, quality=86)
+    print(path, f"{len(keep)} trees, {len(fields)} fields, woods {wood_m.mean():.0%}, heath {heath_m.mean():.0%}")
+
+    def S(x, y):                                               # world -> 1600 x 900 screen
+        a, b = P(x, y)
+        return [round(a / 2, 1), round(b / 2, 1)]
+    return {"castrolandin": S(0, 0), "alto_do_castro": S(*world.A),
+            "castros": {k_: S(v[1], v[2]) for k_, v in world.sites.items() if x0 < v[1] < x1 and y0 < v[2] < y1},
+            "m_por_px_pantalla": round(mpp * 2, 3)}
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mdt", required=True, help="folder with far.npy (MDT25 grid, as cauce.py)")
+    ap.add_argument("--solo", default="comarca,cerca")
+    a = ap.parse_args(argv)
+    world = World(a.mdt)
+    out = {}
+    for name in a.solo.split(","):
+        out[name] = render(world, name)
+    p = os.path.join(DEST, "ilus.json")
+    old = json.load(open(p)) if os.path.exists(p) else {}
+    old.update(out)
+    json.dump(old, open(p, "w"), ensure_ascii=False, indent=1)
+    print(json.dumps(out, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
