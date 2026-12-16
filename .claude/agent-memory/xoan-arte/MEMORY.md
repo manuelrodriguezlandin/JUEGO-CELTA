@@ -17,7 +17,11 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Encuadre: `ano1.py --check` da la posición de cada figura en el encuadre sin renderizar; con cámara alta (24 m) el borde inferior cae a ~30 m de la cámara. Usar un RNG propio para el ganado, o la colocación cambia con la vegetación.
 - El relieve MDT ya trae el parapeto de hoy (7 m); en el año 1 no se rebaja: decirlo en el rótulo.
 - Humo volumétrico: caja con Principled Volume, densidad ~2, color gris 0.42; volume_bounces 0 no lo encarece.
-- Las vacas de `creatures.cow` salen beis claro con sol bajo (se leen como ciervos de lejos): oscurecer HIDE en otra pasada, rehaciendo antes las escenas que las usan.
+- Con `--threads 2` (y `taskset -c 0,1`) una vista final de `ano1.py` a 1920×1080/64 muestras tarda ~8–9 min; prueba 800×450/12 ~1 min.
+- El rótulo de `--caption` tapa el 18 % inferior: lo importante tiene que quedar por encima.
+- Una zanja vista desde el sur se funde con la cara del banco si es del mismo color: tierra húmica oscura dentro (atributo `dark`).
+- Desde la nube, overpass-api.de da 403 (OSM bloqueado).
 
 ## Pendiente mío (siguiente)
-- Objetos de la época (molino de vaivén, telar, vasijas, caetra, fíbula), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
+- Objetos de la época (molino de vaivén, telar, vasijas, hoz, caetra, fíbula; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
+- Año 1 hecho (16-12): banco irregular + zanja, tocones, cauce medido (`cauce.py`). Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).

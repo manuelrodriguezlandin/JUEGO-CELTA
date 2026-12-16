@@ -81,17 +81,42 @@ def _nearest(px, py, poly):
     return best, frac
 
 
+TRENCH_OFFSET = 5.2   # m outside the croa edge: a narrow berm between the bank's foot and the trench
+TRENCH_HALF = 1.5     # half width at the top
+
+
+def bank_lines():
+    """Centre lines of the bank (1.5 m outside the croa edge) and of the trench, and the croa centre."""
+    ring, ring_run = build_mods()
+    c = ring.mean(axis=0)
+    bank = ring_run(BANK_FROM, BANK_TO)
+    out = bank - c
+    bank = bank + out / np.linalg.norm(out, axis=1, keepdims=True) * 1.5
+    trench = ring_run(TRENCH_FROM, TRENCH_TO)
+    out = trench - c
+    trench = trench + out / np.linalg.norm(out, axis=1, keepdims=True) * TRENCH_OFFSET
+    return bank, trench, c
+
+
+def _along(poly, rng, n, lo=0.0, hi=1.0):
+    """n random points on a polyline (arc fractions lo..hi) with the outward unit normal there."""
+    seg = np.linalg.norm(np.diff(poly, axis=0), axis=1)
+    cum = np.concatenate([[0], np.cumsum(seg)])
+    s = rng.uniform(lo, hi, n) * cum[-1]
+    i = np.clip(np.searchsorted(cum, s) - 1, 0, len(poly) - 2)
+    t = (s - cum[i]) / np.maximum(seg[i], 1e-9)
+    p = poly[i] + (poly[i + 1] - poly[i]) * t[:, None]
+    tang = (poly[i + 1] - poly[i]) / np.maximum(seg[i], 1e-9)[:, None]
+    return p, np.stack([tang[:, 1], -tang[:, 0]], 1)
+
+
 def earthworks(x, y, z):
     """Year 1: no parapet added on top of today's relief except a fresh bank on the south-east
     arc (varying height, as built in stretches) and a trench being dug outside it."""
     import build
-    ring, ring_run = build_mods()
+    ring, _ = build_mods()
     d_ring, inside = build.poly_dist(x, y, ring)
-    bank = ring_run(BANK_FROM, BANK_TO)
-    # Push the bank line 1.5 m outwards (outside the croa edge, like the later parapet).
-    c = ring.mean(axis=0)
-    out = bank - c
-    bank = bank + out / np.linalg.norm(out, axis=1, keepdims=True) * 1.5
+    bank, trench, c = bank_lines()
     db, fb = _nearest(x, y, bank)
     h = 1.5 * np.clip(fb / 0.12, 0, 1) * np.clip((1 - fb) / 0.06, 0, 1)
     h *= 0.75 + 0.25 * np.sin(fb * 23.0)  # stretches at different stages
@@ -101,14 +126,37 @@ def earthworks(x, y, z):
     outside = np.hypot(x - c[0], y - c[1]) > np.hypot(bank[:, 0].mean() - c[0], bank[:, 1].mean() - c[1])
     prof = np.clip(1 - (db / np.where(outside, 1.5, 2.4)) ** 2, 0, 1) ** 0.45
     z = z + h * prof
-    trench = ring_run(TRENCH_FROM, TRENCH_TO)
-    out = trench - c
-    trench = trench + out / np.linalg.norm(out, axis=1, keepdims=True) * 6.5
+    # Basket loads tipped on the bank and its toes, not yet rammed flat: separate lumps, with
+    # their own random stream so the rest of the scene does not move.
+    rng = np.random.default_rng(3101)
+    nl = 260
+    p, nrm = _along(bank, rng, nl, 0.04, 0.97)
+    nrm *= np.sign(((p - c) * nrm).sum(1))[:, None]          # pointing outwards
+    off = rng.normal(0.0, 1.1, nl)
+    p = p + nrm * off[:, None]
+    rad = rng.uniform(0.25, 0.6, nl)
+    hl = rng.uniform(0.08, 0.28, nl) * np.where(np.abs(off) > 1.6, 0.7, 1.0)
+    lump = np.zeros_like(z)
+    for k in range(nl):
+        dd = (x - p[k, 0]) ** 2 + (y - p[k, 1]) ** 2
+        lump = np.maximum(lump, hl[k] * np.exp(-dd / (rad[k] ** 2)))
+    lump *= np.clip(fb / 0.08, 0, 1) * np.clip((1 - fb) / 0.03, 0, 1) * (db < 3.4)
+    z = z + lump
+    # The trench is dug right at the outer foot of the bank, where its earth comes from: steep
+    # sides, a rough floor and ragged ends where the digging has got to.
     dt, ft = _nearest(x, y, trench)
-    taper = np.clip(np.minimum(ft, 1 - ft) / 0.1, 0, 1)
-    z = z - 1.1 * np.clip(1 - (dt / 1.2) ** 2, 0, 1) * taper
-    fresh = np.maximum(np.clip((2.1 - db) / 0.5, 0, 1) * (h > 0.08), np.clip((1.5 - dt) / 0.5, 0, 1) * (taper > 0))
-    return z, d_ring, inside, fresh
+    taper = np.clip(np.minimum(ft, 1 - ft) / 0.05, 0, 1)
+    floor = 1.15 + 0.15 * np.sin(ft * 90.0) * np.sin(ft * 41.0 + 0.7)
+    walls = np.clip((TRENCH_HALF - dt) / 0.4, 0, 1) ** 1.5
+    dig = floor * walls * taper
+    z = z - dig
+    fresh = np.maximum(np.clip((2.1 - db) / 0.5, 0, 1) * (h > 0.08), np.clip((TRENCH_HALF + 0.5 - dt) / 0.5, 0, 1) * (taper > 0))
+    fresh = np.maximum(fresh, np.clip(lump / 0.08, 0, 1))
+    # Darker earth: the turf and topsoil cut first (in clods on the bank) and the damp trench floor.
+    clod = np.clip((np.sin(x * 2.3 + np.sin(y * 1.7) * 2.0) * np.sin(y * 2.9 - x * 0.8) - 0.35) * 3.0, 0, 1)
+    clod = np.maximum(clod, np.clip((np.sin(x * 4.1 - y * 1.3) * np.sin(y * 3.7 + x * 2.2) - 0.55) * 4.0, 0, 1))
+    dark = np.maximum(np.clip(dig / 0.25, 0, 1), clod * fresh * 0.75)
+    return z, d_ring, inside, fresh, dark
 
 
 def build_terrain(near, far, mat):
@@ -118,7 +166,7 @@ def build_terrain(near, far, mat):
     import geo
     import planta
     objs = []
-    tiers = [(130.0, 0.6, None), (900.0, 4.0, 126.0), (9000.0, 60.0, 880.0)]
+    tiers = [(130.0, 0.4, None), (900.0, 4.0, 126.0), (9000.0, 60.0, 880.0)]
     work = [(HOUSE[0], HOUSE[1], 5.5), (FRAME[0], FRAME[1], 5.5), (HEARTH[0], HEARTH[1], 6.0), (PIT[0], PIT[1], 3.0),
             (LOGS[0], LOGS[1], 4.5), (THATCH_HEAP[0], THATCH_HEAP[1], 3.0)] + \
            [(sx, sy, 4.0) for sx, sy, _h in SHELTERS] + [(hx, hy, r + 0.5) for hx, hy, r, _h in STONE_HEAPS] + \
@@ -134,8 +182,9 @@ def build_terrain(near, far, mat):
         X, Y = np.meshgrid(xs, xs)
         Z = build.terrain_height(near, far, X, Y)
         fresh = np.zeros(X.shape)
+        dark = np.zeros(X.shape)
         if k < 2:
-            Z, d, inside, fresh = earthworks(X, Y, Z)
+            Z, d, inside, fresh, dark = earthworks(X, Y, Z)
         else:
             inside = np.zeros(X.shape, bool)
         if hole is not None:
@@ -177,7 +226,7 @@ def build_terrain(near, far, mat):
             rough = (~inside) & (d_out < 90) & (patch > -0.35)
             heath = np.maximum(heath, rough * np.clip(patch + 0.6, 0, 1) * 0.6 * (1 - trodden))
         attrs = {"slope": slope, "trodden": trodden, "field": field, "fieldkey": fieldkey, "heath": heath,
-                 "fresh": fresh.astype(float)}
+                 "fresh": fresh.astype(float), "dark": dark.astype(float)}
         verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
         ob = build.new_mesh_object(f"terrain_{k}", verts, build.grid_faces(n, n), mats=[mat], smooth=True)
         for name, arr in attrs.items():
@@ -219,11 +268,15 @@ def mat_ground_y1():
     tc = nt.nodes.new("ShaderNodeTexCoord")
     n1 = build.noise(nt, 1.2, 6, 0.6, tc.outputs["Object"])
     soil = build.ramp(nt, n1.outputs["Fac"], [(0.3, (0.17, 0.12, 0.07)), (0.7, (0.27, 0.19, 0.10))])
+    # Turf, topsoil clods and the damp trench floor (attribute 'dark'): dark humic brown.
+    n2 = build.noise(nt, 4.0, 4, 0.7, tc.outputs["Object"])
+    humus = build.ramp(nt, n2.outputs["Fac"], [(0.35, (0.028, 0.021, 0.015)), (0.65, (0.06, 0.044, 0.028))])
+    earth = build.mix(nt, build.attr(nt, "dark"), soil.outputs["Color"], humus.outputs["Color"])
     fm = nt.nodes.new("ShaderNodeMapRange")
     nt.links.new(build.attr(nt, "fresh"), fm.inputs["Value"])
     fm.inputs["From Min"].default_value = 0.2
     fm.inputs["From Max"].default_value = 0.8
-    nt.links.new(build.mix(nt, fm.outputs["Result"], src, soil.outputs["Color"]), bsdf.inputs["Base Color"])
+    nt.links.new(build.mix(nt, fm.outputs["Result"], src, earth), bsdf.inputs["Base Color"])
     return m
 
 
@@ -505,28 +558,70 @@ def shelter(parts, brush_pts, z_of, cx, cy, heading_deg, rng, length=3.6, half=1
 
 
 def stump_variant(seed):
-    """Fresh oak stump: bark side with a flared foot, pale cut top. Materials: 0 bark, 1 cut wood."""
+    """Fresh oak stump felled with an axe: grey-brown bark, four or five root buttresses running
+    into the ground, and a pale cut top sloping down from the hinge where the trunk broke off.
+    Materials: 0 bark, 1 cut wood."""
     rng = np.random.default_rng(seed)
-    r = rng.uniform(0.11, 0.24)
-    h = rng.uniform(0.15, 0.35)
-    seg = 14
-    prof = [(r * 1.5, -0.15), (r * 1.25, 0.0), (r * 1.05, 0.12), (r, h * 0.7), (r * 0.98, h)]
+    r = rng.uniform(0.13, 0.26)
+    h = rng.uniform(0.25, 0.5)
+    seg = 18
+    nroot = int(rng.integers(4, 6))
+    phase = rng.uniform(0, 2 * math.pi)
+    tilt = rng.uniform(0.25, 0.55) * r          # slope of the axe cut across the trunk
+    cut_dir = rng.uniform(0, 2 * math.pi)
+    prof = [(1.0, -0.12), (1.0, 0.0), (1.0, 0.07), (1.0, 0.2), (1.0, 0.55), (1.0, 1.0)]
     v, f = [], []
-    for i, (rr, z) in enumerate(prof):
+    for i, (_one, zf) in enumerate(prof):
+        z = zf * h if zf > 0 else zf
+        flare = 1 + 0.45 * max(0.0, 1 - max(z, 0) / (0.35 * h)) ** 2
         for j in range(seg):
-            a = 2 * math.pi * j / seg
-            k = 1 + 0.06 * math.sin(a * 3 + seed) + 0.04 * rng.normal()
-            v.append([rr * k * math.cos(a), rr * k * math.sin(a), z + (0.05 * math.cos(a) if i == len(prof) - 1 else 0)])
+            ang = 2 * math.pi * j / seg
+            root = max(0.0, math.cos(nroot * (ang - phase))) ** 3 if z < 0.35 * h else 0.0
+            rr = r * (1 + 0.05 * math.sin(ang * 3 + seed) + 0.03 * rng.normal())
+            rr *= flare if z < 0.35 * h else 1.0
+            rr += r * 0.6 * root * max(0.0, 1 - max(z, 0) / (0.3 * h))
+            zz = z
+            if i == len(prof) - 1:
+                zz = h - tilt * math.cos(ang - cut_dir) + 0.015 * rng.normal()
+            v.append([rr * math.cos(ang), rr * math.sin(ang), zz])
     for i in range(len(prof) - 1):
         for j in range(seg):
             j1 = (j + 1) % seg
             f.append([i * seg + j, i * seg + j1, (i + 1) * seg + j1, (i + 1) * seg + j])
     mi = [0] * len(f)
     top = (len(prof) - 1) * seg
-    v.append([0, 0, h])
+    # Cut face, with a splintered hinge left standing on the side where the tree fell.
+    v.append([0, 0, h + 0.01])
     f += [[len(v) - 1, top + j, top + (j + 1) % seg] for j in range(seg)]
     mi += [1] * seg
+    hx, hy = math.cos(cut_dir + math.pi) * r * 0.55, math.sin(cut_dir + math.pi) * r * 0.55
+    base = len(v)
+    zb = h + tilt * 0.55
+    for dx, dy in ((-0.06, -0.03), (0.06, -0.03), (0.06, 0.03), (-0.06, 0.03)):
+        ca, sa = math.cos(cut_dir), math.sin(cut_dir)
+        v.append([hx + dx * -sa + dy * ca, hy + dx * ca + dy * sa, zb])
+    v.append([hx, hy, zb + rng.uniform(0.06, 0.14)])
+    f += [[base, base + 1, base + 4], [base + 1, base + 2, base + 4], [base + 2, base + 3, base + 4], [base + 3, base, base + 4]]
+    mi += [1] * 4
     return np.array(v), f, np.array(mi), np.full((len(v), 3), 0.5)
+
+
+def chips(seed):
+    """A scatter of pale wood chips and bark flakes from the axe, as one small mesh (cut wood)."""
+    rng = np.random.default_rng(seed)
+    v, f = [], []
+    for _ in range(26):
+        d = rng.uniform(0.25, 1.0)
+        a = rng.uniform(0, 2 * math.pi)
+        cx, cy = d * math.cos(a), d * math.sin(a)
+        L, W = rng.uniform(0.05, 0.11), rng.uniform(0.02, 0.04)
+        t = rng.uniform(0, math.pi)
+        ct, st = math.cos(t), math.sin(t)
+        b = len(v)
+        for sx, sy in ((-L, -W), (L, -W), (L, W), (-L, W)):
+            v.append([cx + sx * ct - sy * st, cy + sx * st + sy * ct, 0.01 + rng.uniform(0, 0.015)])
+        f.append([b, b + 1, b + 2, b + 3])
+    return np.array(v), f, np.zeros(len(f), int), np.full((len(v), 3), 0.5)
 
 
 def broom(seed):
@@ -663,6 +758,9 @@ def scene(args):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
+    if args.threads > 0:  # leave CPU for whoever else is working on the machine
+        sc.render.threads_mode = "FIXED"
+        sc.render.threads = args.threads
     sc.cycles.samples = args.samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6
@@ -693,8 +791,8 @@ def scene(args):
             "daub": mat_daub(),
             "wood": mat_wood("wood_new", (0.30, 0.21, 0.12)),
             "rods": mat_wood("rods", (0.17, 0.12, 0.07)),
-            "cut": mat_wood("cut", (0.15, 0.11, 0.07)),
-            "stump_bark": build.mat_simple("stump_bark", (0.07, 0.06, 0.05), 0.9),
+            "cut": mat_wood("cut", (0.42, 0.30, 0.17)),
+            "stump_bark": mat_wood("stump_bark", (0.075, 0.062, 0.05), 0.95),
             "brush": build.mat_vertex_color("brush", 0.9),
             "clay": mat_wood("clay", (0.26, 0.20, 0.14), 0.95),
             "pot": build.mat_simple("pot", (0.035, 0.03, 0.026), 0.6),
@@ -803,6 +901,23 @@ def scene(args):
             s_ = RNG.uniform(0.25, 0.5)
             scl.append([s_, s_ * RNG.uniform(0.6, 0.9), s_ * RNG.uniform(0.45, 0.7)])
     build.point_cloud("stones_y1", pos, rot, scl, RNG.integers(0, 10, len(pos)), stone_coll)
+    # Granite lumps turned up by the digging: on the bank, in the trench and thrown on its outer
+    # lip (own stream, so nothing else in the scene moves).
+    srng = np.random.default_rng(3103)
+    bank, trench, c = bank_lines()
+    bp, bn = _along(bank, srng, 110, 0.05, 0.95)
+    bn *= np.sign(((bp - c) * bn).sum(1))[:, None]
+    bp = bp + bn * srng.normal(0.0, 1.2, len(bp))[:, None]
+    tp, tn = _along(trench, srng, 70, 0.06, 0.94)
+    tn *= np.sign(((tp - c) * tn).sum(1))[:, None]
+    tp = tp + tn * srng.choice([0.0, TRENCH_HALF + 0.5], len(tp), p=[0.3, 0.7])[:, None] \
+        + tn * srng.normal(0.0, 0.4, len(tp))[:, None]
+    sp_ = np.concatenate([bp, tp])
+    spos = [[x_, y_, z_of(x_, y_) - 0.05] for x_, y_ in sp_]
+    ss = srng.uniform(0.12, 0.32, len(sp_))
+    build.point_cloud("stones_dug", spos, srng.uniform(0, 6.28, (len(sp_), 3)),
+                      np.stack([ss, ss * srng.uniform(0.6, 0.9, len(ss)), ss * srng.uniform(0.45, 0.7, len(ss))], 1),
+                      srng.integers(0, 10, len(sp_)), stone_coll)
     # Felled oaks: trunks stacked by the second hut, with their bark.
     lz = z_of(*LOGS)
     for k in range(9):
@@ -914,6 +1029,14 @@ def scene(args):
     build.point_cloud("stumps", np.stack([xs[ok], ys[ok], zs], 1),
                       np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1), np.full((n, 3), 1.4),
                       RNG.integers(0, 6, n), stumps)
+    # Axe chips round the stumps felled most recently (own stream: the rest does not move).
+    crng = np.random.default_rng(3102)
+    fresh_cut = crng.uniform(size=n) < 0.55
+    m = int(fresh_cut.sum())
+    chip_coll = build.variant_collection("chips", [lambda s=s: chips(s) for s in range(3)], [mats["cut"]])
+    build.point_cloud("chips", np.stack([xs[ok][fresh_cut], ys[ok][fresh_cut], zs[fresh_cut]], 1),
+                      np.stack([np.zeros(m), np.zeros(m), crng.uniform(0, 6.28, m)], 1), np.full((m, 3), 1.0),
+                      crng.integers(0, 3, m), chip_coll)
     # Heath in the croa: heather, gorse and broom in flower where nobody works yet.
     heath = build.variant_collection("croa_heath", [lambda: assets.shrub(51, "heather"), lambda: assets.shrub(52, "heather"),
                                                     lambda: assets.shrub(53, "heather"), lambda: assets.shrub(54, "gorse"),
@@ -1030,12 +1153,13 @@ def main(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--res", default="960x540")
     ap.add_argument("--samples", type=int, default=16)
-    ap.add_argument("--cam", type=float, nargs=3, default=[6.0, -80.0, 24.0], help="x y height above ground")
-    ap.add_argument("--target", type=float, nargs=3, default=[1.0, -28.0, 0.0])
+    ap.add_argument("--cam", type=float, nargs=3, default=[14.0, -96.0, 34.0], help="x y height above ground")
+    ap.add_argument("--target", type=float, nargs=3, default=[6.0, -38.0, 0.0])
     ap.add_argument("--lens", type=float, default=30.0)
     ap.add_argument("--sun-el", type=float, default=26.0)
     ap.add_argument("--sun-az", type=float, default=215.0)
     ap.add_argument("--exposure", type=float, default=0.0)
+    ap.add_argument("--threads", type=int, default=0, help="CPU threads for Cycles (0: all)")
     ap.add_argument("--smoke", type=float, default=2.0)
     ap.add_argument("--wind", type=float, default=160.0, help="direction the smoke drifts to, degrees from east")
     ap.add_argument("--caption")

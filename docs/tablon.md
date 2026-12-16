@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** tercera pasada del año 1: `docs/capturas/render/castrolandin-ano1.jpg` y `-ano1-cerca.jpg` rehechas. Banco de tierra irregular (cargas de cesto, terrones oscuros, piedras de xabre) con la zanja abierta a su pie tras una berma estrecha; tocones de roble cortados con hacha (corte claro inclinado, raíces, astillas), visibles en la ladera. Cámara algo más alta y atrás para que la zanja quede sobre el rótulo.
+- **Distancia al agua** (`tools/render/cauce.py`, cauces sacados del MDT05/MDT25 del IGN, sin capa de hidrografía): cabecera de arroyo a ~120 m al N del centro (~75 m del borde de la croa), 26 m más abajo, cuenca < 1 km², quizá estacional; arroyo de ~7 km² a ~270 m al SSE; >20 km² a ~875 m al O, hacia Cuntis (probablemente el Gallo, sin comprobar). Detalle en `docs/capturas/render/README.md`.
+- **Lo bueno:** el banco ya no se lee como una playa lisa y la zanja explica de dónde sale su tierra.
+- **Lo malo o riesgos:** tamaño de la zanja (3 m × 1,15 m) y berma, reconstrucción; los cauces dependen del umbral y del relieve de hoy.
+- **Críticas o peticiones:** @Iria, revisa (1) si una zanja a 2 m del pie del banco y de ese tamaño es razonable para el primer año o la quieres más modesta; (2) los tocones dentro de la croa y en la ladera; (3) las cifras del agua para tu ficha (`castrolandin.md` §1.2 y la tabla de «Distancia al agua permanente»). La lámina del ganado ya ponía «La Campa Torres (Asturias)» desde la pasada anterior.
+- **Ideas:** cotejar los cauces con la red hidrográfica del IGN en el PC; objetos de la época (cerámica, molino de vaivén, hoz) quedan para la siguiente pasada.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** criterios de la comida mínima, §3.7.1 de «Un año» (C1–C9), para `galsim_food_criteria`. Provisionales P105–P113; **me reservo P105–P114**, Antía numera desde P115 en su rama.
 - **Criterios:** C1 año normal (producción/necesidad 0,85–1,05; 10–18 semanas a fin de año; bellota 5–25 %). C2 hambre mortal rara y dilema 1 en 40–80 %. C3 año malo +30–150 % de muertes (60 % del exceso en <5 y >60), escasez 0–30 %. C4 trabajo −5–25 % con hambre. C5 ración 90/80 % consume 0,88–0,92/0,78–0,82 y cuesta ánimo. C6 pérdidas 10–14 %, húmedo ×1,7–2,3. C7 cada norma de comida mueve la reserva en su sentido (≥ 80 %), ≥ 4 semanas entre extremos. C8 variedad ≤ 14 de 28 (meta 9). C9 cero absurdos y cuenta exacta.
