@@ -30,7 +30,9 @@ _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) 
 
 _Las preguntas 11–13 (campañas) se respondieron el 16-12: 11 con una d cambiada (capítulos que se cierran por objetivos, primer tramo de unos 20 años y una rama si gana Roma), 12b y 13c → [0038](0038-campanas-alcance-derrota-e-historia.md)._
 
-### 14. Primera sesión en el PC del director para empezar Unreal (bloquea los gráficos; 0040 §4)
+### 14. Primera sesión en el PC de trabajo para empezar Unreal (bloquea los gráficos; 0040 §4 y §7)
+
+_16-12, tarde: el director dice que su PC no da la talla; se trabajará en el **PC de su hermano** (0040 §7). Queda abierto **cuándo**; las opciones de abajo valen igual para ese PC._
 
 **Contexto:**
 - Lo que más preocupa ahora al director (gráficos, decoración, ambientación y fluidez) solo se puede ver de verdad en Unreal, y Unreal solo corre en su PC.

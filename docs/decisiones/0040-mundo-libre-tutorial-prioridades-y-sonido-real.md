@@ -50,3 +50,13 @@
    - No le convence. Lo mirará con calma en casa.
    - Debe ser **completo e intuitivo**.
    - El estudio no lo rehace hasta tener sus notas.
+
+## Añadido (16-12, tarde) · El PC de trabajo
+
+> mi pc no da la talla pero el de mi hermano si asi que trabajaremos en base a ese pc. Sigue trabajando en el juego mientras tanto
+
+7. **El PC de referencia es el del hermano del director, no el suyo.**
+   - Es el que se mide (H0.6, `tareas-pc.md` §1) y en el que se instalan Unreal y las herramientas (§2–3).
+   - Los objetivos de fotogramas por segundo y de calidad se fijan con sus cifras.
+   - Las cuentas (Epic Games y otras) las crean ellos; el estudio no crea cuentas.
+   - Falta saber **cuándo** se podrá usar (pregunta 14 de `pendientes.md`). Mientras tanto se sigue en la nube.

@@ -2,7 +2,7 @@
 
 _Lo primero que lee cada sesión. Breve y al día._
 
-**Fase actual:** 0 · Cimientos (solo falta H0.6, el PC del director) y Fase 1 en marcha (diseño, datos y núcleo)
+**Fase actual:** 0 · Cimientos (solo falta H0.6, el PC de trabajo: el del hermano del director, 0040 §7) y Fase 1 en marcha (diseño, datos y núcleo)
 **Principio del director (0024 §3):** paso a paso y sin prisa por la demo; ante la duda, lo mejor hecho y más preciso.
 **Última actualización:** 2026-12-16 (primera tarde)
 **Prioridades del director ([0040](decisiones/0040-mundo-libre-tutorial-prioridades-y-sonido-real.md)):** gráficos, decoración, ambientación, mecánicas y fluidez. La campaña se aparca (contrato listo); al acabar una campaña se sigue en mundo libre; el tutorial se elige; todo el sonido, grabado de verdad y según la distancia de la cámara. El menú dentro del juego, pendiente de las notas del director.
@@ -161,13 +161,13 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 
 - **Del director:**
   - sus notas sobre el menú dentro del juego (gestor y persona), «completo e intuitivo» (0040 §6);
-  - la primera sesión en su PC para empezar Unreal (pregunta 14 de `pendientes.md`);
+  - cuándo se hace la primera sesión en el PC de trabajo, que es el de su hermano porque el suyo no da la talla (0040 §7), para empezar Unreal (pregunta 14 de `pendientes.md`);
   - opcional: una cuenta de Freesound, si quiere que bajemos sonidos de allí (0020 §3); la clave se pide con el formulario seguro del entorno;
   - visto bueno a `diseno/personas.md` (H1.1);
   - dos frases sin terminar: «… tu familia te ayudará pero eso…» (0024 §1) y «Luego también.» (0025); mientras, se aplica lo decidido;
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
 - **CI de GitHub:** estuvo parada el 16-12 desde las 03:19 UTC por la facturación. El director hizo **público el repositorio** el 16-12 hacia las 10:40 UTC (0032 §1), y se relanzó la CI sobre main (5ed9d1d). **Falta:** añadir a la CI la prueba de rendimiento (Antía).
-- **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
+- **PC de trabajo (H0.6):** el del hermano del director (0040 §7); el del director no da la talla. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12), y también Freesound, xeno-canto, Sonniss, Fab y la web de Epic (0020 §3).
 
 ---
