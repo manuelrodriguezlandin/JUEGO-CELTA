@@ -363,12 +363,12 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
         x2 = ALTO[0] + (ALTO_CROA[0] + 13.0 + wob) * math.cos(a)
         y2 = ALTO[1] + (ALTO_CROA[1] + 13.0 + wob) * math.sin(a)
         dpts.append((x2, y2, z_of(x2, y2)))
-    top = z_croa + 1.8
-    # Profile heights are relative to the local ground; the crest is kept at least 1.8 m over the
+    top = z_croa + 0.7
+    # Profile heights are relative to the local ground; the crest is kept at least 0.7 m over the
     # croa level so the line stays continuous where the ground dips.
     rows = []
     for (x, y, z) in pts:
-        crest = max(top - z, 2.4)
+        crest = max(top - z, 1.8)
         rows.append([(-5.0, -0.4), (-2.0, crest * 0.8), (0.0, crest), (2.5, crest * 0.85), (6.0, -0.4)])
     verts, faces = [], []
     for i, ((x, y, z), prof) in enumerate(zip(pts, rows)):
@@ -690,7 +690,7 @@ def main(argv):
                 "thatch_old": build.mat_simple("alto_thatch_old", (0.13, 0.11, 0.08), 0.95),
                 "thatch_heather": build.mat_simple("alto_thatch_heather", (0.11, 0.075, 0.06), 0.95),
                 "bank": build.mat_simple("alto_bank", (0.06, 0.075, 0.03), 0.95),
-                "parapet": build.mat_simple("alto_parapet", (0.075, 0.08, 0.04), 0.95),
+                "parapet": build.mat_simple("alto_parapet", (0.085, 0.085, 0.045), 0.95),
                 "ditch": build.mat_simple("alto_ditch", (0.035, 0.03, 0.022), 0.95),
                 "smoke": mat_smoke_far(build, a.alto_smoke),
                 "haze": mat_fog(build, a.haze, (0.62, 0.62, 0.64), radial=True) if a.haze > 0 else None}
