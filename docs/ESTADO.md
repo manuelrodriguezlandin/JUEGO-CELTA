@@ -212,6 +212,7 @@ Listón gráfico de todas las fases: *Kingdom Come: Deliverance II* (0014, 0023 
 
 | Fase | Objetivo | Criterio orientativo |
 |---|---|---|
+| 1 bis · Menús y campaña de Castrolandín (0036, 10a) | Menús de inicio, pausa, gestor y persona; campaña de Castrolandín con historia, objetivos y sucesos; primero en el texto, después en Unreal | La campaña se juega de principio a fin en `galsim_texto` con sus objetivos medidos por la simulación |
 | 2 · Construcción y herramientas | Construcción bloque a bloque con piedra irregular; herramientas cuya calidad depende de quién las hace | Reproducir en el juego una casa y un tramo de muralla de un yacimiento de referencia con sus medidas y materiales |
 | 3 · Economía, recursos y comercio en la comarca | Producción, excedentes e intercambio con muchas variables entre los castros vecinos, sobre el terreno real de Cuntis | Precios e intercambios explicables por las variables; sin bucles de riqueza infinita en 200 años simulados |
 | 4 · Mapa real y mundo vivo | Galicia 1:1 con relieve, costa, ríos y vegetación por época, creciendo por zonas desde la comarca; simulación por niveles de detalle | Mapa completo cargable; cambiar el foco entre comunidades sin incoherencias de población ni recursos |

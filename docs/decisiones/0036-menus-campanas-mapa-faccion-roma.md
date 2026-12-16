@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-16, mediodía
 - **Tipo:** rumbo (alcance y orden del trabajo). Lo pide el director; el detalle de cada sistema se le consultará con el formato «más completo» (0032 §6).
-- **Estado:** aceptado como encargo. El diseño empieza ya, y el orden de implementación queda en `pendientes.md` (pregunta 10).
+- **Estado:** aceptado. El diseño empieza ya; el orden de implementación lo eligió el director el mismo día: **10a** (§4).
 - **Origen:** mensaje del director en el chat de la sesión de Breogán:
 
   > hay q crear menus de inicio del juego, de pausa, menú jugando como gestor y como personaje individual. Luego hay que empezar a crear campañas, rollo campaña de castro landin y montar una historia con objetivos y eventos, rollo total war. Luego hay que empezar a trabajar en el mapa a gran escala de galicia incluyendo otros castros, hay que trabajar en las facciones, hay que trabajar en el paisaje entre castros y en la llegada de los romanos ( con todo lo que implica, su cultura su arquitectura, sus indumentarias etc etc) importante los romanos también construyen cuando toman un castro se vuelve de su territorio y tienen control de su zona di limitada, los castros y facciones tienen sus propias zonas y tener el control implica otras cosas como construcción de caminos y otras cosas q te puedas imaginar como mejor seguridad, casa asegurada etc etc.
@@ -35,6 +35,16 @@
 - **Zonas de los castros.** Iria debe reunir lo que dice la arqueología del territorio de un castro: los análisis de visibilidad, de captación de recursos y de distancia entre castros vecinos.
 - **«Casa asegurada».** El estudio lo interpreta como menos robos, saqueos y robos de ganado dentro de la zona propia. Roi lo propone y el director lo confirma.
 
-## 4. Pregunta al director
+## 4. Orden de implementación: 10a (respuesta del director)
 
-El orden de implementación respecto a la hoja de ruta aprobada (0024 §3) se le pregunta en `pendientes.md` 10, con opciones completas.
+El director contestó «10 a)» en el chat el 16-12.
+- **Ahora:** menús y campaña de Castrolandín, al cerrar el año jugable de la Fase 1. Se prueban primero en el prototipo en texto y después en Unreal.
+- **Diseño desde ya:** mapa grande, facciones, paisaje, Roma y zonas de control se investigan y se diseñan ya.
+- **Construcción en el orden aprobado (0024 §3):**
+  - la comarca de Cuntis con los castros vecinos (fases 3 a 5);
+  - Galicia por zonas (Fase 4);
+  - Roma con su control del territorio (Fase 7).
+
+Se descartaron:
+- **b)** un corte pequeño de Roma pronto, porque obligaba a rehacer trabajo y simplificaba de más la conquista;
+- **c)** el mapa grande antes que la construcción y la economía, porque dejaba sistemas poco profundos y dependía del PC.

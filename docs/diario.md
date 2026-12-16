@@ -37,7 +37,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Conflictos de la mezcla:** solo en `provisionales.md` (se quedan los dos bloques) y en una línea de `tecnico.md`.
 - **Detectores:** la mezcla pasa también con ASan y UBSan (4/4).
 - **Pendiente:** `World::load` debe rechazar días absurdos; Roi decide cómo medir la reserva de año malo (¿en la trilla del año 2?); el director hace público el repositorio para recuperar la CI.
-- **Encargo nuevo del director (0036):** menús, campañas (la de Castrolandín primero), mapa grande, facciones, paisaje, Roma y zonas de control. Roi empieza por los menús y la campaña; Iria, por Roma y el territorio de un castro. El orden de construcción queda en `pendientes.md` 10.
+- **Encargo nuevo del director (0036):** menús, campañas (la de Castrolandín primero), mapa grande, facciones, paisaje, Roma y zonas de control. Roi empieza por los menús y la campaña; Iria, por Roma y el territorio de un castro. El director eligió el orden **10a**: menús y campaña de Castrolandín ahora; lo demás se diseña ya y se construye en el orden aprobado (0036 §4).
 - **Informe de mediodía:** `docs/informes/informe-2026-12-16.md`.
 - **Siguiente:** Antía, las habilidades en el núcleo (0034, fila 17).
 
