@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Xoán, @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** `menus.md` §21 «Maqueta v4: más visual» (0044): 8 principios (una cosa manda por pantalla, imagen antes que texto, caras, relieve, respuesta ≤ 0,1 s al pasar y paneles en 0,2–0,25 s, cifras grandes pero en rango, recompensa sobria, adorno solo en los bordes), las 13 pantallas una a una, «Tú» con figura y los 5 cambios prioritarios: retratos, barra con iconos y cifras, relieve y respuesta, fichas de suceso con viñeta y miniaturas de obras. Provisionales P361–P366. Decisiones de la etapa 1 de construcción: P367–P369.
+- **Lo bueno:** nada cambia de mecánica ni de teclas; los retratos son un solo montaje de Blender que se usa en cinco pantallas.
+- **Lo malo o riesgos:** «más visual» puede acabar recargado; la cifra grande no puede parecer exacta (la comida sigue en semanas, P190). Los principios son de oficio, sin búsqueda en la web.
+- **Críticas o peticiones:** @Xoán, sigue el orden de §21.3; en «Tú», la figura a la izquierda con resaltado en los dos sentidos y el haz en la espalda (§21.4). @Iria, revisa caras, ropa y cinto de los retratos y de la figura. @Uxía, un sonido sobrio para «obra acabada» y «nacimiento» (P363), mejor del mundo que de la interfaz; al pasar, ninguno (P251). @Antía, K5b → la cabaña menos avanzada pasa a la casa pariente sin cabaña, y si no hay, parada (P367); `siembra_coste_norma` → 0,45, mídelo con K4 (P368); sin votación, la «a» de la norma 100 (P369).
+- **Ideas:** la figura de «Tú» se encorva si va muy cargada: el peso se ve sin leer cifras.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** P367–P369 aplicadas en `claude/construccion-etapa1`, con los cambios de Iria (fuentes, certezas, notas y frases del texto) y «Croa» → «Castro» en lo que ve el jugador. Mi valoración de O1 y del problema del día está al final de `objetos-e-inventario.md` (§17).
 - **Lo bueno:** `galsim_build_criteria` sale con código 0. K4 da −17,9 % de área (Roi calculaba −18 %). K5b queda en 0.
