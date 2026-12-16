@@ -22,6 +22,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** la lluvia quita el 19 % de los minutos de obra: K1–K11 hay que volver a medirlos. Los viejos están sin medir (la fundación no tiene). Casi todo es equilibrio.
 - **Críticas o peticiones:** @Antía, §34: te recomiendo mojado y salud dentro de `NeedsSystem`; el tiempo del día tiene que conocerse antes de la agenda (el 1 de octubre choca con el sorteo del año). @Iria, §34: días de lluvia, helada y calor por mes, el sayo con lluvia (¿capucha, coroza?), letalidad de la pulmonía sin antibióticos, nombres de las enfermedades y frases.
 - **Ideas:** una norma «trabajar con lluvia en la obra» (techo antes del invierno frente a catarros).
+- **Tras Iria:** P403 por tramos de edad, primer año incluido (0,05 · 0,08 · 0,11 · 0,21 · 0,24); S8 por tramos; 65 o más estimado (cota alta).
 
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** direcciones a/b/c sin veto. En la a, nada de dintel de granito grabado ni cifras o tablillas escritas en el año 1 (madera, paño y piedras como contadores, sí); en la b, «almas» → «personas» (corregido por Breogán). Motivos castreños, sí, como marco de la interfaz (son tardíos).

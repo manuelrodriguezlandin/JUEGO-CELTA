@@ -696,7 +696,19 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 - **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, 0,45. Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio. **Iria (16-12):** sigue [SIN VERIFICAR]; las fuentes con cifras por edad (Heffron 1939, *Pneumonia*; la tabla de mortalidad histórica sin antibiótico por edades de la IDSA de 2008) no se abren desde la nube (`tareas-pc.md` §4.13). Que la letalidad tenga forma de U, más alta en los muy pequeños y en los viejos, es [CONSENSO] de la medicina actual; las cifras son del estudio.
 - **Se reparte por días** (riesgo diario `h = 1 − (1 − L)^(1/D)`), así que lo que pasa cada día pesa: × 1,3 el día que nadie cuida, × 1,3 la noche con frío ≥ 4 o mojada, × (1 − 0,05 × nivel de `curar` de quien cuida / 10) (Iria: 5 % al máximo, `salud-medicina-y-curacion.md`).
 - **Muerte:** `DemographySystem::kill(world, id, death_cause::kRespiratory)`, causa nueva (4) al final de `death_cause`.
-- **Sale de la mortalidad de fondo, no se suma (P403):** en un castro con salud, la mortalidad de fondo de quien tiene 1 año o más se multiplica por (1 − `parte_respiratoria`), **0,15**. Medido: en condiciones normales el mal de pecho da el 11–13 % (menores de 5 y adultos) y el 25 % (50–64) de la mortalidad de fondo; la media del castro casi no cambia (S8), pero **el reparto depende de lo que haga el jugador**: abrigo, comida, descanso y cuidados.
+- **Sale de la mortalidad de fondo, no se suma (P403; corregido tras Iria):** en un castro con salud, la mortalidad de fondo de cada tramo de edad, **primer año incluido**, se multiplica por (1 − `parte_respiratoria` del tramo), igual a lo que el mal de pecho da en ese tramo en condiciones normales:
+
+| Tramo (`mortalidad_…` de `demografia.json`) | Mortalidad de fondo | Mal de pecho, medido | `parte_respiratoria` |
+|---|---|---|---|
+| Primer año (0,30) | 0,30 | 0,016 al año | **0,05** |
+| 1–4 años | 0,06 | 0,005 | **0,08** |
+| 5–49 años | 0,018 | 0,002 | **0,11** |
+| 50–64 años | 0,05 | 0,010–0,012 | **0,21** |
+| 65 años o más | 0,135 | 0,032 (estimado) | **0,24** |
+
+  - Así la mortalidad de cada tramo, y en especial la infantil de 0,30, queda **igual que sin salud en condiciones normales** (S8 por tramos), y **el reparto depende de lo que haga el jugador**: abrigo, comida, descanso y cuidados.
+  - **Cómo se midió 65 o más:** la fundación no tiene viejos (salen familias con cabezas de menos de 40), así que se aplica a cada catarro de un adulto de 16–49 lo que le pasaría a alguien de 65 o más con la misma exposición, el mismo hambre y el mismo frío (calentura × 1,3, complicación × 4, letalidad 0,45). Es una **cota alta**: los viejos salen menos al raso que los adultos. 50–64: 25 % medido con pocos casos (36 personas-año) y 21 % con el mismo método; se toma 0,21. Antía lo confirma con S8 en partidas de 30 años o con un castro de partida con viejos (`setup_castro` con la comida, la agenda y las necesidades encendidas).
+  - Iria: que una cuarta parte de las muertes de los viejos sea respiratoria es [RECONSTRUCCIÓN] por analogía preindustrial (→ Iria 3).
 
 ### 28.3 Cuidar (P402)
 
@@ -716,7 +728,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | Mojada más de 3 h | −3 | «empapada y de mal humor» |
 | Noche fría (≥ 4) / mucho frío (≥ 8) | −1 / −2 | (la de §8) |
 | Helada al amanecer | −1 | — |
-| Calor, trabajando al raso por la tarde | −1 | «muerta de calor» |
+| Calor, trabajando al raso por la tarde | −1 | «agotada del calor» |
 | Primer día sin lluvia tras una racha de 5 o más | +3 | «contenta: por fin sale el sol» |
 | Día seco y templado de primavera o verano, sin trabajo duro | +1 | — |
 | Con calentura / mal de pecho | −2 / −4 | (las de §30) |
@@ -728,7 +740,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 
 | Estado | Palabras (en masculino: mojado, empapado…) |
 |---|---|
-| **Mojarse** | seca · mojada · **empapada desde hace N horas** (desde el aguante) · se acostó mojada |
+| **Mojarse** | seca · mojada · **empapada desde hace N horas** (desde el aguante; las horas, **solo en la interfaz y en el parte**, nunca en boca de un personaje: la gente dice «lleva toda la mañana calada») · se acostó mojada |
 | **Catarro** | tose · **con calentura: hoy no sale** · ya se le pasa |
 | **Mal de pecho** | **mal de pecho: grave** · empeora · mejora · convaleciente |
 | **Clima** | la línea del tiempo de la franja: «Llueve fuerte», «orballo», «helada al amanecer», «aprieta el calor» |
@@ -742,7 +754,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 
 ## 31. La persona que llevas (parte B; P406)
 
-- **En la vista de la franja** (§13), línea nueva del tiempo y del estado: «Llueve fuerte. Estás empapada desde hace 4 horas: si sigues así, puedes caer enferma.»
+- **En la vista de la franja** (§13), línea nueva del tiempo y del estado: «Llueve fuerte. Estás empapada desde hace 4 horas: si sigues así, puedes caer enferma.» Es la voz de la interfaz; las horas nunca salen en boca de un personaje (§30).
 - **Secarse:** si va mojada, la agenda la manda a secarse antes de la franja (§25.2), como a cualquiera, salvo que diga `aguantar`. Si está en una tarea que «sigue» (el ganado, la siega), `secarse` la deja a medias: cuenta como **franja desatendida** (P389).
 - **Orden 604 Mojado** (al final de `order_kind`): p0 franja, p1 0 = secarse primero, 1 = aguantar. La reclama `NeedsSystem`.
 - **Enferma:** «Tienes calentura: deberías quedarte en casa.» Puede salir igual (aviso): ese día rinde la mitad, la calentura dura un día más y la complicación × 1,5.
@@ -753,7 +765,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 
 ## 32. Métricas (`galsim_needs_criteria`, bloque S)
 
-**Medido fuera del núcleo** con un programa de prueba sobre la fundación real de `claude/necesidades` (agenda, comida, construcción y necesidades de Antía), con el modelo de §23–§29 en coma flotante: 100 semillas × 3 años, regla de lluvia de la agenda simulada (aplazado = pasa a casa; relevo siempre posible). La fundación no tiene viejos (las cabezas que salen son menores de 40), así que lo de 65 años o más está **sin medir**.
+**Medido fuera del núcleo** con un programa de prueba sobre la fundación real de `claude/necesidades` (agenda, comida, construcción y necesidades de Antía), con el modelo de §23–§29 en coma flotante: 100 semillas × 3 años, regla de lluvia de la agenda simulada (aplazado = pasa a casa; relevo siempre posible). La fundación no tiene viejos (las cabezas que salen son menores de 40): lo de 65 años o más es una **estimación** con la exposición de los adultos (§28.2).
 
 | N.º | Qué | Objetivo | Medido |
 |---|---|---|---|
@@ -763,8 +775,8 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | **S4** | Causas | Mojada 15–40 %; contagio 15–40 % | 27 % y 28 % (estación, 45 %) |
 | **S5** | **Querer secarse sirve** | Con la regla de la agenda, episodios de más de 3 h −50 % o más y catarros −30 % o más | 13,9 frente a 48,4 (−71 %); 1,74 frente a 3,35 (−48 %) |
 | **S6** | **Abrigada y comida enferma claramente menos** | Todos en cabaña frente a todos en abrigo con hambre (≥ 21 días): catarros ≤ ½ y muertes ≤ ⅓ | 1,65 frente a 5,34 (31 %); 9,2 frente a 80,8 por 100 partidas-año (11 %). Solo abrigo, sin hambre: 4,33 y 29,3 |
-| **S7** | **Hecho demográfico, no masacre** | Muertes por mal de pecho en condiciones normales: 5–15 por 100 partidas-año; 10–20 % de la mortalidad de fondo de 1 año o más | 9,1; 11–13 % (25 % en 50–64, con pocos casos) |
-| **S8** | La demografía no cambia sin querer | Con P403, H1.4 pasa y las muertes del castro en condiciones normales quedan a ±5 % de sin salud | Sin medir (Antía) |
+| **S7** | **Hecho demográfico, no masacre** | Muertes por mal de pecho en condiciones normales: 5–15 por 100 partidas-año en la fundación; por tramo, ≤ 30 % de su mortalidad de fondo | 9,1; primer año 5 %, 1–4 8 %, 5–49 11 %, 50–64 21–25 %, 65 o más 24 % (estimado, cota alta) |
+| **S8** | La demografía no cambia sin querer, **por tramos** | Con P403, H1.4 pasa y, en condiciones normales, la mortalidad de **cada tramo** (primer año, 1–4, 5–49, 50–64, 65 o más) queda a ±5 % (relativo) de sin salud; la infantil, en 0,30 ± 0,015. Con viejos: partidas de 30 años o un castro de partida con viejos | Sin medir en el núcleo (Antía); por construcción, las partes de P403 son lo medido |
 | **S9** | Sin masacres | 100 partidas × 20 años: ningún castro con más de 3 muertes en un año por esta vía en más del 1 % de las partidas | Sin medir |
 | **S10** | Se entiende la causa | Todo catarro y todo mal de pecho sale en el parte con su causa | — |
 | **S11** | Quién se moja | Episodios > 3 h: 5–20 por persona y año, ≥ 50 % del ganado y la siega | 13,9; 63 % |
@@ -786,7 +798,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | P400 | Contagio solo dentro de la casa (0,03 por día y enfermo, × 1,5 apretados); entre casas, con la salud completa | Sin contagio (Iria lo aceptaba como simplificación); también entre casas | S4 |
 | P401 | Mal de pecho como complicación de la calentura (0,015 × edad × hambre × agotamiento × frío o mojada × sin cuidado); 14–21 días; letalidad 0,3 / 0,15 / 0,3 / 0,45 por edad, repartida por días | Sin muertes en la v0 | Muertes |
 | P402 | Cuidar: la agenda deja a alguien de la casa en `cuidar`; sin cuidado, × 1,5 y × 1,3; `curar`, −5 % al máximo | Sin efecto del cuidado | Dilema de cuidar |
-| P403 | Las muertes por mal de pecho salen de la mortalidad de fondo (−15 % en 1 año o más, en castros con salud) | Sumarlas | Demografía (S7, S8) |
+| P403 | Las muertes por mal de pecho salen de la mortalidad de fondo por tramos, primer año incluido (0,05 · 0,08 · 0,11 · 0,21 · 0,24) | Sumarlas | Demografía (S7, S8) |
 | P404 | Gancho de ánimo por clima, −10 a +5 por persona y día (tabla de §29), guardado y sin efecto aún | Esperar a las emociones | Palabras |
 | P405 | Palabras con causa (§30); en el organizador y el parte, solo lo notable; entrada del códice | Cifras | Texto |
 | P406 | Persona llevada: orden 604 (secarse o aguantar), tema 5 «cuídame» de 603, salir con calentura con aviso y coste | Sin órdenes nuevas | Parte B |
@@ -815,5 +827,5 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 - **Ruido:** 14 episodios de más de 3 h por persona y año, si se cuentan todos, llenan el parte. Solo se cuentan los que acaban en catarro y los de la persona llevada.
 - **Obra más lenta:** un 19 % menos de minutos de obra con lluvia puede dejar cabañas sin acabar antes del invierno (K). Es un efecto buscado, pero se mide antes de integrarlo.
 - **Doble castigo del hambre:** el hambre ya mata (P106) y aquí multiplica. El contrafactual extremo (todos en abrigo con hambre tres años) da 81 muertes por 100 partidas-año, unas 0,8 al año en un castro de unas 28 personas; es una catástrofe creíble, pero hay que mirarla con S9.
-- **Viejos sin medir:** la fundación no tiene. Con 20 años de partida aparecen; S7 y S9 se miden ahí.
+- **Viejos estimados, no medidos:** la fundación no tiene; la cifra de 65 o más es una cota alta con la exposición de los adultos. S7, S8 y S9 se miden en partidas de 30 años o en un castro con viejos.
 - **Cifras inventadas:** casi todo es equilibrio, marcado así en `data/`. Lo único que no es equilibrio es el aguante de 3 horas, dato del director.
