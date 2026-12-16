@@ -6,6 +6,7 @@ _Lo primero que lee cada sesión. Breve y al día._
 **Principio del director (0024 §3):** paso a paso y sin prisa por la demo; ante la duda, lo mejor hecho y más preciso.
 **Última actualización:** 2026-12-17 (00:10, hora de Madrid)
 **Prioridades del director ([0040](decisiones/0040-mundo-libre-tutorial-prioridades-y-sonido-real.md)):** gráficos, decoración, ambientación, mecánicas y fluidez. La campaña se aparca (contrato listo); al acabar una campaña se sigue en mundo libre; el tutorial se elige; todo el sonido, grabado de verdad y según la distancia de la cámara. El menú dentro del juego, pendiente de las notas del director.
+**Encargo de la noche del 16 al 17-12 (director, 0:15):** «a tope equipo»: todos los departamentos que hagan falta a la vez, centrados en lo pedido en 0052 y 0054; **informe del progreso a las 9:30 del 17-12** (recordatorio programado a las 9:05) con las preguntas de la mañana lo más completas posibles (la ronda de guerra de Roi, desde la 23).
 **Oficina del estudio:** https://claude.ai/artifact/GL58YPvQMNtQoYb8RMhz71 (página privada del director; cada sesión se republica en este mismo enlace, ver `estudio.md` § La oficina)
 **Continuación automática:** la tarea programada «Estudio: continuar Lethes» escribe a la sesión de Breogán (`claude/vigilant-euler-9wrezh`) cada 2 h, a las 00:05, 02:05… hora de Madrid, y retoma el trabajo cuando se renueva el uso ([0021](decisiones/0021-linea-directa-creditos-y-continuacion.md)).
 
