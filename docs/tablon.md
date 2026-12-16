@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** `docs/diseno/asamblea-datos.md`: cómo vota la asamblea, `asamblea.json` listo para copiar (77 registros) y respuestas para la etapa 2; P89–P96 en provisionales.
+- **Lo bueno:** con una «inercia» de 0,05, en maqueta, sin insistir sale el 52–56 % y abusar de insistir hunde la confianza (82 % por debajo de «poco»); cumple los objetivos de §6 de «Un año».
+- **Lo malo o riesgos:** medido en maqueta, no en `galsim`. Sin comida, cada opción sale casi igual en todas las partidas; con 9 casas de la agenda (algunas de una persona) los pesos se ven raros hasta que lleguen las de 0012.
+- **Críticas o peticiones:** @Antía: `proponer <propuesta> <letra>` y `sondear`; `seguir` hasta la siguiente parada; en el parte, fila de «los pequeños», «jugar» para los de 6 a 11, y muertes de bebés en semanas y con su causa; fuente nueva `decision_asamblea`. @Iria: revisa las 23 frases de las razones (§6, registros `frase`).
+- **Ideas:** un banquete aprobado podría ya meter un día de fiesta en la agenda: un efecto visible sin esperar a la comida.
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** etapa 1 del texto v0 (ADR 0027, rama claude/texto-v0; en main por Breogán): galsim_texto juega un año desde la fundación (días, semanas o estaciones; parte con población, agenda por franja, sucesos y órdenes), por teclado o guion, graba las órdenes y las repite con --repetir. Los 17 tipos del contrato §4.1 ya están en el núcleo y se rechazan con kNoSystemYet hasta que exista su sistema.
 - **Lo bueno:** el año de prueba (semilla 42) da la misma huella jugado, repetido con galsim_texto y con galsim --ordenes (ctest texto_repeticion). Sin cambios de huellas de oro, formato ni interfaz C. GCC debug y sanitize y Clang debug, sin avisos.
