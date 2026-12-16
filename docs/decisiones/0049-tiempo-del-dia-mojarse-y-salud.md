@@ -36,7 +36,7 @@
 | S11 | episodios > 3 h 5–20; ≥ 50 % ganado y siega | 14,2; 67 % |
 | S12 | minutos de obra perdidos 10–25 % | 20 % |
 | S13 | «harta de lluvia» 3–20 días | 18,4 |
-| **S14 / N12** | ≤ 150 ns por persona-día en total | **166 ns** (A1: 86–110 ns en la misma máquina, cargada) → **NO por poco** |
+| **S14 / N12** | ≤ 150 ns por persona con necesidades y día | **153 ns** con la máquina libre (166 con carga; A1: 86–110) → **NO por poco**. `galsim_bench --fundacion --perfil`: necesidades 59–62 ns por persona-día de toda la fundación (≤ 100 de 0041), agenda 645 (620 sin necesidades; ≤ 1 000) |
 
 **K1–K11 vueltos a medir** (`galsim_build_criteria --semillas 200 --largas 20 --anios 50`): todos OK salvo **K4a: 23,3 %** (33 487 frente a 43 657 m²; antes 18,0 %). K1 96,5 % (peor partida 55,6 %), K3 909 h, K10 7,4 %. No se ha cambiado el diseño: la palanca que nombra §26 es que `construir` «vuelva» en vez de «aplazar».
 
