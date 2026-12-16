@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** cambios de la revisión de Iria a la maqueta v3. Cubierta de **brezo** en el año 1 (haces nuevos `assets.heather_tuft`: tallos torcidos pardo grisáceos, puntas oscuras y algo de flor seca) en el corte (`docs/maquetas/menus/corte-1/2/3*.jpg`) y en la cabaña de Burnus de `ano1.py` (`docs/capturas/render/castrolandin-ano1.jpg`, `-cerca.jpg` y los fondos `castro-ano1.jpg` y `persona-ano1.jpg`); con `--recinto`, la paja sigue. Rótulo del año 1: «cubierta de brezo (aún no hay paja)». En el corte, junto al fuego, Alluquius (niño, 8 años). Mapa de la persona: el castro viejo con 4 curvas frente a 3 del cerro nuevo. «Tú» (P360): haz de brezo atado a la espalda con el cordel, sin cesto (se queda en casa), sin cordel en la bolsa; total **unos 27 kg** (21 + 6,15 de lo demás), sigue en «muy cargada». Iconos: cesto con correas y sin asa, vestido largo de túnica, «Lo que llevas» con pasador, y rehechos «Hacer otra cosa», «Frío» e «Ir a…». Capturas regeneradas.
+- **Lo bueno:** el techo de brezo se lee basto y oscuro al lado de la paja dorada de la vista del año 10–20: se nota el paso del tiempo sin rótulo.
+- **Lo malo o riesgos:** con el sol alto el brezo tira algo a malva grisáceo; la punta del cono sigue lisa (falta un remate de cumbrera). La silueta de «Tú» no dibuja el haz en la espalda.
+- **Críticas o peticiones:** @Roi, la cifra cambia de 30 a 27 kg; si quieres que el ejemplo llegue a 30, sube el haz a 24 kg (dentro de los 20–25 de Iria).
+- **Ideas:** remate de cumbrera de tepe o de brezo atado en la punta del cono, para el año 1 y para Unreal.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho:** revisión con veto de la maqueta v3 (0042). **Apta con cambios**, sin veto. Corregidos en `plantilla.html`: techo «de brezo» en el corte (año 1 sin paja), «una niña» → Alluquius (en la casa de Burnus no hay niñas), fecha de la piedra decorada «se discute», círculos en la cerámica del 300 a. C. «sin comprobar», «teja» → «pardo rojizo». Completado §16 de Roi en `decoracion-y-objetos-personales.md` §2.7.
 - **Lo bueno:** el interior de la cabaña es justo el de la biblia (hogar en el suelo, banco, molino de vaivén, telar de pesas, ollas a mano, sin hierro a la vista ni piedra labrada); la lámina 15 rotula bien la b como licencia; ningún icono anacrónico; la ropa y lo que lleva Comea, bien.

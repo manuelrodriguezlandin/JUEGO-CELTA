@@ -2,7 +2,7 @@
 the menus mock-up v3 (decision 0042 §8, docs/diseno/menus.md §20.4): the same hut and camera in
 the three states of the Z key.
 
-  1 entera   as it stands: thatched cone on the wall plate, door, firewood outside;
+  1 entera   as it stands: heather-thatched cone on the wall plate, door, firewood outside;
   2 techo    the roof (thatch, rafters) removed: wall at full height with its wall plate;
   3 paredes  the wall cut at knee height, its section showing posts and wattle stakes in the daub.
 
@@ -320,8 +320,9 @@ def scene(args):
             "daub": mat_daub(), "section": build.mat_simple("section", (0.30, 0.17, 0.10), 0.95),
             "wood": mat_wood("wood_new", (0.30, 0.21, 0.12)), "wood_end": mat_wood("wood_end", (0.46, 0.33, 0.19)),
             "wood_old": mat_wood("wood_old", (0.16, 0.11, 0.07)),
-            "thatch": build.mat_simple("thatch_base", (0.22, 0.17, 0.08), 0.9),
-            "straw": mat_tinted("straw_new", (1.35, 1.12, 0.62)),
+            # Year 1: heather roof, no straw stored yet (Iria, trabajo-tiempos-y-rendimientos.md §7.1 bis).
+            "thatch": build.mat_simple("heather_base", (0.075, 0.062, 0.050), 0.95),
+            "straw": build.mat_vertex_color("heather", 0.92),
             "litter": build.mat_vertex_color("litter", 0.95),
             "hide": build.mat_vertex_color("hide", 0.85), "wool": build.mat_vertex_color("wool", 0.95),
             "yarn": build.mat_simple("yarn", (0.42, 0.36, 0.26), 0.95),
@@ -483,7 +484,7 @@ def scene(args):
 
     obs = {g.name: g.build(mats) for g in (always, roof, full, knee, plate, sect)}
     roof_ob = build.roof_cone("roof", 0, 0, R, R, 0, H + 0.02, PEAK, mats["thatch"])
-    thatch_coll = build.variant_collection("thatch", [lambda s=s: assets.thatch_tuft(s) for s in range(700, 706)],
+    thatch_coll = build.variant_collection("thatch", [lambda s=s: assets.heather_tuft(s) for s in range(700, 706)],
                                            [mats["straw"]])
     tufts = build.point_cloud("thatch_tufts", *build.thatch_cone(0, 0, R, R, 0, H + 0.02, PEAK, 911), thatch_coll)
     obs["roof"] += [roof_ob, tufts]
@@ -518,13 +519,13 @@ def scene(args):
         hs.append([s_, s_, s_])
     build.point_cloud("heath", hp, hr_, hs, RNG.integers(0, 3, len(hp)), shrub_coll)
 
-    # People: the weaver at the loom and a girl by the fire (year-1 wardrobe, no metal).
+    # People: the weaver at the loom and the boy Alluquius (8) by the fire (year-1 wardrobe, no metal).
     import creatures
     from paleta import col
     from tipos import _types
     Ty = _types()
     people = []
-    for ti, seed, spot, face in ((2, 311, weaver, None), (0, 312, P(0.95, DOOR + 205), HEARTH)):
+    for ti, seed, spot, face in ((2, 311, weaver, None), (1, 312, P(0.95, DOOR + 205), HEARTH)):
         o = dict(Ty[ti]["trabajo"])
         o.pop("pose", None)
         o["props"] = []
@@ -532,7 +533,8 @@ def scene(args):
         o.setdefault("band", tuple(np.asarray(o["tunic"]) * 0.85))
         if o.get("brooch"):
             o["brooch_col"] = col("hueso")
-        v, f, mi, cc = creatures.person(seed, Ty[ti]["sex"], Ty[ti]["age"], "stand", outfit=o)
+        age = 8 if ti == 1 else Ty[ti]["age"]   # Alluquius is 8 (the type sheet's boy is 10)
+        v, f, mi, cc = creatures.person(seed, Ty[ti]["sex"], age, "stand", outfit=o)
         pob = build.new_mesh_object(f"person_{ti}", v, f, mats=people_mats, mat_idx=mi, colors=cc)
         pob.location = (float(spot[0]), float(spot[1]), 0.0)
         tgt = (spot[:2] * 1.6) if face is None else np.array(face)
