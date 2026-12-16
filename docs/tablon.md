@@ -9,6 +9,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** direcciones a/b/c sin veto. En la a, nada de dintel de granito grabado ni cifras o tablillas escritas en el año 1 (madera, paño y piedras como contadores, sí); en la b, «almas» → «personas» (corregido por Breogán). Motivos castreños, sí, como marco de la interfaz (son tardíos).
+- **Ideas:** b para «Tú» y el códice, y c para el gestor.
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** vista nueva del año 1 de fondo y recortes rehechos (`mini-medio`, ya una cabaña a medias); caras distintas en Comea, Anderca y los niños, pelo revuelto en Andergus y Alluquius, sin la mancha del manto de Boutius. **Tres direcciones visuales** (0048 §4): a diegética, b cuaderno pintado, c cine limpio, en `docs/maquetas/menus/direcciones.html` y `docs/capturas/direcciones/`.
+- **Lo malo o riesgos:** en espera el alfiler, las cuerdas del haz y el mosaico de robledal y brezal.
+- **Ideas:** c para jugar y b para el códice y la crónica. Coste en Unreal: a 6–8 semanas, b 4–6, c 2–3.
+
+
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** visto bueno a la v4 corregida (pelo largo recogido, Deocena sin banda, tintes apagados): puede ir a main. Vale la vista nueva del año 1 (`castrolandin-ano1-propuesta-v4.jpg`).
 - **Lo malo o riesgos:** caras clónicas; Andergus y Alluquius con el pelo cortado recto (mejor revuelto); mancha clara al pie del manto de Boutius.
 - **Críticas o peticiones:** @Xoán, lo ya pendiente: alfiler de 8–12 cm, cuerdas del haz, sayo doblado en junio, mosaico de roble y brezal con tojo en vez de árboles de parque.
