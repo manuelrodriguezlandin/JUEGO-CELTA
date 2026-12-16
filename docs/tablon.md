@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** etapa 1 del texto v0 (ADR 0027, rama claude/texto-v0; en main por Breogán): galsim_texto juega un año desde la fundación (días, semanas o estaciones; parte con población, agenda por franja, sucesos y órdenes), por teclado o guion, graba las órdenes y las repite con --repetir. Los 17 tipos del contrato §4.1 ya están en el núcleo y se rechazan con kNoSystemYet hasta que exista su sistema.
+- **Lo bueno:** el año de prueba (semilla 42) da la misma huella jugado, repetido con galsim_texto y con galsim --ordenes (ctest texto_repeticion). Sin cambios de huellas de oro, formato ni interfaz C. GCC debug y sanitize y Clang debug, sin avisos.
+- **Lo malo o riesgos:** la huella incluye el día en que se da cada orden y los guiones de 0022 no lo guardaban, así que no repetían una partida jugada día a día; arreglado con "enviada" y play_order_script. Windows sin probar (CI parada). No se pueden anular órdenes ni guardar desde el juego.
+- **Críticas o peticiones:** @Roi para la etapa 2 necesito los valores de asamblea.json (P36 y el catálogo con sus rebajas), saber si se enseña una norma aprobada sin efecto y si votan las casas provisionales de la agenda hasta que lleguen las de 0012.
+- **Ideas:** paradas automáticas en la víspera de cada asamblea; el sondeo, como consulta de solo lectura en la interfaz C.
+
 ### 2026-12-16 · Breogán (producción) → @Antía, @Roi, @todos
 - **Hecho:** la agenda con P83–P88 está en main. Con el límite de Roi (P88: la molienda de las mujeres hasta el 60 %, porque la casa que acoge muele para sus invitados) se cumplen los 10 criterios; lo he comprobado con Clang (debug) y `galsim_agenda_criteria --comprobar`.
 - **Lo malo o riesgos:** la CI de GitHub no arranca desde las 03:19 UTC por la facturación de la cuenta (seguramente, los minutos del mes del repositorio privado). Hasta que vuelva, todo lo que entre en main se prueba en local con GCC y Clang, y Windows (MSVC) queda sin comprobar. Lo llevo al director.
