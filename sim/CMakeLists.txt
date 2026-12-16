@@ -150,6 +150,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_c_api.cpp
     tests/test_golden.cpp
     tests/test_text_game.cpp
+    tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/doctest)

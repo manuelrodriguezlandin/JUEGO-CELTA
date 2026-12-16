@@ -215,13 +215,50 @@ int main(int argc, char** argv) {
             else run(commands[2]);
         }
         const double play_s = seconds_since(p0);
+        // The person mode (V10 of the needs contract, ADR 0050): a view of a slot
+        // is the copy of the day loaded and lived again, <= 2 ms.
+        std::vector<double> views;
+        {
+            galsim::SettlementId landin = galsim::kNoSettlement;
+            for (const galsim::Settlement& s : game->world().settlements().all()) {
+                if (s.name == "Castrolandín") landin = s.id;
+            }
+            galsim::PersonId led = galsim::kNobody;
+            for (const galsim::PersonId id : game->world().people().living()) {
+                const galsim::Person& p = game->world().people().all()[id - 1];
+                if (led == galsim::kNobody && p.home == landin &&
+                    galsim::People::age_years(p, game->world().days_elapsed()) >= 16) {
+                    led = id;
+                }
+            }
+            if (led != galsim::kNobody) {
+                game->execute("llevar " + std::to_string(led), sink);
+                for (int d = 0; d < 30 && game->led() != galsim::kNobody; ++d) {
+                    for (const char* c : {"seguir", "hacer descansar", "seguir", "hacer descansar", "seguir", "dormir"}) {
+                        sink.str(std::string());
+                        game->execute(c, sink);
+                        if (std::string_view(c) == "hacer descansar") views.push_back(game->last_view_seconds() * 1e3);
+                    }
+                }
+                game->execute("soltar", sink);
+            }
+        }
         std::printf("Partida de texto: semilla %lld, %lld → %lld personas, %lld días jugados\n", seed, mother, group,
                     static_cast<long long>(game->day()));
+        if (!views.empty()) {
+            std::sort(views.begin(), views.end());
+            std::printf("Modo persona: vista de una franja (copia del día) mediana %.2f ms, peor %.2f ms en %zu vistas (tope 2 ms)\n",
+                        views[views.size() / 2], views.back(), views.size());
+        }
         std::printf("Fundación (historia incluida): %.3f s\n", setup_s);
         for (const CommandTimes& c : commands) print_command(c);
         std::printf("Tiempo real jugando: %.3f s (tope %.2f s)\n", play_s, budget_s);
         if (play_s > budget_s) {
             std::fprintf(stderr, "FALLO: %.2f s supera el tope de %.2f s\n", play_s, budget_s);
+            return 1;
+        }
+        if (!views.empty() && views[views.size() / 2] > 2.0) {
+            std::fprintf(stderr, "FALLO: la vista de una franja tarda %.2f ms (tope 2 ms)\n", views[views.size() / 2]);
             return 1;
         }
         std::printf("OK\n");

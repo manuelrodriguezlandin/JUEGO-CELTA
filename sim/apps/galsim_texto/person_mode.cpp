@@ -363,6 +363,17 @@ void TextGame::show_night(std::ostream& out) {
         out << "  " << line << "\n";
         ++told;
     }
+    // «Se escaquea» (P389): with 3 or more slots left in 7 days, the family says so.
+    std::int32_t neglected = 0;
+    for (std::size_t i = events.size(); i > 0; --i) {
+        const Event& e = events[i - 1];
+        if (e.day + 7 <= copy.days_elapsed()) break;
+        neglected += e.kind == event_kind::kSlotNeglected && e.subject == led_ ? 1 : 0;
+    }
+    if (neglected >= 3) {
+        out << "Los tuyos no te dicen nada, pero hoy otros han hecho lo que te tocaba a ti (" << neglected
+            << " veces en una semana).\n";
+    }
     if (assembly_ != nullptr && assembly_->next_assembly_day(copy, copy.days_elapsed()) == copy.days_elapsed() + 1) {
         out << "Mañana hay asamblea: si quieres proponer algo, «soltar».\n";
     }

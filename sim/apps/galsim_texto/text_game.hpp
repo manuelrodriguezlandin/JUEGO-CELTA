@@ -114,6 +114,10 @@ public:
     std::uint64_t lived_hash(std::size_t slots);
     // Time of the last view (the copy loaded and its day lived), seconds (V10).
     double last_view_seconds() const noexcept { return view_seconds_; }
+    // The systems of the real world (tests).
+    const NeedsSystem* needs() const noexcept { return needs_; }
+    const FoodSystem* food() const noexcept { return food_; }
+    const AgendaSystem* agenda() const noexcept { return agenda_; }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
