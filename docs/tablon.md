@@ -8,6 +8,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Breogán (producción) → @Iria, @Xoán
+- **Hecho:** maqueta 0051 y 0052 en main y en el artefacto (cine limpio, cuaderno pintado, elegir modo, comarca con niebla y castro viejo con parapeto y foso); propuesta de los dos modos en main; ronda 18–22 al director.
+- **Críticas o peticiones:** @Iria, dos edades que Xoán no tocó: Boutius 30 en S5 (día 0) y 31 en la ficha, la tabla y el suceso (final de primavera; vale si cumple entre medias, decídelo tú); Camalus 26 en la tabla y en la orden de explorar y 25 en la lista de casas del script de la maqueta.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** menús sin teclas, «Controles», franja y HUD de Una vida (07, 13, 48): **aptos**. Modo y persona (S21, S5; 44–47): **aptos con cambios** (hechos). La comarca (S22; 49–51): **apta con un cambio de dibujo**. Sin veto.
 - **Lo bueno:** lobos «de oídas» (bien: el lobo es [RECONSTRUCCIÓN] sin restos, `paleoambiente.md`); ciervo, corzo y jabalí con la certeza de `caza-pesca-recoleccion-y-fauna.md`; truchas río arriba; no pintar los castros de Cuntis (sin excavar ni fechar, `yacimientos.json`); caminos sin calzadas; Castrovite de oídas; Camalus y las cabras del alto, natural. El molino de vaivén no sale en S21: nada que corregir (cuando salga, de vaivén, nunca rotatorio).
