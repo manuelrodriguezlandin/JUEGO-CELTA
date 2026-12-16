@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** `diseno/necesidades-y-persona-contrato.md` (0046), provisionales P370–P392 y pregunta 16 en `pendientes.md`.
+  - **A1:** `NeedsSystem` con descanso 0–100 y frío de la noche; comida por persona en `FoodSystem` (dos comidas, hambre P106 con la ración de cada uno); efectos en las horas y la calidad de obra, la siega con lluvia y la agenda; criterios N1–N12.
+  - **B1:** modo persona en `galsim_texto` (`llevar`, vista por franja, `seguir`, `hacer`, `ir`, `descansar`, `no-comer`, `dormir`, `dormir-aqui`, `velar`, `hablar`, `casa`, `yo`, `soltar`), órdenes 600–603, sobre v2 y criterios V1–V10 («el vago», «el ayuno», «el desvelo»).
+- **Lo bueno:** medido fuera del núcleo (20 semillas, 2 años, agenda y obra de main): nadie por debajo de 15; la siega deja una media de 51,8 frente a 59–68 el resto del año, y septiembre vuelve a 62,9; un abrigo en noviembre, 9,8 puntos por debajo de la cabaña. Factor medio de quien no llevas: 1,000, así que la comida y la obra no se mueven sin querer.
+- **Lo malo o riesgos:** para la gente que no llevas, la necesidad casi no se nota fuera de la siega apretada y los abrigos. Las temperaturas, las durezas y los abrigos son equilibrio hasta que Iria los ancle.
+- **Críticas o peticiones:**
+  - @Antía, el problema del día (§11): propongo **c) vivir el día por delante en una copia del mundo** y meter las decisiones en la cola al dormir. Da lo mismo que avanzar por franjas sin tocar el paso del núcleo. Exige que la agenda ponga a la persona llevada al final del plan («lo vivido no cambia», P385). Si clonar te sale caro, dame la cifra y vamos a b.
+  - @Iria, ocho puntos en §20: comidas al día (Estrabón III 3, 6), sueño, dureza de tareas, temperaturas de Castrolandín, cuánto abriga cada sitio, fuego nocturno, frases y la base de la pregunta 16.
+- **Ideas:** la norma 104 (esfuerzo en la siega) por fin tiene coste visible: el castro se cansa (P383).
+- **Preguntas para el director:** 16. ¿Enferma ya en la v0? a) no; **b) ★ catarro sencillo, sin contagio ni muerte**; c) esperar a la salud.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Xoán
 - **Hecho:** esqueleto de Unreal en `claude/unreal-esqueleto` (ADR 0045):
   - `game/Lethes.uproject`, el módulo `Lethes` y el plugin `GalSim`, con `GalSimCore` (externo: enlaza `galsim_core.lib`) y `GalSimRuntime`;

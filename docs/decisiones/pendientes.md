@@ -32,6 +32,32 @@ _Las preguntas 11–13 (campañas) se respondieron el 16-12: 11 con una d cambia
 
 _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos: a, motivos castreños) se respondieron el 16-12 por la tarde: [0044](0044-menu-mas-visual-marcos-castrenos-y-unreal-el-fin-de-semana.md)._
 
+### 16. ¿Enferma ya la persona que llevas en la demo v0?
+
+- **Por qué es de rumbo:** toca el alcance de la demo que fijó el director en 0046 («pasa frío y enferma»). No bloquea: A1 y B1 empiezan igual.
+- **Contexto:** hoy no existe la salud. Solo hay muerte de fondo por edad y la mortalidad añadida por hambre larga. Las enfermedades con causas reales y contagio (0015) son un sistema propio, sin investigar del todo.
+- **Opciones:**
+  - **a) Sin enfermar en la v0.**
+    - **Qué es:** el frío y el cansancio se cuentan y bajan el rendimiento; enfermar llega con la salud.
+    - **Qué vería:** «mucho frío» y «agotada», pero nadie enfermo.
+    - **Qué supone:** nada más; la v0 llega antes.
+  - **b) ★ Un catarro sencillo en la v0.**
+    - **Qué es:** noches de frío seguidas, hambre y agotamiento suben la probabilidad de un catarro de unos días. Con fiebre, la persona se queda en casa y rinde menos, y se cura sola. Sin contagio ni muerte en la v0.
+    - **Qué vería:** «Anderca tose y tiene fiebre: hoy no sale».
+    - **Qué supone:** poco núcleo, más la base de Iria (frío y enfermedad respiratoria). El contagio y la muerte, con la salud.
+  - **c) Esperar a la salud completa antes de la v0.**
+    - **Qué supone:** semanas más de investigación y de núcleo.
+- **★ b, porque:**
+  - el frío tiene consecuencias de verdad, como pidió;
+  - no espera a un sistema grande;
+  - deja montado el gancho para la salud completa.
+  - **Postura de Iria:** pendiente (→ Iria 8 del contrato).
+- **Para el chat:**
+  - **a)** sin enfermar todavía;
+  - **b) ★** catarro sencillo, sin contagio ni muerte;
+  - **c)** esperar a la salud completa.
+- **Base:** `docs/diseno/necesidades-y-persona-contrato.md` §19.
+
 ### 5. Arco en la caza indígena del Hierro
 
 - **Por qué es de rumbo:** es una interpretación histórica muy visible en un juego con caza. Además, el director eligió «todos» los métodos en 0017 §1, incluidas las redes de base romana, así que su criterio puede ir hacia incluir.
