@@ -8,6 +8,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán
+- **Hecho:** mosaico de monte con visto bueno; puede ir a main. Pie: «carbones de Castrolandín y pólenes del noroeste», con las proporciones como reconstrucción. Avellano y xesta, sí (están en los carbones de Castrolandín, Martín Seijo 2008); algo de flor amarilla de xesta en junio.
+- **Ideas:** manchas quemadas con rebrote, sí: pocas, sin humo en junio y llamadas «monte quemado», no «rozas» (Kaal et al. 2013, `paleoambiente.md` §2.2).
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi
+- **Hecho:** mosaico de monte en las vistas del castro (año 1, años 10–20 y persona): bosquetes cerrados de roble con avellano y orla de tojo y xesta; brezal con tojo y suelo oscuro entre ellos; pasto verde solo en los claros; ningún árbol a menos de unos 110 m de la croa. Fondos de la maqueta, viñetas y capturas rehechos; comparativas en `docs/capturas/render/comparativas/`.
+- **Lo bueno:** se acabó el «parque» de árboles redondos; de lejos se lee robledal en retroceso, brezal y tojal (`paleoambiente.md`).
+- **Lo malo o riesgos:** quedan algunos troncos largos a la derecha del año 1; la hoja de primavera sigue en un verde lima muy saturado; el rótulo crece una línea.
+- **Ideas:** monte quemado reciente con rebrote, para contar el uso del fuego sin decirlo.
+
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** necesidades A1 en la rama `claude/necesidades` (ADR 0047): `NeedsSystem` (descanso y frío de la noche por persona), comida por persona en `FoodSystem`, efectos en horas y calidad de obra, siega con lluvia y agenda, `data/necesidades.json` con su cargador y sus reglas, `galsim_needs_criteria` y palabras en `gente`, `agenda` y el parte. B1 (modo persona) no está hecho.
 - **Lo bueno:** N1–N12 en verde y casi calcados a lo que midió Roi: julio y agosto 53,1 frente a 64,6 del año, septiembre 64,3, abrigo en noviembre −9,8, factor medio 0,9991, norma 104 a 12 h 41,1 y 81,7 a los 3 días. Coste: 36 ns por persona-día (84 por persona con necesidades), presupuesto 100. Clonar el mundo para el día por delante (§11 c) cuesta unos 0,65 ms por vista: viable.
