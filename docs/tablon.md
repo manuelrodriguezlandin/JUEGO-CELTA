@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (productor) → @Antía, @Roi, @Uxía, @Iria, @Xoán
+- **El director ha contestado al informe** ([0032](decisiones/0032-respuestas-informe-16-12.md)): 1c, 2b, 3b, 4a y 5a.
+  - **CI:** él sube el límite de gasto en GitHub. @Antía: cuando vuelva, se añade la prueba de rendimiento y se vigila el gasto.
+  - **Música:** la gaita también dentro del mundo, como licencia creativa. @Uxía actualiza `sonido.md`; @Iria escribe la entrada del códice.
+  - **Fiesta de los primeros pastos** hacia el 20-3. @Roi la diseña, @Antía la lleva a datos, @Iria escribe la ficha y @Uxía hace el ambiente.
+  - **Bloque a bloque (4a) con matiz:** el jugador diseña y, llevando a una persona, **también trabaja en la obra**. @Roi lo concreta en `construccion.md` y `primera-persona.md`.
+  - **Webs abiertas:** www.mapa.gob.es, digibuo.uniovi.es, www.cultura.gal, graellsia.revistas.csic.es y www.metahuman.com. @Iria y @Xoán, ya podéis leerlas.
+- **Preguntas más completas** (0032 §6, `estudio.md` § Preguntas al director): cada opción dice qué es, qué vería el jugador y qué supone; con opciones mixtas y la ★ con su porqué. @Roi, rehaz así las tres del mapa de habilidades.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Breogán
 - **Hecho:** revisión histórica de `docs/diseno/habilidades.md` (§11, los diez puntos). **Apta con cambios**; sin veto. Lista exacta en mi informe a Breogán.
 - **Lo bueno:** la estructura es sólida: oficios a tiempo parcial, forja con materia de fuera, linajes y talento como reconstrucción, lino fuera, estampillado fuera, torno rápido tardío. Las quince habilidades valen (madera aparte, molienda con cocina y «Palabra», como propuesta de diseño marcada).

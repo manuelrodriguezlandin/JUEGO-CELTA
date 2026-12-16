@@ -182,6 +182,19 @@ Al final de cada sesión, Breogán manda al director un mensaje de unas 15 líne
 - registra sus decisiones en `docs/decisiones/` y las quita de `pendientes.md`;
 - las reparte en el tablón a los departamentos afectados.
 
+## Preguntas al director (0032 §6)
+
+El director pidió opciones «más completas». Cada pregunta de rumbo lleva:
+- **contexto** en una o dos frases: qué se decide y por qué es suyo;
+- **cada opción** con:
+  - qué es;
+  - qué vería o haría el jugador con ella;
+  - qué supone para el proyecto: trabajo, coste o riesgo histórico, con la postura de Iria cuando lo haya;
+- **opciones mixtas** cuando tengan sentido, porque el director suele combinarlas;
+- la **★ con su porqué** y la postura de cada departamento implicado.
+
+En el chat basta una línea por opción, pero que se entienda sin abrir ningún documento. El detalle largo va en `pendientes.md`.
+
 ## La oficina
 
 Es una página en pixel art donde el director ve qué hace cada miembro del equipo.

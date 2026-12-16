@@ -142,3 +142,14 @@ Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a 
 4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
 5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
 6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.
+
+## 8. ⏳ Subir el límite de gasto de GitHub Actions (el director, 5 minutos; 0032 §1)
+
+Las comprobaciones automáticas (CI) no arrancan desde el 16-12 a las 4:19. GitHub dice: «recent account payments have failed or your spending limit needs to be increased». Los nombres de los menús pueden variar algo.
+1. En github.com, pulsa tu foto (arriba a la derecha) → **Settings** → **Billing and licensing**.
+2. **Payment information:** comprueba que la tarjeta es válida y no hay pagos fallidos.
+3. **Budgets and alerts** (o **Spending limits**): sube el presupuesto de **Actions**. Un tope mensual con aviso te protege de sorpresas.
+4. Avísanos en el chat. El estudio relanza la CI y comprueba que pasa en Linux y Windows.
+
+Gasto medido: unos 13 minutos de Linux por envío, porque Windows cuenta doble. Del 1 al 16 de diciembre hubo 321 ejecuciones, el doble de los 2000 minutos gratuitos al mes.
+
