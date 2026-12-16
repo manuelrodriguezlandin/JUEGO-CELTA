@@ -180,7 +180,7 @@ OrderScript script_from_json(const json::Value& root) {
         const std::string where = "order " + std::to_string(i) + ": ";
         const json::Value* day = item.find("dia");
         const json::Value* kind = item.find("tipo");
-        if (!item.is_object() || !only_keys(item, {"dia", "tipo", "sujeto", "parametros"}, script.error)) {
+        if (!item.is_object() || !only_keys(item, {"dia", "enviada", "tipo", "sujeto", "parametros"}, script.error)) {
             script.error = where + (script.error.empty() ? std::string("must be an object") : script.error);
             return script;
         }
@@ -196,9 +196,21 @@ OrderScript script_from_json(const json::Value& root) {
             script.error = where + "\"tipo\" must be a positive 32-bit integer";
             return script;
         }
-        OrderRequest request;
+        ScriptedOrder request;
         request.day = day_value;
         request.kind = static_cast<std::uint32_t>(kind_value);
+        if (const json::Value* sent = item.find("enviada")) {
+            const std::optional<std::int64_t> value = sent->as_int();
+            const std::int64_t previous = script.orders.empty() ? 0 : script.orders.back().sent;
+            if (!value || *value < previous || *value >= day_value) {
+                script.error = where + "\"enviada\" must be an integer before \"dia\" and not before the previous order's";
+                return script;
+            }
+            request.sent = *value;
+        } else if (!script.orders.empty() && script.orders.back().sent > 0) {
+            script.error = where + "\"enviada\" is missing (the previous order has one)";
+            return script;
+        }
         if (const json::Value* target = item.find("sujeto")) {
             const std::optional<std::int64_t> value = target->as_int();
             if (!value || *value < 0 || *value > std::numeric_limits<std::uint32_t>::max()) {
@@ -238,6 +250,41 @@ OrderScript parse_order_script(std::string_view text) {
         return script;
     }
     return script_from_json(*parsed.value);
+}
+
+std::string format_order_script(std::span<const ScriptedOrder> orders) {
+    std::string text = "{\"formato\": 1, \"ordenes\": [";
+    for (std::size_t i = 0; i < orders.size(); ++i) {
+        const ScriptedOrder& o = orders[i];
+        text += i == 0 ? "\n  " : ",\n  ";
+        text += "{\"dia\": " + std::to_string(o.day) + ", \"enviada\": " + std::to_string(o.sent) +
+                ", \"tipo\": " + std::to_string(o.kind) + ", \"sujeto\": " + std::to_string(o.target) +
+                ", \"parametros\": [";
+        for (std::size_t k = 0; k < kOrderParams; ++k) {
+            text += (k == 0 ? "" : ", ") + std::to_string(o.params[k]);
+        }
+        text += "]}";
+    }
+    text += orders.empty() ? "]}\n" : "\n]}\n";
+    return text;
+}
+
+bool play_order_script(World& world, const OrderScript& script, std::int64_t days, std::string& error) {
+    const std::int64_t start = world.days_elapsed();
+    for (std::size_t i = 0; i < script.orders.size(); ++i) {
+        const ScriptedOrder& order = script.orders[i];
+        if (order.sent > days) break;
+        if (start + order.sent > world.days_elapsed()) world.step_days(start + order.sent - world.days_elapsed());
+        OrderRequest request = order;
+        request.day = start + order.day;
+        if (order.sent < 0 || start + order.sent < world.days_elapsed() || world.submit_order(request) == kNoOrder) {
+            error = "order " + std::to_string(i) + " (dia " + std::to_string(order.day) + ", tipo " +
+                    std::to_string(order.kind) + ") refused";
+            return false;
+        }
+    }
+    if (start + days > world.days_elapsed()) world.step_days(start + days - world.days_elapsed());
+    return true;
 }
 
 OrderScript load_order_script(const std::string& path) {

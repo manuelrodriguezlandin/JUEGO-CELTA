@@ -86,3 +86,6 @@ informes/generados/
 
 # Copias aisladas de trabajo de los departamentos (temporales)
 .claude/worktrees/
+
+# Orders recorded by galsim_texto (ADR 0027)
+ordenes-partida.json

@@ -57,7 +57,19 @@ if(GALSIM_SANITIZE AND NOT MSVC)
   target_link_options(galsim_core INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Text prototype of "Un año en Castrolandín" (ADR 0027): the game logic is a
+# small library so that the tests drive it without a keyboard.
+if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
+  add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp)
+  target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
+  target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
+endif()
+
 if(GALSIM_BUILD_CLI)
+  add_executable(galsim_texto apps/galsim_texto/main.cpp)
+  target_link_libraries(galsim_texto PRIVATE galsim_text galsim_build_flags)
+  target_compile_definitions(galsim_texto PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
   add_executable(galsim_cli apps/galsim_cli/main.cpp)
   target_link_libraries(galsim_cli PRIVATE galsim::core galsim_build_flags)
   set_target_properties(galsim_cli PROPERTIES OUTPUT_NAME galsim)
@@ -98,10 +110,11 @@ if(GALSIM_BUILD_TESTS)
     tests/test_serialization.cpp
     tests/test_c_api.cpp
     tests/test_golden.cpp
+    tests/test_text_game.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/doctest)
-  target_link_libraries(galsim_tests PRIVATE galsim::core galsim_build_flags)
+  target_link_libraries(galsim_tests PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_tests PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   add_test(NAME galsim_tests COMMAND galsim_tests)
 
@@ -126,4 +139,16 @@ if(GALSIM_BUILD_TESTS)
     endif()
   endif()
   add_test(NAME c_api_smoke COMMAND c_api_smoke)
+
+  # A year played by script with galsim_texto, repeated from its recorded
+  # orders by galsim_texto --repetir and by galsim --ordenes: same hash (ADR 0027).
+  if(GALSIM_BUILD_CLI)
+    add_test(NAME texto_repeticion
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_repeticion
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+  endif()
 endif()

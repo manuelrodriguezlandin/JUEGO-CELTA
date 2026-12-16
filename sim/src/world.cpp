@@ -44,7 +44,11 @@ void World::apply_due_orders() {
             orders_.resolve(id, OrderStatus::kApplied, order_reason::kNone);
             record_event(event_kind::kOrderApplied, id, order.target, order.kind);
         } else {
-            const std::uint32_t reason = result.handling == OrderResult::Handling::kNotMine ? order_reason::kUnknownKind
+            // Nobody claimed it: a kind of the design whose system is still to
+            // be built, or a kind nobody knows (ADR 0027).
+            const std::uint32_t unclaimed =
+                order_kind::is_designed(order.kind) ? order_reason::kNoSystemYet : order_reason::kUnknownKind;
+            const std::uint32_t reason = result.handling == OrderResult::Handling::kNotMine ? unclaimed
                                          : result.reason == order_reason::kNone            ? order_reason::kNotPossible
                                                                                            : result.reason;
             orders_.resolve(id, OrderStatus::kRejected, reason);
