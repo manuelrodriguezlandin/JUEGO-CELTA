@@ -30,33 +30,9 @@ _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) 
 
 _Las preguntas 11–13 (campañas) se respondieron el 16-12: 11 con una d cambiada (capítulos que se cierran por objetivos, primer tramo de unos 20 años y una rama si gana Roma), 12b y 13c → [0038](0038-campanas-alcance-derrota-e-historia.md)._
 
+La pregunta 16 (¿enferma ya en la v0?) se respondió el 16-12 por la tarde, ampliada: enfermedad realista y jugable, mojarse con aguante de 3 horas y clima con efectos en salud, rendimiento y humor: [0048](0048-mojarse-enfermedad-jugable-y-clima-con-efectos.md).
+
 _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos: a, motivos castreños) se respondieron el 16-12 por la tarde: [0044](0044-menu-mas-visual-marcos-castrenos-y-unreal-el-fin-de-semana.md)._
-
-### 16. ¿Enferma ya la persona que llevas en la demo v0?
-
-- **Por qué es de rumbo:** toca el alcance de la demo que fijó el director en 0046 («pasa frío y enferma»). No bloquea: A1 y B1 empiezan igual.
-- **Contexto:** hoy no existe la salud. Solo hay muerte de fondo por edad y la mortalidad añadida por hambre larga. Las enfermedades con causas reales y contagio (0015) son un sistema propio, sin investigar del todo.
-- **Opciones:**
-  - **a) Sin enfermar en la v0.**
-    - **Qué es:** el frío y el cansancio se cuentan y bajan el rendimiento; enfermar llega con la salud.
-    - **Qué vería:** «mucho frío» y «agotada», pero nadie enfermo.
-    - **Qué supone:** nada más; la v0 llega antes.
-  - **b) ★ Un catarro sencillo en la v0.**
-    - **Qué es:** noches de frío seguidas, hambre y agotamiento suben la probabilidad de un catarro de unos días. Con fiebre, la persona se queda en casa y rinde menos, y se cura sola. Sin contagio ni muerte en la v0.
-    - **Qué vería:** «Anderca tose y tiene fiebre: hoy no sale».
-    - **Qué supone:** poco núcleo, más la base de Iria (frío y enfermedad respiratoria). El contagio y la muerte, con la salud.
-  - **c) Esperar a la salud completa antes de la v0.**
-    - **Qué supone:** semanas más de investigación y de núcleo.
-- **★ b, porque:**
-  - el frío tiene consecuencias de verdad, como pidió;
-  - no espera a un sistema grande;
-  - deja montado el gancho para la salud completa.
-  - **Postura de Iria (16-12): b**, con dos condiciones: que el riesgo suba sobre todo con el invierno, el hambre y el agotamiento (que el frío cause el catarro está discutido; que sea más común en la estación fría y que se contagie, no) y que el códice diga que «sin contagio» es una simplificación de la v0. Base: `historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10.5.
-- **Para el chat:**
-  - **a)** sin enfermar todavía;
-  - **b) ★** catarro sencillo, sin contagio ni muerte;
-  - **c)** esperar a la salud completa.
-- **Base:** `docs/diseno/necesidades-y-persona-contrato.md` §19.
 
 ### 5. Arco en la caza indígena del Hierro
 
