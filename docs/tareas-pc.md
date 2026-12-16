@@ -144,7 +144,7 @@ Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a 
 5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
 6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.
 
-## 8. ⏳ Hacer público el repositorio en GitHub (el director, 2 minutos; 0032 §1)
+## 8. ✅ Hacer público el repositorio en GitHub (hecho el 16-12; 0032 §1)
 
 Con el repositorio público, las comprobaciones automáticas (CI) son gratis y sin límite de minutos, también en Windows. El estudio no puede hacerlo desde la nube: el proxy no deja cambiar los ajustes del repositorio. Ya está preparado: no hay claves, correos ni tu nombre en el historial, y `LICENSE.md` deja claro que todos los derechos son tuyos.
 1. En github.com, abre el repositorio JUEGO-CELTA → **Settings** (arriba a la derecha, la rueda dentada) → pestaña **General**.
