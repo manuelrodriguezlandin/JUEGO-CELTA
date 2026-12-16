@@ -8,3 +8,6 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Sistemas opcionales (patrón de la agenda, ADR 0026): registrarlos siempre, apagados; `has_state()` false los saca de la huella y `World::load` acepta partidas sin ellos. Así no cambian huellas ni se rompen partidas.
 - Coste: medir siempre con `galsim --castro 150 --years 50` en release; `People::children_of` recorre a todos los que vivieron (evitarlo en bucles diarios: construir listas de hijos vivos una vez por día).
 - El sanitize de GCC avisa (-Wsign-conversion) de `(uint8 >> size_t) & 1U` que el debug no ve: castear a unsigned. El clang local no trae el runtime de ASan: sanitize local con GCC, la CI lo hace con clang.
+- Huellas: un `hash_mix` por campo; empaquetar con desplazamientos en un u64 pierde lo primero (QA H1 de la agenda).
+- `std::vector<std::optional<T>>` grande por día cuesta (se pone a cero entero): reservarlo solo cuando haga falta. Un `Fixed` dividido en un bucle caliente se cambia por `uniform_int(1, n) > k`.
+- Las pruebas de texto sobre `data/` deben quitar `\r` (la CI de Windows usa CRLF).
