@@ -471,6 +471,12 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 | P391 | En texto se puede llevar a cualquier vivo de Castrolandín de 12 años o más (P47) | Solo cabezas de casa | Elegir |
 | P392 | Coger, dejar y dar, en B2 con O1 | En B1 | Demo v0 sin objetos |
 
+### 18.1 Ajustes tras implementar A1 (P408–P410; ADR 0047 de Antía)
+
+- **P408 · N7 se mide aislando la comida.** El factor de cansancio sigue siendo **por franja** (P379): baja a 0,9 en torno al 1 % de las tardes, y eso cambia la obra, la agenda y, por la norma 100, la siembra. Es un efecto buscado. N7 queda así: (a) la comida por persona no cambia nada sin órdenes de persona (huella de la comida idéntica con `food->set_needs(nullptr)`, 20 de 20), y (b) C1–C9 de `galsim_food_criteria` pasan con las necesidades encendidas. No se exige la huella de la comida idéntica con todo encendido. _Otra opción: factor por el nivel al empezar el día (huella idéntica, pero quien trabaja mañana y tarde no nota el cansancio hasta el día siguiente)._
+- **P409 · Quien acabó ayer agotado no hace horas de más.** Con la norma 104, quien acabó el día anterior por debajo de `umbral_agotada` (15) siega solo su jornada normal ese día. Quita los 3 casos de dos días seguidos bajo 15 con 12 h diarias (N10). La persona llevada puede hacerlas igualmente, con aviso.
+- **P410 · `frio_calidad_min` (0,4) es el suelo de la calidad final del sueño** (sitio × frío), no del factor de frío. En la práctica solo cuenta al raso con ola de frío (la persona llevada, B1). Es lo que pedía P378 («nunca menos de 0,4»).
+
 ## 19. Pregunta para el director (rumbo)
 
 _Respondida el 16-12 por la tarde, ampliada ([0048](../decisiones/0048-mojarse-enfermedad-jugable-y-clima-con-efectos.md)): enfermedad realista y jugable, con contagio y muerte posibles; se concreta en la parte C. Se deja el texto de la pregunta como estaba._
