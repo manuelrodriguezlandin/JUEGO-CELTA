@@ -1,38 +1,148 @@
-// Performance test of the core (ADR 0029): a castro of 15 000 founders lived for
-// 100 years with the real data, timed with a wall clock and compared with a
-// generous budget. It guards against the population costs growing with the
-// square of the population again (the baseline before ADR 0029 was 42.5 s).
-// Doubles are only for the report: the simulation itself is untouched.
+// Performance tests and profile of the core (ADR 0029, ADR 0041), timed with a
+// wall clock. Doubles and clocks are only for the report: the simulation
+// itself is untouched (the profile watches the daily loop through
+// World::set_observer, which changes nothing).
 //
 //   galsim_bench [--castro 15000] [--years 100] [--seed 42] [--tope-s 20] [--datos data]
+//       A castro of N founders lived for Y years with the background demography
+//       (the guard against costs growing with the square of the population;
+//       the baseline before ADR 0029 was 42.5 s).
+//   galsim_bench --fundacion [--alto 70] [--grupo 28] [--years 1] [--tope-s S]
+//       The founding of the text game (agenda, food and skills on in the new
+//       castro): the history is set up first and only the years of play are
+//       timed against the budget.
+//   --sistemas   with --castro: the agenda, the food and the skills on as well.
+//   --perfil     time of each system per simulated day and per person-day.
+//   --texto      with --fundacion: what the commands «dia», «semana» and
+//                «seguir» of galsim_texto take, report included.
 //
-// Exit code 1 if the run takes longer than the budget, the castro dies out or
-// the data cannot be read. Meant for optimized builds (ctest label "lento").
+// Exit code 1 if the timed part takes longer than the budget, the castro dies
+// out or the data cannot be read. Meant for optimized builds (ctest label "lento").
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
+#include <optional>
+#include <sstream>
 #include <string>
+#include <vector>
 
 #include "galsim/calendar.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
+#include "text_game.hpp"
 
 #ifndef GALSIM_DATA_DIR
 #define GALSIM_DATA_DIR "data"
 #endif
 
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+double seconds_since(Clock::time_point t0) {
+    return std::chrono::duration<double>(Clock::now() - t0).count();
+}
+
+// Wall time of each system (and of the orders) over the days stepped.
+class Profile final : public galsim::SystemObserver {
+public:
+    explicit Profile(std::size_t systems) : total_(systems + 1, 0.0) {}
+    void before(std::size_t) override { start_ = Clock::now(); }
+    void after(std::size_t index) override {
+        if (index < total_.size()) total_[index] += seconds_since(start_);
+    }
+    const std::vector<double>& total() const noexcept { return total_; }
+
+private:
+    std::vector<double> total_;
+    Clock::time_point start_{};
+};
+
+// Steps `days` one at a time (the text game steps day by day too) and sums the
+// living people of each day, for the cost per person-day.
+double step_counting(galsim::World& world, long long days, double& person_days) {
+    const auto t0 = Clock::now();
+    for (long long d = 0; d < days; ++d) {
+        world.step_days(1);
+        person_days += static_cast<double>(world.people().living().size());
+    }
+    return seconds_since(t0);
+}
+
+void print_profile(const galsim::World& world, const Profile& profile, long long days, double person_days,
+                   double seconds) {
+    std::printf("\nPerfil por sistema (%lld días, %.0f personas-día de media %.0f vivas):\n", days, person_days,
+                person_days / static_cast<double>(days));
+    std::printf("  %-12s %10s %12s %16s %7s\n", "sistema", "total ms", "µs por día", "ns persona-día", "parte");
+    double measured = 0.0;
+    for (const double t : profile.total()) measured += t;
+    for (std::size_t i = 0; i < profile.total().size(); ++i) {
+        const double t = profile.total()[i];
+        const std::string name(world.system_name(i));
+        std::printf("  %-12s %10.2f %12.2f %16.1f %6.1f%%\n", name.c_str(), t * 1e3,
+                    t * 1e6 / static_cast<double>(days), t * 1e9 / person_days,
+                    measured > 0.0 ? 100.0 * t / measured : 0.0);
+    }
+    std::printf("  %-12s %10.2f %12.2f %16.1f\n", "total", seconds * 1e3, seconds * 1e6 / static_cast<double>(days),
+                seconds * 1e9 / person_days);
+}
+
+struct CommandTimes {
+    std::string command;
+    std::vector<double> ms;
+};
+
+void print_command(const CommandTimes& c) {
+    if (c.ms.empty()) return;
+    double sum = 0.0;
+    for (const double t : c.ms) sum += t;
+    const auto [lo, hi] = std::minmax_element(c.ms.begin(), c.ms.end());
+    std::printf("  %-8s %3zu veces: media %8.3f ms, mínimo %8.3f ms, máximo %8.3f ms\n", c.command.c_str(),
+                c.ms.size(), sum / static_cast<double>(c.ms.size()), *lo, *hi);
+}
+
+}  // namespace
+
 int main(int argc, char** argv) {
     long long castro = 15000;
-    long long years = 100;
+    long long years = -1;  // default: 100 for the castro, 1 for the founding
     long long seed = 42;
+    long long mother = 70;
+    long long group = 28;
     double budget_s = 20.0;
+    bool founding = false;
+    bool systems = false;
+    bool profile = false;
+    bool text = false;
     std::string data_dir = GALSIM_DATA_DIR;
-    for (int i = 1; i + 1 < argc; i += 2) {
+    for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
-        const char* value = argv[i + 1];
+        if (std::strcmp(arg, "--fundacion") == 0) {
+            founding = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--sistemas") == 0) {
+            systems = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--perfil") == 0) {
+            profile = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--texto") == 0) {
+            text = true;
+            continue;
+        }
+        if (i + 1 >= argc) {
+            std::fprintf(stderr, "Falta el valor de %s\n", arg);
+            return 2;
+        }
+        const char* value = argv[++i];
         if (std::strcmp(arg, "--datos") == 0) {
             data_dir = value;
         } else if (std::strcmp(arg, "--tope-s") == 0) {
@@ -43,34 +153,121 @@ int main(int argc, char** argv) {
             years = std::strtoll(value, nullptr, 10);
         } else if (std::strcmp(arg, "--seed") == 0) {
             seed = std::strtoll(value, nullptr, 10);
+        } else if (std::strcmp(arg, "--alto") == 0) {
+            mother = std::strtoll(value, nullptr, 10);
+        } else if (std::strcmp(arg, "--grupo") == 0) {
+            group = std::strtoll(value, nullptr, 10);
         } else {
-            std::fprintf(stderr, "Uso: galsim_bench [--castro N] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
+            std::fprintf(stderr,
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto]] [--sistemas]\n"
+                         "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
     }
-    if (castro <= 0 || castro > 100000 || years <= 0 || years > 1000 || seed < 0 || !(budget_s > 0.0)) {
-        std::fprintf(stderr, "Argumentos fuera de rango\n");
+    if (years < 0) years = founding ? 1 : 100;
+    if (castro <= 0 || castro > 100000 || years <= 0 || years > 1000 || seed < 0 || !(budget_s > 0.0) ||
+        group <= 0 || mother <= group || mother > 100000 || (text && !founding) || (systems && founding)) {
+        std::fprintf(stderr, "Argumentos fuera de rango o que no se combinan\n");
         return 2;
     }
+    const long long days = years * galsim::kDaysPerYear;
 
-    galsim::WorldConfig config;
-    config.seed = static_cast<std::uint64_t>(seed);
-    galsim::World world(config);
-    const auto t0 = std::chrono::steady_clock::now();
-    const galsim::CastroSetup setup = galsim::setup_castro(world, static_cast<std::size_t>(castro), data_dir);
-    if (!setup) {
-        std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
-        return 1;
+    if (text) {
+        // The commands of the text game, as the player types them, report included.
+        galsim::text::GameOptions options;
+        options.seed = static_cast<std::uint64_t>(seed);
+        options.data_dir = data_dir;
+        options.founding.mother_size = static_cast<std::uint32_t>(mother);
+        options.founding.group_size = static_cast<std::uint32_t>(group);
+        std::string error;
+        const auto t0 = Clock::now();
+        std::unique_ptr<galsim::text::TextGame> game = galsim::text::TextGame::create(options, error);
+        if (game == nullptr) {
+            std::fprintf(stderr, "No se puede preparar la fundación: %s\n", error.c_str());
+            return 1;
+        }
+        const double setup_s = seconds_since(t0);
+        std::ostringstream sink;
+        std::vector<CommandTimes> commands = {{"dia", {}}, {"semana", {}}, {"seguir", {}}};
+        const auto run = [&](CommandTimes& c) {
+            sink.str(std::string());
+            const auto c0 = Clock::now();
+            game->execute(c.command, sink);
+            c.ms.push_back(seconds_since(c0) * 1e3);
+        };
+        const auto p0 = Clock::now();
+        // A year of play: a fortnight day by day, then weeks, then stations.
+        while (game->day() < days) {
+            if (game->day() < 14) run(commands[0]);
+            else if (game->day() < 120) run(commands[1]);
+            else run(commands[2]);
+        }
+        const double play_s = seconds_since(p0);
+        std::printf("Partida de texto: semilla %lld, %lld → %lld personas, %lld días jugados\n", seed, mother, group,
+                    static_cast<long long>(game->day()));
+        std::printf("Fundación (historia incluida): %.3f s\n", setup_s);
+        for (const CommandTimes& c : commands) print_command(c);
+        std::printf("Tiempo real jugando: %.3f s (tope %.2f s)\n", play_s, budget_s);
+        if (play_s > budget_s) {
+            std::fprintf(stderr, "FALLO: %.2f s supera el tope de %.2f s\n", play_s, budget_s);
+            return 1;
+        }
+        std::printf("OK\n");
+        return 0;
     }
-    world.step_days(years * galsim::kDaysPerYear);
-    const auto t1 = std::chrono::steady_clock::now();
-    const double seconds = std::chrono::duration<double>(t1 - t0).count();
 
-    const std::size_t living = world.people().living().size();
-    std::printf("Castro:         %lld fundadores, %lld años, semilla %lld\n", castro, years, seed);
-    std::printf("Personas:       %zu (vivas: %zu)\n", world.people().size(), living);
-    std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world.state_hash()));
-    std::printf("Tiempo real:    %.2f s (tope %.2f s)\n", seconds, budget_s);
+    std::optional<galsim::World> world;
+    const auto t0 = Clock::now();
+    if (founding) {
+        galsim::FoundingOptions options;
+        options.mother_size = static_cast<std::uint32_t>(mother);
+        options.group_size = static_cast<std::uint32_t>(group);
+        galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
+                                                              data_dir, options);
+        if (!setup) {
+            std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
+            return 1;
+        }
+        world.emplace(std::move(*setup.world));
+    } else {
+        galsim::WorldConfig config;
+        config.seed = static_cast<std::uint64_t>(seed);
+        world.emplace(config);
+        galsim::CastroOptions options;
+        options.agenda = systems;
+        options.food = systems;
+        options.skills = systems;
+        const galsim::CastroSetup setup =
+            galsim::setup_castro(*world, static_cast<std::size_t>(castro), data_dir, "Castro", options);
+        if (!setup) {
+            std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
+            return 1;
+        }
+    }
+    const double setup_s = seconds_since(t0);
+    Profile observer(world->system_count());
+    if (profile) world->set_observer(&observer);
+    double person_days = 0.0;
+    const double play_s = step_counting(*world, days, person_days);
+    world->set_observer(nullptr);
+    // The castro test has always timed its setup too (ADR 0029); the founding
+    // times only the play (its history is the same for every game).
+    const double seconds = founding ? play_s : setup_s + play_s;
+
+    const std::size_t living = world->people().living().size();
+    if (founding) {
+        std::printf("Fundación:      %lld → %lld personas, %lld años de partida, semilla %lld\n", mother, group, years,
+                    seed);
+        std::printf("Historia:       %.3f s (sin medir en el tope)\n", setup_s);
+    } else {
+        std::printf("Castro:         %lld fundadores, %lld años, semilla %lld%s\n", castro, years, seed,
+                    systems ? ", con agenda, comida y habilidades" : "");
+    }
+    std::printf("Personas:       %zu (vivas: %zu)\n", world->people().size(), living);
+    std::printf("Huella estado:  %016llx\n", static_cast<unsigned long long>(world->state_hash()));
+    std::printf("Tiempo real:    %.3f s (tope %.2f s)\n", seconds, budget_s);
+    std::printf("Por año:        %.2f ms\n", play_s * 1e3 / static_cast<double>(years));
+    if (profile) print_profile(*world, observer, days, person_days, play_s);
     if (living == 0) {
         std::fprintf(stderr, "FALLO: el castro se ha extinguido\n");
         return 1;

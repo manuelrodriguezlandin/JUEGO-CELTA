@@ -20,11 +20,27 @@ System* World::add_system(std::unique_ptr<System> system) {
 void World::step_days(std::int64_t days) {
     for (std::int64_t i = 0; i < days; ++i) {
         ++days_elapsed_;
+        if (observer_ != nullptr) {
+            observer_->before(systems_.size());
+            if (orders_.pending_count() > 0) apply_due_orders();
+            observer_->after(systems_.size());
+            for (std::size_t s = 0; s < systems_.size(); ++s) {
+                observer_->before(s);
+                systems_[s]->on_day(*this);
+                observer_->after(s);
+            }
+            continue;
+        }
         if (orders_.pending_count() > 0) apply_due_orders();
         for (auto& system : systems_) {
             system->on_day(*this);
         }
     }
+}
+
+std::string_view World::system_name(std::size_t index) const noexcept {
+    if (index < systems_.size()) return systems_[index]->name();
+    return index == systems_.size() ? std::string_view("orders") : std::string_view();
 }
 
 void World::apply_due_orders() {
