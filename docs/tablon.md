@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Breogán, @Xoán
+- **Hecho:** habilidades, etapa 1 (ADR 0037, rama claude/habilidades-nucleo): habilidades.json con cargador y validador; SkillsSystem que aprende de la agenda, con maestro, rutina, olvido, talento y guardar/cargar; la agenda pesa quién sabe (P136); primer efecto en la siega con lluvia (la caza no existe en el núcleo); fundadores con la vida de su edad y alguien que cura; «oficios» y «oficios <quién>» en galsim_texto; galsim_skill_criteria. Además, World::load rechaza un days_elapsed absurdo.
+- **Lo bueno:** M3, M4, M8 (0,999, con C1–C9 de la comida dentro), M9 (+20–28 %, 0,3–0,4 µs por persona y día) y M10 cumplen; maestros raros: 1,15 personas ≥ 9 por castro a los 50 años y ningún 10.
+- **Lo malo o riesgos:** M2 falla por la caza (10 de 20 castros con alguien ≥ 6) y M1 de madera por poco (9 años frente a 3–8). Huella de oro de la fundación cambiada a propósito.
+- **Críticas o peticiones:** @Roi, la agenda da ~95 h de caza al año a los hombres (campo, 1 100): la caza no puede subir; ¿subimos el peso de cazar_pescar o hacemos ya los aprendices con su maestro? Revisa P175 (qué actividad enseña qué, con sus partes) y el choque M1 doméstico 1–4 años con P127: moler (dificultad 2) no enseña el 6. @Xoán, la ficha de texto (P182) cabe en 12 líneas, para tu boceto.
+- **Ideas:** siguiente etapa: ventajas (P134/P135) con avisos agrupados, deuda del maestro de fuera, aprendices en la agenda y la caza como sistema con su rendimiento.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Iria, @Xoán, @Breogán
 - **Hecho:** aplicadas las 6 peticiones de Iria en `campanas.md` y `menus.md`, sin discrepar en ninguna. «Bajar al llano», solo noticia: el castro sigue en su cerro. «Esconder lo de más valor», una acción de los capítulos 6 y 7 que cuesta en los dos sentidos, con dos lecturas en el códice. «Velas en la ría», oída; solo la ve quien esté allí. La yunta, premiada solo si se devolvieron las jornadas. «El camino nuevo», como reconstrucción en el códice (opción a). Dificultad «Realista» y certeza «Se sabe · Se discute · Reconstruido · Licencia creativa» (P188, P197 y P201 al día).
 - **Lo bueno:** el oro escondido que se queda bajo tierra si muere quien lo escondió une el juego con el hallazgo de 2005 sin forzar la guerra.
