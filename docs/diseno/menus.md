@@ -2,6 +2,8 @@
 
 _Roi (jugabilidad), 16-12-2026. Primera parte del encargo de [0036](../decisiones/0036-menus-campanas-mapa-faccion-roma.md) §1: «hay que crear menús de inicio del juego, de pausa, menú jugando como gestor y como personaje individual». Viabilidad y versión en texto: Antía. Maqueta que se pueda pulsar: Xoán (lista de pantallas en §15). Sonidos de la interfaz: Uxía (§13). Lo histórico (textos, nombres, el códice): Iria (§14)._
 
+**Revisión del 16-12 (0042):** el director pide iconos en el gestor, una interfaz cálida «rollo celta», un mapa en el modo persona, inventario real, interacción física, diálogo con la misma estética y una vista por capas. Todo está en **§20** (provisionales P345–P352), con el inventario y los objetos en `objetos-e-inventario.md` (P330–P344). Donde §20 cambia algo de lo anterior (la rueda de §5.2, la ficha de §5.3, los botones de §4.2 y los atajos de §12), manda §20.
+
 **Cómo leerlo.**
 - **Decidido:** lo que ya aprobó el director, con su decisión.
 - **Provisional (P185–P199):** detalle que el estudio aplica con su recomendación sin esperar (0020 §2); tabla en §17 y en `decisiones/provisionales.md`. Xoán lo enseña en la maqueta y el director lo cambia si quiere.
@@ -591,13 +593,15 @@ Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su f
 | Tab | Llevar a la persona seleccionada o a la tuya | Subir al organizador | — |
 | F | — | Seguir con la tarea | — |
 | V | — | Primera o tercera persona | — |
-| I | — | La ficha (sientes, sabes, se espera de ti) | — |
+| I | — | **«Tú»**: lo que llevas (inventario), sientes, sabes y hoy (§20.5) | — |
+| M | Mapa de la comarca | **Mapa de la persona** (§20.3) | — |
+| Z | **Vista por capas**: entera → sin techos → sin paredes (§20.4) | Ídem, con límites | — |
+| G | — | Dejar lo que tienes en la mano (`objetos-e-inventario.md` §2) | — |
 | C | Castro | — | — |
 | J | Asamblea | — | — |
 | O | Obras: el libro de planos | — | — |
 | R | Crónica | — | — |
 | H | Historia (objetivos) | Historia | — |
-| M | Mapa | — | — |
 | L | Códice | Códice | — |
 | F1 | Atajos y ayuda | Ídem | Ídem |
 | F2 | Densidad de la interfaz (limpia, discreta, completa) | Ayudas (ninguna, discretas, completas) | — |
