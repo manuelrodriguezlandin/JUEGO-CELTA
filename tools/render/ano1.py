@@ -3,17 +3,26 @@ just arrived on the hill. Real relief (IGN MDT05/MDT25, as build.py); everything
 it is a reconstruction (docs/arte/biblia-visual.md §4.2, docs/diseno/construccion.md §6):
 
 - provisional shelters of poles covered with heather and bracken (P64; Iria, construccion.md
-  §10.1 point 1: reconstruction without a source, built from the plants of the site);
+  §10.1 point 1: reconstruction without a source, built from the plants of the site), with their
+  mouths to the south showing what makes them a place to sleep: a bed of bracken and heather with
+  hides, a small fire in a ring of stones, pots, and someone at the mouth (shelter_camp);
 - the first post-and-daub house, finished, its roof on posts with a wall plate (P65; §10.1
-  point 2), and a second one with posts, wall plate and rafters but no thatch yet;
+  point 2), smoke seeping through its heather roof, and a second one already lived in (past 55 %
+  of the work, construccion.md §6.1 option 3): heather roof on, wattle all round, daub on a bit
+  more than half the wall;
+- roof apexes finished with a bound collar and a brush of loose ends (roof_cap);
 - a sealed pit for the seed corn and pots by the shelters (P66), no granary, no hórreo;
 - no defences in year 1 (the enclosure is the goal of chapter 4; Iria 16-12): split wood by the
   first hut instead. With --recinto, the hill some 10-20 years on: the nine houses in three loose
   clusters and the defences begun (a fresh earth bank on the south-east arc, a trench being dug
   outside it and a heap of stone; no stone wall);
-- the oak wood in ragged groves (inicio.irregular_wood), not on a grid (--grid-wood: the old one);
+- the oak wood in clumps and ragged groves with clearings, young trees and hazel at the edges and
+  a few broad old oaks alone (natural_wood), not on a grid (--grid-wood: the old one);
+- with --recinto, life round the houses (dress_households): split oak under the eaves, faggots of
+  gorse and broom, lean-tos with scrub bedding, storage jars, sealed pits, a hide in its frame and
+  wool drying on a rail, and smoke through the thatch of five houses (no chimneys);
 - trodden earth where people work and heath everywhere else in the croa; stumps and felled
-  oaks; a wattle pen being woven for the stock;
+  oaks; a wattle pen being woven for the stock (finished with --recinto);
 - small cattle, sheep, goats, boar-like pigs and dogs (bible §3.4); people in the year-1
   wardrobe of the bible (§2.5-2.6): no gold, no bronze on show, no iron tools in sight.
 
@@ -887,23 +896,35 @@ def woodpile(parts, z_of, cx, cy, R, a0, a1, rng, rows=7, depth=0.5):
 
 def faggots(parts, z_of, x, y, heading, rng, n=6, colour=(0.075, 0.085, 0.035)):
     """Bundles of cut gorse and broom (fuel, bedding for the stock and manure), stacked loosely:
-    rough spindles of brush with vertex colour."""
+    each a sheaf of crooked switches tied in the middle, with a dark green-brown core of
+    foliage."""
     h = math.radians(heading)
     u = np.array([math.cos(h), math.sin(h), 0.0])
     w = np.array([-u[1], u[0], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
     z0 = z_of(x, y)
     for k in range(n):
         layer = 0 if k < 4 else 1
-        off = (k - 1.5) * 0.42 if layer == 0 else (k - 4.5) * 0.42
-        c = np.array([x, y, z0]) + w * off + np.array([0, 0, 0.2 + layer * 0.34]) + u * rng.normal(0, 0.12)
+        off = (k - 1.5) * 0.4 if layer == 0 else (k - 4.5) * 0.4
+        c = np.array([x, y, z0]) + w * off + up * (0.17 + layer * 0.3) + u * rng.normal(0, 0.12)
         L = rng.uniform(1.0, 1.3)
-        prof = [(0.06, -L / 2), (0.2, -L / 4), (0.22, 0.0), (0.24, L / 4), (0.12, L / 2)]
-        v, f = lathe(prof, seg=10, jitter=0.18, seed=int(rng.integers(1 << 30)))
-        # lathe axis is z: lay it along u
-        M = np.stack([w, np.cross(u, w) * -1, u], 1)   # columns: local x, y, z -> world
+        # Core: an irregular, dark spindle of foliage.
+        prof = [(0.05, -L / 2), (0.15, -L / 4), (0.17, 0.0), (0.2, L / 4), (0.1, L / 2)]
+        v, f = lathe(prof, seg=9, jitter=0.3, seed=int(rng.integers(1 << 30)))
+        M = np.stack([w, up, u], 1)
         v = v @ M.T + c
-        col = np.clip(np.outer(rng.uniform(0.6, 1.3, len(v)), colour), 0, 1)
-        parts.add("brush", v, f, col)
+        col_ = np.clip(np.outer(rng.uniform(0.5, 1.0, len(v)), colour), 0, 1)
+        parts.add("brush", v, f, col_)
+        # Switches sticking out of it, splaying at the butt and the tip.
+        for _ in range(22):
+            a = rng.uniform(0, 2 * math.pi)
+            r0 = rng.uniform(0.0, 0.12)
+            p0 = c - u * L / 2 * rng.uniform(0.8, 1.05) + (w * math.cos(a) + up * math.sin(a)) * r0
+            p1 = c + u * L / 2 * rng.uniform(0.8, 1.1) + (w * math.cos(a) + up * math.sin(a)) * (r0 * 1.8 + 0.08)
+            pole(parts, "logs", p0, p1, 0.008, sides=3)
+        ring = [c + (w * math.cos(t) + up * math.sin(t)) * 0.14 for t in np.linspace(0, 6.3, 9)]
+        for p0, p1 in zip(ring[:-1], ring[1:]):
+            pole(parts, "wood", p0, p1, 0.012, sides=3)
 
 
 def stretched_hide(parts, x, y, z, heading, rng, w=1.3, hgt=1.0, lean=0.28):
@@ -1008,7 +1029,7 @@ def lean_to(parts, roof_tufts, z_of, cx, cy, R, zg, a0, a1, rng, depth=1.6):
     modern Galician practice used as an analogy)."""
     n = 6
     angs = np.linspace(a0, a1, n + 1)
-    lo, hi = 1.15, 1.55
+    lo, hi = 0.85, 1.45
     for a in angs[::2]:
         p = (cx + (R + depth) * math.cos(a), cy + (R + depth) * math.sin(a))
         pole(parts, "wood", (*p, z_of(*p) - 0.2), (*p, zg + lo + 0.02), 0.05, sides=6)
@@ -1090,14 +1111,15 @@ def dress_households(bpy, parts, z_of, doors, caps, stone_coll, mats):
             lean_to(parts, lean_polys, z_of, hx, hy, R, zg, b - math.radians(32), b + math.radians(32), rng)
             a = b + math.radians(58)
             x_, y_ = hx + (R + 1.3) * math.cos(a), hy + (R + 1.3) * math.sin(a)
-            faggots(parts, z_of, x_, y_, math.degrees(a) + 90, rng, n=int(rng.integers(4, 7)))
+            faggots(parts, z_of, x_, y_, math.degrees(a) + 90, rng, n=int(rng.integers(4, 7)),
+                    colour=(0.055, 0.06, 0.03))
         # An ox hide in its frame against the sunny wall of one house.
         if k == 6:
             a = d - math.radians(80)
             x_, y_ = hx + (R + 0.05) * math.cos(a), hy + (R + 0.05) * math.sin(a)
             stretched_hide(parts, x_, y_, z_of(x_, y_), math.degrees(a) - 90, rng)
     # Faggots by the cluster to the east too.
-    faggots(parts, z_of, 9.5, -12.5, 35, rng, n=6)
+    faggots(parts, z_of, 9.5, -12.5, 35, rng, n=6, colour=(0.06, 0.055, 0.03))
     # Wool cloth and a fleece drying on a rail between the southern houses.
     drying_rail(parts, z_of, -1.5, -21.0, 18.0, rng,
                 [col("crudo"), col("pardo rojizo"), col("pardo oscuro"), col("crudo", 0.85)])
