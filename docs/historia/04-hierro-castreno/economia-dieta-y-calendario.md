@@ -258,6 +258,12 @@ Para la muestra `docs/audio/castrolandin-verano-siega.ogg` y la fila `segar_tril
 - **[RECONSTRUCCIÓN]** **Hambre estacional:** el final de la primavera (mayo–junio), antes de la siega, es el momento crítico si la cosecha anterior fue mala. Analogía comprobada para la Galicia moderna:
   - en la primavera de 1801, por un año «extraordinariamente escaso y miserable», el monasterio de Monfero repartió de limosna 69 fanegas de grano «hasta el quince de abril» (Saavedra 2018, p. 71, n. 12);
   - a fines del s. XVIII, P. A. Sánchez escribía que muchos campesinos, «en aquellos meses en que les falta el pan», se iban «en tropas a Castilla» a trabajar (citado en Saavedra 2018, p. 61).
+- **Reparto de la comida dentro de la casa (respuesta a P112, Iria, 16-12-2026).**
+  - **[CONSENSO sobre el texto]** Lo único que se acerca es Estrabón (III 3, 7; Loeb II, p. 75, cotejado el 16-12): se sientan por **edad y rango** y la comida «se pasa en ronda». Habla del **orden** en que se sirve, no de **cuánto** come cada cual, y lo dice de todos los montañeses del norte, desde los galaicos hasta los vascones, con los tópicos de quien escribe desde Roma.
+  - **[CONSENSO]** No hay base arqueológica: sin huesos (ver arriba) no hay isótopos, ni señales de carencias por edad o sexo en el Noroeste del Hierro.
+  - **[SIN VERIFICAR]** En las sociedades campesinas que se han estudiado se dan las dos cosas: casas que protegen a los que trabajan en la estación dura y casas que protegen a los niños. No he comprobado aquí ningún estudio concreto que lo cuantifique, así que no se cita ninguno.
+  - **[RECONSTRUCCIÓN] Lo más defendible para el juego:** que todos coman **la misma parte de su necesidad** (P112). Las diferencias por edad, sexo, embarazo y lactancia ya están en las unidades de consumo, y la fragilidad de los niños pequeños y de los viejos ya va en la mortalidad (`crisis-demograficas.md`, reparto por edad). Los lactantes, algo protegidos por la leche materna, ya pesan menos en ese reparto. Dar prioridad a unos u otros sería una interpretación cultural sin base, y el jugador la notaría.
+  - **[RECONSTRUCCIÓN]** Para el texto, sí vale la idea de Estrabón como color: en una casa corta se sirve primero a los mayores y al cabeza de casa, pero todos comen de la misma olla.
 
 ### 4.1 Valor energético del grano
 

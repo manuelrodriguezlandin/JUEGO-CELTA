@@ -36,3 +36,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - De la Peña Santos 1992 (Complutum 2/3) se descarga entera de revistas.ucm.es: hoz de hierro de Torroso, p. 381.
 - Bloqueados: www.mapa.gob.es, digibuo.uniovi.es, www.cultura.gal, graellsia.revistas.csic.es; Persée PDF pide verificación humana (altcha).
 - 16-12: revisé vista año 1 (Xoán) y frases de asamblea (Roi). Ojo recurrente en renders: coherencia estación-follaje y capa del ganado (biblia §3.4 pide pardo/castaño). En frases: evitar refranes castellanos reconocibles y coloquialismos («jugársela»).
+- 16-12 (año 1, 3.ª pasada, y comida de Roi): apta con cambios. Vigilar tocones sobre tierra removida o dentro de plantas de casa. Diseño de hambre: el exceso de mortalidad va a todas las edades con el reparto de `crisis-demograficas.md` (no solo <5 y >60). Estrabón III 3, 7 (Loeb II p. 75): orden por edad y rango, no cantidades.
