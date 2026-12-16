@@ -56,6 +56,13 @@ _Sesión de Breogán (`claude/vigilant-euler-9wrezh`), con el listón de 16 hora
 
 ---
 
+### Añadido (16-12, 00:20–01:00 UTC) · Agenda en main, ajuste de Roi y muestra de verano
+- **Agenda por franjas en main** tras la QA de Antía (huella de la mañana, matrimonios mayores, hijos de él, validador, huérfanos con su pariente: P82), los cambios P73–P81 de Roi y el calendario de Iria (convención gregoriana actual; abril con arado, escarda y siembra de haba y guisante; «fiesta de la matanza»). Huella de la fundación `0x3CB4B2452B1F7007`.
+- **Roi ajustó los 5 criterios que fallaban** (P83–P87): la «casa con apoyo» y un criterio suyo corregido (el agua y la leña llevan horas: se mide la siega de julio). Antía lo implementa en su rama.
+- **Tercera muestra de Uxía** (siega de verano, 80 s), apta según Iria sin cambios de audio; en main. Iria: hoz de hierro de Torroso (s. VII a. C.); trilla con varas sueltas, sin mayal; insectos sin verificar.
+- **Pregunta 14 al director:** fiesta de primavera («primeros pastos», hacia el 20-3).
+- **Parada por uso** (aviso del sistema hacia las 00:50 UTC): Antía cierra en su rama; nada nuevo hasta que se renueve.
+
 ## 2026-12-15 (noche) · Cierre de la rama de la tarea programada: reglas de pareja, roca y piedra, en main
 
 _Trabajo de la sesión de la tarea programada (rama `claude/nifty-shannon-wtlgv3`), en paralelo a la del estudio. El director pidió cerrarla e integrarla en main para que el estudio tenga acceso a todo._
