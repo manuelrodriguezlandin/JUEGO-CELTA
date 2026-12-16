@@ -1,6 +1,6 @@
 # Guerra · Del robo de ganado a Roma (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (madrugada)**, sobre la decisión del director [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md) §3 («lo militar se diseña entero desde cero, con más preguntas»). Sin revisar por Iria (historia), Antía (núcleo) ni Xoán (interfaz y animación). Las preguntas de rumbo son la **ronda 23–27** de [`pendientes.md`](../decisiones/pendientes.md); el detalle va como provisional **P458–P472** en [`provisionales.md`](../decisiones/provisionales.md)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (madrugada)**, sobre la decisión del director [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md) §3 («lo militar se diseña entero desde cero, con más preguntas»). Revisado por Iria (historia) el 17-12: apto con cambios, ya hechos (ver [`guerra-revision-iria.md`](guerra-revision-iria.md)); sin revisar por Antía (núcleo) ni Xoán (interfaz y animación). Las preguntas de rumbo son la **ronda 23–27** de [`pendientes.md`](../decisiones/pendientes.md); el detalle va como provisional **P458–P472** en [`provisionales.md`](../decisiones/provisionales.md)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = equilibrio sin comprobar en la simulación (todo lo de este documento: el núcleo aún no tiene guerra)._
 
@@ -25,9 +25,9 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 | **Incursión** (sufrirla o hacerla) | 3–8 en castros de 30–70; 10–20 en castros grandes o con aliados | Ídem; más si hay agravios | Momentos; el choque, en directo si quieres |
 | **Defensa del castro** | Todo el castro | Rara | En directo con pausa, sobre el terreno real |
 | **Coalición** | Varios castros juntos | Fase final (ss. II–I a. C.) y frente a Roma | En directo, cada castro con sus tarjetas por casa |
-| **Roma** | Legiones, campamentos, cercos | 137 a. C., 61 a. C., 29–19 a. C. | Estrategia (rendirse, pactar, el monte, emboscar) y batallas en directo |
+| **Roma** | Legiones, campamentos, cercos | c. 138–136 a. C. (Bruto), 61 a. C., 29–19 a. C. | Estrategia (rendirse, pactar, el monte, emboscar) y batallas en directo |
 
-**Lo que no hay** (base histórica): ni espadas largas, ni arcos (pregunta 5, ★ fuera en el Hierro), ni caballería de la gente común, ni carros, ni armaduras de placas, ni ejército permanente, ni moneda para pagar soldados.
+**Lo que no hay** (base histórica): ni espadas largas, ni caballería de la gente común, ni armaduras de placas, ni ejército permanente, ni moneda para pagar soldados. Tampoco arcos (propuesta del estudio, pregunta 5 sin responder) ni carros (no hay prueba leída: [SIN VERIFICAR], `guerra-creencias-y-comercio.md` §6).
 
 **Lo que necesitamos que decidas (ronda 23–27):** cuánta guerra hay antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y si te convence el equilibrio del mando (27, que es la respuesta a tu 19).
 
@@ -45,8 +45,8 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **Pregunta 7 (abierta):** frente a Roma, sobrevivir con pactos, sumisión o desgaste; la independencia armada duradera, solo como licencia.
 
 **La base histórica** (Iria; certezas tal como están en la biblia):
-- **Armas:** lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*; en boca de la gente, «el escudo») [CONSENSO en la iconografía, DEBATIDO en la fecha: las estatuas de guerreros son de la fase final]; el hierro en las armas es general desde el s. IV a. C. [CONSENSO, región cantábrica]; honda [SIN VERIFICAR], provisional solo de pastores y caza menor (P16); arco, fuera en el Hierro (pregunta 5, ★). Estrabón describe el equipo lusitano (escudo pequeño, puñal, jabalinas, corazas de lino, algunos de malla) [CONSENSO sobre el texto, DEBATIDO que valga para el norte] (`guerra-creencias-y-comercio.md` §1).
-- **Qué guerra:** endémica y de baja intensidad: robo de ganado, venganzas entre linajes, captura de personas, defensa del territorio; pactos, rescates y compensaciones para cerrarla; los grandes ejércitos aparecen con Roma [RECONSTRUCCIÓN] (§2). No hay niveles de destrucción prerromanos en Galicia [CONSENSO]; en Alto do Castro, un incendio y un abandono hacia 400–370 a. C. de causa desconocida (`cooperacion-y-conflicto.md` §6).
+- **Armas:** lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*; en boca de la gente, «el escudo») [CONSENSO en la iconografía, DEBATIDO en la fecha: las estatuas de guerreros se fechan entre los ss. V–IV a. C. y el cambio de era según autores, `guerra-creencias-y-comercio.md` §1.2]; el hierro en las armas es general desde el s. IV a. C. [CONSENSO, región cantábrica]; honda [SIN VERIFICAR], provisional solo de pastores y caza menor (P16); arco, fuera en el Hierro (pregunta 5, ★). Estrabón describe el equipo lusitano (escudo pequeño, puñal, jabalinas, corazas de lino, algunos de malla) [CONSENSO sobre el texto, DEBATIDO que valga para el norte] (`guerra-creencias-y-comercio.md` §1).
+- **Qué guerra:** endémica y de baja intensidad: robo de ganado, venganzas entre linajes, captura de personas, defensa del territorio; pactos, rescates y compensaciones para cerrarla; los grandes ejércitos aparecen con Roma [RECONSTRUCCIÓN] (§2). No se conocen niveles de destrucción violenta prerromanos en los castros gallegos (en lo leído; es falta de prueba, no prueba de paz); en Alto do Castro, un incendio y un abandono hacia 400–370 a. C. de causa desconocida (`cooperacion-y-conflicto.md` §6).
 - **Quién:** hombres de 15–45 ≈ 22 % de la población (18–25 %) [RECONSTRUCCIÓN]; incursiones de 3–8 en castros de 30–70; robos sobre todo de jóvenes con poco ganado propio (Diodoro V 34, 6; dotes en ganado, Parcero 1995); en la defensa extrema del castro, todos los que pueden (Apiano, *Iber.* 71–72, los brácaros, con su tópico) [RECONSTRUCCIÓN] (`guerra-creencias-y-comercio.md` §6).
 - **Prestigio:** la *timé* de Estrabón III 3, 7 leída como recompensa por servicios a la comunidad (valor, seguridad, concordia) [DEBATIDO; Sastre 2004 la aplica a los grandes castros]; una persona puede ser respetada y elegida para encabezar una partida sin mandar [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §7).
 - **Juegos de fuerza:** pugilato, carrera, escaramuza y combate por grupos (Estrabón III 3, 7) [CONSENSO sobre el texto, DEBATIDO su alcance]; en un castro pequeño, lucha y carreras en las fiestas [RECONSTRUCCIÓN].
@@ -76,7 +76,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 - **Sufrirla:** un grupo de 3–8 (o 10–20 si el otro castro es grande o va con aliados) entra a por ganado, grano o metal, o a vengar algo. Dura poco: llegan, cogen, huyen. Si los ven venir, se meten todos dentro y la incursión se queda en amenaza.
 - **Hacerla:** la decide la **asamblea** (venganza, recuperar lo robado, hambre), que elige quién la encabeza (el de más prestigio, [RECONSTRUCCIÓN]); con el rango alto del mando, la puedes lanzar tú pagando prestigio (`modos-de-juego.md` §4.10). Cuesta brazos (los que van no siegan), riesgo de muertes y un agravio nuevo; trae ganado, fama y, si sale mal, vergüenza.
-- **Objetivos posibles:** recuperar lo robado, ganado, castigar (quemar un pajar, no personas), un **desafío** con el que se cierra un agravio sin sangre (combate de campeones o juego de fuerza entre castros: [RECONSTRUCCIÓN] débil a partir de los combates de grupos de Estrabón III 3, 7; → Iria).
+- **Objetivos posibles:** recuperar lo robado, ganado, castigar (quemar un pajar, no personas), un **desafío** con el que se cierra un agravio sin sangre (combate de campeones o juego de fuerza entre castros: [RECONSTRUCCIÓN] débil. Hay una analogía peninsular: en 206 a. C., en Cartagena, hispanos que no habían podido zanjar sus pleitos hablando los decidieron con las armas, como los primos Corbis y Orsua, que se disputaban el mando de su ciudad (Livio XXVIII 21, cotejado en latín); es del sureste, contado por un romano y dentro de unos juegos romanos. Para el Noroeste, solo los combates de grupos de Estrabón III 3, 7. En el juego, el desafío acaba cuando uno cede, no a muerte; `guerra-creencias-y-comercio.md` §7).
 
 ### 3.3 Defensa del castro
 
@@ -94,7 +94,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 ### 3.5 Roma (Fase 7)
 
 - **Otro enemigo:** organizado, con campamentos, cercos, ingenieros, logística y paciencia; busca la batalla campal porque la gana (`05-conquista-romana.md`, ficha E2). En el 300 a. C. nadie en Cuntis la conoce (guía de habla §4.6).
-- **Lo que funciona de verdad** (base, ficha E0–E13): no presentar batalla en campo abierto; el monte y el desgaste; la emboscada (24 a. C., la promesa de grano, Dión LIII 29) con represalia segura; rendirse a tiempo y negociar (*deditio*: armas, rehenes, caballos y víveres a cambio de conservar el castro, Talábriga); no concentrarse en un solo monte (Medulio, final trágico en las fuentes, contado con sobriedad); colaborar o mantenerse leal (con premio).
+- **Lo que funciona de verdad** (base, ficha E0–E13): no presentar batalla en campo abierto; el monte y el desgaste; la emboscada (24 a. C., la promesa de grano, Dión LIII 29) con represalia segura; rendirse a tiempo (*deditio*: es sin condiciones y Roma decide después; a Talábriga, ciudad lusitana, Bruto le quitó armas, rehenes, caballos, víveres y el dinero común y luego le devolvió la ciudad, Apiano, *Iber.* 73, `05-conquista-romana.md` §3); no concentrarse en un solo monte (Medulio, final trágico en las fuentes, contado con sobriedad); colaborar o mantenerse leal (con premio).
 - **Cómo se juega:** sobre todo estrategia y diplomacia (rendirse, pactar, esconder, el monte) y algunas batallas en directo, con el ejército romano por unidades reales (equipo de `05-roma/roma-material-y-cultural.md`: nada de *lorica segmentata* en la conquista). El detalle es de la Fase 7 y depende de la pregunta 7.
 
 ## 4. Organizar el castro para la guerra (El común)
@@ -122,7 +122,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 |---|---|---|---|
 | **Los que salen** (partida) | Hombres de 16 a 45, sanos | Perseguir, incursiones, salir al encuentro | [RECONSTRUCCIÓN]: Diodoro V 34, 6; Justino 44, 3, 7. Edad mínima: decisión de diseño (16, P461) |
 | **La puerta y el parapeto** | Los que salen y, en la defensa extrema, todos los que pueden | Aguantar el paso, lanzar piedras y jabalinas desde arriba | [RECONSTRUCCIÓN] con Apiano (§6 de la biblia) |
-| **Vigías** | Mayores, jóvenes de 12–15, pastores | Mirar desde los sitios con vista, avisar | Visibilidad elegida (Fábrega 2005); el aviso con cuerno o voces, [RECONSTRUCCIÓN] (Iria) |
+| **Vigías** | Mayores, jóvenes de 12–15, pastores | Mirar desde los sitios con vista, avisar | Visibilidad elegida (Fábrega 2005); el aviso con cuerno o voces, [RECONSTRUCCIÓN] por analogía (`guia-de-habla.md` §8.2) |
 | **Guarda del ganado** | Pastores, con perros | Llevar el ganado dentro, defenderlo de noche | Perros 1–2 por rebaño [CONSENSO presencia, RECONSTRUCCIÓN número] |
 | **Refugio** | Quien cuida a niños pequeños, los mayores que no pueden | Llevar a los niños y la comida al sitio más fuerte; el agua | Sentido común de una comunidad pequeña [RECONSTRUCCIÓN] |
 | **Quien cura** | La que cura (o el que cura) y su aprendiz | Atender a los heridos detrás | `salud-medicina-y-curacion.md` |
@@ -135,7 +135,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 
 - **Las armas son objetos de cada casa** (0042 §5): lanzas, jabalinas, puñales y escudos los hace quien sabe (el herrero para el hierro, cualquiera con oficio para astas y escudos de madera y cuero), con calidad según su habilidad (Fase 2, herramientas). No hay armería común: cada casa arma a los suyos [RECONSTRUCCIÓN].
 - **El puñal de antenas es caro** (hierro y oficio): pocas casas tienen más de uno; es prestigio. La lanza y la jabalina son lo común. Las herramientas de trabajo (hacha, hoz, palo) también sirven, peor.
-- **La honda,** solo de pastores y para caza menor (P16): en la defensa, un pastor puede usarla; no es un arma de partida mientras Iria no encuentre base.
+- **La honda,** solo de pastores y para caza menor (P16): en la defensa, un pastor puede usarla; no es un arma de partida: no hay base leída de su uso en la guerra en el Noroeste [SIN VERIFICAR], y Estrabón no la nombra en el equipo lusitano (III 3, 6). Desde el parapeto se lanzan piedras a mano [RECONSTRUCCIÓN de sentido común].
 - **Lo que se ve:** en la tarjeta de cada grupo, iconos de lo que llevan («3 lanzas, 1 puñal, 2 escudos»). Pocas cifras.
 
 ### 4.4 Entrenamiento (provisional, P463)
@@ -146,7 +146,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 
 ### 4.5 La jefatura de guerra: aquí sí se manda (provisional, P448; con 0054 §2)
 
-**Mientras el castro está En peligro o Cercado, mandas como un señor**: mueves grupos, cambias puestos, ordenas salir o retirarse, y nadie te dice que no. Es la respuesta castreña a «mandar como un señor»: en una comunidad sin jefe, el que encabeza una partida o una defensa es obedecido mientras dura el peligro [RECONSTRUCCIÓN, analogía con sociedades segmentarias; → Iria].
+**Mientras el castro está En peligro o Cercado, mandas como un señor**: mueves grupos, cambias puestos, ordenas salir o retirarse, y nadie te dice que no. Es la respuesta castreña a «mandar como un señor»: en una comunidad sin jefe, el que encabeza una partida o una defensa es obedecido mientras dura el peligro [RECONSTRUCCIÓN por analogía lejana, sin fuente del Noroeste]. César dice de los germanos que en la guerra eligen a quien la dirija, con poder de vida y muerte, y que en paz no hay ningún mando común (*BG* VI 23, 4–5); Tácito, que sus jefes de guerra mandan «más con el ejemplo que con la autoridad» (*Germania* 7). Son autores romanos que hablan de otro pueblo: en el códice va como analogía, con las dos lecturas. En El común la jefatura la tiene la voz que guía sin que nadie la elija: es una abstracción de la interfaz; en Una vida, solo si te eligen (`guerra-creencias-y-comercio.md` §7).
 - **No cuesta prestigio dar órdenes en peligro.** Lo que se juega es el **resultado**: ganar una defensa o recuperar el ganado sube mucho el prestigio; perder gente por una mala orden lo baja, y las casas que perdieron a alguien te lo recuerdan.
 - **Al pasar el peligro**, se vuelve a lo de siempre: encargos y asamblea. Mantener la postura de peligro para seguir mandando es la tentación del tirano: cada semana sin amenaza real cuesta concordia y prestigio.
 - **Licencia:** si el rango alto del mando permite lanzar incursiones sin asamblea (`modos-de-juego.md` §4.10), eso se anota en el códice como licencia creativa.
@@ -181,7 +181,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 | **Retirarse** | Volver a un sitio (el castro, el monte), en orden si la moral aguanta |
 | **Hablar** | Parlamentar: alguien sale a hablar (pedir que se vayan, ofrecer algo, retar) |
 
-**Tres maneras de ir** (P464): **en línea** (hombro con hombro, escudos al frente; aguanta en un paso estrecho), **apiñados** (cerrados, para no ser rodeados) y **sueltos** (dispersos, para el monte y el bosque; mejor para lanzar y para huir). Nada de formaciones romanas: las tácticas indígenas son [RECONSTRUCCIÓN] y se explican así en el códice.
+**Tres maneras de ir** (P464): **sueltos** (dispersos, para el monte y el bosque; mejor para lanzar y para huir; es la manera por defecto), **en línea** (hombro con hombro para cerrar un paso estrecho: la puerta, el vado) y **apiñados** (cerrados, para no ser rodeados). Nada de formaciones romanas ni de muros de escudos: el escudo es pequeño. La base es poca y romana: Estrabón dice que los lusitanos son dados a la emboscada y a espiar, rápidos, ágiles y buenos en las maniobras (III 3, 6); César, que los soldados hechos a la manera lusitana atacaban a la carrera, sin guardar las filas, «sueltos y dispersos», y no tenían por vergüenza retroceder si los apretaban (*Guerra civil* I 44; los dos, cotejados). En línea y apiñados son [RECONSTRUCCIÓN] de sentido común; todo se explica así en el códice.
 
 **La emboscada** es la táctica que más premia saber: conocer el vado por donde volverán con el ganado, llegar antes y esperar. **La defensa del recinto** se juega en la puerta (aguantar), en el parapeto (lanzar desde arriba) y contra el fuego (apagar los tejados: un grupo con agua es tan útil como uno con lanzas).
 
@@ -226,7 +226,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 - **Como *Kingdom Come: Deliverance II*, adaptado:** primera persona; **pocas direcciones** de golpe (arriba, al lado, estocada); **parar con el escudo pequeño en el momento justo** (se para activamente, no se esconde uno detrás); esquivar; **lanzar la jabalina** (una o dos, y ya no las tienes); empujar con el escudo; agarrar y derribar (la lucha de las fiestas).
 - **La resistencia es tu cuerpo:** descanso, hambre, frío y heridas (0047–0049). Una persona cansada, hambrienta o mojada pelea peor; el que madruga para la emboscada llega descansado.
 - **La habilidad cuenta, la destreza también:** el nivel de Luchar y Lanzar fija el techo (cuánto aguantas, cuánto daño haces, lo rápido que paras); el gesto del jugador mueve el resultado dentro de su margen, como en el trabajo (P70: ±5–14 %).
-- **Se pelea hasta que alguien cede:** huir, rendirse o pedir parar existen para ti y para los demás. Matar a quien se rinde es posible y deja un agravio grave y fama de cruel (→ Iria, cómo tratarlo).
+- **Se pelea hasta que alguien cede:** huir, rendirse o pedir parar existen para ti y para los demás. Matar a quien se rinde es posible y deja un agravio grave y fama de cruel. Se cuenta con sobriedad: la cámara se aparta o funde a negro y queda una línea en la crónica, sin detalle (CLAUDE.md, contenido).
 - **Si diriges el grupo** (en Una vida, si te eligieron para encabezar; al bajar, si bajas al que encabeza): **órdenes de voz** con un menú rápido, como *Mount & Blade*: «¡Conmigo!», «¡Aguantad!», «¡Lanzad!», «¡A por ellos!», «¡Atrás!». Las órdenes las dice tu persona en voz alta, con la guía de habla.
 - **En Una vida no hay vista táctica:** ves lo que ve tu persona. Lo que sabe de la batalla es lo que ve y lo que le gritan.
 
@@ -255,7 +255,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 ### 7.2 Agravios: las cuentas pendientes (provisional, P466)
 
 - **Un agravio** es una deuda de honor entre dos casas o dos castros: lo crea un robo, una herida, una muerte o una ofensa, y tiene un peso (de «una vaca» a «una vida»).
-- **Se cierra** de cuatro maneras, de la más pacífica a la más cara (`cooperacion-y-conflicto.md` §5.3, [RECONSTRUCCIÓN]): **hablar** (los parientes de las dos partes median), **compensación** (sobre todo en ganado, según el peso), **un desafío o un juego de fuerza** (reconstrucción débil, → Iria) o **venganza** (que suele abrir otro agravio).
+- **Se cierra** de cuatro maneras, de la más pacífica a la más cara (`cooperacion-y-conflicto.md` §5.3, [RECONSTRUCCIÓN]): **hablar** (los parientes de las dos partes median), **compensación** (sobre todo en ganado, según el peso), **un desafío o un juego de fuerza** ([RECONSTRUCCIÓN] débil, con la analogía de Livio XXVIII 21, §3.2) o **venganza** (que suele abrir otro agravio).
 - **Si no se cierra,** pesa: los del otro castro roban más, las bodas entre los dos se paran, la gente lo recuerda en las conversaciones. Con los años, se olvida poco a poco.
 - **Lo que se ve:** en la ficha de cada vecino (diplomacia, Fase 5; ya asoma en Castrolandín), las cuentas abiertas en palabras («Nos deben dos vacas y una herida»).
 
@@ -267,7 +267,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 ### 7.4 Cautivos (provisional, P468; tema duro)
 
-- **Existe la captura de personas** (biblia, §2: [RECONSTRUCCIÓN] apoyada en fuentes; Estrabón habla de prisioneros). En el juego: **solo se rescatan o se canjean** (por ganado, por otro cautivo, en un pacto), y quien no vuelve se va a vivir con los otros. **No hay mecánica de esclavitud** ni de sacrificio: los sacrificios que cita Estrabón van solo al códice, como afirmación discutida (pregunta pendiente de `guerra-creencias-y-comercio.md`, ★ a).
+- **Existe la captura de personas** (biblia, §2: [RECONSTRUCCIÓN] apoyada en fuentes; Estrabón nombra prisioneros, pero solo en sacrificios y adivinación, y con «se dice»: III 3, 6–7). En el juego: **solo se rescatan o se canjean** (por ganado, por otro cautivo, en un pacto), y quien no vuelve se va a vivir con los otros. Esto último es una **simplificación del estudio**, no un dato: no sabemos qué era de los cautivos, y el códice lo dice así. **No hay mecánica de esclavitud** ni de sacrificio: los sacrificios que cita Estrabón van solo al códice, como afirmación discutida (pregunta pendiente de `guerra-creencias-y-comercio.md`, ★ a).
 - **Roma** vende como esclavos a quien se rebela tras rendirse (cántabros y astures, `si-gana-roma.md` §3): rama muy dura, contada con sobriedad, sin mostrarla.
 - La palabra en boca de la gente: «cautivo», nunca «esclavo» (guía de habla §3.7).
 
@@ -365,7 +365,7 @@ Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura 
 
 ## 15. Listas
 
-**→ Iria:**
+**→ Iria** (respondidas el 17-12 en [`guerra-revision-iria.md`](guerra-revision-iria.md) y `guerra-creencias-y-comercio.md` §7):
 1. La jefatura de guerra (§4.5): ¿hay analogías con base para «se obedece al que encabeza mientras dura el peligro» en sociedades segmentarias o en las fuentes del norte? ¿Cómo se marca en el códice?
 2. Los papeles de §4.2 y la edad mínima de 16 para salir.
 3. El desafío o combate de campeones para cerrar un agravio (§3.2, §7.2): ¿alguna base, o es licencia?

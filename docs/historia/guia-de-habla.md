@@ -110,6 +110,24 @@
 | druida, bardo, Samaín, Beltane, trisquel, «por Lug», runas | Ninguna fuente sobre el Noroeste que hemos leído los menciona. *Bardo*, «poeta celta», es un cultismo tomado del latín (DCECH). *Lugus* está [SIN VERIFICAR] en la biblia | Nada: no se sustituyen |
 | esclavo | — | «cautivo» (Estrabón habla de prisioneros: III 3, 6–7) |
 
+### 3.8 Lista para el validador (P457; 17-12-2026)
+
+Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente (`modos-de-juego.md` §10.6). Sale de §3.1–§3.7 y de §4.5–§4.6; si se cambia una de esas tablas, se cambia aquí. Antía la puede pasar a un archivo de datos tal cual.
+
+- **Cómo se busca:** palabra entera, sin mayúsculas ni tildes, con plurales y femeninos («celta» caza «celtas»; «hora» no debe saltar en «ahora»).
+- **Excepciones:** lo dice un romano (§1); la época lo permite (moneda y «los de Roma» en la fase final, §3.5); o es voz del juego y no de una persona (§1).
+- **Error** (no entra nunca en boca de una persona del castro):
+  - religión: adiós, Dios (en singular), bendito, bendecir, milagro, pecado, infierno, diablo, demonio, ángel, rezar, padrino, madrina, compadre, comadre, ahijado, Navidad, Pascua, Carnaval, Cuaresma, San Juan, Todos los Santos, Jesús, moro;
+  - árabe y medieval: ojalá, alcalde, alguacil, arroba, celemín, quintal, aceite;
+  - calendario: lunes, martes, miércoles, jueves, viernes, sábado, domingo, semana, quincena, los doce meses, minuto, reloj, siglo, década, «antes de Cristo»;
+  - medidas: metro, kilómetro, kilo, litro, hectárea, legua, milla, fanega, ferrado, «por ciento», %;
+  - dinero y escritura: dinero, sueldo, salario, mercado, escribir, escrito, firmar, papel, libro, carta;
+  - plantas, animales y cosas: patata, maíz, judía, tomate, pimiento, arroz, azúcar, naranja, limón, café, gallina, gato, castaña, hórreo, acero, pólvora, botón, pantalón, infección, microbio, virus, tumor, cáncer, depresión, estrés;
+  - pueblos y cargos: celta, galaico, gallego, Galicia, España, Portugal, patria, nación, tribu, clan, rey, príncipe, vasallo, caudillo, jefe, esclavo;
+  - tópicos y nombres: druida, bardo, Samaín, Beltane, trisquel, Lug, Lugus, runa, Bandua, Nabia, Reue, Cosus, Ith, mouro, meiga, Santa Compaña; Alto do Castro, Castrolandín, Cuntis, Umia (§4.5);
+  - registro: vale, ok, guay, empero.
+- **Aviso** (depende del sentido; lo mira una persona): hora (sí «a la hora de comer», no «a las tres»), segundo (ordinal sí), grado, vara (palo sí, medida no), banco (asiento sí: Estrabón III 3, 7 habla de bancos corridos), interés, moneda y Roma (según la época), leer (las huellas sí, un texto no), apuntar, gallo, castaño (color del pelo o de la capa sí; el árbol no), vino (de banquete sí, de diario no), cielo (el de arriba sí, el de los muertos no), cura (remedio sí, el sacerdote no), santo, noble, señor, tío (pariente sí, apelativo no), aldea, cristal, mas, vos.
+
 ## 4. Cómo nombrar las cosas
 
 ### 4.1 El tiempo

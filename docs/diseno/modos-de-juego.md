@@ -198,7 +198,7 @@ Es la campaña tutorial tal como está (`campanas.md`, cuatro capítulos). Se a�
 #### 4.10.2 El prestigio: se gana con las casas bien, se gasta al mandar (P444)
 
 - **Qué es:** una reserva de **0 a 100** que mide cuánto te deben por lo que has hecho por la comunidad. Es la *timé* de Estrabón III 3, 7 leída como «recompensa por los servicios prestados a la comunidad», valor, seguridad y concordia (Sastre 2004: 109) [DEBATIDO; en un castro pequeño, RECONSTRUCCIÓN, `cooperacion-y-conflicto.md` §7]. En El común lo tiene «la voz que guía», que es una abstracción de la interfaz (0052); en Una vida lo tiene tu persona, con las mismas reglas.
-- **El nombre** (P444): **Prestigio** ★; otras: «Autoridad», «Palabra» (Iria revisa; es palabra de interfaz, no de la gente).
+- **El nombre** (P444): **Prestigio** ★ (revisado por Iria: vale como palabra de la interfaz; «Palabra» no, porque ya es una habilidad, `habilidades.md`; «Autoridad» vale, pero suena a cargo). En boca de la gente no se dice «prestigio»: «le hacen caso», «lo respetan», «se le escucha» (guía de habla §4.4).
 - **Al empezar Castrolandín:** 30 (propuesta).
 
 **Cómo se gana y se pierde** (cifras de partida, **sin medir**):
@@ -258,7 +258,8 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 |---|---|
 | Prestigio que se gana por servicios (valor, seguridad, concordia, generosidad) | [DEBATIDO]/[RECONSTRUCCIÓN] con base (Estrabón III 3, 7; Sastre 2004: 109) |
 | Encargos que se aceptan o no; asamblea de cabezas de casa | [RECONSTRUCCIÓN] (0018 §10; `cooperacion-y-conflicto.md` §2 y §7) |
-| Jefatura de guerra: se obedece a quien encabeza mientras dura el peligro | [RECONSTRUCCIÓN], por confirmar (`guerra.md` §4.5) |
+| Jefatura de guerra: se obedece a quien encabeza mientras dura el peligro | [RECONSTRUCCIÓN] por analogía lejana (germanos: César, *BG* VI 23, 4–5; Tácito, *Germania* 7, que matiza: «más con el ejemplo»); que la tenga la voz que guía sin elección es abstracción de la interfaz (`guerra.md` §4.5) |
+| Los rangos «Te oyen», «Te escuchan»: se escucha a cada uno según su edad, su fama en la guerra y su palabra, y convence más que manda | [RECONSTRUCCIÓN] con eco en Tácito (*Germania* 11: «audiuntur, auctoritate suadendi magis quam iubendi potestate»), analogía lejana; Estrabón III 3, 7 solo dice «por edad y rango» |
 | Ordenar zonas comunales sin asamblea | Abstracción de interfaz: en la realidad lo decidirían la costumbre y las casas; se explica en el códice |
 | Rango «Mandas» (imponer una votación, incursión sin asamblea) | **Licencia creativa**, anotada en el códice («¿Quién mandaba en un castro?») |
 
@@ -306,7 +307,7 @@ El cuerpo (andar, correr, cargar, trabajar con gesto, luchar), lo que lleva («T
 
 ### 5.7 Combate (decidido en la idea, 0054 §3; el diseño completo, en [`guerra.md`](guerra.md) §6)
 
-- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha; las estatuas de guerreros son de la fase final, así que llevarlas al 300 a. C. es [RECONSTRUCCIÓN]): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
+- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha: las estatuas de guerreros se fechan entre los ss. V–IV a. C. y el cambio de era según autores, así que llevar su equipo al 300 a. C. es [RECONSTRUCCIÓN] posible, no segura): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
 - **Como *Kingdom Come*, adaptado:** golpes con dirección (pocas: arriba, al lado y estocada), parar con la *caetra* en el momento justo (es pequeña: se para activamente, no se esconde uno detrás), esquivar, lanzar la jabalina. La **resistencia** es la de tu persona (descanso y hambre, 0047): una persona cansada o hambrienta pelea peor. Las **heridas** son las de la salud (cortes, golpes, sangrar, días en cama), con la que cura.
 - **Cuándo se lucha:** robos de ganado, peleas entre personas (a puños o con palo; la asamblea juzga después), caza peligrosa (el jabalí que embiste), y en una batalla como un combatiente más. Si tu persona dirige el grupo, da órdenes sencillas (seguidme, aguantad, retirada), como en *Mount & Blade*.
 - **Juegos de fuerza:** Estrabón describe competiciones de los montañeses: pugilato, carrera, escaramuza y combate por grupos (III 3, 7, cotejado; [DEBATIDO] su alcance, Sastre 2004 las liga a los grandes castros tardíos). En versión modesta ([RECONSTRUCCIÓN]), la lucha y las carreras en las fiestas sirven para entrenar y ganar prestigio sin sangre.
@@ -562,12 +563,12 @@ ANDERCA · de la casa de Boutius · te mira y se aparta del fuego
 | Rumores en la taberna | **Rumores** que viajan de persona en persona y se deforman (§10.4); no hay taberna: el hogar, la fuente, la era, el banquete y las visitas | Sin taberna ni mercado hacia el 300 a. C. |
 | Encuentros en el camino | **Lo inesperado** (§10.3), de una tabla de situaciones que salen de la simulación | Sorpresa con causa |
 | Persuadir, intimidar o impresionar, según habilidades, reputación y aspecto | **Maneras de convencer** (§10.5) con la habilidad **Palabra** (`habilidades.md`), la relación, el carácter, tu prestigio y tu aspecto | Se ve la reacción, no los dados |
-| Juegos de dados en la taberna | **Retos y juegos de las fiestas** (lucha, carreras, lanzar; Estrabón III 3, 7 en versión modesta, [RECONSTRUCCIÓN]); juegos de mesa, solo si Iria encuentra base | Sin base leída de dados en los castros |
+| Juegos de dados en la taberna | **Retos y juegos de las fiestas** (lucha, carreras, lanzar; Estrabón III 3, 7 en versión modesta, [RECONSTRUCCIÓN]); juegos de mesa, por ahora no | Sin dados leídos en los castros. Hay noticia de un posible tablero de cerámica con fichas en Castro Curbín (Arzúa) y otro en el museo de Viladonga, sin fecha leída [SIN VERIFICAR: artículo de *Lucentum* 43 bloqueado, `tareas-pc.md` §4]. Si se confirma uno del Hierro II, entra |
 | Una historia principal con diálogos escritos | Pocas historietas y misiones de persona (§10 bis) | 21 a |
 
 ### 10.2 Charla cotidiana y «lo que se oye» (P453)
 
-- **Al pasar:** una línea, sin abrir conversación, según la franja, el tiempo, la tarea, el parentesco y tu aspecto: «Buena mañana para segar», «Vienes empapada, ¿eh?», «Tu madre te andaba buscando», «Si sigue así, no se seca la parva». Si respondes (una tecla), hay 2–3 frases más.
+- **Al pasar:** una línea, sin abrir conversación, según la franja, el tiempo, la tarea, el parentesco y tu aspecto: «Buena mañana para segar», «Vienes empapada», «Tu madre te andaba buscando», «Si sigue así, no se seca la parva». Si respondes (una tecla), hay 2–3 frases más.
 - **Trabajando juntos:** la charla de las microdecisiones (§7.4) usa la lista de «charlar de…» (guía de habla §4.6).
 - **La charla del fuego:** al anochecer, en tu casa, la familia habla del día: lo que hizo cada uno, lo que preocupa, lo que viene (1–3 temas, sacados del día de la casa). En Una vida es una escena corta que se puede saltar; da la textura de *Kingdom Come* sin escribir una trama, y alimenta «Tú → Hoy».
 - **Lo que se oye:** la gente habla entre sí en la era, la fuente, la obra y junto al fuego. Si te paras cerca, oyes la conversación (en subtítulos; las lejanas, murmullo sin palabras, P3). A veces trae algo nuevo, que pasa a «Lo que sabes» con su grado («lo oíste»).
@@ -620,7 +621,7 @@ Cuando pides, buscas apoyo o reprochas, eliges **cómo**:
 - **Registros:** por edad y relación (los niños, frases cortas; los mayores, el castro viejo y lo que se hacía antes); se nombra como en §4.3 («Reburrus, hijo de Camalus», «la casa de Camalus»); el tiempo por la faena y las lunas, las medidas con el cuerpo.
 - **Lo de fuera** solo como rumor lejano («dicen que en la costa…», §4.6 «con cuidado»). **Nadie dice** dioses con nombre, Roma antes de conocerla, dinero, meses, «celtas» ni «Alto do Castro».
 - **Variedad:** al menos 6 variantes por plantilla; la misma persona no repite la misma frase en 10 días.
-- **Para Antía:** que `validar_datos.py` compruebe las plantillas contra una **lista de palabras prohibidas** sacada de la guía §3 (meses, «Dios», «tribu», «celta», moneda…). Es un control barato y evita errores antes de que lleguen a Iria.
+- **Para Antía:** que `validar_datos.py` compruebe las plantillas contra una **lista de palabras prohibidas**. La lista es la de la guía de habla §3.8 (Iria, 17-12), con dos niveles: **error** (nunca en boca de nadie) y **aviso** (depende del sentido: «banco», «vara», «tío»…), y con excepciones por época y por quien habla (un romano, la fase final). Es un control barato, pero no sustituye a la revisión: una lista no ve el sentido.
 - **En el texto:** `charlar <persona>` (charla de «charlar de…»), `oir` (lo que se dice cerca) y `rumores` (lo que sabes, con su grado).
 
 ## 10 bis. Historias y misiones (0054 §4; provisional P449–P452)
@@ -662,14 +663,14 @@ Cuando pides, buscas apoyo o reprochas, eliges **cómo**:
 - **En Una vida:** si tu persona encaja en el papel (edad, casa), la protagonizas; si no, la misión se adapta: la acompañas, o se convierte en una historieta de la que te enteras. Con la 18 b no se cambia de persona en Una vida.
 - **Se puede fallar;** las consecuencias quedan en la partida.
 
-### 10 bis.5 Ejemplos en Castrolandín (semilla 42; frases de muestra, pendientes de Iria)
+### 10 bis.5 Ejemplos en Castrolandín (semilla 42; revisados por Iria el 17-12)
 
 | Capítulo | Misión de persona | Historietas (dos de las 6–8) |
 |---|---|---|
-| **1. El cerro nuevo** | **«Antes de la primera lluvia»:** bajas a Anderca (casa de Boutius) cuando amenaza el primer temporal: juntar ramas y paja (de escanda o cebada), pedir ayuda a dos personas, levantar un abrigo y meter dentro a los niños secos. Enseña andar, coger, pedir ayuda y mojarse. Si sale bien, la casa de Boutius te escucha más y +3 de prestigio; si no, catarros en la casa | **«La cabra del castro viejo»:** una cabra de Alto do Castro entra en un sembrado. Devolverla, atarla y avisar, o quedársela; después, su dueño viene: pedir compensación por lo pisado, perdonar o discutir. Deja un rumor («los del cerro son de fiar» o «se quedan lo ajeno»). **«El que no quiso venir»:** el padre de alguien se quedó en el castro viejo; su hija lo echa de menos: visitarlo, convencerlo, dejarlo |
+| **1. El cerro nuevo** | **«Antes del temporal»:** bajas a Anderca (casa de Boutius) cuando amenaza el primer temporal: juntar ramas y brezo, retama o junco (paja no hay: la primera siega en el cerro aún no ha llegado, `trabajo-tiempos-y-rendimientos.md` §7.1 bis), pedir ayuda a dos personas, levantar un abrigo y meter dentro a los niños secos, **o llevarlos a dormir al castro viejo**, a unos 750 m, con los abuelos (es lo que haría cualquiera; cuesta la tarde). Enseña andar, coger, pedir ayuda y mojarse. Si sale bien, la casa de Boutius te escucha más y +3 de prestigio; si no, catarros en la casa | **«La cabra del castro viejo»:** una cabra de Alto do Castro entra en un sembrado. Devolverla, atarla y avisar, o quedársela; después, su dueño viene: pedir compensación por lo pisado, perdonar o discutir. Deja un rumor («los del cerro son de fiar» o «se quedan lo ajeno»). **«El que no quiso venir»:** el padre de alguien se quedó en el castro viejo; su hija lo echa de menos: visitarlo, convencerlo, dejarlo |
 | **2. La segunda siega** | **«Pedir al castro viejo»:** con quien tenga más parientes allí, ir a Alto do Castro a pedir grano prestado para llegar a la siega: hablar con tres cabezas de casa usando las maneras de convencer (§10.5), prometer cuándo se devuelve. Enseña la conversación y el parentesco | **«Lo que vio Camalus»:** vuelve de explorar diciendo que vio humo y gente en el collado. ¿Atentos, mandar a mirar o nada? Eran pastores de otro valle (un vecino nuevo) o ladrones (prepara el robo del capítulo 4). Enseña rumores y posturas. **«La ayuda que no se devuelve»:** una casa no puede devolver las jornadas de la siega; mediar o dejarlo |
 | **3. Echar raíces** | **«La aprendiza»:** llevar a una joven a que la que cura la acepte: ayudarla en tres enfermos, traer plantas, curar a uno sola | **«Un sitio para dos»:** una pareja joven pide sitio para su cabaña y dos casas lo quieren junto a la suya. **«Los juegos de la fiesta»:** lucha y carreras; los jóvenes ganan prestigio y, al final, estalla una pelea de verdad |
-| **4. Un castro de verdad** | **«La noche del robo»** (`guerra.md` §3.1): bajas al pastor joven de guardia: ladran los perros, faltan vacas; seguir el rastro hasta el vado antes del alba y elegir: esperar escondidos, hablar, pelear o volver a por ayuda. Enseña el bucle de la guerra | **«El primero que nació aquí»:** el primer niño del cerro se hace mayor y hay que pensar con quién se casa y en qué castro (el reloj del capítulo). **«El agravio»:** si la noche del robo dejó un herido o un muerto, la otra parte pide o debe compensación |
+| **4. Un castro de verdad** | **«La noche del robo»** (`guerra.md` §3.1): bajas al pastor joven de guardia: ladran los perros, faltan vacas; seguir el rastro con la primera luz (de noche no se ven las huellas) hasta el vado y elegir: esperar escondidos, hablar, pelear o volver a por ayuda. Enseña el bucle de la guerra | **«El primero que nació aquí»:** el primer niño del cerro se hace mayor y hay que pensar con quién se casará y en qué castro, cuando tenga la edad (18 como mínimo, regla de contenido; el reloj del capítulo, P212). **«El agravio»:** si la noche del robo dejó un herido o un muerto, la otra parte pide o debe compensación |
 
 ### 10 bis.6 La aventura larga, más adelante (sin diseñar)
 

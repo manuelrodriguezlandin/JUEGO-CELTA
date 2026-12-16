@@ -112,3 +112,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apto con cambios, sin veto: `docs/diseno/modos-de-juego-revision-iria.md`. Posturas 18b, 19b, 20a, 21a, 22a→c (22b IA: solo licencia).
 - Error a vigilar: usar las isocronas de Fábrega (15/30/45 min) como «lo que se conoce»; son entorno de trabajo. Carros: sin prueba leída (fuera). Lámina con molino: de vaivén.
 - Apiano Iber. 71–72 (mujeres brácaras) ya cotejado en Perseus (05-conquista-romana). Bloqueados: gynaikesmulieres.ub.edu, fgh.perseids.org; Appian no está en LacusCurtius.
+
+## 17-12 (revisión de guerra.md y mando, 0054)
+- Apto con cambios, sin veto: `docs/diseno/guerra-revision-iria.md`; biblia nueva en `guerra-creencias-y-comercio.md` §7. Posturas 23–27: c, c, a, a, a.
+- Latin Library funciona con curl: `caesar/gall6.shtml` (BG VI 23: jefes de guerra, latrocinia, voluntarios), `caesar/bc1.shtml` (BC I 44: lucha «rari dispersique» a la lusitana; `civ1` no existe), `tacitus/tac.ger.shtml` (Germ. 7 y 11: «audiuntur… suadendi magis quam iubendi»), `livy/liv.28.shtml` (XXVIII 21, Corbis y Orsua). LacusCurtius Estrabón `Strabo/3C*.html` (III 3, 6–7). Perseus por sección de Apiano da «invalid query». rua.ua.es bloqueado.
+- Me corregí: las estatuas de guerreros NO son «de la fase final»: fecha [DEBATIDO] (ss. V–IV a cambio de era). Vigilar también: *deditio* no es trato; «no hay destrucciones» = falta de prueba.
+- Pendiente: entrada del códice «¿Quién mandaba en un castro?» cuando el director responda la 27.

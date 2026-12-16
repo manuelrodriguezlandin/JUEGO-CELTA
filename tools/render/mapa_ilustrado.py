@@ -172,36 +172,135 @@ def crown_sprite(r, col, seed, alder=False):
     return im.resize((size // k, size // k), Image.LANCZOS)
 
 
-def lobe_sprite(R, seed, edge=True):
-    """One billow of a cloud bank (our own drawing): pale top, shaded underside, inked rim on the edge
-    billows and a faint rim inside the bank, and two short engraved arcs in the shade."""
-    k = 3
-    S = int(R * k * 2.3)
+CLOUD = np.array([216, 215, 206]) / 255          # the paper-grey of the cloud bank
+CLOUD_INK = np.array([56, 58, 64]) / 255
+
+
+def _erosion_depth(m, n):
+    """How many erosion steps each pixel of mask m survives (city and chessboard alternated, so the
+    result is close to an octagonal distance), up to n. Outside the image the mask goes on."""
+    d = np.zeros(m.shape, float)
+    cur = m.copy()
+    for i in range(n):
+        d += cur
+        e = cur.copy()
+        e[1:] &= cur[:-1]
+        e[:-1] &= cur[1:]
+        e[:, 1:] &= cur[:, :-1]
+        e[:, :-1] &= cur[:, 1:]
+        if i % 2:
+            e[1:, 1:] &= cur[:-1, :-1]
+            e[:-1, :-1] &= cur[1:, 1:]
+            e[1:, :-1] &= cur[:-1, 1:]
+            e[:-1, 1:] &= cur[1:, :-1]
+        cur = e
+        if not cur.any():
+            break
+    return d
+
+
+def spiral_sprite(r, hand, seed):
+    """A curl of ink (our own drawing, after the spirals carved on castro stones): a disc of cloud
+    paper and an inked spiral of about two turns that thins towards its eye. Outer end at angle 0."""
+    k = 4
+    R = r * k
+    S = int(R * 2.6)
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = S / 2
-    rr = R * k
-    fill = (204, 205, 199)
-    d.ellipse([c - rr, c - rr, c + rr, c + rr], fill=fill + (255,))
-    # shade: a crescent along the underside, hatched like an engraving
-    sh = Image.new("L", (S, S), 0)
-    ds = ImageDraw.Draw(sh)
-    ds.ellipse([c - rr, c - rr, c + rr, c + rr], fill=255)
-    ds.ellipse([c - rr * 1.02, c - rr * 1.22, c + rr * 0.9, c + rr * 0.62], fill=0)
-    shade = Image.new("RGBA", (S, S), (150, 152, 150, 255))
-    im.paste(shade, (0, 0), sh)
-    for j_ in range(-6, 7):
-        x_ = c + j_ * rr * 0.16
-        d.line([(x_ - rr * 0.1, c + rr * 0.35), (x_ + rr * 0.25, c + rr)], fill=(110, 112, 112, 120), width=int(k * 0.8))
-    im.putalpha(Image.eval(sh.point(lambda v: 255), lambda v: v) if False else im.getchannel("A"))
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).ellipse([c - rr, c - rr, c + rr, c + rr], fill=255)
-    im.putalpha(mask)
-    d = ImageDraw.Draw(im)
-    rim = (52, 54, 58, 175) if edge else (84, 88, 92, 110)
-    d.arc([c - rr, c - rr, c + rr, c + rr], 150, 390, fill=rim, width=int(k * (1.4 if edge else 1.0)))
-    d.arc([c - rr, c - rr, c + rr, c + rr], 30, 150, fill=(60, 62, 66, 150 if edge else 90), width=int(k * 1.1))
+    rng = np.random.default_rng(seed)
+    fill = tuple(int(v * 255) for v in CLOUD) + (255,)
+    d.ellipse([c - R, c - R, c + R, c + R], fill=fill)
+    turns = 2.1 + rng.uniform(-0.15, 0.2)
+    th = np.linspace(0, turns * 2 * math.pi, 220)
+    rho = R * (1 - th / (turns * 2 * math.pi) * 0.86) ** 1.15
+    pts = [(c + p_ * math.cos(hand * t_), c + p_ * math.sin(hand * t_)) for p_, t_ in zip(rho, th)]
+    ink = tuple(int(v * 255) for v in CLOUD_INK) + (255,)
+    for i in range(len(pts) - 1):
+        w = k * (3.0 - 1.9 * i / len(pts))
+        d.line([pts[i], pts[i + 1]], fill=ink, width=max(1, int(round(w))))
+    # a little shade in the lower half of the curl, hatched
+    for j in range(-5, 6):
+        x_ = c + j * R * 0.15
+        d.line([(x_, c + R * 0.35), (x_ + R * 0.12, c + R * 0.78)], fill=ink[:3] + (70,), width=max(1, int(k * 0.7)))
     return im.resize((S // k, S // k), Image.LANCZOS)
+
+
+def ink_clouds(img, cloud):
+    """The fog where nobody has been, as a bank of layered clouds drawn in ink, flat like an engraving:
+    a smooth field (the depth inside the bank, wobbled by noise) gives three strata; the edge of each
+    stratum is scalloped by flat arcs set along it, some of them rolled into a spiral curl (our own motif,
+    after the spirals carved on castro stones); the lower side of each scallop is hatched with horizontal
+    lines, and the bank casts a soft shadow on the map. Flat, not shaded like buns."""
+    s = 6
+    h_, w_ = H // s, W // s
+    small = np.asarray(Image.fromarray((cloud * 255).astype(np.uint8)).resize((w_, h_), Image.BILINEAR)) > 127
+    f = (_erosion_depth(small, 90) - _erosion_depth(~small, 30)).astype(float)
+    f = acuarela.blur(f, 3.5) * s
+    f = np.asarray(Image.fromarray(f.astype(np.float32), "F").resize((W, H), Image.BICUBIC)).astype(float)
+    f = f + 10 * acuarela.noise(H, W, 140, 61) + 26 * acuarela.noise(H, W, 460, 62)
+    fy, fx = np.gradient(f)
+    gm = np.hypot(fx, fy) + 1e-6
+    yy = np.arange(H)[:, None] * np.ones((1, W))
+    xx = np.ones((H, 1)) * np.arange(W)[None, :]
+    hatch = np.clip(1.15 - np.abs((yy % 6) - 3.0), 0, 1)
+    arr = np.asarray(img).astype(float) / 255
+    rgb = arr[..., :3]
+    crng = np.random.default_rng(65)
+    curls = []
+    first = True
+    for L, cell, rr, tone in ((-18.0, 64, (24, 44), 0.0), (70.0, 80, (20, 36), 0.02), (170.0, 96, (16, 30), 0.035),
+                             (300.0, 110, (16, 28), 0.045)):
+        F = (f - L) / gm                                       # signed distance (px) to the stratum's base line
+        # scallops: flat discs set along the line, a little inside, so each bulges out as an arc
+        for cy0 in range(0, H, cell):
+            for cx0 in range(0, W, cell):
+                ox, oy = int(crng.integers(0, cell // 2)), int(crng.integers(0, cell // 2))
+                blk = (slice(cy0 + oy // 2, min(H, cy0 + cell)), slice(cx0 + ox // 2, min(W, cx0 + cell)))
+                sc = np.abs(F[blk])
+                if sc.size == 0:
+                    continue
+                j = np.unravel_index(np.argmin(sc), sc.shape)
+                py, px = j[0] + blk[0].start, j[1] + blk[1].start
+                if abs(F[py, px]) > 1.5:
+                    continue
+                r = crng.uniform(*rr)
+                nx_, ny_ = -fx[py, px] / gm[py, px], -fy[py, px] / gm[py, px]
+                cx_, cy_ = px - nx_ * r * 0.42, py - ny_ * r * 0.42
+                y0_, y1_ = max(0, int(cy_ - r - 2)), min(H, int(cy_ + r + 3))
+                x0_, x1_ = max(0, int(cx_ - r - 2)), min(W, int(cx_ + r + 3))
+                if y0_ >= y1_ or x0_ >= x1_:
+                    continue
+                dd = r - np.hypot(xx[y0_:y1_, x0_:x1_] - cx_, yy[y0_:y1_, x0_:x1_] - cy_)
+                F[y0_:y1_, x0_:x1_] = np.maximum(F[y0_:y1_, x0_:x1_], dd)
+                if crng.random() < (0.16 if first else 0.10) and ny_ > -0.3:
+                    curls.append((cx_, cy_, r * 0.72, 1 if crng.random() < 0.5 else -1))
+        alpha = np.clip(F + 0.5, 0, 1)
+        if first:                                              # the bank's shadow on the map, down and right
+            sh = np.zeros((H, W))
+            sh[16:, 12:] = alpha[:-16, :-12]
+            sh = acuarela.blur(sh, 12) * (1 - alpha) * 0.30
+            rgb *= (1 - sh)[..., None]
+        # this stratum: flat paper-grey, hatched along the inside of its lower edge
+        Fy, Fx = np.gradient(F)
+        down = np.clip(-Fy / (np.hypot(Fx, Fy) + 1e-6) * 1.5, 0, 1)
+        band = np.clip(1 - F / 15, 0, 1) * (F > 0) * down
+        body = np.broadcast_to(CLOUD * (1 + tone), (H, W, 3))
+        body = body * (1 - 0.45 * (band * hatch)[..., None]) * (1 - 0.05 * band[..., None])
+        rgb[:] = rgb * (1 - alpha[..., None]) + body * alpha[..., None]
+        wl = 3.0 if first else 2.2
+        a_ = np.clip(wl / 2 + 0.5 - np.abs(F), 0, 1)
+        rgb[:] = rgb * (1 - a_[..., None]) + CLOUD_INK * a_[..., None]
+        first = False
+    out = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
+    cache = {}
+    for cx_, cy_, r, hand in curls:
+        key = (int(r), hand)
+        if key not in cache:
+            cache[key] = spiral_sprite(key[0], hand, key[0] * 7)
+        rot = cache[key].rotate(float(crng.uniform(0, 360)), resample=Image.BICUBIC)
+        out.alpha_composite(rot, (int(cx_ - rot.width / 2), int(cy_ - rot.height / 2)))
+    return out
 
 
 # ---------------------------------------------------------------- drawing helpers
@@ -316,8 +415,8 @@ def render(world, name, seed=0):
     mpp = (x1 - x0) / W                                         # metres per pixel
     near = name == "cerca"
     k = 1.6 if near else 1.0                                     # line weight
-    E = 3.4 if not near else 1.6                                 # castros larger than life: layout
-    Hs = 8.5 if not near else 22.0                               # and huts (radius in pixels)
+    E = 3.4 if not near else 2.5                                 # castros larger than life: layout
+    Hs = 8.5 if not near else 15.0                               # and huts (radius in pixels)
 
     def P(x, y):
         return (x - x0) / mpp, (y1 - y) / mpp
@@ -337,6 +436,7 @@ def render(world, name, seed=0):
     rel = z - acuarela.blur(z, 500 / mpp)                       # height over the surroundings (ridges +)
     t = world.grid(world.t, gx, gy)
     tC = world.grid(world.tC, gx, gy)
+    tA = world.grid(world.tA, gx, gy)
     g = world.grid(world.grade, gx, gy)
     dA = np.hypot(gx - world.A[0], gy - world.A[1])
     dC = np.hypot(gx, gy)
@@ -344,10 +444,15 @@ def render(world, name, seed=0):
     # ---- land cover (reconstruction): woods, heath, pasture, worn ground
     n1 = fbm(gx, gy, 700, 11)
     n2 = fbm(gx, gy, 160, 12)
-    open_near = np.clip((10 - t) / 5, 0, 1)                    # cut and grazed round the castros
+    # cut and grazed round the castros: wide round the old one (centuries of fields and grazing), only a
+    # small clearing round the new one in its first year (it was oak wood with heath, as its charcoal says)
+    open_near = np.maximum(np.clip((9 - tA) / 4, 0, 1), np.clip((3.2 - tC) / 1.4, 0, 1))
     wood = 0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
     wood_m = wood > 0.12
-    heath_m = (~wood_m) & ((rel + 18 * n2 > 6) | (n1 + 0.4 * n2 > 0.25)) & (t > 5)
+    # grazed grass only within reach of the herds (the old castro's centuries of grazing, the new one's first
+    # year), heath and gorse on the rest of the open ground, as the pollen under the old parapet says
+    grazed = (tA + 2.5 * n2 < 14) | (tC + 2.5 * n2 < 6)
+    heath_m = (~wood_m) & ((rel + 18 * n2 > 6) | (n1 + 0.4 * n2 > 0.25) | ~grazed) & (t > 5)
     worn = (dC < 70) | (dA < 62)
     base = np.empty((H, W, 3))
     base[:] = np.array([0.74, 0.74, 0.50])                     # pasture
@@ -397,6 +502,7 @@ def render(world, name, seed=0):
             fields.append((fx, fy, ang, frng.uniform(55, 95), frng.uniform(26, 40), frng.integers(0, 3)))
             n -= 1
     FCOL = [(196, 186, 104), (178, 168, 92), (172, 148, 104)]          # green-gold cereal, greener, fallow
+    field_polys = []
     for fx, fy, ang, L, Wd, kind in fields:
         ca, sa = math.cos(ang), math.sin(ang)
         corners = []
@@ -405,6 +511,7 @@ def render(world, name, seed=0):
             wy = fy + u * L / 2 * sa + v * Wd / 2 * ca + frng.normal(0, 3)
             corners.append(P(wx, wy))
         d.polygon(corners, fill=FCOL[kind])
+        field_polys.append(corners)
         # furrows along the long side
         for f in np.linspace(-0.4, 0.4, 7 if near else 4):
             a0 = P(fx - L / 2 * ca * 0.92 - f * Wd * sa, fy - L / 2 * sa * 0.92 + f * Wd * ca)
@@ -467,6 +574,23 @@ def render(world, name, seed=0):
             for dx in (-1.6, 0, 1.6):
                 d.line([(jx_ + dx * k, jy_), (jx_ + dx * 1.6 * k, jy_ - 3.5 * k)], fill=(96, 108, 58, 200), width=1)
 
+    # pasture is never a lawn: gorse and broom bushes, thicker towards the wood edges
+    edge_w = acuarela.blur(wood_m.astype(float), 40 if near else 14)
+    sp4 = 30 if near else 16
+    for py_ in range(0, H, sp4):
+        for px_ in range(0, W, sp4):
+            jx_, jy_ = px_ + rng.uniform(0, sp4), py_ + rng.uniform(0, sp4)
+            ix, iy = int(jx_) % W, int(jy_) % H
+            if wood_m[iy, ix] or worn[iy, ix] or g[iy, ix] > 2.6:
+                continue
+            p_ = (0.10 + 0.9 * edge_w[iy, ix]) * (0.55 if heath_m[iy, ix] else 1) * (1 - 0.8 * open_near[iy, ix] * (dA[iy, ix] < 160))
+            if rng.random() > p_:
+                continue
+            s_ = (4.2 if near else 2.4) * rng.uniform(0.7, 1.3)
+            c_ = (104, 112, 56) if rng.random() < 0.6 else (138, 130, 58)       # gorse, broom
+            d.ellipse([jx_ - s_ + 1.5, jy_ - s_ * 0.5 + 1.5, jx_ + s_ + 1.5, jy_ + s_ * 0.6 + 1.5], fill=(60, 62, 34))
+            d.ellipse([jx_ - s_, jy_ - s_ * 0.75, jx_ + s_, jy_ + s_ * 0.5], fill=c_, outline=INK, width=1)
+
     # ---- trees: crowns on a jittered grid in metres, drawn from the back (north) to the front
     sprites = {}
     r_px = (7.0, 10.0) if not near else (11.0, 17.0)
@@ -485,9 +609,14 @@ def render(world, name, seed=0):
         if a.max() > 1.5:
             rd.line([tuple(v) for v in p], fill=255, width=int((22 if near else 10) * (1 if near else 1)))
     river_px = (np.asarray(rimg) > 0) & ~worn
+    fimg = Image.new("L", (W, H), 0)
+    fd = ImageDraw.Draw(fimg)
+    for poly in field_polys:
+        fd.polygon(poly, fill=255)
+    field_px = np.asarray(fimg.filter(ImageFilter.MaxFilter(9))) > 0
     keep = []
     for i_, (a_, b_) in enumerate(zip(ip, jp)):
-        if g[b_, a_] > 2.6:                                   # under the clouds: not drawn
+        if g[b_, a_] > 2.6 or field_px[b_, a_]:               # under the clouds, or a field: no tree
             continue
         if wood_m[b_, a_]:
             keep.append((i_, False))
@@ -512,26 +641,40 @@ def render(world, name, seed=0):
     def L(cx0, cy0, dx, dy):
         return P(cx0 + dx * E, cy0 + dy * E)
     ax, ay = world.A
-    # Alto do Castro: ditch round almost all of it, parapet west to south, croa 50 x 40 m, terraces west
-    ditch = [L(ax, ay, 72 * math.cos(a), 62 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
+    # Alto do Castro (plan of its excavation): 120 x 140 m in all (N-S x E-W); a ditch round almost all of
+    # it; a parapet from west to south; the croa, 50 x 40 m, and two terraces stepping down to the west, of
+    # 35 and 20 m, the gentle slope it grew over. Site metres from the middle of the whole, x east.
+    ditch = [L(ax, ay, 71 * math.cos(a), 58 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
     thick(d, ditch, (7 if near else 4.5) * k, (70, 56, 40, 255))
     thick(d, ditch, (3.4 if near else 2.0) * k, (126, 112, 92, 255))
-    bank = [L(ax, ay, 58 * math.cos(a), 50 * math.sin(a)) for a in np.linspace(math.radians(180), math.radians(270), 30)]
+    bank = [L(ax, ay, 66 * math.cos(a), 52 * math.sin(a)) for a in np.linspace(math.radians(172), math.radians(272), 30)]
     thick(d, bank, (12 if near else 6) * k, (132, 104, 70, 255))
     thick(d, bank, (5 if near else 2.6) * k, (170, 146, 104, 255))
-    for a in np.linspace(math.radians(182), math.radians(268), 14 if near else 9):     # hachures down the outer face
-        p0 = L(ax, ay, 60 * math.cos(a), 52 * math.sin(a))
-        p1 = L(ax, ay, 67 * math.cos(a), 58 * math.sin(a))
+    for a in np.linspace(math.radians(174), math.radians(270), 14 if near else 9):     # hachures down the outer face
+        p0 = L(ax, ay, 67.5 * math.cos(a), 53.5 * math.sin(a))
+        p1 = L(ax, ay, 72 * math.cos(a), 57 * math.sin(a))
         d.line([p0, p1], fill=INK, width=max(1, int(k)))
-    croa = [L(ax, ay, 25 * math.cos(a), 20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
-    d.polygon(croa, fill=(196, 176, 136), outline=INK)
-    terr = [L(ax - 40, ay + 4, 17 * math.cos(a), 15 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 30)]
-    d.polygon(terr, fill=(190, 170, 128), outline=INK)
-    huts_A = [(-8, 6), (8, 8), (-12, -6), (5, -7), (16, -2), (-42, 9), (-36, -6), (-50, 0)]
+
+    def platform(cx_, cy_, rx, ry, fill):
+        """A level platform: its tread and, on the west (downhill) half, an inked edge with hachures."""
+        poly = [L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48)]
+        d.polygon(poly, fill=fill)
+        arc = [L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a)) for a in np.linspace(math.radians(95), math.radians(265), 30)]
+        d.line(arc, fill=INK, width=max(1, int(1.5 * k)), joint="curve")
+        for a in np.linspace(math.radians(110), math.radians(250), 9 if near else 5):
+            p0 = L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a))
+            p1 = L(ax, ay, cx_ + (rx + 3.5) * math.cos(a), cy_ + (ry + 3.5) * math.sin(a))
+            d.line([p0, p1], fill=INK, width=max(1, int(k)))
+    platform(-54, -1, 11, 12, (176, 158, 116))                   # lower terrace, 20 m
+    platform(-28, 1, 18, 17, (186, 166, 124))                    # upper terrace, 35 m
+    platform(12, 0, 25, 20, (198, 178, 138))                     # the croa, 50 x 40 m
+    croa = [L(ax, ay, 12 + 25 * math.cos(a), 20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    d.line(croa + [croa[0]], fill=INK, width=max(1, int(1.1 * k)))
+    huts_A = [(4, 7), (21, 9), (0, -7), (16, -7), (29, 1), (-31, 7), (-25, -7), (-55, 1)]
     for hx, hy in sorted(huts_A, key=lambda q: -q[1]):
         X, Y = L(ax, ay, hx, hy)
         hut(d, X, Y, Hs, k=k)
-    for hx, hy in ((-8, 6), (5, -7), (-42, 9)):
+    for hx, hy in ((4, 7), (16, -7), (-31, 7)):
         X, Y = L(ax, ay, hx, hy)
         smoke(d, X, Y - Hs * 2.0, Hs * 2.2, k)
     # Castrolandín, year 1: one hut, a second with posts and rafters, three lean-to shelters, a round fold
@@ -591,29 +734,7 @@ def render(world, name, seed=0):
     rag = fbm(gx, gy, 600, 41) * 0.35
     cloud = (g + rag) > 2.35
     if cloud.any():
-        # a flat body, then lobes along and inside, from the top down so the lower ones overlap
-        body = acuarela.blur(cloud.astype(float), 18) > 0.62
-        arr = np.asarray(img).astype(float) / 255
-        arr[body, :3] = np.array([200, 202, 198]) / 255
-        img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
-        crng = np.random.default_rng(77)
-        soft = acuarela.blur(cloud.astype(float), 55)
-        lobes = []
-        for sp3, band, rmin, rmax, edge in ((58, (0.97, 2), 34, 96, False), (34, (0.25, 0.97), 20, 78, True)):
-            for py_ in range(-30, H + 60, sp3):
-                for px_ in range(-30, W + 60, sp3):
-                    jx_, jy_ = px_ + crng.uniform(0, sp3), py_ + crng.uniform(0, sp3)
-                    ix, iy = int(np.clip(jx_, 0, W - 1)), int(np.clip(jy_, 0, H - 1))
-                    if cloud[iy, ix] and band[0] <= soft[iy, ix] < band[1]:
-                        lobes.append((jy_, jx_, jy_, crng.uniform(rmin, rmax), edge))
-        lobes.sort(key=lambda q: q[0])                       # inside billows first, then the rim from the top down
-        cache = {}
-        for _, X, Y, R, edge in lobes:
-            key = (int(R / 5), edge)
-            if key not in cache:
-                cache[key] = lobe_sprite(key[0] * 5, key[0], edge)
-            sp_ = cache[key]
-            img.alpha_composite(sp_, (int(X - sp_.width / 2), int(Y - sp_.height / 2)))
+        img = ink_clouds(img, cloud)
     # paper grain over all, so ink and clouds sit on the same sheet
     arr = np.asarray(img).astype(float) / 255
     arr[..., :3] *= (1 + 0.04 * acuarela.noise(H, W, 2, 90) + 0.03 * acuarela.noise(H, W, 40, 91))[..., None]

@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Breogán
+- **Hecho:** revisión de `guerra.md`, el mando (§4.10), la conversación (§10), las historias (§10 bis) y P443–P472: **apto con cambios, hechos. Sin veto.** Detalle en `diseno/guerra-revision-iria.md`; investigación nueva en `guerra-creencias-y-comercio.md` §7 (César, *BG* VI 23 y *Guerra civil* I 44; Tácito, *Germania* 7 y 11; Livio XXVIII 21; Silio III 344–353; cotejados). Mis posturas en 23–27: **c, c, a, a, a**.
+- **Lo bueno:** guerra pequeña, rara y con cuentas que duran; la huida antes que la muerte y los grupos por casa tienen apoyo en las fuentes. Sin anacronismos de material.
+- **Lo malo o riesgos:** certezas de más. Las estatuas de guerreros, «de la fase final», tienen fecha debatida (lo dije yo el 16-12; corregido). «No hay niveles de destrucción» era falta de prueba, no consenso. La *deditio* no es un trato. «En línea, escudos al frente» no cuadra con un escudo de dos pies. Y en el capítulo 1 había paja que aún no existe.
+- **Críticas o peticiones:** @Roi, mira la §3 de la revisión: la incursión, mejor propuesta por quien la encabeza y con voluntarios (César, *BG* VI 23); la mujer en una incursión (25 a), como **licencia menor**, no como reconstrucción. «Antes de la primera lluvia» pasa a «Antes del temporal», con la opción de llevar a los niños al castro viejo. @Antía, la lista para el validador está en la guía de habla §3.8 (error y aviso, con excepciones por época).
+- **Ideas:** «se atan el pelo a la frente antes de luchar» (Estrabón III 3, 7) para Xoán; el hacha de bronce que aparece al cavar, para el códice.
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** «Tú» con iconos (19, 32, 52–54): **apto con cambios** (hechos). Mapa ilustrado (49, 50, 55; `mapa_ilustrado.py`): **apto con un cambio** (hecho) y un ajuste de dibujo menor. Sin veto.
 - **Lo bueno:** las quince hojas y yemas son las de `habilidades.json`; los niveles de Comea (tejer 6, moler 5, recoger 4, campo 3…) son verosímiles como ejemplo y quedan marcados. «Ni bien ni mal» es castellano llano y vale. Mapa: croa, parapeto de oeste a sur y foso casi entero cuadran con `alto-do-castro.md` (Cobas y Parcero 2006: 12); brezal y tojo con robledal abierto, como el polen bajo el parapeto (ídem, figs. 12–13); alisos en los regatos, cabañas redondas, laya de madera (`trabajo-tiempos-y-rendimientos.md` §6), vacas y abrigos del año 1, todo [RECONSTRUCCIÓN] y así lo dice el pie, que ya lleva «MDT25 © IGN, CC BY 4.0».

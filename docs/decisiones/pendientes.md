@@ -45,24 +45,25 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 ### 23. ¿Cuánta guerra hay antes de que llegue Roma?
 
 - **Por qué es de rumbo:** decide cómo se sienten los dos o tres siglos de juego antes de Roma. La visión pide guerra «entre *Mount & Blade* y *Total War*»; la historia dice que antes de Roma la guerra era pequeña.
-- **Contexto:** la biblia (Iria) habla de una guerra **endémica y de baja intensidad**: robos de ganado, incursiones de 3–8 personas en castros de 30–70, venganzas que se cierran con compensaciones, y **ninguna batalla grande hasta Roma**; no hay niveles de destrucción en los castros gallegos prerromanos ([RECONSTRUCCIÓN], `guerra-creencias-y-comercio.md` §2). El «bandidaje» de Estrabón es un tópico romano. En Castrolandín, el castro viejo está a 750 m y son parientes: entre ellos el robo es raro. Detalle en `guerra.md` §3.
+- **Contexto:** la biblia (Iria) habla de una guerra **endémica y de baja intensidad**: robos de ganado, incursiones de 3–8 personas en castros de 30–70, venganzas que se cierran con compensaciones, y **ninguna batalla grande hasta Roma** ([RECONSTRUCCIÓN], `guerra-creencias-y-comercio.md` §2); no se conocen niveles de destrucción violenta en los castros gallegos prerromanos (falta de prueba, no prueba de paz; `cooperacion-y-conflicto.md` §6). El «bandidaje» de Estrabón es un tópico romano. En Castrolandín, el castro viejo está a 750 m y son parientes: entre ellos el robo es raro. Detalle en `guerra.md` §3.
 - **Opciones:**
   - **a) Realista: rara y pequeña.**
     - **Qué es:** robos de ganado de vez en cuando (con vecinos parientes, uno cada pocos años; con vecinos lejanos o enemistados, alguno al año), incursiones pequeñas si hay agravios abiertos y ninguna batalla grande hasta las coaliciones tardías y Roma.
     - **Qué verías:** años tranquilos en los que la defensa es vigilar, preparar y llevarse bien con los vecinos; cuando llega un robo, es un acontecimiento con nombres, y la mayoría de las peleas acaban sin muertos.
-    - **Qué supone:** lo más fiel a la historia y lo que mejor encaja con la demografía ya equilibrada; lo militar pesa poco hasta Roma, y quien busque acción puede aburrirse.
+    - **Qué supone:** lo más fiel a la historia y lo que mejor encaja con la demografía ya equilibrada; lo militar pesa poco hasta Roma, y quien busque acción puede aburrirse. Las frecuencias («uno cada pocos años») son de equilibrio: ningún texto da cifras.
   - **b) Frecuente: la amenaza de cada año.**
     - **Qué es:** cada año hay robos e incursiones, como los bandidos de *Manor Lords*; defender es un bucle principal.
     - **Qué verías:** más acción y más uso de lo militar desde el principio.
-    - **Qué supone:** contradice la biblia (licencia creativa en el códice); hay que reequilibrar la demografía (más muertes de hombres jóvenes) y la economía; riesgo de que la guerra tape la vida del castro.
+    - **Qué supone:** contradice la biblia (licencia creativa en el códice); hay que reequilibrar la demografía (más muertes de hombres jóvenes) y la economía; riesgo de que la guerra tape la vida del castro. **Problema histórico (Iria):** convierte en regla el «bandidaje» de Estrabón (III 3, 5) y de Justino, que es un tópico romano.
   - **c) ★ Realista por defecto, con un ajuste al empezar la partida.**
     - **Qué es:** la a por defecto y una opción de partida, «**Tiempos revueltos**», con más robos e incursiones y vecinos más hostiles, anotada en el códice como licencia. Las campañas traen además su guerra escrita cuando toca (en Castrolandín, el robo del capítulo 4).
     - **Qué verías:** eliges al empezar: la vida del castro con la guerra como amenaza rara, o una comarca más dura.
-    - **Qué supone:** un parámetro más y su entrada en el códice; equilibrar y medir dos ritmos (W1 y W4 de `guerra.md`).
+    - **Qué supone:** un parámetro más y su entrada en el códice; equilibrar y medir dos ritmos (W1 y W4 de `guerra.md`). Si «Tiempos revueltos» se queda en el extremo alto de lo plausible (años de hambre, vecinos lejanos, agravios abiertos), es reconstrucción y no licencia; solo es licencia si llega a la amenaza de cada estación.
 - **★ c, porque** el realismo es lo que da peso a cada robo (cada muerto tiene nombre), y el ajuste deja a quien quiera más acción tenerla sin falsear el juego por defecto.
   - **Roi:** c.
-  - **Iria:** pendiente.
-  - **Antía:** pendiente. **Xoán:** pendiente.
+  - **Iria:** c. La a es la historia; la c la conserva por defecto y el ajuste, bien hecho, cabe dentro de lo plausible. La b, no: hace regla de un tópico romano.
+  - **Antía:** pendiente.
+  - **Xoán:** c. Los robos raros dejan tiempo de arte para que cada uno se vea bien; «Tiempos revueltos» no pide más animación, solo que pase más a menudo.
 - **Para el chat:** a) realista, rara y pequeña; b) frecuente; **c) ★ realista por defecto + «Tiempos revueltos» al empezar**.
 
 ### 24. ¿Cómo se juega una pelea en El común?
@@ -84,8 +85,9 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
     - **Qué supone:** dos maneras que comparten las mismas reglas (ánimo, heridas, terreno); primero los momentos (núcleo y texto, pronto), después la vista en directo (Unreal, Fase 6).
 - **★ c, porque** cada escala se juega a su tamaño: el robo como una decisión tensa, la defensa del castro como una batalla. Y se puede empezar ya por los momentos.
   - **Roi:** c.
-  - **Iria:** pendiente.
-  - **Antía:** pendiente. **Xoán:** pendiente.
+  - **Iria:** c. Encaja con la escala real: antes de Roma casi todo son choques de pocos y de minutos, que piden momentos; las batallas en directo, para la defensa del castro, las coaliciones y Roma. Ninguna de las tres tiene problema histórico en sí.
+  - **Antía:** pendiente.
+  - **Xoán:** c, con fuerza. «Por momentos» se hace ya con piezas de la maqueta (tarjetas con retrato, el mapa ilustrado y viñetas de acuarela): días y nada de animación. «En directo» para todo pediría inteligencia de grupo y animación de 5 a 50 personas (caminar, correr, chocar, caer, huir), lo más caro del proyecto y nada antes de Unreal; con la c esa animación se paga una vez, para la defensa y lo grande, y el duelo se comparte con la caza.
 - **Para el chat:** a) siempre en directo; b) por momentos; **c) ★ momentos para robos, en directo para la defensa y lo grande**.
 
 ### 25. ¿Quién lucha, y puede tu persona ir a una incursión?
@@ -96,7 +98,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
   - **a) ★ Realista, con excepciones.**
     - **Qué es:** las incursiones las hacen por defecto hombres de 16 a 45; en la defensa del castro lucha quien puede (mujeres, jóvenes y mayores). Una mujer, o alguien de 14–15, puede **pedir** ir a una incursión: lo aceptan rara vez, según su habilidad, su prestigio y su casa, y la gente lo comenta.
     - **Qué verías:** en Una vida con una mujer, luchas en la defensa, en peleas y en la caza peligrosa, y puedes ganarte un sitio en la partida, con esfuerzo.
-    - **Qué supone:** la regla tiene base; la excepción va al códice como [RECONSTRUCCIÓN] débil. Un poco más de reglas (pedir ir, aceptar o no).
+    - **Qué supone:** la regla tiene base; la excepción de una mujer va al códice como **licencia menor** (ninguna fuente pone mujeres en una incursión; Iria), y la de 14–15 años, como [RECONSTRUCCIÓN]. Un poco más de reglas (pedir ir, aceptar o no).
   - **b) Igual para todos.**
     - **Qué es:** cualquier adulto va a una incursión sin diferencia.
     - **Qué verías:** partidas mixtas desde el principio, sin pedir nada.
@@ -104,11 +106,12 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
   - **c) Estricto.**
     - **Qué es:** solo hombres en las incursiones, sin excepciones; las mujeres, solo en la defensa extrema del castro.
     - **Qué verías:** en Una vida con una mujer, nunca vas a una incursión.
-    - **Qué supone:** lo más ceñido a Justino; cierra la guerra activa a la mitad de las personas que puedes llevar.
+    - **Qué supone:** lo más ceñido a Justino y a Silio (III 344–353), que repiten un tópico romano; cierra la guerra activa a la mitad de las personas que puedes llevar.
 - **★ a, porque** respeta lo que dicen las fuentes como regla y deja jugar lo excepcional con su coste, que es justo lo que hace interesante una vida.
   - **Roi:** a.
-  - **Iria:** pendiente.
-  - **Antía:** pendiente. **Xoán:** pendiente.
+  - **Iria:** a, con un cambio de etiqueta: la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa), pero la excepción de una mujer en una incursión no tiene ninguna fuente a favor, así que va al códice como **licencia menor**, no como reconstrucción. Que pidan ir jóvenes de 14–15 es reconstrucción razonable.
+  - **Antía:** pendiente.
+  - **Xoán:** a. Para el arte no cambia nada (las figuras ya distinguen sexo y edad); la mujer que va a una incursión, con indumentaria documentada y no con «traje de guerrera».
 - **Para el chat:** **a) ★ realista con excepciones**; b) igual para todos; c) estricto.
 
 ### 26. ¿Cuándo empezamos lo militar?
@@ -130,8 +133,9 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
     - **Qué supone:** retrasa el comercio y el mapa; las batallas sin el mapa real hecho; mucha animación pronto.
 - **★ a, porque** lo pequeño (robos y defensa) es barato, da vida a El común y al tutorial ya, y lo caro (batallas) llega cuando el resto lo sostiene.
   - **Roi:** a.
-  - **Iria:** pendiente.
-  - **Antía:** pendiente. **Xoán:** pendiente.
+  - **Iria:** a. Sin problema histórico. Lo pequeño que se adelanta (robos, defensa, agravios) es justo lo mejor documentado; lo de la biblia para G1 ya está (`guerra-creencias-y-comercio.md` §2, §6 y §7; `cooperacion-y-conflicto.md` §5–§6).
+  - **Antía:** pendiente.
+  - **Xoán:** a. El duelo con la caza aprovecha esqueleto, impactos y heridas, y retrasar las batallas encaja con el presupuesto de animación.
 - **Para el chat:** **a) ★ por piezas: robos ya, duelo con la caza, batallas en la Fase 6**; b) todo en la Fase 6; c) adelantar la Fase 6 entera.
 
 ### 27. El mando en El común: ¿te convence este equilibrio?
@@ -146,15 +150,16 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
   - **b) Sin reserva: solo la confianza de cada casa.**
     - **Qué es:** mandar a una casa le cuesta confianza de esa casa (como insistir en la asamblea); no hay prestigio ni rangos.
     - **Qué verías:** menos números; el coste de cada orden, en la casa que la sufre.
-    - **Qué supone:** más simple, pero sin sensación de progresar (lo que pediste: «para que puedas progresar»), y se abusa de las casas pequeñas, que pesan poco.
+    - **Qué supone:** más simple, pero sin sensación de progresar (lo que pediste: «para que puedas progresar»), y se abusa de las casas pequeñas, que pesan poco. Es la más cercana a lo que reconstruimos (Iria).
   - **c) Rangos sin gasto.**
     - **Qué es:** al subir de rango, lo que era encargo pasa a ser orden gratis; no se paga cada vez.
     - **Qué verías:** progreso claro (cada rango, más poder) sin el dilema de gastar.
-    - **Qué supone:** sin coste por mandar, el «no» de las casas desaparece en cuanto subes; menos castreño y menos decisiones.
+    - **Qué supone:** sin coste por mandar, el «no» de las casas desaparece en cuanto subes; menos castreño y menos decisiones. **Problema histórico (Iria):** el rango alto se vuelve un poder estable de mandar, que es justo lo que no hay en un castro sin jefe hacia el 300 a. C. (`cooperacion-y-conflicto.md` §7): toda la parte alta sería licencia.
 - **★ a, porque** convierte tu frase en regla («cuidar a las casas para progresar, con libertad para hacer lo que quieras»): cuidar da prestigio y rango; el prestigio compra libertad; cada «Mandar» es un dilema con precio.
   - **Roi:** a.
-  - **Iria:** pendiente.
-  - **Antía:** pendiente. **Xoán:** pendiente.
+  - **Iria:** a. El prestigio por servicio tiene base debatida (Estrabón III 3, 7; Sastre 2004: 109) y los rangos tienen eco en Tácito (*Germania* 11: se escucha a cada uno por su edad, su fama y su palabra, «más por la autoridad de convencer que por el poder de mandar»); es analogía lejana. «Mandas» e «Imponer» son licencia y van al códice. Ojo: históricamente la b es la más cercana (la autoridad no es una reserva aparte, es lo que opina cada casa), pero no da la sensación de progresar que pediste; la a es una abstracción defendible.
+  - **Antía:** pendiente.
+  - **Xoán:** a. El prestigio, como cifra fina en la barra, sin medallas; el botón «Mandar · 12» con su precio en la misma tarjeta del «no».
 - **Para el chat:** **a) ★ prestigio que se gana y se gasta, y rangos**; b) solo confianza de cada casa; c) rangos sin gasto.
 
 ### 5. Arco en la caza indígena del Hierro
