@@ -59,7 +59,10 @@ AgendaData real_data() {
 
 // Loads the real file after replacing `from` by `to` (once; must be present).
 AgendaLoadResult load_edited(const std::string& from, const std::string& to) {
-    std::string text = read_text(kDataDir + "/actividades.json");
+    std::string text;
+    for (const char c : read_text(kDataDir + "/actividades.json")) {
+        if (c != '\r') text += c;  // Windows checkouts may use CRLF line ends.
+    }
     const std::size_t at = text.find(from);
     REQUIRE_MESSAGE(at != std::string::npos, from);
     text.replace(at, from.size(), to);
