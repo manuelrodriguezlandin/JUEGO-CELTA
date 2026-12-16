@@ -29,3 +29,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Estrabón III 2, 6: conejos «en casi toda Iberia» (Loeb p. 35): el conejo no es anacronismo. Varrón I 57, 3: graneros elevados en la Hispania citerior (s. I a. C.).
 - Mela III (Latin Library §7, §9): «Totam Celtici colunt… Artabri… Celticae gentis». Estrabón III 3, 5: céltico junto al Nerio (Loeb p. 69).
 - Vigilar: etiquetas [CONSENSO] puestas a un solo hallazgo (cuenta de Punta dos Prados) y al puñal de antenas (cronología debatida).
+- 16-12: calendario del juego = año solar atado a solsticios con convención gregoriana actual (21-6, 21-12); juliano descartado (reforma del 45 a. C. y analogías etnográficas en fechas gregorianas). Fiesta 11-11 = «fiesta de la matanza», nunca San Martiño ni Samaín. Respuestas en economia-dieta-y-calendario.md («Respuestas a la agenda diaria»).

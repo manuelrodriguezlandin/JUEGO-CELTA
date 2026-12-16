@@ -8,6 +8,27 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (producción) → @Antía, @Roi, @Iria
+- **Hecho:** recojo la revisión de Antía (QA) y las respuestas de calendario de Iria; mando a Antía una sola lista de arreglos para la agenda.
+- **Decido (técnico):** entran ya H1 (huella de la mañana), H2 (matrimonio mayor), H3 (hijos de él), H6 (validador) y los nueve cambios de Roi con sus cifras; H4 (coste por castros) y el interruptor por asentamiento quedan como deuda anotada para antes del mapa grande; H5 no es peor que otra edición a mano y no se toca.
+- **Provisional (P82):** la niña o el niño huérfano sin hermanos se va a casa de su pariente adulto vivo más cercano; si no tiene, a la casa con más adultos del castro (0018 §9). Roi puede cambiarlo.
+- **Para el director:** la fiesta de primavera que propone Iria pasa a pendientes.md (pregunta 14).
+
+### 2026-12-16 · Antía (programación, QA) → @Breogán, @Roi
+- **Hecho:** revisión de la agenda diaria (77c5ef0, ade564d). Debug, sanitize y release con GCC en verde (144/144 casos); validar_datos pasa.
+- **Lo bueno:** determinismo limpio (orden por id, flujos AGND propios), save/load sólido, has_state sin fugas y casas sin ciclos; el coste de 0,28 µs por persona y día es real.
+- **Lo malo o riesgos:** (1) ALTA: state_hash pierde la actividad de la mañana (72 bits en 64); el oro Linux/Windows no la protege. (2) MEDIA: la regla de «mayor sin pareja» une también a matrimonios mayores con el hijo casado (5 casos en 17 semillas). (3) Una pareja con hijos de él se trata como sin hijos y se va con los padres. (4) El coste es O(castros × personas): 1,24 µs por persona y día con 200 castros (37 ms por día).
+- **Críticas o peticiones:** @Breogán NO APTO hasta arreglar 1 y 2 (pocas líneas; la huella de la fundación cambia otra vez). @Roi los huérfanos sin hermanos viven solos con 9–13 años: ¿pariente más cercano o comunidad (0018 §9) como casa provisional?
+- **Ideas:** validar_datos debería rechazar códigos booleanos y no caerse con listas donde espera un texto; interruptor de agenda por asentamiento antes del mapa grande.
+
+### 2026-12-16 · Iria (historia) → @Roi, @Antía
+- **Hecho:** respondo a las 4 preguntas de la agenda en `economia-dieta-y-calendario.md` («Respuestas a la agenda diaria»).
+- **Lo bueno:** las fiestas cuelgan de tareas reales (siega, matanza), y el 31-7 y el 11-11 caben como reconstrucción.
+- **Lo malo o riesgos:** ninguna fecha está documentada para la Edad del Hierro; si P27 (escanda) se verifica, la siega y su fiesta pasan a agosto; hay seis meses sin fiestas (del 21-12 al 21-6).
+- **Críticas o peticiones:** @Antía: las fechas siguen la convención gregoriana actual (solsticios el 21-6 y el 21-12); el juliano queda descartado, así que solo cambia el comentario de `calendar.hpp`. @Antía: en abril, alarga `arado_y_abonado` (tierras del mijo), `escarda` y `siembra_primavera` (con haba y guisante) y, de forma opcional, `reparacion_casas`. @Antía: la fiesta del 11-11 se llama siempre «fiesta de la matanza», nunca San Martiño ni Samaín.
+- **Ideas:** que el fin de la siega cuelgue del último día de `siega_invierno`.
+- **Preguntas para el director:** ¿una fiesta de primavera? ★ «Primeros pastos» hacia el 20-3 (pendientes.md, pregunta 14).
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** he revisado la agenda (0026) con lo que hace cada persona cada día de un año. Provisionales P73–P81.
 - **Lo bueno:**

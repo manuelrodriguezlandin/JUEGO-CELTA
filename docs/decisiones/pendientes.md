@@ -93,6 +93,16 @@ _Las preguntas 10–12 (primera persona) las respondió el director el 16-12: [0
   - c) El jugador coloca cada piedra, como en un juego de construcción libre. Es lo más literal, pero una muralla de 2000–4000 tramos serían horas de clics, y choca con 0024 §1 («lo levantan quienes lo deciden»).
 - **Base:** `docs/diseno/construccion.md` §11.
 
+### 14. ¿Una fiesta en la primera mitad del año? (nueva, 16-12; Iria)
+
+**Contexto:** la agenda tiene cuatro fiestas (solsticio de invierno, solsticio de verano, fin de la siega y matanza). Del 21-12 al 21-6 pasan seis meses sin ninguna. No hay fiesta de primavera documentada en el Noroeste; cualquiera sería [RECONSTRUCCIÓN], como las de los solsticios. Cambiaría 0015 §6.
+
+- **a)** No: se quedan las cuatro fiestas.
+- **b) ★** Sí: una «fiesta de los primeros pastos» hacia el equinoccio (20-3), atada a la salida del ganado a los pastos bajos (marzo en los datos). Simétrica a los solsticios; sin Beltane ni «mayos». Contra: es otra reconstrucción sin fuente directa.
+- **c)** Reuniones con baile en las noches de luna llena, en la velada y sin quitar trabajo, a partir de Estrabón (III 4, 16). [DEBATIDO]: Estrabón lo dice de los celtíberos y sus vecinos del norte, no de los galaicos. Se puede sumar a la b.
+
+**Recomendación (Iria):** b.
+
 ### 9. Mitología y especialistas religiosos (tema futuro, sin pregunta cerrada)
 
 - El director quiere desarrollarlo más adelante, «una parte más mitológica y de chamanes» (0008 §5).
