@@ -62,6 +62,8 @@ FIREWOOD = (-11.6, -24.6, 35.0)   # split oak for the hearth by the first hut: x
 # goal of chapter 4 (Iria, 16-12, campana-tutorial-revision-iria.md point 2). With --recinto, the
 # same hill some 10-20 years on: the bank and trench being raised and the nine houses standing.
 RECINTO = False
+WIND = 160.0        # direction the smoke drifts to (degrees from east); set from --wind
+WOOL_COPO = None
 # Year 10-20: the nine houses of the founding group in three loose clusters (households of
 # kin side by side, not in a row). Positions are a reconstruction.
 HOUSES_Y10 = [(-10.5, -27.5, 1.9), (-13.0, -15.0, 2.2), (11.0, -17.0, 2.4), (3.0, -30.5, 2.0),
@@ -345,6 +347,117 @@ def mat_wood(name, col, rough=0.85):
     return m
 
 
+def mat_pottery():
+    """Hand-made pots fired in a bonfire (Iria, 16-12, point b): brown to black, with the
+    darker and lighter clouds that an open firing leaves, never an even pale buff."""
+    import build
+    m, nt, bsdf = build.mat_nodes("pot")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n1 = build.noise(nt, 3.5, 4, 0.55, tc.outputs["Object"])
+    r = build.ramp(nt, n1.outputs["Fac"], [(0.30, (0.022, 0.018, 0.015)), (0.48, (0.05, 0.035, 0.025)),
+                                           (0.60, (0.11, 0.065, 0.038)), (0.72, (0.17, 0.095, 0.05))])
+    nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.62
+    return m
+
+
+def mat_basket():
+    """Wicker: horizontal bands of withies (object Z) over a little noise, so a lidded basket
+    does not read as a pale pot."""
+    import build
+    m, nt, bsdf = build.mat_nodes("basket")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wv = nt.nodes.new("ShaderNodeTexWave")
+    wv.wave_type = "BANDS"
+    wv.bands_direction = "Z"
+    wv.inputs["Scale"].default_value = 60.0
+    wv.inputs["Distortion"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    r = build.ramp(nt, wv.outputs["Fac"], [(0.2, (0.05, 0.035, 0.018)), (0.8, (0.15, 0.10, 0.05))])
+    nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.9
+    return m
+
+
+BARK = np.array([0.038, 0.032, 0.026])
+BARK_BARE = np.array([0.15, 0.10, 0.06])
+OAK_FRESH = np.array([0.44, 0.31, 0.17])
+
+
+def hewn(parts, p0, p1, r, rng, taper=1.0, wedge=None, key="hewn"):
+    """A length of oak cut with an axe, no saw (trabajo-tiempos-y-rendimientos.md §6; Iria,
+    16-12, point a): each end is a blunt wedge of two chopped faces meeting at a ridge, in fresh
+    pale wood; the sides keep their dark bark, with a few places where it has come off. With
+    wedge=(a0, a1) the section is a split billet (a pie slice of the log: two split faces in pale
+    wood and the arc in bark). All from the caller's rng."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    d = p1 - p0
+    L = float(np.linalg.norm(d))
+    d /= L
+    e1 = np.cross(d, [0, 0, 1.0])
+    if np.linalg.norm(e1) < 1e-6:
+        e1 = np.array([1.0, 0, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(d, e1)
+    if wedge is None:
+        n = 12
+        ang = np.linspace(0, 2 * math.pi, n, endpoint=False)
+        sec = [(r * (1 + 0.06 * rng.normal()) * math.cos(a), r * (1 + 0.06 * rng.normal()) * math.sin(a)) for a in ang]
+        bark_edge = [True] * n
+    else:
+        a0, a1 = wedge
+        arc = np.linspace(a0, a1, 5)
+        sec = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for a in arc]
+        bark_edge = [False] + [True] * 4 + [False]
+    sec = np.array(sec)
+    m = len(sec)
+    cen = sec.mean(0)
+    chop = [rng.uniform(0, math.pi), rng.uniform(0, math.pi)]   # direction across each ridge
+    slope = [rng.uniform(0.7, 1.1), rng.uniform(0.7, 1.1)]
+
+    def end_off(k, q):
+        """How far back from the end the chopped surface is at section point q."""
+        nrm = np.array([math.cos(chop[k]), math.sin(chop[k])])
+        return slope[k] * abs(float((q - cen) @ nrm))
+
+    def P(t_axial, q, scale):
+        return p0 + d * t_axial + (e1 * q[0] + e2 * q[1]) * scale
+
+    # Sides: one strip per section edge with its own vertices (bark or split wood).
+    for i in range(m):
+        j = (i + 1) % m
+        qa, qb = sec[i], sec[j]
+        is_bark = bark_edge[i]
+        v = [P(end_off(0, qa), qa, 1.0), P(end_off(0, qb), qb, 1.0),
+             P(L - end_off(1, qb), qb, taper), P(L - end_off(1, qa), qa, taper)]
+        if is_bark:
+            c = BARK_BARE if rng.uniform() < 0.18 else BARK * rng.uniform(0.8, 1.25)
+        else:
+            c = OAK_FRESH * rng.uniform(0.75, 1.0)
+        cols = np.tile(c, (4, 1)) * rng.uniform(0.85, 1.1, (4, 1))
+        parts.add(key, v, [[0, 1, 2, 3]], cols)
+    # Chopped ends: a fan from the ridge in fresh, pale wood.
+    for k, (t_end, sc, sgn) in enumerate(((0.0, 1.0, 1.0), (L, taper, -1.0))):
+        v = [P(t_end, cen, sc)] + [P(t_end + sgn * end_off(k, q), q, sc) for q in sec]
+        f = [[0, 1 + (i + 1) % m, 1 + i] if sgn > 0 else [0, 1 + i, 1 + (i + 1) % m] for i in range(m)]
+        cols = np.tile(OAK_FRESH, (len(v), 1)) * rng.uniform(0.8, 1.05, (len(v), 1))
+        cols[1:] *= 0.8   # the outer rim darker: sapwood and bark edge
+        parts.add(key, v, f, cols)
+
+
+def camp_fire_xy(cx, cy, heading_deg, wind_deg, length=3.6):
+    """Where the small fire of a shelter goes (Iria, 16-12, point c): about 2 m out from the
+    mouth, and moved to the side the smoke drifts to, so the smoke goes past the shelter and
+    not into the heather of its cover."""
+    h = math.radians(heading_deg)
+    ax = np.array([math.cos(h), math.sin(h)])
+    sx = np.array([-ax[1], ax[0]])
+    w = np.array([math.cos(math.radians(wind_deg)), math.sin(math.radians(wind_deg))])
+    side = 1.4 * (1.0 if float(w @ sx) >= 0 else -1.0)
+    q = np.array([cx, cy]) + ax * (length / 2 + 2.0) + sx * side
+    return float(q[0]), float(q[1])
+
+
 def mat_fire():
     import build
     m, nt, bsdf = build.mat_nodes("fire")
@@ -552,7 +665,7 @@ def frame_house(parts, z_of, cx, cy, R, rng, door_deg=-120.0):
     return zg, H
 
 
-def shelter_camp(parts, stones, fires, z_of, cx, cy, heading_deg, rng, length=3.6, half=1.6):
+def shelter_camp(parts, stones, fires, z_of, cx, cy, heading_deg, rng, length=3.6, half=1.6, wind_deg=160.0):
     """What makes a shelter read as the place a family sleeps: a bed of bracken and heather inside
     the open mouth with hides and a rolled cloak on it, a small fire in a ring of stones in front,
     a pot by the fire and a jar at the mouth. All a reconstruction (P64)."""
@@ -565,44 +678,57 @@ def shelter_camp(parts, stones, fires, z_of, cx, cy, heading_deg, rng, length=3.
     def Q(u, s_):
         q = np.array([cx, cy]) + ax * u + sx * s_
         return q[0], q[1]
-    # Bed of bracken and heather (green and brown) filling the floor, thicker at the back.
-    nu, ns = 10, 6
+    # Bed of bracken and heather filling the floor, thicker at the back, and spilling out over the
+    # mouth where the light reaches it (Iria, 16-12, point f: the bed has to be seen). Dry
+    # bracken is russet; heather brown; a little green from the last cut.
+    nu, ns = 12, 7
+    u0, u1 = -length / 2 + 0.1, length / 2 + 0.32
     v, f, cl = [], [], []
     for i in range(nu + 1):
-        u = -length / 2 + 0.1 + (length - 0.1) * i / nu
+        u = u0 + (u1 - u0) * i / nu
         for j in range(ns + 1):
-            s_ = (j / ns * 2 - 1) * (half - 0.35)
+            s_ = (j / ns * 2 - 1) * (half - 0.3)
             x_, y_ = Q(u, s_)
-            hump = 0.16 * (1 - abs(s_) / half) * (1 - 0.4 * i / nu) + 0.03 * rng.normal()
+            hump = 0.20 * (1 - (abs(s_) / half) ** 2) * (1 - 0.3 * i / nu) + 0.035 * rng.normal()
+            if i == nu:
+                hump *= 0.4   # the front edge, against the kerb pole
             v.append([x_, y_, z_of(x_, y_) + 0.02 + max(hump, 0.0)])
-            cl.append(np.array([0.07, 0.085, 0.03]) if rng.uniform() < 0.45 else np.array([0.12, 0.08, 0.05]))
+            k = rng.uniform()
+            cl.append(np.array([0.25, 0.12, 0.05]) if k < 0.45 else
+                      (np.array([0.14, 0.095, 0.06]) if k < 0.85 else np.array([0.08, 0.095, 0.035])))
     for i in range(nu):
         for j in range(ns):
             a = i * (ns + 1) + j
             f.append([a, a + 1, a + ns + 2, a + ns + 1])
     parts.add("brush", v, f, np.array(cl) * rng.uniform(0.8, 1.2, (len(cl), 1)))
-    # Two hides and a rolled cloak on the bed.
-    for (u, s_, r, c) in ((0.7, -0.4, 0.5, np.array([0.42, 0.36, 0.27])),
-                          (1.1, 0.45, 0.45, np.array([0.20, 0.14, 0.09]))):
+    # A pole along the front keeps the litter in (reconstruction).
+    a0 = np.array([*Q(u1 + 0.05, -(half - 0.25)), 0.0])
+    a1 = np.array([*Q(u1 + 0.05, half - 0.25), 0.0])
+    a0[2] = z_of(a0[0], a0[1]) + 0.06
+    a1[2] = z_of(a1[0], a1[1]) + 0.06
+    hewn(parts, a0, a1, 0.07, rng)
+    # Two hides and a rolled cloak on the bed, towards the mouth where they catch the light.
+    for (u, s_, r, c) in ((1.05, -0.35, 0.5, np.array([0.42, 0.36, 0.27])),
+                          (1.45, 0.45, 0.42, np.array([0.20, 0.14, 0.09]))):
         x_, y_ = Q(u, s_)
         n = 14
-        vv = [[x_, y_, z_of(x_, y_) + 0.2]]
+        vv = [[x_, y_, z_of(x_, y_) + 0.24]]
         cc = [c]
         for k in range(n):
             a = 2 * math.pi * k / n
             rr = r * (1 + 0.2 * math.cos(3 * a + u) + 0.06 * rng.normal())
             px, py = x_ + rr * math.cos(a) * 1.25, y_ + rr * math.sin(a) * 0.8
-            vv.append([px, py, z_of(px, py) + 0.12])
+            vv.append([px, py, z_of(px, py) + 0.14])
             cc.append(c * rng.uniform(0.8, 1.15))
         parts.add("hide_cloth", np.array(vv), [[0, 1 + k, 1 + (k + 1) % n] for k in range(n)], np.array(cc))
-    a0 = np.array([*Q(-0.6, -0.5), 0.0])
-    a1 = np.array([*Q(-0.6, 0.5), 0.0])
-    a0[2] = z_of(a0[0], a0[1]) + 0.25
-    a1[2] = z_of(a1[0], a1[1]) + 0.25
+    a0 = np.array([*Q(0.4, -0.55), 0.0])
+    a1 = np.array([*Q(0.4, 0.55), 0.0])
+    a0[2] = z_of(a0[0], a0[1]) + 0.30
+    a1[2] = z_of(a1[0], a1[1]) + 0.30
     v, f = cylinder(a0, a1, 0.13, 0.13, 10)
     parts.add("hide_cloth", v, f, np.tile(col("pardo rojizo"), (len(v), 1)))
-    # Fire in front of the mouth.
-    fx, fy = Q(length / 2 + 1.25, 0.0)
+    # Fire about 2 m out from the mouth, on the side the smoke drifts to (Iria, point c).
+    fx, fy = camp_fire_xy(cx, cy, heading_deg, wind_deg, length)
     fz = z_of(fx, fy)
     for a in np.linspace(0, 2 * math.pi, 8, endpoint=False):
         stones.append(([fx + 0.38 * math.cos(a), fy + 0.38 * math.sin(a), fz - 0.04],
@@ -618,7 +744,8 @@ def shelter_camp(parts, stones, fires, z_of, cx, cy, heading_deg, rng, length=3.
         v, f = cylinder(p0, p1, 0.025, 0.025, 5)
         parts.add("logs", v, f)
     fires.append((fx, fy, fz))
-    px, py = Q(length / 2 + 1.25, 0.62)
+    # The cooking pot by the fire, on the side away from the shelter.
+    px, py = fx + 0.55 * math.cos(h) - 0.2 * sx[0], fy + 0.55 * math.sin(h) - 0.2 * sx[1]
     r_ = 0.15
     v, f = lathe([(0.0, 0.0), (r_ * 0.6, 0.0), (r_, r_ * 0.9), (r_ * 0.95, r_ * 1.7), (r_ * 0.7, r_ * 2.1),
                   (r_ * 0.78, r_ * 2.25)], seg=14)
@@ -786,8 +913,9 @@ def roof_cap(parts, tufts, cx, cy, R, z_eave, peak, colour, seed, overhang=0.45)
     p80 = cone_point(cx, cy, R, z_eave, peak, 0.80, 0.0, overhang)
     p88 = cone_point(cx, cy, R, z_eave, peak, 0.88, 0.0, overhang)
     r80, r88 = p80[0] - cx, p88[0] - cx
+    # Lower and squatter than before (Iria, 16-12, point e): the tie sits just above the apex.
     prof = [(r80 + 0.03, p80[2] - 0.03), (r88 + 0.06, p88[2] + 0.02), (r88 * 0.5 + 0.11, top - 0.12),
-            (0.13, top - 0.02), (0.11, top + 0.05), (0.14, top + 0.12), (0.08, top + 0.16)]
+            (0.13, top - 0.03), (0.115, top + 0.02), (0.12, top + 0.05), (0.06, top + 0.07)]
     seg = 28
     v, f = lathe(prof, seg=seg, jitter=0.035, seed=seed)
     v = v + [cx, cy, 0.0]
@@ -803,15 +931,27 @@ def roof_cap(parts, tufts, cx, cy, R, z_eave, peak, colour, seed, overhang=0.45)
                 for t in np.linspace(0, 2 * math.pi, 19)]
         for p0, p1 in zip(ring[:-1], ring[1:]):
             pole(parts, "rods", p0, p1, 0.014, sides=4)
-    # Brush of loose ends above the tie.
-    for k in range(26):
-        t_ = 2 * math.pi * k / 26 + rng.normal(0, 0.1)
-        d = np.array([0.5 * math.cos(t_), 0.5 * math.sin(t_), 0.86])
+    # A short brush of loose ends above the tie, splayed outwards.
+    for k in range(30):
+        t_ = 2 * math.pi * k / 30 + rng.normal(0, 0.1)
+        d = np.array([0.8 * math.cos(t_), 0.8 * math.sin(t_), 0.6])
         d /= np.linalg.norm(d)
-        pos = [cx + 0.05 * math.cos(t_), cy + 0.05 * math.sin(t_), top + 0.02]
+        pos = [cx + 0.06 * math.cos(t_), cy + 0.06 * math.sin(t_), top + 0.01]
         rot = [rng.normal(0, 0.1), math.asin(-d[2]), math.atan2(d[1], d[0])]
-        s_ = rng.uniform(0.55, 0.75)
+        s_ = rng.uniform(0.28, 0.40)
         tufts.append((pos, rot, [s_, s_, s_]))
+    # Fibres of the folded collar: short tufts lying down the slope over its lower part, so the
+    # collar reads as bound material and not as a smooth cap.
+    for k in range(44):
+        t_ = 2 * math.pi * k / 44 + rng.normal(0, 0.05)
+        tt = rng.uniform(0.86, 0.93)
+        q = cone_point(cx, cy, R, z_eave, peak, tt, t_, overhang)
+        d = np.array([0.72 * math.cos(t_), 0.72 * math.sin(t_), -0.70])
+        d /= np.linalg.norm(d)
+        pos = [q[0] - 0.04 * math.cos(t_), q[1] - 0.04 * math.sin(t_), q[2] + 0.07]
+        rot = [rng.normal(0, 0.15), math.asin(-d[2]), math.atan2(d[1], d[0])]
+        s_ = rng.uniform(0.30, 0.42)
+        tufts.append((pos, rot, [s_, s_ * 1.2, s_ * 0.6]))
 
 
 def wattle(parts, z_of, path, closed, height, done, rng, post_gap=0.45, rod_gap=0.06):
@@ -875,6 +1015,7 @@ def rod_bundle(parts, p, heading, rng, n=14, length=2.4):
 def woodpile(parts, z_of, cx, cy, R, a0, a1, rng, rows=7, depth=0.5):
     """Split oak stacked against the curved wall of a hut, ends out, between angles a0 and a1."""
     zg = None
+    look = np.random.default_rng(int(abs(cx) * 1000 + abs(cy) * 10 + 7))   # look only
     for row in range(rows):
         shrink = 0.06 * row * rng.uniform(0.6, 1.2)
         n = max(2, int((a1 - a0 - 2 * shrink) * (R + 0.3) / 0.13))
@@ -890,8 +1031,9 @@ def woodpile(parts, z_of, cx, cy, R, a0, a1, rng, rows=7, depth=0.5):
             p0 = (cx + (R + 0.04) * ca, cy + (R + 0.04) * sa, zc)
             p1 = (cx + (R + 0.04 + depth * rng.uniform(0.85, 1.1)) * ca, cy + (R + 0.04 + depth) * sa,
                   zc + rng.normal(0, 0.015))
-            v, f = cylinder(np.array(p0), np.array(p1), r_, r_, 5)
-            parts.add("cut" if rng.uniform() < 0.35 else "logs", v, f)
+            rng.uniform()   # (kept: the old choice of material, so nothing else moves)
+            a_ = look.uniform(0, 2 * math.pi)   # split billets chopped to length with the axe
+            hewn(parts, p0, p1, r_ * 2.0, look, wedge=(a_, a_ + look.uniform(1.6, 2.4)))
 
 
 def faggots(parts, z_of, x, y, heading, rng, n=6, colour=(0.075, 0.085, 0.035)):
@@ -1220,6 +1362,9 @@ def cast():
     from paleta import col
     T = _types()
     bone = col("hueso")
+    # The wool on the distaff: brownish raw wool, not a white ball (Iria, 16-12, point d).
+    global WOOL_COPO
+    WOOL_COPO = tuple(0.5 * (np.asarray(col("pardo")) + np.asarray(col("crudo"))))
     gx, gy = -1.6, -42.4
     if RECINTO:
         B = STONE_HEAPS[0]
@@ -1254,9 +1399,9 @@ def cast():
         (10, 209, "stand", [], FRAME[0] - 2.8, FRAME[1] + 1.4, (FRAME[0], FRAME[1])),
         (3, 210, "carry", [], THATCH_HEAP[0] - 1.8, THATCH_HEAP[1] + 1.5, (FRAME[0], FRAME[1])),
         # By the finished house and the hearth.
-        (2, 211, "carry", [("spindle", col("crudo"))], HOUSE[0] + 3.2, HOUSE[1] - 1.5, -60.0),
+        (2, 211, "carry", [("spindle", WOOL_COPO)], HOUSE[0] + 3.2, HOUSE[1] - 1.5, -60.0),
         (5, 212, "stand", ["cane"], HEARTH[0] - 1.5, HEARTH[1] - 1.0, (HEARTH[0], HEARTH[1])),
-        (0, 213, "stand", [("spindle", col("crudo"))], HEARTH[0] - 1.8, HEARTH[1] - 0.2, (HEARTH[0], HEARTH[1])),
+        (0, 213, "stand", [("spindle", WOOL_COPO)], HEARTH[0] - 1.8, HEARTH[1] - 0.2, (HEARTH[0], HEARTH[1])),
         (2, 214, "stand", [], HEARTH[0] + 1.3, HEARTH[1] + 0.9, (HEARTH[0], HEARTH[1])),
         (7, 215, "stand", ["bag", "herbs"], PIT[0] + 1.3, PIT[1] - 0.9, (PIT[0], PIT[1])),
         (1, 216, "walk", ["staff"], -12.0, -15.0, (-17.0, -8.0)),
@@ -1272,8 +1417,8 @@ def cast():
     ]
     if not RECINTO:
         # At the mouths of two shelters, by their small fires: where those families sleep.
-        people += [(2, 224, "stand", [("spindle", col("crudo"))], -1.37, -4.86, (-1.96, -5.87)),
-                   (5, 225, "stand", ["cane"], -16.8, -10.46, (-15.66, -10.74))]
+        people += [(2, 224, "stand", [("spindle", WOOL_COPO)], -1.37, -4.86, camp_fire_xy(*SHELTERS[2], WIND)),
+                   (5, 225, "stand", ["cane"], -16.8, -10.46, camp_fire_xy(*SHELTERS[0], WIND))]
     out = []
     for ti, seed, pose, props, x, y, face in people:
         ty = T[ti]
@@ -1379,9 +1524,10 @@ def scene(args):
             "stump_bark": mat_wood("stump_bark", (0.075, 0.062, 0.05), 0.95),
             "brush": build.mat_vertex_color("brush", 0.9),
             "clay": mat_wood("clay", (0.26, 0.20, 0.14), 0.95),
-            "pot": build.mat_simple("pot", (0.035, 0.03, 0.026), 0.6),
+            "pot": mat_pottery(),
+            "hewn": build.mat_vertex_color("hewn", 0.88),
             "logs": mat_wood("logs", (0.10, 0.085, 0.07), 0.9),
-            "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
+            "basket": mat_basket(),
             "fire": mat_fire(),
             "hide": build.mat_vertex_color("hide", 0.85),
             "hide_cloth": build.mat_vertex_color("hide_cloth", 0.9)}
@@ -1431,21 +1577,30 @@ def scene(args):
         # Own random stream, so the year-1 layout does not move.
         hrng = np.random.default_rng(3201)
         # Roofs of different ages: thatch weathers grey-brown in a few winters.
-        old_coll = build.variant_collection("thatch_old", [lambda s=s: assets.thatch_tuft(s) for s in range(730, 736)],
-                                            [mat_tinted("straw_old", (0.62, 0.55, 0.42))])
+        # Three ages, so the eye reads that they were built (and rethatched) in different years:
+        # new golden straw, a few winters (brown-grey) and old (dark grey, with moss and lichen
+        # in green-grey). By eye; thatch greys within a few years in a wet climate.
+        mid_coll = build.variant_collection("thatch_mid", [lambda s=s: assets.thatch_tuft(s) for s in range(730, 736)],
+                                            [mat_tinted("straw_mid", (0.80, 0.66, 0.44))])
+        old_coll = build.variant_collection("thatch_old", [lambda s=s: assets.thatch_tuft(s) for s in range(740, 746)],
+                                            [mat_tinted("straw_old", (0.44, 0.44, 0.36))])
+        age_of = {0: 0, 3: 0, 8: 0, 1: 1, 5: 1, 7: 1, 2: 2, 4: 2, 6: 2}
+        colls = (thatch_coll, mid_coll, old_coll)
+        bases = (mats["thatch"], build.mat_simple("thatch_mid_base", (0.15, 0.12, 0.07), 0.9),
+                 build.mat_simple("thatch_old_base", (0.08, 0.08, 0.06), 0.95))
+        cap_cols = ((0.42, 0.30, 0.10), (0.22, 0.17, 0.09), (0.10, 0.10, 0.075))
         for k, (hx, hy, hr) in enumerate([FRAME] + HOUSES_Y10):
             door = math.degrees(math.atan2(HEARTH[1] - hy, HEARTH[0] - hx)) + hrng.uniform(-35, 35)
             zh, Hh = daub_house(parts, z_of, hx, hy, hr, door_deg=door)
             peak = hrng.uniform(2.9, 3.3)
-            build.roof_cone(f"roof_y10_{k}", hx, hy, hr, hr, 0, zh + Hh + 0.02, peak, mats["thatch"])
+            age = age_of.get(k, 1)
+            build.roof_cone(f"roof_y10_{k}", hx, hy, hr, hr, 0, zh + Hh + 0.02, peak, bases[age])
             build.point_cloud(f"thatch_y10_{k}", *build.thatch_cone(hx, hy, hr, hr, 0, zh + Hh + 0.02, peak,
-                                                                    920 + k),
-                              thatch_coll if k in (0, 3) else old_coll)
+                                                                    920 + k), colls[age])
             houses.append((hx, hy, hr + 0.5, hr + 0.5, zh))
-            cc = thatch_coll if k in (0, 3) else old_coll
+            cc = colls[age]
             caps.setdefault(cc.name, (cc, []))
-            roof_cap(parts, caps[cc.name][1], hx, hy, hr, zh + Hh + 0.02, peak,
-                     (0.42, 0.30, 0.10) if k in (0, 3) else (0.18, 0.145, 0.085), 4410 + k)
+            roof_cap(parts, caps[cc.name][1], hx, hy, hr, zh + Hh + 0.02, peak, cap_cols[age], 4410 + k)
             doors.append((hx, hy, hr, zh, door))
             if k in (1, 2, 4, 6):   # fires lit in four of the other houses
                 smokes.append((hx, hy, zh + Hh + 0.02 + peak, 0.4))
@@ -1464,7 +1619,7 @@ def scene(args):
     camp_rng = np.random.default_rng(3501)
     camp_stones, camp_fires = [], []
     for sx, sy, hd in SHELTERS:
-        shelter_camp(parts, camp_stones, camp_fires, z_of, sx, sy, hd, camp_rng)
+        shelter_camp(parts, camp_stones, camp_fires, z_of, sx, sy, hd, camp_rng, wind_deg=args.wind)
     for fx_, fy_, fz_ in camp_fires:
         smokes.append((fx_, fy_, fz_ + 0.2, 0.12, 0.6, 0.0))
         houses.append((fx_, fy_, 0.9, 0.9, fz_))
@@ -1542,6 +1697,7 @@ def scene(args):
     build.point_cloud("stones_y1", pos, rot, scl, RNG.integers(0, 10, len(pos)), stone_coll)
     # Split oak for the fire, stacked against two stakes by the first hut (own stream).
     frng = np.random.default_rng(3104)
+    look = np.random.default_rng(3601)   # only the look of the billets and trunks
     fx, fy, fh = FIREWOOD
     fz = z_of(fx, fy)
     h_ = math.radians(fh)
@@ -1558,8 +1714,9 @@ def scene(args):
             zc = fz + r_ + row * 0.13
             p0 = (cx_ - uy * L_ / 2, cy_ + ux * L_ / 2, zc)
             p1 = (cx_ + uy * L_ / 2, cy_ - ux * L_ / 2, zc + frng.normal(0, 0.02))
-            v, f = cylinder(np.array(p0), np.array(p1), r_, r_, 5)   # few sides: split billets
-            parts.add("cut" if frng.uniform() < 0.4 else "logs", v, f)
+            frng.uniform()   # (kept: the old choice of material, so the stack does not move)
+            a_ = look.uniform(0, 2 * math.pi)   # split billets, chopped to length (no saw)
+            hewn(parts, p0, p1, r_ * 2.0, look, wedge=(a_, a_ + look.uniform(1.6, 2.4)))
     # Granite lumps turned up by the digging: on the bank, in the trench and thrown on its outer
     # lip (own stream, so nothing else in the scene moves).
     srng = np.random.default_rng(3103)
@@ -1590,8 +1747,7 @@ def scene(args):
         L_ = RNG.uniform(2.8, 4.2)
         p0 = np.array([LOGS[0] - L_ / 2, LOGS[1] + off, lz + r_ + layer * 0.33])
         p1 = p0 + [L_, RNG.normal(0, 0.1), 0]
-        v, f = cylinder(p0, p1, r_, r_ * 0.9, 12)
-        parts.add("logs", v, f)
+        hewn(parts, p0, p1, r_, look, taper=0.9)   # felled with the axe: bevelled ends, bark
     # A heap of heather and bracken for the roof of the second hut (no straw of their own yet).
     tz = z_of(*THATCH_HEAP)
     v, f = lathe([(0.0, 0.85), (0.9, 0.7), (1.5, 0.35), (1.7, 0.0), (1.75, -0.1)], seg=24, jitter=0.06, seed=9)
@@ -1883,6 +2039,8 @@ def main(argv):
         args.title = ("Castrolandín hacia el año 10–20 de la partida (hacia el 290–280 a. C.): nueve casas y el recinto a medio levantar"
                       if args.recinto else
                       "Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
+    global WIND
+    WIND = args.wind
     if args.recinto:
         global RECINTO, SHELTERS
         RECINTO = True

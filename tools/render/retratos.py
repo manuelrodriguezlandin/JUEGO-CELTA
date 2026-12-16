@@ -1,0 +1,314 @@
+"""Portraits (busts) of the people of the menu mock-up and the full figure of «Tú» (maqueta v4,
+menus.md §21.3 point 1 and §21.4; P361, P365).
+
+One lighting set-up for every portrait: warm side light (the doorway and the hearth), a weak cool
+fill and a warm rim from behind, the background left transparent and then the interior of the
+hut (corte-1-entera.jpg) blurred behind them, so every face looks made by the same hand.
+People are built by humano.py (MakeHuman base mesh, CC0) and figura.py (everything else, own).
+Clothes and looks after docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md; all of it is
+a reconstruction, to be reviewed by Iria (0044, consequences).
+
+  /tmp/blendenv/bin/python tools/render/retratos.py --solo comea --res 480x600 --samples 16 --out /tmp/r
+  /tmp/blendenv/bin/python tools/render/retratos.py --res 720x900 --samples 64 --out /tmp/r     # all busts
+  /tmp/blendenv/bin/python tools/render/retratos.py --figura frente --res 900x1600 --out /tmp/f
+  /tmp/blendenv/bin/python tools/render/retratos.py --componer /tmp/r --dest docs/maquetas/menus/retratos
+"""
+import argparse
+import math
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ARGS = None
+
+
+def lin(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+# Palette (tools/render/paleta.py names): wool and skin.
+P = {"negro pardo": lin("#2b2420"), "negro de roble": lin("#211f1d"), "pardo oscuro": lin("#4a3628"),
+     "pardo": lin("#6b4f37"), "gris": lin("#736e66"), "crudo": lin("#b3a68c"), "teja": lin("#7e4230"),
+     "rosado apagado": lin("#977064"), "pardo rojizo": lin("#6c3d28"), "hueso": lin("#cdbf9f"),
+     "teja gastado": lin("#93695a")}
+SKIN = {"clara": (0.42, 0.27, 0.19), "media": (0.32, 0.19, 0.125), "morena": (0.22, 0.13, 0.085)}  # linear, weathered
+# Hair as (melanin, redness) of the Principled hair shader: from black to light brown.
+HAIR_RGB = {"negro": (0.012, 0.010, 0.009), "castaño oscuro": (0.022, 0.014, 0.010), "castaño": (0.045, 0.026, 0.016),
+            "castaño claro": (0.09, 0.055, 0.03), "rojizo": (0.10, 0.04, 0.02)}
+HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82, 0.35),
+        "castaño claro": (0.65, 0.4), "rojizo": (0.6, 0.8)}
+
+# The people of the mock-up (semilla 42, día 85; their ages in the year of the foundation).
+PEOPLE = {
+    "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="tied", length=0.10,
+                  band=P["teja"], dress=P["pardo rojizo"], border=P["pardo oscuro"], pin="neck",
+                  face=dict(nose_w=0.3, cheek=0.6, jaw_w=-0.2, lips=0.2, chin=0.2), iris=(0.09, 0.05, 0.022),
+                  seed=1),
+    "burnus": dict(sex="M", age=48, h=1.64, skin="media", hair="castaño", grey=0.35, style="loose", length=0.24,
+                   beard=0.016, dress=P["pardo oscuro"], cloak=P["negro pardo"], pin="shoulder",
+                   face=dict(nose_w=0.6, nose_len=0.5, brow=0.8, jaw_w=0.6, face_len=0.3, cheek=-0.2),
+                   iris=(0.06, 0.04, 0.02), seed=2),
+    "boutius": dict(sex="M", age=31, h=1.62, skin="clara", hair="negro", style="loose", length=0.22,
+                    beard=0.007, dress=P["gris"], cloak=P["negro de roble"], pin="shoulder",
+                    face=dict(nose_w=-0.2, nose_len=0.8, jaw_w=0.3, cheek=0.5, face_len=0.6, chin=0.5),
+                    iris=(0.11, 0.07, 0.03), seed=3),
+    "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño", style="plait", length=0.38,
+                    band=P["crudo"], dress=P["teja"], border=P["negro pardo"], pin="neck",
+                    face=dict(nose_w=-0.3, cheek=0.2, jaw_w=-0.5, lips=0.5, face_len=-0.3), iris=(0.12, 0.08, 0.035),
+                    seed=4),
+    "medama": dict(sex="F", age=8, h=1.24, skin="clara", hair="castaño", style="loose", length=0.16,
+                   dress=P["crudo"], face=dict(cheek=0.4, nose_w=-0.2), iris=(0.12, 0.08, 0.035), seed=5),
+    "andergus": dict(sex="M", age=12, h=1.42, skin="media", hair="castaño oscuro", style="loose", length=0.14,
+                     dress=P["pardo"], face=dict(nose_len=0.3, jaw_w=0.1), iris=(0.09, 0.05, 0.022), seed=6),
+    "alluquius": dict(sex="M", age=8, h=1.24, skin="media", hair="castaño oscuro", style="loose", length=0.11,
+                      dress=P["crudo"], face=dict(cheek=0.3, nose_w=0.2), iris=(0.09, 0.05, 0.022), seed=7),
+    "deocena": dict(sex="F", age=27, h=1.57, skin="morena", hair="negro", style="loose", length=0.30,
+                    band=P["pardo rojizo"], forehead_band=True, dress=P["rosado apagado"], border=P["pardo rojizo"],
+                    pin="neck", face=dict(nose_w=0.4, nose_len=0.4, cheek=0.7, jaw_w=0.2, lips=0.4),
+                    iris=(0.06, 0.04, 0.02), seed=8),
+}
+
+
+def setup(res, samples, threads):
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = samples
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 8
+    sc.cycles.diffuse_bounces = 3
+    sc.cycles.glossy_bounces = 3
+    sc.cycles.transmission_bounces = 4
+    sc.cycles.transparent_max_bounces = 16
+    if threads:
+        sc.render.threads_mode = "FIXED"
+        sc.render.threads = threads
+    rx, ry = map(int, res.split("x"))
+    sc.render.resolution_x, sc.render.resolution_y = rx, ry
+    sc.render.film_transparent = True
+    sc.view_settings.view_transform = "AgX"
+    try:
+        sc.view_settings.look = "AgX - Medium High Contrast"
+    except TypeError:
+        pass
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    w = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.020, 0.016, 0.012, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+    sc.world = w
+    return sc
+
+
+def area_light(name, pos, target, size, colour, power):
+    import bpy
+    import mathutils
+    ld = bpy.data.lights.new(name, "AREA")
+    ld.shape = "DISK"
+    ld.size = size
+    ld.color = colour
+    ld.energy = power
+    ob = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = pos
+    d = mathutils.Vector(target) - mathutils.Vector(pos)
+    ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return ob
+
+
+def camera(pos, target, lens, dof=None):
+    import bpy
+    import mathutils
+    cd = bpy.data.cameras.new("cam")
+    cd.lens = lens
+    cd.sensor_width = 36
+    if dof:
+        cd.dof.use_dof = True
+        cd.dof.focus_distance = float(np.linalg.norm(np.subtract(target, pos)))
+        cd.dof.aperture_fstop = dof
+    ob = bpy.data.objects.new("cam", cd)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = pos
+    d = mathutils.Vector(target) - mathutils.Vector(pos)
+    ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.camera = ob
+    return ob
+
+
+def person(p, rng, spec=None, pre=None, bust=False, look_at=None, extra=None):
+    """Build one person in the scene. Returns the Figure."""
+    import figura
+    face = p.get("face")
+    # Weathered: work and sun make an adult face look older than in a modern population.
+    look_age = p["age"] + (6 if p["age"] >= 25 else 0)
+    fig = figura.Figure(p["sex"], look_age, p["h"], face=face, spec=spec, pre=pre)
+    fig.age = p["age"]
+    adult = p["age"] >= 15
+    hc = HAIR[p["hair"]]
+    tone = np.asarray(SKIN[p["skin"]])
+    figura.body_object(fig, tone, flush=1.0 if p["sex"] == "F" or not adult else 0.8,
+                       sun=0.6 if adult else 0.3, dirt=p.get("dirt", 0.3), hair_rgb=HAIR_RGB[p["hair"]])
+    if look_at is None:
+        look_at = fig.lm["eye"] + np.array([0, -1.0, 0])
+    figura.eyes(fig, look_at, p.get("iris", (0.1, 0.055, 0.025)))
+    hc = HAIR[p["hair"]]
+    grey = p.get("grey", 0.0)
+    figura.lashes(fig, (0.03, 0.022, 0.016))
+    if not getattr(ARGS, "no_hair", False):
+        figura.hair(fig, p["style"], rng, n=24000 if bust else 16000, colour=hc, grey=grey, length=p["length"],
+                    band=p.get("band"))
+    if p.get("forehead_band"):
+        figura.band_round_head(fig, p["band"])
+    figura.brows(fig, hc, rng, density=1.0 if adult else 0.7, grey=grey * 0.5)
+    if p.get("beard"):
+        figura.beard(fig, hc, rng, length=p["beard"], n=6000 if p["beard"] > 0.01 else 4500, grey=grey)
+    return fig
+
+
+def dress_person(fig, p, rng, full=False):
+    import figura
+    adult = p["age"] >= 15
+    male = p["sex"] == "M"
+    belt_z = fig.joint("spine04____head")[2] if "spine04____head" in __import__("humano").base()["joints"] else None
+    figura.garment(fig, "dress", p["dress"], rng, sleeve=0.55 if male else 0.40, neck_drop=0.25 if male else 0.32,
+                   skirt=full, border=p.get("border") if full else None, belt_z=belt_z, thickness=0.003)
+    if p.get("cloak") is not None:
+        neck = fig.joint("neck01____head")
+        figura.drape(fig, "cloak", p["cloak"], rng, neck[2] - 0.005, neck[2] - (0.85 if full else 0.45),
+                     gap_deg=90, gap_centre_deg=-35, offset=0.016)
+    return fig
+
+
+def bone_pin(fig, where):
+    """A bone pin (alfiler de hueso): at the neck opening of a dress or on the right shoulder
+    holding the cloak (no metal in year 1)."""
+    import bpy
+    import creatures
+    import figura
+    buf = creatures.Buf()
+    neck = fig.joint("neck01____head")
+    if where == "neck":
+        c = neck + np.array([0.012, -0.075, -0.07])
+        a, b = c + np.array([-0.03, -0.004, 0.018]), c + np.array([0.035, -0.006, -0.012])
+    else:
+        sh = fig.joint("upperarm01.R____head")
+        c = 0.4 * neck + 0.6 * sh + np.array([0.0, -0.10, -0.04])
+        a, b = c + np.array([-0.03, -0.004, 0.02]), c + np.array([0.035, -0.002, -0.015])
+    bone = np.array(P["hueso"]) * 0.8
+    creatures.loft(buf, [a, (a + b) / 2, b], np.array([0.0028, 0.0024, 0.0008]), np.array([0.0028, 0.0024, 0.0008]),
+                   0, bone, sides=8)
+    creatures.blob(buf, a + (a - b) * 0.04, (0.006, 0.006, 0.006), 0, bone * 0.95, lat=5, lon=8)
+    m = bpy.data.materials.new("bone")
+    m.use_nodes = True
+    bs = m.node_tree.nodes["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = (*bone, 1)
+    bs.inputs["Roughness"].default_value = 0.45
+    bs.inputs["Subsurface Weight"].default_value = 0.2
+    v, f, _m, col = buf.arrays()
+    return figura.mesh_object("pin", v, f, m, None, subsurf=1)
+
+
+def bust_scene(name, args):
+    p = PEOPLE[name]
+    rng = np.random.default_rng(p["seed"])
+    sc = setup(args.res, args.samples, args.threads)
+    import figura
+    fig0 = figura.Figure(p["sex"], p["age"] + (6 if p["age"] >= 25 else 0), p["h"], face=p.get("face"))
+    eye = fig0.lm["eye"]
+    yaw = math.radians(args.yaw)
+    dist = (1.05 if p["age"] >= 15 else 0.85) * args.zoom
+    cam_pos = eye + np.array([math.sin(yaw) * dist, -math.cos(yaw) * dist, 0.03])
+    tgt = eye + np.array([0, 0, (-0.075 if p["age"] >= 15 else -0.06) * min(1.0, args.zoom * 1.6)])
+    del fig0
+    fig = person(p, rng, bust=True, look_at=cam_pos)
+    dress_person(fig, p, rng, full=False)
+    if p.get("pin"):
+        bone_pin(fig, p["pin"])
+    camera(cam_pos, tgt, 85, dof=None)
+    head = fig.lm["eye"]
+    # Key: warm, from the figure's left and a little above (doorway and hearth); fill: cool and
+    # weak from the camera side; rim: warm from behind on the other side.
+    area_light("key", head + np.array([1.1, -0.9, 0.5]), head, 0.9, (1.0, 0.84, 0.68), 42)
+    area_light("fill", head + np.array([-0.9, -1.2, 0.1]), head, 1.4, (0.75, 0.82, 1.0), 8)
+    area_light("rim", head + np.array([-0.7, 0.9, 0.35]), head, 0.6, (1.0, 0.62, 0.32), 45)
+    sc.render.filepath = os.path.join(args.out, f"{name}.png")
+    t0 = time.time()
+    import bpy
+    bpy.ops.render.render(write_still=True)
+    print(name, "render s", round(time.time() - t0, 1))
+
+
+def compose(src, dest, bg, size=(720, 900)):
+    """Put each transparent bust over the blurred hut interior and grade it warm."""
+    from PIL import Image, ImageFilter, ImageEnhance
+    os.makedirs(dest, exist_ok=True)
+    back = Image.open(bg).convert("RGB")
+    W, H = back.size
+    for fn in sorted(os.listdir(src)):
+        if not fn.endswith(".png") or fn.startswith("_"):
+            continue
+        fg = Image.open(os.path.join(src, fn)).convert("RGBA")
+        w, h = fg.size
+        # crop of the interior: the hearth side, scaled to the portrait, very blurred and darker
+        cw = int(H * w / h)
+        x0 = int(W * 0.30)
+        crop = back.crop((x0, 0, x0 + cw, H)).resize((w, h), Image.LANCZOS)
+        crop = crop.filter(ImageFilter.GaussianBlur(radius=w / 28))
+        crop = ImageEnhance.Brightness(crop).enhance(0.55)
+        out = crop.copy()
+        out.paste(fg, (0, 0), fg)
+        # vignette
+        vg = Image.new("L", (w, h), 0)
+        import PIL.ImageDraw as D
+        d = D.Draw(vg)
+        d.ellipse((-w * 0.25, -h * 0.15, w * 1.25, h * 1.2), fill=255)
+        vg = vg.filter(ImageFilter.GaussianBlur(w / 6))
+        dark = ImageEnhance.Brightness(out).enhance(0.55)
+        out = Image.composite(out, dark, vg)
+        out.save(os.path.join(dest, fn.replace(".png", ".jpg")), quality=88)
+        print(os.path.join(dest, fn.replace(".png", ".jpg")))
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="/tmp/retratos")
+    ap.add_argument("--res", default="720x900")
+    ap.add_argument("--samples", type=int, default=64)
+    ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--solo", default="", help="comma-separated names")
+    ap.add_argument("--yaw", type=float, default=22.0, help="camera angle from the front, degrees")
+    ap.add_argument("--zoom", type=float, default=1.0, help="camera distance factor (checks)")
+    ap.add_argument("--no-hair", action="store_true")
+    ap.add_argument("--figura", default="", help="frente|espalda|cargada: the «Tú» figure (Comea)")
+    ap.add_argument("--componer", default="", help="folder of transparent renders to compose")
+    ap.add_argument("--dest", default="")
+    ap.add_argument("--fondo", default=os.path.join(ROOT, "docs", "maquetas", "menus", "corte-1-entera.jpg"))
+    args = ap.parse_args(argv)
+    global ARGS
+    ARGS = args
+    if args.componer:
+        compose(args.componer, args.dest, args.fondo)
+        return
+    os.makedirs(args.out, exist_ok=True)
+    if args.figura:
+        import tu_figura
+        for v in args.figura.split(","):
+            tu_figura.render(v, args)
+        return
+    names = args.solo.split(",") if args.solo else list(PEOPLE)
+    for n in names:
+        bust_scene(n, args)
+
+
+if __name__ == "__main__":
+    main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])

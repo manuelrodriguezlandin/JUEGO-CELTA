@@ -632,7 +632,13 @@ def _prop(buf, prop, c):
         wool = np.asarray(arg if arg is not None else (0.30, 0.26, 0.20), float)
         dst = c["shoulders"][1] + np.array([0.10, -0.04, -0.06])
         _pole(buf, dst + np.array([-0.05, 0, -0.30]), dst + np.array([0.02, 0, 0.12]), 0.007, WOOD)
-        blob(buf, dst + np.array([0.01, 0, 0.06]), (0.055, 0.055, 0.085), CLOTH, wool, lat=6, lon=10)
+        # An elongated, loosely wound mass round the top of the distaff, ragged at the edges
+        # (Iria, 16-12: not a round white disc).
+        wrng = np.random.default_rng(c["seed"] + 4321)
+        cp = [dst + np.array([0.004 * k, 0, -0.02 + 0.045 * k]) for k in range(5)]
+        loft(buf, cp, np.array([0.016, 0.040, 0.046, 0.036, 0.012]), np.array([0.014, 0.034, 0.040, 0.030, 0.010]),
+             CLOTH, lambda i, t, p: wool * (0.82 + 0.3 * wrng.uniform()), sides=12, ref=(1, 0, 0),
+             wobble=lambda i, t: 1.0 + 0.18 * math.sin(5 * t + 2 * i) * math.sin(3 * t + i) + 0.08 * wrng.normal())
         _pole(buf, dst + np.array([0.01, 0, 0.03]), sp_top, 0.0015, wool)  # the thread
     elif name == "hammer":
         _pole(buf, rh + np.array([0.0, 0, -0.06]), rh + np.array([0.04, 0, 0.18]), 0.011, WOOD)
