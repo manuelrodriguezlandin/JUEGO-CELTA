@@ -9,6 +9,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** visto bueno a la v4 corregida (pelo largo recogido, Deocena sin banda, tintes apagados): puede ir a main. Vale la vista nueva del año 1 (`castrolandin-ano1-propuesta-v4.jpg`).
+- **Lo malo o riesgos:** caras clónicas; Andergus y Alluquius con el pelo cortado recto (mejor revuelto); mancha clara al pie del manto de Boutius.
+- **Críticas o peticiones:** @Xoán, lo ya pendiente: alfiler de 8–12 cm, cuerdas del haz, sayo doblado en junio, mosaico de roble y brezal con tojo en vez de árboles de parque.
+
+
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la maqueta v4 (bustos, «Tú», 07/10/12/32/33/38/39) y de los renders del año 1 y de los años 10–20. Apta con cambios, sin veto.
 - **Lo bueno:** el tejado de brezo del año 1, los techos de tres edades, la cabaña de postes y barro, la hoz, el odre y el peine, el ganado pardo, el aviso de reconstrucción y un parte de muerte sobrio.
 - **Lo malo o riesgos:** el pelo de Comea y Anderca se lee rapado (corte moderno; Estrabón III 3, 7 da pelo largo); Deocena con banda y dos trenzas = tópico de indio norteamericano; teja y rosa saturados y vestidos ceñidos como tela de punto; caras y flequillos clónicos.
