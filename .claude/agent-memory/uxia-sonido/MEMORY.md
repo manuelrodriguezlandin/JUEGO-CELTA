@@ -14,3 +14,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Muestras hechas: otoño (mezcla_muestra.py), invierno con temporal (mezcla_invierno.py) y siega de verano (mezcla_verano.py). Pendiente: lobos ibéricos CC0 más largos, canto de trabajo y siega real (grabación propia).
 - Verano (16-12): sin trilla hasta que Iria confirme varas o mallo. Fichas de Freesound: `twitter:description`, `data-duration` y `title="Geotag:` dan descripción, duración y lugar. Ojo: grabaciones de «swallows» del sur de Francia pueden ser vencejos; mirar espectrograma. Aves de fondo en un viento: medir picos tonales en 1,5–6 kHz (<6 dB sobre el ruido = inaudibles).
 - Para no saturar el limitador, el lecho (viento, grillos) debe ir alto; los cortes de hoz son transitorios con PLR ~19 dB.
+
+## Música (16-12)
+- Director (vía Breogán): 0032 §2 gaita y folk también dentro del mundo; matiz: «la banda sonora no tiene por qué ser solo gaita», gama gallega entera; acordeón fuera salvo que lo pida. Diseño en sonido.md §8.
+- Freesound: no hay gaita gallega (ninguna licencia). «gaita» en Freesound = armónica/furruco. CC0 de prueba: 260864 (ronco medieval), 527278 (punteiro escocés).
+- Bloqueadas en la nube: gl.wikipedia.org, cervantesvirtual.com, blog.turismo.gal. es.wikipedia sí va.

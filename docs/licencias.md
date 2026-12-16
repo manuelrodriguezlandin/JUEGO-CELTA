@@ -43,7 +43,7 @@ Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa 
 
 ### Audio (muestras `docs/audio/castrolandin-otono-llovizna.ogg`, `castrolandin-invierno-temporal.ogg` y `castrolandin-verano-siega.ogg`, 2026-12-16)
 
-Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de candidatos y descartes en `docs/audio/fuentes.md`. Hoy solo se usan las vistas previas públicas (128 kb/s), no se guardan los originales en el repositorio.
+Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de candidatos y descartes en `docs/audio/fuentes.md`. **Música (gaita e instrumentos gallegos, 0032 §2):** ninguna grabación en uso ni bajada; la búsqueda y los dos candidatos CC0 para prototipo están en `docs/audio/fuentes.md` §5. Hoy solo se usan las vistas previas públicas (128 kb/s), no se guardan los originales en el repositorio.
 
 | Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
 |---|---|---|---|---|

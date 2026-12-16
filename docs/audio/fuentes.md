@@ -118,3 +118,28 @@ Total: **77 válidos por licencia** (8 añadidos el 16-12 para la muestra de inv
 - Siega de cereal a hoz más larga y con varias personas (hoy: 15 cortes reordenados); canto de trabajo sin palabras (grabación propia, §6 de `sonido.md`).
 - Ortópteros de verano identificados por especie y grabados en el norte de España (grillo de campo, saltamontes del prado, chicharra verde *Tettigonia viridissima*) [SIN VERIFICAR su presencia exacta en el valle del Umia: atlas de ortópteros].
 - Busardo ratonero, totovía y tarabilla limpios (CC0).
+
+## 5. Música: búsqueda de gaita e instrumentos gallegos (16-12, 0032 §2)
+
+Buscado en Freesound sin cuenta (buscador con filtro CC0 y sin filtro). **No se ha bajado nada.**
+
+| Búsqueda | Resultado |
+|---|---|
+| «gaita gallega», «galician gaita», «gaita galega» (cualquier licencia) | **Ningún resultado** |
+| «gaita» (CC0) | Solo armónicas y un *furruco* venezolano: en América, «gaita» es otra cosa. [394359](https://freesound.org/people/Negraovictor/sounds/394359/) «gaita.wav» es una armónica. Nada útil |
+| «bagpipe» (CC0) | Por los títulos, gaitas escocesas en desfiles, calles y edificios (no se abrieron las fichas): no valen (§1 de `sonido.md`, higiene de época, y no son gallegas) |
+
+Candidatos CC0 **solo para un prototipo** de timbre, no para el juego (no son gaita gallega):
+
+| Id | Título | Autor | Licencia | Para qué | Notas |
+|---|---|---|---|---|---|
+| [260864](https://freesound.org/people/luis_audp/sounds/260864/) | mittelalter sackpheife drone.mp3 | luis_audp | CC0 1.0 (leída en la página, 16-12) | Ronco de prueba, 60 s | Gaita medieval alemana: sirve como bordón provisional, no como punteiro |
+| [527278](https://freesound.org/people/IowaSpaceWizard/sounds/527278/) | Bagpipe Chanter - Low G.mp3 | IowaSpaceWizard | CC0 1.0 (leída en la página, 16-12) | Nota suelta, 31 s | Punteiro escocés: afinación y timbre distintos; no vale |
+
+**Propuesta:** la música de verdad no saldrá de bibliotecas. Hay tres caminos, para cuando toque la fase de pulido:
+1. **Grabación propia con músicos** (gaiteiro, percusión, zanfona…) y composición nueva. Es lo mejor, pero cuesta dinero y un contrato con cesión de derechos: lo decide el director (el estudio no contrata).
+2. **Bibliotecas de pago con licencia clara** (Fab u otras): se propondrían con su coste.
+3. **Síntesis propia** para prototipos (ronco y punteiro por modelado físico sencillo), útil para probar la mezcla de §8.2, no para el juego final.
+
+Pendiente: repetir la búsqueda de pandeireta, zanfona, tarrañolas y birimbao en Freesound cuando toque producir música.
+

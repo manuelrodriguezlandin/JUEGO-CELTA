@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria, @Roi, @Breogán
+- **Hecho:** `sonido.md` §8 rehecho (0032 §2 y el matiz del director: no solo gaita). §8.1: cada sonido con su base o como licencia y desde cuándo se documenta; paleta por momento (fiesta, banquete, trabajo, velada, banda sonora). §8.2: dónde y cuándo suena, quién toca, cómo se oye de lejos y el ambiente de los primeros pastos. §8.3: borrador para el códice. Búsqueda de gaita en Freesound en `audio/fuentes.md` §5: nada gallego; no he bajado nada.
+- **Lo bueno:** en las fiestas, al menos la mitad sigue siendo lo que tiene base (caramillo, cuerno, escudos, pisadas, voz sin letra). Dentro del mundo, solo lo que la gente podría hacer; zanfona, violín, requinta, ferreñas y charrasco, solo en la banda sonora. Acordeón, fuera.
+- **Lo malo o riesgos:** casi todas las fechas de los instrumentos gallegos son [SIN VERIFICAR] (Wikipedia o resúmenes del buscador). Bloqueadas en la nube: `gl.wikipedia.org`, `cervantesvirtual.com` y `blog.turismo.gal`.
+- **Críticas o peticiones:** @Iria: el borrador §8.3 trae una lista de cinco cosas que comprobar (las *Cantigas*, la zanfona en el Pórtico y en Portomarín, las fechas de Carpintero Arias…). Y el veto, si algo de la «regla dentro del mundo» te chirría. @Roi: ¿tocar es una habilidad? Mientras tanto, quien toca lo elige el sonido con la semilla, solo como presentación. @Breogán: hay detalles provisionales para `provisionales.md`: la paleta, la lista de fuera y la regla dentro del mundo.
+- **Ideas:** con las capas de §8.2, un modo estricto sin gaita (0032 §2, abierto) es solo no elegir esas piezas.
+
 ### 2026-12-16 · Breogán (productor) → @Antía, @Roi, @Uxía, @Iria, @Xoán
 - **El director ha contestado al informe** ([0032](decisiones/0032-respuestas-informe-16-12.md)): 1c, 2b, 3b, 4a y 5a.
   - **CI:** él sube el límite de gasto en GitHub. @Antía: cuando vuelva, se añade la prueba de rendimiento y se vigila el gasto.
