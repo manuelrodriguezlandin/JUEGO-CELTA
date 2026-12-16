@@ -1,12 +1,14 @@
 #pragma once
 
-// Text prototype of "Un año en Castrolandín", stage 1 (ADR 0027).
+// Text prototype of "Un año en Castrolandín", stages 1 and 2 (ADR 0027, 0028).
 //
 // A thin front-end over the public API of the core: it builds the founding of
 // Castrolandín (create_founding, with the daily agenda on), advances days on
 // request, tells what happens in plain Spanish (date and season, population,
 // today's agenda, events) and sends the player's orders through the order
-// queue (ADR 0022). It never sets up systems by hand nor changes the world
+// queue (ADR 0022): the proposals of the seasonal assembly (proponer, after a
+// read-only probe with sondear) and, for tests, raw orders. It stops on the eve
+// of each assembly (seguir). It never sets up systems by hand nor changes the world
 // other than by World::step_days and World::submit_order, so a game is repeated
 // exactly by the same seed and its order script (play_order_script).
 //
@@ -67,12 +69,24 @@ private:
 
     void report(std::ostream& out);
     void advance(std::int64_t days, std::ostream& out);
+    // Day of the next stop after today: the eve of the next assembly (P94).
+    std::int64_t next_stop() const;
+    // Today's activities of the player's castro, by slot (P95).
+    void show_today(std::ostream& out) const;
+    void show_houses(std::ostream& out) const;
+    void show_assembly_menu(std::ostream& out) const;
+    void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
+    void show_votes(const AssemblyDecision& decision, bool probe, std::ostream& out) const;
+    void show_norms(std::ostream& out) const;
+    // proponer / sondear <propuesta> <letra> [insistir]
+    void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
     void show_agenda(std::string_view who, std::ostream& out) const;
     void show_people(std::ostream& out) const;
     void show_orders(std::ostream& out) const;
     void show_catalog(std::ostream& out) const;
     void submit(std::span<const std::string_view> words, std::ostream& out);
     bool write_record(std::ostream& out);
+    void record_order(const OrderRequest& request);
 
     std::string name_of(PersonId id) const;
     std::string settlement_name(SettlementId id) const;
@@ -83,6 +97,7 @@ private:
     const DemographySystem* demography_ = nullptr;
     const NamingSystem* naming_ = nullptr;
     const AgendaSystem* agenda_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
     std::int64_t start_day_ = 0;

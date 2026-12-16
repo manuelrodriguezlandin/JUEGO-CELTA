@@ -1,4 +1,4 @@
-// Text prototype of "Un año en Castrolandín", stage 1 (ADR 0027).
+// Text prototype of "Un año en Castrolandín", stages 1 and 2 (ADR 0027, 0028).
 //
 //   galsim_texto                                  play from the keyboard
 //   galsim_texto --guion partida.txt              play the commands of a file

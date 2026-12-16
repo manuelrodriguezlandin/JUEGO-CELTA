@@ -17,6 +17,7 @@ struct galsim_world {
     galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
     galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
     galsim::AgendaSystem* agenda = nullptr;          // Owned by `world`; null without the agenda.
+    galsim::AssemblySystem* assembly = nullptr;      // Owned by `world`; null without the assembly.
 };
 
 static_assert(GALSIM_ORDER_PARAMS == galsim::kOrderParams);
@@ -168,6 +169,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
     world->demography = setup.demography;
     world->naming = setup.naming;
     world->agenda = setup.agenda;
+    world->assembly = setup.assembly;
     write_error(error, error_capacity, "");
     return world;
 }
@@ -188,7 +190,7 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
         return nullptr;
     }
     galsim_world* world =
-        new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming, setup.agenda};
+        new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming, setup.agenda, setup.assembly};
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
@@ -317,6 +319,70 @@ size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint3
         return copy_text(data.slots[code].id, out, capacity);
     }
     return 0;
+}
+
+int64_t galsim_world_next_assembly_day(const galsim_world* world) {
+    if (world == nullptr || world->assembly == nullptr) {
+        return -1;
+    }
+    return world->assembly->next_assembly_day(world->world, world->world.days_elapsed());
+}
+
+int galsim_world_probe_order(const galsim_world* world, const galsim_order* order, galsim_probe* out,
+                             galsim_vote* votes, uint32_t capacity) {
+    if (world == nullptr || order == nullptr || out == nullptr || world->assembly == nullptr ||
+        !galsim::order_kind::is_proposal(order->kind)) {
+        return 0;
+    }
+    galsim::OrderRequest request;
+    request.day = order->day;
+    request.kind = order->kind;
+    request.target = order->target;
+    for (std::size_t i = 0; i < galsim::kOrderParams; ++i) request.params[i] = order->params[i];
+    const galsim::AssemblyProbe probe = world->assembly->probe(world->world, request);
+    galsim_probe result{};
+    result.reason = probe.reason;
+    const bool voted = probe.decision.outcome != galsim::assembly_outcome::kNone;
+    if (voted) {
+        const galsim::AssemblyDecision& d = probe.decision;
+        result.outcome = d.outcome;
+        result.option = d.option;
+        result.insisted = d.insisted ? 1U : 0U;
+        for (std::size_t i = 0; i < galsim::assembly_code::kMaxProposalParams; ++i) result.approved[i] = d.approved[i];
+        result.support_raw = d.support.raw();
+        result.threshold_raw = d.threshold.raw();
+        result.voice_raw = d.voice.raw();
+        result.vote_count = static_cast<uint32_t>(d.votes.size());
+        for (std::size_t i = 0; votes != nullptr && i < d.votes.size() && i < capacity; ++i) {
+            const galsim::HouseVote& v = d.votes[i];
+            galsim_vote entry{};
+            entry.house = v.house;
+            entry.head = v.head;
+            entry.weight_raw = v.weight.raw();
+            entry.posture_raw = v.posture.raw();
+            entry.trust = v.trust;
+            entry.trust_lost = v.trust_lost;
+            for (std::size_t r = 0; r < 2; ++r) {
+                entry.reason[r] = v.reasons[r].reason;
+                entry.which[r] = v.reasons[r].which;
+                entry.sign[r] = v.reasons[r].sign;
+            }
+            votes[i] = entry;
+        }
+    }
+    *out = result;
+    return 1;
+}
+
+size_t galsim_world_assembly_phrase(const galsim_world* world, uint32_t reason, int32_t which, int32_t sign,
+                                    char* out, size_t capacity) {
+    if (world == nullptr || world->assembly == nullptr || reason > 0xFFU || which < -128 || which > 127 ||
+        sign < -1 || sign > 1) {
+        return 0;
+    }
+    const galsim::AssemblyPhrase* phrase = world->assembly->data().phrase(
+        static_cast<uint8_t>(reason), static_cast<int8_t>(which), static_cast<int8_t>(sign));
+    return phrase != nullptr ? copy_text(phrase->text, out, capacity) : 0;
 }
 
 }  // extern "C"

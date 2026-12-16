@@ -1,28 +1,34 @@
-# Un año en Castrolandín (prototipo en texto v0, etapa 1): un año entero con órdenes.
-# Lo usan la prueba texto_repeticion de ctest y la demo (docs/demos/texto-v0.md).
+# Un año en Castrolandín (prototipo en texto v0, etapa 2): un año entero con asambleas.
+# Lo usan la prueba texto_repeticion de ctest y la demo (docs/demos/texto-v1.md).
 # Las líneas que empiezan por # no se leen.
 #
-# Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera.
+# Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera: el
+# parte ya enseña las casas que votan y el menú.
 agenda Reburrus
 orden marca
-orden techo 50 0 0 0
-orden siembra-primavera 85 15 100 0
+sondear techo c
+sondear techo c insistir
+proponer techo c insistir
+sondear racion b
+proponer racion b
+proponer yunta a
+# La asamblea de primavera se celebra al empezar el día 1.
 dia
 semana 2
-orden racion 90 0 0 0 en=3
-estacion
-# Víspera del verano: la asamblea es mañana.
-orden esfuerzo-siega 12 0 0 0
-orden ayuda-siega 1 20 20 0
-estacion
+seguir
+# Víspera del verano.
+sondear esfuerzo_siega a
+proponer esfuerzo_siega a
+proponer guardar c
+seguir
 # Víspera del otoño.
-orden siembra-invierno 100 80 0 0
-orden bellota 8
-estacion
+proponer siembra_invierno c
+proponer bellota b
+seguir
 # Víspera del invierno.
-orden obra 2 1 0 0
-orden banquete 2
-estacion
+proponer obra b1
+proponer banquete a
+seguir
 # Víspera de la primavera siguiente: un día más y se cumple el año.
 dia
 mis-ordenes

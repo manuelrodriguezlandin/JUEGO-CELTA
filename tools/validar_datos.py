@@ -36,7 +36,12 @@ Rules (see data/README.md):
     noises, slots, places and calendar tasks, tendencies above zero for the four
     age groups, evening activities with a near-home variant and an evening
     weight, combinations, demands and feasts that refer to what exists, a
-    capacity curve from age 0 and every named parameter (AGENDA_PARAMETERS).
+    capacity curve from age 0 and every named parameter (AGENDA_PARAMETERS);
+    "asamblea": every named parameter once with its unit and range
+    (ASSEMBLY_PARAMETERS), the five indicators with their codes, one phrase for
+    every reason the vote can show, one proposal for each kind 100-112 with
+    known seasons, 1-3 parameters, one default option, and amounts and
+    reductions in range that tell the options apart.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -716,11 +721,243 @@ def check_life_history(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: en {sp!r} hay más partos al año de los que permite la gestación")
 
 
+# Named parameters of data/asamblea.json -> (unit, minimum, maximum, integer).
+# Mirrors kParameters in sim/src/assembly.cpp (a new parameter goes in both
+# places, with the same unit and range).
+ASSEMBLY_PARAMETERS = {
+    "propuestas_por_asamblea": ("propuestas", 1, 13, True),
+    "peso_base": ("peso", 0, 10, False), "peso_edad": ("peso", 0, 10, False),
+    "edad_peso_edad": ("anios", 16, 100, True),
+    "peso_prestigio_maximo": ("peso", 0, 10, False), "prestigio_inicial": ("peso", 0, 10, False),
+    "peso_por_casa_pariente": ("peso", 0, 10, False),
+    "parentesco_casa_pariente": ("generaciones", 1, 8, True),
+    "peso_parientes_maximo": ("peso", 0, 10, False), "peso_maximo": ("peso", 0, 100, False),
+    "edad_minima_cabeza": ("anios", 12, 100, True),
+    "voz_fraccion": ("proporcion", 0, 1, False), "umbral_sale": ("proporcion", 0, 1, False),
+    "banda_neutral": ("postura", 0, 0.99, False), "insistir_voz": ("factor", 1, 10, False),
+    "insistir_coste_minimo": ("confianza", 0, 100, True), "insistir_coste_maximo": ("confianza", 0, 100, True),
+    "confianza_inicial_minima": ("confianza", 0, 100, True),
+    "confianza_inicial_maxima": ("confianza", 0, 100, True),
+    "confianza_mucho": ("confianza", 0, 100, True), "confianza_bastante": ("confianza", 0, 100, True),
+    "confianza_poco": ("confianza", 0, 100, True), "confianza_acierto": ("confianza", 0, 100, True),
+    "confianza_error": ("confianza", -100, 0, True),
+    "peso_razon_necesidad": ("factor", 0, 10, False), "peso_razon_esfuerzo": ("factor", 0, 10, False),
+    "peso_razon_riesgo": ("factor", 0, 10, False), "peso_razon_solidaridad": ("factor", 0, 10, False),
+    "peso_razon_confianza": ("factor", 0, 10, False), "inercia": ("postura", 0, 1, False),
+    "esfuerzo_base": ("factor", 0, 10, False),
+    "cumplir_a_favor": ("probabilidad", 0, 1, False), "cumplir_pendiente_postura": ("factor", 0, 10, False),
+    "cumplir_confianza": ("factor", 0, 10, False), "cumplir_minimo": ("probabilidad", 0, 1, False),
+    "cumplir_maximo": ("probabilidad", 0, 1, False),
+    "brazos_fuerza_minima": ("proporcion", 0, 1, False),
+    "pocos_brazos_umbral": ("personas_por_brazo", 0, 100, False),
+    "pocos_brazos_escala": ("personas_por_brazo", 0.01, 100, False),
+    "ninos_edad": ("anios", 1, 18, True), "ninos_factor": ("factor", 0, 100, False),
+    "sustituto_sin_techo": ("indicador", 0, 1, False), "sustituto_poca_comida": ("indicador", 0, 1, False),
+    "sustituto_ganado": ("indicador", 0, 1, False),
+}
+ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
+ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
+ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"}, "solidaridad": {"generosa", "celosa"}}
+ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
+ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
+
+
+def check_assembly(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::assembly_from_json (sim/src/assembly.cpp)."""
+    seen_params: dict[str, float] = {}
+    indicators: dict[str, int] = {}
+    phrases: set[tuple] = set()
+    kinds: set[int] = set()
+
+    def in_range(value, lo, hi):
+        return is_number(value) and lo <= value <= hi
+
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        rid = rec.get("id")
+        where = f"{rel}[{i}] ({rid})"
+        kind = text_id(rec.get("tipo"))
+        if kind not in ASSEMBLY_TYPES:
+            errors.append(f"{where}: 'tipo' debe ser uno de {sorted(ASSEMBLY_TYPES)}")
+            continue
+        if kind == "parametro":
+            if rid not in ASSEMBLY_PARAMETERS:
+                errors.append(f"{where}: parámetro desconocido")
+                continue
+            unit, lo, hi, integer = ASSEMBLY_PARAMETERS[rid]
+            if rec.get("unidad") != unit:
+                errors.append(f"{where}: 'unidad' debe ser '{unit}'")
+            value = rec.get("valor")
+            if not in_range(value, lo, hi) or (integer and not is_int(value)):
+                errors.append(f"{where}: 'valor' debe ser {'un entero' if integer else 'un número'} entre {lo} y {hi}")
+            else:
+                seen_params[rid] = value
+        elif kind == "indicador":
+            if rid not in ASSEMBLY_INDICATORS or rec.get("codigo") != ASSEMBLY_INDICATORS.index(rid):
+                errors.append(f"{where}: los indicadores son {ASSEMBLY_INDICATORS} con códigos 0 a 4")
+            else:
+                indicators[rid] = rec["codigo"]
+        elif kind == "frase":
+            reason = text_id(rec.get("razon"))
+            which = rec.get("cual")
+            sign = rec.get("signo")
+            if reason not in ASSEMBLY_REASONS:
+                errors.append(f"{where}: 'razon' desconocida")
+                continue
+            allowed = (set(ASSEMBLY_INDICATORS) if reason == "necesidad" else ASSEMBLY_POLES.get(reason, {None}))
+            if text_id(which) not in allowed and not (which is None and None in allowed):
+                errors.append(f"{where}: 'cual' no vale para la razón '{reason}'")
+            if sign not in (1, -1) or isinstance(sign, bool):
+                errors.append(f"{where}: 'signo' debe ser 1 o -1")
+            check_text(where, rec, "texto", errors)
+            key = (reason, which if isinstance(which, str) else None, sign)
+            if key in phrases:
+                errors.append(f"{where}: frase repetida")
+            phrases.add(key)
+        else:
+            check_proposal(where, rec, errors, kinds)
+
+    for missing in sorted(set(ASSEMBLY_PARAMETERS) - set(seen_params)):
+        errors.append(f"{rel}: falta el parámetro '{missing}'")
+    for missing in [k for k in ASSEMBLY_INDICATORS if k not in indicators]:
+        errors.append(f"{rel}: falta el indicador '{missing}'")
+    for code in range(100, 113):
+        if code not in kinds:
+            errors.append(f"{rel}: falta la propuesta {code}")
+    needed = [("inercia", None, -1)]
+    for sign in (1, -1):
+        needed += [("necesidad", k, sign) for k in ASSEMBLY_INDICATORS]
+        needed += [(r, pole, sign) for r, poles in ASSEMBLY_POLES.items() for pole in sorted(poles)]
+        needed += [("esfuerzo", None, sign), ("confianza", None, sign)]
+    for key in needed:
+        if key not in phrases:
+            errors.append(f"{rel}: falta la frase {key}")
+    p = seen_params
+    for low, high in (("peso_base", "peso_maximo"), ("insistir_coste_minimo", "insistir_coste_maximo"),
+                      ("confianza_inicial_minima", "confianza_inicial_maxima"), ("confianza_poco", "confianza_bastante"),
+                      ("confianza_bastante", "confianza_mucho"), ("cumplir_minimo", "cumplir_maximo")):
+        if low in p and high in p and p[low] > p[high]:
+            errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
+
+
+def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
+    code = rec.get("codigo")
+    if not is_int(code) or not 100 <= code <= 112:
+        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112)")
+    elif code in kinds:
+        errors.append(f"{where}: 'codigo' repetido")
+    else:
+        kinds.add(code)
+    check_text(where, rec, "nombre", errors)
+    seasons = rec.get("estaciones")
+    if (not isinstance(seasons, list) or not seasons or len(set(map(str, seasons))) != len(seasons)
+            or any(s not in ASSEMBLY_SEASONS for s in seasons)):
+        errors.append(f"{where}: 'estaciones' debe ser una lista sin repetir de {sorted(ASSEMBLY_SEASONS)}")
+    params = rec.get("parametros")
+    if not isinstance(params, list) or not 1 <= len(params) <= 3:
+        errors.append(f"{where}: 'parametros' debe tener de 1 a 3 parámetros")
+        return
+    ranges = []
+    for j, prm in enumerate(params):
+        if not isinstance(prm, dict) or not isinstance(prm.get("nombre"), str) or not prm["nombre"].strip():
+            errors.append(f"{where}: el parámetro {j} necesita 'nombre'")
+            ranges.append(None)
+            continue
+        if "castro" in prm:
+            if prm["castro"] != "vecino":
+                errors.append(f"{where}: 'castro' solo puede ser 'vecino'")
+            ranges.append(None)
+        elif is_int(prm.get("minimo")) and is_int(prm.get("maximo")) and prm["minimo"] <= prm["maximo"]:
+            ranges.append((prm["minimo"], prm["maximo"]))
+        else:
+            errors.append(f"{where}: el parámetro {j} necesita enteros 'minimo' <= 'maximo'")
+            ranges.append(None)
+
+    def amounts_ok(values, what):
+        if not isinstance(values, list) or len(values) != len(ranges) or not all(is_int(v) for v in values):
+            errors.append(f"{where}: '{what}' debe tener {len(ranges)} enteros")
+            return False
+        for v, rng in zip(values, ranges):
+            if (rng is None and v < 1) or (rng is not None and not rng[0] <= v <= rng[1]):
+                errors.append(f"{where}: '{what}' fuera de rango")
+                return False
+        return True
+
+    def comparable(values):
+        return tuple(v for v, prm in zip(values, params) if not (isinstance(prm, dict) and "castro" in prm))
+
+    options = rec.get("opciones")
+    if not isinstance(options, list) or not 2 <= len(options) <= 16:
+        errors.append(f"{where}: 'opciones' debe tener de 2 a 16 opciones")
+        return
+    ids, amounts, defaults = set(), [], 0
+    for j, opt in enumerate(options):
+        at = f"{where} opción {j}"
+        if not isinstance(opt, dict):
+            errors.append(f"{at}: debe ser un objeto")
+            continue
+        oid = opt.get("id")
+        if (not isinstance(oid, str) or not 1 <= len(oid) <= 8
+                or any(not ("a" <= c <= "z" or "0" <= c <= "9") for c in oid)):
+            errors.append(f"{at}: 'id' debe tener de 1 a 8 letras minúsculas o cifras")
+        elif oid in ids:
+            errors.append(f"{at}: 'id' repetido")
+        ids.add(oid)
+        check_text(at, opt, "texto", errors)
+        default = "por_defecto" in opt
+        if default and opt["por_defecto"] is not True:
+            errors.append(f"{at}: 'por_defecto' solo puede ser true")
+        defaults += default
+        if "parametros" not in opt:
+            errors.append(f"{at}: falta 'parametros'")
+            continue
+        values = opt["parametros"]
+        if values is not None and amounts_ok(values, "parametros"):
+            amounts.append(comparable(values))
+        if default:
+            for k in ("rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"):
+                if k in opt:
+                    errors.append(f"{at}: la opción por defecto no lleva '{k}'")
+            continue
+        if values is None:
+            errors.append(f"{at}: solo la opción por defecto puede tener 'parametros': null")
+        if "rebaja" not in opt:
+            errors.append(f"{at}: falta 'rebaja' (null si no tiene)")
+        elif opt["rebaja"] is not None and amounts_ok(opt["rebaja"], "rebaja"):
+            if isinstance(values, list) and comparable(opt["rebaja"]) == comparable(values):
+                errors.append(f"{at}: la 'rebaja' es igual a la opción")
+        for k in ("esfuerzo", "riesgo", "reparto"):
+            if not is_number(opt.get(k)) or not -1 <= opt[k] <= 1:
+                errors.append(f"{at}: '{k}' debe ser un número entre -1 y 1")
+        need = opt.get("necesidad")
+        if not isinstance(need, dict):
+            errors.append(f"{at}: 'necesidad' debe ser un objeto")
+        else:
+            for k, v in need.items():
+                if k not in ASSEMBLY_INDICATORS:
+                    errors.append(f"{at}: indicador desconocido '{k}'")
+                elif not is_number(v) or not -1 <= v <= 1:
+                    errors.append(f"{at}: la necesidad debe estar entre -1 y 1")
+    if defaults != 1:
+        errors.append(f"{where}: debe haber exactamente una opción 'por_defecto'")
+    if len(set(amounts)) != len(amounts):
+        errors.append(f"{where}: dos opciones tienen las mismas cantidades")
+    rejections = rec.get("rechazos", [])
+    if not isinstance(rejections, list) or any(not isinstance(r, str) or not r.strip() for r in rejections):
+        errors.append(f"{where}: 'rechazos' debe ser una lista de textos")
+    workdays = rec.get("jornadas_por_tramo", {})
+    if (not isinstance(workdays, dict)
+            or any(not k.isdigit() or not is_int(v) or v < 1 for k, v in workdays.items())):
+        errors.append(f"{where}: 'jornadas_por_tramo' debe asociar tipos de obra a jornadas positivas")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
+    "asamblea": check_assembly,
 }
 
 

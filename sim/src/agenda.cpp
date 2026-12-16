@@ -605,65 +605,21 @@ struct Family {
 
 }  // namespace
 
-AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
-    : data_(std::move(data)), demography_(demography) {}
-
-void AgendaSystem::set_enabled(bool enabled) {
-    enabled_ = enabled;
-    if (!enabled_) {
-        plans_.clear();
-        household_.clear();
-        host_.clear();
-        planned_day_ = -1;
-    }
-}
-
-void AgendaSystem::plan_today(const World& world) {
+std::vector<PersonId> provisional_households(const World& world, const AgendaParams& params,
+                                             const DemographySystem* demography, std::int64_t today) {
     const People& people = world.people();
     const std::span<const Person> all = people.all();
-    const std::int64_t today = world.days_elapsed();
-    const std::int32_t day_of_year = world.date().day_of_year;
-    const std::int32_t month = month_of(day_of_year);
-    const std::int32_t mday = day_of_month(day_of_year);
-    const AgendaParams& params = data_.params;
-
-    plans_.assign(all.size(), DayPlan{});
-    household_.assign(all.size(), kNobody);
-    host_.assign(all.size(), kNobody);
-    planned_day_ = today;
-
-    // ---- who is who today
-    std::vector<Facts> facts(all.size() + 1);
+    struct HouseFacts {
+        bool planned = false;  // living, with a home
+        std::int64_t age = 0;
+    };
+    std::vector<HouseFacts> facts(all.size() + 1);
     for (const PersonId id : people.living()) {
         const Person& p = all[id - 1];
         if (p.home == kNoSettlement) continue;
-        Facts& f = facts[id];
-        f.planned = true;
-        f.age = People::age_years(p, today);
-        const bool adult = f.age >= params.adult_age;
-        f.group = p.sex == Sex::Female ? (adult ? AgeGroup::Woman : AgeGroup::Girl)
-                                       : (adult ? AgeGroup::Man : AgeGroup::Boy);
-        f.strength = data_.capacity_for(f.age, Effort::Strength);
-        f.dexterity = data_.capacity_for(f.age, Effort::Dexterity);
-        if (demography_ != nullptr && p.sex == Sex::Female) {
-            const std::int64_t due = demography_->days_to_birth(id, today);
-            if (due >= 0 && due <= params.late_pregnancy_days) {
-                f.near_home_only = true;
-                f.no_strength = true;
-            }
-        }
+        facts[id].planned = true;
+        facts[id].age = People::age_years(p, today);
     }
-    for (const PersonId id : people.living()) {
-        const Person& child = all[id - 1];
-        const std::int64_t days_old = today - child.birth_day;
-        if (child.mother == kNobody || days_old >= params.nursing_days) continue;
-        Facts& mother = facts[child.mother];
-        if (!mother.planned || all[child.mother - 1].home != child.home) continue;
-        mother.near_home_only = true;
-        if (days_old < params.postpartum_days) mother.no_strength = true;
-    }
-
-    // ---- families (provisional households; see agenda.hpp)
     const auto same_home_alive = [&](PersonId other, SettlementId home) {
         return other != kNobody && facts[other].planned && all[other - 1].home == home;
     };
@@ -695,10 +651,10 @@ void AgendaSystem::plan_today(const World& world) {
         if (!facts[id].planned) continue;
         const Person& p = all[id - 1];
         PersonId key = id;
-        const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+        const PersonId partner = demography != nullptr ? demography->partner_of(id) : kNobody;
         if (same_home_alive(partner, p.home)) {
             key = p.sex == Sex::Female ? id : partner;
-        } else if (demography_ == nullptr || demography_->partners_of(id).empty()) {
+        } else if (demography == nullptr || demography->partners_of(id).empty()) {
             if (same_home_alive(p.mother, p.home)) {
                 key = key_of[p.mother];
             } else if (same_home_alive(p.father, p.home)) {
@@ -727,8 +683,8 @@ void AgendaSystem::plan_today(const World& world) {
     // parents, or else of hers.
     for (const PersonId id : people.living()) {
         const Person& woman = all[id - 1];
-        if (!facts[id].planned || woman.sex != Sex::Female || key_of[id] != id || demography_ == nullptr) continue;
-        const PersonId man = demography_->partner_of(id);
+        if (!facts[id].planned || woman.sex != Sex::Female || key_of[id] != id || demography == nullptr) continue;
+        const PersonId man = demography->partner_of(id);
         if (!same_home_alive(man, woman.home)) continue;
         bool children = false;
         for (const PersonId parent : {id, man}) {
@@ -749,7 +705,7 @@ void AgendaSystem::plan_today(const World& world) {
     for (const PersonId id : people.living()) {
         const Person& elder = all[id - 1];
         if (!facts[id].planned || facts[id].age < params.elder_with_children_age || key_of[id] != id) continue;
-        const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+        const PersonId partner = demography != nullptr ? demography->partner_of(id) : kNobody;
         const bool couple = same_home_alive(partner, elder.home);
         if (couple && facts[partner].age < params.elder_with_children_age) continue;
         PersonId eldest = kNobody;
@@ -769,7 +725,7 @@ void AgendaSystem::plan_today(const World& world) {
     for (const PersonId id : people.living()) {
         const Person& p = all[id - 1];
         if (!facts[id].planned || key_of[id] != id || (p.mother == kNobody && p.father == kNobody)) continue;
-        if (demography_ != nullptr && !demography_->partners_of(id).empty()) continue;
+        if (demography != nullptr && !demography->partners_of(id).empty()) continue;
         // Eldest first: the lowest id among the children of either parent.
         PersonId eldest = kNobody;
         for (const PersonId parent : {p.mother, p.father}) {
@@ -840,19 +796,94 @@ void AgendaSystem::plan_today(const World& world) {
             members[target] += 1;
         }
     }
-    std::vector<Family> families;
-    std::vector<std::size_t> family_of_root(all.size() + 1, SIZE_MAX);
+    // Each household is named by its lowest member: the first one met in id order.
+    std::vector<PersonId> household(all.size(), kNobody);
+    std::vector<PersonId> name_of_root(all.size() + 1, kNobody);
     for (const PersonId id : people.living()) {
         if (!facts[id].planned) continue;
         const PersonId r = find(key_of[id]);
-        if (family_of_root[r] == SIZE_MAX) {
-            family_of_root[r] = families.size();
+        if (name_of_root[r] == kNobody) name_of_root[r] = id;
+        household[id - 1] = name_of_root[r];
+    }
+    return household;
+}
+
+AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
+    : data_(std::move(data)), demography_(demography) {}
+
+void AgendaSystem::set_enabled(bool enabled) {
+    enabled_ = enabled;
+    if (!enabled_) {
+        plans_.clear();
+        household_.clear();
+        host_.clear();
+        planned_day_ = -1;
+    }
+}
+
+void AgendaSystem::plan_today(const World& world) {
+    const People& people = world.people();
+    const std::span<const Person> all = people.all();
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t day_of_year = world.date().day_of_year;
+    const std::int32_t month = month_of(day_of_year);
+    const std::int32_t mday = day_of_month(day_of_year);
+    const AgendaParams& params = data_.params;
+
+    plans_.assign(all.size(), DayPlan{});
+    household_.assign(all.size(), kNobody);
+    host_.assign(all.size(), kNobody);
+    planned_day_ = today;
+
+    // ---- who is who today
+    std::vector<Facts> facts(all.size() + 1);
+    for (const PersonId id : people.living()) {
+        const Person& p = all[id - 1];
+        if (p.home == kNoSettlement) continue;
+        Facts& f = facts[id];
+        f.planned = true;
+        f.age = People::age_years(p, today);
+        const bool adult = f.age >= params.adult_age;
+        f.group = p.sex == Sex::Female ? (adult ? AgeGroup::Woman : AgeGroup::Girl)
+                                       : (adult ? AgeGroup::Man : AgeGroup::Boy);
+        f.strength = data_.capacity_for(f.age, Effort::Strength);
+        f.dexterity = data_.capacity_for(f.age, Effort::Dexterity);
+        if (demography_ != nullptr && p.sex == Sex::Female) {
+            const std::int64_t due = demography_->days_to_birth(id, today);
+            if (due >= 0 && due <= params.late_pregnancy_days) {
+                f.near_home_only = true;
+                f.no_strength = true;
+            }
+        }
+    }
+    for (const PersonId id : people.living()) {
+        const Person& child = all[id - 1];
+        const std::int64_t days_old = today - child.birth_day;
+        if (child.mother == kNobody || days_old >= params.nursing_days) continue;
+        Facts& mother = facts[child.mother];
+        if (!mother.planned || all[child.mother - 1].home != child.home) continue;
+        mother.near_home_only = true;
+        if (days_old < params.postpartum_days) mother.no_strength = true;
+    }
+
+    // ---- families (provisional households; see agenda.hpp)
+    const std::vector<PersonId> house_of = provisional_households(world, params, demography_, today);
+    const auto same_home_alive = [&](PersonId other, SettlementId home) {
+        return other != kNobody && facts[other].planned && all[other - 1].home == home;
+    };
+    std::vector<Family> families;
+    std::vector<std::size_t> family_of_house(all.size() + 1, SIZE_MAX);
+    for (const PersonId id : people.living()) {
+        if (!facts[id].planned) continue;
+        const PersonId h = house_of[id - 1];
+        if (family_of_house[h] == SIZE_MAX) {
+            family_of_house[h] = families.size();
             families.push_back(Family{all[id - 1].home, {}, false});
         }
-        Family& family = families[family_of_root[r]];
+        Family& family = families[family_of_house[h]];
         family.members.push_back(id);
         if (facts[id].age < params.work_age) family.small_children = true;
-        facts[id].family = family_of_root[r];
+        facts[id].family = family_of_house[h];
     }
 
     // ---- support between houses (P83): a family without someone to keep the

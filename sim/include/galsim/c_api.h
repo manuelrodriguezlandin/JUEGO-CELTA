@@ -209,6 +209,73 @@ int galsim_world_set_agenda(galsim_world* world, int enabled);
 size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint32_t code, char* out,
                                  size_t capacity);
 
+/* The seasonal assembly (galsim/assembly.hpp, ADR 0028). Proposals are orders
+ * of kinds 100-112 for an assembly day (the first day of each season, and the
+ * day after a castro is founded), targeting the player's castro; params[3] is
+ * "insist" (0 or 1). */
+
+/* The next assembly day of the player's castro after today (days elapsed), or
+ * -1 for worlds without one. The eve (that day - 1) is where a front-end stops. */
+int64_t galsim_world_next_assembly_day(const galsim_world* world);
+
+/* galsim_probe.outcome */
+#define GALSIM_OUTCOME_NONE 0u      /* not voted: see `reason` */
+#define GALSIM_OUTCOME_PASSED 1u
+#define GALSIM_OUTCOME_REDUCED 2u   /* passed with the option's reduction */
+#define GALSIM_OUTCOME_POSTPONED 3u
+#define GALSIM_OUTCOME_DECLINED 4u
+/* Reasons of a posture (galsim_vote.reason) and "none". */
+#define GALSIM_REASON_NEED 0u
+#define GALSIM_REASON_EFFORT 1u
+#define GALSIM_REASON_RISK 2u
+#define GALSIM_REASON_SOLIDARITY 3u
+#define GALSIM_REASON_TRUST 4u
+#define GALSIM_REASON_INERTIA 5u
+#define GALSIM_REASON_NONE 255u
+
+/* How one house would vote. Weight and posture are raw Q32.32 (divide by 2^32
+ * for display only). `which` is the indicator (need: 0 roofless, 1 low food,
+ * 2 few arms, 3 children, 4 livestock) or the pole of the character (risk:
+ * 0 bold, 1 prudent; solidarity: 0 generous, 1 jealous); -1 none. */
+typedef struct galsim_vote {
+    int64_t weight_raw;
+    int64_t posture_raw; /* -1..+1 */
+    uint32_t house;      /* household id: its lowest member */
+    uint32_t head;       /* person who speaks for it */
+    int32_t trust;       /* 0-100, before the vote */
+    int32_t trust_lost;  /* if the player insists */
+    uint8_t reason[2];   /* GALSIM_REASON_... */
+    int8_t which[2];
+    int8_t sign[2];      /* +1 in favour, -1 against */
+    uint8_t reserved[2];
+} galsim_vote;
+
+typedef struct galsim_probe {
+    int64_t approved[3];   /* amounts approved (passed or reduced) */
+    int64_t support_raw;   /* Q32.32: sum of weight x posture, plus the voice */
+    int64_t threshold_raw; /* Q32.32: it passes above, is declined below minus it */
+    int64_t voice_raw;     /* Q32.32: the player's voice */
+    uint32_t reason;       /* order_reason it would be rejected with; 0 if it passes */
+    uint32_t vote_count;   /* houses that vote (may exceed the capacity given) */
+    uint8_t outcome;       /* GALSIM_OUTCOME_... */
+    uint8_t option;        /* index of the option in data/asamblea.json */
+    uint8_t insisted;
+    uint8_t reserved[5];
+} galsim_probe;
+
+/* Read-only probe (sondeo): what would happen to `order` (a proposal for a day
+ * after today) if voted on its day, after the proposals already queued for that
+ * day. Fills `out` and up to `capacity` entries of `votes` (may be NULL) and
+ * returns 1; 0 for NULL arguments, a kind that is not a proposal or a world
+ * without the assembly. Changes nothing. */
+int galsim_world_probe_order(const galsim_world* world, const galsim_order* order, galsim_probe* out,
+                             galsim_vote* votes, uint32_t capacity);
+
+/* Text (UTF-8, Spanish) a house says for a reason (reason, which, sign of a
+ * galsim_vote), with the same contract as galsim_world_person_name; 0 if none. */
+size_t galsim_world_assembly_phrase(const galsim_world* world, uint32_t reason, int32_t which, int32_t sign,
+                                    char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

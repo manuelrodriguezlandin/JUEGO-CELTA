@@ -40,6 +40,17 @@ inline constexpr std::uint32_t kOrderRejected = 7;
 // object = order target, value = order kind.
 inline constexpr std::uint32_t kOrderCancelled = 8;
 
+// The seasonal assembly (assembly.hpp; ADR 0028).
+// kProposalResult: a proposal voted at an assembly. subject = order id,
+// object = settlement, value = proposal_value(order kind, assembly_outcome);
+// see proposal_kind_of() and proposal_outcome_of(). The amounts approved are in
+// AssemblySystem::decisions().
+inline constexpr std::uint32_t kProposalResult = 9;
+// kTrustChange: a house's trust in the player changes. subject = head of the
+// house, object = what caused it (the order id for trust_cause::kInsisted),
+// value = trust_value(delta, cause); see trust_delta() and trust_cause_of().
+inline constexpr std::uint32_t kTrustChange = 10;
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
@@ -58,6 +69,31 @@ constexpr std::uint32_t move_origin(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU);
 }
 constexpr std::uint32_t move_reason_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
+}
+
+// Why a house's trust changed (high half of a kTrustChange value). Never renumber.
+namespace trust_cause {
+inline constexpr std::uint32_t kInsisted = 1;  // the player insisted on a proposal the house was against
+}  // namespace trust_cause
+
+constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {
+    return static_cast<std::int64_t>((std::uint64_t{outcome} << 32) | kind);
+}
+constexpr std::uint32_t proposal_kind_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU);
+}
+constexpr std::uint32_t proposal_outcome_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
+}
+// Low half: the change as a signed 32-bit integer; high half: the cause.
+constexpr std::int64_t trust_value(std::int32_t delta, std::uint32_t cause) noexcept {
+    return static_cast<std::int64_t>((std::uint64_t{cause} << 32) | static_cast<std::uint32_t>(delta));
+}
+constexpr std::int32_t trust_delta(std::int64_t value) noexcept {
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU));
+}
+constexpr std::uint32_t trust_cause_of(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
 }
 

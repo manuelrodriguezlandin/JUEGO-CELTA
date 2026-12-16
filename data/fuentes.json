@@ -427,6 +427,12 @@
       "cita": "FAO: datos de mortalidad de corderos y ovejas en ganadería tradicional (publicación sin identificar).",
       "verificada": false,
       "nota": "Visto solo en un extracto del buscador: 28,1 % de corderos muertos entre los 3 días y el destete y 14,8 % anual en ovejas. Sin cotejar."
+    },
+    {
+      "id": "decision_asamblea",
+      "cita": "Decisión del director sobre la asamblea, punto 4 (docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md): asamblea de cabezas de casa en la que pesan la edad y el prestigio, sin jefe hereditario; el jugador es una voz con mucho peso y abusar de ella cuesta opinión. Base en docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md (Sastre 2004: 102; Vilarinho da Furna, Dias 1948)",
+      "verificada": true,
+      "nota": "Decisión de diseño apoyada en reconstrucción. Vilarinho da Furna es una analogía etnográfica del s. XX, no un dato del Hierro."
     }
   ]
 }

@@ -1,4 +1,4 @@
-# ctest texto_repeticion (ADR 0027): a year of the text prototype played by
+# ctest texto_repeticion (ADR 0027, 0028): a year of the text prototype played by
 # script must be repeated exactly from the orders it recorded, by
 # galsim_texto --repetir and by galsim --ordenes (same state hash).
 #   cmake -DTEXTO=... -DGALSIM=... -DGUION=... -DWORK=... -P texto_repeticion.cmake
@@ -23,7 +23,7 @@ endif()
 if(days LESS 365)
   message(FATAL_ERROR "the script plays ${days} days, not a whole year")
 endif()
-foreach(needle "aplicada" "todavía no se puede tratar")
+foreach(needle "aplicada" "ASAMBLEA DE PRIMAVERA" "ASAMBLEA DE INVIERNO" "todavía no la aplica")
   string(FIND "${played}" "${needle}" at)
   if(at EQUAL -1)
     message(FATAL_ERROR "\"${needle}\" missing from the game output (see ${WORK}/partida.txt)")

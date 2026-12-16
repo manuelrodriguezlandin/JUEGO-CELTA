@@ -220,6 +220,14 @@ AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData
 // Reads `path` (normally data_dir + "/actividades.json").
 AgendaLoadResult load_agenda(const std::string& path, const FarmingData& farming);
 
+// Provisional households on day `today` (step 1 above; ages are taken on that
+// day): for every person (index id - 1), the id of their household, which is
+// its lowest member, or kNobody for the dead and those without a home. The one
+// definition of a house for the agenda, the text prototype and the assembly
+// until the houses of ADR 0012 reach the core (P93).
+std::vector<PersonId> provisional_households(const World& world, const AgendaParams& params,
+                                             const DemographySystem* demography, std::int64_t today);
+
 // What a person does in one slot of the day.
 struct SlotPlan {
     std::uint8_t activity = agenda_code::kNone;
