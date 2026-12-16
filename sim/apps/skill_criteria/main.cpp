@@ -11,6 +11,7 @@
 // without the skills and compares the time.
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -88,6 +89,10 @@ int main(int argc, char** argv) {
     // M1: years from the starting age to level 6, for people born in the game
     // who learned at least half of it beside a master of their family.
     std::map<std::size_t, std::vector<double>> m1;
+    // M1 domestic (P222, habilidades.md §13 bis.4): years from the starting
+    // age to level 4, without the master condition, by sex (0 women, 1 men);
+    // only the women's (who do the task by custom) is checked.
+    std::map<std::size_t, std::array<std::vector<double>, 2>> m1_home;
     // M2: seeds whose castro, at the end, has someone >= 6 in field, hunting,
     // spinning and building, and 0-3 people >= 9.
     int m2_ok = 0;
@@ -127,6 +132,7 @@ int main(int argc, char** argv) {
             double family = 0;
             double total = 0;
             bool reached = false;
+            bool reached4 = false;
         };
         std::map<std::pair<PersonId, std::size_t>, Learnt> learnt;
         bool every_day_heals = true;
@@ -166,6 +172,13 @@ int main(int argc, char** argv) {
                 const double eff = as_double(pr.effective);
                 l.total += eff;
                 if (pr.teacher != kNobody && pr.family) l.family += eff;
+                if (!l.reached4 && skills.level(pr.person, pr.skill) >= 4) {
+                    l.reached4 = true;
+                    if (pr.skill == skill_code::kSpinning || pr.skill == skill_code::kCooking) {
+                        const double from = static_cast<double>(skills.data().skills[pr.skill].start_age);
+                        m1_home[pr.skill][p.sex == Sex::Female ? 0U : 1U].push_back(static_cast<double>(age) - from);
+                    }
+                }
                 if (!l.reached && skills.level(pr.person, pr.skill) >= 6) {
                     l.reached = true;
                     const bool family = l.family * 2 >= l.total;
@@ -234,10 +247,9 @@ int main(int argc, char** argv) {
         double lo;
         double hi;
     };
-    // Targets of habilidades.md §13 (M1) for the skills the agenda teaches:
-    // spinning and weaving (the "doméstico" 1-4 years and the weaving 3-8 of
-    // §3.8 are both inside 1-8: the weaving range is the one checked), wood
-    // and healing. Grinding and cooking have no target here: grinding
+    // Targets of habilidades.md §13 (M1) at level 6 for the skills the agenda
+    // teaches: weaving (3-8), wood and healing. The domestic side (spinning,
+    // grinding and cooking) is measured at level 4 below (P222): grinding
     // (difficulty 2) cannot teach level 6 quickly by P127.
     for (const Range r : {Range{skill_code::kSpinning, 3, 8}, Range{skill_code::kWood, 3, 8},
                           Range{skill_code::kHealing, 3, 10}}) {
@@ -251,6 +263,17 @@ int main(int argc, char** argv) {
         if (k == skill_code::kSpinning || k == skill_code::kWood || k == skill_code::kHealing) continue;
         if (m1[k].empty()) continue;
         std::printf("    %-18s %5.1f anios (n = %zu; sin objetivo)\n", data.skills[k].name.c_str(), median(m1[k]), m1[k].size());
+    }
+
+    std::printf("M1  Domestico: anios desde la edad de inicio hasta el nivel 4, sin condicion de maestro (mediana; P222)\n");
+    for (const Range r : {Range{skill_code::kSpinning, 1, 4}, Range{skill_code::kCooking, 1, 5}}) {
+        const std::vector<double>& women = m1_home[r.skill][0];
+        const std::vector<double>& men = m1_home[r.skill][1];
+        const double med = median(women);
+        const bool ok = med >= r.lo && med <= r.hi;
+        std::printf("    %-18s mujeres %4.1f anios (n = %zu; objetivo %.0f-%.0f)  %s; hombres %4.1f (n = %zu; sin objetivo)\n",
+                    data.skills[r.skill].name.c_str(), med, women.size(), r.lo, r.hi,
+                    women.empty() ? "sin casos: no medible" : verdict(ok), median(men), men.size());
     }
 
     std::printf("M2  Al final: alguien >= 6 en campo, caza, hilar y construccion y de 0 a 3 personas >= 9\n");

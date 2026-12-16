@@ -298,14 +298,14 @@
       "tendencia": {"nina": 0.05, "nino": 0.6, "mujer": 0.05, "hombre": 1},
       "franjas": ["manana", "tarde"],
       "variantes": [
-        {"lugar": "bosque", "peso": 0.25},
+        {"lugar": "bosque", "peso": 0.4},
         {"lugar": "rio_fuente", "peso": 0.25}
       ],
       "ruido": "no",
       "certeza": "reconstruccion",
       "fuentes": ["decision_ronda_4"],
       "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
-      "nota": "Rececho, espera, batida con perros, lazos; pesca de trucha y anguila. Hombres; jóvenes con lazos (0009, 0017). La batida suena (perros, voces); lo demás, no."
+      "nota": "Rececho, espera, batida con perros, lazos; pesca de trucha y anguila. Hombres; jóvenes con lazos (0009, 0017). La batida suena (perros, voces); lo demás, no. Peso del monte 0,4 (antes 0,25): P219, calibración de habilidades (ADR 0037)."
     },
     {
       "id": "construir",

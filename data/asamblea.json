@@ -102,7 +102,7 @@
       ],
       "rechazos": ["No hay simiente de habas para tanto.", "No hay simiente de mijo para tanto."],
       "certeza": "equilibrio"},
-    {"id": "racion", "tipo": "propuesta", "codigo": 102, "nombre": "¿Se raciona hasta la siega?", "estaciones": ["primavera", "invierno"],
+    {"id": "racion", "tipo": "propuesta", "codigo": 102, "nombre": "¿Se raciona hasta la siega?", "estaciones": ["primavera", "verano", "invierno"],
       "parametros": [
         {"nombre": "ración en % de la necesidad", "minimo": 80, "maximo": 100},
         {"nombre": "tirar de la bellota guardada (0 o 1)", "minimo": 0, "maximo": 1},

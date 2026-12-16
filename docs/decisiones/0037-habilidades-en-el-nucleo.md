@@ -75,3 +75,31 @@ Fuera de esta etapa: M5 (ninguna actividad forja), la parte de M6 de las franjas
 
 - Coste (M9): las habilidades suben la partida de la fundación de 50 años alrededor de un 19 % (unos 0,28 µs por persona y día del castro). Nada recorre a todos los vivos por persona: un recorrido de los vivos al día, la agenda del día y una ordenación de las entradas de práctica (unas 100–200 al día en un castro de 40).
 - Siguiente: las ventajas (P134, P135, P137), la deuda del maestro de fuera, los aprendices con su maestro (segunda mitad de P136), la caza como sistema y las actividades que faltan (cestería, piel, alfarería, metal).
+
+## Calibración con las cifras de Roi (16-12, `habilidades.md` §13 bis; P214, P219–P222)
+
+**Qué cambia:**
+- `actividades.json`: la caza en el monte (`cazar_pescar`, variante `bosque`) pasa de peso 0,25 a **0,40** (P219). La pesca sigue en 0,25. Se mantiene 0,40 porque «construyendo» (Castrolandín, abril a junio, 16 a 59) sigue en el 25,4 % (mínimo 25 %); si cae, el plan B es 0,35.
+- `habilidades.json`: `practica_lena` = leña 0,8 y mangos 0,2 (P220); `practica_labrar_campos` = arar 0,25, sembrar 0,3, cavar 0,45 (P221).
+- `galsim_skill_criteria`: **M1 doméstico** al nivel 4, sin condición de maestro, por sexo; se comprueba solo en las mujeres (quien lleva la tarea por costumbre): hilar 1–4 años y molienda y cocina 1–5 (P222). El tejido, la madera y curar siguen al nivel 6 con maestro de la familia.
+- `asamblea.json`: «¿Se raciona hasta la siega?» también en la asamblea de verano (P214). Se vota el 21 de junio y dura hasta la cosecha del 31 de julio (40 días); la fundación es en primavera, así que no hay raciones de casi un año.
+
+**Medidas (release, nube; todas con `--comprobar`, código 0):**
+
+| Criterio | Antes | Ahora |
+|---|---|---|
+| M1 hilar y tejer, nivel 6 con maestro | 4 años | 4 años (n = 238) |
+| M1 madera, nivel 6 | 9 ✕ | **6 años** (n = 29) |
+| M1 curar, nivel 6 | sin casos | sin casos (llega con la aprendiza, P223) |
+| M1 doméstico, nivel 4, mujeres: hilar · molienda y cocina | — | **2 · 5 años** (n = 323 · 287); hombres 10 · 10, sin objetivo |
+| M2 castros que cumplen | 8 de 20 ✕ | **19 de 20**; caza ≥ 6 en 20 de 20; 0,95 personas ≥ 9 por castro (campo 14, molienda 5, hilar 1 en total) |
+| M3 caza por edad | cumple | máximo a los 45–49; ≥ 89 % hasta los 56: cumple |
+| M4 alguien cura todos los días | 20 de 20 | 20 de 20 |
+| M8 factor de campo | 0,999 | 0,991 |
+| Horas de caza al año, hombre | 95 | 154 |
+
+`galsim_skill_criteria --semillas 20 --anios 50 --practica --comprobar` (21 s). Agenda (`galsim_agenda_criteria --comprobar`): todo cumple. Comida (`galsim_food_criteria --semillas 200 --pares 500 --comprobar`, 3 min 13 s): C1–C7 y C9 cumplen (C5c y C6b siguen pendientes de sus etapas). Asamblea y C8 (`galsim_assembly_criteria --semillas 200 --comprobar`), antes → ahora: sale tal cual 46,2 → 49,6 %; de alguna forma 88,2 → 89,0 %; se aplaza o no sale 11,8 → 11,0 %; insistir siempre deja la confianza por debajo de «poco» 99,5 → 97,5 %; opciones fijas 6 de 28 → **6 de 28** (C8 no se mueve). En verano la ración casi siempre sale tal cual (b: 54,5 → 69,7 % sumando las tres estaciones, c: 10,5 → 40,0 %; en verano solo, cerca del 100 %): es coherente, porque es cuando menos queda en el granero, pero en verano esa opción es en la práctica fija.
+
+**Huella:** la de oro de la fundación cambia a propósito a `0x5B26BCECD43FA54E` (antes `0x0FCD49C2D52C1020`) por P219–P221. La ración de verano no la mueve (la prueba no vota). Sin habilidades, las huellas de `test_skills.cpp` y `test_agenda.cpp` no cambian: la agenda es salida pura.
+
+**Lo que queda:** la aprendiza de la que cura (P223) va en la etapa siguiente. Necesita estado nuevo en la partida guardada (quién aprende de quién), la elección por casa de P135 y que la agenda sepa la franja de la maestra antes de repartir a la aprendiza (hoy reparte persona a persona por orden de id; hará falta una pasada para maestras antes que el resto).
