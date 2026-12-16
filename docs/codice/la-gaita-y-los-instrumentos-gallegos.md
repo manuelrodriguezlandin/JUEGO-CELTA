@@ -5,10 +5,10 @@ _Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 
 ## En pocas palabras
 
 - De la música de los castros sabemos muy poco: dos autores romanos hablan de flautas, trompetas, cantos, danzas y golpes en los escudos, y no se ha encontrado ningún instrumento en un castro del Noroeste.
-- **La gaita no existía en la Edad del Hierro gallega.** La palabra aparece escrita en el siglo XII, más de mil años después de la época del juego.
+- **No hay ninguna prueba de que hubiera gaita en la Edad del Hierro gallega.** La palabra se escribe desde mediados del siglo XII, más de mil años después de la época del juego, y las primeras imágenes gallegas son de los siglos XII y XIII.
 - La pandereta, el tamboril, la zanfona, la requinta y los demás instrumentos gallegos que oirás también son de época medieval o moderna.
 - **Aun así, en el juego suenan,** porque lo decidió el director: son una ayuda para que sientas que estás en Galicia, igual que el castellano en boca de las personas. No son una afirmación sobre el pasado.
-- Junto a ellos suena siempre lo que sí cuentan las fuentes antiguas: la flauta sencilla, el cuerno, los cantos, las pisadas y los escudos.
+- Junto a ellos suena siempre lo que cuentan las fuentes antiguas o se deduce de ellas: un caramillo, un cuerno, los cantos, las pisadas y los escudos.
 
 ## Lo que se sabe [CONSENSO]
 

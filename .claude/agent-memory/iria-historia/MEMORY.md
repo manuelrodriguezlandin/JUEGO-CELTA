@@ -64,3 +64,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Leídos enteros: Sánchez-Pardo 2010 (Zephyrus 65), Sastre et al. 2017 (Gerión 35-2, Cuntis núcleo secundario), Sánchez-Palencia et al. 2017, Fábrega 2005 (Complutum 16), González Ruibal 2005 (Zephyrus 58).
 - Bloqueados: archcalc.cnr.it, musarqourense.xunta.gal, um.es, wikimoneda.com, publicaciones.unirioja.es, livius.org, cts.perseids.org, revistaseug.ugr.es, uvadoc.uva.es, publicacions.iec.cat; tp.revistas.csic.es no responde.
 - Pendiente: segunda pasada de roma-material (ropa civil, equipo con Bishop & Coulston) y revisión independiente de los tres archivos.
+
+## 16-12 (maqueta de menús de Xoán, 0036)
+- Apta con cambios, sin veto: `docs/diseno/maqueta-menus-revision-iria.md`. Corregí en el códice «la gaita no existía» → «no hay prueba» y «nombres de la época» → «de inscripciones romanas, siglos después».
+- Vigilar en renders de Alto do Castro: parapeto N con foso hacia Castrolandín; casas en croa 50×40 + terrazas O, no en fila; brezo y tojo (flor amarilla), no césped. Altitudes publicadas 245 / 272 m; distancia publicada 750 m (medida propia 840).
+- Nombres reconstruidos en uso: Medama, Camala (marcar). Ojo homónimos (dos Reburra).

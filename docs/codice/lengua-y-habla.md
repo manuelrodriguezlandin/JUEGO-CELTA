@@ -11,7 +11,7 @@
   - una pariente del lusitano, que se hablaba más al sur;
   - o varias hablas distintas entre el norte y el sur.
 - En el juego, las personas hablan **castellano** porque así lo decidió el director, para que las entiendas. Es una **licencia creativa**: el castellano nació del latín muchos siglos después.
-- Sus nombres, en cambio, son nombres reales de la época, tal como aparecen en las inscripciones (salvo cuatro que hemos reconstruido).
+- Sus nombres, en cambio, son nombres indígenas reales, copiados en inscripciones de época romana, siglos después; los usamos para la Edad del Hierro (y cuatro los hemos reconstruido).
 
 ## Lo que se sabe
 
