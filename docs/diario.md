@@ -35,7 +35,10 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **guardar y cargar** en el juego de texto (`guardar`, `cargar`, `--cargar`; ADR 0033, P160–P163): guardar a mitad de año y seguir da la misma huella que jugar de corrido;
   - **cierre de la comida** (ADR 0035, P164–P167): ajuste C8 de Roi (6, 8 y 7 de 28 opciones fijas en tres tandas de 200 semillas), reserva de año malo aparte, fiesta de los primeros pastos el 20-3 en la agenda y en la comida, matanza el 20-11.
 - **Conflictos de la mezcla:** solo en `provisionales.md` (se quedan los dos bloques) y en una línea de `tecnico.md`.
+- **Detectores:** la mezcla pasa también con ASan y UBSan (4/4).
 - **Pendiente:** `World::load` debe rechazar días absurdos; Roi decide cómo medir la reserva de año malo (¿en la trilla del año 2?); el director hace público el repositorio para recuperar la CI.
+- **Encargo nuevo del director (0036):** menús, campañas (la de Castrolandín primero), mapa grande, facciones, paisaje, Roma y zonas de control. Roi empieza por los menús y la campaña; Iria, por Roma y el territorio de un castro. El orden de construcción queda en `pendientes.md` 10.
+- **Informe de mediodía:** `docs/informes/informe-2026-12-16.md`.
 - **Siguiente:** Antía, las habilidades en el núcleo (0034, fila 17).
 
 ## 2026-12-16 (madrugada) · Jornada nocturna del estudio: respuestas del director, construcción, primera persona, biblia visual y sonido (acta)

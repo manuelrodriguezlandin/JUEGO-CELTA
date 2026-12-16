@@ -24,9 +24,29 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso.
+Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso; la 10 marca el orden del encargo de 0036.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
+
+### 10. Orden del encargo de menús, campañas, mapa grande, facciones y Roma (0036)
+
+- **Por qué es de rumbo:** cambia qué se construye primero. El diseño de todo empieza ya y no espera a esta respuesta.
+- **Contexto:**
+  - El 16-12 el director encargó menús, campañas, mapa grande, facciones, paisaje, Roma y zonas de control (0036).
+  - La hoja de ruta aprobada (0024 §3) va así: comarca antes que toda Galicia, construcción (Fase 2), economía con los castros vecinos (3), mapa (4), política (5), guerra (6) y Roma (7).
+- **Opciones:**
+  - **a) ★ Menús y campaña de Castrolandín ahora; lo demás, diseñado ya y construido en el orden aprobado.**
+    - *Qué es:* los menús y la campaña se hacen al cerrar el año jugable de la Fase 1. El mapa, las facciones y Roma se investigan y diseñan ya, pero se construyen en sus fases (4, 5 y 7), empezando por la comarca de Cuntis.
+    - *Qué verías:* en pocas semanas, menús que se pueden pulsar y una campaña de Castrolandín con objetivos y sucesos. Los romanos y el mapa grande, más adelante y con todo lo que tienen debajo (economía, política, guerra).
+    - *Para el proyecto:* sin rehacer trabajo; es lo más preciso (0024 §3). Roma tarda más en verse.
+  - **b) Mixta: lo de (a) y, además, un «corte» pequeño de Roma pronto.**
+    - *Qué es:* lo mismo que (a), y además una zona pequeña (Cuntis–Caldas) con 3 o 4 castros, sus zonas de control y una llegada romana simplificada, antes de la economía completa.
+    - *Qué verías:* el ciclo entero del juego antes, aunque sencillo.
+    - *Para el proyecto:* más trabajo ahora y parte se rehará cuando lleguen la economía, la política y la guerra. Riesgo histórico medio: es fácil simplificar de más la conquista.
+  - **c) Reordenar: mapa grande, facciones y Roma antes que la construcción y la economía.**
+    - *Qué verías:* Galicia y Roma pronto, pero con castros que aún no construyen ni comercian de verdad.
+    - *Para el proyecto:* mucho trabajo de datos y de Unreal, que depende del PC. Los sistemas quedarían poco profundos.
+- **Recomendación (Breogán):** a). Da pronto lo que más se nota (menús y campaña) sin romper el «paso a paso» que pediste. Las posturas de Roi e Iria llegan con sus documentos.
 
 ### 5. Arco en la caza indígena del Hierro
 
