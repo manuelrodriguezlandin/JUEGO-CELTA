@@ -453,7 +453,7 @@ _Contrato para programar las propuestas y los dilemas sobre la cola de órdenes 
 | `actividades.json` | Las 13 actividades y los 7 lugares de §3.5: código, lugares, tendencias por sexo y edad, fuerza o destreza, combinable con, ruido, certeza y fuentes | Nuevo (P38) |
 | `trabajo.json` | Rendimientos de las tareas, jornada por mes y capacidad por edad de `trabajo-tiempos-y-rendimientos.md`, con la fuerza persona a persona (0015 §7) | Ya desbloqueado por 0015 (objetivo 4 de `ESTADO.md`); el año 1 necesita solo las filas de §3.6–§3.7 |
 | `clima.json` | El generador de `tiempo-anual-y-cosechas.md` y la respuesta de cada cultivo | Nuevo (P5, P6 y P8) |
-| `asamblea.json` | Pesos, voz del jugador, umbrales, costes de insistir y cambios de confianza (§3.2); catálogo de propuestas con sus opciones (§3.3); disparadores y límites de los dilemas (§3.4) | Nuevo, todo de equilibrio (P34–P36) |
+| `asamblea.json` | Pesos, voz del jugador, umbrales, costes de insistir y cambios de confianza (§3.2); catálogo de propuestas con sus opciones (§3.3); disparadores y límites de los dilemas (§3.4) | Nuevo, todo de equilibrio (P34–P36); valores y cuenta exacta en [`asamblea-datos.md`](asamblea-datos.md) (P89–P96) |
 | `partida_fundacion.json` | Situación de partida de §3.1 | Nuevo (P37) |
 
 Se usan los que ya existen: `cultivos`, `calendario`, `economia`, `ganado`, `ganado_ciclo` y `silvestres`.
