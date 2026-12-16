@@ -108,6 +108,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_calendar.cpp
     tests/test_agenda.cpp
     tests/test_assembly.cpp
+    tests/test_food.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

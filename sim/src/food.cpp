@@ -528,6 +528,9 @@ OrderResult FoodSystem::on_order(World& world, const Order& order) {
     if (order.kind != kTestFoodNorm) return OrderResult::not_mine();
     const auto kind = static_cast<std::uint32_t>(order.params[0]);
     if (!executes(kind) || !enabled_for(order.target)) return OrderResult::rejected(order_reason::kInvalidParams);
+    for (std::size_t i = 1; i < 4; ++i) {
+        if (order.params[i] < -1000 || order.params[i] > 1000) return OrderResult::rejected(order_reason::kInvalidParams);
+    }
     ForcedNorm f;
     f.day = world.days_elapsed();
     f.settlement = order.target;
@@ -798,12 +801,13 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
     return true;
 }
 
-void FoodSystem::settle_departures(World& world) {
+std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
     const std::int64_t today = world.days_elapsed();
     const std::span<const Event> events = world.events().between(today, today);
-    if (events.empty() || settlements_.empty()) return;
-    // Copy: transfers record nothing, but keep the span safe anyway.
-    const std::vector<Event> todays(events.begin(), events.end());
+    if (events.size() <= skip || settlements_.empty()) return events.size();
+    // Copy: transfers record nothing, but keep the span safe anyway. The first
+    // `skip` events of today were already settled (a newcomer brings food once).
+    const std::vector<Event> todays(events.begin() + static_cast<std::ptrdiff_t>(skip), events.end());
     for (const Event& e : todays) {
         SettlementId castro = kNoSettlement;
         const PersonId id = e.subject;
@@ -887,6 +891,7 @@ void FoodSystem::settle_departures(World& world) {
         s.ration_pct = ration;
         s.last_shortage = last;
     }
+    return events.size();
 }
 
 void FoodSystem::on_day(World& world) {
@@ -899,7 +904,7 @@ void FoodSystem::on_day(World& world) {
         }
     }
     if (shares_.size() < world.people().size()) shares_.resize(world.people().size());
-    settle_departures(world);
+    const std::size_t settled = settle_departures(world, 0);
     std::vector<PersonId> deaths;
     for (CastroFood& castro : settlements_) process(world, castro, deaths);
     for (const PersonId id : deaths) {
@@ -910,7 +915,7 @@ void FoodSystem::on_day(World& world) {
             }
         }
     }
-    if (!deaths.empty()) settle_departures(world);
+    if (!deaths.empty()) settle_departures(world, settled);
 }
 
 void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>& deaths) {
@@ -1403,6 +1408,10 @@ void FoodSystem::save(Writer& out) const {
 
 bool FoodSystem::load(Reader& in) {
     constexpr std::uint32_t kMaxCount = 10'000'000;
+    // Bounds that keep every sum of the system far from overflowing.
+    constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;
+    constexpr std::int64_t kMaxAmount = 1'000'000'000'000'000;  // kcal, g or m2
+    constexpr std::int64_t kMaxHeads = std::int64_t{1} << 52;    // Fixed raw: a million heads
     const std::uint32_t count = in.u32();
     if (!in.ok() || count > 100000) return false;
     std::vector<CastroFood> castros(count);
@@ -1414,7 +1423,7 @@ bool FoodSystem::load(Reader& in) {
                                 &l.eaten_acorns, &l.eaten_seed, &l.lost_storage, &l.feasts, &l.seed_from_food,
                                 &l.departed, &l.need, &l.person_days, &l.hunger_deaths, &l.arrived}) {
             *v = in.i64();
-            if (*v < 0) return false;
+            if (*v < 0 || *v > kMaxLedger) return false;
         }
         if (!in.ok() || c.id == kNoSettlement || c.unit_kcal <= 0 || c.unit_kcal > 100000) return false;
     }
@@ -1454,18 +1463,20 @@ bool FoodSystem::load(Reader& in) {
             s.hunger = in.i32();
             s.ration_pct = in.i32();
             s.last_shortage = in.i64();
-            if (!in.ok() || s.food < 0 || s.acorns < 0 || s.reserve < 0 || s.hunger < 0 || s.hunger > 100000 ||
-                s.ration_pct < 0 || s.ration_pct > 100) {
+            const auto amount_ok = [&](std::int64_t v) { return v >= 0 && v <= kMaxAmount; };
+            if (!in.ok() || !amount_ok(s.food) || !amount_ok(s.acorns) || !amount_ok(s.reserve) || s.hunger < 0 ||
+                s.hunger > 100000 || s.ration_pct < 0 || s.ration_pct > 100 || s.last_shortage < INT64_MIN / 2 ||
+                s.last_shortage > (std::int64_t{1} << 40)) {
                 return false;
             }
             for (const std::int64_t v : s.seed_g) {
-                if (v < 0) return false;
+                if (!amount_ok(v)) return false;
             }
             for (const std::int64_t v : s.area_m2) {
-                if (v < 0) return false;
+                if (!amount_ok(v)) return false;
             }
             for (const std::int64_t v : s.heads) {
-                if (v < 0) return false;
+                if (v < 0 || v > kMaxHeads) return false;
             }
         }
         const std::uint32_t f = in.u32();
@@ -1476,7 +1487,10 @@ bool FoodSystem::load(Reader& in) {
             norm_.settlement = in.u32();
             norm_.kind = in.u32();
             for (std::int64_t& v : norm_.params) v = in.i64();
-            if (!in.ok() || !executes(norm_.kind)) return false;
+            if (!in.ok() || !executes(norm_.kind) || norm_.day < 0 || norm_.day > (std::int64_t{1} << 40)) return false;
+            for (const std::int64_t v : norm_.params) {
+                if (v < -1000 || v > 1000) return false;
+            }
         }
     }
     if (!in.ok()) return false;

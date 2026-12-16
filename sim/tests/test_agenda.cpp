@@ -340,6 +340,7 @@ TEST_CASE("The agenda only adds its own state: the rest of the simulation is unc
     // agenda switched off at the start, ten years give exactly that hash.
     FoundingOptions off;
     off.agenda = false;
+    off.food = false;  // the food (ADR 0031) changes lives: off, as before it existed
     FoundingSetup setup = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE_MESSAGE(setup, setup.error);
     CHECK_FALSE(setup.agenda->has_state());

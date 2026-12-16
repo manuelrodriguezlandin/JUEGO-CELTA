@@ -163,6 +163,44 @@ const char* carried_out_by(std::uint32_t kind) {
     }
 }
 
+// Weeks of food in a range, never more precise than it is (§3.7: "semanas en
+// horquilla, no kilos").
+std::string weeks_band(std::int64_t weeks_x10) {
+    if (weeks_x10 < 10) return "menos de una semana";
+    if (weeks_x10 < 20) return "una o dos semanas";
+    if (weeks_x10 < 40) return "unas 2–4 semanas";
+    if (weeks_x10 < 60) return "unas 4–6 semanas";
+    if (weeks_x10 < 80) return "unas 6–8 semanas";
+    if (weeks_x10 < 120) return "unas 8–12 semanas";
+    if (weeks_x10 < 160) return "unas 12–16 semanas";
+    if (weeks_x10 < 240) return "unas 16–24 semanas";
+    return "más de medio año";
+}
+
+// How the weather events are told (tiempo-anual-y-cosechas.md, A-G and T).
+const char* weather_text(std::uint32_t code) {
+    switch (code) {
+        case food_code::kAutumnRain: return "otoño de siembra muy lluvioso: el cereal de invierno nace mal";
+        case food_code::kColdSpell: return "ola de frío: hiela días seguidos sobre el cereal";
+        case food_code::kLateFrost: return "helada tardía con el cereal espigando";
+        case food_code::kSpringRain: return "final de primavera muy lluvioso";
+        case food_code::kHarvestRain: return "llueve en la siega: la mies se moja en el campo";
+        case food_code::kDrySummer: return "verano muy seco";
+        case food_code::kLateRain: return "lluvias de fin de verano sobre el mijo";
+        case food_code::kStorm: return "tormenta con granizo sobre parte de los campos";
+        default: return "tiempo raro";
+    }
+}
+
+const char* crop_group(std::uint32_t crop) {
+    switch (crop) {
+        case food_code::kEmmer:
+        case food_code::kBarley: return "se trilla y se guarda el cereal de invierno";
+        case food_code::kBean: return "se recogen las habas";
+        default: return "se recogen el mijo y el panizo";
+    }
+}
+
 // Verb of a secondary activity, for "(y 7 hilan mientras tanto)" (P95), in
 // singular for one person.
 std::string doing_too(const Activity& activity, std::size_t people) {
@@ -231,6 +269,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       naming_(setup.naming),
       agenda_(setup.agenda),
       assembly_(setup.assembly),
+      food_(setup.food),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -312,6 +351,7 @@ void TextGame::report(std::ostream& out) {
             << adult_age << " años)\n";
     }
 
+    show_food(out);
     show_today(out, false);
 
     // What happened since the last report.
@@ -338,6 +378,8 @@ void TextGame::report(std::ostream& out) {
                 std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
                 if (e.value == death_cause::kChildbirth) {
                     line += ", al dar a luz";
+                } else if (e.value == death_cause::kHunger) {
+                    line += ", de hambre";
                 } else if (e.value == death_cause::kBackground && causes_) {
                     // How people would tell a child's death (P104): not a diagnosis.
                     const DeathCause* cause = causes_->told_cause(world_, p);
@@ -365,6 +407,42 @@ void TextGame::report(std::ostream& out) {
                                                                                       : "";
                 lines.push_back(when + name_of(e.subject) + " deja " + settlement_name(from) + " y se va a vivir a " +
                                 settlement_name(e.object) + why + ".");
+                break;
+            }
+            case event_kind::kWeather:
+                if (e.subject != 0 && e.subject != castro_) break;
+                lines.push_back(when + weather_text(e.object) + ".");
+                break;
+            case event_kind::kHarvest: {
+                // One line per harvest day and group of crops, without kilos (§3.7).
+                const std::string line = when + crop_group(e.object) + " en " + settlement_name(castro_) + ".";
+                if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                break;
+            }
+            case event_kind::kFoodShortage:
+                if (static_cast<SettlementId>(e.object) != castro_) break;
+                lines.push_back(when + "en la casa de " + plain_name(e.subject) +
+                                " ven que la comida no llega a la siega (les quedan " + weeks_band(e.value) +
+                                "): racionan y tiran de la bellota.");
+                break;
+            case event_kind::kSeedEaten:
+                if (static_cast<SettlementId>(e.object) != castro_) break;
+                {
+                    const std::string line = "en la casa de " + plain_name(e.subject) + " se comen parte de la simiente.";
+                    bool seen = false;
+                    for (const std::string& l : lines) seen = seen || l.ends_with(line);
+                    if (!seen) lines.push_back(when + line);
+                }
+                break;
+            case event_kind::kFoodHelp:
+                lines.push_back(when + "la casa de " + plain_name(e.subject) + " ayuda con comida a la de " +
+                                plain_name(e.object) + ", que se había quedado sin nada.");
+                break;
+            case event_kind::kFeast: {
+                const std::string line = when + (e.object == food_code::kHarvestFeast ? "banquete de fin de siega"
+                                                                                        : "banquete del solsticio") +
+                                         ": cada casa pone su parte.";
+                if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
                 break;
             }
             case event_kind::kOrderApplied:
@@ -523,14 +601,61 @@ void TextGame::show_houses(std::ostream& out) const {
         out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13U : 12U, ' ')
             << decimal(h.weight) << "    " << assembly_->data().trust_word(h.trust) << "\n";
     }
-    out << "  (La comida, la cabaña y el ánimo de cada casa llegarán con sus sistemas.)\n";
+    out << "  (La cabaña y el ánimo de cada casa llegarán con sus sistemas; la comida, en el parte.)\n";
+}
+
+bool TextGame::applied(std::uint32_t kind) const {
+    return food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind);
+}
+
+std::string TextGame::house_label(const HouseFood& house) const {
+    // The eldest member names the house.
+    PersonId eldest = kNobody;
+    for (const PersonId id : house.members) {
+        if (eldest == kNobody || world_.people().all()[id - 1].birth_day < world_.people().all()[eldest - 1].birth_day) {
+            eldest = id;
+        }
+    }
+    return eldest == kNobody ? std::string("?") : plain_name(eldest);
+}
+
+void TextGame::show_food(std::ostream& out) const {
+    if (food_ == nullptr || !food_->enabled_for(castro_)) return;
+    const std::vector<HouseFood> houses = food_->houses(world_, castro_);
+    if (houses.empty()) return;
+    // Houses from the shortest of food to the best stocked, each in a range.
+    std::vector<const HouseFood*> order;
+    for (const HouseFood& h : houses) order.push_back(&h);
+    std::stable_sort(order.begin(), order.end(),
+                     [](const HouseFood* a, const HouseFood* b) { return a->weeks_x10() < b->weeks_x10(); });
+    out << "Comida de las casas de " << settlement_name(castro_) << " (sin la simiente):";
+    std::string last;
+    for (const HouseFood* h : order) {
+        const std::string band = weeks_band(h->weeks_x10());
+        out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
+        last = band;
+    }
+    out << ".\n";
+    std::vector<std::string> hungry;
+    std::vector<std::string> rationing;
+    for (const HouseFood* h : order) {
+        if (h->max_hunger >= food_->data().params.hunger_low_days) hungry.push_back(house_label(*h));
+        else if (h->ration_pct < 100) rationing.push_back(house_label(*h) + " (" + std::to_string(h->ration_pct) + " %)");
+    }
+    const auto list = [&](const std::vector<std::string>& names) {
+        std::string text;
+        for (std::size_t i = 0; i < names.size(); ++i) text += (i == 0 ? "" : i + 1 == names.size() ? " y " : ", ") + names[i];
+        return text;
+    };
+    if (!rationing.empty()) out << "Racionan: " << list(rationing) << ".\n";
+    if (!hungry.empty()) out << "Pasan hambre en la casa de " << list(hungry) << ".\n";
 }
 
 void TextGame::show_norms(std::ostream& out) const {
     if (assembly_ == nullptr) return;
     const std::vector<const AssemblyDecision*> norms = assembly_->norms();
     if (norms.empty()) return;
-    out << "NORMAS APROBADAS (esta versión todavía no las aplica):\n";
+    out << "NORMAS APROBADAS:\n";
     for (const AssemblyDecision* d : norms) {
         const Proposal* p = assembly_->data().find(d->kind);
         const ProposalOption& option = p->options[d->option];
@@ -539,8 +664,10 @@ void TextGame::show_norms(std::ostream& out) const {
                     ? option.reduction_text + " (a medias; se proponía «" + option.text + "»)"
                     : option.text)
             << " ("
-            << format_date_es(date_from_days(world_.config().start_year, d->day)) << "; llegará con "
-            << carried_out_by(d->kind) << ")\n";
+            << format_date_es(date_from_days(world_.config().start_year, d->day))
+            << (applied(d->kind) ? std::string("; se aplica") : "; esta versión todavía no la aplica: llegará con " +
+                                                                    std::string(carried_out_by(d->kind)))
+            << ")\n";
     }
 }
 
@@ -687,7 +814,7 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
         case assembly_outcome::kDeclined: out << "NO SALE: la asamblea no lo aprobó."; break;
         default: break;
     }
-    if (d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) {
+    if ((d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) && !applied(d.kind)) {
         out << " (Esta versión todavía no la aplica: llegará con " << carried_out_by(d.kind) << ".)";
     }
     out << "\n";
@@ -934,7 +1061,7 @@ void TextGame::show_orders(std::ostream& out) const {
                 case assembly_outcome::kPostponed: out << "se aplazó.\n"; continue;
                 default: out << "no salió.\n"; continue;
             }
-            out << " (esta versión todavía no la aplica).\n";
+            out << (applied(decision->kind) ? ".\n" : " (esta versión todavía no la aplica).\n");
             continue;
         }
         switch (o.status) {

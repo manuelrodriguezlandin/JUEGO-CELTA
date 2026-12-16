@@ -177,6 +177,12 @@ bool NamingSystem::load(Reader& in) {
     }
     if (!in.ok()) return false;
     assigned_ = std::move(assigned);
+    // The derived indexes belong to the registry being replaced: rebuild them
+    // from the loaded one on the next day (loading into a world that already ran
+    // kept the old sibships and cohorts and changed later names).
+    indexed_ = 0;
+    children_of_.clear();
+    by_birth_.clear();
     return true;
 }
 

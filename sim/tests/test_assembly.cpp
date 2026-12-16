@@ -376,8 +376,8 @@ TEST_CASE("A save of stage 2 (no list of characters) still loads, with the house
     REQUIRE(world.submit_order(proposal(world, *a.assembly, order_kind::kRoofOrField, {50, 0})) != kNoOrder);
     world.step_days(2);
     std::vector<std::byte> save = world.save();
-    // The assembly is the last system: its blob ends the save, and the list of
-    // characters (u32 count and ids) ends the blob.
+    // The list of characters (u32 count and ids) ends the assembly's blob,
+    // found by its name (the food comes after it, ADR 0031).
     std::size_t characters = 0;
     std::size_t known = 0;
     for (const PersonId id : world.people().living()) known += a.assembly->trust_of(id).has_value() ? 1U : 0U;
@@ -386,13 +386,6 @@ TEST_CASE("A save of stage 2 (no list of characters) still loads, with the house
     // Every head of the vote has a character; nobody else had a chance yet.
     characters = heads;
     const std::size_t trailer = 4 + 4 * characters;
-    REQUIRE(save.size() > trailer);
-    std::uint32_t count = 0;
-    for (std::size_t i = 0; i < 4; ++i) {
-        count |= static_cast<std::uint32_t>(std::to_integer<unsigned>(save[save.size() - trailer + i])) << (8 * i);
-    }
-    REQUIRE(count == characters);
-    // Size of the blob: the u64 right before it. Find it by the name "assembly".
     const std::string name = "assembly";
     const auto at = std::search(save.begin(), save.end(), name.begin(), name.end(),
                                 [](std::byte b, char c) { return std::to_integer<char>(b) == c; });
@@ -400,10 +393,18 @@ TEST_CASE("A save of stage 2 (no list of characters) still loads, with the house
     const std::size_t size_at = static_cast<std::size_t>(at - save.begin()) + name.size();
     std::uint64_t size = 0;
     for (std::size_t i = 0; i < 8; ++i) size |= static_cast<std::uint64_t>(std::to_integer<unsigned>(save[size_at + i])) << (8 * i);
-    REQUIRE(size_at + 8 + size == save.size());
+    const std::size_t blob_end = size_at + 8 + static_cast<std::size_t>(size);
+    REQUIRE(blob_end <= save.size());
+    REQUIRE(size > trailer);
+    std::uint32_t count = 0;
+    for (std::size_t i = 0; i < 4; ++i) {
+        count |= static_cast<std::uint32_t>(std::to_integer<unsigned>(save[blob_end - trailer + i])) << (8 * i);
+    }
+    REQUIRE(count == characters);
     size -= trailer;
     for (std::size_t i = 0; i < 8; ++i) save[size_at + i] = static_cast<std::byte>((size >> (8 * i)) & 0xFFU);
-    save.resize(save.size() - trailer);
+    save.erase(save.begin() + static_cast<std::ptrdiff_t>(blob_end - trailer),
+               save.begin() + static_cast<std::ptrdiff_t>(blob_end));
 
     World old(world.config());
     const CastroSetup systems = setup_castro(old, 0, kDataDir);
@@ -412,7 +413,7 @@ TEST_CASE("A save of stage 2 (no list of characters) still loads, with the house
     for (const PersonId id : world.people().living()) CHECK(systems.assembly->trust_of(id) == a.assembly->trust_of(id));
     // An id in the list that is not a known person is refused.
     std::vector<std::byte> bad = world.save();
-    bad[bad.size() - 1] = static_cast<std::byte>(0x7F);
+    bad[blob_end - 1] = static_cast<std::byte>(0x7F);
     World refused(world.config());
     REQUIRE(setup_castro(refused, 0, kDataDir));
     CHECK_FALSE(refused.load(std::span<const std::byte>(bad)));

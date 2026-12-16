@@ -383,7 +383,10 @@ private:
     Norm norm(std::uint32_t kind, SettlementId settlement, std::int64_t day) const;
     void draw_year(World& world, std::int32_t year);
     void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
-    void settle_departures(World& world);
+    // Hands the shares of today's dead and departed to an heir; returns the
+    // number of today's events read. Deaths and moves are settled on the day
+    // they are recorded by a system (front-ends only send orders, ADR 0022).
+    std::size_t settle_departures(World& world, std::size_t skip);
     std::int64_t need_of(const World& world, PersonId id, std::int64_t day, std::int64_t unit) const;
     std::int64_t units_x100(const World& world, PersonId id, std::int64_t day) const;
     Share& share(PersonId id);
@@ -399,11 +402,6 @@ private:
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;
     std::uint32_t forced_events_ = 0;
-    // Derived (not saved): household of each person on the last day processed
-    // (rebuilt after a load) and the events already read.
-    std::vector<PersonId> house_;
-    std::size_t events_seen_ = 0;
-    bool rebuild_ = false;
 };
 
 }  // namespace galsim
