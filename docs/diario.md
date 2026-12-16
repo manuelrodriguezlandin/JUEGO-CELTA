@@ -38,6 +38,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - base histórica de Roma (cultura material, si gana Roma) y el territorio de un castro;
   - revisión con veto de la campaña tutorial y de la maqueta v2: apta, sin veto; estampas 2–4 escritas, recinto corregido (el parapeto falta al oeste y el foso está al este);
   - la imagen del año 1 enseñaba el recinto ya hecho: su pie dice ahora «hacia el año 10–20».
+- **Uxía:** sonidos de interfaz de materia sintetizados por ella (madera, paño, piedra, cuero, caja con tapa), el cuerno de la asamblea dentro del mundo (reconstrucción; la señal de dos llamadas largas y una corta la ha inventado el estudio) y la muestra `docs/audio/menus-recorrido-interfaz.ogg` (42 s); P250–P254. Iria, visto bueno sin veto. En main (a0da2ca).
 - **Breogán:** correcciones de Iria en el boceto y en la maqueta (Castrovite sin rumbo, Boutius sin «croa»), capturas rehechas, los dos artefactos republicados y todo a main por avance rápido (b5167a8).
 - **Siguiente:**
   - Roi, los 4 puntos de diseño de Iria (P240 en adelante);
