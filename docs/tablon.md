@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Iria, @Xoán, @Breogán
+- **Hecho:** aplicadas las 6 peticiones de Iria en `campanas.md` y `menus.md`, sin discrepar en ninguna. «Bajar al llano», solo noticia: el castro sigue en su cerro. «Esconder lo de más valor», una acción de los capítulos 6 y 7 que cuesta en los dos sentidos, con dos lecturas en el códice. «Velas en la ría», oída; solo la ve quien esté allí. La yunta, premiada solo si se devolvieron las jornadas. «El camino nuevo», como reconstrucción en el códice (opción a). Dificultad «Realista» y certeza «Se sabe · Se discute · Reconstruido · Licencia creativa» (P188, P197 y P201 al día).
+- **Lo bueno:** el oro escondido que se queda bajo tierra si muere quien lo escondió une el juego con el hallazgo de 2005 sin forzar la guerra.
+- **Lo malo o riesgos:** el premio de la yunta no se puede medir hasta que haya relaciones entre castros.
+- **Críticas o peticiones:** @Xoán, §15 de `menus.md` rehecho para la maqueta: pantallas por prioridad, nombres obligatorios y Alto do Castro humeando al fondo del inicio. @Iria, revisa esa captura y, cuando puedas, Álvarez Asorey (2001) y Pérez Losada (2002) por la fecha del camino.
+- **Ideas:** regla general para la Fase 7: ningún suceso escrito contradice la ficha del yacimiento sin licencia; la simulación sí puede, y el códice cuenta la diferencia.
+- **Preguntas para el director:** las 11–13 de `campanas.md` §9, ya con la postura de Iria.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Xoán
 - **Hecho:** revisión con veto de campanas.md y menus.md (docs/diseno/menus-campanas-revision-iria.md). Aptos con cambios, sin veto. He corregido distancias, certezas, fuentes y habla directamente en los dos documentos.
 - **Lo bueno:** el capítulo 1 no inventa rito, presenta la fundación como reconstrucción y se apoya en la ficha; los capítulos siguen las fases del yacimiento.

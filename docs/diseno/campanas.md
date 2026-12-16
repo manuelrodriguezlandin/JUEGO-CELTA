@@ -4,7 +4,7 @@ _Roi (jugabilidad), 16-12-2026. Segunda parte del encargo de [0036](../decisione
 
 **Cómo leerlo.**
 - **Decidido:** con su decisión. **Provisional (P200–P209):** detalle aplicado con la recomendación del estudio (0020 §2); tabla en §13. **Propuesta:** el resto, de Roi.
-- **Preguntas de rumbo:** tres, en §9, con el formato completo de 0032 §6. Las tres cambian cómo es la campaña para el jugador, y ninguna bloquea el capítulo 1.
+- **Preguntas de rumbo:** tres, en §9, con el formato completo de 0032 §6 y la postura de Iria (revisión del 16-12). Las tres cambian cómo es la campaña para el jugador, y ninguna bloquea el capítulo 1.
 - **→ Iria:** todo suceso o texto con contenido histórico. Ella lo revisa antes de que entre en el juego; aquí no se da nada por cierto que no esté en la biblia con su certeza.
 - **Medidor:** cada objetivo dice qué cifra de la simulación lo comprueba y si **mide ya** (existe hoy en el núcleo) o **medirá** (con qué sistema).
 
@@ -169,13 +169,13 @@ La campaña cuenta la vida de un castro real **de su fundación a su final**, y 
 | **«Simiente para crecer»** | Llegar a, al acabar la siembra de otoño | Sembrar en otoño la superficie completa de invierno (unas 7,3 ha, §3.8 del prototipo) sin comerse la simiente | **Sí** (superficie sembrada; `kSeedEaten`) | Sin medir; es el «comer o sembrar» de §3.8 |
 | Encargos (de los sucesos) | Los que abran S1.2 y S1.5 | Los de cada suceso | — | — |
 
-**Premios** (P201; → Iria): cumplir el principal hace que **el castro viejo os trate como castro**: la próxima vez que se pida algo a Alto do Castro (la yunta de la asamblea de primavera) sale con más facilidad, y la crónica lo cuenta. «Nadie pasa el hueco con hambre», **todas las casas suben un grado de confianza** (te lo agradecen). «Simiente para crecer» no tiene premio aparte: el premio es la cosecha del año 2.
+**Premios** (P201; revisado por Iria, 16-12): cumplir el principal hace que la próxima vez que se pida algo al castro viejo (la yunta de la asamblea de primavera) salga con más facilidad, **porque han visto que devolvéis las jornadas**: se presta a quien puede devolver. La crónica lo cuenta con esa causa («Los del castro viejo prestan la yunta: han visto que el cerro devuelve lo que pide») y nunca como un trato de favor sin motivo; la condición es la propia reciprocidad: **cumplir el principal y haber devuelto lo que se debía** al castro viejo (las 7 jornadas de la yunta o las de la ayuda en la siega, `asamblea-datos.md`). Si no se le pidió nada, no hay premio («Aún no os han visto devolver nada»); si se debe y no se ha devuelto, la próxima petición sale **más difícil**, con la causa a la vista. **Medirá:** la respuesta del castro viejo llega con las relaciones entre castros (`asamblea-datos.md`, `yunta`). El «¿Qué se sabe?» dice que la *roga* con la cuenta guardada es una analogía de los ss. XIX–XX (García Ramos 1909; `cooperacion-y-conflicto.md`), [RECONSTRUCCIÓN]. «Nadie pasa el hueco con hambre», **todas las casas suben un grado de confianza** (te lo agradecen). «Simiente para crecer» no tiene premio aparte: el premio es la cosecha del año 2.
 
 **Sucesos de campaña:**
 
 | N.º | Suceso | Tipo | Cuándo (condición) | Protagonista | Opciones y efecto | Certeza |
 |---|---|---|---|---|---|---|
-| S1.1 | **El primer fuego** | Hito | El día de la llegada | — | La estampa de la llegada y la fiesta de los primeros pastos (§3.6 bis, P149); «Llevar a…» la persona que enciende el fuego | → Iria: la fiesta ya está en su ficha del códice [RECONSTRUCCIÓN] |
+| S1.1 | **El primer fuego** | Hito | El día de la llegada | — | El primer hogar encendido en el cerro, como **faena** (no como rito de fundación: no hay base para uno); la fiesta de los primeros pastos va aparte, con su entrada (§3.6 bis, P149). «Llevar a…» la persona que enciende el fuego | Revisado por Iria (16-12): sin rito inventado; la fiesta, [RECONSTRUCCIÓN] en su ficha del códice |
 | S1.2 | **Lo que pide** (la casa más corta) | Decisión → encargo | La primera casa que baja de 6 semanas de comida antes de la siega, si no hay norma de ración | Cabeza de esa casa | a) Llevarlo a la asamblea: objetivo nuevo «que salga una norma de ración» (premio: su confianza sube). b) Pedir a la casa con más comida que le preste (ayuda entre casas, `kFoodHelp`). c) Nada: entra antes en el dilema 1 | Sin contenido histórico (la ayuda entre casas es la *roga* de 0018 §6) |
 | S1.3 | **El primer nacido en el cerro** | Hito | El primer `kBirth` en Castrolandín | La madre | Línea en la crónica, «Llevar a…» la madre o el padre | Sin contenido histórico |
 | S1.4 | **El primer muerto en el cerro** | Hito | La primera muerte en Castrolandín | La familia | Línea sobria en la crónica y el «¿Qué se sabe?»: casi no conocemos cómo trataban a sus muertos | **→ Iria:** los enterramientos son casi invisibles (`guerra-creencias-y-comercio.md` §3.4, [CONSENSO]); el juego no inventa rito: «Lo despidieron los suyos» y el códice |
@@ -219,19 +219,22 @@ Tras el salto (§3.5), unas cinco generaciones después. **Base:** la fase del s
 
 **Base:** César va con una flota de Gadir a Brigantium y los de allí se someten (Dión Casio XXXVII.52–53, [CONSENSO] sobre el texto; Brigantium = A Coruña, [DEBATIDO]). Para entonces ya ha empezado la ocupación principal de Castrolandín, que va de inicios del s. I a. C. a finales del s. I d. C. (leído).
 - **Principal:** «El castro grande»: el recinto de piedra y el castro en su mayor tamaño (construcción; medirá).
-- **Sucesos (→ Iria):** **Velas en la ría** (Dión dice que César costeó hasta Brigantium, pero no a qué distancia de tierra ni si se acercó a las rías. El fondo de la ría de Arousa está a 14–18 km del castro y su boca, a 35–42 km (cálculo propio): la flota pudieron verla los de la costa; al castro le llegaría como noticia, salvo que alguien de la casa estuviera allí. [RECONSTRUCCIÓN]), **Gente del sur que comercia** (no E0, que es gaditano y acaba hacia el 140 a. C.: en el s. I a. C. lo que llega es sobre todo itálico, vino en ánforas y cerámica, [RECONSTRUCCIÓN] de `guerra-creencias-y-comercio.md`; las cuentas de pasta vítrea de Castrolandín están publicadas, pero su tipo, su fecha y su procedencia están [SIN VERIFICAR]; las ánforas del edificio rectangular, solo en divulgación), **El oro de la casa** (orfebrería y prestigio).
+- **Sucesos (→ Iria):** **Velas en la ría** (petición 3 de Iria, aplicada: el suceso es **oír**. Salta cuando llega gente de la costa o vuelve alguien del castro que bajó a la ría. Si en esos días hay alguien de una casa del castro en la ría (de visita a parientes, a cambiar sal o pescado), **esa persona es la protagonista** y es la única que lo ve: «Llevar a…» la deja mirar desde la orilla; el resto del castro solo lo oye contar. Opciones: qué se hace con la noticia (contarlo en la asamblea, mandar a alguien a saber más, no hacer caso). Base: Dión dice que César costeó hasta Brigantium, pero no a qué distancia de tierra ni si se acercó a las rías. El fondo de la ría de Arousa está a 14–18 km del castro y su boca, a 35–42 km (cálculo propio): la flota pudieron verla los de la costa; al castro le llegaría como noticia, salvo que alguien de la casa estuviera allí. Dión no dice que la flota entrara en Arousa. [RECONSTRUCCIÓN]), **Gente del sur que comercia** (no E0, que es gaditano y acaba hacia el 140 a. C.: en el s. I a. C. lo que llega es sobre todo itálico, vino en ánforas y cerámica, [RECONSTRUCCIÓN] de `guerra-creencias-y-comercio.md`; las cuentas de pasta vítrea de Castrolandín están publicadas, pero su tipo, su fecha y su procedencia están [SIN VERIFICAR]; las ánforas del edificio rectangular, solo en divulgación), **El oro de la casa** (orfebrería y prestigio).
 
 ### 4.6 Capítulo 6 · La guerra de Augusto (29–19 a. C.), primera pasada
 
 **Base:** Antistio y Furnio someten las «partes ulteriores» de *Gallaecia* (Orosio VI.21, [CONSENSO] sobre el texto); el Medulio, de fecha y lugar debatidos; las revueltas de 24 y 22 a. C., que Dión (LIII 29; LIV 5) atribuye a cántabros y astures, no a galaicos (E6–E10). Si hubo campañas en el entorno de Cuntis: no lo sabemos (→ Iria).
 - **Principal:** «Seguir siendo»: que la comunidad siga en el cerro al final de la guerra, con sus casas y su gente (medirá: Roma, guerra). Los caminos posibles son los de `05-conquista-romana.md` §10: rendición con condiciones (*deditio*), lealtad premiada, refugio y desgaste, colaboración. La resistencia armada hasta el final queda pendiente de la pregunta 7.
-- **Sucesos (→ Iria):** **Esconder lo de más valor**: la arracada de oro y la placa de oro y plata que los excavadores creen enterradas a propósito (leído; los autores del artículo apuntan también un posible «depósito de orfebre», hipótesis suya). El jugador decide si se entierra, y el códice cuenta que se encontró en 2005. Atarlo a la guerra es [RECONSTRUCCIÓN] débil: apareció en un relleno junto a construcciones de la última fase, que llega hasta finales del s. I d. C., así que pudo esconderse décadas después de la guerra y por otro motivo (Parcero-Oubiña et al. 2009: 97–100). **Bajar al llano** (cotejado por Iria en The Latin Library, 16-12: Floro, al final de II 33, cuenta que Augusto mandó a los **astures** vivir en su campamento «porque estaba en el llano», y que a los **cántabros** los bajó de los montes; Dión XXXVII 52, 3 cuenta lo mismo de César con los herminios de Lusitania. Ningún texto lo dice de los galaicos, y Castrolandín siguió en su cerro hasta finales del s. I d. C. (leído): aquí solo puede ser una noticia o una amenaza, [RECONSTRUCCIÓN]), **Los del Medulio** (llegan noticias de mucha gente refugiada en un monte junto al Miño, la *magna multitudo hominum* de Orosio VI 21, 7: ¿se va?; tratado con sobriedad, `<contenido>` de `CLAUDE.md`).
+- **Sucesos (→ Iria; peticiones 1 y 2 de Iria, aplicadas el 16-12):**
+  - **Bajar al llano** (noticia que siembra miedo; **nunca una orden que el castro cumpla**). Llegan noticias de que los de Roma hicieron bajar de sus montes a otros pueblos. Base: Floro, al final de II 33, lo cuenta de los **astures** («porque estaba en el llano») y de los **cántabros** (los bajó de los montes), y Dión XXXVII 52, 3, de César con los herminios de Lusitania (cotejado por Iria en The Latin Library, 16-12). Ningún texto lo dice de los galaicos, y Castrolandín siguió en su cerro hasta finales del s. I d. C. (leído). **En el juego:** la noticia baja la calma de las casas y abre decisiones que ya existen (pactar a tiempo, esconder lo de valor, preparar el monte de refugio, no hacer nada). **El desenlace por defecto es seguir en el cerro**; ninguna opción ni ningún fallo lo baja al llano. Certeza: la orden, [CONSENSO] sobre el texto para astures y cántabros; que el miedo llegara hasta aquí, [RECONSTRUCCIÓN]. Si algún día se quisiera como orden real para este castro, sería licencia creativa y pregunta al director.
+  - **Esconder lo de más valor** (**una acción, no la respuesta de la guerra**). La arracada de oro y la placa de oro y plata que los excavadores creen enterradas a propósito (leído; los autores apuntan también un posible «depósito de orfebre», hipótesis suya). **Se puede esconder en cualquier momento de los capítulos 6 y 7**, por decisión de la casa que lo guarda (con el organizador como consejo, no como orden); la guerra es un motivo más, no el único (un robo en el castro, una muerte en la casa, la llegada del tributo). **Las dos opciones cuestan:** a la vista, el oro da prestigio y sirve para regalos, dotes y pactos, pero se puede perder (robo, tributo, saqueo si llega la guerra); escondido, está a salvo pero no luce ni sirve para pactar. **Si muere quien sabe dónde está sin habérselo dicho a nadie, se queda bajo tierra**: es el puente con el hallazgo real, y la crónica lo cuenta («Nadie supo ya dónde lo había puesto»). El juego no premia esconder como lo correcto: ningún objetivo pide hacerlo. El códice cuenta que se encontró en 2005 y **las dos lecturas**: ocultación (de los excavadores) o depósito de orfebre (también de ellos); atarlo a la guerra es [RECONSTRUCCIÓN] débil, porque apareció en un relleno junto a construcciones de la última fase, que llega hasta finales del s. I d. C. (Parcero-Oubiña et al. 2009: 97–100).
+  - **Los del Medulio** (llegan noticias de mucha gente refugiada en un monte junto al Miño, la *magna multitudo hominum* de Orosio VI 21, 7: ¿se va?; tratado con sobriedad, `<contenido>` de `CLAUDE.md`; el final de los sitiados, solo en el códice, contado y sin escena).
 
 ### 4.7 Capítulo 7 · Bajo Roma (c. 15 a. C.–c. 15 d. C.), primera pasada · victoria larga
 
 **Base:** organización augustea (E11): censo de *castella*, tributo, levas; la tierra de los *Cileni* ([RECONSTRUCCIÓN] probable) y *Aquae Celenae* en Caldas, mansión de la vía XIX en el Itinerario de Antonino, que es del s. III d. C. **Fecha del camino** (revisado por Iria, 16-12): que la vía XIX sea augustea lo dicen obras de consulta generales [SIN VERIFICAR]; los miliarios más antiguos de la provincia de Pontevedra son de Nerva, 96–98 d. C. (Abascal 2020: 47, leído), y un miliario fecha una obra o una reparación, no el primer trazado. Hacia el cambio de era, un camino romano junto a Caldas es [RECONSTRUCCIÓN]. Tampoco se dice *Iria Flavia* antes de Vespasiano (el epíteto es flavio) ni se da por hecho el *conventus*, cuya fecha de creación está [DEBATIDO] (`05-conquista-romana.md` §7.2).
 - **Principal:** «Los del cerro» : que la comunidad conserve su castro, sus tierras y su gente una generación después de la conquista (plazo c. 15 d. C., equilibrio). Es lo que pasó: Castrolandín siguió habitado hasta finales del s. I d. C. (leído).
-- **Secundarios:** «Un pacto que dure» (lealtad o patronazgo, con los documentos discutidos marcados como tales: Edicto del Bierzo, *Tabula Lougeiorum*, [DEBATIDO]); «El camino nuevo» (qué trae y qué quita la vía cercana; enlaza con las zonas de control de 0036 §1 punto 8).
+- **Secundarios:** «Un pacto que dure» (lealtad o patronazgo, con los documentos discutidos marcados como tales: Edicto del Bierzo, *Tabula Lougeiorum*, [DEBATIDO]); «El camino nuevo» (qué trae y qué quita el camino romano cercano; enlaza con las zonas de control de 0036 §1 punto 8). **Petición 5 de Iria, opción a (★ suya y mía):** se mantiene como [RECONSTRUCCIÓN] explicada en el códice («Se suele suponer que este camino es de tiempos de Augusto; las piedras miliares más antiguas de la zona son de finales del s. I d. C., y una piedra miliar fecha una obra o una reparación, no el primer trazado»). En el juego es un camino que se abre y trae gente de paso, no una calzada empedrada terminada; nadie lo llama «vía XIX» ni nombra *Iria Flavia* ni el *conventus*. Por qué a y no b (llevarlo al epílogo) ni c (quitarlo): es el único secundario del capítulo 7 que se juega en el territorio (gente de paso, comercio, levas que pasan) y la reconstrucción es honesta si el códice lo dice; si Iria lee a Álvarez Asorey (2001) y Pérez Losada (2002) y la fecha se cae, se pasa a b sin tocar nada más.
 - **Cierre:** **victoria larga** y **epílogo**: el fin de la ocupación principal a finales del s. I d. C. (leído), sin dar por hecho que fuera un abandono casi total ([SIN VERIFICAR]), y lo que no sabemos de cómo fue ni de adónde fue la gente (códice).
 
 ## 5. Qué mide cada objetivo (resumen para Antía)
@@ -261,7 +264,9 @@ Tras el salto (§3.5), unas cinco generaciones después. **Base:** la fase del s
 
 Las épocas anteriores (una campaña de las mámoas o del Bronce atlántico) dependen de la pregunta pendiente 8.
 
-## 7. Sucesos con contenido histórico (→ Iria, lista para revisar)
+## 7. Sucesos con contenido histórico (revisados por Iria el 16-12: aptos con cambios, sin veto)
+
+Veredicto y detalle en `menus-campanas-revision-iria.md` §2. Sus seis peticiones están aplicadas: 1 y 2 en §4.6, 3 en §4.5, 4 en §4.1 (premios), 5 en §4.7 y 6 en `menus.md` (§3.4, §3.5 y §9). Antes de que un suceso de los capítulos 4–7 entre en `data/campanas/`, Iria revisa su texto final.
 
 1. **Estampas** de los capítulos 1 y 2 (§4.1, §4.2): que la fundación se cuente como lo que es (reconstrucción) sin romper la historia.
 2. **S1.4, el primer muerto:** cómo se cuenta sin inventar rito.
@@ -310,61 +315,73 @@ SUCESO · LO QUE PIDE BOUTIA                                            (verano 
 
 ## 9. Preguntas para el director (rumbo)
 
-Tres, con el formato completo de 0032 §6. Numeradas aquí 11–13 de forma provisional: Breogán les da su número en `pendientes.md`.
+Tres, con el formato completo de `estudio.md` § Preguntas al director (0032 §6). Numeradas aquí 11–13 de forma provisional: Breogán les da su número en `pendientes.md`. Ninguna bloquea el capítulo 1. La postura de Iria sale de su revisión del 16-12 (`menus-campanas-revision-iria.md`); ella no ha votado entre las opciones.
 
 ### 11. Cuánto abarca la campaña de Castrolandín
 
-- **Por qué es de rumbo:** decide qué es la primera campaña del juego y cuánto tarda en estar completa.
-- **Contexto:** el yacimiento real va de la fundación (reconstruida hacia el 300 a. C.) a su abandono a finales del s. I d. C., con Roma por medio. Los capítulos 1 y 2 se pueden hacer con las fases 1 y 2; los demás piden economía, política, guerra y Roma (fases 3–7).
+- **Contexto:** se decide qué es la primera campaña del juego y cuándo estará completa. El castro real va de su fundación (que reconstruimos hacia el 300 a. C.) a finales del s. I d. C., con Roma por medio. Los capítulos 1 y 2 caben en las fases 1 y 2; los demás piden economía, política, guerra y Roma (fases 3 a 7).
 - **Opciones:**
-  - **a) Corta: solo la fundación** (capítulos 1 y 2, unos 10 años).
-    - *Qué verías:* una campaña de unas pocas horas sobre asentarse y sobrevivir. Roma no aparece; vendría en otras campañas.
-    - *Para el proyecto:* se completa pronto (fases 1 y 2). Desaprovecha la historia real del castro.
-  - **b) Larga, de una pieza:** los siete capítulos, de la fundación a Roma, jugados seguidos con saltos.
-    - *Qué verías:* la vida entera de un castro, tu linaje de generación en generación y Roma al final. Hasta la Fase 7, solo el capítulo 1 jugable, sin final.
-    - *Para el proyecto:* no se puede terminar hasta la Fase 7.
+  - **a) Corta: solo la fundación** (capítulos 1 y 2, unos 10 años de juego).
+    - *Qué es:* una campaña sobre asentarse y sobrevivir en el cerro nuevo; Roma iría en otras campañas.
+    - *Qué verías:* unas pocas horas con principio y final. Ni Bruto, ni César, ni Augusto.
+    - *Para el proyecto:* se termina pronto (fases 1 y 2). Desaprovecha la historia real del castro, que es lo que la hace única. Iria: los capítulos 1 y 2 son aptos ya.
+  - **b) Larga, de una pieza:** los siete capítulos seguidos, con saltos entre ellos.
+    - *Qué es:* la vida entera del castro, de la fundación a Roma.
+    - *Qué verías:* tu linaje de generación en generación y Roma al final; pero hasta la Fase 7 solo se juega el capítulo 1, sin final.
+    - *Para el proyecto:* no se termina hasta la Fase 7. Iria: los capítulos 4 a 7 son aptos con cambios (ya aplicados), y ella revisa el texto final de cada suceso antes de que entre en el juego.
   - **c) Capítulos sueltos:** cada capítulo es una partida aparte que empieza en su fecha con su situación preparada.
-    - *Qué verías:* jugar «La guerra de Augusto» sin pasar por 250 años antes.
-    - *Para el proyecto:* cada situación hay que construirla con base (como la fundación de hoy, que simula la historia previa): mucho trabajo de Iria y de Antía por capítulo, y depende de las fechas de inicio (pregunta 8).
-  - **d) ★ Mixta: la saga de (b) con una victoria corta y, más adelante, los capítulos sueltos de (c).** Los siete capítulos seguidos con saltos (§3.5); la **victoria corta** al cerrar el capítulo 2 (el castro está hecho) y la **larga** al cerrar el 7, como en *Total War*. Cada capítulo se abre cuando existen sus sistemas; cuando haya fechas de inicio (pregunta 8), también se podrán empezar sueltos.
-    - *Qué verías:* con la Fase 2, una campaña con principio y final (la victoria corta); después, la historia sigue creciendo hasta Roma sin rehacer nada.
-    - *Para el proyecto:* el capítulo 1 es el año que ya se juega; cada fase añade su capítulo. Iria: cada capítulo se apoya en una fase de la ficha del yacimiento.
-- **Recomendación (Roi):** d). Da pronto una campaña completa y cuenta la historia real del castro, que es el gancho de *Total War* sin inventar nada.
+    - *Qué verías:* jugar «La guerra de Augusto» sin pasar por los 250 años anteriores.
+    - *Para el proyecto:* cada situación de partida hay que construirla con base, como la fundación de hoy, que simula la historia previa: mucho trabajo de Iria y Antía por capítulo, y depende de las fechas de inicio (pregunta 8). Iria: cada capítulo se apoya en una fase de la ficha del yacimiento, pero el castro de cada fecha (cuántos son, cómo son sus casas) habría que reconstruirlo uno por uno.
+  - **d) ★ Mixta: la saga de b), con una victoria corta al capítulo 2 y, más adelante, los capítulos sueltos de c).**
+    - *Qué es:* los siete capítulos seguidos con saltos; la **victoria corta** al cerrar el capítulo 2 (el castro está hecho) y la **larga** al cerrar el 7, como en *Total War*. Cada capítulo se abre cuando existen sus sistemas; cuando haya fechas de inicio (pregunta 8), también se podrán empezar sueltos.
+    - *Qué verías:* con la Fase 2, una campaña con principio y final; después, la misma historia crece hasta Roma sin rehacer nada.
+    - *Para el proyecto:* el capítulo 1 es el año que ya se juega; cada fase añade su capítulo. Lo caro de c) se aplaza hasta que haga falta.
+- **Posturas:**
+  - **Roi (jugabilidad):** d). Da pronto una campaña completa y cuenta la historia real del castro, que es el gancho de *Total War* sin inventar nada.
+  - **Iria (historia):** sin objeción a ninguna opción. Los siete capítulos cuadran con la ficha del yacimiento y la cronología con sus correcciones (revisión del 16-12, §2). Condición suya para b) y d): lo de Roma llega al castro como noticia, y nada escrito lo baja al llano ni lo abandona antes de tiempo.
+- **★ d), por qué:** es la única que da a la vez una campaña terminada en la Fase 2 y la historia completa del yacimiento después, sin trabajo tirado.
 - **Para el chat:** «11. Campaña de Castrolandín: a) solo la fundación (10 años); b) de la fundación a Roma de una pieza; c) capítulos sueltos; d★ de la fundación a Roma, con victoria corta a los 10 años y capítulos sueltos más adelante».
 
 ### 12. Cómo se gana y cómo se pierde
 
-- **Por qué es de rumbo:** decide el peso de cada fracaso y si la campaña puede acabar mal.
-- **Contexto:** en *Total War*, perder tu facción acaba la partida. Aquí el director ya dijo que la aldea puede extinguirse, menguar o crecer (0008 §3) y que la muerte de tu personaje no acaba nada (0025 §1).
+- **Contexto:** se decide cuánto pesa cada fracaso y si la campaña puede acabar mal. En *Total War*, perder tu facción acaba la partida. Aquí ya decidiste que la aldea puede extinguirse, menguar o crecer (0008 §3) y que la muerte de tu persona no acaba nada (0025 §1).
 - **Opciones:**
-  - **a) Como *Total War*: un objetivo principal fallado o el castro perdido acaban la campaña** (y se carga la partida).
-    - *Qué verías:* mucha tensión; una mala cosecha en el momento equivocado te obliga a cargar.
-    - *Para el proyecto:* lo más sencillo de escribir. Choca con «personas con vida propia»: el fracaso de la gente se convierte en un «fin» de juego.
-  - **b) ★ Solo se pierde si el castro se pierde** (no queda nadie, o todos se van). Un objetivo fallado no acaba nada: la historia sigue por otra rama, más dura, y el capítulo se cierra igual. Tras ganar o perder, se puede seguir en partida libre si queda gente.
-    - *Qué verías:* nunca un «fin» por una mala decisión; los fracasos se viven (una casa que se fue al castro viejo, menos confianza, un capítulo más duro).
+  - **a) Como *Total War*:** fallar el objetivo principal o perder el castro acaba la campaña.
+    - *Qué verías:* mucha tensión; una mala cosecha en el momento equivocado te obliga a cargar la partida.
+    - *Para el proyecto:* lo más sencillo de escribir. Choca con «personas con vida propia»: el fracaso de la gente se vuelve un «fin de juego».
+  - **b) ★ Solo se pierde si el castro se pierde** (no queda nadie, o todos se han vuelto al castro viejo o se han ido). Un objetivo fallado no acaba nada: la historia sigue por otra rama, más dura, y el capítulo se cierra en su fecha. Tras ganar o perder, se sigue en partida libre si queda gente.
+    - *Qué verías:* nunca un «fin» por una mala decisión; los fracasos se viven (una casa que se vuelve al castro viejo, menos confianza, un capítulo más duro).
     - *Para el proyecto:* cada objetivo principal necesita su rama de fallo: más sucesos que escribir y que Iria revise.
-  - **c) Nunca se pierde:** aunque no quede nadie, la campaña sigue con otro grupo (por ejemplo, en el castro viejo).
-    - *Qué verías:* sin miedo al fracaso; también menos peso en cada decisión.
+  - **c) Nunca se pierde:** aunque no quede nadie, la campaña sigue con otro grupo (por ejemplo, desde el castro viejo).
+    - *Qué verías:* sin miedo al fracaso, pero cada decisión pesa menos.
     - *Para el proyecto:* lo más fácil; quita tensión.
-  - **d) Mixta: (b) por defecto y (a) como opción** en la dificultad «A medida» (`menus.md` §3.5), para quien quiera el reto de *Total War*.
-- **Recomendación (Roi):** b), y d) si el director quiere ofrecer también el reto duro. Encaja con 0008 §3 y con que la gente tenga vida propia: el fracaso es parte de la historia, no un menú de «has perdido».
+  - **d) Mixta: b) por defecto y a) como opción** en la dificultad «A medida», para quien quiera el reto de *Total War*.
+    - *Qué verías:* lo de b); quien lo active, lo de a).
+    - *Para el proyecto:* poco más que b): un interruptor.
+- **Posturas:**
+  - **Roi (jugabilidad):** b), y d) si quieres ofrecer también el reto duro.
+  - **Iria (historia):** b) encaja con lo que revisó: que una casa vuelva al castro de sus padres es una fisión que se puede deshacer ([RECONSTRUCCIÓN] con base, `residencia-y-herencia.md`), y la rama «una casa menos» es apta. Que la simulación pierda el castro no contradice la historia si el códice cuenta que el real siguió habitado hasta finales del s. I d. C.; lo que no admite es que un suceso **escrito** lo lleve a ese desenlace sin licencia.
+- **★ b), por qué:** encaja con 0008 §3 y con que la gente tenga vida propia: el fracaso es parte de la historia, no un menú de «has perdido».
 - **Para el chat:** «12. Perder: a) fallar el objetivo principal acaba la campaña; b★ solo se pierde si el castro se pierde, y fallar abre otra rama; c) nunca se pierde; d) b, con a como opción de dificultad».
 
 ### 13. Cuánta historia escrita y cuánta de la simulación
 
-- **Por qué es de rumbo:** decide qué es una campaña: una historia contada o un mundo que se cuenta solo. El director pidió «montar una historia con objetivos y eventos».
-- **Contexto:** la simulación ya crea sus dilemas (hambre, lluvia en la siega, la casa que no cumple). Los sucesos escritos dan la sensación de historia, pero pueden chocar con ella (un personaje escrito puede haber muerto en tu partida).
+- **Contexto:** se decide qué es una campaña: una historia contada o un mundo que se cuenta solo. Pediste «montar una historia con objetivos y eventos». La simulación ya crea sus propios dilemas (hambre, lluvia en la siega, la casa que no cumple); los sucesos escritos dan la sensación de historia, pero pueden chocar con lo que ha pasado en tu partida (un personaje escrito puede haber muerto).
 - **Opciones:**
   - **a) Solo lo que nace de la simulación:** capítulos y objetivos, sin sucesos escritos.
-    - *Qué verías:* cada partida muy distinta y verosímil, pero poca «historia» con su estampa y sus momentos.
+    - *Qué verías:* cada partida muy distinta y verosímil, pero pocos momentos «de historia» con su estampa.
     - *Para el proyecto:* lo más barato. Riesgo de que no se sienta como una campaña.
   - **b) Guion escrito:** sucesos con fecha fija y personajes escritos por el estudio.
     - *Qué verías:* una historia muy contada, igual en cada partida, con personajes que a veces no encajan con lo que ha pasado en la tuya.
-    - *Para el proyecto:* mucho texto. Iria: unos personajes inventados con nombre e historia propios son reconstrucción y hay que marcarlos.
-  - **c) ★ Mixta: un esqueleto escrito con condiciones, protagonizado por la gente de tu partida.** Capítulos, estampas y unos 6–10 sucesos escritos por capítulo, que saltan **por condiciones y no por fecha** (salvo los históricos documentados: Bruto, César y Augusto, en su ventana). Los protagoniza quien esté en esa situación en tu mundo (la casa más corta de comida, la primera madre del cerro). Además, los dilemas que nacen solos.
+    - *Para el proyecto:* mucho texto. Iria: personajes inventados con nombre e historia propios son reconstrucción y hay que marcarlos; y un guion con fechas fijas tiende a hacer que el castro «vea» a Bruto o a César, cosa que no tiene base.
+  - **c) ★ Mixta: un esqueleto escrito que salta por condiciones y protagoniza la gente de tu partida.**
+    - *Qué es:* capítulos, estampas y unos 6–10 sucesos escritos por capítulo, que saltan por el estado del mundo y no por fecha (salvo los históricos documentados, en su ventana). Los protagoniza quien esté en esa situación (la casa más corta de comida, la primera madre del cerro, quien esté en la ría cuando pasa la flota). Además, los dilemas que nacen solos.
     - *Qué verías:* la sensación de historia de *Total War* con personajes que conoces porque los has visto vivir; dos partidas cuentan la misma historia con otra gente y en otro orden.
     - *Para el proyecto:* un sistema de sucesos con condiciones, que es el mismo motor del director de sucesos de la Fase 7 (se adelanta, no se duplica), y textos de plantilla con la guía de habla. Iria revisa cada suceso.
-- **Recomendación (Roi):** c). Es lo que pidió el director sin romper «personas con vida propia» ni la regla de no inventar certezas.
+- **Posturas:**
+  - **Roi (jugabilidad):** c). Es lo que pediste sin romper «personas con vida propia» ni la regla de no inventar certezas.
+  - **Iria (historia):** su revisión encaja con c), con tres reglas que ya están aplicadas: lo de Roma llega como **noticia** (nadie del castro ve a un romano salvo que la fuente lo permita: Bruto y César pasan lejos); un suceso histórico solo protagoniza a alguien si esa persona está donde pasó (la flota, solo quien esté en la ría); y ningún suceso escrito lleva el castro a un desenlace que contradiga el yacimiento (bajar al llano). Con b), cada personaje con nombre fijo iría marcado como reconstruido.
+- **★ c), por qué:** da historia y objetivos, que es lo que pediste, con la gente de tu partida, y respeta lo que se sabe del castro.
 - **Para el chat:** «13. Historia: a) solo lo que crea la simulación; b) guion con fechas y personajes escritos; c★ sucesos escritos que saltan por condiciones y protagoniza tu gente, más los que nacen solos».
 
 ## 10. Interacción con otros sistemas
@@ -394,7 +411,7 @@ Tres, con el formato completo de 0032 §6. Numeradas aquí 11–13 de forma prov
 - **El segundo hueco está demasiado duro** (99 % de partidas con dilema 1, `un-ano-en-castrolandin.md` §3.7.1): el objetivo «El segundo hueco» no se puede cumplir hoy. Hay que mirarlo antes del capítulo 2.
 - **Objetivos que se cumplen solos** (el principal del capítulo 1 sin el techo ni la vuelta al castro viejo es casi gratis). Mitigación: P207; no se enseña un objetivo cuyo medidor no exista todavía, o se enseña como «aún no se mide».
 - **Escribir demasiado:** 6–10 sucesos por capítulo y siete capítulos son unos 60 sucesos con sus ramas. Se escriben por fases, como los capítulos.
-- **Dar por hecho lo reconstruido:** la fundación del 300 a. C., el oro escondido en la guerra o la flota vista desde Arousa son reconstrucciones. Cada una lleva su etiqueta y su códice; Iria tiene veto.
+- **Dar por hecho lo reconstruido:** la fundación del 300 a. C., el oro escondido por la guerra, el camino romano junto a Caldas o la flota vista desde Arousa son reconstrucciones. Cada una lleva su etiqueta y su códice; Iria tiene veto. Regla que sale de su revisión: **lo de Roma llega al castro como noticia** salvo que la fuente lo ponga aquí, y **ningún suceso escrito puede llevar el castro a un desenlace que contradiga la ficha del yacimiento** (bajar al llano, abandonarlo antes de finales del s. I d. C.) sin licencia del director; la simulación sí puede (0008 §3), y entonces el códice cuenta la diferencia.
 - **Temas duros** (Medulio, las mujeres brácaras, la esclavización): relato sobrio, con su certeza y sin recrearse (`<contenido>`).
 - **Saltar demasiado:** si el jugador salta siempre, la campaña se vuelve una lista de capítulos sin vida. Medir en la demo cuánto se salta.
 

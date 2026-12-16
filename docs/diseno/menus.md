@@ -96,13 +96,14 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 
 ### 3.1 Qué se ve
 
-- **Detrás, el paisaje real** de Cuntis visto desde la croa de Castrolandín (relieve del IGN), con humo de los hogares y la gente lejos, a lo suyo. Cámara casi quieta. **La estación es la del calendario del jugador** (si juega en diciembre, invierno, niebla en el valle del Umia) (provisional, P198). Sin texto encima salvo el menú.
+- **Detrás, el paisaje real** de Cuntis visto desde la croa de Castrolandín (relieve del IGN), con humo de los hogares y la gente lejos, a lo suyo. **Al fondo, Alto do Castro humeando** (idea de Iria, 16-12): a unos 750–800 m al SSE y unos 30 m más alto, con su parapeto; es el único vecino documentado y activo hacia el 300 a. C., y es de donde viene el grupo, así que el jugador ve desde el primer segundo el castro viejo y el cerro nuevo. En otra época de inicio, solo si Alto do Castro está habitado en ella (ss. IV–I a. C.). Lo que hay y lo que no hay en el paisaje, en la revisión de Iria (`menus-campanas-revision-iria.md` §3, punto 5); ella revisa la captura. Cámara casi quieta. **La estación es la del calendario del jugador** (si juega en diciembre, invierno, niebla en el valle del Umia) (provisional, P198). Sin texto encima salvo el menú.
 - **El menú a la izquierda**, una columna corta, letra grande, sin cajas.
 - **Abajo a la derecha**, discreto: la versión y «Prototipo: lo que falta, en gris».
 
 ```
                                                      (paisaje: el valle del Umia al amanecer,
-   LETHES                                             humo de tres hogares, un rebaño que baja)
+   LETHES                                             humo de tres hogares, un rebaño que baja;
+                                                      al fondo, el humo de Alto do Castro)
    TERRA CASTREXA
 
    Continuar           otoño del 300 a. C. · Castrolandín · «castrolandin»
@@ -158,7 +159,7 @@ CAPÍTULOS
   6  La guerra de Augusto       29–19 a. C.      llegará con la guerra y Roma
   7  Bajo Roma                  desde c. 15 a. C. llegará con Roma
 
-¿Qué se sabe?  La fundación hacia el 300 a. C. es una reconstrucción: lo más antiguo publicado del castro
+¿Qué se sabe?  Reconstruido · La fundación hacia el 300 a. C. es una reconstrucción: lo más antiguo publicado del castro
                es, probablemente, del s. II a. C.  →  Códice: «¿Cuándo se fundó Castrolandín?»
 
 [ Empezar el capítulo 1 ]   [ Ajustes ]   [ Volver ]
@@ -175,7 +176,7 @@ NUEVA PARTIDA · ajustes                                                      Pa
   Época          Hierro: la cultura de los castros · 300 a. C.       ◄ ►
                  (Neolítico, Calcolítico y Bronce: en gris, «llegarán con la fase de épocas»)
   Lugar          Castrolandín (Cuntis)                                ◄ ►   (otros, con el mapa grande)
-  Dificultad     Como fue                                             ◄ ►   [ A medida ]
+  Dificultad     Realista                                             ◄ ►   [ A medida ]
   Ritmo          Se para en las asambleas y en los dilemas            ◄ ►
   Ayudas         Discretas                                            ◄ ►
   Mundo n.º      42                                                   [ Otro al azar ]
@@ -188,7 +189,7 @@ NUEVA PARTIDA · ajustes                                                      Pa
 |---|---|---|---|
 | **Época** | Las cuatro de la visión; solo el Hierro (300 a. C.) está disponible | Hierro, 300 a. C. | Visión; las fechas dependen de la pregunta pendiente 8 |
 | **Lugar** | Castrolandín; los demás llegan con el mapa grande (Fase 4) | Castrolandín | 0024 §3; 0036 §1 punto 3 |
-| **Dificultad** | Más llevadero · **Como fue** · Sin ayudas · A medida (§3.5) | Como fue | 0004 §2 (provisional, P188) |
+| **Dificultad** | Más llevadero · **Realista** · Sin ayudas · A medida (§3.5) | Realista | 0004 §2 (provisional, P188) |
 | **Ritmo** | Se para en las asambleas y los dilemas · El tiempo corre y avisa · Por estaciones | El de la respuesta a la pregunta 6; hasta entonces, «se para en las asambleas y los dilemas», como el prototipo | Pendiente 6; P34 |
 | **Ayudas** | Ninguna · **Discretas** · Completas, para las dos vistas y el libro de planos a la vez | Discretas | P53 y P62 |
 | **Mundo n.º** | Cualquier número | Al azar | La semilla del núcleo (ADR 0005): dos jugadores con el mismo número juegan el mismo mundo |
@@ -200,10 +201,11 @@ NUEVA PARTIDA · ajustes                                                      Pa
 | Nivel | El mundo | Lo que ve el jugador | Guardar |
 |---|---|---|---|
 | **Más llevadero** | Cosechas algo mejores (los años malos, la mitad de frecuentes), menos mortalidad de fondo en la infancia y en las crisis (−25 %) | Ayudas completas; las horquillas, más estrechas; avisos antes de los dilemas | Libre |
-| **Como fue** (por defecto) | Las reglas de la biblia, sin tocar | Ayudas discretas | Libre |
+| **Realista** (por defecto) | Las reglas de la biblia, sin tocar | Ayudas discretas | Libre |
 | **Sin ayudas** | Las reglas de la biblia, sin tocar | Sin ayudas; horquillas más anchas («unas 8–16 semanas»); «lo que harían sin ti» solo en el sondeo, no en la lista | Solo al empezar cada estación y al salir (como el modo duro de *Kingdom Come*) |
 | **A medida** | Cada mando por separado, con su valor histórico al lado | — | — |
 
+- **El nombre:** «Realista» y no «Como fue» (petición 6 de Iria, 16-12): buena parte del mundo es reconstrucción, y «Como fue» promete más de lo que sabemos. La línea de ayuda del ajuste lo dice: «Lo más cerca que sabemos de cómo era; lo reconstruido, marcado en el códice».
 - **Nunca más duro que la historia:** la dificultad no inventa años peores ni gente más débil que la de la biblia. Lo que endurece es la información y el guardado, no el mundo.
 - **Los ajustes del mundo** son los valores que `data/` marca como ajustables (0004 §2, consecuencia técnica). En el códice, una entrada «Cómo cambia el mundo la dificultad» dice qué se toca y cuánto.
 - **Se puede cambiar en la pausa**, hacia cualquier lado. La crónica lo anota («Desde aquí, más llevadero»), sin castigo.
@@ -512,16 +514,16 @@ No se ofrece un «modo estricto» sin gaita: 0032 §2 lo deja para cuando el dir
 
 - **Se llega** desde el inicio, la pausa, la tecla L y el **«¿Qué se sabe?»** de cada ficha, suceso, plantilla de obra o capítulo, que abre la entrada justa.
 - **Cada entrada** con el formato de `codice/README.md`: en pocas palabras; lo que se sabe; lo que se discute; lo que hemos reconstruido; licencias; fuentes.
-- **La certeza se ve** con la etiqueta escrita y un color discreto (provisional, P197), igual en todo el juego: [CONSENSO], [DEBATIDO], [RECONSTRUCCIÓN] y **licencia creativa**. Lo [SIN VERIFICAR] no entra (`codice/README.md`).
+- **La certeza se ve** con la etiqueta escrita y un color discreto (provisional, P197), igual en las fichas, los sucesos y el códice, con los nombres de las secciones del códice (petición 6 de Iria): **Se sabe · Se discute · Reconstruido · Licencia creativa**, que traducen las marcas internas de la biblia [CONSENSO], [DEBATIDO], [RECONSTRUCCIÓN] y licencia. Las marcas entre corchetes son del estudio y **no se enseñan**. «Licencia creativa» lleva, la primera vez que aparece, una línea: «El juego se aparta a sabiendas de lo que se sabe; lo decidió el director». Lo [SIN VERIFICAR] no entra nunca (`codice/README.md`).
 - **Índice** por temas (la gente, la casa, la comida, el trabajo, las creencias, la música, Roma…) y por lo que el jugador ha visto («Visto en tu partida»), que es la puerta de entrada natural.
 
 ```
 CÓDICE                                                          Buscar: [          ]
   Visto en tu partida             LA FIESTA DE LOS PRIMEROS PASTOS
   ▸ La fiesta de los primeros     En pocas palabras: no sabemos qué fiestas había en los castros...
-    pastos           RECONSTRUCCIÓN
-  ▸ ¿Qué lengua hablaban?         Lo que se sabe ............................................ CONSENSO
-  ▸ La gaita    LICENCIA CREATIVA Lo que hemos reconstruido ................................ RECONSTRUCCIÓN
+    pastos              Reconstruido
+  ▸ ¿Qué lengua hablaban?         Lo que se sabe ................................................ Se sabe
+  ▸ La gaita   Licencia creativa  Lo que hemos reconstruido ................................ Reconstruido
   Temas                           Fuentes
   ▸ La gente  ▸ La casa  ...
 ```
@@ -582,7 +584,9 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 - **Avisos:** los que piden algo (asamblea, dilema) con el **cuerno dentro del mundo** cuando tiene sentido (la asamblea, idea de Iria); los demás, sin sonido o con un toque de interfaz muy suave. Un nacimiento o una muerte se oyen en el mundo (llanto, lamento lejano), no con un tono de interfaz.
 - **En modo persona** no hay sonidos de interfaz salvo la rueda (un roce) y el guardado.
 
-## 14. Lo que debe revisar Iria (→ Iria)
+## 14. Lo que debe revisar Iria (revisado el 16-12: apto con cambios, sin veto)
+
+Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los retoques de la ficha de campaña (§3.3), «escardando el mijo» (§5.1), «J · Asamblea» sin «junta» (§12), los nombres «Realista» y **Se sabe · Se discute · Reconstruido · Licencia creativa** (§3.4, §3.5, §9) y Alto do Castro en el paisaje del inicio (§3.1). Regla para las estampas de carga: la primera frase no da por hecho lo reconstruido, y las de partida libre no nombran pueblos (*Cileni*) para el 300 a. C. Lo que se le pidió revisar:
 
 1. Los **textos de la ficha de campaña** (§3.3) y las **tres maneras de empezar** (§3.6): que ninguna frase dé por hecho lo reconstruido.
 2. La **etiqueta de certeza** y sus nombres visibles (§9): si «licencia creativa» se enseña así al jugador.
@@ -592,12 +596,35 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 
 ## 15. Lo que necesita Xoán para la maqueta
 
-- **Pantallas:** S1–S19 de §2, con las transiciones de la tabla de §2 y de §11. Prioridad para la primera maqueta: **S1, S3, S4, S5, S8, S9, S10a, S10b, S14** (las nueve que el director verá al pulsar). S2, S6, S7, S11–S13 y S15–S19 pueden ir como cajas con su título.
-- **Estados de cada botón:** normal, encima, pulsado, **gris con su razón** (§1) y **nuevo** (para lo recién desbloqueado).
-- **Contenido de ejemplo:** el de los bocetos (semilla 42: las casas de Reburrus, Camalus, Boutia, Clutamus, Medamus y Arquius, `un-ano-en-castrolandin.md` §2.2), no texto de relleno.
-- **Las tres densidades del gestor** (§4.1) y **los tres niveles de ayudas** de la persona (P53), al menos como capturas de un mismo momento.
-- **Lo que tiene que comunicar** (no cómo dibujarlo, que es suyo): el gestor mira y propone, no manda; la persona vive sin interfaz; lo que no se puede, en gris y con su razón; la certeza, siempre a mano.
-- **Formato:** una página que se pueda pulsar (HTML), con las pantallas enlazadas según el mapa de §2. No hace falta que corra la simulación.
+**Formato:** una página que se pueda pulsar (HTML autónomo), con las pantallas enlazadas según el mapa de §2 y los atajos de §12 que tengan sentido sin simulación (Esc, Tab, C, J, H, L, F1). No corre la simulación: los datos son fijos.
+
+**Pantallas, por prioridad:**
+1. **Completas (las que el director pulsará):** S1 Inicio, S3 Ficha de campaña, S4 Ajustes, S5 ¿Quién eres tú?, S8 Gestor, S9 Persona, S10a y S10b Pausa, S14 Códice y **S15 Historia** (es lo nuevo de la campaña; contenido, el boceto de `campanas.md` §8).
+2. **Una ventana de suceso** encima de S8: «Lo que pide Boutia» (`campanas.md` §8), con sus tres opciones, «lo que pasará si no dices nada», el botón «Llevar a Boutia» y su «¿Qué se sabe?».
+3. **Como cajas con su título y sus botones de salida:** S0, S2, S6, S7, S11–S13 y S16–S19.
+
+**Contenido de ejemplo** (no texto de relleno): el de los bocetos de este documento y de `campanas.md` §8, con la semilla 42: las casas de Reburrus, Camalus, Boutia, Clutamus, Medamus y Arquius (`un-ano-en-castrolandin.md` §2.2). Los textos de la ficha de campaña (§3.3) y de las tres maneras de empezar (§3.6) ya están revisados por Iria: se copian tal cual.
+
+**Nombres que tienen que salir así** (revisión de Iria, 16-12):
+- **Dificultad:** Más llevadero · **Realista** (por defecto) · Sin ayudas · A medida. Nunca «Como fue».
+- **Certeza:** **Se sabe · Se discute · Reconstruido · Licencia creativa**, como etiqueta escrita con un color discreto, igual en las fichas, los sucesos y el códice (§9). Nunca las marcas internas ([CONSENSO], [RECONSTRUCCIÓN]…). «Licencia creativa», con su línea de explicación la primera vez (en la maqueta, en la entrada de la gaita del códice).
+- **Atajo J:** «J · Asamblea». La palabra «junta» no aparece en ningún sitio.
+- **El castro viejo**, no «los de abajo»: Alto do Castro está más alto que Castrolandín.
+
+**El inicio (S1):** el paisaje desde la croa de Castrolandín, con **Alto do Castro humeando al fondo** (a unos 750–800 m al SSE y unos 30 m más alto, con su parapeto; idea de Iria) y la estación del calendario del jugador (P198). Lo que hay y lo que no hay en ese paisaje (sin eucalipto, pinares, maíz, viñas, soutos, muros de fincas, hórreos ni caminos empedrados; nada en los manantiales; los otros castros del municipio, sin habitar), en `menus-campanas-revision-iria.md` §3, punto 5. Para la maqueta basta una lámina o un boceto; **Iria revisa la captura** antes de enseñarla.
+
+**Estados de cada botón:** normal, encima, pulsado, **gris con su razón** (§1: «llegará con la construcción (fase 2)») y **nuevo** (lo recién desbloqueado).
+
+**Variantes de un mismo momento** (como capturas, no hace falta que se cambien en vivo): las tres densidades del gestor (§4.1) y los tres niveles de ayudas de la persona (P53).
+
+**Lo que tiene que comunicar** (cómo dibujarlo es suyo):
+- el gestor mira y propone, no manda (no hay botón de «mandar»; la asamblea vota);
+- la persona vive sin interfaz;
+- lo que no se puede, en gris y con su razón;
+- la certeza, siempre a mano y con el mismo aspecto en todas partes;
+- la campaña da dirección (el objetivo en la barra y en S15) sin convertir el castro en una lista de tareas.
+
+**Cómo se comprueba:** las métricas de §16 que se pueden medir en la maqueta (pulsaciones del arranque al castro, de proponer en la asamblea y de guardar; ningún botón muerto) y la primera partida del director: ¿encuentra la asamblea, la Historia y el códice, y sabe bajar a una persona y volver?
 
 ## 16. Métricas y pruebas
 
@@ -618,7 +645,7 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 | P185 | La reserva de año malo (106 c) se juzga en C7 en la víspera de la cosecha de invierno del año 2 (`un-ano-en-castrolandin.md` §3.7.1) | Medirla a los 365 días (plana); quitarla de C7 | Criterios de la comida |
 | P186 | Mapa de pantallas S0–S19; Esc siempre atrás; lo gris con su razón; inicio con Continuar, Campaña, Partida libre, Cargar, Códice, Opciones y Salir | Inicio que va directo a la partida; sin «Continuar» | Todo el juego |
 | P187 | Ajustes de partida: época (solo Hierro, 300 a. C., hasta la pregunta 8), lugar (Castrolandín), dificultad, ritmo, ayudas y mundo n.º visible | Esconder lo que no hay; semilla oculta | Nueva partida |
-| P188 | Dificultad: Más llevadero, **Como fue** (por defecto), Sin ayudas y A medida; nunca más dura que la historia; cambiable en la pausa y anotada en la crónica | Más niveles; un nivel que endurezca el mundo; fijarla al empezar | Todo el juego |
+| P188 | Dificultad: Más llevadero, **Realista** (por defecto; antes «Como fue», cambiado por la revisión de Iria), Sin ayudas y A medida; nunca más dura que la historia; cambiable en la pausa y anotada en la crónica | Más niveles; un nivel que endurezca el mundo; fijarla al empezar | Todo el juego |
 | P189 | ¿Quién eres tú?: tres maneras de empezar sacadas del grupo real, cualquier persona desde los 12 años y «elegir después» | Elección obligatoria al empezar (0025 §1 al pie de la letra) | Inicio de la partida |
 | P190 | Gestor: barra fina arriba (estación, hora, tiempo, velocidad, gente, comida en horquilla con la reserva aparte, normas, asamblea, objetivo) y botones abajo; tres densidades | Interfaz completa siempre visible (tipo *Age of Empires*); solo paneles | Vista de gestor |
 | P191 | Velocidades del gestor: ×1 = 1 min por día, ×2 = 15 s, ×3 = 3 s, y «hasta el próximo aviso». Sin medir | Otras cifras tras la demo; solo ×1 y ×3 | Ritmo del gestor |
@@ -627,14 +654,14 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 | P194 | Persona: sin barra; rueda de acciones con Q que frena el tiempo a la cuarta parte; ficha con tres pestañas (I) | Menú de lista; rueda que para el tiempo | Modo persona |
 | P195 | Pausa con el juego congelado detrás, dos variantes (gestor y persona) y lo que P53 deja «en la pausa» | Pantalla aparte | Pausa |
 | P196 | Guardado: ranuras con nombre, tres automáticas que rotan (víspera de asamblea e inicio de capítulo), F5 y F9; en «Sin ayudas», solo las automáticas | Solo a mano; una sola automática | Guardar y cargar |
-| P197 | Opciones en 7 pestañas; certeza con etiqueta escrita y color discreto en todo el juego; sin modo estricto (0032 §2) | Iconos de certeza | Opciones, códice |
+| P197 | Opciones en 7 pestañas; certeza con etiqueta escrita y color discreto en todo el juego, con los nombres **Se sabe · Se discute · Reconstruido · Licencia creativa** (revisión de Iria); sin modo estricto (0032 §2) | Iconos de certeza | Opciones, códice |
 | P198 | Inicio con el paisaje de la croa en la estación del calendario del jugador; sonidos de interfaz de materia (madera, paño, piedra), avisos con el cuerno cuando tiene sentido | Imagen fija; sonidos de interfaz clásicos | Inicio, avisos |
 | P199 | `galsim_texto`: el menú de inicio solo en modo interactivo (sin `--guion`, `--repetir` ni `--cargar`); órdenes nuevas como alias (`castro`, `cronica`, `historia`, `mapa`, `obras`, `llevar`, `pausa`/`menu`, `codice`); ninguna cambia la huella; lo que cambia el mundo (dificultad, personaje propio) entra en la partida | Renombrar las órdenes de hoy (rompe guiones y pruebas) | Prototipo en texto |
 
 ## 18. Orden de trabajo propuesto (para Antía, en el texto)
 
 1. **`pausa`, `castro`, `cronica`, `historia` (vacía si no hay campaña) y `codice`**: solo lectura, sin tocar el núcleo. Prueba de «los menús no tocan el mundo».
-2. **El menú de inicio** (S1, S3, S4, S5) en modo interactivo, con la dificultad «Como fue» como única activa hasta que existan los mandos de `data/`.
+2. **El menú de inicio** (S1, S3, S4, S5) en modo interactivo, con la dificultad «Realista» como única activa hasta que existan los mandos de `data/`.
 3. **`llevar` y el modo persona** de §5.5, cuando lleguen las órdenes de persona (`primera-persona.md` §13).
 4. **La campaña** (`campanas.md` §8), cuando exista su sistema.
 
@@ -643,5 +670,5 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 - **Demasiados paneles para un juego que quiere inmersión.** Mitigación: la densidad limpia y la discreta por defecto; ninguna cifra en pantalla que no sea la de la barra.
 - **Que «pausa activa» convierta el juego en una hoja de cálculo parada.** Si el director elige en la pregunta 6 que el tiempo corra, conviene medir en la demo cuánto tiempo pasa el jugador parado.
 - **Atajos que chocan** entre el gestor y la persona: el mismo dedo hace cosas distintas (Q gira la cámara arriba y abre la rueda abajo). Se prueba en la maqueta; si confunde, la rueda pasa al botón central del ratón.
-- **La dificultad «Más llevadero» toca el mundo:** es fácil que se convierta en la que todos juegan y que el juego se mida con ella. Los criterios (C1–C9, H1.4) se miden siempre con «Como fue».
+- **La dificultad «Más llevadero» toca el mundo:** es fácil que se convierta en la que todos juegan y que el juego se mida con ella. Los criterios (C1–C9, H1.4) se miden siempre con «Realista».
 - **Elegir después** (P189) se aparta de la letra de 0025 §1. Si el director quiere la elección obligatoria, basta con quitar el botón.
