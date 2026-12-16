@@ -1,4 +1,5 @@
 #include "galsim/demography.hpp"
+#include "galsim/needs.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -181,6 +182,7 @@ constexpr std::uint64_t kTagWidow = 5;       // remarriage
 constexpr std::uint64_t kTagCouple = 6;      // first birth of a new couple
 constexpr std::uint64_t kTagInfant = 7;      // interval after an infant death
 constexpr std::uint64_t kTagResidence = 8;   // where a couple from two settlements lives
+constexpr std::uint64_t kTagRespiratory = 9; // P403: a background death let off (ADR 0049)
 
 constexpr std::int64_t kYear = kDaysPerYear;
 constexpr std::int64_t kPregnancyDays = 270;
@@ -386,6 +388,10 @@ void DemographySystem::on_day(World& world) {
     }
     track_new_people(world);
     const std::int64_t today = world.days_elapsed();
+    // The mal de pecho of last night (P403, ADR 0049): recorded first thing.
+    if (needs_ != nullptr) {
+        for (const PersonId id : needs_->dying()) (void)kill(world, id, death_cause::kRespiratory);
+    }
     const auto is_due = [&](PersonId id, Due kind) {
         if (id > tracks_.size() || world.people().all()[id - 1].is_dead()) return false;
         const Track& track = tracks_[id - 1];
@@ -419,6 +425,17 @@ void DemographySystem::on_day(World& world) {
 
     std::vector<PersonId> popped = take_due(world, kDueDeath);
     for (const PersonId id : due_of(popped, kDueDeath)) {
+        if (needs_ != nullptr) {
+            const Person& person = world.people().all()[id - 1];
+            const Fixed share = needs_->respiratory_share(person.home, (today - person.birth_day) / kYear);
+            if (share > Fixed::zero()) {
+                Rng rng = world.stream(stream_key(kTagRespiratory, id, static_cast<std::uint64_t>(today)));
+                if (rng.chance(share)) {
+                    redraw_death(world, id);
+                    continue;
+                }
+            }
+        }
         if (world.record_death(id, death_cause::kBackground)) on_death(world, id);
     }
     rearm(popped, kDueDeath);
@@ -434,6 +451,43 @@ void DemographySystem::on_day(World& world) {
         if (!world.people().all()[id - 1].is_dead()) seek_partner(world, id);
     }
     rearm(popped, kDueUnion);
+}
+
+// A new background death day for someone alive today, from the same life
+// table conditional on being alive (P403): the rest of the current year of age
+// with its share of the year's chance (the first year: deaths within its first
+// 219 days, as start_tracking), then the following years as usual.
+void DemographySystem::redraw_death(World& world, PersonId id) {
+    const Person& person = world.people().all()[id - 1];
+    const std::int64_t today = world.days_elapsed();
+    Track& track = tracks_[id - 1];
+    Rng life = world.stream(stream_key(kTagRespiratory, id, static_cast<std::uint64_t>(today) ^ 0x5245ULL));
+    const std::int64_t year = (today - person.birth_day) / kYear;
+    std::int64_t death = person.birth_day + params_.max_age() * kYear;
+    bool found = false;
+    if (year < params_.max_age()) {
+        const std::int64_t year_start = person.birth_day + year * kYear;
+        const std::int64_t last = year == 0 ? 218 : kYear - 1;
+        const std::int64_t first = today + 1 - year_start;
+        if (first <= last) {
+            const Fixed q = params_.annual_q(year);
+            const Fixed span = Fixed::from_int(static_cast<std::int32_t>(last + 1));
+            const Fixed lived = q * Fixed::from_int(static_cast<std::int32_t>(first)) / span;
+            const Fixed rest = q * Fixed::from_int(static_cast<std::int32_t>(last - first + 1)) / span;
+            const Fixed chance = lived < Fixed::one() ? rest / (Fixed::one() - lived) : Fixed::one();
+            if (life.chance(std::min(chance, Fixed::one()))) {
+                death = year_start + life.uniform_int(first, last);
+                found = true;
+            }
+        }
+    }
+    for (std::int64_t y = year + 1; !found && y < params_.max_age(); ++y) {
+        if (!life.chance(params_.annual_q(y))) continue;
+        death = person.birth_day + y * kYear + life.uniform_int(0, y == 0 ? 218 : kYear - 1);
+        found = true;
+    }
+    track.death_day = std::max(death, today + 1);
+    schedule(id, kDueDeath);
 }
 
 bool DemographySystem::kill(World& world, PersonId id, std::int64_t cause) {

@@ -1074,6 +1074,13 @@ CLIMATE_PARAMETERS = {
     "p_tormenta": ("probabilidad", 0, 1, "num"), "parte_parcelas_tormenta": ("probabilidad", 0, 1, "num"),
     "ruido_cultivo": ("desviacion", 0, 0.5, "num"), "fecha_inicio_anio": ("fecha", 0, 0, "fecha"),
     "umbral_escasez": ("proporcion", 0, 1, "num"), "umbral_anio_malo": ("proporcion", 0, 1, "num"),
+    # The weather of each day (weather.hpp; contract §23).
+    "persistencia_lluvia": ("probabilidad", 0, 0.95, "num"), "lluvia_anio_lluvioso": ("factor", 0, 3, "num"),
+    "lluvia_suceso_humedo": ("factor", 0, 3, "num"), "lluvia_verano_seco": ("factor", 0, 1, "num"),
+    "lluvia_maxima": ("probabilidad", 0, 0.95, "num"), "orballo_frio": ("proporcion", 0, 1, "num"),
+    "temporal_frio": ("proporcion", 0, 1, "num"), "orballo_calido": ("proporcion", 0, 1, "num"),
+    "temporal_calido": ("proporcion", 0, 1, "num"), "tramo_orballo": ("probabilidad", 0, 1, "num"),
+    "tramo_lluvia": ("probabilidad", 0, 1, "num"), "tramo_temporal": ("probabilidad", 0, 1, "num"),
 }
 FOOD_SPECIES = ["vacuno", "ovino", "caprino", "porcino"]
 FOOD_SPECIES_FIELDS = {"partos_por_cabeza": 20, "leche_litros_por_parto": 5000, "kcal_por_litro": 3000,
@@ -1181,6 +1188,7 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
     seen: dict = {}
     events: set[str] = set()
     crops: set[str] = set()
+    day_months: set[int] = set()
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -1200,6 +1208,21 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'fecha' debe ser \"MM-DD\"")
             if not isinstance(rec.get("humedo"), bool):
                 errors.append(f"{where}: 'humedo' debe ser true o false")
+            months = rec.get("meses_lluvia")
+            if months is not None and (not isinstance(months, list) or not months or
+                                       any(not is_int(m) or not 1 <= m <= 12 for m in months)):
+                errors.append(f"{where}: 'meses_lluvia' debe ser una lista de meses 1-12")
+        elif kind == "dia_mes":
+            month = rec.get("mes")
+            if not is_int(month) or not 1 <= month <= 12:
+                errors.append(f"{where}: 'mes' debe ser 1-12")
+                continue
+            if month in day_months:
+                errors.append(f"{where}: mes repetido")
+            day_months.add(month)
+            for field in ("dias_lluvia", "dias_helada", "dias_calor"):
+                if not is_number(rec.get(field)) or not 0 <= rec[field] <= 31:
+                    errors.append(f"{where}: '{field}' debe estar entre 0 y 31")
         elif kind == "respuesta":
             crop = rec.get("cultivo")
             if crop not in CLIMATE_CROPS:
@@ -1212,7 +1235,12 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
             if not isinstance(mult, dict) or any(not is_number(mult.get(k)) or not 0 <= mult[k] <= 1 for k in "ABCDEFGT"):
                 errors.append(f"{where}: 'multiplicadores' necesita las letras A-G y T, entre 0 y 1")
         else:
-            errors.append(f"{where}: 'tipo' debe ser parametro, suceso o respuesta")
+            errors.append(f"{where}: 'tipo' debe ser parametro, suceso, dia_mes o respuesta")
+    for missing in sorted(set(range(1, 13)) - day_months):
+        errors.append(f"{rel}: falta el dia_mes del mes {missing}")
+    for a, b in (("orballo_frio", "temporal_frio"), ("orballo_calido", "temporal_calido")):
+        if a in seen and b in seen and seen[a] + seen[b] > 1:
+            errors.append(f"{rel}: '{a}' + '{b}' no puede pasar de 1")
     for missing in sorted(set(CLIMATE_PARAMETERS) - set(seen)):
         errors.append(f"{rel}: falta el parámetro '{missing}'")
     for missing in [e for e in CLIMATE_EVENTS if e not in events]:
@@ -1654,8 +1682,103 @@ NEEDS_PARAMETERS = {
     "frio_calidad_min": ("proporcion", 0, 1, "num"), "umbral_noche_fria": ("grados", 1, 15, "int"),
     "riesgo_muy": ("factor", 1, 10, "num"), "riesgo_agotada": ("factor", 1, 10, "num"),
     "riesgo_hambre": ("factor", 1, 10, "num"),
+    # Stage A2a (ADR 0049; contract §24-§29).
+    "empapar_orballo_min": ("minutos", 1, 600, "int"),
+    "empapar_lluvia_min": ("minutos", 1, 600, "int"),
+    "empapar_temporal_min": ("minutos", 1, 600, "int"),
+    "bosque_empapar_factor": ("factor", 1, 10, "int"),
+    "abrigo_empapar_factor": ("factor", 1, 20, "int"),
+    "secar_hogar_min": ("minutos", 1, 600, "int"),
+    "secar_abrigo_min": ("minutos", 1, 600, "int"),
+    "secar_raso_min": ("minutos", 1, 1440, "int"),
+    "mojado_frio_c": ("grados", 0, 10, "num"),
+    "aguante_mojado_min": ("minutos", 1, 1440, "int"),
+    "exceso_max_h": ("horas", 1, 24, "int"),
+    "vuelta_min": ("minutos", 0, 600, "int"),
+    "factor_orballo": ("factor", 0, 1, "num"),
+    "factor_lluvia": ("factor", 0, 1, "num"),
+    "factor_temporal": ("factor", 0, 1, "num"),
+    "factor_helada": ("factor", 0, 1, "num"),
+    "factor_calor": ("factor", 0, 1, "num"),
+    "calor_dureza_min": ("factor", 0, 1.5, "num"),
+    "calor_dureza_factor": ("factor", 1, 3, "num"),
+    "catarro_base_fria": ("probabilidad", 0, 0.1, "num"),
+    "catarro_base_templada": ("probabilidad", 0, 0.1, "num"),
+    "catarro_base_calida": ("probabilidad", 0, 0.1, "num"),
+    "k_mojado": ("probabilidad", 0, 1, "num"),
+    "mojado_templada": ("factor", 0, 1, "num"),
+    "mojado_calida": ("factor", 0, 1, "num"),
+    "p_contagio": ("probabilidad", 0, 1, "num"),
+    "contagio_apretados": ("factor", 1, 5, "num"),
+    "vulnerable_hambre_baja": ("factor", 1, 5, "num"),
+    "vulnerable_hambre_media": ("factor", 1, 5, "num"),
+    "vulnerable_hambre_larga": ("factor", 1, 5, "num"),
+    "vulnerable_muy_cansada": ("factor", 1, 5, "num"),
+    "vulnerable_agotada": ("factor", 1, 5, "num"),
+    "vulnerable_menor": ("factor", 1, 5, "num"),
+    "edad_menor": ("anios", 1, 10, "int"),
+    "edad_madura": ("anios", 30, 70, "int"),
+    "edad_vieja": ("anios", 40, 90, "int"),
+    "frio_catarro": ("factor", 1, 5, "num"),
+    "frio_catarro_mucho": ("factor", 1, 5, "num"),
+    "umbral_noche_muy_fria": ("grados", 1, 20, "int"),
+    "catarro_dias_min": ("dias", 1, 30, "int"),
+    "catarro_dias_max": ("dias", 1, 30, "int"),
+    "dias_contagio": ("dias", 0, 30, "int"),
+    "dias_inmunidad": ("dias", 0, 365, "int"),
+    "p_calentura": ("probabilidad", 0, 1, "num"),
+    "calentura_vulnerable": ("factor", 1, 5, "num"),
+    "calentura_vieja": ("factor", 1, 5, "num"),
+    "calentura_dias_min": ("dias", 1, 10, "int"),
+    "calentura_dias_max": ("dias", 1, 10, "int"),
+    "factor_tos": ("factor", 0, 1, "num"),
+    "p_complicacion": ("probabilidad", 0, 1, "num"),
+    "complicacion_bebe": ("factor", 1, 20, "num"),
+    "complicacion_nino": ("factor", 1, 20, "num"),
+    "complicacion_madura": ("factor", 1, 20, "num"),
+    "complicacion_vieja": ("factor", 1, 20, "num"),
+    "complicacion_hambre_media": ("factor", 1, 10, "num"),
+    "complicacion_hambre_larga": ("factor", 1, 10, "num"),
+    "complicacion_agotada": ("factor", 1, 10, "num"),
+    "complicacion_frio_mojada": ("factor", 1, 10, "num"),
+    "complicacion_sin_cuidado": ("factor", 1, 10, "num"),
+    "pecho_dias_min": ("dias", 1, 60, "int"),
+    "pecho_dias_max": ("dias", 1, 60, "int"),
+    "convalecencia_dias": ("dias", 0, 90, "int"),
+    "convalecencia_factor": ("factor", 0, 1, "num"),
+    "letal_menor": ("probabilidad", 0, 1, "num"),
+    "letal_adulta": ("probabilidad", 0, 1, "num"),
+    "letal_madura": ("probabilidad", 0, 1, "num"),
+    "letal_vieja": ("probabilidad", 0, 1, "num"),
+    "letal_sin_cuidado": ("factor", 1, 5, "num"),
+    "letal_frio_mojada": ("factor", 1, 5, "num"),
+    "curar_maximo": ("proporcion", 0, 1, "num"),
+    "parte_respiratoria_0": ("proporcion", 0, 1, "num"),
+    "parte_respiratoria_1": ("proporcion", 0, 1, "num"),
+    "parte_respiratoria_5": ("proporcion", 0, 1, "num"),
+    "parte_respiratoria_50": ("proporcion", 0, 1, "num"),
+    "parte_respiratoria_65": ("proporcion", 0, 1, "num"),
+    "animo_racha_desde": ("dias", 0, 30, "int"),
+    "animo_racha_max": ("puntos", 0, 10, "int"),
+    "animo_harta": ("dias", 1, 60, "int"),
+    "animo_mojada": ("puntos", -10, 0, "int"),
+    "animo_empapada": ("puntos", -10, 0, "int"),
+    "animo_noche_fria": ("puntos", -10, 0, "int"),
+    "animo_noche_muy_fria": ("puntos", -10, 0, "int"),
+    "animo_helada": ("puntos", -10, 0, "int"),
+    "animo_calor": ("puntos", -10, 0, "int"),
+    "animo_sol": ("puntos", 0, 5, "int"),
+    "animo_sol_racha": ("dias", 1, 30, "int"),
+    "animo_templado": ("puntos", 0, 5, "int"),
+    "animo_calentura": ("puntos", -10, 0, "int"),
+    "animo_pecho": ("puntos", -10, 0, "int"),
 }
 NEEDS_SITES = ("cabana_acabada", "cabana_habitable", "con_parientes", "castro_viejo", "abrigo", "al_raso")
+NEEDS_RAIN = ("a_cubierto", "aplaza", "vuelve", "sigue")  # needs_code::kCovered... (contract §25.1)
+NEEDS_HEALTH_SEASONS = ("fria", "templada", "calida")    # needs_code::kSeasonCold... (§27.2)
+NEEDS_ORDERED = (("catarro_dias_min", "catarro_dias_max"), ("calentura_dias_min", "calentura_dias_max"),
+                 ("pecho_dias_min", "pecho_dias_max"), ("edad_menor", "edad_madura"), ("edad_madura", "edad_vieja"),
+                 ("umbral_noche_fria", "umbral_noche_muy_fria"))
 
 
 def check_needs(rel, records: list, errors: list[str]) -> None:
@@ -1685,6 +1808,11 @@ def check_needs(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'valor' debe estar entre 0 y 1,5")
             else:
                 hardness[rid] = value
+            for key in ("lluvia", "orballo", "temporal"):
+                if key == "temporal" and key not in rec:
+                    continue  # optional: as with "lluvia" (P412)
+                if rec.get(key) not in NEEDS_RAIN:
+                    errors.append(f"{where}: '{key}' debe ser una de {list(NEEDS_RAIN)}")
         elif kind == "dormir":
             if rid not in NEEDS_SITES:
                 errors.append(f"{where}: los sitios de dormir son {list(NEEDS_SITES)}")
@@ -1708,6 +1836,8 @@ def check_needs(rel, records: list, errors: list[str]) -> None:
                 months.add(month)
             if not is_number(rec.get("media_c")) or not -20 <= rec["media_c"] <= 40:
                 errors.append(f"{where}: 'media_c' debe estar entre -20 y 40")
+            if rec.get("salud") not in NEEDS_HEALTH_SEASONS:
+                errors.append(f"{where}: 'salud' debe ser una de {list(NEEDS_HEALTH_SEASONS)}")
         else:
             errors.append(f"{where}: 'tipo' desconocido")
     for pid in NEEDS_PARAMETERS:
@@ -1732,6 +1862,12 @@ def check_needs(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: factor_cansada >= factor_muy >= factor_agotada")
     if seen.get("calidad_menos_muy", 0) > seen.get("calidad_menos_agotada", 4):
         errors.append(f"{rel}: calidad_menos_muy <= calidad_menos_agotada")
+    for low, high in NEEDS_ORDERED:
+        if low in seen and high in seen and seen[low] > seen[high]:
+            errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
+    if seen.get("dias_contagio", 0) > seen.get("catarro_dias_min", 30) or \
+            seen.get("calentura_dias_max", 0) > seen.get("catarro_dias_min", 30):
+        errors.append(f"{rel}: dias_contagio y calentura_dias_max no pueden pasar de catarro_dias_min")
 
 
 SCHEMA_CHECKS = {

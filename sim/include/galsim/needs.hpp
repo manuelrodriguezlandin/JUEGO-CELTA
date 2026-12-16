@@ -17,6 +17,7 @@
 //     recuperacion_descanso_hora x hours x (100 - level); any other slot costs
 //     minutes / 60 x hardness x coste_hora (x coste_menores under
 //     edad_coste_completo). The extra hours of the norm 104 cost with hardness 1
+//     (none for whoever ended yesterday below umbral_agotada, P409)
 //     for whoever reaps (P383); the walk from the old castro, its minutes with
 //     its hardness. The level stays in 0..100.
 //  3. The night (P378): temperature = mean of the month - noche_bajo_media +
@@ -54,12 +55,15 @@
 #include "galsim/json.hpp"
 #include "galsim/people.hpp"
 #include "galsim/settlements.hpp"
+#include "galsim/weather.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
 
 class ConstructionSystem;
+class DemographySystem;
 class FoodSystem;
+class SkillsSystem;
 
 namespace needs_code {
 // Places to sleep ("dormir" records, fixed ids; P377). The first five are the
@@ -74,12 +78,31 @@ inline constexpr std::size_t kSites = 6;
 // Flags of a person.
 inline constexpr std::uint8_t kTracked = 1;
 inline constexpr std::uint8_t kSleptAway = 2;  // last night out of where the house sleeps (no meal at dawn)
-// Health of a person (reserved, decision 0048: no rules yet).
+inline constexpr std::uint8_t kDying = 4;      // the mal de pecho killed them: the demography records it next day
+// Health of a person (stage A2a, contract §27-§28).
 inline constexpr std::uint8_t kHealthy = 0;
-inline constexpr std::uint8_t kIll = 1;
+inline constexpr std::uint8_t kCough = 1;         // catarro without fever: works x factor_tos
+inline constexpr std::uint8_t kFever = 2;         // catarro with fever: stays home, resting
+inline constexpr std::uint8_t kChest = 3;         // mal de pecho: in bed, may die
+inline constexpr std::uint8_t kConvalescent = 4;  // after the mal de pecho: x convalecencia_factor
+inline constexpr std::uint8_t kHealthStates = 5;
+// Cause of a catarro (the largest of the three parts of its chance, §27.2).
+inline constexpr std::uint8_t kCauseSeason = 0;
+inline constexpr std::uint8_t kCauseWet = 1;
+inline constexpr std::uint8_t kCauseContagion = 2;
+// What a task does with rain ("lluvia" and "orballo" of each "dureza", §25.1).
+inline constexpr std::uint8_t kCovered = 0;   // a_cubierto: already under a roof (the croa goes home)
+inline constexpr std::uint8_t kPostpone = 1;  // aplaza: the agenda redoes the slot at home
+inline constexpr std::uint8_t kReturn = 2;    // vuelve: out until soaked vuelta_min, then home
+inline constexpr std::uint8_t kKeepOn = 3;    // sigue: the cattle and the harvest do not wait
+// Health season of a month ("salud" of each "temperatura").
+inline constexpr std::uint8_t kSeasonCold = 0;
+inline constexpr std::uint8_t kSeasonMild = 1;
+inline constexpr std::uint8_t kSeasonWarm = 2;
 // Version of the saved block (after the "on" byte). 1: stage A1, with the
-// reserved wet and health fields.
-inline constexpr std::uint8_t kBlockVersion = 1;
+// reserved wet and health fields (always 0); 2: stage A2a. Version 1 still loads.
+inline constexpr std::uint8_t kBlockVersion = 2;
+inline constexpr std::uint8_t kOldestBlockVersion = 1;
 }  // namespace needs_code
 
 // Named parameters ("parametro" records; kNeedsParameters in needs.cpp and its
@@ -116,6 +139,96 @@ struct NeedsParams {
     Fixed risk_very;          // riesgo_muy (accident hook)
     Fixed risk_exhausted;     // riesgo_agotada
     Fixed risk_hunger;        // riesgo_hambre (21 days of hunger or more)
+    // Stage A2a (ADR 0049; contract §24-§29).
+    std::int32_t soak_drizzle_min = 150;  // empapar_orballo_min
+    std::int32_t soak_rain_min = 60;  // empapar_lluvia_min
+    std::int32_t soak_storm_min = 20;  // empapar_temporal_min
+    std::int32_t forest_soak_factor = 2;  // bosque_empapar_factor
+    std::int32_t shelter_soak_factor = 4;  // abrigo_empapar_factor
+    std::int32_t dry_hearth_min = 60;  // secar_hogar_min
+    std::int32_t dry_shelter_min = 90;  // secar_abrigo_min
+    std::int32_t dry_open_min = 240;  // secar_raso_min
+    Fixed wet_night_c;  // mojado_frio_c
+    std::int32_t wet_tolerance_min = 180;  // aguante_mojado_min
+    std::int32_t excess_max_h = 6;  // exceso_max_h
+    std::int32_t return_min = 60;  // vuelta_min
+    Fixed factor_drizzle;  // factor_orballo
+    Fixed factor_rain;  // factor_lluvia
+    Fixed factor_storm;  // factor_temporal
+    Fixed factor_frost;  // factor_helada
+    Fixed factor_heat;  // factor_calor
+    Fixed heat_hardness_min;  // calor_dureza_min
+    Fixed heat_cost;  // calor_dureza_factor
+    Fixed cold_base_cold;  // catarro_base_fria
+    Fixed cold_base_mild;  // catarro_base_templada
+    Fixed cold_base_warm;  // catarro_base_calida
+    Fixed wet_k;  // k_mojado
+    Fixed wet_season_mild;  // mojado_templada
+    Fixed wet_season_warm;  // mojado_calida
+    Fixed contagion_p;  // p_contagio
+    Fixed crowded;  // contagio_apretados
+    Fixed vuln_hunger_low;  // vulnerable_hambre_baja
+    Fixed vuln_hunger_mid;  // vulnerable_hambre_media
+    Fixed vuln_hunger_long;  // vulnerable_hambre_larga
+    Fixed vuln_very_tired;  // vulnerable_muy_cansada
+    Fixed vuln_exhausted;  // vulnerable_agotada
+    Fixed vuln_small_child;  // vulnerable_menor
+    std::int32_t small_child_age = 5;  // edad_menor
+    std::int32_t mature_age = 50;  // edad_madura
+    std::int32_t elder_age = 65;  // edad_vieja
+    Fixed cold_mult;  // frio_catarro
+    Fixed cold_mult_much;  // frio_catarro_mucho
+    std::int32_t very_cold_night = 8;  // umbral_noche_muy_fria
+    std::int32_t cold_days_min = 5;  // catarro_dias_min
+    std::int32_t cold_days_max = 9;  // catarro_dias_max
+    std::int32_t contagious_days = 4;  // dias_contagio
+    std::int32_t immune_days = 30;  // dias_inmunidad
+    Fixed fever_p;  // p_calentura
+    Fixed fever_vulnerable;  // calentura_vulnerable
+    Fixed fever_elder;  // calentura_vieja
+    std::int32_t fever_days_min = 2;  // calentura_dias_min
+    std::int32_t fever_days_max = 4;  // calentura_dias_max
+    Fixed cough_factor;  // factor_tos
+    Fixed complication_p;  // p_complicacion
+    Fixed comp_infant;  // complicacion_bebe
+    Fixed comp_child;  // complicacion_nino
+    Fixed comp_mature;  // complicacion_madura
+    Fixed comp_elder;  // complicacion_vieja
+    Fixed comp_hunger_mid;  // complicacion_hambre_media
+    Fixed comp_hunger_long;  // complicacion_hambre_larga
+    Fixed comp_exhausted;  // complicacion_agotada
+    Fixed comp_cold_wet;  // complicacion_frio_mojada
+    Fixed comp_uncared;  // complicacion_sin_cuidado
+    std::int32_t chest_days_min = 14;  // pecho_dias_min
+    std::int32_t chest_days_max = 21;  // pecho_dias_max
+    std::int32_t convalescent_days = 14;  // convalecencia_dias
+    Fixed convalescent_factor;  // convalecencia_factor
+    Fixed lethal_small;  // letal_menor
+    Fixed lethal_adult;  // letal_adulta
+    Fixed lethal_mature;  // letal_madura
+    Fixed lethal_elder;  // letal_vieja
+    Fixed lethal_uncared;  // letal_sin_cuidado
+    Fixed lethal_cold_wet;  // letal_frio_mojada
+    Fixed healing_max;  // curar_maximo
+    Fixed resp_share_infant;  // parte_respiratoria_0
+    Fixed resp_share_child;  // parte_respiratoria_1
+    Fixed resp_share_adult;  // parte_respiratoria_5
+    Fixed resp_share_mature;  // parte_respiratoria_50
+    Fixed resp_share_elder;  // parte_respiratoria_65
+    std::int32_t mood_streak_from = 3;  // animo_racha_desde
+    std::int32_t mood_streak_max = 4;  // animo_racha_max
+    std::int32_t mood_fed_up = 6;  // animo_harta
+    std::int32_t mood_wet = -1;  // animo_mojada
+    std::int32_t mood_soaked = -3;  // animo_empapada
+    std::int32_t mood_cold_night = -1;  // animo_noche_fria
+    std::int32_t mood_very_cold = -2;  // animo_noche_muy_fria
+    std::int32_t mood_frost = -1;  // animo_helada
+    std::int32_t mood_heat = -1;  // animo_calor
+    std::int32_t mood_sun = 3;  // animo_sol
+    std::int32_t mood_sun_streak = 5;  // animo_sol_racha
+    std::int32_t mood_mild = 1;  // animo_templado
+    std::int32_t mood_fever = -2;  // animo_calentura
+    std::int32_t mood_chest = -4;  // animo_pecho
 };
 
 struct SleepSite {
@@ -133,7 +246,17 @@ public:
     std::vector<Fixed> hardness;           // by agenda activity code
     std::array<SleepSite, needs_code::kSites> sites{};
     std::array<Fixed, 12> month_mean_c{};  // 0 = January
+    std::array<std::uint8_t, 12> health_season{};  // needs_code::kSeasonCold...
+    std::vector<std::uint8_t> rain;        // by activity code: needs_code::kCovered... with rain or storm
+    std::vector<std::uint8_t> drizzle;     // by activity code: with drizzle
+    std::vector<std::uint8_t> storm;       // by activity code: with storm ("temporal"; default, as with rain; P412)
     std::uint64_t fingerprint = 0;         // a save of other data is rejected
+
+    // What `activity` does with the rain `intensity` of a period (weather_code).
+    std::uint8_t rain_behaviour(std::uint8_t activity, std::uint8_t intensity) const noexcept;
+    // Minutes at the open with `intensity` until soaked (x bosque_empapar_factor
+    // in the forest); 0 without rain.
+    std::int32_t soak_minutes(std::uint8_t intensity, bool forest) const noexcept;
 
     // Temperature of a night of `month` (0 = January), without the cold spell.
     Fixed night_c(std::int32_t month) const noexcept;
@@ -164,12 +287,21 @@ public:
         std::uint8_t flags = 0;           // needs_code::kTracked...
         Fixed sleep_quality;              // of last night (words, tests)
         Fixed evening_level;              // at the end of the last day, before the night
-        // Reserved for the extension of the contract after decision 0048 (wet
-        // and illness; rules pending Roi and Iria): always 0 in stage A1, but
-        // saved and hashed so that the block does not change format again.
-        std::int32_t wet_minutes = 0;     // minutes wet on the last day
-        std::uint8_t health = 0;          // needs_code::kHealthy (0) or kIll (1)
-        std::int32_t health_days = 0;     // days in the current health state
+        // Wet (§24.4; in version 1 of the block only wet_min existed, always 0).
+        std::int32_t wet_min = 0;         // episode still open at the end of the night (at most the tolerance)
+        std::int32_t wet_excess_min = 0;  // excess of the episodes closed on the last day (at most exceso_max_h)
+        std::int32_t wet_days = 0;        // days in a row with excess
+        // Health (§27-§28; in version 1, health and health_days existed, always 0).
+        std::uint8_t health = needs_code::kHealthy;
+        std::int32_t health_days = 0;     // days left of the catarro, the mal de pecho or the convalescence
+        std::int32_t fever_days = 0;      // days left of fever (catarro)
+        std::int32_t contagious_days = 0; // days left contagious
+        std::int32_t immune_days = 0;     // days left without catching another catarro
+        std::int32_t chest_length = 0;    // days of the mal de pecho (its daily risk spreads over them)
+        std::uint8_t cause = needs_code::kCauseSeason;  // of the current catarro (words, S10)
+        PersonId source = kNobody;        // who passed it on (contagion)
+        std::uint8_t cared = 0;           // someone of the house cared for them on the last day
+        std::int32_t weather_mood = 0;    // §29: -10..5, nobody reads it yet but the words
         friend bool operator==(const PersonNeeds&, const PersonNeeds&) = default;
     };
 
@@ -183,6 +315,13 @@ public:
     std::string_view name() const noexcept override { return "needs"; }
     void on_day(World& world) override;
     bool has_state() const noexcept override { return !settlements_.empty(); }
+    // The orders of the led person (contract §12, §31, B1; ADR 0050): 602 (the
+    // night: where the house sleeps, at the open where she is, or awake) and
+    // 604 (dry first or endure in a slot). Used the same day; never saved.
+    OrderResult on_order(World& world, const Order& order) override;
+    // Where a person sleeps tonight (needs_code::kFinishedHut...), with the
+    // order 602 of today if any.
+    std::size_t night_site(const World& world, PersonId id) const noexcept;
 
     // Switches the needs on for `settlement` today: everyone living there starts
     // at nivel_inicial. False if already on or unknown.
@@ -208,6 +347,56 @@ public:
     bool slept_away(PersonId id) const noexcept;
     const NeedsData& data() const noexcept { return data_; }
 
+    // ---- stage A2a (ADR 0049; contract §23-§29)
+    // The skills (owned by the same world, may be null): the curar of whoever
+    // cares lowers the daily risk of the mal de pecho (§28.2).
+    void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
+    // Whom the mal de pecho killed at the end of yesterday (ascending ids):
+    // the demography records each death first thing today, before the food
+    // and the others read the day (death_cause::kRespiratory), so every
+    // system sees it as any other death of the morning.
+    std::span<const PersonId> dying() const noexcept { return dying_; }
+    // Today's weather (weather.hpp), the same for every castro of the district;
+    // a dry day without the food. Known before the agenda plans.
+    const DayWeather& weather_today(const World& world) const;
+    // In bed or at home with fever (yesterday's state): the agenda leaves them
+    // resting at home, without fixed tasks (§27.1, §28.1).
+    bool bedridden(PersonId id) const noexcept;
+    // Whether today's plan takes the person out of bed (only the led person
+    // can be, with an order 600 against the advice, §31).
+    bool out_of_bed(PersonId id) const noexcept;
+    // What a person's day under today's weather is, slot by slot (§24-§26): a
+    // pure function of yesterday's state, today's plan and today's weather.
+    struct Exposure {
+        std::array<Fixed, agenda_code::kSlots> worked{};   // share of the slot at its task (drying, back home: not)
+        std::array<Fixed, agenda_code::kSlots> climate{};  // factor of the weather at the open (1 under a roof)
+        std::array<std::int32_t, agenda_code::kSlots> dried{};  // minutes drying or back home in the slot
+        std::int32_t excess_min = 0;   // beyond the tolerance, episodes closed today (at most exceso_max_h)
+        std::int32_t carried_min = 0;  // episode open at the end of the night (at most the tolerance), 0 if dry
+        std::int32_t longest_min = 0;  // longest episode that ended today (or still open)
+        bool soaked = false;           // soaked at some time today
+        bool wet_night = false;        // went to sleep wet (a shelter with storm, the open air)
+        bool heat_work = false;        // worked at the open in the afternoon heat
+        bool hard_work = false;        // some daytime task of hardness >= calor_dureza_min
+    };
+    Exposure exposure(const World& world, PersonId id) const;
+    // Counterfactuals for galsim_needs_criteria (§32: S5, S6, S8). Not saved,
+    // out of the hash: a world under a test option is only for measuring.
+    struct TestOptions {
+        bool no_rain_rule = false;   // nobody changes task with rain nor goes home to dry (S5)
+        bool no_health = false;      // nobody falls ill, and no P403 (S8: "sin salud")
+        std::int32_t site = -1;      // everyone sleeps (and lives) in this place (S6)
+        std::int32_t hunger_days = -1;  // the hunger counter the health reads (S6)
+    };
+    void set_test(const TestOptions& options) noexcept { test_ = options; }
+    const TestOptions& test() const noexcept { return test_; }
+    // Level factor of the rest alone (P379: 1, 0.9, 0.75, 0.5), without the
+    // weather nor the illness that work_factor adds (N9).
+    Fixed rest_factor(const World& world, PersonId id, std::size_t slot) const noexcept;
+    // P403: the share of the background mortality of a person of `age_years`
+    // that the mal de pecho already gives in a castro with health, 0 elsewhere.
+    Fixed respiratory_share(SettlementId settlement, std::int64_t age_years) const noexcept;
+
     std::uint64_t state_hash() const noexcept override;
     void save(Writer& out) const override;
     bool load(Reader& in) override;
@@ -221,14 +410,37 @@ private:
         Fixed reap_cost;  // the norm 104 for whoever reaps (P383)
         Fixed walk_cost;  // the walk from the old castro
     };
-    DayCosts day_costs(std::int32_t month) const noexcept;
+    const DayCosts& day_costs(std::int32_t month) const noexcept;
     // The level after the slots before `until` of today's agenda (the whole
     // day with until == kSlots), plus the extras of the end of the day.
     Fixed run_day(const World& world, PersonId id, Fixed level, std::size_t until, const DayCosts& costs,
-                  const Extras* extras) const noexcept;
+                  const Extras* extras, bool heat) const noexcept;
     std::size_t site_of(PersonId id, SettlementId settlement) const noexcept;
     Fixed factor_for(Fixed level) const noexcept;
     void seed(PersonId id);
+    // The catarro and the mal de pecho of one person at the end of a day
+    // (§27-§28); returns whether the mal de pecho killed them.
+    struct HouseHealth {
+        PersonId id = kNobody;          // the household (agenda), or the person alone
+        std::int32_t contagious = 0;    // contagious people who sleep in the house (yesterday's state)
+        PersonId first = kNobody;       // the lowest of them
+        std::int32_t able_carers = 0;   // of the minding age and not in bed
+    };
+    // Today's orders of a led person (602, 604), or nullptr.
+    struct DayOrders {
+        PersonId id = kNobody;
+        std::uint8_t night = 0;      // 0 where the house sleeps, 1 at the open where she is, 2 awake
+        std::uint8_t dry_mask = 0;   // slots where she dries first (604 p1 = 0)
+        std::uint8_t endure_mask = 0;  // slots where she endures wet (604 p1 = 1)
+    };
+    const DayOrders* orders_of(const World& world, PersonId id) const noexcept;
+    Exposure exposure_with(const World& world, PersonId id, const PersonNeeds& n, const DayWeather& w,
+                           std::int32_t month, std::size_t site, const DayOrders* orders = nullptr,
+                           std::size_t night = needs_code::kSites) const;
+    bool run_health(World& world, PersonId id, PersonNeeds& n, const Exposure& e, const HouseHealth& house,
+                    std::int64_t age_years, std::uint8_t season);
+    Fixed vulnerability(const World& world, PersonId id, const PersonNeeds& n, std::int64_t age_years) const noexcept;
+    std::int32_t mood(const PersonNeeds& n, const Exposure& e, const DayWeather& w, std::int32_t month) const noexcept;
 
     NeedsData data_;
     const AgendaSystem* agenda_ = nullptr;
@@ -238,6 +450,17 @@ private:
     std::vector<PersonNeeds> people_;        // index = PersonId - 1
     std::uint8_t reap_activity_ = agenda_code::kNone;  // "segar_trillar"
     std::vector<Fixed> extras_;  // scratch of on_day: the norm 104 cost by settlement
+    const SkillsSystem* skills_ = nullptr;
+    std::uint8_t forest_place_ = agenda_code::kNone;  // "bosque"
+    std::array<DayCosts, 12> costs_{};  // by month, from the agenda's slot minutes
+    std::array<Fixed, needs_code::kSites> walk_{};  // the cost of the walk from each place to sleep
+    TestOptions test_;
+    mutable DailyWeather weather_;  // derived cache, never saved
+    std::vector<HouseHealth> houses_;  // scratch of on_day
+    std::vector<PersonId> locals_;     // scratch of on_day: the living of castros with needs
+    std::vector<PersonId> dying_;      // derived from the kDying flags (rebuilt after a load)
+    std::int64_t orders_day_ = -1;     // the day of day_orders_ (never saved: a world is saved between days)
+    std::vector<DayOrders> day_orders_;
 };
 
 }  // namespace galsim

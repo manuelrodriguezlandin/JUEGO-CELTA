@@ -208,6 +208,27 @@ struct ClimateParams {
     std::int32_t year_start_day = 273;  // 1 October
     Fixed scarce_threshold;
     Fixed bad_threshold;
+    // The weather of each day (contract §23, P394; weather.hpp). Not used by
+    // the food: the harvests come only from the weather of the year.
+    Fixed rain_persistence;    // persistencia_lluvia: p11 = max(this, p)
+    Fixed rain_wet_year;       // lluvia_anio_lluvioso: p x this in a wet year
+    Fixed rain_wet_event;      // lluvia_suceso_humedo: p x this in the months of a wet event
+    Fixed rain_dry_summer;     // lluvia_verano_seco: p x this in the months of the dry summer
+    Fixed rain_max;            // lluvia_maxima: p never above this
+    Fixed drizzle_cold;        // orballo_frio: share of drizzle days, October-March
+    Fixed storm_cold;          // temporal_frio
+    Fixed drizzle_warm;        // orballo_calido: April-September
+    Fixed storm_warm;          // temporal_calido
+    Fixed period_drizzle;      // tramo_orballo: chance that a period of a drizzle day rains
+    Fixed period_rain;         // tramo_lluvia
+    Fixed period_storm;        // tramo_temporal
+};
+
+// Days of rain, frost and heat of each month ("dia_mes" records of clima.json).
+struct DayClimate {
+    Fixed rain_days;
+    Fixed frost_days;
+    Fixed heat_days;
 };
 
 struct WeatherEventDef {
@@ -215,6 +236,10 @@ struct WeatherEventDef {
     char letter = '?';
     std::int32_t day = 0;  // day of the year it shows (and is logged)
     bool wet = false;
+    // Months (bit m, 0 = January) where it changes the rain of each day
+    // ("meses_lluvia", optional; weather.hpp): a wet event multiplies it, a
+    // dry one (F) too, by its own factor.
+    std::uint16_t rain_months = 0;
 };
 
 class FoodData {
@@ -226,6 +251,7 @@ public:
     ClimateParams climate;
     std::array<WeatherEventDef, food_code::kEvents> events{};
     std::array<std::array<Fixed, food_code::kEvents>, food_code::kCrops> response{};
+    std::array<DayClimate, 12> day_climate{};  // 0 = January
     EconomyParams economy;
 
     // Consumption units of a person of `age` (without pregnancy or nursing).
@@ -443,6 +469,15 @@ private:
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
     std::vector<ForcedNorm> forced_;       // in order of arrival
+    // Order 601 of the led person (contract §12, B1): what she eats of a meal
+    // today. Taken in on_order and used the same day; never saved.
+    struct PersonMeal {
+        PersonId id = kNobody;
+        std::uint8_t meal = 0;  // 0 lunch, 1 dinner
+        std::uint8_t pct = 100;
+    };
+    std::int64_t meals_day_ = -1;
+    std::vector<PersonMeal> meals_;
     YearWeather weather_;
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;

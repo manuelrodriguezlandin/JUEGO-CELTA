@@ -150,6 +150,18 @@ constexpr Slot<CP> kClimateParameters[] = {
     dslot<CP>("fecha_inicio_anio", &CP::year_start_day),
     fslot<CP>("umbral_escasez", "proporcion", &CP::scarce_threshold, Fixed::lit(0), Fixed::lit(1)),
     fslot<CP>("umbral_anio_malo", "proporcion", &CP::bad_threshold, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("persistencia_lluvia", "probabilidad", &CP::rain_persistence, Fixed::lit(0), Fixed::lit(0.95)),
+    fslot<CP>("lluvia_anio_lluvioso", "factor", &CP::rain_wet_year, Fixed::lit(0), Fixed::lit(3)),
+    fslot<CP>("lluvia_suceso_humedo", "factor", &CP::rain_wet_event, Fixed::lit(0), Fixed::lit(3)),
+    fslot<CP>("lluvia_verano_seco", "factor", &CP::rain_dry_summer, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("lluvia_maxima", "probabilidad", &CP::rain_max, Fixed::lit(0), Fixed::lit(0.95)),
+    fslot<CP>("orballo_frio", "proporcion", &CP::drizzle_cold, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("temporal_frio", "proporcion", &CP::storm_cold, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("orballo_calido", "proporcion", &CP::drizzle_warm, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("temporal_calido", "proporcion", &CP::storm_warm, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("tramo_orballo", "probabilidad", &CP::period_drizzle, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("tramo_lluvia", "probabilidad", &CP::period_rain, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("tramo_temporal", "probabilidad", &CP::period_storm, Fixed::lit(0), Fixed::lit(1)),
 };
 
 template <typename Params, std::size_t N>
@@ -298,6 +310,7 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
     bool seen[std::size(kClimateParameters)] = {};
     bool event_seen[kEvents] = {};
     bool crop_seen[kCrops] = {};
+    bool month_seen[12] = {};
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& record = records->items()[i];
         const std::string id = text_of(record.find("id"));
@@ -327,6 +340,27 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
             const std::optional<bool> w = wet != nullptr ? wet->as_bool() : std::nullopt;
             if (!w) return where + ": \"humedo\" must be true or false";
             def.wet = *w;
+            if (const json::Value* months = record.find("meses_lluvia"); months != nullptr) {
+                if (!months->is_array() || months->size() == 0) return where + ": \"meses_lluvia\" must be a list of months";
+                for (const json::Value& m : months->items()) {
+                    const std::optional<std::int64_t> month = m.as_int();
+                    if (!month || *month < 1 || *month > 12) return where + ": \"meses_lluvia\" must hold months 1-12";
+                    def.rain_months = static_cast<std::uint16_t>(def.rain_months | (1U << (*month - 1)));
+                }
+            }
+        } else if (type == "dia_mes") {
+            const std::optional<std::int64_t> month = record.find("mes") != nullptr ? record.find("mes")->as_int() : std::nullopt;
+            if (!month || *month < 1 || *month > 12) return where + ": \"mes\" must be 1-12";
+            const auto m = static_cast<std::size_t>(*month - 1);
+            if (month_seen[m]) return where + ": repeated month";
+            month_seen[m] = true;
+            DayClimate& d = data.day_climate[m];
+            const Fixed days = Fixed::from_int(31);
+            if (!fixed_in(record.find("dias_lluvia"), Fixed::zero(), days, d.rain_days) ||
+                !fixed_in(record.find("dias_helada"), Fixed::zero(), days, d.frost_days) ||
+                !fixed_in(record.find("dias_calor"), Fixed::zero(), days, d.heat_days)) {
+                return where + ": \"dias_lluvia\", \"dias_helada\" and \"dias_calor\" must be in 0..31";
+            }
         } else if (type == "respuesta") {
             const std::string crop = text_of(record.find("cultivo"));
             std::size_t code = kCrops;
@@ -356,6 +390,13 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
     }
     for (std::size_t c = 0; c < kCrops; ++c) {
         if (!crop_seen[c]) return "clima: missing response of \"" + std::string(kCropIds[c]) + "\"";
+    }
+    for (std::size_t m = 0; m < 12; ++m) {
+        if (!month_seen[m]) return "clima: missing \"dia_mes\" of month " + std::to_string(m + 1);
+    }
+    if (data.climate.drizzle_cold + data.climate.storm_cold > Fixed::one() ||
+        data.climate.drizzle_warm + data.climate.storm_warm > Fixed::one()) {
+        return "clima: orballo + temporal must not pass 1";
     }
     if (data.climate.bad_threshold > data.climate.scarce_threshold) return "clima: umbral_anio_malo > umbral_escasez";
     return {};
@@ -563,6 +604,26 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
 }
 
 OrderResult FoodSystem::on_order(World& world, const Order& order) {
+    if (order.kind == order_kind::kPersonMeal) {
+        const std::span<const Person> all = world.people().all();
+        if (order.target == kNobody || order.target > all.size() || all[order.target - 1].is_dead() ||
+            !enabled_for(all[order.target - 1].home)) {
+            return OrderResult::rejected(order_reason::kInvalidTarget);
+        }
+        const std::int64_t meal = order.params[0];
+        const std::int64_t pct = order.params[1];
+        if ((meal != 0 && meal != 1) || (pct != 0 && pct != 50 && pct != 100) || order.params[2] != 0 ||
+            order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (meals_day_ != world.days_elapsed()) {
+            meals_.clear();
+            meals_day_ = world.days_elapsed();
+        }
+        std::erase_if(meals_, [&](const PersonMeal& m) { return m.id == order.target && m.meal == meal; });
+        meals_.push_back(PersonMeal{order.target, static_cast<std::uint8_t>(meal), static_cast<std::uint8_t>(pct)});
+        return OrderResult::applied();
+    }
     if (order.kind != kTestFoodNorm) return OrderResult::not_mine();
     const auto kind = static_cast<std::uint32_t>(order.params[0]);
     if (!executes(kind) || !enabled_for(order.target)) return OrderResult::rejected(order_reason::kInvalidParams);
@@ -1122,12 +1183,22 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             Fixed e = Fixed::one();
             if (needs_ != nullptr) {
                 const Fixed dawn = needs_->data().params.breakfast_share;
-                if (needs_->slept_away(id)) e = e - dawn;
+                Fixed lunch = needs_->slept_away(id) ? Fixed::zero() : dawn;
+                Fixed dinner = Fixed::one() - dawn;
                 const SlotPlan* evening = agenda_->plan(id, agenda_code::kEvening);
                 if (evening != nullptr && evening->place < agenda_->data().places.size() &&
                     !agenda_->data().places[evening->place].near_home) {
-                    e = e - (Fixed::one() - dawn);
+                    dinner = Fixed::zero();
                 }
+                // What the led person chose to eat of each meal (601).
+                if (meals_day_ == today) {
+                    for (const PersonMeal& m : meals_) {
+                        if (m.id != id) continue;
+                        Fixed& part = m.meal == 0 ? lunch : dinner;
+                        part = part * Fixed::ratio(m.pct, 100);
+                    }
+                }
+                e = lunch + dinner;
                 e = std::clamp(e, Fixed::zero(), Fixed::one());
             }
             eats.push_back(e);
@@ -1509,6 +1580,9 @@ void FoodSystem::save(Writer& out) const {
 }
 
 bool FoodSystem::load(Reader& in) {
+    // The meals of a led person belong to one day of this world (601).
+    meals_.clear();
+    meals_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;

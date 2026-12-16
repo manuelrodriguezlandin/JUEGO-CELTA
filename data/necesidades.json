@@ -1,7 +1,7 @@
 {
   "esquema": "necesidades",
-  "version": 1,
-  "descripcion": "Necesidades por persona, etapa 1 (ADR 0047; contrato docs/diseno/necesidades-y-persona-contrato.md §3–§7, P370–P383; decisión 0046 del director): parámetros del descanso y del frío de la noche, dureza de cada actividad de actividades.json (por id), dónde se duerme (un registro por vivienda de la construcción y al raso) y la temperatura media de cada mes. Casi todo es equilibrio o reconstrucción (Iria, trabajo-tiempos-y-rendimientos.md §10).",
+  "version": 2,
+  "descripcion": "Necesidades por persona (ADR 0047 y 0049; contrato docs/diseno/necesidades-y-persona-contrato.md §3–§7, P370–P383; decisión 0046 del director): parámetros del descanso y del frío de la noche, dureza de cada actividad de actividades.json (por id), dónde se duerme (un registro por vivienda de la construcción y al raso) y la temperatura media de cada mes. Casi todo es equilibrio o reconstrucción (Iria, trabajo-tiempos-y-rendimientos.md §10). Etapa A2a (§22–§35): mojarse y secarse, el clima en el rendimiento, catarro y mal de pecho, cuidar y el gancho de ánimo; cada «dureza» lleva lo que hace la tarea con lluvia o temporal («lluvia») y con orballo («orballo»): a_cubierto, aplaza, vuelve o sigue (§25.1), y cada mes su estación para la salud («salud»: fria, templada o calida, §27.2).",
   "registros": [
     {
       "id": "nivel_inicial",
@@ -292,9 +292,812 @@
       "nota": "Gancho de accidentes (P381): con hambre_media_dias de hambre o más, se multiplica."
     },
     {
+      "id": "empapar_orballo_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 150,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Minutos al raso con orballo hasta estar empapada: el aguante del sayo de lana (§24.1, P395; Estrabón III 3, 7 solo dice que visten sayos y duermen en ellos: que abrigue de la lluvia es [RECONSTRUCCIÓN])."
+    },
+    {
+      "id": "empapar_lluvia_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo con lluvia (§24.1)."
+    },
+    {
+      "id": "empapar_temporal_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo con temporal (§24.1)."
+    },
+    {
+      "id": "bosque_empapar_factor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "En el bosque se tarda esto veces más en empaparse (§24)."
+    },
+    {
+      "id": "abrigo_empapar_factor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El abrigo gotea solo con temporal: se empapa tras esto veces el tiempo del temporal (§24)."
+    },
+    {
+      "id": "secar_hogar_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Minutos junto al hogar para secarse (§24.2)."
+    },
+    {
+      "id": "secar_abrigo_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 90,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "En el abrigo, con fuego delante y sin temporal (§24.2)."
+    },
+    {
+      "id": "secar_raso_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 240,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Al raso sin lluvia (§24.2)."
+    },
+    {
+      "id": "mojado_frio_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Una noche mojada suma esto al frío (§24.3)."
+    },
+    {
+      "id": "aguante_mojado_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 180,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Aguante: pasadas 3 horas mojada sube el riesgo de catarro (§24.4, P396; umbral del director, no equilibrio)."
+    },
+    {
+      "id": "exceso_max_h",
+      "tipo": "parametro",
+      "unidad": "horas",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El exceso del día cuenta hasta esto (§24.4)."
+    },
+    {
+      "id": "vuelta_min",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Las tareas que «vuelven» siguen esto empapada y vuelven a casa a secarse (§25.1)."
+    },
+    {
+      "id": "factor_orballo",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.95,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Rendimiento al raso con orballo (§26, P398)."
+    },
+    {
+      "id": "factor_lluvia",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Con lluvia (§26)."
+    },
+    {
+      "id": "factor_temporal",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Con temporal, solo lo que «sigue» (§26)."
+    },
+    {
+      "id": "factor_helada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Helada, en la mañana al raso: manos frías, suelo duro (§26)."
+    },
+    {
+      "id": "factor_calor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Calor, en la tarde al raso, tarea de dureza alta (§26)."
+    },
+    {
+      "id": "calor_dureza_min",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Dureza desde la que pesa el calor (§26)."
+    },
+    {
+      "id": "calor_dureza_factor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Con calor, la dureza de la tarde × esto para el cansancio (§26)."
+    },
+    {
+      "id": "catarro_base_fria",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.0035,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Probabilidad diaria de catarro por la estación, en los meses «fria» (§27.2, P399; más catarros en la estación fría es [CONSENSO] de la medicina actual; la cifra es equilibrio)."
+    },
+    {
+      "id": "catarro_base_templada",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.0015,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo en los meses «templada» (§27.2)."
+    },
+    {
+      "id": "catarro_base_calida",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.0007,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo en los meses «calida» (§27.2)."
+    },
+    {
+      "id": "k_mojado",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Riesgo de catarro por cada hora de exceso de ayer (§27.2): lo que pide el director pasadas 3 horas."
+    },
+    {
+      "id": "mojado_templada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El riesgo por mojarse × esto en los meses «templada» (§27.2)."
+    },
+    {
+      "id": "mojado_calida",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto en los meses «calida» (§27.2)."
+    },
+    {
+      "id": "p_contagio",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por cada enfermo contagioso que duerme en la misma casa (§27.3, P400; que los catarros se contagian es [CONSENSO])."
+    },
+    {
+      "id": "contagio_apretados",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto si duermen en abrigo o con parientes (§27.2)."
+    },
+    {
+      "id": "vulnerable_hambre_baja",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Vulnerabilidad con hambre (contador P106) desde hambre_baja_dias (§27.2)."
+    },
+    {
+      "id": "vulnerable_hambre_media",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde hambre_media_dias (§27.2)."
+    },
+    {
+      "id": "vulnerable_hambre_larga",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde hambre_larga_dias (§27.2)."
+    },
+    {
+      "id": "vulnerable_muy_cansada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Descanso de la mañana por debajo de umbral_muy (§27.2)."
+    },
+    {
+      "id": "vulnerable_agotada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Por debajo de umbral_agotada (§27.2)."
+    },
+    {
+      "id": "vulnerable_menor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Menores de edad_menor (§27.2)."
+    },
+    {
+      "id": "edad_menor",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Edad hasta la que se es «menor» para la salud (§27.2, §28)."
+    },
+    {
+      "id": "edad_madura",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde aquí, el tramo de 50 a 64 de la complicación y la letalidad (§28)."
+    },
+    {
+      "id": "edad_vieja",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 65,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde aquí, el tramo de 65 o más (§27.1, §28)."
+    },
+    {
+      "id": "frio_catarro",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Riesgo de la estación × esto tras una noche con frío ≥ umbral_noche_fria (§27.2; que el frío cause el catarro está [DEBATIDO]: efecto moderado a propósito)."
+    },
+    {
+      "id": "frio_catarro_mucho",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto con frío ≥ umbral_noche_muy_fria (§27.2)."
+    },
+    {
+      "id": "umbral_noche_muy_fria",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Grados de frío de una noche muy fría (§27.2, §29)."
+    },
+    {
+      "id": "catarro_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Duración del catarro, de esto (§27.1)…"
+    },
+    {
+      "id": "catarro_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "… a esto días (§27.1)."
+    },
+    {
+      "id": "dias_contagio",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Contagia los primeros días (§27.1)."
+    },
+    {
+      "id": "dias_inmunidad",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Días sin volver a cogerlo tras curarse (§27.1; simplificación: hay muchos virus distintos)."
+    },
+    {
+      "id": "p_calentura",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Parte de los catarros con calentura (§27.1)."
+    },
+    {
+      "id": "calentura_vulnerable",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto si es vulnerable (§27.1)."
+    },
+    {
+      "id": "calentura_vieja",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto con edad_vieja o más (§27.1)."
+    },
+    {
+      "id": "calentura_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "La calentura dura de esto (§27.1)…"
+    },
+    {
+      "id": "calentura_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "… a esto días, los primeros del catarro (§27.1)."
+    },
+    {
+      "id": "factor_tos",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Rendimiento con tos, sin calentura (§27.1)."
+    },
+    {
+      "id": "p_complicacion",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.015,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Probabilidad de que una calentura se complique en mal de pecho al empezar (§28.1, P401)."
+    },
+    {
+      "id": "complicacion_bebe",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto en el primer año (§28.1)."
+    },
+    {
+      "id": "complicacion_nino",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto de 1 año a edad_menor (§28.1)."
+    },
+    {
+      "id": "complicacion_madura",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto de edad_madura a edad_vieja (§28.1; P411, antes 2,5)."
+    },
+    {
+      "id": "complicacion_vieja",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto desde edad_vieja (§28.1; P411, antes 4)."
+    },
+    {
+      "id": "complicacion_hambre_media",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto con hambre desde hambre_media_dias (§28.1)."
+    },
+    {
+      "id": "complicacion_hambre_larga",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto desde hambre_larga_dias (§28.1)."
+    },
+    {
+      "id": "complicacion_agotada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto si está agotada (§28.1)."
+    },
+    {
+      "id": "complicacion_frio_mojada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto con frío ≥ umbral_noche_fria o mojada más del aguante (§28.1)."
+    },
+    {
+      "id": "complicacion_sin_cuidado",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto sin nadie de la casa que cuide (§28.1, §28.3)."
+    },
+    {
+      "id": "pecho_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "El mal de pecho dura en cama de esto (§28.1)…"
+    },
+    {
+      "id": "pecho_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 21,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "… a esto días (§28.1)."
+    },
+    {
+      "id": "convalecencia_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Días de convalecencia (§28.1)."
+    },
+    {
+      "id": "convalecencia_factor",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Rendimiento en la convalecencia (§28.1)."
+    },
+    {
+      "id": "letal_menor",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Letalidad total del mal de pecho por debajo de edad_menor (§28.2; forma en U [CONSENSO], cifras del estudio [SIN VERIFICAR], tareas-pc.md §4.13)."
+    },
+    {
+      "id": "letal_adulta",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De edad_menor a edad_madura (§28.2)."
+    },
+    {
+      "id": "letal_madura",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De edad_madura a edad_vieja (§28.2)."
+    },
+    {
+      "id": "letal_vieja",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde edad_vieja (§28.2; P411, antes 0,45)."
+    },
+    {
+      "id": "letal_sin_cuidado",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Riesgo del día × esto si nadie cuida (§28.2)."
+    },
+    {
+      "id": "letal_frio_mojada",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto la noche con frío ≥ umbral_noche_fria o mojada (§28.2)."
+    },
+    {
+      "id": "curar_maximo",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo que quita del riesgo del día quien cuida con curar al máximo (§28.2; Iria, salud-medicina-y-curacion.md)."
+    },
+    {
+      "id": "parte_respiratoria_0",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "P403: en un castro con salud, la mortalidad de fondo del primer año × (1 − esto), lo que el mal de pecho da en ese tramo en condiciones normales (§28.2)."
+    },
+    {
+      "id": "parte_respiratoria_1",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.08,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo de 1 año a edad_menor (§28.2)."
+    },
+    {
+      "id": "parte_respiratoria_5",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.11,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De edad_menor a edad_madura (§28.2)."
+    },
+    {
+      "id": "parte_respiratoria_50",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.21,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De edad_madura a edad_vieja (§28.2)."
+    },
+    {
+      "id": "parte_respiratoria_65",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.24,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Desde edad_vieja (§28.2; cota alta estimada: Antía la mide con S8)."
+    },
+    {
+      "id": "animo_racha_desde",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Ánimo (§29, P404): −1 por cada día de racha de lluvia por encima de esto…"
+    },
+    {
+      "id": "animo_racha_max",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "… hasta esto (§29)."
+    },
+    {
+      "id": "animo_harta",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Racha desde la que se dice «harta de lluvia» (§29)."
+    },
+    {
+      "id": "animo_mojada",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Mojada hoy sin pasar el aguante (§29)."
+    },
+    {
+      "id": "animo_empapada",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Mojada más del aguante (§29)."
+    },
+    {
+      "id": "animo_noche_fria",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Noche fría (§29)."
+    },
+    {
+      "id": "animo_noche_muy_fria",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Noche muy fría (§29)."
+    },
+    {
+      "id": "animo_helada",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Helada al amanecer (§29)."
+    },
+    {
+      "id": "animo_calor",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Calor trabajando al raso por la tarde (§29)."
+    },
+    {
+      "id": "animo_sol",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Primer día sin lluvia tras una racha (§29)."
+    },
+    {
+      "id": "animo_sol_racha",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Racha mínima para el «por fin sale el sol» (§29)."
+    },
+    {
+      "id": "animo_templado",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Día seco y templado de primavera o verano sin trabajo duro (§29)."
+    },
+    {
+      "id": "animo_calentura",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Con calentura (§29)."
+    },
+    {
+      "id": "animo_pecho",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Con mal de pecho (§29)."
+    },
+    {
       "id": "descansar",
       "tipo": "dureza",
       "valor": 0,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio."
@@ -303,6 +1106,8 @@
       "id": "labrar",
       "tipo": "dureza",
       "valor": 1.0,
+      "lluvia": "aplaza",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Laya o arado, de fuerza"
@@ -311,6 +1116,8 @@
       "id": "sembrar_escardar",
       "tipo": "dureza",
       "valor": 0.7,
+      "lluvia": "aplaza",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Agachada, pero menos fuerza"
@@ -319,6 +1126,8 @@
       "id": "segar_trillar",
       "tipo": "dureza",
       "valor": 1.0,
+      "lluvia": "sigue",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. La jornada más dura del año"
@@ -327,6 +1136,8 @@
       "id": "pastorear",
       "tipo": "dureza",
       "valor": 0.4,
+      "lluvia": "sigue",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y vigilar; en el monte de Cuntis, en el límite bajo (Iria §10.3)"
@@ -335,6 +1146,8 @@
       "id": "moler",
       "tipo": "dureza",
       "valor": 0.8,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Molino de vaivén, de rodillas y empujando con todo el cuerpo (Iria §10.3)"
@@ -343,6 +1156,8 @@
       "id": "hilar_tejer",
       "tipo": "dureza",
       "valor": 0.2,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Hilar sentada o andando; tejer de pie ante el telar de pesas"
@@ -351,6 +1166,8 @@
       "id": "acarrear",
       "tipo": "dureza",
       "valor": 0.9,
+      "lluvia": "vuelve",
+      "orballo": "vuelve",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Carga a la espalda (hasta la carga por peso, O4)"
@@ -359,6 +1176,8 @@
       "id": "recolectar",
       "tipo": "dureza",
       "valor": 0.5,
+      "lluvia": "aplaza",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y agacharse"
@@ -367,6 +1186,8 @@
       "id": "cazar_pescar",
       "tipo": "dureza",
       "valor": 0.6,
+      "lluvia": "aplaza",
+      "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar mucho, a ratos"
@@ -375,6 +1196,9 @@
       "id": "construir",
       "tipo": "dureza",
       "valor": 1.0,
+      "lluvia": "vuelve",
+      "orballo": "vuelve",
+      "temporal": "aplaza",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Cortar, cavar y levantar"
@@ -383,6 +1207,8 @@
       "id": "cuidar",
       "tipo": "dureza",
       "valor": 0.3,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. En casa"
@@ -391,6 +1217,8 @@
       "id": "reunirse",
       "tipo": "dureza",
       "valor": 0.1,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. De pie o sentada"
@@ -472,6 +1300,7 @@
       "tipo": "temperatura",
       "mes": 1,
       "media_c": 7.7,
+      "salud": "fria",
       "certeza": "consenso",
       "fuentes": [
         "aemet_normales"
@@ -484,6 +1313,7 @@
       "tipo": "temperatura",
       "mes": 2,
       "media_c": 8.5,
+      "salud": "fria",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -496,6 +1326,7 @@
       "tipo": "temperatura",
       "mes": 3,
       "media_c": 10.3,
+      "salud": "fria",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -508,6 +1339,7 @@
       "tipo": "temperatura",
       "mes": 4,
       "media_c": 11.3,
+      "salud": "templada",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -520,6 +1352,7 @@
       "tipo": "temperatura",
       "mes": 5,
       "media_c": 13.6,
+      "salud": "templada",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -532,6 +1365,7 @@
       "tipo": "temperatura",
       "mes": 6,
       "media_c": 16.6,
+      "salud": "calida",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -544,6 +1378,7 @@
       "tipo": "temperatura",
       "mes": 7,
       "media_c": 18.6,
+      "salud": "calida",
       "certeza": "consenso",
       "fuentes": [
         "aemet_normales"
@@ -556,6 +1391,7 @@
       "tipo": "temperatura",
       "mes": 8,
       "media_c": 18.6,
+      "salud": "calida",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -568,6 +1404,7 @@
       "tipo": "temperatura",
       "mes": 9,
       "media_c": 16.8,
+      "salud": "templada",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -580,6 +1417,7 @@
       "tipo": "temperatura",
       "mes": 10,
       "media_c": 13.9,
+      "salud": "fria",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -592,6 +1430,7 @@
       "tipo": "temperatura",
       "mes": 11,
       "media_c": 10.4,
+      "salud": "fria",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"
@@ -604,6 +1443,7 @@
       "tipo": "temperatura",
       "mes": 12,
       "media_c": 8.5,
+      "salud": "fria",
       "certeza": "reconstruccion",
       "fuentes": [
         "aemet_normales"

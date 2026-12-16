@@ -154,7 +154,14 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food, the skills, the construction or
-// the needs change. Last update: ADR 0047, the needs of stage A1 (rest and the
+// the needs change. Last update: P411-P412 (ADR 0049): less mal de pecho from
+// 50 years on and "construir" goes back home with rain (postponed only with a
+// storm). Before: 0x02ECFAAEDFBF57A6, ADR 0049, the needs of stage A2a (the weather
+// of each slot, getting wet and drying, catarros with contagion in the house,
+// the chest illness taken out of the background mortality, P403): rain moves
+// slots of the agenda, the sick stay in bed and the demography draws again
+// the deaths it lets off. The weather of the food year is unchanged
+// (test_needs.cpp). Before: 0xA92DBCF74804E1A1, ADR 0047, the needs of stage A1 (rest and the
 // cold of the night of everyone in Castrolandín, data/necesidades.json): a new
 // system with state, and the rest at the start of each slot lowers the hours
 // and quality of the huts, which moves the agenda of a few days after. Before:
@@ -177,7 +184,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xA92DBCF74804E1A1ULL;
+    constexpr std::uint64_t kExpected = 0x55A69332AFCCB040ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

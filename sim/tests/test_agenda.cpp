@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <fstream>
 #include <map>
+#include <set>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -221,6 +222,11 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
     std::array<std::map<std::uint8_t, int>, 12> by_month;
     int feast_days = 0;
     for (int d = 0; d < kDaysPerYear; ++d) {
+        // The ill in bed stay home whatever the day (ADR 0049): as the agenda sees them.
+        std::set<PersonId> in_bed;
+        for (const PersonId id : world.people().living()) {
+            if (setup.needs != nullptr && setup.needs->bedridden(id)) in_bed.insert(id);
+        }
         world.step_days(1);
         const Date date = world.date();
         const std::int32_t month = month_of(date.day_of_year);
@@ -239,6 +245,10 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
             if (age < data.params.work_age) continue;
             const SlotPlan* morning = agenda.plan(id, kMorning);
             REQUIRE(morning != nullptr);
+            if (in_bed.count(id) != 0) {
+                CHECK(morning->activity == kRest);
+                continue;
+            }
             if (feast) {
                 // Everyone gathers, but the herding turn goes on (P78); nobody
                 // does a secondary activity.

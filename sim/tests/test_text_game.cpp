@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -371,14 +372,14 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{2};  // envelope format 2
+    bad[4] = std::byte{3};  // envelope format 3 (2 is today's)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;
     bad[bytes.size() / 2] ^= std::byte{0x10};
     CHECK(refused(bad, "suma de control"));
     bad = bytes;
-    bad[60 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion)
+    bad[60 + 9 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion; after the 9 bytes of the person mode)
     CHECK(refused(resealed(bad), "otra versión"));
     bad = bytes;
     bad[8 + 8 + 4 + 4] = std::byte{0};  // group of 0 people
@@ -501,4 +502,40 @@ TEST_CASE("The construction in the text game: obras, obra N, the build orders an
     REQUIRE(game->execute("semana 3", later));
     CHECK((later.str().find("duerme en un abrigo") != std::string::npos ||
            later.str().find("ya duerme bajo su techo") != std::string::npos));
+}
+
+TEST_CASE("Every catarro and mal de pecho of the castro is told with its cause (S10, ADR 0049)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(7), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream out;
+    game->intro(out);
+    // A week at a time, so no report is cut at its 40 lines.
+    while (game->day() < kDaysPerYear) {
+        if (!game->execute("dia 7", out)) break;
+    }
+    const std::string told = out.str();
+    CHECK(told.find("Tiempo de hoy: ") != std::string::npos);
+    const World& world = game->world();
+    SettlementId castro = kNoSettlement;
+    for (const Settlement& s : world.settlements().all()) {
+        if (s.name == "Castrolandín") castro = s.id;
+    }
+    REQUIRE(castro != kNoSettlement);
+    int colds = 0;
+    for (const Event& e : world.events().events()) {
+        if (e.kind != event_kind::kCatarro && e.kind != event_kind::kChestIllness) continue;
+        if (world.people().all()[e.subject - 1].home != castro) continue;
+        ++colds;
+        // A line of that day that names the illness.
+        const std::string when = "- " + format_date_es(date_from_days(world.config().start_year, e.day)) + ": ";
+        bool found = false;
+        for (std::size_t at = told.find(when); at != std::string::npos && !found; at = told.find(when, at + 1)) {
+            const std::string line = told.substr(at, told.find('\n', at) - at);
+            found = line.find(e.kind == event_kind::kCatarro ? "catarro" : "mal de pecho") != std::string::npos;
+        }
+        INFO(when << " kind " << e.kind << " day " << e.day << " now " << game->day());
+        CHECK(found);
+    }
+    CHECK(colds > 5);
 }

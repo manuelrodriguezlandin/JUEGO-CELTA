@@ -145,6 +145,114 @@
       "nota": "Año malo por debajo de esto (P8, P105)."
     },
     {
+      "id": "persistencia_lluvia",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.65,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Tiempo de cada día (contrato §23.2, P394): probabilidad mínima de que llueva el día siguiente a uno de lluvia, p11 = máx(esto, p). Sin base leída (Iria, 16-12)."
+    },
+    {
+      "id": "lluvia_anio_lluvioso",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "p del día × esto en un año lluvioso (§23.2)."
+    },
+    {
+      "id": "lluvia_suceso_humedo",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "p del día × esto en los meses de un suceso húmedo (meses_lluvia de A, D, E y G; §23.2)."
+    },
+    {
+      "id": "lluvia_verano_seco",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "p del día × esto en los meses del verano seco (meses_lluvia de F; §23.2)."
+    },
+    {
+      "id": "lluvia_maxima",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "La probabilidad de lluvia de un día nunca pasa de esto (§23.2)."
+    },
+    {
+      "id": "orballo_frio",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De octubre a marzo, parte de los días de lluvia que son de orballo (lluvia = el resto menos el temporal; §23.2)."
+    },
+    {
+      "id": "temporal_frio",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De octubre a marzo, parte de los días de lluvia que son de temporal (§23.2)."
+    },
+    {
+      "id": "orballo_calido",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De abril a septiembre, parte de orballo (§23.2)."
+    },
+    {
+      "id": "temporal_calido",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "De abril a septiembre, parte de temporal (§23.2)."
+    },
+    {
+      "id": "tramo_orballo",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "En un día de orballo, probabilidad de que llueva en cada tramo (mañana, tarde, velada, noche); si no sale ninguno, uno al azar (§23.2)."
+    },
+    {
+      "id": "tramo_lluvia",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo en un día de lluvia (§23.2)."
+    },
+    {
+      "id": "tramo_temporal",
+      "tipo": "parametro",
+      "unidad": "probabilidad",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Lo mismo en un día de temporal (§23.2)."
+    },
+    {
       "id": "otono_lluvioso",
       "tipo": "suceso",
       "codigo": 0,
@@ -156,7 +264,11 @@
         "fernandez_cortizo_2016"
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
-      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro.",
+      "meses_lluvia": [
+        10,
+        11
+      ]
     },
     {
       "id": "ola_de_frio",
@@ -198,7 +310,11 @@
         "fernandez_cortizo_2016"
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
-      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro.",
+      "meses_lluvia": [
+        5,
+        6
+      ]
     },
     {
       "id": "siega_lluviosa",
@@ -212,7 +328,11 @@
         "fernandez_cortizo_2016"
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
-      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro.",
+      "meses_lluvia": [
+        7,
+        8
+      ]
     },
     {
       "id": "verano_seco",
@@ -226,7 +346,12 @@
         "fernandez_cortizo_2016"
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
-      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro.",
+      "meses_lluvia": [
+        6,
+        7,
+        8
+      ]
     },
     {
       "id": "fin_verano_lluvioso",
@@ -240,7 +365,10 @@
         "fernandez_cortizo_2016"
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
-      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro.",
+      "meses_lluvia": [
+        9
+      ]
     },
     {
       "id": "tormenta",
@@ -362,6 +490,174 @@
       ],
       "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
       "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    },
+    {
+      "id": "dia_enero",
+      "tipo": "dia_mes",
+      "mes": 1,
+      "dias_lluvia": 15.5,
+      "dias_helada": 4.1,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Iria: certeza de reconstrucción porque los 15,5 días de lluvia de enero son reparto propio (Lugo y A Coruña dan 14); solo los 4,1 días de helada son dato de AEMET [CONSENSO]. Días de lluvia (1 mm o más), de helada y de calor de cada mes en Cuntis (contrato §23.3, P394). Base: Santiago, 139,5 días de lluvia al año y 13,3 de helada, enero 4,1 (AEMET, [CONSENSO]); el reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo (la fila suma 138); los días de calor son equilibrio sin dato. Las heladas del Hierro II no cambian de forma apreciable (Iria, 16-12)."
+    },
+    {
+      "id": "dia_febrero",
+      "tipo": "dia_mes",
+      "mes": 2,
+      "dias_lluvia": 13,
+      "dias_helada": 3,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_marzo",
+      "tipo": "dia_mes",
+      "mes": 3,
+      "dias_lluvia": 12,
+      "dias_helada": 1.5,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_abril",
+      "tipo": "dia_mes",
+      "mes": 4,
+      "dias_lluvia": 13,
+      "dias_helada": 0.2,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_mayo",
+      "tipo": "dia_mes",
+      "mes": 5,
+      "dias_lluvia": 12,
+      "dias_helada": 0,
+      "dias_calor": 0.5,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_junio",
+      "tipo": "dia_mes",
+      "mes": 6,
+      "dias_lluvia": 7,
+      "dias_helada": 0,
+      "dias_calor": 1.5,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_julio",
+      "tipo": "dia_mes",
+      "mes": 7,
+      "dias_lluvia": 5,
+      "dias_helada": 0,
+      "dias_calor": 3,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_agosto",
+      "tipo": "dia_mes",
+      "mes": 8,
+      "dias_lluvia": 5.5,
+      "dias_helada": 0,
+      "dias_calor": 3,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_septiembre",
+      "tipo": "dia_mes",
+      "mes": 9,
+      "dias_lluvia": 9,
+      "dias_helada": 0,
+      "dias_calor": 1,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_octubre",
+      "tipo": "dia_mes",
+      "mes": 10,
+      "dias_lluvia": 14,
+      "dias_helada": 0.2,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_noviembre",
+      "tipo": "dia_mes",
+      "mes": 11,
+      "dias_lluvia": 15.5,
+      "dias_helada": 1,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
+    },
+    {
+      "id": "dia_diciembre",
+      "tipo": "dia_mes",
+      "mes": 12,
+      "dias_lluvia": 16.5,
+      "dias_helada": 3.3,
+      "dias_calor": 0,
+      "certeza": "reconstruccion",
+      "documento": "docs/historia/paleoambiente.md",
+      "fuentes": [
+        "aemet_normales"
+      ],
+      "nota": "Reparto por meses [RECONSTRUCCIÓN] (§23.3); días de calor, equilibrio."
     }
   ]
 }

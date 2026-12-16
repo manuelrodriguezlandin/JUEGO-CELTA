@@ -1,6 +1,8 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstddef>
 #include <fstream>
 #include <sstream>
@@ -10,10 +12,13 @@
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/farming.hpp"
 #include "galsim/food.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/serialization.hpp"
+#include "galsim/weather.hpp"
 
 using namespace galsim;
 
@@ -63,7 +68,8 @@ void put_le(std::vector<std::byte>& data, std::size_t at, std::uint64_t value, s
     for (std::size_t i = 0; i < width; ++i) data[at + i] = static_cast<std::byte>((value >> (8 * i)) & 0xFFU);
 }
 
-constexpr std::size_t kTrackedBytes = 8 + 8 + 8 + 4 + 4 + 4 + 1 + 1 + 4 + 1 + 4;
+// Version 2 of the block (ADR 0049): the A1 fields, then wet, illness and mood.
+constexpr std::size_t kTrackedBytes = 8 + 8 + 8 + 4 + 4 + 4 + 1 + 1 + 4 + 1 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 1 + 4 + 1 + 4;
 
 // Offset of the rest level of `who` in the needs block of a save, or 0.
 std::size_t rest_offset(const std::vector<std::byte>& save, PersonId who) {
@@ -267,4 +273,296 @@ TEST_CASE("With nobody led, the meals of each person change nothing in the food 
         CHECK_FALSE(with.needs->slept_away(id));
         CHECK(with.food->ate_pct(id) == blind.food->ate_pct(id));
     }
+}
+
+TEST_CASE("Whoever ended yesterday exhausted does not do the extra hours of the norm 104 (P409)") {
+    FoundingSetup setup = create_founding(13, from_bce(300), kDataDir);
+    REQUIRE(setup);
+    World& world = *setup.world;
+    OrderRequest req;
+    req.day = world.days_elapsed() + 1;
+    req.kind = kTestFoodNorm;
+    req.target = setup.founded;
+    req.params = {order_kind::kHarvestEffort, 12, 0, 0};
+    REQUIRE(world.submit_test_order(req) != kNoOrder);
+    while (world.date().day_of_year < 205) world.step_days(1);
+    const std::vector<std::byte> save = world.save();
+    std::vector<PersonId> adults;
+    for (const PersonId id : world.people().living()) {
+        const Person& p = world.people().all()[id - 1];
+        if (p.home == setup.founded && People::age_years(p, world.days_elapsed()) >= 16) adults.push_back(id);
+    }
+    REQUIRE_FALSE(adults.empty());
+    // Two copies: everyone wakes at 70; in one they ended yesterday at 10, in the other at 20.
+    const auto copy = [&](std::int64_t evening) {
+        std::vector<std::byte> bytes = save;
+        for (const PersonId id : adults) {
+            const std::size_t at = rest_offset(bytes, id);
+            REQUIRE(at > 0);
+            put_le(bytes, at, static_cast<std::uint64_t>(Fixed::from_int(70).raw()), 8);
+            put_le(bytes, at + 8, static_cast<std::uint64_t>(Fixed::from_int(static_cast<std::int32_t>(evening)).raw()), 8);
+        }
+        return bytes;
+    };
+    WorldConfig config;
+    World tired(config);
+    World fine(config);
+    const CastroSetup a = setup_castro(tired, 0, kDataDir);
+    const CastroSetup b = setup_castro(fine, 0, kDataDir);
+    REQUIRE(tired.load(copy(10)));
+    REQUIRE(fine.load(copy(20)));
+    tired.step_days(1);
+    fine.step_days(1);
+    const NeedsParams& p = a.needs->data().params;
+    const std::int32_t day_minutes = a.agenda->slot_minutes(0, month_of(tired.date().day_of_year)) +
+                                     a.agenda->slot_minutes(1, month_of(tired.date().day_of_year));
+    const Fixed extra = Fixed::ratio(12 * 60 - day_minutes, 60) * p.cost_per_hour;
+    int reapers = 0;
+    for (const PersonId id : adults) {
+        bool reaps = false;
+        for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+            const SlotPlan* plan = a.agenda->plan(id, s);
+            REQUIRE(plan != nullptr);
+            CHECK(*plan == *b.agenda->plan(id, s));
+            reaps = reaps || a.agenda->data().activities[plan->activity].id == "segar_trillar";
+        }
+        const Fixed ta = a.needs->person(id)->evening_level;
+        const Fixed tb = b.needs->person(id)->evening_level;
+        if (!reaps) {
+            CHECK(ta == tb);
+            continue;
+        }
+        ++reapers;
+        // Unless the day already hit 0, the rested one paid the extra hours and the exhausted one did not.
+        if (tb > Fixed::zero()) CHECK(ta - tb == extra);
+    }
+    CHECK(reapers > 0);
+}
+
+// ---- stage A2a (ADR 0049; contract §23-§29)
+
+TEST_CASE("The weather of each day is a pure function of the seed and the year, with the rain of the table") {
+    const FoodLoadResult food = load_food(kDataDir);
+    REQUIRE(food);
+    WorldConfig config;
+    config.seed = 99;
+    const World world(config);
+    // The same year twice, and the first day (1 October) without and with modifiers.
+    YearWeather wet;
+    wet.year = 5;
+    wet.wet = true;
+    wet.events = (1U << food_code::kAutumnRain) | (1U << food_code::kHarvestRain);
+    const std::vector<DayWeather> plain = weather_year(world, *food.data, 5, nullptr);
+    const std::vector<DayWeather> again = weather_year(world, *food.data, 5, nullptr);
+    const std::vector<DayWeather> modified = weather_year(world, *food.data, 5, &wet);
+    CHECK(plain == again);
+    REQUIRE(plain.size() == static_cast<std::size_t>(kDaysPerYear));
+    CHECK(plain.front() == modified.front());
+    // Over many years without modifiers, the rain days of each month follow the table (+-1.5 days).
+    std::array<double, 12> rain{};
+    std::array<double, 12> frost{};
+    const int years = 120;
+    int storms = 0;
+    for (int y = 0; y < years; ++y) {
+        const std::vector<DayWeather> days = weather_year(world, *food.data, y, nullptr);
+        for (std::size_t i = 0; i < days.size(); ++i) {
+            const std::int32_t doy = (food.data->climate.year_start_day + static_cast<std::int32_t>(i)) % kDaysPerYear;
+            const auto m = static_cast<std::size_t>(month_of(doy));
+            rain[m] += days[i].rains() ? 1 : 0;
+            frost[m] += days[i].frost ? 1 : 0;
+            storms += days[i].rain[0] == weather_code::kStorm ? 1 : 0;
+            if (days[i].rains()) {
+                CHECK(days[i].streak >= 1);
+            } else {
+                CHECK(days[i].streak == 0);
+            }
+        }
+    }
+    for (std::size_t m = 0; m < 12; ++m) {
+        CHECK(std::abs(rain[m] / years - food.data->day_climate[m].rain_days.to_double()) < 1.5);
+        CHECK(std::abs(frost[m] / years - food.data->day_climate[m].frost_days.to_double()) < 1.0);
+    }
+    CHECK(storms > 0);
+}
+
+TEST_CASE("The daily weather moves no harvest: the year of the food is the same with and without needs") {
+    FoundingOptions off;
+    off.needs = false;
+    FoundingSetup with = create_founding(21, from_bce(300), kDataDir);
+    FoundingSetup without = create_founding(21, from_bce(300), kDataDir, off);
+    REQUIRE(with);
+    REQUIRE(without);
+    std::vector<YearWeather> a;
+    std::vector<YearWeather> b;
+    for (int i = 0; i < 4; ++i) {
+        with.world->step_days(kDaysPerYear);
+        without.world->step_days(kDaysPerYear);
+        a.push_back(with.food->weather());
+        b.push_back(without.food->weather());
+    }
+    CHECK(a == b);
+    const auto weather_events = [](const World& world) {
+        std::vector<Event> out;
+        for (const Event& e : world.events().events()) {
+            if (e.kind == event_kind::kWeather) out.push_back(e);
+        }
+        return out;
+    };
+    CHECK(weather_events(*with.world) == weather_events(*without.world));
+}
+
+TEST_CASE("Catarros come and go, the ill stay home and someone cares; save and load mid-illness") {
+    FoundingSetup a = create_founding(22, from_bce(300), kDataDir);
+    FoundingSetup b = create_founding(22, from_bce(300), kDataDir);
+    REQUIRE(a);
+    REQUIRE(b);
+    const NeedsParams& p = a.needs->data().params;
+    int colds = 0;
+    int bed_days = 0;
+    int cared = 0;
+    for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+        // What the agenda will see: yesterday's state.
+        std::vector<PersonId> in_bed;
+        for (const PersonId id : a.world->people().living()) {
+            if (a.needs->bedridden(id)) in_bed.push_back(id);
+        }
+        a.world->step_days(1);
+        for (const PersonId id : in_bed) {
+            if (a.world->people().all()[id - 1].is_dead()) continue;
+            ++bed_days;
+            for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+                const SlotPlan* plan = a.agenda->plan(id, s);
+                REQUIRE(plan != nullptr);
+                CHECK(plan->place == agenda_code::kHome);
+            }
+            cared += a.agenda->carer_of(id) != kNobody ? 1 : 0;
+        }
+        for (const PersonId id : a.world->people().living()) {
+            const NeedsSystem::PersonNeeds* n = a.needs->person(id);
+            if (n == nullptr) continue;
+            CHECK(n->wet_min <= p.wet_tolerance_min);
+            CHECK(n->wet_excess_min <= p.excess_max_h * 60);
+            CHECK(n->weather_mood >= -10);
+            CHECK(n->weather_mood <= 5);
+            if (n->health == needs_code::kHealthy) CHECK(n->fever_days == 0);
+        }
+    }
+    for (const Event& e : a.world->events().events()) colds += e.kind == event_kind::kCatarro ? 1 : 0;
+    CHECK(colds > 10);
+    CHECK(bed_days > 0);
+    CHECK(cared * 2 >= bed_days);  // most of the ill have someone at home
+
+    // Save on a day with someone ill, load elsewhere, go on: identical.
+    b.world->step_days(2 * kDaysPerYear);
+    REQUIRE(b.world->state_hash() == a.world->state_hash());
+    int extra = 0;
+    while (extra < 400) {
+        bool ill = false;
+        for (const PersonId id : b.world->people().living()) {
+            const NeedsSystem::PersonNeeds* n = b.needs->person(id);
+            ill = ill || (n != nullptr && n->health != needs_code::kHealthy);
+        }
+        if (ill) break;
+        a.world->step_days(1);
+        b.world->step_days(1);
+        ++extra;
+    }
+    REQUIRE(extra < 400);
+    const std::vector<std::byte> save = b.world->save();
+    WorldConfig config;
+    config.seed = 77;
+    World restored(config);
+    const CastroSetup systems = setup_castro(restored, 0, kDataDir);
+    REQUIRE(systems);
+    REQUIRE(restored.load(save));
+    a.world->step_days(120);
+    restored.step_days(120);
+    CHECK(restored.state_hash() == a.world->state_hash());
+}
+
+TEST_CASE("A version 1 needs block still loads, with everyone dry and healthy") {
+    FoundingSetup setup = create_founding(23, from_bce(300), kDataDir);
+    REQUIRE(setup);
+    setup.world->step_days(3);
+    Writer out;
+    setup.needs->save(out);
+    const std::vector<std::byte> v2 = out.bytes();
+    // Rebuild the block as version 1: the same header, then per person the A1 fields only.
+    std::vector<std::byte> v1(v2.begin(), v2.begin() + 2);
+    v1[1] = std::byte{1};
+    Reader in(v2);
+    (void)in.u8();
+    (void)in.u8();
+    Writer head;
+    head.u64(in.u64());
+    const std::uint32_t count = in.u32();
+    head.u32(count);
+    for (std::uint32_t i = 0; i < count; ++i) head.u32(in.u32());
+    const std::uint32_t people = in.u32();
+    head.u32(people);
+    std::size_t last_health = 0;
+    for (std::uint32_t i = 0; i < people; ++i) {
+        const std::uint8_t flags = in.u8();
+        head.u8(flags);
+        if ((flags & needs_code::kTracked) == 0) continue;
+        for (int k = 0; k < 3; ++k) head.i64(in.i64());
+        for (int k = 0; k < 3; ++k) head.i32(in.i32());
+        head.u8(in.u8());
+        head.u8(in.u8());
+        (void)in.i32();  // wet_min, 0 in version 1
+        (void)in.u8();   // health
+        (void)in.i32();  // health_days
+        head.i32(0);
+        last_health = 2 + head.bytes().size();
+        head.u8(0);
+        head.i32(0);
+        for (int k = 0; k < 6; ++k) (void)in.i32();
+        (void)in.u8();
+        (void)in.u32();
+        (void)in.u8();
+        (void)in.i32();
+    }
+    REQUIRE(in.ok());
+    v1.insert(v1.end(), head.bytes().begin(), head.bytes().end());
+    WorldConfig config;
+    World other(config);
+    const CastroSetup systems = setup_castro(other, 0, kDataDir);
+    REQUIRE(systems);
+    Reader reader(v1);
+    REQUIRE(systems.needs->load(reader));
+    for (const PersonId id : setup.world->people().living()) {
+        const NeedsSystem::PersonNeeds* n = systems.needs->person(id);
+        if (n == nullptr) continue;
+        CHECK(n->health == needs_code::kHealthy);
+        CHECK(n->wet_min == 0);
+        CHECK(n->rest == setup.needs->person(id)->rest);
+    }
+    // A version 1 block with a reserved field set is not version 1.
+    std::vector<std::byte> bad = v1;
+    REQUIRE(last_health > 0);
+    bad[last_health] = std::byte{1};  // health of the last tracked person
+    Reader bad_reader(bad);
+    CHECK_FALSE(systems.needs->load(bad_reader));
+}
+
+TEST_CASE("P403: the mal de pecho comes out of the background mortality, band by band") {
+    FoundingSetup setup = create_founding(24, from_bce(300), kDataDir);
+    REQUIRE(setup);
+    const NeedsSystem& needs = *setup.needs;
+    const NeedsParams& p = needs.data().params;
+    CHECK(needs.respiratory_share(setup.founded, 0) == p.resp_share_infant);
+    CHECK(needs.respiratory_share(setup.founded, 3) == p.resp_share_child);
+    CHECK(needs.respiratory_share(setup.founded, 30) == p.resp_share_adult);
+    CHECK(needs.respiratory_share(setup.founded, 55) == p.resp_share_mature);
+    CHECK(needs.respiratory_share(setup.founded, 80) == p.resp_share_elder);
+    // Not where there is no health (Alto do Castro), nor under the test option "sin salud".
+    SettlementId other = kNoSettlement;
+    for (const Settlement& s : setup.world->settlements().all()) {
+        if (s.id != setup.founded) other = s.id;
+    }
+    CHECK(needs.respiratory_share(other, 30) == Fixed::zero());
+    NeedsSystem::TestOptions off;
+    off.no_health = true;
+    setup.needs->set_test(off);
+    CHECK(needs.respiratory_share(setup.founded, 30) == Fixed::zero());
 }

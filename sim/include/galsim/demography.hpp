@@ -125,7 +125,10 @@ namespace death_cause {
 inline constexpr std::int64_t kBackground = 1;  // life-table mortality
 inline constexpr std::int64_t kChildbirth = 2;  // the mother dies giving birth
 inline constexpr std::int64_t kHunger = 3;      // long hunger (food.hpp, ADR 0031)
+inline constexpr std::int64_t kRespiratory = 4; // mal de pecho (needs.hpp, ADR 0049)
 }  // namespace death_cause
+
+class NeedsSystem;
 
 class DemographySystem final : public System {
 public:
@@ -157,6 +160,12 @@ public:
     // A death caused by another system (hunger): records it with `cause` and
     // updates partners, pregnancies and the agenda as a background death would.
     bool kill(World& world, PersonId id, std::int64_t cause);
+    // The needs (owned by the same world, may be null; P403, ADR 0049): in a
+    // castro with health the mal de pecho already kills, so a background
+    // death of age band b is let off with chance parte_respiratoria of b and
+    // the person gets a new day from the life table, conditional on being
+    // alive today. The background mortality of each band is then x (1 - share).
+    void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
 
     static constexpr std::int64_t kNever = INT64_MAX;
 
@@ -183,6 +192,8 @@ private:
     void move_with_dependents(World& world, PersonId person, SettlementId to);
     std::int64_t months_to_days(Fixed months) const noexcept;
     std::int64_t spread_days(World& world, std::uint64_t tag, PersonId id, Fixed months) const;
+    void redraw_death(World& world, PersonId id);
+    const NeedsSystem* needs_ = nullptr;
 
     struct Union {
         PersonId woman = kNobody;
