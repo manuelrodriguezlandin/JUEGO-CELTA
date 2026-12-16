@@ -196,7 +196,7 @@ def scene(args):
         sc.view_settings.look = "AgX - Medium High Contrast"
     except TypeError:
         pass
-    sc.view_settings.exposure = args.exposure if args.exposure is not None else (0.6 if day else 2.7)
+    sc.view_settings.exposure = args.exposure if args.exposure is not None else (2.0 if day else 2.7)
 
     mats = {"ground": build.mat_ground(), "granite": build.mat_granite(), "granite_q": build.mat_granite(),
             "daub": mat_daub(), "wood": mat_wood("wood_new", (0.20, 0.14, 0.08)),
@@ -216,6 +216,8 @@ def scene(args):
             "grass": build.mat_vertex_color("grassblade", 0.6)}
     em = mats["ember"].node_tree.nodes["Principled BSDF"]
     em.inputs["Emission Strength"].default_value = 18.0 if not day else 2.0
+    if day:   # small flames, orange, not white at the day exposure
+        mats["fire"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.45
     em.inputs["Emission Color"].default_value = (1.0, 0.28, 0.05, 1)
     people_mats = [build.mat_vertex_color("skin", 0.55, sss=0.15), build.mat_vertex_color("cloth", 0.95),
                    build.mat_vertex_color("hair", 0.55), build.mat_vertex_color("metal", 0.4)]
@@ -277,24 +279,50 @@ def scene(args):
         stone_pos.append([hx + 0.30 * math.cos(aa), hy + 0.30 * math.sin(aa), 0.03])
         stone_rot.append([0, 0, aa])
         stone_scl.append([0.08, 0.08, 0.10])
+    # The ash: a lumpy heap raked over the embers (higher at night, when it is banked), fine grey
+    # with paler crusts and dark charcoal crumbs, and loose ash spilt towards the stones.
+    arng = np.random.default_rng(5503)
+    bumps = [(arng.uniform(-0.25, 0.25), arng.uniform(-0.25, 0.25), arng.uniform(0.05, 0.12), arng.uniform(-0.02, 0.03))
+             for _ in range(14)]
     av, af, ac = [], [], []
-    nr_, na_ = 8, 32
+    nr_, na_ = 22, 72
+    peak = 0.075 if day else 0.11
     for i in range(nr_ + 1):
         for j in range(na_):
-            rr, aa = 0.40 * i / nr_, 2 * math.pi * j / na_
-            hgt = 0.075 * (1 - (i / nr_) ** 2) * (1 + 0.15 * math.sin(aa * 3 + i))
-            av.append([hx + rr * math.cos(aa), hy + rr * math.sin(aa), 0.01 + hgt])
-            grey = 0.045 + 0.02 * math.sin(aa * 5 + i * 1.7) + 0.015 * math.sin(aa * 11 + i * 3.1)
-            ac.append(np.array([grey, grey * 0.97, grey * 0.93]))
+            rr, aa = 0.42 * i / nr_, 2 * math.pi * j / na_
+            x, y = rr * math.cos(aa), rr * math.sin(aa)
+            hgt = peak * max(0.0, 1 - (rr / 0.42) ** 1.6)
+            for bx, by, br, bh in bumps:
+                hgt += bh * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / br ** 2) * (1 - rr / 0.42)
+            hgt += 0.004 * math.sin(x * 61 + y * 37) * math.sin(y * 53 - x * 29)
+            av.append([hx + x, hy + y, 0.008 + max(0.0, hgt)])
+            n1 = math.sin(x * 40 + 1.3) * math.sin(y * 35 + 0.4) + 0.6 * math.sin(x * 97 - y * 83)
+            grey = 0.05 + 0.025 * n1 + (0.035 if n1 > 1.05 else 0.0)        # pale crust in places
+            ac.append(np.array([grey, grey * 0.97, grey * 0.92]))
     for i in range(nr_):
         for j in range(na_):
             q0, q1 = i * na_ + j, i * na_ + (j + 1) % na_
             af.append([q0, q1, q1 + na_, q0 + na_])
     g.add("ash", av, af, np.array(ac))
+
+    def ash_h(x, y):
+        rr = math.hypot(x, y)
+        hgt = peak * max(0.0, 1 - (rr / 0.42) ** 1.6)
+        for bx, by, br, bh in bumps:
+            hgt += bh * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / br ** 2) * (1 - min(rr, 0.42) / 0.42)
+        return 0.008 + max(0.0, hgt)
+    for _ in range(140):     # charcoal crumbs and small lumps of ash on the heap and round it
+        aa, rr = arng.uniform(0, 6.28), 0.47 * math.sqrt(arng.uniform())
+        x, y = rr * math.cos(aa), rr * math.sin(aa)
+        coal = arng.uniform() < 0.55
+        sz = arng.uniform(0.008, 0.022)
+        colr = np.array([0.012, 0.011, 0.010]) if coal else np.array([0.11, 0.105, 0.10]) * arng.uniform(0.6, 1.2)
+        C.ellipsoid(g, "ash", np.array([hx + x, hy + y, ash_h(x, y) + sz * 0.3]), (sz, sz * 0.8, sz * 0.6),
+                    arng.uniform(0, 6.28), seg=6, rings=3, cols=np.tile(colr, (6 * 4, 1)))
     if day:
         for fx, fy, frr in ((-0.05, -0.06, 0.08), (0.06, -0.10, 0.055), (-0.10, 0.03, 0.045)):
             v, f = lathe([(frr, 0.0), (frr * 0.8, frr * 1.2), (frr * 0.3, frr * 2.4), (0.0, frr * 3.0)], seg=10)
-            g.add("fire", v + [hx + fx, hy + fy, 0.07], f)
+            g.add("fire", v + [hx + fx, hy + fy, 0.09], f)
         for k in range(4):
             aa = 0.6 + k * 1.5
             C.pole(g, "logs", (hx + 0.06 * math.cos(aa), hy + 0.06 * math.sin(aa), 0.09),
@@ -302,7 +330,8 @@ def scene(args):
     else:
         for k in range(9):   # embers: half buried in the ash, a dull glow
             aa, rr = RNG.uniform(0, 6.28), RNG.uniform(0.0, 0.16)
-            C.ellipsoid(g, "ember", np.array([hx + rr * math.cos(aa), hy + rr * math.sin(aa), 0.062]),
+            C.ellipsoid(g, "ember", np.array([hx + rr * math.cos(aa), hy + rr * math.sin(aa),
+                                              ash_h(rr * math.cos(aa), rr * math.sin(aa)) - 0.004]),
                         (0.028, 0.02, 0.014), RNG.uniform(0, 3), seg=6, rings=3)
         for k in range(2):   # two billets pushed into the ash, for the morning
             aa = 1.0 + k * 2.7
@@ -371,7 +400,7 @@ def scene(args):
             sf.append([q + 1, q + nv + 2, q + nv + 1, q])
     g.add("wool", sv, sf, np.array(scol))
     # A basket hanging from a rafter on a cord (food out of reach of mice).
-    hang = P(1.15, DOOR + 200, H + 0.55)
+    hang = P(1.25, DOOR + 22, H + 0.45)      # near the door, in the second view
     C.pole(g, "yarn", hang, hang - [0, 0, 0.55], 0.005, 4)
     v, f = lathe([(0.0, 0.0), (0.12, 0.0), (0.16, 0.12), (0.15, 0.24), (0.0, 0.26)], seg=14)
     g.add("basket", v + hang - [0, 0, 0.82], f)
@@ -436,12 +465,12 @@ def scene(args):
         o2["brooch_col"] = col("hueso")
     if day or args.sentado:
         v, f, mi, cc = creatures.person(322, "M", 48, "sit", outfit=o2)
-        spot2 = np.array([hx + 0.95 * math.cos(math.radians(DOOR + 300)), hy + 0.95 * math.sin(math.radians(DOOR + 300))])
+        spot2 = np.array([hx + 0.95 * math.cos(math.radians(DOOR + 238)), hy + 0.95 * math.sin(math.radians(DOOR + 238))])
         pb = build.new_mesh_object("burnus", v, f, mats=people_mats, mat_idx=mi, colors=cc)
         pb.location = (float(spot2[0]), float(spot2[1]), 0.0)
         pb.rotation_euler = (0, 0, math.atan2(hy - spot2[1], hx - spot2[0]))
         lg = C.Group("log")
-        tng = np.array([-math.sin(math.radians(DOOR + 300)), math.cos(math.radians(DOOR + 300)), 0])
+        tng = np.array([-math.sin(math.radians(DOOR + 238)), math.cos(math.radians(DOOR + 238)), 0])
         sp3 = np.array([spot2[0], spot2[1], 0.17])
         C.pole(lg, "logs", sp3 - tng * 0.35 - [0.0, 0.0, 0.0], sp3 + tng * 0.35, 0.17, 10)
         lg.build(mats)
@@ -459,6 +488,13 @@ def scene(args):
     # meshes cannot carry) and a little moonlight through the door; day, the sun outside.
     if day:
         build.setup_world(args.sun_el, args.sun_az, 0.0)
+        fire = bpy.data.lights.new("fire", "POINT")      # the small fire (the flames carry little)
+        fire.energy = 30.0
+        fire.color = (1.0, 0.55, 0.25)
+        fire.shadow_soft_size = 0.2
+        fo = bpy.data.objects.new("fire", fire)
+        sc.collection.objects.link(fo)
+        fo.location = (hx, hy, 0.30)
     else:
         w = bpy.data.worlds.new("night")
         sc.world = w
@@ -487,7 +523,7 @@ def scene(args):
     sc.camera = co
     co.location = tuple(args.cam)
     build.look_at(co, tuple(args.target))
-    sc.render.filepath = f"{args.out}-{'dia' if day else 'noche'}.png"
+    sc.render.filepath = f"{args.out}-{'dia' if day else 'noche'}{'-puerta' if args.vista == 2 else ''}.png"
     t1 = time.time()
     bpy.ops.render.render(write_still=True)
     print("render", round(time.time() - t1, 1), "s")
@@ -503,8 +539,14 @@ CAPTION_NIGHT = [
 CAPTION_DAY = [
     "Dato (Estrabón III 3, 7, que escribe desde Roma con noticias de otros): duermen en el suelo, sobre un lecho, envueltos en sus sayos.",
     "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma. RECONSTRUCCIÓN, todo lo demás: la cabaña",
-    "de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho y brezo con los sayos doblados; el humo que se queda",
-    "bajo el tejado y sale entre el brezo; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
+    "de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho y brezo con los sayos doblados; el fuego pequeño y el humo",
+    "que se queda bajo el tejado y sale entre el brezo; las vasijas, el molino de vaivén y el haz de brezo; quién hace qué; la ropa y la gente.",
+]
+CAPTION_DOOR = [
+    "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma; hay hoces de hierro en Galicia desde finales",
+    "del s. VII a. C. (Torroso). RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo; dónde se guardan las cosas:",
+    "la hoz, el zurrón, el odre y un sayo en clavijas de madera junto a la puerta (sin clavos de hierro), el cesto de la comida colgado de",
+    "un cabrio por los ratones, el haz de brezo y las vasijas contra la pared; la luz de la puerta en el humo; la ropa y la gente.",
 ]
 
 
@@ -515,9 +557,14 @@ def caption(args):
     s = W / 1920
     sans = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
     sans_sb = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
-    title = ("Castrolandín, año 1 (hacia el 300 a. C.): de día en la cabaña de la casa de Burnus" if args.dia else
-             "Castrolandín, año 1 (hacia el 300 a. C.): de noche en la cabaña de la casa de Burnus")
-    lines = [(title, sans_sb, 26)] + [(t, sans, 21) for t in (CAPTION_DAY if args.dia else CAPTION_NIGHT)]
+    if args.vista == 2:
+        title = "Castrolandín, año 1 (hacia el 300 a. C.): la puerta de la cabaña de la casa de Burnus, por dentro"
+        body = CAPTION_DOOR
+    elif args.dia:
+        title, body = "Castrolandín, año 1 (hacia el 300 a. C.): de día en la cabaña de la casa de Burnus", CAPTION_DAY
+    else:
+        title, body = "Castrolandín, año 1 (hacia el 300 a. C.): de noche en la cabaña de la casa de Burnus", CAPTION_NIGHT
+    lines = [(title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
     hbox = pad * 2 + int(sum(sz * 1.42 for _t, _f, sz in lines) * s)
     over = Image.new("RGBA", (W, hbox), (16, 14, 12, 200))
@@ -540,6 +587,7 @@ def main(argv):
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--exposure", type=float, default=None)
     ap.add_argument("--dia", action="store_true", help="the same view by day, light from the door")
+    ap.add_argument("--vista", type=int, default=1, help="1: beds and hearth; 2: towards the door (pegs, basket)")
     ap.add_argument("--sentado", action="store_true", help="Burnus awake, sitting on a log by the fire")
     ap.add_argument("--sun-el", type=float, default=28.0)
     ap.add_argument("--sun-az", type=float, default=200.0)
@@ -553,6 +601,11 @@ def main(argv):
         return
     # From the grain pots on the right of the door, at standing eye height bent a little: the
     # beds along the back wall on the left, the hearth in the middle, the one awake on the right.
+    if args.vista == 2:
+        # Second view: from the beds towards the door, for the pegs on the door posts (sickle,
+        # satchel, water skin, a spare sayo), the basket hanging from a rafter and the bundle.
+        args.cam = args.cam or list(P(0.95, DOOR + 175, 1.45))
+        args.target = args.target or list(P(R - T - 0.3, DOOR - 8, 0.95))
     if args.cam is None:
         args.cam = list(P(1.75, DOOR + 292, 1.35))
     if args.target is None:
