@@ -504,7 +504,7 @@ TEST_CASE("The head of a house follows ADR 0012 §3; character is the person's, 
                 if (d.day != day) continue;
                 for (const HouseVote& v : d.votes) {
                     for (const PersonId id : world.people().living()) {
-                        if (house_of[id - 1] == v.house) head_of_member.emplace_back(id, v.head);
+                        if (id <= house_of.size() && house_of[id - 1] == v.house) head_of_member.emplace_back(id, v.head);
                     }
                 }
             }

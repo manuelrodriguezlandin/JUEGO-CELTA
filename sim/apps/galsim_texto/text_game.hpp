@@ -76,8 +76,10 @@ private:
     void advance(std::int64_t days, std::ostream& out);
     // Day of the next stop after today: the eve of the next assembly (P94).
     std::int64_t next_stop() const;
-    // Today's activities of the player's castro, by slot (P95).
-    void show_today(std::ostream& out) const;
+    // Today's activities of the player's castro, by slot (P95): the whole
+    // table if `full` or on the first report; otherwise what changed since
+    // the last report (asamblea-datos.md §7.5).
+    void show_today(std::ostream& out, bool full);
     void show_houses(std::ostream& out) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
@@ -115,6 +117,7 @@ private:
     std::int64_t start_day_ = 0;
     std::uint32_t attempts_ = 0;
     std::int64_t reported_until_ = 0;  // last day whose events were reported
+    std::vector<std::uint8_t> today_shown_;  // activities of the last report (empty: none yet)
     std::vector<ScriptedOrder> recorded_;
     bool record_failed_ = false;
 };

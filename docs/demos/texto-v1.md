@@ -1,6 +1,16 @@
-# Demo · Prototipo en texto v0 de «Un año en Castrolandín», etapa 2: la asamblea
+# Demo · Prototipo en texto v0 de «Un año en Castrolandín», etapas 2 y 3: la asamblea
 
-_Antía, 16-12-2026. Rama `claude/texto-v0-etapa2`. Decisión técnica: [0028](../decisiones/0028-asamblea-etapa-2.md). Etapa anterior: [texto-v0.md](texto-v0.md)._
+_Antía, 16-12-2026. Etapa 3 en la rama `claude/texto-v0-etapa3`. Decisiones técnicas: [0028](../decisiones/0028-asamblea-etapa-2.md) (etapa 2) y [0030](../decisiones/0030-texto-etapa-3.md) (etapa 3). Etapa anterior: [texto-v0.md](texto-v0.md)._
+
+## Lo nuevo de la etapa 3
+
+- **Menos frases repetidas.** Si tres casas o más dicen lo mismo, se dice una vez: «Las nueve casas: «Mi casa sigue sin techo…»». Ya no sale la línea de cifras (apoyo y umbrales); está en la vista de pruebas (`--pruebas`).
+- **Sondear ya no es leer la mente.** Las casas que te escuchan «bastante» o «mucho» te dicen su postura y sus razones; las que te escuchan «poco», solo su postura; las que menos, «no te lo dice». El resultado probable se da en tres palabras: **Saldrá**, **Va justo** o **Pinta mal**. Lo que vota la asamblea sigue siendo exacto.
+- **La rebaja en palabras:** «SALE, PERO A MEDIAS: la mitad de los brazos a las cabañas y la otra mitad al campo.»
+- **Quién encabeza cada casa** sigue la decisión 0012: el hombre de la generación mayor; si muere, su viuda mientras pueda trabajar; después, el hijo o la hija casados. En 200 partidas, el **12,4 %** de las casas las encabeza una mujer (objetivo, 10–30 %). Quien pasa a encabezar una casa hereda la confianza de la casa, pero tiene su propio carácter.
+- **La muerte de un niño dice su causa como la diría la gente** («de unas fiebres», «de unas diarreas», «de un mal de pecho»), según la edad y la estación, con la tabla de Iria. No es un diagnóstico y no cambia nada de la simulación.
+- **Nadie se llama como su madre o su padre** («Albura, hija de Albura» se leía como una errata; Iria). Por eso cambian los nombres de las partidas y la huella final.
+- «Me fío de tu juicio» en vez de «Hasta ahora nos has aconsejado bien»; «(y 1 hila mientras tanto)»; cada asamblea sale en el parte aunque no lleves nada («la asamblea sigue con lo de siempre»), y desde el segundo parte, en vez de la tabla del día entera, una línea con **lo que cambió** («ahora sí: Segar y trillar; ya no: Sembrar y escardar»). La tabla entera, con `hoy`.
 
 ## Qué es
 
@@ -30,35 +40,44 @@ En Windows, igual que en la etapa 1 ([texto-v0.md](texto-v0.md)), sin probar tod
 | `proponer racion b` | lleva la propuesta a la próxima asamblea (`... insistir` para insistir) |
 | `mis-ordenes` | qué fue de tus propuestas y las normas aprobadas |
 | `gente` | quién vive en cada castro, casa por casa, y cuánto te escucha cada casa |
+| `hoy` | lo que se hace hoy en Castrolandín, franja a franja (el parte solo dice lo que cambió) |
 | `agenda`, `parte`, `huella`, `fin` | como en la etapa 1 |
+
+Con `galsim_texto --pruebas`, el sondeo es exacto (todas las razones, las cifras y el resultado justo).
 
 Un año completo: `seguir` cuatro veces y `dia` una vez más.
 
 ## Una partida de ejemplo (semilla 42, el guion `un_ano.txt`)
 
-El día de la llegada (20 de marzo), el parte enseña las 9 casas de Castrolandín y el menú de primavera. Sondeamos «el campo primero» (opción c de `techo`): las nueve casas están en contra («Mi casa sigue sin techo, y esto lo retrasa.») y no saldría. Insistiendo, saldría con rebaja, pero cada casa perdería entre 6 y 11 puntos de confianza. Lo proponemos insistiendo, y también la ración prudente y pedir la yunta:
+El día de la llegada (20 de marzo), el parte enseña las 9 casas de Castrolandín y el menú de primavera. Sondeamos «el campo primero» (opción c de `techo`): todas en contra y «Pinta mal». Insistiendo, «Va justo», a cambio de entre 6 y 11 puntos de confianza por casa. Lo proponemos insistiendo, y también la ración prudente y pedir la yunta. Al día siguiente:
 
 ```
 ASAMBLEA DE PRIMAVERA · 21 de marzo de 300 a. C.
   «¿Techo o campo primero?»: El campo primero; las cabañas, tras sembrar el mijo (insististe)
-  → SALE ADELANTE CON REBAJA: % de los brazos de cada casa sin techo que va a su cabaña, 50. (Esta versión todavía no la aplica: llegará con el trabajo.)
-     Reburrus [7]       en contra · peso 1,0 · te escucha poco «Mi casa sigue sin techo, y esto lo retrasa.» «Más vale ir con cuidado.» · pierde 7 de confianza
-     Alluquius [18]     en contra · peso 1,0 · te escucha poco «Mi casa sigue sin techo, y esto lo retrasa.» «Tanto cuidado nos hará perder el año.» · pierde 11 de confianza
-     Burnus [43]        en contra · peso 1,6 · te escucha bastante «Mi casa sigue sin techo, y esto lo retrasa.» «Tanto cuidado nos hará perder el año.» · pierde 8 de confianza
+  → SALE, PERO A MEDIAS: la mitad de los brazos a las cabañas y la otra mitad al campo. (Esta versión todavía no la aplica: llegará con el trabajo.)
+     Las nueve casas: «Mi casa sigue sin techo, y esto lo retrasa.»
+     Cinco casas (Reburrus, Vecius, Deocena, Camalus y Medamus): «Más vale ir con cuidado.»
+     Tres casas (Alluquius, Burnus y Veroblius): «Tanto cuidado nos hará perder el año.»
+     Reburrus [7]       en contra · peso 1,0 · te escucha poco · pierde 7 de confianza
+     ...
+     Boutius [59]       en contra · peso 1,0 · te escucha bastante «Me fío de tu juicio.» · pierde 8 de confianza
      ...
      Tu voz             a favor · peso 3,1 (insistiendo) · te escuchan bastante de media
 ```
 
-Esa insistencia se paga todo el año: en la víspera del verano la mayoría de las casas ya te escucha «poco», y en invierno la obra común (fosas para grano, un tramo) **se aplaza** («Es mucho trabajo para los brazos que tenemos.»). Al final, `mis-ordenes` lista lo que salió y las normas aprobadas, todas con la marca de que esta versión aún no las aplica.
+Esa insistencia se paga todo el año: en la víspera del verano casi todas las casas te escuchan «poco», y el sondeo del esfuerzo en la siega ya solo te da su postura, sin razones. En invierno la obra común (fosas para grano, un tramo) **se aplaza**. Por el camino, el parte cuenta las muertes de niños con su causa («muere Reburra, a las 8 semanas de nacer, en Castrolandín, de unas fiebres»).
 
 ## En qué fijarse
 
-1. **¿Se entiende por qué vota cada casa?** Dos frases por casa, su peso y cuánto te escucha. Las frases son de Roi, revisadas por Iria.
-2. **¿Insistir se siente caro?** Con 200 partidas medidas, insistir en todo deja la confianza media en 10 de 100 al final del año (en el 99,5 % por debajo de «poco»).
-3. **¿El ritmo de paradas es el bueno?** `seguir` te lleva de víspera en víspera; `dia` y `semana` ya no se saltan una asamblea sin querer.
-4. **El parte de cada día** (cambios de Roi): los pequeños van aparte, los de 6 a 11 años que descansan «juegan» y la hilatura sale como «(y 7 hilan mientras tanto)».
+1. **¿Se lee mejor la asamblea?** Frases agrupadas, rebajas en palabras y sin cifras.
+2. **¿Sondear se siente como una apuesta?** Con poca confianza sabes menos, y «Va justo» puede salir de cualquier forma.
+3. **¿Insistir se siente caro?** Con 200 partidas medidas, insistir en todo deja la confianza media en 10 de 100 al final del año (en el 99,5 % por debajo de «poco»), y además te deja a ciegas.
+4. **¿Las causas de muerte de los niños suenan respetuosas?** Son una frase, como la diría la gente.
+5. **El parte de cada día:** solo dice lo que cambió desde el anterior; `hoy` enseña la tabla entera.
+6. **Lo que aún falla, y se sabe:** de las 28 opciones del menú, 18 dan casi siempre el mismo resultado. No se arregla con números: lo arreglará la comida, que dará a cada casa su situación (Roi, `asamblea-datos.md` §10.1).
 
 ## Comprobaciones automáticas
 
 - `ctest`: `texto_repeticion` juega `un_ano.txt` (cuatro asambleas) y comprueba que la repetición da la misma huella; `test_assembly.cpp` comprueba los datos, los días de asamblea, que la votación es la que dijo el sondeo de la víspera, los rechazos, el coste de insistir y que guardar y cargar en la víspera sigue igual.
-- `galsim_assembly_criteria --semillas 200`: las cifras de la asamblea frente a los objetivos de §6 (ver el ADR 0028).
+- `test_text_game.cpp` comprueba las frases agrupadas, lo que dice cada casa según la confianza, las rebajas en palabras, la asamblea sin propuestas, la vista de pruebas y la línea de lo que cambió; `test_death_causes.cpp`, la tabla de Iria; `test_naming.cpp`, que nadie se llama como su progenitor del mismo sexo.
+- `galsim_assembly_criteria --semillas 200 --comprobar`: las cifras de la asamblea frente a los criterios de P97 y las casas encabezadas por mujeres; la variedad por opción sale como «pendiente de la comida» (ver el ADR 0030).

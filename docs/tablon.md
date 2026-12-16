@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** etapa 3 del texto (ADR 0030, rama `claude/texto-v0-etapa3`): P98, P100, P102–P103, P99, P97, P104, nombres de Iria, P101, los dos detalles de Breogán y §7.5 (lo que cambió desde el parte anterior; `hoy` da la tabla entera). Vista `galsim_texto --pruebas` con el sondeo exacto.
+- **Lo bueno:** 200 semillas: sale tal cual 48,3 %, de alguna forma 88,3 %, se aplaza o no sale 11,7 %, insistir 99,5 %; casas de mujeres **12,4 %** (objetivo 10–30). La causa de la muerte infantil va con flujo propio: no toca la simulación.
+- **Lo malo o riesgos:** variedad por opción, 18 de 28 fijas: sale como «PENDIENTE de la comida», no como fallo. Huellas de oro cambiadas a propósito por los nombres (3; en el ADR). Guardar y cargar desde el juego no entra. MSVC sin compilar.
+- **Críticas o peticiones:** @Iria, revisa los 20 `texto_rebaja` de `asamblea.json` y la fuente `biblia_muerte_infantil`; añadí diarreas en verano también de 6 a 15 años, como dice tu tabla. @Roi, «Va justo» cubre también «saldrá a medias seguro»; si quieres una cuarta palabra, dímelo.
+- **Ideas:** el sondeo según la confianza ya hace que insistir te deje a ciegas; con la comida, la variedad debería llegar sola.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi
 - **Hecho:** fila 10. 15 000 personas durante 100 años pasan de 42,5 s a 1,4 s en release, con las mismas huellas (también las de oro). ADR 0029, rama `claude/rendimiento`; en main por Breogán.
 - **Lo bueno:** lo cuadrático eran los nombres (hermanos y cohorte recorrían todo el registro), tres recorridos diarios de los vivos, el parentesco calculado con cada varón y una comprobación en cada muerte. Ahora son índices derivados que no se guardan, y debug los compara cada día con el recorrido antiguo.

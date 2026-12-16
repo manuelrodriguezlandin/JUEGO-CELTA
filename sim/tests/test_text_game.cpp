@@ -290,3 +290,22 @@ TEST_CASE("The test view (--pruebas) shows the exact probe") {
     CHECK(probe.str().find("(Exacto: ") != std::string::npos);
     CHECK(probe.str().find("no te lo dice") == std::string::npos);
 }
+
+TEST_CASE("After the first report, the day tells what changed since the last one (§7.5)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream intro;
+    game->intro(intro);
+    CHECK(intro.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    std::ostringstream later;
+    REQUIRE(game->execute("seguir", later));
+    CHECK(later.str().find("Hoy en Castrolandín, respecto al último parte: ") != std::string::npos);
+    CHECK(later.str().find("Hoy en Castrolandín:\n") == std::string::npos);
+    std::ostringstream full;
+    REQUIRE(game->execute("hoy", full));
+    CHECK(full.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    std::ostringstream again;
+    REQUIRE(game->execute("parte", again));
+    CHECK(again.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+}

@@ -4,9 +4,11 @@
 #include <charconv>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <system_error>
 #include <utility>
 
@@ -310,7 +312,7 @@ void TextGame::report(std::ostream& out) {
             << adult_age << " años)\n";
     }
 
-    show_today(out);
+    show_today(out, false);
 
     // What happened since the last report.
     std::vector<std::string> lines;
@@ -424,7 +426,7 @@ void TextGame::report(std::ostream& out) {
     }
 }
 
-void TextGame::show_today(std::ostream& out) const {
+void TextGame::show_today(std::ostream& shown, bool full) {
     const std::int64_t today = world_.days_elapsed();
     if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today) return;
     const AgendaData& data = agenda_->data();
@@ -439,6 +441,10 @@ void TextGame::show_today(std::ostream& out) const {
             ++small;
         }
     }
+    // The table goes to a buffer: in full on the first report and with «hoy»;
+    // otherwise only what changed since the last report (P95 §7.5).
+    std::ostringstream out;
+    std::vector<std::uint8_t> present(activities + 1, 0);
     out << "Hoy en " << settlement_name(castro_) << ":\n";
     if (small > 0) out << "  Los pequeños (menos de " << data.params.work_age << " años): " << small << "\n";
     for (std::size_t slot = 0; slot < agenda_code::kSlots; ++slot) {
@@ -454,6 +460,7 @@ void TextGame::show_today(std::ostream& out) const {
             if (age < data.params.work_age) continue;
             const bool playing = plan->activity == agenda_code::kRest && age < kPlayUntilAge;
             ++primary[playing ? play : plan->activity];
+            present[playing ? play : plan->activity] = 1;
             if (plan->secondary != agenda_code::kRest) ++extra[plan->activity * activities + plan->secondary];
         }
         std::vector<std::size_t> order(activities + 1);
@@ -473,6 +480,27 @@ void TextGame::show_today(std::ostream& out) const {
         }
         out << "\n";
     }
+    const auto name = [&](std::size_t a) { return a == play ? std::string("Jugar") : data.activities[a].name; };
+    if (full || today_shown_.size() != present.size()) {
+        shown << out.str();
+    } else {
+        std::string started;
+        std::string ended;
+        for (std::size_t a = 0; a < present.size(); ++a) {
+            if (present[a] != 0 && today_shown_[a] == 0) started += (started.empty() ? "" : ", ") + name(a);
+            if (present[a] == 0 && today_shown_[a] != 0) ended += (ended.empty() ? "" : ", ") + name(a);
+        }
+        shown << "Hoy en " << settlement_name(castro_) << ", respecto al último parte: ";
+        if (started.empty() && ended.empty()) {
+            shown << "se hace lo mismo.";
+        } else {
+            if (!started.empty()) shown << "ahora sí: " << started;
+            if (!ended.empty()) shown << (started.empty() ? "" : "; ") << "ya no: " << ended;
+            shown << ".";
+        }
+        shown << " («hoy» para verlo entero.)\n";
+    }
+    today_shown_ = std::move(present);
 }
 
 std::int64_t TextGame::next_stop() const {
@@ -1021,7 +1049,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo)\n"
                "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
                "  semana [N]     avanza N semanas (igual)\n"
-               "  parte          repite el parte de hoy\n"
+               "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
+               "  hoy            lo que se hace hoy en Castrolandín, franja a franja\n"
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
@@ -1078,7 +1107,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         propose(rest, command == "proponer", out);
         return true;
     }
+    if (command == "hoy") {
+        show_today(out, true);
+        return true;
+    }
     if (command == "parte") {
+        today_shown_.clear();  // the whole table again
         reported_until_ = std::min(reported_until_, world_.days_elapsed() - 1);
         report(out);
         return true;

@@ -16,3 +16,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Asamblea (ADR 0028): sondeo = votar en una copia tras las propuestas ya en cola ese día; la prueba exige igualdad con la decisión real. Ojo con las edades: las órdenes se aplican con la fecha ya avanzada, así que el sondeo calcula casas y edades para el día de la asamblea, no para hoy.
 - Las casas provisionales cambian de número cuando muere su miembro menor: el estado «por casa» se guarda por persona (en todos los miembros).
 - MSVC: nada de `fopen` en pruebas (C4996 con /WX); usar ifstream.
+- Etapa 3 (ADR 0030): para cambiar el formato del bloque de un sistema sin subir `kSaveFormatVersion`, añadir la sección nueva al final y aceptar el bloque viejo si termina antes (`in.at_end()`); no escribirla si está vacía, para que el bloque sin estado no cambie (test_robustness mide tamaños fijos).
+- Las pruebas que guardan `provisional_households` de un día y luego avanzan deben acotar los ids nuevos (ASan lo pilló: los recién nacidos quedan fuera del vector).
+- Sanitize completo tarda ~5 min de ctest en local: lanzarlo en segundo plano y esperar con un bucle sobre su salida.
+
