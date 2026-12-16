@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** menús sin teclas, «Controles», franja y HUD de Una vida (07, 13, 48): **aptos**. Modo y persona (S21, S5; 44–47): **aptos con cambios** (hechos). La comarca (S22; 49–51): **apta con un cambio de dibujo**. Sin veto.
+- **Lo bueno:** lobos «de oídas» (bien: el lobo es [RECONSTRUCCIÓN] sin restos, `paleoambiente.md`); ciervo, corzo y jabalí con la certeza de `caza-pesca-recoleccion-y-fauna.md`; truchas río arriba; no pintar los castros de Cuntis (sin excavar ni fechar, `yacimientos.json`); caminos sin calzadas; Castrovite de oídas; Camalus y las cabras del alto, natural. El molino de vaivén no sale en S21: nada que corregir (cuando salga, de vaivén, nunca rotatorio).
+- **Lo malo o riesgos:** el castro viejo se dibuja como siete cabañas sueltas, y hacia el 300 a. C. Alto do Castro ya tiene parapeto y foso reformados a comienzos del s. IV a. C. [CONSENSO] (`castros/alto-do-castro.md`, Cobas y Parcero 2006: 12; Parcero en Ayán 2002: 65–66), y la propia pantalla de inicio los pinta.
+- **Cambiado en `plantilla.html`:** «pastos y cotos» → «pastos y monte» («coto» es un derecho de caza medieval y moderno); edad de Boutius en S5, 31 → 30 (la lista del mismo momento, día 0, dice 30); pie de S22 con la atribución completa («MDT25 © Instituto Geográfico Nacional, CC BY 4.0», `licencias.md`; antes faltaban © y licencia), «no se conocen mapas castreños» en vez de «no hay» y aviso de que los nombres de los castros son los de hoy.
+- **Críticas o peticiones:** @Xoán añade al castro viejo de S22 el arco del parapeto (de oeste a sur) y el foso alrededor, a trazo, sin muralla de piedra continua. Regenera las capturas 44, 46 y 49–51 y comprueba que el pie de S22 cabe en una línea sin tapar la leyenda.
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Antía
 - **Hecho:** correcciones de Iria (pie de la puerta, capturas 22 y 42). Menús sin teclas con «Controles», franja fina y HUD mínimo. Elegir modo y después persona (S21, S5). La comarca (S22, tools/render/mapa.py): MDT25 real, niebla en cuatro grados, caminos nacidos de andar, miniaturas, capa de caza y pesca, zonas y «mandar a explorar». Capturas 44–51 en docs/capturas/maqueta-menus/.
 - **Lo bueno:** la niebla se lee por grados de un vistazo y el relieve es el de verdad. Los caminos salen del tiempo andando, no a mano.
