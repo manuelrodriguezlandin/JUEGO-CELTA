@@ -1,0 +1,499 @@
+#pragma once
+
+// Construction, stage 1 (contract docs/diseno/construccion-contrato.md, P306-P320;
+// ADR 0043): the perishable hut of posts, wattle and daub with its thirteen
+// tasks, the provisional shelter, the repair of the roof, the ageing of roofs
+// and posts, where each house sleeps, the help of kin and the norm 100.
+//
+// Data: data/construccion.json ({"esquema": "construccion"}): works ("obra"),
+// tasks, materials, sources, tools, building plots ("solar"), the months of the
+// building season and of winter, the activities the norm 100 moves and the
+// named parameters. Codes are dense from 1 in file order and only appended.
+// Months are 1-12 in the file (as in actividades.json and calendario.json) and
+// 0 = January in the core (month masks, as month_of()).
+//
+// The registry of works: dense ids from 1 that are never reused; finished,
+// abandoned and ruined works are kept (the chronicle and Unreal cite "hut 7"
+// years later). A house work becomes a dwelling once its "habitable" tasks are
+// done: from then on its roof and posts age (P312).
+//
+// How a day goes, for each castro with construction (only the player's):
+//  1. Owners: a work belongs to its reference person (who headed the house when
+//     it was opened, P313); if they died or left, to their heir in the castro
+//     (partner, eldest child, nearest kin), else the work is left (building)
+//     or the dwelling is vacant. Each day a work belongs to the provisional
+//     household of the agenda that contains its owner.
+//  2. Dwellings: a house uses its best habitable dwelling; another one, or a
+//     vacant one, goes to the first house without a roof of the owner's kin
+//     (or any house, if vacant).
+//  3. Work: everyone whose morning or afternoon slot says "construir" takes, in
+//     id order, a task of their house's work, else of a roofless kin house's
+//     hut (kinship of the heads, P310), else loses the slot. The foreman takes
+//     the hardest available task; the others the first they can do (level >=
+//     difficulty - 2), else the easiest. Effective hours = slot hours x work
+//     factor (food) x yield of the level / yield of the reference level (P309).
+//     Requirements are those done at the start of the day.
+//  4. Quality (P312): level 50 %, material 20 %, tool 15 %, time 15 % (one grade
+//     down with haste: urgent priority or the norm 100 at 100 %); the foreman
+//     keeps tasks of difficulty >= 5 at his level - 2 on the days he works.
+//  5. Ageing (P312): each component loses 1 / (life in days) a day, the life
+//     being its years x durability of its quality (P132, with the weight of
+//     Construction) x durability of the roof material, within its range;
+//     storms (food weather T) take 15-30 % of a roof with the chance
+//     storm_house_share of the climate. Below cubierta_reparar a repair is
+//     opened for the repair months of the calendar (at once below the urgent
+//     threshold); posts below postes_torcidos twist and the house opens a new
+//     hut in season; posts at 0 ruin the dwelling.
+//  6. Where each house sleeps (P314): own dwelling; else a kin house's with
+//     room; else the old castro or a shelter (bold houses at once, prudent ones
+//     after castro_viejo_semanas out of winter). New houses open a hut in the
+//     building season (P313).
+//  7. The norm 100 (P315): the agenda moves reassignable slots of roofless
+//     houses with a hut to build; the construction counts, per person, the
+//     field slots moved in the ventana_siembra_dias before each spring sowing,
+//     and the food sows x (1 - siembra_coste_norma x L) (field_share_lost).
+//
+// What the others read (no one else writes here, and this system writes in no
+// other one): the agenda reads plan_view() of the state at the start of the
+// day (the day before, P318) and task_of() is the place of a slot (P311); the
+// food reads field_share_lost(); the assembly reads roofless() for sin_techo.
+//
+// Determinism: integers and Fixed only; draws from World::stream keyed by
+// (purpose, entity, day or year) with the tag "BILD"; works, houses and people
+// in id order. The system is registered in every castro switched off (no state,
+// out of the hash, ADR 0026) and the founding switches it on for the new castro.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/epochs.hpp"
+#include "galsim/farming.hpp"
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/people.hpp"
+#include "galsim/settlements.hpp"
+#include "galsim/skills.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class AssemblySystem;
+class DemographySystem;
+class FoodSystem;
+
+using WorkId = std::uint32_t;
+inline constexpr WorkId kNoWork = 0;
+
+namespace build_code {
+// Classes of work ("clase").
+inline constexpr std::uint8_t kHouse = 0;
+inline constexpr std::uint8_t kShelter = 1;
+inline constexpr std::uint8_t kRepair = 2;
+inline constexpr std::uint8_t kCommon = 3;
+// Scale of a task with the diameter ("escala").
+inline constexpr std::uint8_t kFixed = 0;
+inline constexpr std::uint8_t kPerimeter = 1;
+inline constexpr std::uint8_t kSurface = 2;
+// The material chosen by the plan ("@cubierta") and a place taken from it.
+inline constexpr std::uint8_t kChosenCover = 0xFE;
+inline constexpr std::int32_t kCoverPlace = -2;
+// Status of a work.
+inline constexpr std::uint8_t kBuilding = 0;   // not habitable yet (or a repair in progress)
+inline constexpr std::uint8_t kHabitable = 1;  // a dwelling with tasks left
+inline constexpr std::uint8_t kFinished = 2;   // a dwelling with every task done
+inline constexpr std::uint8_t kClosed = 3;     // finished repair, left, ruined or undone shelter
+// Housing of a house (value of event_kind::kHousing; 0 = none yet).
+inline constexpr std::uint8_t kNoHousing = 0;
+inline constexpr std::uint8_t kOldCastro = 1;
+inline constexpr std::uint8_t kInShelter = 2;
+inline constexpr std::uint8_t kWithKin = 3;
+inline constexpr std::uint8_t kOwnHabitable = 4;
+inline constexpr std::uint8_t kOwnFinished = 5;
+// Condition of a dwelling (value of event_kind::kWorkCondition).
+inline constexpr std::uint8_t kSound = 0;
+inline constexpr std::uint8_t kLeaking = 1;
+inline constexpr std::uint8_t kRoofless = 2;
+inline constexpr std::uint8_t kTwisted = 3;
+// Priority (order 401).
+inline constexpr std::uint8_t kUrgent = 1;
+inline constexpr std::uint8_t kNormal = 2;
+inline constexpr std::uint8_t kCalm = 3;
+// Quality grades (P132): tosca, corriente, buena, fina, de las que se recuerdan.
+inline constexpr std::size_t kGrades = 5;
+// Flags of plan_view.
+inline constexpr std::uint8_t kViewActive = 1;      // construction is on in the person's castro
+inline constexpr std::uint8_t kViewHouseWork = 2;   // own house's hut or shelter, or a roofless kin's hut
+inline constexpr std::uint8_t kViewRepair = 4;      // own house's repair
+inline constexpr std::uint8_t kViewAnyWork = 8;     // any of them
+inline constexpr std::uint8_t kViewNorm = 16;       // the norm 100 moves this person's slots (norm_pct)
+inline constexpr std::uint8_t kViewNearHome = 32;   // a task near home is available (for those who must stay)
+}  // namespace build_code
+
+// Test order that forces the norm 100 without a vote (criteria tools):
+// target = settlement, params = {p0, p1}.
+inline constexpr std::uint32_t kTestBuildNorm = order_kind::kTestFirst + 0x0B00U;
+
+struct BuildMaterial {
+    std::string id;
+    std::string name;
+    std::uint8_t source = 0;
+    std::string unit;
+    Fixed carry_kg;
+    std::uint16_t month_mask = 0;  // bit m = month m (0 = January)
+    Fixed durability;              // of a roof of this material
+};
+
+struct BuildSource {
+    std::string id;
+    std::string name;
+    std::uint8_t place = 0;  // agenda place
+    std::vector<std::pair<std::string, std::int32_t>> distance_m;  // castro -> metres
+};
+
+struct BuildTool {
+    std::string id;
+    std::string name;
+    std::uint8_t skill = 0;
+};
+
+struct BuildTaskDef {
+    std::string id;
+    std::string name;
+    Fixed days;  // workdays at the default diameter
+    std::uint8_t scale = build_code::kFixed;
+    std::vector<std::uint8_t> needs;  // task indices it requires
+    std::uint8_t skill = 0;
+    std::int32_t difficulty = 1;
+    Effort effort = Effort::None;
+    std::int32_t min_age = 12;
+    std::int32_t max_people = 4;
+    std::int32_t place = 0;  // agenda place, or kCoverPlace
+    std::vector<std::uint8_t> tools;
+    std::vector<std::pair<std::uint8_t, Fixed>> materials;  // material index or kChosenCover, amount
+    Fixed haul_share;
+};
+
+struct Component {
+    Fixed years;
+    Fixed min_years;
+    Fixed max_years;
+    std::uint32_t task_mask = 0;  // positions in the work's task list
+};
+
+struct BuildWorkDef {
+    std::string id;
+    std::string name;
+    std::uint8_t cls = build_code::kHouse;
+    std::vector<std::string> epochs;
+    std::vector<std::pair<std::int32_t, std::int32_t>> epoch_years;  // first and last year of each
+    std::int32_t diameter_min_dm = 0;
+    std::int32_t diameter_max_dm = 0;
+    std::int32_t diameter_default_dm = 0;
+    std::vector<std::uint8_t> covers;  // material indices
+    std::uint8_t default_cover = 0xFF;
+    std::vector<std::uint8_t> tasks;   // task indices, in order
+    std::vector<std::uint32_t> requires_mask;  // per position: positions it needs done
+    std::uint32_t roof_mask = 0;       // positions
+    std::uint32_t habitable_mask = 0;  // positions
+    std::uint32_t habitable_closure = 0;  // positions needed for habitable, requirements included
+    Component roof;
+    Component posts;
+    std::int32_t life_min_days = 0;  // shelter
+    std::int32_t life_max_days = 0;
+    Fixed m2_per_person;
+    bool uses_cover = false;
+};
+
+struct BuildSite {
+    std::string castro;
+    std::int32_t x_dm = 0;
+    std::int32_t y_dm = 0;
+    std::int32_t max_diameter_dm = 0;
+};
+
+// Named parameters ("parametro" records; kBuildParameters in construction.cpp and
+// its twin CONSTRUCTION_PARAMETERS in tools/validar_datos.py).
+struct BuildParams {
+    std::int32_t hours_per_day = 9;
+    std::int32_t reference_level = 4;
+    Fixed roof_leaking;
+    Fixed roof_gone;
+    Fixed roof_repair;
+    Fixed roof_repair_urgent;
+    Fixed roof_accept_repair;
+    Fixed posts_twisted;
+    Fixed storm_min;
+    Fixed storm_max;
+    Fixed storm_good;
+    std::int32_t old_castro_weeks = 6;
+    Fixed crowding;
+    std::int32_t haste_grades = 1;
+    std::int32_t max_kinship = 4;
+    Fixed sowing_cost;
+    std::int32_t sowing_window_days = 30;
+    Fixed initial_min;
+    Fixed initial_max;
+    std::int32_t quality_ordinary = 4;
+    std::int32_t quality_grade = 2;
+    std::int32_t grade_from_ordinary = 3;  // corriente from this effective level (tosca below)
+    std::int32_t grade_from_good = 5;
+    std::int32_t grade_from_fine = 7;
+    std::int32_t grade_from_memorable = 9;
+    std::int32_t gap_dm = 10;
+    std::int32_t croa_x_dm = 465;
+    std::int32_t croa_y_dm = 275;
+};
+
+class ConstructionData {
+public:
+    std::vector<BuildWorkDef> works;
+    std::vector<BuildTaskDef> tasks;
+    std::vector<BuildMaterial> materials;
+    std::vector<BuildSource> sources;
+    std::vector<BuildTool> tools;
+    std::vector<BuildSite> sites;
+    BuildParams params;
+    std::uint16_t season_mask = 0;  // months a house without a dwelling opens a hut
+    std::uint16_t winter_mask = 0;  // months a prudent house does not open a shelter
+    std::uint16_t repair_mask = 0;  // months of the calendar task reparacion_casas
+    std::uint32_t reassignable = 0;  // bit a = agenda activity a (norm 100)
+    std::uint32_t field = 0;         // bit a = agenda activity a counted as field
+    std::uint8_t build_activity = 0;  // agenda activity "construir"
+    std::size_t agenda_places = 0;
+    // From habilidades.json (P132): yield and durability by level, the weight of
+    // each skill, the quality weights and the skill "construccion".
+    std::array<Fixed, skill_code::kLevels> yield{};
+    std::array<Fixed, skill_code::kLevels> durability{};
+    std::vector<Fixed> skill_weight;
+    Fixed quality_level;
+    Fixed quality_material;
+    Fixed quality_tool;
+    Fixed quality_time;
+    std::uint8_t building_skill = 0;
+    std::uint64_t fingerprint = 0;  // a save of other data is rejected
+
+    // Work definitions by class (the first one), or nullptr.
+    const BuildWorkDef* first_of_class(std::uint8_t cls) const noexcept;
+    std::uint8_t work_index(const BuildWorkDef* def) const noexcept;
+    // Quality grade (0..4) of an effective level.
+    std::size_t grade_of(Fixed quality) const noexcept;
+};
+
+struct ConstructionLoadResult {
+    std::optional<ConstructionData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/construccion.json, resolving agenda places and
+// activities, skills and their tasks, epochs and the calendar task
+// "reparacion_casas". Mirrors check_construction of tools/validar_datos.py.
+ConstructionLoadResult construction_from_json(const json::Value& document, const AgendaData& agenda,
+                                              const SkillsData& skills, const FarmingData& farming,
+                                              const EpochTable& epochs);
+ConstructionLoadResult load_construction(const std::string& path, const AgendaData& agenda, const SkillsData& skills,
+                                         const FarmingData& farming, const EpochTable& epochs);
+
+class ConstructionSystem final : public System {
+public:
+    struct TaskState {
+        Fixed required;  // effective hours
+        Fixed done;      // effective hours (<= required)
+        Fixed hours;     // real hours of the people who did it
+        Fixed quality;   // sum of real hours x quality
+        friend bool operator==(const TaskState&, const TaskState&) = default;
+    };
+    struct Work {
+        WorkId id = kNoWork;
+        std::uint8_t type = 0;  // index in ConstructionData::works
+        SettlementId settlement = kNoSettlement;
+        PersonId owner = kNobody;  // reference person (kNobody: vacant or common)
+        WorkId target = kNoWork;   // repair: the dwelling
+        std::int64_t opened = 0;
+        std::int64_t habitable_day = -1;
+        std::int64_t finished_day = -1;
+        std::int64_t closed_day = -1;
+        std::uint8_t status = build_code::kBuilding;
+        std::uint8_t close_reason = 0;  // event_kind::work_close
+        std::uint8_t priority = build_code::kNormal;
+        bool paused = false;
+        bool urgent_repair = false;  // repair outside its months
+        PersonId foreman = kNobody;  // chosen by order 402 (kNobody: the default)
+        std::int32_t x_dm = 0;
+        std::int32_t y_dm = 0;
+        std::int32_t diameter_dm = 0;
+        std::int32_t door_deg = 0;
+        std::uint8_t cover = 0xFF;  // material index
+        Fixed initial;              // share done at the start (P37)
+        Fixed real_hours;           // real hours of everybody
+        Fixed repair_share;         // repair: the part of the roof it restores
+        std::vector<TaskState> tasks;
+        // Dwelling.
+        Fixed roof;
+        Fixed posts;
+        Fixed roof_quality;   // effective level
+        Fixed posts_quality;  // effective level
+        std::int64_t expires = -1;  // shelter
+        std::uint8_t condition = build_code::kSound;
+        friend bool operator==(const Work&, const Work&) = default;
+    };
+    // Per person (house state written in every member, as the assembly does).
+    struct PersonState {
+        std::uint8_t housing = build_code::kNoHousing;
+        WorkId sleeps_in = kNoWork;
+        std::int64_t old_since = -1;  // first day in the old castro of the current stretch
+        std::array<std::uint16_t, 2> field_slots{};  // beans, millets windows: field slots planned
+        std::array<std::uint16_t, 2> field_moved{};  // of them, moved to the hut by the norm 100
+        friend bool operator==(const PersonState&, const PersonState&) = default;
+    };
+    // A slot of today (derived, not saved): who worked on what.
+    struct Assignment {
+        PersonId person = kNobody;
+        std::uint8_t slot = 0;
+        WorkId work = kNoWork;
+        std::uint8_t task = 0;  // position in the work's task list
+        std::uint8_t place = 0;
+        Fixed hours;
+        Fixed effective;
+    };
+    // Diagnostics for the criteria tool (derived, not saved nor hashed).
+    struct Stats {
+        std::int64_t build_slots = 0;  // morning and afternoon slots of "construir"
+        std::int64_t lost_slots = 0;   // of them, without a task
+        std::int64_t minors = 0;       // under a task's minimum age assigned (must stay 0)
+        std::array<Fixed, 12> repair_hours{};  // real hours of repairs by month
+        Fixed hard_hours;                       // difficulty >= 5 when someone of the house could
+        Fixed hard_hours_able;                  // of them, done by someone at difficulty - 2 or more
+        Fixed roof_restored;                    // sum of the roof restored by repairs (roofs)
+        std::int64_t dwelling_days = 0;         // days of standing dwellings
+    };
+
+    ConstructionSystem(ConstructionData data, const AgendaSystem* agenda, const DemographySystem* demography,
+                       const AssemblySystem* assembly, const FoodSystem* food, const SkillsSystem* skills);
+
+    std::string_view name() const noexcept override { return "construction"; }
+    void on_day(World& world) override;
+    OrderResult on_order(World& world, const Order& order) override;
+    bool has_state() const noexcept override { return !settlements_.empty(); }
+
+    // Switches the construction on for `settlement` today: every house opens its
+    // hut with part of it done (P37) and sleeps as P314 says. Call it after the
+    // people are there and before the agenda plans the day. False if already on
+    // or unknown.
+    bool enable(World& world, SettlementId settlement);
+    bool enabled_for(SettlementId settlement) const noexcept;
+    // Whether a proposal kind is carried out here (100).
+    static bool executes(std::uint32_t kind) noexcept;
+
+    // For the agenda (P318): flags of each person (index id - 1) from the state
+    // at the start of `day`, with the agenda's households of that day.
+    void plan_view(const World& world, std::int64_t day, std::span<const PersonId> household,
+                   std::vector<BuildPlanView>& out) const;
+    // For the food (P315): share L of the field slots of `members` moved to the
+    // huts by the norm 100 in the window before a spring sowing (0 beans, 1
+    // millets), 0..1.
+    Fixed field_share_lost(std::span<const PersonId> members, std::size_t sowing) const noexcept;
+    // For the assembly (sin_techo, contract §5.2): 1 - progress of the house's
+    // hut toward habitable, 0 if it sleeps under its own roof or with kin.
+    Fixed roofless(std::span<const PersonId> members) const noexcept;
+    // Houses of `settlement` that do not sleep under their own roof nor with
+    // kin (campaign P267), on the last day processed.
+    std::int32_t houses_without_roof(const World& world, SettlementId settlement) const;
+
+    // Queries.
+    std::span<const Work> works() const noexcept { return works_; }
+    const Work* find(WorkId id) const noexcept;
+    const PersonState* person(PersonId id) const noexcept;
+    // Today's task of a person in a slot (P311), or nullptr.
+    const Assignment* task_of(PersonId id, std::size_t slot) const noexcept;
+    std::span<const Assignment> today() const noexcept { return today_; }
+    std::int64_t worked_day() const noexcept { return worked_day_; }
+    // Progress of a work, 0..1000 (effective hours done / required).
+    std::int32_t progress(const Work& work) const noexcept;
+    // Progress toward habitable, 0..1000.
+    std::int32_t habitable_progress(const Work& work) const noexcept;
+    // Quality of a task (effective level) and its grade; 0 if not started.
+    Fixed task_quality(const Work& work, std::size_t task) const noexcept;
+    // Foreman of a work today (order 402 or the default), or kNobody.
+    PersonId foreman_of(const World& world, const Work& work) const;
+    const Stats& stats() const noexcept { return stats_; }
+    const ConstructionData& data() const noexcept { return data_; }
+
+    std::uint64_t state_hash() const noexcept override;
+    void save(Writer& out) const override;
+    bool load(Reader& in) override;
+
+    struct ForcedNorm {
+        std::int64_t day = 0;
+        SettlementId settlement = kNoSettlement;
+        std::array<std::int64_t, 2> params{};
+        friend bool operator==(const ForcedNorm&, const ForcedNorm&) = default;
+    };
+
+private:
+    struct House {
+        PersonId id = kNobody;   // household id
+        PersonId ref = kNobody;  // head (or lowest member)
+        std::vector<PersonId> members;
+        WorkId dwelling = kNoWork;  // in use
+        std::uint8_t housing = build_code::kNoHousing;
+    };
+    struct Norm {
+        bool found = false;
+        std::int64_t day = 0;
+        std::array<std::int64_t, 2> params{};
+    };
+
+    // The houses of `settlement` with the given households (index id - 1).
+    void collect_houses(const World& world, SettlementId settlement, std::span<const PersonId> household,
+                        std::int64_t day, std::vector<House>& out, std::vector<std::uint32_t>& house_of) const;
+    Norm norm(SettlementId settlement, std::int64_t day) const;
+    std::int32_t norm_pct(const Norm& n, std::int64_t day) const noexcept;
+    // Bit p = task position p is available today (requirements done, work left,
+    // material in season, not paused, repair months).
+    std::uint32_t available(const Work& work, std::int32_t month) const noexcept;
+    std::uint32_t done_mask(const Work& work) const noexcept;
+    bool is_dwelling(const Work& work) const noexcept;
+    bool has_roof(const Work& work) const noexcept;
+    std::optional<std::int32_t> kin_gens(const People& people, PersonId a, PersonId b) const;
+    PersonId heir_of(const World& world, PersonId owner, SettlementId settlement) const;
+    WorkId open_work(World& world, std::uint8_t type, SettlementId settlement, PersonId owner, std::int32_t x_dm,
+                     std::int32_t y_dm, std::int32_t diameter_dm, std::int32_t door_deg, std::uint8_t cover);
+    bool find_site(const World& world, SettlementId settlement, std::int32_t diameter_dm, std::int32_t& x,
+                   std::int32_t& y) const;
+    bool site_free(SettlementId settlement, std::int32_t x, std::int32_t y, std::int32_t diameter_dm,
+                   WorkId ignore) const;
+    void update_housing(World& world, SettlementId settlement, std::int64_t today);
+    Fixed level_yield(std::int32_t level, std::size_t skill) const noexcept;
+    Fixed contribution_quality(std::int32_t level, bool haste) const noexcept;
+    void close(World& world, Work& work, std::uint32_t reason);
+    void process(World& world, SettlementId settlement);
+
+    ConstructionData data_;
+    const AgendaSystem* agenda_ = nullptr;
+    const DemographySystem* demography_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
+    const FoodSystem* food_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
+    std::vector<SettlementId> settlements_;  // sorted
+    std::vector<Work> works_;                // index = id - 1
+    std::vector<PersonState> people_;        // index = PersonId - 1
+    std::vector<ForcedNorm> forced_;
+    // Derived (not saved).
+    std::vector<Assignment> today_;
+    std::int64_t worked_day_ = -1;
+    Stats stats_;
+    mutable std::vector<std::pair<std::uint64_t, std::int8_t>> kin_cache_;  // (a, b) -> gens or -1; sorted
+    // Scratch buffers.
+    std::vector<House> houses_;
+    std::vector<std::uint32_t> house_of_;
+};
+
+}  // namespace galsim

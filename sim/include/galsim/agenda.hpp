@@ -69,8 +69,19 @@
 
 namespace galsim {
 
+class ConstructionSystem;
 class DemographySystem;
 class SkillsSystem;
+
+// What the construction tells the agenda about a person for a day
+// (ConstructionSystem::plan_view, ADR 0043): flags build_code::kView..., the
+// priority of the work the person would go to (1 urgent, 2 normal, 3 calm)
+// and the chance in % that the norm 100 moves a reassignable slot to the hut.
+struct BuildPlanView {
+    std::uint8_t flags = 0;
+    std::uint8_t priority = 2;
+    std::uint8_t norm_pct = 0;
+};
 
 namespace agenda_code {
 // Slots (fixed by the design: the code relies on their meaning).
@@ -88,6 +99,21 @@ constexpr bool has_slot(std::uint8_t mask, std::size_t slot) noexcept {
     return slot < 8 && ((static_cast<unsigned>(mask) >> slot) & 1U) != 0;
 }
 }  // namespace agenda_code
+
+// Conditions of a variant ("condicion"; ADR 0026, 0043). Fixed codes.
+namespace variant_condition {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kNewSettlement = 1;  // "castro_nuevo": first dias_castro_nuevo days
+// With the construction on in the person's castro (P318), the house (or a
+// roofless kin house it helps) has a hut or shelter with a task available
+// ("obra_casa"), a repair ("obra_reparacion") or any of them ("obra"), as the
+// construction saw it at the start of the day. Without it, "obra_casa" is
+// "castro_nuevo" and the other two always hold, so worlds without
+// construction plan as before.
+inline constexpr std::uint8_t kHouseWork = 2;
+inline constexpr std::uint8_t kRepairWork = 3;
+inline constexpr std::uint8_t kAnyWork = 4;
+}  // namespace variant_condition
 
 enum class Effort : std::uint8_t { None, Strength, Dexterity };
 enum class Noise : std::uint8_t { None, Soft, Loud };
@@ -112,7 +138,7 @@ struct ActivityVariant {
     std::uint8_t place = agenda_code::kHome;
     std::uint16_t month_mask = 0x0FFF;  // bit m = active in month m (0 = January)
     Fixed weight;                        // free-choice weight; 0 = only as a fixed task
-    bool new_settlement_only = false;    // "condicion": "castro_nuevo" (first dias_castro_nuevo days)
+    std::uint8_t condition = variant_condition::kNone;  // "condicion"
     bool active_in(std::int32_t month) const noexcept {
         return month >= 0 && month < 12 && ((static_cast<unsigned>(month_mask) >> month) & 1U) != 0;
     }
@@ -266,6 +292,13 @@ public:
     // (P136, ADR 0037). The agenda only reads the levels: it writes nothing
     // and draws from its own streams, so it is still pure output.
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
+    // The construction (owned by the same world, may be null): the variants
+    // with a work condition weigh only where the house has a work, times its
+    // priority, and the norm 100 moves reassignable slots of roofless houses
+    // to "construir" with its own stream (P315, P318; ADR 0043). The agenda
+    // reads the state of the construction at the start of the day (the day
+    // before) and still writes nothing.
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
     bool has_state() const noexcept override { return enabled_; }
 
     // Plans today for every living person with a home (replaces the plan).
@@ -282,6 +315,11 @@ public:
     // the next day is planned.
     PersonId household_of(PersonId id) const noexcept;
     PersonId host_of(PersonId id) const noexcept;
+    // Derived from the day's planning like household_of (not saved): whether
+    // the person must stay near home today, and the activity a slot had before
+    // the norm 100 moved it to "construir" (agenda_code::kNone if not moved).
+    bool near_home_only(PersonId id) const noexcept;
+    std::uint8_t moved_from(PersonId id, std::size_t slot) const noexcept;
     // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
     std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
     const AgendaData& data() const noexcept { return data_; }
@@ -296,11 +334,15 @@ private:
     AgendaData data_;
     const DemographySystem* demography_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
     std::vector<PersonId> household_;  // derived, not saved; index = PersonId - 1
     std::vector<PersonId> host_;       // derived, not saved; index = PersonId - 1
+    std::vector<std::uint8_t> near_home_;  // derived, not saved; index = PersonId - 1
+    std::vector<std::array<std::uint8_t, agenda_code::kSlots>> moved_;  // derived, not saved
+    std::vector<BuildPlanView> build_view_;  // scratch of plan_today
 };
 
 }  // namespace galsim

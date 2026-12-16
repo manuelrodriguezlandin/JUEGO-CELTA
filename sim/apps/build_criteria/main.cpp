@@ -1,0 +1,555 @@
+// Criteria of the construction, stage 1 (ADR 0043; contract
+// docs/diseno/construccion-contrato.md §10, K1-K11): plays the founding of
+// Castrolandín for many seeds (the first year, with the norm 100 "a" by default
+// and forced "c") and a few seeds for decades, and prints each criterion with
+// its target. Exit code 1 with --comprobar if any fails. Doubles are only for
+// the report.
+//
+//   galsim_build_criteria [--semillas 200] [--largas 20] [--anios 50] [--datos data]
+//                         [--comprobar] [--detalle SEMILLA]
+//
+// --detalle prints, for one seed, the houses and their huts at 31 October.
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
+#include "galsim/food.hpp"
+#include "galsim/scenario.hpp"
+
+namespace {
+
+using namespace galsim;
+using Clock = std::chrono::steady_clock;
+
+constexpr std::int32_t kOct31 = 303;  // day of the year (0 = 1 January)
+constexpr std::int32_t kApr15 = 104;
+constexpr std::int32_t kJun30 = 180;
+constexpr std::uint64_t kGoldenWithout = 0x5B26BCECD43FA54EULL;  // ADR 0037, before the construction
+
+double seconds_since(Clock::time_point t0) { return std::chrono::duration<double>(Clock::now() - t0).count(); }
+
+// Wall time of the construction against the whole day.
+class Profile final : public SystemObserver {
+public:
+    explicit Profile(std::size_t construction) : construction_(construction) {}
+    void before(std::size_t) override { start_ = Clock::now(); }
+    void after(std::size_t index) override {
+        const double s = seconds_since(start_);
+        total += s;
+        if (index == construction_) mine += s;
+    }
+    double total = 0;
+    double mine = 0;
+
+private:
+    std::size_t construction_;
+    Clock::time_point start_{};
+};
+
+struct Line {
+    std::string id;
+    std::string text;
+    std::string measured;
+    bool met = true;
+};
+
+std::string fmt(const char* f, double a, double b = 0, double c = 0) {
+    char buffer[256];
+    std::snprintf(buffer, sizeof(buffer), f, a, b, c);
+    return buffer;
+}
+
+double median(std::vector<double> v) {
+    if (v.empty()) return 0;
+    std::sort(v.begin(), v.end());
+    return v[v.size() / 2];
+}
+
+std::string date_text(double doy) {
+    static const char* const kMonths[] = {"enero", "febrero", "marzo", "abril", "mayo", "junio",
+                                          "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
+    if (doy >= kDaysPerYear) return "después del 31 de diciembre";
+    const auto d = static_cast<std::int32_t>(doy);
+    char buffer[64];
+    std::snprintf(buffer, sizeof(buffer), "%d de %s", day_of_month(d), kMonths[month_of(d)]);
+    return buffer;
+}
+
+std::size_t index_of(const World& world, std::string_view name) {
+    for (std::size_t i = 0; i < world.system_count(); ++i) {
+        if (world.system_name(i) == name) return i;
+    }
+    return world.system_count();
+}
+
+std::int64_t spring_area(const FoodSystem& food, const World& world, SettlementId settlement) {
+    std::int64_t area = 0;
+    for (const HouseFood& h : food.houses(world, settlement)) {
+        area += h.area_m2[food_code::kMillet] + h.area_m2[food_code::kFoxtail] + h.area_m2[food_code::kBean];
+    }
+    return area;
+}
+
+// Counters of absurd cases (K5).
+struct Absurd {
+    std::int64_t two_huts = 0;   // house-days with two huts being built
+    std::int64_t minors = 0;     // under-age people assigned
+    std::int64_t ghost = 0;      // work-days that advanced without anybody
+    std::int64_t build_slots = 0;
+    std::int64_t lost_slots = 0;
+};
+
+void check_absurd(const World& world, const ConstructionSystem& c, const AgendaSystem& agenda,
+                  std::vector<std::int64_t>& done_before, Absurd& out) {
+    const auto works = c.works();
+    if (done_before.size() < works.size()) done_before.resize(works.size(), -1);
+    std::vector<std::pair<PersonId, WorkId>> open;
+    for (const auto& w : works) {
+        std::int64_t done = 0;
+        for (const auto& t : w.tasks) done += t.done.raw();
+        const std::int64_t before = done_before[w.id - 1];
+        done_before[w.id - 1] = done;
+        if (c.data().works[w.type].cls == build_code::kHouse && w.status == build_code::kBuilding && !w.paused &&
+            w.owner != kNobody) {
+            const Person* p = world.people().find(w.owner);
+            if (p != nullptr && !p->is_dead()) open.emplace_back(agenda.household_of(w.owner), w.id);
+        }
+        if (before < 0 || done <= before || c.worked_day() != world.days_elapsed() - 1) continue;
+        bool someone = false;
+        for (const auto& a : c.today()) someone = someone || a.work == w.id;
+        if (!someone) ++out.ghost;
+    }
+    std::sort(open.begin(), open.end());
+    for (std::size_t i = 1; i < open.size(); ++i) {
+        if (open[i].first == open[i - 1].first && open[i].first != kNobody) ++out.two_huts;
+    }
+}
+
+struct YearOne {
+    double under_roof = 0;  // K1: share of houses
+    std::vector<double> own_roof_doy;
+    std::vector<double> hut_hours;  // K3: real hours / (1 - initial) of the founding huts finished
+    std::int64_t area = 0;          // spring area after the millet sowing (m2)
+    std::int64_t hunger_deaths = 0;
+    std::int64_t moved = 0;  // field slots moved by the norm 100
+    Absurd absurd;
+    Fixed hard;
+    Fixed hard_able;
+    std::int64_t link_checks = 0;
+    std::int64_t link_failures = 0;
+    double construction_seconds = 0;
+    double day_seconds = 0;
+};
+
+// Plays the first year of a founding; pct < 0: no order (the default norm).
+YearOne play_year_one(std::uint64_t seed, const std::string& data_dir, std::int64_t pct, bool detail) {
+    YearOne r;
+    FoundingSetup setup = create_founding(seed, from_bce(300), data_dir);
+    if (!setup || setup.construction == nullptr) {
+        std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
+        std::exit(2);
+    }
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const AgendaSystem& agenda = *setup.agenda;
+    const SettlementId castro = setup.founded;
+    Profile profile(index_of(world, "construction"));
+    world.set_observer(&profile);
+    if (pct >= 0) {
+        OrderRequest order;
+        order.day = world.days_elapsed() + 1;
+        order.kind = kTestBuildNorm;
+        order.target = castro;
+        order.params[0] = pct;
+        world.submit_test_order(order);
+    }
+    // The founding huts and the day their house first sleeps under its own roof.
+    std::vector<std::pair<WorkId, PersonId>> huts;
+    for (const auto& w : c.works()) {
+        if (c.data().works[w.type].cls == build_code::kHouse) huts.emplace_back(w.id, w.owner);
+    }
+    std::vector<double> own_day(huts.size(), static_cast<double>(kDaysPerYear));
+    std::vector<std::int64_t> done_before;
+    const std::int64_t end = setup.start_day + kDaysPerYear;
+    const std::int32_t after_millets = setup.food->data().params.day_sow_millets + 1;
+    bool k1_done = false;
+    while (world.days_elapsed() < end) {
+        world.step_days(1);
+        const std::int32_t doy = world.date().day_of_year;
+        check_absurd(world, c, agenda, done_before, r.absurd);
+        for (std::size_t i = 0; i < huts.size(); ++i) {
+            const auto* s = c.person(huts[i].second);
+            if (own_day[i] >= kDaysPerYear && s != nullptr && s->housing >= build_code::kOwnHabitable &&
+                world.days_elapsed() - setup.start_day < kDaysPerYear) {
+                own_day[i] = static_cast<double>(doy);
+            }
+        }
+        if (doy == after_millets) r.area = spring_area(*setup.food, world, castro);
+        // K11: the assembly's sin_techo is the construction's roofless(), house by house.
+        if ((world.days_elapsed() - setup.start_day) % 30 == 0) {
+            const std::vector<PersonId> household =
+                provisional_households(world, agenda.data().params, setup.demography, world.days_elapsed());
+            std::int32_t roofless_houses = 0;
+            for (const AssemblyHouse& h : setup.assembly->houses(world, world.days_elapsed())) {
+                std::vector<PersonId> members;
+                for (const PersonId id : world.people().living()) {
+                    if (household[id - 1] == h.house && world.people().find(id)->home == castro) members.push_back(id);
+                }
+                ++r.link_checks;
+                const Fixed value = c.roofless(members);
+                if (h.indicators[assembly_code::kRoofless] != value) ++r.link_failures;
+                bool housed = false;
+                bool known = false;
+                for (const PersonId id : members) {
+                    const auto* s = c.person(id);
+                    known = known || (s != nullptr && s->housing != build_code::kNoHousing);
+                    housed = housed || (s != nullptr && s->housing >= build_code::kWithKin);
+                }
+                roofless_houses += known && !housed ? 1 : 0;
+            }
+            ++r.link_checks;
+            if (roofless_houses != c.houses_without_roof(world, castro)) ++r.link_failures;
+        }
+        if (doy == kOct31 && !k1_done) {
+            k1_done = true;
+            std::int32_t houses = 0;
+            std::int32_t under = 0;
+            for (const PersonId id : world.people().living()) {
+                if (world.people().find(id)->home != castro || agenda.household_of(id) != id) continue;
+                ++houses;
+                const auto* s = c.person(id);
+                under += s != nullptr && s->housing >= build_code::kWithKin ? 1 : 0;
+                if (detail) {
+                    std::printf("  casa %u: vivienda %u\n", id, s != nullptr ? unsigned{s->housing} : 0U);
+                }
+            }
+            r.under_roof = houses > 0 ? static_cast<double>(under) / houses : 0;
+            if (detail) {
+                for (const auto& w : c.works()) {
+                    std::printf("  obra %u tipo %u dueño %u estado %u avance %d habitable %d horas %.0f inicial %.2f\n",
+                                w.id, w.type, w.owner, w.status, c.progress(w), c.habitable_progress(w),
+                                w.real_hours.to_double(), w.initial.to_double());
+                }
+            }
+        }
+    }
+    r.own_roof_doy = own_day;
+    for (const auto& [id, owner] : huts) {
+        const auto* w = c.find(id);
+        if (w != nullptr && w->finished_day >= 0 && w->initial < Fixed::one()) {
+            r.hut_hours.push_back(w->real_hours.to_double() / (1.0 - w->initial.to_double()));
+        }
+    }
+    for (const PersonId id : world.people().living()) {
+        const auto* s = c.person(id);
+        if (s != nullptr) r.moved += s->field_moved[0] + s->field_moved[1];
+    }
+    const FoodLedger* ledger = setup.food->ledger(castro);
+    r.hunger_deaths = ledger != nullptr ? ledger->hunger_deaths : 0;
+    r.absurd.minors = c.stats().minors;
+    r.absurd.build_slots = c.stats().build_slots;
+    r.absurd.lost_slots = c.stats().lost_slots;
+    r.hard = c.stats().hard_hours;
+    r.hard_able = c.stats().hard_hours_able;
+    r.construction_seconds = profile.mine;
+    r.day_seconds = profile.total;
+    world.set_observer(nullptr);
+    return r;
+}
+
+struct LongRun {
+    double dwelling_years = 0;
+    double roofs_restored = 0;
+    std::int64_t new_huts = 0;              // huts opened after the first year that became dwellings
+    std::vector<double> scratch_hours;      // real hours of huts opened in the game and finished
+    std::array<double, 12> repair_hours{};
+    std::int64_t house_samples = 0;
+    std::int64_t without_long = 0;  // houses without their own dwelling for more than a year
+    Fixed hard;
+    Fixed hard_able;
+    std::int64_t minors = 0;
+    std::int64_t build_slots = 0;
+    std::int64_t lost_slots = 0;
+};
+
+LongRun play_long(std::uint64_t seed, const std::string& data_dir, int years) {
+    LongRun r;
+    FoundingSetup setup = create_founding(seed, from_bce(300), data_dir);
+    if (!setup) std::exit(2);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const AgendaSystem& agenda = *setup.agenda;
+    const SettlementId castro = setup.founded;
+    std::vector<std::int64_t> last_own;  // per person: last day with their own dwelling (or first seen)
+    const std::int64_t end = setup.start_day + std::int64_t{years} * kDaysPerYear;
+    while (world.days_elapsed() < end) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        last_own.resize(world.people().size(), -1);
+        for (const PersonId id : world.people().living()) {
+            const auto* s = c.person(id);
+            if (last_own[id - 1] < 0 || (s != nullptr && s->housing >= build_code::kOwnHabitable)) last_own[id - 1] = today;
+        }
+        if ((today - setup.start_day) % kDaysPerYear == 0 && today - setup.start_day > kDaysPerYear) {
+            for (const PersonId id : world.people().living()) {
+                if (world.people().find(id)->home != castro || agenda.household_of(id) != id) continue;
+                ++r.house_samples;
+                r.without_long += today - last_own[id - 1] > kDaysPerYear ? 1 : 0;
+            }
+        }
+    }
+    const auto& st = c.stats();
+    r.dwelling_years = static_cast<double>(st.dwelling_days) / kDaysPerYear;
+    r.roofs_restored = st.roof_restored.to_double();
+    for (std::size_t m = 0; m < 12; ++m) r.repair_hours[m] = st.repair_hours[m].to_double();
+    for (const auto& w : c.works()) {
+        if (c.data().works[w.type].cls != build_code::kHouse || w.opened <= setup.start_day) continue;
+        if (w.habitable_day >= 0 && w.opened > setup.start_day + kDaysPerYear) ++r.new_huts;
+        if (w.finished_day >= 0 && w.initial == Fixed::zero()) r.scratch_hours.push_back(w.real_hours.to_double());
+    }
+    r.hard = st.hard_hours;
+    r.hard_able = st.hard_hours_able;
+    r.minors = st.minors;
+    r.build_slots = st.build_slots;
+    r.lost_slots = st.lost_slots;
+    return r;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::string data_dir = GALSIM_DATA_DIR;
+    int seeds = 200;
+    int long_seeds = 20;
+    int years = 50;
+    bool check = false;
+    long long detail = -1;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view arg = argv[i];
+        if (arg == "--semillas" && i + 1 < argc) {
+            seeds = std::atoi(argv[++i]);
+        } else if (arg == "--largas" && i + 1 < argc) {
+            long_seeds = std::atoi(argv[++i]);
+        } else if (arg == "--anios" && i + 1 < argc) {
+            years = std::atoi(argv[++i]);
+        } else if (arg == "--datos" && i + 1 < argc) {
+            data_dir = argv[++i];
+        } else if (arg == "--comprobar") {
+            check = true;
+        } else if (arg == "--detalle" && i + 1 < argc) {
+            detail = std::atoll(argv[++i]);
+        } else {
+            std::fprintf(stderr,
+                         "uso: galsim_build_criteria [--semillas N] [--largas N] [--anios N] [--datos carpeta] "
+                         "[--comprobar] [--detalle SEMILLA]\n");
+            return 2;
+        }
+    }
+    seeds = std::max(seeds, 1);
+    long_seeds = std::max(long_seeds, 0);
+    years = std::max(years, 2);
+    if (detail >= 0) {
+        play_year_one(static_cast<std::uint64_t>(detail), data_dir, -1, true);
+        return 0;
+    }
+
+    std::vector<Line> lines;
+    // ---- year one: the default norm ("a") and the norm forced to "c".
+    std::vector<double> k1;
+    std::vector<double> k2;
+    std::vector<double> k3_founding;
+    double area_a = 0;
+    double area_c = 0;
+    std::int64_t deaths_a = 0;
+    std::int64_t deaths_c = 0;
+    std::int64_t moved_a = 0;
+    std::int64_t moved_c = 0;
+    Absurd absurd;
+    Fixed hard;
+    Fixed hard_able;
+    std::int64_t link_checks = 0;
+    std::int64_t link_failures = 0;
+    double construction_seconds = 0;
+    double day_seconds = 0;
+    for (int seed = 1; seed <= seeds; ++seed) {
+        const YearOne a = play_year_one(static_cast<std::uint64_t>(seed), data_dir, -1, false);
+        const YearOne c = play_year_one(static_cast<std::uint64_t>(seed), data_dir, 0, false);
+        k1.push_back(a.under_roof);
+        k2.insert(k2.end(), a.own_roof_doy.begin(), a.own_roof_doy.end());
+        k3_founding.insert(k3_founding.end(), a.hut_hours.begin(), a.hut_hours.end());
+        area_a += static_cast<double>(a.area);
+        area_c += static_cast<double>(c.area);
+        deaths_a += a.hunger_deaths;
+        deaths_c += c.hunger_deaths;
+        moved_a += a.moved;
+        moved_c += c.moved;
+        for (const YearOne* y : {&a, &c}) {
+            absurd.two_huts += y->absurd.two_huts;
+            absurd.minors += y->absurd.minors;
+            absurd.ghost += y->absurd.ghost;
+            absurd.build_slots += y->absurd.build_slots;
+            absurd.lost_slots += y->absurd.lost_slots;
+            hard += y->hard;
+            hard_able += y->hard_able;
+            link_checks += y->link_checks;
+            link_failures += y->link_failures;
+        }
+        construction_seconds += a.construction_seconds;
+        day_seconds += a.day_seconds;
+    }
+    double k1_mean = 0;
+    for (const double v : k1) k1_mean += v;
+    k1_mean /= static_cast<double>(k1.size());
+    lines.push_back({"K1", "bajo techo (propio o con parientes) a 31 de octubre del año 1: >= 90 % de las casas",
+                     fmt("%.1f %% (media de %.0f partidas; la peor, %.1f %%)", 100 * k1_mean, static_cast<double>(seeds),
+                         100 * *std::min_element(k1.begin(), k1.end())),
+                     k1_mean >= 0.9});
+    const double k2_median = median(k2);
+    std::size_t never = 0;
+    for (const double v : k2) never += v >= kDaysPerYear ? 1U : 0U;
+    lines.push_back({"K2", "día mediano en que una casa duerme bajo su techo: 15 de abril a 30 de junio",
+                     date_text(k2_median) + fmt(" (%.0f casas; %.1f %% sin techo propio en el año 1)",
+                                                static_cast<double>(k2.size()),
+                                                100.0 * static_cast<double>(never) / static_cast<double>(k2.size())),
+                     k2_median >= kApr15 && k2_median <= kJun30});
+
+    // ---- decades.
+    LongRun total;
+    std::vector<double> k3_scratch;
+    for (int seed = 1; seed <= long_seeds; ++seed) {
+        const LongRun r = play_long(static_cast<std::uint64_t>(seed), data_dir, years);
+        total.dwelling_years += r.dwelling_years;
+        total.roofs_restored += r.roofs_restored;
+        total.new_huts += r.new_huts;
+        k3_scratch.insert(k3_scratch.end(), r.scratch_hours.begin(), r.scratch_hours.end());
+        for (std::size_t m = 0; m < 12; ++m) total.repair_hours[m] += r.repair_hours[m];
+        total.house_samples += r.house_samples;
+        total.without_long += r.without_long;
+        hard += r.hard;
+        hard_able += r.hard_able;
+        absurd.minors += r.minors;
+        absurd.build_slots += r.build_slots;
+        absurd.lost_slots += r.lost_slots;
+    }
+
+    const auto mean = [](const std::vector<double>& v) {
+        double s = 0;
+        for (const double x : v) s += x;
+        return v.empty() ? 0.0 : s / static_cast<double>(v.size());
+    };
+    const double k3 = k3_scratch.empty() ? mean(k3_founding) : mean(k3_scratch);
+    lines.push_back(
+        {"K3", "horas reales por cabaña acabada (sin la parte de P37): 600-1100 h",
+         fmt("%.0f h en %.0f cabañas empezadas en la partida", mean(k3_scratch), static_cast<double>(k3_scratch.size())) +
+             fmt("; las de la fundación, escaladas a cabaña entera: %.0f h (%.0f). Butser: unas 1100-1200 h, tamaño "
+                 "desconocido, quizá sin los materiales",
+                 mean(k3_founding), static_cast<double>(k3_founding.size())),
+         k3 >= 600 && k3 <= 1100});
+
+    const double area_drop = area_c > 0 ? 1.0 - area_a / area_c : 0;
+    lines.push_back({"K4a", "área de primavera un 5-20 % menor con la norma «a» que con «c»",
+                     fmt("%.1f %% menor (%.0f frente a %.0f m2 por partida)", 100 * area_drop, area_a / seeds, area_c / seeds),
+                     area_drop >= 0.05 && area_drop <= 0.20});
+    const double extra_deaths = 100.0 * static_cast<double>(deaths_a - deaths_c) / seeds;
+    lines.push_back({"K4b", "muertes por hambre del año 1 con «a»: no más de +1 por cada 100 partidas",
+                     fmt("%+.1f por 100 partidas (%.0f con «a», %.0f con «c»)", extra_deaths, static_cast<double>(deaths_a),
+                         static_cast<double>(deaths_c)),
+                     extra_deaths <= 1.0});
+    const double lost = absurd.build_slots > 0
+                            ? static_cast<double>(absurd.lost_slots) / static_cast<double>(absurd.build_slots)
+                            : 0;
+    lines.push_back({"K5", "sin absurdos: casa con dos cabañas, menores en la obra, obra que avanza sin nadie (0 casos)",
+                     fmt("%.0f, %.0f, %.0f", static_cast<double>(absurd.two_huts), static_cast<double>(absurd.minors),
+                         static_cast<double>(absurd.ghost)),
+                     absurd.two_huts == 0 && absurd.minors == 0 && absurd.ghost == 0});
+    lines.push_back({"K5", "franjas de construir sin obra: < 2 %",
+                     fmt("%.2f %% de %.0f franjas", 100 * lost, static_cast<double>(absurd.build_slots)), lost < 0.02});
+    if (long_seeds > 0) {
+        const double renewals = total.roofs_restored + static_cast<double>(total.new_huts);
+        const double per_roof = renewals > 0 ? total.dwelling_years / renewals : 0;
+        lines.push_back({"K6a", "cubierta rehecha cada 8-20 años de media",
+                         fmt("%.1f años (%.0f años de vivienda; %.1f cubiertas por reparación", per_roof,
+                             total.dwelling_years, total.roofs_restored) +
+                             fmt(" y %.0f cabañas nuevas)", static_cast<double>(total.new_huts)),
+                         per_roof >= 8 && per_roof <= 20});
+        const double without = total.house_samples > 0
+                                   ? static_cast<double>(total.without_long) / static_cast<double>(total.house_samples)
+                                   : 0;
+        lines.push_back({"K6b", "casas sin vivienda propia más de un año: < 5 %",
+                         fmt("%.1f %% de %.0f casas-año", 100 * without, static_cast<double>(total.house_samples)),
+                         without < 0.05});
+        double repair = 0;
+        for (const double h : total.repair_hours) repair += h;
+        const double season = total.repair_hours[1] + total.repair_hours[2] + total.repair_hours[3];
+        const double share = repair > 0 ? season / repair : 0;
+        lines.push_back({"K7", "horas de reparación entre febrero y abril: >= 50 %",
+                         fmt("%.1f %% de %.0f h", 100 * share, repair), share >= 0.5});
+    }
+    const double able = hard > Fixed::zero() ? hard_able.to_double() / hard.to_double() : 1;
+    lines.push_back({"K8", "tareas de dificultad >= 5 hechas por quien sabe (nivel >= dificultad - 2), si lo hay en la casa: >= 70 %",
+                     fmt("%.1f %% de %.0f h", 100 * able, hard.to_double()), able >= 0.7});
+
+    // ---- K9: determinism, save and load, and the worlds without construction.
+    {
+        bool same = true;
+        for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+            FoundingSetup a = create_founding(seed, from_bce(300), data_dir);
+            FoundingSetup b = create_founding(seed, from_bce(300), data_dir);
+            a.world->step_days(150);
+            b.world->step_days(150);
+            const std::vector<std::byte> save = b.world->save();
+            WorldConfig config;
+            config.seed = 999;
+            World restored(config);
+            const CastroSetup systems = setup_castro(restored, 0, data_dir);
+            same = same && systems && restored.load(save) && restored.state_hash() == a.world->state_hash();
+            a.world->step_days(250);
+            b.world->step_days(250);
+            restored.step_days(250);
+            same = same && a.world->state_hash() == b.world->state_hash() &&
+                   restored.state_hash() == a.world->state_hash();
+        }
+        FoundingOptions off;
+        off.construction = false;
+        FoundingSetup golden = create_founding(20261211, from_bce(300), data_dir, off);
+        golden.world->step_days(10 * kDaysPerYear);
+        const bool unchanged = golden.world->state_hash() == kGoldenWithout;
+        lines.push_back({"K9", "determinismo y guardar-cargar-seguir (3 semillas, 400 días); sin construcción, huella de oro de antes",
+                         std::string(same ? "iguales" : "DISTINTAS") + (unchanged ? "; huella sin cambiar" : "; huella CAMBIADA"),
+                         same && unchanged});
+    }
+    const double cost = day_seconds > 0 ? construction_seconds / day_seconds : 0;
+    lines.push_back({"K10", "coste de la construcción: < 10 % del día del castro del jugador",
+                     fmt("%.1f %% (%.2f s de %.2f s, año 1 con la norma por defecto)", 100 * cost, construction_seconds,
+                         day_seconds),
+                     cost < 0.10});
+    lines.push_back({"K11", "sin_techo de la asamblea y houses_without_roof salen de las obras; la norma 100 se ejecuta",
+                     fmt("%.0f fallos en %.0f comprobaciones; franjas de campo movidas: %.0f con «a»",
+                         static_cast<double>(link_failures), static_cast<double>(link_checks), static_cast<double>(moved_a)) +
+                         fmt(", %.0f con «c»", static_cast<double>(moved_c)),
+                     link_failures == 0 && moved_a > 0 && moved_c == 0});
+
+    bool all = true;
+    std::printf("Criterios de la construcción, etapa 1 (%d semillas el año 1; %d semillas %d años)\n", seeds, long_seeds,
+                years);
+    for (const Line& l : lines) {
+        std::printf("%-4s%s%s: %s\n", l.id.c_str(), l.met ? " OK  " : " NO  ", l.text.c_str(), l.measured.c_str());
+        all = all && l.met;
+    }
+    if (check && !all) {
+        std::printf("Hay criterios que no se cumplen.\n");
+        return 1;
+    }
+    return 0;
+}

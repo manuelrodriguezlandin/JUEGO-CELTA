@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/skills.hpp"
@@ -246,8 +247,18 @@ std::string parse_activity(const json::Value& record, const std::string& where, 
         }
         const json::Value* condition = item.find("condicion");
         if (condition != nullptr) {
-            if (text_of(condition) != "castro_nuevo") return where + ": variant \"condicion\" must be castro_nuevo";
-            variant.new_settlement_only = true;
+            const std::string c = text_of(condition);
+            if (c == "castro_nuevo") {
+                variant.condition = variant_condition::kNewSettlement;
+            } else if (c == "obra_casa") {
+                variant.condition = variant_condition::kHouseWork;
+            } else if (c == "obra_reparacion") {
+                variant.condition = variant_condition::kRepairWork;
+            } else if (c == "obra") {
+                variant.condition = variant_condition::kAnyWork;
+            } else {
+                return where + ": variant \"condicion\" must be castro_nuevo, obra_casa, obra_reparacion or obra";
+            }
         }
         if (data.places[variant.place].near_home) near_home_variant = true;
         activity.variants.push_back(variant);
@@ -583,6 +594,7 @@ namespace {
 constexpr std::uint64_t kAgendaStreamTag = 0x41474E44ULL << 32;  // "AGND"
 constexpr std::uint64_t kPurposeDemand = 1;                       // fixed tasks of a settlement
 constexpr std::uint64_t kPurposePerson = 2;                       // free choices of a person
+constexpr std::uint64_t kPurposeBuildNorm = 3;                    // the norm 100 moves a slot (ADR 0043)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -954,6 +966,8 @@ void AgendaSystem::plan_today(const World& world) {
     plans_.assign(all.size(), DayPlan{});
     household_.assign(all.size(), kNobody);
     host_.assign(all.size(), kNobody);
+    near_home_.assign(all.size(), 0);
+    moved_.assign(all.size(), {kNone, kNone, kNone});
     planned_day_ = today;
 
     // ---- who is who today
@@ -1149,6 +1163,18 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    for (const PersonId id : people.living()) {
+        if (facts[id].near_home_only) near_home_[id - 1] = 1;
+    }
+    // What the construction saw at the start of the day (P318; ADR 0043).
+    build_view_.clear();
+    if (construction_ != nullptr) construction_->plan_view(world, today, household_, build_view_);
+    const auto view = [&](PersonId id) -> const BuildPlanView* {
+        if (id > build_view_.size()) return nullptr;
+        const BuildPlanView& v = build_view_[id - 1];
+        return (v.flags & build_code::kViewActive) != 0 ? &v : nullptr;
+    };
+
     // ---- helpers
     // Settlements founded less than dias_castro_nuevo days ago.
     std::vector<std::uint8_t> is_new(world.settlements().size() + 1, 0);
@@ -1160,7 +1186,18 @@ void AgendaSystem::plan_today(const World& world) {
         if (!f.planned || f.age < params.work_age || f.age < activity.min_age) return false;
         if (f.no_strength && activity.effort == Effort::Strength) return false;
         if (f.near_home_only && !data_.places[variant.place].near_home) return false;
-        if (variant.new_settlement_only && is_new[all[id - 1].home] == 0) return false;
+        if (variant.condition != variant_condition::kNone) {
+            const BuildPlanView* v = variant.condition == variant_condition::kNewSettlement ? nullptr : view(id);
+            if (v == nullptr) {
+                if (variant.condition <= variant_condition::kHouseWork && is_new[all[id - 1].home] == 0) return false;
+            } else {
+                const std::uint8_t need = variant.condition == variant_condition::kHouseWork    ? build_code::kViewHouseWork
+                                          : variant.condition == variant_condition::kRepairWork ? build_code::kViewRepair
+                                                                                                 : build_code::kViewAnyWork;
+                if ((v->flags & need) == 0) return false;
+                if (f.near_home_only && (v->flags & build_code::kViewNearHome) == 0) return false;
+            }
+        }
         return variant.active_in(month);
     };
     const auto capacity = [&](PersonId id, const Activity& activity) {
@@ -1384,11 +1421,34 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    // "construir" as the norm 100 plans it: the place of its obra_casa variant.
+    struct BuildData {
+        std::uint8_t activity = kNone;
+        std::uint8_t place = kHome;
+        std::int64_t min_age = 0;
+        bool strength = false;
+    } build_norm_data;
+    if (construction_ != nullptr) {
+        const std::uint8_t a = construction_->data().build_activity;
+        if (a < data_.activities.size()) {
+            const Activity& act = data_.activities[a];
+            build_norm_data.activity = a;
+            build_norm_data.min_age = act.min_age;
+            build_norm_data.strength = act.effort == Effort::Strength;
+            for (const ActivityVariant& v : act.variants) {
+                if (v.condition == variant_condition::kHouseWork) {
+                    build_norm_data.place = v.place;
+                    break;
+                }
+            }
+        }
+    }
     // ---- free choices and the evening, person by person
     for (const PersonId id : people.living()) {
         const Facts& f = facts[id];
         if (!f.planned || f.age < params.work_age) continue;
         Rng rng = world.stream(stream_key(kPurposePerson, id, static_cast<std::uint64_t>(today)));
+        std::optional<Rng> norm_rng;
         std::vector<Fixed>& weights = candidate_weights;
         for (std::size_t s = 0; s < kSlots; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
@@ -1417,7 +1477,14 @@ void AgendaSystem::plan_today(const World& world) {
                     if (a != kRest && !workable(id, activity, v)) continue;
                     if (a == kRest && !v.active_in(month)) continue;
                     choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
-                    weights.push_back(v.weight * person_score * mastery(id, s, a, v.place));
+                    Fixed weight = v.weight * person_score * mastery(id, s, a, v.place);
+                    if (v.condition >= variant_condition::kHouseWork) {
+                        // Priority of the work (order 401): x1.5, x1, x0.5.
+                        const BuildPlanView* bv = view(id);
+                        if (bv != nullptr && bv->priority == build_code::kUrgent) weight = weight * Fixed::lit(1.5);
+                        if (bv != nullptr && bv->priority == build_code::kCalm) weight = weight * Fixed::lit(0.5);
+                    }
+                    weights.push_back(weight);
                 }
             }
             const std::size_t i = pick_weighted(weights, rng);
@@ -1427,6 +1494,22 @@ void AgendaSystem::plan_today(const World& world) {
             } else {
                 slot.activity = kRest;
                 slot.place = kHome;
+            }
+            // The norm 100 (P315): a reassignable slot of a roofless house with
+            // a hut goes to it with chance norm_pct, from its own stream.
+            const BuildPlanView* bv = s == kEvening || feast != nullptr ? nullptr : view(id);
+            if (bv != nullptr && (bv->flags & build_code::kViewNorm) != 0 && bv->norm_pct > 0 &&
+                slot.activity < 32 && ((construction_->data().reassignable >> slot.activity) & 1U) != 0) {
+                const BuildData& bd = build_norm_data;
+                if (f.age >= bd.min_age && !(f.no_strength && bd.strength) &&
+                    (!f.near_home_only || (bv->flags & build_code::kViewNearHome) != 0)) {
+                    if (!norm_rng) norm_rng.emplace(world.stream(stream_key(kPurposeBuildNorm, id, static_cast<std::uint64_t>(today))));
+                    if (bv->norm_pct >= 100 || norm_rng->uniform_int(1, 100) <= bv->norm_pct) {
+                        moved_[id - 1][s] = slot.activity;
+                        slot.activity = bd.activity;
+                        slot.place = bd.place;
+                    }
+                }
             }
         }
         // Secondary activities done at the same time (none on a feast day).
@@ -1472,6 +1555,14 @@ PersonId AgendaSystem::household_of(PersonId id) const noexcept {
 
 PersonId AgendaSystem::host_of(PersonId id) const noexcept {
     return id == kNobody || id > host_.size() ? kNobody : host_[id - 1];
+}
+
+bool AgendaSystem::near_home_only(PersonId id) const noexcept {
+    return id != kNobody && id <= near_home_.size() && near_home_[id - 1] != 0;
+}
+
+std::uint8_t AgendaSystem::moved_from(PersonId id, std::size_t slot) const noexcept {
+    return id == kNobody || id > moved_.size() || slot >= kSlots ? kNone : moved_[id - 1][slot];
 }
 
 std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {

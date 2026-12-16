@@ -110,6 +110,17 @@
       "nota": "En otro asentamiento o de camino (Alto do Castro, a unos 800 m). Reservado: en el año 1 ninguna regla de la agenda lo usa todavía (visitas, ayudas y bodas llegarán con las casas)."
     },
     {
+      "id": "barrero",
+      "tipo": "lugar",
+      "codigo": 7,
+      "nombre": "Barrero",
+      "cerca_de_casa": false,
+      "certeza": "reconstruccion",
+      "fuentes": ["parcero_oubina_2000"],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Donde se saca y se pisa el barro de las cabañas: el xabre del cerro y la tierra de las vaguadas, a unos 100 m (0–300) [RECONSTRUCCIÓN] (§7.1 bis, 4). Ninguna variante de la agenda lo usa: lo da la tarea de la obra (P311, construccion-contrato.md §5.1)."
+    },
+    {
       "id": "descansar",
       "tipo": "actividad",
       "codigo": 0,
@@ -317,15 +328,15 @@
       "tendencia": {"nina": 0.3, "nino": 0.5, "mujer": 0.5, "hombre": 1},
       "franjas": ["manana", "tarde"],
       "variantes": [
-        {"tarea": "reparacion_casas", "lugar": "croa", "peso": 3},
-        {"meses": [12, 1, 2], "lugar": "croa", "peso": 1},
-        {"meses": [9], "lugar": "croa", "peso": 1},
-        {"meses": [3, 4, 5, 6, 9], "lugar": "croa", "peso": 5, "condicion": "castro_nuevo"}
+        {"tarea": "reparacion_casas", "lugar": "croa", "peso": 3, "condicion": "obra_reparacion"},
+        {"meses": [12, 1, 2], "lugar": "croa", "peso": 1, "condicion": "obra"},
+        {"meses": [9], "lugar": "croa", "peso": 1, "condicion": "obra"},
+        {"meses": [3, 4, 5, 6, 9], "lugar": "croa", "peso": 5, "condicion": "obra_casa"}
       ],
       "ruido": "si",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja. El primer año de un castro nuevo (dias_castro_nuevo), construir pesa 5 de marzo a junio y en septiembre (P80, P86)."
+      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja. El primer año de un castro nuevo (dias_castro_nuevo), construir pesa 5 de marzo a junio y en septiembre (P80, P86). Con la construcción encendida en el castro (ADR 0043, P318), cada variante pesa solo si la casa tiene obra: obra_casa (su cabaña o abrigo, o la de una casa pariente sin techo, con tarea disponible el día anterior), obra_reparacion (su reparación) y obra (cualquiera de ellas), por la prioridad de la obra (×1,5, ×1, ×0,5). Sin construcción, obra_casa es castro_nuevo y las otras dos no ponen condición."
     },
     {
       "id": "cuidar",

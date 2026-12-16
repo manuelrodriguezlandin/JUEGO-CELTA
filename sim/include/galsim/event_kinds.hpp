@@ -77,6 +77,28 @@ inline constexpr std::uint32_t kFoodHelp = 16;
 // person, object = skill code (skill_code), value = new level in the low half
 // and the cause (skill_cause) in the high half.
 inline constexpr std::uint32_t kSkillLevel = 17;
+// Construction (ADR 0043, contract construccion-contrato.md §7, P317).
+// kWorkOpened: subject = work, object = reference person of the house (0 if
+// common), value = work code ("codigo" of the obra).
+inline constexpr std::uint32_t kWorkOpened = 18;
+// kWorkTaskDone: subject = work, object = foreman (0 if none), value = task code.
+inline constexpr std::uint32_t kWorkTaskDone = 19;
+// kHousing: where a house sleeps changed. subject = reference person of the
+// house, object = work it sleeps in (0 if none), value = build_code housing
+// (1 old castro, 2 shelter, 3 with kin, 4 own habitable, 5 own finished).
+inline constexpr std::uint32_t kHousing = 20;
+// kWorkDamage: subject = work, object = 0, value = per mille of roof lost in
+// the low half and the cause (work_damage) in the high half.
+inline constexpr std::uint32_t kWorkDamage = 21;
+// kWorkClosed: subject = work, object = 0, value = reason (work_close).
+inline constexpr std::uint32_t kWorkClosed = 22;
+// kWorkDeclined: a house said no to an order. subject = order id, object =
+// reference person of the house (0 if none), value = reason (work_decline).
+inline constexpr std::uint32_t kWorkDeclined = 23;
+// kWorkCondition: a dwelling crossed a threshold of its roof or posts.
+// subject = work, object = 0, value = build_code condition (0 sound, 1
+// leaking, 2 roofless, 3 twisted).
+inline constexpr std::uint32_t kWorkCondition = 24;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -87,6 +109,34 @@ namespace skill_cause {
 inline constexpr std::uint32_t kPractice = 1;   // went up with practice
 inline constexpr std::uint32_t kForgotten = 2;  // went down without practice (P131)
 }  // namespace skill_cause
+
+// Why a work was closed (value of kWorkClosed). Never renumber.
+namespace work_close {
+inline constexpr std::uint32_t kFinished = 1;  // a repair done
+inline constexpr std::uint32_t kLeft = 2;      // left by order 403 or without an heir
+inline constexpr std::uint32_t kRuined = 3;    // the posts gave way
+inline constexpr std::uint32_t kUndone = 4;    // a shelter at the end of its life, or no longer needed
+}  // namespace work_close
+
+// Cause of the damage of a roof (high half of a kWorkDamage value). Never renumber.
+namespace work_damage {
+inline constexpr std::uint32_t kStorm = 1;
+}  // namespace work_damage
+
+// Why a house declined an order of the construction (value of kWorkDeclined). Never renumber.
+namespace work_decline {
+inline constexpr std::uint32_t kHasHouse = 1;    // "Ya tenemos casa"
+inline constexpr std::uint32_t kBusy = 2;        // "Ya estamos con la nuestra"
+inline constexpr std::uint32_t kRoofHolds = 3;   // "Nuestra cubierta aguanta"
+inline constexpr std::uint32_t kNoHurry = 4;     // "No vemos la prisa"
+inline constexpr std::uint32_t kNotSkilled = 5;  // "No sabe lo bastante"
+inline constexpr std::uint32_t kNoPause = 6;     // "Sin techo y con el invierno encima, no paramos"
+inline constexpr std::uint32_t kHasRoof = 7;     // "Ya dormimos bajo techo" (shelter)
+}  // namespace work_decline
+
+constexpr std::int64_t damage_value(std::uint32_t per_mille, std::uint32_t cause) noexcept {
+    return static_cast<std::int64_t>((std::uint64_t{cause} << 32) | per_mille);
+}
 
 // Why a person moved (high half of a kMove value). Never renumber.
 namespace move_reason {

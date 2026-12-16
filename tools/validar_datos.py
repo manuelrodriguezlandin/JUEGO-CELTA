@@ -46,6 +46,8 @@ Rules (see data/README.md):
     going up, the four species with their amounts; "clima": every named parameter
     (CLIMATE_PARAMETERS), the eight weather events with codes, letters and dates,
     and one response per crop with the multipliers A-G and T in 0..1;
+    "construccion" (ADR 0043): works, tasks, materials, sources, tools, sites,
+    months 1-12, the norm 100 lists and every named parameter (check_construction);
     "habilidades" (ADR 0037): one "curva" and one "efectos_nivel" with their
     ranges (11 values per effect, monotonic, yield 1 at level 7), the skills
     with dense codes whose ids match SKILL_IDS, known aptitudes, tasks with a
@@ -435,6 +437,8 @@ AGENDA_TYPES = {"franja", "lugar", "actividad", "combinacion", "demanda", "fiest
 AGENDA_EFFORTS = {"ninguno", "fuerza", "destreza"}
 AGENDA_NOISES = {"no", "suave", "si"}
 AGENDA_GROUPS = ("nina", "nino", "mujer", "hombre")
+# Twin of the variant conditions of agenda_from_json (ADR 0026, 0043).
+AGENDA_CONDITIONS = {"castro_nuevo", "obra_casa", "obra_reparacion", "obra"}
 DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
@@ -543,8 +547,8 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: el 'peso' de una variante debe ser un número entre 0 y 1000")
             if "tarea" in v and "meses" in v:
                 errors.append(f"{where}: una variante lleva 'tarea' o 'meses', no los dos")
-            if "condicion" in v and v["condicion"] != "castro_nuevo":
-                errors.append(f"{where}: la 'condicion' de una variante solo puede ser castro_nuevo")
+            if "condicion" in v and v["condicion"] not in AGENDA_CONDITIONS:
+                errors.append(f"{where}: la 'condicion' de una variante debe ser una de {sorted(AGENDA_CONDITIONS)}")
             if "tarea" in v and text_id(v["tarea"]) not in tasks:
                 errors.append(f"{where}: tarea desconocida {v['tarea']!r} (calendario.json)")
             if "meses" in v:
@@ -1412,6 +1416,222 @@ def check_skills(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: las partes de 'tareas' deben sumar 1")
 
 
+# Twin of kBuildParameters in sim/src/construction.cpp: id -> (unit, lo, hi, kind).
+CONSTRUCTION_PARAMETERS = {
+    "horas_jornada": ("horas", 1, 16, "int"), "nivel_referencia": ("nivel", 0, 10, "int"),
+    "cubierta_gotea": ("proporcion", 0, 1, "num"), "cubierta_sin_techo": ("proporcion", 0, 1, "num"),
+    "cubierta_reparar": ("proporcion", 0, 1, "num"), "cubierta_reparar_urgente": ("proporcion", 0, 1, "num"),
+    "cubierta_aceptar_reparacion": ("proporcion", 0, 1, "num"), "postes_torcidos": ("proporcion", 0, 1, "num"),
+    "temporal_dano_minimo": ("proporcion", 0, 1, "num"), "temporal_dano_maximo": ("proporcion", 0, 1, "num"),
+    "temporal_dano_buena": ("factor", 0, 1, "num"), "castro_viejo_semanas": ("semanas", 0, 52, "int"),
+    "apretura_tolerada": ("factor", 1, 4, "num"), "prisa_baja_calidad": ("grados", 0, 4, "int"),
+    "ayuda_parentesco_max": ("generaciones", 1, 8, "int"), "siembra_coste_norma": ("factor", 0, 1, "num"),
+    "ventana_siembra_dias": ("dias", 1, 120, "int"), "inicial_minimo": ("proporcion", 0, 1, "num"),
+    "inicial_maximo": ("proporcion", 0, 1, "num"), "calidad_corriente": ("nivel", 0, 10, "int"),
+    "calidad_grado": ("niveles", 1, 5, "int"), "calidad_corriente_desde": ("nivel", 0, 10, "int"),
+    "calidad_buena_desde": ("nivel", 0, 10, "int"), "calidad_fina_desde": ("nivel", 0, 10, "int"),
+    "calidad_recordada_desde": ("nivel", 0, 10, "int"), "separacion_obras_dm": ("dm", 0, 1000, "int"),
+    "croa_semieje_x_dm": ("dm", 10, 100000, "int"), "croa_semieje_y_dm": ("dm", 10, 100000, "int"),
+}
+CONSTRUCTION_TYPES = {"obra", "tarea", "material", "fuente", "herramienta", "solar", "meses", "norma", "parametro"}
+CONSTRUCTION_CLASSES = {"casa", "abrigo", "reparacion", "comun"}
+CONSTRUCTION_SCALES = {"fija", "perimetro", "superficie"}
+CONSTRUCTION_EFFORTS = {"ninguno", "fuerza", "destreza"}
+CONSTRUCTION_MONTHS = ("temporada_obra", "invierno")
+CONSTRUCTION_COVER = "@cubierta"
+
+
+def check_construction(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::construction_from_json (sim/src/construction.cpp), file construccion.json.
+    Months are 1-12 here (as in actividades.json and calendario.json); the core keeps 0 = January (ADR 0043)."""
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"}
+    places = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "lugar"}
+    skills_doc = load(DATA / "habilidades.json", [])
+    skill_tasks: dict[str, set] = {}
+    for r in skills_doc.get("registros", []) if isinstance(skills_doc, dict) else []:
+        if isinstance(r, dict) and r.get("tipo") == "habilidad":
+            skill_tasks[r.get("id")] = {t.get("id") for t in r.get("tareas", []) if isinstance(t, dict)}
+    epochs = epoch_ids()
+    by_type: dict[str, list] = {t: [] for t in CONSTRUCTION_TYPES}
+    for i, rec in enumerate(records):
+        where = f"{rel}[{i}] ({rec.get('id') if isinstance(rec, dict) else '?'})"
+        if not isinstance(rec, dict) or rec.get("tipo") not in CONSTRUCTION_TYPES:
+            errors.append(f"{where}: 'tipo' debe ser uno de {sorted(CONSTRUCTION_TYPES)}")
+            continue
+        by_type[rec["tipo"]].append((where, rec))
+
+    def num(where, obj, key, lo, hi, integer=False):
+        value = obj.get(key) if isinstance(obj, dict) else None
+        if not is_number(value) or not lo <= value <= hi or (integer and not is_int(value)):
+            errors.append(f"{where}: '{key}' debe ser {'un entero' if integer else 'un número'} entre {lo} y {hi}")
+            return None
+        return value
+
+    def months(where, rec):
+        m = rec.get("meses")
+        if not isinstance(m, list) or not m or any(not is_int(x) or not 1 <= x <= 12 for x in m) or len(set(m)) != len(m):
+            errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12 sin repetir")
+
+    ids: dict[str, set] = {}
+    for kind in ("obra", "tarea", "material", "fuente", "herramienta"):
+        ids[kind] = set()
+        for code, (where, rec) in enumerate(by_type[kind], start=1):
+            if rec.get("codigo") != code:
+                errors.append(f"{where}: los códigos de {kind} van seguidos desde 1, en el orden del archivo")
+            check_text(where, rec, "nombre", errors)
+            ids[kind].add(rec.get("id"))
+
+    for where, rec in by_type["herramienta"]:
+        if rec.get("habilidad") not in skill_tasks:
+            errors.append(f"{where}: 'habilidad' desconocida")
+    for where, rec in by_type["fuente"]:
+        if rec.get("lugar") not in places:
+            errors.append(f"{where}: 'lugar' desconocido en actividades.json")
+        dist = rec.get("distancia_m")
+        if not isinstance(dist, dict) or not dist:
+            errors.append(f"{where}: 'distancia_m' debe ser un objeto castro -> metros")
+        else:
+            for castro in dist:
+                num(where, dist, castro, 0, 100000, True)
+    for where, rec in by_type["material"]:
+        if rec.get("fuente") not in ids["fuente"]:
+            errors.append(f"{where}: 'fuente' desconocida")
+        check_text(where, rec, "unidad", errors)
+        num(where, rec, "carga_kg", 1, 200)
+        num(where, rec, "duracion", 0.1, 2)
+        months(where, rec)
+    tasks = {}
+    for where, rec in by_type["tarea"]:
+        tasks[rec.get("id")] = rec
+        num(where, rec, "jornadas", 0.01, 500)
+        if rec.get("escala") not in CONSTRUCTION_SCALES:
+            errors.append(f"{where}: 'escala' debe ser una de {sorted(CONSTRUCTION_SCALES)}")
+        req = rec.get("requiere")
+        if not isinstance(req, list) or any(r not in ids["tarea"] or r == rec.get("id") for r in req):
+            errors.append(f"{where}: 'requiere' debe ser una lista de otras tareas")
+        if rec.get("habilidad") not in skill_tasks:
+            errors.append(f"{where}: 'habilidad' desconocida")
+        elif rec.get("tarea_habilidad") not in skill_tasks[rec["habilidad"]]:
+            errors.append(f"{where}: 'tarea_habilidad' no es una tarea de {rec['habilidad']} en habilidades.json")
+        if rec.get("esfuerzo") not in CONSTRUCTION_EFFORTS:
+            errors.append(f"{where}: 'esfuerzo' debe ser uno de {sorted(CONSTRUCTION_EFFORTS)}")
+        num(where, rec, "edad_min", 0, 120, True)
+        num(where, rec, "max_personas", 1, 50, True)
+        if rec.get("lugar") not in places and rec.get("lugar") != CONSTRUCTION_COVER:
+            errors.append(f"{where}: 'lugar' desconocido en actividades.json (o '@cubierta')")
+        tools = rec.get("herramientas")
+        if not isinstance(tools, list) or any(t not in ids["herramienta"] for t in tools):
+            errors.append(f"{where}: 'herramientas' debe ser una lista de herramientas conocidas")
+        mats = rec.get("materiales")
+        if not isinstance(mats, list):
+            errors.append(f"{where}: 'materiales' debe ser una lista")
+        else:
+            for m in mats:
+                if not isinstance(m, dict) or (m.get("material") not in ids["material"] and m.get("material") != CONSTRUCTION_COVER):
+                    errors.append(f"{where}: material desconocido en 'materiales'")
+                else:
+                    num(where, m, "cantidad", 0.01, 100000)
+        num(where, rec, "parte_acarreo", 0, 1)
+    for where, rec in by_type["obra"]:
+        cls = rec.get("clase")
+        if cls not in CONSTRUCTION_CLASSES:
+            errors.append(f"{where}: 'clase' debe ser una de {sorted(CONSTRUCTION_CLASSES)}")
+        check_id_list(where, rec, "epocas", epochs, "época", errors)
+        work_tasks = rec.get("tareas")
+        if not isinstance(work_tasks, list) or not work_tasks or len(work_tasks) > 16 or len(set(work_tasks)) != len(work_tasks) \
+                or any(t not in tasks for t in work_tasks):
+            errors.append(f"{where}: 'tareas' debe ser una lista de 1 a 16 tareas conocidas sin repetir")
+            continue
+        for pos, t in enumerate(work_tasks):
+            for r in tasks[t].get("requiere", []):
+                if r in work_tasks and work_tasks.index(r) > pos:
+                    errors.append(f"{where}: la tarea {t!r} va antes que su requisito {r!r}")
+        covers = rec.get("cubiertas")
+        if not isinstance(covers, list) or any(c not in ids["material"] for c in covers):
+            errors.append(f"{where}: 'cubiertas' debe ser una lista de materiales")
+            covers = []
+        if covers and rec.get("cubierta_defecto") not in covers:
+            errors.append(f"{where}: 'cubierta_defecto' debe ser una de 'cubiertas'")
+        uses_cover = any(tasks[t].get("lugar") == CONSTRUCTION_COVER or any(
+            isinstance(m, dict) and m.get("material") == CONSTRUCTION_COVER for m in tasks[t].get("materiales", []))
+            for t in work_tasks)
+        if uses_cover and not covers and cls != "reparacion":
+            errors.append(f"{where}: una tarea usa '@cubierta' y la obra no tiene 'cubiertas'")
+        for key in ("techo_tras", "habitable_tras"):
+            listed = rec.get(key)
+            if not isinstance(listed, list) or any(t not in work_tasks for t in listed):
+                errors.append(f"{where}: '{key}' debe ser una lista de tareas de la obra")
+        if cls in ("casa", "abrigo"):
+            if not rec.get("habitable_tras"):
+                errors.append(f"{where}: una casa o un abrigo necesita 'habitable_tras'")
+            med = rec.get("medidas", {}).get("diametro_interior_m") if isinstance(rec.get("medidas"), dict) else None
+            lo = num(where, med or {}, "minimo", 1, 20)
+            hi = num(where, med or {}, "maximo", 1, 20)
+            dflt = num(where, med or {}, "defecto", 1, 20)
+            if None not in (lo, hi, dflt) and not lo <= dflt <= hi:
+                errors.append(f"{where}: 'medidas' necesita minimo <= defecto <= maximo")
+            num(where, rec, "capacidad_m2_persona", 0.5, 20)
+        if cls == "casa":
+            comp = rec.get("componentes")
+            for key in ("cubierta", "postes"):
+                c = comp.get(key) if isinstance(comp, dict) else None
+                if not isinstance(c, dict):
+                    errors.append(f"{where}: falta el componente {key!r}")
+                    continue
+                y = num(where, c, "anios", 1, 200)
+                lo = num(where, c, "minimo", 1, 200)
+                hi = num(where, c, "maximo", 1, 200)
+                if None not in (y, lo, hi) and not lo <= y <= hi:
+                    errors.append(f"{where}: el componente {key!r} necesita minimo <= anios <= maximo")
+                if not isinstance(c.get("tareas"), list) or not c["tareas"] or any(t not in work_tasks for t in c["tareas"]):
+                    errors.append(f"{where}: las 'tareas' del componente {key!r} deben ser de la obra")
+        if cls == "abrigo":
+            life = rec.get("vida_dias")
+            lo = num(where, life or {}, "minimo", 1, 3650, True)
+            hi = num(where, life or {}, "maximo", 1, 3650, True)
+            if None not in (lo, hi) and lo > hi:
+                errors.append(f"{where}: 'vida_dias' necesita minimo <= maximo")
+    for kind in ("casa", "abrigo", "reparacion"):
+        if not any(rec.get("clase") == kind for _, rec in by_type["obra"]):
+            errors.append(f"{rel}: falta una obra de clase {kind!r}")
+    for where, rec in by_type["solar"]:
+        check_text(where, rec, "castro", errors)
+        num(where, rec, "x_dm", -100000, 100000, True)
+        num(where, rec, "y_dm", -100000, 100000, True)
+        num(where, rec, "diametro_max_dm", 1, 1000, True)
+    seen_months = set()
+    for where, rec in by_type["meses"]:
+        if rec.get("id") not in CONSTRUCTION_MONTHS:
+            errors.append(f"{where}: los meses son {list(CONSTRUCTION_MONTHS)}")
+        seen_months.add(rec.get("id"))
+        months(where, rec)
+    for m in CONSTRUCTION_MONTHS:
+        if m not in seen_months:
+            errors.append(f"{rel}: faltan los meses {m!r}")
+    if len(by_type["norma"]) != 1 or by_type["norma"][0][1].get("id") != "norma_techo":
+        errors.append(f"{rel}: hace falta un registro 'norma' con id norma_techo")
+    else:
+        where, rec = by_type["norma"][0]
+        check_id_list(where, rec, "reasignables", activities, "actividad", errors)
+        check_id_list(where, rec, "campo", set(rec.get("reasignables") or []), "actividad reasignable", errors)
+    seen: dict = {}
+    for where, rec in by_type["parametro"]:
+        check_named_parameters(rel, where, rec, CONSTRUCTION_PARAMETERS, seen, errors)
+    for pid in CONSTRUCTION_PARAMETERS:
+        if pid not in seen:
+            errors.append(f"{rel}: falta el parámetro {pid!r}")
+    if seen.get("inicial_minimo", 0) > seen.get("inicial_maximo", 1) or \
+            seen.get("temporal_dano_minimo", 0) > seen.get("temporal_dano_maximo", 1):
+        errors.append(f"{rel}: los mínimos deben ser <= los máximos")
+    if not seen.get("cubierta_sin_techo", 0) <= seen.get("cubierta_reparar_urgente", 1) <= seen.get("cubierta_reparar", 1):
+        errors.append(f"{rel}: cubierta_sin_techo <= cubierta_reparar_urgente <= cubierta_reparar")
+    bands = [seen.get(k, 0) for k in ("calidad_corriente_desde", "calidad_buena_desde", "calidad_fina_desde", "calidad_recordada_desde")]
+    if bands != sorted(bands) or len(set(bands)) != len(bands):
+        errors.append(f"{rel}: los umbrales de calidad deben ir subiendo")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -1419,6 +1639,7 @@ SCHEMA_CHECKS = {
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
+    "construccion": check_construction,
 }
 
 

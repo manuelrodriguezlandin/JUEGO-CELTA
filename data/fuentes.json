@@ -453,6 +453,19 @@
       "url": "https://revistas.usc.gal/index.php/rr/article/view/5309/5733",
       "verificada": true,
       "nota": "Heladas tardías en Lugo (tiempo-anual-y-cosechas.md §1.2). Leído entero."
+    },
+    {
+      "id": "martin_seijo_2008",
+      "cita": "Martín Seijo, M. (2008). «Os combustibles e as manufacturas en madeira durante a Idade do Ferro: estudo antracolóxico do xacemento de Castrolandín (Cuntis, Pontevedra)». Estudos do Quaternário 5: 87–98.",
+      "url": "https://core.ac.uk/download/389435212.pdf",
+      "verificada": false,
+      "nota": "Carbones de Castrolandín: roble dominante, leguminosas leñosas, avellano y aliso. Solo visto el resumen; título según docs/historia/castros/castrolandin.md y caza-pesca-recoleccion-y-fauna.md (que señala dos lecturas contradictorias sobre castaño y nogal)."
+    },
+    {
+      "id": "decision_ronda_4_fundacion",
+      "cita": "Decisión del director, ronda 4, pregunta 1 (docs/decisiones/0009-rondas-3-y-4-personas-castrolandin-y-alimentos.md): la partida empieza con la fundación de Castrolandín por un grupo salido de Alto do Castro; con el año de inicio hacia el 300 a. C. de la ronda 2 (docs/decisiones/0008-ronda-2-prototipo-y-directrices.md). El códice explica que la fecha de fundación está en revisión (s. IV o II a. C.).",
+      "verificada": true,
+      "nota": "No es una fuente histórica: deja constancia de que la fundación hacia el 300 a. C. es una licencia de la partida, no una fecha probada."
     }
   ]
 }

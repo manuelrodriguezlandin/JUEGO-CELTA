@@ -66,6 +66,7 @@ namespace galsim {
 
 class AgendaSystem;
 class AssemblySystem;
+class ConstructionSystem;
 class DemographySystem;
 class SkillsSystem;
 
@@ -355,6 +356,10 @@ public:
     // rain (event E) each adult's work factor is multiplied by their field
     // yield (design habilidades.md §8.2; ADR 0037). 1 without skills.
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
+    // The construction (owned by the same world, may be null): the spring
+    // sowing of a house shrinks with the field slots the norm 100 moved to the
+    // huts (field_share_lost, P315; ADR 0043).
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
     const FoodLedger* ledger(SettlementId settlement) const noexcept;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
@@ -416,6 +421,7 @@ private:
     DemographySystem* demography_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
     std::vector<ForcedNorm> forced_;       // in order of arrival

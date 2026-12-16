@@ -134,7 +134,7 @@ TEST_CASE("The agenda loader refuses broken data") {
     CHECK_FALSE(load_edited("\"personas_por_turno\": 5,", "\"personas_por_turno\": 0,"));
     CHECK_FALSE(load_edited("\"casas_por_persona\": 6,", "\"casas_por_persona\": 6, \"personas_por_turno\": 5,"));
     CHECK_FALSE(load_edited("\"mantiene\": [\"turno_de_pastoreo\"]", "\"mantiene\": [\"turno_de_ordeno\"]"));
-    CHECK_FALSE(load_edited("\"condicion\": \"castro_nuevo\"", "\"condicion\": \"castro_viejo\""));
+    CHECK_FALSE(load_edited("\"condicion\": \"obra_casa\"", "\"condicion\": \"castro_viejo\""));
     CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_de_nada\""));
     CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_invierno\", \"mes\": 7"));
     CHECK_FALSE(load_edited("\"valor\": 2,\n      \"unidad\": \"exponente\"", "\"valor\": 3,\n      \"unidad\": \"exponente\""));

@@ -54,6 +54,7 @@
 namespace galsim {
 
 class DemographySystem;
+class ConstructionSystem;
 class FoodSystem;
 
 namespace assembly_code {
@@ -336,6 +337,14 @@ public:
     // Trust of the house of a person in the player, if the house already took
     // part in an assembly.
     std::optional<std::int32_t> trust_of(PersonId id) const noexcept;
+    // Boldness of the character of a head of house (P103): their own if they
+    // already headed a house in an assembly, else the draw the assembly will
+    // give them (same stream), so other systems read the same character.
+    Fixed boldness_of(const World& world, PersonId head) const;
+    // The construction (owned by the same world, may be null): where it is on,
+    // sin_techo comes from the house's hut (contract §5.2; ADR 0043) instead of
+    // the substitute.
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
     const AssemblyData& data() const noexcept { return data_; }
 
     std::uint64_t state_hash() const noexcept override;
@@ -365,6 +374,7 @@ private:
     const AgendaSystem* agenda_ = nullptr;
     const DemographySystem* demography_ = nullptr;
     const FoodSystem* food_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id
     std::vector<AssemblyDecision> decisions_;

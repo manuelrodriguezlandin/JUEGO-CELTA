@@ -11,6 +11,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/food.hpp"
 #include "galsim/naming.hpp"
@@ -26,6 +27,7 @@ struct CastroSetup {
     AssemblySystem* assembly = nullptr;      // Owned by the world; its castro is `settlement`.
     FoodSystem* food = nullptr;              // Owned by the world; on only where enabled (ADR 0031).
     SkillsSystem* skills = nullptr;          // Owned by the world; on only where enabled (ADR 0037).
+    ConstructionSystem* construction = nullptr;  // Owned by the world; on only where enabled (ADR 0043).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -39,6 +41,9 @@ struct CastroOptions {
     bool food = false;
     // Switch the skills on for the castro (ADR 0037). Off by default, like the agenda.
     bool skills = false;
+    // Switch the construction on for the castro (ADR 0043): every house opens
+    // its hut. Off by default, like the agenda; it needs the agenda to work.
+    bool construction = false;
 };
 
 // Adds the background demography (data_dir/demografia.json), the naming system
@@ -88,6 +93,10 @@ struct FoundingOptions {
     // the founders arrive with the levels of their life (P139). Batch reports
     // may leave them off (then the agenda and the food weigh nobody's mastery).
     bool skills = true;
+    // Switch the construction of ADR 0043 on for the new castro at the
+    // departure: every house arrives with its hut partly done (P37) and sleeps
+    // where P314 says. Batch reports may leave it off (it needs the agenda).
+    bool construction = true;
     // Test option of the criteria tools (P105): force the class of the first
     // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
     // food_code::kAnyYear to draw it; and weather events forced into it (mask).
@@ -105,6 +114,7 @@ struct FoundingSetup {
     AssemblySystem* assembly = nullptr;      // Owned by the world; the player's castro is `founded`.
     FoodSystem* food = nullptr;              // Owned by the world; on for `founded` unless options.food is false.
     SkillsSystem* skills = nullptr;          // Owned by the world; on for `founded` unless options.skills is false.
+    ConstructionSystem* construction = nullptr;  // Owned by the world; on for `founded` unless options.construction is false.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

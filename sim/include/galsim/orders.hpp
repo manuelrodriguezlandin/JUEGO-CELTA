@@ -79,11 +79,20 @@ inline constexpr std::uint32_t kDilemmaDefaulter = 202;   // target: the house t
 inline constexpr std::uint32_t kDilemmaMarriage = 203;    // target: the house of origin
 inline constexpr std::uint32_t kFirstDilemma = kDilemmaSpringGap;
 inline constexpr std::uint32_t kLastDilemma = kDilemmaMarriage;
+// Construction (ADR 0043, contract construccion-contrato.md §6; 300-301 are
+// reserved for the campaign).
+inline constexpr std::uint32_t kSuggestWork = 400;  // target person; p0 work code, p1 site (x, y dm), p2 diameter dm | door deg << 32, p3 roof material code
+inline constexpr std::uint32_t kWorkPriority = 401; // target work; p0 1 urgent, 2 normal, 3 when there is time
+inline constexpr std::uint32_t kWorkForeman = 402;  // target work; p0 person
+inline constexpr std::uint32_t kWorkPause = 403;    // target work; p0 0 pause, 1 resume, 2 leave
+inline constexpr std::uint32_t kFirstBuild = kSuggestWork;
+inline constexpr std::uint32_t kLastBuild = kWorkPause;
 constexpr bool is_proposal(std::uint32_t kind) noexcept { return kind >= kFirstProposal && kind <= kLastProposal; }
+constexpr bool is_build(std::uint32_t kind) noexcept { return kind >= kFirstBuild && kind <= kLastBuild; }
 constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDilemma && kind <= kLastDilemma; }
 // Kinds defined by a design contract (whether or not a system handles them yet).
 constexpr bool is_designed(std::uint32_t kind) noexcept {
-    return kind == kMarker || is_proposal(kind) || is_dilemma(kind);
+    return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

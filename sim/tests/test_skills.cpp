@@ -212,6 +212,7 @@ TEST_CASE("Save, load and continue: the skills go on identically") {
 TEST_CASE("Without the skills nothing changes and the system stays out of the hash") {
     FoundingOptions off;
     off.skills = false;
+    off.construction = false;  // ADR 0043: the construction off keeps the hashes too
     FoundingSetup setup = create_founding(5, from_bce(300), kDataDir, off);
     REQUIRE(setup);
     CHECK_FALSE(setup.skills->has_state());
