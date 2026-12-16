@@ -24,6 +24,7 @@ _Static_assert(sizeof(galsim_work) == 72, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, id) == 16, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, x_dm) == 36, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, work_class) == 68, "galsim_work layout changed");
+_Static_assert(sizeof(galsim_fe_person) == 88, "galsim_fe_person has padding");
 
 static int failures = 0;
 
@@ -120,10 +121,19 @@ static int same_people(const galsim_world* a, const galsim_world* b) {
     for (id = 1u; id <= (uint32_t)count; ++id) {
         galsim_fe_person pa;
         galsim_fe_person pb;
-        const int ra = galsim_fe_read_person(a, id, 0u, &pa);
-        const int rb = galsim_fe_read_person(b, id, 0u, &pb);
+        int ra;
+        int rb;
+        memset(&pa, 0, sizeof pa);
+        memset(&pb, 0, sizeof pb);
+        ra = galsim_fe_read_person(a, id, 0u, &pa);
+        rb = galsim_fe_read_person(b, id, 0u, &pb);
         if (ra != rb) return 0;
-        if (ra != 0 && memcmp(&pa, &pb, sizeof pa) != 0) return 0;
+        if (ra != 0 && memcmp(&pa, &pb, sizeof pa) != 0) {
+            fprintf(stderr, "person %u differs: household %u/%u housing %u/%u sleeps %u/%u work %u,%u,%u/%u,%u,%u\n",
+                    id, pa.household, pb.household, pa.housing, pb.housing, pa.sleeps_in, pb.sleeps_in, pa.work[0],
+                    pa.work[1], pa.work[2], pb.work[0], pb.work[1], pb.work[2]);
+            return 0;
+        }
     }
     return 1;
 }
