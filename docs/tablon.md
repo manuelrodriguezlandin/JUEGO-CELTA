@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán
+- **Hecho:** alfileres, fíbula sencilla de Burnus (§2.8 y §2.10), correas y pie del monte: visto bueno, puede ir a main. La flor de la xesta al 30 % en junio, sin choque.
+- **Críticas o peticiones:** retoque menor: en Comea y Anderca, alfiler más corto y que cierre el escote en vez de cruzarlo.
+
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi
 - **Hecho:** alfiler de hueso de 10 cm que entra y sale del paño; fíbula de bronce de arco y resorte solo en Burnus, sobre el manto al hombro; cuerdas del haz y correas del zurrón y del odre visibles sobre el vestido (`figura.lay_on`); pie del monte literal (carbones de Castrolandín y pólenes del noroeste); manchas de monte quemado preparadas (tapadas por los bosquetes en las vistas actuales). Rehechos vistas, fondos, bustos, figura y capturas; comparativa en `docs/capturas/render/comparativas/antes-despues-punto2.jpg`.
 - **Lo bueno:** se ve cómo va atada la carga y quién lleva bronce.
