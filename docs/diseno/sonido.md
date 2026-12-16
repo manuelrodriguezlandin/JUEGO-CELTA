@@ -1,7 +1,7 @@
 # Diseño de sonido · Castrolandín, hacia el 300 a. C.
 
 - **Autora:** Uxía (sonido). Primera versión: 2026-12-16.
-- **Estado:** propuesta. La prioridad es la que fijó el director en [0023 §2](../decisiones/0023-instrucciones-del-director-16-12.md): **los sonidos ambientales, lo más completos y realistas posible**. La música en dos capas es provisional y va al final (§8).
+- **Estado:** propuesta. La prioridad es la que fijó el director en [0023 §2](../decisiones/0023-instrucciones-del-director-16-12.md): **los sonidos ambientales, lo más completos y realistas posible**. La música va al final (§8): desde [0032 §2](../decisiones/0032-respuestas-informe-16-12.md) la gaita y el folk gallego suenan también dentro del mundo, como licencia creativa (§8.2).
 - **Se apoya en:** 0020 §4–§5 (música «arqueológica» y castellano como licencia creativa), `docs/historia/guia-de-habla.md` §8, la agenda de Roi (`un-ano-en-castrolandin.md` §3.5), `castros/castrolandin.md`, `ganado-rebanos-y-manejo.md`, `caza-pesca-recoleccion-y-fauna.md`, `oficios-y-artesania.md`, `tiempo-anual-y-cosechas.md` y `paleoambiente.md`.
 - **Muestra para escuchar:** [`docs/audio/castrolandin-otono-llovizna.ogg`](../audio/castrolandin-otono-llovizna.ogg) (80 s) y su [README](../audio/README.md).
 - **Fuentes de audio con su licencia:** [`docs/audio/fuentes.md`](../audio/fuentes.md).
@@ -17,9 +17,9 @@ Un mundo «vivo y persistente» se oye antes de verse. En Castrolandín lo que m
 2. **El trabajo:** cada actividad de la agenda que hace ruido suena **donde está la persona que la hace y mientras la hace**. Nada de pistas de «pueblo genérico»: si nadie muele, no suena el molino.
 3. **Los animales:** el ganado del castro (vaca, oveja, cabra, cerdo, algún caballo y el perro) y la fauna salvaje de la biblia, cada uno en su estación.
 4. **Las voces:** muchas, casi siempre lejanas y sin palabras.
-5. **La música,** rara: dentro del mundo solo en fiestas y señales.
+5. **La música,** rara: dentro del mundo, en fiestas, banquetes, al acabar los trabajos en común y alguna velada, y el cuerno como señal (§8.2).
 
-Lo que **no** suena nunca, aunque sea «típico» de los juegos medievales: gallinas y gallos, gatos domésticos, campanas, cencerros, ruedas de molino de agua, sierras de metal, herraduras, gaitas dentro del mundo (0020 §4; 0023 §2 a), perros que ladran sin parar, y aves de otros continentes (los bancos de sonido están llenos de ellas).
+Lo que **no** suena nunca, aunque sea «típico» de los juegos medievales: gallinas y gallos, gatos domésticos, campanas, cencerros, ruedas de molino de agua, sierras de metal, herraduras, la gaita fuera de los momentos de música de §8.2 (es licencia creativa, 0032 §2, no ambiente de fondo), perros que ladran sin parar, y aves de otros continentes (los bancos de sonido están llenos de ellas).
 
 ---
 
@@ -32,7 +32,7 @@ Lo que **no** suena nunca, aunque sea «típico» de los juegos medievales: gall
 | **C. Actividad** | Ruidos ligados a la agenda: moler, golpear piedra, hacha, azada, trilla, telar, fuego, acarreo | `actividad × lugar` de cada persona cercana (§5) | 16 |
 | **D. Voces** | Cercanas (castellano, de momento en texto), lejanas sin palabras, niños, llamadas, risas, discusiones, canto de trabajo | Personas cercanas, su actividad, su ánimo y sus relaciones (§6) | 8 |
 | **E. Animales** | Ganado y perro (donde está el rebaño) y fauna salvaje por estación y hora | Rebaños de cada casa + tabla de fauna (§4) | 8 |
-| **F. Música** | Dentro del mundo (arqueológica) y banda sonora (dos capas, provisional) | Fiestas, banquetes, señales; menús y momentos clave (§8) | 4 |
+| **F. Música** | Dentro del mundo (arqueológica y, por licencia, gaita y folk) y banda sonora | Fiestas, banquetes, fin de los trabajos en común, velada, señales; menús y momentos clave (§8) | 4 |
 | **G. Interfaz y primera persona** | Pasos, respiración y ropa de la persona que lleva el jugador; avisos de interfaz | Control del jugador | 2 |
 
 ---
@@ -230,11 +230,100 @@ Del registro de sucesos (`event_kinds.hpp`) y de la agenda:
 
 ---
 
-## 8. Música (secundaria, provisional: 0023 §2)
+## 8. Música
 
-- **Dentro del mundo:** solo lo arqueológico de 0020 §4 y la guía §8.2: caramillo de caña o hueso (de lengüeta o de bisel), cuerno de buey (también como **señal** para el ganado y entre castros), golpes en escudos, pisadas, voces y gritos sin palabras; palmas, pocas y como reconstrucción. En fiestas y banquetes, y poco más.
-- **Banda sonora** (menús, mapa, transiciones, momentos clave): mezcla de esos sonidos con folk gallego acústico, gaita incluida, como **licencia creativa** explicada en el códice. Se compone en la fase de pulido; no se usan grabaciones de discos.
-- Mientras el director no confirme, no se produce música.
+Dos capas que **nunca suenan a la vez**: cuando se oye música dentro del mundo, la banda sonora se calla (fundido de 3–5 s) y no vuelve hasta 30 s después de que acabe. Dos músicas encima son ruido y rompen la ilusión de estar allí.
+
+- **Banda sonora** (menús, mapa, transiciones, momentos clave): lo arqueológico mezclado con folk gallego acústico, gaita incluida, como **licencia creativa** (0023 §2). Se compone en la fase de pulido; no se usan grabaciones de discos.
+- **Dentro del mundo:** §8.2. Desde [0032 §2](../decisiones/0032-respuestas-informe-16-12.md), la gaita y el folk también suenan aquí, como **licencia creativa** que explica el códice (§8.3).
+- **Sin letra inteligible** (P1; 0020 §4 y §5): ni las canciones de la banda sonora ni las del mundo llevan palabras de ninguna lengua real. Se canta con vocales y sílabas sin sentido, o solo se tararea.
+- **Prioridad:** sigue siendo el ambiente (0023 §2). Lo de §8.2 es diseño para que Roi, Antía y Xoán sepan qué viene; no se produce música hasta la fase de pulido, salvo un prototipo corto si Breogán lo pide.
+
+### 8.1 De dónde sale cada instrumento: base o licencia
+
+| Sonido | Base | Marca | Dónde suena en el mundo |
+|---|---|---|---|
+| Caramillo de caña o de hueso, de lengüeta (cercano al *aulós*) o de bisel | Estrabón III 3, 7: *aulós* en los banquetes. El instrumento concreto es una analogía; no se ha publicado ningún instrumento de un castro (guía de habla §8.2 y §9) | Texto [CONSENSO]; instrumento [RECONSTRUCCIÓN] | Banquetes, fiestas, velada, pastoreo |
+| Cuerno de buey | Estrabón III 3, 7: *sálpinx*. Analogías peninsulares y europeas; etnografía del cuerno de señal (Jiménez Pasalodos et al., pp. 11–12, 16–17 y 21; guía §8.2) | Texto [CONSENSO]; cuerno [RECONSTRUCCIÓN] | Señal (ganado, aviso entre castros), arranque de una fiesta |
+| Golpes en escudos (*caetrae*) | Silio Itálico, *Punica* III 347–348 | Texto [CONSENSO]; valor [DEBATIDO] | Danza de los jóvenes en las fiestas |
+| Pisadas al compás | Silio III 347 | Ídem | Danza |
+| Cantos sin palabras y gritos agudos (*ululantem*) | Silio III 346 | Ídem; sin palabras por P1 | Danza y fiesta; el grito, solo en la danza (§12) |
+| Palmas | Ninguna fuente | [RECONSTRUCCIÓN] (gesto universal) | Poco y de fondo |
+| Percusión con lo que hay: palo contra palo, madera hueca, cuenco | Ninguna fuente; los idiófonos son lo más sencillo que existe | [RECONSTRUCCIÓN] | Fiestas y velada, poco |
+| **Gaita de fol** (punteiro y un solo ronco) | Ninguna para el Hierro; en Galicia, desde la Edad Media (§8.3) | **Licencia creativa** (0032 §2) | Ver §8.2 |
+| **Tamboril y bombo** (acompañan a la gaita) | Ninguna para el Hierro | **Licencia creativa** (0032 §2, «el folk») | Solo junto a la gaita |
+| **Pandeireta y pandeiro** (de marco) | Ninguna para el Hierro | **Licencia creativa** (0032 §2) | Fiestas, con la gaita o con los cantos sin palabras |
+
+**Fuera también con la licencia** (propuesta, provisional, para que Breogán la anote): zanfona, acordeón, violín, guitarra, arpa «celta», *bodhrán*, *tin whistle* y gaita escocesa. Motivo: el director pidió gaita y folk gallego acústico, y la guía de habla (§8.3) ya avisa de que la «música celta» de hoy no tiene relación demostrada con el Hierro. Cuanto más estrecha sea la licencia, más fácil es explicarla en el códice y menos se parece el juego a un pastiche. La gaita, además, en su forma **más sencilla**: un ronco, sin roncón ni ronquillo, porque los bordones de más llegan tarde incluso en la Edad Media (§8.3).
+
+**Melodías:** **composiciones nuevas** en formas tradicionales (muiñeira en 6/8, pasarrúas, alboradas). No se copian melodías tradicionales reconocibles: son de su tiempo (ss. XVIII–XX), igual que las de los cantos de trabajo (§12). Nada de alalás con letra: si se usan, son vocalizaciones.
+
+### 8.2 La música dentro del mundo: dónde, cuándo y quién
+
+**Quién toca.** Gente del castro, nunca músicos que «aparecen». Para el sonido basta con que cada castro tenga **una o dos personas que tocan** (gaita o caramillo), y otras que llevan el ritmo. Mientras Roi no decida si tocar es una habilidad (es mecánica: **→ Roi**), el sonido elige a quien toca entre los adultos presentes en `reunirse`, con la semilla de la partida y sin tocar la simulación (solo presentación, como la agenda). Si en el castro no hay quien toque, **no hay gaita**: suenan las pisadas, las palmas y los cantos. Que un castro pequeño suene más pobre que uno grande es realismo.
+
+**Cuándo.**
+
+| Momento | Actividad de la agenda | Qué suena | Cuánto |
+|---|---|---|---|
+| **Fiestas** (fin de la siega, matanza, solsticios y **primeros pastos**, 0015 §6 y 0032 §3) | `reunirse` en la croa o `fuera` | El cuerno abre. Después, por turnos: piezas arqueológicas (caramillo, pisadas, escudos, cantos y gritos en la danza) y piezas con gaita, tamboril y pandeireta. Alrededor: voces, risas y el fuego | La tarde y la velada; tramos de 2–4 min con pausas de voces. **Mitad y mitad** entre lo arqueológico y la gaita (provisional), para que lo que tiene base no desaparezca |
+| **Banquetes** (de la asamblea o de una casa, 0018 §8) | `reunirse` | Caramillo y, más avanzado el banquete, la gaita; voces, cuencos | Base en Estrabón III 3, 7 («entre copa y copa»); la gaita, por licencia |
+| **Trabajos en común** (siega de un campo, obra de la muralla, acarreo de piedra) | La tarea común | **Mientras se trabaja:** el ritmo lo lleva la voz (§6, canto de trabajo). **En los descansos y al acabar la jornada:** la gaita | Al acabar, una o dos piezas. Durante el trabajo no hay gaita: quien toca también trabaja, y con la hoz en la mano no se toca |
+| **Velada junto al fuego** | Velada en casa o en la croa | Caramillo suave, tarareo, nanas (§6). La gaita **solo fuera**, en la croa y en las noches templadas | Rara: una de cada varias veladas. Una gaita dentro de una cabaña es insoportable (más de 100 dB a un metro, criterio de sonido [SIN VERIFICAR]) |
+| **Pastoreo** | `pastorear` | Caramillo de quien guarda el ganado, lejos | Ocasional; es [RECONSTRUCCIÓN] por analogía |
+| **Señales** | Cualquiera | Cuerno: llamada al ganado, aviso de peligro, llegada de gente | No es música: siempre que la simulación lo pida |
+
+**Lo que no hace la música:** sonar en el duelo (§12: nada de lamentos cantados), durante un hambre (el silencio también cuenta, §7.4) ni como fondo continuo. Si el castro está de duelo o pasa hambre, la fiesta se acorta y suena menos.
+
+**Cómo se oye a distancia** (criterio de ingeniería, sobre §7.1):
+- La gaita es lo más fuerte del mundo después del cuerno: en calma, **se oye a 0,5–1 km**; con viento a favor, más.
+- De lejos llega primero el punteiro (sus notas medias y agudas) y se pierde el ronco, que el viento y el río tapan. Muy de lejos, solo un hilo agudo intermitente: así se sabe desde el monte que hay fiesta en el castro.
+- Las pisadas, los escudos y las palmas se pierden antes (200–300 m). El caramillo, unos 200 m. Las voces del corro, como siempre (§6).
+- Con lluvia fuerte, la fiesta se refugia (agenda §3.6) y la música baja o se mete en la casa más grande: caramillo y voces, sin gaita.
+
+**Cómo convive con el ambiente.**
+- La música del mundo es **una fuente más**, colocada donde está quien toca, con su reverberación (la croa entre las casas, el campo abierto). No se mezcla como banda sonora.
+- El ambiente **no se calla**: el río, el fuego y el ganado siguen debajo. Solo se atenúa la capa C (actividad), porque en fiesta se trabaja poco.
+- Presupuesto (§7.2, capa F, 4 voces): melódico (gaita o caramillo), percusión (tamboril y bombo, o pisadas y escudos), pandeireta o palmas y un corro de voces. El cuerno de señal entra con prioridad de suceso.
+
+**La fiesta de los primeros pastos** (0032 §3; [RECONSTRUCCIÓN], como las de los solsticios). El ambiente que propongo, a falta de lo que diseñe Roi:
+- **Al alba:** el cuerno llama al ganado; mugidos y balidos al abrir los corrales; perros que lo ordenan; voces y niños que corren delante del rebaño hacia los pastos bajos. **Sin cencerros** (§1).
+- **El fondo de finales de marzo:** coro del alba fuerte, chubascos y claros, el río crecido, las primeras golondrinas (de marzo–abril, §4.3) y, al anochecer, la ranita de San Antonio y el sapo partero (§12). El cuco todavía no: llega en abril (§3.4).
+- **Por la tarde y la velada:** la fiesta en la croa, como las demás. Que se note la primavera: corderos y cabritos recién nacidos que balan cerca y el fuego al aire libre.
+
+### 8.3 Para el códice (borrador para Iria)
+
+Datos para la entrada «La gaita: una licencia creativa». Iria la escribe y decide qué entra. Marco qué he leído yo y qué no.
+
+**1. Qué se sabe de la música del Hierro en el Noroeste**
+- **Estrabón** (III 3, 7), sobre los montañeses del norte (galaicos, astures y cántabros, hasta los vascones): en los banquetes, entre copa y copa, bailan en coro «al son de flauta y trompeta» (*aulós* y *sálpinx*), y también saltando y agachándose. [CONSENSO sobre el texto] / [DEBATIDO su valor]: escribe desde Roma y no estuvo allí. *Cotejado por Iria en el original el 15-12 (guía de habla §8.2); yo lo he leído en la guía, no en el original.*
+- **Silio Itálico** (*Punica* III 344–353): los jóvenes de *Callaecia* cantan «en su lengua», ululando, golpean el suelo con un pie y otro y golpean al compás los escudos (*caetrae*). [CONSENSO sobre el texto] / [DEBATIDO su valor]: poema épico del s. I d. C. *Mismo caso: cotejado por Iria.*
+- **Arqueología:** no se ha encontrado ningún instrumento publicado de un castro del Noroeste. Es una ausencia en lo buscado, no una prueba (guía §9).
+- **Analogías peninsulares y europeas:** un aerófono de doble lengüeta «posiblemente similar al *aulós*» en la caja de Torredonjimeno (Jaén); trompetas de cerámica, sobre todo de Numancia; trompas de cuerno en Europa desde la Edad del Bronce (Jiménez Pasalodos et al., pp. 11–12, 16–21, según la guía §8.2).
+- **Conclusión para el jugador:** se sabe que había flautas o caramillos, algo parecido a una trompeta, danza con golpes y pisadas, y cantos. No se sabe cómo sonaban: ni escalas, ni melodías, ni ritmos.
+
+**2. Desde cuándo se documenta la gaita en Galicia**
+- **La palabra** *gaita* se documenta desde mediados del s. XII; Corominas la deriva, probablemente, del gótico «cabra», por el odre de piel (DCECH, s. v. GAITA). *Leído por Iria en el DCECH (guía §8.3).*
+- **Las primeras imágenes** de gaitas en el ámbito gallego son de mediados del s. XIII, en las miniaturas de las *Cantigas de Santa María* de Alfonso X: con fol, punteiro y soplete, pero **sin los bordones** de épocas posteriores. [SIN VERIFICAR]: lo he leído solo en la Wikipedia en español («Gaita gallega», consultada el 16-12-2026), que cita a X. Estévez Vila, *A gaita no eido da música* (1987). Una nota de prensa de la Xunta sobre un concierto destaca la gaita de la cantiga 350, tampoco comprobada. **Hay que verlo en las miniaturas o en un estudio de iconografía musical.**
+- **Los bordones** se añaden en la Baja Edad Media (misma página de Wikipedia, que cita a P. Carpintero Arias, *Os instrumentos musicais na tradición galega*). [SIN VERIFICAR].
+- **La pieza más antigua conservada:** la misma página habla de una gaita de Campañó (Pontevedra) con piezas datadas por carbono 14 entre 1420 y 1450 (cita Culturagalega.org, 2022). Una búsqueda la nombra «Xan de Campañó» y la relaciona con los estudios de Carpintero. [SIN VERIFICAR]: no he leído la fuente.
+- **El Pórtico da Gloria (1188)** se cita a menudo por sus instrumentos, pero lo que encontré lo relaciona con la zanfona (*organistrum*) y las fídulas, no con la gaita. **No usarlo como prueba de una gaita** sin comprobarlo. [SIN VERIFICAR].
+- **En Roma** hay gaiteros: Suetonio (*Nerón* 54) dice que Nerón prometió tocar como *utricularius* (guía §8.3, leído por Iria). Es la Roma del s. I d. C., no el Noroeste.
+- **El origen «celta» de la gaita:** la familia de las gaitas aparece en muchas regiones de Europa, Asia occidental y el norte de África, y no hay pruebas de una continuidad entre la gaita actual y los pueblos de la Edad del Hierro (Wikipedia, citando a M. C. Novoa González, 1980, y a Carpintero Arias). [SIN VERIFICAR] en esas fuentes; concuerda con la guía §8.3.
+
+**3. Por qué el juego la usa**
+- Lo decidió el director (0023 §2 y 0032 §2), sabiendo que es un anacronismo (0032 §2, «el choque histórico»). Para quien juega, la gaita es hoy la voz de Galicia: dice «estás aquí» antes que cualquier imagen.
+- Es la misma clase de licencia que el castellano de las personas (0020 §5): una ayuda para el jugador, no una afirmación histórica.
+- Está **acotada** (§8.1): una gaita sencilla de un ronco, tamboril, bombo y pandeireta, con melodías nuevas; la mitad de la música de las fiestas sigue siendo lo que sí tiene base; nada de zanfonas, arpas «celtas» ni gaitas escocesas.
+- **Lo que el códice debe dejar claro:** que en el Hierro nadie tocaba la gaita en un castro, que lo que suena junto a ella (caramillo, cuerno, escudos, pisadas, cantos) es lo que cuentan Estrabón y Silio, y que nadie sabe cómo era esa música.
+- Queda abierto (0032 §2) un **modo estricto** sin gaita dentro del mundo si el director lo pide algún día. Con la mezcla de §8.2 sería fácil: basta con no elegir las piezas con gaita.
+
+**Fuentes que he leído hoy (16-12-2026)**
+- Wikipedia en español, «Gaita gallega»: <https://es.wikipedia.org/wiki/Gaita_gallega> (secundaria; solo para orientar).
+- Wikipedia en inglés, «Galician gaita»: <https://en.wikipedia.org/wiki/Galician_gaita>. Dice «popular desde el s. IX» **sin fuente**: no se usa.
+- Lo demás sale de la guía de habla §8 y de sus fuentes cotejadas por Iria.
+
+**Para Iria (por orden):** 1) comprobar las *Cantigas* (qué cantigas, qué fecha, sin bordones); 2) si hay una imagen gallega en piedra anterior (canecillos y capiteles románicos), porque la búsqueda no la encontró; 3) la gaita de Campañó y su datación; 4) el Pórtico, para descartarlo o no.
 
 ---
 
