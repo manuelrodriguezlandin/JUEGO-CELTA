@@ -55,5 +55,12 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Aptos con cambios, sin veto. Revisión en `docs/diseno/menus-campanas-revision-iria.md`; 6 peticiones a Roi (la alta: «Bajar al llano» no puede sacar a Castrolandín del cerro).
 - Alto do Castro (272 m) está MÁS ALTO que Castrolandín (~240 m): nunca «los de abajo» para el castro viejo.
 - Vía XIX: miliarios de Pontevedra desde Nerva (Abascal 2020, Anuario Brigantino 43, Dialnet 8086812, se descarga); «augustea» sin fuente académica leída. Floro II 33 «in plano» = astures; «deduxit montibus» = cántabros.
-- Pendiente mío: `05-conquista-romana.md` §6.3 dice Floro 18 millas «cotejado», pero The Latin Library lee «quindecim milium» (15). Comprobar edición y corregir.
 - Bloqueados: produccioncientifica.ucm.es, rua.ua.es, es.hispanopedia.com. Latin Library: florus2.html y orosius/orosius6.shtml funcionan con curl.
+
+## 16-12 (encargo 0036: si gana Roma, Roma material, territorio)
+- Director (vía Breogán): Castrolandín = campaña corta tutorial SIN Roma; quiere gobernar varios castros / dinastía y diplomacia compleja. Mi veredicto: en Cuntis c. 300 a. C. es licencia; reconstrucción solo en el sur tardío (oppida, González Ruibal 2005). Propuesta: una «casa» que acumula prestigio y aliados entre castros.
+- Floro II 33, 50: Loeb (Forster 1929, LacusCurtius `Thayer/L/Roman/Texts/Florus/Epitome/2I*.html`) = 18 millas; Latin Library = 15 (edición no identificada); Orosio = 15. Corregido en 05-conquista §6.3. Dión XXXVII 53, 4: Brigantium sin rehenes ni tributo.
+- EDH API funciona: `edh.ub.uni-heidelberg.de/data/api/inschrift/suche?provinz=HIC&limit=5000` (y `fo_modern=`); la búsqueda por texto se ignora. Téseras: HD002353 (1 d. C.), HD017779 (28 d. C.), HD009241 (Castromao 132 d. C., prefecto C., no Cn.).
+- Leídos enteros: Sánchez-Pardo 2010 (Zephyrus 65), Sastre et al. 2017 (Gerión 35-2, Cuntis núcleo secundario), Sánchez-Palencia et al. 2017, Fábrega 2005 (Complutum 16), González Ruibal 2005 (Zephyrus 58).
+- Bloqueados: archcalc.cnr.it, musarqourense.xunta.gal, um.es, wikimoneda.com, publicaciones.unirioja.es, livius.org, cts.perseids.org, revistaseug.ugr.es, uvadoc.uva.es, publicacions.iec.cat; tp.revistas.csic.es no responde.
+- Pendiente: segunda pasada de roma-material (ropa civil, equipo con Bishop & Coulston) y revisión independiente de los tres archivos.

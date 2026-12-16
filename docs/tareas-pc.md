@@ -109,6 +109,15 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
 7. Música e instrumentos (Iria y Uxía, 16-12-2026): siguen bloqueadas desde la nube `cimmedieval.com`, `commons.wikimedia.org` (las miniaturas de las *Cantigas*), `cultura.deputacionlugo.gal`, `www.culturagalega.gal`, `www.diariodepontevedra.es`, `gl.wikipedia.org` y `cervantesvirtual.com`. Sirven para cotejar las fechas de los instrumentos y la gaita de Campañó. El catálogo del Consello da Cultura Galega (`consellodacultura.gal`) se abrió el 16-12.
 8. Agua de Castrolandín (Xoán, 16-12-2026): cotejar con la red hidrográfica del IGN (o la de Augas de Galicia) los cauces que `tools/render/cauce.py` saca del relieve. Hoy: cabecera de arroyo a unos 120 m al norte de la croa (menos de 1 km² de cuenca, quizá seca en verano), arroyo de unos 7 km² a unos 270 m al sur-sureste y un río de más de 20 km² a unos 875 m al oeste (¿el Gallo?, sin comprobar). Desde la nube, OpenStreetMap devuelve 403. Pasar lo comprobado a `docs/historia/castros/castrolandin.md` (fila «Distancia al agua permanente»).
 
+9. Roma y territorio del castro (Iria, 16-12-2026: `05-roma/` y `04-hierro-castreno/territorio-del-castro.md`). Bloqueadas o caídas desde la nube:
+   - Fábrega y Parcero 2007 (`archcalc.cnr.it`), sobre visibilidad y territorio;
+   - la ficha del Museo Arqueolóxico de Ourense sobre la tésera de Castromao (`musarqourense.xunta.gal`);
+   - Sánchez-Palencia, «El oro hispano» (`um.es`), y Parcero 2000 (`tp.revistas.csic.es`, no respondió);
+   - las monedas de la *caetra* en OMNI (`wikimoneda.com`) y los campamentos de *Brocar* (`publicaciones.unirioja.es`);
+   - Apiano, *Iberia* 73, en `livius.org` y `cts.perseids.org` (Bruto en el Limia), y el artículo 8086812 de Dialnet (error 503 ese día);
+   - también `revistaseug.ugr.es`, `uvadoc.uva.es` y `publicacions.iec.cat`.
+   Sirven para cerrar las [SIN VERIFICAR] de esos archivos (fecha de la vía XIX, cronología de la *caetra*, campamentos cerca de Cuntis).
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).
