@@ -1,0 +1,119 @@
+// The simulation in Unreal (ADR 0045): one per game instance. It owns the worker
+// thread that runs the galsim core (FGalSimWorker), keeps the clock of the game
+// time (SecondsPerDay x Speed) and hands Blueprint and C++ the last simulated
+// day. The core advances whole days; within the day the clock is this
+// subsystem's (GetDayFraction, GetCurrentSlot), as c_api.h asks.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Tickable.h"
+
+#include "GalSimTypes.h"
+
+#include "GalSimSubsystem.generated.h"
+
+class FGalSimWorker;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FGalSimDayAdvanced, int32, DaysElapsed);
+
+UCLASS()
+class GALSIMRUNTIME_API UGalSimSubsystem : public UGameInstanceSubsystem, public FTickableGameObject
+{
+	GENERATED_BODY()
+
+public:
+	// USubsystem
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	// FTickableGameObject
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+	virtual ETickableTickType GetTickableTickType() const override;
+	virtual bool IsTickable() const override;
+	virtual bool IsTickableWhenPaused() const override { return false; }
+	virtual bool IsTickableInEditor() const override { return false; }
+	virtual UWorld* GetTickableGameObjectWorld() const override;
+
+	// Creates the founding of Castrolandin (300 BCE, 70 people, 28 leave) on the
+	// worker thread. The first day appears a second or so later (HasSnapshot).
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	bool StartFounding(int32 Seed = 42);
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	void StopSimulation();
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	bool IsRunning() const;
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	bool HasSnapshot() const { return Snapshot.IsValid(); }
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FString GetLastError() const { return LastError; }
+
+	// Where the core reads data/*.json: -GalSimData=<dir> on the command line,
+	// else Binaries/<Platform>/GalSimData, else ../data from the project.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FString GetDataDirectory() const { return DataDirectory; }
+
+	// Real seconds of one game day at speed 1.
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	float SecondsPerDay = 20.0f;
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	float Speed = 1.0f;
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	bool bPaused = false;
+
+	// The clock waits for the core when it is this many days behind.
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	int32 MaxDaysAhead = 30;
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FGalSimDate GetDate() const;
+
+	// 0..1 within the day shown (0 while the core is behind the clock).
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	float GetDayFraction() const;
+
+	// Agenda slot shown now: 0 morning, 1 afternoon, 2 evening by the hearth.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	int32 GetCurrentSlot() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimPerson> GetPeople() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimWork> GetWorks() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	bool GetPerson(int32 Id, FGalSimPerson& OutPerson) const;
+
+	// Cost of the last day in the core and of reading it, in milliseconds.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	float GetLastStepMilliseconds() const;
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	float GetLastReadMilliseconds() const;
+
+	// Broadcast on the game thread when a new day is visible.
+	UPROPERTY(BlueprintAssignable, Category = "GalSim")
+	FGalSimDayAdvanced OnDayAdvanced;
+
+	// C++: the day shown, without copies (game thread; null before the first).
+	FGalSimSnapshotPtr GetSnapshot() const { return Snapshot; }
+
+private:
+	FString ResolveDataDirectory() const;
+	int64 DaysPending() const;
+
+	FGalSimWorker* Worker = nullptr; // owned; raw so that UHT never sees the private type
+	FGalSimSnapshotPtr Snapshot;
+	double Accumulator = 0.0; // seconds into the day shown
+	FString LastError;
+	FString DataDirectory;
+	bool bInitialized = false;
+};

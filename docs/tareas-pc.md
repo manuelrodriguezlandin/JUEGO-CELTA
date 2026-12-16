@@ -82,18 +82,68 @@ cd C:\Lethes
 
 ### 2.5 Lo que hará el estudio esa tarde (no tienes que hacer nada)
 1. Medir el PC (§1) y fijar los objetivos de fotogramas por segundo.
-2. Compilar el núcleo con Visual Studio y pasar sus pruebas (`cmake --preset windows`, `ctest --preset windows`), y medir su coste (§3.3).
+2. Compilar el núcleo con Visual Studio y pasar sus pruebas (`cmake --preset unreal`, `ctest --preset unreal`), y medir su coste (§3.1).
 3. Crear el proyecto de Unreal en `game/`, conectar el núcleo (§3) y abrir una primera escena: el cerro de Castrolandín con el relieve real (§5) y gente simulada moviéndose.
 4. Apuntar aquí lo que haya salido y lo que falte.
 
-## 3. 💤 Integrar el núcleo de simulación en Unreal
+## 3. ⏳ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
 
-Para una sesión de Claude Code en el PC (no para el director):
-1. Compilar el núcleo con MSVC: `cmake --preset windows` y `cmake --build --preset windows`, y pasar `ctest --preset windows`.
-2. Crear el proyecto de Unreal y un módulo *ThirdParty* que enlace `galsim_core` como biblioteca estática (ver `docs/decisiones/0001-arquitectura-nucleo-y-motor.md`). Si da problemas, probar la variante DLL con la misma interfaz C.
-   - Primera prueba de humo desde Unreal: `galsim_world_create_castro(semilla, año, 150, ruta_a_data, error, tamaño)`, avanzar con `galsim_world_step_days` y leer personas con `galsim_world_person` y `galsim_world_partner` (ver `sim/include/galsim/c_api.h` y su prueba en `sim/tests/test_c_api.cpp`). La carpeta `data/` debe empaquetarse con el juego.
-3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento. Primero, sin Unreal: compilar con `cmake --preset windows` y ejecutar `build\windows\sim\Release\galsim_bench.exe --fundacion --perfil`, `--fundacion --texto` y `--castro 1500 --sistemas --years 1 --perfil`, y comparar con la tabla de presupuestos de `docs/decisiones/0041-fluidez-presupuestos-y-rendimiento-en-la-ci.md` (medida en la nube).
-4. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets* para automatizar el editor.
+Para la sesión de Claude Code en el PC, no para el director. Todo está escrito en la rama `claude/unreal-esqueleto` (o en `main`, si Breogán ya la ha integrado): proyecto `game/Lethes.uproject`, plugin `game/Plugins/GalSim` (módulos `GalSimCore` y `GalSimRuntime`), módulo de juego `Lethes` con el actor de prueba, y el preset de CMake `unreal`. Lo que la nube ya ha comprobado y lo que no está en 0045, §9 y «Consecuencias». Calcula 1–2 h si no sale nada raro.
+
+### 3.1 Comandos, en este orden
+
+Todo desde **Developer PowerShell for VS 2026** (menú Inicio), porque trae el CMake y el compilador del mismo Visual Studio que usará Unreal. Las rutas suponen `C:\Lethes` y Unreal 5.8 en la ruta por defecto. Si el lanzador instaló otra versión, cambia `UE_5.8`.
+
+```powershell
+cd C:\Lethes
+git fetch; git checkout claude/unreal-esqueleto      # o: git checkout main; git pull
+# 1. Núcleo: biblioteca estática Release /MD y sus pruebas (5-10 min)
+cmake --preset unreal
+cmake --build --preset unreal
+ctest --preset unreal -LE lento                     # deben pasar todas, también c_frontend_sequence
+python tools\validar_unreal.py                      # descriptores y módulos de game/
+# 2. Coste del núcleo en este PC (comparar con la tabla de 0041)
+build\unreal\sim\Release\galsim_bench.exe --fundacion --perfil
+build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --perfil
+# 3. Compilar el editor con el proyecto (la primera vez, 5-15 min)
+& "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="C:\Lethes\game\Lethes.uproject" -WaitMutex
+# 4. Abrir el editor
+& "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Lethes\game\Lethes.uproject"
+```
+
+### 3.2 En el editor (la primera escena)
+1. **File → New Level → Basic**, y guárdalo como `Content/Maps/Primera`.
+2. **Play.** El modo de juego `LethesGameMode` (en `Config/DefaultEngine.ini`) crea el actor `GalSimTestActor` en el origen y coloca la cámara encima. Qué debe verse:
+   - arriba a la izquierda, «Castrolandin 300 a. C., dia 80 | manana | 28 personas…» con el coste del núcleo por día;
+   - cajas marrones (obras), que crecen con el avance, y cajas claras (viviendas);
+   - cilindros grises (en casa), naranjas (en obra) y verdes (fuera, en un anillo de lugares);
+   - en *Output Log*, `LogGalSim: galsim: founding created in … ms`.
+
+   Un día dura 12 s: se ven cambiar las franjas y la gente moverse.
+3. **Medir:** en la consola (tecla `º` o `` ` ``), `stat fps` y `stat unit`. Apunta los ms del fotograma y los del núcleo que da el texto de pantalla, y fija con el director los fotogramas por segundo objetivo (§1).
+4. En **Project Settings → Maps & Modes**, pon `Primera` como *Editor Startup Map* y *Game Default Map*. Sube `game/Config` y `game/Content/Maps` (el `.umap` es binario y pequeño; Git LFS, cuando haya arte).
+5. Apunta aquí lo que haya salido y pasa a §3.4.
+
+### 3.3 Errores probables y cómo se arreglan
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| `cmake --preset unreal`: *could not find any instance of Visual Studio* o *version 6 not supported* | CMake antiguo del PATH, no el de VS 2026 | Usar la Developer PowerShell de VS 2026 (CMake ≥ 3.25). El preset `windows` exige VS 2022: con solo la 2026, usa `unreal` |
+| Un aviso nuevo de VS 2026 corta `cmake --build --preset unreal` en las pruebas (`/WX`) | La CI compila con VS 2022 | A Unreal le basta con `cmake --build --preset unreal --target galsim_core`; apunta el aviso para corregirlo en la nube |
+| LNK1181 *cannot open input file …galsim_core.lib* | Falta el paso 1 | `cmake --build --preset unreal`; `GalSimCore.Build.cs` avisa con la ruta que busca |
+| LNK2038 *mismatch detected for 'RuntimeLibrary'* o *'_ITERATOR_DEBUG_LEVEL'* | Biblioteca construida en Debug o con `/MT` | Reconstruir con el preset `unreal` (Release, `/MD`); nada de `--config Debug` |
+| LNK2001/LNK2019 con `__std_…`, o *was created with a newer compiler* | La biblioteca se construyó con un MSVC más nuevo que el que usa UBT | Mira en el log de UBT qué *toolchain* usa. Construye la biblioteca con ese mismo Visual Studio o fuerza en UBT el más nuevo: `%APPDATA%\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml` → `<WindowsPlatform><CompilerVersion>Latest</CompilerVersion></WindowsPlatform>` |
+| Al abrir, *select engine version* o *built with a different engine version* | `EngineAssociation` es `5.8` y hay otra instalada | Elegir la instalada (reescribe el `.uproject`) y aceptar *Rebuild* |
+| Error de UHT o del compilador en `GalSimSubsystem` (`IsTickable`, `GetTickableTickType`, `GetTickableGameObjectWorld`) | La firma de `FTickableGameObject` cambió en esta versión | Seguir el mensaje: en versiones nuevas, `IsAllowedToTick()` en lugar de `IsTickable()` |
+| Avisos C4668 o C4005 desde `c_api.h` | Avisos de Unreal sobre cabeceras ajenas | Ya van entre `THIRD_PARTY_INCLUDES_START/END`. Si queda alguno, se arregla en `c_api.h` (C11 puro) |
+| Texto rojo «GalSim: data/*.json not found» o «galsim: cannot open …» | No encuentra `data/` o la ruta tiene tildes | Ejecutar con `-GalSimData=C:\Lethes\data` y comprobar que `Binaries\Win64\GalSimData` existe (0045 §4). Nada de rutas con tildes |
+| Cilindros y cajas sin color | `BasicShapeMaterial` no tiene el parámetro `Color` en esta versión | Solo es estético: abrir el material, ver el nombre del parámetro y cambiarlo en `GalSimTestActor.cpp` |
+| No se ve nada | Cámara lejos o nivel vacío sin luz | Usar el nivel *Basic*; F8 para soltar la cámara y buscar el origen |
+
+### 3.4 Después
+1. Si la estática no enlaza ni con el mismo Visual Studio, probar la variante DLL de 0045 §3.
+2. Medir el coste por fotograma con 28 personas y con un castro grande (`galsim_world_create_castro` con 1 500), y fijar los presupuestos de render con Xoán (§7.4).
+3. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets*, para automatizar el editor.
+4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

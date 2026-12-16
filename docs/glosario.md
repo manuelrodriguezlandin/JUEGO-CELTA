@@ -10,6 +10,10 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Blueprint:** sistema visual de programación de Unreal (cajas y cables). Lo usaremos poco: la lógica va en C++.
 - **CI (integración continua):** servicio de GitHub que, cada vez que subimos cambios, compila y ejecuta las pruebas en Linux y Windows y avisa si algo se rompe.
 - **CMake:** herramienta que describe cómo compilar el proyecto en cualquier sistema (Linux, Windows…).
+- **DLL (biblioteca dinámica):** código compilado que va en un archivo aparte y el programa carga al arrancar. Es la alternativa a la biblioteca estática para meter el núcleo en Unreal (ADR 0045).
+- **Hilo (de ejecución):** una tarea que el ordenador hace en paralelo con las demás. El núcleo corre en su propio hilo para que un día lento de simulación nunca congele la imagen (ADR 0041, 0045).
+- **Plugin y módulo (Unreal):** un módulo es un trozo de código de Unreal con su propia receta de compilación (`.Build.cs`); un plugin agrupa módulos que se pueden activar o llevar a otro proyecto. El núcleo entra en Unreal por el plugin `GalSim`.
+- **Subsistema (Unreal):** objeto que Unreal crea solo y vive mientras dura la partida. `UGalSimSubsystem` guarda la simulación y le da al resto del juego la fecha, la gente y las obras.
 - **Commit / push:** guardar un conjunto de cambios en el historial (*commit*) y subirlo a GitHub (*push*).
 - **Compilar:** traducir el código fuente a un programa ejecutable.
 - **Determinista:** que con la misma semilla y las mismas órdenes produce exactamente el mismo resultado. Permite repetir una partida para encontrar un fallo.

@@ -1,0 +1,74 @@
+// Worker thread of the simulation (ADR 0045, 0041): the only code that touches
+// the galsim world. It creates the founding, steps whole days on request and,
+// after each day, publishes an immutable snapshot that the game thread reads.
+// The core is never called from the game thread, so a slow day never costs a
+// frame (2 000 people cost 4-5 ms a day in the cloud, ADR 0041).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "HAL/CriticalSection.h"
+#include "HAL/Runnable.h"
+#include "Templates/SharedPointer.h"
+
+#include "GalSimTypes.h"
+
+#include <atomic>
+
+class FEvent;
+class FRunnableThread;
+struct galsim_world;
+
+DECLARE_LOG_CATEGORY_EXTERN(LogGalSim, Log, All);
+
+class FGalSimWorker final : public FRunnable
+{
+public:
+	FGalSimWorker(uint64 InSeed, const FString& InDataDirectory);
+	virtual ~FGalSimWorker() override;
+
+	// Starts the thread; false if it could not be created.
+	bool Launch();
+	// Stops the thread and waits for it (the world is destroyed on it).
+	void Shutdown();
+
+	// Game thread: ask for more days. The worker steps them one by one.
+	void RequestDays(int32 Days);
+	int64 GetDaysRequested() const { return DaysRequested.load(); }
+	int64 GetDaysCompleted() const { return DaysCompleted.load(); }
+
+	// The last published day (null until the founding is created).
+	FGalSimSnapshotPtr GetLatestSnapshot() const;
+	bool HasFailed() const { return bFailed.load(); }
+	FString GetError() const;
+
+	// FRunnable
+	virtual uint32 Run() override;
+	virtual void Stop() override;
+
+private:
+	void Publish(double StepMilliseconds);
+	FName AgendaLabel(TMap<uint32, FName>& Cache, uint32 What, uint32 Code) const;
+	FName WorkLabel(uint32 Type);
+	const FString& PersonName(uint32 Id);
+
+	const uint64 Seed;
+	const FString DataDirectory;
+	galsim_world* World = nullptr; // owned by the worker thread
+	FRunnableThread* Thread = nullptr;
+	FEvent* WakeEvent = nullptr;
+
+	std::atomic<int64> DaysRequested{0};
+	std::atomic<int64> DaysCompleted{0};
+	std::atomic<bool> bStopRequested{false};
+	std::atomic<bool> bFailed{false};
+
+	mutable FCriticalSection Mutex; // guards Latest and ErrorMessage
+	FGalSimSnapshotPtr Latest;
+	FString ErrorMessage;
+
+	// Worker thread only.
+	TMap<uint32, FName> ActivityLabels;
+	TMap<uint32, FName> PlaceLabels;
+	TMap<uint32, FName> WorkLabels;
+	TMap<uint32, FString> Names;
+};

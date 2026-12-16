@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "GalSim",
+	"Description": "Binds the galsim simulation core (static library built with CMake, C interface c_api.h) to Unreal: a game instance subsystem that runs the simulation on its own thread and publishes one snapshot per day (ADR 0045).",
+	"Category": "Simulation",
+	"CreatedBy": "Lethes studio",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GalSimRuntime",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		}
+	]
+}

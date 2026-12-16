@@ -1,0 +1,74 @@
+# 0045 · Esqueleto del proyecto de Unreal y enlace del núcleo
+
+- **Tipo:** técnica
+- **Fecha:** 2026-12-16
+- **Estado:** aceptada (rama `claude/unreal-esqueleto`; la compilación en Unreal se comprueba el 19–20 de diciembre en el PC, 0044 §4)
+- **Relacionadas:** 0001 (núcleo y motor), 0026 (agenda), 0041 (fluidez, el núcleo en su propio hilo), 0043 (construcción), 0044 §4 (Unreal el fin de semana)
+
+## Contexto
+
+En la nube no hay Unreal. Para que la sesión del sábado sea «compilar, corregir y mirar», hay que dejar escrito el proyecto, el enlace con el núcleo, una capa fina y una primera escena, y probar en la nube todo lo que no necesite el motor.
+
+## Decisión
+
+1. **Proyecto `game/`:** `Lethes.uproject` (`EngineAssociation` 5.8), módulo de juego `Lethes`, `Lethes.Target.cs` y `LethesEditor.Target.cs` con `BuildSettingsVersion.Latest` y `EngineIncludeOrderVersion.Latest` (así valen para la versión que instale el lanzador), `Config/DefaultEngine.ini` con el modo de juego por defecto. El formato de los descriptores (`FileVersion` 3, `Modules` con `Name`, `Type` y `LoadingPhase`) y las propiedades de `TargetRules` y `ModuleRules` se han cotejado con dev.epicgames.com el 16-12-2026.
+2. **Plugin `GalSim`** (`game/Plugins/GalSim/`) con dos módulos:
+   - **`GalSimCore`**, externo (`ModuleType.External`): añade `sim/include` y enlaza `galsim_core.lib`. No compila nada.
+   - **`GalSimRuntime`**: la capa fina. Es el único que incluye la interfaz C, en privado. El módulo de juego depende de él, nunca de `GalSimCore`. No se llama `GalSim` para que su macro `GALSIM_API` no choque algún día con una macro de exportación de `c_api.h`.
+3. **Enlace: biblioteca estática (elegida) frente a DLL.**
+   - **Biblioteca estática (elegida).** CMake construye `galsim_core.lib` con el preset nuevo **`unreal`**: Release, x64, CRT dinámico `/MD` (el de Unreal), con el Visual Studio más nuevo instalado. Si no la encuentra, `GalSimCore` busca la del preset `windows`.
+     - *Pros:* un solo binario, nada que copiar junto al ejecutable, sin macros de exportación y sin cambiar `c_api.h`. Es lo que ya decía 0001.
+     - *Contras:* hay que construirla con el **mismo** Visual Studio, o uno más antiguo, que el que usa Unreal, y en Release. Si no, el enlazador da LNK2038 o símbolos `__std_…` sin resolver. Cada cambio del núcleo pide reconstruirla antes de compilar el juego.
+   - **DLL con la misma interfaz C (alternativa, sin implementar).** Haría falta:
+     - una macro `GALSIM_EXPORT` en las declaraciones de `c_api.h`, vacía por defecto para no romper a nadie;
+     - una opción de CMake `GALSIM_SHARED` que compile el núcleo como `SHARED`;
+     - en `GalSimCore.Build.cs`, `PublicDelayLoadDLLs` y `RuntimeDependencies` hacia `$(TargetOutputDir)`.
+     - *Pros:* aísla el CRT y el STL del núcleo, y permite cambiar el núcleo sin volver a enlazar el juego.
+     - *Contras:* hay que copiar y cargar la DLL, añadir macros de exportación y tocar la interfaz pública.
+     - Se usará solo si la estática da problemas de toolchain que no se arreglen construyendo con el mismo Visual Studio.
+4. **Datos:**
+   - `GalSimCore.Build.cs` añade cada `data/*.json` a `RuntimeDependencies` con destino `$(TargetOutputDir)/GalSimData/`. La forma de dos argumentos copia al compilar y empaqueta con el juego; **queda por comprobar el sábado**.
+   - El subsistema busca los datos, por orden, en `-GalSimData=<carpeta>`, en `Binaries/Win64/GalSimData` y en `../data` desde el proyecto (el repositorio). En el editor basta con lo último.
+   - La ruta va al núcleo en UTF-8 y el núcleo la abre con `ifstream`: en Windows, una ruta con tildes falla. Por eso, `C:\Lethes`.
+5. **Capa fina: `UGalSimSubsystem`** (`UGameInstanceSubsystem` + `FTickableGameObject`):
+   - **Un hilo propio (`FGalSimWorker`, `FRunnable`)** es el único que toca el `galsim_world`. Crea la fundación (unos 30 años de historia, del orden de un segundo), avanza **días enteros** cuando se le piden y, tras cada día, publica una foto inmutable (`FGalSimSnapshot`, con `TSharedPtr` seguro entre hilos). Así lo pide 0041: el núcleo nunca entra en el fotograma.
+   - **Reloj:** el subsistema, en el hilo del juego, suma `DeltaTime × Speed`. Cada `SecondsPerDay` pide un día más, con un máximo de `MaxDaysAhead` días por delante. Si el núcleo se retrasa, el reloj espera. Dentro del día, el reloj es de la capa (`GetDayFraction`, `GetCurrentSlot`), como dice `c_api.h`.
+   - **A Blueprint, lo mínimo:**
+     - `GetDate`;
+     - `GetPeople`: nombre, sexo, edad, casa, dónde duerme y, por franja, actividad, lugar y obra;
+     - `GetWorks`: posición, diámetro, puerta, avance, avance hasta habitable, cubierta, postes y estado;
+     - `GetCurrentSlot`, `SetSpeed` por propiedad, `StartFounding`, `OnDayAdvanced` y el coste del día en el núcleo y en la lectura.
+   - En C++, `GetSnapshot()` sin copias.
+6. **`galsim/c_frontend.h`:**
+   - Cabecera C11 que también es C++ válido, solo con funciones `static inline` sobre `c_api.h`: `galsim_fe_start`, `galsim_fe_read_person` y `galsim_fe_slot_at`, más las constantes de la fundación.
+   - La usan **la capa de Unreal y la prueba `c_frontend_sequence` de ctest**, para que las llamadas sean **exactamente las mismas**.
+   - No forma parte de la frontera estable.
+7. **Interfaz C, ampliada sin romper nada** (`GALSIM_API_VERSION` sigue en 1: solo se añade):
+   - `galsim_work` (72 bytes) con `galsim_world_work_count`, `galsim_world_work` y `galsim_world_work_label`;
+   - `galsim_world_person_housing` (dónde duerme y en qué obra);
+   - `galsim_world_household` (la casa provisional de la agenda; 0 justo después de cargar hasta el día siguiente);
+   - `galsim_world_person_work_today` (la obra de cada franja; recorre las tareas del día, así que su coste crece con la gente que trabaja en obra);
+   - las constantes `GALSIM_WORK_*`, `GALSIM_CONDITION_*` y `GALSIM_HOUSING_*`, ligadas con `static_assert` a `build_code`.
+8. **Primera escena sin arte:**
+   - `AGalSimTestActor` pinta a cada persona como un cilindro, porque las formas básicas del motor no traen cápsula. La estatura va según la edad, con un tope de 155/163 cm (la biblia), y hay tres colores: en casa, en obra y fuera.
+   - Las personas se colocan en posiciones de prueba según su franja: junto a su obra si construyen; en la vivienda donde duerme su casa si están en casa (o en un punto aparte si duermen en Alto do Castro); y en un anillo de lugares de la agenda si están fuera. Se desplazan a velocidad constante.
+   - Cada obra es una caja en su solar real (`data/construccion.json`, de decímetros a centímetros), que crece con su avance; las viviendas, en otro color.
+   - `ALethesGameMode` crea el actor si el nivel no lo tiene y coloca la cámara: basta con *New Level → Basic* y *Play*.
+9. **Pruebas en la nube:**
+   - **`c_frontend_sequence` (C11):** la misma secuencia que el hilo de Unreal. Funda, avanza un año día a día leyendo a todos y todas las obras, y comprueba los invariantes: todos con casa y agenda, etiquetas, obras del castro del jugador, avance que no baja, y al menos una vivienda y gente bajo su techo. Después guarda, carga en otro mundo y sigue 30 días idéntico.
+   - **`test_c_api.cpp`:** compara campo a campo las funciones nuevas con `ConstructionSystem` y `AgendaSystem` de un mundo gemelo, y compila `c_frontend.h` como C++ con los avisos del núcleo.
+   - **`tools/validar_unreal.py`** (en la CI, trabajo «Datos del juego») revisa sin Unreal:
+     - JSON y campos de `.uproject` y `.uplugin`;
+     - módulos y `Build.cs` con su clase, objetivos y dependencias;
+     - que `GalSimCore` apunte a la raíz del repositorio y a los dos presets;
+     - `.generated.h` en último lugar y la cabecera propia en primer lugar;
+     - que el módulo de juego no incluya la interfaz C;
+     - que no haya texto no ASCII en `TEXT()`.
+   - **En local**, el C++ de Unreal se ha pasado por `clang++ -fsyntax-only` contra una maqueta mínima de la API (en el scratchpad, no en el repositorio). Caza erratas propias, no errores de la API real.
+10. **Coste medido en la nube (release):** un año de la fundación con la lectura completa de cada día cuesta **28 ms** (unos 77 µs por día con 28–35 personas). La foto diaria cabe de sobra; en castros grandes, `galsim_world_person_work_today` es lo primero que habría que indexar.
+
+## Consecuencias
+
+- La CI no compila Unreal: `game/` no entra en el CMake del núcleo. Solo la validan `validar_unreal.py` y la prueba `c_frontend_sequence`.
+- Cambiar una firma de `c_frontend.h` obliga a cambiar el hilo de Unreal y la prueba a la vez. Es lo que se busca.
+- Lo que solo se sabrá el sábado: que UBT acepte los descriptores con la 5.8 (o la que instale el lanzador), que el enlace de la estática no dé LNK2038 y que se copien los datos. También que `BasicShapeMaterial` tenga el parámetro `Color` y que `FTickableGameObject` siga con la misma firma. Los errores probables y su arreglo están en `docs/tareas-pc.md` §3.

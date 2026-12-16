@@ -27,6 +27,7 @@ python3 tools/informe_ganado.py --comprobar                                     
 cmake --preset release && cmake --build --preset release && ctest --preset release -L lento  # pruebas de rendimiento: castro de 15 000 (8 s), 6 000 con sistemas (20 s), año de texto (1 s) (ADR 0029, 0041)
 ./build/release/sim/galsim_bench --fundacion --perfil                           # tiempo de cada sistema por día y persona-día (ADR 0041); --castro N --sistemas, --texto (dia/semana/seguir)
 python3 tools/validar_datos.py                                                 # validar data/
+python3 tools/validar_unreal.py                                                # validar game/ sin Unreal (ADR 0045)
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 python3 tools/oficina.py                                                       # validar oficina/estado.json y copiarlo en oficina/index.html (--comprobar: solo verificar)
 ```
@@ -43,7 +44,14 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - `docs/` memoria del proyecto (castellano); `docs/tablon.md` y `docs/estudio.md` para el trabajo del estudio. `oficina/` página de la oficina (`estado.json` + `index.html` autónomo, publicada como artefacto privado; enlace en ESTADO.md).
 - `.claude/agents/` fichas de los departamentos (Antía, Xoán, Uxía, Roi, Iria).
 - `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC.
-- Unreal (futuro): carpeta `game/` con el proyecto `.uproject`; aún no existe.
+- `game/` proyecto de Unreal (ADR 0045; fuera del CMake del núcleo y de la CI, que solo pasa `tools/validar_unreal.py`): `Lethes.uproject`, módulo de juego `Source/Lethes` (actor de prueba y modo de juego) y plugin `Plugins/GalSim` con `GalSimCore` (externo: `sim/include` y `galsim_core.lib` del preset `unreal`, o del `windows`; copia `data/*.json` a `Binaries/Win64/GalSimData`) y `GalSimRuntime` (`UGalSimSubsystem`, hilo `FGalSimWorker`). Pasos del PC: `docs/tareas-pc.md` §3.
+
+## Unreal (ADR 0045)
+
+- Solo `GalSimRuntime` incluye la interfaz C, en privado y entre `THIRD_PARTY_INCLUDES_START/END`; el juego depende de `GalSimRuntime`. Solo el hilo `FGalSimWorker` toca el `galsim_world`: avanza días enteros y publica una foto inmutable (`FGalSimSnapshot`) por día; el hilo del juego nunca llama al núcleo (0041).
+- `sim/include/galsim/c_frontend.h` (C11 y C++, `static inline`) es la secuencia de lectura que comparten Unreal y la prueba `c_frontend_sequence`: cambiar una exige cambiar la otra.
+- La biblioteca para Unreal: `cmake --preset unreal && cmake --build --preset unreal` (Release, `/MD`, el Visual Studio más nuevo); el mismo Visual Studio que UBT.
+- En el C++ de Unreal: la cabecera propia primero, `.generated.h` el último y nada no ASCII dentro de `TEXT()` (lo comprueba `validar_unreal.py`).
 
 ## Convenciones
 

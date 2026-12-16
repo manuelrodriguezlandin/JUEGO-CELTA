@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Checks the Unreal project in game/ without Unreal (ADR 0045).
+
+What the cloud can check before the first build on the PC:
+- Lethes.uproject and every .uplugin are valid JSON with the fields of the
+  descriptor format (FileVersion 3, Modules with Name/Type/LoadingPhase);
+- every module listed has its folder and its <Name>.Build.cs with a class of the
+  same name, and every target lists existing modules;
+- the external module GalSimCore points at the repository (sim/include/galsim/c_api.h
+  six folders up) and at the library paths of the CMake presets "unreal" and "windows";
+- the headers with UCLASS/USTRUCT/UENUM include their .generated.h last, and the
+  project's own includes exist;
+- c_api.h is only included by the plugin, never by the game module.
+
+Standard library only. Exit code 0 if everything is right; each problem is printed.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GAME = ROOT / "game"
+MODULE_TYPES = {"Runtime", "RuntimeNoCommandlet", "Developer", "Editor", "EditorNoCommandlet", "Program",
+                "ServerOnly", "ClientOnly", "UncookedOnly"}
+LOADING_PHASES = {"EarliestPossible", "PostConfigInit", "PostSplashScreen", "PreEarlyLoadingScreen",
+                  "PreLoadingScreen", "PreDefault", "Default", "PostDefault", "PostEngineInit", "None"}
+
+problems: list[str] = []
+
+
+def problem(text: str) -> None:
+    problems.append(text)
+
+
+def load_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        problem(f"{path.relative_to(ROOT)}: no es JSON válido ({error})")
+        return {}
+
+
+def check_modules(descriptor: dict, where: Path, source: Path) -> list[str]:
+    names = []
+    modules = descriptor.get("Modules")
+    if not isinstance(modules, list) or not modules:
+        problem(f"{where.relative_to(ROOT)}: falta la lista Modules")
+        return names
+    for module in modules:
+        name = module.get("Name")
+        if not isinstance(name, str) or not name:
+            problem(f"{where.relative_to(ROOT)}: módulo sin Name")
+            continue
+        names.append(name)
+        if module.get("Type") not in MODULE_TYPES:
+            problem(f"{where.relative_to(ROOT)}: {name} con Type desconocido {module.get('Type')!r}")
+        if module.get("LoadingPhase", "Default") not in LOADING_PHASES:
+            problem(f"{where.relative_to(ROOT)}: {name} con LoadingPhase desconocida")
+        build = source / name / f"{name}.Build.cs"
+        if not build.is_file():
+            problem(f"falta {build.relative_to(ROOT)}")
+            continue
+        text = build.read_text(encoding="utf-8")
+        if not re.search(rf"public\s+class\s+{name}\s*:\s*ModuleRules", text):
+            problem(f"{build.relative_to(ROOT)}: la clase no se llama {name}")
+    return names
+
+
+def build_cs_files() -> dict[str, Path]:
+    found = {}
+    for path in GAME.rglob("*.Build.cs"):
+        found[path.name[: -len(".Build.cs")]] = path
+    return found
+
+
+def check_cpp(all_modules: dict[str, Path]) -> None:
+    sources = [p for p in GAME.rglob("*") if p.suffix in {".h", ".cpp"}]
+    own_headers = {p.name for p in sources if p.suffix == ".h"}
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT)
+        includes = re.findall(r'^\s*#include\s+"([^"]+)"', text, flags=re.M)
+        if re.search(r"^\s*(UCLASS|USTRUCT|UENUM)\(", text, flags=re.M):
+            generated = f"{path.stem}.generated.h"
+            if not includes or includes[-1] != generated:
+                problem(f"{rel}: el último #include debe ser \"{generated}\"")
+        for include in includes:
+            if include.endswith(".generated.h"):
+                continue
+            if include.startswith("galsim/"):
+                if not (ROOT / "sim" / "include" / include).is_file():
+                    problem(f"{rel}: incluye {include}, que no existe en sim/include")
+                if "Source/Lethes/" in path.as_posix():
+                    problem(f"{rel}: el módulo de juego no debe incluir la interfaz C (solo GalSimRuntime)")
+            elif include.startswith("GalSim") or include.startswith("Lethes"):
+                if Path(include).name not in own_headers:
+                    problem(f"{rel}: incluye {include}, que no está en game/")
+        if path.suffix == ".cpp":
+            own = f"{path.stem}.h"
+            if own in own_headers and (not includes or includes[0] != own):
+                problem(f"{rel}: el primer #include debe ser su cabecera \"{own}\" (IWYU de Unreal)")
+        # Non-ASCII text inside TEXT() literals breaks with some code pages.
+        for literal in re.findall(r'TEXT\("((?:[^"\\]|\\.)*)"\)', text):
+            if any(ord(c) > 127 for c in literal):
+                problem(f"{rel}: TEXT(\"{literal}\") con caracteres no ASCII")
+
+
+def main() -> int:
+    uproject = GAME / "Lethes.uproject"
+    if not uproject.is_file():
+        print("No hay game/Lethes.uproject")
+        return 1
+    project = load_json(uproject)
+    if project.get("FileVersion") != 3:
+        problem("Lethes.uproject: FileVersion debe ser 3")
+    if not isinstance(project.get("EngineAssociation"), str):
+        problem("Lethes.uproject: falta EngineAssociation")
+    game_modules = check_modules(project, uproject, GAME / "Source")
+
+    plugin_modules = []
+    plugin_names = set()
+    for uplugin in sorted((GAME / "Plugins").glob("*/*.uplugin")):
+        plugin = load_json(uplugin)
+        plugin_names.add(uplugin.stem)
+        if plugin.get("FileVersion") != 3:
+            problem(f"{uplugin.relative_to(ROOT)}: FileVersion debe ser 3")
+        for field in ("FriendlyName", "VersionName"):
+            if not isinstance(plugin.get(field), str):
+                problem(f"{uplugin.relative_to(ROOT)}: falta {field}")
+        plugin_modules += check_modules(plugin, uplugin, uplugin.parent / "Source")
+    for entry in project.get("Plugins", []):
+        if entry.get("Name") not in plugin_names:
+            problem(f"Lethes.uproject: el plugin {entry.get('Name')} no está en game/Plugins")
+
+    modules = build_cs_files()
+    for target in (GAME / "Source").glob("*.Target.cs"):
+        text = target.read_text(encoding="utf-8")
+        name = target.name[: -len(".Target.cs")]
+        if not re.search(rf"public\s+class\s+{name}Target\s*:\s*TargetRules", text):
+            problem(f"{target.relative_to(ROOT)}: la clase debe llamarse {name}Target")
+        for extra in re.findall(r'ExtraModuleNames\.Add\("([^"]+)"\)', text):
+            if extra not in game_modules:
+                problem(f"{target.relative_to(ROOT)}: {extra} no está en Lethes.uproject")
+    for name, build in modules.items():
+        text = build.read_text(encoding="utf-8")
+        for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
+            if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects"}:
+                continue
+            if dependency not in modules:
+                problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")
+
+    core = modules.get("GalSimCore")
+    if core is None:
+        problem("falta el módulo externo GalSimCore")
+    else:
+        text = core.read_text(encoding="utf-8")
+        if "ModuleType.External" not in text:
+            problem("GalSimCore.Build.cs debe ser ModuleType.External")
+        ups = len(re.findall(r'"\.\."', re.search(r"RepoRoot = Path\.GetFullPath\(([^;]+)\);", text).group(1)))
+        repo = core.parent
+        for _ in range(ups):
+            repo = repo.parent
+        if not (repo / "sim" / "include" / "galsim" / "c_api.h").is_file():
+            problem(f"GalSimCore.Build.cs: {ups} niveles arriba no está la raíz del repositorio")
+        for preset in ("unreal", "windows"):
+            if f'"build", "{preset}", "sim", "Release", "galsim_core.lib"' not in text:
+                problem(f"GalSimCore.Build.cs: no busca la biblioteca del preset {preset}")
+        presets = load_json(ROOT / "CMakePresets.json")
+        names = {p.get("name") for p in presets.get("configurePresets", [])}
+        for preset in ("unreal", "windows"):
+            if preset not in names:
+                problem(f"CMakePresets.json: falta el preset {preset}")
+
+    check_cpp(modules)
+
+    if problems:
+        for text in problems:
+            print("ERROR:", text)
+        return 1
+    print(f"game/ correcto: módulos de juego {game_modules}, de plugin {plugin_modules}, "
+          f"{len(modules)} Build.cs")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

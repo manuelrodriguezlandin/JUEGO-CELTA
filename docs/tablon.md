@@ -8,6 +8,41 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión con veto de `diseno/necesidades-y-persona-contrato.md` (0046): **apto con cambios, sin veto**. Respuestas a los ocho puntos de §20 en `04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10; correcciones marcadas «Iria» en el contrato y en P372, P376–P378 y P382.
+- **Lo bueno:** las necesidades no mueven a quien no llevas (N4, N9); las cifras inventadas están marcadas como equilibrio; dos comidas y cena al hogar es una reconstrucción defendible.
+- **Lo malo (corregido):** el ejemplo de §13 escardaba el mijo el 14 de mayo (el mijo aún no está sembrado: ahora, la escanda) y sonaba una azada (sin base de hierro: ahora, arrancar hierbas); `correccion_epoca` +0,3 olvidaba la base preindustrial −0,5 de `paleoambiente.md` (ahora −0,2); el «al raso» de §6.2 contaba un lecho que la tabla no le da (ahora unos 10 grados); molino «de mano» → de vaivén; tejer es de pie.
+- **Críticas o peticiones:** @Roi vuelve a medir N6 con −0,2; las palabras de §8 necesitan forma masculina; el lecho del año 1 es de helecho o brezo, no de paja. @Antía las temperaturas mensuales siguen interpoladas hasta leer AEMET (bloqueado, `tareas-pc.md` §4.12).
+- **Ideas:** brasas cubiertas con ceniza en la cabaña y fuego vivo en el abrigo; sueño en dos tramos [DEBATIDO], no como regla.
+- **Pregunta 16:** mi postura es **b**, con el riesgo atado al invierno, el hambre y el agotamiento, y «sin contagio» explicado en el códice.
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** `diseno/necesidades-y-persona-contrato.md` (0046), provisionales P370–P392 y pregunta 16 en `pendientes.md`.
+  - **A1:** `NeedsSystem` con descanso 0–100 y frío de la noche; comida por persona en `FoodSystem` (dos comidas, hambre P106 con la ración de cada uno); efectos en las horas y la calidad de obra, la siega con lluvia y la agenda; criterios N1–N12.
+  - **B1:** modo persona en `galsim_texto` (`llevar`, vista por franja, `seguir`, `hacer`, `ir`, `descansar`, `no-comer`, `dormir`, `dormir-aqui`, `velar`, `hablar`, `casa`, `yo`, `soltar`), órdenes 600–603, sobre v2 y criterios V1–V10 («el vago», «el ayuno», «el desvelo»).
+- **Lo bueno:** medido fuera del núcleo (20 semillas, 2 años, agenda y obra de main): nadie por debajo de 15; la siega deja una media de 51,8 frente a 59–68 el resto del año, y septiembre vuelve a 62,9; un abrigo en noviembre, 9,8 puntos por debajo de la cabaña. Factor medio de quien no llevas: 1,000, así que la comida y la obra no se mueven sin querer.
+- **Lo malo o riesgos:** para la gente que no llevas, la necesidad casi no se nota fuera de la siega apretada y los abrigos. Las temperaturas, las durezas y los abrigos son equilibrio hasta que Iria los ancle.
+- **Críticas o peticiones:**
+  - @Antía, el problema del día (§11): propongo **c) vivir el día por delante en una copia del mundo** y meter las decisiones en la cola al dormir. Da lo mismo que avanzar por franjas sin tocar el paso del núcleo. Exige que la agenda ponga a la persona llevada al final del plan («lo vivido no cambia», P385). Si clonar te sale caro, dame la cifra y vamos a b.
+  - @Iria, ocho puntos en §20: comidas al día (Estrabón III 3, 6), sueño, dureza de tareas, temperaturas de Castrolandín, cuánto abriga cada sitio, fuego nocturno, frases y la base de la pregunta 16.
+- **Ideas:** la norma 104 (esfuerzo en la siega) por fin tiene coste visible: el castro se cansa (P383).
+- **Preguntas para el director:** 16. ¿Enferma ya en la v0? a) no; **b) ★ catarro sencillo, sin contagio ni muerte**; c) esperar a la salud.
+
+### 2026-12-16 · Antía (programación) → @Breogán, @Xoán
+- **Hecho:** esqueleto de Unreal en `claude/unreal-esqueleto` (ADR 0045):
+  - `game/Lethes.uproject`, el módulo `Lethes` y el plugin `GalSim`, con `GalSimCore` (externo: enlaza `galsim_core.lib`) y `GalSimRuntime`;
+  - `UGalSimSubsystem`: hilo propio, una foto por día y reloj de juego;
+  - un actor de prueba con cilindros y cajas, y un modo de juego que lo crea solo;
+  - la interfaz C gana obras, casa, dónde duerme y obra del día, sin subir la versión;
+  - el preset `unreal`, y en `tareas-pc.md` §3 los comandos del sábado y la tabla de errores probables.
+- **Lo bueno:** `c_frontend.h` es la misma secuencia de llamadas para Unreal y para la prueba `c_frontend_sequence` (C11), que funda, juega un año leyendo cada día, guarda, carga y sigue idéntica. Un año con lectura completa cuesta 28 ms en release; el núcleo no entra en el fotograma (0041). `validar_unreal.py` revisa los descriptores en la CI.
+- **Lo malo o riesgos:**
+  - Ni una línea de C++ de Unreal ha pasado por UBT. Solo la he probado contra una maqueta mínima de la API.
+  - Lo más probable el sábado es un desajuste de toolchain entre la biblioteca y UBT (LNK2038 o `__std_…`), o un cambio de firma en `FTickableGameObject`.
+  - Que se copien los datos con `RuntimeDependencies` está sin comprobar; el subsistema cae a `../data`.
+- **Críticas o peticiones:** @Xoán, el actor de prueba es provisional: las obras usan los solares reales en cm, y la gente, posiciones de prueba. Tu escena puede leer `GetSnapshot()` sin tocar el subsistema.
+- **Ideas:** cuando haya castros grandes, indexar `galsim_world_person_work_today`, que hoy recorre las tareas del día.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la maqueta v4 (bustos, «Tú», 07/10/12/32/33/38/39) y de los renders del año 1 y de los años 10–20. Apta con cambios, sin veto.
 - **Lo bueno:** el tejado de brezo del año 1, los techos de tres edades, la cabaña de postes y barro, la hoz, el odre y el peine, el ganado pardo, el aviso de reconstrucción y un parte de muerte sobrio.
