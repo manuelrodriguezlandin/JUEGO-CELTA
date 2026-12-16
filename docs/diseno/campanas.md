@@ -21,7 +21,7 @@ Una campaña es una historia en capítulos puesta encima del mismo mundo vivo: c
 **Qué no toma:** los objetivos que obligan a jugar **contra** la simulación (en *Total War*, «conquista tal región en diez turnos»). Aquí un objetivo que la comunidad no querría por sí misma sería una orden encubierta, y el organizador no manda (0018 §10).
 
 **Sensación que buscamos:**
-- **Una historia, no una lista.** Cada capítulo abre con una estampa y cierra con lo que ha cambiado; el jugador recuerda «el invierno en que los de Boutia casi se vuelven abajo», no «cumplí el objetivo 3».
+- **Una historia, no una lista.** Cada capítulo abre con una estampa y cierra con lo que ha cambiado; el jugador recuerda «el invierno en que los de Boutia casi se vuelven al castro viejo», no «cumplí el objetivo 3».
 - **Objetivos que son de la gente.** El principal de cada capítulo es lo que preocupa al castro en ese momento; los secundarios, a menudo, son **encargos** de una casa concreta («Boutia te pide que la asamblea apruebe racionar»).
 - **Fallar también cuenta una historia.** Un objetivo fallado no acaba la partida (pregunta 12, ★): abre otra rama, más dura.
 - **La gente es la de tu partida.** Los sucesos no traen personajes escritos: los protagoniza quien esté en esa situación en tu mundo.
@@ -125,14 +125,14 @@ La campaña cuenta la vida de un castro real **de su fundación a su final**, y 
 
 | Lo que dice la ficha | Certeza | Capítulo |
 |---|---|---|
-| Fundación por un grupo de Alto do Castro hacia el 300 a. C. | [RECONSTRUCCIÓN] (opción b de la ronda 4, compatible con las dos cronologías; la fundación del s. IV a. C. solo por un póster, [SIN VERIFICAR]) | 1 y 2 |
+| Fundación por un grupo de Alto do Castro hacia el 300 a. C. | [RECONSTRUCCIÓN] (opción b de la ronda 4, compatible con las dos cronologías; la fundación del s. IV a. C. solo por el resumen de un póster de 2015 y la Deputación, [SIN VERIFICAR]) | 1 y 2 |
 | Alto do Castro, activo en los ss. IV–III a. C. y en los ss. II–I a. C., hasta el cambio de era | [CONSENSO] (ficha de Alto do Castro) | 1 a 6 |
 | Fase probablemente del s. II a. C.: fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra | [CONSENSO] (leído: Parcero-Oubiña et al. 2009: 100) | 3 |
 | Ocupación principal, de inicios del s. I a. C. a finales del s. I d. C. | [CONSENSO] (leído) | 5, 6 y 7 |
 | Arracada de oro y placa de oro y plata con filigrana, enterradas a propósito según los excavadores; cuentas de pasta vítrea | [CONSENSO] (leído); procedencia del vidrio, [SIN VERIFICAR] | 5 y 6 |
 | En época romana, tierra de los *Cileni*; *Aquae Celenae* = Caldas de Reis, a 8,2 km | [RECONSTRUCCIÓN] probable; la mansión, [CONSENSO] | 7 |
 | Edificio rectangular «de patrón romano» | [SIN VERIFICAR]: no se usa hasta comprobarlo | (7) |
-| Abandono casi total a finales del s. I d. C. | [CONSENSO] (leído) | Epílogo |
+| Fin de la ocupación principal a finales del s. I d. C. | [CONSENSO] (leído: Parcero-Oubiña et al. 2009: 100); que fuera un abandono «casi total», [SIN VERIFICAR] (solo divulgación; ninguna fuente leída describe el abandono) | Epílogo |
 
 | N.º | Capítulo | Fechas | De qué va | Sistemas que necesita | Cuándo se puede jugar |
 |---|---|---|---|---|---|
@@ -143,7 +143,7 @@ La campaña cuenta la vida de un castro real **de su fundación a su final**, y 
 | 5 | **Velas en la costa** | 61–60 a. C. | El castro grande; la flota de César pasa hacia el norte | Economía y comercio, Roma | Fase 7 |
 | 6 | **La guerra de Augusto** | 29–19 a. C. | Seguir siendo: pactar, esconder, resistir | Guerra (Fase 6), Roma | Fase 7 |
 | 7 | **Bajo Roma** | c. 15 a. C.–c. 15 d. C. | El censo, el tributo, el camino nuevo. **Victoria larga** | Roma y su territorio (0036 §1 puntos 6–8) | Fase 7 |
-| — | **Epílogo** | s. I d. C. | Lo que pasó de verdad: el abandono | — | Con el 7 |
+| — | **Epílogo** | s. I d. C. | Lo que pasó de verdad: el fin de la ocupación | — | Con el 7 |
 
 ### 4.1 Capítulo 1 · El cerro nuevo (300–299 a. C.), completo
 
@@ -179,12 +179,12 @@ La campaña cuenta la vida de un castro real **de su fundación a su final**, y 
 | S1.2 | **Lo que pide** (la casa más corta) | Decisión → encargo | La primera casa que baja de 6 semanas de comida antes de la siega, si no hay norma de ración | Cabeza de esa casa | a) Llevarlo a la asamblea: objetivo nuevo «que salga una norma de ración» (premio: su confianza sube). b) Pedir a la casa con más comida que le preste (ayuda entre casas, `kFoodHelp`). c) Nada: entra antes en el dilema 1 | Sin contenido histórico (la ayuda entre casas es la *roga* de 0018 §6) |
 | S1.3 | **El primer nacido en el cerro** | Hito | El primer `kBirth` en Castrolandín | La madre | Línea en la crónica, «Llevar a…» la madre o el padre | Sin contenido histórico |
 | S1.4 | **El primer muerto en el cerro** | Hito | La primera muerte en Castrolandín | La familia | Línea sobria en la crónica y el «¿Qué se sabe?»: casi no conocemos cómo trataban a sus muertos | **→ Iria:** los enterramientos son casi invisibles (`guerra-creencias-y-comercio.md` §3.4, [CONSENSO]); el juego no inventa rito: «Lo despidieron los suyos» y el códice |
-| S1.5 | **Los que se quieren volver** | Decisión → encargo | Otoño (a la asamblea de otoño), una casa sin techo o con menos de 8 semanas y que te escuche «poco» | Cabeza de esa casa | a) Proponer que la obra común sea su cabaña (objetivo: que esté antes del invierno). b) Que pasen el invierno abajo y vuelvan en primavera (P64). c) Dejarlos ir: el principal se falla y se abre la rama «una casa menos» | → Iria: que una casa vuelva al castro de sus padres (`residencia-y-herencia.md`, 0012) |
+| S1.5 | **Los que se quieren volver** | Decisión → encargo | Otoño (a la asamblea de otoño), una casa sin techo o con menos de 8 semanas y que te escuche «poco» | Cabeza de esa casa | a) Proponer que la obra común sea su cabaña (objetivo: que esté antes del invierno). b) Que pasen el invierno en el castro viejo y vuelvan en primavera (P64). c) Dejarlos ir: el principal se falla y se abre la rama «una casa menos» | → Iria: que una casa vuelva al castro de sus padres (`residencia-y-herencia.md`, 0012) |
 | S1.6 | **La lluvia sobre la mies** | — | Es el dilema 2 del prototipo: **no se duplica**; la campaña solo lo cuenta en la Historia | — | — | — |
 | S1.7 | **El primer invierno** | Hito | Solsticio de invierno | — | Estampa corta; asamblea de invierno | Sin contenido histórico nuevo |
 | S1.8 | **Los primeros pastos del año 2** | Cierre | 20-3-299 a. C. | — | Pantalla S16 con el balance del año (§2.5 del prototipo) y «lo que habría pasado sin ti» | — |
 
-**Rama si se falla el principal:** «Una casa menos». El año 2 empieza con cinco casas y Alto do Castro más grande; el capítulo 2 tiene su suceso de vuelta («Los que bajaron preguntan si hay sitio», si el castro tiene cabañas libres).
+**Rama si se falla el principal:** «Una casa menos». El año 2 empieza con cinco casas y Alto do Castro más grande; el capítulo 2 tiene su suceso de vuelta («Los que se volvieron preguntan si hay sitio», si el castro tiene cabañas libres).
 
 ### 4.2 Capítulo 2 · Echar raíces (299–c. 290 a. C.), primera pasada · victoria corta
 
@@ -197,7 +197,7 @@ La campaña cuenta la vida de un castro real **de su fundación a su final**, y 
 | «Un oficio que no tenemos» | Alguien del castro con Metal 3 o más (hoy: «Nadie forja: para reparar, a Alto do Castro») | Habilidades (0034) | Medirá |
 | «Casarse fuera» | La primera unión con alguien de un castro que no sea Alto do Castro (Castrovite, el vecino documentado) | `kUnion` con origen en otro castro | Medirá (vecinos de la Fase 3) |
 
-Sucesos (primera pasada): **El monte compartido** (los del castro viejo se quejan del ganado del cerro en su monte: compartir por turnos, ceder, plantarse; → Iria, `cooperacion-y-conflicto.md`), **La casa nueva** (una pareja joven quiere casa propia; residencia de 0012), **La curandera** (solo una persona sabe curar: ¿quién aprende?; `salud-medicina-y-curacion.md`, → Iria), **Pedir a los de abajo** (solo si llega un año malo: el parentesco como seguro, → Iria), **Los que bajaron** (rama del capítulo 1).
+Sucesos (primera pasada): **El monte compartido** (los del castro viejo se quejan del ganado del cerro en su monte: compartir por turnos, ceder, plantarse; → Iria, `cooperacion-y-conflicto.md`), **La casa nueva** (una pareja joven quiere casa propia; residencia de 0012), **La que cura** (solo una persona sabe curar: ¿quién aprende?; `salud-medicina-y-curacion.md`, → Iria), **Pedir al castro viejo** (solo si llega un año malo: el parentesco como seguro, → Iria), **Los que se volvieron** (rama del capítulo 1).
 
 **Cierre:** **victoria corta** («El castro está hecho»). Pantalla S17 con la opción de seguir en la campaña (capítulo 3) o en partida libre.
 
@@ -210,29 +210,29 @@ Tras el salto (§3.5), unas cinco generaciones después. **Base:** la fase del s
 
 ### 4.4 Capítulo 4 · Noticias del sur (138–136 a. C.), primera pasada
 
-**Base:** la expedición de Bruto llega al Miño (`05-conquista-romana.md` §3; [CONSENSO] el itinerario general, [DEBATIDO] el detalle). Castrolandín queda unos 45–50 km al norte del Miño: **fuera de su paso** [RECONSTRUCCIÓN, → Iria].
+**Base:** la expedición de Bruto llega al Miño (`05-conquista-romana.md` §3; [CONSENSO] el itinerario general, [DEBATIDO] el detalle). Castrolandín queda a unos 50 km en línea recta del punto más cercano del Miño (hacia Ribadavia) y a 60–90 km del bajo Miño (Tui, la desembocadura), por donde llegaría Bruto desde el Limia, que está a unos 95 km (cálculo propio con las coordenadas de la ficha; corregido por Iria, 16-12): **fuera de su paso** [RECONSTRUCCIÓN probable: ninguna fuente leída lo lleva al norte del Miño].
 - **Principal:** «Que la guerra no llegue»: cerrar el capítulo sin muertos del castro en combate y sin haber perdido ganado ni grano a manos de nadie (medirá: guerra, Fase 6).
-- **Sucesos (→ Iria):** **Piden guerreros** (E1, adaptado: una petición que llega por los parientes del sur; mandar mozos da prestigio y trae riesgo; negarse, lo contrario), **Lo que cuentan los que vuelven** (noticias del río del olvido y del Miño), **Esconder o no** (preparar el monte de refugio).
+- **Sucesos (→ Iria):** **Piden guerreros** (E1 y E2, adaptados: Orosio V 5, 12 pone a galaicos en ayuda de los lusitanos en la campaña de Bruto; que la petición llegue hasta aquí por los parientes del sur es [RECONSTRUCCIÓN]; mandar mozos da prestigio y trae riesgo; negarse, lo contrario), **Lo que cuentan los que vuelven** (noticias del Limia y del Miño; en boca de la gente, nunca «el río del olvido», que es el nombre griego y romano: guía de habla §4.5), **Esconder o no** (preparar el monte de refugio).
 - **Riesgo histórico:** que el capítulo dé a entender que Bruto pasó por Cuntis. La campaña lo cuenta como lo que oyen.
 
 ### 4.5 Capítulo 5 · Velas en la costa (61–60 a. C.), primera pasada
 
-**Base:** César va con una flota de Gadir a Brigantium y los de allí se someten (Dión Casio XXXVII.52–53, [CONSENSO] sobre el texto; Brigantium = A Coruña, [DEBATIDO]). Por estos años empieza la ocupación principal de Castrolandín (leído).
+**Base:** César va con una flota de Gadir a Brigantium y los de allí se someten (Dión Casio XXXVII.52–53, [CONSENSO] sobre el texto; Brigantium = A Coruña, [DEBATIDO]). Para entonces ya ha empezado la ocupación principal de Castrolandín, que va de inicios del s. I a. C. a finales del s. I d. C. (leído).
 - **Principal:** «El castro grande»: el recinto de piedra y el castro en su mayor tamaño (construcción; medirá).
-- **Sucesos (→ Iria):** **Velas en la ría** (la flota pudo verse desde la costa de Arousa, a unos 20 km: [RECONSTRUCCIÓN], Dión no da la ruta), **Gente del sur que comercia** (E0: vidrio, cerámica, vino a cambio de metal o ganado; las cuentas de pasta vítrea de Castrolandín están publicadas, pero su procedencia está [SIN VERIFICAR]), **El oro de la casa** (orfebrería y prestigio).
+- **Sucesos (→ Iria):** **Velas en la ría** (Dión dice que César costeó hasta Brigantium, pero no a qué distancia de tierra ni si se acercó a las rías. El fondo de la ría de Arousa está a 14–18 km del castro y su boca, a 35–42 km (cálculo propio): la flota pudieron verla los de la costa; al castro le llegaría como noticia, salvo que alguien de la casa estuviera allí. [RECONSTRUCCIÓN]), **Gente del sur que comercia** (no E0, que es gaditano y acaba hacia el 140 a. C.: en el s. I a. C. lo que llega es sobre todo itálico, vino en ánforas y cerámica, [RECONSTRUCCIÓN] de `guerra-creencias-y-comercio.md`; las cuentas de pasta vítrea de Castrolandín están publicadas, pero su tipo, su fecha y su procedencia están [SIN VERIFICAR]; las ánforas del edificio rectangular, solo en divulgación), **El oro de la casa** (orfebrería y prestigio).
 
 ### 4.6 Capítulo 6 · La guerra de Augusto (29–19 a. C.), primera pasada
 
-**Base:** Antistio y Furnio someten las «partes ulteriores» de *Gallaecia* (Orosio VI.21, [CONSENSO] sobre el texto); el Medulio, de fecha y lugar debatidos; las revueltas de 24 y 22 a. C. (E6–E10). Si hubo campañas en el entorno de Cuntis: no lo sabemos (→ Iria).
+**Base:** Antistio y Furnio someten las «partes ulteriores» de *Gallaecia* (Orosio VI.21, [CONSENSO] sobre el texto); el Medulio, de fecha y lugar debatidos; las revueltas de 24 y 22 a. C., que Dión (LIII 29; LIV 5) atribuye a cántabros y astures, no a galaicos (E6–E10). Si hubo campañas en el entorno de Cuntis: no lo sabemos (→ Iria).
 - **Principal:** «Seguir siendo»: que la comunidad siga en el cerro al final de la guerra, con sus casas y su gente (medirá: Roma, guerra). Los caminos posibles son los de `05-conquista-romana.md` §10: rendición con condiciones (*deditio*), lealtad premiada, refugio y desgaste, colaboración. La resistencia armada hasta el final queda pendiente de la pregunta 7.
-- **Sucesos (→ Iria):** **Esconder lo de más valor**: la arracada de oro y la placa de oro y plata que los excavadores creen enterradas a propósito (leído). El jugador decide si se entierra, y el códice cuenta que se encontró dos mil años después. Atarlo a la guerra es [RECONSTRUCCIÓN]: la ficha solo dice «fase final». **Bajar al llano** (la orden romana de abandonar las alturas, Floro, «cotejar»), **Los del Medulio** (llegan noticias de una coalición en un monte junto al Miño: ¿se va?; tratado con sobriedad, `<contenido>` de `CLAUDE.md`).
+- **Sucesos (→ Iria):** **Esconder lo de más valor**: la arracada de oro y la placa de oro y plata que los excavadores creen enterradas a propósito (leído; los autores del artículo apuntan también un posible «depósito de orfebre», hipótesis suya). El jugador decide si se entierra, y el códice cuenta que se encontró en 2005. Atarlo a la guerra es [RECONSTRUCCIÓN] débil: apareció en un relleno junto a construcciones de la última fase, que llega hasta finales del s. I d. C., así que pudo esconderse décadas después de la guerra y por otro motivo (Parcero-Oubiña et al. 2009: 97–100). **Bajar al llano** (cotejado por Iria en The Latin Library, 16-12: Floro, al final de II 33, cuenta que Augusto mandó a los **astures** vivir en su campamento «porque estaba en el llano», y que a los **cántabros** los bajó de los montes; Dión XXXVII 52, 3 cuenta lo mismo de César con los herminios de Lusitania. Ningún texto lo dice de los galaicos, y Castrolandín siguió en su cerro hasta finales del s. I d. C. (leído): aquí solo puede ser una noticia o una amenaza, [RECONSTRUCCIÓN]), **Los del Medulio** (llegan noticias de mucha gente refugiada en un monte junto al Miño, la *magna multitudo hominum* de Orosio VI 21, 7: ¿se va?; tratado con sobriedad, `<contenido>` de `CLAUDE.md`).
 
 ### 4.7 Capítulo 7 · Bajo Roma (c. 15 a. C.–c. 15 d. C.), primera pasada · victoria larga
 
-**Base:** organización augustea (E11): censo de *castella*, tributo, levas; la tierra de los *Cileni* ([RECONSTRUCCIÓN] probable) y *Aquae Celenae* en Caldas, mansión de la vía XIX (fecha del camino: → Iria).
+**Base:** organización augustea (E11): censo de *castella*, tributo, levas; la tierra de los *Cileni* ([RECONSTRUCCIÓN] probable) y *Aquae Celenae* en Caldas, mansión de la vía XIX en el Itinerario de Antonino, que es del s. III d. C. **Fecha del camino** (revisado por Iria, 16-12): que la vía XIX sea augustea lo dicen obras de consulta generales [SIN VERIFICAR]; los miliarios más antiguos de la provincia de Pontevedra son de Nerva, 96–98 d. C. (Abascal 2020: 47, leído), y un miliario fecha una obra o una reparación, no el primer trazado. Hacia el cambio de era, un camino romano junto a Caldas es [RECONSTRUCCIÓN]. Tampoco se dice *Iria Flavia* antes de Vespasiano (el epíteto es flavio) ni se da por hecho el *conventus*, cuya fecha de creación está [DEBATIDO] (`05-conquista-romana.md` §7.2).
 - **Principal:** «Los del cerro» : que la comunidad conserve su castro, sus tierras y su gente una generación después de la conquista (plazo c. 15 d. C., equilibrio). Es lo que pasó: Castrolandín siguió habitado hasta finales del s. I d. C. (leído).
 - **Secundarios:** «Un pacto que dure» (lealtad o patronazgo, con los documentos discutidos marcados como tales: Edicto del Bierzo, *Tabula Lougeiorum*, [DEBATIDO]); «El camino nuevo» (qué trae y qué quita la vía cercana; enlaza con las zonas de control de 0036 §1 punto 8).
-- **Cierre:** **victoria larga** y **epílogo**: el abandono casi total a finales del s. I d. C. y lo que no sabemos de adónde fue la gente (códice).
+- **Cierre:** **victoria larga** y **epílogo**: el fin de la ocupación principal a finales del s. I d. C. (leído), sin dar por hecho que fuera un abandono casi total ([SIN VERIFICAR]), y lo que no sabemos de cómo fue ni de adónde fue la gente (códice).
 
 ## 5. Qué mide cada objetivo (resumen para Antía)
 
@@ -253,11 +253,11 @@ Tras el salto (§3.5), unas cinco generaciones después. **Base:** la fase del s
 
 | Campaña | Fechas y lugar | Qué haría el jugador | Base (de `05-conquista-romana.md`) | Certeza |
 |---|---|---|---|---|
-| **El río del olvido** | 138–136 a. C.; una comunidad entre el Limia y el Miño | Decidir si ayuda a los lusitanos (E1), prepararse ante Bruto (E2): rendición con condiciones, monte o batalla. El nombre del juego sale de aquí | Apiano, *Iber.* 71–73; Livio, *Per.* 55; Floro I.33.12; Orosio V.5.12 | El itinerario, [CONSENSO]; las cifras de Orosio, [DEBATIDO]; el episodio de las mujeres brácaras, [DEBATIDO] su literalidad (tratarlo con sobriedad) |
+| **El río del olvido** | 138–136 a. C.; una comunidad entre el Limia y el Miño | Decidir si ayuda a los lusitanos (E1), prepararse ante Bruto (E2): rendición con condiciones, monte o batalla. El nombre del juego sale de aquí | Apiano, *Iber.* 71–73; Livio, *Per.* 55; Floro I.33.12; Orosio V.5.12 | El itinerario, [CONSENSO]; las cifras de Orosio, [DEBATIDO]; el episodio de las mujeres brácaras, [DEBATIDO] su literalidad (tratarlo con sobriedad: solo en el códice, contado, nunca como escena; incluye la muerte de niños, `<contenido>`) |
 | **Barcos del sur** | 61–60 a. C.; el litoral ártabro | Ver llegar una flota que nunca se había visto: someterse, negociar o huir | Dión Casio XXXVII.52–53; Plutarco, *César* 12 | El texto, [CONSENSO]; Brigantium = A Coruña, [DEBATIDO] |
-| **El monte Medulio** | 26–22 a. C.; un monte del interior junto al Miño | Una coalición se refugia en un monte: romper o evitar el cerco, negociar mientras quede comida. En las fuentes es una derrota | Floro II.33.50; Orosio VI.21.7–8 | El relato, [CONSENSO] sobre los textos; lugar y fecha, [DEBATIDO]: el lugar se elige entre las hipótesis o se reconstruye, y el códice lo dice |
-| **Estaño y sal** | c. 500–94 a. C.; una comunidad de ría | Comerciar con los barcos del sur, guardar o vender las rutas (el capitán gaditano), recibir a Craso | Estrabón III.5.11; arqueología púnica en castros (§1) | El texto, [CONSENSO] (cotejar); las Casitérides en Galicia, [DEBATIDO]. **Sin Roma armada: podría ir antes, con la economía (Fase 3)** |
-| **El oro del Sil** | c. 16 a. C.–s. I d. C.; una comunidad en zona aurífera | Vivir bajo la organización augustea: censo, tributo, minería, levas; pactos | Plinio, *NH* XXXIII.78; Edicto del Bierzo; *Tabula Lougeiorum* | El oro, [DEBATIDO]; los dos documentos, [DEBATIDO] su autenticidad |
+| **El monte Medulio** | 26–22 a. C.; un monte del interior junto al Miño | Mucha gente se refugia en un monte: romper o evitar el cerco, negociar mientras quede comida. En las fuentes es una derrota | Floro II.33.50; Orosio VI.21.7–8 | El relato, [CONSENSO] sobre los textos; lugar y fecha, [DEBATIDO]: el lugar se elige entre las hipótesis o se reconstruye, y el códice lo dice |
+| **Estaño y sal** | c. 500–94 a. C.; una comunidad de ría | Comerciar con los barcos del sur, guardar o vender las rutas (el capitán gaditano), recibir a Craso (si las Casitérides eran gallegas, y qué Craso fue: los dos, [DEBATIDO], `05-conquista-romana.md` §4.1) | Estrabón III.5.11; arqueología púnica en castros (§1) | El texto, [CONSENSO] (cotejar); las Casitérides en Galicia, [DEBATIDO]. **Sin Roma armada: podría ir antes, con la economía (Fase 3)** |
+| **El oro del Sil** | c. 16 a. C.–s. I d. C.; una comunidad en zona aurífera | Vivir bajo la organización augustea: censo, tributo, minería, levas; pactos | Plinio, *NH* XXXIII.78; Edicto del Bierzo; *Tabula Lougeiorum* | La minería romana del oro, [CONSENSO] (`05-conquista-romana.md` §9); las 20 000 libras al año de Plinio, [DEBATIDO] (él mismo las da como «dicen algunos»); si el oro fue motivo o consecuencia de la conquista, [DEBATIDO]; los dos documentos, [DEBATIDO] su autenticidad, y son astures, no de la zona del Sil gallego |
 
 Las épocas anteriores (una campaña de las mámoas o del Bronce atlántico) dependen de la pregunta pendiente 8.
 
@@ -268,7 +268,7 @@ Las épocas anteriores (una campaña de las mámoas o del Bronce atlántico) dep
 3. **S1.5, volver al castro viejo:** si encaja con la residencia y la herencia de 0012.
 4. **Premios por reciprocidad** con Alto do Castro (§4.1): qué base tiene un regalo o un trato mejor entre castros emparentados.
 5. **El monte compartido** (cap. 2): conflictos de pasto y leña entre castros vecinos.
-6. **La curandera** y **Pedir a los de abajo** (cap. 2).
+6. **La que cura** y **Pedir al castro viejo** (cap. 2).
 7. **La pequeña construcción oval de piedra** como «primera piedra» (cap. 3) y la segregación de grupos.
 8. **Noticias del sur** (cap. 4): si una petición de ayuda puede llegar hasta Cuntis por parentesco; que no parezca que Bruto pasó por allí.
 9. **Velas en la ría** (cap. 5): si se puede contar que la flota de César se vio desde Arousa; las cuentas de pasta vítrea como bien de intercambio.
@@ -296,8 +296,9 @@ HISTORIA · CASTROLANDÍN, LOS DEL CERRO NUEVO · Capítulo 1: El cerro nuevo (3
 
 ```
 SUCESO · LO QUE PIDE BOUTIA                                            (verano del 300 a. C., día 52)
-  Boutia viene a la croa con su hija. «En mi casa queda grano para unas tres semanas, y hasta la siega
-  faltan siete. No quiero que mis hijos pasen hambre. Que la asamblea diga que todos comamos menos.»
+  Boutia viene a la croa con su hija. «En mi casa queda grano para unos veinte días, y hasta la siega
+  faltan casi dos lunas. No quiero que mis hijos pasen hambre. Cuando se junten las casas, que se diga
+  que todos comamos menos.»
   a) Llevarlo a la asamblea de verano (objetivo nuevo: que salga una norma de ración)
   b) Pedir a la casa de Reburrus, que va más holgada, que le preste grano
   c) No decir nada: su casa irá a menos y lo pasará mal antes de la siega

@@ -145,9 +145,9 @@ CAMPAÑAS
 CASTROLANDÍN · LOS DEL CERRO NUEVO
 Cuntis, valle del Umia · primavera del 300 a. C.
 
-Seis casas de Alto do Castro suben al cerro de enfrente a fundar un castro propio. Tienen grano para
-unas semanas, la siembra de otoño ya verde y un invierno por delante sin techo. Lo que pase después
-depende de ellas, y un poco de ti.
+En esta historia, seis casas de Alto do Castro suben al cerro de enfrente a fundar un castro propio.
+Tienen grano para unas semanas, la siembra de otoño ya verde y un invierno por delante sin techo.
+Lo que pase después depende de ellas, y un poco de ti.
 
 CAPÍTULOS
   1  El cerro nuevo             300–299 a. C.    disponible
@@ -159,7 +159,7 @@ CAPÍTULOS
   7  Bajo Roma                  desde c. 15 a. C. llegará con Roma
 
 ¿Qué se sabe?  La fundación hacia el 300 a. C. es una reconstrucción: lo más antiguo publicado del castro
-               es del s. II a. C.  →  Códice: «¿Cuándo se fundó Castrolandín?»
+               es, probablemente, del s. II a. C.  →  Códice: «¿Cuándo se fundó Castrolandín?»
 
 [ Empezar el capítulo 1 ]   [ Ajustes ]   [ Volver ]
 ```
@@ -343,7 +343,7 @@ El texto no tiene barra fija: la barra es la **cabecera de cada parte**, y los b
 **Casi nada.** Con las ayudas discretas, por defecto:
 
 ```
-                                       (primera persona: las manos con el escardillo, el mijo,
+                                       (primera persona: las manos escardando el mijo,
                                         Camala a dos pasos, el castro arriba)
 
                                     Toutona · tu hermana
@@ -561,7 +561,7 @@ Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su f
 | V | — | Primera o tercera persona | — |
 | I | — | La ficha (sientes, sabes, se espera de ti) | — |
 | C | Castro | — | — |
-| J | Asamblea (la «junta») | — | — |
+| J | Asamblea | — | — |
 | O | Obras: el libro de planos | — | — |
 | R | Crónica | — | — |
 | H | Historia (objetivos) | Historia | — |
@@ -571,7 +571,7 @@ Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su f
 | F2 | Densidad de la interfaz (limpia, discreta, completa) | Ayudas (ninguna, discretas, completas) | — |
 | F5, F9 | Guardado y carga rápidos | Ídem | — |
 
-- **Por qué estas letras:** WASD, Q y E son de la cámara en el gestor y del cuerpo en la persona (lo que esperan los jugadores de *Manor Lords*, *Total War* y *Kingdom Come*); las de los paneles, por su inicial en castellano cuando está libre (C, O, R, H, M, L) y, si no, por una palabra cercana (J de junta, porque la A es de la cámara).
+- **Por qué estas letras:** WASD, Q y E son de la cámara en el gestor y del cuerpo en la persona (lo que esperan los jugadores de *Manor Lords*, *Total War* y *Kingdom Come*); las de los paneles, por su inicial en castellano cuando está libre (C, O, R, H, M, L) y, si no, por una palabra cercana (J de junta, porque la A es de la cámara). «Junta» es solo mnemotecnia del estudio y **no se enseña** en la tabla de atajos ni en ningún texto: en castellano de hoy evoca instituciones modernas (y en Galicia, la Xunta), y la guía de habla (§4.4) dice «cuando se juntan las casas» (revisión de Iria, 16-12).
 - **Mando de consola:** fuera de la v0; cuando llegue, la rueda (Q) ya es la forma natural de un mando.
 
 ## 13. Sonido de la interfaz (para Uxía)

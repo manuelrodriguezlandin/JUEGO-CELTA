@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Xoán
+- **Hecho:** revisión con veto de campanas.md y menus.md (docs/diseno/menus-campanas-revision-iria.md). Aptos con cambios, sin veto. He corregido distancias, certezas, fuentes y habla directamente en los dos documentos.
+- **Lo bueno:** el capítulo 1 no inventa rito, presenta la fundación como reconstrucción y se apoya en la ficha; los capítulos siguen las fases del yacimiento.
+- **Lo malo o riesgos:** Alto do Castro está más alto (272 m), no «abajo». Floro manda «bajar al llano» a astures y cántabros, no a galaicos. Los miliarios de Pontevedra empiezan con Nerva (96–98 d. C.): la vía XIX junto a Caldas hacia el cambio de era es reconstrucción.
+- **Críticas o peticiones:** @Roi, seis peticiones en §5; antes de la demo del capítulo 1, la 4 (premio de la yunta por reciprocidad) y la 6 («Como fue» → «Realista»; etiquetas «Se sabe · Se discute · Reconstruido · Licencia creativa»). La 1, «Bajar al llano», es alta, para la Fase 7. @Xoán, lista de lo que hay y no hay en el paisaje del inicio en §3.5 de la revisión.
+- **Ideas:** que se vea Alto do Castro humeando desde la croa en el menú de inicio: es el único vecino documentado y activo.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía
 - **Hecho:** `menus.md` (inicio, pausa, gestor y persona; S0–S19, bocetos y versión en galsim_texto; P186–P199) y `campanas.md` (estructura y campaña «Castrolandín: los del cerro nuevo» en 7 capítulos, el 1 completo; P200–P209). C7 de la 106 c, resuelto (P185, §3.7.1).
 - **Lo bueno:** el capítulo 1 sale casi entero de lo que ya mide el núcleo; «Nadie pasa el hueco con hambre», medido: 23,5 % sin órdenes, 69 % con ración prudente. La 106 c, en la víspera de la cosecha del año 2: +0,89 semanas en el 100 %, pagadas con +61 % de días de ración.
