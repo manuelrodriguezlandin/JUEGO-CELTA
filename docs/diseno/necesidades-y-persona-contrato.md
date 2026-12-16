@@ -5,7 +5,7 @@ _Roi (jugabilidad), 16-12-2026. Encargo de Breogán tras [0046](../decisiones/00
 **Cómo leerlo.**
 - **Decidido:** 0009 §1 (necesidades ampliables, definidas en `data/`), 0025 (primera persona), 0046 (necesidades de la persona llevada, condición de la demo v0) y las provisionales ya aplicadas: P47–P56 (`primera-persona.md`), P64 y P314 (dónde se duerme), P106 y P112 (hambre y reparto), P330–P344 (objetos).
 - **Provisional:** lo nuevo de este documento, **P370–P392** (tabla en §18 y en `decisiones/provisionales.md`).
-- **Rumbo:** una pregunta para el director, la **16** (enfermar en la demo v0), en §19 y en `pendientes.md`. No se aplica nada de ella.
+- **Rumbo:** la pregunta **16** (enfermar en la demo v0, §19) la respondió el director el 16-12 por la tarde, ampliada: [0048](../decisiones/0048-mojarse-enfermedad-jugable-y-clima-con-efectos.md). Se concreta en la **parte C** (§22–§35, P393–P407): mojarse, catarro y mal de pecho, clima con efectos en salud, rendimiento y ánimo.
 - **La forma es de Antía:** nombres de clases, estructuras, cómo se guarda y cómo se clona un mundo. Los nombres en inglés que propongo son solo para entendernos.
 - **Revisado contra `sim/include/galsim/`** de main del 16-12 (`df745c1`, ya con la construcción): `food.hpp`, `agenda.hpp`, `skills.hpp`, `construction.hpp`, `orders.hpp`, `event_kinds.hpp`, `world.hpp` y `scenario.hpp`. Lo que pone «no existe» no existe hoy.
 
@@ -23,7 +23,8 @@ _Roi (jugabilidad), 16-12-2026. Encargo de Breogán tras [0046](../decisiones/00
 | **A1 · Necesidades por persona** | Descanso y frío de la noche (`NeedsSystem`); comida por persona dentro de `FoodSystem` (comidas del día y hambre de cada uno); efectos en el rendimiento y en la agenda; palabras; `data/necesidades.json`; `galsim_needs_criteria` | Antes de B1 o a la vez (0046 §2) | N1–N12 (§10) |
 | **B1 · Llevar a una persona en texto** | Modo persona de `galsim_texto`; órdenes 600–603; el día por delante en una copia; hablar mínimo («cómo está» y «pedir ayuda»); guardar y cargar a mitad del día | Detrás de A1 | V1–V10 (§16) |
 | **B2 · Cosas y más conversación** | Coger, dejar, dar y comer de lo que se lleva (O1, órdenes 500–504 de `objetos-e-inventario.md` §11.1); temas «buscar apoyo» y «contar»; postura en la asamblea; cenar y dormir en casa de un pariente | Con O1 (Antía lo pone detrás de la construcción 1b, §17 de objetos) | Los de O1 y la métrica «bajar sirve» |
-| **A2 · El cuerpo, completo** | Lo que diga la pregunta 16 (enfermar); lluvia del día cuando el tiempo la tenga; carga por peso (O4, P338); fuego que gasta leña (O3); ánimo | Salud, O3, O4 | Su contrato |
+| **A2a · Mojarse, salud y clima** | Parte C (0048): tiempo del día, mojarse y secarse, catarro y mal de pecho, cuidar, clima en rendimiento y ánimo | Detrás de A1; con B1 para la persona llevada | S1–S14 (§32) |
+| **A2 · El cuerpo, completo** | Lo que queda de la salud (otras dolencias, remedios, epidemias); carga por peso (O4, P338); fuego que gasta leña (O3); ánimo | Salud, O3, O4 | Su contrato |
 | **B3 · Unreal** | Las mismas órdenes con minutos (p3), el mismo día por delante y la cámara de `primera-persona.md` §5–§6 | La porción vertical | `primera-persona.md` §12.1 |
 
 **Fuera de A1 y B1:** enfermar (pregunta 16), ánimo (no existe todavía), opinión entre personas (no existe: van los sucesos para cuando llegue), objetos (B2), carga (A2), lluvia del día (el tiempo de hoy es por año y suceso, `YearWeather`).
@@ -472,7 +473,9 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 
 ## 19. Pregunta para el director (rumbo)
 
-**16. ¿Enferma ya la persona que llevas en la demo v0?** Va también en `pendientes.md`.
+_Respondida el 16-12 por la tarde, ampliada ([0048](../decisiones/0048-mojarse-enfermedad-jugable-y-clima-con-efectos.md)): enfermedad realista y jugable, con contagio y muerte posibles; se concreta en la parte C. Se deja el texto de la pregunta como estaba._
+
+**16. ¿Enferma ya la persona que llevas en la demo v0?**
 
 - **Contexto:** dijiste que la persona «pasa frío y enferma» (0046). Hoy no existe la salud: solo hay muerte de fondo por edad y la mortalidad añadida por hambre larga. Hacer enfermedades de verdad, con contagio y causas reales (0015, epidemias), es un sistema propio que aún no está investigado del todo.
 - **Opciones:**
@@ -523,3 +526,294 @@ Cómo estás: algo cansada. Has comido al salir. Anoche no pasaste frío.
 - **El día por delante:** si clonar sale caro o se cuela algo que no respete «lo vivido no cambia», la vista miente. V4 lo vigila.
 - **Cifras inventadas:** temperaturas interpoladas, durezas y abrigos son equilibrio o reconstrucción hasta que Iria las ancle (§20). Nada entra en `data/` sin su `certeza`.
 - **Alcance antes del sábado:** si no llega todo, A1 y la vista de B1 con `seguir`, `hacer`, `ir`, `descansar`, `dormir` y `velar` ya son una demo. Hablar y comer a mano pueden quedar para el día siguiente (0046 §1: «sin prisa»).
+
+---
+
+# Parte C · Mojarse, salud y clima (etapa A2a; decisión 0048)
+
+_Roi, 16-12-2026, tarde. Responde a [0048](../decisiones/0048-mojarse-enfermedad-jugable-y-clima-con-efectos.md): «si llueve se mojan y van a querer secarse; tienen un cierto aguante; si están más de 3 horas mojados sufren riesgo de enfermar […] La enfermedad tiene que ser realista pero jugar; el clima tiene efectos reales con probabilidades que nosotros imponemos en la salud, rendimiento y humor». Encaja **encima de A1 tal como la ha hecho Antía** (`needs.hpp` de `claude/necesidades`, ADR 0047): no cambia nada de N1–N12; añade campos a `PersonNeeds` y lectores nuevos. Lo nuevo es provisional, **P393–P407** (§33). Sin pregunta de rumbo: 0048 deja el alcance a Roi e Iria como provisional, para enseñarlo en la demo. Pendiente de la revisión de Iria (→ Iria, §34)._
+
+## 22. En una frase y qué entra
+
+Cada día tiene su **tiempo** (lluvia por franjas, helada, calor), sacado del tipo de año que ya sortea la comida. Quien trabaja al raso con lluvia **se moja**; bajo techo y junto al hogar **se seca**; la agenda **aparta del agua** lo que se puede aplazar y deja lo que no (el ganado, la siega). Pasadas **3 horas mojada**, sube el riesgo de **catarro**, que también llega por la estación y por **contagio dentro de la casa**. Un catarro con calentura puede complicarse en **mal de pecho** (pulmonía), que puede matar sobre todo a niños pequeños y a viejos, más con hambre, agotamiento, frío y sin nadie que cuide. El clima deja además un **valor de ánimo** por persona y día, para las emociones cuando lleguen.
+
+| Entra en A2a (P393) | Fuera (más adelante) |
+|---|---|
+| Tiempo del día (§23); mojarse y secarse (§24); la agenda con lluvia (§25); efectos del clima en el rendimiento (§26); catarro y mal de pecho con contagio en la casa (§27–§28); cuidar (§28.3); gancho de ánimo (§29); palabras y parte (§30); la persona llevada (§31); métricas S1–S14 (§32) | Las demás dolencias de `salud-medicina-y-curacion.md` §1.3 (diarreas, heridas, tuberculosis…); remedios y aprendizaje de quien cura (P140, 0008 §5) más allá del factor de §28.3; contagio entre casas y epidemias (0016); leña que se gasta (O3); el sistema de emociones; niebla y viento |
+
+## 23. El tiempo de cada día (P394)
+
+**Hoy** solo hay tiempo por año (`YearWeather`: tipo de año y sucesos A–G, más la tormenta local). **Lo nuevo** es el tiempo de cada día, que no cambia ninguna cosecha: es coherente con los sucesos del año, pero las cosechas siguen saliendo solo de `YearWeather` (la huella de la comida no cambia por él).
+
+### 23.1 Qué tiene un día
+
+| Campo | Valores | Para qué |
+|---|---|---|
+| Lluvia de cada tramo | por **mañana, tarde, velada y noche**: nada · orballo · lluvia · temporal | Mojarse (§24), agenda (§25), rendimiento (§26), palabras |
+| Helada al amanecer | sí / no | Rendimiento de la mañana al raso, ánimo, riesgo (como noche fría) |
+| Calor de tarde | sí / no | Cansancio y rendimiento de la tarde al raso, ánimo |
+| Racha | días seguidos con lluvia o temporal en algún tramo | Ánimo («harta de lluvia») |
+
+### 23.2 Cómo se sortea
+
+- **Día de lluvia o no:** cadena de dos estados (el día de lluvia tiende a seguir a otro): probabilidad del mes `p` (días de lluvia del mes / días del mes), persistencia `p11` = máx(0,65, p) y `p01` = p × (1 − p11) / (1 − p), para que la media del mes sea la de la tabla.
+- **Modificadores del año** (de `YearWeather`, ya sorteado): año lluvioso, p × 1,15; suceso húmedo en su ventana (A octubre–noviembre, D mayo–junio, E julio–agosto, G septiembre), p × 1,5; verano seco (F), junio–agosto × 0,4; p nunca pasa de 0,85.
+- **Intensidad del día de lluvia:** de octubre a marzo, orballo 30 %, lluvia 45 %, temporal 25 %; de abril a septiembre, 40 %, 45 % y 15 %.
+- **Qué tramos llueven:** cada uno de los cuatro con probabilidad 0,5 (orballo), 0,6 (lluvia) u 0,85 (temporal), con la intensidad del día; si no sale ninguno, uno al azar.
+- **Helada y calor:** cada día, con la probabilidad del mes (tabla).
+- **Azar:** flujo propio de la comarca (etiqueta nueva, p. ej. `WDAY`), por año agrícola y día. No toca el azar de nadie más.
+- **Se calcula, no se guarda:** el año entero se puede generar a partir de la semilla y de `YearWeather`, así que es un índice derivado que se rehace tras cargar (patrón ADR 0029).
+- **Requisito para Antía:** el tiempo del día D tiene que conocerse **antes de la agenda de D**. El 1 de octubre la comida sortea el año después de la agenda; dos salidas, a su elección: adelantar el sorteo del año a antes de los sistemas, si no mueve la huella de la comida, o que el 1 de octubre use solo la probabilidad del mes, sin modificadores.
+
+### 23.3 Datos (en `data/clima.json`, registros nuevos `dia_mes` y parámetros)
+
+| Mes | E | F | M | A | M | J | J | A | S | O | N | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Días de lluvia | 15,5 | 13 | 12 | 13 | 12 | 7 | 5 | 5,5 | 9 | 14 | 15,5 | 16,5 |
+| Días de helada | 4,1 | 3 | 1,5 | 0,2 | 0 | 0 | 0 | 0 | 0 | 0,2 | 1 | 3,3 |
+| Días de calor | 0 | 0 | 0 | 0 | 0,5 | 1,5 | 3 | 3 | 1 | 0 | 0 | 0 |
+
+- **Base:** días de lluvia al año en Santiago, 139,5, y días de helada, enero 4,1 y año 13,3 (AEMET, `paleoambiente.md`, [CONSENSO]); enero de Lugo y de A Coruña, 14 días de lluvia. El reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo y el máximo de octubre a enero ([CONSENSO], `paleoambiente.md`); los días de calor son **equilibrio** sin dato. Persistencia 0,65, intensidades, tramos y modificadores: **equilibrio**. → Iria: normales mensuales de Santiago (bloqueado, `tareas-pc.md` §4.12).
+- **Medido** (100 semillas × 3 años de la fundación): 148 días de lluvia al año (139,5 + los años lluviosos), de 5,4 en julio a 17,3 en noviembre.
+
+## 24. Mojarse y secarse (P395, P396)
+
+**Dónde se está en cada franja:** el lugar del plan (`task_of`, el plan de la agenda) y, de noche, donde duerme (`site`, P377).
+
+| Lugar | Con lluvia |
+|---|---|
+| `casa` (cabaña, castro viejo, con parientes) | A cubierto, junto al hogar: no se moja; se seca |
+| `casa` cuando la casa duerme en **abrigo** (o sin vivienda) | El abrigo **gotea solo con temporal**: se empapa tras 4 × el tiempo de empaparse; con fuego delante se seca algo más despacio |
+| `bosque` | Al raso, pero bajo los árboles: tarda el doble en empaparse |
+| `croa`, `campos`, `pasto_monte`, `rio_fuente`, `fuera`, `barrero` | Al raso |
+| Al raso de noche (solo la persona llevada, 602) | Al raso, y duerme mojada (§24.3) |
+
+### 24.1 Empaparse
+
+- Al raso, con lluvia en la franja, se está **empapada** tras `empapar_min`: **150 min con orballo, 60 con lluvia y 20 con temporal**. Es el aguante del sayo de lana, en el que se envuelven (Estrabón III 3, 7; [RECONSTRUCCIÓN] que abrigue de la lluvia; cifras de **equilibrio**).
+- Desde ese momento, cuenta el **episodio mojada**: minutos seguidos mojada, hasta que se seca.
+
+### 24.2 Secarse
+
+- **Junto al hogar** (casa con fuego): `secar_hogar_min` **60**.
+- **En el abrigo**, con fuego delante y sin temporal: **90**.
+- **Al raso sin lluvia:** **240**.
+- Los minutos de secarse **cuentan dentro del episodio**: quien llega empapado tras 2 h y 30 min tarda una hora más en estar seco (3 h y 30 min en total).
+- Toda velada es cerca de casa; con lluvia, la de la croa pasa a casa (§25). Así, quien no llevas **se acuesta seco**, salvo en un abrigo con temporal.
+
+### 24.3 La noche mojada
+
+- Quien se acuesta mojado (abrigo con temporal, o la persona llevada al raso con lluvia): todo lo que falta de noche cuenta en el episodio y la noche suma `mojado_frio_c` (**4 °C**) al frío de P378. Así, una noche mojada en el abrigo es mala para el sueño (§6.1) y para la salud (§27).
+- En la cabaña con techo nadie duerme mojado: el sayo se cuelga junto a las brasas ([RECONSTRUCCIÓN]).
+
+### 24.4 El aguante (P396, dato del director)
+
+- **Aguante** `aguante_mojado_min` = **180** (3 horas). Es el umbral del director, no un equilibrio.
+- **Exceso del día** = la suma, en los episodios cerrados ese día, de lo que pasa de 180 min (en horas, hasta `exceso_max_h`, 6). Es lo que sube el riesgo de catarro (§27.2).
+- **Lo que guarda la persona** (campos nuevos de `PersonNeeds`): `wet_min` (episodio abierto al acabar el día, casi siempre 0), `wet_excess_min` (exceso de ayer, para las palabras y el riesgo) y `wet_days` (días seguidos con exceso, para las palabras).
+
+## 25. La agenda con lluvia: querer secarse (P397)
+
+La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, y sigue sin escribir en nadie.
+
+### 25.1 Qué hace cada tarea con lluvia (campo `lluvia` de cada actividad en `necesidades.json`)
+
+| Comportamiento | Actividades | Qué pasa |
+|---|---|---|
+| **A cubierto** (ya lo están) | descansar, moler, hilar y tejer, cuidar, reunirse en casa | Nada. Si su lugar era la croa, pasan a casa |
+| **Aplaza** (con lluvia o temporal en la franja) | labrar, sembrar y escardar, recolectar, cazar y pescar, construir | La franja se rehace entre lo de casa (moler, hilar, cuidar, descansar) con su flujo. Columela (II 12, 9) ya cuenta 45 días al año sin arar por lluvia y fiestas ([CONSENSO] sobre el texto) |
+| **Vuelve** | acarrear agua y leña; construir con orballo | Sale, y a los `vuelta_min` (**60**) de estar empapada vuelve a casa a secarse; el resto de la franja, en casa |
+| **Sigue** | pastorear; segar y trillar | No se deja: el ganado come igual y la siega no espera (0048: «sin romper el trabajo que no se puede dejar») |
+
+### 25.2 Querer secarse
+
+- **Quien empieza una franja mojado** y no tiene una tarea que «sigue» pasa primero por casa a secarse (`secar_hogar_min`) y luego hace la suya con lo que queda de franja.
+- **Relevo del ganado:** quien acaba la mañana empapado pastoreando no repite por la tarde si en su casa o en la vecera hay otra persona libre para el turno; si no la hay, sigue.
+- **Sin tocar lo fijo:** el turno del ganado, el agua y la leña de la casa y la siega se hacen igual; lo que cambia es quién y cuánto rato.
+- **Consultas derivadas** para el texto y la obra: `rain_moved(id, slot)` (la tarea que tenía antes de la lluvia, como `moved_from`) y `dried_min(id, slot)` (minutos que pasó secándose).
+
+### 25.3 Medido (fuera del núcleo; §32)
+
+- Con estas reglas: **13,9** episodios de más de 3 h por persona y año, sobre todo **pastoreando (42 %) y segando (21 %)**, de mayo a septiembre (en invierno el ganado está al abrigo).
+- Sin ellas: **48,4**. Querer secarse quita **tres de cada cuatro** episodios y casi la mitad de los catarros (1,74 frente a 3,35 por persona y año).
+
+## 26. El clima en el rendimiento (P398)
+
+`NeedsSystem::work_factor(id, slot)` multiplica, además del cansancio (P379), por el **factor de clima** de la franja, función pura del plan de hoy, del tiempo de hoy y del estado de ayer:
+
+| Situación (al raso) | Factor | Cansancio | Base |
+|---|---|---|---|
+| Orballo | 0,95 | — | Equilibrio |
+| Lluvia | 0,85 | — | Equilibrio |
+| Temporal (solo lo que «sigue») | 0,7 | — | Equilibrio |
+| Helada, en la mañana | 0,9 | — | Equilibrio (manos frías, suelo duro) |
+| Calor, en la tarde, tarea de dureza ≥ 0,8 | 0,9 | Dureza × 1,25 | Equilibrio |
+| Minutos de secarse o de vuelta a casa | No se trabajan | — | §25 |
+
+- **Dónde se nota:** en las horas de obra (como P379) y en la siega con lluvia; lo aplazado es una franja que no se trabajó.
+- **Medido:** se pierde un **19 %** de los minutos de obra por la lluvia. Es a propósito (0048: «efectos reales en el rendimiento»), pero **mueve la construcción**: K1–K11 hay que volver a medirlos. Si las cabañas no llegan antes del invierno, la palanca es que construir «vuelva» con lluvia en vez de aplazar (P397), no inflar otras cifras. Idea para después: una norma «trabajar con lluvia en la obra» (dilema: techo antes del invierno frente a catarros).
+- **La persona llevada** tiene los mismos factores y su aviso («Con este temporal rendirás poco»).
+
+## 27. El catarro (P399, P400)
+
+### 27.1 Qué es
+
+- **Infección respiratoria leve**, la más probable por analogía (`salud-medicina-y-curacion.md` §1.3, [RECONSTRUCCIÓN]; el humo del hogar sin chimenea la agrava). En el juego, «catarro».
+- **Dura** 5–9 días. Contagia los 4 primeros. Tras curarse, **30 días sin volver a cogerlo** (simplificación: hay muchos virus distintos).
+- En un **35 %** de los casos, con **calentura** los 2–4 primeros días (× 1,3 si es vulnerable, × 1,3 con 65 años o más).
+
+| Fase | Agenda | Rendimiento | Descanso |
+|---|---|---|---|
+| Con calentura | **En casa:** descansa; no hace tareas (las fijas pasan a otro de la casa, como con quien está agotado, P380) | — | Descansar recupera como de día (§5.1) |
+| Tos, sin calentura | Hace lo suyo | × 0,9 | Normal |
+
+### 27.2 Qué lo trae: probabilidad de empezar un catarro cada día
+
+`p = 1 − (1 − p_estación) × (1 − p_mojado) × (1 − p_contagio)`, con:
+
+- **Estación:** `base_mes` × vulnerabilidad × frío. Por día: **0,0035 de octubre a marzo, 0,0015 en abril, mayo y septiembre, 0,0007 de junio a agosto** ([CONSENSO] de la medicina actual: más catarros en la estación fría; cifras de **equilibrio**).
+- **Mojado:** `k_mojado` (**0,03**) × horas de exceso de ayer (§24.4, máx. 6) × estación (1 en octubre–marzo, 0,6 en abril, mayo y septiembre, 0,3 en verano) × vulnerabilidad. Es el riesgo que pide el director pasadas 3 horas. Ejemplo: 2 h de más en enero, 6 %; con hambre y agotada, 13–18 %.
+- **Contagio:** por cada enfermo contagioso que duerme en la misma casa, `p_contagio` (**0,03**) × vulnerabilidad; × 1,5 si duermen en abrigo o con parientes (apretados). Ver P400.
+- **Vulnerabilidad** (se multiplican): hambre (contador P106) ≥ 7 días × 1,25, ≥ 21 × 1,5, ≥ 42 × 2; cansancio de la mañana < 35 × 1,5, < 15 × 2; menor de 5 años × 1,5.
+- **Frío de la noche** (solo en la estación, P378): ≥ 4 grados × 1,5, ≥ 8 × 2. Moderado a propósito: que el frío cause el catarro está **[DEBATIDO]** (Iria, `trabajo-tiempos-y-rendimientos.md` §10.5); que el riesgo suba con el invierno, el hambre y el agotamiento es la condición de Iria y es lo que más pesa.
+- **La causa se guarda** (estación, mojada o contagio, la mayor de las tres) para contarla en el texto (S10).
+
+### 27.3 Contagio (P400)
+
+- **Sí, dentro de la casa** (donde se duerme). Es [CONSENSO] que los catarros se contagian (Iria, §10.5), y el director pide realismo.
+- **No entre casas** en esta etapa: simplificación que el códice dice (Iria). El contagio entre casas, las epidemias y la costumbre de sacar al enfermo al camino (Estrabón III 3, 7) van con la salud completa.
+- **Medido:** el 28 % de los catarros llegan por contagio. Un catarro de vez en cuando pasa por media casa, pero no por todo el castro.
+
+## 28. El mal de pecho (pulmonía) y cuidar (P401–P403)
+
+### 28.1 Cuándo llega
+
+- Solo como **complicación de un catarro con calentura**, al empezar la calentura: `p_complicacion` (**0,015**) × edad (menos de 1 año × 5; de 1 a 4 × 1,5; de 50 a 64 × 2,5; 65 o más × 4) × hambre (≥ 21 × 2, ≥ 42 × 3) × agotada × 1,5 × (frío ≥ 4 o mojada más de 3 h durante la calentura) × 1,5 × **sin nadie que cuide** × 1,5 (§28.3).
+- **Dura** 14–21 días en cama (en casa, sin trabajar, y alguien de la casa la cuida) y deja **14 días de convalecencia** (rendimiento × 0,75).
+
+### 28.2 Puede matar
+
+- **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, 0,45. Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio.
+- **Se reparte por días** (riesgo diario `h = 1 − (1 − L)^(1/D)`), así que lo que pasa cada día pesa: × 1,3 el día que nadie cuida, × 1,3 la noche con frío ≥ 4 o mojada, × (1 − 0,05 × nivel de `curar` de quien cuida / 10) (Iria: 5 % al máximo, `salud-medicina-y-curacion.md`).
+- **Muerte:** `DemographySystem::kill(world, id, death_cause::kRespiratory)`, causa nueva (4) al final de `death_cause`.
+- **Sale de la mortalidad de fondo, no se suma (P403):** en un castro con salud, la mortalidad de fondo de quien tiene 1 año o más se multiplica por (1 − `parte_respiratoria`), **0,15**. Medido: en condiciones normales el mal de pecho da el 11–13 % (menores de 5 y adultos) y el 25 % (50–64) de la mortalidad de fondo; la media del castro casi no cambia (S8), pero **el reparto depende de lo que haga el jugador**: abrigo, comida, descanso y cuidados.
+
+### 28.3 Cuidar (P402)
+
+- **Quién:** si alguien de la casa tiene calentura o mal de pecho, la agenda pone a una persona de la casa en `cuidar` en casa una franja del día como mínimo (prioridad: quien ya cuida a los niños; la madre, la pareja o la hija mayor). Con mal de pecho, las dos franjas de trabajo.
+- **Qué da:** «cuidado» ese día = alguien de su casa en `cuidar` en casa en alguna franja. Sin cuidado, el mal de pecho llega más (× 1,5) y mata más (× 1,3 ese día). «Agua, comida, abrigo y compañía pesan más que cualquier remedio» (Iria, `salud-medicina-y-curacion.md`, [RECONSTRUCCIÓN]).
+- **Coste:** esa franja de la casa no va a la obra ni al campo. Es el dilema de cuidar.
+- **Quien cura** (habilidad `curar`, P140): solo el 5 % de §28.2 en esta etapa. Los remedios llegan con la salud completa.
+
+## 29. El clima en el ánimo: el gancho (P404)
+
+- **Un valor por persona y día**, `weather_mood`, entero de −10 a +5, que guarda `NeedsSystem` (estado de ayer). **Nadie lo usa todavía** salvo las palabras; el sistema de emociones lo leerá como una entrada más (`personas.md` §4).
+
+| Causa | Valor | Palabra (cuando es la más fuerte) |
+|---|---|---|
+| Racha de lluvia: por cada día por encima de 3 | −1 (hasta −4) | «harta de lluvia» (racha ≥ 6) |
+| Mojada hoy, sin pasar el aguante | −1 | «mojada» |
+| Mojada más de 3 h | −3 | «empapada y de mal humor» |
+| Noche fría (≥ 4) / mucho frío (≥ 8) | −1 / −2 | (la de §8) |
+| Helada al amanecer | −1 | — |
+| Calor, trabajando al raso por la tarde | −1 | «muerta de calor» |
+| Primer día sin lluvia tras una racha de 5 o más | +3 | «contenta: por fin sale el sol» |
+| Día seco y templado de primavera o verano, sin trabajo duro | +1 | — |
+| Con calentura / mal de pecho | −2 / −4 | (las de §30) |
+
+- **Medido:** media −0,2; unos **8 días de «harta de lluvia»** y **7 de «por fin sol»** por persona y año. Es un gancho que se nota sin pesar.
+- **Equilibrio** todo; la base de que la lluvia y la luz cambian el ánimo es de sentido común, no de fuente.
+
+## 30. Lo que lee el jugador (P405)
+
+| Estado | Palabras (en masculino: mojado, empapado…) |
+|---|---|
+| **Mojarse** | seca · mojada · **empapada desde hace N horas** (desde el aguante) · se acostó mojada |
+| **Catarro** | tose · **con calentura: hoy no sale** · ya se le pasa |
+| **Mal de pecho** | **mal de pecho: grave** · empeora · mejora · convaleciente |
+| **Clima** | la línea del tiempo de la franja: «Llueve fuerte», «orballo», «helada al amanecer», «aprieta el calor» |
+| **Ánimo** | la palabra de §29, solo si es la más fuerte del día |
+
+- **Con su causa siempre** (S10): «Boutius tose desde que se empapó con el ganado», «Comea ha cogido el catarro de su hijo», «Con el frío de esta época, Anderca ha cogido un catarro».
+- **En el organizador:** `gente` añade solo lo notable (con calentura, mal de pecho, empapada más de 3 h); el parte da una línea por enfermo nuevo, otra por mal de pecho y una muerte con respeto («Murió Clutamus, el pequeño de Boutius, del mal de pecho. Tenía dos años.»). Una casa con dos enfermos o más, en una línea.
+- **Vista de pruebas** (`--pruebas`): horas mojada, exceso, probabilidad de cada causa y factores.
+- **Códice**, entrada «Mojarse y enfermar»: el catarro no lo causa el frío por sí solo ([DEBATIDO]); en el juego mojarse sube el riesgo como resumen de enfriarse; el contagio es real, pero aquí solo dentro de la casa; sin antibióticos, la pulmonía mataba sobre todo a niños pequeños y viejos ([RECONSTRUCCIÓN]); las cifras son del estudio.
+- **Frases** de muestra: las revisa Iria con la guía de habla.
+
+## 31. La persona que llevas (parte B; P406)
+
+- **En la vista de la franja** (§13), línea nueva del tiempo y del estado: «Llueve fuerte. Estás empapada desde hace 4 horas: si sigues así, puedes caer enferma.»
+- **Secarse:** si va mojada, la agenda la manda a secarse antes de la franja (§25.2), como a cualquiera, salvo que diga `aguantar`. Si está en una tarea que «sigue» (el ganado, la siega), `secarse` la deja a medias: cuenta como **franja desatendida** (P389).
+- **Orden 604 Mojado** (al final de `order_kind`): p0 franja, p1 0 = secarse primero, 1 = aguantar. La reclama `NeedsSystem`.
+- **Enferma:** «Tienes calentura: deberías quedarte en casa.» Puede salir igual (aviso): ese día rinde la mitad, la calentura dura un día más y la complicación × 1,5.
+- **Pedir que la cuiden:** `hablar <persona> cuidame` → orden 603, tema **5** («cuídame»). Dice que sí con la regla de «pedir ayuda» (P388); si acepta, se queda en `cuidar` en casa la franja siguiente.
+- **Cuidar a otro:** `hacer cuidar en casa` con un enfermo en casa cuenta como cuidado (§28.3).
+- **Si muere** de mal de pecho, como cualquier muerte de la persona llevada: una línea y vuelta al organizador.
+- **V11** (§32): guion `empapada.txt`: pastorear con temporal sin secarse ni relevo da exceso de más de 3 h, su riesgo sale en `--pruebas` y `secarse` lo deja a 0.
+
+## 32. Métricas (`galsim_needs_criteria`, bloque S)
+
+**Medido fuera del núcleo** con un programa de prueba sobre la fundación real de `claude/necesidades` (agenda, comida, construcción y necesidades de Antía), con el modelo de §23–§29 en coma flotante: 100 semillas × 3 años, regla de lluvia de la agenda simulada (aplazado = pasa a casa; relevo siempre posible). La fundación no tiene viejos (las cabezas que salen son menores de 40), así que lo de 65 años o más está **sin medir**.
+
+| N.º | Qué | Objetivo | Medido |
+|---|---|---|---|
+| **S1** | Catarros por persona y año | Adultos 1–2,5; menores de 12, 1–3 | 1,79 y 1,65 |
+| **S2** | Estacionales | ≥ 55 % de octubre a marzo | 61 % (marzo 14 %: el primer mes en abrigo) |
+| **S3** | Días perdidos por adulto y año | Calentura + mal de pecho, 1–4; días de tos (× 0,9) ≤ 15 | 1,94 + 0,21; 10,5 |
+| **S4** | Causas | Mojada 15–40 %; contagio 15–40 % | 27 % y 28 % (estación, 45 %) |
+| **S5** | **Querer secarse sirve** | Con la regla de la agenda, episodios de más de 3 h −50 % o más y catarros −30 % o más | 13,9 frente a 48,4 (−71 %); 1,74 frente a 3,35 (−48 %) |
+| **S6** | **Abrigada y comida enferma claramente menos** | Todos en cabaña frente a todos en abrigo con hambre (≥ 21 días): catarros ≤ ½ y muertes ≤ ⅓ | 1,65 frente a 5,34 (31 %); 9,2 frente a 80,8 por 100 partidas-año (11 %). Solo abrigo, sin hambre: 4,33 y 29,3 |
+| **S7** | **Hecho demográfico, no masacre** | Muertes por mal de pecho en condiciones normales: 5–15 por 100 partidas-año; 10–20 % de la mortalidad de fondo de 1 año o más | 9,1; 11–13 % (25 % en 50–64, con pocos casos) |
+| **S8** | La demografía no cambia sin querer | Con P403, H1.4 pasa y las muertes del castro en condiciones normales quedan a ±5 % de sin salud | Sin medir (Antía) |
+| **S9** | Sin masacres | 100 partidas × 20 años: ningún castro con más de 3 muertes en un año por esta vía en más del 1 % de las partidas | Sin medir |
+| **S10** | Se entiende la causa | Todo catarro y todo mal de pecho sale en el parte con su causa | — |
+| **S11** | Quién se moja | Episodios > 3 h: 5–20 por persona y año, ≥ 50 % del ganado y la siega | 13,9; 63 % |
+| **S12** | La lluvia en la obra | Minutos de obra perdidos 10–25 %; K1–K11 vueltos a medir | 19 %; K sin medir |
+| **S13** | Ánimo | «Harta de lluvia» 3–20 días por persona y año | 7,7 |
+| **S14** | Determinismo, guardar → cargar → seguir idéntico, robustez; coste | Siempre; mojarse + salud ≤ 60 ns por persona-día (necesidades en total ≤ 150) | — |
+
+## 33. Provisionales de detalle (P393–P407)
+
+| N.º | Decisión provisional (★) | Otras opciones | Dónde se nota |
+|---|---|---|---|
+| P393 | Etapa A2a: tiempo del día, mojarse, catarro y mal de pecho con contagio en la casa, cuidar, efectos del clima y gancho de ánimo; el resto de dolencias, remedios, epidemias y leña, después | Todo con la salud completa | Demo v0 |
+| P394 | Tiempo del día: cadena de lluvia por mes (139,5 días al año de Santiago, reparto [RECONSTRUCCIÓN]), persistencia 0,65, intensidad (orballo, lluvia, temporal) y lluvia por tramos; helada y calor por mes; modificadores del año; flujo propio, derivado y sin guardar; no cambia cosechas | Un solo «llueve o no» por día | Todo lo demás |
+| P395 | Mojarse: empapada a los 150/60/20 min (orballo, lluvia, temporal; doble en el bosque); el abrigo gotea solo con temporal; secarse en 60 (hogar), 90 (abrigo) o 240 min (al aire); la noche mojada suma 4 °C de frío | Mojarse al instante | Quién se moja |
+| P396 | Aguante de 180 min (director); el exceso del día, hasta 6 h, sube el riesgo | — | Riesgo |
+| P397 | Agenda con lluvia: a cubierto / aplaza / vuelve / sigue (§25.1); secarse primero; relevo del pastor | Nadie cambia de tarea | Querer secarse (S5) |
+| P398 | Factor de clima al raso (orballo 0,95, lluvia 0,85, temporal 0,7, helada 0,9, calor 0,9 y dureza × 1,25); 19 % de obra perdida, K por volver a medir | Sin efecto en el rendimiento | Obra y siega |
+| P399 | Catarro: base por mes (0,0035 / 0,0015 / 0,0007), 0,03 por hora de exceso × estación, vulnerabilidad (hambre, cansancio, menores de 5) y frío moderado; 5–9 días, calentura en el 35 % (en casa), tos × 0,9, 30 días sin recaer | Sin catarro por estación (solo mojarse) | S1–S4 |
+| P400 | Contagio solo dentro de la casa (0,03 por día y enfermo, × 1,5 apretados); entre casas, con la salud completa | Sin contagio (Iria lo aceptaba como simplificación); también entre casas | S4 |
+| P401 | Mal de pecho como complicación de la calentura (0,015 × edad × hambre × agotamiento × frío o mojada × sin cuidado); 14–21 días; letalidad 0,3 / 0,15 / 0,3 / 0,45 por edad, repartida por días | Sin muertes en la v0 | Muertes |
+| P402 | Cuidar: la agenda deja a alguien de la casa en `cuidar`; sin cuidado, × 1,5 y × 1,3; `curar`, −5 % al máximo | Sin efecto del cuidado | Dilema de cuidar |
+| P403 | Las muertes por mal de pecho salen de la mortalidad de fondo (−15 % en 1 año o más, en castros con salud) | Sumarlas | Demografía (S7, S8) |
+| P404 | Gancho de ánimo por clima, −10 a +5 por persona y día (tabla de §29), guardado y sin efecto aún | Esperar a las emociones | Palabras |
+| P405 | Palabras con causa (§30); en el organizador y el parte, solo lo notable; entrada del códice | Cifras | Texto |
+| P406 | Persona llevada: orden 604 (secarse o aguantar), tema 5 «cuídame» de 603, salir con calentura con aviso y coste | Sin órdenes nuevas | Parte B |
+| P407 | Criterios S1–S14 (§32) | — | Pruebas |
+
+## 34. Lista → Iria y → Antía
+
+**→ Iria:**
+1. **Días de lluvia, helada y calor por mes** en Cuntis (§23.3); y si hay base para la persistencia (0,65).
+2. **El sayo y la lluvia:** ¿abrigaba de la lluvia la lana sin desengrasar? ¿Hay capucha (*cucullus*) o capa de juncos o paja (como la *coroza* gallega) para el Hierro, o sería anacronismo?
+3. **Catarro y pulmonía:** nombres que diría la gente (¿«catarro», «calentura», «mal de pecho»?), letalidad de la neumonía sin antibióticos por edades y qué parte de las muertes preindustriales era respiratoria (P403).
+4. **Contagio solo en la casa** y lo que dice el códice; cuidados documentados o por analogía (abrigo, caldo, plantas de la etnobotánica gallega, `salud-medicina-y-curacion.md` §3.2).
+5. **Columela** como base de «aplazar con lluvia» y el abrigo que gotea solo con temporal.
+6. **Frases** de §30 y §31 con la guía de habla.
+
+**→ Antía:**
+- Sitio en `PersonNeeds` (§24.4, §27–§29): episodio y exceso mojada, días seguidos, enfermedad (ninguna, catarro, mal de pecho), días que quedan, de calentura, contagiosos, de inmunidad y de convalecencia, causa, cuidado de ayer y `weather_mood`. Mi recomendación: **dentro de `NeedsSystem`** (lee los mismos contadores, corre al final del día y ya tiene la noche); un `HealthSystem` aparte cuando llegue la salud completa. La forma es tuya.
+- El tiempo del día antes de la agenda (§23.2) y sin guardar; `death_cause::kRespiratory` (4); la reducción de P403 en `DemographySystem` solo para castros con salud.
+- La agenda: campo `lluvia` por actividad, secarse primero, relevo, cuidar y enfermos en casa; `rain_moved` y `dried_min`.
+- `work_factor` con el clima (§26) y las órdenes 604 y 603 tema 5.
+- S1–S14 en `galsim_needs_criteria`, con contrafactuales (todos en cabaña, todos en abrigo, hambre forzada, sin regla de lluvia) como los del programa de prueba; K1–K11 vueltos a medir; huella de oro de la fundación a propósito.
+
+## 35. Riesgos de la parte C
+
+- **Castigo arbitrario:** si el jugador no ve por qué enferma, frustra. Por eso la causa va siempre en el parte (S10) y el riesgo depende de cosas que puede cambiar: techo antes del invierno, comida, descanso, cuidar y relevos.
+- **Ruido:** 14 episodios de más de 3 h por persona y año, si se cuentan todos, llenan el parte. Solo se cuentan los que acaban en catarro y los de la persona llevada.
+- **Obra más lenta:** un 19 % menos de minutos de obra con lluvia puede dejar cabañas sin acabar antes del invierno (K). Es un efecto buscado, pero se mide antes de integrarlo.
+- **Doble castigo del hambre:** el hambre ya mata (P106) y aquí multiplica. El contrafactual extremo (todos en abrigo con hambre tres años) da 81 muertes por 100 partidas-año, unas 0,8 al año en un castro de unas 28 personas; es una catástrofe creíble, pero hay que mirarla con S9.
+- **Viejos sin medir:** la fundación no tiene. Con 20 años de partida aparecen; S7 y S9 se miden ahí.
+- **Cifras inventadas:** casi todo es equilibrio, marcado así en `data/`. Lo único que no es equilibrio es el aguante de 3 horas, dato del director.

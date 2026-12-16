@@ -54,7 +54,8 @@ _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos:
 - **★ d, porque:** la c da el placer de mirar el paisaje y se lee de un vistazo, y la b enseña la reconstrucción como tal, igual que el códice.
   - **Xoán:** c, o la mezcla c + b.
   - **Iria:** b para «Tú» y el códice, c para el gestor (la a abre la puerta a anacronismos con cada objeto).
-  - **Roi:** pendiente. **Antía:** pendiente (coste en Unreal según Xoán).
+  - **Roi:** d: el gestor se mira todo el rato y debe dejar ver el castro y leerse de un vistazo; «Tú» es una pausa con el inventario, y ahí las notas a tinta de la b explican cada objeto mejor que un panel.
+  - **Antía:** pendiente (coste en Unreal según Xoán).
 - **Para el chat:** a) objetos del mundo; b) cuaderno pintado; c) cine limpio; **d) ★ mezcla c + b**.
 
 ### 5. Arco en la caza indígena del Hierro
