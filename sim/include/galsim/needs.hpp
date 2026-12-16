@@ -17,6 +17,7 @@
 //     recuperacion_descanso_hora x hours x (100 - level); any other slot costs
 //     minutes / 60 x hardness x coste_hora (x coste_menores under
 //     edad_coste_completo). The extra hours of the norm 104 cost with hardness 1
+//     (none for whoever ended yesterday below umbral_agotada, P409)
 //     for whoever reaps (P383); the walk from the old castro, its minutes with
 //     its hardness. The level stays in 0..100.
 //  3. The night (P378): temperature = mean of the month - noche_bajo_media +

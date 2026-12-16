@@ -38,11 +38,13 @@ El director decidió (0046) que la persona llevada tenga necesidades como cualqu
 | N7 la comida por persona no cambia nada | huella igual | 20 de 20 |
 | N8 casas bajo techo y horas de cabaña | ±2 puntos, ±5 % | 98,1 % = 98,1 %; +1,3 % |
 | N9 factor medio | ≥ 0,99 | 0,9991 |
-| N10 dos días seguidos bajo 15 | 0 | 0 (3 con la norma 104 a 12 h todos los días) |
+| N10 dos días seguidos bajo 15 | 0 | 0, también con la norma 104 a 12 h desde P409 (antes, 3 casos) |
 | N11 determinismo, guardar y cargar, huella sin necesidades | siempre | sí |
 | N12 coste | ≤ 100 ns | 84 ns por persona con necesidades; 36 por persona viva (`--perfil`) |
 
 ## Lo que no se pudo programar tal cual (para Roi)
+
+_Roi lo decidió como provisional: P408 (N7 se mide aislando a la comida, con el factor por franja), P409 (quien acabó ayer por debajo de 15 siega su jornada normal, sin las horas de más de la norma 104; aplicado en `NeedsSystem::on_day` y probado en `test_needs.cpp`) y P410 (el suelo de calidad se queda en la calidad final)._
 
 1. **N7 literal («huella de la comida idéntica con y sin necesidades») choca con P379.** El factor va por el nivel al empezar **la franja**: por la tarde, en torno al 1 % de las franjas de trabajo empieza por debajo de 50 (factor 0,9; factor medio 0,9991). Eso cambia unas horas de obra, la obra cambia la agenda de días después (variantes con obra) y la agenda cambia las franjas de campo que cuenta la norma 100, así que la huella de la comida acaba distinta en 13 de 20 semillas. Lo que sí se cumple, y lo que el contrato quiere proteger, es que **la comida por persona no cambia nada**: con las necesidades encendidas, la comida leyéndolas o no da la misma huella en 20 de 20 (así se mide N7). Si Roi quiere la huella idéntica de punta a punta, la salida es medir el factor al empezar el día (lo que dice el «medido» de §7.1), no por franja.
 2. **N10 con la norma 104 al máximo:** quien siega 12 h todos los días puede acabar dos días seguidos bajo 15 (3 casos en 20 semillas), porque por la mañana ya ha recuperado (≈ 47) y la regla de la agenda (< 15 al empezar el día) no salta. ¿Debe la agenda o la norma respetar al agotado (por ejemplo, que no siegue horas de más quien acabó ayer bajo 15)?

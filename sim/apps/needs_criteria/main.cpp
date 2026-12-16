@@ -384,10 +384,10 @@ int main(int argc, char** argv) {
     const double n9 = share(total.factor_sum, total.factor_n);
     lines.push_back({"N9", "factor medio de descanso de los adultos, año normal, sin norma 104: >= 0,99",
                      fmt("%.4f en %.0f franjas", n9, total.factor_n), n9 >= 0.99});
-    lines.push_back({"N10", "nadie acaba dos días seguidos por debajo de 15 (sin norma 104)",
-                     fmt("%.0f casos (con la 104 a 12 h todos los días: %.0f)", static_cast<double>(total.twice_exhausted),
+    lines.push_back({"N10", "nadie acaba dos días seguidos por debajo de 15, tampoco con la norma 104 a 12 h (P409)",
+                     fmt("%.0f casos sin norma; %.0f con la 104 a 12 h todos los días", static_cast<double>(total.twice_exhausted),
                          static_cast<double>(forced.twice_exhausted)),
-                     total.twice_exhausted == 0});
+                     total.twice_exhausted == 0 && forced.twice_exhausted == 0});
     {
         bool same = true;
         for (std::uint64_t seed = 1; seed <= 3; ++seed) {

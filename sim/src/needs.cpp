@@ -440,7 +440,10 @@ void NeedsSystem::on_day(World& world) {
         if (person(id) == nullptr) seed(id);  // newcomers and births
         PersonNeeds& n = people_[id - 1];
         const std::size_t site_code = site_of(id, sid);
-        const Extras extras{extras_[static_cast<std::size_t>(it - settlements_.begin())], walk[site_code]};
+        // P409: whoever ended yesterday exhausted reaps their normal day, without the extra hours.
+        const bool rested_enough = n.evening_level >= p.level_exhausted;
+        const Extras extras{rested_enough ? extras_[static_cast<std::size_t>(it - settlements_.begin())] : Fixed::zero(),
+                            walk[site_code]};
         const Fixed end = run_day(world, id, n.rest, agenda_code::kSlots, costs, &extras);
         // The night.
         const Fixed quality = night_quality[site_code];

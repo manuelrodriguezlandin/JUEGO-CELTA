@@ -268,3 +268,67 @@ TEST_CASE("With nobody led, the meals of each person change nothing in the food 
         CHECK(with.food->ate_pct(id) == blind.food->ate_pct(id));
     }
 }
+
+TEST_CASE("Whoever ended yesterday exhausted does not do the extra hours of the norm 104 (P409)") {
+    FoundingSetup setup = create_founding(13, from_bce(300), kDataDir);
+    REQUIRE(setup);
+    World& world = *setup.world;
+    OrderRequest req;
+    req.day = world.days_elapsed() + 1;
+    req.kind = kTestFoodNorm;
+    req.target = setup.founded;
+    req.params = {order_kind::kHarvestEffort, 12, 0, 0};
+    REQUIRE(world.submit_test_order(req) != kNoOrder);
+    while (world.date().day_of_year < 205) world.step_days(1);
+    const std::vector<std::byte> save = world.save();
+    std::vector<PersonId> adults;
+    for (const PersonId id : world.people().living()) {
+        const Person& p = world.people().all()[id - 1];
+        if (p.home == setup.founded && People::age_years(p, world.days_elapsed()) >= 16) adults.push_back(id);
+    }
+    REQUIRE_FALSE(adults.empty());
+    // Two copies: everyone wakes at 70; in one they ended yesterday at 10, in the other at 20.
+    const auto copy = [&](std::int64_t evening) {
+        std::vector<std::byte> bytes = save;
+        for (const PersonId id : adults) {
+            const std::size_t at = rest_offset(bytes, id);
+            REQUIRE(at > 0);
+            put_le(bytes, at, static_cast<std::uint64_t>(Fixed::from_int(70).raw()), 8);
+            put_le(bytes, at + 8, static_cast<std::uint64_t>(Fixed::from_int(static_cast<std::int32_t>(evening)).raw()), 8);
+        }
+        return bytes;
+    };
+    WorldConfig config;
+    World tired(config);
+    World fine(config);
+    const CastroSetup a = setup_castro(tired, 0, kDataDir);
+    const CastroSetup b = setup_castro(fine, 0, kDataDir);
+    REQUIRE(tired.load(copy(10)));
+    REQUIRE(fine.load(copy(20)));
+    tired.step_days(1);
+    fine.step_days(1);
+    const NeedsParams& p = a.needs->data().params;
+    const std::int32_t day_minutes = a.agenda->slot_minutes(0, month_of(tired.date().day_of_year)) +
+                                     a.agenda->slot_minutes(1, month_of(tired.date().day_of_year));
+    const Fixed extra = Fixed::ratio(12 * 60 - day_minutes, 60) * p.cost_per_hour;
+    int reapers = 0;
+    for (const PersonId id : adults) {
+        bool reaps = false;
+        for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+            const SlotPlan* plan = a.agenda->plan(id, s);
+            REQUIRE(plan != nullptr);
+            CHECK(*plan == *b.agenda->plan(id, s));
+            reaps = reaps || a.agenda->data().activities[plan->activity].id == "segar_trillar";
+        }
+        const Fixed ta = a.needs->person(id)->evening_level;
+        const Fixed tb = b.needs->person(id)->evening_level;
+        if (!reaps) {
+            CHECK(ta == tb);
+            continue;
+        }
+        ++reapers;
+        // Unless the day already hit 0, the rested one paid the extra hours and the exhausted one did not.
+        if (tb > Fixed::zero()) CHECK(ta - tb == extra);
+    }
+    CHECK(reapers > 0);
+}
