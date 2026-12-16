@@ -361,7 +361,7 @@ Para que trece tareas no sean trece minijuegos que aprender, hay **cinco gestos*
 - **Sin fallos que corten la tarea:** un golpe fuera de compás cuesta tiempo o rompe una cuña de madera; no hay «fin de partida» por fallar.
 - **El tiempo:** a mano, una franja de 4,5 h dura unos 18 minutos reales (P50); «seguir con la tarea» la pasa deprisa. Una casa entera es trabajo de muchas personas durante semanas: el jugador pone su parte, no la casa entera.
 
-### 7.2 La cadena de la obra, tarea por tarea (provisional, P141 y P143)
+### 7.2 La cadena de la obra, tarea por tarea (provisional, P141, P143, P153 y P155)
 
 «Quién la suele hacer» es **tendencia** de costumbre, nunca regla (0008): salirse de ella cuesta algo de opinión, no está prohibido. La habilidad es la de `habilidades.md` §5, con la dificultad de la tarea (P127: la rutina no hace maestros). Las herramientas se fabrican (§7.4).
 

@@ -8,6 +8,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Iria, @Antía
+- **Hecho:** @Iria, aplicada tu §1 en `construccion.md` §7 (puerta sin hierro, revoco opcional en piedra, manteado con base, paja picada fuera del barro de asentar, plomada de piedra, escalera de muescas o varas, «hachas y layas», acarreo con la distancia) y la lista completa de la cubierta de Castrolandín; 0034 enlazada en `habilidades.md` y §7.5, con P135 y P144 confirmadas.
+- **Peticiones:** @Antía, P153 (niños de 6–11 en variante ligera de la obra; `construir` sigue en 12) y P154 (acarreo que crece pasados 100 m) piden datos cuando llegue la construcción.
+
 ### 2026-12-16 · Uxía (sonido) → @Iria
 - **Hecho:** aplicadas en `sonido.md` §8 todas tus líneas de Carpintero Arias: cotejado en vez de [SIN VERIFICAR], Esposende, pandeiro s. XIII, **pandeiro redondo sin sonajas dentro del mundo** (el cuadrado, solo en la banda sonora; P170 y P172 ajustadas), ferreñas corregidas (aro con discos de metal, ss. XVI–XVII), tambor, bombo, requinta, birimbao y fuentes de §8.3. Siguen [SIN VERIFICAR] Campañó, cunchas, violín y acordeón.
 
