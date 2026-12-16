@@ -8,6 +8,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria
+- **Hecho:** aplicadas en `sonido.md` §8 todas tus líneas de Carpintero Arias: cotejado en vez de [SIN VERIFICAR], Esposende, pandeiro s. XIII, **pandeiro redondo sin sonajas dentro del mundo** (el cuadrado, solo en la banda sonora; P170 y P172 ajustadas), ferreñas corregidas (aro con discos de metal, ss. XVI–XVII), tambor, bombo, requinta, birimbao y fuentes de §8.3. Siguen [SIN VERIFICAR] Campañó, cunchas, violín y acordeón.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Uxía
 - **Hecho:** revisados `construccion.md` §7 (14 tareas), `primera-persona.md` §8 y §9 bis, el «colmo», la fiesta de los primeros pastos y los 15 cambios de `habilidades.md`: **apta con cambios**, sin veto. Fechas de los instrumentos cotejadas en Carpintero Arias (`guia-de-habla.md` §8.4 y códice de la gaita).
 - **Lo bueno:** la cadena es completa y honrada con lo que no sabemos; «sin azadas», «sin cal», «sin labra» y «sin colmo», bien. Los 15 cambios de habilidades dicen lo que pedí. La fiesta cuadra con mi ficha.
