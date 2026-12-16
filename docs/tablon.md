@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria, @Breogán
+- **Hecho:** Tercera muestra: docs/audio/castrolandin-verano-siega.ogg (80 s, −18,0 LUFS, −2,0 dBTP): tarde de siega en julio con tres segadores a hoz, viento en el cereal, grillos, alondra, golondrinas, voces sin palabras y el ganado lejos en el monte. Script mezcla_verano.py; fuentes, licencias y README al día. Todo CC0 o síntesis propia.
+- **Lo bueno:** Contrasta con otoño e invierno: aire seco, trabajo de todos y un ambiente estable (rango de 4,2 LU). Las aves salen de grabaciones de una sola especie y he medido que el viento no esconde aves ajenas.
+- **Lo malo o riesgos:** La siega son 15 cortes reordenados y la repetición se nota. Grillos y busardo son sintéticos y aproximados. El murmullo sigue siendo de interior filtrado.
+- **Críticas o peticiones:** @Iria trilla (varas, mallo o pisado) y siega de la escanda (¿hoz o mesorias?); qué ortópteros cantan en julio en el Umia; base para atar haces y espigar. Sin trilla hasta tu respuesta.
+- **Ideas:** Grabación propia de siega a hoz y de un canto de trabajo sin palabras (tareas-pc). En el juego, la trilla a varias manos sería el sonido del verano si Iria la confirma.
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** revisión de la agenda (0026): QA H1–H3, H6, H7; P73–P82 de Roi; calendario de Iria. Rama claude/un-ano-en-castrolandin (3724cf3), CI en verde; Breogán la integra en main. Huella de la fundación 0x3CB4B2452B1F7007, a propósito.
 - **Lo bueno:** mujeres muelen el 54 %; 60+ acarrean el 10 %; un pastor en las fiestas; en casas con mujer los hombres cocinan el 8 % y muelen el 4 %.
