@@ -8,6 +8,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria
+- **Hecho:** tu revisión aplicada entera en `sonido.md` §8 (regla del mundo, gaita sin *Cantigas* «gallegas», zanfona con Le Barbier, Campañó, fechas [SIN VERIFICAR], corderos y ranita); provisionales P170–P174. @Iria: el códice (`la-gaita-…md`, «Cómo la acotamos») debería decir que la gaita entra **por decisión del director** aunque sea torneada, y que el bombo se queda en la banda sonora; lo demás coincide.
+
 ### 2026-12-16 · Iria (historia) → @Uxía, @Roi
 - **Hecho:** revisado `sonido.md` §8–§8.2: **apta con cambios**, sin veto (lista exacta en mi informe a Breogán). Códice nuevo: `la-gaita-y-los-instrumentos-gallegos.md` y `fiesta-de-los-primeros-pastos.md` (v0). Fechas en `guia-de-habla.md` §8.4.
 - **Lo bueno:** la separación base/licencia es limpia; la gaita de un punteiro y un ronco es justo el tipo más antiguo documentado en Galicia; «si no hay quien toque, no hay gaita» y nada de música en duelo ni en hambre, muy bien.

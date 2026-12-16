@@ -232,7 +232,7 @@ Del registro de sucesos (`event_kinds.hpp`) y de la agenda:
 
 ## 8. Música
 
-Dos capas que **nunca suenan a la vez**: cuando se oye música dentro del mundo, la banda sonora se calla (fundido de 3–5 s) y no vuelve hasta 30 s después de que acabe. Dos músicas encima son ruido y rompen la ilusión de estar allí.
+Dos capas que **nunca suenan a la vez** (provisional P174): cuando se oye música dentro del mundo, la banda sonora se calla (fundido de 3–5 s) y no vuelve hasta 30 s después de que acabe. Dos músicas encima son ruido y rompen la ilusión de estar allí.
 
 - **Banda sonora** (menús, mapa, transiciones, momentos clave): lo arqueológico mezclado con folk gallego acústico, **no solo gaita**: toda la gama de §8.1 b) salvo el acordeón, como **licencia creativa** (0023 §2; matiz del director del 16-12). Se compone en la fase de pulido; no se usan grabaciones de discos.
 - **Dentro del mundo:** §8.2. Desde [0032 §2](../decisiones/0032-respuestas-informe-16-12.md), la gaita y el folk también suenan aquí, como **licencia creativa** que explica el códice (§8.3).
@@ -254,43 +254,44 @@ Matiz del director (16-12, por Breogán): «la banda sonora no tiene por qué se
 | Golpes en escudos (*caetrae*) y pisadas al compás | Silio Itálico, *Punica* III 347–348 | Texto [CONSENSO]; valor [DEBATIDO] | Danza |
 | **Voz sin letra inteligible**: cantos, tarareos, gritos agudos (*ululantem*) | Silio III 346; sin palabras por P1 (0020 §4–§5) | Ídem | Mundo y banda sonora; el grito, solo en la danza (§12) |
 | Palmas | Ninguna fuente | [RECONSTRUCCIÓN] (gesto universal) | Poco y de fondo |
-| Idiófonos sencillos de madera: palo contra palo, tablillas que se golpean (lo que hoy serían **tarrañolas**), madera hueca | Ninguna fuente del Noroeste. Es lo más sencillo que existe y la madera la había | [RECONSTRUCCIÓN] por analogía universal; la tarrañola actual, con su forma y su toque, es tradición moderna [SIN VERIFICAR la fecha] | Mundo: fiestas y velada |
+| Idiófonos sencillos de madera: palo contra palo, tablillas que se golpean (lo que hoy serían **tarrañolas**), madera hueca | Ninguna fuente del Noroeste. Es lo más sencillo que existe y la madera la había | [RECONSTRUCCIÓN] por analogía universal; la tarrañola gallega aparece en las *Cantigas*, s. XIII, y hoy es sobre todo de niños (Carpintero Arias, CCG) [SIN VERIFICAR] | Mundo: fiestas y velada |
 | Conchas frotadas o entrechocadas (lo que hoy son las **cunchas**, de vieira) | Ninguna fuente. Hay concheros en los castros de la costa (`arquitectura-y-yacimientos.md`, [CONSENSO]), pero ningún indicio de uso musical. **Castrolandín está en el interior** (Cuntis): conchas, pocas y de intercambio | [RECONSTRUCCIÓN] débil; en Castrolandín, mejor no | Solo en castros de la costa, si algún día los hay; si no, banda sonora |
 
 **b) Lo que entra por licencia (tradición gallega documentada desde la Edad Media o después)**
 
 | Instrumento | Desde cuándo se documenta | Fuente y estado | Dentro del mundo | Banda sonora |
 |---|---|---|---|---|
-| **Gaita de fol** | Palabra, desde mediados del s. XII; imágenes en el ámbito gallego, mediados del s. XIII (*Cantigas de Santa María*, sin bordones); bordones en la Baja Edad Media; pieza conservada de 1420–1450 | DCECH (leído por Iria); lo demás, Wikipedia en español [SIN VERIFICAR] (§8.3) | Sí: un punteiro y un solo ronco | Sí |
-| **Zanfona** | El *organistrum*, su antecedente, aparece en un tratado del s. X atribuido a Odón de Cluny; primera representación datada en España, probablemente el Pórtico da Gloria (1188), quizá antes en San Juan de Portomarín | Resúmenes de búsqueda de un artículo de Dialnet (núm. 2106678) y de material de la Deputación de Lugo [SIN VERIFICAR] | Poco: es un instrumento de juglar y de iglesia, de un mundo muy distinto; propongo **solo en la banda sonora** | Sí |
-| **Pandeireta** (redonda, con sonajas) y **pandeiro** (cuadrado, de dos parches) | **Sin fecha encontrada.** Un trabajo de organología los agrupa con el adufe | Resumen de búsqueda [SIN VERIFICAR]. La guía (§8.3) no encontró tambores ni panderetas en ninguna fuente del Noroeste antiguo | Sí, en fiestas | Sí |
-| **Tamboril y bombo** | **Sin fecha encontrada** | — [SIN VERIFICAR] | Sí, solo con la gaita | Sí |
-| **Ferreñas** (hierro golpeado, como un triángulo) | **Sin fecha encontrada.** El hierro existe hacia el 300 a. C. (§12), pero no hay indicio de este uso | — [SIN VERIFICAR] | No: un hierro valioso no se usa para tocar | Sí |
-| **Charrasco** (mástil con sonajas que se golpea contra el suelo) | **Sin fecha encontrada**; la descripción es de un recurso educativo de la Xunta | [SIN VERIFICAR]; lo creo moderno | No | Sí, con moderación |
-| **Requinta** (flauta traveseira) | **Sin fecha encontrada.** Una fuente de la Xunta dice que estuvo «a punto de desaparecer» y hoy se recupera | Resumen de búsqueda [SIN VERIFICAR] | No (en el mundo ya está el caramillo) | Sí |
-| **Trompa o birimbao** (arpa de boca) | «Muy antiguo», según un artículo histórico de Varela de Vega; Praetorius y Mersenne (s. XVII) lo incluyen entre sus instrumentos. El DLE da «trompa gallega» como sinónimo | Resumen de búsqueda; el artículo, en `cervantesvirtual.com` (bloqueado) [SIN VERIFICAR] | Sí, en la velada: es íntimo y de poco volumen | Sí |
+| **Gaita de fol** | Palabra, desde mediados del s. XII; posible gaiteiro en un canecillo de San Miguel de Eiré (Pantón), 2.ª mitad del s. XII; *Cantigas*, s. XIII, varios tipos; el de punteiro y un ronco, el más antiguo documentado en Galicia; madera del punteiro de la gaita de Xan de Campañó datada en 1420–1450 (la gaita, de finales del s. XIX) | DCECH (leído por Iria); lo demás, Carpintero Arias (CCG) y Wikipedia en español [SIN VERIFICAR] (§8.3) | Sí, por decisión del director (0032 §2): un punteiro y un solo ronco | Sí |
+| **Zanfona** | El *organistrum*, su antecedente, aparece en un tratado del s. X atribuido a Odón de Cluny; primera representación datada en España, «probablemente» el Pórtico da Gloria (1188); la de San Juan de Portomarín, «quizá anterior», de fecha desconocida [DEBATIDO] | Le Barbier Ramos (2006), *Liño* 12: 142–143, Dialnet 2106678 (leído por Iria) | Poco: es un instrumento de juglar y de iglesia, de un mundo muy distinto; propongo **solo en la banda sonora** | Sí |
+| **Pandeiro** (cuadrado, de dos parches, sin sonajas) | Tímpano de San Miguel do Monte (Chantada), s. XII; cantiga de amigo, s. XIII | Carpintero Arias (CCG) [SIN VERIFICAR]. La guía (§8.3) no encontró tambores ni panderetas en ninguna fuente del Noroeste antiguo | Sí, en fiestas | Sí |
+| **Pandeireta** (redonda, con sonajas de metal) | Texto de 1826 (Mondoñedo); imágenes gallegas desde finales del s. XIX | Carpintero Arias (CCG) [SIN VERIFICAR] | No: lleva metal | Sí |
+| **Tamboril y bombo** | Tamboril, sin fecha encontrada; el bombo lo traen las bandas populares | Carpintero Arias (CCG) [SIN VERIFICAR] | El tamboril sí, con la gaita; el bombo, no | Sí |
+| **Ferreñas** (hierro golpeado, como un triángulo) | Coro de la catedral de Lugo, 1624; cofradías, s. XVII | Carpintero Arias (CCG) [SIN VERIFICAR] | No: un hierro valioso no se usa para tocar | Sí |
+| **Charrasco** (mástil con sonajas que se golpea contra el suelo) | Sin fecha antigua: objeto ritual (Ulla); el alambre, después de la Guerra Civil; en los grupos de gaitas, desde los años 70 | Carpintero Arias (CCG) [SIN VERIFICAR] | No | Sí, con moderación |
+| **Requinta** (flauta traveseira) | La palabra, en 1884 (Valladares); flauta de modelo francés con una llave | Carpintero Arias (CCG) [SIN VERIFICAR] | No (en el mundo ya está el caramillo) | Sí |
+| **Trompa o birimbao** (arpa de boca, de metal forjado) | «No hay datos» del comienzo; primera descripción, Pintos (1865) | Carpintero Arias (CCG) [SIN VERIFICAR] | No: es de metal forjado | Sí |
 | **Violín** | Tardío: el violín europeo es de la Edad Moderna (s. XVI) | Conocimiento general [SIN VERIFICAR] | No | Sí, poco |
 | **Acordeón** | El más moderno: s. XIX | Conocimiento general [SIN VERIFICAR] | **No** | **No, salvo que lo pida el director** |
 
-**Fuera también con la licencia** (propuesta, provisional; Breogán la anota): acordeón (arriba), guitarra, arpa «celta», *bodhrán*, *tin whistle* y gaita escocesa. El director pidió instrumentos **gallegos**, y la guía de habla (§8.3) ya avisa de que la «música celta» de hoy no tiene relación demostrada con el Hierro. La gaita, además, en su forma **más sencilla** dentro del mundo: un ronco, sin roncón ni ronquillo, porque los bordones de más llegan tarde incluso en la Edad Media.
+**Fuera también con la licencia** (provisional P171): acordeón (arriba), guitarra, arpa «celta», *bodhrán*, *tin whistle* y gaita escocesa. El director pidió instrumentos **gallegos**, y la guía de habla (§8.3) ya avisa de que la «música celta» de hoy no tiene relación demostrada con el Hierro. La gaita, además, en su forma **más sencilla** dentro del mundo: un ronco, sin roncón ni ronquillo, porque los bordones de más llegan tarde incluso en la Edad Media.
 
-**Regla dentro del mundo** (provisional): suenan los instrumentos que **la gente del castro podría hacer y tocar con lo que tiene**, aunque sean de otra época (gaita de piel de cabra, panderos de piel, tamboril, tarrañolas, birimbao). Los que piden un taller de lutier o mucho metal (zanfona, violín, requinta torneada, ferreñas, charrasco) se quedan en la banda sonora. Así la licencia se nota menos donde más pesa la ilusión, que es el mundo.
+**Regla dentro del mundo** (provisional P172, corregida por Iria el 16-12): **la gaita entra por decisión del director (0032 §2)**, en su forma más sencilla. El resto, solo si la gente del castro podría hacerlo con piel, madera, caña o hueso: tamboril, pandeiro cuadrado sin sonajas y tarrañolas. Lo que lleva metal o pide taller (zanfona, violín, requinta, ferreñas, charrasco, pandeireta, birimbao) y el bombo se quedan en la banda sonora. Así la licencia se nota menos donde más pesa la ilusión, que es el mundo.
 
 **Melodías:** **composiciones nuevas** en formas tradicionales (muiñeira en 6/8, pasarrúas, alboradas). No se copian melodías tradicionales reconocibles: son de su tiempo (ss. XVIII–XX), igual que las de los cantos de trabajo (§12). Nada de alalás con letra: si se usan, son vocalizaciones.
 
-**Paleta por momento** (provisional; «arq.» es lo del apartado a)
+**Paleta por momento** (provisional P170; «arq.» es lo del apartado a)
 
 | Momento | Dentro del mundo | Proporción | Banda sonora |
 |---|---|---|---|
-| **Fiesta** (cinco, con los primeros pastos) | Cuerno para abrir. Piezas arq. (caramillo, escudos, pisadas, palmas, cantos y gritos) y piezas con gaita, tamboril, bombo, pandeireta, pandeiro y tarrañolas | Mitad y mitad: lo que tiene base no desaparece | Callada (§8) |
-| **Banquete** | Caramillo y voces al principio; más tarde, gaita con pandeireta, o birimbao y tarrañolas si es pequeño | Dos tercios arq. | Callada |
-| **Trabajo en común** | Durante: solo la voz al compás (§6). En los descansos y al acabar: una o dos piezas de gaita y pandeireta | Durante, todo arq. | Callada mientras suena la gaita; si no, la de la estación, baja |
-| **Velada** | Caramillo, tarareo y nanas sin palabras, birimbao; tarrañolas de los niños. Gaita, solo fuera y en noches templadas | Casi todo arq.; birimbao por licencia | Callada si hay música; si no, nada: manda el fuego |
+| **Fiesta** (cinco, con los primeros pastos) | Cuerno para abrir. Piezas arq. (caramillo, escudos, pisadas, palmas, cantos y gritos) y piezas con gaita, tamboril, pandeiro y tarrañolas | Mitad y mitad: lo que tiene base no desaparece | Callada (§8) |
+| **Banquete** | Caramillo y voces al principio; más tarde, gaita con pandeiro, o caramillo y tarrañolas si es pequeño | Dos tercios arq. | Callada |
+| **Trabajo en común** | Durante: solo la voz al compás (§6). En los descansos y al acabar: una o dos piezas de gaita y pandeiro | Durante, todo arq. | Callada mientras suena la gaita; si no, la de la estación, baja |
+| **Velada** | Caramillo, tarareo y nanas sin palabras; tarrañolas de los niños. Gaita, solo fuera y en noches templadas | Casi todo arq.; tarrañolas y gaita por licencia | Callada si hay música; si no, nada: manda el fuego |
 | **Banda sonora** (menús, mapa, transiciones, momentos clave) | — | — | Toda la gama de b) menos el acordeón, mezclada con lo arq.: zanfona y voz sin letra para lo solemne (muerte, invierno, Roma), gaita, requinta y percusión para la fiesta y el avance, cuerno y caramillo como firma del juego |
 
 ### 8.2 La música dentro del mundo: dónde, cuándo y quién
 
-**Quién toca.** Gente del castro, nunca músicos que «aparecen». Para el sonido basta con que cada castro tenga **una o dos personas que tocan** (gaita o caramillo), y otras que llevan el ritmo. Mientras Roi no decida si tocar es una habilidad (es mecánica: **→ Roi**), el sonido elige a quien toca entre los adultos presentes en `reunirse`, con la semilla de la partida y sin tocar la simulación (solo presentación, como la agenda). Si en el castro no hay quien toque, **no hay gaita**: suenan las pisadas, las palmas y los cantos. Que un castro pequeño suene más pobre que uno grande es realismo.
+**Quién toca.** Gente del castro, nunca músicos que «aparecen». Para el sonido basta con que cada castro tenga **una o dos personas que tocan** (gaita o caramillo), y otras que llevan el ritmo. Mientras Roi no decida si tocar es una habilidad (es mecánica: **→ Roi**), el sonido elige a quien toca entre los adultos presentes en `reunirse`, con la semilla de la partida y sin tocar la simulación (solo presentación, como la agenda; provisional P173). Si en el castro no hay quien toque, **no hay gaita**: suenan las pisadas, las palmas y los cantos. Que un castro pequeño suene más pobre que uno grande es realismo.
 
 **Cuándo.**
 
@@ -299,7 +300,7 @@ Matiz del director (16-12, por Breogán): «la banda sonora no tiene por qué se
 | **Fiestas** (fin de la siega, matanza, solsticios y **primeros pastos**, 0015 §6 y 0032 §3) | `reunirse` en la croa o `fuera` | El cuerno abre. Después, por turnos: piezas arqueológicas (caramillo, pisadas, escudos, cantos y gritos en la danza) y piezas con gaita y percusión gallega (§8.1). Alrededor: voces, risas y el fuego | La tarde y la velada; tramos de 2–4 min con pausas de voces. Proporción en la paleta de §8.1 |
 | **Banquetes** (de la asamblea o de una casa, 0018 §8) | `reunirse` | Caramillo y, más avanzado el banquete, la gaita; voces, cuencos | Base en Estrabón III 3, 7 («entre copa y copa»); la gaita, por licencia |
 | **Trabajos en común** (siega de un campo, obra de la muralla, acarreo de piedra) | La tarea común | **Mientras se trabaja:** el ritmo lo lleva la voz (§6, canto de trabajo). **En los descansos y al acabar la jornada:** la gaita | Al acabar, una o dos piezas. Durante el trabajo no hay gaita: quien toca también trabaja, y con la hoz en la mano no se toca |
-| **Velada junto al fuego** | Velada en casa o en la croa | Caramillo suave, tarareo, nanas (§6), birimbao. La gaita **solo fuera**, en la croa y en las noches templadas | Rara: una de cada varias veladas. Una gaita dentro de una cabaña es insoportable (más de 100 dB a un metro, criterio de sonido [SIN VERIFICAR]) |
+| **Velada junto al fuego** | Velada en casa o en la croa | Caramillo suave, tarareo, nanas (§6), tarrañolas. La gaita **solo fuera**, en la croa y en las noches templadas | Rara: una de cada varias veladas. Una gaita dentro de una cabaña es insoportable (más de 100 dB a un metro, criterio de sonido [SIN VERIFICAR]) |
 | **Pastoreo** | `pastorear` | Caramillo de quien guarda el ganado, lejos | Ocasional; es [RECONSTRUCCIÓN] por analogía |
 | **Señales** | Cualquiera | Cuerno: llamada al ganado, aviso de peligro, llegada de gente | No es música: siempre que la simulación lo pida |
 
@@ -308,18 +309,18 @@ Matiz del director (16-12, por Breogán): «la banda sonora no tiene por qué se
 **Cómo se oye a distancia** (criterio de ingeniería, sobre §7.1):
 - La gaita es lo más fuerte del mundo después del cuerno: en calma, **se oye a 0,5–1 km**; con viento a favor, más.
 - De lejos llega primero el punteiro (sus notas medias y agudas) y se pierde el ronco, que el viento y el río tapan. Muy de lejos, solo un hilo agudo intermitente: así se sabe desde el monte que hay fiesta en el castro.
-- El bombo se oye lejos como un latido sordo; las pisadas, los escudos, la pandeireta y las palmas se pierden antes (200–300 m). El caramillo, unos 200 m; el birimbao, unos pocos metros. Las voces del corro, como siempre (§6).
+- El tamboril se oye lejos como un latido sordo; las pisadas, los escudos, el pandeiro, las tarrañolas y las palmas se pierden antes (200–300 m). El caramillo, unos 200 m. (El bombo y la pandeireta solo suenan en la banda sonora.) Las voces del corro, como siempre (§6).
 - Con lluvia fuerte, la fiesta se refugia (agenda §3.6) y la música baja o se mete en la casa más grande: caramillo y voces, sin gaita.
 
 **Cómo convive con el ambiente.**
 - La música del mundo es **una fuente más**, colocada donde está quien toca, con su reverberación (la croa entre las casas, el campo abierto). No se mezcla como banda sonora.
 - El ambiente **no se calla**: el río, el fuego y el ganado siguen debajo. Solo se atenúa la capa C (actividad), porque en fiesta se trabaja poco.
-- Presupuesto (§7.2, capa F, 4 voces): melódico (gaita, caramillo o birimbao), percusión grave (tamboril y bombo, o pisadas y escudos), percusión aguda (pandeireta, pandeiro, tarrañolas o palmas) y un corro de voces. Cada uno, una fuente con su sitio. El cuerno de señal entra con prioridad de suceso.
+- Presupuesto (§7.2, capa F, 4 voces): melódico (gaita o caramillo), percusión grave (tamboril, o pisadas y escudos), percusión aguda (pandeiro, tarrañolas o palmas) y un corro de voces. Cada uno, una fuente con su sitio. El cuerno de señal entra con prioridad de suceso.
 
 **La fiesta de los primeros pastos** (0032 §3; [RECONSTRUCCIÓN], como las de los solsticios). El ambiente que propongo, a falta de lo que diseñe Roi:
 - **Al alba:** el cuerno llama al ganado; mugidos y balidos al abrir los corrales; perros que lo ordenan; voces y niños que corren delante del rebaño hacia los pastos bajos. **Sin cencerros** (§1).
-- **El fondo de finales de marzo:** coro del alba fuerte, chubascos y claros, el río crecido, las primeras golondrinas (de marzo–abril, §4.3) y, al anochecer, la ranita de San Antonio y el sapo partero (§12). El cuco todavía no: llega en abril (§3.4).
-- **Por la tarde y la velada:** la fiesta en la croa, como las demás. Que se note la primavera: corderos y cabritos recién nacidos que balan cerca y el fuego al aire libre.
+- **El fondo de finales de marzo:** coro del alba fuerte, chubascos y claros, el río crecido, las primeras golondrinas (de marzo–abril, §4.3) y, al anochecer, la ranita de San Antonio (nombre de trabajo: no llega a ningún texto del jugador, guía §3.1) y el sapo partero (§12). El cuco todavía no: llega en abril (§3.4).
+- **Por la tarde y la velada:** la fiesta en la croa, como las demás. Que se note la primavera: corderos y cabritos recién nacidos que balan cerca ([RECONSTRUCCIÓN]: la biblia no da estación de partos) y el fuego al aire libre.
 
 ### 8.3 Para el códice (borrador para Iria)
 
@@ -334,23 +335,22 @@ Datos para la entrada «La gaita: una licencia creativa» (quizá mejor «La gai
 
 **2. Desde cuándo se documenta la gaita en Galicia**
 - **La palabra** *gaita* se documenta desde mediados del s. XII; Corominas la deriva, probablemente, del gótico «cabra», por el odre de piel (DCECH, s. v. GAITA). *Leído por Iria en el DCECH (guía §8.3).*
-- **Las primeras imágenes** de gaitas en el ámbito gallego son de mediados del s. XIII, en las miniaturas de las *Cantigas de Santa María* de Alfonso X: con fol, punteiro y soplete, pero **sin los bordones** de épocas posteriores. [SIN VERIFICAR]: lo he leído solo en la Wikipedia en español («Gaita gallega», consultada el 16-12-2026), que cita a X. Estévez Vila, *A gaita no eido da música* (1987). Una nota de prensa de la Xunta sobre un concierto destaca la gaita de la cantiga 350, tampoco comprobada. **Hay que verlo en las miniaturas o en un estudio de iconografía musical.**
-- **Los bordones** se añaden en la Baja Edad Media (misma página de Wikipedia, que cita a P. Carpintero Arias, *Os instrumentos musicais na tradición galega*). [SIN VERIFICAR].
-- **La pieza más antigua conservada:** la misma página habla de una gaita de Campañó (Pontevedra) con piezas datadas por carbono 14 entre 1420 y 1450 (cita Culturagalega.org, 2022). Una búsqueda la nombra «Xan de Campañó» y la relaciona con los estudios de Carpintero. [SIN VERIFICAR]: no he leído la fuente.
+- **Las primeras imágenes** (resumen de `guia-de-habla.md` §8.4, pistas de Carpintero Arias, CCG, [SIN VERIFICAR]): un posible gaiteiro en un canecillo de San Miguel de Eiré (Pantón), 2.ª mitad del s. XII. Las *Cantigas* (s. XIII) son del taller de Alfonso X, **no de Galicia**, y traen varios tipos de gaita, alguno con muchos bordones. El tipo de punteiro y un ronco sería el más antiguo documentado en Galicia.
+- **Gaita de Xan de Campañó:** lo datado por carbono 14 es **la madera del punteiro** (1420–1450, Wikipedia citando Culturagalega.org, 2022; «530 años», prensa de 2022). La gaita la habría hecho Manuel Villanueva, de Poio, a finales del s. XIX. No es una gaita del s. XV. [SIN VERIFICAR].
 - **El Pórtico da Gloria (1188)** se cita a menudo por sus instrumentos, pero lo que encontré lo relaciona con la zanfona (*organistrum*) y las fídulas, no con la gaita. **No usarlo como prueba de una gaita** sin comprobarlo. [SIN VERIFICAR].
 - **En Roma** hay gaiteros: Suetonio (*Nerón* 54) dice que Nerón prometió tocar como *utricularius* (guía §8.3, leído por Iria). Es la Roma del s. I d. C., no el Noroeste.
 - **El origen «celta» de la gaita:** la familia de las gaitas aparece en muchas regiones de Europa, Asia occidental y el norte de África, y no hay pruebas de una continuidad entre la gaita actual y los pueblos de la Edad del Hierro (Wikipedia, citando a M. C. Novoa González, 1980, y a Carpintero Arias). [SIN VERIFICAR] en esas fuentes; concuerda con la guía §8.3.
 
 **2 bis. Los demás instrumentos gallegos** (resumen de la tabla de §8.1; todo [SIN VERIFICAR] salvo lo que se dice)
 - **Con algún paralelo antiguo:** la voz y los cantos (Silio), el caramillo o la flauta (Estrabón, *aulós*), el cuerno (Estrabón, *sálpinx*), los golpes y pisadas (Silio). Los idiófonos de madera (como las tarrañolas) y las conchas (como las cunchas) son tan sencillos que pudieron existir, pero **no hay ninguna prueba** del Noroeste: [RECONSTRUCCIÓN]. El paralelo es del gesto, no del instrumento actual.
-- **Medievales:** la gaita (s. XII–XIII) y la zanfona (su antecedente, el *organistrum*, en un tratado del s. X atribuido a Odón de Cluny; en España, probablemente el Pórtico da Gloria, 1188, o quizá Portomarín). Fuentes de la zanfona: resumen de búsqueda de un artículo de Dialnet (núm. 2106678) y material de la Deputación de Lugo (colección Celme, manuscritos de los ss. XII–XV).
-- **Sin fecha encontrada:** pandeireta, pandeiro (un trabajo de organología los agrupa con el adufe), tamboril, bombo, ferreñas, charrasco y requinta. **Para Iria:** buscar en P. Carpintero Arias, *Os instrumentos musicais na tradición galega*, que parece la obra de referencia.
-- **Edad Moderna o después:** el birimbao (Praetorius y Mersenne, s. XVII, según un artículo de Varela de Vega que no he podido abrir: `cervantesvirtual.com` está bloqueado), el violín (s. XVI en Europa) y el acordeón (s. XIX), que se queda fuera.
+- **Medievales:** la gaita (s. XII), la zanfona (*organistrum* en un tratado del s. X atribuido a Odón de Cluny; en España, «probablemente» el Pórtico da Gloria, 1188; Portomarín, «quizá anterior», [DEBATIDO]; Le Barbier Ramos 2006, leído por Iria), el pandeiro cuadrado (s. XII) y las tarrañolas (*Cantigas*, s. XIII).
+- **Más tarde** (pistas de Carpintero Arias, [SIN VERIFICAR]; detalle en `guia-de-habla.md` §8.4): ferreñas (1624), pandeireta (texto de 1826; imágenes gallegas desde finales del s. XIX), requinta (palabra en 1884), birimbao (primera descripción, Pintos 1865), bombo (bandas populares), charrasco (con alambre, después de la Guerra Civil), violín (s. XVI en Europa) y acordeón (s. XIX, fuera).
+- **Fuente que hace falta:** la obra de Carpintero Arias, entera en `consellodacultura.gal/asg/instrumentos/` (bloqueada en la nube).
 
 **3. Por qué el juego la usa**
 - Lo decidió el director (0023 §2 y 0032 §2), sabiendo que es un anacronismo (0032 §2, «el choque histórico»). Para quien juega, la gaita es hoy la voz de Galicia: dice «estás aquí» antes que cualquier imagen.
 - Es la misma clase de licencia que el castellano de las personas (0020 §5): una ayuda para el jugador, no una afirmación histórica.
-- Está **acotada** (§8.1): instrumentos gallegos, no «celtas» en general (nada de arpas, *bodhrán* ni gaitas escocesas), y sin acordeón. Dentro del mundo, solo lo que la gente podría hacer con lo que tiene; la zanfona, el violín, la requinta, las ferreñas y el charrasco quedan para la banda sonora. Melodías nuevas, y en las fiestas al menos la mitad de la música es lo que sí tiene base.
+- Está **acotada** (§8.1): instrumentos gallegos, no «celtas» en general (nada de arpas, *bodhrán* ni gaitas escocesas), y sin acordeón. Dentro del mundo, la gaita por decisión del director y, además, solo lo que la gente podría hacer con piel, madera, caña o hueso (tamboril, pandeiro cuadrado sin sonajas, tarrañolas); lo que lleva metal o pide taller (zanfona, violín, requinta, ferreñas, charrasco, pandeireta, birimbao) y el bombo quedan para la banda sonora. Melodías nuevas, y en las fiestas al menos la mitad de la música es lo que sí tiene base.
 - **Lo que el códice debe dejar claro:** que en el Hierro nadie tocaba la gaita en un castro, que lo que suena junto a ella (caramillo, cuerno, escudos, pisadas, cantos) es lo que cuentan Estrabón y Silio, y que nadie sabe cómo era esa música.
 - Queda abierto (0032 §2) un **modo estricto** sin gaita dentro del mundo si el director lo pide algún día. Con la mezcla de §8.2 sería fácil: basta con no elegir las piezas con gaita.
 
@@ -360,7 +360,7 @@ Datos para la entrada «La gaita: una licencia creativa» (quizá mejor «La gai
 - Resúmenes del buscador (no las páginas) sobre la zanfona (Dialnet, artículo 2106678; Deputación de Lugo, «A zanfona na rede» y catálogo «A memoria do son»), la requinta, las tarrañolas y el charrasco (recursos educativos de la Xunta) y el birimbao (Varela de Vega, en Cervantes Virtual): solo como pistas.
 - Lo demás sale de la guía de habla §8 y de sus fuentes cotejadas por Iria.
 
-**Para Iria (por orden):** 1) comprobar las *Cantigas* (qué cantigas, qué fecha, sin bordones; si salen también panderos o tambores); 2) si hay una imagen gallega en piedra anterior (canecillos y capiteles románicos), porque la búsqueda no la encontró; 3) la zanfona en el Pórtico da Gloria y en Portomarín; 4) las fechas de pandeireta, pandeiro, tamboril, bombo, requinta, charrasco, ferreñas y birimbao (Carpintero Arias); 5) la gaita de Campañó y su datación. Webs que harían falta: `gl.wikipedia.org`, `cervantesvirtual.com` y `blog.turismo.gal` (bloqueadas en la nube).
+**Para Iria (por orden; ya revisado el 16-12, ver `sonido-revision-iria.md`):** 1) comprobar las *Cantigas* (qué cantigas, qué fecha, sin bordones; si salen también panderos o tambores); 2) si hay una imagen gallega en piedra anterior (canecillos y capiteles románicos), porque la búsqueda no la encontró; 3) la zanfona en el Pórtico da Gloria y en Portomarín; 4) las fechas de pandeireta, pandeiro, tamboril, bombo, requinta, charrasco, ferreñas y birimbao (Carpintero Arias); 5) la gaita de Campañó y su datación. Webs que harían falta: `gl.wikipedia.org`, `cervantesvirtual.com` y `blog.turismo.gal` (bloqueadas en la nube).
 
 ---
 
