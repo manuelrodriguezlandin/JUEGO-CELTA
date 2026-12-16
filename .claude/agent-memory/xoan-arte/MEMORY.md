@@ -31,6 +31,11 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Menús v3 (0042, 16-12): fuentes OFL de raw.githubusercontent.com/google/fonts (funciona desde la nube). Texturas SVG con feTurbulence: `color-interpolation-filters="sRGB"` o salen lavadas. Corte de cabaña: `cabana_corte.py` (lens 20, target −1,45 −0,25 1,45 deja la cabaña entera entre la barra y la tabla). Para revisar capturas con hash, partir el argumento solo por el primer «=». Contraste: ink2 #432c17 sobre la piel más oscura da 4,7:1.
 - Postura pregunta 15: a (castreños) en la interfaz; b solo como muestra rotulada.
 
+- Director (vía Breogán, 16-12 noche): «donde duermen dentro del castro no se reconoce» → abrigos con lecho, pieles, lumbre y gente; rótulo del año 1 con la frase de dónde duerme cada uno. Hecho en `ano1.py` (`shelter_camp`).
+- `ano1.scene` lo usa `inicio.py` con un Namespace sin `groves`: lo nuevo que no deba entrar en el inicio va tras `getattr(args, "groves", None) is not None`. Nada nuevo debe tirar del RNG principal (3001): flujos propios (3301 casas, 3401 cercado, 3501 abrigos, 4400+ remates, 5260 bosque).
+- Scratchpad compartido con otras sesiones: usar subcarpeta propia (`.../scratchpad/x`).
+- Sin postura sentada en `creatures.person` (solo stand/walk/carry): pendiente para lumbres.
+
 ## Pendiente mío (siguiente)
 - Objetos de la época (ya hechos en el corte de cabaña: molino, telar, vasijas; faltan hoz, caetra, fíbula en 3D; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
 - Año 1 (16-12, 2.ª vuelta, Iria): el año 1 va SIN recinto (es el objetivo del cap. 4); el banco y la zanja solo con `ano1.py --recinto` (vista «año 10–20», 9 casas en 3 grupos). Robles en bosquetes por defecto (`irregular_wood`). Maqueta: `castro-ano10-20.jpg` solo en S3. Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).
