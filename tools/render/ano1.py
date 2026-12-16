@@ -1458,10 +1458,31 @@ def grove_fill(bpy, build, heights, field, ring, cam_xy, tiers, coll, thr=None):
     edge = np.clip((F - thr) / 0.35, 0, 1)
     s_ = 0.75 + 0.6 * edge + rng.uniform(-0.12, 0.2, n)
     var = np.where((edge < 0.35) & (rng.uniform(size=n) < 0.45), rng.integers(4, 6, n), rng.integers(0, 4, n))
+    # Hazel under and in front of the groves near the hill (Atlantic oak wood: hazel in the
+    # understorey and at the margin), low and bushy, so the near groves have no bare trunks.
+    sp = 5.0
+    g = np.arange(-300, 300, sp)
+    HX, HY = np.meshgrid(g, g)
+    hx = (HX + rng.uniform(-sp / 2, sp / 2, HX.shape)).ravel()
+    hy = (HY + rng.uniform(-sp / 2, sp / 2, HY.shape)).ravel()
+    hu = rng.uniform(size=len(hx))
+    Fh = field(hx, hy)
+    hm = (Fh > thr - 0.03) & (hu < 0.6) & (np.hypot(hx - cam_xy[0], hy - cam_xy[1]) > 30)
+    hx, hy = hx[hm], hy[hm]
+    dr, ins = build.poly_dist(hx, hy, ring)
+    hm = (~ins) & (dr > 42)
+    hm &= (tier_attr(tiers, "field", hx, hy) < 0.5) & (tier_attr(tiers, "trodden", hx, hy) < 0.2)
+    hx, hy = hx[hm], hy[hm]
+    nh = len(hx)
+    hs = rng.uniform(0.5, 0.85, nh)
+    xs, ys = np.concatenate([xs, hx]), np.concatenate([ys, hy])
+    s_ = np.concatenate([s_, hs])
+    var = np.concatenate([var, rng.integers(4, 6, nh)])
+    n = n + nh
     build.point_cloud("grove_fill", np.stack([xs, ys, heights(xs, ys) - 0.2], 1),
                       np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
                       np.stack([s_, s_, s_ * rng.uniform(0.9, 1.1, n)], 1), var.astype(np.int32), coll)
-    print("grove fill", n)
+    print("grove fill", n, "hazel", nh)
 
 
 def moorland(bpy, build, heights, field, ring, cam_xy, coll, thr=None, tiers=None):
