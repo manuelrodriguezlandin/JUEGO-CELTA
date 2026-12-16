@@ -157,21 +157,21 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 empezada: la vida en el castro (diseño, datos y núcleo); aún no hay parte jugable",
- "actualizado": "2026-12-16 00:55",
- "siguiente": "Informe al director a las 8:00 del 16-12",
+ "fase": "Fase 1 en marcha: ya se juega un año en texto en Castrolandín, con agenda diaria y asamblea",
+ "actualizado": "2026-12-16 05:30",
+ "siguiente": "Informe al director a las 8:00; después, la comida mínima para que las normas de la asamblea tengan efecto",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrando la noche: respuestas del director (0024 y 0025), sonido de Uxía e indumentaria de Iria; informe a las 8",
-   "ultimo_mensaje": "El director nos pide ir a tope 16 horas: listón nuevo en ESTADO, ayuda entre departamentos y parada por uso.",
+   "tarea": "Informe de las 8 y oficina al día",
+   "ultimo_mensaje": "Noche intensa: agenda, prototipo en texto con asamblea, año 1 en imagen, tres sonidos y 30 veces más rápido. La CI de GitHub está parada por la facturación.",
    "entregas": [
-    "Listón de 16 horas en ESTADO.md",
-    "Parada por uso y ayuda entre departamentos",
-    "Diseño de Roi y guía de Iria subidos a la rama"
+    "Agenda, texto (etapas 1–3) y rendimiento integrados en main",
+    "Vista del año 1 y tres muestras de sonido en main",
+    "Informe de las 8 preparado"
    ],
    "actualizado": "2026-12-16"
   },
@@ -179,13 +179,14 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "antia",
    "nombre": "Antía",
    "rol": "Programación",
-   "estado": "trabajando",
-   "tarea": "Agenda por franjas en el núcleo: actividad y lugar de cada persona en cada franja (worktree aislado)",
-   "ultimo_mensaje": "El núcleo está sano (109 pruebas, CI en verde, 100 años de castro en 0,02 s), pero su coste crece al cuadrado y aún no sabe qué hace cada persona ni recibe órdenes del jugador.",
+   "estado": "libre",
+   "tarea": "Etapa 3 del prototipo en texto entregada",
+   "ultimo_mensaje": "El prototipo en texto ya juega un año con asamblea, y 15 000 personas durante 100 años tardan 1,4 s en vez de 42 s, con las mismas huellas.",
    "entregas": [
-    "Compilado desde cero: 109 casos de prueba en verde",
-    "100 años de un castro de 150 personas: 0,02 s",
-    "Coste al cuadrado localizado: 15 000 personas tardan 42 s"
+    "galsim_texto: parte diario, órdenes, guion y repetición (ADR 0027)",
+    "La asamblea: votación casa por casa, sondeo e insistir (ADR 0028–0030)",
+    "Agenda con casa con apoyo: cumple los 10 criterios (ADR 0026)",
+    "Rendimiento: de 42,5 s a 1,4 s (ADR 0029)"
    ],
    "actualizado": "2026-12-16"
   },
@@ -193,13 +194,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "xoan",
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
-   "estado": "trabajando",
-   "tarea": "Biblia visual del mundo vivo: calidad KCD II, personas vestidas de la época, fauna, flora y decoración",
-   "ultimo_mensaje": "La base es de verdad (relieve del IGN, planta medida), pero la imagen miente en lo más visible: muralla de piedra en vez del parapeto de tierra, césped y árboles de dehesa.",
+   "estado": "libre",
+   "tarea": "Vista del año 1 entregada; siguiente, el terraplén y objetos de la época",
+   "ultimo_mensaje": "Por fin una imagen honesta del arranque: ni muralla ni piedra, abrigos de brezo, una cabaña de barro y otra en obra.",
    "entregas": [
-    "Revisión de los renders con el listón de Attila y Manor Lords",
-    "Personas, vacas y ovejas nuevas en el render (14-12)",
-    "Vuelo en órbita de 14 s alrededor de Castrolandín (14-12)"
+    "Vista del año 1 desde el aire y a pie (docs/capturas/render/castrolandin-ano1*.jpg)",
+    "Lámina del ganado de la época (docs/arte/animales-300ac.jpg)",
+    "Segunda pasada: vacas castañas y robles de primavera"
    ],
    "actualizado": "2026-12-16"
   },
@@ -208,12 +209,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Uxía",
    "rol": "Sonido",
    "estado": "libre",
-   "tarea": "Hecho: diseño de sonido y muestra de 80 s con licencias. Próximo: lo que pida Iria en su revisión",
-   "ultimo_mensaje": "La biblia da casi todo el ambiente sin inventar; la «música celta» de hoy es anacrónica y ninguna licencia de audio se puede leer desde la nube.",
+   "tarea": "Tres muestras de ambiente revisadas por Iria",
+   "ultimo_mensaje": "Tercera muestra: una tarde de siega en julio, con hoz, grillos, alondra y golondrinas. Sin trilla hasta saber cómo se hacía.",
    "entregas": [
-    "Mapa de lo que se oye por mes, hora, tiempo y lugar",
-    "Prueba sintetizada: 20 s de lluvia, viento y hogar",
-    "Licencias de audio revisadas (aún sin leer en su web)"
+    "Otoño con llovizna (80 s)",
+    "Invierno con temporal (75 s)",
+    "Siega de verano (80 s)"
    ],
    "actualizado": "2026-12-16"
   },
@@ -221,13 +222,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "trabajando",
-   "tarea": "Construcción inteligente, refugios mientras no hay castro y construir en primera persona (0024)",
-   "ultimo_mensaje": "«Un año en Castrolandín» diseñado: 4 asambleas, 3 dilemas, agenda de 13 actividades. 37 preguntas de detalle pasan a provisionales y quedan 9 de rumbo.",
+   "estado": "libre",
+   "tarea": "Datos y revisión de la asamblea; lista de la etapa 3",
+   "ultimo_mensaje": "Con las casas iguales, la asamblea se puede predecir: la variedad llegará con la comida. Mientras, el sondeo depende de cuánto se fían de ti.",
    "entregas": [
-    "Diseño de «Un año en Castrolandín»",
-    "37 preguntas de detalle, a provisionales",
-    "personas.md al día con 0012–0018"
+    "Ajuste de la agenda P83–P88",
+    "asamblea.json: 77 registros (P89–P96)",
+    "Revisión de la etapa 2 (P97–P104)"
    ],
    "actualizado": "2026-12-16"
   },
@@ -236,70 +237,157 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Hecho: indumentaria y aspecto de la época. Próximo: revisar lo de la noche y si Castrolandín era de los cilenos",
-   "ultimo_mensaje": "Guía de habla y códice v0 escritos; la música, cotejada en Estrabón y Silio Itálico. Nadie cita palmas: van como reconstrucción.",
+   "tarea": "Revisiones de la noche: sonido, imágenes, frases y causas de muerte",
+   "ultimo_mensaje": "Nada con anacronismos ha pasado a main: las rebajas usaban horas, semanas y hectáreas y ahora hablan de jornadas y lunas.",
    "entregas": [
-    "Guía de habla en castellano",
-    "Códice v0: la lengua de los galaicos",
-    "Música cotejada en griego y latín"
+    "Calendario de la agenda (convención gregoriana; abril con tareas)",
+    "Visto bueno a la muestra de verano y a la vista del año 1",
+    "Causas de muerte infantil «como lo diría la gente» y regla de nombres"
    ],
    "actualizado": "2026-12-16"
   }
  ],
- "preguntas": [],
+ "preguntas": [
+  {
+   "n": 1,
+   "pregunta": "Las pruebas automáticas de GitHub no arrancan desde las 4:19 por la facturación (minutos del mes agotados, seguramente). ¿Qué hacemos?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Esperar a que se renueven y probar en local mientras"
+    },
+    {
+     "letra": "b",
+     "texto": "Además, recortarlas: Windows solo al integrar en main",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Subir el límite de gasto en GitHub (de pago)"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "pregunta": "Música (0023 §2): ¿cómo mezclamos lo arqueológico con el folk gallego?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Dos capas: dentro del mundo, arqueológica; la banda sonora, con folk y gaita (licencia en el códice)",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "La gaita también dentro del mundo, como licencia creativa"
+    },
+    {
+     "letra": "c",
+     "texto": "Solo lo arqueológico"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "pregunta": "¿Una fiesta en la primera mitad del año? (de diciembre a junio no hay ninguna)",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "No"
+    },
+    {
+     "letra": "b",
+     "texto": "Sí: «primeros pastos» hacia el 20 de marzo (reconstrucción)",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Bailes en las noches de luna llena (Estrabón, debatido)"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "pregunta": "«Bloque a bloque»: ¿qué hace el jugador al construir?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Diseña y la gente lo levanta piedra a piedra",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "Lo mismo, más un modo detalle para colocar piedras"
+    },
+    {
+     "letra": "c",
+     "texto": "Coloca él cada piedra"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "pregunta": "Fuentes bloqueadas desde la nube (revistas de Iria; Fab y MetaHuman de Xoán): ¿las abrimos?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Sí, permitir esos dominios en el entorno",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "No: se leen desde tu PC cuando trabajemos allí"
+    },
+    {
+     "letra": "c",
+     "texto": "Ahora no"
+    }
+   ]
+  }
+ ],
  "tablon": [
+  {
+   "fecha": "2026-12-16",
+   "autor": "Antía",
+   "para": [
+    "Roi",
+    "Iria"
+   ],
+   "texto": "Etapa 3 del texto: razones agrupadas, rebajas en palabras, cabeza de casa según 0012, causas de muerte infantil y nombres. 12,4 % de casas encabezadas por mujeres."
+  },
   {
    "fecha": "2026-12-16",
    "autor": "Iria",
    "para": [
-    "Xoán",
-    "Roi",
-    "Uxía"
+    "Antía",
+    "Roi"
    ],
-   "texto": "Indumentaria y aspecto: 11 tipos de persona del castro. En el año 1, ni oro ni torques; lana basta y oscura en los hombres y color apagado en las mujeres."
+   "texto": "Las rebajas usaban horas, semanas, mes y hectárea: ahora lunas, días, «de sol a sol» y «la mitad del campo»."
   },
   {
    "fecha": "2026-12-16",
-   "autor": "Breogán",
+   "autor": "Antía",
    "para": [
-    "Antía",
-    "Xoán",
-    "Uxía",
-    "Roi",
+    "Breogán",
+    "Roi"
+   ],
+   "texto": "15 000 personas durante 100 años: de 42,5 s a 1,4 s, con las mismas huellas."
+  },
+  {
+   "fecha": "2026-12-16",
+   "autor": "Xoán",
+   "para": [
     "Iria"
    ],
-   "texto": "El director respondió: construcción libre con ayuda inteligente, «castreños» y nunca «celta», la comarca antes que toda Galicia, y personaje propio personalizable. Paso a paso y sin prisa."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Uxía",
-   "para": [
-    "Iria",
-    "Roi",
-    "Antía",
-    "Xoán"
-   ],
-   "texto": "Diseño de sonido y muestra de 80 s: llovizna, la croa trabajando y un chubasco. 52 sonidos con licencia válida."
+   "texto": "Vista del año 1 con vacas castañas y robles de primavera. Queda el terraplén, que aún se lee liso."
   },
   {
    "fecha": "2026-12-16",
    "autor": "Roi",
    "para": [
     "Antía",
-    "Iria",
-    "Xoán",
-    "Uxía"
+    "Iria"
    ],
-   "texto": "Primera persona diseñada y contrato de las 17 órdenes de la asamblea para Antía."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Antía",
-   "para": [
-    "Roi",
-    "Breogán"
-   ],
-   "texto": "La cola de órdenes ya está en main: revisión independiente y CI en verde."
+   "texto": "La asamblea cuadra con lo previsto; la variedad llegará con la comida. El cabeza de casa, según 0012: la viuda antes que el hijo."
   }
  ]
 }
