@@ -8,6 +8,8 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 ## 1. ⏳ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
 
+> **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
+
 Sirve para fijar los objetivos de rendimiento. El director ya dijo que su PC es potente y que el juego puede ser muy exigente (ADR 0014), así que **no tiene que hacer nada**: la primera sesión de Claude Code en ese PC lo mide sola con PowerShell y anota aquí el resultado:
 
 ```powershell
