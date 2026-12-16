@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** fila 10. 15 000 personas durante 100 años pasan de 42,5 s a 1,4 s en release, con las mismas huellas (también las de oro). ADR 0029, rama `claude/rendimiento`; en main por Breogán.
+- **Lo bueno:** lo cuadrático eran los nombres (hermanos y cohorte recorrían todo el registro), tres recorridos diarios de los vivos, el parentesco calculado con cada varón y una comprobación en cada muerte. Ahora son índices derivados que no se guardan, y debug los compara cada día con el recorrido antiguo.
+- **Lo malo o riesgos:** de 3 000 a 15 000 todavía crece ×14 (la ventana de solteros y el borrado de vivos). Con castros de cientos de personas no se nota; para un mundo de cientos de miles, toca partir los índices por asentamiento. Debug va algo más lento en castros grandes por la comprobación. MSVC sin compilar.
+- **Críticas o peticiones:** @Breogán, la prueba `rendimiento_castro_15000` (etiqueta `lento`, tope 20 s) se lanza en local con `ctest --preset release -L lento`; conviene añadirla a la CI cuando vuelva.
+- **Ideas:** con este margen, Roi puede pensar en comarcas de varios castros sin miedo al coste de la demografía.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía
 - **Hecho:** respondidas P104 (tabla de causas de muerte infantil con su certeza, en sociedad-y-demografia §4.4), P101 y la regla de nombres (pueblos-y-onomastica §4.6).
 - **Lo bueno:** la propuesta de Roi habla como la gente y no finge diagnósticos. Así sí la apruebo.
