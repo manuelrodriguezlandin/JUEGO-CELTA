@@ -247,22 +247,29 @@ Desde 0032 §2, la gaita y los instrumentos gallegos suenan en el juego como **l
 - **Zanfona.** El *organistrum* se describe en un tratado del s. X atribuido a Odón de Cluny; su primera representación datada en España es «probablemente» la del Pórtico da Gloria (1188); la de San Juan de Portomarín es «quizá anterior», de fecha desconocida (Le Barbier Ramos 2006, *Liño* 12: 142–143, Dialnet 2106678; leído). [CONSENSO] para el Pórtico; Portomarín, [DEBATIDO] (la fecha temprana es de López Calo 1982, citado por Le Barbier).
 - **Pórtico da Gloria y gaita:** las fuentes que he visto citan allí el *organistrum* y las fídulas, no una gaita. No usarlo como prueba de una gaita.
 
-**Pistas [SIN VERIFICAR]** (resúmenes del buscador de P. Carpintero Arias, *Os instrumentos musicais na tradición galega*, Consello da Cultura Galega, en `consellodacultura.gal`, bloqueado en la nube):
+**Cotejado en Carpintero Arias** (P. Carpintero Arias, *Os instrumentos musicais na tradición galega*, Consello da Cultura Galega, edición en línea, `consellodacultura.gal/asg/instrumentos/`; páginas de cada instrumento leídas el 16-12-2026). Es una obra de referencia de organología, no de arqueología: lo que dice de épocas antiguas lo da él mismo como hipótesis.
 
-| Instrumento | Primera noticia en Galicia (según la pista) | Nota |
-|---|---|---|
-| Gaita de fol | Posible gaiteiro en un canecillo de San Miguel de Eiré (Pantón, Lugo), segunda mitad del s. XII | El tipo de un punteiro y un ronco sería el más antiguo documentado en Galicia. En las *Cantigas* (s. XIII, scriptorium de Alfonso X, no Galicia) hay varios tipos, **alguno con muchos bordones**: «sin bordones» no vale como generalización |
-| Gaita de Xan de Campañó | Madera del punteiro datada por carbono 14: 1420–1450 (Wikipedia en español, citando Culturagalega.org, 21-4-2022); «530 años» (Diario de Pontevedra, 23-4-2022) | Es la **madera**: la gaita la habría hecho Manuel Villanueva (Poio) a finales del s. XIX, según otra pista. No es «una gaita del s. XV» |
-| Pandeiro cuadrado (adufe) | Tímpano de San Miguel do Monte (Chantada), s. XII; cantiga de amigo de Martín de Ginzo, s. XIII | — |
-| Pandeiro redondo con sonajas | *Cancioneiro da Ajuda*, finales del s. XIII | — |
-| Pandeireta | Texto: 1826 (villancicos de Castro y Neira, Mondoñedo); imágenes gallegas, no antes de finales del s. XIX (en Castilla, desde el s. XV) | Las sonajas son de metal |
-| Tarrañolas | *Cantigas*, s. XIII | Hoy, sobre todo de niños |
-| Ferreñas | Coro de la catedral de Lugo (1624); cofradías, s. XVII; Sarmiento (1745–1770) | — |
-| Requinta | Palabra en Valladares (1884) | Flauta travesera de modelo francés con una llave |
-| Tamboril / caixa / bombo | Sin fecha en la pista; el bombo lo traen las bandas populares | — |
-| Charrasco | Sin fecha antigua; el alambre, después de la Guerra Civil; en grupos de gaitas desde los años setenta | Objeto ritual de la Ulla |
-| Trompa o birimbao | «No hay datos» del comienzo; primera descripción, Pintos (1865) | De metal forjado |
-| Cunchas | Sin fecha; usadas también lejos de la costa | — |
+| Instrumento | Primera noticia en Galicia (según Carpintero) | Nota | Certeza |
+|---|---|---|---|
+| Gaita de fol | Posible gaiteiro en un canecillo de San Miguel de Eiré (Pantón, Lugo), 2.ª mitad del s. XII; dos gaitas de un solo bordón en Santa Mariña de Esposende (Ribadavia), ss. XII–XIII | El tipo de punteiro y ronco «semella a máis antiga das que se documentan en Galicia». En las *Cantigas* (s. XIII, taller de Alfonso X, no Galicia), la única gaita de punteiro cónico tiene «multitude de bordóns» (quizá imaginación del miniaturista). Hasta pasado el Renacimiento la gaita sale **sin tambor**; la pareja gaita y tambor, probablemente del s. XVIII. Sobre su origen: «Nada podemos afirmar con seguridade» (antes de Roma, con Roma o con los germanos) | [CONSENSO] lo datado; el origen, abierto |
+| Gaita de Xan de Campañó | No sale en Carpintero (su obra es anterior a la datación de 2022) | Lo datado por carbono 14 es la madera del punteiro (1420–1450 según Wikipedia en español, citando Culturagalega.org, 2022), no la gaita | [SIN VERIFICAR] |
+| Pandeiro cuadrado (adufe) | Tímpano de San Miguel do Monte (Chantada, Lugo), **s. XIII** (no XII); cantiga de amigo de Martín de Ginzo, s. XIII, que lo llama *adufe* | Según «a maior parte dos autores», llega a la península con los árabes, después del s. VIII; *adufe* suena a al-Ándalus (§3.2): en el juego, «pandero» | [CONSENSO] lo datado; el origen árabe, [DEBATIDO] |
+| Pandeiro redondo | Primera imagen en el noroeste: San Xuan de Amandi (Villaviciosa, Asturias), ss. XII–XIII; *tímpanos* en la *Historia Compostelana* y el *Códice Calixtino* (s. XII); en la Antigüedad, el *tympanum* grecorromano | Carpintero propone, como hipótesis, que las danzas de Estrabón III 4, 16 se acompañasen de algún pandero, pero reconoce que Estrabón no lo dice | Lo datado, [CONSENSO]; lo antiguo en Galicia, sin base |
+| Pandeiro con sonajas | *Cancioneiro da Ajuda* (finales del s. XIII), soldadeiras con pandeiras | — | [CONSENSO] |
+| Pandeireta | En los diccionarios gallegos, desde Valladares (1884); primer texto en gallego, 1826 (Castro y Neira, catedral de Mondoñedo); para Carpintero, «considerablemente máis moderno» que pandeiras y pandeiros | Las sonajas (*ferreñas*) son discos de metal | [CONSENSO] |
+| Tamboril, tambor y caixa | Tambor con flauta: retablo de Meiraos (Courel), 1614; gaita con tambor: pinturas de Rosende (Sober), 1816. *Tamboril* sería el tambor pequeño colgado; la *caixa* de metal y tornillos entra desde mediados del s. XIX con las bandas de música | El tambor tradicional es de madera, pieles y cuerdas | [CONSENSO] |
+| Bombo | Una de las primeras imágenes con la gaita: grabado de 1883 (*La Ilustración Española y Americana*); en diccionarios gallegos, solo desde el de la Academia (1913–1928). Incorporación «recente» | En Europa, primeras referencias seguras en la Edad Moderna | [CONSENSO] |
+| Tarrañolas | *Cantigas de Santa María* (s. XIII), una juglaresa con tarrañolas | Carpintero las cree mucho más antiguas (objetos de piedra parecidos en el Neolítico portugués, según Leite de Vasconcellos 1913): es hipótesis suya. Hoy, sobre todo de niños | Lo datado, [CONSENSO]; lo antiguo, [DEBATIDO] |
+| Ferreñas | **No son un hierro golpeado ni un triángulo** (ese es el *ferriño*): son un aro de madera con discos de metal, «unha pandeireta sen pel» (las *sonajas* castellanas). Instrumento ritual de hombres en los ss. XVI–XVII; sillería del coro de la catedral de Lugo (Francisco de Moure, 1624), San Martiño Pinario (1647) y Tui | — | [CONSENSO] |
+| Requinta | Palabra en Valladares (1884); probablemente un desarrollo propio del valle del Ulla, en el taller de García de Riobó (A Estrada), hacia mediados del s. XIX | Flauta travesera de modelo francés, cinco piezas y una llave, de boj | [CONSENSO] lo datado; el origen, hipótesis del autor |
+| Charrasco | Sin fecha antigua; objeto de valor ritual del Ulla (fotografía de Boqueixón, c. 1960); fuera del Ulla, en bandas de gaitas desde los años 1970 | Lleva ferreñas de lata o de cinc | [CONSENSO] |
+| Trompa o birimbao | Primera descripción, Pintos (1865): «instrumento de hierro con una lengüeta de acero». «Carecemos de datos literarios, iconográficos ou arqueolóxicos» de cuándo empieza en Galicia, y el autor no la supone castreña | En Europa, trompas de bronce galorromanas (ss. V–VI) | [CONSENSO] |
+| Cunchas | No cotejado | — | [SIN VERIFICAR] |
+
+**Consecuencias para el juego:**
+- Dentro del mundo, el **pandero redondo sin sonajas** es menos anacrónico que el cuadrado: hay tambores de marco redondos en el mundo antiguo, y el cuadrado se tiene por introducido con los árabes. Ninguno está documentado en el Noroeste prerromano.
+- El **tamboril con la gaita** es costumbre del s. XVIII en adelante; tocados juntos dentro del mundo forman parte de la licencia.
+- Las **ferreñas** llevan metal en discos: se quedan en la banda sonora (como la pandeireta).
 
 ## 9. Lagunas
 
