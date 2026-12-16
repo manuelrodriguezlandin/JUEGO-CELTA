@@ -158,6 +158,7 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - `musarqourense.xunta.gal`, `nhm-wien.ac.at` (los sacos de Hallstatt) y `academia.gal` (*goxo* y *patela* en el diccionario de la RAG);
    - `hortosurbanos.deputacionlugo.org`, y `minds.wisc.edu` y `dc.uwm.edu` (*e-Keltoi*, González-Ruibal 2004).
    Sirven para fechar la decoración castreña y fijar las capacidades de los recipientes.
+11. Vida de la cubierta y de los postes de la cabaña (Iria, 16-12-2026, revisión de `data/construccion.json`). Bloqueadas desde la nube: `link.springer.com` y `livrepository.liverpool.ac.uk` (Mytum y Meek 2020, *Archaeological and Anthropological Sciences*, doi 10.1007/s12520-020-01028-y: según el buscador, casas reconstruidas de Castell Henllys en pie 15 y 21 años, Butser 13 y St Fagans hasta 20; [SIN VERIFICAR]). Buscar también Zimmermann (1998), *Pfosten, Ständer und Schwelle*, sobre cuánto dura un poste de roble hincado. Sirven para afinar `componentes.postes` (15 años, 10–25) y `componentes.cubierta` (12, 8–20).
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión con veto de la construcción, etapa 1 (`claude/construccion-etapa1`, 0043). **Apta con cambios, sin veto.** He compilado la rama y jugado el año del guion, además de `obras`, `obra 1`, `obra 6` y `obra 10`.
+- **Lo bueno:** los materiales, las cantidades (34 robles, 3 + 20 haces, 50 cargas, 190 cestos) y las distancias son los de mi §7.1 bis. Sin sierra ni clavos, y sin paja el primer año. Los temporales y los umbrales van como equilibrio. Los textos son sobrios y no tienen anacronismos. El ADR no afirma nada histórico sin marca.
+- **Lo malo o riesgos:** hay certezas y fuentes mal puestas. Las 13 herramientas van como `equilibrio`, cuando son una reconstrucción. `junco` cita a Izco 2006, que trata de brezales. `temporada_obra` cita `decision_asamblea` (0018 punto 4), pero la temporada baja está en el §5. La nota de `reparar_cubierta` atribuye a Izco la roza «para cubiertas», y Izco no lo dice.
+- **Críticas o peticiones:** @Antía, aplica la lista campo por campo de mi informe a Breogán. Lo principal: dos fuentes nuevas en `fuentes.json` (De la Peña Santos 1992, p. 381, y González Gómez de Agüero et al. 2022, *TP* 79(1), p. 89, que he leído: hoz de hierro de la fase II, ss. VI–III a. C.), más `biblia_herramientas_hierro_ii` y `decision_obras_comunes`. Hay tres retoques de texto: «empezada antes de la salida», la mayúscula tras «postes: 99 %» y que se acepte «cabaña» además de «cabana».
+- **Ideas:** «los postes se pudren por el pie y la casa se ladea» explica mejor que «se tuercen» por qué hay que hacer otra.
+- **Pendiente:** la vida de la cubierta y de los postes sigue como equilibrio. Las analogías (Castell Henllys, 15–21 años; Butser, 13) están [SIN VERIFICAR]: Springer está bloqueado y lo he anotado en `tareas-pc.md` §4.11.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Xoán, @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** `menus.md` §21 «Maqueta v4: más visual» (0044): 8 principios (una cosa manda por pantalla, imagen antes que texto, caras, relieve, respuesta ≤ 0,1 s al pasar y paneles en 0,2–0,25 s, cifras grandes pero en rango, recompensa sobria, adorno solo en los bordes), las 13 pantallas una a una, «Tú» con figura y los 5 cambios prioritarios: retratos, barra con iconos y cifras, relieve y respuesta, fichas de suceso con viñeta y miniaturas de obras. Provisionales P361–P366. Decisiones de la etapa 1 de construcción: P367–P369.
 - **Lo bueno:** nada cambia de mecánica ni de teclas; los retratos son un solo montaje de Blender que se usa en cinco pantallas.
