@@ -189,7 +189,7 @@ public:
 private:
     // The start-of-day summary for tomorrow (taken at the end of every day,
     // and when the led person changes).
-    void take_outlook(const World& world);
+    void take_outlook(const World& world, std::int64_t for_day);
     void draw_approaches(World& world);
 
     LifeData data_;

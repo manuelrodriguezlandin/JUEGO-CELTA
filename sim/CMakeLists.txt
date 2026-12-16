@@ -106,6 +106,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_build_criteria apps/build_criteria/main.cpp)
   target_link_libraries(galsim_build_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_build_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the two ways of playing (ADR 0053): galsim_life_criteria --comprobar.
+  add_executable(galsim_life_criteria apps/life_criteria/main.cpp)
+  target_link_libraries(galsim_life_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_life_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the needs (ADR 0047): galsim_needs_criteria --comprobar.
   add_executable(galsim_needs_criteria apps/needs_criteria/main.cpp)
   target_link_libraries(galsim_needs_criteria PRIVATE galsim::core galsim_build_flags)
@@ -130,6 +134,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_skills.cpp
     tests/test_construction.cpp
     tests/test_needs.cpp
+    tests/test_life.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

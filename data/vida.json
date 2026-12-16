@@ -13,7 +13,7 @@
     {"id": "p_asamblea", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.9, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "La víspera de la asamblea, alguien de su casa se lo recuerda por la noche. P461."},
     {"id": "p_como_esta", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.6, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Al día, si está enferma, lo estuvo hace poco o está muy cansada: alguien de su casa le pregunta cómo está. P461."},
     {"id": "p_comida", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.25, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Al día, si una casa anda escasa y la suya tiene de sobra: su cabeza viene a pedir. P461."},
-    {"id": "p_ayuda", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.45, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Al día: alguien de su casa con otra tarea que ella también puede hacer le pide una mano (tema «ayuda»). P461."},
-    {"id": "p_charla", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.45, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Por franja libre: alguien que está en el mismo sitio se acerca a charlar (en casa, solo los de su casa). P461."}
+    {"id": "p_ayuda", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.55, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Al día: alguien de su casa con otra tarea que ella también puede hacer le pide una mano (tema «ayuda»). P461."},
+    {"id": "p_charla", "tipo": "parametro", "unidad": "probabilidad", "valor": 0.6, "certeza": "equilibrio", "documento": "docs/diseno/modos-de-juego.md", "nota": "Por franja libre: alguien que está en el mismo sitio se acerca a charlar (en casa, solo los de su casa). P461."}
   ]
 }

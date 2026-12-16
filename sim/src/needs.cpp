@@ -1300,6 +1300,9 @@ bool NeedsSystem::load(Reader& in) {
     // The orders of a led person belong to one day of this world (602, 604).
     day_orders_.clear();
     orders_day_ = -1;
+    // The weather cache is keyed by the year, not by the seed: a world loaded
+    // over one of another seed would keep the old weather (ADR 0053).
+    weather_ = DailyWeather{};
     const std::uint8_t on = in.u8();
     if (!in.ok() || on > 1) return false;
     if (on == 0) {

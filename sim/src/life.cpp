@@ -159,7 +159,7 @@ bool LifeSystem::start(World& world, std::uint8_t mode, SettlementId castro) {
     if (mode == play_mode::kCommon) return true;
     mode_ = mode;
     castro_ = castro;
-    take_outlook(world);
+    take_outlook(world, world.days_elapsed() + 1);
     return true;
 }
 
@@ -190,7 +190,7 @@ OrderResult LifeSystem::on_order(World& world, const Order& order) {
         if (q[0] != 0 || q[1] != 0 || q[2] != 0 || q[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
         if (order.target != led_) routines_ = {};
         led_ = order.target;
-        take_outlook(world);
+        take_outlook(world, world.days_elapsed());
         return OrderResult::applied();
     }
     // 605: p0 slot, p1 activity, p2 place, p3 0 set / 1 remove.
@@ -217,7 +217,7 @@ OrderResult LifeSystem::on_order(World& world, const Order& order) {
     return OrderResult::applied();
 }
 
-void LifeSystem::take_outlook(const World& world) {
+void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
     outlook_ = Outlook{};
     if (led_ == kNobody || agenda_ == nullptr) return;
     const std::int64_t today = world.days_elapsed();
@@ -240,8 +240,12 @@ void LifeSystem::take_outlook(const World& world) {
             }
         }
     }
-    // The house shortest of food asks hers, if hers has to spare (P461).
-    if (food_ != nullptr && food_->enabled_for(castro_) && assembly_ != nullptr) {
+    // The house shortest of food asks hers, if hers has to spare (P461). The
+    // houses are only worked out on the days the motive's draw comes up (the
+    // same stream draw_approaches will use), so it costs a quarter.
+    Rng draw = world.stream(stream_key(approach_code::kFood, led_, for_day));
+    if (food_ != nullptr && food_->enabled_for(castro_) && assembly_ != nullptr &&
+        draw.chance(data_.params.chance[approach_code::kFood])) {
         const std::int64_t short_x10 = (data_.params.short_weeks * Fixed::from_int(10)).floor_int();
         const std::int64_t spare_x10 = (data_.params.spare_weeks * Fixed::from_int(10)).floor_int();
         const std::vector<HouseFood> houses = food_->houses(world, castro_);
@@ -370,15 +374,20 @@ void LifeSystem::on_day(World& world) {
         routines_ = {};
     }
     draw_approaches(world);
-    take_outlook(world);
+    take_outlook(world, world.days_elapsed() + 1);
 }
 
 std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& start) const {
     std::vector<TimeCut> cuts;
     if (mode_ != play_mode::kLife || led_ == kNobody || agenda_ == nullptr) return cuts;
+    cuts.reserve(16);  // also keeps GCC 13 -O3 from a false -Wstringop-overflow
     const std::int64_t today = world.days_elapsed();
     const auto cut = [&](std::size_t slot, std::uint8_t kind, std::uint8_t detail, std::uint64_t who) {
-        cuts.push_back(TimeCut{static_cast<std::uint8_t>(slot), kind, detail, who});
+        TimeCut& t = cuts.emplace_back();
+        t.slot = static_cast<std::uint8_t>(slot);
+        t.kind = kind;
+        t.detail = detail;
+        t.who = who;
     };
     // The morning: her body at dawn, the house, the assembly.
     if (start.health == needs_code::kFever || start.health == needs_code::kChest) cut(0, cut_code::kBody, cut_body::kIll, led_);
