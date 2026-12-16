@@ -1146,7 +1146,9 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             sow(kFoxtail, ha * (Fixed::one() - p.millet_share));
         }
         if (doy == p.day_sow_winter) {
-            const Fixed ha = persons * p.winter_area_per_person * pct(n107, 0, 100);
+            // The seed kept to widen the fields (proposal 106, p1) is sown on top
+            // of the area of proposal 107 (P119).
+            const Fixed ha = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
             const Fixed emmer = pct(n107, 1, 60);
             sow(kEmmer, ha * emmer);
             sow(kBarley, ha * (Fixed::one() - emmer));

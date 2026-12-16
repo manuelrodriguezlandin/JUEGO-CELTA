@@ -459,7 +459,9 @@ int main(int argc, char** argv) {
         const std::vector<OptionCase> cases = {
             {"ración prudente (90 %)", {order_kind::kRationing, {90, 0, 0}}, +1},
             {"ración corta (80 %) y más bellota", {order_kind::kRationing, {80, 1, 0}}, +1},
-            {"guardar: todo el año y simiente para ampliar", {order_kind::kHarvestStore, {0, 40, 0}}, -1},
+            {"guardar: todo el año y simiente para ampliar (opción a entera)", {order_kind::kHarvestStore, {0, 40, 0}}, 0},
+            {"guardar: simiente para ampliar (con banquete)", {order_kind::kHarvestStore, {0, 40, 1}}, -1},
+            {"guardar: lo justo sin banquete de fin de siega", {order_kind::kHarvestStore, {0, 0, 0}}, +1},
             {"guardar: reserva para un año malo", {order_kind::kHarvestStore, {8, 0, 1}}, +1},
             {"siembra de invierno: mantener", {order_kind::kWinterSowing, {70, 60, 0}}, +1},
             {"siembra de invierno: más escanda", {order_kind::kWinterSowing, {100, 80, 0}}, 0},
