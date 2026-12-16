@@ -272,3 +272,12 @@ Salen de `pendientes.md` («Para rondas siguientes») y de las «Preguntas para 
 | P161 | 2026-12-16 | `guardar` sobrescribe sin preguntar una partida con el mismo nombre | Preguntar antes (rompe los guiones) | Guardar | Código · @Antía | ADR 0033 |
 | P162 | 2026-12-16 | `cargar` dentro del juego cambia de partida sin preguntar (lo no guardado se pierde) y reescribe el archivo de órdenes con las de la partida cargada | Preguntar si hay cambios sin guardar | Cargar | Código · @Antía | ADR 0033 |
 | P163 | 2026-12-16 | Tras cargar, el parte sigue desde el día guardado (no repite los sucesos ya contados) con la tabla de lo que se hace hoy entera | Repetir el último parte tal cual | Cargar | Código · @Antía | ADR 0033 |
+
+**Cierre de la comida: huecos de detalle** (Antía, 16-12, ADR 0035; P164–P167):
+
+| N.º | Fecha | Decisión provisional (★) | Otras opciones | Dónde se nota | Cómo se cambia | Origen |
+|---|---|---|---|---|---|---|
+| P164 | 2026-12-16 | La matanza, en una sola fecha: el 20-11 (agenda y comida) | El 11-11 (San Martín, que la nota de la fiesta pide no evocar; habría que volver a medir la comida) | Agenda y parte de noviembre | Datos (`actividades.json`, `comida.json`) · @Antía | Iria: coherencia de datos, no dato histórico |
+| P165 | 2026-12-16 | Fiesta de los primeros pastos: por la mañana pastorean todos los que trabajan, en los dos castros; sin turno de pastoreo ese día | Solo en Castrolandín; mantener el turno | Agenda del 20-3 | Datos (`franjas`, `mantiene`) · @Antía, @Roi | §3.6 bis |
+| P166 | 2026-12-16 | El medio día de comida de la fiesta no se gasta si la casa come por debajo de la ración plena ese día, también por una norma de ración de la asamblea | Solo con la ración que la casa se pone sola (P115) | Fiesta de los primeros pastos con norma de ración | Código · @Antía | §3.6 bis («solo si la casa no se raciona sola ni está en el dilema 1») |
+| P167 | 2026-12-16 | `calendario.json` sigue por meses: `pastos_bajos` empieza en marzo y la salida del ganado la marca la fiesta del 20-3 | Fechas por día en el calendario (cambio de esquema) | Ninguno en el juego de hoy | Código y datos · @Antía, @Iria | §3.6 bis; visto bueno de Iria al 20-3 |

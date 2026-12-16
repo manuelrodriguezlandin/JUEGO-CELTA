@@ -100,6 +100,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     dslot<FP>("fecha_bellota", &FP::day_acorns),
     dslot<FP>("fecha_matanza", &FP::day_pig_slaughter),
     dslot<FP>("fecha_banquete_solsticio", &FP::day_solstice_feast),
+    dslot<FP>("fecha_primeros_pastos", &FP::day_first_pastures),
     dslot<FP>("fecha_leche_desde", &FP::day_milk_from),
     dslot<FP>("fecha_leche_hasta", &FP::day_milk_to),
     dslot<FP>("fecha_escasez_desde", &FP::day_shortage_from),
@@ -122,6 +123,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("simiente_comestible", "proporcion", &FP::edible_seed_share, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("bellota_parte_racion", "proporcion", &FP::acorn_ration_share, Fixed::lit(0), Fixed::lit(1)),
     islot<FP>("banquete_fin_siega_dias", "dias", &FP::harvest_feast_days, 0, 10),
+    fslot<FP>("comida_primeros_pastos_dias", "dias", &FP::first_pastures_days, Fixed::lit(0), Fixed::lit(5)),
     islot<FP>("semanas_recien_llegado", "semanas", &FP::newcomer_weeks, 0, 52),
     islot<FP>("ayuda_dias", "dias", &FP::help_days, 0, 60),
     islot<FP>("ayuda_semanas_minimas", "semanas", &FP::help_min_weeks, 0, 52),
@@ -1057,6 +1059,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     const Fixed spelt_default = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
     const Fixed millets_default = default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
     const Fixed beans_default = default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
+    // The feast of the first pastures (§3.6 bis). The first day with food is
+    // the arrival: the old castro sees the group off and the new houses spend
+    // nothing (P149).
+    const bool first_pastures = doy == p.day_first_pastures && ledger.person_days > 0;
 
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -1219,6 +1225,9 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             harvest(kSpelt, ha * spelt_default);
             harvest(kBarley, ha * (Fixed::one() - spelt_default));
             // A reserve for a bad year (proposal 106, p0 weeks), topped up from the food.
+            // What is not set aside (106 b, "lo justo") stays in the house's food,
+            // with its storage losses, and is eaten in its turn (P152); a reserve
+            // already set aside is not undone.
             const std::int64_t target = need * 7 * (n106.found ? n106.params[0] : 0);
             if (t.reserve < target) {
                 const std::int64_t moved = std::min(target - t.reserve, t.food);
@@ -1252,19 +1261,23 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         std::int32_t max_hunger = 0;
         for (const PersonId id : members) max_hunger = std::max(max_hunger, share(id).hunger);
         const std::int64_t stock = t.food + t.acorns + t.reserve;
+        // The reserve for a bad year does not count when the house decides to
+        // ration itself or declares a shortage (P151): who sets one aside
+        // tightens the belt earlier. It is still eaten, last.
+        const std::int64_t free_stock = t.food + t.acorns;
         const Fixed planned = ration_norm ? ration : Fixed::one();
         const std::int64_t horizon = to_harvest + static_cast<std::int64_t>(p.shortage_margin_weeks) * 7;
         // The house counts on the milk still to come before the harvest.
         const std::int64_t milk_from = std::max<std::int64_t>(doy + 1, p.day_milk_from);
         const std::int64_t milk_to = std::min<std::int64_t>(doy + horizon, p.day_milk_to);
         const std::int64_t milk_ahead = milk_to >= milk_from ? milk_day * (milk_to - milk_from + 1) : 0;
-        const bool short_stock = stock + milk_ahead < mul(need, planned) * horizon;
+        const bool short_stock = free_stock + milk_ahead < mul(need, planned) * horizon;
         Fixed r = planned;
         bool acorns_first = more_acorns;
         if (!ration_norm && short_stock && shortage_window) {
             // What the houses do on their own (dilemma 1, default): racion_propia,
             // or racion_propia_minima if even that will not last to the harvest.
-            r = stock + milk_ahead < mul(need, p.own_ration) * horizon ? p.own_ration_min : p.own_ration;
+            r = free_stock + milk_ahead < mul(need, p.own_ration) * horizon ? p.own_ration_min : p.own_ration;
             acorns_first = true;
         }
         if (shortage_window && (short_stock || max_hunger >= p.hunger_low_days) &&
@@ -1272,6 +1285,14 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             last_shortage = today;
             const std::int64_t weeks_x10 = need > 0 ? stock * 10 / (need * 7) : 0;
             world.record_event(event_kind::kFoodShortage, house, sid, weeks_x10);
+        }
+        if (first_pastures) {
+            // Half a day of house food, only if the house is not rationing on
+            // its own nor in the dilemma 1; otherwise "with what there is every day".
+            const bool can = r >= Fixed::one() && today - last_shortage >= p.days_between_shortages;
+            const std::int64_t eaten = can ? from_food(mul(need, p.first_pastures_days)) : 0;
+            ledger.feasts += eaten;
+            world.record_event(event_kind::kFeast, house, kFirstPasturesFeast, eaten);
         }
         const std::int64_t target = mul(need, r);
         const Fixed acorn_share = acorns_first ? p.acorn_ration_share : data_.economy.acorn_energy_share.value;

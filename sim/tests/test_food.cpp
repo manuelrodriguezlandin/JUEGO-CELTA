@@ -220,3 +220,49 @@ TEST_CASE("Loading into a world that already ran continues identically (naming i
     CHECK(c.naming->state_hash() == a.naming->state_hash());
     CHECK(c.world->state_hash() == a.world->state_hash());
 }
+
+TEST_CASE("The feast of the first pastures: nothing on the arrival, half a day of food the next spring (§3.6 bis)") {
+    FoundingSetup setup = founding(17, food_code::kNormalYear);
+    World& world = *setup.world;
+    const auto first_pastures = [&](bool spent) {
+        std::int64_t n = 0;
+        for (const Event& e : world.events().between(0, world.days_elapsed())) {
+            n += e.kind == event_kind::kFeast && e.object == food_code::kFirstPasturesFeast && (!spent || e.value > 0);
+        }
+        return n;
+    };
+    CHECK(first_pastures(false) == 0);  // the arrival is the feast of year 1 (P149)
+    const AgendaData& agenda = setup.agenda->data();
+    const Activity* herd = agenda.find_activity("pastorear");
+    REQUIRE(herd != nullptr);
+    const auto herding = static_cast<std::uint8_t>(herd - agenda.activities.data());
+    const Activity* gather = agenda.find_activity("reunirse");
+    REQUIRE(gather != nullptr);
+    const auto gathering = static_cast<std::uint8_t>(gather - agenda.activities.data());
+    bool checked_agenda = false;
+    for (int d = 0; d < 400 && first_pastures(false) == 0; ++d) {
+        world.step_days(1);
+        const Date date = world.date();
+        if (date.day_of_year == setup.food->data().params.day_first_pastures &&
+            setup.agenda->planned_day() == world.days_elapsed()) {
+            // Whoever may go takes the cattle out in the morning; the rest
+            // (young children, nursing mothers) gather near home.
+            std::size_t herders = 0;
+            for (const PersonId id : world.people().living()) {
+                const SlotPlan* morning = setup.agenda->plan(id, agenda_code::kMorning);
+                if (morning == nullptr || morning->activity == agenda_code::kRest) continue;
+                herders += morning->activity == herding;
+                CHECK((morning->activity == herding || morning->activity == gathering));
+            }
+            checked_agenda = herders > 0;
+        }
+    }
+    const std::int64_t feasts = first_pastures(false);
+    CHECK(feasts > 0);
+    CHECK(feasts <= static_cast<std::int64_t>(setup.food->houses(world, setup.founded).size()) + 2);
+    CHECK(first_pastures(true) > 0);  // a normal year: most houses can spend
+    CHECK(checked_agenda);
+    const FoodLedger* ledger = setup.food->ledger(setup.founded);
+    REQUIRE(ledger != nullptr);
+    CHECK(ledger->stores() == stores_of(setup.food->houses(world, setup.founded)));
+}

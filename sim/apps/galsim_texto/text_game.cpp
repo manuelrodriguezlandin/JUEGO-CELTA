@@ -689,6 +689,16 @@ void TextGame::report(std::ostream& out) {
                                 plain_name(e.object) + ", que se había quedado sin nada.");
                 break;
             case event_kind::kFeast: {
+                if (e.object == food_code::kFirstPasturesFeast) {
+                    const std::string line =
+                        when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en la croa.";
+                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                    if (e.value == 0) {
+                        lines.push_back(when + "la casa de " + plain_name(e.subject) +
+                                        " la celebra con lo de cada día: no está para gastar.");
+                    }
+                    break;
+                }
                 const std::string line = when + (e.object == food_code::kHarvestFeast ? "banquete de fin de siega"
                                                                                         : "banquete del solsticio") +
                                          ": cada casa pone su parte.";
@@ -891,6 +901,13 @@ void TextGame::show_food(std::ostream& out) const {
         last = band;
     }
     out << ".\n";
+    // The reserve for a bad year is food, but it is told apart (P151).
+    std::string kept;
+    for (const HouseFood* h : order) {
+        if (h->reserve <= 0 || h->need_day <= 0) continue;
+        kept += (kept.empty() ? "" : ", ") + house_label(*h) + " (" + weeks_band(h->reserve * 10 / (h->need_day * 7)) + ")";
+    }
+    if (!kept.empty()) out << "De eso, apartado para un año malo: " << kept << ".\n";
     std::vector<std::string> hungry;
     std::vector<std::string> rationing;
     for (const HouseFood* h : order) {

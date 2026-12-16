@@ -84,8 +84,8 @@
       ],
       "opciones": [
         {"id": "a", "texto": "Las cabañas primero, hasta tenerlas", "parametros": [100, 0], "por_defecto": true},
-        {"id": "b", "texto": "A medias: la mitad de los brazos a las cabañas", "parametros": [50, 0], "rebaja": [75, 0], "texto_rebaja": "tres de cada cuatro brazos a las cabañas", "esfuerzo": 0, "riesgo": -0.2, "reparto": 0, "necesidad": {"sin_techo": -0.4, "ninos": -0.3}},
-        {"id": "c", "texto": "El campo primero; las cabañas, tras sembrar el mijo", "parametros": [0, 0], "rebaja": [50, 0], "texto_rebaja": "la mitad de los brazos a las cabañas y la otra mitad al campo", "esfuerzo": 0, "riesgo": -0.4, "reparto": 0, "necesidad": {"sin_techo": -0.8, "ninos": -0.6, "poca_comida": 0.3}}
+        {"id": "b", "texto": "A medias: la mitad de los brazos a las cabañas", "parametros": [50, 0], "rebaja": [75, 0], "texto_rebaja": "tres de cada cuatro brazos a las cabañas", "esfuerzo": 0, "riesgo": -0.2, "reparto": 0, "necesidad": {"sin_techo": -0.3, "ninos": -0.3, "poca_comida": 0.4}},
+        {"id": "c", "texto": "El campo primero; las cabañas, tras sembrar el mijo", "parametros": [0, 0], "rebaja": [50, 0], "texto_rebaja": "la mitad de los brazos a las cabañas y la otra mitad al campo", "esfuerzo": 0, "riesgo": -0.4, "reparto": 0, "necesidad": {"sin_techo": -0.6, "ninos": -0.6, "poca_comida": 0.6}}
       ],
       "certeza": "equilibrio"},
     {"id": "siembra_primavera", "tipo": "propuesta", "codigo": 101, "nombre": "Siembra de primavera", "estaciones": ["primavera"],
@@ -96,9 +96,9 @@
       ],
       "opciones": [
         {"id": "a", "texto": "La mezcla de siempre", "parametros": [76, 24, 100], "por_defecto": true},
-        {"id": "b", "texto": "Más mijo y panizo", "parametros": [85, 15, 100], "rebaja": null, "esfuerzo": 0, "riesgo": 0.3, "reparto": 0, "necesidad": {}},
-        {"id": "c", "texto": "Más habas", "parametros": [60, 40, 100], "rebaja": null, "esfuerzo": 0, "riesgo": 0.2, "reparto": 0, "necesidad": {}},
-        {"id": "d", "texto": "Menos campo y más tiempo para las cabañas", "parametros": [76, 24, 75], "rebaja": null, "esfuerzo": -0.3, "riesgo": 0.3, "reparto": 0, "necesidad": {"sin_techo": 0.5, "poca_comida": -0.6}}
+        {"id": "b", "texto": "Más mijo y panizo", "parametros": [85, 15, 100], "rebaja": null, "esfuerzo": 0, "riesgo": 0.6, "reparto": 0, "necesidad": {}},
+        {"id": "c", "texto": "Más habas", "parametros": [60, 40, 100], "rebaja": null, "esfuerzo": 0.2, "riesgo": 0.5, "reparto": 0, "necesidad": {}},
+        {"id": "d", "texto": "Menos campo y más tiempo para las cabañas", "parametros": [76, 24, 75], "rebaja": null, "esfuerzo": -0.3, "riesgo": 0.3, "reparto": 0, "necesidad": {"sin_techo": 0.3, "poca_comida": -1.0}}
       ],
       "rechazos": ["No hay simiente de habas para tanto.", "No hay simiente de mijo para tanto."],
       "certeza": "equilibrio"},
@@ -134,7 +134,7 @@
       "opciones": [
         {"id": "a", "texto": "Todos, con jornadas largas, hasta acabar", "parametros": [12, 0], "rebaja": [11, 0], "texto_rebaja": "jornadas largas hasta acabar, pero sin llegar de sol a sol", "esfuerzo": 0.6, "riesgo": -0.5, "reparto": 0, "necesidad": {"poca_comida": 0.3, "ninos": -0.2}},
         {"id": "b", "texto": "Solo si amenaza lluvia", "parametros": [12, 1], "por_defecto": true},
-        {"id": "c", "texto": "No", "parametros": [0, 0], "rebaja": null, "esfuerzo": -0.4, "riesgo": 0.5, "reparto": 0, "necesidad": {}}
+        {"id": "c", "texto": "No", "parametros": [0, 0], "rebaja": null, "esfuerzo": -0.4, "riesgo": 0.8, "reparto": 0, "necesidad": {"poca_comida": -0.4}}
       ],
       "certeza": "equilibrio"},
     {"id": "ayuda_siega", "tipo": "propuesta", "codigo": 105, "nombre": "Ayuda con Alto do Castro en la siega", "estaciones": ["verano"],
@@ -157,9 +157,9 @@
         {"nombre": "banquete de fin de siega (0 o 1)", "minimo": 0, "maximo": 1}
       ],
       "opciones": [
-        {"id": "a", "texto": "Todo el año y simiente para ampliar campos, sin banquete", "parametros": [0, 40, 0], "rebaja": [0, 20, 0], "texto_rebaja": "sin banquete, pero con simiente de más solo para la mitad de lo pensado", "esfuerzo": 0.2, "riesgo": 0.2, "reparto": -0.4, "necesidad": {"poca_comida": -0.4}},
+        {"id": "a", "texto": "Todo el año y simiente para ampliar campos, sin banquete", "parametros": [0, 40, 0], "rebaja": [0, 20, 0], "texto_rebaja": "sin banquete, pero con simiente de más solo para la mitad de lo pensado", "esfuerzo": 0.2, "riesgo": 0.2, "reparto": -0.4, "necesidad": {"poca_comida": -0.2}},
         {"id": "b", "texto": "Lo justo, y un banquete de fin de siega", "parametros": [0, 0, 1], "por_defecto": true},
-        {"id": "c", "texto": "Además, una reserva para un año malo", "parametros": [8, 0, 1], "rebaja": [4, 0, 1], "texto_rebaja": "banquete y una reserva más pequeña, para una luna", "esfuerzo": 0, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": -0.5, "ninos": -0.2}}
+        {"id": "c", "texto": "Además, una reserva para un año malo", "parametros": [8, 0, 1], "rebaja": [4, 0, 1], "texto_rebaja": "banquete y una reserva más pequeña, para una luna", "esfuerzo": 0, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": -0.3, "ninos": -0.2}}
       ],
       "certeza": "equilibrio"},
     {"id": "siembra_invierno", "tipo": "propuesta", "codigo": 107, "nombre": "Siembra de invierno", "estaciones": ["otono"],
@@ -168,10 +168,10 @@
         {"nombre": "% de escanda; el resto, cebada", "minimo": 30, "maximo": 90}
       ],
       "opciones": [
-        {"id": "a", "texto": "Mantener lo sembrado este año (y comer el resto)", "parametros": [70, 60], "rebaja": [85, 60], "texto_rebaja": "se siembra algo más que este año", "esfuerzo": -0.3, "riesgo": 0.4, "reparto": 0, "necesidad": {"poca_comida": 0.7}},
+        {"id": "a", "texto": "Mantener lo sembrado este año (y comer el resto)", "parametros": [70, 60], "rebaja": [85, 60], "texto_rebaja": "se siembra algo más que este año", "esfuerzo": -0.3, "riesgo": 1.0, "reparto": 0, "necesidad": {"poca_comida": 0.3}},
         {"id": "b", "texto": "Ampliar hasta lo que pide cada casa", "parametros": [100, 60], "por_defecto": true},
-        {"id": "c", "texto": "Ampliar, con más escanda", "parametros": [100, 80], "rebaja": [100, 70], "texto_rebaja": "se amplía, con algo más de escanda, pero menos de lo propuesto", "esfuerzo": 0, "riesgo": 0.2, "reparto": 0, "necesidad": {}},
-        {"id": "d", "texto": "Ampliar, con más cebada", "parametros": [100, 40], "rebaja": [100, 50], "texto_rebaja": "se amplía, con algo más de cebada, pero menos de lo propuesto", "esfuerzo": 0, "riesgo": 0.2, "reparto": 0, "necesidad": {}}
+        {"id": "c", "texto": "Ampliar, con más escanda", "parametros": [100, 80], "rebaja": [100, 70], "texto_rebaja": "se amplía, con algo más de escanda, pero menos de lo propuesto", "esfuerzo": 0, "riesgo": 0.6, "reparto": 0, "necesidad": {}},
+        {"id": "d", "texto": "Ampliar, con más cebada", "parametros": [100, 40], "rebaja": [100, 50], "texto_rebaja": "se amplía, con algo más de cebada, pero menos de lo propuesto", "esfuerzo": 0, "riesgo": 0.6, "reparto": 0, "necesidad": {}}
       ],
       "rechazos": ["No hay grano bastante: habría que comerse la simiente."],
       "certeza": "equilibrio"},
@@ -201,11 +201,11 @@
         {"nombre": "plano (0 por ahora)", "minimo": 0, "maximo": 0}
       ],
       "opciones": [
-        {"id": "a1", "texto": "Parapeto, un tramo", "parametros": [1, 1, 0], "rebaja": null, "esfuerzo": 0.5, "riesgo": -0.2, "reparto": 0.4, "necesidad": {}},
-        {"id": "a2", "texto": "Parapeto, dos tramos", "parametros": [1, 2, 0], "rebaja": [1, 1, 0], "texto_rebaja": "un tramo de parapeto, no dos", "esfuerzo": 0.9, "riesgo": -0.3, "reparto": 0.5, "necesidad": {}},
+        {"id": "a1", "texto": "Parapeto, un tramo", "parametros": [1, 1, 0], "rebaja": null, "esfuerzo": 0.5, "riesgo": -0.2, "reparto": 0.4, "necesidad": {"ganado": 0.2}},
+        {"id": "a2", "texto": "Parapeto, dos tramos", "parametros": [1, 2, 0], "rebaja": [1, 1, 0], "texto_rebaja": "un tramo de parapeto, no dos", "esfuerzo": 0.9, "riesgo": -0.3, "reparto": 0.5, "necesidad": {"ganado": 0.5}},
         {"id": "b1", "texto": "Fosas para grano, un tramo", "parametros": [2, 1, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": -0.4, "reparto": 0.2, "necesidad": {"poca_comida": 0.2}},
         {"id": "b2", "texto": "Fosas para grano, dos tramos", "parametros": [2, 2, 0], "rebaja": [2, 1, 0], "texto_rebaja": "un tramo de fosas, no dos", "esfuerzo": 0.5, "riesgo": -0.5, "reparto": 0.3, "necesidad": {"poca_comida": 0.2}},
-        {"id": "c1", "texto": "Cercado para el ganado, un tramo", "parametros": [3, 1, 0], "rebaja": null, "esfuerzo": 0.4, "riesgo": -0.3, "reparto": 0.3, "necesidad": {"ganado": 0.5}},
+        {"id": "c1", "texto": "Cercado para el ganado, un tramo", "parametros": [3, 1, 0], "rebaja": null, "esfuerzo": 0.5, "riesgo": -0.3, "reparto": 0.3, "necesidad": {"ganado": 0.5}},
         {"id": "c2", "texto": "Cercado para el ganado, dos tramos", "parametros": [3, 2, 0], "rebaja": [3, 1, 0], "texto_rebaja": "un tramo de cercado, no dos", "esfuerzo": 0.7, "riesgo": -0.4, "reparto": 0.4, "necesidad": {"ganado": 0.6}},
         {"id": "d", "texto": "Ninguna: cada casa a lo suyo", "parametros": null, "por_defecto": true}
       ],
@@ -216,7 +216,7 @@
         {"nombre": "superficie en décimas de hectárea", "minimo": 5, "maximo": 20}
       ],
       "opciones": [
-        {"id": "a", "texto": "Sí, un campo nuevo para el año que viene", "parametros": [10], "rebaja": [5], "texto_rebaja": "la mitad del campo nuevo que se pensaba", "esfuerzo": 0.5, "riesgo": -0.2, "reparto": 0, "necesidad": {"ganado": -0.4, "poca_comida": 0.2}},
+        {"id": "a", "texto": "Sí, un campo nuevo para el año que viene", "parametros": [10], "rebaja": [5], "texto_rebaja": "la mitad del campo nuevo que se pensaba", "esfuerzo": 0.4, "riesgo": -0.2, "reparto": 0, "necesidad": {"ganado": -0.5, "poca_comida": 0.5}},
         {"id": "b", "texto": "No", "parametros": null, "por_defecto": true}
       ],
       "certeza": "equilibrio"},

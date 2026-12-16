@@ -8,7 +8,7 @@
 // §10.1) and does not fail the check. Doubles are only for the report: the
 // simulation itself is untouched.
 //
-//   galsim_assembly_criteria [--semillas 100] [--datos data] [--comprobar]
+//   galsim_assembly_criteria [--semillas 100] [--desde 1000] [--datos data] [--comprobar]
 
 #include <cstdint>
 #include <cstdio>
@@ -86,10 +86,15 @@ OrderRequest request_for(const AssemblySystem& assembly, const Proposal& p, cons
 
 int main(int argc, char** argv) {
     std::int64_t seeds = 100;
+    std::int64_t first_seed = 1000;  // first seed (--desde): another batch to check a measure
     std::string data_dir = GALSIM_DATA_DIR;
     bool check = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg = argv[i];
+        if (arg == "--desde" && i + 1 < argc) {
+            first_seed = std::strtoll(argv[++i], nullptr, 10);
+            continue;
+        }
         if (arg == "--semillas" && i + 1 < argc) {
             seeds = std::strtoll(argv[++i], nullptr, 10);
         } else if (arg == "--datos" && i + 1 < argc) {
@@ -97,11 +102,12 @@ int main(int argc, char** argv) {
         } else if (arg == "--comprobar") {
             check = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_assembly_criteria [--semillas N] [--datos DIR] [--comprobar]\n");
+            std::fprintf(stderr, "uso: galsim_assembly_criteria [--semillas N] [--desde N] [--datos DIR] [--comprobar]\n");
             return 2;
         }
     }
     if (seeds < 1) seeds = 1;
+    if (first_seed < 0) first_seed = 0;
 
     // Typical players of un-ano-en-castrolandin.md §6, without insisting.
     const std::vector<Player> players = {
@@ -126,7 +132,7 @@ int main(int argc, char** argv) {
     double mean_trust_start = 0.0;
 
     for (std::int64_t s = 0; s < seeds; ++s) {
-        const std::uint64_t seed = 1000 + static_cast<std::uint64_t>(s);
+        const std::uint64_t seed = static_cast<std::uint64_t>(first_seed + s);
         FoundingSetup founding = create_founding(seed, from_bce(300), data_dir);
         if (!founding) {
             std::fprintf(stderr, "founding failed: %s\n", founding.error.c_str());
@@ -227,8 +233,9 @@ int main(int argc, char** argv) {
     const double n = static_cast<double>(seeds);
     const double sale = every_option.percent(assembly_outcome::kPassed);
     const double low_trust = 100.0 * static_cast<double>(below_little) / n;
-    std::printf("Asamblea · %lld semillas (1000-%lld), primer año de la fundación, sin comida (P91)\n",
-                static_cast<long long>(seeds), static_cast<long long>(1000 + seeds - 1));
+    std::printf("Asamblea · %lld semillas (%lld-%lld), primer año de la fundación, con la comida real (ADR 0031)\n",
+                static_cast<long long>(seeds), static_cast<long long>(first_seed),
+                static_cast<long long>(first_seed + seeds - 1));
     every_option.print("Todas las opciones, sin insistir");
     every_insisted.print("Todas las opciones, insistiendo una");
     for (std::size_t t = 0; t < players.size(); ++t) {

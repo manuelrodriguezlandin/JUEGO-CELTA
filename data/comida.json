@@ -525,6 +525,24 @@
       "nota": "Parte de la comida diaria que sale de la bellota con la ración corta y más bellota, o cuando la casa raciona sola. Sin eso, parte_energia_bellota de data/economia.json."
     },
     {
+      "id": "fecha_primeros_pastos",
+      "tipo": "parametro",
+      "valor": "03-20",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Fiesta de los primeros pastos (§3.6 bis, P148): el primer día de la primavera. El año 1 es la llegada y no gasta comida de las casas nuevas (P149)."
+    },
+    {
+      "id": "comida_primeros_pastos_dias",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Medio día de comida de la casa en la fiesta de los primeros pastos (§3.6 bis), solo si la casa no se raciona sola (P115) ni está en el dilema 1; si no, se hace con lo de cada día."
+    },
+    {
       "id": "banquete_fin_siega_dias",
       "tipo": "parametro",
       "valor": 2,

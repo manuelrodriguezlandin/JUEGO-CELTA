@@ -163,6 +163,12 @@ struct Feast {
     std::uint8_t activity = 0;
     std::uint8_t place = 0;
     std::uint32_t kept_demands = 0;  // bit d = demand d still runs on the feast day
+    // Optional slots with their own activity and place ("franjas"; the first
+    // pastures take the cattle out in the morning, §3.6 bis): bit s of
+    // slot_mask, then slot_activity[s] and slot_place[s].
+    std::uint8_t slot_mask = 0;
+    std::array<std::uint8_t, agenda_code::kSlots> slot_activity{};
+    std::array<std::uint8_t, agenda_code::kSlots> slot_place{};
 };
 
 // Named parameters ("parametro" records; kParameters in agenda.cpp and its twin

@@ -632,6 +632,19 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: 'actividad' o 'lugar' desconocido")
         elif not places[place] or activities[activity] != set(AGENDA_SLOTS) or efforts.get(activity) == "fuerza":
             errors.append(f"{where}: una fiesta es cerca de casa, con una actividad de todas las franjas y sin fuerza")
+        slots = rec.get("franjas", {})
+        if not isinstance(slots, dict):
+            errors.append(f"{where}: 'franjas' debe ser un objeto franja -> actividad y lugar")
+            slots = {}
+        for slot, plan in slots.items():
+            if slot not in AGENDA_SLOTS or not isinstance(plan, dict):
+                errors.append(f"{where}: 'franjas' nombra una franja desconocida ({slot})")
+                continue
+            act, plc = text_id(plan.get("actividad")), text_id(plan.get("lugar"))
+            if act not in activities or plc not in places:
+                errors.append(f"{where}: 'actividad' o 'lugar' desconocido en 'franjas'")
+            elif slot not in activities[act] or efforts.get(act) == "fuerza":
+                errors.append(f"{where}: la actividad de una franja de fiesta debe caber en esa franja y no pedir fuerza")
 
     previous = None
     for where, rec in by_type["capacidad"]:
@@ -1033,7 +1046,8 @@ FOOD_PARAMETERS = {
     "racion_propia_minima": ("proporcion", 0.5, 1, "num"),
     "margen_escasez_semanas": ("semanas", 0, 26, "int"), "dias_entre_escaseces": ("dias", 1, 365, "int"),
     "simiente_comestible": ("proporcion", 0, 1, "num"), "bellota_parte_racion": ("proporcion", 0, 1, "num"),
-    "banquete_fin_siega_dias": ("dias", 0, 10, "int"), "semanas_recien_llegado": ("semanas", 0, 52, "int"),
+    "banquete_fin_siega_dias": ("dias", 0, 10, "int"), "fecha_primeros_pastos": ("fecha", 0, 0, "fecha"),
+    "comida_primeros_pastos_dias": ("dias", 0, 5, "num"), "semanas_recien_llegado": ("semanas", 0, 52, "int"),
     "ayuda_dias": ("dias", 0, 60, "int"), "ayuda_semanas_minimas": ("semanas", 0, 52, "int"),
     "perdida_siega_todos": ("factor", 0, 3, "num"), "perdida_siega_sin_esfuerzo": ("factor", 0, 3, "num"),
 }

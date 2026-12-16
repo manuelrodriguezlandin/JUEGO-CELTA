@@ -500,13 +500,25 @@
       "id": "fiesta_de_la_matanza",
       "tipo": "fiesta",
       "mes": 11,
-      "dia": 11,
+      "dia": 20,
       "actividad": "reunirse",
       "lugar": "croa",
       "mantiene": ["turno_de_pastoreo"],
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0015-nombres-roca-y-trabajo-diario.md",
-      "nota": "Matanza de noviembre (calendario.json). Fiesta [RECONSTRUCCIÓN] (0015 §6); el día, equilibrio. Nunca se llama San Martiño ni Samaín: solo \"fiesta de la matanza\"."
+      "nota": "Matanza de noviembre (calendario.json). Fiesta [RECONSTRUCCIÓN] (0015 §6); el día, equilibrio, el mismo que fecha_matanza de comida.json (20-11, coherencia de datos, no dato histórico; ADR 0035). Nunca se llama San Martiño ni Samaín: solo \"fiesta de la matanza\"."
+    },
+    {
+      "id": "primeros_pastos",
+      "tipo": "fiesta",
+      "mes": 3,
+      "dia": 20,
+      "actividad": "reunirse",
+      "lugar": "croa",
+      "franjas": {"manana": {"actividad": "pastorear", "lugar": "pasto_monte"}},
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Fiesta de los primeros pastos (§3.6 bis, P148–P149), el primer día de la primavera: por la mañana todo el castro saca el ganado a los pastos bajos (sustituye al turno de pastoreo, que no se mantiene); por la tarde, la asamblea de primavera y, al anochecer, la comida en la croa. [RECONSTRUCCIÓN]: no hay fiesta documentada en el Noroeste para esta fecha; nunca se llama Beltane ni «mayos». El día y la forma, equilibrio."
     },
     {
       "id": "capacidad_0",

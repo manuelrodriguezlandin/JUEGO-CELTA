@@ -24,3 +24,5 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Cargar una partida en un mundo que ya corrió: todo índice derivado debe reiniciarse en `load` (bug de NamingSystem cazado así). Probar siempre cargando en un mundo con otra semilla, no en uno recién creado.
 - `galsim_food_criteria` completo en release: ~2,5 min (C3 con 500 pares domina). C3a/C3c acoplados: ventana de `mortalidad_hambre_k` ≈ 1,5–1,8.
 - Un sistema que lee el registro del día (`between(hoy, hoy)`) y se llama dos veces debe saltarse lo ya leído (dotación de recién llegados duplicada).
+- El scratchpad lo comparten otras sesiones: nombres de archivo propios (`antia_*`). Antes de numerar un ADR o una P, mirar todas las ramas remotas (`git ls-tree` de `docs/decisiones/`): la 0034 ya estaba cogida.
+- Guardar en el texto (ADR 0033): sobre `GTXT` + `World::save`; `World::load` no acota `days_elapsed` (el sobre sí, 1000 años). Fiestas con `franjas` deben respetar edad mínima, fuerza y `near_home_only` como `workable`.
