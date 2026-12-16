@@ -61,6 +61,29 @@ _16-12, tarde: el director dice que su PC no da la talla; se trabajará en el **
 - **Uxía:** a. El sonido según la distancia de la cámara solo se prueba en el motor.
 - **Breogán:** a, cuando le venga bien al director.
 
+### 15. Estilo de los marcos «rollo celta» de la interfaz (0042 §2)
+
+**Contexto:**
+- El director quiere una interfaz cálida, con marcos y adornos «celtas».
+- Lo que hoy se reconoce como «nudo celta» (entrelazados) es arte cristiano de Irlanda y Escocia de los siglos VII–IX d. C., mil años después de Castrolandín.
+- La cultura castreña tiene su propio repertorio, en piedra (las «pedras formosas», dinteles y jambas), en oro (torques y arracadas) y en cerámica (estampillas): sogueados (cordón trenzado), espirales, trisqueles, rosetas y círculos.
+- Iria comprueba y fecha cada motivo antes de dibujarlo.
+
+**Opciones:**
+- **a) ★ Motivos castreños sobre materiales de la época.**
+  - **Qué verías:** marcos como un dintel de granito con sogueado, paneles de cuero o lana tejida, botones de madera tallada, iconos grabados y adornos de espirales y trisqueles (que ya «suenan» a celta).
+  - **Para el proyecto:** nada inventado; Xoán lo dibuja (material propio) y el códice puede explicar cada motivo con su fuente.
+- **b) Nudos celtas clásicos (entrelazados irlandeses), como licencia creativa.**
+  - **Qué verías:** lo que el público reconoce al instante como «celta».
+  - **Para el proyecto:** un anacronismo de unos mil años que habría que explicar en el códice como licencia; choca con no llamar «celta» a esta cultura (0024 §2) y con el rigor del juego.
+- **c) Mezcla.** Motivos castreños en todo el juego y entrelazados solo fuera de la partida (la portada o el logotipo), marcados como licencia.
+
+**Posturas:**
+- **Iria:** a. Vetaría b sin licencia aprobada. Pide además no usar las esvásticas curvas castreñas en la interfaz: están documentadas, pero hoy se leerían mal.
+- **Xoán:** a. Los sogueados y las espirales sobre granito y cuero dan una interfaz con carácter propio y no genérica.
+- **Roi:** a. Lo importante para el jugador es que se vea cálido y de su mundo, y a lo consigue.
+- **Breogán:** a. Da el «rollo celta» que pides sin traer arte de otra época.
+
 ### 5. Arco en la caza indígena del Hierro
 
 - **Por qué es de rumbo:** es una interpretación histórica muy visible en un juego con caza. Además, el director eligió «todos» los métodos en 0017 §1, incluidas las redes de base romana, así que su criterio puede ir hacia incluir.
