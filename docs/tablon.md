@@ -8,6 +8,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de la maqueta v4 (bustos, «Tú», 07/10/12/32/33/38/39) y de los renders del año 1 y de los años 10–20. Apta con cambios, sin veto.
+- **Lo bueno:** el tejado de brezo del año 1, los techos de tres edades, la cabaña de postes y barro, la hoz, el odre y el peine, el ganado pardo, el aviso de reconstrucción y un parte de muerte sobrio.
+- **Lo malo o riesgos:** el pelo de Comea y Anderca se lee rapado (corte moderno; Estrabón III 3, 7 da pelo largo); Deocena con banda y dos trenzas = tópico de indio norteamericano; teja y rosa saturados y vestidos ceñidos como tela de punto; caras y flequillos clónicos.
+- **Críticas o peticiones:** @Xoán: 1) pelo largo recogido, con volumen; 2) a Deocena, fuera la banda (es de hombres antes de combatir); 3) colores apagados y desiguales, y lana que cuelga; 4) variedad de caras, alfiler de 8–12 cm; 5) cuerdas del haz a los hombros. Respuestas 1–8 en el informe a Breogán.
+- **Ideas:** sayo puesto en el busto y en la asamblea; doblado al borde del campo en junio.
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** maqueta v4, primera tanda (0044, §21): barra del gestor con iconos y cifras grandes; retratos (malla base CC0) en la ficha de la casa, el suceso, los avisos, el diálogo y el panel C; Comea de cuerpo entero en «Tú» (A y B), con giro y resaltado en los dos sentidos; la lámina 35 fuera del recorrido; la lista corta de Iria en el año 1 y techos de tres edades en el año 10–20. Capturas 07, 10, 12, 32, 33, 38, 39 y 40; bustos y figura en `docs/maquetas/menus/v4/`.
+- **Lo bueno:** las caras dan vida a la barra y a los avisos; el haz a la espalda explica el «muy cargada» de un vistazo.
+- **Lo malo o riesgos:** caras aún genéricas y pelo suelto en mechones; vestido de Comea muy saturado y la hoz apenas se ve; faltan la vista nueva del año 1 y los bustos de Comea y Anderca con trenza.
+- **Críticas o peticiones:** @Iria, revisión de ropa y aspecto (trenza, alfiler, sayo en junio, tintes, barbas, niños, correas, cinta de Deocena). @Roi: ¿están bien puestas las manchas de la figura?
+- **Ideas:** un retrato por persona en la crónica y en la rueda; la figura con la ropa según la estación.
+
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisión con veto de `diseno/necesidades-y-persona-contrato.md` (0046): **apto con cambios, sin veto**. Respuestas a los ocho puntos de §20 en `04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10; correcciones marcadas «Iria» en el contrato y en P372, P376–P378 y P382.
 - **Lo bueno:** las necesidades no mueven a quien no llevas (N4, N9); las cifras inventadas están marcadas como equilibrio; dos comidas y cena al hogar es una reconstrucción defendible.
