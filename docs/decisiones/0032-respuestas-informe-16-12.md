@@ -16,6 +16,17 @@
   - a este ritmo, el exceso rondaría unas decenas de dólares al mes.
 - **Qué hace el estudio:** Antía vigila el gasto. Si sube mucho, se propone recortar (opción b) en el siguiente informe. Cuando vuelva la CI, se añade la prueba de rendimiento (ADR 0029).
 
+**Cambio del mismo día: repositorio público en vez de pagar.** El director preguntó si un repositorio público tiene minutos ilimitados.
+- **La respuesta:** sí para la CI con las máquinas normales, Linux y Windows incluidas. No es ilimitado el espacio: GitHub rechaza archivos de más de 100 MB.
+- **Su decisión:** «si puedes hazlo tú público, te doy permiso».
+- **Antes de abrirlo** (16-12):
+  - se comprobó que ni el árbol ni el historial tienen claves, correos ni el nombre del director (los cambios van firmados por Claude);
+  - se añadió `LICENSE.md`, con todos los derechos reservados: el repositorio se puede ver, pero no es software libre.
+- **El paso, a mano:** el estudio no puede cambiar la visibilidad, porque el proxy de la nube no deja tocar los ajustes del repositorio. Lo hace el director; los pasos están en `tareas-pc.md` §8.
+- **Una vez público:**
+  - no hace falta subir el límite de gasto;
+  - los recursos de Fab o Megascans no pueden ir a este repositorio: el proyecto de Unreal irá en uno privado aparte o fuera de Git.
+
 ## 2. Música: la gaita también dentro del mundo, como licencia creativa (2b)
 
 **Decisión.** Además de la banda sonora con folk gallego acústico (0023 §2), la gaita y el folk suenan dentro del mundo (fiestas, banquetes y trabajos en común), como **licencia creativa** documentada en el códice.

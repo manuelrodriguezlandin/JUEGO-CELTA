@@ -9,7 +9,7 @@ _Cómo leerlo:_
 - **Equilibrio:** valor de partida sin base histórica, para ajustar midiendo.
 - **Pregunta de rumbo:** una sola, en §11.
 
-La parte de **construir en primera persona** (añadido 3 de 0024 §1) está en [`primera-persona.md`](primera-persona.md) §9 bis, porque es de ese modo de juego; aquí solo se enlaza (§7).
+La parte de **construir en primera persona** está repartida: los tratos (pedir, ofrecer, la familia) en [`primera-persona.md`](primera-persona.md) §9 bis, y **el trabajo en la obra, tarea por tarea** (0032 §4), aquí en §7.
 
 ---
 
@@ -63,6 +63,7 @@ Lo que usa este documento; el detalle y las fuentes están en la biblia. **Hacia
 - **0014 §5 (A5):** lo que construye la comunidad por su cuenta sigue la planta excavada; además, construcción libre imprescindible, «donde y como quiera», más allá de la planta conocida, con las reglas de materiales y trabajo de cada época. El códice enseña la planta excavada como «lo que se sabe que se construyó».
 - **0015 §3, §5, §7 y §9:** trabajo en horas; fuerza y destreza por separado (la cantería y el acarreo son de fuerza); esfuerzo extra con coste de ánimo.
 - **0018 §4–§6 y §10:** la asamblea decide lo común, el jugador es una voz con peso, las obras comunes se reparten por casas, la ayuda entre casas lleva la cuenta, y el organizador influye sin decretar.
+- **0032 §4 (4a, con matiz):** el jugador diseña y la gente levanta piedra a piedra; llevando a una persona, el jugador también trabaja en la obra, en toda su cadena (§7).
 - **0024 §1 (1a):** el jugador traza qué y dónde; lo levantan quienes lo deciden (la asamblea la obra común, la familia su casa). **Añadido 1:** construcción inteligente que ayude a construir según lo más conveniente y coherente, sin quitar libertad. **Añadido 2:** una alternativa para dormir y guardar mientras no hay castro. **Añadido 3:** en primera persona no se manda en la construcción (en `primera-persona.md` §9 bis).
 
 ---
@@ -135,7 +136,7 @@ Cada entrada lleva su certeza en el menú y una línea del códice. **Hierro II,
 
 **Zona:** la roca de cada sitio sale del mapa geológico y decide la pieza: **bloques irregulares de granito** (más trabajo, muros más estables) o **lajas de pizarra y esquisto** en hiladas (`zonas-y-geologia.md`). La misma casa cuesta y se ve distinta en Baroña, en Viladonga o en Castrolandín.
 
-### 4.5 Bloque a bloque (provisional, P60, hasta la pregunta de §11)
+### 4.5 Bloque a bloque (P60, confirmada por el director en 0032 §4)
 
 La visión pide «bloque a bloque, con piedra extraída irregular». Propuesta para que sea verdad sin hundir el rendimiento ni al jugador:
 - **La piedra existe en el núcleo por clases.** Al picar en la cantera salen piedras de tres tamaños (grandes, medianas y ripio para calzar), en una proporción que depende de la roca (el granito da bloques; el esquisto, lajas) y de la maestría de quien pica. Se acarrean y se apilan junto a la obra: el montón se ve y se agota.
@@ -337,9 +338,101 @@ Sustituye y amplía la regla de P37 (`un-ano-en-castrolandin.md` §3.1), que sol
 
 ---
 
-## 7. Construir en primera persona
+## 7. Construir en primera persona: el jugador también trabaja en la obra
 
-Está en [`primera-persona.md`](primera-persona.md) §9 bis: quien lleva a una persona no tiene la herramienta de construcción; para lo suyo pide ayuda, ofrece un favor o un intercambio, o le ayuda su familia, con favores, deudas y reciprocidad. **La frase del director termina en «pero eso…» y se le está preguntando qué quería añadir:** hasta que conteste, rige lo que dice 0024 §1, sin rellenar el resto.
+**Decidido (0024 §1 y [0032](../decisiones/0032-respuestas-informe-16-12.md) §4):** el jugador diseña la obra como organizador y, **llevando a una persona, trabaja en ella con los demás**. En primera persona no manda en las decisiones de la obra (qué, dónde, cuándo): pide ayuda, ofrece un favor o un intercambio, o le ayuda su familia (`primera-persona.md` §9 bis). Lo que sí puede es arrimar el hombro en **toda la cadena de la obra**, no solo poner piedras: el director pidió que sea «realista y completa» (16-12). El trabajo a mano sigue 0025 §2: gestos sencillos con algo de destreza, y la persona manda.
+
+_Cómo leerlo:_ lo que viene de la biblia lleva su certeza; los tiempos son **equilibrio** salvo donde se cita una cifra; lo de detalle es provisional desde **P141**. Lo que no sabemos se dice así, y el códice lo explica.
+
+### 7.1 Cómo se controla todo (provisional, P142)
+
+Para que trece tareas no sean trece minijuegos que aprender, hay **cinco gestos**, siempre los mismos, y **«seguir con la tarea»** en todas:
+
+| Gesto | Qué hace el jugador | Dónde se usa |
+|---|---|---|
+| **Golpe al compás** | Un golpe en el momento justo de un ritmo (una tecla o un movimiento del ratón) | Hacha, azuela, mazo sobre la cuña, percutor al desbastar, pisón |
+| **Punto justo** | Parar cuando algo está bien: el barro con su agua, el nudo tenso, el revoco parejo | Barro, atar la cubierta, revocar, nivelar con la cuerda |
+| **Elegir la pieza** | De las 2–3 piezas a mano, la que mejor encaja (se ve el hueco y las piedras) | Asentar en la hilada, calzar con ripio, la losa del umbral, el haz de la cubierta |
+| **Llevar el paso** | Ir al ritmo del compañero o de la yunta; si se pierde, se para y se recoloca la carga, sin caerse | Parihuelas, arrastrar con la yunta, hincar un poste entre varios |
+| **Sin gesto** | Decidir y seguir: dónde, con quién, a qué ritmo | Cavar, desbrozar a mano, acarrear a hombros |
+
+- **Lo que pone el jugador siempre:** qué tarea toma de las que hay en la obra, con quién trabaja (juntos rinde y une), a qué ritmo («a buen paso» rinde más, cansa más y baja la calidad por prisa) y cuándo para.
+- **Cuánto pesa el gesto:** lo de P70. «Seguir con la tarea» da el rendimiento normal de la persona; el gesto mueve el resultado ±(4 + nivel) %, nunca por encima de su techo. Una aprendiza que juega bien apenas gana; un experto que juega mal pierde algo de lo suyo.
+- **Sin fallos que corten la tarea:** un golpe fuera de compás cuesta tiempo o rompe una cuña de madera; no hay «fin de partida» por fallar.
+- **El tiempo:** a mano, una franja de 4,5 h dura unos 18 minutos reales (P50); «seguir con la tarea» la pasa deprisa. Una casa entera es trabajo de muchas personas durante semanas: el jugador pone su parte, no la casa entera.
+
+### 7.2 La cadena de la obra, tarea por tarea (provisional, P141 y P143)
+
+«Quién la suele hacer» es **tendencia** de costumbre, nunca regla (0008): salirse de ella cuesta algo de opinión, no está prohibido. La habilidad es la de `habilidades.md` §5, con la dificultad de la tarea (P127: la rutina no hace maestros). Las herramientas se fabrican (§7.4).
+
+| # | Tarea | Herramienta y material | Quién la suele hacer | Cómo se hace a mano (control) | Habilidad y dificultad | Cuánto tarda (equilibrio) | Base y certeza |
+|---|---|---|---|---|---|---|---|
+| 1 | **Elegir y marcar el sitio** (replanteo) | Estacas de madera, cuerda, una estaca central para el círculo | Elige la casa (su cabeza) o la asamblea; marca quien dirige la obra, con ayuda | La persona **no elige el sitio** (lo decide la casa o la asamblea, §4.3); puede opinar antes («buscar apoyo»). En la obra, clava estacas (golpe al compás) y tiende la cuerda desde el centro (punto justo) | Construcción, 4 | Media franja para una casa; 1–2 jornadas por cada 50 m de muralla | Estacas y cuerda: [RECONSTRUCCIÓN] por lógica constructiva; no hay pruebas de cómo se replanteaba |
+| 2 | **Desbrozar y arrancar tocones** | Hacha de hierro, palanca de madera, laya; fuego para los tocones grandes | Hombres adultos con fuerza; niños y niñas retiran ramas y piedras sueltas | Hacha: golpe al compás (el mismo gesto de cortar leña, P70). Tocón: cavar alrededor (sin gesto) y palanca entre dos (llevar el paso) | Madera, 2 (hacha); el resto, fuerza y estado | 1–3 jornadas para una casa; un tocón grande, 1–2 jornadas de dos personas | Desbroce y quema de monte en enero (`calendario.json`, `desbroce_y_quema`, respaldo etnográfico); hachas de hierro en el Hierro II [RECONSTRUCCIÓN] (`economia-…` §9). Los tocones bajo una obra se arrancan (revisión de Iria de la vista del año 1) |
+| 3 | **Cavar zanjas, cimientos y agujeros de poste; terraplén y foso** | Palo de cavar, laya y pala de madera; cestos para la tierra; cuñas y percutor si sale roca | Todos los adultos con fuerza cavan; todos acarrean los cestos (también niños desde los 6–7) | Sin gesto: se elige dónde y a qué ritmo; con roca, golpe al compás | Construcción, 2 (mover tierra: pesa poco, es aguante) | Foso con la tierra al lado: 1–2,5 m³ por persona y día; terraplén (cavar, acarrear unos 50 m y colocar): ≈ 1 m³ (0,5–1,5); la zanja de una casa, 2–6 jornadas | `trabajo-…` §7.2, sobre Abrams (1994) [SIN VERIFICAR]; foso y parapeto de Castrolandín [CONSENSO] (§4.4). Sin azadas de hierro: no hay base (revisión de Iria de `habilidades.md`) |
+| 4 | **Sacar piedra en la cantera y desbastarla** | Cuñas de madera (se hinchan con agua) o de hierro, palancas de madera, mazos y percutores de piedra | Hombres adultos (cantería); los más hábiles «leen» la roca | Elegir la grieta donde entra la cuña (elegir la pieza), meterla a golpes (golpe al compás) y levantar con la palanca entre varios (llevar el paso). Desbastar: pocos golpes al compás para quitar lo que sobra, no para labrar | Construcción, 5 (*Ojo para la piedra*: más piezas grandes) | Cantera más desbaste: unas 28 de las 150 jornadas de una casa de piedra (§7.3) | Extracción con cuñas, palancas y percutores en afloramientos cercanos: [RECONSTRUCCIÓN] (`arquitectura-…` §4); **no hay estudios de canteras** del Hierro gallego [SIN VERIFICAR] (`oficios-…` §4). Piedra sin labrar o apenas desbastada [CONSENSO]. Lo que sale depende de la roca: bloques en el granitoide de Castrolandín |
+| 5 | **Acarrear** piedra, tierra, madera y paja | A hombros; parihuelas (angarillas) de dos varas; la yunta con una rastra | Todos; la yunta, quien sabe llevarla | A hombros: elegir la carga (una grande o dos medianas) y seguir. Parihuelas y yunta: llevar el paso | **Sin habilidad** (P133): fuerza y estado. Llevar la yunta usa Ganado | Una casa de piedra pide 27–50 t: **700–1700 viajes** a hombros de 30–40 kg | Hombros, angarillas, bueyes y rastras: [RECONSTRUCCIÓN] (`arquitectura-…` §4); peso y viajes, cálculo propio con un supuesto de carga (`trabajo-…` §7.1) |
+| 6 | **Preparar el barro** (la argamasa de tierra) | Tierra arcillosa, agua (vasijas, odres), paja picada; los pies, una pala | Todos, también niños y niñas pisando | Pisar al ritmo y echar agua hasta el punto justo; si se pasa, se seca peor y aguanta menos | Construcción, 3 | Va dentro del asentar y del manteado (unas 4–10 jornadas por casa) | Mampostería en seco o **con barro** [CONSENSO]; **no hay cal antes de Roma** [CONSENSO] (`arquitectura-…` §4). La paja picada en el barro: [RECONSTRUCCIÓN] |
+| 7 | **Levantar las hiladas, rellenar el corazón del muro y nivelar** | El barro, la piedra por tamaños, ripio para calzar; cuerda tendida y una plomada de cuerda y piedra | Los más hábiles asientan las caras y las esquinas; los demás acercan piedra, rellenan el corazón y calzan | Elegir la pieza para cada hueco de la cara; calzar con ripio (elegir la pieza); nivelar mirando la cuerda (punto justo). El relleno, sin gesto | Construcción: muro de piedra seca 6; esquinas, jambas y puerta 7; muralla 8 (*Buena trabazón*) | Asentar: unas 18 jornadas por casa de piedra; muralla, 13–40 jornadas por metro para toda la cadena | Muros de **doble paramento**, grosor uniforme, en la fase de desarrollo (ss. V–I a. C.) [CONSENSO] (Peña Santos 1992: 383, en `oficios-…` §4); la calidad (trabazón, verticalidad, relleno) depende de quien lo hace [RECONSTRUCCIÓN]. La plomada: [RECONSTRUCCIÓN] sin base (→ Iria). Cada celda guarda quién la puso (§4.5) |
+| 8 | **Entramado de varas y manteado de barro** (cabaña perecedera, el año 1) | Varas de avellano o de leguminosas leñosas; barro | Todos; tejer las varas, quien tiene mano para la cestería | Tejer las varas entre los postes (elegir la vara y llevarla al compás); mantear el barro a mano (punto justo: ni fino ni grueso) | Construcción, 3 (barro y entramado) | Unas 22 de las 90 jornadas de la cabaña (§7.3) | Cabaña de postes, entramado y barro hacia el 300 a. C. [RECONSTRUCCIÓN] (`castrolandin.md` §3.3); leguminosas leñosas para entramados [SIN VERIFICAR] (`oficios-…` §5) |
+| 9 | **Cortar, labrar y levantar los postes y la madera del tejado** | Hacha y azuela de hierro, escoplo; cuerdas para atar; pocos o ningún clavo | Hombres adultos con fuerza; el labrado y los ensambles, quien sabe de madera | Cortar: golpe al compás. Labrar: golpes cortos siguiendo la línea (golpe al compás). Hincar un poste: entre varios, llevar el paso; calzarlo con piedras y apisonar | Madera: labrar 5, vigas y ensambles 6 (*Vigas y ensambles*) | Madera de una casa de piedra: unas 33 jornadas; de una cabaña, unas 30 (cortar, acarrear, labrar y montar) | Roble como madera de estructura [SIN VERIFICAR] (`castrolandin.md`); hachas, azuelas, escoplos y clavos de hierro, Hierro II [RECONSTRUCCIÓN] (`economia-…` §9). Las uniones atadas o ensambladas antes que clavadas: [RECONSTRUCCIÓN] (el hierro es caro) |
+| 10 | **Cubrir y atar la cubierta** | Paja de escanda o de cebada, junco, retama o brezo; cuerdas y varas para atar; hoz para cortar; una escalera de tronco | Todos cortan y acarrean; atan y colocan los que tienen mano | Colocar los haces de abajo arriba (elegir la pieza) y atar cada uno (punto justo: ni flojo, que entra el agua, ni tan tenso que se rompa la cuerda) | Construcción, 5 (*Cubiertas*: menos goteras) | Unas 33 jornadas por casa: 40–55 m² de tejado | Cubierta cónica vegetal (paja, junco, retama o brezo) [DEBATIDO, la más aceptada] (`arquitectura-…` §5). **Sin «colmo»:** el colmo es paja de centeno, y el centeno no se cultiva antes de Roma; la paja es de escanda o cebada |
+| 11 | **Revocar y enlucir** | Barro fino a mano; nunca cal | Todos; los remates, quien tiene mano | Extender el barro parejo (punto justo) | Construcción, 3 | 1–3 jornadas por casa | Revoco de barro: [RECONSTRUCCIÓN] sin base propia (→ Iria); la cal, fuera [CONSENSO] |
+| 12 | **El suelo de tierra pisada y el hogar** | Pisón de madera; arcilla; losas para el hogar | Todos; el hogar, quien sabe asentar | Apisonar al compás; asentar las losas del hogar (elegir la pieza) | Construcción, 3 | 2–3 jornadas por casa | Suelo de tierra apisonada o arcilla, a veces enlosado; hogar en el suelo, sin chimenea [RECONSTRUCCIÓN sobre hallazgos comunes] (`arquitectura-…` §3.2) |
+| 13 | **La puerta y el umbral** | Losa de umbral; jambas de piedra (en la casa de piedra); puerta de tablas o de varas | Quien sabe de madera y de piedra | Elegir la losa y asentarla; ajustar la puerta (punto justo) | Construcción, 7 (jambas); Madera, 5 (la puerta) | 2–3 jornadas | Puertas de casas: forma y herrajes [SIN VERIFICAR] (→ Iria). **Sin labra decorada** hacia el 300 a. C.: la de jambas y dinteles es de la fase final del sur [CONSENSO] (`oficios-…` §4) |
+| 14 | **Mantener y reparar** | Las de cada tarea | Cada casa la suya; la comunidad, las defensas | Las mismas tareas, más pequeñas: rehacer la cubierta, recalzar una celda que abomba, revocar tras un temporal, limpiar el foso | La de cada tarea | Cubierta, cada 12 años (8–20); postes, 15 años (10–25); reparaciones, sobre todo en marzo (`reparacion_casas`) | Las defensas piden mantenimiento continuo [CONSENSO] (Torres-Martínez et al. 2015: 76); cubierta [RECONSTRUCCIÓN] / [SIN VERIFICAR]; postes, equilibrio (Iria, §10.1) |
+
+- **Hacer y repicar el molino de vaivén** es la misma cadena que la cantera y el desbaste (tareas 4 y 7): va en Construcción (revisión de Iria de `habilidades.md`).
+- **Lo que hay en cada obra lo dice la obra:** una fosa solo tiene las tareas 1, 3 y el sellado con barro (6); un tramo de parapeto, 1, 3 y 5; una cabaña perecedera, 1–3, 5, 6, 8–10 y 12–13; una casa de piedra, todas salvo la 8.
+
+### 7.3 Cuánto tarda una casa, por tareas (equilibrio)
+
+Reparto orientativo de las jornadas totales del catálogo (§4.4) entre las tareas. Sirve para que la agenda reparta el trabajo por fases y para que el jugador vea cuánto pesa su parte.
+
+| Obra | Total | Reparto |
+|---|---|---|
+| **Casa circular de piedra** (150 jornadas, 80–300) | 150 | Piedra 70 (cantera y desbaste 28, acarreo 24, asentar y rellenar 18); madera 33; cubierta 33; lo demás 14 (replanteo, desbroce, cimiento, barro, suelo, hogar, puerta, revoco) |
+| **Cabaña perecedera** (90 jornadas, 40–150) | 90 | Postes y armazón 30; cubierta 25; entramado y manteado 22; lo demás 13 (replanteo, desbroce, agujeros de poste y zanja, suelo, hogar, puerta); zócalo de piedra, +15 |
+
+- **Base:** el reparto de la casa de piedra (la mitad piedra, una cuarta parte madera y otra cuarta parte cubierta) es de `trabajo-…` §7.1, [RECONSTRUCCIÓN]; aquí se le quita lo menudo para separarlo. El de la cabaña es propuesta.
+- **Lo que pone un jugador:** una persona adulta que trabaje en su cabaña todas las franjas de construcción de marzo a junio (P80) pone unas 20–30 jornadas; con su casa (4–5 adultos), la cabaña se acaba en ese tiempo. Sin medir.
+
+### 7.4 Las herramientas que hay que fabricar (visión; provisional, P147)
+
+| Herramienta | La hace | Habilidad | Qué cambia su calidad |
+|---|---|---|---|
+| Hacha, azuela, escoplo, cuñas de hierro | El herrero (o se trae de fuera, P139) | Metal | Horas por tarea y duración; una mala se mella |
+| Palancas, layas, palas, pisón, estacas, cuñas de madera, parihuelas, escalera, mangos | La familia | Madera | Duración (*Mangos que no se rompen*) |
+| Cuerdas, ataduras, cestos de carga | La familia | Cestería y cuerda | Cuánto se carga por viaje (*Cestos de carga*); si la cubierta aguanta (*Cuerda fuerte*) |
+| Mazos y percutores de piedra | Quien saca piedra | Construcción | Golpes por pieza |
+
+- **Sin la herramienta, la tarea no se hace** o se pide prestada (un trato de §9 bis de `primera-persona.md`, P67). Sin hacha de hierro no se labran postes; sin cestos, la tierra se mueve mucho más despacio.
+- **Desgaste:** cada jornada gasta la herramienta según su calidad y la dureza de la tarea (la roca gasta más que la tierra); las cifras llegan con la fase de herramientas.
+- **En la calidad de lo hecho, la herramienta pesa el 15 %** (P132): nivel 50 %, materia 20 %, herramienta 15 % y tiempo 15 %.
+
+### 7.5 Cómo cuenta su trabajo: calidad y habilidad (provisional, P143–P144)
+
+- **Calidad:** lo que hace la persona llevada se calcula igual que lo de cualquiera (P132), con el margen del gesto (P70). La celda del muro, la fase de la cabaña o el tramo de foso **guardan quién lo hizo** (§4.5).
+- **Habilidad:** las horas en la obra son horas de práctica de la habilidad de esa tarea (P126), con su dificultad (P127). Jugar bien el gesto **no hace aprender más deprisa** (`primera-persona.md` §8); lo que sí decide el jugador es **qué parte de la obra toma**, y las difíciles enseñan más.
+- **Las partes difíciles no son de quien quiera** (P144): las caras de la muralla, las esquinas, las jambas y la puerta las reparte quien dirige la obra (*Dirige la obra*, o la persona más hábil). El jugador puede pedirlas («déjame asentar esa esquina»): si su nivel llega a la dificultad menos 2, se la dan; si no, la hace a su lado como aprendiz (con el maestro, P129) o le dicen que no, con su razón. Así se puede aprender de verdad sin estropear la obra común.
+- **La persona llevada no cambia el plano:** si ve un error (un tramo que va a abombar), puede decirlo (tema «contar») y su palabra pesa según su habilidad y su prestigio; quien dirige decide.
+
+### 7.6 El mérito y la reciprocidad (provisional, P145; sobre P67)
+
+| Obra | Cómo cuenta su trabajo |
+|---|---|
+| **De su casa** | Es de todos: no hay cuenta (P67). Lo que hace se ve en su casa y en su fama |
+| **Común** (muralla, foso, cercado, fosas) | Cada jornada cuenta para la **parte de su casa** (0018 §5). Lo que pase de esa parte es **servicio al castro**: da prestigio a la persona y a su casa (`cooperacion-y-conflicto.md` §7, el prestigio por servicio, [RECONSTRUCCIÓN]), pero no crea deudas con nadie |
+| **De otra casa** | Es una jornada de *roga*: la otra casa le debe una jornada a la suya, con la cuenta guardada, y le da de comer ese día (P67; 0018 §6) |
+
+- **El mérito sale de lo que se ve** (P17): el tramo que aguanta los temporales, la cubierta sin goteras. También al revés: si un tramo suyo se cae, la gente lo recuerda («ese lo levantó él con prisa») y baja algo su opinión.
+- **Cuándo se nota el mérito:** al acabar la obra (el banquete de la obra común, §4.3) se nombra a los que más pusieron; es un momento de reconocimiento, no una puntuación.
+
+### 7.7 Si el jugador no participa (provisional, P146)
+
+- **Si sigue la agenda** («seguir con la tarea» o sin tocar nada), la persona trabaja en la obra como si nadie la llevara: el mismo rendimiento y la misma parte. Llevarla sin desviarse no cambia nada (`primera-persona.md` §12.1).
+- **Si la saca de la obra** cuando le toca a su casa, la obra sigue con los demás y la parte de su casa se queda corta. Pasa lo que pasaría con cualquiera: su familia lo comenta, baja algo la opinión y, si dura tres semanas, puede saltar el dilema 3 («La casa que no cumple», `un-ano-en-castrolandin.md` §3.4). No hay castigo extra por ser el jugador.
+- **Como organizador** no hay que bajar nunca a trabajar: la obra se levanta igual. Participar es una forma de jugar, no una obligación.
 
 ## 8. Interacción con otros sistemas
 
@@ -355,7 +448,7 @@ Está en [`primera-persona.md`](primera-persona.md) §9 bis: quien lleva a una p
 | **Salud** (cuando exista) | Casa húmeda o abrigo en invierno: algo más de riesgo en niños y viejos | — |
 | **Herramientas** (fase propia) | Cuñas, palancas, mazas, hachas y azadas, con su calidad | Desgaste de las herramientas por obra |
 | **Mapa** | Capas del terreno (§5.6), roca por zona | Caminos que se marcan |
-| **Primera persona** | Sin herramienta de construcción; trabajo con las manos; tratos de ayuda | — |
+| **Primera persona** | Sin herramienta de construcción; trabajo a mano en toda la cadena de la obra (§7), con cinco gestos; tratos de ayuda | Quién hizo cada parte; práctica de las habilidades |
 | **Sonido** (Uxía) | Ruido por fase: picar piedra, golpes de mazo, el hacha, el barro que se amasa, voces de acarreo | — |
 | **Códice** | Planta excavada frente a la de la partida; certeza de cada obra | — |
 
@@ -371,6 +464,9 @@ Está en [`primera-persona.md`](primera-persona.md) §9 bis: quien lleva a una p
 | **Bloque a bloque** | Una casa de 4 m tiene 80–120 celdas, con quién puso cada una; los tramos mal hechos caen más en los temporales | Prueba del núcleo y del informe |
 | **Determinismo y guardado** | Misma semilla y mismas órdenes (con planos) ⇒ misma huella; guardar → cargar → seguir, idéntico | Pruebas de siempre (`tecnico.md`) |
 | **Coste** | Valorar un plano < 1 ms; sugerir sitios < 10 ms | Medición en `debug` |
+| **Trabajar en la obra no rompe nada** (§7) | Una persona llevada con «seguir con la tarea» pone las mismas jornadas y la misma calidad que sin llevarla (huella idéntica sin gesto) | Guion con y sin persona llevada |
+| **El gesto pesa lo justo** (§7.1) | Con el mejor gesto posible, la calidad media de las celdas de una persona sube como mucho ±(4 + nivel) %; ninguna celda pasa del techo de su nivel | Prueba del núcleo con el modificador al máximo y al mínimo |
+| **Las partes difíciles se ganan** (§7.5) | Quien pide una esquina sin nivel la hace de aprendiz o le dicen que no; en 100 partidas, ninguna esquina de muralla la asienta alguien con nivel menor que 5 | Informe de la obra |
 
 **Criterio de aceptación del diseño:** documento revisado por Iria (lista de §10) y por Antía (§5.6), con las provisionales P57–P68 en su sitio. Nada de esto está medido todavía.
 
@@ -388,6 +484,8 @@ Está en [`primera-persona.md`](primera-persona.md) §9 bis: quien lleva a una p
 10. **Espectro de la reciprocidad** (Sahlins, *Stone Age Economics*, cap. 5: generalizada entre parientes, equilibrada entre vecinos): ¿está en la edición que cita la biblia y vale como analogía? Lo uso en `primera-persona.md` §9 bis.
 11. **Nada de hórreo** en el catálogo, salvo que digas otra cosa.
 
+12. **Nuevo (16-12, §7, la cadena de la obra):** la plomada de cuerda y piedra; el revoco de barro; la paja picada en el barro; las uniones atadas o ensambladas frente a los clavos; la puerta (de tablas o de varas, con qué gira) y el umbral; la escalera de tronco; el reparto de tareas por sexo y edad en la obra (hoy: «hombres en la cantería, todos en el acarreo», de `actividades.json`). ¿Algo sin base o algo que falte?
+
 ### 10.1 Respuestas de Iria (16-12)
 
 Lo que puedo responder con fuente o con una analogía declarada; lo demás queda **abierto** y no se rellena.
@@ -404,15 +502,10 @@ Lo que puedo responder con fuente o con una analogía declarada; lo demás queda
 10. **Sahlins.** La biblia no lo citaba. El modelo existe y dice lo que usas: Sahlins (1972), *Stone Age Economics*, Chicago, Aldine-Atherton, distingue reciprocidad **generalizada** (dentro de la casa y el parentesco), **equilibrada** (en la comunidad) y **negativa** (con los de fuera), y la liga a la distancia social; según la Wikipedia en inglés, «Reciprocity (cultural anthropology)», en las pp. 191–201 (no he leído el libro). **Vale como analogía [RECONSTRUCCIÓN]**: es un modelo general de la antropología, sacado de etnografías de otros continentes; la base local sigue siendo la *roga* gallega con su cuenta exacta («emparzar», García Ramos 1909, `cooperacion-y-conflicto.md` §3.1), que coincide con la reciprocidad equilibrada entre vecinos.
 11. **Hórreo:** confirmado, **fuera**. El hórreo gallego tradicional es muy posterior, y los graneros elevados de la Edad del Hierro son [DEBATIDO] (`economia-dieta-y-calendario.md` §5).
 
-## 11. Pregunta para el director (rumbo)
+## 11. Preguntas para el director (rumbo)
 
-Solo una cambia el rumbo; el resto va como provisional.
-
-**1. ¿Qué quiere decir «bloque a bloque» para el jugador?** (La visión pide construcción «bloque a bloque, con piedra extraída irregular».)
-- **a) ★ El jugador diseña la obra (forma, sitio, puerta, alto, materiales) y la gente la levanta piedra a piedra.** Cada piedra se ve colocar, sale de una cantera real con la forma que da esa roca, y la calidad del muro es la de quien lo hizo. El jugador no coloca piedras sueltas.
-- b) Además, un modo de detalle para retocar a mano hiladas, remates o una puerta concreta. Más control, pero más microgestión y más trabajo de producción.
-- c) El jugador coloca cada piedra, como en un juego de construcción libre. Es lo más literal, pero convierte una muralla de 2000–4000 tramos en horas de clics, y choca con 0024 §1 («lo levantan quienes lo deciden»).
-- _En qué me apoyo:_ 0024 §1 (el jugador traza; la gente levanta), 0018 §10 (influir, no decretar) y el ritmo: la a mantiene el «bloque a bloque» en lo que se ve y en lo que se simula (§4.5) sin convertirlo en trabajo manual del jugador.
+- **«Bloque a bloque»: respondida** el 16-12 en [0032](../decisiones/0032-respuestas-informe-16-12.md) §4: 4a (el jugador diseña; la gente levanta piedra a piedra; la calidad es la de quien lo hizo) con el matiz de que, llevando a una persona, **también trabaja en la obra** (§7). P60 queda confirmada.
+- **Nueva: ¿puede tu persona dirigir el trabajo de la obra si es la más hábil?** Está completa en `pendientes.md` (pregunta 15). Mientras tanto rige la ★: quien dirige reparte las partes de la obra aprobada entre la gente, sin cambiar el plano (§7.5).
 
 ## 12. Riesgos
 

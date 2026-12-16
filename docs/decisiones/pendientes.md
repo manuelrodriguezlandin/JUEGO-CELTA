@@ -133,6 +133,27 @@ _Contexto:_ decide cuántos maestros (niveles 9 y 10) hay en un castro y hasta d
 
 _Las preguntas 10–12 (primera persona) las respondió el director el 16-12: [0025](0025-primera-persona-respuestas.md)._
 
+### 15. ¿Puede tu persona dirigir el trabajo de la obra si es la más hábil? (0032 §4; [`diseno/construccion.md`](../diseno/construccion.md) §7.5)
+
+_Nueva, 16-12 (Roi). Las preguntas 13 y 14 se respondieron en [0032](0032-respuestas-informe-16-12.md)._
+
+- **Por qué es tuya:** toca el límite que pusiste en 0024 §1 («en primera persona no tienes control de las decisiones de construcción») y el matiz de 0032 §4 («también participa»). En cada obra hay alguien que reparte el trabajo (la persona más hábil, con la ventaja *Dirige la obra*). Si el jugador lleva a esa persona, ¿qué puede hacer?
+- **a) ★ Reparte el trabajo de la obra ya decidida, pero no la cambia.**
+  - _Qué es:_ dentro de la obra que aprobaron la asamblea o la casa, decide quién va a la cantera, quién al barro y quién asienta las esquinas, y en qué orden se hacen las fases. El plano, el sitio y el tamaño no se tocan.
+  - _Qué verías o harías:_ un papel nuevo y con sabor: «tú y tu hermano a la cantera; Clutamus, la esquina». Si pones a un aprendiz en lo difícil, el muro sale peor y se nota; si pones siempre a los mismos, los jóvenes no aprenden. La gente puede quejarse si la tratas mal.
+  - _Qué supone:_ trabajo medio (una pantalla de reparto y que la agenda la respete). Sin riesgo histórico: que las obras las dirigieran los más hábiles es la reconstrucción de la biblia (`oficios-y-artesania.md` §4).
+- **b) No dirige: solo trabaja,** aunque su persona sea la más hábil; el reparto lo hace la simulación.
+  - _Qué verías:_ lo mismo que con cualquier otra persona; la ventaja *Dirige la obra* solo da su +10 % al grupo.
+  - _Qué supone:_ lo más sencillo; se pierde una manera interesante de jugar al maestro de obras.
+- **c) Dirige y además retoca el plano** en lo pequeño (la puerta, el alto de un muro) mientras se levanta.
+  - _Qué verías:_ más control desde abajo.
+  - _Qué supone:_ choca con 0024 §1 (en primera persona no se decide la obra) y con el plano «congelado» de `construccion.md` §4.1; habría que decidir qué pasa si la asamblea no quería eso.
+- **Mixta posible:** la a, y que retocar el plano sea algo que la persona **propone** a la casa o a la asamblea (como cualquiera, hablando), no algo que hace.
+- **Por qué la ★:** da al jugador un papel de verdad en la obra sin romper tu regla de que en primera persona no se decide qué se construye; y hace que enseñar o no a los jóvenes sea una decisión suya.
+
+**Para el chat:**
+- 15 — **a ★** si llevas a la persona más hábil, repartes el trabajo de la obra (quién a la cantera, quién a la esquina) sin cambiar el plano · b solo trabaja, el reparto lo hace el juego (lo más simple) · c reparte y además retoca el plano en lo pequeño (más control; choca con 0024 §1).
+
 ### 9. Mitología y especialistas religiosos (tema futuro, sin pregunta cerrada)
 
 - El director quiere desarrollarlo más adelante, «una parte más mitológica y de chamanes» (0008 §5).

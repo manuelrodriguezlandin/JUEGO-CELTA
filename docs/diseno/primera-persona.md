@@ -173,7 +173,7 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 | **Segar** (`segar_trillar`) | Agarrar el puñado y cortar al compás: el corte en el momento justo | Superficie segada y espiga perdida en el suelo | v0 en Unreal |
 | **Cortar leña** (`acarrear`, en el bosque) | Dónde y con qué ángulo cae el hacha | Leña por hora y cansancio | v0 en Unreal |
 | **Hilar** (`hilar_tejer`) | Mantener el huso girando y estirar la hebra al ritmo | Hilo por hora y su regularidad | Después de la v0 |
-| **Asentar piedra** (`construir`) | Elegir, de las 3 piedras a mano, la que mejor encaja en la hilada | Calidad de la celda del muro (`construccion.md` §4.5) | Con la construcción |
+| **Toda la obra** (`construir`): replanteo, desbroce, cavar, cantera, acarreo, barro, hiladas, postes, cubierta, revoco, suelo y hogar, puerta, reparaciones | Cinco gestos comunes (golpe al compás, punto justo, elegir la pieza, llevar el paso, sin gesto); asentar piedra es «elegir la pieza» entre 2–3 a mano | Calidad de cada celda o fase y horas de la obra (`construccion.md` §7) | Con la construcción |
 | **Moler** (`moler`) | Sin destreza: es aguante y ritmo; solo gesto sencillo y «seguir» | — | — |
 
 - **En la v0 en texto no hay destreza:** solo decisiones y «seguir con la tarea».
@@ -213,12 +213,20 @@ En cualquier momento, el jugador baja del organizador a los ojos de una persona 
 
 ## 9 bis. Construir en primera persona: pedir, ofrecer y la familia
 
-**Decidido (0024 §1, añadido 3; 0025 §3):** «Cuando juegas en primera persona no tienes control de las decisiones de construcción, puedes pedir ayuda, ofrecer un favor o intercambio de algo por la ayuda o tu familia te ayudará…». **La frase termina en «pero eso…» y se le está preguntando al director qué quería añadir:** hasta que conteste se aplica lo de abajo y nada más.
+**Decidido (0024 §1, añadido 3; 0025 §3; [0032](../decisiones/0032-respuestas-informe-16-12.md) §4):** «Cuando juegas en primera persona no tienes control de las decisiones de construcción, puedes pedir ayuda, ofrecer un favor o intercambio de algo por la ayuda o tu familia te ayudará…». Y el matiz del 16-12: «el jugador diseña pero también participa en la construcción», que tiene que ser «realista y completa», no solo poner piedras.
+
+**Trabajar en la obra (0032 §4; provisional, P141–P147).** La persona llevada puede hacer **toda la cadena de la obra**, cada tarea con su herramienta, la costumbre de quién la suele hacer, su habilidad y su tiempo; la tabla completa está en `construccion.md` §7.2. En resumen:
+- **Tareas:** marcar el sitio que decidió la casa o la asamblea, desbrozar y arrancar tocones, cavar zanjas, foso y terraplén, sacar y desbastar piedra, acarrear (a hombros, en parihuelas, con la yunta), pisar el barro, levantar las hiladas y rellenar el muro, tejer el entramado y mantearlo, cortar, labrar y levantar postes, cubrir y atar la paja, revocar, apisonar el suelo y hacer el hogar, poner la puerta y el umbral, y reparar.
+- **Controles:** cinco gestos que sirven para todo (golpe al compás, punto justo, elegir la pieza, llevar el paso, o ninguno) más «seguir con la tarea», con el margen de P70 (`construccion.md` §7.1).
+- **Calidad y habilidad:** cada parte guarda quién la hizo; cuenta como práctica de su habilidad, y las partes difíciles (esquinas, caras de la muralla, puerta) se piden a quien dirige la obra (§7.5).
+- **Mérito:** en su casa, sin cuenta; en la obra común, cuenta para la parte de su casa y lo que pase es servicio con prestigio; en la de otra casa, *roga* (§7.6 y P67 abajo).
+- **Si no participa:** la obra sigue; si saca a su persona de la obra cuando le toca a su casa, pasa lo mismo que con cualquiera (§7.7).
 
 **Lo que puede y lo que no** (propuesta):
 - **No puede:** trazar planos, elegir sitios con la ayuda inteligente ni proponer obras con la voz del organizador (`construccion.md` §5.7).
 - **Puede:**
-  - trabajar con sus manos en la obra de su casa y en su parte de la obra común, con el gesto o con «seguir con la tarea»;
+  - trabajar con sus manos en la obra de su casa y en su parte de la obra común, en cualquier tarea de la cadena (arriba), con el gesto o con «seguir con la tarea»;
+  - trabajar en la obra de otra casa, como jornada de *roga*;
   - hablar con los suyos para que su casa haga una obra o la haga antes (tema «buscar apoyo»), como cualquiera de la casa; quién decide la obra de la casa sigue siendo la casa (`construccion.md` §4.3);
   - **pedir ayuda** para la obra de su casa, **ofrecer algo a cambio** y **devolver** lo que debe.
 - **La familia ayuda sin que se lo pidan:** cuando su casa levanta su cabaña, los de la casa trabajan en ella según la agenda. Los parientes cercanos de otras casas (padres, hijos, hermanos) pueden venir solos si ven que la obra va atrasada, según su relación y lo que tengan que hacer.
