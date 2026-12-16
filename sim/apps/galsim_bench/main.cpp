@@ -11,9 +11,10 @@
 //       The founding of the text game (agenda, food and skills on in the new
 //       castro): the history is set up first and only the years of play are
 //       timed against the budget.
-//   --sistemas   with --castro: the agenda, the food and the skills on as well.
+//   --sistemas   with --castro: the agenda, the food, the skills and the needs on as well.
 //   --perfil     time of each system per simulated day and per person-day.
 //   --sin-obras  with --fundacion: the construction (ADR 0043) off, to measure what it adds.
+//   --sin-necesidades  with --fundacion: the needs (ADR 0047) off, likewise.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -121,6 +122,7 @@ int main(int argc, char** argv) {
     bool profile = false;
     bool text = false;
     bool no_construction = false;
+    bool no_needs = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -144,6 +146,10 @@ int main(int argc, char** argv) {
             no_construction = true;
             continue;
         }
+        if (std::strcmp(arg, "--sin-necesidades") == 0) {
+            no_needs = true;
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -165,7 +171,7 @@ int main(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -229,6 +235,7 @@ int main(int argc, char** argv) {
         options.mother_size = static_cast<std::uint32_t>(mother);
         options.group_size = static_cast<std::uint32_t>(group);
         options.construction = !no_construction;
+        options.needs = !no_needs;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {
@@ -244,6 +251,7 @@ int main(int argc, char** argv) {
         options.agenda = systems;
         options.food = systems;
         options.skills = systems;
+        options.needs = systems;
         const galsim::CastroSetup setup =
             galsim::setup_castro(*world, static_cast<std::size_t>(castro), data_dir, "Castro", options);
         if (!setup) {

@@ -83,6 +83,7 @@ Objetivo: **un año de juego en menos de 2 s de núcleo** en el PC (el PC del di
 | comida | ≤ 600 ns | 450 |
 | demografía, nombres, asamblea | ≤ 100 ns entre todos | 6 |
 | construcción (0043) | ≤ 150 ns | 103 (fundación, 50 años; 66 a 10 años) |
+| necesidades (0047) | ≤ 100 ns | 36 (fundación, un año; 84 por persona con necesidades) y 44 en un castro de 6 000 con sistemas |
 | **total del núcleo** | **≤ 2 500 ns** | **1 800** |
 
 - Con 2,5 µs por persona-día, 2 s por año dan para **unas 2 200 personas simuladas al detalle** (hoy, con 1,8 µs, unas 3 000). Más allá, el mundo vivo tiene que ir **por niveles de detalle** (agregado lejos del jugador), como dice la visión.

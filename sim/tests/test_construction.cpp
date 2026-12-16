@@ -185,6 +185,7 @@ TEST_CASE("Save, load and continue: the construction goes on identically") {
 TEST_CASE("Without the construction the founding keeps the hash it had before it (ADR 0043)") {
     FoundingOptions off;
     off.construction = false;
+    off.needs = false;  // ADR 0047: the needs add their state, off as before them
     FoundingSetup setup = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE(setup);
     CHECK_FALSE(setup.construction->has_state());

@@ -71,6 +71,7 @@ namespace galsim {
 
 class ConstructionSystem;
 class DemographySystem;
+class NeedsSystem;
 class SkillsSystem;
 
 // What the construction tells the agenda about a person for a day
@@ -299,6 +300,11 @@ public:
     // reads the state of the construction at the start of the day (the day
     // before) and still writes nothing.
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
+    // The needs (owned by the same world, may be null; P380, ADR 0047): with a
+    // rest below umbral_muy at the start of the day, the weight of resting in
+    // the free choice x descanso_peso_cansada; below umbral_agotada, only the
+    // fixed tasks and rest. The agenda reads the level left by last night.
+    void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
     bool has_state() const noexcept override { return enabled_; }
 
     // Plans today for every living person with a home (replaces the plan).
@@ -335,6 +341,7 @@ private:
     const DemographySystem* demography_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
+    const NeedsSystem* needs_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1

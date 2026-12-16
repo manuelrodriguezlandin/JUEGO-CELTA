@@ -429,6 +429,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.food = systems.food;
     setup.skills = systems.skills;
     setup.construction = systems.construction;
+    setup.needs = systems.needs;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -544,6 +545,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       food_(setup.food),
       skills_(setup.skills),
       construction_(setup.construction),
+      needs_(setup.needs),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -634,6 +636,23 @@ void TextGame::report(std::ostream& out) {
     }
 
     show_food(out);
+    // The houses that sleep with much cold (P382), one line.
+    if (needs_ != nullptr) {
+        std::vector<PersonId> cold;
+        for (const PersonId id : world_.people().living()) {
+            const NeedsSystem::PersonNeeds* n = needs_->person(id);
+            if (n == nullptr || world_.people().all()[id - 1].home != castro_ || n->cold <= 6) continue;
+            const PersonId house = agenda_ != nullptr ? agenda_->household_of(id) : kNobody;
+            if (house != kNobody && std::find(cold.begin(), cold.end(), house) == cold.end()) cold.push_back(house);
+        }
+        if (!cold.empty()) {
+            std::string names;
+            for (std::size_t i = 0; i < cold.size(); ++i) {
+                names += (i == 0 ? "" : i + 1 == cold.size() ? " y " : ", ") + plain_name(cold[i]);
+            }
+            out << "Duermen con mucho frío en " << (cold.size() == 1 ? "la casa de " : "las casas de ") << names << ".\n";
+        }
+    }
     show_today(out, false);
 
     // What happened since the last report.
@@ -774,6 +793,13 @@ void TextGame::report(std::ostream& out) {
                 if (e.value == event_kind::work_close::kLeft) lines.push_back(when + "se deja " + work_label(e.subject) + ".");
                 if (e.value == event_kind::work_close::kFinished) lines.push_back(when + "queda arreglada la cubierta: " + work_label(e.subject) + ".");
                 break;
+            case event_kind::kExhaustion: {
+                const Person& p = world_.people().all()[e.subject - 1];
+                if (p.home != castro_) break;
+                lines.push_back(when + name_of(e.subject) + (p.sex == Sex::Female ? " acaba el día agotada" : " acaba el día agotado") +
+                                ": rendirá la mitad y se equivocará más mientras no descanse.");
+                break;
+            }
             case event_kind::kWorkHandedOver:
                 lines.push_back(when + "la casa de " + plain_name(static_cast<PersonId>(e.value)) +
                                 " ya tiene otra cabaña a medias y pasa esta (obra " + std::to_string(e.subject) +
@@ -1531,8 +1557,29 @@ void TextGame::show_agenda(std::string_view who, std::ostream& out) const {
             out << "murió.\n";
             continue;
         }
-        out << agenda_slot(id, 0) << " | " << agenda_slot(id, 1) << " | " << agenda_slot(id, 2) << "\n";
+        out << agenda_slot(id, 0) << " | " << agenda_slot(id, 1) << " | " << agenda_slot(id, 2);
+        const std::string note = needs_note(id);
+        if (!note.empty()) out << " (" << note << ")";
+        out << "\n";
     }
+}
+
+std::string TextGame::needs_note(PersonId id) const {
+    const NeedsSystem::PersonNeeds* n = needs_ != nullptr ? needs_->person(id) : nullptr;
+    if (n == nullptr) return {};
+    const bool female = world_.people().all()[id - 1].sex == Sex::Female;
+    const NeedsParams& p = needs_->data().params;
+    std::vector<std::string> words;
+    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "agotada" : "agotado");
+    else if (n->evening_level < p.level_very) words.emplace_back(female ? "muy cansada" : "muy cansado");
+    if (food_ != nullptr && food_->hunger_of(id) >= food_->data().params.hunger_low_days) {
+        words.emplace_back(female ? "hambrienta" : "hambriento");
+    }
+    if (n->cold > 10) words.emplace_back(female ? "aterida de frío por la noche" : "aterido de frío por la noche");
+    else if (n->cold > 6) words.emplace_back("pasa mucho frío por la noche");
+    std::string text;
+    for (const std::string& w : words) text += (text.empty() ? "" : ", ") + w;
+    return text;
 }
 
 void TextGame::show_people(std::ostream& out) const {
@@ -1568,6 +1615,8 @@ void TextGame::show_people(std::ostream& out) const {
                 << People::age_years(p, world_.days_elapsed());
             const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
             if (partner != kNobody) out << "; pareja de " << name_of(partner);
+            const std::string note = needs_note(id);
+            if (!note.empty()) out << "; " << note;
             out << "\n";
         }
     }

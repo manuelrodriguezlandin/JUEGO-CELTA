@@ -23,6 +23,7 @@ struct CastroData {
     std::optional<FoodData> food;
     std::optional<SkillsData> skills;
     std::optional<ConstructionData> construction;
+    std::optional<NeedsData> needs;
     std::string error;
 };
 
@@ -74,6 +75,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = construction.error;
         return data;
     }
+    NeedsLoadResult needs = load_needs(data_dir + "/necesidades.json", *agenda.data);
+    if (!needs) {
+        data.error = needs.error;
+        return data;
+    }
+    data.needs = std::move(needs.data);
     data.construction = std::move(construction.data);
     data.skills = std::move(skills.data);
     data.food = std::move(food.data);
@@ -108,6 +115,11 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.agenda->set_construction(setup.construction);
     setup.food->set_construction(setup.construction);
     setup.assembly->set_construction(setup.construction);
+    setup.needs = static_cast<NeedsSystem*>(world.add_system(
+        std::make_unique<NeedsSystem>(*data.needs, setup.agenda, setup.food, setup.construction)));
+    setup.agenda->set_needs(setup.needs);
+    setup.food->set_needs(setup.needs);
+    setup.construction->set_needs(setup.needs);
     return setup;
 }
 
@@ -235,6 +247,7 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
         setup.agenda->plan_today(world);
     }
     if (options.food && setup.settlement != kNoSettlement) setup.food->enable(world, setup.settlement);
+    if (options.needs && setup.settlement != kNoSettlement) setup.needs->enable(world, setup.settlement);
     return setup;
 }
 
@@ -305,6 +318,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->force_next_events(options.forced_first_events);
             systems.food->enable(world, founded);
         }
+        if (options.needs) systems.needs->enable(world, founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -314,6 +328,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.food = systems.food;
         result.skills = systems.skills;
         result.construction = systems.construction;
+        result.needs = systems.needs;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

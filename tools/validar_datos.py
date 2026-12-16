@@ -46,6 +46,10 @@ Rules (see data/README.md):
     going up, the four species with their amounts; "clima": every named parameter
     (CLIMATE_PARAMETERS), the eight weather events with codes, letters and dates,
     and one response per crop with the multipliers A-G and T in 0..1;
+    "necesidades" (ADR 0047): every named parameter once (NEEDS_PARAMETERS),
+    the word thresholds going down, one "dureza" in 0..1.5 for every activity
+    of actividades.json (0 for "descansar"), the six places to sleep
+    (NEEDS_SITES) and the twelve months with a mean temperature;
     "construccion" (ADR 0043): works, tasks, materials, sources, tools, sites,
     months 1-12, the norm 100 lists and every named parameter (check_construction);
     "habilidades" (ADR 0037): one "curva" and one "efectos_nivel" with their
@@ -1632,6 +1636,104 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: los umbrales de calidad deben ir subiendo")
 
 
+# Twin of kNeedsParameters in sim/src/needs.cpp: id -> (unit, lo, hi, kind).
+NEEDS_PARAMETERS = {
+    "nivel_inicial": ("puntos", 50, 100, "num"), "coste_hora": ("puntos", 1, 6, "num"),
+    "recuperacion_noche": ("proporcion", 0.2, 0.9, "num"), "recuperacion_descanso_hora": ("proporcion", 0, 0.1, "num"),
+    "coste_menores": ("factor", 0, 1, "num"), "edad_coste_completo": ("anios", 6, 16, "int"),
+    "umbral_algo": ("puntos", 0, 100, "num"), "umbral_cansada": ("puntos", 0, 100, "num"),
+    "umbral_muy": ("puntos", 0, 100, "num"), "umbral_agotada": ("puntos", 0, 100, "num"),
+    "umbral_rinde": ("puntos", 0, 100, "num"), "factor_cansada": ("factor", 0, 1, "num"),
+    "factor_muy": ("factor", 0, 1, "num"), "factor_agotada": ("factor", 0, 1, "num"),
+    "calidad_menos_muy": ("grados", 0, 4, "int"), "calidad_menos_agotada": ("grados", 0, 4, "int"),
+    "descanso_peso_cansada": ("factor", 1, 10, "num"), "parte_almuerzo": ("proporcion", 0, 1, "num"),
+    "noche_bajo_media": ("grados", 2, 8, "num"), "correccion_epoca": ("grados", -1.5, 0.5, "num"),
+    "ola_frio_c": ("grados", 0, 10, "num"), "ola_frio_dias": ("dias", 1, 30, "int"),
+    "ropa_c": ("grados", 0, 8, "num"), "lecho_c": ("grados", 0, 5, "num"),
+    "confort_c": ("grados", 10, 20, "num"), "frio_calidad_k": ("factor", 0, 0.2, "num"),
+    "frio_calidad_min": ("proporcion", 0, 1, "num"), "umbral_noche_fria": ("grados", 1, 15, "int"),
+    "riesgo_muy": ("factor", 1, 10, "num"), "riesgo_agotada": ("factor", 1, 10, "num"),
+    "riesgo_hambre": ("factor", 1, 10, "num"),
+}
+NEEDS_SITES = ("cabana_acabada", "cabana_habitable", "con_parientes", "castro_viejo", "abrigo", "al_raso")
+
+
+def check_needs(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::needs_from_json (sim/src/needs.cpp), file necesidades.json."""
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = [r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"]
+    seen: dict = {}
+    hardness: dict = {}
+    sites: set = set()
+    months: set = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        rid = rec.get("id")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, NEEDS_PARAMETERS, seen, errors)
+        elif kind == "dureza":
+            if rid not in activities:
+                errors.append(f"{where}: actividad desconocida en actividades.json")
+            elif rid in hardness:
+                errors.append(f"{where}: dureza repetida")
+            value = rec.get("valor")
+            if not is_number(value) or not 0 <= value <= 1.5:
+                errors.append(f"{where}: 'valor' debe estar entre 0 y 1,5")
+            else:
+                hardness[rid] = value
+        elif kind == "dormir":
+            if rid not in NEEDS_SITES:
+                errors.append(f"{where}: los sitios de dormir son {list(NEEDS_SITES)}")
+            elif rid in sites:
+                errors.append(f"{where}: sitio repetido")
+            sites.add(rid)
+            for key, lo, hi in (("calidad", 0, 1), ("abrigo_c", 0, 20), ("camino_dureza", 0, 1.5)):
+                if not is_number(rec.get(key)) or not lo <= rec[key] <= hi:
+                    errors.append(f"{where}: '{key}' debe estar entre {lo} y {hi}")
+            if not is_int(rec.get("camino_min")) or not 0 <= rec["camino_min"] <= 240:
+                errors.append(f"{where}: 'camino_min' debe ser un entero entre 0 y 240")
+            if not isinstance(rec.get("lecho"), bool):
+                errors.append(f"{where}: 'lecho' debe ser true o false")
+        elif kind == "temperatura":
+            month = rec.get("mes")
+            if not is_int(month) or not 1 <= month <= 12:
+                errors.append(f"{where}: 'mes' debe ser 1-12")
+            elif month in months:
+                errors.append(f"{where}: mes repetido")
+            else:
+                months.add(month)
+            if not is_number(rec.get("media_c")) or not -20 <= rec["media_c"] <= 40:
+                errors.append(f"{where}: 'media_c' debe estar entre -20 y 40")
+        else:
+            errors.append(f"{where}: 'tipo' desconocido")
+    for pid in NEEDS_PARAMETERS:
+        if pid not in seen:
+            errors.append(f"{rel}: falta el parámetro {pid!r}")
+    for aid in activities:
+        if aid not in hardness:
+            errors.append(f"{rel}: falta la dureza de {aid!r}")
+    if hardness.get("descansar", 0) != 0:
+        errors.append(f"{rel}: descansar no puede cansar (dureza 0)")
+    for site in NEEDS_SITES:
+        if site not in sites:
+            errors.append(f"{rel}: falta el sitio de dormir {site!r}")
+    if len(months) != 12:
+        errors.append(f"{rel}: faltan meses de 'temperatura'")
+    t = [seen.get(k, 0) for k in ("umbral_algo", "umbral_cansada", "umbral_muy", "umbral_agotada")]
+    if not t[0] > t[1] > t[2] > t[3]:
+        errors.append(f"{rel}: umbral_algo > umbral_cansada > umbral_muy > umbral_agotada")
+    if seen.get("umbral_rinde", 100) < seen.get("umbral_muy", 0):
+        errors.append(f"{rel}: umbral_rinde debe ser >= umbral_muy")
+    if not seen.get("factor_cansada", 1) >= seen.get("factor_muy", 1) >= seen.get("factor_agotada", 0):
+        errors.append(f"{rel}: factor_cansada >= factor_muy >= factor_agotada")
+    if seen.get("calidad_menos_muy", 0) > seen.get("calidad_menos_agotada", 4):
+        errors.append(f"{rel}: calidad_menos_muy <= calidad_menos_agotada")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -1639,7 +1741,7 @@ SCHEMA_CHECKS = {
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
-    "construccion": check_construction,
+    "construccion": check_construction, "necesidades": check_needs,
 }
 
 
