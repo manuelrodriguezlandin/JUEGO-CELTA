@@ -48,9 +48,43 @@ inline constexpr std::uint32_t kNone = 0;  // invalid
 // No effect on the simulation: the world applies it and logs it. A bookmark in
 // the chronicle for front-ends, and the test of the whole pipeline.
 inline constexpr std::uint32_t kMarker = 1;
-// The kinds of the seasonal assembly ("Un año en Castrolandín", ADR 0020 §1:
-// what to sow, how much to store, which common work, extra effort) are added
-// here when their design is approved; each one is handled by its system.
+// The proposals of the seasonal assembly and the answers to the dilemmas of
+// "Un año en Castrolandín" (contract of docs/diseno/un-ano-en-castrolandin.md
+// §4.1, ADR 0027). The kinds and the meaning of target and params are fixed by
+// that contract; the systems that handle them (assembly, fields, food, work,
+// relations between castros) do not exist yet, so until then the world
+// rejects them with order_reason::kNoSystemYet. All of them take the player's
+// castro as target (dilemmas: the house or castro concerned) and params[3] is
+// always "insist" (0 or 1).
+// Proposals (target: the player's settlement).
+inline constexpr std::uint32_t kRoofOrField = 100;        // p0 % of arms to the hut, p1 days (0 = until roofed)
+inline constexpr std::uint32_t kSpringSowing = 101;       // p0 % millet, p1 % beans, p2 % of the area asked
+inline constexpr std::uint32_t kRationing = 102;          // p0 % of need, p1 use acorns (0/1), p2 days (0 = to harvest)
+inline constexpr std::uint32_t kBorrowOxen = 103;         // p0 settlement asked, p1 days, p2 workdays offered
+inline constexpr std::uint32_t kHarvestEffort = 104;      // p0 max hours (0 = none), p1 0 always / 1 only if rain
+inline constexpr std::uint32_t kHarvestHelp = 105;        // p0 settlement, p1 workdays offered, p2 workdays asked
+inline constexpr std::uint32_t kHarvestStore = 106;       // p0 reserve weeks, p1 % extra seed, p2 feast (0/1)
+inline constexpr std::uint32_t kWinterSowing = 107;       // p0 % of the area asked, p1 % emmer (rest barley)
+inline constexpr std::uint32_t kAcornStore = 108;         // p0 weeks of food in acorns
+inline constexpr std::uint32_t kWinteringStock = 109;     // p0 change in % of the herd slaughtered (-10..10)
+inline constexpr std::uint32_t kCommonWork = 110;         // p0 work type (1-3), p1 stretches, p2 plan (0)
+inline constexpr std::uint32_t kClearLand = 111;          // p0 tenths of a hectare
+inline constexpr std::uint32_t kSolsticeFeast = 112;      // p0 days of food per house
+inline constexpr std::uint32_t kFirstProposal = kRoofOrField;
+inline constexpr std::uint32_t kLastProposal = kSolsticeFeast;
+// Answers to a dilemma (p0 dilemma number, p1 option, p2 amount, p3 insist).
+inline constexpr std::uint32_t kDilemmaSpringGap = 200;   // target: the house in need
+inline constexpr std::uint32_t kDilemmaRainOnCrop = 201;  // target: the settlement
+inline constexpr std::uint32_t kDilemmaDefaulter = 202;   // target: the house that does not comply
+inline constexpr std::uint32_t kDilemmaMarriage = 203;    // target: the house of origin
+inline constexpr std::uint32_t kFirstDilemma = kDilemmaSpringGap;
+inline constexpr std::uint32_t kLastDilemma = kDilemmaMarriage;
+constexpr bool is_proposal(std::uint32_t kind) noexcept { return kind >= kFirstProposal && kind <= kLastProposal; }
+constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDilemma && kind <= kLastDilemma; }
+// Kinds defined by a design contract (whether or not a system handles them yet).
+constexpr bool is_designed(std::uint32_t kind) noexcept {
+    return kind == kMarker || is_proposal(kind) || is_dilemma(kind);
+}
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -68,6 +102,13 @@ inline constexpr std::uint32_t kInvalidTarget = 2;  // the person, house or sett
 inline constexpr std::uint32_t kInvalidParams = 3;  // parameters out of range for the kind
 inline constexpr std::uint32_t kNotPossible = 4;    // valid, but cannot be done that day
 inline constexpr std::uint32_t kDeclined = 5;       // the people concerned did not agree
+// From the contract of the assembly (un-ano-en-castrolandin.md §4.1):
+inline constexpr std::uint32_t kPostponed = 6;      // the assembly leaves it for later
+inline constexpr std::uint32_t kNoRoom = 7;         // already 3 proposals, or one of that kind
+inline constexpr std::uint32_t kClosed = 8;         // the dilemma or the assembly is already over
+// A kind defined by the design (order_kind::is_designed) that no system of this
+// world handles yet: the mechanic is still to be built (ADR 0027).
+inline constexpr std::uint32_t kNoSystemYet = 9;
 }  // namespace order_reason
 
 enum class OrderStatus : std::uint8_t { kPending = 0, kApplied = 1, kRejected = 2, kCancelled = 3 };
@@ -144,15 +185,36 @@ private:
 };
 
 // An order script for the command line and tests: a JSON file such as
-//   {"formato": 1, "ordenes": [{"dia": 10, "tipo": 1, "sujeto": 0, "parametros": [3]}]}
+//   {"formato": 1, "ordenes": [{"dia": 10, "enviada": 9, "tipo": 1, "sujeto": 0, "parametros": [3]}]}
 // where "dia" counts from the first day of play (1 = the day after the game
 // starts), "sujeto" and "parametros" (up to kOrderParams integers) are optional.
+// "enviada" (optional, default 0 = the start of play) is the day on which the
+// player gave the order, counted the same way: it must be before "dia" and must
+// not go backwards along the list. The submission day is part of the order
+// (and of the state hash), so a game played day by day is only repeated
+// exactly if each order is submitted on the same day (ADR 0027).
+struct ScriptedOrder : OrderRequest {
+    std::int64_t sent = 0;  // Day of submission, relative to the start of play.
+};
 struct OrderScript {
-    std::vector<OrderRequest> orders;  // Days relative to the start of play.
-    std::string error;                 // Empty on success.
+    std::vector<ScriptedOrder> orders;  // Days relative to the start of play.
+    std::string error;                  // Empty on success.
     explicit operator bool() const noexcept { return error.empty(); }
 };
 OrderScript load_order_script(const std::string& path);
 OrderScript parse_order_script(std::string_view text);
+
+// The script of `orders` (days relative to the start of play), in the format
+// read by parse_order_script, one order per line.
+std::string format_order_script(std::span<const ScriptedOrder> orders);
+
+class World;
+
+// Plays `days` days of `world` from today (the start of play), submitting each
+// order of `script` on its "enviada" day before stepping that day, in script
+// order; orders sent after the last day are not submitted. Returns false (with
+// the reason in `error`, and the world stopped on that day) if the world
+// refuses an order, e.g. a "dia" not after "enviada" or a test kind.
+bool play_order_script(World& world, const OrderScript& script, std::int64_t days, std::string& error);
 
 }  // namespace galsim

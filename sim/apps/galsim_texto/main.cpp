@@ -1,0 +1,188 @@
+// Text prototype of "Un año en Castrolandín", stage 1 (ADR 0027).
+//
+//   galsim_texto                                  play from the keyboard
+//   galsim_texto --guion partida.txt              play the commands of a file
+//   galsim_texto --guion -                        play the commands of stdin
+//   galsim_texto --repetir ordenes.json --dias N  repeat a game from its orders
+//
+// Output is in Spanish because it is read by the creative director.
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <string>
+
+#include "galsim/calendar.hpp"
+#include "galsim/orders.hpp"
+#include "text_game.hpp"
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+namespace {
+
+void print_usage() {
+    std::cout << "Uso: galsim_texto [opciones]\n"
+                 "  --seed N         semilla de la partida (por defecto 42)\n"
+                 "  --start-bce N    año de la fundación antes de Cristo (por defecto 300)\n"
+                 "  --start-year N   año de la fundación en numeración astronómica (0 = 1 a. C.)\n"
+                 "  --alto N         personas de Alto do Castro antes de la salida (por defecto 70)\n"
+                 "  --grupo N        personas que salen a fundar Castrolandín (por defecto 28)\n"
+                 "  --historia N     años de Alto do Castro simulados antes (por defecto 30)\n"
+                 "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
+                 "  --guion RUTA     lee las órdenes de juego de un archivo (- = de la entrada estándar)\n"
+                 "  --grabar RUTA    dónde se graban tus órdenes (por defecto ordenes-partida.json)\n"
+                 "  --repetir RUTA   repite una partida con esas órdenes, sin preguntar nada\n"
+                 "  --dias N         con --repetir, cuántos días se juegan\n"
+                 "  --help           muestra esta ayuda\n"
+                 "Dentro de la partida, escribe «ayuda».\n";
+}
+
+bool parse_i64(const char* text, std::int64_t& out) {
+    char* end = nullptr;
+    const long long value = std::strtoll(text, &end, 10);
+    if (end == text || *end != '\0') return false;
+    out = value;
+    return true;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+#ifdef _WIN32
+    // The text is UTF-8: make the Windows console show and read it as such.
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+    galsim::text::GameOptions options;
+    options.data_dir = GALSIM_DATA_DIR;
+    options.record_path = "ordenes-partida.json";
+    std::string script_path;
+    std::string replay_path;
+    std::int64_t replay_days = -1;
+
+    for (int i = 1; i < argc; ++i) {
+        const char* arg = argv[i];
+        const bool has_value = i + 1 < argc;
+        if (std::strcmp(arg, "--help") == 0) {
+            print_usage();
+            return 0;
+        }
+        if (has_value && std::strcmp(arg, "--datos") == 0) {
+            options.data_dir = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--guion") == 0) {
+            script_path = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--grabar") == 0) {
+            options.record_path = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--repetir") == 0) {
+            replay_path = argv[++i];
+            continue;
+        }
+        std::int64_t value = 0;
+        if (!has_value || !parse_i64(argv[i + 1], value)) {
+            std::cerr << "Opción no válida o sin valor: " << arg << "\n";
+            print_usage();
+            return 2;
+        }
+        ++i;
+        if (std::strcmp(arg, "--seed") == 0) {
+            options.seed = static_cast<std::uint64_t>(value);
+        } else if (std::strcmp(arg, "--start-bce") == 0 && value >= 1 && value <= 1000000) {
+            options.start_year = galsim::from_bce(static_cast<std::int32_t>(value));
+        } else if (std::strcmp(arg, "--start-year") == 0 && value >= -1000000 && value <= 1000000) {
+            options.start_year = static_cast<std::int32_t>(value);
+        } else if (std::strcmp(arg, "--alto") == 0 && value > 0 && value <= 100000) {
+            options.founding.mother_size = static_cast<std::uint32_t>(value);
+        } else if (std::strcmp(arg, "--grupo") == 0 && value > 0 && value <= 100000) {
+            options.founding.group_size = static_cast<std::uint32_t>(value);
+        } else if (std::strcmp(arg, "--historia") == 0 && value > 0 && value <= 200) {
+            options.founding.history_years = static_cast<std::int32_t>(value);
+        } else if (std::strcmp(arg, "--dias") == 0 && value >= 0 && value <= 1000 * galsim::kDaysPerYear) {
+            replay_days = value;
+        } else {
+            std::cerr << "Opción desconocida o fuera de rango: " << arg << "\n";
+            print_usage();
+            return 2;
+        }
+    }
+    if (!replay_path.empty() && (replay_days < 0 || !script_path.empty())) {
+        std::cerr << "--repetir necesita --dias y no se combina con --guion\n";
+        return 2;
+    }
+
+    galsim::OrderScript replay_script;
+    if (!replay_path.empty()) {
+        replay_script = galsim::load_order_script(replay_path);
+        if (!replay_script) {
+            std::cerr << "No se pueden leer las órdenes: " << replay_script.error << "\n";
+            return 1;
+        }
+    }
+
+    std::cout << "Preparando la fundación (simulando la historia de Alto do Castro)...\n" << std::flush;
+    std::string error;
+    const std::unique_ptr<galsim::text::TextGame> game = galsim::text::TextGame::create(options, error);
+    if (game == nullptr) {
+        std::cerr << "No se puede preparar la fundación: " << error << "\n";
+        return 1;
+    }
+    if (!replay_path.empty()) {
+        if (!game->replay(replay_script, replay_days, std::cout, error)) {
+            std::cerr << "Orden no válida: " << error << "\n";
+            return 1;
+        }
+        return 0;
+    }
+
+    std::ifstream file;
+    const bool from_script = !script_path.empty();
+    if (from_script && script_path != "-") {
+        file.open(script_path, std::ios::binary);
+        if (!file) {
+            std::cerr << "No se puede abrir el guion " << script_path << "\n";
+            return 1;
+        }
+    }
+    std::istream& in = from_script && script_path != "-" ? static_cast<std::istream&>(file) : std::cin;
+
+    game->intro(std::cout);
+    std::string line;
+    while (true) {
+        if (!from_script) std::cout << "\n> " << std::flush;
+        if (!std::getline(in, line)) {
+            if (!from_script) std::cout << "\n";
+            break;
+        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (from_script) {
+            // The script reads like a game played by hand; its comments go
+            // straight through, without a prompt.
+            const std::size_t first = line.find_first_not_of(" \t");
+            if (first == std::string::npos || line[first] == '#') {
+                std::cout << line << "\n";
+                continue;
+            }
+            std::cout << "\n> " << line << "\n";
+        }
+        if (!game->execute(line, std::cout)) break;
+    }
+    game->finish(std::cout);
+    return 0;
+}

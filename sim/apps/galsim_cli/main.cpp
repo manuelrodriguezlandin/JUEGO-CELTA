@@ -286,24 +286,22 @@ int main(int argc, char** argv) {
     }
     galsim::World& world = *holder;
     const std::string start = galsim::format_date_es(world.date());
+    galsim::OrderScript script;
     if (!orders_path.empty()) {
-        const galsim::OrderScript script = galsim::load_order_script(orders_path);
+        script = galsim::load_order_script(orders_path);
         if (!script) {
             std::fprintf(stderr, "No se pueden leer las órdenes: %s\n", script.error.c_str());
             return 1;
         }
-        for (galsim::OrderRequest request : script.orders) {
-            request.day += world.days_elapsed();
-            if (world.submit_order(request) == galsim::kNoOrder) {
-                std::fprintf(stderr, "Orden no válida (día %lld, tipo %u)\n",
-                             static_cast<long long>(request.day - world.days_elapsed()), request.kind);
-                return 1;
-            }
-        }
     }
 
+    // Each order is submitted on its "enviada" day, as the player gave it (ADR 0027).
     const auto t0 = std::chrono::steady_clock::now();
-    world.step_days(days);
+    std::string order_error;
+    if (!galsim::play_order_script(world, script, days, order_error)) {
+        std::fprintf(stderr, "Orden no válida: %s\n", order_error.c_str());
+        return 1;
+    }
     const auto t1 = std::chrono::steady_clock::now();
     const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 

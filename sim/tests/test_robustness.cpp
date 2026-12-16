@@ -334,7 +334,7 @@ TEST_CASE("Corrupt order queues in a save are rejected or still run") {
 
 TEST_CASE("Corrupt order scripts are rejected or read without crashing") {
     const std::string script =
-        R"({"formato": 1, "ordenes": [{"dia": 10, "tipo": 1, "sujeto": 3, "parametros": [1, -2]}, {"dia": 400, "tipo": 1}]})";
+        R"({"formato": 1, "ordenes": [{"dia": 10, "tipo": 1, "sujeto": 3, "parametros": [1, -2]}, {"dia": 400, "enviada": 20, "tipo": 101}]})";
     REQUIRE(parse_order_script(script));
     Rng rng(20261217);
     int rejected = 0;
@@ -347,11 +347,15 @@ TEST_CASE("Corrupt order scripts are rejected or read without crashing") {
             ++rejected;
             continue;
         }
-        // Whatever was read can be submitted to a world without breaking it.
+        // Whatever was read can be played on a world without breaking it
+        // (ADR 0027: each order submitted on its "enviada" day).
         World world(WorldConfig{});
-        for (const OrderRequest& r : parsed.orders) (void)world.submit_order(r);
-        world.step_days(500);
-        CHECK(world.days_elapsed() == 500);
+        std::string error;
+        if (play_order_script(world, parsed, 500, error)) {
+            CHECK(world.days_elapsed() == 500);
+        } else {
+            CHECK_FALSE(error.empty());
+        }
     }
     CHECK(rejected > 0);
 }

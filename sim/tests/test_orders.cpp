@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "galsim/calendar.hpp"
@@ -408,4 +409,86 @@ TEST_CASE("Order scripts are read strictly") {
         CHECK_FALSE(parse_order_script(bad));
     }
     CHECK_FALSE(load_order_script("/nonexistent/ordenes.json"));
+}
+
+TEST_CASE("Designed kinds without a system are rejected as such, unknown kinds as unknown") {
+    World world = testing::make_test_world(1);
+    const OrderId sowing = world.submit_order(request(2, order_kind::kSpringSowing, 1, 76));
+    const OrderId dilemma = world.submit_order(request(2, order_kind::kDilemmaMarriage, 1, 1));
+    const OrderId unknown = world.submit_order(request(2, 999));
+    REQUIRE(sowing != kNoOrder);
+    REQUIRE(dilemma != kNoOrder);
+    REQUIRE(unknown != kNoOrder);
+    world.step_days(2);
+    CHECK(world.orders().find(sowing)->reason == order_reason::kNoSystemYet);
+    CHECK(world.orders().find(dilemma)->reason == order_reason::kNoSystemYet);
+    CHECK(world.orders().find(unknown)->reason == order_reason::kUnknownKind);
+    for (std::uint32_t kind = 0; kind < 300; ++kind) {
+        INFO(kind);
+        const bool designed = kind == order_kind::kMarker || (kind >= 100 && kind <= 112) || (kind >= 200 && kind <= 203);
+        CHECK(order_kind::is_designed(kind) == designed);
+    }
+}
+
+TEST_CASE("Order scripts keep the day each order was given") {
+    const OrderScript script = parse_order_script(
+        R"({"formato": 1, "ordenes": [{"dia": 3, "tipo": 1}, {"dia": 10, "enviada": 4, "tipo": 101, "sujeto": 2, "parametros": [85, 15, 100, 0]}, {"dia": 5, "enviada": 4, "tipo": 1}]})");
+    REQUIRE_MESSAGE(script, script.error);
+    REQUIRE(script.orders.size() == 3);
+    CHECK(script.orders[0].sent == 0);
+    CHECK(script.orders[1].sent == 4);
+    CHECK(script.orders[2].day == 5);
+
+    // format_order_script writes what parse_order_script reads.
+    const OrderScript again = parse_order_script(format_order_script(script.orders));
+    REQUIRE_MESSAGE(again, again.error);
+    REQUIRE(again.orders.size() == 3);
+    for (std::size_t i = 0; i < 3; ++i) {
+        CHECK(again.orders[i].day == script.orders[i].day);
+        CHECK(again.orders[i].sent == script.orders[i].sent);
+        CHECK(again.orders[i].kind == script.orders[i].kind);
+        CHECK(again.orders[i].target == script.orders[i].target);
+        CHECK(again.orders[i].params == script.orders[i].params);
+    }
+    CHECK(parse_order_script(format_order_script({})));
+
+    for (const char* bad : {
+             R"({"formato": 1, "ordenes": [{"dia": 3, "enviada": 3, "tipo": 1}]})",   // given on its own day
+             R"({"formato": 1, "ordenes": [{"dia": 3, "enviada": -1, "tipo": 1}]})",
+             R"({"formato": 1, "ordenes": [{"dia": 3, "enviada": 1.5, "tipo": 1}]})",
+             R"({"formato": 1, "ordenes": [{"dia": 9, "enviada": 5, "tipo": 1}, {"dia": 9, "enviada": 4, "tipo": 1}]})",
+             R"({"formato": 1, "ordenes": [{"dia": 9, "enviada": 5, "tipo": 1}, {"dia": 9, "tipo": 1}]})",
+         }) {
+        INFO(bad);
+        CHECK_FALSE(parse_order_script(bad));
+    }
+}
+
+TEST_CASE("Playing a script submits each order on the day it was given") {
+    const OrderScript script = parse_order_script(
+        R"({"formato": 1, "ordenes": [{"dia": 3, "tipo": 1}, {"dia": 9, "enviada": 4, "tipo": 1, "parametros": [7]}, {"dia": 30, "enviada": 25, "tipo": 1}]})");
+    REQUIRE(script);
+    World by_hand = testing::make_test_world(1);
+    by_hand.step_days(5);  // the game starts on day 5
+    World scripted = testing::make_test_world(1);
+    scripted.step_days(5);
+
+    REQUIRE(by_hand.submit_order(request(5 + 3, order_kind::kMarker)) != kNoOrder);
+    by_hand.step_days(4);
+    REQUIRE(by_hand.submit_order(request(5 + 9, order_kind::kMarker, 7)) != kNoOrder);
+    by_hand.step_days(16);  // the third order would be given on day 25: after the end
+
+    std::string error;
+    REQUIRE_MESSAGE(play_order_script(scripted, script, 20, error), error);
+    CHECK(scripted.days_elapsed() == 25);
+    CHECK(scripted.orders().size() == 2);
+    CHECK(scripted.orders().find(2)->submitted_day == 9);
+    CHECK(scripted.state_hash() == by_hand.state_hash());
+
+    // An order the world refuses stops the play with a reason.
+    OrderScript refused = script;
+    refused.orders[1].kind = order_kind::kTestFirst;
+    World stopped = testing::make_test_world(1);
+    CHECK_FALSE(play_order_script(stopped, refused, 20, error));
+    CHECK(error.find("order 1") != std::string::npos);
 }

@@ -1,0 +1,58 @@
+# ctest texto_repeticion (ADR 0027): a year of the text prototype played by
+# script must be repeated exactly from the orders it recorded, by
+# galsim_texto --repetir and by galsim --ordenes (same state hash).
+#   cmake -DTEXTO=... -DGALSIM=... -DGUION=... -DWORK=... -P texto_repeticion.cmake
+
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+set(orders "${WORK}/ordenes.json")
+
+execute_process(COMMAND "${TEXTO}" --guion "${GUION}" --grabar "${orders}"
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+file(WRITE "${WORK}/partida.txt" "${played}")
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "galsim_texto --guion failed (${result}): ${played_err}")
+endif()
+string(REGEX MATCH "Huella final: ([0-9a-f]+)" _ "${played}")
+set(hash_played "${CMAKE_MATCH_1}")
+string(REGEX MATCH "Días jugados: ([0-9]+)" _ "${played}")
+set(days "${CMAKE_MATCH_1}")
+if(hash_played STREQUAL "" OR days STREQUAL "")
+  message(FATAL_ERROR "no final hash or day count in the game output (see ${WORK}/partida.txt)")
+endif()
+if(days LESS 365)
+  message(FATAL_ERROR "the script plays ${days} days, not a whole year")
+endif()
+foreach(needle "aplicada" "todavía no se puede tratar")
+  string(FIND "${played}" "${needle}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "\"${needle}\" missing from the game output (see ${WORK}/partida.txt)")
+  endif()
+endforeach()
+if(NOT EXISTS "${orders}")
+  message(FATAL_ERROR "the game did not record its orders in ${orders}")
+endif()
+
+execute_process(COMMAND "${TEXTO}" --repetir "${orders}" --dias "${days}"
+  OUTPUT_VARIABLE replayed ERROR_VARIABLE replayed_err RESULT_VARIABLE result)
+file(WRITE "${WORK}/repeticion.txt" "${replayed}")
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "galsim_texto --repetir failed (${result}): ${replayed_err}")
+endif()
+string(REGEX MATCH "Huella final: ([0-9a-f]+)" _ "${replayed}")
+set(hash_replayed "${CMAKE_MATCH_1}")
+
+execute_process(COMMAND "${GALSIM}" --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda
+                        --days "${days}" --ordenes "${orders}"
+  OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
+file(WRITE "${WORK}/galsim.txt" "${batch}")
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "galsim --ordenes failed (${result}): ${batch_err}")
+endif()
+string(REGEX MATCH "Huella estado: +([0-9a-f]+)" _ "${batch}")
+set(hash_batch "${CMAKE_MATCH_1}")
+
+message(STATUS "played ${days} days: ${hash_played}; galsim_texto --repetir: ${hash_replayed}; galsim --ordenes: ${hash_batch}")
+if(NOT hash_played STREQUAL hash_replayed OR NOT hash_played STREQUAL hash_batch)
+  message(FATAL_ERROR "the repeated game differs (outputs in ${WORK})")
+endif()

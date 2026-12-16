@@ -11,3 +11,5 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Huellas: un `hash_mix` por campo; empaquetar con desplazamientos en un u64 pierde lo primero (QA H1 de la agenda).
 - `std::vector<std::optional<T>>` grande por día cuesta (se pone a cero entero): reservarlo solo cuando haga falta. Un `Fixed` dividido en un bucle caliente se cambia por `uniform_int(1, n) > k`.
 - Las pruebas de texto sobre `data/` deben quitar `\r` (la CI de Windows usa CRLF).
+- `submitted_day` entra en la huella de las órdenes: repetir una partida jugada día a día exige enviar cada orden el mismo día (`"enviada"` del guion, `play_order_script`; ADR 0027). Cualquier front-end nuevo graba así sus órdenes.
+- Prototipo en texto: `galsim_texto` (lógica en `galsim_text`, pruebas sin teclado); la prueba `texto_repeticion` (cmake -P) compara la huella de la partida, de `--repetir` y de `galsim --agenda --ordenes`.
