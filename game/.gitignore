@@ -1,0 +1,12 @@
+# Unreal project (ADR 0045): everything the engine or Visual Studio regenerates.
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+.vs/
+*.sln
+*.slnx
+*.VC.db
+.vsconfig

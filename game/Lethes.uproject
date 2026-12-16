@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Lethes: Terra Castrexa. Unreal presentation layer over the galsim simulation core (ADR 0001, 0045).",
+	"Modules": [
+		{
+			"Name": "Lethes",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"CoreUObject"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GalSim",
+			"Enabled": true
+		}
+	]
+}

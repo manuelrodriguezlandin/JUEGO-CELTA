@@ -62,5 +62,7 @@ jobs:
           python-version: "3.12"
       - name: Validate data files
         run: python3 tools/validar_datos.py
+      - name: Validate the Unreal project descriptors (ADR 0045)
+        run: python3 tools/validar_unreal.py
       - name: Demographic consistency check (smoke run)
         run: python3 tools/demografia.py --women 2000

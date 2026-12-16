@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "galsim/c_api.h"
+#include "galsim/c_frontend.h"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/scenario.hpp"
@@ -269,4 +270,23 @@ TEST_CASE("C API reads the works, the houses and where they sleep as the core ha
     galsim_world_destroy(castro);
     CHECK(galsim_world_work_label(nullptr, 0, nullptr, 0) == 0);
     galsim_world_destroy(world);
+}
+
+TEST_CASE("c_frontend.h is valid C++ and maps the day to the agenda slots (ADR 0045)") {
+    galsim_fe_person person{};
+    CHECK(galsim_fe_slot_at(&person, 0) == GALSIM_SLOT_MORNING);  // no agenda: three equal parts
+    CHECK(galsim_fe_slot_at(&person, 333) == GALSIM_SLOT_MORNING);
+    CHECK(galsim_fe_slot_at(&person, 334) == GALSIM_SLOT_AFTERNOON);
+    CHECK(galsim_fe_slot_at(&person, 5000) == GALSIM_SLOT_EVENING);
+    person.has_agenda = 1;
+    person.minutes[0] = 300;
+    person.minutes[1] = 300;
+    person.minutes[2] = 400;
+    CHECK(galsim_fe_slot_at(&person, 299) == GALSIM_SLOT_MORNING);
+    CHECK(galsim_fe_slot_at(&person, 300) == GALSIM_SLOT_AFTERNOON);
+    CHECK(galsim_fe_slot_at(&person, 600) == GALSIM_SLOT_EVENING);
+    CHECK(galsim_fe_slot_at(nullptr, 999) == GALSIM_SLOT_EVENING);
+    CHECK(galsim_fe_read_person(nullptr, 1, 0, &person) == 0);
+    char error[8] = "";
+    CHECK(galsim_fe_start(1, nullptr, error, sizeof error) == nullptr);
 }

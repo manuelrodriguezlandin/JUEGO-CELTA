@@ -19,6 +19,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "galsim/c_api.h"
 
@@ -81,6 +82,8 @@ static inline int galsim_fe_read_person(const galsim_world* world, uint32_t id, 
     galsim_fe_person result;
     uint32_t slot;
     uint32_t home;
+    memset(&person, 0, sizeof person);
+    memset(&result, 0, sizeof result);
     if (world == NULL || out == NULL || galsim_world_person(world, id, &person) == 0) return 0;
     if (person.death_day != INT64_MAX) return 0;
     home = galsim_world_person_home(world, id);
@@ -93,11 +96,9 @@ static inline int galsim_fe_read_person(const galsim_world* world, uint32_t id, 
     result.housing = galsim_world_person_housing(world, id, &result.sleeps_in);
     result.age_years = (int32_t)((galsim_world_days_elapsed(world) - person.birth_day) / GALSIM_FE_DAYS_PER_YEAR);
     result.sex = person.sex;
-    result.has_agenda = 0u;
-    result.reserved[0] = 0u;
-    result.reserved[1] = 0u;
     for (slot = 0u; slot < GALSIM_AGENDA_SLOTS; ++slot) {
         galsim_agenda_entry entry;
+        memset(&entry, 0, sizeof entry);
         result.activity[slot] = GALSIM_ACTIVITY_REST;
         result.place[slot] = GALSIM_PLACE_HOME;
         result.minutes[slot] = 0u;
