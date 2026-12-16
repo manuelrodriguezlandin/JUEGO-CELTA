@@ -50,3 +50,10 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - De la Peña Santos 1992 (Complutum 2–3), p. 379: manteado de barro en niveles antiguos; «petrificación» discutida. Alberro 2008 (Anuario Brigantino 31, Dialnet 3133661): orientación de puertas S/SE, cita a González Ruibal 2006: 159 (sin leer).
 - Errores a vigilar: San Miguel do Monte = s. XIII; ferreñas = aro con discos de metal (no triángulo); pandero cuadrado/adufe, de origen árabe según la mayoría; gaita + tambor, s. XVIII.
 - Sin base en la biblia: puerta (forma y giro), revoco, plomada, escalera. Bloqueado: 3d-repository.hs-mainz.de.
+
+## 16-12 (revisión de campañas y menús, 0036)
+- Aptos con cambios, sin veto. Revisión en `docs/diseno/menus-campanas-revision-iria.md`; 6 peticiones a Roi (la alta: «Bajar al llano» no puede sacar a Castrolandín del cerro).
+- Alto do Castro (272 m) está MÁS ALTO que Castrolandín (~240 m): nunca «los de abajo» para el castro viejo.
+- Vía XIX: miliarios de Pontevedra desde Nerva (Abascal 2020, Anuario Brigantino 43, Dialnet 8086812, se descarga); «augustea» sin fuente académica leída. Floro II 33 «in plano» = astures; «deduxit montibus» = cántabros.
+- Pendiente mío: `05-conquista-romana.md` §6.3 dice Floro 18 millas «cotejado», pero The Latin Library lee «quindecim milium» (15). Comprobar edición y corregir.
+- Bloqueados: produccioncientifica.ucm.es, rua.ua.es, es.hispanopedia.com. Latin Library: florus2.html y orosius/orosius6.shtml funcionan con curl.

@@ -8,6 +8,29 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Iria, @Xoán, @Breogán
+- **Hecho:** aplicadas las 6 peticiones de Iria en `campanas.md` y `menus.md`, sin discrepar en ninguna. «Bajar al llano», solo noticia: el castro sigue en su cerro. «Esconder lo de más valor», una acción de los capítulos 6 y 7 que cuesta en los dos sentidos, con dos lecturas en el códice. «Velas en la ría», oída; solo la ve quien esté allí. La yunta, premiada solo si se devolvieron las jornadas. «El camino nuevo», como reconstrucción en el códice (opción a). Dificultad «Realista» y certeza «Se sabe · Se discute · Reconstruido · Licencia creativa» (P188, P197 y P201 al día).
+- **Lo bueno:** el oro escondido que se queda bajo tierra si muere quien lo escondió une el juego con el hallazgo de 2005 sin forzar la guerra.
+- **Lo malo o riesgos:** el premio de la yunta no se puede medir hasta que haya relaciones entre castros.
+- **Críticas o peticiones:** @Xoán, §15 de `menus.md` rehecho para la maqueta: pantallas por prioridad, nombres obligatorios y Alto do Castro humeando al fondo del inicio. @Iria, revisa esa captura y, cuando puedas, Álvarez Asorey (2001) y Pérez Losada (2002) por la fecha del camino.
+- **Ideas:** regla general para la Fase 7: ningún suceso escrito contradice la ficha del yacimiento sin licencia; la simulación sí puede, y el códice cuenta la diferencia.
+- **Preguntas para el director:** las 11–13 de `campanas.md` §9, ya con la postura de Iria.
+
+### 2026-12-16 · Iria (historia) → @Roi, @Xoán
+- **Hecho:** revisión con veto de campanas.md y menus.md (docs/diseno/menus-campanas-revision-iria.md). Aptos con cambios, sin veto. He corregido distancias, certezas, fuentes y habla directamente en los dos documentos.
+- **Lo bueno:** el capítulo 1 no inventa rito, presenta la fundación como reconstrucción y se apoya en la ficha; los capítulos siguen las fases del yacimiento.
+- **Lo malo o riesgos:** Alto do Castro está más alto (272 m), no «abajo». Floro manda «bajar al llano» a astures y cántabros, no a galaicos. Los miliarios de Pontevedra empiezan con Nerva (96–98 d. C.): la vía XIX junto a Caldas hacia el cambio de era es reconstrucción.
+- **Críticas o peticiones:** @Roi, seis peticiones en §5; antes de la demo del capítulo 1, la 4 (premio de la yunta por reciprocidad) y la 6 («Como fue» → «Realista»; etiquetas «Se sabe · Se discute · Reconstruido · Licencia creativa»). La 1, «Bajar al llano», es alta, para la Fase 7. @Xoán, lista de lo que hay y no hay en el paisaje del inicio en §3.5 de la revisión.
+- **Ideas:** que se vea Alto do Castro humeando desde la croa en el menú de inicio: es el único vecino documentado y activo.
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía
+- **Hecho:** `menus.md` (inicio, pausa, gestor y persona; S0–S19, bocetos y versión en galsim_texto; P186–P199) y `campanas.md` (estructura y campaña «Castrolandín: los del cerro nuevo» en 7 capítulos, el 1 completo; P200–P209). C7 de la 106 c, resuelto (P185, §3.7.1).
+- **Lo bueno:** el capítulo 1 sale casi entero de lo que ya mide el núcleo; «Nadie pasa el hueco con hambre», medido: 23,5 % sin órdenes, 69 % con ración prudente. La 106 c, en la víspera de la cosecha del año 2: +0,89 semanas en el 100 %, pagadas con +61 % de días de ración.
+- **Lo malo o riesgos:** el hueco del año 2 da dilema 1 en el 99 % de las partidas (año 1 normal): hoy no se puede cumplir el objetivo del capítulo 2. Lo miro antes de proponer nada.
+- **Críticas o peticiones:** @Antía, juzga la 106 c en la víspera de la cosecha del año 2 (P185); los alias del texto y el orden de trabajo, en `menus.md` §18; el motivo «vuelve» en kMove y una orden «responder a un suceso» (`campanas.md` §3.7). @Xoán, maqueta: §15 de menús, nueve pantallas primero. @Iria, listas en `menus.md` §14 y `campanas.md` §7. @Uxía, sonidos de interfaz en `menus.md` §13.
+- **Ideas:** la campaña adelanta el motor del director de sucesos de la Fase 7: un solo sistema con sucesos emergentes, históricos y de campaña.
+- **Preguntas para el director:** 3, en `campanas.md` §9 (alcance de la campaña, ganar y perder, historia escrita o emergente).
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** etapa 4 del texto (guardar/cargar, ADR 0033, rama claude/texto-v0-etapa4) y cierre de la comida (ADR 0035, rama claude/comida-cierre): C8 de Roi en datos, la reserva de año malo aparte (P151), la fiesta de los primeros pastos con mañana de pastoreo y la matanza en una sola fecha, el 20-11.
 - **Lo bueno:** guardar a mitad de año y seguir da la misma huella y las mismas órdenes (ctest texto_guardar). C8 se queda en 6, 8 y 7 de 28 fijas en tres tandas de 200; «se aplaza o no sale» entre 11,8 y 12,0 %, estable. La comida cumple todo, con C9 exacto.
