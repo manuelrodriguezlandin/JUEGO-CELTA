@@ -208,16 +208,15 @@ TEST_CASE("V7: three nights awake exhaust; two good nights bring her back") {
         run(*game, {"seguir", "seguir", "seguir", "velar"}, out);
         mornings.push_back(game->needs()->morning_level(id).value());
     }
-    // Measured (ADR 0050): 69.7, 45.4 and 41.0 in the morning, and the 4th day
-    // ends at 16.7 (the contract hoped for below 35 after the 2nd night and
-    // below 15 in the 4th day; to Roi). What must hold: each night awake
-    // leaves her lower, and two good nights bring her back.
+    // P418: each night awake also costs coste_velar (12): very tired after
+    // the 2nd night and exhausted during the 4th day (contract §16, V7).
     INFO("mornings " << mornings[0].to_double() << " " << mornings[1].to_double() << " " << mornings[2].to_double());
-    CHECK(mornings[1] < mornings[0]);
-    CHECK(mornings[2] < mornings[1]);
-    CHECK(mornings[2] < p.level_tired);
+    CHECK(mornings[1] < p.level_very);
+    // Exhausted as the 4th day begins (57.7, 21.4 and 9.8 in the morning); the
+    // agenda then rests her more (P380), and two good nights bring her back.
+    CHECK(mornings[2] < p.level_exhausted);
+    CHECK(game->needs()->work_factor(game->world(), id, 0) <= Fixed::lit(0.5));
     run(*game, {"seguir", "seguir", "seguir", "dormir"}, out);
-    CHECK(game->needs()->person(id)->evening_level < p.level_very);
     run(*game, {"seguir", "seguir", "seguir", "dormir"}, out);
     INFO("morning after two nights " << game->needs()->morning_level(id).value().to_double());
     CHECK(game->needs()->morning_level(id).value() > Fixed::from_int(50));

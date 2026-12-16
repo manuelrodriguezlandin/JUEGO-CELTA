@@ -154,7 +154,11 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food, the skills, the construction or
-// the needs change. Last update: P411-P412 (ADR 0049): less mal de pecho from
+// the needs change. Last update: P415-P419 (ADR 0049, 0050): the parts of
+// P403 as measured, siembra_coste_norma 0.40 (without the needs:
+// 0x871826ED82AE9FD7), a night awake costs, the mal de pecho drawn on each
+// day of fever, and orphan siblings under age live with their nearest adult
+// kin (K11). Before: 0x55A69332AFCCB040, P411-P412 (ADR 0049): less mal de pecho from
 // 50 years on and "construir" goes back home with rain (postponed only with a
 // storm). Before: 0x02ECFAAEDFBF57A6, ADR 0049, the needs of stage A2a (the weather
 // of each slot, getting wet and drying, catarros with contagion in the house,
@@ -184,7 +188,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x55A69332AFCCB040ULL;
+    constexpr std::uint64_t kExpected = 0xD7B73226686939C3ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

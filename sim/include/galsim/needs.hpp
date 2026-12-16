@@ -199,6 +199,8 @@ struct NeedsParams {
     Fixed comp_exhausted;  // complicacion_agotada
     Fixed comp_cold_wet;  // complicacion_frio_mojada
     Fixed comp_uncared;  // complicacion_sin_cuidado
+    Fixed comp_out;      // complicacion_salir (P419: the led person out with fever)
+    Fixed watch_cost;    // coste_velar (P418: points lost in a night awake)
     std::int32_t chest_days_min = 14;  // pecho_dias_min
     std::int32_t chest_days_max = 21;  // pecho_dias_max
     std::int32_t convalescent_days = 14;  // convalecencia_dias
@@ -440,6 +442,7 @@ private:
     bool run_health(World& world, PersonId id, PersonNeeds& n, const Exposure& e, const HouseHealth& house,
                     std::int64_t age_years, std::uint8_t season);
     Fixed vulnerability(const World& world, PersonId id, const PersonNeeds& n, std::int64_t age_years) const noexcept;
+    Fixed complication(const World& world, PersonId id, const PersonNeeds& n, std::int64_t age_years) const noexcept;
     std::int32_t mood(const PersonNeeds& n, const Exposure& e, const DayWeather& w, std::int32_t month) const noexcept;
 
     NeedsData data_;

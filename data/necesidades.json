@@ -763,19 +763,19 @@
       "id": "complicacion_madura",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 1.8,
+      "valor": 2.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto de edad_madura a edad_vieja (§28.1; P411, antes 2,5)."
+      "nota": "× esto de edad_madura a edad_vieja (§28.1; 2,2 tras P419 para S8, antes 1,8 en P411 y 2,5)."
     },
     {
       "id": "complicacion_vieja",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 2.5,
+      "valor": 3.8,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto desde edad_vieja (§28.1; P411, antes 4)."
+      "nota": "× esto desde edad_vieja (§28.1; 3,8 tras P419 para S8, antes 2,5 en P411 y 4)."
     },
     {
       "id": "complicacion_hambre_media",
@@ -820,7 +820,25 @@
       "valor": 1.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto sin nadie de la casa que cuide (§28.1, §28.3)."
+      "nota": "× esto el día que nadie la cuidó (§28.1, §28.3; P419: cada día de calentura)."
+    },
+    {
+      "id": "complicacion_salir",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "× esto el día de calentura que la persona llevada sale de casa (§31, P419)."
+    },
+    {
+      "id": "coste_velar",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 12,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/necesidades-y-persona-contrato.md",
+      "nota": "Puntos de descanso que resta una noche en vela, además de no recuperar (P418)."
     },
     {
       "id": "pecho_dias_min",
@@ -925,7 +943,7 @@
       "id": "parte_respiratoria_0",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.05,
+      "valor": 0.06,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
       "nota": "P403: en un castro con salud, la mortalidad de fondo del primer año × (1 − esto), lo que el mal de pecho da en ese tramo en condiciones normales (§28.2)."
@@ -934,7 +952,7 @@
       "id": "parte_respiratoria_1",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.08,
+      "valor": 0.13,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
       "nota": "Lo mismo de 1 año a edad_menor (§28.2)."
@@ -943,7 +961,7 @@
       "id": "parte_respiratoria_5",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.11,
+      "valor": 0.16,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
       "nota": "De edad_menor a edad_madura (§28.2)."
@@ -952,7 +970,7 @@
       "id": "parte_respiratoria_50",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.21,
+      "valor": 0.22,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
       "nota": "De edad_madura a edad_vieja (§28.2)."
@@ -961,7 +979,7 @@
       "id": "parte_respiratoria_65",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.24,
+      "valor": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
       "nota": "Desde edad_vieja (§28.2; cota alta estimada: Antía la mide con S8)."

@@ -20,7 +20,7 @@ El director quiere probar a llevar a una persona del castro (0046). Cuando el ju
    - **P414:** quien deja `cuidar` o lo toma rehace quién cuida en su casa, y la necesidad lo lee como siempre.
    - **601: la comida.** Lo que come de cada comida (0, 50 o 100 %). Sin órdenes, la cuenta es idéntica bit a bit.
    - **602 y 604: las necesidades.** 602: dónde pasa la noche; al raso, sitio `al_raso` y sin almuerzo al día siguiente; en vela, sin recuperar nada. 604: secarse primero o aguantar en una franja. Secarse en una tarea que no espera deja la franja desatendida.
-   - **Salir con calentura** (§31): rinde la mitad y la calentura dura un día más. La complicación × 1,5 de §31 **no está programada**, porque la complicación se sortea al empezar la calentura, antes de que pueda salir.
+   - **Salir con calentura** (§31): rinde la mitad, la calentura dura un día más y ese día la complicación va × `complicacion_salir` (1,5), que se sortea cada día de calentura (P419).
    - **Sin estado guardado:** las listas del día se toman en `on_order`, se usan ese día y se vacían al cargar; un mundo se guarda entre días.
 3. **El texto** (`person_mode.cpp`) tiene sus propias órdenes, como pide §13: `llevar <quién>` desde el organizador, y en el modo persona `seguir`, `hacer <tarea> [en <lugar>]`, `ir`, `descansar`, `hablar <persona> como-esta|ayuda|cuidame`, `no-comer`, `comer-poco`, `secarse`, `aguantar`, `dormir`, `dormir-aqui`, `velar`, `casa`, `yo`, `dias N` y `soltar`. `guardar`, `cargar` y `huella` siguen valiendo. Seguir la agenda no da órdenes (V1).
 4. **Sobre del texto versión 2** (P390): la persona llevada, la franja y las decisiones del día. La versión 1 sigue cargando. Un sobre con una persona que no encaja o una franja imposible se rechaza como dañado.
@@ -35,7 +35,7 @@ El director quiere probar a llevar a una persona del castro (0046). Cuando el ju
 | V4 | 40 días con decisiones al azar: tras cada una, las franjas ya vividas de todos y los niveles son iguales |
 | V5 | El vago: 7 o más franjas desatendidas, la noche lo dice y acaba con 90 o más |
 | V6 | El ayuno: hambre 21 a los 21 días, factor `trabajo_hambre_media`, y baja de uno en uno |
-| **V7** | **Medido sin cumplir lo esperado:** tras 3 noches en vela, 69,7 · 45,4 · 41,0 por la mañana, y el 4.º día acaba en 16,7. El contrato espera menos de 35 tras la 2.ª noche y menos de 15 en el 4.º día. Dos noches buenas la devuelven por encima de 50. → Roi |
+| V7 | Con P418 (`coste_velar` 12), las mañanas quedan en 57,7 · 21,4 · 9,8: muy cansada tras la 2.ª noche y agotada al empezar el 4.º día (factor 0,5). Ese día la agenda la hace descansar más (P380) y dos noches buenas la dejan en 63 |
 | V8 | Al raso en el bosque en enero: sitio `al_raso`, «mucho frío», calidad ≤ 0,6 y `noches_frio` sube |
 | V9 | Segar en marzo: «En esta época no toca…», y la orden no se da |
 | V10 | 0,40 ms por vista (tope 2 ms) |

@@ -832,8 +832,8 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
         }
         if (eldest != kNobody) join(id, key_of[eldest]);
     }
-    // An orphan child still alone (no parent, sibling or anyone joined) lives
-    // with the nearest adult relative here (fewest generations to the common
+    // An orphan child in a family without any adult (alone, or only with
+    // brothers and sisters under age) lives, with them, with the nearest adult relative here (fewest generations to the common
     // ancestor, then the most even link, then the lowest id), or else with the
     // family with the most adults of the settlement.
     {
@@ -879,7 +879,9 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
         for (const PersonId id : people.living()) {
             const Person& p = all[id - 1];
             if (!facts[id].planned || facts[id].age >= params.adult_age || key_of[id] != id) continue;
-            if (members[find(id)] != 1) continue;
+            // Alone, or with brothers and sisters who are children too (K11:
+            // two orphan siblings were a house without any adult).
+            if (adults[find(id)] != 0) continue;
             const Ancestry mine(people, id, Ancestry::kMaxDepth);
             PersonId best = kNobody;
             // Without known parents there is no kinship to look for.

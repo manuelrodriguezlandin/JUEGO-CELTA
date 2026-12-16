@@ -165,6 +165,8 @@ constexpr ParamSlot kNeedsParameters[] = {
     fp("complicacion_agotada", "factor", &NP::comp_exhausted, Fixed::lit(1), Fixed::lit(10)),
     fp("complicacion_frio_mojada", "factor", &NP::comp_cold_wet, Fixed::lit(1), Fixed::lit(10)),
     fp("complicacion_sin_cuidado", "factor", &NP::comp_uncared, Fixed::lit(1), Fixed::lit(10)),
+    fp("complicacion_salir", "factor", &NP::comp_out, Fixed::lit(1), Fixed::lit(10)),
+    fp("coste_velar", "puntos", &NP::watch_cost, Fixed::lit(0), Fixed::lit(50)),
     ip("pecho_dias_min", "dias", &NP::chest_days_min, 1, 60),
     ip("pecho_dias_max", "dias", &NP::chest_days_max, 1, 60),
     ip("convalecencia_dias", "dias", &NP::convalescent_days, 0, 90),
@@ -933,6 +935,23 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
             return false;
         case kFever:
         case kCough:
+            // P419: the mal de pecho can come at the end of each day of fever, with
+            // its total chance spread over the days and the factors of the day.
+            if (n.health == kFever) {
+                Fixed comp = complication(world, id, n, age_years);
+                if (cold_or_wet) comp = comp * p.comp_cold_wet;
+                if (!cared) comp = comp * p.comp_uncared;
+                if (agenda_ != nullptr && agenda_->planned_day() == today && out_of_bed(id)) comp = comp * p.comp_out;
+                Rng rng = stream();
+                if (rng.chance(std::min(comp, Fixed::one()))) {
+                    n.health = kChest;
+                    n.fever_days = 0;
+                    n.chest_length = static_cast<std::int32_t>(rng.uniform_int(p.chest_days_min, p.chest_days_max));
+                    n.health_days = n.chest_length;
+                    world.record_event(event_kind::kChestIllness, id, 0, n.chest_length);
+                    return false;
+                }
+            }
             if (n.fever_days > 0) --n.fever_days;
             if (--n.health_days <= 0) {
                 n.health = kHealthy;
@@ -988,7 +1007,16 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
     if (!has_fever) return false;
     n.health = kFever;
     n.fever_days = static_cast<std::int32_t>(rng.uniform_int(p.fever_days_min, p.fever_days_max));
-    // The mal de pecho, only as the fever starts (§28.1).
+    return false;
+}
+
+// The daily chance of the mal de pecho on a day of fever (P419): the total of
+// §28.1 by age, hunger and exhaustion, spread over the mean days of fever (as
+// the lethality over the days in bed); the factors of the day go on top.
+Fixed NeedsSystem::complication(const World& world, PersonId id, const PersonNeeds& n,
+                                std::int64_t age_years) const noexcept {
+    (void)world;
+    const NeedsParams& p = data_.params;
     Fixed comp = p.complication_p;
     if (age_years < 1) {
         comp = comp * p.comp_infant;
@@ -1008,15 +1036,8 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
         }
     }
     if (n.evening_level < p.level_exhausted) comp = comp * p.comp_exhausted;
-    if (cold_or_wet) comp = comp * p.comp_cold_wet;
-    if (house.able_carers == 0) comp = comp * p.comp_uncared;
-    if (!rng.chance(std::min(comp, Fixed::one()))) return false;
-    n.health = kChest;
-    n.fever_days = 0;
-    n.chest_length = static_cast<std::int32_t>(rng.uniform_int(p.chest_days_min, p.chest_days_max));
-    n.health_days = n.chest_length;
-    world.record_event(event_kind::kChestIllness, id, 0, n.chest_length);
-    return false;
+    const std::int32_t mean_days = std::max(1, (p.fever_days_min + p.fever_days_max) / 2);
+    return daily_hazard(std::min(comp, Fixed::one()), mean_days);
 }
 
 std::int32_t NeedsSystem::mood(const PersonNeeds& n, const Exposure& e, const DayWeather& w,
@@ -1193,7 +1214,9 @@ void NeedsSystem::on_day(World& world) {
             n.flags = static_cast<std::uint8_t>(n.flags | kDying);
             dying_.push_back(id);
         }
-        n.rest = std::clamp(end + p.night_recovery * quality * (hundred - end), Fixed::zero(), hundred);
+        // A night awake recovers nothing and costs coste_velar (P418).
+        n.rest = awake ? std::clamp(end - p.watch_cost, Fixed::zero(), hundred)
+                       : std::clamp(end + p.night_recovery * quality * (hundred - end), Fixed::zero(), hundred);
         n.weather_mood = mood(n, e, weather, month);
     }
 }
