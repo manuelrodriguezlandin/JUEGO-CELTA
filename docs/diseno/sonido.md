@@ -77,7 +77,7 @@ Cada lugar tiene un lecho propio que se mezcla con el tiempo y la hora. Las capa
 | `croa` (recinto oval de 100 × 60 m) | Aire abierto, el valle por debajo | Era, acarreo de piedra, cercados, la entrada; se oyen todas las casas a la vez, amortiguadas | Lluvia en tierra pisada y barro, goteo de todos los aleros |
 | `casa` (cabaña de postes, entramado y barro, tejado cónico vegetal; `castrolandin.md` §3.3) | Interior pequeño y apagado: paredes y paja se comen los agudos | El hogar (crepitar, brasas, ollas), molino de vaivén, telar de pesas, bebé, animales si hay cuadra al lado | Lluvia en la paja: sorda y envolvente, casi un ruido rosa grave; goteras si el tejado está mal (estado de la casa) |
 | `campos` (ladera y valle) | Viento en el cereal o en el rastrojo según el mes | Azada, arado con bueyes, voces al buey, espantar pájaros, siega | Lluvia en surcos y hojas anchas |
-| `pasto_monte` (brezal, xestas, toxos) | Viento seco en arbustos bajos, más abierto | Ganado, perro, silbidos y gritos del pastor; vainas de xesta que crujen en verano (→ Iria: el chasquido de las vainas de *Cytisus* al sol es un detalle real hoy; comprobar que había xestas) | Lluvia en matorral, más fina |
+| `pasto_monte` (brezal, xestas, toxos) | Viento seco en arbustos bajos, más abierto | Ganado, perro, silbidos y gritos del pastor; vainas de xesta que crujen en verano (hay carbón de xestas y toxos en Castrolandín: confirmado por Iria, §12) | Lluvia en matorral, más fina |
 | `bosque` (robledal en manchas, ribera) | Hojas de roble: verdes en verano, secas y crujientes en otoño e invierno | Aves del bosque, hacha, leña que cae, vareo de la bellota, jabalí | Lluvia en el dosel (alta y lejana) + goteo grueso del suelo |
 | `rio_fuente` (río Gallo y arroyos) | Agua corriendo: pequeña cascada o tabla según el tramo | Llenar recipientes de barro, chapoteo, pesca; ranas en primavera | El río crece y suena más grave días después de las lluvias |
 | `cantera o roquedo` (no es lugar de la agenda; va con `construir`) | Aire abierto y eco en la piedra | Golpes de piedra, cuñas, piedras que ruedan; eco corto del afloramiento | La piedra mojada suena más sorda |
@@ -87,8 +87,8 @@ Cada lugar tiene un lecho propio que se mezcla con el tiempo y la hora. Las capa
 | Estación | Fondo | Trabajo que suena (agenda) | Animales |
 |---|---|---|---|
 | **Invierno** (dic–feb) | Lluvia y temporales; noches largas; helada algún día | Cantería y obra común (temporada baja), leña y hacha (corta en enero–febrero), molino y telar en las veladas, ganado al abrigo | Lobo de noche, cárabo, cuervo y corneja, ganado en la cuadra; pájaro carpintero tamborilea desde enero |
-| **Primavera** (mar–may) | Chubascos y claros; coro del alba fuerte | Arado y abonado (feb), siembra (mar), reparación de casas (mar), escarda (may) | Partos: corderos y cabritos que balan (cría estacional), cuco desde abril, ranas en el río |
-| **Verano** (jun–ago) | Calor al mediodía; tormenta rara | Siega con hoz, acarreo de haces, trilla con varas en la era (golpes rítmicos), fiesta de fin de siega | Insectos, golondrinas (→ Iria), ganado en pastos altos (más lejos), chotacabras de noche (→ Iria) |
+| **Primavera** (mar–may) | Chubascos y claros; coro del alba fuerte | Arado y abonado (feb), siembra (mar), reparación de casas (mar), escarda (may) | Partos: corderos y cabritos que balan (cría estacional), cuco desde abril, ranas en el río (especies en §4.2) |
+| **Verano** (jun–ago) | Calor al mediodía; tormenta rara | Siega con hoz, acarreo de haces, trilla con varas en la era (golpes rítmicos), fiesta de fin de siega | Insectos, golondrinas (de marzo–abril a septiembre, §12), ganado en pastos altos (más lejos), chotacabras de noche en brezales y claros (§12) |
 | **Otoño** (sep–nov) | Llovizna, niebla en el valle, hojas secas | Siembra de invierno, vareo y recogida de bellota, procesado de bellota en casa, matanza (nov) y su fiesta | Berrea del ciervo (sep–oct) de noche y al alba, jabalí en el robledal, ánades de paso (las grullas, fuera: hoy apenas cruzan el occidente gallego; revisión de Iria, §12), petirrojo cantando |
 
 ---
@@ -119,18 +119,20 @@ Sin **gallinas** (solo en fase romanizada), sin **gatos domésticos**, sin **cen
 | Zorro | Ladrido agudo y chillido nocturno | Invierno (celo), noche | [RECONSTRUCCIÓN] |
 | Oso | Solo como suceso raro | — | [RECONSTRUCCIÓN], raro en el valle |
 | Nutria, tejón, gato montés, marta | Muy poco: chapoteo de la nutria, el tejón hozando | Noche | [RECONSTRUCCIÓN] |
-| **Aves** | Ver §4.3 | — | **[SIN VERIFICAR]** en la biblia (`paleoambiente.md`: «sin estudios comprobados») → Iria |
-| Ranas y sapos | Coro en charcas y el río | Primavera, noche | [RECONSTRUCCIÓN] (→ Iria: especies) |
+| **Aves** | Ver §4.3 | — | [RECONSTRUCCIÓN]: especies autóctonas actuales; no hay restos de aves publicados en los castros (Iria §12) |
+| Ranas y sapos | Coro en charcas y el río: ranita de San Antonio (*Hyla molleri*, el coro más fuerte de las noches de primavera), rana común (*Pelophylax perezi*), rana patilarga (*Rana iberica*) en arroyos, nota aflautada del sapo partero (*Alytes obstetricans*), sapo común | Primavera, noche | [RECONSTRUCCIÓN] (fauna autóctona actual; Iria §12). Antes de elegir grabaciones, cotejar la lista con un atlas de anfibios [SIN VERIFICAR] |
 | Insectos | Grillo de campo (primavera–verano), abejas en flores y brezo, moscas en la cuadra | Primavera–verano, mediodía y tarde | [RECONSTRUCCIÓN]; **sin cigarras** (el canto de cigarra es mediterráneo y delata otro paisaje) |
 
-### 4.3 Aves: propuesta para que Iria la revise (→ Iria)
+### 4.3 Aves (revisado por Iria, §12)
 
-La biblia no tiene aún lista de aves. Propongo usar **especies autóctonas del robledal atlántico y del monte actuales**, como [RECONSTRUCCIÓN], y nada introducido:
+No hay restos de aves publicados en los castros. Se usan **especies autóctonas del robledal atlántico y del monte actuales**, como [RECONSTRUCCIÓN], y nada introducido:
 
 - **Bosque:** petirrojo, mirlo, zorzal común, pinzón, carbonero y herrerillo, chochín, arrendajo, pito real y pico picapinos (tamborileo de enero a abril), paloma torcaz, cárabo de noche, cuco en primavera.
 - **Monte y campos:** alondra o totovía, tarabilla, curruca rabilarga en el brezal, perdiz roja (caza menor por decisión del director), cernícalo, busardo ratonero.
-- **Cerca de las casas:** corneja y cuervo grande, golondrina (¿anidaba en cabañas de paja? → Iria), gorrión común (¿estaba ya ligado a los poblados en el Hierro del Noroeste? → Iria).
-- **Río:** martín pescador, lavandera, ánades de paso.
+- **Cerca de las casas:** corneja y cuervo grande, golondrina (en las vigas, bajo la cubierta o el alero; de marzo–abril a septiembre) y gorrión común (ligado a la agricultura desde el Neolítico según la genética; un poblado con grano es su sitio), las dos como [RECONSTRUCCIÓN] (§12).
+- **Noche:** cárabo todo el año (más en otoño e invierno); **chotacabras** en verano, en brezales y claros (§12).
+- **Río:** martín pescador, lavandera, ánades de paso. **Grullas, no**: hoy apenas cruzan el occidente gallego (§12).
+- **Grabaciones de fondo con varias aves:** solo si se puede saber qué especies suenan (por la ficha del autor o porque se grabó en Galicia o el norte de España). Si no, el fondo de aves se monta con grabaciones de **una sola especie** identificada (así se hizo en la muestra de otoño tras retirar la de Escocia).
 - **Fuera:** faisán, tórtola turca (llegó en el s. XX), cotorras y gallinas. Ninguna grabación con ellas de fondo se acepta (§9).
 
 ---
@@ -142,16 +144,16 @@ El ruido sale de **actividad × lugar** (agenda §3.5). Cada fila es un «evento
 | Código (n.º) | Lugar | Qué suena | Ritmo y variantes | Herramienta o material: base |
 |---|---|---|---|---|
 | `descansar` (0) | casa | Nada propio; el fuego, voces bajas, ronquidos de noche | — | — |
-| `labrar` (1) | campos | Arado: madera que roza la tierra, el yugo que cruje, pisadas de los bueyes, la voz al buey. Cavar: azada que entra en tierra húmeda, piedras que suenan contra el hierro | Golpe de azada cada 1,5–2,5 s, pausas para enderezarse | Arado de madera y yugo [RECONSTRUCCIÓN] (`oficios-y-artesania.md`: arados y yugos); reja o azada de hierro hacia el 300 a. C.: **→ Iria** |
+| `labrar` (1) | campos | Arado: madera que roza la tierra, el yugo que cruje, pisadas de los bueyes, la voz al buey. Cavar: azada que entra en tierra húmeda, piedras que suenan contra el hierro | Golpe de azada cada 1,5–2,5 s, pausas para enderezarse | Arado de madera y yugo [RECONSTRUCCIÓN] (`oficios-y-artesania.md`: arados y yugos); azada de hierro, escasa y valiosa [RECONSTRUCCIÓN]; si la reja llevaba punta de hierro está **abierto**, así que el arado suena sobre todo a **madera en la tierra** (Iria §12) |
 | `sembrar_escardar` (2) | campos | Voleo (siseo de semillas), escarda con sacho, gritos y palmadas de los niños espantando pájaros | Irregular | Agenda: «No» hace ruido; propongo un ruido suave por los niños **(→ Roi)** |
-| `segar_trillar` (3) | campos, era en la croa | Siega con hoz: corte seco de la paja, haces que se atan. Trilla: **golpes rítmicos de varas** en la era, a varias manos (canon), aventado con el viento | Trilla: 1 golpe/s por persona, desfasados; es el sonido del verano | Varas: Plinio XVIII 298 [RECONSTRUCCIÓN para el castro]; hoz de hierro **→ Iria** |
+| `segar_trillar` (3) | campos, era en la croa | Siega con hoz: corte seco de la paja, haces que se atan. Trilla: **golpes rítmicos de varas** en la era, a varias manos (canon), aventado con el viento | Trilla: 1 golpe/s por persona, desfasados; es el sonido del verano | Varas: Plinio XVIII 298 [RECONSTRUCCIÓN para el castro]; hoz de hierro, escasa [RECONSTRUCCIÓN] (Iria §12; hoces halladas en castros gallegos: abierto) |
 | `pastorear` (4) | pasto_monte; casa en invierno | Lo suenan los animales: balidos, perro, silbidos y gritos del pastor (a menudo un niño), ordeño (chorro en el cuenco) | — | Varrón II 10, 1 (analogía) |
 | `moler` (5) | casa | **Molino de vaivén:** piedra que se arrastra sobre piedra, ida y vuelta, rítmico (0,6–0,9 golpes/s), con el grano que cruje; descascarillado en mortero | El sonido diario de cada casa; se oye desde la puerta | Vaivén [CONSENSO]; el rotatorio, raro hacia el 300 a. C. [DEBATIDO] (`oficios-y-artesania.md` §10). Las grabaciones de molino rotatorio (giratorio, continuo) **no sirven** para el año 1 |
 | `hilar_tejer` (6) | casa, pasto | Telar de pesas: las pesas de barro que chocan entre sí, el golpe de la espada de tejer, la urdimbre; hilar: el huso que gira (casi mudo) | Telar: golpe cada 3–6 s y entrechocar de pesas | Telar vertical de pesas [RECONSTRUCCIÓN] (pesas de telar en Castrolandín, `castrolandin.md` §7) |
-| `acarrear` (7) | bosque (leña), rio_fuente (agua) | **Hacha** en el bosque (golpes, astillas, el árbol que cruje y cae), haces de leña que se arrastran o se echan al suelo; agua: llenar vasijas en el río, pasos con carga | Hacha: 1 golpe cada 1,2–2 s, con pausas | Hachas de hierro en el Hierro II (`oficios-y-artesania.md`, carpintería) [RECONSTRUCCIÓN]; ¿quedaban hachas de bronce en uso? **→ Iria** |
+| `acarrear` (7) | bosque (leña), rio_fuente (agua) | **Hacha** en el bosque (golpes, astillas, el árbol que cruje y cae), haces de leña que se arrastran o se echan al suelo; agua: llenar vasijas en el río, pasos con carga | Hacha: 1 golpe cada 1,2–2 s, con pausas | Hachas de hierro en el Hierro II (`oficios-y-artesania.md`, carpintería) [RECONSTRUCCIÓN]; hacia el 300 a. C. el hierro ya se ha generalizado (ss. V–IV a. C., Nión-Álvarez 2022) y **no suenan hachas de bronce** (Iria §12) |
 | `recolectar` (8) | bosque, pasto_monte | Vareo de la bellota (varas en las ramas, lluvia de bellotas en el suelo), cestos | Ráfagas de golpes | [RECONSTRUCCIÓN] |
 | `cazar_pescar` (9) | bosque, rio_fuente | Batida: perros, voces, carreras; lo demás, casi mudo | — | 0009, 0017 |
-| `construir` (10) | croa y su borde; cantera | **Piedra:** golpes para cantear (piedra contra piedra o pico), cuñas, piedras que se apilan, **piedras que ruedan o caen** del montón o del muro; **madera:** postes que se clavan con mazo, entramado de varas, barro que se aplasta con las manos; **tierra:** palas o azadas en el foso, cestos que se vacían | Cantería: golpe cada 1–1,5 s con pausas largas; caídas de piedra al azar (más con lluvia y con obreros sin experiencia) | Cantería de hombres en temporada baja (agenda). Útiles de cantero hacia el 300 a. C. (¿picos y cuñas de hierro, mazos de piedra?) **→ Iria** |
+| `construir` (10) | croa y su borde; cantera | **Piedra:** golpes para cantear (piedra contra piedra o pico), cuñas, piedras que se apilan, **piedras que ruedan o caen** del montón o del muro; **madera:** postes que se clavan con mazo, entramado de varas, barro que se aplasta con las manos; **tierra:** palas o azadas en el foso, cestos que se vacían | Cantería: golpe cada 1–1,5 s con pausas largas; caídas de piedra al azar (más con lluvia y con obreros sin experiencia) | Cantería de hombres en temporada baja (agenda). Útiles: cuñas y palancas, **percutores de piedra** para cantear (el golpe que más suena es piedra contra piedra); picos y cuñas de hierro, posibles [RECONSTRUCCIÓN] (Iria §12) |
 | `cuidar` (11) | casa | Cocina (ollas de barro al fuego, cuchara de madera, el borboteo), bebé que llora y se calma, nanas sin palabras | — | — |
 | `reunirse` (12) | croa, casa, fuera | Asamblea: murmullo, una voz que se alza, silencio; fiesta: música arqueológica (§8), pisadas, gritos, risas | — | 0018, 0015 §6, 0020 §4 |
 
@@ -170,12 +172,12 @@ Reglas de 0020 §5 y la guía de habla §8.1:
 | Tipo | Cuándo | Cómo |
 |---|---|---|
 | Murmullo de trabajo | Varias personas en la misma tarea | Filtrado, bajo |
-| **Canto de trabajo** | Trilla, siega, molienda a dos, acarreo en grupo | Voces sin palabras al ritmo de la tarea [RECONSTRUCCIÓN]: Silio habla de cantos «en su lengua» en la danza, no en el trabajo; la etnografía gallega de cantos de trabajo es moderna (→ Iria, si vale como analogía) |
+| **Canto de trabajo** | Trilla, siega, molienda a dos, acarreo en grupo | Voces sin palabras al compás de la tarea, **sin melodías reconocibles** [RECONSTRUCCIÓN]. Vale el hecho, casi universal, de marcar el ritmo con la voz; **no valen las melodías** de los cantos de trabajo gallegos de los ss. XIX–XX. El grito agudo (*ululantem*, Silio III 346) es de la danza, no del trabajo (Iria §12) |
 | Llamadas | Llamar a alguien de lejos, al ganado, avisar del chubasco | Gritos con vocales abiertas, sin palabras |
 | Niños | Juegos en la croa, espantar pájaros, pastoreo | Risas, carreras, gritos; filtrados si están lejos |
 | Risas | Velada, fiestas, trabajo en grupo con buen ánimo | Ligadas al ánimo |
 | Discusiones | Conflictos (`personas.md`): tono que sube, golpes en la madera | Sin palabras de lejos; en texto de cerca |
-| Llanto | Bebés; duelo por una muerte | Respetuoso, breve, sin recrearse (`CLAUDE.md`, contenido) |
+| Llanto | Bebés; duelo por una muerte | Respetuoso, breve, sin recrearse (`CLAUDE.md`, contenido). Duelo: llanto contenido y voces bajas en la casa; sin plañideras ni lamentos cantados (Iria §12) |
 | Nanas | Velada, `cuidar` | Tarareo sin palabras |
 
 ---
@@ -217,7 +219,7 @@ Reglas de 0020 §5 y la guía de habla §8.1:
 ### 7.4 Sucesos de la simulación que deberían sonar (para Antía y Roi)
 
 Del registro de sucesos (`event_kinds.hpp`) y de la agenda:
-- **Nacimiento** (llanto del recién nacido en la casa) y **muerte** (silencio, llanto contenido; el duelo según Iria).
+- **Nacimiento** (llanto del recién nacido en la casa) y **muerte**: el trabajo de la casa se para; llanto contenido, voces bajas, el fuego y las visitas de los parientes. **Nada de plañideras ni lamentos cantados** (sin base aquí). El rito, fuera del castro, sin mostrar el cuerpo [RECONSTRUCCIÓN] (Iria §12).
 - **Boda o visita** (voces de llegada desde la entrada).
 - **Mudanza** (`kMove`), **llegada o salida de alguien de fuera** (perros que avisan).
 - **Partos del ganado** (balidos de cría en primavera), **ataque del lobo** (perros, balidos de pánico, gritos de noche).

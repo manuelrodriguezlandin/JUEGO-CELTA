@@ -77,6 +77,18 @@ def clip(sid, a, b):
     return x[int(a * SR) : int(b * SR)]
 
 
+def pitch_up(x, semitones):
+    """Resample to raise pitch (and shorten): a smaller animal, a shorter call."""
+    r = 2 ** (semitones / 12)
+    t = np.arange(int(len(x) / r)) * r
+    return np.stack([np.interp(t, np.arange(len(x)), x[:, c]) for c in range(2)], 1).astype(np.float32)
+
+
+def small_cow(x):
+    """Design doc 4.1: Iron Age cattle ~108.5 cm at the withers -> +1.5 semitones, less low end."""
+    return spectral(pitch_up(x, 1.5), lo=160)
+
+
 def distant(x, dist_m, p=0.0, wet=0.35):
     """Distance cue: high-frequency loss and more reverb with distance."""
     hi = max(1200, 12000 - dist_m * 60)
@@ -87,9 +99,12 @@ def distant(x, dist_m, p=0.0, wet=0.35):
 
 # ---------- 1. Bed: drizzle (0-55 s), then the shower (52-80 s) ----------
 bed = clip("28136", 0, 51)          # light rain under trees, N Spain (CC BY 4.0)
-bed2 = clip("521360", 10, 70)       # birds in light rain, Scotland (CC0)
 place(bed, 0, -6, fin=3, fout=6)
-place(spectral(bed2, lo=300), 0, -16, fin=4, fout=6)
+# Small birds in the oak wood: only single-species recordings with a known species.
+# (521360, "Birds in Rain (Scotland)", was dropped: its species are not listed, see README.)
+for at, a0, a1, d, p_, g in ((9, 3.3, 10.0, 70, -0.6, -14), (30, 27.6, 34.0, 90, -0.75, -16),
+                             (41, 38.8, 45.8, 80, -0.5, -17)):
+    place(distant(spectral(clip("734533", a0, a1), lo=2500), d, p=p_), at, g, fin=0.3, fout=0.5)  # wren
 heavy = clip("26220", 5, 40)        # heavy rain (CC0)
 place(heavy, 47, -9, fin=8, fout=0.1)
 # Wind in the leaves: a gust front precedes the shower
@@ -174,7 +189,7 @@ place(distant(kids, 50, p=-0.3), 23, -17, fin=2, fout=3)
 place(distant(spectral(clip("342838", 12.6, 15.2), hi=3000), 25, p=0.2), 33, -15)  # giggle
 
 # ---------- 5. Livestock and dog ----------
-place(distant(clip("163727", 0, 2.6), 90, p=-0.4), 11, -18, fout=0.4)    # cow, pen
+place(distant(small_cow(clip("163727", 0, 2.6)), 90, p=-0.4), 11, -18, fout=0.4)    # cow, pen (smaller Iron Age cow)
 place(distant(clip("210511", 0.9, 2.6), 70, p=0.7), 19, -12)            # sheep
 place(distant(clip("210511", 5.8, 7.2), 80, p=0.75), 22.5, -14)
 place(distant(clip("581240", 0, 1.5), 40, p=-0.6), 35, -12)            # goat
