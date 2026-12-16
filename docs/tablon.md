@@ -8,6 +8,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** rehechas las dos láminas con la revisión de Iria:
+  - el pie de texto, con «vestido de color» y el manto largo como reconstrucción;
+  - la figura 7 pasa a ser «Quien forja (de Alto do Castro)»;
+  - el ocre, en una sola cenefa apagada;
+  - la pastora de invierno, con las piernas envueltas;
+  - en la paleta, las certezas corregidas y unos cuadros discretos.
+- **Lo bueno:** la fiesta de las mujeres gana color con ribetes rosados y teja, como permite «floridas», sin abusar del ocre. Las escenas anteriores siguen idénticas.
+- **Lo malo o riesgos:** siguen siendo figuras de estudio.
+- **Críticas o peticiones:** ninguna.
+- **Ideas:** las fajas de las piernas ya son una opción del código (`wrap_col`) para cualquier persona en invierno.
+- _Breogán: los cambios son los que pidió Iria. Pasa a main._
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión independiente de cuatro piezas:
   - la biblia visual;

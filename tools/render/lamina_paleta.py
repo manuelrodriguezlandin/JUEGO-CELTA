@@ -34,9 +34,11 @@ def cloth(rgb, w, h, seed, worn=False, kind="wool", rgb2=None, pattern=None):
     base = np.array(rgb, float)
     img = np.tile(base, (h, w, 1))
     if pattern == "check" and rgb2 is not None:
-        c = ((xx // 34).astype(int) + (yy // 34).astype(int)) % 2 == 1
-        stripe = ((xx % 34) < 6) | ((yy % 34) < 6)
-        img[c & ~stripe] = np.array(rgb2, float)
+        # Small check of two close natural wools: threads of the second colour every few mm.
+        bx = (xx // 9).astype(int) % 2 == 1
+        by = (yy // 9).astype(int) % 2 == 1
+        img[bx & by] = np.array(rgb2, float)
+        img[bx ^ by] = 0.5 * (np.array(rgb, float) + np.array(rgb2, float))
     elif pattern == "hem" and rgb2 is not None:
         img[yy > h * 0.78] = np.array(rgb2, float)
         img[(yy > h * 0.70) & (yy < h * 0.74)] = np.array(rgb2, float)
@@ -85,10 +87,12 @@ def cloth(rgb, w, h, seed, worn=False, kind="wool", rgb2=None, pattern=None):
         img *= g[..., None]
     elif kind == "glass":
         img *= (1 + 0.15 * np.cos(xx / w * np.pi))[..., None]
-        for cx, cy in ((0.3, 0.35), (0.7, 0.35), (0.3, 0.72), (0.7, 0.72)):
-            r = np.hypot(xx - cx * w, yy - cy * h)
-            img[r < 11] = (0.92, 0.94, 0.95)
-            img[r < 6] = (0.35, 0.62, 0.82)
+        # Four pairs of "eyes" (paired-eye bead, Punta dos Prados): white ring, sky-blue centre.
+        for cx in (0.14, 0.38, 0.62, 0.86):
+            for dy in (-0.10, 0.10):
+                r = np.hypot(xx - cx * w, yy - (0.5 + dy) * h)
+                img[r < 11] = (0.92, 0.94, 0.95)
+                img[r < 6] = (0.55, 0.78, 0.92)
     if worn:
         # Faded and pilled: lighter and greyer, with small balls of fibre.
         grey = img.mean(axis=2, keepdims=True)
@@ -118,15 +122,32 @@ def main(argv):
     sw, sh = 340, 190
     y = 160
 
+    def wrap(text, maxw):
+        lines, cur = [], ""
+        for word in text.split(" "):
+            cand = f"{cur} {word}".strip()
+            if cur and d.textlength(cand, font=f_small) > maxw:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = cand
+        return lines + [cur]
+
     def label(x, y0, name, hexv, what, tag, maxw=372):
         d.text((x, y0 + 6), name, font=f_name, fill=(228, 218, 200))
-        text = f"{hexv} · {what}"
-        while d.textlength(text, font=f_small) > maxw and len(text) > 10:
-            text = text[:-2].rstrip() + "…" if not text.endswith("…") else text[:-2].rstrip() + "…"
-        d.text((x, y0 + 36), text, font=f_small, fill=(176, 166, 150))
+        yy = y0 + 36
+        for line in wrap(f"{hexv} · {what}", maxw)[:2]:
+            d.text((x, yy), line, font=f_small, fill=(176, 166, 150))
+            yy += 24
         tagcol = {"CONSENSO": (150, 190, 140), "RECONSTRUCCIÓN": (214, 180, 110), "SIN VERIFICAR": (214, 130, 110)}
-        tc = next((v for k, v in tagcol.items() if tag.startswith(k)), (190, 190, 190))
-        d.text((x, y0 + 60), f"[{tag}]", font=f_small, fill=tc)
+        # A tag like "CONSENSO sobre el texto el negro; RECONSTRUCCIÓN la lana natural" is shown in two parts.
+        for part in tag.split("; "):
+            tc = next((v for k, v in tagcol.items() if part.startswith(k)), (190, 190, 190))
+            key = next((k for k in tagcol if part.startswith(k)), "")
+            text = f"[{key}]{part[len(key):]}" if key else f"[{part}]"
+            for line in wrap(text, maxw)[:2]:
+                d.text((x, yy), line, font=f_small, fill=tc)
+                yy += 24
 
     def section(title, y0):
         d.rectangle([0, y0, W, y0 + 46], fill=(44, 38, 32))
@@ -138,7 +159,7 @@ def main(argv):
         x = 40 + k * (sw + 52)
         paste(out, cloth(paleta.hexrgb(hexv), sw, sh, 10 + k), x, y)
         label(x, y + sh, name, hexv, what, tag)
-    y += sh + 100
+    y += sh + 150
 
     y = section("Tintes vegetales · sobre todo las mujeres (mitad izquierda, nuevo; derecha, gastado tras años de uso)", y)
     for k, (name, hexv, what, tag) in enumerate(paleta.DYED):
@@ -149,7 +170,7 @@ def main(argv):
         paste(out, new, x, y)
         d.line([(x + sw // 2, y), (x + sw // 2, y + sh)], fill=(22, 20, 18), width=2)
         label(x, y + sh, name, hexv, what, tag)
-    y += sh + 100
+    y += sh + 130
 
     y = section("Pieles, cuero y adornos (en el año 1: bronce y hueso, ni oro ni plata)", y)
     items = [(e, "leather" if e[0] != "piel de oveja" else "fleece") for e in paleta.LEATHER]
@@ -159,17 +180,17 @@ def main(argv):
     for k, ((name, hexv, what, tag), kind) in enumerate(items):
         x = 40 + k * (sw2 + 85)
         paste(out, cloth(paleta.hexrgb(hexv), sw2, 150, 50 + k, kind=kind), x, y)
-        label(x, y + 150, name, hexv, what, tag.split(" (")[0], maxw=320)
-    y += 150 + 100
+        label(x, y + 150, name, hexv, what, tag, maxw=320)
+    y += 150 + 150
 
     y = section("Dibujos posibles (analogía: Huldremose, Hallstatt) · piel y pelo", y)
     sw3 = 300
-    paste(out, cloth(paleta.hexrgb(paleta.find("pardo")), sw3, 170, 70, kind="check",
-                     rgb2=paleta.hexrgb(paleta.find("crudo")), pattern="check"), 40, y)
-    label(40, y + 170, "cuadros de dos lanas", "pardo y crudo", "sin teñir", "RECONSTRUCCIÓN")
+    paste(out, cloth(paleta.hexrgb(paleta.find("pardo oscuro")), sw3, 170, 70, kind="check",
+                     rgb2=paleta.hexrgb(paleta.find("pardo")), pattern="check"), 40, y)
+    label(40, y + 170, "cuadros de dos lanas", "pardo oscuro y pardo", "sin teñir", "RECONSTRUCCIÓN", maxw=300)
     paste(out, cloth(paleta.hexrgb(paleta.find("teja")), sw3, 170, 71, kind="hem",
-                     rgb2=paleta.hexrgb(paleta.find("ocre")), pattern="hem"), 40 + sw3 + 60, y)
-    label(40 + sw3 + 60, y + 170, "vestido con cenefa", "teja y ocre", "en el bajo", "RECONSTRUCCIÓN")
+                     rgb2=paleta.hexrgb(paleta.find("pardo oscuro")), pattern="hem"), 40 + sw3 + 60, y)
+    label(40 + sw3 + 60, y + 170, "vestido con cenefa", "teja y pardo oscuro", "en el bajo", "RECONSTRUCCIÓN", maxw=300)
     x0 = 40 + 2 * (sw3 + 60) + 40
     d.text((x0, y - 4), "Piel (curtida por sol y viento)", font=f_name, fill=(228, 218, 200))
     for k, (name, hexv) in enumerate(paleta.SKIN):
@@ -185,8 +206,9 @@ def main(argv):
 
     notes = [
         "RECONSTRUCCIÓN. En el Noroeste no se ha identificado ningún tinte ni se conserva ningún tejido castreño. Oscuro en los hombres y color",
-        "en las mujeres: Estrabón III 3, 7. Los tintes, por analogía con Hallstatt (glasto, gualda, rubiáceas) y con plantas que tienen rastro cerca",
-        "de Castrolandín (roble, aliso, Galium); el azul y el verde dependen del glasto, sin verificar en Galicia: raros y de prestigio.",
+        "en las mujeres: Estrabón III 3, 7. Los tintes, por analogía con Hallstatt (glasto, gualda, rubiáceas) y con plantas con rastro en el",
+        "Noroeste: roble y aliso en los carbones de Castrolandín, Galium en Crastoeiro; la rubia silvestre (Rubia peregrina), probable en Galicia",
+        "[SIN VERIFICAR]. El ocre, el menos seguro: raro y apagado. El azul y el verde dependen del glasto, sin verificar en Galicia: raros y de prestigio.",
         "Textura de estudio (sarga 2/2 de hilo desigual y con pelo, de ovejas primitivas sin esquilar), no material final. Fuente:",
         "docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md §2.1 y §2.5.",
     ]

@@ -12,7 +12,7 @@ with some trace near Castrolandín. `certeza` uses the tags of docs/historia/REA
 
 # name, sRGB hex, what it is, certainty tag
 NATURAL = [
-    ("negro pardo", "#2b2420", "lana natural de oveja negra", "CONSENSO sobre el texto"),
+    ("negro pardo", "#2b2420", "lana natural de oveja negra", "CONSENSO sobre el texto el negro; RECONSTRUCCIÓN la lana natural"),
     ("negro de roble", "#211f1d", "lana oscura con corteza de roble y hierro", "SIN VERIFICAR"),
     ("pardo oscuro", "#4a3628", "lana natural parda", "RECONSTRUCCIÓN"),
     ("pardo", "#6b4f37", "lana natural parda clara", "RECONSTRUCCIÓN"),
@@ -20,16 +20,16 @@ NATURAL = [
     ("crudo", "#b3a68c", "lana clara sin teñir (sucia, nunca blanca)", "RECONSTRUCCIÓN"),
 ]
 DYED = [
-    ("teja", "#7e4230", "raíces de Galium o rubia", "RECONSTRUCCIÓN"),
+    ("teja", "#7e4230", "raíces de Galium o rubia silvestre (Rubia peregrina)", "RECONSTRUCCIÓN"),
     ("rosado apagado", "#977064", "Galium, baño flojo", "RECONSTRUCCIÓN"),
     ("pardo rojizo", "#6c3d28", "corteza de aliso", "RECONSTRUCCIÓN"),
-    ("ocre", "#927b4a", "gualda o brezo", "SIN VERIFICAR"),
+    ("ocre", "#86784f", "gualda o brezo; raro: una pieza como mucho", "SIN VERIFICAR"),
     ("verde apagado", "#5e6246", "ocre sobre glasto", "SIN VERIFICAR"),
     ("azul", "#3b4f69", "glasto; raro, de prestigio", "SIN VERIFICAR"),
 ]
 # How each dyed colour looks after a few years of sun, smoke and washing (lighter, greyer).
 WORN = {
-    "teja": "#93695a", "rosado apagado": "#a88478", "pardo rojizo": "#7f5a47", "ocre": "#a09577",
+    "teja": "#93695a", "rosado apagado": "#a88478", "pardo rojizo": "#7f5a47", "ocre": "#958d76",
     "verde apagado": "#737558", "azul": "#5f6c7a",
 }
 LEATHER = [
@@ -41,7 +41,7 @@ ORNAMENT = [
     ("bronce", "#9b7038", "fíbula de resorte sencilla", "RECONSTRUCCIÓN"),
     ("bronce con pátina", "#5f5a3c", "pieza vieja", "RECONSTRUCCIÓN"),
     ("hueso", "#cdbf9f", "alfileres, cuentas, peines", "RECONSTRUCCIÓN"),
-    ("vidrio de ojos", "#2f6aa3", "cuenta rara llegada de la costa", "CONSENSO (Punta dos Prados)"),
+    ("vidrio de ojos", "#2f6aa3", "cuenta rara llegada de la costa", "RECONSTRUCCIÓN (un hallazgo: Punta dos Prados)"),
 ]
 SKIN = [("piel clara curtida", "#c39a7c"), ("piel media curtida", "#a87a5b"), ("piel morena", "#8a5f45")]
 HAIR = [("negro", "#1c1511"), ("castaño oscuro", "#2f2118"), ("castaño", "#4b3223"),

@@ -46,8 +46,8 @@ def _types():
                      cloak=False, skin=skin_m, hair=h_dark, carry_side=-1, no_basket=True,
                      props=[("spindle", col("crudo"))]),
         fiesta=dict(pose="stand", tunic=col("teja"), band=col("ocre"), shoes=True, long_hair=True, skin=skin_m,
-                    hair=h_dark, cloak={"colour": col("pardo rojizo"), "bottom": 0.10}, brooch=1, brooch_col=BRONZE,
-                    props=["beads"])))
+                    hair=h_dark, cloak={"colour": col("pardo rojizo"), "bottom": 0.10, "edge": col("rosado apagado")},
+                    brooch=1, brooch_col=BRONZE, props=["beads"])))
     t.append(dict(
         label="Hombre, labra|35 años", sex="M", age=35, seed=104,
         trabajo=dict(pose="stand", tunic=col("pardo oscuro"), cloak=False, shoes=False, wraps=False, mud=0.7,
@@ -57,23 +57,24 @@ def _types():
                     brooch_col=BRONZE)))
     t.append(dict(
         label="Pastora|25 · invierno", sex="F", age=25, seed=105,
-        trabajo=dict(pose="stand", tunic=col("pardo rojizo gastado"), band=col("pardo oscuro"), hem=0.12, shoes=True,
-                     wraps=True, long_hair=True, mud=0.5, skin=skin_m, hair=h_mid,
+        trabajo=dict(pose="stand", tunic=col("pardo rojizo gastado"), band=col("pardo oscuro"), hem=0.20, shoes=True,
+                     wraps=True, wrap_col=col("gris"), long_hair=True, mud=0.5, skin=skin_m, hair=h_mid,
                      cloak={"colour": col("piel de oveja"), "fur": True, "bottom": 0.40}, brooch=0,
                      props=[("fur_cap", col("pardo")), "bag", "staff"]),
-        fiesta=dict(pose="stand", tunic=col("ocre"), band=col("teja"), shoes=True, long_hair=True, skin=skin_m,
-                    hair=h_mid, cloak={"colour": col("pardo"), "bottom": 0.12}, brooch=1, brooch_col=BRONZE)))
+        fiesta=dict(pose="stand", tunic=col("teja"), band=col("pardo oscuro"), shoes=True, long_hair=True,
+                    skin=skin_m, hair=h_mid, cloak={"colour": col("pardo"), "bottom": 0.12, "edge": col("teja")},
+                    brooch=1, brooch_col=BRONZE)))
     t.append(dict(
         label="Anciana|63 años", sex="F", age=63, seed=106,
         trabajo=dict(pose="stand", tunic=col("pardo rojizo gastado"), band=col("pardo"), shoes=True, skin=skin_m,
                      hair=h_dark, patches=[(1, math.pi / 2 + 0.4, col("pardo")), (2, math.pi / 2 - 0.5, col("gris"))],
                      cloak={"colour": col("pardo oscuro"), "bottom": 0.25}, hood=col("pardo oscuro"), brooch=0,
                      props=["cane"]),
-        fiesta=dict(pose="stand", tunic=col("pardo rojizo"), band=col("ocre"), shoes=True, skin=skin_m, hair=h_dark,
-                    cloak={"colour": col("ocre"), "bottom": 0.12}, hood=col("ocre"), brooch=1,
+        fiesta=dict(pose="stand", tunic=col("pardo rojizo"), band=col("teja"), shoes=True, skin=skin_m, hair=h_dark,
+                    cloak={"colour": col("pardo"), "bottom": 0.12, "edge": col("teja")}, hood=col("pardo"), brooch=1,
                     brooch_col=BRONZE, props=["cane", "beads"])))
     t.append(dict(
-        label="Herrero|40 años", sex="M", age=40, seed=107,
+        label="Quien forja|de Alto do Castro;|no hay forja en el año 1", sex="M", age=40, seed=107,
         trabajo=dict(pose="carry", tunic=col("negro pardo"), cloak=False, shoes=True, soot=0.8, beard=True,
                      long_hair=True, skin=skin_m, hair=h_dark, carry_side=-1, no_basket=True,
                      props=["apron", "hammer"]),
@@ -105,11 +106,11 @@ def _types():
                                                      "javelins"])))
     t.append(dict(
         label="Forastero|con sal", sex="M", age=32, seed=111,
-        trabajo=dict(pose="stand", tunic=col("pardo"), shoes=True, wraps=True, beard=True, long_hair=True, mud=0.4,
+        trabajo=dict(pose="stand", tunic=col("pardo"), shoes=True, wraps=True, wrap_col=col("pardo"), beard=True, long_hair=True, mud=0.4,
                      skin=skin_d, hair=h_black, cloak={"colour": col("gris"), "bottom": 0.28,
                                                        "edge": col("pardo oscuro")},
                      brooch=1, brooch_col=col("bronce con pátina"), props=["back_basket", "staff"]),
-        fiesta=dict(pose="stand", tunic=col("pardo"), shoes=True, wraps=True, beard=True, long_hair=True,
+        fiesta=dict(pose="stand", tunic=col("pardo"), shoes=True, wraps=True, wrap_col=col("pardo"), beard=True, long_hair=True,
                     skin=skin_d, hair=h_black, cloak={"colour": col("gris"), "bottom": 0.28,
                                                       "edge": col("pardo oscuro")},
                     brooch=1, brooch_col=col("bronce con pátina"), props=["glass_beads"])))
@@ -193,7 +194,7 @@ def compose(args):
             return ImageFont.load_default()
 
     s = W / 2400
-    top, band, lab, foot = int(150 * s), int(54 * s), int(66 * s), int(170 * s)
+    top, band, lab, foot = int(150 * s), int(54 * s), int(90 * s), int(210 * s)
     H = top + 2 * (band + h + lab) + foot
     out = Image.new("RGB", (W, H), (22, 20, 18))
     d = ImageDraw.Draw(out)
@@ -212,16 +213,18 @@ def compose(args):
         y += h
         for k, ty in enumerate(types):
             cx = W / 2 + (k - (n - 1) / 2) * SPACING * scale
-            name, sub = ty["label"].split("|")
-            for j, (text, fn, fill) in enumerate(((f"{k + 1}. {name}", f(sans_sb, int(22 * s)), (226, 216, 198)),
-                                                  (sub, f(sans, int(19 * s)), (170, 160, 144)))):
+            name, *subs = ty["label"].split("|")
+            lines = [(f"{k + 1}. {name}", f(sans_sb, int(22 * s)), (226, 216, 198))]
+            lines += [(sub, f(sans, int(19 * s)), (170, 160, 144)) for sub in subs]
+            for j, (text, fn, fill) in enumerate(lines):
                 tw = d.textlength(text, font=fn)
                 d.text((cx - tw / 2, y + int((8 + 27 * j) * s)), text, font=fn, fill=fill)
         y += lab
     notes = [
-        "RECONSTRUCCIÓN. No se conserva ningún tejido castreño. Sayo oscuro de los hombres, y manto largo y vestido de color de las",
-        "mujeres: Estrabón III 3, 7 (escribe hacia el cambio de era, sobre los pueblos del norte en general). Cortes, tintes, calzado,",
-        "barbas, peinados y útiles: reconstrucción por analogía (Hallstatt, Huldremose, Tollund, Dürrnberg) en indumentaria-y-aspecto.md.",
+        "RECONSTRUCCIÓN. No se conserva ningún tejido castreño. Sayo oscuro de los hombres y vestido de color de las mujeres: Estrabón",
+        "III 3, 7 (escribe hacia el cambio de era, sobre los pueblos del norte en general); el manto largo de las mujeres es reconstrucción.",
+        "Cortes, tintes, calzado, barbas, peinados y útiles: reconstrucción por analogía (Hallstatt, Huldremose, Tollund, Dürrnberg) en",
+        "indumentaria-y-aspecto.md.",
         "Figuras de estudio para silueta y color, no modelos finales: los del juego serán MetaHuman con ropa simulada en Unreal.",
     ]
     yy = y + int(22 * s)

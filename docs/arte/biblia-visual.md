@@ -97,7 +97,7 @@ La paleta completa, con su origen y su certeza, está en [`paleta-300ac.jpg`](pa
 - **Tintes vegetales** (las mujeres, sobre todo). Ninguno está identificado en el Noroeste (IA §2.5), así que todo esto es reconstrucción:
   - teja `#7e4230` y rosado apagado `#977064`, de raíces de *Galium* o de rubia **silvestre** (*Rubia peregrina*, probable en Galicia y [SIN VERIFICAR]); nunca la rubia cultivada (IA, «Respuestas a Xoán», 2);
   - pardo rojizo `#6c3d28`, de corteza de aliso;
-  - ocre `#927b4a`, de gualda o brezo [SIN VERIFICAR]. Es el tinte menos seguro de los cálidos: raro y apagado, nunca en dos prendas enteras de la misma escena.
+  - ocre `#86784f`, de gualda o brezo [SIN VERIFICAR]. Es el tinte menos seguro de los cálidos: raro y apagado, nunca en dos prendas enteras de la misma escena.
   - El **verde** `#5e6246` y el **azul** `#3b4f69` dependen del glasto [SIN VERIFICAR en Galicia]. **Raros y de prestigio:** como mucho, en una prenda de todo el grupo fundador.
 - **Gastado:** cada tinte tiene su versión gastada (la mitad derecha de cada muestra de la lámina), más clara y más gris. Una prenda de diario de una mujer es casi siempre la gastada. **Propuesta de arte:** la mujer adulta del año 1 lleva:
   - en el trabajo, un vestido teñido gastado (60 %) o de lana natural (40 %);
@@ -182,7 +182,7 @@ Las figuras de [`tipos-300ac.jpg`](tipos-300ac.jpg) siguen estas fichas. Son **f
 - **Silueta:** encorvada; manto sobre la cabeza y los hombros incluso en verano; bastón.
 - **Paleta:** la ropa de la mujer adulta, **desteñida y remendada** con parches de otro tono.
 - **Gesto:** hila sentada, cuida de los pequeños y desgrana.
-- **Fiesta:** el mejor manto que tenga (ocre), una fíbula de bronce y el **sitio de honor** en el banco [CONSENSO sobre el texto: asientos por edad y rango].
+- **Fiesta:** el mejor manto que tenga (pardo con ribete teja), una fíbula de bronce y el **sitio de honor** en el banco [CONSENSO sobre el texto: asientos por edad y rango].
 - **Fase final:** igual.
 
 **7. Quien forja**

@@ -271,6 +271,20 @@ def person(seed, sex, age, pose=None, outfit=None):
                     (_mix(LEATHER, tunic, 0.3) if wraps else (shin_skin if bare else tunic)),
                     (_mix(LEATHER, tunic, 0.3) if wraps else (shin_skin if bare else tunic))]
         loft(buf, pts, ra, rb, SKIN if bare else CLOTH, np.array(leg_cols), sides=10, ref=(1, 0, 0))
+        if wraps and "wrap_col" in o:
+            # Leg wraps (outfits only): a band of wool or hide round the shin, tied with thongs
+            # (Diodorus V 33, 3 for the Celtiberians; reconstruction for the north-west).
+            wc = np.asarray(o["wrap_col"], float)
+            wp = [knee + 0.08 * (ankle - knee), calf, ankle + 0.06 * (knee - ankle)]
+            loft(buf, wp, np.array([0.062, 0.068, 0.045]) * w, np.array([0.064, 0.074, 0.048]) * w, CLOTH,
+                 lambda i, t, q: wc * (0.85 + 0.15 * math.sin(7 * t + 3 * i)), sides=10, ref=(1, 0, 0))
+            for f in (0.2, 0.5, 0.8):
+                c0 = knee + f * (ankle - knee)
+                r0 = (0.068 if f < 0.6 else 0.058) * w + 0.004
+                ring = [c0 + np.array([r0 * math.sin(t), r0 * math.cos(t), 0.03 * math.sin(t)])
+                        for t in np.linspace(0, 2 * math.pi, 13)]
+                loft(buf, ring, np.full(13, 0.004), np.full(13, 0.005), CLOTH, np.asarray(LEATHER) * 0.8, sides=5,
+                     ref=(0, 0, 1), cap0=False, cap1=False)
         # Foot: a leather shoe (children barefoot).
         foot_len = 0.125 * body
         fc = ankle + np.array([0.05 * body, 0, -0.012 * body])
