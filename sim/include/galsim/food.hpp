@@ -67,6 +67,7 @@ namespace galsim {
 class AgendaSystem;
 class AssemblySystem;
 class DemographySystem;
+class SkillsSystem;
 
 namespace food_code {
 // Crops of the food (fixed codes; data/clima.json has one response per crop).
@@ -350,6 +351,10 @@ public:
     std::int32_t hunger_of(PersonId id) const noexcept;
     // Work factor of a person from hunger and ration (1, 0.9, 0.75...).
     Fixed work_factor(PersonId id) const noexcept;
+    // The skills (owned by the same world, may be null): in the reaping under
+    // rain (event E) each adult's work factor is multiplied by their field
+    // yield (design habilidades.md §8.2; ADR 0037). 1 without skills.
+    void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
     const FoodLedger* ledger(SettlementId settlement) const noexcept;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
@@ -410,6 +415,7 @@ private:
     const AgendaSystem* agenda_ = nullptr;
     DemographySystem* demography_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
     std::vector<ForcedNorm> forced_;       // in order of arrival

@@ -73,10 +73,20 @@ inline constexpr std::uint32_t kFeast = 15;
 // weeks of food (P118). subject = giving house, object = receiving house,
 // value = kcal.
 inline constexpr std::uint32_t kFoodHelp = 16;
+// kSkillLevel: a person's level of a skill changed (ADR 0037). subject =
+// person, object = skill code (skill_code), value = new level in the low half
+// and the cause (skill_cause) in the high half.
+inline constexpr std::uint32_t kSkillLevel = 17;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
+
+// Why a skill level changed (high half of a kSkillLevel value). Never renumber.
+namespace skill_cause {
+inline constexpr std::uint32_t kPractice = 1;   // went up with practice
+inline constexpr std::uint32_t kForgotten = 2;  // went down without practice (P131)
+}  // namespace skill_cause
 
 // Why a person moved (high half of a kMove value). Never renumber.
 namespace move_reason {

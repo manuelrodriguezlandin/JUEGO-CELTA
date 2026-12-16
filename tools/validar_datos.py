@@ -45,7 +45,13 @@ Rules (see data/README.md):
     parameter once (FOOD_PARAMETERS, dates "MM-DD"), consumption units from age 0
     going up, the four species with their amounts; "clima": every named parameter
     (CLIMATE_PARAMETERS), the eight weather events with codes, letters and dates,
-    and one response per crop with the multipliers A-G and T in 0..1.
+    and one response per crop with the multipliers A-G and T in 0..1;
+    "habilidades" (ADR 0037): one "curva" and one "efectos_nivel" with their
+    ranges (11 values per effect, monotonic, yield 1 at level 7), the skills
+    with dense codes whose ids match SKILL_IDS, known aptitudes, tasks with a
+    difficulty 1-10 and the typical yearly hours of "inicio"; "practica"
+    records that refer to an activity, place and slots of actividades.json and
+    to tasks of their skill, with shares that add up to 1.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -1209,13 +1215,208 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: 'umbral_anio_malo' no puede ser mayor que 'umbral_escasez'")
 
 
+# Fixed skill codes (galsim::skill_code in sim/include/galsim/skills.hpp): only appended.
+SKILL_IDS = ["campo", "ganado", "molienda_cocina", "recoleccion", "hilar_tejer", "cesteria_cuerda", "piel",
+             "alfareria", "madera", "construccion", "metal", "caza", "pesca", "curar", "palabra"]
+SKILL_APTITUDES = {"manos", "fuerza_oficio", "monte", "gente"}
+SKILL_TYPES = {"curva", "efectos_nivel", "habilidad", "practica"}
+SKILL_EFFECTS = ("rendimiento", "desperdicio", "duracion", "riesgo", "combinar", "margen_destreza")
+
+
+def check_skills(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::skills_from_json (sim/src/skills.cpp)."""
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"}
+    places = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "lugar"}
+
+    def num(where, obj, key, lo, hi, integer=False):
+        value = obj.get(key) if isinstance(obj, dict) else None
+        if not is_number(value) or not lo <= value <= hi or (integer and not is_int(value)):
+            errors.append(f"{where}: '{key}' debe ser {'un entero' if integer else 'un número'} entre {lo} y {hi}")
+            return None
+        return value
+
+    def sub(where, rec, key):
+        value = rec.get(key)
+        if not isinstance(value, dict):
+            errors.append(f"{where}: falta el objeto '{key}'")
+            return {}
+        return value
+
+    counts = {t: 0 for t in SKILL_TYPES}
+    skills: dict[str, set] = {}
+    code = 0
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = text_id(rec.get("tipo"))
+        if kind not in SKILL_TYPES:
+            errors.append(f"{where}: 'tipo' debe ser uno de {sorted(SKILL_TYPES)}")
+            continue
+        counts[kind] += 1
+        if kind == "curva":
+            num(where, rec, "razon_coste", 1.01, 3)
+            slots = rec.get("horas_franja")
+            if not isinstance(slots, list) or len(slots) != 3 or not all(is_number(h) and 0 < h <= 24 for h in slots):
+                errors.append(f"{where}: 'horas_franja' debe tener 3 números entre 0 y 24")
+            num(where, rec, "parte_secundaria", 0, 1)
+            bands = rec.get("edad_aprendizaje")
+            if (not isinstance(bands, list) or not bands or not all(isinstance(b, dict) for b in bands)
+                    or bands[0].get("desde") != 0):
+                errors.append(f"{where}: 'edad_aprendizaje' debe empezar en 'desde' 0")
+            else:
+                last = -1
+                for b in bands:
+                    start = num(where, b, "desde", 0, 120, True)
+                    num(where, b, "factor", 0.01, 5)
+                    if start is not None and start <= last:
+                        errors.append(f"{where}: 'edad_aprendizaje' debe ir en edades crecientes")
+                    last = start if start is not None else last
+            routine = sub(where, rec, "rutina")
+            num(where, routine, "hasta_dificultad_mas", 0, 10, True)
+            nxt = num(where, routine, "siguiente", 0, 1)
+            rest = num(where, routine, "resto", 0, 1)
+            if nxt is not None and rest is not None and rest > nxt:
+                errors.append(f"{where}: en 'rutina', 'resto' no puede pasar de 'siguiente'")
+            forget = sub(where, rec, "olvido")
+            num(where, forget, "gracia_dias", 0, 36500, True)
+            num(where, forget, "dias_por_nivel", 1, 36500, True)
+            num(where, forget, "max_niveles", 0, 10, True)
+            num(where, forget, "recuperar", 1, 5)
+            master = sub(where, rec, "maestro")
+            num(where, master, "familia", 1, 5)
+            num(where, master, "comunidad", 1, 5)
+            num(where, master, "nivel_min", 1, 10, True)
+            num(where, master, "diferencia_min", 1, 10, True)
+            num(where, master, "aprendices_max", 1, 10, True)
+            num(where, master, "coste_rendimiento", 0, 1)
+            talent = sub(where, rec, "talento")
+            lo = num(where, talent, "minimo", 0.1, 1)
+            hi = num(where, talent, "maximo", 1, 3)
+            num(where, talent, "herencia", 0, 1)
+            constancy = sub(where, rec, "constancia")
+            num(where, constancy, "minimo", 0.1, 1)
+            num(where, constancy, "maximo", 1, 3)
+            weights = sub(where, rec, "agenda")
+            num(where, weights, "base", 0.01, 5)
+            num(where, weights, "por_nivel", 0, 1)
+            start = sub(where, rec, "inicio")
+            dlo = num(where, start, "dedicacion_minima", 0, 5)
+            dhi = num(where, start, "dedicacion_maxima", 0, 5)
+            if dlo is not None and dhi is not None and dlo > dhi:
+                errors.append(f"{where}: 'dedicacion_minima' no puede pasar de 'dedicacion_maxima'")
+            num(where, start, "maestro", 1, 5)
+            num(where, start, "edad_maestro", 0, 120, True)
+            num(where, start, "curar_minimo", 0, 10, True)
+        elif kind == "efectos_nivel":
+            for key in SKILL_EFFECTS:
+                values = rec.get(key)
+                if not isinstance(values, list) or len(values) != 11 or not all(is_number(v) and v >= 0 for v in values):
+                    errors.append(f"{where}: '{key}' debe tener 11 números (niveles 0 a 10), no negativos")
+                    continue
+                down = key in ("desperdicio", "riesgo")
+                if any((b > a) if down else (b < a) for a, b in zip(values, values[1:])):
+                    errors.append(f"{where}: '{key}' debe ser {'decreciente' if down else 'creciente'} con el nivel")
+                if key in ("desperdicio", "combinar", "margen_destreza") and max(values) > 1:
+                    errors.append(f"{where}: '{key}' es una proporción (0 a 1)")
+                if key == "rendimiento" and values[7] != 1:
+                    errors.append(f"{where}: el rendimiento del nivel 7 es la referencia (1)")
+            quality = sub(where, rec, "calidad_pesos")
+            parts = [num(where, quality, k, 0, 1) for k in ("nivel", "materia", "herramienta", "tiempo")]
+            if all(p is not None for p in parts) and abs(sum(parts) - 1) > 1e-9:
+                errors.append(f"{where}: 'calidad_pesos' debe sumar 1")
+            num(where, rec, "tope_ventajas", 0, 1)
+        elif kind == "habilidad":
+            rid = rec.get("id")
+            if rec.get("codigo") != code:
+                errors.append(f"{where}: 'codigo' debe ser {code} (seguidos en el orden del archivo)")
+            if code < len(SKILL_IDS) and rid != SKILL_IDS[code]:
+                errors.append(f"{where}: el código {code} es fijo de '{SKILL_IDS[code]}'")
+            code += 1
+            check_text(where, rec, "nombre", errors)
+            if rec.get("aptitud") not in SKILL_APTITUDES:
+                errors.append(f"{where}: 'aptitud' debe ser una de {sorted(SKILL_APTITUDES)}")
+            num(where, rec, "horas_nivel_1", 1, 10000, True)
+            num(where, rec, "edad_inicio", 0, 30, True)
+            num(where, rec, "peso_maestria", 0, 1)
+            tasks = rec.get("tareas")
+            names: set = set()
+            if not isinstance(tasks, list) or not tasks:
+                errors.append(f"{where}: 'tareas' debe ser una lista no vacía")
+            else:
+                for t in tasks:
+                    tid = text_id(t.get("id")) if isinstance(t, dict) else None
+                    if not tid or tid in names:
+                        errors.append(f"{where}: cada tarea necesita un 'id' propio")
+                        continue
+                    names.add(tid)
+                    num(f"{where} tarea {tid}", t, "dificultad", 1, 10, True)
+            if isinstance(rid, str):
+                skills[rid] = names
+            start = sub(where, rec, "inicio")
+            hours = sub(where, start, "horas_anio")
+            for group in AGENDA_GROUPS:
+                num(f"{where} inicio", hours, group, 0, 5000)
+            if "especialistas" in start:
+                spec = sub(where, start, "especialistas")
+                share = sub(where, spec, "proporcion")
+                for group in ("mujer", "hombre"):
+                    num(f"{where} especialistas", share, group, 0, 1)
+                num(f"{where} especialistas", spec, "horas_anio", 1, 5000)
+    for kind in ("curva", "efectos_nivel"):
+        if counts[kind] != 1:
+            errors.append(f"{rel}: hace falta exactamente un registro '{kind}'")
+    if code < len(SKILL_IDS):
+        errors.append(f"{rel}: faltan habilidades de código fijo: {SKILL_IDS[code:]}")
+    seen_practice: set = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict) or rec.get("tipo") != "practica":
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        activity = text_id(rec.get("actividad"))
+        if activity not in activities:
+            errors.append(f"{where}: 'actividad' desconocida en actividades.json")
+        place = rec.get("lugar")
+        if place is not None and text_id(place) not in places:
+            errors.append(f"{where}: 'lugar' desconocido en actividades.json")
+        slots = rec.get("franjas")
+        if slots is not None and (not isinstance(slots, list) or not slots
+                                  or any(s not in AGENDA_SLOTS for s in slots) or len(set(slots)) != len(slots)):
+            errors.append(f"{where}: 'franjas' debe ser una lista de {AGENDA_SLOTS} sin repetir")
+        skill = text_id(rec.get("habilidad"))
+        if skill not in skills:
+            errors.append(f"{where}: 'habilidad' desconocida")
+            continue
+        key = (activity, place, tuple(slots) if isinstance(slots, list) else None, skill)
+        if key in seen_practice:
+            errors.append(f"{where}: práctica repetida (misma actividad, lugar, franjas y habilidad)")
+        seen_practice.add(key)
+        num(where, rec, "parte", 0.01, 1)
+        mix = rec.get("tareas")
+        if not isinstance(mix, dict) or not mix:
+            errors.append(f"{where}: 'tareas' debe ser un objeto tarea: parte")
+            continue
+        total = 0
+        for tid, share in mix.items():
+            if tid not in skills[skill]:
+                errors.append(f"{where}: la tarea '{tid}' no es de '{skill}'")
+            if not is_number(share) or not 0 < share <= 1:
+                errors.append(f"{where}: la parte de '{tid}' debe estar entre 0 y 1")
+            else:
+                total += share
+        if abs(total - 1) > 1e-9:
+            errors.append(f"{where}: las partes de 'tareas' deben sumar 1")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
-    "comida": check_food, "clima": check_climate,
+    "comida": check_food, "clima": check_climate, "habilidades": check_skills,
 }
 
 

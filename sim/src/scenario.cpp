@@ -21,6 +21,7 @@ struct CastroData {
     std::optional<AgendaData> agenda;
     std::optional<AssemblyData> assembly;
     std::optional<FoodData> food;
+    std::optional<SkillsData> skills;
     std::string error;
 };
 
@@ -61,6 +62,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = food.error;
         return data;
     }
+    SkillsLoadResult skills = load_skills(data_dir + "/habilidades.json", *agenda.data);
+    if (!skills) {
+        data.error = skills.error;
+        return data;
+    }
+    data.skills = std::move(skills.data);
     data.food = std::move(food.data);
     data.assembly = std::move(assembly.data);
     data.demography = std::move(demography.params);
@@ -85,6 +92,9 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.food = static_cast<FoodSystem*>(world.add_system(
         std::make_unique<FoodSystem>(*data.food, setup.agenda, setup.demography, setup.assembly)));
     setup.assembly->set_food(setup.food);
+    setup.skills = static_cast<SkillsSystem*>(world.add_system(std::make_unique<SkillsSystem>(*data.skills, setup.agenda)));
+    setup.agenda->set_skills(setup.skills);
+    setup.food->set_skills(setup.skills);
     return setup;
 }
 
@@ -203,6 +213,7 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
         setup.assembly->set_player_settlement(setup.settlement);
     }
     setup.naming->name_newcomers(world);
+    if (options.skills && setup.settlement != kNoSettlement) setup.skills->enable(world, setup.settlement);
     if (options.agenda) {
         setup.agenda->set_enabled(true);
         setup.agenda->plan_today(world);
@@ -266,6 +277,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
 
         const SettlementId founded = world.found_settlement(options.new_name, mother);
         for (const PersonId id : group) (void)world.move_person(id, founded, event_kind::move_reason::kFounding);
+        if (options.skills) systems.skills->enable(world, founded);
         if (options.agenda) {
             systems.agenda->set_enabled(true);
             systems.agenda->plan_today(world);
@@ -282,6 +294,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.agenda = systems.agenda;
         result.assembly = systems.assembly;
         result.food = systems.food;
+        result.skills = systems.skills;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

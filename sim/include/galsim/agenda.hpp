@@ -70,6 +70,7 @@
 namespace galsim {
 
 class DemographySystem;
+class SkillsSystem;
 
 namespace agenda_code {
 // Slots (fixed by the design: the code relies on their meaning).
@@ -260,6 +261,11 @@ public:
     // Enabling it does not plan today: call plan_today() for that.
     void set_enabled(bool enabled);
     bool enabled() const noexcept { return enabled_; }
+    // The skills (owned by the same world, may be null): who knows a task is
+    // more likely to do it, x (base + por_nivel x level) of its main skill
+    // (P136, ADR 0037). The agenda only reads the levels: it writes nothing
+    // and draws from its own streams, so it is still pure output.
+    void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
     bool has_state() const noexcept override { return enabled_; }
 
     // Plans today for every living person with a home (replaces the plan).
@@ -289,6 +295,7 @@ public:
 private:
     AgendaData data_;
     const DemographySystem* demography_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1

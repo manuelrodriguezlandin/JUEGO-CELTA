@@ -17,6 +17,7 @@ add_library(galsim_core STATIC
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
+  src/skills.cpp
   src/naming.cpp
   src/event_log.cpp
   src/orders.cpp
@@ -109,6 +110,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_skills.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

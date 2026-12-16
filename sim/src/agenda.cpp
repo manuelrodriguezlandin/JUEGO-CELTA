@@ -9,6 +9,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/skills.hpp"
 
 namespace galsim {
 
@@ -1024,6 +1025,12 @@ void AgendaSystem::plan_today(const World& world) {
         }
         return tendency;
     };
+    // Mastery of the main skill of an activity in a slot and place (P136); 1
+    // without skills.
+    const auto mastery = [&](PersonId id, std::size_t slot, std::size_t activity, std::uint8_t place) {
+        return skills_ != nullptr ? skills_->agenda_factor(id, slot, static_cast<std::uint8_t>(activity), place)
+                                  : Fixed::one();
+    };
     // Scratch buffers reused by every draw of the day (no allocation per draw).
     std::vector<const ActivityVariant*> variant_options;
     std::vector<Fixed> variant_weights;
@@ -1087,6 +1094,16 @@ void AgendaSystem::plan_today(const World& world) {
             });
             if (!any) continue;
             Fixed weight = score(id, activity);
+            if (skills_ != nullptr) {
+                // The place of the first variant this person may do, in the first slot of the task.
+                std::size_t first_slot = 0;
+                while (first_slot + 1 < kSlots && !has_slot(demand.slot_mask, first_slot)) ++first_slot;
+                for (const ActivityVariant& v : activity.variants) {
+                    if (!workable(id, activity, v) || (evening && !data_.places[v.place].near_home)) continue;
+                    weight = weight * mastery(id, first_slot, demand.activity, v.place);
+                    break;
+                }
+            }
             if (params.fixed_task_exponent == 2) weight = weight * weight;
             candidates.push_back(id);
             weights.push_back(weight);
@@ -1234,7 +1251,7 @@ void AgendaSystem::plan_today(const World& world) {
                         if (a != kRest && !workable(id, activity, v)) continue;
                         if (a == kRest && !v.active_in(month)) continue;
                         choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
-                        weights.push_back(activity.evening_weight * person_score);
+                        weights.push_back(activity.evening_weight * person_score * mastery(id, s, a, v.place));
                         break;
                     }
                     continue;
@@ -1244,7 +1261,7 @@ void AgendaSystem::plan_today(const World& world) {
                     if (a != kRest && !workable(id, activity, v)) continue;
                     if (a == kRest && !v.active_in(month)) continue;
                     choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
-                    weights.push_back(v.weight * person_score);
+                    weights.push_back(v.weight * person_score * mastery(id, s, a, v.place));
                 }
             }
             const std::size_t i = pick_weighted(weights, rng);
