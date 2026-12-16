@@ -83,6 +83,8 @@ def _nearest(px, py, poly):
 
 TRENCH_OFFSET = 5.2   # m outside the croa edge: a narrow berm between the bank's foot and the trench
 TRENCH_HALF = 1.5     # half width at the top
+BANK_H = 1.0          # crest height before the stretch modulations; with it the bank holds ~54 m3 against
+                      # ~47 m3 dug from the trench (x1.17, loose fresh earth), Iria 16-12: no more than the trench gives
 
 
 def bank_lines():
@@ -118,7 +120,7 @@ def earthworks(x, y, z):
     d_ring, inside = build.poly_dist(x, y, ring)
     bank, trench, c = bank_lines()
     db, fb = _nearest(x, y, bank)
-    h = 1.5 * np.clip(fb / 0.12, 0, 1) * np.clip((1 - fb) / 0.06, 0, 1)
+    h = BANK_H * np.clip(fb / 0.12, 0, 1) * np.clip((1 - fb) / 0.06, 0, 1)
     h *= 0.75 + 0.25 * np.sin(fb * 23.0)  # stretches at different stages
     h *= np.where(fb > 0.72, 0.45, 1.0)   # the part nearest the gate only just begun
     h *= 0.8 + 0.2 * np.sin(fb * 71.0 + 1.3) * np.sin(fb * 37.0)  # dumped basket by basket: lumpy crest
@@ -1022,6 +1024,15 @@ def scene(args):
     near_work = np.zeros(len(xs), bool)
     for hx, hy, hrx, hry, _zz in houses:
         near_work |= np.hypot(xs - hx, ys - hy) < max(hrx, hry) + 1.0
+    # No stumps on the bank, its berm and the trench (digging pulls the roots out and the fresh
+    # earth buries whatever is left) nor on the floor of the two huts and their trodden ground
+    # (Iria, 16-12).
+    bank, trench, _c = bank_lines()
+    db, _ = _nearest(xs, ys, bank)
+    dt, _ = _nearest(xs, ys, trench)
+    near_work |= (db < 4.2) | (dt < TRENCH_HALF + 1.8)
+    for hx, hy, hr in (HOUSE, FRAME):
+        near_work |= np.hypot(xs - hx, ys - hy) < hr + 3.2
     prob = np.where(inside, 0.09, np.where(dring < 30, 0.16, 0.0))
     ok = (RNG.uniform(size=len(xs)) < prob) & ~near_work
     n = ok.sum()
