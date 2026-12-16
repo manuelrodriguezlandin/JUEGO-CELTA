@@ -19,3 +19,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Director (vía Breogán): 0032 §2 gaita y folk también dentro del mundo; matiz: «la banda sonora no tiene por qué ser solo gaita», gama gallega entera; acordeón fuera salvo que lo pida. Diseño en sonido.md §8.
 - Freesound: no hay gaita gallega (ninguna licencia). «gaita» en Freesound = armónica/furruco. CC0 de prueba: 260864 (ronco medieval), 527278 (punteiro escocés).
 - Bloqueadas en la nube: gl.wikipedia.org, cervantesvirtual.com, blog.turismo.gal. es.wikipedia sí va.
+
+## Interfaz (16-12)
+- Capa G hecha por síntesis (`docs/audio/interfaz.py`): modal (senos con decaimiento) para madera/piedra, ruido filtrado con envolvente para paño/cuero. Cuerno: serie armónica con formante ~900 Hz + tanh suave + paso bajo 1,6 kHz; sin el paso bajo sonaba a sintetizador (armónicos hasta 5 kHz).
+- Provisionales míos P250–P254. Pendiente: visto bueno de Iria al cuerno como llamada a asamblea; cuerno real grabado.

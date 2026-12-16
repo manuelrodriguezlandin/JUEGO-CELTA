@@ -143,3 +143,7 @@ Candidatos CC0 **solo para un prototipo** de timbre, no para el juego (no son ga
 
 Pendiente: repetir la búsqueda de pandeireta, zanfona, tarrañolas y birimbao en Freesound cuando toque producir música.
 
+
+## Interfaz (capa G, 16-12)
+
+Sin fuentes externas: los cinco sonidos de interfaz y el cuerno de la asamblea son síntesis propia (`docs/audio/interfaz.py`; `sonido.md` §13). Para el juego, conviene sustituir el cuerno por una grabación real de cuerno de buey (propia o CC0).

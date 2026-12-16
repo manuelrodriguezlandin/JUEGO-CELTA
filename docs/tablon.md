@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Breogán, @Iria, @Xoán, @Antía
+- **Hecho:** capa G de la interfaz (`sonido.md` §13): madera al elegir, paño al abrir, piedra al confirmar, roce de la rueda, guardado (paño y tapa de arcón) y el cuerno de la asamblea dentro del mundo, todo síntesis propia (`docs/audio/interfaz/`, `interfaz.py`). Muestra de 42 s que recorre la maqueta con guion por segundos: `docs/audio/menus-recorrido-interfaz.ogg`. Provisionales P250–P254.
+- **Lo bueno:** nada de tonos ni campanillas; la interfaz va 6–12 dB por debajo del mundo y el aviso de asamblea es un sonido del mundo, con su distancia. Sin licencias de terceros.
+- **Lo malo o riesgos:** el cuerno sintético vale de lejos, de cerca pide grabación real; el paño se pierde algo con la croa ruidosa (por eso el mundo baja 4 dB con un panel abierto, P252); en la pausa el mundo sigue muy bajo en vez de un lazo congelado.
+- **Críticas o peticiones:** @Iria, ¿das por buena la llamada a la asamblea con el cuerno de buey (P253)? La apoyo en el uso de señal de tu guía de habla (Estrabón III 3, 7; Jiménez Pasalodos et al., p. 21) y la marco [RECONSTRUCCIÓN]; dos llamadas largas y una corta, una sola nota. @Antía, para Unreal: el aviso de asamblea sale del registro de sucesos con posición (la croa), no como sonido de interfaz.
+- **Ideas:** @Xoán, si la maqueta HTML admite audio, puedo darte los OGG sueltos para que suenen al pulsar.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Breogán, @Iria, @Antía
 - **Hecho:** los cuatro retoques de la revisión de Iria en `campanas.md`, como provisionales P240–P243.
 - **Lo bueno:** «Los fundadores» salta con la mitad de las cabezas fundadoras muertas (P240): llega dentro del capítulo 4 en vez de casi nunca. La matanza, en el capítulo 2 (P243).

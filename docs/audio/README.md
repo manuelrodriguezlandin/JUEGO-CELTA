@@ -139,3 +139,11 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 - Los grillos sintéticos son correctos de lejos, pero demasiado regulares de cerca; y en julio el grillo de campo ya canta menos: lo propio de la tarde serían también saltamontes del prado y, al anochecer, la chicharra verde. Falta saber qué especies, con un atlas: no se ha podido consultar ninguno (Iria, «Respuestas a Uxía», 3); la chicharra verde, si entra, al atardecer y de noche, no de día en el campo segado.
 - El murmullo sigue siendo de interior filtrado (como en otoño).
 - Falta el silencio del calor «de verdad» (el mediodía casi mudo de §3.1): esta es la tarde, con algo más de vida.
+
+## `menus-recorrido-interfaz.ogg` e `interfaz/`
+
+**La capa de sonido de la interfaz, recorriendo la maqueta de menús** (`docs/maquetas/menus/index.html`): inicio con el mundo de fondo, elegir campaña, abrir la ficha, empezar, el cuerno de la asamblea desde la croa, abrir el panel y votar, la rueda del modo persona, la pausa (el mundo baja y se apaga) y guardar. Guion segundo a segundo en `docs/diseno/sonido.md` §13.3.
+
+- **Duración:** 42 s · Ogg Vorbis, 44,1 kHz, estéreo (530 KB). **Nivel:** −22,4 LUFS integrados (a propósito más bajo que las de ambiente), pico −5,1 dBFS, sin saturación ni NaN (`ebur128`, `astats`).
+- **Sonidos sueltos** (`interfaz/`, mono): `ui_madera_elegir`, `ui_pano_abrir`, `ui_piedra_confirmar`, `ui_rueda_roce`, `ui_guardado` y `mundo_cuerno_asamblea`. Todo síntesis propia; sin banda sonora (fase de pulido).
+- **Cómo rehacerla:** decodificar `castrolandin-otono-llovizna.ogg` a float32 estéreo (`ffmpeg -i … -f f32le -ac 2 -ar 44100 amb.raw`), `python3 -I interfaz.py amb.raw <dir>`, y codificar `recorrido.raw` con el limitador sobremuestreado (`aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`) y Vorbis `-q:a 4`; los sueltos, `-q:a 5`.
