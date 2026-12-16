@@ -39,6 +39,14 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
   - la v0 en texto y en Unreal, con métricas, lo que necesita de cada departamento y el guion de una demo de 10 minutos.
 
   Los detalles van como provisionales P46–P56 y P69–P71. Las tres preguntas de rumbo ya están respondidas (0025). Construir en primera persona, con favores y reciprocidad, está en §9 bis (P67).
+- [`habilidades.md`](habilidades.md): **mapa de habilidades y maestría** (0017 §3; 16-12-2026). Contiene:
+  - diez niveles y su curva (horas de práctica, maestro, edad, talento y olvido);
+  - quince habilidades por oficios, con una tabla común de efectos;
+  - las ventajas: la caza completa y los demás oficios en primera pasada;
+  - quién elige las de los PNJ, el enlace con la agenda, la comida, la herencia, la primera persona y la construcción;
+  - el boceto en texto y el esquema de `data/habilidades.json`.
+
+  Los detalles van como provisionales P125–P140. Hay tres preguntas de rumbo (`pendientes.md` §4).
 - [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio; puesto al día con 0012–0018 el 15-12.
 - [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 

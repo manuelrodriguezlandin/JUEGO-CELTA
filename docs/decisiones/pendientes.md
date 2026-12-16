@@ -28,18 +28,29 @@ Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
-### 4. Mapa de habilidades (0017 §3; cuando esté escrito, objetivo 3 de `ESTADO.md`)
+### 4. Mapa de habilidades (0017 §3; propuesta escrita el 16-12: [`diseno/habilidades.md`](../diseno/habilidades.md))
 
-- **Por qué es de rumbo:** el director pidió comprobarlo, y define la progresión de todas las personas.
-- **Qué irá en la propuesta, en `docs/diseno/`:**
-  - la curva de experiencia de los diez niveles;
-  - las ventajas de cada oficio, empezando por la caza;
-  - quién elige las ventajas de las personas que no lleva el jugador.
-- **Pregunta:** ¿vale el mismo sistema de diez niveles con ventajas a elegir para todos los oficios y habilidades?
-  - **a) ★ Sí, cada oficio con su propio mapa.**
-  - b) Solo la caza y los oficios con aprendizaje.
-  - c) Solo la caza.
-- Los oficios del prototipo (P33) se enseñan con él.
+- **Por qué es de rumbo:** el director pidió comprobarlo, y define la progresión de todas las personas y la del jugador.
+- **La propuesta, en pocas líneas:**
+  - **Diez niveles con nombre:** aprendiz, se defiende, buena mano, experto y maestro.
+  - **Se sube trabajando**, el doble de rápido con un maestro de la familia. Cada nivel cuesta un 60 % más que el anterior, y la rutina no hace maestros: para pasar del 8 hay que hacer lo difícil.
+  - **Quince habilidades amplias**, agrupadas por oficios.
+  - **Una ventaja a elegir en cada nivel**, de una lista por oficio. La caza está completa: 22 ventajas en tres caminos (rastro, golpe y cuadrilla).
+  - Lo de detalle va como provisional: P125–P140.
+  - Los oficios del prototipo (P33) se enseñan con él.
+- **Preguntas** (el detalle, en §15 de `habilidades.md`):
+  - **4.1 ¿Vale el mismo sistema de diez niveles con ventajas para todos los oficios?**
+    - **a) ★ Sí, todos, cada uno con su mapa:** los oficios de aprendizaje, con un mapa largo como el de la caza; las tareas de casa, con uno corto. A favor: un solo sistema que se aprende una vez, y todos tienen algo que los distingue. En contra: mucho contenido que escribir, que se hace por partes.
+    - b) Solo la caza y los oficios de aprendizaje (metal, alfarería, construcción y curar); lo demás, con niveles pero sin ventajas. A favor: menos que escribir. En contra: hilar o labrar no darían identidad.
+    - c) Solo la caza. A favor: lo que pidió el director, sin más. En contra: dos sistemas distintos para lo mismo.
+  - **4.2 ¿Quién elige las ventajas cuando alguien sube de nivel?**
+    - **a) ★ Cada persona, según su familia, su carácter y lo que le falta al castro.** El jugador elige las de su personaje y las de quien lleve en ese momento, y como organizador puede aconsejar a cualquiera: le hace caso según la confianza de su casa. A favor: la gente tiene vida propia y el gestor influye, no decreta. En contra: a veces eligen lo que tú no querías.
+    - b) El jugador elige las de cualquiera de su castro. A favor: control total. En contra: microgestión y menos vida propia.
+    - c) Solo las de su personaje; las demás, siempre ellas, sin consejo. A favor: lo más sencillo. En contra: el organizador no pinta nada en cómo se forma su gente.
+  - **4.3 ¿Cuánto cuesta llegar arriba?**
+    - **a) ★ El 9 y el 10 son raros:** cada castro tiene varios expertos (7–8) y quizá un maestro (9–10) en una generación. Tu personaje llega a 7–8 en una vida si se dedica, y a 9 si además hace lo difícil. A favor: un maestro vale mucho y su muerte se nota. En contra: las ventajas cumbre se verán poco.
+    - b) Más rápido: quien se dedica llega a 9–10 hacia los 40, y hay varios maestros por castro. A favor: más progresión visible. En contra: «maestro» deja de significar algo.
+    - c) Más lento todavía: casi nadie pasa del 7. A favor: lo más prudente. En contra: las ventajas altas apenas existirían.
 
 ### 5. Arco en la caza indígena del Hierro
 

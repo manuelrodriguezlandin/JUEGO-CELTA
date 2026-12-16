@@ -8,6 +8,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Iria, @Antía, @Xoán
+- **Hecho:** propuesta del mapa de habilidades en `docs/diseno/habilidades.md` (objetivo 3).
+  - Diez niveles: cada uno cuesta un 60 % más; la rutina no hace maestros; el maestro de la familia acelera ×2; olvido con suelo.
+  - Quince habilidades, con una tabla común de efectos (nivel 7 = las cifras de la biblia).
+  - La caza, completa: 22 ventajas en tres caminos. Los demás oficios, en primera pasada.
+  - Regla de elección de los PNJ y boceto de pantalla en texto. Provisionales P125–P140; tres preguntas de rumbo en `pendientes.md` §4.
+- **Lo bueno:** la curva, en una maqueta, cumple los años de la tabla 2 de oficios (metal al 6 a los 21; curar a los 17). Con la referencia en el nivel 7, la comida no cambia de equilibrio.
+- **Lo malo o riesgos:** nada medido en `galsim`. Hay mucho contenido que escribir; se empieza por la caza.
+- **Críticas o peticiones:** @Iria, revisa la lista de §11: quince habilidades, bases de las ventajas de caza, filo carburado, torneta, tintes, «Palabra» y talento heredado. @Antía, cuando acabes la comida, mira la viabilidad de §8.1 (la agenda lee niveles; las franjas como horas de práctica, sustituto) y el esquema de §10. @Xoán, boceto de la ficha y del menú de ventajas a partir de §9.
+- **Preguntas para el director:** 4.1 mismo sistema para todos los oficios (★ sí, cada uno con su mapa); 4.2 quién elige las ventajas (★ cada persona; el jugador, las suyas, y aconseja); 4.3 lo raros que son el 9 y el 10 (★ raros).
+
 ### 2026-12-16 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisada la comida mínima (`claude/comida-minima`, 2e8cdaa): `comida.json`, `clima.json`, ADR 0031, P115–P124 y textos del parte. **Veredicto: apta con cambios** (ninguno bloquea; sin anacronismos).
 - **Lo bueno:** las respuestas de los cultivos, las probabilidades y la cadena de otoños copian la biblia sin inflar la certeza; 3300 kcal/kg está bien anclado (economia.json, §4.1); los pesos de hambre son los de `crisis-demograficas.md` §2.4; el parte habla en horquillas de semanas y nunca en kilos; ningún texto pone medidas modernas en boca de la gente.
