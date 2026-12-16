@@ -1444,7 +1444,7 @@ def scene(args):
     for sx, sy, hd in SHELTERS:
         shelter_camp(parts, camp_stones, camp_fires, z_of, sx, sy, hd, camp_rng)
     for fx_, fy_, fz_ in camp_fires:
-        smokes.append((fx_, fy_, fz_ + 0.2, 0.22, 0.6, 0.0))
+        smokes.append((fx_, fy_, fz_ + 0.2, 0.12, 0.6, 0.0))
         houses.append((fx_, fy_, 0.9, 0.9, fz_))
     shrub_coll = build.variant_collection("brush_shrubs", [lambda s=s, k=k: assets.shrub(s, k) for s, k in
                                                            ((41, "heather"), (42, "heather"), (43, "bracken"),
@@ -1631,7 +1631,7 @@ def scene(args):
             roof_smoke(bpy, sc, sm[0], sm[1], sm[2], args.smoke * sm[3], args.wind, k, *sm[4:])
         for k, (x_, y_, z_) in enumerate(camp_fires):   # warm light of the small fires
             ld = bpy.data.lights.new(f"campfire_{k}", "POINT")
-            ld.energy = 60.0
+            ld.energy = 90.0
             ld.color = (1.0, 0.55, 0.25)
             ld.shadow_soft_size = 0.15
             lo = bpy.data.objects.new(f"campfire_{k}", ld)
@@ -1807,16 +1807,18 @@ def caption(args):
     if args.recinto:
         body = [
             "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
-            "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro, el banco de tierra",
-            "a medio hacer, la zanja y los montones de piedra, el cercado, el brezal y los tocones, la ropa, el ganado y la gente.",
+            "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro y de sus cobertizos, la leña,",
+            "las vasijas, las fosas selladas, la piel y la lana tendidas, el humo que sale por la paja (no hay chimeneas), el banco",
+            "de tierra a medio hacer, la zanja, el cercado tejido, el brezal y los tocones, la ropa, el ganado y la gente.",
             "No se conoce ninguna estructura de Castrolandín de esta fecha.",
         ]
     else:
         body = [
-            "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
-            "RECONSTRUCCIÓN, todo lo demás: sitio y forma de los abrigos de ramas y brezo (sin fuente), la cabaña de postes y",
-            "barro con cubierta de brezo (aún no hay paja) y la que se está levantando, la leña, la fosa sellada, el cercado,",
-            "el brezal y los tocones, la ropa, el ganado y la gente. No se conoce ninguna estructura de Castrolandín de esta fecha.",
+            "Dónde duermen: el que tiene techo, en su cabaña; los demás, en abrigos de varas y brezo o con parientes;",
+            "algunos bajan a dormir al castro viejo. Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), el de hoy.",
+            "RECONSTRUCCIÓN, todo lo demás: los abrigos con su lecho y su fuego (sin fuente), la cabaña de postes y barro con",
+            "cubierta de brezo (aún no hay paja) y la segunda, ya habitable, con la pared a medio barrar; la leña, la fosa sellada,",
+            "el cercado a medio tejer, el brezal y los tocones, la ropa, el ganado y la gente. Ninguna estructura de esta fecha se conoce.",
         ]
     lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
