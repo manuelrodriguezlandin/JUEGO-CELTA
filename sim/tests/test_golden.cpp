@@ -154,9 +154,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food or the skills change. Last update:
-// ADR 0037, skills in Castrolandín (their state enters the hash, the agenda
-// weighs who knows each task and the reaping under rain uses the field yield;
-// before, ADR 0035, closing of the food). With the skills off the hash is still
+// ADR 0037, calibration of the skills (P219 more hours of hunting in the woods,
+// P220 firewood also teaches handles, P221 less ploughing in the fields; before
+// 0x0FCD49C2D52C1020, skills in Castrolandín, and before that ADR 0035). With the skills off the hash is still
 // that of ADR 0035, 0x8D44877F655D023D (test_skills.cpp); with the agenda and
 // the food off too, 0x679AD7EC666082AA (test_agenda.cpp).
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
@@ -168,7 +168,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x0FCD49C2D52C1020ULL;
+    constexpr std::uint64_t kExpected = 0x5B26BCECD43FA54EULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
