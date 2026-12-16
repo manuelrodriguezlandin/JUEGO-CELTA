@@ -494,17 +494,17 @@ def scene(args):
 
 
 CAPTION_NIGHT = [
-    "Dato: duermen en el suelo, sobre un lecho, envueltos en sus sayos (Estrabón III 3, 7, que escribe desde Roma y de oídas);",
-    "hogar en el suelo y sin chimenea. RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo y lo que",
-    "hay dentro; el lecho de helecho y brezo (el primer año no hay paja guardada); las brasas tapadas con ceniza para la mañana",
-    "(costumbre de la etnografía europea); el humo que se queda bajo el tejado y sale entre el brezo; quién duerme dónde y",
-    "quién vela el fuego; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
+    "Dato (Estrabón III 3, 7, que escribe desde Roma con noticias de otros): duermen en el suelo, sobre un lecho, envueltos en sus sayos.",
+    "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma. RECONSTRUCCIÓN, todo lo demás: la cabaña",
+    "de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho y brezo (el primer año no hay paja guardada); las brasas",
+    "tapadas con ceniza para la mañana (costumbre de la etnografía europea); el humo que se queda bajo el tejado y sale entre el brezo;",
+    "quién duerme dónde y quién vela el fuego; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
 ]
 CAPTION_DAY = [
-    "Dato: hogar en el suelo y sin chimenea; duermen en el suelo, sobre un lecho, envueltos en sus sayos (Estrabón III 3, 7).",
-    "RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho",
-    "y brezo con los sayos doblados; el humo que se queda bajo el tejado y sale entre el brezo; la hoz, el zurrón, el odre y el sayo",
-    "en clavijas de madera; el cesto colgado; el haz de brezo; la ropa y la gente.",
+    "Dato (Estrabón III 3, 7, que escribe desde Roma con noticias de otros): duermen en el suelo, sobre un lecho, envueltos en sus sayos.",
+    "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma. RECONSTRUCCIÓN, todo lo demás: la cabaña",
+    "de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho y brezo con los sayos doblados; el humo que se queda",
+    "bajo el tejado y sale entre el brezo; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
 ]
 
 
