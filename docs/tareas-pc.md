@@ -56,7 +56,7 @@ Para una sesión de Claude Code en el PC (no para el director):
 1. Compilar el núcleo con MSVC: `cmake --preset windows` y `cmake --build --preset windows`, y pasar `ctest --preset windows`.
 2. Crear el proyecto de Unreal y un módulo *ThirdParty* que enlace `galsim_core` como biblioteca estática (ver `docs/decisiones/0001-arquitectura-nucleo-y-motor.md`). Si da problemas, probar la variante DLL con la misma interfaz C.
    - Primera prueba de humo desde Unreal: `galsim_world_create_castro(semilla, año, 150, ruta_a_data, error, tamaño)`, avanzar con `galsim_world_step_days` y leer personas con `galsim_world_person` y `galsim_world_partner` (ver `sim/include/galsim/c_api.h` y su prueba en `sim/tests/test_c_api.cpp`). La carpeta `data/` debe empaquetarse con el juego.
-3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento.
+3. Medir el coste por fotograma de avanzar la simulación y fijar presupuestos de rendimiento. Primero, sin Unreal: compilar con `cmake --preset windows` y ejecutar `build\windows\sim\Release\galsim_bench.exe --fundacion --perfil`, `--fundacion --texto` y `--castro 1500 --sistemas --years 1 --perfil`, y comparar con la tabla de presupuestos de `docs/decisiones/0041-fluidez-presupuestos-y-rendimiento-en-la-ci.md` (medida en la nube).
 4. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets* para automatizar el editor.
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
