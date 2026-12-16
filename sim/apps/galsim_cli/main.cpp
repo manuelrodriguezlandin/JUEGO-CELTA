@@ -248,6 +248,7 @@ int main(int argc, char** argv) {
     if (founding) {
         founding_options.agenda = show_agenda;  // batch runs for reports go faster without it
         founding_options.skills = show_agenda;  // the skills learn from the agenda (ADR 0037)
+        founding_options.construction = show_agenda;  // the huts are built from the agenda (ADR 0043)
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());

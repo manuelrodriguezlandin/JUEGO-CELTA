@@ -5,6 +5,7 @@
 #include <iterator>
 #include <utility>
 
+#include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/assembly.hpp"
@@ -1169,9 +1170,19 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         const auto pct = [](const Norm& n, std::size_t i, std::int64_t fallback) {
             return Fixed::ratio(n.found ? n.params[i] : fallback, 100);
         };
-        if (doy == p.day_sow_beans) sow(kBean, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100));
+        // The norm 100 (P315; ADR 0043): the spring sowing x (1 - cost x L), L
+        // being the share of the house's field slots that went to the huts.
+        const auto field_cost = [&](std::size_t sowing, Fixed hectares) {
+            if (construction_ == nullptr || !construction_->enabled_for(sid)) return hectares;
+            const Fixed lost = construction_->field_share_lost(members, sowing);
+            return lost > Fixed::zero() ? hectares * (Fixed::one() - construction_->data().params.sowing_cost * lost)
+                                        : hectares;
+        };
+        if (doy == p.day_sow_beans) {
+            sow(kBean, field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
+        }
         if (doy == p.day_sow_millets) {
-            const Fixed ha = persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100);
+            const Fixed ha = field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100));
             sow(kMillet, ha * p.millet_share);
             sow(kFoxtail, ha * (Fixed::one() - p.millet_share));
         }

@@ -22,6 +22,7 @@ struct CastroData {
     std::optional<AssemblyData> assembly;
     std::optional<FoodData> food;
     std::optional<SkillsData> skills;
+    std::optional<ConstructionData> construction;
     std::string error;
 };
 
@@ -67,6 +68,13 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = skills.error;
         return data;
     }
+    ConstructionLoadResult construction =
+        load_construction(data_dir + "/construccion.json", *agenda.data, *skills.data, *farming.data, *epochs.table);
+    if (!construction) {
+        data.error = construction.error;
+        return data;
+    }
+    data.construction = std::move(construction.data);
     data.skills = std::move(skills.data);
     data.food = std::move(food.data);
     data.assembly = std::move(assembly.data);
@@ -95,6 +103,11 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.skills = static_cast<SkillsSystem*>(world.add_system(std::make_unique<SkillsSystem>(*data.skills, setup.agenda)));
     setup.agenda->set_skills(setup.skills);
     setup.food->set_skills(setup.skills);
+    setup.construction = static_cast<ConstructionSystem*>(world.add_system(std::make_unique<ConstructionSystem>(
+        *data.construction, setup.agenda, setup.demography, setup.assembly, setup.food, setup.skills)));
+    setup.agenda->set_construction(setup.construction);
+    setup.food->set_construction(setup.construction);
+    setup.assembly->set_construction(setup.construction);
     return setup;
 }
 
@@ -214,6 +227,9 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
     }
     setup.naming->name_newcomers(world);
     if (options.skills && setup.settlement != kNoSettlement) setup.skills->enable(world, setup.settlement);
+    if (options.construction && options.agenda && setup.settlement != kNoSettlement) {
+        setup.construction->enable(world, setup.settlement);
+    }
     if (options.agenda) {
         setup.agenda->set_enabled(true);
         setup.agenda->plan_today(world);
@@ -278,6 +294,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         const SettlementId founded = world.found_settlement(options.new_name, mother);
         for (const PersonId id : group) (void)world.move_person(id, founded, event_kind::move_reason::kFounding);
         if (options.skills) systems.skills->enable(world, founded);
+        systems.assembly->set_player_settlement(founded);
+        if (options.construction && options.agenda) systems.construction->enable(world, founded);
         if (options.agenda) {
             systems.agenda->set_enabled(true);
             systems.agenda->plan_today(world);
@@ -295,6 +313,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.assembly = systems.assembly;
         result.food = systems.food;
         result.skills = systems.skills;
+        result.construction = systems.construction;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

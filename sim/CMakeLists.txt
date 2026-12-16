@@ -6,6 +6,8 @@ add_library(galsim_core STATIC
   src/calendar.cpp
   src/agenda.cpp
   src/assembly.cpp
+  src/construction.cpp
+  src/construction_data.cpp
   src/demography.cpp
   src/economy.cpp
   src/epochs.cpp
@@ -97,6 +99,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_skill_criteria apps/skill_criteria/main.cpp)
   target_link_libraries(galsim_skill_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_skill_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the construction (ADR 0043): galsim_build_criteria --comprobar.
+  add_executable(galsim_build_criteria apps/build_criteria/main.cpp)
+  target_link_libraries(galsim_build_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_build_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -115,6 +121,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_assembly.cpp
     tests/test_food.cpp
     tests/test_skills.cpp
+    tests/test_construction.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

@@ -464,3 +464,41 @@ TEST_CASE("Skills in the text game: oficios and a sheet of 12 lines at most (P14
     // Looking changes nothing.
     CHECK(game->world().state_hash() == before);
 }
+
+TEST_CASE("The construction in the text game: obras, obra N, the build orders and where each house sleeps (P320)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream intro;
+    game->intro(intro);
+    // The eve of the first assembly: where each house sleeps and how its house is.
+    CHECK(intro.str().find("dónde duerme · cómo está su casa") != std::string::npos);
+    CHECK(intro.str().find("cabaña a medias") != std::string::npos);
+    std::ostringstream out;
+    REQUIRE(game->execute("obras", out));
+    CHECK(out.str().find("OBRAS · Castrolandín") != std::string::npos);
+    CHECK(out.str().find("Cabaña de postes y barro") != std::string::npos);
+    REQUIRE(game->execute("obra 1", out));
+    CHECK(out.str().find("Replanteo") != std::string::npos);
+    REQUIRE(game->execute("obra 999", out));
+    CHECK(out.str().find("No hay ninguna obra con ese número") != std::string::npos);
+    const std::uint64_t before = game->world().state_hash();
+    REQUIRE(game->execute("prioridad 2 deprisa", out));  // explained, nothing sent
+    REQUIRE(game->execute("sugerir-obra Nadie cabana", out));
+    REQUIRE(game->execute("sugerir-obra 1 palacio", out));
+    CHECK(game->world().state_hash() == before);
+    CHECK(game->recorded().empty());
+    // Orders that go to the queue and are answered the next day.
+    REQUIRE(game->execute("prioridad 2 urgente", out));
+    REQUIRE(game->execute("pausar 999", out));
+    REQUIRE(game->recorded().size() == 2);
+    std::ostringstream next;
+    REQUIRE(game->execute("dia", next));
+    CHECK(next.str().find("«Prioridad de una obra»): aplicada") != std::string::npos);
+    CHECK(next.str().find("el sujeto no vale para esa orden") != std::string::npos);
+    // Three weeks later someone sleeps under their own roof or in a shelter.
+    std::ostringstream later;
+    REQUIRE(game->execute("semana 3", later));
+    CHECK((later.str().find("duerme en un abrigo") != std::string::npos ||
+           later.str().find("ya duerme bajo su techo") != std::string::npos));
+}

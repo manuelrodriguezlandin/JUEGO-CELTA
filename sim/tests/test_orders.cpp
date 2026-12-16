@@ -423,9 +423,10 @@ TEST_CASE("Designed kinds without a system are rejected as such, unknown kinds a
     CHECK(world.orders().find(sowing)->reason == order_reason::kNoSystemYet);
     CHECK(world.orders().find(dilemma)->reason == order_reason::kNoSystemYet);
     CHECK(world.orders().find(unknown)->reason == order_reason::kUnknownKind);
-    for (std::uint32_t kind = 0; kind < 300; ++kind) {
+    for (std::uint32_t kind = 0; kind < 500; ++kind) {
         INFO(kind);
-        const bool designed = kind == order_kind::kMarker || (kind >= 100 && kind <= 112) || (kind >= 200 && kind <= 203);
+        const bool designed = kind == order_kind::kMarker || (kind >= 100 && kind <= 112) || (kind >= 200 && kind <= 203) ||
+                              (kind >= 400 && kind <= 403);
         CHECK(order_kind::is_designed(kind) == designed);
     }
 }

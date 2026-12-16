@@ -1,7 +1,8 @@
 #pragma once
 
 // Text prototype of "Un año en Castrolandín", stages 1 to 4 (ADR 0027, 0028,
-// 0031, 0033: saving and loading from the game).
+// 0031, 0033: saving and loading from the game) and the construction of ADR
+// 0043 (obras, obra N, the build orders, where each house sleeps).
 //
 // A thin front-end over the public API of the core: it builds the founding of
 // Castrolandín (create_founding, with the daily agenda on), advances days on
@@ -141,6 +142,16 @@ private:
     void load_game(std::span<const std::string_view> words, std::ostream& out);  // cargar [nombre]
     void record_order(const OrderRequest& request);
 
+    // The construction (ADR 0043, P320): obras, obra N, the build orders and
+    // where each house sleeps.
+    void show_works(std::ostream& out) const;
+    void show_work(std::string_view number, std::ostream& out) const;
+    void build_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    void send_build(OrderRequest request, std::ostream& out);
+    std::string sleeps_text(PersonId member) const;       // "bajo su techo", "en un abrigo"...
+    std::string house_state_text(PersonId member) const;  // "la cubierta aguanta", "cabaña a medias (40 %)"...
+    std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
+
     std::string name_of(PersonId id) const;
     std::string plain_name(PersonId id) const;  // without the id
     std::string settlement_name(SettlementId id) const;
@@ -154,6 +165,7 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;  // on in the player's castro (ADR 0043)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

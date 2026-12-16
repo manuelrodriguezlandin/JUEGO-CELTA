@@ -192,8 +192,10 @@ TEST_CASE("A proposal is voted by the houses as the probe of the eve says") {
         CHECK(house.trust >= 40);
         CHECK(house.trust <= 70);
         CHECK(house.arms <= house.members);
-        // Roofless the first year (P91 substitute).
-        CHECK(house.indicators[assembly_code::kRoofless] == Fixed::one());
+        // Roofless the first days: 1 - the progress of the house's hut toward
+        // habitable (ADR 0043), which arrives 30-60 % done (P37).
+        CHECK(house.indicators[assembly_code::kRoofless] > Fixed::zero());
+        CHECK(house.indicators[assembly_code::kRoofless] < Fixed::one());
         // The head is the eldest man of the house, if there is one of age.
         for (const PersonId id : world.people().living()) {
             const Person& p = world.people().all()[id - 1];

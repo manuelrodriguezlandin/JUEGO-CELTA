@@ -6,6 +6,7 @@
 #include <span>
 #include <utility>
 
+#include "galsim/construction.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -601,6 +602,8 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
     }
     const Settlement* s = world.settlements().find(settlement);
     const Fixed roofless = day - s->founded_day < agenda.params.new_settlement_days ? p.substitute_roofless : Fixed::zero();
+    // The real huts of each house, where the construction is on (ADR 0043).
+    const bool with_construction = construction_ != nullptr && construction_->enabled_for(settlement);
     // The real food of each house, where it is on (ADR 0031).
     const bool with_food = food_ != nullptr && food_->enabled_for(settlement);
     std::vector<Fixed> low_food(groups.size(), p.substitute_low_food);
@@ -643,7 +646,7 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
             if (agenda.capacity_for(age, Effort::Strength) >= p.arms_min_strength) ++house.arms;
             if (age < p.children_age) ++house.small_children;
         }
-        house.indicators[kRoofless] = roofless;
+        house.indicators[kRoofless] = with_construction ? construction_->roofless(members) : roofless;
         house.indicators[kLowFood] = low_food[g];
         house.indicators[kLivestock] = livestock[g];
         house.indicators[kFewArms] =
@@ -952,6 +955,15 @@ std::optional<std::int32_t> AssemblySystem::trust_of(PersonId id) const noexcept
                                      [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });
     if (it == known_.end() || it->first != id) return std::nullopt;
     return it->second.trust;
+}
+
+Fixed AssemblySystem::boldness_of(const World& world, PersonId head) const {
+    const auto it = std::lower_bound(known_.begin(), known_.end(), head,
+                                     [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });
+    if (it != known_.end() && it->first == head && it->second.has_character) return it->second.boldness;
+    // The same first draw as open_session for a head without character yet.
+    Rng rng = world.stream(stream_key(kPurposeHouse, head));
+    return rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
 }
 
 // ---------------------------------------------------------------- persistence

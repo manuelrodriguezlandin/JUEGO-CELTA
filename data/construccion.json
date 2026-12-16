@@ -1,0 +1,1654 @@
+{
+  "esquema": "construccion",
+  "version": 1,
+  "registros": [
+    {
+      "id": "cabana_perecedera",
+      "tipo": "obra",
+      "codigo": 1,
+      "nombre": "Cabaña de postes y barro",
+      "clase": "casa",
+      "epocas": [
+        "hierro_ii"
+      ],
+      "medidas": {
+        "diametro_interior_m": {
+          "minimo": 3,
+          "maximo": 5.5,
+          "defecto": 4
+        }
+      },
+      "cubiertas": [
+        "paja_trigo_cebada",
+        "brezo",
+        "retama",
+        "junco"
+      ],
+      "cubierta_defecto": "brezo",
+      "tareas": [
+        "replanteo",
+        "desbroce",
+        "agujeros_zanja",
+        "cortar_postes",
+        "levantar_armazon",
+        "recoger_cubierta",
+        "atar_cubierta",
+        "cortar_varas",
+        "tejer_paredes",
+        "sacar_barro",
+        "mantear",
+        "suelo_hogar",
+        "puerta"
+      ],
+      "techo_tras": [
+        "levantar_armazon",
+        "atar_cubierta"
+      ],
+      "habitable_tras": [
+        "levantar_armazon",
+        "atar_cubierta",
+        "tejer_paredes"
+      ],
+      "componentes": {
+        "cubierta": {
+          "anios": 12,
+          "minimo": 8,
+          "maximo": 20,
+          "tareas": [
+            "atar_cubierta"
+          ]
+        },
+        "postes": {
+          "anios": 15,
+          "minimo": 10,
+          "maximo": 25,
+          "tareas": [
+            "levantar_armazon"
+          ]
+        }
+      },
+      "capacidad_m2_persona": 2.5,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "parcero_garcia_armada_2009",
+        "decision_ronda_4_fundacion"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Cabaña perecedera hacia el 300 a. C. [RECONSTRUCCIÓN] (§7.1; Castrolandín, fase más antigua publicada con fondo de cabaña perecedera, Parcero-Oubiña et al. 2009: 100). 90 jornadas (40–150) de equilibrio repartidas en 13 tareas (P307). Vida de cubierta y postes, equilibrio (P312). Postes con viga perimetral (construccion.md §10.1, 2). Vida de cubierta y postes: equilibrio. Analogías: teito de Piornedo, más de 5 años con reparación anual y unos 20 en total [SIN VERIFICAR]; reconstrucciones británicas en pie 13–21 años (Butser, Castell Henllys y St Fagans, según Mytum y Meek 2020, [SIN VERIFICAR], tareas-pc §4.11). capacidad_m2_persona: equilibrio (construccion.md §6.1)."
+    },
+    {
+      "id": "abrigo",
+      "tipo": "obra",
+      "codigo": 2,
+      "nombre": "Abrigo provisional",
+      "clase": "abrigo",
+      "epocas": [
+        "hierro_ii"
+      ],
+      "medidas": {
+        "diametro_interior_m": {
+          "minimo": 2,
+          "maximo": 3,
+          "defecto": 2.5
+        }
+      },
+      "cubiertas": [],
+      "tareas": [
+        "abrigo_ramas",
+        "abrigo_armar",
+        "abrigo_cubrir"
+      ],
+      "techo_tras": [
+        "abrigo_cubrir"
+      ],
+      "habitable_tras": [
+        "abrigo_ramas",
+        "abrigo_armar",
+        "abrigo_cubrir"
+      ],
+      "vida_dias": {
+        "minimo": 120,
+        "maximo": 200
+      },
+      "capacidad_m2_persona": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "P64: varas apoyadas en una rama o un tronco, cubiertas de brezo, helecho o tepes; 3 jornadas; dura 120–200 días. Sin base arqueológica directa: equilibrio. capacidad_m2_persona: equilibrio (construccion.md §6.1)."
+    },
+    {
+      "id": "reparar_cubierta",
+      "tipo": "obra",
+      "codigo": 3,
+      "nombre": "Reparar la cubierta",
+      "clase": "reparacion",
+      "epocas": [
+        "hierro_ii"
+      ],
+      "cubiertas": [],
+      "tareas": [
+        "recoger_cubierta",
+        "atar_cubierta"
+      ],
+      "techo_tras": [],
+      "habitable_tras": [],
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "izco_brezales_2006"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Reparación parcial y en primavera (§7.1 bis, 5: Piornedo y Escocia por analogía, [SIN VERIFICAR]); las jornadas de las tareas 6 y 7 por lo que falte de cubierta (P312). Fuente: la roza del monte para cama y abono (Izco et al. 2006: 17–19); su uso en cubiertas es analogía."
+    },
+    {
+      "id": "replanteo",
+      "tipo": "tarea",
+      "codigo": 1,
+      "nombre": "Replanteo",
+      "jornadas": 0.5,
+      "escala": "fija",
+      "requiere": [],
+      "habilidad": "construccion",
+      "tarea_habilidad": "replanteo",
+      "esfuerzo": "destreza",
+      "edad_min": 12,
+      "max_personas": 2,
+      "lugar": "croa",
+      "herramientas": [
+        "estacas",
+        "cuerda"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "desbroce",
+      "tipo": "tarea",
+      "codigo": 2,
+      "nombre": "Desbroce",
+      "jornadas": 2,
+      "escala": "superficie",
+      "requiere": [
+        "replanteo"
+      ],
+      "habilidad": "madera",
+      "tarea_habilidad": "lena",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [
+        "hacha",
+        "palanca"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "agujeros_zanja",
+      "tipo": "tarea",
+      "codigo": 3,
+      "nombre": "Agujeros de poste y zanja",
+      "jornadas": 4,
+      "escala": "perimetro",
+      "requiere": [
+        "desbroce"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "mover_tierra",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [
+        "palo_cavar",
+        "laya",
+        "cestos"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "cortar_postes",
+      "tipo": "tarea",
+      "codigo": 4,
+      "nombre": "Cortar y acarrear postes y varas del armazón",
+      "jornadas": 14,
+      "escala": "perimetro",
+      "requiere": [
+        "replanteo"
+      ],
+      "habilidad": "madera",
+      "tarea_habilidad": "mangos_utiles",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "bosque",
+      "herramientas": [
+        "hacha",
+        "azuela",
+        "cunas"
+      ],
+      "materiales": [
+        {
+          "material": "roble",
+          "cantidad": 34
+        },
+        {
+          "material": "avellano",
+          "cantidad": 3
+        }
+      ],
+      "parte_acarreo": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "levantar_armazon",
+      "tipo": "tarea",
+      "codigo": 5,
+      "nombre": "Levantar el armazón",
+      "jornadas": 16,
+      "escala": "perimetro",
+      "requiere": [
+        "agujeros_zanja",
+        "cortar_postes"
+      ],
+      "habilidad": "madera",
+      "tarea_habilidad": "vigas_ensambles",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [
+        "azuela",
+        "cuerda",
+        "mazo"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "recoger_cubierta",
+      "tipo": "tarea",
+      "codigo": 6,
+      "nombre": "Cortar y acarrear la cubierta",
+      "jornadas": 13,
+      "escala": "superficie",
+      "requiere": [
+        "replanteo"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "mover_tierra",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 6,
+      "lugar": "@cubierta",
+      "herramientas": [
+        "hoz",
+        "cuerda"
+      ],
+      "materiales": [
+        {
+          "material": "@cubierta",
+          "cantidad": 50
+        }
+      ],
+      "parte_acarreo": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "atar_cubierta",
+      "tipo": "tarea",
+      "codigo": 7,
+      "nombre": "Atar la cubierta",
+      "jornadas": 12,
+      "escala": "superficie",
+      "requiere": [
+        "levantar_armazon",
+        "recoger_cubierta"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "cubierta",
+      "esfuerzo": "destreza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [
+        "cuerda",
+        "escalera"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "cortar_varas",
+      "tipo": "tarea",
+      "codigo": 8,
+      "nombre": "Cortar varas para las paredes",
+      "jornadas": 4,
+      "escala": "perimetro",
+      "requiere": [
+        "replanteo"
+      ],
+      "habilidad": "madera",
+      "tarea_habilidad": "lena",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "bosque",
+      "herramientas": [
+        "hacha",
+        "hoz"
+      ],
+      "materiales": [
+        {
+          "material": "avellano",
+          "cantidad": 20
+        }
+      ],
+      "parte_acarreo": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "tejer_paredes",
+      "tipo": "tarea",
+      "codigo": 9,
+      "nombre": "Tejer las paredes",
+      "jornadas": 6,
+      "escala": "perimetro",
+      "requiere": [
+        "levantar_armazon",
+        "cortar_varas"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "barro_entramado",
+      "esfuerzo": "destreza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "sacar_barro",
+      "tipo": "tarea",
+      "codigo": 10,
+      "nombre": "Sacar y pisar el barro",
+      "jornadas": 5,
+      "escala": "perimetro",
+      "requiere": [
+        "replanteo"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "barro_entramado",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "barrero",
+      "herramientas": [
+        "laya",
+        "cestos"
+      ],
+      "materiales": [
+        {
+          "material": "barro",
+          "cantidad": 150
+        }
+      ],
+      "parte_acarreo": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "mantear",
+      "tipo": "tarea",
+      "codigo": 11,
+      "nombre": "Mantear el barro",
+      "jornadas": 7,
+      "escala": "perimetro",
+      "requiere": [
+        "atar_cubierta",
+        "tejer_paredes",
+        "sacar_barro"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "barro_entramado",
+      "esfuerzo": "destreza",
+      "edad_min": 12,
+      "max_personas": 4,
+      "lugar": "croa",
+      "herramientas": [],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "suelo_hogar",
+      "tipo": "tarea",
+      "codigo": 12,
+      "nombre": "Suelo y hogar",
+      "jornadas": 4,
+      "escala": "superficie",
+      "requiere": [
+        "atar_cubierta"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "suelo_revoco",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 3,
+      "lugar": "croa",
+      "herramientas": [
+        "pison"
+      ],
+      "materiales": [
+        {
+          "material": "barro",
+          "cantidad": 40
+        }
+      ],
+      "parte_acarreo": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "puerta",
+      "tipo": "tarea",
+      "codigo": 13,
+      "nombre": "Puerta y umbral",
+      "jornadas": 2.5,
+      "escala": "fija",
+      "requiere": [
+        "tejer_paredes"
+      ],
+      "habilidad": "madera",
+      "tarea_habilidad": "mangos_utiles",
+      "esfuerzo": "destreza",
+      "edad_min": 12,
+      "max_personas": 2,
+      "lugar": "croa",
+      "herramientas": [
+        "azuela",
+        "cunas"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tarea de §3.3 del contrato (P307): jornadas de 9 h de alguien de nivel 4 para la cabaña de 4 m. Materiales y herramientas por la reconstrucción de Iria (trabajo-tiempos-y-rendimientos.md §7.1 bis): sin sierra ni clavos."
+    },
+    {
+      "id": "abrigo_ramas",
+      "tipo": "tarea",
+      "codigo": 14,
+      "nombre": "Cortar ramas y varas para el abrigo",
+      "jornadas": 1,
+      "escala": "fija",
+      "requiere": [],
+      "habilidad": "madera",
+      "tarea_habilidad": "lena",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 3,
+      "lugar": "bosque",
+      "herramientas": [
+        "hacha",
+        "hoz"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Abrigo provisional (P64): una jornada por tarea."
+    },
+    {
+      "id": "abrigo_armar",
+      "tipo": "tarea",
+      "codigo": 15,
+      "nombre": "Armar el abrigo",
+      "jornadas": 1,
+      "escala": "fija",
+      "requiere": [
+        "abrigo_ramas"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "mover_tierra",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 3,
+      "lugar": "croa",
+      "herramientas": [
+        "cuerda"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Abrigo provisional (P64): una jornada por tarea."
+    },
+    {
+      "id": "abrigo_cubrir",
+      "tipo": "tarea",
+      "codigo": 16,
+      "nombre": "Cubrir el abrigo con brezo, helecho o tepes",
+      "jornadas": 1,
+      "escala": "fija",
+      "requiere": [
+        "abrigo_armar"
+      ],
+      "habilidad": "construccion",
+      "tarea_habilidad": "mover_tierra",
+      "esfuerzo": "fuerza",
+      "edad_min": 12,
+      "max_personas": 3,
+      "lugar": "croa",
+      "herramientas": [
+        "hoz"
+      ],
+      "materiales": [],
+      "parte_acarreo": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Abrigo provisional (P64): una jornada por tarea."
+    },
+    {
+      "id": "paja_trigo_cebada",
+      "tipo": "material",
+      "codigo": 1,
+      "nombre": "Paja de trigo o cebada",
+      "fuente": "campos",
+      "unidad": "carga",
+      "carga_kg": 20,
+      "meses": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "duracion": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2015"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Solo tras la siega; paja guardada al empezar la fundación: 0 (§7.1 bis, 3). Sin colmo de centeno. Iria, 16-12. (cultivo de cereal en Castrolandín; solo resumen)"
+    },
+    {
+      "id": "brezo",
+      "tipo": "material",
+      "codigo": 2,
+      "nombre": "Brezo",
+      "fuente": "monte_bajo",
+      "unidad": "carga",
+      "carga_kg": 25,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 0.8,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "izco_brezales_2006"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Cubierta del primer año (§7.1 bis, 3). Dura algo menos que la paja: ×0,8, equilibrio (§7.1 bis, 5c). Izco documenta la roza del monte para cama y abono, no para cubiertas: el brezo como cubierta es analogía [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "retama",
+      "tipo": "material",
+      "codigo": 3,
+      "nombre": "Retama",
+      "fuente": "monte_bajo",
+      "unidad": "carga",
+      "carga_kg": 25,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 0.8,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Leguminosas leñosas entre los carbones de Castrolandín (Martín Seijo 2008, solo resumen). Duración ×0,8 como el brezo, equilibrio."
+    },
+    {
+      "id": "junco",
+      "tipo": "material",
+      "codigo": 4,
+      "nombre": "Junco",
+      "fuente": "juncal",
+      "unidad": "carga",
+      "carga_kg": 20,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 0.8,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Cubierta posible del primer año, por analogía general [RECONSTRUCCIÓN]; ningún resto de cubierta de junco en castros [SIN VERIFICAR]. Sin dato de meses ni de duración: todo el año y ×0,8, equilibrio."
+    },
+    {
+      "id": "roble",
+      "tipo": "material",
+      "codigo": 5,
+      "nombre": "Roble (postes, viga y cabrios)",
+      "fuente": "robledal",
+      "unidad": "pieza",
+      "carga_kg": 60,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "El roble domina los carbones de Castrolandín. Postes de 15–20 cm × 2,3–2,6 m, unos 60 kg: carga de dos personas (§7.1 bis)."
+    },
+    {
+      "id": "avellano",
+      "tipo": "material",
+      "codigo": 6,
+      "nombre": "Varas de avellano",
+      "fuente": "robledal",
+      "unidad": "haz",
+      "carga_kg": 15,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Avellano en los bordes del bosque y en las orillas (§7.1 bis, 4). Peso del haz, equilibrio."
+    },
+    {
+      "id": "barro",
+      "tipo": "material",
+      "codigo": 7,
+      "nombre": "Barro (xabre y tierra de los agujeros)",
+      "fuente": "barrero",
+      "unidad": "cesto",
+      "carga_kg": 25,
+      "meses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "1,6–2,4 m³ para las paredes y unos 0,6 m³ para el suelo; cestos de 25 kg (§7.1 bis). El entorno de 15 minutos, por analogía con Praderrei (Parcero 2000: 80). Volúmenes: cálculo propio [RECONSTRUCCIÓN]; Parcero 2000 solo respalda el entorno de 15 minutos."
+    },
+    {
+      "id": "campos",
+      "tipo": "fuente",
+      "codigo": 1,
+      "nombre": "Campos del castro",
+      "lugar": "campos",
+      "distancia_m": {
+        "castrolandin": 200
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Los campos que rodean el castro (paja tras la siega). Distancia de equilibrio."
+    },
+    {
+      "id": "monte_bajo",
+      "tipo": "fuente",
+      "codigo": 2,
+      "nombre": "Monte de brezo y retama",
+      "lugar": "pasto_monte",
+      "distancia_m": {
+        "castrolandin": 300
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "300 m (100–800), reconstrucción sin medida (§7.1 bis, 4). Iria, 16-12."
+    },
+    {
+      "id": "robledal",
+      "tipo": "fuente",
+      "codigo": 3,
+      "nombre": "Robledal",
+      "lugar": "bosque",
+      "distancia_m": {
+        "castrolandin": 500
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "500 m (150–1000), reconstrucción sin medida (§7.1 bis, 4)."
+    },
+    {
+      "id": "barrero",
+      "tipo": "fuente",
+      "codigo": 4,
+      "nombre": "Barrero",
+      "lugar": "barrero",
+      "distancia_m": {
+        "castrolandin": 100
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "100 m (0–300): el xabre del cerro y la tierra de los agujeros (§7.1 bis, 4)."
+    },
+    {
+      "id": "juncal",
+      "tipo": "fuente",
+      "codigo": 5,
+      "nombre": "Juncal",
+      "lugar": "rio_fuente",
+      "distancia_m": {
+        "castrolandin": 300
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_seijo_2008",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "300 m (250–900): orillas del arroyo del SSE (§7.1 bis, 4)."
+    },
+    {
+      "id": "hacha",
+      "tipo": "herramienta",
+      "codigo": 1,
+      "nombre": "Hacha de hierro",
+      "habilidad": "metal",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "pena_santos_1992"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "El hierro se trabaja en Galicia desde finales del s. VII a. C. (Peña Santos 1992: 381). Hacha y azuela de hierro en un castro gallego del Hierro II: sin hallazgo comprobado [SIN VERIFICAR]. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "azuela",
+      "tipo": "herramienta",
+      "codigo": 2,
+      "nombre": "Azuela de hierro",
+      "habilidad": "metal",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "pena_santos_1992"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "El hierro se trabaja en Galicia desde finales del s. VII a. C. (Peña Santos 1992: 381). Hacha y azuela de hierro en un castro gallego del Hierro II: sin hallazgo comprobado [SIN VERIFICAR]. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "hoz",
+      "tipo": "herramienta",
+      "codigo": 3,
+      "nombre": "Hoz o podón de hierro",
+      "habilidad": "metal",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "pena_santos_1992",
+        "gonzalez_gomez_aguero_2022"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Hoces de hierro desde finales del s. VII a. C. en Galicia (Torroso) y en el Hierro II en la Peña del Castro (León). Que hubiera una por casa en Castrolandín hacia el 300 a. C. es [RECONSTRUCCIÓN]: útil escaso y valioso. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "cunas",
+      "tipo": "herramienta",
+      "codigo": 4,
+      "nombre": "Cuñas de madera",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "mazo",
+      "tipo": "herramienta",
+      "codigo": 5,
+      "nombre": "Mazo de madera",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "palanca",
+      "tipo": "herramienta",
+      "codigo": 6,
+      "nombre": "Palanca de madera",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "palo_cavar",
+      "tipo": "herramienta",
+      "codigo": 7,
+      "nombre": "Palo de cavar",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "laya",
+      "tipo": "herramienta",
+      "codigo": 8,
+      "nombre": "Laya de madera",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "gonzalez_gomez_aguero_2022"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. La laya de hierro de la Peña del Castro (León, ss. II–I a. C.), como analogía. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "pison",
+      "tipo": "herramienta",
+      "codigo": 9,
+      "nombre": "Pisón",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "estacas",
+      "tipo": "herramienta",
+      "codigo": 10,
+      "nombre": "Estacas",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "cestos",
+      "tipo": "herramienta",
+      "codigo": 11,
+      "nombre": "Cestos",
+      "habilidad": "cesteria_cuerda",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "cuerda",
+      "tipo": "herramienta",
+      "codigo": 12,
+      "nombre": "Cuerda vegetal",
+      "habilidad": "cesteria_cuerda",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "escalera",
+      "tipo": "herramienta",
+      "codigo": 13,
+      "nombre": "Escalera de tronco con muescas",
+      "habilidad": "madera",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Tronco con muescas como la solución más sencilla [RECONSTRUCCIÓN]. Dadas por presentes hasta la etapa 4."
+    },
+    {
+      "id": "solar_01",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 0,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_02",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 0,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_03",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -100,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_04",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -100,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_05",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 100,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_06",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 100,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_07",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 0,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_08",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 0,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_09",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -100,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_10",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -100,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_11",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 100,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_12",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 100,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_13",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -200,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_14",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -200,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_15",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 200,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_16",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 200,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_17",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -200,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_18",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -200,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_19",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 200,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_20",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 200,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_21",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -300,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_22",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -300,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_23",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 300,
+      "y_dm": -50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_24",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 300,
+      "y_dm": 50,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_25",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -300,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_26",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": -300,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_27",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 300,
+      "y_dm": -150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "solar_28",
+      "tipo": "solar",
+      "castro": "castrolandin",
+      "x_dm": 300,
+      "y_dm": 150,
+      "diametro_max_dm": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+    },
+    {
+      "id": "temporada_obra",
+      "tipo": "meses",
+      "meses": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "certeza": "equilibrio",
+      "fuentes": [
+        "decision_obras_comunes"
+      ],
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Temporada baja (0018 §5); los meses, equilibrio."
+    },
+    {
+      "id": "invierno",
+      "tipo": "meses",
+      "meses": [
+        12,
+        1,
+        2
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Meses en que una casa prudente no abre un abrigo (P314, regla 4)."
+    },
+    {
+      "id": "norma_techo",
+      "tipo": "norma",
+      "reasignables": [
+        "descansar",
+        "labrar",
+        "sembrar_escardar",
+        "hilar_tejer",
+        "recolectar",
+        "cazar_pescar"
+      ],
+      "campo": [
+        "labrar",
+        "sembrar_escardar"
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Norma 100 (P315): actividades de la agenda que pasan a la cabaña y las que cuentan como campo para el coste en la siembra."
+    },
+    {
+      "id": "horas_jornada",
+      "tipo": "parametro",
+      "valor": 9,
+      "unidad": "horas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Una jornada de las tablas son 9 horas de trabajo (P309; 8–10)."
+    },
+    {
+      "id": "nivel_referencia",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Las jornadas son de alguien de nivel 4 (P309)."
+    },
+    {
+      "id": "cubierta_gotea",
+      "tipo": "parametro",
+      "valor": 0.4,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Por debajo, la cubierta gotea (P312)."
+    },
+    {
+      "id": "cubierta_sin_techo",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Por debajo, ya no hay techo (P312)."
+    },
+    {
+      "id": "cubierta_reparar",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "La casa abre la reparación para la primavera (P312)."
+    },
+    {
+      "id": "cubierta_reparar_urgente",
+      "tipo": "parametro",
+      "valor": 0.25,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "La reparación se hace enseguida (P312)."
+    },
+    {
+      "id": "cubierta_aceptar_reparacion",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Una reparación sugerida se acepta por debajo de esta cubierta (P316)."
+    },
+    {
+      "id": "postes_torcidos",
+      "tipo": "parametro",
+      "valor": 0.2,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Por debajo, la casa se tuerce y abre una cabaña nueva en temporada (P312)."
+    },
+    {
+      "id": "temporal_dano_minimo",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Daño de un temporal a una cubierta (P312), sin dato (§7.1 bis, 5d)."
+    },
+    {
+      "id": "temporal_dano_maximo",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Daño máximo de un temporal (P312)."
+    },
+    {
+      "id": "temporal_dano_buena",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Las cubiertas buenas o mejores pierden la mitad (P312)."
+    },
+    {
+      "id": "castro_viejo_semanas",
+      "tipo": "parametro",
+      "valor": 6,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Semanas en el castro viejo tras las que también la casa prudente abre un abrigo (P314)."
+    },
+    {
+      "id": "apretura_tolerada",
+      "tipo": "parametro",
+      "valor": 1.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Con parientes: personas × m² por persona ≤ superficie × este factor (P314)."
+    },
+    {
+      "id": "prisa_baja_calidad",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "grados",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Grados que baja el tiempo de la calidad con prisas (P312)."
+    },
+    {
+      "id": "ayuda_parentesco_max",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "generaciones",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Parentesco máximo (generaciones hasta el antepasado común, sumadas) para ayudar o acoger (P310, P314)."
+    },
+    {
+      "id": "siembra_coste_norma",
+      "tipo": "parametro",
+      "valor": 0.45,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Siembra de primavera × (1 − este factor × L) por la norma 100 (P315). 0,45 desde P368 (Roi; antes 0,5, K4 al borde con −19,9 %)."
+    },
+    {
+      "id": "ventana_siembra_dias",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Días antes de cada siembra de primavera en que se cuentan las franjas de campo (P315)."
+    },
+    {
+      "id": "inicial_minimo",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "La cabaña llega hecha en esta parte como mínimo (P37)."
+    },
+    {
+      "id": "inicial_maximo",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "La cabaña llega hecha en esta parte como máximo (P37)."
+    },
+    {
+      "id": "calidad_corriente",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Materia, herramienta y tiempo «corrientes» valen este nivel en la calidad (P312)."
+    },
+    {
+      "id": "calidad_grado",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "niveles",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Niveles de un grado de calidad (P312)."
+    },
+    {
+      "id": "calidad_corriente_desde",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Tosca por debajo; corriente desde aquí (P132)."
+    },
+    {
+      "id": "calidad_buena_desde",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Buena desde aquí (P132)."
+    },
+    {
+      "id": "calidad_fina_desde",
+      "tipo": "parametro",
+      "valor": 7,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Fina desde aquí (P132)."
+    },
+    {
+      "id": "calidad_recordada_desde",
+      "tipo": "parametro",
+      "valor": 9,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "«De las que se recuerdan» desde aquí (P132)."
+    },
+    {
+      "id": "separacion_obras_dm",
+      "tipo": "parametro",
+      "valor": 10,
+      "unidad": "dm",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion-contrato.md",
+      "nota": "Hueco mínimo entre dos obras (P319)."
+    },
+    {
+      "id": "croa_semieje_x_dm",
+      "tipo": "parametro",
+      "valor": 465,
+      "unidad": "dm",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Medio largo de la croa de Castrolandín (unos 93 × 55 m medidos en 2026; 100 × 60 m en Ayán coord. 2002: 51). Elipse del sitio de las obras (P319)."
+    },
+    {
+      "id": "croa_semieje_y_dm",
+      "tipo": "parametro",
+      "valor": 275,
+      "unidad": "dm",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/castrolandin.md",
+      "nota": "Medio ancho de la croa de Castrolandín (§1, planta del recinto)."
+    }
+  ]
+}

@@ -372,6 +372,7 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     FoundingOptions no_food;
     no_food.food = false;  // the layout below ends with an empty food block
     no_food.skills = false;  // and an empty skills block
+    no_food.construction = false;  // and an empty construction block
     FoundingSetup setup = create_founding(91, from_bce(300), GALSIM_DATA_DIR, no_food);
     REQUIRE_MESSAGE(setup, setup.error);
     World& original = *setup.world;
@@ -395,8 +396,9 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // no decisions).
     // Then the food (ADR 0031), off: u32 name length, "food", u64 size and a
     // u32 0 (no castro with food). Last, the skills (ADR 0037), off: u32
-    // name length, "skills", u64 size and a u8 0.
-    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 == save.size());
+    // name length, "skills", u64 size and a u8 0. Then the construction (ADR
+    // 0043), off: u32 name length, "construction", u64 size and a u32 0.
+    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 == save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
     const std::size_t plan_at = first + (someone - 1) * 9;
@@ -696,6 +698,59 @@ TEST_CASE("Corrupt skill blocks in a save are rejected or still run") {
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt construction blocks in a save are rejected or still run (ADR 0043)") {
+    FoundingSetup setup = create_founding(95, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.construction != nullptr);
+    World& original = *setup.world;
+    original.step_days(90);
+    const std::vector<std::byte> save = original.save();
+
+    // The construction is the last blob: u32 name length, the name, u64 size, then its block.
+    const std::string name(setup.construction->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    bad.resize(save.size() - 3);  // cut short
+    CHECK(refused(bad));
+    Rng rng(43);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(100);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt construction blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
     text::GameOptions options;
     options.seed = 94;
@@ -748,7 +803,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
-                                 "habilidades.json"};
+                                 "habilidades.json", "construccion.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -765,6 +820,10 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     REQUIRE(economy);
     const AgendaLoadResult agenda = load_agenda(dir + "/actividades.json", *farming.data);
     REQUIRE(agenda);
+    const SkillsLoadResult skills = load_skills(dir + "/habilidades.json", *agenda.data);
+    REQUIRE(skills);
+    const EpochLoadResult epochs = load_epochs(dir + "/epocas.json");
+    REQUIRE(epochs);
 
     Rng rng(4242);
     int rejected = 0;
@@ -814,6 +873,10 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "habilidades.json") {
                 const SkillsLoadResult r = skills_from_json(doc, *agenda.data);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "construccion.json") {
+                const ConstructionLoadResult r =
+                    construction_from_json(doc, *agenda.data, *skills.data, *farming.data, *epochs.table);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);

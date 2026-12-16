@@ -13,6 +13,7 @@
 //       timed against the budget.
 //   --sistemas   with --castro: the agenda, the food and the skills on as well.
 //   --perfil     time of each system per simulated day and per person-day.
+//   --sin-obras  with --fundacion: the construction (ADR 0043) off, to measure what it adds.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -119,6 +120,7 @@ int main(int argc, char** argv) {
     bool systems = false;
     bool profile = false;
     bool text = false;
+    bool no_construction = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -136,6 +138,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--texto") == 0) {
             text = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-obras") == 0) {
+            no_construction = true;
             continue;
         }
         if (i + 1 >= argc) {
@@ -159,7 +165,7 @@ int main(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -222,6 +228,7 @@ int main(int argc, char** argv) {
         galsim::FoundingOptions options;
         options.mother_size = static_cast<std::uint32_t>(mother);
         options.group_size = static_cast<std::uint32_t>(group);
+        options.construction = !no_construction;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {
