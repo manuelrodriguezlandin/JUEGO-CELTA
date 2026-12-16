@@ -400,6 +400,54 @@ No hay ninguna prueba directa de cuánto trabajaban los niños o los ancianos de
 - **[CONSENSO]** sobre el dato. En Navarra la jornada de verano era entre 0 y 4 horas más larga que la normal, según la zona (de 8 a 12 h en la zona 3; Jaén 1904, en Lana Berasain 2000: 134, cuadro 3). Para el castro, **[RECONSTRUCCIÓN]**: en la siega trabaja todo el que puede y durante más horas, porque la lluvia puede arruinar la cosecha (`tiempo-anual-y-cosechas.md`).
 - **[RECONSTRUCCIÓN]** Cuello de botella. Una casa de 5 siembra unas 2 ha entre cereal de invierno y de primavera (§3.5), pero la punta de julio es solo la siega del **cereal de invierno**: el mijo y el panizo se cosechan en agosto–septiembre. Aun en el caso extremo de que las 2 ha fueran de invierno, la siega pediría **8–24 jornadas** (de 4 a 12 por hectárea); con 2–3 adultos, **de 3 a 12 días**, y menos cuanto más mijo y panizo se siembren. En unas tres semanas (15–20 días útiles, 30–60 jornadas de adulto) cabe holgadamente. Lo que aprieta es la **ventana de tiempo y las tareas que se solapan**: el margen se lo comen la lluvia, el acarreo de los haces, la trilla y, si la siega se adelanta a finales de junio o se siembra mijo en un campo recién segado (doble cosecha, [DEBATIDO], `economia-dieta-y-calendario.md`), la siembra del mijo y el panizo. Con lluvia o enfermos, ahí entra la ayuda entre casas (*roga*, `cooperacion-y-conflicto.md`).
 
+## 10. Comer, dormir, cansarse y pasar frío (respuestas al contrato de necesidades, Iria, 16-12)
+
+Respuesta a `../../diseno/necesidades-y-persona-contrato.md` §20. Casi todo es **equilibrio o reconstrucción**: no hay restos humanos de la Edad del Hierro gallega (`salud-medicina-y-curacion.md`, resumen) ni ningún texto sobre cómo dormían o cuántas veces comían los de Cuntis.
+
+| Parámetro | Valor propuesto | Rango | Certeza | Base |
+|---|---|---|---|---|
+| Comidas al día | 2: al salir (ligera) y cena junto al hogar (la principal) | 1–3 | [RECONSTRUCCIÓN] | Ver 10.1 |
+| Sueño | 7 h dormidas en una noche de 10–14 h de oscuridad; en invierno, algo más | 6–9 h | [RECONSTRUCCIÓN] | Ver 10.2 |
+| Sueño en dos tramos | No modelarlo como regla; como mucho, un rato de vela en las noches largas | — | [DEBATIDO] | Ver 10.2 |
+| Orden de dureza | labrar ≈ segar ≈ construir > acarrear > moler > escardar > cazar > recolectar > pastorear > cuidar > hilar y tejer > reunirse | — | Orden: [RECONSTRUCCIÓN]; cifras: equilibrio | Ver 10.3 |
+| Noche = media del mes − 4,5 °C | 4,5 | 3–6 | [RECONSTRUCCIÓN] | Ourense, enero: media 8,0 y mínima 3,4 (`../paleoambiente.md`); Ourense tiene más oscilación que Cuntis |
+| Corrección de época (Hierro II) | **−0,2 °C** (+0,3 del Hierro II y −0,5 de base preindustrial) | −1,5 a +0,5 | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | `../paleoambiente.md`, «Clima por época»: la base preindustrial va antes que todo lo demás |
+| Altitud (Santiago 370 m → Castrolandín 245 m) | 0 °C de corrección en la noche | 0 a +0,8 | [RECONSTRUCCIÓN] | El gradiente de altura daría unos +0,8 °C, pero de noche el aire frío se estanca en el valle del Umia (`tiempo-anual-y-cosechas.md` §1.2): se compensan |
+| Ola de frío | −4 °C durante 10 días | −2 a −8 °C; 5–20 días | Equilibrio | Ninguna cifra comprobada; el suceso B ya es [RECONSTRUCCIÓN] por analogía con 1709 |
+| Abrigo de cada sitio | Orden: cabaña con hogar > castro viejo ≈ con parientes > cabaña sin barrar > abrigo con fuego > al raso | — | Orden: [RECONSTRUCCIÓN]; grados: equilibrio | Ver 10.4 |
+
+### 10.1 Cuántas comidas
+
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 6) dice que algunos pueblos junto al Duero, «según se dice», viven a la manera laconia y **comen una sola vez al día** (`salud-medicina-y-curacion.md` §2.2). Es un dato de oídas, encajado en la comparación con Esparta (un tópico de la etnografía griega), de pueblos del Duero y no de los galaicos del Umia.
+- **[CONSENSO sobre el texto]** El mismo Estrabón (III 3, 7) cuenta que comen sentados en bancos junto a la pared, por orden de edad y de rango, y que dos tercios del año los montañeses comen pan de bellota. No dice cuántas veces.
+- **[RECONSTRUCCIÓN]** Dos comidas: algo al salir y la cena caliente al hogar como comida principal. Analogía: la cena era la comida principal en Roma (*cena*) y en el campo europeo tradicional se come algo antes de la faena; quien trabaja doce horas en la siega difícilmente aguanta con una sola. **No hay fuente del Noroeste.** Una sola comida es una opción defendible con Estrabón, si se quiere seguir la fuente al pie de la letra; en el códice, las dos posturas.
+- Lo que no hay: «desayuno», «almuerzo» y «merienda» con su sentido moderno de horario fijo. En las frases, «comer algo al salir» y «la cena».
+
+### 10.2 Sueño
+
+- **[CONSENSO sobre el dato]** En tres pueblos sin luz eléctrica (hadza, san y tsimane) se duerme 5,7–7,1 h en un periodo de sueño de 6,9–8,5 h, se acuestan unas tres horas después de ponerse el sol, la siesta es rara y en invierno se duerme casi una hora más que en verano (Yetish et al. 2015, *Current Biology* 25: 2862–2868; leído el resumen y extractos, no el artículo entero). Son tropicales y subtropicales: la analogía con Galicia es débil.
+- **[DEBATIDO] Sueño en dos tramos.** A favor: Ekirch (2001, *American Historical Review* 106: 343–387; solo la referencia) documenta en textos de la Europa moderna un «primer» y un «segundo sueño», y Wehr (1992, *Journal of Sleep Research* 1: 103–107; solo el resumen) vio sueño partido en personas con 14 h de oscuridad. En contra: los pueblos de Yetish no lo tienen. Para el juego: **no** como regla; si acaso, en noches de invierno, alguien despierto atizando el fuego.
+- **[RECONSTRUCCIÓN]** La noche de diciembre en Cuntis tiene unas 15 h de oscuridad (§9.3: unas 9 h de luz). Velar al fuego tras la cena tiene sentido; dormir 11–12 h no hace falta.
+
+### 10.3 Dureza de las tareas
+
+- **[SIN VERIFICAR]** Las tablas de coste energético por actividad (FAO/OMS/ONU 2004, *Human energy requirements*, anexo con factores de actividad física; y el *Compendium of Physical Activities* de Ainsworth et al.) son la base correcta para anclar las cifras, pero **no las he podido leer** (fao.org bloqueado desde la nube; anotado en `../../tareas-pc.md` §4). Hasta entonces, las cifras del contrato son equilibrio.
+- **[RECONSTRUCCIÓN]** El orden del contrato es razonable, con dos precisiones: **moler** es con molino de vaivén, de rodillas y empujando con todo el cuerpo (el rotatorio es raro hacia el 300 a. C., `economia-dieta-y-calendario.md`, [DEBATIDO]); el de vaivén pide el doble de actividad muscular por kilo que el rotatorio (Sládek et al. 2016, §2.1, [SIN VERIFICAR]), así que 0,8 no es exagerado; **tejer** en el telar de pesas es de pie (`oficios-y-artesania.md` §7, [RECONSTRUCCIÓN] deducida de las pesas), no sentada; hilar sí puede hacerse sentada o andando.
+- **Pastorear** en el monte de Cuntis es andar por cuesta todo el día: 0,4 está en el límite bajo; no hay cifra que lo corrija.
+
+### 10.4 Dónde se duerme, el lecho y el fuego
+
+- **[CONSENSO sobre el texto]** Los del norte duermen en el suelo, sobre lechos de paja, envueltos en sus sayos (*sagos*) (Estrabón III 3, 7; `indumentaria-y-aspecto.md`, resumen). Para Castrolandín el primer año, sin paja guardada (§7.1 bis), el lecho sería de **helecho, brezo u hoja seca** [RECONSTRUCCIÓN].
+- **[RECONSTRUCCIÓN]** La cabaña de 4 m con hogar en el suelo y tejado vegetal guarda el calor mucho mejor que un abrigo de ramas; las mediciones de casas experimentales (Butser, Castell Henllys) existirían, pero **no las he leído** [SIN VERIFICAR]. Los grados del contrato (+9, +8, +4, 0) son equilibrio con el orden correcto.
+- **[RECONSTRUCCIÓN] El fuego de la noche:** lo práctico, y lo que hace la etnografía europea, es **cubrir las brasas con ceniza** al acostarse para encenderlo por la mañana sin volver a sacar fuego; un hogar cubierto da poco calor y gasta poca leña. Hogar bajo un tejado de paja, sin chimenea: un fuego vivo toda la noche es un riesgo de incendio. No hay cifra de leña por noche; la de la casa ya es equilibrio (6–20 kg al día, §5.1). En el abrigo de ramas, un fuego vivo delante tiene más sentido, con alguien que lo atiende.
+- **[RECONSTRUCCIÓN]** El humo de un hogar sin chimenea agrava las dolencias respiratorias (`salud-medicina-y-curacion.md`, resumen): dentro se está más caliente, pero no más sano.
+
+### 10.5 Frío y enfermedad (base de la pregunta 16)
+
+- **[CONSENSO]** No hay paleopatología castreña (`salud-medicina-y-curacion.md`, resumen). Las infecciones respiratorias son una enfermedad **probable** por analogía, no documentada.
+- **[DEBATIDO]** Que el frío cause el catarro: según el resumen de Johnson y Eccles, los estudios clínicos anteriores no lograron demostrar que exponerse al frío aumente la infección por los virus del resfriado; ellos (2005, *Family Practice* 22: 608–613; solo el resumen) vieron síntomas de catarro en torno al 10 % de quienes enfriaron los pies, sin comprobar la infección. [CONSENSO] (medicina actual): los catarros son más frecuentes en la estación fría y que se contagian.
+- **Para el juego:** un catarro que **sube con el invierno, el hambre y el agotamiento**, y algo con las noches de frío, es una reconstrucción honesta; «el frío te pone enfermo» como regla única no lo es. Sin contagio en la v0 es una simplificación que el códice debe decir.
+
 ## Implicaciones para el juego
 
 > Lo que cambia reglas o equilibrio es **diseño** y va a consulta del director (`docs/decisiones/pendientes.md`). Aquí solo se propone.

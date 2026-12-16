@@ -51,7 +51,7 @@ _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos:
   - el frío tiene consecuencias de verdad, como pidió;
   - no espera a un sistema grande;
   - deja montado el gancho para la salud completa.
-  - **Postura de Iria:** pendiente (→ Iria 8 del contrato).
+  - **Postura de Iria (16-12): b**, con dos condiciones: que el riesgo suba sobre todo con el invierno, el hambre y el agotamiento (que el frío cause el catarro está discutido; que sea más común en la estación fría y que se contagie, no) y que el códice diga que «sin contagio» es una simplificación de la v0. Base: `historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10.5.
 - **Para el chat:**
   - **a)** sin enfermar todavía;
   - **b) ★** catarro sencillo, sin contagio ni muerte;
