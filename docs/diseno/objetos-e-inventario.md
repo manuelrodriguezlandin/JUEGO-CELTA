@@ -95,6 +95,8 @@ Las cosas dejan de ser números de una despensa: **cada herramienta, recipiente,
 
 **Para Iria:** qué se llevaba encima en el día a día (zurrón, bolsa al cinto, cesto, odre; ¿saco?), con qué se cargaba (cesto a la espalda, a la cabeza, al hombro, parihuelas, yugo), capacidades y pesos con fuente, y qué se colgaba del cinturón.
 
+**Respuesta de Iria (16-12-2026):** `decoracion-y-objetos-personales.md` §2.1–2.7. Las cifras de esta tabla valen como [RECONSTRUCCIÓN] (ninguna sale de una pieza castreña pesada y publicada). Tres matices: (1) la laya es **de madera** y en el juego se dice así; (2) el saco tiene base débil (solo la analogía de Hallstatt): que exista, sin ser lo habitual; (3) **una carga de brezo, retama, junco, paja o leña de 20–25 kg es un haz atado, no cabe en un cesto de 40–60 L** (ocupa varios cientos de litros; 40 L de brezo pesan unos 2–6 kg). El cesto es para lo denso: 40 L de grano ≈ 24–30 kg. Cómo meter el haz en las reglas de §8.2 es de Roi.
+
 ## 4. Calidad y estado (P331, P332)
 
 **La calidad sale de quien la hace** (visión), con la misma cuenta de lo hecho de `habilidades.md` (P132): nivel de quien la hace 50 %, materia 20 %, herramienta con que se hizo 15 % y tiempo dedicado 15 %. Una hoz de Burnus (Metal 7) sale «buena»; la de un aprendiz (Metal 2), «mala».

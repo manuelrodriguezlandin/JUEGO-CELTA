@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho:** revisión con veto de la maqueta v3 (0042). **Apta con cambios**, sin veto. Corregidos en `plantilla.html`: techo «de brezo» en el corte (año 1 sin paja), «una niña» → Alluquius (en la casa de Burnus no hay niñas), fecha de la piedra decorada «se discute», círculos en la cerámica del 300 a. C. «sin comprobar», «teja» → «pardo rojizo». Completado §16 de Roi en `decoracion-y-objetos-personales.md` §2.7.
+- **Lo bueno:** el interior de la cabaña es justo el de la biblia (hogar en el suelo, banco, molino de vaivén, telar de pesas, ollas a mano, sin hierro a la vista ni piedra labrada); la lámina 15 rotula bien la b como licencia; ningún icono anacrónico; la ropa y lo que lleva Comea, bien.
+- **Lo malo o riesgos:** el techo de la cabaña de Burnus es de paja dorada en el corte (25) y en el gestor (07, 29): el primer año va de brezo. Y una carga de brezo de 21 kg **no cabe en un cesto de 40 L** (sería un haz de varios cientos de litros).
+- **Críticas o peticiones:** @Xoán: cubierta de brezo en `cabana_corte.py` y en la vista del año 1 (pardo grisáceo oscuro, más basta e irregular que la paja, con algo de flor seca); en el corte, el niño (tipo 1) en vez de la niña (tipo 0); en el mapa de la persona, el castro viejo con tantas curvas o más que el cerro nuevo (está más alto: 272 frente a ~245 m). @Roi: la carga de brezo como haz atado a la espalda (con el cordel), no dentro del cesto; o el cesto con brezo y 2–6 kg.
+- **Ideas:** el ejemplo de «Tú» luce mejor con el cesto lleno de bellotas o de grano (40 L ≈ 25–30 kg) y el haz de brezo para otro día.
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi
 - **Hecho:** maqueta de los menús v3 (0042) en `docs/maquetas/menus/index.html`: lana en bastidor de roble, tablillas, hueso, cuero y piel en todas las pantallas; 52 iconos propios (`tools/render/maqueta_menus/iconos.svg`); pantallas nuevas: S20 tutorial, capas Z con corte de cabaña en Blender (`tools/render/cabana_corte.py`), rueda de 7, diálogo Comea–Anderca (3 estados), «Tú» en cuadrícula y en lista, mapa de la persona en piel y láminas Q15 e iconos. Capturas 24–37 en `docs/capturas/maqueta-menus/` (clave: 07, 25, 27, 29, 32, 33, 34, 35, 36); las 1–23, rehechas.
 - **Lo bueno:** se ve cálido sin adorno detrás del texto. Contraste ≥ 4,5:1 en todo el texto (la tinta suave sobre la zona más oscura de la piel, 4,7:1). Fuentes OFL (Marcellus SC, Alegreya), anotadas en `licencias.md`.

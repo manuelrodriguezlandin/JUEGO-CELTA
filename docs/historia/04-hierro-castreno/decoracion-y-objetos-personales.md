@@ -187,6 +187,29 @@ Completa `indumentaria-y-aspecto.md` §5.2–5.3 (fuentes allí).
 - **Patata, maíz, gallinas** en ningún cesto.
 - **Vidrio para beber**, botellas, tapones.
 
+### 2.7 Pesos de las herramientas, volumen de las cargas y catálogo de Roi (respuesta a `objetos-e-inventario.md` §16)
+
+Añadido el 16-12-2026 al revisar la maqueta v3. **Ninguna de estas cifras sale de una pieza castreña pesada y publicada que yo haya leído**: son cálculos con la densidad del hierro (unos 7,9 g/cm³, dato físico) y medidas supuestas, o equilibrio. Lo que sí está comprobado es que hay hoces de hierro en Galicia desde muy pronto (la pequeña hoz de enmangue tubular de Torroso, nivel de finales del s. VII a. C.; De la Peña Santos 1992: 381, leído) y que la biblia da hoces, podaderas y hachas de hierro como útiles del Hierro, pero **no azadas ni palas de hierro** (`economia-dieta-y-calendario.md`, tabla de herramientas).
+
+| Cosa | Peso | Volumen o largo | Certeza | Cómo sale |
+|---|---|---|---|---|
+| Hoz de hierro con mango de madera | 0,25–0,5 kg | 35–50 cm | [RECONSTRUCCIÓN] | Hoja de unos 25–35 cm × 2,5–3,5 cm × 2–3 mm ≈ 20–35 cm³ de hierro (0,15–0,3 kg) más el mango. La cifra de Roi (0,3–0,5 kg) vale |
+| Hacha de hierro con mango | 1–1,8 kg | 50–70 cm | [RECONSTRUCCIÓN] | Cabeza de 0,6–1,2 kg [SIN VERIFICAR] (no he leído el peso de ninguna hacha castreña) más 0,4–0,6 kg de mango. La de Roi vale |
+| Cuchillo de hierro con cacha | 0,05–0,2 kg | 15–25 cm | [RECONSTRUCCIÓN] | Hoja de 10–15 cm. Los 0,15 kg de la maqueta valen |
+| Laya o azada **de madera** | 1–2 kg | 100–130 cm | [RECONSTRUCCIÓN] | Madera dura (roble) de 0,7–0,9 kg/dm³ (dato físico) en 1,5–2 dm³. **En el juego, siempre «de madera»**: en castellano la laya es la de dos púas de hierro del norte, y eso no lo hay |
+| Fíbula de bronce sencilla | 10–30 g | — | [SIN VERIFICAR] | Orden de magnitud; no he leído un catálogo con pesos |
+| Huso con fusayola | 30–80 g | 25–30 cm | [RECONSTRUCCIÓN] | Fusayolas y pesas de telar: todo el Hierro; en Alto do Castro, una pesa de telar [CONSENSO] (`indumentaria-y-aspecto.md`, tabla de §1) |
+
+**Volumen de una carga de matorral (importante para el inventario).** Una carga de 20–25 kg de brezo, tojo, retama o leña menuda **no cabe en un cesto de 40 L**: el matorral recién cortado y atado ocupa mucho para lo que pesa. Orden de magnitud: un haz de 20–25 kg ocupa varios cientos de litros [RECONSTRUCCIÓN, densidad aparente supuesta de 50–150 kg/m³; SIN VERIFICAR, no he leído una medida]. 40 L de brezo pesarían unos 2–6 kg. Por eso:
+- la carga de brezo o de leña se lleva como **haz atado con cuerda** a la espalda o a la cabeza (§2.2, fila «Haz»), no dentro de un cesto;
+- el cesto de espalda es para lo denso y menudo (grano, bellotas, tierra, barro, piedra menuda, estiércol): 40 L de grano pesan unos 24–30 kg (0,6–0,75 kg/L), que es justo la carga normal.
+
+**Catálogo de `objetos-e-inventario.md` §3.3, fila por fila:** hoz, hacha, cuchillo, laya de madera, huso, zurrón, odre y sayo: **valen** como [RECONSTRUCCIÓN] con las cifras de arriba. Cesto de carga 40–60 L: vale, para lo denso. Saco de lana o de piel: **base débil** (solo la analogía de Hallstatt, §2.2); que exista como [RECONSTRUCCIÓN], sin hacerlo habitual. «Brezo, retama, junco, paja (una carga)» y «Leña (un haz)»: valen en peso (§7.1 bis y tabla de parámetros), pero son **haces**, no granel dentro de un recipiente. Fíbula 10–30 g: [SIN VERIFICAR].
+
+**Cargas a la espalda para la tabla de §8.3 de Roi:** sus umbrales (cargada 10–25 kg, muy cargada 25–40, al límite 40–60) son coherentes con los parámetros de este documento (normal 22 kg, 15–30; máximo en trayecto corto 35 kg). No he podido leer un estudio etnográfico de porteo campesino que dé cifras [SIN VERIFICAR]; quedan como equilibrio, que es lo que dice Roi.
+
+**Qué cuelga del cinturón** [RECONSTRUCCIÓN]: la bolsa de los útiles pequeños (§2.1), el cuchillo en su vaina de cuero y, en el trabajo, la hoz. El puñal, solo en quien lo tiene y en ocasiones (`indumentaria` §3.10). Nada de hebillas grandes de metal ni de llaves.
+
 ## Implicaciones para el juego
 
 1. **Interfaz (Xoán):** marcos de granito con **sogueado o trenzado** en el borde, paneles de lana tejida o cuero, botones de madera tallada con **rosetas, trisqueles curvos o círculos**, iconos «grabados» o «estampillados». Los detalles de oro (filigrana, terminales de torques) para lo de prestigio. Sin esvásticas ni tetrasqueles, sin nudos insulares.
@@ -206,6 +229,7 @@ Completa `indumentaria-y-aspecto.md` §5.2–5.3 (fuentes allí).
 - **Fechas de Kells, Lindisfarne y Durrow** en una fuente académica.
 - **Carro y narria** en el Hierro del Noroeste: sin comprobar.
 - **Encendido del fuego** (pedernal y hierro, arco de fuego): sin comprobar para el Noroeste.
+- **Pesos reales** de hoces, hachas, cuchillos y fíbulas castreñas en un catálogo publicado; **densidad aparente** de un haz de brezo o de tojo; un estudio de **porteo campesino** con cargas medidas (§2.7).
 
 ## Fuentes
 

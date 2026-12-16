@@ -84,3 +84,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Doc nuevo `04-hierro-castreno/decoracion-y-objetos-personales.md` (primera pasada, falta revisión independiente). Postura P15: a; b solo como muestra marcada.
 - Leídos: García Quintela 2016 (Complutum 27(1), saunas: sur sin fecha físico-química; Monte Ornedo s. II–I a. C.), González García 2011 (Complutum 22(1): 119, «latenización»). Peña Santos 1992: 384 nombra «sogueados, trenzados», «esvásticas, trísqueles, rosáceas, molinetes».
 - Bloqueados: revistas.uvigo.es (Minius, Carballo 1996), nhm-wien.ac.at, academia.gal, hortosurbanos.deputacionlugo.org.
+
+## 16-12 (maqueta v3 de menús, 0042)
+- Apta con cambios, sin veto. Vigilar: techo de paja dorada en la cabaña del año 1 (va de brezo); cargas de matorral de 20–25 kg dentro de cestos de 40 L (es un haz); figuras de los renders que no cuadran con la casa de la semilla 42 (casa de Burnus: Burnus 48, Comea 33, Andergus 12, Alluquius 8; no hay niña); castro viejo dibujado más bajo que el nuevo.
+- Escribí `decoracion-y-objetos-personales.md` §2.7 (pesos por densidad, sin pieza castreña pesada leída).
