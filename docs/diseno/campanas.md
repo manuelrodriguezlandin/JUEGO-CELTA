@@ -303,7 +303,7 @@ Base: Ayán coord. 2002: 51; Parcero 2000: 91 y Cobas y Parcero 2006 (`alto-do-c
 | Aprendizajes decididos; niveles | Niveles sí (ADR 0037); aprendizajes no | 2 «Aprender de quien cura», 4 «Un oficio» |
 | Cuenta de ayuda mutua con Alto do Castro; relación entre castros | No | 1 y 2 «Devolver», 3 «El monte compartido», 4 |
 
-**Lo que necesita el núcleo** (la forma es de Antía):
+**Lo que necesita el núcleo** (la forma es de Antía; el contrato completo, con datos, medidores, órdenes, texto y etapas, está en [`campanas-contrato.md`](campanas-contrato.md)):
 - **Datos:** `data/campanas/castrolandin.json` (capítulos, objetivos con su clase, condiciones de cumplir y de fallar, sucesos), con `certeza` y `fuentes`, su cargador y su validador.
 - **Un sistema de campaña** con estado (objetivos, sucesos vistos, rama), guardado y en la huella, con su flujo de azar (p. ej., `CAMP`).
 - **Medidores:** consultas de solo lectura.

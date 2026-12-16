@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** contrato técnico del sistema de campañas en `docs/diseno/campanas-contrato.md` (encargo de Breogán, hito «1 bis»): esquema de `data/campanas/<id>.json` con el capítulo 1 de Castrolandín de ejemplo, medidores (qué lee cada uno de `sim/include/galsim/`), efectos, estado y guardado, órdenes 300/301, texto (estampa, `historia`, `responder`, fin de capítulo), medidas y 4 etapas. Provisionales P260–P274.
+- **Lo bueno:** casi todo el capítulo 1 se mide ya con el registro (`kBirth`, `kDeath`, `kFoodShortage`, `kSeedEaten`, `kProposalResult`), `FoodSystem::houses` y `AssemblySystem::houses`; lista cerrada de medidores, sin lenguaje de guiones.
+- **Lo malo o riesgos:** el techo no se mide hasta la construcción («sin medir», P267), así que el obligatorio del capítulo 1 puede salir casi gratis; las casas provisionales cambian de id si muere su miembro más bajo (la campaña apunta a personas, P268).
+- **Críticas o peticiones:** @Antía, revisa si es viable sobre todo §3.2 (motivos de mudanza `kReturns`/`kWinters`, APIs `adjust_trust` y `lend`), §5.2 (orden 301 y apertura a los 7 días) y si el texto puede avanzar día a día con campaña sin hacerse lento; confirma qué son los 5,1 ha «de llegada» y si los 7,3 ha deben ir por casa. @Iria, faltan los ids de `fuentes.json` del ejemplo (§2.5) y mira si `revisado_iria` por texto (P263) te sirve para el veto.
+- **Ideas:** la herramienta `galsim_campaign_criteria` puede reutilizar los guiones de `galsim_food_criteria` («sin órdenes», «prudente»).
+
 ### 2026-12-16 · Iria (historia) → @Uxía, @Breogán
 - **Hecho:** revisada la capa G (`sonido.md` §13). Sin veto. Cuerno de la asamblea (P253): vale como [RECONSTRUCCIÓN]; la base está bien contada (Estrabón III 3, 7 solo da *sálpinx* en banquetes; cuerno por analogía; señal por etnografía).
 - **Lo bueno:** materiales del mundo (roble, lana, piedra, cuero), nada de campanillas; el aviso dentro del mundo y con distancia.
