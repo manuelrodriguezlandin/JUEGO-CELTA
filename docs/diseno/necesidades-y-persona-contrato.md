@@ -627,8 +627,8 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | Comportamiento | Actividades | Qué pasa |
 |---|---|---|
 | **A cubierto** (ya lo están) | descansar, moler, hilar y tejer, cuidar, reunirse en casa | Nada. Si su lugar era la croa, pasan a casa |
-| **Aplaza** (con lluvia o temporal en la franja) | labrar, sembrar y escardar, recolectar, cazar y pescar, construir | La franja se rehace entre lo de casa (moler, hilar, cuidar, descansar) con su flujo. Columela (II 12, 9: *pluviales quoque et feriarum […] quibus non aratur, dies quinque et quadraginta*) cuenta 45 días al año sin arar por lluvia y fiestas ([CONSENSO] sobre el texto; Iria: es Italia en el s. I d. C. y junta lluvia y fiestas, así que solo sirve de analogía para el principio de aplazar, no para la cifra) |
-| **Vuelve** | acarrear agua y leña; construir con orballo | Sale, y a los `vuelta_min` (**60**) de estar empapada vuelve a casa a secarse; el resto de la franja, en casa |
+| **Aplaza** (con lluvia o temporal en la franja; con orballo, sigue) | labrar, sembrar y escardar, recolectar, cazar y pescar; construir **solo con temporal** (P412) | La franja se rehace entre lo de casa (moler, hilar, cuidar, descansar) con su flujo. Columela (II 12, 9: *pluviales quoque et feriarum […] quibus non aratur, dies quinque et quadraginta*) cuenta 45 días al año sin arar por lluvia y fiestas ([CONSENSO] sobre el texto; Iria: es Italia en el s. I d. C. y junta lluvia y fiestas, así que solo sirve de analogía para el principio de aplazar, no para la cifra) |
+| **Vuelve** | acarrear agua y leña; construir con orballo o lluvia (P412) | Sale, y a los `vuelta_min` (**60**) de estar empapada vuelve a casa a secarse; el resto de la franja, en casa |
 | **Sigue** | pastorear; segar y trillar | No se deja: el ganado come igual y la siega no espera (0048: «sin romper el trabajo que no se puede dejar») |
 
 ### 25.2 Querer secarse
@@ -694,12 +694,12 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 
 ### 28.1 Cuándo llega
 
-- Solo como **complicación de un catarro con calentura**, al empezar la calentura: `p_complicacion` (**0,015**) × edad (menos de 1 año × 5; de 1 a 4 × 1,5; de 50 a 64 × 2,5; 65 o más × 4) × hambre (≥ 21 × 2, ≥ 42 × 3) × agotada × 1,5 × (frío ≥ 4 o mojada más de 3 h durante la calentura) × 1,5 × **sin nadie que cuide** × 1,5 (§28.3).
+- Solo como **complicación de un catarro con calentura**, al empezar la calentura: `p_complicacion` (**0,015**) × edad (menos de 1 año × 5; de 1 a 4 × 1,5; de 50 a 64 × 1,8; 65 o más × 2,5, P411) × hambre (≥ 21 × 2, ≥ 42 × 3) × agotada × 1,5 × (frío ≥ 4 o mojada más de 3 h durante la calentura) × 1,5 × **sin nadie que cuide** × 1,5 (§28.3).
 - **Dura** 14–21 días en cama (en casa, sin trabajar, y alguien de la casa la cuida) y deja **14 días de convalecencia** (rendimiento × 0,75).
 
 ### 28.2 Puede matar
 
-- **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, 0,45. Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio. **Iria (16-12):** sigue [SIN VERIFICAR]; las fuentes con cifras por edad (Heffron 1939, *Pneumonia*; la tabla de mortalidad histórica sin antibiótico por edades de la IDSA de 2008) no se abren desde la nube (`tareas-pc.md` §4.13). Que la letalidad tenga forma de U, más alta en los muy pequeños y en los viejos, es [CONSENSO] de la medicina actual; las cifras son del estudio.
+- **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, **0,35** (P411; antes 0,45). Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio. **Iria (16-12):** sigue [SIN VERIFICAR]; las fuentes con cifras por edad (Heffron 1939, *Pneumonia*; la tabla de mortalidad histórica sin antibiótico por edades de la IDSA de 2008) no se abren desde la nube (`tareas-pc.md` §4.13). Que la letalidad tenga forma de U, más alta en los muy pequeños y en los viejos, es [CONSENSO] de la medicina actual; las cifras son del estudio.
 - **Se reparte por días** (riesgo diario `h = 1 − (1 − L)^(1/D)`), así que lo que pasa cada día pesa: × 1,3 el día que nadie cuida, × 1,3 la noche con frío ≥ 4 o mojada, × (1 − 0,05 × nivel de `curar` de quien cuida / 10) (Iria: 5 % al máximo, `salud-medicina-y-curacion.md`).
 - **Muerte:** `DemographySystem::kill(world, id, death_cause::kRespiratory)`, causa nueva (4) al final de `death_cause`.
 - **Sale de la mortalidad de fondo, no se suma (P403; corregido tras Iria):** en un castro con salud, la mortalidad de fondo de cada tramo de edad, **primer año incluido**, se multiplica por (1 − `parte_respiratoria` del tramo), igual a lo que el mal de pecho da en ese tramo en condiciones normales:
@@ -782,7 +782,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | **S5** | **Querer secarse sirve** | Con la regla de la agenda, episodios de más de 3 h −50 % o más y catarros −30 % o más | 13,9 frente a 48,4 (−71 %); 1,74 frente a 3,35 (−48 %) |
 | **S6** | **Abrigada y comida enferma claramente menos** | Todos en cabaña frente a todos en abrigo con hambre (≥ 21 días): catarros ≤ ½ y muertes ≤ ⅓ | 1,65 frente a 5,34 (31 %); 9,2 frente a 80,8 por 100 partidas-año (11 %). Solo abrigo, sin hambre: 4,33 y 29,3 |
 | **S7** | **Hecho demográfico, no masacre** | Muertes por mal de pecho en condiciones normales: 5–15 por 100 partidas-año en la fundación; por tramo, ≤ 30 % de su mortalidad de fondo | 9,1; primer año 5 %, 1–4 8 %, 5–49 11 %, 50–64 21–25 %, 65 o más 24 % (estimado, cota alta) |
-| **S8** | La demografía no cambia sin querer, **por tramos** | Con P403, H1.4 pasa y, en condiciones normales, la mortalidad de **cada tramo** (primer año, 1–4, 5–49, 50–64, 65 o más) queda a ±5 % (relativo) de sin salud; la infantil, en 0,30 ± 0,015. Con viejos: partidas de 30 años o un castro de partida con viejos | Sin medir en el núcleo (Antía); por construcción, las partes de P403 son lo medido |
+| **S8** | La demografía no cambia sin querer, **por tramos** | Con P403, H1.4 pasa y, en condiciones normales, la mortalidad de **cada tramo** (primer año, 1–4, 5–49, 50–64, 65 o más) queda a ±5 % (relativo) de sin salud; también la infantil, **igual con y sin salud** (la de sin salud ya es 0,320, no 0,30: el criterio es la diferencia, no la cifra de `demografia.json`). Con viejos: partidas de 30 años o un castro de partida con viejos | Sin medir en el núcleo (Antía); por construcción, las partes de P403 son lo medido |
 | **S9** | Sin masacres | 100 partidas × 20 años: ningún castro con más de 3 muertes en un año por esta vía en más del 1 % de las partidas | Sin medir |
 | **S10** | Se entiende la causa | Todo catarro y todo mal de pecho sale en el parte con su causa | — |
 | **S11** | Quién se moja | Episodios > 3 h: 5–20 por persona y año, ≥ 50 % del ganado y la siega | 13,9; 63 % |
@@ -809,6 +809,13 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | P405 | Palabras con causa (§30); en el organizador y el parte, solo lo notable; entrada del códice | Cifras | Texto |
 | P406 | Persona llevada: orden 604 (secarse o aguantar), tema 5 «cuídame» de 603, salir con calentura con aviso y coste | Sin órdenes nuevas | Parte B |
 | P407 | Criterios S1–S14 (§32) | — | Pruebas |
+
+### 33.1 Ajustes tras implementar A2a (P411–P414; ADR 0049 de Antía)
+
+- **P411 · Menos mal de pecho en los mayores, no más resta.** En el núcleo, el mal de pecho daba el 29 % de las muertes de 50–64 y el 51 % de las de 65 o más (S7 pide ≤ 30 %), y con salud su mortalidad subía un 13 % y un 22 %. Se mantienen las partes de P403 (0,21 y 0,24, «una cuarta parte» de Iria) y se baja el modelo: complicación × 1,8 en 50–64 (antes × 2,5) y × 2,5 en 65 o más (antes × 4); letalidad en 65 o más 0,35 (antes 0,45). Cuenta hecha a mano: debería dejar 50–64 en torno al 21 % y 65 o más en torno al 25 %; **sin medir en el núcleo**, y el tramo de 65 o más solo tiene 220 años-persona, así que es ruidoso (Antía lo vuelve a medir, mejor con un castro con viejos). Subir las partes a 0,33 y 0,6 se descarta: lo segundo diría que más de la mitad de los viejos mueren de pulmonía, contra la base de Iria. **→ Iria:** revisar la letalidad de 0,35 en 65 o más.
+- **P412 · Construir «vuelve» con orballo y con lluvia; solo se aplaza con temporal.** Con «aplaza», K4a subía al 23,3 % (antes 18,0 %). Se sigue perdiendo obra por la lluvia (secarse y volver), pero menos. Antía vuelve a medir K4a y el 19 % de §26.
+- **P413 · Interpretaciones de ADR 0049, confirmadas:** con orballo, lo que se aplaza con lluvia sigue; el relevo del pastoreo, solo dentro de la casa hasta que exista la vecera; la racha de lluvia empieza de cero el 1 de octubre (simplificación del año agrícola; quita algún «harta de lluvia» en octubre); S13 cuenta los días con racha de 6 o más; la muerte por mal de pecho se anota a la mañana siguiente.
+- **P414 · «Sin nadie que cuide» = ese día no hubo quien cuidara de verdad.** Vale «nadie capaz en la casa» para quien no llevas, porque la agenda siempre pone a alguien en `cuidar` si puede. Pero si quien tenía que cuidar es la persona llevada y se va a otra cosa, **ese día cuenta como sin cuidado** (y como franja desatendida, P389): el dilema de cuidar tiene que existir también para el jugador.
 
 ## 34. Lista → Iria y → Antía
 
