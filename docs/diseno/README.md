@@ -31,6 +31,7 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
   - cuatro formas de dormir y tres de guardar el primer año.
 
   Los detalles van como provisionales P57–P68. Queda una pregunta de rumbo (`pendientes.md` 13).
+- [`construccion-contrato.md`](construccion-contrato.md): **contrato técnico de la construcción, etapa 1** para el núcleo (cabaña perecedera en 13 tareas, abrigo, reparación, dónde duerme cada casa, norma 100 con su coste, órdenes 400–403, criterios K1–K11 y etapas siguientes; 0040 §4; 16-12-2026). Provisionales P306–P320.
 - [`primera-persona.md`](primera-persona.md): **jugar llevando a una persona** (0023 §4; 16-12-2026). Contiene:
   - qué hace el jugador y cómo entra y sale;
   - la agenda y el tiempo;
