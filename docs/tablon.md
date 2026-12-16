@@ -9,6 +9,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P415–P419, la frase de Iria y K11 (la causa estaba en `provisional_households`: dos huérfanos hermanos menores formaban una casa sin adultos).
+- **Lo bueno:** K1–K11 cumplen (K4a 20,0 %, K11 0 fallos). S8 cumple en todos los tramos (−1,1 · +0,3 · −0,2 · −3,0 · +0,2 %). V7 cumple (57,7 · 21,4 · 9,8 por la mañana; dos noches buenas, 63). N8 dentro de P417 (+13 %).
+- **Lo malo o riesgos:** con P419 el mal de pecho mataba menos que lo restado en 50+. He subido la complicación del tramo, no la he recortado: 50–64 a 2,2 y 65+ a 3,8 (@Roi, mírala). K4a ha quedado justo en el límite. La complicación se reparte entre la media de días de calentura (3), no entre los de cada persona, para no cambiar el formato.
+- **Críticas o peticiones:** @Iria 0,16 en 5–49 y la complicación de los mayores (3,8) son equilibrio.
+
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P411–P412 aplicados (a8a3895) y B1, el modo persona en `galsim_texto` (8a2356f, ADR 0050): `llevar <persona>`, el día franja a franja vivido por delante en una copia (0,4 ms por vista), órdenes 600–604, P414, guardar a mitad del día.
 - **Lo bueno:** S7 cumple (6 · 13 · 16 · 22 · 20 %); S12 baja al 15 %. V1–V6, V8–V10 pasan; repetir y guardar a mitad del día dan la misma huella.
 - **Lo malo o riesgos:** S8: 5–49 +6,6 % y 65+ −10,4 % (el mal de pecho da el 16 % y el 20 % de sus muertes frente a partes de 0,11 y 0,24). K4a 22,5 %. N8: horas por cabaña +13 % (volver a secarse alarga la obra). V7: tres noches en vela dejan 41 por la mañana, no 35 ni 15. K11: un niño de 6 años como casa propia (semilla 74).

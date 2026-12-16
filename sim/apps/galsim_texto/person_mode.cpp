@@ -140,7 +140,7 @@ std::string TextGame::slot_refusal_words(std::uint8_t why, std::uint8_t activity
         case slot_check::kSlot: return what + " no se hace a esta hora del día.";
         case slot_check::kAge: return "Aún eres muy joven para " + what + ".";
         case slot_check::kSeason: return "En esta época no toca " + what + " en " + where + ".";
-        case slot_check::kNearHome: return "Con la barriga tan crecida o con el bebé, no te alejas de casa.";
+        case slot_check::kNearHome: return "Con la barriga tan crecida o con la criatura, no te alejas de casa.";
         case slot_check::kStrength: return "En tu estado no vas a cargar con " + what + ".";
         default: return "Eso no se puede.";
     }

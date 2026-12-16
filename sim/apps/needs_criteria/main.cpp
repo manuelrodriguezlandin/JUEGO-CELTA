@@ -36,7 +36,7 @@ namespace {
 using namespace galsim;
 using Clock = std::chrono::steady_clock;
 
-constexpr std::uint64_t kGoldenWithout = 0x53FEBD2F79C6C133ULL;  // ADR 0043, before the needs
+constexpr std::uint64_t kGoldenWithout = 0x871826ED82AE9FD7ULL;  // ADR 0043 with P416 (0.40), without the needs
 constexpr std::int32_t kOct31 = 303;
 constexpr std::int32_t kSkipDays = 30;
 
@@ -676,9 +676,12 @@ int main(int argc, char** argv) {
     const double k1_with = 100 * roof_with / seeds;
     const double k1_without = 100 * roof_without / seeds;
     const double k3 = share(hours_with - hours_without, hours_without);
-    lines.push_back({"N8", "la construcción no cambia sin querer: casas bajo techo el 31-10 +-2 puntos, horas de cabaña +-5 %",
+    // P417: the weather of the day only exists with the needs, so the hours are
+    // compared with the construction without them: -5 % to +5 % for the needs,
+    // and the rise of the weather (drying, going home) accepted up to +15 %.
+    lines.push_back({"N8", "la construcción no cambia sin querer: casas bajo techo el 31-10 +-2 puntos; horas de cabaña -5 % a +15 % (la subida por el clima, P417)",
                      fmt("%.1f %% frente a %.1f %%; horas %+.1f %%", k1_with, k1_without, 100 * k3),
-                     std::abs(k1_with - k1_without) <= 2 && std::abs(k3) <= 0.05});
+                     std::abs(k1_with - k1_without) <= 2 && k3 >= -0.05 && k3 <= 0.15});
     const double n9 = share(total.factor_sum, total.factor_n);
     lines.push_back({"N9", "factor medio de descanso de los adultos, año normal, sin norma 104: >= 0,99",
                      fmt("%.4f en %.0f franjas", n9, total.factor_n), n9 >= 0.99});

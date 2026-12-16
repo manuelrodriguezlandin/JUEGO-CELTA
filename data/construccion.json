@@ -1530,11 +1530,11 @@
     {
       "id": "siembra_coste_norma",
       "tipo": "parametro",
-      "valor": 0.45,
+      "valor": 0.4,
       "unidad": "factor",
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Siembra de primavera × (1 − este factor × L) por la norma 100 (P315). 0,45 desde P368 (Roi; antes 0,5, K4 al borde con −19,9 %)."
+      "nota": "Siembra de primavera × (1 − este factor × L) por la norma 100 (P315). 0,40 desde P416 (antes 0,45 desde P368 y 0,5 al principio; la lluvia del día alarga la obra)."
     },
     {
       "id": "ventana_siembra_dias",

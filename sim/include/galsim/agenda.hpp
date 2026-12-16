@@ -19,8 +19,8 @@
 //     their own here lives with his parents (or else hers), an elder without
 //     a living partner (or a couple where both are elders) lives with their
 //     eldest adult child, someone never in a union with no parent here lives
-//     with their eldest sibling, and an orphan child with nobody of those
-//     lives with the nearest adult relative (kinship), or else with the
+//     with their eldest sibling, and an orphan child with no adult among those
+//     (alone or with siblings under age) lives with the nearest adult relative (kinship), or else with the
 //     family with the most adults. This is the household of the agenda until
 //     the houses of ADR 0012 reach the core.
 //  2. Fixed tasks ("demanda" records, in file order): per family (grinding,
