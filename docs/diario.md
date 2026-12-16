@@ -4,6 +4,58 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-16 (madrugada) · Jornada nocturna del estudio: respuestas del director, construcción, primera persona, biblia visual y sonido (acta)
+
+_Sesión de Breogán (`claude/vigilant-euler-9wrezh`), con el listón de 16 horas de ESTADO. El director contestó en directo hasta que se fue a dormir («buenas noches equipo, a tope!»)._
+
+**Decidido por el director**
+- **[0024](decisiones/0024-construccion-nombre-y-orden-de-fases.md):**
+  - 1a: construcción libre, con ayuda inteligente, refugios mientras no hay castro y, en primera persona, sin mando sobre la construcción;
+  - 2a: «castreños» y «galaicos», nunca «celta», con los pueblos como facciones futuras;
+  - 3b: la comarca antes que toda Galicia; paso a paso y sin prisa por la demo;
+  - H0.5 aprobada.
+- **[0025](decisiones/0025-primera-persona-respuestas.md):**
+  - 10a: personaje propio y personalizable;
+  - 11: mezcla de habilidad y destreza;
+  - 12a: diálogo con opciones de respuesta, más adelante.
+- Dejó dos frases a medias: «… tu familia te ayudará pero eso…» y «Luego también.». Se le preguntan a las 8.
+
+**Hecho (todo en main salvo lo que se indica)**
+- **Antía:**
+  - cola de órdenes (ADR 0022), con QA independiente, hallazgos arreglados y CI 4/4;
+  - agenda por franjas (ADR 0026), en la rama `claude/un-ano-en-castrolandin`, con CI verde, pendiente de QA y de la revisión de Roi.
+- **Roi:**
+  - contrato de las 17 órdenes de la asamblea (`un-ano-en-castrolandin.md` §4.1);
+  - `primera-persona.md`, con la v0 y el guion de una demo de 10 minutos;
+  - `construccion.md`: libro de planos, ayuda inteligente, dormir y guardar el primer año;
+  - provisionales P45–P71.
+- **Iria:**
+  - visto bueno, sin veto, a todo lo de la noche;
+  - veto de la crónica levantado;
+  - `indumentaria-y-aspecto.md` (11 tipos de persona, anacronismos visuales);
+  - los *Cileni* (Caldas de Reis, a 8 km; reconstrucción antes de Roma);
+  - códice `castrenos-galaicos-y-celtas.md` v1;
+  - revisión independiente de la biblia visual. La corrección más útil: el «manto largo» no está en el griego de Estrabón III 3, 7.
+- **Xoán:**
+  - crónica con rótulo fijo (11 MB);
+  - `docs/arte/biblia-visual.md`;
+  - láminas `tipos-300ac.jpg` y `paleta-300ac.jpg`, rehechas con la revisión de Iria.
+- **Uxía:**
+  - `docs/diseno/sonido.md`;
+  - 60 fuentes con la licencia leída;
+  - muestras de otoño (80 s) e invierno (75 s) en `docs/audio/`, revisadas por Iria.
+
+**Decidido por el estudio (técnico u organización)**
+- Lo de detalle va como provisional (P45–P72). P72: sin oro ni torques en el año 1.
+- Pasa a `pendientes.md` la pregunta 13: qué es «bloque a bloque» para el jugador.
+- El vídeo de la crónica se recomprime a crf 30 (de 29 a 11 MB) para no inflar el repositorio.
+
+**Sigue**
+- Agenda: QA y revisión de Roi; después, a main.
+- Informe al director a las 8:00. A las 7:15 lo prepara una tarea programada.
+
+---
+
 ## 2026-12-15 (noche) · Cierre de la rama de la tarea programada: reglas de pareja, roca y piedra, en main
 
 _Trabajo de la sesión de la tarea programada (rama `claude/nifty-shannon-wtlgv3`), en paralelo a la del estudio. El director pidió cerrarla e integrarla en main para que el estudio tenga acceso a todo._
