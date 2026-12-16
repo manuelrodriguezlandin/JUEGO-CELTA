@@ -367,7 +367,7 @@ Datos para la entrada «La gaita: una licencia creativa» (quizá mejor «La gai
 
 ## 9. Origen del audio y licencias
 
-- Solo **grabaciones propias, síntesis propia, CC0 o CC BY** (con autor y licencia en `docs/licencias.md`). **No** valen NC, ND ni Sampling+.
+- **Todo sonido del juego es una grabación real** (decisión 0040 §5): propia, CC0 o CC BY (con autor y licencia en `docs/licencias.md`). **No** valen NC, ND ni Sampling+. La **síntesis propia solo vale como marcador provisional** y se marca como tal; lo sintetizado de las muestras (molino de vaivén, golpes de cantería de otoño, grillos, busardo, crujidos e interfaz antigua) queda pendiente de grabación (`docs/audio/fuentes.md` §3–4 y §6).
 - En Freesound se lee la licencia en la página de cada sonido; en xeno-canto, la mayoría de las grabaciones son NC (comprobado: 30 de 30 de cárabo en España, NC), así que **las aves saldrán sobre todo de Freesound CC0** o de grabaciones propias.
 - **Higiene de época:** se rechaza cualquier grabación con campanas, motores, aviones, gallos, perros urbanos, gaviotas en un lugar de interior, cigarras o aves de otro continente de fondo. Las vacas y ovejas actuales son más grandes: se procesan.
 - Las vistas previas de Freesound (128 kb/s) valen para prototipos; para el juego hacen falta los originales sin comprimir, que exigen una cuenta (`docs/tareas-pc.md` §6).
@@ -411,18 +411,18 @@ Lo que puedo responder con fuente o con una analogía declarada; lo demás queda
 
 ## 13. Capa G: sonidos de la interfaz (menús, P198; Uxía, 16-12)
 
-Encargo de `menus.md` §13. Todo es **síntesis propia** (`docs/audio/interfaz.py`, numpy, semilla fija): sin grabaciones de terceros, así que no hay licencias que anotar salvo el ambiente de fondo de la muestra, que es nuestra mezcla de otoño. Los archivos, en `docs/audio/interfaz/` (Ogg Vorbis mono, 44,1 kHz; 90 KB en total).
+Encargo de `menus.md` §13. **Regrabado el 16-12 (decisión 0040 §5):** cada sonido sale de una **grabación real CC0** de Freesound, recortada, limpia de silencio y de componente continua, filtrada y normalizada (`docs/audio/interfaz_grabada.py`; fuentes en `docs/audio/fuentes.md` §6 y `docs/licencias.md`). La primera versión, de síntesis propia, queda **archivada** como marcador en `docs/audio/archivo-sintesis/` (no se usa). Los archivos, en `docs/audio/interfaz/` (Ogg Vorbis mono, 44,1 kHz; 86 KB en total).
 
 ### 13.1 El juego de sonidos
 
-| Sonido | Cuándo | Qué es | Duración · pico |
-|---|---|---|---|
-| `ui_madera_elegir` | Elegir una opción (clic, no al pasar por encima) | Dos trozos de roble seco que chocan: un «toc» hueco y corto | 0,18 s · −12 dBFS |
-| `ui_pano_abrir` | Abrir un panel o la pausa | Un paño de lana que se aparta | 0,42 s · −16 dBFS |
-| `ui_piedra_confirmar` | Confirmar (Empezar, votar, aceptar) | Un canto pequeño puesto con firmeza sobre una losa, con un leve asiento | 0,20 s · −12,5 dBFS |
-| `ui_rueda_roce` | La rueda del modo persona | Cuero que resbala sobre un aro de madera gastado | 0,30 s · −17 dBFS |
-| `ui_guardado` | Guardar | Un paño que se dobla y la tapa de madera de una caja que se cierra, sorda (Iria, 16-12: «caja» en vez de «arcón»; en los castros apenas se conserva madera, así que la caja con tapa es [RECONSTRUCCIÓN] verosímil por la carpintería de hierro de la época, no un hallazgo) | 0,62 s · −12 dBFS |
-| `mundo_cuerno_asamblea` | Aviso de asamblea, **dentro del mundo** | Cuerno de buey: dos llamadas largas y una corta, una sola nota (≈ 233 Hz) con la subida de los labios al empezar | 7 s · −3 dBFS (antes de la distancia) |
+| Sonido | Cuándo | Qué es (grabación) | Duración · pico | ¿Final? |
+|---|---|---|---|---|
+| `ui_madera_elegir` | Elegir una opción (clic, no al pasar por encima) | Dos palos de madera dura que chocan (claves, Freesound 788998), con los agudos rebajados para que suene a roble; tres golpes distintos que se alternan | 0,20 s · −12 dBFS | Grabación; vale hasta tener originales sin comprimir |
+| `ui_pano_abrir` | Abrir un panel o la pausa | Un abrigo de lana gruesa que se mueve (188208) | 0,45 s · −16 dBFS | Grabación; vale |
+| `ui_piedra_confirmar` | Confirmar (Empezar, votar, aceptar) | Una losa que se asienta sobre otras, con su roce (700537) | 0,36 s · −12,5 dBFS | **Pendiente de una mejor:** es losa contra losa; queremos un canto pequeño sobre losa de granito (grabación propia) |
+| `ui_rueda_roce` | La rueda del modo persona | Cuero viejo frotado (399540) | 0,30 s · −17 dBFS | **Pendiente:** es cuero contra cuero; no hay CC0 de cuero sobre un aro de madera |
+| `ui_guardado` | Guardar | Lana que se dobla (188208) y la tapa de una caja pequeña de madera que se cierra (676420, de corredera: golpe seco, sin bisagra de metal). La caja con tapa es [RECONSTRUCCIÓN] (Iria, 16-12) | 0,76 s · −12 dBFS | **Pendiente:** tapa con bisagra de madera o cuero (grabación propia) |
+| `mundo_cuerno_asamblea` | Aviso de asamblea, **dentro del mundo** | Cuerno grande de vacuno, unos 70 cm (835316): dos llamadas largas y una corta, recortadas de toques reales con su caída; nota de ~220 Hz | 7 s · −3 dBFS (antes de la distancia) | Grabación; **pendiente del visto bueno de Iria** y de un cuerno más corto tocado al aire libre |
 
 Reglas (provisionales, P250–P254):
 - **Nada de campanillas ni tonos:** solo choques y roces de materiales del mundo (madera, lana, piedra, cuero).
@@ -437,11 +437,12 @@ Reglas (provisionales, P250–P254):
 - **Base:** Estrabón (III 3, 7) cita la *sálpinx* (trompeta) en los banquetes de los montañeses del norte [CONSENSO sobre el texto]; que fuera un **cuerno de buey** es [RECONSTRUCCIÓN] por analogía con trompas de cuerno europeas desde el Bronce y peninsulares (Jiménez Pasalodos et al., pp. 11–12 y 16–17), y su uso **como señal** (ganado, caza, avisar entre lugares cercanos; se oye a más de 1 km) sale de la etnografía (ídem, p. 21). Todo, en `guia-de-habla.md` (tabla de instrumentos) y §8.1–8.2 de aquí.
 - **Llamar a la asamblea con él** es una extensión de ese uso de señal: [RECONSTRUCCIÓN], idea de Iria en `menus.md` §13. Visto bueno de Iria (16-12): vale como [RECONSTRUCCIÓN]. El patrón de dos largas y una corta es convención del juego, no un dato: así se cuenta en el códice si sale.
 - **Cómo suena:** una nota, sin melodía (es una señal, no música: no calla la banda sonora); se oye desde la croa con la distancia de §7.1 (aire, eco del valle). Si el jugador está en otro sitio, llega más lejos y más oscuro, como cualquier sonido del mundo. Si el jugador lleva a una persona lejos del castro, se oye igual: el cuerno es el aviso.
-- **Límite:** el timbre es síntesis y suena algo limpio. Para el juego, grabar un cuerno de buey real (tareas-pc o grabación propia) o buscar uno CC0.
+- **Grabación (16-12):** Freesound 835316, «a big cattle-horn (approx. 70 cm)», CC0. Es **cuerno de vacuno**, pero la ficha no dice si de buey o de vaca ni la raza. No he encontrado en Freesound otro cuerno de buey o vaca utilizable: el «Prillarhorn» (179064) tiene agujeros de flauta (es un instrumento, no una señal) y el 479998 puede ser una caracola. Grabado en una sala: la distancia y el eco del valle se los pone la mezcla.
+- **Límite:** 70 cm es un cuerno grande para el ganado pequeño del Hierro (§4.1); uno más corto daría una nota algo más aguda. Para el juego: un cuerno corto tocado al aire libre (grabación propia).
 
 ### 13.3 La muestra: `docs/audio/menus-recorrido-interfaz.ogg`
 
-42 s, Ogg Vorbis estéreo, −22,4 LUFS integrados (más baja que las de ambiente **a propósito**: el menú y la pausa son tranquilos), pico −5,1 dBFS, sin saturación ni valores no numéricos (`ebur128` y `astats` de ffmpeg). El fondo es la muestra de otoño. **Aún no hay banda sonora** (fase de pulido): donde irá, se oye solo el mundo.
+**Rehecha el 16-12 con las grabaciones de §13.1** (mismo guion). 42 s, Ogg Vorbis estéreo, −22,7 LUFS integrados (más baja que las de ambiente **a propósito**: el menú y la pausa son tranquilos), pico −5,3 dBFS, sin saturación ni valores no numéricos (`ebur128` y `astats` de ffmpeg). El fondo es la muestra de otoño. **Aún no hay banda sonora** (fase de pulido): donde irá, se oye solo el mundo.
 
 | Segundos | Pantalla | Qué suena |
 |---|---|---|
@@ -451,7 +452,7 @@ Reglas (provisionales, P250–P254):
 | 10,0 | Se abre la ficha de campaña | Paño |
 | 13,0 | «Empezar» | Piedra |
 | 15–17,5 | Carga y vista de gestión | El mundo se acerca: entra todo el ancho de banda (molino, cantería, voces sin palabras) |
-| 20–27 | **Aviso de asamblea** | El cuerno desde la croa, a unos 150 m, un poco a la izquierda, con el eco del valle |
+| 20–27 | **Aviso de asamblea** | El cuerno (grabado) desde la croa, a unos 150 m, un poco a la izquierda, con el eco del valle |
 | 28,0 | Abrir el panel de la Asamblea | Paño; el mundo baja 4 dB mientras el panel está abierto |
 | 30,0 · 31,5 | Elegir una propuesta · votar | Madera · piedra |
 | 33,5 | La rueda del modo persona | Roce |
@@ -459,4 +460,122 @@ Reglas (provisionales, P250–P254):
 | 37,3 · 38,5 | Elegir «Guardar» · guardado | Madera · paño y tapa de la caja (Iria, 16-12) |
 | 40–42 | — | Fundido final |
 
-**Crítica propia:** el paño se pierde algo cuando la croa está ruidosa (28 s); el cuerno sintético es creíble de lejos, pero de cerca pide grabación real; en la pausa, el mundo «congelado» debería ser un lazo del último segundo, no el ambiente que sigue (aquí sigue, muy bajo).
+**Crítica propia:** el paño se pierde algo cuando la croa está ruidosa (28 s); el cuerno grabado ya suena a cuerno (soplo y labios de verdad), pero la sala donde se grabó se nota algo bajo el eco del valle; el fondo de otoño aún lleva molino y golpes sintetizados; en la pausa, el mundo «congelado» debería ser un lazo del último segundo, no el ambiente que sigue (aquí sigue, muy bajo).
+
+---
+
+## 14. Niveles de detalle del sonido según la cámara (decisión 0040 §5; Uxía, 16-12)
+
+El director: «hay sonidos que alejando la cámara no se escuchan y otros que al acercarte o jugar en primera persona sí». Esto formaliza §7.1 (distancia) y §7.2 (agrupación) en **cuatro franjas**. Todo es provisional (P290–P296) y se probará de verdad en Unreal. Lo marcado **[ingeniería]** es criterio de ingeniería de sonido, no física ni historia.
+
+### 14.1 Las franjas
+
+| Franja | Cámara (altura sobre el foco, H) | Dónde está el oyente | Qué se oye |
+|---|---|---|---|
+| **0 · Comarca** | más de 600 m | A media distancia entre la cámara y el foco: D = √((0,5·H)² + r²), con r la distancia en el suelo de la fuente al foco **[ingeniería]** | Solo lechos (viento de altura, río ancho, lluvia) y lo que se oye muy lejos: cuerno, perro, hacha, lobos, trueno, piedra que cae. La croa entera, como un lecho bajo y oscuro |
+| **1 · Castro** | 80–600 m | Igual | Lechos del lugar, más el **lecho de la croa por actividades** (cantería, molino, voces sin palabras, ganado), con su nivel según cuánta gente hace cada cosa. Los gritos y los sucesos (§7.4) salen sueltos |
+| **2 · Calle** | 3–80 m | Igual (casi en el foco) | Cada fuente por separado: las 16 de la capa C más fuertes en el oyente; las demás, en el lecho. Desde 30 m, además, lo de corto alcance (fuego de una puerta, aves pequeñas, goteo) |
+| **3 · Primera persona** | Modo persona (no es una altura) | En la cabeza de la persona | Todo lo de Calle, más lo de la propia persona: pasos según el suelo, respiración (más fuerte con cansancio o frío), ropa de lana, sus herramientas y las conversaciones de al lado (sin palabras inteligibles, 0020). §11 |
+
+**Umbrales con histéresis [ingeniería]:** se entra en una franja más cercana con un umbral y se sale con otro más alejado, para que la cámara quieta en el borde no haga saltar el sonido.
+
+| Paso | Al bajar, entra con | Al subir, sale con |
+|---|---|---|
+| Comarca → Castro | H < 500 m | H > 700 m |
+| Castro → Calle | H < 80 m | H > 120 m |
+| Corto alcance (fuego, aves pequeñas) | H < 30 m | H > 45 m |
+| Primera persona | al entrar en el modo | al salir |
+
+### 14.2 Alcance de cada tipo de sonido (en calma)
+
+Alcances de §7.1, ampliados. Son **criterio de sonido** (orden de magnitud, sin medir en Galicia); el viento, la lluvia y los obstáculos de §7.1 los acortan o alargan.
+
+| Tipo | Ejemplos | Alcance | Comarca | Castro | Calle | 1.ª persona |
+|---|---|---|---|---|---|---|
+| Lechos (A) | viento, lluvia, río, robledal | todo el lugar | lecho «de altura» (más viento, río ancho, sin detalle) | lecho del lugar | lecho del lugar | lecho del lugar |
+| Tiempo (B) | trueno, chubasco, granizo | trueno, más de 10 km | sí | sí | sí | sí |
+| **Señales lejanas** | cuerno de señal | más de 1 km (hasta 2 km en el juego) | **suelto** | suelto | suelto | suelto |
+| | perro; mugido; aullido del lobo; berrea | 1 km; 0,5–1 km; 2–3 km; 1–2 km | suelto | suelto | suelto | suelto |
+| | hacha; piedra que cae, derrumbe | 0,5–1 km; 300–500 m | suelto | suelto | suelto | suelto |
+| Trabajo (C) | cantería, mazo | 300–500 m | en el lecho de la croa | en su lecho por actividad | suelto (16 más fuertes) | suelto |
+| | azada, hoz, arado | 30–50 m | — | en su lecho | suelto | suelto |
+| | molino de vaivén; telar; huso | 20 m; 10 m; 3 m | — | en su lecho | suelto | suelto |
+| Voces (D) | grito, llamada, llanto de bebé | 300 m; 100 m | grito, suelto | suelto | suelto | suelto |
+| | conversación, risas, niños jugando | 30 m; 50–100 m | — | murmullo en el lecho | suelto | suelto; **de al lado**, en primer plano |
+| Animales (E) | rebaño (balidos, cencerro no: §4.1), cerdos | 200 m; 50 m | — | lecho del ganado | suelto | suelto |
+| | aves grandes (corneja, cárabo) | 0,5–1 km | suelto | suelto | suelto | suelto |
+| | aves pequeñas (petirrojo, chochín), insectos | 50–100 m; 5–10 m | — | en el lecho del robledal | desde 30 m | suelto |
+| Corto alcance | fuego del hogar, goteo, puerta | 10–30 m | — | — | desde 30 m | suelto |
+| **Solo de la persona** | pasos, respiración, ropa, sus herramientas | — | — | — | — | **solo aquí** |
+| Música (F) e interfaz (G) | | no espacial | sí | sí | sí | sí (solo rueda y guardar, §13) |
+
+### 14.3 Cuándo se juntan y cuándo se separan
+
+- **Suelta** una fuente si estamos en Calle o más cerca, está dentro de su alcance y entra en las 16 de la capa C (o en las 8 de D o de E) por **prioridad × nivel en el oyente** (prioridades de §7.2).
+- **En el lecho** si no: cada actividad tiene su lecho (cantería, molino, voces, ganado) con un nivel de **10·log10(n)** según las n personas o animales que la hacen ese momento (la agenda lo sabe), colocado en el centro del grupo y abierto en estéreo según lo que ocupa **[ingeniería]**.
+- **Sin saltos de volumen:** lo suelto y su lecho se cruzan **a potencia constante** (peso del lecho = √(1 − peso de lo suelto²)).
+- **Al volver a sonar suelta,** una fuente en bucle sigue por donde iba (no vuelve a empezar). En Unreal, virtualizar sin parar (*Play when Silent*) los bucles y reiniciar los golpes sueltos **[ingeniería]**.
+- **Desde arriba todo se cierra hacia el centro:** el panorama se estrecha con la altura (a 500 m o más, un 15 % del ancho), porque la imagen también es pequeña **[ingeniería]**.
+
+### 14.4 Transiciones al mover la cámara
+
+- **Continuo:** la distancia, la pérdida de agudos por el aire (banda completa → 4 kHz → 1,2 kHz entre 30, 150 y 700 m) y la reverberación (más con la distancia) cambian a cada fotograma, sin escalones.
+- **Por franjas:** lo que entra o sale de una franja se funde: **1,5 s** lo suelto, **3 s** los lechos, **1 s** lo de corto alcance, **0,8 s** lo de la persona. Con los umbrales de 14.1, un zum de ida y vuelta no hace parpadear nada.
+- **Zum:** la altura de la cámara se mueve en escala logarítmica (igual de suave a 1 km que a 10 m).
+- **Entrar o salir de una casa** (§11): el mundo de fuera se apaga en 1–2 s, en cualquier franja.
+
+### 14.5 Presupuesto de voces por franja (sobre las 48 de §7.2)
+
+| Franja | A | B | C | D | E | F | G y persona | Total |
+|---|---|---|---|---|---|---|---|---|
+| Comarca | 6 | 4 | 2 (lecho de la croa y una señal) | 1 | 4 (señales) | 4 | 2 | 23 |
+| Castro | 6 | 4 | 6 (lechos por actividad) | 3 | 6 | 4 | 2 | 31 |
+| Calle | 6 | 4 | 16 | 8 | 8 | 4 | 2 | 48 |
+| 1.ª persona | 6 | 4 | **14** | 8 | 8 | 4 | **4** (pasos, respiración o ropa, herramienta, interfaz) | 48 |
+
+En primera persona, la capa C cede 2 voces a la persona (P293). De lejos sobran voces: no se gastan en detalle que no se oiría.
+
+### 14.6 Cómo llevarlo a Unreal (para Antía y la sesión del PC)
+
+| Pieza | Qué | Valores de partida |
+|---|---|---|
+| **Oyente** | En Comarca, Castro y Calle, entre la cámara y el foco (`SetAudioListenerOverride` del *PlayerController*, o el *attenuation override* del oyente); en modo persona, en la cabeza | D = √((0,5·H)² + r²) **[ingeniería]** |
+| **Franja** | Un componente en C++ calcula la franja con la histéresis de 14.1 y la publica en un bus de control (*Audio Modulation*: `AlturaCamara` continuo y `FranjaSonido` 0–3) | Umbrales de 14.1; fundidos de 14.4 |
+| **Sound Classes** | `Mundo` (hijos: `Fondo`, `Tiempo`, `Actividad`, `Voces`, `Animales`, `Senales`), `CortoAlcance`, `Persona`, `Musica`, `Interfaz` | `Persona` solo suena en modo persona (volumen por modulación) |
+| **Sound Mixes** | `Pausa` (mundo −22 dB y paso bajo a 900 Hz en 1,5 s, P254), `PanelGestion` (mundo −4 dB, P252), `Interior` (paso bajo y −6 a −12 dB por encima de 1 kHz, §7.1) | |
+| **Atenuación** (un *preset* por tipo) | Radio interior pequeño y distancia de caída = alcance de 14.2; función logarítmica (−6 dB al doblar la distancia, como en §7.1); absorción del aire activada (paso bajo por distancia); envío a reverberación según distancia; oclusión para parapeto y paredes | Señales: caída hasta 2 km; trabajo: 300–500 m; voces normales: 30 m; corto alcance: 10–30 m |
+| **Concurrency** | Un grupo por capa con los máximos de 14.5; resolución «parar el más bajo» y virtualizar en vez de parar; prioridad de §7.2 | Actividad 16 (14 en persona), Voces 8, Animales 8, Persona 4 |
+| **MetaSounds** | Un lecho por actividad (cantería, molino, voces, ganado) con entradas de la simulación: cuántos lo hacen, intensidad (§10) y ánimo del castro (§7.4); elige variantes al azar sin repetir; peso del lecho = √(1 − peso de lo suelto²) | ≥ 5 variantes por sonido (§7.2) |
+| **Lechos de altura** | Un MetaSound de lecho que cruza «suelo» y «altura» según `AlturaCamara` (más viento y río ancho arriba) | Cruce entre 60 y 1500 m |
+
+### 14.7 La muestra: `docs/audio/castrolandin-camara-niveles.ogg`
+
+Una mañana de otoño seca en Castrolandín, con la cámara que baja desde la comarca hasta la primera persona y vuelve a subir. **Solo grabaciones** (CC0, `docs/licencias.md`), sin síntesis; hecha con `docs/audio/camara_lod.py` (numpy, semilla fija), que aplica el modelo de 14.1–14.4: el oyente a media altura, la caída con la distancia, el aire, la reverberación, las franjas con histéresis y el cruce a potencia constante entre lecho y fuentes. 56 s, Ogg Vorbis estéreo, **−20,2 LUFS** integrados, pico −1,3 dBFS, rango de sonoridad 13 LU (**a propósito**: la comarca suena a −27 LUFS a corto plazo y la primera persona a −15), sin saturación ni NaN (`ebur128`, `astats`).
+
+| Segundos | Cámara | Qué suena |
+|---|---|---|
+| 0–7 | **Comarca**, 1500 m | Viento de altura y el río ancho; el hacha en el robledal, lejos a la izquierda; la croa, apenas un rumor |
+| 2,5–14 | (bajando desde el 7) | **El cuerno** desde la croa, dos toques: el segundo llega más claro porque la cámara ya baja |
+| 9 | 900 m | Un perro, a unos 200 m del castro |
+| 7–17 | bajada a 250 m | El viento de altura se retira y la croa sube como un solo lecho; **13,1:** pasa a la franja Castro (500 m) |
+| 15 | | Cornejas, lejos a la derecha |
+| 17–21 | **Castro**, 250 → 120 m | El lecho de la croa en el centro: voces sin palabras, cantería y mazo juntos |
+| 22,6 | 80 m | **Pasa a Calle:** el lecho se abre en fuentes sueltas: cantería a la izquierda, mazo a la derecha, niños, ovejas |
+| 23,5 | | Una vaca (pequeña, §4.1), a la derecha |
+| 26,3 | 30 m | Entran **el fuego** de una puerta y **el petirrojo** (corto alcance) |
+| 30–41,5 | **Primera persona** | Pasos en barro (31–37), respiración, roces de la ropa de lana (31,4; 33,2; 35; 37,2); 33, la vaca; **35,5:** una conversación al lado, a la derecha, sin palabras; **37,4:** tu mazo |
+| 41,5 | sale del modo persona | Se apagan los sonidos propios en menos de 1 s |
+| 44,8 | 45 m | **Se van** el fuego y el petirrojo (sale a 45 m, entró a 30: histéresis) |
+| 46,8 | 120 m | Las fuentes sueltas vuelven al lecho (sale a 120 m, entró a 80) |
+| 47 · 49,5 | | Perro; cornejas a la izquierda |
+| 50,4 | 700 m | **Vuelve la Comarca** (sale a 700 m, entró a 500) |
+| 52–56 | 1500 m | Viento de altura, un perro a lo lejos (53) y fundido final |
+
+**Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` (float32 estéreo, 44,1 kHz), `python3 -I camara_lod.py <dir> lod.raw` (imprime el nivel de cada fuente por segundo y los momentos de cambio de franja), y codificar con +18,1 dB, el limitador sobremuestreado (`aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`) y Vorbis `-q:a 4`.
+
+**Crítica propia:**
+- La comarca suena **muy sola** (viento y pocas señales). Es lo que pide el director («alejando la cámara no se escuchan»), pero en el juego, con la música, habrá que comprobar que no parezca un fallo.
+- El murmullo de la croa y la conversación de al lado salen de una grabación **de interior** filtrada (465699): sin palabras, pero se nota que no es al aire libre. Falta grabar voces al aire libre.
+- Los pasos, la respiración y la ropa vienen de **tres grabaciones distintas**: se nota que no son la misma persona. Para el juego, grabarlos juntos.
+- El cuerno se grabó **en una sala**: bajo el eco del valle se adivina la reverberación de la sala.
+- La reverberación es ruido con caída (no un valle de verdad): en Unreal se usarán reverberaciones de convolución de exteriores.

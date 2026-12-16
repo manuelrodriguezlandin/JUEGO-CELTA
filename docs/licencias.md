@@ -86,4 +86,16 @@ Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de ca
 
 El molino de vaivén, los golpes de cantería y las reverberaciones son **síntesis propia** (`docs/audio/mezcla_muestra.py`). En la de invierno también lo son los crujidos de la madera del tejado, la puerta, los golpes del viento contra la casa y el filtro del muro (`docs/audio/mezcla_invierno.py`). En invierno se reutilizan 26220, 778374, 414767, 567249, 440865 y 163727 de la tabla. En la de verano son síntesis propia los grillos de campo y el maullido del busardo ratonero (`docs/audio/mezcla_verano.py`), y se reutilizan 276294, 446019, 465699, 342838, 56234, 163727, 210511 y 440865.
 
-**Sonidos de la interfaz y cuerno de la asamblea** (`docs/audio/interfaz/*.ogg`, 2026-12-16): **síntesis propia** íntegra (`docs/audio/interfaz.py`), sin material de terceros. La muestra `docs/audio/menus-recorrido-interfaz.ogg` usa de fondo `castrolandin-otono-llovizna.ogg`, así que hereda sus licencias y la atribución CC BY 4.0 de Freesound 28136 (HerbertBoland), que se mantiene.
+**Sonidos de la interfaz y cuerno de la asamblea** (`docs/audio/interfaz/*.ogg`, regrabados el 2026-12-16 por la decisión 0040 §5): **grabaciones CC0 de Freesound** (licencia leída en la página de cada una ese día; proceso en `docs/audio/interfaz_grabada.py`; detalle en `docs/audio/fuentes.md` §6). La primera versión, de síntesis propia, queda archivada en `docs/audio/archivo-sintesis/` como marcador. La muestra `docs/audio/menus-recorrido-interfaz.ogg` usa de fondo `castrolandin-otono-llovizna.ogg`, así que hereda sus licencias y la atribución CC BY 4.0 de Freesound 28136 (HerbertBoland), que se mantiene.
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [835316](https://freesound.org/people/Fenodyrie/sounds/835316/) «Big Horn» | Fenodyrie | CC0 1.0 | Cuerno de vacuno: aviso de asamblea y cuerno lejano de la muestra de cámara | — |
+| [788998](https://freesound.org/people/Sadiquecat/sounds/788998/) «Gewa Claves - Multi-take XY» | Sadiquecat | CC0 1.0 | Madera contra madera (elegir) | — |
+| [188208](https://freesound.org/people/Yuval/sounds/188208/) «fabric movement wool» | Yuval | CC0 1.0 | Paño de lana (abrir, guardar) y ropa en primera persona | — |
+| [700537](https://freesound.org/people/NistuGgner/sounds/700537/) «stone_slab3.wav» | NistuGgner | CC0 1.0 | Piedra sobre losa (confirmar) | — |
+| [399540](https://freesound.org/people/Vendarro/sounds/399540/) «Leather» | Vendarro | CC0 1.0 | Roce de cuero (rueda del modo persona) | — |
+| [676420](https://freesound.org/people/arduenn/sounds/676420/) «Little Wooden Box Opening And Closing» | arduenn | CC0 1.0 | Tapa de caja de madera (guardar) | — |
+| [512741](https://freesound.org/people/exe2be/sounds/512741/) «Man breathing regularly then faster» | exe2be | CC0 1.0 | Respiración en primera persona (muestra de cámara) | — |
+
+**Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.

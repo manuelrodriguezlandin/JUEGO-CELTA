@@ -146,4 +146,28 @@ Pendiente: repetir la búsqueda de pandeireta, zanfona, tarrañolas y birimbao e
 
 ## Interfaz (capa G, 16-12)
 
-Sin fuentes externas: los cinco sonidos de interfaz y el cuerno de la asamblea son síntesis propia (`docs/audio/interfaz.py`; `sonido.md` §13). Para el juego, conviene sustituir el cuerno por una grabación real de cuerno de buey (propia o CC0).
+**Archivado.** Los cinco sonidos de interfaz y el cuerno de la asamblea de esa primera versión eran síntesis propia (`docs/audio/archivo-sintesis/interfaz.py` y sus `.ogg`). Desde la decisión 0040 §5 solo valen como marcador provisional; los sustituyen las grabaciones de §6.
+
+## 6. Grabaciones de la interfaz, el cuerno y la primera persona (Uxía, 16-12, decisión 0040 §5)
+
+Licencia **leída en la página de cada sonido** el 16-12 (enlace a `creativecommons.org/publicdomain/zero/1.0/` en todas). Vistas previas públicas de 128 kb/s, como el resto. Proceso en `docs/audio/interfaz_grabada.py` y `docs/audio/camara_lod.py`.
+
+| Id | Título | Autor | Licencia | Uso | Notas |
+|---|---|---|---|---|---|
+| [835316](https://freesound.org/people/Fenodyrie/sounds/835316/) | Big Horn | Fenodyrie | CC0 1.0 | **Cuerno de la asamblea** (`mundo_cuerno_asamblea`) y cuerno lejano de la muestra de cámara | «A big cattle-horn (approx. 70 cm)», en una sala cerrada. Cuerno **de vacuno** (no dice raza ni si es buey o vaca). Nota de ~220 Hz (medida), casi toda la energía por debajo de 500 Hz. Cinco toques de 4–5 s. Un cuerno de 70 cm es grande para el ganado pequeño del Hierro (§4.1): uno más corto daría una nota algo más aguda → @Iria |
+| [179064](https://freesound.org/people/Hedmarking/sounds/179064/) | Prillarhorn | Hedmarking | CC0 1.0 | Reserva | Cuerno de vaca escandinavo **con agujeros** (se toca como flauta); nota de ~300 Hz, 2,7 s. Los agujeros lo hacen un instrumento, no una señal: no se usa |
+| [479998](https://freesound.org/people/craigsmith/sounds/479998/) | R12-46-Blowing Note on Cow Horn.wav | craigsmith | CC0 1.0 | Descartado | La ficha dice «conch shell or cow horn»: no se sabe cuál suena |
+| [788998](https://freesound.org/people/Sadiquecat/sounds/788998/) | Gewa Claves - Multi-take XY | Sadiquecat | CC0 1.0 | **Madera contra madera** (`ui_madera_elegir`, tres golpes alternos) | Claves: dos palos de madera dura. Con paso bajo a 5 kHz para que suene a roble y no a palisandro |
+| [787860](https://freesound.org/people/Zeinel-2-and-Hope-sounds-3/sounds/787860/) | Wood sticks throwing | Zeinel-2-and-Hope-sounds-3 | CC0 1.0 | Reserva (madera) | Palos que caen unos sobre otros |
+| [188208](https://freesound.org/people/Yuval/sounds/188208/) | fabric movement wool | Yuval | CC0 1.0 | **Paño de lana** (`ui_pano_abrir`, `ui_guardado`) y roce de la ropa en primera persona | «heavy wool coat»; 145 s de gestos |
+| [700537](https://freesound.org/people/NistuGgner/sounds/700537/) | stone_slab3.wav | NistuGgner | CC0 1.0 | **Canto sobre losa** (`ui_piedra_confirmar`) | «A stone slab scraping against other stone slabs while being placed». Muy bajo de nivel (pico −35 dBFS): se normaliza |
+| [399540](https://freesound.org/people/Vendarro/sounds/399540/) | Leather | Vendarro | CC0 1.0 | **Cuero** (`ui_rueda_roce`) | Dos mocasines viejos frotados: **cuero contra cuero**, no cuero sobre madera. No he encontrado CC0 de cuero sobre madera |
+| [630005](https://freesound.org/people/trexlasso/sounds/630005/) | RUBBING LEATHER.wav | trexlasso | CC0 1.0 | Reserva (cuero) | Pantalones de cuero |
+| [676420](https://freesound.org/people/arduenn/sounds/676420/) | Little Wooden Box Opening And Closing | arduenn | CC0 1.0 | **Tapa de caja de madera** (`ui_guardado`) | Tapa **de corredera**: golpe seco sin bisagra metálica. Con bisagra de madera o de cuero, para el juego, grabación propia |
+| [475294](https://freesound.org/people/Sheyvan/sounds/475294/) | Wooden Box: Open / Close 2 (Compilation) | Sheyvan | CC0 1.0 | Descartado | Caja con mucha sala (el golpe tarda en apagarse); no se sabe si la bisagra es de metal |
+| [852176](https://freesound.org/people/onewileybear/sounds/852176/) | Wooden Box Handling Opening Closing | onewileybear | CC0 1.0 | Reserva | Caja redonda pequeña, de cerca |
+| [512741](https://freesound.org/people/exe2be/sounds/512741/) | Man breathing regularly then faster | exe2be | CC0 1.0 | **Respiración** en primera persona (muestra de cámara) | Lenta y luego rápida: sirve para el cansancio |
+
+**Reutilizados** en la muestra de cámara (`castrolandin-camara-niveles.ogg`), ya en §1: 446019 (río), 276294 (viento), 440865 (perro), 753925 (hacha), 56234 (cornejas), 465699 (murmullo, sin palabras), 179365 (cantería), 535629 (mazo), 371377 (niños), 210511 (ovejas), 163727 (vaca, procesada), 414767 (fuego), 418425 (petirrojo) y 231317 (pasos en barro). **Sin síntesis** en esa muestra.
+
+**Pendiente de una grabación mejor** (originales sin comprimir con cuenta, `tareas-pc.md` §6, o grabación propia): cuero sobre un aro de madera, tapa de caja con bisagra de madera o cuero, canto pequeño sobre losa de granito (la 700537 es losa contra losa), cuerno corto de vaca pequeña tocado al aire libre, y pasos con ropa de lana grabados juntos.

@@ -23,3 +23,10 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## Interfaz (16-12)
 - Capa G hecha por síntesis (`docs/audio/interfaz.py`): modal (senos con decaimiento) para madera/piedra, ruido filtrado con envolvente para paño/cuero. Cuerno: serie armónica con formante ~900 Hz + tanh suave + paso bajo 1,6 kHz; sin el paso bajo sonaba a sintetizador (armónicos hasta 5 kHz).
 - Provisionales míos P250–P254. Pendiente: visto bueno de Iria al cuerno como llamada a asamblea; cuerno real grabado.
+
+## Sonido real y cámara (16-12, 0040 §5)
+- Director: todo sonido, grabación real; síntesis solo marcador. Lo que se oye depende de la cámara. Hecho: sonido.md §14, P290–P296, muestra castrolandin-camara-niveles.ogg (camara_lod.py), interfaz regrabada (interfaz_grabada.py), síntesis en docs/audio/archivo-sintesis/.
+- Freesound: cuerno de vacuno CC0 = 835316 (Fenodyrie, 70 cm, ~220 Hz, sala). No hay CC0 de cuero sobre madera ni caja con bisagra de madera.
+- Mezcla: normalizar la IR de reverberación por energía tras un paso bajo sube los graves ~9 dB y hace saltar tonos estables (cuerno) ±5 dB: normalizar por ganancia media 100 Hz–2 kHz y mezclar seco lo tonal.
+- Cachés de vistas previas decodificadas: scratchpad/wav/<id>.raw (si sobreviven).
+- Pendiente: visto bueno de Iria al cuerno grabado (y si pedir uno corto).

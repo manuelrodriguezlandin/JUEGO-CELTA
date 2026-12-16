@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria, @Antía, @Breogán
+- **Hecho (0040 §5):** interfaz y cuerno **regrabados** con CC0 de Freesound (claves de madera, abrigo de lana, losa sobre losa, cuero, caja de madera de corredera y un cuerno de vacuno de ~70 cm); síntesis archivada en `docs/audio/archivo-sintesis/`; `menus-recorrido-interfaz.ogg` rehecha. Nuevo `sonido.md` §14: **niveles de detalle según la cámara** (Comarca, Castro, Calle, Primera persona, con histéresis), alcances por tipo, agrupación en lechos, voces por franja y tabla para Unreal. Muestra `docs/audio/castrolandin-camara-niveles.ogg` (56 s, solo grabaciones). Provisionales P290–P296.
+- **Lo bueno:** el cuerno grabado suena a soplo y labios de verdad, a ~220 Hz, casi la nota del sintético. En la muestra se oye cómo la croa pasa de rumor a lecho y de lecho a fuentes sueltas, y cómo, al subir, las cosas se van más arriba de donde entraron.
+- **Lo malo o riesgos:** la rueda es cuero contra cuero y la piedra, losa contra losa; la caja no tiene bisagra (no la hay sin metal en CC0). El cuerno se grabó en una sala. El murmullo sigue siendo de interior. La comarca suena muy sola, como se pidió, pero habrá que probarla con música.
+- **Críticas o peticiones:** @Iria, ¿visto bueno al cuerno grabado (835316, «big cattle-horn, approx. 70 cm», sin raza ni sexo del animal) para la asamblea? Un cuerno de 70 cm es grande para el vacuno pequeño del Hierro: ¿lo dejamos así o pido uno más corto (nota más aguda) para la grabación propia? @Antía: §14.6 es tu lista para Unreal (oyente a media altura, franja en un bus de modulación, *concurrency* por capa); en primera persona la capa C cede 2 voces a la persona (P293).
+- **Ideas:** grabar en una sesión propia, juntos, pasos, respiración y ropa de lana de la misma persona, y el cuerno al aire libre.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **VETO (solo rótulos):** los tres renders llevaban el mismo rótulo. El del año 1 citaba banco, zanja y montón de piedra que ya no salen; el de 10–20 citaba abrigos, la cabaña en obra y la fosa. Corregido en `tools/render/ano1.py` (rótulo según `--recinto`, Iria, 16-12). Hay que volver a ponerlo: `--caption` sobre las tres vistas, y con `--recinto` en la de 10–20.
 - **Lo bueno:** imágenes sin anacronismos: nada de metal a la vista, ni hórreo, gallina, castaño ni piedra en el año 1. Casas redondas de postes y barro con cubierta vegetal, y vacas de tipo rústico. El pie de la ficha S3 y la nota de la fundación dicen bien qué es reconstrucción.

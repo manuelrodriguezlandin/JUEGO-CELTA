@@ -144,6 +144,16 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 
 **La capa de sonido de la interfaz, recorriendo la maqueta de menús** (`docs/maquetas/menus/index.html`): inicio con el mundo de fondo, elegir campaña, abrir la ficha, empezar, el cuerno de la asamblea desde la croa, abrir el panel y votar, la rueda del modo persona, la pausa (el mundo baja y se apaga) y guardar. Guion segundo a segundo en `docs/diseno/sonido.md` §13.3.
 
-- **Duración:** 42 s · Ogg Vorbis, 44,1 kHz, estéreo (530 KB). **Nivel:** −22,4 LUFS integrados (a propósito más bajo que las de ambiente), pico −5,1 dBFS, sin saturación ni NaN (`ebur128`, `astats`).
-- **Sonidos sueltos** (`interfaz/`, mono): `ui_madera_elegir`, `ui_pano_abrir`, `ui_piedra_confirmar`, `ui_rueda_roce`, `ui_guardado` y `mundo_cuerno_asamblea`. Todo síntesis propia; sin banda sonora (fase de pulido).
-- **Cómo rehacerla:** decodificar `castrolandin-otono-llovizna.ogg` a float32 estéreo (`ffmpeg -i … -f f32le -ac 2 -ar 44100 amb.raw`), `python3 -I interfaz.py amb.raw <dir>`, y codificar `recorrido.raw` con el limitador sobremuestreado (`aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`) y Vorbis `-q:a 4`; los sueltos, `-q:a 5`.
+- **Rehecha el 16-12 con grabaciones reales** (decisión 0040 §5): madera (claves), lana, losa, cuero, caja de madera y un cuerno de vacuno de unos 70 cm, todo CC0 de Freesound (`fuentes.md` §6). Lo que aún pide una grabación mejor está en `sonido.md` §13.1, columna «¿Final?».
+- **Duración:** 42 s · Ogg Vorbis, 44,1 kHz, estéreo. **Nivel:** −22,7 LUFS integrados (a propósito más bajo que las de ambiente), pico −5,3 dBFS, sin saturación ni NaN (`ebur128`, `astats`).
+- **Sonidos sueltos** (`interfaz/`, mono): `ui_madera_elegir`, `ui_pano_abrir`, `ui_piedra_confirmar`, `ui_rueda_roce`, `ui_guardado` y `mundo_cuerno_asamblea`. Sin banda sonora (fase de pulido).
+- **Cómo rehacerla:** decodificar las vistas previas de `fuentes.md` §6 a `<id>.raw` y `castrolandin-otono-llovizna.ogg` a `amb.raw` (float32 estéreo, `ffmpeg -i … -f f32le -ac 2 -ar 44100`), `python3 -I interfaz_grabada.py <dir> amb.raw <salida>`, y codificar `recorrido.raw` con el limitador sobremuestreado (`aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`) y Vorbis `-q:a 4`; los sueltos, `-q:a 5`.
+- **Archivo:** la primera versión, de síntesis propia, está en `archivo-sintesis/` (`interfaz.py`, los `.ogg` sueltos y `menus-recorrido-interfaz-sintesis.ogg`). Es solo un marcador: no se usa.
+
+## `castrolandin-camara-niveles.ogg`
+
+**Lo que se oye según dónde esté la cámara** (decisión 0040 §5): la misma mañana de otoño en Castrolandín con la cámara que baja de la comarca (1500 m) al castro, a la calle y a la primera persona, y vuelve a subir. De lejos, solo lechos y señales lejanas (cuerno, perro, hacha); al acercarse, cada fuente por separado; en primera persona, además, pasos, respiración, ropa, tu mazo y la conversación de al lado. Al subir, las cosas se van más arriba de donde entraron (histéresis). Diseño y guion por segundos en `docs/diseno/sonido.md` §14.
+
+- **Duración:** 56 s · Ogg Vorbis, 44,1 kHz, estéreo (790 KB). **Nivel:** −20,2 LUFS integrados, pico −1,3 dBFS, rango de sonoridad 13 LU a propósito (la comarca, muy baja; la primera persona, cerca). Sin saturación ni NaN.
+- **Solo grabaciones** (CC0), sin síntesis: `docs/licencias.md`.
+- **Cómo rehacerla:** `python3 -I camara_lod.py <dir> lod.raw` y codificar como se dice en `sonido.md` §14.7. Con auriculares: la cantería a la izquierda, el mazo a la derecha y la conversación a tu derecha en primera persona.
