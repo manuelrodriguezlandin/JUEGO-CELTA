@@ -1,7 +1,7 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
-  "actualizado": "2026-12-17 00:05",
+  "actualizado": "2026-12-17 00:10",
   "siguiente": "Antía: mojarse, salud y clima (A2a) y el modo persona en texto (B1). Xoán: robledal y brezal con tojo en las vistas y detalles de la ropa. Director: elegir la dirección visual de los menús (pregunta 17). Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
@@ -9,8 +9,8 @@
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar los ajustes de Antía (P415–P419) y preparar el sábado",
-      "ultimo_mensaje": "Necesidades A2a y modo persona en main; la 17 respondida (d) → 0051.",
+      "tarea": "Esperar la ronda 18–22 e integrar lo que llegue",
+      "ultimo_mensaje": "Maqueta 0051/0052 en main y en el artefacto.",
       "entregas": [
         "Necesidades A2a y modo persona B1 en main",
         "Construcción, etapa 1, en main",
@@ -23,8 +23,8 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Siguiente: lo que falta en el núcleo para los dos modos",
-      "ultimo_mensaje": "P415–P419 hechos: S8, K4a, N8, V7 y K11 pasan; CI verde.",
+      "tarea": "Modos M1 sin lo que espera a la ronda: modo de partida, cortes del tiempo, rutinas y gente que te aborda",
+      "ultimo_mensaje": "P415–P419 en main.",
       "entregas": [
         "Mojarse y salud A2a (ADR 0049, en main)",
         "Modo persona en texto B1 (ADR 0050, en main)",
@@ -37,8 +37,8 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "trabajando",
-      "tarea": "Menús limpios, elección de modo y mapa con niebla (tras la revisión de Iria)",
-      "ultimo_mensaje": "Cabaña de día y maqueta con la dirección 0051, a revisión de Iria.",
+      "tarea": "Inicio, ajustes, pausa y mapa de la persona al estilo nuevo; figuras y llamas en la cabaña",
+      "ultimo_mensaje": "Maqueta 0051/0052 en main: elegir modo y la comarca con niebla.",
       "entregas": [
         "Maqueta v3 (en main)",
         "Corte de la cabaña en Blender",
@@ -50,9 +50,9 @@
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
-      "estado": "libre",
-      "tarea": "Siguiente: cuerno grabado mejor y murmullo de gente al aire libre",
-      "ultimo_mensaje": "Interfaz con sonidos grabados (CC0) y muestra de lo que se oye según la cámara.",
+      "estado": "trabajando",
+      "tarea": "Primera ronda de calidad: jugar el modo persona y un año como el director",
+      "ultimo_mensaje": "Nuevo papel de calidad (0052 §9).",
       "entregas": [
         "Sonidos de interfaz grabados (CC0)",
         "sonido.md §13–14",
@@ -78,9 +78,9 @@
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
-      "estado": "trabajando",
-      "tarea": "Revisar la cabaña y la maqueta 0051",
-      "ultimo_mensaje": "Dos modos: apto con cambios, sin veto.",
+      "estado": "libre",
+      "tarea": "Revisará lo nuevo de Xoán",
+      "ultimo_mensaje": "Menús y comarca aptos; parapeto y foso del castro viejo.",
       "entregas": [
         "Revisión de la construcción",
         "Revisión de la maqueta v3",
