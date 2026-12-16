@@ -444,7 +444,10 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     """Strands for a style:
     'loose'  long hair parted in the middle, falling behind the shoulders (men, Strabo);
     'tied'   pulled back to the nape and tied there, with a short tail (work);
-    'plait'  pulled back to the nape and plaited down the back."""
+    'plait'  pulled back to the nape and plaited down the back (over the left shoulder with front=True);
+    'bun'    pulled back and wound into a knot at the nape.
+    Pulled-back hair keeps its volume: it lies loose over the crown and the sides and only comes
+    close to the head where it is gathered (Strabo III 3, 7: long hair; no shaved look)."""
     C, ax, radii = head_frame(fig)
     fwd, up, left = ax
     mask = scalp_mask(fig, **({"line_front": 0.20} if fig.age < 14 else {}))
@@ -489,9 +492,14 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
         return tpath[i] + (tpath[i + 1] - tpath[i]) * u, tg
     for i in range(n):
         r0 = roots[i]
-        off = rng.uniform(0.003, 0.014) * (1.0 if style == "loose" else 0.5)
         d0 = r0 - C
         u0 = d0 / np.linalg.norm(d0)
+        if style == "loose":
+            off = rng.uniform(0.003, 0.014)
+        else:
+            # volume: thicker over the crown and the sides, every strand at its own height
+            crown = float(np.clip(u0 @ up, 0, 1))
+            off = rng.uniform(0.005, 0.012) + 0.012 * crown ** 1.5 + 0.007 * abs(float(u0 @ left))
         pts = [r0, r0 + normals[i] * 0.0015]
         if style == "loose":
             side = 1.0 if (d0 @ left) >= 0 else -1.0
@@ -527,11 +535,34 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
         g = nape + left * rng.normal(0, 0.006) + up * rng.normal(0, 0.004)
         ug = (g - C) / np.linalg.norm(g - C)
         path = _over_top(u0, ug, up, fwd, left, 0.10)
+        wob = rng.normal(0, 0.0012, 3)
         for s, u in enumerate(path):
             t = (s + 1) / len(path)
             p = C + u * 0.2
-            p = _skull_push_one(p, C, ax, radii, off * (1 - 0.6 * t), project=True)
-            pts.append(p)
+            # loose over the head, drawn in only at the gathering point
+            p = _skull_push_one(p, C, ax, radii, off * (1 - 0.75 * t ** 3) * (1 + 0.35 * math.sin(math.pi * t)),
+                                project=True)
+            pts.append(p + wob * math.sin(math.pi * t))
+        if style == "bun":
+            # wound round a knot at the nape: a spiral that grows and turns back on itself
+            bc = nape - fwd * 0.028 - up * 0.004
+            a_, b_ = left, up
+            ph = rng.uniform(0, 2 * math.pi)
+            r0b = rng.uniform(0.006, 0.012)
+            turns = rng.uniform(1.3, 2.2)
+            nb = 26
+            for s in range(1, nb + 1):
+                t = s / nb
+                ang = ph + 2 * math.pi * turns * t
+                rad = r0b + 0.024 * math.sin(math.pi * min(1.0, t * 1.1)) + rng.normal(0, 0.0008)
+                dep = 0.02 * math.sin(math.pi * t) + rng.normal(0, 0.001)
+                p = bc + (a_ * math.cos(ang) + b_ * math.sin(ang)) * rad - fwd * dep
+                if s <= 3:
+                    p = pts[-1] + (p - pts[-1]) * (s / 3)
+                pts.append(p)
+            greys.append(1.0 if rng.uniform() < grey else 0.0)
+            strands.append(np.array(pts))
+            continue
         # tail
         tl = (0.07 if style == "tied" else length) * rng.uniform(0.85, 1.05)
         tl = min(tl, tail_len - 0.005)
@@ -565,7 +596,7 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     mat = mat_hair(colour[0], colour[1], grey)
     ob = curves_object("hair", strands, (0.00016, 0.00006), mat, greys if grey > 0 else None)
     extras = []
-    if style in ("tied", "plait"):
+    if style in ("tied", "plait", "bun"):
         # The tie at the nape: a few turns of woollen band (cinta) or cord.
         col = np.asarray(band if band is not None else (0.30, 0.12, 0.06), float)
         buf = creatures.Buf()
