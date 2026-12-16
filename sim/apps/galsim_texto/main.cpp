@@ -4,6 +4,7 @@
 //   galsim_texto --guion partida.txt              play the commands of a file
 //   galsim_texto --guion -                        play the commands of stdin
 //   galsim_texto --repetir ordenes.json --dias N  repeat a game from its orders
+//   galsim_texto --cargar castrolandin.partida    go on with a saved game (ADR 0033)
 //
 // Output is in Spanish because it is read by the creative director.
 
@@ -45,6 +46,8 @@ void print_usage() {
                  "  --grabar RUTA    dónde se graban tus órdenes (por defecto ordenes-partida.json)\n"
                  "  --repetir RUTA   repite una partida con esas órdenes, sin preguntar nada\n"
                  "  --dias N         con --repetir, cuántos días se juegan\n"
+                 "  --cargar RUTA    sigue una partida guardada con «guardar» (la semilla y los tamaños\n"
+                 "                   salen del archivo; se combina con --guion)\n"
                  "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
@@ -71,6 +74,7 @@ int main(int argc, char** argv) {
     options.record_path = "ordenes-partida.json";
     std::string script_path;
     std::string replay_path;
+    std::string load_path;
     std::int64_t replay_days = -1;
 
     for (int i = 1; i < argc; ++i) {
@@ -94,6 +98,10 @@ int main(int argc, char** argv) {
         }
         if (has_value && std::strcmp(arg, "--grabar") == 0) {
             options.record_path = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--cargar") == 0) {
+            load_path = argv[++i];
             continue;
         }
         if (has_value && std::strcmp(arg, "--repetir") == 0) {
@@ -131,6 +139,10 @@ int main(int argc, char** argv) {
         std::cerr << "--repetir necesita --dias y no se combina con --guion\n";
         return 2;
     }
+    if (!replay_path.empty() && !load_path.empty()) {
+        std::cerr << "--repetir y --cargar no se combinan: --repetir empieza siempre desde la fundación\n";
+        return 2;
+    }
 
     galsim::OrderScript replay_script;
     if (!replay_path.empty()) {
@@ -141,12 +153,21 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::cout << "Preparando la fundación (simulando la historia de Alto do Castro)...\n" << std::flush;
     std::string error;
-    const std::unique_ptr<galsim::text::TextGame> game = galsim::text::TextGame::create(options, error);
-    if (game == nullptr) {
-        std::cerr << "No se puede preparar la fundación: " << error << "\n";
-        return 1;
+    std::unique_ptr<galsim::text::TextGame> game;
+    if (!load_path.empty()) {
+        game = galsim::text::TextGame::load_file(options, load_path, error);
+        if (game == nullptr) {
+            std::cerr << "No puedo cargar la partida: " << error << ".\n";
+            return 1;
+        }
+    } else {
+        std::cout << "Preparando la fundación (simulando la historia de Alto do Castro)...\n" << std::flush;
+        game = galsim::text::TextGame::create(options, error);
+        if (game == nullptr) {
+            std::cerr << "No se puede preparar la fundación: " << error << "\n";
+            return 1;
+        }
     }
     if (!replay_path.empty()) {
         if (!game->replay(replay_script, replay_days, std::cout, error)) {

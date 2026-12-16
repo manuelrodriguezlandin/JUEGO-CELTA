@@ -169,6 +169,14 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_repeticion
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    # The same year played straight and saved, quit and loaded halfway: same
+    # hash and orders (ADR 0033).
+    add_test(NAME texto_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # 15 000 founders for 100 years under a generous budget (ADR 0029). Only in
     # optimized builds: debug builds cross-check the fast paths against full

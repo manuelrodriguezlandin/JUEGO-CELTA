@@ -1,5 +1,5 @@
 # Un año en Castrolandín (prototipo en texto v0, etapa 2): un año entero con asambleas.
-# Lo usan la prueba texto_repeticion de ctest y la demo (docs/demos/texto-v1.md).
+# Lo usan las pruebas texto_repeticion y texto_guardar de ctest y la demo (docs/demos/texto-v1.md).
 # Las líneas que empiezan por # no se leen.
 #
 # Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera: el
@@ -23,6 +23,7 @@ proponer guardar c
 seguir
 # Víspera del otoño.
 proponer siembra_invierno c
+# Mitad del año: la prueba texto_guardar corta aquí, guarda, sale, carga y sigue.
 proponer bellota b
 seguir
 # Víspera del invierno.

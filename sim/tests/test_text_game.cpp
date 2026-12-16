@@ -1,10 +1,13 @@
 // Text prototype of "Un año en Castrolandín", stage 1 (ADR 0027): a game played
 // by commands is repeated exactly from the orders it recorded, the front-end
-// is deterministic, and bad input never breaks it.
+// is deterministic, and bad input never breaks it. Stage 4 (ADR 0033): a saved
+// and loaded game goes on exactly as the straight one.
 
 #include <doctest.h>
 
 #include <algorithm>
+#include <cstddef>
+#include <filesystem>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -308,4 +311,124 @@ TEST_CASE("After the first report, the day tells what changed since the last one
     std::ostringstream again;
     REQUIRE(game->execute("parte", again));
     CHECK(again.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+}
+
+namespace {
+
+std::vector<std::byte> resealed(std::vector<std::byte> bytes) {
+    // A save whose checksum is right again after a change (to reach the checks behind it).
+    const std::uint64_t sum = text::TextGame::checksum(std::span<const std::byte>(bytes).first(bytes.size() - 8));
+    for (std::size_t i = 0; i < 8; ++i) bytes[bytes.size() - 8 + i] = static_cast<std::byte>((sum >> (8 * i)) & 0xFF);
+    return bytes;
+}
+
+}  // namespace
+
+TEST_CASE("A text game saved and loaded goes on exactly as the straight one (ADR 0033)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> straight = text::TextGame::create(options(), error);
+    REQUIRE_MESSAGE(straight != nullptr, error);
+    (void)play(*straight, kSession);
+
+    const std::unique_ptr<text::TextGame> first = text::TextGame::create(options(), error);
+    REQUIRE(first != nullptr);
+    std::ostringstream out;
+    first->intro(out);
+    const std::size_t half = 7;  // after "orden 1 7 sujeto=1 en=10": orders still pending in the queue
+    for (std::size_t i = 0; i < half; ++i) REQUIRE(first->execute(kSession[i], out));
+    const std::vector<std::byte> bytes = first->save();
+
+    const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(options(), bytes, error);
+    REQUIRE_MESSAGE(resumed != nullptr, error);
+    CHECK(resumed->world().state_hash() == first->world().state_hash());
+    CHECK(resumed->day() == first->day());
+    CHECK(format_order_script(resumed->recorded()) == format_order_script(first->recorded()));
+    CHECK(resumed->save() == bytes);  // nothing lost or added on the way
+
+    std::ostringstream rest;
+    resumed->intro(rest);
+    CHECK(rest.str().find("Partida cargada") == std::string::npos);  // load() from memory names no file
+    for (std::size_t i = half; i < kSession.size(); ++i) REQUIRE(resumed->execute(kSession[i], rest));
+    CHECK(resumed->world().state_hash() == straight->world().state_hash());
+    CHECK(resumed->day() == straight->day());
+    CHECK(format_order_script(resumed->recorded()) == format_order_script(straight->recorded()));
+}
+
+TEST_CASE("Saves that are not saves, of another version or damaged are refused with a clear reason") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream out;
+    REQUIRE(game->execute("dia 3", out));
+    const std::vector<std::byte> bytes = game->save();
+    const auto refused = [&](const std::vector<std::byte>& bad, std::string_view reason) {
+        std::string why;
+        const bool ok = text::TextGame::load(options(), bad, why) == nullptr;
+        INFO("reason: " << why);
+        CHECK(why.find(reason) != std::string::npos);
+        return ok;
+    };
+    CHECK(refused({}, "no es una partida guardada"));
+    CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
+    std::vector<std::byte> bad = bytes;
+    bad[4] = std::byte{2};  // envelope format 2
+    CHECK(refused(bad, "otra versión"));
+    CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
+    bad = bytes;
+    bad[bytes.size() / 2] ^= std::byte{0x10};
+    CHECK(refused(bad, "suma de control"));
+    bad = bytes;
+    bad[60 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion)
+    CHECK(refused(resealed(bad), "otra versión"));
+    bad = bytes;
+    bad[8 + 8 + 4 + 4] = std::byte{0};  // group of 0 people
+    bad[8 + 8 + 4 + 4 + 1] = std::byte{0};
+    CHECK(refused(resealed(bad), "dañado"));
+    bad = bytes;
+    bad[8 + 8 + 4 + 4 + 4 + 4 + 4] = std::byte{77};  // the mother castro does not exist
+    CHECK(refused(resealed(bad), "dañado"));
+
+    CHECK(text::TextGame::save_path("") == "castrolandin.partida");
+    CHECK(text::TextGame::save_path("otono") == "otono.partida");
+    CHECK(text::TextGame::save_path("otono.bin") == "otono.bin");
+    CHECK(text::TextGame::save_path("dir.v2/otono") == "dir.v2/otono.partida");
+    CHECK(text::TextGame::save_path(".oculta") == ".oculta.partida");
+}
+
+TEST_CASE("guardar and cargar inside the game, through a file") {
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_texto_guardar";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    const std::string name = (dir / "prueba").string();
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream out;
+    REQUIRE(game->execute("dia 2", out));
+    std::ostringstream saved;
+    REQUIRE(game->execute("guardar " + name, saved));
+    CHECK(saved.str().find("Partida guardada en " + name + ".partida") != std::string::npos);
+    const std::uint64_t at_save = game->world().state_hash();
+    const std::int64_t day_saved = game->day();
+    REQUIRE(game->execute("semana 3", out));
+    REQUIRE(game->execute("orden marca", out));
+    CHECK(game->world().state_hash() != at_save);
+
+    std::ostringstream missing;
+    const std::uint64_t before = game->world().state_hash();
+    REQUIRE(game->execute("cargar " + (dir / "no-existe").string(), missing));
+    CHECK(missing.str().find("No puedo cargar la partida: no existe el archivo") != std::string::npos);
+    CHECK(game->world().state_hash() == before);
+    std::ostringstream spaced;
+    REQUIRE(game->execute("guardar dos palabras", spaced));
+    CHECK(spaced.str().find("sin espacios") != std::string::npos);
+
+    std::ostringstream loaded;
+    REQUIRE(game->execute("cargar " + name, loaded));
+    CHECK(loaded.str().find("Partida cargada de " + name + ".partida") != std::string::npos);
+    CHECK(game->world().state_hash() == at_save);
+    CHECK(game->day() == day_saved);
+    CHECK(game->recorded().empty());  // the order given after saving is gone with that future
+    CHECK(loaded.str().find("Hoy en Castrolandín:\n") != std::string::npos);  // full report after loading
+    std::filesystem::remove_all(dir);
 }

@@ -217,3 +217,12 @@ Salen de `pendientes.md` («Para rondas siguientes») y de las «Preguntas para 
 | P122 | 2026-12-16 | La reserva para un año malo (106 p0) es comida apartada que se come la última; cuenta en las semanas de P109, así que en un año normal no las mueve (C7 la ve plana: +0,00 semanas) | Que no cuente en las semanas | Pantalla de estación, C7 | Documentación · @Roi | P109 |
 | P123 | 2026-12-16 | Esfuerzo en la siega (104): con la siega lluviosa, la parte perdida ×0,5 si se siega todos los días, ×1,3 sin esfuerzo, y por brazos ÷ trabajo de la casa si hay hambre. Ganado agregado por especie: reposición estacionaria por partos (1 de marzo), leche de abril a agosto, sacrificio en la selección (15 de octubre) y la matanza del cerdo (20 de noviembre), con el ajuste de la 109 | Sin efecto del esfuerzo hasta las horas; ganado por cabeza (llega con la economía) | Cosecha con siega lluviosa; comida de otoño e invierno | Datos · @Antía | §3.7 («parte segada a tiempo»); `data/economia.json`, `ganado_ciclo.json` |
 | P124 | 2026-12-16 | C4 se mide con el factor de trabajo por hambre (aún no hay horas que dependan de él) | Esperar a las horas | Criterio C4 | Herramienta · @Antía | §3.7.1 |
+
+**Guardar y cargar en el prototipo en texto** (Antía, 16-12, ADR 0033; P160–P163; se ve en la demo `texto-v1.md`):
+
+| N.º | Fecha | Decisión provisional (★) | Otras opciones | Dónde se nota | Cómo se cambia | Origen |
+|---|---|---|---|---|---|---|
+| P160 | 2026-12-16 | Órdenes `guardar [nombre]` y `cargar [nombre]` y opción `--cargar`; sin nombre, `castrolandin.partida`; un nombre sin extensión lleva `.partida`; se guarda en la carpeta desde la que se juega (o en la ruta que se dé) | Ranuras numeradas; carpeta fija de partidas | Guardar y cargar | Código · @Antía | ADR 0033; el diseño no lo dice |
+| P161 | 2026-12-16 | `guardar` sobrescribe sin preguntar una partida con el mismo nombre | Preguntar antes (rompe los guiones) | Guardar | Código · @Antía | ADR 0033 |
+| P162 | 2026-12-16 | `cargar` dentro del juego cambia de partida sin preguntar (lo no guardado se pierde) y reescribe el archivo de órdenes con las de la partida cargada | Preguntar si hay cambios sin guardar | Cargar | Código · @Antía | ADR 0033 |
+| P163 | 2026-12-16 | Tras cargar, el parte sigue desde el día guardado (no repite los sucesos ya contados) con la tabla de lo que se hace hoy entera | Repetir el último parte tal cual | Cargar | Código · @Antía | ADR 0033 |
