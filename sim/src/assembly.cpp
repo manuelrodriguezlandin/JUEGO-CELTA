@@ -631,45 +631,7 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
         //   3. else the eldest member with a living partner (a married son or
         //      daughter);
         //   4. else the eldest of edad_minima_cabeza or more.
-        const PersonId house_id = house_ids[g];
-        const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
-        const auto parent_at_home = [&](const Person& q) {
-            for (const PersonId parent : {q.mother, q.father}) {
-                if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&
-                    house_of[parent - 1] == house_id) {
-                    return true;
-                }
-            }
-            return false;
-        };
-        const auto eldest = [&](auto&& accept) {
-            PersonId best = kNobody;
-            for (const PersonId id : members) {
-                const Person& q = all[id - 1];
-                if (!accept(id, q)) continue;
-                if (best == kNobody || q.birth_day < all[best - 1].birth_day ||
-                    (q.birth_day == all[best - 1].birth_day && id < best)) {
-                    best = id;
-                }
-            }
-            return best;
-        };
-        PersonId head = eldest([&](PersonId, const Person& q) {
-            return q.sex == Sex::Male && adult(q) && !parent_at_home(q);
-        });
-        if (head == kNobody) {
-            const PersonId woman = eldest([&](PersonId, const Person& q) {
-                return q.sex == Sex::Female && adult(q) && !parent_at_home(q);
-            });
-            if (woman != kNobody &&
-                agenda.capacity_for(People::age_years(all[woman - 1], day), Effort::Strength) >= p.arms_min_strength) {
-                head = woman;
-            }
-        }
-        if (head == kNobody && demography_ != nullptr) {
-            head = eldest([&](PersonId id, const Person& q) { return adult(q) && demography_->partner_of(id) != kNobody; });
-        }
-        if (head == kNobody) head = eldest([&](PersonId, const Person& q) { return adult(q); });
+        const PersonId head = head_of(world, members, day);
         if (head == kNobody) continue;  // no one old enough: the house does not vote
 
         AssemblyHouse house;
@@ -1034,6 +996,52 @@ std::uint64_t AssemblySystem::state_hash() const noexcept {
         }
     }
     return h;
+}
+
+PersonId AssemblySystem::head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const {
+    const std::span<const Person> all = world.people().all();
+    const AssemblyParams& p = data_.params;
+    if (agenda_ == nullptr) return kNobody;
+    const AgendaData& agenda = agenda_->data();
+    const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
+    const auto parent_at_home = [&](const Person& q) {
+        for (const PersonId parent : {q.mother, q.father}) {
+            if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&
+                std::find(members.begin(), members.end(), parent) != members.end()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto eldest = [&](auto&& accept) {
+        PersonId best = kNobody;
+        for (const PersonId id : members) {
+            const Person& q = all[id - 1];
+            if (!accept(id, q)) continue;
+            if (best == kNobody || q.birth_day < all[best - 1].birth_day ||
+                (q.birth_day == all[best - 1].birth_day && id < best)) {
+                best = id;
+            }
+        }
+        return best;
+    };
+    PersonId head = eldest([&](PersonId, const Person& q) {
+        return q.sex == Sex::Male && adult(q) && !parent_at_home(q);
+    });
+    if (head == kNobody) {
+        const PersonId woman = eldest([&](PersonId, const Person& q) {
+            return q.sex == Sex::Female && adult(q) && !parent_at_home(q);
+        });
+        if (woman != kNobody &&
+            agenda.capacity_for(People::age_years(all[woman - 1], day), Effort::Strength) >= p.arms_min_strength) {
+            head = woman;
+        }
+    }
+    if (head == kNobody && demography_ != nullptr) {
+        head = eldest([&](PersonId id, const Person& q) { return adult(q) && demography_->partner_of(id) != kNobody; });
+    }
+    if (head == kNobody) head = eldest([&](PersonId, const Person& q) { return adult(q); });
+    return head;
 }
 
 void AssemblySystem::save(Writer& out) const {

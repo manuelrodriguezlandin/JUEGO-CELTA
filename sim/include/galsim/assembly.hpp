@@ -306,6 +306,11 @@ public:
     // The food of the same world (ADR 0031): where it is on, poca_comida and
     // ganado come from each house's food and herd instead of the substitutes.
     void set_food(const FoodSystem* food) noexcept { food_ = food; }
+
+    // Head of a provisional household (ADR 0012 §3, P102, ADR 0030), the one
+    // rule for the assembly and the text: `members` are the living members of
+    // one house. kNobody if no one is of edad_minima_cabeza or more.
+    PersonId head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const;
     SettlementId player_settlement() const noexcept { return player_; }
 
     // Whether `day` is an assembly day of `settlement`: the first day of a

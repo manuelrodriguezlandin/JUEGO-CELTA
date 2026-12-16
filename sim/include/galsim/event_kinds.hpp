@@ -57,7 +57,7 @@ inline constexpr std::uint32_t kTrustChange = 10;
 // code (food_code::kAutumnRain...); value = agricultural year.
 inline constexpr std::uint32_t kWeather = 11;
 // kHarvest: a house harvests a crop. subject = house (its lowest member),
-// object = crop code (food_code::kEmmer...), value = kg harvested.
+// object = crop code (food_code::kSpelt...), value = kg harvested.
 inline constexpr std::uint32_t kHarvest = 12;
 // kFoodShortage: a house's food will not last until the harvest plus the
 // margin, or someone in it is hungry, in the spring gap (dilemma 1 trigger).

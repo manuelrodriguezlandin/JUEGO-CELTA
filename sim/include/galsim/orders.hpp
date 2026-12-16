@@ -64,7 +64,7 @@ inline constexpr std::uint32_t kBorrowOxen = 103;         // p0 settlement asked
 inline constexpr std::uint32_t kHarvestEffort = 104;      // p0 max hours (0 = none), p1 0 always / 1 only if rain
 inline constexpr std::uint32_t kHarvestHelp = 105;        // p0 settlement, p1 workdays offered, p2 workdays asked
 inline constexpr std::uint32_t kHarvestStore = 106;       // p0 reserve weeks, p1 % extra seed, p2 feast (0/1)
-inline constexpr std::uint32_t kWinterSowing = 107;       // p0 % of the area asked, p1 % emmer (rest barley)
+inline constexpr std::uint32_t kWinterSowing = 107;       // p0 % of the area asked, p1 % spelt (rest barley)
 inline constexpr std::uint32_t kAcornStore = 108;         // p0 weeks of food in acorns
 inline constexpr std::uint32_t kWinteringStock = 109;     // p0 change in % of the herd slaughtered (-10..10)
 inline constexpr std::uint32_t kCommonWork = 110;         // p0 work type (1-3), p1 stretches, p2 plan (0)

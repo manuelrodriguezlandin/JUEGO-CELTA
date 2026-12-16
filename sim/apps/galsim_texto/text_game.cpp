@@ -194,7 +194,7 @@ const char* weather_text(std::uint32_t code) {
 
 const char* crop_group(std::uint32_t crop) {
     switch (crop) {
-        case food_code::kEmmer:
+        case food_code::kSpelt:
         case food_code::kBarley: return "se trilla y se guarda el cereal de invierno";
         case food_code::kBean: return "se recogen las habas";
         default: return "se recogen el mijo y el panizo";
@@ -609,7 +609,12 @@ bool TextGame::applied(std::uint32_t kind) const {
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
-    // The eldest member names the house.
+    // The head names the house, with the assembly's rule (ADR 0012 §3, ADR 0030);
+    // a house with no one old enough to head it, by its eldest member.
+    if (assembly_ != nullptr) {
+        const PersonId head = assembly_->head_of(world_, house.members, world_.days_elapsed());
+        if (head != kNobody) return plain_name(head);
+    }
     PersonId eldest = kNobody;
     for (const PersonId id : house.members) {
         if (eldest == kNobody || world_.people().all()[id - 1].birth_day < world_.people().all()[eldest - 1].birth_day) {

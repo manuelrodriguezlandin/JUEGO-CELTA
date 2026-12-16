@@ -234,7 +234,7 @@
         "usda_fdc_sr_legacy"
       ],
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Grano y legumbre limpios, todos los cultivos (data/economia.json, nota de grano_consumido_persona_anio)."
+      "nota": "Grano y legumbre limpios, un solo valor para todos los cultivos (P121): de 3270 a 3780 según el cereal; 3300 es prudente. El trigo desnudo y el guisante, documentado en As Laias [CONSENSO], quedan fuera en esta etapa: su parte la llevan la escanda y el haba."
     },
     {
       "id": "fecha_partos",

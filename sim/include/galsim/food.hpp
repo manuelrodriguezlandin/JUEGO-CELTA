@@ -70,7 +70,7 @@ class DemographySystem;
 
 namespace food_code {
 // Crops of the food (fixed codes; data/clima.json has one response per crop).
-inline constexpr std::size_t kEmmer = 0;    // espelta (winter)
+inline constexpr std::size_t kSpelt = 0;    // espelta (winter)
 inline constexpr std::size_t kBarley = 1;   // cebada (winter)
 inline constexpr std::size_t kMillet = 2;   // mijo (spring)
 inline constexpr std::size_t kFoxtail = 3;  // panizo (spring)

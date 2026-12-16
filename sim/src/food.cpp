@@ -568,12 +568,12 @@ void FoodSystem::draw_year(World& world, std::int32_t year) {
     const Fixed prev = has_weather_ ? (weather_.wet ? c.p_wet_stays : c.p_normal_to_wet) : stationary;
     // Weights of the default mix (P105: the joint harvest of a year without events = 1).
     std::array<Fixed, kCrops> weight{};
-    const Fixed emmer = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
+    const Fixed spelt = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
     const Fixed millets = default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
     const Fixed beans = default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
     const FoodParams& p = data_.params;
-    weight[kEmmer] = p.winter_area_per_person * emmer;
-    weight[kBarley] = p.winter_area_per_person * (Fixed::one() - emmer);
+    weight[kSpelt] = p.winter_area_per_person * spelt;
+    weight[kBarley] = p.winter_area_per_person * (Fixed::one() - spelt);
     weight[kMillet] = p.spring_area_per_person * millets * p.millet_share;
     weight[kFoxtail] = p.spring_area_per_person * millets * (Fixed::one() - p.millet_share);
     weight[kBean] = p.spring_area_per_person * beans;
@@ -763,7 +763,7 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
         groups[at].push_back(id);
     }
     const Fixed seed_g_per_ha = data_.seed_kg_per_ha() * Fixed::from_int(1000);
-    const Fixed emmer = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
+    const Fixed spelt = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
     const Fixed millets = default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
     const Fixed beans = default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
     for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -786,8 +786,8 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
         total.acorns = need * 7 * acorn_weeks;
         const Fixed persons = Fixed::from_int(n);
         const Fixed winter_ha = persons * p.winter_area_per_person * p.initial_sown_share;
-        total.area_m2[kEmmer] = mul(kM2PerHa, winter_ha * emmer);
-        total.area_m2[kBarley] = mul(kM2PerHa, winter_ha) - total.area_m2[kEmmer];
+        total.area_m2[kSpelt] = mul(kM2PerHa, winter_ha * spelt);
+        total.area_m2[kBarley] = mul(kM2PerHa, winter_ha) - total.area_m2[kSpelt];
         const Fixed spring_ha = persons * p.spring_area_per_person;
         total.seed_g[kMillet] = mul(1, spring_ha * millets * p.millet_share * seed_g_per_ha);
         total.seed_g[kFoxtail] = mul(1, spring_ha * millets * (Fixed::one() - p.millet_share) * seed_g_per_ha);
@@ -1054,7 +1054,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     }
     const std::int64_t to_harvest = days_until(doy, p.day_harvest_winter);
     const bool shortage_window = in_window(doy, p.day_shortage_from, p.day_shortage_to);
-    const Fixed emmer_default = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
+    const Fixed spelt_default = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
     const Fixed millets_default = default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
     const Fixed beans_default = default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
 
@@ -1171,9 +1171,9 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             // The seed kept to widen the fields (proposal 106, p1) is sown on top
             // of the area of proposal 107 (P119).
             const Fixed ha = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
-            const Fixed emmer = pct(n107, 1, 60);
-            sow(kEmmer, ha * emmer);
-            sow(kBarley, ha * (Fixed::one() - emmer));
+            const Fixed spelt = pct(n107, 1, 60);
+            sow(kSpelt, ha * spelt);
+            sow(kBarley, ha * (Fixed::one() - spelt));
         }
 
         // Harvests.
@@ -1216,8 +1216,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         if (doy == p.day_harvest_winter) {
             const Fixed extra = Fixed::one() + pct(n106, 1, 0);
             const Fixed ha = persons * p.winter_area_per_person * extra;
-            harvest(kEmmer, ha * emmer_default);
-            harvest(kBarley, ha * (Fixed::one() - emmer_default));
+            harvest(kSpelt, ha * spelt_default);
+            harvest(kBarley, ha * (Fixed::one() - spelt_default));
             // A reserve for a bad year (proposal 106, p0 weeks), topped up from the food.
             const std::int64_t target = need * 7 * (n106.found ? n106.params[0] : 0);
             if (t.reserve < target) {
