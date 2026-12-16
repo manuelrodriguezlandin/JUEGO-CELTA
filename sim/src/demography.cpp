@@ -237,6 +237,15 @@ PersonId DemographySystem::partner_of(PersonId id) const noexcept {
     return tracks_[id - 1].partner;
 }
 
+std::int64_t DemographySystem::days_to_birth(PersonId id, std::int64_t today) const noexcept {
+    if (id == kNobody || id > tracks_.size()) return -1;
+    const Track& track = tracks_[id - 1];
+    if (track.next_birth_day == kNever || track.expected_father == kNobody) return -1;
+    if (track.next_birth_day >= track.sterile_day) return -1;
+    const std::int64_t due = track.next_birth_day - today;
+    return due >= 0 && due <= kPregnancyDays ? due : -1;
+}
+
 std::span<const PersonId> DemographySystem::partners_of(PersonId id) const noexcept {
     if (id == kNobody || id > partners_.size()) return {};
     return partners_[id - 1];

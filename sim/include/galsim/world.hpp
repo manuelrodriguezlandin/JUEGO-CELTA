@@ -37,6 +37,10 @@ public:
     virtual void on_day(World& world) = 0;
     // Mixes the system's state into the world hash (for determinism tests).
     virtual std::uint64_t state_hash() const noexcept { return 0; }
+    // False while the system has no state at all (e.g. a feature not switched
+    // on): its hash then stays out of the world hash, so adding such a system
+    // does not change the hashes of games that never use it (ADR 0026).
+    virtual bool has_state() const noexcept { return true; }
     // Save/load the system's full state. load() must return false on malformed
     // input; the world then restores its previous state.
     virtual void save(Writer& /*out*/) const {}
@@ -129,7 +133,9 @@ public:
     std::vector<std::byte> save() const;
 
     // Restores a save made by a world with the same systems registered in the
-    // same order. On any error returns false and leaves the world unchanged.
+    // same order; the save may lack the last ones if they have no state here
+    // (System::has_state). On any error returns false and leaves the world
+    // unchanged.
     bool load(std::span<const std::byte> data);
 
     static constexpr std::uint32_t kSaveMagic = 0x4D495347U;  // "GSIM"

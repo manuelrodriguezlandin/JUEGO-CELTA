@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 
+#include "galsim/agenda.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/world.hpp"
@@ -18,18 +19,28 @@ namespace galsim {
 struct CastroSetup {
     DemographySystem* demography = nullptr;  // Owned by the world; null on failure.
     NamingSystem* naming = nullptr;          // Owned by the world; null on failure.
+    AgendaSystem* agenda = nullptr;          // Owned by the world; null on failure.
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
 };
 
-// Adds the background demography (data_dir/demografia.json) and the naming
-// system (data_dir/nombres.json and epocas.json) to `world`, and registers a
+struct CastroOptions {
+    // Plan everyone's daily agenda from the first day (ADR 0026). Off by default
+    // so that the castro games keep their hashes; the founding turns it on.
+    bool agenda = false;
+};
+
+// Adds the background demography (data_dir/demografia.json), the naming system
+// (data_dir/nombres.json and epocas.json) and the daily agenda
+// (data_dir/actividades.json, with cultivos.json, ganado.json and
+// calendario.json; disabled unless options.agenda) to `world`, and registers a
 // settlement called `name` with `founders` people living in it, already named
-// (0 adds the systems only, e.g. before loading a save). Call it once, on a
-// freshly created world. On failure nothing is added.
+// (0 adds the systems only, e.g. before loading a save: the save says whether
+// the agenda was on). Call it once, on a freshly created world. On failure
+// nothing is added.
 CastroSetup setup_castro(World& world, std::size_t founders, const std::string& data_dir,
-                         std::string_view name = "Castro");
+                         std::string_view name = "Castro", const CastroOptions& options = {});
 
 // The starting situation of ADR 0009: a group of whole families leaves the mother
 // settlement (Alto do Castro) and founds a new one (Castrolandín) in the spring
@@ -55,6 +66,10 @@ struct FoundingOptions {
     // single adults without children must be at least min_single_age.
     std::int32_t max_head_age = 40;
     std::int32_t min_single_age = 18;
+    // Switch the daily agenda on at the departure (ADR 0026). The game wants
+    // it; batch runs for reports can leave it off (it costs ~0.3 µs per person
+    // and day and changes nothing else).
+    bool agenda = true;
     std::string mother_name = "Alto do Castro";
     std::string new_name = "Castrolandín";
 };
@@ -63,6 +78,7 @@ struct FoundingSetup {
     std::optional<World> world;             // Engaged on success.
     DemographySystem* demography = nullptr;  // Owned by the world.
     NamingSystem* naming = nullptr;          // Owned by the world.
+    AgendaSystem* agenda = nullptr;          // Owned by the world; enabled from the departure.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.
@@ -74,8 +90,11 @@ struct FoundingSetup {
 
 // Builds the world of the founding. The world's calendar starts on 1 January of
 // start_year - history_years; the departure happens on the first day of spring
-// of start_year (FoundingSetup::start_day). A save of this world loads into a
-// world made by setup_castro(world, 0, data_dir).
+// of start_year (FoundingSetup::start_day). Unless options.agenda is false, the
+// daily agenda is switched on at the departure (not during the history) and
+// today's agenda is already planned.
+// A save of this world loads into a world made by setup_castro(world, 0,
+// data_dir).
 FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const std::string& data_dir,
                               const FoundingOptions& options = {});
 

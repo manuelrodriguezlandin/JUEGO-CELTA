@@ -143,6 +143,11 @@ public:
     // Everyone this person has formed a union with, in order (the current
     // partner, if any, is the last one). Empty for unknown ids.
     std::span<const PersonId> partners_of(PersonId id) const noexcept;
+    // Days from `today` until a pregnant woman gives birth, or -1 if she is not
+    // expecting (a birth scheduled within the length of a pregnancy, with a
+    // father, that sterility will not cancel; the age limit at 50 is not checked).
+    // Read-only: for the agenda.
+    std::int64_t days_to_birth(PersonId id, std::int64_t today) const noexcept;
     const DemographyParams& params() const noexcept { return params_; }
 
     static constexpr std::int64_t kNever = INT64_MAX;

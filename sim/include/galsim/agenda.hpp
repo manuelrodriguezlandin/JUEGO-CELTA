@@ -1,0 +1,251 @@
+#pragma once
+
+// The daily agenda (design P38, docs/diseno/un-ano-en-castrolandin.md §3.5-§3.6,
+// ADR 0026): for every living person with a home, each day, an activity and a
+// place in each of the three slots of the day (morning, afternoon and the
+// evening by the hearth), plus an optional secondary activity done at the same
+// time (spinning while herding). It is what Unreal shows and what the text
+// prototype tells.
+//
+// Data: data/actividades.json ({"esquema": "agenda"}), which refers to the
+// seasonal tasks of data/calendario.json. Activity, place and slot codes are
+// fixed: they are only ever appended, never renumbered (Unreal maps each code to
+// an animation and a sound).
+//
+// How a day is planned (provisional, until houses, hours and fields exist):
+//  1. Families: a couple with their unmarried children; an unmarried person
+//     stays in the family of their mother (or father) while they live in the
+//     same settlement. Following ADR 0012 §2, a couple without children of
+//     their own here lives with his parents (or else hers), an elder without
+//     a partner lives with their eldest adult child, and someone never in a
+//     union with no parent here lives with their eldest sibling. This is the
+//     household of the agenda until the houses of ADR 0012 reach the core.
+//  2. Feast days: everyone gathers where the feast says, in every slot.
+//  3. Fixed tasks ("demanda" records, in file order): per family (grinding,
+//     water and firewood, cooking, minding small children) and per settlement
+//     (herding by turns, one person all day for every N families). Who does it
+//     is drawn among the family (or settlement) weighted by custom and capacity.
+//  4. Everyone else, in each daytime slot, picks among the seasonal activities
+//     active this month (calendar tasks) and rest, weighted by the variant's
+//     weight, the custom of their sex and age group (a tendency, never a rule:
+//     ADR 0008) and their strength or dexterity for their age.
+//  5. Evening: only activities near home (spinning, grinding, caring,
+//     gathering, resting).
+//  6. Secondary activities: a combination applies when the person's tendency
+//     times capacity in the secondary activity reaches a threshold.
+//  7. Children below the working age rest wherever their mother is.
+// Restrictions: the last stretch of a pregnancy and the days after a birth, no
+// strength tasks and only near home; with a baby under a year, only near home.
+//
+// Determinism: draws come from streams keyed by (purpose, settlement or person,
+// day); people, families and settlements are visited in id order.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/farming.hpp"
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/people.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class DemographySystem;
+
+namespace agenda_code {
+// Slots (fixed by the design: the code relies on their meaning).
+inline constexpr std::uint8_t kMorning = 0;
+inline constexpr std::uint8_t kAfternoon = 1;
+inline constexpr std::uint8_t kEvening = 2;
+inline constexpr std::size_t kSlots = 3;
+// Activity 0 is always "descansar" and place 0 always "casa".
+inline constexpr std::uint8_t kRest = 0;
+inline constexpr std::uint8_t kHome = 0;
+// No activity: dead, without a home, or no plan yet.
+inline constexpr std::uint8_t kNone = 0xFF;
+// Whether bit `slot` of a slot mask is set.
+constexpr bool has_slot(std::uint8_t mask, std::size_t slot) noexcept {
+    return slot < 8 && ((static_cast<unsigned>(mask) >> slot) & 1U) != 0;
+}
+}  // namespace agenda_code
+
+enum class Effort : std::uint8_t { None, Strength, Dexterity };
+enum class Noise : std::uint8_t { None, Soft, Loud };
+enum class DemandScope : std::uint8_t { House, Settlement };
+
+// Age groups for the custom weights.
+enum class AgeGroup : std::uint8_t { Girl = 0, Boy = 1, Woman = 2, Man = 3 };
+
+struct AgendaSlotDef {
+    std::string id;
+    std::string name;
+    std::array<std::int32_t, 12> minutes{};  // by month, 0 = January
+};
+
+struct AgendaPlace {
+    std::string id;
+    std::string name;
+    bool near_home = false;
+};
+
+struct ActivityVariant {
+    std::uint8_t place = agenda_code::kHome;
+    std::uint16_t month_mask = 0x0FFF;  // bit m = active in month m (0 = January)
+    Fixed weight;                        // free-choice weight; 0 = only as a fixed task
+    bool active_in(std::int32_t month) const noexcept {
+        return month >= 0 && month < 12 && ((static_cast<unsigned>(month_mask) >> month) & 1U) != 0;
+    }
+};
+
+struct Activity {
+    std::string id;
+    std::string name;
+    Effort effort = Effort::None;
+    std::int32_t min_age = 0;
+    std::array<Fixed, 4> tendency{};  // indexed by AgeGroup
+    std::uint8_t slot_mask = 0;       // bit s = allowed in slot s
+    Fixed evening_weight;             // weight in the evening (slot kEvening)
+    std::vector<ActivityVariant> variants;
+    Noise noise = Noise::None;
+    bool allowed_in(std::size_t slot) const noexcept { return agenda_code::has_slot(slot_mask, slot); }
+};
+
+struct ActivityCombination {
+    std::uint8_t primary = 0;
+    std::uint8_t secondary = 0;
+    std::uint8_t slot_mask = 0;
+    Fixed yield;  // share of the secondary's normal output
+};
+
+struct AgendaDemand {
+    std::uint8_t activity = 0;
+    DemandScope scope = DemandScope::House;
+    std::uint8_t slot_mask = 0;
+    bool only_with_children = false;    // house: only if it has a child under the working age
+    std::int32_t per_house = 1;         // house: people per family
+    std::int32_t houses_per_person = 1; // settlement: one person per this many families (rounded up)
+};
+
+struct CapacityBand {
+    std::int32_t from_age = 0;
+    Fixed strength;
+    Fixed dexterity;
+};
+
+struct Feast {
+    std::string id;
+    std::int32_t month = 0;  // 0 = January
+    std::int32_t day = 1;    // 1-based day of the month
+    std::uint8_t activity = 0;
+    std::uint8_t place = 0;
+};
+
+// Named parameters ("parametro" records; kParameters in agenda.cpp and its twin
+// AGENDA_PARAMETERS in tools/validar_datos.py).
+struct AgendaParams {
+    std::int32_t work_age = 6;             // years
+    std::int32_t adult_age = 16;           // years
+    std::int32_t late_pregnancy_days = 60;
+    std::int32_t postpartum_days = 40;
+    std::int32_t nursing_days = 365;
+    std::int32_t elder_with_children_age = 60;  // years
+    Fixed combine_threshold;               // 0..1
+};
+
+class AgendaData {
+public:
+    std::vector<AgendaSlotDef> slots;
+    std::vector<AgendaPlace> places;
+    std::vector<Activity> activities;
+    std::vector<ActivityCombination> combinations;
+    std::vector<AgendaDemand> demands;
+    std::vector<CapacityBand> capacity;  // ascending from age 0
+    std::vector<Feast> feasts;
+    AgendaParams params;
+
+    // Strength or dexterity for an age (1 for Effort::None).
+    Fixed capacity_for(std::int64_t age_years, Effort effort) const noexcept;
+    const Activity* find_activity(std::string_view id) const noexcept;
+    const AgendaPlace* find_place(std::string_view id) const noexcept;
+};
+
+struct AgendaLoadResult {
+    std::optional<AgendaData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/actividades.json. Mirrors the structural rules of
+// tools/validar_datos.py the core relies on: exactly the slots manana, tarde and
+// velada with codes 0-2; dense codes in file order for places and activities
+// (activity 0 "descansar", place 0 "casa"); known efforts, noises, age groups,
+// slots, places and calendar tasks (from `farming`); months 1-12; non-negative
+// weights and tendencies above zero; evening activities with a near-home
+// variant and an evening weight; combinations, demands and feasts that refer to
+// existing activities and places; a contiguous capacity curve from age 0; and
+// every named parameter.
+AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData& farming);
+
+// Reads `path` (normally data_dir + "/actividades.json").
+AgendaLoadResult load_agenda(const std::string& path, const FarmingData& farming);
+
+// What a person does in one slot of the day.
+struct SlotPlan {
+    std::uint8_t activity = agenda_code::kNone;
+    std::uint8_t place = agenda_code::kHome;
+    std::uint8_t secondary = agenda_code::kRest;  // kRest (0) = no secondary activity
+    friend bool operator==(const SlotPlan&, const SlotPlan&) = default;
+};
+
+using DayPlan = std::array<SlotPlan, agenda_code::kSlots>;
+
+class AgendaSystem final : public System {
+public:
+    // `demography` (owned by the same world, may be null) gives partners and
+    // pregnancies; without it everyone is single and nobody is pregnant.
+    AgendaSystem(AgendaData data, const DemographySystem* demography);
+
+    std::string_view name() const noexcept override { return "agenda"; }
+    void on_day(World& world) override {
+        if (enabled_) plan_today(world);
+    }
+
+    // A disabled agenda plans nothing and has no state, so it stays out of the
+    // world hash: worlds that never enable it keep their hashes (ADR 0026).
+    // Enabling it does not plan today: call plan_today() for that.
+    void set_enabled(bool enabled);
+    bool enabled() const noexcept { return enabled_; }
+    bool has_state() const noexcept override { return enabled_; }
+
+    // Plans today for every living person with a home (replaces the plan).
+    void plan_today(const World& world);
+
+    // Today's plan of a person in a slot, or nullptr (no plan: disabled, dead,
+    // without a home, unknown id or slot).
+    const SlotPlan* plan(PersonId id, std::size_t slot) const noexcept;
+    // Day the current plan was made for (-1 if none).
+    std::int64_t planned_day() const noexcept { return planned_day_; }
+    // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
+    std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
+    const AgendaData& data() const noexcept { return data_; }
+
+    std::uint64_t state_hash() const noexcept override;
+    void save(Writer& out) const override;
+    // Rejects codes outside the current data, a plan with an impossible
+    // secondary activity and malformed sizes.
+    bool load(Reader& in) override;
+
+private:
+    AgendaData data_;
+    const DemographySystem* demography_ = nullptr;
+    bool enabled_ = false;
+    std::int64_t planned_day_ = -1;
+    std::vector<DayPlan> plans_;  // index = PersonId - 1
+};
+
+}  // namespace galsim

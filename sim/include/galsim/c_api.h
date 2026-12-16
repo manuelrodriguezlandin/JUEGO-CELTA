@@ -165,6 +165,50 @@ int galsim_world_cancel_order(galsim_world* world, uint32_t id);
 uint32_t galsim_world_order_count(const galsim_world* world);
 int galsim_world_order(const galsim_world* world, uint32_t id, galsim_order_info* out);
 
+/*
+ * Daily agenda (ADR 0026, design P38): what each person does and where in
+ * each slot of today. The core advances whole days; the front end owns the
+ * clock within the day and uses `minutes` (this month's length of the slot) to
+ * know which slot it is showing: the morning from dawn, then the afternoon,
+ * then the evening by the hearth. Codes are those of data/actividades.json and
+ * are only ever appended: activity 0 is rest, place 0 is home.
+ */
+#define GALSIM_AGENDA_SLOTS 3u
+#define GALSIM_SLOT_MORNING 0u
+#define GALSIM_SLOT_AFTERNOON 1u
+#define GALSIM_SLOT_EVENING 2u
+#define GALSIM_ACTIVITY_REST 0u
+#define GALSIM_PLACE_HOME 0u
+
+typedef struct galsim_agenda_entry {
+    uint32_t person;
+    uint32_t slot;      /* GALSIM_SLOT_... */
+    uint32_t activity;  /* activity code */
+    uint32_t place;     /* place code */
+    uint32_t secondary; /* activity done at the same time (e.g. spinning while herding); 0 = none */
+    uint32_t minutes;   /* length of this slot today */
+} galsim_agenda_entry;
+
+/* Fills `out` with today's plan of a living person with a home in `slot` and
+ * returns 1; returns 0 (leaving `out` untouched) when there is none: the agenda
+ * is off, the person is dead, homeless or unknown, or a NULL argument. The
+ * agenda is on from the start in galsim_world_create_founding worlds. */
+int galsim_world_agenda(const galsim_world* world, uint32_t person, uint32_t slot, galsim_agenda_entry* out);
+
+/* Switches the agenda on (1) or off (0) in a castro or founding world; when
+ * switched on, today is planned at once. Returns 1 on success, 0 for worlds
+ * without the castro systems. Switching it on changes the state hash. */
+int galsim_world_set_agenda(galsim_world* world, int enabled);
+
+/* Identifier (UTF-8, e.g. "hilar_tejer", "pasto_monte", "velada") of an
+ * activity (what = 0), place (1) or slot (2) code, with the same contract as
+ * galsim_world_person_name; 0 for unknown codes or worlds without the agenda. */
+#define GALSIM_AGENDA_LABEL_ACTIVITY 0u
+#define GALSIM_AGENDA_LABEL_PLACE 1u
+#define GALSIM_AGENDA_LABEL_SLOT 2u
+size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint32_t code, char* out,
+                                 size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

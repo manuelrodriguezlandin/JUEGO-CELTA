@@ -28,6 +28,8 @@ _Static_assert(sizeof(galsim_order) == 48, "galsim_order layout changed");
 _Static_assert(offsetof(galsim_order, kind) == 40, "galsim_order layout changed");
 _Static_assert(sizeof(galsim_order_info) == 72, "galsim_order_info layout changed");
 _Static_assert(offsetof(galsim_order_info, id) == 56, "galsim_order_info layout changed");
+_Static_assert(sizeof(galsim_agenda_entry) == 24, "galsim_agenda_entry layout changed");
+_Static_assert(offsetof(galsim_agenda_entry, minutes) == 20, "galsim_agenda_entry layout changed");
 
 static int failures = 0;
 
@@ -58,6 +60,10 @@ int main(void) {
     galsim_order_info info;
     uint32_t marker;
     uint32_t unknown;
+    uint32_t living = 0;
+    uint32_t slot;
+    galsim_agenda_entry entry;
+    galsim_agenda_entry planned[GALSIM_AGENDA_SLOTS];
 
     EXPECT(galsim_api_version() == GALSIM_API_VERSION);
 
@@ -105,6 +111,38 @@ int main(void) {
     EXPECT(galsim_world_event(world, 0, &event) == 1);
     EXPECT(galsim_world_event(world, galsim_world_event_count(world), &event) == 0);
 
+    /* The daily agenda: off in a castro until switched on, then a plan for
+     * every slot of a living person, with labels for its codes. */
+    for (id = 1; id <= people && living == 0; ++id) {
+        if (galsim_world_person(world, id, &person) == 1 && person.death_day == INT64_MAX) living = id;
+    }
+    EXPECT(living != 0u);
+    EXPECT(galsim_world_agenda(world, living, GALSIM_SLOT_MORNING, &entry) == 0);
+    EXPECT(galsim_world_set_agenda(world, 1) == 1);
+    for (slot = 0; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+        char label[32];
+        EXPECT(galsim_world_agenda(world, living, slot, &planned[slot]) == 1);
+        EXPECT(planned[slot].person == living);
+        EXPECT(planned[slot].slot == slot);
+        EXPECT(planned[slot].minutes == (slot == GALSIM_SLOT_EVENING ? 180u : 240u)); /* 1 January */
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_ACTIVITY, planned[slot].activity, label,
+                                         sizeof label) > 0);
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_PLACE, planned[slot].place, label,
+                                         sizeof label) > 0);
+    }
+    EXPECT(galsim_world_agenda(world, living, GALSIM_AGENDA_SLOTS, &entry) == 0);
+    EXPECT(galsim_world_agenda(world, 0u, GALSIM_SLOT_MORNING, &entry) == 0);
+    {
+        char label[32];
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_ACTIVITY, GALSIM_ACTIVITY_REST, label,
+                                         sizeof label) == 9u);
+        EXPECT(strcmp(label, "descansar") == 0);
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_SLOT, GALSIM_SLOT_EVENING, label,
+                                         sizeof label) == 6u);
+        EXPECT(strcmp(label, "velada") == 0);
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_PLACE, 255u, label, sizeof label) == 0);
+    }
+
     /* Two orders still pending when the game is saved: a marker, applied on
      * its day, and a kind no system handles, rejected on its day. */
     memset(&order, 0, sizeof order);
@@ -138,6 +176,11 @@ int main(void) {
     if (resumed != NULL) {
         EXPECT(galsim_world_load(resumed, save, save_size) == 1);
         EXPECT(galsim_world_load(resumed, save, save_size / 2) == 0);
+        for (slot = 0; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+            EXPECT(galsim_world_agenda(resumed, living, slot, &entry) == 1);
+            EXPECT(entry.activity == planned[slot].activity && entry.place == planned[slot].place &&
+                   entry.secondary == planned[slot].secondary);
+        }
         galsim_world_step_days(world, 5 * DAYS_PER_YEAR);
         galsim_world_step_days(resumed, 5 * DAYS_PER_YEAR);
         EXPECT(galsim_world_state_hash(resumed) == galsim_world_state_hash(world));
@@ -160,6 +203,9 @@ int main(void) {
     EXPECT(galsim_world_person_home(NULL, 1u) == 0u);
     EXPECT(galsim_world_submit_order(NULL, &order) == 0u);
     EXPECT(galsim_world_order_count(NULL) == 0u);
+    EXPECT(galsim_world_agenda(NULL, 1u, 0u, &entry) == 0);
+    EXPECT(galsim_world_set_agenda(NULL, 1) == 0);
+    EXPECT(galsim_world_agenda_label(NULL, 0u, 0u, NULL, 0) == 0);
     galsim_world_destroy(NULL);
 
     if (failures != 0) {

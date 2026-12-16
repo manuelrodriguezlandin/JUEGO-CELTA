@@ -128,7 +128,7 @@ std::uint64_t World::state_hash() const noexcept {
     // without orders keep their hashes (and the golden tests) unchanged.
     if (!orders_.empty()) h = hash_mix(h, orders_.hash());
     for (const auto& system : systems_) {
-        h = hash_mix(h, system->state_hash());
+        if (system->has_state()) h = hash_mix(h, system->state_hash());
     }
     return h;
 }
@@ -207,14 +207,22 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     if (version >= 6 && !orders.load(in, days)) {
         return false;
     }
+    // A save may lack systems registered last that have no state here (an
+    // add-on that was off or did not exist yet, ADR 0026): they stay as they are.
     const std::uint32_t count = in.u32();
-    if (!in.ok() || count != systems_.size()) {
+    if (!in.ok() || count > systems_.size()) {
         return false;
+    }
+    for (std::size_t i = count; i < systems_.size(); ++i) {
+        if (systems_[i]->has_state()) {
+            return false;
+        }
     }
     // Validate the layout before touching any system.
     std::vector<std::span<const std::byte>> blobs;
     blobs.reserve(count);
-    for (const auto& system : systems_) {
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& system = systems_[i];
         const std::string name = in.str();
         const std::uint64_t size = in.u64();
         if (!in.ok() || name != system->name() || size > in.remaining()) {
@@ -231,7 +239,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
     settlements_ = std::move(settlements);
     people_ = std::move(people);
     orders_ = std::move(orders);
-    for (std::size_t i = 0; i < systems_.size(); ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
         Reader blob(blobs[i]);
         if (!systems_[i]->load(blob) || !blob.ok() || !blob.at_end()) {
             return false;

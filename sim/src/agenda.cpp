@@ -1,0 +1,981 @@
+#include "galsim/agenda.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
+#include <span>
+#include <utility>
+
+#include "galsim/calendar.hpp"
+#include "galsim/demography.hpp"
+
+namespace galsim {
+
+namespace {
+
+using namespace agenda_code;
+
+// ------------------------------------------------------------------ loader
+
+AgendaLoadResult fail(std::string message) {
+    AgendaLoadResult result;
+    result.error = std::move(message);
+    return result;
+}
+
+// Empty when the value is missing or not a string (avoids optional<string_view>,
+// which trips GCC -O3 -Wmaybe-uninitialized).
+std::string text_of(const json::Value* value) {
+    if (value == nullptr) return {};
+    const auto text = value->as_string();
+    return text ? std::string(*text) : std::string();
+}
+
+bool int_in(const json::Value* value, std::int64_t lo, std::int64_t hi, std::int64_t& out) {
+    if (value == nullptr) return false;
+    const std::optional<std::int64_t> parsed = value->as_int();
+    if (!parsed || *parsed < lo || *parsed > hi) return false;
+    out = *parsed;
+    return true;
+}
+
+bool fixed_in(const json::Value* value, Fixed lo, Fixed hi, Fixed& out) {
+    if (value == nullptr) return false;
+    const std::optional<Fixed> parsed = value->as_fixed();
+    if (!parsed || *parsed < lo || *parsed > hi) return false;
+    out = *parsed;
+    return true;
+}
+
+constexpr std::string_view kSlotIds[kSlots] = {"manana", "tarde", "velada"};
+constexpr std::string_view kGroupKeys[4] = {"nina", "nino", "mujer", "hombre"};
+constexpr std::int32_t kDaysInMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+constexpr std::size_t kMaxPlaces = 64;
+constexpr std::size_t kMaxActivities = 200;  // below kNone
+const Fixed kMaxWeight = Fixed::from_int(1000);
+
+struct ParameterSlot {
+    std::string_view id;
+    std::string_view unit;
+    std::int32_t AgendaParams::*int_field;
+    Fixed AgendaParams::*fixed_field;
+};
+
+constexpr ParameterSlot kParameters[] = {
+    {"edad_trabajo", "anios", &AgendaParams::work_age, nullptr},
+    {"edad_adulta", "anios", &AgendaParams::adult_age, nullptr},
+    {"dias_final_embarazo", "dias", &AgendaParams::late_pregnancy_days, nullptr},
+    {"dias_puerperio", "dias", &AgendaParams::postpartum_days, nullptr},
+    {"dias_crianza", "dias", &AgendaParams::nursing_days, nullptr},
+    {"edad_vive_con_hijos", "anios", &AgendaParams::elder_with_children_age, nullptr},
+    {"umbral_combinar", "proporcion", nullptr, &AgendaParams::combine_threshold},
+};
+
+// Slot mask from a list of slot ids (each at most once); 0 on error.
+std::uint8_t slot_mask_of(const json::Value* list) {
+    if (list == nullptr || !list->is_array() || list->size() == 0) return 0;
+    std::uint8_t mask = 0;
+    for (const json::Value& item : list->items()) {
+        const std::string id = text_of(&item);
+        std::size_t s = kSlots;
+        for (std::size_t i = 0; i < kSlots; ++i) {
+            if (kSlotIds[i] == id) s = i;
+        }
+        if (s == kSlots || has_slot(mask, s)) return 0;
+        mask = static_cast<std::uint8_t>(mask | (1U << s));
+    }
+    return mask;
+}
+
+std::optional<std::uint8_t> index_of_activity(const AgendaData& data, const json::Value* value) {
+    const std::string id = text_of(value);
+    for (std::size_t i = 0; i < data.activities.size(); ++i) {
+        if (data.activities[i].id == id) return static_cast<std::uint8_t>(i);
+    }
+    return std::nullopt;
+}
+
+std::optional<std::uint8_t> index_of_place(const AgendaData& data, const json::Value* value) {
+    const std::string id = text_of(value);
+    for (std::size_t i = 0; i < data.places.size(); ++i) {
+        if (data.places[i].id == id) return static_cast<std::uint8_t>(i);
+    }
+    return std::nullopt;
+}
+
+std::string parse_slot(const json::Value& record, const std::string& where, AgendaData& data) {
+    std::int64_t code = 0;
+    if (!int_in(record.find("codigo"), 0, 255, code) || static_cast<std::size_t>(code) != data.slots.size() ||
+        data.slots.size() >= kSlots) {
+        return where + ": slot codes must be 0, 1, 2 in file order";
+    }
+    AgendaSlotDef slot;
+    slot.id = text_of(record.find("id"));
+    slot.name = text_of(record.find("nombre"));
+    if (slot.id != kSlotIds[code]) return where + ": slot " + std::to_string(code) + " must be \"" + std::string(kSlotIds[code]) + "\"";
+    if (slot.name.empty()) return where + ": missing \"nombre\"";
+    const json::Value* minutes = record.find("minutos_mes");
+    if (minutes == nullptr || !minutes->is_array() || minutes->size() != 12) {
+        return where + ": \"minutos_mes\" must list 12 months";
+    }
+    for (std::size_t m = 0; m < 12; ++m) {
+        std::int64_t value = 0;
+        if (!int_in(&minutes->items()[m], 1, 720, value)) return where + ": minutes must be integers 1-720";
+        slot.minutes[m] = static_cast<std::int32_t>(value);
+    }
+    data.slots.push_back(std::move(slot));
+    return {};
+}
+
+std::string parse_place(const json::Value& record, const std::string& where, AgendaData& data) {
+    std::int64_t code = 0;
+    if (!int_in(record.find("codigo"), 0, 255, code) || static_cast<std::size_t>(code) != data.places.size() ||
+        data.places.size() >= kMaxPlaces) {
+        return where + ": place codes must be dense, in file order";
+    }
+    AgendaPlace place;
+    place.id = text_of(record.find("id"));
+    place.name = text_of(record.find("nombre"));
+    if (place.id.empty() || place.name.empty()) return where + ": missing \"id\" or \"nombre\"";
+    if (data.find_place(place.id) != nullptr) return where + ": repeated place";
+    const json::Value* near = record.find("cerca_de_casa");
+    const std::optional<bool> near_home = near != nullptr ? near->as_bool() : std::nullopt;
+    if (!near_home) return where + ": \"cerca_de_casa\" must be true or false";
+    place.near_home = *near_home;
+    if (code == kHome && (place.id != "casa" || !place.near_home)) return where + ": place 0 must be \"casa\", near home";
+    data.places.push_back(std::move(place));
+    return {};
+}
+
+std::string parse_activity(const json::Value& record, const std::string& where, const FarmingData& farming,
+                           AgendaData& data) {
+    std::int64_t code = 0;
+    if (!int_in(record.find("codigo"), 0, 255, code) || static_cast<std::size_t>(code) != data.activities.size() ||
+        data.activities.size() >= kMaxActivities) {
+        return where + ": activity codes must be dense, in file order";
+    }
+    Activity activity;
+    activity.id = text_of(record.find("id"));
+    activity.name = text_of(record.find("nombre"));
+    if (activity.id.empty() || activity.name.empty()) return where + ": missing \"id\" or \"nombre\"";
+    if (data.find_activity(activity.id) != nullptr) return where + ": repeated activity";
+
+    const std::string effort = text_of(record.find("esfuerzo"));
+    if (effort == "ninguno") {
+        activity.effort = Effort::None;
+    } else if (effort == "fuerza") {
+        activity.effort = Effort::Strength;
+    } else if (effort == "destreza") {
+        activity.effort = Effort::Dexterity;
+    } else {
+        return where + ": \"esfuerzo\" must be ninguno, fuerza or destreza";
+    }
+    std::int64_t min_age = 0;
+    if (!int_in(record.find("edad_min"), 0, 120, min_age)) return where + ": \"edad_min\" must be an integer 0-120";
+    activity.min_age = static_cast<std::int32_t>(min_age);
+
+    const json::Value* tendency = record.find("tendencia");
+    if (tendency == nullptr || !tendency->is_object()) return where + ": missing \"tendencia\"";
+    for (std::size_t g = 0; g < 4; ++g) {
+        Fixed value;
+        if (!fixed_in(tendency->find(kGroupKeys[g]), Fixed::zero(), kMaxWeight, value) || value == Fixed::zero()) {
+            return where + ": \"tendencia\" needs nina, nino, mujer and hombre above 0 (a custom, never a ban)";
+        }
+        activity.tendency[g] = value;
+    }
+
+    activity.slot_mask = slot_mask_of(record.find("franjas"));
+    if (activity.slot_mask == 0) return where + ": \"franjas\" must list known slots, each once";
+    const json::Value* evening = record.find("peso_velada");
+    if (activity.allowed_in(kEvening)) {
+        if (!fixed_in(evening, Fixed::zero(), kMaxWeight, activity.evening_weight) ||
+            activity.evening_weight == Fixed::zero()) {
+            return where + ": an evening activity needs \"peso_velada\" above 0";
+        }
+    } else if (evening != nullptr) {
+        return where + ": \"peso_velada\" only for evening activities";
+    }
+
+    const json::Value* variants = record.find("variantes");
+    if (variants == nullptr || !variants->is_array() || variants->size() == 0) {
+        return where + ": \"variantes\" must be a non-empty list";
+    }
+    bool near_home_variant = false;
+    for (const json::Value& item : variants->items()) {
+        ActivityVariant variant;
+        const std::optional<std::uint8_t> place = index_of_place(data, item.find("lugar"));
+        if (!place) return where + ": variant with an unknown \"lugar\"";
+        variant.place = *place;
+        if (!fixed_in(item.find("peso"), Fixed::zero(), kMaxWeight, variant.weight)) {
+            return where + ": variant \"peso\" must be a number 0-1000";
+        }
+        const json::Value* task = item.find("tarea");
+        const json::Value* months = item.find("meses");
+        if (task != nullptr && months != nullptr) return where + ": a variant has \"tarea\" or \"meses\", not both";
+        if (task != nullptr) {
+            const SeasonalTask* seasonal = farming.find_task(text_of(task));
+            if (seasonal == nullptr) return where + ": unknown calendar task " + text_of(task);
+            variant.month_mask = seasonal->month_mask;
+        } else if (months != nullptr) {
+            if (!months->is_array() || months->size() == 0) return where + ": \"meses\" must be a non-empty list";
+            std::uint16_t mask = 0;
+            for (const json::Value& m : months->items()) {
+                std::int64_t month = 0;
+                if (!int_in(&m, 1, 12, month)) return where + ": months must be 1-12";
+                const auto bit = static_cast<std::uint16_t>(1U << (month - 1));
+                if ((mask & bit) != 0) return where + ": repeated month";
+                mask = static_cast<std::uint16_t>(mask | bit);
+            }
+            variant.month_mask = mask;
+        }
+        if (data.places[variant.place].near_home) near_home_variant = true;
+        activity.variants.push_back(variant);
+    }
+    if (activity.allowed_in(kEvening) && !near_home_variant) {
+        return where + ": an evening activity needs a variant near home";
+    }
+
+    const std::string noise = text_of(record.find("ruido"));
+    if (noise == "no") {
+        activity.noise = Noise::None;
+    } else if (noise == "suave") {
+        activity.noise = Noise::Soft;
+    } else if (noise == "si") {
+        activity.noise = Noise::Loud;
+    } else {
+        return where + ": \"ruido\" must be no, suave or si";
+    }
+
+    if (code == kRest) {
+        // Rest is the fallback of every slot: always possible, for anyone, at home.
+        const bool fallback = std::any_of(activity.variants.begin(), activity.variants.end(), [](const ActivityVariant& v) {
+            return v.place == kHome && v.month_mask == 0x0FFF && v.weight > Fixed::zero();
+        });
+        if (activity.id != "descansar" || activity.effort != Effort::None || activity.min_age != 0 ||
+            activity.slot_mask != 0x7 || !fallback) {
+            return where + ": activity 0 must be \"descansar\": no effort, any age, every slot, at home all year";
+        }
+    }
+    data.activities.push_back(std::move(activity));
+    return {};
+}
+
+std::string parse_combination(const json::Value& record, const std::string& where, AgendaData& data) {
+    ActivityCombination combination;
+    const std::optional<std::uint8_t> primary = index_of_activity(data, record.find("principal"));
+    const std::optional<std::uint8_t> secondary = index_of_activity(data, record.find("secundaria"));
+    if (!primary || !secondary) return where + ": unknown \"principal\" or \"secundaria\"";
+    if (*primary == *secondary || *secondary == kRest) return where + ": the secondary must be another activity, not rest";
+    combination.primary = *primary;
+    combination.secondary = *secondary;
+    combination.slot_mask = slot_mask_of(record.find("franjas"));
+    if (combination.slot_mask == 0 || (combination.slot_mask & ~data.activities[*primary].slot_mask) != 0) {
+        return where + ": \"franjas\" must be slots of the primary activity";
+    }
+    if (!fixed_in(record.find("rendimiento"), Fixed::zero(), Fixed::one(), combination.yield) ||
+        combination.yield == Fixed::zero()) {
+        return where + ": \"rendimiento\" must be above 0 and at most 1";
+    }
+    data.combinations.push_back(combination);
+    return {};
+}
+
+std::string parse_demand(const json::Value& record, const std::string& where, AgendaData& data) {
+    AgendaDemand demand;
+    const std::optional<std::uint8_t> activity = index_of_activity(data, record.find("actividad"));
+    if (!activity || *activity == kRest) return where + ": unknown \"actividad\" (rest is not a task)";
+    demand.activity = *activity;
+    demand.slot_mask = slot_mask_of(record.find("franjas"));
+    if (demand.slot_mask == 0 || (demand.slot_mask & ~data.activities[*activity].slot_mask) != 0) {
+        return where + ": \"franjas\" must be slots of the activity";
+    }
+    const std::string scope = text_of(record.find("ambito"));
+    std::int64_t count = 0;
+    if (scope == "casa") {
+        demand.scope = DemandScope::House;
+        if (!int_in(record.find("por_casa"), 1, 10, count)) return where + ": \"por_casa\" must be 1-10";
+        demand.per_house = static_cast<std::int32_t>(count);
+        const std::string condition = text_of(record.find("condicion"));
+        if (condition == "con_ninos") {
+            demand.only_with_children = true;
+        } else if (condition != "siempre") {
+            return where + ": \"condicion\" must be siempre or con_ninos";
+        }
+    } else if (scope == "castro") {
+        demand.scope = DemandScope::Settlement;
+        if (!int_in(record.find("casas_por_persona"), 1, 1000, count)) {
+            return where + ": \"casas_por_persona\" must be 1-1000";
+        }
+        demand.houses_per_person = static_cast<std::int32_t>(count);
+    } else {
+        return where + ": \"ambito\" must be casa or castro";
+    }
+    data.demands.push_back(demand);
+    return {};
+}
+
+std::string parse_feast(const json::Value& record, const std::string& where, AgendaData& data) {
+    Feast feast;
+    feast.id = text_of(record.find("id"));
+    std::int64_t month = 0;
+    std::int64_t day = 0;
+    if (!int_in(record.find("mes"), 1, 12, month)) return where + ": \"mes\" must be 1-12";
+    if (!int_in(record.find("dia"), 1, kDaysInMonth[month - 1], day)) return where + ": \"dia\" is not a day of that month";
+    feast.month = static_cast<std::int32_t>(month - 1);
+    feast.day = static_cast<std::int32_t>(day);
+    for (const Feast& other : data.feasts) {
+        if (other.month == feast.month && other.day == feast.day) return where + ": two feasts on one day";
+    }
+    const std::optional<std::uint8_t> activity = index_of_activity(data, record.find("actividad"));
+    const std::optional<std::uint8_t> place = index_of_place(data, record.find("lugar"));
+    if (!activity || !place) return where + ": unknown \"actividad\" or \"lugar\"";
+    if (!data.places[*place].near_home || data.activities[*activity].slot_mask != 0x7 ||
+        data.activities[*activity].effort == Effort::Strength) {
+        return where + ": a feast is held near home, with an activity of every slot and no strength";
+    }
+    feast.activity = *activity;
+    feast.place = *place;
+    data.feasts.push_back(std::move(feast));
+    return {};
+}
+
+std::string parse_capacity(const json::Value& record, const std::string& where, AgendaData& data) {
+    CapacityBand band;
+    std::int64_t from = 0;
+    if (!int_in(record.find("edad_desde"), 0, 120, from)) return where + ": \"edad_desde\" must be an integer 0-120";
+    band.from_age = static_cast<std::int32_t>(from);
+    const std::int32_t expected_min = data.capacity.empty() ? 0 : data.capacity.back().from_age + 1;
+    if ((data.capacity.empty() && band.from_age != 0) || band.from_age < expected_min) {
+        return where + ": capacity bands must start at age 0 and go up";
+    }
+    if (!fixed_in(record.find("fuerza"), Fixed::zero(), Fixed::from_int(2), band.strength) ||
+        !fixed_in(record.find("destreza"), Fixed::zero(), Fixed::from_int(2), band.dexterity)) {
+        return where + ": \"fuerza\" and \"destreza\" must be numbers 0-2";
+    }
+    data.capacity.push_back(band);
+    return {};
+}
+
+std::string parse_parameter(const json::Value& record, const std::string& where, AgendaData& data,
+                            bool (&seen)[std::size(kParameters)]) {
+    const std::string id = text_of(record.find("id"));
+    std::size_t slot = std::size(kParameters);
+    for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+        if (kParameters[p].id == id) slot = p;
+    }
+    if (slot == std::size(kParameters)) return where + ": unknown parameter";
+    if (seen[slot]) return where + ": repeated parameter";
+    seen[slot] = true;
+    const ParameterSlot& p = kParameters[slot];
+    if (text_of(record.find("unidad")) != p.unit) return where + ": \"unidad\" must be " + std::string(p.unit);
+    if (p.int_field != nullptr) {
+        std::int64_t value = 0;
+        if (!int_in(record.find("valor"), 0, 36500, value)) return where + ": \"valor\" must be an integer 0-36500";
+        data.params.*(p.int_field) = static_cast<std::int32_t>(value);
+    } else {
+        Fixed value;
+        if (!fixed_in(record.find("valor"), Fixed::zero(), Fixed::one(), value)) {
+            return where + ": \"valor\" must be a share 0-1";
+        }
+        data.params.*(p.fixed_field) = value;
+    }
+    return {};
+}
+
+}  // namespace
+
+Fixed AgendaData::capacity_for(std::int64_t age_years, Effort effort) const noexcept {
+    if (effort == Effort::None) return Fixed::one();
+    const CapacityBand* band = nullptr;
+    for (const CapacityBand& b : capacity) {
+        if (age_years >= b.from_age) band = &b;
+    }
+    if (band == nullptr) return Fixed::zero();
+    return effort == Effort::Strength ? band->strength : band->dexterity;
+}
+
+const Activity* AgendaData::find_activity(std::string_view id) const noexcept {
+    for (const Activity& a : activities) {
+        if (a.id == id) return &a;
+    }
+    return nullptr;
+}
+
+const AgendaPlace* AgendaData::find_place(std::string_view id) const noexcept {
+    for (const AgendaPlace& p : places) {
+        if (p.id == id) return &p;
+    }
+    return nullptr;
+}
+
+AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData& farming) {
+    if (text_of(document.find("esquema")) != "agenda") return fail("expected \"esquema\": \"agenda\"");
+    const json::Value* records = document.find("registros");
+    if (records == nullptr || !records->is_array()) return fail("missing \"registros\" array");
+
+    // References go to slots, places and activities: read those first, then the rest.
+    constexpr std::string_view kOrder[] = {"franja", "lugar", "actividad", "combinacion",
+                                           "demanda", "fiesta", "capacidad", "parametro"};
+    for (std::size_t i = 0; i < records->size(); ++i) {
+        const std::string type = text_of(records->items()[i].find("tipo"));
+        if (std::find(std::begin(kOrder), std::end(kOrder), type) == std::end(kOrder)) {
+            return fail("registros[" + std::to_string(i) + "]: unknown \"tipo\" " + type);
+        }
+    }
+    AgendaData data;
+    bool seen[std::size(kParameters)] = {};
+    for (const std::string_view type : kOrder) {
+        for (std::size_t i = 0; i < records->size(); ++i) {
+            const json::Value& record = records->items()[i];
+            if (text_of(record.find("tipo")) != type) continue;
+            const std::string where = "registros[" + std::to_string(i) + "] (" + text_of(record.find("id")) + ")";
+            std::string error;
+            if (type == "franja") {
+                error = parse_slot(record, where, data);
+            } else if (type == "lugar") {
+                error = parse_place(record, where, data);
+            } else if (type == "actividad") {
+                error = parse_activity(record, where, farming, data);
+            } else if (type == "combinacion") {
+                error = parse_combination(record, where, data);
+            } else if (type == "demanda") {
+                error = parse_demand(record, where, data);
+            } else if (type == "fiesta") {
+                error = parse_feast(record, where, data);
+            } else if (type == "capacidad") {
+                error = parse_capacity(record, where, data);
+            } else {
+                error = parse_parameter(record, where, data, seen);
+            }
+            if (!error.empty()) return fail(error);
+        }
+        if (type == "franja" && data.slots.size() != kSlots) return fail("needs the slots manana, tarde and velada");
+        if (type == "lugar" && data.places.empty()) return fail("needs at least the place \"casa\"");
+        if (type == "actividad" && data.activities.empty()) return fail("needs at least the activity \"descansar\"");
+    }
+    if (data.capacity.empty()) return fail("needs the capacity curve");
+    for (std::size_t p = 0; p < std::size(kParameters); ++p) {
+        if (!seen[p]) return fail("missing parameter \"" + std::string(kParameters[p].id) + "\"");
+    }
+    if (data.params.work_age >= data.params.adult_age) return fail("\"edad_trabajo\" must be below \"edad_adulta\"");
+
+    AgendaLoadResult result;
+    result.data = std::move(data);
+    return result;
+}
+
+AgendaLoadResult load_agenda(const std::string& path, const FarmingData& farming) {
+    const json::ParseResult parsed = json::parse_file(path);
+    if (!parsed) {
+        return fail(path + ":" + std::to_string(parsed.error.line) + ":" + std::to_string(parsed.error.column) +
+                    ": " + parsed.error.message);
+    }
+    AgendaLoadResult result = agenda_from_json(*parsed.value, farming);
+    if (!result) result.error = path + ": " + result.error;
+    return result;
+}
+
+// ------------------------------------------------------------------ system
+
+namespace {
+
+// Stream ids: a fixed tag and a purpose, then the settlement or person and the
+// day. Never renumber: it would change every agenda of every saved world.
+constexpr std::uint64_t kAgendaStreamTag = 0x41474E44ULL << 32;  // "AGND"
+constexpr std::uint64_t kPurposeDemand = 1;                       // fixed tasks of a settlement
+constexpr std::uint64_t kPurposePerson = 2;                       // free choices of a person
+
+std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
+    return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
+}
+
+// Index of a weighted draw, or weights.size() when every weight is zero.
+std::size_t pick_weighted(const std::vector<Fixed>& weights, Rng& rng) {
+    Fixed total;
+    for (const Fixed w : weights) total += w;
+    if (total <= Fixed::zero()) return weights.size();
+    const Fixed r = rng.uniform_fixed() * total;
+    Fixed acc;
+    for (std::size_t i = 0; i < weights.size(); ++i) {
+        acc += weights[i];
+        if (weights[i] > Fixed::zero() && r < acc) return i;
+    }
+    // Rounding: the last positive weight.
+    for (std::size_t i = weights.size(); i > 0; --i) {
+        if (weights[i - 1] > Fixed::zero()) return i - 1;
+    }
+    return weights.size();
+}
+
+struct Facts {
+    std::int64_t age = 0;
+    AgeGroup group = AgeGroup::Woman;
+    bool planned = false;         // living, with a home
+    bool near_home_only = false;  // late pregnancy, postpartum or a baby under the nursing age
+    bool no_strength = false;     // late pregnancy or postpartum
+    std::size_t family = 0;       // index into the families of the day
+    Fixed strength;               // capacity for the age
+    Fixed dexterity;
+};
+
+struct Family {
+    SettlementId home = kNoSettlement;
+    std::vector<PersonId> members;  // id order
+    bool small_children = false;    // some member under the working age
+};
+
+}  // namespace
+
+AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
+    : data_(std::move(data)), demography_(demography) {}
+
+void AgendaSystem::set_enabled(bool enabled) {
+    enabled_ = enabled;
+    if (!enabled_) {
+        plans_.clear();
+        planned_day_ = -1;
+    }
+}
+
+void AgendaSystem::plan_today(const World& world) {
+    const People& people = world.people();
+    const std::span<const Person> all = people.all();
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t day_of_year = world.date().day_of_year;
+    const std::int32_t month = month_of(day_of_year);
+    const std::int32_t mday = day_of_month(day_of_year);
+    const AgendaParams& params = data_.params;
+
+    plans_.assign(all.size(), DayPlan{});
+    planned_day_ = today;
+
+    // ---- who is who today
+    std::vector<Facts> facts(all.size() + 1);
+    for (const PersonId id : people.living()) {
+        const Person& p = all[id - 1];
+        if (p.home == kNoSettlement) continue;
+        Facts& f = facts[id];
+        f.planned = true;
+        f.age = People::age_years(p, today);
+        const bool adult = f.age >= params.adult_age;
+        f.group = p.sex == Sex::Female ? (adult ? AgeGroup::Woman : AgeGroup::Girl)
+                                       : (adult ? AgeGroup::Man : AgeGroup::Boy);
+        f.strength = data_.capacity_for(f.age, Effort::Strength);
+        f.dexterity = data_.capacity_for(f.age, Effort::Dexterity);
+        if (demography_ != nullptr && p.sex == Sex::Female) {
+            const std::int64_t due = demography_->days_to_birth(id, today);
+            if (due >= 0 && due <= params.late_pregnancy_days) {
+                f.near_home_only = true;
+                f.no_strength = true;
+            }
+        }
+    }
+    for (const PersonId id : people.living()) {
+        const Person& child = all[id - 1];
+        const std::int64_t days_old = today - child.birth_day;
+        if (child.mother == kNobody || days_old >= params.nursing_days) continue;
+        Facts& mother = facts[child.mother];
+        if (!mother.planned || all[child.mother - 1].home != child.home) continue;
+        mother.near_home_only = true;
+        if (days_old < params.postpartum_days) mother.no_strength = true;
+    }
+
+    // ---- families (provisional households; see agenda.hpp)
+    const auto same_home_alive = [&](PersonId other, SettlementId home) {
+        return other != kNobody && facts[other].planned && all[other - 1].home == home;
+    };
+    // Living children of each person, in id order (compressed rows: one pass,
+    // instead of People::children_of, which scans everyone who ever lived).
+    std::vector<std::uint32_t> child_begin(all.size() + 2, 0);
+    for (const PersonId id : people.living()) {
+        const Person& c = all[id - 1];
+        if (c.mother != kNobody) ++child_begin[c.mother + 1];
+        if (c.father != kNobody) ++child_begin[c.father + 1];
+    }
+    for (std::size_t i = 1; i < child_begin.size(); ++i) child_begin[i] += child_begin[i - 1];
+    std::vector<PersonId> child_list(child_begin.back());
+    {
+        std::vector<std::uint32_t> fill(child_begin.begin(), child_begin.end() - 1);
+        for (const PersonId id : people.living()) {
+            const Person& c = all[id - 1];
+            if (c.mother != kNobody) child_list[fill[c.mother]++] = id;
+            if (c.father != kNobody) child_list[fill[c.father]++] = id;
+        }
+    }
+    const auto living_children = [&](PersonId id) {
+        return std::span<const PersonId>(child_list.data() + child_begin[id], child_begin[id + 1] - child_begin[id]);
+    };
+    // Base family of each person: the couple (keyed by the woman), or, never in
+    // a union, the family of a parent living here (parents have lower ids).
+    std::vector<PersonId> key_of(all.size() + 1, kNobody);
+    for (const PersonId id : people.living()) {
+        if (!facts[id].planned) continue;
+        const Person& p = all[id - 1];
+        PersonId key = id;
+        const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+        if (same_home_alive(partner, p.home)) {
+            key = p.sex == Sex::Female ? id : partner;
+        } else if (demography_ == nullptr || demography_->partners_of(id).empty()) {
+            if (same_home_alive(p.mother, p.home)) {
+                key = key_of[p.mother];
+            } else if (same_home_alive(p.father, p.home)) {
+                key = key_of[p.father];
+            }
+        }
+        key_of[id] = key;
+    }
+    // Families that share a house (ADR 0012 §2): merged with a union-find over
+    // the keys, always joining two different roots, so no cycles.
+    std::vector<PersonId> root(all.size() + 1, kNobody);
+    for (PersonId id = 1; id < root.size(); ++id) root[id] = id;
+    const auto find = [&](PersonId id) {
+        while (root[id] != id) {
+            root[id] = root[root[id]];
+            id = root[id];
+        }
+        return id;
+    };
+    const auto join = [&](PersonId from, PersonId into) {
+        const PersonId a = find(from);
+        const PersonId b = find(into);
+        if (a != b) root[a] = b;
+    };
+    // A couple without children of their own here starts in the house of his
+    // parents, or else of hers.
+    for (const PersonId id : people.living()) {
+        const Person& woman = all[id - 1];
+        if (!facts[id].planned || woman.sex != Sex::Female || key_of[id] != id || demography_ == nullptr) continue;
+        const PersonId man = demography_->partner_of(id);
+        if (!same_home_alive(man, woman.home)) continue;
+        bool children = false;
+        for (const PersonId child : living_children(id)) children = children || same_home_alive(child, woman.home);
+        if (children) continue;
+        const Person& him = all[man - 1];
+        for (const PersonId parent : {him.mother, him.father, woman.mother, woman.father}) {
+            if (same_home_alive(parent, woman.home)) {
+                join(id, key_of[parent]);
+                break;
+            }
+        }
+    }
+    // An elder without a partner lives with their eldest adult child here.
+    for (const PersonId id : people.living()) {
+        const Person& elder = all[id - 1];
+        if (!facts[id].planned || facts[id].age < params.elder_with_children_age || key_of[id] != id) continue;
+        for (const PersonId child : living_children(id)) {
+            if (same_home_alive(child, elder.home) && facts[child].age >= params.adult_age) {
+                join(id, key_of[child]);
+                break;
+            }
+        }
+    }
+    // Someone never in a union, with no parent here, lives with their eldest
+    // brother or sister of this settlement.
+    for (const PersonId id : people.living()) {
+        const Person& p = all[id - 1];
+        if (!facts[id].planned || key_of[id] != id || (p.mother == kNobody && p.father == kNobody)) continue;
+        if (demography_ != nullptr && !demography_->partners_of(id).empty()) continue;
+        // Eldest first: the lowest id among the children of either parent.
+        PersonId eldest = kNobody;
+        for (const PersonId parent : {p.mother, p.father}) {
+            if (parent == kNobody) continue;
+            for (const PersonId other : living_children(parent)) {
+                if (other != id && same_home_alive(other, p.home) && find(key_of[other]) != find(id) &&
+                    (eldest == kNobody || other < eldest)) {
+                    eldest = other;
+                }
+            }
+        }
+        if (eldest != kNobody) join(id, key_of[eldest]);
+    }
+    std::vector<Family> families;
+    std::vector<std::size_t> family_of_root(all.size() + 1, SIZE_MAX);
+    for (const PersonId id : people.living()) {
+        if (!facts[id].planned) continue;
+        const PersonId r = find(key_of[id]);
+        if (family_of_root[r] == SIZE_MAX) {
+            family_of_root[r] = families.size();
+            families.push_back(Family{all[id - 1].home, {}, false});
+        }
+        Family& family = families[family_of_root[r]];
+        family.members.push_back(id);
+        if (facts[id].age < params.work_age) family.small_children = true;
+        facts[id].family = family_of_root[r];
+    }
+
+    // ---- helpers
+    const auto workable = [&](PersonId id, const Activity& activity, const ActivityVariant& variant) {
+        const Facts& f = facts[id];
+        if (!f.planned || f.age < params.work_age || f.age < activity.min_age) return false;
+        if (f.no_strength && activity.effort == Effort::Strength) return false;
+        if (f.near_home_only && !data_.places[variant.place].near_home) return false;
+        return variant.active_in(month);
+    };
+    const auto score = [&](PersonId id, const Activity& activity) {
+        const Facts& f = facts[id];
+        const Fixed tendency = activity.tendency[static_cast<std::size_t>(f.group)];
+        switch (activity.effort) {
+            case Effort::Strength: return tendency * f.strength;
+            case Effort::Dexterity: return tendency * f.dexterity;
+            case Effort::None: break;
+        }
+        return tendency;
+    };
+    // Scratch buffers reused by every draw of the day (no allocation per draw).
+    std::vector<const ActivityVariant*> variant_options;
+    std::vector<Fixed> variant_weights;
+    std::vector<PersonId> candidates;
+    std::vector<Fixed> candidate_weights;
+    std::vector<std::pair<std::uint8_t, std::uint8_t>> choices;  // activity, place (free choices)
+    // A workable variant of `activity` for `id` (weighted by the variant weight,
+    // or uniform when every workable variant has weight 0), or nullptr.
+    // In the evening only variants near home count.
+    const auto pick_variant = [&](PersonId id, const Activity& activity, bool evening,
+                                  Rng& rng) -> const ActivityVariant* {
+        std::vector<const ActivityVariant*>& options = variant_options;
+        std::vector<Fixed>& weights = variant_weights;
+        options.clear();
+        weights.clear();
+        bool any_weight = false;
+        for (const ActivityVariant& v : activity.variants) {
+            if (!workable(id, activity, v) || (evening && !data_.places[v.place].near_home)) continue;
+            options.push_back(&v);
+            weights.push_back(v.weight);
+            any_weight = any_weight || v.weight > Fixed::zero();
+        }
+        if (options.empty()) return nullptr;
+        if (!any_weight) std::fill(weights.begin(), weights.end(), Fixed::one());
+        if (options.size() == 1) return options.front();
+        const std::size_t i = pick_weighted(weights, rng);
+        return i < options.size() ? options[i] : nullptr;
+    };
+    const auto assign = [&](PersonId id, std::uint8_t slot_mask, std::uint8_t activity, std::uint8_t place) {
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            if (!has_slot(slot_mask, s)) continue;
+            SlotPlan& slot = plans_[id - 1][s];
+            slot.activity = activity;
+            slot.place = place;
+        }
+    };
+    const auto free_in = [&](PersonId id, std::uint8_t slot_mask) {
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            if (has_slot(slot_mask, s) && plans_[id - 1][s].activity != kNone) return false;
+        }
+        return true;
+    };
+    // Assigns a fixed task to `count` people drawn one after another among
+    // `pool` (whoever is drawn leaves the pool).
+    const auto fill_demand = [&](const AgendaDemand& demand, const std::vector<PersonId>& pool, std::int64_t count,
+                                 Rng& rng) {
+        const Activity& activity = data_.activities[demand.activity];
+        const bool evening = has_slot(demand.slot_mask, kEvening);
+        std::vector<Fixed>& weights = candidate_weights;
+        candidates.clear();
+        weights.clear();
+        for (const PersonId id : pool) {
+            if (!free_in(id, demand.slot_mask)) continue;
+            const bool any = std::any_of(activity.variants.begin(), activity.variants.end(), [&](const ActivityVariant& v) {
+                return workable(id, activity, v) && (!evening || data_.places[v.place].near_home);
+            });
+            if (!any) continue;
+            candidates.push_back(id);
+            weights.push_back(score(id, activity));
+        }
+        for (std::int64_t k = 0; k < count; ++k) {
+            const std::size_t i = pick_weighted(weights, rng);
+            if (i >= candidates.size()) return;
+            const ActivityVariant* variant = pick_variant(candidates[i], activity, evening, rng);
+            if (variant == nullptr) return;
+            assign(candidates[i], demand.slot_mask, demand.activity, variant->place);
+            weights[i] = Fixed::zero();
+        }
+    };
+
+    const Feast* feast = nullptr;
+    for (const Feast& f : data_.feasts) {
+        if (f.month == month && f.day == mday) feast = &f;
+    }
+
+    // ---- settlements, in id order
+    for (const Settlement& settlement : world.settlements().all()) {
+        std::vector<PersonId> residents;
+        std::vector<std::size_t> local_families;
+        for (const PersonId id : people.living()) {
+            if (facts[id].planned && all[id - 1].home == settlement.id && facts[id].age >= params.work_age) {
+                residents.push_back(id);
+            }
+        }
+        for (std::size_t i = 0; i < families.size(); ++i) {
+            if (families[i].home == settlement.id) local_families.push_back(i);
+        }
+        if (residents.empty()) continue;
+
+        if (feast != nullptr) {
+            for (const PersonId id : residents) assign(id, 0x7, feast->activity, feast->place);
+            continue;
+        }
+        Rng rng = world.stream(stream_key(kPurposeDemand, settlement.id, static_cast<std::uint64_t>(today)));
+        for (const AgendaDemand& demand : data_.demands) {
+            const Activity& activity = data_.activities[demand.activity];
+            const bool in_season = std::any_of(activity.variants.begin(), activity.variants.end(),
+                                               [&](const ActivityVariant& v) { return v.active_in(month); });
+            if (!in_season) continue;
+            if (demand.scope == DemandScope::Settlement) {
+                const auto houses = static_cast<std::int64_t>(local_families.size());
+                fill_demand(demand, residents, (houses + demand.houses_per_person - 1) / demand.houses_per_person, rng);
+            } else {
+                for (const std::size_t f : local_families) {
+                    if (demand.only_with_children && !families[f].small_children) continue;
+                    fill_demand(demand, families[f].members, demand.per_house, rng);
+                }
+            }
+        }
+    }
+
+    // ---- free choices and the evening, person by person
+    for (const PersonId id : people.living()) {
+        const Facts& f = facts[id];
+        if (!f.planned || f.age < params.work_age) continue;
+        Rng rng = world.stream(stream_key(kPurposePerson, id, static_cast<std::uint64_t>(today)));
+        std::vector<Fixed>& weights = candidate_weights;
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            SlotPlan& slot = plans_[id - 1][s];
+            if (slot.activity != kNone) continue;
+            weights.clear();
+            choices.clear();
+            for (std::size_t a = 0; a < data_.activities.size(); ++a) {
+                const Activity& activity = data_.activities[a];
+                if (!activity.allowed_in(s)) continue;
+                const Fixed person_score = score(id, activity);
+                if (person_score <= Fixed::zero()) continue;
+                if (s == kEvening) {
+                    // The evening is by the hearth: the first workable variant near home.
+                    for (const ActivityVariant& v : activity.variants) {
+                        if (!data_.places[v.place].near_home) continue;
+                        if (a != kRest && !workable(id, activity, v)) continue;
+                        if (a == kRest && !v.active_in(month)) continue;
+                        choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
+                        weights.push_back(activity.evening_weight * person_score);
+                        break;
+                    }
+                    continue;
+                }
+                for (const ActivityVariant& v : activity.variants) {
+                    if (v.weight <= Fixed::zero()) continue;
+                    if (a != kRest && !workable(id, activity, v)) continue;
+                    if (a == kRest && !v.active_in(month)) continue;
+                    choices.emplace_back(static_cast<std::uint8_t>(a), v.place);
+                    weights.push_back(v.weight * person_score);
+                }
+            }
+            const std::size_t i = pick_weighted(weights, rng);
+            if (i < choices.size()) {
+                slot.activity = choices[i].first;
+                slot.place = choices[i].second;
+            } else {
+                slot.activity = kRest;
+                slot.place = kHome;
+            }
+        }
+        // Secondary activities done at the same time.
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            SlotPlan& slot = plans_[id - 1][s];
+            for (const ActivityCombination& c : data_.combinations) {
+                if (c.primary != slot.activity || !has_slot(c.slot_mask, s)) continue;
+                const Activity& secondary = data_.activities[c.secondary];
+                if (f.age < secondary.min_age || (f.no_strength && secondary.effort == Effort::Strength)) continue;
+                if (score(id, secondary) < params.combine_threshold) continue;
+                slot.secondary = c.secondary;
+                break;
+            }
+        }
+    }
+
+    // ---- small children rest where their mother is, if she is near home
+    for (const PersonId id : people.living()) {
+        const Facts& f = facts[id];
+        if (!f.planned || f.age >= params.work_age) continue;
+        const Person& p = all[id - 1];
+        const bool with_mother = same_home_alive(p.mother, p.home);
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            SlotPlan& slot = plans_[id - 1][s];
+            slot.activity = kRest;
+            slot.place = kHome;
+            if (!with_mother) continue;
+            const SlotPlan& hers = plans_[p.mother - 1][s];
+            if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+        }
+    }
+}
+
+const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
+    if (id == kNobody || id > plans_.size() || slot >= kSlots) return nullptr;
+    const SlotPlan& entry = plans_[id - 1][slot];
+    return entry.activity == kNone ? nullptr : &entry;
+}
+
+std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {
+    if (slot >= data_.slots.size() || month < 0 || month >= 12) return 0;
+    return data_.slots[slot].minutes[static_cast<std::size_t>(month)];
+}
+
+std::uint64_t AgendaSystem::state_hash() const noexcept {
+    std::uint64_t h = hash_mix(kHashSeed, enabled_ ? 1U : 0U);
+    h = hash_mix(h, static_cast<std::uint64_t>(planned_day_));
+    h = hash_mix(h, plans_.size());
+    for (const DayPlan& day : plans_) {
+        std::uint64_t packed = 0;
+        for (const SlotPlan& slot : day) {
+            packed = (packed << 24) | (std::uint64_t{slot.activity} << 16) | (std::uint64_t{slot.place} << 8) |
+                     slot.secondary;
+        }
+        h = hash_mix(h, packed);
+    }
+    return h;
+}
+
+void AgendaSystem::save(Writer& out) const {
+    out.boolean(enabled_);
+    out.i64(planned_day_);
+    out.u32(static_cast<std::uint32_t>(plans_.size()));
+    for (const DayPlan& day : plans_) {
+        for (const SlotPlan& slot : day) {
+            out.u8(slot.activity);
+            out.u8(slot.place);
+            out.u8(slot.secondary);
+        }
+    }
+}
+
+bool AgendaSystem::load(Reader& in) {
+    const std::uint8_t enabled = in.u8();
+    const std::int64_t day = in.i64();
+    const std::uint32_t count = in.u32();
+    constexpr std::size_t kBytesPerPlan = kSlots * 3;
+    if (!in.ok() || enabled > 1 || day < -1 || count > in.remaining() / kBytesPerPlan) return false;
+    if (enabled == 0 && (count != 0 || day != -1)) return false;
+    std::vector<DayPlan> plans(count);
+    for (DayPlan& plan : plans) {
+        for (SlotPlan& slot : plan) {
+            slot.activity = in.u8();
+            slot.place = in.u8();
+            slot.secondary = in.u8();
+            if (slot.activity == kNone) {
+                if (slot.place != kHome || slot.secondary != kRest) return false;
+                continue;
+            }
+            if (slot.activity >= data_.activities.size() || slot.place >= data_.places.size()) return false;
+            if (slot.secondary != kRest &&
+                (slot.secondary >= data_.activities.size() || slot.secondary == slot.activity)) {
+                return false;
+            }
+        }
+    }
+    if (!in.ok()) return false;
+    enabled_ = enabled == 1;
+    planned_day_ = day;
+    plans_ = std::move(plans);
+    return true;
+}
+
+}  // namespace galsim

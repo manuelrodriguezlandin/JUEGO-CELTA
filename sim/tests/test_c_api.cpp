@@ -179,6 +179,9 @@ TEST_CASE("C API founds a castro with the background demography") {
         galsim_person person{};
         REQUIRE(galsim_world_person(founding, id, &person) == 1);
         if (person.death_day == INT64_MAX && galsim_world_person_home(founding, id) == 2) ++in_landin;
+        // The agenda is on from the departure: every living person has today's plan.
+        galsim_agenda_entry entry{};
+        CHECK(galsim_world_agenda(founding, id, GALSIM_SLOT_EVENING, &entry) == (person.death_day == INT64_MAX ? 1 : 0));
     }
     CHECK(in_landin >= 26);
     CHECK(in_landin <= 30);

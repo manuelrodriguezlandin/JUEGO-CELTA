@@ -4,6 +4,7 @@
 //   galsim --seed 42 --start-bce 300 --years 100 --castro 150 --exportar sim.json
 //   galsim --seed 42 --start-bce 300 --years 50 --alto 70 --grupo 28 --exportar sim.json
 //   galsim --seed 42 --start-bce 300 --years 1 --alto 70 --grupo 28 --ordenes ordenes.json
+//   galsim --seed 42 --start-bce 300 --days 120 --alto 70 --grupo 28 --agenda
 //
 // Output is in Spanish because it is read by the creative director. The JSON
 // export feeds the readable reports (tools/informe_simulacion.py).
@@ -19,6 +20,7 @@
 #include <string>
 #include <string_view>
 
+#include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/naming.hpp"
@@ -44,6 +46,8 @@ void print_usage() {
         "  --datos DIR      carpeta de datos (por defecto, data/ del repositorio)\n"
         "  --exportar RUTA  guarda personas y sucesos en JSON para los informes\n"
         "  --ordenes RUTA   órdenes del jugador (JSON; \"dia\" 1 = el día siguiente al inicio)\n"
+        "  --agenda         activa la agenda diaria desde el inicio y muestra la del último día\n"
+        "                   (qué hace y dónde cada persona en la mañana, la tarde y la velada)\n"
         "  --help           muestra esta ayuda");
 }
 
@@ -123,6 +127,43 @@ bool export_json(const std::string& path, const galsim::World& world, const gals
     return static_cast<bool>(out.flush());
 }
 
+// Today's agenda of every living person, settlement by settlement.
+void print_agenda(const galsim::World& world, const galsim::AgendaSystem& agenda, const galsim::NamingSystem* naming) {
+    const galsim::AgendaData& data = agenda.data();
+    const std::int32_t month = galsim::month_of(world.date().day_of_year);
+    std::printf("\nAgenda del %s", galsim::format_date_es(world.date()).c_str());
+    for (std::size_t s = 0; s < galsim::agenda_code::kSlots; ++s) {
+        std::printf("%s %s %d h%s", s == 0 ? " (" : ",", data.slots[s].name.c_str(), agenda.slot_minutes(s, month) / 60,
+                    agenda.slot_minutes(s, month) % 60 != 0 ? " y media" : "");
+    }
+    std::printf("):\n");
+    const auto cell = [&](const galsim::SlotPlan& plan) {
+        std::string text = data.activities[plan.activity].name + " (" + data.places[plan.place].name + ")";
+        if (plan.secondary != galsim::agenda_code::kRest) text += " + " + data.activities[plan.secondary].name;
+        return text;
+    };
+    for (const galsim::Settlement& settlement : world.settlements().all()) {
+        bool header = false;
+        for (const galsim::PersonId id : world.people().living()) {
+            const galsim::Person& p = world.people().all()[id - 1];
+            if (p.home != settlement.id || agenda.plan(id, 0) == nullptr) continue;
+            if (!header) {
+                std::printf("\n  %s\n", settlement.name.c_str());
+                header = true;
+            }
+            const galsim::PersonalName* name = naming != nullptr ? naming->name_of(id) : nullptr;
+            const std::string who = (name != nullptr ? name->name : "#" + std::to_string(id)) + ", " +
+                                    (p.sex == galsim::Sex::Female ? "mujer" : "hombre") + " de " +
+                                    std::to_string(galsim::People::age_years(p, world.days_elapsed()));
+            std::printf("    %-26s", who.c_str());
+            for (std::size_t s = 0; s < galsim::agenda_code::kSlots; ++s) {
+                std::printf("%s%s", s == 0 ? "" : " | ", cell(*agenda.plan(id, s)).c_str());
+            }
+            std::printf("\n");
+        }
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -134,6 +175,7 @@ int main(int argc, char** argv) {
     std::string data_dir = GALSIM_DATA_DIR;
     std::string export_path;
     std::string orders_path;
+    bool show_agenda = false;
 
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -142,6 +184,10 @@ int main(int argc, char** argv) {
         if (std::strcmp(arg, "--help") == 0) {
             print_usage();
             return 0;
+        }
+        if (std::strcmp(arg, "--agenda") == 0) {
+            show_agenda = true;
+            continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {
             data_dir = argv[++i];
@@ -196,9 +242,11 @@ int main(int argc, char** argv) {
     std::optional<galsim::World> holder;
     galsim::DemographySystem* demography = nullptr;
     galsim::NamingSystem* naming = nullptr;
+    galsim::AgendaSystem* agenda = nullptr;
     std::int64_t start_day = 0;
     std::string founding_text;
     if (founding) {
+        founding_options.agenda = show_agenda;  // batch runs for reports go faster without it
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
@@ -207,6 +255,7 @@ int main(int argc, char** argv) {
         holder.emplace(std::move(*setup.world));
         demography = setup.demography;
         naming = setup.naming;
+        agenda = setup.agenda;
         start_day = setup.start_day;
         auto living_in = [&](galsim::SettlementId home) {
             std::size_t n = 0;
@@ -222,13 +271,17 @@ int main(int argc, char** argv) {
     } else {
         holder.emplace(config);
         if (castro > 0) {
-            const galsim::CastroSetup setup = galsim::setup_castro(*holder, static_cast<std::size_t>(castro), data_dir);
+            galsim::CastroOptions castro_options;
+            castro_options.agenda = show_agenda;
+            const galsim::CastroSetup setup =
+                galsim::setup_castro(*holder, static_cast<std::size_t>(castro), data_dir, "Castro", castro_options);
             if (!setup) {
                 std::fprintf(stderr, "No se pueden leer los datos del castro: %s\n", setup.error.c_str());
                 return 1;
             }
             demography = setup.demography;
             naming = setup.naming;
+            agenda = setup.agenda;
         }
     }
     galsim::World& world = *holder;
@@ -273,6 +326,13 @@ int main(int argc, char** argv) {
         for (const galsim::Order& order : world.orders().all()) ++by_status[static_cast<std::size_t>(order.status)];
         std::printf("Órdenes:        %zu (aplicadas %zu, rechazadas %zu, anuladas %zu, pendientes %zu)\n",
                     world.orders().size(), by_status[1], by_status[2], by_status[3], by_status[0]);
+    }
+    if (show_agenda) {
+        if (agenda == nullptr || !agenda->enabled()) {
+            std::fprintf(stderr, "--agenda necesita --castro o la partida de la fundación\n");
+            return 2;
+        }
+        print_agenda(world, *agenda, naming);
     }
     if (!export_path.empty()) {
         if (!export_json(export_path, world, demography, naming, start_day)) {

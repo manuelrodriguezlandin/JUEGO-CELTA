@@ -6,6 +6,7 @@
 #include <span>
 #include <string>
 
+#include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -15,6 +16,7 @@ struct galsim_world {
     galsim::World world;
     galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
     galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
+    galsim::AgendaSystem* agenda = nullptr;          // Owned by `world`; null without the agenda.
 };
 
 static_assert(GALSIM_ORDER_PARAMS == galsim::kOrderParams);
@@ -23,6 +25,11 @@ static_assert(GALSIM_ORDER_PENDING == static_cast<unsigned>(galsim::OrderStatus:
 static_assert(GALSIM_ORDER_APPLIED == static_cast<unsigned>(galsim::OrderStatus::kApplied));
 static_assert(GALSIM_ORDER_REJECTED == static_cast<unsigned>(galsim::OrderStatus::kRejected));
 static_assert(GALSIM_ORDER_CANCELLED == static_cast<unsigned>(galsim::OrderStatus::kCancelled));
+static_assert(GALSIM_AGENDA_SLOTS == galsim::agenda_code::kSlots);
+static_assert(GALSIM_SLOT_MORNING == galsim::agenda_code::kMorning &&
+              GALSIM_SLOT_AFTERNOON == galsim::agenda_code::kAfternoon &&
+              GALSIM_SLOT_EVENING == galsim::agenda_code::kEvening);
+static_assert(GALSIM_ACTIVITY_REST == galsim::agenda_code::kRest && GALSIM_PLACE_HOME == galsim::agenda_code::kHome);
 static_assert(galsim::event_kind::kOrderApplied == 6 && galsim::event_kind::kOrderRejected == 7 &&
               galsim::event_kind::kOrderCancelled == 8);
 
@@ -160,6 +167,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
     }
     world->demography = setup.demography;
     world->naming = setup.naming;
+    world->agenda = setup.agenda;
     write_error(error, error_capacity, "");
     return world;
 }
@@ -179,7 +187,8 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
         write_error(error, error_capacity, setup.error);
         return nullptr;
     }
-    galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming};
+    galsim_world* world =
+        new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming, setup.agenda};
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
@@ -261,6 +270,53 @@ int galsim_world_order(const galsim_world* world, uint32_t id, galsim_order_info
     info.reason = order->reason;
     *out = info;
     return 1;
+}
+
+int galsim_world_agenda(const galsim_world* world, uint32_t person, uint32_t slot, galsim_agenda_entry* out) {
+    if (world == nullptr || out == nullptr || world->agenda == nullptr) {
+        return 0;
+    }
+    const galsim::SlotPlan* plan = world->agenda->plan(person, slot);
+    if (plan == nullptr) {
+        return 0;
+    }
+    galsim_agenda_entry entry{};
+    entry.person = person;
+    entry.slot = slot;
+    entry.activity = plan->activity;
+    entry.place = plan->place;
+    entry.secondary = plan->secondary;
+    entry.minutes = static_cast<uint32_t>(
+        world->agenda->slot_minutes(slot, galsim::month_of(world->world.date().day_of_year)));
+    *out = entry;
+    return 1;
+}
+
+int galsim_world_set_agenda(galsim_world* world, int enabled) {
+    if (world == nullptr || world->agenda == nullptr) {
+        return 0;
+    }
+    world->agenda->set_enabled(enabled != 0);
+    if (enabled != 0) world->agenda->plan_today(world->world);
+    return 1;
+}
+
+size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint32_t code, char* out,
+                                 size_t capacity) {
+    if (world == nullptr || world->agenda == nullptr) {
+        return 0;
+    }
+    const galsim::AgendaData& data = world->agenda->data();
+    if (what == GALSIM_AGENDA_LABEL_ACTIVITY && code < data.activities.size()) {
+        return copy_text(data.activities[code].id, out, capacity);
+    }
+    if (what == GALSIM_AGENDA_LABEL_PLACE && code < data.places.size()) {
+        return copy_text(data.places[code].id, out, capacity);
+    }
+    if (what == GALSIM_AGENDA_LABEL_SLOT && code < data.slots.size()) {
+        return copy_text(data.slots[code].id, out, capacity);
+    }
+    return 0;
 }
 
 }  // extern "C"

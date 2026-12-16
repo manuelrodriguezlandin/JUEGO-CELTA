@@ -18,6 +18,7 @@ struct CastroData {
     std::optional<DemographyParams> demography;
     std::optional<NameTable> names;
     std::optional<EpochTable> epochs;
+    std::optional<AgendaData> agenda;
     std::string error;
 };
 
@@ -38,7 +39,18 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = epochs.error;
         return data;
     }
+    FarmingLoadResult farming = load_farming(data_dir);
+    if (!farming) {
+        data.error = farming.error;
+        return data;
+    }
+    AgendaLoadResult agenda = load_agenda(data_dir + "/actividades.json", *farming.data);
+    if (!agenda) {
+        data.error = agenda.error;
+        return data;
+    }
     data.demography = std::move(demography.params);
+    data.agenda = std::move(agenda.data);
     data.names = std::move(names.table);
     data.epochs = std::move(epochs.table);
     return data;
@@ -52,6 +64,8 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.demography =
         static_cast<DemographySystem*>(world.add_system(std::make_unique<DemographySystem>(*data.demography)));
     setup.naming = static_cast<NamingSystem*>(world.add_system(std::make_unique<NamingSystem>(*data.names, *data.epochs)));
+    setup.agenda =
+        static_cast<AgendaSystem*>(world.add_system(std::make_unique<AgendaSystem>(*data.agenda, setup.demography)));
     return setup;
 }
 
@@ -152,7 +166,7 @@ std::size_t living_in(const World& world, SettlementId home) {
 }  // namespace
 
 CastroSetup setup_castro(World& world, std::size_t founders, const std::string& data_dir,
-                         std::string_view name) {
+                         std::string_view name, const CastroOptions& options) {
     CastroSetup setup;
     if (founders > 0 && !valid_name(name)) {
         setup.error = "invalid settlement name";
@@ -169,6 +183,10 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
         setup.demography->add_population(world, founders, setup.settlement);
     }
     setup.naming->name_newcomers(world);
+    if (options.agenda) {
+        setup.agenda->set_enabled(true);
+        setup.agenda->plan_today(world);
+    }
     return setup;
 }
 
@@ -227,9 +245,14 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
 
         const SettlementId founded = world.found_settlement(options.new_name, mother);
         for (const PersonId id : group) (void)world.move_person(id, founded, event_kind::move_reason::kFounding);
+        if (options.agenda) {
+            systems.agenda->set_enabled(true);
+            systems.agenda->plan_today(world);
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
+        result.agenda = systems.agenda;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

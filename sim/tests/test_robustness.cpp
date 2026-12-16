@@ -15,6 +15,7 @@
 #include <string>
 #include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/economy.hpp"
@@ -355,11 +356,94 @@ TEST_CASE("Corrupt order scripts are rejected or read without crashing") {
     CHECK(rejected > 0);
 }
 
+// The daily agenda (ADR 0026) is saved with the founding: a corrupt plan is
+// refused or still runs.
+TEST_CASE("Corrupt agendas in a save are rejected or still run") {
+    FoundingSetup setup = create_founding(91, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    original.step_days(40);
+    const std::vector<std::byte> save = original.save();
+
+    // The agenda blob: u32 name length, the name, u64 size, then the blob:
+    // u8 enabled, i64 day, u32 count and count plans of 3 slots x 3 bytes.
+    const std::string name(setup.agenda->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    const std::size_t count = get_u32(save, blob + 9);
+    const std::size_t first = blob + 13;
+    REQUIRE(count == original.people().size());
+    REQUIRE(first + count * 9 == save.size());
+    // A living person's plan as saved is the one the system reports.
+    const PersonId someone = original.people().living().back();
+    const std::size_t plan_at = first + (someone - 1) * 9;
+    CHECK(std::to_integer<unsigned>(save[plan_at]) == setup.agenda->plan(someone, 0)->activity);
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+
+    SUBCASE("known corruptions are refused") {
+        std::vector<std::byte> bad = save;
+        put_le(bad, blob, 2, 1);  // enabled is neither 0 nor 1
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, plan_at, 200, 1);  // an activity that does not exist
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, plan_at + 1, 99, 1);  // a place that does not exist
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, plan_at + 2, std::to_integer<unsigned>(save[plan_at]), 1);  // combined with itself
+        if (save[plan_at] != std::byte{0}) CHECK(refused(bad));
+        bad = save;
+        put_le(bad, blob + 9, 0x7FFFFFFFU, 4);  // more plans than bytes
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, blob + 1, static_cast<std::uint64_t>(-5), 8);  // a day before the start
+        CHECK(refused(bad));
+    }
+    SUBCASE("random corruptions of the agenda are refused or still run") {
+        Rng rng(20261216);
+        int rejected = 0;
+        for (int i = 0; i < 200; ++i) {
+            std::vector<std::byte> bad = save;
+            const auto at = static_cast<std::size_t>(
+                rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+            bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+            INFO("mutation " << i << " at byte " << at);
+            if (refused(bad)) {
+                ++rejected;
+                continue;
+            }
+            World target = castro_world(0);
+            REQUIRE(target.load(std::span<const std::byte>(bad)));
+            target.step_days(60);
+            CHECK(target.days_elapsed() > 0);
+        }
+        MESSAGE("corrupt agendas: " << rejected << " of 200 rejected");
+        CHECK(rejected > 0);
+    }
+}
+
 TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     const std::string dir = GALSIM_DATA_DIR;
     const std::string files[] = {"demografia.json", "nombres.json", "economia.json", "cultivos.json",
                                  "ganado.json", "calendario.json", "silvestres.json",
-                                 "yacimientos.json", "ganado_ciclo.json"};
+                                 "yacimientos.json", "ganado_ciclo.json", "actividades.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -401,6 +485,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "yacimientos.json") {
                 const SiteLoadResult r = sites_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "actividades.json") {
+                const AgendaLoadResult r = agenda_from_json(doc, *farming.data);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);
