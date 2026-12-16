@@ -17,6 +17,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/death_causes.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/economy.hpp"
@@ -542,7 +543,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     const std::string files[] = {"demografia.json", "nombres.json", "economia.json", "cultivos.json",
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
-                                 "asamblea.json"};
+                                 "asamblea.json", "causas_muerte.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -590,6 +591,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "asamblea.json") {
                 const AssemblyLoadResult r = assembly_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "causas_muerte.json") {
+                const DeathCauseLoadResult r = death_causes_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);

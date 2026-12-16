@@ -19,11 +19,13 @@
 #include <cstdint>
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "galsim/death_causes.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -37,6 +39,9 @@ struct GameOptions {
     std::string data_dir;
     // Where the order script is (re)written after every order; empty = nowhere.
     std::string record_path;
+    // Test view (--pruebas): exact probes, with every house's reasons and the
+    // numbers of the vote (P98, P99).
+    bool details = false;
 };
 
 class TextGame {
@@ -76,6 +81,11 @@ private:
     void show_houses(std::ostream& out) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
+    // What a house lets the player know (P99).
+    enum class Heard { kAll, kPosture, kNothing };
+    Heard heard(const HouseVote& vote, bool probe) const;
+    // "Saldrá", "Va justo" or "Pinta mal" from what the houses told (P99).
+    std::string outlook(const AssemblyDecision& decision) const;
     void show_votes(const AssemblyDecision& decision, bool probe, std::ostream& out) const;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
@@ -89,6 +99,7 @@ private:
     void record_order(const OrderRequest& request);
 
     std::string name_of(PersonId id) const;
+    std::string plain_name(PersonId id) const;  // without the id
     std::string settlement_name(SettlementId id) const;
     std::string agenda_slot(PersonId id, std::size_t slot) const;
 
@@ -98,6 +109,7 @@ private:
     const NamingSystem* naming_ = nullptr;
     const AgendaSystem* agenda_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
     std::int64_t start_day_ = 0;

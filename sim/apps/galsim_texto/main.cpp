@@ -45,6 +45,7 @@ void print_usage() {
                  "  --grabar RUTA    dónde se graban tus órdenes (por defecto ordenes-partida.json)\n"
                  "  --repetir RUTA   repite una partida con esas órdenes, sin preguntar nada\n"
                  "  --dias N         con --repetir, cuántos días se juegan\n"
+                 "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
 }
@@ -78,6 +79,10 @@ int main(int argc, char** argv) {
         if (std::strcmp(arg, "--help") == 0) {
             print_usage();
             return 0;
+        }
+        if (std::strcmp(arg, "--pruebas") == 0) {
+            options.details = true;
+            continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {
             options.data_dir = argv[++i];

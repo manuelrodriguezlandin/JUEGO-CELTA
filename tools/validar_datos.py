@@ -916,7 +916,7 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         if values is not None and amounts_ok(values, "parametros"):
             amounts.append(comparable(values))
         if default:
-            for k in ("rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"):
+            for k in ("rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"):
                 if k in opt:
                     errors.append(f"{at}: la opción por defecto no lleva '{k}'")
             continue
@@ -927,6 +927,10 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         elif opt["rebaja"] is not None and amounts_ok(opt["rebaja"], "rebaja"):
             if isinstance(values, list) and comparable(opt["rebaja"]) == comparable(values):
                 errors.append(f"{at}: la 'rebaja' es igual a la opción")
+        if opt.get("rebaja") is not None:
+            check_text(at, opt, "texto_rebaja", errors)
+        elif "texto_rebaja" in opt:
+            errors.append(f"{at}: 'texto_rebaja' sin 'rebaja'")
         for k in ("esfuerzo", "riesgo", "reparto"):
             if not is_number(opt.get(k)) or not -1 <= opt[k] <= 1:
                 errors.append(f"{at}: '{k}' debe ser un número entre -1 y 1")
@@ -952,12 +956,56 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         errors.append(f"{where}: 'jornadas_por_tramo' debe asociar tipos de obra a jornadas positivas")
 
 
+DEATH_SEASONS = {"invierno", "primavera", "verano", "otono"}
+
+
+def check_death_causes(rel, records: list, errors: list[str]) -> None:
+    """Causes of a child's death as people would tell them (P104; loader
+    death_causes_from_json in sim/src/death_causes.cpp)."""
+    causes: dict[str, object] = {}
+    for i, rec in enumerate(records):
+        where = f"{rel}[{i}]"
+        if not isinstance(rec, dict):
+            continue
+        kind = rec.get("tipo")
+        if kind not in ("causa", "regla"):
+            errors.append(f"{where}: 'tipo' debe ser causa o regla")
+        elif kind == "causa":
+            if "frase" not in rec:
+                errors.append(f"{where}: falta 'frase' (null si no se dice causa)")
+            elif rec["frase"] is not None and (not isinstance(rec["frase"], str) or not rec["frase"].strip()):
+                errors.append(f"{where}: 'frase' debe ser un texto o null")
+            causes[rec.get("id")] = rec.get("frase")
+    if not causes.get("desconocida"):
+        errors.append(f"{rel}: falta la causa 'desconocida' con su frase")
+    rules = 0
+    for i, rec in enumerate(records):
+        where = f"{rel}[{i}]"
+        if not isinstance(rec, dict) or rec.get("tipo") != "regla":
+            continue
+        rules += 1
+        lo, hi = rec.get("edad_minima_dias"), rec.get("edad_maxima_dias")
+        if not (is_int(lo) and is_int(hi) and 0 <= lo <= hi <= 150 * 365):
+            errors.append(f"{where}: necesita 0 <= edad_minima_dias <= edad_maxima_dias <= 150 años")
+        if "estaciones" in rec:
+            seasons = rec["estaciones"]
+            if (not isinstance(seasons, list) or not seasons or any(x not in DEATH_SEASONS for x in seasons)
+                    or len(set(seasons)) != len(seasons)):
+                errors.append(f"{where}: 'estaciones' debe ser una lista sin repetir de {sorted(DEATH_SEASONS)}")
+        listed = rec.get("causas")
+        if (not isinstance(listed, list) or not listed or any(c not in causes for c in listed)
+                or len(set(listed)) != len(listed)):
+            errors.append(f"{where}: 'causas' debe ser una lista sin repetir de causas del archivo")
+    if rules == 0:
+        errors.append(f"{rel}: falta al menos una 'regla'")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
     "economia": check_economy, "alimento_silvestre": check_wild_foods,
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
-    "asamblea": check_assembly,
+    "asamblea": check_assembly, "causa_muerte": check_death_causes,
 }
 
 

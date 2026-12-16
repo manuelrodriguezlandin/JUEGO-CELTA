@@ -18,13 +18,16 @@
 // not exist yet (P92). Only the trust lost by insisting has an effect.
 //
 // Houses are the provisional households of the agenda (provisional_households,
-// P93). Their head is the eldest man of edad_minima_cabeza or more, or else the
-// eldest such woman (ADR 0012 §3). Each house has a character (boldness and
-// generosity, uniform in -1..+1) and a trust in the player (0-100), drawn from
-// the stream of its head the first time the house takes part in an assembly;
-// they are written to every member, so they survive the death of the head and
-// pass to whoever heads the house next (a member who joins another house takes
-// that house's values at its next assembly).
+// P93). Their head follows ADR 0012 §3 (P102, ADR 0030): the eldest man of the
+// eldest generation; else the eldest woman of that generation while the agenda
+// counts her as arms; else the eldest member with a partner; else the eldest
+// of edad_minima_cabeza or more. A house has a trust in the player (0-100),
+// drawn from the stream of its head the first time the house takes part in an
+// assembly and written to every member, so it passes to whoever heads the house
+// next (a member who joins another house takes that house's trust at its next
+// assembly). The character (boldness and generosity, uniform in -1..+1) is the
+// head's own: drawn from the same stream the first time a person heads a house
+// and kept by that person (P103).
 //
 // Data: data/asamblea.json ({"esquema": "asamblea"}). Indicator codes and order
 // kinds are fixed; the rest is balance.
@@ -152,6 +155,7 @@ struct ProposalOption {
     std::array<std::int64_t, assembly_code::kMaxProposalParams> params{};
     bool has_reduction = false;  // false: postponed instead of reduced
     std::array<std::int64_t, assembly_code::kMaxProposalParams> reduction{};
+    std::string reduction_text;  // "texto_rebaja": the reduction in words (P100)
     Fixed effort;
     Fixed risk;
     Fixed share;
@@ -326,11 +330,15 @@ public:
     // reasons) and unsorted or repeated ids.
     bool load(Reader& in) override;
 
+    // Per person: the trust of their house in the player (`known` once the
+    // house took part) and, for those who ever headed a house, their own
+    // character (P103).
     struct Traits {
         bool known = false;
         Fixed boldness;
         Fixed generosity;
         std::int32_t trust = 0;
+        bool has_character = false;
         friend bool operator==(const Traits&, const Traits&) = default;
     };
 

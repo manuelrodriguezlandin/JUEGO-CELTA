@@ -13,6 +13,7 @@ add_library(galsim_core STATIC
   src/livestock.cpp
   src/names.cpp
   src/wild_foods.cpp
+  src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
   src/naming.cpp
@@ -98,6 +99,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_fixed.cpp
     tests/test_random.cpp
     tests/test_robustness.cpp
+    tests/test_death_causes.cpp
     tests/test_calendar.cpp
     tests/test_agenda.cpp
     tests/test_assembly.cpp

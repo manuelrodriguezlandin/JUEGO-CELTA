@@ -265,7 +265,7 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
             option.has_params = true;
         }
         if (option.is_default) {
-            for (const char* key : {"rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"}) {
+            for (const char* key : {"rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"}) {
                 if (item.find(key) != nullptr) return at + ": the default option takes no \"" + key + "\"";
             }
         } else {
@@ -277,6 +277,10 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
                 if (!error.empty()) return at + ": \"rebaja\" " + error;
                 if (same_amounts(p, option.reduction, option.params)) return at + ": \"rebaja\" equals the option";
                 option.has_reduction = true;
+                option.reduction_text = text_of(item.find("texto_rebaja"));
+                if (option.reduction_text.empty()) return at + ": a \"rebaja\" needs its \"texto_rebaja\"";
+            } else if (item.find("texto_rebaja") != nullptr) {
+                return at + ": \"texto_rebaja\" without a \"rebaja\"";
             }
             const Fixed one = Fixed::one();
             if (!fixed_in(item.find("esfuerzo"), -one, one, option.effort) ||
@@ -596,17 +600,53 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
 
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
-        // Head: the eldest man of edad_minima_cabeza or more, else the eldest
-        // such woman (ADR 0012 §3); on a tie, the lowest id.
-        PersonId head = kNobody;
-        for (const bool men : {true, false}) {
-            for (const PersonId id : members) {
-                const Person& person = all[id - 1];
-                if ((person.sex == Sex::Male) != men || People::age_years(person, day) < p.min_head_age) continue;
-                if (head == kNobody || person.birth_day < all[head - 1].birth_day) head = id;
+        // Head (ADR 0012 §3, P102), on a tie the lowest id:
+        //   1. the eldest man of the eldest generation: of edad_minima_cabeza
+        //      or more, without his father or mother alive in the house;
+        //   2. else the eldest woman of that generation (normally the widow),
+        //      while the agenda counts her as a pair of arms;
+        //   3. else the eldest member with a living partner (a married son or
+        //      daughter);
+        //   4. else the eldest of edad_minima_cabeza or more.
+        const PersonId house_id = house_ids[g];
+        const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
+        const auto parent_at_home = [&](const Person& q) {
+            for (const PersonId parent : {q.mother, q.father}) {
+                if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&
+                    house_of[parent - 1] == house_id) {
+                    return true;
+                }
             }
-            if (head != kNobody) break;
+            return false;
+        };
+        const auto eldest = [&](auto&& accept) {
+            PersonId best = kNobody;
+            for (const PersonId id : members) {
+                const Person& q = all[id - 1];
+                if (!accept(id, q)) continue;
+                if (best == kNobody || q.birth_day < all[best - 1].birth_day ||
+                    (q.birth_day == all[best - 1].birth_day && id < best)) {
+                    best = id;
+                }
+            }
+            return best;
+        };
+        PersonId head = eldest([&](PersonId, const Person& q) {
+            return q.sex == Sex::Male && adult(q) && !parent_at_home(q);
+        });
+        if (head == kNobody) {
+            const PersonId woman = eldest([&](PersonId, const Person& q) {
+                return q.sex == Sex::Female && adult(q) && !parent_at_home(q);
+            });
+            if (woman != kNobody &&
+                agenda.capacity_for(People::age_years(all[woman - 1], day), Effort::Strength) >= p.arms_min_strength) {
+                head = woman;
+            }
         }
+        if (head == kNobody && demography_ != nullptr) {
+            head = eldest([&](PersonId id, const Person& q) { return adult(q) && demography_->partner_of(id) != kNobody; });
+        }
+        if (head == kNobody) head = eldest([&](PersonId, const Person& q) { return adult(q); });
         if (head == kNobody) continue;  // no one old enough: the house does not vote
 
         AssemblyHouse house;
@@ -626,17 +666,36 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
                             : clamp01((Fixed::ratio(house.members, house.arms) - p.few_arms_threshold) / p.few_arms_scale);
         house.indicators[kChildren] = clamp01(p.children_factor * Fixed::ratio(house.small_children, house.members));
 
-        // Character and trust: the head's, else a member's (id order), else new.
+        // Trust is the house's: the head's, else a member's (id order), else
+        // new. Character is the head's own (P103): drawn from the head's
+        // stream the first time this person heads a house. The draws keep the
+        // order of stage 2 (boldness, generosity, trust).
         Traits traits = session.traits[head - 1];
-        for (std::size_t m = 0; !traits.known && m < members.size(); ++m) traits = session.traits[members[m] - 1];
-        if (!traits.known) {
-            Rng rng = world.stream(stream_key(kPurposeHouse, head));
-            traits.known = true;
-            traits.boldness = rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
-            traits.generosity = rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
-            traits.trust = static_cast<std::int32_t>(rng.uniform_int(p.trust_initial_min, p.trust_initial_max));
+        for (std::size_t m = 0; !traits.known && m < members.size(); ++m) {
+            const Traits& member = session.traits[members[m] - 1];
+            if (member.known) traits.trust = member.trust;
+            traits.known = member.known;
         }
-        for (const PersonId id : members) session.traits[id - 1] = traits;
+        if (!traits.has_character || !traits.known) {
+            Rng rng = world.stream(stream_key(kPurposeHouse, head));
+            const Fixed boldness = rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
+            const Fixed generosity = rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
+            const auto trust = static_cast<std::int32_t>(rng.uniform_int(p.trust_initial_min, p.trust_initial_max));
+            if (!traits.has_character) {
+                traits.has_character = true;
+                traits.boldness = boldness;
+                traits.generosity = generosity;
+            }
+            if (!traits.known) {
+                traits.known = true;
+                traits.trust = trust;
+            }
+        }
+        for (const PersonId id : members) {
+            session.traits[id - 1].known = true;
+            session.traits[id - 1].trust = traits.trust;
+        }
+        session.traits[head - 1] = traits;
         house.boldness = traits.boldness;
         house.generosity = traits.generosity;
         house.trust = traits.trust;
@@ -921,6 +980,7 @@ std::uint64_t AssemblySystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(t.boldness.raw()));
         h = hash_mix(h, static_cast<std::uint64_t>(t.generosity.raw()));
         h = hash_mix(h, static_cast<std::uint64_t>(t.trust));
+        h = hash_mix(h, t.has_character ? 1U : 0U);
     }
     h = hash_mix(h, decisions_.size());
     for (const AssemblyDecision& d : decisions_) {
@@ -989,6 +1049,16 @@ void AssemblySystem::save(Writer& out) const {
                 out.u8(static_cast<std::uint8_t>(r.sign));
             }
         }
+    }
+    // Who has a character of their own (P103). A stage-2 blob ends before
+    // this list: then every known person had the house's character (so does
+    // a blob with no one known, which keeps the empty layout of stage 2).
+    if (known_.empty()) return;
+    std::uint32_t characters = 0;
+    for (const auto& entry : known_) characters += entry.second.has_character ? 1U : 0U;
+    out.u32(characters);
+    for (const auto& [id, t] : known_) {
+        if (t.has_character) out.u32(id);
     }
 }
 
@@ -1070,6 +1140,25 @@ bool AssemblySystem::load(Reader& in) {
         decisions.push_back(std::move(d));
     }
     if (!in.ok()) return false;
+    if (in.at_end()) {
+        for (auto& entry : known) entry.second.has_character = true;  // stage-2 layout
+    } else {
+        const std::uint32_t characters = in.u32();
+        if (!in.ok() || characters > known.size()) return false;
+        std::size_t next = 0;
+        for (std::uint32_t i = 0; i < characters; ++i) {
+            const PersonId id = in.u32();
+            while (next < known.size() && known[next].first < id) ++next;
+            if (!in.ok() || next == known.size() || known[next].first != id) return false;
+            known[next++].second.has_character = true;
+        }
+        for (const auto& entry : known) {
+            if (!entry.second.has_character &&
+                (entry.second.boldness != Fixed::zero() || entry.second.generosity != Fixed::zero())) {
+                return false;
+            }
+        }
+    }
     player_ = player;
     known_ = std::move(known);
     decisions_ = std::move(decisions);

@@ -103,9 +103,8 @@ TEST_CASE("Golden scenario has the same hash on every platform") {
 // the data parser, Fixed arithmetic, the demography rules and the names drawn.
 // Update kExpected deliberately when data/demografia.json, data/nombres.json,
 // data/epocas.json or the demography or naming rules change.
-// Last update: pairing rules for kin, in-laws and age gaps, with the union
-// history in the demography hash (ADR 0018), and four reconstructed women's
-// names in data/nombres.json (ADR 0015).
+// Last update: a newborn never gets the name of the parent of its sex while
+// the list has another (ADR 0030; before, ADR 0018 and ADR 0015).
 TEST_CASE("Golden castro with the background demography has the same hash on every platform") {
     WorldConfig config;
     config.seed = 20261209;
@@ -117,7 +116,7 @@ TEST_CASE("Golden castro with the background demography has the same hash on eve
     INFO("people = " << world.people().size() << ", living = " << world.people().living().size());
     CHECK(world.people().size() > 150);
 
-    constexpr std::uint64_t kExpected = 0x580FCEDB69F5C40AULL;
+    constexpr std::uint64_t kExpected = 0x723A8AF20AD760A9ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
@@ -154,10 +153,10 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // The starting situation of the game (ADR 0009/0010): decades of history of Alto
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
-// founding rules or the daily agenda change. Last update: ADR 0026, houses
-// that help each other with the hearth and water (P83) and two weights of
-// actividades.json (P84, P86). Only the agenda's own state changes:
-// test_agenda.cpp checks that without it the hash is still 0x7AD18DF97C56129C.
+// founding rules or the daily agenda change. Last update: ADR 0030, no
+// newborn named after the parent of its sex (only the names change; before,
+// ADR 0026 with P83, P84 and P86). With the agenda off:
+// test_agenda.cpp checks that without it the hash is still 0x679AD7EC666082AA.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -167,7 +166,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x2B49EE7E40085D55ULL;
+    constexpr std::uint64_t kExpected = 0x95B6F5A97D3285D3ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
