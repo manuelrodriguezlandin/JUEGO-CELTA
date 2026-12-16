@@ -148,9 +148,6 @@ int main(int argc, char** argv) {
                     heals = true;
                 }
             }
-            if (every_day_heals && !heals && std::getenv("GALSIM_DIAG") != nullptr) {
-                std::fprintf(stderr, "semilla %d: nadie cura el dia %lld\n", seed, static_cast<long long>(day));
-            }
             every_day_heals = every_day_heals && heals;
             for (const SkillsSystem::Practice& pr : skills.today()) {
                 const Person& p = all[pr.person - 1];
