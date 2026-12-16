@@ -158,16 +158,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
- "actualizado": "2026-12-16 16:55",
- "siguiente": "Antía: dejar listo el proyecto de Unreal para la sesión del fin de semana en el PC del hermano. Xoán: que se reconozca dónde duerme la gente y más ambientación; después, la maqueta v4 más visual (Roi, menus.md §21). Director: preparar el PC el viernes (tareas-pc §2) y elegir el inventario A o B en la v4.",
+ "actualizado": "2026-12-16 18:10",
+ "siguiente": "Xoán: corregir pelo, tocados y colores de las mujeres en la v4 y seguir con caras, miniaturas y viñetas. Antía: necesidades por persona en el núcleo (0046, ADR 0047) y, si da tiempo, la primera persona en texto. Sábado 19-12: primera sesión de Unreal en el PC del hermano.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar, preparar la sesión de Unreal del fin de semana y la maqueta v4",
-   "ultimo_mensaje": "Construcción en main; guía del fin de semana escrita; 0044 registrada.",
+   "tarea": "Integrar la v4 y las necesidades; preparar el sábado",
+   "ultimo_mensaje": "Unreal y el contrato de necesidades en main; v4 publicada.",
    "entregas": [
     "Construcción, etapa 1, en main",
     "Guía de la sesión de Unreal (tareas-pc §2)",
@@ -180,8 +180,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Proyecto de Unreal preparado para el fin de semana: núcleo enlazado, capa fina y primera escena sin arte",
-   "ultimo_mensaje": "Construcción: K1–K11 en verde; 97,4 % bajo techo a 31 de octubre; cabaña mediana el 3 de mayo.",
+   "tarea": "Necesidades por persona en el núcleo (A1) y modo persona en texto (B1)",
+   "ultimo_mensaje": "Esqueleto de Unreal en main (ADR 0045); empiezo las necesidades.",
    "entregas": [
     "Construcción, etapa 1 (en main, ADR 0043)",
     "Fluidez y rendimiento en la CI (ADR 0041)",
@@ -194,8 +194,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "trabajando",
-   "tarea": "Que se reconozca dónde duerme la gente; árboles naturales, cercado tejido y vida en el castro",
-   "ultimo_mensaje": "Maqueta v3 con brezo en el año 1 y los iconos rehechos.",
+   "tarea": "Maqueta v4: pelo largo recogido, sin banda en la frente, colores apagados",
+   "ultimo_mensaje": "Primera tanda de la v4 publicada: barra, retratos y Comea en «Tú».",
    "entregas": [
     "Maqueta v3 (en main)",
     "Corte de la cabaña en Blender",
@@ -222,8 +222,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Siguiente: «seguir en mundo libre» y obra común (etapa 1b) cuando toque",
-   "ultimo_mensaje": "Menú v4 más visual (§21): retratos, barra con cifras grandes, botones con relieve, sucesos con viñeta, miniaturas.",
+   "tarea": "—",
+   "ultimo_mensaje": "Contrato de necesidades y persona (P370–P392) en main.",
    "entregas": [
     "menus.md §21 (P361–P366)",
     "P367–P369 de la construcción",
@@ -236,8 +236,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: revisar la ambientación de Xoán; Roma, partes 2 y 3",
-   "ultimo_mensaje": "Construcción apta con cambios: fuentes y certezas de herramientas y materiales; sin anacronismos.",
+   "tarea": "—",
+   "ultimo_mensaje": "Contrato de necesidades apto con cambios; v4 apta con cambios.",
    "entregas": [
     "Revisión de la construcción",
     "Revisión de la maqueta v3",
@@ -246,8 +246,36 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "actualizado": "2026-12-16"
   }
  ],
- "preguntas": [],
+ "preguntas": [
+  {
+   "n": 1,
+   "pregunta": "16. ¿Enferma ya en la demo la persona que llevas?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Aún no: frío y cansancio bajan el trabajo, pero nadie enferma."
+    },
+    {
+     "letra": "b",
+     "texto": "Catarro sencillo: unos días con fiebre en casa, sin contagio ni muerte (Roi b, Iria b con condiciones).",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Esperar a la salud completa, con contagio: semanas más."
+    }
+   ]
+  }
+ ],
  "tablon": [
+  {
+   "fecha": "2026-12-16",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "Esqueleto de Unreal y contrato de necesidades en main; maqueta v4 (primera tanda) publicada con la revisión de Iria."
+  },
   {
    "fecha": "2026-12-16",
    "autor": "Breogán",
@@ -283,15 +311,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Antía"
    ],
    "texto": "§21: cinco cambios para un menú más visual; P367 (cabaña al pariente), P368 (0,45), P369."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Xoán",
-   "para": [
-    "Iria",
-    "Roi"
-   ],
-   "texto": "Brezo en el año 1, haz a la espalda e iconos rehechos; ahora, los sitios donde se duerme."
   }
  ]
 }
