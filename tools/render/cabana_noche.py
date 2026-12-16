@@ -66,10 +66,12 @@ def sleeper(buf, creatures, base, yaw, L, sayo, skin, hair, rng, curl=0.15, face
         p = np.asarray(p, float)
         return base + np.array([p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]])
     k = L / 1.6
-    path = [(0.02 * k, curl * 0.6 * k, 0.09 * k), (0.30 * k, curl * k, 0.12 * k), (0.62 * k, curl * 0.4 * k, 0.15 * k),
-            (0.95 * k, 0.0, 0.17 * k), (1.30 * k, -0.02 * k, 0.17 * k), (1.44 * k, -0.01 * k, 0.15 * k)]
-    ra = np.array([0.09, 0.13, 0.15, 0.17, 0.16, 0.10]) * k     # front-to-back
-    rb = np.array([0.08, 0.12, 0.15, 0.17, 0.17, 0.12]) * k     # height when lying on the side
+    # feet, knees (drawn up a little), hip, waist, shoulder, neck: on the side the hip and the
+    # shoulder stand up and the waist dips, which is what tells a sleeper from a bolster
+    path = [(0.02 * k, curl * 0.6 * k, 0.08 * k), (0.32 * k, curl * k, 0.11 * k), (0.66 * k, curl * 0.3 * k, 0.17 * k),
+            (0.88 * k, 0.0, 0.13 * k), (1.18 * k, -0.02 * k, 0.17 * k), (1.40 * k, -0.01 * k, 0.12 * k)]
+    ra = np.array([0.07, 0.12, 0.16, 0.12, 0.15, 0.08]) * k     # front-to-back
+    rb = np.array([0.07, 0.11, 0.19, 0.14, 0.19, 0.10]) * k     # height when lying on the side
     ph = rng.uniform(0, 6.28)
     sayo = np.asarray(sayo, float)
     creatures.loft(buf, [w(p) for p in path], ra, rb, creatures.CLOTH,
@@ -84,8 +86,8 @@ def sleeper(buf, creatures, base, yaw, L, sayo, skin, hair, rng, curl=0.15, face
     # a fold of the sayo pulled over the shoulder towards the head
     creatures.loft(buf, [w((1.30 * k, 0.0, 0.25 * k)), w((1.46 * k, 0.01, 0.22 * k))], np.array([0.10, 0.07]) * k,
                    np.array([0.06, 0.05]) * k, creatures.CLOTH, sayo * 0.85, sides=10, ref=(0, 0, 1))
-    head = w((1.55 * k, -0.01 * k, 0.13 * k + 0.012))
-    creatures.blob(buf, head, (0.095 * k, 0.085 * k, 0.11 * k), creatures.SKIN, np.asarray(skin, float), lat=6, lon=10)
+    head = w((1.53 * k, -0.02 * k, 0.14 * k + 0.012))
+    creatures.blob(buf, head, (0.105 * k, 0.09 * k, 0.12 * k), creatures.SKIN, np.asarray(skin, float), lat=6, lon=10)
     # hair: over the crown and spread on the fleece behind the head
     creatures.blob(buf, w((1.58 * k, 0.03 * k, 0.16 * k)), (0.10 * k, 0.09 * k, 0.10 * k), creatures.HAIR,
                    np.asarray(hair, float), lat=6, lon=10)
@@ -282,7 +284,7 @@ def scene(args):
             rr, aa = 0.40 * i / nr_, 2 * math.pi * j / na_
             hgt = 0.075 * (1 - (i / nr_) ** 2) * (1 + 0.15 * math.sin(aa * 3 + i))
             av.append([hx + rr * math.cos(aa), hy + rr * math.sin(aa), 0.01 + hgt])
-            grey = 0.075 + 0.025 * math.sin(aa * 5 + i * 1.7)
+            grey = 0.045 + 0.02 * math.sin(aa * 5 + i * 1.7) + 0.015 * math.sin(aa * 11 + i * 3.1)
             ac.append(np.array([grey, grey * 0.97, grey * 0.93]))
     for i in range(nr_):
         for j in range(na_):
@@ -449,7 +451,7 @@ def scene(args):
                  seg=40)
     me = bpy.data.meshes.new("haze")
     me.from_pydata(v.tolist() if hasattr(v, "tolist") else v, [], f)
-    me.materials.append(mat_haze(0.6 if not day else 0.3))
+    me.materials.append(mat_haze(2.5 if not day else 1.2))
     hz_ob = bpy.data.objects.new("haze", me)
     sc.collection.objects.link(hz_ob)
 
@@ -470,7 +472,7 @@ def scene(args):
         sc.collection.objects.link(mo)
         mo.rotation_euler = (math.radians(55), 0, math.radians(DOOR + 90 + 10))
         glow = bpy.data.lights.new("embers", "POINT")
-        glow.energy = 10.0
+        glow.energy = 15.0
         glow.color = (1.0, 0.42, 0.14)
         glow.shadow_soft_size = 0.35
         go = bpy.data.objects.new("embers", glow)
@@ -495,8 +497,8 @@ CAPTION_NIGHT = [
     "Dato: duermen en el suelo, sobre un lecho, envueltos en sus sayos (Estrabón III 3, 7, que escribe desde Roma y de oídas);",
     "hogar en el suelo y sin chimenea. RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo y lo que",
     "hay dentro; el lecho de helecho y brezo (el primer año no hay paja guardada); las brasas tapadas con ceniza para la mañana",
-    "(costumbre de la etnografía europea); el humo que se queda bajo el tejado y sale entre el brezo; quién duerme dónde;",
-    "la hoz, el zurrón, el odre y el sayo en clavijas de madera; el cesto colgado; el haz de brezo; la ropa y la gente.",
+    "(costumbre de la etnografía europea); el humo que se queda bajo el tejado y sale entre el brezo; quién duerme dónde y",
+    "quién vela el fuego; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
 ]
 CAPTION_DAY = [
     "Dato: hogar en el suelo y sin chimenea; duermen en el suelo, sobre un lecho, envueltos en sus sayos (Estrabón III 3, 7).",
@@ -549,10 +551,12 @@ def main(argv):
     if args.caption:
         caption(args)
         return
+    # From the grain pots on the right of the door, at standing eye height bent a little: the
+    # beds along the back wall on the left, the hearth in the middle, the one awake on the right.
     if args.cam is None:
-        args.cam = list(P(R - T - 0.35, DOOR - 22, 1.05))
+        args.cam = list(P(1.75, DOOR + 292, 1.35))
     if args.target is None:
-        args.target = list(P(1.1, DOOR + 180, 0.45))
+        args.target = list(P(1.25, DOOR + 170, -0.15))
     scene(args)
 
 
