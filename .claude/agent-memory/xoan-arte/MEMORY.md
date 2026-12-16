@@ -25,6 +25,10 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - `data/yacimientos.json` parece ED50: restar ~110 m E y ~207 m N para casar con el MDT (ETRS89). Croa de Alto do Castro ≈ local (178..184, −818..−823), 270 m.
 - Maqueta de menús (encargo 0036, 16-12): plantilla en `tools/render/maqueta_menus/`; la clase `.sel` choca con `tr.sel` (usar `div.sel`). Momento fijo: semilla 42, día 85 (13 jun 300 a. C.), suceso «Lo que pide Boutius».
 
+- Director (vía Breogán, 16-12): «muy chulo el menú de inicio» (composición, luz y humo: conservar).
+- inicio v2: desde Castrolandín, Alto do Castro se ve casi de canto y desde abajo: un parapeto con la cresta a ~0,4 m bajo el centro de la croa tapa los muros y deja ver los conos; más alto lo tapa todo. Para mirar de cerca: `--lens 260 --target 178 -818 13`. Los árboles del cerro lejano (arriba a la izquierda) no salen del objeto «trees»: no les afecta `irregular_wood`.
+- Playwright: `require.resolve('playwright',{paths:['tools/render/maqueta_menus']})`; el panel de la comarca, con `#S8&o=M&cap=1`.
+
 ## Pendiente mío (siguiente)
 - Objetos de la época (molino de vaivén, telar, vasijas, hoz, caetra, fíbula; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
 - Año 1 hecho (16-12): banco irregular + zanja, tocones, cauce medido (`cauce.py`). Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).

@@ -1,5 +1,5 @@
 """Background of the start menu (S1, docs/diseno/menus.md §3.1 and §15): the view from the croa
-of Castrolandín to the south-south-east, with Alto do Castro smoking on its hill at about 840 m
+of Castrolandín to the south-south-east, with Alto do Castro smoking on its hill at about 750-850 m
 and 27 m higher, in winter (the season of the player's calendar, P198: December, mist in the
 valley). Same scene as ano1.py (year 1 of the founding) with three changes:
 
@@ -8,10 +8,14 @@ valley). Same scene as ano1.py (year 1 of the founding) with three changes:
   point 5: oak wood opened by fields and pasture, gorse and broom scrub, alder and ash by the
   streams, hazel; no eucalyptus, pines, maize, vines, chestnut groves, field walls or hórreos);
 - Alto do Castro in its phase 2 (ss. IV-III BC, docs/historia/castros/alto-do-castro.md): a
-  croa of about 50 x 40 m on the top found in the MDT, round houses with thatched cones
-  (number, size and walls are a reconstruction: the plans are not published in what we read),
-  smoke from the roofs, the bank from west to south, and open ground with small fields round
-  it instead of wood;
+  croa of about 50 x 40 m on the top found in the MDT, round houses of different sizes and
+  thatch grouped irregularly on it and three on the west terraces (number, size and walls are a
+  reconstruction: the plans are not published in what we read), smoke seeping from the roofs,
+  a continuous parapet with a ditch in front on the north side (the one facing the camera) and
+  the older bank from west to south, and open ground with small fields round it;
+- v2 (Iria, maqueta-menus-revision-iria.md 1.1-1.4): heather and gorse (yellow flowers) in
+  patches instead of so much grass, and the oak wood in ragged groves with clearings (no rows
+  that read as field boundaries);
 - low mist lying in the stream valley between the two hills.
 
 Position of Alto do Castro: data/yacimientos.json gives UTM 29N (537000, 4719980), which
@@ -164,7 +168,7 @@ def winter_shrub(seed, kind):
         w = np.cross(nrm, u)
         s = leaf * rng.uniform(0.7, 1.4)
         c = np.array(col) * (1 + rng.uniform(-0.25, 0.25))
-        if kind == "gorse" and rng.uniform() < 0.3:
+        if kind == "gorse" and rng.uniform() < 0.2:
             c = np.array([0.80, 0.60, 0.02]) * rng.uniform(0.85, 1.05)  # gorse flowers through the winter: yellow
         buf.add([p - u * s, p + w * s * 0.3, p + u * s, p - w * s * 0.3], [[0, 1, 2, 3]], 1, np.clip(c, 0, 1))
     return buf.arrays()
@@ -327,7 +331,7 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
         build.roof_cone(f"alto_roof_{k}", x, y, r, r, 0, zg + wall_h, r * WRNG.uniform(0.95, 1.3), th,
                         overhang=0.5)
         # Smoke seeps through the thatch of most houses (no chimneys); one volume per house.
-        if WRNG.uniform() < 0.45:
+        if WRNG.uniform() < 0.35:
             sm = bpy.data.meshes.new(f"alto_smoke_{k}")
             bx = np.array([[-3.0, -4.0, 0.0], [22.0, -4.0, 0.0], [22.0, 4.0, 0.0], [-3.0, 4.0, 0.0],
                            [-3.0, -4.0, 9], [22.0, -4.0, 9], [22.0, 4.0, 9], [-3.0, 4.0, 9]])
@@ -363,21 +367,23 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
         x2 = ALTO[0] + (ALTO_CROA[0] + 13.0 + wob) * math.cos(a)
         y2 = ALTO[1] + (ALTO_CROA[1] + 13.0 + wob) * math.sin(a)
         dpts.append((x2, y2, z_of(x2, y2)))
-    top = z_croa + 0.7
-    # Profile heights are relative to the local ground; the crest is kept at least 0.7 m over the
-    # croa level so the line stays continuous where the ground dips.
+    top = z_croa - 0.4
+    # Profile heights are relative to the local ground; the crest reaches about the level of the
+    # croa centre (seen from below it hides the walls, not the roofs) so the line stays continuous where the ground dips.
     rows = []
-    for (x, y, z) in pts:
-        crest = max(top - z, 1.8)
-        rows.append([(-5.0, -0.4), (-2.0, crest * 0.8), (0.0, crest), (2.5, crest * 0.85), (6.0, -0.4)])
+    for i, (x, y, z) in enumerate(pts):
+        crest = max(top - z, 1.4) * (1.0 + 0.10 * math.sin(i * 0.9) + 0.06 * math.sin(i * 2.3 + 1.0))
+        w = 1.0 + 0.15 * math.sin(i * 0.37 + 2.0)
+        rows.append([(-5.0 * w, -0.4), (-2.2 * w, crest * 0.7), (-0.6, crest), (0.8, crest * 0.95), (3.0 * w, crest * 0.6),
+                     (6.5 * w, -0.4)])
     verts, faces = [], []
     for i, ((x, y, z), prof) in enumerate(zip(pts, rows)):
         a = math.atan2(y - ALTO[1], x - ALTO[0])
         for d, hgt in prof:
             verts.append((x + d * math.cos(a), y + d * math.sin(a), z + hgt))
         if i:
-            b0, b1 = (i - 1) * 5, i * 5
-            for j in range(4):
+            b0, b1 = (i - 1) * 6, i * 6
+            for j in range(5):
                 faces.append([b0 + j, b0 + j + 1, b1 + j + 1, b1 + j])
     me = bpy.data.meshes.new("alto_parapet")
     me.from_pydata(verts, [], faces)
@@ -493,7 +499,7 @@ def irregular_wood(bpy, heights):
         # Chunked: blob test over all trees at once would be n x nb.
         for k in range(0, nb, 200):
             keep |= _in_blobs(co[:, 0], co[:, 1], groves[k:k + 200])
-        keep |= rng.uniform(size=n) < 0.12   # lone trees in the open
+        keep |= rng.uniform(size=n) < 0.04   # a few lone trees in the open
         scl = np.zeros(n * 3, np.float32)
         me.attributes["scl"].data.foreach_get("vector", scl)
         scl = scl.reshape(-1, 3)

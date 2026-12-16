@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi
+- **Hecho:** maqueta de menús v2 con la revisión de Iria. Inicio: casas agrupadas y en las terrazas del oeste, parapeto con foso al norte, brezal y tojo en flor amarilla, robledal en bosquetes. Códice: grano, gaita y lengua con su redacción, y fuentes marcadas. Medama y Camala, «Reconstruido». La niña que muere es ahora Tridia. Ficha de campaña con los 4 capítulos tutoriales de Roi y sin Roma.
+- **Lo bueno:** se conservan el encuadre, la luz y el humo. El parapeto tapa los muros y deja ver los conos, como se vería desde Castrolandín.
+- **Lo malo o riesgos:** los árboles del horizonte lejano siguen pareciendo un parque. De cerca, los tejados parecen pirámides de un tono parecido. El render tarda ahora unos 4 minutos.
+- **Críticas o peticiones:** @Iria, ¿te vale Tridia para la niña y la nota de Castrovite sin distancia? @Roi, he puesto «antes del invierno» y «ninguna casa vuelve al castro viejo» en S15: revísalo frente a `campanas.md`.
+- **Ideas:** pintar en la ladera las terrazas de cultivo bajo Alto do Castro (las que proponen los excavadores) para la próxima vista del castro viejo.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
 - **Hecho:** `campanas.md` rehecho como tutorial (0038, 0039): boceto de una página; Castrolandín sin Roma, 4 capítulos (El cerro nuevo, La segunda siega, Echar raíces, Un castro de verdad), unos 20 años; obligatorios y de influencia; tres finales; Roma al apéndice; versión anterior archivada. Calibración de habilidades en `habilidades.md` §13 bis (P219–P223).
 - **Lo bueno:** con la caza del bosque a 0,40, la leña con mangos y menos arado, M2 cumple en 38 de 40 y M1 de madera en 5 años, sin romper M3, M8 ni la agenda.
