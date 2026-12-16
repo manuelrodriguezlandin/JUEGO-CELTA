@@ -279,10 +279,14 @@ int main(int argc, char** argv) {
         std::printf("Criterio %s: %s (%.1f %s)\n", c.text.c_str(), c.ok ? "cumple" : "NO cumple", c.value, c.unit);
         all_ok = all_ok && c.ok;
     }
-    const bool variety_ok = fixed_options * 3 <= options;
-    std::printf("Criterio «como mucho 1 de cada 3 opciones con el mismo resultado en el 90 %% de las semillas»: %s "
-                "(%lld de %lld)\n",
-                variety_ok ? "cumple" : "PENDIENTE de la comida (no cuenta como fallo en --comprobar)",
-                static_cast<long long>(fixed_options), static_cast<long long>(options));
+    // P111: with the real food, at most half of the options fixed closes the
+    // stage (and counts in --comprobar); the goal of P97 stays at one in three.
+    const bool variety_ok = fixed_options * 2 <= options;
+    const bool variety_goal = fixed_options * 3 <= options;
+    std::printf("Criterio «como mucho la mitad de las opciones con el mismo resultado en el 90 %% de las semillas» "
+                "(P111; objetivo de P97: 1 de cada 3): %s (%lld de %lld; objetivo %s)\n",
+                variety_ok ? "cumple" : "NO cumple", static_cast<long long>(fixed_options),
+                static_cast<long long>(options), variety_goal ? "cumplido" : "aún no");
+    all_ok = all_ok && variety_ok;
     return check && !all_ok ? 1 : 0;
 }

@@ -81,6 +81,9 @@ private:
     // the last report (asamblea-datos.md §7.5).
     void show_today(std::ostream& out, bool full);
     void show_houses(std::ostream& out) const;
+    void show_food(std::ostream& out) const;     // the food of the player's castro (ADR 0031)
+    bool applied(std::uint32_t kind) const;      // whether a norm of this kind is carried out (P92)
+    std::string house_label(const HouseFood& house) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).
@@ -111,6 +114,7 @@ private:
     const NamingSystem* naming_ = nullptr;
     const AgendaSystem* agenda_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    const FoodSystem* food_ = nullptr;
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

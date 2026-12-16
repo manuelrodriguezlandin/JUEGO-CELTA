@@ -436,6 +436,13 @@ void DemographySystem::on_day(World& world) {
     rearm(popped, kDueUnion);
 }
 
+bool DemographySystem::kill(World& world, PersonId id, std::int64_t cause) {
+    if (id < 1 || id > tracks_.size() || world.people().all()[id - 1].is_dead()) return false;
+    if (!world.record_death(id, cause)) return false;
+    on_death(world, id);
+    return true;
+}
+
 void DemographySystem::on_death(World& world, PersonId id) {
     const std::int64_t today = world.days_elapsed();
     const Person person = world.people().all()[id - 1];
