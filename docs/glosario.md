@@ -139,6 +139,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Unidad de consumo:** lo que come una persona comparado con un hombre adulto (1); un niño pequeño cuenta 0,5 y una mujer embarazada o que da el pecho suma 0,15. Sirve para repartir la comida de una casa.
 - **Semanas de reserva:** comida de una casa (sin la simiente) dividida por lo que come en una semana a ración plena. Es como el juego enseña la comida: en horquillas («para unas 6–8 semanas»), nunca en kilos.
 - **Hambre larga:** 42 días o más comiendo por debajo del 80 % de lo necesario; multiplica el riesgo de morir de los menores de 5 años y de los mayores de 60.
+- **Xabre:** en gallego, el granito descompuesto en arena gruesa y arcillosa que cubre muchos cerros de Galicia. Mezclado con agua y paja o hierba da el barro con que se manteaban las paredes de las cabañas de postes (`data/construccion.json`, material `barro`).
 
 ## Etiquetas de certeza (biblia histórica y datos)
 
