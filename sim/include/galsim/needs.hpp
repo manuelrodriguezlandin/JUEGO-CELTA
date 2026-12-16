@@ -374,6 +374,11 @@ public:
         std::array<Fixed, agenda_code::kSlots> climate{};  // factor of the weather at the open (1 under a roof)
         std::array<std::int32_t, agenda_code::kSlots> dried{};  // minutes drying or back home in the slot
         std::int32_t excess_min = 0;   // beyond the tolerance, episodes closed today (at most exceso_max_h)
+        // Words for the led person (ADR 0053, QA of 0050): soaked at the start
+        // of each slot, and rained on in it (at the open, or under a shelter
+        // that lets a storm through).
+        std::array<bool, agenda_code::kSlots> wet_start{};
+        std::array<bool, agenda_code::kSlots> rained_on{};
         std::int32_t carried_min = 0;  // episode open at the end of the night (at most the tolerance), 0 if dry
         std::int32_t longest_min = 0;  // longest episode that ended today (or still open)
         bool soaked = false;           // soaked at some time today

@@ -49,7 +49,14 @@ void World::apply_due_orders() {
         // A copy: a system may submit orders (for later days) while applying it.
         const Order order = *orders_.find(id);
         OrderResult result;
-        if (order.kind == order_kind::kMarker) {
+        std::uint32_t vetoed = order_reason::kNone;
+        for (const auto& system : systems_) {
+            vetoed = system->veto(*this, order);
+            if (vetoed != order_reason::kNone) break;
+        }
+        if (vetoed != order_reason::kNone) {
+            result = OrderResult::rejected(vetoed);
+        } else if (order.kind == order_kind::kMarker) {
             result = OrderResult::applied();
         } else {
             for (auto& system : systems_) {

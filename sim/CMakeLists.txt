@@ -16,6 +16,7 @@ add_library(galsim_core STATIC
   src/livestock.cpp
   src/names.cpp
   src/needs.cpp
+  src/life.cpp
   src/weather.cpp
   src/wild_foods.cpp
   src/death_causes.cpp

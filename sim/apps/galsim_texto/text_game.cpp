@@ -645,7 +645,7 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
 
 void TextGame::intro(std::ostream& out) {
     if (!loaded_from_.empty()) {
-        out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
+        out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
             << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): "
             << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
@@ -660,7 +660,7 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
+    out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
         << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
         << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
@@ -1097,7 +1097,9 @@ void TextGame::show_houses(std::ostream& out) const {
 }
 
 bool TextGame::applied(std::uint32_t kind) const {
-    return food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind);
+    // The food carries out its norms (ADR 0031) and the construction the norm 100 (ADR 0043; QA 4 of 0050).
+    return (food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind)) ||
+           (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind));
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
@@ -1472,8 +1474,8 @@ std::string level_words(std::int32_t level, Sex sex) {
     return woman ? "maestra" : "maestro";
 }
 
-constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"las manos", "el trabajo de fuerza y oficio",
-                                                                "el monte", "la gente"};
+constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino de manos", "el trabajo de fuerza y oficio",
+                                                                "el monte", "tratar con la gente"};
 
 }  // namespace
 
@@ -1611,6 +1613,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
     }
     // Talent in words, only for aptitudes of something they already do (P130).
     std::string talent;
+    std::vector<std::string> good;
+    std::vector<std::string> hard;
     for (std::size_t a = 0; a < skill_code::kAptitudes; ++a) {
         bool known = false;
         for (std::size_t k = 0; k < data.skills.size(); ++k) {
@@ -1621,11 +1625,21 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         if (options_.details) {
             talent += std::string(talent.empty() ? "" : "; ") + kAptitudeWords[a] + " " + t.to_string(2);
         } else if (t >= Fixed::lit(1.15)) {
-            talent += std::string(talent.empty() ? "tiene mano para " : ", para ") + kAptitudeWords[a];
+            good.emplace_back(kAptitudeWords[a]);
         } else if (t <= Fixed::lit(0.85)) {
-            talent += std::string(talent.empty() ? "le cuesta " : ", le cuesta ") + kAptitudeWords[a];
+            hard.emplace_back(kAptitudeWords[a]);
         }
     }
+    // "Tiene mano para el monte y para tratar con la gente. Le cuesta el trabajo fino de manos." (QA 5)
+    const auto joined = [](const std::vector<std::string>& items, std::string_view glue) {
+        std::string text;
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            text += (i == 0 ? "" : i + 1 == items.size() ? std::string(" y ") + std::string(glue) : std::string(", ") + std::string(glue)) + items[i];
+        }
+        return text;
+    };
+    if (!good.empty()) talent += "Tiene mano para " + joined(good, "para ") + ".";
+    if (!hard.empty()) talent += std::string(talent.empty() ? "" : " ") + "Le cuesta " + joined(hard, "") + ".";
     if (options_.details) talent += "; constancia " + skills_->constancy(id).to_string(2);
     if (!talent.empty()) out << "  " << (options_.details ? "Talento: " : "") << talent << "\n";
 }
@@ -1688,8 +1702,8 @@ std::string TextGame::needs_note(PersonId id) const {
     const bool female = world_.people().all()[id - 1].sex == Sex::Female;
     const NeedsParams& p = needs_->data().params;
     std::vector<std::string> words;
-    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "agotada" : "agotado");
-    else if (n->evening_level < p.level_very) words.emplace_back(female ? "muy cansada" : "muy cansado");
+    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "acabó el día agotada" : "acabó el día agotado");
+    else if (n->evening_level < p.level_very) words.emplace_back(female ? "acabó el día muy cansada" : "acabó el día muy cansado");
     if (food_ != nullptr && food_->hunger_of(id) >= food_->data().params.hunger_low_days) {
         words.emplace_back(female ? "hambrienta" : "hambriento");
     }

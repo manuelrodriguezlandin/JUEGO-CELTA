@@ -50,6 +50,10 @@ public:
     // handle; otherwise apply or reject it. The world logs the outcome after
     // the events the system records while applying it.
     virtual OrderResult on_order(World& /*world*/, const Order& /*order*/) { return OrderResult::not_mine(); }
+    // Asked about every order due today before any system handles it: a
+    // reason (order_reason) rejects it whoever would have claimed it (the
+    // way of playing, ADR 0053); order_reason::kNone lets it through.
+    virtual std::uint32_t veto(const World& /*world*/, const Order& /*order*/) const { return 0; }
 };
 
 // Watches the daily loop of a world, for profiling tools only (galsim_bench

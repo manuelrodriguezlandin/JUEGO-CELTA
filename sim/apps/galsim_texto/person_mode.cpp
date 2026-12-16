@@ -38,6 +38,56 @@ std::string lower(std::string_view text) {
     return out;
 }
 
+// Lower case without accents, spaces and hyphens as '_': "Río y fuente" -> "rio_y_fuente".
+std::string folded(std::string_view text) {
+    std::string out;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto c = static_cast<unsigned char>(text[i]);
+        if (c == 0xC3 && i + 1 < text.size()) {
+            const auto d = static_cast<unsigned char>(text[i + 1]);
+            ++i;
+            switch (d) {
+                case 0xA1: case 0x81: out += 'a'; break;
+                case 0xA9: case 0x89: out += 'e'; break;
+                case 0xAD: case 0x8D: out += 'i'; break;
+                case 0xB3: case 0x93: out += 'o'; break;
+                case 0xBA: case 0x9A: case 0xBC: case 0x9C: out += 'u'; break;
+                case 0xB1: case 0x91: out += 'n'; break;
+                default: out += '_'; break;
+            }
+            continue;
+        }
+        if (c >= 'A' && c <= 'Z') out += static_cast<char>(c - 'A' + 'a');
+        else if (c == '-' || c == ' ') out += '_';
+        else out += static_cast<char>(c);
+    }
+    return out;
+}
+
+// Whether `word` is the id, the name or one of their words ("segar" in
+// segar_trillar, "monte" in "Pasto y monte").
+bool names_it(std::string_view word, std::string_view id, std::string_view name) {
+    const std::string w = folded(word);
+    if (w.empty()) return false;
+    for (const std::string& whole : {folded(id), folded(name)}) {
+        if (whole == w) return true;
+        std::size_t from = 0;
+        while (from <= whole.size()) {
+            const std::size_t to = std::min(whole.find('_', from), whole.size());
+            const std::string_view token = std::string_view(whole).substr(from, to - from);
+            if (token == w && token != "y") return true;
+            from = to + 1;
+        }
+    }
+    return false;
+}
+
+// The first letter in lower case, for a name in the middle of a sentence ("Estás en casa").
+std::string lower_first(std::string text) {
+    if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
+    return text;
+}
+
 std::optional<std::int64_t> number(std::string_view text) {
     if (text.empty() || text.size() > 9) return std::nullopt;
     std::int64_t value = 0;
@@ -82,6 +132,44 @@ std::string TextGame::rest_words(Fixed level, bool female) const {
     if (level < p.level_tired) return female ? "cansada" : "cansado";
     if (level < Fixed::from_int(75)) return female ? "algo cansada" : "algo cansado";
     return female ? "descansada" : "descansado";
+}
+
+PersonId TextGame::house_head(PersonId member) const {
+    const PersonId house = agenda_ != nullptr ? agenda_->household_of(member) : kNobody;
+    if (house == kNobody || assembly_ == nullptr) return house;
+    std::vector<PersonId> members;
+    for (const PersonId id : world_.people().living()) {
+        if (agenda_->household_of(id) == house) members.push_back(id);
+    }
+    const PersonId head = assembly_->head_of(world_, members, world_.days_elapsed());
+    return head != kNobody ? head : house;
+}
+
+std::string TextGame::hunger_words(bool female) const {
+    if (food_ == nullptr || led_ == kNobody) return {};
+    const std::int32_t days = food_->hunger_of(led_);
+    const std::int32_t low = food_->data().params.hunger_low_days;
+    const std::string n = std::to_string(days);
+    if (days >= low) return "Llevas " + n + " días pasando hambre: ya rindes menos";
+    if (days >= 5) return "Llevas " + n + " días pasando hambre y lo notas en el cuerpo";
+    if (days >= 2) return "Pasas hambre: llevas " + n + " días comiendo menos de lo que necesitas";
+    if (days == 1) return female ? "Tienes hambre: ayer te quedaste corta de comida" : "Tienes hambre: ayer te quedaste corto de comida";
+    const NeedsSystem::PersonNeeds* need = needs_ != nullptr ? needs_->person(led_) : nullptr;
+    if (need != nullptr && need->ate_pct == 0) return "Ayer no comiste";
+    if (need != nullptr && need->ate_pct < 100) return "Ayer comiste poco";
+    return {};
+}
+
+std::string TextGame::activity_list() const {
+    std::string text;
+    for (const Activity& a : agenda_->data().activities) text += (text.empty() ? "" : ", ") + lower_first(a.name);
+    return text;
+}
+
+std::string TextGame::place_list() const {
+    std::string text;
+    for (const AgendaPlace& p : agenda_->data().places) text += (text.empty() ? "" : ", ") + lower_first(p.name);
+    return text;
 }
 
 bool TextGame::rebuild_copy() {
@@ -139,7 +227,21 @@ std::string TextGame::slot_refusal_words(std::uint8_t why, std::uint8_t activity
     switch (why) {
         case slot_check::kSlot: return what + " no se hace a esta hora del día.";
         case slot_check::kAge: return "Aún eres muy joven para " + what + ".";
-        case slot_check::kSeason: return "En esta época no toca " + what + " en " + where + ".";
+        case slot_check::kSeason: return "En esta época no toca " + lower_first(what) + " en " + lower_first(where) + ".";
+        case slot_check::kPlace: {
+            std::string places;
+            if (activity < data.activities.size()) {
+                std::vector<std::uint8_t> seen;
+                for (const ActivityVariant& v : data.activities[activity].variants) {
+                    if (std::find(seen.begin(), seen.end(), v.place) != seen.end() || v.place >= data.places.size()) continue;
+                    seen.push_back(v.place);
+                }
+                for (std::size_t i = 0; i < seen.size(); ++i) {
+                    places += (i == 0 ? "" : i + 1 == seen.size() ? " o en " : ", en ") + lower_first(data.places[seen[i]].name);
+                }
+            }
+            return what + " no se hace en " + lower_first(where) + (places.empty() ? "." : ", sino en " + places + ".");
+        }
         case slot_check::kNearHome: return "Con la barriga tan crecida o con la criatura, no te alejas de casa.";
         case slot_check::kStrength: return "En tu estado no vas a cargar con " + what + ".";
         default: return "Eso no se puede.";
@@ -228,9 +330,10 @@ void TextGame::show_slot(std::ostream& out) {
     const Person& me = copy.people().all()[led_ - 1];
     const bool female = me.sex == Sex::Female;
     const PersonId house = agenda.household_of(led_);
+    const PersonId head = house_head(led_);
     out << "— " << kSlotTitle[slot_] << " · " << format_date_es(copy.date()) << " · " << plain_name(led_) << " ("
         << People::age_years(me, copy.days_elapsed()) << " años)"
-        << (house != kNobody && house != led_ ? ", de la casa de " + plain_name(house) : std::string()) << " —\n";
+        << (head != kNobody && head != led_ ? ", de la casa de " + plain_name(head) : std::string()) << " —\n";
     const SlotPlan* mine = agenda.plan(led_, slot_);
     if (mine == nullptr) {
         out << "Hoy no tienes nada que hacer.\n";
@@ -254,9 +357,9 @@ void TextGame::show_slot(std::ostream& out) {
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
-    out << "Estás en " << data.places[mine->place].name << (with.empty() ? ", sin nadie de los tuyos" : ", con " + with)
-        << ". Haces: " << data.activities[mine->activity].name;
-    if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << data.activities[mine->secondary].name;
+    out << "Estás en " << lower_first(data.places[mine->place].name) << (with.empty() ? ", sin nadie de los tuyos" : ", con " + with)
+        << ". Haces: " << lower_first(data.activities[mine->activity].name);
+    if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
     out << ".\n";
     // The weather of this slot.
     const DayWeather& w = copy_systems_.needs->weather_today(copy);
@@ -268,10 +371,10 @@ void TextGame::show_slot(std::ostream& out) {
     // What was expected of her before her decisions (§13).
     const SlotPlan* expected = agenda.expected(led_, slot_);
     if (expected != nullptr && (expected->activity != mine->activity || expected->place != mine->place)) {
-        out << "Se esperaba de ti: " << data.activities[expected->activity].name << " ("
-            << data.places[expected->place].name << ").\n";
+        out << "Se esperaba de ti: " << lower_first(data.activities[expected->activity].name) << " ("
+            << lower_first(data.places[expected->place].name) << ").\n";
     } else {
-        out << "Se espera de ti: " << data.activities[mine->activity].name << ".\n";
+        out << "Se espera de ti: " << lower_first(data.activities[mine->activity].name) << ".\n";
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -289,19 +392,29 @@ void TextGame::show_slot(std::ostream& out) {
                  : n->cold <= 10                     ? ". Anoche pasaste mucho frío"
                                                      : (female ? ". Anoche acabaste aterida" : ". Anoche acabaste aterido");
     }
-    if (food_ != nullptr && food_->hunger_of(led_) >= food_->data().params.hunger_low_days) {
-        state += female ? ". Tienes hambre de días" : ". Tienes hambre de días";
-    }
+    if (copy_exposure_.wet_start[slot_]) state += ". Llevas la ropa mojada";
+    const std::string hunger = hunger_words(female);
+    if (!hunger.empty()) state += ". " + hunger;
     out << "Cómo estás: " << state << ".\n";
     if (n != nullptr && (n->health == needs_code::kFever || n->health == needs_code::kChest)) {
         out << (n->health == needs_code::kChest ? "Tienes mal de pecho: deberías quedarte en cama."
                                                 : "Tienes calentura: deberías quedarte en casa.")
             << (needs_->out_of_bed(led_) ? "" : "") << "\n";
     }
-    if (w.rain[slot_] != weather_code::kDry && copy_exposure_.excess_min > 0 && slot_ < agenda_code::kEvening) {
-        out << "Hoy te empapas más de " << needs_->data().params.wet_tolerance_min / 60
-            << " horas: si sigues así, puedes caer " << (female ? "enferma" : "enfermo")
-            << " («secarse» para volver a casa a secarte antes de seguir).\n";
+    // Where the water comes from (QA 1, 0048: that it is understood why one falls ill).
+    if (copy_exposure_.rained_on[slot_]) {
+        out << (mine->place == agenda_code::kHome
+                    ? "Con este temporal, el abrigo no para el agua: aquí también te mojas.\n"
+                    : "Aquí te mojas.\n");
+    }
+    if ((copy_exposure_.rained_on[slot_] || copy_exposure_.wet_start[slot_]) && copy_exposure_.excess_min > 0 &&
+        slot_ < agenda_code::kEvening) {
+        out << "Hoy pasas " << (female ? "empapada" : "empapado") << " más de "
+            << needs_->data().params.wet_tolerance_min / 60 << " horas: si sigues así, puedes caer "
+            << (female ? "enferma" : "enfermo")
+            << (mine->place == agenda_code::kHome && copy_exposure_.rained_on[slot_]
+                    ? " (bajo el abrigo no hay dónde secarse con este temporal).\n"
+                    : " («secarse» para volver a secarte antes de seguir).\n");
     }
     out << "> seguir · hacer <tarea> [en <lugar>] · ir <lugar> · descansar · hablar <persona> como-esta|ayuda|cuidame"
            " · no-comer · comer-poco · secarse · aguantar · dormir · casa · yo · dias <N> · soltar · ayuda\n";
@@ -385,18 +498,33 @@ void TextGame::show_me(std::ostream& out) {
     const Person& me = world_.people().all()[led_ - 1];
     const bool female = me.sex == Sex::Female;
     out << plain_name(led_) << ", " << (female ? "mujer" : "hombre") << " de "
-        << People::age_years(me, world_.days_elapsed() + 1) << " años, de la casa de "
-        << plain_name(copy_systems_.agenda->household_of(led_)) << ".\n";
-    out << "Al empezar el día estás " << rest_words(copy_levels_[0], female) << ".";
-    const std::string note = needs_note(led_);
-    if (!note.empty()) out << " " << note << ".";
+        << People::age_years(me, world_.days_elapsed() + 1) << " años, de la casa de " << plain_name(house_head(led_))
+        << ".\n";
+    // The morning and last night are two moments (QA 5): both, said as such.
+    out << "Al empezar el día estás " << rest_words(copy_levels_[0], female);
+    const NeedsSystem::PersonNeeds* n = needs_->person(led_);
+    if (n != nullptr) {
+        const std::string night = rest_words(n->evening_level, female);
+        if (night != rest_words(copy_levels_[0], female)) out << " (anoche te acostaste " << night << ")";
+    }
+    out << ".";
+    const std::string hunger = hunger_words(female);
+    if (!hunger.empty()) out << " " << hunger << ".";
+    if (n != nullptr) {
+        static constexpr const char* kHealth[] = {"", "Tienes tos.", "Tienes calentura.", "Tienes mal de pecho.",
+                                                  "Te recuperas del mal de pecho."};
+        if (n->health > 0 && n->health < std::size(kHealth)) out << " " << kHealth[n->health];
+        if (n->wet_excess_min > 0) {
+            out << " Ayer pasaste " << (female ? "empapada" : "empapado") << " más de "
+                << needs_->data().params.wet_tolerance_min / 60 << " horas.";
+        }
+    }
     out << "\n";
     show_skill_sheet(led_, out);
 }
 
 void TextGame::show_home(std::ostream& out) {
-    const PersonId house = copy_systems_.agenda->household_of(led_);
-    out << "Tu casa es la de " << plain_name(house) << ". Duerme " << sleeps_text(led_) << "; " << house_state_text(led_)
+    out << "Tu casa es la de " << plain_name(house_head(led_)) << ". Duerme " << sleeps_text(led_) << "; " << house_state_text(led_)
         << ".\n";
     if (food_ != nullptr) {
         for (const HouseFood& h : food_->houses(world_, castro_)) {
@@ -449,19 +577,24 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         r.params = {p0, p1, p2, 0};
         return r;
     };
+    // Ids, names or one of their words, without accents (QA 4: "segar", "pescar", "río", "monte").
     const auto find_activity = [&](std::string_view word) -> std::optional<std::uint8_t> {
-        const std::string w = lower(word);
+        std::optional<std::uint8_t> found;
         for (std::size_t a = 0; a < data.activities.size(); ++a) {
-            if (lower(data.activities[a].id) == w || lower(data.activities[a].name) == w) return static_cast<std::uint8_t>(a);
+            if (!names_it(word, data.activities[a].id, data.activities[a].name)) continue;
+            if (found) return std::nullopt;  // two match: not this way
+            found = static_cast<std::uint8_t>(a);
         }
-        return std::nullopt;
+        return found;
     };
     const auto find_place = [&](std::string_view word) -> std::optional<std::uint8_t> {
-        const std::string w = lower(word);
+        std::optional<std::uint8_t> found;
         for (std::size_t p = 0; p < data.places.size(); ++p) {
-            if (lower(data.places[p].id) == w || lower(data.places[p].name) == w) return static_cast<std::uint8_t>(p);
+            if (!names_it(word, data.places[p].id, data.places[p].name)) continue;
+            if (found) return std::nullopt;
+            found = static_cast<std::uint8_t>(p);
         }
-        return std::nullopt;
+        return found;
     };
     const auto in_slot = [&]() {
         if (slot_ < agenda_code::kSlots) return true;
@@ -485,8 +618,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     if (command == "ayuda" || command == "?") {
         out << "Modo persona: vives el día de " << plain_name(led_) << " franja a franja.\n"
                "  seguir                 haces lo que se espera de ti y pasas a la franja siguiente\n"
-               "  hacer <tarea> [en <lugar>]   cambias de tarea (las tareas y lugares, como en «agenda»)\n"
-               "  ir <lugar>             vas a otro sitio y descansas allí\n"
+               "  hacer <tarea> [en <lugar>]   cambias de tarea: " << activity_list() << "\n"
+               "  ir <lugar>             vas a otro sitio y descansas allí: " << place_list() << "\n"
                "  descansar              descansas esta franja donde estás\n"
                "  hablar <persona> como-esta|ayuda|cuidame   con alguien que está contigo\n"
                "  no-comer · comer-poco  te saltas la comida siguiente o comes la mitad\n"
@@ -511,14 +644,14 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         }
         const std::optional<std::uint8_t> activity = find_activity(rest[0]);
         if (!activity) {
-            out << "No conozco la tarea «" << rest[0] << "» (mira «agenda» en el organizador).\n";
+            out << "No conozco la tarea «" << rest[0] << "». Las tareas: " << activity_list() << ".\n";
             return true;
         }
         std::optional<std::uint8_t> place;
         if (rest.size() >= 3 && lower(rest[1]) == "en") {
             place = find_place(rest[2]);
             if (!place) {
-                out << "No conozco el lugar «" << rest[2] << "».\n";
+                out << "No conozco el lugar «" << rest[2] << "». Los lugares: " << place_list() << ".\n";
                 return true;
             }
         } else {
@@ -529,6 +662,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                 if (!v.active_in(month)) continue;
                 if (!place || (expected != nullptr && v.place == expected->place)) place = v.place;
             }
+            // Out of season: its usual place, so that the refusal says «en esta época no».
+            if (!place && !data.activities[*activity].variants.empty()) place = data.activities[*activity].variants.front().place;
             if (!place) place = agenda_code::kHome;
         }
         set_slot(*activity, *place);
@@ -538,7 +673,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         if (!in_slot()) return true;
         const std::optional<std::uint8_t> place = rest.empty() ? std::nullopt : find_place(rest[0]);
         if (!place) {
-            out << "Di adónde: ir <lugar> (casa, croa, campos, monte…).\n";
+            out << "Di adónde: ir <lugar> (" << place_list() << ").\n";
             return true;
         }
         set_slot(agenda_code::kRest, *place);
@@ -618,6 +753,11 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     }
     if (command == "secarse" || command == "aguantar") {
         if (!in_slot()) return true;
+        if (copy_systems_.needs->weather_today(*copy_).rain[slot_] == weather_code::kDry &&
+            !copy_exposure_.wet_start[slot_]) {
+            out << "Ahora no llueve y llevas la ropa seca: no hay nada que secar ni que aguantar.\n";
+            return true;
+        }
         if (decide(request(order_kind::kPersonWet, static_cast<std::int64_t>(slot_), command == "secarse" ? 0 : 1, 0), out)) {
             out << (command == "secarse" ? "Si llevas la ropa mojada, primero a secarte." : "Aguantas la ropa mojada.") << "\n";
         }

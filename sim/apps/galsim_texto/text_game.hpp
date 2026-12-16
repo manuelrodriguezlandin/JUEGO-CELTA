@@ -196,6 +196,13 @@ private:
     void close_day(std::ostream& out, bool quiet);
     std::string slot_refusal_words(std::uint8_t why, std::uint8_t activity, std::uint8_t place) const;
     std::string rest_words(Fixed level, bool female) const;
+    // The head of a person's house as the assembly and «gente» say it (QA 3 of 0050).
+    PersonId house_head(PersonId member) const;
+    // The hunger of the led person in words, from the first day (P460, provisional); empty if none.
+    std::string hunger_words(bool female) const;
+    // "Descansar, labrar, …" and "casa, castro, …" for the help and the errors (QA 4).
+    std::string activity_list() const;
+    std::string place_list() const;
 
     std::string name_of(PersonId id) const;
     std::string plain_name(PersonId id) const;  // without the id
