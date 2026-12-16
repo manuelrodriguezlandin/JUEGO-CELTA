@@ -112,6 +112,12 @@ struct ConsumptionBand {
     Fixed man;
 };
 
+// Share of the hunger excess mortality by age (P106, Iria: weighted mean 1).
+struct HungerWeight {
+    std::int32_t from_age = 0;
+    Fixed weight;
+};
+
 struct SpeciesFood {
     Fixed births_per_head;       // births a year per head
     Fixed milk_litres_per_birth;
@@ -161,7 +167,8 @@ struct FoodParams {
     Fixed work_hunger_mid;
     Fixed work_short_ration;
     Fixed short_ration;
-    Fixed hunger_mortality_factor;
+    // With long hunger, background mortality x (1 + k x the weight of the age).
+    Fixed hunger_mortality_k;
     std::int32_t hunger_child_age = 5;
     std::int32_t hunger_elder_age = 60;
     Fixed own_ration;
@@ -206,6 +213,7 @@ class FoodData {
 public:
     FoodParams params;
     std::vector<ConsumptionBand> bands;  // ascending from age 0
+    std::vector<HungerWeight> hunger_weights;  // ascending from age 0
     std::array<SpeciesFood, food_code::kSpecies> species{};
     ClimateParams climate;
     std::array<WeatherEventDef, food_code::kEvents> events{};
@@ -214,6 +222,8 @@ public:
 
     // Consumption units of a person of `age` (without pregnancy or nursing).
     Fixed units_for(std::int64_t age_years, Sex sex) const noexcept;
+    // Weight of `age_years` in the hunger excess mortality.
+    Fixed hunger_weight(std::int64_t age_years) const noexcept;
     // Seed needed per hectare (kg): yield per hectare / yield per seed.
     Fixed seed_kg_per_ha() const noexcept;
 };

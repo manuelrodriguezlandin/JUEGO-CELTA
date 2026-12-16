@@ -376,6 +376,10 @@ int main(int argc, char** argv) {
     if (wanted("C3") || wanted("C4")) {
         std::int64_t d_normal = 0, d_bad = 0, d_scarce = 0, v_normal = 0, v_bad = 0;
         double w_normal = 0, w_bad = 0;
+        int acorn_more = 0;
+        const auto acorn_share = [](const RunResult& r) {
+            return r.eaten > 0 ? static_cast<double>(r.eaten_acorns) / static_cast<double>(r.eaten) : 0.0;
+        };
         for (int s = 1; s <= pairs; ++s) {
             RunOptions o;
             o.years = 2;
@@ -396,6 +400,7 @@ int main(int argc, char** argv) {
             v_bad += b.deaths_window_vulnerable;
             w_normal += n.work_apr_jul_y2;
             w_bad += b.work_apr_jul_y2;
+            if (acorn_share(b) > acorn_share(n)) ++acorn_more;
         }
         const double bad = pct(static_cast<double>(d_bad - d_normal), static_cast<double>(d_normal));
         const double scarce = pct(static_cast<double>(d_scarce - d_normal), static_cast<double>(d_normal));
@@ -406,8 +411,11 @@ int main(int argc, char** argv) {
                          true, bad >= 30 && bad <= 150});
         lines.push_back({"C3b", "año malo: ≥ 60 % del exceso en menores de 5 y mayores de 60", fmt("%.1f %%", vuln), true,
                          vuln >= 60});
-        lines.push_back({"C3c", "escasez frente a normal: de 0 a +30 % de muertes", fmt("%+.1f %%", scarce), true,
-                         scarce >= 0 && scarce <= 30});
+        lines.push_back({"C3c", "escasez frente a normal: de 0 a +15 % de muertes", fmt("%+.1f %%", scarce), true,
+                         scarce >= 0 && scarce <= 15});
+        const double more = pct(acorn_more, pairs);
+        lines.push_back({"C3d", "la bellota pesa más en la energía del año malo que en la del normal en ≥ 80 % de los pares",
+                         fmt("%.1f %%", more), true, more >= 80});
         const double work = w_normal > 0 ? 100.0 * (1.0 - w_bad / w_normal) : 0.0;
         lines.push_back({"C4", "año malo: el trabajo de los adultos de abril a julio del año 2 baja un 5–25 %",
                          fmt("%.1f %% (factor de trabajo por hambre; aún no hay horas)", work), true,

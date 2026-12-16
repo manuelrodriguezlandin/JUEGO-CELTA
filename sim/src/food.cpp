@@ -112,7 +112,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("trabajo_hambre_media", "factor", &FP::work_hunger_mid, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("trabajo_racion_corta", "factor", &FP::work_short_ration, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("racion_corta", "proporcion", &FP::short_ration, Fixed::lit(0), Fixed::lit(1)),
-    fslot<FP>("mortalidad_hambre_factor", "factor", &FP::hunger_mortality_factor, Fixed::lit(1), Fixed::lit(20)),
+    fslot<FP>("mortalidad_hambre_k", "factor", &FP::hunger_mortality_k, Fixed::lit(0), Fixed::lit(20)),
     islot<FP>("edad_hambre_nino", "anios", &FP::hunger_child_age, 0, 18),
     islot<FP>("edad_hambre_mayor", "anios", &FP::hunger_elder_age, 30, 120),
     fslot<FP>("racion_propia", "proporcion", &FP::own_ration, Fixed::lit(0.5), Fixed::lit(1)),
@@ -228,6 +228,19 @@ std::string parse_food(const json::Value& document, FoodData& data) {
                 return where + ": the bands must start at 0 and go up";
             }
             data.bands.push_back(band);
+        } else if (type == "peso_hambre") {
+            HungerWeight w;
+            const std::optional<std::int64_t> from =
+                record.find("desde") != nullptr ? record.find("desde")->as_int() : std::nullopt;
+            if (!from || *from < 0 || *from > 120) return where + ": \"desde\" must be an age 0-120";
+            w.from_age = static_cast<std::int32_t>(*from);
+            if (!fixed_in(record.find("peso"), Fixed::lit(0), Fixed::lit(5), w.weight)) {
+                return where + ": \"peso\" must be a number in 0-5";
+            }
+            if (data.hunger_weights.empty() ? w.from_age != 0 : w.from_age <= data.hunger_weights.back().from_age) {
+                return where + ": the hunger weights must start at 0 and go up";
+            }
+            data.hunger_weights.push_back(w);
         } else if (type == "especie") {
             std::size_t code = kSpecies;
             for (std::size_t s = 0; s < kSpecies; ++s) {
@@ -258,6 +271,7 @@ std::string parse_food(const json::Value& document, FoodData& data) {
         if (!species_seen[s]) return "comida: missing species \"" + std::string(kSpeciesIds[s]) + "\"";
     }
     if (data.bands.empty()) return "comida: missing \"unidad_consumo\" records";
+    if (data.hunger_weights.empty()) return "comida: missing \"peso_hambre\" records";
     const FoodParams& p = data.params;
     if (p.initial_acorn_weeks_min > p.initial_acorn_weeks_max || p.initial_herd_min > p.initial_herd_max) {
         return "comida: a minimum above its maximum";
@@ -350,6 +364,14 @@ Fixed FoodData::units_for(std::int64_t age_years, Sex sex) const noexcept {
         if (age_years >= band.from_age) units = sex == Sex::Female ? band.woman : band.man;
     }
     return units;
+}
+
+Fixed FoodData::hunger_weight(std::int64_t age_years) const noexcept {
+    Fixed weight = Fixed::zero();
+    for (const HungerWeight& w : hunger_weights) {
+        if (age_years >= w.from_age) weight = w.weight;
+    }
+    return weight;
 }
 
 Fixed FoodData::seed_kg_per_ha() const noexcept {
@@ -1301,9 +1323,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             s.last_shortage = last_shortage;
             if (s.hunger < p.hunger_long_days || demography_ == nullptr) continue;
             const std::int64_t age = People::age_years(all[id - 1], today);
-            if (age >= p.hunger_child_age && age < p.hunger_elder_age) continue;
             const Fixed q = demography_->params().annual_q(age);
-            const Fixed chance = q * (p.hunger_mortality_factor - Fixed::one()) / Fixed::from_int(kDaysPerYear);
+            const Fixed chance = q * p.hunger_mortality_k * data_.hunger_weight(age) / Fixed::from_int(kDaysPerYear);
             if (world.stream(stream_key(kPurposeHunger, id, static_cast<std::uint64_t>(today))).chance(chance)) {
                 deaths.push_back(id);
             }

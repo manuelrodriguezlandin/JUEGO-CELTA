@@ -1028,7 +1028,7 @@ FOOD_PARAMETERS = {
     "hambre_media_dias": ("dias", 1, 365, "int"), "hambre_larga_dias": ("dias", 1, 365, "int"),
     "trabajo_hambre_baja": ("factor", 0, 1, "num"), "trabajo_hambre_media": ("factor", 0, 1, "num"),
     "trabajo_racion_corta": ("factor", 0, 1, "num"), "racion_corta": ("proporcion", 0, 1, "num"),
-    "mortalidad_hambre_factor": ("factor", 1, 20, "num"), "edad_hambre_nino": ("anios", 0, 18, "int"),
+    "mortalidad_hambre_k": ("factor", 0, 20, "num"), "edad_hambre_nino": ("anios", 0, 18, "int"),
     "edad_hambre_mayor": ("anios", 30, 120, "int"), "racion_propia": ("proporcion", 0.5, 1, "num"),
     "racion_propia_minima": ("proporcion", 0.5, 1, "num"),
     "margen_escasez_semanas": ("semanas", 0, 26, "int"), "dias_entre_escaseces": ("dias", 1, 365, "int"),
@@ -1089,6 +1089,7 @@ def check_food(rel, records: list, errors: list[str]) -> None:
     seen: dict = {}
     species: set[str] = set()
     last_band = None
+    last_weight = None
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -1107,6 +1108,16 @@ def check_food(rel, records: list, errors: list[str]) -> None:
             for key in ("mujer", "hombre"):
                 if not is_number(rec.get(key)) or not 0.1 <= rec[key] <= 2:
                     errors.append(f"{where}: '{key}' debe ser un número entre 0,1 y 2")
+        elif kind == "peso_hambre":
+            start = rec.get("desde")
+            if not is_int(start) or not 0 <= start <= 120:
+                errors.append(f"{where}: 'desde' debe ser una edad de 0 a 120")
+                continue
+            if (last_weight is None and start != 0) or (last_weight is not None and start <= last_weight):
+                errors.append(f"{where}: los pesos del hambre empiezan en 0 y van subiendo")
+            last_weight = start
+            if not is_number(rec.get("peso")) or not 0 <= rec["peso"] <= 5:
+                errors.append(f"{where}: 'peso' debe ser un número entre 0 y 5")
         elif kind == "especie":
             if rec.get("id") not in FOOD_SPECIES:
                 errors.append(f"{where}: las especies son {FOOD_SPECIES}")
@@ -1118,13 +1129,15 @@ def check_food(rel, records: list, errors: list[str]) -> None:
                 if not is_number(rec.get(key)) or not 0 <= rec[key] <= hi:
                     errors.append(f"{where}: '{key}' debe ser un número entre 0 y {hi}")
         else:
-            errors.append(f"{where}: 'tipo' debe ser parametro, unidad_consumo o especie")
+            errors.append(f"{where}: 'tipo' debe ser parametro, unidad_consumo, peso_hambre o especie")
     for missing in sorted(set(FOOD_PARAMETERS) - set(seen)):
         errors.append(f"{rel}: falta el parámetro '{missing}'")
     for missing in [s for s in FOOD_SPECIES if s not in species]:
         errors.append(f"{rel}: falta la especie '{missing}'")
     if last_band is None:
         errors.append(f"{rel}: faltan las unidades de consumo")
+    if last_weight is None:
+        errors.append(f"{rel}: faltan los pesos del hambre por edad")
     p = seen
     for low, high in (("bellota_inicial_minima", "bellota_inicial_maxima"),
                       ("ganado_inicial_minimo", "ganado_inicial_maximo"),

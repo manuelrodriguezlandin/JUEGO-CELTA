@@ -54,6 +54,60 @@
       "nota": "Mayores de 60."
     },
     {
+      "id": "peso_hambre_0",
+      "tipo": "peso_hambre",
+      "desde": 0,
+      "peso": 0.66,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). Menores de 1 año: la lactancia los protege en parte."
+    },
+    {
+      "id": "peso_hambre_1",
+      "tipo": "peso_hambre",
+      "desde": 1,
+      "peso": 1.52,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 1 a 4 años: el destete, lo más frágil."
+    },
+    {
+      "id": "peso_hambre_5",
+      "tipo": "peso_hambre",
+      "desde": 5,
+      "peso": 0.76,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 5 a 14 años."
+    },
+    {
+      "id": "peso_hambre_15",
+      "tipo": "peso_hambre",
+      "desde": 15,
+      "peso": 0.76,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 15 a 49 años. En Ferrol 1769 la crisis fue «mucho más aguda entre los adultos» (Martín García 2001: 265)."
+    },
+    {
+      "id": "peso_hambre_50",
+      "tipo": "peso_hambre",
+      "desde": 50,
+      "peso": 1.14,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 50 a 64 años."
+    },
+    {
+      "id": "peso_hambre_65",
+      "tipo": "peso_hambre",
+      "desde": 65,
+      "peso": 1.42,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 65 años o más."
+    },
+    {
       "id": "uc_embarazo_lactancia",
       "tipo": "parametro",
       "valor": 0.15,
@@ -390,13 +444,13 @@
       "nota": "Ración desde la que se rinde menos (P107)."
     },
     {
-      "id": "mortalidad_hambre_factor",
+      "id": "mortalidad_hambre_k",
       "tipo": "parametro",
-      "valor": 3,
+      "valor": 1.6,
       "unidad": "factor",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
-      "nota": "Con hambre larga, la mortalidad de fondo de los menores de edad_hambre_nino y los mayores de edad_hambre_mayor se multiplica por este factor (P106: empezar por 3 y ajustar con C2 y C3)."
+      "nota": "Con hambre larga, la mortalidad de fondo de cada persona se multiplica por 1 + k × el peso de su edad (registros peso_hambre). P106 revisada por Iria; k se ajusta hasta cumplir C2 y C3."
     },
     {
       "id": "edad_hambre_nino",
