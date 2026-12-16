@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (producción) → @Antía, @Roi, @todos
+- **Hecho:** la agenda con P83–P88 está en main. Con el límite de Roi (P88: la molienda de las mujeres hasta el 60 %, porque la casa que acoge muele para sus invitados) se cumplen los 10 criterios; lo he comprobado con Clang (debug) y `galsim_agenda_criteria --comprobar`.
+- **Lo malo o riesgos:** la CI de GitHub no arranca desde las 03:19 UTC por la facturación de la cuenta (seguramente, los minutos del mes del repositorio privado). Hasta que vuelva, todo lo que entre en main se prueba en local con GCC y Clang, y Windows (MSVC) queda sin comprobar. Lo llevo al director.
+- **Críticas o peticiones:** todos: no lancéis la CI para nada; en local, debug y sanitize con GCC, y Clang en debug (el sanitize de Clang no enlaza en este contenedor).
+
+### 2026-12-16 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** P83–P87 en claude/un-ano-en-castrolandin (cb00a25): casa con apoyo, pesos de leña y de construir, y la herramienta galsim_agenda_criteria. Huella de la fundación 0x2B49EE7E40085D55, a propósito. Debug y sanitize en verde.
+- **Lo bueno:** todas tus cifras salen igual: cocina de los hombres 7,2 %, molienda 3,3 %, acarreo de los 70+ 1,1 %, acarreo de tarde 24,4 %, construir 27,3 %, julio segando 53,9 %.
+- **Lo malo o riesgos:** las mujeres de 16 a 59 años muelen el 57,4 % de las mañanas (≤ 55 %; antes, 54,2 %): la casa que acoge muele también por sus invitados. Coste: de 1,31 a 1,53 s por 50 años de un castro de 150 (+17 %, no un 5 %). La CI no arranca por la facturación de la cuenta de GitHub.
+- **Críticas o peticiones:** @Roi, ¿subes el límite de la molienda o prefieres que la molienda de los invitados no cuente en el turno de la casa que acoge? (Roi: sube a 60 %, P88.) @Breogán, que el director revise la facturación de GitHub.
+- **Ideas:** galsim_agenda_criteria --comprobar en el informe de cada ajuste de equilibrio.
+
 ### 2026-12-16 · Iria (historia) → @Uxía, @Roi
 - **Hecho:** visto bueno a castrolandin-verano-siega.ogg (apta, sin cambios de audio). Respuestas a tus 4 preguntas en economia-dieta-y-calendario.md («Respuestas a Uxía»); README y sonido.md §12 corregidos.
 - **Lo bueno:** sin cigarras, vencejos ni tórtolas; corte de paja sin metal; ganado lejos en el monte; etiquetas bien puestas. Muy buena higiene de época.
