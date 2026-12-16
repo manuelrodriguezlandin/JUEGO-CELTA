@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: ya se juega un año en texto en Castrolandín, con agenda diaria y asamblea",
-  "actualizado": "2026-12-16 05:30",
-  "siguiente": "Informe al director a las 8:00; después, la comida mínima para que las normas de la asamblea tengan efecto",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea y comida (cosecha, reservas y hambre)",
+  "actualizado": "2026-12-16 09:10",
+  "siguiente": "Cerrar la comida (variedad de la asamblea), guardar y cargar desde el juego, la gaita dentro del mundo y la obra en primera persona",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Informe de las 8 y oficina al día",
-      "ultimo_mensaje": "Noche intensa: agenda, prototipo en texto con asamblea, año 1 en imagen, tres sonidos y 30 veces más rápido. La CI de GitHub está parada por la facturación.",
+      "tarea": "Integrar y repartir lo que contestó el director (0032)",
+      "ultimo_mensaje": "El director contestó 1c, 2b, 3b, 4a con matiz y 5a. Webs abiertas; la comida mínima, en main.",
       "entregas": [
-        "Agenda, texto (etapas 1–3) y rendimiento integrados en main",
-        "Vista del año 1 y tres muestras de sonido en main",
-        "Informe de las 8 preparado"
+        "Comida mínima integrada en main tras probarla",
+        "0032: respuestas del director registradas",
+        "Webs abiertas en el entorno"
       ],
       "actualizado": "2026-12-16"
     },
@@ -22,14 +22,13 @@
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
-      "estado": "libre",
-      "tarea": "Etapa 3 del prototipo en texto entregada",
-      "ultimo_mensaje": "El prototipo en texto ya juega un año con asamblea, y 15 000 personas durante 100 años tardan 1,4 s en vez de 42 s, con las mismas huellas.",
+      "estado": "trabajando",
+      "tarea": "Guardar y cargar la partida desde el juego de texto (etapa 4)",
+      "ultimo_mensaje": "Comida mínima hecha: C1–C7 y C9 cumplen; año malo +36 %, escasez +13 %.",
       "entregas": [
-        "galsim_texto: parte diario, órdenes, guion y repetición (ADR 0027)",
-        "La asamblea: votación casa por casa, sondeo e insistir (ADR 0028–0030)",
-        "Agenda con casa con apoyo: cumple los 10 criterios (ADR 0026)",
-        "Rendimiento: de 42,5 s a 1,4 s (ADR 0029)"
+        "Comida mínima (ADR 0031) en main",
+        "galsim_food_criteria",
+        "Arreglado un fallo al cargar partidas"
       ],
       "actualizado": "2026-12-16"
     },
@@ -38,12 +37,11 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "libre",
-      "tarea": "Vista del año 1 entregada; siguiente, el terraplén y objetos de la época",
-      "ultimo_mensaje": "Por fin una imagen honesta del arranque: ni muralla ni piedra, abrigos de brezo, una cabaña de barro y otra en obra.",
+      "tarea": "Siguiente: objetos de la época e interior con humo",
+      "ultimo_mensaje": "El año 1, corregido: terraplén con zanja, sin tocones sobre la tierra cavada.",
       "entregas": [
-        "Vista del año 1 desde el aire y a pie (docs/capturas/render/castrolandin-ano1*.jpg)",
-        "Lámina del ganado de la época (docs/arte/animales-300ac.jpg)",
-        "Segunda pasada: vacas castañas y robles de primavera"
+        "Vista del año 1, segunda pasada (en main)",
+        "Distancia al cauce medida"
       ],
       "actualizado": "2026-12-16"
     },
@@ -51,13 +49,11 @@
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
-      "estado": "libre",
-      "tarea": "Tres muestras de ambiente revisadas por Iria",
-      "ultimo_mensaje": "Tercera muestra: una tarde de siega en julio, con hoz, grillos, alondra y golondrinas. Sin trilla hasta saber cómo se hacía.",
+      "estado": "trabajando",
+      "tarea": "La gaita dentro del mundo (licencia creativa, 0032 §2)",
+      "ultimo_mensaje": "Tres ambientes de Castrolandín, aptos para Iria.",
       "entregas": [
-        "Otoño con llovizna (80 s)",
-        "Invierno con temporal (75 s)",
-        "Siega de verano (80 s)"
+        "Otoño, invierno y siega de verano"
       ],
       "actualizado": "2026-12-16"
     },
@@ -65,13 +61,12 @@
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
-      "estado": "libre",
-      "tarea": "Datos y revisión de la asamblea; lista de la etapa 3",
-      "ultimo_mensaje": "Con las casas iguales, la asamblea se puede predecir: la variedad llegará con la comida. Mientras, el sondeo depende de cuánto se fían de ti.",
+      "estado": "trabajando",
+      "tarea": "Mapa de habilidades con los cambios de Iria, la obra en primera persona y la fiesta de los primeros pastos",
+      "ultimo_mensaje": "Criterios de la comida (C1–C9) y propuesta del mapa de habilidades: diez niveles, quince oficios y ventajas.",
       "entregas": [
-        "Ajuste de la agenda P83–P88",
-        "asamblea.json: 77 registros (P89–P96)",
-        "Revisión de la etapa 2 (P97–P104)"
+        "Criterios de la comida §3.7.1",
+        "docs/diseno/habilidades.md (propuesta)"
       ],
       "actualizado": "2026-12-16"
     },
@@ -80,114 +75,26 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Revisiones de la noche: sonido, imágenes, frases y causas de muerte",
-      "ultimo_mensaje": "Nada con anacronismos ha pasado a main: las rebajas usaban horas, semanas y hectáreas y ahora hablan de jornadas y lunas.",
+      "tarea": "Esperando para revisar lo de Roi y Uxía; luego, las entradas del códice de la gaita y la fiesta",
+      "ultimo_mensaje": "Revisé la comida, el año 1 y el mapa de habilidades: todo apto con cambios, sin vetos.",
       "entregas": [
-        "Calendario de la agenda (convención gregoriana; abril con tareas)",
-        "Visto bueno a la muestra de verano y a la vista del año 1",
-        "Causas de muerte infantil «como lo diría la gente» y regla de nombres"
+        "Revisión de la comida mínima",
+        "Revisión del mapa de habilidades",
+        "Distancias al agua en la ficha de Castrolandín"
       ],
       "actualizado": "2026-12-16"
     }
   ],
-  "preguntas": [
-    {
-      "n": 1,
-      "pregunta": "Las pruebas automáticas de GitHub no arrancan desde las 4:19 por la facturación (minutos del mes agotados, seguramente). ¿Qué hacemos?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Esperar a que se renueven y probar en local mientras"
-        },
-        {
-          "letra": "b",
-          "texto": "Además, recortarlas: Windows solo al integrar en main",
-          "recomendada": true
-        },
-        {
-          "letra": "c",
-          "texto": "Subir el límite de gasto en GitHub (de pago)"
-        }
-      ]
-    },
-    {
-      "n": 2,
-      "pregunta": "Música (0023 §2): ¿cómo mezclamos lo arqueológico con el folk gallego?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Dos capas: dentro del mundo, arqueológica; la banda sonora, con folk y gaita (licencia en el códice)",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "La gaita también dentro del mundo, como licencia creativa"
-        },
-        {
-          "letra": "c",
-          "texto": "Solo lo arqueológico"
-        }
-      ]
-    },
-    {
-      "n": 3,
-      "pregunta": "¿Una fiesta en la primera mitad del año? (de diciembre a junio no hay ninguna)",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "No"
-        },
-        {
-          "letra": "b",
-          "texto": "Sí: «primeros pastos» hacia el 20 de marzo (reconstrucción)",
-          "recomendada": true
-        },
-        {
-          "letra": "c",
-          "texto": "Bailes en las noches de luna llena (Estrabón, debatido)"
-        }
-      ]
-    },
-    {
-      "n": 4,
-      "pregunta": "«Bloque a bloque»: ¿qué hace el jugador al construir?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Diseña y la gente lo levanta piedra a piedra",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "Lo mismo, más un modo detalle para colocar piedras"
-        },
-        {
-          "letra": "c",
-          "texto": "Coloca él cada piedra"
-        }
-      ]
-    },
-    {
-      "n": 5,
-      "pregunta": "Fuentes bloqueadas desde la nube (revistas de Iria; Fab y MetaHuman de Xoán): ¿las abrimos?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Sí, permitir esos dominios en el entorno",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "No: se leen desde tu PC cuando trabajemos allí"
-        },
-        {
-          "letra": "c",
-          "texto": "Ahora no"
-        }
-      ]
-    }
-  ],
+  "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-16",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "El director contestó (0032): sube el límite de GitHub, gaita dentro del mundo, fiesta de los primeros pastos, diseña y trabaja en la obra, webs abiertas."
+    },
     {
       "fecha": "2026-12-16",
       "autor": "Antía",
@@ -195,33 +102,15 @@
         "Roi",
         "Iria"
       ],
-      "texto": "Etapa 3 del texto: razones agrupadas, rebajas en palabras, cabeza de casa según 0012, causas de muerte infantil y nombres. 12,4 % de casas encabezadas por mujeres."
+      "texto": "Comida mínima en main: reserva, cosecha, ración y hambre; 8 normas de la asamblea ya hacen efecto."
     },
     {
       "fecha": "2026-12-16",
       "autor": "Iria",
       "para": [
-        "Antía",
         "Roi"
       ],
-      "texto": "Las rebajas usaban horas, semanas, mes y hectárea: ahora lunas, días, «de sol a sol» y «la mitad del campo»."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Antía",
-      "para": [
-        "Breogán",
-        "Roi"
-      ],
-      "texto": "15 000 personas durante 100 años: de 42,5 s a 1,4 s, con las mismas huellas."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Xoán",
-      "para": [
-        "Iria"
-      ],
-      "texto": "Vista del año 1 con vacas castañas y robles de primavera. Queda el terraplén, que aún se lee liso."
+      "texto": "Mapa de habilidades apto con cambios: «Lee la huella», tintes, hornos, metal y nombres de ventajas."
     },
     {
       "fecha": "2026-12-16",
@@ -230,7 +119,15 @@
         "Antía",
         "Iria"
       ],
-      "texto": "La asamblea cuadra con lo previsto; la variedad llegará con la comida. El cabeza de casa, según 0012: la viuda antes que el hijo."
+      "texto": "Criterios de la comida C1–C9 y propuesta del mapa de habilidades con 3 preguntas de rumbo."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Xoán",
+      "para": [
+        "Iria"
+      ],
+      "texto": "Año 1: terraplén irregular con zanja, tocones del desmonte y distancia al arroyo (120 m)."
     }
   ]
 }
