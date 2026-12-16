@@ -33,7 +33,7 @@ _Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 
 
 **¿Es la gaita un instrumento «celta»?**
 - **La idea popular** une la gaita a los celtas y a Galicia, Escocia o Irlanda, y la presenta como herencia de la Edad del Hierro.
-- **Lo que dicen las fuentes:** las gaitas de odre se conocen en muchas regiones de Europa, de Asia y del norte de África, y no hay ninguna prueba de que la gaita gallega desciende de la música de los castros. Que aquella gente fuera o no «celta» es, además, otro debate abierto (lo contamos en «¿Cómo se llamaban?», `castrenos-galaicos-y-celtas.md`).
+- **Lo que dicen las fuentes:** las gaitas de odre se conocen en muchas regiones de Europa, de Asia y del norte de África, y no hay ninguna prueba de que la gaita gallega descienda de la música de los castros. Que aquella gente fuera o no «celta» es, además, otro debate abierto (lo contamos en «¿Cómo se llamaban?», `castrenos-galaicos-y-celtas.md`).
 - **Nuestra postura:** la gaita gallega es medieval, y la «música celta» de hoy, con sus escalas, sus arpas y sus gaitas, no tiene relación demostrada con la Edad del Hierro.
 
 **¿Cuánto creer a Estrabón y a Silio?**
@@ -74,7 +74,7 @@ Las melodías son **nuevas**, compuestas para el juego. No usamos melodías trad
 - Suetonio, *Nerón* 54. Traducción de J. C. Rolfe (Loeb), en LacusCurtius. Cotejado el 15-12-2026.
 - Corominas, J. y Pascual, J. A. (1980–1991): *Diccionario crítico etimológico castellano e hispánico* (DCECH), s. v. GAITA. Madrid: Gredos. Leído en una copia escaneada (15-12-2026).
 - Jiménez Pasalodos, R.; García Serrano, J. Á. y García Benito, C.: «Una posible boquilla de bucina de cuerno en el *ager Turiasonense*». *Turiaso* XXIV: 9–21. <https://dialnet.unirioja.es/descarga/articulo/9157606.pdf>. Leído el 15-12-2026.
-- Le Barbier Ramos, E. (2006): «Evolución de la zanfona a través de las imágenes». *Liño* 12: 141–150 (pp. 142–143 para el tratado atribuido a Odón de Cluny, el Pórtico da Gloria y Portomarín). <https://dialnet.unirioja.es/descarga/articulo/2106678.pdf>. Leído el 16-12-2026. La última página del artículo está [SIN VERIFICAR].
+- Le Barbier Ramos, E. (2006): «Evolución de la zanfona a través de las imágenes». *Liño* 12 (páginas numeradas 142–151 en el PDF; la primera, sin número). Pp. 142–143: el tratado atribuido a Odón de Cluny, el Pórtico da Gloria y Portomarín. <https://dialnet.unirioja.es/descarga/articulo/2106678.pdf>. Leído el 16-12-2026.
 
 **Citada a través de otros** (consulta directa pendiente):
 - Carpintero Arias, P.: *Os instrumentos musicais na tradición galega*. Consello da Cultura Galega, edición en línea. Es la obra de referencia para las fechas de cada instrumento; solo hemos visto resúmenes del buscador.
