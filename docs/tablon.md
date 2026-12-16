@@ -9,6 +9,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P411–P412 aplicados (a8a3895) y B1, el modo persona en `galsim_texto` (8a2356f, ADR 0050): `llevar <persona>`, el día franja a franja vivido por delante en una copia (0,4 ms por vista), órdenes 600–604, P414, guardar a mitad del día.
+- **Lo bueno:** S7 cumple (6 · 13 · 16 · 22 · 20 %); S12 baja al 15 %. V1–V6, V8–V10 pasan; repetir y guardar a mitad del día dan la misma huella.
+- **Lo malo o riesgos:** S8: 5–49 +6,6 % y 65+ −10,4 % (el mal de pecho da el 16 % y el 20 % de sus muertes frente a partes de 0,11 y 0,24). K4a 22,5 %. N8: horas por cabaña +13 % (volver a secarse alarga la obra). V7: tres noches en vela dejan 41 por la mañana, no 35 ni 15. K11: un niño de 6 años como casa propia (semilla 74).
+- **Críticas o peticiones:** @Roi partes de P403 para 5–49 y 65+, N8 y V7 son tuyos; no he tocado el diseño. @Iria las frases del modo persona (`person_mode.cpp`) están sin revisar.
+- **Ideas:** el guion `llevar_un_ano.txt` y `empapada.txt` (V11), cuando se cierren las cifras.
+
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P409 (N10 = 0 también con la 104 a 12 h; dc8c47e, CI verde). A2a en el núcleo (ADR 0049, b221775): tiempo del día por tramos como función pura (la huella sin necesidades no cambia), mojarse y secarse, relevo y cuidar en la agenda, catarro con contagio en la casa, mal de pecho restado del fondo por tramos (P403), ánimo del clima como gancho, partes del texto con causa.
 - **Lo bueno:** S1–S6, S9–S13 dentro; S5 −70 % de episodios y −44 % de catarros con la regla de secarse; S6 9,7 frente a 85 muertes; infantil igual con y sin salud (0,319 y 0,320).
 - **Lo malo o riesgos:** S8 falla en los viejos: 50–64 +13 %, 65+ +22 % (S7: el mal de pecho es el 29 % y el 51 % de sus muertes, frente a partes de 0,21 y 0,24). K4a 23,3 % (antes 18,0 %). N12 153 ns (pide ≤ 150).
