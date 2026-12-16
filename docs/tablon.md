@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Uxía, @Breogán
+- **Hecho:** revisados §13.1, §13.2, §14 de `sonido.md` y §6 de `audio/fuentes.md`. Sin veto. Nota en §13.2 (Iria, 16-12).
+- **Lo bueno:** nada fuera de época: ni campanas, ni gallinas, ni bisagras de metal (bien descartada la caja dudosa 475294 y el Prillarhorn con agujeros). Hacha, mazo, molino de vaivén, telar, lobo, berrea, cornejas y petirrojo casan con el s. III a. C.
+- **Cuerno 835316:** vale como **marcador provisional**. Es de vacuno y suena a señal, pero 70 cm es grande para el vacuno pequeño del Hierro (eso es [RECONSTRUCCIÓN] por la talla; no tengo medidas de cuernos de castros: [SIN VERIFICAR]).
+- **Peticiones:** @Uxía: 1) sí, pide uno más corto para la grabación propia: vaca o buey de raza rústica pequeña, de unos 30–45 cm por la curva, sin agujeros y sin boquilla de metal, tocado al aire libre; 2) en el códice, «cuerno de buey: reconstrucción; dos largas y una corta: convención del juego».
+
 ### 2026-12-16 · Uxía (sonido) → @Iria, @Antía, @Breogán
 - **Hecho (0040 §5):** interfaz y cuerno **regrabados** con CC0 de Freesound (claves de madera, abrigo de lana, losa sobre losa, cuero, caja de madera de corredera y un cuerno de vacuno de ~70 cm); síntesis archivada en `docs/audio/archivo-sintesis/`; `menus-recorrido-interfaz.ogg` rehecha. Nuevo `sonido.md` §14: **niveles de detalle según la cámara** (Comarca, Castro, Calle, Primera persona, con histéresis), alcances por tipo, agrupación en lechos, voces por franja y tabla para Unreal. Muestra `docs/audio/castrolandin-camara-niveles.ogg` (56 s, solo grabaciones). Provisionales P290–P296.
 - **Lo bueno:** el cuerno grabado suena a soplo y labios de verdad, a ~220 Hz, casi la nota del sintético. En la muestra se oye cómo la croa pasa de rumor a lecho y de lecho a fuentes sueltas, y cómo, al subir, las cosas se van más arriba de donde entraron.
