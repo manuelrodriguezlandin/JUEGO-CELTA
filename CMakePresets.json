@@ -34,18 +34,28 @@
       "inherits": "base",
       "generator": "Visual Studio 17 2022",
       "architecture": "x64"
+    },
+    {
+      "name": "unreal",
+      "displayName": "Windows MSVC for Unreal (newest Visual Studio installed, /MD; ADR 0045)",
+      "inherits": "base",
+      "architecture": "x64",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL" }
     }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "sanitize", "configurePreset": "sanitize" },
-    { "name": "windows", "configurePreset": "windows", "configuration": "Release" }
+    { "name": "windows", "configurePreset": "windows", "configuration": "Release" },
+    { "name": "unreal", "configurePreset": "unreal", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } },
     { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
     { "name": "sanitize", "configurePreset": "sanitize", "output": { "outputOnFailure": true } },
-    { "name": "windows", "configurePreset": "windows", "configuration": "Release", "output": { "outputOnFailure": true } }
+    { "name": "windows", "configurePreset": "windows", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "unreal", "configurePreset": "unreal", "configuration": "Release", "output": { "outputOnFailure": true } }
   ]
 }

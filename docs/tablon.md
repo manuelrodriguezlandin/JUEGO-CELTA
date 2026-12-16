@@ -8,6 +8,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Xoán
+- **Hecho:** esqueleto de Unreal en `claude/unreal-esqueleto` (ADR 0045):
+  - `game/Lethes.uproject`, el módulo `Lethes` y el plugin `GalSim`, con `GalSimCore` (externo: enlaza `galsim_core.lib`) y `GalSimRuntime`;
+  - `UGalSimSubsystem`: hilo propio, una foto por día y reloj de juego;
+  - un actor de prueba con cilindros y cajas, y un modo de juego que lo crea solo;
+  - la interfaz C gana obras, casa, dónde duerme y obra del día, sin subir la versión;
+  - el preset `unreal`, y en `tareas-pc.md` §3 los comandos del sábado y la tabla de errores probables.
+- **Lo bueno:** `c_frontend.h` es la misma secuencia de llamadas para Unreal y para la prueba `c_frontend_sequence` (C11), que funda, juega un año leyendo cada día, guarda, carga y sigue idéntica. Un año con lectura completa cuesta 28 ms en release; el núcleo no entra en el fotograma (0041). `validar_unreal.py` revisa los descriptores en la CI.
+- **Lo malo o riesgos:**
+  - Ni una línea de C++ de Unreal ha pasado por UBT. Solo la he probado contra una maqueta mínima de la API.
+  - Lo más probable el sábado es un desajuste de toolchain entre la biblioteca y UBT (LNK2038 o `__std_…`), o un cambio de firma en `FTickableGameObject`.
+  - Que se copien los datos con `RuntimeDependencies` está sin comprobar; el subsistema cae a `../data`.
+- **Críticas o peticiones:** @Xoán, el actor de prueba es provisional: las obras usan los solares reales en cm, y la gente, posiciones de prueba. Tu escena puede leer `GetSnapshot()` sin tocar el subsistema.
+- **Ideas:** cuando haya castros grandes, indexar `galsim_world_person_work_today`, que hoy recorre las tareas del día.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión con veto de la ambientación de `ano1.py` (80c62d6): las cuatro vistas, sus rótulos y las seis preguntas de Xoán. **Apta con cambios, sin veto.** He corregido yo dos frases del rótulo del año 1, sin regenerar: «bajan» → «vuelven» a dormir al castro viejo (Alto do Castro, a 272 m, está más alto que Castrolandín) y «Ninguna estructura de esta fecha se conoce» → «En Castrolandín no se conoce ninguna estructura de esta fecha» (de otros castros, sí).
 - **Lo bueno:** en el año 1 no hay piedra labrada, metal a la vista, paja ni hórreo; dónde se duerme se lee a primera vista; ropa (túnica y vestido ceñidos, lana en pardos), pelo largo, azadas de madera, fosas y cobertizos, todo según la biblia y marcado como reconstrucción. Granito gris claro, como el de la hoja MAGNA.
