@@ -36,7 +36,7 @@ _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos:
 
 _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noche con «1d» → [0051](0051-direccion-visual-de-los-menus.md)._
 
-_Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referencias-y-ritmo.md): los dos modos de juego. Propuesta completa en [`../diseno/modos-de-juego.md`](../diseno/modos-de-juego.md) (nombres provisionales: **El común** y **Una vida**, P420). Posturas de Iria, Antía y Xoán: pendientes._
+_Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referencias-y-ritmo.md): los dos modos de juego. Propuesta completa en [`../diseno/modos-de-juego.md`](../diseno/modos-de-juego.md) (nombres provisionales: **El común** y **Una vida**, P420). Postura de Iria: en cada pregunta (revisión en [`../diseno/modos-de-juego-revision-iria.md`](../diseno/modos-de-juego-revision-iria.md)); Antía y Xoán: pendientes._
 
 ### 18. ¿Se puede pasar de un modo al otro dentro de una campaña, y con qué límites?
 
@@ -56,7 +56,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué verías:** lo de hoy, con objetivos de los dos tipos a la vez.
     - **Qué supone:** lo más fiel a la letra de la visión, pero la diferencia de ritmo y de mecánicas que pides no se notaría.
 - **★ b, porque** cada modo tiene su identidad (lo que pides en 0052) sin perder lo que da la visión: bajar a ver de cerca es lo que hace útil al gestor, y mirar el mundo con los ojos de tu persona es lo que hace única a Una vida.
-  - **Roi:** b. **Iria, Antía y Xoán:** pendiente.
+  - **Roi:** b.
+  - **Iria:** b. Sin problema histórico en ninguna; en b, que en Una vida el mapa y el castro se vean con lo que sabe tu persona es lo más fiel. **Antía y Xoán:** pendiente.
 - **Para el chat:** a) cerrado; **b) ★ un modo principal con ventana al otro**; c) libre, como hoy.
 
 ### 19. ¿Cuánto manda el jugador en El común?
@@ -77,7 +78,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué verías:** hasta que la aprueban, nadie va.
     - **Qué supone:** lo más fiel a lo castreño, pero lento: lo de cada día espera a la estación y no llega el «medianamente automatizado» que pides.
 - **★ b, porque** da la fluidez que pides sin inventar un señor, y el «no» con su razón es lo que hace que la gente parezca gente.
-  - **Roi:** b. **Iria, Antía y Xoán:** pendiente.
+  - **Roi:** b.
+  - **Iria:** b. La a es licencia creativa (no hay señor: modelo segmentario, Sastre 2004: 102; habría que anotarla en el códice). Ojo con la c: la asamblea de cabezas de casa también es [RECONSTRUCCIÓN] (Fernández-Götz y Liceras-Garrido 2019: 184–185, con ejemplos de la Galia y la Celtiberia), no un dato; b, «pedir y que te digan que no», es la lectura más prudente. **Antía y Xoán:** pendiente.
 - **Para el chat:** a) como un señor; **b) ★ encargos que se aceptan o no, y la asamblea para lo grande**; c) solo influencia.
 
 ### 20. El combate y la guerra en cada modo
@@ -96,7 +98,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué verías:** en El común, un informe con lo que pasó y sus consecuencias.
     - **Qué supone:** lo más barato ahora; El común se queda sin «lo militar» jugable hasta la Fase 6.
 - **★ a, porque** es lo que pides en cada modo y encaja con la visión: *Mount & Blade* es justo el puente entre la pelea de uno y la batalla de muchos. Por coste, conviene empezar por la persona (peleas y caza) y dejar las batallas para la Fase 6.
-  - **Roi:** a. **Iria, Antía y Xoán:** pendiente (Antía y Xoán, sobre el coste de animación en Unreal).
+  - **Roi:** a.
+  - **Iria:** a, con dos matices: antes de Roma no hay batallas de muchos (robos e incursiones de 3–20, [RECONSTRUCCIÓN]); las batallas grandes llegan con Roma. Armas: lanza, jabalina, puñal y escudo pequeño; sin espadas largas ni armaduras, y la honda [SIN VERIFICAR]. **Antía y Xoán:** pendiente (coste de animación).
 - **Para el chat:** **a) ★ dos escalas: KCD en Una vida, tarjetas por casa en El común**; b) un solo combate como Mount & Blade; c) en El común se resuelve solo hasta la Fase 6.
 
 ### 21. ¿Qué mueve el juego en Una vida?
@@ -115,7 +118,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué verías:** libertad total, como *RimWorld* o *Dwarf Fortress*.
     - **Qué supone:** lo más barato; mucho riesgo de aburrimiento para quien no se inventa sus metas.
 - **★ a, porque** da el «siempre hay algo que hacer» de *Kingdom Come* sin escribir un mundo entero a mano, y lo que pasa sale de tu partida.
-  - **Roi:** a. **Iria, Antía y Xoán:** pendiente.
+  - **Roi:** a.
+  - **Iria:** a. Las historias escritas, con su certeza marcada y sin dioses con nombre ni mitos inventados (pregunta 9); la b obligaría a escribir mucho que no sabemos. **Antía y Xoán:** pendiente.
 - **Para el chat:** **a) ★ ambiciones + la gente te pide cosas + pocas historias escritas**; b) historia escrita como KCD; c) sin objetivos.
 
 ### 22. ¿Cómo de libre es la conversación?
@@ -129,12 +133,13 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** todo sale de frases escritas con la guía de habla; partida reproducible; mucho que escribir, pero bajo control.
   - **b) Texto libre con un modelo de lenguaje (una IA) que habla por cada persona.**
     - **Qué verías:** escribes lo que quieras y te contesta.
-    - **Qué supone:** lo más libre; pero respuestas que nadie revisa (anacronismos, contradicciones con lo que pasa en el juego), partidas que no se pueden repetir, coste por uso o un modelo pesado en el PC, y dependencia de terceros.
+    - **Qué supone:** lo más libre; pero respuestas que nadie revisa (anacronismos, contradicciones con lo que pasa en el juego), partidas que no se pueden repetir, coste por uso o un modelo pesado en el PC, y dependencia de terceros. **Iria:** sin revisión posible de lo que dice, choca con el rigor histórico; solo como licencia anotada en el códice.
   - **c) Mezcla: escribes a tu manera y el juego lo lleva al tema más cercano de a).**
     - **Qué verías:** preguntas como quieras; a veces no te entiende y te ofrece temas.
     - **Qué supone:** algo más de trabajo que a, sin los riesgos de b; se puede añadir después de a.
 - **★ a ahora, y c más adelante si la echas en falta,** porque a da sorpresa con lo que pasa de verdad en tu partida y mantiene el rigor de lo que dice la gente; b rompe las dos cosas.
-  - **Roi:** a. **Iria, Antía y Xoán:** pendiente.
+  - **Roi:** a.
+  - **Iria:** a, y c más adelante si lleva siempre a frases revisadas. **La b tiene un problema histórico serio:** un modelo de lenguaje dirá cosas sin revisar (dioses con nombre, Roma, «celtas», moneda, giros de hoy) y yo no podría darle el visto bueno: solo entraría como licencia del director, anotada en el códice. **Antía y Xoán:** pendiente.
 - **Para el chat:** **a) ★ temas del momento + charlar de… + la gente te aborda**; b) texto libre con IA; c) escribes y el juego lo traduce a un tema.
 
 ### 5. Arco en la caza indígena del Hierro

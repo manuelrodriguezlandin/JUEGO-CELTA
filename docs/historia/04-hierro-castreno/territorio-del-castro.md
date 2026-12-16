@@ -161,6 +161,7 @@ El director quiere poder «gobernar más de un castro y formar un tipo de dinast
 2. **Castrolandín y Alto do Castro comparten zona:** a 750 m, lo histórico es una zona común con dos castros emparentados, no dos zonas en competencia.
 3. **La seguridad de la zona** es una reducción del riesgo de robo, no una garantía.
 4. **Gobernar varios castros:** pregunta de la Fase 5 con la tabla de §7.7 delante.
+5. **Lo que se conoce al empezar (niebla del mapa, 0052; 16-12-2026).** Las isocronas de Fábrega (15 y 30 min en el Hierro II, 45 en el Hierro I; §1–§4) son el **entorno de trabajo diario**, no el límite de lo que la gente conocía. Lo conocido es mayor: el pasto y la caza llevan más lejos, y las bodas y visitas unen a los castros del grupo (a unas 2 h, Fábrega 2005: 145). Propuesta [RECONSTRUCCIÓN]: **conocido** = el entorno de 30 min y los caminos hasta los castros del grupo y los collados y vados de paso (hasta 1–2 h); **de oídas** = lo que está más allá de la sierra o del río grande y los castros con parientes lejanos; **nada** de lo que esté a más de una o dos jornadas. Para Castrolandín, la gente sale de Alto do Castro (a 750 m), donde vivió generaciones: conoce el valle.
 
 ## 10. Lagunas
 

@@ -393,11 +393,14 @@ def scene(args):
     C.ellipsoid(g, "hide", pk + P(0.08, DOOR + 40 + 180, -0.20), (0.11, 0.10, 0.19), math.radians(DOOR + 40),
                 cols=np.tile([0.30, 0.25, 0.20], (14 * 9, 1)))
     pk = peg(DOOR - 30, 1.40)
+    hd = pk + np.array([0, 0, -0.13])       # the sickle hangs by its wooden handle; the iron blade below
+    C.pole(g, "wood", pk + np.array([0, 0, 0.02]), hd, 0.016, 6)
+    pk = hd + np.array([0, 0, 0.03])
     arc = [pk + P(0.02, DOOR - 30 + 180, 0) + np.array([0, 0, -0.03]) +
            np.array([0.14 * math.sin(t) * math.cos(math.radians(DOOR + 60)), 0.14 * math.sin(t) *
                      math.sin(math.radians(DOOR + 60)), -0.10 * (1 - math.cos(t))]) for t in np.linspace(0, 2.4, 10)]
     for p0, p1 in zip(arc[:-1], arc[1:]):
-        C.pole(g, "iron", p0, p1, 0.006, 4)
+        C.pole(g, "iron", p0, p1, 0.012, 5)
     C.pole(g, "wood_old", pk + [0, 0, 0.02], pk + [0, 0, -0.03] + P(0.02, DOOR - 30 + 180, 0) * 0, 0.014, 6)
     pk = peg(DOOR - 46, 1.45)
     sv, sf, scol = [], [], []
@@ -459,6 +462,8 @@ def scene(args):
         v, f, mi, cc = buf.arrays()
         build.new_mesh_object("sleepers", v, f, mats=people_mats, mat_idx=mi, colors=cc)
     # Comea, crouched by the hearth: at night banking the embers, by day feeding the fire.
+    # (Not in the door view: from there she and Burnus are only heads cut by the frame.)
+    people_on = args.vista != 2
     o = dict(Ty[2]["trabajo"])
     o.pop("pose", None)
     o["props"] = []
@@ -470,6 +475,8 @@ def scene(args):
     v, f, mi, cc = creatures.person(321, "F", 33, "crouch", outfit=o)
     spot = np.array([hx + 0.95 * math.cos(math.radians(DOOR + 75)), hy + 0.95 * math.sin(math.radians(DOOR + 75))])
     pob = build.new_mesh_object("comea", v, f, mats=people_mats, mat_idx=mi, colors=cc)
+    if not people_on:
+        pob.hide_render = True
     pob.location = (float(spot[0]), float(spot[1]), 0.0)
     pob.rotation_euler = (0, 0, math.atan2(hy - spot[1], hx - spot[0]))
     # Burnus sits on a log by the fire, awake (the night watch of §10.2), his sayo over his back.
@@ -480,7 +487,7 @@ def scene(args):
     o2["cloak"] = {"colour": tuple(sayo_dark), "bottom": 0.30}
     if o2.get("brooch"):
         o2["brooch_col"] = col("hueso")
-    if day or args.sentado:
+    if (day or args.sentado) and people_on:
         v, f, mi, cc = creatures.person(322, "M", 48, "sit", outfit=o2)
         spot2 = np.array([hx + 0.95 * math.cos(math.radians(DOOR + 238)), hy + 0.95 * math.sin(math.radians(DOOR + 238))])
         pb = build.new_mesh_object("burnus", v, f, mats=people_mats, mat_idx=mi, colors=cc)
@@ -560,10 +567,10 @@ CAPTION_DAY = [
     "que se queda bajo el tejado y sale entre el brezo; las vasijas, el molino de vaivén y el haz de brezo; quién hace qué; la ropa y la gente.",
 ]
 CAPTION_DOOR = [
-    "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma; hay hoces de hierro en Galicia desde finales",
-    "del s. VII a. C. (Torroso). RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo; dónde se guardan las cosas:",
-    "la hoz, el zurrón, el odre y un sayo en clavijas de madera junto a la puerta (sin clavos de hierro), el cesto de la comida colgado de",
-    "un cabrio por los ratones, el haz de brezo y las vasijas contra la pared; la luz de la puerta en el humo; la ropa y la gente.",
+    "Dato (arqueología de los castros): no hay chimeneas antes de Roma (el humo sale por el techo); hay hoces de hierro en Galicia desde",
+    "finales del s. VII a. C. (Torroso). RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo; dónde se guardan",
+    "las cosas: la hoz, el zurrón, el odre y un sayo en clavijas de madera junto a la puerta (sin clavos de hierro), el cesto de la comida",
+    "colgado de un cabrio por los ratones, el haz de brezo y las vasijas contra la pared; la luz de la puerta en el humo.",
 ]
 
 

@@ -159,6 +159,12 @@
   - Nunca «el río del olvido»: ese sobrenombre y su leyenda vienen de autores griegos y romanos (Estrabón III 3, 5; Mela III).
   - El Umia y el Gallo no aparecen en las fuentes antiguas que hemos leído; para ellos, «el río».
 
+### 4.6 «Charlar de…»: asuntos de la época (modos de juego, 0052; 16-12-2026)
+
+- **Sí** (lo que sale de la vida del castro, [RECONSTRUCCIÓN] con la biblia): el tiempo y lo que viene (lluvia, helada, la siega); el ganado (una vaca que pare, el lobo); la caza y los rastros; el río y la pesca (el salmón que sube); la obra y las casas; los parientes de otros castros y las bodas por venir; el castro viejo y lo que contaban los mayores (sin nombres de dioses ni relatos concretos inventados); lo que se dice de los de otro valle; un sueño; una broma; una canción; el banquete o la fiesta que viene; quién cura bien; el herrero y el metal que llega de fuera.
+- **No:** dioses con nombre (Bandua, Nabia, Lugus… son de inscripciones romanas, siglos después; pregunta 9); druidas; Breogán, Ith y la torre (relato irlandés medieval, *Lebor Gabála*); mouros, meigas y la Santa Compaña (folclore posterior); Roma y los romanos (en el 300 a. C. nadie en Cuntis los conoce); dinero, precios o mercados; castañas o maíz.
+- **Con cuidado:** barcos del sur con vasijas y vino. Hay importaciones mediterráneas en las Rías Baixas en el Hierro II [SIN VERIFICAR la fecha y el lugar exactos para el 300 a. C.]; como rumor lejano («dicen que en la costa…»), no como algo que se vea en Cuntis.
+
 ## 5. Nombres propios: tal como están documentados
 
 - **Personas** (`data/nombres.json`):

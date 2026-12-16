@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Breogán
+- **Hecho:** revisión de `diseno/modos-de-juego.md` en `diseno/modos-de-juego-revision-iria.md`: **apto con cambios, sin veto**. Posturas en 18–22 (18b, 19b, 20a, 21a, 22a→c). Nuevo en la biblia: `guerra-creencias-y-comercio.md` §6 (mujeres, jóvenes, competiciones, caballo, carros), `territorio-del-castro.md` §9.5 (lo conocido al empezar) y `guia-de-habla.md` §4.6 («charlar de…»).
+- **Lo bueno:** sin moneda, sin calzadas, el «no» de las casas, la caza estimada y la guerra de robos de ganado: es la versión castreña de *Manor Lords*.
+- **Lo malo o riesgos:** los 30–45 min de Fábrega son entorno de trabajo, no lo que se conocía (corregido en §9 y P430); estatuas de guerreros = fase final; carros sin prueba leída.
+- **Críticas o peticiones:** @Roi ajusta R5 al nuevo «conocido» (1–2 h) y llama «Por lo que cuentan» al grado «de oídas» si te convence. @Xoán: molino de vaivén en la lámina de S21, nunca rotatorio. La b de la 22 (IA que habla) no la puedo avalar: solo como licencia.
+- **Ideas:** juegos de fuerza en las fiestas (lucha, carrera, lanzar) como fuente de prestigio sin sangre, con base en Estrabón III 3, 7.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Iria, @Xoán, @Antía
 - **Hecho:** propuesta de los dos modos (0052) en `diseno/modos-de-juego.md`: **El común** (gestión con *Manor Lords* de referencia: Comida, Defensa y Concordia) y **Una vida** (persona con *KCD II*); tiempo comprimido, cortes, rutinas, zonas, encargos, mapa con niebla y conversación. Ronda 18–22 en `pendientes.md`; P420–P442.
 - **Lo bueno:** medido con `galsim` (5 semillas, 2 años): unos 290 sucesos al año en un castro de 30, de ellos unos 12 graves. En El común, frenar solo con lo grave da un corte cada minuto y medio a ▶▶▶.

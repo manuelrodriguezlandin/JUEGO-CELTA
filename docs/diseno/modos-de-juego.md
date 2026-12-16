@@ -72,7 +72,7 @@ Inicio ─► Campaña o Mundo libre ─► ¿Quieres tutorial? (solo la 1.ª ve
                                            └─ Una vida ─► Ajustes (S4) ─► ¿Quién eres? (S5) ─► Personalizar (S6) ─► Estampa ─► juego
 ```
 
-- **S21 · Cómo quieres jugar** (P421): dos láminas grandes, a pantalla partida, con el paisaje vivo detrás. A la izquierda, el castro desde lo alto al atardecer; a la derecha, unas manos que muelen junto al hogar. Debajo de cada una, el nombre, una línea y **tres cosas que harás** («Marcar campos y cotos», «Decidir en la asamblea», «Defender el castro» · «Trabajar con tus manos», «Hablar con los tuyos», «Cumplir tus ambiciones»). Nada más. En una campaña, la lámina lleva además los objetivos del primer capítulo en ese modo.
+- **S21 · Cómo quieres jugar** (P421): dos láminas grandes, a pantalla partida, con el paisaje vivo detrás. A la izquierda, el castro desde lo alto al atardecer; a la derecha, unas manos que muelen junto al hogar (en molino de vaivén, de rodillas: el rotatorio es raro hacia el 300 a. C., Iria). Debajo de cada una, el nombre, una línea y **tres cosas que harás** («Marcar campos y cotos», «Decidir en la asamblea», «Defender el castro» · «Trabajar con tus manos», «Hablar con los tuyos», «Cumplir tus ambiciones»). Nada más. En una campaña, la lámina lleva además los objetivos del primer capítulo en ese modo.
 - **El común no pide personaje.** No hay «la tuya»: si bajas a alguien (según la 18), eliges en el momento.
 - **S5 · ¿Quién eres? más limpio** (P422):
   - **Tres tarjetas grandes** con la figura de cuerpo entero (la de «Tú», 0044 §5), el nombre, la edad y **una sola línea** que sale de su estado («Su casa sube con menos grano»). Debajo, tres iconos: casa, oficio en que destaca y situación. Se acabó el texto largo de la versión anterior.
@@ -133,11 +133,11 @@ La barra del gestor (`menus.md` §4.1) se ordena en **tres pilares grandes**, co
 - **Lo que se ve:** «Tranquilos», «Atentos» o «En peligro», con la causa («Han visto extraños por el vado»), cuántos pueden luchar y si hay refugio (recinto, foso, parapeto).
 - **Antes de Roma,** la guerra es de **robos de ganado e incursiones pequeñas** (3–8 personas en castros de 30–70; `guerra-creencias-y-comercio.md`, [RECONSTRUCCIÓN]). Defender es ver venir (vigías y visibilidad, `territorio-del-castro.md` §2), avisar (el cuerno), meter el ganado y a la gente dentro, y plantar cara.
 - **Atacar o vengarse lo decide la asamblea,** que elige quién dirige la partida (el de más prestigio). Ir cuesta brazos en el campo y vidas; no ir cuesta prestigio y anima al ladrón.
-- **Sin ejército permanente:** cada hombre adulto puede luchar (y algunas mujeres y jóvenes, según Iria). Las tarjetas de grupo (como las de *Manor Lords*) son **por casa**, con el retrato de quien la encabeza, no por regimiento (según la 20).
+- **Sin ejército permanente:** cada hombre adulto puede luchar; en una incursión salen sobre todo hombres jóvenes; **en la defensa extrema del propio castro, todos los que pueden**, mujeres y jóvenes incluidos ([RECONSTRUCCIÓN] con Apiano, *Iber.* 71–72, episodio de los brácaros; Iria, `guerra-creencias-y-comercio.md` §6). Las tarjetas de grupo (como las de *Manor Lords*) son **por casa**, con el retrato de quien la encabeza, no por regimiento (según la 20).
 
 **3. Concordia (el orden público castreño).**
 - **Qué es:** si las casas se llevan bien. No hay guardias ni cárcel; hay quejas, disputas, impagos, robos dentro del castro, casas que amenazan con irse y, en el extremo, violencia y división (`cooperacion-y-conflicto.md` §5–§6).
-- **Lo que la sube:** comer todos, un reparto que se ve justo, devolver lo que se debe (*roga*), fiestas y banquetes, la obra común compartida, mediar a tiempo.
+- **Lo que la sube:** comer todos, un reparto que se ve justo, devolver la ayuda recibida (la *roga*, palabra de hoy: solo en el códice, Iria), fiestas y banquetes, la obra común compartida, mediar a tiempo.
 - **Lo que la baja:** hambre desigual, encargos que cargan siempre a la misma casa, deudas sin pagar, ofensas y muertes sin compensar, rivalidades, insistir demasiado en la asamblea.
 - **Lo que hace:** con poca concordia, la gente se escaquea más, las casas votan contra el que se queja, estallan disputas y, al final, un grupo se va a fundar otro sitio (ADR 0010). Es el equivalente de la aprobación de *Manor Lords*, que decide si llegan o se van familias.
 - **Las herramientas del jugador:** proponer en la asamblea una compensación, una fiesta, un reparto o una mediación; repartir mejor los encargos; bajar a hablar (según la 18).
@@ -208,10 +208,10 @@ El cuerpo (andar, correr, cargar, trabajar con gesto, luchar), lo que lleva («T
 
 ### 5.7 Combate (según la 20; provisional en el detalle)
 
-- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*); palo y hacha de trabajo; a mano limpia.
+- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha; las estatuas de guerreros son de la fase final, así que llevarlas al 300 a. C. es [RECONSTRUCCIÓN]): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
 - **Como *Kingdom Come*, adaptado:** golpes con dirección (pocas: arriba, al lado y estocada), parar con la *caetra* en el momento justo (es pequeña: se para activamente, no se esconde uno detrás), esquivar, lanzar la jabalina. La **resistencia** es la de tu persona (descanso y hambre, 0047): una persona cansada o hambrienta pelea peor. Las **heridas** son las de la salud (cortes, golpes, sangrar, días en cama), con la que cura.
 - **Cuándo se lucha:** robos de ganado, peleas entre personas (a puños o con palo; la asamblea juzga después), caza peligrosa (el jabalí que embiste), y en una batalla como un combatiente más. Si tu persona dirige el grupo, da órdenes sencillas (seguidme, aguantad, retirada), como en *Mount & Blade*.
-- **Juegos de fuerza:** Estrabón habla de competiciones entre los montañeses (III 3, 7; → Iria). Si se confirma, la lucha y las carreras en las fiestas sirven para entrenar y ganar prestigio sin sangre.
+- **Juegos de fuerza:** Estrabón describe competiciones de los montañeses: pugilato, carrera, escaramuza y combate por grupos (III 3, 7, cotejado; [DEBATIDO] su alcance, Sastre 2004 las liga a los grandes castros tardíos). En versión modesta ([RECONSTRUCCIÓN]), la lucha y las carreras en las fiestas sirven para entrenar y ganar prestigio sin sangre.
 
 ### 5.8 Cómo se pierde (provisional, P439)
 
@@ -244,7 +244,7 @@ Las tres maneras de empezar siguen (P189): la casa que sube con menos grano, la 
 | Campos dibujados a mano, rotación, fertilidad | Campos pintados en el terreno real; rotación y barbecho; el campo es de una casa | Comida (0031) y roturar (111) existen; **falta** el campo como forma y su fertilidad | — |
 | Zona de caza con animales limitados que se agotan | Zona de caza con estimación por rastros; el monte se resiente si se caza de más | **Falta:** fauna por poblaciones (H1.5; `caza-pesca-metodos-y-poblaciones.md` §4) | Ver la cifra exacta de animales: el jugador estima (0009) |
 | Aprobación que trae o echa familias | **Concordia:** casas que se quejan, se escaquean o se van a fundar otro sitio | **Falta** (H1.6); fundar existe (ADR 0010) | Iglesia y taberna como fuentes de aprobación: aquí, fiestas, banquetes y justicia de la asamblea |
-| Leña para el invierno, almacenes, carros de bueyes | Leña y frío por casa; dónde se guarda (P66); acarreo a hombros, en parihuelas o con la yunta | Necesidades (0047), construcción (0043); **falta** la leña como recurso | Carros: solo si Iria los confirma para la época y la zona |
+| Leña para el invierno, almacenes, carros de bueyes | Leña y frío por casa; dónde se guarda (P66); acarreo a hombros, en parihuelas o con la yunta | Necesidades (0047), construcción (0043); **falta** la leña como recurso | Carros: sin prueba leída en el Noroeste prerromano ([SIN VERIFICAR]); fuera hasta que aparezca. La yunta, solo para arrastrar (narria), [RECONSTRUCCIÓN] (Iria) |
 | Milicia de las familias, séquito, mercenarios, tarjetas de unidades | Cada hombre adulto puede luchar; grupos por casa con tarjetas; partida que elige la asamblea | **Falta** (Fase 6; defensa mínima antes, §11) | Séquito y mercenarios antes de Roma: sin base |
 | Bandidos y reclamar regiones | Robos de ganado; territorio a 15–30 minutos a pie | **Falta** (fases 3–5; `territorio-del-castro.md`) | Reclamar una región con un botón: el territorio sale del uso y de los vecinos |
 | Puesto de comercio y riqueza regional | Tratos con los vecinos sin moneda (excedente, ganado, metal, regalos) | **Falta** (Fase 3) | Moneda y tesoro: no hay moneda indígena ([CONSENSO]) |
@@ -268,7 +268,7 @@ Las tres maneras de empezar siguen (P189): la casa que sube con menos grano, la 
 | Misiones escritas con ramas | Ambiciones, encargos de la gente y pocas historias escritas por campaña (pregunta 21) | Sucesos de campaña (`campanas-contrato.md`) | Una historia larga escrita a mano (según la 21) |
 | Interfaz mínima, brújula | Brújula de lo que conoces y resistencia que aparece sola (P441) | — | Marcadores de misión por defecto |
 | Caza con arco y rastreo | Rastreo, lanza, perros, batidas, lazos y hoyos | **Falta** (H1.5) | Arco en el Hierro (pregunta 5, ★ fuera) |
-| Caballo | Solo si Iria lo confirma para la gente común de la época | — | — |
+| Caballo | Raro y de pocos: ni el jugador ni las casas corrientes tienen caballo de silla por defecto hacia el 300 a. C. (escaso y pequeño en la fauna, [CONSENSO]; Iria) | — | El caballo de viaje |
 | Guardar con aguardiente | Guardar libre; en una dificultad estricta, solo al dormir (P442) | Existe (0033) | El aguardiente: anacrónico |
 | Ganzúas, robar bolsillos | — | — | No hay cerraduras; robar se hace, pero sin minijuego |
 
@@ -403,7 +403,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 | **Conocido** | Relieve, ríos, sendas, recursos con su estimación | Alguien lo ha pisado |
 | **Visto hace poco** | Además, lo vivo: rastros frescos, ganado ajeno, humo, gente | Pisado en la última estación; **envejece:** pasado un año vuelve a «conocido» y las estimaciones se ensanchan |
 
-- **Al empezar en Castrolandín:** se conoce lo que la gente de Alto do Castro pisaba (unos 30–45 minutos a pie, `territorio-del-castro.md`, Fábrega 2005) y se sabe de oídas de los castros vecinos con parientes. Más allá, niebla.
+- **Al empezar en Castrolandín:** se conoce lo que la gente de Alto do Castro pisaba (no solo el entorno de trabajo de 15–30 min de Fábrega 2005, sino también los caminos hasta los castros del grupo y los vados y collados, hasta 1–2 h: `territorio-del-castro.md` §9.5, [RECONSTRUCCIÓN], Iria) y se sabe de oídas de los castros vecinos con parientes. Más allá, niebla.
 - **Cómo se abre:** la gente que trabaja (los lugares de la agenda), los encargos de explorar, la caza y las visitas.
 
 **Caminos** (P431): las **sendas nacen de andar**: por donde la gente pasa a menudo, el mapa traza una vereda, y si deja de pasar se borra en unos años. La comunidad puede **mejorarlas**: desbrozar, señalar y arreglar vados, poner pasaderas (`territorio-del-castro.md` §5, [RECONSTRUCCIÓN] con base). **No hay caminos construidos** antes de Roma: las calzadas son romanas y posteriores. En el mapa: senda principal, vereda, vado, collado o paso.
@@ -509,7 +509,7 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 | R2 | Cosas que te pasan en Una vida por día (sucesos propios + gente que te aborda) | 2–6 | **Medido en parte:** lo propio da 0,1 por casa y día; el resto, sin medir |
 | R3 | Minutos reales por día de juego en Una vida, con el tiempo comprimido | 6–15, con una decisión cada 3 minutos como mucho | Sin medir (Unreal; en texto, órdenes por día) |
 | R4 | Encargos rechazados | 10–30 % (0 %: el «no» no existe; más del 40 %: frustra) | Sin medir |
-| R5 | Niebla tras un año sin explorar / con 3 encargos de explorar | 30–45 min a pie conocido / además dos castros de oídas | Sin medir |
+| R5 | Niebla tras un año sin explorar / con 3 encargos de explorar | Conocido: el entorno de unos 30 min del castro y los caminos a los castros del grupo, vados y collados (1–2 h; P430, revisión de Iria) / además dos castros «por lo que cuentan» | Sin medir |
 | R6 | Zona de caza con cupo prudente durante 20 años | El ciervo por encima de 0,6 K; y si se caza de más, la estimación baja al menos 2 años antes de caer por debajo de 0,3 K | Sin medir (H1.5) |
 | R7 | Castros que se dividen por falta de concordia en 100 partidas de 20 años sin jugador | Pocos (por fijar con Iria) | Sin medir (H1.6) |
 | R8 | Una vida sin jugar: el castro sobrevive gobernándose solo | Igual que H1.4 (≥ 95 % sin extinción en 50 años) | Sin medir |
