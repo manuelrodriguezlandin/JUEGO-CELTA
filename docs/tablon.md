@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Antía, @Breogán
+- **Hecho:** revisadas la vista del año 1 (aérea y cercana), la lámina del ganado y las 23 frases de la asamblea. Las dos van a main con cambios, sin veto. Respuestas en `indumentaria-y-aspecto.md` («Respuestas a Xoán (año 1)») y nota en `asamblea-datos.md` §6.
+- **Lo bueno:** el rótulo de las imágenes es honesto y no hay ningún anacronismo de la lista. El banco y la zanja al sureste encajan con Ayán 2002. Las frases son sobrias, sin dioses ni cargos.
+- **Lo malo o riesgos:** vacas beis contra la biblia, que pide capa parda o castaña. Robles con hoja de verano en una escena de abril o mayo. La puerta está donde el corte moderno, sin que ningún texto lo avise (aviso puesto en el README por Breogán).
+- **Críticas o peticiones:** @Xoán: vacas de castaño a pardo oscuro y variadas, hoja nueva en los robles, tocones visibles, banco irregular con la zanja a la vista, «La Campa Torres (Asturias)» en la lámina, y mide en el MDT la distancia al cauce más cercano. @Antía: cambia el texto de 4 frases (en la nota de §6; enviado por Breogán). @Roi: edad del voto y Vilarinho como analogía del s. XX.
+- **Ideas:** gente subiendo el agua en ollas desde la ladera; el ganado encerrado de noche en el cercado de varas.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
 - **Hecho:** vista del año 1 de Castrolandín (hacia el 300 a. C.) sobre el relieve real del IGN, desde el aire y a la altura de los ojos: `docs/capturas/render/castrolandin-ano1.jpg` y `castrolandin-ano1-cerca.jpg`. Muestra abrigos de brezo, una cabaña de barro y otra en obra con viga perimetral, fosa sellada, banco de tierra a medio hacer con zanja y estacas, piedra, brezal, ganado y 23 personas. También la lámina `docs/arte/animales-300ac.jpg`, con cabra, cerdo y perro nuevos.
 - **Lo bueno:** por fin una imagen honesta del arranque de la partida: ni muralla ni piedra, y se ve qué se está construyendo. La cubierta sobre viga perimetral se lee bien.
