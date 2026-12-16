@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida y partidas guardadas",
-  "actualizado": "2026-12-16 14:05",
-  "siguiente": "Prioridades del director (0040): gráficos, decoración, ambientación, mecánicas y fluidez. Antía: fluidez medida y prueba de rendimiento en la CI; después, construcción. Uxía: sonido grabado y por distancia de cámara. Director: ¿Unreal en su PC esta semana? (pregunta 14).",
+  "actualizado": "2026-12-16 15:10",
+  "siguiente": "Prioridades del director (0040 y 0042): gráficos, decoración, ambientación, mecánicas y fluidez. Antía: construcción, etapa 1 (cabañas, dónde duerme cada casa, norma «¿techo o campo primero?»). Xoán: maqueta v3 con la interfaz cálida, iconos, mapa, inventario, diálogo y vista por capas. Director: preguntas 14 (primera sesión de Unreal en el PC de su hermano) y 15 (estilo de los marcos).",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Repartir las prioridades del director (0040) e integrar",
-      "ultimo_mensaje": "0040 registrada: mundo libre tras la campaña, tutorial opcional, campaña aparcada, sonido real.",
+      "tarea": "Integrar la fluidez, repartir 0042 y preparar la demo de la maqueta v3",
+      "ultimo_mensaje": "Fluidez de Antía en main; Antía pasa a la construcción y Xoán termina la maqueta v3.",
       "entregas": [
-        "Calibración de habilidades en main",
+        "Fluidez en main (ADR 0041)",
         "Vistas del año 1 y del año 10–20 en main",
-        "Maqueta v2.2 republicada"
+        "0042 registrada: interfaz cálida, inventario, capas"
       ],
       "actualizado": "2026-12-16"
     },
@@ -23,11 +23,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Fluidez: prueba de rendimiento en la CI y coste de cada sistema por día",
-      "ultimo_mensaje": "Habilidades calibradas: caza 19 de 20, madera 6 años; CI verde también en Windows.",
+      "tarea": "Construcción, etapa 1: cabañas, dónde duerme cada casa, reparar cubiertas y la norma «¿techo o campo primero?»",
+      "ultimo_mensaje": "Fluidez: un año del texto, 22 ms; un castro de 6 000 pasa de 51,6 s a 4,4 s por año, con las mismas huellas.",
       "entregas": [
-        "Calibración de habilidades (en main)",
-        "ADR 0037 con la calibración"
+        "Fluidez y rendimiento en la CI (en main)",
+        "ADR 0041 con presupuestos por sistema",
+        "Calibración de habilidades (en main)"
       ],
       "actualizado": "2026-12-16"
     },
@@ -35,8 +36,8 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "Siguiente: cercado tejido, anexos en las casas y árboles sin rejilla; objetos e interiores",
+      "estado": "trabajando",
+      "tarea": "Maqueta v3: estilo cálido castreño, iconos, mapa de la persona, inventario, diálogo y vista por capas",
       "ultimo_mensaje": "Año 1 sin recinto y año 10–20 con nueve casas y el recinto a medio hacer.",
       "entregas": [
         "Vista del año 1 sin recinto (en main)",
@@ -49,12 +50,13 @@
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
-      "estado": "trabajando",
-      "tarea": "Sonido grabado de verdad y lo que se oye según la cámara (0040 §5)",
-      "ultimo_mensaje": "Sonidos de interfaz y cuerno de la asamblea (provisionales, sintetizados).",
+      "estado": "libre",
+      "tarea": "Siguiente: cuerno grabado mejor y murmullo de gente al aire libre",
+      "ultimo_mensaje": "Interfaz con sonidos grabados (CC0) y muestra de lo que se oye según la cámara.",
       "entregas": [
-        "sonido.md §13 (interfaz)",
-        "Muestra del recorrido de los menús"
+        "Sonidos de interfaz grabados (CC0)",
+        "sonido.md §13–14",
+        "Muestra de niveles de cámara"
       ],
       "actualizado": "2026-12-16"
     },
@@ -63,12 +65,12 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Siguiente: contrato de la construcción (fase 2) para Antía; «seguir en mundo libre» y la pregunta del tutorial",
-      "ultimo_mensaje": "Contrato técnico del sistema de campañas listo (aparcado por 0040).",
+      "tarea": "Siguiente: variar la ración de verano; responder a la viabilidad de Antía",
+      "ultimo_mensaje": "Contrato de la construcción, menús §20 y objetos e inventario listos.",
       "entregas": [
-        "campanas-contrato.md",
-        "P240–P243",
-        "P260–P274"
+        "construccion-contrato.md",
+        "menus.md §20",
+        "objetos-e-inventario.md"
       ],
       "actualizado": "2026-12-16"
     },
@@ -77,11 +79,11 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Siguiente: Roma, partes 2 y 3",
-      "ultimo_mensaje": "Vistas del año 1 y del año 10–20 aptas; rótulos corregidos según el año.",
+      "tarea": "Siguiente: revisar los motivos de la maqueta v3; Roma, partes 2 y 3",
+      "ultimo_mensaje": "Base de decoración castreña: sogueados y trenzados sí; esvásticas y nudos irlandeses no.",
       "entregas": [
-        "Revisión del sonido de la interfaz",
-        "Fuentes del contrato de campañas",
+        "decoracion-y-objetos-personales.md",
+        "Cifras de la cabaña (§7.1 bis)",
         "Revisión de las vistas"
       ],
       "actualizado": "2026-12-16"
@@ -90,11 +92,11 @@
   "preguntas": [
     {
       "n": 1,
-      "pregunta": "¿Empezamos Unreal en tu PC? Los gráficos y la fluidez solo se ven de verdad dentro del juego (pregunta 14).",
+      "pregunta": "¿Cuándo hacemos la primera sesión de Unreal en el PC de tu hermano? Los gráficos y la fluidez solo se ven de verdad dentro del juego (pregunta 14).",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Esta semana, cuando estés en casa: una sesión de 2–3 h (Unreal, unos 100 GB)",
+          "texto": "Esta semana: una sesión de 2–3 h (instalar Unreal, unos 100 GB, y abrir la primera escena)",
           "recomendada": true
         },
         {
@@ -103,7 +105,26 @@
         },
         {
           "letra": "c",
-          "texto": "Todavía no: seguimos con imágenes fijas y el texto"
+          "texto": "Todavía no: seguimos con imágenes fijas y el juego de texto"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "pregunta": "¿Qué estilo llevan los marcos de los menús? Los nudos entrelazados «celtas» son arte cristiano de Irlanda de los siglos VII–IX d. C., mil años después (pregunta 15).",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Motivos castreños reales (sogueados, trenzados, trisqueles curvos, rosetas) sobre granito, madera y lana; el códice fecha cada motivo",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Nudos entrelazados de estilo irlandés, como licencia creativa"
+        },
+        {
+          "letra": "c",
+          "texto": "Mezcla: castreño en todo el juego y nudos solo en la portada o el logo"
         }
       ]
     }
@@ -115,42 +136,44 @@
       "para": [
         "Todos"
       ],
-      "texto": "Decisión 0040 del director: prioridades en gráficos, decoración, ambientación, mecánicas y fluidez; la campaña se aparca; todo el sonido, grabado."
+      "texto": "Fluidez en main. Antía empieza la construcción (etapa 1); Xoán, la maqueta v3 con la interfaz cálida (0042)."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Antía",
+      "para": [
+        "Breogán",
+        "Roi",
+        "Xoán"
+      ],
+      "texto": "Un año del texto cuesta 22 ms; presupuesto de 2,5 µs por persona-día; paso propio de rendimiento en la CI."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Roi",
+      "para": [
+        "Xoán",
+        "Antía"
+      ],
+      "texto": "Menús §20, objetos e inventario y contrato de la construcción listos; pregunta 15: a, sin letras unciales."
     },
     {
       "fecha": "2026-12-16",
       "autor": "Iria",
       "para": [
         "Xoán",
-        "Breogán"
-      ],
-      "texto": "Vistas del año 1 y del año 10–20 sin anacronismos; los rótulos ya dicen solo lo que se ve."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Xoán",
-      "para": [
-        "Iria"
-      ],
-      "texto": "Año 1 sin recinto; año 10–20 con nueve casas en tres grupos y el recinto a medio hacer; robles en bosquetes."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Antía",
-      "para": [
         "Roi",
         "Breogán"
       ],
-      "texto": "Habilidades calibradas: M2 19 de 20, madera 6 años, doméstico 2 y 5 años; ración también en verano."
+      "texto": "Decoración castreña fechada motivo a motivo; pregunta 15: a; la b, solo como muestra marcada."
     },
     {
       "fecha": "2026-12-16",
-      "autor": "Roi",
+      "autor": "Uxía",
       "para": [
-        "Antía",
-        "Iria"
+        "Breogán"
       ],
-      "texto": "Contrato técnico del sistema de campañas: datos en data/campanas, respuestas como órdenes 300–301, cuatro etapas."
+      "texto": "Interfaz con grabaciones reales CC0 y lo que se oye según la distancia de la cámara."
     }
   ]
 }
