@@ -1,16 +1,16 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
-  "actualizado": "2026-12-16 18:10",
-  "siguiente": "Xoán: corregir pelo, tocados y colores de las mujeres en la v4 y seguir con caras, miniaturas y viñetas. Antía: necesidades por persona en el núcleo (0046, ADR 0047) y, si da tiempo, la primera persona en texto. Sábado 19-12: primera sesión de Unreal en el PC del hermano.",
+  "actualizado": "2026-12-16 20:05",
+  "siguiente": "Antía: mojarse, salud y clima (A2a) y el modo persona en texto (B1). Xoán: robledal y brezal con tojo en las vistas y detalles de la ropa. Director: elegir la dirección visual de los menús (pregunta 17). Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar la v4 y las necesidades; preparar el sábado",
-      "ultimo_mensaje": "Unreal y el contrato de necesidades en main; v4 publicada.",
+      "tarea": "Integrar A2a y la ambientación; preparar el sábado",
+      "ultimo_mensaje": "Necesidades A1 en main; tres direcciones de menús al director.",
       "entregas": [
         "Construcción, etapa 1, en main",
         "Guía de la sesión de Unreal (tareas-pc §2)",
@@ -23,8 +23,8 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Necesidades por persona en el núcleo (A1) y modo persona en texto (B1)",
-      "ultimo_mensaje": "Esqueleto de Unreal en main (ADR 0045); empiezo las necesidades.",
+      "tarea": "Mojarse, salud y clima (A2a), después el modo persona en texto",
+      "ultimo_mensaje": "Necesidades A1 en main: N1–N12 pasan, 86 ns por persona-día.",
       "entregas": [
         "Construcción, etapa 1 (en main, ADR 0043)",
         "Fluidez y rendimiento en la CI (ADR 0041)",
@@ -37,8 +37,8 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "trabajando",
-      "tarea": "Maqueta v4: pelo largo recogido, sin banda en la frente, colores apagados",
-      "ultimo_mensaje": "Primera tanda de la v4 publicada: barra, retratos y Comea en «Tú».",
+      "tarea": "Robledal y brezal con tojo en las vistas; alfiler, cuerdas del haz",
+      "ultimo_mensaje": "Tres direcciones visuales (a, b, c) y caras distintas, en main.",
       "entregas": [
         "Maqueta v3 (en main)",
         "Corte de la cabaña en Blender",
@@ -66,7 +66,7 @@
       "rol": "Jugabilidad",
       "estado": "libre",
       "tarea": "—",
-      "ultimo_mensaje": "Contrato de necesidades y persona (P370–P392) en main.",
+      "ultimo_mensaje": "Parte C del contrato (mojarse, salud y clima) y P408–P410.",
       "entregas": [
         "menus.md §21 (P361–P366)",
         "P367–P369 de la construcción",
@@ -80,7 +80,7 @@
       "rol": "Historia y realismo",
       "estado": "libre",
       "tarea": "—",
-      "ultimo_mensaje": "Contrato de necesidades apto con cambios; v4 apta con cambios.",
+      "ultimo_mensaje": "Parte C apta con cambios; A1 sin veto; direcciones sin veto.",
       "entregas": [
         "Revisión de la construcción",
         "Revisión de la maqueta v3",
@@ -92,25 +92,37 @@
   "preguntas": [
     {
       "n": 1,
-      "pregunta": "16. ¿Enferma ya en la demo la persona que llevas?",
+      "pregunta": "17. ¿Qué dirección visual siguen los menús?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Aún no: frío y cansancio bajan el trabajo, pero nadie enferma."
+          "texto": "Objetos del mundo (tablillas, paño, piel): la más inmersiva y la más cara."
         },
         {
           "letra": "b",
-          "texto": "Catarro sencillo: unos días con fiebre en casa, sin contagio ni muerte (Roi b, Iria b con condiciones).",
-          "recomendada": true
+          "texto": "Cuaderno pintado en acuarela con notas a tinta: la más original, casa con el códice."
         },
         {
           "letra": "c",
-          "texto": "Esperar a la salud completa, con contagio: semanas más."
+          "texto": "Cine limpio: manda el paisaje; la más agradable de usar y la más barata."
+        },
+        {
+          "letra": "d",
+          "texto": "Mezcla: c para jugar y b para «Tú», el códice y la crónica (Xoán, Iria y Roi).",
+          "recomendada": true
         }
       ]
     }
   ],
   "tablon": [
+    {
+      "fecha": "2026-12-16",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Director (0048): mojarse y enfermedad jugable. Necesidades A1 en main. Pregunta 17: dirección de los menús."
+    },
     {
       "fecha": "2026-12-16",
       "autor": "Breogán",
@@ -145,15 +157,6 @@
         "Breogán"
       ],
       "texto": "Construcción apta con cambios: hoz de hierro documentada; hacha de hierro, sin hallazgo comprobado."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Roi",
-      "para": [
-        "Xoán",
-        "Antía"
-      ],
-      "texto": "§21: cinco cambios para un menú más visual; P367 (cabaña al pariente), P368 (0,45), P369."
     }
   ]
 }
