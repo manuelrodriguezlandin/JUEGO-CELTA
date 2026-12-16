@@ -86,6 +86,16 @@ cd C:\Lethes
 3. Crear el proyecto de Unreal en `game/`, conectar el núcleo (§3) y abrir una primera escena: el cerro de Castrolandín con el relieve real (§5) y gente simulada moviéndose.
 4. Apuntar aquí lo que haya salido y lo que falte.
 
+### 2.6 También en tu PC, aunque sea menos potente (17-12, a raíz de 0052)
+- **Se puede.** En tu PC el estudio puede:
+  - conectar el núcleo con Unreal;
+  - programar cámara, controles, menús, mapa, zonas y tiempo acelerado;
+  - poner a la gente a moverse e importar recursos.
+
+  Todo con la calidad gráfica en «baja». En el PC de tu hermano se quedan el aspecto final y la medición de la fluidez. Lo que se haga en uno llega al otro por GitHub.
+- **Antes de nada**, mira los datos de tu PC con los pasos del §1 (procesador, memoria, gráfica con su VRAM y disco libre) y pásaselos al estudio. Con menos de 16 GB de RAM o 4 GB de VRAM, Unreal irá muy justo.
+- **Después**, los mismos pasos del §2.1 al §2.4 en tu PC. La carpeta puede ser `C:\Lethes` o la que tengas sitio para ella, en un disco con al menos 150 GB libres (Unreal y Visual Studio ocupan mucho).
+
 ## 3. ⏳ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
 
 Para la sesión de Claude Code en el PC, no para el director. Todo está escrito en la rama `claude/unreal-esqueleto` (o en `main`, si Breogán ya la ha integrado): proyecto `game/Lethes.uproject`, plugin `game/Plugins/GalSim` (módulos `GalSimCore` y `GalSimRuntime`), módulo de juego `Lethes` con el actor de prueba, y el preset de CMake `unreal`. Lo que la nube ya ha comprobado y lo que no está en 0045, §9 y «Consecuencias». Calcula 1–2 h si no sale nada raro.
