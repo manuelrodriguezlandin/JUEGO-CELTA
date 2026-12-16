@@ -998,3 +998,88 @@ Añadidos a §12: **M** en la persona (su mapa), **Z** en los dos modos (capas),
 | P350 | Diálogo en una banda de lana abajo, gesto en palabras, temas como fichas, línea final de lo que queda; frena a ¼; «Ofrecer» como tema propio; tonos con icono cuando lleguen (P71) | Ventana central que para el tiempo | Conversación |
 | P351 | Juntar: Historia dentro de Crónica (7 botones), rueda de 7 sectores (fuera «Pedir u ofrecer» y «Lo que sabes», dentro «Lo que llevas»), «Ir a…» abre el mapa, una sola regla de tiempo en la persona | Mantener los 8 botones y la rueda de P194 | Gestor y persona |
 | P352 | Atajos nuevos: M (mapa de la persona), Z (capas), G (dejar), I («Tú») | Otras letras (N si Z se pulsa sin querer) | Controles |
+
+## 21. Maqueta v4: más visual (0044 §1, §2, §5; Roi, 16-12)
+
+**Objetivo:** que dé gusto mirar el menú sin cambiar nada de lo que hace. Misma información, mismos botones, mismas teclas (P186–P199, P330–P352); cambia **cómo se ve y cómo responde**. Referencia de acabado: *Anno 1800* y *Total War*. Se toman **principios**, nunca maquetación, iconos ni dibujos. Los principios de §21.1 son oficio de diseño de interfaz (propuesta de Roi, sin búsqueda en la web); los materiales siguen siendo los de P346 y los motivos, los castreños de 0044 §2.
+
+### 21.1 Qué hace que esas interfaces den gusto: 8 principios para Lethes
+
+1. **Una cosa manda en cada pantalla.** Se lee en un segundo qué es lo importante: un elemento grande (la cifra, el retrato o la imagen), dos o tres medianos y el resto pequeño. Prueba: tapar el texto pequeño y seguir entendiendo la pantalla.
+2. **Imagen antes que texto.** Cada casa, persona, obra, suceso y tema del códice lleva su imagen; la palabra la acompaña, no la sustituye. Las imágenes son **renders del mismo mundo** (Blender ahora, Unreal después), con un retoque pintado común para que todas parezcan de la misma mano.
+3. **Caras.** La gente es el pilar del juego: donde sale una persona sale su retrato (busto, luz cálida lateral, fondo de su casa desenfocado). Una casa se ve como **la cara de quien la encabeza y las caras pequeñas de los suyos**.
+4. **Material con relieve.** La lana, la madera y el cuero tienen grosor: borde biselado, sombra debajo del panel, costura o clavo visible. Lo que se pulsa parece que **sobresale**; lo pulsado, que **se hunde**. Nada plano salvo el texto.
+5. **Responde siempre, rápido.** Al pasar: el botón se levanta un poco y le da la luz (en ≤ 0,1 s); al pulsar: se hunde y suena (§13; al pasar no suena nada, P251). Paneles que se abren deslizándose y desplegándose en 0,2–0,25 s; nunca más de 0,3 s, para no frenar a quien juega rápido.
+6. **Cifras grandes donde importan, en la forma que permite el juego.** Lo que decide (comida, gente, días hasta la asamblea) va en **número grande con su icono**; pero la información sigue siendo imperfecta: se enseña «4–6 semanas», no «37 días» (P190). La cifra grande es el rango.
+7. **Recompensa visible.** Lo que acaba bien se celebra un instante: obra acabada, nacimiento, cosecha recogida, norma aprobada. Ficha con imagen que entra, un golpe de luz y su sonido; sin confeti ni cifras volando: sobrio, como el tono del juego.
+8. **Decoración en los bordes, nunca detrás del texto.** Los sogueados, trenzados, rosetas y trisqueles van en marcos, esquinas, separadores y botones grandes (P346). Contraste ≥ 4,5:1 siempre. Lo frecuente (barra, botones de abajo) lleva **menos** adorno que lo solemne (inicio, pausa, asamblea).
+
+### 21.2 Pantalla por pantalla
+
+| Pantalla | Qué cambia en la v4 |
+|---|---|
+| **S1 Inicio** | Fondo a toda pantalla: render del castro al amanecer con humo, con un movimiento lento de cámara (o paneo en la maqueta). Marco castreño grande (sogueado y rosetas). Botones como tablillas de madera con relieve. El nombre del juego, grabado. |
+| **S8 Gestor · barra de arriba** | Pasa de texto a **iconos con cifras grandes**: estación (icono que cambia) y año, tiempo (icono del cielo), gente, comida (rango en semanas, con color: verde, ámbar, rojo), ánimo del castro (cara), días a la asamblea (cuerno). Texto largo solo al pasar el ratón. Máximo 6 indicadores. |
+| **S8 · ficha de casa** | Retrato de quien la encabeza y fila de caras pequeñas (niños más pequeños), cabaña en miniatura según su estado (sin techo, a medio, acabada), comida y ánimo con icono. |
+| **S8 · Obras** | Cada obra con **miniatura renderizada** de su estado (estacas, muro a medio, acabada) y barra de avance hecha de piedras que se llenan. |
+| **S8 · avisos** | **Fichas de suceso con viñeta**: una imagen por tipo (nacimiento, muerte, pelea, obra acabada, hambre, visita), no por suceso. Entran desde el lado; las importantes, más grandes. |
+| **S9 Persona** | Retrato pequeño en la esquina con su ánimo (la cara cambia: tranquila, cansada, triste, enfadada) y sus dos necesidades más urgentes como iconos. Nada más en pantalla. |
+| **Rueda (Q)** | Sectores de madera tallada con relieve; el que está bajo el ratón se levanta y se ilumina; en el centro, el icono grande y la frase de lo que hará. |
+| **Diálogo** | Retrato de quien te habla a la izquierda, con su gesto (el mismo de P350, ahora también en la cara). Los temas, como fichas con relieve. |
+| **«Tú» (I)** | La figura de la persona (§21.4). |
+| **Mapa de la persona (M)** | Piel curtida con dibujos a tinta de los sitios (cabaña, castro viejo, río, monte) en lugar de puntos; lo de oídas, desvaído. Ella, como una figurita. |
+| **Capas (Z)** | Sin cambio de fondo (ya es el corte). Rótulos de lo que se ve dentro con flecha y miniatura (lecho, hogar, telar). |
+| **S10 Pausa** | Marco castreño grande sobre el mundo desenfocado y oscurecido; botones tablilla. |
+| **S20 Tutorial** | Cada paso con **una ilustración** (render pintado) de lo que pide, y el gesto (tecla o ratón) dibujado. Una frase por paso. |
+| **Crónica (R)** | Un libro de fichas con viñeta por suceso (las de los avisos), agrupadas por estación; la estación, como cabecera ilustrada. |
+| **Asamblea (J)** | Escena: render del sitio de reunión con la gente sentada. Cada casa, su retrato; la propuesta, en una tablilla grande en el centro; los votos, piedras que caen a un lado u otro. |
+| **Códice (L)** | Cuaderno de campo con fotos o dibujos de yacimiento y piezas; la etiqueta de certeza (consenso, debatido, reconstrucción) como sello grande de color. |
+
+### 21.3 Los 5 cambios que más gustan por menos trabajo (orden para Xoán)
+
+1. **Retratos** de las personas de la maqueta (Burnus, Comea, Boutius, Anderca y 4–6 más): un solo montaje de luz en Blender, render de busto. Salen en ficha de casa, persona, diálogo, asamblea y «Tú». Un trabajo, cinco pantallas.
+2. **Barra de arriba con iconos y cifras grandes** (§21.2). Es lo que más se mira; los iconos ya existen casi todos (P345).
+3. **Relieve y respuesta en botones y paneles:** bisel, sombra, estado al pasar y al pulsar, y apertura de 0,2 s. Es CSS en la maqueta y cambia la sensación de **todas** las pantallas.
+4. **Fichas de suceso con viñeta** (6 imágenes por tipo) en avisos y crónica, con su entrada animada.
+5. **Miniaturas de las obras** (3 estados por obra) y de la cabaña en la ficha de casa: reutilizan los renders del año 1.
+
+Lo demás de §21.2 (inicio con cámara, asamblea en escena, mapa dibujado, tutorial ilustrado), después y si da tiempo.
+
+### 21.4 «Tú» con la figura (0044 §5)
+
+- **Disposición:** la figura de la persona, de cuerpo entero, a la **izquierda** (unos dos quintos del panel), sobre fondo de su casa desenfocado; a la derecha, la forma A (cuadrícula) o B (lista) de siempre. Las dos se mantienen para la demo.
+- **Lo que se ve en la figura:** su ropa (vestido largo o túnica y manto, con su alfiler), el **cinto con lo que cuelga** (zurrón, cuchillo u hoz, odre), lo que lleva en las manos y el **haz atado a la espalda** con su cordel (P360) o el cesto, si lo lleva. Es el mismo modelo del juego (render en la maqueta, personaje en Unreal).
+- **Resaltado en los dos sentidos:** al pasar el ratón por una casilla o línea, la prenda u objeto **se ilumina en la figura** (contorno cálido) y el resto se apaga un poco; al pasar por la figura, se ilumina el objeto y **su casilla**. Clic en cualquiera de los dos abre la misma ficha del objeto.
+- **La figura cambia al coger o dejar algo**, con un cambio breve (0,2 s). Si va **muy cargada**, la figura se **encorva** y la barra de peso, debajo de ella, se pone ámbar o roja: la carga se ve sin leer cifras.
+- **Giro:** arrastrando con el ratón se gira la figura (para ver la espalda y el haz); en la maqueta, dos vistas (frente y tres cuartos de espalda).
+- **Otras pestañas de «Tú»:** «Lo que sientes» usa el retrato con el gesto del ánimo; «Lo que sabes», iconos de oficio con su nivel en marcas talladas; «Hoy», su franja actual con la miniatura del sitio.
+- Revisa **Iria** la ropa, el cinto y los enseres (0044, consecuencias).
+
+### 21.5 Lo que no cambia
+
+Mecánicas, controles, atajos, reglas de tiempo (frenar a ¼), número de botones (7), rueda de 7, información imperfecta (rangos, no cifras exactas), sonido al pasar (ninguno) y lo decidido en P186–P199 y P330–P352. Si en la maqueta algo nuevo pide una regla, se apunta y se consulta antes de aplicarlo.
+
+### 21.6 Cómo se comprueba
+
+- **Prueba del segundo:** enseñar cada pantalla un segundo y preguntar qué es lo más importante; acierto en 4 de 5 personas (hoy, en el director).
+- **Iconos y retratos:** reconocer a Comea y a Burnus por la cara en tres pantallas distintas.
+- **«Tú»:** encontrar qué lleva a la espalda y cuánto pesa sin leer la lista.
+- **Respuesta:** ningún panel tarda más de 0,3 s en abrirse; todo lo pulsable cambia al pasar.
+
+### 21.7 Riesgos
+
+- **Trabajo de arte:** retratos y viñetas multiplican imágenes; por eso son por tipo, no por suceso, y salen de un montaje común de Blender.
+- **Ruido:** «más visual» puede acabar en recargado. Regla 1 y 8: una cosa manda, el adorno al borde, menos adorno en lo frecuente.
+- **Cifras grandes que engañan:** si el número grande parece exacto, rompe la información imperfecta. Siempre rango o palabra.
+- **Retratos y realismo:** caras y ropa coherentes con el 300 a. C. (sin tatuajes ni peinados inventados sin base): revisión de Iria.
+
+### 21.8 Provisionales de detalle (P361–P366)
+
+| N.º | Decisión provisional (★) | Otras opciones | Dónde se nota |
+|---|---|---|---|
+| P361 | Retratos de busto renderizados del mismo modelo; la casa se ve como la cara de quien la encabeza y las de los suyos en pequeño; el gesto refleja el ánimo | Iconos genéricos de persona | Gestor, persona, diálogo, asamblea |
+| P362 | Barra de arriba con iconos y cifras grandes (máx. 6), la comida en rango de semanas con color; el texto largo al pasar el ratón | Barra de texto (P190) | Gestor |
+| P363 | Fichas de suceso con una viñeta por tipo, que entran animadas; las buenas se celebran un instante (luz y sonido), sin confeti | Avisos solo de texto | Gestor y crónica |
+| P364 | Respuesta: al pasar, el botón se levanta y se ilumina (≤ 0,1 s, sin sonido); al pulsar, se hunde y suena; paneles en 0,2–0,25 s (nunca > 0,3); opción de «reducir movimiento» | Sin animaciones | Todas las pantallas |
+| P365 | «Tú»: figura a la izquierda, resaltado en los dos sentidos figura ↔ casilla, se encorva si va muy cargada, giro arrastrando | Figura sin resaltado; solo lista | Modo persona |
+| P366 | Miniaturas renderizadas de las obras y de la cabaña según su estado; avance como piedras que se llenan | Barra de avance simple | Gestor |
