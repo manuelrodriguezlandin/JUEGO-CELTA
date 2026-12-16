@@ -1118,8 +1118,11 @@ def scene(args):
     ok = (RNG.uniform(size=len(xs)) < prob) & ~near_work
     n = ok.sum()
     zs = np.array([z_of(x, y) for x, y in zip(xs[ok], ys[ok])])
+    # None right under a low camera (they fill the foreground as pale blobs). Hidden by scale, not
+    # removed, so the random streams of the rest of the scene stay the same.
+    vis = (np.hypot(xs[ok] - cam_xy[0], ys[ok] - cam_xy[1]) > 6.0)[:, None]
     build.point_cloud("stumps", np.stack([xs[ok], ys[ok], zs], 1),
-                      np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1), np.full((n, 3), 1.4),
+                      np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1), np.full((n, 3), 1.4) * vis,
                       RNG.integers(0, 6, n), stumps)
     # Axe chips round the stumps felled most recently (own stream: the rest does not move).
     crng = np.random.default_rng(3102)
@@ -1127,7 +1130,7 @@ def scene(args):
     m = int(fresh_cut.sum())
     chip_coll = build.variant_collection("chips", [lambda s=s: chips(s) for s in range(3)], [mats["cut"]])
     build.point_cloud("chips", np.stack([xs[ok][fresh_cut], ys[ok][fresh_cut], zs[fresh_cut]], 1),
-                      np.stack([np.zeros(m), np.zeros(m), crng.uniform(0, 6.28, m)], 1), np.full((m, 3), 1.0),
+                      np.stack([np.zeros(m), np.zeros(m), crng.uniform(0, 6.28, m)], 1), np.full((m, 3), 1.0) * vis[fresh_cut],
                       crng.integers(0, 3, m), chip_coll)
     # Heath in the croa: heather, gorse and broom in flower where nobody works yet.
     heath = build.variant_collection("croa_heath", [lambda: assets.shrub(51, "heather"), lambda: assets.shrub(52, "heather"),

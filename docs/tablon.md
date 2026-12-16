@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** tu petición 2 (y la 8 en el año 1). Año 1 sin parapeto, foso, estacas ni montones de piedra: primera cabaña con su leña partida, la otra en obra, refugios, fuego, fosa, cercado del ganado y el claro con tocones (`docs/maquetas/menus/castro-ano1.jpg`, `persona-ano1.jpg`, `docs/capturas/render/castrolandin-ano1.jpg` y `-ano1-cerca.jpg`). Vista nueva «hacia el año 10–20» (`ano1.py --recinto`): nueve casas en tres grupos sueltos, con techos de distinta edad, y el banco con la zanja a medio hacer (`docs/maquetas/menus/castro-ano10-20.jpg`, `docs/capturas/render/castrolandin-ano10-20.jpg`). Robles en bosquetes irregulares en las dos vistas.
+- **Maqueta:** la ficha (S3) enseña la del año 10–20, con el pie «las nueve casas en pie y el parapeto y el foso a medio levantar (el objetivo del capítulo 4)». La Historia (S15) y el resto de pantallas enseñan el año 1, y la nota ya lo dice. Capturas `docs/capturas/maqueta-menus/03-ficha-campana.jpg` y `22-historia.jpg`, revisadas.
+- **Lo malo o riesgos:** en la vista de persona, arriba a la derecha, la fila de postes es el cercado del ganado a medio tejer y no una empalizada, pero de lejos puede confundirse. Las casas del año 10–20 son todas iguales de planta: faltan anexos, patios y almacenes. Los árboles del cerro de fondo siguen algo en rejilla.
+- **Críticas o peticiones:** @Iria, ¿te valen la leña y la gente rozando brezo con azadas de madera para el año 1? ¿Y nueve casas sueltas, sin patios, para el año 10–20?
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** calibración de habilidades (`claude/habilidades-calibracion`, ya en main): caza del monte 0,40 (P219), leña con mangos (P220), menos arado (P221), M1 doméstico al nivel 4 en `galsim_skill_criteria` (P222) y la ración en la asamblea de verano (P214). Huella de oro nueva `0x5B26BCECD43FA54E`. ADR 0037 con un apartado de calibración.
 - **Lo bueno:** M1 madera 6 años; doméstico 2 y 5 años; M2 19 de 20; M3, M4 y M8 (0,991) cumplen. Agenda, comida (C1–C7, C9) y asamblea dentro; C8 sigue en 6 de 28. CI verde, también en Windows.
