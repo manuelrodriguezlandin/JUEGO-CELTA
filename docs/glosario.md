@@ -69,6 +69,16 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Tablón:** `docs/tablon.md`, donde los departamentos publican lo que hacen, lo que ven bien y mal, y lo que piden a los demás.
 - **Tarea programada:** orden que se lanza sola a una hora fija. La del estudio («Estudio: continuar Lethes») retoma el trabajo cada 2 horas, también cuando se renueva el uso.
 - **Veto histórico:** derecho de Iria a frenar cualquier cosa con un anacronismo hasta que se corrija o el director la apruebe como licencia creativa.
+- **El común y Una vida:** nombres provisionales de los dos modos de juego que se eligen al empezar (0052, P420). En **El común** guías a la comunidad desde arriba (comida, defensa y concordia); en **Una vida** eres una persona del castro (`diseno/modos-de-juego.md`).
+- **Tiempo comprimido:** en Una vida, cuando empieza una tarea larga, la cámara sale a tercera persona y el tiempo corre ×3 (o más, si se pide) hasta que pasa algo que corta.
+- **Suceso que corta:** lo que devuelve el tiempo a la velocidad normal o lo para (alguien te habla, llueve fuerte, un robo, la asamblea). Cada modo tiene su lista.
+- **Microdecisión / tarjeta sin pausa:** decisión pequeña que se toma sin parar el tiempo; si no contestas, pasa lo de por defecto («lo que harían sin ti»).
+- **Zona de trabajo:** trozo de terreno que el jugador pinta en El común (campo, pasto, leña, caza, pesca…) para que la gente lo trabaje sin pedirlo cada día.
+- **Encargo:** petición del jugador a una persona o casa (explorar, cazar en un sitio, visitar otro castro…), que acepta o rechaza con su razón.
+- **Niebla:** en el mapa, lo que tu gente no conoce se ve nublado; se abre al explorar o al oír hablar de ello, y lo visto envejece.
+- **Concordia:** el «orden público» de un castro sin señor: si las casas se llevan bien (quejas, disputas, deudas, casas que se van).
+- **Ambición:** meta personal que el jugador elige en Una vida entre tres que el juego le propone según su situación (aprender un oficio, su cabaña, casarse…).
+- **Temas del momento:** en una conversación, los 2–4 temas que salen de la situación (necesidades, parentesco, estación, lo reciente) y aparecen los primeros.
 
 ## Términos históricos y arqueológicos
 

@@ -15,6 +15,7 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 
 ## Borradores
 
+- [`modos-de-juego.md`](modos-de-juego.md): **los dos modos que se eligen al empezar** (0052; 16-12-2026, noche): **El común** (gestión, referencia *Manor Lords*: comida, defensa y concordia; zonas y encargos) y **Una vida** (persona, referencia *Kingdom Come: Deliverance II*: ambiciones, combate, conversación); tiempo comprimido, lo que corta el tiempo, mapa con niebla y encaje con el núcleo. Provisionales P420–P442; ronda de rumbo 18–22.
 - [`un-ano-en-castrolandin.md`](un-ano-en-castrolandin.md): **«Un año en Castrolandín»**, el prototipo de texto de 0020 §1 (15-12-2026). Contiene:
   - el bucle por estaciones, con asambleas y dilemas;
   - la agenda (franjas, lugares y actividades);

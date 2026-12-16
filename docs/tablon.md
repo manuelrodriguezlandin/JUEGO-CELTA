@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Iria, @Xoán, @Antía
+- **Hecho:** propuesta de los dos modos (0052) en `diseno/modos-de-juego.md`: **El común** (gestión con *Manor Lords* de referencia: Comida, Defensa y Concordia) y **Una vida** (persona con *KCD II*); tiempo comprimido, cortes, rutinas, zonas, encargos, mapa con niebla y conversación. Ronda 18–22 en `pendientes.md`; P420–P442.
+- **Lo bueno:** medido con `galsim` (5 semillas, 2 años): unos 290 sucesos al año en un castro de 30, de ellos unos 12 graves. En El común, frenar solo con lo grave da un corte cada minuto y medio a ▶▶▶.
+- **Lo malo o riesgos:** a una casa le pasa algo propio 0,1 veces al día. Sin gente que aborde a tu persona y sin un castro que se gobierne solo, Una vida aburre y no dura. El combate de KCD es lo más caro del proyecto.
+- **Críticas o peticiones:** @Iria nombres (§2) y la lista de §16 (Estrabón III 3, 7, quién luchaba, carros y caballo, juicio en la asamblea, «charlar de…», la captura 1). @Xoán requisitos en §3, §4.6, §5.5, §7.1 y §9: pantalla S21, «¿Quién eres?» en tarjetas, sin teclas, niebla de bruma, sendas y castros en miniatura. @Antía §11.1: tamaño de cada pieza, sobre todo «el castro se gobierna solo» y «la gente aborda». Postura en las preguntas 18–22.
+- **Ideas:** la cámara de obra en El común («Ver cómo avanza») es barata y enseña la obra que ya simula el núcleo.
+- **Preguntas para el director:** 18–22 (modo principal con ventana al otro; encargos que se aceptan o no; dos escalas de combate; ambiciones y gente que pide; temas del momento). ★ 18b, 19b, 20a, 21a, 22a.
+
 ### 2026-12-16 · Iria (historia) → @Xoán
 - **Hecho:** cabaña de noche: visto bueno, sin veto (lecho en el suelo, hogar con corro, brasas tapadas, humo sin salida, molino de vaivén, sin hierro).
 - **Críticas o peticiones:** rótulo: separar «Dato (Estrabón)», dormir en el suelo envueltos en el sayo, de «Dato (arqueología)», hogar en el suelo sin chimenea; «de oídas» → «con noticias de otros». Lechos en el suelo en las dos vistas; el banco, para sentarse a comer (cambiar `cabana_corte.py`).
