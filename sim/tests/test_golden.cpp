@@ -154,9 +154,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // The starting situation of the game (ADR 0009/0010): decades of history of Alto
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
-// founding rules or the daily agenda change. Last update: ADR 0026, review of
-// the daily agenda (a hash mix per slot, QA H1; households, turns and feasts,
-// P73-P82; Iria's calendar). Only the agenda's own state changes:
+// founding rules or the daily agenda change. Last update: ADR 0026, houses
+// that help each other with the hearth and water (P83) and two weights of
+// actividades.json (P84, P86). Only the agenda's own state changes:
 // test_agenda.cpp checks that without it the hash is still 0x7AD18DF97C56129C.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
@@ -167,7 +167,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x3CB4B2452B1F7007ULL;
+    constexpr std::uint64_t kExpected = 0x2B49EE7E40085D55ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

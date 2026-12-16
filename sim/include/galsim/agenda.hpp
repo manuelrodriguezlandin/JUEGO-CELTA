@@ -256,6 +256,12 @@ public:
     const SlotPlan* plan(PersonId id, std::size_t slot) const noexcept;
     // Day the current plan was made for (-1 if none).
     std::int64_t planned_day() const noexcept { return planned_day_; }
+    // Provisional household of a person on the planned day, named by its
+    // lowest member id, and the household that helps it (P83), or kNobody.
+    // Derived from the day's planning, not saved: kNobody after a load until
+    // the next day is planned.
+    PersonId household_of(PersonId id) const noexcept;
+    PersonId host_of(PersonId id) const noexcept;
     // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
     std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
     const AgendaData& data() const noexcept { return data_; }
@@ -272,6 +278,8 @@ private:
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
+    std::vector<PersonId> household_;  // derived, not saved; index = PersonId - 1
+    std::vector<PersonId> host_;       // derived, not saved; index = PersonId - 1
 };
 
 }  // namespace galsim

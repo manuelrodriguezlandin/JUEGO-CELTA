@@ -63,6 +63,11 @@ if(GALSIM_BUILD_CLI)
   set_target_properties(galsim_cli PROPERTIES OUTPUT_NAME galsim)
   # Default data directory for development runs; override with --datos.
   target_compile_definitions(galsim_cli PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
+  # Criteria of the daily agenda (ADR 0026): galsim_agenda_criteria --comprobar.
+  add_executable(galsim_agenda_criteria apps/agenda_criteria/main.cpp)
+  target_link_libraries(galsim_agenda_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_agenda_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 endif()
 
 if(GALSIM_BUILD_TESTS)

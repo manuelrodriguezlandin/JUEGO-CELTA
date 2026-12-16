@@ -612,6 +612,8 @@ void AgendaSystem::set_enabled(bool enabled) {
     enabled_ = enabled;
     if (!enabled_) {
         plans_.clear();
+        household_.clear();
+        host_.clear();
         planned_day_ = -1;
     }
 }
@@ -626,6 +628,8 @@ void AgendaSystem::plan_today(const World& world) {
     const AgendaParams& params = data_.params;
 
     plans_.assign(all.size(), DayPlan{});
+    household_.assign(all.size(), kNobody);
+    host_.assign(all.size(), kNobody);
     planned_day_ = today;
 
     // ---- who is who today
@@ -872,6 +876,14 @@ void AgendaSystem::plan_today(const World& world) {
             return *ancestry[id];
         };
         const auto supports = [](const Family& f) { return f.hearth && f.arms; };
+        // Adult women of families that can help, gathered once.
+        std::vector<PersonId> helpers;
+        for (const PersonId woman : people.living()) {
+            const Facts& f = facts[woman];
+            if (f.planned && all[woman - 1].sex == Sex::Female && f.age >= params.adult_age && supports(families[f.family])) {
+                helpers.push_back(woman);
+            }
+        }
         for (std::size_t g = 0; g < families.size(); ++g) {
             Family& family = families[g];
             if (family.hearth && family.arms) continue;
@@ -881,12 +893,9 @@ void AgendaSystem::plan_today(const World& world) {
             PersonId best_woman = kNobody;
             for (const PersonId member : family.members) {
                 if (facts[member].age < params.work_age) continue;
-                for (const PersonId woman : people.living()) {
+                for (const PersonId woman : helpers) {
                     const Facts& f = facts[woman];
-                    if (!f.planned || f.family == g || all[woman - 1].sex != Sex::Female || f.age < params.adult_age ||
-                        all[woman - 1].home != family.home || !supports(families[f.family])) {
-                        continue;
-                    }
+                    if (f.family == g || all[woman - 1].home != family.home) continue;
                     const std::optional<Kinship> link = kinship(ancestry_of(member), ancestry_of(woman));
                     if (!link) continue;
                     const int total = link->up_a + link->up_b;
@@ -921,6 +930,14 @@ void AgendaSystem::plan_today(const World& world) {
             const auto size = static_cast<std::int64_t>(family.members.size());
             if (!family.hearth) families[best].guests_hearth += size;
             if (!family.arms) families[best].guests_arms += size;
+        }
+    }
+
+    for (const Family& family : families) {
+        const PersonId host = family.host != SIZE_MAX ? families[family.host].members.front() : kNobody;
+        for (const PersonId id : family.members) {
+            household_[id - 1] = family.members.front();
+            host_[id - 1] = host;
         }
     }
 
@@ -1214,6 +1231,14 @@ const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept
     return entry.activity == kNone ? nullptr : &entry;
 }
 
+PersonId AgendaSystem::household_of(PersonId id) const noexcept {
+    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
+}
+
+PersonId AgendaSystem::host_of(PersonId id) const noexcept {
+    return id == kNobody || id > host_.size() ? kNobody : host_[id - 1];
+}
+
 std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {
     if (slot >= data_.slots.size() || month < 0 || month >= 12) return 0;
     return data_.slots[slot].minutes[static_cast<std::size_t>(month)];
@@ -1274,6 +1299,8 @@ bool AgendaSystem::load(Reader& in) {
     enabled_ = enabled == 1;
     planned_day_ = day;
     plans_ = std::move(plans);
+    household_.clear();
+    host_.clear();
     return true;
 }
 
