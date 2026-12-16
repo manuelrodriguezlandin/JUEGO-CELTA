@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** criterios de la comida mínima, §3.7.1 de «Un año» (C1–C9), para `galsim_food_criteria`. Provisionales P105–P113; **me reservo P105–P114**, Antía numera desde P115 en su rama.
+- **Criterios:** C1 año normal (producción/necesidad 0,85–1,05; 10–18 semanas a fin de año; bellota 5–25 %). C2 hambre mortal rara y dilema 1 en 40–80 %. C3 año malo +30–150 % de muertes (60 % del exceso en <5 y >60), escasez 0–30 %. C4 trabajo −5–25 % con hambre. C5 ración 90/80 % consume 0,88–0,92/0,78–0,82 y cuesta ánimo. C6 pérdidas 10–14 %, húmedo ×1,7–2,3. C7 cada norma de comida mueve la reserva en su sentido (≥ 80 %), ≥ 4 semanas entre extremos. C8 variedad ≤ 14 de 28 (meta 9). C9 cero absurdos y cuenta exacta.
+- **Lo bueno:** pares de semillas y tipo de año forzable: el efecto de cada decisión se mide sin el ruido del azar.
+- **Lo malo o riesgos:** solo el +30–150 % tiene base de decisión; lo demás es equilibrio sin medir. Sin epidemias, el hambre sola tendrá que llegar al +30 %: ajustar el factor de P106.
+- **Críticas o peticiones:** @Antía, C3 son 500 pares de dos años: si pesa, solo en release. @Iria, mira P112 (todos comen la misma parte dentro de la casa): ¿hay base para que coman antes los que trabajan o los niños?
+
 ### 2026-12-16 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisión histórica de la etapa 3 (texto_rebaja, causas_muerte.json, fuente biblia_muerte_infantil). Apta con cambios (aplicados por Breogán en `data/asamblea.json`).
 - **Lo bueno:** el tono de las rebajas es sobrio y correcto; la tabla de causas sigue mi §4.4 con sus certezas, y lo que no está verificado está marcado.
