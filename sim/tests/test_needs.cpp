@@ -248,21 +248,23 @@ TEST_CASE("Someone exhausted works at half, builds worse and only does fixed tas
     CHECK(*systems.needs->morning_level(who) > Fixed::from_int(10));
 }
 
-TEST_CASE("With the needs on and nobody led, the food is exactly as without them (N7)") {
-    FoundingOptions off;
-    off.needs = false;
+TEST_CASE("With nobody led, the meals of each person change nothing in the food (N7)") {
+    // The same world with the needs on, the food reading them or not: the
+    // construction and the agenda see the same rest in both, so any difference
+    // could only come from the meals of §4 or the reaping under rain.
     FoundingSetup with = create_founding(14, from_bce(300), kDataDir);
-    FoundingSetup without = create_founding(14, from_bce(300), kDataDir, off);
+    FoundingSetup blind = create_founding(14, from_bce(300), kDataDir);
     REQUIRE(with);
-    REQUIRE(without);
+    REQUIRE(blind);
+    blind.food->set_needs(nullptr);
     for (int i = 0; i < 4; ++i) {
         with.world->step_days(kDaysPerYear / 2);
-        without.world->step_days(kDaysPerYear / 2);
-        CHECK(with.food->state_hash() == without.food->state_hash());
+        blind.world->step_days(kDaysPerYear / 2);
+        CHECK(with.food->state_hash() == blind.food->state_hash());
     }
-    // Everyone ate both meals: the share eaten is the house's ration.
     for (const PersonId id : with.world->people().living()) {
         if (with.world->people().all()[id - 1].home != with.founded) continue;
         CHECK_FALSE(with.needs->slept_away(id));
+        CHECK(with.food->ate_pct(id) == blind.food->ate_pct(id));
     }
 }

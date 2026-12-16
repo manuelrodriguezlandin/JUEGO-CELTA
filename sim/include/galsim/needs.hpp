@@ -201,9 +201,19 @@ public:
     bool load(Reader& in) override;
 
 private:
-    // Cost of the day up to (not including) `slot`; with slot == kSlots, the
-    // whole day with the extras (norm 104, the walk).
-    Fixed run_day(const World& world, PersonId id, Fixed level, std::size_t until, bool extras) const noexcept;
+    struct DayCosts {
+        std::array<Fixed, agenda_code::kSlots> cost{};  // hours x coste_hora
+        std::array<Fixed, agenda_code::kSlots> rest{};  // recuperacion_descanso_hora x hours
+    };
+    struct Extras {
+        Fixed reap_cost;  // the norm 104 for whoever reaps (P383)
+        Fixed walk_cost;  // the walk from the old castro
+    };
+    DayCosts day_costs(std::int32_t month) const noexcept;
+    // The level after the slots before `until` of today's agenda (the whole
+    // day with until == kSlots), plus the extras of the end of the day.
+    Fixed run_day(const World& world, PersonId id, Fixed level, std::size_t until, const DayCosts& costs,
+                  const Extras* extras) const noexcept;
     std::size_t site_of(PersonId id, SettlementId settlement) const noexcept;
     Fixed factor_for(Fixed level) const noexcept;
     void seed(PersonId id);
@@ -214,10 +224,8 @@ private:
     const ConstructionSystem* construction_ = nullptr;
     std::vector<SettlementId> settlements_;  // sorted
     std::vector<PersonNeeds> people_;        // index = PersonId - 1
-    // Derived from the day being processed (not saved).
-    std::int64_t extra_day_ = -1;
-    std::int32_t extra_minutes_ = 0;  // norm 104 for the reapers of settlement extra_settlement_
-    SettlementId extra_settlement_ = kNoSettlement;
+    std::uint8_t reap_activity_ = agenda_code::kNone;  // "segar_trillar"
+    std::vector<Fixed> extras_;  // scratch of on_day: the norm 104 cost by settlement
 };
 
 }  // namespace galsim

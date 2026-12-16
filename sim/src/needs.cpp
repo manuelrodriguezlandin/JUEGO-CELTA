@@ -216,8 +216,6 @@ std::string parse(const json::Value& document, const AgendaData& agenda, NeedsDa
     return {};
 }
 
-std::int32_t month_of_world(const World& world) { return month_of(world.date().day_of_year); }
-
 }  // namespace
 
 Fixed NeedsData::night_c(std::int32_t month) const noexcept {
@@ -249,7 +247,12 @@ NeedsLoadResult load_needs(const std::string& path, const AgendaData& agenda) {
 
 NeedsSystem::NeedsSystem(NeedsData data, const AgendaSystem* agenda, const FoodSystem* food,
                          const ConstructionSystem* construction)
-    : data_(std::move(data)), agenda_(agenda), food_(food), construction_(construction) {}
+    : data_(std::move(data)), agenda_(agenda), food_(food), construction_(construction) {
+    if (agenda_ != nullptr) {
+        const Activity* reap = agenda_->data().find_activity(kReapActivity);
+        if (reap != nullptr) reap_activity_ = static_cast<std::uint8_t>(reap - agenda_->data().activities.data());
+    }
+}
 
 bool NeedsSystem::enabled_for(SettlementId settlement) const noexcept {
     return std::binary_search(settlements_.begin(), settlements_.end(), settlement);
@@ -292,37 +295,42 @@ bool NeedsSystem::slept_away(PersonId id) const noexcept {
     return n != nullptr && (n->flags & kSleptAway) != 0;
 }
 
-Fixed NeedsSystem::run_day(const World& world, PersonId id, Fixed level, std::size_t until, bool extras) const noexcept {
+NeedsSystem::DayCosts NeedsSystem::day_costs(std::int32_t month) const noexcept {
+    DayCosts c;
+    const NeedsParams& p = data_.params;
+    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+        const Fixed hours = Fixed::ratio(agenda_ != nullptr ? agenda_->slot_minutes(s, month) : 0, 60);
+        c.cost[s] = hours * p.cost_per_hour;
+        c.rest[s] = p.rest_recovery * hours;
+    }
+    return c;
+}
+
+Fixed NeedsSystem::run_day(const World& world, PersonId id, Fixed level, std::size_t until, const DayCosts& costs,
+                           const Extras* extras) const noexcept {
     if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != world.days_elapsed()) return level;
     const NeedsParams& p = data_.params;
-    const Person* who = world.people().find(id);
-    if (who == nullptr) return level;
-    const std::int32_t month = month_of_world(world);
-    const bool minor = People::age_years(*who, world.days_elapsed()) < p.full_cost_age;
-    const Fixed per_hour = minor ? p.cost_per_hour * p.minor_cost : p.cost_per_hour;
+    const Person& who = world.people().all()[id - 1];
+    const bool minor = People::age_years(who, world.days_elapsed()) < p.full_cost_age;
     const Fixed hundred = Fixed::from_int(100);
     bool reaps = false;
     for (std::size_t s = 0; s < until && s < agenda_code::kSlots; ++s) {
         const SlotPlan* plan = agenda_->plan(id, s);
         if (plan == nullptr || plan->activity >= data_.hardness.size()) continue;
-        const Fixed hours = Fixed::ratio(agenda_->slot_minutes(s, month), 60);
         if (plan->activity == agenda_code::kRest && s != agenda_code::kEvening) {
-            level = level + p.rest_recovery * hours * (hundred - level);
+            level = level + costs.rest[s] * (hundred - level);
         } else {
-            level = level - hours * data_.hardness[plan->activity] * per_hour;
-            if (extras && s != agenda_code::kEvening && agenda_->data().activities[plan->activity].id == kReapActivity) {
-                reaps = true;
-            }
+            const Fixed cost = data_.hardness[plan->activity] * costs.cost[s];
+            level = level - (minor ? cost * p.minor_cost : cost);
+            reaps = reaps || (s != agenda_code::kEvening && plan->activity == reap_activity_);
         }
         level = std::clamp(level, Fixed::zero(), hundred);
     }
-    if (extras) {
-        if (reaps && extra_settlement_ == who->home && extra_day_ == world.days_elapsed() && extra_minutes_ > 0) {
-            level = level - Fixed::ratio(extra_minutes_, 60) * per_hour;  // hardness 1 (P383)
-        }
-        const SleepSite& site = data_.sites[site_of(id, who->home)];
-        if (site.walk_minutes > 0) level = level - Fixed::ratio(site.walk_minutes, 60) * site.walk_hardness * per_hour;
-        level = std::clamp(level, Fixed::zero(), hundred);
+    if (extras != nullptr) {
+        Fixed cost;
+        if (reaps) cost = extras->reap_cost;  // hardness 1 (P383)
+        cost = cost + extras->walk_cost;
+        level = std::clamp(level - (minor ? cost * p.minor_cost : cost), Fixed::zero(), hundred);
     }
     return level;
 }
@@ -330,7 +338,7 @@ Fixed NeedsSystem::run_day(const World& world, PersonId id, Fixed level, std::si
 Fixed NeedsSystem::level_at(const World& world, PersonId id, std::size_t slot) const noexcept {
     const PersonNeeds* n = person(id);
     if (n == nullptr) return Fixed::from_int(100);
-    return run_day(world, id, n->rest, slot, false);
+    return run_day(world, id, n->rest, slot, day_costs(month_of(world.date().day_of_year)), nullptr);
 }
 
 Fixed NeedsSystem::factor_for(Fixed level) const noexcept {
@@ -394,53 +402,63 @@ void NeedsSystem::on_day(World& world) {
         if (since < p.cold_spell_days) night = night - p.cold_spell_c;
     }
 
-    for (const SettlementId sid : settlements_) {
-        // The extra hours of the norm 104 (P383): up to its day of p0 hours
-        // for whoever reaps, every day or only in a year with rain at the harvest.
-        extra_day_ = today;
-        extra_settlement_ = sid;
-        extra_minutes_ = 0;
-        if (food_ != nullptr && food_->enabled_for(sid)) {
-            const std::optional<std::array<std::int64_t, 3>> n104 =
-                food_->norm_in_force(order_kind::kHarvestEffort, sid, today);
-            if (n104 && (*n104)[0] > 0 && ((*n104)[1] == 0 || food_->weather().has(food_code::kHarvestRain))) {
-                const std::int64_t day_minutes = std::int64_t{agenda_ != nullptr ? agenda_->slot_minutes(0, month) : 0} +
-                                                 (agenda_ != nullptr ? agenda_->slot_minutes(1, month) : 0);
-                extra_minutes_ = static_cast<std::int32_t>(
-                    std::clamp<std::int64_t>((*n104)[0] * 60 - day_minutes, 0, 24 * 60));
-            }
-        }
-        for (const PersonId id : people.living()) {
-            if (all[id - 1].home != sid) continue;
-            if (person(id) == nullptr) seed(id);  // newcomers and births
-            PersonNeeds& n = people_[id - 1];
-            const Fixed end = run_day(world, id, n.rest, agenda_code::kSlots, true);
-            // The night.
-            const std::size_t site_code = site_of(id, sid);
-            const SleepSite& site = data_.sites[site_code];
-            const Fixed felt = night + site.shelter_c + p.clothes_c + (site.bed ? p.bed_c : Fixed::zero());
-            const Fixed cold = std::max(Fixed::zero(), p.comfort_c - felt);
-            const Fixed factor = std::max(Fixed::zero(), Fixed::one() - p.cold_quality_k * cold);
-            const Fixed quality = std::max(p.cold_quality_min, site.quality * factor);
-            n.evening_level = end;
-            n.rest = std::clamp(end + p.night_recovery * quality * (hundred - end), Fixed::zero(), hundred);
-            n.sleep_quality = quality;
-            n.site = static_cast<std::uint8_t>(site_code);
-            n.cold = static_cast<std::int32_t>(cold.round_int());
-            n.cold_nights = n.cold >= p.cold_night ? n.cold_nights + 1 : std::max(0, n.cold_nights - 1);
-            n.flags = static_cast<std::uint8_t>(n.flags & ~kSleptAway);
-            if (end < p.level_exhausted) {
-                if (n.exhausted_days == 0) world.record_event(event_kind::kExhaustion, id, 0, end.floor_int());
-                ++n.exhausted_days;
-            } else {
-                n.exhausted_days = 0;
-            }
-            n.ate_pct = food_ != nullptr ? food_->ate_pct(id) : 100;
-        }
+    // The extra hours of the norm 104 (P383): up to its day of p0 hours for
+    // whoever reaps, every day or only in a year with rain at the harvest.
+    const DayCosts costs = day_costs(month);
+    extras_.assign(settlements_.size(), Fixed::zero());
+    for (std::size_t k = 0; k < settlements_.size(); ++k) {
+        const SettlementId sid = settlements_[k];
+        if (food_ == nullptr || !food_->enabled_for(sid)) continue;
+        const std::optional<std::array<std::int64_t, 3>> n104 = food_->norm_in_force(order_kind::kHarvestEffort, sid, today);
+        if (!n104 || (*n104)[0] <= 0 || ((*n104)[1] != 0 && !food_->weather().has(food_code::kHarvestRain))) continue;
+        const std::int64_t day_minutes = std::int64_t{agenda_ != nullptr ? agenda_->slot_minutes(0, month) : 0} +
+                                         (agenda_ != nullptr ? agenda_->slot_minutes(1, month) : 0);
+        const auto minutes = std::clamp<std::int64_t>((*n104)[0] * 60 - day_minutes, 0, 24 * 60);
+        extras_[k] = Fixed::ratio(minutes, 60) * p.cost_per_hour;
     }
-    extra_day_ = -1;
-    extra_settlement_ = kNoSettlement;
-    extra_minutes_ = 0;
+    std::array<Fixed, kSites> walk{};
+    for (std::size_t k = 0; k < kSites; ++k) {
+        const SleepSite& site = data_.sites[k];
+        walk[k] = Fixed::ratio(site.walk_minutes, 60) * site.walk_hardness * p.cost_per_hour;
+    }
+    // The night of each place to sleep this day.
+    std::array<Fixed, kSites> night_quality{};
+    std::array<std::int32_t, kSites> night_cold{};
+    for (std::size_t k = 0; k < kSites; ++k) {
+        const SleepSite& site = data_.sites[k];
+        const Fixed felt = night + site.shelter_c + p.clothes_c + (site.bed ? p.bed_c : Fixed::zero());
+        const Fixed cold = std::max(Fixed::zero(), p.comfort_c - felt);
+        const Fixed factor = std::max(Fixed::zero(), Fixed::one() - p.cold_quality_k * cold);
+        night_quality[k] = std::max(p.cold_quality_min, site.quality * factor);
+        night_cold[k] = static_cast<std::int32_t>(cold.round_int());
+    }
+
+    for (const PersonId id : people.living()) {
+        const SettlementId sid = all[id - 1].home;
+        const auto it = std::lower_bound(settlements_.begin(), settlements_.end(), sid);
+        if (it == settlements_.end() || *it != sid) continue;
+        if (person(id) == nullptr) seed(id);  // newcomers and births
+        PersonNeeds& n = people_[id - 1];
+        const std::size_t site_code = site_of(id, sid);
+        const Extras extras{extras_[static_cast<std::size_t>(it - settlements_.begin())], walk[site_code]};
+        const Fixed end = run_day(world, id, n.rest, agenda_code::kSlots, costs, &extras);
+        // The night.
+        const Fixed quality = night_quality[site_code];
+        n.evening_level = end;
+        n.rest = std::clamp(end + p.night_recovery * quality * (hundred - end), Fixed::zero(), hundred);
+        n.sleep_quality = quality;
+        n.site = static_cast<std::uint8_t>(site_code);
+        n.cold = night_cold[site_code];
+        n.cold_nights = n.cold >= p.cold_night ? n.cold_nights + 1 : std::max(0, n.cold_nights - 1);
+        n.flags = static_cast<std::uint8_t>(n.flags & ~kSleptAway);
+        if (end < p.level_exhausted) {
+            if (n.exhausted_days == 0) world.record_event(event_kind::kExhaustion, id, 0, end.floor_int());
+            ++n.exhausted_days;
+        } else {
+            n.exhausted_days = 0;
+        }
+        n.ate_pct = food_ != nullptr ? food_->ate_pct(id) : 100;
+    }
 }
 
 std::uint64_t NeedsSystem::state_hash() const noexcept {
@@ -530,9 +548,6 @@ bool NeedsSystem::load(Reader& in) {
     if (!in.ok()) return false;
     settlements_ = std::move(settlements);
     people_ = std::move(people);
-    extra_day_ = -1;
-    extra_settlement_ = kNoSettlement;
-    extra_minutes_ = 0;
     return true;
 }
 

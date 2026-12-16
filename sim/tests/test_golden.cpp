@@ -153,8 +153,13 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // The starting situation of the game (ADR 0009/0010): decades of history of Alto
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
-// founding rules, the daily agenda, the food, the skills or the construction
-// change. Last update: ADR 0043, the construction of stage 1 in Castrolandín
+// founding rules, the daily agenda, the food, the skills, the construction or
+// the needs change. Last update: ADR 0047, the needs of stage A1 (rest and the
+// cold of the night of everyone in Castrolandín, data/necesidades.json): a new
+// system with state, and the rest at the start of each slot lowers the hours
+// and quality of the huts, which moves the agenda of a few days after. Before:
+// 0x53FEBD2F79C6C133 (ADR 0043), which the founding without the needs still
+// gives (test_needs.cpp). Before that: ADR 0043, the construction of stage 1 in Castrolandín
 // (huts, shelters, repairs, where each house sleeps and the norm 100, which
 // moves field slots to the hut and sows less; data/construccion.json and the
 // "obra" conditions of actividades.json), with siembra_coste_norma 0.45 (P368;
@@ -172,7 +177,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x53FEBD2F79C6C133ULL;
+    constexpr std::uint64_t kExpected = 0x540FE9AFB551FB6DULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
