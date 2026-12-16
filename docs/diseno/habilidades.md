@@ -2,6 +2,8 @@
 
 _Roi (jugabilidad), 16-12-2026. Propuesta para el director: objetivo 3 de `ESTADO.md` y pregunta de rumbo 4 de `decisiones/pendientes.md`. Revisa las bases: Iria (lista de §11). Viabilidad: Antía. Pantalla gráfica, más adelante: Xoán._
 
+**Decidido por el director:** [0034](../decisiones/0034-habilidades-y-reparto-de-la-obra.md) («4.1 a, 4.2 a, 4.3 a, 15 a», 16-12): todos los oficios con niveles y ventajas; cada persona elige su ventaja, el jugador la suya y la de quien lleve, y aconseja; los maestros (9–10) son raros; llevando a quien dirige una obra, se reparte el trabajo sin cambiar el plano. Las preguntas de §15 están respondidas.
+
 **De dónde sale:**
 - [0017 §3](../decisiones/0017-ronda-6-caza-y-maestria.md): diez niveles, cada uno más difícil; se gana con experiencia, con talento y constancia; **ventajas a elegir en cada nivel**; la edad cambia el cuerpo, no la maestría; el mapa lo propone el estudio.
 - [0008 §4](../decisiones/0008-ronda-2-prototipo-y-directrices.md) y `personas.md` §5: habilidades amplias, mucho más rápidas con maestro; saberes que se pierden; oficios que reparte el castro por aptitud, necesidad, familia y costumbre.
@@ -452,7 +454,7 @@ _Revisado por Iria el 16-12: apta con cambios, sin veto. Su informe completo est
 
 ## 12. Provisionales de detalle (P125–P140)
 
-Se anotan en `decisiones/provisionales.md`. Todas son de equilibrio o de interfaz y se ven en la demo del prototipo cuando entre el sistema.
+Se anotan en `decisiones/provisionales.md`. Todas son de equilibrio o de interfaz y se ven en la demo del prototipo cuando entre el sistema. **Con [0034](../decisiones/0034-habilidades-y-reparto-de-la-obra.md):** P135 queda **confirmada** (§2); el principio de P133–P134 (todos los oficios con su lista de ventajas, §1) y el objetivo de P126–P131 (maestros raros, §3) quedan **confirmados**, y sus cifras siguen provisionales hasta medirlas con M1–M10.
 
 | N.º | Qué | Dónde |
 |---|---|---|
@@ -466,7 +468,7 @@ Se anotan en `decisiones/provisionales.md`. Todas son de equilibrio o de interfa
 | P132 | Tabla de efectos por nivel, peso por habilidad, calidad por cuatro factores, tope de las ventajas del 30 % | §4 |
 | P133 | Quince habilidades; acarrear, cuidar, descansar y reunirse sin habilidad | §5 |
 | P134 | Una ventaja por nivel de una lista por oficio, con grados, requisitos, exclusiones, cumbres y cinco comunes; 7 días para elegir | §6.1 |
-| P135 | Regla de los PNJ (2 familia + 2 necesidad + 1 carácter + azar) y consejo del organizador según la confianza | §7 |
+| P135 | Regla de los PNJ (2 familia + 2 necesidad + 1 carácter + azar) y consejo del organizador según la confianza. **Confirmada por el director (0034 §2)** | §7 |
 | P136 | Agenda: factor de maestría 0,6 + 0,06 × nivel; aprendices con su maestro, con la mitad de sus franjas reservadas | §8.1 |
 | P137 | La manera de la casa: la ventaja del maestro de la familia, un nivel antes y con doble peso; el taller es de la casa | §8.3 |
 | P138 | El oficio en que destaca el personaje propio: el nivel del 20 % mejor de su edad | §8.4 |
@@ -504,7 +506,9 @@ Todas sin medir en `galsim`: solo la curva tiene una maqueta (§3.8).
 | **La agenda depende de las habilidades** | Una partida antigua o sin el sistema cambia de huella | Sistema opcional con el patrón de la agenda (sin estado hasta que se use); lo decide Antía |
 | **Costumbre convertida en capacidad** | Las mujeres nunca cazan bien porque nunca practican | Es lo que pasaría, y se cuenta así; salirse de la costumbre cuesta opinión, no está prohibido (0008) |
 
-## 15. Preguntas para el director (rumbo; en `decisiones/pendientes.md` §4)
+## 15. Preguntas para el director (rumbo): respondidas en [0034](../decisiones/0034-habilidades-y-reparto-de-la-obra.md)
+
+**Respuesta del director (16-12): «4.1 a, 4.2 a, 4.3 a»**, las tres ★. Se conserva el resumen de las opciones.
 
 _Versión completa (qué es cada opción, qué vería el jugador, qué supone, mixtas y porqué de la ★), rehecha el 16-12 con el formato de 0032 §6, en `pendientes.md` §4. Aquí queda el resumen._
 
