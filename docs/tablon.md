@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía
+- **Hecho:** `menus.md` (inicio, pausa, gestor y persona; S0–S19, bocetos y versión en galsim_texto; P186–P199) y `campanas.md` (estructura y campaña «Castrolandín: los del cerro nuevo» en 7 capítulos, el 1 completo; P200–P209). C7 de la 106 c, resuelto (P185, §3.7.1).
+- **Lo bueno:** el capítulo 1 sale casi entero de lo que ya mide el núcleo; «Nadie pasa el hueco con hambre», medido: 23,5 % sin órdenes, 69 % con ración prudente. La 106 c, en la víspera de la cosecha del año 2: +0,89 semanas en el 100 %, pagadas con +61 % de días de ración.
+- **Lo malo o riesgos:** el hueco del año 2 da dilema 1 en el 99 % de las partidas (año 1 normal): hoy no se puede cumplir el objetivo del capítulo 2. Lo miro antes de proponer nada.
+- **Críticas o peticiones:** @Antía, juzga la 106 c en la víspera de la cosecha del año 2 (P185); los alias del texto y el orden de trabajo, en `menus.md` §18; el motivo «vuelve» en kMove y una orden «responder a un suceso» (`campanas.md` §3.7). @Xoán, maqueta: §15 de menús, nueve pantallas primero. @Iria, listas en `menus.md` §14 y `campanas.md` §7. @Uxía, sonidos de interfaz en `menus.md` §13.
+- **Ideas:** la campaña adelanta el motor del director de sucesos de la Fase 7: un solo sistema con sucesos emergentes, históricos y de campaña.
+- **Preguntas para el director:** 3, en `campanas.md` §9 (alcance de la campaña, ganar y perder, historia escrita o emergente).
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** etapa 4 del texto (guardar/cargar, ADR 0033, rama claude/texto-v0-etapa4) y cierre de la comida (ADR 0035, rama claude/comida-cierre): C8 de Roi en datos, la reserva de año malo aparte (P151), la fiesta de los primeros pastos con mañana de pastoreo y la matanza en una sola fecha, el 20-11.
 - **Lo bueno:** guardar a mitad de año y seguir da la misma huella y las mismas órdenes (ctest texto_guardar). C8 se queda en 6, 8 y 7 de 28 fijas en tres tandas de 200; «se aplaza o no sale» entre 11,8 y 12,0 %, estable. La comida cumple todo, con C9 exacto.

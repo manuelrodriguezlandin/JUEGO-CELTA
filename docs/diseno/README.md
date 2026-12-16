@@ -47,6 +47,19 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
   - el boceto en texto y el esquema de `data/habilidades.json`.
 
   Los detalles van como provisionales P125–P140. Hay tres preguntas de rumbo (`pendientes.md` §4).
+- [`menus.md`](menus.md): **menús de inicio, pausa, gestor y persona** (0036; 16-12-2026). Contiene:
+  - el mapa de 20 pantallas (S0–S19) y cómo se pasa de una a otra;
+  - el inicio con campañas, ajustes y dificultad;
+  - la vista del gestor (mira y propone, no manda) y la de la persona (sin interfaz, con rueda y ficha);
+  - la pausa, guardar y cargar, las opciones, el códice y los atajos, cada pantalla con su versión en `galsim_texto`.
+
+  Los detalles van como provisionales P186–P199. Iria lo revisa antes de main.
+- [`campanas.md`](campanas.md): **campañas y campaña de Castrolandín** (0036; 16-12-2026). Contiene:
+  - capítulos, objetivos, sucesos con condiciones, premios, cómo se gana y cómo se pierde;
+  - «Castrolandín: los del cerro nuevo» en 7 capítulos, el primero completo;
+  - cinco campañas futuras.
+
+  Los detalles van como provisionales P200–P209 y hay tres preguntas de rumbo (§9). Iria lo revisa antes de main.
 - [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio; puesto al día con 0012–0018 el 15-12.
 - [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 

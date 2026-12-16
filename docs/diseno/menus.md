@@ -154,7 +154,7 @@ CAPÍTULOS
   2  Echar raíces               299–c. 290 a. C. llegará con la construcción (fase 2)
   3  El castro de piedra        s. II a. C.      llegará con la construcción y la economía
   4  Noticias del sur           138–136 a. C.    llegará con la política y Roma
-  5  Barcos en la costa         61–60 a. C.      llegará con Roma
+  5  Velas en la costa          61–60 a. C.      llegará con Roma
   6  La guerra de Augusto       29–19 a. C.      llegará con la guerra y Roma
   7  Bajo Roma                  desde c. 15 a. C. llegará con Roma
 
