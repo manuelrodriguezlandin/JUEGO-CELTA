@@ -62,6 +62,8 @@ FIREWOOD = (-11.6, -24.6, 35.0)   # split oak for the hearth by the first hut: x
 # goal of chapter 4 (Iria, 16-12, campana-tutorial-revision-iria.md point 2). With --recinto, the
 # same hill some 10-20 years on: the bank and trench being raised and the nine houses standing.
 RECINTO = False
+WOOD_THR = 0.15       # wood field above this: oak grove (about a third of the land); below: heath, gorse, grass
+MOOR_TINT = False      # with the groves: the ground of the moorland between them goes brown (moor_mask)
 WIND = 160.0        # direction the smoke drifts to (degrees from east); set from --wind
 WOOL_COPO = None
 # Year 10-20: the nine houses of the founding group in three loose clusters (households of
@@ -255,6 +257,11 @@ def build_terrain(near, far, mat):
             patch = np.sin(X / 9.0 + np.cos(Y / 7.0)) * np.cos(Y / 11.0 - X / 17.0)
             rough = (~inside) & (d_out < 90) & (patch > -0.35)
             heath = np.maximum(heath, rough * np.clip(patch + 0.6, 0, 1) * 0.6 * (1 - trodden))
+        if MOOR_TINT:
+            # the ground of the heath between the oak groves: dark, not lawn green
+            d_out2, _ = build.poly_dist(X, Y, build.ring_local())
+            heath = np.maximum(heath, moor_mask(X, Y, ground=True) * np.clip((d_out2 - 28) / 12, 0, 1)
+                               * 0.85 * (1 - trodden) * (1 - field))
         attrs = {"slope": slope, "trodden": trodden, "field": field, "fieldkey": fieldkey, "heath": heath,
                  "fresh": fresh.astype(float), "dark": dark.astype(float)}
         verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
@@ -1275,6 +1282,40 @@ def dress_households(bpy, parts, z_of, doors, caps, stone_coll, mats):
         build.point_cloud(f"lean_tufts_{k}", *build.thatch_planes(polys, 4500 + k), heather)
 
 
+def wood_field():
+    """The low-frequency field of natural_wood (same stream 5260, same first draws): > 0.05 is
+    oak grove, below it heath and gorse (moorland) or grazed grass."""
+    rng = np.random.default_rng(5260)
+    waves = []
+    for lam, amp in ((420, 1.0), (260, 0.8), (150, 0.6), (90, 0.45), (38, 0.25), (17, 0.12)):
+        for _ in range(2):
+            th = rng.uniform(0, math.pi)
+            waves.append((2 * math.pi / lam * math.cos(th), 2 * math.pi / lam * math.sin(th),
+                          rng.uniform(0, 2 * math.pi), amp))
+    norm = math.sqrt(sum(w[3] ** 2 for w in waves) / 2)
+
+    def field(x, y):
+        F = np.zeros_like(np.asarray(x, float))
+        for kx, ky, ph, amp in waves:
+            F += amp * np.cos(kx * x + ky * y + ph)
+        return F / norm
+    return field
+
+
+def moor_mask(x, y, thr=None, ground=False):
+    """0..1: how much of a point is heath and gorse (between the groves, outside the grazed
+    clearings). ground=True: the colour of the ground, which under the groves is dark forest
+    floor too, so that only the grazed clearings stay green."""
+    thr = WOOD_THR if thr is None else thr
+    field = wood_field()
+    F = field(x, y)
+    G = field(np.asarray(x) * 0.6 + 517.0, np.asarray(y) * 0.6 - 233.0)
+    open_ = np.clip((G + 0.55) / 0.4, 0, 1)
+    if ground:
+        return open_ * np.where(F > thr, 0.85, 1.0)
+    return np.clip((thr + 0.02 - F) / 0.2, 0, 1) * open_
+
+
 def natural_wood(bpy, heights):
     """Oak wood without a grid (16-12, 2nd round): trees drawn together in clumps of a few
     crowns, groves with ragged edges and clearings, younger trees and hazel at the edges of the
@@ -1296,7 +1337,7 @@ def natural_wood(bpy, heights):
             F += amp * np.cos(kx * x + ky * y + ph)
         return F / norm
 
-    for name, thr in (("trees", 0.05), ("near_oaks", -0.05)):
+    for name, thr in (("trees", WOOD_THR), ("near_oaks", WOOD_THR + 0.15)):
         ob = bpy.data.objects.get(name)
         if ob is None:
             continue
@@ -1323,17 +1364,20 @@ def natural_wood(bpy, heights):
                 m = d < best
                 best[m], bx[m], by[m] = d[m], px[m], py[m]
         pull = rng.uniform(0.35, 0.6, n)
+        F0 = field(x, y)
+        pull = np.where(F0 > thr + 0.25, pull * 0.35, pull)   # deep in a grove the crowns close up
         x, y = x + (bx - x) * pull, y + (by - y) * pull
         F = field(x, y)
         grove = F > thr
-        lone = (~grove) & (rng.uniform(size=n) < 0.035)
+        lone = (~grove) & (rng.uniform(size=n) < 0.012)
         keep = grove | lone
         edge = np.clip((F - thr) / 0.35, 0, 1)           # 0 at the edge of a grove, 1 well inside
         scl = np.zeros(n * 3, np.float32)
         me.attributes["scl"].data.foreach_get("vector", scl)
         scl = scl.reshape(-1, 3).astype(float)
+        # A closed wood, not a park: inside a grove the crowns are big enough to touch.
         base = np.where(lone, rng.uniform(1.15, 1.45, n),
-                        0.5 + 0.55 * edge + rng.uniform(-0.12, 0.25, n))
+                        0.75 + 0.75 * edge + rng.uniform(-0.12, 0.25, n))
         sapling = grove & (rng.uniform(size=n) < 0.12)
         base = np.where(sapling, rng.uniform(0.4, 0.6, n), base)
         broad = np.where(lone, 1.15, 1.0)                 # old open-grown oaks spread wider
@@ -1351,6 +1395,113 @@ def natural_wood(bpy, heights):
         me.vertices.foreach_set("co", co.astype(np.float32).ravel())
         me.attributes["scl"].data.foreach_set("vector", scl.astype(np.float32).ravel())
         print(name, "natural wood kept", int(keep.sum()), "of", n, "lone", int(lone.sum()))
+    return field
+
+
+def tier_attr(tiers, name, xs, ys):
+    """A terrain attribute at (xs, ys), nearest vertex of the finest tier that covers it."""
+    out = np.zeros(len(xs))
+    t = np.where((np.abs(xs) < 128) & (np.abs(ys) < 128), 0,
+                 np.where((np.abs(xs) < 880) & (np.abs(ys) < 880), 1, 2))
+    for k in range(3):
+        m = t == k
+        ob, X, Y, Z, A, step = tiers[k]
+        half, n = X[0, -1], X.shape[0]
+        c = np.clip(((xs[m] + half) / step).astype(int), 0, n - 1)
+        r = np.clip(((ys[m] + half) / step).astype(int), 0, n - 1)
+        out[m] = A[name][r, c]
+    return out
+
+
+def grove_fill(bpy, build, heights, field, ring, cam_xy, tiers, coll, thr=None):
+    thr = WOOD_THR if thr is None else thr
+    """Close the groves (16-12, 3rd round): the tree scatter of build.py is thin near the hill
+    and in its own sparse patches, so inside a grove of the wood field there were lawns with a
+    few trees. Oaks (hazel at the edge) where the field says grove and no tree stands within a
+    cell. Own random stream (5310)."""
+    rng = np.random.default_rng(5310)
+    taken = set()
+    cell = 7.0
+    for name in ("trees", "near_oaks"):
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            continue
+        me = ob.data
+        n = len(me.vertices)
+        co = np.zeros(n * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        sc = np.zeros(n * 3, np.float32)
+        me.attributes["scl"].data.foreach_get("vector", sc)
+        co, sc = co.reshape(-1, 3), sc.reshape(-1, 3)
+        live = sc[:, 0] > 0
+        taken.update(zip(np.floor(co[live, 0] / cell).astype(int).tolist(),
+                         np.floor(co[live, 1] / cell).astype(int).tolist()))
+    sp = 8.5
+    g = np.arange(-2400, 2400, sp)
+    GX, GY = np.meshgrid(g, g)
+    xs = (GX + rng.uniform(-sp / 2, sp / 2, GX.shape)).ravel()
+    ys = (GY + rng.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
+    u = rng.uniform(size=len(xs))
+    d = np.hypot(xs, ys)
+    F = field(xs, ys)
+    m = (d > 60) & (d < 2400) & (F > thr + 0.08) & (u < 0.9)
+    m &= np.hypot(xs - cam_xy[0], ys - cam_xy[1]) > 30
+    xs, ys, F = xs[m], ys[m], F[m]
+    dring, inside = build.poly_dist(xs, ys, ring)
+    m = (~inside) & (dring > 110)   # the founders and Alto do Castro before them cut near the hill
+    m &= (tier_attr(tiers, "field", xs, ys) < 0.5) & (tier_attr(tiers, "trodden", xs, ys) < 0.2)
+    free = np.array([(a, b) not in taken for a, b in zip(np.floor(xs / cell).astype(int).tolist(),
+                                                         np.floor(ys / cell).astype(int).tolist())], bool)
+    m &= free
+    xs, ys, F = xs[m], ys[m], F[m]
+    n = len(xs)
+    edge = np.clip((F - thr) / 0.35, 0, 1)
+    s_ = 0.75 + 0.6 * edge + rng.uniform(-0.12, 0.2, n)
+    var = np.where((edge < 0.35) & (rng.uniform(size=n) < 0.45), rng.integers(4, 6, n), rng.integers(0, 4, n))
+    build.point_cloud("grove_fill", np.stack([xs, ys, heights(xs, ys) - 0.2], 1),
+                      np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
+                      np.stack([s_, s_, s_ * rng.uniform(0.9, 1.1, n)], 1), var.astype(np.int32), coll)
+    print("grove fill", n)
+
+
+def moorland(bpy, build, heights, field, ring, cam_xy, coll, thr=None, tiers=None):
+    thr = WOOD_THR if thr is None else thr
+    """Heath with gorse and broom between the oak groves (the mosaic of a cleared upland, not a
+    lawn with trees on it, 16-12, 3rd round): dense low scrub wherever the wood field is below
+    the grove threshold, with some grazed grass clearings, out to about 1 km; the plants grow
+    with the distance so the cover holds from afar. Own random stream (5300)."""
+    rng = np.random.default_rng(5300)
+    pts, scl, var = [], [], []
+    for r0, r1, sp, k in ((40, 260, 2.2, 1.0), (260, 1000, 4.5, 1.9)):
+        g = np.arange(-r1, r1, sp)
+        GX, GY = np.meshgrid(g, g)
+        xs = (GX + rng.uniform(-sp / 2, sp / 2, GX.shape)).ravel()
+        ys = (GY + rng.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
+        d = np.hypot(xs, ys)
+        m = (d >= r0) & (d < r1)
+        xs, ys = xs[m], ys[m]
+        dring, inside = build.poly_dist(xs, ys, ring)
+        p = moor_mask(xs, ys, thr)          # grazed clearings stay grass
+        ok = (~inside) & (dring > 30) & (rng.uniform(size=len(xs)) < 0.92 * p)
+        ok &= np.hypot(xs - cam_xy[0], ys - cam_xy[1]) > 14
+        if tiers is not None:       # not on the plots of the other communities, not on the paths
+            ok[ok] &= (tier_attr(tiers, "field", xs[ok], ys[ok]) < 0.5) & (tier_attr(tiers, "trodden", xs[ok], ys[ok]) < 0.2)
+        xs, ys = xs[ok], ys[ok]
+        n = len(xs)
+        u = rng.uniform(size=n)
+        v = np.where(u < 0.55, rng.integers(0, 3, n), np.where(u < 0.80, 3, np.where(u < 0.92, rng.integers(4, 6, n), 6)))
+        s_ = rng.uniform(0.8, 1.45, n) * k
+        pts.append(np.stack([xs, ys, heights(xs, ys) - 0.06], 1))
+        scl.append(np.stack([s_, s_, s_ * rng.uniform(0.8, 1.15, n)], 1))
+        var.append(v)
+    P = np.concatenate(pts)
+    n = len(P)
+    build.point_cloud("moorland", P, np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
+                      np.concatenate(scl), np.concatenate(var), coll)
+    print("moorland", n)
+
+
+WOOD = [None]          # the wood field of natural_wood, for the moorland between the groves
 
 
 # ----------------------------------------------------------------------------- people
@@ -1851,8 +2002,8 @@ def scene(args):
     if getattr(args, "groves", False):
         # Oaks in ragged groves with clearings, not on the jittered grid that reads as an orchard
         # (Iria, 16-12, point 8). Same pass as the winter start screen (inicio.py).
-        natural_wood(bpy, lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float),
-                                                                 np.asarray(ys_, float)))
+        WOOD[0] = natural_wood(bpy, lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float),
+                                                                           np.asarray(ys_, float)))
     stumps = build.variant_collection("stump", [lambda s=s: stump_variant(s) for s in range(6)], [mats["stump_bark"], mats["cut"]])
     sp = 3.2
     g = np.arange(-90, 90, sp)
@@ -1937,6 +2088,10 @@ def scene(args):
                       np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1),
                       np.stack([s_, s_, s_], 1), var, heath)
     print("slope scrub", n)
+    if WOOD[0] is not None:
+        hfun = lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float), np.asarray(ys_, float))
+        moorland(bpy, build, hfun, WOOD[0], ring, cam_xy, heath, tiers=tiers)
+        grove_fill(bpy, build, hfun, WOOD[0], ring, cam_xy, tiers, colls["trees"])
 
     place_people(z_of, people_mats)
     place_animals(z_of, mats["hide"])
@@ -2039,8 +2194,9 @@ def main(argv):
         args.title = ("Castrolandín hacia el año 10–20 de la partida (hacia el 290–280 a. C.): nueve casas y el recinto a medio levantar"
                       if args.recinto else
                       "Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
-    global WIND
+    global WIND, MOOR_TINT
     WIND = args.wind
+    MOOR_TINT = bool(getattr(args, "groves", False))
     if args.recinto:
         global RECINTO, SHELTERS
         RECINTO = True
