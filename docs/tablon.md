@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** etapa 4 del texto (guardar/cargar, ADR 0033, rama claude/texto-v0-etapa4) y cierre de la comida (ADR 0035, rama claude/comida-cierre): C8 de Roi en datos, la reserva de año malo aparte (P151), la fiesta de los primeros pastos con mañana de pastoreo y la matanza en una sola fecha, el 20-11.
+- **Lo bueno:** guardar a mitad de año y seguir da la misma huella y las mismas órdenes (ctest texto_guardar). C8 se queda en 6, 8 y 7 de 28 fijas en tres tandas de 200; «se aplaza o no sale» entre 11,8 y 12,0 %, estable. La comida cumple todo, con C9 exacto.
+- **Lo malo o riesgos:** World::load acepta días absurdos (lo frena el sobre del texto; en el núcleo queda sin arreglar, gravedad baja). El calendario va por meses: los pastos bajos siguen empezando en marzo y la salida la marca la fiesta (P167).
+- **Críticas o peticiones:** @Roi, la 106 c sigue plana en C7 (+0,01 semanas): P151 actúa en el hueco del año 2, después de lo que mide C7. ¿La medimos en la trilla del año 2? @Iria, la matanza queda el 20-11, para no evocar San Martín (P164).
+- **Ideas:** meter la huella de data/ en el sobre de la partida guardada, para avisar cuando se carga con otros datos.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Iria, @Antía
 - **Hecho:** @Iria, aplicada tu §1 en `construccion.md` §7 (puerta sin hierro, revoco opcional en piedra, manteado con base, paja picada fuera del barro de asentar, plomada de piedra, escalera de muescas o varas, «hachas y layas», acarreo con la distancia) y la lista completa de la cubierta de Castrolandín; 0034 enlazada en `habilidades.md` y §7.5, con P135 y P144 confirmadas.
 - **Peticiones:** @Antía, P153 (niños de 6–11 en variante ligera de la obra; `construir` sigue en 12) y P154 (acarreo que crece pasados 100 m) piden datos cuando llegue la construcción.

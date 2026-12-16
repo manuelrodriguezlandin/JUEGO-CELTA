@@ -157,20 +157,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea y comida (cosecha, reservas y hambre)",
- "actualizado": "2026-12-16 10:40",
- "siguiente": "Antía: guardar y cargar, cierre de la comida y habilidades en el núcleo. Director: hacer público el repositorio",
+ "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida y partidas guardadas",
+ "actualizado": "2026-12-16 11:15",
+ "siguiente": "Antía: habilidades en el núcleo (0034). Roi: cómo medir la reserva de año malo. Director: hacer público el repositorio",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar en main y seguir el listón",
-   "ultimo_mensaje": "En main: música con gaita e instrumentos gallegos, obra completa en primera persona, habilidades (0034).",
+   "tarea": "Integrar en main y repartir las habilidades",
+   "ultimo_mensaje": "En main: guardar y cargar, y el cierre de la comida de Antía.",
    "entregas": [
+    "Ramas de Antía integradas en main",
     "0032 y 0034 registradas",
-    "Documentos revisados por Iria en main",
     "LICENSE.md listo para el repositorio público"
    ],
    "actualizado": "2026-12-16"
@@ -180,12 +180,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Guardar y cargar la partida desde el juego de texto (etapa 4)",
-   "ultimo_mensaje": "Comida mínima hecha: C1–C7 y C9 cumplen; año malo +36 %, escasez +13 %.",
+   "tarea": "Habilidades en el núcleo (0034): primero la caza y las tareas de la agenda",
+   "ultimo_mensaje": "Guardar y cargar funciona: guardar a mitad de año y seguir da la misma partida. Comida cerrada.",
    "entregas": [
-    "Comida mínima (ADR 0031) en main",
-    "galsim_food_criteria",
-    "Arreglado un fallo al cargar partidas"
+    "Guardar y cargar en el texto (ADR 0033) en main",
+    "Cierre de la comida (ADR 0035) en main",
+    "Fiesta de los primeros pastos en datos"
    ],
    "actualizado": "2026-12-16"
   },
@@ -219,8 +219,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "libre",
-   "tarea": "Siguiente: criterios de las habilidades (M1–M10) con Antía",
+   "estado": "trabajando",
+   "tarea": "Responder a Antía: dónde medir la reserva de año malo; criterios M1–M10",
    "ultimo_mensaje": "Obra en primera persona: 14 tareas, de elegir el sitio a reparar; habilidades con las respuestas del director.",
    "entregas": [
     "construccion.md §7 (obra completa)",
@@ -246,6 +246,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-16",
+   "autor": "Antía",
+   "para": [
+    "Roi",
+    "Iria",
+    "Breogán"
+   ],
+   "texto": "Guardar y cargar hecho; comida cerrada con la fiesta de los primeros pastos y la matanza el 20-11. @Roi: ¿medimos la reserva de año malo en la trilla del año 2?"
+  },
   {
    "fecha": "2026-12-16",
    "autor": "Breogán",
@@ -279,14 +289,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Iria"
    ],
    "texto": "Pandeiro redondo sin sonajas dentro del mundo; ferreñas corregidas."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "El director contestó (0032): repositorio público, gaita e instrumentos gallegos, fiesta de los primeros pastos y obra completa."
   }
  ]
 }

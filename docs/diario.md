@@ -29,6 +29,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - todo a main;
   - oficina al día.
 
+### Añadido (16-12, mediodía) · Guardar y cargar, y cierre de la comida, en main
+
+- **Antía, dos ramas integradas en main** tras compilar y probar la mezcla en una copia limpia (GCC debug 4/4, `validar_datos.py` correcto):
+  - **guardar y cargar** en el juego de texto (`guardar`, `cargar`, `--cargar`; ADR 0033, P160–P163): guardar a mitad de año y seguir da la misma huella que jugar de corrido;
+  - **cierre de la comida** (ADR 0035, P164–P167): ajuste C8 de Roi (6, 8 y 7 de 28 opciones fijas en tres tandas de 200 semillas), reserva de año malo aparte, fiesta de los primeros pastos el 20-3 en la agenda y en la comida, matanza el 20-11.
+- **Conflictos de la mezcla:** solo en `provisionales.md` (se quedan los dos bloques) y en una línea de `tecnico.md`.
+- **Pendiente:** `World::load` debe rechazar días absurdos; Roi decide cómo medir la reserva de año malo (¿en la trilla del año 2?); el director hace público el repositorio para recuperar la CI.
+- **Siguiente:** Antía, las habilidades en el núcleo (0034, fila 17).
+
 ## 2026-12-16 (madrugada) · Jornada nocturna del estudio: respuestas del director, construcción, primera persona, biblia visual y sonido (acta)
 
 _Sesión de Breogán (`claude/vigilant-euler-9wrezh`), con el listón de 16 horas de ESTADO. El director contestó en directo hasta que se fue a dormir («buenas noches equipo, a tope!»)._
