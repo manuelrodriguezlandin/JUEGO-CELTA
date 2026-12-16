@@ -40,6 +40,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - la imagen del año 1 enseñaba el recinto ya hecho: su pie dice ahora «hacia el año 10–20».
 - **Uxía:** sonidos de interfaz de materia sintetizados por ella (madera, paño, piedra, cuero, caja con tapa), el cuerno de la asamblea dentro del mundo (reconstrucción; la señal de dos llamadas largas y una corta la ha inventado el estudio) y la muestra `docs/audio/menus-recorrido-interfaz.ogg` (42 s); P250–P254. Iria, visto bueno sin veto. En main (a0da2ca).
 - **Roi:** contrato técnico del sistema de campañas (`diseno/campanas-contrato.md`, P260–P274): campaña en `data/campanas/<id>.json`, condiciones cerradas en el núcleo, respuestas como órdenes 300–301, cuatro etapas para Antía. Riesgo: sin techo medible, el obligatorio del capítulo 1 puede cumplirse casi sin jugar (se mide con 200 semillas). Iria puso las fuentes del ejemplo y dio el visto bueno.
+- **Antía, calibración de habilidades en main** (69df10b) tras la QA en una copia limpia (GCC debug 4/4, `validar_datos.py` correcto) y su CI 4/4: M2 19 de 20, M1 madera 6 años, doméstico 2 y 5 años, ración también en la asamblea de verano. Huella de oro nueva.
 - **Breogán:** correcciones de Iria en el boceto y en la maqueta (Castrovite sin rumbo, Boutius sin «croa»), capturas rehechas, los dos artefactos republicados y todo a main por avance rápido (b5167a8).
 - **Siguiente:**
   - Roi, los 4 puntos de diseño de Iria (P240 en adelante);

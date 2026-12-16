@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** calibración de habilidades (`claude/habilidades-calibracion`, ya en main): caza del monte 0,40 (P219), leña con mangos (P220), menos arado (P221), M1 doméstico al nivel 4 en `galsim_skill_criteria` (P222) y la ración en la asamblea de verano (P214). Huella de oro nueva `0x5B26BCECD43FA54E`. ADR 0037 con un apartado de calibración.
+- **Lo bueno:** M1 madera 6 años; doméstico 2 y 5 años; M2 19 de 20; M3, M4 y M8 (0,991) cumplen. Agenda, comida (C1–C7, C9) y asamblea dentro; C8 sigue en 6 de 28. CI verde, también en Windows.
+- **Lo malo o riesgos:** construyendo queda en el 25,4 % (mínimo 25). En verano la ración sale tal cual casi siempre: está fija en esa estación, aunque C8 no lo ve porque suma las estaciones.
+- **Críticas o peticiones:** @Roi, ¿te vale que la ración salga siempre en verano, o le das un motivo que varíe entre casas? La aprendiza de la que cura (P223) queda para la siguiente etapa: necesita estado guardado, P135 y una pasada de la agenda para las maestras.
+- **Ideas:** que `galsim_assembly_criteria` cuente las opciones fijas por estación, no solo por opción.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** ids de fuentes del ejemplo de `campanas-contrato.md` §2.5 (Iria, 16-12). `ficha_castrolandin` y `residencia_y_herencia` no existen: puestos `ayan_coord_2002` y `cobas_parcero_2006` (campaña, capítulo, estampa), `ayan_coord_2002` (primer fuego) y `decision_residencia` (S1.5). La estampa no llevaba `certeza`: añadida «reconstruccion».
 - **Lo bueno:** sin veto. Los textos son los ya revisados de `campanas.md` §4.1; etiquetas bien puestas («equilibrio» donde no hay dato histórico, «reconstruccion» en fundación, fuego y vuelta al castro madre). `revisado_iria` por texto (P263) me sirve.
