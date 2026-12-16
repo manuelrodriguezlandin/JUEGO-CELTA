@@ -82,6 +82,10 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_agenda_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_agenda_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
+  # Performance test of the core (ADR 0029): galsim_bench [--tope-s 20].
+  add_executable(galsim_bench apps/galsim_bench/main.cpp)
+  target_link_libraries(galsim_bench PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_bench PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -157,5 +161,17 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_repeticion
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+
+    # 15 000 founders for 100 years under a generous budget (ADR 0029). Only in
+    # optimized builds: debug builds cross-check the fast paths against full
+    # scans and would measure that instead. Run alone with: ctest -L lento.
+    set(_galsim_bench_configs Release RelWithDebInfo)
+    if(CMAKE_CONFIGURATION_TYPES)
+      add_test(NAME rendimiento_castro_15000 COMMAND galsim_bench --tope-s 20 CONFIGURATIONS ${_galsim_bench_configs})
+      set_tests_properties(rendimiento_castro_15000 PROPERTIES LABELS lento TIMEOUT 300)
+    elseif(CMAKE_BUILD_TYPE IN_LIST _galsim_bench_configs)
+      add_test(NAME rendimiento_castro_15000 COMMAND galsim_bench --tope-s 20)
+      set_tests_properties(rendimiento_castro_15000 PROPERTIES LABELS lento TIMEOUT 300)
+    endif()
   endif()
 endif()

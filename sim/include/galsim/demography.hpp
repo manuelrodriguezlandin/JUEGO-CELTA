@@ -39,10 +39,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <queue>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/fixed.hpp"
@@ -187,6 +191,30 @@ private:
     std::vector<Track> tracks_;                    // index = PersonId - 1
     std::vector<Union> unions_;                    // every union formed, in order (saved)
     std::vector<std::vector<PersonId>> partners_;  // rebuilt from unions_; index = PersonId - 1
+
+    // Agenda of due days (ADR 0029), derived from tracks_: not saved nor hashed,
+    // rebuilt after a load. Invariant: every living person whose day of a kind is
+    // not kNever has an entry (day, id) of that kind; stale entries are allowed and
+    // filtered when popped, so on_day() finds exactly the people a full scan of
+    // the living would find, in the same (ascending id) order.
+    enum Due : std::size_t { kDueDeath, kDueBirth, kDueUnion, kDueKinds };
+    struct DueEntry {
+        std::int64_t day;
+        PersonId id;
+        friend bool operator>(const DueEntry& a, const DueEntry& b) noexcept {
+            return a.day != b.day ? a.day > b.day : a.id > b.id;
+        }
+    };
+    using DueQueue = std::priority_queue<DueEntry, std::vector<DueEntry>, std::greater<DueEntry>>;
+    static std::int64_t due_day(const Track& track, Due kind) noexcept;
+    void schedule(PersonId id, Due kind);
+    std::vector<PersonId> take_due(const World& world, Due kind);
+    DueQueue due_[kDueKinds];
+    // Living men without a partner, by (birth day, id): the pool of seek_partner,
+    // derived and rebuilt after a load like the agenda above.
+    std::set<std::pair<std::int64_t, PersonId>> single_men_;
+    void set_single(const Person& person, bool single);
+    bool rebuild_due_ = false;
 };
 
 }  // namespace galsim

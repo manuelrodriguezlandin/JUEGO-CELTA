@@ -1,6 +1,7 @@
 #include "galsim/demography.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <iterator>
 #include <limits>
 #include <utility>
@@ -315,6 +316,8 @@ void DemographySystem::start_tracking(World& world, PersonId id) {
         break;
     }
     track.death_day = std::max(death, today + 1);
+    schedule(id, kDueDeath);
+    if (track.partner == kNobody) set_single(person, true);
 
     if (person.sex != Sex::Female) return;
     Rng fertility = world.stream(stream_key(kTagUnion, id));
@@ -328,36 +331,109 @@ void DemographySystem::start_tracking(World& world, PersonId id) {
         track.union_day = today + 1;
         track.flags |= kSettled;
     }
+    schedule(id, kDueUnion);
+}
+
+std::int64_t DemographySystem::due_day(const Track& track, Due kind) noexcept {
+    switch (kind) {
+        case kDueDeath: return track.death_day;
+        case kDueBirth: return track.next_birth_day;
+        case kDueUnion: return track.union_day;
+        case kDueKinds: break;
+    }
+    return kNever;
+}
+
+void DemographySystem::set_single(const Person& person, bool single) {
+    if (person.sex != Sex::Male) return;
+    if (single) {
+        single_men_.emplace(person.birth_day, person.id);
+    } else {
+        single_men_.erase({person.birth_day, person.id});
+    }
+}
+
+void DemographySystem::schedule(PersonId id, Due kind) {
+    const std::int64_t day = due_day(tracks_[id - 1], kind);
+    if (day != kNever) due_[kind].push(DueEntry{day, id});
+}
+
+// Pops every entry due by today and returns the people it names, ascending and
+// without repeats. The caller keeps those still due after acting (rearm).
+std::vector<PersonId> DemographySystem::take_due(const World& world, Due kind) {
+    const std::int64_t today = world.days_elapsed();
+    std::vector<PersonId> ids;
+    DueQueue& queue = due_[kind];
+    while (!queue.empty() && queue.top().day <= today) {
+        ids.push_back(queue.top().id);
+        queue.pop();
+    }
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    return ids;
 }
 
 void DemographySystem::on_day(World& world) {
+    if (rebuild_due_) {
+        for (DueQueue& queue : due_) queue = DueQueue{};
+        single_men_.clear();
+        for (const PersonId id : world.people().living()) {
+            if (id > tracks_.size()) break;
+            for (std::size_t kind = 0; kind < kDueKinds; ++kind) schedule(id, static_cast<Due>(kind));
+            if (tracks_[id - 1].partner == kNobody) set_single(world.people().all()[id - 1], true);
+        }
+        rebuild_due_ = false;
+    }
     track_new_people(world);
     const std::int64_t today = world.days_elapsed();
-    std::vector<PersonId> due;
+    const auto is_due = [&](PersonId id, Due kind) {
+        if (id > tracks_.size() || world.people().all()[id - 1].is_dead()) return false;
+        const Track& track = tracks_[id - 1];
+        return due_day(track, kind) <= today && (kind != kDueUnion || track.partner == kNobody);
+    };
+    // The people due today of a kind: those of the agenda that pass the same
+    // test a scan of every living person would apply (checked in debug builds).
+    const auto due_of = [&](const std::vector<PersonId>& popped, Due kind) {
+        std::vector<PersonId> due;
+        for (const PersonId id : popped) {
+            if (is_due(id, kind)) due.push_back(id);
+        }
+#ifndef NDEBUG
+        std::vector<PersonId> scanned;
+        for (const PersonId id : world.people().living()) {
+            if (is_due(id, kind)) scanned.push_back(id);
+        }
+        assert(scanned == due);
+#endif
+        return due;
+    };
+    // Whoever is still due after acting (nothing changed their day) keeps an entry.
+    const auto rearm = [&](const std::vector<PersonId>& popped, Due kind) {
+        for (const PersonId id : popped) {
+            if (id <= tracks_.size() && !world.people().all()[id - 1].is_dead() &&
+                due_day(tracks_[id - 1], kind) <= today) {
+                schedule(id, kind);
+            }
+        }
+    };
 
-    for (const PersonId id : world.people().living()) {
-        if (tracks_[id - 1].death_day <= today) due.push_back(id);
-    }
-    for (const PersonId id : due) {
+    std::vector<PersonId> popped = take_due(world, kDueDeath);
+    for (const PersonId id : due_of(popped, kDueDeath)) {
         if (world.record_death(id, death_cause::kBackground)) on_death(world, id);
     }
+    rearm(popped, kDueDeath);
 
-    due.clear();
-    for (const PersonId id : world.people().living()) {
-        if (tracks_[id - 1].next_birth_day <= today) due.push_back(id);
-    }
-    for (const PersonId id : due) {
+    popped = take_due(world, kDueBirth);
+    for (const PersonId id : due_of(popped, kDueBirth)) {
         if (!world.people().all()[id - 1].is_dead()) give_birth(world, id);
     }
+    rearm(popped, kDueBirth);
 
-    due.clear();
-    for (const PersonId id : world.people().living()) {
-        const Track& track = tracks_[id - 1];
-        if (track.partner == kNobody && track.union_day <= today) due.push_back(id);
-    }
-    for (const PersonId id : due) {
+    popped = take_due(world, kDueUnion);
+    for (const PersonId id : due_of(popped, kDueUnion)) {
         if (!world.people().all()[id - 1].is_dead()) seek_partner(world, id);
     }
+    rearm(popped, kDueUnion);
 }
 
 void DemographySystem::on_death(World& world, PersonId id) {
@@ -366,6 +442,7 @@ void DemographySystem::on_death(World& world, PersonId id) {
     Track& track = tracks_[id - 1];
     track.next_birth_day = kNever;
     track.union_day = kNever;
+    set_single(person, false);
 
     if (track.partner != kNobody) {
         const PersonId survivor = track.partner;
@@ -381,6 +458,8 @@ void DemographySystem::on_death(World& world, PersonId id) {
             Rng rng = world.stream(stream_key(kTagWidow, survivor, static_cast<std::uint64_t>(today)));
             other.union_day = rng.chance(params_.remarriage) ? today + months_to_days(params_.remarriage_wait) : kNever;
         }
+        schedule(survivor, kDueUnion);  // single again: their union day counts from now
+        set_single(world.people().all()[survivor - 1], !world.people().all()[survivor - 1].is_dead());
     }
 
     // An infant's death ends breastfeeding: the mother's next birth comes sooner.
@@ -391,6 +470,7 @@ void DemographySystem::on_death(World& world, PersonId id) {
                 today + 1, person.birth_day + spread_days(world, kTagInfant, person.mother,
                                                           params_.birth_interval_infant_died));
             mother.next_birth_day = std::min(mother.next_birth_day, sooner);
+            schedule(person.mother, kDueBirth);
         }
     }
 }
@@ -419,6 +499,7 @@ void DemographySystem::give_birth(World& world, PersonId mother_id) {
         track.next_birth_day = kNever;
         track.expected_father = kNobody;
     }
+    schedule(mother_id, kDueBirth);
     if (child != kNobody && rng.chance(params_.maternal_death)) {
         if (world.record_death(mother_id, death_cause::kChildbirth)) on_death(world, mother_id);
     }
@@ -443,40 +524,86 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     // Unions end only with a death: anyone single with a past partner is widowed.
     const bool she_widowed = !partners_[woman_id - 1].empty();
     const Ancestry her_line(people, woman_id, Ancestry::kMaxDepth);
-    // Best candidate of each tier: [0] ordinary, [1] last resort (close kin),
-    // chosen only when there is no ordinary one.
-    PersonId best_of[2] = {kNobody, kNobody};
-    bool ordinary_too_far = false;
-    std::int64_t gap_of[2] = {std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::int64_t>::max()};
-    for (const PersonId id : people.living()) {
-        const Person& man = people.all()[id - 1];
-        if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
-        const std::int64_t age = today - man.birth_day;
-        if (age < min_age) continue;
-        const KinPairing kin = kin_pairing(kinship(her_line, Ancestry(people, id, Ancestry::kMaxDepth)));
-        if (kin == KinPairing::kForbidden || forbidden_in_law(people, woman_id, id)) continue;
-        const bool second_union = she_widowed || !partners_[id - 1].empty();
-        if (abs_days(man.birth_day - woman.birth_day) > (second_union ? second_limit : first_limit)) {
-            // Too far apart in age: this year she waits rather than turn to close kin.
-            ordinary_too_far = ordinary_too_far || kin == KinPairing::kAllowed;
-            continue;
-        }
-        std::int64_t gap = abs_days(age - target);
+    const auto kin_with = [&](PersonId id) {
+        return kin_pairing(kinship(her_line, Ancestry(people, id, Ancestry::kMaxDepth)));
+    };
+    // The choice: the ordinary candidate (no close kin) with the smallest gap,
+    // ties to the lowest id; failing that, the close-kin one (last resort), but
+    // only if no ordinary man was left out for the age limit (then she waits a
+    // year rather than turn to close kin). Kinship is the costly part, so it is
+    // worked out lazily (ADR 0029): first the age window over the single men, then
+    // the in-law rule and kinship in order of (gap, id) until the first ordinary
+    // candidate. Same choice as testing every living man in id order.
+    struct Candidate {
+        std::int64_t gap;
+        PersonId id;
+    };
+    std::vector<Candidate> within;  // inside the age limit, before the in-law rule
+    const auto inside_limit = [&](const Person& man) {
+        const bool second_union = she_widowed || !partners_[man.id - 1].empty();
+        return abs_days(man.birth_day - woman.birth_day) <= (second_union ? second_limit : first_limit);
+    };
+    // Single men old enough to pair, born within the widest age limit of her.
+    const std::int64_t widest = std::max(first_limit, second_limit);
+    const std::int64_t born_from = woman.birth_day - widest;
+    const std::int64_t born_to = std::min(woman.birth_day + widest, today - min_age);
+    for (auto it = single_men_.lower_bound({born_from, kNobody});
+         it != single_men_.end() && it->first <= born_to; ++it) {
+        const Person& man = people.all()[it->second - 1];
+        if (!inside_limit(man)) continue;
+        std::int64_t gap = abs_days(today - man.birth_day - target);
         if (man.home != woman.home) gap += elsewhere;
-        if (step_siblings(people, woman_id, id)) gap += step_sibling;
-        const int tier = kin == KinPairing::kLastResort ? 1 : 0;
-        if (gap < gap_of[tier]) {  // living() is sorted: ties go to the lowest id
-            gap_of[tier] = gap;
-            best_of[tier] = id;
-        }
+        if (step_siblings(people, woman_id, man.id)) gap += step_sibling;
+        within.push_back(Candidate{gap, man.id});
     }
-    const PersonId best = best_of[0] != kNobody ? best_of[0] : ordinary_too_far ? kNobody : best_of[1];
+#ifndef NDEBUG
+    {  // The index gives the same pool as a scan of every living person.
+        std::vector<PersonId> from_index;
+        for (const Candidate& candidate : within) from_index.push_back(candidate.id);
+        std::sort(from_index.begin(), from_index.end());
+        std::vector<PersonId> scanned;
+        for (const PersonId id : people.living()) {
+            const Person& man = people.all()[id - 1];
+            if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
+            if (today - man.birth_day < min_age || !inside_limit(man)) continue;
+            scanned.push_back(id);
+        }
+        assert(scanned == from_index);
+    }
+#endif
+    std::sort(within.begin(), within.end(), [](const Candidate& a, const Candidate& b) {
+        return a.gap != b.gap ? a.gap < b.gap : a.id < b.id;
+    });
+    PersonId ordinary = kNobody;
+    PersonId last_resort = kNobody;
+    for (const Candidate& candidate : within) {
+        if (forbidden_in_law(people, woman_id, candidate.id)) continue;
+        const KinPairing kin = kin_with(candidate.id);
+        if (kin == KinPairing::kAllowed) {
+            ordinary = candidate.id;
+            break;
+        }
+        if (kin == KinPairing::kLastResort && last_resort == kNobody) last_resort = candidate.id;
+    }
+    PersonId best = ordinary;
+    if (best == kNobody && last_resort != kNobody) {
+        // Only now: is some ordinary man left out for the age limit?
+        const bool ordinary_too_far = std::any_of(single_men_.begin(), single_men_.end(), [&](const auto& entry) {
+            const Person& man = people.all()[entry.second - 1];
+            return today - man.birth_day >= min_age && !inside_limit(man) &&
+                   !forbidden_in_law(people, woman_id, man.id) && kin_with(man.id) == KinPairing::kAllowed;
+        });
+        if (!ordinary_too_far) best = last_resort;
+    }
     if (best == kNobody) {
         track.union_day = today + kYear;  // Nobody suitable: try again next year.
+        schedule(woman_id, kDueUnion);
         return;
     }
     track.partner = best;
     tracks_[best - 1].partner = woman_id;
+    set_single(woman, false);
+    set_single(people.all()[best - 1], false);
     track.union_day = kNever;
     track.expected_father = best;
     add_union(woman_id, best);
@@ -508,6 +635,7 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     } else {
         track.next_birth_day = today + spread_days(world, kTagCouple, woman_id, params_.first_birth_wait);
     }
+    schedule(woman_id, kDueBirth);
 }
 
 // Relatives by marriage who never pair (Gaius I 63): he has been the partner of
@@ -631,6 +759,7 @@ bool DemographySystem::load(Reader& in) {
     tracks_ = std::move(tracks);
     unions_ = std::move(unions);
     partners_ = std::move(partners);
+    rebuild_due_ = true;
     return true;
 }
 

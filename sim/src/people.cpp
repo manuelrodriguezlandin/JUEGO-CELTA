@@ -37,12 +37,14 @@ PersonId People::add(std::int64_t birth_day, Sex sex, PersonId mother, PersonId 
     person.father = father;
     person.home = home;
     people_.push_back(person);
+    latest_birth_ = std::max(latest_birth_, birth_day);
     living_.push_back(person.id);  // New ids are the largest: order is kept.
     return person.id;
 }
 
 bool People::can_die_on(const Person& person, std::int64_t day) const noexcept {
     if (person.is_dead() || day < person.birth_day || day == Person::kAlive) return false;
+    if (day >= latest_birth_) return true;  // Nobody is born after this day.
     // Children always have larger ids than their parents.
     for (std::size_t i = person.id; i < people_.size(); ++i) {
         const Person& child = people_[i];
@@ -148,7 +150,11 @@ bool People::load(Reader& in) {
     for (const auto& [id, day] : deaths) {
         Person& person = loaded.people_[id - 1];
         if (day < person.birth_day || day == Person::kAlive) return false;
-        loaded.mark_dead(person, day);
+        person.death_day = day;
+    }
+    loaded.living_.clear();
+    for (const Person& person : loaded.people_) {
+        if (!person.is_dead()) loaded.living_.push_back(person.id);
     }
     for (const Person& person : loaded.people_) {
         if (!loaded.valid_parents(person.birth_day, person.mother, person.father)) return false;

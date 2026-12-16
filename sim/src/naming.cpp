@@ -27,70 +27,108 @@ constexpr std::int64_t kCohortDays = 15 * kDaysPerYear;
 NamingSystem::NamingSystem(NameTable names, EpochTable epochs)
     : names_(std::move(names)), epochs_(std::move(epochs)) {}
 
+void NamingSystem::index_person(const Person& person) {
+    if (children_of_.size() < person.id) children_of_.resize(person.id);
+    for (const PersonId parent : {person.mother, person.father}) {
+        if (parent != kNobody && parent < person.id) children_of_[parent - 1].push_back(person.id);
+    }
+    const BirthKey key{person.birth_day, person.id};
+    const auto before = [](const BirthKey& a, const BirthKey& b) {
+        return a.birth_day != b.birth_day ? a.birth_day < b.birth_day : a.id < b.id;
+    };
+    // Newborns are the latest born: the insertion is almost always at the end.
+    if (by_birth_.empty() || before(by_birth_.back(), key)) {
+        by_birth_.push_back(key);
+    } else {
+        by_birth_.insert(std::upper_bound(by_birth_.begin(), by_birth_.end(), key, before), key);
+    }
+    ++indexed_;
+}
+
 void NamingSystem::name_newcomers(const World& world) {
     const std::span<const Person> people = world.people().all();
     if (assigned_.size() >= people.size()) return;
+    // After a load the names are known but the indexes are empty: catch up.
+    while (indexed_ < assigned_.size()) index_person(people[indexed_]);
+    mark_.assign(names_.all().size(), 0);
 
     // Most recent epoch containing this year that offers names (epochs overlap at
     // their edges; at_year() lists them oldest first).
     const std::vector<const Epoch*> epochs = epochs_.at_year(world.date().year);
+    const auto index_of = [&](const PersonalName* name) {
+        return static_cast<std::size_t>(name - names_.all().data());
+    };
+    // Every indexed person has a lower id than the one being named.
+    //
     // Names of the living brothers and sisters, who are older and already named.
     // Parents and children may share a name (filiations such as "Camalus, son of
     // Camalus" are attested); two living siblings with one name would read as a bug.
     const auto sibling_names = [&](const Person& person) {
         std::vector<const PersonalName*> taken;
-        if (person.mother == kNobody && person.father == kNobody) return taken;
-        // Siblings are born after their parents: start the search there.
-        PersonId first = person.id;
-        if (person.mother != kNobody) first = std::min(first, person.mother);
-        if (person.father != kNobody) first = std::min(first, person.father);
-        for (PersonId id = first + 1; id < person.id; ++id) {
-            const Person& other = people[id - 1];
-            if (other.is_dead()) continue;
-            if ((person.mother != kNobody && other.mother == person.mother) ||
-                (person.father != kNobody && other.father == person.father)) {
+        for (const PersonId parent : {person.mother, person.father}) {
+            if (parent == kNobody || parent > children_of_.size()) continue;
+            for (const PersonId id : children_of_[parent - 1]) {
+                if (people[id - 1].is_dead()) continue;
                 if (const PersonalName* name = name_of(id)) taken.push_back(name);
             }
         }
         return taken;
     };
-    // Names of the living people of the same settlement and sex born within
-    // kCohortDays of the person (already named, so with a lower id).
-    const auto cohort_names = [&](const Person& person) {
-        std::vector<const PersonalName*> taken;
-        if (person.home == kNoSettlement) return taken;
-        for (PersonId id = 1; id < person.id; ++id) {
-            const Person& other = people[id - 1];
+    // Adds to `taken` the names of the living people of the same settlement and
+    // sex born within kCohortDays of the person, skipping names already marked.
+    // Stops as soon as no name of the pool is left free (`free_in_pool` reaches 0):
+    // the rest of the cohort cannot change the draw then.
+    const auto add_cohort_names = [&](const Person& person, std::vector<const PersonalName*>& taken,
+                                      const std::vector<std::uint8_t>& in_pool, std::size_t& free_in_pool) {
+        if (person.home == kNoSettlement || free_in_pool == 0) return;
+        const auto first = std::partition_point(by_birth_.begin(), by_birth_.end(), [&](const BirthKey& key) {
+            return key.birth_day - person.birth_day <= -kCohortDays;
+        });
+        for (auto it = first; it != by_birth_.end() && it->birth_day - person.birth_day < kCohortDays; ++it) {
+            const Person& other = people[it->id - 1];
             if (other.is_dead() || other.home != person.home || other.sex != person.sex) continue;
-            const std::int64_t gap = other.birth_day - person.birth_day;
-            if (gap >= kCohortDays || gap <= -kCohortDays) continue;
-            if (const PersonalName* name = name_of(id)) taken.push_back(name);
+            const PersonalName* name = name_of(it->id);
+            if (name == nullptr) continue;
+            const std::size_t index = index_of(name);
+            if (mark_[index] != 0) continue;
+            mark_[index] = 1;
+            taken.push_back(name);
+            if (in_pool[index] != 0 && --free_in_pool == 0) return;
         }
-        return taken;
     };
     const auto pick_for = [&](const Person& person) -> std::uint16_t {
         for (auto it = epochs.rbegin(); it != epochs.rend(); ++it) {
             const std::vector<const PersonalName*> pool = names_.candidates(person.sex, (*it)->id);
             if (pool.empty()) continue;
             // Siblings first; the cohort of the settlement only while some name is left.
-            std::vector<const PersonalName*> avoid = sibling_names(person);
-            std::vector<const PersonalName*> wider = avoid;
-            const std::vector<const PersonalName*> cohort = cohort_names(person);
-            wider.insert(wider.end(), cohort.begin(), cohort.end());
-            const bool any_left = std::any_of(pool.begin(), pool.end(), [&](const PersonalName* name) {
-                return std::find(wider.begin(), wider.end(), name) == wider.end();
-            });
-            if (any_left) avoid = std::move(wider);
+            std::vector<std::uint8_t> in_pool(names_.all().size(), 0);
+            for (const PersonalName* name : pool) in_pool[index_of(name)] = 1;
+            const std::vector<const PersonalName*> siblings = sibling_names(person);
+            std::vector<const PersonalName*> wider;
+            std::size_t free_in_pool = pool.size();
+            for (const PersonalName* name : siblings) {
+                const std::size_t index = index_of(name);
+                if (mark_[index] != 0) continue;
+                mark_[index] = 1;
+                wider.push_back(name);
+                if (in_pool[index] != 0) --free_in_pool;
+            }
+            add_cohort_names(person, wider, in_pool, free_in_pool);
+            for (const PersonalName* name : wider) mark_[index_of(name)] = 0;
+            const std::vector<const PersonalName*>& avoid = free_in_pool > 0 ? wider : siblings;
             Rng rng = world.stream(kNamingStreamTag | person.id);
             const PersonalName* picked = names_.pick(person.sex, (*it)->id, rng, avoid);
             if (picked == nullptr) return kNoName;
-            return static_cast<std::uint16_t>(picked - names_.all().data() + 1);
+            return static_cast<std::uint16_t>(index_of(picked) + 1);
         }
         return kNoName;
     };
 
     assigned_.reserve(people.size());
-    for (std::size_t i = assigned_.size(); i < people.size(); ++i) assigned_.push_back(pick_for(people[i]));
+    for (std::size_t i = assigned_.size(); i < people.size(); ++i) {
+        assigned_.push_back(pick_for(people[i]));
+        index_person(people[i]);
+    }
 }
 
 const PersonalName* NamingSystem::name_of(PersonId id) const noexcept {
