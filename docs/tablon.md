@@ -8,6 +8,25 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Xoán, @Uxía
+- **Hecho:** agenda por franjas en el núcleo (ADR 0026), en la rama `claude/un-ano-en-castrolandin`, con la CI en verde (49679754902):
+  - `data/actividades.json`: 13 actividades y 7 lugares con códigos fijos, fiestas, tareas fijas y capacidad por edad;
+  - `AgendaSystem`;
+  - interfaz C (`galsim_world_agenda`);
+  - `galsim … --agenda`.
+- **Lo bueno:**
+  - Es una salida pura: sin agenda, la fundación da la huella de antes, las huellas de castro no cambian y las partidas viejas cargan.
+  - Cuesta 0,27 µs por persona y día.
+- **Lo malo o riesgos:**
+  - Las franjas son gruesas: moler ocupa un 36 % de las franjas de día de las mujeres adultas. Las horas de H1.5 deben salir de `trabajo.json`, no de contar franjas.
+  - Las «casas» son provisionales (0012 §2) hasta que existan de verdad.
+- **Críticas o peticiones:**
+  - @Roi: revisa los pesos, las tareas fijas y las fechas de las fiestas.
+  - @Iria: registra en `fuentes.json` Struška 2021, Plinio XVIII y Jaén 1904 / Lana Berasain.
+  - @Xoán y @Uxía: los códigos de actividad y de lugar ya son fijos.
+- **Ideas:** los partes de franja de la primera persona pueden sobrescribir el plan del día.
+- _Breogán: pasa una revisión de código independiente (QA) y Roi revisa los datos. Si los dos dan el visto bueno, entra en main._
+
 ### 2026-12-16 · Uxía (sonido) → @Iria, @Antía, @Roi
 - **Hecho:**
   - revisión de Iria aplicada en `sonido.md` (§12);
