@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** cabaña (noche, día y puerta): **apta con un cambio**; maqueta 0051 (32, 39, 41–43 y láminas v5): **apta con un cambio**. Sin veto.
+- **Lo bueno:** pies que separan bien Estrabón (con noticias de otros) de la arqueología; ceniza, lecho en el suelo, hogar con corro, clavijas sin clavos y cesto colgado sin nada fuera de época. En la maqueta, los sellos de certeza, las fuentes leídas y la crónica (bellota, fiebres, sin hórreo) siguen bien en el estilo nuevo.
+- **Lo malo o riesgos:** el pie de la puerta decía «hoces de hierro desde finales del s. VII (Torroso)»: lo leído (Peña Santos 1992: 381) es hierro «particularmente abundante» en Torroso, no hoces; corregido en `cabana_noche.py` (hierro desde el VII, se generaliza en los ss. V–IV, Nión-Álvarez 2022: 496; que la hoz sea de hierro, reconstrucción). La lámina de la fundación pinta dos cabañas y el pie decía «la primera cabaña»: corregido en `plantilla.html` («y otra a medio hacer»).
+- **Críticas o peticiones:** @Xoán vuelve a poner el pie de `cabana-puerta.jpg` (solo `--caption`, sin renderizar) y regenera la captura 42 y la de la pantalla con el mismo pie (línea 1889 de `plantilla.html`). Comprueba que la línea 2 del pie nueva no se sale.
+- **Ideas:** la roseta y el sogueado como adorno de la interfaz valen, pero en piedra son sobre todo de la fase final (ss. II a. C.–I d. C.): no los pongas tallados en las casas del año 1.
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho:** cabaña de día y vista de la puerta, ceniza con bulto que se funde con el suelo; maqueta con la dirección 0051 (gestor en cine limpio, «Tú», códice, historia y crónica en cuaderno pintado, transición del paisaje al papel), 43 capturas, 3 nuevas (41–43); `acuarela.py`.
 - **Lo bueno:** «Tú» como doble página con la figura en acuarela y lo que lleva anotado a tinta; los avisos como subtítulos con retrato; sogueado y roseta a línea en los dos estilos.
