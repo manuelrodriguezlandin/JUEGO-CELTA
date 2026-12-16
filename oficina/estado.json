@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida y partidas guardadas",
-  "actualizado": "2026-12-16 15:55",
-  "siguiente": "Antía: construcción, etapa 1 (cabañas, dónde duerme cada casa, norma «¿techo o campo primero?»). Director: mirar la maqueta v3 (elegir inventario A o B) y responder las preguntas 14 (Unreal en el PC de su hermano) y 15 (estilo de los marcos).",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
+  "actualizado": "2026-12-16 16:55",
+  "siguiente": "Antía: dejar listo el proyecto de Unreal para la sesión del fin de semana en el PC del hermano. Xoán: que se reconozca dónde duerme la gente y más ambientación; después, la maqueta v4 más visual (Roi, menus.md §21). Director: preparar el PC el viernes (tareas-pc §2) y elegir el inventario A o B en la v4.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Enseñar la maqueta v3 al director e integrar la construcción cuando llegue",
-      "ultimo_mensaje": "Maqueta v3 en main y republicada, con la revisión de Iria aplicada.",
+      "tarea": "Integrar, preparar la sesión de Unreal del fin de semana y la maqueta v4",
+      "ultimo_mensaje": "Construcción en main; guía del fin de semana escrita; 0044 registrada.",
       "entregas": [
-        "Maqueta v3 en main y republicada",
-        "Fluidez en main (ADR 0041)",
-        "0042 registrada: interfaz cálida, inventario, capas"
+        "Construcción, etapa 1, en main",
+        "Guía de la sesión de Unreal (tareas-pc §2)",
+        "0044: menú más visual, marcos castreños, Unreal el fin de semana"
       ],
       "actualizado": "2026-12-16"
     },
@@ -23,12 +23,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Construcción, etapa 1: cabañas, dónde duerme cada casa, reparar cubiertas y la norma «¿techo o campo primero?»",
-      "ultimo_mensaje": "Fluidez: un año del texto, 22 ms; un castro de 6 000 pasa de 51,6 s a 4,4 s por año, con las mismas huellas.",
+      "tarea": "Proyecto de Unreal preparado para el fin de semana: núcleo enlazado, capa fina y primera escena sin arte",
+      "ultimo_mensaje": "Construcción: K1–K11 en verde; 97,4 % bajo techo a 31 de octubre; cabaña mediana el 3 de mayo.",
       "entregas": [
-        "Fluidez y rendimiento en la CI (en main)",
-        "ADR 0041 con presupuestos por sistema",
-        "Calibración de habilidades (en main)"
+        "Construcción, etapa 1 (en main, ADR 0043)",
+        "Fluidez y rendimiento en la CI (ADR 0041)",
+        "Valoración de los objetos O1"
       ],
       "actualizado": "2026-12-16"
     },
@@ -36,9 +36,9 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "Siguiente: remate de la cumbrera, el haz en la silueta de «Tú»; después cercado tejido, anexos y árboles sin rejilla",
-      "ultimo_mensaje": "Maqueta v3: estilo castreño, 52 iconos, capas, inventario y diálogo; brezo en el año 1.",
+      "estado": "trabajando",
+      "tarea": "Que se reconozca dónde duerme la gente; árboles naturales, cercado tejido y vida en el castro",
+      "ultimo_mensaje": "Maqueta v3 con brezo en el año 1 y los iconos rehechos.",
       "entregas": [
         "Maqueta v3 (en main)",
         "Corte de la cabaña en Blender",
@@ -65,12 +65,12 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Siguiente: variar la ración de verano; responder a la viabilidad de Antía",
-      "ultimo_mensaje": "Contrato de la construcción, menús §20 y objetos e inventario listos.",
+      "tarea": "Siguiente: «seguir en mundo libre» y obra común (etapa 1b) cuando toque",
+      "ultimo_mensaje": "Menú v4 más visual (§21): retratos, barra con cifras grandes, botones con relieve, sucesos con viñeta, miniaturas.",
       "entregas": [
-        "construccion-contrato.md",
-        "menus.md §20",
-        "objetos-e-inventario.md"
+        "menus.md §21 (P361–P366)",
+        "P367–P369 de la construcción",
+        "construccion-contrato.md"
       ],
       "actualizado": "2026-12-16"
     },
@@ -79,56 +79,17 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Siguiente: Roma, partes 2 y 3",
-      "ultimo_mensaje": "Maqueta v3 apta con cambios: brezo en el año 1, el haz fuera del cesto, curvas del castro viejo.",
+      "tarea": "Siguiente: revisar la ambientación de Xoán; Roma, partes 2 y 3",
+      "ultimo_mensaje": "Construcción apta con cambios: fuentes y certezas de herramientas y materiales; sin anacronismos.",
       "entregas": [
+        "Revisión de la construcción",
         "Revisión de la maqueta v3",
-        "Pesos de los objetos (§2.7)",
-        "decoracion-y-objetos-personales.md"
+        "Pesos de los objetos (§2.7)"
       ],
       "actualizado": "2026-12-16"
     }
   ],
-  "preguntas": [
-    {
-      "n": 1,
-      "pregunta": "¿Cuándo hacemos la primera sesión de Unreal en el PC de tu hermano? Los gráficos y la fluidez solo se ven de verdad dentro del juego (pregunta 14).",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Esta semana: una sesión de 2–3 h (instalar Unreal, unos 100 GB, y abrir la primera escena)",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "El fin de semana"
-        },
-        {
-          "letra": "c",
-          "texto": "Todavía no: seguimos con imágenes fijas y el juego de texto"
-        }
-      ]
-    },
-    {
-      "n": 2,
-      "pregunta": "¿Qué estilo llevan los marcos de los menús? Los nudos entrelazados «celtas» son arte cristiano de Irlanda de los siglos VII–IX d. C., mil años después (pregunta 15).",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Motivos castreños reales (sogueados, trenzados, trisqueles curvos, rosetas) sobre granito, madera y lana; el códice fecha cada motivo",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "Nudos entrelazados de estilo irlandés, como licencia creativa"
-        },
-        {
-          "letra": "c",
-          "texto": "Mezcla: castreño en todo el juego y nudos solo en la portada o el logo"
-        }
-      ]
-    }
-  ],
+  "preguntas": [],
   "tablon": [
     {
       "fecha": "2026-12-16",
@@ -136,27 +97,7 @@
       "para": [
         "Todos"
       ],
-      "texto": "Maqueta v3 en main y republicada. La carga de brezo va como haz atado a la espalda (P360, provisional)."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Xoán",
-      "para": [
-        "Breogán",
-        "Iria",
-        "Roi"
-      ],
-      "texto": "Cambios de Iria aplicados: brezo en el año 1, Alluquius junto al fuego, haz a la espalda, iconos rehechos."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Iria",
-      "para": [
-        "Xoán",
-        "Roi",
-        "Breogán"
-      ],
-      "texto": "Maqueta v3 apta con cambios; sin anacronismos graves. Pesos de los objetos en §2.7."
+      "texto": "Construcción, etapa 1, en main. Director (0044): menú más visual, marcos castreños, Unreal el fin de semana."
     },
     {
       "fecha": "2026-12-16",
@@ -164,9 +105,18 @@
       "para": [
         "Breogán",
         "Roi",
-        "Xoán"
+        "Iria"
       ],
-      "texto": "Un año del texto cuesta 22 ms; presupuesto de 2,5 µs por persona-día; paso propio de rendimiento en la CI."
+      "texto": "K1–K11 en verde tras P367–P369 y los cambios de Iria; prueba nueva del traspaso de cabañas."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Iria",
+      "para": [
+        "Antía",
+        "Breogán"
+      ],
+      "texto": "Construcción apta con cambios: hoz de hierro documentada; hacha de hierro, sin hallazgo comprobado."
     },
     {
       "fecha": "2026-12-16",
@@ -175,7 +125,16 @@
         "Xoán",
         "Antía"
       ],
-      "texto": "Menús §20, objetos e inventario y contrato de la construcción listos; pregunta 15: a."
+      "texto": "§21: cinco cambios para un menú más visual; P367 (cabaña al pariente), P368 (0,45), P369."
+    },
+    {
+      "fecha": "2026-12-16",
+      "autor": "Xoán",
+      "para": [
+        "Iria",
+        "Roi"
+      ],
+      "texto": "Brezo en el año 1, haz a la espalda e iconos rehechos; ahora, los sitios donde se duerme."
     }
   ]
 }
