@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -109,6 +110,66 @@ std::string minutes_text(std::int32_t minutes) {
     return text;
 }
 
+// Decimal text with a comma, for display only (never fed back to the logic).
+std::string decimal(Fixed value, int decimals = 1) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%.*f", decimals, value.to_double());
+    std::string out(text);
+    for (char& c : out) {
+        if (c == '.') c = ',';
+    }
+    return out;
+}
+
+const char* season_upper(Season season) {
+    switch (season) {
+        case Season::Winter: return "INVIERNO";
+        case Season::Spring: return "PRIMAVERA";
+        case Season::Summer: return "VERANO";
+        case Season::Autumn: return "OTOÑO";
+    }
+    return "";
+}
+
+const char* season_word(Season season) {
+    switch (season) {
+        case Season::Winter: return "invierno";
+        case Season::Spring: return "primavera";
+        case Season::Summer: return "verano";
+        case Season::Autumn: return "otoño";
+    }
+    return "";
+}
+
+// The system that will carry out each norm (contract §4.1), for the P92 mark.
+const char* carried_out_by(std::uint32_t kind) {
+    switch (kind) {
+        case order_kind::kRoofOrField:
+        case order_kind::kHarvestEffort: return "el trabajo";
+        case order_kind::kSpringSowing:
+        case order_kind::kWinterSowing:
+        case order_kind::kClearLand: return "los campos";
+        case order_kind::kRationing:
+        case order_kind::kHarvestStore:
+        case order_kind::kAcornStore: return "la comida";
+        case order_kind::kBorrowOxen:
+        case order_kind::kHarvestHelp: return "las relaciones entre castros";
+        case order_kind::kWinteringStock: return "el ganado";
+        case order_kind::kCommonWork: return "las obras";
+        case order_kind::kSolsticeFeast: return "las fiestas";
+        default: return "su sistema";
+    }
+}
+
+// Plural verb of a secondary activity, for "(y 7 hilan mientras tanto)" (P95).
+std::string doing_too(const Activity& activity) {
+    if (activity.id == "hilar_tejer") return "hilan";
+    return "hacen además «" + activity.name + "»";
+}
+
+// Children of the working age up to this age "play" when they rest (P95, text only).
+constexpr std::int64_t kPlayUntilAge = 12;
+
 }  // namespace
 
 std::string order_kind_name(std::uint32_t kind) {
@@ -147,6 +208,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       demography_(setup.demography),
       naming_(setup.naming),
       agenda_(setup.agenda),
+      assembly_(setup.assembly),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -182,7 +244,7 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 1)\n"
+    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 2: la asamblea)\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
         << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
         << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
@@ -223,40 +285,7 @@ void TextGame::report(std::ostream& out) {
             << adult_age << " años)\n";
     }
 
-    // What the people of the player's castro do today.
-    if (agenda_ != nullptr && agenda_->enabled() && agenda_->planned_day() == today) {
-        const AgendaData& data = agenda_->data();
-        const std::int32_t month = month_of(date.day_of_year);
-        out << "Hoy en " << settlement_name(castro_) << ":\n";
-        for (std::size_t slot = 0; slot < agenda_code::kSlots; ++slot) {
-            std::vector<std::size_t> primary(data.activities.size(), 0);
-            std::vector<std::size_t> extra(data.activities.size(), 0);
-            for (const PersonId id : world_.people().living()) {
-                if (world_.people().all()[id - 1].home != castro_) continue;
-                const SlotPlan* plan = agenda_->plan(id, slot);
-                if (plan == nullptr) continue;
-                ++primary[plan->activity];
-                if (plan->secondary != agenda_code::kRest) ++extra[plan->secondary];
-            }
-            std::vector<std::size_t> order(data.activities.size());
-            for (std::size_t a = 0; a < order.size(); ++a) order[a] = a;
-            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return primary[a] > primary[b]; });
-            out << "  " << data.slots[slot].name << " (" << minutes_text(agenda_->slot_minutes(slot, month)) << "):";
-            const char* separator = " ";
-            for (const std::size_t a : order) {
-                if (primary[a] == 0) continue;
-                out << separator << data.activities[a].name << " " << primary[a];
-                separator = " · ";
-            }
-            separator = "; además, ";
-            for (std::size_t a = 0; a < extra.size(); ++a) {
-                if (extra[a] == 0) continue;
-                out << separator << data.activities[a].name << " " << extra[a];
-                separator = " · ";
-            }
-            out << "\n";
-        }
-    }
+    show_today(out);
 
     // What happened since the last report.
     std::vector<std::string> lines;
@@ -272,9 +301,14 @@ void TextGame::report(std::ostream& out) {
             }
             case event_kind::kDeath: {
                 const Person& p = world_.people().all()[e.subject - 1];
-                std::string line = when + "muere " + name_of(e.subject) + ", de " +
-                                   std::to_string(People::age_years(p, e.day)) + " años, en " +
-                                   settlement_name(p.home);
+                // Babies in weeks (P95); the cause only when the core knows it.
+                const std::int64_t days_old = e.day - p.birth_day;
+                const std::int64_t years = People::age_years(p, e.day);
+                const std::string age = days_old < 7     ? "a los " + std::to_string(days_old) + " días de nacer"
+                                        : years < 1      ? "a las " + std::to_string(days_old / 7) + " semanas de nacer"
+                                        : years == 1     ? "de 1 año"
+                                                         : "de " + std::to_string(years) + " años";
+                std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
                 if (e.value == death_cause::kChildbirth) line += ", al dar a luz";
                 lines.push_back(line + ".");
                 break;
@@ -301,10 +335,16 @@ void TextGame::report(std::ostream& out) {
                 break;
             }
             case event_kind::kOrderApplied:
+                if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
             case event_kind::kOrderRejected:
+                if (order_kind::is_proposal(event_kind::order_kind_of(e.value)) &&
+                    (event_kind::order_reason_of(e.value) == order_reason::kPostponed ||
+                     event_kind::order_reason_of(e.value) == order_reason::kDeclined)) {
+                    break;  // in the assembly block
+                }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(event_kind::order_kind_of(e.value)) + "»): rechazada; " +
                                 order_reason_text(event_kind::order_reason_of(e.value)));
@@ -321,15 +361,315 @@ void TextGame::report(std::ostream& out) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
                         settlement_name(route.second) + ".");
     }
+    // Assemblies held since the last report.
+    if (assembly_ != nullptr) {
+        std::int64_t shown_day = -1;
+        for (const AssemblyDecision& d : assembly_->decisions()) {
+            if (d.day <= reported_until_ || d.day > today) continue;
+            if (d.day != shown_day) {
+                const Date held = date_from_days(world_.config().start_year, d.day);
+                out << "ASAMBLEA DE " << season_upper(season_of(held.day_of_year)) << " · " << format_date_es(held)
+                    << "\n";
+                shown_day = d.day;
+            }
+            show_decision(d, out);
+        }
+    }
     reported_until_ = today;
     if (lines.empty()) {
         out << "Sin novedades.\n";
+    } else {
+        out << "Novedades:\n";
+        constexpr std::size_t kMaxLines = 40;
+        for (std::size_t i = 0; i < lines.size() && i < kMaxLines; ++i) out << "  - " << lines[i] << "\n";
+        if (lines.size() > kMaxLines) out << "  … y " << lines.size() - kMaxLines << " más.\n";
+    }
+    // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
+    if (assembly_ != nullptr && assembly_->next_assembly_day(world_, today) == today + 1) {
+        show_houses(out);
+        show_norms(out);
+        show_assembly_menu(out);
+    }
+}
+
+void TextGame::show_today(std::ostream& out) const {
+    const std::int64_t today = world_.days_elapsed();
+    if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today) return;
+    const AgendaData& data = agenda_->data();
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    const std::size_t activities = data.activities.size();
+    const std::size_t play = activities;  // pseudo-activity "Jugar" (P95)
+    std::size_t small = 0;
+    for (const PersonId id : world_.people().living()) {
+        const Person& p = world_.people().all()[id - 1];
+        if (p.home == castro_ && agenda_->plan(id, 0) != nullptr &&
+            People::age_years(p, today) < data.params.work_age) {
+            ++small;
+        }
+    }
+    out << "Hoy en " << settlement_name(castro_) << ":\n";
+    if (small > 0) out << "  Los pequeños (menos de " << data.params.work_age << " años): " << small << "\n";
+    for (std::size_t slot = 0; slot < agenda_code::kSlots; ++slot) {
+        std::vector<std::size_t> primary(activities + 1, 0);
+        // extra[a * activities + s]: people doing s while doing a.
+        std::vector<std::size_t> extra(activities * activities, 0);
+        for (const PersonId id : world_.people().living()) {
+            const Person& p = world_.people().all()[id - 1];
+            if (p.home != castro_) continue;
+            const SlotPlan* plan = agenda_->plan(id, slot);
+            if (plan == nullptr) continue;
+            const std::int64_t age = People::age_years(p, today);
+            if (age < data.params.work_age) continue;
+            const bool playing = plan->activity == agenda_code::kRest && age < kPlayUntilAge;
+            ++primary[playing ? play : plan->activity];
+            if (plan->secondary != agenda_code::kRest) ++extra[plan->activity * activities + plan->secondary];
+        }
+        std::vector<std::size_t> order(activities + 1);
+        for (std::size_t a = 0; a < order.size(); ++a) order[a] = a;
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return primary[a] > primary[b]; });
+        out << "  " << data.slots[slot].name << " (" << minutes_text(agenda_->slot_minutes(slot, month)) << "):";
+        const char* separator = " ";
+        for (const std::size_t a : order) {
+            if (primary[a] == 0) continue;
+            out << separator << (a == play ? std::string("Jugar") : data.activities[a].name) << " " << primary[a];
+            separator = " · ";
+            if (a == play) continue;
+            for (std::size_t s = 0; s < activities; ++s) {
+                const std::size_t n = extra[a * activities + s];
+                if (n > 0) out << " (y " << n << " " << doing_too(data.activities[s]) << " mientras tanto)";
+            }
+        }
+        out << "\n";
+    }
+}
+
+std::int64_t TextGame::next_stop() const {
+    const std::int64_t today = world_.days_elapsed();
+    if (assembly_ == nullptr) return today + 91;
+    std::int64_t next = assembly_->next_assembly_day(world_, today);
+    if (next < 0) return today + 91;
+    if (next - 1 <= today) next = assembly_->next_assembly_day(world_, next);  // already on the eve
+    return next < 0 ? today + 91 : next - 1;
+}
+
+void TextGame::show_houses(std::ostream& out) const {
+    const std::int64_t tomorrow = world_.days_elapsed() + 1;
+    const std::vector<AssemblyHouse> houses = assembly_->houses(world_, tomorrow);
+    out << "LAS CASAS (votan mañana)   gente (brazos)   peso   te escuchan\n";
+    for (const AssemblyHouse& h : houses) {
+        const Person& head = world_.people().all()[h.head - 1];
+        std::string who = name_of(h.head) + ", " + std::to_string(People::age_years(head, tomorrow));
+        if (who.size() < 26) who.resize(26, ' ');
+        out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13 : 12, ' ')
+            << decimal(h.weight) << "    " << assembly_->data().trust_word(h.trust) << "\n";
+    }
+    out << "  (La comida, la cabaña y el ánimo de cada casa llegarán con sus sistemas.)\n";
+}
+
+void TextGame::show_norms(std::ostream& out) const {
+    if (assembly_ == nullptr) return;
+    const std::vector<const AssemblyDecision*> norms = assembly_->norms();
+    if (norms.empty()) return;
+    out << "NORMAS APROBADAS (esta versión todavía no las aplica):\n";
+    for (const AssemblyDecision* d : norms) {
+        const Proposal* p = assembly_->data().find(d->kind);
+        out << "  - " << p->name << ": " << p->options[d->option].text
+            << (d->outcome == assembly_outcome::kReduced ? ", con rebaja" : "") << " ("
+            << format_date_es(date_from_days(world_.config().start_year, d->day)) << "; llegará con "
+            << carried_out_by(d->kind) << ")\n";
+    }
+}
+
+void TextGame::show_assembly_menu(std::ostream& out) const {
+    const std::int64_t day = world_.days_elapsed() + 1;
+    const Season season = season_of(date_from_days(world_.config().start_year, day).day_of_year);
+    const AssemblyData& data = assembly_->data();
+    out << "ASAMBLEA DE " << season_upper(season) << " (mañana) · puedes llevar hasta "
+        << data.params.proposals_per_assembly << " propuestas, o ninguna. «·» = lo que harían sin ti.\n";
+    for (const Proposal& p : data.proposals) {
+        if (!p.in_season(season)) continue;
+        out << "  " << p.id << " · " << p.name << "\n";
+        for (const ProposalOption& o : p.options) {
+            out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
+        }
+    }
+    std::size_t queued = 0;
+    for (const Order& o : world_.orders().all()) {
+        if (o.status != OrderStatus::kPending || o.day != day || !order_kind::is_proposal(o.kind)) continue;
+        if (queued++ == 0) out << "  Ya llevas:";
+        const Proposal* p = data.find(o.kind);
+        out << " " << (p != nullptr ? p->id : std::to_string(o.kind)) << (o.params[3] == 1 ? " (insistiendo)" : "");
+    }
+    if (queued > 0) out << "\n";
+    out << "  Escribe «sondear <propuesta> <letra>» para ver qué piensa cada casa, y «proponer <propuesta> <letra>»\n"
+           "  (o «proponer <propuesta> <letra> insistir») para llevarla. «seguir» celebra la asamblea.\n";
+}
+
+void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& out) const {
+    const AssemblyData& data = assembly_->data();
+    std::int64_t trust_sum = 0;
+    for (const HouseVote& v : d.votes) {
+        const Fixed band = data.params.neutral_band;
+        const char* stance = v.posture > band ? "a favor" : v.posture < -band ? "en contra" : "no se decide";
+        std::string who = name_of(v.head);
+        if (who.size() < 18) who.resize(18, ' ');
+        out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
+            << data.trust_word(v.trust);
+        for (const ShownReason& r : v.reasons) {
+            if (r.reason == assembly_code::kNoReason) continue;
+            const AssemblyPhrase* phrase = data.phrase(r.reason, r.which, r.sign);
+            if (phrase != nullptr) out << " «" << phrase->text << "»";
+        }
+        if (v.trust_lost > 0) out << (probe ? " · perdería " : " · pierde ") << v.trust_lost << " de confianza";
+        out << "\n";
+        trust_sum += v.trust;
+    }
+    const std::int64_t mean = d.votes.empty() ? 0 : trust_sum / static_cast<std::int64_t>(d.votes.size());
+    out << "     Tu voz             a favor · peso " << decimal(d.voice) << (d.insisted ? " (insistiendo)" : "")
+        << " · te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media\n"
+        << "     (apoyo " << decimal(d.support, 2) << "; sale por encima de " << decimal(d.threshold, 2)
+        << " y no sale por debajo de " << decimal(-d.threshold, 2) << ")\n";
+}
+
+void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const {
+    const Proposal* p = assembly_->data().find(d.kind);
+    if (p == nullptr) return;
+    const ProposalOption& option = p->options[d.option];
+    out << "  «" << p->name << "»: " << option.text << (d.insisted ? " (insististe)" : "") << "\n  → ";
+    switch (d.outcome) {
+        case assembly_outcome::kPassed: out << "SALE ADELANTE."; break;
+        case assembly_outcome::kReduced: {
+            out << "SALE ADELANTE CON REBAJA:";
+            const char* separator = " ";
+            for (std::size_t i = 0; i < p->params.size(); ++i) {
+                if (p->params[i].neighbour || d.approved[i] == option.params[i]) continue;
+                out << separator << p->params[i].name << ", " << d.approved[i];
+                separator = "; ";
+            }
+            out << ".";
+            break;
+        }
+        case assembly_outcome::kPostponed:
+            out << "SE APLAZA: la asamblea lo deja para más adelante. Puedes volver a llevarlo a la próxima, si es de su "
+                   "estación.";
+            break;
+        case assembly_outcome::kDeclined: out << "NO SALE: la asamblea no lo aprobó."; break;
+        default: break;
+    }
+    if (d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) {
+        out << " (Esta versión todavía no la aplica: llegará con " << carried_out_by(d.kind) << ".)";
+    }
+    out << "\n";
+    show_votes(d, false, out);
+}
+
+void TextGame::propose(std::span<const std::string_view> words, bool send, std::ostream& out) {
+    if (assembly_ == nullptr) {
+        out << "En esta partida no hay asamblea.\n";
         return;
     }
-    out << "Novedades:\n";
-    constexpr std::size_t kMaxLines = 40;
-    for (std::size_t i = 0; i < lines.size() && i < kMaxLines; ++i) out << "  - " << lines[i] << "\n";
-    if (lines.size() > kMaxLines) out << "  … y " << lines.size() - kMaxLines << " más.\n";
+    const AssemblyData& data = assembly_->data();
+    if (words.size() < 2 || words.size() > 3) {
+        out << "Escribe «" << (send ? "proponer" : "sondear")
+            << " <propuesta> <letra> [insistir]», por ejemplo «" << (send ? "proponer" : "sondear")
+            << " racion b». El menú sale en la víspera de cada asamblea (o con «asamblea»).\n";
+        return;
+    }
+    std::string id = lower_ascii(words[0]);
+    for (char& c : id) {
+        if (c == '-') c = '_';
+    }
+    const Proposal* proposal = data.find(id);
+    if (proposal == nullptr) {
+        if (const std::optional<std::int64_t> code = to_int(id); code && *code > 0 && *code <= 0xFFFFFFFFLL) {
+            proposal = data.find(static_cast<std::uint32_t>(*code));
+        }
+    }
+    if (proposal == nullptr) {
+        out << "No conozco la propuesta «" << words[0] << "». Escribe «asamblea» para ver el menú.\n";
+        return;
+    }
+    const std::string letter = lower_ascii(words[1]);
+    const ProposalOption* option = nullptr;
+    for (const ProposalOption& o : proposal->options) {
+        if (o.id == letter) option = &o;
+    }
+    if (option == nullptr) {
+        out << "«" << proposal->name << "» no tiene la opción «" << words[1] << "».\n";
+        return;
+    }
+    bool insist = false;
+    if (words.size() == 3) {
+        if (lower_ascii(words[2]) != "insistir") {
+            out << "Lo tercero solo puede ser «insistir».\n";
+            return;
+        }
+        insist = true;
+    }
+    if (option->is_default || !option->has_params) {
+        out << "Eso ya lo iban a hacer las casas.\n";
+        return;
+    }
+    OrderRequest request;
+    request.day = assembly_->next_assembly_day(world_, world_.days_elapsed());
+    request.kind = proposal->kind;
+    request.target = castro_;
+    for (std::size_t i = 0; i < proposal->params.size(); ++i) {
+        request.params[i] = proposal->params[i].neighbour ? static_cast<std::int64_t>(mother_) : option->params[i];
+    }
+    request.params[kOrderParams - 1] = insist ? 1 : 0;
+    if (request.day < 0) {
+        out << "No hay ninguna asamblea a la vista.\n";
+        return;
+    }
+    const Date held = date_from_days(world_.config().start_year, request.day);
+    const Season season = season_of(held.day_of_year);
+    const AssemblyProbe probe = assembly_->probe(world_, request);
+    switch (probe.reason) {
+        case order_reason::kNone:
+        case order_reason::kPostponed:
+        case order_reason::kDeclined: break;
+        case order_reason::kNotPossible:
+            out << "Eso no se trata en la asamblea de " << season_word(season) << " (" << format_date_es(held) << ").\n";
+            return;
+        case order_reason::kNoRoom: {
+            bool same = false;
+            for (const Order& o : world_.orders().all()) {
+                same = same || (o.status == OrderStatus::kPending && o.day == request.day && o.kind == request.kind);
+            }
+            out << (same ? "Eso ya está en la asamblea.\n" : "Ya llevas tres propuestas a esta asamblea.\n");
+            return;
+        }
+        case order_reason::kInvalidTarget: out << "Ese castro no es vecino vuestro.\n"; return;
+        default: out << "Eso no se puede proponer así.\n"; return;
+    }
+    const std::string when = request.day == world_.days_elapsed() + 1 ? "mañana" : "el " + format_date_es(held);
+    if (!send) {
+        out << "SONDEO · «" << proposal->name << "»: " << option->text << (insist ? " (insistiendo)" : "")
+            << " · asamblea de " << season_word(season) << ", " << when << "\n";
+        show_votes(probe.decision, true, out);
+        out << "  Resultado probable: ";
+    } else {
+        const OrderId order = world_.submit_order(request);
+        if (order == kNoOrder) {
+            out << "La cola no admite esa propuesta.\n";
+            return;
+        }
+        record_order(request);
+        (void)write_record(out);
+        out << "Propuesta " << order << " para la asamblea de " << season_word(season) << " (" << when << "): «"
+            << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Si se votara hoy: ";
+    }
+    switch (probe.decision.outcome) {
+        case assembly_outcome::kPassed: out << "sale adelante.\n"; break;
+        case assembly_outcome::kReduced: out << "sale adelante con rebaja.\n"; break;
+        case assembly_outcome::kPostponed: out << "se aplaza.\n"; break;
+        default: out << "no sale.\n"; break;
+    }
+    if (!send && insist) {
+        out << "  Insistir baja la confianza de las casas en contra, y eso cuenta ya para tus siguientes propuestas de "
+               "esta asamblea.\n";
+    }
 }
 
 void TextGame::advance(std::int64_t days, std::ostream& out) {
@@ -387,12 +727,35 @@ void TextGame::show_agenda(std::string_view who, std::ostream& out) const {
 }
 
 void TextGame::show_people(std::ostream& out) const {
+    // One definition of a house for the agenda, this list and the assembly (P93).
+    std::vector<AssemblyHouse> voting;
+    if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
     for (const Settlement& s : world_.settlements().all()) {
         out << s.name << " (castro " << s.id << "):\n";
+        std::vector<PersonId> people;
         for (const PersonId id : world_.people().living()) {
+            if (world_.people().all()[id - 1].home == s.id) people.push_back(id);
+        }
+        const auto house_of = [&](PersonId id) { return agenda_ != nullptr ? agenda_->household_of(id) : kNobody; };
+        std::stable_sort(people.begin(), people.end(), [&](PersonId a, PersonId b) { return house_of(a) < house_of(b); });
+        PersonId last_house = kNobody;
+        for (const PersonId id : people) {
             const Person& p = world_.people().all()[id - 1];
-            if (p.home != s.id) continue;
-            out << "  " << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de "
+            const PersonId house = house_of(id);
+            if (house != kNobody && house != last_house) {
+                last_house = house;
+                const AssemblyHouse* votes = nullptr;
+                for (const AssemblyHouse& h : voting) {
+                    if (h.house == house) votes = &h;
+                }
+                if (votes != nullptr) {
+                    out << "  Casa de " << name_of(votes->head) << " (vota en la asamblea; te escucha "
+                        << assembly_->data().trust_word(votes->trust) << ")\n";
+                } else {
+                    out << "  Casa de " << name_of(house) << "\n";
+                }
+            }
+            out << "    " << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de "
                 << People::age_years(p, world_.days_elapsed());
             const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
             if (partner != kNobody) out << "; pareja de " << name_of(partner);
@@ -402,10 +765,10 @@ void TextGame::show_people(std::ostream& out) const {
 }
 
 void TextGame::show_catalog(std::ostream& out) const {
-    out << "Órdenes (contrato de diseño §4.1). Se escriben «orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]»;\n"
-           "p3 es siempre «insistir» (0 o 1) y «en=N» es dentro de cuántos días se trata (1 = mañana).\n"
-           "Hoy el núcleo solo aplica «marca»; las de la asamblea y los dilemas se aceptan y el núcleo\n"
-           "las rechaza con su motivo, porque su sistema aún no existe.\n";
+    out << "Órdenes en cifras (contrato de diseño §4.1), para pruebas: para jugar, usa «proponer» y «sondear».\n"
+           "Se escriben «orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]»; p3 es siempre «insistir» (0 o 1) y\n"
+           "«en=N» es dentro de cuántos días se trata (1 = mañana). La asamblea trata las propuestas el día de\n"
+           "la asamblea de su estación; los dilemas aún no tienen sistema y el núcleo los rechaza con su motivo.\n";
     for (const KindInfo& info : kCatalog) {
         out << "  " << info.word << " (" << info.kind << ") · " << info.title << " · " << info.when << "\n      "
             << info.params << "\n";
@@ -418,9 +781,25 @@ void TextGame::show_orders(std::ostream& out) const {
         return;
     }
     for (const Order& o : world_.orders().all()) {
-        out << "  " << o.id << ". «" << order_kind_name(o.kind) << "» para el "
+        const Proposal* proposal = assembly_ != nullptr ? assembly_->data().find(o.kind) : nullptr;
+        out << "  " << o.id << ". «" << (proposal != nullptr ? proposal->name : order_kind_name(o.kind)) << "» para el "
             << format_date_es(date_from_days(world_.config().start_year, o.day)) << " (día " << o.day - start_day_
             << "): ";
+        const AssemblyDecision* decision = nullptr;
+        for (const AssemblyDecision& d : assembly_ != nullptr ? assembly_->decisions() : std::span<const AssemblyDecision>{}) {
+            if (d.order == o.id) decision = &d;
+        }
+        if (decision != nullptr) {
+            out << proposal->options[decision->option].text << (decision->insisted ? " (insististe)" : "") << " → ";
+            switch (decision->outcome) {
+                case assembly_outcome::kPassed: out << "salió adelante"; break;
+                case assembly_outcome::kReduced: out << "salió adelante con rebaja"; break;
+                case assembly_outcome::kPostponed: out << "se aplazó.\n"; continue;
+                default: out << "no salió.\n"; continue;
+            }
+            out << " (esta versión todavía no la aplica).\n";
+            continue;
+        }
         switch (o.status) {
             case OrderStatus::kPending: out << "pendiente.\n"; break;
             case OrderStatus::kApplied: out << "aplicada.\n"; break;
@@ -428,6 +807,7 @@ void TextGame::show_orders(std::ostream& out) const {
             case OrderStatus::kCancelled: out << "anulada.\n"; break;
         }
     }
+    show_norms(out);
 }
 
 void TextGame::submit(std::span<const std::string_view> words, std::ostream& out) {
@@ -489,15 +869,19 @@ void TextGame::submit(std::span<const std::string_view> words, std::ostream& out
         out << "La cola no admite esa orden.\n";
         return;
     }
+    record_order(request);
+    out << "Orden " << id << " enviada: «" << info->title << "», para el "
+        << format_date_es(date_from_days(world_.config().start_year, request.day)) << " (día "
+        << request.day - start_day_ << "). Se resuelve ese día, antes de que empiece el trabajo.\n";
+    (void)write_record(out);
+}
+
+void TextGame::record_order(const OrderRequest& request) {
     ScriptedOrder scripted;
     static_cast<OrderRequest&>(scripted) = request;
     scripted.day = request.day - start_day_;
     scripted.sent = day();
     recorded_.push_back(scripted);
-    out << "Orden " << id << " enviada: «" << info->title << "», para el "
-        << format_date_es(date_from_days(world_.config().start_year, request.day)) << " (día " << scripted.day
-        << "). Se resuelve ese día, antes de que empiece el trabajo.\n";
-    (void)write_record(out);
 }
 
 bool TextGame::write_record(std::ostream& out) {
@@ -525,15 +909,18 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     };
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
-               "  dia [N]        avanza N días (1 si no dices nada) y da el parte\n"
-               "  semana [N]     avanza N semanas\n"
-               "  estacion       avanza hasta la víspera de la siguiente estación\n"
+               "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo)\n"
+               "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
+               "  semana [N]     avanza N semanas (igual)\n"
                "  parte          repite el parte de hoy\n"
+               "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
+               "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
+               "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
-               "  gente          quién vive en cada castro\n"
-               "  ordenes        las órdenes que puedes dar\n"
-               "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden (mañana, si no dices «en=»)\n"
-               "  mis-ordenes    las órdenes dadas y qué fue de ellas\n"
+               "  gente          quién vive en cada castro, casa por casa\n"
+               "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
+               "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
+               "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
                "  huella         la huella del estado (para comprobar que una repetición sale igual)\n"
                "  fin            termina la partida\n"
                "Las líneas que empiezan por # no se leen.\n";
@@ -546,17 +933,40 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             out << "Di cuántos: de 1 a " << kMaxStep / per << ".\n";
             return true;
         }
-        advance(*n * per, out);
+        // Nothing skips an assembly by accident: stop on its eve (P94).
+        std::int64_t days = *n * per;
+        const std::int64_t today = world_.days_elapsed();
+        const std::int64_t assembly = assembly_ != nullptr ? assembly_->next_assembly_day(world_, today) : -1;
+        if (assembly > today + 1 && today + days > assembly - 1) {
+            days = assembly - 1 - today;
+            const Season season = season_of(date_from_days(world_.config().start_year, assembly).day_of_year);
+            out << "Mañana es la asamblea de " << season_word(season) << ": me paro aquí.\n";
+        }
+        advance(days, out);
         return true;
     }
-    if (command == "estacion") {
-        // To the eve of the next season: the assemblies meet on its first day.
-        const auto season_after = [&](std::int64_t offset) {
-            return season_of(date_from_days(world_.config().start_year, world_.days_elapsed() + offset).day_of_year);
-        };
-        std::int64_t days = 1;
-        while (days < kDaysPerYear && season_after(days) == season_after(days + 1)) ++days;
-        advance(days, out);
+    if (command == "seguir" || command == "estacion") {
+        advance(next_stop() - world_.days_elapsed(), out);
+        return true;
+    }
+    if (command == "asamblea") {
+        if (assembly_ == nullptr || assembly_->next_assembly_day(world_, world_.days_elapsed()) < 0) {
+            out << "No hay ninguna asamblea a la vista.\n";
+            return true;
+        }
+        const std::int64_t next = assembly_->next_assembly_day(world_, world_.days_elapsed());
+        if (next != world_.days_elapsed() + 1) {
+            out << "La próxima asamblea es el " << format_date_es(date_from_days(world_.config().start_year, next))
+                << ". Puedes llevarle propuestas desde ya; «seguir» te lleva a su víspera.\n";
+            return true;
+        }
+        show_houses(out);
+        show_norms(out);
+        show_assembly_menu(out);
+        return true;
+    }
+    if (command == "proponer" || command == "sondear") {
+        propose(rest, command == "proponer", out);
         return true;
     }
     if (command == "parte") {

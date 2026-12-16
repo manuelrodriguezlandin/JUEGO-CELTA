@@ -44,7 +44,8 @@ std::string play(text::TextGame& game, const std::vector<std::string_view>& comm
 
 const std::vector<std::string_view> kSession = {
     "orden marca",
-    "orden techo 50 0 0 0",
+    "sondear techo b",
+    "proponer techo b",
     "dia",
     "semana 2",
     "orden racion 90 0 0 0 en=3",
@@ -65,18 +66,27 @@ TEST_CASE("A text game is repeated exactly from its recorded orders") {
     REQUIRE_MESSAGE(game != nullptr, error);
     const std::string output = play(*game, kSession);
 
-    // The marker is applied; the assembly kinds have no system yet and the core
-    // says so, with its own reason.
+    // The markers are applied; the proposal is voted at the spring assembly
+    // (ADR 0028); the two raw proposals sent for days without an assembly of
+    // their season are rejected as not possible.
     REQUIRE(game->recorded().size() == 5);
-    std::size_t applied = 0;
+    std::size_t markers = 0;
+    std::size_t not_possible = 0;
     std::size_t not_yet = 0;
     for (const Order& order : game->world().orders().all()) {
-        applied += order.status == OrderStatus::kApplied;
+        markers += order.kind == order_kind::kMarker && order.status == OrderStatus::kApplied;
+        not_possible += order.status == OrderStatus::kRejected && order.reason == order_reason::kNotPossible;
         not_yet += order.status == OrderStatus::kRejected && order.reason == order_reason::kNoSystemYet;
     }
-    CHECK(applied == 2);
-    CHECK(not_yet == 3);
-    CHECK(output.find("todavía no se puede tratar") != std::string::npos);
+    CHECK(markers == 2);
+    CHECK(not_possible == 2);
+    CHECK(not_yet == 0);
+    std::size_t voted = 0;
+    for (const Event& e : game->world().events().events()) voted += e.kind == event_kind::kProposalResult;
+    CHECK(voted == 1);
+    CHECK(output.find("ASAMBLEA DE PRIMAVERA") != std::string::npos);
+    CHECK(output.find("SONDEO") != std::string::npos);
+    CHECK(output.find("Los pequeños") != std::string::npos);
     CHECK(output.find("Huella final: ") != std::string::npos);
 
     // Through the script text, as the file on disk.
@@ -138,13 +148,31 @@ TEST_CASE("The text game tells what happens in plain Spanish") {
     CHECK(intro.find("para fundar Castrolandín") != std::string::npos);
     CHECK(game->day() == 0);
 
-    // "estacion" stops on the eve of the next season (the assembly is the next day).
+    // Day 0 is the eve of the first assembly: the menu is shown.
+    CHECK(intro.find("ASAMBLEA DE PRIMAVERA (mañana)") != std::string::npos);
+    CHECK(intro.find("LAS CASAS") != std::string::npos);
+
+    // "seguir" (and "estacion") stop on the eve of the next assembly (P94).
     std::ostringstream ignored;
-    REQUIRE(game->execute("estacion", ignored));
+    REQUIRE(game->execute("seguir", ignored));
     const Date eve = game->world().date();
     const Date next = date_from_days(game->world().config().start_year, game->world().days_elapsed() + 1);
     CHECK(season_of(eve.day_of_year) == Season::Spring);
     CHECK(season_of(next.day_of_year) == Season::Summer);
+    REQUIRE(game->execute("estacion", ignored));
+    CHECK(season_of(date_from_days(game->world().config().start_year, game->world().days_elapsed() + 1).day_of_year) ==
+          Season::Autumn);
+
+    // "dia N" never skips an assembly: it stops on its eve, and goes on from there.
+    std::ostringstream stop;
+    REQUIRE(game->execute("dia", stop));
+    REQUIRE(game->execute("dia 200", stop));
+    CHECK(stop.str().find("me paro aquí") != std::string::npos);
+    CHECK(season_of(date_from_days(game->world().config().start_year, game->world().days_elapsed() + 1).day_of_year) ==
+          Season::Winter);
+    const std::int64_t eve_day = game->day();
+    REQUIRE(game->execute("dia 3", stop));
+    CHECK(game->day() == eve_day + 3);
 }
 
 TEST_CASE("Bad commands are explained and change nothing") {
@@ -158,6 +186,9 @@ TEST_CASE("Bad commands are explained and change nothing") {
              "orden", "orden volar", "orden 99", "orden 4294967295", "orden marca x", "orden marca 1 2 3 4 5",
              "orden marca en=0", "orden marca en=-1", "orden marca sujeto=-1", "orden marca sujeto=x",
              "agenda nadie", "agenda 0", "agenda 999999", "ORDEN 0", "orden 18446744073709551616",
+             "proponer", "proponer volar a", "proponer techo z", "proponer techo a", "proponer techo b mucho",
+             "proponer techo b insistir de_nuevo", "proponer esfuerzo_siega a", "proponer yunta b", "sondear techo b",
+             "sondear techo c insistir", "sondear obra a1", "asamblea", "parte",
          }) {
         INFO(bad);
         CHECK(game->execute(bad, out));
