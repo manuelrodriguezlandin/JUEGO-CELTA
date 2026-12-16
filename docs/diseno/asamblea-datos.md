@@ -315,6 +315,14 @@ Todo es `equilibrio` salvo lo que dice cómo se organiza la asamblea (cupo, toda
   ]
 }```
 
+> **Nota de Iria (historia), 16-12-2026: revisión de las 23 frases y de la certeza.** Veredicto: **apto con cambios.** Ninguna frase nombra dioses, cargos ni instituciones, y casi todas siguen la guía de habla (`../historia/guia-de-habla.md` §2: sobrio, concreto, de su mundo). Cambios (solo el `texto`, el resto del registro igual):
+> 1. `frase_riesgo_atrevida_a_favor`: «Quien no arriesga no gana.» es un refrán castellano de hoy, muy reconocible; suena a lema. **Texto nuevo:** «El que no sale al monte no trae caza.»
+> 2. `frase_riesgo_prudente_en_contra`: «jugársela» es coloquial de hoy (guía §2.1). **Texto nuevo:** «Si sale mal, no tenemos con qué remediarlo.»
+> 3. `frase_necesidad_poca_comida_en_contra`: «permitírselo» suena a cuentas de casa con dinero (guía §3.5). **Texto nuevo:** «Con lo poco que nos queda, no podemos.»
+> 4. `frase_necesidad_poca_comida_a_favor`: «llegar» se queda colgado. **Texto nuevo:** «Con lo que queda en mi casa, esto nos ayuda a llegar a la cosecha.»
+>
+> **Certeza:** bien marcadas como `reconstruccion` el cupo, `peso_base` y `peso_edad`. `edad_minima_cabeza` dice también quién vota, que es organización: el número puede quedarse en `equilibrio`, pero la nota debería decir «que voten los cabezas de casa es reconstrucción (0012 §3)». En la fuente `decision_asamblea`, Vilarinho da Furna es una aldea del s. XX (Dias 1948): conviene añadir «analogía etnográfica del s. XX» a la cita, como hace `cooperacion-y-conflicto.md`. Fuera de las frases: el «Banquete del solsticio» vale, pero solo como reconstrucción (banquetes en Estrabón III 3, 7; ligarlos al solsticio no tiene fuente: `guerra-creencias-y-comercio.md`), y así debe decirlo el códice. «1 ha» y los % están bien en las opciones: son voz de la interfaz, no de una persona (guía §1).
+
 ## 7. Juicio de jugador sobre la etapa 1
 
 **Lo que funciona:** arranca solo, el año pasa en cinco comandos, el parte es corto, cada orden dice qué fue de ella y por qué, y la repetición por guion es sólida. Ver a Reburrus construir por la mañana y acarrear leña por la tarde ya da la sensación de gente viva.

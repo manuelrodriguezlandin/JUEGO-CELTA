@@ -35,3 +35,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Plinio NH XVIII en inglés: Perseus `1999.02.0137` book=18 chapter=72 (siega y trilla), con WebFetch offset 300000. Mayhoff `1999.02.0138` usa otra numeración de capítulos.
 - De la Peña Santos 1992 (Complutum 2/3) se descarga entera de revistas.ucm.es: hoz de hierro de Torroso, p. 381.
 - Bloqueados: www.mapa.gob.es, digibuo.uniovi.es, www.cultura.gal, graellsia.revistas.csic.es; Persée PDF pide verificación humana (altcha).
+- 16-12: revisé vista año 1 (Xoán) y frases de asamblea (Roi). Ojo recurrente en renders: coherencia estación-follaje y capa del ganado (biblia §3.4 pide pardo/castaño). En frases: evitar refranes castellanos reconocibles y coloquialismos («jugársela»).
