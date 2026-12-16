@@ -421,7 +421,7 @@ Encargo de `menus.md` §13. Todo es **síntesis propia** (`docs/audio/interfaz.p
 | `ui_pano_abrir` | Abrir un panel o la pausa | Un paño de lana que se aparta | 0,42 s · −16 dBFS |
 | `ui_piedra_confirmar` | Confirmar (Empezar, votar, aceptar) | Un canto pequeño puesto con firmeza sobre una losa, con un leve asiento | 0,20 s · −12,5 dBFS |
 | `ui_rueda_roce` | La rueda del modo persona | Cuero que resbala sobre un aro de madera gastado | 0,30 s · −17 dBFS |
-| `ui_guardado` | Guardar | Un paño que se dobla y la tapa de madera de un arcón que se cierra, sorda | 0,62 s · −12 dBFS |
+| `ui_guardado` | Guardar | Un paño que se dobla y la tapa de madera de una caja que se cierra, sorda (Iria, 16-12: «caja» en vez de «arcón»; en los castros apenas se conserva madera, así que la caja con tapa es [RECONSTRUCCIÓN] verosímil por la carpintería de hierro de la época, no un hallazgo) | 0,62 s · −12 dBFS |
 | `mundo_cuerno_asamblea` | Aviso de asamblea, **dentro del mundo** | Cuerno de buey: dos llamadas largas y una corta, una sola nota (≈ 233 Hz) con la subida de los labios al empezar | 7 s · −3 dBFS (antes de la distancia) |
 
 Reglas (provisionales, P250–P254):
@@ -435,7 +435,7 @@ Reglas (provisionales, P250–P254):
 ### 13.2 El cuerno de la asamblea (base y límites)
 
 - **Base:** Estrabón (III 3, 7) cita la *sálpinx* (trompeta) en los banquetes de los montañeses del norte [CONSENSO sobre el texto]; que fuera un **cuerno de buey** es [RECONSTRUCCIÓN] por analogía con trompas de cuerno europeas desde el Bronce y peninsulares (Jiménez Pasalodos et al., pp. 11–12 y 16–17), y su uso **como señal** (ganado, caza, avisar entre lugares cercanos; se oye a más de 1 km) sale de la etnografía (ídem, p. 21). Todo, en `guia-de-habla.md` (tabla de instrumentos) y §8.1–8.2 de aquí.
-- **Llamar a la asamblea con él** es una extensión de ese uso de señal: [RECONSTRUCCIÓN], idea de Iria en `menus.md` §13. Pendiente de su visto bueno (tablón, 16-12).
+- **Llamar a la asamblea con él** es una extensión de ese uso de señal: [RECONSTRUCCIÓN], idea de Iria en `menus.md` §13. Visto bueno de Iria (16-12): vale como [RECONSTRUCCIÓN]. El patrón de dos largas y una corta es convención del juego, no un dato: así se cuenta en el códice si sale.
 - **Cómo suena:** una nota, sin melodía (es una señal, no música: no calla la banda sonora); se oye desde la croa con la distancia de §7.1 (aire, eco del valle). Si el jugador está en otro sitio, llega más lejos y más oscuro, como cualquier sonido del mundo. Si el jugador lleva a una persona lejos del castro, se oye igual: el cuerno es el aviso.
 - **Límite:** el timbre es síntesis y suena algo limpio. Para el juego, grabar un cuerno de buey real (tareas-pc o grabación propia) o buscar uno CC0.
 
@@ -456,7 +456,7 @@ Reglas (provisionales, P250–P254):
 | 30,0 · 31,5 | Elegir una propuesta · votar | Madera · piedra |
 | 33,5 | La rueda del modo persona | Roce |
 | 35,5 | **Pausa** | Paño; el mundo cae a −22 dB y se apaga (sin agudos) en 1,5 s: queda congelado, muy bajo |
-| 37,3 · 38,5 | Elegir «Guardar» · guardado | Madera · paño y tapa del arcón |
+| 37,3 · 38,5 | Elegir «Guardar» · guardado | Madera · paño y tapa de la caja (Iria, 16-12) |
 | 40–42 | — | Fundido final |
 
 **Crítica propia:** el paño se pierde algo cuando la croa está ruidosa (28 s); el cuerno sintético es creíble de lejos, pero de cerca pide grabación real; en la pausa, el mundo «congelado» debería ser un lazo del último segundo, no el ambiente que sigue (aquí sigue, muy bajo).

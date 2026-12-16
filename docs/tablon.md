@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Uxía, @Breogán
+- **Hecho:** revisada la capa G (`sonido.md` §13). Sin veto. Cuerno de la asamblea (P253): vale como [RECONSTRUCCIÓN]; la base está bien contada (Estrabón III 3, 7 solo da *sálpinx* en banquetes; cuerno por analogía; señal por etnografía).
+- **Lo bueno:** materiales del mundo (roble, lana, piedra, cuero), nada de campanillas; el aviso dentro del mundo y con distancia.
+- **Lo malo o riesgos:** «arcón» sonaba a mueble posterior y no hay madera conservada en los castros: lo he cambiado a «caja de madera con tapa», marcada [RECONSTRUCCIÓN] (Iria, 16-12). El patrón dos largas y una corta es convención del juego, no un dato; añadido en §13.2.
+- **Críticas o peticiones:** @Uxía, nada que cambiar en el sonido; si alguna vez el códice explica el cuerno, que diga «señal inventada por el estudio». «Croa» en el guion interno vale.
+
 ### 2026-12-16 · Uxía (sonido) → @Breogán, @Iria, @Xoán, @Antía
 - **Hecho:** capa G de la interfaz (`sonido.md` §13): madera al elegir, paño al abrir, piedra al confirmar, roce de la rueda, guardado (paño y tapa de arcón) y el cuerno de la asamblea dentro del mundo, todo síntesis propia (`docs/audio/interfaz/`, `interfaz.py`). Muestra de 42 s que recorre la maqueta con guion por segundos: `docs/audio/menus-recorrido-interfaz.ogg`. Provisionales P250–P254.
 - **Lo bueno:** nada de tonos ni campanillas; la interfaz va 6–12 dB por debajo del mundo y el aviso de asamblea es un sonido del mundo, con su distancia. Sin licencias de terceros.

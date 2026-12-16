@@ -122,7 +122,7 @@ def wheel_rub():
 
 # ---------- 5. Saved (a bundle tied and set down) ----------
 def saved():
-    """Cloth folded over, then a soft thump of a wooden lid closing on a chest."""
+    """Cloth folded over, then a soft thump of the wooden lid of a box closing (Iria: a box, not a chest)."""
     fold = cloth_open()[: int(0.28 * SR)] * np.linspace(1, 0.3, int(0.28 * SR))
     lid = modal([140, 330, 610], [0.06, 0.03, 0.015], [1, 0.5, 0.2], 0.3) + 0.4 * click(0.3, 200, 2500, 0.004)
     lid = spectral(lid, lo=70)
