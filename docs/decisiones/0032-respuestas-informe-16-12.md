@@ -74,7 +74,7 @@
   - preparar el barro;
   - levantar y rellenar el muro;
   - labrar y poner la madera;
-  - cubrir con colmo;
+  - cubrir el tejado con paja de escanda o cebada, junco, retama o brezo (no con colmo: el colmo es paja de centeno, y el centeno no se cultiva aquí antes de Roma; corrección de Roi, 16-12);
   - revocar;
   - hacer el suelo y el hogar;
   - poner la puerta;
