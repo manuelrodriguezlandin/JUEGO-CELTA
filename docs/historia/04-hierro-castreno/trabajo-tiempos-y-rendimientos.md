@@ -209,6 +209,7 @@ Con dos o tres adultos, salen unas **17–45 jornadas por adulto con bueyes y 27
 
 ### 5.2 Agua
 
+- **[RECONSTRUCCIÓN]** En Castrolandín, medido en el relieve actual (16-12-2026): arroyo de unos 7 km² a unos 270 m y 38 m más abajo; cabecera de arroyo, quizá estacional, a unos 120 m (`../castros/castrolandin.md` §1.2).
 - **[SIN VERIFICAR]** No hay datos del castro. Los castros suelen tener fuentes cerca o dentro de las defensas; Monte Bernorio engloba en su multivallado «casi todas las fuentes y puntos de aguada» de su entorno (Torres-Martínez et al. 2015: 74) **[CONSENSO]** para ese yacimiento.
 - **[CONSENSO]** sobre la definición. Hoy la OMS y UNICEF miden si la fuente de agua está a **no más de 30 minutos ida y vuelta** (Wikipedia, «Drinking water», que cita su informe de 2017). Es un umbral moderno, no un dato antiguo.
 - **[RECONSTRUCCIÓN]** Beber, cocinar y lavar lo mínimo: unos 5–8 litros por persona y día, sin fuente comprobada. El ganado bebe sobre todo en los ríos y fuentes del pasto; el que está en la cuadra en invierno habría que abrevarlo.

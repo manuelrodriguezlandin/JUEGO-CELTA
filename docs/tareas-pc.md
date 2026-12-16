@@ -106,6 +106,8 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - el trabajo de 2021 de *Graellsia* sobre los ortópteros de la colección de Lourizán (`graellsia.revistas.csic.es`), para saber qué grillos y saltamontes viven en el valle del Umia y cuándo cantan;
    - el latín de Plinio, *NH* XVIII (siega y trilla), en la edición de Mayhoff, para fijar el número de párrafo.
 
+7. Agua de Castrolandín (Xoán, 16-12-2026): cotejar con la red hidrográfica del IGN (o la de Augas de Galicia) los cauces que `tools/render/cauce.py` saca del relieve. Hoy: cabecera de arroyo a unos 120 m al norte de la croa (menos de 1 km² de cuenca, quizá seca en verano), arroyo de unos 7 km² a unos 270 m al sur-sureste y un río de más de 20 km² a unos 875 m al oeste (¿el Gallo?, sin comprobar). Desde la nube, OpenStreetMap devuelve 403. Pasar lo comprobado a `docs/historia/castros/castrolandin.md` (fila «Distancia al agua permanente»).
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).
