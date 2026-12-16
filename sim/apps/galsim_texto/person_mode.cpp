@@ -619,7 +619,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     if (command == "secarse" || command == "aguantar") {
         if (!in_slot()) return true;
         if (decide(request(order_kind::kPersonWet, static_cast<std::int64_t>(slot_), command == "secarse" ? 0 : 1, 0), out)) {
-            out << (command == "secarse" ? "Si vas mojada, primero a secarte." : "Aguantas la ropa mojada.") << "\n";
+            out << (command == "secarse" ? "Si llevas la ropa mojada, primero a secarte." : "Aguantas la ropa mojada.") << "\n";
         }
         return true;
     }
