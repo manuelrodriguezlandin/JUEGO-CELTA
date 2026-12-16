@@ -208,9 +208,10 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
     // The copy says whether the core took it (the same checks as for anyone, V9).
     for (const Order& o : copy_->orders().all()) {
         if (o.submitted_day != world_.days_elapsed() || o.kind != request.kind || o.status != OrderStatus::kRejected) continue;
+        const std::uint32_t reason = o.reason;  // the copy is rebuilt below: o goes with it
         decisions_ = before;
         (void)rebuild_copy();
-        out << "No puede ser: " << order_reason_text(o.reason) << ".\n";
+        out << "No puede ser: " << order_reason_text(reason) << ".\n";
         return false;
     }
     return true;
