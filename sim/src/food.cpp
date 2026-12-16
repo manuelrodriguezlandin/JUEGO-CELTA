@@ -7,6 +7,7 @@
 
 #include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
@@ -514,6 +515,17 @@ Fixed FoodSystem::work_factor(PersonId id) const noexcept {
     if (s.hunger >= p.hunger_low_days) return p.work_hunger_low;
     if (Fixed::ratio(s.ration_pct, 100) <= p.short_ration) return p.work_short_ration;
     return Fixed::one();
+}
+
+std::uint8_t FoodSystem::ate_pct(PersonId id) const noexcept {
+    return id >= 1 && id <= ate_.size() ? ate_[id - 1] : 100;
+}
+
+std::optional<std::array<std::int64_t, 3>> FoodSystem::norm_in_force(std::uint32_t kind, SettlementId settlement,
+                                                                     std::int64_t day) const {
+    const Norm n = norm(kind, settlement, day);
+    if (!n.found) return std::nullopt;
+    return n.params;
 }
 
 FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, std::int64_t day) const {
@@ -1066,6 +1078,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // nothing (P149).
     const bool first_pastures = doy == p.day_first_pastures && ledger.person_days > 0;
 
+    std::vector<Fixed> eats;
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
         const PersonId house = ids[g];
@@ -1092,10 +1105,33 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             for (std::size_t k = 0; k < kSpecies; ++k) t.heads[k] += s.heads[k];
             last_shortage = std::max(last_shortage, s.last_shortage);
             if (People::age_years(all[id - 1], today) >= agenda_->data().params.adult_age) {
-                work_sum += skills_ != nullptr ? work_factor(id) * skills_->yield_factor(id, skill_code::kField)
-                                               : work_factor(id);
+                Fixed f = skills_ != nullptr ? work_factor(id) * skills_->yield_factor(id, skill_code::kField)
+                                             : work_factor(id);
+                // The rest of the morning (P379; 1 for whoever is rested).
+                if (needs_ != nullptr) f = f * needs_->work_factor(world, id, agenda_code::kMorning);
+                work_sum += f;
                 ++workers;
             }
+        }
+        // The meals of each member (P372-P373) and the need of those who eat:
+        // with everyone at both meals, need_eaten == need and nothing changes.
+        eats.clear();
+        std::int64_t need_eaten = 0;
+        for (std::size_t i = 0; i < members.size(); ++i) {
+            const PersonId id = members[i];
+            Fixed e = Fixed::one();
+            if (needs_ != nullptr) {
+                const Fixed dawn = needs_->data().params.breakfast_share;
+                if (needs_->slept_away(id)) e = e - dawn;
+                const SlotPlan* evening = agenda_->plan(id, agenda_code::kEvening);
+                if (evening != nullptr && evening->place < agenda_->data().places.size() &&
+                    !agenda_->data().places[evening->place].near_home) {
+                    e = e - (Fixed::one() - dawn);
+                }
+                e = std::clamp(e, Fixed::zero(), Fixed::one());
+            }
+            eats.push_back(e);
+            need_eaten += mul(units[i] * castro.unit_kcal / 100, e);
         }
         const Fixed persons = Fixed::from_int(static_cast<std::int32_t>(members.size()));
         const auto from_food = [&](std::int64_t kcal) {
@@ -1307,7 +1343,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             ledger.feasts += eaten;
             world.record_event(event_kind::kFeast, house, kFirstPasturesFeast, eaten);
         }
-        const std::int64_t target = mul(need, r);
+        const std::int64_t target = mul(need_eaten, r);
         const Fixed acorn_share = acorns_first ? p.acorn_ration_share : data_.economy.acorn_energy_share.value;
         std::int64_t eaten_acorns = std::min(t.acorns, mul(target, acorn_share));
         t.acorns -= eaten_acorns;
@@ -1346,14 +1382,23 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         ledger.eaten_seed += seed_kcal;
         ledger.need += need;
         ledger.person_days += static_cast<std::int64_t>(members.size());
-        const bool hungry = need > 0 && eaten + seed_kcal < mul(need, p.hunger_threshold);
-        const auto ration_pct = static_cast<std::int32_t>(mul(100, r + Fixed::from_raw(1)));
-
-        // Hunger and its deaths (P106), then the split of the totals by units.
-        for (const PersonId id : members) {
+        // Hunger and its deaths (P106, with the ration of each one, P374), then
+        // the split of the totals by units.
+        if (ate_.size() < all.size()) ate_.resize(all.size(), 100);
+        for (std::size_t i = 0; i < members.size(); ++i) {
+            const PersonId id = members[i];
+            const Fixed e = eats[i];
+            bool hungry = false;
+            if (need_eaten > 0) {
+                hungry = need > 0 && mul(eaten + seed_kcal, e) < mul(need_eaten, p.hunger_threshold);
+            } else {
+                hungry = need > 0 && r * e < p.hunger_threshold;
+            }
+            const Fixed own = r * e;
             Share& s = share(id);
             s.hunger = hungry ? s.hunger + 1 : std::max(0, s.hunger - 1);
-            s.ration_pct = ration_pct;
+            s.ration_pct = static_cast<std::int32_t>(mul(100, own + Fixed::from_raw(1)));
+            ate_[id - 1] = static_cast<std::uint8_t>(std::clamp<std::int64_t>(mul(100, own + Fixed::from_raw(1)), 0, 100));
             s.last_shortage = last_shortage;
             if (s.hunger < p.hunger_long_days || demography_ == nullptr) continue;
             const std::int64_t age = People::age_years(all[id - 1], today);
@@ -1553,6 +1598,7 @@ bool FoodSystem::load(Reader& in) {
     if (!in.ok()) return false;
     settlements_ = std::move(castros);
     shares_ = std::move(shares);
+    ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;
     has_weather_ = has_weather;

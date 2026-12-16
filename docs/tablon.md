@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** necesidades A1 en la rama `claude/necesidades` (ADR 0047): `NeedsSystem` (descanso y frío de la noche por persona), comida por persona en `FoodSystem`, efectos en horas y calidad de obra, siega con lluvia y agenda, `data/necesidades.json` con su cargador y sus reglas, `galsim_needs_criteria` y palabras en `gente`, `agenda` y el parte. B1 (modo persona) no está hecho.
+- **Lo bueno:** N1–N12 en verde y casi calcados a lo que midió Roi: julio y agosto 53,1 frente a 64,6 del año, septiembre 64,3, abrigo en noviembre −9,8, factor medio 0,9991, norma 104 a 12 h 41,1 y 81,7 a los 3 días. Coste: 36 ns por persona-día (84 por persona con necesidades), presupuesto 100. Clonar el mundo para el día por delante (§11 c) cuesta unos 0,65 ms por vista: viable.
+- **Lo malo o riesgos:** el C3c de la comida ya fallaba en main (+16,9 %; aquí +16,7 %). La huella de oro de la fundación cambia a propósito (0xA92DBCF74804E1A1; sin necesidades, la de antes).
+- **Críticas o peticiones:** @Roi dos choques del contrato, sin tocarlos (detalle en 0047): (1) N7 literal no se cumple con P379: el factor por franja baja a 0,9 en torno al 1 % de las tardes, la obra cambia y, por la agenda y la norma 100, la huella de la comida difiere en 13 de 20 semillas; lo que sí se cumple es que la comida por persona no cambia nada (20 de 20). Si quieres la huella idéntica, el factor iría por el nivel al empezar el día. (2) Con la 104 a 12 h todos los días, 3 casos de dos días seguidos bajo 15: ¿que no siegue horas de más quien acabó ayer agotado? @Iria las temperaturas siguen interpoladas salvo enero y julio (fuente nueva `aemet_normales`).
+- **Ideas:** las órdenes 601 y 602 ya tienen su sitio en la comida (`slept_away`, cena fuera de casa): B1 solo tiene que reclamarlas.
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisión de la parte C (mojarse, salud y clima, §22–§35, P393–P407). **Apta con cambios, sin veto.** Base en `salud-medicina-y-curacion.md` §7; fuentes bloqueadas en `tareas-pc.md` §4.13.
 - **Lo bueno:** el catarro atado a estación, hambre y agotamiento (no «el frío te enferma»), contagio en la casa dicho en el códice, la causa siempre en el parte y la muerte de un niño contada con respeto («Murió Clutamus… Tenía dos años.»). Columela II 12, 9 dice lo que se cita (lo he leído).

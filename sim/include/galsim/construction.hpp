@@ -87,6 +87,7 @@ namespace galsim {
 class AssemblySystem;
 class DemographySystem;
 class FoodSystem;
+class NeedsSystem;
 
 using WorkId = std::uint32_t;
 inline constexpr WorkId kNoWork = 0;
@@ -385,6 +386,10 @@ public:
     void on_day(World& world) override;
     OrderResult on_order(World& world, const Order& order) override;
     bool has_state() const noexcept override { return !settlements_.empty(); }
+    // The needs (owned by the same world, may be null; ADR 0047): the hours of
+    // a slot x the work factor of the rest at its start, and the quality of
+    // the tired one or two grades lower (P379).
+    void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
 
     // Switches the construction on for `settlement` today: every house opens its
     // hut with part of it done (P37) and sleeps as P314 says. Call it after the
@@ -485,6 +490,7 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
+    const NeedsSystem* needs_ = nullptr;
     std::vector<SettlementId> settlements_;  // sorted
     std::vector<Work> works_;                // index = id - 1
     std::vector<PersonState> people_;        // index = PersonId - 1

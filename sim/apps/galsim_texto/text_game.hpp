@@ -149,7 +149,10 @@ private:
     void build_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     void send_build(OrderRequest request, std::ostream& out);
     std::string sleeps_text(PersonId member) const;       // "bajo su techo", "en un abrigo"...
-    std::string house_state_text(PersonId member) const;  // "la cubierta aguanta", "cabaña a medias (40 %)"...
+    std::string house_state_text(PersonId member) const;
+    // The needs worth telling the organizer (P382): "muy cansada", "agotada",
+    // "hambrienta", "mucho frío"; empty if none.
+    std::string needs_note(PersonId id) const;  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
 
     std::string name_of(PersonId id) const;
@@ -166,6 +169,7 @@ private:
     const FoodSystem* food_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;  // on in the player's castro (ADR 0043)
+    const NeedsSystem* needs_ = nullptr;  // on in the player's castro (ADR 0047)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

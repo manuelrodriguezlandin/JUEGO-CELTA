@@ -1,6 +1,7 @@
 // The construction system, stage 1 (ADR 0043). The loader is in construction_data.cpp.
 
 #include "galsim/construction.hpp"
+#include "galsim/needs.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -968,6 +969,12 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
             const std::int32_t level = level_of(id, task.skill);
             Fixed effective = hours * level_yield(level, task.skill) / level_yield(p.reference_level, task.skill);
             if (food_ != nullptr) effective = effective * food_->work_factor(id);
+            // The rest at the start of the slot (P379, ADR 0047): fewer hours and lower quality.
+            std::int32_t tired_grades = 0;
+            if (needs_ != nullptr) {
+                effective = effective * needs_->work_factor(world, id, s);
+                tired_grades = needs_->quality_penalty(world, id, s);
+            }
             TaskState& t = w.tasks[static_cast<std::size_t>(pos)];
             t.done = std::min(t.required, t.done + effective);
             ++taken[(chosen - 1) * kTaskSlots + static_cast<std::size_t>(pos) * 2 + s];
@@ -979,7 +986,7 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
             a.place = place_of(w, static_cast<std::size_t>(pos));
             a.hours = hours;
             a.effective = effective;
-            pending.push_back({today_.size(), level});
+            pending.push_back({today_.size(), std::max(0, level - tired_grades)});
             today_.push_back(a);
         }
     }

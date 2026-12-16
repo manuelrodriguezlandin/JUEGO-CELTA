@@ -68,6 +68,7 @@ class AgendaSystem;
 class AssemblySystem;
 class ConstructionSystem;
 class DemographySystem;
+class NeedsSystem;
 class SkillsSystem;
 
 namespace food_code {
@@ -360,6 +361,21 @@ public:
     // sowing of a house shrinks with the field slots the norm 100 moved to the
     // huts (field_share_lost, P315; ADR 0043).
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
+    // The needs (owned by the same world, may be null; ADR 0047): the meals of
+    // each person (P372-P374: a share parte_almuerzo at dawn for whoever slept
+    // where the house sleeps, the rest at supper for whoever spends the evening
+    // near home), the hunger of each one with their own ration, and the factor
+    // of the morning's rest in the reaping under rain. With everyone at both
+    // meals, the food is exactly as without needs (N7).
+    void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // Share in % of their need a person ate on the last day processed (derived,
+    // not saved): their meals x the house's ration. 100 for someone the food
+    // did not process.
+    std::uint8_t ate_pct(PersonId id) const noexcept;
+    // The parameters of a food norm in force (an approved or forced one, or
+    // the default option of the catalogue), or nullopt.
+    std::optional<std::array<std::int64_t, 3>> norm_in_force(std::uint32_t kind, SettlementId settlement,
+                                                             std::int64_t day) const;
     const FoodLedger* ledger(SettlementId settlement) const noexcept;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
@@ -422,6 +438,8 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
+    const NeedsSystem* needs_ = nullptr;
+    std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
     std::vector<ForcedNorm> forced_;       // in order of arrival

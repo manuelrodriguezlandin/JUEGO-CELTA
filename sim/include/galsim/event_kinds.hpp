@@ -103,6 +103,10 @@ inline constexpr std::uint32_t kWorkCondition = 24;
 // one) hands the less advanced one to the nearest kin house without a hut
 // (P367). subject = work, object = new reference person, value = previous one.
 inline constexpr std::uint32_t kWorkHandedOver = 25;
+// kExhaustion: a person's day ended below umbral_agotada after a day that did
+// not (needs, ADR 0047; for the chronicle). subject = person, object = 0,
+// value = rest level at the end of the day (whole points).
+inline constexpr std::uint32_t kExhaustion = 26;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
