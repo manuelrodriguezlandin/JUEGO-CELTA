@@ -18,6 +18,8 @@ Usage (see tools/render/README.md):
   python ano1.py --lidar /tmp/castro-datos --res 800x450 --samples 12 --out /tmp/a1.png
   python ano1.py --lidar /tmp/castro-datos --res 1920x1080 --samples 64 --out /tmp/a1.png
   python ano1.py --caption /tmp/a1.png --out docs/capturas/render/castrolandin-ano1.jpg   (Pillow only)
+  Close view: --cam 10 -36 3.8 --target -4 -9 1.0 --lens 26; --check prints where people and
+  animals fall in the frame without rendering.
 """
 import argparse
 import math
@@ -264,7 +266,7 @@ def mat_fire():
     m, nt, bsdf = build.mat_nodes("fire")
     bsdf.inputs["Base Color"].default_value = (1.0, 0.35, 0.05, 1)
     bsdf.inputs["Emission Color"].default_value = (1.0, 0.38, 0.08, 1)
-    bsdf.inputs["Emission Strength"].default_value = 12.0
+    bsdf.inputs["Emission Strength"].default_value = 2.5
     return m
 
 
@@ -447,7 +449,7 @@ def frame_house(parts, z_of, cx, cy, R, rng):
     return zg, H
 
 
-def shelter(parts, brush_pts, z_of, cx, cy, heading_deg, rng, length=3.2, half=1.5, ridge=1.35):
+def shelter(parts, brush_pts, z_of, cx, cy, heading_deg, rng, length=3.6, half=1.6, ridge=1.5):
     """A-frame of leaning poles on a ridge pole held by two forked posts, covered with heather
     and bracken; one end open. Adds scattered brush instances on the cover (brush_pts)."""
     h = math.radians(heading_deg)
@@ -469,8 +471,8 @@ def shelter(parts, brush_pts, z_of, cx, cy, heading_deg, rng, length=3.2, half=1
     # Cover: two sloping faces from the ridge to the ground, closed at the back end.
     v, f, cols = [], [], []
     nu, ns = 18, 10
-    palette = [np.array([0.085, 0.055, 0.045]), np.array([0.17, 0.075, 0.03]), np.array([0.05, 0.075, 0.025]),
-               np.array([0.12, 0.10, 0.06])]
+    palette = [np.array([0.11, 0.075, 0.055]), np.array([0.22, 0.10, 0.04]), np.array([0.07, 0.09, 0.035]),
+               np.array([0.16, 0.12, 0.07])]
     for side in (-1, 1):
         base = len(v)
         for i in range(nu + 1):
@@ -536,10 +538,10 @@ def broom(seed):
         lean = rng.uniform(0.1, 0.45)
         base = np.array([rng.normal(0, 0.12), rng.normal(0, 0.12), 0.0])
         tip = base + np.array([math.cos(a) * lean * h, math.sin(a) * lean * h, h * rng.uniform(0.7, 1.0)])
-        for t in np.linspace(0.35, 1.0, 9):
-            p = base + (tip - base) * t + rng.normal(0, 0.03, 3)
-            s = 0.07 * rng.uniform(0.6, 1.3)
-            c = np.array([0.045, 0.08, 0.02]) if rng.uniform() < 0.65 else np.array([0.42, 0.32, 0.02])
+        for t in np.linspace(0.3, 1.0, 24):
+            p = base + (tip - base) * t + rng.normal(0, 0.035, 3)
+            s = 0.026 * rng.uniform(0.6, 1.3)
+            c = np.array([0.045, 0.08, 0.02]) if rng.uniform() < 0.7 else np.array([0.36, 0.27, 0.025])
             c = c * rng.uniform(0.8, 1.15)
             u = np.array([s, 0, 0])
             w = np.array([0, s * 0.6, s * 0.3])
@@ -813,13 +815,15 @@ def scene(args):
     parts.add("brush", v * [1.25, 0.85, 1] + [THATCH_HEAP[0], THATCH_HEAP[1], tz], [face[::-1] for face in f],
               np.tile([0.10, 0.065, 0.045], (len(v), 1)) * RNG.uniform(0.75, 1.3, (len(v), 1)))
     pts = []
-    for _ in range(80):
+    for _ in range(520):
         a = RNG.uniform(0, 2 * math.pi)
         r_ = math.sqrt(RNG.uniform()) * 1.5
         pts.append([THATCH_HEAP[0] + r_ * math.cos(a) * 1.25, THATCH_HEAP[1] + r_ * math.sin(a) * 0.85,
                     tz + 0.85 * (1 - (r_ / 1.75) ** 2)])
-    build.point_cloud("heap_brush", pts, [[0, 0, RNG.uniform(0, 6.28)] for _ in pts], [[0.7, 0.7, 0.5]] * len(pts),
-                      RNG.integers(0, 4, len(pts)), shrub_coll)
+    cut_coll = build.variant_collection("cut_brush", [lambda s=s: assets.thatch_tuft(s) for s in range(720, 726)],
+                                        [mat_tinted("cut_brush", (0.55, 0.42, 0.36))])
+    build.point_cloud("heap_brush", pts, [RNG.uniform(-0.6, 0.6, 3) * [1, 1, 5] for _ in pts],
+                      [[0.9, 0.9, 0.9]] * len(pts), RNG.integers(0, 6, len(pts)), cut_coll)
     # Stakes and cord marking where the bank goes on (west of the gate and north of the
     # finished stretch): the line is laid out before it is dug.
     _r, ring_run = build_mods()
@@ -996,7 +1000,7 @@ def caption(args):
             return ImageFont.load_default()
 
     lines = [
-        ("Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar", sans_sb, 26),
+        (args.title, sans_sb, 26),
         ("Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.", sans, 21),
         ("RECONSTRUCCIÓN, todo lo demás: sitio y forma de los abrigos de ramas y brezo (sin fuente), la cabaña de postes y", sans, 21),
         ("barro y la que se está levantando, la fosa sellada, el banco de tierra a medio hacer, la zanja y el montón de piedra,", sans, 21),
@@ -1027,9 +1031,10 @@ def main(argv):
     ap.add_argument("--sun-el", type=float, default=26.0)
     ap.add_argument("--sun-az", type=float, default=215.0)
     ap.add_argument("--exposure", type=float, default=0.0)
-    ap.add_argument("--smoke", type=float, default=1.3)
+    ap.add_argument("--smoke", type=float, default=2.0)
     ap.add_argument("--wind", type=float, default=160.0, help="direction the smoke drifts to, degrees from east")
     ap.add_argument("--caption")
+    ap.add_argument("--title", default="Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
     ap.add_argument("--check", action="store_true", help="print where people and animals fall in the frame")
     args = ap.parse_args(argv)
     if args.caption:

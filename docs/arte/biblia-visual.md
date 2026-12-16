@@ -334,7 +334,7 @@ El error más fácil es poner razas modernas. Medidas de IA §4.4:
 - **Sin marcas:** sin herraduras, marcas, crotales ni **cencerros** (coherente con Uxía).
 - **Nunca:** gallinas, gatos, asnos, mulos, patos ni ocas.
 
-En `tools/render/creatures.py` ya están las vacas (1,08 m ± 5 %) y las ovejas (0,50 m). Faltan el cerdo, la cabra, el caballo, el perro y la fauna salvaje.
+En `tools/render/creatures.py` están las vacas (1,08 m ± 5 %), las ovejas (0,50 m), las cabras (0,64 m), los cerdos (0,58 m, reconstrucción) y los perros (0,50 m, reconstrucción), a la misma escala en [`animales-300ac.jpg`](animales-300ac.jpg). Faltan el caballo y la fauna salvaje.
 
 ---
 
@@ -444,7 +444,7 @@ Cada actividad de la agenda (`docs/diseno/un-ano-en-castrolandin.md`) deja huell
 - **Objetos de la época** modelados en Blender y exportados a glTF o FBX con licencia propia: molino de vaivén, telar de pesas, vasijas, *caetra*, fíbula y husos. Es el siguiente paso útil.
 - **Mapa de alturas** de 16 bits y **máscaras de vegetación** (pendiente, altura, distancia al río y uso del suelo) desde el MDT, listos para el Landscape y el PCG de Unreal.
 - Renders de estudio con la **vegetación del año 1** (tocones, rozas, monte de tojo y xesta) y la **casa por dentro** con humo, para fijar la luz antes de Unreal.
-- Más animales: cerdo, cabra, perro y caballo pequeño, a la misma escala que las vacas y las ovejas.
+- Más animales: caballo pequeño y fauna salvaje (cerdo, cabra y perro ya están, 16-12-2026).
 
 **En el PC (Unreal):** todo lo que lleva Nanite, Lumen, MetaHuman, Fab o Megascans, la ropa simulada, la animación y la medida del rendimiento.
 

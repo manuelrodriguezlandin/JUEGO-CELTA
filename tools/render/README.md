@@ -20,6 +20,7 @@ Imágenes fotorrealistas del castro hechas en la nube, sin Unreal, para enseñar
 | Vegetación | Taxones de los carbones de Castrolandín (Martín Seijo 2008, por resumen): robledal con avellano; aliso y fresno solo en los fondos de valle, junto al agua; tojo y brezo en las laderas (brezo en el polen de Alto do Castro); campos en las tierras llanas | Reconstrucción |
 | Gente | Ropa de lana: los hombres, casi todos con sayo oscuro sobre una túnica corta ceñida, y las mujeres con vestidos largos de colores y a veces manto; todos con el pelo largo (Estrabón III 3, 7, que habla de los montañeses del norte en general, no solo de los galaicos). Colores de tintes vegetales sin identificar; cortes, cinturón, calzado, barbas y trenzas sin fuente (`creatures.py`) | Reconstrucción (el texto de Estrabón es dato; su aplicación a Castrolandín, no) |
 | Ganado | Vacas de 1,08 m a la cruz de media, con variación de ±5 % (101–116 cm en los castros prerromanos, biblia: `ganado-rebanos-y-manejo.md`). Cuernos en lira, hocico claro y capa castaña: elección estética por analogía genérica con el vacuno rústico pequeño, sin cotejar con ningún estándar de raza | Alzada: dato; forma y color: reconstrucción |
+| Cabras, cerdos y perros (`creatures.goat`, `pig`, `dog`) | Cabra de 0,64 m a la cruz (un solo animal de un castro romanizado, biblia); cerdo «como un jabalí», oscuro y con cresta, de unos 40 kg y 0,58 m; perro «de talla media» (La Campa Torres), de 0,50 m | Alzada de la cabra: dato débil; todo lo demás, reconstrucción |
 | Ovejas | 0,50 m a la cruz de media (45–60 cm, biblia); las hembras sin cuernos, como las ovejas mochas de La Campa Torres, y los carneros con cuernos enroscados; lana pardo oscura con el vientre claro, como la oveja Soay (analogía de la biblia, sin dato castreño del color) | Alzada y ovejas mochas: dato; color y lana: reconstrucción |
 
 Se muestran **juntas todas las estructuras consolidadas visibles hoy**; no está demostrado que fueran coetáneas (la casa oval contigua al edificio rectangular podría ser de la fase anterior, del s. II a. C.). La escena representa el castro hacia el **50 a. C.**, antes de la conquista: la ocupación principal llega a finales del s. I d. C., ya en época galaico-romana, cuando aparecen tejas que aquí no se dibujan. Hacia el **300 a. C.**, cuando empieza la partida, en el cerro habría como mucho cabañas de materiales perecederos, si el castro existía (`docs/historia/castros/castrolandin.md`, §3.3); las casas de piedra son unos dos siglos posteriores. En el juego serán el resultado de lo que construya la comunidad.
@@ -52,6 +53,14 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
   /tmp/blendenv/bin/python tools/render/lamina_paleta.py --out docs/arte/paleta-300ac.jpg
   ```
   `creatures.person(..., outfit={...})` fija la ropa, los colores y los útiles en vez de sortearlos; sin `outfit`, las personas de las escenas salen idénticas a antes (comprobado con 480 combinaciones de semilla, sexo y edad).
+- **Año 1 de la fundación** (`ano1.py`): Castrolandín hacia el 300 a. C., recién llegado el grupo de Alto do Castro, sobre el mismo relieve. No usa `build_castro`: abrigos de varas cubiertos de brezo y helecho (P64), la primera cabaña de postes y barro y otra con postes, viga perimetral y cabrios sin cubrir (P65), fosa sellada y vasijas (P66), un tramo de banco de tierra recién hecho al sureste con su zanja, estacas y cuerda donde seguirá, montones de piedra, brezal en la croa, tocones, cercado de varas a medio tejer, ganado y 23 personas con la ropa del año 1 sin metal a la vista. Todo es reconstrucción menos el relieve (lo dice el rótulo, que pone `--caption`). Unos 7 min por vista a 1920×1080 con 64 muestras:
+  ```bash
+  /tmp/blendenv/bin/python tools/render/ano1.py --lidar /tmp/castro-datos --res 1920x1080 --samples 64 --out /tmp/vista.png
+  /tmp/blendenv/bin/python tools/render/ano1.py --lidar /tmp/castro-datos --res 1920x1080 --samples 64 --cam 10 -36 3.8 --target -4 -9 1.0 --lens 26 --out /tmp/cerca.png
+  /tmp/blendenv/bin/python tools/render/ano1.py --caption /tmp/vista.png --out docs/capturas/render/castrolandin-ano1.jpg
+  ```
+  `--check` dice dónde cae cada persona y animal en el encuadre sin renderizar (para colocar el ganado).
+- **Ganado a la misma escala** (`animales.py`): vaca, oveja, carnero, cabra, cerdo y perro con un poste de 1 m, en `docs/arte/animales-300ac.jpg` (unos 30 s; `--compose` pone los rótulos).
 - **EEVEE no sirve aquí:** sin tarjeta gráfica funciona por software (Mesa), pero con esta escena tarda más que Cycles (más de 10 min para una imagen de 960×540). En un PC con tarjeta gráfica sería otra cosa, pero allí se usará Unreal.
 - **Prueba rápida:** `--res 800x450 --samples 12` (unos 15 s).
 - **Tiempo de un render final:** unos 5–8 min por vista en 4 núcleos.
@@ -65,4 +74,6 @@ SUN_EL=17 SUN_AZ=250 /tmp/blendenv/bin/python tools/render/build.py --lidar /tmp
 - `cronica.py`: vídeo con la crónica de una partida de la fundación (la salida real de `galsim`) sobre un render; necesita Pillow y ffmpeg.
 - `paleta.py`: colores de lana, tintes, cuero, adornos, piel y pelo del 300 a. C., con su certeza (fuente única de las láminas y de `tipos.py`).
 - `tipos.py` y `lamina_paleta.py`: láminas de los tipos de persona y de la paleta (`docs/arte/`).
+- `ano1.py`: la vista del año 1 de la fundación (ver arriba); reutiliza el relieve, los materiales y la vegetación de `build.py`.
+- `animales.py`: lámina del ganado a la misma escala.
 - `build.py`: monta la escena, los materiales, la luz y la cámara, y renderiza con Cycles.

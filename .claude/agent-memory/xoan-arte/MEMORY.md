@@ -13,5 +13,11 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Bloqueados desde la nube: fab.com (también con www), cgchannel.com y digitalproduction.com; las licencias de MetaHuman y Fab se comprueban en el PC.
 - Breogán puede hacer commits de seguridad de mi trabajo a medias («Trabajo en curso de Xoán»): mirar `git log` antes de comparar con HEAD.
 
+- `bajar_datos.py`: el MDT baja bien, pero la ortofoto PNOA (croa.jpg) da 403 desde la nube (16-12); para renders no hace falta.
+- Encuadre: `ano1.py --check` da la posición de cada figura en el encuadre sin renderizar; con cámara alta (24 m) el borde inferior cae a ~30 m de la cámara. Usar un RNG propio para el ganado, o la colocación cambia con la vegetación.
+- El relieve MDT ya trae el parapeto de hoy (7 m); en el año 1 no se rebaja: decirlo en el rótulo.
+- Humo volumétrico: caja con Principled Volume, densidad ~2, color gris 0.42; volume_bounces 0 no lo encarece.
+- Las vacas de `creatures.cow` salen beis claro con sol bajo (se leen como ciervos de lejos): oscurecer HIDE en otra pasada, rehaciendo antes las escenas que las usan.
+
 ## Pendiente mío (siguiente)
-- Objetos de la época en Blender (molino de vaivén, telar, vasijas, caetra, fíbula), render de la casa por dentro con humo, cerdo, cabra y perro, y vista del entorno del año 1 (tocones, rozas, monte).
+- Objetos de la época (molino de vaivén, telar, vasijas, caetra, fíbula), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
