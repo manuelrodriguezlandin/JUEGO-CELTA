@@ -440,7 +440,7 @@ def _over_top(u0, u1, up, fwd, left, step):
     return _arc(u0, u1, step)
 
 
-def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, band=None):
+def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, band=None, front=False):
     """Strands for a style:
     'loose'  long hair parted in the middle, falling behind the shoulders (men, Strabo);
     'tied'   pulled back to the nape and tied there, with a short tail (work);
@@ -460,6 +460,33 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     nape = C - fwd * (radii[2] * 0.95) - up * (radii[1] * 0.55)
     tail_dir = -up * 0.92 - fwd * 0.38
     tail_dir /= np.linalg.norm(tail_dir)
+    if style == "plait" and front:
+        # The plait brought forward over the left shoulder (it shows in a portrait).
+        neck = fig.joint("neck01____head")
+        sh = fig.joint("upperarm01.L____head")
+        p1 = neck + left * 0.055 - fwd * 0.05 + up * 0.03
+        p2 = 0.5 * neck + 0.5 * sh + up * 0.07 - fwd * 0.005
+        p3 = p2 + fwd * 0.075 - up * 0.07
+        p4 = p3 - up * 0.30 + fwd * 0.02
+        tpath = [nape, p1, p2, p3, p4]
+    else:
+        tpath = [nape, nape + tail_dir * 0.6]
+    tpath = [out_of_body(prof, np.asarray(q, float), 0.02) if q[2] < C[2] - 0.08 else np.asarray(q, float) for q in tpath]
+    seglen = [np.linalg.norm(tpath[i + 1] - tpath[i]) for i in range(len(tpath) - 1)]
+    cum = np.concatenate([[0], np.cumsum(seglen)])
+    tail_len = float(cum[-1])
+
+    def tail_at(d):
+        d = min(max(d, 0.0), tail_len - 1e-6)
+        i = int(np.searchsorted(cum, d, side="right") - 1)
+        i = min(i, len(seglen) - 1)
+        u = (d - cum[i]) / seglen[i]
+        tg = (tpath[i + 1] - tpath[i]) / seglen[i]
+        if i + 1 < len(seglen) and u > 0.6:   # round the corners a little
+            tg2 = (tpath[i + 2] - tpath[i + 1]) / seglen[i + 1]
+            tg = tg + (u - 0.6) / 0.4 * 0.5 * (tg2 - tg)
+            tg /= np.linalg.norm(tg)
+        return tpath[i] + (tpath[i + 1] - tpath[i]) * u, tg
     for i in range(n):
         r0 = roots[i]
         off = rng.uniform(0.003, 0.014) * (1.0 if style == "loose" else 0.5)
@@ -470,7 +497,9 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             side = 1.0 if (d0 @ left) >= 0 else -1.0
             # Over the skull: from the root towards a point at the side-back, below the ear line.
             fb = float(np.clip((u0 @ fwd + 0.6) / 1.4, 0, 1))      # 0 at the back, 1 at the front
-            ue = left * side * (0.55 + 0.35 * fb) - up * 0.45 + fwd * (-0.70 + 0.85 * fb)
+            # spread per strand, so the side hair hangs as a sheet and not as a few ropes
+            ue = left * side * (0.55 + 0.35 * fb) - up * rng.uniform(0.2, 0.55) \
+                + fwd * (-0.70 + 0.85 * fb + rng.normal(0, 0.22))
             ue = ue / np.linalg.norm(ue)
             w = u0 + ue + up * 1.3                                     # over the crown and the temple
             w /= np.linalg.norm(w)
@@ -505,17 +534,18 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             pts.append(p)
         # tail
         tl = (0.07 if style == "tied" else length) * rng.uniform(0.85, 1.05)
+        tl = min(tl, tail_len - 0.005)
         nseg = max(3, int(tl / 0.01))
         ph = rng.uniform(0, 2 * math.pi)
         rr = math.sqrt(rng.uniform())
         strand3 = rng.integers(0, 3)
         base = pts[-1].copy()
-        side_v = left
-        out_v = np.cross(tail_dir, side_v)
-        out_v /= np.linalg.norm(out_v)
         for s in range(1, nseg + 1):
             t = s / nseg
-            centre = nape + tail_dir * (s * tl / nseg)
+            centre, tang = tail_at(s * tl / nseg)
+            side_v = left - tang * (left @ tang)
+            side_v /= np.linalg.norm(side_v)
+            out_v = np.cross(tang, side_v)
             if style == "plait":
                 w = 0.016 * (1 - 0.45 * t)
                 k = 2 * math.pi * (s * 0.01 / 0.045) + strand3 * 2 * math.pi / 3
@@ -527,9 +557,8 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             p = centre + off2
             if s == 1:
                 p = 0.5 * (p + base)
-            by = back_y(prof, p[0], p[2]) + 0.004
-            if p[1] < by and p[2] < C[2] - 0.08:
-                p[1] = by
+            if p[2] < C[2] - 0.08:
+                p = out_of_body(prof, p, 0.004)
             pts.append(p)
         greys.append(1.0 if rng.uniform() < grey else 0.0)
         strands.append(np.array(pts))
@@ -540,16 +569,14 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
         # The tie at the nape: a few turns of woollen band (cinta) or cord.
         col = np.asarray(band if band is not None else (0.30, 0.12, 0.06), float)
         buf = creatures.Buf()
-        ring = [nape + tail_dir * 0.012 + (left * math.cos(t) + np.cross(tail_dir, left) * math.sin(t)) * 0.015
-                for t in np.linspace(0, 2 * math.pi, 17)]
-        creatures.loft(buf, ring, np.full(17, 0.006), np.full(17, 0.004), 0, col, sides=6, ref=tuple(tail_dir),
-                       cap0=False, cap1=False)
-        if style == "plait":
-            end = nape + tail_dir * length * 0.98
-            ring = [end + (left * math.cos(t) + np.cross(tail_dir, left) * math.sin(t)) * 0.010
-                    for t in np.linspace(0, 2 * math.pi, 17)]
-            creatures.loft(buf, ring, np.full(17, 0.004), np.full(17, 0.003), 0, col, sides=6,
-                           ref=tuple(tail_dir), cap0=False, cap1=False)
+        for dd, rad in ((0.014, 0.015),) + (((min(length, tail_len) * 0.93, 0.010),) if style == "plait" else ()):
+            c0, tg = tail_at(dd)
+            sv = left - tg * (left @ tg)
+            sv /= np.linalg.norm(sv)
+            ov = np.cross(tg, sv)
+            ring = [c0 + (sv * math.cos(t) + ov * math.sin(t)) * rad for t in np.linspace(0, 2 * math.pi, 17)]
+            creatures.loft(buf, ring, np.full(17, 0.006), np.full(17, 0.004), 0, col, sides=6, ref=tuple(tg),
+                           cap0=False, cap1=False)
         v, f, _m, c = buf.arrays()
         extras.append(mesh_object("hair_tie", v, f, mat_wool("tie", col), c, subsurf=1))
     return ob, extras
@@ -951,7 +978,12 @@ def props_object(name, buf, mats):
 
 def ring_at(fig, z, off=0.01, n=40, sel_ids=None):
     """Outline of the body at height z (a closed loop), pushed out by `off`."""
-    Vb = fig.V[fig.body_ids] if sel_ids is None else fig.V[sel_ids]
+    if sel_ids is None:
+        # the trunk only: leave out the arms (outside the shoulders in the rest pose)
+        Vr = fig.mh["V_rest"]
+        shx = abs(humano._joint(Vr, "upperarm01.L____head")[0])
+        sel_ids = fig.body_ids[np.abs(Vr[fig.body_ids, 0]) < 0.8 * shx]
+    Vb = fig.V[sel_ids]
     sel = np.abs(Vb[:, 2] - z) < 0.015
     P = Vb[sel]
     c = P[:, :2].mean(0)

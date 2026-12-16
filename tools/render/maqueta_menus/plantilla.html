@@ -715,6 +715,117 @@ th{color:var(--muted)}
 #S8.zmode #fichaZ{display:block!important}
 
 
+
+/* ================= v4 (0044, menus.md §21): más visual =================
+   Barra de iconos con cifras grandes (P362), retratos (P361), relieve y respuesta (P364),
+   fichas de suceso con viñeta (P363), «Tú» con la figura (P365). Nada copiado: solo el oficio. */
+:root{--ret-comea:url(@@IMG:ret-comea@@);--ret-burnus:url(@@IMG:ret-burnus@@);--ret-boutius:url(@@IMG:ret-boutius@@);
+  --ret-anderca:url(@@IMG:ret-anderca@@);--ret-medama:url(@@IMG:ret-medama@@);--ret-andergus:url(@@IMG:ret-andergus@@);
+  --ret-alluquius:url(@@IMG:ret-alluquius@@);--ret-deocena:url(@@IMG:ret-deocena@@);
+  --tu-frente:url(@@IMG:tu-frente@@);--tu-espalda:url(@@IMG:tu-espalda@@);--tu-ligera:url(@@IMG:tu-ligera@@);
+  --mini-acabada:url(@@IMG:mini-acabada@@);--mini-medio:url(@@IMG:mini-medio@@);--mini-sintecho:url(@@IMG:mini-sintecho@@);
+  --vin-muerte:url(@@IMG:vin-muerte@@);--vin-asamblea:url(@@IMG:vin-asamblea@@);
+  --t-fast:.1s;--t-panel:.22s}
+/* --- respuesta: lo que se pulsa sobresale, se levanta al pasar y se hunde al pulsar (≤ 0,1 s) --- */
+.btn,.ftok,.ltab,.aviso,.ind,.bbar .btn,.speed span,.item,.irow,.hs{transition:transform var(--t-fast) ease-out,filter var(--t-fast) ease-out,box-shadow var(--t-fast) ease-out}
+.btn{box-shadow:inset 0 1px 0 rgba(255,226,180,.35),inset 0 -2px 0 rgba(0,0,0,.45),0 3px 5px rgba(0,0,0,.45)}
+.btn:hover,.btn.hover{transform:translateY(-2px);filter:brightness(1.2);box-shadow:inset 0 1px 0 rgba(255,226,180,.45),inset 0 -2px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.5),0 0 0 1px rgba(230,180,110,.35)}
+.btn:active,.btn.pressed{transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 3px 6px rgba(0,0,0,.65)}
+.aviso:hover{transform:translateX(-4px);filter:brightness(1.08)}
+@keyframes v4in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes v4side{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes v4fade{from{opacity:0}to{opacity:1}}
+.screen.on .ficha,.dlg.on .in{animation:v4in var(--t-panel) ease-out both}
+.hideback.on .hidesheet{animation:v4fade var(--t-panel) ease-out both}
+.screen.on .avisos .aviso{animation:v4side var(--t-panel) ease-out both}
+.screen.on .avisos .aviso:nth-child(2){animation-delay:.05s}.screen.on .avisos .aviso:nth-child(3){animation-delay:.1s}
+.menos-mov *{animation:none!important;transition:none!important}
+/* --- barra de arriba: 6 indicadores con icono y cifra grande (P362) --- */
+#S8 .strap{padding:8px 18px 8px}
+.ind-row{display:flex;align-items:center;gap:6px}
+.ind-row .sp{flex:1}
+.ind{position:relative;display:flex;align-items:center;gap:9px;padding:4px 14px 4px 6px;border-radius:30px;cursor:default;
+  background:rgba(20,11,5,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,226,180,.18)}
+.ind .tok{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
+  background:var(--bone);color:var(--ink);box-shadow:0 0 0 2px #2a170a,inset 0 -3px 0 rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.6)}
+.ind .tok svg{width:29px;height:29px}
+.ind .v{display:flex;flex-direction:column;line-height:1}
+.ind .v b{font-family:var(--title);font-weight:normal;font-size:24px;color:#fbf1dc;letter-spacing:.03em;text-shadow:0 2px 2px rgba(0,0,0,.7)}
+.ind .v b.num{font-family:var(--serif);font-weight:700;font-size:27px}
+.ind .v i{font-style:normal;font-size:12.5px;color:#e8dbc2;margin-top:3px;letter-spacing:.02em}
+.ind:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.ind.warn .tok{background:#e2a14a;box-shadow:0 0 0 2px #2a170a,0 0 0 4px rgba(226,161,74,.45),0 2px 4px rgba(0,0,0,.6)}
+.ind.warn .v b{color:#ffd28f}
+.ind.off{opacity:.55}
+.ind[data-open]{cursor:pointer}
+.ind[data-tip]:hover::after,.ind[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 12px);width:300px;z-index:30;
+  padding:9px 12px;border-radius:3px;font-size:14px;line-height:1.35;color:var(--ink);background:var(--wood-l);border:1px solid #2b1a0c;
+  box-shadow:inset 0 0 0 999px rgba(255,241,214,.35),0 6px 14px rgba(0,0,0,.55);animation:v4in .12s ease-out both}
+.speedbox{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.objtag{position:absolute;left:30px;top:84px;display:flex;gap:9px;align-items:center;padding:5px 14px 6px;border-radius:0 0 6px 6px;
+  background:var(--leather);background-color:#563720;box-shadow:0 0 0 1px #140b04,0 3px 6px rgba(0,0,0,.5);font-size:13.5px;color:var(--text)}
+.objtag .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e7cfa4}
+.objtag .obj{font-family:var(--serif);font-style:italic;font-size:15.5px}
+.dens-limpia .ind.off,.dens-limpia .ind:nth-child(2),.dens-limpia .objtag{display:none}
+/* --- retratos (P361) --- */
+.retr{display:inline-block;border-radius:50%;background-size:cover;background-position:50% 28%;flex:none;
+  box-shadow:0 0 0 3px #2a170a,0 0 0 5px #b78a52,0 4px 10px rgba(0,0,0,.6)}
+.retr.big{width:112px;height:112px}
+.retr.md{width:64px;height:64px}
+.retr.sm{width:40px;height:40px;box-shadow:0 0 0 2px #2a170a,0 0 0 3.5px #b78a52,0 2px 5px rgba(0,0,0,.6)}
+.retr.sm.kid{width:34px;height:34px}
+.retr.xs{width:26px;height:26px;vertical-align:middle;margin-right:7px;box-shadow:0 0 0 1.5px #b78a52}
+#pC .mini.xs{display:inline-block;width:40px;height:28px;vertical-align:middle;margin-right:7px;background-size:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#mapgrid .sc.aparte{border-style:dashed;opacity:.8}
+.suceso .suc-ret{float:right;display:flex;align-items:flex-end;gap:6px;margin:0 0 6px 18px}
+.suceso .suc-ret .retr.md{margin-left:-26px}
+.casa-head{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.casa-head .who h3{margin:0 0 4px}
+.casa-head .faces{display:flex;gap:8px;align-items:center;margin-top:4px}
+.casa-head .faces .lbl{font-size:12.5px;color:var(--muted);margin-left:4px}
+.mini{margin-left:auto;width:96px;height:72px;border-radius:3px;background-size:cover;background-position:center;position:relative;
+  box-shadow:0 0 0 2px #1a0f07,0 0 0 3px rgba(255,226,180,.25),0 3px 6px rgba(0,0,0,.55)}
+.mini span{position:absolute;left:0;right:0;bottom:0;font-size:11.5px;text-align:center;padding:2px 0;background:rgba(15,9,4,.72);color:#f1e7d3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.st{display:flex;flex-direction:column;align-items:center;padding:7px 4px 6px;border-radius:4px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.st svg{width:28px;height:28px;color:#e8d6b4}
+.st b{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1.05;color:#fbf1dc}
+.st i{font-style:normal;font-size:12px;color:var(--muted);text-align:center}
+.st.warn b,.st.warn svg{color:#ffc177}
+.st.off{opacity:.55}
+#ficha{width:430px}
+/* --- avisos con viñeta (P363) --- */
+.aviso.v4{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.aviso.v4 .vin{width:64px;height:64px;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px #2b1a0c,0 2px 4px rgba(0,0,0,.45)}
+.aviso.v4 .vin.retr{border-radius:50%;width:60px;height:60px}
+.aviso.pide.v4{padding:12px 14px 13px}
+.aviso.pide.v4 .vin{width:72px;height:72px}
+.aviso.pide.v4{grid-template-columns:72px 1fr}
+/* --- diálogo con retrato --- */
+.dlgface{position:absolute;left:96px;bottom:44px;width:170px;height:212px;border-radius:6px;background-size:cover;background-position:50% 30%;z-index:3;
+  box-shadow:0 0 0 3px #2a170a,0 0 0 6px #b78a52,0 10px 26px rgba(0,0,0,.6)}
+.dlg .in{left:310px}
+/* --- «Tú» con la figura (P365, §21.4) --- */
+.fig{position:absolute;left:0;top:56px;width:340px;bottom:56px}
+.fig .pic{position:absolute;left:0;top:0;width:340px;height:100%;border-radius:6px;background-size:cover;background-position:50% 40%;
+  box-shadow:inset 0 0 0 2px rgba(36,23,12,.65),inset 0 0 40px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.35);transition:opacity .2s}
+.fig .pic.b{opacity:0}
+.fig.giro .pic.a{opacity:0}.fig.giro .pic.b{opacity:1}
+.fig.giro .hs.front{display:none}.fig:not(.giro) .hs.back{display:none}
+.hs{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;cursor:pointer;z-index:2;
+  border:2px solid rgba(255,236,200,.85);background:rgba(224,116,44,.18);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.hs::after{content:attr(data-name);position:absolute;left:30px;top:2px;white-space:nowrap;font-size:13px;padding:1px 7px;border-radius:3px;
+  background:rgba(20,12,6,.82);color:#f6ead2;opacity:0;transition:opacity var(--t-fast)}
+.hs:hover::after,.hs.lit::after{opacity:1}
+.hs:hover,.hs.lit{background:rgba(255,190,110,.55);box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 18px 6px rgba(255,170,80,.75);transform:scale(1.15)}
+.fig.dim .pic{filter:brightness(.82)}
+.fig .peso{position:absolute;left:12px;right:12px;bottom:12px;padding:7px 10px 8px;border-radius:5px;background:rgba(20,12,6,.80);color:#f6ead2;font-size:13.5px}
+.fig .peso .bar{height:9px;border-radius:5px;margin-top:5px;background:linear-gradient(90deg,#6c8b4a 0 45%,#d5a043 45% 75%,#b4441e 75% 100%);position:relative}
+.fig .peso .bar i{position:absolute;top:-4px;width:4px;height:17px;border-radius:2px;background:#fff6e2;box-shadow:0 0 0 1px #000}
+.fig .giro-btn{position:absolute;right:10px;top:10px;font-size:12.5px;padding:3px 10px}
+.fig .viste{position:absolute;left:12px;right:12px;top:10px;font-size:12.5px;line-height:1.3;color:#f6ead2;padding:5px 9px;border-radius:4px;background:rgba(20,12,6,.62);margin-right:86px}
+.item.lit,.irow.lit{box-shadow:0 0 0 2px #e0742c,0 0 14px rgba(224,116,44,.65)!important;transform:translateY(-1px);filter:brightness(1.08)}
+#tu .cont{left:372px}
 </style>
 </head>
 <body>
@@ -874,29 +985,37 @@ th{color:var(--muted)}
     <div class="lb" style="left:1000px;top:356px">Brezo y helecho para el techo</div>
   </div>
   <div class="topbar"><div class="strap cuero"><span class="rivet l"></span><span class="rivet r"></span>
-    <div class="tb1"><span class="when">FINAL DE PRIMAVERA · 300 a. C.</span><span class="sep">·</span><span>media mañana</span><span class="sep">·</span><span>final de primavera muy lluvioso</span>
+    <div class="ind-row">
+      <div class="ind" tabindex="0" data-tip="Final de primavera del 300 a. C. · media mañana. La estación manda el trabajo: siembra de mijo, brezo para los techos, el ganado a los altos."><span class="tok"><svg><use href="#ic-estacion"/></svg></span><span class="v"><b>Primavera</b><i>final · 300 a. C. · mañana</i></span></div>
+      <div class="ind" tabindex="0" data-tip="Final de primavera muy lluvioso: la obra va más lenta y el heno se moja."><span class="tok"><svg><use href="#ic-tiempo"/></svg></span><span class="v"><b>Lluvia</b><i>muy lluviosa</i></span></div>
+      <div class="ind" tabindex="0" data-tip="Castrolandín: 27 personas en 8 casas."><span class="tok"><svg><use href="#ic-gente"/></svg></span><span class="v"><b class="num">27</b><i>Castrolandín</i></span></div>
+      <div class="ind warn" tabindex="0" data-tip="Comida de las casas: de unas 4–6 semanas (la casa de Boutius, la más justa) a unas 16–24. Nada apartado en común. Normas: ninguna."><span class="tok"><svg><use href="#ic-comida"/></svg></span><span class="v"><b class="num">4–24</b><i>semanas · según la casa</i></span><span class="chip"></span></div>
+      <div class="ind off" tabindex="0" data-tip="El ánimo del castro llegará con las emociones."><span class="tok"><svg><use href="#ic-animo"/></svg></span><span class="v"><b>—</b><i>ánimo: más adelante</i></span></div>
+      <div class="ind" tabindex="0" data-open="J" data-tip="Asamblea de verano en 8 días: puedes llevar hasta 3 propuestas."><span class="tok"><svg><use href="#ic-asamblea"/></svg></span><span class="v"><b class="num">8 días</b><i>a la asamblea</i></span></div>
       <span class="sp"></span>
-      <div class="speed" id="speed"><span data-sp="0" class="on" title="Espacio"><svg class=""><use href="#ic-pausa"/></svg></span><span data-sp="1" title="1"><svg class=""><use href="#ic-v1"/></svg></span><span data-sp="2" title="2"><svg class=""><use href="#ic-v2"/></svg></span><span data-sp="3" title="3"><svg class=""><use href="#ic-v3"/></svg></span><span data-sp="4" title="4: hasta el próximo aviso"><svg class=""><use href="#ic-v4"/></svg></span></div>
-      <span class="muted small" id="speedlab">parado: un suceso pide respuesta</span>
-      <span class="sep">·</span><span><svg class="ico"><use href="#ic-gente"/></svg> Castrolandín: <b>27</b></span></div>
-    <div class="tb2"><svg class="ico"><use href="#ic-comida"/></svg> Comida de las casas: de unas 4–6 semanas a unas 16–24 <span class="dim">(nada apartado)</span><span class="sep">·</span>Normas: ninguna<span class="sep">·</span>Asamblea: en 8 días (verano)</div>
-    <div class="tb3">Historia <span class="sep">·</span><span class="obj">«Nadie pasa hambre hasta la siega»</span> &nbsp;<span class="key">H</span></div>
-  </div></div>
+      <div class="speedbox"><div class="speed" id="speed"><span data-sp="0" class="on" title="Espacio"><svg class=""><use href="#ic-pausa"/></svg></span><span data-sp="1" title="1"><svg class=""><use href="#ic-v1"/></svg></span><span data-sp="2" title="2"><svg class=""><use href="#ic-v2"/></svg></span><span data-sp="3" title="3"><svg class=""><use href="#ic-v3"/></svg></span><span data-sp="4" title="4: hasta el próximo aviso"><svg class=""><use href="#ic-v4"/></svg></span></div>
+      <span class="muted small" id="speedlab">parado: un suceso pide respuesta</span></div>
+    </div>
+  </div>
+  <div class="objtag" title="Historia (H)"><span class="k">Historia</span><span class="obj">«Nadie pasa hambre hasta la siega»</span><span class="key">H</span></div>
+  </div>
   <div class="zcap" id="zcap" style="display:none">Corte de una cabaña del año 1, la de la casa de Burnus. Reconstrucción: la casa, lo que hay dentro y la gente; el suelo es plano, no el relieve (render propio, Blender).</div>
   <div class="avisos">
-    <div class="aviso pide" data-open="suceso"><div class="h"><span>Suceso · pide respuesta</span><span>hoy</span></div>Boutius viene a verte: quiere hablar contigo de la comida de su casa.</div>
-    <div class="aviso" data-act="ficha-vecius"><div class="h"><span>Muerte</span><span>ayer</span></div>Muere Tridia, la niña de Albura, a las 8 semanas de nacer, de unas fiebres. Casa de Vecius.</div>
-    <div class="aviso" data-open="J"><div class="h"><span>Asamblea</span><span>en 8 días</span></div>Asamblea de verano: puedes llevar hasta 3 propuestas.</div>
+    <div class="aviso pide v4" data-open="suceso"><span class="vin retr" style="background-image:var(--ret-boutius)"></span><div><div class="h"><span>Suceso · pide respuesta</span><span>hoy</span></div>Boutius viene a verte: quiere hablar contigo de la comida de su casa.</div></div>
+    <div class="aviso v4" data-act="ficha-vecius"><span class="vin" style="background-image:var(--vin-muerte)"></span><div><div class="h"><span>Muerte</span><span>ayer</span></div>Muere Tridia, la niña de Albura, a las 8 semanas de nacer, de unas fiebres. Casa de Vecius.</div></div>
+    <div class="aviso v4" data-open="J"><span class="vin" style="background-image:var(--vin-asamblea)"></span><div><div class="h"><span>Asamblea</span><span>en 8 días</span></div>Asamblea de verano: puedes llevar hasta 3 propuestas.</div></div>
   </div>
   <div class="ficha" id="ficha"><div class="bastidor fino"><span class="atado tl"></span><span class="atado tr"></span><span class="atado bl"></span><span class="atado br"></span><div class="tela">
-    <h3>CASA DE BOUTIUS · 3 <span class="muted small">(2 brazos)</span></h3>
-    <div class="kv">
-      <span class="k">Comida</span><span>unas 4–6 semanas · racionan por su cuenta</span>
-      <span class="k">Cabaña</span><span>sin techo</span>
-      <span class="k">Ánimo</span><span class="why">llegará con las emociones</span>
-      <span class="k">Te escuchan</span><span>bastante</span>
-      <span class="k">Gente</span><span>Boutius 31 · Anderca 27 · Medama 8 <span class="cert recons">Reconstruido</span></span>
+    <div class="casa-head"><span class="retr big" style="background-image:var(--ret-boutius)" title="Boutius, 31, cabeza de la casa"></span>
+      <div class="who"><h3>CASA DE BOUTIUS</h3><div class="muted small">Boutius, 31 · 3 en casa, 2 brazos</div>
+        <div class="faces"><span class="retr sm" style="background-image:var(--ret-anderca)" title="Anderca, 27"></span><span class="retr sm kid" style="background-image:var(--ret-medama)" title="Medama, 8"></span><span class="lbl">Anderca 27 · Medama 8</span></div></div>
+      <div class="mini" style="background-image:var(--mini-sintecho)"><span>cabaña sin techo</span></div></div>
+    <div class="stats">
+      <div class="st warn"><svg><use href="#ic-comida"/></svg><b>4–6</b><i>semanas · racionan</i></div>
+      <div class="st off"><svg><use href="#ic-animo"/></svg><b>—</b><i>ánimo: llegará con las emociones</i></div>
+      <div class="st"><svg><use href="#ic-hablar"/></svg><b>bastante</b><i>te escuchan</i></div>
     </div>
+    <div class="small muted" style="margin-top:4px">Caras, ropa y cabaña: <span class="cert recons">Reconstruido</span></div>
     <div class="acts"><button class="btn primary" data-go="S9">Llevar a Boutius</button><button class="btn" data-open="C">Castro</button><span class="qs small" data-codex="grano" style="align-self:center">¿Qué se sabe?</span></div>
   </div></div></div>
   <div class="ficha" id="fichaZ" style="display:none"><div class="bastidor fino"><span class="atado tl"></span><span class="atado tr"></span><span class="atado bl"></span><span class="atado br"></span><div class="tela">
@@ -941,15 +1060,15 @@ th{color:var(--muted)}
     <div class="tabs"><span class="tab on" data-tab="casas">Casas</span><span class="tab" data-tab="comida">Comida</span><span class="tab" data-tab="campos">Campos y ganado</span><span class="tab off" title="Llegará con las habilidades (0034)">Oficios <span class="why">· llegará con las habilidades</span></span><span class="tab" data-tab="gente">Gente</span></div>
     <div data-pane="casas">
       <table><tr><th>Casa (cabeza)</th><th>gente (brazos)</th><th>comida, según dicen</th><th>cabaña</th><th>peso</th><th>te escuchan</th></tr>
-        <tr class="click" data-pick="Reburrus"><td>Reburrus, 37</td><td>3 (1)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Alluquius, 31</td><td>5 (3)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Vecius, 34</td><td>4 (3)</td><td>unas 6–8 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td>Burnus, 48</td><td>4 (3)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,6</td><td>bastante</td></tr>
-        <tr class="click sel"><td>Boutius, 31</td><td>3 (2)</td><td>unas 4–6 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td>Deocena, 27</td><td>2 (1)</td><td>unas 8–12 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
-        <tr class="click"><td>Camalus, 26</td><td>3 (2)</td><td>unas 12–16 semanas</td><td>sin techo</td><td>1,1</td><td>bastante</td></tr>
-        <tr class="click"><td>Veroblius, 23</td><td>2 (2)</td><td>unas 16–24 semanas</td><td>sin techo</td><td>1,0</td><td>poco</td></tr>
-        <tr class="click"><td>Medamus, 19</td><td>1 (1)</td><td>unas 12–16 semanas</td><td>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click" data-pick="Reburrus"><td>Reburrus, 37</td><td>3 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Alluquius, 31</td><td>5 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Vecius, 34</td><td>4 (3)</td><td>unas 6–8 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-burnus)"></span>Burnus, 48</td><td>4 (3)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,6</td><td>bastante</td></tr>
+        <tr class="click sel"><td><span class="retr xs" style="background-image:var(--ret-boutius)"></span>Boutius, 31</td><td>3 (2)</td><td>unas 4–6 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td><span class="retr xs" style="background-image:var(--ret-deocena)"></span>Deocena, 27</td><td>2 (1)</td><td>unas 8–12 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
+        <tr class="click"><td>Camalus, 26</td><td>3 (2)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,1</td><td>bastante</td></tr>
+        <tr class="click"><td>Veroblius, 23</td><td>2 (2)</td><td>unas 16–24 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>poco</td></tr>
+        <tr class="click"><td>Medamus, 19</td><td>1 (1)</td><td>unas 12–16 semanas</td><td><span class="mini xs" style="background-image:var(--mini-sintecho)"></span>sin techo</td><td>1,0</td><td>bastante</td></tr>
       </table>
       <div class="dim small" style="margin-top:8px">El ánimo de cada casa llegará con las emociones. «Sin techo» es hoy el mismo indicador para todas (P91); lo dará la construcción.</div>
     </div>
@@ -1069,6 +1188,7 @@ th{color:var(--muted)}
   <!-- suceso -->
   <div class="modal-back" id="mSuceso">
     <div class="suceso"><div class="bastidor cenefa soga"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela">
+      <div class="suc-ret"><span class="retr big" style="background-image:var(--ret-boutius)" title="Boutius, 31"></span><span class="retr md kid" style="background-image:var(--ret-medama)" title="Medama, 8, su hija"></span></div>
       <div class="k">Suceso · capítulo 1</div>
       <h2>Lo que pide Boutius</h2>
       <div class="d">Final de primavera del 300 a. C. · día 85 · el tiempo se ha parado hasta que respondas</div>
@@ -1106,6 +1226,7 @@ th{color:var(--muted)}
   </div>
   <div class="dlg" id="dlg">
     <div class="band"></div>
+    <div class="dlgface" style="background-image:var(--ret-anderca)" title="Anderca"></div>
     <div class="in" data-st="1">
       <div class="who"><b>ANDERCA</b><span>de la casa de Boutius</span><i>te mira con cansancio</i></div>
       <div class="full-only" style="font-size:13.5px;color:var(--muted);margin-top:2px">Os lleváis bien · le debes dos jornadas <span class="dim">(con las ayudas completas)</span></div>
@@ -1139,21 +1260,23 @@ th{color:var(--muted)}
         <div class="tuhead"><h2>COMEA <span style="font-size:17px;letter-spacing:.04em" class="ink2">· 33 · casa de Burnus · vuelve del monte</span></h2>
           <span class="carga">Vas <b>muy cargada</b> · unos 27 kg · andas más despacio y te cansas antes</span></div>
         <div data-tupane="llevas">
-        <div class="silu"><svg viewBox="0 0 150 430" fill="none" stroke="#3a2513" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <g stroke="#6b4a2b" stroke-width="1.6" aria-label="haz de brezo a la espalda"><path d="M52 66 C46 50 40 30 34 10 M47 64 C42 46 34 30 26 18 M56 60 C52 40 50 22 46 4 M42 70 C36 56 28 44 20 36"/><path d="M98 66 C104 50 110 30 116 10 M103 64 C108 46 116 30 124 18 M94 60 C98 40 100 22 104 4 M108 70 C114 56 122 44 130 36"/><path d="M58 12 C62 2 70 -2 76 6 M80 6 C86 -2 94 2 92 12 M66 14 L64 2 M86 14 L88 2"/><path d="M30 28 L36 22 M120 28 L114 22 M24 44 C30 40 34 42 38 38 M126 44 C120 40 116 42 112 38" stroke-width="1.2"/></g>
-          <path d="M64 60 C62 78 60 92 54 104 M86 60 C88 78 90 92 96 104" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="5 2"/>
-          <circle cx="75" cy="38" r="20"/><path d="M58 30 C60 14 90 12 93 30 C96 44 92 54 98 62" stroke-width="2.6"/>
-          <path d="M62 60 C50 64 42 72 38 92 L26 176 M88 60 C100 64 108 72 112 92 L124 176"/>
-          <path d="M60 62 L52 150 L36 392 H114 L98 150 L90 62"/><path d="M50 158 H100" stroke-width="6" stroke="#7a3a1a"/>
-          <path d="M58 392 L56 418 M92 392 L94 418"/><path d="M102 160 L120 210" stroke="#5a3f26" stroke-width="3"/>
-          <circle cx="56" cy="170" r="7" stroke="#5a3f26"/></svg>
-          <div class="slot" style="left:150px;top:10px"><span class="k">Cabeza</span>el pelo recogido con una cinta</div>
-          <div class="slot" style="left:150px;top:70px"><span class="k">Hombros</span>nada: es verano</div>
-          <div class="slot" style="left:150px;top:130px"><span class="k">Cuerpo</span>vestido de lana, pardo rojizo</div>
-          <div class="slot" style="left:150px;top:190px"><span class="k">Cintura</span>faja tejida; cuelgan la hoz y la bolsa</div>
-          <div class="slot" style="left:150px;top:250px"><span class="k">Adornos</span>un alfiler de hueso</div>
-          <div class="slot" style="left:150px;top:310px"><span class="k">Espalda</span>un haz de brezo atado con el cordel</div>
-          <div class="slot" style="left:150px;top:380px"><span class="k">Pies</span>descalza</div>
+        <div class="fig" id="tufig" title="Arrastra para girarla">
+          <div class="pic a" style="background-image:var(--tu-frente)"></div><div class="pic b" style="background-image:var(--tu-espalda)"></div>
+          <div class="viste">trenza atada con una cinta · vestido de lana pardo rojizo · descalza</div>
+          <span class="btn giro-btn" id="tugiro">↻ Girar</span>
+          <span class="hs front" data-part="alfiler" data-name="Alfiler de hueso" style="left:44%;top:30%"></span>
+          <span class="hs front" data-part="vestido" data-name="Vestido de lana" style="left:50%;top:74%"></span>
+          <span class="hs front" data-part="faja" data-name="Faja tejida" style="left:51%;top:46.5%"></span>
+          <span class="hs front" data-part="hoz" data-name="Hoz, al cinto" style="left:40%;top:49%"></span>
+          <span class="hs front" data-part="bolsa" data-name="Bolsa del cinto" style="left:61%;top:50%"></span>
+          <span class="hs front" data-part="zurron" data-name="Zurrón al hombro" style="left:76%;top:54%"></span>
+          <span class="hs front" data-part="odre" data-name="Odre al hombro" style="left:36%;top:54%"></span>
+          <span class="hs front" data-part="brezo" data-name="Haz de brezo a la espalda" style="left:62%;top:12%"></span>
+          <span class="hs back" data-part="brezo" data-name="Haz de brezo · 21 kg" style="left:62%;top:22%"></span>
+          <span class="hs back" data-part="zurron" data-name="Zurrón" style="left:36%;top:53%"></span>
+          <span class="hs back" data-part="odre" data-name="Odre" style="left:75%;top:56%"></span>
+          <span class="hs back" data-part="cordel" data-name="Cordel: ata el haz" style="left:66%;top:46%"></span>
+          <div class="peso">A cuestas: <b>unos 27 kg</b> · muy cargada<div class="bar"><i style="left:88%"></i></div></div>
         </div>
         
       <div class="cont formA">
@@ -1546,7 +1669,7 @@ function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.tra
 addEventListener('resize',fit);fit();
 
 const FULL=['S1','S3','S4','S5','S8','S9','S10a','S10b','S14','S15','S20','Q15','ICO'];
-const ORDER=['S0','S1','S20','S2','S3','S4','S5','S6','S7','S8','S9','S10a','S10b','S11','S12','S13','S14','S15','S16','S17','S18','S19','Q15','ICO'];
+const ORDER=['S0','S1','S20','S2','S3','S4','S5','S6','S7','S8','S9','S10a','S10b','S11','S12','S13','S14','S15','S16','S17','S18','S19','ICO'];
 const NAMES={S10b:'Pausa (persona)'};
 let cur=null, stack=[], dens='discreta', aids='discretas', mode='gestor', proposals=[], zstate=0, tutNext='S2', dlgSt=0;
 
@@ -1683,7 +1806,9 @@ $('#mapgrid').innerHTML=ORDER.map(id=>{const el=document.getElementById(id==='S1
   '<div class="sc full" data-z="3"><div class="c">S8 · capas (Z)</div><div class="t">Cabaña sin paredes</div></div>'+
   '<div class="sc full" data-dlg="1"><div class="c">S9 · diálogo (E)</div><div class="t">Comea y Anderca en la fuente</div></div>'+
   '<div class="sc full" data-pficha="1"><div class="c">S9 · «Tú» (I)</div><div class="t">Inventario A y B, ficha</div></div>'+
-  '<div class="sc full" data-mapa="1"><div class="c">S9 · mapa (M)</div><div class="t">Lo que conoce Comea</div></div>';
+  '<div class="sc full" data-mapa="1"><div class="c">S9 · mapa (M)</div><div class="t">Lo que conoce Comea</div></div>'+
+  /* v4 (§21): the knot sample sheet stays out of the main path, as a separate sheet */
+  '<div class="sc aparte" data-go="Q15"><div class="c">Aparte · no es del juego</div><div class="t">Lámina de la pregunta 15 (muestra del entrelazado)</div></div>';
 $('#mapgrid').addEventListener('click',()=>$('#map').classList.remove('on'));
 
 /* keyboard */
@@ -1826,6 +1951,26 @@ function fromHash(){
   if(id==='S14'&&!prm.e) selEntry('gaita');
 }
 fromHash();
+})();
+
+/* v4: «Tú» — resaltado en los dos sentidos figura ↔ casilla, giro (P365, §21.4) */
+(function(){
+  const fig=document.getElementById('tufig'); if(!fig) return;
+  const part={'ob-brezo':'brezo','ob-cordel':'cordel','ob-hoz':'hoz','ob-odre':'odre','ob-cuchillo':'zurron','ob-torta':'zurron',
+    'ic-llevas':'zurron','ob-bolsa':'bolsa','ob-peine':'bolsa','ob-yesca':'bolsa'};
+  const tu=document.getElementById('tu');
+  tu.querySelectorAll('.item,.irow').forEach(el=>{const u=el.querySelector('use');if(!u)return;
+    const p=part[(u.getAttribute('href')||'').slice(1)]; if(p) el.dataset.part=p;});
+  function lit(p,on){fig.classList.toggle('dim',on);
+    tu.querySelectorAll('[data-part="'+p+'"]').forEach(e=>e.classList.toggle('lit',on));}
+  tu.querySelectorAll('[data-part]').forEach(el=>{el.addEventListener('mouseenter',()=>lit(el.dataset.part,true));
+    el.addEventListener('mouseleave',()=>lit(el.dataset.part,false));});
+  document.getElementById('tugiro').addEventListener('click',e=>{e.stopPropagation();fig.classList.toggle('giro');});
+  let x0=null;fig.addEventListener('mousedown',e=>{x0=e.clientX;});
+  window.addEventListener('mouseup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)fig.classList.toggle('giro');x0=null;});
+  const h=location.hash; if(/[#&]giro=1/.test(h)) fig.classList.add('giro');
+  const m=h.match(/[#&]lit=([a-z]+)/); if(m) setTimeout(()=>lit(m[1],true),50);
+  if(/[#&]mov=0/.test(h)) document.body.classList.add('menos-mov');
 })();
 </script>
 </body>

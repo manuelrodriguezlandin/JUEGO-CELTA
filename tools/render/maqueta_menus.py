@@ -25,6 +25,13 @@ OUTDIR = os.path.join(ROOT, "docs", "maquetas", "menus")
 IMAGES = {"inicio": "inicio.jpg", "castro": "castro-ano1.jpg", "castro10": "castro-ano10-20.jpg",
           "persona": "persona-ano1.jpg", "corte1": "corte-1-entera.jpg", "corte2": "corte-2-techo.jpg",
           "corte3": "corte-3-paredes.jpg"}
+# v4 (0044, menus.md §21): portraits, the «Tú» figure, hut miniatures and notice vignettes, made by
+# tools/render/retratos.py (--componer) into docs/maquetas/menus/v4/.
+for _n in ("comea", "burnus", "boutius", "anderca", "medama", "andergus", "alluquius", "deocena"):
+    IMAGES[f"ret-{_n}"] = f"v4/{_n}.jpg"
+for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio", "mini-sintecho", "vin-muerte",
+           "vin-asamblea"):
+    IMAGES[_n] = f"v4/{_n}.jpg"
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}

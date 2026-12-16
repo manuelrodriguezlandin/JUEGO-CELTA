@@ -47,7 +47,7 @@ HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82,
 
 # The people of the mock-up (semilla 42, día 85; their ages in the year of the foundation).
 PEOPLE = {
-    "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="tied", length=0.10,
+    "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="plait", length=0.42, front=True,
                   band=P["teja"], dress=P["pardo rojizo"], border=P["pardo oscuro"], pin="neck",
                   face=dict(nose_w=0.3, cheek=0.6, jaw_w=-0.2, lips=0.2, chin=0.2), iris=(0.09, 0.05, 0.022),
                   seed=1),
@@ -59,7 +59,7 @@ PEOPLE = {
                     beard=0.007, dress=P["gris"], cloak=P["negro de roble"], pin="shoulder",
                     face=dict(nose_w=-0.2, nose_len=0.8, jaw_w=0.3, cheek=0.5, face_len=0.6, chin=0.5),
                     iris=(0.11, 0.07, 0.03), seed=3),
-    "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño", style="plait", length=0.38,
+    "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño", style="plait", length=0.40, front=True,
                     band=P["crudo"], dress=P["teja"], border=P["negro pardo"], pin="neck",
                     face=dict(nose_w=-0.3, cheek=0.2, jaw_w=-0.5, lips=0.5, face_len=-0.3), iris=(0.12, 0.08, 0.035),
                     seed=4),
@@ -166,7 +166,7 @@ def person(p, rng, spec=None, pre=None, bust=False, look_at=None, extra=None):
     figura.lashes(fig, (0.03, 0.022, 0.016))
     if not getattr(ARGS, "no_hair", False):
         figura.hair(fig, p["style"], rng, n=24000 if bust else 16000, colour=hc, grey=grey, length=p["length"],
-                    band=p.get("band"))
+                    band=p.get("band"), front=p.get("front", False))
     if p.get("forehead_band"):
         figura.band_round_head(fig, p["band"])
     figura.brows(fig, hc, rng, density=1.0 if adult else 0.7, grey=grey * 0.5)
@@ -255,7 +255,7 @@ def compose(src, dest, bg, size=(720, 900)):
     back = Image.open(bg).convert("RGB")
     W, H = back.size
     for fn in sorted(os.listdir(src)):
-        if not fn.endswith(".png") or fn.startswith("_"):
+        if not fn.endswith(".png") or fn.startswith("_") or fn.startswith("tu-"):
             continue
         fg = Image.open(os.path.join(src, fn)).convert("RGBA")
         w, h = fg.size
@@ -275,8 +275,61 @@ def compose(src, dest, bg, size=(720, 900)):
         vg = vg.filter(ImageFilter.GaussianBlur(w / 6))
         dark = ImageEnhance.Brightness(out).enhance(0.55)
         out = Image.composite(out, dark, vg)
+        out = out.resize((w // 2, h // 2), Image.LANCZOS)
         out.save(os.path.join(dest, fn.replace(".png", ".jpg")), quality=88)
         print(os.path.join(dest, fn.replace(".png", ".jpg")))
+
+
+def compose_figure(src, dest, bg):
+    """The «Tú» figure over her surroundings, blurred (P365: «fondo de su casa desenfocado»)."""
+    from PIL import Image, ImageFilter, ImageEnhance
+    back = Image.open(bg).convert("RGB")
+    W, H = back.size
+    for view in ("frente", "espalda", "ligera"):
+        path = os.path.join(src, f"tu-{view}.png")
+        if not os.path.exists(path):
+            continue
+        fg = Image.open(path).convert("RGBA")
+        w, h = fg.size
+        cw = int(H * w / h)
+        x0 = int(W * 0.18)
+        crop = back.crop((x0, 0, x0 + cw, H)).resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(w / 40))
+        crop = ImageEnhance.Brightness(crop).enhance(0.75)
+        crop.paste(fg, (0, 0), fg)
+        # Frame the figure (same box for every view, from the loaded front view), panel aspect 0.61.
+        if view == "frente" or not hasattr(compose_figure, "box"):
+            bb = fg.getchannel("A").point(lambda a: 255 if a > 60 else 0).getbbox()
+            cx, top, bot = (bb[0] + bb[2]) / 2, bb[1], bb[3]
+            hh = (bot - top) * 1.10
+            ww = hh * 0.614
+            compose_figure.box = (int(cx - ww / 2), int(top - (bot - top) * 0.06), int(cx + ww / 2), int(top - (bot - top) * 0.06 + hh))
+        crop = crop.crop(compose_figure.box)
+        crop = crop.resize((510, int(510 / 0.614)), Image.LANCZOS)
+        crop.save(os.path.join(dest, f"tu-{view}.jpg"), quality=88)
+        print(os.path.join(dest, f"tu-{view}.jpg"))
+
+
+def vignettes(dest):
+    """Miniatures of the hut in three states and the vignettes of two kinds of notice, cut from
+    the renders of the mock-up (P363, P366): one image per kind, not per event."""
+    from PIL import Image, ImageEnhance, ImageOps
+    M = os.path.join(ROOT, "docs", "maquetas", "menus")
+    castro = Image.open(os.path.join(M, "castro-ano1.jpg")).convert("RGB")
+    cuts = {"mini-acabada": (castro, (470, 345, 690, 510)), "mini-medio": (castro, (820, 345, 1040, 510)),
+            "mini-sintecho": (Image.open(os.path.join(M, "corte-2-techo.jpg")).convert("RGB"), (420, 150, 1180, 720)),
+            "vin-asamblea": (castro, (640, 300, 860, 465)),
+            "vin-muerte": (Image.open(os.path.join(ROOT, "docs", "capturas", "render", "castrolandin-ano1-abrigo.jpg")).convert("RGB"),
+                           (560, 180, 1460, 860))}
+    for name, (img, box) in cuts.items():
+        c = img.crop(box)
+        if name == "vin-muerte":
+            # a shelter at rest, grey and dim: mourning, shown without anything graphic
+            c = ImageOps.grayscale(c).convert("RGB")
+            c = ImageEnhance.Brightness(c).enhance(0.7)
+        size = (192, 144) if name.startswith("mini") else (144, 144)
+        c = ImageOps.fit(c, size, Image.LANCZOS)
+        c.save(os.path.join(dest, name + ".jpg"), quality=86)
+        print(os.path.join(dest, name + ".jpg"))
 
 
 def main(argv):
@@ -297,7 +350,11 @@ def main(argv):
     global ARGS
     ARGS = args
     if args.componer:
+        os.makedirs(args.dest, exist_ok=True)
         compose(args.componer, args.dest, args.fondo)
+        compose_figure(args.componer, args.dest,
+                       os.path.join(ROOT, "docs", "maquetas", "menus", "persona-ano1.jpg"))
+        vignettes(args.dest)
         return
     os.makedirs(args.out, exist_ok=True)
     if args.figura:

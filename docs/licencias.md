@@ -100,6 +100,14 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
 
+### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)
+
+| Recurso | Autor | Licencia | Ubicación | Uso |
+|---|---|---|---|---|
+| Malla base **hm08** (`base.obj`), esqueleto `default.mhskel`, pesos `default_weights.mhw` y blancos de forma `macrodetails` (mujer y hombre, niño, joven y viejo) y `universal-*-maxmuscle-minweight` | Proyecto MakeHuman (makehumancommunity/makehuman, carpeta `makehuman/data`) | **CC0 1.0** (`LICENSE.md` del repositorio: los recursos son CC0 y lo que se genera con ellos es libre) | No se incluyen en el repositorio: `humano.fetch()` los baja de raw.githubusercontent.com a una caché temporal (`MH_CACHE`, por defecto `/tmp/mh-cache`) | Cuerpo, cara y postura de los retratos de busto y de la figura de «Tú» |
+
+Todo lo demás es **material propio**: las caras se deforman con reglas nuestras sobre la malla base; pelo, cejas, pestañas y barba son curvas generadas; ropa, faja, alfiler, hoz, bolsa, zurrón, odre y haz de brezo son geometría procedural; materiales y luces son de Blender. Los fondos y las miniaturas salen de nuestros renders de Castrolandín. Nada de MetaHuman ni de otros juegos.
+
 ### Maqueta de los menús v3 (`tools/render/maqueta_menus/`, `docs/maquetas/menus/`, 2026-12-16, decisión 0042)
 
 **Tipos de letra** (bajados de github.com/google/fonts; licencia y texto completo en `tools/render/maqueta_menus/fuentes/OFL-*.txt`; van incrustados en `docs/maquetas/menus/index.html`):

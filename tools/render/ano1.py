@@ -1985,8 +1985,8 @@ def caption(args):
     if args.recinto:
         body = [
             "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
-            "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro y de sus cobertizos, la leña,",
-            "las vasijas, las fosas selladas, la piel y la lana tendidas, el humo que sale por la paja (no hay chimeneas), el banco",
+            "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro, sus techos de distinta edad, la leña,",
+            "los cobertizos, las vasijas, las fosas selladas, la piel y la lana tendidas, el humo que sale por la paja (no hay chimeneas), el banco",
             "de tierra a medio hacer, la zanja, el cercado tejido, el brezal y los tocones, la ropa, el ganado y la gente.",
             "No se conoce ninguna estructura de Castrolandín de esta fecha.",
         ]
