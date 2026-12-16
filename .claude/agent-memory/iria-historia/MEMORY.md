@@ -44,3 +44,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Bloqueados también: cimmedieval.com, commons.wikimedia.org, cultura.deputacionlugo.gal, www.culturagalega.gal, www.diariodepontevedra.es. Dialnet: curl da «connection reset», pero WebFetch guarda el PDF y pdftotext lo lee.
 - Le Barbier Ramos 2006 (*Liño* 12, Dialnet 2106678): organistrum, Pórtico 1188, Portomarín «quizá anterior».
 - Errores a vigilar: «Cantigas = ámbito gallego» y «Cantigas sin bordones»; Campañó = madera del punteiro datada, no gaita del s. XV; pandeireta y birimbao llevan metal.
+
+## 16-12 (obra en primera persona de Roi; Carpintero cotejado)
+- consellodacultura.gal funciona (no el .org): páginas de instrumento en `/asg/instrumentos/os-<familia>/<instrumento>/`; extraer con curl + regex. Campañó no está (obra anterior a 2022).
+- De la Peña Santos 1992 (Complutum 2–3), p. 379: manteado de barro en niveles antiguos; «petrificación» discutida. Alberro 2008 (Anuario Brigantino 31, Dialnet 3133661): orientación de puertas S/SE, cita a González Ruibal 2006: 159 (sin leer).
+- Errores a vigilar: San Miguel do Monte = s. XIII; ferreñas = aro con discos de metal (no triángulo); pandero cuadrado/adufe, de origen árabe según la mayoría; gaita + tambor, s. XVIII.
+- Sin base en la biblia: puerta (forma y giro), revoco, plomada, escalera. Bloqueado: 3d-repository.hs-mainz.de.

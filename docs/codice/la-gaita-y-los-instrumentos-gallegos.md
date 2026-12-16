@@ -1,6 +1,6 @@
 # La gaita y los instrumentos gallegos: una licencia creativa
 
-_Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 §2 del director y su matiz («la banda sonora no tiene por qué ser solo gaita, incluye otros instrumentos gallegos»). Pendiente de revisión de Iria en otra instancia. Las fechas de los instrumentos que aún no hemos podido comprobar no se dan aquí: están en «Para el estudio»._
+_Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 §2 del director y su matiz («la banda sonora no tiene por qué ser solo gaita, incluye otros instrumentos gallegos»). Pendiente de revisión de Iria en otra instancia. Fechas de los instrumentos cotejadas en Carpintero Arias el 16-12-2026; lo que aún no se ha comprobado está en «Para el estudio»._
 
 ## En pocas palabras
 
@@ -23,7 +23,16 @@ _Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 
 
 **Desde cuándo hay noticia de la gaita:**
 - **La palabra *gaita*** se documenta desde mediados del siglo XII. Corominas la hace venir, probablemente, de una palabra gótica que significa «cabra», por el odre de piel del instrumento (DCECH).
+- **Las primeras imágenes gallegas:** un posible gaitero en un canecillo de la iglesia de San Miguel de Eiré (Pantón, Lugo), de la segunda mitad del siglo XII, y dos gaitas de un solo bordón en Santa Mariña de Esposende (Ribadavia), de los siglos XII–XIII. La gaita de un punteiro y un ronco es la más antigua que se documenta en Galicia (Carpintero Arias).
+- **De dónde viene, nadie lo sabe:** pudo conocerse antes de Roma, llegar con los romanos o con los pueblos germánicos, o perderse y volver en la Alta Edad Media. «Nada podemos afirmar con seguridade», escribe Carpintero Arias.
 - **En Roma ya había gaiteros:** Suetonio cuenta que el emperador Nerón (siglo I d. C.) prometió tocar en público como *utricularius*, el que toca el odre (*Nerón* 54). Es la Roma imperial, no el Noroeste, y nadie ha demostrado que de ahí venga la gaita gallega.
+
+**Los demás instrumentos, según Carpintero Arias:**
+- **Pandero redondo:** imágenes en el noroeste desde los siglos XII–XIII (San Xuan de Amandi, Asturias). Los griegos y los romanos ya tocaban tambores de marco redondos (*tympanum*).
+- **Pandero cuadrado:** imagen en San Miguel do Monte (Chantada), del siglo XIII, y una cantiga de amigo del mismo siglo. La mayoría de los autores cree que llegó con los árabes, después del siglo VIII.
+- **Tarrañolas:** en las *Cantigas de Santa María*, del siglo XIII.
+- **Tambor con la gaita:** hasta pasado el Renacimiento la gaita aparece sola; la pareja de gaita y tambor es, probablemente, del siglo XVIII.
+- **Ferreñas** (un aro con discos de metal, sin piel): siglos XVI–XVII. **Pandereta:** primera mención escrita en gallego, 1826. **Requinta:** mediados del siglo XIX. **Bombo:** finales del siglo XIX. **Birimbao:** primera descripción, 1865.
 
 **Desde cuándo hay noticia de la zanfona:**
 - **Su antepasado, el *organistrum*,** aparece descrito en un tratado de música del siglo X atribuido a Odón de Cluny. Era un instrumento de monasterio, largo, que tocaban dos personas: una giraba la manivela y la otra movía las teclas.
@@ -61,10 +70,11 @@ Las melodías son **nuevas**, compuestas para el juego. No usamos melodías trad
 - **Cómo la acotamos:**
   - **Solo instrumentos gallegos.** Nada de arpas, *bodhrán* ni gaitas escocesas, que son de otras tradiciones; tampoco el acordeón, que es del siglo XIX.
   - **La gaita, en su forma más sencilla:** un punteiro (el tubo de la melodía) y un solo ronco (el tubo del bordón, la nota que suena siempre), sin los tubos de más que se le añadieron siglos después.
-  - **Dentro del mundo, solo lo que esa gente podría fabricar** con lo que tenía (piel, madera, caña, hueso). Lo que pide metal, la zanfona y los instrumentos de taller se quedan en la música de fondo.
+  - **La gaita entra porque lo decidió el director,** aunque no cumple la regla que sigue: es un instrumento de taller, torneado.
+  - **Dentro del mundo, solo lo que esa gente podría fabricar** con lo que tenía (piel, madera, caña, hueso): el tamboril, el pandero sin sonajas y las tablillas. Lo que lleva metal (la pandereta, las ferreñas, el birimbao), el bombo, la zanfona y los demás instrumentos de taller se quedan en la música de fondo.
   - **Lo que sí tiene base no desaparece:** en las fiestas, al menos la mitad de lo que suena es lo de las fuentes antiguas.
   - **Si en un castro no hay nadie que toque, no hay gaita.**
-- **El choque con la historia.** En la Edad del Hierro nadie tocaba la gaita en un castro. La palabra aparece en el siglo XII, y las primeras imágenes de gaitas en la península son de la Edad Media.
+- **El choque con la historia.** No hay ninguna prueba de que en la Edad del Hierro se tocara la gaita en un castro. La palabra y las primeras imágenes gallegas son del siglo XII, y tocarla con tambor es costumbre de hace unos trescientos años.
 
 ## Fuentes
 
@@ -76,27 +86,15 @@ Las melodías son **nuevas**, compuestas para el juego. No usamos melodías trad
 - Jiménez Pasalodos, R.; García Serrano, J. Á. y García Benito, C.: «Una posible boquilla de bucina de cuerno en el *ager Turiasonense*». *Turiaso* XXIV: 9–21. <https://dialnet.unirioja.es/descarga/articulo/9157606.pdf>. Leído el 15-12-2026.
 - Le Barbier Ramos, E. (2006): «Evolución de la zanfona a través de las imágenes». *Liño* 12 (páginas numeradas 142–151 en el PDF; la primera, sin número). Pp. 142–143: el tratado atribuido a Odón de Cluny, el Pórtico da Gloria y Portomarín. <https://dialnet.unirioja.es/descarga/articulo/2106678.pdf>. Leído el 16-12-2026.
 
-**Citada a través de otros** (consulta directa pendiente):
-- Carpintero Arias, P.: *Os instrumentos musicais na tradición galega*. Consello da Cultura Galega, edición en línea. Es la obra de referencia para las fechas de cada instrumento; solo hemos visto resúmenes del buscador.
+- Carpintero Arias, P.: *Os instrumentos musicais na tradición galega*. Consello da Cultura Galega, edición en línea: <https://consellodacultura.gal/asg/instrumentos/>. Páginas de la gaita de fol «sinxela», las gaitas de fol, la historia de los tambores de marco, pandeireta, pandeiro cadrado y redondo, tambor, caixa, bombo, tarrañolas, ferreñas, charrasco, trompa o birimbau y requinta. Leídas el 16-12-2026.
 
 ## Para el estudio (no se enseña al jugador)
 
 - **Decisiones:** 0020 §4 y §5; 0023 §2; 0032 §2 (y su matiz). Lo provisional (paleta, lista de lo que queda fuera, regla dentro del mundo) está en `provisionales.md`.
 - **Diseño:** `docs/diseno/sonido.md` §8, §8.1 y §8.2.
 - **Biblia:** `docs/historia/guia-de-habla.md` §8.2–§8.4.
-- **Pistas de fechas, todas [SIN VERIFICAR]** (resúmenes del buscador de Carpintero Arias, Consello da Cultura Galega; `consellodacultura.gal` está bloqueado en la nube). No entran en el códice hasta leerlas:
-  - **gaita:** posible gaiteiro en un canecillo de San Miguel de Eiré (Pantón, Lugo), segunda mitad del s. XII; la gaita de un punteiro y un ronco, la más antigua documentada en Galicia; en las *Cantigas de Santa María* (s. XIII) hay varios tipos, alguno con muchos bordones; madera del punteiro de la gaita de Xan de Campañó datada por carbono 14 (1420–1450 según Wikipedia; «530 años» según la prensa de 2022);
-  - **pandeiro cuadrado (adufe):** imagen en el tímpano de San Miguel do Monte (Chantada), s. XII; nombrado en una cantiga de amigo de Martín de Ginzo, s. XIII;
-  - **pandeiro redondo con sonajas:** *Cancioneiro da Ajuda*, finales del s. XIII;
-  - **pandeireta:** primera mención escrita en Galicia en 1826 (villancicos de Castro y Neira, Mondoñedo); en imágenes gallegas, no antes de finales del s. XIX;
-  - **tarrañolas:** en las *Cantigas* (s. XIII); hoy, sobre todo de niños;
-  - **ferreñas:** sillería del coro de la catedral de Lugo (1624); cuentas de cofradías del s. XVII; Sarmiento (1745–1770);
-  - **requinta:** flauta travesera de modelo francés, con una llave; la palabra, en el diccionario de Valladares (1884);
-  - **tamboril, caixa y bombo:** el tambor acompaña a la gaita; el bombo lo traen las bandas populares, sin fecha en el resumen;
-  - **charrasco:** objeto ritual de la Ulla (Navidad y Carnaval); el alambre, después de la Guerra Civil; en los grupos de gaitas, desde los años setenta;
-  - **trompa o birimbao:** «no hay datos» de cuándo empezó en Galicia; primera descripción, Pintos (1865);
-  - **cunchas:** usadas en toda Galicia, también lejos de la costa; no se sabe desde cuándo.
+- **Fechas de cada instrumento,** cotejadas en Carpintero Arias (16-12-2026), con su certeza: `guia-de-habla.md` §8.4. Siguen [SIN VERIFICAR]: la gaita de Xan de Campañó (lo datado es la madera del punteiro, 1420–1450, según Wikipedia y la prensa de 2022; no sale en Carpintero) y las cunchas.
+- **Ojo en los textos:** San Miguel do Monte es del s. XIII, no del XII; las ferreñas no son un triángulo de hierro (ese es el *ferriño*); *adufe* no se usa (suena a al-Ándalus).
 - **Pendiente:**
-  - leer las páginas de Carpintero Arias (`consellodacultura.gal`) y pasar al códice lo comprobado;
   - ver una miniatura de gaita de las *Cantigas* (códice E, El Escorial) y el canecillo de Eiré;
   - comprobar la fecha de Portomarín.

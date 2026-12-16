@@ -61,11 +61,16 @@
 ### 3.1 Forma y evolución
 
 - **[CONSENSO]** La **casa circular** es el rasgo más característico del espacio doméstico castreño, con una larga continuidad desde la Edad del Hierro hasta la época romana (síntesis diacrónica de Ayán, Pope y Alberro; comparación con Britania en Alberro 2008).
-- **[CONSENSO]** Las primeras construcciones (Hierro I) combinan **postes, entramado y barro** con zócalos de piedra. Existen paralelos en Trás-os-Montes: cabañas circulares de postes y alzados de barro en Quinta de Crestelos.
+- **[CONSENSO]** Las primeras construcciones (Hierro I) combinan **postes, entramado y barro** con zócalos de piedra. Hay restos de **manteado de barro** en los niveles antiguos de varios poblados, aunque la idea de una «petrificación» progresiva y sus fechas (del s. VII al II a. C. según autores) se discuten, y De la Peña Santos llama «más que discutibles» los resultados de Cameixa en que se apoya (De la Peña Santos 1992: 379, *Complutum* 2–3; leído). Si ese barro llevaba paja o con qué improntas, no lo he comprobado. Existen paralelos en Trás-os-Montes: cabañas circulares de postes y alzados de barro en Quinta de Crestelos.
 - **[CONSENSO]** En Hierro II la casa se construye **en piedra**.
 - **[CONSENSO]** En la **fase final del sur** (ss. II a. C. – I d. C.), varias construcciones circulares de una misma unidad familiar se agrupan en **recintos con patio**. **[RECONSTRUCCIÓN]** Que cada una tuviera una función fija (vivienda, cocina, almacén, establo) es una interpretación; no hay establos identificados con seguridad (`ganado-rebanos-y-manejo.md` §4). Algunas casas tienen **vestíbulo** o atrio delante de la puerta [detalle por yacimiento SIN VERIFICAR].
 - **[CONSENSO]** Con la romanización se extienden las **plantas cuadrangulares de esquinas redondeadas**, como forma de transición, y luego las **rectangulares**.
 - **[CONSENSO]** En el castro asturiano de **Chao Samartín** las viviendas son redondeadas, sin paredes compartidas ni divisiones internas (Villa Valdés 2008). Sirve como modelo de casa de una sola estancia.
+
+### 3.1 bis Puertas
+
+- **[DEBATIDO]** **Orientación.** González Ruibal (2006: 159) relaciona la orientación dominante de los edificios del Hierro gallego con principios cosmológicos, con el ejemplo de Santa Luzia (sobre todo al SE); Alberro ve un predominio de puertas al S y SE en Galicia, Asturias occidental y el NO de León. Lo leí **solo a través de** Alberro (2008: 36–37, *Anuario Brigantino* 31; leído), un autor que defiende el carácter «céltico» de los castros; el texto de González Ruibal está [SIN VERIFICAR]. En Britania, donde está mejor estudiado, la lectura cosmológica se discute (Pope 2003 y 2006, según Alberro).
+- **[SIN VERIFICAR]** **Cómo era la puerta.** No he encontrado restos ni descripciones publicadas de puertas de casas castreñas: ni de qué eran (tablas o varas tejidas) ni cómo giraban (un eje de madera en un hueco del umbral o una piedra con agujero, como en tantas arquitecturas antiguas, es [RECONSTRUCCIÓN] por lógica constructiva). Que en la fase final del sur haya umbrales y jambas de piedra labrada es [CONSENSO] (`oficios-y-artesania.md` §4).
 
 ### 3.2 Interior
 
@@ -98,7 +103,9 @@
   - La reconstrucción más aceptada es una **cubierta cónica vegetal** (paja de cereal, juncos, retama o brezo) sobre un armazón de vigas de madera, con o sin poste central. Las reconstrucciones del s. XX en Santa Trega siguen ese modelo.
   - Como apenas se conservan restos, se han discutido otras soluciones, por ejemplo **lajas de pizarra** en zonas de pizarra o cubiertas de tierra y tepes [SIN VERIFICAR en la bibliografía].
   - El colmo de centeno de las pallozas tradicionales **no sirve en ninguna época prerromana**: el centeno solo se cultiva desde época romana (ver `economia-dieta-y-calendario.md`).
-- **[RECONSTRUCCIÓN]** Para el juego: paja de trigo o cebada o junco en todo el Hierro; colmo de centeno solo en época romana; teja romana solo en época galaico-romana.
+- **[RECONSTRUCCIÓN]** Para el juego: paja de trigo (escanda o trigo desnudo) o de cebada, junco, retama (*xesta*) o brezo en todo el Hierro; la paja de mijo y panizo es corta y no sirve para cubrir. Colmo de centeno solo cuando el centeno sea cultivo (época romana avanzada: cultivo básico hacia los ss. III–IV d. C., `economia-dieta-y-calendario.md`); teja romana solo en época galaico-romana.
+  - En **Castrolandín**: el trigo y la cebada constan solo por el resumen de un póster [SIN VERIFICAR] (`castros/castrolandin.md`), y las *xestas* están entre sus carbones; la retama tiene allí, por tanto, algo más de apoyo local que los demás.
+  - Para cubrir hace falta **paja larga**: si la mies se siega alta (por la espiga), la paja se corta después aparte. Cómo se segaba en el Hierro no está comprobado [SIN VERIFICAR] (ver la hoz de Torroso, De la Peña Santos 1992: 381).
 
 ## 6. Hornos, hogares y estructuras auxiliares
 

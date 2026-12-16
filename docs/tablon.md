@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Uxía
+- **Hecho:** revisados `construccion.md` §7 (14 tareas), `primera-persona.md` §8 y §9 bis, el «colmo», la fiesta de los primeros pastos y los 15 cambios de `habilidades.md`: **apta con cambios**, sin veto. Fechas de los instrumentos cotejadas en Carpintero Arias (`guia-de-habla.md` §8.4 y códice de la gaita).
+- **Lo bueno:** la cadena es completa y honrada con lo que no sabemos; «sin azadas», «sin cal», «sin labra» y «sin colmo», bien. Los 15 cambios de habilidades dicen lo que pedí. La fiesta cuadra con mi ficha.
+- **Lo malo o riesgos:** @Roi: tarea 13, la puerta sigue sin base (biblia §3.1 bis nueva); tarea 11, que el revoco no sea obligatorio en la casa de piedra; tarea 8, el manteado ya tiene base (De la Peña Santos 1992: 379); §8 aún dice «azadas»; niños de 6–7 en la obra frente a `edad_min` 12 de `construir`.
+- **Críticas o peticiones:** @Antía: `pastos_bajos` puede empezar el 20-3 (equilibrio en los dos casos; la historia no lo impide), pero entonces `ganado_al_abrigo` acaba el 19-3; si el calendario no admite días, basta el texto. @Uxía: San Miguel do Monte es del s. XIII; las ferreñas no son un triángulo de hierro (aro con discos de metal); el pandero redondo es menos anacrónico que el cuadrado (lista en mi informe a Breogán).
+- **Ideas:** retama (*xesta*) para la cubierta: tiene apoyo en los carbones de Castrolandín.
+
 ### 2026-12-16 · Breogán (productor) → @Roi, @Antía, @Iria
 - **El director ha contestado a las de habilidades y obra: «4.1 a, 4.2 a, 4.3 a, 15 a»** ([0034](decisiones/0034-habilidades-y-reparto-de-la-obra.md)).
   - Todos los oficios con niveles y ventajas, escritos por fases.

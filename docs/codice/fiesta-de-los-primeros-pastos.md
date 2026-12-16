@@ -20,7 +20,7 @@ _Entrada del códice, v0. Escrita por Iria el 16-12-2026, con la decisión 0032 
 
 - **Que haya una fiesta.** En casi todas las sociedades de campesinos y pastores, los grandes momentos del año (sacar el ganado, acabar la cosecha, matar el cerdo) reúnen a la gente. Nos parece razonable que en un castro también fuera así. Por eso el juego tiene cinco fiestas: los primeros pastos, los dos solsticios, el fin de la siega y la matanza (decisiones 0015 §6 y 0032 §3).
 - **La fecha.** El 20 de marzo es el primer día de la primavera en el calendario del juego, que sigue al sol (los equinoccios y los solsticios). No sabemos qué calendario usaban, ni si contaban el año así.
-- **Que la fiesta sea la salida del ganado.** Así se celebra algo que se hace, como en la siega y en la matanza. Que el ganado salga a los pastos bajos en marzo y esté al abrigo de diciembre a febrero es también una reconstrucción del juego: no hay una fuente para esos meses en la Edad del Hierro.
+- **Que la fiesta sea la salida del ganado.** Así se celebra algo que se hace, como en la siega y en la matanza. Que el ganado pase el invierno al abrigo y salga a los pastos bajos el día de la fiesta es también una reconstrucción del juego: no hay una fuente para esos meses en la Edad del Hierro.
 - **Cómo es el día:**
   - por la mañana, todo el castro saca el ganado a los pastos; abren el camino las casas a las que toca ese día el turno de pastoreo. Los turnos por casa están tomados de cómo se hacía en un pueblo del norte de Portugal a mediados del siglo XX (Vilarinho da Furna; Dias 1948);
   - por la tarde, la asamblea de primavera, en la que se reúnen los cabezas de casa;
