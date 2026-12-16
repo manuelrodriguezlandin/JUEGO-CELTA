@@ -1,0 +1,37 @@
+# 0052 · Dos modos de juego desde el principio, referencias de *Manor Lords* y *Kingdom Come: Deliverance II*, ritmo y mapa
+
+- **Fecha:** 2026-12-16 (noche)
+- **Quién decide:** el director
+- **Estado:** Decidida en lo que dice; los detalles que cambian el rumbo van a la ronda de preguntas 18–22 (`pendientes.md`)
+
+## Mensaje literal
+
+> Hay que hacer que sea más limpio el escoger personajes, antes de eso tienes que escoger si quieres ser gestor o ponle otro nombre o jugar en primera persona, los objetivos de uno son diferentes si es uno u otro, dadle al coco vosotros que sois profesionales. Los menus están mejor pero tienen que ser más limpios, no pongas las teclas al lado de las funciones del menu, esos atajos tienen que ir en un apartado de controles. El mapa está bien, la idea mola pero tiene que ser más guay, que se vena camino y los castros mas detalladamente, que se vean las zonas buenas de caza, en terreon desconocido se tiene que ver como nublado, luego es necesario inlcuir una opcion para crear cultivos, zonas de caza de pesca, para que está medianamente automatizado aunq luego tambien puedes ir o mandar a individuos a zonas random apra que exploren o empiecen actividades por ahi. Luego mira tema gráficos. A nivel primera persona quiero que copies las mecánicas del kingdom come deliverance II, evidentmente ajustando para las acciones que proponemos y expandiendolo, pero tema fisicas, fluidez y combate etc copialo. Luego a nivel gestor copia la mannor lords, de nuevo ajustando con las mecanicas e ideas que yo propongo. A nivel gráfico quiero que esté al nivel del mannor lords y a nivel ambientación al nivel del kingdomcome deliverance, luego del kigndom come deliverance tambien copia el sistema de comunicarse con la gente, aunq están bien los features que tenemos actualmente, no los descartes, simplemente hazlo más preciso a las necesidades y contexto en el que se encuentra el personaje y a la vez dandome la libertad de poder hablar de cosas más aleatorias o inesperadas por así decirlo. Repito al inicio de cada campaña se escoge si quieres se gestor (que le puedes poner otro nombre mas guay no tiene porq ser gestor) o personaje, las mecanicas cambian, el ritmo de juego tambien, hay qu estudiar como podemos hacer para que se automaticen ciertas acciones o que el tiempo pase más rapido y el juegador siga activo en el juego, por el ejemplo si empizas a construir algo que se ponga en tercera persona y veas en x2 o x3 como avanza y que se vuelva a la velocidad normal si ocurre una decisión importante o algo, no se si me entiendes. Luego a nivel gestor es muy importante la economia, lo militar, el orden publico de la gente etc. Es importante hacer esa distinción desde un inicio a la hora de desarrollar, aunq tu como personaje tengas las mismas mecanicas y velocidad que un npc cualquiera, tienes que tener ciertos aspectos unicos y ciertas opciones que hagan que el juego vaya fluido y que el jugador no se aburra. Luego tema sonido creo que va en buen camino, quiero darle a la chica encargada tambien un rol de calidad cuando tenga tiempo libre o haya tareas de las que se pueda ocupar que no le impidan seguir desarrollando su trabajo. En definitiva el desarrollo del juego está bien encaminado pero necesito por vuestra parte que entendais bien lo que quiero crear, que seais mas independientes simepre y cuando estemos todos en la misma pagina, que os pueda dar más autonomía a la hora de trabajar por eso hacedme mas preguntas y cercioraros de que conseguís lograrlo lo que os transmito, quiero un juego profesional de estas caracteristicas. Y bueno una pregunta cuanto tiempo piensas que vamos a tardar en lograrlo, que necesitamos para avanzar más?
+
+Adjuntó cinco capturas de referencia: un pueblo con círculo de piedras y una ciudad al fondo en un juego de construcción; dos de *Kingdom Come: Deliverance* (calle embarrada a caballo y un diálogo en una aldea, con el HUD mínimo: brújula arriba y barras abajo); y dos de *Manor Lords* (vista de la aldea y una batalla con la barra de recursos arriba y las tarjetas de unidades abajo). Las capturas son de juegos comerciales: no se guardan en el repositorio.
+
+## Qué se decide
+
+1. **Dos modos de juego que se eligen al empezar cada campaña**, con objetivos, mecánicas, ritmo e interfaz propios. El modo de gestión lleva un nombre mejor que «gestor» (lo propone el estudio). La elección de modo va **antes** de escoger personaje, y escoger personaje tiene que ser más limpio.
+2. **El modo de gestión toma como referencia de mecánicas *Manor Lords***, ajustado a las mecánicas del director: economía, lo militar y el orden público son lo más importante.
+3. **El modo persona toma como referencia de mecánicas *Kingdom Come: Deliverance II*** (físicas, fluidez, combate y conversación), ajustado y ampliado con nuestras acciones. La conversación conserva lo que ya hay y se hace más precisa según las necesidades y la situación del personaje, dejando libertad para hablar de cosas inesperadas.
+4. **Listón visual:** gráficos al nivel de *Manor Lords* y ambientación al nivel de *Kingdom Come: Deliverance II* (dentro de la visión: «aspirando a referencias recientes como *Manor Lords*»).
+5. **Ritmo:** automatizar ciertas acciones y hacer que el tiempo corra más deprisa sin que el jugador se quede quieto; por ejemplo, al construir, cámara en tercera persona a ×2 o ×3, que vuelve a la velocidad normal si pasa algo importante.
+6. **El personaje del jugador** tiene las mismas mecánicas y la misma velocidad que cualquier otra persona, pero también rasgos y opciones propios para que el juego fluya y no aburra.
+7. **Menús más limpios:** sin las teclas al lado de cada función; los atajos van en un apartado de **Controles**.
+8. **Mapa más vistoso:** caminos y castros con más detalle, buenas zonas de caza a la vista, niebla sobre el terreno sin explorar, zonas que el jugador marca (cultivos, caza, pesca) para que el trabajo se automatice en parte, y la posibilidad de ir o mandar a alguien a cualquier sitio para explorar o empezar una actividad.
+9. **Uxía suma un papel de calidad (QA)** cuando tenga tiempo libre, sin que frene su trabajo de sonido.
+10. **Forma de trabajar:** más preguntas al director para asegurar que el estudio entiende lo que quiere y, con eso, más autonomía.
+
+## Cómo lo entiende el estudio
+
+- **Referencia no es copia.** De *Manor Lords* y *Kingdom Come* se toman mecánicas y criterios de diseño, que es lo normal en el oficio. No se copian su arte, sus menús, sus nombres ni ningún recurso (CLAUDE.md, «nada extraído de otros juegos»): el juego tiene que tener aspecto propio.
+- **Choque con la visión.** La visión dice que el jugador «puede alternar en cualquier momento entre organizador externo y una persona concreta». Elegir modo al empezar puede ser compatible o no según lo que se pueda hacer después: es la pregunta 18.
+- **La guerra.** La visión la sitúa entre *Mount & Blade: Warband* y *Total War*. El combate de *Kingdom Come* es el de una persona; el de *Manor Lords*, el de unidades. Encajan como dos escalas (pregunta 21).
+
+## Qué sigue
+
+- Roi escribe la propuesta de los dos modos (`docs/diseno/modos-de-juego.md`) y prepara las preguntas 18–22 con Iria.
+- Xoán: menús más limpios (sin teclas, apartado de Controles), elección de modo y de personaje y mapa con niebla, caminos, castros y zonas, junto con la dirección de 0051.
+- Uxía: papel de QA en su ficha y en `docs/estudio.md`.
+- La respuesta sobre plazos y necesidades va en el informe al director de esta noche.
