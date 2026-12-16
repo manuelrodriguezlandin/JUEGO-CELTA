@@ -1,0 +1,95 @@
+# 0041 · Fluidez: presupuesto por sistema, perfil y rendimiento en la CI
+
+- **Tipo:** técnica
+- **Fecha:** 2026-12-16
+- **Estado:** aceptada (en la rama `claude/rendimiento-ci` hasta que Breogán la integre)
+- **Relacionadas:** 0029 (rendimiento de la demografía y los nombres), 0040 (prioridades del director: fluidez)
+
+## Contexto
+
+Tras 0040 el director quiere centrarse en gráficos, ambientación, mecánicas y **fluidez**. Faltaba saber cuánto tarda el juego de texto con todo encendido (fundación con agenda, comida y habilidades), qué sistema se lleva el tiempo y cuánto margen hay para Unreal, con un objetivo orientativo de **un año de juego en menos de 2–3 s en el PC**. `ESTADO.md` tenía además pendiente «la prueba de rendimiento en la CI».
+
+## Lo que se encontró
+
+1. **La prueba de rendimiento ya corría en la CI**, sin que se viera: la tarea de Linux GCC usa el preset `release` y la de Windows el `windows` (Release), y `ctest` sin filtro también ejecuta la etiqueta `lento`. En la CI de main (19848f3), `rendimiento_castro_15000` tardó 1,68 s en Linux y 1,88 s en Windows, con un tope de 20 s.
+2. **El juego de hoy va sobrado.** Un año de la fundación (28 personas que suben y 68 vivas contando Alto do Castro) cuesta 22 ms.
+3. **Pero había tres costes al cuadrado** que no se veían con 28 personas y que sí se notan en cuanto crece un castro: con agenda, comida y habilidades, un castro de 6 000 personas tardaba **51,6 s por año**.
+   - Agenda: cada huérfano que se queda solo buscaba pariente entre **todas** las personas vivas del mundo, y si no lo encontraba volvía a recorrerlas para dar con la familia con más adultos. Lo mismo para cada familia sin hogar ni brazos (P83): cada miembro miraba a todas las mujeres que pueden ayudar, y si no había parienta, a todas las familias.
+   - Habilidades: cada aprendiz preguntaba «¿es de la familia?» a todos los maestros de su grupo hasta encontrar uno (P129).
+   - Como `provisional_households` lo llaman la agenda y la comida, el coste del huérfano se pagaba dos veces al día.
+
+## Decisión
+
+1. **Perfil sin tocar la simulación.** `World::set_observer(SystemObserver*)`: un observador del bucle diario que ve qué sistema corre (y la aplicación de las órdenes), no ve el estado y no cambia nada; sin observador, el bucle es el de siempre. Lo usa `galsim_bench --perfil`. Una prueba de `test_world.cpp` comprueba que la huella es la misma con y sin él.
+2. **`galsim_bench` ampliado:** `--fundacion` (la partida del juego; solo se cronometran los años de partida), `--sistemas` (castro con agenda, comida y habilidades), `--perfil` (tiempo por sistema, por día y por persona-día) y `--texto` (lo que tardan las órdenes `dia`, `semana` y `seguir` de `galsim_texto`, con el parte incluido).
+3. **Fuera los costes al cuadrado, con el mismo resultado:**
+   - Parientes por descendencia (`Descendants` en `agenda.cpp`): dos personas emparentadas dentro de `Ancestry::kMaxDepth` generaciones comparten un antepasado del que la otra desciende; basta bajar desde los antepasados de la primera, en vez de mirar a toda la población. Lo usan el huérfano y el hogar de apoyo (para este, solo hasta `parentesco_maximo_hogar` generaciones en total).
+   - La familia con más adultos de cada asentamiento se calcula una vez al día (solo los huérfanos, sin adultos, cambian de familia en ese bucle).
+   - La familia que apoya con menos bocas sale de un conjunto ordenado por (asentamiento, bocas, índice) que se actualiza al añadir invitados.
+   - Habilidades: la familia del aprendiz (su casa, por su lista de posiciones en el grupo con un cursor que salta a los maestros ya llenos; padres, abuelos, tíos y hermanos, por un índice de hijos) se busca en el grupo; el primer maestro con sitio, con un cursor y una búsqueda binaria del nivel.
+   - **Mismas huellas.** Comprobado contra un `galsim_bench` compilado sobre `origin/main`: fundación 1, 20 y 3 años (también con 700 → 280 personas), castro de 150 con sistemas 20 años, de 1 500 y de 6 000 con sistemas un año y castro de 15 000 sin sistemas. Las huellas de oro no cambian. En debug, cada atajo se compara con el recorrido completo antiguo (`assert`), como en 0029; se han pasado los castros de 1 500 (un año) y de 150 (20 años) y la fundación de 700 en debug sin ningún fallo.
+4. **CI:** paso propio «Performance (ctest -L lento)» en Linux GCC y Windows MSVC (en Windows tarda lo mismo: 1,9 s frente a 1,7 s), con salida detallada para que los tiempos queden en el registro. El resto de pruebas corre con `-LE lento`. El sanitize es Debug y no registra las pruebas lentas.
+5. **Tres pruebas de rendimiento** (etiqueta `lento`, solo en compilaciones optimizadas):
+
+   | Prueba | Qué | Medido (nube) | Tope |
+   |---|---|---|---|
+   | `rendimiento_castro_15000` | 15 000 fundadores, 100 años, solo demografía | 1,4–1,7 s (CI: 1,7 Linux, 1,9–2,3 Windows) | **8 s** (antes 20) |
+   | `rendimiento_sistemas_6000` | 6 000 fundadores con agenda, comida y habilidades, 1 año | 4,2–4,4 s (antes 51,6 s); CI: 3,8 s Linux, 6,7 s Windows | **20 s** |
+   | `rendimiento_texto` | un año de `galsim_texto` con sus órdenes y partes | 0,03 s (CI: 0,03 Linux, 0,05 Windows) | **1 s** |
+
+   El tope del castro de 15 000 baja a 8 s porque con 20 s solo cazaba la vuelta del coste al cuadrado entero (42 s); 8 s deja más de 3 veces de margen sobre la CI. El de 6 000 con sistemas queda en 20 s porque Windows tarda casi el doble que Linux (6,7 s); sigue cazando la vuelta de lo cuadrático (51,6 s).
+
+## Medidas (release, GCC, contenedor de la nube de 4 núcleos compartido; lo mejor de 3)
+
+**El juego de texto (semilla 42, fundación de 28):**
+
+| Orden | Tarda | Qué hace |
+|---|---|---|
+| `dia` | 0,08–0,1 ms | un día y su parte |
+| `semana` | 0,13–0,45 ms | una semana |
+| `seguir` | 4–6 ms | hasta la víspera de la siguiente asamblea (unos 90 días) |
+| un año entero | 22 ms de núcleo, ~30 ms con los partes | |
+
+Con una fundación 10 veces mayor (700 → 280; 687 vivas): `dia` 1 ms, `seguir` 47–75 ms, 272 ms por año.
+
+**Qué sistema se lleva el tiempo** (fundación de 28, un año; 880 ns por persona-día):
+
+| Sistema | µs por día | ns por persona-día | Parte |
+|---|---|---|---|
+| agenda | 37,5 | 549 | 63 % |
+| habilidades | 12,4 | 182 | 21 % |
+| comida | 9,5 | 140 | 16 % |
+| demografía, nombres, asamblea y órdenes | 0,3 | 4 | 0,5 % |
+
+**Crecimiento con el castro** (con agenda, comida y habilidades; un año, medido seguido con el `galsim_bench` de `origin/main` y el de la rama, misma huella):
+
+| Castro | Antes (main) | Después | ns por persona-día, después |
+|---|---|---|---|
+| 150 (158 vivas; media de 20 años) | 81 ms | 84 ms (ruido) | ~1 500 |
+| 1 500 | 2,42 s | 0,95 s | 1 790 |
+| 6 000 | 51,6 s | 4,4 s | 1 930 |
+| 15 000 | sin medir (minutos) | 14 s | 2 560 |
+
+Queda algo por encima de lo lineal de 6 000 a 15 000 (caché y la ventana de solteros de 0029), nada al cuadrado.
+
+## Presupuesto por sistema (para Unreal)
+
+Objetivo: **un año de juego en menos de 2 s de núcleo** en el PC (el PC del director será, como poco, tan rápido como la nube; se medirá allí con `galsim_bench --perfil`, `docs/tareas-pc.md`).
+
+| Sistema | Presupuesto por persona-día | Hoy (castro de 1 500) |
+|---|---|---|
+| agenda | ≤ 1 000 ns | 700 |
+| habilidades | ≤ 800 ns | 640 |
+| comida | ≤ 600 ns | 450 |
+| demografía, nombres, asamblea | ≤ 100 ns entre todos | 6 |
+| **total del núcleo** | **≤ 2 500 ns** | **1 800** |
+
+- Con 2,5 µs por persona-día, 2 s por año dan para **unas 2 200 personas simuladas al detalle** (hoy, con 1,8 µs, unas 3 000). Más allá, el mundo vivo tiene que ir **por niveles de detalle** (agregado lejos del jugador), como dice la visión.
+- En Unreal: con 2 000 personas un día cuesta 4–5 ms; a la velocidad más rápida (un año en 2 s, 5,5 ms por día) el núcleo cabe si corre **en su propio hilo** y da días enteros a la capa gráfica, nunca dentro del fotograma de 16,6 ms.
+- Un sistema nuevo trae su línea en esta tabla; si se sale, se mira con `galsim_bench --perfil` antes de integrarlo.
+
+## Consecuencias
+
+- Cuesta lo mismo en el juego de hoy y mucho menos en castros grandes; las huellas no cambian.
+- Las compilaciones de depuración son algo más lentas en castros grandes por las comprobaciones de equivalencia.
+- El perfil por sistema es una orden (`galsim_bench --perfil`) que puede correr el director en su PC.

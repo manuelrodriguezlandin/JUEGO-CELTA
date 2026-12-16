@@ -85,9 +85,9 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_agenda_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_agenda_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
-  # Performance test of the core (ADR 0029): galsim_bench [--tope-s 20].
+  # Performance tests and profile of the core (ADR 0029, 0041): galsim_bench [--perfil].
   add_executable(galsim_bench apps/galsim_bench/main.cpp)
-  target_link_libraries(galsim_bench PRIVATE galsim::core galsim_build_flags)
+  target_link_libraries(galsim_bench PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_bench PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the food (ADR 0031): galsim_food_criteria --comprobar.
   add_executable(galsim_food_criteria apps/food_criteria/main.cpp)
@@ -184,16 +184,26 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
-    # 15 000 founders for 100 years under a generous budget (ADR 0029). Only in
+    # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full
     # scans and would measure that instead. Run alone with: ctest -L lento.
+    #  - 15 000 founders of the background demography for 100 years;
+    #  - 6 000 founders with the agenda, the food and the skills for a year
+    #    (guards against costs growing with the square of a castro again);
+    #  - a year of the text game (founding of 28) played with its commands.
     set(_galsim_bench_configs Release RelWithDebInfo)
-    if(CMAKE_CONFIGURATION_TYPES)
-      add_test(NAME rendimiento_castro_15000 COMMAND galsim_bench --tope-s 20 CONFIGURATIONS ${_galsim_bench_configs})
-      set_tests_properties(rendimiento_castro_15000 PROPERTIES LABELS lento TIMEOUT 300)
-    elseif(CMAKE_BUILD_TYPE IN_LIST _galsim_bench_configs)
-      add_test(NAME rendimiento_castro_15000 COMMAND galsim_bench --tope-s 20)
-      set_tests_properties(rendimiento_castro_15000 PROPERTIES LABELS lento TIMEOUT 300)
-    endif()
+    function(galsim_bench_test name)
+      if(CMAKE_CONFIGURATION_TYPES)
+        add_test(NAME ${name} COMMAND galsim_bench ${ARGN} CONFIGURATIONS ${_galsim_bench_configs})
+      elseif(CMAKE_BUILD_TYPE IN_LIST _galsim_bench_configs)
+        add_test(NAME ${name} COMMAND galsim_bench ${ARGN})
+      else()
+        return()
+      endif()
+      set_tests_properties(${name} PROPERTIES LABELS lento TIMEOUT 300)
+    endfunction()
+    galsim_bench_test(rendimiento_castro_15000 --tope-s 8)
+    galsim_bench_test(rendimiento_sistemas_6000 --castro 6000 --sistemas --years 1 --tope-s 20)
+    galsim_bench_test(rendimiento_texto --fundacion --texto --tope-s 1)
   endif()
 endif()

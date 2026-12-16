@@ -52,6 +52,18 @@ public:
     virtual OrderResult on_order(World& /*world*/, const Order& /*order*/) { return OrderResult::not_mine(); }
 };
 
+// Watches the daily loop of a world, for profiling tools only (galsim_bench
+// --perfil, ADR 0041). It sees which system runs, never the state, and cannot
+// change anything: a world with an observer runs and hashes exactly as one
+// without. Index = registration order; index == system_count() is the
+// application of the day's orders.
+class SystemObserver {
+public:
+    virtual ~SystemObserver() = default;
+    virtual void before(std::size_t index) = 0;
+    virtual void after(std::size_t index) = 0;
+};
+
 struct WorldConfig {
     std::uint64_t seed = 1;
     std::int32_t start_year = from_bce(500);  // Astronomical year.
@@ -71,6 +83,11 @@ public:
     System* add_system(std::unique_ptr<System> system);
 
     void step_days(std::int64_t days);
+
+    // Profiling (see SystemObserver): not owned, not saved; nullptr = none.
+    void set_observer(SystemObserver* observer) noexcept { observer_ = observer; }
+    std::size_t system_count() const noexcept { return systems_.size(); }
+    std::string_view system_name(std::size_t index) const noexcept;
 
     Date date() const noexcept { return date_from_days(config_.start_year, days_elapsed_); }
     std::int64_t days_elapsed() const noexcept { return days_elapsed_; }
@@ -161,6 +178,7 @@ private:
     People people_;
     OrderQueue orders_;
     std::vector<std::unique_ptr<System>> systems_;
+    SystemObserver* observer_ = nullptr;
 };
 
 // FNV-1a style mixing helper shared by systems that implement state_hash().

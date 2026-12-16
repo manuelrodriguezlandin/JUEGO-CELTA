@@ -1,8 +1,12 @@
 #include "galsim/agenda.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <iterator>
+#include <limits>
+#include <set>
+#include <tuple>
 #include <span>
 #include <utility>
 
@@ -624,6 +628,57 @@ struct Family {
     std::int64_t guests_arms = 0;   // members of families this one fetches water for
 };
 
+// Children of everyone who ever lived (compressed rows, any order), for
+// finding kin by walking down from someone's ancestors (ADR 0041): two people
+// linked within Ancestry::kMaxDepth generations share an ancestor X, and the
+// second one is a descendant of X. Walking down from the first person's
+// ancestors only meets their kin, instead of scanning the whole population.
+class Descendants {
+public:
+    explicit Descendants(std::span<const Person> all) : begin_(all.size() + 2, 0) {
+        for (const Person& c : all) {
+            if (c.mother != kNobody) ++begin_[c.mother + 1];
+            if (c.father != kNobody) ++begin_[c.father + 1];
+        }
+        for (std::size_t i = 1; i < begin_.size(); ++i) begin_[i] += begin_[i - 1];
+        list_.resize(begin_.back());
+        std::vector<std::uint32_t> fill(begin_.begin(), begin_.end() - 1);
+        for (const Person& c : all) {
+            if (c.mother != kNobody) list_[fill[c.mother]++] = c.id;
+            if (c.father != kNobody) list_[fill[c.father]++] = c.id;
+        }
+    }
+    // Everyone who may be linked to the person of `mine` with up_a + up_b <=
+    // max_total (Ancestry::kMaxDepth at most on each side): the ancestors X
+    // of `mine` and their descendants down to max_total - generation(X)
+    // generations. Ascending ids, no repeats, dead people included.
+    void kin_of(const Ancestry& mine, int max_total, std::vector<PersonId>& out) {
+        out.clear();
+        for (const Ancestry::Entry& e : mine) {
+            const int down = std::min(Ancestry::kMaxDepth, max_total - static_cast<int>(e.generation));
+            if (down < 0) continue;
+            frontier_.assign(1, e.id);
+            out.push_back(e.id);
+            for (int g = 0; g < down && !frontier_.empty(); ++g) {
+                next_.clear();
+                for (const PersonId f : frontier_) {
+                    next_.insert(next_.end(), list_.begin() + begin_[f], list_.begin() + begin_[f + 1]);
+                }
+                out.insert(out.end(), next_.begin(), next_.end());
+                frontier_.swap(next_);
+            }
+        }
+        std::sort(out.begin(), out.end());
+        out.erase(std::unique(out.begin(), out.end()), out.end());
+    }
+
+private:
+    std::vector<std::uint32_t> begin_;
+    std::vector<PersonId> list_;
+    std::vector<PersonId> frontier_;
+    std::vector<PersonId> next_;
+};
+
 }  // namespace
 
 std::vector<PersonId> provisional_households(const World& world, const AgendaParams& params,
@@ -776,17 +831,20 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
         // Ancestries of the adults, built at most once a day and only if an
         // orphan needs them.
         std::vector<std::optional<Ancestry>> ancestry;
-        for (const PersonId id : people.living()) {
-            const Person& p = all[id - 1];
-            if (!facts[id].planned || facts[id].age >= params.adult_age || key_of[id] != id) continue;
-            if (members[find(id)] != 1) continue;
-            const Ancestry mine(people, id, Ancestry::kMaxDepth);
+        // Kin of an orphan (Descendants, ADR 0041), set up only if one needs it.
+        std::optional<Descendants> descendants;
+        std::vector<PersonId> kin;
+        // Root of the family with the most adults of each settlement, by
+        // settlement id (kNobody: none), built only if an orphan needs it.
+        std::optional<std::vector<PersonId>> family_with_most_adults;
+        // The nearest adult relative of `id` here among `candidates` (ascending ids).
+        const auto nearest = [&](PersonId id, const Ancestry& mine, std::span<const PersonId> candidates) {
+            const SettlementId home = all[id - 1].home;
             PersonId best = kNobody;
             int best_total = 0;
             int best_farther = 0;
-            // Without known parents there is no kinship to look for.
-            for (const PersonId other : mine.size() > 1 ? people.living() : std::span<const PersonId>{}) {
-                if (other == id || !same_home_alive(other, p.home) || facts[other].age < params.adult_age) continue;
+            for (const PersonId other : candidates) {
+                if (other == id || !same_home_alive(other, home) || facts[other].age < params.adult_age) continue;
                 if (ancestry.empty()) ancestry.resize(all.size() + 1);
                 if (!ancestry[other]) ancestry[other].emplace(people, other, Ancestry::kMaxDepth);
                 const std::optional<Kinship> link = kinship(mine, *ancestry[other]);
@@ -799,8 +857,49 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
                     best_farther = farther;
                 }
             }
-            if (best == kNobody) {
-                // The family with the most adults here; on a tie, the lowest root.
+            return best;
+        };
+        for (const PersonId id : people.living()) {
+            const Person& p = all[id - 1];
+            if (!facts[id].planned || facts[id].age >= params.adult_age || key_of[id] != id) continue;
+            if (members[find(id)] != 1) continue;
+            const Ancestry mine(people, id, Ancestry::kMaxDepth);
+            PersonId best = kNobody;
+            // Without known parents there is no kinship to look for.
+            if (mine.size() > 1) {
+                if (!descendants) descendants.emplace(all);
+                descendants->kin_of(mine, 2 * Ancestry::kMaxDepth, kin);
+                best = nearest(id, mine, kin);
+                // Debug builds check the shortcut against every living person.
+                assert(best == nearest(id, mine, people.living()));
+            }
+            PersonId target = kNobody;
+            if (best != kNobody) {
+                target = find(key_of[best]);
+            } else {
+                // The family with the most adults here; on a tie, the lowest
+                // root. Only orphans (with no adults) join families during this
+                // loop, so the roots with adults and their counts do not change:
+                // the choice of each settlement is made once (ADR 0041).
+                if (!family_with_most_adults) {
+                    family_with_most_adults.emplace();
+                    std::vector<PersonId>& by_home = *family_with_most_adults;
+                    for (const PersonId other : people.living()) {
+                        if (!facts[other].planned) continue;
+                        const SettlementId home = all[other - 1].home;
+                        if (home >= by_home.size()) by_home.resize(home + 1, kNobody);
+                        const PersonId r = find(key_of[other]);
+                        const PersonId current = by_home[home];
+                        if (adults[r] > 0 && (current == kNobody || adults[r] > adults[current] ||
+                                              (adults[r] == adults[current] && r < current))) {
+                            by_home[home] = r;
+                        }
+                    }
+                }
+                const std::vector<PersonId>& by_home = *family_with_most_adults;
+                target = p.home < by_home.size() ? by_home[p.home] : kNobody;
+#ifndef NDEBUG
+                // Debug builds check it against the scan of every living person.
                 std::uint32_t most = 0;
                 for (const PersonId other : people.living()) {
                     if (other == id || !same_home_alive(other, p.home)) continue;
@@ -810,9 +909,10 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
                         best = other;
                     }
                 }
+                assert(target == (best == kNobody ? kNobody : find(key_of[best])));
+#endif
             }
-            if (best == kNobody) continue;
-            const PersonId target = find(key_of[best]);
+            if (target == kNobody) continue;
             join(id, target);
             members[target] += 1;
         }
@@ -930,12 +1030,19 @@ void AgendaSystem::plan_today(const World& world) {
         const auto supports = [](const Family& f) { return f.hearth && f.arms; };
         // Adult women of families that can help, gathered once.
         std::vector<PersonId> helpers;
+        std::vector<bool> is_helper(all.size() + 1, false);
         for (const PersonId woman : people.living()) {
             const Facts& f = facts[woman];
             if (f.planned && all[woman - 1].sex == Sex::Female && f.age >= params.adult_age && supports(families[f.family])) {
                 helpers.push_back(woman);
+                is_helper[woman] = true;
             }
         }
+        std::optional<Descendants> descendants;
+        std::vector<PersonId> kin;
+        // Supporting families by (settlement, mouths, index), built only if a
+        // family without kin needs one.
+        std::optional<std::set<std::tuple<SettlementId, std::int64_t, std::size_t>>> by_mouths;
         for (std::size_t g = 0; g < families.size(); ++g) {
             Family& family = families[g];
             if (family.hearth && family.arms) continue;
@@ -943,45 +1050,94 @@ void AgendaSystem::plan_today(const World& world) {
             int best_total = 0;
             int best_farther = 0;
             PersonId best_woman = kNobody;
+            // The nearest kinswoman of any member of working age: walking down
+            // from their ancestors (ADR 0041) gives the same choice as looking
+            // at every helper, whose order does not matter (ties go to the
+            // lowest id).
+            const auto consider = [&](PersonId member, PersonId woman, std::size_t& best_family, int& best_t,
+                                      int& best_f, PersonId& best_w) {
+                const Facts& f = facts[woman];
+                if (f.family == g || all[woman - 1].home != family.home) return;
+                const std::optional<Kinship> link = kinship(ancestry_of(member), ancestry_of(woman));
+                if (!link) return;
+                const int total = link->up_a + link->up_b;
+                const int farther = link->farther();
+                if (total > params.max_host_kinship) return;
+                if (best_family == SIZE_MAX || total < best_t || (total == best_t && farther < best_f) ||
+                    (total == best_t && farther == best_f && woman < best_w)) {
+                    best_family = f.family;
+                    best_t = total;
+                    best_f = farther;
+                    best_w = woman;
+                }
+            };
             for (const PersonId member : family.members) {
                 if (facts[member].age < params.work_age) continue;
-                for (const PersonId woman : helpers) {
-                    const Facts& f = facts[woman];
-                    if (f.family == g || all[woman - 1].home != family.home) continue;
-                    const std::optional<Kinship> link = kinship(ancestry_of(member), ancestry_of(woman));
-                    if (!link) continue;
-                    const int total = link->up_a + link->up_b;
-                    const int farther = link->farther();
-                    if (total > params.max_host_kinship) continue;
-                    if (best == SIZE_MAX || total < best_total || (total == best_total && farther < best_farther) ||
-                        (total == best_total && farther == best_farther && woman < best_woman)) {
-                        best = f.family;
-                        best_total = total;
-                        best_farther = farther;
-                        best_woman = woman;
+                if (!descendants) descendants.emplace(all);
+                descendants->kin_of(ancestry_of(member), params.max_host_kinship, kin);
+                for (const PersonId woman : kin) {
+                    if (woman < is_helper.size() && is_helper[woman]) {
+                        consider(member, woman, best, best_total, best_farther, best_woman);
                     }
                 }
             }
-            if (best == SIZE_MAX) {
-                // No kin: the supporting family with the fewest mouths (members
-                // and guests so far); on a tie, the first one.
-                std::int64_t least = 0;
-                for (std::size_t o = 0; o < families.size(); ++o) {
-                    const Family& other = families[o];
-                    if (o == g || other.home != family.home || !supports(other)) continue;
-                    const std::int64_t mouths = static_cast<std::int64_t>(other.members.size()) +
-                                                std::max(other.guests_hearth, other.guests_arms);
-                    if (best == SIZE_MAX || mouths < least) {
-                        best = o;
-                        least = mouths;
+#ifndef NDEBUG
+            {
+                // Debug builds check the shortcut against every helper.
+                std::size_t check = SIZE_MAX;
+                int check_total = 0;
+                int check_farther = 0;
+                PersonId check_woman = kNobody;
+                for (const PersonId member : family.members) {
+                    if (facts[member].age < params.work_age) continue;
+                    for (const PersonId woman : helpers) {
+                        consider(member, woman, check, check_total, check_farther, check_woman);
                     }
                 }
+                assert(check == best && check_woman == best_woman);
+            }
+#endif
+            const auto mouths_of = [](const Family& f) {
+                return static_cast<std::int64_t>(f.members.size()) + std::max(f.guests_hearth, f.guests_arms);
+            };
+            if (best == SIZE_MAX) {
+                // No kin: the supporting family with the fewest mouths (members
+                // and guests so far); on a tie, the first one. Kept ordered by
+                // settlement (ADR 0041) instead of looking at every family for
+                // every family in need.
+                if (!by_mouths) {
+                    by_mouths.emplace();
+                    for (std::size_t o = 0; o < families.size(); ++o) {
+                        if (supports(families[o])) by_mouths->emplace(families[o].home, mouths_of(families[o]), o);
+                    }
+                }
+                const auto it = by_mouths->lower_bound({family.home, std::numeric_limits<std::int64_t>::min(), 0});
+                if (it != by_mouths->end() && std::get<0>(*it) == family.home) best = std::get<2>(*it);
+#ifndef NDEBUG
+                {
+                    // Debug builds check it against every family.
+                    std::size_t check = SIZE_MAX;
+                    std::int64_t least = 0;
+                    for (std::size_t o = 0; o < families.size(); ++o) {
+                        const Family& other = families[o];
+                        if (o == g || other.home != family.home || !supports(other)) continue;
+                        if (check == SIZE_MAX || mouths_of(other) < least) {
+                            check = o;
+                            least = mouths_of(other);
+                        }
+                    }
+                    assert(check == best);
+                }
+#endif
             }
             if (best == SIZE_MAX) continue;
             family.host = best;
+            Family& host = families[best];
+            if (by_mouths) by_mouths->erase({host.home, mouths_of(host), best});
             const auto size = static_cast<std::int64_t>(family.members.size());
-            if (!family.hearth) families[best].guests_hearth += size;
-            if (!family.arms) families[best].guests_arms += size;
+            if (!family.hearth) host.guests_hearth += size;
+            if (!family.arms) host.guests_arms += size;
+            if (by_mouths) by_mouths->emplace(host.home, mouths_of(host), best);
         }
     }
 

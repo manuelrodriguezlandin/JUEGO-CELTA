@@ -41,7 +41,13 @@ jobs:
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }}
       - name: Test
-        run: ctest --preset ${{ matrix.preset }}
+        run: ctest --preset ${{ matrix.preset }} -LE lento
+      # Performance tests (ADR 0029, 0041): only in the optimized builds (the
+      # sanitize build is Debug and does not register them). Verbose, so the
+      # times of each run stay in the log.
+      - name: Performance (ctest -L lento)
+        if: matrix.preset != 'sanitize'
+        run: ctest --preset ${{ matrix.preset }} -L lento -V
       - name: Simulation report (smoke run)
         if: matrix.name == 'linux-gcc'
         run: python3 tools/informe_simulacion.py --galsim build/release/sim/galsim --partidas 5 --anios 20 --html "$RUNNER_TEMP/simulacion.html"

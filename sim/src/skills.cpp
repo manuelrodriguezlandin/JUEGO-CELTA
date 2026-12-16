@@ -1,6 +1,7 @@
 #include "galsim/skills.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <iterator>
 #include <numeric>
@@ -768,6 +769,55 @@ void SkillsSystem::on_day(World& world) {
     std::sort(order_.begin(), order_.end());
     taking_.assign(entries_.size(), 0);
     constexpr std::uint64_t kGroupMask = ~std::uint64_t{0xF};
+    // Who counts as family (is_family) is the household and a short list of
+    // kin: parents, grandparents, uncles and aunts, brothers and sisters.
+    // Looking them up in the group (the household by its own list of
+    // positions, with a cursor past the masters already full), instead of
+    // asking is_family of every master, gives the same choice without the
+    // cost growing with the square of the group (ADR 0041). The children of
+    // today's active people are indexed once.
+    std::vector<std::uint32_t> kids_begin;  // by parent id
+    std::vector<PersonId> kids_list;
+    const auto build_indexes = [&] {
+        const auto csr = [&](std::vector<std::uint32_t>& begin, std::vector<PersonId>& list, auto&& keys) {
+            begin.assign(all.size() + 2, 0);
+            for (const PersonId id : active_) keys(id, [&](PersonId k) { ++begin[k + 1]; });
+            for (std::size_t i = 1; i < begin.size(); ++i) begin[i] += begin[i - 1];
+            list.resize(begin.back());
+            std::vector<std::uint32_t> fill(begin.begin(), begin.end() - 1);
+            for (const PersonId id : active_) keys(id, [&](PersonId k) { list[fill[k]++] = id; });
+        };
+        csr(kids_begin, kids_list, [&](PersonId id, auto&& add) {
+            const Person& p = all[id - 1];
+            if (p.mother != kNobody) add(p.mother);
+            if (p.father != kNobody) add(p.father);
+        });
+    };
+    std::vector<PersonId> family_of;
+    const auto gather_family = [&](PersonId a) {
+        family_of.clear();
+        const auto add_range = [&](const std::vector<std::uint32_t>& begin, const std::vector<PersonId>& list,
+                                   PersonId key) {
+            if (key == kNobody || key + 1 >= begin.size()) return;
+            family_of.insert(family_of.end(), list.begin() + begin[key], list.begin() + begin[key + 1]);
+        };
+        const Person& pa = all[a - 1];
+        for (const PersonId parent : {pa.mother, pa.father}) {
+            if (parent == kNobody) continue;
+            family_of.push_back(parent);                       // parent
+            add_range(kids_begin, kids_list, parent);          // brothers and sisters
+            const Person* pp = people.find(parent);
+            if (pp == nullptr) continue;
+            for (const PersonId grand : {pp->mother, pp->father}) {
+                if (grand == kNobody) continue;
+                family_of.push_back(grand);                    // grandparent
+                add_range(kids_begin, kids_list, grand);       // uncles and aunts (and the parent)
+            }
+        }
+    };
+    std::vector<std::pair<PersonId, std::uint32_t>> in_group;  // (person, position j), sorted
+    std::vector<std::pair<PersonId, std::uint32_t>> by_house;  // (household, position j), sorted
+    std::vector<std::uint32_t> house_cursor;  // at the first entry of a household: masters skipped as full
     for (std::size_t begin = 0; begin < order_.size();) {
         std::size_t end = begin + 1;
         while (end < order_.size() && (order_[end].first & kGroupMask) == (order_[begin].first & kGroupMask)) ++end;
@@ -775,24 +825,94 @@ void SkillsSystem::on_day(World& world) {
             return kMaxLevel - static_cast<std::int32_t>(order_[k].first & 0xF);
         };
         if (end - begin > 1 && lvl(begin) >= c.master_min_level) {
+            if (kids_begin.empty()) build_indexes();
+            in_group.clear();
+            for (std::size_t j = begin; j < end; ++j) {
+                in_group.emplace_back(entries_[order_[j].second].id, static_cast<std::uint32_t>(j));
+            }
+            std::sort(in_group.begin(), in_group.end());
+            by_house.clear();
+            for (std::size_t j = begin; j < end; ++j) {
+                const PersonId h = agenda_->household_of(entries_[order_[j].second].id);
+                if (h != kNobody) by_house.emplace_back(h, static_cast<std::uint32_t>(j));
+            }
+            std::sort(by_house.begin(), by_house.end());
+            house_cursor.assign(by_house.size(), 0);
+            std::size_t free_from = begin;  // masters before it have no room (taking_ only grows)
             // Apprentices from the lowest level (the end of the group).
             for (std::size_t i = end; i-- > begin;) {
                 Entry& app = entries_[order_[i].second];
-                const std::int32_t need = lvl(i) + c.master_min_gap;
-                std::size_t chosen = SIZE_MAX;
-                bool family = false;
-                for (std::size_t j = begin; j < end; ++j) {
-                    if (lvl(j) < c.master_min_level || lvl(j) < need) break;
-                    const std::uint32_t m = order_[j].second;
-                    if (entries_[m].id == app.id || taking_[m] >= c.master_max_apprentices) continue;
-                    const bool fam = is_family(people, app.id, entries_[m].id);
-                    if (chosen == SIZE_MAX || (fam && !family)) {
-                        chosen = m;
-                        family = fam;
+                const std::int32_t need = std::max(lvl(i) + c.master_min_gap, c.master_min_level);
+                // Masters are in [begin, stop): levels do not go up along the group.
+                std::size_t stop = begin;
+                {
+                    std::size_t lo = begin;
+                    std::size_t hi = end;
+                    while (lo < hi) {
+                        const std::size_t mid = lo + (hi - lo) / 2;
+                        if (lvl(mid) >= need) lo = mid + 1;
+                        else hi = mid;
                     }
-                    if (family) break;
+                    stop = lo;
                 }
-                if (chosen == SIZE_MAX) continue;
+                const auto room = [&](std::size_t j) {
+                    const std::uint32_t m = order_[j].second;
+                    return entries_[m].id != app.id && taking_[m] < c.master_max_apprentices;
+                };
+                while (free_from < end && taking_[order_[free_from].second] >= c.master_max_apprentices) ++free_from;
+                std::size_t first = free_from;
+                while (first < stop && !room(first)) ++first;
+                std::size_t kin = SIZE_MAX;
+                const PersonId home_of_app = agenda_->household_of(app.id);
+                if (home_of_app != kNobody) {
+                    const auto first_of_house =
+                        std::lower_bound(by_house.begin(), by_house.end(), std::make_pair(home_of_app, std::uint32_t{0}));
+                    const auto at0 = static_cast<std::size_t>(first_of_house - by_house.begin());
+                    std::uint32_t& cursor = house_cursor[at0];
+                    for (std::size_t k = at0 + cursor; k < by_house.size() && by_house[k].first == home_of_app; ++k) {
+                        const std::size_t j = by_house[k].second;
+                        if (j >= stop) break;
+                        if (taking_[order_[j].second] >= c.master_max_apprentices) {
+                            if (k == at0 + cursor) ++cursor;  // full for good
+                            continue;
+                        }
+                        if (room(j)) {
+                            kin = j;
+                            break;
+                        }
+                    }
+                }
+                gather_family(app.id);
+                for (const PersonId f : family_of) {
+                    if (f == app.id) continue;
+                    auto it = std::lower_bound(in_group.begin(), in_group.end(), std::make_pair(f, std::uint32_t{0}));
+                    for (; it != in_group.end() && it->first == f; ++it) {
+                        if (it->second < stop && it->second < kin && room(it->second)) kin = it->second;
+                    }
+                }
+                const bool family = kin != SIZE_MAX;
+                const std::size_t pick = family ? kin : first;
+#ifndef NDEBUG
+                {
+                    // Debug builds check the shortcut against asking is_family of every master.
+                    std::size_t chosen = SIZE_MAX;
+                    bool fam_seen = false;
+                    for (std::size_t j = begin; j < end; ++j) {
+                        if (lvl(j) < c.master_min_level || lvl(j) < lvl(i) + c.master_min_gap) break;
+                        const std::uint32_t m = order_[j].second;
+                        if (entries_[m].id == app.id || taking_[m] >= c.master_max_apprentices) continue;
+                        const bool fam = is_family(people, app.id, entries_[m].id);
+                        if (chosen == SIZE_MAX || (fam && !fam_seen)) {
+                            chosen = j;
+                            fam_seen = fam;
+                        }
+                        if (fam_seen) break;
+                    }
+                    assert(chosen == (pick < stop ? pick : SIZE_MAX) && (chosen == SIZE_MAX || fam_seen == family));
+                }
+#endif
+                if (pick >= stop) continue;
+                const std::uint32_t chosen = order_[pick].second;
                 ++taking_[chosen];
                 app.teacher = entries_[chosen].id;
                 app.family = family;
