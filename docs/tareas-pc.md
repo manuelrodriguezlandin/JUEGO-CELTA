@@ -44,13 +44,47 @@ Si el director prefiere adelantarlo, puede seguir la opción manual de abajo.
 
 Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
 
-## 2. ⏳ Instalar las herramientas (en la primera sesión en el PC: la porción vertical en Unreal empieza en cuanto haya acceso, ADR 0014)
+## 2. ⏳ Sesión del fin de semana (19–20 de diciembre de 2026, PC del hermano; 0044 §4)
 
-Se detallará paso a paso cuando llegue el momento. Resumen de lo que hará falta:
-1. **Git** y **Git LFS** (para clonar el repositorio y guardar archivos grandes).
-2. **Visual Studio** con la carga de trabajo *Desarrollo de juegos con C++*. Ojo: la página de Epic y otras fuentes no coinciden sobre si usar Visual Studio 2022 (17.14) o 2026 con UE 5.8; se comprobará en la página oficial justo antes de instalar.
-3. **Epic Games Launcher** y **Unreal Engine 5.8** (unos 100 GB con las opciones necesarias).
-4. **CMake** y **Claude Code** en el PC.
+**Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–3 h el día de la sesión. Las descargas, mejor el viernes por la noche, porque son muchos GB.
+
+**Comprobado el 16-12-2026** en las páginas oficiales de Epic: [requisitos](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine) y [Visual Studio](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine). La última versión con tabla de compatibilidad es la **5.8**; la documentación ya lleva el rótulo 5.9. Ese día se instala la más nueva que el lanzador dé como estable.
+
+### 2.1 Antes de empezar (5 minutos)
+1. **Espacio:** unos **300 GB libres** en un disco SSD. Unreal ocupa del orden de 100–150 GB y Visual Studio unos 40–60 GB; son estimaciones del estudio, porque Epic no da la cifra. Si hay dos discos, usad el más rápido.
+2. **Cuentas** (las creáis vosotros; el estudio no crea cuentas):
+   - una cuenta de **Epic Games**, gratis, para descargar Unreal;
+   - tu cuenta de **Claude**, para abrir Claude Code en ese PC;
+   - tu cuenta de **GitHub** (ya la tienes), solo si el estudio tiene que subir cambios desde ese PC. Para descargar el proyecto no hace falta, porque es público.
+3. **Windows 11** al día (Windows Update) y el controlador de la tarjeta gráfica al día (NVIDIA App o AMD Software).
+
+### 2.2 Instalar, en este orden (sobre todo esperar descargas)
+1. **Git para Windows**: https://git-scm.com/download/win. Siguiente, siguiente… dejando las opciones por defecto; ya trae Git LFS.
+2. **Python 3**: https://www.python.org/downloads/. En la primera pantalla, marca **«Add python.exe to PATH»**.
+3. **Visual Studio 2026 Community** (gratis): https://visualstudio.microsoft.com/. Epic lo recomienda para el desarrollo general; con la 5.8 vale también la 2022 versión 17.14 o posterior. En el instalador marca estas cargas de trabajo:
+   - **Desarrollo de juegos con C++**, y en su lista de la derecha, **Unreal Engine installer** y **Windows 11 SDK** (el más nuevo);
+   - **Desarrollo para el escritorio con C++** (trae CMake);
+   - **Desarrollo de escritorio de .NET**.
+4. **Epic Games Launcher**: https://store.epicgames.com/download. Entra con la cuenta de Epic, ve a **Unreal Engine → Biblioteca → +** y elige la versión estable más nueva (5.8 o posterior). En **Opciones**, deja marcados *Core Components*, *Starter Content* y *Templates and Feature Packs*. *Editor symbols for debugging* es opcional y ocupa mucho.
+5. **Claude Code**: sigue la guía oficial de instalación para Windows de la documentación de Claude Code. Para trabajar con el estudio, lo más cómodo es instalar también la **app de escritorio de Claude**.
+
+### 2.3 Bajar el proyecto (2 minutos)
+Abre **PowerShell** (botón de Inicio, escribe «PowerShell») y copia estas dos líneas. Una ruta corta como `C:\Lethes` evita problemas de Unreal con las rutas largas.
+
+```powershell
+git clone https://github.com/manuelrodriguezlandin/JUEGO-CELTA.git C:\Lethes
+cd C:\Lethes
+```
+
+### 2.4 El día de la sesión: dos formas de trabajar
+- **a ★ El estudio trabaja desde aquí en ese PC.** En la app de escritorio de Claude, añade la carpeta `C:\Lethes` en *Ajustes → Claude Code → Remote Control*, o ejecuta `claude remote-control` en PowerShell dentro de `C:\Lethes`. Después escribe aquí «el PC está listo»: el estudio pide permiso para usar esa carpeta (lo apruebas tú) y sigue con la misma memoria y el mismo equipo.
+- **b Una sesión nueva en ese PC:** en PowerShell, dentro de `C:\Lethes`, escribe `claude`, entra con tu cuenta y dile: «Empieza por docs/tareas-pc.md».
+
+### 2.5 Lo que hará el estudio esa tarde (no tienes que hacer nada)
+1. Medir el PC (§1) y fijar los objetivos de fotogramas por segundo.
+2. Compilar el núcleo con Visual Studio y pasar sus pruebas (`cmake --preset windows`, `ctest --preset windows`), y medir su coste (§3.3).
+3. Crear el proyecto de Unreal en `game/`, conectar el núcleo (§3) y abrir una primera escena: el cerro de Castrolandín con el relieve real (§5) y gente simulada moviéndose.
+4. Apuntar aquí lo que haya salido y lo que falte.
 
 ## 3. 💤 Integrar el núcleo de simulación en Unreal
 
