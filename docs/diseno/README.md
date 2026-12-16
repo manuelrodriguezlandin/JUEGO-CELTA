@@ -54,12 +54,12 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
   - la pausa, guardar y cargar, las opciones, el códice y los atajos, cada pantalla con su versión en `galsim_texto`.
 
   Los detalles van como provisionales P186–P199. Iria lo revisa antes de main.
-- [`campanas.md`](campanas.md): **campañas y campaña de Castrolandín** (0036; 16-12-2026). Contiene:
-  - capítulos, objetivos, sucesos con condiciones, premios, cómo se gana y cómo se pierde;
-  - «Castrolandín: los del cerro nuevo» en 7 capítulos, el primero completo;
-  - cinco campañas futuras.
+- [`campanas.md`](campanas.md): **Castrolandín, la campaña tutorial (boceto)** (0036, 0038, 0039; 16-12-2026). Contiene:
+  - el boceto de una página para el director;
+  - «Castrolandín: los del cerro nuevo» en 4 capítulos y unos 20 años, sin Roma, cada uno con lo que enseña, sus objetivos obligatorios y de influencia y sus sucesos;
+  - en el apéndice, ideas para otras campañas (la de Roma, con la rama «si gana Roma»).
 
-  Los detalles van como provisionales P200–P209 y hay tres preguntas de rumbo (§9). Iria lo revisa antes de main.
+  Los detalles van como provisionales P200–P218; sin preguntas de rumbo. La versión anterior (la saga de siete capítulos hasta Roma) está en [`archivo/campanas-v1-saga-hasta-roma.md`](archivo/campanas-v1-saga-hasta-roma.md).
 - [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio; puesto al día con 0012–0018 el 15-12.
 - [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 

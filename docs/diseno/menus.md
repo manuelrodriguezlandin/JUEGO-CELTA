@@ -6,7 +6,7 @@ _Roi (jugabilidad), 16-12-2026. Primera parte del encargo de [0036](../decisione
 - **Decidido:** lo que ya aprobó el director, con su decisión.
 - **Provisional (P185–P199):** detalle que el estudio aplica con su recomendación sin esperar (0020 §2); tabla en §17 y en `decisiones/provisionales.md`. Xoán lo enseña en la maqueta y el director lo cambia si quiere.
 - **Propuesta:** el resto, de Roi.
-- **Sin preguntas de rumbo propias.** Todo lo que el jugador notaría en los menús sale de decisiones ya tomadas (visión, 0004, 0014, 0018, 0025, 0028, 0031, 0033) o es detalle que el director juzgará mejor pulsando la maqueta que leyendo una pregunta. Las de rumbo del encargo están en `campanas.md` §9. Dos preguntas ya pendientes condicionan los menús, que están diseñados para servir con cualquier respuesta: la **6** (el tiempo corre o va por estaciones) y la **8** (qué épocas y fechas se pueden elegir).
+- **Sin preguntas de rumbo propias.** Todo lo que el jugador notaría en los menús sale de decisiones ya tomadas (visión, 0004, 0014, 0018, 0025, 0028, 0031, 0033) o es detalle que el director juzgará mejor pulsando la maqueta que leyendo una pregunta. Las de rumbo del encargo de campañas ya están respondidas (0038, 0039; `campanas.md` §11). Dos preguntas ya pendientes condicionan los menús, que están diseñados para servir con cualquier respuesta: la **6** (el tiempo corre o va por estaciones) y la **8** (qué épocas y fechas se pueden elegir).
 
 ---
 
@@ -81,8 +81,8 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 | S13 | Opciones | S1, S10 | atrás |
 | S14 | Códice | S1, S10, «¿Qué se sabe?» en cualquier ficha, tecla L | atrás |
 | S15 | Historia: objetivos y capítulo de la campaña | S8 (tecla H), S10 | atrás |
-| S16 | Fin de capítulo | Se cumple o vence el objetivo principal (`campanas.md` §3) | S8 (seguir) o S7 (saltar al siguiente) |
-| S17 | Fin de la partida: victoria o castro perdido | `campanas.md` §3.4 | S8 (seguir en partida libre) o S1 |
+| S16 | Fin de capítulo | Se resuelven los objetivos obligatorios del capítulo (`campanas.md` §1, P211) | S8 (seguir) o S7 (pasar al siguiente) |
+| S17 | Fin de la partida: victoria, final a medias o castro perdido | `campanas.md` §4.4 (P218) | S8 (seguir en partida libre) o S1 |
 | S18 | ¿Con quién sigues? | Muere la tuya (0025 §1) | S9 con la elegida o S8 |
 | S19 | Confirmar salida («¿Guardar antes?») | S1, S10 | S1, cerrar el juego, atrás |
 
@@ -137,7 +137,7 @@ CAMPAÑAS
  │ CASTROLANDÍN                 │  │ EL RÍO DEL OLVIDO            │  │ BARCOS DEL SUR               │
  │ Los del cerro nuevo          │  │ 138–136 a. C. · entre el     │  │ 61–60 a. C. · la costa de    │
  │ Cuntis · desde el 300 a. C.  │  │ Limia y el Miño              │  │ los ártabros                 │
- │ 7 capítulos · 1 disponible   │  │ Llegará con Roma (fase 7)    │  │ Llegará con Roma (fase 7)    │
+ │ Para aprender · 4 capítulos  │  │ Llegará con Roma (fase 7)    │  │ Llegará con Roma (fase 7)    │
  │ [ Ver ]                      │  │ (gris)                       │  │ (gris)                       │
  └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
 ```
@@ -146,18 +146,15 @@ CAMPAÑAS
 CASTROLANDÍN · LOS DEL CERRO NUEVO
 Cuntis, valle del Umia · primavera del 300 a. C.
 
-En esta historia, seis casas de Alto do Castro suben al cerro de enfrente a fundar un castro propio.
-Tienen grano para unas semanas, la siembra de otoño ya verde y un invierno por delante sin techo.
+En esta historia, varias casas de Alto do Castro se van al cerro de enfrente a fundar un castro propio.
+Tienen grano para unas semanas, la siembra de otoño ya verde y las casas por levantar antes de que llegue el invierno.
 Lo que pase después depende de ellas, y un poco de ti.
 
-CAPÍTULOS
-  1  El cerro nuevo             300–299 a. C.    disponible
-  2  Echar raíces               299–c. 290 a. C. llegará con la construcción (fase 2)
-  3  El castro de piedra        s. II a. C.      llegará con la construcción y la economía
-  4  Noticias del sur           138–136 a. C.    llegará con la política y Roma
-  5  Velas en la costa          61–60 a. C.      llegará con Roma
-  6  La guerra de Augusto       29–19 a. C.      llegará con la guerra y Roma
-  7  Bajo Roma                  desde c. 15 a. C. llegará con Roma
+CAPÍTULOS · una campaña para aprender a jugar · unos 20 años de juego · unas 5–6 horas
+  1  El cerro nuevo          el primer año                    disponible
+  2  La segunda siega        el segundo año                   disponible
+  3  Echar raíces            hasta el décimo año, más o menos  llegará con la construcción (fase 2)
+  4  Un castro de verdad     hasta el vigésimo, más o menos    llegará con la construcción (fase 2)
 
 ¿Qué se sabe?  Reconstruido · La fundación hacia el 300 a. C. es una reconstrucción: lo más antiguo publicado del castro
                es, probablemente, del s. II a. C.  →  Códice: «¿Cuándo se fundó Castrolandín?»
@@ -218,13 +215,13 @@ Decidido en 0025 §1: al empezar, el jugador elige a una persona del grupo funda
 ¿QUIÉN ERES TÚ?                                          Puedes cambiar de persona cuando quieras; esta es la tuya.
 
   Tres maneras de empezar:
-   ▸ Boutia, 38, viuda. Su casa no tiene techo y en la de su hermano no caben.      [ Ser Boutia ]
-   ▸ Medamus, 27, recién casado. Dos en una casa de postes; todo por hacer.         [ Ser Medamus ]
-   ▸ Reburrus, 42, cabeza de la casa más grande. Le escuchan; le piden mucho.      [ Ser Reburrus ]
+   ▸ Boutius, 30. Su casa es la que sube con menos grano, y la siega queda lejos.  [ Ser Boutius ]
+   ▸ Veroblius, 22, y Reburra, 19. Dos en una casa, sin hijos; todo por hacer.     [ Ser Veroblius ] [ Ser Reburra ]
+   ▸ Burnus, 48. Cabeza de la casa que más pesa en la asamblea. Lo que dice, cuenta. [ Ser Burnus ]
 
   O cualquiera desde los 12 años, casa por casa:
-   CASA DE REBURRUS (6)   Reburrus 42 · Albura 39 · Andergus 12 · ...      (los menores de 12, en gris: «Solo desde los 12 años»)
-   CASA DE CAMALUS (5)    ...
+   CASA DE REBURRUS (3)   Reburrus 36 · Camalus 10 · Boutius 7      (los menores de 12, en gris: «Solo desde los 12 años»)
+   CASA DE ALLUQUIUS (5)  ...
    ...
 
   [ Elegir después ]  Empiezas como organizador; te lo pediremos la primera vez que bajes a alguien.
@@ -237,7 +234,7 @@ Decidido en 0025 §1: al empezar, el jugador elige a una persona del grupo funda
 
 ### 3.7 La estampa de carga (S7)
 
-Mientras se crea o carga la partida: una lámina (Xoán) y 3–5 líneas en la voz del códice, sobria y con fechas (`codice/README.md`, «Cómo se escribe»). En una campaña, la estampa del capítulo (`campanas.md` §3.1); en partida libre, una del lugar y la estación. Debajo, un consejo de juego al azar de una lista corta («Antes de proponer, sondea: verás qué piensa cada casa»).
+Mientras se crea o carga la partida: una lámina (Xoán) y 3–5 líneas en la voz del códice, sobria y con fechas (`codice/README.md`, «Cómo se escribe»). En una campaña, la estampa del capítulo (`campanas.md` §4); en partida libre, una del lugar y la estación. Debajo, un consejo de juego al azar de una lista corta («Antes de proponer, sondea: verás qué piensa cada casa»).
 
 ## 4. Jugando como gestor (S8)
 
@@ -249,19 +246,19 @@ Una **barra arriba**, fina, y una **fila de botones abajo**. Todo lo demás, a d
 ┌───────────────────────────────────────────────────────────────────────────────────────────────────┐
 │ VERANO · 300 a. C. · media mañana · nublado, sin viento     ‖  ▶  ▶▶  ▶▶▶  ▶|      Castrolandín: 26  │
 │ Comida: unas 4–6 semanas (ninguna apartada) · Ración prudente · Asamblea: en 88 días (otoño)        │
-│ Historia: «Que ninguna casa pase el hueco con hambre» (hasta la siega)                    [H]       │
+│ Historia: «Que el cerro sea casa» (antes del invierno)                                    [H]       │
 │                                                                                     ┌────────────┐ │
 │                                                                                     │ AVISOS     │ │
 │                         (el castro en 3D: cámara libre)                             │ · Nace una │ │
 │                                                                                     │   niña en  │ │
 │                                                                                     │   casa de  │ │
 │                                                                                     │   Camalus  │ │
-│  ┌ FICHA ─────────────────────────────┐                                              │ · Boutia   │ │
-│  │ CASA DE BOUTIA · 4 (2 brazos)      │                                              │   va justa │ │
+│  ┌ FICHA ─────────────────────────────┐                                              │ · Boutius  │ │
+│  │ CASA DE BOUTIUS · 3 (2 brazos)     │                                              │   va justa │ │
 │  │ Comida: unas 2–4 semanas           │                                              └────────────┘ │
 │  │ Cabaña: sin techo · Ánimo: inquieto│                                                             │
-│  │ Te escuchan: mucho                 │                                                             │
-│  │ [Llevar a Boutia] [¿Qué se sabe?]  │                                                             │
+│  │ Te escuchan: bastante              │                                                             │
+│  │ [Llevar a Boutius] [¿Qué se sabe?] │                                                             │
 │  └────────────────────────────────────┘                                                             │
 │  [C Castro]  [J Asamblea]  [O Obras]  [R Crónica]  [H Historia]  [M Mapa]  [Tab Llevar]  [L Códice] │
 └───────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -274,7 +271,7 @@ Una **barra arriba**, fina, y una **fila de botones abajo**. Todo lo demás, a d
 4. **La comida del castro en semanas, en horquilla** (P39), con la **reserva apartada aparte** (P151): «unas 14–16 semanas, de ellas unas 8 apartadas».
 5. **Las normas en vigor** de la asamblea, en pocas palabras («Ración prudente»).
 6. **La próxima asamblea**, en días y estación.
-7. **En campaña**, el objetivo principal activo, en una línea (`campanas.md` §3.2).
+7. **En campaña**, el objetivo obligatorio activo, en una línea (`campanas.md` §3).
 
 **Avisos**, a la derecha: como mucho cinco a la vista, los más nuevos arriba; cada uno con su causa y, al pulsarlo, la cámara va allí. Se apagan solos en un día de juego salvo los que piden algo (dilema, asamblea). Los avisos de lo bueno y lo malo pesan igual: un nacimiento se ve tanto como una casa que va justa.
 
@@ -321,7 +318,7 @@ El texto no tiene barra fija: la barra es la **cabecera de cada parte**, y los b
 ```
 ── VERANO DEL 300 a. C. · día 97 · Castrolandín · 26 personas ─────────────────────────────
    Comida: unas 4–6 semanas (ninguna apartada) · Normas: ración prudente · Asamblea: en 88 días (otoño)
-   Historia: «Que ninguna casa pase el hueco con hambre» (hasta la siega)
+   Historia: «Que el cerro sea casa» (antes del invierno)
    [ seguir · dia · semana · castro · asamblea · obras · cronica · historia · llevar · pausa · ayuda ]
 ```
 
@@ -331,7 +328,7 @@ El texto no tiene barra fija: la barra es la **cabecera de cada parte**, y los b
 | Asamblea | `asamblea`, `sondear`, `proponer`, `mis-ordenes` | Igual que hoy | Sí |
 | Obras | `obras` | «Llegará con la construcción (fase 2)» | Nueva |
 | Crónica | `cronica [N]` | Las últimas N líneas del registro, con su causa | Nueva (hoy, el resumen del parte) |
-| Historia | `historia` | Capítulo y objetivos (`campanas.md` §8) | Nueva |
+| Historia | `historia` | Capítulo y objetivos (`campanas.md` §6) | Nueva |
 | Mapa | `mapa` | «Llegará con el mapa grande»; hoy, una línea de Alto do Castro | Nueva |
 | Llevar | `llevar <nombre o número>` | Baja a esa persona (§5.5) | Nueva (`primera-persona.md` §12) |
 | Velocidades | `seguir`, `dia [N]`, `semana [N]` | Igual que hoy | Sí |
@@ -438,7 +435,7 @@ PAUSA                                         │  VERANO DEL 300 a. C. · media
   Seguir                                      │
   Guardar                     F5              │  Historia · Capítulo 1: El cerro nuevo
   Cargar                      F9              │   ● Que nadie vuelva al castro viejo
-  Historia: objetivos         H               │   ○ Que ninguna casa pase el hueco con hambre
+  Historia: objetivos         H               │   ○ Nadie pasa hambre hasta la siega
   Códice                      L               │   ○ Que te escuchen
   Opciones                                    │
   Atajos y ayuda              F1              │  Guardado hace 12 minutos («castrolandin»)
@@ -489,7 +486,7 @@ Sobre lo decidido en 0033 (P160–P163). Propuesta para el juego completo (provi
 
 ```
 CARGAR
-  castrolandin            Castrolandín · otoño del 300 a. C. · cap. 1 · 26 personas · llevabas a Boutia    hoy, 18:40
+  castrolandin            Castrolandín · otoño del 300 a. C. · cap. 1 · 27 personas · llevabas a Boutius   hoy, 18:40
   auto · asamblea         Castrolandín · víspera del otoño, 300 a. C. · cap. 1 · 26 personas               hoy, 18:31
   mitad                   Castrolandín · verano del 300 a. C. · partida libre · mundo 7 · Sin ayudas        ayer
 ```
@@ -534,8 +531,8 @@ En el texto: `codice` lista los temas (los archivos de `docs/codice/` mientras n
 
 Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su forma:
 - **S15 Historia:** capítulo, estampa, objetivo principal y secundarios con su estado (● cumplido, ○ en marcha, ✕ fallado, con la causa en una línea) y los sucesos vividos con su «¿Qué se sabe?».
-- **S16 Fin de capítulo:** qué se cumplió y qué no, por qué, cómo queda el castro (la tabla del balance del año, §2.5 del prototipo) y dos botones: **Seguir jugando** (los años hasta el siguiente capítulo) o **Saltar al siguiente capítulo** (`campanas.md` §3.5).
-- **S17 Fin de la partida:** victoria (corta o larga) o castro perdido, con la crónica entera y «lo que pasó de verdad» (el códice del lugar). Botones: **Seguir en partida libre** (si queda gente) y **Volver al inicio**.
+- **S16 Fin de capítulo:** qué se cumplió y qué no, por qué, cómo queda el castro (la tabla del balance del año, §2.5 del prototipo) y dos botones: **Seguir en el día a día** o **Pasar al siguiente capítulo**; en los capítulos 3 y 4 de Castrolandín, además, **dejar pasar el año** (`campanas.md` §4.3, P204).
+- **S17 Fin de la partida:** victoria, final a medias o castro perdido (`campanas.md` §4.4), con la crónica entera y «lo que pasó de verdad» (el códice del lugar). Botones: **Seguir en partida libre** (si queda gente) y **Volver al inicio**.
 - **S18 ¿Con quién sigues?:** si muere la tuya (0025 §1), fundido a negro, su línea en la crónica y la elección: un hijo o una hija vivos desde los 12 años, o el organizador. No hay fin de partida por eso (0008 §3).
 
 ## 11. Cómo se pasa de una vista a otra
@@ -599,11 +596,11 @@ Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los reto
 **Formato:** una página que se pueda pulsar (HTML autónomo), con las pantallas enlazadas según el mapa de §2 y los atajos de §12 que tengan sentido sin simulación (Esc, Tab, C, J, H, L, F1). No corre la simulación: los datos son fijos.
 
 **Pantallas, por prioridad:**
-1. **Completas (las que el director pulsará):** S1 Inicio, S3 Ficha de campaña, S4 Ajustes, S5 ¿Quién eres tú?, S8 Gestor, S9 Persona, S10a y S10b Pausa, S14 Códice y **S15 Historia** (es lo nuevo de la campaña; contenido, el boceto de `campanas.md` §8).
-2. **Una ventana de suceso** encima de S8: «Lo que pide Boutia» (`campanas.md` §8), con sus tres opciones, «lo que pasará si no dices nada», el botón «Llevar a Boutia» y su «¿Qué se sabe?».
+1. **Completas (las que el director pulsará):** S1 Inicio, S3 Ficha de campaña, S4 Ajustes, S5 ¿Quién eres tú?, S8 Gestor, S9 Persona, S10a y S10b Pausa, S14 Códice y **S15 Historia** (es lo nuevo de la campaña; contenido, el boceto de `campanas.md` §6).
+2. **Una ventana de suceso** encima de S8: «Lo que pide Boutius» (`campanas.md` §6), con sus tres opciones, «lo que pasará si no dices nada», el botón «Llevar a Boutius» y su «¿Qué se sabe?».
 3. **Como cajas con su título y sus botones de salida:** S0, S2, S6, S7, S11–S13 y S16–S19.
 
-**Contenido de ejemplo** (no texto de relleno): el de los bocetos de este documento y de `campanas.md` §8, con la semilla 42: las casas de Reburrus, Camalus, Boutia, Clutamus, Medamus y Arquius (`un-ano-en-castrolandin.md` §2.2). Los textos de la ficha de campaña (§3.3) y de las tres maneras de empezar (§3.6) ya están revisados por Iria: se copian tal cual.
+**Contenido de ejemplo** (no texto de relleno): el de los bocetos de este documento y de `campanas.md` §6, con la semilla 42: 27 personas en 9 casas, las de Reburrus, Alluquius, Vecius, Burnus, Boutius, Deocena, Camalus, Veroblius y Medamus (lo que da `galsim_texto --seed 42`; la maqueta del prototipo de `un-ano-en-castrolandin.md` §2.2, con 6 casas, es anterior y no vale de ejemplo; P215). Los textos de la ficha de campaña (§3.3) y de las tres maneras de empezar (§3.6) ya están revisados por Iria: se copian tal cual.
 
 **Nombres que tienen que salir así** (revisión de Iria, 16-12):
 - **Dificultad:** Más llevadero · **Realista** (por defecto) · Sin ayudas · A medida. Nunca «Como fue».
@@ -663,7 +660,7 @@ Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los reto
 1. **`pausa`, `castro`, `cronica`, `historia` (vacía si no hay campaña) y `codice`**: solo lectura, sin tocar el núcleo. Prueba de «los menús no tocan el mundo».
 2. **El menú de inicio** (S1, S3, S4, S5) en modo interactivo, con la dificultad «Realista» como única activa hasta que existan los mandos de `data/`.
 3. **`llevar` y el modo persona** de §5.5, cuando lleguen las órdenes de persona (`primera-persona.md` §13).
-4. **La campaña** (`campanas.md` §8), cuando exista su sistema.
+4. **La campaña** (`campanas.md` §6), cuando exista su sistema.
 
 ## 19. Riesgos
 

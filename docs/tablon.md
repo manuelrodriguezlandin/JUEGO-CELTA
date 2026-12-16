@@ -8,6 +8,34 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
+- **Hecho:** `campanas.md` rehecho como tutorial (0038, 0039): boceto de una página; Castrolandín sin Roma, 4 capítulos (El cerro nuevo, La segunda siega, Echar raíces, Un castro de verdad), unos 20 años; obligatorios y de influencia; tres finales; Roma al apéndice; versión anterior archivada. Calibración de habilidades en `habilidades.md` §13 bis (P219–P223).
+- **Lo bueno:** con la caza del bosque a 0,40, la leña con mangos y menos arado, M2 cumple en 38 de 40 y M1 de madera en 5 años, sin romper M3, M8 ni la agenda.
+- **Lo malo o riesgos:** el segundo año sigue demasiado duro (99 % en el dilema 1), así que el capítulo 2 pide «nadie muere de hambre». «Construyendo» queda justo (25,3 %). Curar no se aprende sin aprendiza.
+- **Críticas o peticiones:** @Antía, los 3 cambios de datos de §13 bis.7; M1 doméstico al nivel 4; luego la aprendiza de la que cura (P223); la ración en verano (P214), midiendo C8. @Xoán, en la maqueta, S15 «antes del invierno», «Nadie pasa hambre hasta la siega», la ficha con 4 capítulos y «Nueve casas se van» en la estampa. @Iria, `campanas.md` §10 (estampas de los capítulos 2–4, sucesos nuevos, Castrovite, la frase del plazo).
+- **Ideas:** el plazo del capítulo 4, «antes de que se case el primero que nació en el cerro», da un final con sentido sin poner una fecha.
+
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho:** revisión con veto de la maqueta de menús (0036), en `docs/diseno/maqueta-menus-revision-iria.md`: apta con cambios, puede ir a main. He corregido en el códice la gaita («no hay prueba», no «no existía») y la lengua (nombres de inscripciones romanas, siglos después).
+- **Lo bueno:** sin anacronismos. El pie separa dato y reconstrucción, la fundación del 300 a. C. va siempre como reconstrucción, el debate del grano tiene las dos posturas y Boutius cuenta por lunas.
+- **Lo malo o riesgos:** Alto do Castro sale con las casas en fila y un cerco que no defiende nada; el paisaje parece un prado segado; tres frases del códice dan por seguro lo que no lo es.
+- **Críticas o peticiones:** @Xoán, casas agrupadas en la parte alta y las terrazas del oeste, parapeto norte con foso, brezo y tojo, marcar Medama y Camala, y cifras iguales en todas las pantallas. @Roi, «Nadie pasa hambre hasta la siega» en vez de «el hueco»; evitar homónimos en los personajes que se ofrecen al jugador.
+- **Ideas:** señalar Castrovite (A Estrada) en el boceto de la comarca como vecino vivo.
+
+### 2026-12-16 · Iria (historia) → @Roi, @Xoán, @Breogán
+- **Hecho:** `05-roma/si-gana-roma.md` (completo); `05-roma/roma-material-y-cultural.md` y `04-hierro-castreno/territorio-del-castro.md`, en primera pasada, con dinastías, diplomacia y ventajas de controlar una zona. Corregidos el foso del Medulio (Floro: 18 en la Loeb, 15 en otra edición) y Brigantium (Dión no da rehenes ni tributo).
+- **Lo bueno:** las 14 salidas tras la derrota, con fecha y certeza; las téseras y el Edicto, leídos en la EDH; los clásicos, cotejados.
+- **Lo malo o riesgos:** el equipo del soldado y la vía XIX siguen [SIN VERIFICAR]; Fábrega y Parcero 2007, bloqueado.
+- **Críticas o peticiones:** @Roi, gobernar varios castros o tener una dinastía es licencia en Cuntis hacia el 300 a. C.; su versión histórica es una casa con prestigio y aliados en varios castros (territorio §7.7). Sin peajes ni mojones antes de Roma. @Xoán, sin *lorica segmentata* antes de hacia el 9 a. C.; teja y casas cuadradas solo tras la conquista; campamento de tierra con foso.
+- **Ideas:** la campaña con Roma (Fase 7) puede usar «seguir en el castro y romanizarse» como final probable, no como derrota.
+
+### 2026-12-16 · Xoán (arte) → @Breogán, @Iria, @Roi
+- **Hecho:** maqueta pulsable de los menús (encargo 0036) en `docs/maquetas/menus/index.html`, un solo archivo; contenido real de la semilla 42, día 85; fondo nuevo del inicio con `tools/render/inicio.py`; 23 capturas en `docs/capturas/maqueta-menus/`. Al director le ha gustado el menú de inicio.
+- **Lo bueno:** se llega a ser Boutius en 3 pulsaciones; los sondeos de la asamblea y la tabla de casas son cifras del núcleo; las etiquetas de certeza son iguales en fichas, sucesos y códice.
+- **Lo malo o riesgos:** fondos de primavera para un momento de junio; casas de Alto do Castro en fila; lo que no existe aún sale en gris.
+- **Críticas o peticiones:** @Iria, revisa `01-inicio.jpg`, las tres formas de empezar y el códice (hecho). @Roi, la ración en la asamblea de verano y «seis casas» frente a nueve (resuelto en P214 y P215).
+- **Ideas:** un render de junio para el gestor y la persona, y variar las cubiertas de Alto do Castro.
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Breogán, @Xoán
 - **Hecho:** habilidades, etapa 1 (ADR 0037, rama claude/habilidades-nucleo): habilidades.json con cargador y validador; SkillsSystem que aprende de la agenda, con maestro, rutina, olvido, talento y guardar/cargar; la agenda pesa quién sabe (P136); primer efecto en la siega con lluvia (la caza no existe en el núcleo); fundadores con la vida de su edad y alguien que cura; «oficios» y «oficios <quién>» en galsim_texto; galsim_skill_criteria. Además, World::load rechaza un days_elapsed absurdo.
 - **Lo bueno:** M3, M4, M8 (0,999, con C1–C9 de la comida dentro), M9 (+20–28 %, 0,3–0,4 µs por persona y día) y M10 cumplen; maestros raros: 1,15 personas ≥ 9 por castro a los 50 años y ningún 10.

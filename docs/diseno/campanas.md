@@ -13,8 +13,8 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
 ## Boceto en una página (para el director)
 
 **Castrolandín: los del cerro nuevo.** Campaña de aprendizaje, sin Roma.
-- **De qué va:** varias casas de Alto do Castro suben al cerro de enfrente hacia el 300 a. C. y, en unos 20 años, levantan un castro de verdad.
-- **Qué enseña:** a jugar, de una cosa en una cosa: la comida, las casas, la asamblea, la obra, llevar a una persona y los menús.
+- **De qué va:** varias casas de Alto do Castro se van al cerro de enfrente hacia el 300 a. C. y, en unos 20 años, levantan un castro de verdad.
+- **Qué enseña:** a jugar, poco a poco: la comida, las casas, la asamblea, la obra, llevar a una persona y los menús.
 - **Cuánto dura:** unas **5–6 horas** (estimación sin medir) y **unos 20 años de juego**:
   - los dos primeros, día a día;
   - los demás, año a año, saltando lo tranquilo.
@@ -22,8 +22,8 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
 
 | Capítulo | Años de juego | Qué pasa | Objetivo obligatorio | Qué aprende el jugador |
 |---|---|---|---|---|
-| **1. El cerro nuevo** | El primero (unos 9 meses) | Llegar, dormir donde se pueda, sembrar, pasar el primer hueco hasta la siega | **«Que el cerro sea casa»:** todas las casas bajo techo antes del invierno, la siembra de invierno hecha y ninguna casa vuelta al castro viejo | El parte del día; las casas y quién te escucha; la comida en horquilla; la asamblea (sondear, proponer, insistir); llevar a una persona; la Historia y el códice |
-| **2. El segundo hueco** | El segundo | El grano del primer año tiene que llegar a la siguiente siega. Hay que pedir y devolver al castro viejo | **«Llegar a la segunda siega»:** nadie muere de hambre y ninguna casa se va hasta la trilla | Planear la comida de un año (guardar, la reserva, la siembra); el ganado en invierno; los oficios; pedir y devolver a los vecinos |
+| **1. El cerro nuevo** | El primero (unos 9 meses) | Llegar, dormir donde se pueda, sembrar, aguantar con el grano que traen hasta la siega | **«Que el cerro sea casa»:** todas las casas bajo techo antes del invierno, la siembra de invierno hecha y ninguna casa vuelta al castro viejo | El parte del día; las casas y quién te escucha; la comida en horquilla; la asamblea (sondear, proponer, insistir); llevar a una persona; la Historia y el códice |
+| **2. La segunda siega** | El segundo | El grano del primer año tiene que llegar a la siguiente siega. Hay que pedir y devolver al castro viejo | **«Llegar a la segunda siega»:** nadie muere de hambre y ninguna casa se va hasta la trilla | Planear la comida de un año (guardar, la reserva, la siembra); el ganado en invierno; los oficios; pedir y devolver a los vecinos |
 | **3. Echar raíces** | Del 3.º al 10.º, más o menos | Cabañas acabadas, parejas jóvenes que piden casa, el monte que se comparte con el castro viejo | **«Cabañas de verdad»:** todas las casas en su cabaña acabada, sin que ninguna pase su tercer invierno en lo provisional | La obra (planos, materiales, llevar a quien la dirige); las casas que nacen y se heredan; maestros y aprendices; dejar pasar el tiempo |
 | **4. Un castro de verdad** | Del 10.º al 20.º, más o menos | El recinto con su parapeto y su foso, el relevo de los fundadores, dos vecinos con los que tratar | **«El recinto»:** parapeto y foso terminados, y tanta gente como al fundarlo, antes de que se case el primero que nació en el cerro | Jugar solo: la guía se retira. El relevo de generación (tu linaje) y el trato con los vecinos |
 
@@ -68,7 +68,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 ## 2. Objetivo y sensación de juego
 
-- **Aprender jugando, no leyendo.** Cada capítulo trae una o dos cosas nuevas, cuando hacen falta: la asamblea el primer día, porque hay que votar; la reserva en el segundo año, porque el primero enseña que el hueco aprieta; la obra cuando las cabañas provisionales se caen.
+- **Aprender jugando, no leyendo.** Cada capítulo trae una o dos cosas nuevas, cuando hacen falta: la asamblea el primer día, porque hay que votar; la reserva en el segundo año, porque el primero enseña lo que aprieta la espera hasta la siega; la obra cuando las cabañas provisionales se caen.
 - **Una historia, no una lista.** El jugador recuerda «el invierno en que los de Boutius casi se vuelven al castro viejo», no «cumplí el objetivo 3».
 - **Objetivos que son de la gente.** El obligatorio de cada capítulo es lo que preocupa al castro en ese momento. Los de influencia son a menudo encargos de una casa («Boutius te pide que la asamblea apruebe racionar»).
 - **Fallar también cuenta una historia.** Una casa que se vuelve, una deuda con el castro viejo, un capítulo más duro.
@@ -123,7 +123,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 ### 4.1 Capítulo 1 · El cerro nuevo (el primer año), completo
 
 **Estampa** (voz del códice; revisada por Iria el 16-12, con el número de casas que da la partida, P215):
-> Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos. {Nueve} casas suben al cerro de enfrente, a menos de un kilómetro, con su ganado, la simiente y el grano que les queda del invierno. No sabemos cuándo se fundó de verdad Castrolandín; aquí lo fundan ellas.
+> Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos. {Nueve} casas se van al cerro de enfrente, a menos de un kilómetro, con su ganado, la simiente y el grano que les queda del invierno. No sabemos cuándo se fundó de verdad Castrolandín; aquí lo fundan ellas.
 
 **Situación:** la fundación de hoy (`create_founding`), con la agenda, la asamblea, la comida y las habilidades encendidas. Con la semilla 42 son 27 personas en 9 casas.
 
@@ -146,7 +146,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 | Objetivo | Plazo | Medidor | ¿Mide ya? | Qué cambia después |
 |---|---|---|---|---|
-| **«Nadie pasa el hueco con hambre»** | Hasta la trilla del año 1 | Ningún `kFoodShortage` (dilema 1) en el castro | **Sí** | Todas las casas suben un grado de confianza. **Medido** (200 semillas, año normal): 23,5 % sin órdenes, 69 % con la ración prudente y 94 % con la corta (P207) |
+| **«Nadie pasa hambre hasta la siega»** | Hasta la trilla del año 1 | Ningún `kFoodShortage` (dilema 1) en el castro | **Sí** | Todas las casas suben un grado de confianza. **Medido** (200 semillas, año normal): 23,5 % sin órdenes, 69 % con la ración prudente y 94 % con la corta (P207) |
 | **«Que te escuchen»** | Al cierre | Dos tercios de las casas te escuchan «bastante» o más (P216) | **Sí** (`kTrustChange`) | En el capítulo 2, la primera casa a la que se pide una aprendiza dice que sí sin pasar por la asamblea. Sin medir |
 | **«Simiente para crecer»** | Al acabar la siembra de otoño | Sembrar la superficie completa de invierno (unas 7,3 ha) sin comerse la simiente | **Sí** (superficie; `kSeedEaten`) | El capítulo 2 empieza con más campo: su premio es la cosecha, no un regalo |
 | **«Devolver lo que se debe»** | Al cierre | Si se pidió la yunta o ayuda en la siega, devueltas las jornadas a Alto do Castro | **Medirá** (la cuenta de ayuda mutua, 0018 §6) | La próxima petición al castro viejo sale con más facilidad, con la causa a la vista («Han visto que el cerro devuelve lo que pide»). Si se debe, sale más difícil. Si no se pidió nada, no cambia (revisión de Iria, P201) |
@@ -168,9 +168,9 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 - Se añade el suceso «Los que se volvieron preguntan si hay sitio», que salta si quedan cabañas libres.
 - Revisado por Iria: que una casa vuelva al castro de sus padres es una fisión que se puede deshacer ([RECONSTRUCCIÓN] con base, `residencia-y-herencia.md`).
 
-**Duración:** del 20-3 a la siembra de invierno o al solsticio, unos 9 meses de juego. El capítulo 2 sigue sin salto: el segundo hueco es la lección.
+**Duración:** del 20-3 a la siembra de invierno o al solsticio, unos 9 meses de juego. El capítulo 2 sigue sin salto: llegar a la segunda siega es la lección.
 
-### 4.2 Capítulo 2 · El segundo hueco (el segundo año)
+### 4.2 Capítulo 2 · La segunda siega (el segundo año)
 
 **Estampa** (→ Iria): «Invierno en el cerro nuevo. Las cabañas aguantan; ahora el grano del primer año tiene que llegar a la siega».
 
@@ -194,7 +194,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 
 | Objetivo | Medidor | ¿Mide ya? | Qué cambia después |
 |---|---|---|---|
-| **«Sin pasar apuros»:** ninguna casa en el dilema 1 en el hueco del año 2 | `kFoodShortage` del 20-3 a la trilla | **Sí, pero hoy no se puede cumplir:** con el año 1 normal, el 99 % de las partidas tiene alguna casa en el dilema 1 en ese hueco, y con la ración prudente, el 95 % (`un-ano-en-castrolandin.md` §3.7.1). **Hay que revisar el segundo hueco antes de usarlo**; mientras tanto no se enseña | Todas las casas suben un grado de confianza |
+| **«Sin pasar apuros»:** ninguna casa en el dilema 1 antes de la siega del año 2 | `kFoodShortage` del 20-3 a la trilla | **Sí, pero hoy no se puede cumplir:** con el año 1 normal, el 99 % de las partidas tiene alguna casa en el dilema 1 en ese hueco, y con la ración prudente, el 95 % (`un-ano-en-castrolandin.md` §3.7.1). **Hay que revisar el segundo hueco antes de usarlo**; mientras tanto no se enseña | Todas las casas suben un grado de confianza |
 | **«Una aprendiza para la que cura»:** alguien empieza a aprender a curar con quien cura | Un aprendizaje de curar decidido (`habilidades.md` §13 bis.6) | **Medirá** (aprendices, siguiente etapa de habilidades) | Si se cumple, el suceso del capítulo 3 «La que cura» no llega a pasar. Si no, la muerte de la curandera deja el castro sin quien cure |
 | **«Devolver lo que se debe»** (sigue del capítulo 1) | Jornadas devueltas | Medirá | Como en el capítulo 1 |
 
@@ -279,7 +279,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 | Medidor | Existe hoy | Objetivos que lo usan |
 |---|---|---|
 | Población; `kBirth`; `kDeath` con causa (también `kHunger`) | Sí | 1 (S1.3, S1.4), 2 (obligatorio), 4 (obligatorio) |
-| `kFoodShortage` por castro y fecha | Sí | 1 «Nadie pasa el hueco», 2 «Sin pasar apuros» |
+| `kFoodShortage` por castro y fecha | Sí | 1 «Nadie pasa hambre hasta la siega», 2 «Sin pasar apuros» |
 | Confianza de cada casa (`kTrustChange`) | Sí | 1 «Que te escuchen» |
 | Superficie sembrada; `kSeedEaten` | Sí | 1 (obligatorio, «Simiente para crecer») |
 | `kFoodHelp` | Sí | S1.2 |
@@ -305,7 +305,7 @@ HISTORIA · CASTROLANDÍN, LOS DEL CERRO NUEVO · Capítulo 1: El cerro nuevo (p
                  · todas bajo techo propio .................. aún no se mide (llegará con la construcción)
                  · la siembra de invierno ................... en otoño
   De influencia
-               ✕ Nadie pasa el hueco con hambre — la casa de Boutius se quedó sin comida el día 71
+               ✕ Nadie pasa hambre hasta la siega — la casa de Boutius se quedó sin comida el día 71
                ○ Que te escuchen — 6 de 9 casas te escuchan «bastante»; hacen falta dos de cada tres
                ○ Simiente para crecer — en otoño
   Alto do Castro: 41 personas · casi todos tenéis allí padres o hermanos · no les debéis nada
@@ -339,13 +339,15 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 - **Construcción (Fase 2):** el techo del capítulo 1, las cabañas del 3 y el recinto del 4.
 - **Primera persona (0025):** el primer fuego enseña «Llevar a…». La casa de tu persona y su linaje aparecen en la Historia, y en el capítulo 4 llega el relevo.
 - **Menús:** S2, S3, S15–S18 (`menus.md`).
-- **Política y diplomacia (Fase 5):** la línea de Alto do Castro es su anticipo. Se diseña entonces, con la base que prepara Iria (0039 §3).
+- **Política y diplomacia (Fase 5):** la línea de Alto do Castro es su anticipo. Se diseña entonces, con la base de Iria (0039 §3; primera pasada en `historia/04-hierro-castreno/territorio-del-castro.md`). Dos consecuencias para el tutorial:
+  - **El linaje del tutorial es de familia, no de mando:** para un castro pequeño hacia el 300 a. C., el modelo con más apoyo es el segmentario, con cabezas de casa y nadie por encima. La Historia enseña la casa de tu persona, no un trono.
+  - **El monte compartido tiene base:** a 750 m, los entornos de media hora a pie de los dos castros se pisan (Fábrega 2005, en esa ficha).
 
 ## 8. Métricas para comprobarlo en la simulación
 
 | Qué | Cómo | Objetivo |
 |---|---|---|
-| **Los objetivos de influencia piden jugar** (P207) | Para cada uno con medidor: 200 semillas sin órdenes y 200 con un guion que lo busca | Sin órdenes, del 20 al 50 %; con el guion, el 70 % o más. Medido para «Nadie pasa el hueco con hambre»: 23,5 %, 69 % y 94 % |
+| **Los objetivos de influencia piden jugar** (P207) | Para cada uno con medidor: 200 semillas sin órdenes y 200 con un guion que lo busca | Sin órdenes, del 20 al 50 %; con el guion, el 70 % o más. Medido para «Nadie pasa hambre hasta la siega»: 23,5 %, 69 % y 94 % |
 | **Los obligatorios del tutorial se cumplen jugando un poco** (P217) | Igual | Sin órdenes, del 40 al 70 %; con un guion prudente, el 90 % o más |
 | **Duración** | Partidas de prueba y la demo | Capítulo 1: 1,5–2 h; los cuatro: 5–6 h. Sin medir |
 | **Ritmo** | Sucesos con decisión por estación (campaña + dilemas + asambleas) | 3–4 por estación; nunca dos el mismo día (P203) |
@@ -357,7 +359,7 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 
 ## 9. Riesgos
 
-- **El segundo hueco está demasiado duro.** El 99 % de las partidas tiene dilema 1 en el año 2. El capítulo 2 depende de revisarlo, y por eso su obligatorio es «nadie muere de hambre», no «nadie pasa apuros».
+- **La espera hasta la segunda siega es demasiado dura.** El 99 % de las partidas tiene dilema 1 en el año 2. El capítulo 2 depende de revisarlo, y por eso su obligatorio es «nadie muere de hambre», no «nadie pasa apuros».
 - **Un tutorial de 20 años puede hacerse largo.** Por eso los capítulos 3 y 4 van año a año. Hay que medir en la demo cuánto se salta y cuánto tarda.
 - **Objetivos que se cumplen solos:** sin el techo ni la vuelta al castro viejo, el obligatorio del capítulo 1 sale casi gratis. Un objetivo cuyo medidor no exista se enseña como «aún no se mide».
 - **Enseñar de más.** Una guía que habla sin parar aburre. Por eso: un consejo por cosa nueva, solo la primera vez, y que se pueda apagar.
@@ -369,8 +371,9 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 1. **Las estampas** de los capítulos 2–4. Que el recinto en los primeros 20 años se cuente como reconstrucción.
 2. **Los sucesos nuevos o movidos:** El que sabe de lazos, La que cura, El linaje, Los fundadores y Crecer o partir (fisión).
 3. **«Casarse fuera»:** si Castrovite tiene fase activa hacia el 300 a. C., o si debe ser otro vecino.
-4. **La cifra de la estampa:** «{Nueve} casas» en lugar de «Seis casas» (P215). Solo cambia el número.
+4. **La cifra de la estampa:** «{Nueve} casas se van» en lugar de «Seis casas suben» (P215 y tu 2.5).
 5. **El plazo del capítulo 4** («cuando los nacidos aquí formen su casa»): que la frase encaje con la guía de habla.
+6. **Aplicado de su revisión de la maqueta** (`maqueta-menus-revision-iria.md`): «se van al cerro de enfrente» (2.5), «las casas por levantar antes de que llegue el invierno» (2.4) y «Nadie pasa hambre hasta la siega» en lugar del calco «hueco» (2.8). Por lo mismo, el capítulo 2 se llama «La segunda siega». Lo de Medama y Camala (2.1), las edades (2.2) y la otra Reburra (2.3) son de la maqueta de Xoán.
 
 ## 11. Versión anterior y preguntas respondidas
 
@@ -393,7 +396,7 @@ Se anotan en `decisiones/provisionales.md`.
 | P205 | **Confirmada por 0038 §3 (13c)** | — | — |
 | P206 | Estampas en la voz del códice; sucesos en la voz de la gente | Un narrador | Campaña |
 | P207 | Objetivos de influencia: 20–50 % sin órdenes, 70 % o más con un guion | Sin calibrar | Dificultad |
-| P208 | **Cambiada:** «Castrolandín: los del cerro nuevo», con los capítulos El cerro nuevo, El segundo hueco, Echar raíces y Un castro de verdad | Otros nombres | Menús y campaña |
+| P208 | **Cambiada:** «Castrolandín: los del cerro nuevo», con los capítulos El cerro nuevo, La segunda siega, Echar raíces y Un castro de verdad | Otros nombres | Menús y campaña |
 | P209 | En partida libre, emergentes e históricos, sin los de campaña; la Historia enseña los hitos | Algunos de campaña | Partida libre |
 | P210 | Castrolandín, tutorial en 4 capítulos (el primer año, el segundo, del 3.º al 10.º y del 10.º al 20.º, más o menos), cada uno con lo que enseña | 2 capítulos; 6 capítulos | Toda la campaña |
 | P211 | Un capítulo se cierra cuando se resuelven sus obligatorios. Cada condición tiene su «se falla» como estado del mundo con plazo del calendario de la gente (el solsticio, el tercer invierno), nunca una fecha del calendario del jugador. Los de influencia que siguen abiertos al cierre pasan al capítulo siguiente si lo dicen («sigue») o se cierran como no cumplidos | Cerrar en fecha fija | Fin de capítulo |
