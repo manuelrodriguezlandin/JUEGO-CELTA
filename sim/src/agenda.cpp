@@ -391,6 +391,26 @@ std::string parse_feast(const json::Value& record, const std::string& where, con
     }
     feast.activity = *activity;
     feast.place = *place;
+    const json::Value* slots = record.find("franjas");
+    if (slots != nullptr) {
+        if (!slots->is_object()) return where + ": \"franjas\" must map slot ids to an activity and a place";
+        for (std::size_t s = 0; s < data.slots.size() && s < kSlots; ++s) {
+            const json::Value* slot = slots->find(data.slots[s].id);
+            if (slot == nullptr) continue;
+            const std::optional<std::uint8_t> a = index_of_activity(data, slot->find("actividad"));
+            const std::optional<std::uint8_t> l = index_of_place(data, slot->find("lugar"));
+            if (!a || !l) return where + ": unknown \"actividad\" or \"lugar\" in \"franjas\"";
+            if (!data.activities[*a].allowed_in(s) || data.activities[*a].effort == Effort::Strength) {
+                return where + ": the activity of a feast slot must be allowed in that slot and need no strength";
+            }
+            feast.slot_mask = static_cast<std::uint8_t>(feast.slot_mask | (1U << s));
+            feast.slot_activity[s] = *a;
+            feast.slot_place[s] = *l;
+        }
+        std::size_t named = 0;
+        for (std::size_t s = 0; s < data.slots.size() && s < kSlots; ++s) named += slots->find(data.slots[s].id) != nullptr;
+        if (named != slots->members().size()) return where + ": \"franjas\" names an unknown slot";
+    }
     const json::Value* kept = record.find("mantiene");
     if (kept != nullptr) {
         if (!kept->is_array()) return where + ": \"mantiene\" must be a list of demand ids";
@@ -1174,7 +1194,18 @@ void AgendaSystem::plan_today(const World& world) {
         if (feast != nullptr) {
             for (const PersonId id : residents) {
                 for (std::size_t s = 0; s < kSlots; ++s) {
-                    if (plans_[id - 1][s].activity == kNone) assign(id, static_cast<std::uint8_t>(1U << s), feast->activity, feast->place);
+                    if (plans_[id - 1][s].activity != kNone) continue;
+                    // A slot of its own (the cattle out in the morning) for whoever
+                    // may do it: age, strength and staying near home as any day.
+                    bool own = has_slot(feast->slot_mask, s);
+                    if (own) {
+                        const Facts& f = facts[id];
+                        const Activity& a = data_.activities[feast->slot_activity[s]];
+                        own = f.age >= a.min_age && !(f.no_strength && a.effort == Effort::Strength) &&
+                              !(f.near_home_only && !data_.places[feast->slot_place[s]].near_home);
+                    }
+                    assign(id, static_cast<std::uint8_t>(1U << s), own ? feast->slot_activity[s] : feast->activity,
+                           own ? feast->slot_place[s] : feast->place);
                 }
             }
         }

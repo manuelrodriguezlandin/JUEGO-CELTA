@@ -100,6 +100,9 @@ inline constexpr std::uint8_t kAnyYear = 0xFF;  // not forced
 // Feasts (object of event_kind::kFeast).
 inline constexpr std::uint32_t kHarvestFeast = 1;
 inline constexpr std::uint32_t kSolsticeFeast = 2;
+// The feast of the first pastures (20 March, §3.6 bis): value 0 = held "with
+// what there is every day" (the house is rationing or in the dilemma 1).
+inline constexpr std::uint32_t kFirstPasturesFeast = 3;
 }  // namespace food_code
 
 // The test order that forces a food norm without a vote (criteria tools):
@@ -155,6 +158,8 @@ struct FoodParams {
     std::int32_t day_acorns = 318;
     std::int32_t day_pig_slaughter = 323;
     std::int32_t day_solstice_feast = 354;
+    std::int32_t day_first_pastures = 78;  // 20 March (P148)
+    Fixed first_pastures_days;             // days of house food eaten at that feast
     std::int32_t day_milk_from = 90;
     std::int32_t day_milk_to = 242;
     std::int32_t day_shortage_from = 90;

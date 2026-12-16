@@ -113,7 +113,7 @@ TEST_CASE("The agenda data loads and keeps its fixed codes") {
     CHECK(data.params.work_age < data.params.adult_age);
     CHECK_FALSE(data.combinations.empty());
     CHECK_FALSE(data.demands.empty());
-    CHECK(data.feasts.size() == 4);
+    CHECK(data.feasts.size() == 5);  // with the first pastures (ADR 0035)
 }
 
 TEST_CASE("The agenda loader refuses broken data") {
@@ -224,9 +224,12 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
         world.step_days(1);
         const Date date = world.date();
         const std::int32_t month = month_of(date.day_of_year);
-        const bool feast = std::any_of(data.feasts.begin(), data.feasts.end(), [&](const Feast& f) {
+        const auto found = std::find_if(data.feasts.begin(), data.feasts.end(), [&](const Feast& f) {
             return f.month == month && f.day == day_of_month(date.day_of_year);
         });
+        const bool feast = found != data.feasts.end();
+        // The first pastures: the cattle go out in the morning with whoever may go (ADR 0035).
+        const bool herding_morning = feast && has_slot(found->slot_mask, kMorning);
         const std::int64_t today = world.days_elapsed();
         int grinders = 0;
         int feast_herders = 0;
@@ -241,7 +244,7 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
                 // does a secondary activity.
                 if (morning->activity == herd) {
                     ++feast_herders;
-                    CHECK(agenda.plan(id, kAfternoon)->activity == herd);
+                    CHECK(agenda.plan(id, kAfternoon)->activity == (herding_morning ? gather : herd));
                 } else {
                     CHECK(morning->activity == gather);
                 }
@@ -263,7 +266,7 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
             CHECK(grinders >= 2);
         }
     }
-    CHECK(feast_days == 4);
+    CHECK(feast_days == 5);
     // The end of the reaping feast comes from the calendar (the last day of
     // the last month of siega_invierno).
     const Feast* reaping = nullptr;
