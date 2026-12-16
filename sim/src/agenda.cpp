@@ -1741,7 +1741,7 @@ void AgendaSystem::plan_today(const World& world) {
         const PersonId led = life_->led();
         for (std::size_t s = 0; s < kSlots; ++s) {
             const LifeSystem::Routine& r = life_->routines()[s];
-            if (r.activity == kNone || plans_[led - 1][s].activity == kNone) continue;
+            if (r.activity == kNone || r.since > today || plans_[led - 1][s].activity == kNone) continue;
             const bool ordered = std::any_of(slot_orders_.begin(), slot_orders_.end(),
                                              [&](const SlotOrder& o) { return o.id == led && o.slot == s; });
             if (ordered || check_slot(world, led, s, r.activity, r.place) != slot_check::kOk) continue;

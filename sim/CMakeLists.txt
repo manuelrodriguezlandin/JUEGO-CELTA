@@ -204,6 +204,15 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # «Una vida» by script: repeated from its orders and saved and loaded
+    # halfway, with the same hash (ADR 0053).
+    add_test(NAME texto_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full

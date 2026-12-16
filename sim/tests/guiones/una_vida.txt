@@ -1,0 +1,48 @@
+# Una vida (ADR 0053): unos dos meses de una persona de Castrolandín, jugados por guion.
+# La prueba texto_vida lo juega de corrido, lo repite desde sus órdenes (galsim_texto
+# --repetir y galsim --ordenes) y lo corta en «# Mitad» con guardar y --cargar.
+ver-todos
+elegir 2
+seguir
+seguir
+hablar 22 como-esta
+seguir
+dormir
+seguir
+hasta-que-acabe
+rutina tarde recolectar en bosque
+rutina
+dormir
+seguir
+esperar noche
+dormir
+proponer techo a
+gente
+dias 10
+seguir
+no-comer
+seguir
+no-comer
+dormir
+esperar lluvia
+seguir
+seguir
+dormir
+# Mitad
+seguir
+hacer segar
+ir rio
+seguir
+dormir
+rutina quitar tarde
+dias 20
+seguir
+seguir
+dormir-aqui
+seguir
+seguir
+seguir
+dormir
+dias 15
+huella
+fin

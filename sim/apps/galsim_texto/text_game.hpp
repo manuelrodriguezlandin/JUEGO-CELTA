@@ -178,6 +178,24 @@ private:
     std::string weather_line() const;         // "Tiempo: llueve fuerte por la tarde; helada al amanecer." (§30)  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
 
+    // "Una vida" (ADR 0053, in person_mode.cpp): the game is one person's.
+    bool vida() const noexcept { return life_ != nullptr && life_->mode() == play_mode::kLife; }
+    // The three cards of «¿Quién eres?» (P463) and «ver-todos».
+    std::vector<PersonId> cards() const;
+    void show_cards(std::ostream& out, bool all);
+    bool execute_choose(const std::string& command, std::span<const std::string_view> rest, std::ostream& out);
+    // The cuts of the day lived in the copy (life_cuts) in a slot, and their words.
+    std::vector<TimeCut> cuts_in(std::size_t slot) const;
+    std::string cut_words(const TimeCut& cut) const;
+    std::string approach_words(PersonId who, std::uint8_t motive) const;
+    // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P464): slot after
+    // slot until a cut, the night or what they wait for.
+    enum class Run { kFollow, kUntilDone, kWaitPerson, kWaitRain, kWaitNight };
+    void run(Run how, PersonId whom, std::ostream& out);
+    void routine_command(std::span<const std::string_view> rest, std::ostream& out);
+    // El común: «seguir hasta aviso» (§7.2): days until something serious.
+    void follow_until_warning(std::ostream& out);
+
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
     void take_person(std::span<const std::string_view> words, std::ostream& out);  // llevar
@@ -219,6 +237,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;  // on in the player's castro (ADR 0043)
     const NeedsSystem* needs_ = nullptr;  // on in the player's castro (ADR 0047)
+    const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

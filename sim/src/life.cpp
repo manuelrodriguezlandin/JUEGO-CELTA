@@ -213,7 +213,7 @@ OrderResult LifeSystem::on_order(World& world, const Order& order) {
                            std::any_of(a.variants.begin(), a.variants.end(),
                                        [&](const ActivityVariant& v) { return v.place == q[2]; });
     if (!a.allowed_in(slot) || !somewhere) return OrderResult::rejected(order_reason::kNotPossible);
-    routines_[slot] = Routine{static_cast<std::uint8_t>(q[1]), static_cast<std::uint8_t>(q[2])};
+    routines_[slot] = Routine{static_cast<std::uint8_t>(q[1]), static_cast<std::uint8_t>(q[2]), world.days_elapsed() + 1};
     return OrderResult::applied();
 }
 
@@ -469,6 +469,7 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
     for (const Routine& r : routines_) {
         h = hash_mix(h, r.activity);
         h = hash_mix(h, r.place);
+        h = hash_mix(h, static_cast<std::uint64_t>(r.since));
     }
     h = hash_mix(h, outlook_.ill);
     h = hash_mix(h, outlook_.recent);
@@ -489,6 +490,7 @@ void LifeSystem::save(Writer& out) const {
     for (const Routine& r : routines_) {
         out.u8(r.activity);
         out.u8(r.place);
+        out.i64(r.since);
     }
     out.u8(static_cast<std::uint8_t>((outlook_.ill ? 1U : 0U) | (outlook_.recent ? 2U : 0U) | (outlook_.worn_out ? 4U : 0U)));
     out.u32(outlook_.house);
@@ -518,7 +520,8 @@ bool LifeSystem::load(Reader& in) {
     for (Routine& r : routines) {
         r.activity = in.u8();
         r.place = in.u8();
-        if (r.activity != agenda_code::kNone && (r.activity >= activities || r.place >= places)) return false;
+        r.since = in.i64();
+        if (r.since < 0 || (r.activity != agenda_code::kNone && (r.activity >= activities || r.place >= places))) return false;
     }
     Outlook outlook;
     const std::uint8_t flags = in.u8();

@@ -399,8 +399,9 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // u32 0 (no castro with food). Last, the skills (ADR 0037), off: u32
     // name length, "skills", u64 size and a u8 0. Then the construction (ADR
     // 0043), off: u32 name length, "construction", u64 size and a u32 0.
-    // Last, the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
-    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 ==
+    // Then the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
+    // Last, the way of playing (ADR 0053), El común: u32 name length, "life", u64 size 0.
+    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();

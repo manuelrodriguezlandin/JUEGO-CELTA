@@ -471,6 +471,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.skills = systems.skills;
     setup.construction = systems.construction;
     setup.needs = systems.needs;
+    setup.life = systems.life;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -611,6 +612,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       skills_(setup.skills),
       construction_(setup.construction),
       needs_(setup.needs),
+      life_(setup.life),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -650,7 +652,11 @@ void TextGame::intro(std::ostream& out) {
             << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
         report(out);
-        if (led_ != kNobody) show_slot(out);
+        if (led_ != kNobody) {
+            show_slot(out);
+        } else if (vida()) {
+            show_cards(out, false);
+        }
         return;
     }
     std::size_t founders = 0;
@@ -668,6 +674,13 @@ void TextGame::intro(std::ostream& out) {
         << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_)
         << " el " << castro_ << ".\n"
         << "Escribe «ayuda» para ver qué puedes hacer.\n";
+    if (vida()) {
+        // Una vida: no organiser's report; first, who you are (§3, P463).
+        out << "Juegas «Una vida»: eres una persona de " << settlement_name(castro_)
+            << ". No mandas en el castro: vives, trabajas y hablas con los tuyos.\n";
+        show_cards(out, false);
+        return;
+    }
     report(out);
 }
 
@@ -2277,6 +2290,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     const std::string command = lower_ascii(words[0]);
     const std::span<const std::string_view> rest = std::span<const std::string_view>(words).subspan(1);
 
+    // Una vida: only the person's commands, or choosing who she is (ADR 0053, 0054 §18b).
+    if (vida() && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
+        command != "salir") {
+        if (led_ == kNobody) return execute_choose(command, rest, out);
+        return execute_person(command, rest, out);
+    }
     // The person mode has its own commands (§13); saving, loading and the hash are shared.
     if (led_ != kNobody && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
         command != "salir") {
@@ -2293,6 +2312,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo)\n"
+               "  seguir hasta aviso   avanza día a día y frena solo con lo grave: una muerte, un mal de pecho, la asamblea\n"
                "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
                "  semana [N]     avanza N semanas (igual)\n"
                "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
@@ -2337,6 +2357,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             out << "Mañana es la asamblea de " << season_word(season) << ": me paro aquí.\n";
         }
         advance(days, out);
+        return true;
+    }
+    if (command == "seguir" && !rest.empty() && lower_ascii(rest[0]) == "hasta") {
+        follow_until_warning(out);
         return true;
     }
     if (command == "seguir" || command == "estacion") {
@@ -2444,7 +2468,7 @@ void TextGame::finish(std::ostream& out) {
         out << "Las órdenes están en " << options_.record_path << ". Para repetir la partida:\n"
             << "  galsim_texto --seed " << options_.seed << " --start-year " << options_.start_year << " --alto "
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
-            << options_.founding.history_years << " --repetir " << options_.record_path << " --dias " << day()
+            << options_.founding.history_years << (vida() ? " --modo vida" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }

@@ -163,6 +163,7 @@ public:
     struct Routine {
         std::uint8_t activity = agenda_code::kNone;  // kNone: no routine in this slot
         std::uint8_t place = agenda_code::kHome;
+        std::int64_t since = 0;  // first day it applies: the day after the order (a lived slot never changes)
     };
     // The led person's routines (order 605), by slot: the agenda puts them on
     // top of her plan every day they fit (P427), like an order 600.

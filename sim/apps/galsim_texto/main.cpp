@@ -16,6 +16,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "galsim/calendar.hpp"
 #include "galsim/orders.hpp"
@@ -48,6 +49,8 @@ void print_usage() {
                  "  --dias N         con --repetir, cuántos días se juegan\n"
                  "  --cargar RUTA    sigue una partida guardada con «guardar» (la semilla y los tamaños\n"
                  "                   salen del archivo; se combina con --guion)\n"
+                 "  --modo M         comun (El común: organizas el castro; por defecto) o vida (Una vida:\n"
+                 "                   eres una persona del castro y eliges quién al empezar)\n"
                  "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
@@ -102,6 +105,16 @@ int main(int argc, char** argv) {
         }
         if (has_value && std::strcmp(arg, "--cargar") == 0) {
             load_path = argv[++i];
+            continue;
+        }
+        if (has_value && std::strcmp(arg, "--modo") == 0) {
+            // El común (default) or Una vida (ADR 0053).
+            const std::string_view mode = argv[++i];
+            if (mode != "comun" && mode != "vida") {
+                std::cerr << "--modo: comun o vida\n";
+                return 2;
+            }
+            options.founding.mode = mode == "vida" ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
             continue;
         }
         if (has_value && std::strcmp(arg, "--repetir") == 0) {
