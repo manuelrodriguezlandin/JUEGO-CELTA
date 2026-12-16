@@ -278,8 +278,9 @@ std::string parse_practice(const json::Value& r, const std::string& where, const
             const auto it = std::find(std::begin(kSlotIds), std::end(kSlotIds), id);
             if (it == std::end(kSlotIds)) return where + ": unknown slot " + id;
             const auto bit = static_cast<unsigned>(it - std::begin(kSlotIds));
-            if (((rule.slot_mask >> bit) & 1U) != 0) return where + ": repeated slot " + id;
-            rule.slot_mask = static_cast<std::uint8_t>(rule.slot_mask | (1U << bit));
+            const unsigned mask = rule.slot_mask;
+            if (((mask >> bit) & 1U) != 0) return where + ": repeated slot " + id;
+            rule.slot_mask = static_cast<std::uint8_t>(mask | (1U << bit));
         }
     }
     const std::uint8_t skill = data.find(text_of(r.find("habilidad")));
