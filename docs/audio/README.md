@@ -53,7 +53,7 @@
 
 ## `castrolandin-invierno-temporal.ogg`
 
-**Una noche de enero en Castrolandín, hacia el 300 a. C., con temporal atlántico.** Contrasta con la de otoño: nadie trabaja, casi nadie habla. Se oye desde dentro de una casa: el temporal sordo tras el muro y la paja, el hogar cubierto para la noche, un viejo que tose dormido. Caen piedras del muro, avisa el perro, alguien abre la puerta (el temporal entero entra 13 s) y la cierra. Luego pasa el frente: goteo del alero, el cárabo y, muy lejos, los lobos. El silencio también suena.
+**Una noche de enero en Castrolandín, hacia el 300 a. C., con temporal atlántico.** Contrasta con la de otoño: nadie trabaja, casi nadie habla. Se oye desde dentro de una casa: el temporal sordo tras las paredes de postes y barro y la paja, el hogar cubierto para la noche, un viejo que tose dormido. Caen piedras del montón de las defensas a medio hacer, avisa el perro, alguien abre la puerta (el temporal entero entra 13 s) y la cierra. Luego pasa el frente: goteo del alero, el cárabo y, muy lejos, los lobos. El silencio también suena.
 
 - **Duración:** 75 s · **Formato:** Ogg Vorbis, 44,1 kHz, estéreo, unos 115 kb/s (1,1 MB).
 - **Nivel:** −18,2 LUFS integrados, pico −1,7 dBFS (sin muestras saturadas ni valores no numéricos; `astats` de ffmpeg), rango de sonoridad 17,1 LU **a propósito**: la puerta abierta llega a −12 LUFS a corto plazo y la calma final baja a −30. En el juego, esa calma iría sobre el resto de la mezcla; aquí se deja tal cual para que se note el contraste.
@@ -63,14 +63,14 @@
 
 | Segundos | Qué | Origen | Licencia |
 |---|---|---|---|
-| 0–62 | Temporal: rachas en el monte y los matorrales, sordas tras el muro; se calma entre 47 y 62 | Freesound 656680, Kinoton | CC0 |
+| 0–62 | Temporal: rachas en el monte y los matorrales, sordas tras las paredes de postes y barro; se calma entre 47 y 62 | Freesound 656680, Kinoton | CC0 |
 | 0–62 | Lluvia fuerte fuera y, dentro, **lluvia en la paja** (filtrada, apagada) | Freesound 26220, Walter_Odington; filtro propio | CC0 |
 | 0–62 | La casa «respira» con el viento (golpes graves de las rachas en la cubierta) | Síntesis propia | — |
 | 0–75 | El hogar cubierto: brasas y algún chasquido | Freesound 414767, samarobryn | CC0 |
 | 3 | Trueno lejano | Freesound 778374, BlondPanda | CC0 |
 | 8, 19, 31 y 44 | Crujidos de la madera del tejado en las rachas | Síntesis propia (fricción por pulsos sobre resonancias de madera) | — |
 | 12 | Un viejo tose dormido | Freesound 743360, qubodup | CC0 |
-| 25 | **Piedras que caen** del muro con el temporal | Freesound 567249, iwanPlays | CC0 |
+| 25 | **Piedras que caen** del montón de piedra de las defensas a medio hacer (en el año 1 la casa es de postes y barro, no de piedra; revisión de Iria, 16-12) | Freesound 567249, iwanPlays | CC0 |
 | 27–35 y 37–45 | El perro avisa desde el cercado | Freesound 440865, v23 | CC0 |
 | 33 | Se abre la puerta (de madera, sobre quicio) [RECONSTRUCCIÓN] y entra el temporal sin filtro | Síntesis propia | — |
 | 37–58 | Truenos que ruedan | Freesound 778374, BlondPanda | CC0 |
@@ -87,7 +87,7 @@ Todas son CC0: esta muestra no exige atribución. Licencias leídas en la págin
 ### Lo que hay que mejorar (crítica propia)
 
 - Los lobos son solo 3,3 s y de un aullido inducido; para el juego hacen falta coros más largos (Iberia, CC0) o grabación propia.
-- El viento es de matorral, no de robledal: falta un temporal en robles grandes y el silbido en las piedras del muro.
+- El viento es de matorral, no de robledal: falta un temporal en robles grandes y el silbido en las piedras.
 - La lluvia en la paja es lluvia filtrada; hay que grabar lluvia sobre una cubierta vegetal de verdad (lo mismo que en otoño).
 - Muchos graves (viento y golpes de racha): en altavoces pequeños se pierden y en auriculares pesan; se ajustará en la mezcla dinámica de Unreal.
 - Falta la respiración de los que duermen y algún movimiento en las camas: hace falta grabarlo.
