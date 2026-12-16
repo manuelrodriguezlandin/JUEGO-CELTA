@@ -32,6 +32,7 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 
   Los detalles van como provisionales P57–P68. Queda una pregunta de rumbo (`pendientes.md` 13).
 - [`construccion-contrato.md`](construccion-contrato.md): **contrato técnico de la construcción, etapa 1** para el núcleo (cabaña perecedera en 13 tareas, abrigo, reparación, dónde duerme cada casa, norma 100 con su coste, órdenes 400–403, criterios K1–K11 y etapas siguientes; 0040 §4; 16-12-2026). Provisionales P306–P320.
+- [`necesidades-y-persona-contrato.md`](necesidades-y-persona-contrato.md): **contrato técnico de las necesidades por persona (etapa 1) y de llevar a una persona en texto** (descanso, frío de la noche y comida por persona con sus efectos; modo persona de `galsim_texto`, órdenes 600–603, el día vivido por delante en una copia; criterios N1–N12 y V1–V10; 0046; 16-12-2026). Provisionales P370–P392; pregunta 16.
 - [`primera-persona.md`](primera-persona.md): **jugar llevando a una persona** (0023 §4; 16-12-2026). Contiene:
   - qué hace el jugador y cómo entra y sale;
   - la agenda y el tiempo;
