@@ -1,5 +1,8 @@
 # JUEGO-CELTA · Juego de la Galicia prerromana (nombre provisional pendiente)
 
+> **© 2026 · Todos los derechos reservados.** Este repositorio es público solo para consulta: **no es software libre**. No se permite copiar, modificar, redistribuir ni reutilizar su contenido (tampoco para entrenar modelos de IA) sin permiso escrito del titular. Ver [`LICENSE.md`](LICENSE.md).
+
+
 Juego de gestión y estrategia hiperrealista ambientado en la Galicia prehistórica y protohistórica, del Neolítico a la conquista romana. Visión completa en [`docs/vision.md`](docs/vision.md).
 
 - **Estado del proyecto:** [`docs/ESTADO.md`](docs/ESTADO.md)
@@ -23,4 +26,4 @@ Más detalles técnicos en [`.claude/rules/tecnico.md`](.claude/rules/tecnico.md
 
 ## Licencia
 
-Repositorio público para consulta, **con todos los derechos reservados**: no es software libre. Ver [`LICENSE.md`](LICENSE.md). El contenido de terceros conserva su licencia ([`docs/licencias.md`](docs/licencias.md)).
+Repositorio público solo para consulta, **con todos los derechos reservados**: no es software libre ni de código abierto, no se concede ninguna licencia de uso y no se aceptan contribuciones externas. Las condiciones completas están en [`LICENSE.md`](LICENSE.md). El contenido de terceros conserva su licencia ([`docs/licencias.md`](docs/licencias.md)).
