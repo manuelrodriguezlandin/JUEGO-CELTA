@@ -20,3 +20,7 @@ ctest --preset debug
 ```
 
 Más detalles técnicos en [`.claude/rules/tecnico.md`](.claude/rules/tecnico.md).
+
+## Licencia
+
+Repositorio público para consulta, **con todos los derechos reservados**: no es software libre. Ver [`LICENSE.md`](LICENSE.md). El contenido de terceros conserva su licencia ([`docs/licencias.md`](docs/licencias.md)).
