@@ -8,3 +8,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - No hay grabación libre de molino de vaivén (las de «quern» de neilg son rotatorias): síntesis o grabación propia.
 - Sin scipy en la nube; numpy sí. Filtros por FFT, limitador de ffmpeg sobremuestreado a 176,4 kHz para no pasar de −1 dBTP tras Vorbis.
 - Muestra y guion: `docs/audio/` (mezcla_muestra.py, semilla fija).
+- Fondos de aves de Freesound: si la ficha no lista especies, no se pueden verificar desde la nube; usar grabaciones de una sola especie (decidido tras revisión de Iria, 521360 retirado).
+- Espectrogramas: `ffmpeg -lavfi showspectrumpic` + Read de la imagen; con estéreo sale en espejo (una banda falsa en el centro). Para tonos, mejor FFT media con numpy.
+- Freesound: 403 a ratos aunque se espere 5 s; reintentar con 15 s. Guion de render (ganancia a −18 LUFS + limitador sobremuestreado + Vorbis q4) descrito en docs/audio/README.md.
+- Muestras hechas: otoño (mezcla_muestra.py) e invierno con temporal (mezcla_invierno.py). Pendiente: verano con la croa trabajando, y lobos ibéricos CC0 más largos.

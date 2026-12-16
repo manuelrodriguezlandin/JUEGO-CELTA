@@ -3,14 +3,14 @@
 - **Quién:** Uxía (sonido), 2026-12-16. Licencia **leída en la página de cada sonido** ese día (enlace «Go to the full license text» de Freesound).
 - **Regla:** solo CC0 o CC BY (con atribución). NC, ND y Sampling+ se descartan. Los que se usan de verdad pasan a `docs/licencias.md`.
 - **Capas:** A fondo · B sucesos del tiempo · C actividad · D voces · E animales · F música · G primera persona (`docs/diseno/sonido.md` §2).
-- **Columna «Muestra»:** «sí» si suena en `castrolandin-otono-llovizna.ogg`.
+- **Columna «Muestra»:** «sí» si suena en `castrolandin-otono-llovizna.ogg`; «invierno», si solo en `castrolandin-invierno-temporal.ogg`.
 - **Archivos:** las pruebas usan las vistas previas públicas (`cdn.freesound.org/previews/…-hq.mp3`, 128 kb/s). Para el juego hay que bajar los originales con cuenta (`docs/tareas-pc.md` §6). No se guardan en el repositorio.
 
 ## 1. Válidos (licencia comprobada)
 
 | Id | Título | Autor | Licencia | Capa | Muestra | Notas |
 |---|---|---|---|---|---|---|
-| [521360](https://freesound.org/people/BurghRecords/sounds/521360/) | Birds in Rain Sounds (Scotland).wav | BurghRecords | CC0 1.0 | A lluvia+aves | sí |  |
+| [521360](https://freesound.org/people/BurghRecords/sounds/521360/) | Birds in Rain Sounds (Scotland).wav | BurghRecords | CC0 1.0 | A lluvia+aves | — | **RETIRADO** (revisión de Iria): grabado en Escocia y la ficha no dice qué aves suenan; no se puede comprobar que todas vivan en Galicia (puede haber faisán, introducido). Sustituido por 734533 |
 | [276294](https://freesound.org/people/Sandermotions/sounds/276294/) | Leaves in wind.WAV | Sandermotions | CC0 1.0 | A viento | sí |  |
 | [181801](https://freesound.org/people/keweldog/sounds/181801/) | breeze.wav | keweldog | CC0 1.0 | A viento (pinos: ojo, poco pino) |  | Viento en pinos: el pino era escaso |
 | [446019](https://freesound.org/people/BurghRecords/sounds/446019/) | Gentle Stream Natural Stream Sound | BurghRecords | CC0 1.0 | A río | sí |  |
@@ -30,7 +30,7 @@
 | [349405](https://freesound.org/people/pechenyshki/sounds/349405/) | Children playing outdoors | pechenyshki | CC0 1.0 | D niños |  |  |
 | [342838](https://freesound.org/people/tuhinpaul/sounds/342838/) | young girls giggling and laughing.wav | tuhinpaul | CC0 1.0 | D risas | sí |  |
 | [642516](https://freesound.org/people/kikorurelas/sounds/642516/) | Kids laughing | kikorurelas | CC0 1.0 | D risas niños |  |  |
-| [163727](https://freesound.org/people/felix.blume/sounds/163727/) | Cow mooing in south of France (Limousin) | felix.blume | CC0 1.0 | E vaca | sí | Vaca grande actual: subir tono |
+| [163727](https://freesound.org/people/felix.blume/sounds/163727/) | Cow mooing in south of France (Limousin) | felix.blume | CC0 1.0 | E vaca | sí | Vaca grande actual: procesada +1,5 semitonos y sin graves (§4.1) |
 | [177253](https://freesound.org/people/JosephSardin/sounds/177253/) | Cow moos | JosephSardin | CC0 1.0 | E vaca |  |  |
 | [210511](https://freesound.org/people/Yuval/sounds/210511/) | sheep bleat outdoors | Yuval | CC0 1.0 | E oveja | sí |  |
 | [383144](https://freesound.org/people/zachrau/sounds/383144/) | Sheep bleating | zachrau | CC0 1.0 | E oveja |  |  |
@@ -61,9 +61,17 @@
 | [339699](https://freesound.org/people/klankbeeld/sounds/339699/) | windy farming land NL 160310_0872.flac | klankbeeld | CC BY 4.0 | A viento en campos |  |  |
 | [18797](https://freesound.org/people/neilg/sounds/18797/) | quern1.aif | neilg | CC BY 4.0 | C molino | | **Molino rotatorio** («rotary quern grinding bere-meal»): no vale para el año 1 (vaivén); guardar para la fase final del Hierro, cuando el rotatorio se generaliza [DEBATIDO] |
 | [18798](https://freesound.org/people/neilg/sounds/18798/) | quern2.aif | neilg | CC BY 4.0 | C molino | | Ídem |
+| [734533](https://freesound.org/people/Sacha.Julien/sounds/734533/) | Wren song close | Sacha.Julien | CC0 1.0 | E chochín | sí | Isère (Francia); una sola especie, fondo a −90 dB |
+| [656680](https://freesound.org/people/Kinoton/sounds/656680/) | Heavy Wind, Through Grass & Bushes | Kinoton | CC0 1.0 | A/B temporal | invierno |  |
+| [459983](https://freesound.org/people/florianreichelt/sounds/459983/) | Rain Water Dripping Softly | florianreichelt | CC0 1.0 | A goteo | invierno |  |
+| [688869](https://freesound.org/people/Elanor1995/sounds/688869/) | Tawny owl.wav | Elanor1995 | CC0 1.0 | E cárabo | invierno | Rumor grave de fondo: filtrar por debajo de 450 Hz |
+| [753896](https://freesound.org/people/Sacha.Julien/sounds/753896/) | Adult and young wolves howling far away | Sacha.Julien | CC0 1.0 | E lobos | invierno | Solo 3,3 s de aullido; aullido inducido (protocolo de censo) |
+| [743360](https://freesound.org/people/qubodup/sounds/743360/) | Strong Double Cough | qubodup | CC0 1.0 | D tos | invierno |  |
+| [655380](https://freesound.org/people/faxfaxfax/sounds/655380/) | Tawny Owl | faxfaxfax | CC0 1.0 | E cárabo |  | Satura en el primer ululato |
+| [745208](https://freesound.org/people/Patrick_Corra/sounds/745208/) | Tawny owl hooting | Patrick_Corra | CC0 1.0 | E cárabo |  | Grabado junto a un castillo en Italia: revisar fondo |
 | [760672](https://freesound.org/people/guterton.wav/sounds/760672/) | Guterton - Heavy Stone Grind | guterton.wav | CC BY 4.0 | C piedra arrastrada | | Sin escuchar a fondo |
 
-Total: **52 válidos por licencia**, de los que **2 se descartan por época** (campana de iglesia en 367964; gaviota y ciudad en 72961) y **2 se reservan** para una fase posterior (molino rotatorio).
+Total: **60 válidos por licencia** (8 añadidos el 16-12 para la muestra de invierno y el chochín), de los que **3 se descartan** (por época: campana de iglesia en 367964, gaviota y ciudad en 72961; por especies sin comprobar: 521360) y **2 se reservan** para una fase posterior (molino rotatorio).
 
 ## 2. Descartados por licencia
 

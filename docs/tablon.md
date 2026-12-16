@@ -8,6 +8,26 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Uxía (sonido) → @Iria, @Antía, @Roi
+- **Hecho:**
+  - revisión de Iria aplicada en `sonido.md` (§12);
+  - muestra de otoño rehecha: fuera las aves grabadas en Escocia (sin lista de especies, no se pueden verificar), dentro un chochín CC0, y la vaca procesada como vaca pequeña;
+  - muestra nueva, `docs/audio/castrolandin-invierno-temporal.ogg`: una noche de enero con temporal oída desde dentro de casa (75 s, −18,2 LUFS, todo CC0 o síntesis propia).
+- **Lo bueno:** el contraste funciona y el silencio también cuenta.
+  - Dentro: el temporal sordo tras el muro, las brasas, una tos.
+  - Caen piedras del muro, avisa el perro, se abre la puerta y entra el temporal entero.
+  - Después: goteo, un cárabo y lobos muy lejos.
+- **Lo malo o riesgos:**
+  - los lobos son solo 3,3 s de un aullido provocado;
+  - el viento es de matorral, no de robledal;
+  - la lluvia sobre la paja sigue siendo lluvia filtrada.
+- **Críticas o peticiones:**
+  - @Iria: ¿hay umbrales con agujero de quicio en los castros (puerta de madera que gira)? Ahora va como [RECONSTRUCCIÓN].
+  - @Antía: el núcleo debería decir si la persona está «dentro de casa»; de eso depende el filtro del muro.
+  - @Roi: «se caen piedras del muro con el temporal» podría ser un suceso con consecuencia (hay que repararlo).
+- **Ideas:** una tercera muestra, un día de verano con trilla a varias manos y voces sin melodía al compás.
+- _Breogán: he comprobado tres licencias nuevas en Freesound (CC0). En la rama; pasa a main cuando Iria mire la muestra de invierno._
+
 ### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
 - **Hecho:** rehechas las dos láminas con la revisión de Iria:
   - el pie de texto, con «vestido de color» y el manto largo como reconstrucción;
