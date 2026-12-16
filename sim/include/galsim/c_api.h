@@ -276,6 +276,83 @@ int galsim_world_probe_order(const galsim_world* world, const galsim_order* orde
 size_t galsim_world_assembly_phrase(const galsim_world* world, uint32_t reason, int32_t which, int32_t sign,
                                     char* out, size_t capacity);
 
+/*
+ * Construction, stage 1 (galsim/construction.hpp, ADR 0043; added for the
+ * Unreal layer, ADR 0045). Works are the huts, shelters and repairs of the
+ * player's castro, with dense ids 1..count that are never reused: finished,
+ * left and ruined works are kept. Positions are in decimetres on the plan of
+ * the castro (the building plots, "solar", of data/construccion.json).
+ */
+#define GALSIM_WORK_CLASS_HOUSE 0u
+#define GALSIM_WORK_CLASS_SHELTER 1u
+#define GALSIM_WORK_CLASS_REPAIR 2u
+#define GALSIM_WORK_CLASS_COMMON 3u
+#define GALSIM_WORK_BUILDING 0u  /* not habitable yet (or a repair in progress) */
+#define GALSIM_WORK_HABITABLE 1u /* a dwelling with tasks left */
+#define GALSIM_WORK_FINISHED 2u  /* a dwelling with every task done */
+#define GALSIM_WORK_CLOSED 3u    /* finished repair, left, ruined or undone shelter */
+#define GALSIM_CONDITION_SOUND 0u
+#define GALSIM_CONDITION_LEAKING 1u
+#define GALSIM_CONDITION_ROOFLESS 2u
+#define GALSIM_CONDITION_TWISTED 3u
+
+typedef struct galsim_work {
+    int64_t opened_day;          /* days elapsed */
+    int64_t closed_day;          /* -1 while open */
+    uint32_t id;
+    uint32_t type;               /* index of the work in data/construccion.json (galsim_world_work_label) */
+    uint32_t settlement;
+    uint32_t owner;              /* reference person; 0 vacant or common */
+    uint32_t target;             /* a repair: the dwelling it repairs; 0 otherwise */
+    int32_t x_dm;                /* centre on the plan of the castro */
+    int32_t y_dm;
+    int32_t diameter_dm;
+    int32_t door_deg;            /* orientation of the door, degrees */
+    uint32_t progress;           /* 0..1000, every task */
+    uint32_t habitable_progress; /* 0..1000, the tasks needed to sleep in it */
+    uint32_t roof;               /* 0..1000, what is left of the roof (dwellings) */
+    uint32_t posts;              /* 0..1000, what is left of the posts (dwellings) */
+    uint8_t work_class;          /* GALSIM_WORK_CLASS_... */
+    uint8_t status;              /* GALSIM_WORK_... */
+    uint8_t condition;           /* GALSIM_CONDITION_... (dwellings) */
+    uint8_t paused;
+} galsim_work;
+
+/* Number of works (0 for worlds without the construction). galsim_world_work
+ * returns 1 and fills `out` for ids 1..count; otherwise returns 0 and leaves
+ * `out` untouched. */
+uint32_t galsim_world_work_count(const galsim_world* world);
+int galsim_world_work(const galsim_world* world, uint32_t id, galsim_work* out);
+
+/* Identifier (UTF-8, e.g. "cabana") of a work type, with the same contract as
+ * galsim_world_person_name; 0 for unknown types or worlds without the
+ * construction. */
+size_t galsim_world_work_label(const galsim_world* world, uint32_t type, char* out, size_t capacity);
+
+/* Where a person's house sleeps (P314), on the last day simulated. */
+#define GALSIM_HOUSING_NONE 0u          /* not known yet, or no construction in their castro */
+#define GALSIM_HOUSING_OLD_CASTRO 1u    /* back in the mother settlement */
+#define GALSIM_HOUSING_SHELTER 2u       /* in a provisional shelter */
+#define GALSIM_HOUSING_WITH_KIN 3u      /* in a kin house's dwelling */
+#define GALSIM_HOUSING_OWN_HABITABLE 4u /* under its own roof, tasks left */
+#define GALSIM_HOUSING_OWN_FINISHED 5u  /* under its own finished roof */
+
+/* Returns the GALSIM_HOUSING_... of a person and, if `work` is not NULL, writes
+ * the work they sleep in (0 when none: the old castro, or no data). Returns
+ * GALSIM_HOUSING_NONE for invalid ids, NULL worlds or worlds without the
+ * construction. */
+uint32_t galsim_world_person_housing(const galsim_world* world, uint32_t person, uint32_t* work);
+
+/* Provisional household (house) of a living person on the day the agenda last
+ * planned: its lowest member id; 0 when the agenda is off, the person is dead
+ * or homeless, or right after galsim_world_load until the next day is
+ * simulated. */
+uint32_t galsim_world_household(const galsim_world* world, uint32_t person);
+
+/* Work a person built on in a slot of the last day simulated (their task of
+ * the agenda's "construir"), or 0 if none. */
+uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t person, uint32_t slot);
+
 #ifdef __cplusplus
 }
 #endif

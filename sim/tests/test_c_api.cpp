@@ -5,6 +5,8 @@
 
 #include "galsim/c_api.h"
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
+#include "galsim/scenario.hpp"
 
 TEST_CASE("C API creates, steps and destroys a world") {
     CHECK(galsim_api_version() == GALSIM_API_VERSION);
@@ -209,4 +211,62 @@ TEST_CASE("C API founds a castro with the background demography") {
     CHECK(galsim_world_person_home(plain, 1) == 0);
     CHECK(galsim_world_person_home(nullptr, 1) == 0);
     galsim_world_destroy(plain);
+}
+
+TEST_CASE("C API reads the works, the houses and where they sleep as the core has them (ADR 0045)") {
+    char error[256] = "";
+    galsim_world* world = galsim_world_create_founding(7, galsim::from_bce(300), 70, 28, GALSIM_DATA_DIR, error,
+                                                       sizeof error);
+    REQUIRE_MESSAGE(world != nullptr, error);
+    galsim::FoundingSetup twin = galsim::create_founding(7, galsim::from_bce(300), GALSIM_DATA_DIR, {});
+    REQUIRE(twin);
+    REQUIRE(twin.construction != nullptr);
+    for (int step = 0; step < 3; ++step) {
+        galsim_world_step_days(world, 40);
+        twin.world->step_days(40);
+        REQUIRE(galsim_world_state_hash(world) == twin.world->state_hash());
+        const galsim::ConstructionSystem& construction = *twin.construction;
+        REQUIRE(galsim_world_work_count(world) == construction.works().size());
+        for (const galsim::ConstructionSystem::Work& w : construction.works()) {
+            galsim_work out{};
+            REQUIRE(galsim_world_work(world, w.id, &out) == 1);
+            CHECK(out.id == w.id);
+            CHECK(out.type == w.type);
+            CHECK(out.owner == w.owner);
+            CHECK(out.x_dm == w.x_dm);
+            CHECK(out.y_dm == w.y_dm);
+            CHECK(out.diameter_dm == w.diameter_dm);
+            CHECK(out.status == w.status);
+            CHECK(out.closed_day == w.closed_day);
+            CHECK(out.progress == static_cast<uint32_t>(construction.progress(w)));
+            CHECK(out.work_class == construction.data().works[w.type].cls);
+            std::string label(galsim_world_work_label(world, out.type, nullptr, 0), '\0');
+            REQUIRE(galsim_world_work_label(world, out.type, label.data(), label.size() + 1) == label.size());
+            CHECK(label == construction.data().works[w.type].id);
+        }
+        CHECK(galsim_world_work(world, static_cast<uint32_t>(construction.works().size() + 1), nullptr) == 0);
+        for (uint32_t id = 1; id <= galsim_world_person_count(world); ++id) {
+            uint32_t sleeps = 99;
+            const galsim::ConstructionSystem::PersonState* s = construction.person(id);
+            const uint32_t housing = galsim_world_person_housing(world, id, &sleeps);
+            CHECK(housing == (s != nullptr ? s->housing : 0U));
+            CHECK(sleeps == (s != nullptr ? s->sleeps_in : 0U));
+            CHECK(galsim_world_household(world, id) == twin.agenda->household_of(id));
+            for (uint32_t slot = 0; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+                const galsim::ConstructionSystem::Assignment* a = construction.task_of(id, slot);
+                CHECK(galsim_world_person_work_today(world, id, slot) == (a != nullptr ? a->work : 0U));
+            }
+        }
+    }
+    // A castro without the construction switched on has no works and no housing.
+    galsim_world* castro = galsim_world_create_castro(42, galsim::from_bce(300), 30, GALSIM_DATA_DIR, nullptr, 0);
+    REQUIRE(castro != nullptr);
+    galsim_world_step_days(castro, 2);
+    CHECK(galsim_world_work_count(castro) == 0);
+    CHECK(galsim_world_person_housing(castro, 1, nullptr) == GALSIM_HOUSING_NONE);
+    CHECK(galsim_world_household(castro, 1) == 0);
+    CHECK(galsim_world_work_label(castro, 0, nullptr, 0) > 0);  // the data is loaded even if switched off
+    galsim_world_destroy(castro);
+    CHECK(galsim_world_work_label(nullptr, 0, nullptr, 0) == 0);
+    galsim_world_destroy(world);
 }

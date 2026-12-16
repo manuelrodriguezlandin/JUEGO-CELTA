@@ -7,6 +7,7 @@
 #include <string>
 
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -18,6 +19,7 @@ struct galsim_world {
     galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
     galsim::AgendaSystem* agenda = nullptr;          // Owned by `world`; null without the agenda.
     galsim::AssemblySystem* assembly = nullptr;      // Owned by `world`; null without the assembly.
+    galsim::ConstructionSystem* construction = nullptr;  // Owned by `world`; null without the construction.
 };
 
 static_assert(GALSIM_ORDER_PARAMS == galsim::kOrderParams);
@@ -31,6 +33,23 @@ static_assert(GALSIM_SLOT_MORNING == galsim::agenda_code::kMorning &&
               GALSIM_SLOT_AFTERNOON == galsim::agenda_code::kAfternoon &&
               GALSIM_SLOT_EVENING == galsim::agenda_code::kEvening);
 static_assert(GALSIM_ACTIVITY_REST == galsim::agenda_code::kRest && GALSIM_PLACE_HOME == galsim::agenda_code::kHome);
+static_assert(GALSIM_WORK_CLASS_HOUSE == galsim::build_code::kHouse &&
+              GALSIM_WORK_CLASS_SHELTER == galsim::build_code::kShelter &&
+              GALSIM_WORK_CLASS_REPAIR == galsim::build_code::kRepair &&
+              GALSIM_WORK_CLASS_COMMON == galsim::build_code::kCommon);
+static_assert(GALSIM_WORK_BUILDING == galsim::build_code::kBuilding &&
+              GALSIM_WORK_HABITABLE == galsim::build_code::kHabitable &&
+              GALSIM_WORK_FINISHED == galsim::build_code::kFinished && GALSIM_WORK_CLOSED == galsim::build_code::kClosed);
+static_assert(GALSIM_CONDITION_SOUND == galsim::build_code::kSound &&
+              GALSIM_CONDITION_LEAKING == galsim::build_code::kLeaking &&
+              GALSIM_CONDITION_ROOFLESS == galsim::build_code::kRoofless &&
+              GALSIM_CONDITION_TWISTED == galsim::build_code::kTwisted);
+static_assert(GALSIM_HOUSING_NONE == galsim::build_code::kNoHousing &&
+              GALSIM_HOUSING_OLD_CASTRO == galsim::build_code::kOldCastro &&
+              GALSIM_HOUSING_SHELTER == galsim::build_code::kInShelter &&
+              GALSIM_HOUSING_WITH_KIN == galsim::build_code::kWithKin &&
+              GALSIM_HOUSING_OWN_HABITABLE == galsim::build_code::kOwnHabitable &&
+              GALSIM_HOUSING_OWN_FINISHED == galsim::build_code::kOwnFinished);
 static_assert(galsim::event_kind::kOrderApplied == 6 && galsim::event_kind::kOrderRejected == 7 &&
               galsim::event_kind::kOrderCancelled == 8);
 
@@ -51,6 +70,12 @@ size_t copy_text(const std::string& text, char* out, size_t capacity) {
         out[text.size()] = '\0';
     }
     return text.size();
+}
+
+// A share 0..1 as 0..1000 (display only; the core keeps the Fixed).
+uint32_t permille(galsim::Fixed share) {
+    const std::int64_t v = (share * galsim::Fixed::from_int(1000)).floor_int();
+    return static_cast<uint32_t>(v < 0 ? 0 : (v > 1000 ? 1000 : v));
 }
 
 }  // namespace
@@ -170,6 +195,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
     world->naming = setup.naming;
     world->agenda = setup.agenda;
     world->assembly = setup.assembly;
+    world->construction = setup.construction;
     write_error(error, error_capacity, "");
     return world;
 }
@@ -189,8 +215,8 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
         write_error(error, error_capacity, setup.error);
         return nullptr;
     }
-    galsim_world* world =
-        new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming, setup.agenda, setup.assembly};
+    galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming,
+                                                          setup.agenda, setup.assembly, setup.construction};
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
@@ -383,6 +409,67 @@ size_t galsim_world_assembly_phrase(const galsim_world* world, uint32_t reason, 
     const galsim::AssemblyPhrase* phrase = world->assembly->data().phrase(
         static_cast<uint8_t>(reason), static_cast<int8_t>(which), static_cast<int8_t>(sign));
     return phrase != nullptr ? copy_text(phrase->text, out, capacity) : 0;
+}
+
+uint32_t galsim_world_work_count(const galsim_world* world) {
+    if (world == nullptr || world->construction == nullptr) return 0;
+    return static_cast<uint32_t>(world->construction->works().size());
+}
+
+int galsim_world_work(const galsim_world* world, uint32_t id, galsim_work* out) {
+    if (world == nullptr || out == nullptr || world->construction == nullptr) return 0;
+    const galsim::ConstructionSystem& construction = *world->construction;
+    const galsim::ConstructionSystem::Work* w = construction.find(id);
+    if (w == nullptr || w->type >= construction.data().works.size()) return 0;
+    galsim_work result{};
+    result.opened_day = w->opened;
+    result.closed_day = w->closed_day;
+    result.id = w->id;
+    result.type = w->type;
+    result.settlement = w->settlement;
+    result.owner = w->owner;
+    result.target = w->target;
+    result.x_dm = w->x_dm;
+    result.y_dm = w->y_dm;
+    result.diameter_dm = w->diameter_dm;
+    result.door_deg = w->door_deg;
+    result.progress = static_cast<uint32_t>(construction.progress(*w));
+    result.habitable_progress = static_cast<uint32_t>(construction.habitable_progress(*w));
+    result.roof = permille(w->roof);
+    result.posts = permille(w->posts);
+    result.work_class = construction.data().works[w->type].cls;
+    result.status = w->status;
+    result.condition = w->condition;
+    result.paused = w->paused ? 1U : 0U;
+    *out = result;
+    return 1;
+}
+
+size_t galsim_world_work_label(const galsim_world* world, uint32_t type, char* out, size_t capacity) {
+    if (world == nullptr || world->construction == nullptr) return 0;
+    const auto& works = world->construction->data().works;
+    return type < works.size() ? copy_text(works[type].id, out, capacity) : 0;
+}
+
+uint32_t galsim_world_person_housing(const galsim_world* world, uint32_t person, uint32_t* work) {
+    if (work != nullptr) *work = 0;
+    if (world == nullptr || world->construction == nullptr) return GALSIM_HOUSING_NONE;
+    const galsim::ConstructionSystem::PersonState* s = world->construction->person(person);
+    if (s == nullptr) return GALSIM_HOUSING_NONE;
+    if (work != nullptr) *work = s->sleeps_in;
+    return s->housing;
+}
+
+uint32_t galsim_world_household(const galsim_world* world, uint32_t person) {
+    if (world == nullptr || world->agenda == nullptr) return 0;
+    return world->agenda->household_of(person);
+}
+
+uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t person, uint32_t slot) {
+    if (world == nullptr || world->construction == nullptr) return 0;
+    if (world->construction->worked_day() != world->world.days_elapsed()) return 0;
+    const galsim::ConstructionSystem::Assignment* a = world->construction->task_of(person, slot);
+    return a != nullptr ? a->work : 0U;
 }
 
 }  // extern "C"

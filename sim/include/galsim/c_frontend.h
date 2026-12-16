@@ -1,0 +1,140 @@
+/*
+ * Front-end helpers over the C interface (ADR 0045): plain C11, header-only and
+ * also valid C++, so that the Unreal layer (game/Plugins/GalSim) and the ctest
+ * `c_frontend_sequence` (sim/tests/c_frontend_sequence.c) make exactly the same
+ * calls in the same order. Only c_api.h is used; nothing here is part of the
+ * stable boundary (it may change with the front-end).
+ *
+ * The sequence of a front-end:
+ *   1. galsim_fe_start: check the API version and create the founding
+ *      (Alto do Castro and the group that founds Castrolandín).
+ *   2. Each simulated day: galsim_world_step_days(world, 1), then read the
+ *      date, every person of the player's castro (galsim_fe_read_person) and
+ *      every work (galsim_world_work).
+ *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
+ *      fraction of the day into the agenda slot to show.
+ */
+#ifndef GALSIM_C_FRONTEND_H
+#define GALSIM_C_FRONTEND_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "galsim/c_api.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The starting situation of the prototype (ADR 0009, 0010; provisional sizes
+ * of round 5): 300 BCE, 70 people in Alto do Castro, 28 of them leave. */
+#define GALSIM_FE_START_YEAR (-299)
+#define GALSIM_FE_MOTHER_SIZE 70u
+#define GALSIM_FE_GROUP_SIZE 28u
+/* galsim_world_create_founding: settlement 1 is Alto do Castro, 2 Castrolandín. */
+#define GALSIM_FE_MOTHER_SETTLEMENT 1u
+#define GALSIM_FE_PLAYER_SETTLEMENT 2u
+#define GALSIM_FE_DAYS_PER_YEAR 365
+
+/* What a front-end shows of a living person on the last day simulated. */
+typedef struct galsim_fe_person {
+    int64_t birth_day;
+    uint32_t id;
+    uint32_t settlement;
+    uint32_t household; /* lowest member id of the house; 0 if not known */
+    uint32_t housing;   /* GALSIM_HOUSING_... */
+    uint32_t sleeps_in; /* work id; 0 none */
+    uint32_t activity[GALSIM_AGENDA_SLOTS];
+    uint32_t place[GALSIM_AGENDA_SLOTS];
+    uint32_t work[GALSIM_AGENDA_SLOTS]; /* work built on in the slot; 0 none */
+    uint32_t minutes[GALSIM_AGENDA_SLOTS];
+    int32_t age_years;
+    uint8_t sex; /* 0 female, 1 male */
+    uint8_t has_agenda;
+    uint8_t reserved[2];
+} galsim_fe_person;
+
+/* Checks the version of the library linked against this header and creates the
+ * founding world. Returns NULL with the reason in `error` on failure. */
+static inline galsim_world* galsim_fe_start(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
+    if (galsim_api_version() != GALSIM_API_VERSION) {
+        if (error != NULL && error_capacity > 0) {
+            const char* message = "galsim: the library and c_api.h are of different versions";
+            size_t n = 0;
+            while (message[n] != '\0' && n + 1 < error_capacity) {
+                error[n] = message[n];
+                ++n;
+            }
+            error[n] = '\0';
+        }
+        return NULL;
+    }
+    return galsim_world_create_founding(seed, GALSIM_FE_START_YEAR, GALSIM_FE_MOTHER_SIZE, GALSIM_FE_GROUP_SIZE,
+                                        data_dir, error, error_capacity);
+}
+
+/* Reads person `id` if alive and living in `settlement` (0 = any): returns 1 and
+ * fills `out`; otherwise returns 0 and leaves `out` untouched. */
+static inline int galsim_fe_read_person(const galsim_world* world, uint32_t id, uint32_t settlement,
+                                        galsim_fe_person* out) {
+    galsim_person person;
+    galsim_fe_person result;
+    uint32_t slot;
+    uint32_t home;
+    if (world == NULL || out == NULL || galsim_world_person(world, id, &person) == 0) return 0;
+    if (person.death_day != INT64_MAX) return 0;
+    home = galsim_world_person_home(world, id);
+    if (settlement != 0u && home != settlement) return 0;
+    result.birth_day = person.birth_day;
+    result.id = id;
+    result.settlement = home;
+    result.household = galsim_world_household(world, id);
+    result.sleeps_in = 0u;
+    result.housing = galsim_world_person_housing(world, id, &result.sleeps_in);
+    result.age_years = (int32_t)((galsim_world_days_elapsed(world) - person.birth_day) / GALSIM_FE_DAYS_PER_YEAR);
+    result.sex = person.sex;
+    result.has_agenda = 0u;
+    result.reserved[0] = 0u;
+    result.reserved[1] = 0u;
+    for (slot = 0u; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+        galsim_agenda_entry entry;
+        result.activity[slot] = GALSIM_ACTIVITY_REST;
+        result.place[slot] = GALSIM_PLACE_HOME;
+        result.minutes[slot] = 0u;
+        if (galsim_world_agenda(world, id, slot, &entry) != 0) {
+            result.activity[slot] = entry.activity;
+            result.place[slot] = entry.place;
+            result.minutes[slot] = entry.minutes;
+            result.has_agenda = 1u;
+        }
+        result.work[slot] = galsim_world_person_work_today(world, id, slot);
+    }
+    *out = result;
+    return 1;
+}
+
+/* The slot shown at `day_permille` (0..999) of the day, with the slot lengths
+ * of a person read today (the same for everyone in a month). Without an agenda
+ * the day is split in three equal parts. */
+static inline uint32_t galsim_fe_slot_at(const galsim_fe_person* person, uint32_t day_permille) {
+    uint32_t total = 0u;
+    uint32_t slot;
+    uint32_t at;
+    uint32_t sum = 0u;
+    if (day_permille > 999u) day_permille = 999u;
+    if (person == NULL || person->has_agenda == 0u) return day_permille * GALSIM_AGENDA_SLOTS / 1000u;
+    for (slot = 0u; slot < GALSIM_AGENDA_SLOTS; ++slot) total += person->minutes[slot];
+    if (total == 0u) return day_permille * GALSIM_AGENDA_SLOTS / 1000u;
+    at = day_permille * total / 1000u;
+    for (slot = 0u; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+        sum += person->minutes[slot];
+        if (at < sum) return slot;
+    }
+    return GALSIM_AGENDA_SLOTS - 1u;
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* GALSIM_C_FRONTEND_H */
