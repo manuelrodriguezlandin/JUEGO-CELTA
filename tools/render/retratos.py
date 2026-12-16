@@ -37,7 +37,7 @@ def lin(h):
 P = {"negro pardo": lin("#2b2420"), "negro de roble": lin("#211f1d"), "pardo oscuro": lin("#4a3628"),
      "pardo": lin("#6b4f37"), "gris": lin("#736e66"), "crudo": lin("#b3a68c"), "teja": lin("#7e4230"),
      "rosado apagado": lin("#977064"), "pardo rojizo": lin("#6c3d28"), "hueso": lin("#cdbf9f"),
-     "teja gastado": lin("#93695a"), "teja apagado": lin("#6e4535"), "ocre pardo": lin("#736250"), "pardo rosado": lin("#7b6259")}
+     "teja gastado": lin("#93695a"), "teja apagado": lin("#5c3729"), "ocre pardo": lin("#736250"), "pardo rosado": lin("#7b6259")}
 SKIN = {"clara": (0.42, 0.27, 0.19), "media": (0.32, 0.19, 0.125), "morena": (0.22, 0.13, 0.085)}  # linear, weathered
 # Hair as (melanin, redness) of the Principled hair shader: from black to light brown.
 HAIR_RGB = {"negro": (0.012, 0.010, 0.009), "castaño oscuro": (0.022, 0.014, 0.010), "castaño": (0.045, 0.026, 0.016),
@@ -48,7 +48,7 @@ HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82,
 # The people of the mock-up (semilla 42, día 85; their ages in the year of the foundation).
 PEOPLE = {
     "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="plait", length=0.42, front=True,
-                  band=P["teja"], dress=P["teja apagado"], fade=0.25, border=P["pardo oscuro"], pin="neck",
+                  band=P["teja"], dress=P["teja apagado"], fade=0.12, border=P["pardo oscuro"], pin="neck",
                   face=dict(nose_w=0.4, nose_len=0.7, brow=0.4, cheek=-0.3, jaw_w=0.3, lips=-0.3, chin=0.6, face_len=0.7),
                   lean=0.55, iris=(0.09, 0.05, 0.022),
                   seed=1),
@@ -203,8 +203,11 @@ def _pin_line(fig, where, length):
     import figura
     neck = fig.joint("neck01____head")
     if where == "neck":
-        c = neck + np.array([0.012, -0.075, -0.07])
-        d = np.array([0.80, -0.05, -0.45])
+        # closing the slit of the neck opening, just under the neckline (Iria, 16-12): short and
+        # almost level, through both edges, not lying across the chest
+        c = neck + np.array([0.004, -0.072, -0.045])
+        d = np.array([0.95, -0.05, -0.18])
+        length = min(length, 0.08)
     else:
         sh = fig.joint("upperarm01.R____head")
         # where the two edges of the cloak meet over the right shoulder

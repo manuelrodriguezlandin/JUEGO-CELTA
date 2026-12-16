@@ -199,7 +199,7 @@ def tree(seed, kind="oak", spring=False):
     crown_r = (height - split) * (0.48 if kind == "oak" else 0.30)
     thin = 1.0
     if spring and kind == "oak":
-        leaf_col, thin = (0.24, 0.32, 0.06), 0.6
+        leaf_col, thin = (0.17, 0.245, 0.075), 0.6     # less lime than before (16-12): fresh but not acid
     for e in ends:
         _leaf_cluster(buf, rng, e, crown_r * rng.uniform(0.8, 1.1), int(170 * (1.2 if kind == "oak" else 0.9) * thin),
                       0.22, 1, leaf_col, 0.25)
