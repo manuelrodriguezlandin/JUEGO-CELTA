@@ -90,15 +90,20 @@ Convención de `data/README.md`: `esquema: "construccion"`, `version`, `registro
 
  {"id": "brezo", "tipo": "material", "codigo": 3, "nombre": "Brezo", "fuente": "monte_bajo", "unidad": "carga",
   "carga_kg": 25, "meses": [1,2,3,4,5,6,7,8,9,10,11,12],
-  "certeza": "reconstruccion", "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md"},
+  "certeza": "reconstruccion", "fuentes": ["izco_brezales_2006"],
+  "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+  "nota": "Brezales y roza del monte en Galicia (Izco et al. 2006). Cubierta del primer año (§7.1 bis, 3). Dura algo menos que la paja (§7.1 bis, 5). Iria, 16-12."},
 
  {"id": "paja_trigo_cebada", "tipo": "material", "codigo": 2, "nombre": "Paja de trigo o cebada", "fuente": "campos",
   "unidad": "carga", "carga_kg": 20, "meses": [7,8,9,10],
-  "certeza": "reconstruccion", "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md",
-  "nota": "Solo tras la siega; en el resto del año, lo que quede guardado (etapa 2). Sin colmo de centeno."},
+  "certeza": "reconstruccion", "fuentes": ["martin_seijo_2015"],
+  "documento": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md",
+  "nota": "Solo tras la siega; en el resto del año, lo que quede guardado (etapa 2). Paja guardada al empezar la fundación: 0 (trabajo-tiempos-y-rendimientos.md §7.1 bis, 3). Sin colmo de centeno. Iria, 16-12."},
 
  {"id": "monte_bajo", "tipo": "fuente", "codigo": 2, "nombre": "Monte de brezo y retama", "lugar": "pasto_monte",
-  "distancia_m": {"castrolandin": 300}, "certeza": "equilibrio", "nota": "→ Iria: distancia real desde la croa."},
+  "distancia_m": {"castrolandin": 300}, "certeza": "reconstruccion", "fuentes": ["martin_seijo_2008"],
+  "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+  "nota": "300 m (100–800), reconstrucción sin medida (§7.1 bis, 4). Barrero 100 m (0–300), robledal 500 m (150–1000), juncal 300 m (250–900). Iria, 16-12."},
 
  {"id": "horas_jornada", "tipo": "parametro", "valor": 9, "minimo": 8, "maximo": 10, "unidad": "horas",
   "certeza": "equilibrio", "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
@@ -118,18 +123,19 @@ Reparto de las 90 jornadas de `construccion.md` §7.3 (postes y armazón 30, cub
 | 1 | Replanteo | 1 | 0,5 | fija | — | Construcción, replanteo (4) | croa | estacas, cuerda | — |
 | 2 | Desbroce | 2 | 2 | superficie | 1 | Madera, leña (2) | croa | hacha de hierro, palanca | — |
 | 3 | Agujeros de poste y zanja | 3 | 4 | perímetro | 2 | Construcción, mover tierra (2) | croa | palo de cavar, laya, cestos | — |
-| 4 | Cortar y acarrear postes y varas del armazón | 9 | 14 | perímetro | 1 | Madera, labrar (5) | bosque | hacha, azuela | 12–16 postes de roble y la viga perimetral; 12–16 cabrios |
+| 4 | Cortar y acarrear postes y varas del armazón | 9 | 14 | perímetro | 1 | Madera, labrar (5) | bosque | hacha, azuela, cuñas | 12–16 postes de roble (15–20 cm × 2,3–2,6 m, ≈ 60 kg: dos personas o arrastre), viga perimetral en 5–7 piezas, 12–16 cabrios de 3,7–4,1 m y 2–3 haces de varas para los anillos de la cubierta |
 | 5 | Levantar el armazón | 9 | 16 | perímetro | 3, 4 | Madera, vigas y ensambles (6) | croa | azuela, cuerda | — |
-| 6 | Cortar y acarrear la cubierta | 10 | 13 | superficie | 1 | Construcción, mover tierra (2) | pasto_monte o campos | hoz, cuerda | 40–80 cargas (1–2 t) |
-| 7 | Atar la cubierta | 10 | 12 | superficie | 5, 6 | Construcción, cubierta (5) | croa | cuerda, escalera | — |
-| 8 | Cortar varas para las paredes | 8 | 4 | perímetro | 1 | Madera, leña (2) | bosque | hacha, hoz | 20–30 haces de avellano |
+| 6 | Cortar y acarrear la cubierta | 10 | 13 | superficie | 1 | Construcción, mover tierra (2) | pasto_monte o campos | hoz, cuerda | 35–65 cargas (0,8–1,4 t) para 30–40 m² |
+| 7 | Atar la cubierta | 10 | 12 | superficie | 5, 6 | Construcción, cubierta (5) | croa | cuerda, escalera de tronco con muescas | vencejos (varas retorcidas) o cuerda vegetal; sin clavos |
+| 8 | Cortar varas para las paredes | 8 | 4 | perímetro | 1 | Madera, leña (2) | bosque | hacha, hoz | 15–25 haces de avellano (≈ 45–50 estacas y ≈ 300 varas) |
 | 9 | Tejer las paredes | 8 | 6 | perímetro | 5, 8 | Construcción, barro y entramado (3) | croa | — | — |
-| 10 | Sacar y pisar el barro | 6 | 5 | perímetro | 1 | Construcción, barro y entramado (3) | barrero (lugar nuevo, al final de la lista) | laya, cestos | 2–4 m³ de tierra arcillosa, paja picada |
+| 10 | Sacar y pisar el barro | 6 | 5 | perímetro | 1 | Construcción, barro y entramado (3) | barrero (lugar nuevo, al final de la lista) | laya, cestos | 1,6–2,4 m³ para las paredes (3–4,5 t húmedo), tierra del cerro (xabre) y de los agujeros; paja picada, heno o estiércol, y agua |
 | 11 | Mantear el barro | 8 | 7 | perímetro | 7, 9, 10 | Construcción, barro y entramado (3) | croa | — | — |
 | 12 | Suelo y hogar | 12 | 4 | superficie | 7 | Construcción, suelo y revoco (3) | croa | pisón | arcilla, 3–5 losas |
-| 13 | Puerta y umbral | 13 | 2,5 | fija | 9 | Madera, labrar (5) | croa | azuela | tablas o varas, losa de umbral |
+| 13 | Puerta y umbral | 13 | 2,5 | fija | 9 | Madera, labrar (5) | croa | azuela, cuñas | tablas rajadas con cuñas (sin sierra) o varas tejidas, losa de umbral |
 | | **Total** | | **90** | | | | | | |
 
+- **Materiales y herramientas (Iria, 16-12):** cifras de la columna de materiales pasadas a reconstrucción con su cálculo en [`trabajo-tiempos-y-rendimientos.md` §7.1 bis](../historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md). Lo que más pesa es el **barro** (3–5 t con el suelo), no la cubierta. Herramientas de hierro verosímiles hacia el 300 a. C.: hacha, azuela, hoz o podón y escoplo; de madera: palo de cavar, laya, pala, pisón, cuñas, mazo y palanca. **Sin sierra ni clavos.** La cubierta de 4 m es de **30–40 m²** (no 40–55, que era de la casa de piedra).
 - **Techo** = armazón y cubierta (5 y 7). **Habitable** = techo y paredes tejidas (5, 7 y 9): el barro y el hogar se hacen viviendo dentro. Son 71,5 de 90 jornadas, **un 79 %** (P308). Sustituye al 55 % de P65, que era una cifra; ahora lo dice la secuencia de tareas. El manteado va tras la cubierta, como pidió Iria (el barro se seca mejor bajo techo; `construccion.md` §10.1, 2).
 - **Abrigo** (obra 2, P64): tres tareas, 3 jornadas en total (cortar ramas y varas 1, armar 1, cubrir con brezo, helecho o tepes 1); habitable al acabar; vida 120–200 días.
 - **Reparar la cubierta** (obra 3): tareas 6 y 7 con las jornadas multiplicadas por lo que falte de la cubierta (de 0 a 1).
@@ -285,8 +291,8 @@ OBRAS · Castrolandín · primavera del 300 a. C., día 23
   2   Cabaña de postes, 4,5 m    Boutia       Ammia (4)     armazón (faltan postes)      ████░░░░░░ 41 %  abrigo
   3   Abrigo                     Boutia       —             acabado                      ██████████       —
   4   Cabaña de postes, 3,5 m    Reburrus     Reburrus (3)  manteando el barro           ████████░░ 84 %  bajo su techo
-  Sin obra: la casa de Tancinus duerme con la de Reburrus (parientes).
-  Hoy en obra: 9 personas · bosque 3 · monte 2 · croa 4.   Norma: «Las cabañas primero», hasta tener techo.
+  Sin obra: la casa de Cloutius duerme con la de Reburrus (parientes).
+  Hoy en obra: 9 personas · bosque 3 · monte 2 · castro 4.   Norma: «Las cabañas primero», hasta tener techo.
 ```
 
 - **`obra N`**: sus tareas con ●/○, quién trabajó hoy en cada una, la calidad de lo hecho en palabras («la cubierta, corriente»), los materiales («brezo: unas dos terceras partes acarreadas») y, si es vivienda, el estado de la cubierta y los postes en palabras («aguanta», «gotea», «se tuerce»).
@@ -358,6 +364,7 @@ No tiene la ayuda entre parientes ni los materiales, y la norma 100 se simula co
   - la única cifra comprobada en la biblia es **Butser** (Inglaterra): una casa redonda de la Edad del Bronce, **1144 horas de voluntarios** en ocho meses, techado incluido, de tamaño no comprobado **[SIN VERIFICAR]** (`trabajo-tiempos-y-rendimientos.md` §7.1);
   - las 810 h de nuestra cabaña son **un 70 % de Butser**: gente que sabe hacerlo, en su propio monte, frente a voluntarios que aprenden;
   - la horquilla del juego (40–150 jornadas = 360–1350 h) contiene a Butser. **Pido a Iria otras reconstrucciones** (§13).
+  - **Iria, 16-12:** no hay otra casa experimental con horas publicadas que haya podido encontrar (§7.1 bis, 2). La de Butser es la de **Dunch Hill** (Bronce, hacia el 1200 a. C.), 2021, hecha por veteranos de Operation Nightingale con arqueólogos; las 1144 h siguen **[SIN VERIFICAR]** (solo extractos del buscador; la prensa da unas 1200 y «más de 1000»). **Cautela para el «70 %»:** Butser compra hoy la paja de sus cubiertas, así que es posible que esas horas no incluyan cortar y acarrear la cubierta. La comparación vale como orden de magnitud, no como proporción; en el informe de K3, «Butser: unas 1100–1200 h, tamaño desconocido, quizá sin los materiales».
 
 **Criterios de aceptación de la etapa 1** (herramienta nueva `galsim_build_criteria --semillas 200 --comprobar`, como las de la comida y las habilidades):
 
@@ -407,7 +414,7 @@ No tiene la ayuda entre parientes ni los materiales, y la norma 100 se simula co
 
 ## 13. Lista «→ Iria» y «→ Antía»
 
-**→ Iria** (para pasar las cifras de equilibrio a base):
+**→ Iria** (para pasar las cifras de equilibrio a base). **Respondido (Iria, 16-12)** en [`trabajo-tiempos-y-rendimientos.md` §7.1 bis](../historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md): 1, materiales (tabla); 2, solo Butser tiene horas; 3, paja guardada = 0, el primer año brezo, retama o junco; 4, barrero 100 m, monte 300 m, robledal 500 m, juncal 300 m (reconstrucción); 5, reparación parcial y en primavera, brezo algo menos duradero que la paja, daño del temporal sin dato.
 1. **Materiales de una cabaña de 4 m:** número y grosor de postes con viga perimetral, haces de varas para 25 m² de pared, metros cúbicos de barro, peso de una cubierta de brezo o paja de 40–55 m². Lo de §3.3 es cálculo mío.
 2. **Arqueología experimental de casas redondas de postes** además de Butser (otras reconstrucciones británicas, o en Galicia, Asturias o el norte de Portugal), con horas y tamaño, para K3.
 3. **Paja de cubierta el primer año:** si una casa que sube en marzo podía traer paja guardada de la siega anterior (de Alto do Castro) o tenía que cubrir con brezo, retama o junco.

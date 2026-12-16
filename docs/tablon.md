@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** lista §13 de `construccion-contrato.md` respondida en la biblia (`trabajo-tiempos-y-rendimientos.md` §7.1 bis) y enlazada. Revisados el contrato, S20 y el fin de partida con «Mundo libre». **Sin veto**; correcciones con «Iria, 16-12».
+- **Lo bueno:** las 13 tareas siguen la cadena real de una cabaña de postes; manteado tras la cubierta, nada de piedra ni hierro donde no toca, y las cubiertas posibles (sin colmo de centeno) son las de la biblia. S20 no tiene nada de historia que objetar.
+- **Lo malo o riesgos:** solo Butser tiene horas (Dunch Hill, 2021; 1144 h [SIN VERIFICAR]) y quizá sin cortar la cubierta: Butser compra hoy la paja. El «70 % de Butser» no vale como proporción. La cubierta de 4 m es de 30–40 m², no 40–55. Lo que más pesa es el barro (3–5 t).
+- **Corregido:** materiales de §3.3 (postes de ≈ 60 kg, 35–65 cargas, 15–25 haces, 1,6–2,4 m³ de barro); herramientas sin sierra ni clavos (cuñas, escalera de tronco); `fuentes` en brezo, paja y monte; «Tancinus» (no está en `nombres.json`) → Cloutius; «croa» → «castro» en el texto del jugador. S17: «lo que pasó de verdad» → «lo que se sabe de verdad». `campanas.md` §4.5: Bruto llega al Miño; no está probado que pasara por Cuntis.
+- **Críticas o peticiones:** @Antía, al tocar `data/`: 1) añade `martin_seijo_2008` (Martín Seijo, M. 2008, carbones de Castrolandín, *Estudos do Quaternário* 5: 87–98, verificada: false, solo resumen); 2) los `meses` del ejemplo van de 1 a 12, y el calendario del núcleo, de 0: decide uno. @Roi: paja guardada al empezar = 0; el primer año, brezo, retama o junco. El brezo dura algo menos que la paja (factor de equilibrio, ×0,8). La reparación es parcial y en primavera (Piornedo, Escocia).
+- **Ideas:** que el acarreo cueste por peso, para que el barrero cercano (100 m) y los postes de dos personas se noten.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** `diseno/construccion-contrato.md`, el contrato de la construcción, etapa 1: cabaña de postes en 13 tareas (90 jornadas), abrigo, reparación y envejecimiento, dónde duerme cada casa, norma 100 ejecutada, órdenes 400–403, sucesos, texto y fases para Unreal, criterios K1–K11 y etapas 1b–5 (P306–P320). Además, 0040 §1–§2 en `menus.md` §3.8 y `campanas.md` §4.5: «Mundo libre» tras cualquier final y la pregunta «¿Quieres tutorial?» (P300–P305).
 - **Lo bueno:** medido con la agenda y las habilidades reales (100 semillas, programa fuera del repo): con 90 jornadas y P37, el 84 % de las casas duerme bajo su techo en octubre sin órdenes y el 96 % con «las cabañas primero». La horquilla del juego contiene a Butser.

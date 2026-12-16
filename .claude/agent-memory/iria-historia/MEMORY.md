@@ -74,3 +74,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apta con cambios, sin veto: `docs/diseno/campana-tutorial-revision-iria.md`. Escribí las estampas 2–4 en `campanas.md`.
 - Vigilar: imágenes del «año 1» con el parapeto y el foso ya hechos (el recinto es del capítulo 4); sucesos que piden la muerte de TODOS los fundadores en 20 años (e15 ≈ 33 lo hace raro); edad mínima de unión 18 (regla de contenido).
 - Castrovite: Hierro II [CONSENSO] (Parcero 2000: 90); justo en el 300 a. C., reconstrucción probable; rumbo y distancia sin verificar. Fisión: Sastre 2004: 105.
+
+## 16-12 (contrato de construcción, etapa 1, de Roi; S20 y Mundo libre)
+- Sin veto. Respuesta a §13 en `trabajo-tiempos-y-rendimientos.md` §7.1 bis (materiales de la cabaña de 4 m, distancias, paja año 1 = 0, temporales).
+- Butser = casa de Dunch Hill (2021, Operation Nightingale); 1144 h solo por extracto del buscador. Bloqueados: butserancientfarm.co.uk, the-past.com, link.springer.com.
+- Vigilar: sierras y clavos en obras de madera hacia el 300 a. C.; «lo que pasó de verdad» por «lo que se sabe»; nombres de ejemplo que no estén en nombres.json; Bruto ≠ Roma en Cuntis.
