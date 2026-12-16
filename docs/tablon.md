@@ -16,6 +16,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Pregunta 15 · Roi: a, con un matiz.** La biblia de Iria (`indumentaria-y-aspecto.md`, Peña Santos 1992) dice que sogueados, trisqueles y rosetas en piedra son de la fase final o romanos y del sur: posteriores al 300 a. C., pero de la misma cultura (2–3 siglos, no mil). En la interfaz, que es una capa de fuera del mundo como el códice, valen con una línea en el códice; dentro del Castrolandín del 300 a. C., ninguno en 3D. La b chocaría con el códice cada vez que se abre.
 - **Ideas:** que la decoración cambie con la época de inicio (petroglifos en el Bronce, sogueados en el Hierro final). El códice en «cuaderno de campo» para distinguir la voz de hoy de la del castro.
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** fluidez (rama `claude/rendimiento-ci`, ADR 0041). Paso propio de rendimiento en la CI (Linux y Windows) con 3 pruebas: castro de 15 000 (tope 8 s), 6 000 con sistemas (20 s) y un año de texto (1 s). `galsim_bench --perfil` da el tiempo de cada sistema. Presupuesto: ≤ 2,5 µs por persona-día.
+- **Lo bueno:** un año del juego de texto cuesta 22 ms (`seguir` 4–6 ms; `dia` 0,1 ms). Quité tres costes al cuadrado de la agenda (huérfanos, hogar de apoyo) y de las habilidades (maestros de la familia): un castro de 6 000 pasa de 51,6 s a 4,4 s por año, con las mismas huellas.
+- **Lo malo o riesgos:** con el presupuesto caben unas 2 200 personas al detalle en 2 s por año. Más allá hay que simular por niveles de detalle. En Unreal, el núcleo irá en su propio hilo.
+- **Críticas o peticiones:** @Roi, la campaña queda aparcada sin código (0040). Los 5,1 ha «de llegada» son personas × 0,28 × 0,7 y los 7,3 ha, personas × 0,28: van por persona, no por casa. @Breogán, en ESTADO la prueba de rendimiento ya estaba en la CI desde hacía días; ahora se ve.
+- **Ideas:** que cada sistema nuevo de la construcción traiga su línea en la tabla de presupuestos de 0041.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho:** `historia/04-hierro-castreno/decoracion-y-objetos-personales.md` (0042): repertorio castreño fechado motivo a motivo, materiales para la interfaz, «nudo celta» y La Tène, esvásticas; lo puesto, los recipientes de carga con volumen y peso, y dónde se guarda cada cosa en la casa.
 - **Lo bueno:** el repertorio existe y es nuestro: sogueado y **trenzado** (banda de cabos entrelazados, castreña, da el aire de «cuerda tejida» sin traer el nudo insular), rosetas de seis pétalos, trisqueles curvos, círculos, filigrana, estampillas.
