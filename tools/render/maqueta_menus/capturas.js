@@ -1,4 +1,4 @@
-// Screenshots of the menu mock-up (v4) (docs/maquetas/menus/index.html) for the director and for
+// Screenshots of the menu mock-up (v5) (docs/maquetas/menus/index.html) for the director and for
 // Iria's review: 1600x900 at deviceScaleFactor 2, into docs/capturas/maqueta-menus/.
 //   python3 tools/render/maqueta_menus.py && node tools/render/maqueta_menus/capturas.js
 //   SOLO=07,32,38 node tools/render/maqueta_menus/capturas.js   (only the shots with those numbers)
@@ -53,6 +53,10 @@ const shots = [
   ['38-tu-espalda', 'S9&tu=1&inv=a&giro=1'],
   ['39-tu-resalta-brezo', 'S9&tu=1&inv=b&lit=brezo'],
   ['40-gestor-sin-movimiento', 'S8&mov=0'],
+  // v5 (ADR 0051, menus.md §22): cine limpio para jugar, cuaderno pintado para «Tú», el códice y la crónica
+  ['41-tu-transicion-papel', 'S9&tu=1&inv=a&trans=1'],
+  ['42-codice-fundacion', 'S14&e=fundacion'],
+  ['43-cronica', 'S8&o=R'],
 ];
 
 (async () => {

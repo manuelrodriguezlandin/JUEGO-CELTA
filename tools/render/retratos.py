@@ -387,8 +387,9 @@ def compose_figure(src, dest, bg):
             hh = (bot - top) * 1.10
             ww = hh * 0.614
             compose_figure.box = (int(cx - ww / 2), int(top - (bot - top) * 0.06), int(cx + ww / 2), int(top - (bot - top) * 0.06 + hh))
-        if view == "frente":
-            # the figure alone, with transparency, for the visual directions (direcciones.html)
+        if view in ("frente", "espalda"):
+            # the figure alone, with transparency, for the visual directions (direcciones.html) and the
+            # watercolour of «Tú» (acuarela.py)
             cut = fg.crop(compose_figure.box)
             # drop the shadow catcher (half-transparent ground) below the waist; hair edges stay soft
             a_ = np.asarray(cut.getchannel("A")).astype(float)
@@ -396,7 +397,7 @@ def compose_figure(src, dest, bg):
             a_ = np.where(low & (a_ < 235), 0.0, a_)
             cut.putalpha(Image.fromarray(a_.astype(np.uint8)))
             cut = cut.resize((540, int(540 / 0.614)), Image.LANCZOS)
-            cut.save(os.path.join(dest, "tu-recorte.png"), optimize=True)
+            cut.save(os.path.join(dest, "tu-recorte.png" if view == "frente" else "tu-recorte-espalda.png"), optimize=True)
         crop = crop.crop(compose_figure.box)
         crop = crop.resize((510, int(510 / 0.614)), Image.LANCZOS)
         crop.save(os.path.join(dest, f"tu-{view}.jpg"), quality=88)

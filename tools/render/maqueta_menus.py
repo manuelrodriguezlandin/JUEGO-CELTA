@@ -32,6 +32,9 @@ for _n in ("comea", "burnus", "boutius", "anderca", "medama", "andergus", "alluq
 for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio", "mini-sintecho", "mini-abrigo", "vin-muerte",
            "vin-asamblea"):
     IMAGES[_n] = f"v4/{_n}.jpg"
+# v5 (ADR 0051, menus.md §22): watercolour plates for the painted notebook, made by tools/render/acuarela.py.
+for _n in ("tu-acuarela", "tu-acuarela-espalda", "castro-acuarela"):
+    IMAGES[_n] = f"v5/{_n}.png"
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}
@@ -45,7 +48,8 @@ def main():
     html = open(TEMPLATE, encoding="utf-8").read()
     for key, name in IMAGES.items():
         data = base64.b64encode(open(os.path.join(OUTDIR, name), "rb").read()).decode("ascii")
-        html = html.replace(f"@@IMG:{key}@@", f"data:image/jpeg;base64,{data}")
+        mime = "image/png" if name.endswith(".png") else "image/jpeg"
+        html = html.replace(f"@@IMG:{key}@@", f"data:{mime};base64,{data}")
     for key, name in FONTS.items():
         html = html.replace(f"@@FONT:{key}@@", "data:font/ttf;base64," + b64(os.path.join(KIT, "fuentes", name)))
     for name in sorted(set(re.findall(r"@@SVG:([a-z0-9-]+)@@", html))):

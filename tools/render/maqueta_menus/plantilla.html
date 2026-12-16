@@ -826,6 +826,338 @@ th{color:var(--muted)}
 .fig .viste{position:absolute;left:12px;right:12px;top:10px;font-size:12.5px;line-height:1.3;color:#f6ead2;padding:5px 9px;border-radius:4px;background:rgba(20,12,6,.62);margin-right:86px}
 .item.lit,.irow.lit{box-shadow:0 0 0 2px #e0742c,0 0 14px rgba(224,116,44,.65)!important;transform:translateY(-1px);filter:brightness(1.08)}
 #tu .cont{left:372px}
+/* ================= v5 (ADR 0051, menus.md §22): dos estilos cosidos =================
+   Para jugar (gestor, avisos, barra, paneles): CINE LIMPIO. El paisaje manda; cifras grandes sin cajas,
+   avisos como subtítulos con retrato, paneles translúcidos que aparecen al señalar.
+   «Tú», el códice y la crónica: CUADERNO PINTADO. Acuarela sobre papel y notas a tinta.
+   La costura: la misma paleta de tierra (crema, ámbar, almagre, tinta parda), los marcos castreños (15a:
+   sogueado y roseta) en los dos, y el paisaje que se funde en papel al abrir a una persona o el códice.
+   Nada copiado: solo el oficio. */
+:root{--paper:#ede2c8;--paper2:#e4d5b4;--kraft:#b99c70;--tinta:#2f2114;--tinta2:#5e4a33;--almagre:#8a3412;
+  --ambar:#ffc98a;--crema:#fbf4e6;--glass:rgba(22,15,9,.40);--gline:rgba(255,238,212,.26);
+  --ros-tinta:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='none' stroke='%233b2a1a' stroke-width='1.6'/><circle cx='32' cy='32' r='26' fill='none' stroke='%233b2a1a' stroke-width='.9'/><path d='M32 32 A26 26 0 0 1 32.00 6.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 54.52 19.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 54.52 45.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 32.00 58.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 9.48 45.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 9.48 19.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linejoin='round'/><circle cx='32' cy='32' r='2.2' fill='%233b2a1a'/></svg>");--ros-crema:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='none' stroke='%23fbf1dc' stroke-width='1.6'/><circle cx='32' cy='32' r='26' fill='none' stroke='%23fbf1dc' stroke-width='.9'/><path d='M32 32 A26 26 0 0 1 32.00 6.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 54.52 19.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 54.52 45.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 32.00 58.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 9.48 45.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><path d='M32 32 A26 26 0 0 1 9.48 19.00 A26 26 0 0 1 32 32Z' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linejoin='round'/><circle cx='32' cy='32' r='2.2' fill='%23fbf1dc'/></svg>");
+  --sog-tinta:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='14' viewBox='0 0 12 14'><path d='M0 1.2H12M0 12.8H12' stroke='%233b2a1a' stroke-width='.9' stroke-opacity='.8'/><path d='M-3 12.2C0 9 2 4 5 1.8M3 12.2C6 9 8 4 11 1.8M9 12.2C12 9 14 4 17 1.8' fill='none' stroke='%233b2a1a' stroke-width='1.3' stroke-linecap='round'/></svg>");--sog-crema:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='14' viewBox='0 0 12 14'><path d='M0 1.2H12M0 12.8H12' stroke='%23fbf1dc' stroke-width='.9' stroke-opacity='.8'/><path d='M-3 12.2C0 9 2 4 5 1.8M3 12.2C6 9 8 4 11 1.8M9 12.2C12 9 14 4 17 1.8' fill='none' stroke='%23fbf1dc' stroke-width='1.3' stroke-linecap='round'/></svg>");
+  --acu-tu:url(@@IMG:tu-acuarela@@);--acu-tu-b:url(@@IMG:tu-acuarela-espalda@@);--acu-castro:url(@@IMG:castro-acuarela@@);
+  --grano:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .40  0 0 0 0 .22  0 0 0 .9 -.42'/></filter><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .30  0 0 0 0 .22  0 0 0 0 .13  0 0 0 1.2 -.52'/></filter><rect width='420' height='420' filter='url(%23m)'/><rect width='420' height='420' filter='url(%23n)'/></svg>");
+  --blob:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f' x='-30%' y='-30%' width='160%' height='160%'><feTurbulence type='fractalNoise' baseFrequency='.028' numOctaves='4' seed='5'/><feDisplacementMap in='SourceGraphic' scale='70'/><feGaussianBlur stdDeviation='1.5'/></filter><circle cx='200' cy='200' r='130' fill='white' filter='url(%23f)'/></svg>")}
+@keyframes v5bleed{from{-webkit-mask-size:6% 6%;mask-size:6% 6%}to{-webkit-mask-size:420% 420%;mask-size:420% 420%}}
+@keyframes v5after{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v5ring{0%,100%{box-shadow:0 0 0 1.5px rgba(255,235,200,.85),0 0 0 0 rgba(255,201,138,.55),0 8px 22px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 0 1.5px rgba(255,235,200,.85),0 0 0 9px rgba(255,201,138,0),0 8px 22px rgba(0,0,0,.5)}}
+/* el paisaje que se funde en papel (costura): una mancha de agua que crece desde la persona */
+.v5land{position:absolute;inset:0;background:var(--img-castro) center/cover}
+.v5flood{position:absolute;inset:0;background:var(--grano),rgba(120,88,50,.62);
+  -webkit-mask-image:var(--blob);mask-image:var(--blob);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:42% 56%;mask-position:42% 56%;-webkit-mask-size:420% 420%;mask-size:420% 420%}
+.v5flood::before{content:"";position:absolute;inset:0;background:var(--grano),var(--kraft);
+  -webkit-mask-image:var(--blob);mask-image:var(--blob);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:42% 56%;mask-position:42% 56%;-webkit-mask-size:420% 420%;mask-size:420% 420%}
+/* el borde mojado: la mancha oscura va delante y el papel seco la sigue */
+.screen.on .v5flood,.hideback.on .v5flood{animation:v5bleed .8s cubic-bezier(.35,0,.25,1) both}
+.screen.on .v5flood::before,.hideback.on .v5flood::before{animation:v5bleed .8s .012s cubic-bezier(.35,0,.25,1) both}
+.trans-frozen .v5flood{animation-delay:-.2s!important}
+.trans-frozen .v5flood::before{animation-delay:-.188s!important;animation-play-state:paused!important}
+.trans-frozen *{animation-play-state:paused!important}
+
+/* ============================== CINE LIMPIO · gestor ============================== */
+#S8 .bg{filter:contrast(1.04) saturate(.94)}
+#S8 .bg::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(8,5,2,.62),rgba(8,5,2,.18) 17%,transparent 26%,transparent 56%,rgba(8,5,2,.55) 80%,rgba(8,5,2,.82))}
+#S8 .strap{background:none!important;box-shadow:none;left:56px;right:56px;top:28px;padding:0}
+#S8 .strap::after,#S8 .strap .rivet{display:none}
+#S8 .ind-row{gap:40px;align-items:flex-end;position:relative}
+/* marco castreño en el cine: un sogueado fino bajo las cifras, que se desvanece */
+#S8 .ind-row::after{content:"";position:absolute;left:0;top:calc(100% + 12px);width:560px;height:6px;pointer-events:none;
+  background:var(--sog-crema) repeat-x;background-size:auto 10px;height:10px;opacity:.55;
+  -webkit-mask-image:linear-gradient(90deg,#000 30%,transparent);mask-image:linear-gradient(90deg,#000 30%,transparent)}
+#S8 .ind{background:none;box-shadow:none;padding:0;border-radius:0;gap:10px;align-items:flex-end}
+#S8 .ind .tok{width:26px;height:26px;background:none!important;box-shadow:none!important;color:rgba(255,240,220,.85);margin-bottom:20px}
+#S8 .ind .tok svg{width:26px;height:26px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.7))}
+#S8 .ind .v b,#S8 .ind .v b.num{font-family:var(--title);font-weight:normal;font-size:40px;line-height:1;color:var(--crema);letter-spacing:.02em;
+  text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.6)}
+#S8 .ind .v i{font-size:14px;color:#efe4cf;margin-top:5px;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#S8 .ind.warn .v b{color:var(--ambar)}
+#S8 .ind.warn .tok{color:var(--ambar)}
+#S8 .ind.off{opacity:.55}
+#S8 .ind[data-tip]:hover::after,#S8 .ind[data-tip]:focus::after{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:var(--crema);border:1px solid var(--gline);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.35);top:calc(100% + 26px)}
+#S8 .speed span{background:none;border:none;box-shadow:none;color:rgba(255,245,230,.55);width:30px;height:30px}
+#S8 .speed span svg{width:22px;height:22px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.7))}
+#S8 .speed span.on{background:none;color:#fff;box-shadow:inset 0 -2px 0 var(--ambar)}
+#S8 #speedlab{color:#efe4cf;text-shadow:0 1px 6px rgba(0,0,0,.8);font-style:italic}
+#S8 .objtag{background:none;box-shadow:none;left:56px;top:128px;padding:0;gap:12px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#S8 .objtag .k{color:var(--ambar);letter-spacing:.22em}
+#S8 .objtag .obj{font-size:19px;color:var(--crema)}
+#S8 .key{background:rgba(255,245,230,.14);color:var(--crema);border:1px solid var(--gline);box-shadow:none}
+/* avisos: subtítulos con retrato, abajo a la izquierda; el que pide respuesta, el más grande y el más bajo */
+#S8 .avisos{left:56px;right:auto;top:auto;bottom:112px;width:1000px;gap:18px;flex-direction:column-reverse}
+#S8 .aviso{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;color:var(--crema);
+  font-family:var(--serif);font-size:19px;line-height:1.28;text-shadow:0 2px 12px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.7);filter:none}
+#S8 .aviso::before,#S8 .aviso::after{display:none}
+#S8 .aviso.v4{grid-template-columns:50px 1fr;gap:18px}
+#S8 .aviso.v4 .vin{width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,235,200,.7),0 6px 16px rgba(0,0,0,.5)}
+#S8 .aviso .h{font-family:var(--sans);font-size:12px;letter-spacing:.22em;color:rgba(255,236,210,.78);justify-content:flex-start;gap:16px;margin-bottom:3px}
+#S8 .aviso:not(.pide){opacity:.86}
+#S8 .aviso.pide{font-size:31px;line-height:1.22;animation:v4side var(--t-panel) ease-out both}
+#S8 .aviso.pide.v4{grid-template-columns:100px 1fr;gap:24px}
+#S8 .aviso.pide.v4 .vin{width:100px;height:100px;animation:v5ring 2.4s ease-in-out infinite}
+#S8 .aviso.pide .h{color:var(--ambar);font-size:13px}
+#S8 .aviso:hover{transform:translateX(4px)}
+/* paneles translúcidos (al señalar o al abrir): cristal oscuro, roseta en las esquinas, sogueado arriba */
+#S8 .bastidor{background:var(--glass)!important;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
+  border-radius:16px;padding:0!important;box-shadow:0 18px 44px rgba(0,0,0,.35),inset 0 0 0 1px var(--gline)!important}
+#S8 .bastidor>.tela{background:none!important;box-shadow:none!important}
+#S8 .bastidor::before,#S8 .bastidor.cenefa::before{content:"";position:absolute;left:38px;right:38px;top:-1px;height:7px;border-radius:0;box-shadow:none;
+  background:var(--sog-crema) repeat-x;background-size:auto 9px;height:9px;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S8 .bastidor.cenefa::after{display:none}
+#S8 .atado,#S8 .esq{width:16px;height:16px;background:var(--ros-crema) center/contain no-repeat!important;opacity:.55;filter:none;transform:none!important}
+#S8 .atado.tl,#S8 .esq.tl{left:9px;top:9px}#S8 .atado.tr,#S8 .esq.tr{right:9px;top:9px;left:auto}
+#S8 .atado.bl,#S8 .esq.bl{left:9px;bottom:9px;top:auto}#S8 .atado.br,#S8 .esq.br{right:9px;bottom:9px;left:auto;top:auto}
+#S8 .ficha{left:auto;right:56px;bottom:auto;top:236px}
+#S8:has(.panel.on) .ficha,#S8:has(.panel.on) .avisos,#S8:has(.modal-back.on) .ficha,#S8:has(.modal-back.on) .avisos{opacity:0;transition:opacity .2s}
+#S8 #ficha{width:420px}
+#S8 .ficha .tela{padding:22px 24px 20px}
+#S8 .ficha h3,#S8 .panel h2{color:#fff;letter-spacing:.08em}
+#S8 #ficha h3{white-space:nowrap;font-size:21px}
+#S8 .st b{font-size:26px!important}
+#S8 .retr{box-shadow:0 0 0 1.5px rgba(255,235,200,.75),0 6px 16px rgba(0,0,0,.45)}
+#S8 .retr.xs{box-shadow:0 0 0 1px rgba(255,235,200,.6)}
+#S8 .mini{box-shadow:0 0 0 1px var(--gline),0 6px 16px rgba(0,0,0,.4);border-radius:8px;overflow:hidden}
+#S8 .stats{gap:4px;margin:12px 0 8px;padding-top:12px;border-top:1px solid var(--gline)}
+#S8 .st{background:none;box-shadow:none;padding:0;align-items:flex-start}
+#S8 .st svg{width:22px;height:22px;color:rgba(255,240,220,.75)}
+#S8 .st b{font-family:var(--title);font-weight:normal;font-size:30px;color:#fff}
+#S8 .st.warn b,#S8 .st.warn svg{color:var(--ambar)}
+#S8 .st i{text-align:left;color:#e3d7c0}
+#S8 .muted{color:#e0d4bd}
+#S8 .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;box-shadow:none;text-shadow:none;color:var(--crema);padding:7px 16px}
+#S8 .btn:hover,#S8 .btn.hover{background:rgba(255,245,230,.18);filter:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#S8 .btn.primary{background:var(--crema);color:#1d140b;border-color:var(--crema);font-weight:500}
+#S8 .btn[disabled]{opacity:.45;filter:none}
+#S8 .qs{color:var(--ambar)}
+/* barra de abajo: iconos de línea y palabra, sin tablón */
+#S8 .plank{display:none}
+#S8 .bbar{height:76px}
+#S8 .tokbar{left:56px;bottom:24px;gap:30px;align-items:center}
+#S8 .tb{width:auto;flex-direction:row;gap:9px;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#S8 .tb .tok{width:28px;height:28px;background:none!important;box-shadow:none!important;color:var(--crema)}
+#S8 .tb .tok svg{width:26px;height:26px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.8))}
+#S8 .tb .lab{font-size:16px;color:#f4ead6}
+#S8 .tb .lab .key{font-size:11px;min-width:18px;line-height:16px;margin-right:6px}
+#S8 .tb:hover .tok,#S8 .tb.on .tok{color:var(--ambar);filter:none}
+#S8 .tb.on .lab{color:var(--ambar)}
+#S8 .tb.off{opacity:.5}
+#S8 .tb.off .tok{filter:none}
+#S8 .tb .why{top:-20px}
+#S8 .bright{right:56px;bottom:20px;gap:26px;align-items:center}
+#S8 .capas{flex-direction:row;gap:12px}
+#S8 .capas .sw{border:1px solid var(--gline);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);box-shadow:none}
+#S8 .capas .sw span{background:none;color:#efe4cf;border:none;box-shadow:none;padding:4px 12px}
+#S8 .capas .sw span.on{background:var(--crema);color:#1d140b;border-radius:999px}
+#S8 .denslab{bottom:84px;right:56px}
+#S8 .labels .lb{background:rgba(20,14,9,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--crema);
+  border:1px solid var(--gline);border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.3);padding:2px 11px;font-size:13.5px}
+#S8 .labels .lb::after{background:rgba(255,238,212,.75);width:1px;box-shadow:none}
+#S8 .zcap{left:56px;top:150px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--gline);border-left:3px solid var(--c-recons);border-radius:10px;padding:8px 12px}
+/* paneles de gestión (castro, asamblea): cristal; tablas sin rejilla */
+#S8 .panel{left:300px;top:150px;width:1000px}
+#S8 .panel>.bastidor>.tela{padding:26px 32px 24px;max-height:620px}
+#S8 .tabs{border-bottom:1px solid var(--gline)}
+#S8 .tab{color:#d9ccb3}
+#S8 .tab.on{color:#fff;border-bottom:2px solid var(--ambar)}
+#S8 th{color:#d9ccb3;font-weight:400;letter-spacing:.04em}
+#S8 td{border-bottom:1px solid rgba(255,238,212,.12)}
+#S8 tr.sel td{background:rgba(255,201,138,.12)}
+#S8 .prop{background:rgba(255,245,230,.05);border:1px solid var(--gline);border-radius:12px}
+#S8 .sondeo{background:rgba(0,0,0,.22);border-radius:10px}
+#S8 .sondeo .res{color:var(--ambar)}
+/* suceso: una escena de cine con su retrato, las respuestas como líneas */
+#S8 .modal-back{background:radial-gradient(ellipse at 50% 55%,rgba(8,5,2,.30),rgba(8,5,2,.78))}
+#S8 .suceso{width:920px}
+#S8 .suceso>.bastidor>.tela{padding:34px 40px 26px}
+#S8 .suceso .k{color:var(--ambar);letter-spacing:.24em}
+#S8 .suceso h2{font-size:44px;color:#fff}
+#S8 .suceso .d{color:#e0d4bd}
+#S8 .suceso blockquote{font-size:23px;line-height:1.5;color:var(--crema);border-left:2px solid rgba(255,201,138,.6);padding-left:18px}
+#S8 .choice{background:none;border:none;border-top:1px solid var(--gline);border-radius:0;padding:12px 4px;margin:0}
+#S8 .choice:hover,#S8 .choice.sel{background:rgba(255,201,138,.10)}
+#S8 .choice .l{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ambar);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ambar)}
+#S8 .choice .c{font-size:18px;color:#fff}
+#S8 .choice .e{color:#e0d4bd;font-size:14px}
+/* el mapa de la comarca, boceto a tinta en papel */
+#S8 #pM .bastidor{background:var(--grano),var(--paper)!important;backdrop-filter:none;border-radius:4px}
+#S8 #pM .tela.pielm{background:none!important;color:var(--tinta)}
+
+/* ============================== la crónica: una página del cuaderno ============================== */
+#S8 #pR{left:250px;width:1100px;top:100px}
+#S8 #pR .bastidor{background:var(--grano),linear-gradient(90deg,#efe5cc,var(--paper) 60%,#e2d2b0)!important;backdrop-filter:none;border-radius:3px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),6px 8px 0 -2px #d8c7a2!important}
+#S8 #pR .bastidor::before{left:60px;right:auto;width:420px;top:84px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.55;filter:none;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+#S8 #pR .atado{background-image:var(--ros-tinta)!important;filter:none;opacity:.55;width:22px;height:22px}
+#S8 #pR .tela{color:var(--tinta);padding:32px 60px 26px!important;max-height:700px!important}
+#S8 #pR h2{color:var(--tinta);font-size:40px;letter-spacing:.12em}
+#S8 #pR .close{color:var(--tinta2)}
+#S8 #pR .tabs{border-bottom:none;margin-top:22px}
+#S8 #pR .tab{color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:17px}
+#S8 #pR .tab.on{color:var(--almagre);border-bottom:1.5px solid var(--almagre)}
+#S8 #pR .muted,#S8 #pR .dim{color:var(--tinta2)}
+#S8 #pR .pp{border-color:rgba(47,33,20,.35);background:none;color:var(--tinta)}
+#S8 #pR table{font-family:var(--serif);font-size:17px}
+#S8 #pR td{border-bottom:1px solid rgba(47,33,20,.16);padding:7px 8px;color:var(--tinta)}
+#S8 #pR td.muted{font-family:var(--title);font-size:14px;letter-spacing:.06em;color:var(--almagre);white-space:nowrap;width:130px}
+#S8 #pR .lamina{position:absolute;right:190px;top:14px;width:250px;height:142px;background:var(--acu-castro) center/contain no-repeat;mix-blend-mode:multiply;opacity:.9}
+#S8 #pR .key{background:none;color:var(--tinta);border:1px solid rgba(47,33,20,.45)}
+
+/* ============================== persona: diálogo como subtítulo, rueda de cristal ============================== */
+#S9 .s9hint{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--gline);border-radius:999px;box-shadow:none;padding:6px 16px}
+#S9 .s9hint .key,#S9 .dlg .key{background:rgba(255,245,230,.14);color:var(--crema);border:1px solid var(--gline);box-shadow:none}
+#S9 .dlg .band{background:linear-gradient(rgba(8,5,2,0),rgba(8,5,2,.72) 30%,rgba(8,5,2,.88))!important;box-shadow:none}
+#S9 .dlg .band::before{top:62px;left:310px;right:auto;width:700px;height:10px;background:var(--sog-crema) repeat-x;background-size:auto 10px;box-shadow:none;opacity:.5;filter:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S9 .dlgface{border-radius:50%;width:180px;height:180px;bottom:70px;box-shadow:0 0 0 1.5px rgba(255,235,200,.8),0 14px 30px rgba(0,0,0,.55)}
+#S9 .dlg .say{font-size:27px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#S9 .ftok{background:rgba(255,245,230,.07);border:1px solid var(--gline);color:var(--crema);box-shadow:none;border-radius:999px}
+#S9 .ftok svg{filter:none}
+#S9 .ftok .r{color:#d9ccb3}
+#S9 .ftok.sel{box-shadow:0 0 0 1.5px var(--ambar)}
+#S9 .oakdisc{background:radial-gradient(circle,rgba(22,15,9,.30) 0 26%,rgba(22,15,9,.48) 27% 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px var(--gline),0 20px 50px rgba(0,0,0,.4)}
+#S9 #wheelsvg line,#S9 #wheelsvg circle{stroke:rgba(255,238,212,.28)}
+#S9 .wheel .sec{color:var(--crema);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#S9 .wheel .sec svg{filter:none}
+#S9 .wheel .sec .k{background:rgba(255,245,230,.14);color:var(--crema);border-color:var(--gline);box-shadow:none}
+#S9 .wheel .c{color:var(--crema);text-shadow:none}
+
+/* ============================== CUADERNO PINTADO · «Tú» ============================== */
+#tu.hideback{background:none}
+#tu .hwrap,#tu svg.skin{display:none}
+#tu .hidesheet{left:56px;right:56px;top:34px;bottom:34px;border-radius:5px 5px 4px 4px;
+  background:var(--grano),linear-gradient(90deg,#efe5cc 0,#e9dcbe 46%,#cdb994 50%,#e9dcbe 54%,#efe5cc 100%);
+  box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(80,55,25,.35),-5px 6px 0 -1px #d9c8a3,5px 6px 0 -1px #d9c8a3}
+#tu.on .hidesheet{animation:v5after .4s .45s ease-out both}
+#tu .hidesheet::before,#tu .hidesheet::after{content:"";position:absolute;width:20px;height:20px;top:16px;background:var(--ros-tinta) center/contain no-repeat;
+  opacity:.55}
+#tu .hidesheet::before{left:16px}#tu .hidesheet::after{right:16px}
+#tu .hidesheet .content{inset:40px 56px 34px 56px;color:var(--tinta)}
+#tu .tuhead{position:absolute;left:728px;right:0;top:4px;display:block;border-bottom:none;padding:0}
+#tu .tuhead h2{font-size:58px;letter-spacing:.1em;color:var(--tinta);line-height:1}
+#tu .tuhead h2 span{display:block;font-family:var(--serif);font-style:italic;letter-spacing:0;font-size:20px!important;color:var(--tinta2);margin-top:6px}
+#tu .tuhead .carga{display:block;margin-top:14px;font-family:var(--serif);font-size:18px;color:var(--tinta)}
+#tu .tuhead .carga b{color:var(--almagre)}
+#tu .tuhead::after{content:"";display:block;margin-top:16px;width:360px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.55;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+/* cintas de marcapáginas en vez de pestañas de cuero */
+#tu .ltabs{left:auto;right:70px;top:-6px;gap:8px}
+#tu .ltab{background:#a88758!important;color:#fbf4e6;border-radius:0;padding:10px 12px 18px;font-family:var(--title);letter-spacing:.06em;font-size:14px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:none;filter:none;text-shadow:none}
+#tu .ltab.on{background:var(--almagre)!important;padding-bottom:26px;filter:none}
+#tu .ltab::after{display:none}
+#tu .ltab .ico{display:none}
+#tu .formsw{right:auto;left:70px;top:auto;bottom:-30px}
+/* página izquierda: la persona en acuarela, con lo que lleva anotado a tinta */
+#tu .fig{left:60px;top:40px;width:560px;height:720px;bottom:auto}
+#tu .fig .pic{background-size:contain!important;background-repeat:no-repeat;background-position:50% 100%!important;box-shadow:none;border-radius:0;
+  mix-blend-mode:multiply;width:100%}
+#tu .fig .pic.a{background-image:var(--acu-tu)!important}
+#tu .fig .pic.b{background-image:var(--acu-tu-b)!important}
+#tu .fig.dim .pic{filter:none;opacity:.8}
+#tu .fig .viste{left:-50px;right:auto;top:-8px;width:250px;margin:0;padding:0;background:none;color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.35}
+#tu .fig .viste::before{content:"Viste: ";font-style:normal;font-family:var(--title);letter-spacing:.06em;color:var(--tinta)}
+#tu .fig .peso{left:-50px;right:auto;bottom:-14px;width:250px;background:none;color:var(--tinta);font-family:var(--serif);font-size:15px;padding:0}
+#tu .fig .peso .bar{height:7px;border-radius:0;background:none;border:1.3px solid var(--tinta);margin-top:7px;
+  background-image:linear-gradient(90deg,rgba(120,140,80,.45) 0 45%,rgba(200,150,60,.45) 45% 75%,rgba(160,60,25,.5) 75%)}
+#tu .fig .peso .bar i{background:var(--tinta);box-shadow:none;width:3px}
+#tu .fig .giro-btn{left:50%;right:auto;top:auto;bottom:-26px;transform:translateX(-50%)}
+#tu .hs{width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid var(--tinta);background:rgba(237,226,200,.6);box-shadow:none}
+#tu .hs::after{display:none}
+#tu .hs:hover,#tu .hs.lit{background:var(--almagre);border-color:var(--almagre);box-shadow:0 0 0 4px rgba(138,52,18,.18);transform:none}
+#tu .anota{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#tu .anota svg{position:absolute;left:0;top:0;overflow:visible}
+#tu .anota path{fill:none;stroke:var(--tinta);stroke-width:1.1;stroke-linecap:round;opacity:.8}
+#tu .anota .n{position:absolute;width:170px;font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.2;color:var(--tinta);transform:translateY(-50%)}
+#tu .anota .n.l{text-align:right}
+#tu .anota .n.lit{color:var(--almagre);font-weight:700}
+#tu .anota path.lit{stroke:var(--almagre);stroke-width:1.8;opacity:1}
+#tu .fig.giro .anota .front,#tu .fig:not(.giro) .anota .back{display:none}
+/* página derecha: lo que lleva, dibujado a tinta y lavado */
+#tu .cont{left:728px;right:0;top:186px;bottom:56px}
+#tu .cont.formA{transform:scale(.9);transform-origin:0 0}
+#tu .grp h4{font-family:var(--title);font-weight:normal;font-size:14px;letter-spacing:.08em;color:var(--tinta2);text-transform:none}
+#tu .cells{background:none;border:1.4px solid var(--tinta);border-radius:2px;box-shadow:none}
+#tu .cells i{border-right:1px dashed rgba(47,33,20,.3);border-bottom:1px dashed rgba(47,33,20,.3)}
+#tu .item{background:rgba(176,128,70,.20)!important;border:1.3px solid var(--tinta);border-radius:2px;box-shadow:none;color:var(--tinta);font-family:var(--serif);font-size:12.5px}
+#tu .item.bulk{background:repeating-linear-gradient(115deg,rgba(47,33,20,.16) 0 1px,transparent 1px 6px),rgba(120,110,60,.18)!important}
+#tu .item.wet{background:linear-gradient(0deg,rgba(80,110,140,.32) 0 72%,transparent 72%)!important}
+#tu .item svg{color:var(--tinta)}
+#tu .q,#tu .ink2{color:var(--tinta2)!important}
+#tu .irow{grid-template-columns:34px 1fr 160px 68px;border-bottom:1px solid rgba(47,33,20,.18);color:var(--tinta)}
+#tu .irow .nm{font-family:var(--serif);font-size:17px}
+#tu .irow .nm b{font-family:var(--title);font-weight:normal;color:var(--almagre)}
+#tu .irow .kg{font-family:var(--serif);font-weight:700}
+#tu .tok.sm{background:none;box-shadow:none;color:var(--tinta)}
+#tu .fill{border:1.3px solid var(--tinta);background:none;border-radius:0}
+#tu .fill i{background:rgba(150,100,50,.45);border-radius:0}
+#tu .fill.water i{background:rgba(80,110,140,.45)}
+#tu .item.lit,#tu .irow.lit{box-shadow:0 0 0 2px var(--almagre)!important;filter:none}
+#tu [data-tupane]:not([data-tupane="llevas"]){position:absolute;left:728px;right:0;top:190px;font-family:var(--serif);font-size:19px!important;line-height:1.5}
+#tu .tufoot{left:728px}
+#tu .tufoot .btn{white-space:nowrap}
+#tu .tufoot .hint{font-size:14px}
+#S14 .scale{display:none}
+#tu .btn{background:none;border:none;border-bottom:1.4px solid rgba(47,33,20,.45);border-radius:0;box-shadow:none;text-shadow:none;color:var(--tinta);
+  font-family:var(--title);letter-spacing:.05em;padding:3px 4px}
+#tu .btn:hover{color:var(--almagre);border-color:var(--almagre);transform:none;filter:none;box-shadow:none}
+#tu .key{background:none;color:var(--tinta);border:1px solid rgba(47,33,20,.5);box-shadow:none}
+#tu .tufoot .hint{color:var(--tinta2);font-family:var(--serif);font-style:italic}
+
+/* ============================== CUADERNO PINTADO · códice e historia ============================== */
+#S14,#S15{background:var(--kraft)}
+#S14::before,#S14::after,#S15::before,#S15::after{display:none!important}
+#S14 .paper,#S15 .v5paper{position:absolute;left:48px;right:48px;top:30px;bottom:28px;border-radius:4px;
+  box-shadow:0 26px 60px rgba(0,0,0,.4),0 0 0 1px rgba(80,55,25,.35),-5px 6px 0 -1px #d9c8a3,5px 6px 0 -1px #d9c8a3;
+  background:var(--grano),linear-gradient(90deg,#efe5cc 0,#e9dcbe 398px,#cdb994 442px,#e9dcbe 486px,#efe5cc 100%);animation:v5after .4s .45s ease-out both}
+#S15 .v5paper{background:var(--grano),linear-gradient(90deg,#efe5cc 0,#e9dcbe 476px,#cdb994 520px,#e9dcbe 564px,#efe5cc 100%)}
+#S14 .paper::before,#S14 .paper::after{display:none}
+#S14 .paper .r1,#S14 .paper .r2,#S15 .v5paper .r1,#S15 .v5paper .r2{position:absolute;width:22px;height:22px;background:var(--ros-tinta) center/contain no-repeat;opacity:.55;top:16px}
+#S14 .paper .r1,#S15 .v5paper .r1{left:16px}#S14 .paper .r2,#S15 .v5paper .r2{right:16px}
+#S14 .mhead,#S14 .cod-left,#S14 .cod-right,#S14 .foot,#S14 .scale,#S14 .pencil,
+#S15 .mhead,#S15 .img,#S15 .est,#S15 .right,#S15 .foot{animation:v5after .4s .55s ease-out both;z-index:2}
+#S14 .mhead h2,#S15 .mhead h2{color:var(--tinta);font-size:40px;letter-spacing:.14em}
+#S14 .mhead::after,#S15 .mhead::after{content:"";position:absolute;left:0;width:420px;top:54px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.55;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+#S14 .code,#S15 .code{color:var(--tinta2);border-color:rgba(47,33,20,.35)}
+#S14,#S14 .entry,#S14 .cod-left{color:var(--tinta)}
+#S14 .citem{color:var(--tinta);font-size:18px}
+#S14 .citem.on{background:none;color:var(--almagre);box-shadow:inset 3px 0 0 var(--almagre)}
+#S14 .citem:hover{background:rgba(138,52,18,.06)}
+#S14 .cod-left h4,#S14 .entry h5{font-family:var(--title);font-weight:normal;letter-spacing:.1em;color:var(--almagre);font-size:14px;text-transform:none}
+#S14 .entry h3{font-family:var(--title);font-size:38px;color:var(--tinta);letter-spacing:.04em}
+#S14 .entry p,#S14 .entry li{font-family:var(--serif);font-size:17px;line-height:1.55}
+#S14 .fuentes{color:var(--tinta2)!important;font-style:italic}
+#S14 .search{background:none;border:none;border-bottom:1.4px solid rgba(47,33,20,.5);border-radius:0;color:var(--tinta);font-family:var(--serif);font-style:italic}
+/* las etiquetas de certeza, como sellos de tinta; mismos colores en todas partes */
+#S14 .cert,#S15 .cert{background:none;border:1.5px solid currentColor;border-radius:2px;transform:rotate(-1.5deg);font-family:var(--title);letter-spacing:.04em}
+#S14 .cert.sabe,#S15 .cert.sabe{color:#3d6a26}#S14 .cert.discute,#S15 .cert.discute{color:#8a5a00}
+#S14 .cert.recons,#S15 .cert.recons{color:#2b5c88}#S14 .cert.licencia,#S15 .cert.licencia{color:#7a3a72}
+#S14 .btn,#S15 .btn{background:none;border:none;border-bottom:1.4px solid rgba(47,33,20,.45);border-radius:0;box-shadow:none;text-shadow:none;color:var(--tinta);font-family:var(--title);letter-spacing:.06em}
+#S14 .foot .dim,#S15 .foot .dim,#S15 .muted,#S15 .dim{color:var(--tinta2)}
+/* un pincel en vez del lápiz: el cuaderno se pinta */
+#S14 .pencil{height:9px;width:250px;right:96px;top:40px;background:linear-gradient(90deg,#7a4a26 0 78%,#b9b2a4 78% 86%,#2c1c10 86%);border-radius:5px 2px 2px 5px}
+#S14 .pencil::after{right:-26px;border-left:28px solid var(--almagre);border-top:4px solid transparent;border-bottom:4px solid transparent}
+#S14 .lamina,#S15 .img{background:var(--acu-castro) center/contain no-repeat!important;mix-blend-mode:multiply;border:none}
+#S14 .lamina{float:right;width:330px;height:188px;margin:0 0 8px 22px}
+#S14 .lamina+.lcap,#S15 .est .c{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--tinta2)}
+#S14 .lcap{float:right;clear:right;width:330px;margin:-6px 0 10px 22px}
+#S15 .img{left:70px;top:128px;width:480px;height:290px}
+#S15 .est{color:var(--tinta);font-size:18px;left:80px;top:430px;width:450px}
+#S15 .right{left:640px;color:var(--tinta)}
+#S15 .obj{border-bottom:1px solid rgba(47,33,20,.18)}
+#S15 .obj .t{font-family:var(--title);font-size:22px;color:var(--tinta)}
+#S15 .obj .t .m{color:var(--almagre)}
+#S15 .obj .s,#S15 .obj .cond{color:var(--tinta2);font-family:var(--serif);font-size:15.5px}
+#S15 .obj .cond .v.off{color:#8a7a62}
+#S15 .sv{border-bottom:1px solid rgba(47,33,20,.16);font-family:var(--serif);font-size:16px;color:var(--tinta)}
+#S15 .sv .d{font-family:var(--title);color:var(--almagre)}
+#S15 .qs,#S14 .qs{color:var(--almagre);text-decoration-color:rgba(138,52,18,.4)}
 </style>
 </head>
 <body>
@@ -1145,6 +1477,7 @@ th{color:var(--muted)}
 
   <!-- R · Crónica -->
   <div class="panel" id="pR"><div class="bastidor fino"><span class="atado tl"></span><span class="atado tr"></span><span class="atado bl"></span><span class="atado br"></span><div class="tela">
+    <div class="lamina" title="El cerro en el año 1: reconstrucción (render propio, pintado)"></div>
     <div class="ph"><h2>CRÓNICA</h2><span class="close" data-close>cerrar · Esc</span></div>
     <div class="tabs"><span class="tab on">Lo que ha pasado</span><span class="tab" data-go="S15">Historia: objetivos <span class="key">H</span></span></div>
     <div class="muted small" style="margin-bottom:8px">Lo que ha pasado, con su causa · filtrar: <span class="pp">todo</span><span class="pp">casa</span><span class="pp">persona</span><span class="pp">tipo</span></div>
@@ -1253,7 +1586,7 @@ th{color:var(--muted)}
       </div>
     </div>
   </div>
-  <div class="hideback" id="tu">
+  <div class="hideback" id="tu"><div class="v5flood"></div>
     <div class="hidesheet" data-seed="3"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
       <div class="ltabs"><span class="ltab on" data-tutab="llevas"><svg class="ico"><use href="#ic-llevas"/></svg> Lo que llevas</span><span class="ltab" data-tutab="sientes">Lo que sientes</span><span class="ltab" data-tutab="sabes">Lo que sabes</span><span class="ltab" data-tutab="hoy">Hoy</span></div>
       <div class="formsw" id="formsw">maqueta · forma: <span class="o on" data-form="a">A · cuadrícula</span><span class="o" data-form="b">B · lista (Roi)</span></div>
@@ -1475,7 +1808,8 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S14 -->
 <section class="screen mscreen" id="S14" data-title="Códice">
-  <div class="paper"></div><div class="pencil"></div><div class="scale"><i></i><i></i><i></i><i></i><span>&nbsp;2 m</span></div>
+  <div class="v5land"></div><div class="v5flood"></div>
+  <div class="paper"><span class="r1"></span><span class="r2"></span></div><div class="pencil"></div><div class="scale"><i></i><i></i><i></i><i></i><span>&nbsp;2 m</span></div>
   <div class="mhead"><h2>CÓDICE</h2><span style="display:flex;gap:14px;align-items:center"><span class="cert sabe">Se sabe</span><span class="cert discute">Se discute</span><span class="cert recons">Reconstruido</span><span class="cert licencia">Licencia creativa</span><span class="code">S14</span></span></div>
   <div class="cod-left">
     <input class="search" id="csearch" placeholder="Buscar">
@@ -1495,6 +1829,7 @@ th{color:var(--muted)}
   </div>
   <div class="cod-right">
     <div class="entry" data-e="fundacion"><h3>¿Cuándo se fundó Castrolandín?</h3>
+      <div class="lamina"></div><div class="lcap">Lámina: el cerro en el año 1, con la primera cabaña, los refugios y la leña, aún sin parapeto ni foso. Reconstrucción (render propio, pintado).</div>
       <h5>En pocas palabras</h5><p>No lo sabemos. Lo más antiguo que se ha publicado del castro es, probablemente, del siglo II a. C. En el juego, un grupo de Alto do Castro lo funda hacia el 300 a. C.: es una reconstrucción que encaja con lo que se sabe de los dos castros.</p>
       <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
       <ul><li>La fase más antigua excavada en Castrolandín es probablemente del siglo II a. C.: un fondo de cabaña de materiales que se pudren (madera, barro, paja) y una pequeña construcción oval de piedra.</li>
@@ -1547,6 +1882,7 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S15 -->
 <section class="screen mscreen" id="S15" data-title="Historia">
+  <div class="v5land"></div><div class="v5flood"></div><div class="v5paper"><span class="r1"></span><span class="r2"></span></div>
   <div class="mhead"><h2>HISTORIA · CAPÍTULO 1: EL CERRO NUEVO</h2><span><span class="muted" style="margin-right:14px">Castrolandín, los del cerro nuevo · 300 a. C.</span><span class="code">S15</span></span></div>
   <div class="img" style="background-image:var(--img-castro)"></div>
   <div class="est">«Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos. Nueve casas se van al cerro de enfrente…»
@@ -1972,6 +2308,37 @@ fromHash();
   const h=location.hash; if(/[#&]giro=1/.test(h)) fig.classList.add('giro');
   const m=h.match(/[#&]lit=([a-z]+)/); if(m) setTimeout(()=>lit(m[1],true),50);
   if(/[#&]mov=0/.test(h)) document.body.classList.add('menos-mov');
+})();
+
+/* v5 (ADR 0051, menus.md §22): «Tú» como doble página del cuaderno: la figura en acuarela en la página
+   izquierda, siempre a la vista, y lo que lleva anotado a tinta con líneas que van a cada sitio */
+(function(){
+  const fig=document.getElementById('tufig'), tu=document.getElementById('tu'); if(!fig||!tu) return;
+  tu.querySelector('.content').appendChild(fig);          // the person stays on the left page in every tab
+  // old framing: tu-frente.jpg (510x830) as cover in a 340x580 box; new one: the watercolour
+  // (540x879 cut-out padded to 660x939) as contain, bottom-aligned, in a 560x720 box
+  const OW=340,OH=580,IW=510,IH=830,os=Math.max(OW/IW,OH/IH),ox=(OW-IW*os)/2,oy=(OH-IH*os)*.4;
+  const FW=560,FH=720,CW=660,CH=939,s=Math.min(FW/CW,FH/CH),x0=(FW-CW*s)/2,y0=FH-CH*s;
+  const pts={front:[],back:[]};
+  fig.querySelectorAll('.hs').forEach(h=>{
+    const u=(parseFloat(h.style.left)/100*OW-ox)/os/IW, v=(parseFloat(h.style.top)/100*OH-oy)/os/IH;
+    const x=x0+(60+u*540)*s, y=y0+(30+v*879)*s;
+    h.style.left=(x/FW*100).toFixed(2)+'%'; h.style.top=(y/FH*100).toFixed(2)+'%';
+    pts[h.classList.contains('back')?'back':'front'].push({x,y,name:h.dataset.name,part:h.dataset.part});
+  });
+  const box=document.createElement('div');box.className='anota';let svg='',html='';
+  for(const side of ['front','back']){
+    for(const left of [true,false]){
+      const L=pts[side].filter(p=>(p.x<FW*.47)===left).sort((a,b)=>a.y-b.y);
+      let prev=-1e9; L.forEach(p=>{p.ly=Math.max(p.y+(left?-10:0),prev+46);prev=p.ly;});
+      const lx=left?112:452;
+      L.forEach(p=>{const mx=(p.x+lx)/2;
+        svg+='<path class="'+side+'" data-part="'+p.part+'" d="M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' C'+mx.toFixed(1)+' '+p.y.toFixed(1)+' '+mx.toFixed(1)+' '+p.ly.toFixed(1)+' '+lx+' '+p.ly.toFixed(1)+'"/>';
+        html+='<div class="n '+side+(left?' l':'')+'" data-part="'+p.part+'" style="left:'+(left?lx-176:lx+6)+'px;top:'+p.ly.toFixed(1)+'px">'+p.name+'</div>';});
+    }
+  }
+  box.innerHTML='<svg width="'+FW+'" height="'+FH+'">'+svg+'</svg>'+html;fig.appendChild(box);
+  if(/[#&]trans=1/.test(location.hash)) document.body.classList.add('trans-frozen');
 })();
 </script>
 </body>

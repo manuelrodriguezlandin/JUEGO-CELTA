@@ -285,40 +285,57 @@ def scene(args):
     bumps = [(arng.uniform(-0.25, 0.25), arng.uniform(-0.25, 0.25), arng.uniform(0.05, 0.12), arng.uniform(-0.02, 0.03))
              for _ in range(14)]
     av, af, ac = [], [], []
-    nr_, na_ = 22, 72
+    nr_, na_ = 26, 96
     peak = 0.075 if day else 0.11
+    RA = 0.62                # the ash runs out between and past the stones, thinning to a dusting
+
+    def rim(aa):             # ragged outline of the heap (radius of its body, not of the dusting)
+        return 0.40 * (1 + 0.13 * math.sin(3 * aa + 1.1) + 0.07 * math.sin(7 * aa + 2.3) + 0.04 * math.sin(13 * aa))
+
+    def ash_h(x, y):
+        rr, aa = math.hypot(x, y), math.atan2(y, x)
+        t = min(rr / rim(aa), 1.6)
+        hgt = peak * max(0.0, 1 - t ** 1.6)
+        for bx, by, br, bh in bumps:
+            hgt += bh * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / br ** 2) * max(0.0, 1 - t)
+        hgt += 0.004 * math.sin(x * 61 + y * 37) * math.sin(y * 53 - x * 29) * max(0.0, 1 - t)
+        return 0.006 + max(0.0, hgt)
     for i in range(nr_ + 1):
         for j in range(na_):
-            rr, aa = 0.42 * i / nr_, 2 * math.pi * j / na_
+            rr, aa = RA * i / nr_, 2 * math.pi * j / na_
             x, y = rr * math.cos(aa), rr * math.sin(aa)
-            hgt = peak * max(0.0, 1 - (rr / 0.42) ** 1.6)
-            for bx, by, br, bh in bumps:
-                hgt += bh * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / br ** 2) * (1 - rr / 0.42)
-            hgt += 0.004 * math.sin(x * 61 + y * 37) * math.sin(y * 53 - x * 29)
-            av.append([hx + x, hy + y, 0.008 + max(0.0, hgt)])
+            t = rr / rim(aa)
+            # the last ring goes just under the clay, so the edge of the ash has no step
+            av.append([hx + x, hy + y, ash_h(x, y) if i < nr_ else -0.003])
             n1 = math.sin(x * 40 + 1.3) * math.sin(y * 35 + 0.4) + 0.6 * math.sin(x * 97 - y * 83)
-            grey = 0.05 + 0.025 * n1 + (0.035 if n1 > 1.05 else 0.0)        # pale crust in places
-            ac.append(np.array([grey, grey * 0.97, grey * 0.92]))
+            grey = 0.15 + 0.035 * n1 + (0.05 if n1 > 1.05 else 0.0)        # pale crust in places
+            ashc = np.array([grey * 0.97, grey * 0.97, grey])              # cool grey against the clay
+            # beyond the body of the heap the ash is a thin, patchy dusting over the trodden clay
+            # (same colour as the floor there, from the floor's own formula)
+            fx_, fy_ = hx + x, hy + y
+            soot = np.clip(1 - (rr - 0.5) / 0.7, 0, 1)
+            clay = np.array([0.19, 0.145, 0.10]) * (1 + 0.1 * math.sin(fx_ * 9) * math.cos(fy_ * 7)) * (1 - 0.55 * soot)
+            cover = np.clip(1.5 - t + 0.25 * math.sin(x * 23 + 0.7) * math.sin(y * 19 - 0.3), 0, 1) ** 1.5
+            if i == nr_:
+                cover = 0.0
+            ac.append(clay * (1 - cover) + ashc * cover)
     for i in range(nr_):
         for j in range(na_):
             q0, q1 = i * na_ + j, i * na_ + (j + 1) % na_
             af.append([q0, q1, q1 + na_, q0 + na_])
     g.add("ash", av, af, np.array(ac))
 
-    def ash_h(x, y):
-        rr = math.hypot(x, y)
-        hgt = peak * max(0.0, 1 - (rr / 0.42) ** 1.6)
-        for bx, by, br, bh in bumps:
-            hgt += bh * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / br ** 2) * (1 - min(rr, 0.42) / 0.42)
-        return 0.008 + max(0.0, hgt)
-    for _ in range(140):     # charcoal crumbs and small lumps of ash on the heap and round it
-        aa, rr = arng.uniform(0, 6.28), 0.47 * math.sqrt(arng.uniform())
+    for _ in range(70):      # charcoal bits (mostly near the middle, where the fire was) and ash lumps
+        aa = arng.uniform(0, 6.28)
+        coal = arng.uniform() < 0.6
+        rr = (0.28 if coal else 0.40) * math.sqrt(arng.uniform())
         x, y = rr * math.cos(aa), rr * math.sin(aa)
-        coal = arng.uniform() < 0.55
-        sz = arng.uniform(0.008, 0.022)
-        colr = np.array([0.012, 0.011, 0.010]) if coal else np.array([0.11, 0.105, 0.10]) * arng.uniform(0.6, 1.2)
-        C.ellipsoid(g, "ash", np.array([hx + x, hy + y, ash_h(x, y) + sz * 0.3]), (sz, sz * 0.8, sz * 0.6),
-                    arng.uniform(0, 6.28), seg=6, rings=3, cols=np.tile(colr, (6 * 4, 1)))
+        sz = arng.uniform(0.006, 0.016) if coal else arng.uniform(0.012, 0.03)
+        colr = np.array([0.012, 0.011, 0.010]) if coal else np.array([0.145, 0.145, 0.15]) * arng.uniform(0.85, 1.1)
+        C.ellipsoid(g, "ash", np.array([hx + x, hy + y, ash_h(x, y) + sz * 0.1]),
+                    (sz, sz * arng.uniform(0.5, 0.9), sz * (0.5 if coal else 0.3)),
+                    arng.uniform(0, 6.28), seg=4 if coal else 6, rings=2 if coal else 3,
+                    cols=np.tile(colr, ((4 * 3) if coal else (6 * 4), 1)))
     if day:
         for fx, fy, frr in ((-0.05, -0.06, 0.08), (0.06, -0.10, 0.055), (-0.10, 0.03, 0.045)):
             v, f = lathe([(frr, 0.0), (frr * 0.8, frr * 1.2), (frr * 0.3, frr * 2.4), (0.0, frr * 3.0)], seg=10)
