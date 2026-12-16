@@ -3,6 +3,7 @@
 
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -128,6 +129,14 @@ TEST_CASE("The agenda loader refuses broken data") {
     CHECK_FALSE(load_edited("\"edad_desde\": 6,", "\"edad_desde\": 0,"));
     CHECK_FALSE(load_edited("\"id\": \"umbral_combinar\"", "\"id\": \"umbral_otro\""));
     CHECK_FALSE(load_edited("\"tipo\": \"fiesta\"", "\"tipo\": \"verbena\""));
+    // Turns, feasts that keep a task, new-settlement variants and the fixed-task weights.
+    CHECK_FALSE(load_edited("\"personas_por_turno\": 5,", "\"personas_por_turno\": 0,"));
+    CHECK_FALSE(load_edited("\"casas_por_persona\": 6,", "\"casas_por_persona\": 6, \"personas_por_turno\": 5,"));
+    CHECK_FALSE(load_edited("\"mantiene\": [\"turno_de_pastoreo\"]", "\"mantiene\": [\"turno_de_ordeno\"]"));
+    CHECK_FALSE(load_edited("\"condicion\": \"castro_nuevo\"", "\"condicion\": \"castro_viejo\""));
+    CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_de_nada\""));
+    CHECK_FALSE(load_edited("\"fin_de_tarea\": \"siega_invierno\"", "\"fin_de_tarea\": \"siega_invierno\", \"mes\": 7"));
+    CHECK_FALSE(load_edited("\"valor\": 2,\n      \"unidad\": \"exponente\"", "\"valor\": 3,\n      \"unidad\": \"exponente\""));
     // An evening activity must have somewhere near home to do it.
     CHECK_FALSE(load_edited("[{\"lugar\": \"casa\", \"peso\": 0}]", "[{\"lugar\": \"bosque\", \"peso\": 0}]"));
     // And the error says why.
@@ -203,6 +212,7 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
     const std::uint8_t reap = code_of(data, "segar_trillar");
     const std::uint8_t grind = code_of(data, "moler");
     const std::uint8_t gather = code_of(data, "reunirse");
+    const std::uint8_t herd = code_of(data, "pastorear");
 
     // Count adults' daytime activities by month over a year.
     std::array<std::map<std::uint8_t, int>, 12> by_month;
@@ -211,12 +221,12 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
         world.step_days(1);
         const Date date = world.date();
         const std::int32_t month = month_of(date.day_of_year);
-        const bool feast = (month == 11 && day_of_month(date.day_of_year) == 21) ||
-                           (month == 5 && day_of_month(date.day_of_year) == 21) ||
-                           (month == 6 && day_of_month(date.day_of_year) == 31) ||
-                           (month == 10 && day_of_month(date.day_of_year) == 11);
+        const bool feast = std::any_of(data.feasts.begin(), data.feasts.end(), [&](const Feast& f) {
+            return f.month == month && f.day == day_of_month(date.day_of_year);
+        });
         const std::int64_t today = world.days_elapsed();
         int grinders = 0;
+        int feast_herders = 0;
         for (const PersonId id : world.people().living()) {
             const Person& p = world.people().all()[id - 1];
             const std::int64_t age = People::age_years(p, today);
@@ -224,8 +234,16 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
             const SlotPlan* morning = agenda.plan(id, kMorning);
             REQUIRE(morning != nullptr);
             if (feast) {
-                CHECK(morning->activity == gather);
+                // Everyone gathers, but the herding turn goes on (P78); nobody
+                // does a secondary activity.
+                if (morning->activity == herd) {
+                    ++feast_herders;
+                    CHECK(agenda.plan(id, kAfternoon)->activity == herd);
+                } else {
+                    CHECK(morning->activity == gather);
+                }
                 CHECK(agenda.plan(id, kEvening)->activity == gather);
+                for (std::size_t s = 0; s < kSlots; ++s) CHECK(agenda.plan(id, s)->secondary == kRest);
                 continue;
             }
             if (morning->activity == grind) ++grinders;
@@ -236,12 +254,22 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
         }
         if (feast) {
             ++feast_days;
+            CHECK(feast_herders >= 1);
         } else {
             // Every house grinds in the morning: at least one person per two settlements.
             CHECK(grinders >= 2);
         }
     }
     CHECK(feast_days == 4);
+    // The end of the reaping feast comes from the calendar (the last day of
+    // the last month of siega_invierno).
+    const Feast* reaping = nullptr;
+    for (const Feast& f : data.feasts) {
+        if (f.id == "fin_de_la_siega") reaping = &f;
+    }
+    REQUIRE(reaping != nullptr);
+    CHECK(reaping->month == 6);
+    CHECK(reaping->day == 31);
     // July: reaping and threshing is the main seasonal work of adults (the daily
     // tasks of the houses take most of the rest: §3.8 of the design counts
     // about 60 % of the year's hours in grinding, water, firewood, cooking and

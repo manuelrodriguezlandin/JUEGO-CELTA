@@ -8,6 +8,7 @@
 
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/kinship.hpp"
 
 namespace galsim {
 
@@ -52,7 +53,11 @@ constexpr std::string_view kGroupKeys[4] = {"nina", "nino", "mujer", "hombre"};
 constexpr std::int32_t kDaysInMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 constexpr std::size_t kMaxPlaces = 64;
 constexpr std::size_t kMaxActivities = 200;  // below kNone
+constexpr std::size_t kMaxDemands = 32;      // bits of Feast::kept_demands
 const Fixed kMaxWeight = Fixed::from_int(1000);
+// Customs stay small so that (custom x capacity)^2 of a whole settlement still
+// fits in a Fixed sum (100 x 2 squared is 40 000 per candidate).
+const Fixed kMaxTendency = Fixed::from_int(100);
 
 struct ParameterSlot {
     std::string_view id;
@@ -68,6 +73,10 @@ constexpr ParameterSlot kParameters[] = {
     {"dias_puerperio", "dias", &AgendaParams::postpartum_days, nullptr},
     {"dias_crianza", "dias", &AgendaParams::nursing_days, nullptr},
     {"edad_vive_con_hijos", "anios", &AgendaParams::elder_with_children_age, nullptr},
+    {"edad_cuida_ninos", "anios", &AgendaParams::minding_age, nullptr},
+    {"exponente_tareas_fijas", "exponente", &AgendaParams::fixed_task_exponent, nullptr},
+    {"capacidad_minima_fija", "proporcion", nullptr, &AgendaParams::min_fixed_capacity},
+    {"dias_castro_nuevo", "dias", &AgendaParams::new_settlement_days, nullptr},
     {"umbral_combinar", "proporcion", nullptr, &AgendaParams::combine_threshold},
 };
 
@@ -178,8 +187,8 @@ std::string parse_activity(const json::Value& record, const std::string& where, 
     if (tendency == nullptr || !tendency->is_object()) return where + ": missing \"tendencia\"";
     for (std::size_t g = 0; g < 4; ++g) {
         Fixed value;
-        if (!fixed_in(tendency->find(kGroupKeys[g]), Fixed::zero(), kMaxWeight, value) || value == Fixed::zero()) {
-            return where + ": \"tendencia\" needs nina, nino, mujer and hombre above 0 (a custom, never a ban)";
+        if (!fixed_in(tendency->find(kGroupKeys[g]), Fixed::zero(), kMaxTendency, value) || value == Fixed::zero()) {
+            return where + ": \"tendencia\" needs nina, nino, mujer and hombre above 0 and at most 100 (a custom, never a ban)";
         }
         activity.tendency[g] = value;
     }
@@ -227,6 +236,11 @@ std::string parse_activity(const json::Value& record, const std::string& where, 
                 mask = static_cast<std::uint16_t>(mask | bit);
             }
             variant.month_mask = mask;
+        }
+        const json::Value* condition = item.find("condicion");
+        if (condition != nullptr) {
+            if (text_of(condition) != "castro_nuevo") return where + ": variant \"condicion\" must be castro_nuevo";
+            variant.new_settlement_only = true;
         }
         if (data.places[variant.place].near_home) near_home_variant = true;
         activity.variants.push_back(variant);
@@ -282,6 +296,12 @@ std::string parse_combination(const json::Value& record, const std::string& wher
 
 std::string parse_demand(const json::Value& record, const std::string& where, AgendaData& data) {
     AgendaDemand demand;
+    demand.id = text_of(record.find("id"));
+    if (demand.id.empty()) return where + ": missing \"id\"";
+    if (data.demands.size() >= kMaxDemands) return where + ": too many demands";
+    for (const AgendaDemand& other : data.demands) {
+        if (other.id == demand.id) return where + ": repeated demand";
+    }
     const std::optional<std::uint8_t> activity = index_of_activity(data, record.find("actividad"));
     if (!activity || *activity == kRest) return where + ": unknown \"actividad\" (rest is not a task)";
     demand.activity = *activity;
@@ -301,12 +321,18 @@ std::string parse_demand(const json::Value& record, const std::string& where, Ag
         } else if (condition != "siempre") {
             return where + ": \"condicion\" must be siempre or con_ninos";
         }
+        const json::Value* turn = record.find("personas_por_turno");
+        if (turn != nullptr) {
+            if (!int_in(turn, 1, 100, count)) return where + ": \"personas_por_turno\" must be 1-100";
+            demand.people_per_turn = static_cast<std::int32_t>(count);
+        }
     } else if (scope == "castro") {
         demand.scope = DemandScope::Settlement;
         if (!int_in(record.find("casas_por_persona"), 1, 1000, count)) {
             return where + ": \"casas_por_persona\" must be 1-1000";
         }
         demand.houses_per_person = static_cast<std::int32_t>(count);
+        if (record.find("personas_por_turno") != nullptr) return where + ": \"personas_por_turno\" only for casa";
     } else {
         return where + ": \"ambito\" must be casa or castro";
     }
@@ -314,13 +340,30 @@ std::string parse_demand(const json::Value& record, const std::string& where, Ag
     return {};
 }
 
-std::string parse_feast(const json::Value& record, const std::string& where, AgendaData& data) {
+std::string parse_feast(const json::Value& record, const std::string& where, const FarmingData& farming,
+                        AgendaData& data) {
     Feast feast;
     feast.id = text_of(record.find("id"));
     std::int64_t month = 0;
     std::int64_t day = 0;
-    if (!int_in(record.find("mes"), 1, 12, month)) return where + ": \"mes\" must be 1-12";
-    if (!int_in(record.find("dia"), 1, kDaysInMonth[month - 1], day)) return where + ": \"dia\" is not a day of that month";
+    const json::Value* task = record.find("fin_de_tarea");
+    if (task != nullptr) {
+        // The last day of the last month of a calendar task.
+        if (record.find("mes") != nullptr || record.find("dia") != nullptr) {
+            return where + ": a feast has \"fin_de_tarea\" or \"mes\" and \"dia\", not both";
+        }
+        const SeasonalTask* seasonal = farming.find_task(text_of(task));
+        if (seasonal == nullptr || (seasonal->month_mask & 0x0FFF) == 0) {
+            return where + ": unknown calendar task " + text_of(task);
+        }
+        for (std::int64_t m = 1; m <= 12; ++m) {
+            if (((static_cast<unsigned>(seasonal->month_mask) >> (m - 1)) & 1U) != 0) month = m;
+        }
+        day = kDaysInMonth[month - 1];
+    } else {
+        if (!int_in(record.find("mes"), 1, 12, month)) return where + ": \"mes\" must be 1-12";
+        if (!int_in(record.find("dia"), 1, kDaysInMonth[month - 1], day)) return where + ": \"dia\" is not a day of that month";
+    }
     feast.month = static_cast<std::int32_t>(month - 1);
     feast.day = static_cast<std::int32_t>(day);
     for (const Feast& other : data.feasts) {
@@ -335,6 +378,21 @@ std::string parse_feast(const json::Value& record, const std::string& where, Age
     }
     feast.activity = *activity;
     feast.place = *place;
+    const json::Value* kept = record.find("mantiene");
+    if (kept != nullptr) {
+        if (!kept->is_array()) return where + ": \"mantiene\" must be a list of demand ids";
+        for (const json::Value& item : kept->items()) {
+            const std::string id = text_of(&item);
+            std::size_t d = data.demands.size();
+            for (std::size_t i = 0; i < data.demands.size(); ++i) {
+                if (data.demands[i].id == id) d = i;
+            }
+            if (d == data.demands.size()) return where + ": \"mantiene\" names an unknown demand";
+            const std::uint32_t bit = 1U << d;
+            if ((feast.kept_demands & bit) != 0) return where + ": repeated demand in \"mantiene\"";
+            feast.kept_demands |= bit;
+        }
+    }
     data.feasts.push_back(std::move(feast));
     return {};
 }
@@ -441,7 +499,7 @@ AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData
             } else if (type == "demanda") {
                 error = parse_demand(record, where, data);
             } else if (type == "fiesta") {
-                error = parse_feast(record, where, data);
+                error = parse_feast(record, where, farming, data);
             } else if (type == "capacidad") {
                 error = parse_capacity(record, where, data);
             } else {
@@ -458,6 +516,9 @@ AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData
         if (!seen[p]) return fail("missing parameter \"" + std::string(kParameters[p].id) + "\"");
     }
     if (data.params.work_age >= data.params.adult_age) return fail("\"edad_trabajo\" must be below \"edad_adulta\"");
+    if (data.params.fixed_task_exponent < 1 || data.params.fixed_task_exponent > 2) {
+        return fail("\"exponente_tareas_fijas\" must be 1 or 2");
+    }
 
     AgendaLoadResult result;
     result.data = std::move(data);
@@ -648,7 +709,9 @@ void AgendaSystem::plan_today(const World& world) {
         const PersonId man = demography_->partner_of(id);
         if (!same_home_alive(man, woman.home)) continue;
         bool children = false;
-        for (const PersonId child : living_children(id)) children = children || same_home_alive(child, woman.home);
+        for (const PersonId parent : {id, man}) {
+            for (const PersonId child : living_children(parent)) children = children || same_home_alive(child, woman.home);
+        }
         if (children) continue;
         const Person& him = all[man - 1];
         for (const PersonId parent : {him.mother, him.father, woman.mother, woman.father}) {
@@ -658,16 +721,26 @@ void AgendaSystem::plan_today(const World& world) {
             }
         }
     }
-    // An elder without a partner lives with their eldest adult child here.
+    // An elder without a living partner here, or a couple where both are
+    // elders (carried by the woman, the key), lives with their eldest adult
+    // child here (of either of the couple).
     for (const PersonId id : people.living()) {
         const Person& elder = all[id - 1];
         if (!facts[id].planned || facts[id].age < params.elder_with_children_age || key_of[id] != id) continue;
-        for (const PersonId child : living_children(id)) {
-            if (same_home_alive(child, elder.home) && facts[child].age >= params.adult_age) {
-                join(id, key_of[child]);
-                break;
+        const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+        const bool couple = same_home_alive(partner, elder.home);
+        if (couple && facts[partner].age < params.elder_with_children_age) continue;
+        PersonId eldest = kNobody;
+        for (const PersonId parent : {id, couple ? partner : kNobody}) {
+            if (parent == kNobody) continue;
+            for (const PersonId child : living_children(parent)) {
+                if (same_home_alive(child, elder.home) && facts[child].age >= params.adult_age &&
+                    (eldest == kNobody || child < eldest)) {
+                    eldest = child;
+                }
             }
         }
+        if (eldest != kNobody) join(id, key_of[eldest]);
     }
     // Someone never in a union, with no parent here, lives with their eldest
     // brother or sister of this settlement.
@@ -688,6 +761,63 @@ void AgendaSystem::plan_today(const World& world) {
         }
         if (eldest != kNobody) join(id, key_of[eldest]);
     }
+    // An orphan child still alone (no parent, sibling or anyone joined) lives
+    // with the nearest adult relative here (fewest generations to the common
+    // ancestor, then the most even link, then the lowest id), or else with the
+    // family with the most adults of the settlement.
+    {
+        std::vector<std::uint32_t> members(all.size() + 1, 0);
+        std::vector<std::uint32_t> adults(all.size() + 1, 0);
+        for (const PersonId id : people.living()) {
+            if (!facts[id].planned) continue;
+            const PersonId r = find(key_of[id]);
+            ++members[r];
+            if (facts[id].age >= params.adult_age) ++adults[r];
+        }
+        // Ancestries of the adults, built at most once a day and only if an
+        // orphan needs them.
+        std::vector<std::optional<Ancestry>> ancestry;
+        for (const PersonId id : people.living()) {
+            const Person& p = all[id - 1];
+            if (!facts[id].planned || facts[id].age >= params.adult_age || key_of[id] != id) continue;
+            if (members[find(id)] != 1) continue;
+            const Ancestry mine(people, id, Ancestry::kMaxDepth);
+            PersonId best = kNobody;
+            int best_total = 0;
+            int best_farther = 0;
+            // Without known parents there is no kinship to look for.
+            for (const PersonId other : mine.size() > 1 ? people.living() : std::span<const PersonId>{}) {
+                if (other == id || !same_home_alive(other, p.home) || facts[other].age < params.adult_age) continue;
+                if (ancestry.empty()) ancestry.resize(all.size() + 1);
+                if (!ancestry[other]) ancestry[other].emplace(people, other, Ancestry::kMaxDepth);
+                const std::optional<Kinship> link = kinship(mine, *ancestry[other]);
+                if (!link) continue;
+                const int total = link->up_a + link->up_b;
+                const int farther = link->farther();
+                if (best == kNobody || total < best_total || (total == best_total && farther < best_farther)) {
+                    best = other;
+                    best_total = total;
+                    best_farther = farther;
+                }
+            }
+            if (best == kNobody) {
+                // The family with the most adults here; on a tie, the lowest root.
+                std::uint32_t most = 0;
+                for (const PersonId other : people.living()) {
+                    if (other == id || !same_home_alive(other, p.home)) continue;
+                    const PersonId r = find(key_of[other]);
+                    if (adults[r] > most || (adults[r] == most && most > 0 && best != kNobody && r < find(key_of[best]))) {
+                        most = adults[r];
+                        best = other;
+                    }
+                }
+            }
+            if (best == kNobody) continue;
+            const PersonId target = find(key_of[best]);
+            join(id, target);
+            members[target] += 1;
+        }
+    }
     std::vector<Family> families;
     std::vector<std::size_t> family_of_root(all.size() + 1, SIZE_MAX);
     for (const PersonId id : people.living()) {
@@ -704,12 +834,26 @@ void AgendaSystem::plan_today(const World& world) {
     }
 
     // ---- helpers
+    // Settlements founded less than dias_castro_nuevo days ago.
+    std::vector<std::uint8_t> is_new(world.settlements().size() + 1, 0);
+    for (const Settlement& settlement : world.settlements().all()) {
+        if (today - settlement.founded_day < params.new_settlement_days) is_new[settlement.id] = 1;
+    }
     const auto workable = [&](PersonId id, const Activity& activity, const ActivityVariant& variant) {
         const Facts& f = facts[id];
         if (!f.planned || f.age < params.work_age || f.age < activity.min_age) return false;
         if (f.no_strength && activity.effort == Effort::Strength) return false;
         if (f.near_home_only && !data_.places[variant.place].near_home) return false;
+        if (variant.new_settlement_only && is_new[all[id - 1].home] == 0) return false;
         return variant.active_in(month);
+    };
+    const auto capacity = [&](PersonId id, const Activity& activity) {
+        switch (activity.effort) {
+            case Effort::Strength: return facts[id].strength;
+            case Effort::Dexterity: return facts[id].dexterity;
+            case Effort::None: break;
+        }
+        return Fixed::one();
     };
     const auto score = [&](PersonId id, const Activity& activity) {
         const Facts& f = facts[id];
@@ -726,6 +870,8 @@ void AgendaSystem::plan_today(const World& world) {
     std::vector<Fixed> variant_weights;
     std::vector<PersonId> candidates;
     std::vector<Fixed> candidate_weights;
+    std::vector<Fixed> draw_weights;
+    std::vector<std::uint8_t> weak;  // below the minimum capacity for the task
     std::vector<std::pair<std::uint8_t, std::uint8_t>> choices;  // activity, place (free choices)
     // A workable variant of `activity` for `id` (weighted by the variant weight,
     // or uniform when every workable variant has weight 0), or nullptr.
@@ -763,32 +909,51 @@ void AgendaSystem::plan_today(const World& world) {
         }
         return true;
     };
-    // Assigns a fixed task to `count` people drawn one after another among
-    // `pool` (whoever is drawn leaves the pool).
+    // Assigns a fixed task to up to `count` people drawn one after another
+    // among `pool` (whoever is drawn leaves the pool), weighted by
+    // (custom x capacity)^exponent. While someone in the pool reaches the
+    // minimum capacity, those below it are left out. Returns how many got it.
     const auto fill_demand = [&](const AgendaDemand& demand, const std::vector<PersonId>& pool, std::int64_t count,
-                                 Rng& rng) {
+                                 Rng& rng) -> std::int64_t {
         const Activity& activity = data_.activities[demand.activity];
         const bool evening = has_slot(demand.slot_mask, kEvening);
         std::vector<Fixed>& weights = candidate_weights;
         candidates.clear();
         weights.clear();
+        weak.clear();
         for (const PersonId id : pool) {
             if (!free_in(id, demand.slot_mask)) continue;
             const bool any = std::any_of(activity.variants.begin(), activity.variants.end(), [&](const ActivityVariant& v) {
                 return workable(id, activity, v) && (!evening || data_.places[v.place].near_home);
             });
             if (!any) continue;
+            Fixed weight = score(id, activity);
+            if (params.fixed_task_exponent == 2) weight = weight * weight;
             candidates.push_back(id);
-            weights.push_back(score(id, activity));
+            weights.push_back(weight);
+            weak.push_back(capacity(id, activity) < params.min_fixed_capacity ? 1 : 0);
         }
-        for (std::int64_t k = 0; k < count; ++k) {
-            const std::size_t i = pick_weighted(weights, rng);
-            if (i >= candidates.size()) return;
+        std::int64_t done = 0;
+        for (; done < count; ++done) {
+            // The weak only when nobody able is left.
+            bool able_left = false;
+            for (std::size_t i = 0; i < candidates.size(); ++i) {
+                able_left = able_left || (weak[i] == 0 && weights[i] > Fixed::zero());
+            }
+            draw_weights.assign(weights.begin(), weights.end());
+            if (able_left) {
+                for (std::size_t i = 0; i < candidates.size(); ++i) {
+                    if (weak[i] != 0) draw_weights[i] = Fixed::zero();
+                }
+            }
+            const std::size_t i = pick_weighted(draw_weights, rng);
+            if (i >= candidates.size()) break;
             const ActivityVariant* variant = pick_variant(candidates[i], activity, evening, rng);
-            if (variant == nullptr) return;
+            if (variant == nullptr) break;
             assign(candidates[i], demand.slot_mask, demand.activity, variant->place);
             weights[i] = Fixed::zero();
         }
+        return done;
     };
 
     const Feast* feast = nullptr;
@@ -810,23 +975,59 @@ void AgendaSystem::plan_today(const World& world) {
         }
         if (residents.empty()) continue;
 
-        if (feast != nullptr) {
-            for (const PersonId id : residents) assign(id, 0x7, feast->activity, feast->place);
-            continue;
-        }
         Rng rng = world.stream(stream_key(kPurposeDemand, settlement.id, static_cast<std::uint64_t>(today)));
-        for (const AgendaDemand& demand : data_.demands) {
+        for (std::size_t d = 0; d < data_.demands.size(); ++d) {
+            const AgendaDemand& demand = data_.demands[d];
+            if (feast != nullptr && ((feast->kept_demands >> d) & 1U) == 0) continue;
             const Activity& activity = data_.activities[demand.activity];
             const bool in_season = std::any_of(activity.variants.begin(), activity.variants.end(),
                                                [&](const ActivityVariant& v) { return v.active_in(month); });
             if (!in_season) continue;
             if (demand.scope == DemandScope::Settlement) {
+                // Turns of houses (the vezeira): each day the next houses in
+                // order; a house with nobody able passes the turn to the next.
                 const auto houses = static_cast<std::int64_t>(local_families.size());
-                fill_demand(demand, residents, (houses + demand.houses_per_person - 1) / demand.houses_per_person, rng);
+                if (houses == 0) continue;
+                const std::int64_t count = (houses + demand.houses_per_person - 1) / demand.houses_per_person;
+                const std::int64_t start = (today % houses) * (count % houses) % houses;
+                std::int64_t filled = 0;
+                for (std::int64_t k = 0; k < houses && filled < count; ++k) {
+                    const std::size_t f = local_families[static_cast<std::size_t>((start + k) % houses)];
+                    filled += fill_demand(demand, families[f].members, 1, rng);
+                }
             } else {
                 for (const std::size_t f : local_families) {
-                    if (demand.only_with_children && !families[f].small_children) continue;
-                    fill_demand(demand, families[f].members, demand.per_house, rng);
+                    const Family& family = families[f];
+                    if (demand.only_with_children) {
+                        if (!family.small_children) continue;
+                        // Someone of the minding age already near home in every
+                        // slot of the task (grinding by the door) minds them.
+                        const bool minded = std::any_of(family.members.begin(), family.members.end(), [&](PersonId id) {
+                            if (facts[id].age < params.minding_age) return false;
+                            for (std::size_t s = 0; s < kSlots; ++s) {
+                                if (!has_slot(demand.slot_mask, s)) continue;
+                                const SlotPlan& slot = plans_[id - 1][s];
+                                if (slot.activity == kNone || !data_.places[slot.place].near_home) return false;
+                            }
+                            return true;
+                        });
+                        if (minded) continue;
+                    }
+                    if (demand.people_per_turn > 0) {
+                        const auto size = static_cast<std::int64_t>(family.members.size());
+                        // True with probability size / people_per_turn (exact, integers only).
+                        if (size < demand.people_per_turn && rng.uniform_int(1, demand.people_per_turn) > size) {
+                            continue;
+                        }
+                    }
+                    fill_demand(demand, family.members, demand.per_house, rng);
+                }
+            }
+        }
+        if (feast != nullptr) {
+            for (const PersonId id : residents) {
+                for (std::size_t s = 0; s < kSlots; ++s) {
+                    if (plans_[id - 1][s].activity == kNone) assign(id, static_cast<std::uint8_t>(1U << s), feast->activity, feast->place);
                 }
             }
         }
@@ -877,8 +1078,8 @@ void AgendaSystem::plan_today(const World& world) {
                 slot.place = kHome;
             }
         }
-        // Secondary activities done at the same time.
-        for (std::size_t s = 0; s < kSlots; ++s) {
+        // Secondary activities done at the same time (none on a feast day).
+        for (std::size_t s = 0; s < kSlots && feast == nullptr; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             for (const ActivityCombination& c : data_.combinations) {
                 if (c.primary != slot.activity || !has_slot(c.slot_mask, s)) continue;
@@ -923,13 +1124,12 @@ std::uint64_t AgendaSystem::state_hash() const noexcept {
     std::uint64_t h = hash_mix(kHashSeed, enabled_ ? 1U : 0U);
     h = hash_mix(h, static_cast<std::uint64_t>(planned_day_));
     h = hash_mix(h, plans_.size());
+    // One mix per slot: packing the three slots of a day in one word would
+    // push the morning out of it.
     for (const DayPlan& day : plans_) {
-        std::uint64_t packed = 0;
         for (const SlotPlan& slot : day) {
-            packed = (packed << 24) | (std::uint64_t{slot.activity} << 16) | (std::uint64_t{slot.place} << 8) |
-                     slot.secondary;
+            h = hash_mix(h, (std::uint64_t{slot.activity} << 16) | (std::uint64_t{slot.place} << 8) | slot.secondary);
         }
-        h = hash_mix(h, packed);
     }
     return h;
 }

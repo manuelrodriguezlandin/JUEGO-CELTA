@@ -1,7 +1,7 @@
 {
   "esquema": "tarea_estacional",
   "version": 1,
-  "descripcion": "Calendario de trabajo de un castro de Hierro II de la Galicia atlántica (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md, «Calendario de trabajo por meses»). Casi todo es reconstrucción propia a partir del ciclo de los cultivos documentados: las tareas cuya práctica respalda alguna fuente (casi siempre etnografía de los ss. XVI–XX, como analogía) van como reconstrucción, aunque ninguna fuente da los meses de la Edad del Hierro; el resto va como equilibrio provisional. Detalle por tarea en «Respaldo documental de cada tarea» de la biblia. 'meses': 1 = enero … 12 = diciembre. 'cultivos' y 'especies' remiten a cultivos.json y ganado.json. 'zona': solo si la tarea depende del lugar (costa). Fuera, por estar sin verificar: lino y fiestas de invierno. Haba y guisante ya están en cultivos.json; sus tareas llegarán con el diseño del trabajo (H1.5).",
+  "descripcion": "Calendario de trabajo de un castro de Hierro II de la Galicia atlántica (docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md, «Calendario de trabajo por meses»). Casi todo es reconstrucción propia a partir del ciclo de los cultivos documentados: las tareas cuya práctica respalda alguna fuente (casi siempre etnografía de los ss. XVI–XX, como analogía) van como reconstrucción, aunque ninguna fuente da los meses de la Edad del Hierro; el resto va como equilibrio provisional. Detalle por tarea en «Respaldo documental de cada tarea» de la biblia. 'meses': 1 = enero … 12 = diciembre. 'cultivos' y 'especies' remiten a cultivos.json y ganado.json. 'zona': solo si la tarea depende del lugar (costa). Fuera, por estar sin verificar: lino y fiestas de invierno. Haba y guisante se siembran con la cebada de primavera (marzo y abril; respuestas de Iria a la agenda diaria).",
   "registros": [
     {
       "id": "desbroce_y_quema",
@@ -21,7 +21,8 @@
       "id": "arado_y_abonado",
       "nombre": "Arar y abonar con estiércol las tierras de primavera",
       "meses": [
-        2
+        2,
+        4
       ],
       "ambito": "campo",
       "especies": [
@@ -29,24 +30,30 @@
       ],
       "certeza": "reconstruccion",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "Arado de tracción animal (bueyes o vacas). La fuente respalda la práctica (analogía de época moderna o contemporánea), no el mes, que es reconstrucción del estudio.",
+      "nota": "Arado de tracción animal (bueyes o vacas). La fuente respalda la práctica (analogía de época moderna o contemporánea), no el mes, que es reconstrucción del estudio. En abril, las tierras del mijo y el panizo, que se siembran en mayo–junio (ADR 0008); mes deducido de la siembra.",
       "fuentes": [
         "izco_brezales_2006"
       ]
     },
     {
       "id": "siembra_primavera",
-      "nombre": "Siembra de cebada de primavera",
+      "nombre": "Siembra de cebada de primavera, haba y guisante",
       "meses": [
-        3
+        3,
+        4
       ],
       "ambito": "campo",
       "cultivos": [
-        "cebada"
+        "cebada",
+        "haba",
+        "guisante"
       ],
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
-      "nota": "La biblia cita también habas y lino, sin verificar: fuera hasta comprobarlos. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar)."
+      "nota": "Haba y guisante, en marzo y abril con la cebada: están en As Laias (alvarez_laias_2020) y su ciclo es reconstrucción con la biología de la planta (cultivos.json). El lino, sin verificar, sigue fuera. Reconstrucción propia del estudio a partir del ciclo de cultivos y ganado; sin fuente etnográfica cotejada, así que va como equilibrio provisional (pendiente: una etnografía agraria gallega, p. ej. Bouhier 1979, sin comprobar).",
+      "fuentes": [
+        "alvarez_laias_2020"
+      ]
     },
     {
       "id": "siembra_mijos",
@@ -71,6 +78,7 @@
       "id": "escarda",
       "nombre": "Escarda de los cereales",
       "meses": [
+        4,
         5,
         6
       ],
@@ -378,7 +386,8 @@
       "id": "reparacion_casas",
       "nombre": "Reparación de casas y murallas",
       "meses": [
-        3
+        3,
+        4
       ],
       "ambito": "casa",
       "certeza": "equilibrio",

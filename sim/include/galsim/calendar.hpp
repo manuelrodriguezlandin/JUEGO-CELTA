@@ -8,6 +8,10 @@
 // - The simulated year is a 365-day solar year aligned with the solstices and
 //   equinoxes (no leap days, no historical calendar). Month and day numbers are
 //   only a convenient way to talk about the season to players and testers.
+// - Dates follow today's Gregorian convention for that solar year: 21 June is
+//   the summer solstice and 21 December the winter solstice (data files such as
+//   data/actividades.json write their dates this way). This is a naming
+//   convention only; the logic is the same 365-day year.
 
 #include <compare>
 #include <cstdint>

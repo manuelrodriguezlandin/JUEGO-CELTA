@@ -255,7 +255,7 @@
       "nombre": "Acarrear",
       "esfuerzo": "fuerza",
       "edad_min": 6,
-      "tendencia": {"nina": 3, "nino": 3, "mujer": 1, "hombre": 1},
+      "tendencia": {"nina": 4, "nino": 4, "mujer": 1, "hombre": 1},
       "franjas": ["manana", "tarde"],
       "variantes": [
         {"lugar": "bosque", "peso": 0},
@@ -319,12 +319,13 @@
       "variantes": [
         {"tarea": "reparacion_casas", "lugar": "croa", "peso": 3},
         {"meses": [12, 1, 2], "lugar": "croa", "peso": 1},
-        {"meses": [9], "lugar": "croa", "peso": 1}
+        {"meses": [9], "lugar": "croa", "peso": 1},
+        {"meses": [3, 4, 5, 6, 9], "lugar": "croa", "peso": 4, "condicion": "castro_nuevo"}
       ],
       "ruido": "si",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja."
+      "nota": "Cabaña de la casa u obra común (parapeto, foso, cercado). En temporada baja: diciembre a marzo y entre la siega y la siembra de otoño (§7; 0018 §5). Hasta que existan las obras, solo dice dónde se trabaja. El primer año de un castro nuevo (dias_castro_nuevo), construir pesa 4 de marzo a junio y en septiembre (P80)."
     },
     {
       "id": "cuidar",
@@ -405,7 +406,7 @@
       "casas_por_persona": 6,
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Pastoreo por turnos del castro (vezeira, 0018 §6): una persona todo el día por cada 6 casas o fracción, que es lo que dan las 3900 h al año de pastoreo de la cuenta de §3.8 para 6 casas. Hasta que existan los rebaños por casa, no depende del número de animales."
+      "nota": "Pastoreo por turnos del castro (vezeira, 0018 §6): una persona todo el día por cada 6 casas o fracción, por turno de casa (cada día les toca a las siguientes casas, por orden; la casa pone a quien prefiera; P79), que es lo que dan las 3900 h al año de pastoreo de la cuenta de §3.8 para 6 casas. Hasta que existan los rebaños por casa, no depende del número de animales."
     },
     {
       "id": "molienda_diaria",
@@ -414,10 +415,11 @@
       "ambito": "casa",
       "franjas": ["manana"],
       "por_casa": 1,
+      "personas_por_turno": 5,
       "condicion": "siempre",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Molienda diaria de cada casa: 1,5–3 h para una casa de 5 (trabajo-tiempos-y-rendimientos.md §2.2), media franja larga."
+      "nota": "Molienda diaria de cada casa: 1,5–3 h para una casa de 5 (trabajo-tiempos-y-rendimientos.md §2.2), media franja larga. Cada día toca con probabilidad personas de la casa ÷ 5 (como mucho 1; P74): una casa de 2 muele 2 días de cada 5."
     },
     {
       "id": "cuidado_de_los_ninos",
@@ -429,7 +431,7 @@
       "condicion": "con_ninos",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Alguien se queda con los niños pequeños de la casa por la mañana."
+      "nota": "Alguien se queda con los niños pequeños de la casa por la mañana, salvo que ya haya en casa o en la croa alguien de la casa con la edad de cuidar (quien muele también vigila; P73). Por eso va después de la molienda."
     },
     {
       "id": "agua_y_lena",
@@ -438,10 +440,11 @@
       "ambito": "casa",
       "franjas": ["tarde"],
       "por_casa": 1,
+      "personas_por_turno": 5,
       "condicion": "siempre",
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
-      "nota": "Agua y leña de cada día (§3.6, punto 1)."
+      "nota": "Agua y leña de cada día (§3.6, punto 1), con probabilidad personas de la casa ÷ 5 (como mucho 1; P74)."
     },
     {
       "id": "cocina",
@@ -462,9 +465,10 @@
       "dia": 21,
       "actividad": "reunirse",
       "lugar": "croa",
+      "mantiene": ["turno_de_pastoreo"],
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0015-nombres-roca-y-trabajo-diario.md",
-      "nota": "Fiesta del ciclo agrario (0015 §6), [RECONSTRUCCIÓN] en el códice; el día es equilibrio."
+      "nota": "Fiesta del ciclo agrario (0015 §6). Fechas en la convención gregoriana actual del año solar del juego (calendar.hpp); el día astronómico es [CONSENSO], la fiesta, [RECONSTRUCCIÓN]. Sigue el turno de pastoreo y nadie hila (P78)."
     },
     {
       "id": "solsticio_de_verano",
@@ -473,20 +477,21 @@
       "dia": 21,
       "actividad": "reunirse",
       "lugar": "croa",
+      "mantiene": ["turno_de_pastoreo"],
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0015-nombres-roca-y-trabajo-diario.md",
-      "nota": "Fiesta del ciclo agrario (0015 §6), [RECONSTRUCCIÓN] en el códice; el día es equilibrio."
+      "nota": "Fiesta del ciclo agrario (0015 §6). Fechas en la convención gregoriana actual del año solar del juego (calendar.hpp); el día astronómico es [CONSENSO], la fiesta, [RECONSTRUCCIÓN]. Sigue el turno de pastoreo y nadie hila (P78)."
     },
     {
       "id": "fin_de_la_siega",
       "tipo": "fiesta",
-      "mes": 7,
-      "dia": 31,
+      "fin_de_tarea": "siega_invierno",
       "actividad": "reunirse",
       "lugar": "croa",
+      "mantiene": ["turno_de_pastoreo"],
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0015-nombres-roca-y-trabajo-diario.md",
-      "nota": "Fin de la siega del cereal de invierno (julio en calendario.json). Fiesta [RECONSTRUCCIÓN] (0015 §6); fija hasta que la siega dependa del tiempo y de lo segado."
+      "nota": "El último día del último mes de siega_invierno en calendario.json (hoy, el 31 de julio). Fiesta [RECONSTRUCCIÓN] (0015 §6); fija hasta que la siega dependa del tiempo y de lo segado."
     },
     {
       "id": "fiesta_de_la_matanza",
@@ -495,9 +500,10 @@
       "dia": 11,
       "actividad": "reunirse",
       "lugar": "croa",
+      "mantiene": ["turno_de_pastoreo"],
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0015-nombres-roca-y-trabajo-diario.md",
-      "nota": "Matanza de noviembre (calendario.json). Fiesta [RECONSTRUCCIÓN] (0015 §6); el día, equilibrio (el San Martiño de la tradición gallega solo como analogía, sin fuente registrada)."
+      "nota": "Matanza de noviembre (calendario.json). Fiesta [RECONSTRUCCIÓN] (0015 §6); el día, equilibrio. Nunca se llama San Martiño ni Samaín: solo \"fiesta de la matanza\"."
     },
     {
       "id": "capacidad_0",
@@ -569,7 +575,43 @@
       "unidad": "anios",
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0012-residencia-casa-herencia-y-viudez.md",
-      "nota": "Desde esta edad, quien vive sin pareja pasa a la casa de su hijo o hija adulto mayor del mismo castro (0012 §2: uno de los hijos suele quedarse con los padres mayores; objetivo de Cotobade, del 30 al 35 % de los mayores de 60 con un hijo casado). Provisional hasta que existan las casas."
+      "nota": "Desde esta edad, quien vive sin pareja viva, o la pareja en la que los dos llegan a ella (P76), pasa a la casa de su hijo o hija adulto mayor del mismo castro (0012 §2: uno de los hijos suele quedarse con los padres mayores; objetivo de Cotobade, del 30 al 35 % de los mayores de 60 con un hijo casado). Provisional hasta que existan las casas."
+    },
+    {
+      "id": "edad_cuida_ninos",
+      "tipo": "parametro",
+      "valor": 8,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Desde esta edad, quien ya está en casa o en la croa por una tarea fija vigila a los niños pequeños de la casa, y no hace falta nadie más para cuidarlos (P73)."
+    },
+    {
+      "id": "exponente_tareas_fijas",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "exponente",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "En las tareas fijas la costumbre manda más que en las libres: el peso (costumbre × capacidad) se eleva a este exponente (P75; 0008: pesa, no prohíbe)."
+    },
+    {
+      "id": "capacidad_minima_fija",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Nadie con capacidad (fuerza o destreza de su edad) menor que esta recibe una tarea fija si hay otro candidato que llegue (P75)."
+    },
+    {
+      "id": "dias_castro_nuevo",
+      "tipo": "parametro",
+      "valor": 365,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Días desde la fundación en que un castro cuenta como nuevo (variantes con condicion castro_nuevo; P80)."
     },
     {
       "id": "umbral_combinar",

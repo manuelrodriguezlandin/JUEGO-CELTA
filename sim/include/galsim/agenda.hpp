@@ -17,14 +17,23 @@
 //     stays in the family of their mother (or father) while they live in the
 //     same settlement. Following ADR 0012 §2, a couple without children of
 //     their own here lives with his parents (or else hers), an elder without
-//     a partner lives with their eldest adult child, and someone never in a
-//     union with no parent here lives with their eldest sibling. This is the
-//     household of the agenda until the houses of ADR 0012 reach the core.
-//  2. Feast days: everyone gathers where the feast says, in every slot.
-//  3. Fixed tasks ("demanda" records, in file order): per family (grinding,
-//     water and firewood, cooking, minding small children) and per settlement
-//     (herding by turns, one person all day for every N families). Who does it
-//     is drawn among the family (or settlement) weighted by custom and capacity.
+//     a living partner (or a couple where both are elders) lives with their
+//     eldest adult child, someone never in a union with no parent here lives
+//     with their eldest sibling, and an orphan child with nobody of those
+//     lives with the nearest adult relative (kinship), or else with the
+//     family with the most adults. This is the household of the agenda until
+//     the houses of ADR 0012 reach the core.
+//  2. Fixed tasks ("demanda" records, in file order): per family (grinding,
+//     water and firewood, minding small children, cooking) and per settlement
+//     (herding by turns of houses, one person all day for every N families,
+//     chosen inside the house on duty). A house task with "personas_por_turno"
+//     falls on a given day with probability family size / that number. Minding
+//     children is skipped when someone of the minding age is already near home
+//     in that slot. Who does a task is drawn weighted by (custom x capacity)
+//     raised to "exponente_tareas_fijas"; nobody below "capacidad_minima_fija"
+//     gets it while someone in the pool reaches it.
+//  3. Feast days: only the tasks the feast keeps ("mantiene") run; everyone
+//     else gathers where the feast says, in every slot, with no secondary.
 //  4. Everyone else, in each daytime slot, picks among the seasonal activities
 //     active this month (calendar tasks) and rest, weighted by the variant's
 //     weight, the custom of their sex and age group (a tendency, never a rule:
@@ -97,6 +106,7 @@ struct ActivityVariant {
     std::uint8_t place = agenda_code::kHome;
     std::uint16_t month_mask = 0x0FFF;  // bit m = active in month m (0 = January)
     Fixed weight;                        // free-choice weight; 0 = only as a fixed task
+    bool new_settlement_only = false;    // "condicion": "castro_nuevo" (first dias_castro_nuevo days)
     bool active_in(std::int32_t month) const noexcept {
         return month >= 0 && month < 12 && ((static_cast<unsigned>(month_mask) >> month) & 1U) != 0;
     }
@@ -123,12 +133,14 @@ struct ActivityCombination {
 };
 
 struct AgendaDemand {
+    std::string id;
     std::uint8_t activity = 0;
     DemandScope scope = DemandScope::House;
     std::uint8_t slot_mask = 0;
     bool only_with_children = false;    // house: only if it has a child under the working age
     std::int32_t per_house = 1;         // house: people per family
     std::int32_t houses_per_person = 1; // settlement: one person per this many families (rounded up)
+    std::int32_t people_per_turn = 0;   // house: falls with chance size / this (capped at 1); 0 = every day
 };
 
 struct CapacityBand {
@@ -143,6 +155,7 @@ struct Feast {
     std::int32_t day = 1;    // 1-based day of the month
     std::uint8_t activity = 0;
     std::uint8_t place = 0;
+    std::uint32_t kept_demands = 0;  // bit d = demand d still runs on the feast day
 };
 
 // Named parameters ("parametro" records; kParameters in agenda.cpp and its twin
@@ -154,6 +167,10 @@ struct AgendaParams {
     std::int32_t postpartum_days = 40;
     std::int32_t nursing_days = 365;
     std::int32_t elder_with_children_age = 60;  // years
+    std::int32_t minding_age = 8;               // years: can mind small children
+    std::int32_t fixed_task_exponent = 2;       // 1..2
+    Fixed min_fixed_capacity;                   // 0..1
+    std::int32_t new_settlement_days = 365;
     Fixed combine_threshold;               // 0..1
 };
 

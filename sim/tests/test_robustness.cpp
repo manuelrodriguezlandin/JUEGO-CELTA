@@ -416,6 +416,19 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
         put_le(bad, blob + 1, static_cast<std::uint64_t>(-5), 8);  // a day before the start
         CHECK(refused(bad));
     }
+    SUBCASE("a different morning is a different hash") {
+        // QA H1: the three slots of a day once shared one 64-bit word and the
+        // morning fell out of the hash.
+        std::vector<std::byte> other = save;
+        const unsigned morning = std::to_integer<unsigned>(save[plan_at]);
+        const unsigned secondary = std::to_integer<unsigned>(save[plan_at + 2]);
+        unsigned changed = morning == 0 ? 1U : 0U;
+        if (changed == secondary) changed = 2U;  // never combined with itself
+        put_le(other, plan_at, changed, 1);
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(other)));
+        CHECK(target.state_hash() != original.state_hash());
+    }
     SUBCASE("random corruptions of the agenda are refused or still run") {
         Rng rng(20261216);
         int rejected = 0;

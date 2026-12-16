@@ -411,7 +411,8 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
     "dias_puerperio": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
-    "umbral_combinar": "proporcion",
+    "edad_cuida_ninos": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
+    "dias_castro_nuevo": "dias", "umbral_combinar": "proporcion",
 }
 AGENDA_SLOTS = ["manana", "tarde", "velada"]
 AGENDA_TYPES = {"franja", "lugar", "actividad", "combinacion", "demanda", "fiesta", "capacidad", "parametro"}
@@ -421,15 +422,32 @@ AGENDA_GROUPS = ("nina", "nino", "mujer", "hombre")
 DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
+def task_months(file_name: str) -> dict[str, list]:
+    """Months of each seasonal task of calendario.json (empty if unreadable)."""
+    try:
+        doc = json.loads((DATA / file_name).read_text(encoding="utf-8"))
+        return {rec["id"]: rec.get("meses") for rec in doc["registros"]
+                if isinstance(rec, dict) and isinstance(rec.get("id"), str)}
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        return {}
+
+
+def text_id(value):
+    """The value when it is text, else None: a list or a number where an id
+    goes must give a readable error, not a TypeError on a set or dict lookup."""
+    return value if isinstance(value, str) else None
+
+
 def check_agenda(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::agenda_from_json (sim/src/agenda.cpp)."""
     tasks = ids_in("calendario.json")
+    months_of_task = task_months("calendario.json")
     by_type: dict[str, list[tuple[str, dict]]] = {t: [] for t in AGENDA_TYPES}
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
         where = f"{rel}[{i}] ({rec.get('id')})"
-        kind = rec.get("tipo")
+        kind = text_id(rec.get("tipo"))
         if kind not in AGENDA_TYPES:
             errors.append(f"{where}: 'tipo' debe ser uno de {sorted(AGENDA_TYPES)}")
             continue
@@ -449,7 +467,7 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
     if [rec.get("id") for _, rec in slots] != AGENDA_SLOTS:
         errors.append(f"{rel}: las franjas deben ser exactamente {AGENDA_SLOTS}, en ese orden")
     for code, (where, rec) in enumerate(slots):
-        if rec.get("codigo") != code:
+        if not is_int(rec.get("codigo")) or rec["codigo"] != code:
             errors.append(f"{where}: 'codigo' debe ser {code}")
         check_text(where, rec, "nombre", errors)
         minutes = rec.get("minutos_mes")
@@ -458,31 +476,35 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
 
     places: dict[str, bool] = {}
     for code, (where, rec) in enumerate(by_type["lugar"]):
-        if rec.get("codigo") != code:
+        if not is_int(rec.get("codigo")) or rec["codigo"] != code:
             errors.append(f"{where}: los códigos de lugar van seguidos desde 0, en el orden del archivo")
+        check_text(where, rec, "id", errors)
         check_text(where, rec, "nombre", errors)
         if not isinstance(rec.get("cerca_de_casa"), bool):
             errors.append(f"{where}: 'cerca_de_casa' debe ser true o false")
-        places[rec.get("id")] = rec.get("cerca_de_casa") is True
+        if text_id(rec.get("id")) is not None:
+            places[rec["id"]] = rec.get("cerca_de_casa") is True
     if not by_type["lugar"] or by_type["lugar"][0][1].get("id") != "casa" or not places.get("casa"):
         errors.append(f"{rel}: el lugar 0 debe ser 'casa', cerca de casa")
 
     activities: dict[str, set] = {}
     efforts: dict[str, str] = {}
     for code, (where, rec) in enumerate(by_type["actividad"]):
-        aid = rec.get("id")
-        if rec.get("codigo") != code:
+        aid = text_id(rec.get("id"))
+        if not is_int(rec.get("codigo")) or rec["codigo"] != code:
             errors.append(f"{where}: los códigos de actividad van seguidos desde 0, en el orden del archivo")
+        check_text(where, rec, "id", errors)
         check_text(where, rec, "nombre", errors)
-        if rec.get("esfuerzo") not in AGENDA_EFFORTS:
+        if text_id(rec.get("esfuerzo")) not in AGENDA_EFFORTS:
             errors.append(f"{where}: 'esfuerzo' debe ser uno de {sorted(AGENDA_EFFORTS)}")
         efforts[aid] = rec.get("esfuerzo")
         if not (is_int(rec.get("edad_min")) and 0 <= rec["edad_min"] <= 120):
             errors.append(f"{where}: 'edad_min' debe ser un entero entre 0 y 120")
         tendency = rec.get("tendencia")
         if (not isinstance(tendency, dict)
-                or not all(is_number(tendency.get(g)) and 0 < tendency[g] <= 1000 for g in AGENDA_GROUPS)):
-            errors.append(f"{where}: 'tendencia' necesita {list(AGENDA_GROUPS)} mayores que 0 (costumbre, nunca prohibición)")
+                or not all(is_number(tendency.get(g)) and 0 < tendency[g] <= 100 for g in AGENDA_GROUPS)):
+            errors.append(f"{where}: 'tendencia' necesita {list(AGENDA_GROUPS)} mayores que 0 y como mucho 100 "
+                          "(costumbre, nunca prohibición)")
         own = slot_list(where, rec, "franjas")
         activities[aid] = own
         evening = rec.get("peso_velada")
@@ -498,14 +520,16 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: 'variantes' debe ser una lista no vacía")
             variants = []
         for v in variants:
-            if not isinstance(v, dict) or v.get("lugar") not in places:
+            if not isinstance(v, dict) or text_id(v.get("lugar")) not in places:
                 errors.append(f"{where}: variante con un 'lugar' desconocido")
                 continue
             if not (is_number(v.get("peso")) and 0 <= v["peso"] <= 1000):
                 errors.append(f"{where}: el 'peso' de una variante debe ser un número entre 0 y 1000")
             if "tarea" in v and "meses" in v:
                 errors.append(f"{where}: una variante lleva 'tarea' o 'meses', no los dos")
-            if "tarea" in v and v["tarea"] not in tasks:
+            if "condicion" in v and v["condicion"] != "castro_nuevo":
+                errors.append(f"{where}: la 'condicion' de una variante solo puede ser castro_nuevo")
+            if "tarea" in v and text_id(v["tarea"]) not in tasks:
                 errors.append(f"{where}: tarea desconocida {v['tarea']!r} (calendario.json)")
             if "meses" in v:
                 months = v["meses"]
@@ -517,7 +541,7 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
                 all_year_home = True
         if "velada" in own and not near:
             errors.append(f"{where}: una actividad de la velada necesita una variante cerca de casa")
-        if rec.get("ruido") not in AGENDA_NOISES:
+        if text_id(rec.get("ruido")) not in AGENDA_NOISES:
             errors.append(f"{where}: 'ruido' debe ser uno de {sorted(AGENDA_NOISES)}")
         if code == 0 and (aid != "descansar" or rec.get("esfuerzo") != "ninguno" or rec.get("edad_min") != 0
                           or own != set(AGENDA_SLOTS) or not all_year_home):
@@ -525,7 +549,7 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
                           "en todas las franjas y en casa todo el año")
 
     for where, rec in by_type["combinacion"]:
-        primary, secondary = rec.get("principal"), rec.get("secundaria")
+        primary, secondary = text_id(rec.get("principal")), text_id(rec.get("secundaria"))
         if primary not in activities or secondary not in activities:
             errors.append(f"{where}: 'principal' o 'secundaria' desconocida")
             continue
@@ -535,8 +559,15 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
         if not (is_number(rec.get("rendimiento")) and 0 < rec["rendimiento"] <= 1):
             errors.append(f"{where}: 'rendimiento' debe ser mayor que 0 y como mucho 1")
 
+    demands = set()
     for where, rec in by_type["demanda"]:
-        activity = rec.get("actividad")
+        did = text_id(rec.get("id"))
+        if did is None or not did.strip():
+            errors.append(f"{where}: falta 'id'")
+        elif did in demands:
+            errors.append(f"{where}: demanda repetida")
+        demands.add(did)
+        activity = text_id(rec.get("actividad"))
         if activity not in activities or activity == "descansar":
             errors.append(f"{where}: 'actividad' desconocida (descansar no es una tarea)")
             continue
@@ -545,23 +576,44 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
         if scope == "casa":
             if not (is_int(rec.get("por_casa")) and 1 <= rec["por_casa"] <= 10):
                 errors.append(f"{where}: 'por_casa' debe ser un entero entre 1 y 10")
-            if rec.get("condicion") not in ("siempre", "con_ninos"):
+            if text_id(rec.get("condicion")) not in ("siempre", "con_ninos"):
                 errors.append(f"{where}: 'condicion' debe ser siempre o con_ninos")
+            turn = rec.get("personas_por_turno")
+            if turn is not None and not (is_int(turn) and 1 <= turn <= 100):
+                errors.append(f"{where}: 'personas_por_turno' debe ser un entero entre 1 y 100")
         elif scope == "castro":
             if not (is_int(rec.get("casas_por_persona")) and 1 <= rec["casas_por_persona"] <= 1000):
                 errors.append(f"{where}: 'casas_por_persona' debe ser un entero entre 1 y 1000")
+            if "personas_por_turno" in rec:
+                errors.append(f"{where}: 'personas_por_turno' solo en demandas de casa")
         else:
             errors.append(f"{where}: 'ambito' debe ser casa o castro")
 
     feast_days = set()
+    if len(demands) > 32:
+        errors.append(f"{rel}: como mucho 32 demandas")
     for where, rec in by_type["fiesta"]:
         month, day = rec.get("mes"), rec.get("dia")
+        if "fin_de_tarea" in rec:
+            # The last day of the last month of a calendar task.
+            listed = months_of_task.get(text_id(rec["fin_de_tarea"]))
+            if "mes" in rec or "dia" in rec:
+                errors.append(f"{where}: una fiesta lleva 'fin_de_tarea' o 'mes' y 'dia', no los dos")
+            if not isinstance(listed, list) or not listed or not all(is_int(m) and 1 <= m <= 12 for m in listed):
+                errors.append(f"{where}: 'fin_de_tarea' debe ser una tarea de calendario.json con sus meses")
+                continue
+            month = max(listed)
+            day = DAYS_IN_MONTH[month - 1]
+        kept = rec.get("mantiene", [])
+        if not isinstance(kept, list) or any(text_id(d) not in demands for d in kept) or len(set(map(str, kept))) != len(kept):
+            errors.append(f"{where}: 'mantiene' debe ser una lista de ids de demanda, sin repetir")
         if not (is_int(month) and 1 <= month <= 12 and is_int(day) and 1 <= day <= DAYS_IN_MONTH[month - 1]):
             errors.append(f"{where}: 'mes' y 'dia' deben ser un día del calendario (sin 29 de febrero)")
         elif (month, day) in feast_days:
             errors.append(f"{where}: dos fiestas el mismo día")
-        feast_days.add((month, day))
-        activity, place = rec.get("actividad"), rec.get("lugar")
+        else:
+            feast_days.add((month, day))
+        activity, place = text_id(rec.get("actividad")), text_id(rec.get("lugar"))
         if activity not in activities or place not in places:
             errors.append(f"{where}: 'actividad' o 'lugar' desconocido")
         elif not places[place] or activities[activity] != set(AGENDA_SLOTS) or efforts.get(activity) == "fuerza":
@@ -582,7 +634,7 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
 
     seen = {}
     for where, rec in by_type["parametro"]:
-        pid = rec.get("id")
+        pid = text_id(rec.get("id"))
         if pid not in AGENDA_PARAMETERS:
             errors.append(f"{where}: parámetro desconocido")
             continue
@@ -600,6 +652,9 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta el parámetro '{missing}'")
     if is_int(seen.get("edad_trabajo")) and is_int(seen.get("edad_adulta")) and seen["edad_trabajo"] >= seen["edad_adulta"]:
         errors.append(f"{rel}: 'edad_trabajo' debe ser menor que 'edad_adulta'")
+    if "exponente_tareas_fijas" in seen and seen["exponente_tareas_fijas"] not in (1, 2) or isinstance(
+            seen.get("exponente_tareas_fijas"), bool):
+        errors.append(f"{rel}: 'exponente_tareas_fijas' debe ser 1 o 2")
 
 
 # Parameter -> (unit, required). Mirrors kParameters in sim/src/livestock.cpp.
