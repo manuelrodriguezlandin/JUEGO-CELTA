@@ -3,7 +3,7 @@
 - **Quién:** Uxía (sonido), 2026-12-16. Licencia **leída en la página de cada sonido** ese día (enlace «Go to the full license text» de Freesound).
 - **Regla:** solo CC0 o CC BY (con atribución). NC, ND y Sampling+ se descartan. Los que se usan de verdad pasan a `docs/licencias.md`.
 - **Capas:** A fondo · B sucesos del tiempo · C actividad · D voces · E animales · F música · G primera persona (`docs/diseno/sonido.md` §2).
-- **Columna «Muestra»:** «sí» si suena en `castrolandin-otono-llovizna.ogg`; «invierno», si solo en `castrolandin-invierno-temporal.ogg`.
+- **Columna «Muestra»:** «sí» si suena en `castrolandin-otono-llovizna.ogg`; «invierno», si solo en `castrolandin-invierno-temporal.ogg`; «verano», si solo en `castrolandin-verano-siega.ogg`.
 - **Archivos:** las pruebas usan las vistas previas públicas (`cdn.freesound.org/previews/…-hq.mp3`, 128 kb/s). Para el juego hay que bajar los originales con cuenta (`docs/tareas-pc.md` §6). No se guardan en el repositorio.
 
 ## 1. Válidos (licencia comprobada)
@@ -70,8 +70,25 @@
 | [655380](https://freesound.org/people/faxfaxfax/sounds/655380/) | Tawny Owl | faxfaxfax | CC0 1.0 | E cárabo |  | Satura en el primer ululato |
 | [745208](https://freesound.org/people/Patrick_Corra/sounds/745208/) | Tawny owl hooting | Patrick_Corra | CC0 1.0 | E cárabo |  | Grabado junto a un castillo en Italia: revisar fondo |
 | [760672](https://freesound.org/people/guterton.wav/sounds/760672/) | Guterton - Heavy Stone Grind | guterton.wav | CC BY 4.0 | C piedra arrastrada | | Sin escuchar a fondo |
+| [81721](https://freesound.org/people/silencyo/sounds/81721/) | Silencyo_COUNTRY_DAY_Sickle_Wheat.aif | silencyo | CC0 1.0 | C siega con hoz | verano | Gers (Francia); 12 cortes limpios cada ~1,4 s; rumor grave de manipulación: filtrar por debajo de 110 Hz |
+| [705228](https://freesound.org/people/hadescolossus/sounds/705228/) | to cut and drag the grass with a knife and sickle | hadescolossus | CC0 1.0 | C siega con hoz | verano | Hierba, no cereal: solo 4 cortes como variantes |
+| [415382](https://freesound.org/people/Martin.Sadoux/sounds/415382/) | Burkina manual reaping of the millet.wav | Martin.Sadoux | CC0 1.0 | C siega | — | DESCARTADO por época y lugar: Burkina Faso (aves y voces de otro paisaje) |
+| [776155](https://freesound.org/people/soundandmelodies/sounds/776155/) | SFX-Dry Grass,Hay,Movement | soundandmelodies | CC0 1.0 | C haces de paja | verano | Foley a mano, sin fondo |
+| [38976](https://freesound.org/people/Uganda/sounds/38976/) | WIND, Wind through Wheatfield.wav | Uganda | CC0 1.0 | A viento en el cereal | verano | Inglaterra. La ficha cita «a few birds in the BG»: medido, ningún pico tonal pasa de 6 dB sobre el ruido del viento en 1,5–6 kHz (inaudibles). Viento de micrófono: filtrar por debajo de 120 Hz |
+| [240914](https://freesound.org/people/bdvictor/sounds/240914/) | Wheat in the Wind | bdvictor | CC0 1.0 | A viento en el cereal | — | DESCARTADO por fauna: Kentucky (EE. UU.), con aves americanas |
+| [447810](https://freesound.org/people/florianreichelt/sounds/447810/) | Wheat Field Ambience | florianreichelt | CC0 1.0 | A viento en el cereal | — | DESCARTADO por fauna: grabado en la India |
+| [407172](https://freesound.org/people/Spyboticer/sounds/407172/) | Bees.WAV | Spyboticer | CC0 1.0 | E abejas | verano | Sin lugar en la ficha; solo zumbido |
+| [387426](https://freesound.org/people/Kinoton/sounds/387426/) | Single Skylark | Kinoton | CC0 1.0 | E alondra | verano | Dinamarca; una sola especie, espectrograma limpio |
+| [640200](https://freesound.org/people/bruno.auzet/sounds/640200/) | swallows in a barn | bruno.auzet | CC0 1.0 | E golondrinas | verano | Unas 20 golondrinas en un establo; una especie según la ficha |
+| [543683](https://freesound.org/people/SamuelGremaud/sounds/543683/) | SWALLOWS | SamuelGremaud | CC0 1.0 | E golondrinas | — | DESCARTADO: por el espectrograma son chillidos de **vencejo**, no de golondrina, y hay una banda continua de insecto a ~4,8 kHz (Vaucluse: posible cigarra) |
+| [404663](https://freesound.org/people/straget/sounds/404663/) | House sparrow.wav | straget | CC0 1.0 | E gorrión común | verano | Suecia; solo gorriones |
+| [607224](https://freesound.org/people/D4XX/sounds/607224/) | Wood Pigeon Call | D4XX | CC0 1.0 | E paloma torcaz | verano | 3 s, limpio |
+| [517793](https://freesound.org/people/SamuelGremaud/sounds/517793/) | WOOD PIGEON - 1 | SamuelGremaud | CC0 1.0 | E paloma torcaz | — | DESCARTADO: es un reclamo de caza (imitación), no el ave |
+| [828438](https://freesound.org/people/farandjoun/sounds/828438/) | Common Buzzards | farandjoun | CC0 1.0 | E busardo ratonero | — | No usado: muy bajo y con un coro de aves sin identificar (Pirineo atlántico). El busardo de la muestra es síntesis |
+| [538794](https://freesound.org/people/bruno.auzet/sounds/538794/) | Meadow with foreground grasshopper | bruno.auzet | CC0 1.0 | E saltamontes | — | No usado: sur de Francia a final del verano, riesgo de cigarras y especies sin identificar |
+| [401939](https://freesound.org/people/straget/sounds/401939/) | Grasshopper | straget | CC0 1.0 | E ortóptero | — | No usado: especie sin identificar (Suecia) |
 
-Total: **60 válidos por licencia** (8 añadidos el 16-12 para la muestra de invierno y el chochín), de los que **3 se descartan** (por época: campana de iglesia en 367964, gaviota y ciudad en 72961; por especies sin comprobar: 521360) y **2 se reservan** para una fase posterior (molino rotatorio).
+Total: **77 válidos por licencia** (8 añadidos el 16-12 para la muestra de invierno y el chochín, y 17 para la de verano), de los que **9 se descartan** (por época o lugar: campana de iglesia en 367964, gaviota y ciudad en 72961, Burkina en 415382, aves americanas en 240914, India en 447810; por especies sin comprobar: 521360; vencejos y posible cigarra en 543683; reclamo de caza en 517793), **3 no se usan** por ahora (828438, 538794, 401939) y **2 se reservan** para una fase posterior (molino rotatorio).
 
 ## 2. Descartados por licencia
 
@@ -88,6 +105,8 @@ Total: **60 válidos por licencia** (8 añadidos el 16-12 para la muestra de inv
 - **Molino de vaivén:** ruido filtrado con un vaivén de 0,75 golpes por segundo y crujidos de grano (`docs/audio/mezcla_muestra.py`, función `quern`). No hay grabación libre de un molino de vaivén.
 - **Golpes de cantería:** chasquido, resonancias de la piedra (450–650, 1700–2300 y 2900–3600 Hz) y golpe sordo (función `stone_blow`).
 - **Reverberación y distancia:** respuestas de impulso de ruido con caída exponencial (función `reverb`).
+- **Grillo de campo** (*Gryllus campestris*, muestra de verano): portadora pura de 4,4–4,9 kHz, chirridos de 3–4 sílabas de ~22 ms cada ~40 ms y unos 3 chirridos por segundo, con pausas; cinco machos a distintas distancias (`mezcla_verano.py`, función `cricket`). Parámetros aproximados de bioacústica general [SIN VERIFICAR]: no se han medido sobre grabaciones gallegas.
+- **Maullido del busardo ratonero** (*Buteo buteo*): glisando de ~2,6 a ~1,85 kHz en 1,1 s con armónicos débiles y algo de soplo (función `buzzard`). Contorno aproximado [RECONSTRUCCIÓN]; sustituirlo por una grabación CC0 limpia cuando aparezca.
 
 ## 4. Lo que falta (buscar o grabar)
 
@@ -96,3 +115,6 @@ Total: **60 válidos por licencia** (8 añadidos el 16-12 para la muestra de inv
 - Berrea del ciervo, lobo en coro sin perros domésticos, cárabo sin campanas, jabalí.
 - Lluvia sobre tejado de paja (lo más cercano: lluvia en tienda o tejado; se procesa).
 - Murmullo exterior de pueblo pequeño sin palabras (hoy: murmullo de interior filtrado).
+- Siega de cereal a hoz más larga y con varias personas (hoy: 15 cortes reordenados); canto de trabajo sin palabras (grabación propia, §6 de `sonido.md`).
+- Ortópteros de verano identificados por especie y grabados en el norte de España (grillo de campo, saltamontes del prado, chicharra verde *Tettigonia viridissima*) [SIN VERIFICAR su presencia exacta en el valle del Umia: atlas de ortópteros].
+- Busardo ratonero, totovía y tarabilla limpios (CC0).

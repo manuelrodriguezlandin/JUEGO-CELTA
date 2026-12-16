@@ -41,7 +41,7 @@ Candidatos investigados el 2026-12-08, a confirmar leyendo la licencia completa 
 
 ## Recursos gráficos y sonoros
 
-### Audio (muestras `docs/audio/castrolandin-otono-llovizna.ogg` y `castrolandin-invierno-temporal.ogg`, 2026-12-16)
+### Audio (muestras `docs/audio/castrolandin-otono-llovizna.ogg`, `castrolandin-invierno-temporal.ogg` y `castrolandin-verano-siega.ogg`, 2026-12-16)
 
 Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de candidatos y descartes en `docs/audio/fuentes.md`. Hoy solo se usan las vistas previas públicas (128 kb/s), no se guardan los originales en el repositorio.
 
@@ -74,5 +74,14 @@ Licencia leída en la página de cada sonido el 2026-12-16. Lista completa de ca
 | [688869](https://freesound.org/people/Elanor1995/sounds/688869/) «Tawny owl.wav» | Elanor1995 | CC0 1.0 | Cárabo (invierno) | — |
 | [753896](https://freesound.org/people/Sacha.Julien/sounds/753896/) «Adult and young wolves howling far away» | Sacha.Julien | CC0 1.0 | Lobos lejanos (invierno) | — |
 | [743360](https://freesound.org/people/qubodup/sounds/743360/) «Strong Double Cough» | qubodup | CC0 1.0 | Tos de un viejo dormido (invierno) | — |
+| [81721](https://freesound.org/people/silencyo/sounds/81721/) «Silencyo_COUNTRY_DAY_Sickle_Wheat.aif» | silencyo | CC0 1.0 | Siega con hoz (verano; Gers, Francia) | — |
+| [705228](https://freesound.org/people/hadescolossus/sounds/705228/) «to cut and drag the grass with a knife and sickle» | hadescolossus | CC0 1.0 | Cortes de hoz (verano) | — |
+| [776155](https://freesound.org/people/soundandmelodies/sounds/776155/) «SFX-Dry Grass,Hay,Movement» | soundandmelodies | CC0 1.0 | Haces de paja que se recogen y atan (verano) | — |
+| [38976](https://freesound.org/people/Uganda/sounds/38976/) «WIND, Wind through Wheatfield.wav» | Uganda | CC0 1.0 | Viento en el cereal (verano) | — |
+| [407172](https://freesound.org/people/Spyboticer/sounds/407172/) «Bees.WAV» | Spyboticer | CC0 1.0 | Abejas (verano) | — |
+| [387426](https://freesound.org/people/Kinoton/sounds/387426/) «Single Skylark» | Kinoton | CC0 1.0 | Alondra (verano) | — |
+| [640200](https://freesound.org/people/bruno.auzet/sounds/640200/) «swallows in a barn» | bruno.auzet | CC0 1.0 | Golondrinas (verano) | — |
+| [404663](https://freesound.org/people/straget/sounds/404663/) «House sparrow.wav» | straget | CC0 1.0 | Gorriones (verano) | — |
+| [607224](https://freesound.org/people/D4XX/sounds/607224/) «Wood Pigeon Call» | D4XX | CC0 1.0 | Paloma torcaz (verano) | — |
 
-El molino de vaivén, los golpes de cantería y las reverberaciones son **síntesis propia** (`docs/audio/mezcla_muestra.py`). En la de invierno también lo son los crujidos de la madera del tejado, la puerta, los golpes del viento contra la casa y el filtro del muro (`docs/audio/mezcla_invierno.py`). En invierno se reutilizan 26220, 778374, 414767, 567249, 440865 y 163727 de la tabla.
+El molino de vaivén, los golpes de cantería y las reverberaciones son **síntesis propia** (`docs/audio/mezcla_muestra.py`). En la de invierno también lo son los crujidos de la madera del tejado, la puerta, los golpes del viento contra la casa y el filtro del muro (`docs/audio/mezcla_invierno.py`). En invierno se reutilizan 26220, 778374, 414767, 567249, 440865 y 163727 de la tabla. En la de verano son síntesis propia los grillos de campo y el maullido del busardo ratonero (`docs/audio/mezcla_verano.py`), y se reutilizan 276294, 446019, 465699, 342838, 56234, 163727, 210511 y 440865.
