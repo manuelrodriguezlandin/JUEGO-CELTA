@@ -7,8 +7,11 @@ it is a reconstruction (docs/arte/biblia-visual.md §4.2, docs/diseno/construcci
 - the first post-and-daub house, finished, its roof on posts with a wall plate (P65; §10.1
   point 2), and a second one with posts, wall plate and rafters but no thatch yet;
 - a sealed pit for the seed corn and pots by the shelters (P66), no granary, no hórreo;
-- the defences begun: a fresh earth bank on the south-east arc, a trench being dug outside
-  it and a heap of stone; no stone wall;
+- no defences in year 1 (the enclosure is the goal of chapter 4; Iria 16-12): split wood by the
+  first hut instead. With --recinto, the hill some 10-20 years on: the nine houses in three loose
+  clusters and the defences begun (a fresh earth bank on the south-east arc, a trench being dug
+  outside it and a heap of stone; no stone wall);
+- the oak wood in ragged groves (inicio.irregular_wood), not on a grid (--grid-wood: the old one);
 - trodden earth where people work and heath everywhere else in the croa; stumps and felled
   oaks; a wattle pen being woven for the stock;
 - small cattle, sheep, goats, boar-like pigs and dogs (bible §3.4); people in the year-1
@@ -51,8 +54,8 @@ FIREWOOD = (-11.6, -24.6, 35.0)   # split oak for the hearth by the first hut: x
 RECINTO = False
 # Year 10-20: the nine houses of the founding group in three loose clusters (households of
 # kin side by side, not in a row). Positions are a reconstruction.
-HOUSES_Y10 = [(-1.0, -22.0, 2.2), (-12.5, -13.0, 2.4), (-6.0, -29.0, 2.1), (10.0, -11.5, 2.3),
-              (1.0, -31.0, 2.2), (-3.5, -2.5, 2.4), (-10.0, 1.5, 2.2)]
+HOUSES_Y10 = [(-10.5, -27.5, 1.9), (-13.0, -15.0, 2.2), (11.0, -17.0, 2.4), (3.0, -30.5, 2.0),
+              (2.5, 2.0, 2.1), (-9.5, 0.5, 2.5), (-3.5, -3.0, 2.2)]
 BANK_FROM, BANK_TO = 9.25, 12.3   # ring indices (planta.RING) of the bank under construction
 TRENCH_FROM, TRENCH_TO = 9.9, 11.4
 
@@ -863,13 +866,17 @@ def scene(args):
         # Years on: the frame is a finished hut and the rest of the households have theirs.
         # Own random stream, so the year-1 layout does not move.
         hrng = np.random.default_rng(3201)
+        # Roofs of different ages: thatch weathers grey-brown in a few winters.
+        old_coll = build.variant_collection("thatch_old", [lambda s=s: assets.thatch_tuft(s) for s in range(730, 736)],
+                                            [mat_tinted("straw_old", (0.62, 0.55, 0.42))])
         for k, (hx, hy, hr) in enumerate([FRAME] + HOUSES_Y10):
             door = math.degrees(math.atan2(HEARTH[1] - hy, HEARTH[0] - hx)) + hrng.uniform(-35, 35)
             zh, Hh = daub_house(parts, z_of, hx, hy, hr, door_deg=door)
             peak = hrng.uniform(2.9, 3.3)
             build.roof_cone(f"roof_y10_{k}", hx, hy, hr, hr, 0, zh + Hh + 0.02, peak, mats["thatch"])
             build.point_cloud(f"thatch_y10_{k}", *build.thatch_cone(hx, hy, hr, hr, 0, zh + Hh + 0.02, peak,
-                                                                    920 + k), thatch_coll)
+                                                                    920 + k),
+                              thatch_coll if k in (0, 3) else old_coll)
             houses.append((hx, hy, hr + 0.5, hr + 0.5, zh))
     else:
         zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG)

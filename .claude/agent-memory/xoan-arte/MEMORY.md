@@ -31,4 +31,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 
 ## Pendiente mío (siguiente)
 - Objetos de la época (molino de vaivén, telar, vasijas, hoz, caetra, fíbula; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
-- Año 1 hecho (16-12): banco irregular + zanja, tocones, cauce medido (`cauce.py`). Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).
+- Año 1 (16-12, 2.ª vuelta, Iria): el año 1 va SIN recinto (es el objetivo del cap. 4); el banco y la zanja solo con `ano1.py --recinto` (vista «año 10–20», 9 casas en 3 grupos). Robles en bosquetes por defecto (`irregular_wood`). Maqueta: `castro-ano10-20.jpg` solo en S3. Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).

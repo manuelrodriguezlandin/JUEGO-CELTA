@@ -16,7 +16,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEMPLATE = os.path.join(ROOT, "tools", "render", "maqueta_menus", "plantilla.html")
 OUTDIR = os.path.join(ROOT, "docs", "maquetas", "menus")
-IMAGES = {"inicio": "inicio.jpg", "castro": "castro-ano1.jpg", "persona": "persona-ano1.jpg"}
+IMAGES = {"inicio": "inicio.jpg", "castro": "castro-ano1.jpg", "castro10": "castro-ano10-20.jpg",
+          "persona": "persona-ano1.jpg"}
 
 
 def main():
