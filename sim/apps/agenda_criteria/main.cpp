@@ -140,7 +140,7 @@ int main(int argc, char** argv) {
         {"Hombres de 16 a 59: mananas moliendo", &men_grind, 5, true},
         {"Hombres de 16 a 59: mananas cuidando", &men_mind, 5, true},
         {"Hombres de 16 a 59: veladas cocinando", &men_cook, 10, true},
-        {"Mujeres de 16 a 59: mananas moliendo", &women_grind, 55, true},
+        {"Mujeres de 16 a 59: mananas moliendo", &women_grind, 60, true},
         {"Desde 60: franjas de dia acarreando", &carry_60, 15, true},
         {"Desde 70: franjas de dia acarreando", &carry_70, 5, true},
         {"Desde 6: tardes acarreando (ano)", &afternoon_carry, 25, true},
