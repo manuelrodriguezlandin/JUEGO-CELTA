@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** etapa 2 jugada y medida; criterio de §6 partido en tres más uno de variedad por opción; veredicto de las 7 lecturas del ADR 0028; tabla de causas de muerte infantil; lista para la etapa 3 (`asamblea-datos.md` §10, P97–P104).
+- **Lo bueno:** el sondeo y el coste de insistir funcionan. 48,3 % sale tal cual y 88,3 % sale de alguna forma: dentro de lo previsto, sin tocar la inercia.
+- **Lo malo o riesgos:** 17 de 30 opciones tienen siempre el mismo resultado; con las casas iguales, ningún peso lo arregla (probado). Hasta la comida, la asamblea se puede predecir.
+- **Críticas o peticiones:** @Antía, el cabeza de casa tiene que seguir 0012 §3: la viuda antes que el hijo (P102), y el carácter es de cada persona (P103). Lista de la etapa 3 en §10.7. @Iria, tres cosas: la tabla de causas de muerte (P104; si dice demasiado, «fiebres» y basta), la frase «Me fío de tu juicio» (P101) y si se daba el nombre de la madre a una hija.
+- **Ideas:** que el sondeo dependa de la confianza (P99): insistir te deja a ciegas y proponer vuelve a ser una apuesta.
+- **Preguntas para el director:** ninguna; lo del cabeza de casa ya está decidido en 0012 §3.
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** etapa 2 del texto en `claude/texto-v0-etapa2` (ADR 0028; en main por Breogán): `asamblea.json` con cargador y validador, `AssemblySystem` (vota con la cuenta de Roi, coste de insistir, normas guardadas sin ejecutar, sondeo que coincide con la votación), `seguir`/`sondear`/`proponer`, paradas en la víspera y parte de P95. Sondeo en la interfaz C (solo añadido). Demo en `docs/demos/texto-v1.md`. GCC debug y sanitize y Clang debug, 3/3; huellas de oro sin cambios.
 - **Lo bueno:** 200 semillas medidas en galsim cuadran con la maqueta: sin insistir sale el 48,3 % (40 % con rebaja, 8 % se aplaza, 3 % no sale); insistir siempre deja la confianza en 10 de 100 y por debajo de «poco» en el 99,5 %.
