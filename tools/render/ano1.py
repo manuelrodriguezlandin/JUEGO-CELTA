@@ -40,7 +40,8 @@ RNG = np.random.default_rng(3001)
 # year-1 settlement is known on the ground: every position below is a reconstruction.
 HOUSE = (-8.0, -21.0, 2.3)        # finished post-and-daub hut: centre and outer radius
 FRAME = (6.5, -23.5, 2.3)         # hut with posts, wall plate and rafters, no thatch yet
-SHELTERS = [(-17.0, -8.0, 25.0), (13.0, -9.0, -150.0), (-3.0, -3.0, 70.0)]  # x, y, ridge heading
+# Ridge heading = the way the open mouth faces: towards the south, where the views look from.
+SHELTERS = [(-17.0, -8.0, -64.0), (13.0, -9.0, -95.0), (-3.0, -3.0, -70.0)]  # x, y, ridge heading
 HEARTH = (1.5, -13.5)
 PIT = (-5.5, -11.5)
 STONE_HEAPS = [(13.5, -35.0, 1.9, 0.9), (19.5, -31.0, 1.2, 0.6)]  # x, y, radius, height
@@ -486,41 +487,133 @@ def daub_house(parts, z_of, cx, cy, R, door_deg):
     return zg, H
 
 
-def frame_house(parts, z_of, cx, cy, R, rng):
-    """Hut in progress: posts, a wall plate (the roof rests on it, not on the wattle), part of
-    the rafters, and wattle woven between the posts on the low half of one side."""
+def frame_house(parts, z_of, cx, cy, R, rng, door_deg=-120.0):
+    """Second hut, already lived in (past 55 % of the work, P65 and construccion.md §6.1 option
+    3): posts, wall plate and the heather roof on, wattle woven all round, and the daub done on
+    a bit more than half the wall; the rest shows bare wattle, with a stretch of fresh, darker
+    daub in between. Returns the ground level and eave height. `rng` is not used (the main
+    stream must not move)."""
     zg = min(z_of(cx + R * math.cos(a), cy + R * math.sin(a)) for a in np.linspace(0, 6.28, 16))
-    H = 1.8
-    n_posts = 10
-    angs = np.linspace(0, 2 * math.pi, n_posts, endpoint=False) + 0.2
-    for a in angs:
-        p = (cx + R * math.cos(a), cy + R * math.sin(a))
-        pole(parts, "wood", (*p, zg - 0.3), (*p, zg + H + 0.12), 0.085)
-    plate = [(cx + R * math.cos(a), cy + R * math.sin(a), zg + H + 0.05) for a in np.linspace(0, 2 * math.pi, 41)]
+    H = 1.75
+    door = math.radians(door_deg)
+    half_gap = 0.48 / R
+    for a in np.linspace(0, 2 * math.pi, 10, endpoint=False) + 0.2:
+        p = (cx + (R - 0.06) * math.cos(a), cy + (R - 0.06) * math.sin(a))
+        pole(parts, "wood", (*p, zg - 0.3), (*p, zg + H + 0.08), 0.085)
+    plate = [(cx + R * math.cos(a), cy + R * math.sin(a), zg + H + 0.03) for a in np.linspace(0, 2 * math.pi, 41)]
     for p0, p1 in zip(plate[:-1], plate[1:]):
         pole(parts, "wood", p0, p1, 0.06, sides=6)
-    apex = (cx, cy, zg + H + 2.9)
-    for k, a in enumerate(np.linspace(0, 2 * math.pi, 14, endpoint=False)):
-        if k in (5, 6, 7, 8, 9):  # those still lying on the ground
-            continue
-        foot = (cx + (R + 0.45) * math.cos(a), cy + (R + 0.45) * math.sin(a), zg + H - 0.2)
-        top = (cx + 0.15 * math.cos(a), cy + 0.15 * math.sin(a), apex[2] - 0.1)
-        pole(parts, "wood", foot, top, 0.045, sides=6)
-    for k in range(4):  # rafters waiting on the ground
-        a = 3.4 + k * 0.25
-        p0 = np.array([cx + (R + 1.5) * math.cos(a), cy + (R + 1.5) * math.sin(a)])
-        p1 = p0 + 3.4 * np.array([math.cos(a + 1.4), math.sin(a + 1.4)])
-        pole(parts, "wood", (*p0, z_of(*p0) + 0.05 + 0.05 * k), (*p1, z_of(*p1) + 0.05), 0.045, sides=6)
-    # Wattle: horizontal rods weaving in and out between posts over about a third of the ring.
-    for i, zz in enumerate(np.arange(0.12, 1.05, 0.085)):
-        a0, a1 = angs[1], angs[4] + (0.0 if zz < 0.6 else -0.5)
-        pts = []
-        for t in np.linspace(a0, a1, 40):
-            rr = R + 0.035 * math.sin((t - angs[0]) / (2 * math.pi / n_posts) * math.pi * 2 + i * math.pi)
-            pts.append((cx + rr * math.cos(t), cy + rr * math.sin(t), zg + zz))
-        for p0, p1 in zip(pts[:-1], pts[1:]):
-            pole(parts, "rods", p0, p1, 0.016, sides=5)
+    wrng = np.random.default_rng(3402)
+    arc = [(cx + (R - 0.03) * math.cos(a), cy + (R - 0.03) * math.sin(a))
+           for a in np.linspace(door + half_gap, door + 2 * math.pi - half_gap, 70)]
+    wattle(parts, lambda x, y: zg, arc, False, H, lambda z: 1.0, wrng, post_gap=0.3, rod_gap=0.05)
+    # Daub: dry and pale on the first part of the ring, fresh and dark on the next, bare after.
+    seg = 72
+    v, f, cols = [], [], []
+    for j in range(seg + 1):
+        t = j / seg
+        a = door + half_gap + (2 * math.pi - 2 * half_gap) * t
+        if t < 0.52:
+            h, c = H, np.array([0.25, 0.20, 0.145])
+        elif t < 0.70:
+            h, c = H * (0.45 + 0.35 * math.sin(t * 40) ** 2), np.array([0.15, 0.115, 0.08])
+        else:
+            h, c = -0.15, np.array([0.15, 0.115, 0.08])
+        wob = 1 + 0.01 * math.sin(a * 7)
+        for rr in (R + 0.05, R - 0.11):
+            for zz in (-0.2, h):
+                v.append([cx + rr * wob * math.cos(a), cy + rr * wob * math.sin(a), zg + zz])
+                splash = np.clip((0.4 - zz) / 0.45, 0, 1) if zz > -0.2 else 1.0
+                cols.append(c * (1 - 0.35 * splash) * (1 + 0.05 * math.sin(a * 5 + zz * 3)))
+    for j in range(seg):
+        b, n = 4 * j, 4 * (j + 1)
+        f += [[b, n, n + 1, b + 1], [b + 3, n + 3, n + 2, b + 2], [b + 1, n + 1, n + 3, b + 3]]
+    parts.add("daub", v, f, np.array(cols))
+    for sgn in (-1, 1):
+        a = door + sgn * half_gap
+        p = np.array([cx + (R - 0.03) * math.cos(a), cy + (R - 0.03) * math.sin(a)])
+        pole(parts, "wood", (*p, zg - 0.1), (*p, zg + H + 0.05), 0.07)
+    # A basket of clay at the end of the fresh daub.
+    a = door + half_gap + (2 * math.pi - 2 * half_gap) * 0.72
+    x_, y_ = cx + (R + 0.6) * math.cos(a), cy + (R + 0.6) * math.sin(a)
+    v, f = lathe([(0.0, 0.0), (0.2, 0.0), (0.26, 0.22), (0.24, 0.30)], seg=14)
+    parts.add("basket", v + [x_, y_, z_of(x_, y_)], f)
+    v, f = lathe([(0.0, 0.26), (0.22, 0.25), (0.24, 0.24)], seg=14)
+    parts.add("clay", v + [x_, y_, z_of(x_, y_)], [face[::-1] for face in f])
     return zg, H
+
+
+def shelter_camp(parts, stones, fires, z_of, cx, cy, heading_deg, rng, length=3.6, half=1.6):
+    """What makes a shelter read as the place a family sleeps: a bed of bracken and heather inside
+    the open mouth with hides and a rolled cloak on it, a small fire in a ring of stones in front,
+    a pot by the fire and a jar at the mouth. All a reconstruction (P64)."""
+    from paleta import col
+    h = math.radians(heading_deg)
+    ax = np.array([math.cos(h), math.sin(h)])
+    sx = np.array([-ax[1], ax[0]])
+    z0 = z_of(cx, cy)
+
+    def Q(u, s_):
+        q = np.array([cx, cy]) + ax * u + sx * s_
+        return q[0], q[1]
+    # Bed of bracken and heather (green and brown) filling the floor, thicker at the back.
+    nu, ns = 10, 6
+    v, f, cl = [], [], []
+    for i in range(nu + 1):
+        u = -length / 2 + 0.1 + (length - 0.1) * i / nu
+        for j in range(ns + 1):
+            s_ = (j / ns * 2 - 1) * (half - 0.35)
+            x_, y_ = Q(u, s_)
+            hump = 0.16 * (1 - abs(s_) / half) * (1 - 0.4 * i / nu) + 0.03 * rng.normal()
+            v.append([x_, y_, z_of(x_, y_) + 0.02 + max(hump, 0.0)])
+            cl.append(np.array([0.07, 0.085, 0.03]) if rng.uniform() < 0.45 else np.array([0.12, 0.08, 0.05]))
+    for i in range(nu):
+        for j in range(ns):
+            a = i * (ns + 1) + j
+            f.append([a, a + 1, a + ns + 2, a + ns + 1])
+    parts.add("brush", v, f, np.array(cl) * rng.uniform(0.8, 1.2, (len(cl), 1)))
+    # Two hides and a rolled cloak on the bed.
+    for (u, s_, r, c) in ((0.7, -0.4, 0.5, np.array([0.42, 0.36, 0.27])),
+                          (1.1, 0.45, 0.45, np.array([0.20, 0.14, 0.09]))):
+        x_, y_ = Q(u, s_)
+        n = 14
+        vv = [[x_, y_, z_of(x_, y_) + 0.2]]
+        cc = [c]
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            rr = r * (1 + 0.2 * math.cos(3 * a + u) + 0.06 * rng.normal())
+            px, py = x_ + rr * math.cos(a) * 1.25, y_ + rr * math.sin(a) * 0.8
+            vv.append([px, py, z_of(px, py) + 0.12])
+            cc.append(c * rng.uniform(0.8, 1.15))
+        parts.add("hide_cloth", np.array(vv), [[0, 1 + k, 1 + (k + 1) % n] for k in range(n)], np.array(cc))
+    a0 = np.array([*Q(-0.6, -0.5), 0.0])
+    a1 = np.array([*Q(-0.6, 0.5), 0.0])
+    a0[2] = z_of(a0[0], a0[1]) + 0.25
+    a1[2] = z_of(a1[0], a1[1]) + 0.25
+    v, f = cylinder(a0, a1, 0.13, 0.13, 10)
+    parts.add("hide_cloth", v, f, np.tile(col("pardo rojizo"), (len(v), 1)))
+    # Fire in front of the mouth.
+    fx, fy = Q(length / 2 + 1.25, 0.0)
+    fz = z_of(fx, fy)
+    for a in np.linspace(0, 2 * math.pi, 8, endpoint=False):
+        stones.append(([fx + 0.38 * math.cos(a), fy + 0.38 * math.sin(a), fz - 0.04],
+                       [rng.normal(0, 0.2), rng.normal(0, 0.2), a], rng.uniform(0.13, 0.18)))
+    for dx, dy, fr in ((0.0, 0.0, 0.05), (0.05, 0.03, 0.035), (-0.04, 0.03, 0.03)):
+        v, f = lathe([(fr, 0.0), (fr * 0.7, fr * 1.4), (fr * 0.25, fr * 2.6), (0.0, fr * 3.2)], seg=8,
+                     jitter=0.15, seed=int(rng.integers(1 << 30)))
+        parts.add("fire", v + [fx + dx, fy + dy, fz + 0.04], f)
+    for k in range(5):   # burnt sticks
+        a = rng.uniform(0, 6.28)
+        p0 = np.array([fx + 0.05 * math.cos(a), fy + 0.05 * math.sin(a), fz + 0.03])
+        p1 = np.array([fx + 0.32 * math.cos(a), fy + 0.32 * math.sin(a), fz + 0.06])
+        v, f = cylinder(p0, p1, 0.025, 0.025, 5)
+        parts.add("logs", v, f)
+    fires.append((fx, fy, fz))
+    px, py = Q(length / 2 + 1.25, 0.62)
+    r_ = 0.15
+    v, f = lathe([(0.0, 0.0), (r_ * 0.6, 0.0), (r_, r_ * 0.9), (r_ * 0.95, r_ * 1.7), (r_ * 0.7, r_ * 2.1),
+                  (r_ * 0.78, r_ * 2.25)], seg=14)
+    parts.add("pot", v + [px, py, z_of(px, py) - 0.02], f)
 
 
 def shelter(parts, brush_pts, z_of, cx, cy, heading_deg, rng, length=3.6, half=1.6, ridge=1.5):
@@ -684,14 +777,14 @@ def roof_cap(parts, tufts, cx, cy, R, z_eave, peak, colour, seed, overhang=0.45)
     p80 = cone_point(cx, cy, R, z_eave, peak, 0.80, 0.0, overhang)
     p88 = cone_point(cx, cy, R, z_eave, peak, 0.88, 0.0, overhang)
     r80, r88 = p80[0] - cx, p88[0] - cx
-    prof = [(r80 + 0.04, p80[2] - 0.03), (r88 + 0.11, p88[2] + 0.02), (r88 * 0.55 + 0.13, top - 0.12),
-            (0.15, top - 0.02), (0.13, top + 0.06), (0.17, top + 0.14), (0.10, top + 0.20)]
+    prof = [(r80 + 0.03, p80[2] - 0.03), (r88 + 0.06, p88[2] + 0.02), (r88 * 0.5 + 0.11, top - 0.12),
+            (0.13, top - 0.02), (0.11, top + 0.05), (0.14, top + 0.12), (0.08, top + 0.16)]
     seg = 28
     v, f = lathe(prof, seg=seg, jitter=0.035, seed=seed)
     v = v + [cx, cy, 0.0]
     a = np.arctan2(v[:, 1] - cy, v[:, 0] - cx)
     # Fibrous look: stripes down the collar and a darker, weathered lower lip.
-    stripe = 0.82 + 0.18 * np.sin(a * 37 + seed) * np.sin(a * 11 + 2 * seed)
+    stripe = 0.8 + 0.2 * np.sin(a * 37 + seed) * np.sin(a * 11 + 2 * seed) + 0.12 * np.sin(a * 83 + v[:, 2] * 9)
     lip = np.clip((v[:, 2] - p80[2]) / 0.35, 0.55, 1.0)
     cols = np.clip(np.outer(stripe * lip * rng.uniform(0.9, 1.1, len(v)), colour), 0, 1)
     parts.add("brush", v, f, cols)
@@ -702,13 +795,13 @@ def roof_cap(parts, tufts, cx, cy, R, z_eave, peak, colour, seed, overhang=0.45)
         for p0, p1 in zip(ring[:-1], ring[1:]):
             pole(parts, "rods", p0, p1, 0.014, sides=4)
     # Brush of loose ends above the tie.
-    for k in range(16):
-        t_ = 2 * math.pi * k / 16 + rng.normal(0, 0.1)
+    for k in range(26):
+        t_ = 2 * math.pi * k / 26 + rng.normal(0, 0.1)
         d = np.array([0.5 * math.cos(t_), 0.5 * math.sin(t_), 0.86])
         d /= np.linalg.norm(d)
         pos = [cx + 0.05 * math.cos(t_), cy + 0.05 * math.sin(t_), top + 0.02]
         rot = [rng.normal(0, 0.1), math.asin(-d[2]), math.atan2(d[1], d[0])]
-        s_ = rng.uniform(0.45, 0.6)
+        s_ = rng.uniform(0.55, 0.75)
         tufts.append((pos, rot, [s_, s_, s_]))
 
 
@@ -949,7 +1042,7 @@ def lean_to(parts, roof_tufts, z_of, cx, cy, R, zg, a0, a1, rng, depth=1.6):
               * rng.uniform(0.7, 1.3, (len(v), 1)))
 
 
-def roof_smoke(bpy, sc, x, y, z_top, density, wind_deg, seed):
+def roof_smoke(bpy, sc, x, y, z_top, density, wind_deg, seed, spread=1.6, sink=0.55):
     """Smoke from the hearth seeping out through the upper thatch (no chimney: construccion.md
     §5.2): a broad, thin plume starting below the apex."""
     me = bpy.data.meshes.new(f"roofsmoke_{seed}")
@@ -959,8 +1052,8 @@ def roof_smoke(bpy, sc, x, y, z_top, density, wind_deg, seed):
     me.materials.append(mat_smoke(density))
     ob = bpy.data.objects.new(f"roofsmoke_{seed}", me)
     sc.collection.objects.link(ob)
-    ob.location = (x, y, z_top - 0.55)
-    ob.scale = (1.6, 1.6, 1.0)
+    ob.location = (x, y, z_top - sink)
+    ob.scale = (spread, spread, 1.0)
     ob.rotation_euler = (0, 0, math.radians(wind_deg))
     ob.data.materials[0].cycles.volume_step_rate = 0.5
 
@@ -1155,6 +1248,10 @@ def cast():
         (8, 222, "stand", ["goad"], -10.0, -44.5, -150.0),
         (1, 223, "stand", ["staff"], -18.5, -32.5, 160.0),
     ]
+    if not RECINTO:
+        # At the mouths of two shelters, by their small fires: where those families sleep.
+        people += [(2, 224, "stand", [("spindle", col("crudo"))], -1.37, -4.86, (-1.96, -5.87)),
+                   (5, 225, "stand", ["cane"], -16.8, -10.46, (-15.66, -10.74))]
     out = []
     for ti, seed, pose, props, x, y, face in people:
         ty = T[ti]
@@ -1303,7 +1400,7 @@ def scene(args):
     houses.append((HOUSE[0], HOUSE[1], HOUSE[2] + 0.5, HOUSE[2] + 0.5, zg))
     # Apex finish (own streams: nothing else moves). caps[collection] = tuft instances.
     caps = {roof_coll.name: (roof_coll, [])}
-    cap_col = (0.30, 0.235, 0.12) if RECINTO else (0.085, 0.068, 0.054)
+    cap_col = (0.42, 0.30, 0.10) if RECINTO else (0.085, 0.068, 0.054)
     roof_cap(parts, caps[roof_coll.name][1], HOUSE[0], HOUSE[1], HOUSE[2], zg + H + 0.02, 3.2, cap_col, 4401)
     smokes = [(HOUSE[0], HOUSE[1], zg + H + 0.02 + 3.2, 0.45 if RECINTO else 0.35)]
     doors = [(HOUSE[0], HOUSE[1], HOUSE[2], zg, -40.0)]
@@ -1326,17 +1423,29 @@ def scene(args):
             cc = thatch_coll if k in (0, 3) else old_coll
             caps.setdefault(cc.name, (cc, []))
             roof_cap(parts, caps[cc.name][1], hx, hy, hr, zh + Hh + 0.02, peak,
-                     (0.30, 0.235, 0.12) if k in (0, 3) else (0.17, 0.15, 0.115), 4410 + k)
+                     (0.42, 0.30, 0.10) if k in (0, 3) else (0.18, 0.145, 0.085), 4410 + k)
             doors.append((hx, hy, hr, zh, door))
             if k in (1, 2, 4, 6):   # fires lit in four of the other houses
                 smokes.append((hx, hy, zh + Hh + 0.02 + peak, 0.4))
     else:
-        zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG)
-        houses.append((FRAME[0], FRAME[1], FRAME[2] + 0.3, FRAME[2] + 0.3, zf))
+        zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG, door_deg=-60.0)
+        houses.append((FRAME[0], FRAME[1], FRAME[2] + 0.5, FRAME[2] + 0.5, zf))
+        build.roof_cone("roof_frame", FRAME[0], FRAME[1], FRAME[2], FRAME[2], 0, zf + Hf + 0.02, 3.0, roof_base)
+        build.point_cloud("frame_tufts", *build.thatch_cone(FRAME[0], FRAME[1], FRAME[2], FRAME[2], 0,
+                                                            zf + Hf + 0.02, 3.0, 912), roof_coll)
+        roof_cap(parts, caps[roof_coll.name][1], FRAME[0], FRAME[1], FRAME[2], zf + Hf + 0.02, 3.0, cap_col, 4402)
     # Provisional shelters with brush scattered on them.
     brush = []
     for sx, sy, hd in SHELTERS:
         houses.append(shelter(parts, brush, z_of, sx, sy, hd, RNG))
+    # Make the shelters read as where families sleep: bed, hides, a small fire (own stream).
+    camp_rng = np.random.default_rng(3501)
+    camp_stones, camp_fires = [], []
+    for sx, sy, hd in SHELTERS:
+        shelter_camp(parts, camp_stones, camp_fires, z_of, sx, sy, hd, camp_rng)
+    for fx_, fy_, fz_ in camp_fires:
+        smokes.append((fx_, fy_, fz_ + 0.2, 0.22, 0.6, 0.0))
+        houses.append((fx_, fy_, 0.9, 0.9, fz_))
     shrub_coll = build.variant_collection("brush_shrubs", [lambda s=s, k=k: assets.shrub(s, k) for s, k in
                                                            ((41, "heather"), (42, "heather"), (43, "bracken"),
                                                             (44, "heather"))], [mats["bark"], mats["leaf"]])
@@ -1350,6 +1459,10 @@ def scene(args):
     stone_coll = build.variant_collection("stone", [lambda k=k: (lambda v, f: (v, f, np.zeros(len(f), int),
                                                                                  np.ones((len(v), 3))))(*assets.stone(100 + k))
                                                     for k in range(10)], [mats["granite"]])
+    if camp_stones:
+        build.point_cloud("camp_stones", [c[0] for c in camp_stones], [c[1] for c in camp_stones],
+                          [[c[2], c[2] * 0.8, c[2] * 0.7] for c in camp_stones],
+                          camp_rng.integers(0, 10, len(camp_stones)), stone_coll)
     hz = z_of(*HEARTH)
     pos, rot, scl = [], [], []
     for a in np.linspace(0, 2 * math.pi, 11, endpoint=False):
@@ -1514,8 +1627,16 @@ def scene(args):
             build.point_cloud(f"cap_{name}", [t[0] for t in tl], [t[1] for t in tl], [t[2] for t in tl],
                               np.random.default_rng(4400).integers(0, 6, len(tl)), coll)
     if getattr(args, "groves", None) is not None:   # not when inicio.py borrows the scene
-        for k, (x_, y_, zt, dens) in enumerate(smokes):
-            roof_smoke(bpy, sc, x_, y_, zt, args.smoke * dens, args.wind, k)
+        for k, sm in enumerate(smokes):
+            roof_smoke(bpy, sc, sm[0], sm[1], sm[2], args.smoke * sm[3], args.wind, k, *sm[4:])
+        for k, (x_, y_, z_) in enumerate(camp_fires):   # warm light of the small fires
+            ld = bpy.data.lights.new(f"campfire_{k}", "POINT")
+            ld.energy = 60.0
+            ld.color = (1.0, 0.55, 0.25)
+            ld.shadow_soft_size = 0.15
+            lo = bpy.data.objects.new(f"campfire_{k}", ld)
+            sc.collection.objects.link(lo)
+            lo.location = (x_, y_, z_ + 0.3)
 
     # Vegetation: the general scatter of build.py, then the year-1 additions.
     colls = {
