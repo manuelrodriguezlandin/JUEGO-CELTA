@@ -479,7 +479,7 @@ Se anotan en `decisiones/provisionales.md`. Todas son de equilibrio o de interfa
 
 | N.º | Métrica | Objetivo | Base |
 |---|---|---|---|
-| M1 | Edad a la que se llega al nivel 6 con maestro de la familia | Dentro de los años de la tabla 2 de oficios desde la edad de inicio (doméstico, 1–4; tejido, alfarería y madera, 3–8; metal, 5–10; curar, 3–10) | Equilibrio |
+| M1 | Edad a la que se llega al nivel 6 con maestro de la familia; **lo doméstico, al nivel 4** (§13 bis, P222) | Dentro de los años de la tabla 2 de oficios desde la edad de inicio (doméstico, nivel 4: hilar 1–4, molienda y cocina 1–5; tejido, alfarería y madera, 3–8; metal, 5–10; curar, 3–10) | Equilibrio |
 | M2 | Reparto de niveles en un castro de 30–40 personas a los 50 años de partida | En caza, campo, hilar y construcción, al menos una persona de nivel 6 o más; nivel 9 o más, de 0 a 3 personas en todo el castro; nivel 10, según la pregunta 3 | Pregunta 3 |
 | M3 | Rendimiento medio de la caza por edad | Máximo entre los 30 y los 45 años; al menos el 89 % del máximo hasta los 56 | 0017 §3 (Koster et al. 2020 miden la habilidad; aquí, por analogía, como calibración) |
 | M4 | Alguien que cura o aprende a curar | Todos los días, en el 95 % de las partidas o más | H1.3 |
@@ -490,7 +490,96 @@ Se anotan en `decisiones/provisionales.md`. Todas son de equilibrio o de interfa
 | M9 | Coste | Nada que recorra a todos los vivos por persona y día; la prueba de 15 000 personas sigue por debajo de 20 s | ADR 0029 |
 | M10 | Claridad | Ficha de una persona en 12 líneas o menos; como mucho 5 avisos de subida por semana en el parte | Interfaz |
 
-Todas sin medir en `galsim`: solo la curva tiene una maqueta (§3.8).
+Medidas por primera vez con la etapa 1 del núcleo (ADR 0037): resultados y ajustes en §13 bis.
+
+## 13 bis. Calibración tras la etapa 1 (ADR 0037; Roi, 16-12; provisionales P219–P223)
+
+**Cómo se ha medido.** `galsim_skill_criteria --semillas 40 --anios 50 --practica` en release, compilado desde la rama `claude/habilidades-nucleo`, con copias de `data/` cambiadas (`--datos`); 40 semillas por prueba, unos 50 s cada una. Para M1 doméstico añadí, solo en mi copia de la herramienta, una línea con los años hasta el **nivel 4** por sexo (sin condición de maestro): **@Antía, añádela a la herramienta de verdad**. La agenda, con `galsim_agenda_criteria --comprobar` sobre los mismos datos. No he tocado `data/` ni el código del repositorio.
+
+### 13 bis.1 Resultados
+
+| Prueba (40 semillas) | M1 madera (nivel 6) | M1 doméstico (nivel 4, mujeres): hilar · molienda | M2 (castros que cumplen) | Castros con caza ≥ 6 | Personas ≥ 9 por castro (de ellas, campo; molienda) | M3 | M8 | Horas de caza al año, hombre |
+|---|---|---|---|---|---|---|---|---|
+| Hoy (datos de la rama; 20 semillas de Antía) | 9 años ✕ | 2 · 5 | 8 de 20 ✕ | 10 de 20 | 1,15 | cumple | 0,999 | 95 |
+| Caza del bosque 0,35 | 9 ✕ | 2 · 5 | 35 de 40 | 37 de 40 | 1,10 (36; 11 en 40 castros) | cumple | 0,998 | 134 |
+| Caza del bosque 0,40 + leña con mangos | **5** | 2 · 5 | **38 de 40** | **39 de 40** | 1,02 (33; 11) | cumple | 0,998 | 153 |
+| **Lo que propongo:** lo anterior + labrar con menos arado | **5** | **2 · 5** | **38 de 40** | **39 de 40** | **0,90 (27; 11)** | **cumple** | **0,991** | **154** |
+| Moler 0,5 y cocinar 0,7 (descartado) | 6 | 2 · **4** | 31 de 40 ✕ | 39 de 40 | **2,10 (36; 53)** | cumple | 0,998 | 153 |
+| Peso de la maestría en la agenda 0,12 por nivel (descartado) | 9 ✕ | — | 7 de 20 ✕ | 9 de 20 | 1,40 | cumple | 1,001 | 93 |
+
+Con la propuesta, `galsim_agenda_criteria --comprobar` sigue cumpliendo todo. El más justo es «Castrolandín, abril a junio, 16 a 59: construyendo», que baja de 25,5 % a 25,3 % frente al mínimo de 25 %. **Antía:** vigílalo, y si se cae, baja la caza a 0,35, que también cumple M2 (35 de 40).
+
+### 13 bis.2 La caza (M2): subir las horas, no tocar la meta (P219)
+
+- **Qué:** en `actividades.json`, la variante `bosque` de `cazar_pescar` pasa de **peso 0,25 a 0,40**. La de `rio_fuente` sigue en 0,25: la pesca no tiene meta en M2 y 14 de cada 20 castros ya tienen alguien con nivel 6 o más.
+- **Por qué esto y no otra cosa:**
+  - **No es la fórmula, son las horas.** Unas 95 h al año son unas 21 medias jornadas por hombre. La biblia cuenta con **unas 50 salidas por temporada** para quien caza (heridas por salida, `caza-pesca-metodos-y-poblaciones.md`; es un equilibrio). Con 0,40 salen unas 153 h, unas 34 salidas: sigue por debajo, porque no todos los hombres cazan igual.
+  - **La meta se queda.** Si la caza da del 3 al 10 % de la carne (misma fuente, §4.8), un castro de 30–40 personas tiene «sus» cazadores. Además, la caza es el oficio que da identidad a las casas («los de Camalus, que cazan con perros»). Un castro sin nadie que cace bien en la mitad de las partidas no es lo que queremos enseñar.
+  - **Los aprendices no lo arreglan solos:** no añaden horas, porque el maestro también caza 95 h. Además, necesitan que las casas decidan quién aprende, y eso todavía no existe. Concentrar las horas en quien sabe, subiendo el peso de la maestría en la agenda, tampoco funciona: con 0,12 por nivel, 9 de 20 (medido).
+- **Cuándo se revisa:** cuando entren los aprendices y las ventajas, que concentran la caza en unos pocos (lo realista), se vuelve a medir. Si M2 aguanta con menos, se baja hacia 0,30.
+- **Qué notará el jugador:** los hombres salen al monte unas 13 mañanas o tardes más al año, casi todas en temporada. La comida no cambia, porque la caza aún no da carne en el núcleo (ADR 0037).
+
+### 13 bis.3 Madera (M1): la leña también enseña a hacer mangos (P220)
+
+- **Qué:** la regla `practica_lena` pasa de `{"lena": 1}` a **`{"lena": 0,8, "mangos_utiles": 0,2}`**.
+- **Por qué:** la leña sola (dificultad 2) no puede enseñar el 6 por P127, y ninguna otra actividad trabaja la madera salvo la obra (0,25). Quien va al monte por leña corta también varas, mangos y estacas. Es una reconstrucción de diseño y un equilibrio, sin fuente propia.
+- **Medido:** el nivel 6 llega en **5 años** (de 58 a 61 casos), frente a 9, dentro de 3–8. Nadie llega al 9 en madera.
+
+### 13 bis.4 El choque de M1 doméstico con P127: lo doméstico se mide al nivel 4 (P222)
+
+- **P127 se queda.** Si moler enseñara hasta el 6, la cocina se llenaría de maestras. Lo he medido: con moler a 0,5 y cocinar a 0,7, las personas con nivel 9 o más en molienda pasan de 11 a 53 en 40 castros, y M2 falla. Va contra 0034 §3, que dice que los maestros son raros.
+- **Lo que cambia es la lectura de la meta.** «Dominar un oficio doméstico en 2 años (1–4)» (tabla 2 de `oficios-y-artesania.md`, equilibrio sin base) es **«se defiende»: el nivel 4**, que en la escala de §3.1 es «hace lo de todos los días sin ayuda». Dominar lo de cada día no es ser buena mano.
+- **M1 doméstico, nuevo:**
+  - años desde la edad de inicio hasta el **nivel 4**;
+  - solo de quien lleva la tarea por costumbre, que en molienda, cocina e hilar son las mujeres y las niñas;
+  - sin condición de maestro.
+  - **Objetivos:** hilar y tejer, **1–4 años**; molienda y cocina, **1–5 años**.
+- **Por qué molienda tiene un año más:** la niña muele por turnos. La molienda la hace una persona por casa y día, y en una casa pequeña le toca 2 de cada 5 días (P74). Para no mover esa regla de la agenda, la meta se ensancha un año.
+- **Medido:** hilar, **2 años**; molienda, **5 años**. Los dos cumplen.
+- **El nivel 6 doméstico** sigue saliendo en la herramienta sin objetivo (molienda, 11 años). El tejido (nivel 6 en 3–8 años) sigue como estaba.
+
+### 13 bis.5 Revisión de P175: qué actividad enseña qué (P221)
+
+| Regla | Veredicto | Nota |
+|---|---|---|
+| `labrar` en `pasto_monte` → campo (cavar) | Bien | — |
+| `labrar` en `campos` → campo | **Cambia:** `{"arar_yunta": 0,25, "sembrar": 0,3, "cavar": 0,45}` (antes 0,5 / 0,3 / 0,2) | El castro sube con 2 yuntas (`un-ano-en-castrolandin.md` §2.2): arar es cosa de pocos hombres. Con la mitad de las horas en arado (dificultad 6), todo el que labra aprende a arar, y el campo daba la mayor parte de los niveles 9 (33 en 40 castros). Con 0,25, 27; M8, 0,991 (cumple) |
+| `sembrar_escardar`, `segar_trillar` → campo | Bien | — |
+| `pastorear` → ganado (pastorear 75 %, ordeñar 15 %, crías 8 %, curar animales 2 %) | Bien | — |
+| `moler` → molienda y cocina, parte 0,3 | Bien | Ver §13 bis.4 |
+| `cuidar` en la velada → cocina, parte 0,5 | Bien | El ahumado y el queso son de temporada; como media del año, vale |
+| `cuidar` de día → curar, parte 0,25 | Bien, como sustituto | Cuidar a los niños no hace curanderas: con esto, **nadie nacido en la partida llega a 6 en curar** (M1 y M6 sin casos; curar ≥ 6 en solo 5 de 40 castros). El camino de verdad es la aprendiza (§13 bis.6) |
+| `hilar_tejer` → hilar y tejer, parte 0,3 | Bien | — |
+| `acarrear` en el `bosque` → madera | **Cambia:** leña 0,8 y mangos 0,2 | §13 bis.3 |
+| `construir` → construcción 0,75 y madera 0,25 | Bien por ahora | La mezcla trae muro de piedra (10 %) y esquinas (5 %), y la obra de la fundación es de madera y barro. Cuando exista la construcción, la mezcla debe salir de las tareas de la obra en marcha (`construccion.md` §7), no ser fija |
+| `recolectar` → recolección | Bien | — |
+| `cazar_pescar` en el `bosque` → caza; en `rio_fuente` → pesca | Bien | Las horas, en §13 bis.2 |
+| `reunirse` → palabra, parte 0,25 | Bien por ahora | El nivel 4 llega en 1–2 años desde los 14: es rápido, pero no hace daño mientras la palabra no pese en la asamblea. Se revisa cuando pese |
+
+### 13 bis.6 Lo siguiente: la aprendiza de la que cura, antes que la caza (P223)
+
+La segunda mitad de P136 (los aprendices van con su maestro) es lo siguiente que hay que hacer, **empezando por curar**, no por la caza. Es lo único que hace medibles M1 y M6 de curar, y hoy M4 se sostiene solo con la curandera de partida (P139). Cifras de partida, de equilibrio:
+- **Cuántas:** cada persona con Curar 5 o más tiene como mucho **una aprendiza** a la vez (P129 permite 2; con una basta para que el saber no se pierda y siga siendo raro).
+- **Quién:** la elige su casa con la regla de P135 (familia primero), entre las chicas o chicos de **12 a 16 años**. Solo se elige si en el castro no hay ya alguien aprendiendo a curar.
+- **Cómo:** en las franjas en que la maestra cuida de día, la aprendiza tiene un peso **×3** para hacer lo mismo, en el mismo sitio y la misma franja.
+- **Hasta cuándo:** hasta que llega a nivel 5 o cumple 25 años.
+- **Metas:** M1 de curar en 3–10 años; M6, el 50 % o más aprendió en la familia; M4 sigue en el 95 % o más.
+
+La caza y los oficios de taller (metal, alfarería) usan la misma regla cuando tengan sus actividades.
+
+### 13 bis.7 Para Antía (resumen)
+
+1. **Datos:**
+   - `actividades.json`: `cazar_pescar`, variante `bosque`, peso **0,40**.
+   - `habilidades.json`: `practica_lena` con `{"lena": 0.8, "mangos_utiles": 0.2}`, y `practica_labrar_campos` con `{"arar_yunta": 0.25, "sembrar": 0.3, "cavar": 0.45}`.
+2. **Herramienta:** M1 doméstico al nivel 4, por sexo, con las metas de §13 bis.4. Madera y curar siguen en nivel 6 con maestro de la familia.
+3. **Comprobar:**
+   - `galsim_skill_criteria --comprobar`;
+   - `galsim_agenda_criteria --comprobar` (vigilar «construyendo», que va justo);
+   - `galsim_food_criteria --comprobar`;
+   - la huella de oro de la fundación, que cambia a propósito.
+4. **Siguiente etapa:** la aprendiza de §13 bis.6.
+5. **Para vigilar, sin meta:** el campo llega al nivel 4 el primer año desde los 8 y al 6 hacia los 12 con maestro de la familia. Es deprisa, pero hoy el campo solo pesa en la siega con lluvia (M8 cumple). Se revisa cuando pese en más cosas.
 
 ## 14. Riesgos
 

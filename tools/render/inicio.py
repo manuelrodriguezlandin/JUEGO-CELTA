@@ -147,9 +147,9 @@ def winter_shrub(seed, kind):
     if kind == "gorse":
         r, h, n, leaf, col = rng.uniform(0.6, 1.1), rng.uniform(0.8, 1.5), 700, 0.06, (0.05, 0.09, 0.03)
     elif kind == "heather":
-        r, h, n, leaf, col = rng.uniform(0.4, 0.7), rng.uniform(0.3, 0.5), 450, 0.04, (0.10, 0.075, 0.055)
+        r, h, n, leaf, col = rng.uniform(0.4, 0.8), rng.uniform(0.3, 0.6), 600, 0.05, (0.085, 0.06, 0.05)
     else:
-        r, h, n, leaf, col = rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.8), 260, 0.12, (0.26, 0.11, 0.04)
+        r, h, n, leaf, col = rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.8), 260, 0.12, (0.21, 0.12, 0.05)
     pts = rng.normal(size=(n, 3))
     pts /= np.linalg.norm(pts, axis=1, keepdims=True)
     pts *= rng.uniform(0.3, 1.0, (n, 1)) ** 0.5
@@ -164,8 +164,8 @@ def winter_shrub(seed, kind):
         w = np.cross(nrm, u)
         s = leaf * rng.uniform(0.7, 1.4)
         c = np.array(col) * (1 + rng.uniform(-0.25, 0.25))
-        if kind == "gorse" and rng.uniform() < 0.18:
-            c = np.array([0.55, 0.42, 0.02])  # gorse flowers through the winter
+        if kind == "gorse" and rng.uniform() < 0.3:
+            c = np.array([0.80, 0.60, 0.02]) * rng.uniform(0.85, 1.05)  # gorse flowers through the winter: yellow
         buf.add([p - u * s, p + w * s * 0.3, p + u * s, p - w * s * 0.3], [[0, 1, 2, 3]], 1, np.clip(c, 0, 1))
     return buf.arrays()
 
@@ -252,33 +252,82 @@ def in_croa(x, y, grow=0.0):
     return ((x - ALTO[0]) / (ax + grow)) ** 2 + ((y - ALTO[1]) / (ay + grow)) ** 2 < 1.0
 
 
+TERRACES = ((146.0, -826.0, 7.0), (151.0, -808.0, 5.0))  # west terraces (35 m and 20 m), local m
+
+
+def _ring_mesh(bpy, name, mat, pts, centre, prof):
+    """Sweep a (offset outwards, height) profile along a polyline of (x, y, z) round a centre."""
+    verts, faces = [], []
+    for i, (x, y, z) in enumerate(pts):
+        a = math.atan2(y - centre[1], x - centre[0])
+        for d, hgt in prof:
+            verts.append((x + d * math.cos(a), y + d * math.sin(a), z + hgt))
+        if i:
+            b0, b1 = (i - 1) * len(prof), i * len(prof)
+            for j in range(len(prof) - 1):
+                faces.append([b0 + j, b0 + j + 1, b1 + j + 1, b1 + j])
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+
+
 def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
-    """Round houses with thatch, smoke from the roofs and the bank from west to south."""
+    """Round houses of different sizes and thatch grouped irregularly on the croa and two or three
+    on the west terraces (Cobas y Parcero 2006: 11-12, 79-81: in phase 2 the whole enclosure is
+    lived in); smoke seeping through the roofs; a continuous earth-and-stone parapet with a ditch
+    in front on the north side, the one facing Castrolandin (phase 2 doubles the north parapet and
+    digs a new, larger ditch further out: Parcero in Ayan coord. 2002: 65-66), and the older low
+    bank from west to south."""
     houses = []
     tries = 0
-    while len(houses) < 11 and tries < 2000:
+    # Clustered: each house is drawn near an earlier one (a yard between neighbours), so the
+    # village reads as irregular groups with open ground, not a line or an even scatter.
+    while len(houses) < 7 and tries < 4000:
         tries += 1
-        x = ALTO[0] + WRNG.uniform(-ALTO_CROA[0], ALTO_CROA[0])
-        y = ALTO[1] + WRNG.uniform(-ALTO_CROA[1], ALTO_CROA[1])
-        r = WRNG.uniform(2.3, 3.0)
-        if not in_croa(x, y, -r - 1.0):
+        r = WRNG.uniform(2.0, 3.4)
+        if houses and WRNG.uniform() < 0.8:
+            hx, hy, hr = houses[int(WRNG.integers(0, len(houses)))]
+            a = WRNG.uniform(0, 2 * math.pi)
+            dd = hr + r + WRNG.uniform(1.2, 4.0)
+            x, y = hx + dd * math.cos(a), hy + dd * math.sin(a)
+        else:
+            x = ALTO[0] + WRNG.uniform(-ALTO_CROA[0], ALTO_CROA[0])
+            y = ALTO[1] + WRNG.uniform(-ALTO_CROA[1], ALTO_CROA[1])
+        if not in_croa(x, y, -r - 1.5):
             continue
-        if any(math.hypot(x - hx, y - hy) < r + hr + 2.2 for hx, hy, hr in houses):
+        if any(math.hypot(x - hx, y - hy) < r + hr + 1.2 for hx, hy, hr in houses):
             continue
         houses.append((x, y, r))
+    for tx, ty, trad in TERRACES:
+        placed = 0
+        for _ in range(200):
+            r = WRNG.uniform(2.0, 2.8)
+            a = WRNG.uniform(0, 2 * math.pi)
+            x, y = tx + WRNG.uniform(0, trad) * math.cos(a), ty + WRNG.uniform(0, trad) * math.sin(a)
+            if any(math.hypot(x - hx, y - hy) < r + hr + 1.5 for hx, hy, hr in houses):
+                continue
+            houses.append((x, y, r))
+            placed += 1
+            if placed == (2 if trad > 6 else 1):
+                break
     print("alto houses", len(houses))
+    thatches = [mats["thatch_new"], mats["thatch"], mats["thatch_old"], mats["thatch_heather"]]
     for k, (x, y, r) in enumerate(houses):
         zg = min(z_of(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 6.28, 8))
-        wall_h = WRNG.uniform(1.4, 1.8)
+        wall_h = WRNG.uniform(1.3, 1.9)
         v, f = ano1.cylinder((x, y, zg - 0.4), (x, y, zg + wall_h), r, r, 16)
         me = bpy.data.meshes.new(f"alto_wall_{k}")
         me.from_pydata(v.tolist(), [], [list(ff) for ff in f])
         me.materials.append(mats["wall"])
         ob = bpy.data.objects.new(f"alto_wall_{k}", me)
         bpy.context.scene.collection.objects.link(ob)
-        build.roof_cone(f"alto_roof_{k}", x, y, r, r, 0, zg + wall_h, WRNG.uniform(2.6, 3.2), mats["thatch"], overhang=0.5)
+        th = thatches[int(WRNG.choice(4, p=[0.2, 0.35, 0.3, 0.15]))]
+        build.roof_cone(f"alto_roof_{k}", x, y, r, r, 0, zg + wall_h, r * WRNG.uniform(0.95, 1.3), th,
+                        overhang=0.5)
         # Smoke seeps through the thatch of most houses (no chimneys); one volume per house.
-        if WRNG.uniform() < 0.65:
+        if WRNG.uniform() < 0.45:
             sm = bpy.data.meshes.new(f"alto_smoke_{k}")
             bx = np.array([[-3.0, -4.0, 0.0], [22.0, -4.0, 0.0], [22.0, 4.0, 0.0], [-3.0, 4.0, 0.0],
                            [-3.0, -4.0, 9], [22.0, -4.0, 9], [22.0, 4.0, 9], [-3.0, 4.0, 9]])
@@ -289,11 +338,8 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
             bpy.context.scene.collection.objects.link(so)
             s = WRNG.uniform(3.8, 5.0)
             so.scale = (s, s, s)
-            so.location = (x, y, zg + wall_h + 1.2)
+            so.location = (x, y, zg + wall_h + 1.0)
             so.rotation_euler = (0, 0, math.radians(200.0 + WRNG.normal(0, 8)))
-    # Optional (--haze): under a winter inversion the smoke stops rising and spreads into a thin
-    # layer over the village, a flat soft volume some 20 m above the roofs. Off by default: at
-    # this distance it read as a band, not as smoke.
     if mats.get("haze") is not None:
         hz = bpy.data.meshes.new("alto_haze")
         bx = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
@@ -305,27 +351,50 @@ def add_alto(bpy, build, ano1, z_of, mats, smoke_density):
         bpy.context.scene.collection.objects.link(ho)
         ho.location = (ALTO[0] + 60.0, ALTO[1] - 10.0, z_of(*ALTO) + 16.0)
         ho.scale = (120.0, 55.0, 18.0)
-    # Earth bank from west to south (Cobas y Parcero 2006: 12): a low ridge just outside the croa.
-    pts = []
-    for a in np.linspace(math.radians(160), math.radians(300), 60):
-        x = ALTO[0] + (ALTO_CROA[0] + 4.0) * math.cos(a)
-        y = ALTO[1] + (ALTO_CROA[1] + 4.0) * math.sin(a)
+    # North parapet (towards the camera), from north-east round to the west terraces: crest about
+    # 3 m over the edge of the croa, so it hides the lower part of the houses; ditch in front.
+    z_croa = z_of(*ALTO)
+    pts, dpts = [], []
+    for a in np.linspace(math.radians(15), math.radians(170), 90):
+        wob = 1.0 + 0.6 * math.sin(a * 7.0 + 0.4)
+        x = ALTO[0] + (ALTO_CROA[0] + 3.0 + wob) * math.cos(a)
+        y = ALTO[1] + (ALTO_CROA[1] + 3.0 + wob) * math.sin(a)
         pts.append((x, y, z_of(x, y)))
+        x2 = ALTO[0] + (ALTO_CROA[0] + 13.0 + wob) * math.cos(a)
+        y2 = ALTO[1] + (ALTO_CROA[1] + 13.0 + wob) * math.sin(a)
+        dpts.append((x2, y2, z_of(x2, y2)))
+    top = z_croa + 1.8
+    # Profile heights are relative to the local ground; the crest is kept at least 1.8 m over the
+    # croa level so the line stays continuous where the ground dips.
+    rows = []
+    for (x, y, z) in pts:
+        crest = max(top - z, 2.4)
+        rows.append([(-5.0, -0.4), (-2.0, crest * 0.8), (0.0, crest), (2.5, crest * 0.85), (6.0, -0.4)])
     verts, faces = [], []
-    prof = [(-4.0, -0.3), (-1.5, 1.6), (0.0, 2.2), (1.5, 1.6), (4.0, -0.3)]
-    for i, (x, y, z) in enumerate(pts):
+    for i, ((x, y, z), prof) in enumerate(zip(pts, rows)):
         a = math.atan2(y - ALTO[1], x - ALTO[0])
         for d, hgt in prof:
             verts.append((x + d * math.cos(a), y + d * math.sin(a), z + hgt))
         if i:
-            b0, b1 = (i - 1) * len(prof), i * len(prof)
-            for j in range(len(prof) - 1):
+            b0, b1 = (i - 1) * 5, i * 5
+            for j in range(4):
                 faces.append([b0 + j, b0 + j + 1, b1 + j + 1, b1 + j])
-    me = bpy.data.meshes.new("alto_bank")
+    me = bpy.data.meshes.new("alto_parapet")
     me.from_pydata(verts, [], faces)
-    me.materials.append(mats["bank"])
-    ob = bpy.data.objects.new("alto_bank", me)
+    me.materials.append(mats["parapet"])
+    ob = bpy.data.objects.new("alto_parapet", me)
     bpy.context.scene.collection.objects.link(ob)
+    # Ditch: a dark V cut into the slope with the spoil thrown out as a low counterscarp.
+    _ring_mesh(bpy, "alto_ditch", mats["ditch"], dpts, ALTO,
+               [(-3.5, 0.15), (-1.2, -1.6), (0.0, -2.0), (1.2, -1.4), (3.5, 0.5), (5.5, 0.1)])
+    # Older low bank from west to south (Cobas y Parcero 2006: 12), just outside the croa.
+    pts = []
+    for a in np.linspace(math.radians(170), math.radians(300), 50):
+        x = ALTO[0] + (ALTO_CROA[0] + 4.0) * math.cos(a)
+        y = ALTO[1] + (ALTO_CROA[1] + 4.0) * math.sin(a)
+        pts.append((x, y, z_of(x, y)))
+    _ring_mesh(bpy, "alto_bank", mats["bank"], pts, ALTO,
+               [(-4.0, -0.3), (-1.5, 1.6), (0.0, 2.2), (1.5, 1.6), (4.0, -0.3)])
     return houses
 
 
@@ -383,12 +452,102 @@ def clear_view(bpy, cam, target):
         print(name, "felled in the view", int(hide.sum()))
 
 
+def _blobs(rng, n, x0, x1, y0, y1, r0, r1):
+    return np.stack([rng.uniform(x0, x1, n), rng.uniform(y0, y1, n), rng.uniform(r0, r1, n)], 1)
+
+
+def _in_blobs(xs, ys, blobs):
+    """Points inside any blob, with a ragged edge (radius wobbles with the angle)."""
+    hit = np.zeros(len(xs), bool)
+    for bx, by, br in blobs:
+        dx, dy = xs - bx, ys - by
+        a = np.arctan2(dy, dx)
+        rr = br * (1.0 + 0.25 * np.sin(a * 3 + bx) + 0.15 * np.sin(a * 5 + by))
+        hit |= dx * dx + dy * dy < rr * rr
+    return hit
+
+
+def irregular_wood(bpy, heights):
+    """Break the grid of the tree scatter (it reads as an orchard near by and as field boundaries
+    on the skylines): move each tree up to 6 m, then keep the wood in ragged groves with clearings
+    between them. Own random stream, so nothing else moves."""
+    rng = np.random.default_rng(5150)
+    for name, grove_share in (("trees", 0.55), ("near_oaks", 0.5)):
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            continue
+        me = ob.data
+        n = len(me.vertices)
+        co = np.zeros(n * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3).astype(float)
+        co[:, 0] += rng.uniform(-6, 6, n)
+        co[:, 1] += rng.uniform(-6, 6, n)
+        co[:, 2] = heights(co[:, 0], co[:, 1]) - 0.2
+        me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+        x0, x1, y0, y1 = co[:, 0].min(), co[:, 0].max(), co[:, 1].min(), co[:, 1].max()
+        area = (x1 - x0) * (y1 - y0)
+        nb = int(min(4000, area * grove_share / (math.pi * 45.0 ** 2) * 1.6))
+        groves = _blobs(rng, nb, x0, x1, y0, y1, 15.0, 70.0)
+        keep = np.zeros(n, bool)
+        # Chunked: blob test over all trees at once would be n x nb.
+        for k in range(0, nb, 200):
+            keep |= _in_blobs(co[:, 0], co[:, 1], groves[k:k + 200])
+        keep |= rng.uniform(size=n) < 0.12   # lone trees in the open
+        scl = np.zeros(n * 3, np.float32)
+        me.attributes["scl"].data.foreach_get("vector", scl)
+        scl = scl.reshape(-1, 3)
+        scl[~keep] = 0.0
+        # Mixed ages: some young oaks, some old broad ones.
+        scl *= rng.uniform(0.7, 1.25, (n, 1)).astype(np.float32)
+        me.attributes["scl"].data.foreach_set("vector", scl.ravel())
+        print(name, "kept in groves", int(keep.sum()), "of", n)
+
+
+def heath(bpy, build, mats, heights, field_mask):
+    """Heather and gorse in patches on the slopes between the two hills and round Alto do Castro
+    (pollen under the old parapet: grasses and heaths opening the oak wood, Cobas y Parcero 2006:
+    figs. 12-13 and p. 81), dead bracken at the wood edges; leaves the grazed grass in between."""
+    import assets
+    rng = np.random.default_rng(6262)
+    coll = build.variant_collection("heath", [lambda: winter_shrub(71, "heather"), lambda: winter_shrub(72, "heather"),
+                                              lambda: winter_shrub(73, "heather"), lambda: winter_shrub(74, "gorse"),
+                                              lambda: winter_shrub(75, "gorse"), lambda: winter_shrub(76, "bracken")],
+                                    [mats["bark"], mats["leaf"]])
+    del assets
+    sp = 1.6
+    gx = np.arange(-120.0, 520.0, sp)
+    gy = np.arange(-1080.0, -60.0, sp)
+    GX, GY = np.meshgrid(gx, gy)
+    xs = (GX + rng.uniform(-sp / 2, sp / 2, GX.shape)).ravel()
+    ys = (GY + rng.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
+    blobs = _blobs(rng, 420, -120, 520, -1080, -60, 8.0, 45.0)
+    inside = np.zeros(len(xs), bool)
+    for k in range(0, len(blobs), 60):
+        inside |= _in_blobs(xs, ys, blobs[k:k + 60])
+    ok = inside & (rng.uniform(size=len(xs)) < 0.6)
+    ok &= ~in_croa(xs, ys, 16.0)
+    ok &= np.hypot(xs, ys) > 45.0     # not on Castrolandin itself
+    xs, ys = xs[ok], ys[ok]
+    free = ~field_mask(xs, ys)
+    xs, ys = xs[free], ys[free]
+    n = len(xs)
+    zs = heights(xs, ys) - 0.05
+    # Gorse and heather mostly; bracken only a little.
+    v = np.where(rng.uniform(size=n) < 0.5, rng.integers(0, 3, n), np.where(rng.uniform(size=n) < 0.85,
+                                                                            3 + rng.integers(0, 2, n), 5))
+    sc = rng.uniform(1.0, 1.9, n)
+    build.point_cloud("heath", np.stack([xs, ys, zs], 1), np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
+                      np.stack([sc, sc, sc * rng.uniform(0.8, 1.2, n)], 1), v, coll)
+    print("heath shrubs", n)
+
+
 def fields_round_alto(bpy):
     """Small fields (winter cereal sown in autumn, fallow) on the gentle ground round Alto do
     Castro: written into the 'field' attribute of the middle terrain tier."""
     ob = bpy.data.objects.get("terrain_1")
     if ob is None:
-        return
+        return lambda xs, ys: np.zeros(len(xs), bool)
     me = ob.data
     n = len(me.vertices)
     co = np.zeros(n * 3, np.float32)
@@ -401,7 +560,7 @@ def fields_round_alto(bpy):
     key = np.zeros(n, np.float32)
     me.attributes["fieldkey"].data.foreach_get("value", key)
     seeds = np.stack([ALTO[0] + WRNG.uniform(-240, 240, 90), ALTO[1] + WRNG.uniform(-240, 240, 90)], 1)
-    keep = WRNG.uniform(size=90) < 0.55
+    keep = WRNG.uniform(size=90) < 0.4
     d = ((co[:, None, :2] - seeds[None, :, :]) ** 2).sum(-1)
     idx = d.argmin(1)
     dist = np.hypot(co[:, 0] - ALTO[0], co[:, 1] - ALTO[1])
@@ -411,6 +570,12 @@ def fields_round_alto(bpy):
     me.attributes["field"].data.foreach_set("value", field)
     me.attributes["fieldkey"].data.foreach_set("value", key)
     print("field vertices round Alto do Castro", int(m.sum()))
+
+    def mask(xs, ys):
+        d2 = ((np.stack([xs, ys], 1)[:, None, :] - seeds[None, :, :]) ** 2).sum(-1)
+        dd = np.hypot(xs - ALTO[0], ys - ALTO[1])
+        return (dd > 40) & (dd < 235) & keep[d2.argmin(1)]
+    return mask
 
 
 def mat_fog(build, density, colour=(0.85, 0.87, 0.9), radial=False):
@@ -516,9 +681,17 @@ def main(argv):
         def z_of(x, y):
             return float(build.terrain_height(near, far, np.array([x]), np.array([y]))[0])
 
+        def heights(xs, ys):
+            return build.terrain_height(near, far, np.asarray(xs, float), np.asarray(ys, float))
+
         mats = {"wall": build.mat_simple("alto_wall", (0.16, 0.14, 0.12), 0.95),
                 "thatch": build.mat_simple("alto_thatch", (0.20, 0.15, 0.08), 0.9),
+                "thatch_new": build.mat_simple("alto_thatch_new", (0.30, 0.22, 0.10), 0.85),
+                "thatch_old": build.mat_simple("alto_thatch_old", (0.13, 0.11, 0.08), 0.95),
+                "thatch_heather": build.mat_simple("alto_thatch_heather", (0.11, 0.075, 0.06), 0.95),
                 "bank": build.mat_simple("alto_bank", (0.06, 0.075, 0.03), 0.95),
+                "parapet": build.mat_simple("alto_parapet", (0.075, 0.08, 0.04), 0.95),
+                "ditch": build.mat_simple("alto_ditch", (0.035, 0.03, 0.022), 0.95),
                 "smoke": mat_smoke_far(build, a.alto_smoke),
                 "haze": mat_fog(build, a.haze, (0.62, 0.62, 0.64), radial=True) if a.haze > 0 else None}
         add_alto(bpy, build, ano1, z_of, mats, a.alto_smoke)
@@ -526,7 +699,11 @@ def main(argv):
         clear_view(bpy, a.cam, a.target)
         if not a.summer:
             winter_ground(bpy)
-        fields_round_alto(bpy)
+        field_mask = fields_round_alto(bpy)
+        if not a.summer:
+            irregular_wood(bpy, heights)
+            heath(bpy, build, {"bark": bpy.data.materials.get("bark"), "leaf": bpy.data.materials.get("leaf")},
+                  heights, field_mask)
         if a.fog > 0:
             fz0 = 150.0
             me = bpy.data.meshes.new("fog")
