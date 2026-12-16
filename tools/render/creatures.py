@@ -915,3 +915,212 @@ def sheep(seed, pose=None):
                  sides=6, ref=(0, 1, 0))
     buf.merge(head, lambda v: _rot_y(v, poll, -(ang - ref_ang)))
     return buf.arrays()
+
+
+# ----------------------------------------------------------------------------- pig, goat, dog
+# docs/arte/biblia-visual.md §3.4. None has a pre-Roman size from the north-west except the goat
+# (64.4 cm in one Romanised castro, ganado-rebanos-y-manejo.md); the rest is a reconstruction.
+PIG_COAT = [(0.035, 0.028, 0.022), (0.050, 0.038, 0.028), (0.028, 0.024, 0.022), (0.065, 0.045, 0.030)]
+GOAT_COAT = [(0.030, 0.024, 0.020), (0.085, 0.055, 0.032), (0.14, 0.11, 0.08), (0.055, 0.040, 0.030)]
+DOG_COAT = [(0.16, 0.10, 0.05), (0.07, 0.05, 0.035), (0.20, 0.15, 0.09), (0.035, 0.03, 0.027)]
+
+
+def _legs(buf, rng, s, W, fx, bx, half_y, top_f, top_b, radii_f, radii_b, cols, hock=0.06):
+    """Four legs: straight front, angled hock behind. radii are per-joint (side, front) pairs."""
+    for side in (-1, 1):
+        y = side * half_y
+        j = rng.normal(0, 0.012, 2) * s
+        front = [(fx, y, top_f * W), (fx - 0.01 * s, y, 0.45 * W), (fx + j[0], y * 0.95, 0.22 * W),
+                 (fx + j[0] + 0.01 * s, y * 0.95, 0.04 * W), (fx + j[0] + 0.02 * s, y * 0.95, 0.0)]
+        back = [(bx, y, top_b * W), (bx + 0.05 * s, y, 0.50 * W), (bx - hock * s + j[1], y * 0.92, 0.27 * W),
+                (bx - hock * s * 0.6 + j[1], y * 0.9, 0.04 * W), (bx - hock * s * 0.4 + j[1], y * 0.9, 0.0)]
+        for path, radii in ((front, radii_f), (back, radii_b)):
+            r = np.asarray(radii, float) * s
+            loft(buf, [np.asarray(p, float) for p in path], r[:, 0], r[:, 1], 0, np.asarray(cols, float),
+                 sides=8, ref=(1, 0, 0))
+
+
+def pig(seed, pose=None):
+    """Iron Age pig 'like a wild boar': dark, bristly, with a crest, long snout and long legs,
+    about 40 kg (bible §3.4). 0.58 m at the withers is a reconstruction (no measurement).
+    Material 0 with vertex colour."""
+    rng = np.random.default_rng(seed)
+    if pose is None:
+        pose = "root" if rng.uniform() < 0.6 else "up"
+    W = 0.58 * rng.uniform(0.92, 1.06)
+    s = W / 0.58
+    coat = np.asarray(PIG_COAT[rng.integers(0, len(PIG_COAT))], float) * rng.uniform(0.9, 1.15)
+    grizzle = _mix(coat, (0.16, 0.13, 0.10), 0.35)
+    dark = coat * 0.55
+    buf = Buf()
+    # Deep, narrow forequarters and a back that falls to the rump (boar silhouette).
+    xs = np.array([-0.40, -0.36, -0.25, -0.08, 0.10, 0.24, 0.32]) * s
+    top = np.array([0.80, 0.88, 0.91, 0.95, 1.00, 1.00, 0.90]) * W
+    bot = np.array([0.62, 0.52, 0.46, 0.44, 0.45, 0.50, 0.58]) * W
+    hw = np.array([0.07, 0.13, 0.15, 0.155, 0.15, 0.13, 0.09]) * s
+    pts = [np.array([x, 0, (t + b) / 2]) for x, t, b in zip(xs, top, bot)]
+    ph = rng.uniform(0, 6.28)
+
+    def bristle(i, t):
+        return 1.0 + 0.05 * math.sin(9 * t + ph + i * 2.1)
+
+    loft(buf, pts, hw, (top - bot) / 2, 0, lambda i, t, p: grizzle if math.sin(t) > 0.2 and (i + int(t * 3)) % 3 == 0
+         else coat, sides=16, square=2.3, wobble=bristle)
+    # Crest of long bristles along the spine, highest over the shoulders.
+    for k in range(22):
+        x = (-0.30 + k * 0.028 + rng.normal(0, 0.006)) * s
+        h = (0.02 + 0.035 * math.exp(-((x / s - 0.12) / 0.16) ** 2)) * s * rng.uniform(0.7, 1.2)
+        zt = float(np.interp(x, xs, top))
+        loft(buf, [np.array([x, 0, zt - 0.01 * s]), np.array([x - 0.025 * s, rng.normal(0, 0.006), zt + h])],
+             np.array([0.008, 0.002]) * s, np.array([0.016, 0.004]) * s, 0, dark, sides=4, ref=(1, 0, 0))
+    _legs(buf, rng, s, W, 0.22 * s, -0.27 * s, 0.075 * s, 0.62, 0.66,
+          [(0.06, 0.07), (0.035, 0.04), (0.022, 0.026), (0.02, 0.022), (0.022, 0.026)],
+          [(0.07, 0.10), (0.04, 0.055), (0.022, 0.028), (0.02, 0.022), (0.022, 0.026)],
+          [coat, coat, dark, dark, (0.02, 0.018, 0.016)], hock=0.04)
+    # Straight tail with a tuft.
+    loft(buf, [np.array([-0.39 * s, 0, 0.80 * W]), np.array([-0.43 * s, 0, 0.66 * W]), np.array([-0.43 * s, 0, 0.52 * W])],
+         np.array([0.014, 0.010, 0.008]) * s, np.array([0.014, 0.010, 0.008]) * s, 0, dark, sides=5)
+    blob(buf, (-0.43 * s, 0, 0.50 * W), (0.012 * s, 0.012 * s, 0.035 * W), 0, dark, lat=4, lon=6)
+    # Head: long wedge to a flat snout disc; rooting heads go down to the ground.
+    poll = np.array([0.36 * s, 0, 0.84 * W])
+    ang = math.radians(-62 if pose == "root" else -22 + rng.normal(0, 5))
+    head = Buf()
+    ref_ang = math.radians(-30)
+    hd = np.array([math.cos(ref_ang), 0, math.sin(ref_ang)])
+    L = 0.29 * s
+    hp = [poll + hd * L * t for t in (0.0, 0.25, 0.55, 0.85, 1.0)]
+    loft(head, hp, np.array([0.10, 0.09, 0.065, 0.045, 0.042]) * s, np.array([0.13, 0.11, 0.075, 0.05, 0.045]) * s,
+         0, np.array([coat, coat, coat, dark, (0.10, 0.07, 0.06)]), sides=12)
+    up = np.array([-math.sin(ref_ang), 0, math.cos(ref_ang)])
+    for side in (-1, 1):
+        blob(head, poll + hd * L * 0.3 + up * 0.05 * s + np.array([0, side * 0.06 * s, 0]), (0.01 * s,) * 3, 0,
+             np.array([0.01, 0.008, 0.007]), lat=3, lon=6)
+        ear = [poll + up * 0.07 * s + np.array([0, side * 0.05 * s, 0]),
+               poll + up * 0.15 * s + np.array([-0.03 * s, side * 0.08 * s, 0])]
+        loft(head, ear, np.array([0.03, 0.004]) * s, np.array([0.012, 0.003]) * s, 0, dark, sides=6)
+    buf.merge(head, lambda v: _rot_y(v, poll, -(ang - ref_ang)))
+    return buf.arrays()
+
+
+def goat(seed, pose=None):
+    """Rustic hill goat, 0.64 m at the withers (64.4 cm, one animal from a Romanised castro:
+    Pérez Rama et al. 2015, via ganado-rebanos-y-manejo.md). Scimitar horns, beard and coat
+    colours are a reconstruction. Material 0 with vertex colour."""
+    rng = np.random.default_rng(seed)
+    if pose is None:
+        pose = "graze" if rng.uniform() < 0.5 else "up"
+    kid = seed % 6 == 5
+    W = 0.64 * rng.uniform(0.94, 1.05) * (0.65 if kid else 1.0)
+    s = W / 0.64
+    coat = np.asarray(GOAT_COAT[rng.integers(0, len(GOAT_COAT))], float) * rng.uniform(0.9, 1.1)
+    pale = _mix(coat, (0.30, 0.25, 0.19), 0.45)
+    dark = coat * 0.5
+    two_tone = rng.uniform() < 0.4
+    buf = Buf()
+    xs = np.array([-0.34, -0.30, -0.18, 0.0, 0.16, 0.26, 0.32]) * s
+    top = np.array([0.90, 0.98, 0.98, 0.96, 0.99, 1.00, 0.92]) * W
+    bot = np.array([0.72, 0.58, 0.52, 0.50, 0.52, 0.57, 0.66]) * W
+    hw = np.array([0.07, 0.12, 0.15, 0.16, 0.15, 0.12, 0.08]) * s
+
+    def col(i, t, p):
+        if math.sin(t) < -0.6:
+            return pale
+        if two_tone and p[0] > 0.12 * s:
+            return pale
+        return coat
+
+    loft(buf, [np.array([x, 0, (t + b) / 2]) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2, 0, col,
+         sides=14, square=2.2)
+    _legs(buf, rng, s, W, 0.22 * s, -0.24 * s, 0.065 * s, 0.70, 0.74,
+          [(0.05, 0.06), (0.03, 0.035), (0.02, 0.022), (0.018, 0.019), (0.02, 0.022)],
+          [(0.06, 0.09), (0.035, 0.05), (0.02, 0.024), (0.018, 0.019), (0.02, 0.022)],
+          [coat, coat, dark, dark, (0.02, 0.018, 0.016)], hock=0.05)
+    # Short tail held up.
+    loft(buf, [np.array([-0.33 * s, 0, 0.93 * W]), np.array([-0.38 * s, 0, 1.02 * W])], np.array([0.02, 0.012]) * s,
+         np.array([0.02, 0.012]) * s, 0, dark, sides=5)
+    if pose == "graze":
+        poll = np.array([0.42 * s, 0, 0.42 * W])
+        ang = math.radians(-80)
+    else:
+        poll = np.array([0.38 * s, 0, 1.16 * W])
+        ang = math.radians(-50 + rng.normal(0, 6))
+    base = np.array([0.27 * s, 0, 0.88 * W])
+    loft(buf, [base, 0.5 * (base + poll) + np.array([0.02, 0, 0.01]) * s, poll], np.array([0.06, 0.045, 0.035]) * s,
+         np.array([0.09, 0.06, 0.045]) * s, 0, pale if two_tone else coat, sides=10)
+    head = Buf()
+    ref_ang = math.radians(-50)
+    hd = np.array([math.cos(ref_ang), 0, math.sin(ref_ang)])
+    up = np.array([-math.sin(ref_ang), 0, math.cos(ref_ang)])
+    L = 0.20 * s
+    face = pale if two_tone else coat
+    loft(head, [poll + hd * L * t for t in (0.0, 0.4, 0.85, 1.0)], np.array([0.040, 0.035, 0.022, 0.014]) * s,
+         np.array([0.050, 0.042, 0.028, 0.016]) * s, 0, np.array([face, face, _mix(face, dark, 0.4), dark]), sides=10)
+    # Beard under the chin.
+    chin = poll + hd * L * 0.8 - up * 0.025 * s
+    loft(head, [chin, chin - up * 0.04 * s + hd * -0.01 * s, chin - up * 0.075 * s - hd * 0.015 * s],
+         np.array([0.012, 0.010, 0.004]) * s, np.array([0.012, 0.010, 0.004]) * s, 0, dark, sides=5)
+    for side in (-1, 1):
+        blob(head, poll + hd * L * 0.3 + up * 0.03 * s + np.array([0, side * 0.035 * s, 0]), (0.008 * s,) * 3, 0,
+             np.array([0.02, 0.015, 0.01]), lat=3, lon=6)
+        ear = [poll + np.array([0, side * 0.04 * s, 0]), poll + np.array([0, side * 0.10 * s, -0.02 * s]) - hd * 0.01]
+        loft(head, ear, np.array([0.02, 0.006]) * s, np.array([0.008, 0.003]) * s, 0, face, sides=6)
+        if not kid:
+            b0 = poll + up * 0.035 * s + np.array([0, side * 0.025 * s, 0]) + hd * 0.02 * s
+            horn = [b0 + (up * a + (-hd) * b + np.array([0, side * c, 0])) * s
+                    for a, b, c in ((0, 0, 0), (0.045, 0.02, 0.01), (0.07, 0.055, 0.02), (0.075, 0.095, 0.03), (0.06, 0.13, 0.035))]
+            hc = [_mix((0.28, 0.24, 0.18), (0.06, 0.05, 0.04), t) for t in np.linspace(0, 1, 5)]
+            loft(head, horn, np.array([0.018, 0.015, 0.011, 0.007, 0.002]) * s,
+                 np.array([0.022, 0.017, 0.012, 0.008, 0.002]) * s, 0, np.array(hc), sides=6, ref=(0, 1, 0))
+    buf.merge(head, lambda v: _rot_y(v, poll, -(ang - ref_ang)))
+    return buf.arrays()
+
+
+def dog(seed, pose=None):
+    """Medium-sized dog with no recognisable modern breed: present but sporadic at La Campa Torres,
+    'of medium size' (Liesau and García 2005, via ganado-rebanos-y-manejo.md). 0.50 m at the
+    withers, coat and ears are a reconstruction. Material 0 with vertex colour."""
+    rng = np.random.default_rng(seed)
+    if pose is None:
+        pose = "stand"
+    W = 0.50 * rng.uniform(0.94, 1.06)
+    s = W / 0.50
+    coat = np.asarray(DOG_COAT[rng.integers(0, len(DOG_COAT))], float) * rng.uniform(0.9, 1.1)
+    pale = _mix(coat, (0.32, 0.27, 0.20), 0.4)
+    dark = coat * 0.5
+    buf = Buf()
+    # Deep chest, tucked-up loin.
+    xs = np.array([-0.30, -0.26, -0.14, 0.02, 0.16, 0.25, 0.30]) * s
+    top = np.array([0.90, 0.95, 0.95, 0.96, 1.00, 1.00, 0.93]) * W
+    bot = np.array([0.74, 0.66, 0.66, 0.60, 0.50, 0.50, 0.62]) * W
+    hw = np.array([0.06, 0.09, 0.09, 0.10, 0.11, 0.10, 0.07]) * s
+    loft(buf, [np.array([x, 0, (t + b) / 2]) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2, 0,
+         lambda i, t, p: pale if math.sin(t) < -0.6 else coat, sides=14, square=2.1)
+    _legs(buf, rng, s, W, 0.20 * s, -0.22 * s, 0.06 * s, 0.66, 0.74,
+          [(0.05, 0.06), (0.03, 0.034), (0.022, 0.025), (0.02, 0.022), (0.026, 0.034)],
+          [(0.06, 0.09), (0.035, 0.05), (0.022, 0.026), (0.02, 0.022), (0.026, 0.034)],
+          [coat, coat, coat, pale, pale], hock=0.05)
+    # Tail: low, then curving up.
+    tail = [np.array([-0.30 * s, 0, 0.90 * W]), np.array([-0.38 * s, 0, 0.78 * W]), np.array([-0.45 * s, 0, 0.74 * W]),
+            np.array([-0.50 * s, 0, 0.82 * W])]
+    loft(buf, tail, np.array([0.03, 0.04, 0.035, 0.01]) * s, np.array([0.03, 0.04, 0.035, 0.01]) * s, 0, coat,
+         sides=6)
+    neck0 = np.array([0.26 * s, 0, 0.92 * W])
+    poll = np.array([0.40 * s, 0, (1.12 if pose == "stand" else 0.92) * W])
+    loft(buf, [neck0, 0.5 * (neck0 + poll) + np.array([0.01, 0, 0]) * s, poll], np.array([0.08, 0.065, 0.055]) * s,
+         np.array([0.10, 0.08, 0.06]) * s, 0, coat, sides=10)
+    head = Buf()
+    ang = math.radians(-12 + rng.normal(0, 5))
+    hd = np.array([math.cos(ang), 0, math.sin(ang)])
+    up = np.array([-math.sin(ang), 0, math.cos(ang)])
+    L = 0.20 * s
+    loft(head, [poll - hd * 0.04 * s + hd * L * t for t in (0.0, 0.3, 0.55, 0.85, 1.0)],
+         np.array([0.055, 0.06, 0.04, 0.03, 0.022]) * s, np.array([0.06, 0.06, 0.04, 0.03, 0.024]) * s, 0,
+         np.array([coat, coat, coat, dark, (0.015, 0.012, 0.01)]), sides=10)
+    for side in (-1, 1):
+        blob(head, poll + hd * L * 0.3 + up * 0.03 * s + np.array([0, side * 0.035 * s, 0]), (0.008 * s,) * 3, 0,
+             np.array([0.015, 0.01, 0.008]), lat=3, lon=6)
+        ear = [poll + up * 0.04 * s + np.array([0, side * 0.035 * s, 0]),
+               poll + up * 0.10 * s + np.array([0, side * 0.045 * s, 0]) - hd * 0.01 * s]
+        loft(head, ear, np.array([0.03, 0.003]) * s, np.array([0.012, 0.003]) * s, 0, dark, sides=6)
+    buf.merge(head)
+    return buf.arrays()
