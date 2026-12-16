@@ -28,6 +28,12 @@ _Static_assert(sizeof(galsim_order) == 48, "galsim_order layout changed");
 _Static_assert(offsetof(galsim_order, kind) == 40, "galsim_order layout changed");
 _Static_assert(sizeof(galsim_order_info) == 72, "galsim_order_info layout changed");
 _Static_assert(offsetof(galsim_order_info, id) == 56, "galsim_order_info layout changed");
+_Static_assert(sizeof(galsim_vote) == 40, "galsim_vote layout changed");
+_Static_assert(offsetof(galsim_vote, house) == 16, "galsim_vote layout changed");
+_Static_assert(offsetof(galsim_vote, reason) == 32, "galsim_vote layout changed");
+_Static_assert(sizeof(galsim_probe) == 64, "galsim_probe layout changed");
+_Static_assert(offsetof(galsim_probe, reason) == 48, "galsim_probe layout changed");
+_Static_assert(offsetof(galsim_probe, outcome) == 56, "galsim_probe layout changed");
 _Static_assert(sizeof(galsim_agenda_entry) == 24, "galsim_agenda_entry layout changed");
 _Static_assert(offsetof(galsim_agenda_entry, minutes) == 20, "galsim_agenda_entry layout changed");
 
@@ -143,6 +149,35 @@ int main(void) {
         EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_PLACE, 255u, label, sizeof label) == 0);
     }
 
+    /* The assembly: a read-only probe of rationing (option b) at the next
+     * assembly, the spring one. */
+    {
+        galsim_order proposal;
+        galsim_probe probe;
+        galsim_vote votes[64];
+        char phrase[128];
+        const uint64_t hash = galsim_world_state_hash(world);
+        const int64_t assembly = galsim_world_next_assembly_day(world);
+        EXPECT(assembly > galsim_world_days_elapsed(world) && assembly <= galsim_world_days_elapsed(world) + 90);
+        memset(&proposal, 0, sizeof proposal);
+        proposal.day = assembly;
+        proposal.kind = 102u; /* rationing until the harvest */
+        proposal.target = 1u;
+        proposal.params[0] = 90;
+        EXPECT(galsim_world_probe_order(world, &proposal, &probe, votes, 64u) == 1);
+        EXPECT(probe.outcome != GALSIM_OUTCOME_NONE);
+        EXPECT(probe.vote_count > 0u && probe.vote_count <= 64u);
+        EXPECT(votes[0].head != 0u && votes[0].trust >= 0 && votes[0].trust <= 100);
+        EXPECT(galsim_world_assembly_phrase(world, votes[0].reason[0], votes[0].which[0], votes[0].sign[0], phrase,
+                                            sizeof phrase) > 0);
+        EXPECT(galsim_world_state_hash(world) == hash); /* a probe changes nothing */
+        proposal.params[0] = 91; /* not an option of the catalogue */
+        EXPECT(galsim_world_probe_order(world, &proposal, &probe, NULL, 0u) == 1);
+        EXPECT(probe.reason == 3u && probe.outcome == GALSIM_OUTCOME_NONE);
+        proposal.kind = GALSIM_ORDER_KIND_MARKER;
+        EXPECT(galsim_world_probe_order(world, &proposal, &probe, NULL, 0u) == 0);
+    }
+
     /* Two orders still pending when the game is saved: a marker, applied on
      * its day, and a kind no system handles, rejected on its day. */
     memset(&order, 0, sizeof order);
@@ -206,6 +241,9 @@ int main(void) {
     EXPECT(galsim_world_agenda(NULL, 1u, 0u, &entry) == 0);
     EXPECT(galsim_world_set_agenda(NULL, 1) == 0);
     EXPECT(galsim_world_agenda_label(NULL, 0u, 0u, NULL, 0) == 0);
+    EXPECT(galsim_world_next_assembly_day(NULL) == -1);
+    EXPECT(galsim_world_probe_order(NULL, &order, NULL, NULL, 0u) == 0);
+    EXPECT(galsim_world_assembly_phrase(NULL, 0u, 0, 1, NULL, 0) == 0);
     galsim_world_destroy(NULL);
 
     if (failures != 0) {

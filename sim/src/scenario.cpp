@@ -19,6 +19,7 @@ struct CastroData {
     std::optional<NameTable> names;
     std::optional<EpochTable> epochs;
     std::optional<AgendaData> agenda;
+    std::optional<AssemblyData> assembly;
     std::string error;
 };
 
@@ -49,6 +50,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = agenda.error;
         return data;
     }
+    AssemblyLoadResult assembly = load_assembly(data_dir + "/asamblea.json");
+    if (!assembly) {
+        data.error = assembly.error;
+        return data;
+    }
+    data.assembly = std::move(assembly.data);
     data.demography = std::move(demography.params);
     data.agenda = std::move(agenda.data);
     data.names = std::move(names.table);
@@ -66,6 +73,8 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.naming = static_cast<NamingSystem*>(world.add_system(std::make_unique<NamingSystem>(*data.names, *data.epochs)));
     setup.agenda =
         static_cast<AgendaSystem*>(world.add_system(std::make_unique<AgendaSystem>(*data.agenda, setup.demography)));
+    setup.assembly = static_cast<AssemblySystem*>(
+        world.add_system(std::make_unique<AssemblySystem>(*data.assembly, setup.agenda, setup.demography)));
     return setup;
 }
 
@@ -181,6 +190,7 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
     if (founders > 0) {
         setup.settlement = world.add_settlement(name, world.days_elapsed());
         setup.demography->add_population(world, founders, setup.settlement);
+        setup.assembly->set_player_settlement(setup.settlement);
     }
     setup.naming->name_newcomers(world);
     if (options.agenda) {
@@ -252,7 +262,9 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
+        systems.assembly->set_player_settlement(founded);
         result.agenda = systems.agenda;
+        result.assembly = systems.assembly;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

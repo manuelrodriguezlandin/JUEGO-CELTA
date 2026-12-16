@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/world.hpp"
@@ -20,6 +21,7 @@ struct CastroSetup {
     DemographySystem* demography = nullptr;  // Owned by the world; null on failure.
     NamingSystem* naming = nullptr;          // Owned by the world; null on failure.
     AgendaSystem* agenda = nullptr;          // Owned by the world; null on failure.
+    AssemblySystem* assembly = nullptr;      // Owned by the world; its castro is `settlement`.
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -34,7 +36,8 @@ struct CastroOptions {
 // Adds the background demography (data_dir/demografia.json), the naming system
 // (data_dir/nombres.json and epocas.json) and the daily agenda
 // (data_dir/actividades.json, with cultivos.json, ganado.json and
-// calendario.json; disabled unless options.agenda) to `world`, and registers a
+// calendario.json; disabled unless options.agenda) and the seasonal assembly
+// (data_dir/asamblea.json, ADR 0028) to `world`, and registers a
 // settlement called `name` with `founders` people living in it, already named
 // (0 adds the systems only, e.g. before loading a save: the save says whether
 // the agenda was on). Call it once, on a freshly created world. On failure
@@ -79,6 +82,7 @@ struct FoundingSetup {
     DemographySystem* demography = nullptr;  // Owned by the world.
     NamingSystem* naming = nullptr;          // Owned by the world.
     AgendaSystem* agenda = nullptr;          // Owned by the world; enabled from the departure.
+    AssemblySystem* assembly = nullptr;      // Owned by the world; the player's castro is `founded`.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

@@ -1,0 +1,350 @@
+#pragma once
+
+// The seasonal assembly of the player's castro (ADR 0028; design
+// docs/diseno/asamblea-datos.md, P89-P96, on top of un-ano-en-castrolandin.md
+// §2.3, §3.2 and §4.1).
+//
+// The player brings proposals (order kinds 100-112, orders.hpp) to the assembly
+// held on the first day of each season (and on the day after the castro is
+// founded). Each house with a head of edad_minima_cabeza years or more weighs
+// in with its weight (base, age, prestige, kin houses) and its posture (-1..+1:
+// need, effort, risk by its character, sharing by its character, trust in the
+// player, minus inertia), measured against what the houses would do on their
+// own (the default option of the catalogue). The player's voice adds to the
+// support; insisting multiplies it and costs trust in the houses against.
+// Outcomes: passed, passed with its reduction, postponed (no reduction) or
+// declined. An approved proposal is kept as a norm, NOT executed: the systems
+// that would carry it out (food, fields, works, relations between castros) do
+// not exist yet (P92). Only the trust lost by insisting has an effect.
+//
+// Houses are the provisional households of the agenda (provisional_households,
+// P93). Their head is the eldest man of edad_minima_cabeza or more, or else the
+// eldest such woman (ADR 0012 §3). Each house has a character (boldness and
+// generosity, uniform in -1..+1) and a trust in the player (0-100), drawn from
+// the stream of its head the first time the house takes part in an assembly;
+// they are written to every member, so they survive the death of the head and
+// pass to whoever heads the house next (a member who joins another house takes
+// that house's values at its next assembly).
+//
+// Data: data/asamblea.json ({"esquema": "asamblea"}). Indicator codes and order
+// kinds are fixed; the rest is balance.
+//
+// Determinism: integers and Fixed only; draws from World::stream keyed by
+// (purpose, head); houses in household-id order; votes in queue order.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class DemographySystem;
+
+namespace assembly_code {
+// Indicators of a house (fixed codes: "indicador" records).
+inline constexpr std::size_t kRoofless = 0;   // sin_techo
+inline constexpr std::size_t kLowFood = 1;    // poca_comida
+inline constexpr std::size_t kFewArms = 2;    // pocos_brazos
+inline constexpr std::size_t kChildren = 3;   // ninos
+inline constexpr std::size_t kLivestock = 4;  // ganado
+inline constexpr std::size_t kIndicators = 5;
+// Reasons of a posture (the terms of the formula), in the order of the design.
+inline constexpr std::uint8_t kNeed = 0;
+inline constexpr std::uint8_t kEffort = 1;
+inline constexpr std::uint8_t kRisk = 2;
+inline constexpr std::uint8_t kSolidarity = 3;
+inline constexpr std::uint8_t kTrust = 4;
+inline constexpr std::uint8_t kInertia = 5;
+inline constexpr std::uint8_t kReasons = 6;
+inline constexpr std::uint8_t kNoReason = 0xFF;
+// Poles of the character, for the phrases of risk and solidarity ("cual").
+inline constexpr std::int8_t kBold = 0;        // atrevida
+inline constexpr std::int8_t kPrudent = 1;     // prudente
+inline constexpr std::int8_t kGenerous = 0;    // generosa
+inline constexpr std::int8_t kJealous = 1;     // celosa
+inline constexpr std::int8_t kNoWhich = -1;
+// Parameters of a proposal: p0..p2; p3 (params[3] of the order) is "insist".
+inline constexpr std::size_t kMaxProposalParams = 3;
+}  // namespace assembly_code
+
+// Outcome of a vote (kProposalResult events, AssemblyDecision). Never renumber.
+namespace assembly_outcome {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kPassed = 1;     // applied with the option's amounts
+inline constexpr std::uint8_t kReduced = 2;    // applied with the option's reduction
+inline constexpr std::uint8_t kPostponed = 3;  // rejected: order_reason::kPostponed
+inline constexpr std::uint8_t kDeclined = 4;   // rejected: order_reason::kDeclined
+}  // namespace assembly_outcome
+
+// Named parameters ("parametro" records; kParameters in assembly.cpp and its
+// twin ASSEMBLY_PARAMETERS in tools/validar_datos.py).
+struct AssemblyParams {
+    std::int32_t proposals_per_assembly = 3;
+    Fixed base_weight;
+    Fixed age_weight;
+    std::int32_t age_weight_age = 45;  // years
+    Fixed prestige_max;
+    Fixed prestige_initial;
+    Fixed weight_per_kin_house;
+    std::int32_t kin_generations = 2;  // up_a + up_b in kinship()
+    Fixed kin_weight_max;
+    Fixed max_weight;
+    std::int32_t min_head_age = 16;  // years
+    Fixed voice_share;
+    Fixed pass_threshold;
+    Fixed neutral_band;
+    Fixed insist_voice;
+    std::int32_t insist_cost_min = 5;
+    std::int32_t insist_cost_max = 15;
+    std::int32_t trust_initial_min = 40;
+    std::int32_t trust_initial_max = 70;
+    std::int32_t trust_much = 75;
+    std::int32_t trust_enough = 50;
+    std::int32_t trust_little = 25;
+    std::int32_t trust_success = 5;   // no effect yet (P91)
+    std::int32_t trust_failure = -5;  // no effect yet (P91)
+    Fixed weight_need;
+    Fixed weight_effort;
+    Fixed weight_risk;
+    Fixed weight_solidarity;
+    Fixed weight_trust;
+    Fixed inertia;
+    Fixed effort_base;
+    Fixed comply_in_favour;
+    Fixed comply_slope;
+    Fixed comply_trust;
+    Fixed comply_min;
+    Fixed comply_max;
+    Fixed arms_min_strength;
+    Fixed few_arms_threshold;
+    Fixed few_arms_scale;
+    std::int32_t children_age = 6;  // years
+    Fixed children_factor;
+    Fixed substitute_roofless;
+    Fixed substitute_low_food;
+    Fixed substitute_livestock;
+};
+
+struct ProposalParam {
+    std::string name;
+    bool neighbour = false;  // "castro": "vecino": the id of another settlement
+    std::int64_t min = 0;
+    std::int64_t max = 0;
+};
+
+struct ProposalOption {
+    std::string id;    // the letter the player types
+    std::string text;
+    bool is_default = false;
+    bool has_params = false;  // false: "parametros": null (no order)
+    std::array<std::int64_t, assembly_code::kMaxProposalParams> params{};
+    bool has_reduction = false;  // false: postponed instead of reduced
+    std::array<std::int64_t, assembly_code::kMaxProposalParams> reduction{};
+    Fixed effort;
+    Fixed risk;
+    Fixed share;
+    std::array<Fixed, assembly_code::kIndicators> need{};
+};
+
+struct Proposal {
+    std::string id;
+    std::uint32_t kind = order_kind::kNone;
+    std::string name;
+    std::uint8_t season_mask = 0;  // bit static_cast<int>(Season)
+    std::vector<ProposalParam> params;
+    std::vector<ProposalOption> options;
+    std::size_t default_option = 0;
+    std::vector<std::string> refusals;
+    std::vector<std::pair<std::int64_t, std::int64_t>> workdays_per_stretch;  // (work type, workdays)
+
+    bool in_season(Season season) const noexcept {
+        return ((static_cast<unsigned>(season_mask) >> static_cast<unsigned>(season)) & 1U) != 0;
+    }
+};
+
+struct AssemblyPhrase {
+    std::uint8_t reason = assembly_code::kNoReason;
+    std::int8_t which = assembly_code::kNoWhich;  // indicator code or pole, if any
+    std::int8_t sign = 0;                         // +1 in favour, -1 against
+    std::string text;
+};
+
+class AssemblyData {
+public:
+    AssemblyParams params;
+    std::array<std::string, assembly_code::kIndicators> indicators;  // ids by code
+    std::vector<AssemblyPhrase> phrases;
+    std::vector<Proposal> proposals;  // one per proposal kind, in file order
+
+    const Proposal* find(std::uint32_t kind) const noexcept;
+    const Proposal* find(std::string_view id) const noexcept;
+    // The phrase of a reason; nullptr if none.
+    const AssemblyPhrase* phrase(std::uint8_t reason, std::int8_t which, std::int8_t sign) const noexcept;
+    // Trust in words: "mucho", "bastante", "poco" or "nada".
+    const char* trust_word(std::int32_t trust) const noexcept;
+    // Chance that a house complies with a norm (asamblea-datos.md §3), from its
+    // posture and trust on the day of the vote. Not used yet: no norm is
+    // carried out (P91).
+    Fixed compliance(Fixed posture, std::int32_t trust) const noexcept;
+};
+
+struct AssemblyLoadResult {
+    std::optional<AssemblyData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/asamblea.json. Mirrors the structural rules of
+// tools/validar_datos.py: every named parameter once, in its range; exactly the
+// five indicators with their codes; one phrase for every (reason, which, sign)
+// the vote can show; one proposal for each kind 100-112, with known seasons,
+// one to three parameters (a range or a neighbouring castro), unique option
+// ids, exactly one default option, and amounts (options and reductions) of the
+// right length inside the ranges, different from each other and from the
+// default; effort, risk, sharing and needs within -1..+1.
+AssemblyLoadResult assembly_from_json(const json::Value& document);
+
+// Reads `path` (normally data_dir + "/asamblea.json").
+AssemblyLoadResult load_assembly(const std::string& path);
+
+// One reason shown for a house's posture.
+struct ShownReason {
+    std::uint8_t reason = assembly_code::kNoReason;
+    std::int8_t which = assembly_code::kNoWhich;
+    std::int8_t sign = 0;
+    friend bool operator==(const ShownReason&, const ShownReason&) = default;
+};
+
+// How a house voted.
+struct HouseVote {
+    PersonId house = kNobody;  // household id (its lowest member) on the day
+    PersonId head = kNobody;
+    Fixed weight;
+    Fixed posture;
+    std::int32_t trust = 0;       // before the vote
+    std::int32_t trust_lost = 0;  // by insisting
+    std::array<ShownReason, 2> reasons{};
+    friend bool operator==(const HouseVote&, const HouseVote&) = default;
+};
+
+// One proposal voted at an assembly (also what a probe returns).
+struct AssemblyDecision {
+    std::int64_t day = 0;
+    OrderId order = kNoOrder;  // kNoOrder for a probe
+    std::uint32_t kind = order_kind::kNone;
+    SettlementId settlement = kNoSettlement;
+    std::uint8_t option = 0;  // index in the proposal's options
+    bool insisted = false;
+    std::uint8_t outcome = assembly_outcome::kNone;
+    std::array<std::int64_t, assembly_code::kMaxProposalParams> approved{};  // passed or reduced
+    Fixed support;    // sum of weight x posture, plus the voice
+    Fixed threshold;  // umbral_sale x sum of weights
+    Fixed voice;
+    std::vector<HouseVote> votes;  // in household-id order
+    friend bool operator==(const AssemblyDecision&, const AssemblyDecision&) = default;
+};
+
+// What a probe (sondeo) answers: the rejection reason the order would get
+// (order_reason::kNone if it would be voted) and, if voted, the vote.
+struct AssemblyProbe {
+    std::uint32_t reason = order_reason::kNone;
+    AssemblyDecision decision;
+};
+
+// A house as the assembly sees it on a day.
+struct AssemblyHouse {
+    PersonId house = kNobody;
+    PersonId head = kNobody;
+    std::int32_t members = 0;
+    std::int32_t arms = 0;
+    std::int32_t small_children = 0;
+    std::array<Fixed, assembly_code::kIndicators> indicators{};
+    Fixed boldness;
+    Fixed generosity;
+    std::int32_t trust = 0;
+    std::int32_t kin_houses = 0;
+    Fixed weight;
+};
+
+class AssemblySystem final : public System {
+public:
+    // `agenda` gives the household rules and capacities, `demography` the
+    // partners; both owned by the same world (demography may be null).
+    AssemblySystem(AssemblyData data, const AgendaSystem* agenda, const DemographySystem* demography);
+
+    std::string_view name() const noexcept override { return "assembly"; }
+    void on_day(World& /*world*/) override {}
+    OrderResult on_order(World& world, const Order& order) override;
+
+    // No state until the first vote: worlds without proposals keep their hashes.
+    bool has_state() const noexcept override { return !decisions_.empty(); }
+
+    // The castro whose assembly the player attends (orders must target it).
+    void set_player_settlement(SettlementId id) noexcept { player_ = id; }
+    SettlementId player_settlement() const noexcept { return player_; }
+
+    // Whether `day` is an assembly day of `settlement`: the first day of a
+    // season, or the day after its founding (the group meets on its first
+    // evening on the hill), but never the founding day itself.
+    bool is_assembly_day(const World& world, SettlementId settlement, std::int64_t day) const;
+    // The next assembly day of the player's settlement after `day` (-1 if none
+    // within a year, e.g. no player settlement).
+    std::int64_t next_assembly_day(const World& world, std::int64_t day) const;
+
+    // Read-only: what would happen to `request` (a proposal for the day after
+    // today or later) if it were voted on its day, after the proposals already
+    // queued for that day (their trust losses and the room they take count).
+    // Changes nothing.
+    AssemblyProbe probe(const World& world, const OrderRequest& request) const;
+    // The houses of the player's settlement as the assembly of `day` would see
+    // them (with today's state). Read-only.
+    std::vector<AssemblyHouse> houses(const World& world, std::int64_t day) const;
+
+    std::span<const AssemblyDecision> decisions() const noexcept { return decisions_; }
+    // The approved norms (passed or reduced), in voting order.
+    std::vector<const AssemblyDecision*> norms() const;
+    // Trust of the house of a person in the player, if the house already took
+    // part in an assembly.
+    std::optional<std::int32_t> trust_of(PersonId id) const noexcept;
+    const AssemblyData& data() const noexcept { return data_; }
+
+    std::uint64_t state_hash() const noexcept override;
+    void save(Writer& out) const override;
+    // Rejects values out of range (trust, character, outcomes, kinds, options,
+    // reasons) and unsorted or repeated ids.
+    bool load(Reader& in) override;
+
+    struct Traits {
+        bool known = false;
+        Fixed boldness;
+        Fixed generosity;
+        std::int32_t trust = 0;
+        friend bool operator==(const Traits&, const Traits&) = default;
+    };
+
+private:
+    struct Session;
+    Session open_session(const World& world, std::int64_t day, SettlementId settlement) const;
+    std::uint32_t vote(const World& world, const Order& order, Session& session, AssemblyDecision& out) const;
+
+    AssemblyData data_;
+    const AgendaSystem* agenda_ = nullptr;
+    const DemographySystem* demography_ = nullptr;
+    SettlementId player_ = kNoSettlement;
+    std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id
+    std::vector<AssemblyDecision> decisions_;
+};
+
+}  // namespace galsim
