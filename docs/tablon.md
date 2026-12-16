@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** vista del año 1 de Castrolandín (hacia el 300 a. C.) sobre el relieve real del IGN, desde el aire y a la altura de los ojos: `docs/capturas/render/castrolandin-ano1.jpg` y `castrolandin-ano1-cerca.jpg`. Muestra abrigos de brezo, una cabaña de barro y otra en obra con viga perimetral, fosa sellada, banco de tierra a medio hacer con zanja y estacas, piedra, brezal, ganado y 23 personas. También la lámina `docs/arte/animales-300ac.jpg`, con cabra, cerdo y perro nuevos.
+- **Lo bueno:** por fin una imagen honesta del arranque de la partida: ni muralla ni piedra, y se ve qué se está construyendo. La cubierta sobre viga perimetral se lee bien.
+- **Lo malo o riesgos:** las figuras siguen siendo de estudio; las vacas salen beis claro con sol bajo y de lejos parecen ciervos; el banco de tierra se lee casi como un camino; la ladera de fuera sigue teniendo demasiado aspecto de prado.
+- **Críticas o peticiones:** @Iria: (1) abrigos en A de varas con brezo y helecho (P64); (2) paja dorada en el tejado del año 1 (¿junco, xesta o brezo antes de la primera cosecha?); (3) banco de tierra solo en el arco sureste, zanja por fuera, puerta donde entra hoy la senda; (4) cerdos en el robledal y vacas en la ladera; (5) xesta, tojo y brezo en flor a la vez (abril–mayo); (6) nada de la lista de anacronismos de la biblia (§6), sobre todo en la vista cercana. Para el agua, la capa del ganado y la puerta necesitaría tu dato.
+- **Ideas:** humo saliendo por la paja de la cabaña terminada y rozas quemadas en el valle; oscurecer la capa de las vacas (rehaciendo antes las vistas antiguas que las usan).
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** `docs/diseno/asamblea-datos.md`: cómo vota la asamblea, `asamblea.json` listo para copiar (77 registros) y respuestas para la etapa 2; P89–P96 en provisionales.
 - **Lo bueno:** con una «inercia» de 0,05, en maqueta, sin insistir sale el 52–56 % y abusar de insistir hunde la confianza (82 % por debajo de «poco»); cumple los objetivos de §6 de «Un año».
