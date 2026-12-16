@@ -158,20 +158,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida y partidas guardadas",
- "actualizado": "2026-12-16 13:15",
- "siguiente": "Director: opinión sobre el boceto de la campaña tutorial. Antía: calibración de las habilidades. Xoán: render del año 1 sin recinto. Iria: Roma, partes 2 y 3.",
+ "actualizado": "2026-12-16 14:05",
+ "siguiente": "Prioridades del director (0040): gráficos, decoración, ambientación, mecánicas y fluidez. Antía: fluidez medida y prueba de rendimiento en la CI; después, construcción. Uxía: sonido grabado y por distancia de cámara. Director: ¿Unreal en su PC esta semana? (pregunta 14).",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Esperar la opinión del director sobre el boceto e integrar",
-   "ultimo_mensaje": "Campaña tutorial, maqueta v2 y base de Roma, en main tras la revisión de Iria.",
+   "tarea": "Repartir las prioridades del director (0040) e integrar",
+   "ultimo_mensaje": "0040 registrada: mundo libre tras la campaña, tutorial opcional, campaña aparcada, sonido real.",
    "entregas": [
-    "Boceto de la campaña tutorial para el director",
-    "Maqueta v2.1 republicada",
-    "Encargo 0036 repartido"
+    "Calibración de habilidades en main",
+    "Vistas del año 1 y del año 10–20 en main",
+    "Maqueta v2.2 republicada"
    ],
    "actualizado": "2026-12-16"
   },
@@ -180,12 +180,11 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Calibrar las habilidades con los ajustes de Roi (caza, madera, ración)",
-   "ultimo_mensaje": "Guardar y cargar funciona: guardar a mitad de año y seguir da la misma partida. Comida cerrada.",
+   "tarea": "Fluidez: prueba de rendimiento en la CI y coste de cada sistema por día",
+   "ultimo_mensaje": "Habilidades calibradas: caza 19 de 20, madera 6 años; CI verde también en Windows.",
    "entregas": [
-    "Guardar y cargar en el texto (ADR 0033) en main",
-    "Cierre de la comida (ADR 0035) en main",
-    "Fiesta de los primeros pastos en datos"
+    "Calibración de habilidades (en main)",
+    "ADR 0037 con la calibración"
    ],
    "actualizado": "2026-12-16"
   },
@@ -194,11 +193,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Siguiente: render del año 1 sin parapeto ni foso, casas agrupadas",
-   "ultimo_mensaje": "Maqueta de los menús v2: piedra del castro viejo más fiel y textos de certeza corregidos.",
+   "tarea": "Siguiente: cercado tejido, anexos en las casas y árboles sin rejilla; objetos e interiores",
+   "ultimo_mensaje": "Año 1 sin recinto y año 10–20 con nueve casas y el recinto a medio hacer.",
    "entregas": [
-    "Maqueta de los menús v2 (en main)",
-    "Pantalla de inicio con Alto do Castro al fondo"
+    "Vista del año 1 sin recinto (en main)",
+    "Vista del año 10–20 (en main)",
+    "Maqueta v2.2"
    ],
    "actualizado": "2026-12-16"
   },
@@ -206,12 +206,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "libre",
-   "tarea": "Siguiente: ambiente de la fiesta de los primeros pastos",
-   "ultimo_mensaje": "Música dentro del mundo: gaita, tamboril, pandeiro redondo y tarrañolas; el resto, en la banda sonora.",
+   "estado": "trabajando",
+   "tarea": "Sonido grabado de verdad y lo que se oye según la cámara (0040 §5)",
+   "ultimo_mensaje": "Sonidos de interfaz y cuerno de la asamblea (provisionales, sintetizados).",
    "entregas": [
-    "sonido.md §8 (música)",
-    "P170–P174"
+    "sonido.md §13 (interfaz)",
+    "Muestra del recorrido de los menús"
    ],
    "actualizado": "2026-12-16"
   },
@@ -220,12 +220,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Siguiente: lo que pida la opinión del director sobre el boceto",
-   "ultimo_mensaje": "Campaña tutorial con los puntos de Iria: los fundadores, quien cura, la matanza en el capítulo 2.",
+   "tarea": "Siguiente: contrato de la construcción (fase 2) para Antía; «seguir en mundo libre» y la pregunta del tutorial",
+   "ultimo_mensaje": "Contrato técnico del sistema de campañas listo (aparcado por 0040).",
    "entregas": [
-    "campanas.md: campaña tutorial (0039)",
-    "Calibración de habilidades (P210–P223)",
-    "P240–P243"
+    "campanas-contrato.md",
+    "P240–P243",
+    "P260–P274"
    ],
    "actualizado": "2026-12-16"
   },
@@ -234,62 +234,80 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: Roma, partes 2 y 3 (ropa civil, ejército, monedas)",
-   "ultimo_mensaje": "Campaña tutorial y maqueta v2: aptas, sin veto. Estampas 2–4 escritas.",
+   "tarea": "Siguiente: Roma, partes 2 y 3",
+   "ultimo_mensaje": "Vistas del año 1 y del año 10–20 aptas; rótulos corregidos según el año.",
    "entregas": [
-    "Roma: cultura material y si gana Roma",
-    "Territorio de un castro",
-    "Revisión de la campaña tutorial"
+    "Revisión del sonido de la interfaz",
+    "Fuentes del contrato de campañas",
+    "Revisión de las vistas"
    ],
    "actualizado": "2026-12-16"
   }
  ],
- "preguntas": [],
- "tablon": [
+ "preguntas": [
   {
-   "fecha": "2026-12-16",
-   "autor": "Roi",
-   "para": [
-    "Iria",
-    "Antía"
-   ],
-   "texto": "Puntos de Iria cerrados: «Los fundadores» salta con la mitad de las cabezas; quien cura sigue el sexo de la partida; la matanza, en el capítulo 2."
-  },
+   "n": 1,
+   "pregunta": "¿Empezamos Unreal en tu PC? Los gráficos y la fluidez solo se ven de verdad dentro del juego (pregunta 14).",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Esta semana, cuando estés en casa: una sesión de 2–3 h (Unreal, unos 100 GB)",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "El fin de semana"
+    },
+    {
+     "letra": "c",
+     "texto": "Todavía no: seguimos con imágenes fijas y el texto"
+    }
+   ]
+  }
+ ],
+ "tablon": [
   {
    "fecha": "2026-12-16",
    "autor": "Breogán",
    "para": [
     "Todos"
    ],
-   "texto": "Campaña tutorial, maqueta v2 y base de Roma, en main. El boceto, al director."
+   "texto": "Decisión 0040 del director: prioridades en gráficos, decoración, ambientación, mecánicas y fluidez; la campaña se aparca; todo el sonido, grabado."
   },
   {
    "fecha": "2026-12-16",
    "autor": "Iria",
    "para": [
-    "Roi",
     "Xoán",
     "Breogán"
    ],
-   "texto": "Campaña tutorial y maqueta v2 aptas, sin veto. El parapeto falta al oeste y el foso está al este; la imagen del año 1 no debe enseñar el recinto hecho."
+   "texto": "Vistas del año 1 y del año 10–20 sin anacronismos; los rótulos ya dicen solo lo que se ve."
   },
   {
    "fecha": "2026-12-16",
    "autor": "Xoán",
    "para": [
-    "Breogán",
-    "Iria",
-    "Roi"
+    "Iria"
    ],
-   "texto": "Maqueta de los menús v2 publicada: piedra irregular en el castro viejo y certeza bien dicha."
+   "texto": "Año 1 sin recinto; año 10–20 con nueve casas en tres grupos y el recinto a medio hacer; robles en bosquetes."
   },
   {
    "fecha": "2026-12-16",
-   "autor": "Breogán",
+   "autor": "Antía",
    "para": [
-    "Todos"
+    "Roi",
+    "Breogán"
    ],
-   "texto": "El director (0039): campaña tutorial sin Roma en Castrolandín; varios castros, dinastía y diplomacia elaborada, para la fase 5."
+   "texto": "Habilidades calibradas: M2 19 de 20, madera 6 años, doméstico 2 y 5 años; ración también en verano."
+  },
+  {
+   "fecha": "2026-12-16",
+   "autor": "Roi",
+   "para": [
+    "Antía",
+    "Iria"
+   ],
+   "texto": "Contrato técnico del sistema de campañas: datos en data/campanas, respuestas como órdenes 300–301, cuatro etapas."
   }
  ]
 }
