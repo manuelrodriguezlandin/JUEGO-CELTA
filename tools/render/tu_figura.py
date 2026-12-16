@@ -133,8 +133,9 @@ def belt_and_gear(fig, rng, figura, creatures, loaded):
     ring, c = figura.ring_at(fig, zb, off=0.018)
     ring = np.vstack([ring, ring[:1]])
     buf = creatures.Buf()
-    teja = np.array(R.P["teja"])
-    cols = [teja * (0.7 if (k // 2) % 2 else 1.0) for k in range(len(ring))]
+    # a woven sash in two undyed wools, dark brown with pale stripes (it reads on the dress)
+    teja = np.array(R.P["pardo oscuro"])
+    cols = [np.array(R.P["crudo"]) / teja * 0.75 if (k // 2) % 3 == 0 else np.ones(3) for k in range(len(ring))]
     creatures.loft(buf, ring, np.full(len(ring), 0.022), np.full(len(ring), 0.006), 0, np.array(cols), sides=8,
                    ref=(0, 0, 1), cap0=False, cap1=False)
     # knot and hanging ends at the front, on her left

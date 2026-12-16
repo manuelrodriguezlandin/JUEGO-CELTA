@@ -37,7 +37,7 @@ def lin(h):
 P = {"negro pardo": lin("#2b2420"), "negro de roble": lin("#211f1d"), "pardo oscuro": lin("#4a3628"),
      "pardo": lin("#6b4f37"), "gris": lin("#736e66"), "crudo": lin("#b3a68c"), "teja": lin("#7e4230"),
      "rosado apagado": lin("#977064"), "pardo rojizo": lin("#6c3d28"), "hueso": lin("#cdbf9f"),
-     "teja gastado": lin("#93695a")}
+     "teja gastado": lin("#93695a"), "teja apagado": lin("#74503f"), "ocre pardo": lin("#7a6343")}
 SKIN = {"clara": (0.42, 0.27, 0.19), "media": (0.32, 0.19, 0.125), "morena": (0.22, 0.13, 0.085)}  # linear, weathered
 # Hair as (melanin, redness) of the Principled hair shader: from black to light brown.
 HAIR_RGB = {"negro": (0.012, 0.010, 0.009), "castaño oscuro": (0.022, 0.014, 0.010), "castaño": (0.045, 0.026, 0.016),
@@ -48,7 +48,7 @@ HAIR = {"negro": (0.96, 0.3), "castaño oscuro": (0.9, 0.35), "castaño": (0.82,
 # The people of the mock-up (semilla 42, día 85; their ages in the year of the foundation).
 PEOPLE = {
     "comea": dict(sex="F", age=33, h=1.55, skin="media", hair="castaño oscuro", style="plait", length=0.42, front=True,
-                  band=P["teja"], dress=P["pardo rojizo"], border=P["pardo oscuro"], pin="neck",
+                  band=P["teja"], dress=P["teja apagado"], fade=0.6, border=P["pardo oscuro"], pin="neck",
                   face=dict(nose_w=0.3, cheek=0.6, jaw_w=-0.2, lips=0.2, chin=0.2), iris=(0.09, 0.05, 0.022),
                   seed=1),
     "burnus": dict(sex="M", age=48, h=1.64, skin="media", hair="castaño", grey=0.35, style="loose", length=0.24,
@@ -59,8 +59,8 @@ PEOPLE = {
                     beard=0.007, dress=P["gris"], cloak=P["negro de roble"], pin="shoulder",
                     face=dict(nose_w=-0.2, nose_len=0.8, jaw_w=0.3, cheek=0.5, face_len=0.6, chin=0.5),
                     iris=(0.11, 0.07, 0.03), seed=3),
-    "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño", style="plait", length=0.40, front=True,
-                    band=P["crudo"], dress=P["teja"], border=P["negro pardo"], pin="neck",
+    "anderca": dict(sex="F", age=27, h=1.53, skin="clara", hair="castaño claro", style="bun", length=0.40,
+                    band=P["crudo"], dress=P["ocre pardo"], border=P["pardo oscuro"], pin="neck",
                     face=dict(nose_w=-0.3, cheek=0.2, jaw_w=-0.5, lips=0.5, face_len=-0.3), iris=(0.12, 0.08, 0.035),
                     seed=4),
     "medama": dict(sex="F", age=8, h=1.24, skin="clara", hair="castaño", style="loose", length=0.16,
@@ -69,8 +69,8 @@ PEOPLE = {
                      dress=P["pardo"], face=dict(nose_len=0.3, jaw_w=0.1), iris=(0.09, 0.05, 0.022), seed=6),
     "alluquius": dict(sex="M", age=8, h=1.24, skin="media", hair="castaño oscuro", style="loose", length=0.11,
                       dress=P["crudo"], face=dict(cheek=0.3, nose_w=0.2), iris=(0.09, 0.05, 0.022), seed=7),
-    "deocena": dict(sex="F", age=27, h=1.57, skin="morena", hair="negro", style="loose", length=0.30,
-                    band=P["pardo rojizo"], forehead_band=True, dress=P["rosado apagado"], border=P["pardo rojizo"],
+    "deocena": dict(sex="F", age=27, h=1.57, skin="morena", hair="negro", style="plait", length=0.45,
+                    band=P["pardo rojizo"], dress=P["rosado apagado"], fade=0.3, border=P["pardo rojizo"],
                     pin="neck", face=dict(nose_w=0.4, nose_len=0.4, cheek=0.7, jaw_w=0.2, lips=0.4),
                     iris=(0.06, 0.04, 0.02), seed=8),
 }
@@ -165,7 +165,7 @@ def person(p, rng, spec=None, pre=None, bust=False, look_at=None, extra=None):
     grey = p.get("grey", 0.0)
     figura.lashes(fig, (0.03, 0.022, 0.016))
     if not getattr(ARGS, "no_hair", False):
-        figura.hair(fig, p["style"], rng, n=24000 if bust else 16000, colour=hc, grey=grey, length=p["length"],
+        figura.hair(fig, p["style"], rng, n=(24000 if bust else 16000) * (1 if p["style"] == "loose" else 3) // 2, colour=hc, grey=grey, length=p["length"],
                     band=p.get("band"), front=p.get("front", False))
     if p.get("forehead_band"):
         figura.band_round_head(fig, p["band"])
@@ -181,7 +181,8 @@ def dress_person(fig, p, rng, full=False):
     male = p["sex"] == "M"
     belt_z = fig.joint("spine04____head")[2] if "spine04____head" in __import__("humano").base()["joints"] else None
     figura.garment(fig, "dress", p["dress"], rng, sleeve=0.55 if male else 0.40, neck_drop=0.25 if male else 0.32,
-                   skirt=full, border=p.get("border") if full else None, belt_z=belt_z, thickness=0.003)
+                   skirt=full, border=p.get("border") if full else None, belt_z=belt_z, thickness=0.003,
+                   fade=p.get("fade", 0.0))
     if p.get("cloak") is not None:
         neck = fig.joint("neck01____head")
         figura.drape(fig, "cloak", p["cloak"], rng, neck[2] - 0.005, neck[2] - (0.85 if full else 0.45),

@@ -724,8 +724,9 @@ def beard(fig, colour, rng, length=0.015, n=5000, grey=0.0, moustache=True):
 
 
 # ----------------------------------------------------------------------------- wool and garments
-def mat_wool(name, colour, weave=1.0):
-    """Coarse wool: uneven colour, hairy sheen and a visible weave."""
+def mat_wool(name, colour, weave=1.0, fade=0.0):
+    """Coarse wool: uneven colour (patchy plant dye, paler where it is worn: `fade` 0..1), hairy
+    sheen and a visible weave."""
     m, nt, bsdf = build.mat_nodes(name)
     L = nt.links
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -733,7 +734,23 @@ def mat_wool(name, colour, weave=1.0):
     a = nt.nodes.new("ShaderNodeVertexColor")
     a.layer_name = "col"
     n1 = build.noise(nt, 18.0, 5, 0.6, tc.outputs["Object"])
-    r = build.ramp(nt, n1.outputs["Fac"], [(0.3, tuple(c * 0.80 for c in colour)), (0.7, tuple(c * 1.15 for c in colour))])
+    grey_ = sum(colour) / 3
+    dull = tuple(0.55 * c + 0.45 * grey_ for c in colour)          # dye taken unevenly
+    pale = tuple(min(1.0, (0.5 * c + 0.5 * grey_) * (1.35 + 0.5 * fade)) for c in colour)
+    r0 = build.ramp(nt, n1.outputs["Fac"], [(0.3, tuple(c * 0.82 for c in colour)), (0.7, tuple(c * 1.12 for c in colour))])
+    n2 = build.noise(nt, 2.2, 3, 0.55, tc.outputs["Object"])
+    r = build.ramp(nt, n2.outputs["Fac"], [(0.35, (0, 0, 0)), (0.65, (1, 1, 1))])
+    mx = nt.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.inputs[7].default_value = (dull if fade <= 0 else pale) + (1,)
+    mx.inputs[0].default_value = 0.0
+    fm = nt.nodes.new("ShaderNodeMath")
+    fm.operation = "MULTIPLY"
+    fm.inputs[1].default_value = 0.45 + 0.4 * fade
+    nt.links.new(r.outputs["Color"], fm.inputs[0])
+    nt.links.new(fm.outputs[0], mx.inputs[0])
+    nt.links.new(r0.outputs["Color"], mx.inputs[6])
+    r = type("R", (), {"outputs": {"Color": mx.outputs[2]}})()
     # Vertex colour (white where not painted) multiplies the base, for borders and stains.
     mm = nt.nodes.new("ShaderNodeMix")
     mm.data_type = "RGBA"
@@ -744,9 +761,9 @@ def mat_wool(name, colour, weave=1.0):
     L.new(mm.outputs[2], bsdf.inputs["Base Color"])
     m["vc"] = mm.name
     bsdf.inputs["Roughness"].default_value = 0.92
-    bsdf.inputs["Sheen Weight"].default_value = 0.6
+    bsdf.inputs["Sheen Weight"].default_value = 0.4
     bsdf.inputs["Sheen Roughness"].default_value = 0.5
-    bsdf.inputs["Sheen Tint"].default_value = tuple(min(1.0, c * 2.5) for c in colour) + (1,)
+    bsdf.inputs["Sheen Tint"].default_value = tuple(min(1.0, (0.4 * c + 0.6 * grey_) * 2.2) for c in colour) + (1,)
     w1 = nt.nodes.new("ShaderNodeTexWave")
     w1.inputs["Scale"].default_value = 260.0 * weave
     w1.inputs["Distortion"].default_value = 1.5
@@ -812,7 +829,8 @@ def stretch_skirt(f, hem_y_frac=1.0, flare=1.0):
 
 
 def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt=True, offset=0.004,
-            fold=1.0, belt_z=None, border=None, border_w=0.05, thickness=0.003, tunic_top=True):
+            fold=1.0, belt_z=None, border=None, border_w=0.05, thickness=0.003, tunic_top=True,
+            hang_iters=30, blouse_depth=0.016, fade=0.0):
     """Dress or tunic from the tights (torso, sleeves) and skirt helpers of the base mesh.
     sleeve: fraction of the upper arm covered; neck_drop: depth of the round neckline (dm in the
     base mesh); hem: lowest height (m, Blender) kept, None = all of the skirt helper."""
@@ -854,12 +872,20 @@ def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt
     folds = fold * (0.004 + 0.022 * depth) * (0.6 * np.sin(7 * theta + ph1) + 0.4 * np.sin(13 * theta + ph2)
                                               + 0.25 * np.sin(23 * theta + 2 * ph1))
     folds = np.maximum(folds, -0.6 * (0.004 + 0.022 * depth))
-    off = offset + folds + 0.006 * depth
-    if belt_z is not None:
-        k = np.exp(-0.5 * ((hz - belt_z) / 0.02) ** 2)
-        blouse = np.exp(-0.5 * ((hz - belt_z - 0.045) / 0.03) ** 2)
-        off = off * (1 - 0.8 * k) + 0.006 * blouse
+    # Coarse wool does not follow the body like knitwear: a little ease and soft vertical folds on
+    # the torso too, then the hollows (under the bust, the waist, the small of the back) are bridged
+    # by relaxing the surface outwards only, so the cloth hangs from the shoulders and the chest.
+    top_fold = fold * 0.006 * (1 - depth) * np.clip((Vg[:, 2] - (belt_z if belt_z is not None else zt)) / 0.25 + 1.0, 0, 1)
+    off = offset + 0.004 * (1 - depth) + folds + 0.006 * depth \
+        + top_fold * np.maximum(0.0, np.sin(5 * theta + ph2) + 0.3 * np.sin(11 * theta + ph1))
+    body = Vg.copy()
     Vg = Vg + N * off[:, None]
+    Vg = relax_out(Vg, F, N, iters=hang_iters)
+    if belt_z is not None:
+        # The sash pulls the cloth in, and the wool bags out over it.
+        k = np.exp(-0.5 * ((hz - belt_z) / 0.02) ** 2)
+        blouse = np.exp(-0.5 * ((hz - belt_z - 0.04) / 0.028) ** 2)
+        Vg = body + (Vg - body) * (1 - 0.85 * k)[:, None] + N * (blouse_depth * blouse)[:, None]
     if hem is not None:
         keep = [f for f in F if (Vg[f][:, 2] >= hem).all()]
         Vg, F, _c, _ids = compact(Vg, keep)
@@ -867,7 +893,7 @@ def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt
         rest = rest[_ids]
     Vg, loops = hem_edges(Vg, F)
     cols = None
-    mat = mat_wool(name, colour)
+    mat = mat_wool(name, colour, fade=fade)
     roll(name + "_hem", Vg, loops, mat)
     if border is not None:
         # A woven border at the hem.
@@ -877,6 +903,31 @@ def garment(fig, name, colour, rng, sleeve=0.45, neck_drop=0.30, hem=None, skirt
         cols[bsel] = np.asarray(border) / np.maximum(np.asarray(colour), 1e-3)
         use_vertex_colour(mat)
     return mesh_object(name, Vg, F, mat, cols, subsurf=1, solidify=thickness)
+
+
+def relax_out(V, F, N, iters=30, rate=0.6):
+    """Laplacian relaxation that never moves a vertex inwards (along its normal N): the surface
+    bridges hollows like cloth hung over them, without sinking into the body."""
+    if iters <= 0:
+        return V
+    E = []
+    for f in F:
+        for i in range(len(f)):
+            E.append((f[i], f[(i + 1) % len(f)]))
+    E = np.array(E)
+    a, b = np.concatenate([E[:, 0], E[:, 1]]), np.concatenate([E[:, 1], E[:, 0]])
+    deg = np.bincount(a, minlength=len(V)).astype(float)
+    deg[deg == 0] = 1
+    V = V.copy()
+    V0 = V.copy()
+    for _ in range(iters):
+        acc = np.zeros_like(V)
+        np.add.at(acc, a, V[b])
+        d = (acc / deg[:, None] - V) * rate
+        V = V + d
+        dn = ((V - V0) * N).sum(1)
+        V = V - N * np.minimum(dn, 0.0)[:, None]      # never inside the first, eased surface
+    return V
 
 
 def boundary_loops(F):
