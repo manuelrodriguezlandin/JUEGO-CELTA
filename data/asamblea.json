@@ -118,7 +118,7 @@
         {"nombre": "jornadas que se ofrecen en su siega", "minimo": 4, "maximo": 20}
       ],
       "opciones": [
-        {"id": "a", "texto": "Sí, a cambio de jornadas en su siega", "parametros": [1, 21, 10], "rebaja": [1, 14, 7], "texto_rebaja": "la yunta, dos semanas, a cambio de siete jornadas en su siega", "esfuerzo": 0.2, "riesgo": 0, "reparto": 0.2, "necesidad": {"pocos_brazos": 0.5, "poca_comida": 0.2}},
+        {"id": "a", "texto": "Sí, a cambio de jornadas en su siega", "parametros": [1, 21, 10], "rebaja": [1, 14, 7], "texto_rebaja": "la yunta, catorce días, a cambio de siete jornadas en su siega", "esfuerzo": 0.2, "riesgo": 0, "reparto": 0.2, "necesidad": {"pocos_brazos": 0.5, "poca_comida": 0.2}},
         {"id": "b", "texto": "No", "parametros": null, "por_defecto": true}
       ],
       "rechazos": ["El castro viejo no la presta: la necesita para su labranza.", "En el castro viejo no hay yunta libre."],
@@ -129,7 +129,7 @@
         {"nombre": "0 todos los días hasta acabar; 1 solo con amenaza de lluvia", "minimo": 0, "maximo": 1}
       ],
       "opciones": [
-        {"id": "a", "texto": "Todos, con jornadas largas, hasta acabar", "parametros": [12, 0], "rebaja": [11, 0], "texto_rebaja": "jornadas largas hasta acabar, pero de once horas y no de doce", "esfuerzo": 0.6, "riesgo": -0.5, "reparto": 0, "necesidad": {"poca_comida": 0.3, "ninos": -0.2}},
+        {"id": "a", "texto": "Todos, con jornadas largas, hasta acabar", "parametros": [12, 0], "rebaja": [11, 0], "texto_rebaja": "jornadas largas hasta acabar, pero sin llegar de sol a sol", "esfuerzo": 0.6, "riesgo": -0.5, "reparto": 0, "necesidad": {"poca_comida": 0.3, "ninos": -0.2}},
         {"id": "b", "texto": "Solo si amenaza lluvia", "parametros": [12, 1], "por_defecto": true},
         {"id": "c", "texto": "No", "parametros": [0, 0], "rebaja": null, "esfuerzo": -0.4, "riesgo": 0.5, "reparto": 0, "necesidad": {}}
       ],
@@ -156,7 +156,7 @@
       "opciones": [
         {"id": "a", "texto": "Todo el año y simiente para ampliar campos, sin banquete", "parametros": [0, 40, 0], "rebaja": [0, 20, 0], "texto_rebaja": "sin banquete, pero con simiente de más solo para la mitad de lo pensado", "esfuerzo": 0.2, "riesgo": 0.2, "reparto": -0.4, "necesidad": {"poca_comida": -0.4}},
         {"id": "b", "texto": "Lo justo, y un banquete de fin de siega", "parametros": [0, 0, 1], "por_defecto": true},
-        {"id": "c", "texto": "Además, una reserva para un año malo", "parametros": [8, 0, 1], "rebaja": [4, 0, 1], "texto_rebaja": "banquete y una reserva más pequeña, de un mes", "esfuerzo": 0, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": -0.5, "ninos": -0.2}}
+        {"id": "c", "texto": "Además, una reserva para un año malo", "parametros": [8, 0, 1], "rebaja": [4, 0, 1], "texto_rebaja": "banquete y una reserva más pequeña, para una luna", "esfuerzo": 0, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": -0.5, "ninos": -0.2}}
       ],
       "certeza": "equilibrio"},
     {"id": "siembra_invierno", "tipo": "propuesta", "codigo": 107, "nombre": "Siembra de invierno", "estaciones": ["otono"],
@@ -178,7 +178,7 @@
       ],
       "opciones": [
         {"id": "a", "texto": "Lo normal", "parametros": [3], "por_defecto": true},
-        {"id": "b", "texto": "Mucha, como reserva de año malo", "parametros": [8], "rebaja": [5], "texto_rebaja": "más bellota de lo normal, para unas cinco semanas", "esfuerzo": 0.4, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": 0.4}}
+        {"id": "b", "texto": "Mucha, como reserva de año malo", "parametros": [8], "rebaja": [5], "texto_rebaja": "más bellota de lo normal, para algo más de una luna", "esfuerzo": 0.4, "riesgo": -0.6, "reparto": 0, "necesidad": {"poca_comida": 0.4}}
       ],
       "certeza": "equilibrio"},
     {"id": "ganado_invierno", "tipo": "propuesta", "codigo": 109, "nombre": "Ganado que pasa el invierno", "estaciones": ["otono"],
@@ -213,7 +213,7 @@
         {"nombre": "superficie en décimas de hectárea", "minimo": 5, "maximo": 20}
       ],
       "opciones": [
-        {"id": "a", "texto": "Sí, 1 ha para el año que viene", "parametros": [10], "rebaja": [5], "texto_rebaja": "media hectárea, no una", "esfuerzo": 0.5, "riesgo": -0.2, "reparto": 0, "necesidad": {"ganado": -0.4, "poca_comida": 0.2}},
+        {"id": "a", "texto": "Sí, un campo nuevo para el año que viene", "parametros": [10], "rebaja": [5], "texto_rebaja": "la mitad del campo nuevo que se pensaba", "esfuerzo": 0.5, "riesgo": -0.2, "reparto": 0, "necesidad": {"ganado": -0.4, "poca_comida": 0.2}},
         {"id": "b", "texto": "No", "parametros": null, "por_defecto": true}
       ],
       "certeza": "equilibrio"},

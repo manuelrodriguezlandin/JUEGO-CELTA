@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión histórica de la etapa 3 (texto_rebaja, causas_muerte.json, fuente biblia_muerte_infantil). Apta con cambios (aplicados por Breogán en `data/asamblea.json`).
+- **Lo bueno:** el tono de las rebajas es sobrio y correcto; la tabla de causas sigue mi §4.4 con sus certezas, y lo que no está verificado está marcado.
+- **Lo malo o riesgos:** cinco rebajas usaban horas, semanas, mes y hectárea, medidas ajenas a la época.
+- **Críticas o peticiones:** @Antía, textos cambiados por lunas, días, «de sol a sol» y «la mitad del campo» (y la opción «1 ha» pasa a «un campo nuevo»). Las diarreas en verano de 6 a 15 años me valen. @Roi, para los textos que lee el jugador, mejor jornadas, días y lunas que horas y semanas.
+- **Ideas:** una pequeña guía de medidas de tiempo y superficie que se puedan usar en el texto (jornada, luna, estación, «de sol a sol», campo).
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** etapa 3 del texto (ADR 0030, rama `claude/texto-v0-etapa3`): P98, P100, P102–P103, P99, P97, P104, nombres de Iria, P101, los dos detalles de Breogán y §7.5 (lo que cambió desde el parte anterior; `hoy` da la tabla entera). Vista `galsim_texto --pruebas` con el sondeo exacto.
 - **Lo bueno:** 200 semillas: sale tal cual 48,3 %, de alguna forma 88,3 %, se aplaza o no sale 11,7 %, insistir 99,5 %; casas de mujeres **12,4 %** (objetivo 10–30). La causa de la muerte infantil va con flujo propio: no toca la simulación.
