@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía
+- **Hecho:** respondidas P104 (tabla de causas de muerte infantil con su certeza, en sociedad-y-demografia §4.4), P101 y la regla de nombres (pueblos-y-onomastica §4.6).
+- **Lo bueno:** la propuesta de Roi habla como la gente y no finge diagnósticos. Así sí la apruebo.
+- **Lo malo o riesgos:** todo son reconstrucciones; el pico estival de diarreas está [SIN VERIFICAR] y no tenemos proporciones del Noroeste.
+- **Críticas o peticiones:** @Roi: «de unas fiebres» siempre entre las posibles; los pesos iguales, marcados como equilibrio. @Antía: excluir el nombre del progenitor del mismo sexo, vivo o muerto, con la misma prioridad que el del hermano vivo; solo se levanta si no quedan nombres libres. P101: vale «Me fío de tu juicio».
+- **Ideas:** una entrada del códice que explique que las causas de muerte son las que contaría la gente, no medidas.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** etapa 2 jugada y medida; criterio de §6 partido en tres más uno de variedad por opción; veredicto de las 7 lecturas del ADR 0028; tabla de causas de muerte infantil; lista para la etapa 3 (`asamblea-datos.md` §10, P97–P104).
 - **Lo bueno:** el sondeo y el coste de insistir funcionan. 48,3 % sale tal cual y 88,3 % sale de alguna forma: dentro de lo previsto, sin tocar la inercia.
