@@ -44,6 +44,15 @@ STONE_HEAPS = [(13.5, -35.0, 1.9, 0.9), (19.5, -31.0, 1.2, 0.6)]  # x, y, radius
 LOGS = (17.0, -19.0)
 THATCH_HEAP = (11.0, -29.5)
 PEN = (4.0, 19.0, 6.0)
+FIREWOOD = (-11.6, -24.6, 35.0)   # split oak for the hearth by the first hut: x, y, heading
+# Mode of the view (main: --recinto). Year 1 (default): no defences at all, the enclosure is the
+# goal of chapter 4 (Iria, 16-12, campana-tutorial-revision-iria.md point 2). With --recinto, the
+# same hill some 10-20 years on: the bank and trench being raised and the nine houses standing.
+RECINTO = False
+# Year 10-20: the nine houses of the founding group in three loose clusters (households of
+# kin side by side, not in a row). Positions are a reconstruction.
+HOUSES_Y10 = [(-1.0, -22.0, 2.2), (-12.5, -13.0, 2.4), (-6.0, -29.0, 2.1), (10.0, -11.5, 2.3),
+              (1.0, -31.0, 2.2), (-3.5, -2.5, 2.4), (-10.0, 1.5, 2.2)]
 BANK_FROM, BANK_TO = 9.25, 12.3   # ring indices (planta.RING) of the bank under construction
 TRENCH_FROM, TRENCH_TO = 9.9, 11.4
 
@@ -118,6 +127,8 @@ def earthworks(x, y, z):
     import build
     ring, _ = build_mods()
     d_ring, inside = build.poly_dist(x, y, ring)
+    if not RECINTO:   # year 1: today's relief untouched, nothing dug yet
+        return z, d_ring, inside, np.zeros_like(z), np.zeros_like(z)
     bank, trench, c = bank_lines()
     db, fb = _nearest(x, y, bank)
     h = BANK_H * np.clip(fb / 0.12, 0, 1) * np.clip((1 - fb) / 0.06, 0, 1)
@@ -172,7 +183,9 @@ def build_terrain(near, far, mat):
     work = [(HOUSE[0], HOUSE[1], 5.5), (FRAME[0], FRAME[1], 5.5), (HEARTH[0], HEARTH[1], 6.0), (PIT[0], PIT[1], 3.0),
             (LOGS[0], LOGS[1], 4.5), (THATCH_HEAP[0], THATCH_HEAP[1], 3.0)] + \
            [(sx, sy, 4.0) for sx, sy, _h in SHELTERS] + [(hx, hy, r + 0.5) for hx, hy, r, _h in STONE_HEAPS] + \
-           [(PEN[0], PEN[1], PEN[2] + 1.5)]
+           [(PEN[0], PEN[1], PEN[2] + 1.5), (FIREWOOD[0], FIREWOOD[1], 2.5)]
+    if RECINTO:
+        work += [(hx, hy, r + 3.2) for hx, hy, r in HOUSES_Y10]
     gx0, gy0 = geo.ortho_px_to_local(*planta.GATE)
     lanes = [np.array([[gx0, gy0], [gx0 + 1, gy0 + 10], [HEARTH[0], HEARTH[1]], [PEN[0], PEN[1] - 6]]),
              np.array([[HEARTH[0], HEARTH[1]], [HOUSE[0], HOUSE[1]]]),
@@ -660,17 +673,34 @@ def cast():
     T = _types()
     bone = col("hueso")
     gx, gy = -1.6, -42.4
-    B = STONE_HEAPS[0]
-    people = [
-        # On the bank: digging with wooden hoes and carrying earth in baskets.
-        (3, 201, "stand", ["hoe"], 22.5, -39.0, (24.0, -43.0)),
-        (9, 202, "stand", ["hoe"], 16.0, -44.0, (14.0, -47.0)),
-        (9, 203, "carry", [], 19.0, -42.5, (12.0, -36.0)),
-        (3, 204, "carry", [], 10.5, -46.0, (6.0, -46.5)),
-        (1, 205, "carry", [], 20.5, -44.0, (16.0, -39.0)),
-        # At the stone heap.
-        (10, 206, "carry", [], B[0] + 2.4, B[1] + 0.8, (B[0], B[1])),
-        (3, 207, "stand", [], B[0] - 2.2, B[1] - 1.0, (B[0], B[1])),
+    if RECINTO:
+        B = STONE_HEAPS[0]
+        first = [
+            # On the bank: digging with wooden hoes and carrying earth in baskets.
+            (3, 201, "stand", ["hoe"], 22.5, -39.0, (24.0, -43.0)),
+            (9, 202, "stand", ["hoe"], 16.0, -44.0, (14.0, -47.0)),
+            (9, 203, "carry", [], 19.0, -42.5, (12.0, -36.0)),
+            (3, 204, "carry", [], 10.5, -46.0, (6.0, -46.5)),
+            (1, 205, "carry", [], 20.5, -44.0, (16.0, -39.0)),
+            # At the stone heap.
+            (10, 206, "carry", [], B[0] + 2.4, B[1] + 0.8, (B[0], B[1])),
+            (3, 207, "stand", [], B[0] - 2.2, B[1] - 1.0, (B[0], B[1])),
+        ]
+    else:
+        F = FIREWOOD
+        first = [
+            # Year 1: no bank. Wood and brush brought up from the clearing below the croa.
+            (9, 203, "carry", [], 21.0, -27.0, (LOGS[0], LOGS[1])),
+            (3, 204, "carry", [], 9.0, -38.0, (HEARTH[0], HEARTH[1])),
+            (1, 205, "carry", [], 18.5, -33.5, (THATCH_HEAP[0], THATCH_HEAP[1])),
+            (9, 202, "stand", [], LOGS[0] + 1.0, LOGS[1] - 2.0, (LOGS[0], LOGS[1])),
+            # Grubbing heath with wooden hoes to open ground by the shelters.
+            (3, 201, "stand", ["hoe"], -21.0, -16.0, (-24.0, -18.0)),
+            # Stacking split wood by the first hut.
+            (10, 206, "carry", [], F[0] - 1.6, F[1] - 1.0, (F[0], F[1])),
+            (3, 207, "stand", [], F[0] + 1.3, F[1] - 1.2, (F[0], F[1])),
+        ]
+    people = first + [
         # Raising the second hut.
         (9, 208, "stand", [], FRAME[0] + 3.0, FRAME[1] - 1.0, (FRAME[0], FRAME[1])),
         (10, 209, "stand", [], FRAME[0] - 2.8, FRAME[1] + 1.4, (FRAME[0], FRAME[1])),
@@ -829,8 +859,21 @@ def scene(args):
     build.point_cloud("thatch_tufts", *build.thatch_cone(HOUSE[0], HOUSE[1], HOUSE[2], HOUSE[2], 0, zg + H + 0.02,
                                                          3.2, 911), thatch_coll)
     houses.append((HOUSE[0], HOUSE[1], HOUSE[2] + 0.5, HOUSE[2] + 0.5, zg))
-    zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG)
-    houses.append((FRAME[0], FRAME[1], FRAME[2] + 0.3, FRAME[2] + 0.3, zf))
+    if RECINTO:
+        # Years on: the frame is a finished hut and the rest of the households have theirs.
+        # Own random stream, so the year-1 layout does not move.
+        hrng = np.random.default_rng(3201)
+        for k, (hx, hy, hr) in enumerate([FRAME] + HOUSES_Y10):
+            door = math.degrees(math.atan2(HEARTH[1] - hy, HEARTH[0] - hx)) + hrng.uniform(-35, 35)
+            zh, Hh = daub_house(parts, z_of, hx, hy, hr, door_deg=door)
+            peak = hrng.uniform(2.9, 3.3)
+            build.roof_cone(f"roof_y10_{k}", hx, hy, hr, hr, 0, zh + Hh + 0.02, peak, mats["thatch"])
+            build.point_cloud(f"thatch_y10_{k}", *build.thatch_cone(hx, hy, hr, hr, 0, zh + Hh + 0.02, peak,
+                                                                    920 + k), thatch_coll)
+            houses.append((hx, hy, hr + 0.5, hr + 0.5, zh))
+    else:
+        zf, Hf = frame_house(parts, z_of, FRAME[0], FRAME[1], FRAME[2], RNG)
+        houses.append((FRAME[0], FRAME[1], FRAME[2] + 0.3, FRAME[2] + 0.3, zf))
     # Provisional shelters with brush scattered on them.
     brush = []
     for sx, sy, hd in SHELTERS:
@@ -891,7 +934,7 @@ def scene(args):
                 v, f = lathe([(0.0, 0.0), (r_ * 0.6, 0.0), (r_, r_ * 0.9), (r_ * 0.95, r_ * 1.7), (r_ * 0.7, r_ * 2.1),
                               (r_ * 0.78, r_ * 2.25)], seg=16, jitter=0.01, seed=k * 3 + j)
                 parts.add("pot", v + [px_, py_, z_of(px_, py_) - 0.02], f)
-    # Stone heaps of irregular granite.
+    # Stone heaps of irregular granite (only with the bank: the stone comes out of the trench).
     for hx, hy, hr, hh in STONE_HEAPS:
         for _ in range(int(hr * hr * 70)):
             a = RNG.uniform(0, 2 * math.pi)
@@ -903,23 +946,47 @@ def scene(args):
             s_ = RNG.uniform(0.25, 0.5)
             scl.append([s_, s_ * RNG.uniform(0.6, 0.9), s_ * RNG.uniform(0.45, 0.7)])
     build.point_cloud("stones_y1", pos, rot, scl, RNG.integers(0, 10, len(pos)), stone_coll)
+    # Split oak for the fire, stacked against two stakes by the first hut (own stream).
+    frng = np.random.default_rng(3104)
+    fx, fy, fh = FIREWOOD
+    fz = z_of(fx, fy)
+    h_ = math.radians(fh)
+    ux, uy = math.cos(h_), math.sin(h_)     # along the stack
+    for s_ in (-1, 1):
+        p = (fx + ux * 0.85 * s_, fy + uy * 0.85 * s_)
+        pole(parts, "wood", (*p, fz - 0.2), (*p, fz + 0.95), 0.04, sides=6)
+    for row in range(6):
+        for k in range(int(5 - row * 0.4)):
+            off = -0.7 + (k + 0.5 * (row % 2)) * 0.3 + frng.normal(0, 0.03)
+            cx_, cy_ = fx + ux * off, fy + uy * off
+            r_ = frng.uniform(0.05, 0.08)
+            L_ = frng.uniform(0.7, 0.9)
+            zc = fz + r_ + row * 0.13
+            p0 = (cx_ - uy * L_ / 2, cy_ + ux * L_ / 2, zc)
+            p1 = (cx_ + uy * L_ / 2, cy_ - ux * L_ / 2, zc + frng.normal(0, 0.02))
+            v, f = cylinder(np.array(p0), np.array(p1), r_, r_, 5)   # few sides: split billets
+            parts.add("cut" if frng.uniform() < 0.4 else "logs", v, f)
     # Granite lumps turned up by the digging: on the bank, in the trench and thrown on its outer
     # lip (own stream, so nothing else in the scene moves).
     srng = np.random.default_rng(3103)
-    bank, trench, c = bank_lines()
-    bp, bn = _along(bank, srng, 110, 0.05, 0.95)
-    bn *= np.sign(((bp - c) * bn).sum(1))[:, None]
-    bp = bp + bn * srng.normal(0.0, 1.2, len(bp))[:, None]
-    tp, tn = _along(trench, srng, 70, 0.06, 0.94)
-    tn *= np.sign(((tp - c) * tn).sum(1))[:, None]
-    tp = tp + tn * srng.choice([0.0, TRENCH_HALF + 0.5], len(tp), p=[0.3, 0.7])[:, None] \
-        + tn * srng.normal(0.0, 0.4, len(tp))[:, None]
-    sp_ = np.concatenate([bp, tp])
+    if not RECINTO:
+        sp_ = np.zeros((0, 2))
+    else:
+        bank, trench, c = bank_lines()
+        bp, bn = _along(bank, srng, 110, 0.05, 0.95)
+        bn *= np.sign(((bp - c) * bn).sum(1))[:, None]
+        bp = bp + bn * srng.normal(0.0, 1.2, len(bp))[:, None]
+        tp, tn = _along(trench, srng, 70, 0.06, 0.94)
+        tn *= np.sign(((tp - c) * tn).sum(1))[:, None]
+        tp = tp + tn * srng.choice([0.0, TRENCH_HALF + 0.5], len(tp), p=[0.3, 0.7])[:, None] \
+            + tn * srng.normal(0.0, 0.4, len(tp))[:, None]
+        sp_ = np.concatenate([bp, tp])
     spos = [[x_, y_, z_of(x_, y_) - 0.05] for x_, y_ in sp_]
-    ss = srng.uniform(0.12, 0.32, len(sp_))
-    build.point_cloud("stones_dug", spos, srng.uniform(0, 6.28, (len(sp_), 3)),
-                      np.stack([ss, ss * srng.uniform(0.6, 0.9, len(ss)), ss * srng.uniform(0.45, 0.7, len(ss))], 1),
-                      srng.integers(0, 10, len(sp_)), stone_coll)
+    if len(sp_):
+        ss = srng.uniform(0.12, 0.32, len(sp_))
+        build.point_cloud("stones_dug", spos, srng.uniform(0, 6.28, (len(sp_), 3)),
+                          np.stack([ss, ss * srng.uniform(0.6, 0.9, len(ss)), ss * srng.uniform(0.45, 0.7, len(ss))], 1),
+                          srng.integers(0, 10, len(sp_)), stone_coll)
     # Felled oaks: trunks stacked by the second hut, with their bark.
     lz = z_of(*LOGS)
     for k in range(9):
@@ -949,7 +1016,7 @@ def scene(args):
     # Stakes and cord marking where the bank goes on (west of the gate and north of the
     # finished stretch): the line is laid out before it is dug.
     _r, ring_run = build_mods()
-    for a, b in ((12.9, 15.0), (7.6, 9.2)):
+    for a, b in ((12.9, 15.0), (7.6, 9.2)) if RECINTO else ():
         line = ring_run(a, b)
         cen = _r.mean(axis=0)
         out = line - cen
@@ -1014,6 +1081,12 @@ def scene(args):
     build.point_cloud("near_oaks", np.stack([xs[ok], ys[ok], zs - 0.2], 1),
                       np.stack([np.zeros(n), np.zeros(n), RNG.uniform(0, 6.28, n)], 1),
                       np.stack([s_, s_, s_], 1), RNG.integers(0, 6, n), colls["trees"])
+    if getattr(args, "groves", False):
+        # Oaks in ragged groves with clearings, not on the jittered grid that reads as an orchard
+        # (Iria, 16-12, point 8). Same pass as the winter start screen (inicio.py).
+        import inicio
+        inicio.irregular_wood(bpy, lambda xs_, ys_: build.terrain_height(near, far, np.asarray(xs_, float),
+                                                                          np.asarray(ys_, float)))
     stumps = build.variant_collection("stump", [lambda s=s: stump_variant(s) for s in range(6)], [mats["stump_bark"], mats["cut"]])
     sp = 3.2
     g = np.arange(-90, 90, sp)
@@ -1027,11 +1100,12 @@ def scene(args):
     # No stumps on the bank, its berm and the trench (digging pulls the roots out and the fresh
     # earth buries whatever is left) nor on the floor of the two huts and their trodden ground
     # (Iria, 16-12).
-    bank, trench, _c = bank_lines()
-    db, _ = _nearest(xs, ys, bank)
-    dt, _ = _nearest(xs, ys, trench)
-    near_work |= (db < 4.2) | (dt < TRENCH_HALF + 1.8)
-    for hx, hy, hr in (HOUSE, FRAME):
+    if RECINTO:
+        bank, trench, _c = bank_lines()
+        db, _ = _nearest(xs, ys, bank)
+        dt, _ = _nearest(xs, ys, trench)
+        near_work |= (db < 4.2) | (dt < TRENCH_HALF + 1.8)
+    for hx, hy, hr in [HOUSE, FRAME] + (HOUSES_Y10 if RECINTO else []):
         near_work |= np.hypot(xs - hx, ys - hy) < hr + 3.2
     prob = np.where(inside, 0.09, np.where(dring < 30, 0.16, 0.0))
     ok = (RNG.uniform(size=len(xs)) < prob) & ~near_work
@@ -1176,7 +1250,18 @@ def main(argv):
     ap.add_argument("--caption")
     ap.add_argument("--title", default="Castrolandín, año 1 de la partida (hacia el 300 a. C.): el grupo de Alto do Castro acaba de llegar")
     ap.add_argument("--check", action="store_true", help="print where people and animals fall in the frame")
+    ap.add_argument("--recinto", action="store_true",
+                    help="the hill some 10-20 years on: bank and trench being raised, nine houses")
+    ap.add_argument("--grid-wood", dest="groves", action="store_false",
+                    help="keep the old jittered-grid oak wood instead of ragged groves")
     args = ap.parse_args(argv)
+    if args.recinto:
+        global RECINTO, SHELTERS
+        RECINTO = True
+        SHELTERS = []   # the shelters are long gone: every household has its hut
+    else:
+        global STONE_HEAPS
+        STONE_HEAPS = []   # no bank, so no stone dug out of a trench
     if args.caption:
         caption(args)
     else:
