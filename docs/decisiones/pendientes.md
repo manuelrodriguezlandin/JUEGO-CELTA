@@ -28,74 +28,7 @@ Cada ronda lleva 5 como máximo. Ahora mismo ninguna bloquea trabajo en curso. L
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
-_Ronda del 16-12 (campañas, 0036): las preguntas 11–13 son de Roi, con la postura de Iria; el detalle está en [`diseno/campanas.md`](../diseno/campanas.md) §9._
-
-### 11. Cuánto abarca la campaña de Castrolandín
-
-- **Contexto:** se decide qué es la primera campaña del juego y cuándo estará completa. El castro real va de su fundación (que reconstruimos hacia el 300 a. C.) a finales del s. I d. C., con Roma por medio. Los capítulos 1 y 2 caben en las fases 1 y 2; los demás piden economía, política, guerra y Roma (fases 3 a 7).
-- **Opciones:**
-  - **a) Corta: solo la fundación** (capítulos 1 y 2, unos 10 años de juego).
-    - *Qué es:* una campaña sobre asentarse y sobrevivir en el cerro nuevo; Roma iría en otras campañas.
-    - *Qué verías:* unas pocas horas con principio y final. Ni Bruto, ni César, ni Augusto.
-    - *Para el proyecto:* se termina pronto (fases 1 y 2). Desaprovecha la historia real del castro, que es lo que la hace única. Iria: los capítulos 1 y 2 son aptos ya.
-  - **b) Larga, de una pieza:** los siete capítulos seguidos, con saltos entre ellos.
-    - *Qué es:* la vida entera del castro, de la fundación a Roma.
-    - *Qué verías:* tu linaje de generación en generación y Roma al final; pero hasta la Fase 7 solo se juega el capítulo 1, sin final.
-    - *Para el proyecto:* no se termina hasta la Fase 7. Iria: los capítulos 4 a 7 son aptos con cambios (ya aplicados), y ella revisa el texto final de cada suceso antes de que entre en el juego.
-  - **c) Capítulos sueltos:** cada capítulo es una partida aparte que empieza en su fecha con su situación preparada.
-    - *Qué verías:* jugar «La guerra de Augusto» sin pasar por los 250 años anteriores.
-    - *Para el proyecto:* cada situación de partida hay que construirla con base, como la fundación de hoy, que simula la historia previa: mucho trabajo de Iria y Antía por capítulo, y depende de las fechas de inicio (pregunta 8). Iria: cada capítulo se apoya en una fase de la ficha del yacimiento, pero el castro de cada fecha (cuántos son, cómo son sus casas) habría que reconstruirlo uno por uno.
-  - **d) ★ Mixta: la saga de b), con una victoria corta al capítulo 2 y, más adelante, los capítulos sueltos de c).**
-    - *Qué es:* los siete capítulos seguidos con saltos; la **victoria corta** al cerrar el capítulo 2 (el castro está hecho) y la **larga** al cerrar el 7, como en *Total War*. Cada capítulo se abre cuando existen sus sistemas; cuando haya fechas de inicio (pregunta 8), también se podrán empezar sueltos.
-    - *Qué verías:* con la Fase 2, una campaña con principio y final; después, la misma historia crece hasta Roma sin rehacer nada.
-    - *Para el proyecto:* el capítulo 1 es el año que ya se juega; cada fase añade su capítulo. Lo caro de c) se aplaza hasta que haga falta.
-- **Posturas:**
-  - **Roi (jugabilidad):** d). Da pronto una campaña completa y cuenta la historia real del castro, que es el gancho de *Total War* sin inventar nada.
-  - **Iria (historia):** sin objeción a ninguna opción. Los siete capítulos cuadran con la ficha del yacimiento y la cronología con sus correcciones (revisión del 16-12, §2). Condición suya para b) y d): lo de Roma llega al castro como noticia, y nada escrito lo baja al llano ni lo abandona antes de tiempo.
-- **★ d), por qué:** es la única que da a la vez una campaña terminada en la Fase 2 y la historia completa del yacimiento después, sin trabajo tirado.
-- **Para el chat:** «11. Campaña de Castrolandín: a) solo la fundación (10 años); b) de la fundación a Roma de una pieza; c) capítulos sueltos; d★ de la fundación a Roma, con victoria corta a los 10 años y capítulos sueltos más adelante».
-
-### 12. Cómo se gana y cómo se pierde
-
-- **Contexto:** se decide cuánto pesa cada fracaso y si la campaña puede acabar mal. En *Total War*, perder tu facción acaba la partida. Aquí ya decidiste que la aldea puede extinguirse, menguar o crecer (0008 §3) y que la muerte de tu persona no acaba nada (0025 §1).
-- **Opciones:**
-  - **a) Como *Total War*:** fallar el objetivo principal o perder el castro acaba la campaña.
-    - *Qué verías:* mucha tensión; una mala cosecha en el momento equivocado te obliga a cargar la partida.
-    - *Para el proyecto:* lo más sencillo de escribir. Choca con «personas con vida propia»: el fracaso de la gente se vuelve un «fin de juego».
-  - **b) ★ Solo se pierde si el castro se pierde** (no queda nadie, o todos se han vuelto al castro viejo o se han ido). Un objetivo fallado no acaba nada: la historia sigue por otra rama, más dura, y el capítulo se cierra en su fecha. Tras ganar o perder, se sigue en partida libre si queda gente.
-    - *Qué verías:* nunca un «fin» por una mala decisión; los fracasos se viven (una casa que se vuelve al castro viejo, menos confianza, un capítulo más duro).
-    - *Para el proyecto:* cada objetivo principal necesita su rama de fallo: más sucesos que escribir y que Iria revise.
-  - **c) Nunca se pierde:** aunque no quede nadie, la campaña sigue con otro grupo (por ejemplo, desde el castro viejo).
-    - *Qué verías:* sin miedo al fracaso, pero cada decisión pesa menos.
-    - *Para el proyecto:* lo más fácil; quita tensión.
-  - **d) Mixta: b) por defecto y a) como opción** en la dificultad «A medida», para quien quiera el reto de *Total War*.
-    - *Qué verías:* lo de b); quien lo active, lo de a).
-    - *Para el proyecto:* poco más que b): un interruptor.
-- **Posturas:**
-  - **Roi (jugabilidad):** b), y d) si quieres ofrecer también el reto duro.
-  - **Iria (historia):** b) encaja con lo que revisó: que una casa vuelva al castro de sus padres es una fisión que se puede deshacer ([RECONSTRUCCIÓN] con base, `residencia-y-herencia.md`), y la rama «una casa menos» es apta. Que la simulación pierda el castro no contradice la historia si el códice cuenta que el real siguió habitado hasta finales del s. I d. C.; lo que no admite es que un suceso **escrito** lo lleve a ese desenlace sin licencia.
-- **★ b), por qué:** encaja con 0008 §3 y con que la gente tenga vida propia: el fracaso es parte de la historia, no un menú de «has perdido».
-- **Para el chat:** «12. Perder: a) fallar el objetivo principal acaba la campaña; b★ solo se pierde si el castro se pierde, y fallar abre otra rama; c) nunca se pierde; d) b, con a como opción de dificultad».
-
-### 13. Cuánta historia escrita y cuánta de la simulación
-
-- **Contexto:** se decide qué es una campaña: una historia contada o un mundo que se cuenta solo. Pediste «montar una historia con objetivos y eventos». La simulación ya crea sus propios dilemas (hambre, lluvia en la siega, la casa que no cumple); los sucesos escritos dan la sensación de historia, pero pueden chocar con lo que ha pasado en tu partida (un personaje escrito puede haber muerto).
-- **Opciones:**
-  - **a) Solo lo que nace de la simulación:** capítulos y objetivos, sin sucesos escritos.
-    - *Qué verías:* cada partida muy distinta y verosímil, pero pocos momentos «de historia» con su estampa.
-    - *Para el proyecto:* lo más barato. Riesgo de que no se sienta como una campaña.
-  - **b) Guion escrito:** sucesos con fecha fija y personajes escritos por el estudio.
-    - *Qué verías:* una historia muy contada, igual en cada partida, con personajes que a veces no encajan con lo que ha pasado en la tuya.
-    - *Para el proyecto:* mucho texto. Iria: personajes inventados con nombre e historia propios son reconstrucción y hay que marcarlos; y un guion con fechas fijas tiende a hacer que el castro «vea» a Bruto o a César, cosa que no tiene base.
-  - **c) ★ Mixta: un esqueleto escrito que salta por condiciones y protagoniza la gente de tu partida.**
-    - *Qué es:* capítulos, estampas y unos 6–10 sucesos escritos por capítulo, que saltan por el estado del mundo y no por fecha (salvo los históricos documentados, en su ventana). Los protagoniza quien esté en esa situación (la casa más corta de comida, la primera madre del cerro, quien esté en la ría cuando pasa la flota). Además, los dilemas que nacen solos.
-    - *Qué verías:* la sensación de historia de *Total War* con personajes que conoces porque los has visto vivir; dos partidas cuentan la misma historia con otra gente y en otro orden.
-    - *Para el proyecto:* un sistema de sucesos con condiciones, que es el mismo motor del director de sucesos de la Fase 7 (se adelanta, no se duplica), y textos de plantilla con la guía de habla. Iria revisa cada suceso.
-- **Posturas:**
-  - **Roi (jugabilidad):** c). Es lo que pediste sin romper «personas con vida propia» ni la regla de no inventar certezas.
-  - **Iria (historia):** su revisión encaja con c), con tres reglas que ya están aplicadas: lo de Roma llega como **noticia** (nadie del castro ve a un romano salvo que la fuente lo permita: Bruto y César pasan lejos); un suceso histórico solo protagoniza a alguien si esa persona está donde pasó (la flota, solo quien esté en la ría); y ningún suceso escrito lleva el castro a un desenlace que contradiga el yacimiento (bajar al llano). Con b), cada personaje con nombre fijo iría marcado como reconstruido.
-- **★ c), por qué:** da historia y objetivos, que es lo que pediste, con la gente de tu partida, y respeta lo que se sabe del castro.
-- **Para el chat:** «13. Historia: a) solo lo que crea la simulación; b) guion con fechas y personajes escritos; c★ sucesos escritos que saltan por condiciones y protagoniza tu gente, más los que nacen solos».
+_Las preguntas 11–13 (campañas) se respondieron el 16-12: 11 con una d cambiada (capítulos que se cierran por objetivos, primer tramo de unos 20 años y una rama si gana Roma), 12b y 13c → [0038](0038-campanas-alcance-derrota-e-historia.md)._
 
 ### 5. Arco en la caza indígena del Hierro
 

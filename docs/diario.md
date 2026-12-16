@@ -40,7 +40,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Encargo nuevo del director (0036):** menús, campañas (la de Castrolandín primero), mapa grande, facciones, paisaje, Roma y zonas de control. Roi empieza por los menús y la campaña; Iria, por Roma y el territorio de un castro. El director eligió el orden **10a**: menús y campaña de Castrolandín ahora; lo demás se diseña ya y se construye en el orden aprobado (0036 §4).
 - **Informe de mediodía:** `docs/informes/informe-2026-12-16.md`.
 - **Repositorio público** (el director, hacia las 10:40 UTC) y **licencia reforzada** (`LICENSE.md` y aviso en el README). La CI vuelve; en Windows fallaba `texto_guardar` porque partía las rutas por «:» (letra de unidad), arreglado en `claude/ci-texto-guardar-windows`.
-- **Menús y campaña de Castrolandín (Roi), revisados por Iria sin veto:** seis cambios aplicados («bajar al llano» solo como noticia, dificultad «Realista», certeza «Se sabe · Se discute · Reconstruido · Licencia creativa»…). Preguntas 11–13 al director.
+- **Menús y campaña de Castrolandín (Roi), revisados por Iria sin veto:** seis cambios aplicados («bajar al llano» solo como noticia, dificultad «Realista», certeza «Se sabe · Se discute · Reconstruido · Licencia creativa»…). Preguntas 11–13 al director, respondidas: 11 con una d cambiada (capítulos que acaban por objetivos, obligatorios y de influencia, primer tramo de unos 20 años y, si gana Roma, objetivos nuevos como negociar las condiciones), 12b y 13c (0038).
 - **Siguiente:** Antía, las habilidades en el núcleo (0034, fila 17).
 
 ## 2026-12-16 (madrugada) · Jornada nocturna del estudio: respuestas del director, construcción, primera persona, biblia visual y sonido (acta)
