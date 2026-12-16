@@ -292,6 +292,33 @@ El edificio (atrio, cámara, horno y *pedra formosa*) está descrito en `arquite
 - **[DEBATIDO]** Otros teónimos con posible relación con el agua (Nabia, Reue) se tratan en `guerra-creencias-y-comercio.md` §3.2. Ninguno tiene una función curativa demostrada.
 - **[RECONSTRUCCIÓN]** Para Castrolandín, en una comarca de aguas termales (Cuntis y Caldas de Reis), es verosímil que los manantiales calientes fueran lugares **sagrados y curativos** antes de Roma. Debe presentarse como reconstrucción apoyada en inscripciones romanas.
 
+### 7. Respuestas a la parte C del contrato de necesidades (0048: mojarse, catarro y mal de pecho; Iria, 16-12-2026)
+
+**Enfermedades respiratorias y del frío**
+- **[CONSENSO]** No hay paleopatología castreña (§1.1). Las infecciones respiratorias son **probables por analogía**, agravadas por el humo de casas sin chimenea (§1.3); en la Galicia rural del s. XX, las respiratorias están entre las dolencias más tratadas con plantas (Romero Franco et al. 2013: 35) y en la lista de la medicina popular de Lis Quibén (vía Leirós Vilas 2025: 3).
+- **[DEBATIDO]** Que el frío o mojarse causen el catarro (`trabajo-tiempos-y-rendimientos.md` §10.5). **[CONSENSO]** de la medicina actual: más catarros en la estación fría, contagio entre personas, y la letalidad de la neumonía en forma de U por edad, más alta en los muy pequeños y en los viejos.
+- **[SIN VERIFICAR]** Letalidad de la neumonía sin antibióticos por edades y peso de lo respiratorio en las muertes de la España de hacia 1900: no he podido leer ninguna fuente con cifras (Heffron 1939; la tabla histórica de la IDSA de 2008; Robles, García Benavides y Bernabeu 1996, *Rev. Esp. Salud Pública* 70(2), sobre la transición sanitaria española). Están en `../../tareas-pc.md` §4.13. Las letalidades del contrato (0,3 / 0,15 / 0,3 / 0,45) y el 15 % de P403 son **equilibrio** con el orden por edad correcto.
+
+**Con la demografía** (`data/demografia.json`: mortalidad anual 0,30 el primer año, 0,06 de 1 a 4, 0,01 de 5 a 14, 0,018 de 15 a 49, 0,05 de 50 a 64 y 0,135 desde 65; `crisis-demograficas.md`)
+- **[RECONSTRUCCIÓN]** Sin crisis, la muerte por mal de pecho tiene que ser **una parte** de esa mortalidad, no un añadido; lo hace P403, pero solo desde 1 año, mientras que el contrato da a los menores de 1 año la complicación más alta (× 5). Para que cada edad siga cuadrando, la parte que se resta debería ir **por tramos de edad**, incluido el primer año, ajustada a lo medido.
+- Las epidemias respiratorias graves (gripe pandémica y similares) no son de esta etapa: van con las crisis (`crisis-demograficas.md`, resumen, «Epidemias»).
+
+**Cuidados y remedios plausibles** (todo **[RECONSTRUCCIÓN]**; nada está documentado en el Hierro del Noroeste)
+- **Calor, abrigo, agua, comida y compañía:** lo que más pesa (tabla de parámetros). Junto al hogar, envuelto en el sayo y sobre un lecho (Estrabón III 3, 7: duermen en el suelo, sobre lechos de paja, envueltos en sus sayos; [CONSENSO sobre el texto]).
+- **Caldo o gachas calientes:** hay olla de barro y fuego en todas las casas (§3.2) y cereales, habas y carne (`economia-dieta-y-calendario.md`); manteca en lugar de aceite (Estrabón III 3, 7; `economia-dieta-y-calendario.md`, ganado).
+- **Plantas para el pecho con presencia comprobada cerca:** saúco (huesos de *Sambucus* sp. en Crastoeiro, carpología) y fresno, xestas y toxos (carbones de Castrolandín, antracología). En la etnobotánica de Triacastela, flores de saúco y de xesta negra y corteza de fresno se usan para catarros (Romero Franco et al. 2013: 37). Que estén en el registro **no prueba el uso** (§3.1): presentarlo como saber posible, nunca como «remedio de los castreños».
+- **No usar como remedio:** el tejo (tóxico salvo el arilo; §2.4), ni plantas sin registro en el Noroeste prerromano (romero, salvia, ruda; laurel y nogal, [DEBATIDO]). Nada de miel como remedio hasta que la biblia trate la apicultura.
+- **Polen:** no he encontrado un taxón medicinal identificado en los diagramas de la zona; no hay polen que pruebe un uso.
+
+**El sayo y la lluvia**
+- **[CONSENSO sobre el texto]** Estrabón (III 3, 7) dice que los hombres visten sayos bastos y negros y duermen en ellos; **no dice nada de lluvia ni de lana grasa**.
+- **[RECONSTRUCCIÓN]** Un paño grueso de lana basta, sin lavar del todo, aguanta un rato la lluvia y sigue abrigando mojado: es una propiedad general de la lana, sin ensayo leído con cifras. Los 150/60/20 minutos son equilibrio.
+- **[RECONSTRUCCIÓN] por analogía:** la capa de piel de oveja con el pelo hacia fuera (Huldremose) y el manto echado sobre la cabeza (`indumentaria-y-aspecto.md` §2) son la protección verosímil. **Sin base:** capucha cosida (*cucullus*, que no he leído para el Noroeste prerromano) y la *coroza* de junco o paja, que es etnografía gallega moderna; no son anacronismos seguros, pero no se ponen sin fuente.
+
+**Palabras**
+- «Catarro», «calentura» y «tos» pasan la guía de habla (§3.6 ya propone «tiene el mal del pecho»). Aviso: en el castellano tradicional, «enfermo del pecho» se dijo también de la tisis ([SIN VERIFICAR] en el DLE, bloqueado): cuando entre la tuberculosis, nombrarla distinto («se consume», «tose de años»).
+- La guía de habla no se aplica a la voz del juego (§1 de la guía): «desde hace 4 horas» vale en la interfaz y el parte, pero no en boca de una persona («desde media mañana», «desde el alba»).
+
 ## Implicaciones para el juego
 
 Lo que sigue son **propuestas**: todo lo que el jugador notaría debe consultarse con el director antes de implementarse (`CLAUDE.md`, autonomía).

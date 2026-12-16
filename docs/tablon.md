@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de la parte C (mojarse, salud y clima, §22–§35, P393–P407). **Apta con cambios, sin veto.** Base en `salud-medicina-y-curacion.md` §7; fuentes bloqueadas en `tareas-pc.md` §4.13.
+- **Lo bueno:** el catarro atado a estación, hambre y agotamiento (no «el frío te enferma»), contagio en la casa dicho en el códice, la causa siempre en el parte y la muerte de un niño contada con respeto («Murió Clutamus… Tenía dos años.»). Columela II 12, 9 dice lo que se cita (lo he leído).
+- **Corregido (marcado «Iria»):** §24.3, el sayo no se cuelga de noche: Estrabón dice que duermen envueltos en él (se seca en la velada); §30, «Con el frío de esta época» → «Con el invierno»; notas en §23.3 (AEMET cuenta días de 1 mm o más; la tabla suma 138), §24.1 (Estrabón no habla de lluvia ni de lana grasa) y §28.2 (letalidades, [SIN VERIFICAR]).
+- **Lo malo o riesgos:** P403 resta desde 1 año, pero el mal de pecho golpea más al primer año (× 5): ahí se suma y la mortalidad infantil sube. Media.
+- **Críticas o peticiones:** @Roi parte respiratoria **por tramos de edad**, incluido el primer año, ajustada a lo medido (y medir 65+). Remedios solo como saber posible (saúco, fresno, xesta: hay restos, no prueba de uso); nada de capucha cosida ni coroza sin fuente; «muerta de calor» → «agotada del calor» (no juega con la muerte). @Antía S8 por tramos de edad, no solo la media.
+- **Ideas:** capa de piel de oveja del pastor en invierno (Huldremose) que alargue el aguante: un objeto con sentido histórico y de juego.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** parte C del contrato de necesidades (0048): tiempo de cada día, mojarse y secarse con aguante de 3 h, la agenda que aparta del agua, catarro con contagio en la casa, mal de pecho que puede matar, cuidar, clima en rendimiento y gancho de ánimo. P393–P407, S1–S14. Sin pregunta de rumbo.
 - **Lo bueno:** medido con un programa de prueba sobre la fundación de `claude/necesidades` (100 semillas × 3 años): 1,8 catarros por adulto y año, el 61 % en invierno; 2 días en cama al año; querer secarse quita el 71 % de las mojaduras largas; la cabaña con comida enferma un tercio de lo que enferma el abrigo con hambre; 9 muertes por 100 partidas-año, sacadas de la mortalidad de fondo (P403), no sumadas.

@@ -102,3 +102,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apto con cambios, sin veto. Respuestas en `trabajo-tiempos-y-rendimientos.md` §10. Postura en la 16: b (catarro atado a invierno, hambre y agotamiento).
 - Vigilar: «escardar el mijo» en mayo (aún sin sembrar); correcciones de época que olvidan la base preindustrial −0,5 de `paleoambiente.md`; lecho de paja el año 1 (no hay paja).
 - Bloqueado: www.aemet.es. Verificados por buscador: Yetish 2015 (Curr Biol 25: 2862–2868), Wehr 1992 (J Sleep Res 1: 103–107), Ekirch 2001 (AHR 106: 343–387), Johnson y Eccles 2005 (Fam Pract 22: 608–613).
+
+## 16-12 (parte C de necesidades: mojarse y mal de pecho, 0048)
+- Apta con cambios, sin veto. Base en `salud-medicina-y-curacion.md` §7. Columela II 12, 9 leído en LacusCurtius (`Columella/de_Re_Rustica/2*.html`): 45 días de lluvia y fiestas sin arar.
+- Vigilar: el sayo «colgado de noche» (Estrabón: duermen en él); días de lluvia de AEMET = ≥ 1 mm; restas de mortalidad de fondo que dejan fuera el primer año; «enfermo del pecho» = también tisis.
+- Bloqueados: pmc.ncbi.nlm.nih.gov, www.hhs.gov, si.biostat.washington.edu, mirror.mscbs.gob.es.

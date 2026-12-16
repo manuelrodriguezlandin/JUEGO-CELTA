@@ -573,7 +573,7 @@ Cada día tiene su **tiempo** (lluvia por franjas, helada, calor), sacado del ti
 | Días de helada | 4,1 | 3 | 1,5 | 0,2 | 0 | 0 | 0 | 0 | 0 | 0,2 | 1 | 3,3 |
 | Días de calor | 0 | 0 | 0 | 0 | 0,5 | 1,5 | 3 | 3 | 1 | 0 | 0 | 0 |
 
-- **Base:** días de lluvia al año en Santiago, 139,5, y días de helada, enero 4,1 y año 13,3 (AEMET, `paleoambiente.md`, [CONSENSO]); enero de Lugo y de A Coruña, 14 días de lluvia. El reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo y el máximo de octubre a enero ([CONSENSO], `paleoambiente.md`); los días de calor son **equilibrio** sin dato. Persistencia 0,65, intensidades, tramos y modificadores: **equilibrio**. → Iria: normales mensuales de Santiago (bloqueado, `tareas-pc.md` §4.12).
+- **Base:** días de lluvia al año en Santiago, 139,5, y días de helada, enero 4,1 y año 13,3 (AEMET, `paleoambiente.md`, [CONSENSO]); enero de Lugo y de A Coruña, 14 días de lluvia. El reparto por meses es [RECONSTRUCCIÓN] con la forma de Lugo y el máximo de octubre a enero ([CONSENSO], `paleoambiente.md`); los días de calor son **equilibrio** sin dato. Persistencia 0,65, intensidades, tramos y modificadores: **equilibrio**. → Iria: normales mensuales de Santiago (bloqueado, `tareas-pc.md` §4.12). **Iria (16-12):** los «días de lluvia» de las normales de AEMET son días con **1 mm o más**; un día de solo orballo suele quedar por debajo y no entra en esa cuenta, así que los días con orballo del juego pueden ser algo más que 139,5 sin contradecir la fuente. La fila de la tabla suma **138**, no 139,5 (equilibrio; da igual, pero que la nota no diga otra cosa). Para el Hierro II, la corrección de `paleoambiente.md` (+0,3 °C de época y −0,5 de base preindustrial) no mueve las heladas de forma apreciable: vale la tabla actual. Persistencia 0,65: sin base leída, equilibrio.
 - **Medido** (100 semillas × 3 años de la fundación): 148 días de lluvia al año (139,5 + los años lluviosos), de 5,4 en julio a 17,3 en noviembre.
 
 ## 24. Mojarse y secarse (P395, P396)
@@ -590,7 +590,7 @@ Cada día tiene su **tiempo** (lluvia por franjas, helada, calor), sacado del ti
 
 ### 24.1 Empaparse
 
-- Al raso, con lluvia en la franja, se está **empapada** tras `empapar_min`: **150 min con orballo, 60 con lluvia y 20 con temporal**. Es el aguante del sayo de lana, en el que se envuelven (Estrabón III 3, 7; [RECONSTRUCCIÓN] que abrigue de la lluvia; cifras de **equilibrio**).
+- Al raso, con lluvia en la franja, se está **empapada** tras `empapar_min`: **150 min con orballo, 60 con lluvia y 20 con temporal**. Es el aguante del sayo de lana, en el que se envuelven (Estrabón III 3, 7; [RECONSTRUCCIÓN] que abrigue de la lluvia; cifras de **equilibrio**). **Iria:** Estrabón solo dice que visten sayos bastos y negros y duermen en ellos; no habla de lluvia ni de lana grasa o sin desengrasar. Que un paño grueso de lana resista un rato la lluvia y siga abrigando mojado es una propiedad general de la lana ([RECONSTRUCCIÓN]; sin ensayo leído con cifras).
 - Desde ese momento, cuenta el **episodio mojada**: minutos seguidos mojada, hasta que se seca.
 
 ### 24.2 Secarse
@@ -604,7 +604,7 @@ Cada día tiene su **tiempo** (lluvia por franjas, helada, calor), sacado del ti
 ### 24.3 La noche mojada
 
 - Quien se acuesta mojado (abrigo con temporal, o la persona llevada al raso con lluvia): todo lo que falta de noche cuenta en el episodio y la noche suma `mojado_frio_c` (**4 °C**) al frío de P378. Así, una noche mojada en el abrigo es mala para el sueño (§6.1) y para la salud (§27).
-- En la cabaña con techo nadie duerme mojado: el sayo se cuelga junto a las brasas ([RECONSTRUCCIÓN]).
+- En la cabaña con techo nadie duerme mojado: el sayo se seca junto al hogar en la velada y luego **se duermen envueltos en él**, como dice Estrabón (III 3, 7) ([RECONSTRUCCIÓN] el secado). _Iria: antes decía que el sayo se colgaba junto a las brasas para la noche, lo que choca con la fuente._
 
 ### 24.4 El aguante (P396, dato del director)
 
@@ -621,7 +621,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | Comportamiento | Actividades | Qué pasa |
 |---|---|---|
 | **A cubierto** (ya lo están) | descansar, moler, hilar y tejer, cuidar, reunirse en casa | Nada. Si su lugar era la croa, pasan a casa |
-| **Aplaza** (con lluvia o temporal en la franja) | labrar, sembrar y escardar, recolectar, cazar y pescar, construir | La franja se rehace entre lo de casa (moler, hilar, cuidar, descansar) con su flujo. Columela (II 12, 9) ya cuenta 45 días al año sin arar por lluvia y fiestas ([CONSENSO] sobre el texto) |
+| **Aplaza** (con lluvia o temporal en la franja) | labrar, sembrar y escardar, recolectar, cazar y pescar, construir | La franja se rehace entre lo de casa (moler, hilar, cuidar, descansar) con su flujo. Columela (II 12, 9: *pluviales quoque et feriarum […] quibus non aratur, dies quinque et quadraginta*) cuenta 45 días al año sin arar por lluvia y fiestas ([CONSENSO] sobre el texto; Iria: es Italia en el s. I d. C. y junta lluvia y fiestas, así que solo sirve de analogía para el principio de aplazar, no para la cifra) |
 | **Vuelve** | acarrear agua y leña; construir con orballo | Sale, y a los `vuelta_min` (**60**) de estar empapada vuelve a casa a secarse; el resto de la franja, en casa |
 | **Sigue** | pastorear; segar y trillar | No se deja: el ganado come igual y la siega no espera (0048: «sin romper el trabajo que no se puede dejar») |
 
@@ -693,7 +693,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 
 ### 28.2 Puede matar
 
-- **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, 0,45. Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio.
+- **Letalidad total del mal de pecho:** menos de 5 años 0,3; de 5 a 49, 0,15; de 50 a 64, 0,3; 65 o más, 0,45. Base: neumonía sin antibióticos, [RECONSTRUCCIÓN] por analogía ([SIN VERIFICAR]: no tengo cifras de antes de los antibióticos leídas; → Iria). Equilibrio. **Iria (16-12):** sigue [SIN VERIFICAR]; las fuentes con cifras por edad (Heffron 1939, *Pneumonia*; la tabla de mortalidad histórica sin antibiótico por edades de la IDSA de 2008) no se abren desde la nube (`tareas-pc.md` §4.13). Que la letalidad tenga forma de U, más alta en los muy pequeños y en los viejos, es [CONSENSO] de la medicina actual; las cifras son del estudio.
 - **Se reparte por días** (riesgo diario `h = 1 − (1 − L)^(1/D)`), así que lo que pasa cada día pesa: × 1,3 el día que nadie cuida, × 1,3 la noche con frío ≥ 4 o mojada, × (1 − 0,05 × nivel de `curar` de quien cuida / 10) (Iria: 5 % al máximo, `salud-medicina-y-curacion.md`).
 - **Muerte:** `DemographySystem::kill(world, id, death_cause::kRespiratory)`, causa nueva (4) al final de `death_cause`.
 - **Sale de la mortalidad de fondo, no se suma (P403):** en un castro con salud, la mortalidad de fondo de quien tiene 1 año o más se multiplica por (1 − `parte_respiratoria`), **0,15**. Medido: en condiciones normales el mal de pecho da el 11–13 % (menores de 5 y adultos) y el 25 % (50–64) de la mortalidad de fondo; la media del castro casi no cambia (S8), pero **el reparto depende de lo que haga el jugador**: abrigo, comida, descanso y cuidados.
@@ -734,7 +734,7 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 | **Clima** | la línea del tiempo de la franja: «Llueve fuerte», «orballo», «helada al amanecer», «aprieta el calor» |
 | **Ánimo** | la palabra de §29, solo si es la más fuerte del día |
 
-- **Con su causa siempre** (S10): «Boutius tose desde que se empapó con el ganado», «Comea ha cogido el catarro de su hijo», «Con el frío de esta época, Anderca ha cogido un catarro».
+- **Con su causa siempre** (S10): «Boutius tose desde que se empapó con el ganado», «Comea ha cogido el catarro de su hijo», «Con el invierno, Anderca ha cogido un catarro» (Iria: no «con el frío», porque que el frío lo cause está [DEBATIDO] y la causa interna es la estación).
 - **En el organizador:** `gente` añade solo lo notable (con calentura, mal de pecho, empapada más de 3 h); el parte da una línea por enfermo nuevo, otra por mal de pecho y una muerte con respeto («Murió Clutamus, el pequeño de Boutius, del mal de pecho. Tenía dos años.»). Una casa con dos enfermos o más, en una línea.
 - **Vista de pruebas** (`--pruebas`): horas mojada, exceso, probabilidad de cada causa y factores.
 - **Códice**, entrada «Mojarse y enfermar»: el catarro no lo causa el frío por sí solo ([DEBATIDO]); en el juego mojarse sube el riesgo como resumen de enfriarse; el contagio es real, pero aquí solo dentro de la casa; sin antibióticos, la pulmonía mataba sobre todo a niños pequeños y viejos ([RECONSTRUCCIÓN]); las cifras son del estudio.
