@@ -46,9 +46,25 @@ Talento: cada aptitud, la mitad de la media de los padres que se siguen y la mit
 
 `World::load` rechaza una partida con más de 20 000 años de días (`World::kMaxDaysElapsed`, tres veces el juego entero) o cuyo último año no cabe en el año de 32 bits (`test_serialization.cpp`).
 
-## Medidas (release, nube; `galsim_skill_criteria --semillas 20 --anios 50 --coste`)
+## Medidas (release, nube; `galsim_skill_criteria --semillas 20 --anios 50 --coste --comprobar`, 57 s, código 1)
 
-Ver el informe de la sesión en el tablón. Resumen de lo que se mide en esta etapa: M1 (hilar, madera; curar sin casos), M2, M3 (con el cuerpo del cazador como media de fuerza y destreza, P183), M4, M6 (curar; sin casos), M8 y M9. Fuera: M5 (ninguna actividad forja), la parte de M6 de las franjas de aprendices (no hay aprendizajes decididos), M7 (sin ventajas) y los avisos de M10.
+| Métrica | Resultado | Objetivo | |
+|---|---|---|---|
+| M1 hilar y tejer | 4 años desde los 6 (n = 240) | 3–8 | cumple |
+| M1 madera | 9 años desde los 10 (n = 6) | 3–8 | **no cumple** (por poco) |
+| M1 curar | sin casos: nadie nacido en la partida llega a 6 | 3–10 | no medible |
+| M1 molienda y cocina (sin objetivo) | 11 años | — | moler (dificultad 2) no enseña el 6 deprisa por P127 |
+| M2 | 8 de 20 castros cumplen; falla la **caza** (solo 10 de 20 tienen alguien ≥ 6); ≥ 9: 1,15 personas por castro (campo 19, molienda 5, hilar 1, en 20 castros); ningún 10 | ≥ 80 % | **no cumple** |
+| M3 (cuerpo = media de fuerza y destreza, P183) | máximo a los 45–49 (0,84); 0,77 a los 50–59 | máximo 30–45; ≥ 89 % hasta los 56 | cumple (justo) |
+| M4 | 20 de 20 | ≥ 95 % | cumple |
+| M6 curar | sin casos | ≥ 50 % | no medible |
+| M8 | 0,999 | 0,95–1,05 | cumple; `galsim_food_criteria --comprobar`: C1–C9 dentro (C3a +35,4 %, C3c +13,1 %, C1b 16,4 semanas) |
+| M9 | 20,5 s con habilidades y 16,1 s sin ellas para 20 partidas de 50 años (+19 a +28 % según la tanda; 0,3–0,4 µs por persona y día); `rendimiento_castro_15000` 1,5 s | sin recorridos por persona; 15 000 < 20 s | cumple |
+| M10 | ficha ≤ 12 líneas (prueba) | ≤ 12 | cumple; los avisos de subida, fuera |
+
+Fuera de esta etapa: M5 (ninguna actividad forja), la parte de M6 de las franjas de aprendices (no hay aprendizajes decididos), M7 (sin ventajas) y los avisos de M10.
+
+**Lo que dicen las cifras (para Roi):** la agenda da a los hombres unas 95 h de caza al año, frente a 600–1 100 de campo; la maqueta de `habilidades.md` §3.8 suponía bastantes más. Con eso la caza no llega al 6 en la mitad de los castros a los 50 años (M2). Lo arreglan el peso de `cazar_pescar` en `actividades.json` (0,25 por variante) o la segunda mitad de P136 (aprendices con su maestro), no las fórmulas. Moler, cocinar e hilar reciben 700–1 800 h al año: por eso su regla de práctica lleva menos parte (P175).
 
 ## Huellas
 
