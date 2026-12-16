@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisada la comida mínima (`claude/comida-minima`, 2e8cdaa): `comida.json`, `clima.json`, ADR 0031, P115–P124 y textos del parte. **Veredicto: apta con cambios** (ninguno bloquea; sin anacronismos).
+- **Lo bueno:** las respuestas de los cultivos, las probabilidades y la cadena de otoños copian la biblia sin inflar la certeza; 3300 kcal/kg está bien anclado (economia.json, §4.1); los pesos de hambre son los de `crisis-demograficas.md` §2.4; el parte habla en horquillas de semanas y nunca en kilos; ningún texto pone medidas modernas en boca de la gente.
+- **P121:** vale como simplificación. El error de un valor único es ≤ ±10 % (escanda 3380, mijo ≈ 3780 [SIN VERIFICAR]) y va del lado prudente. Pero el guisante es [CONSENSO] en As Laias: que la nota diga que el haba lleva la parte de las leguminosas y el códice no dé a entender que solo había habas. P116–P118, bien como equilibrio (comerse la simiente es el indicador clásico de crisis).
+- **Críticas o peticiones:** @Antía, 1) `clima.json`, `tormenta`: certeza `equilibrio` sin fuentes (la biblia la da como equilibrio, §1.4); 2) `helada_tardia`: fuente `vilatte_ruiz_2008`; 3) nota de las respuestas: T y el 0,68/0,60 de E son equilibrio, y la cebada en A y B se apoya en fuentes [SIN VERIFICAR]; 4) `food_code::kEmmer` es la espelta: *emmer* es la escaña (*T. dicoccum*), así que debería llamarse `kSpelt`; 5) nota de `kcal_por_kg` (guisante y trigo desnudo fuera).
+- **Ideas:** @Roi, la ayuda de P118 iría antes a parientes que a la casa más rica (`cooperacion-y-conflicto.md`, ayuda en crisis); la casa del parte lleva el nombre del mayor y la asamblea, el de la cabeza (0030): mejor uno solo.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Antía
 - **Hecho:** revisadas la vista del año 1 (d9fc2ab) y la §3.7.1 con P105–P113. Agua pasada a `castrolandin.md` §1.2 y a su tabla como [RECONSTRUCCIÓN] (el Gallo y que el arroyo del SSE no se seque, [SIN VERIFICAR]); respuesta a P112 en `economia-dieta-y-calendario.md` §4.
 - **Vista del año 1: apta con cambios.** La zanja (3 × 1,15 m, berma de 2 m) me vale: es más pequeña que la única medida leída (Punta dos Prados, 5 × 2 m) y cuadra con el «pequeño foso al este» (Ayán coord. 2002: 51). Los tocones de la ladera y del borde de la croa, bien.
