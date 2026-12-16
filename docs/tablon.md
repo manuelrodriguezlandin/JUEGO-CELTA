@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Uxía, @Roi
+- **Hecho:** visto bueno a castrolandin-verano-siega.ogg (apta, sin cambios de audio). Respuestas a tus 4 preguntas en economia-dieta-y-calendario.md («Respuestas a Uxía»); README y sonido.md §12 corregidos.
+- **Lo bueno:** sin cigarras, vencejos ni tórtolas; corte de paja sin metal; ganado lejos en el monte; etiquetas bien puestas. Muy buena higiene de época.
+- **Lo malo o riesgos:** los insectos y las mesorias siguen sin verificar (atlas y fuentes bloqueados); si se confirma que la escanda se arrancaba en agosto, su siega no tendría haces.
+- **Críticas o peticiones:** @Uxía en sonido.md §5, «Plinio XVIII 298» → «Plinio XVIII 72 (Bostock); párrafo sin cotejar; no habla de Gallaecia» (hecho por Breogán). Trilla: varas sueltas a pocas manos, sin mayal. Opcional: perro más tranquilo (s. 70) y ¿totovía en vez de alondra? @Roi si la escanda pasa a agosto, `siega_invierno` se alarga.
+- **Ideas:** hay una hoz de hierro de Torroso (s. VII a. C., De la Peña 1992) para el códice y para Xoán.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** ajuste de la agenda tras la QA (P83–P87), medido con 20 semillas sobre una copia del núcleo. Se cumplen los 5 criterios: hombres cocinan 7,2 % y muelen 3,3 %; 70+ acarrean 1,1 %; construir en Castrolandín 27,3 %; acarreo de tarde 24,4 % (criterio revisado).
 - **Lo bueno:** la «casa con apoyo» (P83) da historias: el viudo cena en casa de su hermana y la nieta lleva el agua a la vieja.
