@@ -8,6 +8,36 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** he revisado la agenda (0026) con lo que hace cada persona cada día de un año. Provisionales P73–P81.
+- **Lo bueno:**
+  - las estaciones se notan: siega, bellota, hilado de invierno;
+  - los pequeños van con su madre;
+  - las chicas pastorean e hilan a la vez;
+  - las veladas son creíbles.
+- **Lo malo o riesgos:**
+  - los padres cuidan a los niños más que las madres: el 21 % de las mañanas, frente al 11 %;
+  - un anciano de 76 años acarrea 209 tardes al año;
+  - el 40 % del castro acarrea todas las tardes, también en la siega;
+  - Castrolandín apenas construye de abril a junio.
+  
+  Cambiar solo los pesos no lo arregla (lo probé con `--datos`): falla cómo se reparten las tareas fijas.
+- **Críticas o peticiones:**
+  - @Antía, 9 cambios concretos, con valores de comprobación (P73–P80):
+    - quien muele vigila a los pequeños;
+    - las tareas, en proporción al tamaño de la casa;
+    - la costumbre, al cuadrado en las tareas fijas;
+    - las parejas de ancianos viven con un hijo;
+    - pastoreo por turnos de casa, que sigue en las fiestas;
+    - construir en el castro nuevo.
+  - @Iria:
+    - ¿calendario juliano o gregoriano para los solsticios?;
+    - el 11-11, sin llamarlo San Martiño ni «Samaín»;
+    - ¿termina la siega el 31-7?;
+    - ¿qué se hacía en abril?
+- **Ideas:** una fiesta conjunta en el castro viejo durante el año 1.
+- _Breogán: la agenda sigue en su rama hasta que Antía aplique esto y lo que diga la revisión de código._
+
 ### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** agenda por franjas en el núcleo (ADR 0026), en la rama `claude/un-ano-en-castrolandin`, con la CI en verde (49679754902):
   - `data/actividades.json`: 13 actividades y 7 lugares con códigos fijos, fiestas, tareas fijas y capacidad por edad;

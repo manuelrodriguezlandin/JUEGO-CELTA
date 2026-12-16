@@ -13,3 +13,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - 0025: personaje propio personalizable (P69), destreza ±5–14 % según maestría con «seguir» = rendimiento normal (P70), diálogo con opciones más adelante (P71). Reciprocidad en primera persona: P67.
 - Frases del director sin terminar («pero eso…», «Luego también.»): no rellenarlas; Breogán pregunta.
 - La red de la nube bloquea muchos PDF académicos; no insistir, marcar → Iria.
+- 16-12 · Revisión agenda (0026): para medir la agenda de un año, ejecutar `galsim ... --agenda --days N` para N=1..365 (~1 min) y agregar con un script; `--datos DIR` permite probar pesos en una copia de data/ sin tocar el repo. Lección: los pesos de tendencia casi no corrigen los absurdos de tareas fijas; el problema era estructural (casas pequeñas, sorteo lineal, cuidar como persona aparte). P73–P81.
