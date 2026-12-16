@@ -74,7 +74,7 @@
         "decision_ronda_4_fundacion"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cabaña perecedera hacia el 300 a. C. [RECONSTRUCCIÓN] (§7.1; Castrolandín, fase más antigua publicada con fondo de cabaña perecedera, Parcero-Oubiña et al. 2009: 100). 90 jornadas (40–150) de equilibrio repartidas en 13 tareas (P307). Vida de cubierta y postes, equilibrio (P312). Postes con viga perimetral (construccion.md §10.1, 2)."
+      "nota": "Cabaña perecedera hacia el 300 a. C. [RECONSTRUCCIÓN] (§7.1; Castrolandín, fase más antigua publicada con fondo de cabaña perecedera, Parcero-Oubiña et al. 2009: 100). 90 jornadas (40–150) de equilibrio repartidas en 13 tareas (P307). Vida de cubierta y postes, equilibrio (P312). Postes con viga perimetral (construccion.md §10.1, 2). Vida de cubierta y postes: equilibrio. Analogías: teito de Piornedo, más de 5 años con reparación anual y unos 20 en total [SIN VERIFICAR]; reconstrucciones británicas en pie 13–21 años (Butser, Castell Henllys y St Fagans, según Mytum y Meek 2020, [SIN VERIFICAR], tareas-pc §4.11). capacidad_m2_persona: equilibrio (construccion.md §6.1)."
     },
     {
       "id": "abrigo",
@@ -113,7 +113,7 @@
       "capacidad_m2_persona": 2.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion.md",
-      "nota": "P64: varas apoyadas en una rama o un tronco, cubiertas de brezo, helecho o tepes; 3 jornadas; dura 120–200 días. Sin base arqueológica directa: equilibrio."
+      "nota": "P64: varas apoyadas en una rama o un tronco, cubiertas de brezo, helecho o tepes; 3 jornadas; dura 120–200 días. Sin base arqueológica directa: equilibrio. capacidad_m2_persona: equilibrio (construccion.md §6.1)."
     },
     {
       "id": "reparar_cubierta",
@@ -136,7 +136,7 @@
         "izco_brezales_2006"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Reparación parcial y en primavera (§7.1 bis, 5: Piornedo y Escocia por analogía, [SIN VERIFICAR]); las jornadas de las tareas 6 y 7 por lo que falte de cubierta (P312). Fuente: la roza del monte para cubiertas y camas."
+      "nota": "Reparación parcial y en primavera (§7.1 bis, 5: Piornedo y Escocia por analogía, [SIN VERIFICAR]); las jornadas de las tareas 6 y 7 por lo que falte de cubierta (P312). Fuente: la roza del monte para cama y abono (Izco et al. 2006: 17–19); su uso en cubiertas es analogía."
     },
     {
       "id": "replanteo",
@@ -598,7 +598,7 @@
         "martin_seijo_2015"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Solo tras la siega; paja guardada al empezar la fundación: 0 (§7.1 bis, 3). Sin colmo de centeno. Iria, 16-12."
+      "nota": "Solo tras la siega; paja guardada al empezar la fundación: 0 (§7.1 bis, 3). Sin colmo de centeno. Iria, 16-12. (cultivo de cereal en Castrolandín; solo resumen)"
     },
     {
       "id": "brezo",
@@ -628,7 +628,7 @@
         "izco_brezales_2006"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cubierta del primer año (§7.1 bis, 3). Dura algo menos que la paja: ×0,8, equilibrio (§7.1 bis, 5c)."
+      "nota": "Cubierta del primer año (§7.1 bis, 3). Dura algo menos que la paja: ×0,8, equilibrio (§7.1 bis, 5c). Izco documenta la roza del monte para cama y abono, no para cubiertas: el brezo como cubierta es analogía [RECONSTRUCCIÓN]."
     },
     {
       "id": "retama",
@@ -685,10 +685,10 @@
       "duracion": 0.8,
       "certeza": "reconstruccion",
       "fuentes": [
-        "izco_brezales_2006"
+        "biblia_herramientas_hierro_ii"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Cubierta posible del primer año (§7.1 bis, 3). Sin dato de meses ni de duración: todo el año y ×0,8, equilibrio."
+      "nota": "Cubierta posible del primer año, por analogía general [RECONSTRUCCIÓN]; ningún resto de cubierta de junco en castros [SIN VERIFICAR]. Sin dato de meses ni de duración: todo el año y ×0,8, equilibrio."
     },
     {
       "id": "roble",
@@ -778,7 +778,7 @@
         "parcero_oubina_2000"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "1,6–2,4 m³ para las paredes y unos 0,6 m³ para el suelo; cestos de 25 kg (§7.1 bis). El entorno de 15 minutos, por analogía con Praderrei (Parcero 2000: 80)."
+      "nota": "1,6–2,4 m³ para las paredes y unos 0,6 m³ para el suelo; cestos de 25 kg (§7.1 bis). El entorno de 15 minutos, por analogía con Praderrei (Parcero 2000: 80). Volúmenes: cálculo propio [RECONSTRUCCIÓN]; Parcero 2000 solo respalda el entorno de 15 minutos."
     },
     {
       "id": "campos",
@@ -867,9 +867,13 @@
       "codigo": 1,
       "nombre": "Hacha de hierro",
       "habilidad": "metal",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "pena_santos_1992"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "El hierro se trabaja en Galicia desde finales del s. VII a. C. (Peña Santos 1992: 381). Hacha y azuela de hierro en un castro gallego del Hierro II: sin hallazgo comprobado [SIN VERIFICAR]. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "azuela",
@@ -877,9 +881,13 @@
       "codigo": 2,
       "nombre": "Azuela de hierro",
       "habilidad": "metal",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "pena_santos_1992"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "El hierro se trabaja en Galicia desde finales del s. VII a. C. (Peña Santos 1992: 381). Hacha y azuela de hierro en un castro gallego del Hierro II: sin hallazgo comprobado [SIN VERIFICAR]. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "hoz",
@@ -887,9 +895,13 @@
       "codigo": 3,
       "nombre": "Hoz o podón de hierro",
       "habilidad": "metal",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "pena_santos_1992",
+        "gonzalez_gomez_aguero_2022"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Hoces de hierro desde finales del s. VII a. C. en Galicia (Torroso) y en el Hierro II en la Peña del Castro (León). Que hubiera una por casa en Castrolandín hacia el 300 a. C. es [RECONSTRUCCIÓN]: útil escaso y valioso. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "cunas",
@@ -897,9 +909,12 @@
       "codigo": 4,
       "nombre": "Cuñas de madera",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "mazo",
@@ -907,9 +922,12 @@
       "codigo": 5,
       "nombre": "Mazo de madera",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "palanca",
@@ -917,9 +935,12 @@
       "codigo": 6,
       "nombre": "Palanca de madera",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "palo_cavar",
@@ -927,9 +948,12 @@
       "codigo": 7,
       "nombre": "Palo de cavar",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "laya",
@@ -937,9 +961,13 @@
       "codigo": 8,
       "nombre": "Laya de madera",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii",
+        "gonzalez_gomez_aguero_2022"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. La laya de hierro de la Peña del Castro (León, ss. II–I a. C.), como analogía. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "pison",
@@ -947,9 +975,12 @@
       "codigo": 9,
       "nombre": "Pisón",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "estacas",
@@ -957,9 +988,12 @@
       "codigo": 10,
       "nombre": "Estacas",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "cestos",
@@ -967,9 +1001,12 @@
       "codigo": 11,
       "nombre": "Cestos",
       "habilidad": "cesteria_cuerda",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "cuerda",
@@ -977,9 +1014,12 @@
       "codigo": 12,
       "nombre": "Cuerda vegetal",
       "habilidad": "cesteria_cuerda",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Madera, cestería y fibra no se conservan: [RECONSTRUCCIÓN] por necesidad técnica. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "escalera",
@@ -987,9 +1027,12 @@
       "codigo": 13,
       "nombre": "Escalera de tronco con muescas",
       "habilidad": "madera",
-      "certeza": "equilibrio",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "biblia_herramientas_hierro_ii"
+      ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Herramientas hacia el 300 a. C. [RECONSTRUCCIÓN] de la biblia (§7.1 bis, 6, y la tabla de herramientas de economia-dieta-y-calendario.md): hierro para hacha, azuela y hoz; madera para lo demás; sin sierra ni clavos. Dadas por presentes hasta la etapa 4. Va como equilibrio hasta que tenga su entrada en fuentes.json (pendiente, Iria)."
+      "nota": "Tronco con muescas como la solución más sencilla [RECONSTRUCCIÓN]. Dadas por presentes hasta la etapa 4."
     },
     {
       "id": "solar_01",
@@ -1311,12 +1354,12 @@
         2,
         3
       ],
-      "certeza": "reconstruccion",
+      "certeza": "equilibrio",
       "fuentes": [
-        "decision_asamblea"
+        "decision_obras_comunes"
       ],
       "documento": "docs/diseno/construccion.md",
-      "nota": "Temporada baja en que una casa sin vivienda abre su cabaña: de septiembre a marzo (0018 §5)."
+      "nota": "Temporada baja (0018 §5); los meses, equilibrio."
     },
     {
       "id": "invierno",
@@ -1487,11 +1530,11 @@
     {
       "id": "siembra_coste_norma",
       "tipo": "parametro",
-      "valor": 0.5,
+      "valor": 0.45,
       "unidad": "factor",
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Siembra de primavera × (1 − este factor × L) por la norma 100 (P315)."
+      "nota": "Siembra de primavera × (1 − este factor × L) por la norma 100 (P315). 0,45 desde P368 (Roi; antes 0,5, K4 al borde con −19,9 %)."
     },
     {
       "id": "ventana_siembra_dias",

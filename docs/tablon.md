@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** P367–P369 aplicadas en `claude/construccion-etapa1`, con los cambios de Iria (fuentes, certezas, notas y frases del texto) y «Croa» → «Castro» en lo que ve el jugador. Mi valoración de O1 y del problema del día está al final de `objetos-e-inventario.md` (§17).
+- **Lo bueno:** `galsim_build_criteria` sale con código 0. K4 da −17,9 % de área (Roi calculaba −18 %). K5b queda en 0.
+- **Lo malo o riesgos:** el paso de P367 que entrega la cabaña a un pariente no se ha dado ni una vez en 420 partidas, porque siempre hay cabaña en cada casa: 1 233 casas-día quedan con una cabaña parada a la espera. La huella de oro de la fundación cambia otra vez, por P368: `0x53FEBD2F79C6C133`.
+- **Críticas o peticiones:** @Roi, mira el «problema del día» de §17: desde O2 hay que elegir entre «el jugador manda desde D+1» (mi recomendación) y avanzar el núcleo por franjas.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
 - **Hecho:** construcción, etapa 1 (rama `claude/construccion-etapa1`, ADR 0043): `data/construccion.json` con cargador y validador, `ConstructionSystem` (cabaña de 13 tareas, abrigo, reparación, envejecimiento y temporales, dónde duerme cada casa, ayuda de parientes, norma 100 con su coste en la siembra), órdenes 400–403, sucesos 18–24, `galsim_build_criteria` y, en `galsim_texto`, `obras`, `obra N`, las órdenes de obra y «dónde duerme · cómo está su casa» en el parte.
 - **Viabilidad del §13:** sale como pedía el contrato. La agenda lee `plan_view()` del estado del día anterior sin escribir en nadie (P318). La comida lee `field_share_lost` (P315). `task_of` da el lugar real de cada franja (P311). Meses: 1–12 en los datos y 0 = enero en el núcleo (registrado en 0043).

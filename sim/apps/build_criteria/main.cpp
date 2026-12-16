@@ -24,6 +24,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/scenario.hpp"
 
@@ -104,7 +105,9 @@ std::int64_t spring_area(const FoodSystem& food, const World& world, SettlementI
 // Counters of absurd cases (K5).
 struct Absurd {
     std::int64_t opened_second = 0;  // a house opened a hut while it had one being built
-    std::int64_t two_huts = 0;       // house-days with two huts being built after two houses became one
+    std::int64_t two_huts = 0;       // house-days with two huts of one house advancing (must stay 0, P367)
+    std::int64_t parked = 0;         // house-days with a second hut waiting unworked (P367)
+    std::int64_t handed = 0;         // huts handed over to kin (kWorkHandedOver)
     std::int64_t minors = 0;     // under-age people assigned
     std::int64_t ghost = 0;      // work-days that advanced without anybody
     std::int64_t build_slots = 0;
@@ -116,6 +119,7 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
     const auto works = c.works();
     if (done_before.size() < works.size()) done_before.resize(works.size(), -1);
     std::vector<std::pair<PersonId, WorkId>> open;
+    std::vector<std::uint8_t> advanced(works.size(), 0);
     for (const auto& w : works) {
         std::int64_t done = 0;
         for (const auto& t : w.tasks) done += t.done.raw();
@@ -127,6 +131,7 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
             if (p != nullptr && !p->is_dead()) open.emplace_back(agenda.household_of(w.owner), w.id);
         }
         if (before < 0 || done <= before || c.worked_day() != world.days_elapsed() - 1) continue;
+        advanced[w.id - 1] = 1;
         bool someone = false;
         for (const auto& a : c.today()) someone = someone || a.work == w.id;
         if (!someone) ++out.ghost;
@@ -136,14 +141,15 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
         if (open[i].first != open[i - 1].first || open[i].first == kNobody) continue;
         // A second hut opened by a house that had one is absurd; two huts in
         // a house because two houses became one (a union, an orphan taken in)
-        // are counted apart.
+        // are handed to kin or wait unworked (P367): both advancing is absurd.
         const auto* first = c.find(open[i - 1].second);
         const auto* second = c.find(open[i].second);
         const std::int64_t newest = std::max(first->opened, second->opened);
         if (first->opened != second->opened && newest >= world.days_elapsed() - 1) {
             ++out.opened_second;
         } else if (newest < world.days_elapsed() - 1) {
-            ++out.two_huts;
+            ++out.parked;
+            if (advanced[first->id - 1] != 0 && advanced[second->id - 1] != 0) ++out.two_huts;
         }
     }
 }
@@ -270,6 +276,7 @@ YearOne play_year_one(std::uint64_t seed, const std::string& data_dir, std::int6
     const FoodLedger* ledger = setup.food->ledger(castro);
     r.hunger_deaths = ledger != nullptr ? ledger->hunger_deaths : 0;
     r.absurd.minors = c.stats().minors;
+    for (const Event& e : world.events().events()) r.absurd.handed += e.kind == event_kind::kWorkHandedOver ? 1 : 0;
     r.absurd.build_slots = c.stats().build_slots;
     r.absurd.lost_slots = c.stats().lost_slots;
     r.hard = c.stats().hard_hours;
@@ -333,6 +340,7 @@ LongRun play_long(std::uint64_t seed, const std::string& data_dir, int years) {
     r.hard = st.hard_hours;
     r.hard_able = st.hard_hours_able;
     r.absurd.minors = st.minors;
+    for (const Event& e : world.events().events()) r.absurd.handed += e.kind == event_kind::kWorkHandedOver ? 1 : 0;
     r.absurd.build_slots = st.build_slots;
     r.absurd.lost_slots = st.lost_slots;
     return r;
@@ -409,6 +417,8 @@ int main(int argc, char** argv) {
         for (const YearOne* y : {&a, &c}) {
             absurd.opened_second += y->absurd.opened_second;
             absurd.two_huts += y->absurd.two_huts;
+            absurd.parked += y->absurd.parked;
+            absurd.handed += y->absurd.handed;
             absurd.minors += y->absurd.minors;
             absurd.ghost += y->absurd.ghost;
             absurd.build_slots += y->absurd.build_slots;
@@ -453,6 +463,8 @@ int main(int argc, char** argv) {
         hard_able += r.hard_able;
         absurd.opened_second += r.absurd.opened_second;
         absurd.two_huts += r.absurd.two_huts;
+        absurd.parked += r.absurd.parked;
+        absurd.handed += r.absurd.handed;
         absurd.ghost += r.absurd.ghost;
         absurd.minors += r.absurd.minors;
         absurd.build_slots += r.absurd.build_slots;
@@ -489,8 +501,11 @@ int main(int argc, char** argv) {
                      fmt("%.0f, %.0f, %.0f", static_cast<double>(absurd.opened_second), static_cast<double>(absurd.minors),
                          static_cast<double>(absurd.ghost)),
                      absurd.opened_second == 0 && absurd.minors == 0 && absurd.ghost == 0});
-    lines.push_back({"K5b", "casa con dos cabañas a medias porque dos casas se juntaron (0 casos)",
-                     fmt("%.0f casas-día", static_cast<double>(absurd.two_huts)), absurd.two_huts == 0});
+    lines.push_back({"K5b", "casa que trabaja a la vez en dos cabañas tras juntarse con otra (0 casos; P367)",
+                     fmt("%.0f casas-día; %.0f cabañas pasadas a parientes", static_cast<double>(absurd.two_huts),
+                         static_cast<double>(absurd.handed)) +
+                         fmt(", %.0f casas-día con una cabaña parada a la espera", static_cast<double>(absurd.parked)),
+                     absurd.two_huts == 0});
     lines.push_back({"K5", "franjas de construir sin obra: < 2 %",
                      fmt("%.2f %% de %.0f franjas", 100 * lost, static_cast<double>(absurd.build_slots)), lost < 0.02});
     if (long_seeds > 0) {

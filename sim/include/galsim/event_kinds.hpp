@@ -99,6 +99,10 @@ inline constexpr std::uint32_t kWorkDeclined = 23;
 // subject = work, object = 0, value = build_code condition (0 sound, 1
 // leaking, 2 roofless, 3 twisted).
 inline constexpr std::uint32_t kWorkCondition = 24;
+// kWorkHandedOver: a house that holds two huts being built (two houses became
+// one) hands the less advanced one to the nearest kin house without a hut
+// (P367). subject = work, object = new reference person, value = previous one.
+inline constexpr std::uint32_t kWorkHandedOver = 25;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

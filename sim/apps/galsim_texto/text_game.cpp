@@ -723,7 +723,7 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kFeast: {
                 if (e.object == food_code::kFirstPasturesFeast) {
                     const std::string line =
-                        when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en la croa.";
+                        when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en el castro.";
                     if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
                     if (e.value == 0) {
                         lines.push_back(when + "la casa de " + plain_name(e.subject) +
@@ -764,13 +764,20 @@ void TextGame::report(std::ostream& out) {
                 const std::string work = work_label(e.subject);
                 if (e.value == build_code::kLeaking) lines.push_back(when + "la cubierta de " + work + " gotea.");
                 if (e.value == build_code::kRoofless) lines.push_back(when + work + " se queda sin cubierta.");
-                if (e.value == build_code::kTwisted) lines.push_back(when + "los postes de " + work + " se tuercen.");
+                if (e.value == build_code::kTwisted) {
+                    lines.push_back(when + "los postes de " + work + " se pudren por el pie y la casa se ladea.");
+                }
                 break;
             }
             case event_kind::kWorkClosed:
                 if (e.value == event_kind::work_close::kRuined) lines.push_back(when + work_label(e.subject) + " se viene abajo.");
                 if (e.value == event_kind::work_close::kLeft) lines.push_back(when + "se deja " + work_label(e.subject) + ".");
                 if (e.value == event_kind::work_close::kFinished) lines.push_back(when + "queda arreglada la cubierta: " + work_label(e.subject) + ".");
+                break;
+            case event_kind::kWorkHandedOver:
+                lines.push_back(when + "la casa de " + plain_name(static_cast<PersonId>(e.value)) +
+                                " ya tiene otra cabaña a medias y pasa esta (obra " + std::to_string(e.subject) +
+                                ") a la de " + plain_name(e.object) + ", pariente suya.");
                 break;
             case event_kind::kWorkDeclined:
                 lines.push_back(when + "orden " + std::to_string(e.subject) + ": " +
@@ -1655,7 +1662,7 @@ std::string TextGame::house_state_text(PersonId member) const {
         switch (w->condition) {
             case build_code::kLeaking: text = "la cubierta gotea"; break;
             case build_code::kRoofless: text = "sin cubierta"; break;
-            case build_code::kTwisted: text = "los postes se tuercen"; break;
+            case build_code::kTwisted: text = "los postes se pudren por el pie y la casa se ladea"; break;
             default: text = w->roof < data.params.roof_repair ? "la cubierta pide arreglo" : "la cubierta aguanta"; break;
         }
         if (w->status == build_code::kHabitable) {
@@ -1739,7 +1746,9 @@ void TextGame::show_work(std::string_view number, std::ostream& out) const {
     const ConstructionData& data = construction_->data();
     const BuildWorkDef& def = data.works[w->type];
     out << def.name << " · obra " << w->id << (w->owner != kNobody ? " · casa de " + name_of(w->owner) : std::string())
-        << " · empezada el " << format_date_es(date_from_days(world_.config().start_year, w->opened)) << "\n";
+        << (w->initial > Fixed::zero() ? std::string(" · empezada antes de la salida")
+                                        : " · empezada el " + format_date_es(date_from_days(world_.config().start_year, w->opened)))
+        << "\n";
     if (def.cls == build_code::kHouse || def.cls == build_code::kShelter) {
         out << "  " << metres(w->diameter_dm) << " de diámetro";
         if (w->cover < data.materials.size()) out << ", cubierta de " << lower_first(data.materials[w->cover].name);
@@ -1750,7 +1759,7 @@ void TextGame::show_work(std::string_view number, std::ostream& out) const {
                          : w->status == build_code::kFinished  ? "acabada"
                                                                : "cerrada";
     out << "  Estado: " << status << (w->paused ? " (parada)" : "") << ". Avance " << construction_->progress(*w) / 10
-        << " %; para entrar a vivir, " << construction_->habitable_progress(*w) / 10 << " %. Horas de trabajo: "
+        << " %; para entrar a vivir, " << construction_->habitable_progress(*w) / 10 << " %. Horas de trabajo en el cerro nuevo: "
         << w->real_hours.round_int() << ".\n";
     const bool today = construction_->worked_day() == world_.days_elapsed();
     for (std::size_t i = 0; i < w->tasks.size(); ++i) {
@@ -1780,7 +1789,11 @@ void TextGame::show_work(std::string_view number, std::ostream& out) const {
         out << "  Cubierta: " << (w->roof * Fixed::from_int(100)).floor_int() << " % ("
             << grade_word(data.grade_of(w->roof_quality)) << "); postes: " << (w->posts * Fixed::from_int(100)).floor_int()
             << " % (" << grade_word(data.grade_of(w->posts_quality)) << ").";
-        if (w->owner != kNobody) out << " " << house_state_text(w->owner) << ".";
+        if (w->owner != kNobody) {
+            std::string state = house_state_text(w->owner);
+            if (!state.empty() && state[0] >= 'a' && state[0] <= 'z') state[0] = static_cast<char>(state[0] - 'a' + 'A');
+            out << " " << state << ".";
+        }
         out << "\n";
     }
 }
@@ -1806,7 +1819,7 @@ void TextGame::build_order(const std::string& command, std::span<const std::stri
     OrderRequest request;
     if (command == "sugerir-obra") {
         if (words.size() < 2) {
-            out << "Di la casa (una persona, por nombre o número) y la obra: cabana, abrigo o reparar.\n";
+            out << "Di la casa (una persona, por nombre o número) y la obra: cabaña, abrigo o reparar.\n";
             return;
         }
         const std::vector<PersonId> who = find_people(words[0]);
@@ -1816,13 +1829,13 @@ void TextGame::build_order(const std::string& command, std::span<const std::stri
             return;
         }
         const std::string kind = lower_ascii(words[1]);
-        const std::uint8_t cls = kind == "cabana" ? build_code::kHouse
+        const std::uint8_t cls = kind == "cabana" || kind == "cabaña" ? build_code::kHouse
                                  : kind == "abrigo" ? build_code::kShelter
                                  : kind == "reparar" ? build_code::kRepair
                                                      : 0xFF;
         const BuildWorkDef* def = cls == 0xFF ? nullptr : data.first_of_class(cls);
         if (def == nullptr) {
-            out << "La obra puede ser cabana, abrigo o reparar.\n";
+            out << "La obra puede ser cabaña, abrigo o reparar.\n";
             return;
         }
         request.kind = order_kind::kSuggestWork;
@@ -1848,7 +1861,7 @@ void TextGame::build_order(const std::string& command, std::span<const std::stri
             numbers.push_back(*dm);
         }
         if (numbers.size() > 3) {
-            out << "Como mucho: x y (en metros desde el centro de la croa) y el diámetro.\n";
+            out << "Como mucho: x y (en metros desde el centro del castro) y el diámetro.\n";
             return;
         }
         const auto pack = [](std::int32_t low, std::int32_t high) {
@@ -2055,7 +2068,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
-               "  sugerir-obra <casa> cabana|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
+               "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
                "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
                "  pausar <n.º>   ·   seguir-obra <n.º>   ·   dejar <n.º> (solo si no ha pasado del replanteo, o un abrigo)\n"

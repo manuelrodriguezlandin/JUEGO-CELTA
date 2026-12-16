@@ -725,6 +725,57 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
         }
     }
 
+    // 1b. Two huts being built in one house (two houses became one: a union,
+    // an orphan taken in; P367): the most advanced stays; each other goes to
+    // the nearest kin house without a hut nor a dwelling (with an adult), else
+    // it waits, unworked, until the house splits again.
+    std::vector<std::uint8_t> parked(works_.size(), 0);
+    {
+        std::vector<std::vector<WorkId>> building(houses_.size());
+        std::vector<std::uint8_t> has_home(houses_.size(), 0);
+        for (const Work& w : works_) {
+            if (w.settlement != settlement || w.status == kClosed || w.owner == kNobody || data_.works[w.type].cls != kHouse) continue;
+            const std::uint32_t h = house_idx(w.owner);
+            if (h == kNoHouse) continue;
+            has_home[h] = 1;
+            if (w.status == kBuilding) building[h].push_back(w.id);
+        }
+        for (std::size_t h = 0; h < houses_.size(); ++h) {
+            if (building[h].size() < 2) continue;
+            WorkId keep = building[h].front();
+            for (const WorkId id : building[h]) {
+                if (habitable_progress(works_[id - 1]) > habitable_progress(works_[keep - 1])) keep = id;
+            }
+            for (const WorkId id : building[h]) {
+                if (id == keep) continue;
+                Work& w = works_[id - 1];
+                std::size_t target = SIZE_MAX;
+                std::int32_t best = p.max_kinship + 1;
+                for (std::size_t k = 0; k < houses_.size(); ++k) {
+                    if (k == h || has_home[k] != 0) continue;
+                    bool adult = false;
+                    for (const PersonId m : houses_[k].members) {
+                        adult = adult || People::age_years(all[m - 1], today) >= agenda.params.adult_age;
+                    }
+                    if (!adult) continue;
+                    const std::optional<std::int32_t> g = kin_gens(people, houses_[h].ref, houses_[k].ref);
+                    if (!g || *g >= best) continue;
+                    best = *g;
+                    target = k;
+                }
+                if (target == SIZE_MAX) {
+                    parked[id - 1] = 1;
+                    continue;
+                }
+                const PersonId before = w.owner;
+                w.owner = houses_[target].ref;
+                w.foreman = kNobody;
+                has_home[target] = 1;
+                world.record_event(event_kind::kWorkHandedOver, w.id, w.owner, before);
+            }
+        }
+    }
+
     // 2. Dwellings: each house uses its best one; the others go to roofless kin (P313).
     for (House& h : houses_) h.dwelling = kNoWork;
     const auto better = [&](const Work& a, const Work& b) {
@@ -790,7 +841,7 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
         if (w.settlement != settlement || w.status == kClosed || w.owner == kNobody) continue;
         const std::uint32_t h = house_idx(w.owner);
         if (h == kNoHouse) continue;
-        avail[w.id - 1] = available(w, month);
+        avail[w.id - 1] = w.id - 1 < parked.size() && parked[w.id - 1] != 0 ? 0U : available(w, month);
         done_start[w.id - 1] = done_mask(w);
         if (avail[w.id - 1] == 0) continue;
         own[h].push_back(w.id);

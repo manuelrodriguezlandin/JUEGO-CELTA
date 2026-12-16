@@ -49,7 +49,7 @@
       "id": "croa",
       "tipo": "lugar",
       "codigo": 1,
-      "nombre": "Croa",
+      "nombre": "Castro",
       "cerca_de_casa": true,
       "certeza": "reconstruccion",
       "fuentes": ["ayan_coord_2002"],

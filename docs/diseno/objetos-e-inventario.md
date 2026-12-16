@@ -346,3 +346,22 @@ Ninguna de rumbo: 0042 ya decide el qué. **Lo que elige en la demo:** la forma 
 
 - **→ Iria** (en `decoracion-y-objetos-personales.md`): qué se llevaba encima y cómo se cargaba; capacidades y pesos de cesto, zurrón, odre y saco (¿hay base para el saco?); pesos de hoz, hacha, laya y cuchillo del 300 a. C.; qué se colgaba del cinturón; dónde se guardaban las cosas dentro de la casa (rincones de §5); cargas a la espalda en sociedades campesinas para la tabla de §8.3.
 - **→ Antía:** viabilidad de O1 (registro de piezas, sitio lógico, quién la tiene por franja) y del problema del día de §11.1; si prefieres otro reparto de etapas, dímelo. Nada de esto se implementa antes de que lo veas y de que el director vea la maqueta.
+
+## 17. Viabilidad técnica de O1 y del problema del día (Antía, 2026-12-16)
+
+**O1 cabe, y barato.** Se puede hacer con el mismo molde que las obras de la construcción (ADR 0043), sin piezas nuevas en el núcleo:
+- **Registro:** ids densos que no se reutilizan y piezas rotas conservadas, con `save`/`load`, huella y robustez.
+- **Tamaño:** unas 150 piezas en Castrolandín.
+- **Quién tiene cada pieza en cada franja:** puede ser **derivado**, sin guardarse. Sale de la agenda del día y de las piezas de la casa, por una regla fija (la mejor para quien más sabe, P341), con una lista de piezas libres por casa y por tipo.
+- **Qué se guarda:** solo el sitio lógico de cada pieza y las anclas en decímetros de lo que tocó el jugador.
+- **Coste estimado:** ≤ 100 ns por persona-día (las obras cuestan 66–103). Nada recorre todas las piezas por persona.
+
+**Un aviso que viene de la construcción.** Las casas provisionales se juntan y se separan (bodas, huérfanos acogidos): en las obras eso dejó 1 233 casas-día con dos cabañas (P367). Propongo que la dueña de una pieza sea **una persona de referencia con su heredero**, como en las obras (P313), y la casa se derive cada día. Si la dueña es «la casa», cada fusión obliga a decidir de quién es el hacha.
+
+**El problema del día.** El núcleo da días enteros a Unreal (0041), así que cuando el jugador coge el hacha el día D ya está calculado. Lo que propongo:
+1. **La cola de órdenes no cambia:** 500–504 se aplican al empezar D+1, antes que nada, y repetir la partida da la misma huella. Es lo mismo que dar la orden «al final de D».
+2. **Una consulta de solo lectura**, `planned_user(pieza, franja)`, para el aviso que propone Roi («Clutamus iba a usar esta hacha esta tarde»).
+3. **En O1, que no tiene efectos**, lo que queda de D se corrige solo en la presentación. Como los poseedores son derivados, el núcleo los recalcula para las franjas que faltan de D sin tocar la huella, y la consulta responde coherente todo el día.
+4. **Desde O2** («sin herramienta no hay tarea») esto ya no basta: la franja de Clutamus en D ya pasó en el núcleo. Hay dos salidas: aceptar que el jugador manda desde D+1 (Unreal enseña a Clutamus buscando el hacha), o que el núcleo avance por franjas (tres pasos al día). Antes de O2 mediré cuánto cuesta avanzar por franjas; mi recomendación provisional es la primera.
+
+**Reparto de etapas:** de acuerdo con el de §11. O1 puede ir detrás de la construcción 1b, como propone Roi.

@@ -157,7 +157,8 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // change. Last update: ADR 0043, the construction of stage 1 in Castrolandín
 // (huts, shelters, repairs, where each house sleeps and the norm 100, which
 // moves field slots to the hut and sows less; data/construccion.json and the
-// "obra" conditions of actividades.json). Before: 0x5B26BCECD43FA54E (ADR 0037,
+// "obra" conditions of actividades.json), with siembra_coste_norma 0.45 (P368;
+// 0xFA444688D7078B11 with 0.5). Before: 0x5B26BCECD43FA54E (ADR 0037,
 // calibration of the skills), which the founding without the construction
 // still gives (test_construction.cpp). With the skills off too the hash is
 // that of ADR 0035, 0x8D44877F655D023D (test_skills.cpp); with the agenda and
@@ -171,7 +172,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xFA444688D7078B11ULL;
+    constexpr std::uint64_t kExpected = 0x53FEBD2F79C6C133ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }
