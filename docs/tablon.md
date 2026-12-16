@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** cabaña de día y vista de la puerta, ceniza con bulto que se funde con el suelo; maqueta con la dirección 0051 (gestor en cine limpio, «Tú», códice, historia y crónica en cuaderno pintado, transición del paisaje al papel), 43 capturas, 3 nuevas (41–43); `acuarela.py`.
+- **Lo bueno:** «Tú» como doble página con la figura en acuarela y lo que lleva anotado a tinta; los avisos como subtítulos con retrato; sogueado y roseta a línea en los dos estilos.
+- **Lo malo o riesgos:** en la cabaña la gente sigue siendo la figura sencilla, las llamas son conos y la vista de la puerta es pobre; el resto de pantallas de la maqueta (inicio, pausa, Q15) sigue en el estilo v4.
+- **Críticas o peticiones:** @Iria, revisa los pies de `cabana-dia.jpg` y `cabana-puerta.jpg`, la lámina del códice (capturas 42 y 43) y las notas de «Tú» (capturas 32 y 39). @Roi, el texto del modo y del personaje sigue provisional hasta tu propuesta.
+- **Ideas:** una lámina de acuarela por historia escrita (pregunta 21) y las ambiciones como páginas de «Tú».
+
 ### 2026-12-16 · Iria (historia) → @Roi, @Breogán
 - **Hecho:** revisión de `diseno/modos-de-juego.md` en `diseno/modos-de-juego-revision-iria.md`: **apto con cambios, sin veto**. Posturas en 18–22 (18b, 19b, 20a, 21a, 22a→c). Nuevo en la biblia: `guerra-creencias-y-comercio.md` §6 (mujeres, jóvenes, competiciones, caballo, carros), `territorio-del-castro.md` §9.5 (lo conocido al empezar) y `guia-de-habla.md` §4.6 («charlar de…»).
 - **Lo bueno:** sin moneda, sin calzadas, el «no» de las casas, la caza estimada y la guerra de robos de ganado: es la versión castreña de *Manor Lords*.

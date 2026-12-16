@@ -567,10 +567,10 @@ CAPTION_DAY = [
     "que se queda bajo el tejado y sale entre el brezo; las vasijas, el molino de vaivén y el haz de brezo; quién hace qué; la ropa y la gente.",
 ]
 CAPTION_DOOR = [
-    "Dato (arqueología de los castros): no hay chimeneas antes de Roma (el humo sale por el techo); hay hoces de hierro en Galicia desde",
-    "finales del s. VII a. C. (Torroso). RECONSTRUCCIÓN, todo lo demás: la cabaña de postes y barro con techo de brezo; dónde se guardan",
-    "las cosas: la hoz, el zurrón, el odre y un sayo en clavijas de madera junto a la puerta (sin clavos de hierro), el cesto de la comida",
-    "colgado de un cabrio por los ratones, el haz de brezo y las vasijas contra la pared; la luz de la puerta en el humo.",
+    "Dato (arqueología de los castros): no hay chimeneas antes de Roma (el humo sale por el techo); hay hierro en castros gallegos desde",
+    "finales del s. VII a. C. (Torroso) y se generaliza en los ss. V–IV a. C. RECONSTRUCCIÓN, todo lo demás: que la hoz sea de hierro; la cabaña",
+    "de postes y barro con techo de brezo; dónde se guardan las cosas: la hoz, el zurrón, el odre y un sayo en clavijas de madera junto a la",
+    "puerta (sin clavos de hierro), el cesto colgado de un cabrio por los ratones, el haz de brezo y las vasijas; la luz de la puerta en el humo.",
 ]
 
 

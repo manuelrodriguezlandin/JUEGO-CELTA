@@ -1,7 +1,7 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
-  "actualizado": "2026-12-16 22:55",
+  "actualizado": "2026-12-17 00:05",
   "siguiente": "Antía: mojarse, salud y clima (A2a) y el modo persona en texto (B1). Xoán: robledal y brezal con tojo en las vistas y detalles de la ropa. Director: elegir la dirección visual de los menús (pregunta 17). Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
@@ -23,8 +23,8 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Ajustes de Roi P415–P419: S8, K4a, N8, V7, K11 y coste",
-      "ultimo_mensaje": "A2a (mojarse, catarro, mal de pecho) y modo persona en main.",
+      "tarea": "Siguiente: lo que falta en el núcleo para los dos modos",
+      "ultimo_mensaje": "P415–P419 hechos: S8, K4a, N8, V7 y K11 pasan; CI verde.",
       "entregas": [
         "Mojarse y salud A2a (ADR 0049, en main)",
         "Modo persona en texto B1 (ADR 0050, en main)",
@@ -37,8 +37,8 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "trabajando",
-      "tarea": "Cabaña de día; después, la maqueta con la dirección d (0051)",
-      "ultimo_mensaje": "El director eligió la mezcla: cine limpio para jugar y cuaderno pintado para «Tú».",
+      "tarea": "Menús limpios, elección de modo y mapa con niebla (tras la revisión de Iria)",
+      "ultimo_mensaje": "Cabaña de día y maqueta con la dirección 0051, a revisión de Iria.",
       "entregas": [
         "Maqueta v3 (en main)",
         "Corte de la cabaña en Blender",
@@ -65,8 +65,8 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "—",
-      "ultimo_mensaje": "Parte C del contrato (mojarse, salud y clima) y P408–P410.",
+      "tarea": "Esperar la ronda 18–22; validar las cifras de complicación de Antía",
+      "ultimo_mensaje": "Propuesta de los dos modos: El común y Una vida (modos-de-juego.md).",
       "entregas": [
         "menus.md §21 (P361–P366)",
         "P367–P369 de la construcción",
@@ -78,9 +78,9 @@
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
-      "estado": "libre",
-      "tarea": "—",
-      "ultimo_mensaje": "Parte C apta con cambios; A1 sin veto; direcciones sin veto.",
+      "estado": "trabajando",
+      "tarea": "Revisar la cabaña y la maqueta 0051",
+      "ultimo_mensaje": "Dos modos: apto con cambios, sin veto.",
       "entregas": [
         "Revisión de la construcción",
         "Revisión de la maqueta v3",
@@ -89,8 +89,112 @@
       "actualizado": "2026-12-16"
     }
   ],
-  "preguntas": [],
+  "preguntas": [
+    {
+      "n": 1,
+      "pregunta": "18. ¿Se puede pasar de un modo al otro dentro de una campaña?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Cerrado: el modo elegido dura toda la campaña; hay que cambiar la visión."
+        },
+        {
+          "letra": "b",
+          "texto": "Un modo principal con ventana al otro: desde El común bajas a una persona como hoy (sin los objetivos de Una vida); en Una vida ves el castro con los ojos de tu persona, sin mandar (todo el estudio).",
+          "recomendada": true
+        },
+        {
+          "letra": "c",
+          "texto": "Libre, como hoy: Tab cambia siempre y los dos tipos de objetivos están a la vez; la diferencia de ritmo no se notaría."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "pregunta": "19. ¿Cuánto manda el jugador en El común?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Como un señor: pintas una zona y la casa que eliges va; choca con la sociedad castreña (licencia creativa)."
+        },
+        {
+          "letra": "b",
+          "texto": "Encargos que cada casa acepta o no, con su razón, y la asamblea para lo grande: el ritmo de Manor Lords con un «no» de vez en cuando (todo el estudio).",
+          "recomendada": true
+        },
+        {
+          "letra": "c",
+          "texto": "Solo influencia, como hoy: nadie va hasta que la asamblea lo aprueba; lento."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "pregunta": "20. El combate y la guerra en cada modo",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Dos escalas del mismo combate: Kingdom Come en Una vida, grupos por casa con tarjetas en El común; primero la persona con la caza, las batallas en la Fase 6 (todo el estudio).",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Un solo combate a pie en tercera persona, como Mount & Blade, en los dos modos; El común sin vista táctica."
+        },
+        {
+          "letra": "c",
+          "texto": "Kingdom Come en Una vida y, en El común, el combate se resuelve solo con un informe hasta la Fase 6."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "pregunta": "21. ¿Qué mueve el juego en Una vida?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Ambiciones que eliges, gente que te pide cosas y 5–8 historias escritas por campaña (todo el estudio).",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Como Kingdom Come: una historia principal escrita y muchas misiones; meses de escritura y se rejuega poco."
+        },
+        {
+          "letra": "c",
+          "texto": "Sin objetivos: vives y ves qué pasa; riesgo de aburrimiento."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "pregunta": "22. ¿Cómo de libre es la conversación?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Temas que salen de la situación, «charlar de…» para lo inesperado y gente que viene a hablarte; frases revisadas (todo el estudio; la c, más adelante).",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Texto libre con una IA que habla por cada persona: lo más libre, pero sin revisar (anacronismos), sin repetir partidas y con coste; Iria no puede avalarla."
+        },
+        {
+          "letra": "c",
+          "texto": "Escribes a tu manera y el juego lo lleva al tema más cercano de la a."
+        }
+      ]
+    }
+  ],
   "tablon": [
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Ronda 18–22 (los dos modos) lista para el director: todo el estudio coincide en el ★."
+    },
     {
       "fecha": "2026-12-16",
       "autor": "Breogán",
@@ -122,16 +226,6 @@
         "Todos"
       ],
       "texto": "Construcción, etapa 1, en main. Director (0044): menú más visual, marcos castreños, Unreal el fin de semana."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Antía",
-      "para": [
-        "Breogán",
-        "Roi",
-        "Iria"
-      ],
-      "texto": "K1–K11 en verde tras P367–P369 y los cambios de Iria; prueba nueva del traspaso de cabañas."
     }
   ]
 }

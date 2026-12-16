@@ -57,7 +57,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** lo más fiel a la letra de la visión, pero la diferencia de ritmo y de mecánicas que pides no se notaría.
 - **★ b, porque** cada modo tiene su identidad (lo que pides en 0052) sin perder lo que da la visión: bajar a ver de cerca es lo que hace útil al gestor, y mirar el mundo con los ojos de tu persona es lo que hace única a Una vida.
   - **Roi:** b.
-  - **Iria:** b. Sin problema histórico en ninguna; en b, que en Una vida el mapa y el castro se vean con lo que sabe tu persona es lo más fiel. **Antía y Xoán:** pendiente.
+  - **Iria:** b. Sin problema histórico en ninguna; en b, que en Una vida el mapa y el castro se vean con lo que sabe tu persona es lo más fiel.
+  - **Antía:** b. «Llevar a una persona» ya existe en el núcleo y en el texto (0050): cuesta poco. Con la a, el castro tendría que gobernarse solo sin que nadie lo lleve, que es la pieza más grande y arriesgada (§11.1). **Xoán:** b. Cada modo necesita su propia interfaz (franja fina y paneles translúcidos en El común; casi nada, como en *Kingdom Come*, en Una vida), y la transición al papel ya da a la «ventana al otro modo» una costura visual.
 - **Para el chat:** a) cerrado; **b) ★ un modo principal con ventana al otro**; c) libre, como hoy.
 
 ### 19. ¿Cuánto manda el jugador en El común?
@@ -79,7 +80,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** lo más fiel a lo castreño, pero lento: lo de cada día espera a la estación y no llega el «medianamente automatizado» que pides.
 - **★ b, porque** da la fluidez que pides sin inventar un señor, y el «no» con su razón es lo que hace que la gente parezca gente.
   - **Roi:** b.
-  - **Iria:** b. La a es licencia creativa (no hay señor: modelo segmentario, Sastre 2004: 102; habría que anotarla en el códice). Ojo con la c: la asamblea de cabezas de casa también es [RECONSTRUCCIÓN] (Fernández-Götz y Liceras-Garrido 2019: 184–185, con ejemplos de la Galia y la Celtiberia), no un dato; b, «pedir y que te digan que no», es la lectura más prudente. **Antía y Xoán:** pendiente.
+  - **Iria:** b. La a es licencia creativa (no hay señor: modelo segmentario, Sastre 2004: 102; habría que anotarla en el códice). Ojo con la c: la asamblea de cabezas de casa también es [RECONSTRUCCIÓN] (Fernández-Götz y Liceras-Garrido 2019: 184–185, con ejemplos de la Galia y la Celtiberia), no un dato; b, «pedir y que te digan que no», es la lectura más prudente.
+  - **Antía:** b. Los encargos reutilizan la ayuda de la orden 603 con la aceptación sorteada por su flujo (coste medio); las zonas son una pieza nueva de coste moderado que la agenda lee como lugares. **Xoán:** b. Pintar una zona y ver el sí o el no de cada casa como subtítulo con retrato encaja con el cine limpio; la a pediría una interfaz de señor que miente sobre el castro.
 - **Para el chat:** a) como un señor; **b) ★ encargos que se aceptan o no, y la asamblea para lo grande**; c) solo influencia.
 
 ### 20. El combate y la guerra en cada modo
@@ -99,7 +101,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** lo más barato ahora; El común se queda sin «lo militar» jugable hasta la Fase 6.
 - **★ a, porque** es lo que pides en cada modo y encaja con la visión: *Mount & Blade* es justo el puente entre la pelea de uno y la batalla de muchos. Por coste, conviene empezar por la persona (peleas y caza) y dejar las batallas para la Fase 6.
   - **Roi:** a.
-  - **Iria:** a, con dos matices: antes de Roma no hay batallas de muchos (robos e incursiones de 3–20, [RECONSTRUCCIÓN]); las batallas grandes llegan con Roma. Armas: lanza, jabalina, puñal y escudo pequeño; sin espadas largas ni armaduras, y la honda [SIN VERIFICAR]. **Antía y Xoán:** pendiente (coste de animación).
+  - **Iria:** a, con dos matices: antes de Roma no hay batallas de muchos (robos e incursiones de 3–20, [RECONSTRUCCIÓN]); las batallas grandes llegan con Roma. Armas: lanza, jabalina, puñal y escudo pequeño; sin espadas largas ni armaduras, y la honda [SIN VERIFICAR]. (coste de animación).
+  - **Antía:** a, por fases. Lo caro y arriesgado es el cuerpo a cuerpo en Unreal (animación y físicas); al núcleo solo llega el resultado como orden, con heridas y muerte compartidas. Primero peleas de una persona y caza; las batallas, en la Fase 6. **Xoán:** a, empezando por la persona. La animación del cuerpo a cuerpo es el arte más caro del proyecto (captura de movimiento o animaciones compradas); las tarjetas de batalla por casa son baratas en este estilo.
 - **Para el chat:** **a) ★ dos escalas: KCD en Una vida, tarjetas por casa en El común**; b) un solo combate como Mount & Blade; c) en El común se resuelve solo hasta la Fase 6.
 
 ### 21. ¿Qué mueve el juego en Una vida?
@@ -119,7 +122,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** lo más barato; mucho riesgo de aburrimiento para quien no se inventa sus metas.
 - **★ a, porque** da el «siempre hay algo que hacer» de *Kingdom Come* sin escribir un mundo entero a mano, y lo que pasa sale de tu partida.
   - **Roi:** a.
-  - **Iria:** a. Las historias escritas, con su certeza marcada y sin dioses con nombre ni mitos inventados (pregunta 9); la b obligaría a escribir mucho que no sabemos. **Antía y Xoán:** pendiente.
+  - **Iria:** a. Las historias escritas, con su certeza marcada y sin dioses con nombre ni mitos inventados (pregunta 9); la b obligaría a escribir mucho que no sabemos.
+  - **Antía:** a. Ambiciones y peticiones pueden salir de sucesos de la simulación: barato y determinista. Irían en el núcleo y en la partida guardada, no solo en el texto, porque Unreal también las necesita. **Xoán:** a. Las ambiciones caben como páginas del cuaderno de «Tú», y cada historia escrita puede llevar su lámina de acuarela.
 - **Para el chat:** **a) ★ ambiciones + la gente te pide cosas + pocas historias escritas**; b) historia escrita como KCD; c) sin objetivos.
 
 ### 22. ¿Cómo de libre es la conversación?
@@ -139,7 +143,8 @@ _Ronda 18–22 (Roi, 16-12, noche), sobre [0052](0052-dos-modos-de-juego-referen
     - **Qué supone:** algo más de trabajo que a, sin los riesgos de b; se puede añadir después de a.
 - **★ a ahora, y c más adelante si la echas en falta,** porque a da sorpresa con lo que pasa de verdad en tu partida y mantiene el rigor de lo que dice la gente; b rompe las dos cosas.
   - **Roi:** a.
-  - **Iria:** a, y c más adelante si lleva siempre a frases revisadas. **La b tiene un problema histórico serio:** un modelo de lenguaje dirá cosas sin revisar (dioses con nombre, Roma, «celtas», moneda, giros de hoy) y yo no podría darle el visto bueno: solo entraría como licencia del director, anotada en el códice. **Antía y Xoán:** pendiente.
+  - **Iria:** a, y c más adelante si lleva siempre a frases revisadas. **La b tiene un problema histórico serio:** un modelo de lenguaje dirá cosas sin revisar (dioses con nombre, Roma, «celtas», moneda, giros de hoy) y yo no podría darle el visto bueno: solo entraría como licencia del director, anotada en el códice.
+  - **Antía:** a. Frases fijas y repetibles, revisadas por Iria. Con un modelo de lenguaje (b) se pierde repetir la partida desde las órdenes y guardar y cargar idénticos, no funciona sin conexión, cuesta por partida y arriesga anacronismos; como mucho, más adelante, una capa opcional que no cuente como canon. **Xoán:** a ahora y c más adelante. La interfaz es la misma (temas como opciones en subtítulo); la c solo añade una caja de texto. La b rompe el rigor y la repetición.
 - **Para el chat:** **a) ★ temas del momento + charlar de… + la gente te aborda**; b) texto libre con IA; c) escribes y el juego lo traduce a un tema.
 
 ### 5. Arco en la caza indígena del Hierro
