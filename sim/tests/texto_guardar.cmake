@@ -77,7 +77,7 @@ endif()
 file(READ "${WORK}/ordenes-seguida.json" orders_straight)
 file(READ "${WORK}/ordenes-cargada.json" orders_resumed)
 if(NOT orders_straight STREQUAL orders_resumed)
-  message(FATAL_ERROR "the loaded game recorded other orders (ordenes-seguida.json vs ordenes-cargada.json in ${WORK})")
+  message(FATAL_ERROR "the loaded game recorded other orders (ordenes-seguida.json vs ordenes-cargada.json in ${WORK})\n--- straight:\n${orders_straight}\n--- loaded:\n${orders_resumed}")
 endif()
 
 # 3. Clear refusals, with a non-zero exit.
