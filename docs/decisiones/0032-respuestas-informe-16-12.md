@@ -25,6 +25,13 @@
 - **Qué se hace:**
   - **Uxía:** actualiza `docs/diseno/sonido.md` (dónde y cuándo suena, cómo se mezcla con lo «arqueológico», sin letra inteligible por P1).
   - **Iria:** escribe la entrada del códice que explica la licencia: qué se sabe de la música del Hierro, de dónde viene la gaita y por qué el juego la usa.
+- **Matiz del director (16-12, más tarde):** «la banda sonora no tiene por qué ser solo gaita, incluye otros instrumentos gallegos». La paleta abarca los instrumentos tradicionales gallegos y cada uno lleva en el códice desde cuándo se documenta:
+  - percusión: pandeireta, pandeiro, tamboril y bombo;
+  - idiófonos: cunchas, ferreñas, tarrañolas y charrasco;
+  - zanfona, requinta, frauta, violín y trompa;
+  - la voz, sin letra inteligible.
+
+  Uxía propone una paleta para cada momento.
 - **Abierto, para más adelante:** si se quiere un modo estricto sin gaita dentro del mundo, se puede ofrecer como opción. No se hace sin que el director lo pida.
 
 ## 3. Fiesta de los primeros pastos hacia el 20 de marzo (3b)
@@ -47,6 +54,22 @@
 **Matiz del director:** «el jugador diseña pero también participa en la construcción».
 - Llevando a una persona, el jugador **trabaja en la obra con los demás**: saca y carga piedra, la coloca en su hilada y ayuda en lo que haga falta. Es el trabajo a mano de 0025 §2, gestos sencillos con algo de destreza, y la calidad depende de la habilidad de esa persona.
 - Esto encaja con 0024 §1. En primera persona no se mandan las decisiones de la obra: se pide ayuda, se ofrece un favor o un intercambio, o ayuda la familia. Lo que sí se puede es arrimar el hombro.
+- **Segundo matiz del director (16-12, más tarde):** «la construcción no es solo poner piedras, eh; quiero que sea realista y completa». La participación abarca toda la cadena de la obra:
+  - elegir el sitio;
+  - desbrozar;
+  - cavar zanjas, cimientos, terraplén y foso;
+  - sacar y desbastar la piedra con herramientas fabricadas;
+  - acarrear;
+  - preparar el barro;
+  - levantar y rellenar el muro;
+  - labrar y poner la madera;
+  - cubrir con colmo;
+  - revocar;
+  - hacer el suelo y el hogar;
+  - poner la puerta;
+  - mantener y reparar.
+
+  Cada tarea lleva su base histórica y su certeza.
 - **Qué se hace:**
   - **Roi:** concreta en `docs/diseno/construccion.md` y `primera-persona.md` cómo se participa: qué tareas, qué controles, cómo se reparte el mérito y cómo afecta a la calidad y a la habilidad;
   - **Xoán:** prepara el aspecto de esas tareas en primera persona cuando toque Unreal.
