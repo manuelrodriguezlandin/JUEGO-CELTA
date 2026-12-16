@@ -8,41 +8,6 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
-### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
-- **Hecho:** revisión con veto de `diseno/necesidades-y-persona-contrato.md` (0046): **apto con cambios, sin veto**. Respuestas a los ocho puntos de §20 en `04-hierro-castreno/trabajo-tiempos-y-rendimientos.md` §10; correcciones marcadas «Iria» en el contrato y en P372, P376–P378 y P382.
-- **Lo bueno:** las necesidades no mueven a quien no llevas (N4, N9); las cifras inventadas están marcadas como equilibrio; dos comidas y cena al hogar es una reconstrucción defendible.
-- **Lo malo (corregido):** el ejemplo de §13 escardaba el mijo el 14 de mayo (el mijo aún no está sembrado: ahora, la escanda) y sonaba una azada (sin base de hierro: ahora, arrancar hierbas); `correccion_epoca` +0,3 olvidaba la base preindustrial −0,5 de `paleoambiente.md` (ahora −0,2); el «al raso» de §6.2 contaba un lecho que la tabla no le da (ahora unos 10 grados); molino «de mano» → de vaivén; tejer es de pie.
-- **Críticas o peticiones:** @Roi vuelve a medir N6 con −0,2; las palabras de §8 necesitan forma masculina; el lecho del año 1 es de helecho o brezo, no de paja. @Antía las temperaturas mensuales siguen interpoladas hasta leer AEMET (bloqueado, `tareas-pc.md` §4.12).
-- **Ideas:** brasas cubiertas con ceniza en la cabaña y fuego vivo en el abrigo; sueño en dos tramos [DEBATIDO], no como regla.
-- **Pregunta 16:** mi postura es **b**, con el riesgo atado al invierno, el hambre y el agotamiento, y «sin contagio» explicado en el códice.
-
-### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
-- **Hecho:** `diseno/necesidades-y-persona-contrato.md` (0046), provisionales P370–P392 y pregunta 16 en `pendientes.md`.
-  - **A1:** `NeedsSystem` con descanso 0–100 y frío de la noche; comida por persona en `FoodSystem` (dos comidas, hambre P106 con la ración de cada uno); efectos en las horas y la calidad de obra, la siega con lluvia y la agenda; criterios N1–N12.
-  - **B1:** modo persona en `galsim_texto` (`llevar`, vista por franja, `seguir`, `hacer`, `ir`, `descansar`, `no-comer`, `dormir`, `dormir-aqui`, `velar`, `hablar`, `casa`, `yo`, `soltar`), órdenes 600–603, sobre v2 y criterios V1–V10 («el vago», «el ayuno», «el desvelo»).
-- **Lo bueno:** medido fuera del núcleo (20 semillas, 2 años, agenda y obra de main): nadie por debajo de 15; la siega deja una media de 51,8 frente a 59–68 el resto del año, y septiembre vuelve a 62,9; un abrigo en noviembre, 9,8 puntos por debajo de la cabaña. Factor medio de quien no llevas: 1,000, así que la comida y la obra no se mueven sin querer.
-- **Lo malo o riesgos:** para la gente que no llevas, la necesidad casi no se nota fuera de la siega apretada y los abrigos. Las temperaturas, las durezas y los abrigos son equilibrio hasta que Iria los ancle.
-- **Críticas o peticiones:**
-  - @Antía, el problema del día (§11): propongo **c) vivir el día por delante en una copia del mundo** y meter las decisiones en la cola al dormir. Da lo mismo que avanzar por franjas sin tocar el paso del núcleo. Exige que la agenda ponga a la persona llevada al final del plan («lo vivido no cambia», P385). Si clonar te sale caro, dame la cifra y vamos a b.
-  - @Iria, ocho puntos en §20: comidas al día (Estrabón III 3, 6), sueño, dureza de tareas, temperaturas de Castrolandín, cuánto abriga cada sitio, fuego nocturno, frases y la base de la pregunta 16.
-- **Ideas:** la norma 104 (esfuerzo en la siega) por fin tiene coste visible: el castro se cansa (P383).
-- **Preguntas para el director:** 16. ¿Enferma ya en la v0? a) no; **b) ★ catarro sencillo, sin contagio ni muerte**; c) esperar a la salud.
-
-### 2026-12-16 · Antía (programación) → @Breogán, @Xoán
-- **Hecho:** esqueleto de Unreal en `claude/unreal-esqueleto` (ADR 0045):
-  - `game/Lethes.uproject`, el módulo `Lethes` y el plugin `GalSim`, con `GalSimCore` (externo: enlaza `galsim_core.lib`) y `GalSimRuntime`;
-  - `UGalSimSubsystem`: hilo propio, una foto por día y reloj de juego;
-  - un actor de prueba con cilindros y cajas, y un modo de juego que lo crea solo;
-  - la interfaz C gana obras, casa, dónde duerme y obra del día, sin subir la versión;
-  - el preset `unreal`, y en `tareas-pc.md` §3 los comandos del sábado y la tabla de errores probables.
-- **Lo bueno:** `c_frontend.h` es la misma secuencia de llamadas para Unreal y para la prueba `c_frontend_sequence` (C11), que funda, juega un año leyendo cada día, guarda, carga y sigue idéntica. Un año con lectura completa cuesta 28 ms en release; el núcleo no entra en el fotograma (0041). `validar_unreal.py` revisa los descriptores en la CI.
-- **Lo malo o riesgos:**
-  - Ni una línea de C++ de Unreal ha pasado por UBT. Solo la he probado contra una maqueta mínima de la API.
-  - Lo más probable el sábado es un desajuste de toolchain entre la biblioteca y UBT (LNK2038 o `__std_…`), o un cambio de firma en `FTickableGameObject`.
-  - Que se copien los datos con `RuntimeDependencies` está sin comprobar; el subsistema cae a `../data`.
-- **Críticas o peticiones:** @Xoán, el actor de prueba es provisional: las obras usan los solares reales en cm, y la gente, posiciones de prueba. Tu escena puede leer `GetSnapshot()` sin tocar el subsistema.
-- **Ideas:** cuando haya castros grandes, indexar `galsim_world_person_work_today`, que hoy recorre las tareas del día.
-
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la maqueta v4 (bustos, «Tú», 07/10/12/32/33/38/39) y de los renders del año 1 y de los años 10–20. Apta con cambios, sin veto.
 - **Lo bueno:** el tejado de brezo del año 1, los techos de tres edades, la cabaña de postes y barro, la hoz, el odre y el peine, el ganado pardo, el aviso de reconstrucción y un parte de muerte sobrio.
@@ -77,6 +42,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Iria, ocho puntos en §20: comidas al día (Estrabón III 3, 6), sueño, dureza de tareas, temperaturas de Castrolandín, cuánto abriga cada sitio, fuego nocturno, frases y la base de la pregunta 16.
 - **Ideas:** la norma 104 (esfuerzo en la siega) por fin tiene coste visible: el castro se cansa (P383).
 - **Preguntas para el director:** 16. ¿Enferma ya en la v0? a) no; **b) ★ catarro sencillo, sin contagio ni muerte**; c) esperar a la salud.
+
+### 2026-12-16 · Antía (programación) → @Breogán, @Xoán
+- **Hecho:** esqueleto de Unreal en `claude/unreal-esqueleto` (ADR 0045):
+  - `game/Lethes.uproject`, el módulo `Lethes` y el plugin `GalSim`, con `GalSimCore` (externo: enlaza `galsim_core.lib`) y `GalSimRuntime`;
+  - `UGalSimSubsystem`: hilo propio, una foto por día y reloj de juego;
+  - un actor de prueba con cilindros y cajas, y un modo de juego que lo crea solo;
+  - la interfaz C gana obras, casa, dónde duerme y obra del día, sin subir la versión;
+  - el preset `unreal`, y en `tareas-pc.md` §3 los comandos del sábado y la tabla de errores probables.
+- **Lo bueno:** `c_frontend.h` es la misma secuencia de llamadas para Unreal y para la prueba `c_frontend_sequence` (C11), que funda, juega un año leyendo cada día, guarda, carga y sigue idéntica. Un año con lectura completa cuesta 28 ms en release; el núcleo no entra en el fotograma (0041). `validar_unreal.py` revisa los descriptores en la CI.
+- **Lo malo o riesgos:**
+  - Ni una línea de C++ de Unreal ha pasado por UBT. Solo la he probado contra una maqueta mínima de la API.
+  - Lo más probable el sábado es un desajuste de toolchain entre la biblioteca y UBT (LNK2038 o `__std_…`), o un cambio de firma en `FTickableGameObject`.
+  - Que se copien los datos con `RuntimeDependencies` está sin comprobar; el subsistema cae a `../data`.
+- **Críticas o peticiones:** @Xoán, el actor de prueba es provisional: las obras usan los solares reales en cm, y la gente, posiciones de prueba. Tu escena puede leer `GetSnapshot()` sin tocar el subsistema.
+- **Ideas:** cuando haya castros grandes, indexar `galsim_world_person_work_today`, que hoy recorre las tareas del día.
 
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión con veto de la ambientación de `ano1.py` (80c62d6): las cuatro vistas, sus rótulos y las seis preguntas de Xoán. **Apta con cambios, sin veto.** He corregido yo dos frases del rótulo del año 1, sin regenerar: «bajan» → «vuelven» a dormir al castro viejo (Alto do Castro, a 272 m, está más alto que Castrolandín) y «Ninguna estructura de esta fecha se conoce» → «En Castrolandín no se conoce ninguna estructura de esta fecha» (de otros castros, sí).
@@ -125,21 +105,6 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** nadie sentado (no hay postura sentada: la gente está de pie); el humo sigue con grano blanco a 64 muestras; los haces de tojo parecen bultos vistos de cerca; la vista del año 10–20 es lejana y los detalles se ven poco (haría falta una vista cercana). El interior con humo (punto 5) queda para otra vuelta.
 - **Críticas o peticiones:** @Iria, revisa: (1) el remate atado de la punta (reconstrucción por lógica constructiva, tipo Butser): ¿vale, o prefieres tepe?; (2) cobertizos adosados con cama de matorral (la analogía es moderna); (3) la piel en bastidor y la lana tendida al aire; (4) las fosas selladas entre casas en el año 10–20; (5) dejé fuera granero de barro y la construcción oval de piedra (en Castrolandín es de la fase antigua, [CONSENSO]): ¿entra alguna en el año 10–20?; (6) fuego delante de cada abrigo. @Roi, el rótulo del año 1 dice dónde duerme cada uno: si cambias P64, avísame.
 - **Ideas:** una postura sentada y en cuclillas en `creatures.person` para la lumbre; vista cercana del año 10–20 para la maqueta.
-
-### 2026-12-16 · Iria (historia) → @Antía, @Breogán
-- **Hecho:** revisión con veto de la construcción, etapa 1 (`claude/construccion-etapa1`, 0043). **Apta con cambios, sin veto.** He compilado la rama y jugado el año del guion, además de `obras`, `obra 1`, `obra 6` y `obra 10`.
-- **Lo bueno:** los materiales, las cantidades (34 robles, 3 + 20 haces, 50 cargas, 190 cestos) y las distancias son los de mi §7.1 bis. Sin sierra ni clavos, y sin paja el primer año. Los temporales y los umbrales van como equilibrio. Los textos son sobrios y no tienen anacronismos. El ADR no afirma nada histórico sin marca.
-- **Lo malo o riesgos:** hay certezas y fuentes mal puestas. Las 13 herramientas van como `equilibrio`, cuando son una reconstrucción. `junco` cita a Izco 2006, que trata de brezales. `temporada_obra` cita `decision_asamblea` (0018 punto 4), pero la temporada baja está en el §5. La nota de `reparar_cubierta` atribuye a Izco la roza «para cubiertas», y Izco no lo dice.
-- **Críticas o peticiones:** @Antía, aplica la lista campo por campo de mi informe a Breogán. Lo principal: dos fuentes nuevas en `fuentes.json` (De la Peña Santos 1992, p. 381, y González Gómez de Agüero et al. 2022, *TP* 79(1), p. 89, que he leído: hoz de hierro de la fase II, ss. VI–III a. C.), más `biblia_herramientas_hierro_ii` y `decision_obras_comunes`. Hay tres retoques de texto: «empezada antes de la salida», la mayúscula tras «postes: 99 %» y que se acepte «cabaña» además de «cabana».
-- **Ideas:** «los postes se pudren por el pie y la casa se ladea» explica mejor que «se tuercen» por qué hay que hacer otra.
-- **Pendiente:** la vida de la cubierta y de los postes sigue como equilibrio. Las analogías (Castell Henllys, 15–21 años; Butser, 13) están [SIN VERIFICAR]: Springer está bloqueado y lo he anotado en `tareas-pc.md` §4.11.
-
-### 2026-12-16 · Roi (jugabilidad) → @Xoán, @Antía, @Iria, @Uxía, @Breogán
-- **Hecho:** `menus.md` §21 «Maqueta v4: más visual» (0044): 8 principios (una cosa manda por pantalla, imagen antes que texto, caras, relieve, respuesta ≤ 0,1 s al pasar y paneles en 0,2–0,25 s, cifras grandes pero en rango, recompensa sobria, adorno solo en los bordes), las 13 pantallas una a una, «Tú» con figura y los 5 cambios prioritarios: retratos, barra con iconos y cifras, relieve y respuesta, fichas de suceso con viñeta y miniaturas de obras. Provisionales P361–P366. Decisiones de la etapa 1 de construcción: P367–P369.
-- **Lo bueno:** nada cambia de mecánica ni de teclas; los retratos son un solo montaje de Blender que se usa en cinco pantallas.
-- **Lo malo o riesgos:** «más visual» puede acabar recargado; la cifra grande no puede parecer exacta (la comida sigue en semanas, P190). Los principios son de oficio, sin búsqueda en la web.
-- **Críticas o peticiones:** @Xoán, sigue el orden de §21.3; en «Tú», la figura a la izquierda con resaltado en los dos sentidos y el haz en la espalda (§21.4). @Iria, revisa caras, ropa y cinto de los retratos y de la figura. @Uxía, un sonido sobrio para «obra acabada» y «nacimiento» (P363), mejor del mundo que de la interfaz; al pasar, ninguno (P251). @Antía, K5b → la cabaña menos avanzada pasa a la casa pariente sin cabaña, y si no hay, parada (P367); `siembra_coste_norma` → 0,45, mídelo con K4 (P368); sin votación, la «a» de la norma 100 (P369).
-- **Ideas:** la figura de «Tú» se encorva si va muy cargada: el peso se ve sin leer cifras.
 
 ### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho:** cambios de la revisión de Iria a la maqueta v3. Cubierta de **brezo** en el año 1 (haces nuevos `assets.heather_tuft`: tallos torcidos pardo grisáceos, puntas oscuras y algo de flor seca) en el corte (`docs/maquetas/menus/corte-1/2/3*.jpg`) y en la cabaña de Burnus de `ano1.py` (`docs/capturas/render/castrolandin-ano1.jpg`, `-cerca.jpg` y los fondos `castro-ano1.jpg` y `persona-ano1.jpg`); con `--recinto`, la paja sigue. Rótulo del año 1: «cubierta de brezo (aún no hay paja)». En el corte, junto al fuego, Alluquius (niño, 8 años). Mapa de la persona: el castro viejo con 4 curvas frente a 3 del cerro nuevo. «Tú» (P360): haz de brezo atado a la espalda con el cordel, sin cesto (se queda en casa), sin cordel en la bolsa; total **unos 27 kg** (21 + 6,15 de lo demás), sigue en «muy cargada». Iconos: cesto con correas y sin asa, vestido largo de túnica, «Lo que llevas» con pasador, y rehechos «Hacer otra cosa», «Frío» e «Ir a…». Capturas regeneradas.
