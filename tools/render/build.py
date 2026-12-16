@@ -231,6 +231,19 @@ def mat_ground():
     # heath on steep slopes and forest floor
     hm = attr(nt, "heath")
     c = mix(nt, hm, c, (0.10, 0.08, 0.05))
+    # burnt heath (monte quemado; only ano1.py writes 'burnt', elsewhere it reads 0): charred
+    # ground, with the green of the regrowth coming through in patches
+    rg = nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(fine.outputs["Fac"], rg.inputs["Value"])
+    rg.inputs["From Min"].default_value = 0.40
+    rg.inputs["From Max"].default_value = 0.62
+    rg.inputs["To Min"].default_value = 1.0
+    rg.inputs["To Max"].default_value = 0.35
+    bm = nt.nodes.new("ShaderNodeMath")
+    bm.operation = "MULTIPLY"
+    nt.links.new(attr(nt, "burnt"), bm.inputs[0])
+    nt.links.new(rg.outputs["Result"], bm.inputs[1])
+    c = mix(nt, bm.outputs[0], c, (0.032, 0.029, 0.026))
     # rock where very steep
     rk = nt.nodes.new("ShaderNodeMapRange")
     nt.links.new(attr(nt, "slope"), rk.inputs["Value"])

@@ -53,7 +53,7 @@ PEOPLE = {
                   lean=0.55, iris=(0.09, 0.05, 0.022),
                   seed=1),
     "burnus": dict(sex="M", age=48, h=1.64, skin="media", hair="castaño", grey=0.35, style="loose", length=0.24,
-                   beard=0.016, dress=P["pardo oscuro"], cloak=P["negro pardo"], pin="shoulder",
+                   beard=0.016, dress=P["pardo oscuro"], cloak=P["negro pardo"], pin="shoulder", fibula=True,
                    face=dict(nose_w=0.6, nose_len=0.5, brow=0.8, jaw_w=0.6, face_len=0.3, cheek=-0.2),
                    iris=(0.06, 0.04, 0.02), seed=2),
     "boutius": dict(sex="M", age=31, h=1.62, skin="clara", hair="negro", style="loose", length=0.22,
@@ -197,25 +197,39 @@ def dress_person(fig, p, rng, full=False):
     return fig
 
 
-def bone_pin(fig, where):
-    """A bone pin (alfiler de hueso): at the neck opening of a dress or on the right shoulder
-    holding the cloak (no metal in year 1)."""
-    import bpy
-    import creatures
+def _pin_line(fig, where, length):
+    """Two ends of a pin or brooch on the outermost layer: at the neck opening of a dress or on
+    the right shoulder, over the cloak. Returns (points, normals) laid on the cloth."""
     import figura
-    buf = creatures.Buf()
     neck = fig.joint("neck01____head")
     if where == "neck":
         c = neck + np.array([0.012, -0.075, -0.07])
-        a, b = c + np.array([-0.03, -0.004, 0.018]), c + np.array([0.035, -0.006, -0.012])
+        d = np.array([0.80, -0.05, -0.45])
     else:
         sh = fig.joint("upperarm01.R____head")
-        c = 0.4 * neck + 0.6 * sh + np.array([0.0, -0.10, -0.04])
-        a, b = c + np.array([-0.03, -0.004, 0.02]), c + np.array([0.035, -0.002, -0.015])
+        # where the two edges of the cloak meet over the right shoulder
+        c = 0.3 * neck + 0.7 * sh + np.array([0.0, -0.07, 0.0])
+        d = np.array([0.55, -0.05, -0.8])
+    d /= np.linalg.norm(d)
+    a, b = c - d * length * 0.45, c + d * length * 0.55
+    return figura.lay_on(fig, [a, b], off=0.0025, n=12, smooth=1, level=(where == "neck"))
+
+
+def bone_pin(fig, where, length=0.10):
+    """A bone pin (alfiler de hueso), 8-12 cm (Iria, 16-12, point 4): at the neck opening of a
+    dress or on the right shoulder holding the cloak (no metal in year 1). The shaft goes in and
+    out of the cloth: the head and the point show, the middle is under it."""
+    import bpy
+    import creatures
+    import figura
+    Q, N = _pin_line(fig, where, length)
+    sink = np.array([0.0, 0.0, 0.0018, 0.0022, -0.0035, -0.0045, -0.0045, -0.0035, 0.0022, 0.0022, 0.0018, 0.0])
+    Q = Q + N * sink[:, None]
+    buf = creatures.Buf()
     bone = np.array(P["hueso"]) * 0.8
-    creatures.loft(buf, [a, (a + b) / 2, b], np.array([0.0028, 0.0024, 0.0008]), np.array([0.0028, 0.0024, 0.0008]),
-                   0, bone, sides=8)
-    creatures.blob(buf, a + (a - b) * 0.04, (0.006, 0.006, 0.006), 0, bone * 0.95, lat=5, lon=8)
+    r = np.linspace(0.0026, 0.0009, len(Q))
+    creatures.loft(buf, Q, r, r, 0, bone, sides=8)
+    creatures.blob(buf, Q[0] - (Q[1] - Q[0]) * 0.4 + N[0] * 0.001, (0.0055, 0.0055, 0.006), 0, bone * 0.95, lat=5, lon=8)
     m = bpy.data.materials.new("bone")
     m.use_nodes = True
     bs = m.node_tree.nodes["Principled BSDF"]
@@ -224,6 +238,65 @@ def bone_pin(fig, where):
     bs.inputs["Subsurface Weight"].default_value = 0.2
     v, f, _m, col = buf.arrays()
     return figura.mesh_object("pin", v, f, m, None, subsurf=1)
+
+
+def bronze_fibula(fig, where="shoulder", length=0.058):
+    """A plain bow-and-spring bronze brooch (fíbula de arco y resorte, no particular type;
+    indumentaria-y-aspecto.md, fíbulas, for the 300 BC), worn only by Burnus, the eldest head of
+    a house: the spring coil at one end, a thin bow standing off the cloth, the catch plate at the
+    other end, the pin under the cloth between them. Dull bronze with a brown patina."""
+    import bpy
+    import creatures
+    import figura
+    Q, N = _pin_line(fig, where, length)
+    a, b = Q[0], Q[-1]
+    n = N[len(N) // 2]
+    x = (b - a) / np.linalg.norm(b - a)
+    n = n - x * np.dot(n, x)
+    n /= np.linalg.norm(n)
+    y = np.cross(n, x)
+    buf = creatures.Buf()
+    col = (1, 1, 1)
+    # spring: a coil of 6 turns round an axis across the brooch, at the head end
+    coil = []
+    turns, rc, w = 6, 0.0042, 0.012
+    for k in range(turns * 12 + 1):
+        t = k / 12.0 * 2 * math.pi
+        coil.append(a + n * (0.0045 + rc * math.sin(t)) + x * rc * math.cos(t) + y * (-w / 2 + w * k / (turns * 12)))
+    creatures.loft(buf, coil, np.full(len(coil), 0.0011), np.full(len(coil), 0.0011), 0, col, sides=6)
+    # bow: from the top of the spring in an arch to the foot, thickest at the top
+    bow = []
+    for t in np.linspace(0, 1, 16):
+        h = 0.0045 + rc + 0.013 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.8
+        bow.append(a + x * (length * t) + n * max(h, 0.003))
+    rb = 0.0022 + 0.0018 * np.sin(np.linspace(0.2, math.pi - 0.4, 16))
+    creatures.loft(buf, bow, rb, rb * 0.8, 0, col, sides=8)
+    # foot with the catch plate (a small folded plate)
+    foot = b + n * 0.003
+    creatures.loft(buf, [foot - x * 0.007, foot, foot + x * 0.003], np.full(3, 0.0032), np.full(3, 0.0009), 0, col,
+                   sides=8, ref=tuple(n))
+    creatures.blob(buf, b + x * 0.004 + n * 0.0045, (0.0022, 0.0022, 0.0022), 0, col, lat=5, lon=8)
+    # the pin, seen only where it leaves the spring and where it enters the catch
+    creatures.loft(buf, [a + n * 0.0008, a + x * 0.012 - n * 0.002], np.full(2, 0.0008), np.full(2, 0.0008), 0, col,
+                   sides=6)
+    creatures.loft(buf, [b - x * 0.010 - n * 0.002, b + n * 0.002], np.full(2, 0.0008), np.full(2, 0.0008), 0, col,
+                   sides=6)
+    m = bpy.data.materials.new("bronze")
+    m.use_nodes = True
+    bs = m.node_tree.nodes["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = (0.32, 0.20, 0.09, 1)
+    bs.inputs["Metallic"].default_value = 0.85
+    bs.inputs["Roughness"].default_value = 0.42
+    v, f, _m, _c = buf.arrays()
+    return figura.mesh_object("fibula", v, f, m, None, subsurf=1)
+
+
+def fasten(fig, p):
+    """The pin or brooch of person p (after the clothes, so it lies on the outermost layer)."""
+    if p.get("fibula"):
+        bronze_fibula(fig, p["pin"])
+    elif p.get("pin"):
+        bone_pin(fig, p["pin"])
 
 
 def bust_scene(name, args):
@@ -241,8 +314,7 @@ def bust_scene(name, args):
     del fig0
     fig = person(p, rng, bust=True, look_at=cam_pos)
     dress_person(fig, p, rng, full=False)
-    if p.get("pin"):
-        bone_pin(fig, p["pin"])
+    fasten(fig, p)
     camera(cam_pos, tgt, 85, dof=None)
     head = fig.lm["eye"]
     # Key: warm, from the figure's left and a little above (doorway and hearth); fill: cool and

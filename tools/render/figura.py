@@ -1141,6 +1141,86 @@ def drape(fig, name, colour, rng, z_top, z_bot, gap_deg=70.0, gap_centre_deg=-20
 
 
 # ----------------------------------------------------------------------------- props
+def _resample(pts, n):
+    pts = np.asarray(pts, float)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    t = np.concatenate([[0], np.cumsum(seg)])
+    u = np.linspace(0, t[-1], n)
+    return np.stack([np.interp(u, t, pts[:, k]) for k in range(3)], 1)
+
+
+def lay_on(fig, pts, names=("cloak", "dress", "body"), off=0.004, n=48, smooth=2, level=False):
+    """Lay a strap or cord on the outermost layer of the figure: each point of the resampled
+    path is replaced by the first hit of a ray shot inward from outside (towards the spine, from
+    above over the shoulders), lifted by `off` along the surface normal. The garments hang and
+    blouse away from the body, so a path built from the body profile alone ends up under the
+    cloth. level=True: horizontal rays (a brooch at the neck, where a ray from above would hit
+    the chin). Returns (points, normals)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    trees = [BVHTree.FromObject(bpy.data.objects[nm], dg) for nm in names if nm in bpy.data.objects]
+    P = _resample(pts, n)
+    axis_y = fig.joint("spine03____head")[1]
+    z_sh = fig.joint("upperarm01.L____head")[2]
+    out, nor = [], []
+    for p in P:
+        c = np.array([0.0, axis_y, p[2] if level else min(p[2], z_sh - 0.14)])
+        d = p - c
+        d /= max(np.linalg.norm(d), 1e-9)
+        o = c + d * 0.9
+        best = None
+        for t in trees:
+            loc, nrm, _i, dist = t.ray_cast(Vector(o), Vector(-d), 1.0)
+            if loc is not None and (best is None or dist < best[2]):
+                best = (np.array(loc), np.array(nrm), dist)
+        if best is None:
+            out.append(p)
+            nor.append(d)
+            continue
+        q, nn, _ = best
+        if np.dot(nn, d) < 0:
+            nn = -nn
+        out.append(q + nn * off)
+        nor.append(nn)
+    out, nor = np.array(out), np.array(nor)
+    # bridge the folds: a strap under tension does not follow every hollow of the cloth
+    c0 = np.stack([np.zeros(len(out)), np.full(len(out), axis_y),
+                   out[:, 2] if level else np.minimum(out[:, 2], z_sh - 0.14)], 1)
+    r = np.linalg.norm(out - c0, axis=1)
+    for _ in range(smooth):
+        rm = np.maximum(r, np.maximum(np.roll(r, 1), np.roll(r, -1)))
+        rm[0], rm[-1] = r[0], r[-1]
+        out = c0 + (out - c0) * (rm / np.maximum(r, 1e-9))[:, None]
+        r = rm
+    for _ in range(smooth):
+        out[1:-1] = 0.5 * out[1:-1] + 0.25 * (out[:-2] + out[2:])
+    return out, nor
+
+
+def ribbon(name, P, N, width, thick, mat, cols=None):
+    """A flat strap along P lying on normals N (leather straps, woven bands)."""
+    P, N = np.asarray(P, float), np.asarray(N, float)
+    T = np.gradient(P, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    S = np.cross(T, N)
+    S /= np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9)
+    Nn = np.cross(S, T)
+    V = []
+    for p, s, nn in zip(P, S, Nn):
+        for a, b in ((-1, 0), (1, 0), (1, 1), (-1, 1)):
+            V.append(p + s * width / 2 * a + nn * thick * b)
+    F = []
+    for i in range(len(P) - 1):
+        for k in range(4):
+            a0, a1 = 4 * i + k, 4 * i + (k + 1) % 4
+            F.append([a0, a1, a1 + 4, a0 + 4])
+    F.append([3, 2, 1, 0])
+    j = 4 * (len(P) - 1)
+    F.append([j, j + 1, j + 2, j + 3])
+    return mesh_object(name, np.array(V), F, mat, cols, subsurf=1)
+
+
 def props_object(name, buf, mats):
     v, f, mi, c = buf.arrays()
     return build.new_mesh_object(name, v, f, mats=mats, mat_idx=mi, colors=c)

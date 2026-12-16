@@ -118,8 +118,12 @@ def cord(fig, centre, r_b, figura, creatures):
         izf = int(np.clip(np.searchsorted(zs, sh[2] - 0.08), 0, len(zs) - 1))
         ixf = int(np.clip(np.searchsorted(xs, sh[0] * 0.45), 0, len(xs) - 1))
         front = np.array([sh[0] * 0.45, Fr[izf, ixf] - 0.014, sh[2] - 0.08])
-        path = [back, 0.5 * (back + top) + np.array([0, 0, 0.03]), top, front, knot + np.array([s * 0.012, 0, 0.0])]
-        creatures.loft(buf, path, np.full(5, 0.0042), np.full(5, 0.0042), 0, col, sides=6)
+        # over the shoulder and down the chest, lying on the dress (Iria, 16-12, point 5: the
+        # strands must be seen reaching the shoulders, not lost under the cloth)
+        laid, _n = figura.lay_on(fig, [top + np.array([0, 0.03, 0]), top, front, knot + np.array([s * 0.012, 0, 0.0])],
+                                 names=("dress", "body"), off=0.0045, n=30)
+        path = np.vstack([[back, 0.5 * (back + laid[0]) + np.array([0, 0, 0.02])], laid])
+        creatures.loft(buf, path, np.full(len(path), 0.0042), np.full(len(path), 0.0042), 0, col, sides=6)
     creatures.blob(buf, knot, (0.012, 0.010, 0.012), 0, col * 0.9, lat=5, lon=8)
     v, f, _m, c = buf.arrays()
     return figura.mesh_object("cordel", v, f, figura.mat_wool("cordel", tuple(col), weave=3.0), None, subsurf=1)
@@ -192,11 +196,11 @@ def belt_and_gear(fig, rng, figura, creatures, loaded):
         mid_f[1] = front_at(mid_f[0], mid_f[2], 0.026)
         mid_b = np.array([sh[0] * 0.2, 0.0, (sh[2] + tgt[2]) / 2 + 0.05])
         mid_b[1] = back_at(mid_b[0], mid_b[2], 0.03)
-        b5 = creatures.Buf()
         tgt2 = tgt + np.array([side * 0.07, 0, 0])
-        creatures.loft(b5, [mid_b, top, mid_f, tgt2], np.full(4, 0.011 if side > 0 else 0.007),
-                       np.full(4, 0.0025), 0, (1, 1, 1), sides=6, ref=(0, 1, 0))
-        props(b5, name + "_correa", leather, figura)
+        # the strap across the chest, lying on the dress over the opposite shoulder (Iria, 16-12)
+        laid, nrm = figura.lay_on(fig, [mid_b, top, mid_f, tgt2], names=("dress", "body", "faja"),
+                                  off=0.0035 if side > 0 else 0.006, n=56)
+        figura.ribbon(name + "_correa", laid, nrm, 0.024 if side > 0 else 0.015, 0.003, leather)
         b6 = creatures.Buf()
         bc = tgt2 + np.array([side * 0.05, 0.02, -0.05])
         if side > 0:

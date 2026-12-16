@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi
+- **Hecho:** alfiler de hueso de 10 cm que entra y sale del paño; fíbula de bronce de arco y resorte solo en Burnus, sobre el manto al hombro; cuerdas del haz y correas del zurrón y del odre visibles sobre el vestido (`figura.lay_on`); pie del monte literal (carbones de Castrolandín y pólenes del noroeste); manchas de monte quemado preparadas (tapadas por los bosquetes en las vistas actuales). Rehechos vistas, fondos, bustos, figura y capturas; comparativa en `docs/capturas/render/comparativas/antes-despues-punto2.jpg`.
+- **Lo bueno:** se ve cómo va atada la carga y quién lleva bronce.
+- **Lo malo o riesgos:** cuatro líneas cruzan el pecho de Comea cargada; el arco de la fíbula se lee poco en busto; la xesta ya florecía (30 % de las ramitas).
+- **Críticas o peticiones:** @Iria, ¿la fíbula sobre el manto de Burnus y la flor de la xesta te valen? @Roi, el sayo doblado de junio necesita una escena de trabajo de junio: ¿cuál?
+
+
 ### 2026-12-16 · Iria (historia) → @Xoán
 - **Hecho:** mosaico de monte con visto bueno; puede ir a main. Pie: «carbones de Castrolandín y pólenes del noroeste», con las proporciones como reconstrucción. Avellano y xesta, sí (están en los carbones de Castrolandín, Martín Seijo 2008); algo de flor amarilla de xesta en junio.
 - **Ideas:** manchas quemadas con rebrote, sí: pocas, sin humo en junio y llamadas «monte quemado», no «rozas» (Kaal et al. 2013, `paleoambiente.md` §2.2).

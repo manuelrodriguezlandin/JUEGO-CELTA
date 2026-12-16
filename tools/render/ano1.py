@@ -264,6 +264,8 @@ def build_terrain(near, far, mat):
                                * 0.85 * (1 - trodden) * (1 - field))
         attrs = {"slope": slope, "trodden": trodden, "field": field, "fieldkey": fieldkey, "heath": heath,
                  "fresh": fresh.astype(float), "dark": dark.astype(float)}
+        if MOOR_TINT:
+            attrs["burnt"] = burnt_mask(X, Y) * (1 - field)
         verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
         ob = build.new_mesh_object(f"terrain_{k}", verts, build.grid_faces(n, n), mats=[mat], smooth=True)
         for name, arr in attrs.items():
@@ -1316,6 +1318,37 @@ def moor_mask(x, y, thr=None, ground=False):
     return np.clip((thr + 0.02 - F) / 0.2, 0, 1) * open_
 
 
+def burnt_mask(x, y):
+    """0..1: a few small patches of burnt heath with regrowth (monte quemado, Iria 16-12: few,
+    small, far from the heather roofs and with no smoke in June). Fire as the tool that opens
+    pasture (paleoambiente.md); where and how big is reconstruction. Fixed patches from stream
+    5320, in the heath (not in a grove), 300-1100 m out, on the side the views look at."""
+    rng = np.random.default_rng(5320)
+    field = wood_field()
+    cand = []
+    for _ in range(400):
+        r = rng.uniform(250, 860)
+        a = rng.uniform(math.radians(20), math.radians(160))      # north of the hill
+        cx, cy = r * math.cos(a), r * math.sin(a)
+        if max(abs(cx), abs(cy)) > 840:                           # the 4 m terrain tier only
+            continue
+        if moor_mask(np.array([cx]), np.array([cy]))[0] > 0.6 and field(np.array([cx]), np.array([cy]))[0] < WOOD_THR - 0.08:
+            if all(math.hypot(cx - px, cy - py) > 150 for px, py, *_ in cand):
+                cand.append((cx, cy, rng.uniform(18, 40), rng.uniform(0.45, 0.8), rng.uniform(0, math.pi)))
+        if len(cand) >= 8:
+            break
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    out = np.zeros(np.broadcast(x, y).shape)
+    for cx, cy, R, e, th in cand:
+        dx, dy = x - cx, y - cy
+        u = dx * math.cos(th) + dy * math.sin(th)
+        v = (-dx * math.sin(th) + dy * math.cos(th)) / e
+        wob = 0.18 * np.sin(np.arctan2(v, u) * 3 + cx) + 0.1 * np.sin(np.arctan2(v, u) * 7 + cy)
+        d = np.hypot(u, v) / (R * (1 + wob))
+        out = np.maximum(out, np.clip((1 - d) / 0.25, 0, 1))
+    return out
+
+
 def natural_wood(bpy, heights):
     """Oak wood without a grid (16-12, 2nd round): trees drawn together in clumps of a few
     crowns, groves with ragged edges and clearings, younger trees and hazel at the edges of the
@@ -1510,11 +1543,13 @@ def moorland(bpy, build, heights, field, ring, cam_xy, coll, thr=None, tiers=Non
         # and where the groves were cut back round the hill (no trees within ~110-140 m): the
         # scrub that grows back on the felled edge
         p = np.where((Fx > thr) & (d < 230), np.maximum(p, 0.55), p)
+        bt = burnt_mask(xs, ys)
+        p = p * (1 - 0.8 * bt)              # burnt: only a little regrowth
         ok = (~inside) & (dring > 30) & (rng.uniform(size=len(xs)) < 0.92 * p)
         ok &= np.hypot(xs - cam_xy[0], ys - cam_xy[1]) > 14
         if tiers is not None:       # not on the plots of the other communities, not on the paths
             ok[ok] &= (tier_attr(tiers, "field", xs[ok], ys[ok]) < 0.5) & (tier_attr(tiers, "trodden", xs[ok], ys[ok]) < 0.2)
-        xs, ys, Fx = xs[ok], ys[ok], Fx[ok]
+        xs, ys, Fx, bt = xs[ok], ys[ok], Fx[ok], bt[ok]
         n = len(xs)
         u = rng.uniform(size=n)
         v = np.where(u < 0.55, rng.integers(0, 3, n), np.where(u < 0.80, 3, np.where(u < 0.92, rng.integers(4, 6, n), 6)))
@@ -1522,6 +1557,7 @@ def moorland(bpy, build, heights, field, ring, cam_xy, coll, thr=None, tiers=Non
         margin = Fx > thr - 0.04            # the wood margin: tall gorse, broom, hazel
         v = np.where(margin, np.where(u < 0.5, 3, rng.integers(4, 6, n)), v)
         s_ = np.where(margin, s_ * 1.6, s_)
+        s_ = s_ * (1 - 0.6 * bt)            # the regrowth is low
         pts.append(np.stack([xs, ys, heights(xs, ys) - 0.06], 1))
         scl.append(np.stack([s_, s_, s_ * rng.uniform(0.8, 1.15, n)], 1))
         var.append(v)
@@ -2174,7 +2210,8 @@ def caption(args):
             "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro, sus techos de distinta edad, la leña,",
             "los cobertizos, las vasijas, las fosas selladas, la piel y la lana tendidas, el humo que sale por la paja (no hay chimeneas), el banco",
             "de tierra a medio hacer, la zanja, el cercado tejido, los tocones, la ropa, el ganado y la gente, y el reparto del monte en bosquetes",
-            "de roble, brezal con tojo y pasto (el tipo de paisaje lo dan los pólenes de Galicia; el dibujo, no). No se conoce ninguna estructura de esta fecha.",
+            "de roble, brezal con tojo y pasto (RECONSTRUCCIÓN: el tipo de vegetación sale de los carbones de Castrolandín y de los pólenes del",
+            "noroeste; el dibujo y las proporciones, no). No se conoce ninguna estructura de Castrolandín de esta fecha.",
         ]
     else:
         body = [
@@ -2183,7 +2220,8 @@ def caption(args):
             "RECONSTRUCCIÓN, todo lo demás: los abrigos con su lecho y su fuego (sin fuente), la cabaña de postes y barro con",
             "cubierta de brezo (aún no hay paja) y la segunda, ya habitable, con la pared a medio barrar; la leña, la fosa sellada,",
             "el cercado a medio tejer, los tocones, la ropa, el ganado y la gente, y el reparto del monte en bosquetes de roble, brezal con tojo y pasto",
-            "(el tipo de paisaje lo dan los pólenes de Galicia; el dibujo, no). En Castrolandín no se conoce ninguna estructura de esta fecha.",
+            "(RECONSTRUCCIÓN: el tipo de vegetación sale de los carbones de Castrolandín y de los pólenes del noroeste; el dibujo y las proporciones, no).",
+            "En Castrolandín no se conoce ninguna estructura de esta fecha.",
         ]
     lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
