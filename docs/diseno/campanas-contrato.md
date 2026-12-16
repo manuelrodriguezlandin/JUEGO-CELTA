@@ -84,7 +84,7 @@ La rama no es un capítulo distinto: es el mismo con banderas, y sus sucesos y t
 
 ### 2.5 Ejemplo: el capítulo 1 de Castrolandín
 
-Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en `campanas.md` §4.1, ya revisados por Iria. Ids de fuentes **por confirmar** con `fuentes.json` (Iria).
+Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en `campanas.md` §4.1, ya revisados por Iria. Ids de fuentes comprobados contra `data/fuentes.json` (Iria, 16-12): `ficha_castrolandin` y `residencia_y_herencia` no existían; cambiados por `ayan_coord_2002`, `cobas_parcero_2006` y `decision_residencia`. La fecha del 300 a. C. es licencia de la ronda 4: falta una entrada `decision_ronda_4_fundacion` (0009, la pregunta de la fecha), porque `decision_ronda_4` solo cubre las especies.
 
 ```json
 {
@@ -95,7 +95,7 @@ Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en
      "situacion": {"escenario": "fundacion", "anio_aec": 300, "alto": 70, "grupo": 28,
                    "sistemas": ["agenda", "asamblea", "comida", "habilidades"]},
      "capitulos": ["c1", "c2", "c3", "c4"], "finales": ["victoria", "a_medias", "perdido"],
-     "codice": "castrolandin", "certeza": "reconstruccion", "fuentes": ["ficha_castrolandin"],
+     "codice": "castrolandin", "certeza": "reconstruccion", "fuentes": ["ayan_coord_2002", "cobas_parcero_2006"],
      "nota": "Fundación hacia el 300 a. C.: reconstrucción (ronda 4, b). Lo más antiguo publicado, probablemente s. II a. C."},
 
     {"id": "fundadores", "tipo": "marca", "medidor": "cabezas_de_casa", "cuando": "inicio_campana", "certeza": "equilibrio"},
@@ -105,12 +105,13 @@ Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en
 
     {"id": "c1", "tipo": "capitulo", "titulo": "El cerro nuevo", "anios": "el primer año", "guia": "completa",
      "estampa": {"texto": "Primavera del 300 a. C., valle del Umia. En el castro que hoy llamamos Alto do Castro no caben todos. {casas_n} casas se van al cerro de enfrente, a menos de un kilómetro, con su ganado, la simiente y el grano que les queda del invierno. No sabemos cuándo se fundó de verdad Castrolandín; aquí lo fundan ellas.",
-                 "lamina": "estampa_c1", "codice": "castrolandin", "revisado_iria": "2026-12-16"},
+                 "lamina": "estampa_c1", "codice": "castrolandin", "certeza": "reconstruccion",
+                 "fuentes": ["ayan_coord_2002", "cobas_parcero_2006"], "revisado_iria": "2026-12-16"},
      "objetivos": ["c1_casa", "c1_hambre", "c1_escuchan", "c1_simiente"],
      "sucesos": ["s1_1", "s1_2", "s1_3", "s1_5"],
      "siguiente": {"cumplido": {"capitulo": "c2"},
                    "fallado": {"capitulo": "c2", "efectos": [{"efecto": "bandera", "id": "una_casa_menos", "valor": 1}]}},
-     "certeza": "reconstruccion", "fuentes": ["ficha_castrolandin"]},
+     "certeza": "reconstruccion", "fuentes": ["ayan_coord_2002"]},
 
     {"id": "c1_casa", "tipo": "objetivo", "clase": "obligatorio", "titulo": "Que el cerro sea casa",
      "plazo_texto": "antes del invierno", "cierre": {"astro": "solsticio_invierno"},
@@ -153,7 +154,7 @@ Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en
      "disparador": [{"medidor": "dia_de_capitulo", "comparar": "==", "con": 0}],
      "protagonista": {"regla": "primera_en_el_hogar"}, "llevar": "protagonista",
      "texto": {"f": "{protagonista} enciende el primer fuego del cerro.", "m": "{protagonista} enciende el primer fuego del cerro."},
-     "codice": "el_hogar", "certeza": "reconstruccion", "fuentes": ["ficha_castrolandin"], "revisado_iria": "2026-12-16",
+     "codice": "el_hogar", "certeza": "reconstruccion", "fuentes": ["ayan_coord_2002"], "revisado_iria": "2026-12-16",
      "nota": "Una faena, no un rito de fundación: no hay base para uno."},
 
     {"id": "s1_2", "tipo": "suceso", "clase": "decision", "titulo": "Lo que pide {casa}",
@@ -191,7 +192,7 @@ Recortado (sin S1.4 ni S1.7, que son hitos como S1.3). Textos tal como están en
         "efectos": [{"efecto": "mudar_casa", "a": "castro_madre", "motivo": "invierna", "vuelve": {"tarea": "siembra_primavera", "momento": "inicio"}}]},
        {"id": "c", "texto": "Dejarla ir", "consecuencia": "se falla «Que el cerro sea casa»", "por_defecto": true,
         "efectos": [{"efecto": "mudar_casa", "a": "castro_madre", "motivo": "vuelve"}]}],
-     "certeza": "reconstruccion", "fuentes": ["residencia_y_herencia"], "revisado_iria": "2026-12-16"}
+     "certeza": "reconstruccion", "fuentes": ["decision_residencia"], "revisado_iria": "2026-12-16"}
   ]
 }
 ```

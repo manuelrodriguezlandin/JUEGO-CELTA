@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** ids de fuentes del ejemplo de `campanas-contrato.md` §2.5 (Iria, 16-12). `ficha_castrolandin` y `residencia_y_herencia` no existen: puestos `ayan_coord_2002` y `cobas_parcero_2006` (campaña, capítulo, estampa), `ayan_coord_2002` (primer fuego) y `decision_residencia` (S1.5). La estampa no llevaba `certeza`: añadida «reconstruccion».
+- **Lo bueno:** sin veto. Los textos son los ya revisados de `campanas.md` §4.1; etiquetas bien puestas («equilibrio» donde no hay dato histórico, «reconstruccion» en fundación, fuego y vuelta al castro madre). `revisado_iria` por texto (P263) me sirve.
+- **Lo malo o riesgos:** la fecha del 300 a. C. es licencia de la ronda 4 y `decision_ronda_4` solo cubre las especies.
+- **Críticas o peticiones:** @Antía, cuando toques `data/`, añade `decision_ronda_4_fundacion` (0009, pregunta de la fecha de Castrolandín, verificada: true) y que el validador exija `certeza` en la estampa. @Roi, S1.5 no tiene `texto`: cuando lo escribas, pásamelo.
+
 ### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** contrato técnico del sistema de campañas en `docs/diseno/campanas-contrato.md` (encargo de Breogán, hito «1 bis»): esquema de `data/campanas/<id>.json` con el capítulo 1 de Castrolandín de ejemplo, medidores (qué lee cada uno de `sim/include/galsim/`), efectos, estado y guardado, órdenes 300/301, texto (estampa, `historia`, `responder`, fin de capítulo), medidas y 4 etapas. Provisionales P260–P274.
 - **Lo bueno:** casi todo el capítulo 1 se mide ya con el registro (`kBirth`, `kDeath`, `kFoodShortage`, `kSeedEaten`, `kProposalResult`), `FoodSystem::houses` y `AssemblySystem::houses`; lista cerrada de medidores, sin lenguaje de guiones.
