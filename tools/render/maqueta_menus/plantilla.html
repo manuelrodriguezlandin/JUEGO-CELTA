@@ -1803,7 +1803,7 @@ th{color:var(--muted)}
   </div>
   <div class="hideback" id="tu"><div class="v5flood"></div>
     <div class="hidesheet" data-seed="3"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
-      <div class="ltabs"><span class="ltab on" data-tutab="llevas"><svg class="ico"><use href="#ic-llevas"/></svg> Lo que llevas</span><span class="ltab" data-tutab="sientes">Lo que sientes</span><span class="ltab" data-tutab="sabes">Lo que sabes</span><span class="ltab" data-tutab="hoy">Hoy</span></div>
+      <div class="ltabs"><span class="ltab on" data-tutab="llevas" title="Lo que llevas"><svg class="ti"><use href="#tu-saco"/></svg><span class="tl">Lo que llevas</span></span><span class="ltab" data-tutab="sientes" title="Cómo estás"><svg class="ti"><use href="#tu-cara-3"/></svg><span class="tl">Cómo estás</span></span><span class="ltab" data-tutab="sabes" title="Lo que sabes y lo que has aprendido"><svg class="ti"><use href="#tu-arbol"/></svg><span class="tl">Lo que sabes</span></span><span class="ltab" data-tutab="hoy" title="Hoy"><svg class="ti"><use href="#tu-diario"/></svg><span class="tl">Hoy</span></span></div>
       <div class="formsw" id="formsw">maqueta · forma: <span class="o on" data-form="a">A · cuadrícula</span><span class="o" data-form="b">B · lista (Roi)</span></div>
       <div class="content">
         <div class="tuhead"><h2>COMEA <span style="font-size:17px;letter-spacing:.04em" class="ink2">· 33 · casa de Burnus · vuelve del monte</span></h2>
@@ -1862,14 +1862,36 @@ th{color:var(--muted)}
         </div>
       </div>
         </div>
-        <div data-tupane="sientes" style="display:none;padding-top:18px;font-size:17px;max-width:900px"><p>Cansada: llevas la carga desde el monte. Algo de sed.</p><p class="ink2">El frío, el dolor y el ánimo llegarán con las necesidades y las emociones.</p></div>
-        <div data-tupane="sabes" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
-          <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce. <span class="ink2">La cifra exacta (abajo se sabe lo propio, P55) llegará con el modo persona.</span></p>
-          <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p></div>
-        <div data-tupane="hoy" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Mañana:</b> traer brezo del monte para el techo · <b>Tarde:</b> moler, en casa · <b>Velada:</b> descansar.</p>
-          <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div>
+        <div data-tupane="sientes" style="display:none">
+          <div class="moods"><div class="mood"><svg><use href="#tu-cara-1"/></svg><span>muy contenta</span></div><div class="mood"><svg><use href="#tu-cara-2"/></svg><span>contenta</span></div><div class="mood on"><svg><use href="#tu-cara-3"/></svg><span>ni bien ni mal</span></div><div class="mood"><svg><use href="#tu-cara-4"/></svg><span>triste</span></div><div class="mood"><svg><use href="#tu-cara-5"/></svg><span>muy triste</span></div></div>
+          <div class="why2"><div><b class="up">Le sube</b>la segunda cabaña ya tiene techo · Andergus le ayudó con el haz</div><div><b class="dn">Le baja</b>la carga desde el monte · la casa de Boutius pasa hambre y es de los suyos</div></div>
+          <div class="body2"><span><svg><use href="#ic-cansancio"/></svg>cansada</span><span><svg><use href="#ic-sed"/></svg>algo de sed</span><span class="off"><svg><use href="#ic-comida"/></svg>comió esta mañana</span></div>
+          <p class="ej">El ánimo todavía no existe en el núcleo: esta cara y sus razones son de ejemplo.</p></div>
+        <div data-tupane="sabes" style="display:none">
+          <svg class="tree" viewBox="0 0 760 560">
+            <path class="trunk" d="M372 552 C366 470 364 420 370 360 C374 310 372 270 376 220 M384 552 C392 480 394 420 388 360 C384 310 388 270 384 220"/>
+            <path class="br" d="M376 300 C330 280 270 270 200 290 M380 250 C330 200 270 170 210 160 M380 230 C380 170 380 120 380 70 M384 250 C430 200 490 170 550 160 M384 300 C430 280 490 270 560 290 M372 400 C330 390 280 400 230 420 M388 400 C430 390 480 400 530 420"/>
+            <path class="root" d="M372 548 C350 552 330 556 300 556 M386 548 C410 552 430 556 460 556"/>
+          </svg>
+          <div class="sk" style="left:130px;top:262px" data-l="3"><i></i><b>Campo</b><em>3</em></div>
+          <div class="sk" style="left:145px;top:135px" data-l="4"><i></i><b>Recolección</b><em>4</em></div>
+          <div class="sk" style="left:332px;top:42px" data-l="6"><i></i><b>Hilar y tejer</b><em>6</em></div>
+          <div class="sk" style="left:520px;top:135px" data-l="5"><i></i><b>Molienda y cocina</b><em>5</em></div>
+          <div class="sk" style="left:530px;top:262px" data-l="2"><i></i><b>Cestería y cuerda</b><em>2</em></div>
+          <div class="sk" style="left:170px;top:394px" data-l="2"><i></i><b>Ganado</b><em>2</em></div>
+          <div class="sk" style="left:500px;top:394px" data-l="1"><i></i><b>Curar</b><em>1</em></div>
+          <div class="sk bud" style="left:40px;top:480px"><i></i><b>Alfarería · Piel · Madera · Construcción · Metal · Caza · Pesca · Palabra</b><em>aún sin brotar</em></div>
+          <div class="sknote"><p><b>Lo que más ha crecido:</b> hilar y tejer. <span class="ink2">Cada hoja engorda con la práctica (0037); a la de Burnus, la casa le pide el metal.</span></p>
+            <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
+            <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce.</p>
+            <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p>
+            <p class="ej">Niveles de 0 a 10 de ejemplo; las quince habilidades son las de <code>habilidades.json</code>.</p></div></div>
+        <div data-tupane="hoy" style="display:none">
+          <div class="day"><div class="fr"><svg><use href="#ic-tarea"/></svg><b>Mañana</b><span>traer brezo del monte para el techo</span><i class="done">hecho</i></div>
+            <div class="fr now"><svg><use href="#ic-comida"/></svg><b>Tarde</b><span>moler, en casa</span><i>ahora</i></div>
+            <div class="fr"><svg><use href="#ic-dormir"/></svg><b>Velada</b><span>descansar</span><i></i></div></div>
+          <div class="dnote"><p>«Subí del monte con el haz. Andergus cargó la mitad del camino.»</p>
+            <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div></div>
         <div class="tufoot"><button class="btn"><span class="key">E</span> Coger</button><button class="btn"><span class="key">G</span> Dejar</button><button class="btn">Dar a…</button><button class="btn">Comer</button><button class="btn formBonly">Pasar a…</button>
           <span class="hint">El tiempo va a la cuarta parte</span></div>
       </div>
@@ -2095,8 +2117,8 @@ th{color:var(--muted)}
     </ul>
     <div class="persona-block" id="pblock">
       <div class="serif" style="font-size:19px">BOUTIUS · media mañana, en casa</div>
-      <div><span class="muted">Lo que se espera de ti hoy:</span> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
-      <div><span class="muted">Lo que sientes:</span> algo de hambre.</div>
+      <div class="pk"><svg title="Hoy"><use href="#tu-diario"/></svg> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
+      <div class="pk"><svg title="Cómo estás"><use href="#tu-cara-4"/></svg> triste · algo de hambre <span class="muted">(ánimo de ejemplo)</span></div>
       <div style="margin-top:8px"><button class="btn" data-go="S9" data-pficha="1"><svg class="ico"><use href="#ic-llevas"/></svg> Tú: lo que llevas y sabes</button></div>
     </div>
     <div class="dim small" style="margin-top:22px">Guardado: «castrolandin», día 84 · hace 12 minutos</div>
