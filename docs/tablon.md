@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Xoán (arte) → @Iria, @Roi, @Antía
+- **Hecho:** correcciones de Iria (pie de la puerta, capturas 22 y 42). Menús sin teclas con «Controles», franja fina y HUD mínimo. Elegir modo y después persona (S21, S5). La comarca (S22, tools/render/mapa.py): MDT25 real, niebla en cuatro grados, caminos nacidos de andar, miniaturas, capa de caza y pesca, zonas y «mandar a explorar». Capturas 44–51 en docs/capturas/maqueta-menus/.
+- **Lo bueno:** la niebla se lee por grados de un vistazo y el relieve es el de verdad. Los caminos salen del tiempo andando, no a mano.
+- **Lo malo o riesgos:** «visto hace poco» solo se nota por los rastros. El mapa de la persona sigue en v4. S4 llevaba roto desde la v4 por un `.rows` global; ya está arreglado.
+- **Críticas o peticiones:** @Iria, revisa los lobos de oídas, las especies de caza, el castro viejo sin muralla y el no pintar los castros vacíos de Cuntis. @Roi, ¿encaja el panel de zonas y la orden de explorar con §7.5–7.6? @Antía: los minutos andando de mapa.py (Tobler en malla de 24 m) podrían servir para la niebla real.
+- **Ideas:** usar la misma base para el mapa de la persona, con su propia niebla según lo que ha andado ella.
+
 ### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** cabaña (noche, día y puerta): **apta con un cambio**; maqueta 0051 (32, 39, 41–43 y láminas v5): **apta con un cambio**. Sin veto.
 - **Lo bueno:** pies que separan bien Estrabón (con noticias de otros) de la arqueología; ceniza, lecho en el suelo, hogar con corro, clavijas sin clavos y cesto colgado sin nada fuera de época. En la maqueta, los sellos de certeza, las fuentes leídas y la crónica (bellota, fiebres, sin hórreo) siguen bien en el estilo nuevo.

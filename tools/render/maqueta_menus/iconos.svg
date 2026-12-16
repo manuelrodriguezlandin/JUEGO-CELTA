@@ -232,4 +232,13 @@
   <path d="M14 33 L12 39 M22 33 L20 39 M30 33 L28 39 M18 40 L17 43 M26 40 L25 43" stroke-width="2.2"/></g></symbol>
 <symbol id="ic-animo" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="24" cy="24" r="17"/><path d="M17 20.5 h1 M30 20.5 h1" stroke-width="3.4"/><path d="M16.5 29.5 C20 32.5 28 32.5 31.5 29.5"/></g></symbol>
+<symbol id="ic-defensa" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="11" stroke-width="1.6"/><circle cx="24" cy="24" r="4.5"/></g></symbol>
+<symbol id="ic-concordia" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="18" cy="24" r="10"/><circle cx="30" cy="24" r="10"/></g></symbol>
+<!-- v5c (la comarca): rastro de corzo (dos pezuñas) y zona marcada a mano -->
+<symbol id="ic-caza" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 40 C14 38 12 26 15 14 C17 8 22 10 22 16 Z"/><path d="M26 40 C34 38 36 26 33 14 C31 8 26 10 26 16 Z"/></g></symbol>
+<symbol id="ic-zona" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 16 L28 8 L41 20 L36 39 L12 36 Z" stroke-dasharray="5 4"/><path d="M16 30 L32 18 M20 34 L35 23" stroke-width="2"/></g></symbol>
 </svg>

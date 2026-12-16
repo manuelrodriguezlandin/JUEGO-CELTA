@@ -33,8 +33,9 @@ for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio",
            "vin-asamblea"):
     IMAGES[_n] = f"v4/{_n}.jpg"
 # v5 (ADR 0051, menus.md §22): watercolour plates for the painted notebook, made by tools/render/acuarela.py.
-for _n in ("tu-acuarela", "tu-acuarela-espalda", "castro-acuarela"):
+for _n in ("tu-acuarela", "tu-acuarela-espalda", "castro-acuarela", "mapa-niebla", "mapa-caza"):
     IMAGES[_n] = f"v5/{_n}.png"
+IMAGES["mapa-base"] = "v5/mapa-base.jpg"      # opaque: JPEG, so the page decodes it quickly
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}
@@ -65,6 +66,7 @@ def main():
     sprite = open(os.path.join(KIT, "iconos.svg"), encoding="utf-8").read()
     have = set(re.findall(r'<symbol id="([^"]+)"', sprite))
     used = set(re.findall(r'href="#([a-z0-9-]+)"', html)) | set(re.findall(r"'(i[cb]-[a-z0-9-]+|ob-[a-z0-9-]+)'", html))
+    used -= set(re.findall(r'<g id="([^"]+)"', html))     # local drawings of the template (map miniatures)
     if used - have:
         sys.exit(f"icons missing from iconos.svg: {sorted(used - have)}")
     # Names the director asked for, checked on every build (menus.md §15).

@@ -57,6 +57,16 @@ const shots = [
   ['41-tu-transicion-papel', 'S9&tu=1&inv=a&trans=1'],
   ['42-codice-fundacion', 'S14&e=fundacion'],
   ['43-cronica', 'S8&o=R'],
+  // v5b (0052 §7, modos-de-juego.md §3): sin teclas, Controles, elegir modo y después persona
+  ['44-como-quieres-jugar', 'S21'],
+  ['45-como-quieres-jugar-una-vida', 'S21&hv5=%23S21%20.mode%3Anth-child(3)'],
+  ['46-quien-eres', 'S5&hv5=%23S5%20.pcard'],
+  ['47-quien-eres-todos', 'S5&todos=1'],
+  ['48-controles', 'S10a&h=1'],
+  // v5c (0052 §8, modos-de-juego.md §7.5, §7.6, §9): la comarca con niebla, caza y pesca, zonas y explorar
+  ['49-comarca', 'S22'],
+  ['50-comarca-caza', 'S22&capa=caza'],
+  ['51-comarca-explorar', 'S22&explorar=1'],
 ];
 
 (async () => {

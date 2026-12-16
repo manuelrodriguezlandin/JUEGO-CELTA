@@ -111,6 +111,9 @@ Todo lo demás es **material propio**: las caras se deforman con reglas nuestras
 ### Maqueta de los menús v5 (`tools/render/acuarela.py`, `docs/maquetas/menus/v5/`, bloque «v5» de `plantilla.html`, 2026-12-16, decisión 0051)
 Todo **material propio**, sin terceros. Las láminas de acuarela (`tu-acuarela.png`, `tu-acuarela-espalda.png`, `castro-acuarela.png`) son nuestros renders de «Tú» y del cerro en el año 1 pasados por un filtro propio (numpy y Pillow). El grano del papel y la mancha de la transición son filtros SVG `feTurbulence` escritos en la plantilla, y el sogueado y la roseta a línea, dibujos propios del mismo repertorio castreño. Las capturas de *Manor Lords* y *Kingdom Come* que mandó el director (0052) solo se miraron como referencia: no están en el repositorio y no se copia nada de ellas.
 
+### La comarca, mapa de la maqueta (`tools/render/mapa.py`, `docs/maquetas/menus/v5/mapa-*`, bloque «v5c» de `plantilla.html`, 2026-12-16, decisión 0052)
+El relieve y el agua salen del **MDT25 del IGN** (CC BY 4.0, ya en la tabla de arriba; atribución en el pie del mapa); los sitios de los castros, de `data/yacimientos.json`. El resto es **material propio**: tintas hipsométricas, sombreado, curvas, niebla y manchas de caza (numpy y Pillow), caminos de menor tiempo andando (función de Tobler), y las miniaturas de las cabañas, las zonas y los iconos `ic-caza` e `ic-zona`, dibujados a mano en SVG.
+
 ### Maqueta de los menús v3 (`tools/render/maqueta_menus/`, `docs/maquetas/menus/`, 2026-12-16, decisión 0042)
 
 **Tipos de letra** (bajados de github.com/google/fonts; licencia y texto completo en `tools/render/maqueta_menus/fuentes/OFL-*.txt`; van incrustados en `docs/maquetas/menus/index.html`):
