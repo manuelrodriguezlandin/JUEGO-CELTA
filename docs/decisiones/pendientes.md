@@ -34,29 +34,7 @@ La pregunta 16 (¿enferma ya en la v0?) se respondió el 16-12 por la tarde, amp
 
 _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos: a, motivos castreños) se respondieron el 16-12 por la tarde: [0044](0044-menu-mas-visual-marcos-castrenos-y-unreal-el-fin-de-semana.md)._
 
-### 17. ¿Qué dirección visual siguen los menús?
-
-- **Por qué es de rumbo:** fija el aspecto de toda la interfaz del juego (0044, 0048 §4: «tienen que ser mas agradables visualmente […] que sea mas creativo»).
-- **Contexto:** Xoán ha hecho tres direcciones para el gestor y para «Tú» (artefacto «Lethes · Tres direcciones de los menús»; capturas en `docs/capturas/direcciones/`). Todas usan los marcos castreños (15a) como marco de la interfaz, no como objetos que vea la gente del año 1.
-- **Opciones:**
-  - **a) Diegética: la interfaz son objetos del mundo.**
-    - **Qué vería:** avisos en tablillas de madera que se mecen, la casa en un paño tejido, lo que llevas sobre una piel con piedras para el peso.
-    - **Qué supone:** la más inmersiva y la más cara (6–8 semanas de arte en Unreal); con muchos datos se lee peor. Iria: nada de dintel de granito grabado ni de cifras escritas en el año 1.
-  - **b) Cuaderno pintado.**
-    - **Qué vería:** el castro como lámina de acuarela sobre papel con notas a tinta; en «Tú», doble página con la persona en sepia y lo que lleva anotado.
-    - **Qué supone:** la más original y la que mejor casa con el códice (4–6 semanas en Unreal).
-  - **c) Cine limpio.**
-    - **Qué vería:** el paisaje entero, cifras grandes sin cajas, avisos como subtítulos con retrato y paneles translúcidos que aparecen al señalar.
-    - **Qué supone:** la más agradable de usar y la más barata (2–3 semanas en Unreal).
-  - **d) ★ Mezcla: c para jugar (gestor) y b para «Tú», el códice y la crónica.**
-    - **Qué vería:** en juego, el paisaje manda; al abrir a una persona o el códice, el cuaderno pintado.
-    - **Qué supone:** coste medio; dos estilos que hay que coser bien.
-- **★ d, porque:** la c da el placer de mirar el paisaje y se lee de un vistazo, y la b enseña la reconstrucción como tal, igual que el códice.
-  - **Xoán:** c, o la mezcla c + b.
-  - **Iria:** b para «Tú» y el códice, c para el gestor (la a abre la puerta a anacronismos con cada objeto).
-  - **Roi:** d: el gestor se mira todo el rato y debe dejar ver el castro y leerse de un vistazo; «Tú» es una pausa con el inventario, y ahí las notas a tinta de la b explican cada objeto mejor que un panel.
-  - **Antía:** pendiente (coste en Unreal según Xoán).
-- **Para el chat:** a) objetos del mundo; b) cuaderno pintado; c) cine limpio; **d) ★ mezcla c + b**.
+_La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noche con «1d» → [0051](0051-direccion-visual-de-los-menus.md)._
 
 ### 5. Arco en la caza indígena del Hierro
 

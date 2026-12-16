@@ -1083,3 +1083,10 @@ Mecánicas, controles, atajos, reglas de tiempo (frenar a ¼), número de botone
 | P364 | Respuesta: al pasar, el botón se levanta y se ilumina (≤ 0,1 s, sin sonido); al pulsar, se hunde y suena; paneles en 0,2–0,25 s (nunca > 0,3); opción de «reducir movimiento» | Sin animaciones | Todas las pantallas |
 | P365 | «Tú»: figura a la izquierda, resaltado en los dos sentidos figura ↔ casilla, se encorva si va muy cargada, giro arrastrando | Figura sin resaltado; solo lista | Modo persona |
 | P366 | Miniaturas renderizadas de las obras y de la cabaña según su estado; avance como piedras que se llenan | Barra de avance simple | Gestor |
+
+## 22. Dirección visual (0051, decidida por el director)
+
+- **Para jugar (gestor, avisos, barra y paneles de obra): cine limpio.** El paisaje ocupa la pantalla; cifras grandes sin cajas, avisos como subtítulos con retrato y paneles translúcidos que solo aparecen al señalar.
+- **Para «Tú», el códice y la crónica: cuaderno pintado.** Lámina de acuarela sobre papel, notas a tinta y, en «Tú», doble página con la persona y lo que lleva.
+- **La costura:** la misma paleta de tierra, los marcos castreños (15a) en los dos estilos y una transición al abrir a una persona o el códice (el paisaje se funde en papel).
+- La interfaz diegética (objetos del mundo como menús) queda fuera como estilo general.
