@@ -4,6 +4,31 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-16 (mañana) · Informe de las 8, comida mínima en main, respuestas del director (0032, 0034)
+
+- **Informe de las 8** dado a las 7:17 (hora de Madrid).
+- **Comida mínima (ADR 0031) en main** tras la QA propia en una copia limpia: reserva por casa, cosecha según el tiempo del año, ración, hambre con reparto por edad (Iria) y 8 normas de la asamblea con efecto. Criterios de Roi C1–C9: cumplen todos menos C8 (variedad de la asamblea, 15 de 28 fijas). Roi propone un ajuste que la deja en 6; lo aplica Antía en `claude/comida-cierre`.
+- **Año 1 (Xoán):**
+  - banco de tierra irregular con zanja, tocones y distancia al cauce;
+  - Iria pidió quitar los tocones de la tierra cavada y bajar el banco a 1 m para cuadrar con la tierra de la zanja;
+  - en main.
+- **Respuestas del director: 1c → público, 2b, 3b, 4a con matices y 5a** (0032).
+  - **CI:** primero eligió subir el límite de gasto; luego pidió hacer público el repositorio. Se añadió `LICENSE.md` y se comprobó que no hay datos personales en el historial, pero el proxy no deja cambiar la visibilidad: lo hace él.
+  - **Música:** la gaita y los demás instrumentos gallegos dentro del mundo, como licencia creativa. Uxía reglas y paleta; Iria códice y fechas cotejadas con Carpintero Arias.
+  - **Fiesta de los primeros pastos** (20-3).
+  - **Obra:** el jugador diseña y trabaja en la obra. Construcción completa: 14 tareas, no solo poner piedras.
+  - **Webs abiertas:** cinco, y después consellodacultura.gal.
+  - **Formato:** preguntas «más completas» (`estudio.md`).
+- **Mapa de habilidades (Roi):** propuesta, revisión de Iria y respuestas del director **4.1a, 4.2a, 4.3a y 15a** (0034).
+- **Errores y correcciones:**
+  - escribí «colmo» en 0032 (es paja de centeno, sin centeno antes de Roma); corregido;
+  - Roi pasó de P149 y chocó con la numeración reservada a Antía; renumerada (Antía, P160–P169; música, P170–P174).
+- **Siguiente:**
+  - Antía: guardar y cargar, el cierre de la comida y las habilidades en el núcleo;
+  - Roi y Uxía cierran la última revisión de Iria;
+  - todo a main;
+  - oficina al día.
+
 ## 2026-12-16 (madrugada) · Jornada nocturna del estudio: respuestas del director, construcción, primera persona, biblia visual y sonido (acta)
 
 _Sesión de Breogán (`claude/vigilant-euler-9wrezh`), con el listón de 16 horas de ESTADO. El director contestó en directo hasta que se fue a dormir («buenas noches equipo, a tope!»)._
