@@ -476,6 +476,9 @@ std::uint64_t NeedsSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n.exhausted_days)));
         h = hash_mix(h, n.ate_pct);
         h = hash_mix(h, n.site);
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n.wet_minutes)));
+        h = hash_mix(h, n.health);
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n.health_days)));
     }
     return h;
 }
@@ -483,6 +486,7 @@ std::uint64_t NeedsSystem::state_hash() const noexcept {
 void NeedsSystem::save(Writer& out) const {
     out.boolean(!settlements_.empty());
     if (settlements_.empty()) return;
+    out.u8(kBlockVersion);
     out.u64(data_.fingerprint);
     out.u32(static_cast<std::uint32_t>(settlements_.size()));
     for (const SettlementId s : settlements_) out.u32(s);
@@ -498,6 +502,9 @@ void NeedsSystem::save(Writer& out) const {
         out.i32(n.exhausted_days);
         out.u8(n.ate_pct);
         out.u8(n.site);
+        out.i32(n.wet_minutes);
+        out.u8(n.health);
+        out.i32(n.health_days);
     }
 }
 
@@ -509,7 +516,7 @@ bool NeedsSystem::load(Reader& in) {
         people_.clear();
         return true;
     }
-    if (in.u64() != data_.fingerprint || !in.ok()) return false;
+    if (in.u8() != kBlockVersion || in.u64() != data_.fingerprint || !in.ok()) return false;
     const std::uint32_t count = in.u32();
     if (!in.ok() || count == 0 || count > in.remaining() / 4) return false;
     std::vector<SettlementId> settlements;
@@ -538,6 +545,13 @@ bool NeedsSystem::load(Reader& in) {
         n.exhausted_days = in.i32();
         n.ate_pct = in.u8();
         n.site = in.u8();
+        n.wet_minutes = in.i32();
+        n.health = in.u8();
+        n.health_days = in.i32();
+        if (!in.ok() || n.wet_minutes < 0 || n.wet_minutes > 24 * 60 || n.health > kIll || n.health_days < 0 ||
+            n.health_days > 1000000) {
+            return false;
+        }
         if (!in.ok() || !level_ok(n.rest) || !level_ok(n.evening_level) || n.sleep_quality < Fixed::zero() ||
             n.sleep_quality > Fixed::one() || n.cold < 0 || n.cold > 100 || n.cold_nights < 0 ||
             n.cold_nights > 1000000 || n.exhausted_days < 0 || n.exhausted_days > 1000000 || n.ate_pct > 100 ||

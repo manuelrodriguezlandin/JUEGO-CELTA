@@ -63,7 +63,7 @@ void put_le(std::vector<std::byte>& data, std::size_t at, std::uint64_t value, s
     for (std::size_t i = 0; i < width; ++i) data[at + i] = static_cast<std::byte>((value >> (8 * i)) & 0xFFU);
 }
 
-constexpr std::size_t kTrackedBytes = 8 + 8 + 8 + 4 + 4 + 4 + 1 + 1;
+constexpr std::size_t kTrackedBytes = 8 + 8 + 8 + 4 + 4 + 4 + 1 + 1 + 4 + 1 + 4;
 
 // Offset of the rest level of `who` in the needs block of a save, or 0.
 std::size_t rest_offset(const std::vector<std::byte>& save, PersonId who) {
@@ -74,7 +74,7 @@ std::size_t rest_offset(const std::vector<std::byte>& save, PersonId who) {
     const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
     if (found == save.end()) return 0;
     std::size_t at = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
-    at += 1 + 8;  // on, fingerprint
+    at += 1 + 1 + 8;  // on, block version, fingerprint
     const std::size_t castros = get_le(save, at, 4);
     at += 4 + 4 * castros;
     const std::size_t people = get_le(save, at, 4);

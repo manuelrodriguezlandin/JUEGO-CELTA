@@ -788,7 +788,10 @@ TEST_CASE("Corrupt needs blocks in a save are rejected or still run (ADR 0047)")
     bad.resize(save.size() - 2);  // cut short
     CHECK(refused(bad));
     bad = save;
-    put_le(bad, blob + 1, 0x0123456789ABCDEFULL, 8);  // another data fingerprint
+    put_le(bad, blob + 2, 0x0123456789ABCDEFULL, 8);  // another data fingerprint
+    CHECK(refused(bad));
+    bad = save;
+    put_le(bad, blob + 1, 2, 1);  // a block version from the future
     CHECK(refused(bad));
     Rng rng(47);
     int rejected = 0;

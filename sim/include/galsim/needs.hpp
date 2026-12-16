@@ -74,6 +74,12 @@ inline constexpr std::size_t kSites = 6;
 // Flags of a person.
 inline constexpr std::uint8_t kTracked = 1;
 inline constexpr std::uint8_t kSleptAway = 2;  // last night out of where the house sleeps (no meal at dawn)
+// Health of a person (reserved, decision 0048: no rules yet).
+inline constexpr std::uint8_t kHealthy = 0;
+inline constexpr std::uint8_t kIll = 1;
+// Version of the saved block (after the "on" byte). 1: stage A1, with the
+// reserved wet and health fields.
+inline constexpr std::uint8_t kBlockVersion = 1;
 }  // namespace needs_code
 
 // Named parameters ("parametro" records; kNeedsParameters in needs.cpp and its
@@ -158,6 +164,12 @@ public:
         std::uint8_t flags = 0;           // needs_code::kTracked...
         Fixed sleep_quality;              // of last night (words, tests)
         Fixed evening_level;              // at the end of the last day, before the night
+        // Reserved for the extension of the contract after decision 0048 (wet
+        // and illness; rules pending Roi and Iria): always 0 in stage A1, but
+        // saved and hashed so that the block does not change format again.
+        std::int32_t wet_minutes = 0;     // minutes wet on the last day
+        std::uint8_t health = 0;          // needs_code::kHealthy (0) or kIll (1)
+        std::int32_t health_days = 0;     // days in the current health state
         friend bool operator==(const PersonNeeds&, const PersonNeeds&) = default;
     };
 
