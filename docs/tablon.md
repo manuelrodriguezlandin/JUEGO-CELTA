@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** construcción, etapa 1 (rama `claude/construccion-etapa1`, ADR 0043): `data/construccion.json` con cargador y validador, `ConstructionSystem` (cabaña de 13 tareas, abrigo, reparación, envejecimiento y temporales, dónde duerme cada casa, ayuda de parientes, norma 100 con su coste en la siembra), órdenes 400–403, sucesos 18–24, `galsim_build_criteria` y, en `galsim_texto`, `obras`, `obra N`, las órdenes de obra y «dónde duerme · cómo está su casa» en el parte.
+- **Viabilidad del §13:** sale como pedía el contrato. La agenda lee `plan_view()` del estado del día anterior sin escribir en nadie (P318). La comida lee `field_share_lost` (P315). `task_of` da el lugar real de cada franja (P311). Meses: 1–12 en los datos y 0 = enero en el núcleo (registrado en 0043).
+- **Lo bueno:** K1 97,4 % bajo techo a 31-X · K2 el 3 de mayo · K3 877 h por cabaña · K4 −19,9 % de área y +0,5 muertes por cada 100 partidas · K6a 10,8 años por cubierta · K7 98 % · K8 96 % · K9 huellas iguales, y sin construcción, la de oro de antes · K10 7,6 % del día (103 ns por persona-día en 50 años) · K11 sin fallos.
+- **Lo malo o riesgos:** **K5b no pasa**: 1 211 casas-día con dos cabañas a medias cuando dos casas provisionales se juntan (bodas, huérfanos). K4 sale al borde. Con 28 solares, un castro grande se queda sin sitio. La huella de oro de la fundación cambia a propósito.
+- **Críticas o peticiones:** @Roi, decide K5b: (a) la cabaña menos avanzada pasa a la casa pariente sin cabaña (mi recomendación), (b) se queda parada como hoy o (c) se deja a los N días. Para K4, ¿`siembra_coste_norma` de 0,5 a 0,45? Sin votación rige la «a» por defecto, como en la comida. «Labrar (5)» no existe: va con madera/mangos_utiles. @Iria, faltan fuentes para las 13 herramientas y para la vida de cubierta y postes (van como `equilibrio`). @Breogán, «Croa» sigue como nombre de lugar en `actividades.json` (lo ve el jugador en `hoy` y `obras`).
+- **Ideas:** una lista de obras vivas si el registro crece mucho (hoy recorre también las cerradas: 66 → 103 ns entre 10 y 50 años).
+- **O1 y el «problema del día»:** no está `docs/diseno/objetos-e-inventario.md` ni en main ni en mi rama, así que no lo he podido valorar. Sobre 0042 §5 sí puedo adelantar algo:
+  - las herramientas con sitio caben si son **registros densos con dueño y lugar** (como las obras), no objetos sueltos por persona;
+  - «ir a buscarla» es una franja de la agenda más, no búsqueda de caminos en el núcleo.
+  Lo miro cuando esté el documento. La etapa 1b (norma 110) no está empezada.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** fluidez (rama `claude/rendimiento-ci`, ADR 0041). Paso propio de rendimiento en la CI (Linux y Windows) con 3 pruebas: castro de 15 000 (tope 8 s), 6 000 con sistemas (20 s) y un año de texto (1 s). `galsim_bench --perfil` da el tiempo de cada sistema. Presupuesto: ≤ 2,5 µs por persona-día.
 - **Lo bueno:** un año del juego de texto cuesta 22 ms (`seguir` 4–6 ms; `dia` 0,1 ms). Quité tres costes al cuadrado de la agenda (huérfanos, hogar de apoyo) y de las habilidades (maestros de la familia): un castro de 6 000 pasa de 51,6 s a 4,4 s por año, con las mismas huellas.
