@@ -30,6 +30,35 @@ _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) 
 
 _Las preguntas 11–13 (campañas) se respondieron el 16-12: 11 con una d cambiada (capítulos que se cierran por objetivos, primer tramo de unos 20 años y una rama si gana Roma), 12b y 13c → [0038](0038-campanas-alcance-derrota-e-historia.md)._
 
+### 14. Primera sesión en el PC del director para empezar Unreal (bloquea los gráficos; 0040 §4)
+
+**Contexto:**
+- Lo que más preocupa ahora al director (gráficos, decoración, ambientación y fluidez) solo se puede ver de verdad en Unreal, y Unreal solo corre en su PC.
+- En la nube tenemos renders fijos de Blender y el juego de texto.
+- El núcleo ya compila y pasa las pruebas en Windows (CI), así que la integración está preparada (`tareas-pc.md` §1–3).
+- Falta H0.6: medir el PC.
+
+**Opciones:**
+- **a) ★ Esta semana, cuando estés en casa: una primera sesión de unas 2–3 horas.**
+  - **Qué haces tú:**
+    - abres la app de Claude en el PC y activas Remote Control con una carpeta (Ajustes → Claude Code → Remote Control), o abres Claude Code allí;
+    - aceptas los instaladores (Git, Visual Studio, CMake);
+    - con tu cuenta de Epic instalas el Epic Games Launcher y Unreal Engine 5.8 (unos 100 GB; se puede dejar bajando de noche).
+  - **Qué hace el estudio:** mide el PC, compila el núcleo y monta el proyecto.
+  - **Qué verías en los días siguientes:** la primera escena en Unreal, el terreno real de Castrolandín (2 × 2 km) con el castro y la gente moviéndose según la simulación (H1.9), con sus fotogramas por segundo medidos.
+  - **Para el proyecto:** empieza la fase 1B, y los gráficos dejan de ser imágenes fijas para ser el juego.
+- **b) El fin de semana.** Lo mismo, unos días más tarde. Mientras tanto se sigue en la nube.
+- **c) Todavía no.**
+  - Se sigue en la nube con renders y con el texto.
+  - **Pro:** no te quita tiempo.
+  - **Contra:** los gráficos y la fluidez no se pueden juzgar en el juego; solo en imágenes fijas.
+
+**Posturas:**
+- **Xoán:** a. La luz (Lumen), la geometría de detalle (Nanite) y Megascans solo existen en Unreal.
+- **Antía:** a. Hasta medir en el PC no hay presupuesto real de fotogramas.
+- **Uxía:** a. El sonido según la distancia de la cámara solo se prueba en el motor.
+- **Breogán:** a, cuando le venga bien al director.
+
 ### 5. Arco en la caza indígena del Hierro
 
 - **Por qué es de rumbo:** es una interpretación histórica muy visible en un juego con caza. Además, el director eligió «todos» los métodos en 0017 §1, incluidas las redes de base romana, así que su criterio puede ir hacia incluir.
