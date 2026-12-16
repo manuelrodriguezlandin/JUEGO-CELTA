@@ -1,0 +1,367 @@
+{
+  "esquema": "clima",
+  "version": 1,
+  "descripcion": "Generador del tiempo de cada año agrícola y respuesta de los cultivos (docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md; P5, P6, P8; ADR 0031). El mismo tiempo para toda la comarca; la tormenta y el ruido, por castro y por casa.",
+  "registros": [
+    {
+      "id": "p_normal_a_lluvioso",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tipo de año: de normal a lluvioso (P6)."
+    },
+    {
+      "id": "p_lluvioso_sigue",
+      "tipo": "parametro",
+      "valor": 0.43,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Un año lluvioso sigue a otro (P6; rachas de 1708–1711 y 1768–69)."
+    },
+    {
+      "id": "p_humedo_lluvioso",
+      "tipo": "parametro",
+      "valor": 0.55,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Cada suceso húmedo (A, D, E, G) en año lluvioso."
+    },
+    {
+      "id": "p_humedo_normal",
+      "tipo": "parametro",
+      "valor": 0.05,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ídem en año normal."
+    },
+    {
+      "id": "p_helada_tardia",
+      "tipo": "parametro",
+      "valor": 0.06,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "vilatte_ruiz_2008"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "C · Helada tardía."
+    },
+    {
+      "id": "p_ola_frio",
+      "tipo": "parametro",
+      "valor": 0.03,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "B · Ola de frío."
+    },
+    {
+      "id": "p_seco_normal",
+      "tipo": "parametro",
+      "valor": 0.1,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "F · Verano muy seco en año normal."
+    },
+    {
+      "id": "p_seco_lluvioso",
+      "tipo": "parametro",
+      "valor": 0.02,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "F en año lluvioso."
+    },
+    {
+      "id": "p_tormenta",
+      "tipo": "parametro",
+      "valor": 0.03,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "T · Tormenta local por castro y año."
+    },
+    {
+      "id": "parte_parcelas_tormenta",
+      "tipo": "parametro",
+      "valor": 0.35,
+      "unidad": "probabilidad",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Casas tocadas por la tormenta (20–50 % de las parcelas)."
+    },
+    {
+      "id": "ruido_cultivo",
+      "tipo": "parametro",
+      "valor": 0.1,
+      "unidad": "desviacion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ruido no meteorológico de cada cultivo y casa (≈ 0,10)."
+    },
+    {
+      "id": "fecha_inicio_anio",
+      "tipo": "parametro",
+      "valor": "10-01",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Año agrícola: 1 de octubre a 30 de septiembre."
+    },
+    {
+      "id": "umbral_escasez",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tipo de año (P105): escasez por debajo de esto."
+    },
+    {
+      "id": "umbral_anio_malo",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Año malo por debajo de esto (P8, P105)."
+    },
+    {
+      "id": "otono_lluvioso",
+      "tipo": "suceso",
+      "codigo": 0,
+      "letra": "A",
+      "fecha": "10-01",
+      "humedo": true,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "ola_de_frio",
+      "tipo": "suceso",
+      "codigo": 1,
+      "letra": "B",
+      "fecha": "12-01",
+      "humedo": false,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "helada_tardia",
+      "tipo": "suceso",
+      "codigo": 2,
+      "letra": "C",
+      "fecha": "04-25",
+      "humedo": false,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "vilatte_ruiz_2008"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro. Base: Vilatte y Ruiz Nogueira 2008: 15–16."
+    },
+    {
+      "id": "primavera_lluviosa",
+      "tipo": "suceso",
+      "codigo": 3,
+      "letra": "D",
+      "fecha": "05-15",
+      "humedo": true,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "siega_lluviosa",
+      "tipo": "suceso",
+      "codigo": 4,
+      "letra": "E",
+      "fecha": "07-01",
+      "humedo": true,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "verano_seco",
+      "tipo": "suceso",
+      "codigo": 5,
+      "letra": "F",
+      "fecha": "06-01",
+      "humedo": false,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "fin_verano_lluvioso",
+      "tipo": "suceso",
+      "codigo": 6,
+      "letra": "G",
+      "fecha": "08-25",
+      "humedo": true,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Ventana del suceso; la fecha es el día en que se nota y queda en el registro."
+    },
+    {
+      "id": "tormenta",
+      "tipo": "suceso",
+      "codigo": 7,
+      "letra": "T",
+      "fecha": "05-01",
+      "humedo": false,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Suceso local de equilibrio; las fuentes modernas mencionan granizadas sin frecuencia (Fernández Cortizo 2016: 24, 28)."
+    },
+    {
+      "id": "respuesta_espelta",
+      "tipo": "respuesta",
+      "cultivo": "espelta",
+      "multiplicadores": {
+        "A": 0.88,
+        "B": 0.95,
+        "C": 0.82,
+        "D": 0.88,
+        "E": 0.68,
+        "F": 1,
+        "G": 1,
+        "T": 0.6
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    },
+    {
+      "id": "respuesta_cebada",
+      "tipo": "respuesta",
+      "cultivo": "cebada",
+      "multiplicadores": {
+        "A": 0.8,
+        "B": 0.8,
+        "C": 0.78,
+        "D": 0.8,
+        "E": 0.6,
+        "F": 1,
+        "G": 1,
+        "T": 0.6
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    },
+    {
+      "id": "respuesta_mijo",
+      "tipo": "respuesta",
+      "cultivo": "mijo",
+      "multiplicadores": {
+        "A": 1,
+        "B": 1,
+        "C": 1,
+        "D": 0.75,
+        "E": 1,
+        "F": 0.85,
+        "G": 0.65,
+        "T": 0.7
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    },
+    {
+      "id": "respuesta_panizo",
+      "tipo": "respuesta",
+      "cultivo": "panizo",
+      "multiplicadores": {
+        "A": 1,
+        "B": 1,
+        "C": 1,
+        "D": 0.75,
+        "E": 1,
+        "F": 0.75,
+        "G": 0.65,
+        "T": 0.7
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    },
+    {
+      "id": "respuesta_haba",
+      "tipo": "respuesta",
+      "cultivo": "haba",
+      "multiplicadores": {
+        "A": 1,
+        "B": 1,
+        "C": 0.7,
+        "D": 0.7,
+        "E": 0.9,
+        "F": 0.9,
+        "G": 1,
+        "T": 0.8
+      },
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2016",
+        "seabra_2018"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Tabla «Respuesta de los cultivos». Mijos sin helada tardía y habas de primavera (sin A ni B): simplificación de la primera etapa. La tormenta (T) y que la escanda pierda menos que la cebada y el trigo en E (0,68 frente a 0,60) son equilibrio; la cebada en A y B se apoya en fuentes secundarias [SIN VERIFICAR]."
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
 
 namespace galsim {
@@ -106,6 +107,9 @@ constexpr ParameterSlot kParameters[] = {
                Fixed::lit(1.0)),
     fixed_slot("sustituto_ganado", "indicador", &AssemblyParams::substitute_livestock, Fixed::lit(0.0),
                Fixed::lit(1.0)),
+    fixed_slot("poca_comida_semanas", "semanas", &AssemblyParams::low_food_weeks, Fixed::lit(0.0), Fixed::lit(52.0)),
+    fixed_slot("poca_comida_escala", "semanas", &AssemblyParams::low_food_scale, Fixed::lit(0.1), Fixed::lit(52.0)),
+    fixed_slot("ganado_factor", "factor", &AssemblyParams::livestock_factor, Fixed::lit(0.0), Fixed::lit(10.0)),
 };
 
 constexpr std::string_view kIndicatorIds[kIndicators] = {"sin_techo", "poca_comida", "pocos_brazos", "ninos",
@@ -597,6 +601,25 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
     }
     const Settlement* s = world.settlements().find(settlement);
     const Fixed roofless = day - s->founded_day < agenda.params.new_settlement_days ? p.substitute_roofless : Fixed::zero();
+    // The real food of each house, where it is on (ADR 0031).
+    const bool with_food = food_ != nullptr && food_->enabled_for(settlement);
+    std::vector<Fixed> low_food(groups.size(), p.substitute_low_food);
+    std::vector<Fixed> livestock(groups.size(), p.substitute_livestock);
+    if (with_food) {
+        std::vector<Fixed> heads(groups.size());
+        Fixed total;
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            const HouseFood food = food_->group(world, groups[g], day);
+            const Fixed weeks = Fixed::ratio(food.weeks_x10(), 10);
+            low_food[g] = clamp01((p.low_food_weeks - weeks) / p.low_food_scale);
+            for (const Fixed h : food.heads) heads[g] += h;
+            total += heads[g];
+        }
+        const Fixed mean = groups.empty() ? Fixed::zero() : total / Fixed::from_int(static_cast<std::int32_t>(groups.size()));
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            livestock[g] = mean > Fixed::zero() ? clamp01(p.livestock_factor * heads[g] / mean) : Fixed::zero();
+        }
+    }
 
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -608,45 +631,7 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
         //   3. else the eldest member with a living partner (a married son or
         //      daughter);
         //   4. else the eldest of edad_minima_cabeza or more.
-        const PersonId house_id = house_ids[g];
-        const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
-        const auto parent_at_home = [&](const Person& q) {
-            for (const PersonId parent : {q.mother, q.father}) {
-                if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&
-                    house_of[parent - 1] == house_id) {
-                    return true;
-                }
-            }
-            return false;
-        };
-        const auto eldest = [&](auto&& accept) {
-            PersonId best = kNobody;
-            for (const PersonId id : members) {
-                const Person& q = all[id - 1];
-                if (!accept(id, q)) continue;
-                if (best == kNobody || q.birth_day < all[best - 1].birth_day ||
-                    (q.birth_day == all[best - 1].birth_day && id < best)) {
-                    best = id;
-                }
-            }
-            return best;
-        };
-        PersonId head = eldest([&](PersonId, const Person& q) {
-            return q.sex == Sex::Male && adult(q) && !parent_at_home(q);
-        });
-        if (head == kNobody) {
-            const PersonId woman = eldest([&](PersonId, const Person& q) {
-                return q.sex == Sex::Female && adult(q) && !parent_at_home(q);
-            });
-            if (woman != kNobody &&
-                agenda.capacity_for(People::age_years(all[woman - 1], day), Effort::Strength) >= p.arms_min_strength) {
-                head = woman;
-            }
-        }
-        if (head == kNobody && demography_ != nullptr) {
-            head = eldest([&](PersonId id, const Person& q) { return adult(q) && demography_->partner_of(id) != kNobody; });
-        }
-        if (head == kNobody) head = eldest([&](PersonId, const Person& q) { return adult(q); });
+        const PersonId head = head_of(world, members, day);
         if (head == kNobody) continue;  // no one old enough: the house does not vote
 
         AssemblyHouse house;
@@ -659,8 +644,8 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
             if (age < p.children_age) ++house.small_children;
         }
         house.indicators[kRoofless] = roofless;
-        house.indicators[kLowFood] = p.substitute_low_food;
-        house.indicators[kLivestock] = p.substitute_livestock;
+        house.indicators[kLowFood] = low_food[g];
+        house.indicators[kLivestock] = livestock[g];
         house.indicators[kFewArms] =
             house.arms == 0 ? Fixed::one()
                             : clamp01((Fixed::ratio(house.members, house.arms) - p.few_arms_threshold) / p.few_arms_scale);
@@ -1011,6 +996,52 @@ std::uint64_t AssemblySystem::state_hash() const noexcept {
         }
     }
     return h;
+}
+
+PersonId AssemblySystem::head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const {
+    const std::span<const Person> all = world.people().all();
+    const AssemblyParams& p = data_.params;
+    if (agenda_ == nullptr) return kNobody;
+    const AgendaData& agenda = agenda_->data();
+    const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
+    const auto parent_at_home = [&](const Person& q) {
+        for (const PersonId parent : {q.mother, q.father}) {
+            if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&
+                std::find(members.begin(), members.end(), parent) != members.end()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto eldest = [&](auto&& accept) {
+        PersonId best = kNobody;
+        for (const PersonId id : members) {
+            const Person& q = all[id - 1];
+            if (!accept(id, q)) continue;
+            if (best == kNobody || q.birth_day < all[best - 1].birth_day ||
+                (q.birth_day == all[best - 1].birth_day && id < best)) {
+                best = id;
+            }
+        }
+        return best;
+    };
+    PersonId head = eldest([&](PersonId, const Person& q) {
+        return q.sex == Sex::Male && adult(q) && !parent_at_home(q);
+    });
+    if (head == kNobody) {
+        const PersonId woman = eldest([&](PersonId, const Person& q) {
+            return q.sex == Sex::Female && adult(q) && !parent_at_home(q);
+        });
+        if (woman != kNobody &&
+            agenda.capacity_for(People::age_years(all[woman - 1], day), Effort::Strength) >= p.arms_min_strength) {
+            head = woman;
+        }
+    }
+    if (head == kNobody && demography_ != nullptr) {
+        head = eldest([&](PersonId id, const Person& q) { return adult(q) && demography_->partner_of(id) != kNobody; });
+    }
+    if (head == kNobody) head = eldest([&](PersonId, const Person& q) { return adult(q); });
+    return head;
 }
 
 void AssemblySystem::save(Writer& out) const {

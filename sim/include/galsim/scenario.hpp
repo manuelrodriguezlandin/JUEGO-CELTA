@@ -12,6 +12,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/food.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/world.hpp"
 
@@ -22,6 +23,7 @@ struct CastroSetup {
     NamingSystem* naming = nullptr;          // Owned by the world; null on failure.
     AgendaSystem* agenda = nullptr;          // Owned by the world; null on failure.
     AssemblySystem* assembly = nullptr;      // Owned by the world; its castro is `settlement`.
+    FoodSystem* food = nullptr;              // Owned by the world; on only where enabled (ADR 0031).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -31,6 +33,8 @@ struct CastroOptions {
     // Plan everyone's daily agenda from the first day (ADR 0026). Off by default
     // so that the castro games keep their hashes; the founding turns it on.
     bool agenda = false;
+    // Switch the food on for the castro (ADR 0031). Off by default, like the agenda.
+    bool food = false;
 };
 
 // Adds the background demography (data_dir/demografia.json), the naming system
@@ -73,6 +77,14 @@ struct FoundingOptions {
     // it; batch runs for reports can leave it off (it costs ~0.3 µs per person
     // and day and changes nothing else).
     bool agenda = true;
+    // Switch the food of ADR 0031 on for the new castro at the departure (the
+    // houses arrive with the situation of §3.1). Batch reports may leave it off.
+    bool food = true;
+    // Test option of the criteria tools (P105): force the class of the first
+    // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
+    // food_code::kAnyYear to draw it; and weather events forced into it (mask).
+    std::uint8_t forced_first_year = food_code::kAnyYear;
+    std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
     std::string new_name = "Castrolandín";
 };
@@ -83,6 +95,7 @@ struct FoundingSetup {
     NamingSystem* naming = nullptr;          // Owned by the world.
     AgendaSystem* agenda = nullptr;          // Owned by the world; enabled from the departure.
     AssemblySystem* assembly = nullptr;      // Owned by the world; the player's castro is `founded`.
+    FoodSystem* food = nullptr;              // Owned by the world; on for `founded` unless options.food is false.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

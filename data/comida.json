@@ -1,0 +1,634 @@
+{
+  "esquema": "comida",
+  "version": 1,
+  "descripcion": "Comida mínima de H1.5 (§3.7 de docs/diseno/un-ano-en-castrolandin.md, ADR 0031): consumo por unidades, situación de partida de cada casa, fechas de las faenas, ración, hambre y ganado en recuentos. Casi todo es equilibrio; las cifras de energía y rendimientos vienen de data/economia.json.",
+  "registros": [
+    {
+      "id": "uc_0",
+      "tipo": "unidad_consumo",
+      "desde": 0,
+      "mujer": 0.5,
+      "hombre": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Niños de 0 a 9 años. Pesos de Sahlins como convención (§8.1), [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "uc_10",
+      "tipo": "unidad_consumo",
+      "desde": 10,
+      "mujer": 0.8,
+      "hombre": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "10 a 14 años."
+    },
+    {
+      "id": "uc_15",
+      "tipo": "unidad_consumo",
+      "desde": 15,
+      "mujer": 1.0,
+      "hombre": 1.0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "15 a 19 años."
+    },
+    {
+      "id": "uc_20",
+      "tipo": "unidad_consumo",
+      "desde": 20,
+      "mujer": 0.8,
+      "hombre": 1.0,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Adultos."
+    },
+    {
+      "id": "uc_60",
+      "tipo": "unidad_consumo",
+      "desde": 60,
+      "mujer": 0.8,
+      "hombre": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Mayores de 60."
+    },
+    {
+      "id": "peso_hambre_0",
+      "tipo": "peso_hambre",
+      "desde": 0,
+      "peso": 0.66,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). Menores de 1 año: la lactancia los protege en parte."
+    },
+    {
+      "id": "peso_hambre_1",
+      "tipo": "peso_hambre",
+      "desde": 1,
+      "peso": 1.52,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 1 a 4 años: el destete, lo más frágil."
+    },
+    {
+      "id": "peso_hambre_5",
+      "tipo": "peso_hambre",
+      "desde": 5,
+      "peso": 0.76,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 5 a 14 años."
+    },
+    {
+      "id": "peso_hambre_15",
+      "tipo": "peso_hambre",
+      "desde": 15,
+      "peso": 0.76,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 15 a 49 años. En Ferrol 1769 la crisis fue «mucho más aguda entre los adultos» (Martín García 2001: 265)."
+    },
+    {
+      "id": "peso_hambre_50",
+      "tipo": "peso_hambre",
+      "desde": 50,
+      "peso": 1.14,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 50 a 64 años."
+    },
+    {
+      "id": "peso_hambre_65",
+      "tipo": "peso_hambre",
+      "desde": 65,
+      "peso": 1.42,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Reparto por edad del exceso de mortalidad del hambre (media ponderada 1; equilibrio sobre base [DEBATIDO], §2.4). 65 años o más."
+    },
+    {
+      "id": "uc_embarazo_lactancia",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "unidades",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Se suma en el embarazo y mientras cría a un hijo vivo de menos de dias_lactancia. La unidad de consumo se fija al encender la comida para que la media del castro dé energia_persona_dia (data/economia.json)."
+    },
+    {
+      "id": "dias_lactancia",
+      "tipo": "parametro",
+      "valor": 365,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Días tras el parto con el suplemento de lactancia."
+    },
+    {
+      "id": "semanas_iniciales",
+      "tipo": "parametro",
+      "valor": 16,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Comida de cada casa al llegar (su parte de la última cosecha de Alto do Castro): 16–20 semanas de media (§3.1)."
+    },
+    {
+      "id": "semanas_iniciales_variacion",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Variación entre casas, uniforme ±30 % (§3.1)."
+    },
+    {
+      "id": "bellota_inicial_minima",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Bellota seca del otoño anterior (§3.1)."
+    },
+    {
+      "id": "bellota_inicial_maxima",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "parte_sembrada_inicial",
+      "tipo": "parametro",
+      "valor": 0.7,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Cereal de invierno ya sembrado al llegar, sobre lo que pide la casa (§3.1: 60–80 %)."
+    },
+    {
+      "id": "ganado_inicial_minimo",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ganado de cada casa al llegar, sobre la media de data/economia.json (§3.1: 50–90 %)."
+    },
+    {
+      "id": "ganado_inicial_maximo",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "parte_ovino",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Parte de los ovicaprinos de data/economia.json que son ovejas; el resto, cabras. Provisional."
+    },
+    {
+      "id": "superficie_invierno_persona",
+      "tipo": "parametro",
+      "valor": 0.28,
+      "unidad": "ha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Cereal de invierno que pide cada casa por persona: 0,4 ha × 0,7 (§3.8: 7,3 ha para 26 personas)."
+    },
+    {
+      "id": "superficie_primavera_persona",
+      "tipo": "parametro",
+      "valor": 0.16,
+      "unidad": "ha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Mijos y habas por persona: 0,4 ha × 0,3 de mijos más 0,04 de habas (§3.8: 3,1 ha y 1 ha para 26). La mezcla la da la propuesta siembra_primavera."
+    },
+    {
+      "id": "parte_mijo",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md",
+      "nota": "Parte del mijo dentro de los mijos; el resto, panizo (mezcla de partida de tiempo-anual-y-cosechas.md: 0,15 y 0,10)."
+    },
+    {
+      "id": "kcal_por_kg",
+      "tipo": "parametro",
+      "valor": 3300,
+      "unidad": "kcal",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "usda_fdc_sr_legacy"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "nota": "Grano y legumbre limpios, un solo valor para todos los cultivos (P121): de 3270 a 3780 según el cereal; 3300 es prudente. El trigo desnudo y el guisante, documentado en As Laias [CONSENSO], quedan fuera en esta etapa: su parte la llevan la escanda y el haba."
+    },
+    {
+      "id": "fecha_partos",
+      "tipo": "parametro",
+      "valor": "03-01",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Partos del ganado del año (reposición del rebaño)."
+    },
+    {
+      "id": "fecha_siembra_haba",
+      "tipo": "parametro",
+      "valor": "04-01",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Siembra de las habas (calendario: siembra_primavera, marzo y abril)."
+    },
+    {
+      "id": "fecha_siembra_mijos",
+      "tipo": "parametro",
+      "valor": "05-20",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Siembra del mijo y del panizo (calendario: mayo y junio)."
+    },
+    {
+      "id": "fecha_cosecha_invierno",
+      "tipo": "parametro",
+      "valor": "07-31",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Grano de invierno trillado y en el almacén (siega en julio)."
+    },
+    {
+      "id": "fecha_cosecha_haba",
+      "tipo": "parametro",
+      "valor": "08-10",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Cosecha de las habas."
+    },
+    {
+      "id": "fecha_cosecha_mijos",
+      "tipo": "parametro",
+      "valor": "09-30",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Cosecha de los mijos (calendario: agosto y septiembre)."
+    },
+    {
+      "id": "fecha_seleccion_ganado",
+      "tipo": "parametro",
+      "valor": "10-15",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Selección del ganado que pasa el invierno: carne de vacuno, ovejas y cabras."
+    },
+    {
+      "id": "fecha_siembra_invierno",
+      "tipo": "parametro",
+      "valor": "10-25",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Siembra de escanda y cebada de invierno (calendario: octubre y noviembre)."
+    },
+    {
+      "id": "fecha_bellota",
+      "tipo": "parametro",
+      "valor": "11-15",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Bellota recogida y seca en el almacén."
+    },
+    {
+      "id": "fecha_matanza",
+      "tipo": "parametro",
+      "valor": "11-20",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Matanza del cerdo."
+    },
+    {
+      "id": "fecha_banquete_solsticio",
+      "tipo": "parametro",
+      "valor": "12-21",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Banquete del solsticio, si la asamblea lo aprueba."
+    },
+    {
+      "id": "fecha_leche_desde",
+      "tipo": "parametro",
+      "valor": "04-01",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Leche de abril a agosto (§3.7)."
+    },
+    {
+      "id": "fecha_leche_hasta",
+      "tipo": "parametro",
+      "valor": "08-31",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "fecha_escasez_desde",
+      "tipo": "parametro",
+      "valor": "04-01",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ventana del dilema 1 (hueco de primavera), de abril a julio (§3.4)."
+    },
+    {
+      "id": "fecha_escasez_hasta",
+      "tipo": "parametro",
+      "valor": "07-31",
+      "unidad": "fecha",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "umbral_hambre",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Día de hambre: comer menos de esta parte de la necesidad (§3.7; P106)."
+    },
+    {
+      "id": "hambre_baja_dias",
+      "tipo": "parametro",
+      "valor": 7,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Contador de hambre desde el que se trabaja ×trabajo_hambre_baja (P106)."
+    },
+    {
+      "id": "hambre_media_dias",
+      "tipo": "parametro",
+      "valor": 21,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ídem, ×trabajo_hambre_media (P106)."
+    },
+    {
+      "id": "hambre_larga_dias",
+      "tipo": "parametro",
+      "valor": 42,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Hambre larga: sube la mortalidad de menores y mayores (P106)."
+    },
+    {
+      "id": "trabajo_hambre_baja",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "§3.7."
+    },
+    {
+      "id": "trabajo_hambre_media",
+      "tipo": "parametro",
+      "valor": 0.75,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "§3.7."
+    },
+    {
+      "id": "trabajo_racion_corta",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Mientras dura una ración de racion_corta o menos (P107)."
+    },
+    {
+      "id": "racion_corta",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Ración desde la que se rinde menos (P107)."
+    },
+    {
+      "id": "mortalidad_hambre_k",
+      "tipo": "parametro",
+      "valor": 1.6,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "Con hambre larga, la mortalidad de fondo de cada persona se multiplica por 1 + k × el peso de su edad (registros peso_hambre). P106 revisada por Iria; k se ajusta hasta cumplir C2 y C3."
+    },
+    {
+      "id": "edad_hambre_nino",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "§3.7."
+    },
+    {
+      "id": "edad_hambre_mayor",
+      "tipo": "parametro",
+      "valor": 60,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "§3.7."
+    },
+    {
+      "id": "racion_propia",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Lo que harían sin ti en el hueco (dilema 1): si la comida no llega a la cosecha más el margen, la casa raciona sola a esta parte (P115)."
+    },
+    {
+      "id": "racion_propia_minima",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Si ni con racion_propia llega, la casa baja a esta parte (sin pasar del umbral de hambre; P115)."
+    },
+    {
+      "id": "margen_escasez_semanas",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Margen del disparador del dilema 1 (§3.4)."
+    },
+    {
+      "id": "dias_entre_escaseces",
+      "tipo": "parametro",
+      "valor": 60,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Nunca el mismo dilema dos veces para la misma casa en 60 días (P34)."
+    },
+    {
+      "id": "simiente_comestible",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "En el hueco, sin comida, la casa puede comerse hasta esta parte de la simiente de primavera que pide (dilema 1, lo que harían sin ti; P116)."
+    },
+    {
+      "id": "bellota_parte_racion",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Parte de la comida diaria que sale de la bellota con la ración corta y más bellota, o cuando la casa raciona sola. Sin eso, parte_energia_bellota de data/economia.json."
+    },
+    {
+      "id": "banquete_fin_siega_dias",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Días de comida de la casa que se van en el banquete de fin de siega (propuesta guardar)."
+    },
+    {
+      "id": "semanas_recien_llegado",
+      "tipo": "parametro",
+      "valor": 16,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Quien viene a vivir aquí desde un castro sin comida simulada trae su parte: estas semanas de su necesidad (como la comida de partida; P117)."
+    },
+    {
+      "id": "ayuda_dias",
+      "tipo": "parametro",
+      "valor": 7,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Una casa que se queda sin nada recibe estos días de su necesidad de la casa del castro con más semanas de comida (0016 §3, ayuda de parientes y vecinos; P118)."
+    },
+    {
+      "id": "ayuda_semanas_minimas",
+      "tipo": "parametro",
+      "valor": 8,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Solo ayuda una casa que, después, siga teniendo más de estas semanas (P118)."
+    },
+    {
+      "id": "perdida_siega_todos",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Con esfuerzo extra todos los días en la siega, la pérdida del suceso E se multiplica por esto (§6: «menos de la mitad»)."
+    },
+    {
+      "id": "perdida_siega_sin_esfuerzo",
+      "tipo": "parametro",
+      "valor": 1.3,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Sin esfuerzo extra, la pérdida del suceso E se multiplica por esto. Con esfuerzo solo si llueve (lo de siempre), ×1."
+    },
+    {
+      "id": "vacuno",
+      "tipo": "especie",
+      "partos_por_cabeza": 0.6,
+      "leche_litros_por_parto": 200,
+      "kcal_por_litro": 640,
+      "sacrificio_anual": 0.15,
+      "kg_carne_por_cabeza": 120,
+      "kcal_por_kg_carne": 2000,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+    },
+    {
+      "id": "ovino",
+      "tipo": "especie",
+      "partos_por_cabeza": 0.9,
+      "leche_litros_por_parto": 25,
+      "kcal_por_litro": 1000,
+      "sacrificio_anual": 0.3,
+      "kg_carne_por_cabeza": 15,
+      "kcal_por_kg_carne": 2000,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+    },
+    {
+      "id": "caprino",
+      "tipo": "especie",
+      "partos_por_cabeza": 0.9,
+      "leche_litros_por_parto": 50,
+      "kcal_por_litro": 650,
+      "sacrificio_anual": 0.3,
+      "kg_carne_por_cabeza": 15,
+      "kcal_por_kg_carne": 2000,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+    },
+    {
+      "id": "porcino",
+      "tipo": "especie",
+      "partos_por_cabeza": 0,
+      "leche_litros_por_parto": 0,
+      "kcal_por_litro": 0,
+      "sacrificio_anual": 0.6,
+      "kg_carne_por_cabeza": 50,
+      "kcal_por_kg_carne": 2000,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+    }
+  ]
+}

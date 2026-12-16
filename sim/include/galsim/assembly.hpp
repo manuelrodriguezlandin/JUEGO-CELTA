@@ -54,6 +54,7 @@
 namespace galsim {
 
 class DemographySystem;
+class FoodSystem;
 
 namespace assembly_code {
 // Indicators of a house (fixed codes: "indicador" records).
@@ -138,6 +139,11 @@ struct AssemblyParams {
     Fixed substitute_roofless;
     Fixed substitute_low_food;
     Fixed substitute_livestock;
+    // With the real food of ADR 0031 (FoodSystem): poca_comida from the
+    // house's weeks of food, ganado from its heads against the castro's mean.
+    Fixed low_food_weeks;
+    Fixed low_food_scale;
+    Fixed livestock_factor;
 };
 
 struct ProposalParam {
@@ -297,6 +303,14 @@ public:
 
     // The castro whose assembly the player attends (orders must target it).
     void set_player_settlement(SettlementId id) noexcept { player_ = id; }
+    // The food of the same world (ADR 0031): where it is on, poca_comida and
+    // ganado come from each house's food and herd instead of the substitutes.
+    void set_food(const FoodSystem* food) noexcept { food_ = food; }
+
+    // Head of a provisional household (ADR 0012 §3, P102, ADR 0030), the one
+    // rule for the assembly and the text: `members` are the living members of
+    // one house. kNobody if no one is of edad_minima_cabeza or more.
+    PersonId head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const;
     SettlementId player_settlement() const noexcept { return player_; }
 
     // Whether `day` is an assembly day of `settlement`: the first day of a
@@ -350,6 +364,7 @@ private:
     AssemblyData data_;
     const AgendaSystem* agenda_ = nullptr;
     const DemographySystem* demography_ = nullptr;
+    const FoodSystem* food_ = nullptr;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id
     std::vector<AssemblyDecision> decisions_;

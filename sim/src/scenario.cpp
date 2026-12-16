@@ -20,6 +20,7 @@ struct CastroData {
     std::optional<EpochTable> epochs;
     std::optional<AgendaData> agenda;
     std::optional<AssemblyData> assembly;
+    std::optional<FoodData> food;
     std::string error;
 };
 
@@ -55,6 +56,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = assembly.error;
         return data;
     }
+    FoodLoadResult food = load_food(data_dir);
+    if (!food) {
+        data.error = food.error;
+        return data;
+    }
+    data.food = std::move(food.data);
     data.assembly = std::move(assembly.data);
     data.demography = std::move(demography.params);
     data.agenda = std::move(agenda.data);
@@ -75,6 +82,9 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
         static_cast<AgendaSystem*>(world.add_system(std::make_unique<AgendaSystem>(*data.agenda, setup.demography)));
     setup.assembly = static_cast<AssemblySystem*>(
         world.add_system(std::make_unique<AssemblySystem>(*data.assembly, setup.agenda, setup.demography)));
+    setup.food = static_cast<FoodSystem*>(world.add_system(
+        std::make_unique<FoodSystem>(*data.food, setup.agenda, setup.demography, setup.assembly)));
+    setup.assembly->set_food(setup.food);
     return setup;
 }
 
@@ -197,6 +207,7 @@ CastroSetup setup_castro(World& world, std::size_t founders, const std::string& 
         setup.agenda->set_enabled(true);
         setup.agenda->plan_today(world);
     }
+    if (options.food && setup.settlement != kNoSettlement) setup.food->enable(world, setup.settlement);
     return setup;
 }
 
@@ -259,12 +270,18 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.agenda->set_enabled(true);
             systems.agenda->plan_today(world);
         }
+        if (options.food) {
+            systems.food->force_next_year(options.forced_first_year);
+            systems.food->force_next_events(options.forced_first_events);
+            systems.food->enable(world, founded);
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
         systems.assembly->set_player_settlement(founded);
         result.agenda = systems.agenda;
         result.assembly = systems.assembly;
+        result.food = systems.food;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

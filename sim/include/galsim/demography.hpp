@@ -124,6 +124,7 @@ KinPairing kin_pairing(const std::optional<Kinship>& link) noexcept;
 namespace death_cause {
 inline constexpr std::int64_t kBackground = 1;  // life-table mortality
 inline constexpr std::int64_t kChildbirth = 2;  // the mother dies giving birth
+inline constexpr std::int64_t kHunger = 3;      // long hunger (food.hpp, ADR 0031)
 }  // namespace death_cause
 
 class DemographySystem final : public System {
@@ -153,6 +154,9 @@ public:
     // Read-only: for the agenda.
     std::int64_t days_to_birth(PersonId id, std::int64_t today) const noexcept;
     const DemographyParams& params() const noexcept { return params_; }
+    // A death caused by another system (hunger): records it with `cause` and
+    // updates partners, pregnancies and the agenda as a background death would.
+    bool kill(World& world, PersonId id, std::int64_t cause);
 
     static constexpr std::int64_t kNever = INT64_MAX;
 

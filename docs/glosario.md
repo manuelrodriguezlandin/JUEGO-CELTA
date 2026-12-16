@@ -136,6 +136,10 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **DCECH:** el *Diccionario crítico etimológico castellano e hispánico* de Corominas y Pascual, la obra de referencia sobre el origen de las palabras castellanas. De ahí salen las etimologías de la guía de habla.
 - **Lusitano (lengua):** lengua indígena del oeste de la península, conocida por unas pocas inscripciones con letras latinas (Cabeço das Fráguas, Lamas de Moledo, Arroyo de la Luz). Se discute si es celta y cuánto se parecía a la de los galaicos.
 
+- **Unidad de consumo:** lo que come una persona comparado con un hombre adulto (1); un niño pequeño cuenta 0,5 y una mujer embarazada o que da el pecho suma 0,15. Sirve para repartir la comida de una casa.
+- **Semanas de reserva:** comida de una casa (sin la simiente) dividida por lo que come en una semana a ración plena. Es como el juego enseña la comida: en horquillas («para unas 6–8 semanas»), nunca en kilos.
+- **Hambre larga:** 42 días o más comiendo por debajo del 80 % de lo necesario; multiplica el riesgo de morir de los menores de 5 años y de los mayores de 60.
+
 ## Etiquetas de certeza (biblia histórica y datos)
 
 - **[CONSENSO]:** hay acuerdo académico.

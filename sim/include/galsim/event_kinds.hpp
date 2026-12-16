@@ -51,6 +51,29 @@ inline constexpr std::uint32_t kProposalResult = 9;
 // value = trust_value(delta, cause); see trust_delta() and trust_cause_of().
 inline constexpr std::uint32_t kTrustChange = 10;
 
+// The minimal food (food.hpp; ADR 0031).
+// kWeather: a weather event of the agricultural year shows. subject = the
+// settlement for a local event (the storm), 0 for the district; object = event
+// code (food_code::kAutumnRain...); value = agricultural year.
+inline constexpr std::uint32_t kWeather = 11;
+// kHarvest: a house harvests a crop. subject = house (its lowest member),
+// object = crop code (food_code::kSpelt...), value = kg harvested.
+inline constexpr std::uint32_t kHarvest = 12;
+// kFoodShortage: a house's food will not last until the harvest plus the
+// margin, or someone in it is hungry, in the spring gap (dilemma 1 trigger).
+// subject = house, object = settlement, value = weeks of food x 10.
+inline constexpr std::uint32_t kFoodShortage = 13;
+// kSeedEaten: a house in shortage eats part of its spring seed. subject =
+// house, object = settlement, value = grams.
+inline constexpr std::uint32_t kSeedEaten = 14;
+// kFeast: a house gives its part of a feast. subject = house, object =
+// food_code::kHarvestFeast or kSolsticeFeast, value = kcal.
+inline constexpr std::uint32_t kFeast = 15;
+// kFoodHelp: a house left with nothing gets food from the house with most
+// weeks of food (P118). subject = giving house, object = receiving house,
+// value = kcal.
+inline constexpr std::uint32_t kFoodHelp = 16;
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;

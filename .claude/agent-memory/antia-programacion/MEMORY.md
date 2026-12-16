@@ -20,3 +20,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Las pruebas que guardan `provisional_households` de un día y luego avanzan deben acotar los ids nuevos (ASan lo pilló: los recién nacidos quedan fuera del vector).
 - Sanitize completo tarda ~5 min de ctest en local: lanzarlo en segundo plano y esperar con un bucle sobre su salida.
 
+- Comida (ADR 0031, 16-12): generador de `comida.json`/`clima.json` era un script de scratchpad; editar los JSON a mano (o regenerar) y volver a pasar `validar_datos.py`. `certeza: "debatido"` exige `fuentes`; las tablas de equilibrio sobre base debatida van como `equilibrio`.
+- Cargar una partida en un mundo que ya corrió: todo índice derivado debe reiniciarse en `load` (bug de NamingSystem cazado así). Probar siempre cargando en un mundo con otra semilla, no en uno recién creado.
+- `galsim_food_criteria` completo en release: ~2,5 min (C3 con 500 pares domina). C3a/C3c acoplados: ventana de `mortalidad_hambre_k` ≈ 1,5–1,8.
+- Un sistema que lee el registro del día (`between(hoy, hoy)`) y se llama dos veces debe saltarse lo ya leído (dotación de recién llegados duplicada).
