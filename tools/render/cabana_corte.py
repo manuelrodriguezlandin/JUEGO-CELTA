@@ -9,7 +9,8 @@ the three states of the Z key.
 Inside, only what the bible gives for a house of the 300 BC (indumentaria-y-aspecto.md §5.2-5.3,
 arquitectura-y-yacimientos.md §3.2, decoracion-y-objetos-personales.md §2.5): a hearth on the
 floor (clay plate ringed with stones, no chimney), an earth bench along the wall (Strabo III 3, 7)
-with bedding of litter and sheepskins, a saddle quern near the door, a warp-weighted loom against
+to sit and eat on, beds of litter and sheepskins on the floor beside it (Strabo:
+on the ground), a saddle quern near the door, a warp-weighted loom against
 the wall by the light of the door, dark handmade pots for the grain on the floor by the wall, a
 lidded basket, a wooden spade, a goatskin bag and a leather satchel. No central post (it is only
 in a popular source for Castrolandín, [SIN VERIFICAR]), no iron in sight, no stone carving.
@@ -433,19 +434,22 @@ def scene(args):
         pole(always, "logs", p0, p1, 0.035, 6)
     pot(always, "pot", np.array([HEARTH[0], HEARTH[1], 0.10]), 0.13, 7)
 
-    # Bench round the back of the house, opposite the door, with the bedding (litter and fleeces).
-    b0, b1 = DOOR + 120.0, DOOR + 250.0
+    # Bench against the back wall, to sit and eat on (Strabo III 3, 7); the beds are on the floor
+    # along the wall beside it, litter of bracken and heather with fleeces (Strabo: they sleep on
+    # the ground; Iria, 16-12: beds on the floor in every view, the bench only to sit and eat).
+    b0, b1 = DOOR + 190.0, DOOR + 255.0
     ri, ro, bh = bench(always, b0, b1)
+    bed_r = R - T - 0.45
     for k in range(260):
-        d = RNG.uniform(DOOR + 150, DOOR + 215)
-        rr = RNG.uniform(ri + 0.05, ro - 0.08)
-        p = P(rr, d, bh + RNG.uniform(0.0, 0.05))
-        c = np.array([0.30, 0.24, 0.12]) * RNG.uniform(0.7, 1.2) if RNG.uniform() < 0.7 else \
-            np.array([0.16, 0.18, 0.06]) * RNG.uniform(0.7, 1.2)
+        d = RNG.uniform(DOOR + 118, DOOR + 182)
+        rr = RNG.uniform(bed_r - 0.33, bed_r + 0.30)
+        p = P(rr, d, RNG.uniform(0.01, 0.07))
+        c = np.array([0.24, 0.13, 0.05]) * RNG.uniform(0.7, 1.2) if RNG.uniform() < 0.6 else \
+            np.array([0.13, 0.10, 0.07]) * RNG.uniform(0.7, 1.2)
         ellipsoid(always, "litter", p, (0.11, 0.012, 0.01), RNG.uniform(0, 6.28), seg=4, rings=2,
                   cols=np.tile(c, (12, 1)))
-    for d, col in ((DOOR + 168, (0.30, 0.25, 0.18)), (DOOR + 196, (0.14, 0.10, 0.08))):  # sheepskins
-        p = P((ri + ro) / 2, d, bh + 0.05)
+    for d, col in ((DOOR + 135, (0.30, 0.25, 0.18)), (DOOR + 165, (0.14, 0.10, 0.08))):  # sheepskins
+        p = P(bed_r, d, 0.06)
         ellipsoid(always, "hide", p, (0.34, 0.22, 0.05), math.radians(d + 90) + RNG.normal(0, 0.15), seg=16,
                   rings=6, cols=np.tile(np.array(col), (16 * 7, 1)) * RNG.uniform(0.75, 1.15, (16 * 7, 1)),
                   squash_top=0.7)
@@ -453,10 +457,10 @@ def scene(args):
     for k, d in enumerate((DOOR + 228, DOOR + 236)):
         bowl(always, "wood", P((ri + ro) / 2, d, bh), 0.09, 0.06, 40 + k)
     # Leather satchel (zurrón) and goatskin bag (odre) on the bench end.
-    ellipsoid(always, "hide", P((ri + ro) / 2, DOOR + 128, bh + 0.08), (0.16, 0.06, 0.12),
-              math.radians(DOOR + 128 + 90), cols=np.tile([0.22, 0.13, 0.07], (14 * 9, 1)))
-    ellipsoid(always, "hide", P((ri + ro) / 2 - 0.02, DOOR + 139, bh + 0.11), (0.20, 0.12, 0.11),
-              math.radians(DOOR + 139), cols=np.tile([0.30, 0.25, 0.20], (14 * 9, 1)))
+    ellipsoid(always, "hide", P((ri + ro) / 2, DOOR + 200, bh + 0.08), (0.16, 0.06, 0.12),
+              math.radians(DOOR + 200 + 90), cols=np.tile([0.22, 0.13, 0.07], (14 * 9, 1)))
+    ellipsoid(always, "hide", P((ri + ro) / 2 - 0.02, DOOR + 211, bh + 0.11), (0.20, 0.12, 0.11),
+              math.radians(DOOR + 211), cols=np.tile([0.30, 0.25, 0.20], (14 * 9, 1)))
 
     # Grain: big handmade dark pots on the floor against the wall, a lidded basket.
     for k, (d, r_) in enumerate(((DOOR + 262, 0.22), (DOOR + 274, 0.19), (DOOR + 286, 0.21))):

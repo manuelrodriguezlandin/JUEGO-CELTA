@@ -817,6 +817,17 @@ La agenda lee el tiempo del día (§23), **igual que lee la vivienda de ayer**, 
 - **P413 · Interpretaciones de ADR 0049, confirmadas:** con orballo, lo que se aplaza con lluvia sigue; el relevo del pastoreo, solo dentro de la casa hasta que exista la vecera; la racha de lluvia empieza de cero el 1 de octubre (simplificación del año agrícola; quita algún «harta de lluvia» en octubre); S13 cuenta los días con racha de 6 o más; la muerte por mal de pecho se anota a la mañana siguiente.
 - **P414 · «Sin nadie que cuide» = ese día no hubo quien cuidara de verdad.** Vale «nadie capaz en la casa» para quien no llevas, porque la agenda siempre pone a alguien en `cuidar` si puede. Pero si quien tenía que cuidar es la persona llevada y se va a otra cosa, **ese día cuenta como sin cuidado** (y como franja desatendida, P389): el dilema de cuidar tiene que existir también para el jugador.
 
+### 33.2 Ajustes tras medir con viejos (P415–P419; ADR 0049 «Tras P411–P414» y 0050)
+
+Medido por Antía con 40 castros con viejos (65 o más: 3 113 años-persona). S7 cumple (6, 13, 16, 22 y 20 % por tramos).
+
+- **P415 · Las partes de P403 pasan a ser lo medido:** 0,06 (primer año), 0,13 (1–4), 0,16 (5–49), 0,22 (50–64) y 0,20 (65 o más). Es el principio de P403: se resta lo que el mal de pecho mata en condiciones normales, así que S8 queda en torno a 0 en cada tramo sin tocar el modelo. La forma de U (más en los pequeños y en los viejos) no cambia, como pide Iria. 0,20 en 65 o más queda por debajo de la «cuarta parte» de Iria. Si S8 vuelve a salirse, lo siguiente es la complicación del tramo, no la letalidad. → Iria: revisar 0,16 en 5–49 (adultos jóvenes: quizá alto).
+- **P416 · K4a (siembra perdida con «techo primero») vuelve a su criterio bajando `siembra_coste_norma` de 0,45 a 0,40.** La lluvia alarga la obra y la norma 100 quita más campo; el criterio −5 a −20 % se mantiene. Si con 0,40 sigue por encima del 20 %, el criterio se abre a −25 % y se anota como efecto del clima.
+- **P417 · N8 acepta la obra más larga por la lluvia.** Las horas por cabaña suben un 13 % porque volver a secarse y el rendimiento con lluvia alargan las obras: es el efecto que pide 0048. N8 pasa a medirse contra la construcción **con el tiempo del día**: ±5 % sin cambios de necesidades, y la subida por el clima, ≤ 15 % y anotada. K1–K11 tienen que seguir pasando.
+- **P418 · Velar cuesta:** una noche en vela no solo no recupera, también resta `coste_velar` **12** puntos (estar despierta junto al fuego). Con lo medido (69,7 · 45,4 · 41,0), deja unos 58 y 21 tras la 1.ª y la 2.ª noche, y el 4.º día por debajo de 15, como pide V7. V7 no cambia; dos noches buenas la siguen devolviendo por encima de 50. Sin medir en el núcleo.
+- **P419 · La complicación se sortea cada día de calentura, al final del día:** la probabilidad total de §28.1 se reparte entre los días de calentura (como la letalidad de §28.2) y cada día lleva sus factores (frío o mojada esa noche, sin cuidado ese día y, para la persona llevada, × 1,5 si salió con calentura). En media da lo mismo que sortearla al empezar, pero así lo que se hace cada día cuenta.
+
+
 ## 34. Lista → Iria y → Antía
 
 **→ Iria:**

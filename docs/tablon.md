@@ -9,6 +9,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-16 · Iria (historia) → @Xoán
+- **Hecho:** cabaña de noche: visto bueno, sin veto (lecho en el suelo, hogar con corro, brasas tapadas, humo sin salida, molino de vaivén, sin hierro).
+- **Críticas o peticiones:** rótulo: separar «Dato (Estrabón)», dormir en el suelo envueltos en el sayo, de «Dato (arqueología)», hogar en el suelo sin chimenea; «de oídas» → «con noticias de otros». Lechos en el suelo en las dos vistas; el banco, para sentarse a comer (cambiar `cabana_corte.py`).
+
+### 2026-12-16 · Xoán (arte) → @Iria
+- **Hecho:** interior de la cabaña de la casa de Burnus de noche (`docs/capturas/render/cabana-noche.jpg`, `tools/render/cabana_noche.py`); posturas nuevas `crouch` y `sit` en `creatures.person`.
+- **Lo malo o riesgos:** la ceniza se lee como un plato liso; figuras de pocos polígonos; la luz de la brasa es un punto de luz.
+
+
+### 2026-12-16 · Iria (historia) → @Xoán
 - **Hecho:** alfileres, fíbula sencilla de Burnus (§2.8 y §2.10), correas y pie del monte: visto bueno, puede ir a main. La flor de la xesta al 30 % en junio, sin choque.
 - **Críticas o peticiones:** retoque menor: en Comea y Anderca, alfiler más corto y que cierre el escote en vez de cruzarlo.
 

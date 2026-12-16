@@ -220,7 +220,9 @@ def person(seed, sex, age, pose=None, outfit=None):
     if pose is None:
         options = ["stand", "walk", "carry"] if adult else ["stand", "walk"]
         pose = options[rng.integers(0, len(options))]
-    stride = {"stand": 0.0, "walk": math.radians(16 if male else 12), "carry": math.radians(4)}[pose]
+    stride = {"stand": 0.0, "walk": math.radians(16 if male else 12), "carry": math.radians(4),
+              "sit": 0.0, "crouch": 0.0}[pose]
+    seated = pose in ("sit", "crouch")   # built standing, then folded at hip and knee (_fold_seated)
 
     skin = _jit(rng, (0.50, 0.33, 0.23) if adult else (0.55, 0.37, 0.27), 0.08)
     hair = np.asarray(HAIR_COLS[min(rng.integers(0, 5), rng.integers(0, 5))], float)
@@ -368,6 +370,10 @@ def person(seed, sex, age, pose=None, outfit=None):
         if pose == "carry" and side == carry_side:
             elbow = shoulder + upper * np.array([0.05, side * 0.25, -0.97])
             wrist = elbow + fore * _unit(np.array([0.75, side * 0.35, 0.15]))
+        elif seated:
+            # forearms forward, resting on the knees (or held out to the fire)
+            elbow = shoulder + upper * _unit(np.array([0.45, side * 0.10, -1.0]))
+            wrist = elbow + fore * _unit(np.array([1.0, -side * 0.18, -0.05 if pose == "sit" else 0.10]))
         else:
             abd = side * 0.12
             elbow = shoulder + upper * _unit(np.array([math.sin(swing), abd, -1.0]))
@@ -543,7 +549,57 @@ def person(seed, sex, age, pose=None, outfit=None):
         k = (v[sel, 2] - hz) / (H - hz)
         for idx, kk in zip(np.nonzero(sel)[0], k):
             v[idx] = _rot_y(v[idx:idx + 1], np.array([0, 0, hz]), stoop * kk)[0]
+    if seated:
+        v = _fold_seated(v, pose, hip_z, knee_z, ankle_z)
     return v, f, m, c
+
+
+def _fold_seated(v, pose, hip_z, knee_z, ankle_z):
+    """Fold a standing person at the hip and the knee: 'sit' on a low seat (a log, a stone, the
+    edge of the bench) with the thighs level and the shins down; 'crouch' on the heels, knees up,
+    trunk leaning over them (cuclillas by the hearth). Each vertex keeps its forward offset from
+    the body line and is carried along a bent skeleton by its height (arc length from the hip);
+    the joints are blended over a few cm so the mesh stretches instead of tearing. The feet keep
+    upright and stay on the ground."""
+    L1, L2 = hip_z - knee_z, knee_z - ankle_z
+    if pose == "sit":
+        lean, a = math.radians(12), math.radians(4)
+        b = -math.pi / 2
+        h = ankle_z - L1 * math.sin(a) - L2 * math.sin(b)
+    else:
+        lean, a = math.radians(32), math.radians(38)
+        cb = float(np.clip((0.06 - L1 * math.cos(a)) / L2, -0.95, 0.95))
+        b = -math.acos(cb)                          # pointing down and back to the heels
+        h = ankle_z - L1 * math.sin(a) - L2 * math.sin(b)
+    th_torso = math.atan2(-math.cos(lean), -math.sin(lean))   # 'down' direction of the trunk
+    joints = [(0.0, th_torso, a), (L1, a, b), (L1 + L2, b, -math.pi / 2)]
+    width = 0.06
+
+    def theta(sv):
+        t = np.full_like(sv, th_torso)
+        for s0, t0, t1 in joints:
+            k = np.clip((sv - s0 + width / 2) / width, 0, 1)
+            k = k * k * (3 - 2 * k)
+            d = math.atan2(math.sin(t1 - t0), math.cos(t1 - t0))
+            t = np.where(sv > s0 - width / 2, t0 + d * k, t)
+        return t
+    smin, smax = float(hip_z - v[:, 2].max()) - 0.01, float(hip_z - v[:, 2].min()) + 0.01
+    grid = np.linspace(smin, smax, 600)
+    th = theta(grid)
+    ds = np.diff(grid)
+    dx, dz = np.cos(th), np.sin(th)
+    px = np.concatenate([[0], np.cumsum(0.5 * (dx[1:] + dx[:-1]) * ds)])
+    pz = np.concatenate([[0], np.cumsum(0.5 * (dz[1:] + dz[:-1]) * ds)])
+    i0 = int(np.searchsorted(grid, 0.0))
+    px, pz = px - px[i0], pz - pz[i0]
+    sv = hip_z - v[:, 2]
+    X = np.interp(sv, grid, px)
+    Z = np.interp(sv, grid, pz) + h
+    T = np.interp(sv, grid, th)
+    out = v.copy()
+    out[:, 0] = X + v[:, 0] * (-np.sin(T))
+    out[:, 2] = Z + v[:, 0] * np.cos(T)
+    return out
 
 
 METAL = 3
