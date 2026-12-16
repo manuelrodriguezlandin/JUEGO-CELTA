@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <span>
 #include <sstream>
 #include <string>
@@ -32,6 +33,7 @@
 #include "galsim/sites.hpp"
 #include "galsim/wild_foods.hpp"
 #include "galsim/world.hpp"
+#include "text_game.hpp"
 
 using namespace galsim;
 
@@ -606,6 +608,52 @@ TEST_CASE("Corrupt food blocks in a save are rejected or still run") {
         CHECK(target.days_elapsed() > 0);
     }
     MESSAGE("corrupt food blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
+TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
+    text::GameOptions options;
+    options.seed = 94;
+    options.data_dir = GALSIM_DATA_DIR;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    REQUIRE(game->execute("proponer techo c", out));
+    REQUIRE(game->execute("dia 5", out));
+    const std::vector<std::byte> save = game->save();
+    REQUIRE(text::TextGame::load(options, save, error) != nullptr);
+
+    // Flips anywhere are caught by the checksum; with the checksum made right
+    // again they reach the envelope and the core loader, which must cope.
+    const auto reseal = [](std::vector<std::byte>& bytes) {
+        const std::uint64_t sum =
+            text::TextGame::checksum(std::span<const std::byte>(bytes).first(bytes.size() - 8));
+        put_le(bytes, bytes.size() - 8, sum, 8);
+    };
+    Rng rng(32);
+    int rejected = 0;
+    for (int i = 0; i < 60; ++i) {
+        std::vector<std::byte> bad = save;
+        // Mostly the envelope and the head of the core save, where the counts are.
+        const std::int64_t last = i % 2 == 0 ? 200 : static_cast<std::int64_t>(save.size()) - 9;
+        const auto at = static_cast<std::size_t>(rng.uniform_int(0, last));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << at);
+        CHECK(text::TextGame::load(options, bad, error) == nullptr);  // the checksum no longer fits
+        reseal(bad);
+        const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(options, bad, error);
+        if (loaded == nullptr) {
+            CHECK_FALSE(error.empty());
+            ++rejected;
+            continue;
+        }
+        std::ostringstream played;
+        CHECK(loaded->execute("seguir", played));
+        CHECK(loaded->execute("mis-ordenes", played));
+        CHECK(loaded->day() >= 0);
+    }
+    MESSAGE("corrupt text game saves: " << rejected << " of 60 rejected");
     CHECK(rejected > 0);
 }
 

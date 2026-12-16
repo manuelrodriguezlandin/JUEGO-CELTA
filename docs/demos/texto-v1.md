@@ -1,6 +1,33 @@
-# Demo · Prototipo en texto v0 de «Un año en Castrolandín», etapas 2 y 3: la asamblea
+# Demo · Prototipo en texto v0 de «Un año en Castrolandín», etapas 2 a 4: la asamblea, la comida y guardar la partida
 
 _Antía, 16-12-2026. Etapa 3 en la rama `claude/texto-v0-etapa3`. Decisiones técnicas: [0028](../decisiones/0028-asamblea-etapa-2.md) (etapa 2) y [0030](../decisiones/0030-texto-etapa-3.md) (etapa 3). Etapa anterior: [texto-v0.md](texto-v0.md)._
+
+## Lo nuevo de la etapa 4: guardar y cargar
+
+_ADR [0033](../decisiones/0033-texto-guardar-y-cargar.md), rama `claude/texto-v0-etapa4`; provisionales P160–P163._
+
+- **`guardar otono`** guarda la partida en `otono.partida`, en la carpeta desde la que juegas (sin nombre, en `castrolandin.partida`). Si ya existe, la sobrescribe.
+- **`cargar otono`** vuelve a ella desde dentro del juego (lo que no hayas guardado se pierde), y **`galsim_texto --cargar otono.partida`** la abre al arrancar, sin volver a simular la fundación. La semilla y los tamaños salen del archivo.
+- Tras cargar, el parte sigue desde el día guardado, con la tabla de lo que se hace hoy entera, y tus órdenes siguen en `ordenes-partida.json`, así que la partida se puede repetir como siempre.
+- Si el archivo no existe, no es una partida, es de otra versión o está dañado, el juego lo dice y no carga nada (dentro del juego, sigues en la partida de antes).
+
+**Cómo probarlo:**
+
+```bash
+./build/debug/sim/galsim_texto
+> seguir
+> seguir          # víspera del otoño
+> proponer bellota b
+> guardar otono
+> seguir
+> huella          # apunta la huella
+> fin
+./build/debug/sim/galsim_texto --cargar otono.partida
+> seguir
+> huella          # la misma que antes
+```
+
+**En qué fijarse:** la huella sale igual jugando de corrido que guardando, saliendo y cargando (lo comprueba la prueba `texto_guardar` con el año entero de `un_ano.txt`), y la propuesta que dejaste en cola antes de guardar se vota igual.
 
 ## Lo nuevo de la etapa 3
 
@@ -41,6 +68,7 @@ En Windows, igual que en la etapa 1 ([texto-v0.md](texto-v0.md)), sin probar tod
 | `mis-ordenes` | qué fue de tus propuestas y las normas aprobadas |
 | `gente` | quién vive en cada castro, casa por casa, y cuánto te escucha cada casa |
 | `hoy` | lo que se hace hoy en Castrolandín, franja a franja (el parte solo dice lo que cambió) |
+| `guardar [nombre]`, `cargar [nombre]` | guarda la partida en `nombre.partida` o vuelve a ella (etapa 4) |
 | `agenda`, `parte`, `huella`, `fin` | como en la etapa 1 |
 
 Con `galsim_texto --pruebas`, el sondeo es exacto (todas las razones, las cifras y el resultado justo).
@@ -78,6 +106,6 @@ Esa insistencia se paga todo el año: en la víspera del verano casi todas las c
 
 ## Comprobaciones automáticas
 
-- `ctest`: `texto_repeticion` juega `un_ano.txt` (cuatro asambleas) y comprueba que la repetición da la misma huella; `test_assembly.cpp` comprueba los datos, los días de asamblea, que la votación es la que dijo el sondeo de la víspera, los rechazos, el coste de insistir y que guardar y cargar en la víspera sigue igual.
+- `ctest`: `texto_guardar` juega `un_ano.txt` de corrido y, aparte, hasta la mitad, guarda, sale, carga y sigue: misma huella y mismas órdenes (etapa 4). `texto_repeticion` juega `un_ano.txt` (cuatro asambleas) y comprueba que la repetición da la misma huella; `test_assembly.cpp` comprueba los datos, los días de asamblea, que la votación es la que dijo el sondeo de la víspera, los rechazos, el coste de insistir y que guardar y cargar en la víspera sigue igual.
 - `test_text_game.cpp` comprueba las frases agrupadas, lo que dice cada casa según la confianza, las rebajas en palabras, la asamblea sin propuestas, la vista de pruebas y la línea de lo que cambió; `test_death_causes.cpp`, la tabla de Iria; `test_naming.cpp`, que nadie se llama como su progenitor del mismo sexo.
 - `galsim_assembly_criteria --semillas 200 --comprobar`: las cifras de la asamblea frente a los criterios de P97 y las casas encabezadas por mujeres; la variedad por opción sale como «pendiente de la comida» (ver el ADR 0030).

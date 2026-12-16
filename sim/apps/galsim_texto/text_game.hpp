@@ -1,6 +1,7 @@
 #pragma once
 
-// Text prototype of "Un año en Castrolandín", stages 1 and 2 (ADR 0027, 0028).
+// Text prototype of "Un año en Castrolandín", stages 1 to 4 (ADR 0027, 0028,
+// 0031, 0033: saving and loading from the game).
 //
 // A thin front-end over the public API of the core: it builds the founding of
 // Castrolandín (create_founding, with the daily agenda on), advances days on
@@ -16,6 +17,7 @@
 // keyboard or from a script, so that the tests and the CI do not need a
 // keyboard. Output is in Spanish because the director reads it.
 
+#include <cstddef>
 #include <cstdint>
 #include <iosfwd>
 #include <memory>
@@ -49,7 +51,8 @@ public:
     // Builds the founding; nullptr (and the reason in `error`) on failure.
     static std::unique_ptr<TextGame> create(const GameOptions& options, std::string& error);
 
-    // Welcome text and the first report (the day of the arrival).
+    // Welcome text and the first report (the day of the arrival, or the day a
+    // loaded game was saved).
     void intro(std::ostream& out);
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
@@ -61,6 +64,32 @@ public:
     // world refuses an order.
     bool replay(const OrderScript& script, std::int64_t days, std::ostream& out, std::string& error);
 
+    // Save file of the text game (ADR 0033): the core save (World::save) inside
+    // a small envelope with what only the front-end knows (the options of the
+    // founding, which castros are the player's, the day play started) and a
+    // checksum. The orders given are not stored
+    // twice: they are rebuilt from the world's order queue.
+    std::vector<std::byte> save() const;
+    // Restores a game from save(); nullptr and the reason (Spanish, for the
+    // player) in `error` if the file is not a save, is of another version, is
+    // damaged or does not fit the data in options.data_dir. Only data_dir,
+    // record_path and details are taken from `options`; the rest comes from
+    // the save.
+    static std::unique_ptr<TextGame> load(const GameOptions& options, std::span<const std::byte> data,
+                                          std::string& error);
+    // load() of a file on disk (with "no existe"/"no se puede leer" errors).
+    static std::unique_ptr<TextGame> load_file(const GameOptions& options, const std::string& path,
+                                               std::string& error);
+    // The file of "guardar <name>" and "cargar <name>" (P160): the name as
+    // given, with ".partida" added if it has no extension; empty name =
+    // "castrolandin.partida".
+    static std::string save_path(std::string_view name);
+    // FNV-1a 64 of the bytes: the checksum at the end of a save file.
+    static std::uint64_t checksum(std::span<const std::byte> bytes) noexcept;
+
+    static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
+    static constexpr std::uint32_t kSaveVersion = 1;
+
     const World& world() const noexcept { return world_; }
     // Days since the start of play (0 = the day of the arrival).
     std::int64_t day() const noexcept { return world_.days_elapsed() - start_day_; }
@@ -68,6 +97,8 @@ public:
     std::span<const ScriptedOrder> recorded() const noexcept { return recorded_; }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
+    // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
+    static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
 
 private:
     TextGame(const GameOptions& options, FoundingSetup&& setup);
@@ -101,6 +132,8 @@ private:
     void show_catalog(std::ostream& out) const;
     void submit(std::span<const std::string_view> words, std::ostream& out);
     bool write_record(std::ostream& out);
+    void save_game(std::span<const std::string_view> words, std::ostream& out);  // guardar [nombre]
+    void load_game(std::span<const std::string_view> words, std::ostream& out);  // cargar [nombre]
     void record_order(const OrderRequest& request);
 
     std::string name_of(PersonId id) const;
@@ -124,6 +157,7 @@ private:
     std::vector<std::uint8_t> today_shown_;  // activities of the last report (empty: none yet)
     std::vector<ScriptedOrder> recorded_;
     bool record_failed_ = false;
+    std::string loaded_from_;  // the save this game was loaded from (empty: a new game)
 };
 
 // Spanish text of an order kind and of a rejection reason, for front-ends.

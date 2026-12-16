@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <map>
@@ -18,6 +19,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/naming.hpp"
+#include "galsim/serialization.hpp"
 
 namespace galsim::text {
 
@@ -262,6 +264,246 @@ std::unique_ptr<TextGame> TextGame::create(const GameOptions& options, std::stri
     return game;
 }
 
+std::uint64_t TextGame::checksum(std::span<const std::byte> bytes) noexcept {
+    std::uint64_t h = 0xCBF29CE484222325ULL;
+    for (const std::byte b : bytes) {
+        h ^= static_cast<std::uint64_t>(b);
+        h *= 0x100000001B3ULL;
+    }
+    return h;
+}
+
+std::string TextGame::save_path(std::string_view name) {
+    if (name.empty()) return "castrolandin.partida";
+    std::string path(name);
+    const std::size_t slash = path.find_last_of("/\\");
+    const std::size_t dot = path.find_last_of('.');
+    if (dot == std::string::npos || (slash != std::string::npos && dot < slash) ||
+        dot == (slash == std::string::npos ? 0 : slash + 1)) {
+        path += ".partida";
+    }
+    return path;
+}
+
+std::vector<std::byte> TextGame::save() const {
+    Writer out;
+    out.u32(kSaveMagic);
+    out.u32(kSaveVersion);
+    out.u64(options_.seed);
+    out.i32(options_.start_year);
+    out.u32(options_.founding.mother_size);
+    out.u32(options_.founding.group_size);
+    out.i32(options_.founding.history_years);
+    out.u32(attempts_);
+    out.u32(mother_);
+    out.u32(castro_);
+    out.i64(start_day_);
+    const std::vector<std::byte> core = world_.save();
+    out.u64(core.size());
+    out.raw(core);
+    out.u64(checksum(out.bytes()));
+    return out.take();
+}
+
+std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<const std::byte> data,
+                                         std::string& error) {
+    constexpr const char* kDamaged = "el archivo está dañado";
+    Reader head(data);
+    if (head.u32() != kSaveMagic || !head.ok()) {
+        error = "no es una partida guardada de Castrolandín";
+        return nullptr;
+    }
+    const std::uint32_t version = head.u32();
+    if (!head.ok()) {
+        error = kDamaged;
+        return nullptr;
+    }
+    if (version != kSaveVersion) {
+        error = "es de otra versión del juego (archivo de formato " + std::to_string(version) +
+                "; esta versión lee el formato " + std::to_string(kSaveVersion) + ")";
+        return nullptr;
+    }
+    constexpr std::size_t kTail = 8;
+    if (data.size() < 8 + kTail) {
+        error = kDamaged;
+        return nullptr;
+    }
+    Reader tail(data.subspan(data.size() - kTail));
+    if (tail.u64() != checksum(data.first(data.size() - kTail))) {
+        error = std::string(kDamaged) + " (no cuadra su suma de control)";
+        return nullptr;
+    }
+
+    Reader in(data.subspan(8, data.size() - 8 - kTail));
+    GameOptions loaded = options;
+    loaded.seed = in.u64();
+    loaded.start_year = in.i32();
+    loaded.founding.mother_size = in.u32();
+    loaded.founding.group_size = in.u32();
+    loaded.founding.history_years = in.i32();
+    const std::uint32_t attempts = in.u32();
+    const SettlementId mother = in.u32();
+    const SettlementId castro = in.u32();
+    const std::int64_t start_day = in.i64();
+    const std::uint64_t core_size = in.u64();
+    const std::span<const std::byte> core =
+        in.ok() && core_size <= in.remaining() ? in.raw(static_cast<std::size_t>(core_size)) : std::span<const std::byte>{};
+    if (!in.ok() || !in.at_end() || core.empty() || loaded.founding.group_size == 0 ||
+        loaded.founding.mother_size <= loaded.founding.group_size || loaded.founding.mother_size > 100000 ||
+        loaded.founding.history_years < 1 || loaded.founding.history_years > 200 || mother == castro) {
+        error = kDamaged;
+        return nullptr;
+    }
+    Reader core_head(core);
+    if (core_head.u32() != World::kSaveMagic) {
+        error = kDamaged;
+        return nullptr;
+    }
+    const std::uint32_t core_version = core_head.u32();
+    if (core_version < World::kOldestSaveFormatVersion || core_version > World::kSaveFormatVersion) {
+        error = "es de otra versión del juego (mundo de formato " + std::to_string(core_version) +
+                "; esta versión lee del " + std::to_string(World::kOldestSaveFormatVersion) + " al " +
+                std::to_string(World::kSaveFormatVersion) + ")";
+        return nullptr;
+    }
+
+    World world{WorldConfig{}};
+    const CastroSetup systems = setup_castro(world, 0, options.data_dir);
+    if (!systems) {
+        error = "no puedo leer los datos del juego: " + systems.error;
+        return nullptr;
+    }
+    if (!world.load(core)) {
+        error = "no se puede cargar: el archivo está dañado o se guardó con otros datos del juego (data/)";
+        return nullptr;
+    }
+    const auto exists = [&](SettlementId id) {
+        const auto all = world.settlements().all();
+        return std::any_of(all.begin(), all.end(), [&](const Settlement& s) { return s.id == id; });
+    };
+    if (!exists(mother) || !exists(castro) || systems.assembly->player_settlement() != castro || start_day < 0 ||
+        start_day > world.days_elapsed() || world.days_elapsed() - start_day > kMaxGameDays) {
+        error = kDamaged;
+        return nullptr;
+    }
+    DeathCauseLoadResult causes = load_death_causes(options.data_dir + "/causas_muerte.json");
+    if (!causes) {
+        error = "no puedo leer los datos del juego: " + causes.error;
+        return nullptr;
+    }
+
+    FoundingSetup setup;
+    setup.world.emplace(std::move(world));
+    setup.demography = systems.demography;
+    setup.naming = systems.naming;
+    setup.agenda = systems.agenda;
+    setup.assembly = systems.assembly;
+    setup.food = systems.food;
+    setup.mother = mother;
+    setup.founded = castro;
+    setup.start_day = start_day;
+    setup.attempts = attempts;
+    std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
+    game->causes_ = std::move(causes.table);
+    game->reported_until_ = game->world_.days_elapsed();  // a save is made after the report of its day
+    // The orders given, as they were recorded: every order of the queue was
+    // accepted by submit_order during play.
+    for (const Order& o : game->world_.orders().all()) {
+        if (o.submitted_day < start_day) continue;
+        ScriptedOrder scripted;
+        scripted.kind = o.kind;
+        scripted.target = o.target;
+        scripted.params = o.params;
+        scripted.day = o.day - start_day;
+        scripted.sent = o.submitted_day - start_day;
+        game->recorded_.push_back(scripted);
+    }
+    return game;
+}
+
+std::unique_ptr<TextGame> TextGame::load_file(const GameOptions& options, const std::string& path,
+                                              std::string& error) {
+    constexpr std::uintmax_t kMaxSize = std::uintmax_t{1} << 30;
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(path, ec)) {
+        error = "no existe el archivo " + path;
+        return nullptr;
+    }
+    const std::uintmax_t size = std::filesystem::file_size(path, ec);
+    if (ec || size > kMaxSize) {
+        error = "no puedo leer " + path;
+        return nullptr;
+    }
+    std::ifstream file(path, std::ios::binary);
+    std::vector<char> bytes(static_cast<std::size_t>(size));
+    if (!file || !file.read(bytes.data(), static_cast<std::streamsize>(bytes.size()))) {
+        error = "no puedo leer " + path;
+        return nullptr;
+    }
+    std::unique_ptr<TextGame> game =
+        load(options, std::as_bytes(std::span<const char>(bytes)), error);
+    if (game == nullptr) {
+        error = path + ": " + error;
+        return nullptr;
+    }
+    game->loaded_from_ = path;
+    return game;
+}
+
+void TextGame::save_game(std::span<const std::string_view> words, std::ostream& out) {
+    if (words.size() > 1) {
+        out << "El nombre de la partida va sin espacios (por ejemplo: guardar otono).\n";
+        return;
+    }
+    const std::string path = save_path(words.empty() ? std::string_view{} : words[0]);
+    const std::vector<std::byte> bytes = save();
+    // Written aside and then renamed: a failed save never spoils an older one.
+    const std::string temporary = path + ".tmp";
+    {
+        std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
+        file.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        file.flush();
+        if (!file) {
+            out << "No he podido guardar la partida en " << path << ": no puedo escribir ahí.\n";
+            std::error_code ignored;
+            std::filesystem::remove(temporary, ignored);
+            return;
+        }
+    }
+    std::error_code ec;
+    std::filesystem::rename(temporary, path, ec);
+    if (ec) {
+        out << "No he podido guardar la partida en " << path << ": " << ec.message() << ".\n";
+        std::error_code ignored;
+        std::filesystem::remove(temporary, ignored);
+        return;
+    }
+    (void)write_record(out);
+    const std::string again = words.empty() ? std::string("cargar") : "cargar " + std::string(words[0]);
+    out << "Partida guardada en " << path << " (" << format_date_es(world_.date()) << ", día " << day()
+        << " de la partida). Para seguirla: «" << again << "» dentro del juego, o galsim_texto --cargar " << path
+        << "\n";
+}
+
+void TextGame::load_game(std::span<const std::string_view> words, std::ostream& out) {
+    if (words.size() > 1) {
+        out << "El nombre de la partida va sin espacios (por ejemplo: cargar otono).\n";
+        return;
+    }
+    const std::string path = save_path(words.empty() ? std::string_view{} : words[0]);
+    std::string error;
+    std::unique_ptr<TextGame> loaded = load_file(options_, path, error);
+    if (loaded == nullptr) {
+        out << "No puedo cargar la partida: " << error << ". Sigues en la partida de antes.\n";
+        return;
+    }
+    *this = std::move(*loaded);
+    out << "Partida cargada de " << path << ": " << format_date_es(world_.date()) << ", día " << day()
+        << " de la partida.\n";
+    (void)write_record(out);
+    report(out);
+}
+
 TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
     : options_(options),
       world_(std::move(*setup.world)),
@@ -303,6 +545,14 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
 }
 
 void TextGame::intro(std::ostream& out) {
+    if (!loaded_from_.empty()) {
+        out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
+            << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): "
+            << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
+            << "Escribe «ayuda» para ver qué puedes hacer.\n";
+        report(out);
+        return;
+    }
     std::size_t founders = 0;
     std::size_t staying = 0;
     for (const PersonId id : world_.people().living()) {
@@ -310,7 +560,7 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 3: la asamblea, más clara)\n"
+    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
         << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
         << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
@@ -1192,6 +1442,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
                "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
                "  huella         la huella del estado (para comprobar que una repetición sale igual)\n"
+               "  guardar [nombre]   guarda la partida en nombre.partida (sin nombre, castrolandin.partida)\n"
+               "  cargar [nombre]    carga una partida guardada y sigue desde ella\n"
                "  fin            termina la partida\n"
                "Las líneas que empiezan por # no se leen.\n";
         return true;
@@ -1273,6 +1525,14 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         char hex[17];
         std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(world_.state_hash()));
         out << "Huella del estado: " << hex << " (día " << day() << ")\n";
+        return true;
+    }
+    if (command == "guardar") {
+        save_game(rest, out);
+        return true;
+    }
+    if (command == "cargar") {
+        load_game(rest, out);
         return true;
     }
     if (command == "fin" || command == "salir") return false;
