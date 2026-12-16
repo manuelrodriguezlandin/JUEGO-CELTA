@@ -89,3 +89,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apta con cambios, sin veto. Vigilar: techo de paja dorada en la cabaña del año 1 (va de brezo); cargas de matorral de 20–25 kg dentro de cestos de 40 L (es un haz); figuras de los renders que no cuadran con la casa de la semilla 42 (casa de Burnus: Burnus 48, Comea 33, Andergus 12, Alluquius 8; no hay niña); castro viejo dibujado más bajo que el nuevo.
 - Escribí `decoracion-y-objetos-personales.md` §2.7 (pesos por densidad, sin pieza castreña pesada leída).
 - 16-12 revisión construcción etapa 1: leída González Gómez de Agüero et al. 2022, TP 79(1): 85–98 (Peña del Castro, León): hoz de hierro fase II (ss. VI–III a. C.) p. 89; «azuelas» del texto = abrazaderas en U, la figura dice «de azada»: no sirve para azuela de carpintero. Sin hallazgo comprobado de hacha de hierro en castro gallego. Springer y livrepository bloqueados (Mytum y Meek 2020). Precedente de fuente «biblia_…» en fuentes.json para reconstrucciones sin fuente directa.
+
+## 16-12 (ambientación año 1 y año 10–20 de Xoán, 0044 §3)
+- Apta con cambios, sin veto. Vigilar en renders: troncos con puntas planas (= sierra; pedir bisel de hacha), vasijas claras uniformes (pedir pardo-negro con manchas de hoguera), «bajar» al castro viejo (Alto do Castro está más alto), «ninguna estructura se conoce» sin decir «en Castrolandín».
+- La construcción oval de piedra de Castrolandín es de la fase «probablemente s. II a. C.»: no en vistas del s. III.

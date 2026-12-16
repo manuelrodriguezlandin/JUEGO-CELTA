@@ -1837,10 +1837,10 @@ def caption(args):
     else:
         body = [
             "Dónde duermen: el que tiene techo, en su cabaña; los demás, en abrigos de varas y brezo o con parientes;",
-            "algunos bajan a dormir al castro viejo. Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), el de hoy.",
+            "algunos vuelven a dormir al castro viejo. Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), el de hoy.",
             "RECONSTRUCCIÓN, todo lo demás: los abrigos con su lecho y su fuego (sin fuente), la cabaña de postes y barro con",
             "cubierta de brezo (aún no hay paja) y la segunda, ya habitable, con la pared a medio barrar; la leña, la fosa sellada,",
-            "el cercado a medio tejer, el brezal y los tocones, la ropa, el ganado y la gente. Ninguna estructura de esta fecha se conoce.",
+            "el cercado a medio tejer, el brezal y los tocones, la ropa, el ganado y la gente. En Castrolandín no se conoce ninguna estructura de esta fecha.",
         ]
     lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)

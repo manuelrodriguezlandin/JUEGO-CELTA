@@ -20,7 +20,7 @@
      - la cabaña acabada;
      - la cabaña a medio hacer pero ya habitable;
      - los abrigos de varas cubiertos de brezo y helecho, con lecho, fuego y enseres;
-     - y, en palabras, quien baja a dormir al castro viejo.
+     - y, en palabras, quien vuelve a dormir al castro viejo (Alto do Castro está más alto que Castrolandín: no se «baja»).
    - Se le da al director el contexto de por qué hoy no se ve (informe del 16-12, tarde).
    - **Sigue el trabajo de ambientación en general:** vida, enseres, humo, cercados y vegetación natural.
 4. **Pregunta 14 → b: primera sesión de Unreal el fin de semana** (19–20 de diciembre de 2026), en el PC del hermano. Antes del viernes, el estudio deja en `tareas-pc.md` §1–§2 la guía paso a paso: qué instalar, en qué orden, cuánto ocupa y cuánto tarda, y qué cuentas crea el director o su hermano (el estudio no crea cuentas).
