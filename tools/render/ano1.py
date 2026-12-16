@@ -266,7 +266,7 @@ def mat_fire():
     m, nt, bsdf = build.mat_nodes("fire")
     bsdf.inputs["Base Color"].default_value = (1.0, 0.35, 0.05, 1)
     bsdf.inputs["Emission Color"].default_value = (1.0, 0.38, 0.08, 1)
-    bsdf.inputs["Emission Strength"].default_value = 2.5
+    bsdf.inputs["Emission Strength"].default_value = 1.2
     return m
 
 
@@ -538,6 +538,7 @@ def broom(seed):
         lean = rng.uniform(0.1, 0.45)
         base = np.array([rng.normal(0, 0.12), rng.normal(0, 0.12), 0.0])
         tip = base + np.array([math.cos(a) * lean * h, math.sin(a) * lean * h, h * rng.uniform(0.7, 1.0)])
+        assets._tube(buf, base, tip, 0.012, 0.004, 4, 1, np.array([0.04, 0.07, 0.02]))  # green switch
         for t in np.linspace(0.3, 1.0, 24):
             p = base + (tip - base) * t + rng.normal(0, 0.035, 3)
             s = 0.026 * rng.uniform(0.6, 1.3)
@@ -754,7 +755,7 @@ def scene(args):
         v, f = lathe([(fr, 0.0), (fr * 0.8, fr * 1.2), (fr * 0.3, fr * 2.4), (0.0, fr * 3.0)], seg=10)
         parts.add("fire", v + [HEARTH[0] + fx, HEARTH[1] + fy, hz], f)
     v, f = lathe([(0.0, 0.0), (0.12, 0.02), (0.2, 0.12), (0.19, 0.24), (0.15, 0.30), (0.16, 0.33)], seg=18)
-    parts.add("pot", v + [HEARTH[0] + 0.05, HEARTH[1] + 0.02, hz + 0.18], f)
+    parts.add("pot", v + [HEARTH[0] + 0.05, HEARTH[1] + 0.02, hz + 0.30], f)
     smoke = bpy.data.meshes.new("smoke")
     bx = np.array([[-2.5, -2.0, 0.3], [5.5, -2.0, 0.3], [5.5, 2.0, 0.3], [-2.5, 2.0, 0.3],
                    [-2.5, -2.0, 11], [5.5, -2.0, 11], [5.5, 2.0, 11], [-2.5, 2.0, 11]])
