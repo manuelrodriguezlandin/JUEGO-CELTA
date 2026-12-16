@@ -10,6 +10,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/farming.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/scenario.hpp"
 
 using namespace galsim;
@@ -266,4 +267,148 @@ TEST_CASE("The norm 100 moves field slots to the hut and the food reads the shar
     CHECK(none.first == 0);
     CHECK(all.first > 0);
     CHECK(all.second > none.second);
+}
+
+namespace {
+
+// Two founding huts being built whose owners are (or are not) kin within the
+// help limit, for P367. Searches the seeds from `seed`.
+struct HutPair {
+    std::uint64_t seed = 0;
+    WorkId taker = kNoWork;  // its owner's house will hold both huts
+    WorkId given = kNoWork;  // moved to the taker's owner
+};
+
+HutPair find_pair(bool kin, std::uint64_t seed) {
+    for (std::uint64_t s = seed; s < seed + 20; ++s) {
+        FoundingSetup setup = founding(s);
+        const ConstructionSystem& c = *setup.construction;
+        const People& people = setup.world->people();
+        std::vector<const ConstructionSystem::Work*> huts;
+        for (const auto& w : c.works()) {
+            if (c.data().works[w.type].cls == build_code::kHouse && w.status == build_code::kBuilding && w.owner != kNobody) {
+                huts.push_back(&w);
+            }
+        }
+        for (const auto* a : huts) {
+            for (const auto* b : huts) {
+                if (a == b) continue;
+                const std::optional<Kinship> k = kinship(people, a->owner, b->owner, Ancestry::kMaxDepth);
+                const bool related = k && k->up_a + k->up_b <= c.data().params.max_kinship;
+                if (related != kin) continue;
+                // Without kin, nobody else may be kin of the taker's house either:
+                // every other house has its own hut, so only b's house could take it.
+                return {s, a->id, b->id};
+            }
+        }
+    }
+    return {};
+}
+
+std::int64_t done_of(const ConstructionSystem::Work& w) {
+    std::int64_t done = 0;
+    for (const auto& t : w.tasks) done += t.done.raw();
+    return done;
+}
+
+}  // namespace
+
+TEST_CASE("Two huts in one house: the less advanced goes to the nearest kin house without a hut (P367)") {
+    const HutPair pair = find_pair(true, 20261216);
+    REQUIRE(pair.seed != 0);
+    FoundingSetup setup = founding(pair.seed);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const PersonId taker = c.find(pair.taker)->owner;
+    const PersonId giver = c.find(pair.given)->owner;
+    // The less advanced at the start of the day (on a tie, the later id: the first one stays).
+    const std::int32_t pt = c.habitable_progress(*c.find(pair.taker));
+    const std::int32_t pg = c.habitable_progress(*c.find(pair.given));
+    const WorkId less = pg < pt ? pair.given : pt < pg ? pair.taker : std::max(pair.taker, pair.given);
+    const WorkId kept = less == pair.taker ? pair.given : pair.taker;
+
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = kTestBuildOwner;
+    r.target = pair.given;
+    r.params[0] = taker;
+    REQUIRE(world.submit_test_order(r) != kNoOrder);
+    world.step_days(1);
+
+    // The giver's house had no hut left and is the only kin house without one.
+    CHECK(c.find(less)->owner == giver);
+    CHECK(c.find(kept)->owner == taker);
+    std::size_t handed = 0;
+    for (const Event& e : world.events().between(world.days_elapsed() - 1, world.days_elapsed())) {
+        if (e.kind != event_kind::kWorkHandedOver) continue;
+        ++handed;
+        CHECK(e.subject == less);
+        CHECK(e.object == giver);
+        CHECK(e.value == taker);
+    }
+    CHECK(handed == 1);
+    // Each house goes on with its own: no house holds two huts being built.
+    const std::int64_t kept_before = done_of(*c.find(kept));
+    const std::int64_t less_before = done_of(*c.find(less));
+    world.step_days(20);
+    CHECK(done_of(*c.find(kept)) > kept_before);
+    CHECK(done_of(*c.find(less)) > less_before);
+
+    // Save, load (into a world of another seed) and continue after the hand-over.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    World restored(config);
+    const CastroSetup systems = setup_castro(restored, 0, kDataDir);
+    REQUIRE(systems);
+    restored.step_days(10);
+    REQUIRE(restored.load(save));
+    CHECK(restored.state_hash() == world.state_hash());
+    world.step_days(200);
+    restored.step_days(200);
+    CHECK(restored.state_hash() == world.state_hash());
+}
+
+TEST_CASE("Two huts in one house without a kin house to take one: it waits unworked (P367)") {
+    const HutPair pair = find_pair(false, 7);
+    REQUIRE(pair.seed != 0);
+    FoundingSetup setup = founding(pair.seed);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const PersonId taker = c.find(pair.taker)->owner;
+    const std::int32_t pt = c.habitable_progress(*c.find(pair.taker));
+    const std::int32_t pg = c.habitable_progress(*c.find(pair.given));
+    const WorkId less = pg < pt ? pair.given : pt < pg ? pair.taker : std::max(pair.taker, pair.given);
+    const WorkId kept = less == pair.taker ? pair.given : pair.taker;
+
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = kTestBuildOwner;
+    r.target = pair.given;
+    r.params[0] = taker;
+    REQUIRE(world.submit_test_order(r) != kNoOrder);
+    world.step_days(1);
+    CHECK(count_events(world, event_kind::kWorkHandedOver) == 0);
+    CHECK(c.find(less)->owner == taker);
+    CHECK(c.find(kept)->owner == taker);
+    // While both are being built in the same house, only the kept one advances.
+    const std::int64_t parked = done_of(*c.find(less));
+    const std::int64_t kept_start = done_of(*c.find(kept));
+    int days_parked = 0;
+    for (int d = 0; d < 10 && c.find(kept)->status == build_code::kBuilding; ++d) {
+        world.step_days(1);
+        if (c.find(kept)->status != build_code::kBuilding) break;  // habitable: the other goes on again
+        CHECK(done_of(*c.find(less)) == parked);
+        CHECK(c.find(less)->owner == taker);
+        ++days_parked;
+    }
+    CHECK(days_parked >= 3);
+    CHECK(done_of(*c.find(kept)) > kept_start);
+    // The test order is checked like any other.
+    OrderRequest bad = r;
+    bad.day = world.days_elapsed() + 1;
+    bad.target = 9999;
+    const OrderId refused = world.submit_test_order(bad);
+    world.step_days(1);
+    CHECK(world.orders().find(refused)->status == OrderStatus::kRejected);
 }

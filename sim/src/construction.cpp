@@ -1199,6 +1199,18 @@ OrderResult ConstructionSystem::on_order(World& world, const Order& order) {
         forced_.push_back({today, order.target, {order.params[0], order.params[1]}});
         return OrderResult::applied();
     }
+    if (order.kind == kTestBuildOwner) {
+        if (order.target == kNoWork || order.target > works_.size()) return OrderResult::rejected(order_reason::kInvalidTarget);
+        Work& w = works_[order.target - 1];
+        const Person* p = order.params[0] > 0 && order.params[0] <= static_cast<std::int64_t>(world.people().size())
+                              ? world.people().find(static_cast<PersonId>(order.params[0]))
+                              : nullptr;
+        if (w.status == kClosed || !enabled_for(w.settlement)) return OrderResult::rejected(order_reason::kInvalidTarget);
+        if (p == nullptr || p->is_dead() || p->home != w.settlement) return OrderResult::rejected(order_reason::kInvalidParams);
+        w.owner = static_cast<PersonId>(order.params[0]);
+        w.foreman = kNobody;
+        return OrderResult::applied();
+    }
     if (!order_kind::is_build(order.kind)) return OrderResult::not_mine();
     if (agenda_ == nullptr) return OrderResult::rejected(order_reason::kNotPossible);
     const People& people = world.people();

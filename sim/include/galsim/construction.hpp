@@ -139,6 +139,9 @@ inline constexpr std::uint8_t kViewNearHome = 32;   // a task near home is avail
 // Test order that forces the norm 100 without a vote (criteria tools):
 // target = settlement, params = {p0, p1}.
 inline constexpr std::uint32_t kTestBuildNorm = order_kind::kTestFirst + 0x0B00U;
+// Test order that hands a work to another person of its castro (tests only:
+// builds by hand a house with two huts, P367). target = work, p0 = person.
+inline constexpr std::uint32_t kTestBuildOwner = order_kind::kTestFirst + 0x0B01U;
 
 struct BuildMaterial {
     std::string id;

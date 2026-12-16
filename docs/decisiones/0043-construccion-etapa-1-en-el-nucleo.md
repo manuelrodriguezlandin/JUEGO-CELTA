@@ -70,7 +70,7 @@ La agenda casi no cambia (740 ns por persona-día con construcción, 730 sin ell
 
 ## Pendiente
 
-- El paso de P367 que entrega la cabaña a un pariente no se ha dado ni una vez en las 420 partidas de los criterios, y ninguna prueba lo ejercita (habría que construir a mano una casa sin cabaña).
+- El paso de P367 que entrega la cabaña a un pariente no se ha dado ni una vez en las 420 partidas de los criterios. Lo ejercitan dos pruebas de `test_construction.cpp`, que montan a mano una casa con dos cabañas con la orden de prueba `kTestBuildOwner`: el traspaso con su suceso y guardar → cargar → seguir, y la cabaña parada cuando no hay pariente posible.
 - Los solares son 28 (los de la croa de Castrolandín); un castro grande con construcción encendida se quedaría sin sitio: la etapa del mapa tendrá que generarlos.
 - Etapa 1b (obra común, norma 110) sin empezar.
 
