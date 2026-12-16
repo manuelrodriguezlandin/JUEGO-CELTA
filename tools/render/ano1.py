@@ -2142,8 +2142,8 @@ def caption(args):
             "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
             "RECONSTRUCCIÓN, todo lo demás: el número, sitio y forma de las casas de postes y barro, sus techos de distinta edad, la leña,",
             "los cobertizos, las vasijas, las fosas selladas, la piel y la lana tendidas, el humo que sale por la paja (no hay chimeneas), el banco",
-            "de tierra a medio hacer, la zanja, el cercado tejido, el brezal y los tocones, la ropa, el ganado y la gente.",
-            "No se conoce ninguna estructura de Castrolandín de esta fecha.",
+            "de tierra a medio hacer, la zanja, el cercado tejido, los tocones, la ropa, el ganado y la gente, y el reparto del monte en bosquetes",
+            "de roble, brezal con tojo y pasto (el tipo de paisaje lo dan los pólenes de Galicia; el dibujo, no). No se conoce ninguna estructura de esta fecha.",
         ]
     else:
         body = [
@@ -2151,7 +2151,8 @@ def caption(args):
             "algunos vuelven a dormir al castro viejo. Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), el de hoy.",
             "RECONSTRUCCIÓN, todo lo demás: los abrigos con su lecho y su fuego (sin fuente), la cabaña de postes y barro con",
             "cubierta de brezo (aún no hay paja) y la segunda, ya habitable, con la pared a medio barrar; la leña, la fosa sellada,",
-            "el cercado a medio tejer, el brezal y los tocones, la ropa, el ganado y la gente. En Castrolandín no se conoce ninguna estructura de esta fecha.",
+            "el cercado a medio tejer, los tocones, la ropa, el ganado y la gente, y el reparto del monte en bosquetes de roble, brezal con tojo y pasto",
+            "(el tipo de paisaje lo dan los pólenes de Galicia; el dibujo, no). En Castrolandín no se conoce ninguna estructura de esta fecha.",
         ]
     lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
