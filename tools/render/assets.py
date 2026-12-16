@@ -371,6 +371,58 @@ def cow_old(seed):
     return buf.arrays()
 
 
+def heather_tuft(seed):
+    """A bundle of cut heather lying along local +X, for a first-year roof (no straw yet).
+
+    Heather thatch (Iria, trabajo-tiempos-y-rendimientos.md §7.1 bis) is coarser and darker
+    than straw: wiry grey-brown stems laid tips down the slope, crooked and of uneven length,
+    with dark foliage and a little dry flower at the tips. Material 0 with vertex colour.
+    """
+    rng = np.random.default_rng(seed)
+    buf = MeshBuf()
+    stem_c = np.array([0.090, 0.076, 0.062])
+    leaf_c = np.array([0.080, 0.078, 0.052])
+    flower_c = np.array([0.20, 0.135, 0.130])
+    lump = rng.uniform(0.0, 0.05)   # bundles sit unevenly: a lumpier surface than straw
+
+    def strip(pts, w, c0, c1):
+        verts, cols = [], []
+        n = len(pts)
+        for i, p in enumerate(pts):
+            t = i / (n - 1)
+            verts += [[p[0], p[1] - w, p[2]], [p[0], p[1] + w, p[2] + 0.003]]
+            cc = c0 * (1 - t) + c1 * t
+            cols += [cc, cc]
+        faces = [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n - 1)]
+        buf.add(verts, faces, 0, np.array(cols))
+
+    for _ in range(18):
+        length = rng.uniform(0.30, 0.60)
+        y0 = rng.uniform(-0.08, 0.08)
+        tone = rng.uniform(0.6, 1.25)
+        segs = 4
+        pts = []
+        y, z = y0, lump + rng.uniform(0.0, 0.04) + 0.012
+        for s in range(segs + 1):
+            x = length * s / segs
+            pts.append([x, y, z])
+            y += rng.normal(0, 0.018)            # crooked, wiry stems
+            z += rng.normal(0, 0.012) - 0.004
+        w = rng.uniform(0.004, 0.008)
+        tip_c = flower_c if rng.uniform() < 0.3 else leaf_c
+        strip(pts, w, stem_c * tone * 0.6, tip_c * tone)
+        # Two or three side shoots near the tip: the bushy, uneven end that shows on the roof.
+        for _k in range(rng.integers(2, 4)):
+            j = rng.integers(2, segs + 1)
+            p0 = np.array(pts[j])
+            dl = rng.uniform(0.06, 0.14)
+            d = np.array([dl, rng.normal(0, 0.06), rng.uniform(-0.01, 0.03)])
+            sh = [p0, p0 + d * 0.5 + [0, rng.normal(0, 0.01), 0], p0 + d]
+            c_tip = flower_c if rng.uniform() < 0.35 else leaf_c
+            strip(sh, w * 0.7, stem_c * tone * 0.8, c_tip * tone * rng.uniform(0.8, 1.15))
+    return buf.arrays()
+
+
 def thatch_tuft(seed):
     """A bundle of straws lying along local +X (root at the origin, butts at +X).
 

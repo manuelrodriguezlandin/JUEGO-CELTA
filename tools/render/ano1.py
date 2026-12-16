@@ -854,13 +854,21 @@ def scene(args):
     ring = build.ring_local()
     parts = Parts()
     houses = []
-    # Finished hut with its thatch.
+    # Finished hut. Year 1: heather roof, there is no straw stored yet (Iria,
+    # trabajo-tiempos-y-rendimientos.md §7.1 bis, point 3); with --recinto, straw after harvests.
     zg, H = daub_house(parts, z_of, HOUSE[0], HOUSE[1], HOUSE[2], door_deg=-40)
-    build.roof_cone("roof_house", HOUSE[0], HOUSE[1], HOUSE[2], HOUSE[2], 0, zg + H + 0.02, 3.2, mats["thatch"])
     thatch_coll = build.variant_collection("thatch", [lambda s=s: assets.thatch_tuft(s) for s in range(700, 706)],
                                            [mats["straw"]])
+    if RECINTO:
+        roof_coll, roof_base = thatch_coll, mats["thatch"]
+    else:
+        roof_coll = build.variant_collection("heather_roof", [lambda s=s: assets.heather_tuft(s)
+                                                              for s in range(700, 706)],
+                                             [build.mat_vertex_color("heather", 0.92)])
+        roof_base = build.mat_simple("heather_base", (0.075, 0.062, 0.050), 0.95)
+    build.roof_cone("roof_house", HOUSE[0], HOUSE[1], HOUSE[2], HOUSE[2], 0, zg + H + 0.02, 3.2, roof_base)
     build.point_cloud("thatch_tufts", *build.thatch_cone(HOUSE[0], HOUSE[1], HOUSE[2], HOUSE[2], 0, zg + H + 0.02,
-                                                         3.2, 911), thatch_coll)
+                                                         3.2, 911), roof_coll)
     houses.append((HOUSE[0], HOUSE[1], HOUSE[2] + 0.5, HOUSE[2] + 0.5, zg))
     if RECINTO:
         # Years on: the frame is a finished hut and the rest of the households have theirs.
@@ -1234,8 +1242,8 @@ def caption(args):
         body = [
             "Dato: el relieve (MDT05 y MDT25 del IGN, CC BY 4.0), que es el de hoy, con el parapeto que se levantó después.",
             "RECONSTRUCCIÓN, todo lo demás: sitio y forma de los abrigos de ramas y brezo (sin fuente), la cabaña de postes y",
-            "barro y la que se está levantando, la leña, la fosa sellada, el cercado del ganado, el brezal y los tocones, la ropa,",
-            "el ganado y la gente. No se conoce ninguna estructura de Castrolandín de esta fecha.",
+            "barro con cubierta de brezo (aún no hay paja) y la que se está levantando, la leña, la fosa sellada, el cercado,",
+            "el brezal y los tocones, la ropa, el ganado y la gente. No se conoce ninguna estructura de Castrolandín de esta fecha.",
         ]
     lines = [(args.title, sans_sb, 26)] + [(t, sans, 21) for t in body]
     pad = int(22 * s)
