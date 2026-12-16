@@ -149,7 +149,10 @@
   - Parcero (2000: 76 y 84) estudia 22 castros en unos 200 km² del valle del Lérez, al sur de Cuntis; 15 de ellos responden al modelo del Hierro II *(leído)*.
   - Cálculo propio: un castro del Hierro II cada 13 km² (200 / 15), con una separación media de unos 3–4 km. **Supone que los 15 fueran coetáneos**, algo que no podemos comprobar; si no lo eran, la densidad en un momento dado sería menor.
   - Cabe esperar algún castro coetáneo a menos de 5 km de Castrolandín.
-- **[SIN VERIFICAR]** No se sabe a qué pueblo (*populus*) pertenecía. Ver `../pueblos-y-onomastica.md`, donde la relación de los *Cileni* con Caldas de Reis está sin verificar.
+- **¿De qué pueblo era?** (verificado el 16-12-2026; detalle en `../pueblos-y-onomastica.md` §2.6)
+  - **[CONSENSO]** *Aquae Celenae*, la mansión de la vía XIX entre Pontevedra y Padrón en el Itinerario de Antonino, se identifica con **Caldas de Reis**, a 8,2 km al OSO de la croa (cálculo propio). Ptolomeo (II 6) da unas «aguas calientes» de los *Cilini* al sur de Iria Flavia, y Plinio (IV 111–112) pone a los *Cileni* como el último pueblo lucense antes del *conventus* bracarense.
+  - **[RECONSTRUCCIÓN] probable** En época romana (ss. I–II d. C.), Castrolandín quedaría en tierra de los *Cileni*. Sus límites no se conocen, y los *Capori* de Iria Flavia están a unos 14 km; ninguna inscripción de Cuntis nombra a un pueblo.
+  - **[DEBATIDO]** Hacia el 300 a. C. no sabemos si los *Cileni* existían como grupo: los nombres de pueblos son de fuentes romanas, 350–400 años posteriores, y el pueblo pudo ser una creación o una reorganización romana. En el juego, «en tierra de los *Cileni*» solo como reconstrucción explicada en el códice; en boca de la gente del año 1, la identidad es la del castro y la familia.
 
 ## 2. Historia de la investigación
 
@@ -372,7 +375,7 @@ Nota: no se puede saber, sin las memorias, si la cabaña perecedera de la fase I
 - **Casa con atrio:** falta la planta, las medidas y la fecha.
 - **Campañas de 2021–2023:** solo hay prensa. Hace falta saber la extensión real de la ocupación extramuros y su fecha.
 - **Piedra de las casas:** la roca del cerro ya está comprobada en la hoja MAGNA (§1.3). Falta una descripción publicada del aparejo que confirme que se usó esa piedra.
-- **Pueblo** al que pertenecía y **nombre antiguo** del lugar: desconocidos.
+- **Pueblo** al que pertenecía: probablemente los *Cileni* en época romana, sin límites conocidos ni certeza para el 300 a. C. (§1.5, `../pueblos-y-onomastica.md` §2.6); falta leer a Pérez Losada 2002 y a Sáez Taboada 2002. **Nombre antiguo** del lugar: desconocido.
 - **Leyendas locales** (Trazas tiene una página "Mitos y leyendas"): pueden servir para el códice como folclore moderno, nunca como dato de la Edad del Hierro.
 
 **URL bloqueadas desde la nube, para leer desde el PC del director** (tarea para `docs/tareas-pc.md`):

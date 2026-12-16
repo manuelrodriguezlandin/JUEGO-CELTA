@@ -2,8 +2,9 @@
 
 _Lo primero que lee cada sesión. Breve y al día._
 
-**Fase actual:** 0 · Cimientos (solo faltan H0.5 y H0.6, del director) y Fase 1 empezada (diseño, datos y núcleo)
-**Última actualización:** 2026-12-15
+**Fase actual:** 0 · Cimientos (solo falta H0.6, el PC del director) y Fase 1 en marcha (diseño, datos y núcleo)
+**Principio del director (0024 §3):** paso a paso y sin prisa por la demo; ante la duda, lo mejor hecho y más preciso.
+**Última actualización:** 2026-12-16
 **Oficina del estudio:** https://claude.ai/artifact/GL58YPvQMNtQoYb8RMhz71 (página privada del director; cada sesión se republica en este mismo enlace, ver `estudio.md` § La oficina)
 **Continuación automática:** la tarea programada «Estudio: continuar Lethes» escribe a la sesión de Breogán (`claude/vigilant-euler-9wrezh`) cada 2 h, a las 00:05, 02:05… hora de Madrid, y retoma el trabajo cuando se renueva el uso ([0021](decisiones/0021-linea-directa-creditos-y-continuacion.md)).
 
@@ -97,14 +98,16 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 | 1 | Roi · Iria | ✅ Diseño de «Un año en Castrolandín», preguntas clasificadas, guía de habla y códice v0. Iria dio el visto bueno con cambios (16-12) y está en main | — |
 | 2 | Antía (alto) | ✅ Cola de órdenes en el núcleo (ADR 0022): revisión independiente, CI 4/4 y en main desde el 16-12 | — |
 | 3 | Xoán (bajo) | ✅ Crónica rehecha con rótulo fijo; Iria levantó el veto el 16-12 | — |
-| 4 | Uxía (medio) | **Sonidos ambientales, prioridad del director:**<br>• catálogo completo y realista (lluvia, viento, río, rocas que caen, la gente trabajando y hablando, animales, fuego), por estación, hora, tiempo y lugar, con sonidos candidatos y su licencia leída en Freesound, xeno-canto y Sonniss;<br>• un paisaje sonoro de muestra de Castrolandín;<br>• `docs/diseno/sonido.md`, con la música en dos capas (0023 §2) | Documento, lista de licencias y audio de muestra en `docs/` |
-| 5 | Xoán (alto) · Iria (medio) | **Biblia visual del mundo vivo** (0023 §3):<br>• fauna y flora autóctonas de la época en el entorno de Castrolandín;<br>• 8–12 tipos de personas con su indumentaria, peinados y adornos;<br>• herramientas, enseres y decoración de la casa y la croa;<br>• referencias de calidad (*Kingdom Come: Deliverance II*, *Total War*) y referencias arqueológicas. Iria pone la base histórica | `docs/arte/biblia-visual.md` con fuentes y certeza; primeros bocetos o renders de personas vestidas |
-| 6 | Antía (alto) | **Agenda por franjas** con el catálogo de Roi en `data/` (cargador, validador y pruebas) | Cada persona tiene actividad y lugar en cada franja; CI verde |
+| 4 | Uxía (medio) | ✅ Sonidos ambientales: `docs/diseno/sonido.md`, fuentes con licencia leída (`docs/audio/fuentes.md`, 60 válidas) y dos muestras revisadas por Iria: otoño con llovizna (80 s) e invierno con temporal (75 s), en `docs/audio/`. **Falta:** la cuenta de Freesound para los originales (tareas-pc §6) y una tercera muestra de verano (trilla) | — |
+| 5 | Xoán (alto) · Iria (medio) | ✅ **Biblia visual del mundo vivo** (0023 §3): base histórica de Iria (`historia/04-hierro-castreno/indumentaria-y-aspecto.md`), `docs/arte/biblia-visual.md` y láminas `docs/arte/tipos-300ac.jpg` y `paleta-300ac.jpg`, con revisión independiente de Iria. **Siguiente:** objetos de la época, interior con humo, cerdo, cabra y perro, y vista del entorno del año 1 | — |
+| 6 | Antía (alto) | ✅ **Agenda por franjas** (ADR 0026) en la rama `claude/un-ano-en-castrolandin` (CI verde). **En curso:** QA independiente y revisión de datos de Roi; después, a main | En main |
 | 7 | Antía (alto) · Roi (medio) | **Prototipo en texto v0** de «Un año en Castrolandín»: completo, fluido y disfrutable (0023 §4) | Se juega un año completo desde la línea de comandos; misma semilla y mismas órdenes ⇒ mismo resultado; demo con pasos para el director |
-| 8 | Roi (alto) | **En curso:** contrato de las propuestas con la cola de órdenes y peticiones de Iria; después, **primera persona** (0023 §4):<br>• diseño en `docs/diseno/primera-persona.md`: qué hace el jugador con su persona, cámara, controles, cómo convive con la simulación y con el organizador;<br>• en el prototipo en texto, llevar a una persona concreta | Documento con preguntas de rumbo (si las hay) para el director |
+| 8 | Roi (alto) | ✅ Contrato de las 17 órdenes de la asamblea (§4.1), P37 resuelta y diseño de la primera persona (`docs/diseno/primera-persona.md`, con guion de demo); 3 preguntas de rumbo en `pendientes.md` 10–12. **Falta:** llevar a una persona en el prototipo de texto (con la fila 7) | Iria lo revisa y pasa a main |
 | 9 | Roi (alto) · Xoán (bajo) | Mapa de habilidades (objetivo 3); boceto de pantalla | Propuesta en `docs/diseno/` |
 | 10 | Antía (medio) | Rendimiento: prueba en la CI y fuera el coste al cuadrado de la demografía y los nombres | 15 000 personas en mucho menos de 42 s |
 | 11 | Breogán | **Informe de las 8:00** (16-12): lo hecho, cómo probarlo, propuestas para completar la visión y como mucho 5 preguntas de rumbo. Oficina y acta al día | Mensaje en el chat y oficina publicada antes de las 8:00 |
+| 12 | Roi (alto) · Iria (medio) | ✅ **Construcción (0024 §1):** `docs/diseno/construccion.md` (construcción libre con libro de planos, ayuda inteligente, cuatro formas de dormir y tres de guardar el primer año; P57–P68) y construir en primera persona con reciprocidad (P67). Pregunta de rumbo «bloque a bloque» en `pendientes.md` 13. Revisado por Iria (§10.1) y en main | — |
+| 13 | Iria (alto) | ✅ **Los pueblos (0024 §2):** los *Cileni* (*Aquis Celenis* = Caldas de Reis, a 8 km) son probables en época romana y una reconstrucción antes de Roma; códice `castrenos-galaicos-y-celtas.md` v1 | — |
 
 **Ayuda entre departamentos.** Quien termine antes coge la tarea de apoyo más útil del listón. Por ejemplo:
 - Iria pone la base histórica de Xoán, Uxía y Roi.
@@ -151,7 +154,8 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 
 - **Del director:**
   - opcional: una cuenta de Freesound, si quiere que bajemos sonidos de allí (0020 §3); la clave se pide con el formulario seguro del entorno;
-  - visto bueno a `diseno/personas.md` (H1.1) y a la hoja de ruta (H0.5);
+  - visto bueno a `diseno/personas.md` (H1.1);
+  - dos frases sin terminar: «… tu familia te ayudará pero eso…» (0024 §1) y «Luego también.» (0025); mientras, se aplica lo decidido;
   - confirmar los cuatro puntos interpretados de `docs/informes/preguntas.html`, si alguno no es lo que quería.
 - **PC del director (H0.6):** es potente, según el director. Las cifras exactas se miden la primera vez que el estudio trabaje en él (`tareas-pc.md` §1).
 - **Red de la nube:** varias revistas y repositorios académicos siguen bloqueados (Redalyc, OpenEdition, PubMed y PMC, nature.com, link.springer.com, *Minius*, MeteoGalicia, AEMET, mapa.gob.es y fao.org, entre otros; la lista de cada tema está en las «Lagunas» de su documento). Habrá que proponer al director permitirlos o leerlos desde el PC (`tareas-pc.md` §4). El IGME ya está permitido (15-12), y también Freesound, xeno-canto, Sonniss, Fab y la web de Epic (0020 §3).
@@ -160,7 +164,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 
 ## Hoja de ruta
 
-El orden de las fases posteriores a la 1 se confirma con el director. Cada hito termina con una demo: qué ha cambiado, cómo probarlo y en qué fijarse.
+Orden aprobado por el director el 16-12 (0024 §3). Cada hito termina con una demo: qué ha cambiado, cómo probarlo y en qué fijarse.
 
 ### Fase 0 · Cimientos
 
@@ -170,7 +174,7 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | H0.2 Biblia histórica inicial | 10 documentos de `docs/historia/README.md` escritos; cada afirmación con etiqueta de certeza; cada fuente citada consultada; revisión del subagente `revisor-historico` sin hallazgos de gravedad alta | ✅ revisión aplicada; fuentes solo legibles desde el PC en `tareas-pc.md` §4 |
 | H0.3 Decisión técnica y núcleo | ADR registrados; núcleo compila sin avisos y pasa las pruebas en Linux y Windows (CI verde) | ✅ |
 | H0.4 Entrevistas con el director | Rondas 1 (pilares, nombre, idiomas) y 2 (prototipo) respondidas y en `docs/decisiones/` | ✅ (0004 y 0008) |
-| H0.5 Hoja de ruta aprobada | El director da el visto bueno a esta hoja de ruta (o la ajusta) | ⏳ |
+| H0.5 Hoja de ruta aprobada | El director da el visto bueno a esta hoja de ruta (o la ajusta) | ✅ 16-12 (0024 §3: la comarca antes que toda Galicia) |
 | H0.6 Hardware del PC | Especificaciones del PC anotadas y valoradas frente a UE 5.8 (`docs/tareas-pc.md` §1) | ⏳ |
 
 ### Fase 1 · Prototipo jugable "vida en el castro"
@@ -195,15 +199,15 @@ El orden de las fases posteriores a la 1 se confirma con el director. Cada hito 
 | H1.9 Zona pequeña | Un terreno real de unos 2 × 2 km con el castro; las personas se mueven según la simulación; fotogramas por segundo dentro del objetivo fijado con el hardware del PC |
 | H1.10 Organizador ⇄ individuo | Cambio de vista en < 1 s sin pausar la simulación; en modo individuo, la persona sigue sujeta a las mismas reglas que el resto |
 
-### Fases siguientes (orden a confirmar con el director)
+### Fases siguientes (orden aprobado, 0024 §3)
 
-Listón gráfico de todas las fases: *Kingdom Come: Deliverance* (0014). Construcción libre desde la Fase 2, con la planta excavada como patrón de lo que levanta la comunidad sola.
+Listón gráfico de todas las fases: *Kingdom Come: Deliverance II* (0014, 0023 §3). Construcción libre desde la Fase 2, con ayuda inteligente y la planta excavada como patrón de lo que levanta la comunidad sola (0024 §1). Los pueblos documentados (*Cileni*, *Grovii*…) servirán de facciones en las fases 4 y 5 (0024 §2).
 
 | Fase | Objetivo | Criterio orientativo |
 |---|---|---|
 | 2 · Construcción y herramientas | Construcción bloque a bloque con piedra irregular; herramientas cuya calidad depende de quién las hace | Reproducir en el juego una casa y un tramo de muralla de un yacimiento de referencia con sus medidas y materiales |
-| 3 · Mapa real y mundo vivo | Galicia 1:1 con relieve, costa, ríos y vegetación por época; simulación por niveles de detalle | Mapa completo cargable; cambiar el foco entre comunidades sin incoherencias de población ni recursos |
-| 4 · Economía, recursos y comercio | Producción, excedentes, intercambio con muchas variables | Precios/intercambios explicables por las variables; sin bucles de riqueza infinita en 200 años simulados |
+| 3 · Economía, recursos y comercio en la comarca | Producción, excedentes e intercambio con muchas variables entre los castros vecinos, sobre el terreno real de Cuntis | Precios e intercambios explicables por las variables; sin bucles de riqueza infinita en 200 años simulados |
+| 4 · Mapa real y mundo vivo | Galicia 1:1 con relieve, costa, ríos y vegetación por época, creciendo por zonas desde la comarca; simulación por niveles de detalle | Mapa completo cargable; cambiar el foco entre comunidades sin incoherencias de población ni recursos |
 | 5 · Política, alianzas y diplomacia | Relaciones entre comunidades, parentesco y prestigio | Alianzas y rupturas con causas trazables |
 | 6 · Guerra | Combate entre Mount & Blade y Total War | Batalla de prueba con bajas, moral y terreno coherentes |
 | 7 · Eras, transiciones y Roma | Transiciones graduales y director de eventos histórico | Los sucesos romanos se activan en ventanas coherentes y se puede sobrevivir con estrategias realistas |

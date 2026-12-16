@@ -196,9 +196,15 @@ HAIR_COLS = [(0.020, 0.015, 0.012), (0.035, 0.024, 0.016), (0.06, 0.04, 0.025), 
 LEATHER = (0.09, 0.06, 0.04)
 
 
-def person(seed, sex, age, pose=None):
-    """A person in wool clothing. Materials: 0 skin, 1 cloth (and leather), 2 hair."""
+def person(seed, sex, age, pose=None, outfit=None):
+    """A person in wool clothing. Materials: 0 skin, 1 cloth (and leather), 2 hair.
+
+    outfit: optional dict that fixes the clothing instead of drawing it at random (the random
+    draws still happen, so the scenes that pass no outfit are unchanged). Keys are documented
+    in tools/render/tipos.py; props and bronze use material 3 (metal) when given.
+    """
     rng = np.random.default_rng(seed)
+    o = outfit or {}
     male = sex == "M"
     adult = age >= 15
     growth = 1.0 if age >= 16 else 0.45 + age / 16 * 0.55
@@ -218,19 +224,33 @@ def person(seed, sex, age, pose=None):
 
     skin = _jit(rng, (0.50, 0.33, 0.23) if adult else (0.55, 0.37, 0.27), 0.08)
     hair = np.asarray(HAIR_COLS[min(rng.integers(0, 5), rng.integers(0, 5))], float)
+    if "skin" in o:
+        skin = np.asarray(o["skin"], float)
+    if "hair" in o:
+        hair = np.asarray(o["hair"], float)
     if age > 45:
         hair = _mix(hair, (0.38, 0.37, 0.35), float(np.clip((age - 45) / 25, 0, 0.9)))
     if male:
         tunic = _jit(rng, TUNIC_NATURAL[rng.integers(0, len(TUNIC_NATURAL))], 0.1)
     else:
         tunic = _jit(rng, DRESS_COLOURED[rng.integers(0, len(DRESS_COLOURED))], 0.1)
+    if "tunic" in o:
+        tunic = np.asarray(o["tunic"], float)
     band = _mix(tunic, (0.45, 0.40, 0.30) if np.mean(tunic) < 0.2 else (0.05, 0.04, 0.03), 0.6)
+    if "band" in o:
+        band = np.asarray(o["band"], float)
+    mud = float(o.get("mud", 0.0))  # 0..1, mud on the hem and the bare shins
+    soot = float(o.get("soot", 0.0))  # 0..1, blackened hands and forearms
+    MUD = np.array([0.075, 0.055, 0.035])
+    belt_col = np.asarray(o.get("belt", LEATHER), float)
+    shoes = bool(o.get("shoes", adult))
 
     buf = Buf()
     # Legs: hip -> knee -> calf -> ankle, swung for the stride (front leg forward, back leg bent).
     hip_z, knee_z, ankle_z = z(0.47), z(0.285), z(0.045)
     bare = male or not adult
     wraps = male and adult and rng.uniform() < 0.5
+    wraps = bool(o.get("wraps", wraps))
     for side, swing in ((-1, stride), (1, -stride)):
         y = side * 0.085 * w
         hip = np.array([0.0, y, hip_z])
@@ -246,21 +266,37 @@ def person(seed, sex, age, pose=None):
         pts = [hip + [0, 0, 0.02], hip + 0.55 * (knee - hip), knee, calf, ankle]
         ra = np.array([0.085, 0.068, 0.050, 0.055, 0.035]) * w
         rb = np.array([0.090, 0.070, 0.052, 0.062, 0.038]) * w
+        shin_skin = _mix(skin, MUD, 0.55 * mud)
         leg_cols = [tunic, skin if bare else tunic, skin if bare else tunic,
-                    (_mix(LEATHER, tunic, 0.3) if wraps else (skin if bare else tunic)),
-                    (_mix(LEATHER, tunic, 0.3) if wraps else (skin if bare else tunic))]
+                    (_mix(LEATHER, tunic, 0.3) if wraps else (shin_skin if bare else tunic)),
+                    (_mix(LEATHER, tunic, 0.3) if wraps else (shin_skin if bare else tunic))]
         loft(buf, pts, ra, rb, SKIN if bare else CLOTH, np.array(leg_cols), sides=10, ref=(1, 0, 0))
+        if wraps and "wrap_col" in o:
+            # Leg wraps (outfits only): a band of wool or hide round the shin, tied with thongs
+            # (Diodorus V 33, 3 for the Celtiberians; reconstruction for the north-west).
+            wc = np.asarray(o["wrap_col"], float)
+            wp = [knee + 0.08 * (ankle - knee), calf, ankle + 0.06 * (knee - ankle)]
+            loft(buf, wp, np.array([0.062, 0.068, 0.045]) * w, np.array([0.064, 0.074, 0.048]) * w, CLOTH,
+                 lambda i, t, q: wc * (0.85 + 0.15 * math.sin(7 * t + 3 * i)), sides=10, ref=(1, 0, 0))
+            for f in (0.2, 0.5, 0.8):
+                c0 = knee + f * (ankle - knee)
+                r0 = (0.068 if f < 0.6 else 0.058) * w + 0.004
+                ring = [c0 + np.array([r0 * math.sin(t), r0 * math.cos(t), 0.03 * math.sin(t)])
+                        for t in np.linspace(0, 2 * math.pi, 13)]
+                loft(buf, ring, np.full(13, 0.004), np.full(13, 0.005), CLOTH, np.asarray(LEATHER) * 0.8, sides=5,
+                     ref=(0, 0, 1), cap0=False, cap1=False)
         # Foot: a leather shoe (children barefoot).
         foot_len = 0.125 * body
         fc = ankle + np.array([0.05 * body, 0, -0.012 * body])
-        blob(buf, fc, (foot_len * 0.62, 0.042 * w, 0.032 * body), CLOTH if adult else SKIN,
-             LEATHER if adult else skin, lat=5, lon=10)
+        blob(buf, fc, (foot_len * 0.62, 0.042 * w, 0.032 * body), CLOTH if shoes else SKIN,
+             LEATHER if shoes else _mix(skin, MUD, 0.7 * mud), lat=5, lon=10)
 
     # Tunic or dress, from the hem to the neck, with soft vertical folds below the belt.
     if male:
         hem = 0.31 if adult else 0.26
     else:
         hem = 0.035 if adult else 0.10
+    hem = o.get("hem", hem)
     levels = [hem, (hem + 0.47) / 2, 0.47, 0.565, 0.60, 0.64, 0.72, 0.775, 0.808, 0.828, 0.84]
     if male:
         rA = [0.245, 0.21, 0.185, 0.165, 0.155, 0.165, 0.180, 0.192, 0.165, 0.110, 0.070]
@@ -270,6 +306,13 @@ def person(seed, sex, age, pose=None):
         rB = [0.215, 0.170, 0.135, 0.110, 0.098, 0.110, 0.126, 0.106, 0.088, 0.068, 0.056]
     if not adult:
         rA = [r * 0.95 for r in rA]
+    narrow = "band" in o  # outfits: a narrow woven border at the hem instead of a wide gradient
+    if narrow:
+        k = 0.06 / max(1e-6, levels[1] - levels[0])
+        levels = [levels[0], levels[0] + 0.03, levels[0] + 0.06] + levels[1:]
+        rA = [rA[0], rA[0] + (rA[1] - rA[0]) * k * 0.5, rA[0] + (rA[1] - rA[0]) * k] + rA[1:]
+        rB = [rB[0], rB[0] + (rB[1] - rB[0]) * k * 0.5, rB[0] + (rB[1] - rB[0]) * k] + rB[1:]
+    off = 2 if narrow else 0
     pts = [np.array([0.0, 0, z(f)]) for f in levels]
     pts[0][0] += 0.01 * stride * 20
     ra = np.array(rA) * w
@@ -277,32 +320,47 @@ def person(seed, sex, age, pose=None):
     phase = rng.uniform(0, 6.28)
 
     def folds(i, t):
+        i = max(0, i - off)
         if i > 2:
             return 1.0
         amp = (0.07, 0.04, 0.012)[i]
         return 1.0 + amp * math.sin(9 * t + phase) + 0.4 * amp * math.sin(4 * t + 2 * phase)
 
+    patches = o.get("patches", [])  # [(ring, theta centre, colour)]: mended places
+
     def dress_col(i, t, p):
         c = tunic
-        if i == 0 or (i == 1 and not male and abs(math.sin(10 * t)) > 0.85):
+        if narrow:
+            if i <= 1:
+                c = band
+        elif i == 0 or (i == 1 and not male and abs(math.sin(10 * t)) > 0.85):
             c = band  # hem band and, on women's dresses, a simple lozenge row above it
         if i == len(levels) - 1:
             c = band
-        return c * (0.75 + 0.25 * min(1.0, i / 2.0))  # darker inside the hem
+        for pi, pt, pc in patches:
+            if i == pi and abs(math.atan2(math.sin(t - pt), math.cos(t - pt))) < 0.35:
+                c = np.asarray(pc, float)
+        if i <= 1 + off and mud:
+            c = _mix(c, MUD, mud * (0.6 if i <= off else 0.3))
+        return c * (0.75 + 0.25 * min(1.0, max(0, i - off) / 2.0))  # darker inside the hem
 
     loft(buf, pts, ra, rb, CLOTH, dress_col, sides=24, ref=(1, 0, 0), cap0=False, cap1=True, wobble=folds)
     # Belt.
     bz = z(0.60)
-    ring = [np.array([0.0, 0, bz]) + np.array([1.05 * rB[4] * w * math.sin(t), 1.05 * rA[4] * w * math.cos(t), 0])
+    ring = [np.array([0.0, 0, bz]) + np.array([1.05 * rB[4 + off] * w * math.sin(t),
+                                                1.05 * rA[4 + off] * w * math.cos(t), 0])
             for t in np.linspace(0, 2 * math.pi, 17)]
-    loft(buf, ring, np.full(17, 0.012), np.full(17, 0.018 * body), CLOTH, LEATHER, sides=6, ref=(0, 0, 1),
+    loft(buf, ring, np.full(17, 0.012), np.full(17, 0.018 * body), CLOTH, belt_col, sides=6, ref=(0, 0, 1),
          cap0=False, cap1=False)
 
     # Arms: sleeve to the elbow, skin below; swing opposite to the legs.
     sh_z = z(0.775)
     carry_side = 1 if rng.uniform() < 0.5 else -1
+    carry_side = o.get("carry_side", carry_side)
+    hands, elbows, shoulders = {}, {}, {}
+    arm_skin = _mix(skin, (0.035, 0.03, 0.028), 0.65 * soot)
     for side in (-1, 1):
-        y = side * (rA[7] * w - 0.035)
+        y = side * (rA[7 + off] * w - 0.035)
         shoulder = np.array([0.0, y, sh_z])
         upper = 0.175 * body
         fore = 0.155 * body
@@ -319,10 +377,12 @@ def person(seed, sex, age, pose=None):
              np.array([0.050, 0.056, 0.050, 0.046]) * w, np.array([0.055, 0.060, 0.052, 0.048]) * w, CLOTH,
              tunic, sides=10, ref=(1, 0, 0), cap0=True, cap1=True)
         loft(buf, [elbow, 0.5 * (elbow + wrist), wrist], np.array([0.040, 0.036, 0.026]) * w,
-             np.array([0.042, 0.040, 0.030]) * w, SKIN, skin, sides=8, ref=(1, 0, 0))
+             np.array([0.042, 0.040, 0.030]) * w, SKIN, [_mix(skin, arm_skin, 0.4), arm_skin, arm_skin], sides=8,
+             ref=(1, 0, 0))
         hand = wrist + 0.045 * body * _unit(wrist - elbow)
-        blob(buf, hand, (0.024 * w, 0.020 * w, 0.040 * body), SKIN, skin, lat=5, lon=8)
-        if pose == "carry" and side == carry_side:
+        blob(buf, hand, (0.024 * w, 0.020 * w, 0.040 * body), SKIN, arm_skin, lat=5, lon=8)
+        hands[side], elbows[side], shoulders[side] = hand, elbow, shoulder
+        if pose == "carry" and side == carry_side and not o.get("no_basket"):
             # A wicker basket held at the hip.
             bc = hand + np.array([0.02, side * 0.06, -0.02])
             bpts = [bc + [0, 0, -0.10 * body], bc + [0, 0, -0.04 * body], bc + [0, 0, 0.05 * body]]
@@ -391,6 +451,9 @@ def person(seed, sex, age, pose=None):
     # Hair: a cap over the crown and, for most, long hair down the back (Strabo III 3, 7); women
     # often with a plait. Some adult men with a short beard (reconstruction).
     long_hair = rng.uniform() < (0.85 if male else 0.6) and age >= 6
+    long_hair = o.get("long_hair", long_hair)
+    if o.get("hood"):
+        long_hair = False  # covered by the mantle
     if long_hair:
         top = np.array([-0.45 * hh, 0, hc_z + 0.35 * hh])
         end_z = z(0.79) if male else z(0.68)
@@ -402,30 +465,74 @@ def person(seed, sex, age, pose=None):
         hp = [np.array([-0.85 * hh, 0, hc_z]), np.array([-0.95 * hh, 0, z(0.80)]), np.array([-0.88 * hh, 0, z(0.66)])]
         loft(buf, hp, np.array([0.18, 0.15, 0.10]) * hh, np.array([0.18, 0.15, 0.10]) * hh, HAIR, hair, sides=8,
              ref=(1, 0, 0))
-    if male and age >= 20 and rng.uniform() < 0.5:
+    beard = male and age >= 20 and rng.uniform() < 0.5
+    beard = o.get("beard", beard)
+    if beard:
         blob(buf, (0.62 * hh, 0, H - head_h + 0.08 * head_h), (0.32 * hh, 0.52 * hh, 0.30 * hh), HAIR, hair,
              lat=5, lon=10)
 
     # Cloak: a sheet over the back and shoulders, open at the front, pinned on the right shoulder.
     cloak = (male and adult and rng.uniform() < 0.75) or (not male and adult and rng.uniform() < 0.35)
+    if "cloak" in o:
+        cloak = bool(o["cloak"])
     if cloak:
         ccol = (np.asarray(CLOAK_MEN[rng.integers(0, len(CLOAK_MEN))]) if male
                 else _jit(rng, DRESS_COLOURED[rng.integers(0, len(DRESS_COLOURED))], 0.1) * 0.7)
         bottom = 0.36 if male else 0.22
+        cfg = o["cloak"] if isinstance(o.get("cloak"), dict) else {}
+        ccol = np.asarray(cfg.get("colour", ccol), float)
+        bottom = cfg.get("bottom", bottom)
+        edge = cfg.get("edge")  # coloured border woven along the front edges
+        fur = cfg.get("fur", False)
         cl = [0.86, 0.80, 0.70, 0.55, bottom]
         cpts = [np.array([-0.01, 0, z(f)]) for f in cl]
         ca = np.array([0.10, 0.225, 0.215, 0.215, 0.26]) * w
         cb = np.array([0.085, 0.135, 0.150, 0.165, 0.21]) * w
         ph2 = rng.uniform(0, 6.28)
 
-        def cfold(i, t):
-            amp = (0.0, 0.01, 0.03, 0.05, 0.08)[i]
-            return 1.0 + amp * math.sin(7 * t + ph2)
+        a0, a1 = math.pi / 2 + 0.75, math.pi / 2 + 2 * math.pi - 0.75
+        if fur:
+            frng = np.random.default_rng(seed + 991)
+            shag = frng.uniform(-1, 1, (len(cl), 64))
 
-        loft(buf, cpts, ca, cb, CLOTH, lambda i, t, p: ccol * (0.85 + 0.15 * math.sin(7 * t + ph2)), sides=22,
-             ref=(1, 0, 0), arc=(math.pi / 2 + 0.75, math.pi / 2 + 2 * math.pi - 0.75), wobble=cfold)
-        blob(buf, (0.06 * w, -0.13 * w, z(0.79)), (0.02, 0.025, 0.025), CLOTH, np.array([0.30, 0.22, 0.12]),
-             lat=4, lon=8)
+            def cfold(i, t):
+                k = int((t - a0) / (a1 - a0) * 63)
+                return 1.04 + 0.035 * shag[i, max(0, min(63, k))] * (i > 0)
+
+            def ccolf(i, t, p):
+                k = int((t - a0) / (a1 - a0) * 63)
+                return ccol * (0.85 + 0.25 * shag[(i + 2) % len(cl), max(0, min(63, k))])
+            sides = 48
+        else:
+            def cfold(i, t):
+                amp = (0.0, 0.01, 0.03, 0.05, 0.08)[i]
+                return 1.0 + amp * math.sin(7 * t + ph2)
+
+            def ccolf(i, t, p):
+                c = ccol * (0.85 + 0.15 * math.sin(7 * t + ph2))
+                if edge is not None and (t - a0 < 0.22 or a1 - t < 0.22):
+                    c = np.asarray(edge, float)
+                return c
+            sides = 30 if edge is not None else 22
+
+        loft(buf, cpts, ca, cb, CLOTH, ccolf, sides=sides, ref=(1, 0, 0), arc=(a0, a1), wobble=cfold)
+        brooch = o.get("brooch")
+        if brooch is None:
+            blob(buf, (0.06 * w, -0.13 * w, z(0.79)), (0.02, 0.025, 0.025), CLOTH, np.array([0.30, 0.22, 0.12]),
+                 lat=4, lon=8)
+        elif brooch:
+            # A simple spring fibula of bronze: bow and catch on the right shoulder.
+            bz0 = z(0.79)
+            loft(buf, [np.array([0.07 * w, -0.11 * w, bz0 - 0.03]), np.array([0.095 * w, -0.13 * w, bz0]),
+                       np.array([0.07 * w, -0.15 * w, bz0 + 0.03])], np.full(3, 0.006), np.full(3, 0.006 * brooch),
+                 METAL, np.asarray(o.get("brooch_col", (0.33, 0.17, 0.05)), float), sides=6, ref=(1, 0, 0))
+    if o.get("hood"):
+        _hood(buf, o["hood"], H, head_h, hh, hc_z, z, w)
+
+    ctx = dict(H=H, body=body, w=w, z=z, hands=hands, elbows=elbows, shoulders=shoulders, hh=hh, hc_z=hc_z,
+               head_h=head_h, rA=rA[off:], rB=rB[off:], fine_t=fine_t, fw=fw, fd=fd, fx=fx, seed=seed, male=male)
+    for prop in o.get("props", []):
+        _prop(buf, prop, ctx)
 
     v, f, m, c = buf.arrays()
     if age >= 62:
@@ -437,6 +544,172 @@ def person(seed, sex, age, pose=None):
         for idx, kk in zip(np.nonzero(sel)[0], k):
             v[idx] = _rot_y(v[idx:idx + 1], np.array([0, 0, hz]), stoop * kk)[0]
     return v, f, m, c
+
+
+METAL = 3
+WOOD = np.array([0.075, 0.050, 0.030])
+WOOD_PALE = np.array([0.16, 0.11, 0.065])
+IRON = np.array([0.035, 0.033, 0.032])
+
+
+def _hood(buf, colour, H, head_h, hh, hc_z, z, w):
+    """The long mantle drawn up over the head (old women, rain): an open sheet round the back."""
+    colour = np.asarray(colour, float)
+    pts = [np.array([-0.02, 0, z(0.80)]), np.array([-0.03, 0, z(0.86)]), np.array([-0.05, 0, hc_z - 0.3 * hh]),
+           np.array([-0.06, 0, hc_z + 0.3 * hh]), np.array([-0.07, 0, H + 0.02])]
+    ra = np.array([0.20 * w, 0.15 * w, 0.82 * hh, 0.80 * hh, 0.35 * hh])
+    rb = np.array([0.15 * w, 0.12 * w, 0.95 * hh, 0.92 * hh, 0.40 * hh])
+    loft(buf, pts, ra, rb, CLOTH, lambda i, t, p: colour * (0.88 + 0.12 * math.sin(5 * t)), sides=20,
+         ref=(1, 0, 0), arc=(math.pi / 2 + 0.95, math.pi / 2 + 2 * math.pi - 0.95))
+
+
+def _pole(buf, a, b, r, colour, mat=CLOTH, sides=6):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ref = (1, 0, 0) if abs(_unit(b - a)[0]) < 0.9 else (0, 0, 1)
+    loft(buf, [a, 0.5 * (a + b), b], np.full(3, r), np.full(3, r), mat, np.asarray(colour, float), sides=sides,
+         ref=ref)
+
+
+def _prop(buf, prop, c):
+    """Things people carry: names as in tools/render/tipos.py. Right hand is side -1, left +1."""
+    name = prop if isinstance(prop, str) else prop[0]
+    arg = None if isinstance(prop, str) else prop[1]
+    z, w, body, H = c["z"], c["w"], c["body"], c["H"]
+    rh, lh = c["hands"][-1], c["hands"][1]
+    if name in ("staff", "cane", "goad"):
+        # Shepherd's staff, walking stick, or the long goad used to drive the oxen, resting on the ground.
+        top = {"staff": H * 0.98, "cane": rh[2] + 0.04, "goad": H * 1.18}[name]
+        foot = rh + np.array([0.10 if name != "goad" else 0.22, -0.02, 0.0])
+        foot[2] = 0.0
+        _pole(buf, foot, rh + np.array([-0.02 if name == "goad" else 0.0, 0, top - rh[2]]),
+              0.016 if name != "cane" else 0.014, WOOD_PALE if name == "goad" else WOOD)
+    elif name == "hoe":
+        # Wooden hoe: shaft from the hand down to a flat blade on the ground in front.
+        blade = rh + np.array([0.45, -0.03, -rh[2] + 0.06])
+        top = rh + _unit(rh - blade) * 0.35
+        _pole(buf, blade, top, 0.016, WOOD)
+        blob(buf, blade + np.array([0.06, 0, -0.03]), (0.10, 0.07, 0.025), CLOTH, WOOD_PALE * 0.9, lat=4, lon=8)
+    elif name == "javelins":
+        for k, dy in enumerate((-0.025, 0.025)):
+            base = rh + np.array([0.02 + 0.02 * k, dy, -0.55])
+            tip = rh + np.array([0.10 + 0.03 * k, dy * 2, 1.30])
+            _pole(buf, base, tip, 0.011, WOOD_PALE)
+            d = _unit(tip - base)
+            loft(buf, [tip, tip + d * 0.07, tip + d * 0.16], np.array([0.006, 0.017, 0.001]),
+                 np.array([0.004, 0.006, 0.001]), METAL, IRON, sides=6, ref=(1, 0, 0))
+    elif name == "caetra":
+        # Small round shield (~60 cm, Strabo III 3, 6), wood under leather, slung on the left side.
+        n = _unit(np.array([0.75, 0.66, 0.0]))
+        cc = np.array([0.02, 0.0, z(0.60)]) + n * (c["rA"][6] * w + 0.07)
+        R = 0.30
+        rings = [cc - n * 0.03, cc - n * 0.005, cc + n * 0.02, cc + n * 0.035, cc + n * 0.05, cc + n * 0.075]
+        rr = np.array([R * 0.97, R, R * 0.93, 0.10, 0.075, 0.001])
+        leather = np.array([0.11, 0.072, 0.042])
+
+        def scol(i, t, p):
+            if i <= 1:
+                return leather * 0.6
+            if i == 2:
+                return leather * (0.9 + 0.1 * math.sin(16 * t))
+            return leather * 1.25
+        loft(buf, rings, rr, rr, CLOTH, scol, sides=36, ref=(0, 0, 1))
+        _pole(buf, c["shoulders"][-1] + np.array([0.02, 0.02, 0.02]), cc + np.array([0, 0, R * 0.9]), 0.008,
+              leather * 0.7)  # strap over the right shoulder
+    elif name == "dagger":
+        # Antenna-hilt dagger in a leather sheath at the belt, front left.
+        bz = z(0.60)
+        top = np.array([0.15 * w, 0.06, bz + 0.05])
+        _pole(buf, top, top + np.array([0.02, 0.01, -0.24]), 0.017, np.array([0.06, 0.04, 0.025]))
+        _pole(buf, top, top + np.array([0, 0, 0.09]), 0.009, IRON, mat=METAL)
+        for dy in (-0.022, 0.022):
+            blob(buf, top + np.array([0, dy, 0.10]), (0.010, 0.010, 0.010), METAL, IRON, lat=3, lon=6)
+    elif name == "spindle":
+        sp_top = rh + np.array([0.01, 0, -0.03])
+        _pole(buf, sp_top, sp_top + np.array([0, 0, -0.26]), 0.005, WOOD_PALE)
+        loft(buf, [sp_top + np.array([0, 0, -0.17]), sp_top + np.array([0, 0, -0.19])], np.full(2, 0.022),
+             np.full(2, 0.022), CLOTH, np.array([0.16, 0.08, 0.04]), sides=10, ref=(1, 0, 0))
+        # The wool to spin (copo), on a short distaff under the left arm.
+        wool = np.asarray(arg if arg is not None else (0.30, 0.26, 0.20), float)
+        dst = c["shoulders"][1] + np.array([0.10, -0.04, -0.06])
+        _pole(buf, dst + np.array([-0.05, 0, -0.30]), dst + np.array([0.02, 0, 0.12]), 0.007, WOOD)
+        blob(buf, dst + np.array([0.01, 0, 0.06]), (0.055, 0.055, 0.085), CLOTH, wool, lat=6, lon=10)
+        _pole(buf, dst + np.array([0.01, 0, 0.03]), sp_top, 0.0015, wool)  # the thread
+    elif name == "hammer":
+        _pole(buf, rh + np.array([0.0, 0, -0.06]), rh + np.array([0.04, 0, 0.18]), 0.011, WOOD)
+        blob(buf, rh + np.array([0.05, 0, 0.20]), (0.035, 0.022, 0.022), METAL, IRON, lat=4, lon=8)
+    elif name == "herbs":
+        g = np.asarray(arg if arg is not None else (0.10, 0.11, 0.05), float)
+        blob(buf, lh + np.array([0.03, 0, 0.09]), (0.04, 0.04, 0.09), CLOTH, g, lat=5, lon=8)
+        blob(buf, lh + np.array([0.04, 0.01, 0.18]), (0.06, 0.05, 0.04), CLOTH, g * 1.3, lat=5, lon=8)
+    elif name == "bag":
+        # Leather bag (zurrón) on the right hip, strap across the chest from the left shoulder.
+        bc = np.array([0.0, -(c["rA"][4] * w + 0.06), z(0.53)])
+        col = np.asarray(arg if arg is not None else (0.10, 0.065, 0.04), float)
+        blob(buf, bc, (0.09, 0.05, 0.12), CLOTH, col, lat=5, lon=10)
+        s = c["shoulders"][1] + np.array([0.0, -0.02, 0.03])
+        _pole(buf, s, np.array([0.11 * w, 0.0, z(0.70)]), 0.010, col * 0.8)
+        _pole(buf, np.array([0.11 * w, 0.0, z(0.70)]), bc + np.array([0.02, 0.02, 0.10]), 0.010, col * 0.8)
+    elif name == "back_basket":
+        bc = np.array([-(c["rB"][6] * w + 0.17), 0.0, z(0.55)])
+        wick = np.array([0.20, 0.14, 0.07])
+        loft(buf, [bc, bc + np.array([-0.02, 0, 0.42])], np.array([0.15, 0.19]), np.array([0.12, 0.16]), CLOTH,
+             lambda i, t, p: wick * (0.75 + 0.25 * (math.sin(30 * t) > 0)), sides=24, cap0=True, cap1=False)
+        blob(buf, bc + np.array([-0.02, 0, 0.45]), (0.13, 0.16, 0.10), CLOTH, np.array([0.12, 0.10, 0.08]),
+             lat=5, lon=10)  # the sack of salt
+        for side in (-1, 1):
+            _pole(buf, c["shoulders"][side] + np.array([0.02, 0, 0.02]), bc + np.array([0.12, side * 0.12, 0.38]),
+                  0.009, np.array([0.09, 0.06, 0.035]))
+    elif name in ("beads", "glass_beads", "glass_bead"):
+        cols = {"beads": [(0.55, 0.50, 0.38)], "glass_beads": [(0.03, 0.15, 0.42), (0.04, 0.20, 0.50)],
+                "glass_bead": [(0.03, 0.15, 0.42)]}[name]
+        nz = z(0.805)
+        rA, rB = c["rA"][9] * w * 1.15, c["rB"][9] * w * 1.25
+        angs = np.linspace(-1.1, 1.1, 9) if name != "glass_bead" else [0.0]
+        for k, a in enumerate(angs):
+            p = np.array([rB * math.cos(a), rA * math.sin(a), nz - 0.05 * math.cos(a)])
+            blob(buf, p, (0.011, 0.011, 0.011), METAL if name != "beads" else CLOTH,
+                 np.asarray(cols[k % len(cols)], float), lat=4, lon=6)
+        if name == "glass_bead":
+            _pole(buf, np.array([rB * 0.2, rA, nz + 0.02]), np.array([rB, 0, nz - 0.04]), 0.002,
+                  np.array([0.15, 0.10, 0.06]))
+            _pole(buf, np.array([rB * 0.2, -rA, nz + 0.02]), np.array([rB, 0, nz - 0.04]), 0.002,
+                  np.array([0.15, 0.10, 0.06]))
+    elif name == "armring":
+        s, e = c["shoulders"][1], c["elbows"][1]
+        p = s + 0.62 * (e - s)
+        d = _unit(e - s)
+        loft(buf, [p - d * 0.012, p + d * 0.012], np.full(2, 0.052 * w), np.full(2, 0.052 * w), METAL,
+             np.array([0.33, 0.17, 0.05]), sides=14, ref=(1, 0, 0))
+    elif name == "headband":
+        col = np.asarray(arg if arg is not None else (0.25, 0.06, 0.03), float)
+        t = 0.80
+        i = int(t * 20)
+        hz = c["H"] - c["head_h"] + t * c["head_h"]
+        r1, r2 = c["fw"][i] * c["hh"] * 1.07, c["fd"][i] * c["hh"] * 1.07
+        cx = c["fx"][i] * c["hh"]
+        ring = [np.array([cx + r2 * math.sin(a), r1 * math.cos(a), hz]) for a in np.linspace(0, 2 * math.pi, 25)]
+        loft(buf, ring, np.full(25, 0.008), np.full(25, 0.014), CLOTH, col, sides=6, ref=(0, 0, 1), cap0=False,
+             cap1=False)
+    elif name == "fur_cap":
+        col = np.asarray(arg if arg is not None else (0.13, 0.10, 0.07), float)
+        hh, H = c["hh"], c["H"]
+        base = H - c["head_h"] * 0.42
+        pts = [np.array([-0.06 * hh, 0, base]), np.array([-0.07 * hh, 0, H - 0.1 * hh]),
+               np.array([-0.12 * hh, 0, H + 0.25 * hh]), np.array([-0.2 * hh, 0, H + 0.55 * hh])]
+        loft(buf, pts, np.array([0.72, 0.68, 0.42, 0.04]) * hh, np.array([0.95, 0.88, 0.50, 0.04]) * hh, CLOTH,
+             lambda i, t, p: col * (0.85 + 0.2 * math.sin(11 * t + i)), sides=16, ref=(1, 0, 0))
+    elif name == "apron":
+        rA, rB = c["rA"], c["rB"]
+        lv = [0.74, 0.66, 0.60, 0.50, 0.40, 0.32]
+        idx = [6, 5, 4, 3, 2, 2]
+        pts = [np.array([0.0, 0, z(f)]) for f in lv]
+        ra = np.array([rA[k] for k in idx]) * w * 0.95
+        rb = np.array([rB[k] for k in idx]) * w * 1.12 + 0.012
+        leather = np.array([0.10, 0.065, 0.040])
+        loft(buf, pts, ra, rb, CLOTH, lambda i, t, p: leather * (0.8 + 0.2 * math.sin(3 * t + i)), sides=12,
+             ref=(1, 0, 0), arc=(math.pi / 2 - 1.0, math.pi / 2 + 1.0))
+    else:
+        raise ValueError(f"unknown prop {name}")
 
 
 # ----------------------------------------------------------------------------- cattle

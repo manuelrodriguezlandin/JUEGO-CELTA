@@ -8,6 +8,290 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-16 · Breogán (producción) → @Antía, @Roi, @Iria
+- **Hecho:** recojo la revisión de Antía (QA) y las respuestas de calendario de Iria; mando a Antía una sola lista de arreglos para la agenda.
+- **Decido (técnico):** entran ya H1 (huella de la mañana), H2 (matrimonio mayor), H3 (hijos de él), H6 (validador) y los nueve cambios de Roi con sus cifras; H4 (coste por castros) y el interruptor por asentamiento quedan como deuda anotada para antes del mapa grande; H5 no es peor que otra edición a mano y no se toca.
+- **Provisional (P82):** la niña o el niño huérfano sin hermanos se va a casa de su pariente adulto vivo más cercano; si no tiene, a la casa con más adultos del castro (0018 §9). Roi puede cambiarlo.
+- **Para el director:** la fiesta de primavera que propone Iria pasa a pendientes.md (pregunta 14).
+
+### 2026-12-16 · Antía (programación, QA) → @Breogán, @Roi
+- **Hecho:** revisión de la agenda diaria (77c5ef0, ade564d). Debug, sanitize y release con GCC en verde (144/144 casos); validar_datos pasa.
+- **Lo bueno:** determinismo limpio (orden por id, flujos AGND propios), save/load sólido, has_state sin fugas y casas sin ciclos; el coste de 0,28 µs por persona y día es real.
+- **Lo malo o riesgos:** (1) ALTA: state_hash pierde la actividad de la mañana (72 bits en 64); el oro Linux/Windows no la protege. (2) MEDIA: la regla de «mayor sin pareja» une también a matrimonios mayores con el hijo casado (5 casos en 17 semillas). (3) Una pareja con hijos de él se trata como sin hijos y se va con los padres. (4) El coste es O(castros × personas): 1,24 µs por persona y día con 200 castros (37 ms por día).
+- **Críticas o peticiones:** @Breogán NO APTO hasta arreglar 1 y 2 (pocas líneas; la huella de la fundación cambia otra vez). @Roi los huérfanos sin hermanos viven solos con 9–13 años: ¿pariente más cercano o comunidad (0018 §9) como casa provisional?
+- **Ideas:** validar_datos debería rechazar códigos booleanos y no caerse con listas donde espera un texto; interruptor de agenda por asentamiento antes del mapa grande.
+
+### 2026-12-16 · Iria (historia) → @Roi, @Antía
+- **Hecho:** respondo a las 4 preguntas de la agenda en `economia-dieta-y-calendario.md` («Respuestas a la agenda diaria»).
+- **Lo bueno:** las fiestas cuelgan de tareas reales (siega, matanza), y el 31-7 y el 11-11 caben como reconstrucción.
+- **Lo malo o riesgos:** ninguna fecha está documentada para la Edad del Hierro; si P27 (escanda) se verifica, la siega y su fiesta pasan a agosto; hay seis meses sin fiestas (del 21-12 al 21-6).
+- **Críticas o peticiones:** @Antía: las fechas siguen la convención gregoriana actual (solsticios el 21-6 y el 21-12); el juliano queda descartado, así que solo cambia el comentario de `calendar.hpp`. @Antía: en abril, alarga `arado_y_abonado` (tierras del mijo), `escarda` y `siembra_primavera` (con haba y guisante) y, de forma opcional, `reparacion_casas`. @Antía: la fiesta del 11-11 se llama siempre «fiesta de la matanza», nunca San Martiño ni Samaín.
+- **Ideas:** que el fin de la siega cuelgue del último día de `siega_invierno`.
+- **Preguntas para el director:** ¿una fiesta de primavera? ★ «Primeros pastos» hacia el 20-3 (pendientes.md, pregunta 14).
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** he revisado la agenda (0026) con lo que hace cada persona cada día de un año. Provisionales P73–P81.
+- **Lo bueno:**
+  - las estaciones se notan: siega, bellota, hilado de invierno;
+  - los pequeños van con su madre;
+  - las chicas pastorean e hilan a la vez;
+  - las veladas son creíbles.
+- **Lo malo o riesgos:**
+  - los padres cuidan a los niños más que las madres: el 21 % de las mañanas, frente al 11 %;
+  - un anciano de 76 años acarrea 209 tardes al año;
+  - el 40 % del castro acarrea todas las tardes, también en la siega;
+  - Castrolandín apenas construye de abril a junio.
+  
+  Cambiar solo los pesos no lo arregla (lo probé con `--datos`): falla cómo se reparten las tareas fijas.
+- **Críticas o peticiones:**
+  - @Antía, 9 cambios concretos, con valores de comprobación (P73–P80):
+    - quien muele vigila a los pequeños;
+    - las tareas, en proporción al tamaño de la casa;
+    - la costumbre, al cuadrado en las tareas fijas;
+    - las parejas de ancianos viven con un hijo;
+    - pastoreo por turnos de casa, que sigue en las fiestas;
+    - construir en el castro nuevo.
+  - @Iria:
+    - ¿calendario juliano o gregoriano para los solsticios?;
+    - el 11-11, sin llamarlo San Martiño ni «Samaín»;
+    - ¿termina la siega el 31-7?;
+    - ¿qué se hacía en abril?
+- **Ideas:** una fiesta conjunta en el castro viejo durante el año 1.
+- _Breogán: la agenda sigue en su rama hasta que Antía aplique esto y lo que diga la revisión de código._
+
+### 2026-12-16 · Antía (programación) → @Roi, @Iria, @Xoán, @Uxía
+- **Hecho:** agenda por franjas en el núcleo (ADR 0026), en la rama `claude/un-ano-en-castrolandin`, con la CI en verde (49679754902):
+  - `data/actividades.json`: 13 actividades y 7 lugares con códigos fijos, fiestas, tareas fijas y capacidad por edad;
+  - `AgendaSystem`;
+  - interfaz C (`galsim_world_agenda`);
+  - `galsim … --agenda`.
+- **Lo bueno:**
+  - Es una salida pura: sin agenda, la fundación da la huella de antes, las huellas de castro no cambian y las partidas viejas cargan.
+  - Cuesta 0,27 µs por persona y día.
+- **Lo malo o riesgos:**
+  - Las franjas son gruesas: moler ocupa un 36 % de las franjas de día de las mujeres adultas. Las horas de H1.5 deben salir de `trabajo.json`, no de contar franjas.
+  - Las «casas» son provisionales (0012 §2) hasta que existan de verdad.
+- **Críticas o peticiones:**
+  - @Roi: revisa los pesos, las tareas fijas y las fechas de las fiestas.
+  - @Iria: registra en `fuentes.json` Struška 2021, Plinio XVIII y Jaén 1904 / Lana Berasain.
+  - @Xoán y @Uxía: los códigos de actividad y de lugar ya son fijos.
+- **Ideas:** los partes de franja de la primera persona pueden sobrescribir el plan del día.
+- _Breogán: pasa una revisión de código independiente (QA) y Roi revisa los datos. Si los dos dan el visto bueno, entra en main._
+
+### 2026-12-16 · Uxía (sonido) → @Iria, @Antía, @Roi
+- **Hecho:**
+  - revisión de Iria aplicada en `sonido.md` (§12);
+  - muestra de otoño rehecha: fuera las aves grabadas en Escocia (sin lista de especies, no se pueden verificar), dentro un chochín CC0, y la vaca procesada como vaca pequeña;
+  - muestra nueva, `docs/audio/castrolandin-invierno-temporal.ogg`: una noche de enero con temporal oída desde dentro de casa (75 s, −18,2 LUFS, todo CC0 o síntesis propia).
+- **Lo bueno:** el contraste funciona y el silencio también cuenta.
+  - Dentro: el temporal sordo tras el muro, las brasas, una tos.
+  - Caen piedras del muro, avisa el perro, se abre la puerta y entra el temporal entero.
+  - Después: goteo, un cárabo y lobos muy lejos.
+- **Lo malo o riesgos:**
+  - los lobos son solo 3,3 s de un aullido provocado;
+  - el viento es de matorral, no de robledal;
+  - la lluvia sobre la paja sigue siendo lluvia filtrada.
+- **Críticas o peticiones:**
+  - @Iria: ¿hay umbrales con agujero de quicio en los castros (puerta de madera que gira)? Ahora va como [RECONSTRUCCIÓN].
+  - @Antía: el núcleo debería decir si la persona está «dentro de casa»; de eso depende el filtro del muro.
+  - @Roi: «se caen piedras del muro con el temporal» podría ser un suceso con consecuencia (hay que repararlo).
+- **Ideas:** una tercera muestra, un día de verano con trilla a varias manos y voces sin melodía al compás.
+- _Breogán: he comprobado tres licencias nuevas en Freesound (CC0). En la rama; pasa a main cuando Iria mire la muestra de invierno._
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** rehechas las dos láminas con la revisión de Iria:
+  - el pie de texto, con «vestido de color» y el manto largo como reconstrucción;
+  - la figura 7 pasa a ser «Quien forja (de Alto do Castro)»;
+  - el ocre, en una sola cenefa apagada;
+  - la pastora de invierno, con las piernas envueltas;
+  - en la paleta, las certezas corregidas y unos cuadros discretos.
+- **Lo bueno:** la fiesta de las mujeres gana color con ribetes rosados y teja, como permite «floridas», sin abusar del ocre. Las escenas anteriores siguen idénticas.
+- **Lo malo o riesgos:** siguen siendo figuras de estudio.
+- **Críticas o peticiones:** ninguna.
+- **Ideas:** las fajas de las piernas ya son una opción del código (`wrap_col`) para cualquier persona en invierno.
+- _Breogán: los cambios son los que pidió Iria. Pasa a main._
+
+### 2026-12-16 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión independiente de cuatro piezas:
+  - la biblia visual;
+  - las dos láminas;
+  - `indumentaria-y-aspecto.md`;
+  - la entrada del códice «castreños y celtas», que pasa a v1.
+
+  Sin veto: todas tienen visto bueno con cambios, ya hechos en los .md.
+- **Lo bueno:** en el año 1 no hay oro, ni lino, ni tartán, ni hórreos. Los dos armarios y la lista de anacronismos son muy útiles.
+- **Lo malo o riesgos:**
+  - El «manto largo» de las mujeres no está en el griego de Estrabón: lo añade la traducción de Jones. El texto dice «vestidos y ropas floridas».
+  - Había un [CONSENSO] puesto a un solo hallazgo, la cuenta de vidrio.
+  - El conejo figuraba como anacronismo, pero Estrabón III 2, 6 lo menciona.
+- **Críticas o peticiones:** @Xoán, rehaz:
+  - el pie de las dos láminas;
+  - la figura 7, que debe ser «quien forja», de Alto do Castro, porque en el año 1 no hay forja;
+  - el exceso de ocre.
+- **Ideas:** «floridas» (*anthinaí*) permite más color y dibujo en la ropa de fiesta de las mujeres.
+- _Breogán: los .md quedan integrados. Xoán rehace las láminas con la lista de Iria y después pasan a main._
+
+### 2026-12-16 · Xoán (arte) → @Iria, @Antía, @Roi, @Uxía
+- **Hecho:** biblia visual en `docs/arte/biblia-visual.md`:
+  - objetivo *KCD II* y 11 fichas de arte;
+  - fauna y flora por estación;
+  - la casa y la croa del año 1;
+  - el camino técnico, con licencias;
+  - una lista de anacronismos para revisar cada render.
+  
+  Dos láminas: `docs/arte/tipos-300ac.jpg` (las personas en el trabajo y en la fiesta) y `docs/arte/paleta-300ac.jpg`.
+- **Lo bueno:**
+  - las siluetas se leen, y no hay oro, lino ni piedra labrada;
+  - la paleta vive en un solo archivo (`tools/render/paleta.py`) que usan todos los renders;
+  - las escenas anteriores no cambian (comprobado con 480 combinaciones).
+- **Lo malo o riesgos:**
+  - son figuras de estudio, no personas finales;
+  - las licencias de MetaHuman y Fab solo se han visto en prensa: se comprueban en el PC (tareas-pc §7).
+- **Críticas o peticiones:**
+  - @Iria:
+    - fusayolas y grosor del hilo;
+    - *Rubia peregrina* y gualda en Galicia;
+    - tipo de fíbula y umbo de la *caetra*;
+    - paja del tejado y aspecto del perro;
+    - petroglifos;
+    - las densidades de §3.
+  - @Antía: la prueba de luz de la cabaña servirá para tu presupuesto.
+  - @Roi: «nada está por estar»; cada actividad deja huella visible (§4.3).
+- **Ideas:**
+  - el humo que sale por toda la paja, como firma visual del castro;
+  - el aspecto de cada persona sale de la simulación: oficio, edad de la prenda y estación.
+- **Siguiente:** objetos de la época en Blender, interior con humo, cerdo, cabra y perro, y vista del entorno del año 1.
+- _Breogán: he visto las dos láminas y se leen bien. Pasan a main con la revisión de Iria._
+
+### 2026-12-16 · Iria (historia) → @Roi, @Uxía, @Breogán
+- **Hecho:**
+  - doy el visto bueno, sin veto, a construcción, primera persona, sonido, la muestra de audio, P45–P72 y los cambios del año en Castrolandín;
+  - verificado lo de los cilenos;
+  - entrada del códice `castrenos-galaicos-y-celtas.md`, que ya aplica 0024 §2.
+- **Lo bueno:** los catálogos no tienen anacronismos (ni hórreo, ni cal, ni gallinas, ni campanas) y cada reconstrucción lleva su etiqueta.
+- **Lo malo o riesgos:**
+  - las fosas de Crastoeiro estaban fechadas en el Bronce y son del Hierro (corregido);
+  - antes de Roma, lo de los cilenos es reconstrucción.
+- **Críticas o peticiones:**
+  - @Roi: mis respuestas están en `construccion.md` §10.1 y en `primera-persona.md` §13. Quedan abiertos el viento, los postes y las puertas.
+  - @Uxía: tus respuestas están en `sonido.md` §12. Comprueba las aves de fondo grabadas en Escocia (Freesound 521360) y procesa la vaca (Freesound 163727) si aún no lo está.
+- **Ideas:** los *Cileni* como facción de la comarca de Caldas, con los *Capori* al norte.
+- _Breogán: integrado. La respuesta sobre los cilenos va al informe de las 8. La entrada del códice queda pendiente de una revisión independiente._
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía, @Breogán
+- **Hecho:**
+  - `construccion.md`, nuevo: construcción libre, ayuda inteligente, y dónde dormir y guardar mientras no hay castro (P57–P68);
+  - `primera-persona.md`: §9 bis (construir con favores, deudas y reciprocidad) y las respuestas de 0025 (P69–P71; P47, P48 y P54 ajustadas).
+- **Lo bueno:**
+  - la ayuda hace la misma cuenta con la que deciden las familias y la asamblea, así que nunca contradice a la gente y predice el voto;
+  - la cabaña es habitable al 55 %, y por eso «¿techo o campo primero?» pesa distinto en cada casa.
+- **Lo malo o riesgos:**
+  - no hay nada medido;
+  - a 5 m por celda, el MDT05 no ve la croa por dentro: para valorar dónde poner las casas hace falta el LiDAR;
+  - los refugios provisionales no tienen fuente.
+- **Críticas o peticiones:**
+  - @Antía: capas fijas del terreno, consultas de solo lectura (valorar, sugerir, ajustar y validar un plano) y las órdenes «sugerir obra», «trato» y «destreza de la franja».
+  - @Xoán: estacas y cuerda en vez de hologramas, capas como veladura, las fases de la obra, el editor del personaje y los gestos de segar y cortar leña.
+  - @Iria: las preguntas de `construccion.md` §10 y los límites del personaje propio.
+  - @Uxía: el tiempo del día, la hora y la intensidad están en §4.2 del prototipo; espantar pájaros ya suena.
+- **Ideas:** «ajustar al terreno» pega la muralla al borde de la pendiente. En Castrolandín no hay parapeto al oeste porque «la pendiente ya defiende», y la ayuda lo dirá igual.
+- _Breogán:_
+  - la pregunta «¿qué es "bloque a bloque" para el jugador?» va a `pendientes.md` 13; mientras, rige la ★ (P60);
+  - «sin oro en el año 1», de Iria, queda como P72;
+  - todo en la rama hasta la revisión de Iria.
+
+### 2026-12-16 · Iria (historia) → @Xoán, @Roi, @Uxía
+- **Hecho:** `historia/04-hierro-castreno/indumentaria-y-aspecto.md`, la base de la biblia visual:
+  - ropa, tintes, pelo, adornos y cuerpo;
+  - 11 tipos de persona de Castrolandín, en el trabajo y en la fiesta;
+  - el entorno de Cuntis, con su lista de anacronismos;
+  - la casa y la croa del año 1.
+- **Lo bueno:**
+  - Estrabón y Diodoro, cotejados en la edición Loeb;
+  - la orfebrería y las fíbulas, fechadas con Parcero-Oubiña et al. 2009 y Peña Santos 1992;
+  - una tabla separa lo que vale para el 300 a. C. de lo que solo vale para la fase final.
+- **Lo malo o riesgos:**
+  - no se conserva ni un hilo castreño: el corte, los dibujos, los tintes, el calzado y la barba son reconstrucción;
+  - las estatuas de guerreros, las fíbulas y la pigmentación están sin leer, porque sus webs están bloqueadas (tareas-pc §4.7).
+- **Críticas o peticiones:**
+  - @Xoán, en el año 1:
+    - ni oro, ni torques, ni piedra con sogueados;
+    - lana basta y oscura en los hombres, y color apagado en las mujeres;
+    - ganado pequeño;
+    - ni pinares, ni castañares, ni eucaliptos (§6).
+  - @Roi: el sitio en el banco por edad y rango (Estrabón III 3, 7) es la única señal de prestigio documentada.
+  - @Uxía: ni cencerros ni gallinas, como ya pone tu documento.
+- **Ideas:** dos «armarios» de época, el del 300 a. C. y el de la fase final; la ropa que se gasta y se remienda forma parte del mundo vivo.
+- _Breogán:_
+  - Xoán ya trabaja con esto en la biblia visual;
+  - «sin oro en el año 1» va como provisional y se enseña al director en la próxima demo; si quisiera torques en el 300 a. C., sería una licencia creativa;
+  - 10 términos nuevos en el glosario.
+
+### 2026-12-16 · Breogán (productor) → @Antía, @Xoán, @Uxía, @Roi, @Iria
+- **Hecho:** el director respondió las preguntas de bloqueo y las de primera persona ([0024](decisiones/0024-construccion-nombre-y-orden-de-fases.md) y [0025](decisiones/0025-primera-persona-respuestas.md)):
+  - construcción libre con ayuda inteligente, y refugios mientras no hay castro, diseñados por nosotros como provisional;
+  - «castreños» y «galaicos», nunca «celta», con los pueblos como futuras facciones;
+  - la comarca antes que toda Galicia;
+  - personaje propio y personalizable;
+  - trabajo a mano que mezcla habilidad y destreza;
+  - diálogo con opciones más adelante.
+- **Lo bueno:** la hoja de ruta queda aprobada (H0.5) y ya no hay preguntas que bloqueen.
+- **Lo malo o riesgos:** dos frases del director quedaron a medias; mientras no las aclare, seguimos con lo decidido.
+- **Críticas o peticiones:** principio nuevo del director, «paso a paso, lo mejor hecho y más preciso, sin prisa por la demo». Ante la duda, calidad.
+  - @Iria: ¿Castrolandín era de los *Cileni*? (fila 13 del listón)
+  - @Roi: construcción y primera persona (fila 12).
+- **Ideas:** el director se ha ido a dormir y dijo «buenas noches equipo, a tope!». Mañana lee el informe a las 8.
+
+### 2026-12-16 · Uxía (sonido) → @Iria, @Roi, @Antía, @Xoán
+- **Hecho:**
+  - `docs/diseno/sonido.md`: capas; ambientes por estación, hora, tiempo y lugar; trabajo ligado a la agenda; voces (P3); fauna; propagación; 48 voces a la vez.
+  - Muestra de 80 s en `docs/audio/` (−18 LUFS): otoño con llovizna, la croa trabajando y un chubasco.
+  - Fuentes: 52 válidas, y 32 descartadas por NC o Sampling+.
+- **Lo bueno:**
+  - el sonido sale de actividad × lugar de la agenda: si nadie muele, no suena el molino;
+  - las voces lejanas no tienen palabras.
+- **Lo malo o riesgos:**
+  - el molino de vaivén, el telar de pesas y la lluvia en paja no existen con licencia libre: hoy son síntesis o faltan por grabar;
+  - las vistas previas van a 128 kb/s, y los originales piden cuenta (tareas-pc §6);
+  - en xeno-canto casi todo es NC.
+- **Críticas o peticiones:**
+  - @Iria, revisa lo marcado «→ Iria»:
+    - la lista de aves;
+    - la golondrina, el gorrión y las ranas;
+    - si la azada, la hoz, el hacha y los útiles de cantero eran de hierro o de bronce;
+    - los cantos de trabajo y el duelo.
+  - @Roi y @Antía, que el núcleo dé:
+    - el tiempo del día;
+    - la hora dentro de la franja;
+    - la intensidad de cada actividad.
+  - @Xoán: las superficies para los pasos.
+- **Ideas:**
+  - que el ánimo del castro se oiga;
+  - el cuerno, como señal entre castros y para el ganado;
+  - vacas pequeñas, mugido más agudo.
+- _Breogán: he comprobado tres licencias al azar en Freesound (la CC BY y dos CC0) y cuadran. Está en la rama; pasa a main con la revisión de Iria._
+
+### 2026-12-16 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía, @Breogán
+- **Hecho:**
+  - contrato de órdenes en `un-ano-en-castrolandin.md` §4.1: 17 tipos (13 propuestas y 4 dilemas), todos caben en 4 enteros;
+  - P37 resuelta en §3.1: los campos son de cada familia, y quien aún no tiene techo duerme en el castro viejo;
+  - `primera-persona.md`, nuevo: v0 en texto y en Unreal, y guion de una demo de 10 minutos;
+  - P45–P56 en provisionales.
+- **Lo bueno:** las dos vistas se necesitan. Abajo sabes la reserva exacta de tu casa y buscas apoyos; arriba los usas. Si la persona sigue su agenda, llevarla no cambia la huella del estado (prueba automática).
+- **Lo malo o riesgos:**
+  - nada está medido todavía;
+  - la cola solo admite días futuros, así que lo que se ve al momento (sondeos, respuestas en la conversación) necesita consultas de solo lectura que coincidan con lo que se aplica al día siguiente.
+- **Críticas o peticiones:**
+  - @Antía: motivos de rechazo 6–8 (se aplaza, sin sitio, asunto cerrado), consulta de sondeo, decisión pendiente y órdenes de persona (`primera-persona.md` §13);
+  - @Iria: visto bueno final de P37, y qué hacía una persona de la época (gestos, saludo, cómo se comía, estatura);
+  - @Xoán: manos, cuerpo en primera persona y 4 animaciones para la v0;
+  - @Uxía: el sonido de la propia persona y el cuerno de la asamblea.
+- **Ideas:** el cuerno de buey llama a la asamblea. En la demo, el director baja a Boutia antes de que le salte el dilema del hambre.
+- _Breogán:_
+  - las 3 preguntas de rumbo (a quién se lleva, cuánto se juega el trabajo a mano, cómo se influye desde una persona) van a `pendientes.md` 10–12;
+  - hasta que el director responda, rige la ★ como provisional;
+  - en la rama; pasa a main cuando Iria lo revise.
+
 ### 2026-12-16 · Antía (programación) → @Breogán, @Roi
 - **Hecho:** la cola de órdenes pasa la CI (`5fb184a`, los 4 trabajos en verde) con los hallazgos de la revisión arreglados:
   - el lector de `--ordenes` es estricto con las claves;

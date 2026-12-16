@@ -22,7 +22,23 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
   - lo mínimo de comida y trabajo de H1.5;
   - los criterios de aceptación y la demo.
 
-  Los detalles van como provisionales P34–P40; quedan dos preguntas de rumbo.
+  Los detalles van como provisionales P34–P40 (P37, revisada el 16-12). Desde el 16-12, §4.1 es el contrato con la cola de órdenes: 13 propuestas y 4 dilemas en 4 enteros cada uno.
+- [`construccion.md`](construccion.md): **construcción libre, ayuda inteligente y dónde dormir y guardar mientras no hay castro** (0024 §1; 16-12-2026). Partes:
+  - el libro de planos y quién decide (la asamblea o la familia);
+  - un catálogo por época y zona;
+  - el «bloque a bloque» con celdas de muro que tienen autor y calidad;
+  - la ayuda, que hace la misma cuenta con la que deciden las familias y por eso predice el voto;
+  - cuatro formas de dormir y tres de guardar el primer año.
+
+  Los detalles van como provisionales P57–P68. Queda una pregunta de rumbo (`pendientes.md` 13).
+- [`primera-persona.md`](primera-persona.md): **jugar llevando a una persona** (0023 §4; 16-12-2026). Contiene:
+  - qué hace el jugador y cómo entra y sale;
+  - la agenda y el tiempo;
+  - cámara, interacción, trabajo y conversación;
+  - la información sin interfaz invasiva y la convivencia con el organizador;
+  - la v0 en texto y en Unreal, con métricas, lo que necesita de cada departamento y el guion de una demo de 10 minutos.
+
+  Los detalles van como provisionales P46–P56 y P69–P71. Las tres preguntas de rumbo ya están respondidas (0025). Construir en primera persona, con favores y reciprocidad, está en §9 bis (P67).
 - [`personas.md`](personas.md): **documento de diseño de personas, ciclo de vida, oficios y asentamientos (H1.1)**, borrador para el visto bueno del director. Reúne lo decidido en 0004, 0008 y 0009 y marca lo que propone el estudio; puesto al día con 0012–0018 el 15-12.
 - [`personas-opciones.md`](personas-opciones.md): opciones de la ronda 3, con su justificación histórica (ya respondida, 0009).
 

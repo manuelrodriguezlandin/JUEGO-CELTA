@@ -80,6 +80,25 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
 
 Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la revisión del 9-12-2026 encontró bloqueados: thelatinlibrary.com, livius.org, attalus.org, la.wikisource.org, edh.ub.uni-heidelberg.de, edh-www.adw.uni-heidelberg.de, dbe.rah.es, musarqourense.xunta.gal, viladonga.xunta.gal, revistas.uam.es, uvadoc.uva.es, portalcientifico.unileon.es y revpubli.unileon.es; y, para el calendario agrario y la composición de alimentos, fdc.nal.usda.gov, api.nal.usda.gov, www.ars.usda.gov, www.bedca.net, ria.asturias.es, link.springer.com, estudiosgallegos.revistas.csic.es, www.mapa.gob.es, www.usc.gal, cultures.alladixital.org, ressources.ciheam.org, www.fao.org y semanticscholar.org. Es una decisión del director (ajustes del entorno).
 
+7. Indumentaria y aspecto (`docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md`, 16-12-2026). Webs bloqueadas desde la nube:
+   - González-Ruibal 2004, *e-Keltoi* 6, en `minds.wisc.edu` o `dc.uwm.edu`;
+   - Ríos González 2021–2022, *Portvgalia*, en `ojs.letras.up.pt`;
+   - las fíbulas de Ponte, en `csarmento.uminho.pt`;
+   - el trabajo de máster de 2012 sobre las estatuas de guerreros, en `zaguan.unizar.es`;
+   - los textiles de Hallstatt, en `nhm.at`;
+   - *Archaeological Textiles Review*, en `tidsskrift.dk`;
+   - `pt.wikipedia.org`.
+   
+   Comprobar sobre todo las estatuas de guerreros (ropa, torques, *viriae*), las fíbulas y los tintes, hoy [SIN VERIFICAR].
+
+8. Los *Cileni* y Castrolandín (`docs/historia/pueblos-y-onomastica.md` §2.6, 16-12-2026). Webs bloqueadas desde la nube:
+   - la ficha de *Aquae Celenae* en Pleiades (`pleiades.stoa.org`, lugar 236333);
+   - la ficha del ara a *Edovius* del Museo de Pontevedra (`museo.depo.gal`), para saber si es de Caldas;
+   - `gl.wikipedia.org` («Aquis Celenis»);
+   - un artículo de *Espacio, Tiempo y Forma* sobre Caldas (`revistas.uned.es`) y otro de *ArqueoWeb* (`webs.ucm.es/info/arqueoweb/pdf/7-2/gonzalez.pdf`).
+
+   Comprobar sobre todo los límites del territorio de los *Cileni* (Pérez Losada 2002, probablemente en *Brigantium* 13 [SIN VERIFICAR]; Sáez Taboada 2002) y las millas del Itinerario de Antonino entre *Turoqua*, *Aquis Celenis* e *Iria*.
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).
@@ -92,3 +111,25 @@ Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hac
 Alternativa más antigua y menos densa: `PNOA-2015-GAL-W-536-4722-ORT-CLA-COL.LAZ` (segunda cobertura, en la serie LIDA2).
 
 Qué se hará con él: un relieve de 0,5 m del cerro, perfiles medidos del parapeto y del foso para la ficha `docs/historia/castros/castrolandin.md`, y la escena de `tools/render/` sobre el relieve real.
+
+## 6. 💤 Bajar los originales de audio de Freesound (cuando el sonido entre en Unreal)
+
+La muestra de sonido (`docs/audio/`) usa las vistas previas públicas de Freesound, comprimidas a 128 kb/s. Para el juego hacen falta los **originales sin comprimir** (WAV o FLAC), y Freesound solo los deja bajar con una **cuenta gratuita** (el estudio no crea cuentas: `CLAUDE.md`, límites).
+
+1. Si te parece bien, crea una cuenta gratuita en https://freesound.org. Si prefieres no hacerlo, se sigue con las vistas previas y con grabaciones propias.
+2. Con la sesión abierta, baja cada sonido de la lista «Muestra: sí» de `docs/audio/fuentes.md` con el botón *Download*.
+3. Guárdalos en el PC (no en el repositorio: pesan mucho); la sesión de Claude Code en el PC los importará a Unreal.
+
+Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin originales, las vistas previas valen para prototipos, no para el juego final.
+
+Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras). Se propondrán al director con su coste en la fase de pulido.
+
+## 7. 💤 Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
+
+Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
+1. **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media.
+3. **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
+5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
+6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.

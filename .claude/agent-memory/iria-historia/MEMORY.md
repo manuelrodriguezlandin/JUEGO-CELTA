@@ -12,3 +12,21 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## Revisión del 16-12-2026 (diseño «Un año en Castrolandín», guía de habla y códice v0)
 - Visto bueno con cambios. Pendiente de Roi: por qué duermen sin techo a 750 m de Alto do Castro; campos = parte de las tierras que ya trabajaban; «roga» y «croa» explicadas como términos de hoy si llegan al jugador.
 - P31 (enfermos en el camino) es tópico (Estrabón XVI 1, 20, babilonios); P7: la fecha del Okmok es de McConnell et al. 2020, no de Sigl 2015.
+
+## Accesos comprobados el 16-12 (indumentaria)
+- Funcionan: revistas.ucm.es (Complutum, descarga directa), LacusCurtius (también Diodoro `Diodorus_Siculus/5B*.html`), en.wikipedia.org, Dialnet `descarga/articulo/N.pdf` (la búsqueda de Dialnet no).
+- Bloqueados: minds.wisc.edu y dc.uwm.edu (e-Keltoi), ojs.letras.up.pt (Portvgalia), csarmento.uminho.pt, nhm.at, tidsskrift.dk, estudiosgallegos.revistas.csic.es, www.ucm.es, journals.uco.es, pt.wikipedia.org; core.ac.uk da 403 (no forzarlo). tp.revistas.csic.es no respondió ese día. Perseus, 503 intermitente.
+- Pendiente para la revisión independiente: `04-hierro-castreno/indumentaria-y-aspecto.md` (sin revisar).
+
+## 16-12 (noche): revisión de construcción, primera persona y sonido; *Cileni*
+- Plinio NH IV en latín: thelatinlibrary.com/pliny.nh4.html (el libro XVIII no está ahí). Ptolomeo en LacusCurtius: `Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html` (Stevenson numera Tarraconense como cap. 5). Varrón II en LacusCurtius funciona.
+- Bloqueados: pleiades.stoa.org, museo.depo.gal, gl.wikipedia.org, revistas.uned.es, webs.ucm.es. La API de es.wikipedia limita peticiones.
+- Error recurrente a vigilar: Crastoeiro se cita como «Bronce»; es Edad del Hierro (fosas con escanda, Seabra et al. 2018).
+- Códice nuevo `castrenos-galaicos-y-celtas.md` (v0): falta su revisión en otra instancia.
+
+## 16-12 (revisión independiente: biblia visual, indumentaria, códice celtas)
+- Estrabón III 3, 7 en griego: mujeres «ἐν ἐνδύμασι καὶ ἀνθίναις ἐσθήσεσι»; el «long mantles… always» es de Jones, no del griego. Perseus funciona con `offset` 100000 en WebFetch.
+- Estrabón III 2, 6: conejos «en casi toda Iberia» (Loeb p. 35): el conejo no es anacronismo. Varrón I 57, 3: graneros elevados en la Hispania citerior (s. I a. C.).
+- Mela III (Latin Library §7, §9): «Totam Celtici colunt… Artabri… Celticae gentis». Estrabón III 3, 5: céltico junto al Nerio (Loeb p. 69).
+- Vigilar: etiquetas [CONSENSO] puestas a un solo hallazgo (cuenta de Punta dos Prados) y al puñal de antenas (cronología debatida).
+- 16-12: calendario del juego = año solar atado a solsticios con convención gregoriana actual (21-6, 21-12); juliano descartado (reforma del 45 a. C. y analogías etnográficas en fechas gregorianas). Fiesta 11-11 = «fiesta de la matanza», nunca San Martiño ni Samaín. Respuestas en economia-dieta-y-calendario.md («Respuestas a la agenda diaria»).
