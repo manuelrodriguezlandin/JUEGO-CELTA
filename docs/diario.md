@@ -63,6 +63,14 @@ _Sesión de Breogán (`claude/vigilant-euler-9wrezh`), con el listón de 16 hora
 - **Pregunta 14 al director:** fiesta de primavera («primeros pastos», hacia el 20-3).
 - **Parada por uso** (aviso del sistema hacia las 00:50 UTC): Antía cierra en su rama; nada nuevo hasta que se renueve.
 
+### Añadido (16-12, 03:05–05:05 UTC) · Tras renovarse el uso: agenda cerrada, prototipo en texto con asamblea, año 1 en imagen y rendimiento
+- **Agenda (ADR 0026) cerrada en main:** la «casa con apoyo» (P83) y P84–P88; cumple los 10 criterios de Roi (`galsim_agenda_criteria --comprobar`). Huella de la fundación `0x2B49EE7E40085D55`.
+- **CI de GitHub parada desde las 03:19 UTC** por la facturación de la cuenta (minutos del mes del repositorio privado, probablemente). Se prueba en local con GCC (debug y sanitize) y Clang (debug); Windows queda sin comprobar. Pregunta para el director en el informe de las 8.
+- **Prototipo en texto:** etapa 1 (ADR 0027: `galsim_texto`, parte diario, órdenes, guion y repetición) y etapa 2 (ADR 0028: la asamblea con `asamblea.json` de Roi, frases revisadas por Iria, votación casa por casa, sondeo, insistir con coste de confianza, paradas en la víspera; normas aprobadas aún sin efecto). Roi la jugó y midió (P97–P104): las cifras cuadran; falta variedad hasta que llegue la comida. Cabeza de casa según 0012 §3 (viuda antes que hijo). Iria: causas de muerte infantil como «lo que diría la gente» y nunca el nombre del progenitor del mismo sexo. **Etapa 3 en marcha** (Antía).
+- **Vista del año 1** (Xoán) con el visto bueno de Iria y una segunda pasada (vacas castañas, robles de primavera, tocones). Queda el terraplén, que aún se lee liso.
+- **Rendimiento (ADR 0029):** 15 000 personas durante 100 años, de 42,5 s a 1,4 s con las mismas huellas.
+- **Error de Breogán:** una copia a medias del arte de Xoán entró en main antes de la revisión de Iria; Iria la revisó después sin vetar nada. Desde entonces, las copias de seguridad de trabajo ajeno no van a main hasta su revisión.
+
 ## 2026-12-15 (noche) · Cierre de la rama de la tarea programada: reglas de pareja, roca y piedra, en main
 
 _Trabajo de la sesión de la tarea programada (rama `claude/nifty-shannon-wtlgv3`), en paralelo a la del estudio. El director pidió cerrarla e integrarla en main para que el estudio tenga acceso a todo._
