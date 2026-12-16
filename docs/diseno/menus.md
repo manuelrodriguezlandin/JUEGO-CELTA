@@ -40,7 +40,7 @@ Cada pantalla tiene un código (**S0–S19**) para la maqueta de Xoán y para la
 ```
 S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────────────────────────────────────────┐
                            ├─ Campaña ──► S2 Campañas ──► S3 Ficha de campaña ─┐     │
-                           ├─ Partida libre ─────────────────────────────────┐ │     │
+                           ├─ Mundo libre ─────────────────────────────────┐ │     │
                            │                                                 ▼ ▼     │
                            │                                  S4 Ajustes de partida  │
                            │                                                 │       │
@@ -69,7 +69,7 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 | S1 | **Inicio** | S0, S19 | S2, S4, S11, S13, S14, S19, S7 (Continuar) |
 | S2 | Campañas: tarjetas | S1 | S3, S1 |
 | S3 | Ficha de una campaña: capítulos y qué se sabe | S2 | S4, S2 |
-| S4 | Ajustes de la partida: época, lugar, dificultad, ritmo, mundo y ayudas | S1 (partida libre), S3 | S5, atrás |
+| S4 | Ajustes de la partida: época, lugar, dificultad, ritmo, mundo y ayudas | S1 (mundo libre), S3 | S5, atrás |
 | S5 | ¿Quién eres tú? Elegir a la tuya | S4 | S6, S7 («después») |
 | S6 | Personalizar (P69) | S5 | S7, S5 |
 | S7 | Estampa de carga: una lámina y 3–5 líneas | S1, S6, S11 | S8 (o S9 si se cargó llevando a alguien) |
@@ -82,9 +82,10 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 | S14 | Códice | S1, S10, «¿Qué se sabe?» en cualquier ficha, tecla L | atrás |
 | S15 | Historia: objetivos y capítulo de la campaña | S8 (tecla H), S10 | atrás |
 | S16 | Fin de capítulo | Se resuelven los objetivos obligatorios del capítulo (`campanas.md` §1, P211) | S8 (seguir) o S7 (pasar al siguiente) |
-| S17 | Fin de la partida: victoria, final a medias o castro perdido | `campanas.md` §4.4 (P218) | S8 (seguir en partida libre) o S1 |
+| S17 | Fin de la partida: victoria, final a medias o castro perdido | `campanas.md` §4.4 (P218) | S8 (seguir en mundo libre, `campanas.md` §4.5) o S1 |
 | S18 | ¿Con quién sigues? | Muere la tuya (0025 §1) | S9 con la elegida o S8 |
 | S19 | Confirmar salida («¿Guardar antes?») | S1, S10 | S1, cerrar el juego, atrás |
+| S20 | ¿Quieres tutorial? (§3.8) | S1 → Campaña o Mundo libre, la primera vez | S3 de Castrolandín, S2 o S4 |
 
 **Reglas comunes a todas las pantallas** (provisional, P186):
 - **Esc** siempre vuelve un paso atrás; en el juego, abre la pausa.
@@ -108,7 +109,7 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 
    Continuar           otoño del 300 a. C. · Castrolandín · «castrolandin»
    Campaña
-   Partida libre
+   Mundo libre
    Cargar
    Códice
    Opciones
@@ -122,7 +123,7 @@ S0 Arranque ──► S1 INICIO ─┬─ Continuar ─────────�
 |---|---|---|---|
 | **Continuar** | Carga la última partida guardada (a mano o automática), con una línea de dónde estaba | S7 → S8 o S9 | No aparece si no hay ninguna partida |
 | **Campaña** | Las historias con capítulos y objetivos (`campanas.md`) | S2 | — |
-| **Partida libre** | El mundo sin guion: los sucesos que nacen de la simulación y, más adelante, los históricos (director de sucesos, Fase 7) | S4 | — |
+| **Mundo libre** | El mundo sin guion: los sucesos que nacen de la simulación y, más adelante, los históricos (director de sucesos, Fase 7) | S4 | — |
 | **Cargar** | Lista de partidas guardadas | S11 | Si no hay ninguna |
 | **Códice** | Qué se sabe, qué se discute y qué hemos reconstruido | S14 | — |
 | **Opciones** | Juego, ayudas, interfaz, sonido, imagen, controles e idioma | S13 | — |
@@ -165,10 +166,14 @@ CAPÍTULOS · una campaña para aprender a jugar · unos 20 años de juego · un
 - **Empezar** usa los ajustes por defecto y pasa a S5 (elegir a la tuya). **Ajustes** abre S4 con la época y el lugar fijados por la campaña.
 - Los capítulos que aún no existen se ven, en gris y con la fase que los trae: el director ve hacia dónde va la campaña, y el jugador, que hay más.
 
+### 3.3 bis El nombre: «Mundo libre» (provisional, P300)
+
+El director lo llama «mundo libre» (0040 §1). Un solo nombre en todo el juego: la opción del inicio, la cabecera de S4, el botón de S17 y la línea de cada partida guardada. Antes era «Partida libre».
+
 ### 3.4 Ajustes de la partida (S4)
 
 ```
-NUEVA PARTIDA · ajustes                                                      Partida libre
+NUEVA PARTIDA · ajustes                                                      Mundo libre
 
   Época          Hierro: la cultura de los castros · 300 a. C.       ◄ ►
                  (Neolítico, Calcolítico y Bronce: en gris, «llegarán con la fase de épocas»)
@@ -234,7 +239,35 @@ Decidido en 0025 §1: al empezar, el jugador elige a una persona del grupo funda
 
 ### 3.7 La estampa de carga (S7)
 
-Mientras se crea o carga la partida: una lámina (Xoán) y 3–5 líneas en la voz del códice, sobria y con fechas (`codice/README.md`, «Cómo se escribe»). En una campaña, la estampa del capítulo (`campanas.md` §4); en partida libre, una del lugar y la estación. Debajo, un consejo de juego al azar de una lista corta («Antes de proponer, sondea: verás qué piensa cada casa»).
+Mientras se crea o carga la partida: una lámina (Xoán) y 3–5 líneas en la voz del códice, sobria y con fechas (`codice/README.md`, «Cómo se escribe»). En una campaña, la estampa del capítulo (`campanas.md` §4); en mundo libre, una del lugar y la estación. Debajo, un consejo de juego al azar de una lista corta («Antes de proponer, sondea: verás qué piensa cada casa»).
+
+### 3.8 ¿Quieres tutorial? (S20) (0040 §2; detalle provisional, P303–P305)
+
+**Decidido (0040 §2):** el juego pregunta si quieres tutorial, y la campaña de Castrolandín vale como tutorial tal como está.
+
+**Dónde y cuándo se pregunta** (P303): la primera vez que pulsas **Campaña** o **Mundo libre** en el inicio, antes de seguir. Una sola pantalla, con el paisaje detrás:
+
+```
+¿QUIERES TUTORIAL?
+
+  Sí: aprender con la campaña de Castrolandín       Cuatro capítulos que enseñan a jugar, con consejos de una línea.
+  Solo consejos                                     Juegas lo que ibas a jugar; la primera vez que aparece algo, una línea lo explica.
+  No, ya sé jugar                                   Sin consejos. Puedes activarlos en Opciones → Ayudas.
+```
+
+- **Sí** lleva a la ficha de Castrolandín (S3) con el tutorial puesto. **Solo consejos** y **No** siguen adonde ibas (S2 o S4).
+- **No vuelve a preguntar**: la respuesta se guarda en las opciones del juego, no en la partida.
+
+**Qué cambia si dices que no** (P304):
+- **La campaña de Castrolandín se juega igual:** los mismos capítulos, objetivos y sucesos. Solo se quitan los consejos de una línea (P213) y el «Cómo se hace» de la Historia (S15).
+- **En mundo libre**, «Solo consejos» enciende los mismos consejos de una línea; «No» los apaga.
+- **La ficha de Castrolandín (S3)** lleva una casilla «Con tutorial», marcada según tu respuesta, para cambiarla en esa partida.
+- **Nada de esto toca la simulación:** la misma partida, con o sin tutorial, da la misma huella (como las ayudas, P186).
+
+**Cómo se vuelve a activar** (P305):
+- en **Opciones → Ayudas → Tutorial**: Sí / Solo consejos / No, con efecto inmediato, también a media partida desde la pausa;
+- con el botón **«Volver a ver los consejos»**, que olvida los ya vistos.
+- **En `galsim_texto`:** la pregunta sale en el menú de inicio interactivo (P199); con `--guion`, `--repetir` o `--cargar`, no se pregunta y no hay consejos. La orden `tutorial si|consejos|no` lo cambia, sin tocar la huella.
 
 ## 4. Jugando como gestor (S8)
 
@@ -285,7 +318,7 @@ Una **barra arriba**, fina, y una **fila de botones abajo**. Todo lo demás, a d
 | **Asamblea** | J | La próxima asamblea: fecha, catálogo de la estación, «lo que harían sin ti», tus propuestas en cola, las normas aprobadas | **Sondear** (gratis, de solo lectura), **proponer** (hasta 3, P35), **insistir** (cuesta confianza) | 0028; P35, P97 |
 | **Obras** | O | El libro de planos (`construccion.md` §4): obras en marcha, planos, plantillas por yacimiento, capas del terreno | Trazar o colocar un plano; la ayuda inteligente dice qué dirá la casa o la asamblea; mandar el plano a votar | 0024 §1; P57–P63 |
 | **Crónica** | R | El registro de lo que ha pasado, con su causa, filtrable por casa, persona y tipo | Mirar; ir al sitio; «¿Por qué?» abre la causa | §2.2, punto 1, del prototipo |
-| **Historia** | H | En campaña: capítulo, objetivos, sucesos vividos (S15). En partida libre: los hitos del castro | Mirar; ver el «¿Qué se sabe?» de cada suceso | `campanas.md` |
+| **Historia** | H | En campaña: capítulo, objetivos, sucesos vividos (S15). En mundo libre: los hitos del castro | Mirar; ver el «¿Qué se sabe?» de cada suceso | `campanas.md` |
 | **Mapa** | M | La comarca: castros vecinos, caminos, monte. En gris hasta el mapa grande, salvo Alto do Castro | Mirar; más adelante, tratos y viajes | 0036 §1 puntos 3–5 |
 | **Llevar** | Tab | Baja a la persona seleccionada o, si no hay, a la tuya | — | 0025 §1; P48 |
 | **Códice** | L | S14, abierto en el tema de lo seleccionado si lo tiene | Leer | Códice |
@@ -457,7 +490,7 @@ PAUSA                                         │  VERANO DEL 300 a. C. · media
 | Seguir | Al juego | También Esc |
 | Guardar | S12: nombre (con uno propuesto: castro, estación y año) y lista de las que hay | Al sobrescribir, pregunta (en el texto no, P161, para no romper los guiones) |
 | Cargar | S11 | Si hay cambios sin guardar, pregunta (en el texto no, P162) |
-| Historia | S15 | Solo en campaña; en partida libre, los hitos |
+| Historia | S15 | Solo en campaña; en mundo libre, los hitos |
 | Códice | S14 | — |
 | Opciones | S13, con la dificultad y las ayudas cambiables | La dificultad se anota en la crónica (§3.5) |
 | Atajos y ayuda | La tabla de §12 y la ayuda del texto | — |
@@ -488,7 +521,7 @@ Sobre lo decidido en 0033 (P160–P163). Propuesta para el juego completo (provi
 CARGAR
   castrolandin            Castrolandín · otoño del 300 a. C. · cap. 1 · 27 personas · llevabas a Boutius   hoy, 18:40
   auto · asamblea         Castrolandín · víspera del otoño, 300 a. C. · cap. 1 · 26 personas               hoy, 18:31
-  mitad                   Castrolandín · verano del 300 a. C. · partida libre · mundo 7 · Sin ayudas        ayer
+  mitad                   Castrolandín · verano del 300 a. C. · mundo libre · mundo 7 · Sin ayudas        ayer
 ```
 
 En el texto: `cargar` sin nombre lista los `.partida` de la carpeta con esas mismas columnas (lo que sabe el sobre de 0033), y `cargar <nombre>` carga.
@@ -498,7 +531,7 @@ En el texto: `cargar` sin nombre lista los `.partida` de la carpeta con esas mis
 | Pestaña | Qué hay |
 |---|---|
 | **Juego** | Dificultad (§3.5; cambiable), ritmo (pregunta 6), avisos que paran el tiempo (cuáles) |
-| **Ayudas** | Nivel de ayudas de la persona (P53), del libro de planos (P62) y densidad del gestor (§4.1), juntos o por separado |
+| **Ayudas** | Nivel de ayudas de la persona (P53), del libro de planos (P62) y densidad del gestor (§4.1), juntos o por separado; **Tutorial** (Sí / Solo consejos / No) y «Volver a ver los consejos» (§3.8) |
 | **Interfaz** | Tamaño del texto, subtítulos (siempre en la v0, sin voces), contraste, velocidad de los avisos |
 | **Sonido** | Volumen general, del mundo, de la música del mundo, de la banda sonora (P174: nunca suenan a la vez) y de la interfaz |
 | **Imagen** | Lo de Unreal (Xoán y Antía, en el PC); campo de visión (75–90°) y balanceo al andar (P46) |
@@ -532,7 +565,7 @@ En el texto: `codice` lista los temas (los archivos de `docs/codice/` mientras n
 Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su forma:
 - **S15 Historia:** capítulo, estampa, objetivo principal y secundarios con su estado (● cumplido, ○ en marcha, ✕ fallado, con la causa en una línea) y los sucesos vividos con su «¿Qué se sabe?».
 - **S16 Fin de capítulo:** qué se cumplió y qué no, por qué, cómo queda el castro (la tabla del balance del año, §2.5 del prototipo) y dos botones: **Seguir en el día a día** o **Pasar al siguiente capítulo**; en los capítulos 3 y 4 de Castrolandín, además, **dejar pasar el año** (`campanas.md` §4.3, P204).
-- **S17 Fin de la partida:** victoria, final a medias o castro perdido (`campanas.md` §4.4), con la crónica entera y «lo que pasó de verdad» (el códice del lugar). Botones: **Seguir en partida libre** (si queda gente) y **Volver al inicio**.
+- **S17 Fin de la partida:** victoria, final a medias o castro perdido (`campanas.md` §4.4), con la crónica entera y «lo que pasó de verdad» (el códice del lugar). Botones: **Seguir en mundo libre** y **Volver al inicio**. Con cualquier final (0040 §1); en «castro perdido», sigues con los tuyos donde vivan, o en gris si no queda nadie (`campanas.md` §4.5, P302). Mientras no haya sucesos históricos (fase 7), una línea lo avisa (P301). En el texto: `seguir` o `salir`.
 - **S18 ¿Con quién sigues?:** si muere la tuya (0025 §1), fundido a negro, su línea en la crónica y la elección: un hijo o una hija vivos desde los 12 años, o el organizador. No hay fin de partida por eso (0008 §3).
 
 ## 11. Cómo se pasa de una vista a otra
@@ -583,7 +616,7 @@ Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 
 ## 14. Lo que debe revisar Iria (revisado el 16-12: apto con cambios, sin veto)
 
-Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los retoques de la ficha de campaña (§3.3), «escardando el mijo» (§5.1), «J · Asamblea» sin «junta» (§12), los nombres «Realista» y **Se sabe · Se discute · Reconstruido · Licencia creativa** (§3.4, §3.5, §9) y Alto do Castro en el paisaje del inicio (§3.1). Regla para las estampas de carga: la primera frase no da por hecho lo reconstruido, y las de partida libre no nombran pueblos (*Cileni*) para el 300 a. C. Lo que se le pidió revisar:
+Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los retoques de la ficha de campaña (§3.3), «escardando el mijo» (§5.1), «J · Asamblea» sin «junta» (§12), los nombres «Realista» y **Se sabe · Se discute · Reconstruido · Licencia creativa** (§3.4, §3.5, §9) y Alto do Castro en el paisaje del inicio (§3.1). Regla para las estampas de carga: la primera frase no da por hecho lo reconstruido, y las de mundo libre no nombran pueblos (*Cileni*) para el 300 a. C. Lo que se le pidió revisar:
 
 1. Los **textos de la ficha de campaña** (§3.3) y las **tres maneras de empezar** (§3.6): que ninguna frase dé por hecho lo reconstruido.
 2. La **etiqueta de certeza** y sus nombres visibles (§9): si «licencia creativa» se enseña así al jugador.
@@ -640,7 +673,7 @@ Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los reto
 | N.º | Decisión provisional (★) | Otras opciones | Dónde se nota |
 |---|---|---|---|
 | P185 | La reserva de año malo (106 c) se juzga en C7 en la víspera de la cosecha de invierno del año 2 (`un-ano-en-castrolandin.md` §3.7.1) | Medirla a los 365 días (plana); quitarla de C7 | Criterios de la comida |
-| P186 | Mapa de pantallas S0–S19; Esc siempre atrás; lo gris con su razón; inicio con Continuar, Campaña, Partida libre, Cargar, Códice, Opciones y Salir | Inicio que va directo a la partida; sin «Continuar» | Todo el juego |
+| P186 | Mapa de pantallas S0–S19; Esc siempre atrás; lo gris con su razón; inicio con Continuar, Campaña, Mundo libre, Cargar, Códice, Opciones y Salir | Inicio que va directo a la partida; sin «Continuar» | Todo el juego |
 | P187 | Ajustes de partida: época (solo Hierro, 300 a. C., hasta la pregunta 8), lugar (Castrolandín), dificultad, ritmo, ayudas y mundo n.º visible | Esconder lo que no hay; semilla oculta | Nueva partida |
 | P188 | Dificultad: Más llevadero, **Realista** (por defecto; antes «Como fue», cambiado por la revisión de Iria), Sin ayudas y A medida; nunca más dura que la historia; cambiable en la pausa y anotada en la crónica | Más niveles; un nivel que endurezca el mundo; fijarla al empezar | Todo el juego |
 | P189 | ¿Quién eres tú?: tres maneras de empezar sacadas del grupo real, cualquier persona desde los 12 años y «elegir después» | Elección obligatoria al empezar (0025 §1 al pie de la letra) | Inicio de la partida |

@@ -38,7 +38,7 @@ _Roi (jugabilidad), 16-12-2026. Rehecho con las decisiones del director [0038](.
   - **Final a medias:** sin recinto o con menos gente, el capítulo 4 se cierra y la crónica lo cuenta.
   - **Derrota:** solo si se pierde el castro.
   - Fallar un obligatorio abre otra rama, más dura, y la historia sigue.
-  - Al acabar, se sigue en partida libre si queda gente.
+  - Al acabar, con cualquier final, se sigue la misma partida en mundo libre ([0040](../decisiones/0040-mundo-libre-tutorial-prioridades-y-sonido-real.md) §1; §4.5).
 - **Lo que deja asomar de lo que vendrá** (0039 §3, sin diseñarlo):
   - **Diplomacia:** la relación con Alto do Castro tiene su línea propia (parentesco, deudas, confianza, prestigio, en palabras) y crece con cada capítulo.
   - **Dinastía:** la casa de tu persona y sus descendientes se ven en la Historia.
@@ -73,7 +73,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 - **Una historia, no una lista.** El jugador recuerda «el invierno en que los de Boutius casi se vuelven al castro viejo», no «cumplí el objetivo 3».
 - **Objetivos que son de la gente.** El obligatorio de cada capítulo es lo que preocupa al castro en ese momento. Los de influencia son a menudo encargos de una casa («Boutius te pide que la asamblea apruebe racionar»).
 - **Fallar también cuenta una historia.** Una casa que se vuelve, una deuda con el castro viejo, un capítulo más duro.
-- **Del todo guiado al todo libre.** En el capítulo 1 la guía está muy presente; en el 4 ya no aparece. Al acabar, el jugador sabe jugar una partida libre.
+- **Del todo guiado al todo libre.** En el capítulo 1 la guía está muy presente; en el 4 ya no aparece. Al acabar, el jugador sabe jugar en mundo libre.
 - **Qué toma de otros juegos**, sin copiar contenido:
   - de *Total War*, la dirección clara y los sucesos con dilema;
   - de *Crusader Kings*, personajes que el jugador ya conoce y un linaje que sigue;
@@ -107,7 +107,7 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 - **Fin de la campaña (S17):**
   - victoria, final a medias o castro perdido;
   - la crónica entera y lo que se sabe de verdad de Castrolandín;
-  - seguir en partida libre.
+  - seguir en mundo libre.
 
 ## 4. Los capítulos
 
@@ -285,8 +285,21 @@ Base: Ayán coord. 2002: 51; Parcero 2000: 91 y Cobas y Parcero 2006 (`alto-do-c
 **Cierre** (P218):
 - **Victoria:** «El castro está hecho».
 - **Final a medias:** el plazo pasa sin recinto o con menos gente. No es derrota (12b): la campaña se cierra y la crónica lo cuenta.
-- **En los dos casos:** el **epílogo** del códice con lo que se sabe de verdad de Castrolandín (lo más antiguo publicado, del s. II a. C.; la ocupación principal, de inicios del s. I a. C. a finales del s. I d. C.) y **seguir en partida libre**.
+- **En los dos casos:** el **epílogo** del códice con lo que se sabe de verdad de Castrolandín (lo más antiguo publicado, del s. II a. C.; la ocupación principal, de inicios del s. I a. C. a finales del s. I d. C.) y **seguir en mundo libre**.
 - **Derrota:** solo si el castro se pierde en cualquier capítulo (no queda nadie, o todos se han vuelto o se han ido).
+
+### 4.5 Después del final: seguir en mundo libre (0040 §1; detalle provisional, P300–P302)
+
+**Decidido (0040 §1):** con cualquiera de los tres finales se puede seguir jugando la misma partida en mundo libre, y hay sucesos que llegan siempre al llegar ciertos años, como Roma.
+
+- **Qué cambia al seguir:**
+  - la campaña se cierra: sin capítulos, objetivos, sucesos de campaña ni guía (P209);
+  - la Historia (S15) guarda la campaña como un libro cerrado, con su final, y debajo empieza la de mundo libre: solo los hitos del castro;
+  - la crónica, la gente, las normas y las obras siguen igual: es el mismo mundo, sin cortes.
+- **Lo que llega siempre:** los sucesos históricos que activa el director de sucesos cuando el año y la situación lo hacen coherente (visión; fase 7), con sus variantes. Desde Castrolandín, hacia el 280 a. C., Roma está a unos 140 años (Bruto, c. 138–136 a. C.): son generaciones de juego, así que el mundo libre necesita «dejar pasar el año» y «hasta el próximo aviso» (P204, P191).
+- **Mientras no exista la fase 7** (provisional, P301): la pantalla final lo dice en una línea, sin prometer fechas: «Los sucesos de la historia, Roma entre ellos, llegarán con una versión futura; por ahora el mundo sigue con su vida».
+- **Castro perdido** (provisional, P302): si quedan vivos de los tuyos en otro castro (por ejemplo, todos se volvieron a Alto do Castro), sigues con ellos y tu castro pasa a ser ese, con la vista de gestor. Si no queda nadie, el botón sale en gris: «No queda nadie de los tuyos».
+- **Guardado:** justo antes de la pantalla final se guarda solo (para volver a ver el final); la partida guardada después lleva «· mundo libre» en su línea (`menus.md` §7).
 
 ## 5. Lo que mide cada objetivo (resumen para Antía)
 
@@ -411,7 +424,7 @@ Se anotan en `decisiones/provisionales.md`.
 | P206 | Estampas en la voz del códice; sucesos en la voz de la gente | Un narrador | Campaña |
 | P207 | Objetivos de influencia: 20–50 % sin órdenes, 70 % o más con un guion | Sin calibrar | Dificultad |
 | P208 | **Cambiada:** «Castrolandín: los del cerro nuevo», con los capítulos El cerro nuevo, La segunda siega, Echar raíces y Un castro de verdad | Otros nombres | Menús y campaña |
-| P209 | En partida libre, emergentes e históricos, sin los de campaña; la Historia enseña los hitos | Algunos de campaña | Partida libre |
+| P209 | En mundo libre, emergentes e históricos, sin los de campaña; la Historia enseña los hitos | Algunos de campaña | Mundo libre |
 | P210 | Castrolandín, tutorial en 4 capítulos (el primer año, el segundo, del 3.º al 10.º y del 10.º al 20.º, más o menos), cada uno con lo que enseña | 2 capítulos; 6 capítulos | Toda la campaña |
 | P211 | Un capítulo se cierra cuando se resuelven sus obligatorios. Cada condición tiene su «se falla» como estado del mundo con plazo del calendario de la gente (el solsticio, el tercer invierno), nunca una fecha del calendario del jugador. Los de influencia que siguen abiertos al cierre pasan al capítulo siguiente si lo dicen («sigue») o se cierran como no cumplidos | Cerrar en fecha fija | Fin de capítulo |
 | P212 | Plazo del capítulo 4: antes de que se case la primera persona nacida en el cerro (o la siguiente, si muere). Hay que medir que caiga hacia los 18–22 años | Un número fijo de años | Capítulo 4 |
@@ -420,7 +433,7 @@ Se anotan en `decisiones/provisionales.md`.
 | P215 | Ningún texto escrito antes de crear el mundo fija el número de casas («varias casas»); después, el real en palabras. Los ejemplos de los documentos usan la semilla 42 (9 casas, 27 personas; Boutius, la casa más corta) | Fijar 6 casas en la fundación | Ficha, estampa, bocetos |
 | P216 | «Que te escuchen»: dos tercios de las casas te escuchan «bastante» o más (antes, 4 de 6) | Un número fijo | Capítulo 1 |
 | P217 | Los obligatorios del tutorial se calibran más fáciles que los de influencia: del 40 al 70 % sin órdenes y el 90 % o más con un guion prudente | Igual que P207 | Dificultad del tutorial |
-| P218 | Tres finales: victoria, final a medias (sin recinto o con menos gente, que no es derrota) y castro perdido; los dos primeros, con el epílogo del códice y partida libre | Solo victoria o derrota | Final de la campaña |
+| P218 | Tres finales: victoria, final a medias (sin recinto o con menos gente, que no es derrota) y castro perdido; todos con el epílogo del códice y **seguir en mundo libre** (0040 §1; el perdido, con P302) | Solo victoria o derrota | Final de la campaña |
 
 ---
 
