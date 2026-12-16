@@ -4,9 +4,11 @@
 #include <charconv>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <system_error>
 #include <utility>
 
@@ -161,10 +163,23 @@ const char* carried_out_by(std::uint32_t kind) {
     }
 }
 
-// Plural verb of a secondary activity, for "(y 7 hilan mientras tanto)" (P95).
-std::string doing_too(const Activity& activity) {
-    if (activity.id == "hilar_tejer") return "hilan";
-    return "hacen además «" + activity.name + "»";
+// Verb of a secondary activity, for "(y 7 hilan mientras tanto)" (P95), in
+// singular for one person.
+std::string doing_too(const Activity& activity, std::size_t people) {
+    const bool one = people == 1;
+    if (activity.id == "hilar_tejer") return one ? "hila" : "hilan";
+    return std::string(one ? "hace" : "hacen") + " además «" + activity.name + "»";
+}
+
+// Number of houses in words, for "Las nueve casas" (P98).
+std::string number_word(std::size_t n, bool capital) {
+    static constexpr const char* kWords[] = {"cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete",
+                                             "ocho", "nueve", "diez", "once", "doce", "trece", "catorce",
+                                             "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve",
+                                             "veinte"};
+    std::string word = n < std::size(kWords) ? kWords[n] : std::to_string(n);
+    if (capital && !word.empty() && word[0] >= 'a' && word[0] <= 'z') word[0] = static_cast<char>(word[0] - 'a' + 'A');
+    return word;
 }
 
 // Children of the working age up to this age "play" when they rest (P95, text only).
@@ -199,7 +214,14 @@ std::unique_ptr<TextGame> TextGame::create(const GameOptions& options, std::stri
         error = setup.error;
         return nullptr;
     }
-    return std::unique_ptr<TextGame>(new TextGame(options, std::move(setup)));
+    DeathCauseLoadResult causes = load_death_causes(options.data_dir + "/causas_muerte.json");
+    if (!causes) {
+        error = causes.error;
+        return nullptr;
+    }
+    std::unique_ptr<TextGame> game(new TextGame(options, std::move(setup)));
+    game->causes_ = std::move(causes.table);
+    return game;
 }
 
 TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
@@ -218,6 +240,11 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
 std::string TextGame::name_of(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
     return (name != nullptr ? name->name : std::string("Sin nombre")) + " [" + std::to_string(id) + "]";
+}
+
+std::string TextGame::plain_name(PersonId id) const {
+    const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+    return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
 }
 
 std::string TextGame::settlement_name(SettlementId id) const {
@@ -244,7 +271,7 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 2: la asamblea)\n"
+    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 3: la asamblea, más clara)\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
         << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
         << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
@@ -285,7 +312,7 @@ void TextGame::report(std::ostream& out) {
             << adult_age << " años)\n";
     }
 
-    show_today(out);
+    show_today(out, false);
 
     // What happened since the last report.
     std::vector<std::string> lines;
@@ -309,7 +336,13 @@ void TextGame::report(std::ostream& out) {
                                         : years == 1     ? "de 1 año"
                                                          : "de " + std::to_string(years) + " años";
                 std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
-                if (e.value == death_cause::kChildbirth) line += ", al dar a luz";
+                if (e.value == death_cause::kChildbirth) {
+                    line += ", al dar a luz";
+                } else if (e.value == death_cause::kBackground && causes_) {
+                    // How people would tell a child's death (P104): not a diagnosis.
+                    const DeathCause* cause = causes_->told_cause(world_, p);
+                    if (cause != nullptr && !cause->phrase.empty()) line += ", " + cause->phrase;
+                }
                 lines.push_back(line + ".");
                 break;
             }
@@ -361,18 +394,19 @@ void TextGame::report(std::ostream& out) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
                         settlement_name(route.second) + ".");
     }
-    // Assemblies held since the last report.
+    // Assemblies held since the last report, also those without proposals.
     if (assembly_ != nullptr) {
-        std::int64_t shown_day = -1;
-        for (const AssemblyDecision& d : assembly_->decisions()) {
-            if (d.day <= reported_until_ || d.day > today) continue;
-            if (d.day != shown_day) {
-                const Date held = date_from_days(world_.config().start_year, d.day);
-                out << "ASAMBLEA DE " << season_upper(season_of(held.day_of_year)) << " · " << format_date_es(held)
-                    << "\n";
-                shown_day = d.day;
+        for (std::int64_t day = assembly_->next_assembly_day(world_, reported_until_); day > reported_until_ && day <= today;
+             day = assembly_->next_assembly_day(world_, day)) {
+            const Date held = date_from_days(world_.config().start_year, day);
+            out << "ASAMBLEA DE " << season_upper(season_of(held.day_of_year)) << " · " << format_date_es(held) << "\n";
+            bool any = false;
+            for (const AssemblyDecision& d : assembly_->decisions()) {
+                if (d.day != day) continue;
+                show_decision(d, out);
+                any = true;
             }
-            show_decision(d, out);
+            if (!any) out << "  No llevaste ninguna propuesta: la asamblea sigue con lo de siempre.\n";
         }
     }
     reported_until_ = today;
@@ -392,7 +426,7 @@ void TextGame::report(std::ostream& out) {
     }
 }
 
-void TextGame::show_today(std::ostream& out) const {
+void TextGame::show_today(std::ostream& shown, bool full) {
     const std::int64_t today = world_.days_elapsed();
     if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today) return;
     const AgendaData& data = agenda_->data();
@@ -407,6 +441,10 @@ void TextGame::show_today(std::ostream& out) const {
             ++small;
         }
     }
+    // The table goes to a buffer: in full on the first report and with «hoy»;
+    // otherwise only what changed since the last report (P95 §7.5).
+    std::ostringstream out;
+    std::vector<std::uint8_t> present(activities + 1, 0);
     out << "Hoy en " << settlement_name(castro_) << ":\n";
     if (small > 0) out << "  Los pequeños (menos de " << data.params.work_age << " años): " << small << "\n";
     for (std::size_t slot = 0; slot < agenda_code::kSlots; ++slot) {
@@ -422,6 +460,7 @@ void TextGame::show_today(std::ostream& out) const {
             if (age < data.params.work_age) continue;
             const bool playing = plan->activity == agenda_code::kRest && age < kPlayUntilAge;
             ++primary[playing ? play : plan->activity];
+            present[playing ? play : plan->activity] = 1;
             if (plan->secondary != agenda_code::kRest) ++extra[plan->activity * activities + plan->secondary];
         }
         std::vector<std::size_t> order(activities + 1);
@@ -436,11 +475,32 @@ void TextGame::show_today(std::ostream& out) const {
             if (a == play) continue;
             for (std::size_t s = 0; s < activities; ++s) {
                 const std::size_t n = extra[a * activities + s];
-                if (n > 0) out << " (y " << n << " " << doing_too(data.activities[s]) << " mientras tanto)";
+                if (n > 0) out << " (y " << n << " " << doing_too(data.activities[s], n) << " mientras tanto)";
             }
         }
         out << "\n";
     }
+    const auto name = [&](std::size_t a) { return a == play ? std::string("Jugar") : data.activities[a].name; };
+    if (full || today_shown_.size() != present.size()) {
+        shown << out.str();
+    } else {
+        std::string started;
+        std::string ended;
+        for (std::size_t a = 0; a < present.size(); ++a) {
+            if (present[a] != 0 && today_shown_[a] == 0) started += (started.empty() ? "" : ", ") + name(a);
+            if (present[a] == 0 && today_shown_[a] != 0) ended += (ended.empty() ? "" : ", ") + name(a);
+        }
+        shown << "Hoy en " << settlement_name(castro_) << ", respecto al último parte: ";
+        if (started.empty() && ended.empty()) {
+            shown << "se hace lo mismo.";
+        } else {
+            if (!started.empty()) shown << "ahora sí: " << started;
+            if (!ended.empty()) shown << (started.empty() ? "" : "; ") << "ya no: " << ended;
+            shown << ".";
+        }
+        shown << " («hoy» para verlo entero.)\n";
+    }
+    today_shown_ = std::move(present);
 }
 
 std::int64_t TextGame::next_stop() const {
@@ -473,8 +533,12 @@ void TextGame::show_norms(std::ostream& out) const {
     out << "NORMAS APROBADAS (esta versión todavía no las aplica):\n";
     for (const AssemblyDecision* d : norms) {
         const Proposal* p = assembly_->data().find(d->kind);
-        out << "  - " << p->name << ": " << p->options[d->option].text
-            << (d->outcome == assembly_outcome::kReduced ? ", con rebaja" : "") << " ("
+        const ProposalOption& option = p->options[d->option];
+        out << "  - " << p->name << ": "
+            << (d->outcome == assembly_outcome::kReduced
+                    ? option.reduction_text + " (a medias; se proponía «" + option.text + "»)"
+                    : option.text)
+            << " ("
             << format_date_es(date_from_days(world_.config().start_year, d->day)) << "; llegará con "
             << carried_out_by(d->kind) << ")\n";
     }
@@ -505,30 +569,107 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
            "  (o «proponer <propuesta> <letra> insistir») para llevarla. «seguir» celebra la asamblea.\n";
 }
 
+// What a house lets the player know at a probe (P99): with trust "bastante"
+// or more, its posture and reasons; with "poco", only its posture; below,
+// nothing. After the vote everything is known (the houses spoke in the open),
+// and so it is in the test view (--pruebas).
+TextGame::Heard TextGame::heard(const HouseVote& v, bool probe) const {
+    if (!probe || options_.details) return Heard::kAll;
+    const AssemblyParams& p = assembly_->data().params;
+    if (v.trust >= p.trust_enough) return Heard::kAll;
+    if (v.trust >= p.trust_little) return Heard::kPosture;
+    return Heard::kNothing;
+}
+
+std::string TextGame::outlook(const AssemblyDecision& d) const {
+    // The houses that keep quiet count as undecided, give or take half their
+    // weight (P99). The core vote stays exact; this is only what the player
+    // can guess from what the houses told.
+    Fixed support = d.voice;
+    Fixed silent;
+    for (const HouseVote& v : d.votes) {
+        if (heard(v, true) == Heard::kNothing) {
+            silent += v.weight;
+        } else {
+            support += v.weight * v.posture;
+        }
+    }
+    const Fixed swing = silent / Fixed::from_int(2);
+    const Fixed low = support - swing;
+    const Fixed high = support + swing;
+    const Proposal* p = assembly_->data().find(d.kind);
+    const bool reducible = p != nullptr && d.option < p->options.size() && p->options[d.option].has_reduction;
+    if (low > d.threshold) return "Saldrá";
+    if (high < -d.threshold || (high <= d.threshold && !reducible)) return "Pinta mal";
+    return "Va justo";
+}
+
 void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& out) const {
     const AssemblyData& data = assembly_->data();
-    std::int64_t trust_sum = 0;
-    for (const HouseVote& v : d.votes) {
-        const Fixed band = data.params.neutral_band;
-        const char* stance = v.posture > band ? "a favor" : v.posture < -band ? "en contra" : "no se decide";
-        std::string who = name_of(v.head);
-        if (who.size() < 18) who.resize(18, ' ');
-        out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
-            << data.trust_word(v.trust);
-        for (const ShownReason& r : v.reasons) {
+    const Fixed band = data.params.neutral_band;
+    // The phrases of each house, and how many houses say each (P98): a phrase
+    // said by three houses or more is said once, above the houses.
+    std::vector<std::vector<const AssemblyPhrase*>> said(d.votes.size());
+    std::vector<std::pair<const AssemblyPhrase*, std::vector<std::size_t>>> by_phrase;  // first-said order
+    for (std::size_t h = 0; h < d.votes.size(); ++h) {
+        if (heard(d.votes[h], probe) != Heard::kAll) continue;
+        for (const ShownReason& r : d.votes[h].reasons) {
             if (r.reason == assembly_code::kNoReason) continue;
             const AssemblyPhrase* phrase = data.phrase(r.reason, r.which, r.sign);
-            if (phrase != nullptr) out << " «" << phrase->text << "»";
+            if (phrase == nullptr) continue;
+            said[h].push_back(phrase);
+            auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
+                                   [&](const auto& entry) { return entry.first == phrase; });
+            if (it == by_phrase.end()) {
+                by_phrase.emplace_back(phrase, std::vector<std::size_t>{h});
+            } else {
+                it->second.push_back(h);
+            }
         }
-        if (v.trust_lost > 0) out << (probe ? " · perdería " : " · pierde ") << v.trust_lost << " de confianza";
+    }
+    constexpr std::size_t kGroup = 3;
+    for (const auto& [phrase, houses] : by_phrase) {
+        if (houses.size() < kGroup) continue;
+        if (houses.size() == d.votes.size()) {
+            out << "     Las " << number_word(houses.size(), false) << " casas: «" << phrase->text << "»\n";
+            continue;
+        }
+        out << "     " << number_word(houses.size(), true) << " casas (";
+        for (std::size_t i = 0; i < houses.size(); ++i) {
+            out << (i == 0 ? "" : i + 1 == houses.size() ? " y " : ", ") << plain_name(d.votes[houses[i]].head);
+        }
+        out << "): «" << phrase->text << "»\n";
+    }
+    std::int64_t trust_sum = 0;
+    for (std::size_t h = 0; h < d.votes.size(); ++h) {
+        const HouseVote& v = d.votes[h];
+        const Heard level = heard(v, probe);
+        std::string who = name_of(v.head);
+        if (who.size() < 18) who.resize(18, ' ');
+        const char* stance = level == Heard::kNothing ? "no te lo dice"
+                             : v.posture > band       ? "a favor"
+                             : v.posture < -band      ? "en contra"
+                                                      : "no se decide";
+        out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
+            << data.trust_word(v.trust);
+        for (const AssemblyPhrase* phrase : said[h]) {
+            const auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
+                                         [&](const auto& entry) { return entry.first == phrase; });
+            if (it->second.size() < kGroup) out << " «" << phrase->text << "»";
+        }
+        if (v.trust_lost > 0 && level != Heard::kNothing) {
+            out << (probe ? " · perdería " : " · pierde ") << v.trust_lost << " de confianza";
+        }
         out << "\n";
         trust_sum += v.trust;
     }
     const std::int64_t mean = d.votes.empty() ? 0 : trust_sum / static_cast<std::int64_t>(d.votes.size());
     out << "     Tu voz             a favor · peso " << decimal(d.voice) << (d.insisted ? " (insistiendo)" : "")
-        << " · te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media\n"
-        << "     (apoyo " << decimal(d.support, 2) << "; sale por encima de " << decimal(d.threshold, 2)
-        << " y no sale por debajo de " << decimal(-d.threshold, 2) << ")\n";
+        << " · te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media\n";
+    if (options_.details) {
+        out << "     (apoyo " << decimal(d.support, 2) << "; sale por encima de " << decimal(d.threshold, 2)
+            << " y no sale por debajo de " << decimal(-d.threshold, 2) << ")\n";
+    }
 }
 
 void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const {
@@ -538,17 +679,7 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
     out << "  «" << p->name << "»: " << option.text << (d.insisted ? " (insististe)" : "") << "\n  → ";
     switch (d.outcome) {
         case assembly_outcome::kPassed: out << "SALE ADELANTE."; break;
-        case assembly_outcome::kReduced: {
-            out << "SALE ADELANTE CON REBAJA:";
-            const char* separator = " ";
-            for (std::size_t i = 0; i < p->params.size(); ++i) {
-                if (p->params[i].neighbour || d.approved[i] == option.params[i]) continue;
-                out << separator << p->params[i].name << ", " << d.approved[i];
-                separator = "; ";
-            }
-            out << ".";
-            break;
-        }
+        case assembly_outcome::kReduced: out << "SALE, PERO A MEDIAS: " << option.reduction_text << "."; break;
         case assembly_outcome::kPostponed:
             out << "SE APLAZA: la asamblea lo deja para más adelante. Puedes volver a llevarlo a la próxima, si es de su "
                    "estación.";
@@ -658,14 +789,18 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         record_order(request);
         (void)write_record(out);
         out << "Propuesta " << order << " para la asamblea de " << season_word(season) << " (" << when << "): «"
-            << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Si se votara hoy: ";
+            << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Resultado probable: ";
     }
-    switch (probe.decision.outcome) {
-        case assembly_outcome::kPassed: out << "sale adelante.\n"; break;
-        case assembly_outcome::kReduced: out << "sale adelante con rebaja.\n"; break;
-        case assembly_outcome::kPostponed: out << "se aplaza.\n"; break;
-        default: out << "no sale.\n"; break;
+    out << outlook(probe.decision) << ".";
+    if (options_.details) {
+        switch (probe.decision.outcome) {
+            case assembly_outcome::kPassed: out << " (Exacto: sale adelante.)"; break;
+            case assembly_outcome::kReduced: out << " (Exacto: sale a medias.)"; break;
+            case assembly_outcome::kPostponed: out << " (Exacto: se aplaza.)"; break;
+            default: out << " (Exacto: no sale.)"; break;
+        }
     }
+    out << "\n";
     if (!send && insist) {
         out << "  Insistir baja la confianza de las casas en contra, y eso cuenta ya para tus siguientes propuestas de "
                "esta asamblea.\n";
@@ -793,7 +928,9 @@ void TextGame::show_orders(std::ostream& out) const {
             out << proposal->options[decision->option].text << (decision->insisted ? " (insististe)" : "") << " → ";
             switch (decision->outcome) {
                 case assembly_outcome::kPassed: out << "salió adelante"; break;
-                case assembly_outcome::kReduced: out << "salió adelante con rebaja"; break;
+                case assembly_outcome::kReduced:
+                    out << "salió a medias: " << proposal->options[decision->option].reduction_text;
+                    break;
                 case assembly_outcome::kPostponed: out << "se aplazó.\n"; continue;
                 default: out << "no salió.\n"; continue;
             }
@@ -912,7 +1049,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo)\n"
                "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
                "  semana [N]     avanza N semanas (igual)\n"
-               "  parte          repite el parte de hoy\n"
+               "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
+               "  hoy            lo que se hace hoy en Castrolandín, franja a franja\n"
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
@@ -969,7 +1107,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         propose(rest, command == "proponer", out);
         return true;
     }
+    if (command == "hoy") {
+        show_today(out, true);
+        return true;
+    }
     if (command == "parte") {
+        today_shown_.clear();  // the whole table again
         reported_until_ = std::min(reported_until_, world_.days_elapsed() - 1);
         report(out);
         return true;

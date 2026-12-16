@@ -117,6 +117,29 @@ TEST_CASE("Living brothers and sisters do not share a name") {
     CHECK(clashes == 0);
 }
 
+TEST_CASE("Nobody gets the name of the parent of their sex, alive or dead, while the list has another") {
+    // Iria, pueblos-y-onomastica.md §4.6: "Albura, hija de Albura" reads as a
+    // typo and has no documented basis as a custom (ADR 0030).
+    World world = make_world(20261211, from_bce(300));
+    const CastroSetup setup = setup_castro(world, 120, kDataDir);
+    REQUIRE_MESSAGE(setup, setup.error);
+    world.step_days(40 * kDaysPerYear);
+    const std::span<const Person> people = world.people().all();
+    std::size_t daughters = 0;
+    std::size_t sons = 0;
+    std::size_t clashes = 0;
+    for (const Person& child : people) {
+        const PersonId parent = child.sex == Sex::Female ? child.mother : child.father;
+        if (parent == kNobody || setup.naming->name_of(parent) == nullptr) continue;
+        (child.sex == Sex::Female ? daughters : sons) += 1;
+        if (setup.naming->name_of(parent) == setup.naming->name_of(child.id)) ++clashes;
+    }
+    INFO("daughters = " << daughters << ", sons = " << sons << ", clashes = " << clashes);
+    CHECK(daughters > 100);
+    CHECK(sons > 50);
+    CHECK(clashes == 0);
+}
+
 TEST_CASE("Living people of a castro born less than 15 years apart do not share a name while the list allows it") {
     World world = make_world(42, from_bce(300));
     const CastroSetup setup = setup_castro(world, 40, kDataDir);
@@ -139,6 +162,10 @@ TEST_CASE("Living people of a castro born less than 15 years apart do not share 
             const bool sibling = (person.mother != kNobody && other.mother == person.mother) ||
                                  (person.father != kNobody && other.father == person.father);
             if (alive && sibling && other.sex == person.sex) taken.push_back(setup.naming->name_of(id));
+            // The parent of the same sex, alive or dead (ADR 0030).
+            if (id == (person.sex == Sex::Female ? person.mother : person.father)) {
+                taken.push_back(setup.naming->name_of(id));
+            }
             const std::int64_t gap = other.birth_day - person.birth_day;
             if (!alive || other.sex != person.sex || gap >= 15 * kDaysPerYear || gap <= -15 * kDaysPerYear) continue;
             cohort.push_back(setup.naming->name_of(id));

@@ -433,6 +433,12 @@
       "cita": "Decisión del director sobre la asamblea, punto 4 (docs/decisiones/0018-relaciones-parejas-cooperacion-y-huerfanos.md): asamblea de cabezas de casa en la que pesan la edad y el prestigio, sin jefe hereditario; el jugador es una voz con mucho peso y abusar de ella cuesta opinión. Base en docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md (Sastre 2004: 102; Vilarinho da Furna, Dias 1948)",
       "verificada": true,
       "nota": "Decisión de diseño apoyada en reconstrucción. Vilarinho da Furna es una analogía etnográfica del s. XX, no un dato del Hierro."
+    },
+    {
+      "id": "biblia_muerte_infantil",
+      "cita": "Biblia histórica del estudio: causas de muerte infantil tal como las contaría la gente (docs/historia/04-hierro-castreno/sociedad-y-demografia.md §4.4, «Causa de la muerte infantil en el texto del juego», P104; salud-medicina-y-curacion.md §1.3; crisis-demograficas.md §3.1). Analogía con poblaciones agrícolas preindustriales: no hay restos óseos del Hierro gallego",
+      "verificada": false,
+      "nota": "Reconstrucción por analogía, sin proporciones. El pico de diarreas infantiles en verano está [SIN VERIFICAR] con cita y página."
     }
   ]
 }

@@ -119,7 +119,7 @@ TEST_CASE("asamblea.json: broken catalogues are refused with a reason") {
         return r.error;
     };
     // Two defaults.
-    refused(replace_once(text, R"({"id": "b", "texto": "Ración prudente", "parametros": [90, 0, 0], "rebaja": [95, 0, 0], "esfuerzo": 0, "riesgo": -0.4, "reparto": 0.2, "necesidad": {"poca_comida": 0.6, "ninos": -0.3}})",
+    refused(replace_once(text, R"({"id": "b", "texto": "Ración prudente", "parametros": [90, 0, 0], "rebaja": [95, 0, 0], "texto_rebaja": "la ración se recorta, pero solo un poco", "esfuerzo": 0, "riesgo": -0.4, "reparto": 0.2, "necesidad": {"poca_comida": 0.6, "ninos": -0.3}})",
                          R"({"id": "b", "texto": "Ración prudente", "parametros": [90, 0, 0], "por_defecto": true})"));
     // An option equal to the default.
     refused(replace_once(text, R"("parametros": [90, 0, 0], "rebaja": [95, 0, 0])",
@@ -131,6 +131,10 @@ TEST_CASE("asamblea.json: broken catalogues are refused with a reason") {
     refused(replace_once(text, R"("parametros": [90, 0, 0], "rebaja": [95, 0, 0])",
                          R"("parametros": [70, 0, 0], "rebaja": [95, 0, 0])"));
     // A phrase the vote needs is missing.
+    // A reduction without its words, or words without a reduction (P100).
+    refused(replace_once(text, R"(, "texto_rebaja": "la ración se recorta, pero solo un poco")", ""));
+    refused(replace_once(text, R"("parametros": [85, 15, 100], "rebaja": null)",
+                         R"("parametros": [85, 15, 100], "rebaja": null, "texto_rebaja": "algo")"));
     refused(replace_once(text, R"("razon": "inercia", "signo": -1)", R"("razon": "inercia", "signo": 1)"));
     // A parameter out of its range, or of another unit.
     refused(replace_once(text, R"("valor": 0.05, "unidad": "postura")", R"("valor": 2, "unidad": "postura")"));
@@ -364,4 +368,206 @@ TEST_CASE("Assembly: deterministic, and save -> load -> continue is identical") 
     CHECK(copy.state_hash() == a.world->state_hash());
     CHECK(systems.assembly->decisions().size() == 3);
     CHECK(systems.assembly->decisions().back() == a.assembly->decisions().back());
+}
+
+TEST_CASE("A save of stage 2 (no list of characters) still loads, with the house's character for everyone") {
+    FoundingSetup a = founding(7);
+    World& world = *a.world;
+    REQUIRE(world.submit_order(proposal(world, *a.assembly, order_kind::kRoofOrField, {50, 0})) != kNoOrder);
+    world.step_days(2);
+    std::vector<std::byte> save = world.save();
+    // The assembly is the last system: its blob ends the save, and the list of
+    // characters (u32 count and ids) ends the blob.
+    std::size_t characters = 0;
+    std::size_t known = 0;
+    for (const PersonId id : world.people().living()) known += a.assembly->trust_of(id).has_value() ? 1U : 0U;
+    REQUIRE(known > 0);
+    const std::size_t heads = a.assembly->decisions().back().votes.size();
+    // Every head of the vote has a character; nobody else had a chance yet.
+    characters = heads;
+    const std::size_t trailer = 4 + 4 * characters;
+    REQUIRE(save.size() > trailer);
+    std::uint32_t count = 0;
+    for (std::size_t i = 0; i < 4; ++i) {
+        count |= static_cast<std::uint32_t>(std::to_integer<unsigned>(save[save.size() - trailer + i])) << (8 * i);
+    }
+    REQUIRE(count == characters);
+    // Size of the blob: the u64 right before it. Find it by the name "assembly".
+    const std::string name = "assembly";
+    const auto at = std::search(save.begin(), save.end(), name.begin(), name.end(),
+                                [](std::byte b, char c) { return std::to_integer<char>(b) == c; });
+    REQUIRE(at != save.end());
+    const std::size_t size_at = static_cast<std::size_t>(at - save.begin()) + name.size();
+    std::uint64_t size = 0;
+    for (std::size_t i = 0; i < 8; ++i) size |= static_cast<std::uint64_t>(std::to_integer<unsigned>(save[size_at + i])) << (8 * i);
+    REQUIRE(size_at + 8 + size == save.size());
+    size -= trailer;
+    for (std::size_t i = 0; i < 8; ++i) save[size_at + i] = static_cast<std::byte>((size >> (8 * i)) & 0xFFU);
+    save.resize(save.size() - trailer);
+
+    World old(world.config());
+    const CastroSetup systems = setup_castro(old, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(old.load(std::span<const std::byte>(save)));
+    for (const PersonId id : world.people().living()) CHECK(systems.assembly->trust_of(id) == a.assembly->trust_of(id));
+    // An id in the list that is not a known person is refused.
+    std::vector<std::byte> bad = world.save();
+    bad[bad.size() - 1] = static_cast<std::byte>(0x7F);
+    World refused(world.config());
+    REQUIRE(setup_castro(refused, 0, kDataDir));
+    CHECK_FALSE(refused.load(std::span<const std::byte>(bad)));
+}
+
+TEST_CASE("The head of a house follows ADR 0012 §3; character is the person's, trust the house's (P102, P103)") {
+    std::int64_t houses = 0;
+    std::int64_t women = 0;
+    std::int64_t changed_heads = 0;
+    for (const std::uint64_t seed : {3ULL, 11ULL, 42ULL, 77ULL}) {
+        FoundingSetup setup = founding(seed);
+        World& world = *setup.world;
+        const AssemblySystem& assembly = *setup.assembly;
+        const AgendaData& agenda = setup.agenda->data();
+        const AssemblyParams& p = assembly.data().params;
+        std::vector<std::pair<PersonId, std::pair<Fixed, Fixed>>> character;  // head -> (boldness, generosity)
+        std::vector<std::pair<PersonId, PersonId>> head_of_member;            // member -> head at the last vote
+        for (int a = 0; a < 16; ++a) {  // four years of assemblies
+            const std::int64_t day = assembly.next_assembly_day(world, world.days_elapsed());
+            REQUIRE(day > 0);
+            world.step_days(day - 1 - world.days_elapsed());
+            const std::vector<PersonId> house_of = provisional_households(world, agenda.params, setup.demography, day);
+            const std::span<const Person> all = world.people().all();
+            for (const AssemblyHouse& h : assembly.houses(world, day)) {
+                ++houses;
+                const Person& head = all[h.head - 1];
+                women += head.sex == Sex::Female ? 1 : 0;
+                const auto parent_home = [&](const Person& q) {
+                    for (const PersonId parent : {q.mother, q.father}) {
+                        if (parent != kNobody && !all[parent - 1].is_dead() && house_of[parent - 1] == h.house) return true;
+                    }
+                    return false;
+                };
+                // Rule 1: if the house has a man of the eldest generation, the head is the eldest of them.
+                PersonId eldest_man = kNobody;
+                for (const PersonId id : world.people().living()) {
+                    const Person& q = all[id - 1];
+                    if (house_of[id - 1] != h.house || q.sex != Sex::Male || People::age_years(q, day) < p.min_head_age ||
+                        parent_home(q)) {
+                        continue;
+                    }
+                    if (eldest_man == kNobody || q.birth_day < all[eldest_man - 1].birth_day) eldest_man = id;
+                }
+                if (eldest_man != kNobody) {
+                    CHECK(all[h.head - 1].birth_day == all[eldest_man - 1].birth_day);
+                    CHECK(head.sex == Sex::Male);
+                } else if (head.sex == Sex::Female && !parent_home(head) &&
+                           (setup.demography == nullptr || setup.demography->partner_of(h.head) == kNobody)) {
+                    // Rule 2 (a widow or a woman alone of the eldest generation): she still counts as arms.
+                    CHECK(agenda.capacity_for(People::age_years(head, day), Effort::Strength) >= p.arms_min_strength);
+                }
+                CHECK(People::age_years(head, day) >= p.min_head_age);
+                // Character: the same for the same person at every assembly.
+                const auto found = std::find_if(character.begin(), character.end(),
+                                                [&](const auto& entry) { return entry.first == h.head; });
+                if (found == character.end()) {
+                    character.emplace_back(h.head, std::make_pair(h.boldness, h.generosity));
+                } else {
+                    CHECK(found->second.first == h.boldness);
+                    CHECK(found->second.second == h.generosity);
+                }
+                // Trust: a new head who lived in a house that voted brings its
+                // trust (the house's memory), not a new draw.
+                for (const auto& [member, old_head] : head_of_member) {
+                    if (member != h.head || old_head == h.head) continue;
+                    REQUIRE(assembly.trust_of(member).has_value());
+                    CHECK(h.trust == *assembly.trust_of(member));
+                    ++changed_heads;
+                }
+            }
+            // A proposal at every assembly, so that the houses are remembered.
+            const Season season = season_of(date_from_days(world.config().start_year, day).day_of_year);
+            for (const Proposal& prop : assembly.data().proposals) {
+                if (!prop.in_season(season)) continue;
+                const ProposalOption* option = nullptr;
+                for (const ProposalOption& o : prop.options) {
+                    if (!o.is_default && option == nullptr) option = &o;
+                }
+                std::vector<std::int64_t> params;
+                for (std::size_t i = 0; i < prop.params.size(); ++i) {
+                    params.push_back(prop.params[i].neighbour ? setup.mother : option->params[i]);
+                }
+                REQUIRE(world.submit_order(proposal(world, assembly, prop.kind, params)) != kNoOrder);
+                break;
+            }
+            world.step_days(1);
+            head_of_member.clear();
+            for (const AssemblyDecision& d : assembly.decisions()) {
+                if (d.day != day) continue;
+                for (const HouseVote& v : d.votes) {
+                    for (const PersonId id : world.people().living()) {
+                        if (id <= house_of.size() && house_of[id - 1] == v.house) head_of_member.emplace_back(id, v.head);
+                    }
+                }
+            }
+        }
+    }
+    MESSAGE("houses " << houses << ", headed by women " << women << ", head changes seen " << changed_heads);
+    CHECK(women > 0);
+    CHECK(women * 100 < houses * 40);
+}
+
+TEST_CASE("When the head dies, his widow heads the house with its trust and her own character (P102, P103)") {
+    FoundingSetup setup = founding(42);
+    World& world = *setup.world;
+    const AssemblySystem& assembly = *setup.assembly;
+    const AgendaData& agenda = setup.agenda->data();
+    const AssemblyParams& p = assembly.data().params;
+    to_eve(world, assembly);
+    REQUIRE(world.submit_order(proposal(world, assembly, order_kind::kRationing, {90, 0, 0})) != kNoOrder);
+    world.step_days(1);
+    REQUIRE(assembly.decisions().size() == 1);
+    // A head whose partner lives in the house, can work and has no parent there.
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<PersonId> house_of = provisional_households(world, agenda.params, setup.demography, today);
+    const std::span<const Person> all = world.people().all();
+    PersonId head = kNobody;
+    PersonId widow = kNobody;
+    for (const HouseVote& v : assembly.decisions().front().votes) {
+        const PersonId partner = setup.demography->partner_of(v.head);
+        if (head != kNobody || partner == kNobody || house_of[partner - 1] != house_of[v.head - 1]) continue;
+        const Person& her = all[partner - 1];
+        const bool parent_home = (her.mother != kNobody && !all[her.mother - 1].is_dead() &&
+                                  house_of[her.mother - 1] == house_of[partner - 1]) ||
+                                 (her.father != kNobody && !all[her.father - 1].is_dead() &&
+                                  house_of[her.father - 1] == house_of[partner - 1]);
+        bool older_man = false;  // another man of the eldest generation would head instead
+        for (const PersonId id : world.people().living()) {
+            const Person& q = all[id - 1];
+            older_man = older_man || (id != v.head && house_of[id - 1] == house_of[v.head - 1] && q.sex == Sex::Male &&
+                                      People::age_years(q, today) >= p.min_head_age && q.mother != partner &&
+                                      q.father != v.head);
+        }
+        if (her.sex != Sex::Female || parent_home || older_man ||
+            agenda.capacity_for(People::age_years(her, today + 100), Effort::Strength) < p.arms_min_strength) {
+            continue;
+        }
+        head = v.head;
+        widow = partner;
+    }
+    REQUIRE(head != kNobody);
+    const std::int32_t trust = *assembly.trust_of(head);
+    Fixed boldness;
+    for (const AssemblyHouse& h : assembly.houses(world, today + 1)) {
+        if (h.head == head) boldness = h.boldness;
+    }
+    REQUIRE(world.record_death(head));
+    to_eve(world, assembly);
+    const std::int64_t day = world.days_elapsed() + 1;
+    bool seen = false;
+    for (const AssemblyHouse& h : assembly.houses(world, day)) {
+        if (h.head != widow) continue;
+        seen = true;
+        CHECK(h.trust == trust);           // the house remembers
+        CHECK(h.boldness != boldness);     // her own character, not her husband's
+    }
+    CHECK(seen);
 }

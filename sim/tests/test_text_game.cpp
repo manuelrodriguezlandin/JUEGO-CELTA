@@ -4,6 +4,7 @@
 
 #include <doctest.h>
 
+#include <algorithm>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -197,4 +198,114 @@ TEST_CASE("Bad commands are explained and change nothing") {
     CHECK(game->recorded().empty());
     CHECK(game->day() == 0);
     CHECK_FALSE(game->execute("fin", out));
+}
+
+namespace {
+
+// Lines of `text` that contain `needle`.
+std::vector<std::string> lines_with(const std::string& text, std::string_view needle) {
+    std::vector<std::string> out;
+    std::size_t start = 0;
+    while (start < text.size()) {
+        std::size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        const std::string line = text.substr(start, end - start);
+        if (line.find(needle) != std::string::npos) out.push_back(line);
+        start = end + 1;
+    }
+    return out;
+}
+
+// Times each «phrase» appears in `text`.
+std::size_t most_repeated_phrase(const std::string& text) {
+    std::vector<std::pair<std::string, std::size_t>> seen;
+    std::size_t at = 0;
+    std::size_t most = 0;
+    const std::string open = "«";
+    const std::string close = "»";
+    while ((at = text.find(open, at)) != std::string::npos) {
+        const std::size_t end = text.find(close, at);
+        if (end == std::string::npos) break;
+        const std::string phrase = text.substr(at, end - at);
+        auto it = std::find_if(seen.begin(), seen.end(), [&](const auto& e) { return e.first == phrase; });
+        if (it == seen.end()) {
+            seen.emplace_back(phrase, 1);
+            most = std::max<std::size_t>(most, 1);
+        } else {
+            most = std::max(most, ++it->second);
+        }
+        at = end;
+    }
+    return most;
+}
+
+}  // namespace
+
+TEST_CASE("The assembly speaks in words: grouped reasons, what each house tells, reductions (P98-P100)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream intro;
+    game->intro(intro);
+    CHECK(intro.str().find("(y 1 hilan") == std::string::npos);  // singular (Breogán)
+
+    std::ostringstream probe;
+    REQUIRE(game->execute("sondear techo c", probe));
+    const std::string text = probe.str();
+    // P98: no phrase three times; no numbers of the vote in the normal view.
+    CHECK(most_repeated_phrase(text) <= 2);
+    CHECK(text.find("apoyo ") == std::string::npos);
+    // P99: "poco" tells only its posture; below, nothing; the outcome in three words.
+    for (const std::string& line : lines_with(text, "te escucha poco")) CHECK(line.find("«") == std::string::npos);
+    for (const std::string& line : lines_with(text, "te escucha nada")) CHECK(line.find("no te lo dice") != std::string::npos);
+    const std::vector<std::string> outcome = lines_with(text, "Resultado probable: ");
+    REQUIRE(outcome.size() == 1);
+    CHECK((outcome[0].find("Saldrá.") != std::string::npos || outcome[0].find("Va justo.") != std::string::npos ||
+           outcome[0].find("Pinta mal.") != std::string::npos));
+
+    // P100: a reduction in words; an assembly without proposals also says so.
+    std::ostringstream played;
+    REQUIRE(game->execute("proponer techo c insistir", played));
+    REQUIRE(game->execute("seguir", played));
+    REQUIRE(game->execute("seguir", played));
+    const std::string year = played.str();
+    CHECK(year.find("% de") == std::string::npos);
+    CHECK(year.find("SALE ADELANTE CON REBAJA") == std::string::npos);
+    CHECK(year.find("ASAMBLEA DE VERANO") != std::string::npos);
+    CHECK(year.find("la asamblea sigue con lo de siempre") != std::string::npos);
+    CHECK(most_repeated_phrase(year.substr(0, year.find("ASAMBLEA DE VERANO"))) <= 3);  // the vote + the norms
+}
+
+TEST_CASE("The test view (--pruebas) shows the exact probe") {
+    text::GameOptions o = options();
+    o.details = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE(game != nullptr);
+    std::ostringstream intro;
+    game->intro(intro);
+    std::ostringstream probe;
+    REQUIRE(game->execute("sondear techo c", probe));
+    CHECK(probe.str().find("apoyo ") != std::string::npos);
+    CHECK(probe.str().find("(Exacto: ") != std::string::npos);
+    CHECK(probe.str().find("no te lo dice") == std::string::npos);
+}
+
+TEST_CASE("After the first report, the day tells what changed since the last one (§7.5)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream intro;
+    game->intro(intro);
+    CHECK(intro.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    std::ostringstream later;
+    REQUIRE(game->execute("seguir", later));
+    CHECK(later.str().find("Hoy en Castrolandín, respecto al último parte: ") != std::string::npos);
+    CHECK(later.str().find("Hoy en Castrolandín:\n") == std::string::npos);
+    std::ostringstream full;
+    REQUIRE(game->execute("hoy", full));
+    CHECK(full.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    std::ostringstream again;
+    REQUIRE(game->execute("parte", again));
+    CHECK(again.str().find("Hoy en Castrolandín:\n") != std::string::npos);
 }

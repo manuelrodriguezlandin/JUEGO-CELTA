@@ -344,7 +344,7 @@ TEST_CASE("The agenda only adds its own state: the rest of the simulation is unc
     REQUIRE_MESSAGE(setup, setup.error);
     CHECK_FALSE(setup.agenda->has_state());
     setup.world->step_days(10 * kDaysPerYear);
-    CHECK(setup.world->state_hash() == 0x7AD18DF97C56129CULL);
+    CHECK(setup.world->state_hash() == 0x679AD7EC666082AAULL);
     CHECK(setup.agenda->plan(1, 0) == nullptr);
 
     // A castro with the agenda on lives the same lives as one without it.

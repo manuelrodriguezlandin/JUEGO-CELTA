@@ -19,7 +19,8 @@ constexpr std::uint16_t kNoName = 0;
 // Two living people of the same settlement born less than this apart do not get
 // the same name when the list allows it: three girls called Albura in one year in
 // a castro of thirty people reads as a bug. Older namesakes stay possible, so a
-// child can still be named after a parent or grandparent.
+// child can still be named after a grandparent (never after the parent of its
+// own sex: see family_names).
 constexpr std::int64_t kCohortDays = 15 * kDaysPerYear;
 
 }  // namespace
@@ -60,11 +61,17 @@ void NamingSystem::name_newcomers(const World& world) {
     };
     // Every indexed person has a lower id than the one being named.
     //
-    // Names of the living brothers and sisters, who are older and already named.
-    // Parents and children may share a name (filiations such as "Camalus, son of
-    // Camalus" are attested); two living siblings with one name would read as a bug.
-    const auto sibling_names = [&](const Person& person) {
+    // Names the person must not get while the pool has any other: those of the
+    // living brothers and sisters (older and already named; two living siblings
+    // with one name would read as a bug) and that of the parent of the same sex,
+    // alive or dead ("Albura, daughter of Albura" reads as a typo and has no
+    // documented basis as a custom; Iria, pueblos-y-onomastica.md §4.6, ADR 0030).
+    const auto family_names = [&](const Person& person) {
         std::vector<const PersonalName*> taken;
+        const PersonId same_sex_parent = person.sex == Sex::Female ? person.mother : person.father;
+        if (same_sex_parent != kNobody && same_sex_parent < person.id) {
+            if (const PersonalName* name = name_of(same_sex_parent)) taken.push_back(name);
+        }
         for (const PersonId parent : {person.mother, person.father}) {
             if (parent == kNobody || parent > children_of_.size()) continue;
             for (const PersonId id : children_of_[parent - 1]) {
@@ -100,13 +107,13 @@ void NamingSystem::name_newcomers(const World& world) {
         for (auto it = epochs.rbegin(); it != epochs.rend(); ++it) {
             const std::vector<const PersonalName*> pool = names_.candidates(person.sex, (*it)->id);
             if (pool.empty()) continue;
-            // Siblings first; the cohort of the settlement only while some name is left.
+            // Family first; the cohort of the settlement only while some name is left.
             std::vector<std::uint8_t> in_pool(names_.all().size(), 0);
             for (const PersonalName* name : pool) in_pool[index_of(name)] = 1;
-            const std::vector<const PersonalName*> siblings = sibling_names(person);
+            const std::vector<const PersonalName*> family = family_names(person);
             std::vector<const PersonalName*> wider;
             std::size_t free_in_pool = pool.size();
-            for (const PersonalName* name : siblings) {
+            for (const PersonalName* name : family) {
                 const std::size_t index = index_of(name);
                 if (mark_[index] != 0) continue;
                 mark_[index] = 1;
@@ -115,7 +122,7 @@ void NamingSystem::name_newcomers(const World& world) {
             }
             add_cohort_names(person, wider, in_pool, free_in_pool);
             for (const PersonalName* name : wider) mark_[index_of(name)] = 0;
-            const std::vector<const PersonalName*>& avoid = free_in_pool > 0 ? wider : siblings;
+            const std::vector<const PersonalName*>& avoid = free_in_pool > 0 ? wider : family;
             Rng rng = world.stream(kNamingStreamTag | person.id);
             const PersonalName* picked = names_.pick(person.sex, (*it)->id, rng, avoid);
             if (picked == nullptr) return kNoName;

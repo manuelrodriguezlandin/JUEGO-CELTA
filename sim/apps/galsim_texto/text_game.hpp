@@ -19,11 +19,13 @@
 #include <cstdint>
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "galsim/death_causes.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -37,6 +39,9 @@ struct GameOptions {
     std::string data_dir;
     // Where the order script is (re)written after every order; empty = nowhere.
     std::string record_path;
+    // Test view (--pruebas): exact probes, with every house's reasons and the
+    // numbers of the vote (P98, P99).
+    bool details = false;
 };
 
 class TextGame {
@@ -71,11 +76,18 @@ private:
     void advance(std::int64_t days, std::ostream& out);
     // Day of the next stop after today: the eve of the next assembly (P94).
     std::int64_t next_stop() const;
-    // Today's activities of the player's castro, by slot (P95).
-    void show_today(std::ostream& out) const;
+    // Today's activities of the player's castro, by slot (P95): the whole
+    // table if `full` or on the first report; otherwise what changed since
+    // the last report (asamblea-datos.md §7.5).
+    void show_today(std::ostream& out, bool full);
     void show_houses(std::ostream& out) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
+    // What a house lets the player know (P99).
+    enum class Heard { kAll, kPosture, kNothing };
+    Heard heard(const HouseVote& vote, bool probe) const;
+    // "Saldrá", "Va justo" or "Pinta mal" from what the houses told (P99).
+    std::string outlook(const AssemblyDecision& decision) const;
     void show_votes(const AssemblyDecision& decision, bool probe, std::ostream& out) const;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
@@ -89,6 +101,7 @@ private:
     void record_order(const OrderRequest& request);
 
     std::string name_of(PersonId id) const;
+    std::string plain_name(PersonId id) const;  // without the id
     std::string settlement_name(SettlementId id) const;
     std::string agenda_slot(PersonId id, std::size_t slot) const;
 
@@ -98,11 +111,13 @@ private:
     const NamingSystem* naming_ = nullptr;
     const AgendaSystem* agenda_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
     std::int64_t start_day_ = 0;
     std::uint32_t attempts_ = 0;
     std::int64_t reported_until_ = 0;  // last day whose events were reported
+    std::vector<std::uint8_t> today_shown_;  // activities of the last report (empty: none yet)
     std::vector<ScriptedOrder> recorded_;
     bool record_failed_ = false;
 };

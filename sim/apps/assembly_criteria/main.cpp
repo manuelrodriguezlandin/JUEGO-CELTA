@@ -1,8 +1,12 @@
-// Criteria of the assembly (ADR 0028; Roi's P89, asamblea-datos.md §5 and
-// un-ano-en-castrolandin.md §6): plays the first year of the founding for many
-// seeds with typical players and prints how often proposals pass and what
-// insisting does to trust. Exit code 1 with --comprobar if a criterion fails.
-// Doubles are only for the report: the simulation itself is untouched.
+// Criteria of the assembly (ADR 0028 and 0030; Roi's P89 and P97,
+// asamblea-datos.md §5 and §10.1, un-ano-en-castrolandin.md §6): plays the first
+// year of the founding for many seeds with typical players and prints how often
+// proposals pass, what insisting does to trust, how varied the outcome of each
+// option is and how many houses women head (ADR 0012 §3). Exit code 1 with
+// --comprobar if a criterion fails; the variety by option is reported as
+// pending until the food system exists (it gives the houses their differences,
+// §10.1) and does not fail the check. Doubles are only for the report: the
+// simulation itself is untouched.
 //
 //   galsim_assembly_criteria [--semillas 100] [--datos data] [--comprobar]
 
@@ -10,6 +14,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <span>
 #include <string>
 #include <string_view>
@@ -110,6 +115,9 @@ int main(int argc, char** argv) {
     };
 
     Tally every_option;      // every option, first proposal of its assembly, no insisting
+    std::map<std::string, Tally> by_option;  // the same, per "proposal option"
+    std::int64_t houses_seen = 0;            // houses at the four assemblies of every seed
+    std::int64_t headed_by_women = 0;
     Tally every_insisted;    // the same, insisting (trust not yet lowered by other proposals)
     Tally typed[4];          // the typical players
     Tally insisting;         // three proposals per assembly, always insisting
@@ -136,12 +144,17 @@ int main(int argc, char** argv) {
                 const std::int64_t day = assembly->next_assembly_day(world, world.days_elapsed());
                 world.step_days(day - 1 - world.days_elapsed());
                 const Season season = season_of_day(world, day);
+                for (const AssemblyHouse& h : assembly->houses(world, day)) {
+                    ++houses_seen;
+                    headed_by_women += world.people().all()[h.head - 1].sex == Sex::Female ? 1 : 0;
+                }
                 for (const Proposal& p : assembly->data().proposals) {
                     if (!p.in_season(season)) continue;
                     for (const ProposalOption& o : p.options) {
                         if (o.is_default) continue;
                         const AssemblyProbe probe = assembly->probe(world, request_for(*assembly, p, o, day, neighbour, false));
                         ++every_option.outcomes[probe.decision.outcome];
+                        ++by_option[p.id + " " + o.id].outcomes[probe.decision.outcome];
                         const AssemblyProbe insisted =
                             assembly->probe(world, request_for(*assembly, p, o, day, neighbour, true));
                         ++every_insisted.outcomes[insisted.decision.outcome];
@@ -227,11 +240,49 @@ int main(int argc, char** argv) {
                 mean_trust_start / n, mean_trust_sum / n);
     std::printf("  Partidas con la confianza media por debajo de «poco» al acabar el año: %.1f %%\n", low_trust);
 
-    const bool sale_ok = sale >= 50.0 && sale <= 85.0;
-    const bool insist_ok = low_trust >= 80.0;
-    std::printf("Criterio «sale sin insistir entre el 50 y el 85 %%»: %s (%.1f %%)\n", sale_ok ? "cumple" : "NO cumple",
-                sale);
-    std::printf("Criterio «insistir siempre deja la confianza por debajo de poco en el 80 %% o más»: %s (%.1f %%)\n",
-                insist_ok ? "cumple" : "NO cumple", low_trust);
-    return check && !(sale_ok && insist_ok) ? 1 : 0;
+    // Variety by option (P97): options whose outcome is the same in 90 % or
+    // more of the seeds.
+    std::int64_t fixed_options = 0;
+    std::printf("  Por opción (sale · con rebaja · se aplaza · no sale), sin insistir:\n");
+    for (const auto& [option, tally] : by_option) {
+        bool fixed = false;
+        for (std::uint8_t o = assembly_outcome::kPassed; o <= assembly_outcome::kDeclined; ++o) {
+            fixed = fixed || tally.percent(o) >= 90.0;
+        }
+        fixed_options += fixed ? 1 : 0;
+        std::printf("    %-22s %5.1f · %5.1f · %5.1f · %5.1f %s\n", option.c_str(), tally.percent(assembly_outcome::kPassed),
+                    tally.percent(assembly_outcome::kReduced), tally.percent(assembly_outcome::kPostponed),
+                    tally.percent(assembly_outcome::kDeclined), fixed ? " (fija)" : "");
+    }
+    const double women = houses_seen > 0 ? 100.0 * static_cast<double>(headed_by_women) / static_cast<double>(houses_seen) : 0.0;
+    std::printf("  Casas encabezadas por mujeres: %.1f %% (%lld de %lld casas en las cuatro asambleas)\n", women,
+                static_cast<long long>(headed_by_women), static_cast<long long>(houses_seen));
+
+    const double somehow = sale + every_option.percent(assembly_outcome::kReduced);
+    const double not_out = every_option.percent(assembly_outcome::kPostponed) + every_option.percent(assembly_outcome::kDeclined);
+    const auto options = static_cast<std::int64_t>(by_option.size());
+    struct Criterion {
+        std::string text;
+        bool ok;
+        double value;
+        const char* unit;
+    };
+    const std::vector<Criterion> criteria = {
+        {"«sale tal cual» entre el 40 y el 65 %", sale >= 40.0 && sale <= 65.0, sale, "%"},
+        {"«sale de alguna forma» (tal cual o con rebaja) entre el 70 y el 92 %", somehow >= 70.0 && somehow <= 92.0, somehow, "%"},
+        {"«se aplaza o no sale» entre el 8 y el 30 %", not_out >= 8.0 && not_out <= 30.0, not_out, "%"},
+        {"insistir siempre deja la confianza por debajo de «poco» en el 80 % o más", low_trust >= 80.0, low_trust, "%"},
+        {"casas encabezadas por mujeres entre el 10 y el 30 % (0012 §3)", women >= 10.0 && women <= 30.0, women, "%"},
+    };
+    bool all_ok = true;
+    for (const Criterion& c : criteria) {
+        std::printf("Criterio %s: %s (%.1f %s)\n", c.text.c_str(), c.ok ? "cumple" : "NO cumple", c.value, c.unit);
+        all_ok = all_ok && c.ok;
+    }
+    const bool variety_ok = fixed_options * 3 <= options;
+    std::printf("Criterio «como mucho 1 de cada 3 opciones con el mismo resultado en el 90 %% de las semillas»: %s "
+                "(%lld de %lld)\n",
+                variety_ok ? "cumple" : "PENDIENTE de la comida (no cuenta como fallo en --comprobar)",
+                static_cast<long long>(fixed_options), static_cast<long long>(options));
+    return check && !all_ok ? 1 : 0;
 }
