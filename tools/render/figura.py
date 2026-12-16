@@ -154,7 +154,7 @@ def paint_skin(fig, tone, flush=1.0, sun=0.5, dirt=0.0, hair_rgb=None):
         C *= 1 - (0.12 * flush * ear)[:, None] * np.array([-0.1, 0.5, 0.5])
     if hair_rgb is not None:
         # Under the hair the skin takes the hair colour, so gaps between strands read as hair.
-        hm = scalp_mask(fig, **({"line_front": 0.30} if fig.age < 14 else {})).astype(float)
+        hm = scalp_mask(fig, **({"line_front": 0.20} if fig.age < 14 else {})).astype(float)
         hrgb = np.asarray(hair_rgb, float)
         C = C * (1 - 0.85 * hm[:, None]) + hrgb * 0.85 * hm[:, None]
         for key, s in (("eye_l", 1), ("eye_r", -1)):
@@ -342,7 +342,7 @@ def head_frame(fig):
     return C, (fwd, up, left), (rx, ry, rzb, rzf)
 
 
-def hair_margin(fig, P, line_front=0.36, nape=-0.62, temple=0.0):
+def hair_margin(fig, P, line_front=0.24, nape=-0.62, temple=-0.05):
     """How far above the hairline each point is (in units of the direction's 'up' component)."""
     C, (fwd, up, left), _r = head_frame(fig)
     d = P - C
@@ -354,7 +354,7 @@ def hair_margin(fig, P, line_front=0.36, nape=-0.62, temple=0.0):
     return y - line
 
 
-def scalp_mask(fig, line_front=0.36, nape=-0.62, temple=0.0):
+def scalp_mask(fig, line_front=0.24, nape=-0.62, temple=-0.05):
     """Vertices of the scalp: above a hairline that runs from the forehead (line_front, as the
     'up' component of the unit direction from the skull centre) down past the temples to the
     nape. Ears are left out."""
@@ -372,28 +372,48 @@ def scalp_mask(fig, line_front=0.36, nape=-0.62, temple=0.0):
     return mask
 
 
-def body_profile(fig, nz=120, nx=60):
-    """Back surface of the body: for (x, z) bins, the largest Y (Blender +Y is the back)."""
+def body_profile(fig, nz=120, nx=60, extra=None):
+    """Back and front surfaces of the body (and clothes in `extra`): for (x, z) bins, the
+    largest and the smallest Y (Blender +Y is the back)."""
     V = fig.V[fig.body_ids]
+    if extra is not None:
+        V = np.concatenate([V, extra])
     zs = np.linspace(V[:, 2].min(), V[:, 2].max(), nz)
     xs = np.linspace(V[:, 0].min() - 0.05, V[:, 0].max() + 0.05, nx)
     B = np.full((nz, nx), -np.inf)
+    Fr = np.full((nz, nx), np.inf)
     iz = np.clip(np.searchsorted(zs, V[:, 2]), 0, nz - 1)
     ix = np.clip(np.searchsorted(xs, V[:, 0]), 0, nx - 1)
     np.maximum.at(B, (iz, ix), V[:, 1])
+    np.minimum.at(Fr, (iz, ix), V[:, 1])
     # dilate a little so strands clear the shoulders
     for _ in range(2):
-        B2 = B.copy()
-        B2[1:] = np.maximum(B2[1:], B[:-1])
-        B2[:-1] = np.maximum(B2[:-1], B[1:])
+        B2, F2 = B.copy(), Fr.copy()
+        for sl_a, sl_b in (((slice(1, None),), (slice(None, -1),)), ((slice(None, -1),), (slice(1, None),))):
+            B2[sl_a] = np.maximum(B2[sl_a], B[sl_b])
+            F2[sl_a] = np.minimum(F2[sl_a], Fr[sl_b])
         B2[:, 1:] = np.maximum(B2[:, 1:], B[:, :-1])
         B2[:, :-1] = np.maximum(B2[:, :-1], B[:, 1:])
-        B = B2
-    return zs, xs, B
+        F2[:, 1:] = np.minimum(F2[:, 1:], Fr[:, :-1])
+        F2[:, :-1] = np.minimum(F2[:, :-1], Fr[:, 1:])
+        B, Fr = B2, F2
+    return zs, xs, B, Fr
+
+
+def out_of_body(prof, p, off):
+    """Push a point that is inside the body outline (between front and back) to the nearer side."""
+    zs, xs, B, Fr = prof
+    iz = int(np.clip(np.searchsorted(zs, p[2]), 0, len(zs) - 1))
+    ix = int(np.clip(np.searchsorted(xs, p[0]), 0, len(xs) - 1))
+    b, f = B[iz, ix], Fr[iz, ix]
+    if np.isfinite(b) and f - off < p[1] < b + off:
+        p = p.copy()
+        p[1] = b + off if (b - p[1]) < (p[1] - f) else f - off
+    return p
 
 
 def back_y(prof, x, z):
-    zs, xs, B = prof
+    zs, xs, B = prof[:3]
     iz = np.clip(np.searchsorted(zs, z), 0, len(zs) - 1)
     ix = np.clip(np.searchsorted(xs, x), 0, len(xs) - 1)
     return B[iz, ix]
@@ -427,11 +447,11 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     'plait'  pulled back to the nape and plaited down the back."""
     C, ax, radii = head_frame(fig)
     fwd, up, left = ax
-    mask = scalp_mask(fig, **({"line_front": 0.30} if fig.age < 14 else {}))
+    mask = scalp_mask(fig, **({"line_front": 0.20} if fig.age < 14 else {}))
     roots, normals = sample_surface(fig.V, fig.body_faces, mask, n, rng)
     # A soft hairline: fewer roots in the last few millimetres (no hard, cut edge).
-    mg = hair_margin(fig, roots, **({"line_front": 0.30} if fig.age < 14 else {}))
-    keep = rng.uniform(size=len(roots)) < np.clip(mg / 0.08, 0.15, 1.0)
+    mg = hair_margin(fig, roots, **({"line_front": 0.20} if fig.age < 14 else {}))
+    keep = rng.uniform(size=len(roots)) < np.clip(mg / 0.04, 0.25, 1.0)
     roots, normals = roots[keep], normals[keep]
     n = len(roots)
     prof = body_profile(fig)
@@ -442,16 +462,19 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
     tail_dir /= np.linalg.norm(tail_dir)
     for i in range(n):
         r0 = roots[i]
-        off = rng.uniform(0.002, 0.011) * (1.0 if style == "loose" else 0.6)
+        off = rng.uniform(0.003, 0.014) * (1.0 if style == "loose" else 0.5)
         d0 = r0 - C
         u0 = d0 / np.linalg.norm(d0)
         pts = [r0, r0 + normals[i] * 0.0015]
         if style == "loose":
             side = 1.0 if (d0 @ left) >= 0 else -1.0
             # Over the skull: from the root towards a point at the side-back, below the ear line.
-            ue = -up * 0.25 - fwd * 0.55 + left * side * 0.80 * (0.35 + 0.65 * abs(u0 @ left))
+            fb = float(np.clip((u0 @ fwd + 0.6) / 1.4, 0, 1))      # 0 at the back, 1 at the front
+            ue = left * side * (0.55 + 0.35 * fb) - up * 0.45 + fwd * (-0.70 + 0.85 * fb)
             ue = ue / np.linalg.norm(ue)
-            for u in _over_top(u0, ue, up, fwd, left, 0.12):
+            w = u0 + ue + up * 1.3                                     # over the crown and the temple
+            w /= np.linalg.norm(w)
+            for u in _arc(u0, w, 0.12) + _arc(w, ue, 0.12):
                 p = C + u * 0.2
                 p = _skull_push_one(p, C, ax, radii, off, project=True)
                 pts.append(p)
@@ -465,9 +488,8 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
                 p = p + np.array([0, 0, -seg]) + left * side * 0.0015 + (-fwd) * 0.001
                 p = p + (left * math.sin(ph + s * 0.35) * 0.0012)
                 p = _skull_push_one(p, C, ax, radii, off)
-                by = back_y(prof, p[0], p[2]) + off * 0.8
-                if p[1] < by and p[2] < C[2] - 0.06:
-                    p[1] = by
+                if p[2] < C[2] - 0.06:
+                    p = out_of_body(prof, p, off * 0.8)
                 pts.append(p.copy())
             greys.append(1.0 if rng.uniform() < grey else 0.0)
             strands.append(np.array(pts))
@@ -548,14 +570,14 @@ def _skull_push_one(p, C, ax, radii, off, project=False):
     return p
 
 
-def band_round_head(fig, colour, width=0.022):
+def band_round_head(fig, colour, width=0.015):
     """A woollen band round the head at the hairline (to keep the hair off the face)."""
     C, (fwd, up, left), radii = head_frame(fig)
     buf = creatures.Buf()
     pts = []
     for t in np.linspace(0, 2 * math.pi, 41):
         u = fwd * math.cos(t) + left * math.sin(t)
-        tilt = up * (0.055 + 0.035 * math.cos(t))   # higher at the front (forehead), lower at the nape
+        tilt = up * (0.035 + 0.02 * math.cos(t))   # across the top of the forehead, lower at the nape
         p = C + tilt + u * 0.15
         p = _skull_push_one(p, C, (fwd, up, left), radii, 0.010, project=True)
         pts.append(p)
@@ -884,7 +906,7 @@ def drape(fig, name, colour, rng, z_top, z_bot, gap_deg=70.0, gap_centre_deg=-20
             R[i, j] = (r_v[sel][k] * np.cos(da[k])).max() if k.any() else 0.0
     # The sheet does not follow hollows: running max downwards (it hangs from the shoulders)
     for i in range(1, nz):
-        R[i] = np.maximum(R[i], R[i - 1] * 0.97)
+        R[i] = np.maximum(R[i], R[i - 1] * 0.90)
     # smooth over angle
     for _ in range(3):
         R = 0.5 * R + 0.25 * (np.roll(R, 1, 1) + np.roll(R, -1, 1))
@@ -904,7 +926,7 @@ def drape(fig, name, colour, rng, z_top, z_bot, gap_deg=70.0, gap_centre_deg=-20
         for j in range(nc):
             a = a_lo + (a_hi - a_lo) * j / (nc - 1)
             jj = int(np.argmin(np.abs(np.angle(np.exp(1j * (ang - a))))))
-            rr = R[i, jj] + offset + fold * (0.003 + 0.02 * t) * (0.6 * math.sin(6 * a + ph[0]) + 0.4 * math.sin(11 * a + ph[1]))
+            rr = R[i, jj] + offset + fold * (0.004 + 0.035 * t) * (0.6 * math.sin(7 * a + ph[0]) + 0.4 * math.sin(13 * a + ph[1]))
             V.append([cx + rr * math.sin(a), cy - rr * math.cos(a), z - 0.01 * t * math.cos(3 * a)])
             c = np.ones(3)
             if edge is not None and (j < 3 or nc - 1 - j < 3):

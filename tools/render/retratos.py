@@ -185,7 +185,7 @@ def dress_person(fig, p, rng, full=False):
     if p.get("cloak") is not None:
         neck = fig.joint("neck01____head")
         figura.drape(fig, "cloak", p["cloak"], rng, neck[2] - 0.005, neck[2] - (0.85 if full else 0.45),
-                     gap_deg=90, gap_centre_deg=-35, offset=0.016)
+                     gap_deg=110, gap_centre_deg=-30, offset=0.010)
     return fig
 
 

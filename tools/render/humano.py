@@ -166,7 +166,7 @@ def shape(sex, age, lean=0.35, face=None):
     for a, w in aw.items():
         a2 = "young" if a == "child" else a
         V += lean * w * (0.5 if a == "child" else 1.0) * target(f"universal-{g}-{a2}-maxmuscle-minweight")
-    f = dict(face or {})
+    f = {k: 1.8 * v for k, v in (face or {}).items()}   # warps strong enough to tell people apart
     if f:
         L = landmarks(V)
         e, n, m = L["eye"], L["nose"], L["mouth"]
