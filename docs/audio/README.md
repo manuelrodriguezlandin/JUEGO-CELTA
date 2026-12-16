@@ -91,3 +91,51 @@ Todas son CC0: esta muestra no exige atribución. Licencias leídas en la págin
 - La lluvia en la paja es lluvia filtrada; hay que grabar lluvia sobre una cubierta vegetal de verdad (lo mismo que en otoño).
 - Muchos graves (viento y golpes de racha): en altavoces pequeños se pierden y en auriculares pesan; se ajustará en la mezcla dinámica de Unreal.
 - Falta la respiración de los que duermen y algún movimiento en las camas: hace falta grabarlo.
+
+## `castrolandin-verano-siega.ogg`
+
+**Una tarde de julio en Castrolandín, hacia el 300 a. C.: la siega del cereal de invierno.** Se oye desde el borde del campo, en la ladera bajo la croa. Hace calor y casi no hay viento: tres segadores cortan a hoz (uno cerca a la derecha, otro a la izquierda y otro lejos), paran a enderezarse y a atar los haces, y hablan poco y sin palabras que se entiendan. Encima, la alondra; por el rastrojo pasan las golondrinas cazando; los grillos no paran. El ganado está arriba, en el monte (julio: «ganado en el monte», calendario), y solo se oye muy lejos. Contrasta con las otras dos: es la estación del trabajo de todos y del aire seco, sin lluvia.
+
+- **Duración:** 80 s · **Formato:** Ogg Vorbis, 44,1 kHz, estéreo, unos 129 kb/s (1,3 MB).
+- **Nivel:** −18,0 LUFS integrados, pico −2,1 dBFS (verdadero −2,0 dBTP), rango de sonoridad 4,2 LU (es un ambiente estable: el calor no tiene sobresaltos). Sin muestras saturadas ni valores no numéricos (`ebur128` y `astats` de ffmpeg). Los saltos bruscos de muestra a muestra son los chasquidos de la paja al cortarla, que vienen así en la grabación original.
+- **Cómo rehacerla:** `docs/audio/mezcla_verano.py`, igual que las otras (semilla fija): ganancia +12,4 dB hasta −18 LUFS, limitador a 0,75 (−2,5 dB) sobremuestreado a 176,4 kHz y Vorbis `-q:a 4`. Con auriculares: el segador cercano y las abejas a la derecha, el robledal y la paloma a la izquierda, las golondrinas cruzan de un lado a otro.
+
+### Qué suena y cuándo
+
+| Segundos | Qué | Origen | Licencia |
+|---|---|---|---|
+| 0–80 | Viento flojo en el cereal maduro (sin graves de micrófono) | Freesound 38976, Uganda | CC0 |
+| 0–80 | El robledal del borde del campo, lejos a la izquierda | Freesound 276294, Sandermotions | CC0 |
+| 0–80 | El río Gallo, muy bajo (en julio lleva poca agua) | Freesound 446019, BurghRecords | CC0 |
+| 0–80 | **Grillos de campo**, cinco machos a 6–60 m | Síntesis propia [RECONSTRUCCIÓN] | — |
+| 3–31 | Abejas en el brezo del linde (derecha) | Freesound 407172, Spyboticer | CC0 |
+| 4–48 | **Alondra** cantando alta sobre el campo | Freesound 387426, Kinoton | CC0 |
+| 3–74 | **Siega con hoz de hierro**: tres segadores con su propio ritmo (cerca 1,45 s, medio 1,7 s, lejos 1,6 s entre cortes), con pausas a 21–25, 29–34, 36–41, 44–49, 55–58 y 64–67 | Freesound 81721, silencyo; 705228, hadescolossus; reordenados | CC0 |
+| 22, 30, 37 y 64 | Se recoge un haz y se ata con unas pajas retorcidas | Freesound 776155, soundandmelodies | CC0 |
+| 6–33 y 40–67 | Los segadores hablan, **sin palabras inteligibles** (150–650 Hz) | Freesound 465699, Breviceps | CC0 |
+| 8 y 61 | Paloma torcaz en el robledal | Freesound 607224, D4XX | CC0 |
+| 13–22 y 51–60 | **Golondrinas** que cruzan el rastrojo cazando insectos | Freesound 640200, bruno.auzet | CC0 |
+| 18, 20 y 57 | **Busardo ratonero** muy alto | Síntesis propia [RECONSTRUCCIÓN] | — |
+| 27–39 | Gorriones en el borde de la croa | Freesound 404663, straget | CC0 |
+| 35 | Vaca en el monte, muy lejos (procesada como vaca pequeña) | Freesound 163727, felix.blume; proceso propio | CC0 |
+| 41 | Cornejas | Freesound 56234, Q.K. | CC0 |
+| 46 | Niñas que espigan y se ríen, lejos | Freesound 342838, tuhinpaul | CC0 |
+| 52 | Ovejas en el monte | Freesound 210511, Yuval | CC0 |
+| 70 | El perro del pastor, muy lejos | Freesound 440865, v23 | CC0 |
+
+Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias leídas en la página de cada sonido el 16-12.
+
+**Base para la época y qué es reconstrucción:**
+- **Siega en verano:** [RECONSTRUCCIÓN] con respaldo parcial (siega de junio a agosto; julio, provisional: `economia-dieta-y-calendario.md`, fila `siega_invierno`). **Hoz de hierro:** generalización del hierro en los ss. V–IV a. C. [CONSENSO]; hoces concretas halladas en castros gallegos, **abierto** (`sonido.md` §12). El corte suena a paja, no a metal: no hay afilado ni golpes de hierro.
+- **Sin trilla:** la trilla con varas o con mallo está pendiente de Iria (abajo); esta muestra no la lleva.
+- **Sin cigarras** (§4.2): grillo de campo, abejas y nada más. Grillos y busardo sintetizados con parámetros aproximados [SIN VERIFICAR].
+- **Aves:** alondra, golondrina, gorrión, paloma torcaz, corneja y busardo, todas autóctonas y en la lista de §4.3 (la paloma torcaz y el busardo, en «bosque» y «monte»), como [RECONSTRUCCIÓN]. Todas de grabaciones de una sola especie o sintetizadas. Ni vencejos (543683, descartado), ni tórtolas.
+- **Atar los haces con pajas retorcidas** y que las niñas espiguen detrás de los segadores: [RECONSTRUCCIÓN] por analogía etnográfica general, sin fuente del Noroeste.
+
+### Lo que hay que mejorar (crítica propia)
+
+- La siega sale de solo 15 cortes reordenados: con atención se oye la repetición. Hace falta grabar siega a hoz de verdad, larga y con varias personas.
+- Falta el **canto de trabajo** sin palabras (§6): no lo he sintetizado porque una voz sintética suena falsa; grabación propia.
+- Los grillos sintéticos son correctos de lejos, pero demasiado regulares de cerca; y en julio el grillo de campo ya canta menos: lo propio de la tarde serían también saltamontes del prado y, al anochecer, la chicharra verde. Falta saber qué especies, con un atlas.
+- El murmullo sigue siendo de interior filtrado (como en otoño).
+- Falta el silencio del calor «de verdad» (el mediodía casi mudo de §3.1): esta es la tarde, con algo más de vida.

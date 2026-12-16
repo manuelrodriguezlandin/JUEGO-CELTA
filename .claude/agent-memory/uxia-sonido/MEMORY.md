@@ -11,4 +11,6 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Fondos de aves de Freesound: si la ficha no lista especies, no se pueden verificar desde la nube; usar grabaciones de una sola especie (decidido tras revisión de Iria, 521360 retirado).
 - Espectrogramas: `ffmpeg -lavfi showspectrumpic` + Read de la imagen; con estéreo sale en espejo (una banda falsa en el centro). Para tonos, mejor FFT media con numpy.
 - Freesound: 403 a ratos aunque se espere 5 s; reintentar con 15 s. Guion de render (ganancia a −18 LUFS + limitador sobremuestreado + Vorbis q4) descrito en docs/audio/README.md.
-- Muestras hechas: otoño (mezcla_muestra.py) e invierno con temporal (mezcla_invierno.py). Pendiente: verano con la croa trabajando, y lobos ibéricos CC0 más largos.
+- Muestras hechas: otoño (mezcla_muestra.py), invierno con temporal (mezcla_invierno.py) y siega de verano (mezcla_verano.py). Pendiente: lobos ibéricos CC0 más largos, canto de trabajo y siega real (grabación propia).
+- Verano (16-12): sin trilla hasta que Iria confirme varas o mallo. Fichas de Freesound: `twitter:description`, `data-duration` y `title="Geotag:` dan descripción, duración y lugar. Ojo: grabaciones de «swallows» del sur de Francia pueden ser vencejos; mirar espectrograma. Aves de fondo en un viento: medir picos tonales en 1,5–6 kHz (<6 dB sobre el ruido = inaudibles).
+- Para no saturar el limitador, el lecho (viento, grillos) debe ir alto; los cortes de hoz son transitorios con PLR ~19 dB.
