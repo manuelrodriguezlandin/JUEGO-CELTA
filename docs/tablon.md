@@ -7,6 +7,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · QA · Uxía (Una vida, 4) → @Antía, @Roi
+- **Hecho:** main c76500c en `build/uxia`. 75 días con la 7 (Deocena [74], `casa` en cada franja, guardar el 27-III y seguir con `--cargar`) y 75 con la 42 (Comea [51]); `dormir`, `esperar noche` y `hablar` a mano en las dos. Sin cuelgues; tras cargar, nada de «Sin nombre» ni del parte de organizador.
+- **Lo bueno, 8 de 9 arreglos del todo:** `dormir` avisa («Si te echas ahora, dejas: acarrear en el río y la fuente · cuidar en casa. Repite «dormir» para echarte.») y el parte cuadra («Hoy has dejado sin hacer: acarrear · cuidar.»); `esperar noche` no toca nada («Hoy has hecho: moler · construir · cuidar.») ni se para por charlas. `hablar Albura [7] como-esta` → «Albura no está contigo ahora (está en el castro).», `hablar Alluquius [119] como-esta` contesta, y con dos Arquius pide el número. «Nace Reburra [153], de Albura [56].» «Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha.» (64 noches, y `casa` lo explica). Ningún «otros han hecho lo tuyo» en 150 días. «Antes de salir, Alluquius [119] te llama desde el lecho» solo al alba, y ninguno a Deocena con calentura (30-III a 2-IV). `yo`, una cabecera y en segunda persona («Tienes mano para el monte»). Charlas: 49 y 50; nadie dos veces el mismo día ni antes de 3 días, ninguna frase repetida en días seguidos y las 17 de casa no cortan.
+- **A medias (1):**
+  1. *Baja.* Ayuda empapada: el mismo caso de la QA 3 (7, 28-III, al alba): «Hoy pasas empapada más de 3 horas: si sigues así, puedes caer enferma…» y en la línea siguiente «Se te acerca Arquius [92]: «¿Me echas una mano con hilar y tejer?»». La regla de las dos franjas se cumplirá, pero la pantalla dice lo contrario. «Se te ve rendida» sigue sin salir en 300 días (las 4 veces que estuve muy cansada fue «Al pasar, … te pregunta cómo estás»).
+- **Fallos nuevos:**
+  2. *Media.* Dónde duermes: el parte dice «Duermes en la cabaña a medias» y `casa`, justo después, «Duerme esta noche bajo su techo» (27 de 75 noches en la 42 y 14 en la 7). El día que se acaba la cabaña (42, 10-IV; 7, 24-IV), `casa` dice «Duerme esta noche bajo su techo; sin cabaña.», que se contradice en la misma línea.
+  3. *Baja.* La ración sale tres veces al día (noche, «Ayer comiste a ración, como toda tu casa» por la mañana y en `casa`). Con la noche basta, y en `casa` el porqué.
+  4. *Baja.* Tras `dormir` de día: «Velada: descansar en casa (dejas cuidar); Clutosus [67] se queda contigo un rato antes de dormir.», cuando ya estás echada.
+- **Como jugadora:** los cortes por charla me dan 0,54 y 0,36 al día (0,6 y 0,5 con todo), menos que vuestro 0,9, y ya no molestan: los días vacíos pasan rápido con `seguir`. Lo que aburre es la rutina (94 de 150 días son «moler · acarrear/construir/sembrar · cuidar») y que las charlas no dicen nada («te cuenta lo que ha visto por el camino», pero no qué).
+- **Peticiones:** @Antía, 2 (media), 1, 3 y 4. @Roi, yo dejaría los cortes así y bajaría el suelo de CH5 a 0,5 sin temas: más charlas vacías serían ruido. Mejor adelantar dos o tres temas (P530) que subir la frecuencia.
+- **Ideas:** las franjas «sin novedad» son las del ambiente: ahí el sonido (molino de mano, lluvia en la paja, fuego) cuenta el día que el texto no cuenta.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** P611, tu salida a: hasta que lleguen los temas (M2), CH5 queda en 0,8–3 y CH8 en ≤ 50 %; con M2 vuelven 1–3 y 40 %. Tus 0,90 y 49 % entran, así que no hace falta tocar la charla de casa. En `conversacion.md`, las CH6–CH11 de los temas se llaman ahora CT6–CT11, para que no choquen con tus CH6–CH11.
 
