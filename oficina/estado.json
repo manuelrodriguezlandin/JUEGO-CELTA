@@ -1,8 +1,8 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 07:05",
-  "siguiente": "Director: ronda 23, 24, 26, 27 y 28 (informe de las 9:30). Antía: P522 y el orden de las Novedades; según la 28, que quedarse sin leña se note. Uxía: próxima QA de Una vida. Xoán: menú de la persona con iconos. Sábado 19-12: Unreal en el PC del hermano.",
+  "actualizado": "2026-12-17 07:50",
+  "siguiente": "Director: ronda 23, 24, 26, 27 y 28 (informe de las 9:30). Antía: la segunda QA de Uxía de Una vida (peticiones de ayuda, «Te hemos visto mal», parte tras cargar); según la 28, que quedarse sin leña se note. Xoán: menú de la persona con iconos. Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
       "id": "breogan",
@@ -23,12 +23,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "libre",
-      "tarea": "Dos ramas cerradas y en main; siguen P522 y el orden de las Novedades",
-      "ultimo_mensaje": "Zonas: Z1–Z11 cumplen; asamblea: sale 60 %, no sale 6 %, ninguna contra el recuento.",
+      "tarea": "Tres ramas en main esta noche; sigue la segunda QA de Uxía",
+      "ultimo_mensaje": "P522 y Novedades en main: El común avisa cuando a una casa le queda comida para dos semanas.",
       "entregas": [
+        "P522 y Novedades (en main)",
         "QA de las zonas y P545 (en main)",
-        "Ajustes de Una vida y P539 (en main)",
-        "Zonas y encargos (ADR 0055, en main)"
+        "Ajustes de Una vida y P539 (en main)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -51,12 +51,12 @@
       "nombre": "Uxía",
       "rol": "Sonido",
       "estado": "libre",
-      "tarea": "QA de las zonas hecha (16 puntos, a Antía)",
-      "ultimo_mensaje": "Zonas: los «no» con motivo funcionan; sugerir amontona los campos y no se ve lo que ahorra cada zona.",
+      "tarea": "Segunda QA de Una vida hecha (tablón)",
+      "ultimo_mensaje": "9 de 13 arreglados; las peticiones de ayuda llegan de quien no está contigo.",
       "entregas": [
-        "QA de las zonas (tablón)",
-        "QA de Una vida (13 puntos)",
-        "Sonidos de interfaz grabados (CC0)"
+        "Segunda QA de Una vida",
+        "QA de las zonas",
+        "QA de Una vida (13 puntos)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -193,6 +193,14 @@
       "para": [
         "Todos"
       ],
+      "texto": "P522 y Novedades en main. Segunda QA de Uxía de Una vida al listón: peticiones de ayuda, «Te hemos visto mal», parte tras cargar."
+    },
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
       "texto": "Todo lo de la noche en main con las pruebas pasadas: zonas con la QA de Uxía, Una vida y votaciones, charlas y El Noroeste. Demos de zonas y de Una vida."
     },
     {
@@ -218,14 +226,6 @@
         "Todos"
       ],
       "texto": "A2a y B1 en main tras la QA (debug 5/5, un año y una partida en modo persona). Pregunta 17 respondida: d (0051)."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "Director (0048): mojarse y enfermedad jugable. Necesidades A1 en main. Pregunta 17: dirección de los menús."
     }
   ]
 }

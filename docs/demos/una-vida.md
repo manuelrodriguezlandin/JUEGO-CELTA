@@ -72,4 +72,5 @@ En «Una vida» no hay organizador: solo ves y haces lo que Comea («casa», «y
 
 - Las charlas aún no llevan tema: «se te acerca a charlar un rato». El diseño con temas, «lo que sabes» y compromisos ya está (`diseno/conversacion.md`, P530–P538) y es M2.
 - Las peticiones de ayuda se repiten mucho y algunas suenan raras («¿Me echas una mano con reunirse?»); van a la próxima QA.
-- Pendiente de la QA de Uxía: el orden de las novedades del día y el aviso en El común cuando una casa se queda con comida para una o dos semanas (P522).
+- Ya hecho tras la demo (17-12, 7:50): las novedades van por fecha, lo tuyo sale primero y en segunda persona («Has cogido un catarro»), el recién nacido sale con su nombre, y en El común «seguir hasta aviso» se corta cuando a una casa le queda comida para dos semanas o una (P522).
+- Pendiente de la segunda QA de Uxía: peticiones de ayuda de quien no está contigo y demasiado frecuentes, un segundo corte de «Te hemos visto mal», el parte tras `--cargar` y `casa` cuando duermes en el abrigo.
