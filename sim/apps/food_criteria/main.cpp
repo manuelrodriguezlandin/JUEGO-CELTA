@@ -461,7 +461,7 @@ int main(int argc, char** argv) {
         // failure until the drift since 0037 is found; C3d is everything on, 0 to +25 %
         // (hunger with tiredness and mal de pecho on top). Other mixes: shown, not checked.
         if (!g_needs && !g_zones) {
-            lines.push_back({"C3c", "comida sola: escasez frente a normal, de 0 a +15 % de muertes (fallo conocido, P610)",
+            lines.push_back({"C3c", "comida sola: escasez frente a normal, de 0 a +15 % de muertes (P610)",
                              fmt("%+.1f %%", scarce), true, scarce >= 0 && scarce <= 15, true});
         } else if (g_needs && g_zones) {
             lines.push_back({"C3d", "con todo encendido: escasez frente a normal, de 0 a +25 % de muertes (P610)",
