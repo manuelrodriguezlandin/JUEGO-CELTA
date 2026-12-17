@@ -204,7 +204,7 @@
    "umbral_resiente": 0.5,
    "hectareas_utiles": 200,
    "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
-   "nota": "Ciervo, corzo y jabalí juntos, en kcal (caza-pesca-metodos §4.8: unos 2100 kcal por hectárea de monte hoy, el 70 % de K). Crecimiento 0,3 al año para el conjunto y cupo del 12 %, por debajo del cupo prudente r/2 = 15 % de ese conjunto (§4.1; con el λ bajo del jabalí, el 12 % ya es r/2, y el ciervo solo aguanta un 11 %: lo resuelve H1.5 por especie): con el crecimiento θ = 2 del núcleo el equilibrio queda en 0,77 K, por encima del 0,6 K de R6 (modos-de-juego §12). La gente no se manda de abril a agosto (lectura de diseño de la costumbre de 0017, las preñadas no se cazan salvo necesidad; no es una veda documentada). Rendimiento por hora, equilibrio sobre 60 000–200 000 kcal al año para unas 40 personas. Las poblaciones θ-logísticas por especie llegan con H1.5.",
+   "nota": "Ciervo, corzo y jabalí juntos, en kcal (caza-pesca-metodos §4.8: unos 2100 kcal por hectárea de monte hoy, el 70 % de K). Crecimiento 0,3 al año para el conjunto y cupo del 12 %, por debajo del cupo prudente r/2 = 15 % de ese conjunto (§4.1; con el λ bajo del jabalí, el 12 % ya es r/2, y el ciervo solo aguanta un 11 %: lo resuelve H1.5 por especie): con el crecimiento θ = 2 del núcleo el equilibrio queda en 0,77 K, por encima del 0,6 K de R6 (modos-de-juego §12). La gente no se manda de abril a agosto (lectura de diseño, no una veda documentada: la biblia pone la caza mayor en otoño e invierno, octubre–febrero; de abril a agosto hay crías que dependen de la madre (jabalí, partos de marzo a mayo; corzo y ciervo, de mayo a junio) y es cuando más trabajo hay en el campo. La costumbre de 0017 sobre las preñadas se aplica a la pieza, no al calendario, porque las hembras están preñadas sobre todo en invierno. [RECONSTRUCCIÓN]). Rendimiento por hora, equilibrio sobre 60 000–200 000 kcal al año para unas 40 personas. Las poblaciones θ-logísticas por especie llegan con H1.5.",
    "certeza": "equilibrio"
   },
   {
@@ -266,7 +266,7 @@
    "umbral_resiente": 0.5,
    "hectareas_utiles": 0.5,
    "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
-   "nota": "Trucha y anguila todo el año (100 kg por hectárea de río, 800–1200 kcal/kg, §4.7–4.8, sin verificar); menos en el estiaje (julio a octubre). El salmón, la lamprea y el sábalo no suben hasta aquí mientras no se compruebe que pasaban Segade (0009 §5): se pescan con salidas al curso bajo. La agenda manda gente de noviembre a abril: la pesca de río encaja en los meses de poco trabajo del campo (caza-pesca-recoleccion §2.3, [RECONSTRUCCIÓN] por analogía con A Guarda); el resto del año pesca quien quiere. Cupo del 15 % de la reserva al año, el de la biblia para la trucha (rango 10–25 %; P520). Factores por mes, equilibrio.",
+   "nota": "Trucha y anguila todo el año (100 kg por hectárea de río, 800–1200 kcal/kg, §4.7–4.8, sin verificar); menos en el estiaje (julio a octubre: menos agua y menos peces en el tramo, equilibrio sin fuente; no es una veda, porque con el río bajo la trucha se coge a mano). La freza de la trucha es de noviembre a enero (ficha del MITECO, [RECONSTRUCCIÓN] con biología actual); la veda de hoy es moderna y en el Hierro no hay ninguna documentada. El salmón, la lamprea y el sábalo no suben hasta aquí mientras no se compruebe que pasaban Segade (0009 §5): se pescan con salidas al curso bajo. La agenda manda gente de noviembre a abril: la pesca de río encaja en los meses de poco trabajo del campo (caza-pesca-recoleccion §2.3, [RECONSTRUCCIÓN] por analogía con A Guarda); el resto del año pesca quien quiere. Cupo del 15 % de la reserva al año, el de la biblia para la trucha (rango 10–25 %; P520). Factores por mes, equilibrio.",
    "certeza": "equilibrio"
   },
   {
@@ -1042,7 +1042,7 @@
    "id": "vista_14",
    "tipo": "vista",
    "lugar": "barrero",
-   "texto": "Buena peña suelta al pie del cerro.",
+   "texto": "En el barrero del cerro hay piedra suelta de sobra.",
    "documento": "docs/diseno/modos-de-juego.md",
    "certeza": "equilibrio"
   },
@@ -1195,6 +1195,15 @@
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Probabilidad de que una casa rechace un campo lejano.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "hectareas_campo_casa",
+   "tipo": "parametro",
+   "valor": 0.75,
+   "unidad": "hectareas",
+   "documento": "docs/diseno/modos-de-juego.md",
+   "nota": "Lo que ocupa el campo de una casa en un sitio: caben hectáreas / 0,75 campos (las tierras de abajo, 2; la ladera, 2; la vega, 4). Unas 28 personas × 0,28 ha ≈ 7,8 ha entre 8 o 9 casas; los sitios con nombre suman 7 ha (equilibrio, sin MDT).",
    "certeza": "equilibrio"
   },
   {
