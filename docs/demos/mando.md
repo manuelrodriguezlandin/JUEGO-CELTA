@@ -57,7 +57,7 @@ Un año mandando a cuatro personas cada semana y luego cuidando:
   - 20 de marzo de 299 a. C.: la casa de Alluquius [18], resentida contigo, habla contra ti en la asamblea («Eso que lo diga Alluquius»).
 Prestigio: 0 · Te escuchan (confianza 48; «Te siguen» en 65; por debajo de 30, «Te oyen») · voz rival: Alluquius (resentida, habla contra ti en la asamblea)
   …
-  - 21 de junio de 297 a. C.: Alluquius sigue siendo la voz rival (resentida, habla contra ti en la asamblea): se calla tras 2 estaciones seguidas sin ninguna casa resentida y fuera de «Te oyen»; llevas 1.
+  - 21 de junio de 297 a. C.: Alluquius sigue siendo la voz rival (resentida, habla contra ti en la asamblea): se calla tras 2 estaciones seguidas sin ninguna casa resentida y fuera de «Te oyen»; llevas una.
   - 22 de septiembre de 297 a. C.: Alluquius ya no habla contra ti en la asamblea.
 ```
 

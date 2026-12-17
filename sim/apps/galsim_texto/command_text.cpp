@@ -334,7 +334,9 @@ std::string TextGame::command_event_line(const Event& e) const {
                     const std::string seasons = p.rival_seasons == 1 ? std::string("una estación") : std::to_string(p.rival_seasons) + " estaciones seguidas";
                     return plain_name(e.subject) + " sigue siendo la voz rival (" + rival_words(event_kind::rival_rose_with(e.value)) +
                            "): se calla tras " + seasons + " sin ninguna casa resentida y fuera de «Te oyen»; " +
-                           (calm == 0 ? std::string("aún no llevas ninguna") : "llevas " + std::to_string(calm)) + ".";
+                           (calm == 0   ? std::string("aún no llevas ninguna")
+                            : calm == 1 ? std::string("llevas una")
+                                        : "llevas " + std::to_string(calm)) + ".";
                 }
                 default:
                     return plain_name(e.subject) + (event_kind::rival_rose_with(e.value) == event_kind::rival_code::kRisesResentful
