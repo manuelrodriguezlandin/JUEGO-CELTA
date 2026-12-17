@@ -1,6 +1,6 @@
-# 0063 · BORRADOR · Plan técnico de C1 + G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados
+# 0063 · Plan técnico de C1 + G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados
 
-- **Estado:** borrador de Antía (17-12-2026), sin programar. Se cierra como ADR cuando empiece la etapa 1.
+- **Estado:** aceptado (17-12-2026) con la revisión de Roi (§8, P659–P664). Etapa 1 hecha (§9); las demás, pendientes.
 - **Base:** `diseno/conflictos.md` §11–§12, `diseno/guerra.md` §9.1 y sus W, decisión 0060 (orden de programación: tras el mando), `historia/castros/vecinos-de-castrolandin.md` §2 y §2.1, ADR 0062 (mando).
 
 ## 1. Sistemas (todos registrados detrás de `PrestigeSystem`, apagados y sin estado hasta encenderse: ninguna huella de antes cambia)
@@ -11,7 +11,7 @@
 
 ## 2. Datos
 
-- `data/conflictos.json` (§11.5: parámetros, causas, desenlaces, factores, compensación, violencia), `data/vecinos.json` (registros de Iria con `certeza` y `fuentes`; Alto do Castro lee su tamaño de la población simulada) y `data/guerra.json` (postura, papel, robo, persecución, choque, pedir ir). **Heridas en `necesidades.json`** (las lleva `NeedsSystem`, que ya tiene la cama). Cada uno con su cargador, su lista gemela en `validar_datos.py` y su caso en `test_robustness.cpp`. Códigos densos y fijos, solo se añaden.
+- `data/conflictos.json` (§11.5: parámetros, causas, desenlaces, factores, compensación, violencia), `data/vecinos.json` (registros de Iria con `certeza` y `fuentes`; Alto do Castro lee su tamaño de la población simulada) y `data/guerra.json` (postura, papel, robo, persecución, choque, pedir ir). **Heridas en `guerra.json`** (`herida`; cambiado en la etapa 1 para no tocar el cargador ni la huella de los datos de las necesidades: `NeedsSystem` las leerá de ahí en la etapa 4). Cada uno con su cargador, su lista gemela en `validar_datos.py` y su caso en `test_robustness.cpp`. Códigos densos y fijos, solo se añaden.
 
 ## 3. Órdenes (libres hoy; no chocan con 720–749 del monte ni con 750–759 del mando)
 
@@ -52,3 +52,12 @@
 - **Imponer:** se queda en «Mandas» y su sitio es la **propuesta 113**: las dos casas del pleito y sus parientes son partes, votan por su interés y ni la confianza ni tu voz las mueven (P659). Toca la asamblea en la etapa 5; R9e se mide ahí, con el criterio nuevo **CF22**.
 - **Lo que faltaba:** Castrovite en `vecinos.json` y «los de fuera» como cuatro registros (P664); causas de prestigio 6–10 (P662); órdenes 800–803 en la etapa 4, no en la 7; el motivo «conflicto» de quien se acerca en la etapa 6; los cortes de tiempo en la 7 (P664).
 - **Criterios:** CF7 sin fisiones en C1, CF8 = W6, W2 con «Atentos» y en qué etapa se mide cada uno (P663).
+
+## 9. Etapa 1 hecha (17-12-2026): datos, cargadores, validador y robustez
+
+- **Cargadores** en `conflict_data.hpp`/`conflict_data.cpp` (solo datos; ningún sistema los lee aún): `load_neighbours(ruta, yacimientos)`, `load_conflicts`, `load_war`, cada uno con su huella de datos (`fingerprint`) para que una partida rechace otros datos cuando haya estado. Códigos densos y fijos con sus tablas de ids (`kNeighbourIds`, `kConflictCauseIds`, `kConflictOutcomeIds`, `kConflictFactorIds`, `kStanceIds`, `kRoleIds`, `kWoundIds`) y gemelas en `tools/validar_datos.py`; 141 parámetros con nombre en `kNeighbourParameters`, `kConflictParameters` y `kWarParameters` (gemelas `NEIGHBOUR_`, `CONFLICT_` y `WAR_PARAMETERS`).
+- **`vecinos.json`:** diez registros (Alto do Castro simulado, con sus fases de `yacimientos.json`; Meira, Xinzo, Montesandeu y Castroloureiro con fases Hierro II–fase final como [RECONSTRUCCIÓN]; Castrovite, escala C, sin yacimiento aún; cuatro grupos de fuera) y Sebil como `ruina`. Rumbos de Iria corregidos (Meira 210°, Castroloureiro 21°, Sebil 147°).
+- **`conflictos.json`:** causas y desenlaces con el reparto por escala que suma 1, factores sobre desenlaces conocidos, compensación por peso, violencia por escala y los parámetros (zanjar, mediar, agravio, propuesta 113 de P659).
+- **`guerra.json`:** posturas, papeles, heridas y parámetros del robo (sorteo por cabezas, P660), persecución, choque (caza 2–5 de los vecinos, P661) y pedir ir.
+- **Reservas** (sin efecto, ninguna huella cambia): órdenes 800–803 (+804–809), 820–827, 830–834 (+835–839) fuera de `is_designed` (el mundo las sigue rechazando como desconocidas); `kSettleProposal = 113` fuera de `is_proposal`; sucesos 52–66 (+67–69); `death_cause::kViolence = 5`; causas de prestigio 6–10 (P662), con `prestige_code::kCauses` aún en 6 porque dimensiona la cuenta guardada: crece en la etapa 5 con la sección añadida al final.
+- **Provisionales míos sin número de diseño** (equilibrio, para que Roi los cambie si quiere): peso típico de cada causa, recelo que deja cada desenlace, variación del hambre del vecino (15), rendimiento e infección de las heridas, edades de «aviso», y el golpe de A en 80,5 % para que el reparto de P599 sume 1.

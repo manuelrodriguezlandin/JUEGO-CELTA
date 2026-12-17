@@ -1,0 +1,501 @@
+#pragma once
+
+// Data of the conflicts, the simplified neighbours and the war of C1 + G1
+// (ADR 0063, stage 1): data/vecinos.json, data/conflictos.json and
+// data/guerra.json. Data only: no system reads them yet, so nothing here
+// changes any fingerprint.
+//
+// Every record kind with a "codigo" has fixed, dense codes in file order whose
+// ids are the k...Ids tables below (twins of the lists in
+// tools/validar_datos.py): only append. Named parameters follow the pattern of
+// the other loaders (a table of member pointers in conflict_data.cpp and its
+// twin dictionary in the validator).
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/sites.hpp"
+
+namespace galsim {
+
+// ------------------------------------------------------------------ neighbours
+
+namespace neighbour_code {
+inline constexpr std::uint8_t kAltoDoCastro = 0;
+inline constexpr std::uint8_t kMeira = 1;
+inline constexpr std::uint8_t kXinzo = 2;
+inline constexpr std::uint8_t kMontesandeu = 3;
+inline constexpr std::uint8_t kCastroloureiro = 4;
+inline constexpr std::uint8_t kCastrovite = 5;
+inline constexpr std::uint8_t kOutsideCoast = 6;
+inline constexpr std::uint8_t kOutsideNorth = 7;
+inline constexpr std::uint8_t kOutsideSouth = 8;
+inline constexpr std::uint8_t kOutsideHighlands = 9;
+inline constexpr std::uint8_t kCount = 10;
+// What a neighbour is ("clase").
+inline constexpr std::uint8_t kSimulated = 0;  // "simulado": people of its own (Alto do Castro)
+inline constexpr std::uint8_t kCastro = 1;     // "castro": one aggregated record
+inline constexpr std::uint8_t kGroup = 2;      // "grupo": «los de fuera», no size of its own
+// Theft rate class ("robo").
+inline constexpr std::uint8_t kTheftKin = 0;       // "emparentado"
+inline constexpr std::uint8_t kTheftDistrict = 1;  // "comarca"
+inline constexpr std::uint8_t kTheftOutside = 2;   // "fuera": shared by all of them
+// Whether our escaped fire can reach it ("fuego").
+inline constexpr std::uint8_t kFireNo = 0;
+inline constexpr std::uint8_t kFireYes = 1;
+inline constexpr std::uint8_t kFireAcrossRiver = 2;  // "por_rio"
+}  // namespace neighbour_code
+
+inline constexpr std::array<std::string_view, neighbour_code::kCount> kNeighbourIds = {
+    "alto_do_castro", "meira", "xinzo", "montesandeu", "castroloureiro",
+    "castrovite", "fuera_costa", "fuera_norte", "fuera_sur", "fuera_monte"};
+
+// Conflict scales (conflictos.md §3): A within a castro, B between castros, C
+// with «los de fuera».
+namespace conflict_scale {
+inline constexpr std::uint8_t kA = 0;
+inline constexpr std::uint8_t kB = 1;
+inline constexpr std::uint8_t kC = 2;
+inline constexpr std::uint8_t kCount = 3;
+}  // namespace conflict_scale
+
+struct NeighbourPhase {
+    std::int32_t from_year = 0;  // astronomical, inclusive
+    std::int32_t to_year = 0;
+    Certainty certainty = Certainty::Reconstruction;
+};
+
+struct Neighbour {
+    std::string id;
+    std::uint8_t code = 0;
+    std::string map_name;  // "nombre_mapa": today's name, for the map and the codex
+    std::string speech;    // "habla": what people call them
+    std::uint8_t kind = neighbour_code::kCastro;
+    std::uint8_t scale = conflict_scale::kB;
+    std::uint8_t theft = neighbour_code::kTheftDistrict;
+    std::int32_t distance_m = 0;
+    std::int32_t distance_min_m = 0;  // = distance_m without "distancia_rango_m"
+    std::int32_t distance_max_m = 0;
+    std::string bearing;              // 16-point compass ("SSE")
+    std::int32_t bearing_deg = -1;    // -1: not given
+    std::int32_t walk_min = 0;        // minutes on foot
+    std::int32_t walk_max = 0;
+    std::int32_t size = 0;            // people; 0 for simulated and groups
+    std::int32_t size_min = 0;
+    std::int32_t size_max = 0;
+    std::vector<NeighbourPhase> phases;  // empty: always (groups) or from its site (simulated)
+    std::string site;                    // id in yacimientos.json, or empty
+    std::int32_t kinship = 0;            // 0-100 at the start
+    bool shares_borders = false;         // "lindes"
+    std::uint8_t fire = neighbour_code::kFireNo;
+    Fixed mediate_weight;                // 0: never mediates
+    Fixed marriage_weight;               // share of the marriages with neighbours
+    Certainty certainty = Certainty::Reconstruction;
+};
+
+// A visible ruin, not a neighbour (Sebil, P601).
+struct Ruin {
+    std::string id;
+    std::string map_name;
+    std::string speech;
+    std::int32_t distance_m = 0;
+    std::string bearing;
+    std::int32_t bearing_deg = -1;
+    std::string site;
+};
+
+struct NeighbourParams {
+    std::int32_t hunger_threshold = 60;  // hambre_umbral
+    std::int32_t hunger_spread = 15;  // hambre_variacion
+    Fixed theft_year_kin;  // robo_anio_emparentado
+    Fixed theft_year_district;  // robo_anio_comarca
+    Fixed theft_year_district_cap;  // robo_anio_comarca_tope
+    Fixed theft_year_outside;  // robo_anio_fuera
+    Fixed theft_hunger;  // robo_hambre
+    Fixed theft_grievance;  // robo_cuentas
+    Fixed theft_season;  // robo_estacion
+    Fixed theft_kinship;  // robo_parentesco
+    std::int32_t kinship_high = 50;  // parentesco_alto
+    Fixed theft_fame_high;  // robo_fama_alta
+    std::int32_t fame_high = 70;  // fama_alta
+    Fixed theft_fame_low;  // robo_fama_baja
+    std::int32_t fame_low = 30;  // fama_baja
+    std::int32_t theft_gap_days = 60;  // robo_dias_entre
+    std::int32_t fame_initial = 50;  // fama_inicial
+    std::int32_t fame_up = 10;  // fama_subir
+    std::int32_t fame_down = 10;  // fama_bajar
+    std::int32_t fame_return_month = 1;  // fama_vuelta_mes
+    std::int32_t kinship_marriage = 5;  // parentesco_boda
+    std::int32_t kinship_fade_years = 5;  // parentesco_olvido_anios
+    Fixed marriages_year;  // boda_anio
+    std::int32_t marriage_distrust_max = 50;  // boda_recelo_max
+    std::int32_t open_conflicts_max = 2;  // conflictos_abiertos_max
+    Fixed size_change_year;  // tamano_hambre_anio
+};
+
+struct NeighbourData {
+    std::vector<Neighbour> neighbours;  // by code
+    std::vector<Ruin> ruins;
+    NeighbourParams params;
+    std::uint64_t fingerprint = 0;
+};
+
+struct NeighbourLoadResult {
+    std::optional<NeighbourData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/vecinos.json. Mirrors tools/validar_datos.py
+// (check_neighbours): the ten neighbours with their fixed codes, known
+// classes, scales and theft classes, sizes and phases where the class needs
+// them, sites that exist in `sites`, and every named parameter once.
+NeighbourLoadResult neighbours_from_json(const json::Value& document, const SiteTable& sites);
+NeighbourLoadResult load_neighbours(const std::string& path, const SiteTable& sites);
+
+// ------------------------------------------------------------------- conflicts
+
+namespace conflict_code {
+// Causes (conflictos.md §4.1).
+inline constexpr std::uint8_t kCauseStrayCattle = 0;
+inline constexpr std::uint8_t kCauseBorders = 1;
+inline constexpr std::uint8_t kCauseWork = 2;
+inline constexpr std::uint8_t kCauseInsults = 3;
+inline constexpr std::uint8_t kCauseCouples = 4;  // C2
+inline constexpr std::uint8_t kCauseInheritance = 5;
+inline constexpr std::uint8_t kCauseTrespass = 6;
+inline constexpr std::uint8_t kCauseFire = 7;
+inline constexpr std::uint8_t kCauseTheft = 8;
+inline constexpr std::uint8_t kCauseRevenge = 9;
+inline constexpr std::uint8_t kCauses = 10;
+// Outcomes (§5.2).
+inline constexpr std::uint8_t kFadeAway = 0;
+inline constexpr std::uint8_t kAgreement = 1;
+inline constexpr std::uint8_t kCompensation = 2;
+inline constexpr std::uint8_t kOath = 3;
+inline constexpr std::uint8_t kShunning = 4;
+inline constexpr std::uint8_t kFight = 5;
+inline constexpr std::uint8_t kBreak = 6;
+inline constexpr std::uint8_t kLeaves = 7;
+inline constexpr std::uint8_t kChallenge = 8;  // C2
+inline constexpr std::uint8_t kSettled = 9;    // by the player (P597)
+inline constexpr std::uint8_t kOutcomes = 10;
+// Factors (§5.3).
+inline constexpr std::uint8_t kFactorKinship = 0;
+inline constexpr std::uint8_t kFactorWitnesses = 1;
+inline constexpr std::uint8_t kFactorNoWitnesses = 2;
+inline constexpr std::uint8_t kFactorGift = 3;
+inline constexpr std::uint8_t kFactorStrongerComplainant = 4;
+inline constexpr std::uint8_t kFactorBothStrong = 5;
+inline constexpr std::uint8_t kFactorHunger = 6;
+inline constexpr std::uint8_t kFactorRepeat = 7;
+inline constexpr std::uint8_t kFactorThirdTime = 8;
+inline constexpr std::uint8_t kFactorBold = 9;
+inline constexpr std::uint8_t kFactorCautious = 10;
+inline constexpr std::uint8_t kFactorWinterFar = 11;
+inline constexpr std::uint8_t kFactors = 12;
+// Triggers of a cause ("disparador").
+inline constexpr std::uint8_t kTriggers = 10;
+// What a compensation is paid in ("especie").
+inline constexpr std::uint8_t kPayFood = 0;
+inline constexpr std::uint8_t kPaySmall = 1;   // sheep or goats
+inline constexpr std::uint8_t kPayCattle = 2;
+// Weights 1-4.
+inline constexpr std::uint8_t kWeights = 4;
+// Delivery ("entrega").
+inline constexpr std::uint8_t kC1 = 1;
+inline constexpr std::uint8_t kC2 = 2;
+}  // namespace conflict_code
+
+inline constexpr std::array<std::string_view, conflict_code::kCauses> kConflictCauseIds = {
+    "ganado_ajeno", "lindes", "trabajo", "injurias", "parejas", "herencia", "caza_lena_pesca", "fuego", "robo",
+    "venganza"};
+inline constexpr std::array<std::string_view, conflict_code::kTriggers> kConflictTriggerIds = {
+    "pastoreo_sembrado", "campos_mismo_sitio", "obra_eludida", "fiesta", "cortejo", "herencia", "zona_ajena",
+    "quema_escapada", "robo_vecino", "conflicto_previo"};
+inline constexpr std::array<std::string_view, conflict_code::kOutcomes> kConflictOutcomeIds = {
+    "apagarse", "arreglo", "compensacion", "juramento", "apartar", "pelea", "ruptura", "se_va", "desafio", "zanjado"};
+inline constexpr std::array<std::string_view, conflict_code::kFactors> kConflictFactorIds = {
+    "parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre", "reincidencia",
+    "reincidencia_tercera", "audaz", "prudente", "invierno_lejos"};
+
+// Target share by scale (A, B, C); `present` false is the design's «—».
+struct ScaleShares {
+    std::array<Fixed, conflict_scale::kCount> share{};
+    std::array<bool, conflict_scale::kCount> present{};
+};
+
+struct ConflictCause {
+    std::string id;
+    ScaleShares shares;
+    std::uint8_t weight = 1;           // typical weight 1-4
+    std::uint8_t trigger = 0;          // kConflictTriggerIds
+    std::uint16_t busy_months = 0;     // "meses_mas": bit 0 = January; 0 = no season
+    std::uint8_t delivery = conflict_code::kC1;
+};
+
+struct ConflictOutcome {
+    std::string id;
+    ScaleShares shares;
+    std::int32_t distrust = 0;  // 0-100 left between the two
+    bool opens_conflict = false;
+    std::uint8_t delivery = conflict_code::kC1;
+};
+
+struct ConflictFactor {
+    std::string id;
+    std::array<Fixed, conflict_code::kOutcomes> multiplier{};  // 1 where the file says nothing
+};
+
+struct Compensation {  // by weight 1-4 (index weight - 1)
+    std::uint8_t pays_in = conflict_code::kPayFood;
+    std::int32_t heads_min = 0;
+    std::int32_t heads_max = 0;
+    std::int32_t typical_min = 0;
+    std::int32_t typical_max = 0;
+    std::int32_t workdays_min = 0;  // 0 if it cannot be paid in work
+    std::int32_t workdays_max = 0;
+};
+
+struct Violence {  // by scale
+    std::int32_t wounded_min = 1;
+    std::int32_t wounded_max = 1;
+    Fixed blow;
+    Fixed cut;
+    Fixed stab;
+    Fixed death;  // the four add up to one
+    Fixed death_min;
+    Fixed death_max;
+};
+
+struct ConflictParams {
+    Fixed target_year_a;  // objetivo_anio_a
+    Fixed target_year_b;  // objetivo_anio_b
+    Fixed target_year_c;  // objetivo_anio_c
+    std::int32_t m1_days_min = 2;  // m1_dias_min
+    std::int32_t m1_days_max = 7;  // m1_dias_max
+    std::int32_t m2_days_min = 7;  // m2_dias_min
+    std::int32_t m2_days_max = 30;  // m2_dias_max
+    std::int32_t m3_days_min = 7;  // m3_dias_min
+    std::int32_t m3_days_max = 60;  // m3_dias_max
+    std::int32_t forget_light_years_min = 1;  // olvido_leve_anios_min
+    std::int32_t forget_light_years_max = 3;  // olvido_leve_anios_max
+    std::int32_t forget_grave_years_min = 20;  // olvido_grave_anios_min
+    std::int32_t forget_grave_years_max = 30;  // olvido_grave_anios_max
+    std::int32_t repeat_years = 3;  // reincidencia_anios
+    Fixed mediate_heard;  // mediar_te_oyen
+    Fixed mediate_listened;  // mediar_te_escuchan
+    Fixed mediate_followed;  // mediar_te_siguen
+    Fixed mediate_command;  // mediar_mandas
+    Fixed mediate_fight;  // mediar_pelea
+    std::int32_t mediate_prestige_won = 4;  // mediar_prestigio_bien
+    std::int32_t mediate_prestige_lost = 3;  // mediar_prestigio_mal
+    std::int32_t side_trust_min = 3;  // razon_confianza_min
+    std::int32_t side_trust_max = 6;  // razon_confianza_max
+    std::int32_t side_trust_witnesses = 1;  // razon_confianza_testigos
+    std::int32_t side_wrong_prestige = 5;  // razon_error_prestigio
+    std::int32_t settle_price_light = 10;  // zanjar_precio_leve
+    std::int32_t settle_price_medium = 15;  // zanjar_precio_medio
+    std::int32_t settle_price_grave = 20;  // zanjar_precio_grave
+    std::int32_t settle_price_life = 25;  // zanjar_precio_vida
+    std::int32_t settle_trust_accept = 35;  // zanjar_confianza_acata
+    std::int32_t settle_trust_hard = 20;  // zanjar_confianza_dificil
+    Fixed settle_refuse_medium;  // zanjar_negativa_media
+    Fixed settle_refuse_hard;  // zanjar_negativa_dificil
+    std::int32_t settle_trust_refused = 3;  // zanjar_confianza_negativa
+    Fixed settle_paid_if_refused;  // zanjar_paga_si_niega
+    std::int32_t feast_prestige_min = 4;  // convidar_prestigio_min
+    std::int32_t feast_prestige_max = 8;  // convidar_prestigio_max
+    std::int32_t death_order_prestige = 5;  // muerto_orden_prestigio
+    Fixed vote_party_stance;  // asamblea_parte_postura
+    Fixed vote_kin_stance;  // asamblea_pariente_postura
+    Fixed vote_party_trust;  // asamblea_parte_confianza
+    Fixed vote_party_pull;  // asamblea_parte_arrastre
+    Fixed revenge_month;  // venganza_mes
+    Fixed revenge_strong;  // venganza_fuerte
+    Fixed revenge_mediation;  // venganza_mediacion
+    std::int32_t leave_deadline_days = 60;  // irse_plazo_dias
+    Fixed neighbour_mediates;  // vecino_media_prob
+    Fixed neighbour_mediation;  // vecino_media_mult
+    std::int32_t neighbour_mediation_distrust_max = 30;  // vecino_media_recelo_max
+    Fixed hunger_frequency;  // hambre_frecuencia
+    std::int32_t wounded_age_min = 16;  // herido_edad_min
+    std::int32_t wounded_age_max = 45;  // herido_edad_max
+    Fixed violent_deaths_permille;  // muertes_violentas_permil
+};
+
+struct ConflictData {
+    std::array<ConflictCause, conflict_code::kCauses> causes{};
+    std::array<ConflictOutcome, conflict_code::kOutcomes> outcomes{};
+    std::array<ConflictFactor, conflict_code::kFactors> factors{};
+    std::array<Compensation, conflict_code::kWeights> compensation{};
+    std::array<Violence, conflict_scale::kCount> violence{};
+    ConflictParams params;
+    std::uint64_t fingerprint = 0;
+};
+
+struct ConflictLoadResult {
+    std::optional<ConflictData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/conflictos.json. Mirrors check_conflicts in
+// tools/validar_datos.py: causes, outcomes and factors with their fixed codes,
+// shares by scale that add up to one, factors on known outcomes, the four
+// compensations and three violence records, and every named parameter once
+// with min <= max.
+ConflictLoadResult conflicts_from_json(const json::Value& document);
+ConflictLoadResult load_conflicts(const std::string& path);
+
+// ------------------------------------------------------------------------- war
+
+namespace war_code {
+inline constexpr std::uint8_t kCalm = 0;      // «Tranquilos»
+inline constexpr std::uint8_t kAlert = 1;     // «Atentos»
+inline constexpr std::uint8_t kDanger = 2;    // «En peligro»
+inline constexpr std::uint8_t kBesieged = 3;  // «Cercados» (G3)
+inline constexpr std::uint8_t kStances = 4;
+inline constexpr std::uint8_t kRoleParty = 0;  // «los que salen»
+inline constexpr std::uint8_t kRoleGate = 1;   // G3
+inline constexpr std::uint8_t kRoleLookout = 2;
+inline constexpr std::uint8_t kRoleHerd = 3;
+inline constexpr std::uint8_t kRoleRefuge = 4;
+inline constexpr std::uint8_t kRoleHealer = 5;
+inline constexpr std::uint8_t kRoleRunner = 6;
+inline constexpr std::uint8_t kRoleLeader = 7;
+inline constexpr std::uint8_t kRoles = 8;
+inline constexpr std::uint8_t kBlow = 0;
+inline constexpr std::uint8_t kCut = 1;
+inline constexpr std::uint8_t kStab = 2;
+inline constexpr std::uint8_t kWounds = 3;
+// Delivery ("entrega").
+inline constexpr std::uint8_t kG1 = 1;
+inline constexpr std::uint8_t kG3 = 3;
+}  // namespace war_code
+
+inline constexpr std::array<std::string_view, war_code::kStances> kStanceIds = {"tranquilos", "atentos", "en_peligro",
+                                                                               "cercados"};
+inline constexpr std::array<std::string_view, war_code::kRoles> kRoleIds = {
+    "los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"};
+inline constexpr std::array<std::string_view, war_code::kWounds> kWoundIds = {"golpe", "corte", "pinchazo"};
+
+struct Stance {
+    std::int32_t detection = 0;  // points added to the detection of a theft
+    Fixed theft;                 // multiplier of the neighbours' thefts
+    Fixed pasture;               // multiplier of the pasture
+    std::int32_t trust_week = 0; // trust lost by each house per week ...
+    std::int32_t idle_days = 0;  // ... after these days without a reason
+    bool lookout = false;
+    bool cattle_home = false;
+    bool work_outside = true;
+    std::uint8_t delivery = war_code::kG1;
+};
+
+struct Role {
+    std::int32_t age_min = 0;
+    std::int32_t age_max = 0;  // 0: no limit
+    bool men_only = false;     // "sexo": "hombre"
+    bool asked = false;        // "se_pide": going is asked for (P596)
+    std::uint8_t delivery = war_code::kG1;
+};
+
+struct Wound {
+    std::int32_t days_min = 0;
+    std::int32_t days_max = 0;
+    Fixed work;  // work factor while it lasts
+    bool bed = false;
+    Fixed infection;
+};
+
+struct WarParams {
+    std::int32_t thieves_min = 2;  // ladrones_min
+    std::int32_t thieves_max = 6;  // ladrones_max
+    std::int32_t stolen_cattle_min = 1;  // robo_vacas_min
+    std::int32_t stolen_cattle_max = 4;  // robo_vacas_max
+    std::int32_t stolen_small_min = 3;  // robo_menores_min
+    std::int32_t stolen_small_max = 8;  // robo_menores_max
+    std::int32_t target_weight_cattle = 3;  // robo_peso_vaca
+    std::int32_t target_weight_small = 1;  // robo_peso_menor
+    Fixed detect_base;  // deteccion_base
+    Fixed detect_herder;  // deteccion_pastor
+    Fixed detect_dog;  // deteccion_perro
+    Fixed detect_enclosure;  // deteccion_recinto
+    Fixed success_enclosure;  // exito_recinto
+    Fixed heard_taken;  // oidos_se_llevan
+    Fixed young_men_share;  // jovenes_parte
+    Fixed reach_base;  // alcance_base
+    Fixed reach_slot;  // alcance_franja
+    std::int32_t reach_minutes_point = 3;  // alcance_minutos_punto
+    Fixed reach_min;  // alcance_min
+    Fixed reach_max;  // alcance_max
+    std::int32_t party_max = 8;  // partida_max
+    std::int32_t chase_now_min = 2;  // salir_ya_min
+    std::int32_t chase_now_max = 3;  // salir_ya_max
+    Fixed scare_ratio;  // asustar_ventaja
+    Fixed scare_flee;  // asustar_huyen
+    Fixed talk_returned;  // hablar_devuelven
+    std::int32_t rounds_max = 3;  // asaltos_max
+    Fixed surprise;  // sorpresa
+    std::int32_t hunting_divisor = 10;  // caza_divisor
+    std::int32_t neighbour_hunting_min = 2;  // caza_vecino_min
+    std::int32_t neighbour_hunting_max = 5;  // caza_vecino_max
+    Fixed flee_morale;  // huida_animo
+    Fixed flee_wounded;  // huida_heridos
+    std::int32_t defence_prestige_min = 5;  // defensa_prestigio_min
+    std::int32_t defence_prestige_max = 15;  // defensa_prestigio_max
+    Fixed ask_woman;  // pedir_base_mujer
+    Fixed ask_boy;  // pedir_base_chico
+    Fixed ask_girl;  // pedir_base_chica
+    Fixed ask_cap;  // pedir_tope
+    std::int32_t ask_hunting_mid = 5;  // pedir_caza_media
+    Fixed ask_hunting_mid_mult;  // pedir_caza_media_mult
+    std::int32_t ask_hunting_high = 8;  // pedir_caza_alta
+    Fixed ask_hunting_high_mult;  // pedir_caza_alta_mult
+    std::int32_t ask_prestige_mid = 40;  // pedir_prestigio_medio
+    Fixed ask_prestige_mid_mult;  // pedir_prestigio_medio_mult
+    std::int32_t ask_prestige_high = 60;  // pedir_prestigio_alto
+    Fixed ask_prestige_high_mult;  // pedir_prestigio_alto_mult
+    Fixed ask_wronged_house;  // pedir_casa_agraviada
+    Fixed ask_kin;  // pedir_pariente
+    std::int32_t ask_kin_generations = 3;  // pedir_pariente_generaciones
+    Fixed ask_bold;  // pedir_audaz
+    Fixed ask_cautious;  // pedir_prudente
+    std::int32_t ask_age_min = 14;  // pedir_edad_min
+    std::int32_t ask_young_max = 15;  // pedir_joven_max
+    std::int32_t ask_woman_max = 45;  // pedir_mujer_max
+    std::int32_t ask_rest_min = 35;  // pedir_descanso_min
+    std::int32_t ask_baby_days = 365;  // pedir_criatura_dias
+    std::int32_t ask_repeat_days = 30;  // pedir_repetir_dias
+    Fixed ask_unplayed;  // pedir_sin_jugador
+    std::int32_t ask_unplayed_hunting = 5;  // pedir_sin_jugador_caza
+    std::int32_t ask_talk_days = 30;  // pedir_comentario_dias
+    std::int32_t ask_prestige_back = 5;  // pedir_prestigio_vuelta
+};
+
+struct WarData {
+    std::array<Stance, war_code::kStances> stances{};
+    std::array<Role, war_code::kRoles> roles{};
+    std::array<Wound, war_code::kWounds> wounds{};
+    WarParams params;
+    std::uint64_t fingerprint = 0;
+};
+
+struct WarLoadResult {
+    std::optional<WarData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/guerra.json. Mirrors check_war in
+// tools/validar_datos.py.
+WarLoadResult war_from_json(const json::Value& document);
+WarLoadResult load_war(const std::string& path);
+
+}  // namespace galsim

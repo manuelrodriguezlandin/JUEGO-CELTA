@@ -73,6 +73,15 @@ inline constexpr std::uint32_t kHousesBad = 2;    // season close: houses badly 
 inline constexpr std::uint32_t kCommanded = 3;    // an errand commanded (order 750)
 inline constexpr std::uint32_t kImposed = 4;      // a lost vote imposed (order 751)
 inline constexpr std::uint32_t kSettle = 5;       // a conflict settled ("Zanjar", P597; with C1)
+// Causes of C1 + G1 (P662; ADR 0063), reserved: nothing records them yet.
+inline constexpr std::uint32_t kMediate = 6;      // mediating: +4 if it works, -3 if it fails
+inline constexpr std::uint32_t kDefence = 7;      // a defence won or cattle recovered: +5 to +15
+inline constexpr std::uint32_t kFeast = 8;        // a feast to make peace ("convidar"): +4 to +8
+inline constexpr std::uint32_t kOrderedDeath = 9; // a death caused by an order of yours: -5
+inline constexpr std::uint32_t kEmptyWords = 10;  // empty words, or siding with who was wrong: -5
+// Causes with a slot in the season's account (saved and hashed): it grows to
+// 11 when stage 5 of ADR 0063 records the new causes, with the account's save
+// section extended at the end.
 inline constexpr std::uint32_t kCauses = 6;
 }  // namespace prestige_code
 

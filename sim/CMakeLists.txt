@@ -21,6 +21,7 @@ add_library(galsim_core STATIC
   src/wild_foods.cpp
   src/zones.cpp
   src/prestige.cpp
+  src/conflict_data.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -148,6 +149,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_life.cpp
     tests/test_zones.cpp
     tests/test_prestige.cpp
+    tests/test_conflict_data.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

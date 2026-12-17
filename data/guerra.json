@@ -1,0 +1,776 @@
+{
+  "esquema": "guerra",
+  "version": 1,
+  "descripcion": "La guerra de G1 (decisiones 0058 y 0060; diseño docs/diseno/guerra.md §4, §7.1 y §9.1; provisionales P459–P461, P469, P596, P608, P660–P662; ADR 0063): posturas del castro, papeles del plan de defensa, heridas y los parámetros del robo de ganado, la persecución, el choque y pedir ir a la partida. Todo es equilibrio sin medir; se mide con galsim_conflict_criteria --guerra. Códigos fijos (war_code).",
+  "registros": [
+    {
+      "id": "tranquilos",
+      "tipo": "postura",
+      "codigo": 0,
+      "deteccion": 0,
+      "robo": 1,
+      "pasto": 1,
+      "confianza_semana": 0,
+      "dias_sin_motivo": 0,
+      "vigia": false,
+      "ganado_casas": false,
+      "trabajo_fuera": true,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Sin amenaza conocida: nada cambia. guerra.md §4.1 y §9.1.4 (P459, P608)."
+    },
+    {
+      "id": "atentos",
+      "tipo": "postura",
+      "codigo": 1,
+      "deteccion": 30,
+      "robo": 0.7,
+      "pasto": 0.9,
+      "confianza_semana": 1,
+      "dias_sin_motivo": 30,
+      "vigia": true,
+      "ganado_casas": true,
+      "trabajo_fuera": true,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Vigía al anochecer, ganado de noche junto a las casas, nadie solo lejos (P608): detección +30 puntos, robos ×0,7, −10 % de pasto; tras 30 días sin motivo, −1 de confianza por casa y semana. guerra.md §4.1 y §9.1.4 (P459, P608)."
+    },
+    {
+      "id": "en_peligro",
+      "tipo": "postura",
+      "codigo": 2,
+      "deteccion": 0,
+      "robo": 1,
+      "pasto": 1,
+      "confianza_semana": 0,
+      "dias_sin_motivo": 0,
+      "vigia": false,
+      "ganado_casas": true,
+      "trabajo_fuera": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Llega sola con el aviso de noche y dura hasta que vuelve la partida: ganado dentro, nadie trabaja fuera. guerra.md §4.1 y §9.1.4 (P459, P608)."
+    },
+    {
+      "id": "cercados",
+      "tipo": "postura",
+      "codigo": 3,
+      "deteccion": 0,
+      "robo": 1,
+      "pasto": 1,
+      "confianza_semana": 0,
+      "dias_sin_motivo": 0,
+      "vigia": false,
+      "ganado_casas": true,
+      "trabajo_fuera": false,
+      "entrega": "G3",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Cercados: en G3 (raciones, agua, turnos, salidas). guerra.md §4.1 y §9.1.4 (P459, P608)."
+    },
+    {
+      "id": "los_que_salen",
+      "tipo": "papel",
+      "codigo": 0,
+      "edad_min": 16,
+      "edad_max": 45,
+      "sexo": "hombre",
+      "se_pide": true,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Hombres sanos de 16 a 45; una mujer o alguien de 14–15 solo si lo pide y lo aceptan (25a, P596). Las edades son decisión de diseño, sin fuente que las dé. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "puerta",
+      "tipo": "papel",
+      "codigo": 1,
+      "edad_min": 14,
+      "edad_max": 0,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G3",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "La puerta y el parapeto: los que salen y, en la defensa extrema, todos los que pueden (G3). Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "vigias",
+      "tipo": "papel",
+      "codigo": 2,
+      "edad_min": 12,
+      "edad_max": 0,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Mayores, jóvenes de 12–15 y pastores. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "guarda_ganado",
+      "tipo": "papel",
+      "codigo": 3,
+      "edad_min": 12,
+      "edad_max": 0,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "El pastor de cada casa. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "refugio",
+      "tipo": "papel",
+      "codigo": 4,
+      "edad_min": 14,
+      "edad_max": 0,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Quien cuida a niños pequeños y los mayores que no pueden. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "cura",
+      "tipo": "papel",
+      "codigo": 5,
+      "edad_min": 16,
+      "edad_max": 0,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "La que cura (o el que cura) y su aprendiz. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "aviso",
+      "tipo": "papel",
+      "codigo": 6,
+      "edad_min": 12,
+      "edad_max": 35,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Un joven rápido que corre a Alto do Castro; las edades, provisional de Antía. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "encabeza",
+      "tipo": "papel",
+      "codigo": 7,
+      "edad_min": 25,
+      "edad_max": 45,
+      "sexo": "cualquiera",
+      "se_pide": false,
+      "entrega": "G1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Quien encabeza la partida: el de más prestigio de persona; sin él, el hombre de 25–45 con más caza (§9.1.2). Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+    },
+    {
+      "id": "golpe",
+      "tipo": "herida",
+      "codigo": 0,
+      "dias_min": 3,
+      "dias_max": 7,
+      "rendimiento": 0.7,
+      "cama": false,
+      "infeccion": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Un golpe: rinde menos 3–7 días. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+    },
+    {
+      "id": "corte",
+      "tipo": "herida",
+      "codigo": 1,
+      "dias_min": 7,
+      "dias_max": 21,
+      "rendimiento": 0.5,
+      "cama": false,
+      "infeccion": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Un corte: 1–3 semanas, con riesgo de que se ponga malo. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+    },
+    {
+      "id": "pinchazo",
+      "tipo": "herida",
+      "codigo": 2,
+      "dias_min": 14,
+      "dias_max": 42,
+      "rendimiento": 0,
+      "cama": true,
+      "infeccion": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+    },
+    {
+      "id": "ladrones_min",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ladrones en un robo de ganado (2–6, P608)."
+    },
+    {
+      "id": "ladrones_max",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "robo_vacas_min",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Vacas que se llevan (1–4, §9.1.1)."
+    },
+    {
+      "id": "robo_vacas_max",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "robo_menores_min",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ovejas y cabras si la casa no tiene vacas (3–8, §9.1.1)."
+    },
+    {
+      "id": "robo_menores_max",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "robo_peso_vaca",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "A qué casa: sorteo ponderado por cabezas, cada vaca cuenta tanto (P660); una casa sin ganado no puede ser robada."
+    },
+    {
+      "id": "robo_peso_menor",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Cada oveja o cabra (P660)."
+    },
+    {
+      "id": "deteccion_base",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Probabilidad de que los oigan (30 %, P608)."
+    },
+    {
+      "id": "deteccion_pastor",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Con un pastor durmiendo con el ganado (+20 puntos); no se usa hasta que el ganado tenga sitio de noche (P660: todo cuenta «junto a las casas»)."
+    },
+    {
+      "id": "deteccion_perro",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Con perro, cuando exista (P660: hasta entonces ×1)."
+    },
+    {
+      "id": "deteccion_recinto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ganado dentro del recinto: 70 %; solo con «En peligro» (P660)."
+    },
+    {
+      "id": "exito_recinto",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Y el robo sale peor (×0,3)."
+    },
+    {
+      "id": "oidos_se_llevan",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Si los oyen huyen con esta parte de las cabezas (la mitad o ninguna)."
+    },
+    {
+      "id": "jovenes_parte",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.22,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Hombres de 15–45 sobre la población de un vecino (22 %, 18–25 %; [RECONSTRUCCIÓN] en guerra-creencias-y-comercio.md, guerra.md §10)."
+    },
+    {
+      "id": "alcance_base",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Alcanzar a los ladrones saliendo ya (80 %, P608)."
+    },
+    {
+      "id": "alcance_franja",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Se resta por cada franja de retraso."
+    },
+    {
+      "id": "alcance_minutos_punto",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Se resta un punto por cada tantos minutos de distancia del vecino."
+    },
+    {
+      "id": "alcance_min",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Nunca menos (10 %)."
+    },
+    {
+      "id": "alcance_max",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Nunca más (90 %)."
+    },
+    {
+      "id": "partida_max",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Partida completa en un castro de 30–70 (P596)."
+    },
+    {
+      "id": "salir_ya_min",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Perseguir ya: los que haya a mano (2–3, §9.1.2)."
+    },
+    {
+      "id": "salir_ya_max",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "asustar_ventaja",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Asustar solo si sois tantas veces más (§9.1.2)."
+    },
+    {
+      "id": "asustar_huyen",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Huyen dejando el ganado (60 %)."
+    },
+    {
+      "id": "hablar_devuelven",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Hablar con un vecino cercano: devuelven al menos esta parte."
+    },
+    {
+      "id": "asaltos_max",
+      "tipo": "parametro",
+      "unidad": "asaltos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Asaltos de un choque (1–3, §9.1.3)."
+    },
+    {
+      "id": "sorpresa",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Fuerza de quien sorprende (la emboscada)."
+    },
+    {
+      "id": "caza_divisor",
+      "tipo": "parametro",
+      "unidad": "niveles",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Fuerza por persona = 1 + nivel de caza / esto (P661, hasta Luchar y Lanzar)."
+    },
+    {
+      "id": "caza_vecino_min",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Nivel de caza sorteado de cada ladrón o defensor de un vecino, que no tiene personas (P661); también Alto do Castro."
+    },
+    {
+      "id": "caza_vecino_max",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "huida_animo",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Un lado cede con el ánimo a esta parte."
+    },
+    {
+      "id": "huida_heridos",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.3333333333,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "O con un tercio de los suyos herido."
+    },
+    {
+      "id": "defensa_prestigio_min",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Defensa ganada o ganado recuperado (+5 a +15, causa 7 de P662)."
+    },
+    {
+      "id": "defensa_prestigio_max",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "pedir_base_mujer",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Pedir ir: mujer de 16–45 (P596)."
+    },
+    {
+      "id": "pedir_base_chico",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Chico de 14–15."
+    },
+    {
+      "id": "pedir_base_chica",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Chica de 14–15."
+    },
+    {
+      "id": "pedir_tope",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Tope del sí («rara vez»)."
+    },
+    {
+      "id": "pedir_caza_media",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Caza desde este nivel: pedir_caza_media_mult."
+    },
+    {
+      "id": "pedir_caza_media_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "×2 con caza 5–7."
+    },
+    {
+      "id": "pedir_caza_alta",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Caza desde este nivel: pedir_caza_alta_mult."
+    },
+    {
+      "id": "pedir_caza_alta_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "×3 con caza 8 o más."
+    },
+    {
+      "id": "pedir_prestigio_medio",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Prestigio de la persona desde el que ×1,5."
+    },
+    {
+      "id": "pedir_prestigio_medio_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "pedir_prestigio_alto",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Prestigio desde el que ×2."
+    },
+    {
+      "id": "pedir_prestigio_alto_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "pedir_casa_agraviada",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Su casa fue la robada o tiene un herido o muerto en esta cuenta."
+    },
+    {
+      "id": "pedir_pariente",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Quien encabeza es de su casa o pariente cercano."
+    },
+    {
+      "id": "pedir_pariente_generaciones",
+      "tipo": "parametro",
+      "unidad": "generaciones",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Pariente cercano: ≤ tantas generaciones sumadas (P531)."
+    },
+    {
+      "id": "pedir_audaz",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Quien encabeza es audaz."
+    },
+    {
+      "id": "pedir_prudente",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Quien encabeza es prudente."
+    },
+    {
+      "id": "pedir_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "«No» seguro por debajo de esta edad."
+    },
+    {
+      "id": "pedir_joven_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Hasta esta edad cuenta como chico o chica de 14–15."
+    },
+    {
+      "id": "pedir_mujer_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 45,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Edad máxima de la mujer que puede pedirlo."
+    },
+    {
+      "id": "pedir_descanso_min",
+      "tipo": "parametro",
+      "unidad": "descanso",
+      "valor": 35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "«No» seguro por debajo de este descanso (como P546)."
+    },
+    {
+      "id": "pedir_criatura_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "«No» seguro con una criatura de pecho de menos de tantos días."
+    },
+    {
+      "id": "pedir_repetir_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Si ya le dijo que no, no se repite en tantos días."
+    },
+    {
+      "id": "pedir_sin_jugador",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Sin jugador, la más audaz con caza ≥ pedir_sin_jugador_caza lo pide (2–10 %)."
+    },
+    {
+      "id": "pedir_sin_jugador_caza",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "pedir_comentario_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Días que la gente lo comenta."
+    },
+    {
+      "id": "pedir_prestigio_vuelta",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Prestigio si vuelve bien."
+    }
+  ]
+}

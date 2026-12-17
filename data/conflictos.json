@@ -1,0 +1,1048 @@
+{
+  "esquema": "conflictos",
+  "version": 1,
+  "descripcion": "Los conflictos de C1 (decisiones 0058 y 0060; diseño docs/diseno/conflictos.md §4–§9 y §11.5; provisionales P560–P573, P596–P608 y P659–P663; ADR 0063): causas y desenlaces con su reparto objetivo por escala (A dentro, B entre castros, C con los de fuera), los factores que inclinan cada momento, las compensaciones por peso, la violencia por escala y los parámetros de los momentos, el olvido, mediar, zanjar, la propuesta 113 y el agravio de una vida. Todo es equilibrio salvo lo que cita fuente; se mide con galsim_conflict_criteria. Códigos fijos (conflict_code).",
+  "registros": [
+    {
+      "id": "ganado_ajeno",
+      "tipo": "causa",
+      "codigo": 0,
+      "reparto": {
+        "A": 0.25,
+        "B": 0.25,
+        "C": 0.05
+      },
+      "peso": 2,
+      "disparador": "pastoreo_sembrado",
+      "meses_mas": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ganado en lo ajeno: día de pastoreo con un campo ajeno sembrado en el mismo lugar; más en primavera y verano. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "lindes",
+      "tipo": "causa",
+      "codigo": 1,
+      "reparto": {
+        "A": 0.15,
+        "B": 0.2,
+        "C": 0.15
+      },
+      "peso": 2,
+      "disparador": "campos_mismo_sitio",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lindes, campos, monte y agua; incluye el fuego que se escapa en el reparto. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "trabajo",
+      "tipo": "causa",
+      "codigo": 2,
+      "reparto": {
+        "A": 0.15,
+        "B": 0.1
+      },
+      "peso": 1,
+      "disparador": "obra_eludida",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Trabajo y deudas: obra común eludida (dilema 202); la roga, en C2. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "injurias",
+      "tipo": "causa",
+      "codigo": 3,
+      "reparto": {
+        "A": 0.15,
+        "B": 0.1,
+        "C": 0.05
+      },
+      "peso": 1,
+      "disparador": "fiesta",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Injurias, honra y peleas en días de fiesta y banquete, más con quien es audaz. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "parejas",
+      "tipo": "causa",
+      "codigo": 4,
+      "reparto": {
+        "A": 0.1,
+        "B": 0.15,
+        "C": 0.05
+      },
+      "peso": 2,
+      "disparador": "cortejo",
+      "entrega": "C2",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Parejas: llega con el cortejo (C2); hasta entonces su parte no sale (CF2 lo descuenta). Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "herencia",
+      "tipo": "causa",
+      "codigo": 5,
+      "reparto": {
+        "A": 0.1,
+        "B": 0.05
+      },
+      "peso": 2,
+      "disparador": "herencia",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Muerte con ganado y herederos en más de una casa. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "caza_lena_pesca",
+      "tipo": "causa",
+      "codigo": 6,
+      "reparto": {
+        "A": 0.05,
+        "B": 0.05,
+        "C": 0.05
+      },
+      "peso": 1,
+      "disparador": "zona_ajena",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Caza, leña o pesca en un sitio que usa el otro castro (vecinos §2.1, compartido_con). Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "fuego",
+      "tipo": "causa",
+      "codigo": 7,
+      "reparto": {},
+      "peso": 2,
+      "disparador": "quema_escapada",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Fuego que se escapa (monte.md §3.6, con M1 del monte): cuenta dentro de «lindes» en el reparto. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "robo",
+      "tipo": "causa",
+      "codigo": 8,
+      "reparto": {
+        "A": 0.05,
+        "B": 0.1,
+        "C": 0.4
+      },
+      "peso": 3,
+      "disparador": "robo_vecino",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo de ganado: en A, hurto de un animal (≤ 5 %); en B y C, del registro de cada vecino (§8.2). Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "venganza",
+      "tipo": "causa",
+      "codigo": 9,
+      "reparto": {
+        "C": 0.25
+      },
+      "peso": 3,
+      "disparador": "conflicto_previo",
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Venganza de un agravio cerrado con pelea o sin cerrar. Reparto: objetivo de §4.1 (P570). Peso típico: provisional de Antía."
+    },
+    {
+      "id": "apagarse",
+      "tipo": "desenlace",
+      "codigo": 0,
+      "reparto": {
+        "A": 0.3,
+        "B": 0.28,
+        "C": 0.2
+      },
+      "recelo": 10,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Se apaga solo: recelo leve, 1–3 años. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "arreglo",
+      "tipo": "desenlace",
+      "codigo": 1,
+      "reparto": {
+        "A": 0.3,
+        "B": 0.25,
+        "C": 0.05
+      },
+      "recelo": 0,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Arreglo entre las casas. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "compensacion",
+      "tipo": "desenlace",
+      "codigo": 2,
+      "reparto": {
+        "A": 0.25,
+        "B": 0.25,
+        "C": 0.25
+      },
+      "recelo": 5,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Mediación y compensación (o deslinde). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "juramento",
+      "tipo": "desenlace",
+      "codigo": 3,
+      "reparto": {
+        "A": 0.03,
+        "B": 0.02
+      },
+      "recelo": 15,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Juramento ante testigos: cerrado, con recelo. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "apartar",
+      "tipo": "desenlace",
+      "codigo": 4,
+      "reparto": {
+        "A": 0.02
+      },
+      "recelo": 40,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Apartar a la casa de la ayuda y los repartos. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "pelea",
+      "tipo": "desenlace",
+      "codigo": 5,
+      "reparto": {
+        "A": 0.05,
+        "B": 0.12,
+        "C": 0.35
+      },
+      "recelo": 40,
+      "abre_conflicto": true,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Pelea o represalia: abre otro conflicto. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "ruptura",
+      "tipo": "desenlace",
+      "codigo": 6,
+      "reparto": {
+        "A": 0.04,
+        "B": 0.06,
+        "C": 0.15
+      },
+      "recelo": 70,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ruptura: no se ayudan ni se casan. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "se_va",
+      "tipo": "desenlace",
+      "codigo": 7,
+      "reparto": {
+        "A": 0.01
+      },
+      "recelo": 30,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Una casa se va (CF7, P663); la fisión de varias casas, fuera de C1. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "desafio",
+      "tipo": "desenlace",
+      "codigo": 8,
+      "reparto": {
+        "B": 0.02
+      },
+      "recelo": 10,
+      "abre_conflicto": false,
+      "entrega": "C2",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Desafío o juego de fuerza entre castros (C2). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "zanjado",
+      "tipo": "desenlace",
+      "codigo": 9,
+      "reparto": {},
+      "recelo": 5,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Zanjado por la voz que guía (P597): solo con el jugador; recelo de una compensación. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): provisional de Antía sobre §5.4."
+    },
+    {
+      "id": "parentesco",
+      "tipo": "factor",
+      "codigo": 0,
+      "efectos": {
+        "arreglo": 2,
+        "pelea": 0.5,
+        "ruptura": 0.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Primos o más cerca, o boda cruzada en 20 años. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "testigos",
+      "tipo": "factor",
+      "codigo": 1,
+      "efectos": {
+        "compensacion": 1.5,
+        "juramento": 0
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con testigos. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "sin_testigos",
+      "tipo": "factor",
+      "codigo": 2,
+      "efectos": {
+        "compensacion": 0.5,
+        "juramento": 3,
+        "apagarse": 1.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sin testigos. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "regalo",
+      "tipo": "factor",
+      "codigo": 3,
+      "efectos": {
+        "arreglo": 3
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Regalo o banquete de quien ofendió (×2–4). Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "fuerza_queja",
+      "tipo": "factor",
+      "codigo": 4,
+      "efectos": {
+        "compensacion": 1.3
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La que se queja es más fuerte (×1,1–1,6). Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "fuerza_ambas",
+      "tipo": "factor",
+      "codigo": 5,
+      "efectos": {
+        "pelea": 1.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Las dos casas son fuertes. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "hambre",
+      "tipo": "factor",
+      "codigo": 6,
+      "efectos": {
+        "apagarse": 0.7,
+        "arreglo": 0.7
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Hambre o mal año (×0,5–0,9). Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "reincidencia",
+      "tipo": "factor",
+      "codigo": 7,
+      "efectos": {
+        "arreglo": 0.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Segunda vez entre las mismas casas en reincidencia_anios. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "reincidencia_tercera",
+      "tipo": "factor",
+      "codigo": 8,
+      "efectos": {
+        "arreglo": 0.5,
+        "apartar": 3
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Tercera vez o más. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "audaz",
+      "tipo": "factor",
+      "codigo": 9,
+      "efectos": {
+        "pelea": 1.5,
+        "apagarse": 0.7
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien encabeza es audaz. Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "prudente",
+      "tipo": "factor",
+      "codigo": 10,
+      "efectos": {
+        "pelea": 0.67,
+        "apagarse": 1.43
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien encabeza es prudente: «al revés» que audaz (1/1,5 y 1/0,7). Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "invierno_lejos",
+      "tipo": "factor",
+      "codigo": 11,
+      "efectos": {
+        "apagarse": 1.3
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En invierno y lejos (B, C). Multiplicadores de §5.3 (P563)."
+    },
+    {
+      "id": "compensacion_1",
+      "tipo": "compensacion",
+      "peso": 1,
+      "especie": "comida",
+      "cabezas_min": 0,
+      "cabezas_max": 0,
+      "tipico_min": 0,
+      "tipico_max": 0,
+      "certeza": "debatido",
+      "fuentes": [
+        "tacito_germania"
+      ],
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Un regalo de comida o nada. §5.5 (P564): cifras de equilibrio sobre la analogía de Tácito, Germ. 12 y 21."
+    },
+    {
+      "id": "compensacion_2",
+      "tipo": "compensacion",
+      "peso": 2,
+      "especie": "menor",
+      "cabezas_min": 1,
+      "cabezas_max": 2,
+      "tipico_min": 1,
+      "tipico_max": 1,
+      "jornadas_min": 3,
+      "jornadas_max": 6,
+      "certeza": "debatido",
+      "fuentes": [
+        "tacito_germania"
+      ],
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Una oveja o cabra, o 3–6 jornadas, o el grano del daño. §5.5 (P564): cifras de equilibrio sobre la analogía de Tácito, Germ. 12 y 21."
+    },
+    {
+      "id": "compensacion_3",
+      "tipo": "compensacion",
+      "peso": 3,
+      "especie": "vaca",
+      "cabezas_min": 1,
+      "cabezas_max": 2,
+      "tipico_min": 1,
+      "tipico_max": 1,
+      "certeza": "debatido",
+      "fuentes": [
+        "tacito_germania"
+      ],
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Una vaca (1–2). §5.5 (P564): cifras de equilibrio sobre la analogía de Tácito, Germ. 12 y 21."
+    },
+    {
+      "id": "compensacion_4",
+      "tipo": "compensacion",
+      "peso": 4,
+      "especie": "vaca",
+      "cabezas_min": 2,
+      "cabezas_max": 8,
+      "tipico_min": 3,
+      "tipico_max": 6,
+      "certeza": "debatido",
+      "fuentes": [
+        "tacito_germania"
+      ],
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Una vida: 3–6 vacas (2–8) entre la casa y sus parientes. §5.5 (P564): cifras de equilibrio sobre la analogía de Tácito, Germ. 12 y 21."
+    },
+    {
+      "id": "violencia_a",
+      "tipo": "violencia",
+      "escala": "A",
+      "heridos_min": 1,
+      "heridos_max": 2,
+      "golpe": 0.805,
+      "corte": 0.17,
+      "pinchazo": 0.0,
+      "muerte": 0.025,
+      "muerte_min": 0.01,
+      "muerte_max": 0.04,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Dentro: 80 · 17 · 0 · 2,5 % en P599; el golpe lleva el 0,5 % que faltaba para sumar 1. Se calibra con CF6 y W3 (§5.6)."
+    },
+    {
+      "id": "violencia_b",
+      "tipo": "violencia",
+      "escala": "B",
+      "heridos_min": 1,
+      "heridos_max": 3,
+      "golpe": 0.55,
+      "corte": 0.3,
+      "pinchazo": 0.12,
+      "muerte": 0.03,
+      "muerte_min": 0.02,
+      "muerte_max": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Entre castros (P599). Se calibra con CF6 y W3 (§5.6)."
+    },
+    {
+      "id": "violencia_c",
+      "tipo": "violencia",
+      "escala": "C",
+      "heridos_min": 1,
+      "heridos_max": 4,
+      "golpe": 0.5,
+      "corte": 0.3,
+      "pinchazo": 0.15,
+      "muerte": 0.05,
+      "muerte_min": 0.03,
+      "muerte_max": 0.07,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con los de fuera (P599). Se calibra con CF6 y W3 (§5.6)."
+    },
+    {
+      "id": "objetivo_anio_a",
+      "tipo": "parametro",
+      "unidad": "conflictos_anio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Conflictos que se notan al año dentro de un castro de 6–9 casas (2–8, §9; Iria §9.8). Objetivo de calibración (CF1)."
+    },
+    {
+      "id": "objetivo_anio_b",
+      "tipo": "parametro",
+      "unidad": "conflictos_anio",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con Alto do Castro y los vecinos (0–3, CF1)."
+    },
+    {
+      "id": "objetivo_anio_c",
+      "tipo": "parametro",
+      "unidad": "conflictos_anio",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con los de fuera (0,2–1, CF1)."
+    },
+    {
+      "id": "m1_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M1, hablan las casas: días tras el suceso (§5.1)."
+    },
+    {
+      "id": "m1_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M1 (§5.1)."
+    },
+    {
+      "id": "m2_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M2, ante los mayores o la asamblea (§5.1)."
+    },
+    {
+      "id": "m2_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M2 (§5.1)."
+    },
+    {
+      "id": "m3_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M3, si no se acata (§5.1)."
+    },
+    {
+      "id": "m3_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "M3 (§5.1)."
+    },
+    {
+      "id": "olvido_leve_anios_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Olvido de lo leve (§5.4)."
+    },
+    {
+      "id": "olvido_leve_anios_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Olvido de lo leve (§5.4)."
+    },
+    {
+      "id": "olvido_grave_anios_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo grave sin compensar dura una generación (§5.4)."
+    },
+    {
+      "id": "olvido_grave_anios_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ídem (§5.4)."
+    },
+    {
+      "id": "reincidencia_anios",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ventana de la reincidencia entre las mismas casas (§5.3)."
+    },
+    {
+      "id": "mediar_te_oyen",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Mediar con «Te oyen»: arreglo y compensación (§6)."
+    },
+    {
+      "id": "mediar_te_escuchan",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Mediar con «Te escuchan» (§6)."
+    },
+    {
+      "id": "mediar_te_siguen",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Mediar con «Te siguen» (§6)."
+    },
+    {
+      "id": "mediar_mandas",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Mediar con «Mandas» (§6)."
+    },
+    {
+      "id": "mediar_pelea",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Pelea y ruptura al mediar (§6)."
+    },
+    {
+      "id": "mediar_prestigio_bien",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Prestigio si la mediación sale (P444, causa 6 de P662)."
+    },
+    {
+      "id": "mediar_prestigio_mal",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Prestigio que se pierde si falla (−2 a −5, §6; causa 6)."
+    },
+    {
+      "id": "razon_confianza_min",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Dar la razón: confianza que pierde la otra casa (−3 a −6, §6)."
+    },
+    {
+      "id": "razon_confianza_max",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "razon_confianza_testigos",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si los testigos te respaldan (§6)."
+    },
+    {
+      "id": "razon_error_prestigio",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Dar la razón sin testigos y equivocarse, si luego se sabe (§6; causa 10 de P662)."
+    },
+    {
+      "id": "zanjar_precio_leve",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Zanjar un conflicto de peso 1 (P597)."
+    },
+    {
+      "id": "zanjar_precio_medio",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Peso 2 (P597)."
+    },
+    {
+      "id": "zanjar_precio_grave",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Peso 3 (P597)."
+    },
+    {
+      "id": "zanjar_precio_vida",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Peso 4 (P597)."
+    },
+    {
+      "id": "zanjar_confianza_acata",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Desde esta confianza en ti la casa acata siempre (P597)."
+    },
+    {
+      "id": "zanjar_confianza_dificil",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Por debajo, «difícil» (P597)."
+    },
+    {
+      "id": "zanjar_negativa_media",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Se niega con confianza entre las dos (10–25 %, P597)."
+    },
+    {
+      "id": "zanjar_negativa_dificil",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Se niega con confianza baja (35–65 %, P597)."
+    },
+    {
+      "id": "zanjar_confianza_negativa",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Confianza que pierde la casa que se niega (P597)."
+    },
+    {
+      "id": "zanjar_paga_si_niega",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Parte del precio que se paga si una casa se niega (P597)."
+    },
+    {
+      "id": "convidar_prestigio_min",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Convidar: prestigio (+4 a +8, causa 8 de P662)."
+    },
+    {
+      "id": "convidar_prestigio_max",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "muerto_orden_prestigio",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Un muerto por una orden tuya (−5, causa 9 de P662)."
+    },
+    {
+      "id": "asamblea_parte_postura",
+      "tipo": "parametro",
+      "unidad": "postura",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Propuesta 113: la casa que se queja vota +1 y la que pagaría, sería apartada o perdería con el deslinde, −1 (P659)."
+    },
+    {
+      "id": "asamblea_pariente_postura",
+      "tipo": "parametro",
+      "unidad": "postura",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sus casas parientes (parentesco_casa_pariente de asamblea.json), con esta parte de la postura (±0,5, P659)."
+    },
+    {
+      "id": "asamblea_parte_confianza",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "peso_razon_confianza de las partes y sus parientes en la 113: no les suma la confianza en ti (P659)."
+    },
+    {
+      "id": "asamblea_parte_arrastre",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "arrastre_indecisas de las partes en la 113: tu voz no las arrastra (P659)."
+    },
+    {
+      "id": "venganza_mes",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Venganza de un agravio de una vida sin pagar, al mes (2–10 %, P600)."
+    },
+    {
+      "id": "venganza_fuerte",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si la casa del muerto es audaz o fuerte (P600)."
+    },
+    {
+      "id": "venganza_mediacion",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con mediación en marcha o pago parcial (P600)."
+    },
+    {
+      "id": "irse_plazo_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Días sin pago antes de que la casa del muerto pida que te vayas (30–90, P600)."
+    },
+    {
+      "id": "vecino_media_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Un vecino cercano se ofrece a mediar en un B que llega a M2 sin arreglo (15–50 %, P602)."
+    },
+    {
+      "id": "vecino_media_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Arreglo o compensación con un vecino que media (P602)."
+    },
+    {
+      "id": "vecino_media_recelo_max",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Solo media un vecino con recelo menor que esto con los dos (P602)."
+    },
+    {
+      "id": "hambre_frecuencia",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Frecuencia de robos y daños con hambre (×2–3, §5.3)."
+    },
+    {
+      "id": "herido_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 16,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quién cae: sobre todo hombres desde esta edad (§5.6)."
+    },
+    {
+      "id": "herido_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 45,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Hasta esta edad (§5.6)."
+    },
+    {
+      "id": "muertes_violentas_permil",
+      "tipo": "parametro",
+      "unidad": "por_mil_anio",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Muertes violentas por mil personas y año (30a): margen de calibración, no dato medido; base [RECONSTRUCCIÓN] débil en crisis-demograficas.md §4. Se resta del fondo como P403."
+    }
+  ]
+}

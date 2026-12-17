@@ -36,6 +36,7 @@
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/prestige.hpp"
+#include "galsim/conflict_data.hpp"
 #include "text_game.hpp"
 
 using namespace galsim;
@@ -1093,7 +1094,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
                                  "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json",
-                                 "mando.json"};
+                                 "mando.json", "vecinos.json", "conflictos.json", "guerra.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -1114,6 +1115,8 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     REQUIRE(skills);
     const EpochLoadResult epochs = load_epochs(dir + "/epocas.json");
     REQUIRE(epochs);
+    const SiteLoadResult sites = load_sites(dir);
+    REQUIRE(sites);
 
     Rng rng(4242);
     int rejected = 0;
@@ -1179,6 +1182,15 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "mando.json") {
                 const PrestigeLoadResult r = prestige_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "vecinos.json") {
+                const NeighbourLoadResult r = neighbours_from_json(doc, *sites.table);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "conflictos.json") {
+                const ConflictLoadResult r = conflicts_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "guerra.json") {
+                const WarLoadResult r = war_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);

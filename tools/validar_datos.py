@@ -62,6 +62,11 @@ Rules (see data/README.md):
     difficulty 1-10 and the typical yearly hours of "inicio"; "practica"
     records that refer to an activity, place and slots of actividades.json and
     to tasks of their skill, with shares that add up to 1.
+    "vecinos", "conflictos" and "guerra" (ADR 0063): records with fixed dense
+    codes (NEIGHBOUR_IDS, CONFLICT_*_IDS, STANCE_IDS, ROLE_IDS, WOUND_IDS),
+    known classes, scales and sites, shares by scale adding up to 1, factors on
+    known outcomes, one compensation per weight and one violence per scale, and
+    every named parameter once with min <= max.
 
 Exit code 0 when everything is valid, 1 otherwise. Uses only the standard library.
 """
@@ -2202,6 +2207,402 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
 
+# ADR 0063 (C1 + G1), stage 1. Twins of conflict_data.hpp / conflict_data.cpp.
+NEIGHBOUR_IDS = ["alto_do_castro", "meira", "xinzo", "montesandeu", "castroloureiro", "castrovite",
+                 "fuera_costa", "fuera_norte", "fuera_sur", "fuera_monte"]
+CONFLICT_CAUSE_IDS = ["ganado_ajeno", "lindes", "trabajo", "injurias", "parejas", "herencia", "caza_lena_pesca",
+                      "fuego", "robo", "venganza"]
+CONFLICT_TRIGGER_IDS = {"pastoreo_sembrado", "campos_mismo_sitio", "obra_eludida", "fiesta", "cortejo", "herencia",
+                        "zona_ajena", "quema_escapada", "robo_vecino", "conflicto_previo"}
+CONFLICT_OUTCOME_IDS = ["apagarse", "arreglo", "compensacion", "juramento", "apartar", "pelea", "ruptura", "se_va",
+                        "desafio", "zanjado"]
+CONFLICT_FACTOR_IDS = ["parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre",
+                       "reincidencia", "reincidencia_tercera", "audaz", "prudente", "invierno_lejos"]
+STANCE_IDS = ["tranquilos", "atentos", "en_peligro", "cercados"]
+ROLE_IDS = ["los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"]
+WOUND_IDS = ["golpe", "corte", "pinchazo"]
+SCALES = ("A", "B", "C")
+
+NEIGHBOUR_PARAMETERS = {
+    "hambre_umbral": ("hambre", 0, 100, "int"),
+    "hambre_variacion": ("hambre", 0, 100, "int"),
+    "robo_anio_emparentado": ("robos_anio", 0, 20, "num"),
+    "robo_anio_comarca": ("robos_anio", 0, 20, "num"),
+    "robo_anio_comarca_tope": ("robos_anio", 0, 20, "num"),
+    "robo_anio_fuera": ("robos_anio", 0, 20, "num"),
+    "robo_hambre": ("multiplicador", 0, 5, "num"),
+    "robo_cuentas": ("multiplicador", 0, 5, "num"),
+    "robo_estacion": ("multiplicador", 0, 5, "num"),
+    "robo_parentesco": ("multiplicador", 0, 5, "num"),
+    "parentesco_alto": ("parentesco", 0, 100, "int"),
+    "robo_fama_alta": ("multiplicador", 0, 5, "num"),
+    "fama_alta": ("fama", 0, 100, "int"),
+    "robo_fama_baja": ("multiplicador", 0, 5, "num"),
+    "fama_baja": ("fama", 0, 100, "int"),
+    "robo_dias_entre": ("dias", 0, 3650, "int"),
+    "fama_inicial": ("fama", 0, 100, "int"),
+    "fama_subir": ("fama", 0, 100, "int"),
+    "fama_bajar": ("fama", 0, 100, "int"),
+    "fama_vuelta_mes": ("fama", 0, 100, "int"),
+    "parentesco_boda": ("parentesco", 0, 100, "int"),
+    "parentesco_olvido_anios": ("anios", 0, 100, "int"),
+    "boda_anio": ("bodas_anio", 0, 20, "num"),
+    "boda_recelo_max": ("recelo", 0, 100, "int"),
+    "conflictos_abiertos_max": ("conflictos", 1, 10, "int"),
+    "tamano_hambre_anio": ("parte", 0, 1, "num"),
+}
+
+CONFLICT_PARAMETERS = {
+    "objetivo_anio_a": ("conflictos_anio", 0, 20, "num"),
+    "objetivo_anio_b": ("conflictos_anio", 0, 20, "num"),
+    "objetivo_anio_c": ("conflictos_anio", 0, 20, "num"),
+    "m1_dias_min": ("dias", 0, 3650, "int"),
+    "m1_dias_max": ("dias", 0, 3650, "int"),
+    "m2_dias_min": ("dias", 0, 3650, "int"),
+    "m2_dias_max": ("dias", 0, 3650, "int"),
+    "m3_dias_min": ("dias", 0, 3650, "int"),
+    "m3_dias_max": ("dias", 0, 3650, "int"),
+    "olvido_leve_anios_min": ("anios", 0, 100, "int"),
+    "olvido_leve_anios_max": ("anios", 0, 100, "int"),
+    "olvido_grave_anios_min": ("anios", 0, 100, "int"),
+    "olvido_grave_anios_max": ("anios", 0, 100, "int"),
+    "reincidencia_anios": ("anios", 0, 100, "int"),
+    "mediar_te_oyen": ("multiplicador", 0, 5, "num"),
+    "mediar_te_escuchan": ("multiplicador", 0, 5, "num"),
+    "mediar_te_siguen": ("multiplicador", 0, 5, "num"),
+    "mediar_mandas": ("multiplicador", 0, 5, "num"),
+    "mediar_pelea": ("multiplicador", 0, 5, "num"),
+    "mediar_prestigio_bien": ("prestigio", 0, 100, "int"),
+    "mediar_prestigio_mal": ("prestigio", 0, 100, "int"),
+    "razon_confianza_min": ("confianza", 0, 100, "int"),
+    "razon_confianza_max": ("confianza", 0, 100, "int"),
+    "razon_confianza_testigos": ("confianza", 0, 100, "int"),
+    "razon_error_prestigio": ("prestigio", 0, 100, "int"),
+    "zanjar_precio_leve": ("prestigio", 0, 100, "int"),
+    "zanjar_precio_medio": ("prestigio", 0, 100, "int"),
+    "zanjar_precio_grave": ("prestigio", 0, 100, "int"),
+    "zanjar_precio_vida": ("prestigio", 0, 100, "int"),
+    "zanjar_confianza_acata": ("confianza", 0, 100, "int"),
+    "zanjar_confianza_dificil": ("confianza", 0, 100, "int"),
+    "zanjar_negativa_media": ("parte", 0, 1, "num"),
+    "zanjar_negativa_dificil": ("parte", 0, 1, "num"),
+    "zanjar_confianza_negativa": ("confianza", 0, 100, "int"),
+    "zanjar_paga_si_niega": ("parte", 0, 1, "num"),
+    "convidar_prestigio_min": ("prestigio", 0, 100, "int"),
+    "convidar_prestigio_max": ("prestigio", 0, 100, "int"),
+    "muerto_orden_prestigio": ("prestigio", 0, 100, "int"),
+    "asamblea_parte_postura": ("postura", 0, 1, "num"),
+    "asamblea_pariente_postura": ("postura", 0, 1, "num"),
+    "asamblea_parte_confianza": ("factor", 0, 1, "num"),
+    "asamblea_parte_arrastre": ("factor", 0, 1, "num"),
+    "venganza_mes": ("parte", 0, 1, "num"),
+    "venganza_fuerte": ("multiplicador", 0, 5, "num"),
+    "venganza_mediacion": ("multiplicador", 0, 5, "num"),
+    "irse_plazo_dias": ("dias", 0, 3650, "int"),
+    "vecino_media_prob": ("parte", 0, 1, "num"),
+    "vecino_media_mult": ("multiplicador", 0, 5, "num"),
+    "vecino_media_recelo_max": ("recelo", 0, 100, "int"),
+    "hambre_frecuencia": ("multiplicador", 0, 5, "num"),
+    "herido_edad_min": ("anios", 0, 100, "int"),
+    "herido_edad_max": ("anios", 0, 100, "int"),
+    "muertes_violentas_permil": ("por_mil_anio", 0, 10, "num"),
+}
+
+WAR_PARAMETERS = {
+    "ladrones_min": ("personas", 0, 50, "int"),
+    "ladrones_max": ("personas", 0, 50, "int"),
+    "robo_vacas_min": ("cabezas", 0, 50, "int"),
+    "robo_vacas_max": ("cabezas", 0, 50, "int"),
+    "robo_menores_min": ("cabezas", 0, 50, "int"),
+    "robo_menores_max": ("cabezas", 0, 50, "int"),
+    "robo_peso_vaca": ("peso", 0, 10, "int"),
+    "robo_peso_menor": ("peso", 0, 10, "int"),
+    "deteccion_base": ("parte", 0, 1, "num"),
+    "deteccion_pastor": ("parte", 0, 1, "num"),
+    "deteccion_perro": ("multiplicador", 0, 5, "num"),
+    "deteccion_recinto": ("parte", 0, 1, "num"),
+    "exito_recinto": ("multiplicador", 0, 5, "num"),
+    "oidos_se_llevan": ("parte", 0, 1, "num"),
+    "jovenes_parte": ("parte", 0, 1, "num"),
+    "alcance_base": ("parte", 0, 1, "num"),
+    "alcance_franja": ("parte", 0, 1, "num"),
+    "alcance_minutos_punto": ("minutos", 1, 60, "int"),
+    "alcance_min": ("parte", 0, 1, "num"),
+    "alcance_max": ("parte", 0, 1, "num"),
+    "partida_max": ("personas", 0, 50, "int"),
+    "salir_ya_min": ("personas", 0, 50, "int"),
+    "salir_ya_max": ("personas", 0, 50, "int"),
+    "asustar_ventaja": ("multiplicador", 0, 5, "num"),
+    "asustar_huyen": ("parte", 0, 1, "num"),
+    "hablar_devuelven": ("parte", 0, 1, "num"),
+    "asaltos_max": ("asaltos", 1, 10, "int"),
+    "sorpresa": ("multiplicador", 0, 5, "num"),
+    "caza_divisor": ("niveles", 1, 20, "int"),
+    "caza_vecino_min": ("nivel", 0, 10, "int"),
+    "caza_vecino_max": ("nivel", 0, 10, "int"),
+    "huida_animo": ("parte", 0, 1, "num"),
+    "huida_heridos": ("parte", 0, 1, "num"),
+    "defensa_prestigio_min": ("prestigio", 0, 100, "int"),
+    "defensa_prestigio_max": ("prestigio", 0, 100, "int"),
+    "pedir_base_mujer": ("parte", 0, 1, "num"),
+    "pedir_base_chico": ("parte", 0, 1, "num"),
+    "pedir_base_chica": ("parte", 0, 1, "num"),
+    "pedir_tope": ("parte", 0, 1, "num"),
+    "pedir_caza_media": ("nivel", 0, 10, "int"),
+    "pedir_caza_media_mult": ("multiplicador", 0, 5, "num"),
+    "pedir_caza_alta": ("nivel", 0, 10, "int"),
+    "pedir_caza_alta_mult": ("multiplicador", 0, 5, "num"),
+    "pedir_prestigio_medio": ("prestigio", 0, 100, "int"),
+    "pedir_prestigio_medio_mult": ("multiplicador", 0, 5, "num"),
+    "pedir_prestigio_alto": ("prestigio", 0, 100, "int"),
+    "pedir_prestigio_alto_mult": ("multiplicador", 0, 5, "num"),
+    "pedir_casa_agraviada": ("multiplicador", 0, 5, "num"),
+    "pedir_pariente": ("multiplicador", 0, 5, "num"),
+    "pedir_pariente_generaciones": ("generaciones", 1, 10, "int"),
+    "pedir_audaz": ("multiplicador", 0, 5, "num"),
+    "pedir_prudente": ("multiplicador", 0, 5, "num"),
+    "pedir_edad_min": ("anios", 0, 100, "int"),
+    "pedir_joven_max": ("anios", 0, 100, "int"),
+    "pedir_mujer_max": ("anios", 0, 100, "int"),
+    "pedir_descanso_min": ("descanso", 0, 100, "int"),
+    "pedir_criatura_dias": ("dias", 0, 3650, "int"),
+    "pedir_repetir_dias": ("dias", 0, 3650, "int"),
+    "pedir_sin_jugador": ("parte", 0, 1, "num"),
+    "pedir_sin_jugador_caza": ("nivel", 0, 10, "int"),
+    "pedir_comentario_dias": ("dias", 0, 3650, "int"),
+    "pedir_prestigio_vuelta": ("prestigio", 0, 100, "int"),
+}
+
+
+def int_between(value, lo, hi) -> bool:
+    return is_int(value) and lo <= value <= hi
+
+
+def number_between(value, lo, hi) -> bool:
+    return is_number(value) and lo <= value <= hi
+
+
+def check_codes(rel, records, tipo, ids, errors) -> list:
+    """Records of a kind with dense fixed codes in file order; returns them."""
+    found = [r for r in records if isinstance(r, dict) and r.get("tipo") == tipo]
+    for n, rec in enumerate(found):
+        if rec.get("codigo") != n or n >= len(ids) or rec.get("id") != ids[n]:
+            errors.append(f"{rel} ({rec.get('id')}): '{tipo}' con 'codigo' {n} debe ser '{ids[n] if n < len(ids) else '?'}'")
+    if len(found) != len(ids):
+        errors.append(f"{rel}: se esperan {len(ids)} registros '{tipo}' ({', '.join(ids)})")
+    return found
+
+
+def check_params_of(rel, records, table, errors, kinds) -> dict:
+    seen: dict = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        if rec.get("tipo") == "parametro":
+            check_named_parameters(rel, where, rec, table, seen, errors)
+        elif rec.get("tipo") not in kinds:
+            errors.append(f"{where}: 'tipo' desconocido")
+    for rid in table:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    return seen
+
+
+def check_neighbours(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::neighbours_from_json (sim/src/conflict_data.cpp), file vecinos.json (ADR 0063)."""
+    seen = check_params_of(rel, records, NEIGHBOUR_PARAMETERS, errors, {"vecino", "ruina"})
+    sites = ids_in("yacimientos.json")
+    for rec in (r for r in records if isinstance(r, dict) and r.get("tipo") in ("vecino", "ruina")):
+        where = f"{rel} ({rec.get('id')})"
+        for key in ("nombre_mapa", "habla"):
+            check_text(where, rec, key, errors)
+        if not isinstance(rec.get("rumbo"), str) or not 1 <= len(rec["rumbo"]) <= 3:
+            errors.append(f"{where}: 'rumbo' debe ser un rumbo de la rosa (p. ej. SSE)")
+        if not int_between(rec.get("distancia_m"), 1, 200000):
+            errors.append(f"{where}: 'distancia_m' debe ser un entero 1-200000")
+        if "rumbo_grados" in rec and not int_between(rec["rumbo_grados"], 0, 359):
+            errors.append(f"{where}: 'rumbo_grados' debe ser 0-359")
+        if "yacimiento" in rec and rec["yacimiento"] not in sites:
+            errors.append(f"{where}: 'yacimiento' desconocido")
+    for rec in check_codes(rel, records, "vecino", NEIGHBOUR_IDS, errors):
+        where = f"{rel} ({rec.get('id')})"
+        cls = rec.get("clase")
+        if cls not in ("simulado", "castro", "grupo"):
+            errors.append(f"{where}: 'clase' debe ser simulado, castro o grupo")
+        if rec.get("escala") not in ("B", "C"):
+            errors.append(f"{where}: 'escala' debe ser B o C")
+        if rec.get("robo") not in ("emparentado", "comarca", "fuera"):
+            errors.append(f"{where}: 'robo' debe ser emparentado, comarca o fuera")
+        rng = rec.get("distancia_rango_m")
+        if rng is not None and not (isinstance(rng, list) and len(rng) == 2 and all(int_between(x, 1, 200000) for x in rng)
+                                    and rng[0] <= rec.get("distancia_m", 0) <= rng[1]):
+            errors.append(f"{where}: 'distancia_rango_m' debe ser [min, max] con distancia_m dentro")
+        walk = rec.get("minutos")
+        if not (isinstance(walk, list) and len(walk) == 2 and all(int_between(x, 1, 2000) for x in walk) and walk[0] <= walk[1]):
+            errors.append(f"{where}: 'minutos' debe ser [min, max] en 1-2000")
+        size = rec.get("tamano")
+        if (size is not None) != (cls == "castro"):
+            errors.append(f"{where}: 'tamano' lo lleva un castro y solo él")
+        if isinstance(size, dict) and not (all(int_between(size.get(k), 1, 5000) for k in ("valor", "minimo", "maximo"))
+                                           and size["minimo"] <= size["valor"] <= size["maximo"]):
+            errors.append(f"{where}: 'tamano' necesita minimo <= valor <= maximo")
+        phases = rec.get("fases")
+        if phases is not None:
+            last = None
+            for ph in phases if isinstance(phases, list) else [None]:
+                if not (isinstance(ph, dict) and int_between(ph.get("desde"), -10000, 2000)
+                        and int_between(ph.get("hasta"), -10000, 2000) and ph["desde"] <= ph["hasta"]
+                        and ph.get("certeza") in VALID_CERTAINTY):
+                    errors.append(f"{where}: cada fase necesita desde <= hasta y certeza")
+                    break
+                if last is not None and last >= ph["desde"]:
+                    errors.append(f"{where}: fases fuera de orden")
+                last = ph["hasta"]
+        if cls == "castro" and not phases:
+            errors.append(f"{where}: un castro necesita 'fases'")
+        if cls == "simulado" and "yacimiento" not in rec:
+            errors.append(f"{where}: un vecino simulado toma sus fases de su 'yacimiento'")
+        if not int_between(rec.get("parentesco_inicial"), 0, 100):
+            errors.append(f"{where}: 'parentesco_inicial' debe ser 0-100")
+        if not isinstance(rec.get("lindes"), bool):
+            errors.append(f"{where}: 'lindes' debe ser true o false")
+        if rec.get("fuego") not in ("si", "no", "por_rio"):
+            errors.append(f"{where}: 'fuego' debe ser si, no o por_rio")
+        for key in ("peso_mediar", "peso_boda"):
+            if not number_between(rec.get(key), 0, 10):
+                errors.append(f"{where}: '{key}' debe ser 0-10")
+        if rec.get("escala") == "C" and is_number(rec.get("peso_mediar")) and rec["peso_mediar"] > 0:
+            errors.append(f"{where}: nadie de la escala C media (P602)")
+    if len(seen) == len(NEIGHBOUR_PARAMETERS):
+        if seen["fama_baja"] >= seen["fama_alta"]:
+            errors.append(f"{rel}: fama_baja debe ser menor que fama_alta")
+        if seen["robo_anio_comarca"] > seen["robo_anio_comarca_tope"]:
+            errors.append(f"{rel}: robo_anio_comarca no puede pasar de robo_anio_comarca_tope")
+
+
+def check_shares(rel, where, rec, errors) -> dict:
+    rep = rec.get("reparto")
+    if not isinstance(rep, dict) or any(k not in SCALES or not number_between(v, 0, 1) for k, v in rep.items()):
+        errors.append(f"{where}: 'reparto' debe ser {{A, B, C}} con partes 0-1")
+        return {}
+    return rep
+
+
+def check_conflicts(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::conflicts_from_json (sim/src/conflict_data.cpp), file conflictos.json (ADR 0063)."""
+    seen = check_params_of(rel, records, CONFLICT_PARAMETERS, errors,
+                           {"causa", "desenlace", "factor", "compensacion", "violencia"})
+    for tipo, ids in (("causa", CONFLICT_CAUSE_IDS), ("desenlace", CONFLICT_OUTCOME_IDS)):
+        sums = {s: [] for s in SCALES}
+        for rec in check_codes(rel, records, tipo, ids, errors):
+            where = f"{rel} ({rec.get('id')})"
+            for k, v in check_shares(rel, where, rec, errors).items():
+                sums[k].append(v)
+            if rec.get("entrega") not in ("C1", "C2"):
+                errors.append(f"{where}: 'entrega' debe ser C1 o C2")
+            if tipo == "causa":
+                if not int_between(rec.get("peso"), 1, 4):
+                    errors.append(f"{where}: 'peso' debe ser 1-4")
+                if rec.get("disparador") not in CONFLICT_TRIGGER_IDS:
+                    errors.append(f"{where}: 'disparador' desconocido")
+                months = rec.get("meses_mas", [])
+                if not isinstance(months, list) or not all(int_between(m, 1, 12) for m in months):
+                    errors.append(f"{where}: 'meses_mas' lleva meses 1-12")
+            else:
+                if not int_between(rec.get("recelo"), 0, 100):
+                    errors.append(f"{where}: 'recelo' debe ser 0-100")
+                if not isinstance(rec.get("abre_conflicto"), bool):
+                    errors.append(f"{where}: 'abre_conflicto' debe ser true o false")
+        for scale, values in sums.items():
+            if values and abs(sum(values) - 1) > 1e-6:
+                errors.append(f"{rel}: el reparto de '{tipo}' en la escala {scale} suma {sum(values):.4f}, no 1")
+    for rec in check_codes(rel, records, "factor", CONFLICT_FACTOR_IDS, errors):
+        eff = rec.get("efectos")
+        if not isinstance(eff, dict) or not eff or any(k not in CONFLICT_OUTCOME_IDS or not number_between(v, 0, 5)
+                                                       for k, v in eff.items()):
+            errors.append(f"{rel} ({rec.get('id')}): 'efectos' lleva desenlaces conocidos con multiplicadores 0-5")
+    weights = []
+    for rec in (r for r in records if isinstance(r, dict) and r.get("tipo") == "compensacion"):
+        where = f"{rel} ({rec.get('id')})"
+        weights.append(rec.get("peso"))
+        if rec.get("especie") not in ("comida", "menor", "vaca"):
+            errors.append(f"{where}: 'especie' debe ser comida, menor o vaca")
+        vals = [rec.get(k) for k in ("cabezas_min", "tipico_min", "tipico_max", "cabezas_max")]
+        if not all(int_between(v, 0, 50) for v in vals) or vals != sorted(vals):
+            errors.append(f"{where}: cabezas_min <= tipico_min <= tipico_max <= cabezas_max")
+        if ("jornadas_min" in rec) != ("jornadas_max" in rec) or ("jornadas_min" in rec and not (
+                int_between(rec["jornadas_min"], 1, 60) and int_between(rec["jornadas_max"], 1, 60)
+                and rec["jornadas_min"] <= rec["jornadas_max"])):
+            errors.append(f"{where}: jornadas_min y jornadas_max van juntas, 1-60")
+    if sorted(w for w in weights if is_int(w)) != [1, 2, 3, 4] or len(weights) != 4:
+        errors.append(f"{rel}: se espera una 'compensacion' por peso 1-4")
+    scales = []
+    for rec in (r for r in records if isinstance(r, dict) and r.get("tipo") == "violencia"):
+        where = f"{rel} ({rec.get('id')})"
+        scales.append(rec.get("escala"))
+        if not (int_between(rec.get("heridos_min"), 1, 20) and int_between(rec.get("heridos_max"), 1, 20)
+                and rec["heridos_min"] <= rec["heridos_max"]):
+            errors.append(f"{where}: 1 <= heridos_min <= heridos_max")
+        parts = [rec.get(k) for k in ("golpe", "corte", "pinchazo", "muerte", "muerte_min", "muerte_max")]
+        if not all(number_between(v, 0, 1) for v in parts):
+            errors.append(f"{where}: las partes deben ser 0-1")
+        elif abs(sum(parts[:4]) - 1) > 1e-6 or not parts[4] <= parts[3] <= parts[5]:
+            errors.append(f"{where}: golpe + corte + pinchazo + muerte = 1 y muerte_min <= muerte <= muerte_max")
+    if sorted(s for s in scales if isinstance(s, str)) != list(SCALES) or len(scales) != 3:
+        errors.append(f"{rel}: se espera un registro 'violencia' por escala A, B y C")
+    if len(seen) == len(CONFLICT_PARAMETERS):
+        for lo, hi in (("m1_dias_min", "m1_dias_max"), ("m2_dias_min", "m2_dias_max"), ("m3_dias_min", "m3_dias_max"),
+                       ("olvido_leve_anios_min", "olvido_leve_anios_max"),
+                       ("olvido_grave_anios_min", "olvido_grave_anios_max"),
+                       ("razon_confianza_min", "razon_confianza_max"),
+                       ("convidar_prestigio_min", "convidar_prestigio_max"), ("herido_edad_min", "herido_edad_max")):
+            if seen[lo] > seen[hi]:
+                errors.append(f"{rel}: {lo} no puede ser mayor que {hi}")
+        prices = [seen[f"zanjar_precio_{w}"] for w in ("leve", "medio", "grave", "vida")]
+        if prices != sorted(prices):
+            errors.append(f"{rel}: los precios de zanjar deben subir con el peso")
+        if seen["zanjar_confianza_dificil"] >= seen["zanjar_confianza_acata"]:
+            errors.append(f"{rel}: zanjar_confianza_dificil debe ser menor que zanjar_confianza_acata")
+
+
+def check_war(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::war_from_json (sim/src/conflict_data.cpp), file guerra.json (ADR 0063)."""
+    seen = check_params_of(rel, records, WAR_PARAMETERS, errors, {"postura", "papel", "herida"})
+    for rec in check_codes(rel, records, "postura", STANCE_IDS, errors):
+        ok = (int_between(rec.get("deteccion"), 0, 100) and number_between(rec.get("robo"), 0, 5)
+              and number_between(rec.get("pasto"), 0, 2) and int_between(rec.get("confianza_semana"), 0, 20)
+              and int_between(rec.get("dias_sin_motivo"), 0, 365)
+              and all(isinstance(rec.get(k), bool) for k in ("vigia", "ganado_casas", "trabajo_fuera"))
+              and rec.get("entrega") in ("G1", "G3"))
+        if not ok:
+            errors.append(f"{rel} ({rec.get('id')}): una postura necesita todos sus campos en rango")
+    for rec in check_codes(rel, records, "papel", ROLE_IDS, errors):
+        lo, hi = rec.get("edad_min"), rec.get("edad_max")
+        ok = (int_between(lo, 0, 100) and int_between(hi, 0, 100) and (hi == 0 or lo <= hi)
+              and rec.get("sexo") in ("hombre", "cualquiera") and isinstance(rec.get("se_pide"), bool)
+              and rec.get("entrega") in ("G1", "G3"))
+        if not ok:
+            errors.append(f"{rel} ({rec.get('id')}): un papel necesita edad_min <= edad_max (0 = sin tope), sexo, "
+                          "se_pide y entrega")
+    for rec in check_codes(rel, records, "herida", WOUND_IDS, errors):
+        ok = (int_between(rec.get("dias_min"), 1, 365) and int_between(rec.get("dias_max"), 1, 365)
+              and rec["dias_min"] <= rec["dias_max"] and number_between(rec.get("rendimiento"), 0, 1)
+              and isinstance(rec.get("cama"), bool) and number_between(rec.get("infeccion"), 0, 1))
+        if not ok:
+            errors.append(f"{rel} ({rec.get('id')}): una herida necesita dias_min <= dias_max, rendimiento, cama e "
+                          "infeccion")
+    if len(seen) == len(WAR_PARAMETERS):
+        for lo, hi in (("ladrones_min", "ladrones_max"), ("robo_vacas_min", "robo_vacas_max"),
+                       ("robo_menores_min", "robo_menores_max"), ("salir_ya_min", "salir_ya_max"),
+                       ("caza_vecino_min", "caza_vecino_max"), ("defensa_prestigio_min", "defensa_prestigio_max"),
+                       ("pedir_caza_media", "pedir_caza_alta"), ("pedir_prestigio_medio", "pedir_prestigio_alto"),
+                       ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max")):
+            if seen[lo] > seen[hi]:
+                errors.append(f"{rel}: {lo} no puede ser mayor que {hi}")
+        if seen["ladrones_min"] < 1 or seen["salir_ya_max"] > seen["partida_max"]:
+            errors.append(f"{rel}: al menos un ladrón, y no más perseguidores que partida_max")
+
 
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
@@ -2212,6 +2613,7 @@ SCHEMA_CHECKS = {
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones, "mando": check_prestige,
+    "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
 }
 
 

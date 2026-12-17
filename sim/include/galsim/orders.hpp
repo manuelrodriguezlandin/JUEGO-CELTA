@@ -72,6 +72,9 @@ inline constexpr std::uint32_t kClearLand = 111;          // p0 tenths of a hect
 inline constexpr std::uint32_t kSolsticeFeast = 112;      // p0 days of food per house
 inline constexpr std::uint32_t kFirstProposal = kRoofOrField;
 inline constexpr std::uint32_t kLastProposal = kSolsticeFeast;
+// Reserved for C1 (ADR 0063 §3, P659): «compensar, deslindar o apartar», target
+// the conflict. It joins is_proposal (and asamblea.json) in stage 5.
+inline constexpr std::uint32_t kSettleProposal = 113;
 // Answers to a dilemma (p0 dilemma number, p1 option, p2 amount, p3 insist).
 inline constexpr std::uint32_t kDilemmaSpringGap = 200;   // target: the house in need
 inline constexpr std::uint32_t kDilemmaRainOnCrop = 201;  // target: the settlement
@@ -113,6 +116,34 @@ inline constexpr std::uint32_t kCommandErrand = 750;  // target person; p0 erran
 inline constexpr std::uint32_t kImpose = 751;         // target: the order id of a lost proposal of this season (assembly)
 inline constexpr std::uint32_t kFirstCommand = 750;
 inline constexpr std::uint32_t kLastCommand = 759;
+// Reserved for C1 + G1 (ADR 0063 §3): not designed for the world yet (rejected
+// as kUnknownKind) until the stage that brings their system.
+// G1, stage 4 (P664): stance, role, chase, encounter (804-809 reserved).
+inline constexpr std::uint32_t kStance = 800;
+inline constexpr std::uint32_t kRole = 801;
+inline constexpr std::uint32_t kChase = 802;
+inline constexpr std::uint32_t kEncounter = 803;
+inline constexpr std::uint32_t kFirstWar = 800;
+inline constexpr std::uint32_t kLastWar = 809;
+// El común, stage 5: mediate, pay, feast, stand firm, settle, command to
+// comply, ask a neighbour to mediate, let it be.
+inline constexpr std::uint32_t kMediate = 820;
+inline constexpr std::uint32_t kPayCompensation = 821;
+inline constexpr std::uint32_t kFeastPeace = 822;
+inline constexpr std::uint32_t kStandFirm = 823;
+inline constexpr std::uint32_t kSettle = 824;
+inline constexpr std::uint32_t kCommandComply = 825;
+inline constexpr std::uint32_t kAskNeighbour = 826;
+inline constexpr std::uint32_t kLetBe = 827;
+// Una vida, stage 6 (of the day being lived): testify or keep quiet, take
+// sides, ask forgiveness, offer to pay, take revenge (835-839 reserved).
+inline constexpr std::uint32_t kTestify = 830;
+inline constexpr std::uint32_t kTakeSides = 831;
+inline constexpr std::uint32_t kApologise = 832;
+inline constexpr std::uint32_t kOfferPay = 833;
+inline constexpr std::uint32_t kRevenge = 834;
+inline constexpr std::uint32_t kFirstConflict = 820;
+inline constexpr std::uint32_t kLastConflict = 839;
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
 constexpr bool is_zone(std::uint32_t kind) noexcept {

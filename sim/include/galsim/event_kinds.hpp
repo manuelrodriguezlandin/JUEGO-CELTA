@@ -174,6 +174,26 @@ inline constexpr std::uint32_t kRankChange = 50;
 // value = 1 when it rises, 0 when it fades.
 inline constexpr std::uint32_t kRivalVoice = 51;
 
+// Conflicts, neighbours and war of C1 + G1 (ADR 0063 §4), reserved 52-69:
+// nothing records them yet; each stage fixes its subject, object and value
+// here when it starts recording.
+inline constexpr std::uint32_t kConflictOpened = 52;
+inline constexpr std::uint32_t kConflictStep = 53;
+inline constexpr std::uint32_t kConflictClosed = 54;
+inline constexpr std::uint32_t kCompensationPaid = 55;
+inline constexpr std::uint32_t kIntervention = 56;
+inline constexpr std::uint32_t kWound = 57;
+inline constexpr std::uint32_t kLifeGrievance = 58;
+inline constexpr std::uint32_t kRevenge = 59;
+inline constexpr std::uint32_t kNeighbourMarriage = 60;
+inline constexpr std::uint32_t kNeighbourMediation = 61;
+inline constexpr std::uint32_t kCattleTheft = 62;
+inline constexpr std::uint32_t kChase = 63;
+inline constexpr std::uint32_t kClash = 64;
+inline constexpr std::uint32_t kStanceChange = 65;
+inline constexpr std::uint32_t kAskToGo = 66;
+inline constexpr std::uint32_t kLastConflictEvent = 69;  // 67-69 reserved
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
