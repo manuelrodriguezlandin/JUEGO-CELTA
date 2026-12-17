@@ -112,13 +112,20 @@ std::vector<DayWeather> weather_year(const World& world, const FoodData& data, s
 }
 
 const DayWeather& DailyWeather::today(const World& world, const FoodData& data, const YearWeather* year) {
-    if (valid_ && day_ == world.days_elapsed()) {
+    return ahead(world, data, year, 0);
+}
+
+const DayWeather& DailyWeather::ahead(const World& world, const FoodData& data, const YearWeather* year,
+                                      std::int64_t days_ahead) {
+    const std::int64_t day = world.days_elapsed() + days_ahead;
+    if (valid_ && day_ == day) {
         const bool modified = year != nullptr && year->year == year_;
         if (modified == modified_ && (modified ? year->wet : false) == wet_ && (modified ? year->events : 0U) == events_) {
             return days_[index_];
         }
     }
-    const AgriculturalDay a = agricultural_day(world.date(), data.climate.year_start_day);
+    const Date date = days_ahead == 0 ? world.date() : date_from_days(world.config().start_year, day);
+    const AgriculturalDay a = agricultural_day(date, data.climate.year_start_day);
     const bool modified = year != nullptr && year->year == a.year;
     const bool wet = modified && year->wet;
     const std::uint32_t events = modified ? year->events : 0;
@@ -130,7 +137,7 @@ const DayWeather& DailyWeather::today(const World& world, const FoodData& data, 
         wet_ = wet;
         events_ = events;
     }
-    day_ = world.days_elapsed();
+    day_ = day;
     index_ = static_cast<std::size_t>(a.index);
     return days_[index_];
 }

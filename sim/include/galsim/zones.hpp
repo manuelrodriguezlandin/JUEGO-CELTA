@@ -389,7 +389,8 @@ struct CastroZones {
     // P512: the acorn factor of the year (drawn on 1 September; 1 before the first draw).
     Fixed acorn_factor = Fixed::one();
     std::int32_t acorn_year = 0;    // year of the draw (0: none yet)
-    std::int64_t acorn_kcal = 0;    // acorns brought for the houses' stores since enabled (what does not fit stays in the wood)
+    std::int64_t acorn_kcal = 0;    // acorns brought for the houses' stores since enabled
+    std::vector<PersonId> acorn_full;  // houses with the store full this autumn (sorted; cleared on 1 September; P592)
     friend bool operator==(const CastroZones&, const CastroZones&) = default;
 };
 
@@ -434,6 +435,9 @@ public:
     // Kcal of acorns a person brought yesterday from an oak wood zone, for the
     // house's acorn store (P512; the food caps it at bellota_max_semanas).
     std::int64_t delivered_acorns(PersonId id) const noexcept;
+    // Whether a house's acorn store is full this autumn (P592): its members
+    // gather "where it falls", not in an oak zone (the agenda and the zones).
+    bool acorns_full(SettlementId settlement, PersonId house) const noexcept;
     // Whether the person is away on an errand today (eats what they carried).
     bool away(PersonId id, std::int64_t today) const noexcept { return errand_today(id, today) != nullptr; }
 

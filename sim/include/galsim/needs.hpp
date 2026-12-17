@@ -381,6 +381,9 @@ public:
     // Today's weather (weather.hpp), the same for every castro of the district;
     // a dry day without the food. Known before the agenda plans.
     const DayWeather& weather_today(const World& world) const;
+    // Tomorrow's weather (for the text's warnings; the modifiers of the year
+    // as the food has them today). Derived, outside the hash.
+    const DayWeather& weather_tomorrow(const World& world) const;
     // In bed or at home with fever (yesterday's state): the agenda leaves them
     // resting at home, without fixed tasks (§27.1, §28.1).
     bool bedridden(PersonId id) const noexcept;
@@ -486,6 +489,7 @@ private:
     std::array<Fixed, needs_code::kSites> walk_{};  // the cost of the walk from each place to sleep
     TestOptions test_;
     mutable DailyWeather weather_;  // derived cache, never saved
+    mutable DailyWeather tomorrow_;  // the same, for weather_tomorrow
     std::vector<HouseHealth> houses_;  // scratch of on_day
     std::vector<PersonId> locals_;     // scratch of on_day: the living of castros with needs
     struct Dawn {

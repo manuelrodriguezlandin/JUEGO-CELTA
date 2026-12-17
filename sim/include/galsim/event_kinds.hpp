@@ -153,6 +153,9 @@ inline constexpr std::uint32_t kFirewood = 45;
 // kAcornYear: the acorns of the year, drawn on 1 September (P512). subject =
 // settlement, value = the year's factor in hundredths (vecería).
 inline constexpr std::uint32_t kAcornYear = 46;
+// kAcornFull: a house's acorn store is full this autumn; it no longer goes to
+// the oak zone (P592). subject = the house (its lowest member), object = settlement.
+inline constexpr std::uint32_t kAcornFull = 47;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

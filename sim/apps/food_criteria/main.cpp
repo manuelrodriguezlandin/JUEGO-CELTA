@@ -77,6 +77,8 @@ struct RunResult {
     // From the threshing of year 1 to that of year 2 (P110).
     int deaths_window = 0;
     int deaths_window_vulnerable = 0;
+    int deaths_window_hunger = 0;  // of deaths_window: long hunger (C3c by cause)
+    int deaths_window_chest = 0;   // of deaths_window: mal de pecho
     double work_apr_jul_y2 = 0;
     Violations v;
 };
@@ -87,10 +89,19 @@ std::int64_t stores_of(const std::vector<HouseFood>& houses) {
     return s;
 }
 
+bool g_construction = true;  // --sin-obras
+bool g_skills = true;        // --sin-habilidades
+bool g_needs = true;  // --sin-necesidades: without rest, cold and health (ADR 0047, 0049), to compare
+bool g_zones = true;  // --sin-zonas: the castro without the zones (ADR 0059), to compare
+
 RunResult run(std::uint64_t seed, const RunOptions& opts, const std::string& data_dir, bool detail = false) {
     RunResult r;
     FoundingOptions fo;
     fo.agenda = true;
+    fo.zones = g_zones;
+    fo.needs = g_needs;
+    fo.construction = g_construction;
+    fo.skills = g_skills;
     fo.forced_first_year = opts.year_class;
     fo.forced_first_events = opts.events;
     FoundingSetup setup = create_founding(seed, from_bce(300), data_dir, fo);
@@ -169,6 +180,8 @@ RunResult run(std::uint64_t seed, const RunOptions& opts, const std::string& dat
                 }
                 if (day > h1 && day <= h2) {
                     ++r.deaths_window;
+                    if (e.value == death_cause::kHunger) ++r.deaths_window_hunger;
+                    if (e.value == death_cause::kRespiratory) ++r.deaths_window_chest;
                     if (age < p.hunger_child_age || age >= p.hunger_elder_age) ++r.deaths_window_vulnerable;
                 }
             }
@@ -252,6 +265,14 @@ int main(int argc, char** argv) {
             pairs = std::atoi(argv[++i]);
         } else if (arg == "--datos" && i + 1 < argc) {
             data_dir = argv[++i];
+        } else if (arg == "--sin-necesidades") {
+            g_needs = false;
+        } else if (arg == "--sin-obras") {
+            g_construction = false;
+        } else if (arg == "--sin-habilidades") {
+            g_skills = false;
+        } else if (arg == "--sin-zonas") {
+            g_zones = false;
         } else if (arg == "--solo" && i + 1 < argc) {
             only = argv[++i];
         } else if (arg == "--detalle" && i + 1 < argc) {
@@ -375,6 +396,9 @@ int main(int argc, char** argv) {
     // C3 and C4: pairs, two years, bad / scarce vs normal.
     if (wanted("C3") || wanted("C4")) {
         std::int64_t d_normal = 0, d_bad = 0, d_scarce = 0, v_normal = 0, v_bad = 0;
+        // By cause (hunger, mal de pecho): normal, bad, scarce.
+        std::int64_t hunger[3] = {0, 0, 0};
+        std::int64_t chest[3] = {0, 0, 0};
         double w_normal = 0, w_bad = 0;
         int acorn_more = 0;
         const auto acorn_share = [](const RunResult& r) {
@@ -396,6 +420,12 @@ int main(int argc, char** argv) {
             d_normal += n.deaths_window;
             d_bad += b.deaths_window;
             d_scarce += c.deaths_window;
+            hunger[0] += n.deaths_window_hunger;
+            hunger[1] += b.deaths_window_hunger;
+            hunger[2] += c.deaths_window_hunger;
+            chest[0] += n.deaths_window_chest;
+            chest[1] += b.deaths_window_chest;
+            chest[2] += c.deaths_window_chest;
             v_normal += n.deaths_window_vulnerable;
             v_bad += b.deaths_window_vulnerable;
             w_normal += n.work_apr_jul_y2;
@@ -411,6 +441,21 @@ int main(int argc, char** argv) {
                          true, bad >= 30 && bad <= 150});
         lines.push_back({"C3b", "año malo: ≥ 60 % del exceso en menores de 5 y mayores de 60", fmt("%.1f %%", vuln), true,
                          vuln >= 60});
+        {
+            const std::int64_t all[3] = {d_normal, d_bad, d_scarce};
+            const char* names[3] = {"normal", "malo", "escasez"};
+            std::printf("Muertes de trilla a trilla por causa (hambre · mal de pecho · fondo y lo demás):\n");
+            for (int k = 0; k < 3; ++k) {
+                std::printf("  %-8s %5lld · %5lld · %5lld  (total %lld)\n", names[k], static_cast<long long>(hunger[k]),
+                            static_cast<long long>(chest[k]), static_cast<long long>(all[k] - hunger[k] - chest[k]),
+                            static_cast<long long>(all[k]));
+            }
+            for (int k = 1; k < 3; ++k) {
+                std::printf("  de más en %-8s: hambre %+lld · mal de pecho %+lld · fondo %+lld\n", names[k],
+                            static_cast<long long>(hunger[k] - hunger[0]), static_cast<long long>(chest[k] - chest[0]),
+                            static_cast<long long>((all[k] - hunger[k] - chest[k]) - (all[0] - hunger[0] - chest[0])));
+            }
+        }
         lines.push_back({"C3c", "escasez frente a normal: de 0 a +15 % de muertes", fmt("%+.1f %%", scarce), true,
                          scarce >= 0 && scarce <= 15});
         const double more = pct(acorn_more, pairs);

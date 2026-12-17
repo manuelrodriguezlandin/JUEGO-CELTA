@@ -586,6 +586,12 @@ const DayWeather& NeedsSystem::weather_today(const World& world) const {
     return weather_.today(world, food_->data(), &food_->weather());
 }
 
+const DayWeather& NeedsSystem::weather_tomorrow(const World& world) const {
+    static const DayWeather kDryDay{};
+    if (food_ == nullptr) return kDryDay;
+    return tomorrow_.ahead(world, food_->data(), &food_->weather(), 1);
+}
+
 Fixed NeedsSystem::respiratory_share(SettlementId settlement, std::int64_t age_years) const noexcept {
     if (test_.no_health || !enabled_for(settlement)) return Fixed::zero();
     const NeedsParams& p = data_.params;

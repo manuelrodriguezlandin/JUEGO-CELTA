@@ -1647,6 +1647,8 @@ void AgendaSystem::plan_today(const World& world) {
                     continue;
                 }
                 const std::int64_t min_age = std::max<std::int64_t>({params.work_age, activity.min_age, kind.min_age});
+                // P592: an oak zone in the acorn months takes nobody of a house with its store full.
+                const bool acorn_zone = z.kind == zone_code::kGather && kind.acorns_at(z.site, month);
                 std::array<std::uint16_t, 32> busy{};
                 pool.clear();
                 Rng rng = world.stream(stream_key(kPurposeZone, std::uint64_t{z.id} * 2 + s, static_cast<std::uint64_t>(today)));
@@ -1654,6 +1656,7 @@ void AgendaSystem::plan_today(const World& world) {
                     const Facts& f = facts[id];
                     if (!f.planned || all[id - 1].home != z.settlement) continue;
                     if (owner_house != kNobody && house_of[id - 1] != owner_house) continue;
+                    if (acorn_zone && zones_->acorns_full(z.settlement, house_of[id - 1])) continue;
                     if (!has_slot(free_[id - 1], s) || zone_tag_[id - 1][s] != 0) continue;
                     if (f.age < min_age || (f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) continue;
                     if (needs_ != nullptr) {

@@ -219,6 +219,7 @@ private:
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;
     std::string acorn_year_line(const Event& event) const;
+    std::string acorn_full_line(const Event& event) const;  // P592
     std::vector<std::pair<std::int64_t, std::string>> firewood_lines(std::span<const Event* const> events) const;
 
     // The person mode (person_mode.cpp).

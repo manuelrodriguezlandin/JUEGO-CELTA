@@ -9,6 +9,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/serialization.hpp"
 #include "galsim/skills.hpp"
@@ -639,6 +640,11 @@ std::int64_t ZonesSystem::delivered_kcal(PersonId id) const noexcept {
     return id != kNobody && id <= people_.size() ? people_[id - 1].pending : 0;
 }
 
+bool ZonesSystem::acorns_full(SettlementId settlement, PersonId house) const noexcept {
+    const CastroZones* c = castro(settlement);
+    return c != nullptr && std::binary_search(c->acorn_full.begin(), c->acorn_full.end(), house);
+}
+
 std::int64_t ZonesSystem::delivered_acorns(PersonId id) const noexcept {
     return id != kNobody && id <= people_.size() ? people_[id - 1].pending_acorns : 0;
 }
@@ -762,7 +768,18 @@ void ZonesSystem::on_day(World& world) {
             Rng rng = world.stream(stream_key(kPurposeAcorn, c.id, static_cast<std::uint64_t>(static_cast<std::int64_t>(date.year))));
             c.acorn_factor = gather.acorn_year_min + (gather.acorn_year_max - gather.acorn_year_min) * rng.uniform_fixed();
             c.acorn_year = date.year;
+            c.acorn_full.clear();
             world.record_event(event_kind::kAcornYear, c.id, 0, (c.acorn_factor * Fixed::from_int(100)).round_int());
+        }
+        // Houses whose acorn store the food filled today (P592).
+        if (food_ != nullptr) {
+            for (const PersonId h : food_->acorns_filled()) {
+                if (h == kNobody || h > all.size() || all[h - 1].home != c.id) continue;
+                const auto it = std::lower_bound(c.acorn_full.begin(), c.acorn_full.end(), h);
+                if (it != c.acorn_full.end() && *it == h) continue;
+                c.acorn_full.insert(it, h);
+                world.record_event(event_kind::kAcornFull, h, c.id, 0);
+            }
         }
         // Growth of the stocks.
         for (std::size_t k = 0; k < kKinds; ++k) {
@@ -843,6 +860,11 @@ void ZonesSystem::on_day(World& world) {
                         }
                         if (kind == kField && (candidate.owner == kNobody || house == kNobody ||
                                                agenda_->household_of(candidate.owner) != house)) {
+                            continue;
+                        }
+                        // P592: a house with its acorn store full gathers where it falls.
+                        if (kind == kGather && data_.kinds[kGather].acorns_at(candidate.site, month) &&
+                            house != kNobody && acorns_full(c->id, house)) {
                             continue;
                         }
                         // Past its quota (or cleared) a stock zone takes nobody
@@ -1699,6 +1721,8 @@ std::uint64_t ZonesSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(c.acorn_factor.raw()));
         h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.acorn_year)));
         h = hash_mix(h, static_cast<std::uint64_t>(c.acorn_kcal));
+        h = hash_mix(h, c.acorn_full.size());
+        for (const PersonId house : c.acorn_full) h = hash_mix(h, house);
     }
     h = hash_mix(h, zones_.size());
     for (const Zone& z : zones_) {
@@ -1820,6 +1844,8 @@ void ZonesSystem::save(Writer& out) const {
         out.i64(c.acorn_factor.raw());
         out.i32(c.acorn_year);
         out.i64(c.acorn_kcal);
+        out.u32(static_cast<std::uint32_t>(c.acorn_full.size()));
+        for (const PersonId house : c.acorn_full) out.u32(house);
     }
     // The acorns brought today, for the stores tomorrow (P512): (person, kcal).
     std::uint32_t with_acorns = 0;
@@ -1962,6 +1988,13 @@ bool ZonesSystem::load(Reader& in) {
                 c.acorn_factor = Fixed::from_raw(in.i64());
                 c.acorn_year = in.i32();
                 c.acorn_kcal = in.i64();
+                const std::uint32_t full = in.u32();
+                if (!in.ok() || full > static_cast<std::uint32_t>(c.houses) + 64 || full > in.remaining() / 4) return false;
+                c.acorn_full.resize(full);
+                for (PersonId& house : c.acorn_full) house = in.u32();
+                for (std::size_t i = 0; i < c.acorn_full.size(); ++i) {
+                    if (c.acorn_full[i] == kNobody || (i > 0 && c.acorn_full[i - 1] >= c.acorn_full[i])) return false;
+                }
                 if (!in.ok() || !amount_ok(c.run_minutes) || !amount_ok(c.run_slots) || !amount_ok(c.poor_nights) ||
                     !amount_ok(c.cold_nights) || c.acorn_factor < Fixed::zero() || c.acorn_factor > Fixed::from_int(5) ||
                     !amount_ok(c.acorn_kcal)) {

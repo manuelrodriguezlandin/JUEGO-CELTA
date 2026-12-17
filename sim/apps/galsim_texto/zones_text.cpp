@@ -17,6 +17,8 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/weather.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/zones.hpp"
 #include "text_game.hpp"
@@ -867,6 +869,13 @@ std::string TextGame::wood_bar() const {
     if (!winter && days >= 14) return {};
     std::string line = days == 0 ? "Leña: la leñera está vacía" : "Leña: para unos " + days_text(days);
     if (days < 5) line += " (¡poca! van a por ella por su cuenta; una zona de leña lo evita)";
+    // P593: the afternoon before a storm (the world stands at the end of the
+    // day lived) with the woodpile under 2 days: tomorrow night some houses
+    // may have no fire, and an order given now still arrives in time.
+    if (needs_ != nullptr && days < 2 &&
+        needs_->weather_tomorrow(world_).rain[agenda_code::kAfternoon] == weather_code::kStorm) {
+        line += "\nViene temporal y no hay leña seca: mañana por la noche puede haber casas sin fuego (sube la gente de la zona de leña o marca una).";
+    }
     return line;
 }
 
@@ -922,10 +931,10 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::firewood_lines(std::
     }
     // Nights without fire: one line a day and cause.
     for (const NoFire& n : none) {
-        out.emplace_back(n.day, std::string(n.houses.size() == 1 ? "la casa de " : "las casas de ") + names(n.houses) +
-                                    (n.houses.size() == 1 ? " pasa" : " pasan") + " la noche sin fuego (" +
-                                    (n.cause == kNoFireStorm ? "con el temporal no hay quien traiga ni tojo"
-                                                             : "no queda nadie sano en casa para traer tojo") + ").");
+        const std::string who = std::string(n.houses.size() == 1 ? "la casa de " : "las casas de ") + names(n.houses) +
+                                (n.houses.size() == 1 ? " pasa" : " pasan") + " la noche sin fuego";
+        out.emplace_back(n.day, n.cause == kNoFireStorm ? "el temporal os pilla sin leña seca: " + who + "."
+                                                        : who + " (no queda nadie sano en casa para traer tojo).");
     }
     if (run_first >= 0) {
         out.emplace_back(run_first, "falta leña: van a por ella " + run_names +
@@ -958,6 +967,10 @@ std::string TextGame::acorn_bar() const {
     const std::int64_t weeks = acorns / (need * 7);
     return weeks < 1 ? std::string("Bellota en el almacén: menos de una semana")
                      : "Bellota en el almacén: unas " + std::to_string(weeks) + (weeks == 1 ? " semana" : " semanas");
+}
+
+std::string TextGame::acorn_full_line(const Event& e) const {
+    return "el almacén de bellota de la casa de " + plain_name(e.subject) + " está lleno: este otoño ya no vuelven al robledal.";
 }
 
 std::string TextGame::acorn_year_line(const Event& e) const {

@@ -81,8 +81,10 @@ Desde el primer día hay leñera, aunque no marques ninguna zona. Cada noche cad
 
 - **Sin zona de leña**, la gente trae leña por costumbre, pero en invierno la tarde es corta: cuando a la leñera le quedan menos de 7 días, alguien de cada 3 casas deja lo que puede esperar y va a por ella. Si aun así no llega, esa noche arde leña húmeda o tojo (**fuego pobre**: menos calor, más humo y más catarros). **Sin fuego**, solo si además hay temporal por la tarde o en la casa no queda nadie sano para traer tojo.
 - **Con la zona de leña** que sugiere el juego, la leñera no se vacía y nadie pierde la tarde.
+- **Si viene temporal** con la leñera para menos de 2 días, la barra lo avisa la tarde anterior («Viene temporal y no hay leña seca»), a tiempo de un encargo. Esa noche el temporal deja sin fuego a todas las casas sin leña seca, y el parte lo dice en una línea.
+- **En «Una vida»** las órdenes de zona no son tuyas: el castro marca solo las zonas sugeridas el primer día, como lo organizarían las ancianas y los cabezas de casa.
 - **El barro de las obras** sale del montón de piedra y barro si lo hay: esa tarea se hace más rápido.
-- **La bellota** que trae una zona de recolección en un robledal en octubre y noviembre va al almacén de las casas (hasta 8 semanas). Cada septiembre se dice cómo viene el año: «los robles vienen cargados», «apenas hay bellota»…
+- **La bellota** que trae una zona de recolección en un robledal en octubre y noviembre va al almacén de las casas (hasta 8 semanas). Con el almacén lleno, esa casa deja de ir al robledal y lo que no cabía se come al día siguiente; el parte lo dice una vez. Cada septiembre se dice cómo viene el año: «los robles vienen cargados», «apenas hay bellota»…
 
 | Por casa y año (50 partidas de 2 años) | Sin zonas | Con las zonas sugeridas |
 |---|---|---|
@@ -90,7 +92,7 @@ Desde el primer día hay leñera, aunque no marques ninguna zona. Cada noche cad
 | Noches sin fuego (todas con temporal o sin brazos) | 1,4 | 0,0 |
 | Horas al año del castro yendo a por leña por su cuenta | 154 | 5 |
 | Días con la leñera vacía | 5,3 % | 0,0 % |
-| Bellota en el almacén el 1 de diciembre | 2,8 semanas | 7,9 semanas |
+| Bellota en el almacén el 1 de diciembre | 2,8 semanas | 7,8 semanas |
 
 En qué fijarte al jugar (`galsim_texto --guion sim/tests/guiones/un_ano.txt`, sin zonas; semilla 42):
 
@@ -99,11 +101,11 @@ Leña: la leñera está vacía (¡poca! van a por ella por su cuenta; una zona d
 Bellota en el almacén: unas 4 semanas
   - 1 de septiembre de 300 a. C.: este año hay bellota como otros años.
   - 4 de diciembre de 300 a. C.: falta leña: van a por ella Deocena y Veroblius (y así 7 tardes hasta hoy).
-  - 17 de diciembre de 300 a. C.: las casas de Burnus y Boutius pasan la noche sin fuego (con el temporal no hay quien traiga ni tojo).
+  - 17 de diciembre de 300 a. C.: el temporal os pilla sin leña seca: las casas de Burnus y Boutius pasan la noche sin fuego.
   - 19 de diciembre de 300 a. C.: en las casas de Burnus (2 noches), Boutius (2 noches), Deocena (2 noches), Camalus (2 noches), Vecius y Veroblius arde a veces leña verde o tojo, que se va en nada: humo y poco calor.
 ```
 
 ## Lo que aún no está
 
 - La piedra solo sirve hoy para el barro de las cabañas (un 1 % de las horas de obra): las obras de piedra (zócalo, cercado de piedra seca, casa de piedra) están por diseñar.
-- La bellota llena el almacén antes de mediados de noviembre en más de la mitad de los años: Roi decide si se recoge menos o si la zona deja de mandar gente con el almacén lleno.
+- Sin zonas hay unas 2 noches al año en que el temporal deja sin fuego a 4 casas o más (Roi pedía 1 como mucho); las muertes que siguen son pocas (1 cada 100 años).

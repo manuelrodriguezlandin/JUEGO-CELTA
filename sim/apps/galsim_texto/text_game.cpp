@@ -957,6 +957,9 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
                 break;
+            case event_kind::kAcornFull:
+                if (static_cast<SettlementId>(e.object) == castro_) lines.push_back(when + acorn_full_line(e));
+                break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line

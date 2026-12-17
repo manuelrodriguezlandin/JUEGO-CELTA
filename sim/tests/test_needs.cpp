@@ -183,6 +183,21 @@ TEST_CASE("The needs are deterministic and survive save, load and continue (N11)
     CHECK(systems.needs->state_hash() == a.needs->state_hash());
 }
 
+TEST_CASE("Tomorrow's weather is the weather of the next day, across the agricultural year (P593)") {
+    FoundingSetup a = create_founding(5, from_bce(300), kDataDir);
+    REQUIRE(a);
+    int storms = 0;
+    for (int d = 0; d < 400; ++d) {
+        const DayWeather tomorrow = a.needs->weather_tomorrow(*a.world);
+        a.world->step_days(1);
+        const DayWeather& today = a.needs->weather_today(*a.world);
+        // The modifiers of the year are drawn on 1 October: the day before, tomorrow has none.
+        if (a.world->date().day_of_year != a.food->data().climate.year_start_day) CHECK(tomorrow == today);
+        if (today.rain[agenda_code::kAfternoon] == weather_code::kStorm) ++storms;
+    }
+    CHECK(storms > 0);
+}
+
 TEST_CASE("Rest goes down with work and up with the night, and the readers see the morning (P375, P379)") {
     FoundingSetup setup = create_founding(12, from_bce(300), kDataDir);
     REQUIRE(setup);

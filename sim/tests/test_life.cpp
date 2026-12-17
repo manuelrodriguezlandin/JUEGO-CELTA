@@ -11,6 +11,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/zones.hpp"
 #include "galsim/food.hpp"
 #include "galsim/life.hpp"
 #include "galsim/orders.hpp"
@@ -81,6 +82,11 @@ TEST_CASE("Life: the same seed lives the same Una vida, and nobody else's chance
     FoundingSetup a = founding(42, play_mode::kLife);
     FoundingSetup b = founding(42, play_mode::kLife);
     FoundingSetup common = founding(42, play_mode::kCommon);
+    // P594: in Una vida the community marks the help's zones on the first
+    // day; El común compares with the same zones marked by the player.
+    for (const OrderRequest& r : common.zones->suggested(*common.world, common.founded, common.world->days_elapsed() + 1)) {
+        REQUIRE(common.world->submit_order(r) != kNoOrder);
+    }
     const PersonId led = first_leadable(a);
     REQUIRE(led != kNobody);
     for (FoundingSetup* s : {&a, &b}) REQUIRE(s->world->submit_order(order(*s->world, order_kind::kPersonLead, led)) != kNoOrder);
@@ -102,6 +108,17 @@ TEST_CASE("Life: the same seed lives the same Una vida, and nobody else's chance
     CHECK(a.construction->state_hash() == common.construction->state_hash());
     CHECK(a.needs->state_hash() == common.needs->state_hash());
     CHECK(a.demography->state_hash() == common.demography->state_hash());
+    CHECK(a.zones->state_hash() == common.zones->state_hash());
+    CHECK_FALSE(a.zones->zones().empty());
+    // The player's own zone orders are still the organiser's: vetoed.
+    OrderRequest more;
+    more.kind = order_kind::kZoneRemove;
+    more.day = a.world->days_elapsed() + 1;
+    more.target = a.zones->zones().front().id;
+    REQUIRE(a.world->submit_order(more) != kNoOrder);
+    a.world->step_days(1);
+    CHECK(last_order(*a.world).status == OrderStatus::kRejected);
+    CHECK(last_order(*a.world).reason == order_reason::kNotInMode);
 }
 
 TEST_CASE("Life: saved, loaded into a world that already ran, and going on identical") {

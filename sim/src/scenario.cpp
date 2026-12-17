@@ -354,7 +354,18 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             result.error = "unknown play mode";
             return result;
         }
-        if (options.zones && options.agenda) systems.zones->enable(world, founded);
+        if (options.zones && options.agenda) {
+            systems.zones->enable(world, founded);
+            // P594: in Una vida the community marks the help's zones itself.
+            if (options.mode == play_mode::kLife) {
+                OrderId last = kNoOrder;
+                for (const OrderRequest& r : systems.zones->suggested(world, founded, world.days_elapsed() + 1)) {
+                    const OrderId id = world.submit_order(r);
+                    if (id != kNoOrder) last = id;
+                }
+                systems.life->allow_community_orders(last);
+            }
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
