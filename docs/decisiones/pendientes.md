@@ -182,7 +182,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ b, porque** hace que las zonas importen sin convertir la leña en una obligación: tu organización se nota en horas, frío y obras, y la comunidad sigue viva sin ti.
   - **Roi (jugabilidad):** b. La a deja las zonas en adorno y la c convierte la leña en una tarea que hay que vigilar.
   - **Iria (historia):** b, con un matiz: una comunidad castreña no esperaba órdenes para traer leña ni guardar bellota; lo hacía por costumbre, todo el año. La c sería falsa, y la a también, porque la leña y la piedra se gastan. Sin zonas, el jugador debe notar trabajo perdido y algún invierno duro, no casas sin fuego por descuido (que esas noches sean raras y vengan antes con un «fuego pobre»). Guardar la bellota tiene base (As Laias, Crastoeiro).
-  - **Antía (programación):** pendiente.
+  - **Antía (programación): b.** Coste bajo: menos de 10 ns por persona y día (calculado, sin medir aún). Encender las zonas desde la fundación cambia una vez las huellas de prueba; es una noche de trabajo. La c castiga al jugador que aún no sabe y la a no se nota en la partida.
   - **Xoán (arte):** b. Desde lo visual es la que da vida al castro: la leñera y el montón de piedra que crecen y bajan, la gente que sale a por leña, el humo de una casa con leña húmeda; detalles con función, el mundo vivo de *KCD* y *Manor Lords*. Con la a las zonas son solo números; con la c, tareas. La captura 57 de la maqueta ya enseña los montones.
 - **Para el chat:** a) solo suma; **b) ★ se gasta y la gente se apaña sola, peor**; c) todo depende de ti.
 

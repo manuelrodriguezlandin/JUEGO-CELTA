@@ -258,6 +258,7 @@ Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a 
 4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
 5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
 6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.
+7. **Licencia del Copernicus DEM (17-12, mapa del Noroeste).** Abrir el PDF de la licencia del GLO-90 (enlazado desde `registry.opendata.aws/copernicus-dem` o en `documentation.dataspace.copernicus.eu`) y confirmar en `docs/licencias.md` que permite uso comercial y modificación y cuál es la frase exacta de atribución. Desde la nube los datos bajan (`copernicus-dem-90m.s3.amazonaws.com`), pero esas dos páginas no resuelven.
 
 ## 8. ✅ Hacer público el repositorio en GitHub (hecho el 16-12; 0032 §1)
 
