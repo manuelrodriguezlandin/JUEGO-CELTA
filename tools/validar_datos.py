@@ -1074,6 +1074,9 @@ FOOD_PARAMETERS = {
     "comida_primeros_pastos_dias": ("dias", 0, 5, "num"), "semanas_recien_llegado": ("semanas", 0, 52, "int"),
     "ayuda_dias": ("dias", 0, 60, "int"), "ayuda_semanas_minimas": ("semanas", 0, 52, "int"),
     "perdida_siega_todos": ("factor", 0, 3, "num"), "perdida_siega_sin_esfuerzo": ("factor", 0, 3, "num"),
+    # The herd of the house (P693, P694).
+    "dote_ganado": ("proporcion", 0.10, 0.20, "num"), "umbral_rehacer_rebano": ("proporcion", 0.5, 1, "num"),
+    "dias_falta_rebano": ("dias", 0, 365, "int"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -1094,7 +1097,8 @@ CLIMATE_PARAMETERS = {
 }
 FOOD_SPECIES = ["vacuno", "ovino", "caprino", "porcino"]
 FOOD_SPECIES_FIELDS = {"partos_por_cabeza": 20, "leche_litros_por_parto": 5000, "kcal_por_litro": 3000,
-                       "sacrificio_anual": 1, "kg_carne_por_cabeza": 1000, "kcal_por_kg_carne": 9000}
+                       "sacrificio_anual": 1, "kg_carne_por_cabeza": 1000, "kcal_por_kg_carne": 9000,
+                       "crecimiento_maximo": 1}
 CLIMATE_EVENTS = ["otono_lluvioso", "ola_de_frio", "helada_tardia", "primavera_lluviosa", "siega_lluviosa",
                   "verano_seco", "fin_verano_lluvioso", "tormenta"]
 CLIMATE_CROPS = ["espelta", "cebada", "mijo", "panizo", "haba"]

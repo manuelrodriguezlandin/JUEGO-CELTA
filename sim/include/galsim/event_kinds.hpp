@@ -217,6 +217,22 @@ inline constexpr std::uint32_t kHouseSeason = 72;
 // kRivalVoice (51) also takes value 2: a warning, the first close with a
 // resentful house (P689); subject = the head of that house.
 
+// The herd of the house (P692-P694; food.hpp, herd_value). 73-79 are this line.
+// kHerdInherited: the share of someone who died or left without an heir of
+// the usual chain (partner, parents, children, siblings in the castro).
+// subject = that person, object = the kin who takes it (kToKin) or the house
+// the castro gives it to (its lowest member, kToCastro), value =
+// herd_value::pack(whole heads, how).
+inline constexpr std::uint32_t kHerdInherited = 73;
+// kHerdDowry: subject = the person; object = the partner they go with (kOut)
+// or the castro they come from (kIn); value = herd_value::pack(whole heads, how).
+inline constexpr std::uint32_t kHerdDowry = 74;
+// kHerdRebuild: at the autumn selection or the pig slaughter, a house below
+// its level (P694). subject = the house (its lowest member), object =
+// settlement, value = herd_value::rebuild(kept, short_of_food).
+inline constexpr std::uint32_t kHerdRebuild = 75;
+inline constexpr std::uint32_t kLastHerdEvent = 79;  // 76-79 reserved
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;

@@ -597,6 +597,33 @@
       "nota": "Sin esfuerzo extra, la pérdida del suceso E se multiplica por esto. Con esfuerzo solo si llueve (lo de siempre), ×1."
     },
     {
+      "id": "dote_ganado",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/residencia-y-herencia.md",
+      "nota": "P693: quien se va a otro castro con su pareja lleva esta parte del rebaño de su casa por especie, sin pasar de su parte; quien llega casándose desde un castro sin comida trae esta parte del rebaño de la casa media. Horquilla 0,10–0,20 de la biblia («algunas cabezas jóvenes»), equilibrio sin dato del Hierro."
+    },
+    {
+      "id": "umbral_rehacer_rebano",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P694: una casa con menos cabezas de una especie por unidad de consumo que esta parte del nivel del castro (el del día de la fundación) sacrifica menos para rehacerla (§7.4)."
+    },
+    {
+      "id": "dias_falta_rebano",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P694: si la casa comió menos de lo que necesita algún día de estos últimos, sacrifica como siempre (primero se come)."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,
@@ -605,9 +632,10 @@
       "sacrificio_anual": 0.15,
       "kg_carne_por_cabeza": 120,
       "kcal_por_kg_carne": 2000,
+      "crecimiento_maximo": 0.033,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "ovino",
@@ -618,9 +646,10 @@
       "sacrificio_anual": 0.3,
       "kg_carne_por_cabeza": 15,
       "kcal_por_kg_carne": 2000,
+      "crecimiento_maximo": 0.056,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "caprino",
@@ -631,9 +660,10 @@
       "sacrificio_anual": 0.3,
       "kg_carne_por_cabeza": 15,
       "kcal_por_kg_carne": 2000,
+      "crecimiento_maximo": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "porcino",
@@ -644,9 +674,10 @@
       "sacrificio_anual": 0.6,
       "kg_carne_por_cabeza": 50,
       "kcal_por_kg_carne": 2000,
+      "crecimiento_maximo": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto."
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     }
   ]
 }

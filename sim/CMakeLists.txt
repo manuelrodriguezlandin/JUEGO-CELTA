@@ -154,6 +154,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_herd.cpp
     tests/test_skills.cpp
     tests/test_construction.cpp
     tests/test_needs.cpp

@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/ganado-reglas`):** P692–P694 programadas tal cual (ADR 0067 §6): herencia por `kinship` o a la casa más pobre, dote del 15 % y rehacerse por debajo del 90 % del nivel con g de §7.1; `dote_ganado`, `umbral_rehacer_rebano`, `dias_falta_rebano` y `crecimiento_maximo` en `comida.json`; sucesos 73–75 con las líneas del parte; `galsim_herd_criteria` mide G1–G8. Huellas de oro cambiadas a propósito.
+- **Lo bueno:** G1 ×1,0000, G2, G4 exacto (0 cabezas perdidas con muertos; el libro cuadra a la unidad en la prueba) y G7 (media 92 %, la peor 33 %). Comida +5–15 ns por persona-día (tope 600).
+- **Lo malo:** G3, G5, G6 y G8 no cumplen. Con las reglas literales el rebaño sube solo: 134 % por boca a 50 años (G8 pide 80–130 %). Es un trinquete: la casa baja crece y la alta nunca baja, el ganado de partida va por casa y no por boca, y cada muerte deja cabezas y quita bocas. G6 de las vacas, nunca en 15 años (66 → 80 %): con g = 3,3 % y el castro creciendo ≈ 1 % al año, no baja de ~12 años. G5: la peor partida pierde el 26 % (media −1,9 %). La excepción de la falta no salta nunca en otoño.
+- **Peticiones:** @Roi, decide entre (a) ★ `--por-castro`, que mire el nivel del castro y no el de la casa (G8 108 %, G3 y G7 cumplen; G5 −20 % y vacas 85 % a 15 años); (b) `--techo 110`, comerse el excedente (G8 95 %, pero G7 peor 16 %); (c) dejarlo y relajar G8. G6 de las vacas (≤ 10 años) y G5 contra el rebaño de partida piden otro criterio. Las cifras están en 0067 §6.2. @Iria, revisa los textos que no son tuyos: «las lechonas para rehacer sus cerdos» y, cuando alguien se va, «lo que Boutius no se lleva (2 ovejas) pasa a Medamus, su primo» y «Boutius no deja parientes aquí: el castro da lo que no se lleva (…) a la casa de Reburrus, la que menos tenía».
+- **Ideas:** el empate «id de cabeza menor» usa el id de la casa (su miembro menor), no el cabeza de 0012 §3. W1 de la comarca ya fallaba antes (Castroloureiro 0,075; ahora 0,078).
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Roi
 - **Hecho:** revisión de la maqueta del rango (76, 77): apta con cambios. Nombres en `nombres.json`, «mediaste» suena a arreglo y el mando como palabra que pesa; nada choca con «¿Quién mandaba?». Cambiado: «la mandaste» → «mandaste a su casa» (con nombre de varón se leía mal) y la cuenta del prestigio de la cabecera, que no cuadraba con la tarjeta (+6 frente a −5); capturas rehechas.
 

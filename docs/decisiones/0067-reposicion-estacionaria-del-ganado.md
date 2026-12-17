@@ -35,3 +35,46 @@ Lo que aún baja tiene causa y queda contado: lo que se llevan los que mueren **
 ## 5. Huellas de oro
 
 Cambian todas las fundaciones con comida: la de oro (0x5CB7326155FAAA33 → 0x241475C8A87710B4), la de sin zonas, la de sin construcción, la de sin necesidades y la de sin habilidades (`test_golden`, `test_construction`, `test_needs`, `test_skills`). La de sin agenda ni comida no cambia.
+
+## 6. El rebaño de la casa: P692–P694 programadas (17-12, noche)
+
+Las tres reglas de Roi (`diseno/economia.md` §7.4), tal cual, en la comida:
+
+- **Herencia (P692).** Sin la cadena de siempre (pareja, madre, padre, hijo o hermano en el castro), la parte va al pariente vivo del castro más cercano por `kinship` (suma de generaciones ≤ 4; si empatan, la casa con menos cabezas por boca, vacas ×3, y luego el id menor); sin pariente, a la casa con menos cabezas por boca (empate: el id de la casa, su miembro menor). Vale para muertes y para quien se va: lo que no se lleva se queda en el castro. Solo se pierde si el castro queda vacío.
+- **Dote (P693).** Quien se va con pareja (`kUnion`) lleva `dote_ganado` (0,15) del rebaño de la casa que deja, especie a especie, sin pasar de su parte; la casa que deja es la del último día (`Share::house`, estado nuevo). Quien llega casándose desde un castro sin comida trae 0,15 del rebaño de la casa media (cabezas del castro entre las casas del día anterior). Si el destino tuviera comida, la dote viaja con la persona.
+- **Rehacerse (P694).** Nivel del castro = cabezas de cada especie por unidad de consumo el día de la fundación (`CastroFood::level`; la fundación es en primavera, con los partos hechos, y la selección compara el rebaño de antes de sacrificar, así que las dos medidas son del mismo momento del ciclo). En la selección de otoño y la matanza del cerdo, una casa por debajo de `umbral_rehacer_rebano` (0,9) sacrifica 1 − (1 + g)(1 − s), con `crecimiento_maximo` g por especie (0,033 · 0,056 · 0,20 · 0,50) y la norma 109 sumada, nunca por debajo de 0. Si comió menos de su necesidad algún día de los últimos `dias_falta_rebano` (30), sacrifica como siempre (`Share::last_short_meal`, estado nuevo).
+- **Lo que se ve:** sucesos 73 `kHerdInherited`, 74 `kHerdDowry` y 75 `kHerdRebuild` (76–79 reservados) y sus líneas del parte con los textos de Iria. `HouseFood::rebuilding` marca las especies «rehaciéndose» para la ficha de casa (el texto aún no tiene ficha de ganado).
+- **Guardar:** sección 2 al final del bloque de la comida (cuentas silvestres, nivel, libro `HerdLedger` y, por persona, `last_short_meal` y `house`). Un bloque de antes carga; sin nivel, nadie se rehace.
+- **Coste:** comida 166–168 ns por persona-día antes, 171–184 después (`galsim_bench --fundacion --perfil`, con otras tareas en la máquina); tope 600.
+
+### 6.1 Cifras (`galsim_herd_criteria --semillas 100 --anios 50 --comprobar`, 10 min)
+
+| | Cifra | |
+|---|---|---|
+| G1 reposición en las casas en su nivel | ×1,0000 las cuatro especies; otros días 0,00 % | cumple |
+| G2 sin extinción | media 182 % del rebaño de partida; la peor 110 % | cumple |
+| G3 sin explosión (por boca) | la mayor 218 % del nivel (en cabezas, la mayor 288 %) | **no cumple** |
+| G4 ninguna cabeza sale con un muerto | 0 cabezas; los días con muertes cambian 0,00 % | cumple |
+| G5 bodas | neto medio −1,9 % (salen 15,6 %, entran 13,4 %); la partida que más pierde, −26,4 % | **no cumple** (la peor) |
+| G6 rehacerse tras quitar un tercio | al 90 %: vacas nunca en 15 años (66 → 80 %), ovejas 11 años, cabras 2, cerdos 1; ninguna casa por encima de g | **no cumple** (vacas y ovejas) |
+| G7 con vecinos | media 92 %, la peor 33 % (por boca, 67 %) | cumple |
+| G8 sin vecinos, por boca | 134 % del nivel | **no cumple** (pide 80–130 %) |
+| W1 y W2 a 50 años (`galsim_conflict_criteria --anios 50`) | cercanos juntos 0,358, pero Castroloureiro 0,078 (< 0,08); fuera 0,414; W2 ×0,40 | W1 comarca **no cumple**, como antes (ADR 0067 §3) |
+
+Herencias a 50 años: 12,3 % del rebaño de partida a parientes y 18,2 % a la casa más pobre. La excepción de la falta **no salta nunca** (0 % de las decisiones): en septiembre–noviembre ninguna casa come menos de lo que necesita.
+
+**Por qué G3 y G8 no cumplen: el trinquete.** Una casa por debajo del 90 % crece, pero una por encima nunca baja. Las casas recibieron el ganado de partida **por casa** (`ganado_inicial`), no por boca, así que desde el primer día las grandes están por debajo del nivel del castro y las pequeñas por encima. Después, cada muerte deja las cabezas y se lleva la boca (la casa sube), y cada nacimiento añade una boca sin cabezas (la casa baja y se rehace). El castro sube solo: 134 % por boca a 50 años. G6 tampoco cabe en las vacas por aritmética: con g = 3,3 % y un castro joven que crece ≈ 1 % al año, ir del 66 % al 90 % pide unos 12 años en el mejor caso, y las casas ricas, que no se rehacen, frenan la media.
+
+### 6.2 Dos propuestas medidas para Roi (no son reglas; ganchos de prueba de la herramienta)
+
+| (100 partidas, 50 años) | G3 | G5 peor | G6 vacas · ovejas | G7 media · peor | G8 |
+|---|---|---|---|---|---|
+| Reglas de Roi | 218 % ✗ | −26,4 % ✗ | nunca · 11 ✗ | 92 % · 33 % ✓ | 134 % ✗ |
+| `--por-castro`: decide el nivel **del castro** (todas las casas se rehacen mientras el castro está por debajo del 90 %) | 194 % ✓ | −20,1 % ✗ | nunca (85 % a 15 años) · 10 ✗ | 94 % · 33 % ✓ | 108 % ✓ |
+| `--techo 110`: además, por encima del 110 % la casa se come el excedente en la selección (biblia §7.1: «las casas sacrifican el excedente») | 107 % ✓ | −19,9 % ✗ | — | 68 % · 16 % ✗ | 95 % ✓ |
+
+G5 y G6 piden además ajustar el criterio: el neto de bodas se mide sobre el rebaño de partida, que en 50 años casi se dobla, y G6 de las vacas no cabe con g = 3,3 % y la población creciendo.
+
+### 6.3 Huellas de oro
+
+Cambian todas las fundaciones con comida (estado nuevo de la comida y, desde el primer otoño, las casas que se rehacen comen menos carne): la de oro 0x241475C8A87710B4 → 0x1A5620B325932EBB; sin zonas 0xBEED1CE678C399A8 → 0xD7E0A0E22FCC5C82; sin construcción 0x06BAEB463B469BA7 → 0x5301D865E33046F3; sin necesidades 0x0F18D0AE11323182 → 0xE2B512D1A881634A; sin habilidades 0x7BA6DEBE57506372 → 0x7F3950D0F2DE2CFE. La de sin agenda ni comida no cambia.

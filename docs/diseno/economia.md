@@ -231,7 +231,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 | **Hace** | Encargar un préstamo a una casa (puede decir que no); abrir la reserva a una casa en apuros (ordenar, si hay norma); proponer en la asamblea un reparto | **Pedir ayuda** a un pariente, **devolver**, **ofrecer** un trato a cualquiera (la mesa de §5), **negarse** a prestar (con lo que cuesta: confianza) |
 | **No hace** | Mover cosas de una casa a otra por su cuenta (no hay señor; `objetos-e-inventario.md` §9) | Coger lo de otra casa (eso es un robo: `conflictos.md`, hurto) |
 
-### 7.4 El rebaño de la casa: herencia, dote y rehacerse (provisionales P692–P694, Roi, 17-12; **sin medir**)
+### 7.4 El rebaño de la casa: herencia, dote y rehacerse (provisionales P692–P694, Roi, 17-12; programadas y medidas el 17-12: G1, G2, G4 y G7 cumplen; G3, G5, G6 y G8 no, ADR 0067 §6)
 
 Tras ADR 0067 el rebaño de la comida ya no se acaba solo, pero sigue bajando por tres causas que eran huecos de reglas, no historia: el ganado de quien muere sin pariente en el castro desaparecía (−19,8 % a 50 años), quien se casa fuera sin heredero se llevaba su parte y quien llega no traía nada (−5,5 %), y una casa que pierde cabezas (robos) no se rehacía nunca (con vecinos queda el 18 %). **Sensación buscada:** el rebaño es de la casa y del castro; una pérdida se nota años (menos carne mientras se rehace), pero nadie lo ve evaporarse por un suceso de fondo que no podía evitar.
 

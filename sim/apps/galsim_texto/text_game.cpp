@@ -19,6 +19,8 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/serialization.hpp"
 #include "galsim/skills.hpp"
@@ -26,6 +28,60 @@
 namespace galsim::text {
 
 namespace {
+
+// The heads of a herd event in words (P692, P693): "2 vacas y 6 ovejas".
+// Empty when every species rounds to none.
+std::string heads_text(std::int64_t value) {
+    static constexpr const char* kOne[food_code::kSpecies] = {"vaca", "oveja", "cabra", "cerdo"};
+    static constexpr const char* kMany[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
+    std::vector<std::string> parts;
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+        const std::int64_t n = herd_value::heads(value, k);
+        if (n > 0) parts.push_back(std::to_string(n) + " " + (n == 1 ? kOne[k] : kMany[k]));
+    }
+    std::string out;
+    for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " y " : ", ") + parts[i];
+    return out;
+}
+
+// What `heir` is to `dead` (P692), from their nearest link; "pariente" if
+// the words run out.
+std::string kin_word(const People& people, PersonId dead, PersonId heir) {
+    const std::optional<Kinship> k = kinship(people, dead, heir, Ancestry::kMaxDepth);
+    const bool woman = heir >= 1 && heir <= people.size() && people.all()[heir - 1].sex == Sex::Female;
+    if (!k) return woman ? "parienta" : "pariente";
+    const auto pick = [woman](const char* he, const char* she) { return std::string(woman ? she : he); };
+    switch (k->up_a * 10 + k->up_b) {
+        case 1: return pick("hijo", "hija");
+        case 10: return pick("padre", "madre");
+        case 2: return pick("nieto", "nieta");
+        case 20: return pick("abuelo", "abuela");
+        case 3: return pick("bisnieto", "bisnieta");
+        case 30: return pick("bisabuelo", "bisabuela");
+        case 11: return pick("hermano", "hermana");
+        case 12: return pick("sobrino", "sobrina");
+        case 21: return pick("tío", "tía");
+        case 13: return pick("sobrino nieto", "sobrina nieta");
+        case 31: return pick("tío abuelo", "tía abuela");
+        case 22: return pick("primo", "prima");
+        default: return woman ? "parienta" : "pariente";
+    }
+}
+
+// The young females a house keeps to rebuild a species (P694, Iria's words;
+// the pigs', ours: to check).
+constexpr const char* kYoung[food_code::kSpecies] = {"las terneras", "las corderas", "las cabritas", "las lechonas"};
+constexpr const char* kHerdOf[food_code::kSpecies] = {"sus vacas", "sus ovejas", "sus cabras", "sus cerdos"};
+
+std::string species_list(std::uint8_t mask, const char* const* words) {
+    std::vector<std::string> parts;
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+        if (((static_cast<unsigned>(mask) >> k) & 1U) != 0) parts.emplace_back(words[k]);
+    }
+    std::string out;
+    for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " y " : ", ") + parts[i];
+    return out;
+}
 
 // What the player can send: the contract of un-ano-en-castrolandin.md §4.1.
 // Presentation only (words and help); the meaning lives in orders.hpp.
@@ -788,6 +844,8 @@ void TextGame::report(std::ostream& out) {
     // the colds are gathered after the other events).
     std::vector<std::int64_t> line_day;
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
+    // The houses that rebuild their herd, by (day, value), gathered after the loop (P694).
+    std::map<std::pair<std::int64_t, std::int64_t>, std::vector<PersonId>> rebuilds;
     std::int64_t line_of = reported_until_ + 1;
     const auto tag_lines = [&](std::int64_t next) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
@@ -976,6 +1034,51 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kFirewood:
                 firewood.push_back(&e);
                 break;
+            case event_kind::kHerdInherited: {
+                // P692. After a death, joined to its line: «muere Camalus…: sus 2
+                // vacas y 6 ovejas pasan a Medamus, su primo» or «…; no tenía
+                // parientes aquí: el castro da su rebaño a la casa de Tridia, la
+                // que menos tenía». After a move, a line of its own.
+                const std::string heads = heads_text(e.value);
+                if (heads.empty()) break;
+                const bool kin = herd_value::how(e.value) == herd_value::kToKin;
+                const std::string heir = kin ? plain_name(e.object) + ", su " + kin_word(world_.people(), e.subject, e.object)
+                                             : "la casa de " + plain_name(e.object) + ", la que menos tenía";
+                const std::string death = when + "muere " + name_of(e.subject) + ",";
+                bool joined = false;
+                for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
+                    if (!it->starts_with(death) || !it->ends_with(".")) continue;
+                    it->pop_back();
+                    *it += kin ? ": sus " + heads + " pasan a " + heir + "."
+                               : "; no tenía parientes aquí: el castro da su rebaño a " + heir + ".";
+                    joined = true;
+                    break;
+                }
+                if (!joined) {
+                    lines.push_back(when + (kin ? "lo que " + plain_name(e.subject) + " no se lleva (" + heads + ") pasa a " + heir
+                                                : plain_name(e.subject) + " no deja parientes aquí: el castro da lo que no se lleva (" +
+                                                      heads + ") a " + heir) +
+                                    ".");
+                }
+                break;
+            }
+            case event_kind::kHerdDowry: {
+                // P693.
+                const std::string heads = heads_text(e.value);
+                if (heads.empty()) break;
+                if (herd_value::how(e.value) == herd_value::kIn) {
+                    lines.push_back(when + plain_name(e.subject) + " llega de " + settlement_name(e.object) + " y trae " +
+                                    heads + ".");
+                } else {
+                    lines.push_back(when + plain_name(e.subject) + " se va" +
+                                    (e.object != 0 ? " con " + plain_name(e.object) : std::string()) + " y lleva " + heads +
+                                    ".");
+                }
+                break;
+            }
+            case event_kind::kHerdRebuild:
+                if (static_cast<SettlementId>(e.object) == castro_) rebuilds[{e.day, e.value}].push_back(e.subject);
+                break;
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
                 break;
@@ -1016,6 +1119,28 @@ void TextGame::report(std::ostream& out) {
     for (const auto& [day, line] : firewood_lines(firewood)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    }
+    // P694: «La casa de Cloutius guarda las terneras para rehacer sus vacas
+    // (este otoño, menos carne)» / «… pasa falta y sacrifica como siempre».
+    for (const auto& [key, houses] : rebuilds) {
+        tag_lines(key.first);
+        const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
+        std::string names;
+        for (std::size_t i = 0; i < houses.size(); ++i) {
+            names += (i == 0 ? "" : i + 1 == houses.size() ? " y " : ", ") + plain_name(houses[i]);
+        }
+        const bool many = houses.size() > 1;
+        const std::string subject = (many ? "las casas de " : "la casa de ") + names;
+        const std::uint8_t kept = herd_value::kept_of(key.second);
+        const std::uint8_t short_of = herd_value::short_of(key.second);
+        if (kept != 0) {
+            lines.push_back(when + subject + (many ? " guardan " : " guarda ") + species_list(kept, kYoung) +
+                            " para rehacer " + species_list(kept, kHerdOf) + " (este otoño, menos carne).");
+        }
+        if (short_of != 0) {
+            lines.push_back(when + subject + (many ? " pasan falta y sacrifican" : " pasa falta y sacrifica") +
+                            " como siempre.");
+        }
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);

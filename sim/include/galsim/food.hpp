@@ -133,6 +133,9 @@ struct SpeciesFood {
     Fixed slaughter_share;       // share of the herd slaughtered a year by default
     Fixed meat_kg_per_head;
     Fixed kcal_per_kg_meat;
+    // Growth a year without slaughtering females (crecimiento_maximo, P694):
+    // the ceiling of a house that rebuilds its herd.
+    Fixed max_growth;
 };
 
 // Named parameters (kFoodParameters in food.cpp, FOOD_PARAMETERS in
@@ -193,6 +196,10 @@ struct FoodParams {
     std::int32_t help_min_weeks = 8;
     Fixed harvest_loss_all_days;
     Fixed harvest_loss_no_effort;
+    // The herd of the house (P693, P694; economia.md §7.4).
+    Fixed dowry_share;              // dote_ganado
+    Fixed rebuild_threshold;        // umbral_rehacer_rebano
+    std::int32_t rebuild_want_days = 30;  // dias_falta_rebano
 };
 
 struct ClimateParams {
@@ -322,6 +329,50 @@ struct FoodLedger {
     friend bool operator==(const FoodLedger&, const FoodLedger&) = default;
 };
 
+// Heads that changed hands outside the replacement and the selection (P692,
+// P693; Fixed raw expected heads per species), since the food was switched on.
+// G4 and G5 of galsim_herd_criteria read it.
+struct HerdLedger {
+    using Heads = std::array<std::int64_t, food_code::kSpecies>;
+    Heads died_lost{};   // left with a dead person: only if nobody is left in the castro (G4)
+    Heads moved_lost{};  // left with someone who moved out, beyond the dowry: only if nobody is left
+    Heads to_kin{};      // a dead or departed person's share to the nearest kin in the castro (P692)
+    Heads to_castro{};   // ... or, without kin, to the house with fewest heads per mouth (P692)
+    Heads dowry_out{};   // taken by whoever left to live with a partner elsewhere (P693)
+    Heads dowry_in{};    // brought by whoever came to live with a partner from a castro without food (P693)
+    friend bool operator==(const HerdLedger&, const HerdLedger&) = default;
+};
+
+// The value of the herd events (kHerdInherited, kHerdDowry): whole heads per
+// species (rounded, 12 bits each, capped at 4095) and how (bits 48-55).
+namespace herd_value {
+inline constexpr std::uint8_t kToKin = 1;     // kHerdInherited: the nearest kin in the castro
+inline constexpr std::uint8_t kToCastro = 2;  // kHerdInherited: the castro gives it to the poorest house
+inline constexpr std::uint8_t kOut = 1;       // kHerdDowry: taken out
+inline constexpr std::uint8_t kIn = 2;        // kHerdDowry: brought in
+constexpr std::int64_t pack(const std::array<std::int64_t, food_code::kSpecies>& whole, std::uint8_t how) noexcept {
+    std::uint64_t v = std::uint64_t{how} << 48;
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+        const std::int64_t n = whole[k] < 0 ? 0 : whole[k] > 4095 ? 4095 : whole[k];
+        v |= static_cast<std::uint64_t>(n) << (12 * k);
+    }
+    return static_cast<std::int64_t>(v);
+}
+constexpr std::int64_t heads(std::int64_t value, std::size_t species) noexcept {
+    return static_cast<std::int64_t>((static_cast<std::uint64_t>(value) >> (12 * species)) & 0xFFFU);
+}
+constexpr std::uint8_t how(std::int64_t value) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(value) >> 48) & 0xFFU);
+}
+// kHerdRebuild: bits 0-3 the species a house keeps to rebuild, bits 8-11
+// those below the level it slaughters as always because it went short.
+constexpr std::int64_t rebuild(std::uint8_t kept, std::uint8_t short_of_food) noexcept {
+    return static_cast<std::int64_t>(kept) | (static_cast<std::int64_t>(short_of_food) << 8);
+}
+constexpr std::uint8_t kept_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>(value & 0xF); }
+constexpr std::uint8_t short_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>((value >> 8) & 0xF); }
+}  // namespace herd_value
+
 // A house as the food sees it (the last day processed).
 struct HouseFood {
     PersonId house = kNobody;  // provisional household id (lowest member)
@@ -337,6 +388,9 @@ struct HouseFood {
     std::int32_t ration_pct = 100;  // share of the need eaten on the last day
     std::int32_t max_hunger = 0;
     bool shortage = false;          // in the spring gap (dilemma 1 trigger) within the last 60 days
+    // Bit k: species k below umbral_rehacer_rebano of the castro's level per
+    // consumption unit (P694, "rehaciéndose" in the house's card).
+    std::uint8_t rebuilding = 0;
     // Weeks of food (P109): stores without seed / weekly need at full ration, in tenths.
     std::int64_t weeks_x10() const noexcept;
 };
@@ -419,6 +473,22 @@ public:
     std::optional<std::array<std::int64_t, 3>> norm_in_force(std::uint32_t kind, SettlementId settlement,
                                                              std::int64_t day) const;
     const FoodLedger* ledger(SettlementId settlement) const noexcept;
+    // The heads that changed hands by deaths, moves and weddings (P692, P693).
+    const HerdLedger* herd_ledger(SettlementId settlement) const noexcept;
+    // The castro's level (P694): heads of each species per consumption unit
+    // the day the food was switched on (zero: unknown, a game saved before
+    // P694; the houses then never rebuild).
+    std::array<Fixed, food_code::kSpecies> herd_level(SettlementId settlement) const noexcept;
+    // Test hook (G6 of galsim_herd_criteria): every share of `settlement`
+    // keeps `factor` of its heads of every species (the rest just vanishes).
+    void scale_herds_for_test(const World& world, SettlementId settlement, Fixed factor);
+    // Test hook (galsim_herd_criteria --techo, a proposal for Roi, not a
+    // rule): a house above `ceiling` of the level per mouth slaughters the
+    // surplus at the selection. 0 = off. Not part of the state: tools only.
+    void set_herd_ceiling_for_test(Fixed ceiling) noexcept { test_ceiling_ = ceiling; }
+    // Test hook (galsim_herd_criteria --por-castro, a proposal for Roi): the
+    // castro's heads per mouth, not the house's, decide who rebuilds.
+    void set_herd_castro_level_for_test(bool on) noexcept { test_castro_level_ = on; }
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }
@@ -439,6 +509,12 @@ public:
         std::int32_t hunger = 0;
         std::int32_t ration_pct = 100;
         std::int64_t last_shortage = INT64_MIN / 2;
+        // Last day the house ate less than its need (P694: who went short
+        // slaughters as always).
+        std::int64_t last_short_meal = INT64_MIN / 2;
+        // The house of the last day processed (its lowest member): a dowry is
+        // a share of the house the person leaves (P693).
+        PersonId house = kNobody;
         friend bool operator==(const Share&, const Share&) = default;
     };
 
@@ -454,6 +530,10 @@ public:
         SettlementId id = kNoSettlement;
         std::int64_t unit_kcal = 0;
         FoodLedger ledger;
+        HerdLedger herd;
+        // Heads per consumption unit the day the food was switched on (Fixed
+        // raw; P694). Zero: unknown.
+        std::array<std::int64_t, food_code::kSpecies> level{};
         friend bool operator==(const CastroFood&, const CastroFood&) = default;
     };
 
@@ -501,6 +581,8 @@ private:
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;
     std::uint32_t forced_events_ = 0;
+    Fixed test_ceiling_;             // tools only, never saved (set_herd_ceiling_for_test)
+    bool test_castro_level_ = false;  // tools only, never saved (set_herd_castro_level_for_test)
 };
 
 }  // namespace galsim
