@@ -34,6 +34,7 @@
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim::text {
 
@@ -200,6 +201,15 @@ private:
     void routine_command(std::span<const std::string_view> rest, std::ostream& out);
     // El común: «seguir hasta aviso» (§7.2): days until something serious.
     void follow_until_warning(std::ostream& out);
+    // Zones and errands of El común (zones_text.cpp; ADR 0055): zona, zonas, encargo.
+    void zone_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    void show_zones(std::ostream& out) const;
+    std::string zone_label(const Zone& zone) const;
+    std::string zone_why_words(std::uint8_t why, std::uint8_t busy) const;
+    std::optional<std::uint8_t> zone_site(std::uint8_t kind, std::string_view word) const;
+    std::optional<std::uint8_t> zone_place(std::string_view word) const;
+    // The parte's line for a zone or errand event (40-44); empty if none.
+    std::string zone_event_line(const Event& event) const;
 
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
@@ -243,6 +253,7 @@ private:
     const ConstructionSystem* construction_ = nullptr;  // on in the player's castro (ADR 0043)
     const NeedsSystem* needs_ = nullptr;  // on in the player's castro (ADR 0047)
     const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
+    const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
@@ -270,6 +281,14 @@ private:
     std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here
     double view_seconds_ = 0;
 };
+
+// Words of an errand's or a field offer's reason (zone_code::k...).
+std::string zone_reason_words(std::uint8_t reason, bool woman);
+
+// Lower case without accents, spaces and hyphens as '_' ("Río y fuente" ->
+// "rio_y_fuente"): how the person mode and the zones match the player's words
+// (person_mode.cpp).
+std::string folded(std::string_view text);
 
 // Spanish text of an order kind and of a rejection reason, for front-ends.
 std::string order_kind_name(std::uint32_t kind);

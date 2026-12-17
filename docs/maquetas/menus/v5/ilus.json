@@ -1,0 +1,103 @@
+{
+ "comarca": {
+  "castrolandin": [
+   800.0,
+   450.0
+  ],
+  "alto_do_castro": [
+   825.0,
+   587.5
+  ],
+  "castros": {
+   "alto_do_castro": [
+    825.0,
+    587.5
+   ],
+   "castrolandin": [
+    800.0,
+    450.0
+   ],
+   "meira": [
+    625.0,
+    750.8
+   ],
+   "sebil": [
+    995.8,
+    750.8
+   ],
+   "xinzo": [
+    816.7,
+    834.2
+   ],
+   "montesandeu": [
+    358.3,
+    125.8
+   ],
+   "braganha": [
+    208.3,
+    209.2
+   ],
+   "arcos": [
+    1241.7,
+    0.8
+   ],
+   "sobrada": [
+    175.0,
+    634.2
+   ]
+  },
+  "m_por_px_pantalla": 6.0
+ },
+ "cerca": {
+  "castrolandin": [
+   750.0,
+   175.3
+  ],
+  "alto_do_castro": [
+   850.0,
+   725.3
+  ],
+  "castros": {
+   "alto_do_castro": [
+    850.0,
+    725.3
+   ],
+   "castrolandin": [
+    750.0,
+    175.3
+   ]
+  },
+  "m_por_px_pantalla": 1.5
+ },
+ "persona": {
+  "vista": "svg 1300 x 680",
+  "castrolandin": [
+   609.4,
+   157.2
+  ],
+  "alto_do_castro": [
+   670.3,
+   492.4
+  ],
+  "fuente": [
+   536.1,
+   323.7
+  ],
+  "aqui": [
+   682.7,
+   362.9
+  ],
+  "junco": [
+   1076.6,
+   84.1
+  ],
+  "pasto": [
+   666.2,
+   120.7
+  ],
+  "robles": [
+   593.1,
+   -13.4
+  ]
+ }
+}

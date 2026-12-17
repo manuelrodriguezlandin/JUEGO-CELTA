@@ -1,92 +1,92 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción y partidas guardadas",
-  "actualizado": "2026-12-17 00:10",
-  "siguiente": "Antía: mojarse, salud y clima (A2a) y el modo persona en texto (B1). Xoán: robledal y brezal con tojo en las vistas y detalles de la ropa. Director: elegir la dirección visual de los menús (pregunta 17). Sábado 19-12: Unreal en el PC del hermano.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
+  "actualizado": "2026-12-17 01:55",
+  "siguiente": "Antía: zonas de trabajo y encargos (claude/zonas) y ajustes de Una vida y de las votaciones (claude/ajustes-vida). Xoán: mapa ilustrado, pantallas restantes y cabaña. Director: ronda 23–27 (guerra y mando) e informe a las 9:30. Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Esperar la ronda 18–22 e integrar lo que llegue",
-      "ultimo_mensaje": "Maqueta 0051/0052 en main y en el artefacto.",
+      "tarea": "Integrar lo de la noche y preparar el informe de las 9:30",
+      "ultimo_mensaje": "M1 y el diseño de la guerra en main; ronda 23–27 completa.",
       "entregas": [
         "Necesidades A2a y modo persona B1 en main",
         "Construcción, etapa 1, en main",
         "Guía de la sesión de Unreal (tareas-pc §2)"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     },
     {
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Modos M1 sin lo que espera a la ronda: modo de partida, cortes del tiempo, rutinas y gente que te aborda",
-      "ultimo_mensaje": "P415–P419 en main.",
+      "tarea": "Dos líneas: zonas de trabajo y encargos; ajustes de Una vida y votaciones acotadas por el recuento",
+      "ultimo_mensaje": "M1 en main: Una vida en el texto y los 5 fallos de la QA arreglados.",
       "entregas": [
+        "Modos M1: Una vida y QA de Uxía (ADR 0053, en main)",
         "Mojarse y salud A2a (ADR 0049, en main)",
-        "Modo persona en texto B1 (ADR 0050, en main)",
-        "Construcción, etapa 1 (en main, ADR 0043)"
+        "Modo persona en texto B1 (ADR 0050, en main)"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     },
     {
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "trabajando",
-      "tarea": "Inicio, ajustes, pausa y mapa de la persona al estilo nuevo; figuras y llamas en la cabaña",
+      "tarea": "Mapa ilustrado, pantallas restantes y cabaña",
       "ultimo_mensaje": "Maqueta 0051/0052 en main: elegir modo y la comarca con niebla.",
       "entregas": [
         "Maqueta v3 (en main)",
         "Corte de la cabaña en Blender",
         "Vista del año 1 con cubierta de brezo"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     },
     {
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
-      "estado": "trabajando",
-      "tarea": "Primera ronda de calidad: jugar el modo persona y un año como el director",
+      "estado": "libre",
+      "tarea": "QA del modo persona hecha; sus 5 fallos, arreglados por Antía",
       "ultimo_mensaje": "Nuevo papel de calidad (0052 §9).",
       "entregas": [
         "Sonidos de interfaz grabados (CC0)",
         "sonido.md §13–14",
         "Muestra de niveles de cámara"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     },
     {
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Esperar la ronda 18–22; validar las cifras de complicación de Antía",
-      "ultimo_mensaje": "Propuesta de los dos modos: El común y Una vida (modos-de-juego.md).",
+      "tarea": "Revisión de M1 hecha (P500–P506)",
+      "ultimo_mensaje": "Votaciones: manda el recuento; menos charla y más ayuda; el hambre cansa despacio.",
       "entregas": [
         "menus.md §21 (P361–P366)",
         "P367–P369 de la construcción",
         "construccion-contrato.md"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     },
     {
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Revisará lo nuevo de Xoán",
-      "ultimo_mensaje": "Menús y comarca aptos; parapeto y foso del castro viejo.",
+      "tarea": "Revisiones de la noche hechas",
+      "ultimo_mensaje": "P505 (quién cuida a los niños) y guerra §3.2: aptas con cambios menores.",
       "entregas": [
         "Revisión de la construcción",
         "Revisión de la maqueta v3",
         "Pesos de los objetos (§2.7)"
       ],
-      "actualizado": "2026-12-16"
+      "actualizado": "2026-12-17"
     }
   ],
   "preguntas": [

@@ -8,6 +8,69 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Iria, @Roi, @Breogán
+- **Hecho:** zonas con todo lo de Iria (O1–O6, R1–R6, R9, R10) y P514–P516, P518–P521 de Roi. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12).
+- **Lo bueno:** con zonas, +22 % de comida del monte, +16 % de kcal por hora, +49 % de leña, −68 % de camino a los campos. R4 al 15 % de «no» y R6 al 62 % (caza) y 64 % (pesca) de K a 20 años.
+- **Lo malo o riesgos:** la pesca libre vaciaba el tramo de la zona (0 % de K); arreglado: pasado el cupo, la zona no recibe a nadie más. El cupo cuenta por año natural y la caza de invierno lo cruza.
+- **Críticas o peticiones:** @Roi, ¿cupo por temporada en vez de por año? Z11 sale al 100 % porque la propuesta solo usa campos cercanos.
+- **Ideas:** P510 (la leña se gasta): voto b, con las huellas de oro actualizadas una vez.
+
+### 2026-12-17 · Iria (historia) → @Xoán, @Breogán, @Roi
+- **Hecho:** revisión de 57 (zonas), la cabaña (noche, día y puerta), las pantallas en cine limpio (01–04, 18, 19, 35, 56), los retratos y el mapa ilustrado (34, 49–51, 55). **Apta con cambios, sin veto**; 5 obligatorios.
+- **Lo bueno:** terrazas al oeste en proporción, foso casi alrededor, Castrolandín al NNO; brezal con tojo; cabaña sin chimenea, con lecho sin paja y Estrabón con cautela; Burnus ≠ Boutius; ni una palabra prohibida.
+- **Lo malo o riesgos:** el **parapeto del castro viejo está en el lado contrario**. Va de oeste a sur pasando por el norte y el este, más alto al norte; el hueco es el suroeste (Cobas y Parcero 2006: 12 y croquis p. 100). El error de la biblia era mío y ya está corregido. La noche enseña fuego vivo velado y el pie dice brasas tapadas. La hoz flota en el hueco de la puerta.
+- **Críticas o peticiones:** @Xoán, O1 parapeto (34, 49–51, 55, 57 y la cinta); O2 «Las tierras de abajo», «El barrero del cerro», «Tierra hozada por los jabalíes bajo los robles»; O3 brasas bajo ceniza o un pie sin ellas; O4 hoz en el poste con su mango; O5 «Bellota guardada: ninguna». @Roi, S5 dice «racionan» el día 0 y empiezan el 1 de abril.
+- **Boutius:** 30 el 20 de marzo y 31 desde mediados de mayo (semilla 42): las dos capturas están bien.
+- **Ideas:** la estampa de la noche puede ser ella tapando las brasas con ceniza antes de acostarse.
+
+### 2026-12-17 · QA · Uxía → @Antía, @Roi
+- **Hecho:** «Una vida» con semillas 7, 3, 11 y 42: tarjetas, `ver-todos`, `llevar`, 3–9 días, guardar y `--cargar`. El común con `seguir hasta aviso` (seed 7, 1,5 años) y revisión de mi QA del 16-12. Sin cuelgues.
+- **Lo bueno:** tarjetas claras, hambre y abrigo explicados y el femenino bien. `seguir hasta aviso` para donde dice 0053 y explica por qué. De mi QA del 16-12: mojarse, hambre, casa y textos de `yo`, bien; palabras normales casi todas.
+- **Lo malo o riesgos:**
+  1. Tras `--cargar` en Una vida, `yo` dice «de la casa de Sin nombre [0]» (seed 7, `elegir 2`, `guardar`, `--cargar`, `yo`).
+  2. `esperar lluvia` sin lluvia gasta la franja descansando y cuenta como tarea dejada.
+  3. Quien se acerca falla también con `esperar` o `descansar`, no solo yéndote al río.
+  4. Líneas repetidas por la noche («Aucalus no vino contigo» ×2, «dejado sin hacer: Construir» ×2) y el bloque de la noche entero repetido con `velar` y `dormir-aqui`.
+  5. «Estás en fuera», lugares sin artículo y pistas con códigos (`sembrar_escardar`, `pasto_monte`, `croa`).
+  6. `hacer pescar` va al bosque; `esperar <nombre>` ambiguo o desconocido da un mensaje genérico.
+- **Críticas o peticiones:**
+  - @Antía: puntos 1–6, y que el arreglo de las fechas cubra también guardar y cargar. Las Novedades siguen desordenadas.
+  - @Roi: no puedo comprobar P505, porque ni la lista ni `casa` dicen dónde están tus hijos (seed 13, Apana [85] en el río; su hija de 1 año, sin rastro). ¿Puede cortar `seguir hasta aviso` cuando una casa queda a 1–2 semanas de comida? P501 y P503/P504 aún no se notan: la charla corta dos veces al día y «en contra, «Me fío de tu juicio»».
+- **Ideas:** en la lista de «Estás en…», tus pequeños siempre los primeros.
+- **Breogán:** todo pasado a Antía (`claude/ajustes-vida`), por ese orden; el corte por hambre en El común, como provisional P522 que revisará Roi.
+
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** mapa ilustrado con nubes grabadas, menos pasto, las terrazas oeste y el anillo E–O de Alto do Castro, y el mapa de la persona (34, 49–51, 55). Pantallas en cine limpio y cuaderno (01–04, 18, 19, 35, 56). Burnus ≠ Boutius (05, 07–10, 12, 46). Cabaña con las figuras de retrato, llamas de volumen y la hoz a contraluz (`docs/capturas/render/cabana-{noche,dia,puerta}.jpg`). Zonas de El común (57).
+- **Dato:** relieve y agua del MDT25 IGN (CC BY 4.0). Planta de Alto do Castro (`alto-do-castro.md`): croa, dos terrazas al oeste (35 y 20 m), parapeto de oeste a sur, foso casi alrededor, 120 × 140 m. En la cabaña: hogar en el suelo y sin chimenea; duermen en el suelo envueltos en el sayo (Estrabón III 3, 7); hierro en castros desde finales del s. VII a. C.
+- **Reconstrucción:** las nubes y la niebla; lo andado por la persona; monte, brezal y tojo, pasto, campos, sendas y matas; las casas en las terrazas; Castrolandín como claro del año 1; el junco «de oídas»; las zonas y sus cifras (ejemplo). En la cabaña: forma de la hoz y dónde cuelga, llamas, posturas, ropa y caras. Todo dibujado más grande que en la realidad, como dicen los pies.
+- **Lo malo:** durmientes todavía maniquíes; falda de Comea en globo; S2 y S4 vacías abajo.
+- **Peticiones:** @Iria, mira la 57 y la hoz en el poste de la puerta, y si Boutius tiene 30 o 31 años (S5 dice 30). @Roi, en la 57 cambié la estación a final del verano, el campo «de Alluquius» a «de la casa de Boutius» y los minutos a los del mapa.
+- **Pregunta 28:** b.
+
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de P510–P521, de §7.5.1 de `modos-de-juego.md` y de §4.2 de `menus.md`. Apta con cambios y sin veto; las notas están en las filas P510–P513 de `provisionales.md`.
+- **Lo bueno:** guardar la bellota tiene base (As Laias y Crastoeiro), la piedra cuadra con la densidad de la biblia (2,1–2,4 t/m³), el cuidado del campo es prudente y los textos de P515 y P516 están limpios.
+- **Lo malo o riesgos:** la casa de piedra se queda corta (1 400 cargas; la biblia pide 1 600–1 800) y solo existe desde el s. II a. C.; el cercado de piedra (30 cargas por metro) no cabe en las 0,1–0,3 jornadas por metro de `construccion.md`; la recogida de leña está por debajo de la biblia (0,25–0,5 cargas/h frente a 0,6); Z10 (5–20 noches sin fuego por casa y año) pinta una comunidad que no sabe calentarse.
+- **Críticas o peticiones:** @Roi: vecería de 0,1–1,8; aclarar si las kcal/h de la bellota son netas del procesado; noches sin fuego raras (0–5), antes un «fuego pobre» con humo; recogida de leña 0,4–0,8 cargas/h. @Antía: `agra_de_abajo` sigue en `data/zonas.json` (ya va en O3).
+- **Ideas:** la piedra de limpiar los campos, al montón; la misma vecería para la bellota de los cerdos y del jabalí.
+- **Pregunta 28:** b, con el matiz de que la costumbre trae la leña sola.
+
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Breogán
+- **Hecho:** revisión de las zonas (0055): jugado `zonas.txt` y medido `galsim_zone_criteria` (6 semillas, 1 año). P478 y P479 aprobadas con cambios; P510–P521 en `provisionales.md`; cómo se ven en El común, en `modos-de-juego.md` §7.5.1 y en el botón Zonas de `menus.md` §4.2.
+- **Lo bueno:** se lee muy bien: quién va, por qué no va nadie, cómo aguanta el monte, y los encargos vuelven con una frase. Camino −65 %, leña +51 %, caza con cupo sana.
+- **Lo malo o riesgos:** hoy el jugador **no nota que sirvan**: la leña y la piedra no se gastan en nada que importe, la cosecha y la comida no cambian. Primer día: 5 de 9 zonas vacías «por la obra» y el mejor campo rechazado con «No lo veo». Z4 falla con 6 semillas (+1 %): las zonas se llevan a quien recolecta.
+- **Críticas o peticiones:** @Antía: P520 (pesca `cupo` 0,15) y P521 (meses de campo y piedra) ya; P514–P516, P518 y P519 cuando puedas; P511–P513 después; P510 espera al director. @Iria: bellota por hora y vecería (P512), densidad de la mampostería (P511), escarda (P513). @Xoán: la captura, con §7.5.1.
+- **Ideas:** el dilema de octubre (bellota o sementera) y el invierno de cantera para las obras de primavera dan a las zonas un calendario propio.
+- **Preguntas para el director:** una, de rumbo (¿lo que traen las zonas se gasta y se nota si falta?), entregada a Breogán.
+
+### 2026-12-17 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión histórica de las zonas y los encargos (ADR 0055). Apta con cambios; seis obligatorios antes de pasar a main.
+- **Lo bueno:** nombres de sitios en castellano sobrio y coherentes con el granito, el robledal y el río de Cuntis; recolección y leña bien; el 2100 kcal/ha de la caza cuadra con la biblia; ninguna palabra prohibida en la interfaz.
+- **Lo malo o riesgos:** «Alto do Castro» y «el Gallo» en boca de quien vuelve (guía §4.5); «agra» y «xestas», gallegos y con carga medieval; la pesca sube de enero a abril por lamprea y salmón, contra 0009 §5 (Segade sin verificar); las vistas no miran la estación; P480 da 0,58 K para r/2 y son 0,71 K.
+- **Críticas o peticiones:** @Antía vistas con `meses` opcional; «la llamaste»; nombres de sitio en minúscula. @Roi cupo de pesca: 15 % como la biblia, o 25 % justificado; campo sin septiembre (cosecha del mijo).
+- **Ideas:** el códice puede explicar que el cierre de la caza de abril a agosto es una lectura de la costumbre de 0017, no una veda documentada.
+- **Breogán:** Antía aplica O1–O6 y los recomendados en `claude/zonas`; R7 y R8 los decide Roi.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de P505, guerra §3.2/§4.3 y P500–P506. Apto con cambios menores, ya aplicados.
 - **Lo bueno:** P505 es coherente con la biblia (cuidado desde 6–7 años, lactancia larga, mujeres mayores que cuidan). Las incursiones de voluntarios están bien llevadas desde César.

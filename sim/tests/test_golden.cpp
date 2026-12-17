@@ -157,8 +157,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // the needs change. Last update: P505 (small children never alone by day:
 // someone of the house at home, near home, a kinswoman or someone put to
 // "cuidar", morning and afternoon, which moves the slots of a few people
-// every day; without the needs 0x799F1071411C96E9, without the construction
-// 0x8B6F53361FCEB19E, without the skills 0xD2B3D2C9BEA646CC). P502 (hunger
+// every day; its draws use purpose 7 of the agenda stream, after the zones;
+// without the needs 0xFD923027D353D334, without the construction
+// 0x8ADDEF38970DEB08, without the skills 0xD2B3D2C9BEA646CC). P502 (hunger
 // that tires) does not move it: nobody is hungry 7 days in these ten years.
 // Before: 0xD7B73226686939C3, P415-P419 (ADR 0049, 0050): the parts of
 // P403 as measured, siembra_coste_norma 0.40 (without the needs:
@@ -194,7 +195,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xAB6485DBC5943E75ULL;
+    constexpr std::uint64_t kExpected = 0x1A26C940B4E182EFULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

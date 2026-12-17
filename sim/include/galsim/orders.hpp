@@ -99,14 +99,28 @@ inline constexpr std::uint32_t kPersonRoutine = 605;  // p0 slot, p1 activity, p
 inline constexpr std::uint32_t kPersonLead = 606;     // target: the person the player is from that day
 inline constexpr std::uint32_t kFirstPerson = kPersonSlot;
 inline constexpr std::uint32_t kLastPerson = kPersonLead;
+// Zones and errands of El común (modos-de-juego.md §7.5-§7.6, ADR 0055).
+inline constexpr std::uint32_t kZoneMark = 700;     // target settlement; p0 kind, p1 site, p2 person of the house offered (field; 0 none), p3 people a slot (0 = default)
+inline constexpr std::uint32_t kZoneOffer = 701;    // target zone; p0 person of the house offered (field)
+inline constexpr std::uint32_t kZonePeople = 702;   // target zone; p0 people a slot
+inline constexpr std::uint32_t kZoneRemove = 703;   // target zone
+inline constexpr std::uint32_t kErrand = 710;       // target person; p0 errand, p1 place code, p2 days
+inline constexpr std::uint32_t kErrandRecall = 711; // target person: back at the end of today
+inline constexpr std::uint32_t kFirstZone = 700;
+inline constexpr std::uint32_t kLastZone = 719;
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
+constexpr bool is_zone(std::uint32_t kind) noexcept {
+    return kind == kZoneMark || kind == kZoneOffer || kind == kZonePeople || kind == kZoneRemove || kind == kErrand ||
+           kind == kErrandRecall;
+}
 constexpr bool is_proposal(std::uint32_t kind) noexcept { return kind >= kFirstProposal && kind <= kLastProposal; }
 constexpr bool is_build(std::uint32_t kind) noexcept { return kind >= kFirstBuild && kind <= kLastBuild; }
 constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDilemma && kind <= kLastDilemma; }
 // Kinds defined by a design contract (whether or not a system handles them yet).
 constexpr bool is_designed(std::uint32_t kind) noexcept {
-    return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind);
+    return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
+           is_zone(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

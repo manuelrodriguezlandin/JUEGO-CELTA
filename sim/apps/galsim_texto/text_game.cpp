@@ -88,6 +88,17 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: quien habla; p0 con quién, p1 tema (1 cómo está, 2 ayuda, 5 cuídame), p2 franja"},
     {order_kind::kPersonWet, "mojado", "Secarse o aguantar mojada", "modo persona",
      "sujeto: la persona; p0 franja, p1 0 secarse primero, 1 aguantar"},
+    {order_kind::kZoneMark, "zona", "Marcar una zona de trabajo", "cuando quieras",
+     "sujeto: el castro; p0 tipo (0 campo ... 6 piedra), p1 sitio, p2 persona de la casa (campo), p3 gente"},
+    {order_kind::kZoneOffer, "ofrecer-zona", "Ofrecer un campo a una casa", "cuando quieras",
+     "sujeto: la zona; p0 persona de la casa"},
+    {order_kind::kZonePeople, "gente-zona", "Gente por franja en una zona", "cuando quieras",
+     "sujeto: la zona; p0 personas por franja (0 = va quien quiera)"},
+    {order_kind::kZoneRemove, "quitar-zona", "Dejar una zona", "cuando quieras", "sujeto: la zona"},
+    {order_kind::kErrand, "encargo", "Mandar a alguien de encargo", "cuando quieras",
+     "sujeto: la persona; p0 encargo (0 explorar ... 5 vigilar), p1 lugar, p2 días"},
+    {order_kind::kErrandRecall, "volver", "Llamar de vuelta a quien está de encargo", "cuando quieras",
+     "sujeto: la persona"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -473,6 +484,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.construction = systems.construction;
     setup.needs = systems.needs;
     setup.life = systems.life;
+    setup.zones = systems.zones;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -613,6 +625,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       construction_(setup.construction),
       needs_(setup.needs),
       life_(setup.life),
+      zones_(setup.zones),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -915,8 +928,16 @@ void TextGame::report(std::ostream& out) {
                                 (e.object != 0 ? "en la casa de " + plain_name(e.object) + " dicen" : std::string("dicen")) +
                                 " «" + decline_phrase(e.value) + "».");
                 break;
+            case event_kind::kZoneMarked:
+            case event_kind::kZoneOffered:
+            case event_kind::kZoneChanged:
+            case event_kind::kErrandAnswer:
+            case event_kind::kErrandBack:
+                if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
+                if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
@@ -926,9 +947,10 @@ void TextGame::report(std::ostream& out) {
                      event_kind::order_reason_of(e.value) == order_reason::kDeclined)) {
                     break;  // in the assembly block
                 }
-                if (order_kind::is_build(event_kind::order_kind_of(e.value)) &&
+                if ((order_kind::is_build(event_kind::order_kind_of(e.value)) ||
+                     order_kind::is_zone(event_kind::order_kind_of(e.value))) &&
                     event_kind::order_reason_of(e.value) == order_reason::kDeclined) {
-                    break;  // the house's own words (kWorkDeclined)
+                    break;  // the house's own words (kWorkDeclined, kErrandAnswer)
                 }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(event_kind::order_kind_of(e.value)) + "»): rechazada; " +
@@ -2354,6 +2376,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
                "  pausar <n.º>   ·   seguir-obra <n.º>   ·   dejar <n.º> (solo si no ha pasado del replanteo, o un abrigo)\n"
+               "  zona <tipo> <lugar> [casa] [gente N]   marca una zona de trabajo: campo, pasto, leña, caza, pesca,\n"
+               "                 recolección o piedra, en río, monte, bosque, campo, barrero o un sitio (con «zona», la lista)\n"
+               "  zona sugerir   la ayuda marca una zona de cada y un campo por casa · zona gente|ofrecer|quitar <n.º> ...\n"
+               "  zonas          cómo van las zonas: quién va, por qué no va nadie, lo que rinden y lo que aguanta el monte\n"
+               "  encargo <persona> <qué> <lugar> <días>   explorar, cazar, pescar, recoger, piedra o vigilar · encargo volver <persona>\n"
                "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
@@ -2450,6 +2477,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "sugerir-obra" || command == "prioridad" || command == "dirige" || command == "pausar" ||
         command == "seguir-obra" || command == "dejar") {
         build_order(command, rest, out);
+        return true;
+    }
+    if (command == "zona" || command == "zonas" || command == "encargo") {
+        zone_command(command, rest, out);
         return true;
     }
     if (command == "ordenes") {

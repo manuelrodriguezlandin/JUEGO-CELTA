@@ -19,6 +19,7 @@ add_library(galsim_core STATIC
   src/life.cpp
   src/weather.cpp
   src/wild_foods.cpp
+  src/zones.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -69,7 +70,8 @@ endif()
 # Text prototype of "Un año en Castrolandín" (ADR 0027): the game logic is a
 # small library so that the tests drive it without a keyboard.
 if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
-  add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp)
+  add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
+              apps/galsim_texto/zones_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -114,6 +116,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_needs_criteria apps/needs_criteria/main.cpp)
   target_link_libraries(galsim_needs_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_needs_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the work zones and errands (ADR 0055): galsim_zone_criteria --comprobar.
+  add_executable(galsim_zone_criteria apps/zone_criteria/main.cpp)
+  target_link_libraries(galsim_zone_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_zone_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -135,6 +141,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_construction.cpp
     tests/test_needs.cpp
     tests/test_life.cpp
+    tests/test_zones.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp
@@ -218,6 +225,23 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # The same with a year of zones and errands (ADR 0055): repeated from its
+    # orders, and saved, quit and loaded halfway.
+    add_test(NAME texto_zonas
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/zonas.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_zonas
+        "-DNEEDLES=se marca la zona;coge el campo;dice que sí;Cuenta:;rinde por estación;Leñera"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME texto_zonas_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/zonas.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_zonas_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full

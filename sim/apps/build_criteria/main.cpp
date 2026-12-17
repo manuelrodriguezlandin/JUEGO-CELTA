@@ -36,7 +36,7 @@ using Clock = std::chrono::steady_clock;
 constexpr std::int32_t kOct31 = 303;  // day of the year (0 = 1 January)
 constexpr std::int32_t kApr15 = 104;
 constexpr std::int32_t kJun30 = 180;
-constexpr std::uint64_t kGoldenWithout = 0x8B6F53361FCEB19EULL;  // ADR 0037 and P505, without the construction (test_construction.cpp)
+constexpr std::uint64_t kGoldenWithout = 0x8ADDEF38970DEB08ULL;  // ADR 0037 and P505, without the construction (test_construction.cpp)
 
 double seconds_since(Clock::time_point t0) { return std::chrono::duration<double>(Clock::now() - t0).count(); }
 

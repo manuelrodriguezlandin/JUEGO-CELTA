@@ -36,6 +36,10 @@ for _n in ("tu-frente", "tu-espalda", "tu-ligera", "mini-acabada", "mini-medio",
 for _n in ("tu-acuarela", "tu-acuarela-espalda", "castro-acuarela", "mapa-niebla", "mapa-caza"):
     IMAGES[_n] = f"v5/{_n}.png"
 IMAGES["mapa-base"] = "v5/mapa-base.jpg"      # opaque: JPEG, so the page decodes it quickly
+# v5d (0054 §6): the illustrated map at two scales (tools/render/mapa_ilustrado.py)
+IMAGES["ilus-comarca"] = "v5/ilus-comarca.jpg"
+IMAGES["ilus-cerca"] = "v5/ilus-cerca.jpg"
+IMAGES["ilus-persona"] = "v5/ilus-persona.jpg"   # v5e: the person's own map (same land, her fog)
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}

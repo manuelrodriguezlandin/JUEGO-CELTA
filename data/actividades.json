@@ -374,6 +374,26 @@
       "nota": "Asamblea, banquete, fiesta, visita a otra casa. En la velada, junto al hogar; de día, solo en las fiestas (0015 §6) y, cuando existan, en las asambleas."
     },
     {
+      "id": "explorar",
+      "tipo": "actividad",
+      "codigo": 13,
+      "nombre": "Explorar y vigilar",
+      "esfuerzo": "ninguno",
+      "edad_min": 12,
+      "tendencia": {"nina": 1, "nino": 1, "mujer": 1, "hombre": 1},
+      "franjas": ["manana", "tarde"],
+      "variantes": [
+        {"lugar": "fuera", "peso": 0},
+        {"lugar": "pasto_monte", "peso": 0},
+        {"lugar": "bosque", "peso": 0},
+        {"lugar": "rio_fuente", "peso": 0}
+      ],
+      "ruido": "no",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Salir a ver el valle o a otear el camino. Solo por un encargo (§7.6, ADR 0055): sin peso en la elección libre."
+    },
+    {
       "id": "hilar_pastoreando",
       "tipo": "combinacion",
       "principal": "pastorear",

@@ -457,6 +457,37 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 - **Lo que se ve:** jornadas por estación, quién va y qué rinde, en horquilla. Si nadie va, la zona se ve apagada y dice por qué («En la siega no sobra nadie»).
 - **El límite es el de la realidad:** la gente es la que es, y una zona lejos (más de 30 minutos a pie) cuesta más ida y vuelta.
 - **Conflictos:** una zona que pisa el territorio de Alto do Castro (están a 750 m) es asunto con los vecinos (fases 3–5).
+- **Para que se note** (revisión de Roi del 17-12, P510–P521): la leña se quema y la obra gasta piedra (P510 en espera del director, P511), la bellota del robledal se guarda (P512) y la cosecha depende del cuidado (P513).
+
+#### 7.5.1 Cómo se ven en El común (para la captura de Xoán; lo que hay en `galsim_texto`, ADR 0055)
+
+**Qué tiene que entender el jugador de un vistazo:** dónde se trabaja, de qué, si va gente y, si no va, por qué; cómo aguanta el sitio; y qué hay guardado (leñera, montón, bellota).
+
+**En el mapa (la vista del castro desde arriba, cámara alta):**
+- Cada zona es una **mancha de color suave por tipo, con borde a mano** sobre el terreno real (campo, pasto, leña, caza, pesca por tramo de río, recolección, piedra y barro). Xoán elige los colores; tienen que distinguirse también para daltónicos (forma del borde o trama, no solo color).
+- **Estado en la propia mancha:** trabajada (color pleno y figuras de la gente que está allí hoy); **apagada** (desaturada, con una etiqueta corta del motivo: «en la siega», «en la obra», «no es su tiempo»); **«ya está lo de este año»** (borde punteado, P515); **«se resiente» o «aclarado»** (borde roto y color pálido).
+- **Una etiqueta pequeña** encima de cada zona: icono del tipo, nombre del sitio y gente de hoy (`2 de 2`). Un campo lleva además la casa («de Alluquius») o «sin casa».
+- **Sendas** hacia cada zona trabajada (las de §9, P431), más marcadas cuanto más se pisan: el jugador ve el camino que se ahorra al marcar cerca.
+- Junto a la leñera y al montón de piedra del castro, **el montón dibujado** crece y baja con lo que hay.
+
+**El panel «Zonas»** (botón de abajo, `menus.md` §4.2), una fila por zona como en el texto:
+
+```
+ZONAS DE CASTROLANDÍN · otoño                         [+ Marcar zona] [Sugerir] [Encargos]
+ Leña · El robledal del valle · 28 min        hoy: Vecius            1 de 1   el monte da leña
+   esta estación: 31 cargas · rinde 100–200 por estación
+ Caza · El collado · 25 min                   hoy: nadie             0 de 2   ya está lo de este año
+ Recolección · El robledal de la vaguada      hoy: Deocena, Comea    2 de 2   bellota: +3 semanas
+ Campo · La ladera del sol · de Alluquius     hoy: Meiduena          1 de 1   bien cuidado
+ Campo · Las tierras de abajo · sin casa         [Ofrecer a la casa de Burnus]
+ Piedra y barro · El xabre del cerro          hoy: nadie             0 de 1   en la siega no sobra nadie
+ ──────────────────────────────────────────────────────────────────────────────────────────
+ Leñera: para unos 12 días · Montón de piedra: 420 cargas (un zócalo) · Bellota: unas 3 semanas
+```
+
+- **Marcar zona:** pincel sobre el terreno; al soltar, la tarjeta de §4.6 (qué es, gente que pide, lo que rinde en horquilla, minutos a pie, qué dirá la casa si es un campo) y, si casi todos están en una obra, el aviso de P516.
+- **Encargos:** quién está fuera, dónde y cuántos días le quedan; al elegir a quién mandar, en gris con su motivo quien dirá que no por algo sabido (P518).
+- **Para la captura:** Castrolandín en otoño, 6–7 zonas marcadas (una apagada «en la siega» y una con «ya está lo de este año»), el panel abierto a la derecha y un aviso de encargo («Medamus vuelve. Cuenta: “Huellas de jabalí hozando bajo los robles”»).
 
 ### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; mando de §4.10)
 

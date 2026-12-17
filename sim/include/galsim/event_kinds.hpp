@@ -128,6 +128,22 @@ inline constexpr std::uint32_t kHelpAsked = 31;
 // P474). subject = who comes, object = the led person, value =
 // approach_code::value(motive, slot) (life.hpp).
 inline constexpr std::uint32_t kApproach = 32;
+// 33-39: reserved for the modes of play (ADR 0053).
+// Zones and errands (ADR 0055; codes in zone_code). kZoneMarked: subject =
+// zone, object = settlement, value = kind | site << 8 | people << 16.
+inline constexpr std::uint32_t kZoneMarked = 40;
+// kZoneOffered: a field offered to a house. subject = zone, object = the
+// person asked, value = answer (0 yes, 2 no) | reason << 8.
+inline constexpr std::uint32_t kZoneOffered = 41;
+// kZoneChanged: subject = zone, value = change | detail << 8 (zone_code::kChange...).
+inline constexpr std::uint32_t kZoneChanged = 42;
+// kErrandAnswer: subject = person, object = errand | place << 8 | days << 16,
+// value = answer (0 yes, 1 later, 2 no) | reason << 8 | delay days << 16.
+inline constexpr std::uint32_t kErrandAnswer = 43;
+// kErrandBack: subject = person, object = errand | place << 8 | seen line << 16
+// (0xFFFF none), value = amount x 4 + how (zone_code::kBack...); amount in kcal,
+// or hundredths of a load.
+inline constexpr std::uint32_t kErrandBack = 44;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

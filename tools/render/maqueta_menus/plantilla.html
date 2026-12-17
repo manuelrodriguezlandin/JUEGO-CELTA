@@ -1348,6 +1348,323 @@ th{color:var(--muted)}
 #S22 .expl22 .prov{font-size:12px;color:var(--tinta2);margin-top:8px}
 #S22 .pie22{position:absolute;left:28px;bottom:10px;white-space:nowrap;padding:3px 12px;background:rgba(238,226,200,.86);border-radius:3px;font-family:'Alegreya Sans',sans-serif;font-size:13px;color:var(--tinta2)}
 #S22 .back22{position:absolute;left:32px;bottom:44px}
+
+/* ================= v5d (0054 §7): el menú de la persona con iconos, no rótulos =================
+   Saquito (lo que llevas), cara de ánimo en cinco grados, árbol que crece (lo que sabes) y diario (hoy).
+   Tinta y aguada del cuaderno: --washo enciende la aguada de los símbolos tu-*. */
+#tu .ltabs{right:64px;top:-6px;gap:10px}
+#tu .ltab{width:74px;height:86px;padding:12px 0 0;display:flex;justify-content:center;align-items:flex-start;position:relative;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);background:#b4976a!important}
+#tu .ltab.on{background:var(--almagre)!important;height:100px;padding-bottom:0}
+#tu .ltab .ti{width:46px;height:46px;color:#2f2114;--washo:.95;--face:#f2dfb8;--wash:#efe2c4}
+#tu .ltab.on .ti{color:#2a160a}
+#tu .ltab .ti{filter:drop-shadow(0 1px 0 rgba(255,245,225,.35))}
+#tu .ltab .tl{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-style:italic;
+  letter-spacing:0;font-size:14px;color:var(--tinta2);opacity:0;transition:opacity .15s;pointer-events:none}
+#tu .ltabs{clip-path:none}
+#tu .ltab:hover .tl,#tu .ltab.hover .tl{opacity:1}
+#tu .ltab:hover{filter:brightness(1.06)}
+#tu [data-tupane="sientes"],#tu [data-tupane="sabes"],#tu [data-tupane="hoy"]{position:absolute!important;inset:0!important;font-size:17px!important}
+#tu [data-tupane] .ej{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--tinta2)}
+/* cómo estás: las cinco caras en la página izquierda, la de ahora grande y rodeada */
+#tu .moods{position:absolute;left:10px;top:40px;width:600px;display:flex;justify-content:space-between;align-items:flex-end}
+#tu .mood{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--tinta);opacity:.55;width:110px}
+#tu .mood svg{width:80px;height:80px;--washo:.75;--face:#e3c293}
+#tu .mood span{font-family:var(--serif);font-style:italic;font-size:15px;text-align:center;white-space:nowrap}
+#tu[data-tab]:not([data-tab="llevas"]) .fig{display:none}
+#tu .mood.on{opacity:1}
+#tu .mood.on svg{width:150px;height:150px;stroke-width:1.8;--washo:.95;border-radius:50%;box-shadow:0 0 0 2px var(--almagre),0 0 0 7px rgba(138,52,18,.12)}
+#tu .mood.on span{font-size:19px;color:var(--almagre);font-style:normal;font-family:var(--title);letter-spacing:.04em}
+#tu .mood:nth-child(1) svg,#tu .mood:nth-child(2) svg{--face:#efc98a}
+#tu .mood:nth-child(4) svg,#tu .mood:nth-child(5) svg{--face:#c9c4b4}
+#tu .moods::after{content:"";position:absolute;left:30px;right:30px;bottom:-22px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.35}
+#tu .why2{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--tinta)}
+#tu .why2>div{margin-bottom:16px}
+#tu .why2 b{display:block;font-family:var(--title);font-weight:normal;font-size:14px;letter-spacing:.1em}
+#tu .why2 .up{color:#3d6a26}#tu .why2 .dn{color:var(--almagre)}
+#tu .body2{position:absolute;left:728px;top:420px;display:flex;gap:26px;font-family:var(--serif);font-size:17px;color:var(--tinta)}
+#tu .body2 span{display:flex;align-items:center;gap:8px}#tu .body2 .off{opacity:.55}
+#tu .body2 svg{width:26px;height:26px}
+#tu [data-tupane="sientes"] .ej{position:absolute;left:728px;top:480px}
+#tu [data-tupane="sientes"]::before{content:"";position:absolute;left:40px;top:340px;width:560px;height:420px;background:var(--acu-tu) 50% 100%/contain no-repeat;mix-blend-mode:multiply;opacity:.5}
+/* lo que sabes: un roble que crece; cada hoja es una habilidad, más grande cuanto más se sabe */
+#tu .treebox{position:absolute;left:-10px;top:100px;width:760px;height:600px;transform:scale(.84);transform-origin:0 0}
+#tu .tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tu .tree path{fill:none;stroke:var(--tinta);stroke-linecap:round}
+#tu .tree .crown{fill:rgba(120,150,80,.16);stroke:rgba(47,33,20,.25);stroke-width:1.2;stroke-dasharray:3 5}
+#tu .tree .trunk{stroke-width:3}
+#tu .tree .br{stroke-width:2.4}
+#tu .tree .tw{stroke-width:1.4;opacity:.8}
+#tu .tree .root{stroke-width:1.6;opacity:.6}
+#tu .tree .buds circle{fill:rgba(150,130,100,.3);stroke:var(--tinta);stroke-width:1.2}
+#tu .sk{position:absolute;display:flex;align-items:center;gap:8px;font-family:var(--serif);color:var(--tinta);white-space:nowrap;
+  --h:16px;transform:translate(calc(var(--h) * -1),-50%)}
+#tu .sk.l{flex-direction:row-reverse;transform:translate(calc(-100% + var(--h)),-50%)}
+#tu .sk i{display:block;width:calc(var(--h) * 2);height:calc(var(--h) * 2);border-radius:60% 4% 60% 4%;transform:rotate(-20deg);background:rgba(110,140,70,.6);border:1.6px solid var(--tinta);flex:none}
+#tu .sk.l i{transform:rotate(70deg)}
+#tu .sk[data-l="1"]{--h:10px}#tu .sk[data-l="2"]{--h:13px}#tu .sk[data-l="3"]{--h:16px}
+#tu .sk[data-l="4"]{--h:19px}#tu .sk[data-l="5"]{--h:22px}#tu .sk[data-l="6"]{--h:26px}#tu .sk[data-l="6"] i{background:rgba(90,125,50,.78)}
+#tu .sk b{font-weight:normal;font-size:20px;background:rgba(237,226,200,.7);padding:0 3px;border-radius:2px}
+#tu .sk em{font-family:var(--title);font-style:normal;font-size:21px;color:var(--almagre)}
+#tu .treebox .bud{position:absolute;left:60px;top:640px;width:640px;text-align:center;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--tinta2)}
+#tu .sknote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:18px;line-height:1.45;color:var(--tinta)}
+#tu .sknote p{margin:0 0 12px}
+#tu .sknote code{font-size:13px}
+/* hoy: una página del diario con las tres franjas */
+#tu .day{position:absolute;left:40px;top:110px;width:560px;display:flex;flex-direction:column;gap:30px}
+#tu .fr{display:grid;grid-template-columns:64px 120px 1fr;align-items:center;gap:14px;font-family:var(--serif);font-size:20px;color:var(--tinta);
+  padding-bottom:18px;border-bottom:1px solid rgba(47,33,20,.2)}
+#tu .fr svg{width:52px;height:52px}
+#tu .fr b{font-family:var(--title);font-weight:normal;letter-spacing:.06em;font-size:20px}
+#tu .fr i{grid-column:3;font-size:14px;color:var(--tinta2)}
+#tu .fr i.done{text-decoration:line-through;text-decoration-color:rgba(47,33,20,.3)}
+#tu .fr.now b,#tu .fr.now i{color:var(--almagre)}
+#tu .fr.now{border-bottom:2px solid var(--almagre)}
+#tu .dnote{position:absolute;left:728px;right:20px;top:200px;font-family:var(--serif);font-size:20px;line-height:1.5;color:var(--tinta)}
+#tu .dnote p:first-child{font-style:italic;font-size:22px}
+/* pausa de la persona: iconos en vez de «Lo que sientes» y «Lo que se espera de ti hoy» */
+.persona-block .pk{display:flex;align-items:center;gap:10px}
+.persona-block .pk svg{width:28px;height:28px;flex:none;--washo:.9;--face:#e3c293;--wash:#efe2c4}
+
+/* ================= v5d (0054 §6): la comarca ilustrada a mano, a dos escalas =================
+   Lámina de tools/render/mapa_ilustrado.py; nombres en cintas; marco de tinta con sogueado y rosetas. */
+/* the two maps go straight in the rules: a custom property longer than about 2 MB is dropped by Chromium */
+#S22 .l-ilus{background-image:url(@@IMG:ilus-comarca@@)}
+#S22.cerca .l-ilus{background-image:url(@@IMG:ilus-cerca@@)}
+#S22 .l-grano{opacity:.28}
+#S22.cerca .ov-com,#S22:not(.cerca) .ov-cerca,#S22.cerca .l-caza,#S22.cerca .zonas22,#S22.cerca .expl22,#S22.cerca .cazaley{display:none!important}
+#S22 .rib path.band{fill:#efe4c6;stroke:#3a2513;stroke-width:1.4;stroke-linejoin:round}
+#S22 .rib path.tail{fill:#cdb88c;stroke:#3a2513;stroke-width:1.3;stroke-linejoin:round}
+#S22 .rib path.fold{fill:#8e7650;stroke:#3a2513;stroke-width:1}
+#S22 .rib text.t{font-family:'Marcellus SC',serif;font-size:18px;letter-spacing:.06em;fill:#2f2114}
+#S22 .rib text.s{font-family:'Alegreya Sans',sans-serif;font-size:13px;fill:#2f2114;paint-order:stroke;stroke:rgba(239,228,198,.92);stroke-width:4px;stroke-linejoin:round}
+#S22 .rib .pin{fill:#3a2513;stroke:none}
+#S22 .rib line.lead{stroke:#3a2513;stroke-width:1.1;stroke-dasharray:2 3}
+#S22 .rib.oidas path.band{fill:rgba(239,228,198,.72);stroke-dasharray:4 3}
+#S22 .rib.oidas path.tail{fill:rgba(205,184,140,.6);stroke-dasharray:4 3}
+#S22 .rib.oidas text.t{font-style:italic;fill:#4a321b}
+#S22 .frame22{position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 2px #2f2114,inset 0 0 0 14px #e8dbbb,inset 0 0 0 16px #2f2114,inset 0 0 0 18px #e8dbbb,inset 0 0 0 19.5px #2f2114,inset 0 0 70px rgba(40,25,10,.42)}
+#S22 .frame22::before,#S22 .frame22::after{content:"";position:absolute;left:30px;right:30px;height:10px;top:3px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.75}
+#S22 .frame22::after{top:auto;bottom:3px}
+#S22 .frame22 i{position:absolute;width:30px;height:30px;background:#e8dbbb var(--ros-tinta) center/24px no-repeat;border:2px solid #2f2114;border-radius:50%}
+#S22 .frame22 .c1{left:-4px;top:-4px}#S22 .frame22 .c2{right:-4px;top:-4px}#S22 .frame22 .c3{left:-4px;bottom:-4px}#S22 .frame22 .c4{right:-4px;bottom:-4px}
+#S22 .head22{left:44px;top:28px;padding:4px 18px 6px;background:rgba(232,219,187,.86);border:1.5px solid #2f2114;border-radius:2px;box-shadow:3px 4px 0 -1px rgba(47,33,20,.25)}
+#S22 .head22 h2{font-size:30px}
+#S22 .tools22{top:30px;right:40px}
+#S22 .zonas22{top:112px;left:40px}
+#S22 .ley22{right:40px;bottom:66px}
+#S22 .back22{left:40px;bottom:48px}
+#S22 .pie22{left:34px;bottom:24px}
+#S22 .sw.s0{background:#7f8f4a}
+#S22 .sw.s1{background:#b5b57a}
+#S22 .sw.s2{background:linear-gradient(rgba(232,219,187,.55),rgba(232,219,187,.55)),#b5b57a;border:1px solid rgba(60,40,20,.3)}
+#S22 .sw.s3{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'><rect width='30' height='22' fill='%239ea36e'/><path d='M0 22 V9 a5 5 0 0 1 8 -3 a6 6 0 0 1 11 -1 a5 5 0 0 1 9 2 a4 4 0 0 1 2 1 V22 Z' fill='%23d8d7ce' stroke='%2338393f' stroke-width='1.1'/><path d='M3 16 a3 3 0 0 1 6 0 a2 2 0 0 1 -4 0 a1 1 0 0 1 2 0' fill='none' stroke='%2338393f' stroke-width='.9'/><path d='M12 13 H27 M13 15 H26 M14 17 H25' stroke='%2338393f' stroke-width='.5' opacity='.6'/></svg>") center/100% 100%}
+#S22 .zoom22{position:absolute;right:40px;top:400px;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(232,219,187,.9);
+  border:1.5px solid #2f2114;border-radius:3px;box-shadow:3px 4px 0 -1px rgba(47,33,20,.25)}
+#S22 .zoom22 .zb{width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-family:'Marcellus SC',serif;font-size:26px;color:#2f2114;cursor:pointer}
+#S22 .zoom22 .zb:hover{background:rgba(138,52,18,.1)}
+#S22 .zoom22 .zl{width:24px;height:44px;background:linear-gradient(#2f2114,#2f2114) center/1.5px 100% no-repeat}
+#S22 .zoom22 .zl::after{content:"";display:block;width:14px;height:6px;margin:0 auto;background:#8a3412;border-radius:2px;transform:translateY(32px)}
+#S22.cerca .zoom22 .zl::after{transform:translateY(4px)}
+#S22 .ov .g-zonas{opacity:.92}
+/* v5e: the person's map on the hide, the same drawing as the comarca with her own fog */
+#mapa .tufoot{padding:0 44px 0 34px}
+
+/* ================= v5e (0052, 0054; 17-12): inicio, campañas, ajustes, personalizar, pausa y lámina 15 al estilo nuevo =================
+   Cine limpio para elegir y para jugar: el paisaje detrás, desenfocado y oscurecido; letra grande sin cajas;
+   cristal fino solo donde agrupa; sogueado y roseta a línea, como en el gestor. Cuaderno pintado para leer:
+   la ficha de la campaña. Ninguna tecla al lado de una función (van a Controles). */
+/* inicio: el menú sin bastidor de madera, sobre la sombra del paisaje (composición, luz y humo, intactos) */
+#S1 .menuframe{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0;top:300px;left:96px;width:560px}
+#S1 .menuframe::before,#S1 .menuframe::after,#S1 .menuframe .esq{display:none!important}
+#S1 .menuframe>.tela{background:none!important;box-shadow:none!important;padding:4px 0 4px 26px!important;position:relative}
+#S1 .menuframe>.tela::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:10px;background:var(--sog-crema) repeat-y;background-size:10px auto;opacity:.22;
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+#S1 .mitem{font-family:var(--title);font-size:30px;letter-spacing:.06em;color:#efe5d2;text-shadow:0 2px 14px rgba(0,0,0,.6);padding:8px 0 8px 18px}
+#S1 .mitem .line{font-size:14px;color:#d9ccb3;letter-spacing:.02em}
+#S1 .mitem::before{background:var(--ambar);width:2px}
+#S1 .new{background:none;box-shadow:none;border:1px solid var(--ambar);color:var(--ambar);border-radius:2px;letter-spacing:.14em;font-size:10px;vertical-align:middle}
+#S1 .shade-left{background:linear-gradient(90deg,rgba(10,8,6,.88) 0%,rgba(10,8,6,.66) 28%,rgba(10,8,6,.12) 54%,rgba(10,8,6,0) 70%)}
+
+/* pantallas de elegir (S2, S4, S6) y la lámina 15: el paisaje del inicio detrás, desenfocado */
+#S2,#S3,#S4,#S6,#Q15{background:#0d0905}
+#S2::before,#S3::before,#S4::before,#S6::before,#Q15::before{content:"";position:absolute;inset:-30px;height:auto;box-shadow:none;z-index:0;
+  background:var(--img-inicio) 60% 50%/cover;filter:blur(14px) brightness(.56) saturate(.85)}
+#S6::before,#Q15::before{background:var(--img-castro) 50% 50%/cover}
+#S2::after,#S3::after,#S4::after,#S6::after,#Q15::after{content:"";position:absolute;inset:0;height:auto;top:0;bottom:0;box-shadow:none;z-index:0;
+  background:linear-gradient(rgba(8,5,2,.62),rgba(8,5,2,.18) 26%,rgba(8,5,2,.22) 70%,rgba(8,5,2,.72))}
+#S2>*,#S3>*,#S4>*,#S6>*,#Q15>*{z-index:1}
+#S2 .code,#S3 .code,#S4 .code,#S6 .code{display:none}
+#S2 .mhead h2,#S4 .mhead h2,#Q15 .mhead h2{font-family:var(--title);font-size:34px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#S2 .mhead::after,#S4 .mhead::after{content:"";position:absolute;left:0;top:52px;width:460px;height:10px;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S2 .btn,#S3 .btn,#S4 .btn,#S6 .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;box-shadow:none;text-shadow:none;color:var(--crema);padding:6px 16px}
+#S2 .btn.primary,#S4 .btn.primary,#S6 .btn.primary{background:rgba(255,201,138,.16);border-color:rgba(255,201,138,.75);color:#fff}
+#S2 .btn:hover,#S4 .btn:hover,#S6 .btn:hover{background:rgba(255,245,230,.16)}
+#S2 .btn[disabled]{opacity:.5}
+/* S2 · campañas: tarjetas de cristal con la imagen grande */
+#S2 .cards{top:150px;gap:30px}
+#S2 .card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:none;border-radius:14px;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.45)}
+#S2 .card .img{height:330px;border-radius:14px 14px 0 0}
+#S2 .card .body{padding:20px 24px 24px;color:var(--crema)}
+#S2 .card h3{font-family:var(--title);font-size:30px;letter-spacing:.08em;color:#fff}
+#S2 .card .serif{font-size:20px!important;color:#f0e6d2}
+#S2 .card .muted{color:#d9ccb3}
+#S2 .card.off{opacity:.62}
+#S2 .card.off .img{filter:grayscale(.8) brightness(.55)}
+#S2 .card .why{color:#cfc2aa}
+/* S4 · ajustes: filas sin cajas, flechas finas, ayuda a la derecha */
+#S4 .mhead>span .muted{color:var(--ambar)!important;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+#S4 .rows{top:140px;left:80px;right:80px;padding:10px 34px;border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.35)}
+#S4 .row{border-bottom:1px solid rgba(255,238,212,.14);padding:15px 0}
+#S4 .row:last-child{border-bottom:none}
+#S4 .row .lab{font-family:var(--title);font-size:21px;letter-spacing:.06em;color:#fff}
+#S4 div.sel .arr{border:none;color:var(--ambar);font-size:13px;background:none}
+#S4 div.sel .val{font-family:var(--serif);font-size:20px;color:var(--crema);text-align:center}
+#S4 .row .help{color:#d9ccb3;font-size:14px}
+#S4 .row .help .dim{color:#a99c86}
+/* S6 · personalizar: una hoja de cristal en el centro */
+#S6 .box{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.4);color:var(--crema)}
+#S6 .box::before{left:60px;right:60px;top:-1px;bottom:auto;height:10px;border-radius:0;z-index:1;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S6 .box h2{font-family:var(--title);letter-spacing:.12em;color:#fff}
+#S6 .box ul,#S6 .box .muted{color:#e0d4bd}
+#S6 .box .note{color:#a99c86}
+
+/* S3 · la ficha de la campaña se lee: cuaderno pintado sobre el paisaje desenfocado */
+#S3 .v5sheet{position:absolute;left:56px;right:56px;top:34px;bottom:120px;border-radius:4px;z-index:1;
+  box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(80,55,25,.35),-5px 6px 0 -1px #d9c8a3,5px 6px 0 -1px #d9c8a3;
+  background:var(--grano),linear-gradient(90deg,#efe5cc 0,#e9dcbe 618px,#cdb994 660px,#e9dcbe 702px,#efe5cc 100%)}
+#S3 .v5sheet::before,#S3 .v5sheet::after{content:"";position:absolute;top:16px;width:22px;height:22px;background:var(--ros-tinta) center/contain no-repeat;opacity:.55}
+#S3 .v5sheet::before{left:16px}#S3 .v5sheet::after{right:16px}
+#S3 .mhead,#S3 .img,#S3 .txt,#S3>.muted{z-index:2}
+#S3 .mhead{top:62px;left:100px}
+#S3 .mhead h2{font-family:var(--title);color:var(--tinta);font-size:34px;letter-spacing:.12em}
+#S3 .mhead::after{content:"";position:absolute;left:0;width:420px;top:50px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.55;
+  -webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+#S3>.muted{left:100px!important;top:132px!important;color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:17px}
+#S3 .img{left:96px;top:176px;width:520px;height:440px;border:none;mix-blend-mode:multiply;filter:sepia(.22) saturate(.85) contrast(.96);
+  -webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 62%,transparent 100%)}
+#S3 .cap3{position:absolute;left:100px;top:628px;width:520px;z-index:2;color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:13.5px;line-height:1.4}
+#S3 .txt{left:740px;right:110px;top:110px;color:var(--tinta)}
+#S3 .lede{color:var(--tinta);font-size:19px}
+#S3 .txt .muted{color:var(--almagre)!important;font-family:var(--title);letter-spacing:.1em}
+#S3 .chap{border-bottom:1px solid rgba(47,33,20,.18);color:var(--tinta)}
+#S3 .chap .n{color:var(--almagre);font-family:var(--title)}
+#S3 .chap .t{font-family:var(--title);font-size:19px;color:var(--tinta)}
+#S3 .chap.off,#S3 .chap.off .t{color:#8a7a62}
+#S3 .chap .st{background:none!important;border:none!important;box-shadow:none!important;text-align:left;padding:0;font-style:italic}
+#S3 .chap .st.ok{color:#3d6a26;font-style:normal}
+#S3 .chap .why{color:#8a7a62}
+#S3 .qsbox{background:rgba(43,92,136,.07);border-left-color:#2b5c88;color:var(--tinta)}
+#S3 .cert{background:none;border:1.5px solid currentColor;border-radius:2px;transform:rotate(-1.5deg);font-family:var(--title);letter-spacing:.04em}
+#S3 .cert.recons{color:#2b5c88}
+#S3 .qs{color:var(--almagre)}
+#S3 .foot{bottom:34px}
+#S3 .foot .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;color:var(--crema)}
+#S3 .foot .btn.primary{background:rgba(255,201,138,.16);border-color:rgba(255,201,138,.75);color:#fff}
+
+/* pausa: cine limpio; el juego detrás, el menú en letra grande y el estado en cristal */
+#S10a .pause-bg{filter:blur(12px) brightness(.40) saturate(.8);transform:scale(1.05)}
+#S10a .pause-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,5,2,.7),rgba(8,5,2,.25) 45%,rgba(8,5,2,.15))}
+#S10a .pause-menu{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0;left:96px;top:96px;width:520px}
+#S10a .pause-menu::before,#S10a .pause-menu::after,#S10a .pause-menu .esq,#S10a .pause-info .atado{display:none!important}
+#S10a .pause-menu>.tela{background:none!important;box-shadow:none!important;padding:0!important}
+#S10a .pause-menu h2{font-family:var(--title);font-size:46px;letter-spacing:.22em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);margin-bottom:6px}
+#S10a .pause-menu .cinta{height:10px;width:380px;margin:4px 0 22px;background:var(--sog-crema) repeat-x!important;background-size:auto 10px!important;box-shadow:none!important;opacity:.5;border-radius:0;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S10a .pitem{font-family:var(--title);font-size:25px;letter-spacing:.05em;color:#efe5d2;text-shadow:0 2px 12px rgba(0,0,0,.6);padding:7px 0 7px 18px}
+#S10a .pitem::before{background:var(--ambar);width:2px}
+#S10a .pause-info{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;padding:0!important;left:700px;top:110px;width:800px;border:none;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.4)!important}
+#S10a .pause-info::before{content:"";position:absolute;left:60px;right:60px;top:-1px;height:10px;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;z-index:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S10a .pause-info::after{display:none}
+#S10a .pause-info>.tela{background:none!important;box-shadow:none!important;padding:30px 38px 26px!important;color:var(--crema)}
+#S10a .pause-info .when{font-family:var(--title);font-size:23px;letter-spacing:.06em;color:#fff}
+#S10a .pause-info .muted{color:#d9ccb3}
+#S10a .objs .m{color:var(--ambar)}
+#S10a .objs .sub{color:#d0c3ab}
+#S10a .persona-block{background:rgba(255,245,230,.05);border:none;box-shadow:inset 0 0 0 1px var(--gline);border-radius:12px}
+#S10a .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;box-shadow:none;text-shadow:none;color:var(--crema)}
+
+/* lámina de la pregunta 15: las tres pausas, ya en cine limpio; cambia solo la cenefa fina de arriba */
+#Q15 .key,#Q15 .code{display:none!important}
+#Q15 .mhead{top:40px}
+#Q15>div[style*="top:96px"]{color:#d9ccb3!important}
+#Q15 .q15col h3{font-family:var(--title);letter-spacing:.06em;color:#fff}
+#Q15 .q15col h3 .rec{background:none;border:1px solid var(--ambar);color:var(--ambar);font-family:var(--sans)}
+#Q15 .q15col p{color:#d9ccb3}
+#Q15 .bastidor{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:14px;padding:0!important;
+  box-shadow:inset 0 0 0 1px var(--gline),0 18px 40px rgba(0,0,0,.35)!important}
+#Q15 .bastidor>.tela{background:none!important;box-shadow:none!important;color:var(--crema)}
+#Q15 .bastidor::before{content:"";position:absolute;left:44px;right:44px;top:-6px;height:14px;border-radius:0;box-shadow:none;background:var(--band2-h) repeat-x;background-size:auto 14px;opacity:.8;filter:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+#Q15 .bastidor::after{display:none}
+#Q15 .esq{width:18px;height:18px;opacity:.75;filter:none}
+#Q15 .esq.tl{left:10px;top:10px}#Q15 .esq.tr{right:10px;top:10px}#Q15 .esq.bl{left:10px;bottom:10px}#Q15 .esq.br{right:10px;bottom:10px}
+#Q15 .q15col .mini{width:auto;height:auto;margin:14px 0 0;background:none;overflow:visible}
+#Q15 .q15col .mini .tela{padding:26px 30px 22px!important}
+#Q15 .q15col .mini span.esq{left:auto;right:auto;bottom:auto;padding:0;background-color:transparent}
+#Q15 .q15col .mini span.esq.tl{left:10px;top:10px}#Q15 .q15col .mini span.esq.tr{right:10px;top:10px}
+#Q15 .q15col .mini span.esq.bl{left:10px;bottom:10px;top:auto}#Q15 .q15col .mini span.esq.br{right:10px;bottom:10px;top:auto}
+#Q15 .mini h2{font-family:var(--title);color:#fff}
+#Q15 .licband{top:150px}
+#Q15 .pitem{font-family:var(--title);font-size:20px;color:#efe5d2;padding:5px 0 5px 14px}
+#Q15 .cinta{display:none}
+#Q15 .motif{color:#d9ccb3}
+#mapa .pmap .pl text,#mapa .pmap .plh{paint-order:stroke;stroke:rgba(236,224,196,.9);stroke-width:4px;stroke-linejoin:round}
+
+/* v5f: las zonas de El común en la vista cercana (#S22&zoom=1&zv=1; modos-de-juego.md §7.5.1) */
+#S22 .ov-zv,#S22 .zv22,#S22 .zvav{display:none}
+#S22.cerca.zv .ov-zv{display:block}
+#S22.cerca.zv .zv22,#S22.cerca.zv .zvav{display:block}
+#S22.cerca.zv .ley22,#S22.cerca.zv .zoom22,#S22.cerca.zv .tools22,#S22.cerca.zv .ov-cerca .rib{display:none!important}
+#S22 .ov-zv .zbk{fill:var(--zc);fill-opacity:.24;stroke:none}
+#S22 .ov-zv .zbk.off{fill-opacity:.12}
+#S22 .ov-zv .zn{fill-opacity:.9;stroke:var(--zc);stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 0 transparent)}
+#S22 .ov-zv .zn{paint-order:stroke}
+#S22 .ov-zv .zn.hecho{stroke-dasharray:2 6;stroke-linecap:round;stroke-width:3}
+#S22 .ov-zv .zn.off{opacity:.55;stroke-dasharray:10 5}
+#S22 .ov-zv .zn.libre{stroke-dasharray:1 5;stroke-linecap:round;opacity:.8}
+#S22 .ov-zv .zs path{fill:none;stroke:#d9c49a;stroke-linecap:round}
+#S22 .ov-zv .zs .s3{stroke-width:5;stroke:#cdb27c}
+#S22 .ov-zv .zs .s2{stroke-width:3.6}
+#S22 .ov-zv .zs .s1{stroke-width:2.4}
+#S22 .ov-zv .zs .s0{stroke-width:1.6;stroke-dasharray:2 6;stroke:#a89068}
+#S22 .ov-zv .zt rect{fill:rgba(238,226,200,.93);stroke:#2f2114;stroke-width:1.1}
+#S22 .ov-zv .zt text{font-family:'Alegreya',serif;font-size:15px;fill:#2f2114}
+#S22 .ov-zv .zt text.n{font-size:12.5px;font-style:italic;fill:#5a4630}
+#S22 .ov-zv .zt.dim rect{fill:rgba(225,216,196,.82);stroke-dasharray:3 3}
+#S22 .ov-zv .zt.dim text{fill:#6a5a48}
+#S22 .ov-zv .pile .lbl{font-size:13px;paint-order:stroke;stroke:rgba(238,226,200,.9);stroke-width:3.5px}
+#S22 .zv22{right:36px;top:96px;width:560px;padding:16px 20px 14px}
+#S22 .zv22 .zvh{display:flex;align-items:baseline;gap:14px}
+#S22 .zv22 .zvh span{font-style:italic;color:var(--tinta2);font-size:15px}
+#S22 .zv22 .zvb{display:flex;gap:8px;margin:4px 0 10px}
+#S22 .zv22 .zvb .btn{font-size:14px;padding:4px 12px}
+#S22 .zv22 .zvb .btn svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+#S22 .zv22 .zr{display:grid;grid-template-columns:28px 1fr 46px 150px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(60,40,20,.18);font-size:15px;color:var(--tinta)}
+#S22 .zv22 .zr use-i svg{width:22px;height:22px;display:block;overflow:visible}
+#S22 .zv22 .zr use-i{display:block;width:22px;height:22px}
+#S22 .zv22 .zr span{display:block;font-size:13px;font-style:italic;color:var(--tinta2)}
+#S22 .zv22 .zr em{font-style:normal;font-family:'Marcellus SC',serif;font-size:14px;text-align:right}
+#S22 .zv22 .zr i{font-size:13.5px;color:#4b3a26}
+#S22 .zv22 .zr.off{color:#6d5f4e}
+#S22 .zv22 .zr.off i{color:#8a3412}
+#S22 .zv22 .zr .lk{text-decoration:underline;text-decoration-color:#8a3412;font-style:normal}
+#S22 .zv22 .zf{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid rgba(60,40,20,.45);padding-top:9px;margin-top:2px;font-size:14px;color:var(--tinta)}
+#S22 .zv22 .prov{font-size:12px;color:var(--tinta2);font-style:italic;margin-top:8px}
+#S22 .zvav{position:absolute;left:44px;bottom:84px;width:470px;display:none;gap:12px;align-items:center;padding:10px 14px;background:var(--grano),rgba(238,226,200,.95);border:1px solid rgba(60,40,20,.4);border-left:4px solid #8a3412;font-size:15px;color:var(--tinta)}
+#S22.cerca.zv .zvav{display:flex}
+#S22 .zvav .vin{width:46px;height:46px;border-radius:50%;background-size:cover;background-position:center 20%;flex:none;border:1.5px solid #2f2114}
+#S22 .zvav .vin.ico{display:flex;align-items:center;justify-content:center;background:rgba(138,52,18,.08);color:#8a3412}
+#S22 .zvav .vin.ico svg{width:24px;height:24px}
+#S22 .zvav .h{font-family:'Marcellus SC',serif;font-size:13px;letter-spacing:.08em;color:#8a3412}
 </style>
 </head>
 <body>
@@ -1418,9 +1735,10 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S3 -->
 <section class="screen mscreen" id="S3" data-title="Ficha de campaña">
+  <div class="v5sheet"></div>
   <div class="mhead"><h2>CASTROLANDÍN · LOS DEL CERRO NUEVO</h2><span class="code">S3</span></div>
   <div style="position:absolute;left:80px;top:104px" class="muted">Cuntis, valle del Umia · primavera del 300 a. C.</div>
-  <div class="img" style="background-image:var(--img-castro10)"><div class="cap">Castrolandín hacia el año 10–20 de la partida: las nueve casas en pie y el parapeto y el foso a medio levantar (el objetivo del capítulo 4). Dato: el relieve (IGN). Reconstrucción: todo lo demás.</div></div>
+  <div class="img" style="background-image:var(--img-castro10)"></div><div class="cap3">Castrolandín hacia el año 10–20 de la partida: las nueve casas en pie y el parapeto y el foso a medio levantar (el objetivo del capítulo 4). Dato: el relieve (IGN). Reconstrucción: todo lo demás.</div>
   <div class="txt">
     <div class="lede">En esta historia, varias casas de Alto do Castro se van al cerro de enfrente a fundar un castro propio.
       Tienen grano para unas semanas, la siembra de otoño ya verde y las casas por levantar antes de que llegue el invierno.
@@ -1464,7 +1782,7 @@ th{color:var(--muted)}
     <div class="pcard" data-go="S7" data-me="Boutius"><div class="pic" style="background-image:var(--ret-boutius)"></div>
       <div class="t"><h3>Boutius</h3><span class="age">30</span></div>
       <p>Su casa sube con menos grano, y la siega queda lejos.</p>
-      <div class="chips"><span><svg><use href="#ic-castro"/></svg>cabeza de su casa</span><span class="off"><svg><use href="#ob-hoz"/></svg>sin oficio que destaque</span><span class="warn"><svg><use href="#ic-comida"/></svg>racionan</span></div></div>
+      <div class="chips"><span><svg><use href="#ic-castro"/></svg>cabeza de su casa</span><span class="off"><svg><use href="#ob-hoz"/></svg>sin oficio que destaque</span><span class="warn"><svg><use href="#ic-comida"/></svg>poco grano</span></div></div>
     <div class="pcard" data-go="S7" data-me="Burnus"><div class="pic" style="background-image:var(--ret-burnus)"></div>
       <div class="t"><h3>Burnus</h3><span class="age">48</span></div>
       <p>Lo que dice en la asamblea, cuenta.</p>
@@ -1803,7 +2121,7 @@ th{color:var(--muted)}
   </div>
   <div class="hideback" id="tu"><div class="v5flood"></div>
     <div class="hidesheet" data-seed="3"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
-      <div class="ltabs"><span class="ltab on" data-tutab="llevas"><svg class="ico"><use href="#ic-llevas"/></svg> Lo que llevas</span><span class="ltab" data-tutab="sientes">Lo que sientes</span><span class="ltab" data-tutab="sabes">Lo que sabes</span><span class="ltab" data-tutab="hoy">Hoy</span></div>
+      <div class="ltabs"><span class="ltab on" data-tutab="llevas" title="Lo que llevas"><svg class="ti"><use href="#tu-saco"/></svg><span class="tl">Lo que llevas</span></span><span class="ltab" data-tutab="sientes" title="Cómo estás"><svg class="ti"><use href="#tu-cara-3"/></svg><span class="tl">Cómo estás</span></span><span class="ltab" data-tutab="sabes" title="Lo que sabes y lo que has aprendido"><svg class="ti"><use href="#tu-arbol"/></svg><span class="tl">Lo que sabes</span></span><span class="ltab" data-tutab="hoy" title="Hoy"><svg class="ti"><use href="#tu-diario"/></svg><span class="tl">Hoy</span></span></div>
       <div class="formsw" id="formsw">maqueta · forma: <span class="o on" data-form="a">A · cuadrícula</span><span class="o" data-form="b">B · lista (Roi)</span></div>
       <div class="content">
         <div class="tuhead"><h2>COMEA <span style="font-size:17px;letter-spacing:.04em" class="ink2">· 33 · casa de Burnus · vuelve del monte</span></h2>
@@ -1862,14 +2180,39 @@ th{color:var(--muted)}
         </div>
       </div>
         </div>
-        <div data-tupane="sientes" style="display:none;padding-top:18px;font-size:17px;max-width:900px"><p>Cansada: llevas la carga desde el monte. Algo de sed.</p><p class="ink2">El frío, el dolor y el ánimo llegarán con las necesidades y las emociones.</p></div>
-        <div data-tupane="sabes" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
-          <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce. <span class="ink2">La cifra exacta (abajo se sabe lo propio, P55) llegará con el modo persona.</span></p>
-          <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p></div>
-        <div data-tupane="hoy" style="display:none;padding-top:18px;font-size:17px;max-width:900px">
-          <p><b>Mañana:</b> traer brezo del monte para el techo · <b>Tarde:</b> moler, en casa · <b>Velada:</b> descansar.</p>
-          <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div>
+        <div data-tupane="sientes" style="display:none">
+          <div class="moods"><div class="mood"><svg><use href="#tu-cara-1"/></svg><span>muy contenta</span></div><div class="mood"><svg><use href="#tu-cara-2"/></svg><span>contenta</span></div><div class="mood on"><svg><use href="#tu-cara-3"/></svg><span>ni bien ni mal</span></div><div class="mood"><svg><use href="#tu-cara-4"/></svg><span>triste</span></div><div class="mood"><svg><use href="#tu-cara-5"/></svg><span>muy triste</span></div></div>
+          <div class="why2"><div><b class="up">Le sube</b>la segunda cabaña ya tiene techo · Andergus le ayudó con el haz</div><div><b class="dn">Le baja</b>la carga desde el monte · la casa de Boutius pasa hambre</div></div>
+          <div class="body2"><span><svg><use href="#ic-cansancio"/></svg>cansada</span><span><svg><use href="#ic-sed"/></svg>algo de sed</span><span class="off"><svg><use href="#ic-comida"/></svg>comió esta mañana</span></div>
+          <p class="ej">El ánimo todavía no existe en el núcleo: esta cara y sus razones son de ejemplo.</p></div>
+        <div data-tupane="sabes" style="display:none">
+          <div class="treebox"><svg class="tree" viewBox="0 0 760 600">
+            <path class="crown" d="M120 300 C70 230 110 140 190 120 C220 50 320 20 380 40 C450 15 540 50 570 115 C650 130 700 220 650 300 C690 370 630 440 560 430 C520 470 440 470 400 445 C350 470 260 470 220 430 C140 440 90 380 120 300 Z"/>
+            <path class="trunk" d="M366 596 C362 520 360 460 366 400 C370 350 368 300 372 250 C374 200 376 150 378 80 M392 596 C398 520 398 460 392 400 C388 350 390 300 388 250 C386 200 384 150 382 80"/>
+            <path class="br" d="M372 300 C330 280 270 270 200 290 M374 250 C330 200 270 175 215 165 M386 250 C430 200 490 175 545 165 M388 300 C430 280 490 270 560 290 M368 400 C330 392 285 400 240 418 M392 400 C430 392 475 400 520 418"/>
+            <path class="tw" d="M300 280 C290 260 280 250 266 244 M460 280 C470 262 480 252 494 246 M300 197 C292 180 286 170 278 160 M462 197 C470 180 476 170 484 160 M310 398 C300 380 292 372 282 366 M452 398 C462 380 470 372 480 366 M380 140 C360 130 350 118 342 104 M380 140 C400 130 410 118 418 104"/>
+            <path class="root" d="M366 592 C340 596 320 598 292 598 M392 592 C420 596 440 598 468 598"/>
+            <g class="buds"><circle cx="266" cy="244" r="5"/><circle cx="494" cy="246" r="5"/><circle cx="278" cy="160" r="5"/><circle cx="484" cy="160" r="5"/><circle cx="282" cy="366" r="5"/><circle cx="480" cy="366" r="5"/><circle cx="342" cy="104" r="5"/><circle cx="418" cy="104" r="5"/></g>
+          </svg>
+          <div class="sk" style="left:380px;top:80px" data-l="6"><i></i><b>Hilar y tejer</b><em>6</em></div>
+          <div class="sk l" style="left:215px;top:165px" data-l="4"><i></i><b>Recolección</b><em>4</em></div>
+          <div class="sk" style="left:545px;top:165px" data-l="5"><i></i><b>Molienda y cocina</b><em>5</em></div>
+          <div class="sk l" style="left:200px;top:290px" data-l="3"><i></i><b>Campo</b><em>3</em></div>
+          <div class="sk" style="left:560px;top:290px" data-l="2"><i></i><b>Cestería y cuerda</b><em>2</em></div>
+          <div class="sk l" style="left:240px;top:418px" data-l="2"><i></i><b>Ganado</b><em>2</em></div>
+          <div class="sk" style="left:520px;top:418px" data-l="1"><i></i><b>Curar</b><em>1</em></div>
+          <div class="bud">Yemas sin brotar: alfarería, piel, madera, construcción, metal, caza, pesca y palabra.</div>
+          </div><div class="sknote"><p><b>Lo que más ha crecido:</b> hilar y tejer. <span class="ink2">Cada hoja crece con lo que haces (la práctica) y se seca un poco si lo dejas años.</span></p>
+            <p><b>Tu casa:</b> Burnus, tu pareja, 48; Andergus, 12; Alluquius, 8. Cuatro en casa, tres brazos.</p>
+            <p><b>La comida de tu casa:</b> grano para dos o tres lunas, si no se tuerce.</p>
+            <p><b>Lo que has oído:</b> en la casa de Boutius el grano no llega a la siega.</p>
+            <p class="ej">Niveles de 0 a 10 de ejemplo; las quince habilidades son las de <code>habilidades.json</code>.</p></div></div>
+        <div data-tupane="hoy" style="display:none">
+          <div class="day"><div class="fr now"><svg><use href="#ic-tarea"/></svg><b>Mañana</b><span>traer brezo del monte para el techo</span><i>ahora · de vuelta con el haz</i></div>
+            <div class="fr"><svg><use href="#ic-comida"/></svg><b>Tarde</b><span>moler, en casa</span><i></i></div>
+            <div class="fr"><svg><use href="#ic-dormir"/></svg><b>Velada</b><span>descansar</span><i></i></div></div>
+          <div class="dnote"><p>«Andergus me ha llevado el haz la mitad del camino.»</p>
+            <p class="ink2">Lo que se espera de ti lo pone tu casa (la agenda); puedes hacer otra cosa desde la rueda.</p></div></div>
         <div class="tufoot"><button class="btn"><span class="key">E</span> Coger</button><button class="btn"><span class="key">G</span> Dejar</button><button class="btn">Dar a…</button><button class="btn">Comer</button><button class="btn formBonly">Pasar a…</button>
           <span class="hint">El tiempo va a la cuarta parte</span></div>
       </div>
@@ -1879,61 +2222,36 @@ th{color:var(--muted)}
     <div class="hidesheet mapframe" data-seed="7"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
       <div class="content">
         <div class="tuhead"><h2>LO QUE CONOCE COMEA</h2><span style="display:flex;gap:8px"><button class="btn">El castro</button><button class="btn primary">Los alrededores</button></span></div>
-        <div style="position:absolute;left:0;right:0;top:48px;bottom:46px"><svg viewBox="0 0 1300 680" style="position:absolute;inset:0;width:100%;height:100%" font-family="Alegreya,Georgia,serif" fill="#24170c">
-  <g fill="none" stroke="#8a6a3f" stroke-width="1.4" opacity=".75">
-    <path d="M520 250 C520 190 600 160 660 170 C730 180 770 230 760 280 C750 330 680 350 620 340 C560 330 520 300 520 250 Z"/>
-    <path d="M470 255 C470 160 590 115 670 130 C770 150 820 220 805 290 C790 360 700 395 610 385 C520 375 470 330 470 255 Z"/>
-    <path d="M415 262 C420 140 580 75 690 95 C810 115 880 215 855 305 C830 400 710 440 600 430 C490 420 412 360 415 262 Z" stroke-dasharray="1 0"/>
-    <path d="M770 560 C770 510 830 485 880 495 C935 505 960 545 950 585 C940 625 880 640 830 632 C790 625 770 600 770 560 Z"/>
-    <path d="M720 565 C720 480 820 445 900 460 C985 475 1015 540 1000 600 C985 660 890 680 820 670 C755 660 720 625 720 565 Z"/>
-    <path d="M745 562 C745 495 825 465 890 478 C960 490 988 542 975 592 C962 642 885 660 825 651 C772 642 745 612 745 562 Z"/>
-    <path d="M699 565 C699 467 814 427 906 444 C1003 462 1038 536 1021 605 C1003 674 894 697 814 686 C739 674 699 634 699 565 Z"/>
+        <div style="position:absolute;left:0;right:0;top:48px;bottom:46px"><svg viewBox="0 0 1300 680" style="position:absolute;inset:0;width:100%;height:100%" font-family="Alegreya,Georgia,serif" fill="#24170c" class="pmap">
+  <!-- v5e: the same illustrated land as the comarca (mapa_ilustrado.py --solo persona), with Comea's own fog -->
+  <defs><filter id="pm-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="14"/></filter>
+    <mask id="pm-mask"><rect x="18" y="14" width="1264" height="652" rx="30" fill="#fff" filter="url(#pm-soft)"/></mask></defs>
+  <image href="@@IMG:ilus-persona@@" x="0" y="-25.6" width="1300" height="731.25" preserveAspectRatio="none" mask="url(#pm-mask)" opacity=".94"/>
+  <g class="pl">
+    <text x="592" y="146" text-anchor="end" font-size="25">el cerro nuevo</text>
+    <circle cx="609" cy="154" r="15" fill="none" stroke="#8a3a12" stroke-width="3"/>
+    <text x="560" y="174" text-anchor="end" font-size="18" fill="#7a2a0c">tu casa</text>
+    <text x="700" y="100" font-size="18">los campos de tu casa</text>
+    <text x="735" y="140" font-size="18">el pasto</text>
+    <text x="528" y="44" text-anchor="middle" font-size="20">el monte de los robles</text>
+    <g fill="none" stroke="#2f5f8a" stroke-width="2"><circle cx="536" cy="324" r="7"/><circle cx="536" cy="324" r="14" stroke-width="1.2"/><circle cx="536" cy="324" r="21" stroke-width=".8"/></g>
+    <text x="512" y="356" text-anchor="end" font-size="19">la fuente</text>
+    <text x="670" y="590" text-anchor="middle" font-size="24">el castro viejo</text>
+    <g opacity=".8"><text x="1068" y="158" text-anchor="middle" font-size="18" font-style="italic" fill="#4a321b">«donde dicen que hay buen junco»</text>
+      <text x="1068" y="178" text-anchor="middle" font-size="14" font-style="italic" fill="#4a321b">(de oídas)</text></g>
   </g>
-  <g stroke="#6d5233" stroke-width="1.3" opacity=".7">
-    <path d="M535 300 l-14 10 M548 318 l-12 12 M570 333 l-9 13 M600 340 l-5 15 M640 342 l0 15 M680 338 l6 14 M715 325 l10 11 M745 300 l13 8"/>
-    <path d="M785 600 l-12 9 M805 622 l-8 12 M840 633 l-2 14 M880 630 l5 13 M915 618 l10 10 M940 596 l13 6"/>
-  </g>
-  <path d="M60 40 C150 140 120 250 210 330 C300 410 250 520 360 600 C400 630 430 660 440 690" fill="none" stroke="#3f5f78" stroke-width="6" stroke-linecap="round"/>
-  <path d="M210 330 C260 320 330 360 390 352" fill="none" stroke="#3f5f78" stroke-width="2.6" stroke-linecap="round"/>
-  <text x="96" y="215" font-size="20" font-style="italic" fill="#2c4a62" transform="rotate(62 96 215)">el río</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2.2">
-    <path d="M555 205 l9 -12 l9 12 M590 190 l9 -12 l9 12 M624 200 l9 -12 l9 12 M660 215 l9 -12 l9 12 M610 235 l9 -12 l9 12 M575 240 l9 -12 l9 12 M690 245 l9 -12 l9 12 M645 260 l9 -12 l9 12"/>
-  </g>
-  <circle cx="669" cy="258" r="15" fill="none" stroke="#8a3a12" stroke-width="3"/>
-  <text x="560" y="168" font-size="25">el cerro nuevo</text>
-  <text x="690" y="282" font-size="18" fill="#7a2a0c">tu casa</text>
-  <g fill="none" stroke="#3a2513" stroke-width="1.8">
-    <path d="M405 180 h70 v46 h-70 z M478 186 h54 v40 h-54 z M420 232 h86 v38 h-86 z"/>
-    <path d="M412 188 h56 M412 196 h56 M412 204 h56 M412 212 h56 M412 220 h56 M485 194 h40 M485 202 h40 M485 210 h40 M485 218 h40 M428 240 h72 M428 248 h72 M428 256 h72 M428 264 h72" stroke-width="1"/>
-  </g>
-  <text x="345" y="160" font-size="19">los campos de tu casa</text>
-  <g fill="none" stroke="#3f5f78" stroke-width="2"><circle cx="560" cy="430" r="7"/><circle cx="560" cy="430" r="14" stroke-width="1.2"/><circle cx="560" cy="430" r="21" stroke-width=".8"/></g>
-  <text x="470" y="474" font-size="19">la fuente</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2"><path d="M690 45 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M697 45 v14 M760 62 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M767 62 v14 M830 48 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M837 48 v14 M620 70 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M627 70 v14 M895 75 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M902 75 v14"/></g>
-  <text x="660" y="112" font-size="20">el monte de los robles</text>
-  <g stroke="#3a2513" stroke-width="1.6" fill="none"><path d="M935 330 l4 -12 l4 12 M955 345 l4 -12 l4 12 M985 325 l4 -12 l4 12 M1005 352 l4 -12 l4 12 M965 368 l4 -12 l4 12 M1030 335 l4 -12 l4 12"/></g>
-  <text x="930" y="398" font-size="19">el pasto</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2"><path d="M818 545 l8 -11 l8 11 M845 532 l8 -11 l8 11 M870 548 l8 -11 l8 11 M835 565 l8 -11 l8 11 M890 570 l8 -11 l8 11 M860 585 l8 -11 l8 11"/></g>
-  <text x="830" y="655" font-size="24">el castro viejo</text>
-  <path d="M640 345 C620 390 590 405 575 420 M575 440 C600 480 660 470 720 500 C760 520 790 530 812 548" fill="none" stroke="#5a3f26" stroke-width="2.6" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <path d="M800 270 C860 280 900 300 930 320" fill="none" stroke="#5a3f26" stroke-width="2.2" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <path d="M700 160 C705 140 700 125 702 110" fill="none" stroke="#5a3f26" stroke-width="2.2" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <g opacity=".62"><path d="M1080 150 C1100 110 1180 105 1205 140 C1230 175 1190 215 1140 212 C1095 210 1065 185 1080 150 Z" fill="none" stroke="#5a3f26" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round"/>
-    <path d="M1120 165 l3 -14 M1135 170 l0 -16 M1150 166 l-3 -14 M1165 172 l2 -15" stroke="#5a3f26" stroke-width="1.4" fill="none"/>
-    <text x="1040" y="245" font-size="18" font-style="italic" fill="#4a321b">«donde dicen que hay buen junco»</text>
-    <text x="1074" y="266" font-size="14" font-style="italic" fill="#4a321b">(de oídas)</text></g>
-  <g transform="translate(720 498)"><path d="M0 0 L54 26 L40 -8 Z" fill="#8a3a12" opacity=".35"/><circle r="15" fill="#f3e4c4" stroke="#7a2a0c" stroke-width="3"/>
+  <g transform="translate(683 363)"><path d="M0 0 L22 52 L-12 44 Z" fill="#8a3a12" opacity=".35"/><circle r="15" fill="#f3e4c4" stroke="#7a2a0c" stroke-width="3"/>
     <circle cy="-5" r="3.6" fill="#7a2a0c"/><path d="M-6 9 C-6 1 6 1 6 9 Z" fill="#7a2a0c"/></g>
-  <text x="742" y="482" font-size="20" font-weight="700" fill="#7a2a0c">estás aquí</text>
+  <text x="706" y="356" font-size="20" font-weight="700" fill="#7a2a0c" class="plh">estás aquí</text>
   <g transform="translate(1210 60)" fill="#3a2513"><path d="M0 -26 L8 4 L0 -2 L-8 4 Z"/><text x="-6" y="26" font-size="18">N</text></g>
-  <g transform="translate(940 612)"><rect x="0" y="-15" width="185" height="26" rx="3" fill="#efe2c8" stroke="#2f5f8a" stroke-width="1.2"/>
+  <g transform="translate(578 612)"><rect x="0" y="-15" width="185" height="26" rx="3" fill="#efe2c8" stroke="#2f5f8a" stroke-width="1.2"/>
     <text x="8" y="4" font-family="Alegreya Sans,sans-serif" font-size="15" fill="#2f5f8a">hoy: Alto do Castro</text></g>
-  <g transform="translate(486 488)"><rect x="0" y="0" width="150" height="58" rx="4" fill="#c8a578" stroke="#2b1a0c" stroke-width="1.5"/>
+  <g transform="translate(352 366)"><rect x="0" y="0" width="150" height="58" rx="4" fill="#c8a578" stroke="#2b1a0c" stroke-width="1.5"/>
     <text x="10" y="22" font-size="17">La fuente</text><rect x="10" y="30" width="78" height="22" rx="3" fill="#efe5d2" stroke="#3a2a17"/>
     <text x="18" y="46" font-family="Alegreya Sans,sans-serif" font-size="14">Ir allí</text></g>
 </svg></div>
-        <div class="tufoot"><span class="mapnote">El mapa es una ayuda del juego: dibuja lo que esta persona conoce. <span class="cod">No hay mapas en la cultura castreña.</span></span>
-          <span class="hint">Clic en un sitio: Ir allí · rueda: acercar · <span class="key">M</span> o <span class="key">Esc</span> cerrar</span></div>
+        <div class="tufoot"><span class="mapnote">El mapa es una ayuda del juego: dibuja lo que esta persona ha andado; las nubes, adonde no ha ido. <span class="cod">No se conocen mapas castreños.</span></span>
+          <span class="hint">Clic en un sitio: Ir allí</span></div>
       </div>
     </div>
   </div>
@@ -1941,8 +2259,8 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S22 · la comarca (v5c) -->
 <section class="screen" id="S22" data-title="La comarca">
-  <div class="lay l-base"></div><div class="lay l-caza"></div><div class="lay l-niebla"></div><div class="lay l-grano"></div>
-  <svg class="ov" viewBox="0 0 1600 900">
+  <div class="lay l-ilus"></div><div class="lay l-caza"></div><div class="lay l-grano"></div>
+  <svg class="ov ov-com" viewBox="0 0 1600 900">
     <defs>
       <g id="mhut"><ellipse cx="0" cy="0" rx="7" ry="2.3" fill="#e6d8b8" stroke="#3a2513" stroke-width="1.1"/><path d="M-7 0 V-4.5 M7 0 V-4.5" stroke="#3a2513" stroke-width="1.1"/>
         <path d="M-8.8 -4.2 L0 -14 L8.8 -4.2 Q0 -1.8 -8.8 -4.2 Z" fill="#c9ad74" stroke="#3a2513" stroke-width="1.1" stroke-linejoin="round"/><path d="M-4 -5 L-1.5 -11 M0 -4.4 V-11.5 M4 -5 L1.5 -11" stroke="#6b4a26" stroke-width=".8"/></g>
@@ -1964,8 +2282,8 @@ th{color:var(--muted)}
 
     <!-- zonas marcadas por el jugador (§7.5) -->
     <g class="g-zonas">
-      <path class="zona" d="M836 418 C850 412 866 411 872 414 L879 440 C866 446 852 448 842 447 Z" fill="url(#hz-campo)" stroke="#a8741f"/>
-      <text class="lbl sm" x="881" y="424" style="fill:#7a5414">campo</text>
+      <path class="zona" d="M776 482 C790 476 806 475 812 478 L819 504 C806 510 792 512 782 511 Z" fill="url(#hz-campo)" stroke="#a8741f"/>
+      <text class="lbl sm" x="822" y="494" style="fill:#7a5414">campo</text>
       <path class="zona" d="M866 352 C890 342 914 340 924 346 L934 384 C916 394 892 398 876 396 Z" fill="url(#hz-pasto)" stroke="#5f7a32"/>
       <text class="lbl sm" x="936" y="362" style="fill:#4a5f26">pasto</text>
       <path class="zona" d="M716 398 C736 390 756 388 768 392 L774 432 C758 438 738 440 722 436 Z" fill="url(#hz-lena)" stroke="#6b4a2a"/>
@@ -1976,28 +2294,14 @@ th{color:var(--muted)}
       <text class="lbl sm" x="566" y="760" style="fill:#7a2a0c">caza</text>
     </g>
 
-    <!-- lo visto hace poco: humo, rastros (§9) -->
-    <path class="humo" d="M804 435 c-3 -6 4 -9 1 -15 c-3 -6 3 -9 1 -14"/>
-    <path class="humo" d="M818 572 c-3 -6 4 -9 1 -15 c-3 -6 3 -9 1 -14 M832 576 c-2 -5 3 -8 1 -13"/>
+    <!-- lo visto hace poco: rastros (§9); humo, casas, parapeto y foso van dibujados en la lámina (mapa_ilustrado.py) -->
     <g opacity=".85"><use href="#mfoot" x="728" y="566"/><use href="#mfoot" x="738" y="574"/><use href="#mfoot" x="747" y="568"/></g>
-    <text class="lbl sm oi" x="746" y="600" text-anchor="end">hozadas de jabalí · hace 3 días</text>
+    <text class="lbl sm oi" x="746" y="600" text-anchor="end">tierra hozada por jabalíes · hace 3 días</text>
 
-    <!-- castros: miniatura de lo que se sabe; uno de oídas, símbolo y nombre -->
-    <use href="#mhut" x="804" y="450"/><use href="#mhut2" x="818" y="458"/>
-    <text class="lbl" x="784" y="472" text-anchor="end" font-weight="700">Castrolandín</text>
-    <text class="lbl sm" x="784" y="488" text-anchor="end">el cerro nuevo · 27 personas</text>
-    <!-- castro viejo hacia el 300 a. C.: parapeto de oeste a sur y foso que rodea casi todo el recinto, reformados a comienzos del s. IV a. C. (Cobas y Parcero 2006: 12) -->
-    <path d="M857.7 576.2 A35 35 0 1 1 835.1 557.2" fill="none" stroke="#4a3220" stroke-width="4.2" stroke-linecap="round"/>
-    <path d="M857.7 576.2 A35 35 0 1 1 835.1 557.2" fill="none" stroke="#c4ab7c" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M802.4 586.8 A24 24 0 0 0 830.2 614.6" fill="none" stroke="#3a2513" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M800.4 586.5 L795.5 585.6 M800.0 591.5 L795.0 591.5 M800.6 596.4 L795.7 597.4 M802.1 601.2 L797.5 603.1 M804.4 605.5 L800.3 608.3 M807.6 609.4 L804.1 612.9 M811.5 612.6 L808.7 616.7 M815.8 614.9 L813.9 619.5 M820.6 616.4 L819.6 621.3 M825.5 617.0 L825.5 622.0 M830.5 616.6 L831.4 621.5" stroke="#3a2513" stroke-width="1.1" stroke-linecap="round"/>
-    <use href="#mhut" x="811" y="582"/><use href="#mhut" x="822" y="577"/><use href="#mhut" x="834" y="581"/><use href="#mhut" x="816" y="593"/>
-    <use href="#mhut" x="829" y="591"/><use href="#mhut" x="841" y="594"/><use href="#mhut" x="823" y="603"/>
-    <text class="lbl" x="868" y="600" font-weight="700">el castro viejo</text>
-    <text class="lbl sm" x="868" y="616">Alto do Castro · 40 personas</text>
-    <circle cx="1586" cy="184" r="9" fill="none" stroke="#5a3f26" stroke-width="1.6" stroke-dasharray="2 3"/>
-    <text class="lbl oi" x="1578" y="216" text-anchor="end">«el castro grande del otro lado»</text>
-    <text class="lbl sm" x="1578" y="233" text-anchor="end">por lo que cuentan · Castrovite (A Estrada)</text>
+    <!-- castros: nombre en una cinta; uno de oídas, cinta pálida y punteada -->
+    <g class="rib" data-x="650" data-y="480" data-t="Castrolandín" data-s="el cerro nuevo · 27 personas" data-m="800 450"></g>
+    <g class="rib" data-x="1000" data-y="604" data-t="El castro viejo" data-s="Alto do Castro · 40 personas" data-m="825 588"></g>
+    <g class="rib oidas" data-x="1468" data-y="214" data-t="El castro grande" data-s="por lo que cuentan · Castrovite (A Estrada)" data-m="1586 184"></g>
     <text class="lbl oi" x="730" y="846" style="font-size:15px">río abajo, por lo que cuentan</text>
     <text class="lbl oi" x="1410" y="650">el monte alto</text>
     <text class="lbl oi" x="282" y="482" style="font-size:16px">«dicen que en ese monte hay lobos»</text>
@@ -2024,6 +2328,76 @@ th{color:var(--muted)}
     <g transform="translate(1560 345)" fill="#3a2513"><path d="M0 -22 L7 4 L0 -1 L-7 4 Z"/><text x="-6" y="24" font-size="16">N</text></g>
   </svg>
 
+  <svg class="ov ov-cerca" viewBox="0 0 1600 900">
+    <g class="rib" data-x="560" data-y="196" data-t="Castrolandín" data-s="el cerro nuevo · año 1" data-m="750 175"></g>
+    <g class="rib" data-x="1110" data-y="700" data-t="El castro viejo" data-s="parapeto alto al norte · foso casi alrededor" data-m="850 725"></g>
+    <g transform="translate(150 842)"><path d="M0 0 H133 M0 -5 V5 M67 -3 V3 M133 -5 V5" stroke="#3a2513" stroke-width="1.5"/>
+      <text class="lbl sm" x="149" y="5">200 m · dos o tres minutos andando</text></g>
+  </svg>
+
+  <!-- v5f: las zonas de El común sobre la vista cercana (modos-de-juego.md §7.5.1; #S22&zoom=1&zv=1) -->
+  <svg class="ov ov-zv" viewBox="0 0 1600 900">
+    <defs>
+      <pattern id="zp-lena" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 9 L7 4 M6 11 L11 6" stroke="#5a3c20" stroke-width="1.2" stroke-linecap="round"/></pattern>
+      <pattern id="zp-reco" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="none" stroke="#5e3f62" stroke-width="1"/></pattern>
+      <pattern id="zp-caza" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><path d="M0 0 V8" stroke="#8a3412" stroke-width=".9"/></pattern>
+      <pattern id="zp-campo" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V6" stroke="#8f611a" stroke-width="1.3"/></pattern>
+      <pattern id="zp-piedra" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M1 1 L8 8 M8 1 L1 8" stroke="#5c5852" stroke-width=".9"/></pattern>
+      <pattern id="zp-pesca" width="10" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 q2.5 -2.5 5 0 t5 0" fill="none" stroke="#2f5f8a" stroke-width="1"/></pattern>
+      <g id="zfig"><circle cx="0" cy="-9" r="2.3" fill="#2f2114"/><path d="M-2.6 -5.5 Q0 -7 2.6 -5.5 L3.2 1 H-3.2 Z" fill="#2f2114"/></g>
+      <g id="zi-lena"><path d="M-6 3 L4 -5 M-3 6 L7 -2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 -7 l4 1 l-1 3" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="zi-reco"><path d="M-4 -1 Q0 -6 4 -1 Z" fill="currentColor"/><path d="M-3.4 -1 Q-3 6 0 7 Q3 6 3.4 -1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 -4 V-7" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="zi-piedra"><path d="M-7 5 L-4 -1 L1 -2 L3 5 Z M1 5 L4 -4 L8 -1 L8 5 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></g>
+      <g id="zi-pesca"><path d="M-7 0 Q-1 -6 5 0 Q-1 6 -7 0 Z M5 0 L9 -4 V4 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></g>
+    </defs>
+
+    <!-- sendas: más marcadas cuanto más se pisan (§9, P431) -->
+    <g class="zs">
+      <path class="s3" d="M745 186 C700 230 640 262 562 300"/>
+      <path class="s2" d="M770 186 C810 205 850 225 880 245"/>
+      <path class="s2" d="M770 160 C790 130 800 112 808 104"/>
+      <path class="s1" d="M738 190 C700 240 680 270 664 282"/>
+      <path class="s2" d="M752 196 C760 250 770 300 782 344"/>
+      <path class="s0" d="M732 170 C640 160 520 150 438 148"/>
+      <path class="s0" d="M748 196 C740 230 732 260 728 276"/>
+    </g>
+
+    <!-- las zonas: trama y borde por tipo (se distinguen sin color); estado en la propia mancha -->
+    <path class="zn" d="M573 328 Q566 337 567 349 Q569 361 558 367 Q546 372 531 370 Q516 368 503 368 Q490 368 477 361 Q465 355 454 347 Q443 339 436 328 Q429 317 437 308 Q445 299 451 292 Q456 285 460 274 Q463 262 478 264 Q493 265 507 265 Q522 264 530 275 Q539 286 551 292 Q563 298 571 308 Q579 319 573 328 Z" fill="url(#zp-lena)" style="--zc:#6b4a2a"/>
+    <path class="zn" d="M981 240 Q985 249 984 259 Q984 269 972 275 Q961 281 954 287 Q947 293 939 301 Q932 310 920 310 Q908 309 898 306 Q888 302 883 295 Q878 287 871 280 Q865 274 866 265 Q866 256 871 247 Q876 239 886 235 Q896 230 905 225 Q913 220 924 220 Q934 219 946 220 Q957 221 967 226 Q977 231 981 240 Z" fill="url(#zp-reco)" style="--zc:#6d4a6a"/>
+    <path class="zn hecho" d="M432 138 Q436 148 436 160 Q436 171 423 178 Q410 185 396 192 Q383 199 364 199 Q346 200 332 191 Q317 183 306 176 Q294 169 275 162 Q256 155 262 143 Q268 132 272 122 Q277 112 279 99 Q282 85 302 84 Q323 84 341 80 Q358 76 375 83 Q392 91 408 97 Q424 104 426 116 Q429 128 432 138 Z" fill="url(#zp-caza)" style="--zc:#8a3412"/>
+    <path class="zn" d="M846 96 Q846 105 840 111 Q833 117 824 120 Q815 122 805 117 Q796 113 791 105 Q786 97 786 88 Q785 79 791 71 Q796 63 807 62 Q818 60 828 65 Q838 69 842 78 Q847 87 846 96 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
+    <path class="zn libre" d="M672 275 Q674 282 672 289 Q670 295 664 300 Q658 304 650 304 Q642 304 636 300 Q630 295 627 289 Q624 282 628 276 Q632 270 637 266 Q643 261 650 260 Q658 260 664 264 Q670 269 672 275 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
+    <path class="zn off" d="M745 285 Q748 290 745 295 Q743 301 737 303 Q731 306 724 306 Q718 305 713 302 Q708 299 705 294 Q701 290 704 285 Q706 280 712 276 Q717 273 724 274 Q731 274 737 277 Q743 279 745 285 Z" fill="url(#zp-piedra)" style="--zc:#6b6660"/>
+    <path class="zn" d="M701 360 L740 354 L780 359 L820 351 L857 356 L859 338 L820 337 L780 339 L740 338 L699 344 Z" fill="url(#zp-pesca)" style="--zc:#2f5f8a"/>
+
+    <!-- la gente que está hoy en cada zona -->
+    <use href="#zfig" x="500" y="322"/><use href="#zfig" x="910" y="268"/><use href="#zfig" x="934" y="254"/>
+    <use href="#zfig" x="818" y="98"/><use href="#zfig" x="800" y="352"/>
+
+    <!-- leñera y montón de piedra del castro: crecen y bajan con lo que hay -->
+    <g transform="translate(786 214)" class="pile">
+      <path d="M-16 0 H16 V-9 Q0 -13 -16 -9 Z" fill="#c9ad74" stroke="#2f2114" stroke-width="1.1"/>
+      <g fill="#e6d2a6" stroke="#2f2114" stroke-width=".9"><circle cx="-11" cy="-3" r="3"/><circle cx="-4" cy="-3" r="3"/><circle cx="3" cy="-3" r="3"/><circle cx="10" cy="-3" r="3"/><circle cx="-7.5" cy="-8.5" r="3"/><circle cx="-.5" cy="-8.5" r="3"/><circle cx="6.5" cy="-8.5" r="3"/></g>
+      <text class="lbl sm" x="22" y="0">leñera · unos 12 días</text>
+    </g>
+    <g transform="translate(712 214)" class="pile">
+      <path d="M-15 0 L-10 -6 L-4 -9 L2 -11 L8 -8 L13 -4 L16 0 Z" fill="#cfc6b6" stroke="#2f2114" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M-8 -3 l4 -3 M0 -6 l3 3 M6 -4 l3 -2 M-3 -1 l3 -2" stroke="#2f2114" stroke-width=".8"/>
+      <text class="lbl sm" x="-20" y="0" text-anchor="end">piedra · 420 cargas</text>
+    </g>
+
+    <!-- etiquetas: icono, sitio y gente de hoy -->
+    <g class="zt" transform="translate(452 388)"><rect x="0" y="-15" width="196" height="38" rx="2"/><use href="#zi-lena" x="14" y="-2" style="color:#5a3c20"/><text x="28" y="0">El robledal del valle</text><text class="n" x="28" y="16">leña · hoy 1 de 1</text></g>
+    <g class="zt" transform="translate(788 318)"><rect x="0" y="-15" width="212" height="38" rx="2"/><use href="#zi-reco" x="14" y="-2" style="color:#5e3f62"/><text x="28" y="0">El robledal de la vaguada</text><text class="n" x="28" y="16">recolección · hoy 2 de 2</text></g>
+    <g class="zt dim" transform="translate(262 222)"><rect x="0" y="-15" width="214" height="38" rx="2"/><use href="#ic-caza" x="6" y="-10" width="16" height="16" style="color:#8a3412"/><text x="28" y="0">El collado</text><text class="n" x="28" y="16">caza · ya está lo de este año</text></g>
+    <g class="zt" transform="translate(860 64)"><rect x="0" y="-15" width="244" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">La ladera de arriba</text><text class="n" x="28" y="16">campo · de la casa de Boutius · hoy 1 de 1</text></g>
+    <g class="zt dim" transform="translate(500 254)"><rect x="0" y="-15" width="172" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">Las tierras de abajo</text><text class="n" x="28" y="16">sin casa</text></g>
+    <g class="zt dim" transform="translate(548 330)"><rect x="0" y="-15" width="190" height="38" rx="2"/><use href="#zi-piedra" x="14" y="-2" style="color:#5c5852"/><text x="28" y="0">El barrero del cerro</text><text class="n" x="28" y="16">con la cosecha del mijo</text></g>
+    <g class="zt" transform="translate(746 378)"><rect x="0" y="-15" width="190" height="38" rx="2"/><use href="#zi-pesca" x="14" y="-2" style="color:#2f5f8a"/><text x="28" y="0">El tramo del regato</text><text class="n" x="28" y="16">pesca · hoy 1 de 1</text></g>
+  </svg>
+  <div class="frame22"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+  <div class="zoom22"><span class="zb" data-zoom="1" title="Acercar">+</span><span class="zl"></span><span class="zb" data-zoom="0" title="Alejar">−</span></div>
   <div class="head22"><h2>LA COMARCA</h2><span class="sub">Lo que sabe tu gente · final de primavera del 300 a. C.</span></div>
   <div class="tools22">
     <button class="btn" data-s22="caza"><svg><use href="#ic-caza"/></svg>Caza y pesca</button>
@@ -2045,10 +2419,10 @@ th{color:var(--muted)}
 
   <div class="card22 ley22">
     <h3>LO QUE SABE TU GENTE</h3>
-    <div class="g"><i class="sw s0"></i><div><b>Visto hace poco</b><span>humo, rastros y gente de esta estación</span></div></div>
+    <div class="g"><i class="sw s0"></i><div><b>Visto hace poco</b><span>con su vida: humo, ganado, gente, rastros</span></div></div>
     <div class="g"><i class="sw s1"></i><div><b>Conocido</b><span>relieve, agua, caminos y lo que da</span></div></div>
-    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span>borde punteado; los nombres son los de la gente</span></div></div>
-    <div class="g"><i class="sw s3"></i><div><b>Desconocido</b><span>nadie de los tuyos ha ido</span></div></div>
+    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span>dibujo pálido; los nombres son los de la gente</span></div></div>
+    <div class="g"><i class="sw s3"></i><div><b>Desconocido</b><span>entre nubes: nadie de los tuyos ha ido</span></div></div>
     <div class="cazaley"><h3 style="margin-top:10px">CAZA Y PESCA</h3>
       <div class="crow"><i style="background:rgba(153,87,41,.55)"></i>mucha</div><div class="crow"><i style="background:rgba(173,122,66,.45)"></i>alguna</div><div class="crow"><i style="background:rgba(194,163,107,.4)"></i>poca</div>
       <div class="n" style="font-size:13px;color:var(--tinta2);margin-top:4px">Es lo que cree tu gente, no lo que hay: cambia con lo que cuentan los cazadores.</div></div>
@@ -2065,8 +2439,23 @@ th{color:var(--muted)}
     <div class="prov">Lo que vea entra en el mapa cuando vuelva y lo cuente. Respuesta «sí, pero después»: provisional (pregunta 19).</div>
   </div>
 
+
+  <div class="card22 zv22">
+    <div class="zvh"><h3>ZONAS DE CASTROLANDÍN</h3><span>final del verano</span></div>
+    <div class="zvb"><button class="btn on"><svg><use href="#ic-zona"/></svg>Marcar zona</button><button class="btn">Sugerir</button><button class="btn">Encargos</button></div>
+    <div class="zr"><use-i><svg style="color:#5a3c20"><use href="#zi-lena"/></svg></use-i><div><b>Leña · El robledal del valle</b> · 7 min<span>hoy: Vecius · esta estación 31 cargas · rinde 100–200</span></div><em>1 de 1</em><i>el monte da leña</i></div>
+    <div class="zr off"><use-i><svg style="color:#8a3412"><use href="#ic-caza"/></svg></use-i><div><b>Caza · El collado</b> · 9 min<span>hoy: nadie</span></div><em>0 de 2</em><i>ya está lo de este año</i></div>
+    <div class="zr"><use-i><svg style="color:#5e3f62"><use href="#zi-reco"/></svg></use-i><div><b>Recolección · El robledal de la vaguada</b> · 6 min<span>hoy: Deocena, Comea</span></div><em>2 de 2</em><i>bellota: dentro de 3 semanas</i></div>
+    <div class="zr"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · La ladera de arriba</b> · 2 min<span>de la casa de Boutius · hoy: Anderca</span></div><em>1 de 1</em><i>bien cuidado</i></div>
+    <div class="zr off"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · Las tierras de abajo</b> · 3 min<span>sin casa</span></div><em></em><i><span class="lk">Ofrecer a la casa de Burnus</span></i></div>
+    <div class="zr off"><use-i><svg style="color:#5c5852"><use href="#zi-piedra"/></svg></use-i><div><b>Piedra y barro · El barrero del cerro</b> · 2 min<span>hoy: nadie</span></div><em>0 de 1</em><i>con la cosecha del mijo no sobra nadie</i></div>
+    <div class="zr"><use-i><svg style="color:#2f5f8a"><use href="#zi-pesca"/></svg></use-i><div><b>Pesca · El tramo del regato</b> · 4 min<span>hoy: Andergus</span></div><em>1 de 1</em><i>truchas: alguna</i></div>
+    <div class="zf"><span><b>Leñera</b> para unos 12 días</span><span><b>Piedra</b> 420 cargas (un zócalo)</span><span><b>Bellota guardada</b> ninguna (la nueva cae en unas 3 semanas)</span></div>
+    <div class="prov">Ejemplo de la maqueta: cifras y nombres de muestra (§7.5.1). Las zonas son del jugador; el núcleo ya las lleva en el texto (ADR 0055).</div>
+  </div>
+  <div class="aviso22 zvav"><span class="vin ico"><svg><use href="#ic-ir"/></svg></span><div><div class="h">Encargo · vuelve</div>Medamus vuelve del monte. Cuenta: «Tierra hozada por los jabalíes bajo los robles».</div></div>
   <button class="btn back22" data-back>Volver</button>
-  <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © Instituto Geográfico Nacional, CC BY 4.0. Los nombres de los castros son los de hoy. Caminos, niebla, caza y zonas: reconstrucción a partir del tiempo andando.</div>
+  <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © IGN, CC BY 4.0. Nombres de castros, los de hoy. Reconstrucción: monte, campos, caminos, niebla, caza y zonas; castros, casas, gente y ganado, dibujados más grandes que en la realidad.</div>
 </section>
 
 <!-- =========================================================== S10a -->
@@ -2095,8 +2484,8 @@ th{color:var(--muted)}
     </ul>
     <div class="persona-block" id="pblock">
       <div class="serif" style="font-size:19px">BOUTIUS · media mañana, en casa</div>
-      <div><span class="muted">Lo que se espera de ti hoy:</span> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
-      <div><span class="muted">Lo que sientes:</span> algo de hambre.</div>
+      <div class="pk"><svg title="Hoy"><use href="#tu-diario"/></svg> descansar (mañana); acarrear agua del río y de la fuente (tarde); descansar (velada).</div>
+      <div class="pk"><svg title="Cómo estás"><use href="#tu-cara-4"/></svg> triste · algo de hambre <span class="muted">(ánimo de ejemplo)</span></div>
       <div style="margin-top:8px"><button class="btn" data-go="S9" data-pficha="1"><svg class="ico"><use href="#ic-llevas"/></svg> Tú: lo que llevas y sabes</button></div>
     </div>
     <div class="dim small" style="margin-top:22px">Guardado: «castrolandin», día 84 · hace 12 minutos</div>
@@ -2269,7 +2658,7 @@ th{color:var(--muted)}
 <!-- =========================================================== pregunta 15: a, b y c -->
 <section class="screen mscreen" id="Q15" data-title="Pregunta 15: estilo de los marcos">
   <div class="mhead" style="top:42px"><h2>PREGUNTA 15 · ¿QUÉ DECORACIÓN LLEVAN LOS MARCOS?</h2><span class="code">lámina</span></div>
-  <div style="position:absolute;left:80px;right:80px;top:96px;color:var(--muted);font-size:15px">Los mismos materiales debajo (lana en bastidor de roble, madera tallada, hueso, cuero); solo cambia la cenefa y las esquinas. Dibujo propio en los tres casos.</div>
+  <div style="position:absolute;left:80px;right:80px;top:96px;color:var(--muted);font-size:15px">La misma pausa en cine limpio en los tres casos (cristal oscuro sobre el juego); solo cambia la cenefa fina de arriba y las esquinas. Dibujo propio en los tres casos.</div>
   <div class="q15col" style="left:80px"><h3>a) Motivos castreños <span class="rec">★ Xoán, Iria, Roi, Breogán</span></h3>
     <div class="mini bastidor cenefa"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela"><h2 style="font-size:28px;letter-spacing:.14em">PAUSA</h2><div class="cinta"></div>
       <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div>
@@ -2555,7 +2944,7 @@ function setZ(z){
 }
 function setForm(f){const tu=$('#tu');tu.classList.toggle('form-a',f==='a');tu.classList.toggle('form-b',f==='b');
   $$('#formsw .o').forEach(o=>o.classList.toggle('on',o.dataset.form===f));}
-function tuTab(t){$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
+function tuTab(t){$('#tu').dataset.tab=t;$$('#tu .ltab').forEach(x=>x.classList.toggle('on',x.dataset.tutab===t));
   $$('#tu [data-tupane]').forEach(p=>p.style.display=p.dataset.tupane===t?'block':'none');
   $('#tu .tufoot').style.visibility=t==='llevas'?'':'hidden';$('#formsw').style.display=t==='llevas'?'':'none';}
 function openTu(t){if(cur!=='S9')show('S9');closeOverlays();$('#tu').classList.add('on');tuTab(t||'llevas');}
@@ -2567,7 +2956,7 @@ function setDlg(n){if(cur!=='S9')show('S9');if(!n){closeOverlays();return;}
 setForm('a');
 /* the wheel: 7 sectors (menus.md §20.7), the first one at the top, clockwise */
 const WS=[['Seguir con la tarea','F','ic-tarea',''],['Hablar con…','E','ic-hablar','dlg'],['Hacer otra cosa','','ic-otra',''],
-  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','ic-llevas','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
+  ['Subir al organizador','Tab','ic-subir','S8'],['Lo que llevas','I','tu-saco','tu'],['Dormir o descansar','','ic-dormir',''],['Ir a… (mapa)','M','ic-ir','mapa']];
 (function(){const svg=$('#wheelsvg');let g='';const C=300,R0=78,R1=288,n=WS.length;
   const P=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)];
   for(let k=0;k<n;k++){const a=(-90+(k+.5)*360/n)*Math.PI/180;const p0=P(R0,a),p1=P(R1-6,a);
@@ -2712,6 +3101,33 @@ fromHash();
   const h=location.hash;
   if(/[#&]capa=caza/.test(h)){s.classList.add('caza');s.querySelector('[data-s22="caza"]').classList.add('on');}
   if(/[#&]explorar=1/.test(h)){s.classList.add('expl');s.querySelector('.tools22 [data-s22="expl"]').classList.add('on');}
+})();
+
+/* v5d: cintas con los nombres (0054 §6) y acercar o alejar (#S22&zoom=1) */
+(function(){
+  const s=document.getElementById('S22'); if(!s) return;
+  const NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  s.querySelectorAll('.rib').forEach(g=>{
+    const x=+g.dataset.x,y=+g.dataset.y,[mx,my]=g.dataset.m.split(' ').map(Number);
+    el('line',{class:'lead',x1:mx,y1:my,x2:x,y2:y+14},g);
+    el('circle',{class:'pin',cx:mx,cy:my,r:2.2},g);
+    const t=el('text',{class:'t',x:x,y:y+6,'text-anchor':'middle'},null);t.textContent=g.dataset.t;g.appendChild(t);
+    const w=(t.getComputedTextLength()||t.textContent.length*11.6)+34,h=26,l=x-w/2,r=x+w/2,tp=y-h/2;
+    const tails=el('g',{},null);
+    el('path',{class:'tail',d:`M${l+6} ${tp+7} H${l-22} L${l-12} ${tp+h/2+7} L${l-22} ${tp+h+7} H${l+6} Z`},tails);
+    el('path',{class:'tail',d:`M${r-6} ${tp+7} H${r+22} L${r+12} ${tp+h/2+7} L${r+22} ${tp+h+7} H${r-6} Z`},tails);
+    el('path',{class:'fold',d:`M${l} ${tp+h} L${l+6} ${tp+h+7} L${l+6} ${tp+h} Z M${r} ${tp+h} L${r-6} ${tp+h+7} L${r-6} ${tp+h} Z`},tails);
+    const band=el('path',{class:'band',d:`M${l} ${tp} Q${x} ${tp-5} ${r} ${tp} L${r} ${tp+h} Q${x} ${tp+h-5} ${l} ${tp+h} Z`},null);
+    g.insertBefore(band,t);g.insertBefore(tails,band);
+    if(g.dataset.s){const s2=el('text',{class:'s',x:x,y:y+h/2+24,'text-anchor':'middle'},g);s2.textContent=g.dataset.s;}
+  });
+  s.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();s.classList.toggle('cerca',z.dataset.zoom==='1');
+    s.querySelector('.head22 h2').textContent=s.classList.contains('cerca')?'CASTROLANDÍN Y EL CASTRO VIEJO':'LA COMARCA';}});
+  if(/[#&]zoom=1/.test(location.hash)){s.classList.add('cerca');s.querySelector('.head22 h2').textContent='CASTROLANDÍN Y EL CASTRO VIEJO';}
+  if(/[#&]zv=1/.test(location.hash)){s.classList.add('cerca','zv');s.querySelector('.head22 h2').textContent='CASTROLANDÍN';
+    s.querySelector('.head22 .sub').textContent='Las zonas de tu gente · final del verano del 300 a. C.';}
+  s.querySelectorAll('.ov-zv .zn').forEach(z=>{const c=z.cloneNode();c.setAttribute('class','zbk'+(z.classList.contains('off')?' off':''));c.removeAttribute('fill');z.parentNode.insertBefore(c,z);});
 })();
 </script>
 </body>

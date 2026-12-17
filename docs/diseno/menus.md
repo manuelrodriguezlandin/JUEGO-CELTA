@@ -319,13 +319,14 @@ Una **barra arriba**, fina, y una **fila de botones abajo**. Todo lo demás, a d
 | **Castro** | C | Panel con pestañas: **Casas** (la tabla de `un-ano-en-castrolandin.md` §2.2), **Comida** (por casa, en horquilla; normas en vigor; reserva apartada), **Campos y ganado**, **Oficios** (`habilidades.md` §9), **Gente** (fichas) | Mirar; desde cada ficha, «Llevar a…», «Aconsejar» (ventajas, 0034) y «¿Qué se sabe?» | §2.2 del prototipo; P39, P151; P140 |
 | **Asamblea** | J | La próxima asamblea: fecha, catálogo de la estación, «lo que harían sin ti», tus propuestas en cola, las normas aprobadas | **Sondear** (gratis, de solo lectura), **proponer** (hasta 3, P35), **insistir** (cuesta confianza) | 0028; P35, P97 |
 | **Obras** | O | El libro de planos (`construccion.md` §4): obras en marcha, planos, plantillas por yacimiento, capas del terreno | Trazar o colocar un plano; la ayuda inteligente dice qué dirá la casa o la asamblea; mandar el plano a votar | 0024 §1; P57–P63 |
+| **Zonas** | N (propuesta; Z es la vista por capas) | Las zonas de trabajo y los encargos (`modos-de-juego.md` §7.5.1): una fila por zona con quién va hoy, por qué no, cómo aguanta y lo guardado (leñera, montón, bellota) | Marcar, sugerir, quitar, pedir más gente, ofrecer un campo a una casa; mandar a alguien de encargo y hacerle volver | 0052 §8; 0055; P478–P479, P510–P521 |
 | **Crónica** | R | El registro de lo que ha pasado, con su causa, filtrable por casa, persona y tipo | Mirar; ir al sitio; «¿Por qué?» abre la causa | §2.2, punto 1, del prototipo |
 | **Historia** | H | En campaña: capítulo, objetivos, sucesos vividos (S15). En mundo libre: los hitos del castro | Mirar; ver el «¿Qué se sabe?» de cada suceso | `campanas.md` |
 | **Mapa** | M | La comarca: castros vecinos, caminos, monte. En gris hasta el mapa grande, salvo Alto do Castro | Mirar; más adelante, tratos y viajes | 0036 §1 puntos 3–5 |
 | **Llevar** | Tab | Baja a la persona seleccionada o, si no hay, a la tuya | — | 0025 §1; P48 |
 | **Códice** | L | S14, abierto en el tema de lo seleccionado si lo tiene | Leer | Códice |
 
-**Con el ratón** (propuesta): clic izquierdo, seleccionar y abrir su ficha; **doble clic en una persona, llevarla**; clic derecho, menú corto (Llevar · Ficha · Seguir con la cámara · ¿Qué se sabe?). **No hay clic derecho para «mandar»**: no se manda a nadie.
+**Con el ratón** (propuesta): clic izquierdo, seleccionar y abrir su ficha; **doble clic en una persona, llevarla**; clic derecho, menú corto (Llevar · Ficha · Seguir con la cámara · ¿Qué se sabe?). **No hay clic derecho para «mandar»**: lo que se pide a una persona es un encargo, desde el panel Zonas o desde su ficha («Encargar…»), y puede decir que no (0054 §2, §7.6).
 
 **Lo que interrumpe** (hasta que el director responda la pregunta 6, como hoy, P34): la asamblea y los dilemas paran el tiempo y abren su ventana; todo lo demás llega como aviso. Abrir un panel **no** para el tiempo (provisional, P192); para pararlo está el Espacio, y en pausa se puede mirar, sondear y proponer.
 

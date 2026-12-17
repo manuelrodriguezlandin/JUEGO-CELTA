@@ -12,6 +12,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim {
 
@@ -1174,6 +1175,14 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                 ++workers;
             }
         }
+        // What members brought yesterday from the zones (ADR 0055).
+        if (zones_ != nullptr) {
+            for (const PersonId id : members) {
+                const std::int64_t kcal = zones_->delivered_kcal(id);
+                t.food += kcal;
+                ledger.wild += kcal;
+            }
+        }
         // The meals of each member (P372-P373) and the need of those who eat:
         // with everyone at both meals, need_eaten == need and nothing changes.
         eats.clear();
@@ -1200,6 +1209,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                 }
                 e = lunch + dinner;
                 e = std::clamp(e, Fixed::zero(), Fixed::one());
+                // Away on an errand: they eat what they carried from the house.
+                if (zones_ != nullptr && zones_->away(id, today)) e = Fixed::one();
             }
             eats.push_back(e);
             need_eaten += mul(units[i] * castro.unit_kcal / 100, e);
@@ -1506,6 +1517,8 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
                                      l.departed, l.need, l.person_days, l.hunger_deaths, l.arrived}) {
             h = hash_mix(h, static_cast<std::uint64_t>(v));
         }
+        // Only when there is some (ADR 0055): worlds without zones keep their hashes.
+        if (l.wild != 0) h = hash_mix(h, static_cast<std::uint64_t>(l.wild));
     }
     h = hash_mix(h, has_weather_ ? 1U : 0U);
     h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(weather_.year)));
@@ -1576,6 +1589,14 @@ void FoodSystem::save(Writer& out) const {
         out.u32(f.settlement);
         out.u32(f.kind);
         for (const std::int64_t v : f.params) out.i64(v);
+    }
+    // The wild food of the zones (ADR 0055), at the end and only if any: a
+    // block without it is the block of before.
+    const bool wild = std::any_of(settlements_.begin(), settlements_.end(),
+                                  [](const CastroFood& c) { return c.ledger.wild != 0; });
+    if (wild) {
+        out.u8(1);
+        for (const CastroFood& c : settlements_) out.i64(c.ledger.wild);
     }
 }
 
@@ -1666,6 +1687,13 @@ bool FoodSystem::load(Reader& in) {
             if (!in.ok() || !executes(norm_.kind) || norm_.day < 0 || norm_.day > (std::int64_t{1} << 40)) return false;
             for (const std::int64_t v : norm_.params) {
                 if (v < -1000 || v > 1000) return false;
+            }
+        }
+        if (!in.at_end()) {
+            if (in.u8() != 1) return false;
+            for (CastroFood& c : castros) {
+                c.ledger.wild = in.i64();
+                if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
             }
         }
     }
