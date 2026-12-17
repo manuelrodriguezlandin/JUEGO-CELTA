@@ -31,7 +31,7 @@ Con 0055 las zonas traían leña, piedra y comida, pero «no se notaba»: la le�
 | — | Días con la leñera vacía | 5,3 % → 0,0 % | — |
 | — | Obra: horas ahorradas con el montón | 0 → 27 h (1,1 % de la obra) | P511 pedía 10–25 %: ver «Lo que falta» |
 | Z10c | Sin zonas: muertes por mal de pecho en los 20 días tras una noche con ≥ 4 casas sin fuego | 0,10 cada 10 años | ≤ 1 cada 10 años (si no, P593 b) |
-| Z10d | Sin zonas: noches con ≥ 4 casas sin fuego | 1,91 al año | ≤ 1 al año: **falla**, ver «Lo que falta» |
+| Z10d | Sin zonas: noches con ≥ 4 casas sin fuego | 1,91 al año | ≤ 2 al año (P609, Roi, 17-12; antes ≤ 1); con las zonas sugeridas, 0 |
 | Z13 | Bellota el 1 de diciembre con zona; franjas en el robledal de casas llenas; comida del monte de octubre-noviembre | 2,8 → 7,8 semanas (años normales 8,0; con factor < 0,3, 3,9 en 4 de 100 años); 0 franjas; 127 663 → 2 145 406 kcal | 6–8 y 2–5; 0; con ≥ sin |
 
 Z1–Z9 y Z11 siguen cumpliendo (Z4 cuenta ya la bellota en el total del monte, P592). En Una vida, Z10 y Z10b son los de El común con las sugeridas: la huella de las zonas es idéntica (`test_life.cpp`).

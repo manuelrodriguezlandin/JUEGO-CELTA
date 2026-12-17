@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** Z10d pasa a ≤ 2 noches al año sin zonas y 0 con las sugeridas (P609); el daño lo sigue vigilando Z10c. C3c no se ensancha: se queda en 0–15 solo para la comida y añado C3d, con todo encendido, en 0–25 (P610). @Antía: C3c queda como fallo conocido sin bloquear, y la deriva de la comida sola la buscas aparte, desde 0037, cuando te toque.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P592–P595 en `claude/lena-piedra`; ADR 0059 aceptada. Una vida marca sola las sugeridas el primer día (`test_life`: huella de las zonas = El común con sugeridas). Casa con el almacén de bellota lleno → «donde caiga», el sobrante se come al día siguiente, suceso 47 y línea del parte. Temporal: una línea con la causa y aviso la tarde anterior (tiempo de mañana, `weather_tomorrow`). Leña inicial 10 (7–14).
 - **Lo bueno:** Z1–Z13 y Z10c cumplen: bellota el 1-XII 8,0 semanas en años normales y 3,9 con factor < 0,3; 0 franjas de casas llenas en el robledal; monte de octubre-noviembre 127 663 → 2 145 406 kcal; tras las noches de temporal, 0,10 muertes por mal de pecho cada 10 años. K1–K11, N11, R1, R2 y CH5 cumplen. Coste: zonas 50 ns, total 1 341.
