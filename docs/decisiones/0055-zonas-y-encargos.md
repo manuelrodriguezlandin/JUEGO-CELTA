@@ -12,7 +12,7 @@ El director pidió poder marcar zonas de pesca, caza, cultivos, leña… «para 
 ## Decisión
 
 1. **Una zona es un trozo de un lugar de la agenda** (`data/zonas.json`, esquema `zonas`): tipo (campo, pasto, leña, caza, pesca, recolección, piedra y barro), sitio con nombre (14 en Castrolandín, con minutos de camino, hectáreas y calidad), gente pedida por franja, casa (si es campo) y estado. La agenda la lee como un lugar más.
-2. **`ZonesSystem`** (`zones.hpp`), registrado el último, detrás de las necesidades. Apagado y sin estado hasta la primera orden de zona o encargo (o `FoundingOptions::zones`), así que **ninguna huella de oro cambia**. Nadie escribe en otro sistema:
+2. **`ZonesSystem`** (`zones.hpp`), registrado el último, detrás de las necesidades y del modo de juego (`LifeSystem`, 0053), para que las partidas guardadas de antes sigan cargando. Apagado y sin estado hasta la primera orden de zona o encargo (o `FoundingOptions::zones`), así que **ninguna huella de oro cambia**. Nadie escribe en otro sistema:
    - la agenda lee las zonas y los encargos al empezar el día (`set_zones`) y, tras la elección libre, manda gente a cada zona abierta: primero quien ya iba a eso, luego quien hacía algo movible (`movibles`: descansar, hilar, moler, recolectar, cazar, acarrear), con prioridad para las casas que dieron menos turnos; quien está en la siega, en una obra o con el ganado no se mueve. Si falta gente, cada franja dice por qué (`why`: fuera de temporada, cupo, aclarado, nadie libre, «en la siega no sobra nadie»…);
    - las zonas leen el plan de hoy y cuentan minutos efectivos, camino (1 o 2 viajes según las dos franjas) y rendimiento = horas × tasa (sorteo en su rango) × calidad × factor del mes × factor de la reserva × capacidad × habilidad;
    - la comida suma al día siguiente las kcal que trajo cada uno (`delivered_kcal`; `FoodLedger::wild`, que solo entra en la huella y en la partida guardada si no es cero).
@@ -20,7 +20,8 @@ El director pidió poder marcar zonas de pesca, caza, cultivos, leña… «para 
 4. **Mando mixto (0054 §2, provisional):** las zonas comunes se mandan directamente; un campo se **ofrece** a una casa, que acepta o no (ya tiene campo, sin brazos, queda lejos o «no lo veo», según la confianza de la asamblea).
 5. **Encargos (§7.6)**, con la lógica de la ayuda (603): persona, lugar, qué (explorar, cazar, pescar, recoger, buscar piedra, vigilar) y días (1–10). Respuesta «sí», «sí, pero después» (siega, hasta 62 días) o «no», con su motivo en una frase. Fuera es un brazo menos; vuelve con lo que trae y una línea de lo que vio. «Volver» (711) la hace volver al final del día.
 6. **Órdenes 700–703 y 710–711** (`is_zone`), **sucesos 40–44**. Flujo propio `ZONE` (propósitos 1–4) y en la agenda el propósito 6.
-7. **Texto (El común):** `zona <tipo> <lugar|sitio> [casa] [gente N]`, `zona sugerir`, `zona quitar|gente|ofrecer`, `zonas`, `encargo <persona> <qué> <lugar> <días>` y `encargo volver <persona>`, con palabras normales (río, monte, bosque, campo…).
+7. **Una vida** (0053) veta las órdenes de zona y encargo, como las demás del organizador.
+8. **Texto (El común):** `zona <tipo> <lugar|sitio> [casa] [gente N]`, `zona sugerir`, `zona quitar|gente|ofrecer`, `zonas`, `encargo <persona> <qué> <lugar> <días>` y `encargo volver <persona>`, con palabras normales (río, monte, bosque, campo…), que se comparan con `folded()`, la misma función del modo persona.
 
 ## Criterios (`galsim_zone_criteria --semillas 50 --anios 2 --largas 20 --comprobar`, 24 s)
 
