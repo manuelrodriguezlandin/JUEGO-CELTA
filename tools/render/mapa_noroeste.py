@@ -16,7 +16,7 @@ Data:
   - castros: data/yacimientos.json.
 Reconstruction: the land cover (oak wood and heath, after the pollen and charcoal of the comarca), the
 fog and how far each place is known. The coast is today's: the sea level of 300 BC was close to today's,
-but the rías have filled a little and the Antela lagoon (A Limia), drained in the 1950s, is not drawn.
+but the rías have filled a little; the Antela lagoon (A Limia), drained from 1958, is drawn back (reconstruction).
 
   python3 tools/render/mapa_noroeste.py --datos /tmp/castro-datos   # -> docs/maquetas/menus/v5/ilus-noroeste.jpg
 """
@@ -212,6 +212,7 @@ PATCHES = [
     (41.55, -8.42, 22),   # Bracari: round Braga (§2.2)
     (43.40, -8.20, 22),   # Arrotrebae: the Golfo Ártabro (§2.1, §2.4)
     (43.45, -6.85, 18),   # Albiones: between the Navia and the Eo (§2.1)
+    (42.60, -8.64, 12),   # Cileni: round Caldas de Reis, between the Ulla and the Laeros (§2.6; Iria, 17-12)
     (42.80, -8.80, 22),   # Praestamarci: south of the Tamaris (§2.1)
 ]
 
@@ -244,7 +245,8 @@ def render(datos, seed=0):
     col = np.where(wood[..., None], col * np.array([0.92, 0.98, 0.86]), col)
     # ---- sea: a pale wash, darker towards the open sea, with lines that follow the coast
     dsea = acuarela.blur(mi._erosion_depth(sea, 70).astype(float), 1.6)
-    seacol = np.array([0.72, 0.78, 0.75]) * (1 - 0.10 * np.clip(acuarela.blur(dsea, 12) / 60, 0, 1)[..., None])
+    # a light blue-grey by the coast, so the sea never reads as fog (Iria, 17-12)
+    seacol = np.array([0.62, 0.72, 0.78]) * (1 - 0.10 * np.clip(acuarela.blur(dsea, 12) / 60, 0, 1)[..., None])
     col = np.where(sea[..., None], seacol, col)
     col = col * 0.93 + PAPER * 0.07
     col *= (1 + 0.035 * acuarela.noise(H, W, 3, 14))[..., None]
@@ -280,6 +282,28 @@ def render(datos, seed=0):
                 continue
             c_ = (128, 92, 104, 170) if rng.random() < 0.6 else (146, 130, 70, 170)
             d.ellipse([jx - 1.3, jy - 0.9, jx + 1.3, jy + 0.8], fill=c_)
+
+    # ---- the Antela lagoon (A Limia), drained in 1958: pale water, no name. Its extent is a reconstruction
+    # (zonas-y-geologia.md: 1400 ha dry, 3500-4000 ha in winter): the lowest 3000 ha of the plain round it
+    ax, ay = P(42.095, -7.76)
+    r = int(7.5 / KM_PX)
+    y0, x0 = int(ay) - r, int(ax) - r
+    win = zs[y0:y0 + 2 * r, x0:x0 + 2 * r]
+    yy_, xx_ = np.mgrid[0:2 * r, 0:2 * r]
+    near = np.hypot(yy_ - r, (xx_ - r) * 0.8) < r
+    n_px = int(30.0 / KM_PX ** 2)                               # 3000 ha = 30 km2
+    level = np.sort(win[near])[n_px]
+    lake = np.zeros((H, W))
+    lake[y0:y0 + 2 * r, x0:x0 + 2 * r] = (near & (win <= level)).astype(float)
+    lake = acuarela.blur(lake, 3.0)
+    wood &= lake < 0.2
+    la_ = np.clip((lake - 0.30) * 5, 0, 1)
+    arr = np.asarray(img).astype(float) / 255
+    arr[..., :3] = arr[..., :3] * (1 - la_[..., None]) + np.array([0.56, 0.68, 0.75]) * la_[..., None]
+    edge = np.clip(1 - np.abs(lake - 0.30) / 0.08, 0, 1) * 0.75
+    arr[..., :3] = arr[..., :3] * (1 - edge[..., None]) + np.array([0.30, 0.38, 0.42]) * edge[..., None]
+    img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    d = ImageDraw.Draw(img)
 
     # ---- rivers: the drainage on the 326 m grid, joined into smooth lines
     nc2 = W // 2
@@ -352,7 +376,7 @@ def render(datos, seed=0):
     arr[..., :3] = arr[..., :3] * (1 - stain[..., None]) + np.array([0.58, 0.30, 0.18]) * stain[..., None]
 
     # ---- heard of: a pale veil; unknown: the bank of clouds
-    veil = np.clip((g - 1.45) * 2.2, 0, 1) * (0.36 + 0.40 * np.clip(g - 2.0, 0, 0.6))
+    veil = np.clip((g - 1.45) * 2.2, 0, 1) * (0.36 + 0.40 * np.clip(g - 2.0, 0, 0.6)) * np.where(sea, 0.45, 1.0)
     veil = acuarela.blur(veil, 6)
     arr[..., :3] = arr[..., :3] * (1 - veil[..., None]) + PAPER * veil[..., None]
     img = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))

@@ -8,6 +8,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria
+- El Noroeste con tus cambios: Cileni con mancha y sin «?», ríos Ulla, Laeros y Celadus (Mela III 7), laguna de Antela en agua pálida (unas 3000 ha, reconstrucción) y mar azul grisáceo junto a la costa (captura 58). En main y en la maqueta (Breogán).
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión del mapa de El Noroeste (captura 58): **apto con cambios**. Pueblos, marcas, *Tyde*, el título «El Noroeste» y la niebla a unas 30 h andando están bien (`pueblos-y-onomastica.md` §2 y §6).
 - **Lo bueno:** ningún nombre romano de ciudad; *Limia* sin «río del olvido»; *Celtici* como etnónimo escrito, no como identidad; la cartela explica que los nombres son de después. Los puntos que @Breogán tomó por castros son copas de robledal (`mapa_noroeste.py`, «oak woods»): no hay ningún anacronismo.
