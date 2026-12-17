@@ -233,6 +233,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Carballo Arceo (1998), *A Estrada* 1: 9–25, y Picón Platas (2008): fases y fechas de Castrovite;
    - inventario de yacimientos de la Xunta para Cuntis: si Meira, Xinzo, Montesandeu, Castroloureiro o Sebil tienen materiales con fecha;
    - red hidrográfica del IGN: confirmar que el cauce de unos 26 km² entre Castrolandín y Montesandeu es el río Gallo.
+18. Oro e intercambio (Iria, 17-12-2026, 0064: `04-hierro-castreno/oro-y-orfebreria.md` y `intercambio-y-trueque.md`). Bloqueados desde la nube:
+   - `um.es` (Sánchez-Palencia, «El oro hispano»), `www.traianvs.net` y `revistaseug.ugr.es` (minería del oro, síntesis): pruebas o no de minería prerromana;
+   - `revistas.udc.es` (*Cadernos do Laboratorio Xeolóxico de Laxe*, mina romana de As Borreas: dónde está) y `sge.usal.es` (guía Geolodía de Pontevedra y estudio de los molinos);
+   - `revistascientificas.us.es` (*Spal* 2025, procesado del oro y la plata en el Noroeste: talleres y crisoles);
+   - `ap1.sib.uc.pt` y `viladonga.xunta.gal` (análisis de orfebrería castreña), `doaj.org`, `doi.org`;
+   - mapa de indicios de oro del IGME (hojas MAGNA de Caldas de Reis y A Estrada) o inventario minero de la Xunta: **¿llevan oro el Umia, el Gallo o el Ulla?** (pregunta 1 de `oro-y-orfebreria.md` §8.4);
+   - Vázquez Varela y Rodríguez Martínez, «Las mujeres del oro: *aureanas* de Pumares», *Trebaruna* (Castelo Branco).
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

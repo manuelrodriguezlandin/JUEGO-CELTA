@@ -151,3 +151,10 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## 17-12 (revisión del mando, ADR 0062, rama claude/prestigio-iria)
 - Apto con cambios hechos. Rangos = verbos de escucha; «Mandar» = insistir con tu crédito; «Mandas»/Imponer = licencia. Pendiente mío: códice «¿Quién mandaba en un castro?».
 - Vigilar: el parte de comida dice «semanas» (interfaz, anterior a esta rama); que «zanjar» nunca suene a juicio (29c: una casa puede negarse).
+
+## 17-12 (noche: oro, trueque, revisión de economia.md)
+- Docs nuevos `oro-y-orfebreria.md`, `intercambio-y-trueque.md`, códice `el-oro-castreno.md` (sin revisión independiente). Revisión de economia.md: apto con cambios (rama `claude/roi-economia-iria`).
+- Clave: Vázquez Varela 1995 (TP 52(2): 157–161, WebFetch + pdftotext): aureanas 2–3 g/día con mercurio; sin mercurio ~12–14 g/verano. Parcero et al. 2009: 97: arracada de Castrolandín 0,6 g y placa Au-Ag 7 g (fase final). Armbruster y Perea 2000: 102–103: herramientas; sin hilera.
+- tp.revistas.csic.es: curl falla, WebFetch guarda el PDF (también Dialnet). Latin Library: justin/44.html, florus2.html, tacitus/tac.ger.shtml, caesar/gall5.shtml. Perseus Pliny NH 33 (1999.02.0137 chapter=21) con curl.
+- Bloqueados: um.es, revistas.udc.es, sge.usal.es, revistascientificas.us.es, traianvs.net, ugr.es, ap1.sib.uc.pt, doaj.org, doi.org, elbierzodigital.
+- Vigilar: «el regalo obliga» aplicado al huésped (Tácito Germ. 21 dice lo contrario); Estrabón III 3, 7 citado para redistribución; plata recortada en el 300 a. C.; ferias en el Hierro.

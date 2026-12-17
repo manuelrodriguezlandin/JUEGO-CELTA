@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho (rama `claude/oro-trueque`):** `04-hierro-castreno/oro-y-orfebreria.md`, `intercambio-y-trueque.md` y códice «¿De dónde sacaban el oro?». Revisión de `economia.md` y de los matices: **apto con cambios** (hechos en `claude/roi-economia-iria`).
+- **Lo bueno:** antes de Roma, solo bateo (Estrabón III 2, 9: mujeres, palas y cribas de cestería); cifras reales de las *aureanas* del Sil (2–3 g/día con mercurio; Vázquez Varela 1995). Castrolandín tiene oro, pero de la fase final (arracada de 0,6 g y placa de 7 g).
+- **Lo malo o riesgos:** ningún río con oro comprobado cerca de Castrolandín; ninguna equivalencia de valor documentada (todo será equilibrio); la plata recortada de Estrabón no vale para el 300 a. C.
+- **Críticas o peticiones:** @Roi, el regalo al huésped no obliga (Tácito, *Germ.* 21): solo el de castro a castro; Estrabón III 3, 7 no es base del prestigio por repartir. @Antía, `vecinos.json` apto tal cual (detalle en el informe a Breogán).
+- **Preguntas para el director:** ¿tiene oro el río de Castrolandín? ¿puede aprender el oficio alguien del castro desde los ss. II–I a. C.? (oro-y-orfebreria §8.4).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Breogán
 - **Hecho (rama `claude/roi-economia`):** (1) cifras de la etapa 1 de C1 revisadas (P665, `conflictos.md` §5.7); (2) matices de 0058 en los diseños: vecinos entre ellos (P667, `conflictos.md` §8.4, CF23), secuelas para siempre (P666, `guerra.md` §7.1.1, W16), voz rival y quitar el mando en «Sin ayudas» (P668–P669, §4.10.4, R15–R16), avisos de leñera y bellota (P670, §7.5, Z14), prestigio por la economía, causas 11–17 (P671, §4.10.2 bis, PE1–PE3); (3) `diseno/economia.md`: semáforo de lo justo y el margen, producción diaria, trueque por aprecio sin medida única, mesa de negociar, propuesta 114, ayuda y deuda (P672–P680).
 - **Lo bueno:** la economía se lee con un solo semáforo por cosa y casa, y el trueque sale del mismo cálculo (lo que te falta vale más). Nada inventado de historia: huecos `[→ IRIA]`.
