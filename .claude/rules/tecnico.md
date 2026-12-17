@@ -30,7 +30,7 @@ python3 tools/informe_ganado.py --comprobar                                     
 ./build/release/sim/galsim_build_criteria --semillas 200 --largas 20 --anios 50 --comprobar  # criterios K1–K11 de la construcción (ADR 0043); --detalle SEMILLA
 ./build/release/sim/galsim_needs_criteria --semillas 20 --anios 2 --comprobar     # criterios N1–N12 y S1–S14 de las necesidades (ADR 0047, 0049); --salud 100 --largas 100 --anios-largas 30 (4 min)
 ./build/release/sim/galsim_zone_criteria --semillas 50 --anios 2 --largas 20 --comprobar  # criterios Z1–Z13 de las zonas y encargos, con R4 y R6, la leñera, el temporal (Z10c, Z10d), el montón y la bellota (ADR 0055, 0059; 30 s)
-cmake --preset release && cmake --build --preset release && ctest --preset release -L lento  # pruebas de rendimiento: castro de 15 000 (8 s), 6 000 con sistemas (20 s), año de texto (1 s) (ADR 0029, 0041); por encima del tope repiten una vez (ADR 0056)
+cmake --preset release && cmake --build --preset release && ctest --preset release -L lento  # pruebas de rendimiento: castro de 15 000 (8 s), 6 000 con sistemas (25 s), año de texto (1 s) (ADR 0029, 0041); por encima del tope repiten una vez (ADR 0056)
 ./build/release/sim/galsim_bench --fundacion --perfil                           # tiempo de cada sistema por día y persona-día (ADR 0041); --castro N --sistemas, --texto (dia/semana/seguir), --sin-obras, --sin-necesidades, --vida, --zonas, --sin-zonas
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/validar_unreal.py                                                # validar game/ sin Unreal (ADR 0045)
