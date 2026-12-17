@@ -117,6 +117,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **Quiénes:** de 3 a 5 castros de la comarca y «los de fuera», cada uno como **un registro** que cambia una vez al día (tamaño, hambre, parentesco con vosotros, fama y cuentas pendientes). Alto do Castro sigue simulado persona a persona. El registro, lo que hace cada día y cómo se ve están en [`conflictos.md`](conflictos.md) §8.1–§8.3; los nombres, tamaños y fases, en la ficha de Iria [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md): cuatro cercanos (Meira, Xinzo, Montesandeu y Castroloureiro, a 2–4,5 km), Castrovite como vecino lejano (21 km, 6–7 h: escala C, una incursión de dos días) y cuatro grupos de «los de fuera».
 - **Para la guerra:** son **quien roba** (§3.1) y **a quien se persigue y se reclama**; su tamaño da cuántos jóvenes pueden salir a robar y su fuerza en un choque; su distancia, lo que tarda el rastro; la **fama** del castro ante ellos baja o sube los robos.
 - **En C1/G1 no atacan el castro:** roban de noche, reclaman, median y se casan con los vuestros. La incursión grande contra el castro y las coaliciones son G3–G4.
+- **Entre ellos, aunque no estés (decidido, 0058 matiz 1a; P667):** se roban y se pelean entre ellos con las mismas reglas; te llega como noticia, sin parar el tiempo, y cambia con quién te conviene aliarte ([`conflictos.md`](conflictos.md) §8.4).
 
 ## 4. Organizar el castro para la guerra (El común)
 
@@ -311,6 +312,30 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 - **Marcas que quedan:** cicatriz, cojera, mano torpe, ojo perdido. Bajan habilidades concretas y se ven en el cuerpo (Xoán) y en lo que dice la gente.
 - **Sin gore** (CLAUDE.md): sangre y heridas con realismo, sin recrearse; las muertes, sin detalle.
 
+#### 7.1.1 Secuelas para siempre (decidido, 0058 matiz 2a; detalle P666; equilibrio sin medir)
+
+**Lo decidido:** las heridas pueden dejar secuelas para siempre (cojera, una mano mala) que cambian el trabajo y la vida de esa persona.
+
+| Herida | Probabilidad de secuela al curarse | Cuál |
+|---|---|---|
+| Golpe | 0 % (salvo la herida en la cabeza, cuando exista) | — |
+| Corte | 5 %; **15 %** si se infectó | Mano torpe (si fue en el brazo o la mano) o cojera, a partes iguales |
+| Pinchazo (si sobrevive) | 20 % | Cojera, o pecho flojo si fue en el cuerpo (mitad y mitad) |
+| Hueso roto (cuando exista) | 30 % (mal curado) | Cojera o mano torpe según el hueso |
+
+**Qué cambia, para siempre:**
+
+| Secuela | Efecto (propuesta) | Lo que se ve |
+|---|---|---|
+| **Cojera** | Camina más despacio (los minutos a pie ×1,25); rinde ×0,85 en lo que es de pie y de carga (campo, obra, leña, pastoreo); no va con «los que salen» (sí a la puerta, de vigía o al refugio) | Cojea (Xoán); «desde lo del vado, Camalus cojea» |
+| **Mano torpe** | Rinde ×0,8 y hace peor (calidad un escalón menos) en los oficios de mano (tejer, alfarería, herrería, talla, orfebrería) y en la siega; la agenda le da otras tareas si las hay | Vendaje viejo, la mano recogida |
+| **Pecho flojo** | Cansa antes (el descanso baja un 10 % más en las tareas duras, `necesidades`) y el mal de pecho le pega más (×1,5) | Tose; «no ha vuelto a ser el mismo» |
+| **Cicatriz** | Ninguno (siempre tras un corte o un pinchazo) | En el cuerpo; en la charla, el orgullo o la vergüenza según cómo fue |
+
+- **Cuánto se ve en una partida** (cuenta a mano con las tasas de `conflictos.md` §5.6 y §8.2, no es medición): unas 0,03 secuelas nuevas al año en un castro de 50 (casi todas de B y C, por los cortes y los pinchazos), así que **0–2 personas vivas con secuela a la vez, en torno a 1 de media**; con incursiones (G3) y accidentes (cuando existan), más. Es lo que se busca: pocas, pero cada una con su historia.
+- **En Una vida,** si la secuela es de tu persona, es tuya para siempre: cambia lo que puedes hacer bien y lo que dice la gente. Sin curas milagrosas.
+- **Para Antía:** en la etapa 4 de 0063 (heridas), un campo de secuela por persona (guardado; una secuela nunca se quita) que leen las necesidades (rendimiento, descanso, mal de pecho), la agenda (no a «los que salen», otras tareas) y las zonas (minutos a pie). Las probabilidades, en `guerra.json` (`herida`, campo `secuela`).
+
 ### 7.2 Agravios: las cuentas pendientes (provisional, P466)
 
 - **Un agravio es un conflicto** de [`conflictos.md`](conflictos.md) (P560): el mismo objeto, con sus momentos, sus desenlaces en proporción (Iria §9.4) y las maneras de intervenir. Aquí, solo lo propio de la guerra.
@@ -460,6 +485,9 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | Distancia típica de los ladrones | más de 2 h a pie | 1–4 h | [RECONSTRUCCIÓN] | Grupos de castros a unas 2 h (Fábrega 2005); robo raro dentro del grupo |
 | Margen de la destreza en combate | ±5–14 % | — | Decisión (0025) | P70 |
 | Duración de un choque pequeño | 1–5 min reales | — | Propuesta | P472 (reloj 1:1) |
+| Heridas: rendimiento · infección del corte | Golpe ×0,7 · corte ×0,5 · pinchazo en cama · 10 % (días ×2, en cama la primera semana, sin muerte aparte) | — | Equilibrio (P665) | `conflictos.md` §5.7 |
+| Secuela al curarse | Corte 5 % (15 % infectado) · pinchazo 20 % · hueso roto 30 % | — | Equilibrio (P666) | §7.1.1; 0058 matiz 2a |
+| «Quien avisa a los parientes» | 14–35 años | — | Equilibrio (P665) | §4.2 |
 
 ## 11. Métricas para comprobarlo en la simulación
 
@@ -480,6 +508,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | W13 | Postura «Atentos» en los meses con robos | Robos con éxito ×0,7 o menos frente a «Tranquilos» | Sin medir |
 | W14 | Persecución inmediata contra un vecino de la comarca | Los alcanza en el 40–70 % | Sin medir |
 | W15 | Cortes de tiempo por robos en El común | ≤ 2 por robo (aviso y encuentro) | Sin medir |
+| W16 | Personas vivas con secuela, castro de 50, 50 años sin incursiones (matiz 2a, P666) | Media 0,5–1,5 a la vez; ninguna partida con más de 5 | Sin medir (etapa 4) |
 
 - **Herramienta:** las W van en `galsim_conflict_criteria --guerra` (P607), con los mismos jugadores automáticos («no perseguir nunca», «perseguir siempre ya», «Atentos todo el otoño»).
 

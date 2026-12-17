@@ -1,0 +1,295 @@
+# Economía · Lo que hay, lo que entra, lo que falta y el trueque (propuesta)
+
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**; pregunta de rumbo **37** en [`pendientes.md`](../decisiones/pendientes.md)._
+
+_Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento._
+
+---
+
+## Resumen en una página (para el director)
+
+- **Qué pediste:** ver lo que tiene cada casa, lo que se produce cada día, las reservas, el comercio, los umbrales mínimos y los márgenes de seguridad; un trueque en el que el valor de cada cosa sube y baja con lo que hay y lo que se necesita, en el que puedes negociar; y que la gente del castro también cambie cosas entre sí.
+- **La pieza central es un semáforo por cosa y por casa.** Para cada cosa que se guarda (grano, bellota, simiente, ganado, leña, piedra…) el juego calcula **lo justo** (el umbral mínimo: lo que hace falta para llegar a la próxima cosecha, o a la próxima siembra, o a la semana que viene) y **el margen** (lo que conviene tener de más por si el año sale malo). Debajo de lo justo, **rojo**; entre lo justo y el margen, **ámbar**; por encima, **verde**. Lo ves en una tabla de casas por cosas, en la ficha de cada casa y en la barra.
+- **Las cantidades, en lo que se entiende:** la comida en **días o semanas** y en **kilos**; el ganado en **cabezas**; la leña en **días de lumbre**; la piedra en **cargas**. Cada cifra con lo que entró y salió hoy y esta semana (**producción diaria**), y su flecha.
+- **Qué se sabe:** lo común (leñera, montón, reserva apartada) se sabe exacto; lo de cada casa, como lo cuenta la casa, más exacto cuanto más confía en ti. **Pregunta 37** (§12): ¿cifras redondeadas que se afinan con la confianza (★), exactas siempre, o horquillas como ahora?
+- **El trueque, sin moneda ni medida única (decidido, 33):** cada parte valora cada cosa según lo que tiene y lo que le hace falta. Un trato sale si las dos ganan a su modo. Lo que «se suele dar» por cada cosa (la equivalencia) sube y baja con lo que sobra y lo que falta en el castro y en cada vecino. Para leer rápido, el juego dice cuánto vale algo en **días de comida de una casa**, pero eso es solo una ayuda de lectura, no la unidad del trato.
+- **Negociar:** una mesa con dos cestas (lo que das y lo que pides). La otra parte acepta, pide algo más o lo deja, con su razón; tiene paciencia limitada y se ofende si aprietas demasiado.
+- **Con otro castro (decidido, 33):** tratas con **quien habla por él** (nunca «el jefe»); lo apalabrado **pasa por la asamblea** de tu castro antes de cerrarse; después alguien lo lleva y lo trae, con días de camino y su riesgo.
+- **Dentro del castro (decidido, 34a):** entre parientes y vecinos con lazo, **ayuda y deuda** (se da y se devuelve; quien no devuelve pierde confianza); con quien no hay lazo, **trueque** por lo que tiene y necesita cada uno. En El común lo ves pasar; en Una vida lo haces tú.
+- **El oro (decidido, 35a):** poco en el 300 a. C., de bateo en los ríos y en adornos pequeños; la orfebrería rica, hacia los ss. II–I a. C.; las grandes minas, con Roma. Aquí solo queda el sitio: dónde, cuánto y cómo, cuando Iria lo traiga.
+- **Programación (36a):** después del monte y la quema, empezando por la economía a la vista (E1–E2, §9).
+
+## 1. Lo decidido y la base
+
+| Qué | Dónde | Estado |
+|---|---|---|
+| Economía a la vista: lo de cada casa, producción diaria, reservas, comercio, umbrales mínimos, márgenes de seguridad | 0064, mensaje literal | **Decidido** (directriz) |
+| Trueque por oferta y demanda de cada cosa, sin medida única; se puede medir en cualquier cosa según lo que tienen y necesitan las dos partes | 0064, ronda 33 | **Decidido** |
+| El gestor trata con quien habla por otro castro y el trato pasa por la asamblea | 0064, ronda 33 | **Decidido** |
+| Dentro del castro: ayuda y deuda entre parientes y vecinos; trueque sin lazo | 0064, 34a | **Decidido** |
+| El oro según la época; orfebrería como oficio con aprendizaje, herramientas y calidad | 0064, 35a | **Decidido**; datos de Iria pendientes |
+| Programar tras C1 + G1, temas de charla, monte y quema; empezar por la economía a la vista | 0064, 36a | **Decidido** |
+| Prestigio por la economía (reservas, repartos, regalos; acaparar y hambre por mala gestión) | 0058 matiz 6 | **Decidido**; cifras en `modos-de-juego.md` §4.10.2 bis (P671) |
+| Sin moneda indígena; trueque, regalo, valor en ganado o metal; láminas de plata en el interior (Estrabón III 3, 7) | `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §5.4 | [CONSENSO] (moneda) · [CONSENSO sobre el texto] (Estrabón) |
+| Circulan metales, sal, piedras de molino, cerámica, ganado y personas (bodas), por regalo, trueque, alianzas y dotes | ídem §5.4 | [RECONSTRUCCIÓN] |
+| Hospitalidad: el huésped queda bajo la protección de la casa; acogerlo da prestigio y obliga a corresponder | `cooperacion-y-conflicto.md` §4 | [RECONSTRUCCIÓN] (Diodoro V 34, 1, celtíberos) |
+| Almacenamiento familiar | `un-ano-en-castrolandin.md` §3.7 (Sastre 2004: 102) | [DEBATIDO] |
+| Lo que ya simula el núcleo: comida por casa (kcal, bellota, reserva apartada, simiente por cultivo, cabezas por especie; ADR 0031), leñera, montón de piedra y bellota (ADR 0055, 0059), materiales de obra del montón (ADR 0043) | `food.hpp`, `zones.hpp`, `construction.hpp` | Programado |
+
+**Lo que choca con P39 y con «nunca más preciso de lo que es»** (`menus.md` §1): hasta hoy el organizador ve la comida en semanas y en horquilla («unas 4–6 semanas»). El director pide ver cantidades. Este documento propone cifras redondeadas que se afinan con la confianza (§3.3) y lo lleva a la **pregunta 37**, porque cambia lo que el jugador ve en todas las pantallas.
+
+## 2. Objetivo y sensación de juego
+
+- **De un vistazo, qué falta y dónde.** El jugador de *Banished* o *Manor Lords* mira la despensa antes que nada; aquí debe poder contestar en 3 segundos: «¿llegamos a la siega?, ¿qué casa va justa?, ¿de qué?». El semáforo de lo justo y el margen es esa respuesta.
+- **Que los números cuenten una historia.** Una cifra sin flecha no dice nada: «Grano: 620 kg, −9 al día, para 69 días; la siega en 112» dice que vas a pasar hambre en marzo.
+- **El trueque como conversación, no como tienda.** No hay precios fijos ni monedas: cada trato es un tira y afloja con alguien que tiene sus necesidades, su paciencia y su memoria. El jugador aprende que el grano vale más en abril que en agosto y que a un pariente no se le aprieta.
+- **Decisiones con coste:** guardar o repartir, regalar al vecino o llegar al invierno con margen, cambiar la vaca por grano o aguantar. El prestigio (§4.10.2 bis de `modos-de-juego.md`) premia prever y repartir, y castiga acaparar.
+- **Lo que no queremos:** una hoja de cálculo. Por eso la tabla grande está en un panel que se abre, y lo de siempre a la vista es poco: la barra dice el peor semáforo y nada más.
+
+## 3. Qué se ve: cosas, cantidades, lo justo y el margen
+
+### 3.1 Las cosas que se cuentan (P672)
+
+| Cosa | En qué se cuenta | De quién | En el núcleo hoy | Lo justo (umbral mínimo) | El margen (de seguridad) |
+|---|---|---|---|---|---|
+| **Comida guardada** (grano, legumbre, carne curada, queso) | Días de comida de la casa y kilos | Casa | Sí, junta en kcal (`HouseFood::food`) | Lo que come la casa a ración entera **hasta la próxima siega** (desde la siega, hasta la siguiente) | **+25 %** de lo justo (un año malo quita de un tercio a la mitad de la cosecha, `tiempo-anual-y-cosechas.md`), o lo que diga la norma de la siega (106, semanas de reserva) si es mayor |
+| **Reserva apartada** | Ídem | Casa (por norma) | Sí (`reserve`) | — (no se come salvo norma o emergencia) | Lo que fije la norma |
+| **Bellota** | Días de comida y kilos | Casa | Sí (`acorns`) | — | La norma de la bellota (2–10 semanas, `order_kind::kAcornStore`) |
+| **Simiente** de cada cultivo | Kilos | Casa | Sí (`seed_g`) | Lo que sembró la casa el año pasado (su superficie × dosis) | **+10 %** (resembrar lo que se pierde) |
+| **Ganado** por especie | Cabezas (y, en la ficha, cuántas hembras de cría) | Casa | Sí (`heads`, por especie) | Las hembras de cría que mantienen el rebaño (sin ellas mengua) | **+1 cabeza** de cada especie que tenga la casa |
+| **Leche** | Litros al día (abril–agosto) | Casa | Entra como kcal | — (no se guarda; se ve en la producción) | — |
+| **Leña** | Días de lumbre | Castro (leñera común) | Sí (`CastroZones::wood`) | **7 días** al uso del mes (`lena_aviso_dias`, P510) | **14 días** en invierno, 7 el resto |
+| **Piedra y barro** | Cargas (25 kg) | Castro (montón) | Sí (`stone`) | Lo que piden las obras aprobadas en curso | Lo de la siguiente obra prevista |
+| **Herramientas** | Piezas, con su estado | Casa | No (O1–O2 de `objetos-e-inventario.md`) | Una por tarea que hace la casa | Una de repuesto de la que más se gasta |
+| **Sal** `[→ IRIA: de dónde llega la sal a Castrolandín y en qué forma]` | Kilos | Casa | No | `[→ IRIA]` | `[→ IRIA]` |
+| **Tejidos, cerámica, metal (bronce, hierro), oro** | Piezas | Casa o persona | No | — (no se comen) | — |
+| **Deudas y favores** | Jornadas, cabezas o cosas, con a quién | Casa | No | — | — |
+
+- **Las cifras de «lo justo» y «el margen» son propuesta de equilibrio** (sin fuente antigua, sin medir), en `data/economia.json` cuando se programe. El margen de la comida (+25 %) y el de la simiente (+10 %) se calibran con E-M3 (§10).
+- **La comida junta** del núcleo (kcal) basta para el semáforo; para el trueque hace falta separarla por clases (grano por cultivo, legumbre, carne curada, queso, bellota): es la etapa **E1** (§9). Mientras no exista, los kilos se enseñan como «kilos de grano o su equivalente» (3300 kcal/kg, `economia.json`).
+
+### 3.2 La producción diaria (P674)
+
+- **Cada cosa lleva su línea de hoy y de la semana:** lo que entró (cosecha, leche, carne de la selección, caza, pesca y recolección de las zonas, bellota, leña, piedra) y lo que salió (lo comido, las pérdidas del almacén, la leña quemada, la piedra a la obra, lo regalado o cambiado). Todo eso ya lo cuenta el núcleo (`FoodLedger`: `harvested`, `milk`, `meat`, `wild`, `acorns_gathered`, `eaten`, `lost_storage`, `feasts`; zonas: `wood_burnt`, `pile_taken`).
+- **La flecha** es la media de 7 días: «−9 kg al día». Con ella, **«para cuántos días»** y, si no llega, **cuándo se acaba** frente a **cuándo es la siega**: «Se acaba hacia el 20 de marzo; la siega, a mediados de julio».
+- **La cosecha no cabe en la media de 7 días** (entra de golpe): la línea de la siega se enseña aparte, como un suceso del año («Siega de la espelta: +1450 kg»), y la previsión antes de segar va en horquilla («se espera una cosecha normal: 1200–1600 kg»), porque depende del tiempo.
+
+### 3.3 Qué se sabe y con cuánta precisión (P673; rumbo en la pregunta 37)
+
+| Qué | El común | Una vida |
+|---|---|---|
+| **Lo común** (leñera, montón, reserva apartada por norma) | Exacto, redondeado a lo que tiene sentido (días enteros, cargas de 10 en 10) | Lo que ve tu persona: la leñera a ojo («para una semana, más o menos») |
+| **Lo de cada casa** | Como lo cuenta la casa: **cifra redondeada** con «unos» («unos 600 kg»); el redondeo depende de su confianza en ti: con 60 o más, a la decena; con 30–59, a la centena; con menos de 30, en horquilla ancha («entre 400 y 800») | **Lo de tu casa, exacto;** lo de las otras, lo que se oye o se ve («la casa de Burnus anda justa») |
+| **Lo de un vecino** | Lo que se oye (rumores, `modos-de-juego.md` §10.4): «dicen que pasan hambre» | Igual, como tema de charla |
+| **El semáforo** | Siempre, por casa y por cosa, calculado con lo que sabes (si la horquilla toca el rojo, ámbar con «?») | El de tu casa |
+
+- **Por qué así:** cumple lo que pide el director (cantidades a la vista) sin que el gestor sea un dios que cuenta los sacos de cada casa: la confianza abre los graneros. Así la información imperfecta sigue siendo una decisión (cuidar a una casa te deja verla mejor) y no un velo arbitrario.
+- **Dificultad** (`menus.md` §3.5): «Más llevadero», todo a la decena; «Realista», la tabla de arriba; «Sin ayudas», un escalón menos de precisión (como ya dice su fila: horquillas más anchas).
+
+### 3.4 Dónde se ve (P675; requisitos para Xoán)
+
+**El común:**
+1. **En la barra** (junto a los tres pilares, `modos-de-juego.md` §4.5): **un solo indicador de despensa**: el peor semáforo del castro y su frase («Comida: 2 casas en rojo · llega a marzo»). Al pasar el ratón, la cosa y la casa que van peor. Nada más fijo.
+2. **Panel «Despensa»** (pestaña **Comida** del botón Castro, `menus.md` §4.2, que pasa a llamarse **Despensa**): una **tabla de casas por cosas**, cada celda con la cifra y su color; una fila final con el total del castro; arriba, las cosas comunes (leñera, montón, reserva apartada). Un clic en una celda abre la línea del tiempo de esa cosa en esa casa (lo que entró y salió las últimas 8 semanas, con la siega marcada).
+3. **Ficha de la casa:** sus cosas con lo justo y el margen dibujados como una **barra con dos marcas** (la marca de lo justo y la del margen); la producción de hoy y de la semana; sus deudas y favores; con quién cambia.
+4. **Panel «Trueque»** (botón nuevo, o pestaña de la Despensa): la tabla de equivalencias (§4.4), los tratos en curso y lo apalabrado que espera a la asamblea.
+5. **Avisos sin pausa** (como los de la leñera y la bellota, P670): una casa que pasa a rojo en comida o en simiente; la leñera o la bellota cortas; un trato que llega o se rompe.
+
+**Una vida:**
+1. **«Lo de casa»:** la despensa de tu casa (exacta) en la misma barra de dos marcas, y lo que llevas encima (inventario de `objetos-e-inventario.md` §8).
+2. **Deudas y favores** de tu casa: a quién le debes y quién te debe, en palabras («A la casa de Clutamus, dos jornadas en la siega»).
+3. **La mesa de trato** (§5) cuando hablas con alguien que tiene algo que quieres.
+
+### 3.5 Cómo se ve en `galsim_texto` (para probarlo antes de Unreal)
+
+```
+DESPENSA DE CASTROLANDÍN · invierno, día 12                          siega: en unos 190 días
+ Comunes:  Leñera: para 9 días (−1/día) ▲ámbar   Montón: 420 cargas   Reserva apartada: 31 días
+ Casa              Comida               Simiente          Ganado (v·o·c·p)   Bellota
+ Boutius (7)       unos 1900 kg  verde  espelta 60 kg ok  3·6·4·2  ok       2 semanas
+ Burnus (5)        unos 700 kg   ROJO   mijo 8 kg ámbar   2·5·3·1  ok       —
+ ...
+ Total             5200 kg (−34/día)    llega a: finales de mayo (la siega, mediados de julio)
+```
+
+Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la línea del tiempo), `equivalencias`, `trato <casa|vecino>` (la mesa de §5, texto por turnos). La sintaxis final, Antía.
+
+## 4. El trueque: oferta, demanda y equivalencias (decidido, 33; detalle P676)
+
+### 4.1 Cada parte valora cada cosa a su manera
+
+- **El aprecio** de una cosa para una casa (o un vecino) es su **valor de uso** por la **necesidad** que tiene de ella. La necesidad sale del semáforo:
+
+| Lo que tiene de esa cosa | Necesidad (multiplica el aprecio) |
+|---|---|
+| Por debajo de lo justo | ×3 |
+| Entre lo justo y el margen | ×1,5 |
+| Por encima del margen | ×1 |
+| Más del doble del margen (le sobra) | ×0,5 |
+| No la usa (no tiene en qué) | ×0,2 |
+
+- **El valor de uso** de partida de cada cosa es un dato de `economia.json` medido en **días de comida de una casa media** (la ayuda de lectura de §4.3): 1 kg de grano ≈ 0,1 días; una oveja ≈ `[→ IRIA: equivalencias documentadas o analogías; si no las hay, equilibrio del estudio marcado como tal]`; una hoz ≈ … Ninguna cifra se pone hasta que Iria diga qué hay.
+- **Tiempo y estación:** el grano vale más en la primavera de un año malo que en agosto (porque el semáforo de todos baja), y la leña más en invierno. No hace falta regla aparte: lo da la necesidad.
+- **La calidad** (herramientas, tejidos, adornos; `habilidades.md`): multiplica el valor de uso (×0,6 una mala, ×1,4 una muy buena; propuesta).
+
+### 4.2 Un trato sale si las dos partes ganan a su modo
+
+- Un trato es **lo que das** (una cesta de cosas) y **lo que pides** (otra). Cada parte suma el aprecio de lo que recibe y de lo que entrega. **Acepta si lo que recibe vale más que lo que entrega, por encima de su exigencia** (de ×1,0 a ×1,3 según la confianza y el lazo, §5.2).
+- Así se puede pagar en cualquier cosa (decidido, 33): una hoz por grano, grano por una oveja, jornadas por un ternero, sal por queso. **No hay unidad del trato.**
+- Un trato justo para las dos partes **existe casi siempre que una tiene de sobra lo que a la otra le falta**: esa es la oferta y la demanda.
+
+### 4.3 La ayuda de lectura: días de comida (P679)
+
+- Para que el jugador compare cestas de un vistazo, junto a cada cosa la mesa dice cuánto vale **para la otra parte** en **días de comida de una casa** («para ellos, unos 12 días»). Es una traducción, no una moneda: la otra parte no la usa ni la pide.
+- **Por qué días de comida y no ganado:** es lo que el jugador ya mira en la despensa, no favorece a ninguna cosa como medida (el director pidió que el ganado no lo sea) y se entiende sin explicar.
+
+### 4.4 Lo que «se suele dar»: las equivalencias que se mueven
+
+- **En el castro:** una vez por semana, para cada par de cosas que se cambian a menudo, el juego toma el aprecio mediano de las casas que la tienen de sobra (oferta) y de las que la necesitan (demanda) y fija **lo que se suele dar** («Por una oveja se suelen dar unos 40 kg de grano; en primavera, 30»). Sube cuando muchas casas la necesitan y pocas la tienen; baja al revés.
+- **En cada vecino:** lo mismo con su registro simplificado (`conflictos.md` §8.1): su hambre, su tamaño y lo que se sabe que tiene. Lo que sabes de él es lo que se oye (§3.3): sus equivalencias se ven en horquilla.
+- **Lo que se ve:** la tabla «Lo que se suele dar» del panel Trueque, con flechas (sube, baja) y la razón en palabras («El grano sube: tres casas van justas»).
+- **Sin trampas:** como el aprecio de cada parte depende de lo que tiene, comprar y vender en círculo no da ganancia (cada trato te deja con menos de lo que te sobraba y más de lo que te faltaba). Métrica E-M5 (§10).
+
+## 5. Negociar (decidido: «en la que tú puedas negociar»; detalle P677)
+
+### 5.1 La mesa
+
+- **Dos cestas:** a la izquierda lo que das (de tu casa en Una vida; del castro en El común, §6), a la derecha lo que pides. Debajo de cada cosa, lo que vale **para ellos** (en días de comida, en horquilla si no los conoces bien).
+- **La otra parte responde** en una de cuatro maneras, siempre con su razón en la voz de la guía de habla:
+  1. **Acepta** («Hecho. Mañana os mando las ovejas»).
+  2. **Pide algo más** (una contraoferta: añade lo que menos le cuesta a ti y más le sirve a ella: «Si añadís la hoz, sí»).
+  3. **No le interesa** (no necesita lo que ofreces: «Grano tenemos»).
+  4. **Se ofende** (pides demasiado por demasiado poco: lo que ofreces vale menos del 60 % de lo que pide para ella): baja su paciencia y un punto de confianza.
+- **La paciencia:** de 2 a 4 vueltas según su carácter (audacia, `personas.md`), la confianza y el lazo. Al agotarse: «Lo dejamos aquí», y no vuelve a tratar contigo esa semana.
+- **Lo que gana quien negocia bien:** la habilidad **Palabra** (`habilidades.md`) de quien trata (tu persona en Una vida; quien envíes en El común) baja la exigencia de la otra parte hasta un 10 % y añade una vuelta de paciencia en el nivel alto. **Saber lo que les falta** (un rumor, un pariente allí) muestra su semáforo de esa cosa: negociar con información es mejor que apretar a ciegas.
+
+### 5.2 Lo que pesa en un trato (la visión: necesidad, excedentes, confianza, parentesco, prestigio, distancia y rutas, estación y riesgo)
+
+| Factor | Efecto (propuesta, sin medir) |
+|---|---|
+| **Necesidad y excedentes** | El aprecio de §4.1 |
+| **Confianza** entre las partes (de la asamblea dentro; recelo con un vecino) | Exigencia ×1,0 con confianza alta, ×1,3 con recelo; con recelo ≥ 50, no tratan |
+| **Parentesco** | Entre parientes, ayuda y deuda, no trueque (§7); con un vecino emparentado, exigencia −0,1 |
+| **Prestigio** (el tuyo o el de quien trata) | Con «Te siguen» o más, una vuelta más de paciencia |
+| **Distancia y rutas** | El camino es parte del trato: quien lo lleva pide sus jornadas (2 por día de camino de ida y vuelta, en lo que pide) |
+| **Estación** | Por la necesidad (el grano en primavera) y por el camino (en invierno los caminos y los vados, `monte.md`, `mapa`: un día más de camino) |
+| **Riesgo** | Un camino con robos recientes (`conflictos.md` §8): quien lleva pide más o no va; una cesta grande atrae a los ladrones (W1) |
+| **Un regalo antes** | Un regalo (§6.3) abre la puerta: exigencia −0,1 en el trato siguiente con quien lo recibió (el regalo obliga, `cooperacion-y-conflicto.md` §4) |
+
+## 6. El comercio con otro castro (decidido, 33; detalle P678)
+
+### 6.1 Los pasos
+
+1. **Contacto:** o mandas a alguien (encargo «visitar otro castro», `modos-de-juego.md` §7.6), o llega alguien de allí (huésped, mediador, boda). Sin contacto no hay trato.
+2. **Hablar con quien habla por ellos.** En los textos, **«quien habla por Meira»** o **«los mayores de Meira»**, nunca «el jefe» (nota de Iria, `codice/quien-mandaba-en-un-castro.md`). La mesa de §5, con su paciencia y su exigencia.
+3. **Lo apalabrado** queda en espera: «Apalabrado con Meira: 4 ovejas por 160 kg de mijo, a entregar en la luna nueva».
+4. **La asamblea** (decidido: «pasa por asamblea»): en la siguiente asamblea (o en una que convoques, ordenar §4.10.1), el trato es una **propuesta** nueva (**114, «trato con un vecino»**, propuesta; Antía fija el código) con lo que se da y lo que se recibe. Votan las casas: **las que ponen algo** (§6.2) votan por su interés (su aprecio de lo que dan frente a lo que reciben), como las partes de la 113 (P659); las demás, por su confianza y por cómo queda el semáforo del castro.
+5. **Si sale:** alguien lo lleva y lo trae (jornadas y camino; un encargo con riesgo). **Si no sale:** «La asamblea no lo quiere»; con el vecino, −5 de confianza (quedaste mal) salvo que avises antes del día apalabrado.
+- **El tiempo:** como mucho, una estación entre apalabrar y entregar; si pasa, el trato caduca sin castigo.
+
+### 6.2 De dónde sale lo que da el castro
+
+- **De la reserva apartada** (si una norma la creó, `menus.md` §4.1): puedes ofrecerla tú (es de lo común).
+- **De las casas a las que les sobra:** el reparto lo propone el juego por los excedentes (lo que cada casa tiene por encima de su margen), y cada casa que pone algo recibe su parte de lo que llega (o lo que ella prefiera de la cesta). Una casa en ámbar o rojo de esa cosa **no pone**.
+- **Lo que llega** se reparte igual: a quien puso, en proporción; lo que llega para lo común (piedra de molino, sal para todos), a la reserva o al montón.
+
+### 6.3 Regalos y hospitalidad (con el prestigio económico)
+
+- **Regalar a un vecino** (decidido, matiz 6): sale del almacén (la reserva apartada o, por asamblea, de las casas) y cuesta de verdad. Baja el recelo de ese vecino (−5 a −15) y **obliga a corresponder**: en el año siguiente, el vecino devuelve algo de valor parecido o pierde fama (`conflictos.md` §8). Prestigio: causa 13 (`modos-de-juego.md` §4.10.2 bis).
+- **Acoger a un huésped:** quien llega de fuera come de la casa que lo acoge (o de la reserva, si lo acoge el castro) y se va con un regalo pequeño. Prestigio: causa 14. No acogerlo es una ofensa al vecino (+5 de recelo).
+- **Base:** [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §4; Diodoro V 34, 1, celtíberos; Tácito, *Germ.* 21, analogía). Sin téseras antes de Roma (ídem §5.4).
+
+### 6.4 Lo que no está aún (huecos)
+
+- **Lugares de intercambio** (¿hay sitios o días de encuentro entre castros, ferias, santuarios?): `[→ IRIA]`. Hasta saberlo, el trato se hace en el castro del otro o en el tuyo.
+- **Comercio exterior** (barcos púnicos en la costa, ss. V–II a. C., `guerra-creencias-y-comercio.md` §5.2 y su «implicación 6»): Castrolandín está en el interior (Cuntis); si llega, es por intermediarios. `[→ IRIA: qué llega al interior de la ría de Arousa y por quién]`.
+- **Las láminas de plata** de Estrabón (III 3, 7) como medio de pago en el interior: `[→ IRIA: si vale para el Noroeste del 300 a. C. o es más tardío]`. Si vale, la plata es una cosa más en las cestas, apreciada por todos (necesidad ×1 siempre), no una moneda.
+
+## 7. Dentro del castro: ayuda, deuda y trueque (decidido, 34a; detalle P680)
+
+### 7.1 Entre parientes y vecinos con lazo: ayuda y deuda
+
+- **Quién tiene lazo:** casas emparentadas (dos generaciones, como `parentesco_casa_pariente` de la asamblea) y casas con confianza mutua alta (las que se ayudan en la obra, `agenda`).
+- **Cómo funciona:** una casa en rojo **pide** a una con lazo a la que le sobra (por encima de su margen). La otra **da** si puede (sin bajar de su margen); queda una **deuda** apuntada: lo que se dio, a quién y desde cuándo.
+- **Devolver:** la casa que debe devuelve **cuando puede** (en la siguiente siega, o en jornadas en la siguiente obra o siega de la otra casa). Devolver a tiempo (antes de un año) sube un punto la confianza entre las dos. **No devolver** en un año, pudiendo, baja la confianza entre ellas (−5) y es una causa de conflicto («trabajo y deudas», `conflictos.md` §4.1; la *roga* sin devolver, C2).
+- **Por qué importa:** es la red que impide que una casa se muera de hambre mientras la de al lado tiene de sobra, como en la realidad. Sin el jugador ya funciona; lo que hace el jugador es verlo, animarlo (encargo «presta grano a la casa de Burnus», `modos-de-juego.md` §4.10.1) o abrir la reserva.
+
+### 7.2 Sin lazo: trueque
+
+- Dos casas sin lazo cambian cosas con las reglas de §4 y §5, sin el jugador: **una vez por semana**, cada casa con algo en rojo busca a una sin lazo que tenga de sobra y le ofrezca lo que a ella le falta; si las dos ganan, se cambia. Resultado: las cosas van de donde sobran a donde faltan, y las equivalencias del castro se mueven.
+- **Herramientas y oficios:** quien hace buenas hoces (habilidad alta) las cambia por comida; así el oficio da de comer a su casa (`habilidades.md`, oficios). Con el oro (35a), lo mismo con los adornos, cuando llegue.
+
+### 7.3 Lo que ve y hace el jugador
+
+| | El común | Una vida |
+|---|---|---|
+| **Ve** | En la ficha de cada casa, sus deudas y sus tratos; en la Despensa, una pestaña **«Lo que se mueve»**: los cambios y préstamos de la semana entre casas («Boutius prestó 40 kg de espelta a Burnus») | Las deudas de su casa y los tratos que le proponen |
+| **Hace** | Encargar un préstamo a una casa (puede decir que no); abrir la reserva a una casa en apuros (ordenar, si hay norma); proponer en la asamblea un reparto | **Pedir ayuda** a un pariente, **devolver**, **ofrecer** un trato a cualquiera (la mesa de §5), **negarse** a prestar (con lo que cuesta: confianza) |
+| **No hace** | Mover cosas de una casa a otra por su cuenta (no hay señor; `objetos-e-inventario.md` §9) | Coger lo de otra casa (eso es un robo: `conflictos.md`, hurto) |
+
+## 8. El oro y la orfebrería (decidido, 35a): el sitio que queda
+
+- **Qué será** (decidido): un recurso con su sitio (arenas de ciertos ríos), su método según la época (bateo antes de Roma), un oficio con su aprendizaje (orfebrería: habilidad, maestro y aprendiz, herramientas, calidad) y lo que se hace con él (adornos pequeños al principio; torques, arracadas y diademas hacia los ss. II–I a. C.).
+- **Qué hace en la economía:** es una cosa más en las cestas, con un valor de uso alto para todos (adorno, regalo de prestigio, dote) y poca necesidad práctica (nadie pasa hambre por no tenerlo): sirve para **regalos, dotes y tratos grandes**, no para comer. Un adorno de oro regalado da prestigio a quien lo regala y obliga mucho.
+- **Huecos** `[→ IRIA, en curso]`: ríos auríferos cerca de Castrolandín y su rendimiento; quién bateaba (Estrabón III 2, 9 dice que las mujeres, entre los ártabros, con su fiabilidad debatida); herramientas y talleres del orfebre; cuánto oro y en qué piezas en el 300 a. C.; cómo se aprendía. **Ninguna cifra hasta entonces.**
+- **Diseño detallado:** en `oro-y-orfebreria.md` (o en `habilidades.md`), cuando llegue la investigación.
+
+## 9. Interacción con otros sistemas y etapas
+
+| Sistema | Qué lee la economía | Qué le da |
+|---|---|---|
+| Comida (0031) | Tenencias por casa, `FoodLedger`, normas de reserva y bellota | Movimientos de comida entre casas (como `delivered_kcal`: lo lee al día siguiente) |
+| Zonas (0055, 0059) | Leñera, montón, bellota, lo que rinde cada zona | Avisos de la leñera y la bellota (P670) |
+| Construcción (0043) | Lo que piden las obras (lo justo de la piedra) | — |
+| Ganado | Cabezas por casa y especie; hembras de cría (cuando el ganado vaya por animal, P9) | Cabezas que cambian de casa (como las compensaciones de los conflictos, `transfers`) |
+| Habilidades (0037) | Palabra (negociar), oficios (calidad de lo que se cambia) | Práctica de Palabra al tratar |
+| Asamblea (0028) | — | Propuesta 114 (trato con un vecino); reparto |
+| Mando (0062) | Rango (paciencia) | Causas de prestigio 11–16 (§4.10.2 bis) |
+| Conflictos (0063) | Recelo con cada vecino; deudas sin devolver | Causa «trabajo y deudas»; regalos que bajan el recelo |
+| Conversación y rumores | — | Temas: «la casa de Burnus anda justa», «en Meira dan mucho por la sal» |
+
+**Etapas propuestas (Antía las valora; 36a: tras el monte y la quema):**
+- **E1 · La despensa a la vista:** lo justo y el margen por casa y cosa con lo que ya hay en el núcleo (comida junta, simiente, cabezas, leñera, montón, bellota); producción de hoy y de la semana; `despensa` en el texto. Solo lectura: no cambia ninguna huella.
+- **E2 · Comida por clases** (grano por cultivo, legumbre, carne curada, queso, bellota) y movimientos entre casas (ayuda y deuda, §7.1).
+- **E3 · Trueque dentro del castro** (§7.2) y equivalencias semanales (§4.4).
+- **E4 · Trato con un vecino:** mesa, propuesta 114, entrega con camino y riesgo; regalos y huéspedes.
+- **E5 · Oro y orfebrería**, con la investigación de Iria.
+
+## 10. Métricas para comprobarlo en la simulación (herramienta propuesta: `galsim_economy_criteria`)
+
+| N.º | Qué | Objetivo | Estado |
+|---|---|---|---|
+| E-M1 | La despensa cuadra con el núcleo | Suma de casas + reserva = `FoodLedger::stores()` al entero, cada día | Sin medir (E1) |
+| E-M2 | El semáforo avisa a tiempo | En el 90 % de las casas que pasan hambre (< 80 % de ración), su comida estuvo en rojo ≥ 30 días antes | Sin medir (E1) |
+| E-M3 | El margen sirve | Con todas las casas en verde al empezar el invierno, hambre en un año malo en ≤ 10 % de las partidas; con todas en ámbar, en 30–60 % | Sin medir (E1) |
+| E-M4 | Ayuda y deuda salvan vidas | Muertes por hambre con ayuda entre parientes, un 30–60 % menos que sin ella (mismas semillas); deudas devueltas a tiempo ≥ 70 % | Sin medir (E2) |
+| E-M5 | Sin ganancia en círculo | Ningún ciclo de tratos (jugador automático que compra y vende en círculo 100 veces) gana más del 5 % de aprecio | Sin medir (E3) |
+| E-M6 | Las equivalencias se mueven con sentido | El grano, en la primavera de un año malo, ×1,5–3 frente a la del agosto anterior | Sin medir (E3) |
+| E-M7 | Trueque sin el jugador | 5–30 tratos al año entre casas en un castro de 30; ninguna casa acaba con todo | Sin medir (E3) |
+| E-M8 | Tratos con vecinos | Con un jugador automático que trata lo que le falta: 60–85 % de lo apalabrado pasa la asamblea | Sin medir (E4) |
+| E-M9 | Coste | ≤ 100 ns por persona-día (la semana de trueque, repartida) | Sin medir |
+
+## 11. Riesgos
+
+- **La hoja de cálculo:** demasiadas cosas en la tabla. Por eso la barra lleva un solo indicador y la tabla se abre; la tabla por defecto enseña comida, simiente, ganado y bellota, y lo demás se despliega.
+- **El dios contable:** si todo es exacto, la información imperfecta muere y el gestor deja de cuidar a las casas para verlas. Por eso §3.3 y la pregunta 37.
+- **El mercado moderno:** precios, tiendas y moneda serían un anacronismo. Por eso no hay unidad del trato, la ayuda de lectura es «días de comida» y la mesa es una conversación con alguien (decidido, 33).
+- **La negociación tediosa:** si cada trato son cuatro vueltas, cansa. Por eso la contraoferta la propone la otra parte (un clic para aceptarla) y los tratos pequeños dentro del castro van solos.
+- **La asamblea como freno:** si cada trato con un vecino espera tres meses, nadie comercia. Por eso se puede convocar una asamblea (ordenar) y lo apalabrado vale una estación.
+- **Equivalencias inventadas:** cuántas ovejas por una vaca es un dato que debe venir de Iria o marcarse como equilibrio. Ninguna cifra sin su etiqueta.
+
+## 12. Preguntas para el director
+
+- **37 · ¿Cuánto se ve de cada casa?** (en [`pendientes.md`](../decisiones/pendientes.md), con sus opciones completas).
+
+## 13. Provisionales de detalle (P672–P680)
+
+En [`provisionales.md`](../decisiones/provisionales.md): las cosas que se cuentan, lo justo y el margen (P672), qué se sabe de cada casa (P673; con la 37), la producción diaria (P674), dónde se ve (P675), el aprecio y las equivalencias (P676), la mesa de negociar (P677), el comercio con otro castro y la propuesta 114 (P678), la ayuda de lectura en días de comida (P679) y la ayuda, la deuda y el trueque dentro del castro (P680).
+
+## 14. Listas
+
+**→ Iria:** §6.4 y §8 (lugares de intercambio, comercio exterior al interior, láminas de plata, sal, equivalencias, oro); que «quien habla por» y «los mayores de» valgan en los textos; que la ayuda y la deuda entre parientes (§7.1) cuadren con `cooperacion-y-conflicto.md`.
+
+**→ Antía:** etapas E1–E5 (§9), la propuesta 114, y si «lo justo» y «el margen» se calculan en el núcleo (para los criterios y los avisos) o solo en la interfaz (mi propuesta: en el núcleo, derivado, sin guardar).
+
+**→ Xoán:** las pantallas de §3.4 para la maqueta (lista en el tablón del 17-12).

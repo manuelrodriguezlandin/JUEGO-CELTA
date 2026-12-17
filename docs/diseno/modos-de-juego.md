@@ -214,6 +214,25 @@ Es la campaña tutorial tal como está (`campanas.md`, cuatro capítulos). Se a�
 
 **Cuenta a mano** (no es medición): con 9 casas bien, +18 por estación, unas 70 al año: da para mandar unas 5–7 veces al año (a 10–15 cada vez). Con 6 bien y 3 mal, +6 por estación: una o dos veces. Así se cumple la regla del director: **cuidar a las casas te da libertad**. Se medirá con la maqueta de la asamblea (R9).
 
+#### 4.10.2 bis El prestigio por la economía (decidido, 0058 matiz 6: «economía completa»; cifras P671, sin medir)
+
+**Lo decidido:** se gana llegando al invierno con reservas, repartiendo comida o ganado a las casas en apuros y haciendo regalos a vecinos y a quien llega de fuera (los regalos salen del almacén y cuestan de verdad); se pierde acaparando mientras alguna casa pasa necesidad, o si hay hambre por mala gestión. **Lo justo y el margen** de cada casa son los de [`economia.md`](economia.md) §3.1 (comida hasta la próxima siega, y un 25 % más).
+
+| Causa (código, detrás de la 10 de P662) | Cuándo | Cuánto | Tope |
+|---|---|---|---|
+| **11 · Reservas para el invierno** | Al cerrar el otoño, por cada casa con su comida (más la reserva apartada que le toca) por encima de **lo justo** | **+1** por casa; **+1 más** si está por encima del **margen** | +12 al año |
+| **12 · Repartir a una casa en apuros** | Comida o ganado que llega a una casa **por debajo de lo justo**, por una orden tuya (abrir la reserva), un encargo aceptado (préstamo de otra casa) o una propuesta tuya aprobada (reparto); sustituye al «reparto justo» de la tabla de arriba para la comida y el ganado (el botín sigue allí) | **+2** por casa si la deja en lo justo para 4 semanas o más; **+1** si se queda corto | +6 por estación |
+| **13 · Regalo a un vecino** | Un regalo que sale del almacén hacia otro castro (`economia.md` §6.3) | **+2** si vale ≥ 1 % de lo guardado del castro, **+4** si ≥ 3 %, **+6** si ≥ 5 %; la mitad si es el segundo al mismo vecino en el año | +10 al año |
+| **14 · Acoger a un huésped** | Quien llega de fuera come y se va con un regalo pequeño (cuando haya huéspedes: tratos, mediaciones, bodas) | **+1** por acogerlo; **+1 más** con regalo al irse; no acogerlo, **−2** | +6 al año |
+| **15 · Acaparar** | Al cerrar la estación, por cada casa que pasó **14 días o más por debajo de lo justo** mientras la reserva apartada (o lo que sobraba a otras casas por encima de su margen, si se lo pediste o no) podía cubrirla; o un regalo o un trato hacia fuera mientras una casa está en rojo | **−3** por casa o por regalo | −9 por estación |
+| **16 · Hambre por mala gestión** | Cada muerte por hambre **que se podía evitar** (ese día el castro tenía, en reserva y en lo que sobraba a otras casas, comida para cubrir 4 semanas de esa casa); y, una vez al año, entrar en el invierno con el castro por debajo de lo justo sin haber propuesto ni la reserva (106) ni la ración (102) | **−8** por muerte; **−5** por el invierno sin prever | Sin tope |
+
+- **Lo que no castiga:** el hambre que no se podía evitar (un año malo para todos con lo guardado repartido) solo cuenta como «casas mal» (−2 cada una, como ya era). El director pidió castigar la **mala gestión**, no la mala suerte.
+- **Lo que no se cuenta dos veces:** la casa en hambre ya resta −2 como «casa mal»; acaparar (15) se suma porque es otra cosa (podías y no lo hiciste). Tope conjunto de 15 y 16 en una estación sin muertes: −15.
+- **Cuenta a mano** (no es medición), castro de 6 casas: quien prevé y reparte gana **+10 a +20 al año** por la economía (reservas +8 a +12, repartos en los años malos +2 a +6, un regalo +2 a +4), un tercio de lo que dan las casas bien; quien acapara en un año malo pierde **−20 a −30** en dos estaciones. Que la economía no pase de un 40 % del prestigio ganado es el criterio PE3.
+- **Lo que se ve** (§4.10.5): en la cuenta de la estación, cada causa por separado («+9 llegasteis al invierno con reservas · +2 repartiste a la casa de Burnus · −3 la casa de Clutamus pasó hambre con la reserva llena»).
+- **Encaje histórico (→ Iria):** la redistribución, los convites y los regalos como fuente de prestigio son [DEBATIDO]/[RECONSTRUCCIÓN] (Estrabón III 3, 7; Sastre 2004; `cooperacion-y-conflicto.md` §4, hospitalidad); Iria lo contrasta.
+
 #### 4.10.3 Los rangos: progresar es que te sigan (P445)
 
 El rango sale de la **confianza media de las casas** (la de 0028, ponderada como en la votación) y se recalcula al cerrar cada estación (así no parpadea):
@@ -234,13 +253,18 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 
 - **Prestigio a 0:** no puedes mandar ni imponer; todo lo demás funciona.
 - **«Te oyen» dos estaciones seguidas:** aparece una **voz rival**: la cabeza de casa con más prestigio propone en la asamblea por su cuenta y algunas casas la siguen en los encargos («Eso que lo diga Boutius»). Es la misma pieza que «el castro se gobierna solo» (§11.1). No es derrota: es política, y sus propuestas pueden ser buenas.
+- **Qué hace la voz rival** (decidido, 0058 matiz 4a; detalle P668, sin medir):
+  - **Propone:** en cada asamblea mientras dura, propone **una** cosa: de las propuestas de la estación (100–112) que tú no has llevado, la que más apoyan las casas que la siguen (el mismo sondeo de la asamblea). Si ninguna tiene apoyo, calla. Si gana y tú votaste en contra, **−3** de prestigio (causa 17, «ganó la voz rival»); si la apoyas, nada y +1 de confianza con su casa: dejarla ganar a veces es una estrategia.
+  - **La siguen:** las casas con confianza en ti por debajo de 30 que son parientes suyas (dos generaciones) o con menos de 20. A ellas, un encargo tuyo se rechaza con «Eso que lo diga Boutius» (+30 puntos de rechazo), y en una 113 votan con ella.
+  - **Se lleva casas (fisión):** si dura **4 estaciones o más**, la siguen **2 casas o más** (con la suya) y la confianza media está por debajo de 25, primero **se oye** (un rumor, una estación antes: «Boutius habla de irse al otro lado del río») y en la asamblea siguiente propone **irse a fundar otro sitio**: votan solo las que la siguen y, si sale, se van al empezar la estación siguiente con su parte de comida y ganado (ADR 0010, `found_settlement`, motivo fisión). Lo paras subiendo la confianza (casas bien, repartos), mediando o dándole lo que pide. No es derrota, pero el castro queda más pequeño.
+- **Quitarte el mando, según la dificultad** (decidido, 0058 matiz 4b «en las dificultades altas»; detalle P669, sin medir): al cerrar una estación, si las casas que la siguen pesan **más de la mitad** del voto (como en la asamblea), la voz rival propone **«que hable Boutius»**. Si sale: **pierdes la voz** durante **4 estaciones**: rango «Te oyen», prestigio a 0, no puedes ordenar lo común ni mandar (lo común lo decide ella: «lo que harían sin ti», §11.1); sí puedes encargar, proponer y hablar con las casas. **La recuperas** al primer cierre en que la confianza media vuelva a 30 o más y ella ya no tenga la mitad. No es derrota (P439). **Dificultad** (`menus.md` §3.5): encendido en **«Sin ayudas»**; apagado en «Más llevadero» y en «Realista» (la de por defecto, que no es «alta»); en «A medida», un interruptor.
 - **Con la concordia baja además:** un grupo de casas puede irse a fundar otro sitio (ADR 0010).
 - **En la guerra:** la jefatura no depende del prestigio, pero con «Te oyen» una casa puede no cumplir su papel del plan (se queda defendiendo lo suyo).
 - **Derrota** solo si el castro se pierde (P439).
 
 #### 4.10.5 Cómo se ve (P447; requisitos para Xoán)
 
-- **En la barra,** a la izquierda, junto a la fecha: el **prestigio** (cifra y un aro que se llena) y el **rango** en palabras. Al pasar el ratón, la cuenta de la estación por causas: «+12 casas bien · +4 mediaste entre Burnus y Clutamus · −10 mandaste a Camalus».
+- **En la barra,** a la izquierda, junto a la fecha: el **prestigio** (cifra y un aro que se llena) y el **rango** en palabras. **Decidido** (0058 matiz 3a): número discreto y rango, como en la maqueta, porque los precios de Mandar y Zanjar se pagan en puntos. Al pasar el ratón, la cuenta de la estación por causas: «+12 casas bien · +4 mediaste entre Burnus y Clutamus · −10 mandaste a Camalus».
 - **En cada «no» de un encargo,** la tarjeta con el retrato y la razón, y tres botones: **Dejarlo**, **Pedírselo a otra casa**, **Mandar · 12**. Debajo, lo que costará: «Casa de Burnus: te escucha de *alguna* a *poca*. Concordia: baja un poco».
 - **En la asamblea,** tras perder una votación y solo con «Mandas»: **Imponer · 30**, con el mismo aviso.
 - **Al cerrar la estación,** una línea en el resumen: «Tu prestigio: 46 (+8). Te escuchan».
@@ -461,6 +485,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 - **El límite es el de la realidad:** la gente es la que es, y una zona lejos (más de 30 minutos a pie) cuesta más ida y vuelta.
 - **Conflictos:** una zona que pisa el territorio de Alto do Castro (están a 750 m) es asunto con los vecinos (fases 3–5).
 - **Para que se note** (revisión de Roi del 17-12, P510–P521): la leña se quema y la obra gasta piedra (P510 en espera del director, P511), la bellota del robledal se guarda (P512) y la cosecha depende del cuidado (P513).
+- **Avisos de lo que se gasta** (decidido, 0058 matiz 5a; detalle P670): una tarjeta **sin parar el tiempo** cuando la **leñera** baja de lo justo (7 días al uso del mes, `lena_aviso_dias`: «La leñera da para unos 6 días. Vecius ya ha ido al robledal») y cuando la **bellota** va corta en otoño (octubre–noviembre, lo guardado y lo que queda en el robledal por debajo de lo que pide la norma de la bellota, o de 2 semanas sin norma: «Bellota: unas 2 semanas; el robledal de la vaguada aún da»), con «Ir allí». Una vez por cosa; no vuelve hasta que la cosa haya subido por encima del margen (14 días de leña en invierno; la norma de la bellota). En Una vida, si es tu casa, como tema de charla. Criterio **Z14**: ≤ 4 avisos de estos al año en una partida normal y ninguno corta el tiempo (R1 sigue).
 
 #### 7.5.1 Cómo se ven en El común (para la captura de Xoán; lo que hay en `galsim_texto`, ADR 0055)
 
@@ -790,6 +815,11 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 | R9 | Prestigio: veces que se puede mandar al año con un jugador que cuida a las casas / que las descuida; rango «Te siguen» alcanzado | 5–8 / 0–2; «Te siguen» hacia el 3.º–5.º año con buen juego, nunca en el primero | 17-12 (P656): 5,3 / 2,9 (1,2 con la casa cargada de P657, medido en un parche de prueba); «Te siguen» del 3.º al 5.º en 16 de 20, nunca en el 1.º |
 | R10 | Lo que le pasa a tu persona en Una vida por día: charla al pasar / lo inesperado / peticiones nuevas | 3–6 / ~1 / 0,3–1 | Sin medir |
 | R11 | Un jugador tirano (manda siempre que puede) en 100 partidas de 20 años | Voz rival o fisión en más del 50 %; el castro no se extingue por ello | Sin medir |
+| R15 | Voz rival (P668): fisión con el tirano / con quien cuida, 100 partidas de 20 años | 20–50 % / 0–5 %; las propuestas de la voz rival aprobadas, 30–60 % | Sin medir |
+| R16 | Quitar el mando en «Sin ayudas» (P669): con el tirano / con quien cuida | 20–50 % / ≤ 2 %; quien la pierde la recupera en ≤ 3 años en el 70 % | Sin medir |
+| PE1 | Prestigio por la economía (P671): jugador que prevé y reparte / que acapara, 20 semillas, 10 años con años malos | +10 a +20 al año / negativo en los años malos | Sin medir |
+| PE2 | Muertes por hambre evitables con quien prevé y reparte | 0 en el 90 % de las partidas | Sin medir |
+| PE3 | Parte del prestigio ganado que viene de la economía | ≤ 40 % | Sin medir |
 | R12 | Historietas: cuántas saltan por capítulo y cuántas se cierran por perder a alguien del reparto | 4–8 / menos del 10 % | Sin medir |
 | R13 | Rumores: noticias falsas o exageradas entre las que llegan al jugador | 10–25 % (0 %: no hay duda; más: no se fía de nada) | Sin medir |
 | R14 | Frases repetidas por la misma persona en 10 días | 0 | Sin medir |

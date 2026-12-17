@@ -1,6 +1,6 @@
 # Conflictos · Entre vecinos, entre castros y entre pueblos, y cómo cambias el desenlace (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana); al día con la ronda [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) el 17-12 por la tarde** (29c zanjar, 30a violencia rara, 31a vecinos simplificados, 32a quemar el monte; §11 cerrado para programar C1), sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana); al día con la ronda [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) el 17-12 por la tarde** (29c zanjar, 30a violencia rara, 31a vecinos simplificados, 32a quemar el monte; §11 cerrado para programar C1), sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»). **Puesta al día del 17-12 (noche):** los matices ya están (vecinos entre ellos, §8.4; secuelas y voz rival en `guerra.md` y `modos-de-juego.md`) y las cifras de la etapa 1 de C1, revisadas (§5.7, P665)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento: el núcleo aún no tiene conflictos. Las preguntas de rumbo **29–32** están respondidas ([0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md)); el detalle, **P560–P573 y P596–P608** en [`provisionales.md`](../decisiones/provisionales.md)._
 
@@ -188,6 +188,20 @@ Con los rebaños de partida (3 vacas, 10 ovejas y cabras y 2 cerdos por casa, `e
 - **Golpe, corte y pinchazo** son las heridas de [`guerra.md`](guerra.md) §7.1 (P469): un golpe, rinde menos 3–7 días; un corte, 1–3 semanas, con riesgo de que se ponga malo; un pinchazo, en cama, con riesgo de muerte en días (que cuenta como violenta).
 - **Cómo se cuenta:** con sobriedad. Una línea en la crónica y en las Novedades («Camalus murió de la herida del vado»), el duelo de 0018 y la cuenta que se abre. Nada gráfico (CLAUDE.md, contenido).
 - **Toda muerte violenta abre o agrava un conflicto de peso 4 («una vida»)** entre las casas o los castros, con su compensación (§5.5: 3–6 vacas) o su venganza. En Una vida, si la causa tu persona, es «un agravio de una vida» (§7.1).
+
+### 5.7 Las cifras de C1 que puso Antía, revisadas (P665; equilibrio sin medir)
+
+Antía puso en la etapa 1 (0063 §9) cifras que el diseño no daba. Revisión de Roi:
+
+| Cifra | Valor | Qué cambia | Por qué |
+|---|---|---|---|
+| **Peso típico de cada causa** | Ganado en lo ajeno 2 · lindes 2 · trabajo 1 · injurias 1 · parejas 2 · herencia 2 · caza, leña o pesca 1 · fuego 2 · **robo: 2 si es una cabeza menor, 3 si es una vaca o varias cabezas** · **venganza: la del agravio que venga, como mínimo 3** | Robo y venganza dejan de ser fijos | §4: «un animal» es peso 2 y «varias cabezas», 3; el hurto de A (una oveja) no puede pesar como un robo de vacas. §5.1: la represalia abre otro conflicto «con peso igual o mayor» |
+| **Recelo que deja cada desenlace** (0–100) | Apagarse 10 · arreglo 0 · compensación 5 · juramento 15 · apartar 40 · pelea 40 · ruptura 70 · se va 30 · desafío 10 · zanjado 5 | Ninguno. **Regla nueva:** el recelo entre las mismas dos casas (o castros) **se suma, con tope 100**, y cada parte se olvida a su ritmo (§5.4) | Cuadra con §5.4 («de 0 tras un regalo a mucho tras una pelea») y con el umbral de mediar (< 30): tras una pelea, ese vecino no media en años |
+| **Variación del hambre de cada vecino** | ±15 sobre el año de la comarca | Ninguno | Con el umbral en 60, un vecino puede tener hambre en un año normal nuestro y no tenerla en uno malo: da sorpresa sin romper la lógica |
+| **Heridas: rendimiento** | Golpe ×0,7 · corte ×0,5 · pinchazo en cama | Ninguno | Un golpe se nota unos días; un corte, la mitad de jornada |
+| **Infección del corte** | 10 % | **Qué hace:** los días ×2 y en cama la primera semana; **no añade muertes** (la muerte por herido ya está en el reparto de abajo y en CF6) y sube la secuela (`guerra.md` §7.1.1) | Sin esto, la infección sumaría muertes fuera del presupuesto de 30a |
+| **Edades de «quien avisa a los parientes»** | **14–35** (antes 12–35) | Edad mínima 14 | Sale de noche y solo por el monte; 14 es la de la puerta, el refugio y pedir ir (P596) |
+| **Reparto de A** | Golpe 80,5 % · corte 17 % · muerte 2,5 % | Ninguno | Suma 100 sin tocar la muerte ni el corte de P599 |
 
 ## 6. Cómo interviene el jugador en El común (P566)
 
@@ -383,6 +397,25 @@ Clutamus se te acerca junto al granero.
 - **Ficha de vecino:** cómo los llama la gente, a qué distancia están, si son parientes («Hay dos de los nuestros casadas allí»), cómo andan («Dicen que este año pasan hambre»: información imperfecta, de lo que se oye), las cuentas pendientes en palabras («Nos deben dos vacas y una herida») y lo que se sabe de ellos en el códice con su certeza.
 - **En Una vida:** los vecinos son temas de charla («los del otro lado del río andan con hambre») y la persona de otro castro que se casa con uno de los vuestros llega como forastera.
 
+### 8.4 Entre vecinos, aunque no estés (decidido, 0058 matiz 1a; detalle P667; equilibrio sin medir)
+
+**Lo decidido:** los vecinos se roban y se pelean entre ellos aunque no estés; te llega como noticia y cambia con quién te conviene aliarte.
+
+**Cómo, sin simular a su gente** (el mismo registro de §8.1):
+- **Cada par de vecinos cercanos** (Alto do Castro, Meira, Xinzo, Montesandeu, Castroloureiro) lleva su **recelo** y su **parentesco**, como el que tienen con nosotros. Castrovite y los de fuera roban a los cercanos con las tasas de C.
+- **En el paso 2 de cada día** (§8.2), cada vecino puede robar a otro con las mismas reglas que a nosotros (hambre, cuentas pendientes, parentesco), sin persecución en directo: el desenlace se sortea con las proporciones de §5.2 (B), con su violencia (§5.6) y su compensación en cabezas que pasan de un registro al otro.
+- **Lo que cambia:** su ganado y su hambre (al robado le sube), su tamaño si hay muertos, el recelo entre ellos y, por ello, **a quién roban después** (un vecino robado y con hambre roba más) y **quién media** (nunca uno con recelo ≥ 30 con alguna parte).
+- **Tasas** (propuesta): entre dos cercanos emparentados, < 0,05 robos al año; sin parentesco, 0,1. Con unos 10 pares, **1–3 noticias al año** en la comarca (robos, riñas que acaban en pelea o en compensación, mediaciones, bodas entre ellos con CF18).
+
+**Cómo te llega:**
+- **Como noticia, sin parar el tiempo:** una tarjeta en Novedades con retraso por la distancia (1–2 días los cercanos; 3–7 los lejanos) y con lo que se sabe, no más («Dicen que los de Xinzo se llevaron dos vacas de Meira; hubo un herido»). Es un rumor (`modos-de-juego.md` §10.4): puede llegar con un detalle mal.
+- **En la ficha de cada vecino:** sus cuentas con los otros, en palabras («Meira y Xinzo no se hablan desde el robo de las vacas»).
+- **En Una vida:** tema de charla.
+
+**Por qué importa al jugador:** cambia **con quién conviene aliarse** (Fase 5): el enemigo de tu vecino puede ser tu socio, y un vecino robado y con hambre es peligroso y a la vez busca ayuda. En C1 solo se ve y pesa en los robos y las mediaciones; las alianzas y el «¿venís con nosotros a reclamar?» llegan con la diplomacia.
+
+**Para Antía:** cabe en la etapa 2 de 0063 (el mismo sorteo de robos, sin persecución) y la noticia en la 7. Coste: unos 10 pares al día, dentro de CF20.
+
 ## 9. Reglas y parámetros
 
 | Parámetro | Valor propuesto | Rango | Certeza | Fuente |
@@ -555,6 +588,7 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 | CF20 | Coste de los vecinos | ≤ 5 ns por persona-día (dentro de CF14) | Sin medir |
 | CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
 | CF22 | Propuestas 113 que se pierden, por rango (P659); con ellas, R9e del mando | «Te escuchan» 30–60 % · «Te siguen» 15–35 % · «Mandas» 5–20 %; R9e: 1–3 imposiciones en 15 años | Sin medir (etapa 5) |
+| CF23 | Noticias de conflictos entre vecinos (matiz 1a, P667) | 1–3 al año; los tamaños de los vecinos, estables ±20 % en 50 años; ningún par de vecinos en ruptura para siempre en más del 30 % de las partidas | Sin medir (etapa 2; la noticia, en la 7) |
 
 - **Herramienta:** `galsim_conflict_criteria --semillas 200 --anios 50 --comprobar` (como las demás: `--detalle SEMILLA`, `--solo CF6,CF15`), con jugadores automáticos para CF9, CF10 y CF15 («no intervenir», «mediar siempre», «mediar solo lo grave», «zanjar lo grave»). Las W de la guerra van en la misma herramienta (`--guerra`).
 
@@ -568,7 +602,7 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 - **El agravio de una vida que encierra la partida:** si la venganza llega demasiado pronto o demasiado a menudo, Una vida se vuelve huir. Por eso el 5 % al mes, la mediación y el pago (CF16).
 - **Analogías lejanas:** Tácito, César e Irlanda no hablan del Noroeste. El códice lo dice («¿Cómo se arreglaba un pleito en un castro?»).
 - **Temas duros:** venganza, muertes y casas apartadas, con sobriedad y sin detalle (CLAUDE.md, contenido).
-- **Matices del director pendientes (0058):** pueden cambiar el mando (rangos, Mandar) y el peso de los momentos. Lo que dependa de ellos queda provisional.
+- **Matices del director de 0058 (17-12, tarde), ya dentro:** 1a, los vecinos entre ellos (§8.4, P667); 2a, secuelas para siempre (`guerra.md` §7.1.1, P666); 3a y 4a/4b, el prestigio con número y la voz rival (`modos-de-juego.md` §4.10, P668–P669); 6, el prestigio por la economía (§4.10.2 bis, P671).
 
 ## 14. Preguntas para el director
 
@@ -576,7 +610,7 @@ Ninguna abierta. Las 29–32 se respondieron con la ★ en [0060](../decisiones/
 
 ## 15. Provisionales de detalle (P560–P573 y P596–P608)
 
-En [`provisionales.md`](../decisiones/provisionales.md): un solo objeto para disputas y agravios (P560), palabras y panel (P561), momentos y proporciones (P562), factores (P563), compensaciones (P564), recelo y olvido (P565), intervenciones en El común (P566) y en Una vida (P567), qué corta el tiempo (P568), información imperfecta (P569), causas y frecuencias (P570), primera entrega C1 (P571), métricas (P572) y robo de ganado en `guerra.md` (P573). De 0060: zanjar (P597) y su tarjeta (P598), violencia y heridas (P599), agravio de una vida (P600), registro de los vecinos (P601) y lo que hacen (P602), C1 con G1 cerrado (P605) y métricas nuevas (P607).
+En [`provisionales.md`](../decisiones/provisionales.md): un solo objeto para disputas y agravios (P560), palabras y panel (P561), momentos y proporciones (P562), factores (P563), compensaciones (P564), recelo y olvido (P565), intervenciones en El común (P566) y en Una vida (P567), qué corta el tiempo (P568), información imperfecta (P569), causas y frecuencias (P570), primera entrega C1 (P571), métricas (P572) y robo de ganado en `guerra.md` (P573). De 0060: zanjar (P597) y su tarjeta (P598), violencia y heridas (P599), agravio de una vida (P600), registro de los vecinos (P601) y lo que hacen (P602), C1 con G1 cerrado (P605) y métricas nuevas (P607). De los matices de 0058 y la etapa 1 de 0063: cifras de C1 (P665) y vecinos entre ellos (P667).
 
 ## 16. Listas
 
