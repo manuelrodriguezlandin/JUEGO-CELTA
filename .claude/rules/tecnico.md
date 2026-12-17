@@ -25,7 +25,7 @@ python3 tools/informe_ganado.py --comprobar                                     
 ./build/debug/sim/galsim_texto --guion sim/tests/guiones/zonas.txt          # zonas y encargos (ADR 0055): zona <tipo> <lugar|sitio> [casa] [gente N], zona sugerir, zonas, encargo <qué> <lugar> (quién, con los «no» seguros en gris), encargo <persona> <qué> <lugar> <días>
 ./build/debug/sim/galsim_texto --pruebas                                         # vista de pruebas: sondeo exacto con cifras (ADR 0030)
 ./build/debug/sim/galsim_texto --modo vida                                       # «Una vida» (ADR 0053): elegir persona, seguir, hasta-que-acabe, esperar, rutina; en El común, «seguir hasta aviso»
-./build/release/sim/galsim_life_criteria --semillas 20 --anios 2 --comprobar     # criterios R1, R2 y R3 de los modos (ADR 0053, P501)
+./build/release/sim/galsim_life_criteria --semillas 20 --anios 2 --comprobar     # criterios R1, R2 y CH5 de los modos (ADR 0053, P501; CH5 = cortes al día, el R3 de §12 son los minutos reales)
 ./build/release/sim/galsim_skill_criteria --semillas 20 --anios 50 --comprobar   # métricas M1–M10 de las habilidades (ADR 0037); --practica, --coste
 ./build/release/sim/galsim_build_criteria --semillas 200 --largas 20 --anios 50 --comprobar  # criterios K1–K11 de la construcción (ADR 0043); --detalle SEMILLA
 ./build/release/sim/galsim_needs_criteria --semillas 20 --anios 2 --comprobar     # criterios N1–N12 y S1–S14 de las necesidades (ADR 0047, 0049); --salud 100 --largas 100 --anios-largas 30 (4 min)

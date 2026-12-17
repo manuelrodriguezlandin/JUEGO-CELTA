@@ -3,7 +3,7 @@
 //       (checked: at most 20; the floor waits for the dilemmas and the raids).
 //   R2  things that happen to the led person per day in Una vida (her own cuts
 //       plus the people who come up to her, also the chats said in passing): 2-6.
-//   R3  cuts of the time per day in Una vida (P501: only the first chat cuts): 1-3.
+//   CH5 cuts of the time per day in Una vida (P501: only the first chat cuts): 1-3.
 // Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
@@ -185,8 +185,8 @@ int main(int argc, char** argv) {
     std::printf("    lo propio %.2f/día (cuerpo %.3f · temporal %.3f · su casa %.3f · asamblea %.3f · tarea acabada %.3f)\n",
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
-    const double r3 = per_day(cut_count);
-    std::printf("R3  Una vida, cortes del tiempo al día: media %.2f (objetivo 1-3); charlas al pasar, sin corte, %.3f/día\n", r3,
+    const double ch5 = per_day(cut_count);
+    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 1-3); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
     // R1: with what the core has today (assemblies, deaths, males de pecho) the
     // floor of 8 cannot be reached: the dilemmas (P34) and the cattle raids
@@ -194,9 +194,9 @@ int main(int argc, char** argv) {
     // everything, §7.2); the floor is reported, pending those systems (ADR 0053).
     const bool r1_ok = r1 <= 20;
     const bool r2_ok = r2 >= 2 && r2 <= 6;
-    const bool r3_ok = r3 >= 1 && r3 <= 3;
-    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s R3\n",
+    const bool ch5_ok = ch5 >= 1 && ch5 <= 3;
+    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
-                r3_ok ? "CUMPLE" : "NO CUMPLE");
-    return check && !(r1_ok && r2_ok && r3_ok) ? 1 : 0;
+                ch5_ok ? "CUMPLE" : "NO CUMPLE");
+    return check && !(r1_ok && r2_ok && ch5_ok) ? 1 : 0;
 }
