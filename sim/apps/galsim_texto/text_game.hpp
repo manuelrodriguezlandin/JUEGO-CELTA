@@ -115,6 +115,13 @@ public:
     std::uint64_t lived_hash(std::size_t slots);
     // Time of the last view (the copy loaded and its day lived), seconds (V10).
     double last_view_seconds() const noexcept { return view_seconds_; }
+    // What galsim_life_criteria --texto measures of the person's play (P589, P591).
+    struct Stats {
+        std::int64_t waits = 0;              // esperar and dormir by day
+        std::int64_t chat_cuts_waiting = 0;  // CH11: the time cut by a chat while waiting or sleeping
+        std::int64_t left_unshown = 0;       // PA1: a task left that was never shown as expected
+    };
+    const Stats& stats() const noexcept { return stats_; }
     // The systems of the real world (tests).
     const NeedsSystem* needs() const noexcept { return needs_; }
     const FoodSystem* food() const noexcept { return food_; }
@@ -281,6 +288,11 @@ private:
     NeedsSystem::Exposure copy_exposure_{};
     std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here
     double view_seconds_ = 0;
+    // The activities shown to her as expected today («Se espera de ti», the
+    // warning of «dormir», «dejas …»): the night only calls left what is here (P591).
+    std::vector<std::uint8_t> shown_expected_;
+    std::int64_t night_told_day_ = -1;
+    Stats stats_;
 };
 
 // Words of an errand's or a field offer's reason (zone_code::k...).

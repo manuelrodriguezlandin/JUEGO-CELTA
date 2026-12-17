@@ -69,6 +69,8 @@ constexpr ParamSlot kLifeParameters[] = {
     {"ayuda_max_semana", "peticiones", &LP::help_max_week, nullptr, -1, Fixed::lit(0), Fixed::lit(7)},
     {"ayuda_parentesco_max", "generaciones", &LP::help_kinship, nullptr, -1, Fixed::lit(0), Fixed::lit(4)},
     {"como_esta_rearme", "dias", &LP::how_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
+    {"charla_dias_misma_persona", "dias", &LP::chat_same_person_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
+    {"charlas_casa_dia", "charlas", &LP::house_chats_day, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 

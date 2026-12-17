@@ -523,6 +523,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             error = "no se puede rehacer el día de la persona que llevabas";
             return nullptr;
         }
+        // The slots before the one saved were shown before saving (P591).
+        for (std::size_t k = 0; k < std::min<std::size_t>(slot, agenda_code::kSlots); ++k) {
+            const SlotPlan* e = game->copy_systems_.agenda->expected(led, k);
+            if (e != nullptr) game->shown_expected_.push_back(e->activity);
+        }
     } else if (slot != 0 || !decisions.empty()) {
         error = kDamaged;
         return nullptr;

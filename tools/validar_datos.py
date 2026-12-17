@@ -2094,6 +2094,8 @@ LIFE_PARAMETERS = {
     "ayuda_max_semana": ("peticiones", 0, 7, "int"),
     "ayuda_parentesco_max": ("generaciones", 0, 4, "int"),
     "como_esta_rearme": ("dias", 0, 30, "int"),
+    "charla_dias_misma_persona": ("dias", 0, 30, "int"),
+    "charlas_casa_dia": ("charlas", 0, 3, "int"),
 }
 LIFE_LISTS = {"ayuda_actividades"}
 

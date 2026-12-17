@@ -294,6 +294,7 @@ void TextGame::take_person(std::span<const std::string_view> words, std::ostream
     led_ = id;
     slot_ = 0;
     decisions_.clear();
+    shown_expected_.clear();
     if (vida()) {
         // Who the player is, from the day lived (order 606, ADR 0053).
         OrderRequest lead;
@@ -481,8 +482,10 @@ void TextGame::show_slot(std::ostream& out) {
     if (expected != nullptr && (expected->activity != mine->activity || expected->place != mine->place)) {
         out << "Se esperaba de ti: " << lower_first(data.activities[expected->activity].name) << " "
             << place_words(expected->place) << ".\n";
+        shown_expected_.push_back(expected->activity);
     } else {
         out << "Se espera de ti: " << lower_first(data.activities[mine->activity].name) << ".\n";
+        shown_expected_.push_back(mine->activity);
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -604,6 +607,11 @@ void TextGame::show_night(std::ostream& out) {
             case event_kind::kSlotNeglected:
                 // All in one line, in lower case (QA 2 of Uxía): «Hoy has dejado sin hacer: moler · cuidar.»
                 if (e.subject == led_) {
+                    // P591: only what she was shown as expected (PA1 counts the rest).
+                    if (night_told_day_ != copy.days_elapsed() &&
+                        std::find(shown_expected_.begin(), shown_expected_.end(), e.value & 0xFF) == shown_expected_.end()) {
+                        ++stats_.left_unshown;
+                    }
                     const std::string task = lower_first(data.activities[e.value & 0xFF].name);
                     if (std::find(neglected_tasks.begin(), neglected_tasks.end(), task) == neglected_tasks.end()) {
                         neglected_tasks.push_back(task);
@@ -621,6 +629,7 @@ void TextGame::show_night(std::ostream& out) {
         said.push_back(line);
         (e.subject == led_ ? mine : others).push_back(line);
     }
+    night_told_day_ = copy.days_elapsed();
     if (!neglected_tasks.empty()) {
         std::string line = "Hoy has dejado sin hacer: ";
         for (std::size_t k = 0; k < neglected_tasks.size(); ++k) line += (k == 0 ? "" : " · ") + neglected_tasks[k];
@@ -736,6 +745,7 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
     world_.step_days(1);
     reported_until_ = world_.days_elapsed();
     slot_ = 0;
+    shown_expected_.clear();
     const Person& me = world_.people().all()[led_ - 1];
     if (me.is_dead() || me.home != castro_) {
         if (vida()) {
@@ -1366,6 +1376,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         return r;
     };
     const bool waiting = how == Run::kWaitPerson || how == Run::kWaitRain || how == Run::kWaitNight;
+    stats_.waits += waiting ? 1 : 0;
     if (how == Run::kWaitRain && copy_systems_.needs->weather_today(*copy_).rain[slot_] == weather_code::kDry) {
         out << "Ahora no llueve.\n";  // nothing to wait for: the slot is not spent (QA of Uxía, 2)
         return;
@@ -1415,6 +1426,9 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         slot_ = next;
         const std::vector<TimeCut> cuts = cuts_in(slot_);
         if (!cuts.empty()) {
+            if (waiting && cuts.front().kind == cut_code::kApproach && cuts.front().detail == approach_code::kChat) {
+                ++stats_.chat_cuts_waiting;
+            }
             out << "(Se corta el tiempo: " << cut_words(cuts.front()) << ".)\n";
             show_slot(out);
             return;

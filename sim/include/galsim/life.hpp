@@ -72,6 +72,21 @@ constexpr std::uint8_t motive_of(std::int64_t value) noexcept { return static_ca
 constexpr std::size_t slot_of(std::int64_t value) noexcept { return static_cast<std::size_t>((value >> 8) & 0xFF); }
 constexpr std::uint8_t detail_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>((value >> 16) & 0xFF); }
 }  // namespace approach_code
+// The words of a chat without a topic (detail of kChat, P588), drawn by the
+// core so that the conditions hold (both at work, at home, the evening) and the
+// same phrase is never read two days in a row (CH10). Fixed codes: only append.
+namespace chat_code {
+inline constexpr std::uint8_t kComes = 1;    // "Se te acerca N a charlar un rato"
+inline constexpr std::uint8_t kWorking = 2;  // "N se pone a tu lado y charláis mientras trabajáis" (both at a task)
+inline constexpr std::uint8_t kWeather = 3;  // "N se para contigo a hablar del tiempo"
+inline constexpr std::uint8_t kRoad = 4;     // "N te cuenta lo que ha visto por el camino"
+inline constexpr std::uint8_t kYours = 5;    // "N te pregunta por los tuyos" (not someone of her house)
+inline constexpr std::uint8_t kStays = 6;    // "N se queda un rato contigo"
+inline constexpr std::uint8_t kHearth = 7;   // "N se sienta contigo junto al fuego" (her house, at home)
+inline constexpr std::uint8_t kPokes = 8;    // "N te habla mientras atiza el fuego" (her house, at home)
+inline constexpr std::uint8_t kBedtime = 9;  // "N se queda contigo un rato antes de dormir" (her house, at home, evening)
+inline constexpr std::uint8_t kCodes = 10;
+}  // namespace chat_code
 // Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
 // mildest: a new one comes before como_esta_rearme days only if it is worse.
 namespace how_code {
@@ -135,6 +150,8 @@ struct LifeParams {
     std::int32_t help_max_week = 2;          // ayuda_max_semana: at most this many in any 7 days in a row (P546)
     std::int32_t help_kinship = 3;           // ayuda_parentesco_max: kin who may ask, generations summed (P546, P531)
     std::int32_t how_rearm_days = 3;         // como_esta_rearme: not again before this unless she got worse (P547)
+    std::int32_t chat_same_person_days = 3;  // charla_dias_misma_persona: the same person chats again from this (P585)
+    std::int32_t house_chats_day = 1;        // charlas_casa_dia: chats of her own house in a day, at most (P586)
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -200,7 +217,7 @@ public:
         // of the day is said in passing (P501), and so is a "¿cómo estás?" on
         // a day her body already cut (P547). Derived from the others.
         bool cuts = true;
-        std::uint8_t detail = 0;  // kHowAreYou: how_code; kHelp: the activity asked (agenda code)
+        std::uint8_t detail = 0;  // kHowAreYou: how_code; kHelp: the activity asked (agenda code); kChat: chat_code
     };
     // The approaches of the last day lived (derived: also in the event log).
     std::span<const Approach> today() const noexcept { return today_; }
