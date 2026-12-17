@@ -221,11 +221,12 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 | Rango | Confianza media | Qué puedes hacer (se suma a lo anterior) |
 |---|---|---|
 | **Te oyen** | menos de 30 | Ordenar lo común, encargar y proponer. **No puedes mandar.** Los encargos se rechazan a menudo |
-| **Te escuchan** | 30–54 | **Mandar** un encargo rechazado, pagando prestigio |
-| **Te siguen** | 55–74 | El plan de defensa se reparte sin encargo (cada uno a su papel); insistir en la asamblea cuesta la mitad de confianza; los encargos de explorar y vigilar solo se rechazan por una razón fuerte (enfermo en casa, la siega) |
-| **Mandas** | 75 o más | **Imponer** una votación perdida; lanzar una incursión sin asamblea. **Licencia creativa** (§4.10.7) |
+| **Te escuchan** | 30–64 | **Mandar** un encargo rechazado, pagando prestigio |
+| **Te siguen** | 65–84 | El plan de defensa se reparte sin encargo (cada uno a su papel); insistir en la asamblea cuesta la mitad de confianza; los encargos de explorar y vigilar solo se rechazan por una razón fuerte (enfermo en casa, la siega) |
+| **Mandas** | 85 o más | **Imponer** una votación perdida; lanzar una incursión sin asamblea. **Licencia creativa** (§4.10.7) |
 
-- **Al empezar Castrolandín** se está en «Te escuchan» (confianza inicial de las casas en torno a 50).
+- **Al empezar Castrolandín** se está en «Te escuchan» (las casas llegan con la confianza de la asamblea, en torno a 55).
+- **Umbrales medidos (P656, provisional):** 65 y 85 en vez de 55 y 75, porque las casas llegan a 55 y quien cuida sube unos 3–4 puntos al año: «Te siguen» llega del 3.º al 5.º año (16 de 20 partidas) y «Mandas» hacia el 7.º–11.º (6 de 8 partidas de 15 años).
 - **Lo que se ve al subir:** una lámina breve («Las casas te siguen») con lo que se abre. Al bajar, lo mismo, con su causa («La casa de Burnus pasó el invierno sin techo»).
 - Es la versión castreña de los niveles de prestigio de *Crusader Kings* y de la aprobación de *Manor Lords*: lo que haces por los demás decide hasta dónde llegas.
 
@@ -786,7 +787,7 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 | R6 | Zona de caza con cupo prudente durante 20 años | El ciervo por encima de 0,6 K; y si se caza de más, la estimación baja al menos 2 años antes de caer por debajo de 0,3 K | Sin medir (H1.5) |
 | R7 | Castros que se dividen por falta de concordia en 100 partidas de 20 años sin jugador | Pocos (por fijar con Iria) | Sin medir (H1.6) |
 | R8 | Una vida sin jugar: el castro sobrevive gobernándose solo | Igual que H1.4 (≥ 95 % sin extinción en 50 años) | Sin medir |
-| R9 | Prestigio: veces que se puede mandar al año con un jugador que cuida a las casas / que las descuida; rango «Te siguen» alcanzado | 5–8 / 0–2; «Te siguen» hacia el 3.º–5.º año con buen juego, nunca en el primero | Sin medir (cuenta a mano en §4.10.2; maqueta de la asamblea) |
+| R9 | Prestigio: veces que se puede mandar al año con un jugador que cuida a las casas / que las descuida; rango «Te siguen» alcanzado | 5–8 / 0–2; «Te siguen» hacia el 3.º–5.º año con buen juego, nunca en el primero | 17-12 (P656): 5,3 / 2,9 (1,2 con la casa cargada de P657, medido en un parche de prueba); «Te siguen» del 3.º al 5.º en 16 de 20, nunca en el 1.º |
 | R10 | Lo que le pasa a tu persona en Una vida por día: charla al pasar / lo inesperado / peticiones nuevas | 3–6 / ~1 / 0,3–1 | Sin medir |
 | R11 | Un jugador tirano (manda siempre que puede) en 100 partidas de 20 años | Voz rival o fisión en más del 50 %; el castro no se extingue por ello | Sin medir |
 | R12 | Historietas: cuántas saltan por capítulo y cuántas se cierran por perder a alguien del reparto | 4–8 / menos del 10 % | Sin medir |
