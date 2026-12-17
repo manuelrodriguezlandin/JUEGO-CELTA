@@ -24,7 +24,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-Cada ronda lleva 5 como máximo. La ronda 25, 29, 30, 31 y 32 (quién lucha, intervenir en los conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) se respondió el 17-12 a mediodía con «1a, 2c, 3a, 4a, 5a», todas con la ★ → [0060](0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md). La ronda 23, 24, 26, 27 y 28 se respondió esa misma mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con sus matices del 17-12 por la tarde) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). **No hay ninguna ronda enviada sin responder** (la 33–36, economía, comercio y oro, se respondió el 17-12 por la noche → [0064](0064-directriz-economia-visible-comercio-y-oro.md)). En la cola, para más adelante, siguen las 5–9 de abajo; la siguiente pregunta nueva llevará el número 38. **Preparada para la próxima ronda (Roi, 17-12, noche): la 37** (cuánto se ve de cada casa, economía a la vista). La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
+Cada ronda lleva 5 como máximo. La ronda 25, 29, 30, 31 y 32 (quién lucha, intervenir en los conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) se respondió el 17-12 a mediodía con «1a, 2c, 3a, 4a, 5a», todas con la ★ → [0060](0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md). La ronda 23, 24, 26, 27 y 28 se respondió esa misma mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con sus matices del 17-12 por la tarde) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). **No hay ninguna ronda enviada sin responder** (la 33–36, economía, comercio y oro, se respondió el 17-12 por la noche → [0064](0064-directriz-economia-visible-comercio-y-oro.md)). En la cola, para más adelante, siguen las 5–9 de abajo; la siguiente pregunta nueva llevará el número 40. **Preparada para la próxima ronda (Roi, 17-12, noche): la 37** (cuánto se ve de cada casa, economía a la vista). La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
@@ -46,8 +46,27 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
   - **a) ★ Cifras redondeadas que se afinan con la confianza.** Ves «unos 600 kg de grano, para 70 días»: a la decena si la casa confía mucho en ti, a la centena si confía a medias y en horquilla ancha si casi no confía. *Qué verías:* cantidades siempre, y que cuidar a una casa te deja ver mejor su granero. *Qué supone:* poco trabajo más que las otras; mantiene la información imperfecta como una decisión. **Por qué la ★:** cumple lo que pides (cantidades a la vista) sin quitar el realismo de que cada casa guarda lo suyo.
   - b) **Exactas siempre.** «612 kg, 68 días.» *Qué verías:* la despensa como en *Banished* o *Manor Lords*. *Qué supone:* lo más claro y lo más fácil; se pierde la información imperfecta de las casas y el gestor lo sabe todo sin preguntar, que en un castro sin señor no es realista.
   - c) **Horquillas, como ahora, con kilos.** «Entre 500 y 700 kg, 8–10 semanas.» *Qué verías:* lo de hoy con más unidades. *Qué supone:* lo más fiel a lo que se sabría; menos claro para decidir, y es lo que pedías cambiar.
-- **Postura del estudio:** Roi, a ★. Iria, Antía y Xoán: **pendiente**.
+- **Postura del estudio:** Roi, a ★. Iria, a ★ («no había un señor que contara los graneros»). Antía y Xoán: **pendiente**.
 - **En la dificultad:** sea cual sea, «Sin ayudas» la hace un escalón menos precisa y «Más llevadero» un escalón más.
+
+### 38. ¿Tiene oro el río de Castrolandín? (oro, 0064 y 35a)
+
+- **Por qué es de rumbo:** decide si en la partida del 300 a. C. se puede batear oro en casa o solo llega por intercambio. Iria no ha encontrado ningún río con oro comprobado cerca de Castrolandín (Umia, Gallo y Ulla, sin verificar), aunque hubo *aureanas* en la provincia de Pontevedra y el tesoro de Caldas está a 8 km (`historia/04-hierro-castreno/oro-y-orfebreria.md`).
+- **Opciones:**
+  - a) **No:** el oro solo llega por intercambio.
+  - **b) ★ Un poco, como reconstrucción marcada en el códice:** 0,1–0,3 g al día y solo en verano (las *aureanas* del Sil sacaban 2–3 g con mercurio; sin él, mucho menos).
+  - c) **Sí, como un río del Sil** (licencia creativa).
+- **Postura del estudio:** Iria, b ★. Roi y Antía: **pendiente**.
+
+### 39. ¿Puede haber orfebre en el castro del jugador? (oro, 0064 y 35a)
+
+- **Por qué es de rumbo:** decide cuándo aparece el oficio de orfebre en tu castro. Hacia el 300 a. C. la orfebrería es muy rara; la rica (torques, arracadas) es de los ss. II–I a. C.; si el orfebre iba de castro en castro o vivía en los grandes poblados está [DEBATIDO].
+- **Opciones:**
+  - a) **Solo de visita**, en cualquier época.
+  - **b) ★ Visita muy rara en el 300 a. C.; desde los ss. II–I a. C., alguien del castro puede aprender el oficio** si hay oro y un maestro (con su rama de aprendizaje, herramientas y calidad).
+  - c) **Libre desde el principio** (licencia creativa).
+- **Postura del estudio:** Iria, b ★. Roi y Antía: **pendiente**.
+- **El valor del oro** no se pregunta: sale de la oferta y la demanda de cada sitio, más el prestigio de lucirlo (encaja con la 33).
 
 ### 5. Arco en la caza indígena del Hierro
 
