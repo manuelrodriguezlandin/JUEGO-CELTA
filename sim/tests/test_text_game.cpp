@@ -17,6 +17,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 #include "text_game.hpp"
@@ -604,4 +605,109 @@ TEST_CASE("The news of the report go in date order") {
     }
     MESSAGE("dated news lines: " << dated);
     CHECK(dated > 10);
+}
+
+namespace {
+
+std::size_t count_of(const std::string& text, std::string_view needle) {
+    std::size_t n = 0;
+    for (std::size_t at = text.find(needle); at != std::string::npos; at = text.find(needle, at + needle.size())) ++n;
+    return n;
+}
+
+}  // namespace
+
+TEST_CASE("The command after its QA 2: the rival's own words, every close while it lasts, the commanded houses and the threshold below (N1-N5)") {
+    // The «arrepentido» of the QA 2: 56 weeks commanding four people, then caring.
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::vector<std::string> script;
+    for (int w = 0; w < 56; ++w) {
+        for (const char* p : {"43", "91", "18", "72"}) script.push_back(std::string("encargo ") + p + " explorar monte 2");
+        script.emplace_back("dia");
+        for (const char* p : {"43", "91", "18", "72"}) script.push_back(std::string("mandar ") + p);
+        script.emplace_back("dia 6");
+    }
+    script.emplace_back("zona sugerir");
+    for (int i = 0; i < 16; ++i) {
+        script.emplace_back("seguir");
+        script.emplace_back("dia");
+    }
+    std::ostringstream out;
+    game->intro(out);
+    for (const std::string& line : script) REQUIRE(game->execute(line, out));
+    const std::string text = out.str();
+    const PrestigeLoadResult loaded = load_prestige(std::string(GALSIM_DATA_DIR) + "/mando.json");
+    REQUIRE(loaded);
+    const PrestigeParams& p = loaded.data->params;
+
+    // What the core recorded.
+    std::size_t resentful = 0;
+    std::size_t commanded = 0;
+    std::size_t commanded_and_bad_otherwise = 0;
+    std::size_t goes_on = 0;
+    std::size_t rises_resentful = 0;
+    for (const Event& e : game->world().events().events()) {
+        if (e.kind == event_kind::kHouseSeason) {
+            const auto verdict = static_cast<std::uint32_t>(e.value & 0xFF);
+            const auto why = static_cast<std::uint32_t>((e.value >> 8) & 0xFF);
+            const std::int64_t times = (e.value >> 40) & 0xFF;
+            if (((e.value >> 16) & 0xFF) < static_cast<std::uint64_t>(p.rival_resentment)) ++resentful;
+            if (verdict != prestige_code::kVerdictWell && times >= 1) ++commanded;
+            if (verdict == prestige_code::kVerdictBad && times == 1) ++commanded_and_bad_otherwise;
+            CHECK(((why & prestige_code::kWhyCommanded) == 0 || times == 1));
+        } else if (e.kind == event_kind::kRivalVoice) {
+            if (event_kind::rival_code_of(e.value) == event_kind::rival_code::kGoesOn) ++goes_on;
+            if (event_kind::rival_code_of(e.value) == event_kind::rival_code::kRisesResentful) ++rises_resentful;
+        }
+    }
+    REQUIRE(rises_resentful > 0);
+
+    // N1: the rival of a resentful house is told as such, never as a fall of the rank.
+    CHECK(count_of(text, "resentida contigo, habla contra ti en la asamblea") == rises_resentful);
+    CHECK(count_of(text, "las casas ya no te hacen caso") == 0);
+    CHECK(count_of(text, "voz rival: ") > 0);
+    for (const std::string& bar : lines_with(text, "voz rival: ")) {
+        INFO(bar);
+        CHECK(bar.find("(resentida, habla contra ti en la asamblea)") != std::string::npos);
+    }
+    // N2 (P702): each resentful house at each close, with what it lacks; the rival at each close it goes on.
+    CHECK(resentful > 0);
+    CHECK(count_of(text, ": resentida contigo (confianza ") == resentful);
+    CHECK(goes_on > 0);
+    CHECK(count_of(text, " sigue siendo la voz rival (") == goes_on);
+    CHECK(count_of(text, "se calla tras " + std::to_string(p.rival_seasons) + " estaciones seguidas") == goes_on);
+    CHECK(count_of(text, "ya no habla contra ti en la asamblea.") == 1);
+    // Point 6, N3 and N4: the rule's words and every commanded house, also when badly off for another reason.
+    CHECK(count_of(text, "más que las otras") == 0);
+    CHECK(count_of(text, "la mandaste") == 0);
+    CHECK(commanded_and_bad_otherwise > 0);
+    CHECK(count_of(text, "mandaste a su casa") == commanded);
+    // N5 (P703): near the threshold below, the bar says it.
+    const std::string listened = "· Te escuchan (confianza ";
+    std::size_t near = 0;
+    for (const std::string& bar : lines_with(text, listened)) {
+        const std::int32_t mean = std::stoi(bar.substr(bar.find(listened) + listened.size()));
+        if (mean - p.rank_listened > text::TextGame::kNearThreshold) continue;
+        ++near;
+        INFO(bar);
+        CHECK(bar.find("por debajo de " + std::to_string(p.rank_listened) + ", «Te oyen»") != std::string::npos);
+    }
+    // ... and after a close that lowered the mean trust; not after one that raised it.
+    std::size_t with_below = 0;
+    std::size_t without_below = 0;
+    for (const std::string& bar : lines_with(text, listened)) ++(bar.find("por debajo de ") != std::string::npos ? with_below : without_below);
+    CHECK(with_below > 0);
+    CHECK(without_below > 0);
+    for (const std::string& close : lines_with(text, "Confianza media ")) {
+        INFO(close);
+        const bool fell = close.find(" (−") != std::string::npos;
+        if (close.find("«Te escuchan»") != std::string::npos && !fell) {
+            const std::int32_t mean = std::stoi(close.substr(close.find("Confianza media ") + 16));
+            CHECK((close.find("por debajo de ") != std::string::npos) == (mean - p.rank_listened <= text::TextGame::kNearThreshold));
+        }
+        if (fell && close.find("«Te escuchan»") != std::string::npos) CHECK(close.find("por debajo de " + std::to_string(p.rank_listened) + ", «Te oyen»") != std::string::npos);
+    }
+    MESSAGE("bars near «Te oyen»: " << near << "; resentful house lines " << resentful << "; rival goes on " << goes_on);
 }

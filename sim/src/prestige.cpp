@@ -498,12 +498,19 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     if (c.rival != kNobody) {
         const bool gone = c.rival > all.size() || all[c.rival - 1].is_dead() || all[c.rival - 1].home != c.id;
         if (gone || c.calm_closes >= p.rival_seasons) {
-            world.record_event(event_kind::kRivalVoice, c.rival, c.id, 0);
+            world.record_event(event_kind::kRivalVoice, c.rival, c.id,
+                               event_kind::rival_value(event_kind::rival_code::kFades, c.calm_closes, c.rival_cause));
             c.rival = kNobody;
+            c.rival_cause = 0;
+        } else {
+            // It goes on: what silences it, at every close (P702).
+            world.record_event(event_kind::kRivalVoice, c.rival, c.id,
+                               event_kind::rival_value(event_kind::rival_code::kGoesOn, c.calm_closes, c.rival_cause));
         }
     }
     if (c.rival == kNobody && assembly_ != nullptr && assembly_->player_settlement() == c.id) {
         PersonId rival = kNobody;
+        std::uint32_t cause = event_kind::rival_code::kRisesHeard;
         if (c.heard_closes >= p.rival_seasons) {
             Fixed best;
             for (const AssemblyHouse& h : assembly_->houses(world, today)) {
@@ -514,12 +521,14 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
             }
         } else if (c.resent_closes >= p.rival_seasons) {
             rival = resentful;
+            cause = event_kind::rival_code::kRisesResentful;  // its own words, not the rank's (QA 2, N1)
         } else if (c.resent_closes == 1) {
-            world.record_event(event_kind::kRivalVoice, resentful, c.id, 2);  // the warning
+            world.record_event(event_kind::kRivalVoice, resentful, c.id, event_kind::rival_code::kWarning);
         }
         if (rival != kNobody) {
             c.rival = rival;
-            world.record_event(event_kind::kRivalVoice, rival, c.id, 1);
+            c.rival_cause = static_cast<std::uint8_t>(cause);
+            world.record_event(event_kind::kRivalVoice, rival, c.id, cause);
         }
     }
     c.last_account = c.account;
@@ -574,6 +583,7 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(c.spent));
         h = hash_mix(h, static_cast<std::uint64_t>(c.resent_closes));
         h = hash_mix(h, static_cast<std::uint64_t>(c.calm_closes));
+        if (c.rival_cause != 0) h = hash_mix(h, c.rival_cause);  // worlds without a rival keep their hash
     }
     for (std::size_t i = 0; i < offsets_.size(); ++i) {
         if (offsets_[i] == 0) continue;
@@ -636,6 +646,8 @@ void PrestigeSystem::save(Writer& out) const {
         out.i32(c.resent_closes);
         out.i32(c.calm_closes);
     }
+    // Third part (QA 2, N1): why the rival speaks.
+    for (const CastroPrestige& c : castros_) out.u8(c.rival_cause);
 }
 
 bool PrestigeSystem::load(Reader& in) {
@@ -716,6 +728,21 @@ bool PrestigeSystem::load(Reader& in) {
             c.resent_closes = in.i32();
             c.calm_closes = in.i32();
             if (!in.ok() || c.resent_closes < 0 || c.calm_closes < 0) return false;
+        }
+    }
+    if (!in.at_end()) {
+        for (CastroPrestige& c : castros) {
+            c.rival_cause = in.u8();
+            const bool known = c.rival_cause == event_kind::rival_code::kRisesHeard ||
+                               c.rival_cause == event_kind::rival_code::kRisesResentful;
+            if (!in.ok() || (c.rival == kNobody) != (c.rival_cause == 0) || (c.rival != kNobody && !known)) return false;
+        }
+    } else {
+        // A block of before: a rival out of «Te oyen» can only come from resentment.
+        for (CastroPrestige& c : castros) {
+            if (c.rival == kNobody) continue;
+            c.rival_cause = c.rank == prestige_code::kHeard ? event_kind::rival_code::kRisesHeard
+                                                            : event_kind::rival_code::kRisesResentful;
         }
     }
     if (!in.ok() || !in.at_end()) return false;

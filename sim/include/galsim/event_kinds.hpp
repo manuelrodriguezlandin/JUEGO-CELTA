@@ -172,7 +172,8 @@ inline constexpr std::uint32_t kPrestigeSeason = 49;
 // = old rank | mean trust << 8.
 inline constexpr std::uint32_t kRankChange = 50;
 // kRivalVoice: subject = the rival (head of a house), object = settlement,
-// value = 1 when it rises, 0 when it fades.
+// value = rival_value(): rival_code::kRisesHeard or kRisesResentful when it
+// rises, kFades when it fades (see below).
 inline constexpr std::uint32_t kRivalVoice = 51;
 
 // Conflicts, neighbours and war of C1 + G1 (ADR 0063 §4), reserved 52-69:
@@ -215,7 +216,9 @@ inline constexpr std::uint32_t kSeasonClose = 71;
 // house_season_value(); see prestige_code::kVerdict... and kWhy... .
 inline constexpr std::uint32_t kHouseSeason = 72;
 // kRivalVoice (51) also takes value 2: a warning, the first close with a
-// resentful house (P689); subject = the head of that house.
+// resentful house (P689); subject = the head of that house. After the QA 2
+// (P702) the low byte of its value is a rival_code and a rival that goes on
+// speaking is recorded at every close (kRivalGoesOn, rival_value()).
 
 // The herd of the house (P692-P694; food.hpp, herd_value). 73-79 are this line.
 // kHerdInherited: the share of someone who died or left without an heir of
@@ -339,6 +342,29 @@ constexpr std::int64_t season_close_value(std::int32_t old_trust, std::int32_t b
     return static_cast<std::int64_t>(static_cast<std::uint64_t>(old_trust & 0xFF) |
                                      (static_cast<std::uint64_t>(before & 0xFF) << 8) |
                                      (static_cast<std::uint64_t>(after & 0xFF) << 16) | (std::uint64_t{rank} << 24));
+}
+// kRivalVoice values (QA 2 of the command, N1 and P702): the low byte says
+// what happened; kRivalGoesOn carries the closes in a row that already count
+// to silence it << 8 and the code it rose with << 16. Never renumber.
+namespace rival_code {
+inline constexpr std::uint32_t kFades = 0;
+inline constexpr std::uint32_t kRisesHeard = 1;      // the houses stopped listening: «Te oyen» (P446)
+inline constexpr std::uint32_t kWarning = 2;         // a resentful house, first close (P689)
+inline constexpr std::uint32_t kRisesResentful = 3;  // a resentful house speaks against you (P689)
+inline constexpr std::uint32_t kGoesOn = 4;          // still speaking at this close (P702)
+}  // namespace rival_code
+constexpr std::int64_t rival_value(std::uint32_t code, std::int32_t calm_closes, std::uint32_t rose_with) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{code & 0xFF} | (static_cast<std::uint64_t>(calm_closes & 0xFF) << 8) |
+                                     (std::uint64_t{rose_with & 0xFF} << 16));
+}
+constexpr std::uint32_t rival_code_of(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFF);
+}
+constexpr std::int32_t rival_calm_of(std::int64_t value) noexcept {
+    return static_cast<std::int32_t>((static_cast<std::uint64_t>(value) >> 8) & 0xFF);
+}
+constexpr std::uint32_t rival_rose_with(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>((static_cast<std::uint64_t>(value) >> 16) & 0xFF);
 }
 // kHouseSeason: verdict | reasons << 8 | trust << 16 | errands << 24 (16 bits) | commanded << 40 (8 bits).
 constexpr std::int64_t house_season_value(std::uint32_t verdict, std::uint32_t reasons, std::int32_t trust,

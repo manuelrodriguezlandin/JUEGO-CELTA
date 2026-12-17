@@ -33,7 +33,8 @@
 //   with a resentful house (trust below voz_rival_rencor), the head of the
 //   heaviest of them, whatever the rank, with a warning at the first. It fades
 //   after as many closes out of "Te oyen" and without resentful houses, or
-//   when that person dies or leaves. Its effects in the assembly and the
+//   when that person dies or leaves. While it speaks, every close records
+//   that it goes on and how many calm closes already count (P702). Its effects in the assembly and the
 //   errands wait for Roi's design (P655, P668).
 // - The tyrant (P689): a house commanded in the season is not well at the
 //   close (neutral; twice or more, badly off), and commanding also takes
@@ -158,6 +159,7 @@ struct CastroPrestige {
     std::int32_t resent_closes = 0;   // closes in a row with a resentful house (P689)
     std::int32_t calm_closes = 0;     // closes in a row out of "Te oyen" and without resentful houses (the rival fades)
     PersonId rival = kNobody;         // the rival voice, if any
+    std::uint8_t rival_cause = 0;     // event_kind::rival_code it rose with (kRisesHeard or kRisesResentful; 0 without a rival)
     std::int64_t spent_day = -1;      // last day whose spending was subtracted
     std::int64_t enabled_day = 0;     // the rank does not go up in the first year (P652)
     // The account of the open season and of the last closed one, by cause.

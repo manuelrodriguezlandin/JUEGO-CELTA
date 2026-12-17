@@ -39,8 +39,9 @@ std::string rank_words(std::uint8_t rank) {
     }
 }
 
-std::string TextGame::rank_progress(std::uint8_t rank, std::int32_t mean) const {
-    // The mean trust against the next threshold (P688).
+std::string TextGame::rank_progress(std::uint8_t rank, std::int32_t mean, bool falling) const {
+    // The mean trust against the next threshold (P688) and, when it falls or
+    // is near, against the one below (P703).
     const PrestigeParams& p = prestige_->data().params;
     const std::int32_t next = rank == prestige_code::kHeard      ? p.rank_listened
                               : rank == prestige_code::kListened ? p.rank_followed
@@ -49,17 +50,42 @@ std::string TextGame::rank_progress(std::uint8_t rank, std::int32_t mean) const 
     if (next < 0) return "por debajo de " + std::to_string(p.rank_command) + " bajas";
     std::string text = "«" + rank_words(static_cast<std::uint8_t>(rank + 1)) + "» en " + std::to_string(next);
     if (mean >= next) text += ": ya llegas; el rango sube un paso por estación, nunca en el primer año";
+    const std::int32_t below = rank == prestige_code::kListened ? p.rank_listened
+                               : rank == prestige_code::kFollowed ? p.rank_followed
+                                                                  : -1;
+    if (below >= 0 && (falling || mean - below <= kNearThreshold)) {
+        text += "; por debajo de " + std::to_string(below) + ", «" + rank_words(static_cast<std::uint8_t>(rank - 1)) + "»";
+    }
     return text;
+}
+
+std::string rival_words(std::uint32_t cause) {
+    // Why the rival speaks (QA 2, N1): one text for the bar and the parte.
+    return cause == event_kind::rival_code::kRisesResentful ? "resentida, habla contra ti en la asamblea"
+                                                            : "habla por las casas, que ya no te escuchan";
+}
+
+const Event* TextGame::last_close() const {
+    // The last close of the player's castro: a season is shorter than 100 days.
+    const std::int64_t today = world_.days_elapsed();
+    const std::span<const Event> recent = world_.events().between(std::max<std::int64_t>(0, today - 100), today);
+    for (auto it = recent.rbegin(); it != recent.rend(); ++it) {
+        if (it->kind == event_kind::kSeasonClose && static_cast<SettlementId>(it->subject) == castro_) return &*it;
+    }
+    return nullptr;
 }
 
 std::string TextGame::prestige_bar() const {
     if (prestige_ == nullptr) return {};
     const CastroPrestige* c = prestige_->castro(castro_);
     if (c == nullptr) return {};
+    // Falling: the last close lowered the mean trust (P703).
+    const Event* close = last_close();
+    const bool falling = close != nullptr && static_cast<std::int32_t>(close->object) < static_cast<std::int32_t>(close->value & 0xFF);
     std::string line = "Prestigio: " + std::to_string(c->prestige) + (c->prestige >= 100 ? " (a rebosar)" : "") + " · " +
                        rank_words(c->rank) + " (confianza " + std::to_string(c->mean_trust) + "; " +
-                       rank_progress(c->rank, c->mean_trust) + ")";
-    if (c->rival != kNobody) line += " · voz rival: " + plain_name(c->rival);
+                       rank_progress(c->rank, c->mean_trust, falling) + ")";
+    if (c->rival != kNobody) line += " · voz rival: " + plain_name(c->rival) + " (" + rival_words(c->rival_cause) + ")";
     return line;
 }
 
@@ -110,18 +136,21 @@ std::string TextGame::season_close_text(const Event& e) const {
         std::vector<std::string> reasons;
         if ((why & prestige_code::kWhyHungry) != 0) reasons.emplace_back("pasó hambre");
         if ((why & prestige_code::kWhyRoofWinter) != 0) reasons.emplace_back("sin techo en invierno");
+        // The rule's words: «por encima de la media» (QA 2, point 6).
         if ((why & prestige_code::kWhyLoaded) != 0) {
-            reasons.push_back(std::to_string(errands) + " encargos esta estación, más que las otras");
-        }
-        if ((why & prestige_code::kWhyCommandedTwice) != 0) {
-            reasons.push_back(commanded == 2 ? std::string("la mandaste dos veces")
-                                             : "la mandaste " + std::to_string(commanded) + " veces");
+            reasons.push_back(std::to_string(errands) + " encargos esta estación, por encima de la media");
         }
         if ((why & prestige_code::kWhyRoofless) != 0) reasons.emplace_back("aún sin techo");
         if ((why & prestige_code::kWhyAboveMean) != 0) {
-            reasons.push_back(std::to_string(errands) + (errands == 1 ? " encargo" : " encargos") + ", algo más que las otras");
+            reasons.push_back(std::to_string(errands) + (errands == 1 ? " encargo" : " encargos") + ", por encima de la media");
         }
-        if ((why & prestige_code::kWhyCommanded) != 0) reasons.emplace_back("la mandaste");
+        // Commanded, also when the house is badly off for another reason (N4),
+        // in words that fit a man's name (N3, as in Iria's mock-up).
+        if (commanded >= 1) {
+            reasons.push_back(commanded == 1   ? std::string("mandaste a su casa")
+                              : commanded == 2 ? std::string("mandaste a su casa dos veces")
+                                               : "mandaste a su casa " + std::to_string(commanded) + " veces");
+        }
         std::string list;
         for (std::size_t i = 0; i < reasons.size(); ++i) list += (i == 0 ? "" : " · ") + reasons[i];
         if (verdict == prestige_code::kVerdictBad) {
@@ -160,7 +189,19 @@ std::string TextGame::season_close_text(const Event& e) const {
     }
     text += indent + "Confianza media " + std::to_string(mean) + " (" +
             (mean == old_mean ? std::string("igual que") : signed_text(mean - old_mean) + " desde") +
-            " la estación pasada): «" + rank_words(rank) + "»; " + rank_progress(rank, mean) + ".";
+            " la estación pasada): «" + rank_words(rank) + "»; " + rank_progress(rank, mean, mean < old_mean) + ".";
+    // Every close, each resentful house and what it still lacks (P702).
+    for (const Event& h : world_.events().between(e.day, e.day)) {
+        if (h.kind != event_kind::kHouseSeason || static_cast<SettlementId>(h.object) != castro_) continue;
+        const auto trust = static_cast<std::int32_t>((h.value >> 16) & 0xFF);
+        if (trust >= p.rival_resentment) continue;
+        text += indent + "Casa de " + plain_name(h.subject) + ": resentida contigo (confianza " + std::to_string(trust) +
+                "; se le pasa en " + std::to_string(p.rival_resentment) +
+                (p.rival_resentment - trust == 1 ? std::string(", le falta 1")
+                                                 : ", le faltan " + std::to_string(p.rival_resentment - trust)) +
+                "): sube " + std::to_string(p.trust_well) +
+                " por cada estación que acaba bien (come, duerme bajo techo, sin cargarla ni mandarla).";
+    }
     return text;
 }
 
@@ -221,6 +262,7 @@ void TextGame::command_test_view(std::ostream& out) const {
                 out << (first ? "" : ", ") << kWhy[b];
                 first = false;
             }
+            if (h.commanded == 1 && (h.why & prestige_code::kWhyCommanded) == 0) out << ", mandada";  // N4
         }
         out << "\n";
     }
@@ -273,15 +315,34 @@ std::string TextGame::command_event_line(const Event& e) const {
         }
         case event_kind::kRivalVoice: {
             if (static_cast<SettlementId>(e.object) != castro_ || e.subject == kNobody) return {};
-            if (e.value == 2) {
-                return "la casa de " + plain_name(e.subject) +
-                       " está resentida contigo: si sigue así, hablará contra ti (cuídala: que coma, que duerma bajo techo, no la mandes).";
+            const std::uint32_t code = event_kind::rival_code_of(e.value);
+            const PrestigeParams& p = prestige_->data().params;
+            switch (code) {
+                case event_kind::rival_code::kWarning:
+                    return "la casa de " + plain_name(e.subject) +
+                           " está resentida contigo: si sigue así, hablará contra ti (cuídala: que coma, que duerma bajo techo, no la mandes).";
+                case event_kind::rival_code::kRisesHeard:
+                    return "las casas ya no te hacen caso: " + name_of(e.subject) + " habla por ellas («Eso que lo diga " +
+                           plain_name(e.subject) + "»).";
+                case event_kind::rival_code::kRisesResentful:
+                    // Not a fall of the rank (QA 2, N1): one house speaks against you.
+                    return "la casa de " + name_of(e.subject) + ", resentida contigo, habla contra ti en la asamblea («Eso que lo diga " +
+                           plain_name(e.subject) + "»).";
+                case event_kind::rival_code::kGoesOn: {
+                    // What silences it, from the rule (P702).
+                    const std::int32_t calm = event_kind::rival_calm_of(e.value);
+                    const std::string seasons = p.rival_seasons == 1 ? std::string("una estación") : std::to_string(p.rival_seasons) + " estaciones seguidas";
+                    return plain_name(e.subject) + " sigue siendo la voz rival (" + rival_words(event_kind::rival_rose_with(e.value)) +
+                           "): se calla tras " + seasons + " sin ninguna casa resentida y fuera de «Te oyen»; " +
+                           (calm == 0   ? std::string("aún no llevas ninguna")
+                            : calm == 1 ? std::string("llevas una")
+                                        : "llevas " + std::to_string(calm)) + ".";
+                }
+                default:
+                    return plain_name(e.subject) + (event_kind::rival_rose_with(e.value) == event_kind::rival_code::kRisesResentful
+                                                        ? " ya no habla contra ti en la asamblea."
+                                                        : " ya no habla por las casas.");
             }
-            if (e.value == 1) {
-                return "las casas ya no te hacen caso: " + name_of(e.subject) + " habla por ellas («Eso que lo diga " +
-                       plain_name(e.subject) + "»).";
-            }
-            return plain_name(e.subject) + " ya no habla por las casas.";
         }
         case event_kind::kPrestigeSpent: {
             if (static_cast<SettlementId>(e.subject) != castro_ ||
@@ -292,7 +353,7 @@ std::string TextGame::command_event_line(const Event& e) const {
             const Proposal* p = o != nullptr && assembly_ != nullptr ? assembly_->data().find(o->kind) : nullptr;
             return "impones «" + (p != nullptr ? p->name : std::string("la propuesta")) + "»: " +
                    signed_text(-event_kind::prestige_amount(e.value)) +
-                   " de prestigio; las casas que votaron en contra te escuchan menos.";
+                   " de prestigio; las casas que se opusieron te escuchan menos.";
         }
         default: return {};
     }
@@ -368,7 +429,7 @@ void TextGame::impose_hint(const AssemblyDecision& d, std::ostream& out) const {
     const std::int32_t price =
         prestige_->impose_price(AssemblySystem::against_share(d, assembly_->data().params.neutral_band));
     out << "  Con «Mandas» puedes imponerla: Imponer · " << price << " («imponer " << d.order
-        << "»); las casas que votaron en contra te escucharán menos.\n";
+        << "»); las casas que se opusieron te escucharán menos.\n";
 }
 
 std::int32_t TextGame::pending_command_spend() const {

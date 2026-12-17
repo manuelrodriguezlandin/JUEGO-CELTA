@@ -23,7 +23,10 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - Uxía: QA 1 del mando (11 puntos; prestigio y rango no se entienden, el tirano no paga, arriba aburre) → Roi P685–P691 (R17, R18).
   - Antía: el ganado se perdía por un fallo de 0031 (quedaba 1 − s² cada año) → ADR 0067, reposición estacionaria, 90 % a 20 años y 72 % a 50; huella de oro 0x241475C8A87710B4; P681–P682 (los cuatro cercanos 0,378). Roi: herencia, dote y rehacer el rebaño (P692–P694); Iria apta (sin datos del Hierro: reconstrucción).
   - Xoán: aro del rango y cierre de estación en la maqueta (76–77), con Iria. Iria: banco de frases de M2 (330 frases, 62 condiciones); Roi P695–P701.
-- **Sigue:** Antía, arreglos de la QA 1 del mando; después P692–P694 y la etapa 3 de C1. Ninguna pregunta abierta al director.
+- **Más tarde (23:15–0:10):**
+  - Antía: arreglos de la QA 1 del mando en main (P685–P691): el tirano de tres años ya no ve ningún «hoy no es posible» (antes 262), R17 cumple (17b justo, 17d en el límite), R11 100 de 100. Iria cambia «votaron en contra» por «las casas que se opusieron».
+  - ctest 10/10; la CI de Linux, Windows y datos en verde.
+- **Sigue:** Antía programa P692–P694 (herencia, dote y rehacer el rebaño, con G4–G8); Uxía repite la QA del mando sobre los arreglos. Después, la etapa 3 de C1. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
