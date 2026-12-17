@@ -111,6 +111,7 @@ const ParamDef kParameters[] = {
     {"minutos_lejos", "minutos", false, 1, 240, &ZonesParams::far_minutes, nullptr},
     {"minutos_campo_lejos", "minutos", false, 1, 240, &ZonesParams::field_far_minutes, nullptr},
     {"no_campo_lejos", "proporcion", true, 0, 1, nullptr, &ZonesParams::field_far_no},
+    {"hectareas_campo_casa", "hectareas", true, 0, 20, nullptr, &ZonesParams::field_ha},
     {"meses_siega_desde", "mes", false, 1, 12, &ZonesParams::harvest_from, nullptr},
     {"meses_siega_hasta", "mes", false, 1, 12, &ZonesParams::harvest_to, nullptr},
 };
@@ -665,13 +666,7 @@ void ZonesSystem::new_season(World& world, CastroZones& c, std::int32_t season, 
         people_[id - 1].turns = 0;
         people_[id - 1].errand_days = 0;
     }
-    if (year != c.year) {
-        c.year = year;
-        c.year_taken.fill(Fixed::zero());
-        for (Zone& z : zones_) {
-            if (z.settlement == c.id) z.year_taken = Fixed::zero();
-        }
-    }
+    c.year = year;
 }
 
 void ZonesSystem::on_day(World& world) {
@@ -701,9 +696,16 @@ void ZonesSystem::on_day(World& world) {
                 new_season(world, c, season, date.year);
             } else {
                 c.year = date.year;
-                c.year_taken.fill(Fixed::zero());
+            }
+        }
+        // The quota counts per season of each kind, from the first day of its
+        // opening month (hunting from September, fishing from November).
+        if (day_of_month(date.day_of_year) == 1) {
+            for (std::size_t k = 0; k < kKinds; ++k) {
+                if (data_.kinds[k].opening_month() != month) continue;
+                c.year_taken[k] = Fixed::zero();
                 for (Zone& z : zones_) {
-                    if (z.settlement == c.id) z.year_taken = Fixed::zero();
+                    if (z.settlement == c.id && z.kind == k) z.year_taken = Fixed::zero();
                 }
             }
         }
@@ -1018,6 +1020,14 @@ ZonesSystem::Answer ZonesSystem::errand_answer(const World& world, PersonId id, 
         a.reason = kTooOld;
         return a;
     }
+    if (const std::uint8_t zk = data_.errands[errand].zone_kind; zk != kNoKind) {
+        // Out of its months nobody is sent, except to the river: fishing does not stop in summer, whoever
+        // wants to fishes (Iria, QA 9); the zone only stops sending people.
+        if (zk != kFish && !data_.kinds[zk].in_season(month_of(world.date().day_of_year))) {
+            a.reason = kOutOfSeason;  // nothing to bring back in this month
+            return a;
+        }
+    }
     for (const Errand& e : errands_) {
         if (e.person == id) {
             a.reason = kAlreadyOut;
@@ -1229,6 +1239,7 @@ OrderResult ZonesSystem::on_order(World& world, const Order& order) {
                 ++open;
                 if (kind != kField && z.kind == kind && z.site == site) return OrderResult::rejected(order_reason::kNotPossible);
             }
+            if (kind == kField && fields_on(castro, site) >= fields_fit(site)) return OrderResult::rejected(order_reason::kNotPossible);
             if (open >= data_.params.max_zones) return OrderResult::rejected(order_reason::kNotPossible);
             enable(world, castro);
             Zone z;
@@ -1355,24 +1366,14 @@ std::pair<Fixed, Fixed> ZonesSystem::season_range(const Zone& zone, std::int32_t
 
 std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementId settlement, std::int64_t day) const {
     std::vector<OrderRequest> orders;
-    const auto score = [&](const ZoneSite& s, const ZoneKind& k) {
-        Fixed v = s.quality * Fixed::from_int(std::max(0, 300 - 2 * s.minutes));
-        if (k.useful_ha > Fixed::zero() && s.hectares < k.useful_ha) v = v * fixed_div(s.hectares, k.useful_ha);
-        return v;
-    };
     for (std::size_t kind = 0; kind < kKinds; ++kind) {
         const ZoneKind& k = data_.kinds[kind];
         if (k.command != kDirect || k.people == 0) continue;
-        std::optional<std::size_t> best;
-        Fixed best_score;
-        for (std::size_t s = 0; s < data_.sites.size(); ++s) {
-            if (((static_cast<std::uint32_t>(data_.sites[s].kinds) >> kind) & 1U) == 0) continue;
-            const Fixed v = score(data_.sites[s], k);
-            if (!best || v > best_score) {
-                best = s;
-                best_score = v;
-            }
-        }
+        const std::optional<std::uint8_t> best = nearest_site(static_cast<std::uint8_t>(kind), kNoPlace);
+        if (!best) continue;
+        bool marked = false;
+        for (const Zone& z : zones_) marked = marked || (z.open && z.settlement == settlement && z.kind == kind);
+        if (marked) continue;
         if (!best) continue;
         OrderRequest r;
         r.day = day;
@@ -1381,32 +1382,98 @@ std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementI
         r.params = {static_cast<std::int64_t>(kind), static_cast<std::int64_t>(*best), 0, 0};
         orders.push_back(r);
     }
-    // A field for each house, on the best field site.
-    std::optional<std::size_t> field;
-    Fixed field_score;
-    for (std::size_t s = 0; s < data_.sites.size(); ++s) {
-        if (((static_cast<std::uint32_t>(data_.sites[s].kinds) >> kField) & 1U) == 0) continue;
-        const Fixed v = score(data_.sites[s], data_.kinds[kField]);
-        if (!field || v > field_score) {
-            field = s;
-            field_score = v;
+    // A field for each house without one, the nearest sites first, as many as
+    // fit on each (hectareas_campo_casa).
+    if (agenda_ != nullptr) {
+        std::vector<std::uint8_t> field_sites;
+        for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+            if (((static_cast<std::uint32_t>(data_.sites[s].kinds) >> kField) & 1U) != 0) field_sites.push_back(static_cast<std::uint8_t>(s));
         }
-    }
-    if (field && agenda_ != nullptr) {
+        std::stable_sort(field_sites.begin(), field_sites.end(), [&](std::uint8_t a, std::uint8_t b) {
+            return data_.sites[a].minutes < data_.sites[b].minutes;
+        });
+        std::vector<std::int32_t> room(data_.sites.size(), 0);
+        for (const std::uint8_t s : field_sites) room[s] = fields_fit(s) - fields_on(settlement, s);
         const std::vector<PersonId> houses =
             provisional_households(world, agenda_->data().params, demography_, world.days_elapsed());
         const std::span<const Person> all = world.people().all();
         for (const PersonId id : world.people().living()) {
             if (all[id - 1].home != settlement || id > houses.size() || houses[id - 1] != id) continue;
+            bool has_field = false;
+            for (const Zone& z : zones_) {
+                has_field = has_field || (z.open && z.kind == kField && z.owner != kNobody && z.owner <= houses.size() &&
+                                          houses[z.owner - 1] == id);
+            }
+            if (has_field) continue;
+            const auto site = std::find_if(field_sites.begin(), field_sites.end(), [&](std::uint8_t s) { return room[s] > 0; });
+            if (site == field_sites.end()) break;
+            --room[*site];
             OrderRequest r;
             r.day = day;
             r.kind = order_kind::kZoneMark;
             r.target = settlement;
-            r.params = {kField, static_cast<std::int64_t>(*field), static_cast<std::int64_t>(id), 0};
+            r.params = {kField, static_cast<std::int64_t>(*site), static_cast<std::int64_t>(id), 0};
             orders.push_back(r);
         }
     }
     return orders;
+}
+
+std::int32_t ZonesSystem::fields_fit(std::uint8_t site) const noexcept {
+    if (site >= data_.sites.size() || data_.params.field_ha <= Fixed::zero()) return 0;
+    return std::max<std::int32_t>(1, static_cast<std::int32_t>(std::min<std::int64_t>(64, fixed_div(data_.sites[site].hectares, data_.params.field_ha).floor_int())));
+}
+
+std::int32_t ZonesSystem::fields_on(SettlementId settlement, std::uint8_t site) const noexcept {
+    std::int32_t n = 0;
+    for (const Zone& z : zones_) n += z.open && z.settlement == settlement && z.kind == kField && z.site == site ? 1 : 0;
+    return n;
+}
+
+std::optional<std::uint8_t> ZonesSystem::nearest_site(std::uint8_t kind, std::uint8_t place) const noexcept {
+    std::optional<std::uint8_t> best;
+    for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+        const ZoneSite& site = data_.sites[s];
+        if (((static_cast<std::uint32_t>(site.kinds) >> kind) & 1U) == 0) continue;
+        if (place != kNoPlace && site.place != place) continue;
+        const auto id = static_cast<std::uint8_t>(s);
+        if (!best) {
+            best = id;
+            continue;
+        }
+        // First a site with room for the kind (half the hectares it needs, for
+        // kinds with a stock: a 15 ha wood is no hunting ground), then a near one.
+        const bool room = site_has_room(kind, id);
+        const bool best_room = site_has_room(kind, *best);
+        if (room != best_room) {
+            if (room) best = id;
+            continue;
+        }
+        const bool near = site_near(id);
+        const bool best_near = site_near(*best);
+        if (near != best_near) {
+            if (near) best = id;
+            continue;
+        }
+        const Fixed a = site_score(kind, id);
+        const Fixed b = site_score(kind, *best);
+        if (a > b || (a == b && site.minutes < data_.sites[*best].minutes)) best = id;
+    }
+    return best;
+}
+
+bool ZonesSystem::site_has_room(std::uint8_t kind, std::uint8_t site) const noexcept {
+    const ZoneKind& k = data_.kinds[kind];
+    return k.model == kNoStock || data_.sites[site].hectares * Fixed::from_int(2) >= k.useful_ha;
+}
+
+Fixed ZonesSystem::site_score(std::uint8_t kind, std::uint8_t site) const noexcept {
+    constexpr std::int32_t kHalfDay = 210;  // minutes of work in a slot, for the comparison only
+    const ZoneSite& s = data_.sites[site];
+    const ZoneKind& k = data_.kinds[kind];
+    Fixed score = fixed_div(s.quality * Fixed::from_int(kHalfDay), Fixed::from_int(kHalfDay + 2 * s.minutes));
+    if (k.model != kNoStock && k.useful_ha > Fixed::zero()) score = score * std::min(Fixed::one(), fixed_div(s.hectares, k.useful_ha));
+    return score;
 }
 
 // ------------------------------------------------------------------ state

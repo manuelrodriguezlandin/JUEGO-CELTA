@@ -24,7 +24,7 @@ encargo 91 explorar bosque 2
 semana
 zonas
 seguir
-# Víspera del verano: la siega está encima; un encargo ahora se aplaza o se rechaza.
+# Víspera del verano: cazar en junio no (fuera de su tiempo, sale en el parte); recoger, sí.
 encargo 43 cazar bosque 4
 encargo 59 recoger monte 2
 zona gente 3 4

@@ -139,6 +139,7 @@ inline constexpr std::uint8_t kRather = 11;      // the draw (trust)
 inline constexpr std::uint8_t kHarvest = 12;     // the harvest: later, or no if too long
 inline constexpr std::uint8_t kHasField = 13;    // offer: the house already has a field zone
 inline constexpr std::uint8_t kFar = 14;         // offer: the field is far
+inline constexpr std::uint8_t kOutOfSeason = 15;  // errand: nothing to get there in this month
 // How an errand ended (kErrandBack).
 inline constexpr std::uint8_t kBackDone = 0;
 inline constexpr std::uint8_t kBackIll = 1;
@@ -180,6 +181,15 @@ struct ZoneKind {
     Fixed use_low;
     bool in_season(std::int32_t month) const noexcept {
         return month >= 0 && month < 12 && ((static_cast<unsigned>(month_mask) >> month) & 1U) != 0;
+    }
+    // The month its season opens (0 = January): the first month of the mask
+    // after one outside it; January if it is open all year. The quota counts
+    // from the first day of this month (a season, not a calendar year).
+    std::int32_t opening_month() const noexcept {
+        for (std::int32_t m = 0; m < 12; ++m) {
+            if (in_season(m) && !in_season((m + 11) % 12)) return m;
+        }
+        return 0;
     }
 };
 
@@ -237,6 +247,7 @@ struct ZonesParams {
     std::int32_t far_minutes = 30;
     std::int32_t field_far_minutes = 15;
     Fixed field_far_no;
+    Fixed field_ha;              // hectareas_campo_casa: what a house field takes (fields that fit a site)
     std::int32_t harvest_from = 6;  // month, 0 = January
     std::int32_t harvest_to = 7;
 };
@@ -391,6 +402,23 @@ public:
     // yes (no field, with arms, the most trust), other than the house of
     // `refused`; kNobody if none.
     PersonId house_to_offer(const World& world, const Zone& zone, PersonId refused) const;
+    // Fields that fit a site (its hectares / hectareas_campo_casa, at least
+    // one) and the open fields on it.
+    std::int32_t fields_fit(std::uint8_t site) const noexcept;
+    std::int32_t fields_on(SettlementId settlement, std::uint8_t site) const noexcept;
+    // The site the help proposes for a kind (in an agenda place, or anywhere
+    // with kNoPlace): among those with room for it (site_has_room: for a kind
+    // with a stock, at least half its hectareas_utiles), the near ones (minutos_campo_lejos or less, if
+    // any) the one that yields most per hour with the walk, site_score =
+    // quality x W / (W + 2 x minutes) with W a half day of 210 minutes, times
+    // the share of the hectares the kind needs (hectareas_utiles) the site
+    // has, for kinds with a stock; the nearer one if two score the same
+    // (QA 15: never the far wood when a near one is there).
+    static constexpr std::uint8_t kNoPlace = 0xFF;
+    std::optional<std::uint8_t> nearest_site(std::uint8_t kind, std::uint8_t place) const noexcept;
+    Fixed site_score(std::uint8_t kind, std::uint8_t site) const noexcept;
+    bool site_has_room(std::uint8_t kind, std::uint8_t site) const noexcept;
+    bool site_near(std::uint8_t site) const noexcept { return data_.sites[site].minutes <= data_.params.field_far_minutes; }
     // The reason a person would surely say no to an errand today, for what the
     // organiser knows (a baby, in bed, already out, no arms...; P518), or
     // zone_code::kOk if the answer is still open (trust, the harvest).
