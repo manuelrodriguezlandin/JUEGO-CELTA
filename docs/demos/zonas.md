@@ -100,7 +100,7 @@ Bellota en el almacén: unas 4 semanas
   - 1 de septiembre de 300 a. C.: este año hay bellota como otros años.
   - 4 de diciembre de 300 a. C.: falta leña: van a por ella Deocena y Veroblius (y así 7 tardes hasta hoy).
   - 17 de diciembre de 300 a. C.: las casas de Burnus y Boutius pasan la noche sin fuego (con el temporal no hay quien traiga ni tojo).
-  - 19 de diciembre de 300 a. C.: en las casas de Burnus (2 noches), Boutius (2 noches), Deocena (2 noches), Camalus (2 noches), Vecius y Veroblius arde a veces leña húmeda o tojo: mucho humo y menos calor.
+  - 19 de diciembre de 300 a. C.: en las casas de Burnus (2 noches), Boutius (2 noches), Deocena (2 noches), Camalus (2 noches), Vecius y Veroblius arde a veces leña verde o tojo, que se va en nada: humo y poco calor.
 ```
 
 ## Lo que aún no está
