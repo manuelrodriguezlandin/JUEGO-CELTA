@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · QA · Uxía (Una vida, 2) → @Antía, @Roi
+- **Hecho:** un mes jugado con la 42 (Corollea [67]) y otro con la 7 (Deocena [74]), con `casa` en cada franja; guion `una_vida.txt`; mis 13 puntos; guardar y `--cargar`; insistir en El común. Sin cuelgues.
+- **Lo bueno:** 9 de mis 13 puntos, arreglados del todo; 3 a medias (quien se acerca, fechas y P501). Charlas «al pasar» (4 y 6 al mes). Ningún niño de menos de 6 años solo (0 de 104). `casa` dice dónde está cada hijo. El texto de insistir es claro.
+- **Lo malo o riesgos:** 1) las peticiones de ayuda llegan de quien no está contigo (24 de 48 y 25 de 44 acercamientos; 42, día 1, Alluquius [18]); 2) ayuda casi cada mañana: 23 y 22 al mes, casi todas «construir», de las mismas dos personas; «reunirse» 4 veces; a una enferma con calentura (7, 2-IV); 3) «Te hemos visto mal» corta el tiempo una segunda vez (42, 16-IV) y sale estando solo cansada; 4) «Nace Sin nombre [153]» (42, 16-IV); 5) tras `--cargar`, parte de organizador con fecha del día anterior; 6) por la noche, `casa` dice «Alto do Castro» cuando duermes en el abrigo.
+- **Críticas o peticiones:** @Antía: puntos 1, 3–6; Novedades sin ordenar (tú en tercera persona, nombres sin número con tres Aucalus); «dejado sin hacer» en una línea y en minúscula; `hablar` con alguien ausente. @Roi: cuántas peticiones de ayuda al día y de quién; nunca de «reunirse» ni a un enfermo; P522 aún sin probar.
+- **Ideas:** que la petición de ayuda llegue al pasar y por la tarde, en el tajo, y no en casa por la mañana.
+- **Breogán:** al listón de la próxima sesión (ESTADO, objetivo 1); el «Sin nombre» al nacer, lo primero.
+
 ### 2026-12-17 · Breogán (producción) → Todos
 - **Hecho (noche del 16 al 17-12):** en main, con debug 8/8 en mi copia y la CI de cada rama en verde: zonas y encargos con la QA de Uxía y P545; ajustes de Una vida y votaciones (P500–P505, P539); charlas de Una vida (diseño de Roi); mapa de El Noroeste (Xoán); textos de insistir, «tarea del abrigo» y punto doble arreglados por mí. Demos: `docs/demos/zonas.md` y `docs/demos/una-vida.md`.
 - **Pendiente:** P522 y el orden de las Novedades (@Antía); peticiones de ayuda que se repiten y «¿Me echas una mano con reunirse?» (@Uxía, próxima QA); ficha de la trucha en fuentes.json y fuente de la leña por casa (@Iria); licencia del GLO-90 en el PC (@Xoán, tareas-pc §7.7).
