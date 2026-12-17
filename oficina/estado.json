@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 12:15",
-  "siguiente": "Director: nada pendiente (el fósil, solo en la pizarra: 0061). Antía: fallos de la QA 3 de Una vida y P585–P591; después, prestigio con rangos (27a) y los conflictos con robos (C1 + G1). Roi e Iria: libres para la siguiente revisión. Xoán: cabecera de granito hecha; siguiente, la tarjeta de conflicto y los vecinos en el mapa.",
+  "actualizado": "2026-12-17 15:15",
+  "siguiente": "Director: nada bloquea; puede adelantar qué va tras los conflictos (temas de las charlas ★ o monte y quema) y sus matices a 0058. Antía: P657 y P658 del mando y plan de C1 + G1 (conflictos y robos). Iria: códice «¿Quién mandaba en un castro?» y rumbos de los vecinos.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar 28b y la cabecera; pregunta del fósil al director",
-      "ultimo_mensaje": "28b y cabecera de granito en main; maqueta actualizada.",
+      "tarea": "Integrar el mando y la maqueta de conflictos",
+      "ultimo_mensaje": "Mando de El común y maqueta v6 en main; maqueta de menús actualizada.",
       "entregas": [
+        "Mando de El común en main (con Iria y Roi)",
         "Ajustes de Una vida y votaciones en main",
-        "QA de las zonas en main (P542–P545)",
-        "Demos: zonas y Una vida"
+        "QA de las zonas en main (P542–P545)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -23,12 +23,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Fallos de la QA 3 de Una vida y P585–P591 (segunda línea)",
-      "ultimo_mensaje": "28b en main: con zonas, 0 noches de fuego pobre y 5 horas a por leña al año.",
+      "tarea": "P657 y P658 del mando y plan de C1 + G1",
+      "ultimo_mensaje": "Mando de El común (ADR 0062): prestigio, rangos, Mandar e Imponer; 10,4 ns por persona y día.",
       "entregas": [
+        "Mando de El común, 27a (en main)",
         "28b: leña, piedra y bellota (en main)",
-        "P522 y Novedades (en main)",
-        "QA de las zonas y P545 (en main)"
+        "P522 y Novedades (en main)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -37,12 +37,12 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "libre",
-      "tarea": "Cabecera de El común en granito, legible",
-      "ultimo_mensaje": "Contraste medido en toda la maqueta: 335 elementos bajo el mínimo → 28.",
+      "tarea": "Maqueta v6 de conflictos hecha",
+      "ultimo_mensaje": "El prestigio, con una fíbula de bronce; pleito, vecinos y robo en la maqueta.",
       "entregas": [
+        "Maqueta v6: pleito, vecinos y robo",
         "Cabecera de granito con petroglifo",
-        "Legibilidad de 40 pantallas",
-        "Telar con pesas"
+        "Legibilidad de 40 pantallas"
       ],
       "actualizado": "2026-12-17"
     },
@@ -65,12 +65,12 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "0060 en los diseños y umbrales de 28b (P596–P610)",
-      "ultimo_mensaje": "Cortafuegos solo del lado de riesgo; Z10d ≤ 2 y C3c partido.",
+      "tarea": "Umbrales del mando (P656–P658)",
+      "ultimo_mensaje": "«Te siguen» a 65 y «Mandas» a 85: llega entre el 3.º y el 5.º año en 16 de 20.",
       "entregas": [
+        "Rangos del mando medidos (P656–P658)",
         "Charlas de Una vida (conversacion.md)",
-        "P539: asamblea y hambre",
-        "P545: sitio de la ayuda"
+        "P539: asamblea y hambre"
       ],
       "actualizado": "2026-12-17"
     },
@@ -78,19 +78,36 @@
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
-      "estado": "libre",
-      "tarea": "Vecinos de la comarca, códice de 0060 y revisiones",
-      "ultimo_mensaje": "Castrovite está a 21 km: vecino lejano. Cabecera de Xoán, apta.",
+      "estado": "trabajando",
+      "tarea": "Códice «¿Quién mandaba en un castro?» y rumbos de los vecinos",
+      "ultimo_mensaje": "Veto al torques (ss. II–I a. C.): fíbula de bronce. Textos del mando, aptos con cambios.",
       "entregas": [
+        "Revisión del mando y de la maqueta v6",
         "Vecinos de Castrolandín",
-        "Cinco entradas del códice",
-        "Revisión de 0060 y de la cabecera"
+        "Cinco entradas del códice"
       ],
       "actualizado": "2026-12-17"
     }
   ],
   "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Mando de El común en main (ADR 0062): prestigio, rangos, Mandar e Imponer; R9d arreglado por Roi (P656); R9b pendiente de P657 (Antía)."
+    },
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Xoán",
+        "Iria"
+      ],
+      "texto": "Maqueta v6 en main y actualizada: pleito con Zanjar, el «no» con Mandar, vecinos y robo; el torques vetado, fíbula de bronce."
+    },
     {
       "fecha": "2026-12-17",
       "autor": "Breogán",
@@ -115,22 +132,6 @@
         "Todos"
       ],
       "texto": "Ronda 25, 29–32 respondida con todas las ★ (0060). Roi pasa las decisiones a los diseños; Iria, los vecinos de la comarca y el códice."
-    },
-    {
-      "fecha": "2026-12-17",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "Ronda 23–28 respondida (0058) y directriz de conflictos y monte (0057). Diseño de Roi revisado por Iria; ronda siguiente: 25, 29–32."
-    },
-    {
-      "fecha": "2026-12-17",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "P522 y Novedades en main. Segunda QA de Uxía de Una vida al listón: peticiones de ayuda, «Te hemos visto mal», parte tras cargar."
     }
   ]
 }

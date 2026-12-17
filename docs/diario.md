@@ -4,6 +4,18 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
+
+- **Director:** «prestigio y conflictos primero» (0060, orden de programación); pregunta si le necesitamos: nada bloquea, se le deja la opción de decidir ya qué va tras los conflictos (temas de las charlas ★ o monte y quema).
+- **Xoán:** maqueta v6 de 0060 (capturas 59–68): rango en la cabecera, pleito con «Zanjar · 15» y sin prestigio, el «no» de un encargo con Mandar, vecinos en el mapa (Sebil en ruina) y robo de ganado en cuatro momentos; contraste sin elementos nuevos bajo el mínimo.
+- **Iria:**
+  - maqueta v6 apta con cuatro textos corregidos («hace siete días», «Hubo bodas»…) y **veto al torques** como icono del prestigio (orfebrería de los ss. II–I a. C.) → Xoán lo cambia por una **fíbula de bronce**;
+  - textos del mando aptos con cambios: «Tu palabra pesa más: podrás zanjar… salvo que una no se fíe de ti»; sin «semana» en la ayuda; «Encaje histórico» con certezas en la ADR 0062.
+- **Antía:** mando de El común (27a, ADR 0062): prestigio 0–100 con cierre por estación, cuatro rangos por la confianza media, Mandar (750) e Imponer (751), voz rival; 10,4 ns por persona y día; ninguna huella de oro cambia (apagado salvo en el texto). R9a 5,3, R9c 0, R11 72 %, sin castros extinguidos; R9b (2,9) y R9d (1 de 20) fallaban.
+- **Roi:** P656, «Te siguen» a 65 y «Mandas» a 85 → R9d 16 de 20 (año medio 3,6), la asamblea no cambia; P657, casa cargada = ≥ 2 encargos y por encima de la media (R9b 1,2 con parche); P658, prueba y criterio R9e para «Mandas» e Imponer.
+- **Breogán:** maqueta v6 y mando (con Iria y Roi) en main; ctest debug 10/10; maqueta de menús actualizada.
+- **Sigue:** Antía, P657 y P658 (rama `claude/prestigio-2`) y plan de C1 + G1; Iria, la entrada del códice «¿Quién mandaba en un castro?» y los rumbos de Sebil y Castroloureiro.
+
 ## 2026-12-17 (mediodía) · Ronda 0060, vecinos, leña que se gasta, cabecera de granito y QA 3
 
 - **Director:**
