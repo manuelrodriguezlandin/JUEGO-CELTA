@@ -218,6 +218,16 @@ private:
     std::optional<std::uint8_t> zone_place(std::string_view word) const;
     // The parte's line for a zone or errand event (40-44); empty if none.
     std::string zone_event_line(const Event& event) const;
+    // The woodpile (P510, P517): the bar line «Leña: para unos N días» (empty
+    // when it does not matter) and the parte's lines of the kFirewood events
+    // since the last report, gathered (day, line).
+    std::string wood_bar() const;
+    // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
+    // to March, and the words of the year's factor (kAcornYear).
+    std::string acorn_bar() const;
+    std::string acorn_year_line(const Event& event) const;
+    std::string acorn_full_line(const Event& event) const;  // P592
+    std::vector<std::pair<std::int64_t, std::string>> firewood_lines(std::span<const Event* const> events) const;
 
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);

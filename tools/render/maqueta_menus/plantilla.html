@@ -1749,6 +1749,83 @@ th{color:var(--muted)}
 /* lámina 15: pausas enteras, sin hueco debajo */
 #Q15 .q15col .mini .tela{padding:30px 34px 26px!important}
 #Q15 .pitem{font-size:21px;padding:6px 0 6px 14px}
+/* ================= v5i (17-12, el director): la cabecera de El común, en granito de Castrolandín =================
+   Un dintel de granito de grano medio del cerro (tres bloques, con musgo entre ellos), con la cara labrada más lisa y
+   oscura donde va el texto y la piedra viva en los bordes y los extremos: a la izquierda, una combinación circular
+   picada (Campo Lameiro, a unos 12 km); a la derecha, cazoletas sueltas y líquenes. Letra clara grabada (sombra arriba,
+   luz abajo), un cuerpo mayor y contraste medido con tools/render/maqueta_menus/contraste.js (>= 4,5:1). El dibujo de la
+   piedra: motivos.py (granito-cabecera), propio. */
+#S8 .strap{top:0;left:0;right:0;height:66px;padding:0 74px 0 90px;display:flex;align-items:center;
+  background:url(@@SVG:granito-cabecera@@) 0 0/1600px 66px no-repeat!important;
+  backdrop-filter:none;-webkit-backdrop-filter:none;border:none;box-shadow:none;filter:drop-shadow(0 4px 7px rgba(0,0,0,.55))}
+#S8 .strap>.ind-row{flex:1;gap:18px;margin-top:-3px}
+#S8 .strap .speed{gap:0}#S8 .strap .speedbox{gap:8px}
+#S8 .strap .ind .v b,#S8 .strap .ind .v i,#S8 #speedlab{white-space:nowrap}
+#S8 .ind-row::after{display:none}
+#S8 .ind .tok{width:22px;height:22px;color:#efe5d2}
+#S8 .ind .tok svg{width:22px;height:22px;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.8)) drop-shadow(0 1px 0 rgba(255,236,205,.14))}
+#S8 .ind .v b,#S8 .ind .v b.num{font-size:23px;color:#fbf3e3;
+  text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,236,205,.16)}
+#S8 .ind .v i,#S8 .ind.pillar .v i{font-size:14px;letter-spacing:.08em;color:#f1e7d4;text-shadow:0 -1px 0 rgba(0,0,0,.85)}
+#S8 .ind.date .v b{font-size:19px}
+#S8 .ind.date .v i{font-size:14px;letter-spacing:.03em;color:#f1e7d4}
+#S8 .ind.warn .v b,#S8 .ind.warn .tok{color:#ffd59c}
+#S8 .ind.off{opacity:1}
+#S8 .ind.off .tok,#S8 .ind.off .v i,#S8 .ind.off .v b{color:#d6cbb7}
+#S8 .ind.off .v i{font-style:italic}
+#S8 .strap .vsep{visibility:hidden}   /* the joints between the blocks of the stone are the separators */
+#S8 .speed span{color:#e9dfcd}
+#S8 .speed span.on{color:#fff;box-shadow:inset 0 -2px 0 #ffd59c}
+#S8 #speedlab{font-size:15px;color:#f1e7d4;text-shadow:0 -1px 0 rgba(0,0,0,.85)}
+#S8 .objtag{top:68px}
+/* el botón de la maqueta (mapa de pantallas) tapaba «parado: …» en El común: debajo de la piedra */
+body:has(#S8.on) #helper{top:74px}
+/* ===== v5i: que todo se lea (contraste medido en la captura, contraste.js: 4,5:1 texto, 3:1 texto grande e iconos) =====
+   Lo desactivado ya no se apaga con transparencia (dejaba el texto por debajo de 4,5:1 sobre la foto o el papel):
+   se dice con cursiva o con borde punteado y un color que se lee. Tintas del papel un punto más oscuras. */
+:root{--tinta2:#4b3a27;--almagre:#7a2c0e}
+/* El común: barra de abajo, ficha y avisos */
+#S8 .tb.off{opacity:1}
+#S8 .tb.off .tok{filter:none;color:#d3c8b4;opacity:.9}
+#S8 .tb.off .lab{color:#d9cfbd;font-style:italic}
+#S8 .tb .why{font-size:13px;color:#f1e7d4;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}
+#S8 .bastidor{background:rgba(20,14,8,.58)!important}
+#S8 .casa-head .faces .lbl{color:#efe5d2}
+.st.off svg{opacity:1}
+#S8 .aviso .h{font-size:12.5px;color:#f3e7d2;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85)}
+#S8 .aviso.pide .h{color:var(--ambar)}
+.btn.primary[disabled]{background:none!important;border:1px dashed rgba(255,236,210,.7)!important;color:#efe5d2!important;opacity:1!important}
+/* Una vida: la brújula, lo que dice quien está cerca y la línea de abajo */
+#S9 .compass{font-size:13px;color:#fbf3e3;background:linear-gradient(90deg,transparent,rgba(10,6,3,.62) 10%,rgba(10,6,3,.62) 90%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  padding:0 44px 4px;width:600px;text-shadow:0 1px 2px #000}
+#S9 .compass span span{color:#ffd59c!important}
+.p-look .a{color:#fbf3e3;background:rgba(10,6,3,.55);padding:1px 8px;border-radius:9px;display:inline-block}
+#S9 .p-line{background:rgba(10,6,3,.5);padding:6px 14px;border-radius:6px}
+.dlg .who,.dlg .who span{color:#f1e7d4}.dlg .who i{color:#f7ecd6}
+#S9 .dlg [style*="color:var(--muted)"]{color:#e6dccb!important}
+#S9 .dlg .who,#S9 .dlg [style*="color:var(--muted)"]{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8)}
+/* Tú, el cuaderno: etiquetas de las casillas sin pisar la raya, lo apagado con tinta que se lee */
+#tu .item span{background:rgba(238,228,204,.95);padding:0 2px;border-radius:2px;position:relative;z-index:1}
+#tu .mood{opacity:1}#tu .mood:not(.on) svg{opacity:.55}#tu .mood:not(.on) span{color:var(--tinta2)}
+#tu .why2 .up{color:#2f561c}
+#tu .body2 .off{opacity:1;color:var(--tinta2);font-style:italic}
+/* papel: códice, historia, ficha de la campaña, zonas */
+#S14 .citem.off,#S14 .why{color:#3f454c}
+#S14 .cert.sabe,#S15 .cert.sabe,#S3 .cert.sabe{color:#28491a}#S14 .cert.discute,#S15 .cert.discute{color:#5e3c00}
+#S14 .cert.recons,#S15 .cert.recons,#S3 .cert.recons{color:#1d4163}#S14 .cert.licencia,#S15 .cert.licencia{color:#5c2856}
+#S3 .chap.off,#S3 .chap.off .t,#S3 .chap .why{color:var(--tinta2)}
+#S3 .chap .st.ok{color:#2f561c}
+#S15 .obj .cond .v.off{color:var(--tinta2)}
+#S22 .zv22 .zr.off{opacity:1;color:var(--tinta2)}#S22 .zv22 .zr.off *{color:var(--tinta2)}#S22 .zv22 .zr.off i{color:var(--almagre)}
+#S22 .zv22 .zr use-i svg[style*="8f611a"]{color:#6b4810!important}
+.mapnote .cod{color:#1d3f60}
+#S22 .zvav .h,#S22 .expl22 .resp b{color:var(--almagre)}
+#tu .irow .tok.sm{opacity:.9!important}
+/* menús oscuros: lo de por defecto y lo apagado, un punto más claro */
+#S4 .dim,#S5 .off,#S5 .chips .off{color:#d6cab4!important;opacity:1!important}
+#S8 .tab.off,#S8 .tab.off .why{color:#d3c8b4}
+#S2 .btn[disabled]{opacity:1;color:#d9cfbd;border-style:dashed}
 </style>
 </head>
 <body>

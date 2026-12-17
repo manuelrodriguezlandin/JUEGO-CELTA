@@ -378,6 +378,10 @@ public:
     // agenda counted for a zone in a slot (nullptr if no such zone today).
     std::uint32_t zone_tag(PersonId id, std::size_t slot) const noexcept;
     const ZoneSlotDay* zone_day(std::uint32_t zone, std::size_t slot) const noexcept;
+    // Who went for wood on their own today because the woodpile was short
+    // (P510; derived, ascending ids).
+    std::span<const PersonId> wood_runners() const noexcept { return wood_runners_; }
+    bool wood_runner(PersonId id) const noexcept;
     bool has_state() const noexcept override { return enabled_; }
 
     // Plans today for every living person with a home (replaces the plan).
@@ -450,6 +454,7 @@ private:
     std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
     std::vector<std::array<std::uint32_t, 2>> zone_tag_;   // derived, not saved (ADR 0055)
     std::vector<std::array<ZoneSlotDay, 2>> zone_day_;     // derived, not saved; index = zone id - 1
+    std::vector<PersonId> wood_runners_;                   // derived, not saved (P510)
     std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
 

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -200,14 +201,15 @@ TEST_CASE("Zones: a direct zone sends the people it asks, or says why not; the f
     }
     CHECK(asked > 0);
     MESSAGE("zones today: " << sent << " sent of " << asked << " asked");
-    // Every kcal handed to the food is in the ledger: brought - still pending.
+    // Every kcal handed to the food is in the ledger: brought - still pending,
+    // plus the acorns that did not fit in a full store (P592), eaten as wild food.
     const CastroZones* c = setup.zones->castro(setup.founded);
     REQUIRE(c != nullptr);
     std::int64_t pending = 0;
     for (const PersonId id : world.people().living()) pending += setup.zones->delivered_kcal(id);
     const std::int64_t wild = setup.food->ledger(setup.founded)->wild;
     CHECK(wild > 0);
-    CHECK(wild <= c->kcal_brought - pending);
+    CHECK(wild <= c->kcal_brought - pending + c->acorn_kcal);
     CHECK(c->kcal_brought - pending - wild <= c->kcal_brought / 100);  // only what the dead or the departed left
     CHECK(count_events(world, event_kind::kZoneMarked) >= 6);
     CHECK(count_events(world, event_kind::kZoneOffered) >= 1);
@@ -355,4 +357,83 @@ TEST_CASE("Zones: the help spreads fields as they fit, picks the best site with 
     REQUIRE(month_of(world.date().day_of_year) == 10);
     CHECK(before > Fixed::zero());
     CHECK(fish_taken() < before);
+}
+
+TEST_CASE("Woodpile (P510): short, people go for wood; empty, poor fire; no fire only with a storm or without arms; save and load") {
+    FoundingSetup a = founding(1003, true);
+    FoundingSetup b = founding(1003, true);
+    const SettlementId castro = a.founded;
+    const CastroZones* start = a.zones->castro(castro);
+    REQUIRE(start != nullptr);
+    // The woodpile starts with lena_inicial_dias of the month's use.
+    CHECK(start->houses > 0);
+    CHECK(a.zones->wood_days(castro, month_of(a.world->date().day_of_year)) >= a.zones->data().params.wood_start_days - 1);
+    std::int64_t runs = 0;
+    std::int64_t poor = 0;
+    std::int64_t none = 0;
+    std::vector<std::byte> save;
+    std::int64_t saved_day = -1;
+    std::size_t seen = a.world->events().events().size();
+    for (int d = 0; d < 400; ++d) {
+        const std::int32_t month = month_of(a.world->date().day_of_year);
+        const std::int32_t wanted = a.zones->wood_runners_wanted(castro, month);
+        a.world->step_days(1);
+        b.world->step_days(1);
+        // The agenda sends no more than wanted on their own, one a house at most.
+        const std::span<const PersonId> runners = a.agenda->wood_runners();
+        CHECK(static_cast<std::int32_t>(runners.size()) <= std::max(0, wanted));
+        std::vector<PersonId> houses;
+        for (const PersonId id : runners) houses.push_back(a.agenda->household_of(id));
+        std::sort(houses.begin(), houses.end());
+        CHECK(std::adjacent_find(houses.begin(), houses.end()) == houses.end());
+        const CastroZones* c = a.zones->castro(castro);
+        REQUIRE(c != nullptr);
+        CHECK(c->wood >= Fixed::zero());
+        // The hearths: only when the woodpile is empty, and as the needs read them.
+        if (!c->hearths.empty()) CHECK(c->wood == Fixed::zero());
+        for (const auto& [house, level] : c->hearths) CHECK(a.zones->hearth(castro, house) == level);
+        const std::span<const Event> events = a.world->events().events();
+        for (; seen < events.size(); ++seen) {
+            const Event& e = events[seen];
+            if (e.kind != event_kind::kFirewood) continue;
+            const auto what = e.value & 0xFF;
+            if (what == kWoodRun) {
+                ++runs;
+                CHECK(std::binary_search(runners.begin(), runners.end(), e.subject));
+            } else if (what == kWoodPoor) {
+                ++poor;
+            } else {
+                REQUIRE(what == kWoodNone);
+                ++none;
+                const auto cause = (e.value >> 8) & 0xFF;
+                CHECK((cause == kNoFireStorm || cause == kNoFireNoArms));
+            }
+        }
+        if (saved_day < 0 && !c->hearths.empty()) {
+            save = a.world->save();
+            saved_day = a.world->days_elapsed();
+        }
+    }
+    MESSAGE("400 days without zones: " << runs << " afternoons going for wood, " << poor << " house-nights of poor fire, "
+                                       << none << " without fire");
+    CHECK(runs > 0);
+    CHECK(poor > 0);
+    CHECK(none <= poor);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    // Saved with some house on poor fire, loaded into another world, the same.
+    REQUIRE(saved_day >= 0);
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    FoundingSetup again = founding(1003, true);
+    again.world->step_days(saved_day - again.world->days_elapsed());
+    CHECK(loaded.state_hash() == again.world->state_hash());
+    loaded.step_days(60);
+    again.world->step_days(60);
+    CHECK(loaded.state_hash() == again.world->state_hash());
+    CHECK(systems.zones->state_hash() == again.zones->state_hash());
 }

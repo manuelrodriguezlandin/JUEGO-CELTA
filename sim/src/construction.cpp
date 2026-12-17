@@ -14,6 +14,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim {
 
@@ -690,6 +691,7 @@ void ConstructionSystem::update_housing(World& world, SettlementId settlement, s
 void ConstructionSystem::on_day(World& world) {
     if (settlements_.empty() || agenda_ == nullptr) return;
     today_.clear();
+    pile_today_.clear();
     worked_day_ = world.days_elapsed();
     people_.resize(world.people().size());
     if (agenda_->planned_day() != worked_day_) return;  // the agenda is off: nobody plans, nothing happens
@@ -976,6 +978,33 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
                 tired_grades = needs_->quality_penalty(world, id, s);
             }
             TaskState& t = w.tasks[static_cast<std::size_t>(pos)];
+            // The pile of stone and clay (P511): with its loads at hand, the
+            // hauling part of the task is skipped.
+            if (zones_ != nullptr && task.haul_share > Fixed::zero() && task.haul_share < Fixed::one() && effective > Fixed::zero()) {
+                Fixed kg;
+                for (const auto& [m, amount] : task.materials) {
+                    if (m < data_.materials.size() && data_.materials[m].from_pile) kg += amount * data_.materials[m].carry_kg;
+                }
+                const CastroZones* cz = zones_->castro(settlement);
+                if (kg > Fixed::zero() && cz != nullptr && task.days > Fixed::zero()) {
+                    const Fixed boosted = effective / (Fixed::one() - task.haul_share);
+                    const Fixed work = std::min(boosted, t.required - t.done);
+                    const Fixed hours_default = task.days * Fixed::from_int(p.hours_per_day);
+                    const Fixed loads = work * kg / (hours_default * Fixed::from_int(zone_code::kLoadKg));
+                    auto it = std::find_if(pile_today_.begin(), pile_today_.end(), [&](const auto& e) { return e.first == settlement; });
+                    if (it == pile_today_.end()) {
+                        pile_today_.emplace_back(settlement, Fixed::zero());
+                        it = pile_today_.end() - 1;
+                    }
+                    if (cz->stone - it->second >= loads) {
+                        it->second += loads;
+                        stats_.pile_hours_saved += boosted - effective;
+                        stats_.pile_loads += loads;
+                        effective = boosted;
+                        ++stats_.pile_slots;
+                    }
+                }
+            }
             t.done = std::min(t.required, t.done + effective);
             ++taken[(chosen - 1) * kTaskSlots + static_cast<std::size_t>(pos) * 2 + s];
             Assignment a;
@@ -1642,6 +1671,13 @@ bool ConstructionSystem::load(Reader& in) {
     stats_ = Stats{};
     kin_cache_.clear();
     return true;
+}
+
+Fixed ConstructionSystem::pile_taken(SettlementId settlement) const noexcept {
+    for (const auto& [s, loads] : pile_today_) {
+        if (s == settlement) return loads;
+    }
+    return Fixed::zero();
 }
 
 }  // namespace galsim

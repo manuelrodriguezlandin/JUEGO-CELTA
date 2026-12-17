@@ -115,11 +115,13 @@ struct FoundingOptions {
     // of the hash and of the save in Una vida only.
     std::uint8_t mode = play_mode::kCommon;
     // Count the work of the zones (ADR 0055) from the departure, without any
-    // zone marked: the criteria compare "without zones" against "with zones"
-    // with the same counting. Off by default: the zones switch themselves on
-    // with the first zone or errand order, so games without them keep their
-    // hashes.
-    bool zones = false;
+    // zone marked (P510). In "Una vida", where the player's zone orders are
+    // vetoed, the community marks the suggested zones on the first day (P594),
+    // so the world is that of "El común" with them marked: the woodpile
+    // exists from the first day, wood is burnt every night and missed when short. Off, the zones
+    // switch themselves on with the first zone or errand order (the hashes of
+    // before P510 are those of a founding with zones = false).
+    bool zones = true;
     // Test option of the criteria tools (P105): force the class of the first
     // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
     // food_code::kAnyYear to draw it; and weather events forced into it (mask).

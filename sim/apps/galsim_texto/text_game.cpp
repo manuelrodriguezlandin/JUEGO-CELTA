@@ -496,6 +496,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // accepted by submit_order during play.
     for (const Order& o : game->world_.orders().all()) {
         if (o.submitted_day < start_day) continue;
+        if (game->life_ != nullptr && game->life_->by_community(o.id)) continue;  // P594: not the player's
         ScriptedOrder scripted;
         scripted.kind = o.kind;
         scripted.target = o.target;
@@ -747,6 +748,8 @@ void TextGame::report(std::ostream& out) {
     }
 
     show_food(out);
+    if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
+    if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
     // The houses that sleep with much cold (P382), one line.
@@ -776,6 +779,7 @@ void TextGame::report(std::ostream& out) {
     // The day of each line, to put the news in date order at the end (QA of Uxía:
     // the colds are gathered after the other events).
     std::vector<std::int64_t> line_day;
+    std::vector<const Event*> firewood;  // gathered after the loop (P510)
     std::int64_t line_of = reported_until_ + 1;
     const auto tag_lines = [&](std::int64_t next) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
@@ -953,6 +957,15 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kErrandBack:
                 if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
+            case event_kind::kFirewood:
+                firewood.push_back(&e);
+                break;
+            case event_kind::kAcornYear:
+                if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
+                break;
+            case event_kind::kAcornFull:
+                if (static_cast<SettlementId>(e.object) == castro_) lines.push_back(when + acorn_full_line(e));
+                break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
@@ -981,6 +994,10 @@ void TextGame::report(std::ostream& out) {
             default:
                 break;
         }
+    }
+    for (const auto& [day, line] : firewood_lines(firewood)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);
@@ -2241,11 +2258,14 @@ void TextGame::show_catalog(std::ostream& out) const {
 }
 
 void TextGame::show_orders(std::ostream& out) const {
-    if (world_.orders().empty()) {
+    const auto mine = [this](const Order& o) { return life_ == nullptr || !life_->by_community(o.id); };  // P594
+    const std::span<const Order> orders = world_.orders().all();
+    if (std::none_of(orders.begin(), orders.end(), mine)) {
         out << "No has dado ninguna orden.\n";
         return;
     }
-    for (const Order& o : world_.orders().all()) {
+    for (const Order& o : orders) {
+        if (!mine(o)) continue;
         const Proposal* proposal = assembly_ != nullptr ? assembly_->data().find(o.kind) : nullptr;
         out << "  " << o.id << ". «" << (proposal != nullptr ? proposal->name : order_kind_name(o.kind)) << "» para el "
             << format_date_es(date_from_days(world_.config().start_year, o.day)) << " (día " << o.day - start_day_

@@ -88,6 +88,7 @@ class AssemblySystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
+class ZonesSystem;
 
 using WorkId = std::uint32_t;
 inline constexpr WorkId kNoWork = 0;
@@ -152,6 +153,9 @@ struct BuildMaterial {
     Fixed carry_kg;
     std::uint16_t month_mask = 0;  // bit m = month m (0 = January)
     Fixed durability;              // of a roof of this material
+    // "del_monton" (P511): taken from the castro's pile of stone and clay that
+    // the zones gather (ZonesSystem, CastroZones::stone), when it has it.
+    bool from_pile = false;
 };
 
 struct BuildSource {
@@ -371,6 +375,9 @@ public:
     struct Stats {
         std::int64_t build_slots = 0;  // morning and afternoon slots of "construir"
         std::int64_t lost_slots = 0;   // of them, without a task
+        std::int64_t pile_slots = 0;   // of them, with the loads taken from the pile (P511)
+        Fixed pile_hours_saved;        // effective hours the pile saved (the hauling skipped)
+        Fixed pile_loads;              // loads taken from the pile
         std::int64_t minors = 0;       // under a task's minimum age assigned (must stay 0)
         std::array<Fixed, 12> repair_hours{};  // real hours of repairs by month
         Fixed hard_hours;                       // difficulty >= 5 when someone of the house could
@@ -390,6 +397,15 @@ public:
     // a slot x the work factor of the rest at its start, and the quality of
     // the tired one or two grades lower (P379).
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // The zones (P511, may be null): a task whose materials come from the pile
+    // ("del_monton") takes its loads from the castro's pile of stone and clay
+    // as the zones left it yesterday, if it has them, and skips its hauling
+    // part ("parte_acarreo"): each effective hour does 1 / (1 - share). The
+    // zones take today's loads out of the pile at the end of the day
+    // (pile_taken). Nothing is written in the zones.
+    void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // Loads taken from a settlement's pile today (derived, not saved).
+    Fixed pile_taken(SettlementId settlement) const noexcept;
 
     // Switches the construction on for `settlement` today: every house opens its
     // hut with part of it done (P37) and sleeps as P314 says. Call it after the
@@ -491,6 +507,9 @@ private:
     const FoodSystem* food_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
+    // Loads taken from the pile today, by settlement (derived, cleared each day).
+    std::vector<std::pair<SettlementId, Fixed>> pile_today_;
     std::vector<SettlementId> settlements_;  // sorted
     std::vector<Work> works_;                // index = id - 1
     std::vector<PersonState> people_;        // index = PersonId - 1

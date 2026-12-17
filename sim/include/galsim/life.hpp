@@ -193,6 +193,12 @@ public:
     // Sets the mode of a game that starts now (create_founding); `castro` is
     // the player's. False if the mode is unknown or a mode was already set.
     bool start(World& world, std::uint8_t mode, SettlementId castro);
+    // P594: in "Una vida" the community marks the help's zones on the first
+    // day (create_founding). Zone orders with an id up to `last` are the
+    // community's and are not vetoed; the player's later ones still are.
+    void allow_community_orders(OrderId last) noexcept { community_last_ = last; }
+    // The orders of the community (ids up to this one), not the player's (P594).
+    bool by_community(OrderId id) const noexcept { return community_last_ != kNoOrder && id <= community_last_; }
     std::uint8_t mode() const noexcept { return mode_; }
     SettlementId castro() const noexcept { return castro_; }
     // The person led in "Una vida" (kNobody until order 606, or after her death).
@@ -265,6 +271,7 @@ private:
 
     // Derived.
     std::vector<Approach> today_;
+    OrderId community_last_ = kNoOrder;  // P594 (saved at the end of the block in Una vida)
     std::int64_t today_day_ = -1;
 };
 

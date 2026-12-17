@@ -208,6 +208,9 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
     // "Una vida": the organiser has no voice (0054, question 18b), and the
     // person orders are only for the person the player is.
     // The zones and errands (ADR 0055) are the organiser's too.
+    if (order_kind::is_zone(order.kind) && order.id != kNoOrder && order.id <= community_last_) {
+        return order_reason::kNone;  // the community's zones of the first day (P594)
+    }
     if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
         order_kind::is_zone(order.kind)) {
         return order_reason::kNotInMode;
@@ -636,6 +639,7 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
     std::uint64_t h = hash_mix(kHashSeed, mode_);
     h = hash_mix(h, castro_);
     h = hash_mix(h, led_);
+    if (community_last_ != kNoOrder) h = hash_mix(h, community_last_);
     for (const Routine& r : routines_) {
         h = hash_mix(h, r.activity);
         h = hash_mix(h, r.place);
@@ -667,6 +671,7 @@ void LifeSystem::save(Writer& out) const {
     out.u32(static_cast<std::uint32_t>(outlook_.bedridden.size()));
     for (const PersonId id : outlook_.bedridden) out.u32(id);
     out.u32(outlook_.food_asker);
+    out.u32(community_last_);  // P594; a block of before ends above
 }
 
 bool LifeSystem::load(Reader& in) {
@@ -678,6 +683,7 @@ bool LifeSystem::load(Reader& in) {
         led_ = kNobody;
         routines_ = {};
         outlook_ = Outlook{};
+        community_last_ = kNoOrder;
         return true;
     }
     if (in.u64() != data_.fingerprint) return false;
@@ -706,7 +712,9 @@ bool LifeSystem::load(Reader& in) {
     }
     for (std::uint32_t i = 0; i < count; ++i) outlook.bedridden.push_back(in.u32());
     outlook.food_asker = in.u32();
+    const OrderId community = in.ok() && !in.at_end() ? in.u32() : kNoOrder;
     if (!in.ok()) return false;
+    community_last_ = community;
     mode_ = mode;
     castro_ = castro;
     led_ = led;

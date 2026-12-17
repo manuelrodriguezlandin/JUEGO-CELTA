@@ -1538,6 +1538,8 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
         check_text(where, rec, "unidad", errors)
         num(where, rec, "carga_kg", 1, 200)
         num(where, rec, "duracion", 0.1, 2)
+        if "del_monton" in rec and not isinstance(rec["del_monton"], bool):
+            errors.append(f"{where}: 'del_monton' debe ser true o false (P511)")
         months(where, rec)
     tasks = {}
     for where, rec in by_type["tarea"]:
@@ -1726,6 +1728,10 @@ NEEDS_PARAMETERS = {
     "edad_madura": ("anios", 30, 70, "int"),
     "edad_vieja": ("anios", 40, 90, "int"),
     "frio_catarro": ("factor", 1, 5, "num"),
+    "fuego_pobre_c": ("grados", 0, 10, "num"),
+    "fuego_pobre_catarro": ("factor", 1, 5, "num"),
+    "fuego_pobre_secar": ("factor", 1, 10, "num"),
+    "sin_lena_c": ("grados", 0, 15, "num"),
     "frio_catarro_mucho": ("factor", 1, 5, "num"),
     "umbral_noche_muy_fria": ("grados", 1, 20, "int"),
     "catarro_dias_min": ("dias", 1, 30, "int"),
@@ -1897,6 +1903,9 @@ ZONES_PARAMETERS = {
     "hectareas_campo_casa": ("hectareas", 0, 20, "num"),
     "meses_siega_desde": ("mes", 1, 12, "int"),
     "meses_siega_hasta": ("mes", 1, 12, "int"),
+    "lena_aviso_dias": ("dias", 0, 60, "int"),
+    "lena_reaccion_casas": ("casas", 1, 20, "int"),
+    "lena_inicial_dias": ("dias", 0, 60, "int"),
 }
 
 
@@ -1981,6 +1990,18 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
                       and is_number(rec.get("umbral_resiente")) and 0 <= rec.get("umbral_resiente") <= 1)
                 if not ok:
                     errors.append(f"{where}: reserva_ha > 0, inicio 0-1, crecimiento 0-2, cupo 0-1 y umbral_resiente 0-1")
+            if "bellota_sitios" in rec:
+                site_ids = {r.get("id") for r in records if r.get("tipo") == "sitio"}
+                bs = rec.get("bellota_sitios")
+                rng_ok = lambda v, lo, hi: (isinstance(v, list) and len(v) == 2 and all(is_number(x) for x in v)
+                                            and lo <= v[0] <= v[1] <= hi)
+                if (not isinstance(bs, list) or not bs or any(s not in site_ids for s in bs)
+                        or not months_ok(rec.get("bellota_meses"))
+                        or not rng_ok(rec.get("bellota_por_hora"), 0, 100000)
+                        or not rng_ok(rec.get("bellota_anio"), 0, 5)
+                        or not is_int(rec.get("bellota_max_semanas")) or not 0 <= rec.get("bellota_max_semanas") <= 52):
+                    errors.append(f"{where}: bellota (P512): bellota_sitios conocidos, bellota_meses, bellota_por_hora y "
+                                  "bellota_anio [mín, máx], bellota_max_semanas 0-52")
             if "meses_consumo_alto" in rec:
                 if not months_ok(rec.get("meses_consumo_alto")) or not all(
                         is_number(rec.get(k)) and 0 <= rec.get(k) <= 100 for k in ("consumo_casa_alto", "consumo_casa_bajo")):

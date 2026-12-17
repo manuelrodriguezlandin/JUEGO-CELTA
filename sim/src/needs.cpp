@@ -13,6 +13,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/skills.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim {
 
@@ -146,6 +147,10 @@ constexpr ParamSlot kNeedsParameters[] = {
     ip("edad_vieja", "anios", &NP::elder_age, 40, 90),
     fp("frio_catarro", "factor", &NP::cold_mult, Fixed::lit(1), Fixed::lit(5)),
     fp("frio_catarro_mucho", "factor", &NP::cold_mult_much, Fixed::lit(1), Fixed::lit(5)),
+    fp("fuego_pobre_c", "grados", &NP::poor_fire_c, Fixed::lit(0), Fixed::lit(10)),
+    fp("fuego_pobre_catarro", "factor", &NP::poor_fire_cold, Fixed::lit(1), Fixed::lit(5)),
+    fp("fuego_pobre_secar", "factor", &NP::poor_fire_dry, Fixed::lit(1), Fixed::lit(10)),
+    fp("sin_lena_c", "grados", &NP::no_fire_c, Fixed::lit(0), Fixed::lit(15)),
     ip("umbral_noche_muy_fria", "grados", &NP::very_cold_night, 1, 20),
     ip("catarro_dias_min", "dias", &NP::cold_days_min, 1, 30),
     ip("catarro_dias_max", "dias", &NP::cold_days_max, 1, 30),
@@ -409,6 +414,9 @@ struct Wet {
     std::int32_t longest = 0;
 };
 
+// Minutes to dry at home without any fire (P510): far beyond a day, nothing dries.
+constexpr std::int32_t kNoDrying = std::int32_t{1} << 20;
+
 // Minutes to cover `share` of kWhole at `minutes_for_whole`, rounded up.
 std::int32_t minutes_for(std::int64_t share, std::int32_t minutes_for_whole) noexcept {
     return static_cast<std::int32_t>((share * minutes_for_whole + kWhole - 1) / kWhole);
@@ -578,6 +586,12 @@ const DayWeather& NeedsSystem::weather_today(const World& world) const {
     return weather_.today(world, food_->data(), &food_->weather());
 }
 
+const DayWeather& NeedsSystem::weather_tomorrow(const World& world) const {
+    static const DayWeather kDryDay{};
+    if (food_ == nullptr) return kDryDay;
+    return tomorrow_.ahead(world, food_->data(), &food_->weather(), 1);
+}
+
 Fixed NeedsSystem::respiratory_share(SettlementId settlement, std::int64_t age_years) const noexcept {
     if (test_.no_health || !enabled_for(settlement)) return Fixed::zero();
     const NeedsParams& p = data_.params;
@@ -721,7 +735,6 @@ NeedsSystem::Exposure NeedsSystem::exposure(const World& world, PersonId id) con
 NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id, const PersonNeeds& person_needs,
                                                  const DayWeather& w, std::int32_t month, std::size_t site,
                                                  const DayOrders* orders, std::size_t night_place) const {
-    (void)world;
     if (night_place >= kSites) night_place = site;
     Exposure e;
     e.worked.fill(Fixed::one());
@@ -741,7 +754,14 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
     }
     // Home is the shelter (or nothing) for a house without a hut: it leaks with a storm.
     const bool shelter_home = site == kShelter || site == kOpenAir;
-    const std::int32_t home_dry = shelter_home ? p.dry_shelter_min : p.dry_hearth_min;
+    std::int32_t home_dry = shelter_home ? p.dry_shelter_min : p.dry_hearth_min;
+    // The hearth of tonight (P510): a poor fire dries slower; without fire nothing dries at home.
+    const std::uint8_t hearth = hearth_of(world, id);
+    if (hearth == zone_code::kFirePoor) {
+        home_dry = static_cast<std::int32_t>(std::max<std::int64_t>(1, (Fixed::from_int(home_dry) * p.poor_fire_dry).round_int()));
+    } else if (hearth == zone_code::kFireNone) {
+        home_dry = kNoDrying;
+    }
     const std::int32_t tolerance = p.wet_tolerance_min;
     Wet wet;
     if (n->wet_min > 0) {
@@ -919,6 +939,8 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
         return world.stream(hash_mix(hash_mix(hash_mix(kHashSeed, kHealthTag), id), static_cast<std::uint64_t>(today)));
     };
     const bool cold_or_wet = n.cold >= p.cold_night || e.excess_min > 0 || e.wet_night;
+    // The smoke of a poor fire (P510), for whoever sleeps at home tonight.
+    const bool smoke = house.hearth == zone_code::kFirePoor && (n.flags & kSleptAway) == 0;
     const bool cared = n.cared != 0;
     if (n.contagious_days > 0) --n.contagious_days;
     switch (n.health) {
@@ -957,6 +979,7 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
             if (n.health == kFever) {
                 Fixed comp = complication(world, id, n, age_years);
                 if (cold_or_wet) comp = comp * p.comp_cold_wet;
+                if (smoke) comp = comp * p.poor_fire_cold;
                 if (!cared) comp = comp * p.comp_uncared;
                 if (agenda_ != nullptr && agenda_->planned_day() == today && out_of_bed(id)) comp = comp * p.comp_out;
                 Rng rng = stream();
@@ -993,6 +1016,7 @@ bool NeedsSystem::run_health(World& world, PersonId id, PersonNeeds& n, const Ex
     } else if (n.cold >= p.cold_night) {
         base = base * p.cold_mult;
     }
+    if (smoke) base = base * p.poor_fire_cold;
     const Fixed p_season = std::min(Fixed::one(), vuln == Fixed::one() ? base : base * vuln);
     const Fixed wet_season = season == kSeasonCold ? Fixed::one() : season == kSeasonMild ? p.wet_season_mild : p.wet_season_warm;
     const Fixed p_wet = e.excess_min > 0 ? std::min(Fixed::one(), Fixed::from_raw(p.wet_k.raw() * e.excess_min / 60) * wet_season * vuln)
@@ -1116,17 +1140,22 @@ void NeedsSystem::on_day(World& world) {
     }
     const std::array<Fixed, kSites>& walk = walk_;
     // The night of each place to sleep this day, dry and wet (§24.3).
-    std::array<std::array<Fixed, kSites>, 2> night_quality{};
-    std::array<std::array<std::int32_t, kSites>, 2> night_cold{};
-    for (std::size_t wet = 0; wet < 2; ++wet) {
-        for (std::size_t k = 0; k < kSites; ++k) {
-            const SleepSite& site = data_.sites[k];
-            Fixed felt = night + site.shelter_c + p.clothes_c + (site.bed ? p.bed_c : Fixed::zero());
-            if (wet != 0) felt = felt - p.wet_night_c;
-            const Fixed cold = std::max(Fixed::zero(), p.comfort_c - felt);
-            const Fixed factor = std::max(Fixed::zero(), Fixed::one() - p.cold_quality_k * cold);
-            night_quality[wet][k] = std::max(p.cold_quality_min, site.quality * factor);
-            night_cold[wet][k] = static_cast<std::int32_t>(cold.round_int());
+    // By hearth (P510: full, poor, none; the open air has no hearth to lose).
+    std::array<std::array<std::array<Fixed, kSites>, 2>, 3> night_quality{};
+    std::array<std::array<std::array<std::int32_t, kSites>, 2>, 3> night_cold{};
+    for (std::size_t fire = 0; fire < 3; ++fire) {
+        const Fixed lost = fire == zone_code::kFirePoor ? p.poor_fire_c : fire == zone_code::kFireNone ? p.no_fire_c : Fixed::zero();
+        for (std::size_t wet = 0; wet < 2; ++wet) {
+            for (std::size_t k = 0; k < kSites; ++k) {
+                const SleepSite& site = data_.sites[k];
+                Fixed felt = night + site.shelter_c + p.clothes_c + (site.bed ? p.bed_c : Fixed::zero());
+                if (k != kOpenAir) felt = felt - lost;
+                if (wet != 0) felt = felt - p.wet_night_c;
+                const Fixed cold = std::max(Fixed::zero(), p.comfort_c - felt);
+                const Fixed factor = std::max(Fixed::zero(), Fixed::one() - p.cold_quality_k * cold);
+                night_quality[fire][wet][k] = std::max(p.cold_quality_min, site.quality * factor);
+                night_cold[fire][wet][k] = static_cast<std::int32_t>(cold.round_int());
+            }
         }
     }
     const DayWeather& weather = weather_today(world);
@@ -1145,6 +1174,7 @@ void NeedsSystem::on_day(World& world) {
         }
         houses_.push_back(HouseHealth{});
         houses_.back().id = h;
+        if (zones_ != nullptr) houses_.back().hearth = zones_->hearth(all[id - 1].home, h);
         return houses_.back();
     };
     for (const PersonId id : people.living()) {
@@ -1194,11 +1224,13 @@ void NeedsSystem::on_day(World& world) {
         // The night (awake with the order 602 p0 = 2: no rest at all).
         const std::size_t wet_night = e.wet_night ? 1 : 0;
         const bool awake = orders != nullptr && orders->night == 2;
-        const Fixed quality = awake ? Fixed::zero() : night_quality[wet_night][night_code];
+        // The house's hearth, unless sleeping out (602 p0 = 1: the open air or away).
+        const std::size_t fire = night_code == site_code ? house.hearth : zone_code::kFireFull;
+        const Fixed quality = awake ? Fixed::zero() : night_quality[fire][wet_night][night_code];
         n.evening_level = end;
         n.sleep_quality = quality;
         n.site = static_cast<std::uint8_t>(night_code);
-        n.cold = night_cold[wet_night][night_code];
+        n.cold = night_cold[fire][wet_night][night_code];
         n.cold_nights = n.cold >= p.cold_night ? n.cold_nights + 1 : std::max(0, n.cold_nights - 1);
         n.flags = static_cast<std::uint8_t>(n.flags & ~kSleptAway);
         if (night_code != site_code) n.flags = static_cast<std::uint8_t>(n.flags | kSleptAway);
@@ -1406,6 +1438,12 @@ bool NeedsSystem::load(Reader& in) {
         if ((people_[i].flags & kDying) != 0) dying_.push_back(static_cast<PersonId>(i + 1));
     }
     return true;
+}
+
+std::uint8_t NeedsSystem::hearth_of(const World& world, PersonId id) const noexcept {
+    if (zones_ == nullptr || agenda_ == nullptr || id == kNobody || id > world.people().size()) return zone_code::kFireFull;
+    const PersonId house = agenda_->household_of(id);
+    return zones_->hearth(world.people().all()[id - 1].home, house != kNobody ? house : id);
 }
 
 }  // namespace galsim

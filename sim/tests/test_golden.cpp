@@ -154,7 +154,14 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food, the skills, the construction or
-// the needs change. Last update: P505 (small children never alone by day:
+// the needs or the zones change. Last update: P592 (ADR 0059): a house whose
+// acorn store is full stops going to the oak zone and eats the overflow the
+// next day as wild food (before: 0xD53FC38867F79335). Before: P510-P512: the zones
+// count from the founding (the woodpile burns every night; short of wood,
+// people go for it in the afternoon and some houses burn poor fire, which the
+// needs feel; the works take clay from the pile; the oak zones bring acorns),
+// and wood is gathered at 0.4-0.8 loads an hour. Without the zones the hash is
+// the one before, 0x1A26C940B4E182EF (checked below). Before: P505 (small children never alone by day:
 // someone of the house at home, near home, a kinswoman or someone put to
 // "cuidar", morning and afternoon, which moves the slots of a few people
 // every day; its draws use purpose 7 of the agenda stream, after the zones;
@@ -195,7 +202,15 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x1A26C940B4E182EFULL;
+    constexpr std::uint64_t kExpected = 0x5CB7326155FAAA33ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
+
+    // Without the zones, the founding of before P510.
+    FoundingOptions no_zones;
+    no_zones.zones = false;
+    FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
+    REQUIRE_MESSAGE(before, before.error);
+    before.world->step_days(10 * kDaysPerYear);
+    CHECK(before.world->state_hash() == 0x1A26C940B4E182EFULL);
 }

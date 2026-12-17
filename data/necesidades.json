@@ -652,6 +652,42 @@
       "nota": "× esto con frío ≥ umbral_noche_muy_fria (§27.2)."
     },
     {
+      "id": "fuego_pobre_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "P510: noche de fuego pobre (la leñera no llega y se quema tojo, brezo o leña verde o húmeda): grados de abrigo que se pierden. La leña verde o húmeda humea y calienta poco; el tojo y el brezo secos arden vivos pero se consumen enseguida, así que el calor no dura la noche (Iria) [RECONSTRUCCIÓN]. El orden casa con fuego > fuego pobre > sin fuego > abrigo de ramas es el de Iria (trabajo-tiempos §5.1) [RECONSTRUCCIÓN]."
+    },
+    {
+      "id": "fuego_pobre_catarro",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "P510: el humo de la leña húmeda multiplica esa noche el riesgo de coger un catarro y de que la fiebre pase a mal de pecho (que el humo agrava lo respiratorio: salud-medicina-y-curacion.md; la cifra es equilibrio)."
+    },
+    {
+      "id": "fuego_pobre_secar",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "P510: con fuego pobre la ropa tarda esto más en secarse junto al hogar (la mitad de rápido)."
+    },
+    {
+      "id": "sin_lena_c",
+      "tipo": "parametro",
+      "unidad": "grados",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "P510: noche sin fuego (leñera vacía y además temporal o nadie de 12 o más sano en la casa para traer tojo): grados que se pierden (la cabaña pasa de 9 a 5) y no se seca nada en casa [RECONSTRUCCIÓN, equilibrio]."
+    },
+    {
       "id": "umbral_noche_muy_fria",
       "tipo": "parametro",
       "unidad": "grados",

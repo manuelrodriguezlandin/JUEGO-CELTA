@@ -135,8 +135,8 @@
    "edad_min": 12,
    "unidad": "cargas",
    "por_hora": [
-    0.25,
-    0.5
+    0.4,
+    0.8
    ],
    "modelo": "rebrote",
    "reserva_ha": 100,
@@ -155,7 +155,7 @@
    "consumo_casa_alto": 1.0,
    "consumo_casa_bajo": 0.4,
    "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-   "nota": "Una carga es lo que se lleva a la espalda (unos 25 kg). Cortar, rajar y acarrear: 0,25–0,5 cargas por hora útil. El monte cercano se aclara con los años (paleoambiente): 100 cargas por hectárea que rebrotan un 25 % al año. Gasto del hogar: 1 carga por casa y día de noviembre a marzo y 0,4 el resto (unas 5,9 t por casa y año), [RECONSTRUCCIÓN] por analogía dentro del rango de trabajo-tiempos §5.1 (15–30 kg al día en invierno y 5–12 kg el resto); cortar y el rebrote, equilibrio sin fuente; la leña aún no calienta en las necesidades.",
+   "nota": "Una carga es lo que se lleva a la espalda (unos 25 kg). Cortar, rajar y acarrear: 0,4–0,8 cargas por hora útil (P510, revisión de Iria: la biblia da unas 0,6, 0,3–1, con el camino; trabajo-tiempos §5.1). El monte cercano se aclara con los años (paleoambiente): 100 cargas por hectárea que rebrotan un 25 % al año. Gasto del hogar: 1 carga por casa y día de noviembre a marzo y 0,4 el resto (unas 5,9 t por casa y año), [RECONSTRUCCIÓN] por analogía dentro del rango de trabajo-tiempos §5.1 (4–40 kg al día; Iria, 17-12); cortar y el rebrote, equilibrio sin fuente. Sin leña en la leñera la casa quema tojo o leña verde (fuego pobre, necesidades.json).",
    "certeza": "equilibrio"
   },
   {
@@ -327,8 +327,25 @@
    ],
    "hectareas_utiles": 10,
    "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
-   "nota": "Avellana (628 kcal/100 g), moras, endrinas, setas y verduras (silvestres.json). En octubre y noviembre casi todo el trabajo es la bellota, que ya cuenta la comida (fecha_bellota): de ahí el factor bajo. Equilibrio sin fuente para las horas.",
-   "certeza": "equilibrio"
+   "nota": "Avellana (628 kcal/100 g), moras, endrinas, setas y verduras (silvestres.json). En octubre y noviembre casi todo el trabajo es la bellota, que ya cuenta la comida (fecha_bellota): de ahí el factor bajo. Equilibrio sin fuente para las horas. P512: en octubre y noviembre, lo que trae una zona de recolección en un robledal es bellota y va al almacén de bellota de las casas (el de la norma 108), hasta 8 semanas de la casa: 1 500–4 000 kcal por hora de zona (P512 pedía 2 000–6 000 y bajar a esto si el almacén se llenaba antes de mediados de noviembre: con 2 000–6 000 se llenaba en 71 de cada 100 años, medido por Antía el 17-12), netas de recoger, secar, descascarillar, quitar el amargor y moler (aclaración de Iria), × un factor del año (vecería) de 0,1–1,8 sorteado el 1 de septiembre. Que se guardaba bellota es [CONSENSO]: en As Laias aparece en los contenedores junto al cereal (Álvarez González et al. 2020) y en Crastoeiro es el fruto silvestre constante (Seabra et al. 2018, p. 370). La vecería del roble (años de mucha y de poca bellota) es conocimiento ecológico general [SIN VERIFICAR, sin fuente en la biblia]; las cifras, el tope de 8 semanas y el rango 0,1–1,8 son equilibrio.",
+   "certeza": "equilibrio",
+   "bellota_sitios": [
+    "robledal_vaguada",
+    "robledal_valle"
+   ],
+   "bellota_meses": [
+    10,
+    11
+   ],
+   "bellota_por_hora": [
+    1500,
+    4000
+   ],
+   "bellota_anio": [
+    0.1,
+    1.8
+   ],
+   "bellota_max_semanas": 8
   },
   {
    "id": "piedra_barro",
@@ -1231,6 +1248,33 @@
    "unidad": "mes",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "…al 8 (agosto): «sí, pero después de la siega».",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lena_aviso_dias",
+   "tipo": "parametro",
+   "valor": 7,
+   "unidad": "dias",
+   "documento": "docs/decisiones/provisionales.md",
+   "nota": "P510: si la leñera queda para menos de estos días (al gasto del mes), la gente va a por leña por su cuenta, por la tarde, quitando horas a lo que puede esperar. Si las horas de más pasan de 500 al año, subir a 10.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lena_reaccion_casas",
+   "tipo": "parametro",
+   "valor": 3,
+   "unidad": "casas",
+   "documento": "docs/decisiones/provisionales.md",
+   "nota": "P510: con la leñera corta va una persona por cada tantas casas (redondeando hacia arriba), una por casa como mucho; quien ya trae leña esa tarde cuenta.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lena_inicial_dias",
+   "tipo": "parametro",
+   "valor": 10,
+   "unidad": "dias",
+   "documento": "docs/decisiones/provisionales.md",
+   "nota": "P510 (añadido por Antía al medir): la leñera con la que empieza a contarse, en días del gasto del mes. El grupo que funda sale con leña del castro viejo para unos días; sin ella, el primer mes de la partida era de fuego pobre para todas las casas, hiciera lo que hiciera el jugador. P595 (Roi): 10 confirmado, horquilla 7-14 (con menos de 7 la reacción salta el primer día; con más de 14 la leñera no se nota hasta abril). Equilibrio sin fuente.",
    "certeza": "equilibrio"
   }
  ]

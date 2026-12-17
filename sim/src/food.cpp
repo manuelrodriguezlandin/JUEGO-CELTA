@@ -995,6 +995,7 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
 }
 
 void FoodSystem::on_day(World& world) {
+    acorns_filled_.clear();
     if (settlements_.empty()) return;
     const Date date = world.date();
     if (date.day_of_year == data_.climate.year_start_day) draw_year(world, date.year);
@@ -1177,11 +1178,28 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         // What members brought yesterday from the zones (ADR 0055).
         if (zones_ != nullptr) {
+            // P512, P592: the acorns go to the house's store up to
+            // bellota_max_semanas of the house; what does not fit is eaten
+            // fresh or roasted as the rest of the wild food, and the house is
+            // full for this autumn (the zones read acorns_filled()).
+            const std::int64_t acorn_cap = need * 7 * zones_->data().kinds[zone_code::kGather].acorn_max_weeks;
+            bool filled = false;
             for (const PersonId id : members) {
                 const std::int64_t kcal = zones_->delivered_kcal(id);
                 t.food += kcal;
                 ledger.wild += kcal;
+                const std::int64_t acorns = zones_->delivered_acorns(id);
+                if (acorns <= 0) continue;
+                const std::int64_t stored = std::clamp<std::int64_t>(acorn_cap - t.acorns, 0, acorns);
+                t.acorns += stored;
+                ledger.acorns_gathered += stored;
+                if (stored < acorns) {
+                    t.food += acorns - stored;
+                    ledger.wild += acorns - stored;
+                    filled = true;
+                }
             }
+            if (filled) acorns_filled_.push_back(house);
         }
         // The meals of each member (P372-P373) and the need of those who eat:
         // with everyone at both meals, need_eaten == need and nothing changes.
