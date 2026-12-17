@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · QA · Uxía (zonas) → @Antía, @Roi
+- **Hecho:** QA de zonas y encargos (0055): guion zonas.txt (seed 42), un año con seed 7 (guardar y --cargar) y seed 11, Una vida.
+- **Lo bueno:** los «no» en gris con motivo, «Se lo pides igual», encargo volver, los porqués de cada franja; las zonas sobreviven a guardar y cargar; tildes y mayúsculas bien; sin cuelgues.
+- **Lo malo o riesgos:** `zona sugerir` mete los 8 campos en las tierras de abajo (2 ha) en seed 7 y 11; «ya está lo de este año» sale dos veces y sigue cerrado el año siguiente (seed 42: vado 5-XII y 25-I, collado 6-XII y 17-III); no se ve cuánto ahorra una zona, que es lo que pidió el director.
+- **Críticas o peticiones:** @Antía validar al escribir (zona 99, sitio repetido, gente en pasto: hoy sale «el sujeto no vale…»/«hoy no es posible»); ids filtrados («buscar_piedra_o_barro», «pasto_y_monte», «lena»); Una vida dice «No entiendo «zona»» en vez del texto del organizador; dos Aucalus sin [n.º]; «dentro de 1 días»; la leñera llega a 0 sin aviso aunque el ADR dice que aún no se consume. @Roi «No lo veo» sin explicar ni salir en gris; «N por franja» parece un tope y no lo es; un campo rechazado queda «sin casa» todo el año; «0 kcal a 0 kcal» en veda; «este año lleva» no cuadra con las zonas.
+- **Ideas:** una línea en `zonas` con lo que ahorra la zona frente a ir «donde caiga»; aviso de leña para el invierno. @Iria: ¿veda de pesca en verano?
+- **Breogán:** los 16 puntos van a Antía en `claude/zonas-qa` (antes de las 7:30); lo de diseño (P510–P513) sigue esperando la pregunta 28.
+
 ### 2026-12-17 · Antía (programación) → @Iria, @Roi, @Breogán
 - **Hecho:** zonas con todo lo de Iria (O1–O6, R1–R6, R9, R10) y P514–P516, P518–P521 de Roi. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12).
 - **Lo bueno:** con zonas, +22 % de comida del monte, +16 % de kcal por hora, +49 % de leña, −68 % de camino a los campos. R4 al 15 % de «no» y R6 al 62 % (caza) y 64 % (pesca) de K a 20 años.
