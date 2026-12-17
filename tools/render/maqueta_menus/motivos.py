@@ -15,6 +15,7 @@ Standard library only.
 """
 import math
 import os
+import random
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "motivos")
 
@@ -286,13 +287,243 @@ def triquetra_licencia(size=64):
     return svg(size, size, body)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# v5i (17-12): the granite lintel of the El común header (granito-cabecera) and, apart, a slate variant with a
+# fossil (cabecera-pizarra-fosil) that is NOT used in the mock-up (Castrolandín is granite; the director decides).
+# Geology after Iria (docs/historia/castros/castrolandin.md §1.3 and her note of 17-12): medium to coarse grain,
+# grey glassy quartz, white or cream feldspar, white mica that glints and black mica; a pale quartz or aplite vein and
+# a little rust in the cracks; no big feldspar crystals (not checked in Cuntis). Crustose lichens grey, white and
+# yellow-green, moss in the joints, a touch of orange. Petroglyph of the area (Campo Lameiro, ~12 km): concentric
+# rings with a central cup and a groove leaving it, and loose cups; pecked, wide, shallow and worn.
+# Everything in relief stays outside the text zone (HEAD_FREE: x ranges with no text, measured on the page).
+
+HEAD_W, HEAD_H = 1600, 66
+FACE_Y0, FACE_Y1 = 9, 55                  # the dressed face where the text sits
+# x ranges free of text in the header (CSS px of the 1600 px stage), measured with the page laid out:
+HEAD_FREE = [(0, 88), (293, 326), (925, 958), (1130, 1216), (1528, 1600)]
+# joints between the three blocks: they take the place of the two separators of the header (.vsep, hidden)
+HEAD_JOINTS = [309, 941]
+
+
+def _blob(rng, cx, cy, r, n=14, rough=0.35):
+    """An irregular closed blob (lichen thallus, chip, weathering pan)."""
+    pts_ = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        rr = r * (1 + rough * (rng.random() * 2 - 1))
+        pts_.append((cx + rr * math.cos(a), cy + rr * 0.8 * math.sin(a)))
+    d = f"M{pts_[0][0]:.1f} {pts_[0][1]:.1f}"
+    for i in range(n):
+        p0, p1 = pts_[i], pts_[(i + 1) % n]
+        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+        d += f" Q{p0[0]:.1f} {p0[1]:.1f} {mx:.1f} {my:.1f}"
+    return d + "Z"
+
+
+def _grain_filter(fid, freq, seed, table, color):
+    """Mineral grains as thresholded noise: a flat colour where the noise passes the table."""
+    return (f'<filter id="{fid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+            f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="2" seed="{seed}" result="n"/>'
+            f'<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="a"/>'
+            f'<feComponentTransfer in="a" result="m"><feFuncA type="discrete" tableValues="{table}"/></feComponentTransfer>'
+            f'<feFlood flood-color="{color}"/><feComposite in2="m" operator="in"/></filter>')
+
+
+def _pecked(rng, path_pts, width=3.4, depth=0.5):
+    """A pecked groove: a soft wide shadow, a lit lower lip and the pick marks along it."""
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in path_pts)
+    out = (f'<path d="{d}" fill="none" stroke="#000" stroke-opacity="{depth}" stroke-width="{width}" '
+           f'stroke-linecap="round" stroke-linejoin="round" filter="url(#soft)"/>'
+           f'<path d="{d}" fill="none" stroke="#fff3df" stroke-opacity=".10" stroke-width="1" transform="translate(0 1.3)" '
+           f'stroke-linecap="round"/>')
+    for (x0, y0), (x1, y1) in zip(path_pts, path_pts[1:]):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        for k in range(max(1, int(seg / 1.6))):
+            t = rng.random()
+            x, y = x0 + (x1 - x0) * t + rng.gauss(0, 0.6), y0 + (y1 - y0) * t + rng.gauss(0, 0.6)
+            out += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.45 + rng.random() * 0.5:.2f}" fill="#0c0a08" fill-opacity="{0.25 + rng.random() * 0.25:.2f}"/>'
+    return out
+
+
+def _ring(cx, cy, r, gap_from=None, gap_to=None, n=64):
+    pts_ = []
+    for i in range(n + 1):
+        a = 2 * math.pi * i / n
+        if gap_from is not None and gap_from < a < gap_to:
+            continue
+        pts_.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts_
+
+
+def _cup(cx, cy, r):
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r + 0.9:.1f}" fill="#000" fill-opacity=".22" filter="url(#soft)"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#cup)"/>'
+            f'<path d="M{cx - r * 0.8:.1f} {cy + r * 0.55:.1f} A{r} {r} 0 0 0 {cx + r * 0.8:.1f} {cy + r * 0.55:.1f}" '
+            f'fill="none" stroke="#fff1da" stroke-opacity=".14" stroke-width=".9"/>')
+
+
+def _free(x, pad=0):
+    return any(a + pad <= x <= b - pad for a, b in HEAD_FREE)
+
+
+def granito_cabecera():
+    rng = random.Random(1717)
+    W, H = HEAD_W, HEAD_H
+    # Outline of the lintel: straight top (it meets the edge of the screen), a chipped lower arris.
+    bottom = []
+    x = 0.0
+    while x < W:
+        bottom.append((x, H - 3.2 - abs(rng.gauss(0, 1.1)) - (2.2 if rng.random() < 0.06 else 0)))
+        x += 6 + rng.random() * 10
+    bottom.append((W, H - 3))
+    outline = "M0 0 H1600 V" + f"{H - 3}" + " " + " ".join(f"L{px:.1f} {py:.1f}" for px, py in reversed(bottom)) + " Z"
+    defs = ('<clipPath id="stone"><path d="' + outline + '"/></clipPath>'
+            '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>'
+            '<filter id="soft3" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'
+            '<radialGradient id="cup" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#0b0907" stop-opacity=".75"/>'
+            '<stop offset=".7" stop-color="#14110d" stop-opacity=".45"/><stop offset="1" stop-color="#1d1915" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="arris" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#8c8579"/><stop offset=".12" stop-color="#5d5850"/><stop offset=".5" stop-color="#4b4741"/>'
+            '<stop offset=".88" stop-color="#3f3b36"/><stop offset="1" stop-color="#2a2723"/></linearGradient>'
+            '<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16120e" stop-opacity="0"/>'
+            '<stop offset=".2" stop-color="#16120e" stop-opacity=".58"/><stop offset=".8" stop-color="#16120e" stop-opacity=".58"/>'
+            '<stop offset="1" stop-color="#16120e" stop-opacity="0"/></linearGradient>'
+            # one noise posterised into the minerals: biotite (black), quartz (grey, glassy, three tones), feldspar
+            # (cream and white); medium to coarse grain, no big feldspar crystals
+            '<filter id="gran" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+            '<feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="3" seed="5"/>'
+            '<feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"/>'
+            '<feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-.45"/><feFuncG type="linear" slope="1.9" intercept="-.45"/>'
+            '<feFuncB type="linear" slope="1.9" intercept="-.45"/></feComponentTransfer>'
+            '<feComponentTransfer><feFuncR type="discrete" tableValues=".20 .34 .38 .42 .45 .48 .52 .60 .68 .74"/>'
+            '<feFuncG type="discrete" tableValues=".19 .33 .37 .41 .44 .47 .51 .58 .66 .71"/>'
+            '<feFuncB type="discrete" tableValues=".18 .32 .36 .39 .42 .45 .48 .54 .61 .66"/></feComponentTransfer></filter>'
+            + _grain_filter("bt", ".7", 13, "0 0 0 0 0 0 0 0 0 0 0 .9", "#151311")
+            + '<filter id="fine" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2" '
+              'numOctaves="1" seed="21"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 -.2"/></filter>')
+    body = f'<g clip-path="url(#stone)"><rect width="{W}" height="{H}" fill="url(#arris)"/>'
+    # Three blocks, each a little different in tone.
+    edges = [0] + HEAD_JOINTS + [W]
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        tint = ["#000", "#3a2a1a", "#000"][i]
+        body += f'<rect x="{a}" width="{b - a}" height="{H}" fill="{tint}" fill-opacity="{[.0, .07, .05][i]}"/>'
+    body += (f'<rect width="{W}" height="{H}" filter="url(#gran)" opacity=".92"/>'
+             f'<rect width="{W}" height="{H}" filter="url(#bt)" opacity=".8"/>'
+             f'<rect width="{W}" height="{H}" filter="url(#fine)"/>')
+    # The dressed face: smoother and darker where the text goes (soft-edged), the live rock only at the arrises.
+    body += (f'<rect x="0" y="{FACE_Y0}" width="{W}" height="{FACE_Y1 - FACE_Y0}" fill="url(#face)"/>'
+             f'<rect x="88" y="{FACE_Y0 + 5}" width="{W - 180}" height="{FACE_Y1 - FACE_Y0 - 10}" fill="#16120e" opacity=".32" filter="url(#soft3)"/>')
+    # Lit top arris (the light comes from above) and a shadowed lower one.
+    body += (f'<rect width="{W}" height="1.4" fill="#cfc6b6" opacity=".35"/>'
+             f'<rect y="{H - 9}" width="{W}" height="9" fill="#000" opacity=".22" filter="url(#soft)"/>')
+    # A natural weathering pan (pía) on the top arris of the third block: a soft hollow, not a carving.
+    body += f'<path d="{_blob(rng, 1566, 3.5, 7, 16, .25)}" fill="#1b1814" opacity=".35" filter="url(#soft)"/>'
+    # Joints between blocks: a dark irregular seam with moss in it, a hair of rust in a crack nearby.
+    for jx in HEAD_JOINTS:
+        pts_ = [(jx + rng.gauss(0, .8), y) for y in range(0, H + 1, 6)]
+        d = "M" + " L".join(f"{px:.1f} {py}" for px, py in pts_)
+        body += (f'<path d="{d}" stroke="#0a0806" stroke-width="2.6" fill="none" opacity=".9"/>'
+                 f'<path d="{d}" stroke="#d8cfbf" stroke-width=".7" fill="none" opacity=".25" transform="translate(1.6 0)"/>')
+        for y0 in (2, H - 10):
+            for k in range(9):
+                mx, my = jx + rng.gauss(0, 2.2), y0 + rng.random() * 7
+                body += (f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{0.9 + rng.random() * 1.3:.1f}" '
+                         f'fill="{rng.choice(["#4f5a24", "#5d6b2b", "#3f4a1d", "#6f7d35"])}" opacity=".9"/>')
+    crack = [(950, H - 4), (954, H - 14), (951, H - 22), (956, H - 30)]
+    d = "M" + " L".join(f"{px} {py}" for px, py in crack)
+    body += (f'<path d="{d}" stroke="#8a4a1c" stroke-width="3.2" fill="none" opacity=".35" filter="url(#soft)"/>'
+             f'<path d="{d}" stroke="#0d0a07" stroke-width=".8" fill="none"/>')
+    # A pale quartz-aplite vein across the second block, in the gap between the figures and the speed.
+    vx = 1173
+    pts_ = [(vx + 5 * math.sin(y / 9.0) + (y - H / 2) * 0.22 + rng.gauss(0, .4), y) for y in range(-2, H + 3, 3)]
+    d = "M" + " L".join(f"{px:.1f} {py}" for px, py in pts_)
+    body += (f'<path d="{d}" stroke="#2b2722" stroke-width="5" fill="none" opacity=".35" filter="url(#soft)"/>'
+             f'<path d="{d}" stroke="#bdb6a8" stroke-width="3.4" fill="none" opacity=".62"/>'
+             f'<path d="{d}" stroke="#d9d3c6" stroke-width="1.6" fill="none" opacity=".5" stroke-dasharray="7 2 11 3 5 2" transform="translate(-.5 0)"/>')
+    # White mica glints (muscovite) only outside the text: on the arrises and in the free ranges.
+    for k in range(200):
+        mx, my = rng.random() * W, rng.random() * H
+        if not (_free(mx, 4) or my < FACE_Y0 - 2 or my > FACE_Y1 + 2):
+            continue
+        a = rng.random() * 180
+        body += (f'<rect x="{mx:.1f}" y="{my:.1f}" width="{0.7 + rng.random() * 0.9:.1f}" height=".7" fill="#fbf8ef" '
+                 f'opacity="{0.3 + rng.random() * 0.45:.2f}" transform="rotate({a:.0f} {mx:.1f} {my:.1f})"/>')
+    # Petroglyph at the left end: three rings, central cup and a groove leaving it downwards (pecked, worn).
+    cx, cy = 42, 31
+    glyph = _cup(cx, cy, 3.1)
+    glyph += _pecked(rng, _ring(cx, cy, 8.0, 1.25, 1.95))
+    glyph += _pecked(rng, _ring(cx, cy, 13.5, 1.30, 1.85))
+    glyph += _pecked(rng, _ring(cx, cy, 19.0, 1.35, 1.80))
+    glyph += _pecked(rng, [(cx + 0.6, cy + 3.5), (cx + 1.2, cy + 12), (cx + 2.4, cy + 22), (cx + 4.5, cy + 32)], 2.8)
+    body += f'<g opacity=".95">{glyph}</g>'
+    # Loose cups at the right end.
+    for ux, uy, ur in ((1552, 26, 2.6), (1569, 36, 2.2), (1546, 42, 1.9)):
+        body += _cup(ux, uy, ur)
+    # Crustose lichens: grey-white and pale grey-green crusts with dark fruits, a yellow-green map lichen with its black
+    # rim, a single small orange spot. Only on the arrises and the free ranges.
+    lich = [(14, 57, 6, "crust", .8), (72, 6, 4.5, "green", .75), (1590, 50, 8, "crust", .78),
+            (1584, 13, 5.5, "map", .9), (1536, 58, 4, "green", .7), (1162, 59, 3.5, "crust", .7),
+            (318, 6, 3, "map", .85), (931, 59, 3, "crust", .7), (1566, 61, 1.6, "orange", .7)]
+    for lx, ly, lr, kind, op in lich:
+        if kind == "map":            # Rhizocarpon-like: yellow-green areoles on a black rim and black lines
+            body += f'<path d="{_blob(rng, lx, ly, lr + 1.2, 18, .2)}" fill="#1a1714" opacity=".75"/>'
+            for k in range(int(lr * 3)):
+                ax, ay = lx + rng.gauss(0, lr / 2.4), ly + rng.gauss(0, lr / 3)
+                body += f'<path d="{_blob(rng, ax, ay, .9 + rng.random() * .8, 6, .3)}" fill="#a9b247" opacity="{op}"/>'
+        elif kind == "orange":       # a single small Xanthoria-like spot
+            body += f'<path d="{_blob(rng, lx, ly, lr, 10, .3)}" fill="#c27a2e" opacity="{op}"/>'
+        else:                        # crusts: grey-white or pale grey-green, a paler growing rim and dark-disc fruits
+            col = "#c4c1b5" if kind == "crust" else "#a3a98b"
+            body += (f'<path d="{_blob(rng, lx, ly, lr, 20, .28)}" fill="{col}" opacity="{op * .55:.2f}"/>'
+                     f'<path d="{_blob(rng, lx, ly, lr * .75, 16, .25)}" fill="{col}" opacity="{op * .7:.2f}"/>')
+            for k in range(int(lr * 1.2)):
+                fx, fy = lx + rng.gauss(0, lr / 3), ly + rng.gauss(0, lr / 4)
+                body += (f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r=".95" fill="#d8d4c8" opacity=".75"/>'
+                         f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r=".55" fill="#5a4c3a" opacity=".85"/>')
+    body += "</g>"
+    return svg(W, H, body, defs)
+
+
+def cabecera_pizarra_fosil():
+    """Variant for zones of slate (not Castrolandín): dark grey-blue slate with its cleavage and a small crinoid stem
+    and a brachiopod, both a little stretched by the metamorphism. Never ammonites (none in Galicia)."""
+    rng = random.Random(2424)
+    W, H = HEAD_W, HEAD_H
+    defs = ('<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".6"/></filter>'
+            '<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c535a"/><stop offset=".15" stop-color="#363c42"/>'
+            '<stop offset=".85" stop-color="#2c3136"/><stop offset="1" stop-color="#1c2024"/></linearGradient>'
+            '<filter id="sh" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .6" '
+            'numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .8  0 0 0 0 .85  0 0 0 .35 -.1"/></filter>')
+    body = f'<rect width="{W}" height="{H}" fill="url(#sl)"/><rect width="{W}" height="{H}" filter="url(#sh)"/>'
+    for k in range(9):      # cleavage planes, almost horizontal
+        y = 4 + rng.random() * (H - 8)
+        body += f'<path d="M0 {y:.1f} L{W} {y + rng.gauss(0, 2):.1f}" stroke="#0e1114" stroke-width=".6" opacity=".45"/>'
+    body += f'<rect x="0" y="{FACE_Y0}" width="{W}" height="{FACE_Y1 - FACE_Y0}" fill="#0f1215" opacity=".35"/>'
+    # crinoid stem: a row of stacked discs, sheared
+    for i in range(9):
+        x = 18 + i * 3.4
+        y = 22 + i * 2.6
+        body += (f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="2.1" ry="3.4" transform="rotate(-28 {x:.1f} {y:.1f})" fill="#5b636a" '
+                 f'stroke="#15191c" stroke-width=".6"/>')
+    # brachiopod: a ribbed shell, stretched along the cleavage
+    bx, by = 66, 40
+    body += f'<g transform="translate({bx} {by}) scale(1.25 .8) rotate(-12)">'
+    body += '<path d="M0 -8 Q9 -6 10 2 Q6 9 0 9 Q-6 9 -10 2 Q-9 -6 0 -8Z" fill="#59616a" stroke="#15191c" stroke-width=".7"/>'
+    for a in range(-60, 61, 15):
+        r = math.radians(a)
+        body += f'<path d="M0 -7 L{9 * math.sin(r):.1f} {-7 + 15 * math.cos(r):.1f}" stroke="#2a3035" stroke-width=".6"/>'
+    body += '</g>'
+    return svg(W, H, body, defs)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {"sogueado-h": sogueado(), "sogueado-v": sogueado(True), "trenzado-h": trenzado(),
              "trenzado-v": trenzado(True), "roseta": roseta(), "trisquel": trisquel(), "circulos": circulos(),
              "estampillas": estampillas(), "cordel-esquina": cordel_esquina(),
              "entrelazado-licencia-h": entrelazado_licencia(), "entrelazado-licencia-v": entrelazado_licencia(True),
-             "triquetra-licencia": triquetra_licencia()}
+             "triquetra-licencia": triquetra_licencia(),
+             "granito-cabecera": granito_cabecera(), "cabecera-pizarra-fosil": cabecera_pizarra_fosil()}
     files.update(materials())
     for name, text in files.items():
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as fh:
