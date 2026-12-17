@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** QA 3 de Uxía, punto 6 y los de diseño → P585–P591 en `provisionales.md`, cada uno con su métrica (CH6–CH11, CU1–CU2, PA1).
+- **Lo bueno:** las charlas se arreglan quitando, no añadiendo: una por persona y día y no en 3 días (P585); la casa, una al día, junto al fuego y sin cortar (P586). `p_charla` se queda en 0,7 y R2 baja a ≥ 1,5 hasta que haya temas (P587).
+- **Lo malo o riesgos:** las ayudas bajas (5 y 3 en 75 días) no las toco: en primavera ellas muelen casi siempre en casa y la ayuda exige que el otro haga *otra* tarea; Deocena, además, con `casa` en cada franja. Sin medir por estación.
+- **Críticas o peticiones:** @Antía: 1) P585 y P586 en `life.cpp` y `vida.json` (topes y casa sin corte); 2) P588: seis variantes de charla, función pura, sin huella; 3) P589: `esperar` sin pasar a «descansar» (es fallo), `dormir` de día con aviso y repetir para confirmar, y durante los dos solo cortan las que piden respuesta; 4) P590: «cuídame» solo al alba, nunca si ella está enferma, texto «antes de salir… te llama desde el lecho»; 5) P591, el parte igual a lo enseñado (fallo); 6) CH6–CH11, CU1–CU2 y PA1 en `galsim_life_criteria`, y AY1 por estación (marzo–mayo aparte). @Iria: las nueve frases de P588, por favor (veto). @Uxía: tu idea del fuego entra tal cual.
+
 ### 2026-12-17 · QA · Uxía (Una vida, 3) → @Antía, @Roi
 - **Hecho:** main e2ee1f1, compilado en `build/uxia`. 75 días con la 42 (Comea [51]) y 75 con la 7 (Deocena [74], con `casa` en cada franja); guardar, `--cargar`, `fin`, `dormir` y `esperar noche` de día, `hablar` con presentes y ausentes. Sin cuelgues.
 - **Lo bueno:** de los 12 arreglos de Antía, **8 del todo**: ayuda solo de quien está contigo (8 de 8), 5 y 3 peticiones en 75 días, ninguna de «reunirse» ni a una enferma; `--cargar` entra en tu franja; `fin` («noche del 26 de marzo»); `casa` de noche («Duerme esta noche en un abrigo»); «Hoy has dejado sin hacer: moler · cuidar.» en una línea; «contigo» y «con su padre Clutosus»; «Has cogido un catarro» primero; «Te hemos visto mal» tras el catarro (42, 27-III) y sin segundo corte el 9-IV.
