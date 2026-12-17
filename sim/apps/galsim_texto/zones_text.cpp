@@ -101,7 +101,7 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
             }
         }
         case kWhyNobody: return "no queda nadie libre que pueda";
-        case kWhyQuota: return "el cupo del año está cogido: el monte se resiente";
+        case kWhyQuota: return "el cupo prudente del año está cogido";
         case kWhyCleared: return "el monte está aclarado";
         case kWhyNoHouse: return "ninguna casa lo ha cogido";
         case kWhyFeast: return "es día de fiesta";
@@ -375,7 +375,7 @@ void TextGame::show_zones(std::ostream& out) const {
             out << amount_text(range.first, k.unit) << " a " << amount_text(range.second, k.unit);
         }
         if (k.model != kNoStock) {
-            const char* word = z.word == kHolds ? (k.model == kRegrowth ? "el monte da leña" : "el monte aguanta")
+            const char* word = z.word == kHolds ? (k.model == kRegrowth ? "el monte da leña" : z.kind == kFish ? "el río aguanta" : "el monte aguanta")
                                : z.word == kStrained ? (k.model == kRegrowth ? "se va aclarando" : "se resiente")
                                                      : (k.model == kRegrowth ? "aclarado" : "agotado");
             out << " · " << word;
@@ -458,8 +458,8 @@ std::string TextGame::zone_event_line(const Event& e) const {
                                : detail == kStrained ? "el monte de leña de " + d.sites[z->site].name + " se va aclarando."
                                                      : "el monte de leña de " + d.sites[z->site].name + " se ha recuperado.";
                     }
-                    return detail == kHolds ? zone_label(*z) + ": el monte aguanta otra vez."
-                           : detail == kStrained ? zone_label(*z) + ": se resiente; se ven menos rastros."
+                    return detail == kHolds ? zone_label(*z) + (z->kind == kFish ? ": el río aguanta otra vez." : ": el monte aguanta otra vez.")
+                           : detail == kStrained ? zone_label(*z) + (z->kind == kFish ? ": se resiente; se ven menos peces." : ": se resiente; se ven menos rastros.")
                                                  : zone_label(*z) + ": casi no queda nada.";
                 default: return {};
             }
