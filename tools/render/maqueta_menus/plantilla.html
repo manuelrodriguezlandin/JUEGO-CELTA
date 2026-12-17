@@ -1459,7 +1459,7 @@ th{color:var(--muted)}
 #S22 .sw.s0{background:#7f8f4a}
 #S22 .sw.s1{background:#b5b57a}
 #S22 .sw.s2{background:linear-gradient(rgba(232,219,187,.55),rgba(232,219,187,.55)),#b5b57a;border:1px solid rgba(60,40,20,.3)}
-#S22 .sw.s3{background:radial-gradient(circle at 30% 70%,#cdcec8 0 8px,#3a3c40 8.5px 9.6px,transparent 10px),radial-gradient(circle at 72% 62%,#cdcec8 0 10px,#3a3c40 10.5px 11.6px,transparent 12px),#c8c9c3}
+#S22 .sw.s3{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'><rect width='30' height='22' fill='%239ea36e'/><path d='M0 22 V9 a5 5 0 0 1 8 -3 a6 6 0 0 1 11 -1 a5 5 0 0 1 9 2 a4 4 0 0 1 2 1 V22 Z' fill='%23d8d7ce' stroke='%2338393f' stroke-width='1.1'/><path d='M3 16 a3 3 0 0 1 6 0 a2 2 0 0 1 -4 0 a1 1 0 0 1 2 0' fill='none' stroke='%2338393f' stroke-width='.9'/><path d='M12 13 H27 M13 15 H26 M14 17 H25' stroke='%2338393f' stroke-width='.5' opacity='.6'/></svg>") center/100% 100%}
 #S22 .zoom22{position:absolute;right:40px;top:400px;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(232,219,187,.9);
   border:1.5px solid #2f2114;border-radius:3px;box-shadow:3px 4px 0 -1px rgba(47,33,20,.25)}
 #S22 .zoom22 .zb{width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-family:'Marcellus SC',serif;font-size:26px;color:#2f2114;cursor:pointer}
@@ -1468,6 +1468,156 @@ th{color:var(--muted)}
 #S22 .zoom22 .zl::after{content:"";display:block;width:14px;height:6px;margin:0 auto;background:#8a3412;border-radius:2px;transform:translateY(32px)}
 #S22.cerca .zoom22 .zl::after{transform:translateY(4px)}
 #S22 .ov .g-zonas{opacity:.92}
+/* v5e: the person's map on the hide, the same drawing as the comarca with her own fog */
+#mapa .tufoot{padding:0 44px 0 34px}
+
+/* ================= v5e (0052, 0054; 17-12): inicio, campañas, ajustes, personalizar, pausa y lámina 15 al estilo nuevo =================
+   Cine limpio para elegir y para jugar: el paisaje detrás, desenfocado y oscurecido; letra grande sin cajas;
+   cristal fino solo donde agrupa; sogueado y roseta a línea, como en el gestor. Cuaderno pintado para leer:
+   la ficha de la campaña. Ninguna tecla al lado de una función (van a Controles). */
+/* inicio: el menú sin bastidor de madera, sobre la sombra del paisaje (composición, luz y humo, intactos) */
+#S1 .menuframe{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0;top:300px;left:96px;width:560px}
+#S1 .menuframe::before,#S1 .menuframe::after,#S1 .menuframe .esq{display:none!important}
+#S1 .menuframe>.tela{background:none!important;box-shadow:none!important;padding:4px 0 4px 26px!important;position:relative}
+#S1 .menuframe>.tela::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:10px;background:var(--sog-crema) repeat-y;background-size:10px auto;opacity:.22;
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+#S1 .mitem{font-family:var(--title);font-size:30px;letter-spacing:.06em;color:#efe5d2;text-shadow:0 2px 14px rgba(0,0,0,.6);padding:8px 0 8px 18px}
+#S1 .mitem .line{font-size:14px;color:#d9ccb3;letter-spacing:.02em}
+#S1 .mitem::before{background:var(--ambar);width:2px}
+#S1 .new{background:none;box-shadow:none;border:1px solid var(--ambar);color:var(--ambar);border-radius:2px;letter-spacing:.14em;font-size:10px;vertical-align:middle}
+#S1 .shade-left{background:linear-gradient(90deg,rgba(10,8,6,.88) 0%,rgba(10,8,6,.66) 28%,rgba(10,8,6,.12) 54%,rgba(10,8,6,0) 70%)}
+
+/* pantallas de elegir (S2, S4, S6) y la lámina 15: el paisaje del inicio detrás, desenfocado */
+#S2,#S3,#S4,#S6,#Q15{background:#0d0905}
+#S2::before,#S3::before,#S4::before,#S6::before,#Q15::before{content:"";position:absolute;inset:-30px;height:auto;box-shadow:none;z-index:0;
+  background:var(--img-inicio) 60% 50%/cover;filter:blur(14px) brightness(.56) saturate(.85)}
+#S6::before,#Q15::before{background:var(--img-castro) 50% 50%/cover}
+#S2::after,#S3::after,#S4::after,#S6::after,#Q15::after{content:"";position:absolute;inset:0;height:auto;top:0;bottom:0;box-shadow:none;z-index:0;
+  background:linear-gradient(rgba(8,5,2,.62),rgba(8,5,2,.18) 26%,rgba(8,5,2,.22) 70%,rgba(8,5,2,.72))}
+#S2>*,#S3>*,#S4>*,#S6>*,#Q15>*{z-index:1}
+#S2 .code,#S3 .code,#S4 .code,#S6 .code{display:none}
+#S2 .mhead h2,#S4 .mhead h2,#Q15 .mhead h2{font-family:var(--title);font-size:34px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#S2 .mhead::after,#S4 .mhead::after{content:"";position:absolute;left:0;top:52px;width:460px;height:10px;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S2 .btn,#S3 .btn,#S4 .btn,#S6 .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;box-shadow:none;text-shadow:none;color:var(--crema);padding:6px 16px}
+#S2 .btn.primary,#S4 .btn.primary,#S6 .btn.primary{background:rgba(255,201,138,.16);border-color:rgba(255,201,138,.75);color:#fff}
+#S2 .btn:hover,#S4 .btn:hover,#S6 .btn:hover{background:rgba(255,245,230,.16)}
+#S2 .btn[disabled]{opacity:.5}
+/* S2 · campañas: tarjetas de cristal con la imagen grande */
+#S2 .cards{top:150px;gap:30px}
+#S2 .card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:none;border-radius:14px;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.45)}
+#S2 .card .img{height:330px;border-radius:14px 14px 0 0}
+#S2 .card .body{padding:20px 24px 24px;color:var(--crema)}
+#S2 .card h3{font-family:var(--title);font-size:30px;letter-spacing:.08em;color:#fff}
+#S2 .card .serif{font-size:20px!important;color:#f0e6d2}
+#S2 .card .muted{color:#d9ccb3}
+#S2 .card.off{opacity:.62}
+#S2 .card.off .img{filter:grayscale(.8) brightness(.55)}
+#S2 .card .why{color:#cfc2aa}
+/* S4 · ajustes: filas sin cajas, flechas finas, ayuda a la derecha */
+#S4 .mhead>span .muted{color:var(--ambar)!important;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+#S4 .rows{top:140px;left:80px;right:80px;padding:10px 34px;border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.35)}
+#S4 .row{border-bottom:1px solid rgba(255,238,212,.14);padding:15px 0}
+#S4 .row:last-child{border-bottom:none}
+#S4 .row .lab{font-family:var(--title);font-size:21px;letter-spacing:.06em;color:#fff}
+#S4 div.sel .arr{border:none;color:var(--ambar);font-size:13px;background:none}
+#S4 div.sel .val{font-family:var(--serif);font-size:20px;color:var(--crema);text-align:center}
+#S4 .row .help{color:#d9ccb3;font-size:14px}
+#S4 .row .help .dim{color:#a99c86}
+/* S6 · personalizar: una hoja de cristal en el centro */
+#S6 .box{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.4);color:var(--crema)}
+#S6 .box::before{left:60px;right:60px;top:-1px;bottom:auto;height:10px;border-radius:0;z-index:1;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S6 .box h2{font-family:var(--title);letter-spacing:.12em;color:#fff}
+#S6 .box ul,#S6 .box .muted{color:#e0d4bd}
+#S6 .box .note{color:#a99c86}
+
+/* S3 · la ficha de la campaña se lee: cuaderno pintado sobre el paisaje desenfocado */
+#S3 .v5sheet{position:absolute;left:56px;right:56px;top:34px;bottom:120px;border-radius:4px;z-index:1;
+  box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(80,55,25,.35),-5px 6px 0 -1px #d9c8a3,5px 6px 0 -1px #d9c8a3;
+  background:var(--grano),linear-gradient(90deg,#efe5cc 0,#e9dcbe 618px,#cdb994 660px,#e9dcbe 702px,#efe5cc 100%)}
+#S3 .v5sheet::before,#S3 .v5sheet::after{content:"";position:absolute;top:16px;width:22px;height:22px;background:var(--ros-tinta) center/contain no-repeat;opacity:.55}
+#S3 .v5sheet::before{left:16px}#S3 .v5sheet::after{right:16px}
+#S3 .mhead,#S3 .img,#S3 .txt,#S3>.muted{z-index:2}
+#S3 .mhead{top:62px;left:100px}
+#S3 .mhead h2{font-family:var(--title);color:var(--tinta);font-size:34px;letter-spacing:.12em}
+#S3 .mhead::after{content:"";position:absolute;left:0;width:420px;top:50px;height:10px;background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.55;
+  -webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+#S3>.muted{left:100px!important;top:132px!important;color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:17px}
+#S3 .img{left:96px;top:176px;width:520px;height:440px;border:none;mix-blend-mode:multiply;filter:sepia(.22) saturate(.85) contrast(.96);
+  -webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 62%,transparent 100%)}
+#S3 .cap3{position:absolute;left:100px;top:628px;width:520px;z-index:2;color:var(--tinta2);font-family:var(--serif);font-style:italic;font-size:13.5px;line-height:1.4}
+#S3 .txt{left:740px;right:110px;top:110px;color:var(--tinta)}
+#S3 .lede{color:var(--tinta);font-size:19px}
+#S3 .txt .muted{color:var(--almagre)!important;font-family:var(--title);letter-spacing:.1em}
+#S3 .chap{border-bottom:1px solid rgba(47,33,20,.18);color:var(--tinta)}
+#S3 .chap .n{color:var(--almagre);font-family:var(--title)}
+#S3 .chap .t{font-family:var(--title);font-size:19px;color:var(--tinta)}
+#S3 .chap.off,#S3 .chap.off .t{color:#8a7a62}
+#S3 .chap .st{background:none!important;border:none!important;box-shadow:none!important;text-align:left;padding:0;font-style:italic}
+#S3 .chap .st.ok{color:#3d6a26;font-style:normal}
+#S3 .chap .why{color:#8a7a62}
+#S3 .qsbox{background:rgba(43,92,136,.07);border-left-color:#2b5c88;color:var(--tinta)}
+#S3 .cert{background:none;border:1.5px solid currentColor;border-radius:2px;transform:rotate(-1.5deg);font-family:var(--title);letter-spacing:.04em}
+#S3 .cert.recons{color:#2b5c88}
+#S3 .qs{color:var(--almagre)}
+#S3 .foot{bottom:34px}
+#S3 .foot .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;color:var(--crema)}
+#S3 .foot .btn.primary{background:rgba(255,201,138,.16);border-color:rgba(255,201,138,.75);color:#fff}
+
+/* pausa: cine limpio; el juego detrás, el menú en letra grande y el estado en cristal */
+#S10a .pause-bg{filter:blur(12px) brightness(.40) saturate(.8);transform:scale(1.05)}
+#S10a .pause-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,5,2,.7),rgba(8,5,2,.25) 45%,rgba(8,5,2,.15))}
+#S10a .pause-menu{background:none!important;padding:0!important;box-shadow:none!important;border-radius:0;left:96px;top:96px;width:520px}
+#S10a .pause-menu::before,#S10a .pause-menu::after,#S10a .pause-menu .esq,#S10a .pause-info .atado{display:none!important}
+#S10a .pause-menu>.tela{background:none!important;box-shadow:none!important;padding:0!important}
+#S10a .pause-menu h2{font-family:var(--title);font-size:46px;letter-spacing:.22em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);margin-bottom:6px}
+#S10a .pause-menu .cinta{height:10px;width:380px;margin:4px 0 22px;background:var(--sog-crema) repeat-x!important;background-size:auto 10px!important;box-shadow:none!important;opacity:.5;border-radius:0;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S10a .pitem{font-family:var(--title);font-size:25px;letter-spacing:.05em;color:#efe5d2;text-shadow:0 2px 12px rgba(0,0,0,.6);padding:7px 0 7px 18px}
+#S10a .pitem::before{background:var(--ambar);width:2px}
+#S10a .pause-info{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;padding:0!important;left:700px;top:110px;width:800px;border:none;
+  box-shadow:inset 0 0 0 1px var(--gline),0 22px 50px rgba(0,0,0,.4)!important}
+#S10a .pause-info::before{content:"";position:absolute;left:60px;right:60px;top:-1px;height:10px;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;z-index:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S10a .pause-info::after{display:none}
+#S10a .pause-info>.tela{background:none!important;box-shadow:none!important;padding:30px 38px 26px!important;color:var(--crema)}
+#S10a .pause-info .when{font-family:var(--title);font-size:23px;letter-spacing:.06em;color:#fff}
+#S10a .pause-info .muted{color:#d9ccb3}
+#S10a .objs .m{color:var(--ambar)}
+#S10a .objs .sub{color:#d0c3ab}
+#S10a .persona-block{background:rgba(255,245,230,.05);border:none;box-shadow:inset 0 0 0 1px var(--gline);border-radius:12px}
+#S10a .btn{background:rgba(255,245,230,.08);border:1px solid var(--gline);border-radius:999px;box-shadow:none;text-shadow:none;color:var(--crema)}
+
+/* lámina de la pregunta 15: las tres pausas, ya en cine limpio; cambia solo la cenefa fina de arriba */
+#Q15 .key,#Q15 .code{display:none!important}
+#Q15 .mhead{top:40px}
+#Q15>div[style*="top:96px"]{color:#d9ccb3!important}
+#Q15 .q15col h3{font-family:var(--title);letter-spacing:.06em;color:#fff}
+#Q15 .q15col h3 .rec{background:none;border:1px solid var(--ambar);color:var(--ambar);font-family:var(--sans)}
+#Q15 .q15col p{color:#d9ccb3}
+#Q15 .bastidor{background:var(--glass)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:14px;padding:0!important;
+  box-shadow:inset 0 0 0 1px var(--gline),0 18px 40px rgba(0,0,0,.35)!important}
+#Q15 .bastidor>.tela{background:none!important;box-shadow:none!important;color:var(--crema)}
+#Q15 .bastidor::before{content:"";position:absolute;left:44px;right:44px;top:-6px;height:14px;border-radius:0;box-shadow:none;background:var(--band2-h) repeat-x;background-size:auto 14px;opacity:.8;filter:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+#Q15 .bastidor::after{display:none}
+#Q15 .esq{width:18px;height:18px;opacity:.75;filter:none}
+#Q15 .esq.tl{left:10px;top:10px}#Q15 .esq.tr{right:10px;top:10px}#Q15 .esq.bl{left:10px;bottom:10px}#Q15 .esq.br{right:10px;bottom:10px}
+#Q15 .q15col .mini{width:auto;height:auto;margin:14px 0 0;background:none;overflow:visible}
+#Q15 .q15col .mini .tela{padding:26px 30px 22px!important}
+#Q15 .q15col .mini span.esq{left:auto;right:auto;bottom:auto;padding:0;background-color:transparent}
+#Q15 .q15col .mini span.esq.tl{left:10px;top:10px}#Q15 .q15col .mini span.esq.tr{right:10px;top:10px}
+#Q15 .q15col .mini span.esq.bl{left:10px;bottom:10px;top:auto}#Q15 .q15col .mini span.esq.br{right:10px;bottom:10px;top:auto}
+#Q15 .mini h2{font-family:var(--title);color:#fff}
+#Q15 .licband{top:150px}
+#Q15 .pitem{font-family:var(--title);font-size:20px;color:#efe5d2;padding:5px 0 5px 14px}
+#Q15 .cinta{display:none}
+#Q15 .motif{color:#d9ccb3}
+#mapa .pmap .pl text,#mapa .pmap .plh{paint-order:stroke;stroke:rgba(236,224,196,.9);stroke-width:4px;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1538,9 +1688,10 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S3 -->
 <section class="screen mscreen" id="S3" data-title="Ficha de campaña">
+  <div class="v5sheet"></div>
   <div class="mhead"><h2>CASTROLANDÍN · LOS DEL CERRO NUEVO</h2><span class="code">S3</span></div>
   <div style="position:absolute;left:80px;top:104px" class="muted">Cuntis, valle del Umia · primavera del 300 a. C.</div>
-  <div class="img" style="background-image:var(--img-castro10)"><div class="cap">Castrolandín hacia el año 10–20 de la partida: las nueve casas en pie y el parapeto y el foso a medio levantar (el objetivo del capítulo 4). Dato: el relieve (IGN). Reconstrucción: todo lo demás.</div></div>
+  <div class="img" style="background-image:var(--img-castro10)"></div><div class="cap3">Castrolandín hacia el año 10–20 de la partida: las nueve casas en pie y el parapeto y el foso a medio levantar (el objetivo del capítulo 4). Dato: el relieve (IGN). Reconstrucción: todo lo demás.</div>
   <div class="txt">
     <div class="lede">En esta historia, varias casas de Alto do Castro se van al cerro de enfrente a fundar un castro propio.
       Tienen grano para unas semanas, la siembra de otoño ya verde y las casas por levantar antes de que llegue el invierno.
@@ -2024,61 +2175,36 @@ th{color:var(--muted)}
     <div class="hidesheet mapframe" data-seed="7"><div class="hwrap"><div class="hskin"></div></div><svg class="skin"></svg>
       <div class="content">
         <div class="tuhead"><h2>LO QUE CONOCE COMEA</h2><span style="display:flex;gap:8px"><button class="btn">El castro</button><button class="btn primary">Los alrededores</button></span></div>
-        <div style="position:absolute;left:0;right:0;top:48px;bottom:46px"><svg viewBox="0 0 1300 680" style="position:absolute;inset:0;width:100%;height:100%" font-family="Alegreya,Georgia,serif" fill="#24170c">
-  <g fill="none" stroke="#8a6a3f" stroke-width="1.4" opacity=".75">
-    <path d="M520 250 C520 190 600 160 660 170 C730 180 770 230 760 280 C750 330 680 350 620 340 C560 330 520 300 520 250 Z"/>
-    <path d="M470 255 C470 160 590 115 670 130 C770 150 820 220 805 290 C790 360 700 395 610 385 C520 375 470 330 470 255 Z"/>
-    <path d="M415 262 C420 140 580 75 690 95 C810 115 880 215 855 305 C830 400 710 440 600 430 C490 420 412 360 415 262 Z" stroke-dasharray="1 0"/>
-    <path d="M770 560 C770 510 830 485 880 495 C935 505 960 545 950 585 C940 625 880 640 830 632 C790 625 770 600 770 560 Z"/>
-    <path d="M720 565 C720 480 820 445 900 460 C985 475 1015 540 1000 600 C985 660 890 680 820 670 C755 660 720 625 720 565 Z"/>
-    <path d="M745 562 C745 495 825 465 890 478 C960 490 988 542 975 592 C962 642 885 660 825 651 C772 642 745 612 745 562 Z"/>
-    <path d="M699 565 C699 467 814 427 906 444 C1003 462 1038 536 1021 605 C1003 674 894 697 814 686 C739 674 699 634 699 565 Z"/>
+        <div style="position:absolute;left:0;right:0;top:48px;bottom:46px"><svg viewBox="0 0 1300 680" style="position:absolute;inset:0;width:100%;height:100%" font-family="Alegreya,Georgia,serif" fill="#24170c" class="pmap">
+  <!-- v5e: the same illustrated land as the comarca (mapa_ilustrado.py --solo persona), with Comea's own fog -->
+  <defs><filter id="pm-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="14"/></filter>
+    <mask id="pm-mask"><rect x="18" y="14" width="1264" height="652" rx="30" fill="#fff" filter="url(#pm-soft)"/></mask></defs>
+  <image href="@@IMG:ilus-persona@@" x="0" y="-25.6" width="1300" height="731.25" preserveAspectRatio="none" mask="url(#pm-mask)" opacity=".94"/>
+  <g class="pl">
+    <text x="592" y="146" text-anchor="end" font-size="25">el cerro nuevo</text>
+    <circle cx="609" cy="154" r="15" fill="none" stroke="#8a3a12" stroke-width="3"/>
+    <text x="560" y="174" text-anchor="end" font-size="18" fill="#7a2a0c">tu casa</text>
+    <text x="700" y="100" font-size="18">los campos de tu casa</text>
+    <text x="735" y="140" font-size="18">el pasto</text>
+    <text x="528" y="44" text-anchor="middle" font-size="20">el monte de los robles</text>
+    <g fill="none" stroke="#2f5f8a" stroke-width="2"><circle cx="536" cy="324" r="7"/><circle cx="536" cy="324" r="14" stroke-width="1.2"/><circle cx="536" cy="324" r="21" stroke-width=".8"/></g>
+    <text x="512" y="356" text-anchor="end" font-size="19">la fuente</text>
+    <text x="670" y="590" text-anchor="middle" font-size="24">el castro viejo</text>
+    <g opacity=".8"><text x="1068" y="158" text-anchor="middle" font-size="18" font-style="italic" fill="#4a321b">«donde dicen que hay buen junco»</text>
+      <text x="1068" y="178" text-anchor="middle" font-size="14" font-style="italic" fill="#4a321b">(de oídas)</text></g>
   </g>
-  <g stroke="#6d5233" stroke-width="1.3" opacity=".7">
-    <path d="M535 300 l-14 10 M548 318 l-12 12 M570 333 l-9 13 M600 340 l-5 15 M640 342 l0 15 M680 338 l6 14 M715 325 l10 11 M745 300 l13 8"/>
-    <path d="M785 600 l-12 9 M805 622 l-8 12 M840 633 l-2 14 M880 630 l5 13 M915 618 l10 10 M940 596 l13 6"/>
-  </g>
-  <path d="M60 40 C150 140 120 250 210 330 C300 410 250 520 360 600 C400 630 430 660 440 690" fill="none" stroke="#3f5f78" stroke-width="6" stroke-linecap="round"/>
-  <path d="M210 330 C260 320 330 360 390 352" fill="none" stroke="#3f5f78" stroke-width="2.6" stroke-linecap="round"/>
-  <text x="96" y="215" font-size="20" font-style="italic" fill="#2c4a62" transform="rotate(62 96 215)">el río</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2.2">
-    <path d="M555 205 l9 -12 l9 12 M590 190 l9 -12 l9 12 M624 200 l9 -12 l9 12 M660 215 l9 -12 l9 12 M610 235 l9 -12 l9 12 M575 240 l9 -12 l9 12 M690 245 l9 -12 l9 12 M645 260 l9 -12 l9 12"/>
-  </g>
-  <circle cx="669" cy="258" r="15" fill="none" stroke="#8a3a12" stroke-width="3"/>
-  <text x="560" y="168" font-size="25">el cerro nuevo</text>
-  <text x="690" y="282" font-size="18" fill="#7a2a0c">tu casa</text>
-  <g fill="none" stroke="#3a2513" stroke-width="1.8">
-    <path d="M405 180 h70 v46 h-70 z M478 186 h54 v40 h-54 z M420 232 h86 v38 h-86 z"/>
-    <path d="M412 188 h56 M412 196 h56 M412 204 h56 M412 212 h56 M412 220 h56 M485 194 h40 M485 202 h40 M485 210 h40 M485 218 h40 M428 240 h72 M428 248 h72 M428 256 h72 M428 264 h72" stroke-width="1"/>
-  </g>
-  <text x="345" y="160" font-size="19">los campos de tu casa</text>
-  <g fill="none" stroke="#3f5f78" stroke-width="2"><circle cx="560" cy="430" r="7"/><circle cx="560" cy="430" r="14" stroke-width="1.2"/><circle cx="560" cy="430" r="21" stroke-width=".8"/></g>
-  <text x="470" y="474" font-size="19">la fuente</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2"><path d="M690 45 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M697 45 v14 M760 62 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M767 62 v14 M830 48 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M837 48 v14 M620 70 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M627 70 v14 M895 75 c-14 0 -18 -20 -6 -26 c2 -14 22 -14 24 0 c12 6 8 26 -6 26 z M902 75 v14"/></g>
-  <text x="660" y="112" font-size="20">el monte de los robles</text>
-  <g stroke="#3a2513" stroke-width="1.6" fill="none"><path d="M935 330 l4 -12 l4 12 M955 345 l4 -12 l4 12 M985 325 l4 -12 l4 12 M1005 352 l4 -12 l4 12 M965 368 l4 -12 l4 12 M1030 335 l4 -12 l4 12"/></g>
-  <text x="930" y="398" font-size="19">el pasto</text>
-  <g fill="none" stroke="#3a2513" stroke-width="2"><path d="M818 545 l8 -11 l8 11 M845 532 l8 -11 l8 11 M870 548 l8 -11 l8 11 M835 565 l8 -11 l8 11 M890 570 l8 -11 l8 11 M860 585 l8 -11 l8 11"/></g>
-  <text x="830" y="655" font-size="24">el castro viejo</text>
-  <path d="M640 345 C620 390 590 405 575 420 M575 440 C600 480 660 470 720 500 C760 520 790 530 812 548" fill="none" stroke="#5a3f26" stroke-width="2.6" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <path d="M800 270 C860 280 900 300 930 320" fill="none" stroke="#5a3f26" stroke-width="2.2" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <path d="M700 160 C705 140 700 125 702 110" fill="none" stroke="#5a3f26" stroke-width="2.2" stroke-dasharray="9 7" stroke-linecap="round"/>
-  <g opacity=".62"><path d="M1080 150 C1100 110 1180 105 1205 140 C1230 175 1190 215 1140 212 C1095 210 1065 185 1080 150 Z" fill="none" stroke="#5a3f26" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round"/>
-    <path d="M1120 165 l3 -14 M1135 170 l0 -16 M1150 166 l-3 -14 M1165 172 l2 -15" stroke="#5a3f26" stroke-width="1.4" fill="none"/>
-    <text x="1040" y="245" font-size="18" font-style="italic" fill="#4a321b">«donde dicen que hay buen junco»</text>
-    <text x="1074" y="266" font-size="14" font-style="italic" fill="#4a321b">(de oídas)</text></g>
-  <g transform="translate(720 498)"><path d="M0 0 L54 26 L40 -8 Z" fill="#8a3a12" opacity=".35"/><circle r="15" fill="#f3e4c4" stroke="#7a2a0c" stroke-width="3"/>
+  <g transform="translate(683 363)"><path d="M0 0 L22 52 L-12 44 Z" fill="#8a3a12" opacity=".35"/><circle r="15" fill="#f3e4c4" stroke="#7a2a0c" stroke-width="3"/>
     <circle cy="-5" r="3.6" fill="#7a2a0c"/><path d="M-6 9 C-6 1 6 1 6 9 Z" fill="#7a2a0c"/></g>
-  <text x="742" y="482" font-size="20" font-weight="700" fill="#7a2a0c">estás aquí</text>
+  <text x="706" y="356" font-size="20" font-weight="700" fill="#7a2a0c" class="plh">estás aquí</text>
   <g transform="translate(1210 60)" fill="#3a2513"><path d="M0 -26 L8 4 L0 -2 L-8 4 Z"/><text x="-6" y="26" font-size="18">N</text></g>
-  <g transform="translate(940 612)"><rect x="0" y="-15" width="185" height="26" rx="3" fill="#efe2c8" stroke="#2f5f8a" stroke-width="1.2"/>
+  <g transform="translate(578 612)"><rect x="0" y="-15" width="185" height="26" rx="3" fill="#efe2c8" stroke="#2f5f8a" stroke-width="1.2"/>
     <text x="8" y="4" font-family="Alegreya Sans,sans-serif" font-size="15" fill="#2f5f8a">hoy: Alto do Castro</text></g>
-  <g transform="translate(486 488)"><rect x="0" y="0" width="150" height="58" rx="4" fill="#c8a578" stroke="#2b1a0c" stroke-width="1.5"/>
+  <g transform="translate(352 366)"><rect x="0" y="0" width="150" height="58" rx="4" fill="#c8a578" stroke="#2b1a0c" stroke-width="1.5"/>
     <text x="10" y="22" font-size="17">La fuente</text><rect x="10" y="30" width="78" height="22" rx="3" fill="#efe5d2" stroke="#3a2a17"/>
     <text x="18" y="46" font-family="Alegreya Sans,sans-serif" font-size="14">Ir allí</text></g>
 </svg></div>
-        <div class="tufoot"><span class="mapnote">El mapa es una ayuda del juego: dibuja lo que esta persona conoce. <span class="cod">No hay mapas en la cultura castreña.</span></span>
-          <span class="hint">Clic en un sitio: Ir allí · rueda: acercar · <span class="key">M</span> o <span class="key">Esc</span> cerrar</span></div>
+        <div class="tufoot"><span class="mapnote">El mapa es una ayuda del juego: dibuja lo que esta persona ha andado; las nubes, adonde no ha ido. <span class="cod">No se conocen mapas castreños.</span></span>
+          <span class="hint">Clic en un sitio: Ir allí</span></div>
       </div>
     </div>
   </div>
@@ -2408,7 +2534,7 @@ th{color:var(--muted)}
 <!-- =========================================================== pregunta 15: a, b y c -->
 <section class="screen mscreen" id="Q15" data-title="Pregunta 15: estilo de los marcos">
   <div class="mhead" style="top:42px"><h2>PREGUNTA 15 · ¿QUÉ DECORACIÓN LLEVAN LOS MARCOS?</h2><span class="code">lámina</span></div>
-  <div style="position:absolute;left:80px;right:80px;top:96px;color:var(--muted);font-size:15px">Los mismos materiales debajo (lana en bastidor de roble, madera tallada, hueso, cuero); solo cambia la cenefa y las esquinas. Dibujo propio en los tres casos.</div>
+  <div style="position:absolute;left:80px;right:80px;top:96px;color:var(--muted);font-size:15px">La misma pausa en cine limpio en los tres casos (cristal oscuro sobre el juego); solo cambia la cenefa fina de arriba y las esquinas. Dibujo propio en los tres casos.</div>
   <div class="q15col" style="left:80px"><h3>a) Motivos castreños <span class="rec">★ Xoán, Iria, Roi, Breogán</span></h3>
     <div class="mini bastidor cenefa"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela"><h2 style="font-size:28px;letter-spacing:.14em">PAUSA</h2><div class="cinta"></div>
       <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div>

@@ -280,7 +280,7 @@ def mat_hair(melanin=0.85, redness=0.45, grey=0.0, name="hair"):
         return h
     a = hb(melanin, redness)
     if grey > 0:
-        b = hb(0.12, 0.2)
+        b = hb(0.015, 0.05)   # grey: white strands among the dark (0.12 read as blond)
         at = nt.nodes.new("ShaderNodeAttribute")
         at.attribute_name = "grey"
         mx = nt.nodes.new("ShaderNodeMixShader")

@@ -40,7 +40,10 @@ VIEWS = {
     # name: (x0, x1, y0, y1) in local metres, Castrolandín at 0, 0
     "comarca": (mapa.X0, mapa.X1, mapa.Y0, mapa.Y1),
     "cerca": (-1125.0, 1275.0, -1087.0, 263.0),
+    # the person's own map (Comea, S9 «mapa»): the same land, 3.2 x 1.8 km, with her own fog
+    "persona": (-1500.0, 1700.0, -1350.0, 450.0),
 }
+JUNCO = (1150.0, 180.0)                  # «donde dicen que hay buen junco»: only heard of (example)
 PAPER = np.array([0.90, 0.85, 0.73])
 INK = (52, 36, 22)
 WOOD = [(112, 128, 72), (98, 117, 62), (124, 136, 78), (90, 108, 58), (132, 140, 84)]
@@ -125,6 +128,28 @@ class World:
         self.grade = acuarela.blur(grade, 2.5)
         self.t = t
         self.zc = zc
+
+    def person_grade(self):
+        """Comea's own knowledge (an example for the mock-up, not the core): what she has walked lately
+        (to the old castro, down to the spring, to the fields, into the oak wood for firewood, out to the
+        pasture) is seen; a few hundred metres round it, known; one place only heard of; the rest, cloud.
+        Same four grades as the comarca (P430), on the 24 m grid."""
+        cAx, cAy = self.A
+        rio = self.paths[1][1]
+        tracks = [self.paths[0][1], rio, np.array([(0.0, 0.0), (-60.0, 260.0), (-20.0, 420.0)]),
+                  np.array([(0.0, 0.0), (140.0, 90.0), (260.0, 60.0)]), np.array([(cAx, cAy), (cAx - 260.0, cAy + 40.0)])]
+        gx, gy = np.meshgrid(self.cx, self.cy)
+        d = np.full(gx.shape, 1e9)
+        for tr in tracks:
+            for (x0, y0), (x1, y1) in zip(tr[:-1], tr[1:]):
+                vx, vy = x1 - x0, y1 - y0
+                L2 = vx * vx + vy * vy + 1e-9
+                t = np.clip(((gx - x0) * vx + (gy - y0) * vy) / L2, 0, 1)
+                d = np.minimum(d, np.hypot(gx - x0 - t * vx, gy - y0 - t * vy))
+        g = np.clip((d - 120) / 230, 0, 3)
+        dj = np.hypot(gx - JUNCO[0], gy - JUNCO[1])
+        g = np.minimum(g, 2.05 + np.clip((dj - 120) / 260, 0, 1))
+        return acuarela.blur(g, 2.0)
 
     def grid(self, arr, x, y):
         """Bilinear sample of a comarca grid (24 m) at world points."""
@@ -413,7 +438,7 @@ def person(d, x, y, s, cloth=(150, 92, 60), load=None, tool=None):
 def render(world, name, seed=0):
     x0, x1, y0, y1 = VIEWS[name]
     mpp = (x1 - x0) / W                                         # metres per pixel
-    near = name == "cerca"
+    near = name in ("cerca", "persona")
     k = 1.6 if near else 1.0                                     # line weight
     E = 3.4 if not near else 2.5                                 # castros larger than life: layout
     Hs = 8.5 if not near else 15.0                               # and huts (radius in pixels)
@@ -437,7 +462,7 @@ def render(world, name, seed=0):
     t = world.grid(world.t, gx, gy)
     tC = world.grid(world.tC, gx, gy)
     tA = world.grid(world.tA, gx, gy)
-    g = world.grid(world.grade, gx, gy)
+    g = world.grid(world.grade if name != "persona" else world.person_grade(), gx, gy)
     dA = np.hypot(gx - world.A[0], gy - world.A[1])
     dC = np.hypot(gx, gy)
 
@@ -542,8 +567,10 @@ def render(world, name, seed=0):
                 d.line(q, fill=(176, 198, 200, 255), width=max(1, int(k)), joint="curve")
 
     # ---- paths: pale worn earth between inked edges
+    path_polys = []
     for i, (pname, pts) in enumerate(world.paths):
         p = mapa.wobble(np.array([P(*q) for q in pts]), 2.0 * k, 40 + i)
+        path_polys.append([tuple(map(float, q)) for q in p])
         main = pname in ("C-A", "C-rio")
         w_ = (5.5 if main else 4.0) * k
         if pname in ("A-NE", "C-SW"):                          # known only by hearsay beyond a point
@@ -614,6 +641,11 @@ def render(world, name, seed=0):
     fd = ImageDraw.Draw(fimg)
     for poly in field_polys:
         fd.polygon(poly, fill=255)
+    for poly in path_polys:                                    # a path is a ride through the wood
+        fd.line(poly, fill=255, width=int(12 * k))
+    for p, a in pix_chains:                                    # and the water shows through the canopy
+        if a.max() > 3:
+            fd.line([tuple(v) for v in p], fill=255, width=int(5 * k))
     field_px = np.asarray(fimg.filter(ImageFilter.MaxFilter(9))) > 0
     keep = []
     for i_, (a_, b_) in enumerate(zip(ip, jp)):
@@ -748,6 +780,14 @@ def render(world, name, seed=0):
     def S(x, y):                                               # world -> 1600 x 900 screen
         a, b = P(x, y)
         return [round(a / 2, 1), round(b / 2, 1)]
+    if name == "persona":
+        def V(x, y):
+            a, b = P(x, y)
+            return [round(a / W * 1300, 1), round(b / H * 731.25 - 25.6, 1)]
+        rio = world.paths[1][1][-1]
+        cA = world.paths[0][1]
+        return {"vista": "svg 1300 x 680", "castrolandin": V(0, 0), "alto_do_castro": V(*world.A), "fuente": V(*rio),
+                "aqui": V(*cA[int(len(cA) * 0.62)]), "junco": V(*JUNCO), "pasto": V(140, 90), "robles": V(-40, 420)}
     return {"castrolandin": S(0, 0), "alto_do_castro": S(*world.A),
             "castros": {k_: S(v[1], v[2]) for k_, v in world.sites.items() if x0 < v[1] < x1 and y0 < v[2] < y1},
             "m_por_px_pantalla": round(mpp * 2, 3)}

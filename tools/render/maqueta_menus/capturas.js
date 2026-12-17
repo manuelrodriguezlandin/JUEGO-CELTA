@@ -73,6 +73,8 @@ const shots = [
   ['54-tu-hoy', 'S9&tu=hoy'],
   // v5d (0054 §6): la comarca ilustrada a mano, y al acercarse
   ['55-comarca-cerca', 'S22&zoom=1'],
+  // v5e (17-12): personalizar al estilo nuevo (inicio, S2-S4, pausa y Q15 rehechos en sus números)
+  ['56-personalizar', 'S6'],
 ];
 
 (async () => {

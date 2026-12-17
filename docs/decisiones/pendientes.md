@@ -62,7 +62,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ c, porque** el realismo es lo que da peso a cada robo (cada muerto tiene nombre), y el ajuste deja a quien quiera más acción tenerla sin falsear el juego por defecto.
   - **Roi:** c.
   - **Iria:** c. La a es la historia; la c la conserva por defecto y el ajuste, bien hecho, cabe dentro de lo plausible. La b, no: hace regla de un tópico romano.
-  - **Antía:** pendiente.
+  - **Antía (programación): c.** Que los «tiempos revueltos» sean un dato con su propio azar cuesta poco en el núcleo; antes de fijarlo hay que medir el efecto en la demografía con las dos frecuencias.
   - **Xoán:** c. Los robos raros dejan tiempo de arte para que cada uno se vea bien; «Tiempos revueltos» no pide más animación, solo que pase más a menudo.
 - **Para el chat:** a) realista, rara y pequeña; b) frecuente; **c) ★ realista por defecto + «Tiempos revueltos» al empezar**.
 
@@ -86,7 +86,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ c, porque** cada escala se juega a su tamaño: el robo como una decisión tensa, la defensa del castro como una batalla. Y se puede empezar ya por los momentos.
   - **Roi:** c.
   - **Iria:** c. Encaja con la escala real: antes de Roma casi todo son choques de pocos y de minutos, que piden momentos; las batallas en directo, para la defensa del castro, las coaliciones y Roma. Ninguna de las tres tiene problema histórico en sí.
-  - **Antía:** pendiente.
+  - **Antía (programación): c.** Los «momentos» son baratos y se pueden hacer ya (unas semanas, se juegan en el texto y se pueden repetir). El combate en directo es lo caro y lo arriesgado: de 5 a 50 personas moviéndose y animadas en Unreal, que hay que medir en tu PC, y su resultado debe volver al núcleo para que la partida se pueda repetir. El mayor riesgo es que los dos caminos den resultados distintos: los dos tienen que usar las mismas reglas de ánimo y heridas.
   - **Xoán:** c, con fuerza. «Por momentos» se hace ya con piezas de la maqueta (tarjetas con retrato, el mapa ilustrado y viñetas de acuarela): días y nada de animación. «En directo» para todo pediría inteligencia de grupo y animación de 5 a 50 personas (caminar, correr, chocar, caer, huir), lo más caro del proyecto y nada antes de Unreal; con la c esa animación se paga una vez, para la defensa y lo grande, y el duelo se comparte con la caza.
 - **Para el chat:** a) siempre en directo; b) por momentos; **c) ★ momentos para robos, en directo para la defensa y lo grande**.
 
@@ -110,7 +110,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ a, porque** respeta lo que dicen las fuentes como regla y deja jugar lo excepcional con su coste, que es justo lo que hace interesante una vida.
   - **Roi:** a.
   - **Iria:** a, con un cambio de etiqueta: la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa), pero la excepción de una mujer en una incursión no tiene ninguna fuente a favor, así que va al códice como **licencia menor**, no como reconstrucción. Que pidan ir jóvenes de 14–15 es reconstrucción razonable.
-  - **Antía:** pendiente.
+  - **Antía (programación): a.** Barato: solo cambian las reglas de quién puede ir y la petición de ir, que se acepta o se rechaza; es el mismo mecanismo que la orden de ayuda que ya existe.
   - **Xoán:** a. Para el arte no cambia nada (las figuras ya distinguen sexo y edad); la mujer que va a una incursión, con indumentaria documentada y no con «traje de guerrera».
 - **Para el chat:** **a) ★ realista con excepciones**; b) igual para todos; c) estricto.
 
@@ -134,7 +134,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ a, porque** lo pequeño (robos y defensa) es barato, da vida a El común y al tutorial ya, y lo caro (batallas) llega cuando el resto lo sostiene.
   - **Roi:** a.
   - **Iria:** a. Sin problema histórico. Lo pequeño que se adelanta (robos, defensa, agravios) es justo lo mejor documentado; lo de la biblia para G1 ya está (`guerra-creencias-y-comercio.md` §2, §6 y §7; `cooperacion-y-conflicto.md` §5–§6).
-  - **Antía:** pendiente.
+  - **Antía (programación): a.** Los robos, la defensa mínima y los agravios caben en el presupuesto de rendimiento si se buscan por castro. En Unreal, el duelo puede usar el mismo esqueleto y la misma física que la caza; las batallas, con la Fase 6. Riesgo: dispersarnos si se empieza a la vez que las zonas y la concordia, así que hay que ordenarlo.
   - **Xoán:** a. El duelo con la caza aprovecha esqueleto, impactos y heridas, y retrasar las batallas encaja con el presupuesto de animación.
 - **Para el chat:** **a) ★ por piezas: robos ya, duelo con la caza, batallas en la Fase 6**; b) todo en la Fase 6; c) adelantar la Fase 6 entera.
 
@@ -158,7 +158,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 - **★ a, porque** convierte tu frase en regla («cuidar a las casas para progresar, con libertad para hacer lo que quieras»): cuidar da prestigio y rango; el prestigio compra libertad; cada «Mandar» es un dilema con precio.
   - **Roi:** a.
   - **Iria:** a. El prestigio por servicio tiene base debatida (Estrabón III 3, 7; Sastre 2004: 109) y los rangos tienen eco en Tácito (*Germania* 11: se escucha a cada uno por su edad, su fama y su palabra, «más por la autoridad de convencer que por el poder de mandar»); es analogía lejana. «Mandas» e «Imponer» son licencia y van al códice. Ojo: históricamente la b es la más cercana (la autoridad no es una reserva aparte, es lo que opina cada casa), pero no da la sensación de progresar que pediste; la a es una abstracción defendible.
-  - **Antía:** pendiente.
+  - **Antía (programación): a.** El prestigio es un número por castro y los rangos salen de la confianza que ya se guarda: casi no cuesta nada. El riesgo es el equilibrio; pide una herramienta de pruebas propia antes de integrarlo.
   - **Xoán:** a. El prestigio, como cifra fina en la barra, sin medallas; el botón «Mandar · 12» con su precio en la misma tarjeta del «no».
 - **Para el chat:** **a) ★ prestigio que se gana y se gasta, y rangos**; b) solo confianza de cada casa; c) rangos sin gasto.
 
