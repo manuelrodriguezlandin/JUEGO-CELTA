@@ -138,6 +138,17 @@ def wall(g, sect, top, seg=72):
                 b = a + (2 * math.pi - 2 * half_gap - 0.24) / (n_posts - 1) * s
                 q = (R - T / 2) * np.array([math.cos(b), math.sin(b)])
                 pole(sect, "wood_end", (*q, top - 0.05), (*q, top + 0.010), 0.022, 6)
+        # The rod cut lengthwise at this height, weaving in front of one stake and behind the next
+        # (only every other stake shows the rod in front: the clay hides the rest of it).
+        n_st = (n_posts - 1) * 3
+        span = 2 * math.pi - 2 * half_gap - 0.24
+        pts = []
+        for k in range(n_st + 1):
+            a = door + half_gap + 0.12 + span * k / n_st
+            rr = R - T / 2 + (0.035 if k % 2 else -0.035)
+            pts.append(np.array([rr * math.cos(a), rr * math.sin(a), top + 0.004]))
+        for p0, p1 in zip(pts[:-1], pts[1:]):
+            pole(sect, "rods", p0, p1, 0.011, 6)
 
 
 def bowl(g, key, centre, r, h, seed):
@@ -267,7 +278,14 @@ def loom(g, people_spot):
             pole(g, "yarn", start, weight + tang * t * 0.3 + [0, 0, 0.08], 0.0035, 4)
         # Weight: a squat pyramid of fired clay with its hole (bible: clay loom weights).
         ellipsoid(g, "clay_w", weight, (0.05, 0.03, 0.075), yaw=a + math.pi / 2, seg=4, rings=4)
-    return radial * (foot_r - 0.55) + tang * 0.05
+    # Sword-beater of wood held across the warp in the open shed at the fell (where the woven
+    # cloth ends, about 1.1 m up), so the weaver's hands have something to hold: what she does
+    # reads at a glance (Iria, 17-12: «Comea teje» and she only stood beside it).
+    fz = tops[0][2] - 0.08 - cloth_h - 0.06
+    fell = radial * (foot_r + lean * fz / tall) - face * 0.05 + [0, 0, fz]
+    ellipsoid(g, "wood", fell, (0.30, 0.022, 0.006), yaw=a + math.pi / 2, seg=10, rings=4)
+    # The weaver stands close, a forearm and a bit from the warp: her hands reach the beater.
+    return radial * (foot_r + lean * fz / tall - 0.50) + tang * 0.0
 
 
 def bench(g, a0, a1):
@@ -293,6 +311,105 @@ def bench(g, a0, a1):
 
 # Undyed wool between the portrait's crudo (#b3a68c) and gris (#736e66), in linear RGB.
 DRAB = np.array([0.30, 0.27, 0.215])
+
+
+def mat_daub_wattle(R_out):
+    """Daub pressed by hand into the wattle (director, 17-12: walls of clay and wattle, not smooth):
+    the woven rods show through as low horizontal ridges that go in and out round the stakes, the
+    clay has lumps and finger marks, fine drying cracks, and here and there (mostly high up, under
+    the eave, where it was thrown last) the daub is thin or gone and the rods are bare. All of it in
+    the shader, from object coordinates (the hut is centred on the origin). Reconstruction: rod
+    spacing ~10 cm and stakes every ~30 cm are typical of wattle, not measured at Castrolandín."""
+    import build
+    m, nt, bsdf = build.mat_nodes("daub_wattle")
+    L = nt.links
+
+    def mth(op, a, b=None, clamp=False):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        n.use_clamp = clamp
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = float(x)
+            else:
+                L.new(x, n.inputs[i])
+        return n.outputs[0]
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    co = tc.outputs["Object"]
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L.new(co, sep.inputs[0])
+    x, y, z = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    ang = mth("ARCTAN2", y, x)
+    arc = mth("MULTIPLY", ang, R_out)                      # metres along the wall
+    # rods: one every 0.10 m in height; each passes in front of one stake and behind the next,
+    # the next rod the other way round
+    # rods are bent by hand and not level: warp the height with a soft noise (a few cm)
+    n_warp = build.noise(nt, 2.6, 2, 0.5, co)
+    zw = mth("ADD", z, mth("MULTIPLY", mth("SUBTRACT", n_warp.outputs["Fac"], 0.5), 0.09))
+    row = mth("SINE", mth("MULTIPLY", zw, math.pi / 0.10))
+    rod = mth("POWER", mth("ABSOLUTE", row), 0.5)
+    alt = mth("SIGN", mth("SINE", mth("MULTIPLY", zw, math.pi / 0.20)))
+    stake = mth("SINE", mth("MULTIPLY", arc, math.pi / 0.30))
+    weave = mth("ADD", 0.40, mth("MULTIPLY", 0.60, mth("MULTIPLY", stake, alt)))
+    rods = mth("MULTIPLY", rod, weave)                     # 0..1 relief of the wattle
+    # bare patches: big soft noise, mostly up under the eave and a few low down by the door splash
+    n_bare = build.noise(nt, 1.3, 3, 0.5, co)
+    hi = mth("MULTIPLY", mth("SUBTRACT", z, 0.9), 0.55, clamp=True)
+    bare_raw = mth("ADD", n_bare.outputs["Fac"], mth("MULTIPLY", hi, 0.16))
+    bare = mth("MULTIPLY", mth("SUBTRACT", bare_raw, 0.60), 10.0, clamp=True)
+    bare = mth("MULTIPLY", bare, mth("MULTIPLY", mth("SUBTRACT", z, 0.55), 4.0, clamp=True))   # not on the bench
+    # lumps and fingers in the clay
+    n_lump = build.noise(nt, 3.5, 5, 0.6, co)
+    n_fine = build.noise(nt, 22.0, 4, 0.55, co)
+    # drying cracks: edges of a Voronoi, only where a second noise allows
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "DISTANCE_TO_EDGE"
+    vor.inputs["Scale"].default_value = 7.0
+    L.new(co, vor.inputs["Vector"])
+    crack = mth("SUBTRACT", 1.0, mth("MULTIPLY", vor.outputs["Distance"], 45.0, clamp=True))
+    n_cm = build.noise(nt, 2.2, 2, 0.5, co)
+    crack = mth("MULTIPLY", crack, mth("MULTIPLY", mth("SUBTRACT", n_cm.outputs["Fac"], 0.52), 5.0, clamp=True))
+    # height for the bump: under the daub the rods are soft ridges; bare, they stand out
+    daub_h = mth("ADD", mth("MULTIPLY", rods, 0.30), mth("ADD", mth("MULTIPLY", n_lump.outputs["Fac"], 0.55),
+                                                         mth("MULTIPLY", n_fine.outputs["Fac"], 0.18)))
+    daub_h = mth("SUBTRACT", daub_h, mth("MULTIPLY", crack, 0.35))
+    bare_h = mth("MULTIPLY", rods, 1.2)
+    h = mth("ADD", mth("MULTIPLY", daub_h, mth("SUBTRACT", 1.0, bare)), mth("MULTIPLY", bare_h, bare))
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.75
+    bump.inputs["Distance"].default_value = 0.02
+    L.new(h, bump.inputs["Height"])
+    L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    # colour: the vertex colour (splash, smoke inside) times clay mottling; darker in the ridges'
+    # hollows and the cracks; bare rods brown-grey with dark gaps between them
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "col"
+    clay = build.ramp(nt, n_lump.outputs["Fac"], [(0.35, (0.70, 0.66, 0.60)), (0.65, (1.08, 1.02, 0.93))])
+    shade = mth("ADD", 0.80, mth("MULTIPLY", rods, 0.22))
+    shade = mth("SUBTRACT", shade, mth("MULTIPLY", crack, 0.22))
+    sh_rgb = nt.nodes.new("ShaderNodeCombineXYZ")
+    for i in range(3):
+        L.new(shade, sh_rgb.inputs[i])
+    c1 = nt.nodes.new("ShaderNodeMix")
+    c1.data_type = "RGBA"
+    c1.blend_type = "MULTIPLY"
+    c1.inputs["Factor"].default_value = 1.0
+    L.new(vc.outputs["Color"], c1.inputs[6])
+    L.new(clay.outputs["Color"], c1.inputs[7])
+    c2 = nt.nodes.new("ShaderNodeMix")
+    c2.data_type = "RGBA"
+    c2.blend_type = "MULTIPLY"
+    c2.inputs["Factor"].default_value = 1.0
+    L.new(c1.outputs[2], c2.inputs[6])
+    L.new(sh_rgb.outputs[0], c2.inputs[7])
+    rodcol = build.ramp(nt, rods, [(0.15, (0.12, 0.095, 0.07)), (0.55, (0.22, 0.17, 0.11)), (0.9, (0.31, 0.25, 0.17))])
+    col = build.mix(nt, bare, c2.outputs[2], rodcol.outputs["Color"])
+    L.new(col, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.95
+    return m
 
 
 def overcast_world(strength):
@@ -351,7 +468,7 @@ def scene(args):
     sc.view_settings.exposure = args.exposure
 
     mats = {"ground": build.mat_ground(), "granite": build.mat_granite(), "granite_q": build.mat_granite(),
-            "daub": mat_daub(), "section": build.mat_simple("section", (0.30, 0.17, 0.10), 0.95),
+            "daub": mat_daub_wattle(R), "section": build.mat_simple("section", (0.30, 0.17, 0.10), 0.95),
             "wood": mat_wood("wood_new", (0.30, 0.21, 0.12)), "wood_end": mat_wood("wood_end", (0.46, 0.33, 0.19)),
             "wood_old": mat_wood("wood_old", (0.16, 0.11, 0.07)),
             # Year 1: heather roof, no straw stored yet (Iria, trabajo-tiempos-y-rendimientos.md §7.1 bis).
