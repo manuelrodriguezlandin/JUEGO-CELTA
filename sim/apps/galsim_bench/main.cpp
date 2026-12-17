@@ -15,6 +15,7 @@
 //   --perfil     time of each system per simulated day and per person-day.
 //   --sin-obras  with --fundacion: the construction (ADR 0043) off, to measure what it adds.
 //   --sin-necesidades  with --fundacion: the needs (ADR 0047) off, likewise.
+//   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -123,6 +124,7 @@ int main(int argc, char** argv) {
     bool text = false;
     bool no_construction = false;
     bool no_needs = false;
+    bool life = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -148,6 +150,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-necesidades") == 0) {
             no_needs = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--vida") == 0) {
+            life = true;  // Una vida (ADR 0053): the first adult of the castro led, with her approaches
             continue;
         }
         if (i + 1 >= argc) {
@@ -273,11 +279,23 @@ int main(int argc, char** argv) {
         options.group_size = static_cast<std::uint32_t>(group);
         options.construction = !no_construction;
         options.needs = !no_needs;
+        options.mode = life ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
             return 1;
+        }
+        if (life) {
+            for (const galsim::PersonId id : setup.world->people().living()) {
+                if (!setup.life->can_lead(*setup.world, id)) continue;
+                galsim::OrderRequest lead;
+                lead.day = setup.world->days_elapsed() + 1;
+                lead.kind = galsim::order_kind::kPersonLead;
+                lead.target = id;
+                (void)setup.world->submit_order(lead);
+                break;
+            }
         }
         world.emplace(std::move(*setup.world));
     } else {

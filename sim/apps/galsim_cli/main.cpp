@@ -193,6 +193,16 @@ int main(int argc, char** argv) {
             data_dir = argv[++i];
             continue;
         }
+        if (has_value && std::strcmp(arg, "--modo") == 0) {
+            // The way of playing of the founding (ADR 0053): comun (default) or vida.
+            const std::string_view mode = argv[++i];
+            if (mode != "comun" && mode != "vida") {
+                std::fputs("--modo: comun o vida\n", stderr);
+                return 2;
+            }
+            founding_options.mode = mode == "vida" ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
+            continue;
+        }
         if (has_value && std::strcmp(arg, "--ordenes") == 0) {
             orders_path = argv[++i];
             continue;

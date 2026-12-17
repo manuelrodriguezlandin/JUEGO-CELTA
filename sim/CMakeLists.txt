@@ -16,6 +16,7 @@ add_library(galsim_core STATIC
   src/livestock.cpp
   src/names.cpp
   src/needs.cpp
+  src/life.cpp
   src/weather.cpp
   src/wild_foods.cpp
   src/death_causes.cpp
@@ -105,6 +106,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_build_criteria apps/build_criteria/main.cpp)
   target_link_libraries(galsim_build_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_build_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the two ways of playing (ADR 0053): galsim_life_criteria --comprobar.
+  add_executable(galsim_life_criteria apps/life_criteria/main.cpp)
+  target_link_libraries(galsim_life_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_life_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the needs (ADR 0047): galsim_needs_criteria --comprobar.
   add_executable(galsim_needs_criteria apps/needs_criteria/main.cpp)
   target_link_libraries(galsim_needs_criteria PRIVATE galsim::core galsim_build_flags)
@@ -129,6 +134,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_skills.cpp
     tests/test_construction.cpp
     tests/test_needs.cpp
+    tests/test_life.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp
@@ -203,6 +209,15 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # «Una vida» by script: repeated from its orders and saved and loaded
+    # halfway, with the same hash (ADR 0053).
+    add_test(NAME texto_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full

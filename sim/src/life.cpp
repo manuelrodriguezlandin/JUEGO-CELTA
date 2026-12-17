@@ -1,0 +1,557 @@
+// The two ways of playing and the people who come up to the led person (ADR 0053). See life.hpp.
+
+#include "galsim/life.hpp"
+
+#include <algorithm>
+#include <iterator>
+#include <string_view>
+#include <utility>
+
+#include "galsim/assembly.hpp"
+#include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/orders.hpp"
+
+namespace galsim {
+
+namespace {
+
+LifeLoadResult fail(std::string message) {
+    LifeLoadResult result;
+    result.error = std::move(message);
+    return result;
+}
+
+std::string text_of(const json::Value* value) {
+    if (value == nullptr) return {};
+    const auto text = value->as_string();
+    return text ? std::string(*text) : std::string();
+}
+
+std::uint64_t mix_text(std::uint64_t h, std::string_view text) {
+    h = hash_mix(h, text.size());
+    for (const char c : text) h = hash_mix(h, static_cast<std::uint8_t>(c));
+    return h;
+}
+
+struct ParamSlot {
+    std::string_view id;
+    std::string_view unit;
+    std::int32_t LifeParams::*integer;
+    Fixed LifeParams::*fixed;
+    std::int32_t motive;  // >= 0: chance of approach_code motive
+    Fixed lo;
+    Fixed hi;
+};
+
+using LP = LifeParams;
+// Twin of LIFE_PARAMETERS in tools/validar_datos.py: a new parameter goes in both.
+constexpr ParamSlot kLifeParameters[] = {
+    {"edad_minima_llevar", "anios", &LP::lead_min_age, nullptr, -1, Fixed::lit(6), Fixed::lit(20)},
+    {"edad_minima_abordar", "anios", &LP::approach_min_age, nullptr, -1, Fixed::lit(3), Fixed::lit(20)},
+    {"max_abordajes_dia", "abordajes", &LP::max_per_day, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
+    {"dias_enfermedad_reciente", "dias", &LP::recent_ill_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
+    {"semanas_escasez", "semanas", nullptr, &LP::short_weeks, -1, Fixed::lit(0), Fixed::lit(52)},
+    {"semanas_sobra", "semanas", nullptr, &LP::spare_weeks, -1, Fixed::lit(0), Fixed::lit(104)},
+    {"p_cuidame", "probabilidad", nullptr, nullptr, approach_code::kCareForMe, Fixed::lit(0), Fixed::lit(1)},
+    {"p_asamblea", "probabilidad", nullptr, nullptr, approach_code::kAssembly, Fixed::lit(0), Fixed::lit(1)},
+    {"p_como_esta", "probabilidad", nullptr, nullptr, approach_code::kHowAreYou, Fixed::lit(0), Fixed::lit(1)},
+    {"p_comida", "probabilidad", nullptr, nullptr, approach_code::kFood, Fixed::lit(0), Fixed::lit(1)},
+    {"p_ayuda", "probabilidad", nullptr, nullptr, approach_code::kHelp, Fixed::lit(0), Fixed::lit(1)},
+    {"p_charla", "probabilidad", nullptr, nullptr, approach_code::kChat, Fixed::lit(0), Fixed::lit(1)},
+};
+
+// Stream ids: a fixed tag, the purpose (the motive, or 16 + slot for a chat),
+// the person and the day. Never renumber.
+constexpr std::uint64_t kLifeStreamTag = 0x4C494645ULL << 32;  // "LIFE"
+std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t person, std::int64_t day) {
+    return hash_mix(hash_mix(hash_mix(kHashSeed, kLifeStreamTag | purpose), person), static_cast<std::uint64_t>(day));
+}
+
+// Where each motive may happen, first choice first (P461).
+constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlotsOf = {{
+    {-1, -1},  // none
+    {0, 1},    // care for me: before going out
+    {2, 1},    // the assembly: in the evening
+    {2, 1},    // how are you
+    {0, 2},    // food: at home
+    {0, 1},    // help: while working
+    {-1, -1},  // chat: any free slot, drawn slot by slot
+}};
+
+bool alive_in(const World& world, PersonId id, SettlementId castro) {
+    const std::span<const Person> all = world.people().all();
+    return id != kNobody && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == castro;
+}
+
+}  // namespace
+
+LifeLoadResult life_from_json(const json::Value& document) {
+    if (text_of(document.find("esquema")) != "vida") return fail("vida: expected \"esquema\": \"vida\"");
+    const json::Value* records = document.find("registros");
+    if (records == nullptr || !records->is_array()) return fail("vida: missing \"registros\" array");
+    LifeData data;
+    std::array<bool, std::size(kLifeParameters)> seen{};
+    std::uint64_t h = kHashSeed;
+    for (std::size_t i = 0; i < records->size(); ++i) {
+        const json::Value& r = records->items()[i];
+        const std::string id = text_of(r.find("id"));
+        const std::string where = "vida: registros[" + std::to_string(i) + "] (" + id + ")";
+        if (text_of(r.find("tipo")) != "parametro") return fail(where + ": \"tipo\" must be \"parametro\"");
+        std::size_t slot = std::size(kLifeParameters);
+        for (std::size_t p = 0; p < std::size(kLifeParameters); ++p) {
+            if (kLifeParameters[p].id == id) slot = p;
+        }
+        if (slot == std::size(kLifeParameters)) return fail(where + ": unknown parameter");
+        if (seen[slot]) return fail(where + ": repeated parameter");
+        seen[slot] = true;
+        const ParamSlot& s = kLifeParameters[slot];
+        if (text_of(r.find("unidad")) != s.unit) return fail(where + ": \"unidad\" must be \"" + std::string(s.unit) + "\"");
+        const json::Value* value = r.find("valor");
+        const std::optional<Fixed> v = value != nullptr ? value->as_fixed() : std::nullopt;
+        if (!v || *v < s.lo || *v > s.hi) return fail(where + ": \"valor\" out of its range");
+        if (s.integer != nullptr) {
+            const std::optional<std::int64_t> n = value->as_int();
+            if (!n) return fail(where + ": \"valor\" must be an integer");
+            data.params.*(s.integer) = static_cast<std::int32_t>(*n);
+        } else if (s.fixed != nullptr) {
+            data.params.*(s.fixed) = *v;
+        } else {
+            data.params.chance[static_cast<std::size_t>(s.motive)] = *v;
+        }
+        h = mix_text(h, id);
+        h = hash_mix(h, static_cast<std::uint64_t>(v->raw()));
+    }
+    for (std::size_t p = 0; p < std::size(kLifeParameters); ++p) {
+        if (!seen[p]) return fail("vida: missing parameter " + std::string(kLifeParameters[p].id));
+    }
+    if (data.params.spare_weeks < data.params.short_weeks) return fail("vida: semanas_sobra must be >= semanas_escasez");
+    data.fingerprint = h;
+    LifeLoadResult result;
+    result.data = std::move(data);
+    return result;
+}
+
+LifeLoadResult load_life(const std::string& path) {
+    const json::ParseResult parsed = json::parse_file(path);
+    if (!parsed) {
+        return fail(path + ":" + std::to_string(parsed.error.line) + ":" + std::to_string(parsed.error.column) + ": " +
+                    parsed.error.message);
+    }
+    LifeLoadResult result = life_from_json(*parsed.value);
+    if (!result) result.error = path + ": " + result.error;
+    return result;
+}
+
+LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const AssemblySystem* assembly,
+                       const FoodSystem* food, const NeedsSystem* needs, const ConstructionSystem* construction)
+    : data_(std::move(data)), agenda_(agenda), assembly_(assembly), food_(food), needs_(needs),
+      construction_(construction) {
+    if (agenda_ != nullptr) {
+        const Activity* build = agenda_->data().find_activity("construir");
+        if (build != nullptr) build_activity_ = static_cast<std::uint8_t>(build - agenda_->data().activities.data());
+    }
+}
+
+bool LifeSystem::start(World& world, std::uint8_t mode, SettlementId castro) {
+    if (mode >= play_mode::kModes || mode_ != play_mode::kCommon) return false;
+    if (mode == play_mode::kCommon) return true;
+    mode_ = mode;
+    castro_ = castro;
+    take_outlook(world, world.days_elapsed() + 1);
+    return true;
+}
+
+bool LifeSystem::can_lead(const World& world, PersonId id) const {
+    return alive_in(world, id, castro_) &&
+           People::age_years(world.people().all()[id - 1], world.days_elapsed()) >= data_.params.lead_min_age;
+}
+
+std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const {
+    if (mode_ != play_mode::kLife) return order_reason::kNone;
+    // "Una vida": the organiser has no voice (0054, question 18b), and the
+    // person orders are only for the person the player is.
+    if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind)) {
+        return order_reason::kNotInMode;
+    }
+    if (order_kind::is_person(order.kind) && order.kind != order_kind::kPersonLead && order.target != led_) {
+        return order_reason::kNotInMode;
+    }
+    return order_reason::kNone;
+}
+
+OrderResult LifeSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kPersonRoutine && order.kind != order_kind::kPersonLead) return OrderResult::not_mine();
+    if (mode_ != play_mode::kLife) return OrderResult::rejected(order_reason::kNotInMode);
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (order.kind == order_kind::kPersonLead) {
+        if (!can_lead(world, order.target)) return OrderResult::rejected(order_reason::kInvalidTarget);
+        if (q[0] != 0 || q[1] != 0 || q[2] != 0 || q[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+        if (order.target != led_) routines_ = {};
+        led_ = order.target;
+        take_outlook(world, world.days_elapsed());
+        return OrderResult::applied();
+    }
+    // 605: p0 slot, p1 activity, p2 place, p3 0 set / 1 remove.
+    if (order.target != led_ || led_ == kNobody) return OrderResult::rejected(order_reason::kInvalidTarget);
+    if (agenda_ == nullptr || q[0] < 0 || q[0] >= static_cast<std::int64_t>(agenda_code::kSlots) || q[3] < 0 || q[3] > 1) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const auto slot = static_cast<std::size_t>(q[0]);
+    if (q[3] == 1) {
+        routines_[slot] = Routine{};
+        return OrderResult::applied();
+    }
+    const AgendaData& data = agenda_->data();
+    if (q[1] < 0 || q[1] >= static_cast<std::int64_t>(data.activities.size()) || q[2] < 0 ||
+        q[2] >= static_cast<std::int64_t>(data.places.size())) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const Activity& a = data.activities[static_cast<std::size_t>(q[1])];
+    const bool somewhere = q[1] == agenda_code::kRest ||
+                           std::any_of(a.variants.begin(), a.variants.end(),
+                                       [&](const ActivityVariant& v) { return v.place == q[2]; });
+    if (!a.allowed_in(slot) || !somewhere) return OrderResult::rejected(order_reason::kNotPossible);
+    routines_[slot] = Routine{static_cast<std::uint8_t>(q[1]), static_cast<std::uint8_t>(q[2]), world.days_elapsed() + 1};
+    return OrderResult::applied();
+}
+
+void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
+    outlook_ = Outlook{};
+    if (led_ == kNobody || agenda_ == nullptr) return;
+    const std::int64_t today = world.days_elapsed();
+    const NeedsSystem::PersonNeeds* n = needs_ != nullptr ? needs_->person(led_) : nullptr;
+    if (n != nullptr) {
+        outlook_.ill = n->health == needs_code::kFever || n->health == needs_code::kChest;
+        outlook_.worn_out = n->evening_level < needs_->data().params.level_very;
+    }
+    const std::span<const Event> events = world.events().events();
+    for (std::size_t i = events.size(); i > 0; --i) {
+        const Event& e = events[i - 1];
+        if (e.day + data_.params.recent_ill_days <= today) break;
+        outlook_.recent = outlook_.recent || (e.kind == event_kind::kCatarro && e.subject == led_);
+    }
+    outlook_.house = agenda_->household_of(led_);
+    if (outlook_.house != kNobody && needs_ != nullptr) {
+        for (const PersonId id : world.people().living()) {
+            if (id != led_ && agenda_->household_of(id) == outlook_.house && needs_->bedridden(id)) {
+                outlook_.bedridden.push_back(id);
+            }
+        }
+    }
+    // The house shortest of food asks hers, if hers has to spare (P461). The
+    // houses are only worked out on the days the motive's draw comes up (the
+    // same stream draw_approaches will use), so it costs a quarter.
+    Rng draw = world.stream(stream_key(approach_code::kFood, led_, for_day));
+    if (food_ != nullptr && food_->enabled_for(castro_) && assembly_ != nullptr &&
+        draw.chance(data_.params.chance[approach_code::kFood])) {
+        const std::int64_t short_x10 = (data_.params.short_weeks * Fixed::from_int(10)).floor_int();
+        const std::int64_t spare_x10 = (data_.params.spare_weeks * Fixed::from_int(10)).floor_int();
+        const std::vector<HouseFood> houses = food_->houses(world, castro_);
+        const HouseFood* mine = nullptr;
+        const HouseFood* neediest = nullptr;
+        for (const HouseFood& h : houses) {
+            if (std::find(h.members.begin(), h.members.end(), led_) != h.members.end()) {
+                mine = &h;
+            } else if (h.weeks_x10() < short_x10 && (neediest == nullptr || h.weeks_x10() < neediest->weeks_x10())) {
+                neediest = &h;
+            }
+        }
+        if (mine != nullptr && neediest != nullptr && mine->weeks_x10() >= spare_x10) {
+            outlook_.food_asker = assembly_->head_of(world, neediest->members, today);
+        }
+    }
+}
+
+void LifeSystem::draw_approaches(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    today_.clear();
+    today_day_ = today;
+    if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today || !can_lead(world, led_)) return;
+    const LifeParams& p = data_.params;
+    const std::span<const Person> all = world.people().all();
+    const PersonId house = agenda_->household_of(led_);
+    const auto old_enough = [&](PersonId id) { return People::age_years(all[id - 1], today) >= p.approach_min_age; };
+    const auto bedridden = [&](PersonId id) { return needs_ != nullptr && needs_->bedridden(id); };
+    std::vector<PersonId> housemates;
+    for (const PersonId id : world.people().living()) {
+        if (id != led_ && house != kNobody && agenda_->household_of(id) == house && old_enough(id) && !bedridden(id)) {
+            housemates.push_back(id);
+        }
+    }
+    std::array<bool, agenda_code::kSlots> taken{};
+    std::int32_t count = 0;
+    const auto add = [&](std::uint8_t motive, PersonId who, std::size_t slot) {
+        taken[slot] = true;
+        ++count;
+        today_.push_back(Approach{who, motive, static_cast<std::uint8_t>(slot)});
+    };
+    const auto pick = [](const std::vector<PersonId>& from, Rng& rng) {
+        return from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
+    };
+    // The motives in priority order, each once a day at most (P461).
+    for (std::uint8_t motive = approach_code::kCareForMe; motive <= approach_code::kHelp; ++motive) {
+        if (count >= p.max_per_day) break;
+        Rng rng = world.stream(stream_key(motive, led_, today));
+        if (!rng.chance(p.chance[motive])) continue;
+        for (const std::int8_t s : kSlotsOf[motive]) {
+            const auto slot = static_cast<std::size_t>(s);
+            if (taken[slot]) continue;
+            std::vector<PersonId> who;
+            switch (motive) {
+                case approach_code::kCareForMe:
+                    for (const PersonId id : outlook_.bedridden) {
+                        if (alive_in(world, id, castro_) && old_enough(id)) who.push_back(id);
+                    }
+                    break;
+                case approach_code::kAssembly:
+                    if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, today + 1)) who = housemates;
+                    break;
+                case approach_code::kHowAreYou:
+                    if (outlook_.ill || outlook_.recent || outlook_.worn_out) who = housemates;
+                    break;
+                case approach_code::kFood:
+                    if (outlook_.food_asker != led_ && alive_in(world, outlook_.food_asker, castro_) &&
+                        agenda_->household_of(outlook_.food_asker) != house) {
+                        who.push_back(outlook_.food_asker);
+                    }
+                    break;
+                case approach_code::kHelp: {
+                    const SlotPlan* mine = agenda_->expected(led_, slot);
+                    for (const PersonId id : housemates) {
+                        const SlotPlan* theirs = agenda_->expected(id, slot);
+                        if (theirs == nullptr || theirs->activity == agenda_code::kRest) continue;
+                        if (mine != nullptr && mine->activity == theirs->activity && mine->place == theirs->place) continue;
+                        if (agenda_->check_slot(world, led_, slot, theirs->activity, theirs->place) != slot_check::kOk) {
+                            continue;
+                        }
+                        who.push_back(id);
+                    }
+                    break;
+                }
+                default: break;
+            }
+            if (who.empty()) continue;
+            add(motive, pick(who, rng), slot);
+            break;
+        }
+    }
+    // Chats, slot by slot: someone working at the same place (at home, only the house).
+    for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
+        if (taken[slot]) continue;
+        Rng rng = world.stream(stream_key(16 + slot, led_, today));
+        if (!rng.chance(p.chance[approach_code::kChat])) continue;
+        const SlotPlan* mine = agenda_->expected(led_, slot);
+        if (mine == nullptr) continue;
+        std::vector<PersonId> who;
+        if (mine->place == agenda_code::kHome) {
+            for (const PersonId id : housemates) {
+                const SlotPlan* theirs = agenda_->expected(id, slot);
+                if (theirs != nullptr && theirs->place == agenda_code::kHome) who.push_back(id);
+            }
+        } else {
+            for (const PersonId id : world.people().living()) {
+                if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
+                const SlotPlan* theirs = agenda_->expected(id, slot);
+                if (theirs != nullptr && theirs->place == mine->place) who.push_back(id);
+            }
+        }
+        if (who.empty()) continue;
+        add(approach_code::kChat, pick(who, rng), slot);
+    }
+    std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
+    for (const Approach& a : today_) {
+        world.record_event(event_kind::kApproach, a.who, led_, approach_code::value(a.motive, a.slot));
+    }
+}
+
+void LifeSystem::on_day(World& world) {
+    if (mode_ != play_mode::kLife) return;
+    if (led_ != kNobody && !alive_in(world, led_, castro_)) {
+        // Dead or gone: the front-end asks for someone else (P439).
+        led_ = kNobody;
+        routines_ = {};
+    }
+    draw_approaches(world);
+    take_outlook(world, world.days_elapsed() + 1);
+}
+
+std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& start) const {
+    std::vector<TimeCut> cuts;
+    if (mode_ != play_mode::kLife || led_ == kNobody || agenda_ == nullptr) return cuts;
+    cuts.reserve(16);  // also keeps GCC 13 -O3 from a false -Wstringop-overflow
+    const std::int64_t today = world.days_elapsed();
+    const auto cut = [&](std::size_t slot, std::uint8_t kind, std::uint8_t detail, std::uint64_t who) {
+        TimeCut& t = cuts.emplace_back();
+        t.slot = static_cast<std::uint8_t>(slot);
+        t.kind = kind;
+        t.detail = detail;
+        t.who = who;
+    };
+    // The morning: her body at dawn, the house, the assembly.
+    if (start.health == needs_code::kFever || start.health == needs_code::kChest) cut(0, cut_code::kBody, cut_body::kIll, led_);
+    if (food_ != nullptr && (start.hunger_days == 1 || start.hunger_days == food_->data().params.hunger_low_days)) {
+        cut(0, cut_code::kBody, cut_body::kHungry, led_);
+    }
+    const auto housemate = [&](PersonId id) {
+        return id == led_ || std::find(start.housemates.begin(), start.housemates.end(), id) != start.housemates.end();
+    };
+    for (const Event& e : world.events().between(today - 1, today)) {
+        if (e.day == today && (e.kind == event_kind::kBirth || e.kind == event_kind::kDeath)) {
+            // A birth: the mother is the object... or the subject is the baby; both read through the house.
+            const bool ours = housemate(e.subject) || housemate(e.object);
+            if (ours && e.subject != led_) {
+                cut(0, cut_code::kHouse, e.kind == event_kind::kBirth ? cut_house::kBirth : cut_house::kDeath, e.subject);
+            }
+        }
+        if (e.day == today - 1 && housemate(e.subject) && e.subject != led_ &&
+            (e.kind == event_kind::kChestIllness || (e.kind == event_kind::kCatarro && e.value >= 4))) {
+            cut(0, cut_code::kHouse, cut_house::kIll, e.subject);
+        }
+    }
+    if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, today)) cut(0, cut_code::kAssembly, 0, 0);
+    // Slot by slot: who comes, the storm, the body.
+    const DayWeather* w = needs_ != nullptr ? &needs_->weather_today(world) : nullptr;
+    const NeedsParams* np = needs_ != nullptr ? &needs_->data().params : nullptr;
+    bool soaked = false;
+    std::size_t last_build = agenda_code::kSlots;
+    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+        if (today_day_ == today) {
+            for (const Approach& a : today_) {
+                if (a.slot == s) cut(s, cut_code::kApproach, a.motive, a.who);
+            }
+        }
+        if (w != nullptr && w->rain[s] == weather_code::kStorm && (s == 0 || w->rain[s - 1] != weather_code::kStorm)) {
+            cut(s, cut_code::kStorm, 0, 0);
+        }
+        if (np != nullptr) {
+            const Fixed level = start.levels[s];
+            const Fixed before = s == 0 ? Fixed::from_int(100) : start.levels[s - 1];
+            if (level < np->level_exhausted && before >= np->level_exhausted) {
+                cut(s, cut_code::kBody, cut_body::kExhausted, led_);
+            } else if (level < np->level_very && before >= np->level_very) {
+                cut(s, cut_code::kBody, cut_body::kVeryTired, led_);
+            }
+            if (!soaked && start.exposure.rained_on[s] && start.exposure.excess_min > 0) {
+                soaked = true;
+                cut(s, cut_code::kBody, cut_body::kSoaked, led_);
+            }
+        }
+        const SlotPlan* plan = agenda_->plan(led_, s);
+        if (plan != nullptr && plan->activity == build_activity_) last_build = s;
+    }
+    // A task of the house's work done today, if she worked on it.
+    if (construction_ != nullptr && last_build < agenda_code::kSlots) {
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind != event_kind::kWorkTaskDone) continue;
+            const ConstructionSystem::Work* work = construction_->find(static_cast<WorkId>(e.subject));
+            if (work != nullptr && housemate(work->owner)) {
+                cut(last_build, cut_code::kTaskDone, 0, e.subject);
+                break;
+            }
+        }
+    }
+    std::stable_sort(cuts.begin(), cuts.end(), [](const TimeCut& a, const TimeCut& b) { return a.slot < b.slot; });
+    return cuts;
+}
+
+std::vector<TimeCut> LifeSystem::common_cuts(const World& world, SettlementId castro) const {
+    std::vector<TimeCut> cuts;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    for (const Event& e : world.events().between(today, today)) {
+        const bool here = e.subject >= 1 && e.subject <= all.size() && all[e.subject - 1].home == castro;
+        if (here && e.kind == event_kind::kDeath) cuts.push_back(TimeCut{0, cut_code::kDeath, 0, e.subject});
+        if (here && e.kind == event_kind::kChestIllness) cuts.push_back(TimeCut{0, cut_code::kChestIll, 0, e.subject});
+    }
+    if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro, today + 1)) {
+        cuts.push_back(TimeCut{0, cut_code::kAssemblyEve, 0, 0});
+    }
+    return cuts;
+}
+
+std::uint64_t LifeSystem::state_hash() const noexcept {
+    std::uint64_t h = hash_mix(kHashSeed, mode_);
+    h = hash_mix(h, castro_);
+    h = hash_mix(h, led_);
+    for (const Routine& r : routines_) {
+        h = hash_mix(h, r.activity);
+        h = hash_mix(h, r.place);
+        h = hash_mix(h, static_cast<std::uint64_t>(r.since));
+    }
+    h = hash_mix(h, outlook_.ill);
+    h = hash_mix(h, outlook_.recent);
+    h = hash_mix(h, outlook_.worn_out);
+    h = hash_mix(h, outlook_.house);
+    h = hash_mix(h, outlook_.bedridden.size());
+    for (const PersonId id : outlook_.bedridden) h = hash_mix(h, id);
+    h = hash_mix(h, outlook_.food_asker);
+    return h;
+}
+
+void LifeSystem::save(Writer& out) const {
+    if (mode_ == play_mode::kCommon) return;  // El común: an empty block, as before this system existed
+    out.u64(data_.fingerprint);
+    out.u8(mode_);
+    out.u32(castro_);
+    out.u32(led_);
+    for (const Routine& r : routines_) {
+        out.u8(r.activity);
+        out.u8(r.place);
+        out.i64(r.since);
+    }
+    out.u8(static_cast<std::uint8_t>((outlook_.ill ? 1U : 0U) | (outlook_.recent ? 2U : 0U) | (outlook_.worn_out ? 4U : 0U)));
+    out.u32(outlook_.house);
+    out.u32(static_cast<std::uint32_t>(outlook_.bedridden.size()));
+    for (const PersonId id : outlook_.bedridden) out.u32(id);
+    out.u32(outlook_.food_asker);
+}
+
+bool LifeSystem::load(Reader& in) {
+    today_.clear();
+    today_day_ = -1;
+    if (in.at_end()) {
+        mode_ = play_mode::kCommon;
+        castro_ = kNoSettlement;
+        led_ = kNobody;
+        routines_ = {};
+        outlook_ = Outlook{};
+        return true;
+    }
+    if (in.u64() != data_.fingerprint) return false;
+    const std::uint8_t mode = in.u8();
+    const SettlementId castro = in.u32();
+    const PersonId led = in.u32();
+    std::array<Routine, agenda_code::kSlots> routines{};
+    const std::size_t activities = agenda_ != nullptr ? agenda_->data().activities.size() : 0;
+    const std::size_t places = agenda_ != nullptr ? agenda_->data().places.size() : 0;
+    for (Routine& r : routines) {
+        r.activity = in.u8();
+        r.place = in.u8();
+        r.since = in.i64();
+        if (r.since < 0 || (r.activity != agenda_code::kNone && (r.activity >= activities || r.place >= places))) return false;
+    }
+    Outlook outlook;
+    const std::uint8_t flags = in.u8();
+    outlook.ill = (flags & 1U) != 0;
+    outlook.recent = (flags & 2U) != 0;
+    outlook.worn_out = (flags & 4U) != 0;
+    outlook.house = in.u32();
+    const std::uint32_t count = in.u32();
+    if (!in.ok() || mode != play_mode::kLife || castro == kNoSettlement || flags > 7 || count > 4096 ||
+        count * 4ULL > in.remaining()) {
+        return false;
+    }
+    for (std::uint32_t i = 0; i < count; ++i) outlook.bedridden.push_back(in.u32());
+    outlook.food_asker = in.u32();
+    if (!in.ok()) return false;
+    mode_ = mode;
+    castro_ = castro;
+    led_ = led;
+    routines_ = routines;
+    outlook_ = std::move(outlook);
+    return true;
+}
+
+}  // namespace galsim

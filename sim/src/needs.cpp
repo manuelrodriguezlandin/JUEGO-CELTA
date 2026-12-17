@@ -739,8 +739,10 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
         wet.dry_left = kWhole;
         wet.episode = n->wet_min;
     }
+    std::size_t current = agenda_code::kSlots;  // the slot being walked (kSlots: the night)
     const auto at_home = [&](std::int32_t minutes, std::uint8_t rain) {
         if (shelter_home && rain == weather_code::kStorm) {
+            if (current < agenda_code::kSlots && minutes > 0) e.rained_on[current] = true;
             expose(wet, minutes, p.soak_storm_min * p.shelter_soak_factor);
         } else {
             dry(wet, minutes, home_dry, tolerance);
@@ -751,6 +753,8 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
         const std::int32_t minutes = agenda_->slot_minutes(s, month);
         day_minutes += minutes;
         const std::uint8_t rain = w.rain[s];
+        current = s;
+        e.wet_start[s] = wet.soaked;
         const SlotPlan* plan = agenda_->plan(id, s);
         if (plan == nullptr || plan->activity >= data_.hardness.size() || plan->place == agenda_code::kHome ||
             minutes <= 0) {
@@ -773,6 +777,7 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
             worked -= took;
         }
         if (rain != weather_code::kDry) {
+            if (worked > 0) e.rained_on[s] = true;
             const std::int32_t soak = data_.soak_minutes(rain, forest);
             if (behaviour == kReturn && !test_.no_rain_rule && !endure) {
                 const std::int32_t out = std::min(worked, to_soak(wet, soak) + p.return_min);
@@ -798,6 +803,7 @@ NeedsSystem::Exposure NeedsSystem::exposure_with(const World& world, PersonId id
         if (worked != minutes) e.worked[s] = Fixed::from_raw((std::int64_t{worked} << 32) / minutes);
     }
     // The night where the house sleeps (§24.3).
+    current = agenda_code::kSlots;
     const std::int32_t night = std::max(0, 24 * 60 - day_minutes);
     const std::uint8_t rain = w.rain[weather_code::kNight];
     if (night_place == kOpenAir && rain != weather_code::kDry) {
@@ -1294,6 +1300,9 @@ bool NeedsSystem::load(Reader& in) {
     // The orders of a led person belong to one day of this world (602, 604).
     day_orders_.clear();
     orders_day_ = -1;
+    // The weather cache is keyed by the year, not by the seed: a world loaded
+    // over one of another seed would keep the old weather (ADR 0053).
+    weather_ = DailyWeather{};
     const std::uint8_t on = in.u8();
     if (!in.ok() || on > 1) return false;
     if (on == 0) {
