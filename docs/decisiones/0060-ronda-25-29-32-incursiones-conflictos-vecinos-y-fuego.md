@@ -79,3 +79,9 @@ Preguntado qué programa Antía tras los arreglos de Una vida (prestigio y confl
 1. Prestigio y rangos (27a, 0058), con su herramienta de pruebas (R9, R11).
 2. C1 con G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados.
 3. Después se decide entre M1 del monte con la quema y los temas de las charlas (M2).
+
+**Director, 17-12, 16:30** (a la pregunta «¿qué programa Antía después de los conflictos: a) ★ los temas de las charlas o b) el monte y la quema?»): «a y luego b». Orden desde aquí:
+3. Los temas de las charlas de Una vida (M2, P457; lo que pedían Uxía y Roi tras la QA 4).
+4. El monte que crece y la quema (M1, `monte.md` §5, 0057 y 32a).
+
+En el mismo mensaje confirmó el sábado 19-12 para Unreal en el PC de su hermano («por supuesto», `tareas-pc.md` §2) y pidió direcciones iniciales para sus matices a 0058 (ver 0058, «Matices del director»).

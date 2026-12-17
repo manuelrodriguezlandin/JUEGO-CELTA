@@ -62,4 +62,22 @@
 
 ## Matices del director
 
-_Pendientes: el director ha dicho que quiere añadir algunos._
+**17-12, 16:30: el director pide «direcciones iniciales».** Breogán le propone cinco, para que elija, cambie o añada las suyas. La ★ es de Breogán; los departamentos no las han visto aún (parada por uso), así que su postura queda **pendiente**.
+1. **Guerra entre vecinos sin ti (23a).** a) ★ Pasa aunque no estés: los vecinos se roban y se pelean entre ellos, te llega como noticia y cambia con quién te conviene aliarte. b) Solo existe lo que te toca a ti.
+2. **Heridas de los choques (24c).** a) ★ Pueden dejar secuelas para siempre (cojera, una mano mala) que cambian el trabajo y la vida de esa persona. b) Se curan del todo o matan.
+3. **El prestigio a la vista (27a).** a) ★ Número discreto y rango, como en la maqueta, porque los precios de Mandar y Zanjar se pagan en puntos. b) Solo el rango y frases («Te escuchan»), sin número.
+4. **La voz rival (27a, P655).** a) ★ Compite contigo: propone en la asamblea y, si la ignoras, puede llevarse casas a fundar otro castro. b) Además puede quitarte el mando si gana la mayoría.
+5. **Avisos de lo que se gasta (28b).** a) ★ Aviso cuando la leñera o la bellota quedan cortas, sin parar el tiempo. b) Solo en el parte del día.
+
+**Respuesta del director (17-12, 16:40), literal:** «1a 2a 3a y como se gana prestigio? 4a dependiendo de la dificultad también 5a». Matices que quedan decididos:
+1. **Guerra entre vecinos sin ti → a:** los vecinos se roban y se pelean entre ellos aunque no estés; te llega como noticia y cambia con quién te conviene aliarte (para C1 + G1 y la escala C de `conflictos.md`).
+2. **Heridas → a:** pueden dejar secuelas para siempre (cojera, una mano mala) que cambian el trabajo y la vida de esa persona (para la etapa 4 de 0063 y `necesidades`).
+3. **Prestigio a la vista → a:** número discreto y rango, como en la maqueta. Preguntó cómo se gana; se le explicó con las cifras de `data/mando.json` y P662.
+4. **Voz rival → a, y según la dificultad también la b:** compite contigo en la asamblea y puede llevarse casas a fundar otro castro; **en las dificultades altas, además puede quitarte el mando si gana la mayoría.** Roi lo diseña con P655 (efectos de la voz rival) y lo engancha a la dificultad cuando exista.
+5. **Avisos → a:** aviso cuando la leñera o la bellota quedan cortas, sin parar el tiempo.
+6. **Prestigio por la economía (director, 17-12, 16:50, literal: «también incluiría un apartado de economía, me parece interesante»).** Tras explicarle cómo se gana el prestigio, pide un apartado económico. Breogán le propone qué incluir (★ a: reservas para el invierno, repartir a las casas en apuros, regalos a vecinos y huéspedes, y perder por acaparar o por hambre por mala gestión; b: solo repartir y regalar; c: un índice de riqueza) y le pregunta si se refería a esto o a un menú de economía general. Departamentos: pendiente.
+   - **Respuesta del director (17-12, noche), literal: «Economía completa» → a.** El prestigio tendrá un apartado económico:
+     - **se gana** llegando al invierno con reservas, repartiendo comida o ganado a las casas en apuros y haciendo regalos a vecinos y a quien llega de fuera; los regalos salen del almacén y cuestan de verdad;
+     - **se pierde** acaparando mientras alguna casa pasa necesidad, o si hay hambre por mala gestión.
+   - Al reanudar: Roi lo diseña con cifras (causas de prestigio nuevas, detrás de las 6–10 de P662) e Iria lo contrasta (redistribución, convites y regalos en el Hierro del noroeste); Antía lo programa después de C1 + G1, junto a los convites (causa 8).
+

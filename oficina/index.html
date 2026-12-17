@@ -158,20 +158,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
- "actualizado": "2026-12-17 15:15",
- "siguiente": "Director: nada bloquea; puede adelantar qué va tras los conflictos (temas de las charlas ★ o monte y quema) y sus matices a 0058. Antía: P657 y P658 del mando y plan de C1 + G1 (conflictos y robos). Iria: códice «¿Quién mandaba en un castro?» y rumbos de los vecinos.",
+ "actualizado": "2026-12-17 16:10",
+ "siguiente": "Parada por uso hasta el 18-12 a las 12:00. Al reanudar: Iria revisa los datos de los vecinos, Roi las cifras provisionales; integrar C1 etapa 1 (rama claude/conflictos) y Antía sigue con la etapa 2 (vecinos y robo). Director: puede adelantar qué va tras los conflictos (temas de las charlas ★ o monte y quema).",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
-   "estado": "trabajando",
-   "tarea": "Integrar el mando y la maqueta de conflictos",
-   "ultimo_mensaje": "Mando de El común y maqueta v6 en main; maqueta de menús actualizada.",
+   "estado": "libre",
+   "tarea": "Parada por uso (límite semanal)",
+   "ultimo_mensaje": "Mando completo en main; C1 etapa 1 en su rama.",
    "entregas": [
+    "Mando completo y códice en main",
     "Mando de El común en main (con Iria y Roi)",
-    "Ajustes de Una vida y votaciones en main",
-    "QA de las zonas en main (P542–P545)"
+    "Ajustes de Una vida y votaciones en main"
    ],
    "actualizado": "2026-12-17"
   },
@@ -179,13 +179,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "antia",
    "nombre": "Antía",
    "rol": "Programación",
-   "estado": "trabajando",
-   "tarea": "P657 y P658 del mando y plan de C1 + G1",
-   "ultimo_mensaje": "Mando de El común (ADR 0062): prestigio, rangos, Mandar e Imponer; 10,4 ns por persona y día.",
+   "estado": "libre",
+   "tarea": "C1 etapa 1 hecha (rama claude/conflictos)",
+   "ultimo_mensaje": "Datos y cargadores de vecinos, conflictos y guerra; ctest 10/10.",
    "entregas": [
+    "C1 etapa 1: datos y cargadores",
     "Mando de El común, 27a (en main)",
-    "28b: leña, piedra y bellota (en main)",
-    "P522 y Novedades (en main)"
+    "28b: leña, piedra y bellota (en main)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -222,12 +222,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Umbrales del mando (P656–P658)",
-   "ultimo_mensaje": "«Te siguen» a 65 y «Mandas» a 85: llega entre el 3.º y el 5.º año en 16 de 20.",
+   "tarea": "Imponer en la propuesta 113 (P659) y plan de C1 (P660–P664)",
+   "ultimo_mensaje": "Imponer sigue en «Mandas»: sirve cuando las partes de un pleito votan por su interés.",
    "entregas": [
+    "Imponer en la 113 y revisión de 0063",
     "Rangos del mando medidos (P656–P658)",
-    "Charlas de Una vida (conversacion.md)",
-    "P539: asamblea y hambre"
+    "Charlas de Una vida (conversacion.md)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -235,19 +235,27 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
-   "estado": "trabajando",
-   "tarea": "Códice «¿Quién mandaba en un castro?» y rumbos de los vecinos",
-   "ultimo_mensaje": "Veto al torques (ss. II–I a. C.): fíbula de bronce. Textos del mando, aptos con cambios.",
+   "estado": "libre",
+   "tarea": "Códice «¿Quién mandaba en un castro?» y rumbos",
+   "ultimo_mensaje": "Xoán tenía razón: Sebil SSE, Castroloureiro NNE.",
    "entregas": [
+    "Códice: ¿Quién mandaba en un castro?",
     "Revisión del mando y de la maqueta v6",
-    "Vecinos de Castrolandín",
-    "Cinco entradas del códice"
+    "Vecinos de Castrolandín"
    ],
    "actualizado": "2026-12-17"
   }
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-17",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "Parada por uso hasta el 18-12 a las 12:00. C1 etapa 1 en la rama claude/conflictos, pendiente de Iria (fuentes de los vecinos) y Roi (cifras provisionales)."
+  },
   {
    "fecha": "2026-12-17",
    "autor": "Breogán",
@@ -281,14 +289,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "28b (leña, piedra y bellota) y cabecera de granito de Xoán en main; umbrales de Roi P609–P610. Antía sigue con la QA 3 de Una vida."
-  },
-  {
-   "fecha": "2026-12-17",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "Ronda 25, 29–32 respondida con todas las ★ (0060). Roi pasa las decisiones a los diseños; Iria, los vecinos de la comarca y el códice."
   }
  ]
 }
