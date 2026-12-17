@@ -271,14 +271,16 @@ def loom(g, people_spot):
     n_w = 11
     for k in range(n_w):
         x = -width / 2 + 0.12 + (width - 0.24) * k / (n_w - 1)
-        wz = 0.32 + 0.03 * (k % 2)
+        wz = 0.24 + 0.02 * (k % 2)       # a clear row low down, below the knee cut
         weight = radial * (foot_r + lean * wz / tall - 0.02 + 0.03 * (k % 2)) + tang * x + [0, 0, wz]
         for t in (-0.035, 0.0, 0.035):   # a bundle of warp threads per weight
             start = top_y + tang * (x + t)
             pole(g, "yarn", start, weight + tang * t * 0.3 + [0, 0, 0.08], 0.0035, 4)
         # Weight: a squat pyramid of fired clay with its hole (bible: clay loom weights).
-        ellipsoid(g, "clay_w", weight, (0.05, 0.03, 0.075), yaw=a + math.pi / 2, seg=4, rings=4)
-    # Sword-beater of wood held across the warp in the open shed at the fell (where the woven
+        # Iria, 17-12: they must read as a row hanging at the bottom, so a bit larger and in a
+        # lighter fired-clay colour than the floor (about 12 x 7 x 16 cm).
+        ellipsoid(g, "clay_w", weight, (0.06, 0.035, 0.08), yaw=a + math.pi / 2, seg=4, rings=4)
+    # Sword-beater: plain flat wood, no iron, no decoration (Iria, 17-12), held across the warp in the open shed at the fell (where the woven
     # cloth ends, about 1.1 m up), so the weaver's hands have something to hold: what she does
     # reads at a glance (Iria, 17-12: «Comea teje» and she only stood beside it).
     fz = tops[0][2] - 0.08 - cloth_h - 0.06
@@ -318,8 +320,10 @@ def mat_daub_wattle(R_out):
     the woven rods show through as low horizontal ridges that go in and out round the stakes, the
     clay has lumps and finger marks, fine drying cracks, and here and there (mostly high up, under
     the eave, where it was thrown last) the daub is thin or gone and the rods are bare. All of it in
-    the shader, from object coordinates (the hut is centred on the origin). Reconstruction: rod
-    spacing ~10 cm and stakes every ~30 cm are typical of wattle, not measured at Castrolandín."""
+    the shader, from object coordinates (the hut is centred on the origin). Reconstruction: a rod
+    every 2.5-3 cm in height, nearly touching (Iria, 17-12; trabajo-tiempos-y-rendimientos.md
+    §7.1 bis), stakes every ~30 cm; bare patches only high under the eave and on the lee side
+    (north-east, away from the south-westerly rain), few of them."""
     import build
     m, nt, bsdf = build.mat_nodes("daub_wattle")
     L = nt.links
@@ -344,23 +348,25 @@ def mat_daub_wattle(R_out):
     x, y, z = sep.outputs[0], sep.outputs[1], sep.outputs[2]
     ang = mth("ARCTAN2", y, x)
     arc = mth("MULTIPLY", ang, R_out)                      # metres along the wall
-    # rods: one every 0.10 m in height; each passes in front of one stake and behind the next,
+    # rods: one every 0.028 m in height, nearly touching; each passes in front of one stake and behind the next,
     # the next rod the other way round
     # rods are bent by hand and not level: warp the height with a soft noise (a few cm)
     n_warp = build.noise(nt, 2.6, 2, 0.5, co)
     zw = mth("ADD", z, mth("MULTIPLY", mth("SUBTRACT", n_warp.outputs["Fac"], 0.5), 0.09))
-    row = mth("SINE", mth("MULTIPLY", zw, math.pi / 0.10))
+    row = mth("SINE", mth("MULTIPLY", zw, math.pi / 0.028))
     rod = mth("POWER", mth("ABSOLUTE", row), 0.5)
-    alt = mth("SIGN", mth("SINE", mth("MULTIPLY", zw, math.pi / 0.20)))
+    alt = mth("SIGN", mth("SINE", mth("MULTIPLY", zw, math.pi / 0.056)))
     stake = mth("SINE", mth("MULTIPLY", arc, math.pi / 0.30))
     weave = mth("ADD", 0.40, mth("MULTIPLY", 0.60, mth("MULTIPLY", stake, alt)))
     rods = mth("MULTIPLY", rod, weave)                     # 0..1 relief of the wattle
-    # bare patches: big soft noise, mostly up under the eave and a few low down by the door splash
+    # bare patches (Iria, 17-12): few, only high up under the eave, and not on the rain side
+    # (+y is north; the wet winds come from the south-west, so only the north-east half is bare)
     n_bare = build.noise(nt, 1.3, 3, 0.5, co)
-    hi = mth("MULTIPLY", mth("SUBTRACT", z, 0.9), 0.55, clamp=True)
-    bare_raw = mth("ADD", n_bare.outputs["Fac"], mth("MULTIPLY", hi, 0.16))
-    bare = mth("MULTIPLY", mth("SUBTRACT", bare_raw, 0.60), 10.0, clamp=True)
-    bare = mth("MULTIPLY", bare, mth("MULTIPLY", mth("SUBTRACT", z, 0.55), 4.0, clamp=True))   # not on the bench
+    hi = mth("MULTIPLY", mth("SUBTRACT", z, 1.30), 4.0, clamp=True)
+    lee = mth("ADD", mth("MULTIPLY", x, 0.7071), mth("MULTIPLY", y, 0.7071))
+    lee = mth("MULTIPLY", mth("SUBTRACT", mth("DIVIDE", lee, R_out), 0.15), 3.0, clamp=True)
+    bare = mth("MULTIPLY", mth("SUBTRACT", n_bare.outputs["Fac"], 0.52), 10.0, clamp=True)
+    bare = mth("MULTIPLY", bare, mth("MULTIPLY", hi, lee))
     # lumps and fingers in the clay
     n_lump = build.noise(nt, 3.5, 5, 0.6, co)
     n_fine = build.noise(nt, 22.0, 4, 0.55, co)
@@ -373,7 +379,7 @@ def mat_daub_wattle(R_out):
     n_cm = build.noise(nt, 2.2, 2, 0.5, co)
     crack = mth("MULTIPLY", crack, mth("MULTIPLY", mth("SUBTRACT", n_cm.outputs["Fac"], 0.52), 5.0, clamp=True))
     # height for the bump: under the daub the rods are soft ridges; bare, they stand out
-    daub_h = mth("ADD", mth("MULTIPLY", rods, 0.30), mth("ADD", mth("MULTIPLY", n_lump.outputs["Fac"], 0.55),
+    daub_h = mth("ADD", mth("MULTIPLY", rods, 0.10), mth("ADD", mth("MULTIPLY", n_lump.outputs["Fac"], 0.55),
                                                          mth("MULTIPLY", n_fine.outputs["Fac"], 0.18)))
     daub_h = mth("SUBTRACT", daub_h, mth("MULTIPLY", crack, 0.35))
     bare_h = mth("MULTIPLY", rods, 1.2)
@@ -388,7 +394,7 @@ def mat_daub_wattle(R_out):
     vc = nt.nodes.new("ShaderNodeVertexColor")
     vc.layer_name = "col"
     clay = build.ramp(nt, n_lump.outputs["Fac"], [(0.35, (0.70, 0.66, 0.60)), (0.65, (1.08, 1.02, 0.93))])
-    shade = mth("ADD", 0.80, mth("MULTIPLY", rods, 0.22))
+    shade = mth("ADD", 0.86, mth("MULTIPLY", rods, 0.08))
     shade = mth("SUBTRACT", shade, mth("MULTIPLY", crack, 0.22))
     sh_rgb = nt.nodes.new("ShaderNodeCombineXYZ")
     for i in range(3):
@@ -477,7 +483,7 @@ def scene(args):
             "litter": build.mat_vertex_color("litter", 0.95),
             "hide": build.mat_vertex_color("hide", 0.85), "wool": build.mat_vertex_color("wool", 0.95),
             "yarn": build.mat_simple("yarn", (0.42, 0.36, 0.26), 0.95),
-            "clay_w": build.mat_simple("clay_w", (0.26, 0.16, 0.09), 0.9),
+            "clay_w": build.mat_simple("clay_w", (0.50, 0.32, 0.19), 0.9),
             "floor": build.mat_vertex_color("floor", 0.9),
             "pot": build.mat_simple("pot", (0.035, 0.03, 0.026), 0.55),
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),

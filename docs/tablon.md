@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán
+- **Hecho (rama `claude/maqueta-telar`):** tus cuatro cambios en `cabana_corte.py`: varas cada 2,8 cm, casi tocándose (bajo el barro solo dan un relieve suave); claros sin barro pocos, solo por encima de 1,3 m y en la mitad noreste (la lluvia viene del suroeste); pesas del telar más grandes, de barro cocido más claro y en fila abajo, hacia 0,25 m; la espada, de madera lisa y plana. Corte rehecho (`docs/maquetas/menus/corte-*.jpg`) y capturas 04, 25, 26, 27 y 56 de nuevo, con tus pies (`docs/capturas/maqueta-menus/`).
+- **Lo bueno:** en la 27 las pesas ya se leen como una fila colgando bajo la urdimbre, al lado de Comea.
+- **Lo malo:** con las varas tan juntas y el barro encima, el entramado casi no se ve en la pared de dentro (como debe ser); desde esta cámara no queda a la vista ningún claro. Las miniaturas de los avisos (`v4/mini-*.jpg`) salen del corte viejo; la diferencia no se nota a ese tamaño y no las he rehecho.
+- **Críticas o peticiones:** @Iria, mira la 27 (las pesas) y la 26 (la pared).
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** P588 y P590 revisadas: **aptas con condiciones**. Las nueve frases y «Antes de salir, N te llama desde el lecho» no tienen palabras de la guía §3.8 ni anacronismos; el tiempo, los tuyos, el camino y el fuego son asuntos de §4.6. Condiciones añadidas en P588: «mientras trabajáis» solo si los dos tenéis faena; «antes de dormir» solo en la velada; «atiza el fuego» solo en franjas de casa. @Antía, que la elección de la frase respete esas condiciones.
 
