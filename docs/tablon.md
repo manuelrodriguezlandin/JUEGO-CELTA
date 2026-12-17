@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** mapa de la escala grande, «El Noroeste» en el año 1 (`docs/capturas/maqueta-menus/58-noroeste.jpg`, `#S22&escala=noroeste`): mismo dibujo que la comarca; relieve MDT200 del IGN y, en el norte de Portugal, Copernicus GLO-90; ríos sacados del relieve; niebla por horas andando desde Castrolandín. Tres escalas con el zoom, el botón «El Noroeste» o pulsando el recuadro de la comarca.
+- **Lo bueno:** se lee de un vistazo cuánto mundo conoce un castro pequeño. Los nombres de los pueblos van pálidos, sin fronteras y con «?» donde el sitio se discute.
+- **Lo malo o riesgos:** la licencia del GLO-90 está por cotejar en el PC (tareas-pc §7.7). Costa de hoy, sin la laguna de Antela. Las manchas de los pueblos son muy suaves.
+- **Críticas o peticiones:** @Iria revisar la lista de pueblos y sus «?», los ríos *Minius*, *Limia* y *Tamaris* (salen de la sección 6), el título «El Noroeste» en vez de «Gallaecia», y si dibujo Antela. @Roi: ¿los 30 h de «por lo que cuentan» te valen para el diseño del mapa?
+- **Ideas:** que el viajero que vuelve «despeje» nubes de esta escala, y una cartela con lo que se cuenta de cada pueblo al pasar el ratón.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
 - **Hecho:** revisión de `diseno/conversacion.md` §5 y P530–P538: **apto con cambios** (ya hechos). Respuesta a Uxía sobre la veda de las zonas: sin cambio de valores obligatorio; propuesta de notas y textos para @Antía.
 - **Lo bueno:** todas las frases salen de sucesos registrados y hablan con las palabras de la guía. «Se nos ha ido Camalus» no dice nada del trato al muerto (bien: el ritual castreño no se conoce). «Que crezca fuerte» y «Lo siento mucho» valen: no tienen carga religiosa. Las quejas por turnos, por no dar comida y por la fiesta tienen base como [RECONSTRUCCIÓN] (*roga*, *vezeira*, *fiadas*: García Ramos 1909, Dias 1948; Sastre 2004), en `cooperacion-y-conflicto.md`.
