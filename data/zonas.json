@@ -155,7 +155,7 @@
    "consumo_casa_alto": 1.0,
    "consumo_casa_bajo": 0.4,
    "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-   "nota": "Una carga es lo que se lleva a la espalda (unos 25 kg). Cortar, rajar y acarrear: 0,25–0,5 cargas por hora útil. El monte cercano se aclara con los años (paleoambiente): 100 cargas por hectárea que rebrotan un 25 % al año. Gasto del hogar: 1 carga por casa y día de noviembre a marzo y 0,4 el resto. Todo equilibrio, sin fuente; la leña aún no calienta en las necesidades.",
+   "nota": "Una carga es lo que se lleva a la espalda (unos 25 kg). Cortar, rajar y acarrear: 0,25–0,5 cargas por hora útil. El monte cercano se aclara con los años (paleoambiente): 100 cargas por hectárea que rebrotan un 25 % al año. Gasto del hogar: 1 carga por casa y día de noviembre a marzo y 0,4 el resto (unas 5,9 t por casa y año), [RECONSTRUCCIÓN] por analogía dentro del rango de trabajo-tiempos §5.1 (15–30 kg al día en invierno y 5–12 kg el resto); cortar y el rebrote, equilibrio sin fuente; la leña aún no calienta en las necesidades.",
    "certeza": "equilibrio"
   },
   {
@@ -266,7 +266,7 @@
    "umbral_resiente": 0.5,
    "hectareas_utiles": 0.5,
    "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
-   "nota": "Trucha y anguila todo el año (100 kg por hectárea de río, 800–1200 kcal/kg, §4.7–4.8, sin verificar); menos en el estiaje (julio a octubre: menos agua y menos peces en el tramo, equilibrio sin fuente; no es una veda, porque con el río bajo la trucha se coge a mano). La freza de la trucha es de noviembre a enero (ficha del MITECO, [RECONSTRUCCIÓN] con biología actual); la veda de hoy es moderna y en el Hierro no hay ninguna documentada. El salmón, la lamprea y el sábalo no suben hasta aquí mientras no se compruebe que pasaban Segade (0009 §5): se pescan con salidas al curso bajo. La agenda manda gente de noviembre a abril: la pesca de río encaja en los meses de poco trabajo del campo (caza-pesca-recoleccion §2.3, [RECONSTRUCCIÓN] por analogía con A Guarda); el resto del año pesca quien quiere. Cupo del 15 % de la reserva al año, el de la biblia para la trucha (rango 10–25 %; P520). Factores por mes, equilibrio.",
+   "nota": "Trucha y anguila todo el año (100 kg por hectárea de río, 800–1200 kcal/kg, §4.7–4.8, sin verificar); menos en el estiaje (julio a octubre: menos agua y menos peces en el tramo, equilibrio sin fuente; no es una veda, porque con el río bajo la trucha se coge a mano). La freza de la trucha es en otoño e invierno, de noviembre a febrero en el norte peninsular (Alonso et al. 2017, `evve_trucha_comun`; [RECONSTRUCCIÓN] con biología actual); la veda de hoy es moderna y en el Hierro no hay ninguna documentada. El salmón, la lamprea y el sábalo no suben hasta aquí mientras no se compruebe que pasaban Segade (0009 §5): se pescan con salidas al curso bajo. La agenda manda gente de noviembre a abril: la pesca de río encaja en los meses de poco trabajo del campo (caza-pesca-recoleccion §2.3, [RECONSTRUCCIÓN] por analogía con A Guarda); el resto del año pesca quien quiere. Cupo del 15 % de la reserva al año, el de la biblia para la trucha (rango 10–25 %; P520). Factores por mes, equilibrio.",
    "certeza": "equilibrio"
   },
   {

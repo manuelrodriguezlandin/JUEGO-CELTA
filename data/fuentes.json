@@ -498,6 +498,13 @@
       "url": "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos",
       "verificada": true,
       "nota": "Comprobados en la tabla de la estación solo los valores marcados «v» o [CONSENSO] en docs/historia/paleoambiente.md (Santiago: media de enero 7,7 °C, de julio 18,6 °C y del año 13,0 °C; Ourense: media y mínima media de enero, 8,0 y 3,4 °C); los demás meses de data/necesidades.json están interpolados. Hoy www.aemet.es está bloqueado desde la nube (tareas-pc.md §4.12)."
+    },
+    {
+      "id": "evve_trucha_comun",
+      "cita": "Alonso, C.; Gortázar, J.; García de Jalón, D. (2017). \"Trucha común – Salmo trutta Linnaeus, 1758\". En: Sanz, J. J.; Elvira, B. (eds.), Enciclopedia Virtual de los Vertebrados Españoles. Museo Nacional de Ciencias Naturales (CSIC), Madrid. Versión 16-10-2017. hdl 10261/107793.",
+      "url": "https://digital.csic.es/bitstream/10261/107793/5/saltru_v3.pdf",
+      "verificada": true,
+      "nota": "p. 14: se reproduce en otoño o invierno, antes cuanto mayor la latitud y la altitud; fecha media de freza en febrero en Asturias (García y Braña 1988); en el río Dulce, de mediados de noviembre a finales de diciembre. p. 24: en el Porma (León), migración a los frezaderos de octubre a diciembre. Sustituye a la ficha del MITECO, que no se abre desde la nube."
     }
   ]
 }

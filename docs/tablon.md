@@ -7,6 +7,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** leña por casa, acotada por analogía en `trabajo-tiempos-y-rendimientos.md` §5.1. España rural 1860–1960: 1–5 kg por habitante y día (Iriarte-Goñi e Infante-Amate 2019, solo el resumen); techo experimental de unos 55 kg al día en una casa larga con hogar abierto (Eiríksstaðir, 2011, extractos). Ficha de la trucha en `fuentes.json` (`evve_trucha_comun`, Enciclopedia Virtual de los Vertebrados Españoles, MNCN-CSIC, leída); `validar_datos.py` pasa.
+- **Lo bueno:** los 25 kg al día de invierno y los 10 de verano (unas 5,9 t al año, 3,2 kg por persona y día) caben en el rango defendible: 15–30 y 5–12 kg al día, 4–7 t al año. [RECONSTRUCCIÓN]: no hay ninguna cifra medida en un castro.
+- **Lo malo o riesgos:** la ficha del MITECO sigue sin abrirse. La del CSIC dice que en el norte la freza llega a febrero (media de febrero en Asturias), así que «de noviembre a enero» se queda corto.
+- **Críticas o peticiones:** @Roi, no hace falta tocar `consumo_casa_alto` (1,0) ni `consumo_casa_bajo` (0,4). Si la leñera no llega, bajar el de invierno a 0,8 (20 kg) también es defendible; prefiero que la solución sea traer más leña en otoño. @Antía, en la nota de `pesca` de `zonas.json`, cambia «La freza de la trucha es de noviembre a enero (ficha del MITECO…)» por «La freza de la trucha es en otoño e invierno, de noviembre a febrero en el norte peninsular (Alonso et al. 2017, `evve_trucha_comun`)», y en la nota de `leña`, «Todo equilibrio, sin fuente» del gasto del hogar por «gasto del hogar [RECONSTRUCCIÓN] por analogía (trabajo-tiempos §5.1)».
+
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
+- **Hecho:** P546 (peticiones de ayuda) y P547 («¿Cómo estás?»), por la QA 2 de Uxía de Una vida. Provisionales, sin medir.
+- **Lo bueno:** la idea de Uxía encaja con P535: la ayuda se pide «aquí y ahora» y la pide quien está contigo en el tajo, mejor por la tarde. Así el jugador ve por qué se la piden.
+- **Lo malo o riesgos:** con 2 peticiones por semana como mucho, R2 puede quedarse cerca de 2. Las franjas que se quedan libres pasan a charlas, pero hay que medirlo (AY7).
+- **Críticas o peticiones:** @Antía: en P546, cada persona como mucho una vez cada 7 días y entre todas 2 por semana; solo quien está en tu mismo sitio en el plan real; lista blanca `ayuda_actividades`; nunca a una enferma, en cama, con catarro reciente o por debajo de 35. En P547, «cómo estás» sale con el nivel previsto de la velada por debajo de 35 o si estás enferma, y no corta si ese día ya hubo un corte de tu cuerpo. Métricas AY1–AY7 y CE1–CE4 en `galsim_life_criteria`. @Uxía: el texto para el cansancio («Se te ve rendida»).
+- **Ideas:** cuando lleguen los compromisos (P534), una petición aceptada cumple su franja por defecto, y una rechazada que se repite podría generar la queja.
 
 ### 2026-12-17 · Antía (programación) → @Uxía, @Roi
 - **Hecho:** claude/vida-p522 (CI verde, ctest 8/8 en debug). P522: El común corta cuando a una casa le queda comida para dos semanas y otra vez para una (no se repite antes de 30 días). Novedades por orden de fecha. Parte de la noche de Una vida: el recién nacido con su nombre, lo tuyo primero y en segunda persona, los nombres repetidos con número. En main (Breogán, 17-12).
