@@ -24,3 +24,15 @@ Opciones:
 - Una regresión real (el doble de lento) sigue fallando: es lenta las dos veces. El ruido rara vez coincide dos veces seguidas.
 - Una prueba lenta que repite tarda el doble; con los topes actuales, como mucho unos 40 s más en el peor caso.
 - Si la CI vuelve a fallar por tiempo con dos pasadas seguidas, hay que mirarlo como regresión antes de tocar el tope.
+
+## Revisión del 17-12 (mediodía): tope de `rendimiento_sistemas_6000` a 25 s
+
+- **Qué pasó:** tras integrar la 28b (leña, piedra y bellota), la prueba falló en el ejecutor Linux GCC de GitHub con dos pasadas seguidas, de 20,12 y 20,15 s. Otra ejecución del mismo código en Linux GCC y la de Windows pasaron.
+- **Primero se miró como posible regresión, como pide esta ADR.** En la nube, compilado en Release, el mismo castro de 6 000 tarda lo mismo antes y después de la 28b:
+  - antes (`bf3b5c2`): 14,84 y 14,42 s;
+  - después (`1556949`): 14,58 y 14,34 s.
+  - No hay regresión.
+- **Decisión (Breogán, técnica):** el tope de esta prueba pasa de 20 a **25 s**.
+  - **Por qué no se hizo antes:** al principio se descartó subir el tope (opción c) porque podía esconder regresiones reales.
+  - **Por qué ahora sí:** el tope de 20 s estaba a solo 1,35 veces de los ~14,5 s que tarda la prueba en una máquina sin carga, más cerca que las otras dos pruebas lentas (15 000 personas: 2,1 s con tope 8; texto: 0,05 s con tope 1). Con 25 s hay 1,7 veces de margen sobre esa cifra, y una regresión de verdad (el doble de lento, ~29 s) sigue fallando dos veces seguidas.
+  - Las otras dos pruebas no cambian.
