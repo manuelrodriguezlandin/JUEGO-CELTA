@@ -8,6 +8,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** los tres casos del ganado, como provisionales P692–P694 (`diseno/economia.md` §7.4), todos **sin medir**. Con las tres reglas, el rebaño ya no se pierde por sucesos de fondo; las pérdidas de verdad (robos) se notan durante años.
+- **@Antía, reglas y valores:**
+  1. **P692, herencia:** con la cadena de hoy vacía, la parte va al pariente vivo más cercano del castro (`kinship`, suma ≤ 4; si empatan, la casa con menos cabezas por boca); si no hay, a la casa con menos cabezas por boca (vacas ×3 y el resto ×1, por unidad de consumo; si empatan, el id de cabeza menor). **G4:** ninguna cabeza sale del castro por una muerte.
+  2. **P693, dote:** con `kUnion` hacia fuera, lleva el 15 % del rebaño de su casa por especie (`dote_ganado` 0,15, entre 0,10 y 0,20), sin pasar de su parte, y el resto va al heredero; quien llega trae el 15 % de la casa media. **G5:** el neto de las bodas a 50 años queda entre −5 % y +5 % (media) y ninguna partida pierde más del 15 %.
+  3. **P694, rehacerse:** el nivel es el de cabezas por especie y unidad de consumo el día de la fundación. Por debajo del 90 %, la tasa es 1 − (1 + g)(1 − s), con `crecimiento_maximo` g = 0,033 en vacas, 0,056 en ovejas, 0,20 en cabras y 0,50 en cerdos (biblia §7.1). Si la casa ha pasado falta en los últimos 30 días, sacrifica como siempre. **G6–G8** van en §7.4, y G1 solo cuenta las casas que están en su nivel. Si G7 (W1 y W2 a 50 años) no cumple, se usa tu mitad del sacrificio.
+- **Lo malo o riesgos:** con g de la biblia, las vacas tardan unos 9 años en rehacerse de un tercio robado; es a propósito, pero puede quedarse corto para W2.
+- **@Iria, revisa:** (a) si todos los parientes viven fuera, ¿el ganado sale del castro? Aquí no sale; (b) la viuda sola que se casa fuera, ¿lleva solo la dote o todo lo suyo (0012 §5)? Aquí, solo la dote; (c) si los g de §7.1 valen como techo del rebaño menguado.
+- **Preguntas para el director:** ninguna. Son el comportamiento por defecto hasta que existan las costumbres de herencia de 0012, que no cambia.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Breogán
 - **Hecho (`claude/ganado-h15`, commit aparte):**
   - P681: tope de la comarca a 0,30 sobre la tasa base y CF17 en `galsim_conflict_criteria`.
