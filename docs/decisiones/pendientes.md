@@ -165,7 +165,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
 ### 28. Las zonas de trabajo: ¿lo que traen se gasta, y se nota si falta?
 
 - **Por qué es de rumbo:** pediste las zonas «para poder organizar y hacer que sean más eficaces». Ya funcionan (ADR 0055): con las zonas que sugiere el juego, −62 % de camino a los campos, +53 % de leña y 928 cargas de piedra al año. Pero hoy **lo que traen no se gasta en nada**: el jugador no nota que marcar zonas sirva (revisión de Roi). Decidir si la leña y la piedra se consumen cambia el invierno, las obras y lo que vigilas cada día.
-- **Contexto:** 9 casas queman unas 2 100 cargas de leña al año; sin zonas la gente trae unas 1 400 y con las zonas sugeridas unas 2 100 (P510). Las obras podrían tomar piedra y barro del montón (P511). La bellota de otoño se guardaría en el almacén (P512). Encender las zonas desde la fundación cambia las huellas de prueba (lo técnico es de Antía).
+- **Contexto:** 9 casas queman unas 2 130 cargas de leña al año. Sin zonas la gente trae unas 2 200: el año cuadra, pero a final de invierno la leñera baja y hay que salir a por leña (200–400 horas de trabajo extra) y pasar noches de «fuego pobre»; con las zonas sugeridas se traen unas 3 300: lo que ganas son horas y un invierno sin humo (P510, cuentas en proporción, sin medir aún). Las obras podrían tomar piedra y barro del montón (P511). La bellota de otoño se guardaría en el almacén (P512). Encender las zonas desde la fundación cambia las huellas de prueba (lo técnico es de Antía).
 - **Opciones:**
   - **a) Solo suma.**
     - **Qué es:** las zonas dan más leña, piedra y bellota; sin ellas no pasa nada.
