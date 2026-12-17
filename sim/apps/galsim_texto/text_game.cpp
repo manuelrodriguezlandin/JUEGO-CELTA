@@ -471,6 +471,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.skills = systems.skills;
     setup.construction = systems.construction;
     setup.needs = systems.needs;
+    setup.life = systems.life;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -611,6 +612,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       skills_(setup.skills),
       construction_(setup.construction),
       needs_(setup.needs),
+      life_(setup.life),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -645,12 +647,16 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
 
 void TextGame::intro(std::ostream& out) {
     if (!loaded_from_.empty()) {
-        out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
+        out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
             << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): "
             << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
         report(out);
-        if (led_ != kNobody) show_slot(out);
+        if (led_ != kNobody) {
+            show_slot(out);
+        } else if (vida()) {
+            show_cards(out, false);
+        }
         return;
     }
     std::size_t founders = 0;
@@ -660,7 +666,7 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (etapa 4: la comida y guardar la partida)\n"
+    out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
         << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
         << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
@@ -668,6 +674,13 @@ void TextGame::intro(std::ostream& out) {
         << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_)
         << " el " << castro_ << ".\n"
         << "Escribe «ayuda» para ver qué puedes hacer.\n";
+    if (vida()) {
+        // Una vida: no organiser's report; first, who you are (§3, P476).
+        out << "Juegas «Una vida»: eres una persona de " << settlement_name(castro_)
+            << ". No mandas en el castro: vives, trabajas y hablas con los tuyos.\n";
+        show_cards(out, false);
+        return;
+    }
     report(out);
 }
 
@@ -1097,7 +1110,9 @@ void TextGame::show_houses(std::ostream& out) const {
 }
 
 bool TextGame::applied(std::uint32_t kind) const {
-    return food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind);
+    // The food carries out its norms (ADR 0031) and the construction the norm 100 (ADR 0043; QA 4 of 0050).
+    return (food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind)) ||
+           (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind));
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
@@ -1472,8 +1487,8 @@ std::string level_words(std::int32_t level, Sex sex) {
     return woman ? "maestra" : "maestro";
 }
 
-constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"las manos", "el trabajo de fuerza y oficio",
-                                                                "el monte", "la gente"};
+constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino", "el trabajo de fuerza y oficio",
+                                                                "el monte", "tratar con la gente"};
 
 }  // namespace
 
@@ -1611,6 +1626,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
     }
     // Talent in words, only for aptitudes of something they already do (P130).
     std::string talent;
+    std::vector<std::string> good;
+    std::vector<std::string> hard;
     for (std::size_t a = 0; a < skill_code::kAptitudes; ++a) {
         bool known = false;
         for (std::size_t k = 0; k < data.skills.size(); ++k) {
@@ -1621,11 +1638,21 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         if (options_.details) {
             talent += std::string(talent.empty() ? "" : "; ") + kAptitudeWords[a] + " " + t.to_string(2);
         } else if (t >= Fixed::lit(1.15)) {
-            talent += std::string(talent.empty() ? "tiene mano para " : ", para ") + kAptitudeWords[a];
+            good.emplace_back(kAptitudeWords[a]);
         } else if (t <= Fixed::lit(0.85)) {
-            talent += std::string(talent.empty() ? "le cuesta " : ", le cuesta ") + kAptitudeWords[a];
+            hard.emplace_back(kAptitudeWords[a]);
         }
     }
+    // "Tiene mano para el monte y para tratar con la gente. Le cuesta el trabajo fino." (QA 5)
+    const auto joined = [](const std::vector<std::string>& items, std::string_view glue) {
+        std::string text;
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            text += (i == 0 ? "" : i + 1 == items.size() ? std::string(" y ") + std::string(glue) : std::string(", ") + std::string(glue)) + items[i];
+        }
+        return text;
+    };
+    if (!good.empty()) talent += "Tiene mano para " + joined(good, "para ") + ".";
+    if (!hard.empty()) talent += std::string(talent.empty() ? "" : " ") + "Le cuesta " + joined(hard, "") + ".";
     if (options_.details) talent += "; constancia " + skills_->constancy(id).to_string(2);
     if (!talent.empty()) out << "  " << (options_.details ? "Talento: " : "") << talent << "\n";
 }
@@ -1688,8 +1715,8 @@ std::string TextGame::needs_note(PersonId id) const {
     const bool female = world_.people().all()[id - 1].sex == Sex::Female;
     const NeedsParams& p = needs_->data().params;
     std::vector<std::string> words;
-    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "agotada" : "agotado");
-    else if (n->evening_level < p.level_very) words.emplace_back(female ? "muy cansada" : "muy cansado");
+    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "acabó el día agotada" : "acabó el día agotado");
+    else if (n->evening_level < p.level_very) words.emplace_back(female ? "acabó el día muy cansada" : "acabó el día muy cansado");
     if (food_ != nullptr && food_->hunger_of(id) >= food_->data().params.hunger_low_days) {
         words.emplace_back(female ? "hambrienta" : "hambriento");
     }
@@ -2263,6 +2290,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     const std::string command = lower_ascii(words[0]);
     const std::span<const std::string_view> rest = std::span<const std::string_view>(words).subspan(1);
 
+    // Una vida: only the person's commands, or choosing who she is (ADR 0053, 0054 §18b).
+    if (vida() && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
+        command != "salir") {
+        if (led_ == kNobody) return execute_choose(command, rest, out);
+        return execute_person(command, rest, out);
+    }
     // The person mode has its own commands (§13); saving, loading and the hash are shared.
     if (led_ != kNobody && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
         command != "salir") {
@@ -2279,6 +2312,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo)\n"
+               "  seguir hasta aviso   avanza día a día y frena solo con lo grave: una muerte, un mal de pecho, la asamblea\n"
                "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
                "  semana [N]     avanza N semanas (igual)\n"
                "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
@@ -2323,6 +2357,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             out << "Mañana es la asamblea de " << season_word(season) << ": me paro aquí.\n";
         }
         advance(days, out);
+        return true;
+    }
+    if (command == "seguir" && !rest.empty() && lower_ascii(rest[0]) == "hasta") {
+        follow_until_warning(out);
         return true;
     }
     if (command == "seguir" || command == "estacion") {
@@ -2430,7 +2468,7 @@ void TextGame::finish(std::ostream& out) {
         out << "Las órdenes están en " << options_.record_path << ". Para repetir la partida:\n"
             << "  galsim_texto --seed " << options_.seed << " --start-year " << options_.start_year << " --alto "
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
-            << options_.founding.history_years << " --repetir " << options_.record_path << " --dias " << day()
+            << options_.founding.history_years << (vida() ? " --modo vida" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }

@@ -124,6 +124,10 @@ inline constexpr std::uint32_t kConversation = 30;
 // kHelpAsked: order 603 with topic 2 or 5 (§14, §31). subject = who asks,
 // object = whom, value = 1 yes / 0 no | reason << 8 (talk_code::kNo...).
 inline constexpr std::uint32_t kHelpAsked = 31;
+// kApproach: in "Una vida", someone comes up to the led person (ADR 0053,
+// P474). subject = who comes, object = the led person, value =
+// approach_code::value(motive, slot) (life.hpp).
+inline constexpr std::uint32_t kApproach = 32;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

@@ -1,0 +1,293 @@
+// The two ways of playing and the people who come up to the led person (ADR 0053).
+#include <doctest.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/scenario.hpp"
+#include "text_game.hpp"
+
+using namespace galsim;
+
+#ifndef GALSIM_DATA_DIR
+#error "GALSIM_DATA_DIR must point to the repository's data/ folder"
+#endif
+
+namespace {
+
+FoundingSetup founding(std::uint64_t seed, std::uint8_t mode) {
+    FoundingOptions options;
+    options.mode = mode;
+    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    return setup;
+}
+
+PersonId first_leadable(const FoundingSetup& setup) {
+    for (const PersonId id : setup.world->people().living()) {
+        if (setup.life->can_lead(*setup.world, id)) return id;
+    }
+    return kNobody;
+}
+
+OrderRequest order(const World& world, std::uint32_t kind, PersonId target, std::array<std::int64_t, 4> params = {},
+                   std::int64_t ahead = 1) {
+    OrderRequest r;
+    r.day = world.days_elapsed() + ahead;
+    r.kind = kind;
+    r.target = target;
+    r.params = params;
+    return r;
+}
+
+const Order& last_order(const World& world) { return world.orders().all().back(); }
+
+std::vector<Event> approaches(const World& world, std::int64_t day) {
+    std::vector<Event> out;
+    for (const Event& e : world.events().between(day, day)) {
+        if (e.kind == event_kind::kApproach) out.push_back(e);
+    }
+    return out;
+}
+
+}  // namespace
+
+TEST_CASE("Life: El común has no state, keeps every hash and refuses the orders of Una vida") {
+    FoundingSetup common = founding(42, play_mode::kCommon);
+    FoundingSetup plain = create_founding(42, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE(plain);
+    CHECK_FALSE(common.life->has_state());
+    CHECK(common.world->state_hash() == plain.world->state_hash());
+    const PersonId someone = first_leadable(common);
+    REQUIRE(common.world->submit_order(order(*common.world, order_kind::kPersonLead, someone)) != kNoOrder);
+    common.world->step_days(1);
+    CHECK(last_order(*common.world).status == OrderStatus::kRejected);
+    CHECK(last_order(*common.world).reason == order_reason::kNotInMode);
+    CHECK_FALSE(common.life->has_state());
+    CHECK(common.life->led() == kNobody);
+}
+
+TEST_CASE("Life: the same seed lives the same Una vida, and nobody else's chance moves") {
+    FoundingSetup a = founding(42, play_mode::kLife);
+    FoundingSetup b = founding(42, play_mode::kLife);
+    FoundingSetup common = founding(42, play_mode::kCommon);
+    const PersonId led = first_leadable(a);
+    REQUIRE(led != kNobody);
+    for (FoundingSetup* s : {&a, &b}) REQUIRE(s->world->submit_order(order(*s->world, order_kind::kPersonLead, led)) != kNoOrder);
+    a.world->step_days(150);
+    b.world->step_days(150);
+    common.world->step_days(150);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    CHECK(a.life->led() == led);
+    std::size_t count = 0;
+    for (const Event& e : a.world->events().events()) count += e.kind == event_kind::kApproach ? 1U : 0U;
+    MESSAGE("approaches in 150 days: " << count);
+    CHECK(count >= 150);
+    // The approaches only tell: the people, the castros and every other system are as in El común.
+    CHECK(a.world->people().hash() == common.world->people().hash());
+    CHECK(a.world->settlements().hash() == common.world->settlements().hash());
+    CHECK(a.agenda->state_hash() == common.agenda->state_hash());
+    CHECK(a.food->state_hash() == common.food->state_hash());
+    CHECK(a.skills->state_hash() == common.skills->state_hash());
+    CHECK(a.construction->state_hash() == common.construction->state_hash());
+    CHECK(a.needs->state_hash() == common.needs->state_hash());
+    CHECK(a.demography->state_hash() == common.demography->state_hash());
+}
+
+TEST_CASE("Life: saved, loaded into a world that already ran, and going on identical") {
+    FoundingSetup a = founding(7, play_mode::kLife);
+    const PersonId led = first_leadable(a);
+    REQUIRE(a.world->submit_order(order(*a.world, order_kind::kPersonLead, led)) != kNoOrder);
+    REQUIRE(a.world->submit_order(order(*a.world, order_kind::kPersonRoutine, led, {2, 0, 0, 0}, 2)) != kNoOrder);
+    a.world->step_days(70);
+    const std::vector<std::byte> bytes = a.world->save();
+    FoundingSetup other = founding(99, play_mode::kCommon);
+    other.world->step_days(30);
+    REQUIRE(other.world->load(bytes));
+    CHECK(other.world->state_hash() == a.world->state_hash());
+    CHECK(other.life->mode() == play_mode::kLife);
+    CHECK(other.life->led() == led);
+    CHECK(other.life->routines()[2].activity == agenda_code::kRest);
+    a.world->step_days(60);
+    other.world->step_days(60);
+    CHECK(other.world->state_hash() == a.world->state_hash());
+    // A save of El común loads back into El común.
+    FoundingSetup c = founding(7, play_mode::kCommon);
+    c.world->step_days(5);
+    REQUIRE(other.world->load(c.world->save()));
+    CHECK(other.life->mode() == play_mode::kCommon);
+    CHECK_FALSE(other.life->has_state());
+    CHECK(other.world->state_hash() == c.world->state_hash());
+}
+
+TEST_CASE("Life: in Una vida the organiser has no voice and the person orders are only hers") {
+    FoundingSetup s = founding(42, play_mode::kLife);
+    World& w = *s.world;
+    const PersonId led = first_leadable(s);
+    PersonId other = kNobody;
+    for (const PersonId id : w.people().living()) {
+        if (id != led && s.life->can_lead(w, id)) other = id;
+    }
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    w.step_days(1);
+    REQUIRE(s.life->led() == led);
+    const std::uint32_t kinds[] = {order_kind::kRoofOrField, order_kind::kWorkPause, order_kind::kDilemmaSpringGap};
+    for (const std::uint32_t kind : kinds) {
+        REQUIRE(w.submit_order(order(w, kind, kind == order_kind::kWorkPause ? 1 : s.founded)) != kNoOrder);
+        w.step_days(1);
+        CHECK(last_order(w).status == OrderStatus::kRejected);
+        CHECK(last_order(w).reason == order_reason::kNotInMode);
+    }
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonSlot, other, {0, 0, 0, 0})) != kNoOrder);
+    w.step_days(1);
+    CHECK(last_order(w).reason == order_reason::kNotInMode);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonSlot, led, {0, 0, 0, 0})) != kNoOrder);
+    w.step_days(1);
+    CHECK(last_order(w).status == OrderStatus::kApplied);
+    // A child cannot be led.
+    for (const PersonId id : w.people().living()) {
+        const Person& p = w.people().all()[id - 1];
+        if (p.home != s.founded || People::age_years(p, w.days_elapsed()) >= 12) continue;
+        CHECK_FALSE(s.life->can_lead(w, id));
+        REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, id)) != kNoOrder);
+        w.step_days(1);
+        CHECK(last_order(w).reason == order_reason::kInvalidTarget);
+        break;
+    }
+}
+
+TEST_CASE("Life: a routine applies from the next day, counts as leaving the task, and goes when removed") {
+    FoundingSetup s = founding(42, play_mode::kLife);
+    World& w = *s.world;
+    const PersonId led = first_leadable(s);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    w.step_days(1);
+    // Every evening, resting at home: never refused, and against the evening's task when there is one.
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonRoutine, led, {1, 0, 0, 0})) != kNoOrder);
+    const SlotPlan before_plan = *s.agenda->plan(led, 1);
+    w.step_days(1);
+    CHECK(last_order(w).status == OrderStatus::kApplied);
+    // The day of the order: still the house's plan (a lived slot never changes).
+    CHECK(s.agenda->plan(led, 1)->activity == s.agenda->expected(led, 1)->activity);
+    (void)before_plan;
+    std::int64_t rested = 0;
+    std::int64_t neglected = 0;
+    for (int d = 0; d < 20; ++d) {
+        w.step_days(1);
+        rested += s.agenda->plan(led, 1)->activity == agenda_code::kRest ? 1 : 0;
+        for (const Event& e : w.events().between(w.days_elapsed(), w.days_elapsed())) {
+            neglected += e.kind == event_kind::kSlotNeglected && e.subject == led ? 1 : 0;
+        }
+    }
+    CHECK(rested == 20);
+    MESSAGE("afternoons left to rest: " << neglected << " of 20");
+    CHECK(neglected > 0);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonRoutine, led, {1, 0, 0, 1})) != kNoOrder);
+    w.step_days(1);
+    CHECK(s.life->routines()[1].activity == agenda_code::kNone);
+    // A routine for another person, or with a task never done there, is refused.
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonRoutine, led, {0, 2, 0, 0})) != kNoOrder);
+    w.step_days(1);
+    CHECK(last_order(w).status == OrderStatus::kRejected);
+}
+
+TEST_CASE("Life: the day's decisions never change who comes up to her (V4 of the approaches)") {
+    FoundingSetup s = founding(13, play_mode::kLife);
+    World& w = *s.world;
+    const PersonId led = first_leadable(s);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    w.step_days(1);
+    World copy{WorldConfig{}};
+    const CastroSetup systems = setup_castro(copy, 0, GALSIM_DATA_DIR);
+    REQUIRE(systems);
+    Rng rng(5);
+    std::size_t seen = 0;
+    for (int d = 0; d < 60; ++d) {
+        const std::vector<std::byte> bytes = w.save();
+        REQUIRE(copy.load(bytes));
+        copy.step_days(1);
+        const std::vector<Event> plain = approaches(copy, copy.days_elapsed());
+        REQUIRE(copy.load(bytes));
+        // Some decisions of the day: another task, a skipped meal, a night at the open.
+        const auto slot = rng.uniform_int(0, 2);
+        (void)copy.submit_order(order(copy, order_kind::kPersonSlot, led, {slot, 0, 0, 0}));
+        (void)copy.submit_order(order(copy, order_kind::kPersonMeal, led, {rng.uniform_int(0, 1), 0, 0, 0}));
+        (void)copy.submit_order(order(copy, order_kind::kPersonNight, led, {1, 0, 0, 0}));
+        copy.step_days(1);
+        const std::vector<Event> decided = approaches(copy, copy.days_elapsed());
+        CHECK(plain == decided);
+        seen += plain.size();
+        w.step_days(1);
+    }
+    MESSAGE("approaches compared: " << seen);
+    CHECK(seen > 0);
+}
+
+TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El común") {
+    FoundingSetup s = founding(42, play_mode::kLife);
+    World& w = *s.world;
+    const PersonId led = first_leadable(s);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    std::size_t matched = 0;
+    for (int d = 0; d < 40; ++d) {
+        w.step_days(1);
+        DayStart start;
+        const std::vector<TimeCut> cuts = s.life->life_cuts(w, start);
+        for (const LifeSystem::Approach& a : s.life->today()) {
+            const bool found = std::any_of(cuts.begin(), cuts.end(), [&](const TimeCut& c) {
+                return c.kind == cut_code::kApproach && c.who == a.who && c.slot == a.slot;
+            });
+            CHECK(found);
+            matched += found ? 1U : 0U;
+        }
+        CHECK(std::is_sorted(cuts.begin(), cuts.end(), [](const TimeCut& x, const TimeCut& y) { return x.slot < y.slot; }));
+    }
+    CHECK(matched > 0);
+    // El común: the eve of the next assembly cuts.
+    FoundingSetup c = founding(42, play_mode::kCommon);
+    const std::int64_t next = c.assembly->next_assembly_day(*c.world, c.world->days_elapsed() + 1);
+    REQUIRE(next > c.world->days_elapsed() + 1);
+    c.world->step_days(next - 1 - c.world->days_elapsed());
+    const std::vector<TimeCut> cuts = c.life->common_cuts(*c.world, c.founded);
+    CHECK(std::any_of(cuts.begin(), cuts.end(), [](const TimeCut& t) { return t.kind == cut_code::kAssemblyEve; }));
+}
+
+TEST_CASE("Una vida in the text: three cards, no organiser, and the person chosen by order 606") {
+    text::GameOptions o;
+    o.seed = 7;
+    o.data_dir = GALSIM_DATA_DIR;
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream intro;
+    game->intro(intro);
+    CHECK(intro.str().find("¿QUIÉN ERES?") != std::string::npos);
+    CHECK(intro.str().find("  3. ") != std::string::npos);
+    std::ostringstream out;
+    REQUIRE(game->execute("proponer techo a", out));
+    CHECK(out.str().find("Primero elige quién eres") != std::string::npos);
+    REQUIRE(game->execute("elegir 2", out));
+    REQUIRE(game->led() != kNobody);
+    std::ostringstream refused;
+    REQUIRE(game->execute("proponer techo a", refused));
+    CHECK(refused.str().find("no hay organizador") != std::string::npos);
+    std::ostringstream followed;
+    REQUIRE(game->execute("seguir", followed));
+    CHECK((followed.str().find("Se corta el tiempo") != std::string::npos ||
+           followed.str().find("Anochece") != std::string::npos));
+    REQUIRE(game->execute("dormir", out));
+    bool led = false;
+    for (const Order& ord : game->world().orders().all()) {
+        led = led || (ord.kind == order_kind::kPersonLead && ord.status == OrderStatus::kApplied);
+    }
+    CHECK(led);
+}

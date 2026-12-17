@@ -24,6 +24,7 @@ struct CastroData {
     std::optional<SkillsData> skills;
     std::optional<ConstructionData> construction;
     std::optional<NeedsData> needs;
+    std::optional<LifeData> life;
     std::string error;
 };
 
@@ -80,6 +81,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = needs.error;
         return data;
     }
+    LifeLoadResult life = load_life(data_dir + "/vida.json");
+    if (!life) {
+        data.error = life.error;
+        return data;
+    }
+    data.life = std::move(life.data);
     data.needs = std::move(needs.data);
     data.construction = std::move(construction.data);
     data.skills = std::move(skills.data);
@@ -122,6 +129,10 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.construction->set_needs(setup.needs);
     setup.needs->set_skills(setup.skills);
     setup.demography->set_needs(setup.needs);
+    // The way of playing (ADR 0053), the last: no state in El común.
+    setup.life = static_cast<LifeSystem*>(world.add_system(std::make_unique<LifeSystem>(
+        *data.life, setup.agenda, setup.assembly, setup.food, setup.needs, setup.construction)));
+    setup.agenda->set_life(setup.life);
     return setup;
 }
 
@@ -321,6 +332,10 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->enable(world, founded);
         }
         if (options.needs) systems.needs->enable(world, founded);
+        if (!systems.life->start(world, options.mode, founded)) {
+            result.error = "unknown play mode";
+            return result;
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -331,6 +346,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.skills = systems.skills;
         result.construction = systems.construction;
         result.needs = systems.needs;
+        result.life = systems.life;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

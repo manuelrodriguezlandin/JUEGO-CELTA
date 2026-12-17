@@ -1,4 +1,5 @@
 #include "galsim/agenda.hpp"
+#include "galsim/life.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -1729,7 +1730,24 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
-    // ---- the led person, on top of everyone's plan (P385)
+    // ---- the led person, on top of everyone's plan (P385); her routines
+    // (order 605, ADR 0053) count as orders of the day for the slots without one.
+    if (life_ != nullptr && life_->led() != kNobody && life_->led() <= plans_.size()) {
+        if (orders_day_ != today) {
+            slot_orders_.clear();
+            talk_orders_.clear();
+            orders_day_ = today;
+        }
+        const PersonId led = life_->led();
+        for (std::size_t s = 0; s < kSlots; ++s) {
+            const LifeSystem::Routine& r = life_->routines()[s];
+            if (r.activity == kNone || r.since > today || plans_[led - 1][s].activity == kNone) continue;
+            const bool ordered = std::any_of(slot_orders_.begin(), slot_orders_.end(),
+                                             [&](const SlotOrder& o) { return o.id == led && o.slot == s; });
+            if (ordered || check_slot(world, led, s, r.activity, r.place) != slot_check::kOk) continue;
+            slot_orders_.push_back(SlotOrder{led, static_cast<std::uint8_t>(s), r.activity, r.place});
+        }
+    }
     if (orders_day_ == today && (!slot_orders_.empty() || !talk_orders_.empty())) apply_person_orders(world);
 }
 
@@ -1810,7 +1828,11 @@ std::uint8_t AgendaSystem::check_slot(const World& world, PersonId id, std::size
         const bool active = std::any_of(a.variants.begin(), a.variants.end(), [&](const ActivityVariant& v) {
             return v.place == place && v.active_in(month);
         });
-        if (!active) return slot_check::kSeason;
+        if (!active) {
+            const bool there = std::any_of(a.variants.begin(), a.variants.end(),
+                                           [&](const ActivityVariant& v) { return v.place == place; });
+            return there ? slot_check::kSeason : slot_check::kPlace;
+        }
     }
     // The same restrictions as for anyone: late pregnancy, a birth, a baby.
     bool near_home = false;

@@ -399,8 +399,9 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // u32 0 (no castro with food). Last, the skills (ADR 0037), off: u32
     // name length, "skills", u64 size and a u8 0. Then the construction (ADR
     // 0043), off: u32 name length, "construction", u64 size and a u32 0.
-    // Last, the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
-    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 ==
+    // Then the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
+    // Last, the way of playing (ADR 0053), El común: u32 name length, "life", u64 size 0.
+    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -814,6 +815,76 @@ TEST_CASE("Corrupt needs blocks in a save are rejected or still run (ADR 0047)")
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)") {
+    FoundingOptions options;
+    options.mode = play_mode::kLife;
+    FoundingSetup setup = create_founding(97, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    PersonId led = kNobody;
+    for (const PersonId id : original.people().living()) {
+        if (led == kNobody && setup.life->can_lead(original, id)) led = id;
+    }
+    OrderRequest lead;
+    lead.day = original.days_elapsed() + 1;
+    lead.kind = order_kind::kPersonLead;
+    lead.target = led;
+    REQUIRE(original.submit_order(lead) != kNoOrder);
+    OrderRequest routine = lead;
+    routine.day += 1;
+    routine.kind = order_kind::kPersonRoutine;
+    routine.params = {1, 0, 0, 0};
+    REQUIRE(original.submit_order(routine) != kNoOrder);
+    original.step_days(40);
+    REQUIRE(setup.life->has_state());
+    const std::vector<std::byte> save = original.save();
+    // The life block is the last blob.
+    const std::string name(setup.life->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    put_le(bad, blob, 0x0123456789ABCDEFULL, 8);  // another vida.json
+    CHECK(refused(bad));
+    bad = save;
+    put_le(bad, blob + 8, 7, 1);  // an unknown mode
+    CHECK(refused(bad));
+    Rng rng(53);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(30);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt life blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
     text::GameOptions options;
     options.seed = 94;
@@ -866,7 +937,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
-                                 "habilidades.json", "construccion.json", "necesidades.json"};
+                                 "habilidades.json", "construccion.json", "necesidades.json", "vida.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -940,6 +1011,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
             } else if (file == "construccion.json") {
                 const ConstructionLoadResult r =
                     construction_from_json(doc, *agenda.data, *skills.data, *farming.data, *epochs.table);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "vida.json") {
+                const LifeLoadResult r = life_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "necesidades.json") {
                 const NeedsLoadResult r = needs_from_json(doc, *agenda.data);
