@@ -30722,5 +30722,7219 @@
    "need": 3,
    "bg": "#19160b"
   }
+ ],
+ "69-despensa": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 10.02,
+   "median": 12.48,
+   "need": 4.5,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.41,
+   "median": 6.53,
+   "need": 4.5,
+   "bg": "#4e5236"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.36,
+   "median": 10.9,
+   "need": 4.5,
+   "bg": "#505238"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.26,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.2,
+   "median": 14.7,
+   "need": 4.5,
+   "bg": "#211c10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.03,
+   "median": 11.49,
+   "need": 4.5,
+   "bg": "#201c0e"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.43,
+   "median": 13.98,
+   "need": 4.5,
+   "bg": "#231f10"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.3,
+   "median": 14.6,
+   "need": 4.5,
+   "bg": "#1f1c0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.26,
+   "median": 16.29,
+   "need": 4.5,
+   "bg": "#221b12"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.5,
+   "median": 15.35,
+   "need": 4.5,
+   "bg": "#1f1a0f"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.57,
+   "median": 15.78,
+   "need": 4.5,
+   "bg": "#221811"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Castro · Despensa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12,
+   "median": 12.11,
+   "need": 4.5,
+   "bg": "#1a160c"
+  },
+  {
+   "kind": "text",
+   "text": "la siega, a mediados de julio: en unos 32 días",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.18,
+   "median": 14.54,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Casas",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.41,
+   "median": 13.49,
+   "need": 4.5,
+   "bg": "#19150b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "on",
+   "size": 16,
+   "ratio": 18.17,
+   "median": 18.47,
+   "need": 4.5,
+   "bg": "#1a150b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que se mueve",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.38,
+   "median": 13.72,
+   "need": 4.5,
+   "bg": "#1a150b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo común",
+   "cls": "x",
+   "size": 13.5,
+   "ratio": 11.26,
+   "median": 11.39,
+   "need": 4.5,
+   "bg": "#2c2419"
+  },
+  {
+   "kind": "text",
+   "text": "Leñera:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 13.9,
+   "median": 14.07,
+   "need": 4.5,
+   "bg": "#2b2518"
+  },
+  {
+   "kind": "text",
+   "text": "para 11 días",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 15.27,
+   "median": 15.46,
+   "need": 4.5,
+   "bg": "#2a2517"
+  },
+  {
+   "kind": "text",
+   "text": "Montón de piedra:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 14.17,
+   "median": 14.46,
+   "need": 4.5,
+   "bg": "#282416"
+  },
+  {
+   "kind": "text",
+   "text": "38 cargas",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 15.78,
+   "median": 16.02,
+   "need": 4.5,
+   "bg": "#282216"
+  },
+  {
+   "kind": "text",
+   "text": "Reserva apartada:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 13.8,
+   "median": 13.85,
+   "need": 4.5,
+   "bg": "#2d2519"
+  },
+  {
+   "kind": "text",
+   "text": "nada",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 15.11,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#2d2519"
+  },
+  {
+   "kind": "text",
+   "text": "Casa",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.95,
+   "median": 10.95,
+   "need": 4.5,
+   "bg": "#1e1a0e"
+  },
+  {
+   "kind": "text",
+   "text": "Comida, según dicen",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.95,
+   "median": 11.17,
+   "need": 4.5,
+   "bg": "#1e1a0d"
+  },
+  {
+   "kind": "text",
+   "text": "Simiente para el otoño",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.9,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#201a0d"
+  },
+  {
+   "kind": "text",
+   "text": "Ganado · vacas · ovejas · cabras · cerdos",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.79,
+   "median": 11.01,
+   "need": 4.5,
+   "bg": "#231a10"
+  },
+  {
+   "kind": "text",
+   "text": "Hoy",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.76,
+   "median": 10.79,
+   "need": 4.5,
+   "bg": "#241a11"
+  },
+  {
+   "kind": "text",
+   "text": "Reburrus · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.09,
+   "median": 15.13,
+   "need": 4.5,
+   "bg": "#1d190d"
+  },
+  {
+   "kind": "text",
+   "text": "entre 100 y 200 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.28,
+   "median": 15.53,
+   "need": 4.5,
+   "bg": "#1b180c"
+  },
+  {
+   "kind": "text",
+   "text": "unas 8–12 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.41,
+   "median": 13.53,
+   "need": 4.5,
+   "bg": "#19150a"
+  },
+  {
+   "kind": "text",
+   "text": "entre 20 y 40 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.31,
+   "median": 15.41,
+   "need": 4.5,
+   "bg": "#1d170b"
+  },
+  {
+   "kind": "text",
+   "text": "1 · 4 · 2 · 1",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.64,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#221b13"
+  },
+  {
+   "kind": "text",
+   "text": "leche · −1,6 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.78,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "Alluquius · 5",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.13,
+   "median": 15.38,
+   "need": 4.5,
+   "bg": "#1c190c"
+  },
+  {
+   "kind": "text",
+   "text": "entre 200 y 300 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.77,
+   "median": 15.94,
+   "need": 4.5,
+   "bg": "#19140a"
+  },
+  {
+   "kind": "text",
+   "text": "unas 8–12 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.14,
+   "median": 13.61,
+   "need": 4.5,
+   "bg": "#1c170b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 30 y 50 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.22,
+   "median": 15.27,
+   "need": 4.5,
+   "bg": "#1f170d"
+  },
+  {
+   "kind": "text",
+   "text": "1 · 6 · 3 · 2",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.52,
+   "median": 14.63,
+   "need": 4.5,
+   "bg": "#221c14"
+  },
+  {
+   "kind": "text",
+   "text": "leche · −2,6 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.9,
+   "median": 12.94,
+   "need": 4.5,
+   "bg": "#20180e"
+  },
+  {
+   "kind": "text",
+   "text": "Vecius · 4",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.53,
+   "median": 15.8,
+   "need": 4.5,
+   "bg": "#1a160b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 120 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.06,
+   "median": 15.5,
+   "need": 4.5,
+   "bg": "#1e190c"
+  },
+  {
+   "kind": "text",
+   "text": "para 48 días · −2,5 al día",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.6,
+   "median": 12.73,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 20 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.07,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#20180e"
+  },
+  {
+   "kind": "text",
+   "text": "le hacen falta 18",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.81,
+   "median": 12.9,
+   "need": 4.5,
+   "bg": "#20190e"
+  },
+  {
+   "kind": "text",
+   "text": "0 · 4 · 2 · 1",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.7,
+   "median": 14.72,
+   "need": 4.5,
+   "bg": "#231a13"
+  },
+  {
+   "kind": "text",
+   "text": "2 ovejas de cría: justas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.45,
+   "median": 12.56,
+   "need": 4.5,
+   "bg": "#241b14"
+  },
+  {
+   "kind": "text",
+   "text": "−2,5 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.77,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus · 4",
+   "cls": "h",
+   "size": 15,
+   "ratio": 14.86,
+   "median": 15.16,
+   "need": 4.5,
+   "bg": "#201a0e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 170 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.86,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "para 70 días · −2,4 al día",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.42,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#231c10"
+  },
+  {
+   "kind": "text",
+   "text": "unos 40 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.92,
+   "median": 15.4,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "2 · 5 · 3 · 1",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.82,
+   "median": 14.82,
+   "need": 4.5,
+   "bg": "#231912"
+  },
+  {
+   "kind": "text",
+   "text": "leche · −2,4 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.74,
+   "median": 12.86,
+   "need": 4.5,
+   "bg": "#22190f"
+  },
+  {
+   "kind": "text",
+   "text": "Boutius · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 50 kg",
+   "cls": "c sel",
+   "size": 15,
+   "ratio": 11.34,
+   "median": 11.34,
+   "need": 4.5,
+   "bg": "#3b2e1c"
+  },
+  {
+   "kind": "text",
+   "text": "para 34 días · −1,4 al día · racionan",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 9.57,
+   "median": 9.7,
+   "need": 4.5,
+   "bg": "#3c2f1d"
+  },
+  {
+   "kind": "text",
+   "text": "unos 6 kg",
+   "cls": "t-r",
+   "size": 15,
+   "ratio": 11.34,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#17110c"
+  },
+  {
+   "kind": "text",
+   "text": "le hacen falta 9",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.14,
+   "median": 13.54,
+   "need": 4.5,
+   "bg": "#1e160f"
+  },
+  {
+   "kind": "text",
+   "text": "0 · 3 · 2 · 0",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.72,
+   "median": 14.72,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "leche · −1,4 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.77,
+   "median": 13.3,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "Deocena · 2",
+   "cls": "h",
+   "size": 15,
+   "ratio": 14.97,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#20190e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 90 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.86,
+   "median": 15.02,
+   "need": 4.5,
+   "bg": "#201a0e"
+  },
+  {
+   "kind": "text",
+   "text": "para 75 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.81,
+   "median": 12.94,
+   "need": 4.5,
+   "bg": "#20190e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 15 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.03,
+   "median": 15.07,
+   "need": 4.5,
+   "bg": "#21180f"
+  },
+  {
+   "kind": "text",
+   "text": "0 · 2 · 2 · 0",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.87,
+   "median": 15.02,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "leche · −1,2 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.9,
+   "median": 13.03,
+   "need": 4.5,
+   "bg": "#20180f"
+  },
+  {
+   "kind": "text",
+   "text": "Camalus · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.41,
+   "median": 15.45,
+   "need": 4.5,
+   "bg": "#1d160c"
+  },
+  {
+   "kind": "text",
+   "text": "unos 150 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.01,
+   "median": 15.17,
+   "need": 4.5,
+   "bg": "#1f190e"
+  },
+  {
+   "kind": "text",
+   "text": "para 95 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.07,
+   "median": 13.23,
+   "need": 4.5,
+   "bg": "#1e170d"
+  },
+  {
+   "kind": "text",
+   "text": "unos 30 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.64,
+   "median": 15.82,
+   "need": 4.5,
+   "bg": "#1c140c"
+  },
+  {
+   "kind": "text",
+   "text": "1 · 8 · 2 · 1",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.21,
+   "median": 15.36,
+   "need": 4.5,
+   "bg": "#1f170f"
+  },
+  {
+   "kind": "text",
+   "text": "le sobran ovejas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.27,
+   "median": 13.35,
+   "need": 4.5,
+   "bg": "#1d150d"
+  },
+  {
+   "kind": "text",
+   "text": "leche, queso · −1,6 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.24,
+   "median": 13.39,
+   "need": 4.5,
+   "bg": "#1e150d"
+  },
+  {
+   "kind": "text",
+   "text": "Veroblius · 2",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.73,
+   "median": 15.86,
+   "need": 4.5,
+   "bg": "#1a140b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 100 y 200 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.45,
+   "median": 15.55,
+   "need": 4.5,
+   "bg": "#1c160c"
+  },
+  {
+   "kind": "text",
+   "text": "unas 16–24 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.31,
+   "median": 13.35,
+   "need": 4.5,
+   "bg": "#1c150c"
+  },
+  {
+   "kind": "text",
+   "text": "entre 10 y 30 kg ?",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.36,
+   "median": 15.64,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "puede que no llegue",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.3,
+   "median": 13.42,
+   "need": 4.5,
+   "bg": "#1c150d"
+  },
+  {
+   "kind": "text",
+   "text": "0 · 5 · 0 · 1",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.86,
+   "median": 15.96,
+   "need": 4.5,
+   "bg": "#19130a"
+  },
+  {
+   "kind": "text",
+   "text": "−1,2 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.27,
+   "median": 13.27,
+   "need": 4.5,
+   "bg": "#1d150d"
+  },
+  {
+   "kind": "text",
+   "text": "Medamus · 1",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.73,
+   "median": 15.86,
+   "need": 4.5,
+   "bg": "#1a140a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 60 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.69,
+   "median": 15.73,
+   "need": 4.5,
+   "bg": "#1b140b"
+  },
+  {
+   "kind": "text",
+   "text": "para 95 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.54,
+   "median": 13.57,
+   "need": 4.5,
+   "bg": "#1a130b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 8 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.68,
+   "median": 15.81,
+   "need": 4.5,
+   "bg": "#1b140c"
+  },
+  {
+   "kind": "text",
+   "text": "0 · 1 · 1 · 0",
+   "cls": "c",
+   "size": 15,
+   "ratio": 16.08,
+   "median": 16.21,
+   "need": 4.5,
+   "bg": "#18110a"
+  },
+  {
+   "kind": "text",
+   "text": "−0,6 kg",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.65,
+   "median": 13.65,
+   "need": 4.5,
+   "bg": "#19120b"
+  },
+  {
+   "kind": "text",
+   "text": "Castrolandín · 27",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.74,
+   "median": 18.88,
+   "need": 4.5,
+   "bg": "#171109"
+  },
+  {
+   "kind": "text",
+   "text": "unos 1200 kg · −17 al día",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.55,
+   "median": 18.59,
+   "need": 4.5,
+   "bg": "#19120a"
+  },
+  {
+   "kind": "text",
+   "text": "todas llegan a la siega",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.88,
+   "median": 13.88,
+   "need": 4.5,
+   "bg": "#171009"
+  },
+  {
+   "kind": "text",
+   "text": "1 casa en rojo",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.54,
+   "median": 18.69,
+   "need": 4.5,
+   "bg": "#19120b"
+  },
+  {
+   "kind": "text",
+   "text": "5 · 38 · 17 · 7",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.88,
+   "median": 19.03,
+   "need": 4.5,
+   "bg": "#161009"
+  },
+  {
+   "kind": "text",
+   "text": "leche: unos 14 l",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.88,
+   "median": 13.88,
+   "need": 4.5,
+   "bg": "#171009"
+  },
+  {
+   "kind": "text",
+   "text": "hasta el margen",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 15,
+   "median": 15.08,
+   "need": 4.5,
+   "bg": "#171109"
+  },
+  {
+   "kind": "text",
+   "text": "Comida en kilos de grano o su equivalente. Lo co",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 15.11,
+   "median": 15.22,
+   "need": 4.5,
+   "bg": "#161009"
+  },
+  {
+   "kind": "text",
+   "text": "Provisional: pregunta 37.",
+   "cls": "prov",
+   "size": 13.5,
+   "ratio": 13.92,
+   "median": 13.92,
+   "need": 4.5,
+   "bg": "#140e07"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.5,
+   "median": 16.09,
+   "need": 3,
+   "bg": "#211c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.51,
+   "median": 8.72,
+   "need": 3,
+   "bg": "#211c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.43,
+   "median": 16.08,
+   "need": 3,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.36,
+   "median": 15.71,
+   "need": 3,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.62,
+   "median": 15.95,
+   "need": 3,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.97,
+   "median": 17.43,
+   "need": 3,
+   "bg": "#21180e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.11,
+   "median": 12.19,
+   "need": 3,
+   "bg": "#19150c"
+  }
+ ],
+ "70-despensa-linea": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.41,
+   "median": 6.53,
+   "need": 4.5,
+   "bg": "#4e5236"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 10.48,
+   "need": 4.5,
+   "bg": "#53553e"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.26,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.2,
+   "median": 14.7,
+   "need": 4.5,
+   "bg": "#211c10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.03,
+   "median": 11.49,
+   "need": 4.5,
+   "bg": "#201c0e"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.43,
+   "median": 13.98,
+   "need": 4.5,
+   "bg": "#231f10"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.3,
+   "median": 14.6,
+   "need": 4.5,
+   "bg": "#1f1c0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.26,
+   "median": 16.29,
+   "need": 4.5,
+   "bg": "#221b12"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.5,
+   "median": 15.35,
+   "need": 4.5,
+   "bg": "#1f1a0f"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.57,
+   "median": 15.78,
+   "need": 4.5,
+   "bg": "#221811"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Castro · Despensa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12,
+   "median": 12.11,
+   "need": 4.5,
+   "bg": "#1a160c"
+  },
+  {
+   "kind": "text",
+   "text": "la siega, a mediados de julio: en unos 32 días",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.18,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Casas",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.41,
+   "median": 13.49,
+   "need": 4.5,
+   "bg": "#19150b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "on",
+   "size": 16,
+   "ratio": 18.17,
+   "median": 18.47,
+   "need": 4.5,
+   "bg": "#1a150b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que se mueve",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.38,
+   "median": 13.49,
+   "need": 4.5,
+   "bg": "#1a150b"
+  },
+  {
+   "kind": "text",
+   "text": "Campos y ganado",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.05,
+   "median": 13.17,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Gente",
+   "cls": "SPAN",
+   "size": 16,
+   "ratio": 13.05,
+   "median": 13.05,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Lo común",
+   "cls": "x",
+   "size": 13.5,
+   "ratio": 11.26,
+   "median": 11.4,
+   "need": 4.5,
+   "bg": "#2c2419"
+  },
+  {
+   "kind": "text",
+   "text": "Leñera:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 13.72,
+   "median": 13.84,
+   "need": 4.5,
+   "bg": "#2c2619"
+  },
+  {
+   "kind": "text",
+   "text": "para 11 días",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 14.89,
+   "median": 15.03,
+   "need": 4.5,
+   "bg": "#2c2718"
+  },
+  {
+   "kind": "text",
+   "text": "Montón de piedra:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 13.76,
+   "median": 14.58,
+   "need": 4.5,
+   "bg": "#2b2619"
+  },
+  {
+   "kind": "text",
+   "text": "38 cargas",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 15.06,
+   "median": 15.26,
+   "need": 4.5,
+   "bg": "#2b2619"
+  },
+  {
+   "kind": "text",
+   "text": "Reserva apartada:",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 13.63,
+   "median": 14.25,
+   "need": 4.5,
+   "bg": "#2e2619"
+  },
+  {
+   "kind": "text",
+   "text": "nada",
+   "cls": "B",
+   "size": 15.5,
+   "ratio": 14.92,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#2e2619"
+  },
+  {
+   "kind": "text",
+   "text": "Casa",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.06,
+   "median": 11.09,
+   "need": 4.5,
+   "bg": "#1d190d"
+  },
+  {
+   "kind": "text",
+   "text": "Comida, según dicen",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.17,
+   "median": 11.48,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Simiente para el otoño",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.73,
+   "median": 10.96,
+   "need": 4.5,
+   "bg": "#221b12"
+  },
+  {
+   "kind": "text",
+   "text": "Reburrus · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.13,
+   "median": 15.13,
+   "need": 4.5,
+   "bg": "#1c190c"
+  },
+  {
+   "kind": "text",
+   "text": "entre 100 y 200 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.53,
+   "median": 15.94,
+   "need": 4.5,
+   "bg": "#1a160b"
+  },
+  {
+   "kind": "text",
+   "text": "unas 8–12 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.38,
+   "median": 13.64,
+   "need": 4.5,
+   "bg": "#1a150b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 20 y 40 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.48,
+   "median": 14.75,
+   "need": 4.5,
+   "bg": "#231c14"
+  },
+  {
+   "kind": "text",
+   "text": "Alluquius · 5",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.39,
+   "median": 15.66,
+   "need": 4.5,
+   "bg": "#1b170b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 200 y 300 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.02,
+   "median": 15.39,
+   "need": 4.5,
+   "bg": "#1f190d"
+  },
+  {
+   "kind": "text",
+   "text": "unas 8–12 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.86,
+   "need": 4.5,
+   "bg": "#201a0d"
+  },
+  {
+   "kind": "text",
+   "text": "entre 30 y 50 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.65,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#221b12"
+  },
+  {
+   "kind": "text",
+   "text": "Vecius · 4",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.67,
+   "median": 15.77,
+   "need": 4.5,
+   "bg": "#19150a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 120 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.87,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "para 48 días · −2,5 al día",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.42,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#231c10"
+  },
+  {
+   "kind": "text",
+   "text": "unos 20 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.68,
+   "median": 14.87,
+   "need": 4.5,
+   "bg": "#241a11"
+  },
+  {
+   "kind": "text",
+   "text": "le hacen falta 18",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.6,
+   "median": 12.73,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus · 4",
+   "cls": "h",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 170 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.6,
+   "median": 14.75,
+   "need": 4.5,
+   "bg": "#211c0e"
+  },
+  {
+   "kind": "text",
+   "text": "para 70 días · −2,4 al día",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.46,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#221c10"
+  },
+  {
+   "kind": "text",
+   "text": "unos 40 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.72,
+   "median": 14.87,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "Boutius · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.82,
+   "need": 4.5,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 50 kg",
+   "cls": "c sel",
+   "size": 15,
+   "ratio": 11.33,
+   "median": 11.33,
+   "need": 4.5,
+   "bg": "#3b2e1d"
+  },
+  {
+   "kind": "text",
+   "text": "para 34 días · −1,4 al día · racionan",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 9.61,
+   "median": 9.7,
+   "need": 4.5,
+   "bg": "#3d2e1f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 6 kg",
+   "cls": "t-r",
+   "size": 15,
+   "ratio": 10.47,
+   "median": 10.5,
+   "need": 4.5,
+   "bg": "#221911"
+  },
+  {
+   "kind": "text",
+   "text": "le hacen falta 9",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.9,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "Deocena · 2",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.16,
+   "median": 15.31,
+   "need": 4.5,
+   "bg": "#1e180d"
+  },
+  {
+   "kind": "text",
+   "text": "unos 90 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 14.96,
+   "median": 14.97,
+   "need": 4.5,
+   "bg": "#20190f"
+  },
+  {
+   "kind": "text",
+   "text": "para 75 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 12.77,
+   "median": 12.85,
+   "need": 4.5,
+   "bg": "#21190f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 15 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.36,
+   "median": 15.4,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "Camalus · 3",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.59,
+   "median": 15.69,
+   "need": 4.5,
+   "bg": "#1b150b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 150 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.11,
+   "median": 15.3,
+   "need": 4.5,
+   "bg": "#1f180e"
+  },
+  {
+   "kind": "text",
+   "text": "para 95 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.22,
+   "median": 13.22,
+   "need": 4.5,
+   "bg": "#1c160c"
+  },
+  {
+   "kind": "text",
+   "text": "unos 30 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.36,
+   "median": 15.64,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "Veroblius · 2",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.73,
+   "median": 15.86,
+   "need": 4.5,
+   "bg": "#1a140b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 100 y 200 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.55,
+   "median": 15.69,
+   "need": 4.5,
+   "bg": "#1c150c"
+  },
+  {
+   "kind": "text",
+   "text": "unas 16–24 semanas",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.43,
+   "median": 13.46,
+   "need": 4.5,
+   "bg": "#1b140b"
+  },
+  {
+   "kind": "text",
+   "text": "entre 10 y 30 kg ?",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.82,
+   "median": 16,
+   "need": 4.5,
+   "bg": "#1a130b"
+  },
+  {
+   "kind": "text",
+   "text": "puede que no llegue",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.66,
+   "median": 13.8,
+   "need": 4.5,
+   "bg": "#19120a"
+  },
+  {
+   "kind": "text",
+   "text": "Medamus · 1",
+   "cls": "h",
+   "size": 15,
+   "ratio": 15.99,
+   "median": 16.12,
+   "need": 4.5,
+   "bg": "#18120a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 60 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 15.83,
+   "median": 15.86,
+   "need": 4.5,
+   "bg": "#1a130a"
+  },
+  {
+   "kind": "text",
+   "text": "para 95 días",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.66,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#19120a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 8 kg",
+   "cls": "c",
+   "size": 15,
+   "ratio": 16.12,
+   "median": 16.21,
+   "need": 4.5,
+   "bg": "#171109"
+  },
+  {
+   "kind": "text",
+   "text": "Castrolandín · 27",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.89,
+   "median": 19.03,
+   "need": 4.5,
+   "bg": "#161008"
+  },
+  {
+   "kind": "text",
+   "text": "unos 1200 kg · −17 al día",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 18.7,
+   "median": 18.74,
+   "need": 4.5,
+   "bg": "#181109"
+  },
+  {
+   "kind": "text",
+   "text": "todas llegan a la siega",
+   "cls": "d",
+   "size": 13.5,
+   "ratio": 13.88,
+   "median": 13.9,
+   "need": 4.5,
+   "bg": "#171009"
+  },
+  {
+   "kind": "text",
+   "text": "1 casa en rojo",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 19.03,
+   "median": 19.03,
+   "need": 4.5,
+   "bg": "#150f08"
+  },
+  {
+   "kind": "text",
+   "text": "hasta el margen",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 15.11,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#161009"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Boutius · comida",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.87,
+   "median": 12.2,
+   "need": 4.5,
+   "bg": "#1c170b"
+  },
+  {
+   "kind": "text",
+   "text": "las últimas 8 semanas",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.15,
+   "median": 14.41,
+   "need": 4.5,
+   "bg": "#1d180c"
+  },
+  {
+   "kind": "text",
+   "text": "Ahora",
+   "cls": "w",
+   "size": 14.5,
+   "ratio": 12.94,
+   "median": 13.15,
+   "need": 4.5,
+   "bg": "#1f180e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 50 kg",
+   "cls": "B",
+   "size": 14.5,
+   "ratio": 14.88,
+   "median": 15.03,
+   "need": 4.5,
+   "bg": "#22190f"
+  },
+  {
+   "kind": "text",
+   "text": ": para 34 días a ración entera; la siega, en 32.",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 14.87,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "Entró",
+   "cls": "w",
+   "size": 14.5,
+   "ratio": 13.65,
+   "median": 13.68,
+   "need": 4.5,
+   "bg": "#19120c"
+  },
+  {
+   "kind": "text",
+   "text": "leche de 2 cabras desde mayo, unos 2 l al día · ",
+   "cls": "t-g",
+   "size": 14.5,
+   "ratio": 13.27,
+   "median": 13.41,
+   "need": 4.5,
+   "bg": "#221911"
+  },
+  {
+   "kind": "text",
+   "text": "Salió",
+   "cls": "w",
+   "size": 14.5,
+   "ratio": 13.51,
+   "median": 13.62,
+   "need": 4.5,
+   "bg": "#1b130c"
+  },
+  {
+   "kind": "text",
+   "text": "lo comido: −1,4 kg al día (nueve partes de cada ",
+   "cls": "t-r",
+   "size": 14.5,
+   "ratio": 10.51,
+   "median": 10.69,
+   "need": 4.5,
+   "bg": "#21190f"
+  },
+  {
+   "kind": "text",
+   "text": "31 de mayo",
+   "cls": "w",
+   "size": 14.5,
+   "ratio": 12.99,
+   "median": 13.11,
+   "need": 4.5,
+   "bg": "#20170e"
+  },
+  {
+   "kind": "text",
+   "text": "ven que no llega a la siega: racionan otra vez",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 15.36,
+   "median": 15.41,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "Si sigue así",
+   "cls": "w",
+   "size": 14.5,
+   "ratio": 13.08,
+   "median": 13.08,
+   "need": 4.5,
+   "bg": "#20160e"
+  },
+  {
+   "kind": "text",
+   "text": "llega a la siega con unos 5 kg. Se espera una co",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 15.36,
+   "median": 15.64,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "Lo dice la casa:",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 14.39,
+   "median": 14.46,
+   "need": 4.5,
+   "bg": "#1e150d"
+  },
+  {
+   "kind": "text",
+   "text": "cifras redondeadas a la decena (te escucha basta",
+   "cls": "prov",
+   "size": 13.5,
+   "ratio": 13.09,
+   "median": 13.27,
+   "need": 4.5,
+   "bg": "#1d150d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.5,
+   "median": 16.09,
+   "need": 3,
+   "bg": "#211c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.51,
+   "median": 8.72,
+   "need": 3,
+   "bg": "#211c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.43,
+   "median": 16.08,
+   "need": 3,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.36,
+   "median": 15.71,
+   "need": 3,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.62,
+   "median": 15.95,
+   "need": 3,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.97,
+   "median": 17.43,
+   "need": 3,
+   "bg": "#21180e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.11,
+   "median": 12.19,
+   "need": 3,
+   "bg": "#19150c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.03,
+   "median": 12.17,
+   "need": 3,
+   "bg": "#1c150b"
+  }
+ ],
+ "71-ficha-casa": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 8.91,
+   "need": 4.5,
+   "bg": "#515637"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Casa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.12,
+   "median": 12.22,
+   "need": 4.5,
+   "bg": "#19150a"
+  },
+  {
+   "kind": "text",
+   "text": "te escucha bastante: cifras a la decena",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.04,
+   "median": 14.24,
+   "need": 4.5,
+   "bg": "#1d190d"
+  },
+  {
+   "kind": "text",
+   "text": "CASA DE BOUTIUS",
+   "cls": "B",
+   "size": 28,
+   "ratio": 17.84,
+   "median": 18.05,
+   "need": 3,
+   "bg": "#1c170c"
+  },
+  {
+   "kind": "text",
+   "text": "Boutius 31 · Anderca 27 · Medama 8 · 2 brazos",
+   "cls": "I",
+   "size": 15,
+   "ratio": 14.28,
+   "median": 14.68,
+   "need": 4.5,
+   "bg": "#1c170b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 17.29,
+   "median": 17.47,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "hasta la siega",
+   "cls": "I",
+   "size": 13,
+   "ratio": 12.56,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#241a11"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 14.38,
+   "median": 14.51,
+   "need": 4.5,
+   "bg": "#1c160b"
+  },
+  {
+   "kind": "text",
+   "text": "margen",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 14.07,
+   "median": 14.11,
+   "need": 4.5,
+   "bg": "#1f180c"
+  },
+  {
+   "kind": "text",
+   "text": "unos 50 kg · 34 días",
+   "cls": "v",
+   "size": 15,
+   "ratio": 15.63,
+   "median": 16.03,
+   "need": 4.5,
+   "bg": "#1a150a"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo 48 · el margen 60",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 13.14,
+   "median": 13.3,
+   "need": 4.5,
+   "bg": "#1c170b"
+  },
+  {
+   "kind": "text",
+   "text": "Simiente",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 17.34,
+   "median": 17.52,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "escanda y cebada",
+   "cls": "I",
+   "size": 13,
+   "ratio": 12.9,
+   "median": 12.94,
+   "need": 4.5,
+   "bg": "#20180e"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 14.03,
+   "median": 14.16,
+   "need": 4.5,
+   "bg": "#20180d"
+  },
+  {
+   "kind": "text",
+   "text": "unos 6 kg",
+   "cls": "v t-r",
+   "size": 15,
+   "ratio": 15.32,
+   "median": 15.46,
+   "need": 4.5,
+   "bg": "#1d170a"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo 9 · el margen 10",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 12.99,
+   "median": 13.02,
+   "need": 4.5,
+   "bg": "#1e180b"
+  },
+  {
+   "kind": "text",
+   "text": "Ovejas",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 17.34,
+   "median": 17.52,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "2 de cría",
+   "cls": "I",
+   "size": 13,
+   "ratio": 12.9,
+   "median": 13.03,
+   "need": 4.5,
+   "bg": "#20180f"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 14.07,
+   "median": 14.21,
+   "need": 4.5,
+   "bg": "#1f180d"
+  },
+  {
+   "kind": "text",
+   "text": "margen",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 13.88,
+   "median": 13.88,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "3 cabezas",
+   "cls": "v",
+   "size": 15,
+   "ratio": 14.91,
+   "median": 15.03,
+   "need": 4.5,
+   "bg": "#1f1a0c"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo 2 · el margen 4",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 12.86,
+   "median": 13.23,
+   "need": 4.5,
+   "bg": "#1f190c"
+  },
+  {
+   "kind": "text",
+   "text": "Cabras",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 17.9,
+   "median": 18.01,
+   "need": 4.5,
+   "bg": "#1d160e"
+  },
+  {
+   "kind": "text",
+   "text": "2 de cría",
+   "cls": "I",
+   "size": 13,
+   "ratio": 13.15,
+   "median": 13.15,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 14.12,
+   "median": 14.25,
+   "need": 4.5,
+   "bg": "#20170e"
+  },
+  {
+   "kind": "text",
+   "text": "margen",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 13.83,
+   "median": 13.83,
+   "need": 4.5,
+   "bg": "#221911"
+  },
+  {
+   "kind": "text",
+   "text": "2 cabezas",
+   "cls": "v",
+   "size": 15,
+   "ratio": 15.03,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#21180e"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo 2 · el margen 3",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 12.87,
+   "median": 12.94,
+   "need": 4.5,
+   "bg": "#21180e"
+  },
+  {
+   "kind": "text",
+   "text": "Hoy · esta semana",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.85,
+   "median": 12.34,
+   "need": 4.5,
+   "bg": "#1f160e"
+  },
+  {
+   "kind": "text",
+   "text": "+ leche: unos 2 l (≈ 1 kg)",
+   "cls": "in",
+   "size": 15,
+   "ratio": 13.54,
+   "median": 13.96,
+   "need": 4.5,
+   "bg": "#20170e"
+  },
+  {
+   "kind": "text",
+   "text": "racionan: nueve partes de cada diez",
+   "cls": "lines",
+   "size": 15,
+   "ratio": 15.17,
+   "median": 15.42,
+   "need": 4.5,
+   "bg": "#20170f"
+  },
+  {
+   "kind": "text",
+   "text": "+14 l",
+   "cls": "in",
+   "size": 15,
+   "ratio": 13.54,
+   "median": 13.7,
+   "need": 4.5,
+   "bg": "#20170f"
+  },
+  {
+   "kind": "text",
+   "text": "− comido: 1,4 kg",
+   "cls": "out",
+   "size": 15,
+   "ratio": 12.21,
+   "median": 12.45,
+   "need": 4.5,
+   "bg": "#21180f"
+  },
+  {
+   "kind": "text",
+   "text": "−10 kg",
+   "cls": "out",
+   "size": 15,
+   "ratio": 12.57,
+   "median": 12.68,
+   "need": 4.5,
+   "bg": "#1e150d"
+  },
+  {
+   "kind": "text",
+   "text": "Deudas y favores",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.51,
+   "median": 11.73,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "Debe a la casa de",
+   "cls": "lines",
+   "size": 15,
+   "ratio": 15.02,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#211810"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus",
+   "cls": "B",
+   "size": 15,
+   "ratio": 17.34,
+   "median": 17.52,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "Deocena",
+   "cls": "B",
+   "size": 15,
+   "ratio": 17.98,
+   "median": 18.02,
+   "need": 4.5,
+   "bg": "#1e150d"
+  },
+  {
+   "kind": "text",
+   "text": "Con quién cambia",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.96,
+   "median": 12.1,
+   "need": 4.5,
+   "bg": "#1e150d"
+  },
+  {
+   "kind": "text",
+   "text": "Hace 9 días: una piel de cabra a la casa de Cama",
+   "cls": "lines",
+   "size": 15,
+   "ratio": 15.68,
+   "median": 15.96,
+   "need": 4.5,
+   "bg": "#1b140c"
+  },
+  {
+   "kind": "text",
+   "text": "Encargar un préstamo de simiente…",
+   "cls": "btn main",
+   "size": 15,
+   "ratio": 14.16,
+   "median": 14.34,
+   "need": 4.5,
+   "bg": "#2a231b"
+  },
+  {
+   "kind": "text",
+   "text": "Abrir la despensa",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.34,
+   "median": 14.5,
+   "need": 4.5,
+   "bg": "#29221a"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar a Boutius",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.34,
+   "median": 14.39,
+   "need": 4.5,
+   "bg": "#29221a"
+  },
+  {
+   "kind": "text",
+   "text": "Lo dice la casa. Lo justo: hasta la siega; el ma",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 15.19,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#160f09"
+  },
+  {
+   "kind": "text",
+   "text": "Provisional: pregunta 37.",
+   "cls": "prov",
+   "size": 13.5,
+   "ratio": 13.78,
+   "median": 13.82,
+   "need": 4.5,
+   "bg": "#160f09"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 11.9,
+   "median": 12.01,
+   "need": 3,
+   "bg": "#1b170b"
+  }
+ ],
+ "72-trueque": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.41,
+   "median": 6.53,
+   "need": 4.5,
+   "bg": "#4e5236"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.4,
+   "median": 10.77,
+   "need": 4.5,
+   "bg": "#4f5236"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15,
+   "median": 16.38,
+   "need": 4.5,
+   "bg": "#1a170e"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.97,
+   "median": 15.38,
+   "need": 4.5,
+   "bg": "#1b170c"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.62,
+   "median": 11.94,
+   "need": 4.5,
+   "bg": "#1a170a"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.02,
+   "median": 15.24,
+   "need": 4.5,
+   "bg": "#1a170a"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.03,
+   "median": 16.52,
+   "need": 4.5,
+   "bg": "#1c160e"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.2,
+   "median": 15.81,
+   "need": 4.5,
+   "bg": "#1a150d"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.3,
+   "median": 16.14,
+   "need": 4.5,
+   "bg": "#1a140d"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 10.44,
+   "median": 11.59,
+   "need": 4.5,
+   "bg": "#c9c4b9"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.98,
+   "median": 15.03,
+   "need": 4.5,
+   "bg": "#16100a"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Trueque",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.11,
+   "median": 12.19,
+   "need": 4.5,
+   "bg": "#19150c"
+  },
+  {
+   "kind": "text",
+   "text": "sin moneda ni medida única: cada cosa vale lo qu",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.18,
+   "median": 14.45,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "LO QUE SE SUELE DAR",
+   "cls": "H2",
+   "size": 32,
+   "ratio": 17.72,
+   "median": 18.21,
+   "need": 3,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "En Castrolandín esta semana, y en Meira por lo q",
+   "cls": "sub7",
+   "size": 15,
+   "ratio": 14.18,
+   "median": 14.34,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "Por",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.03,
+   "median": 11.1,
+   "need": 4.5,
+   "bg": "#1e190e"
+  },
+  {
+   "kind": "text",
+   "text": "Aquí se suele dar",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.16,
+   "median": 11.48,
+   "need": 4.5,
+   "bg": "#1c180e"
+  },
+  {
+   "kind": "text",
+   "text": "Va",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 10.89,
+   "median": 10.89,
+   "need": 4.5,
+   "bg": "#201a0e"
+  },
+  {
+   "kind": "text",
+   "text": "En Meira, se oye",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.05,
+   "median": 11.19,
+   "need": 4.5,
+   "bg": "#20180d"
+  },
+  {
+   "kind": "text",
+   "text": "Para leer rápido",
+   "cls": "TH",
+   "size": 13.5,
+   "ratio": 11.22,
+   "median": 11.43,
+   "need": 4.5,
+   "bg": "#1d170b"
+  },
+  {
+   "kind": "text",
+   "text": "Una oveja",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.98,
+   "median": 15.09,
+   "need": 4.5,
+   "bg": "#1d1a0d"
+  },
+  {
+   "kind": "text",
+   "text": "unos 25 kg de grano",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.92,
+   "median": 15.66,
+   "need": 4.5,
+   "bg": "#1e1a10"
+  },
+  {
+   "kind": "text",
+   "text": "o 3 cabritos · o 12 jornadas",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.87,
+   "median": 13,
+   "need": 4.5,
+   "bg": "#1e1910"
+  },
+  {
+   "kind": "text",
+   "text": "baja ↓",
+   "cls": "dn",
+   "size": 15,
+   "ratio": 13.4,
+   "median": 13.5,
+   "need": 4.5,
+   "bg": "#1f190d"
+  },
+  {
+   "kind": "text",
+   "text": "el grano escasea antes de la siega",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.53,
+   "median": 12.94,
+   "need": 4.5,
+   "bg": "#221b13"
+  },
+  {
+   "kind": "text",
+   "text": "20–30 kg de grano",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.68,
+   "median": 14.68,
+   "need": 4.5,
+   "bg": "#241a11"
+  },
+  {
+   "kind": "text",
+   "text": "unos 15 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.92,
+   "median": 15.07,
+   "need": 4.5,
+   "bg": "#21190f"
+  },
+  {
+   "kind": "text",
+   "text": "Un cabrito",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.13,
+   "median": 15.13,
+   "need": 4.5,
+   "bg": "#1c190c"
+  },
+  {
+   "kind": "text",
+   "text": "unos 8 kg de grano",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.86,
+   "median": 15.35,
+   "need": 4.5,
+   "bg": "#201a0f"
+  },
+  {
+   "kind": "text",
+   "text": "o 2 quesos",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.01,
+   "median": 13.3,
+   "need": 4.5,
+   "bg": "#1d180c"
+  },
+  {
+   "kind": "text",
+   "text": "igual",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.16,
+   "median": 13.19,
+   "need": 4.5,
+   "bg": "#1e160c"
+  },
+  {
+   "kind": "text",
+   "text": "6–10 kg",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.07,
+   "median": 15.07,
+   "need": 4.5,
+   "bg": "#20180e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 5 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.13,
+   "median": 15.27,
+   "need": 4.5,
+   "bg": "#1f180c"
+  },
+  {
+   "kind": "text",
+   "text": "Simiente de escanda, 10 kg",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.53,
+   "median": 16.03,
+   "need": 4.5,
+   "bg": "#1a160b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 14 kg de grano de comer",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.71,
+   "median": 14.87,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "o 7 jornadas",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.6,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "sube ↑",
+   "cls": "up",
+   "size": 15,
+   "ratio": 12.85,
+   "median": 12.85,
+   "need": 4.5,
+   "bg": "#1f170d"
+  },
+  {
+   "kind": "text",
+   "text": "a dos casas les falta",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.6,
+   "median": 12.9,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "no se sabe",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.07,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#20180f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 9 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.08,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#20180d"
+  },
+  {
+   "kind": "text",
+   "text": "Una piel de vaca",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.9,
+   "median": 15.31,
+   "need": 4.5,
+   "bg": "#1f1a0e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 12 kg de grano",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.42,
+   "median": 14.56,
+   "need": 4.5,
+   "bg": "#251c11"
+  },
+  {
+   "kind": "text",
+   "text": "o media oveja",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.38,
+   "median": 12.42,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "igual",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.85,
+   "need": 4.5,
+   "bg": "#221911"
+  },
+  {
+   "kind": "text",
+   "text": "10–15 kg",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.5,
+   "median": 15.54,
+   "need": 4.5,
+   "bg": "#1d150e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 8 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.99,
+   "median": 15.03,
+   "need": 4.5,
+   "bg": "#22180f"
+  },
+  {
+   "kind": "text",
+   "text": "Un manto de lana",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.7,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#211b10"
+  },
+  {
+   "kind": "text",
+   "text": "una oveja y media",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.67,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#221b0f"
+  },
+  {
+   "kind": "text",
+   "text": "o unos 40 kg de grano",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.6,
+   "median": 12.72,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "igual",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.3,
+   "median": 13.53,
+   "need": 4.5,
+   "bg": "#1c150e"
+  },
+  {
+   "kind": "text",
+   "text": "no se sabe",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.36,
+   "median": 15.54,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "unos 24 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.87,
+   "median": 14.87,
+   "need": 4.5,
+   "bg": "#221911"
+  },
+  {
+   "kind": "text",
+   "text": "Una hoz",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.12,
+   "median": 15.27,
+   "need": 4.5,
+   "bg": "#1f180d"
+  },
+  {
+   "kind": "text",
+   "text": "dos ovejas",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 14.92,
+   "median": 14.97,
+   "need": 4.5,
+   "bg": "#21190f"
+  },
+  {
+   "kind": "text",
+   "text": "nadie las hace aquí: vienen de fuera",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 12.73,
+   "median": 12.9,
+   "need": 4.5,
+   "bg": "#221910"
+  },
+  {
+   "kind": "text",
+   "text": "sube ↑",
+   "cls": "up",
+   "size": 15,
+   "ratio": 12.72,
+   "median": 12.84,
+   "need": 4.5,
+   "bg": "#20180f"
+  },
+  {
+   "kind": "text",
+   "text": "llega la siega",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.15,
+   "median": 13.19,
+   "need": 4.5,
+   "bg": "#1e160d"
+  },
+  {
+   "kind": "text",
+   "text": "2–3 ovejas",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.13,
+   "median": 15.32,
+   "need": 4.5,
+   "bg": "#21170f"
+  },
+  {
+   "kind": "text",
+   "text": "unos 30 días",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.11,
+   "median": 15.26,
+   "need": 4.5,
+   "bg": "#1f180e"
+  },
+  {
+   "kind": "text",
+   "text": "Una jornada de trabajo",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.45,
+   "median": 15.59,
+   "need": 4.5,
+   "bg": "#1c160b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 2 kg de grano",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.07,
+   "median": 15.36,
+   "need": 4.5,
+   "bg": "#20180f"
+  },
+  {
+   "kind": "text",
+   "text": "o comer en la casa ese día",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.19,
+   "median": 13.43,
+   "need": 4.5,
+   "bg": "#1d160d"
+  },
+  {
+   "kind": "text",
+   "text": "sube ↑",
+   "cls": "up",
+   "size": 15,
+   "ratio": 12.93,
+   "median": 13.09,
+   "need": 4.5,
+   "bg": "#1f160e"
+  },
+  {
+   "kind": "text",
+   "text": "con la siega",
+   "cls": "alt",
+   "size": 13.5,
+   "ratio": 13.15,
+   "median": 13.15,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.31,
+   "median": 15.36,
+   "need": 4.5,
+   "bg": "#1f160f"
+  },
+  {
+   "kind": "text",
+   "text": "poco más de 1 día",
+   "cls": "TD",
+   "size": 15,
+   "ratio": 15.36,
+   "median": 15.5,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "Tratos en curso",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 12.06,
+   "median": 12.17,
+   "need": 4.5,
+   "bg": "#1b150b"
+  },
+  {
+   "kind": "text",
+   "text": "Apalabrado con Meira:",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.1,
+   "median": 15.1,
+   "need": 4.5,
+   "bg": "#302417"
+  },
+  {
+   "kind": "text",
+   "text": "2 ovejas y un cabrito (de Camalus y Veroblius, q",
+   "cls": "ap",
+   "size": 15,
+   "ratio": 13.63,
+   "median": 13.97,
+   "need": 4.5,
+   "bg": "#312418"
+  },
+  {
+   "kind": "text",
+   "text": "Espera a la asamblea de verano",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.05,
+   "median": 15.43,
+   "need": 4.5,
+   "bg": "#312417"
+  },
+  {
+   "kind": "text",
+   "text": "Entre casas, esta semana: Camalus dio un queso a",
+   "cls": "lines",
+   "size": 14.5,
+   "ratio": 16.09,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#181109"
+  },
+  {
+   "kind": "text",
+   "text": "Tratar con Meira…",
+   "cls": "btn main",
+   "size": 15,
+   "ratio": 14.56,
+   "median": 14.56,
+   "need": 4.5,
+   "bg": "#272119"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que se mueve",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.38,
+   "median": 14.56,
+   "need": 4.5,
+   "bg": "#28221a"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · El trueque",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.5,
+   "median": 14.56,
+   "need": 4.5,
+   "bg": "#28211a"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que se suele dar sale de lo que tienen y lo q",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 15.19,
+   "median": 15.31,
+   "need": 4.5,
+   "bg": "#160f09"
+  },
+  {
+   "kind": "text",
+   "text": "Reconstruido",
+   "cls": "cert recons",
+   "size": 12,
+   "ratio": 11.86,
+   "median": 11.86,
+   "need": 4.5,
+   "bg": "#130c05"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.95,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.33,
+   "median": 16.74,
+   "need": 3,
+   "bg": "#1b170c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.94,
+   "median": 9.09,
+   "need": 3,
+   "bg": "#1a170c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.38,
+   "median": 16.72,
+   "need": 3,
+   "bg": "#1a170b"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.2,
+   "median": 16.46,
+   "need": 3,
+   "bg": "#1e170e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.45,
+   "median": 16.66,
+   "need": 3,
+   "bg": "#1b160b"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.7,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1a140b"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-ofrecer",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.11,
+   "median": 12.19,
+   "need": 3,
+   "bg": "#19150c"
+  }
+ ],
+ "73-trato-pide": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.41,
+   "median": 10.08,
+   "need": 4.5,
+   "bg": "#564f41"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Trato con Meira",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.98,
+   "median": 12,
+   "need": 4.5,
+   "bg": "#1b160c"
+  },
+  {
+   "kind": "text",
+   "text": "en Castrolandín, ante la casa de Burnus",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.18,
+   "median": 14.32,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "T",
+   "cls": "ini",
+   "size": 26,
+   "ratio": 12.57,
+   "median": 12.57,
+   "need": 3,
+   "bg": "#3a2a1a"
+  },
+  {
+   "kind": "text",
+   "text": "TOUTONUS",
+   "cls": "B",
+   "size": 28,
+   "ratio": 17.72,
+   "median": 18.17,
+   "need": 3,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "habla por Meira, «los de abajo» · se oye que les",
+   "cls": "I",
+   "size": 15,
+   "ratio": 14.11,
+   "median": 14.32,
+   "need": 4.5,
+   "bg": "#1e180d"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que dais",
+   "cls": "H4",
+   "size": 14,
+   "ratio": 10.16,
+   "median": 10.41,
+   "need": 4.5,
+   "bg": "#2a2517"
+  },
+  {
+   "kind": "text",
+   "text": "2 ovejas",
+   "cls": "nm",
+   "size": 16,
+   "ratio": 15.65,
+   "median": 15.83,
+   "need": 4.5,
+   "bg": "#282316"
+  },
+  {
+   "kind": "text",
+   "text": "de Camalus y de Veroblius: les sobran",
+   "cls": "I",
+   "size": 13,
+   "ratio": 11.48,
+   "median": 12.07,
+   "need": 4.5,
+   "bg": "#292317"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.11,
+   "median": 12.39,
+   "need": 4.5,
+   "bg": "#2c251b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 30–40 días",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.08,
+   "median": 15.87,
+   "need": 4.5,
+   "bg": "#2d251c"
+  },
+  {
+   "kind": "text",
+   "text": "Una piel de vaca",
+   "cls": "nm",
+   "size": 16,
+   "ratio": 16.58,
+   "median": 16.93,
+   "need": 4.5,
+   "bg": "#231e13"
+  },
+  {
+   "kind": "text",
+   "text": "de Burnus",
+   "cls": "I",
+   "size": 13,
+   "ratio": 12.6,
+   "median": 12.73,
+   "need": 4.5,
+   "bg": "#201b12"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.34,
+   "median": 12.65,
+   "need": 4.5,
+   "bg": "#2c231a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 5–8 días",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.62,
+   "median": 15.81,
+   "need": 4.5,
+   "bg": "#2b2218"
+  },
+  {
+   "kind": "text",
+   "text": "Un cabrito",
+   "cls": "nm",
+   "size": 16,
+   "ratio": 12.3,
+   "median": 12.66,
+   "need": 4.5,
+   "bg": "#3f3321"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 9.67,
+   "median": 9.85,
+   "need": 4.5,
+   "bg": "#433325"
+  },
+  {
+   "kind": "text",
+   "text": "unos 4–6 días",
+   "cls": "B",
+   "size": 15,
+   "ratio": 12.08,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#433325"
+  },
+  {
+   "kind": "text",
+   "text": "Para Meira, en total",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 12.14,
+   "median": 12.14,
+   "need": 4.5,
+   "bg": "#2c2518"
+  },
+  {
+   "kind": "text",
+   "text": "unos 40–55 días",
+   "cls": "r-pide",
+   "size": 14.5,
+   "ratio": 15.36,
+   "median": 15.41,
+   "need": 4.5,
+   "bg": "#2d231a"
+  },
+  {
+   "kind": "text",
+   "text": "⇄",
+   "cls": "mid",
+   "size": 30,
+   "ratio": 13.51,
+   "median": 13.61,
+   "need": 3,
+   "bg": "#221c14"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que pedís",
+   "cls": "H4",
+   "size": 14,
+   "ratio": 10.27,
+   "median": 10.43,
+   "need": 4.5,
+   "bg": "#2c2318"
+  },
+  {
+   "kind": "text",
+   "text": "80 kg de cebada",
+   "cls": "nm r-pide",
+   "size": 16,
+   "ratio": 15.12,
+   "median": 15.18,
+   "need": 4.5,
+   "bg": "#2f241b"
+  },
+  {
+   "kind": "text",
+   "text": "a entregar en la luna nueva",
+   "cls": "I",
+   "size": 13,
+   "ratio": 11.18,
+   "median": 11.32,
+   "need": 4.5,
+   "bg": "#2e241a"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.75,
+   "median": 12.8,
+   "need": 4.5,
+   "bg": "#282114"
+  },
+  {
+   "kind": "text",
+   "text": "unos 55–60 días",
+   "cls": "r-pide",
+   "size": 15,
+   "ratio": 15.74,
+   "median": 15.8,
+   "need": 4.5,
+   "bg": "#292215"
+  },
+  {
+   "kind": "text",
+   "text": "Para Castrolandín",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 12.5,
+   "median": 12.5,
+   "need": 4.5,
+   "bg": "#2b2218"
+  },
+  {
+   "kind": "text",
+   "text": "las casas que ponen, en verde hasta la siega",
+   "cls": "B",
+   "size": 14.5,
+   "ratio": 15.63,
+   "median": 15.69,
+   "need": 4.5,
+   "bg": "#2b2217"
+  },
+  {
+   "kind": "text",
+   "text": "Acepta",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 12.59,
+   "median": 12.69,
+   "need": 4.5,
+   "bg": "#211b0f"
+  },
+  {
+   "kind": "text",
+   "text": "Pide algo más",
+   "cls": "r-pide on",
+   "size": 14,
+   "ratio": 13.38,
+   "median": 13.38,
+   "need": 4.5,
+   "bg": "#ffd59c"
+  },
+  {
+   "kind": "text",
+   "text": "No le interesa",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 12.56,
+   "median": 12.68,
+   "need": 4.5,
+   "bg": "#221b0f"
+  },
+  {
+   "kind": "text",
+   "text": "Se ofende",
+   "cls": "r-pide",
+   "size": 14,
+   "ratio": 13.02,
+   "median": 13.15,
+   "need": 4.5,
+   "bg": "#1f170f"
+  },
+  {
+   "kind": "text",
+   "text": "T",
+   "cls": "ini",
+   "size": 20,
+   "ratio": 12.57,
+   "median": 12.57,
+   "need": 4.5,
+   "bg": "#3a2a1a"
+  },
+  {
+   "kind": "text",
+   "text": "«Por ochenta, no. Con un cabrito más, sí; o qued",
+   "cls": "BLOCKQUOTE",
+   "size": 21,
+   "ratio": 16.93,
+   "median": 17.29,
+   "need": 4.5,
+   "bg": "#241b12"
+  },
+  {
+   "kind": "text",
+   "text": "Necesitan ganado, pero la cebada les hace falta ",
+   "cls": "why",
+   "size": 14.5,
+   "ratio": 13.7,
+   "median": 13.98,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "Paciencia de Toutonus",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 14.11,
+   "median": 14.24,
+   "need": 4.5,
+   "bg": "#1e180d"
+  },
+  {
+   "kind": "text",
+   "text": "le quedan 2 vueltas",
+   "cls": "r-pide",
+   "size": 14.5,
+   "ratio": 13.97,
+   "median": 14.11,
+   "need": 4.5,
+   "bg": "#211810"
+  },
+  {
+   "kind": "text",
+   "text": "Pasa por la asamblea.",
+   "cls": "B",
+   "size": 15,
+   "ratio": 17.79,
+   "median": 17.96,
+   "need": 4.5,
+   "bg": "#1d170d"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que apalabres se vota en la asamblea de veran",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 16.18,
+   "median": 16.52,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "Añadir el cabrito y apalabrar",
+   "cls": "btn main r-pide",
+   "size": 15,
+   "ratio": 13.86,
+   "median": 13.87,
+   "need": 4.5,
+   "bg": "#2b251c"
+  },
+  {
+   "kind": "text",
+   "text": "Ofrecer 60 kg",
+   "cls": "btn r-pide",
+   "size": 15,
+   "ratio": 14.16,
+   "median": 14.16,
+   "need": 4.5,
+   "bg": "#2a231b"
+  },
+  {
+   "kind": "text",
+   "text": "Cambiar las cestas…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.81,
+   "median": 13.98,
+   "need": 4.5,
+   "bg": "#2c251d"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.16,
+   "median": 14.22,
+   "need": 4.5,
+   "bg": "#2a231b"
+  },
+  {
+   "kind": "text",
+   "text": "«Para ellos»: lo que vale cada cosa para Meira e",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 14.88,
+   "median": 15.11,
+   "need": 4.5,
+   "bg": "#18120a"
+  },
+  {
+   "kind": "text",
+   "text": "Reconstruido",
+   "cls": "cert recons",
+   "size": 12,
+   "ratio": 11.78,
+   "median": 11.78,
+   "need": 4.5,
+   "bg": "#140d06"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · El trueque",
+   "cls": "qs",
+   "size": 13.5,
+   "ratio": 12.54,
+   "median": 12.63,
+   "need": 4.5,
+   "bg": "#171009"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-ofrecer",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.08,
+   "median": 12.11,
+   "need": 3,
+   "bg": "#1a150c"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cesto",
+   "cls": "",
+   "size": 22,
+   "ratio": 10.16,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#2a2517"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-oveja",
+   "cls": "it",
+   "size": 28,
+   "ratio": 12.41,
+   "median": 12.6,
+   "need": 3,
+   "bg": "#272216"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-piel",
+   "cls": "it",
+   "size": 28,
+   "ratio": 13.03,
+   "median": 13.28,
+   "need": 3,
+   "bg": "#221e14"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cabrito",
+   "cls": "it nuevo r-pide",
+   "size": 28,
+   "ratio": 10.07,
+   "median": 10.5,
+   "need": 3,
+   "bg": "#3c3020"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cesto",
+   "cls": "",
+   "size": 22,
+   "ratio": 10.43,
+   "median": 10.44,
+   "need": 3,
+   "bg": "#2a2217"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-grano",
+   "cls": "it",
+   "size": 28,
+   "ratio": 12.1,
+   "median": 12.25,
+   "need": 3,
+   "bg": "#2c2318"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "asam",
+   "size": 26,
+   "ratio": 13.16,
+   "median": 13.27,
+   "need": 3,
+   "bg": "#1b150b"
+  }
+ ],
+ "74-trato-ofende": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Despensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "1 en rojo",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.76,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.97,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#5f5d56"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.21,
+   "median": 10.27,
+   "need": 4.5,
+   "bg": "#615f58"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.84,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.41,
+   "median": 10.08,
+   "need": 4.5,
+   "bg": "#564f41"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Trato con Meira",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.98,
+   "median": 12,
+   "need": 4.5,
+   "bg": "#1b160c"
+  },
+  {
+   "kind": "text",
+   "text": "en Castrolandín, ante la casa de Burnus",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 14.18,
+   "median": 14.32,
+   "need": 4.5,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "T",
+   "cls": "ini",
+   "size": 26,
+   "ratio": 12.57,
+   "median": 12.57,
+   "need": 3,
+   "bg": "#3a2a1a"
+  },
+  {
+   "kind": "text",
+   "text": "TOUTONUS",
+   "cls": "B",
+   "size": 28,
+   "ratio": 17.72,
+   "median": 18.17,
+   "need": 3,
+   "bg": "#1c180c"
+  },
+  {
+   "kind": "text",
+   "text": "habla por Meira, «los de abajo» · se oye que les",
+   "cls": "I",
+   "size": 15,
+   "ratio": 14.11,
+   "median": 14.32,
+   "need": 4.5,
+   "bg": "#1e180d"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que dais",
+   "cls": "H4",
+   "size": 14,
+   "ratio": 10.16,
+   "median": 10.41,
+   "need": 4.5,
+   "bg": "#2a2517"
+  },
+  {
+   "kind": "text",
+   "text": "2 ovejas",
+   "cls": "nm",
+   "size": 16,
+   "ratio": 15.65,
+   "median": 15.83,
+   "need": 4.5,
+   "bg": "#282316"
+  },
+  {
+   "kind": "text",
+   "text": "de Camalus y de Veroblius: les sobran",
+   "cls": "I",
+   "size": 13,
+   "ratio": 11.48,
+   "median": 12.07,
+   "need": 4.5,
+   "bg": "#292317"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.11,
+   "median": 12.39,
+   "need": 4.5,
+   "bg": "#2c251b"
+  },
+  {
+   "kind": "text",
+   "text": "unos 30–40 días",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.08,
+   "median": 15.87,
+   "need": 4.5,
+   "bg": "#2d251c"
+  },
+  {
+   "kind": "text",
+   "text": "Una piel de vaca",
+   "cls": "nm",
+   "size": 16,
+   "ratio": 16.58,
+   "median": 16.93,
+   "need": 4.5,
+   "bg": "#231e13"
+  },
+  {
+   "kind": "text",
+   "text": "de Burnus",
+   "cls": "I",
+   "size": 13,
+   "ratio": 12.6,
+   "median": 12.73,
+   "need": 4.5,
+   "bg": "#201b12"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.34,
+   "median": 12.65,
+   "need": 4.5,
+   "bg": "#2c231a"
+  },
+  {
+   "kind": "text",
+   "text": "unos 5–8 días",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.62,
+   "median": 15.81,
+   "need": 4.5,
+   "bg": "#2b2218"
+  },
+  {
+   "kind": "text",
+   "text": "Para Meira, en total",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 12.64,
+   "median": 13.38,
+   "need": 4.5,
+   "bg": "#282215"
+  },
+  {
+   "kind": "text",
+   "text": "unos 35–48 días",
+   "cls": "r-of",
+   "size": 14.5,
+   "ratio": 15.18,
+   "median": 15.67,
+   "need": 4.5,
+   "bg": "#2e241a"
+  },
+  {
+   "kind": "text",
+   "text": "⇄",
+   "cls": "mid",
+   "size": 30,
+   "ratio": 13.51,
+   "median": 13.77,
+   "need": 3,
+   "bg": "#221c14"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que pedís",
+   "cls": "H4",
+   "size": 14,
+   "ratio": 10.27,
+   "median": 10.43,
+   "need": 4.5,
+   "bg": "#2c2318"
+  },
+  {
+   "kind": "text",
+   "text": "120 kg de cebada",
+   "cls": "nm r-of",
+   "size": 16,
+   "ratio": 15.12,
+   "median": 15.17,
+   "need": 4.5,
+   "bg": "#2f241b"
+  },
+  {
+   "kind": "text",
+   "text": "a entregar en la luna nueva",
+   "cls": "I",
+   "size": 13,
+   "ratio": 11.18,
+   "median": 11.32,
+   "need": 4.5,
+   "bg": "#2e241a"
+  },
+  {
+   "kind": "text",
+   "text": "para ellos",
+   "cls": "vl",
+   "size": 14,
+   "ratio": 12.75,
+   "median": 12.8,
+   "need": 4.5,
+   "bg": "#282114"
+  },
+  {
+   "kind": "text",
+   "text": "unos 80–90 días",
+   "cls": "r-of",
+   "size": 15,
+   "ratio": 15.74,
+   "median": 15.8,
+   "need": 4.5,
+   "bg": "#292215"
+  },
+  {
+   "kind": "text",
+   "text": "Para Castrolandín",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 12.5,
+   "median": 12.5,
+   "need": 4.5,
+   "bg": "#2b2218"
+  },
+  {
+   "kind": "text",
+   "text": "las casas que ponen, en verde hasta la siega",
+   "cls": "B",
+   "size": 14.5,
+   "ratio": 15.63,
+   "median": 15.69,
+   "need": 4.5,
+   "bg": "#2b2217"
+  },
+  {
+   "kind": "text",
+   "text": "Acepta",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 12.73,
+   "median": 12.86,
+   "need": 4.5,
+   "bg": "#201a0d"
+  },
+  {
+   "kind": "text",
+   "text": "Pide algo más",
+   "cls": "r-of",
+   "size": 14,
+   "ratio": 12.6,
+   "median": 12.73,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "No le interesa",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 12.34,
+   "median": 12.42,
+   "need": 4.5,
+   "bg": "#251c11"
+  },
+  {
+   "kind": "text",
+   "text": "Se ofende",
+   "cls": "r-of on of",
+   "size": 14,
+   "ratio": 11.16,
+   "median": 11.16,
+   "need": 4.5,
+   "bg": "#ffb9a3"
+  },
+  {
+   "kind": "text",
+   "text": "T",
+   "cls": "ini",
+   "size": 20,
+   "ratio": 12.57,
+   "median": 12.57,
+   "need": 4.5,
+   "bg": "#3a2a1a"
+  },
+  {
+   "kind": "text",
+   "text": "«¿Ciento veinte por una piel y dos ovejas? Eso n",
+   "cls": "BLOCKQUOTE",
+   "size": 21,
+   "ratio": 16.91,
+   "median": 17.45,
+   "need": 4.5,
+   "bg": "#221c10"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que dais vale para ellos poco más de la mitad",
+   "cls": "why",
+   "size": 14.5,
+   "ratio": 13.69,
+   "median": 14.01,
+   "need": 4.5,
+   "bg": "#211b0e"
+  },
+  {
+   "kind": "text",
+   "text": "Paciencia de Toutonus",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 13.79,
+   "median": 13.97,
+   "need": 4.5,
+   "bg": "#211a0f"
+  },
+  {
+   "kind": "text",
+   "text": "le queda 1 vuelta; después, «lo dejamos aquí» ha",
+   "cls": "r-of",
+   "size": 14.5,
+   "ratio": 13.55,
+   "median": 13.84,
+   "need": 4.5,
+   "bg": "#241b12"
+  },
+  {
+   "kind": "text",
+   "text": "Pasa por la asamblea.",
+   "cls": "B",
+   "size": 15,
+   "ratio": 17.39,
+   "median": 17.58,
+   "need": 4.5,
+   "bg": "#20190f"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que apalabres se vota en la asamblea de veran",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 15.77,
+   "median": 16.14,
+   "need": 4.5,
+   "bg": "#20190e"
+  },
+  {
+   "kind": "text",
+   "text": "Pedir menos…",
+   "cls": "btn r-of main",
+   "size": 15,
+   "ratio": 13.52,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#2d271c"
+  },
+  {
+   "kind": "text",
+   "text": "Cambiar las cestas…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.51,
+   "median": 13.65,
+   "need": 4.5,
+   "bg": "#2d271d"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.04,
+   "median": 14.17,
+   "need": 4.5,
+   "bg": "#2a241b"
+  },
+  {
+   "kind": "text",
+   "text": "«Para ellos»: lo que vale cada cosa para Meira e",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 14.6,
+   "median": 14.85,
+   "need": 4.5,
+   "bg": "#1b140b"
+  },
+  {
+   "kind": "text",
+   "text": "Reconstruido",
+   "cls": "cert recons",
+   "size": 12,
+   "ratio": 11.61,
+   "median": 11.7,
+   "need": 4.5,
+   "bg": "#160f07"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · El trueque",
+   "cls": "qs",
+   "size": 13.5,
+   "ratio": 12.44,
+   "median": 12.44,
+   "need": 4.5,
+   "bg": "#18110a"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.78,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.3,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#3c3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.18,
+   "median": 13.78,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.43,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.21,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.34,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-ofrecer",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 12.08,
+   "median": 12.11,
+   "need": 3,
+   "bg": "#1a150c"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cesto",
+   "cls": "",
+   "size": 22,
+   "ratio": 10.16,
+   "median": 10.25,
+   "need": 3,
+   "bg": "#2a2517"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-oveja",
+   "cls": "it",
+   "size": 28,
+   "ratio": 12.41,
+   "median": 12.6,
+   "need": 3,
+   "bg": "#272216"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-piel",
+   "cls": "it",
+   "size": 28,
+   "ratio": 13.03,
+   "median": 13.28,
+   "need": 3,
+   "bg": "#221e14"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cesto",
+   "cls": "",
+   "size": 22,
+   "ratio": 10.43,
+   "median": 10.44,
+   "need": 3,
+   "bg": "#2a2217"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-grano",
+   "cls": "it",
+   "size": 28,
+   "ratio": 12.1,
+   "median": 12.25,
+   "need": 3,
+   "bg": "#2c2318"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "asam",
+   "size": 26,
+   "ratio": 12.8,
+   "median": 12.92,
+   "need": 3,
+   "bg": "#1e180c"
+  }
+ ],
+ "75-lo-de-casa": [
+  {
+   "kind": "text",
+   "text": "Lo de casa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 9.75,
+   "median": 9.75,
+   "need": 4.5,
+   "bg": "#2b2825"
+  },
+  {
+   "kind": "text",
+   "text": "casa de Boutius · la siega, en unos 32 días",
+   "cls": "cl",
+   "size": 14,
+   "ratio": 11.72,
+   "median": 11.73,
+   "need": 4.5,
+   "bg": "#2b2826"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 14.66,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#2b2825"
+  },
+  {
+   "kind": "text",
+   "text": "hasta la siega",
+   "cls": "I",
+   "size": 13,
+   "ratio": 10.78,
+   "median": 10.79,
+   "need": 4.5,
+   "bg": "#2b2826"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 11.73,
+   "median": 11.73,
+   "need": 4.5,
+   "bg": "#2b2825"
+  },
+  {
+   "kind": "text",
+   "text": "margen",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 11.68,
+   "median": 11.72,
+   "need": 4.5,
+   "bg": "#2c2826"
+  },
+  {
+   "kind": "text",
+   "text": "51 kg · 35 días",
+   "cls": "v",
+   "size": 15,
+   "ratio": 12.56,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#2c2826"
+  },
+  {
+   "kind": "text",
+   "text": "−1,4 al día · racionáis",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 10.65,
+   "median": 10.75,
+   "need": 4.5,
+   "bg": "#2c2926"
+  },
+  {
+   "kind": "text",
+   "text": "Simiente",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 14.6,
+   "median": 14.6,
+   "need": 4.5,
+   "bg": "#2c2826"
+  },
+  {
+   "kind": "text",
+   "text": "escanda y cebada",
+   "cls": "I",
+   "size": 13,
+   "ratio": 10.75,
+   "median": 10.76,
+   "need": 4.5,
+   "bg": "#2c2826"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 11.68,
+   "median": 11.68,
+   "need": 4.5,
+   "bg": "#2c2826"
+  },
+  {
+   "kind": "text",
+   "text": "6 kg",
+   "cls": "v t-r",
+   "size": 15,
+   "ratio": 12.44,
+   "median": 12.44,
+   "need": 4.5,
+   "bg": "#2c2926"
+  },
+  {
+   "kind": "text",
+   "text": "os hacen falta 9",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 10.65,
+   "median": 10.65,
+   "need": 4.5,
+   "bg": "#2c2926"
+  },
+  {
+   "kind": "text",
+   "text": "Ganado",
+   "cls": "n",
+   "size": 15.5,
+   "ratio": 14.81,
+   "median": 14.95,
+   "need": 4.5,
+   "bg": "#2b2724"
+  },
+  {
+   "kind": "text",
+   "text": "3 ovejas · 2 cabras",
+   "cls": "I",
+   "size": 13,
+   "ratio": 11.16,
+   "median": 11.74,
+   "need": 4.5,
+   "bg": "#2a2522"
+  },
+  {
+   "kind": "text",
+   "text": "lo justo",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 11.57,
+   "median": 11.69,
+   "need": 4.5,
+   "bg": "#2c2926"
+  },
+  {
+   "kind": "text",
+   "text": "margen",
+   "cls": "B",
+   "size": 11.5,
+   "ratio": 11.98,
+   "median": 12.14,
+   "need": 4.5,
+   "bg": "#2b2622"
+  },
+  {
+   "kind": "text",
+   "text": "5 cabezas",
+   "cls": "v",
+   "size": 15,
+   "ratio": 12.76,
+   "median": 12.98,
+   "need": 4.5,
+   "bg": "#2b2722"
+  },
+  {
+   "kind": "text",
+   "text": "4 de cría",
+   "cls": "SMALL",
+   "size": 13,
+   "ratio": 11.68,
+   "median": 11.86,
+   "need": 4.5,
+   "bg": "#262218"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que llevas encima",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.24,
+   "median": 12.01,
+   "need": 4.5,
+   "bg": "#211c17"
+  },
+  {
+   "kind": "text",
+   "text": "cuchillo",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 15.5,
+   "median": 15.64,
+   "need": 4.5,
+   "bg": "#1d150e"
+  },
+  {
+   "kind": "text",
+   "text": "odre, medio",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 15.53,
+   "median": 15.68,
+   "need": 4.5,
+   "bg": "#1c150e"
+  },
+  {
+   "kind": "text",
+   "text": "media torta de bellota",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 14.62,
+   "median": 14.67,
+   "need": 4.5,
+   "bg": "#231b10"
+  },
+  {
+   "kind": "text",
+   "text": "alfiler de hueso",
+   "cls": "SPAN",
+   "size": 14.5,
+   "ratio": 14.52,
+   "median": 14.63,
+   "need": 4.5,
+   "bg": "#231c0f"
+  },
+  {
+   "kind": "text",
+   "text": "Deudas y favores",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.91,
+   "median": 11.99,
+   "need": 4.5,
+   "bg": "#1d160e"
+  },
+  {
+   "kind": "text",
+   "text": "Debéis",
+   "cls": "w",
+   "size": 13,
+   "ratio": 11.99,
+   "median": 11.99,
+   "need": 4.5,
+   "bg": "#1d150e"
+  },
+  {
+   "kind": "text",
+   "text": ", 15 kg de espelta que os prestó en abril, cuand",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 14.98,
+   "median": 15.13,
+   "need": 4.5,
+   "bg": "#20190d"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.81,
+   "median": 15.94,
+   "need": 4.5,
+   "bg": "#1a130c"
+  },
+  {
+   "kind": "text",
+   "text": "Se devuelve en la siega. Si no, Burnus os escuch",
+   "cls": "SMALL",
+   "size": 13.5,
+   "ratio": 12.95,
+   "median": 13.39,
+   "need": 4.5,
+   "bg": "#1f180c"
+  },
+  {
+   "kind": "text",
+   "text": "Os deben",
+   "cls": "w te",
+   "size": 13,
+   "ratio": 13.83,
+   "median": 13.83,
+   "need": 4.5,
+   "bg": "#1d150e"
+  },
+  {
+   "kind": "text",
+   "text": ", dos jornadas: Anderca y tú le subisteis el bre",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 14.82,
+   "median": 15.12,
+   "need": 4.5,
+   "bg": "#211a0f"
+  },
+  {
+   "kind": "text",
+   "text": "Deocena",
+   "cls": "B",
+   "size": 15,
+   "ratio": 15.68,
+   "median": 15.68,
+   "need": 4.5,
+   "bg": "#1b140d"
+  },
+  {
+   "kind": "text",
+   "text": "Puedes pedírselas en la siega.",
+   "cls": "SMALL",
+   "size": 13.5,
+   "ratio": 13.26,
+   "median": 13.42,
+   "need": 4.5,
+   "bg": "#1d150e"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que se oye",
+   "cls": "sec",
+   "size": 13,
+   "ratio": 11.91,
+   "median": 11.99,
+   "need": 4.5,
+   "bg": "#1d160e"
+  },
+  {
+   "kind": "text",
+   "text": "A Camalus le sobran ovejas. La casa de Vecius ta",
+   "cls": "lines",
+   "size": 14.5,
+   "ratio": 15.36,
+   "median": 15.61,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "Pedir simiente a Camalus…",
+   "cls": "btn main",
+   "size": 15,
+   "ratio": 12.64,
+   "median": 12.69,
+   "need": 4.5,
+   "bg": "#2a211a"
+  },
+  {
+   "kind": "text",
+   "text": "Pedir las jornadas a Deocena",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 14.68,
+   "median": 14.97,
+   "need": 4.5,
+   "bg": "#272019"
+  },
+  {
+   "kind": "text",
+   "text": "Ofrecer un trato…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 15.1,
+   "median": 15.26,
+   "need": 4.5,
+   "bg": "#231e18"
+  },
+  {
+   "kind": "text",
+   "text": "Lo de tu casa, exacto; lo de las otras, lo que s",
+   "cls": "SPAN",
+   "size": 13.5,
+   "ratio": 14.25,
+   "median": 15.08,
+   "need": 4.5,
+   "bg": "#1f160e"
+  },
+  {
+   "kind": "text",
+   "text": "Reconstruido",
+   "cls": "cert recons",
+   "size": 12,
+   "ratio": 11.5,
+   "median": 11.7,
+   "need": 4.5,
+   "bg": "#181008"
+  },
+  {
+   "kind": "text",
+   "text": "O",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 5.47,
+   "median": 6,
+   "need": 4.5,
+   "bg": "#606368"
+  },
+  {
+   "kind": "text",
+   "text": "SO",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 8.27,
+   "median": 8.3,
+   "need": 4.5,
+   "bg": "#48484a"
+  },
+  {
+   "kind": "text",
+   "text": "S ·",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 8.27,
+   "median": 8.3,
+   "need": 4.5,
+   "bg": "#48484a"
+  },
+  {
+   "kind": "text",
+   "text": "el castro viejo",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 6.63,
+   "median": 6.65,
+   "need": 4.5,
+   "bg": "#48484a"
+  },
+  {
+   "kind": "text",
+   "text": "SE",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 8.17,
+   "median": 8.29,
+   "need": 4.5,
+   "bg": "#48494b"
+  },
+  {
+   "kind": "text",
+   "text": "E",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 5.33,
+   "median": 5.91,
+   "need": 4.5,
+   "bg": "#616568"
+  },
+  {
+   "kind": "icon",
+   "text": "tu-saco",
+   "cls": "k7",
+   "size": 22,
+   "ratio": 9.75,
+   "median": 9.75,
+   "need": 3,
+   "bg": "#2b2825"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-cuchillo",
+   "cls": "",
+   "size": 24,
+   "ratio": 13.82,
+   "median": 14.19,
+   "need": 3,
+   "bg": "#1d1812"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-odre",
+   "cls": "",
+   "size": 24,
+   "ratio": 14.04,
+   "median": 14.13,
+   "need": 3,
+   "bg": "#1d160e"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-torta",
+   "cls": "",
+   "size": 24,
+   "ratio": 13.96,
+   "median": 14.44,
+   "need": 3,
+   "bg": "#1c1711"
+  },
+  {
+   "kind": "icon",
+   "text": "ob-alfiler",
+   "cls": "",
+   "size": 24,
+   "ratio": 13.33,
+   "median": 13.33,
+   "need": 3,
+   "bg": "#231b10"
+  }
  ]
 }

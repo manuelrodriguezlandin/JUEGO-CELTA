@@ -260,4 +260,25 @@
   <path d="M32.5 32 H42 V26.5"/>
   <circle cx="42" cy="22" r="3.4"/>
   <path d="M9.5 37.5 H41" stroke-width="2.2"/></g></symbol>
+<!-- v7 (0064): ganado y piel para las cestas del trueque; dibujo propio -->
+<symbol id="ob-oveja" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 22 C10 16 16 12 20 14 C22 10 29 10 31 14 C35 12 40 16 38 21 C41 24 39 30 35 30 C33 33 27 33 25 31 C22 33 16 33 15 29 C11 29 9 25 12 22 Z"/>
+  <path d="M12 22 C9 21 6 22 5 25 C5 28 8 29 10 28"/>
+  <path d="M7 24 L5.5 21.5"/>
+  <path d="M17 31 V39 M22 32 V39 M30 32 V39 M34 30 V39"/></g></symbol>
+<symbol id="ob-cabrito" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 20 H33 C37 20 38 24 37 28 H15 C12 28 12 22 14 20 Z"/>
+  <path d="M14 21 L10 13 C9 11 7 11 6 13 L5 16 L9 18"/>
+  <path d="M9 12 L11 7 M7 11 L7 7"/>
+  <path d="M37 21 L40 18"/>
+  <path d="M17 28 V40 M21 28 V40 M31 28 V40 M35 28 V40"/></g></symbol>
+<symbol id="ob-piel" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 8 C20 11 28 11 32 8 L33 15 C38 14 42 17 41 21 C37 21 35 23 35 27 C35 31 38 34 41 34 C41 38 37 40 33 39 L32 42 C27 40 21 40 16 42 L15 39 C11 40 7 38 7 34 C10 34 13 31 13 27 C13 23 11 21 7 21 C6 17 10 14 15 15 Z"/>
+  <path d="M24 13 V37" stroke-width="1.2" stroke-dasharray="2 3"/></g></symbol>
+<symbol id="ob-grano" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 44 V8"/>
+  <path d="M24 14 C19 13 18 9 19 7 C22 8 24 10 24 14 Z M24 14 C29 13 30 9 29 7 C26 8 24 10 24 14 Z"/>
+  <path d="M24 22 C19 21 18 17 19 15 C22 16 24 18 24 22 Z M24 22 C29 21 30 17 29 15 C26 16 24 18 24 22 Z"/>
+  <path d="M24 30 C19 29 18 25 19 23 C22 24 24 26 24 30 Z M24 30 C29 29 30 25 29 23 C26 24 24 26 24 30 Z"/>
+  <path d="M19 7 L15 2 M29 7 L33 2 M19 15 L14 11 M29 15 L34 11" stroke-width="1.2"/></g></symbol>
 </svg>

@@ -89,6 +89,14 @@ const shots = [
   ['66-robo-rastro', 'S8&rb=2'],
   ['67-robo-encuentro', 'S8&rb=3'],
   ['68-robo-cuentas', 'S8&rb=4'],
+  // v7 (0064, economia.md §3.4): la despensa, la ficha de casa, el trueque, la mesa de trato y lo de casa en Una vida
+  ['69-despensa', 'S8&eco=despensa&tip=1'],
+  ['70-despensa-linea', 'S8&eco=celda'],
+  ['71-ficha-casa', 'S8&eco=casa'],
+  ['72-trueque', 'S8&eco=trueque'],
+  ['73-trato-pide', 'S8&eco=trato'],
+  ['74-trato-ofende', 'S8&eco=trato&tr=ofende'],
+  ['75-lo-de-casa', 'S9&eco=casa'],
 ];
 
 (async () => {
