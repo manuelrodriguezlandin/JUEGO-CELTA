@@ -4,6 +4,31 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-17 (mediodía) · Ronda 0060, vecinos, leña que se gasta, cabecera de granito y QA 3
+
+- **Director:**
+  - ronda 25, 29–32, «1a, 2c, 3a, 4a, 5a», todas ★ → [0060](decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md);
+  - pide que la cabecera de piedra de El común se lea bien y tenga personalidad (petroglifo o fósil); tras explicarle que el granito no tiene fósiles: «pon el fósil solo en la de pizarra» → [0061](decisiones/0061-piedra-de-la-interfaz-fosil-solo-en-pizarra.md).
+- **Iria:**
+  - vecinos de Castrolandín: Castrovite está a 21 km (lejano); vecinos cercanos Meira, Xinzo, Montesandeu y Castroloureiro; Sebil, ruina;
+  - cinco entradas del códice;
+  - revisiones aptas de los diseños, la cabecera y los textos de la QA 3.
+- **Roi:**
+  - 0060 en conflictos, guerra, monte y modos (P596–P608);
+  - cortafuegos solo del lado de riesgo;
+  - umbrales Z10d ≤ 2 (P609), C3c partido en C3c y C3d (P610), y CH5 y CH8 sin temas (P611).
+- **Antía:**
+  - 28b en main (ADR 0059): con zonas, 0 noches de fuego pobre y 5 h al año a por leña (sin zonas, 9,3 y 154);
+  - segunda línea en paralelo: QA 3 de Una vida y P585–P591 en main.
+- **Xoán:** cabecera de granito con petroglifo, cazoletas, veta y líquenes; contraste medido en toda la maqueta (335 → 28 elementos bajo el mínimo); maqueta actualizada.
+- **Breogán:**
+  - la CI falló por tiempo en `rendimiento_sistemas_6000` (20,12 y 20,15 s); medido antes y después de la 28b (14,6 s los dos): sin regresión, tope a 25 s (revisión de 0056);
+  - umbrales de P611 en `galsim_life_criteria` (cumple todo).
+- **Sigue:**
+  - Uxía, QA 4 de Una vida;
+  - Antía, según responda el director: prestigio y rangos (27a) y conflictos con robos, o el monte y la quema;
+  - aparte, la deriva de C3c.
+
 ## 2026-12-17 (mañana) · Ronda 23–28 respondida, conflictos y monte, mapa de la persona
 
 - **Director:** pidió conflictos realistas entre pueblos, castros y gente de a pie, en los que pueda intervenir y cambiar el desenlace, con el robo de ganado entre castreños raro, y que el monte vuelva si no se desbroza ni se recoge → 0057. Respondió la ronda «1a, 2c, 3a, 4a, 5b» (23a sin «Tiempos revueltos», 24c, 26a, 27a, 28b) con matices por llegar → 0058.
