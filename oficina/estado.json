@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 04:15",
-  "siguiente": "Antía: ajustes de Una vida y votaciones (claude/ajustes-vida) y arreglos de la QA de las zonas (claude/zonas-qa). Xoán: mapa de Gallaecia. Roi: temas de conversación. Director: ronda 23, 24, 26, 27 y 28 e informe a las 9:30. Sábado 19-12: Unreal en el PC del hermano.",
+  "actualizado": "2026-12-17 07:05",
+  "siguiente": "Director: ronda 23, 24, 26, 27 y 28 (informe de las 9:30). Antía: P522 y el orden de las Novedades; según la 28, que quedarse sin leña se note. Uxía: próxima QA de Una vida. Xoán: menú de la persona con iconos. Sábado 19-12: Unreal en el PC del hermano.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar lo de la noche y preparar el informe de las 9:30",
-      "ultimo_mensaje": "Zonas y arte de Xoán en main (CI verde); ronda 23, 24, 26, 27 y 28 completa.",
+      "tarea": "Informe de las 9:30",
+      "ultimo_mensaje": "Todo lo de la noche en main: zonas con su QA, Una vida y votaciones, charlas, El Noroeste.",
       "entregas": [
-        "Zonas y encargos en main (ADR 0055)",
-        "Modos M1 en main (ADR 0053)",
-        "Arte de la noche en main"
+        "Ajustes de Una vida y votaciones en main",
+        "QA de las zonas en main (P542–P545)",
+        "Demos: zonas y Una vida"
       ],
       "actualizado": "2026-12-17"
     },
@@ -22,13 +22,13 @@
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
-      "estado": "trabajando",
-      "tarea": "Dos líneas: arreglos de la QA de las zonas (16 puntos) y ajustes de Una vida y votaciones",
-      "ultimo_mensaje": "Zonas en main: −68 % de camino a los campos, +49 % de leña, 68 ns por persona y día.",
+      "estado": "libre",
+      "tarea": "Dos ramas cerradas y en main; siguen P522 y el orden de las Novedades",
+      "ultimo_mensaje": "Zonas: Z1–Z11 cumplen; asamblea: sale 60 %, no sale 6 %, ninguna contra el recuento.",
       "entregas": [
-        "Zonas y encargos (ADR 0055, en main)",
-        "Modos M1: Una vida (ADR 0053, en main)",
-        "Mojarse y salud A2a (ADR 0049, en main)"
+        "QA de las zonas y P545 (en main)",
+        "Ajustes de Una vida y P539 (en main)",
+        "Zonas y encargos (ADR 0055, en main)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -36,13 +36,13 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "trabajando",
-      "tarea": "Mapa de Gallaecia (escala grande) para la maqueta",
-      "ultimo_mensaje": "Mapa de la comarca con el parapeto al norte, zonas (57) y cabaña en main.",
+      "estado": "libre",
+      "tarea": "El Noroeste en main; sigue el menú de la persona con iconos",
+      "ultimo_mensaje": "El Noroeste con los cambios de Iria: Cileni, ríos de Mela, Antela y el mar.",
       "entregas": [
-        "Zonas en el mapa (captura 57)",
-        "Cabaña de noche y puerta con la hoz",
-        "Pantallas en el estilo nuevo"
+        "El Noroeste (captura 58)",
+        "Zonas en el mapa (57)",
+        "Cabaña de noche y puerta con la hoz"
       ],
       "actualizado": "2026-12-17"
     },
@@ -64,13 +64,13 @@
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
-      "estado": "trabajando",
-      "tarea": "Temas de conversación cotidiana (P530 y siguientes)",
-      "ultimo_mensaje": "Revisión de las zonas: P510–P521; la 28 decide si la leña se gasta.",
+      "estado": "libre",
+      "tarea": "Charlas de Una vida (P530–P538) y equilibrio de la noche (P539, P545)",
+      "ultimo_mensaje": "La ayuda propone lo que más rinde a 30 min o menos; la asamblea, con inercia 0.",
       "entregas": [
-        "Revisión de las zonas (P510–P521)",
-        "Revisión de M1 (P500–P506)",
-        "Diseño de la guerra (guerra.md)"
+        "Charlas de Una vida (conversacion.md)",
+        "P539: asamblea y hambre",
+        "P545: sitio de la ayuda"
       ],
       "actualizado": "2026-12-17"
     },
@@ -79,12 +79,12 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Revisará el mapa de Gallaecia y los temas de conversación",
-      "ultimo_mensaje": "Zonas aptas; parapeto de Alto do Castro corregido al norte.",
+      "tarea": "Pendiente: fuente de la leña por casa y ficha de la trucha",
+      "ultimo_mensaje": "El Noroeste y las charlas, aptos con cambios; la pesca no para en verano.",
       "entregas": [
-        "Revisión de las zonas",
-        "Revisión del arte de la noche",
-        "P505 y guerra §3.2"
+        "Revisión de El Noroeste (Mela III 7)",
+        "Revisión de las charlas",
+        "Veda de caza y pesca"
       ],
       "actualizado": "2026-12-17"
     }
@@ -176,7 +176,7 @@
         },
         {
           "letra": "b",
-          "texto": "Se gasta, y la gente se apaña sola, pero peor: sin zonas se pierden horas y hay noches de «fuego pobre»; con ellas la leñera aguanta y las obras van más rápido (todo el estudio).",
+          "texto": "Se gasta, y la gente se apaña sola, pero peor: sin zonas se pierden horas y hay noches de «fuego pobre»; con una zona de leña bien puesta la leñera aguanta con poco margen y las obras van más rápido (todo el estudio).",
           "recomendada": true
         },
         {
@@ -187,6 +187,14 @@
     }
   ],
   "tablon": [
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Todo lo de la noche en main con las pruebas pasadas: zonas con la QA de Uxía, Una vida y votaciones, charlas y El Noroeste. Demos de zonas y de Una vida."
+    },
     {
       "fecha": "2026-12-17",
       "autor": "Breogán",
@@ -218,14 +226,6 @@
         "Todos"
       ],
       "texto": "Director (0048): mojarse y enfermedad jugable. Necesidades A1 en main. Pregunta 17: dirección de los menús."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "Esqueleto de Unreal y contrato de necesidades en main; maqueta v4 (primera tanda) publicada con la revisión de Iria."
     }
   ]
 }

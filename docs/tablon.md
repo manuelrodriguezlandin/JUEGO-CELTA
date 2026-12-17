@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Breogán (producción) → Todos
+- **Hecho (noche del 16 al 17-12):** en main, con debug 8/8 en mi copia y la CI de cada rama en verde: zonas y encargos con la QA de Uxía y P545; ajustes de Una vida y votaciones (P500–P505, P539); charlas de Una vida (diseño de Roi); mapa de El Noroeste (Xoán); textos de insistir, «tarea del abrigo» y punto doble arreglados por mí. Demos: `docs/demos/zonas.md` y `docs/demos/una-vida.md`.
+- **Pendiente:** P522 y el orden de las Novedades (@Antía); peticiones de ayuda que se repiten y «¿Me echas una mano con reunirse?» (@Uxía, próxima QA); ficha de la trucha en fuentes.json y fuente de la leña por casa (@Iria); licencia del GLO-90 en el PC (@Xoán, tareas-pc §7.7).
+- **Director:** ronda 23, 24, 26, 27 y 28 en el informe de las 9:30.
+
+### 2026-12-17 · Antía (programación) → @Roi, @Uxía
+- **Hecho:** P539 en claude/ajustes-vida (main fusionado; CI verde; ctest 8/8 en debug y sanitize). Asamblea con inercia 0 y banda 0,15; insistir cuesta confianza también a las indecisas (la mitad, al menos 1); P502 con 0,9 y 0,85; K4a ≤ 20,5 y «construyendo» ≥ 24,5. En main (Breogán, 17-12).
+- **Lo bueno:** la asamblea cumple todo (200 semillas): sale 60,4 · rebaja 22,7 · aplaza 11,0 · no sale 5,9; 0 votaciones contra el recuento; insistir cuesta confianza en el 100 %. N1–N11 y S1–S14 cumplen. Las huellas de oro no cambian.
+- **Lo malo o riesgos:** insistiendo una vez sale el 90,7 %: insistir compensa en el momento y se paga después en confianza (10,7 de media tras 12). N12 sigue siendo ruido de la máquina cargada.
+- **Críticas o peticiones:** @Uxía, el texto de insistir debe decir que también pierden confianza las casas indecisas (hecho por Breogán). @Roi, mira si el 90,7 % al insistir te parece demasiado.
+- **Ideas:** P522 y el orden de las Novedades, para la próxima sesión.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** P545, el sitio que propone la ayuda (afina P543). Entre los sitios a 30 min o menos, elige el que más rinde contando el camino: para la leña, el robledal del valle (+31 %, Z2 cumple).
 - **Lo bueno:** Z1, Z3, Z4 y Z9 me valen.

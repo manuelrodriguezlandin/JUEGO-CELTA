@@ -13,7 +13,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **QA de Uxía** de Una vida en main: 13 puntos, pasados a Antía (`claude/ajustes-vida`).
 - **Iria** revisa el arte nuevo de Xoán: el parapeto de Alto do Castro estaba en el lado contrario (error de la biblia, corregido); Xoán lo rehace con otros cuatro cambios.
 - **Arte de Xoán en main** con los cinco obligatorios de Iria (parapeto al norte, textos de la 57, brasas tapadas, hoz en la pared, bellota guardada: ninguna) y los recomendados; artefacto de la maqueta actualizado.
-- **Sigue:** ajustes de Una vida y votaciones (Antía, `claude/ajustes-vida`); informe al director a las 9:30.
+- **Segunda mitad de la noche (17-12, 4:15–7:05):**
+  - **QA de Uxía de las zonas** (16 puntos) arreglada por Antía en `claude/zonas-qa`, con la veda de Iria (la pesca no para en verano; la caza, de abril a agosto, por las crías y el campo) y P545 de Roi (la ayuda elige el sitio que más rinde a 30 min o menos). Al repartir bien los campos, el ahorro de camino baja de −68 % a −29 %; leña +53 %, comida del monte +19 %. Z1–Z11 cumplen. En main.
+  - **La leña ya se descontaba** de la leñera en las partidas con zonas (≈1 900 cargas al año), aunque quedarse sin ella no tiene efecto: corregidas la pregunta 28, la demo y el ADR 0055.
+  - **Ajustes de Una vida y votaciones** (Antía, `claude/ajustes-vida`) con P539 de Roi (asamblea con inercia 0 y banda 0,15: sale 60 %, no sale 6 %): en main. Arreglos míos de texto: insistir (también las indecisas), «tarea del abrigo», punto doble.
+  - **Charlas de Una vida** (Roi, `diseno/conversacion.md`, P530–P538; Iria apta con cambios) y **mapa de El Noroeste** (Xoán, captura 58; Iria apta con cambios: Cileni con mancha, ríos de Mela, Antela, mar azul): en main; maqueta actualizada.
+  - **Límite de uso de 5 h** agotado hacia las 4:50; los agentes se pararon y se retomaron a las 6:05 (≈1 h perdida).
+  - Numeración: P539 y P545 de Roi; P542–P544 de Antía (renumeradas al integrar).
+- **Sigue:** informe al director a las 9:30; P522 y Novedades (Antía); próxima QA de Una vida (Uxía); M2 de las charlas cuando esté P457.
 
 ## 2026-12-16 (mañana) · Informe de las 8, comida mínima en main, respuestas del director (0032, 0034)
 

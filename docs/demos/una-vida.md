@@ -1,0 +1,75 @@
+# Demo · «Una vida» en el prototipo de texto (M1, ADR 0053, con los ajustes del 17-12)
+
+Juegas como una persona de Castrolandín: no mandas en el castro, vives, trabajas y hablas con los tuyos (decisión del director 18 b, ADR 0054). El tiempo corre solo y se para cuando pasa algo que te importa.
+
+## Cómo probarlo (en el PC, tras compilar: `tareas-pc.md` §2)
+
+```bash
+./build/debug/sim/galsim_texto --modo vida                                              # jugarlo tú
+./build/debug/sim/galsim_texto --modo vida --guion sim/tests/guiones/una_vida.txt       # dos meses ya jugados
+```
+
+1. Elige quién eres entre tres tarjetas (`elegir 1|2|3`) o mira a todos con `ver-todos` y coge a quien quieras con `llevar <nombre>`. No se elige su edad, su familia, su salud ni su casa.
+2. `seguir` deja correr el tiempo hasta que pase algo; `hasta-que-acabe` termina la tarea; `esperar noche`, `esperar lluvia` o `esperar <nombre>`.
+3. `hacer <tarea> [en <lugar>]`, `ir <lugar>`, `descansar`, `hablar <persona> como-esta|ayuda|cuidame`, `no-comer`, `comer-poco`, `secarse`, `aguantar`.
+4. `rutina tarde recolectar en bosque` fija lo que haces cada tarde desde mañana; `rutina` las enseña.
+5. `casa` dice dónde está cada uno de los tuyos; `yo`, cómo estás y lo que sabes hacer; `dias 10` vive diez días seguidos.
+6. Por la noche: `dormir`, `dormir-aqui` o `velar`. `guardar <nombre>` y `--cargar` siguen la partida.
+
+**En qué fijarse:** solo la primera charla del día corta el tiempo; las demás salen «al pasar». Quien se te acerca está donde estás tú. Un niño pequeño nunca se queda solo. Las órdenes del organizador (`proponer`, `gente`, `zona`, `encargo`) no existen en este modo y te lo dice.
+
+## Cifras (20 partidas de 2 años)
+
+- Cosas que te pasan al día: 2,04 (charla 1,02 · alguien te pide ayuda 0,74 · lo tuyo 0,20); días sin nada, 3,4 %.
+- El tiempo se corta 1,76 veces al día (antes 2,13); las charlas al pasar, sin corte, son 0,28 al día.
+- Un niño de menos de 6 años sin nadie de 8 o más en su sitio: 0 de 94 208 franjas, también con decisiones al azar.
+- Coste: 50 ns por persona y día con «Una vida»; un día en el texto, 0,14 ms.
+
+## Texto real (semilla 42, guion `una_vida.txt`)
+
+Recortado: se quitan las líneas de ayuda y los días intermedios («[…]»).
+
+```
+¿QUIÉN ERES?
+  1. Alluquius [18], hombre de 30 años · cabeza de su casa · destaca en campo
+     Su casa duerme en Alto do Castro; cabaña a medias (54 % para entrar).
+  2. Comea [51], mujer de 33 años · de la casa de Burnus · destaca en campo
+     Su casa duerme en Alto do Castro; cabaña a medias (63 % para entrar).
+  3. Reburra [89], mujer de 19 años · de la casa de Veroblius · destaca en campo
+     Su casa duerme en Alto do Castro; cabaña a medias (62 % para entrar).
+No se elige: su edad, su familia, su salud ni su casa.
+
+> elegir 2
+— Mañana · 21 de marzo de 300 a. C. · Comea (33 años), de la casa de Burnus —
+Estás en casa, con Alluquius [119] (Descansar). Haces: moler.
+Cómo estás: descansada. Anoche no pasaste frío.
+Se te acerca Andergus [109]: «¿Me echas una mano con construir?» (hacer construir en castro)
+
+> seguir
+(Se corta el tiempo: se acaba una tarea del abrigo de Burnus (obra 11).)
+— Tarde · 21 de marzo de 300 a. C. · Comea (33 años), de la casa de Burnus —
+Estás en el castro, con Alluquius [18] (Construir), Burnus [43] (Construir), Boutius [59] (Construir), Deocena [66] (Construir), Dovaecia [76] (Construir), Veroblius [80] (Construir) y 5 más. Haces: construir.
+[…]
+> hasta-que-acabe
+(Se acaba lo de construir: construir no se hace a esta hora del día.)
+— Velada · 22 de marzo de 300 a. C. · Comea (33 años), de la casa de Burnus —
+Estás en casa, con Burnus [43] (Hilar y tejer), Andergus [109] (Descansar), Alluquius [119] (Descansar). Haces: cuidar y, a la vez, hilar y tejer.
+Al pasar, Burnus [43] se para a charlar contigo un momento.
+[…]
+> esperar noche
+  Velada: descansar en casa, con lluvia fuerte, sin novedad.
+— Noche · 23 de marzo de 300 a. C. · Comea —
+Hoy has hecho: moler · descansar · descansar.
+Duermes en el castro viejo, sin frío. Acabas el día algo cansada.
+  Hoy has dejado sin hacer: Reunirse.
+  Meiduena ha cogido un catarro.
+
+> proponer techo a
+En «Una vida» no hay organizador: solo ves y haces lo que Comea («casa», «yo», o hablar con la gente). Para pasar días, «dias <N>».
+```
+
+## Lo que aún no está
+
+- Las charlas aún no llevan tema: «se te acerca a charlar un rato». El diseño con temas, «lo que sabes» y compromisos ya está (`diseno/conversacion.md`, P530–P538) y es M2.
+- Las peticiones de ayuda se repiten mucho y algunas suenan raras («¿Me echas una mano con reunirse?»); van a la próxima QA.
+- Pendiente de la QA de Uxía: el orden de las novedades del día y el aviso en El común cuando una casa se queda con comida para una o dos semanas (P522).
