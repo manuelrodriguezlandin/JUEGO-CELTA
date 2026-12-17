@@ -77,7 +77,7 @@ std::string TextGame::command_event_line(const Event& e) const {
                     line += rank > old ? " Puedes mandar un encargo rechazado, pagando prestigio." : " Ya no puedes zanjar.";
                     break;
                 case prestige_code::kFollowed:
-                    line += rank > old ? " Te hacen caso: podrás zanjar las disputas entre casas." : " Ya no puedes imponer.";
+                    line += rank > old ? " Tu palabra pesa más: podrás zanjar las disputas entre casas con un arreglo, salvo que una no se fíe de ti." : " Ya no puedes imponer.";
                     break;
                 case prestige_code::kCommand: line += " Puedes imponer una votación perdida, pagando mucho."; break;
                 default: break;

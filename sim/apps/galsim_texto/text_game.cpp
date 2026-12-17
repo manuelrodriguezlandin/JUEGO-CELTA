@@ -2461,7 +2461,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  zona sugerir   la ayuda marca una zona de cada y un campo por casa · zona gente|ofrecer|quitar <n.º> ...\n"
                "  zonas          cómo van las zonas: quién va, por qué no va nadie, lo que rinden y lo que aguanta el monte\n"
                "  encargo <persona> <qué> <lugar> <días>   explorar, cazar, pescar, recoger, piedra o vigilar · encargo volver <persona>\n"
-               "  mandar <persona>   tras un «no» a un encargo (en la última semana), va porque lo mandas, pagando\n"
+               "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
                "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
                "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
                "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
