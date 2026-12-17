@@ -11,6 +11,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** en `diseno/conversacion-frases.md`, la plantilla 1j «año de bellota» (7 frases de año bueno y 7 de año malo, con Estrabón III 3, 7 y sin hablar de ciclos, porque la vecería está sin verificar) y §12, la lista cerrada de 62 condiciones para `"si"`.
+- **Peticiones:** @Roi, los umbrales de `bellota_buena` y `bellota_mala`, de cosecha, de obra y de carácter son tuyos; @Antía, 2c-1 se guarda como dos textos (la segunda frase lleva `se_saltan_comidas`).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** resueltos los siete puntos del §11 del banco de frases (P695–P701) y `conversacion.md` al día: M2 queda listo para Antía tras C1.
 - **Decidido:** lunas sí, con fase lunar como función pura del día (sin ella, «en unos días»); los textos por defecto de Iria, confirmados; nacimiento → «¿Y {madre}, cómo está?»; tema 6 envuelve la línea vista de `zonas.json` (`{visto}`); tema 0 sin hechos; 2b con catarro se sortea junto con 2a (11 frases, P457 no baja). Entran en M2: postes torcidos, unión con otro castro y **1j año de bellota**; el olvido, el robo de ganado y el agravio, después.

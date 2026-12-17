@@ -140,6 +140,28 @@
 5. «Pronto, {faena}. Hay que tenerlo todo a punto.»
 6. «Cada año {faena} llega antes.»
 
+### 1j `anio_bellota` · `kAcornYear` (P700; del 1 de septiembre al final de la recogida)
+El factor del año (`kAcornYear`, en centésimas) decide la variante: `bellota_buena` o `bellota_mala` (§12). Con un año normal la plantilla no sale. El umbral es equilibrio y lo fija Roi. No dicen nada de que la bellota venga en ciclos (un año sí y otro no): la vecería está [SIN VERIFICAR] en la biblia (`zonas.json`, P512).
+Marca común: [C] que se guardaba bellota (As Laias, Álvarez González et al. 2020; Crastoeiro, Seabra et al. 2018, p. 370; nota de P512 en `zonas.json`).
+
+Año bueno (`bellota_buena`):
+1. «Este año los robles vienen cargados de bellota.»
+2. «Mira las ramas: no caben más bellotas.»
+3. «Con tanta bellota, el invierno será menos duro.»
+4. «Bajo los robles no se va a poder pisar sin aplastar bellota.»
+5. «Este año habrá pan de bellota para rato.» [C sobre el texto / DEBATIDO su peso: Estrabón III 3, 7]
+6. «Buen año para los cerdos.» [R: los cerdos comen bellota en el robledal; analogía general, sin fuente del Noroeste antiguo]
+7. «Habrá que tener cestos para tanta bellota.»
+
+Año malo (`bellota_mala`):
+1. «Este año los robles no dan casi nada.»
+2. «Poca bellota este año. Mal asunto para el invierno.»
+3. «He mirado los robles: apenas hay bellota.»
+4. «Sin bellota, el grano tendrá que durar más.» [R: la bellota como complemento del cereal, biblia `economia-dieta-y-calendario.md`]
+5. «Este año, pan de bellota para pocos días.» [C sobre el texto / DEBATIDO su peso: Estrabón III 3, 7]
+6. «Los cerdos lo van a notar: no hay bellota.» [R, como la 6 del año bueno]
+7. «Mal año de bellota.» (*callada*)
+
 ### Respuestas del jugador (tema 1)
 1. «¿Y la vuestra cómo viene?» → réplica según las reservas de su casa (`FoodSystem`):
    - va bien: «Bien. Este año llegamos.» · «No nos podemos quejar.» · «Va bien, si no se tuerce.»
@@ -639,3 +661,74 @@ Respuesta única: «Ya ves.»
 9. **@Antía:** cada propuesta de `asamblea.json` necesita una forma corta («lo del muro») para `{propuesta}`, y las razones «Me fío de tu juicio» y «No sé si fiarme de ti» solo valen si propone tu persona (§5).
 10. **@Antía, validador (guía §3.8):** si busca «sin tildes», el aviso «mas» salta en cada «más» (hay más de veinte aquí). Para esa palabra hay que comparar con la tilde: solo «mas» sin tilde es el arcaísmo.
 11. **Condiciones:** las notas *(solo si…)* de cada frase son parte del dato (una condición por texto); cada plantilla tiene al menos 6 textos **sin condición** o con la condición de la propia plantilla, salvo 2b (punto 7).
+
+## 12. Condiciones (lista cerrada, para `"si"` en `data/charla.json`)
+
+Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` vale siempre que salga su plantilla. El validador rechaza un nombre que no esté aquí. Las de carácter (`callada`, `habladora`, `audaz`, `timida`) pueden ser peso en vez de filtro si Roi lo prefiere. Lo que se elige por la plantilla (por ejemplo, la respuesta por defecto del tema 4 según sea 4a o 4b) no necesita condición. Los umbrales («por encima de…») son equilibrio y los fija Roi.
+
+| Condición | Qué comprueba | Dónde se usa |
+|---|---|---|
+| `callada` | `habladora` de quien habla por debajo del umbral (carácter, §3 de `conversacion.md`) | 1a-7, 1b-7, 1f-7, 1j-7 (año malo), 2a-7, 6a-7, 7b-7 |
+| `habladora` | `habladora` por encima del umbral | 1a-8, 6a-8 |
+| `audaz` | audacia alta (`boldness_of`) | 5a-6, 5b-5, 7a-6, 9a-7 |
+| `timida` | audacia baja | 5a-7, 5b-6, 7a-7, 9a-6 |
+| `en_siega` | hoy es día de siega (agenda) | respuesta 2 del tema 1 |
+| `en_siembra` | hoy es día de siembra (agenda) | 1g-3 |
+| `tras_siembra` | hay simiente en la tierra sin brotar: entre la siembra y unas lunas después (umbral, Roi) | 1g-1 |
+| `en_primavera` | estación: primavera | 2c-8 |
+| `en_otono` | estación: otoño | 4d-5 |
+| `otono_invierno` | estación: otoño o invierno | 1h-5 |
+| `helada_tardia` | `kWeather` C este año | 1c-5 |
+| `mijo_sembrado` | la casa de quien habla tiene mijo en el campo | 1f-1 |
+| `panizo_sembrado` | la casa de quien habla tiene panizo en el campo | 1f-5 |
+| `cultivo_escanda` | `{cultivo}` es la escanda | 1d-7, 1e-7 |
+| `cosecha_buena` | `kHarvest` de esa casa por encima de lo esperado por su campo (umbral, Roi) | coletillas de 1d |
+| `cosecha_mala` | `kHarvest` por debajo de lo esperado | coletillas de 1d |
+| `bellota_buena` | factor de `kAcornYear` por encima del umbral | 1j, año bueno |
+| `bellota_mala` | factor de `kAcornYear` por debajo del umbral | 1j, año malo |
+| `comida_va_bien` | reservas de su casa: llegan con margen (`FoodSystem`) | réplica de la respuesta 1 del tema 1 |
+| `comida_va_justa` | llegan justas | ídem |
+| `comida_no_llega` | no llegan a la siega | ídem |
+| `mal_de_pecho` | `{persona}` tiene `kChestIllness` en curso | 2b-1, 2b-3, 2b-7 |
+| `catarro_sin_mal_de_pecho` | en cama sin mal de pecho: la plantilla 2b no llega a 6 y sale solo junto con 2a (de plantilla, no de texto) | 2b |
+| `alguien_cuida` | la agenda pone a alguien a `cuidar` a `{persona}` hoy | 2b-5 |
+| `se_saltan_comidas` | en la casa afectada alguien no hizo las dos comidas (`ate_pct`) | 2c-1 (segunda frase: guardarla como texto aparte), 2d-3 |
+| `casa_con_bellota` | la casa afectada tiene bellota guardada | 2c-5, 2d-5 |
+| `hay_menores_en_casa` | la casa de quien habla tiene menores de `work_age` | 2d-4 |
+| `tras_simiente_comida` | esa casa tiene un `kSeedEaten` vigente | 2d-6 |
+| `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Algo podemos dar» / «Lo hablaré en casa») |
+| `criatura_vive` | el recién nacido sigue vivo a la mañana siguiente | 3a-1 |
+| `union_con_otro_castro` | la unión es con otro castro (`kNeighbourMarriage`) | 3b-7 |
+| `hablas_con_la_pareja` | quien habla es uno de los dos que se unen | respuesta 1 del tema 3 («Que os vaya bien juntos») |
+| `tiene_pariente_en_castro` | `{persona}` tiene vivo en el castro el pariente de `{pariente_suyo}` | 3c-1, 8a-1 (con `pariente_con_menos_nivel`) |
+| `mayor_60` | `{persona}` tenía 60 años o más | 3c-7 |
+| `menor_de_un_ano` | `{persona}` tenía menos de un año | 3d-2 |
+| `causa_fondo_mayor` | `death_cause` de fondo, 55 años o más | réplica de «¿Qué ha pasado?» |
+| `causa_fondo_menor` | `death_cause` de fondo, menos de 55 | ídem |
+| `causa_parto_criatura_vive` | `death_cause` parto y la criatura vive | ídem |
+| `causa_parto_criatura_muere` | parto y la criatura también muere | ídem |
+| `causa_hambre` | `death_cause` hambre | ídem |
+| `causa_mal_de_pecho` | `death_cause` mal de pecho | ídem |
+| `causa_violencia` | `death_cause` violencia (reservada, 0063) | ídem |
+| `casa_habitable` | `kHousing` 4 (duermen dentro, sin acabar) | 4f-4 |
+| `casa_acabada` | `kHousing` 5 | 4f-5 |
+| `obra_casi_acabada` | quedan pocas tareas en la obra (`plan_view`; umbral, Roi) | réplica de «¿Cuánto os falta?» |
+| `obra_a_medias` | la obra va por la mitad | ídem |
+| `obra_empezada` | la obra acaba de empezar | ídem |
+| `propone_tu_persona` | la propuesta es de tu persona; solo así valen «Me fío de tu juicio» y «No sé si fiarme de ti» en `{razon}` | tema 5 |
+| `zona_lena` | la zona es de leña (o el turno es de leña) | 6b leña, 7a-1 |
+| `zona_pasto` | zona de pasto | 6b pasto |
+| `zona_caza` | zona de caza | 6b caza |
+| `zona_pesca` | zona de pesca | 6b pesca |
+| `zona_recoleccion` | zona de recolección | 6b recolección |
+| `zona_piedra_barro` | zona de piedra y barro | 6b piedra y barro |
+| `tras_un_no` | la casa de quien habla recibió un «no» al pedir comida (no solo una falta de ayuda) | 7b-1, 7b-5 |
+| `casa_sin_escasez` | la casa de la que se habla no tiene `kFoodShortage` vigente | 7d-3 |
+| `pariente_con_menos_nivel` | `{pariente_suyo}` tiene un nivel menor en esa habilidad | 8a-1 |
+| `no_palabra` | la habilidad no es Palabra | 8a-6 |
+| `contagiado_adulto` | `{otra_persona}` tiene 14 años o más | 8b-5, 8b-6 |
+| `lo_vio` | quien cuenta el chisme lo vio (grado) | réplica de «¿Quién te lo ha dicho?» |
+| `se_dice` | se lo contaron (grado) | ídem |
+| `actividad_con_haz` | la actividad de la ayuda lleva haz (leña, matorral, cubierta) | 9e-1 |
+
+Total: **62 condiciones**.
