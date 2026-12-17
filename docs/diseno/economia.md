@@ -1,6 +1,6 @@
 # Economía · Lo que hay, lo que entra, lo que falta y el trueque (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**; pregunta de rumbo **37** en [`pendientes.md`](../decisiones/pendientes.md)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**. **Puesta al día (17-12, noche) con la ronda 37–39 del director ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)):** 37a cifras redondas en kilos o gramos (§3.3), 38b algo de oro en el río en verano (§8) y 39b orfebre de visita muy rara y oficio aprendible desde los ss. II–I a. C. (§8)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento._
 
@@ -11,12 +11,12 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **Qué pediste:** ver lo que tiene cada casa, lo que se produce cada día, las reservas, el comercio, los umbrales mínimos y los márgenes de seguridad; un trueque en el que el valor de cada cosa sube y baja con lo que hay y lo que se necesita, en el que puedes negociar; y que la gente del castro también cambie cosas entre sí.
 - **La pieza central es un semáforo por cosa y por casa.** Para cada cosa que se guarda (grano, bellota, simiente, ganado, leña, piedra…) el juego calcula **lo justo** (el umbral mínimo: lo que hace falta para llegar a la próxima cosecha, o a la próxima siembra, o a la semana que viene) y **el margen** (lo que conviene tener de más por si el año sale malo). Debajo de lo justo, **rojo**; entre lo justo y el margen, **ámbar**; por encima, **verde**. Lo ves en una tabla de casas por cosas, en la ficha de cada casa y en la barra.
 - **Las cantidades, en lo que se entiende:** la comida en **días o semanas** y en **kilos**; el ganado en **cabezas**; la leña en **días de lumbre**; la piedra en **cargas**. Cada cifra con lo que entró y salió hoy y esta semana (**producción diaria**), y su flecha.
-- **Qué se sabe:** lo común (leñera, montón, reserva apartada) se sabe exacto; lo de cada casa, como lo cuenta la casa, más exacto cuanto más confía en ti. **Pregunta 37** (§12): ¿cifras redondeadas que se afinan con la confianza (★), exactas siempre, o horquillas como ahora?
+- **Qué se sabe (decidido, 37a):** lo común (leñera, montón, reserva apartada) se sabe exacto; lo de cada casa, como lo cuenta la casa, **en cifras redondas en kilos o gramos** (gramos para lo que pesa poco, como el oro), más finas cuanto más confía en ti (§3.3).
 - **El trueque, sin moneda ni medida única (decidido, 33):** cada parte valora cada cosa según lo que tiene y lo que le hace falta. Un trato sale si las dos ganan a su modo. Lo que «se suele dar» por cada cosa (la equivalencia) sube y baja con lo que sobra y lo que falta en el castro y en cada vecino. Para leer rápido, el juego dice cuánto vale algo en **días de comida de una casa**, pero eso es solo una ayuda de lectura, no la unidad del trato.
 - **Negociar:** una mesa con dos cestas (lo que das y lo que pides). La otra parte acepta, pide algo más o lo deja, con su razón; tiene paciencia limitada y se ofende si aprietas demasiado.
 - **Con otro castro (decidido, 33):** tratas con **quien habla por él** (nunca «el jefe»); lo apalabrado **pasa por la asamblea** de tu castro antes de cerrarse; después alguien lo lleva y lo trae, con días de camino y su riesgo.
 - **Dentro del castro (decidido, 34a):** entre parientes y vecinos con lazo, **ayuda y deuda** (se da y se devuelve; quien no devuelve pierde confianza); con quien no hay lazo, **trueque** por lo que tiene y necesita cada uno. En El común lo ves pasar; en Una vida lo haces tú.
-- **El oro (decidido, 35a):** poco en el 300 a. C., de bateo en los ríos y en adornos pequeños; la orfebrería rica, hacia los ss. II–I a. C.; las grandes minas, con Roma. Aquí solo queda el sitio: dónde, cuánto y cómo, cuando Iria lo traiga.
+- **El oro (decidido, 35a, 38b y 39b):** poco en el 300 a. C.: el río de Castrolandín da **un poco de oro en verano**, algo más de lo que proponía Iria (la cifra la fija ella), y un orfebre **de visita, muy rara vez**; desde los ss. II–I a. C., alguien del castro puede **aprender el oficio**; las grandes minas, con Roma (§8).
 - **Programación (36a):** después del monte y la quema, empezando por la economía a la vista (E1–E2, §9).
 
 ## 1. Lo decidido y la base
@@ -27,7 +27,10 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 | Trueque por oferta y demanda de cada cosa, sin medida única; se puede medir en cualquier cosa según lo que tienen y necesitan las dos partes | 0064, ronda 33 | **Decidido** |
 | El gestor trata con quien habla por otro castro y el trato pasa por la asamblea | 0064, ronda 33 | **Decidido** |
 | Dentro del castro: ayuda y deuda entre parientes y vecinos; trueque sin lazo | 0064, 34a | **Decidido** |
-| El oro según la época; orfebrería como oficio con aprendizaje, herramientas y calidad | 0064, 35a | **Decidido**; datos de Iria pendientes |
+| El oro según la época; orfebrería como oficio con aprendizaje, herramientas y calidad | 0064, 35a | **Decidido** |
+| Oro en el río de Castrolandín: un poco, en verano, algo por encima de 0,1–0,3 g por jornada | 0066, 38b | **Decidido**; la horquilla la fija Iria ([RECONSTRUCCIÓN] o licencia creativa) |
+| Orfebre de visita muy rara hacia el 300 a. C.; oficio aprendible desde los ss. II–I a. C. | 0066, 39b | **Decidido** |
+| Lo de cada casa en cifras redondas en kilos o gramos, más finas con la confianza | 0066, 37a | **Decidido** |
 | Programar tras C1 + G1, temas de charla, monte y quema; empezar por la economía a la vista | 0064, 36a | **Decidido** |
 | Prestigio por la economía (reservas, repartos, regalos; acaparar y hambre por mala gestión) | 0058 matiz 6 | **Decidido**; cifras en `modos-de-juego.md` §4.10.2 bis (P671) |
 | Sin moneda indígena; trueque, regalo, valor en ganado o metal; láminas de plata en el interior (Estrabón III 3, 7) | `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §5.4 | [CONSENSO] (moneda) · [CONSENSO sobre el texto] (Estrabón) |
@@ -36,7 +39,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 | Almacenamiento familiar | `un-ano-en-castrolandin.md` §3.7 (Sastre 2004: 102) | [DEBATIDO] |
 | Lo que ya simula el núcleo: comida por casa (kcal, bellota, reserva apartada, simiente por cultivo, cabezas por especie; ADR 0031), leñera, montón de piedra y bellota (ADR 0055, 0059), materiales de obra del montón (ADR 0043) | `food.hpp`, `zones.hpp`, `construction.hpp` | Programado |
 
-**Lo que choca con P39 y con «nunca más preciso de lo que es»** (`menus.md` §1): hasta hoy el organizador ve la comida en semanas y en horquilla («unas 4–6 semanas»). El director pide ver cantidades. Este documento propone cifras redondeadas que se afinan con la confianza (§3.3) y lo lleva a la **pregunta 37**, porque cambia lo que el jugador ve en todas las pantallas.
+**Lo que choca con P39 y con «nunca más preciso de lo que es»** (`menus.md` §1): hasta hoy el organizador ve la comida en semanas y en horquilla («unas 4–6 semanas»). El director pide ver cantidades. El director lo decidió en la **37a** (0066): cifras redondas en kilos o gramos que se afinan con la confianza (§3.3).
 
 ## 2. Objetivo y sensación de juego
 
@@ -74,17 +77,18 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **La flecha** es la media de 7 días: «−9 kg al día». Con ella, **«para cuántos días»** y, si no llega, **cuándo se acaba** frente a **cuándo es la siega**: «Se acaba hacia el 20 de marzo; la siega, a mediados de julio».
 - **La cosecha no cabe en la media de 7 días** (entra de golpe): la línea de la siega se enseña aparte, como un suceso del año («Siega de la espelta: +1450 kg»), y la previsión antes de segar va en horquilla («se espera una cosecha normal: 1200–1600 kg»), porque depende del tiempo.
 
-### 3.3 Qué se sabe y con cuánta precisión (P673; rumbo en la pregunta 37)
+### 3.3 Qué se sabe y con cuánta precisión (decidido, 37a de 0066; detalle P673)
 
 | Qué | El común | Una vida |
 |---|---|---|
 | **Lo común** (leñera, montón, reserva apartada por norma) | Exacto, redondeado a lo que tiene sentido (días enteros, cargas de 10 en 10) | Lo que ve tu persona: la leñera a ojo («para una semana, más o menos») |
-| **Lo de cada casa** | Como lo cuenta la casa: **cifra redondeada** con «unos» («unos 600 kg»); el redondeo depende de su confianza en ti: con 60 o más, a la decena; con 30–59, a la centena; con menos de 30, en horquilla ancha («entre 400 y 800») | **Lo de tu casa, exacto;** lo de las otras, lo que se oye o se ve («la casa de Burnus anda justa») |
+| **Lo de cada casa** | Como lo cuenta la casa: **cifra redonda en kilos o gramos** con «unos» («unos 640 kg», «unos 2 g de oro»); el redondeo depende de su confianza en ti: con 60 o más, **dos cifras** («unos 640 kg», «unos 2,4 g»); con 30–59, **una cifra** («unos 600 kg», «unos 2 g»); con menos de 30, en horquilla ancha («entre 400 y 800 kg») | **Lo de tu casa, exacto;** lo de las otras, lo que se oye o se ve («la casa de Burnus anda justa») |
 | **Lo de un vecino** | Lo que se oye (rumores, `modos-de-juego.md` §10.4): «dicen que pasan hambre» | Igual, como tema de charla |
 | **El semáforo** | Siempre, por casa y por cosa, calculado con lo que sabes (si la horquilla toca el rojo, ámbar con «?») | El de tu casa |
 
 - **Por qué así:** cumple lo que pide el director (cantidades a la vista) sin que el gestor sea un dios que cuenta los sacos de cada casa: la confianza abre los graneros. Así la información imperfecta sigue siendo una decisión (cuidar a una casa te deja verla mejor) y no un velo arbitrario.
-- **Dificultad** (`menus.md` §3.5): «Más llevadero», todo a la decena; «Realista», la tabla de arriba; «Sin ayudas», un escalón menos de precisión (como ya dice su fila: horquillas más anchas).
+- **Unidades (37a):** lo que se pesa, en **kilos** (grano, legumbre, bellota, carne curada, queso, lana, piedra suelta); lo que pesa menos de un kilo, en **gramos** (oro, sal, miel, hilo de bronce); lo que se cuenta, en **piezas o cabezas** (ganado, herramientas, vasijas, adornos), sin redondear salvo en horquilla con menos de 30; la leña y la piedra del montón, que son comunes, en días de fuego y en cargas. Nunca kcal en la pantalla (las kcal son del núcleo; se pasan a kilos de grano o su equivalente, §3.1). Con «dos cifras» y «una cifra» la regla vale igual para 600 kg que para 2 g: para 100–999 kg da lo mismo que «a la decena» y «a la centena» de P673.
+- **Dificultad** (`menus.md` §3.5; 0066): «Más llevadero», un escalón más preciso (dos cifras con 30–59, una cifra en vez de horquilla con menos de 30); «Realista», la tabla de arriba; «Sin ayudas», un escalón menos (una cifra con 60 o más, horquilla con 30–59 y horquilla el doble de ancha con menos de 30).
 
 ### 3.4 Dónde se ve (P675; requisitos para Xoán)
 
@@ -232,12 +236,17 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 - **Qué será** (decidido): un recurso con su sitio (arenas de ciertos ríos), su método según la época (bateo antes de Roma), un oficio con su aprendizaje (orfebrería: habilidad, maestro y aprendiz, herramientas, calidad) y lo que se hace con él (adornos pequeños al principio; torques, arracadas y diademas hacia los ss. II–I a. C.).
 - **Qué hace en la economía:** es una cosa más en las cestas, con un valor de uso alto para todos (adorno, regalo de prestigio, dote) y poca necesidad práctica (nadie pasa hambre por no tenerlo): sirve para **regalos, dotes y tratos grandes**, no para comer (las dotes documentadas por analogía son de ganado; el oro en la dote es [RECONSTRUCCIÓN], y solo desde los ss. II–I a. C.). Un adorno de oro regalado da prestigio a quien lo regala y obliga mucho.
 - **Lo que trae Iria (17-12, `historia/04-hierro-castreno/oro-y-orfebreria.md` §8):**
-  - **Ríos con oro cerca de Castrolandín:** ninguno comprobado (Umia, Gallo, Ulla: [SIN VERIFICAR]); las *aureanas* trabajaron en la provincia de Pontevedra hasta los años cuarenta y el tesoro de Caldas está a 8 km, pero sin dato del río. **Pregunta de rumbo para el director** (oro-y-orfebreria §8.4, 1).
+  - **Ríos con oro cerca de Castrolandín:** ninguno comprobado (Umia, Gallo, Ulla: [SIN VERIFICAR]); las *aureanas* trabajaron en la provincia de Pontevedra hasta los años cuarenta y el tesoro de Caldas está a 8 km, pero sin dato del río. **Decidido (38b, 0066):** el río de Castrolandín tiene un poco de oro, solo en verano, algo más que la reconstrucción de Iria.
   - **Bateo:** 0,3 g por jornada en un río con oro (0,1–1), solo en verano, de sol a sol; 0 sin oro [RECONSTRUCCIÓN entre las *aureanas* del Sil con mercurio, 2–3 g/día, y la estimación sin mercurio de 12–14 g por verano; Vázquez Varela 1995]. Útiles: pala o azada corta y criba de cestería (Estrabón III 2, 9); sin mercurio antes de Roma. Lo hacían mujeres en las dos fuentes (tendencia, no regla).
   - **Orfebre:** crisol, lingotera, fuelle o caña, tenazas, martillos, yunque pequeño, punzones, compás, cera y arcilla fina (Armbruster y Perea 2000: 102–103); sin hilera (los hilos se retuercen de una tira). Ninguno residente en un castro pequeño hacia el 300 a. C.
   - **Oro en el 300 a. C.:** casi ninguno; como mucho un adorno pequeño traído de fuera. Las piezas de oro de Castrolandín (arracada de 0,6 g y placa de oro y plata de 7 g) son de la **fase final**.
   - **Sin minas antes de Roma.**
-- **Diseño detallado:** en `oro-y-orfebreria.md` (o en `habilidades.md`), cuando llegue la investigación.
+- **Lo decidido por el director (0066, 38b y 39b) y cómo entra en el juego:**
+  - **Bateo en el río de Castrolandín (38b):** zona nueva «bateo» en la orilla (`zonas.json`, como la pesca), solo de junio a septiembre, con pala o azada corta y criba de cestería. **Rendimiento por jornada: `[→ IRIA]`** (algo por encima de 0,1–0,3 g; ella fija la horquilla y dice si sigue siendo [RECONSTRUCCIÓN] o pasa a licencia creativa del director, explicada en el códice «El oro castreño»). Sin mercurio antes de Roma. Se ve en gramos (37a): «unos 3 g de oro este verano». Lo que se saca es de la casa de quien batea; con una norma de la asamblea, puede ir a lo común (regalos a vecinos, §6.3).
+  - **Para qué sirve hacia el 300 a. C.:** sin orfebre en el castro, el oro en bruto (pepitas, polvo en un canuto) es una cosa de las cestas con valor de uso alto (§4) para tratar con vecinos o con el orfebre que pasa; no se puede labrar en casa.
+  - **El orfebre de visita (39b):** hacia el 300 a. C., **muy rara vez** (propuesta de equilibrio: una visita cada 10–15 años de media, como suceso del director de sucesos; sin medir; `[→ IRIA]` si hay algo mejor que la analogía). Llega como huésped (§6, causa 14 de prestigio), labra un adorno pequeño con el oro que le den a cambio de comida o de parte del oro, y se va. Las piezas que haga, con la calidad de su nivel (alto).
+  - **El oficio en el castro (39b), desde los ss. II–I a. C.:** si hay oro y un maestro (el orfebre de visita que se queda una temporada, o uno de un castro vecino con el que hay trato), una persona puede **aprender**: rama nueva **Orfebrería** en `habilidades.md` (0037), con maestro y aprendiz, las herramientas de Iria (crisol, lingotera, fuelle o caña, tenazas, martillos, yunque pequeño, punzones, compás, cera y arcilla fina), la calidad según el nivel y lo que se hace según la época (adornos pequeños; torques, arracadas y diademas en los ss. II–I a. C.). Antes de esas fechas la rama no se abre aunque haya oro (orfebre solo de visita).
+  - **Diseño fino** (rendimientos, piezas, recetas y la rama de habilidad): con la cifra de Iria, en `habilidades.md` y `economia.json` en la etapa **E5** (§9).
 
 ## 9. Interacción con otros sistemas y etapas
 
@@ -277,7 +286,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 ## 11. Riesgos
 
 - **La hoja de cálculo:** demasiadas cosas en la tabla. Por eso la barra lleva un solo indicador y la tabla se abre; la tabla por defecto enseña comida, simiente, ganado y bellota, y lo demás se despliega.
-- **El dios contable:** si todo es exacto, la información imperfecta muere y el gestor deja de cuidar a las casas para verlas. Por eso §3.3 y la pregunta 37.
+- **El dios contable:** si todo es exacto, la información imperfecta muere y el gestor deja de cuidar a las casas para verlas. Por eso §3.3 (37a: cifras redondas que se afinan con la confianza).
 - **El mercado moderno:** precios, tiendas y moneda serían un anacronismo. Por eso no hay unidad del trato, la ayuda de lectura es «días de comida» y la mesa es una conversación con alguien (decidido, 33).
 - **La negociación tediosa:** si cada trato son cuatro vueltas, cansa. Por eso la contraoferta la propone la otra parte (un clic para aceptarla) y los tratos pequeños dentro del castro van solos.
 - **La asamblea como freno:** si cada trato con un vecino espera tres meses, nadie comercia. Por eso se puede convocar una asamblea (ordenar) y lo apalabrado vale una estación.
@@ -285,11 +294,11 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 
 ## 12. Preguntas para el director
 
-- **37 · ¿Cuánto se ve de cada casa?** (en [`pendientes.md`](../decisiones/pendientes.md), con sus opciones completas).
+- Ninguna abierta: la 37, la 38 y la 39 están respondidas ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)).
 
 ## 13. Provisionales de detalle (P672–P680)
 
-En [`provisionales.md`](../decisiones/provisionales.md): las cosas que se cuentan, lo justo y el margen (P672), qué se sabe de cada casa (P673; con la 37), la producción diaria (P674), dónde se ve (P675), el aprecio y las equivalencias (P676), la mesa de negociar (P677), el comercio con otro castro y la propuesta 114 (P678), la ayuda de lectura en días de comida (P679) y la ayuda, la deuda y el trueque dentro del castro (P680).
+En [`provisionales.md`](../decisiones/provisionales.md): las cosas que se cuentan, lo justo y el margen (P672), qué se sabe de cada casa (P673; decidido en la 37a), la producción diaria (P674), dónde se ve (P675), el aprecio y las equivalencias (P676), la mesa de negociar (P677), el comercio con otro castro y la propuesta 114 (P678), la ayuda de lectura en días de comida (P679) y la ayuda, la deuda y el trueque dentro del castro (P680).
 
 ## 14. Listas
 
