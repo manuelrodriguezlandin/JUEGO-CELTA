@@ -47,6 +47,15 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 - **R9e (P658): Imponer no se usa nunca.** El jugador «cuida e impone» sondea (`AssemblySystem::probe`, idéntico a la votación real) todas las opciones de todas las propuestas sin vecino en cada asamblea, también antes de «Mandas», para contar cuántas perdería: con «Te escuchan» 387 de 2 323 (16,7 %), con «Te siguen» 64 de 3 226 (2,0 %) y con «Mandas» **0 de 3 291**. Con la confianza media ≥ 85 el apoyo triplica el umbral (≈ 4,5 frente a 1,5 en la semilla 3), así que en el rango que permite imponer no hay nada que imponer. Las propuestas con vecino (alianzas…) no se probaron. Es diseño: va a Roi (en el tablón). **Respuesta de Roi (P659):** Imponer se queda en «Mandas» (27a) y vive en la propuesta 113 de los conflictos, donde las casas del pleito y sus parientes votan por su interés y no por su confianza; R9e se mide en la etapa 5 de C1 con CF22. La prueba `test_prestige.cpp` sí ejercita Imponer con el gancho `set_test_rank` (precio 20–40 lineal con el peso en contra, −5 a cada casa en contra, la comida lo ejecuta desde ese día, no se impone dos veces).
 - **R11:** con P657 sube al 94 % (el tirano también carga casas). El tirano agota su prestigio y manda unas 41 veces en 20 años (precio medio ≈ 11); nunca llega a «Mandas», así que no impone.
 
+## Tras la QA 1 (Uxía, `qa/mando-qa1.md`; Roi, 17-12 noche): P685–P691, por programar
+
+- **Mandar (P685, P686):** vale el último «no» de voluntad de la semana **si después no dijo que sí, «después» ni fue mandada** y hoy no está de encargo; un mandato que falla no anota otro «no». El texto comprueba al escribir persona, «no» vigente, rango, razón y prestigio, y cita la frase del parte.
+- **Cierre (P687, P688):** una línea por casa mal y por casa neutra con su motivo; la cuenta dice lo que cambia de verdad en el tope; la barra y el cierre enseñan la confianza media frente al siguiente umbral; `--pruebas` da las cifras.
+- **El tirano (P689):** casa mandada en la estación, neutra (dos veces, mal); mandar resta la mitad a las casas parientes; **la voz rival nace también de una casa resentida** (< 30 dos cierres seguidos), con aviso en el primero. Parámetros nuevos en `mando.json`: `confianza_mandar_parientes` (50 %) y `voz_rival_rencor` (30).
+- **Arriba (P690):** sin tope ni desgaste antes de C1; «a rebosar» en 100; R18 en la etapa 5 de C1.
+- **Criterio nuevo R17 (tirano corto),** en `galsim_prestige_criteria --comprobar`: 40 tiranos de 3 años: voz rival antes del 3.er año en **≥ 50 %** y alguna casa resentida antes del 2.º en **≥ 60 %**; 20 que cuidan, 6 años: voz rival en **≤ 10 %**; 20 que descuidan, 6 años: **≤ 50 %**. R9 y R11 deben seguir cumpliendo. Medido por Roi con un parche de prueba ((2) y (3) de P689, sin (1)): 68 % y 62 %; 5 %; 35 %; R9 y R11 sin cambios (R11a 100 %).
+- **Sondeo (P691):** agrupa las frases por bando; las del otro lado, con «aunque» en la línea de la casa.
+
 ## Coste (ADR 0041)
 
 `galsim_bench --fundacion --zonas --mando --perfil --years 10` (opción nueva `--mando`), tres veces: **10,3–10,5 ns por persona-día** (69 vivas de media contando Alto do Castro; unos 24 por persona del castro), el 0,8 % del núcleo; sin mando, 0,6. Presupuesto en 0041: ≤ 50 ns. Lo que pesa es leer el registro del día y el cierre de cada estación (las casas de la asamblea, una vez cada 91 días).
@@ -63,6 +72,6 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 ## Lo que falta
 
 - Las demás causas de prestigio (aciertos de una propuesta, mediar, defensa, banquetes, repartos) con sus sistemas; zanjar con C1 (causa 5, `can_spend(…, kFollowed)`).
-- Los efectos de la voz rival y la fisión (P655, Roi).
+- Los efectos de la voz rival y la fisión (P668, P669) y lo de la QA 1 (P685–P691).
 - Mandar en la oferta de un campo (P514 ya tiene «ofrécelo a otra casa»).
 - En Una vida, el prestigio de tu persona (§4.10.2): con las conversaciones (M2).

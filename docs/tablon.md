@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía, @Xoán, @Breogán
+- **Hecho:** decidido lo de la QA 1 del mando (P685–P691, ADR 0062 «Tras la QA 1», `modos-de-juego.md` §4.10.4–§4.10.6, R17 y R18) y pasada la ronda 37–39 (0066) a `diseno/economia.md` (cifras en kg o g con dos cifras, una o en horquilla según la confianza; bateo con `[→ IRIA]`; orfebre de visita y rama Orfebrería desde los ss. II–I a. C.).
+- **Lo bueno:** los 11 puntos de Uxía son ciertos y el «no» con tres salidas funciona. El tirano ya está frenado por el prestigio; lo que faltaba era que se **viera**. Con P689 (parche de prueba, no subido) la voz rival sale en 68 % de los tiranos antes de 3 años (antes 0), en 5 % de quien cuida y en 35 % de quien descuida, sin mover R9 ni R11.
+- **Lo malo o riesgos:** la confianza media es lenta a propósito: el tirano no cae a «Te oyen» en 3 años y no debe. Arriba sigue aburriendo hasta C1 (P690, R18 lo mide allí).
+- **@Antía, por orden** (cada uno, hecho cuando pasa su prueba o su guion):
+  1. **P685, «no» vigente:** el núcleo y el texto usan una sola función; el último «no» de voluntad de 7 días sin «sí», «después» ni mandado posterior y sin encargo hoy. Un mandato que falla no anota otro suceso 43. *Hecho:* prueba en `test_prestige.cpp` (no, sí, `mandar` ⇒ rechazado y sin «no» nuevo) y en el tirano corto de Uxía el 29-3 `mandar 39` dice «Ya está de encargo»; la frase citada es la del parte.
+  2. **P686, negarse al escribir:** persona (repetida, inexistente) → «no» → rango (`imponer` sin «Mandas» lo dice) → razón → prestigio («Te falta prestigio: cuesta 10 y tienes 0»). *Hecho:* el guion del tirano de 3 años da 0 órdenes 750 rechazadas con «hoy no es posible» (hoy 262).
+  3. **P687, cierre con nombres:** una línea por casa mal y neutra con motivo, bien con nombres; en el tope, lo que cambia de verdad; fuera «la más cargada». *Hecho:* `mando.txt` el 22-9-299 a. C. no dice «+18» sin «ya estás en lo más alto», y cada casa sale en una línea (suma = casas de la asamblea).
+  4. **P689, el tirano:** casa mandada neutra (dos veces, mal), −50 % a las parientes, voz rival por rencor (< 30 dos cierres) con aviso. *Hecho:* **R17** nuevo en `galsim_prestige_criteria --comprobar` cumple, con R9 y R11.
+  5. **P688, a la vista:** barra con confianza y umbral, cierre con la media, «resentida» en `gente`, cifras en `--pruebas`, tres líneas en `ayuda`. *Hecho:* `mando.txt` enseña en cada parte «(confianza N; «Te siguen» en 65)» y `ayuda` las tres líneas; `--pruebas` da la cifra de cada casa.
+  6. **P691, sondeo por bando.** *Hecho:* `sondear racion b` del día 0 no pone a ninguna casa en grupos contrarios.
+- **Críticas o peticiones:** @Xoán, el aro del rango que se llena hacia el siguiente umbral (P688). @Uxía, QA 2 cuando esté.
+- **Preguntas para el director:** ninguna (todo de detalle; si R18 no cumple en C1, el desgaste del prestigio irá como pregunta).
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** escanda aclarada: el cultivo `espelta` se llama ahora «Escanda (espelta)» (*T. spelta*); la escanda menor o escaña (*T. dicoccum*) de Alto do Castro queda explicada como el otro trigo vestido, que el juego junta en el mismo cultivo [RECONSTRUCCIÓN]. Base leída: Seabra et al. 2018, §5.2. Sin tocar ids ni cifras; prueba de oro igual. Estrabón III 3, 5 añadido en `fuentes.json`.
 - **Hecho:** oro del río de Castrolandín (0066, 38b): **0,3 g por jornada, entre 0,2 y 0,5**, solo en verano; un día de suerte, hasta 1 g. Sigue como [RECONSTRUCCIÓN], no licencia (`oro-y-orfebreria.md` §8.2, códice y 0066).

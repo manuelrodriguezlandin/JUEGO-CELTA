@@ -252,6 +252,7 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 #### 4.10.4 Si se agota (P446)
 
 - **Prestigio a 0:** no puedes mandar ni imponer; todo lo demás funciona.
+- **Una casa resentida** (confianza en ti por debajo de 30 dos cierres seguidos, casi siempre una que mandaste; P689): aparece la **voz rival**, la cabeza de esa casa (la que más pesa si son varias), aunque el castro te siga escuchando. El primer cierre avisa («La casa de Alluquius está resentida contigo: si sigue así, hablará contra ti»). Así el tirano ve el precio en uno o dos años sin que caiga el rango de todo el castro, y lo arregla cuidando a esa casa.
 - **«Te oyen» dos estaciones seguidas:** aparece una **voz rival**: la cabeza de casa con más prestigio propone en la asamblea por su cuenta y algunas casas la siguen en los encargos («Eso que lo diga Boutius»). Es la misma pieza que «el castro se gobierna solo» (§11.1). No es derrota: es política, y sus propuestas pueden ser buenas.
 - **Qué hace la voz rival** (decidido, 0058 matiz 4a; detalle P668, sin medir):
   - **Propone:** en cada asamblea mientras dura, propone **una** cosa: de las propuestas de la estación (100–112) que tú no has llevado, la que más apoyan las casas que la siguen (el mismo sondeo de la asamblea). Si ninguna tiene apoyo, calla. Si gana y tú votaste en contra, **−3** de prestigio (causa 17, «ganó la voz rival»); si la apoyas, nada y +1 de confianza con su casa: dejarla ganar a veces es una estrategia.
@@ -267,7 +268,8 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 - **En la barra,** a la izquierda, junto a la fecha: el **prestigio** (cifra y un aro que se llena) y el **rango** en palabras. **Decidido** (0058 matiz 3a): número discreto y rango, como en la maqueta, porque los precios de Mandar y Zanjar se pagan en puntos. Al pasar el ratón, la cuenta de la estación por causas: «+12 casas bien · +4 mediaste entre Burnus y Clutamus · −10 mandaste a Camalus».
 - **En cada «no» de un encargo,** la tarjeta con el retrato y la razón, y tres botones: **Dejarlo**, **Pedírselo a otra casa**, **Mandar · 12**. Debajo, lo que costará: «Casa de Burnus: te escucha de *alguna* a *poca*. Concordia: baja un poco».
 - **En la asamblea,** tras perder una votación y solo con «Mandas»: **Imponer · 30**, con el mismo aviso.
-- **Al cerrar la estación,** una línea en el resumen: «Tu prestigio: 46 (+8). Te escuchan».
+- **Al cerrar la estación,** en el resumen: «Tu prestigio: 46 (+8). Te escuchan», la confianza media frente al siguiente umbral («58, +2; «Te siguen» en 65») y una línea por casa mal o neutra con su motivo (P687, P688). En 100, «a rebosar» (P690).
+- **En la barra,** junto al rango, la confianza media y el siguiente umbral (en el texto, «Te escuchan (confianza 58; «Te siguen» en 65)»; en Unreal, el aro del rango que se llena hacia él; P688).
 - **El icono:** nada de coronas ni tronos (no los hay); un objeto castreño de prestigio que elijan Xoán e Iria.
 
 #### 4.10.6 Por qué es divertido y claro
@@ -275,7 +277,7 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 - **Un dilema en cada «no»:** gastar prestigio ahora (la obra antes del invierno) o guardarlo (para la emergencia, para la asamblea).
 - **La regla del director se lee sola:** casas bien → más prestigio y más rango → más libertad.
 - **Tres verbos, un número, cuatro rangos.** El jugador lo entiende en la primera hora: el tutorial enseña el primer «no» en el capítulo 1 y el primer «Mandar» en el 2.
-- **El tirano tiene precio, no prohibición:** puede mandar mucho, pero cada vez le cuesta más y las casas se le van.
+- **El tirano tiene precio, no prohibición:** puede mandar mucho, pero cada vez le cuesta más y las casas se le van. Lo nota pronto en la casa que manda (neutra o mal al cerrar, sus parientes también le escuchan menos y, si se resiente, la voz rival; P689), no en el rango de todo el castro, que es lento a propósito.
 
 #### 4.10.7 Encaje histórico (→ Iria)
 
@@ -817,6 +819,8 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 | R11 | Un jugador tirano (manda siempre que puede) en 100 partidas de 20 años | Voz rival o fisión en más del 50 %; el castro no se extingue por ello | Sin medir |
 | R15 | Voz rival (P668): fisión con el tirano / con quien cuida, 100 partidas de 20 años | 20–50 % / 0–5 %; las propuestas de la voz rival aprobadas, 30–60 % | Sin medir |
 | R16 | Quitar el mando en «Sin ayudas» (P669): con el tirano / con quien cuida | 20–50 % / ≤ 2 %; quien la pierde la recupera en ≤ 3 años en el 70 % | Sin medir |
+| R17 | El tirano paga pronto (P689): voz rival antes del 3.er año con el tirano (40 partidas de 3 años) / alguna casa resentida antes del 2.º / voz rival en 6 años con quien cuida / con quien descuida (20 partidas) | ≥ 50 % / ≥ 60 % / ≤ 10 % / ≤ 50 % | Parche de Roi sin (1) de P689: 68 % / 62 % / 5 % / 35 % |
+| R18 | Arriba no aburre (P690, etapa 5 de C1): estaciones del 3.º al 10.º año en 100 de prestigio con quien cuida, zanja, media y convida | ≤ 50 % | Sin medir (hoy, casi todas desde el año 1,5) |
 | PE1 | Prestigio por la economía (P671): jugador que prevé y reparte / que acapara, 20 semillas, 10 años con años malos | +10 a +20 al año / negativo en los años malos | Sin medir |
 | PE2 | Muertes por hambre evitables con quien prevé y reparte | 0 en el 90 % de las partidas | Sin medir |
 | PE3 | Parte del prestigio ganado que viene de la economía | ≤ 40 % | Sin medir |
