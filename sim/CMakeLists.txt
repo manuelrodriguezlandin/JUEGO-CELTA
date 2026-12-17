@@ -111,6 +111,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_needs_criteria apps/needs_criteria/main.cpp)
   target_link_libraries(galsim_needs_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_needs_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the work zones and errands (ADR 0055): galsim_zone_criteria --comprobar.
+  add_executable(galsim_zone_criteria apps/zone_criteria/main.cpp)
+  target_link_libraries(galsim_zone_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_zone_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)

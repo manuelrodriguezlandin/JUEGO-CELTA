@@ -190,7 +190,7 @@ struct ZoneSite {
     std::int32_t minutes = 0;   // walk one way
     Fixed hectares;
     Fixed quality;
-    std::uint8_t kinds = 0;     // bit k = kind k may be marked here
+    std::uint32_t kinds = 0;    // bit k = kind k may be marked here
 };
 
 // Where people go without a zone (by agenda place).

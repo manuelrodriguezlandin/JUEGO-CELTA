@@ -198,11 +198,11 @@
    "reserva_ha": 3000,
    "inicio": 0.7,
    "crecimiento": 0.3,
-   "cupo": 0.15,
+   "cupo": 0.12,
    "umbral_resiente": 0.5,
    "hectareas_utiles": 200,
    "documento": "docs/historia/04-hierro-castreno/caza-pesca-metodos-y-poblaciones.md",
-   "nota": "Ciervo, corzo y jabalí juntos, en kcal (caza-pesca-metodos §4.8: unos 2100 kcal por hectárea de monte hoy, el 70 % de K). Crecimiento 0,3 al año y cupo prudente r/2 = 15 % (§4.1). La gente no se manda de abril a agosto (las crías; 0017: las preñadas no se cazan salvo hambre). Rendimiento por hora, equilibrio sobre 60 000–200 000 kcal al año para unas 40 personas. Las poblaciones θ-logísticas por especie llegan con H1.5.",
+   "nota": "Ciervo, corzo y jabalí juntos, en kcal (caza-pesca-metodos §4.8: unos 2100 kcal por hectárea de monte hoy, el 70 % de K). Crecimiento 0,3 al año y cupo prudente del 12 %, por debajo de r/2 = 15 % (§4.1): con el crecimiento θ = 2 del núcleo el equilibrio queda en 0,77 K, por encima del 0,6 K de R6 (modos-de-juego §12). La gente no se manda de abril a agosto (las crías; 0017: las preñadas no se cazan salvo hambre). Rendimiento por hora, equilibrio sobre 60 000–200 000 kcal al año para unas 40 personas. Las poblaciones θ-logísticas por especie llegan con H1.5.",
    "certeza": "equilibrio"
   },
   {
@@ -1084,7 +1084,7 @@
   {
    "id": "si_bastante_confianza",
    "tipo": "parametro",
-   "valor": 0.85,
+   "valor": 0.9,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con bastante confianza.",
@@ -1093,7 +1093,7 @@
   {
    "id": "si_poca_confianza",
    "tipo": "parametro",
-   "valor": 0.7,
+   "valor": 0.8,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con poca.",
@@ -1102,7 +1102,7 @@
   {
    "id": "si_sin_confianza",
    "tipo": "parametro",
-   "valor": 0.5,
+   "valor": 0.6,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con ninguna, o sin asamblea.",
@@ -1120,10 +1120,10 @@
   {
    "id": "dias_despues_max",
    "tipo": "parametro",
-   "valor": 20,
+   "valor": 62,
    "unidad": "dias",
    "documento": "docs/diseno/modos-de-juego.md",
-   "nota": "Lo más que se aplaza un «sí, pero después»; más, es «no».",
+   "nota": "Lo más que se aplaza un «sí, pero después»; más, es «no». 62: toda la siega (julio y agosto) cabe, para que la siega dé «después» y no «no» (R4, modos-de-juego §12).",
    "certeza": "equilibrio"
   },
   {

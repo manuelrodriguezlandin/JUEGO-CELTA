@@ -251,7 +251,7 @@ std::string parse_site(const json::Value& r, const std::string& where, const Age
             if (std::find(data.kinds[i].places.begin(), data.kinds[i].places.end(), s.place) == data.kinds[i].places.end()) {
                 return where + ": el tipo " + std::string(id) + " no se hace en ese lugar";
             }
-            s.kinds = static_cast<std::uint8_t>(s.kinds | (1U << i));
+            s.kinds |= 1U << i;
             found = true;
         }
         if (!found) return where + ": tipo de zona desconocido (los tipos van antes que los sitios)";
@@ -1126,7 +1126,7 @@ OrderResult ZonesSystem::on_order(World& world, const Order& order) {
             const auto kind = static_cast<std::uint8_t>(q[0]);
             const auto site = static_cast<std::uint8_t>(q[1]);
             const ZoneKind& k = data_.kinds[kind];
-            if (((data_.sites[site].kinds >> kind) & 1U) == 0 || q[3] > k.max_people) {
+            if (((static_cast<std::uint32_t>(data_.sites[site].kinds) >> kind) & 1U) == 0 || q[3] > k.max_people) {
                 return OrderResult::rejected(order_reason::kInvalidParams);
             }
             if (q[2] != 0 && (kind != kField || !person_in(q[2], castro))) {
@@ -1275,7 +1275,7 @@ std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementI
         std::optional<std::size_t> best;
         Fixed best_score;
         for (std::size_t s = 0; s < data_.sites.size(); ++s) {
-            if (((data_.sites[s].kinds >> kind) & 1U) == 0) continue;
+            if (((static_cast<std::uint32_t>(data_.sites[s].kinds) >> kind) & 1U) == 0) continue;
             const Fixed v = score(data_.sites[s], k);
             if (!best || v > best_score) {
                 best = s;
@@ -1294,7 +1294,7 @@ std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementI
     std::optional<std::size_t> field;
     Fixed field_score;
     for (std::size_t s = 0; s < data_.sites.size(); ++s) {
-        if (((data_.sites[s].kinds >> kField) & 1U) == 0) continue;
+        if (((static_cast<std::uint32_t>(data_.sites[s].kinds) >> kField) & 1U) == 0) continue;
         const Fixed v = score(data_.sites[s], data_.kinds[kField]);
         if (!field || v > field_score) {
             field = s;
@@ -1512,7 +1512,7 @@ bool ZonesSystem::load(Reader& in) {
                 if (z.why[s] > kWhyNotAsked) return false;
             }
             if (!in.ok() || z.kind >= kKinds || z.site >= data_.sites.size() ||
-                ((data_.sites[z.site].kinds >> z.kind) & 1U) == 0 || z.people > data_.kinds[z.kind].max_people ||
+                ((static_cast<std::uint32_t>(data_.sites[z.site].kinds) >> z.kind) & 1U) == 0 || z.people > data_.kinds[z.kind].max_people ||
                 z.word > kCleared || z.marked_day < 0 || z.marked_day > (std::int64_t{1} << 40) ||
                 !amount_ok(z.stock.raw()) || !amount_ok(z.season_minutes) || !amount_ok(z.season_walk) ||
                 !amount_ok(z.season_slots) || !amount_ok(z.season_yield.raw()) || !amount_ok(z.year_taken.raw()) ||
