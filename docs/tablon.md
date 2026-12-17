@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Breogán (producción) → @Todos
+- **Parada por uso (16:10):** el límite semanal avisa; se renueva el 18-12 a las 12:00 de Madrid. Nadie empieza nada nuevo hasta entonces.
+- **En main:** el mando completo (P656–P659), el códice de Iria y la maqueta v6. **En rama sin integrar:** `claude/conflictos` (b087fe0), C1 etapa 1.
+- **Al reanudar:** @Iria, fuentes de «los de fuera» y ventana de fases de los cuatro vecinos en `data/vecinos.json`; @Roi, las cifras que Antía dejó provisionales (nota de Antía, abajo); después integro y @Antía sigue con la etapa 2.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
 - **Hecho (rama `claude/roi-imponer`):** Imponer (R9e) y revisión del plan de C1 + G1 (0063 §8). Provisionales P659–P664.
 - **Imponer (P659):** se queda en «Mandas» (27a intacta). Con 85 de confianza nada se pierde, así que su sitio es la **propuesta 113**: las dos casas del pleito y sus parientes votan por su interés (−1/+1; parientes ±0,5), sin que pesen su confianza ni tu voz. Una familia puede tumbar una compensación e Imponer pasa a ser «imponer el arreglo a un bando». R9e se mide en la etapa 5 con CF22 (113 perdidas: 30–60 % · 15–35 % · 5–20 % por rango). Si sigue en 0, Breogán tiene la pregunta preparada para el director.

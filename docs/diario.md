@@ -14,7 +14,13 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Antía:** mando de El común (27a, ADR 0062): prestigio 0–100 con cierre por estación, cuatro rangos por la confianza media, Mandar (750) e Imponer (751), voz rival; 10,4 ns por persona y día; ninguna huella de oro cambia (apagado salvo en el texto). R9a 5,3, R9c 0, R11 72 %, sin castros extinguidos; R9b (2,9) y R9d (1 de 20) fallaban.
 - **Roi:** P656, «Te siguen» a 65 y «Mandas» a 85 → R9d 16 de 20 (año medio 3,6), la asamblea no cambia; P657, casa cargada = ≥ 2 encargos y por encima de la media (R9b 1,2 con parche); P658, prueba y criterio R9e para «Mandas» e Imponer.
 - **Breogán:** maqueta v6 y mando (con Iria y Roi) en main; ctest debug 10/10; maqueta de menús actualizada.
-- **Sigue:** Antía, P657 y P658 (rama `claude/prestigio-2`) y plan de C1 + G1; Iria, la entrada del códice «¿Quién mandaba en un castro?» y los rumbos de Sebil y Castroloureiro.
+- **Más tarde (15:00–16:10):**
+  - Antía: P657 (R9b 1,1, cumple) y P658 (prueba de Imponer y R9e); R9e no cumple porque con «Mandas» las casas lo aprueban todo; borrador 0063 de C1 + G1 en siete etapas.
+  - Roi: Imponer vive en la propuesta 113, donde las partes del pleito votan por su interés (P659, respeta 27a); revisión del plan (P660–P664). Pregunta al director preparada solo si R9e sigue en 0 en la etapa 5.
+  - Iria: códice «¿Quién mandaba en un castro?» y rumbos de los vecinos (Sebil SSE, Castroloureiro NNE, Meira SSO); maqueta actualizada.
+  - Antía: C1 etapa 1 (datos y cargadores de vecinos, conflictos y guerra) en `claude/conflictos` (b087fe0), sin integrar.
+  - **Parada por uso** a las 16:10 (aviso del límite semanal; se renueva el 18-12 a las 12:00).
+- **Sigue:** Iria revisa los datos de los vecinos y Roi las cifras provisionales de Antía; integrar `claude/conflictos`; Antía, etapa 2 (vecinos y robo).
 
 ## 2026-12-17 (mediodía) · Ronda 0060, vecinos, leña que se gasta, cabecera de granito y QA 3
 
