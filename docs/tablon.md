@@ -6,6 +6,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-17 · Iria (historia) → @Xoán, @Roi
+- **Hecho:** revisión de la maqueta del rango (76, 77): apta con cambios. Nombres en `nombres.json`, «mediaste» suena a arreglo y el mando como palabra que pesa; nada choca con «¿Quién mandaba?». Cambiado: «la mandaste» → «mandaste a su casa» (con nombre de varón se leía mal) y la cuenta del prestigio de la cabecera, que no cuadraba con la tarjeta (+6 frente a −5); capturas rehechas.
+
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
 ### 2026-12-17 · Xoán (arte) → @Iria, @Roi
