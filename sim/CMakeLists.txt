@@ -20,6 +20,7 @@ add_library(galsim_core STATIC
   src/weather.cpp
   src/wild_foods.cpp
   src/zones.cpp
+  src/prestige.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -71,7 +72,7 @@ endif()
 # small library so that the tests drive it without a keyboard.
 if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
-              apps/galsim_texto/zones_text.cpp)
+              apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -120,6 +121,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_zone_criteria apps/zone_criteria/main.cpp)
   target_link_libraries(galsim_zone_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_zone_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the command of El común (ADR 0062): galsim_prestige_criteria --comprobar.
+  add_executable(galsim_prestige_criteria apps/prestige_criteria/main.cpp)
+  target_link_libraries(galsim_prestige_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_prestige_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -142,6 +147,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_needs.cpp
     tests/test_life.cpp
     tests/test_zones.cpp
+    tests/test_prestige.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp
@@ -241,6 +247,22 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/zonas.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_zonas_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # The command of El común (ADR 0062): a "no" commanded with prestige and a
+    # year of seasons closed; repeated from its orders and saved halfway.
+    add_test(NAME texto_mando
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando
+        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20;al cerrar la estación;«Te siguen»"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME texto_mando_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in

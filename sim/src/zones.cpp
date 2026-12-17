@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <optional>
 #include <utility>
 
 #include "galsim/assembly.hpp"
@@ -11,6 +12,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/serialization.hpp"
 #include "galsim/skills.hpp"
 
@@ -1392,7 +1394,8 @@ PersonId ZonesSystem::house_to_offer(const World& world, const Zone& zone, Perso
 // ------------------------------------------------------------------ orders
 
 OrderResult ZonesSystem::on_order(World& world, const Order& order) {
-    if (!order_kind::is_zone(order.kind)) return OrderResult::not_mine();
+    if (order.kind == order_kind::kCommandErrand && prestige_ == nullptr) return OrderResult::not_mine();
+    if (!order_kind::is_zone(order.kind) && order.kind != order_kind::kCommandErrand) return OrderResult::not_mine();
     const std::int64_t today = world.days_elapsed();
     const std::span<const Person> all = world.people().all();
     const std::array<std::int64_t, kOrderParams>& q = order.params;
@@ -1468,7 +1471,8 @@ OrderResult ZonesSystem::on_order(World& world, const Order& order) {
             }
             return OrderResult::applied();
         }
-        case order_kind::kErrand: {
+        case order_kind::kErrand:
+        case order_kind::kCommandErrand: {
             const PersonId id = order.target;
             if (id == kNobody || id > all.size() || all[id - 1].is_dead() || all[id - 1].home == kNoSettlement ||
                 agenda_ == nullptr || !agenda_->enabled()) {
@@ -1481,12 +1485,47 @@ OrderResult ZonesSystem::on_order(World& world, const Order& order) {
             const auto kind = static_cast<std::uint8_t>(q[0]);
             const auto place = static_cast<std::uint8_t>(q[1]);
             if (((data_.errands[kind].places >> place) & 1U) == 0) return OrderResult::rejected(order_reason::kInvalidParams);
-            enable(world, all[id - 1].home);
-            const Answer a = errand_answer(world, id, kind, place);
-            world.record_event(event_kind::kErrandAnswer, id,
-                               kind | (std::uint32_t{place} << 8) | (static_cast<std::uint32_t>(q[2]) << 16),
+            const SettlementId home = all[id - 1].home;
+            if (order.kind == order_kind::kCommandErrand && !prestige_->enabled_for(home)) {
+                return OrderResult::rejected(order_reason::kNotPossible);
+            }
+            enable(world, home);
+            Answer a = errand_answer(world, id, kind, place);
+            const std::uint32_t what = kind | (std::uint32_t{place} << 8) | (static_cast<std::uint32_t>(q[2]) << 16);
+            // Mandar (order 750, ADR 0062): the person said no to this errand
+            // in the last week for a reason of will (P651); unless something
+            // that cannot be commanded happened since (in bed, a baby...), they
+            // go because the player commands it, for its price in prestige.
+            std::int32_t price = -1;
+            if (order.kind == order_kind::kCommandErrand) {
+                std::optional<std::uint8_t> refused;
+                for (const Event& ev : world.events().between(today - 7, today - 1)) {
+                    if (ev.kind == event_kind::kErrandAnswer && ev.subject == id && (ev.object & 0xFFU) == kind &&
+                        (ev.value & 0xFF) == kNo) {
+                        refused = static_cast<std::uint8_t>((ev.value >> 8) & 0xFF);
+                    }
+                }
+                if (!refused) return OrderResult::rejected(order_reason::kNotPossible);
+                if (a.answer == kNo && !PrestigeSystem::commandable(a.reason)) {
+                    world.record_event(event_kind::kErrandAnswer, id, what,
+                                       a.answer | (std::int64_t{a.reason} << 8) | (std::int64_t{a.delay} << 16));
+                    return OrderResult::rejected(order_reason::kDeclined);
+                }
+                price = prestige_->command_price(world, id, *refused);
+                if (price < 0 || prestige_->can_spend(world, home, price, prestige_code::kListened) != order_reason::kNone) {
+                    return OrderResult::rejected(order_reason::kNotPossible);
+                }
+                a.answer = kCommanded;
+                a.reason = *refused;
+                a.delay = 0;
+            }
+            world.record_event(event_kind::kErrandAnswer, id, what,
                                a.answer | (std::int64_t{a.reason} << 8) | (std::int64_t{a.delay} << 16));
             if (a.answer == kNo) return OrderResult::rejected(order_reason::kDeclined);
+            if (a.answer == kCommanded) {
+                world.record_event(event_kind::kPrestigeSpent, home, id,
+                                   event_kind::prestige_value(price, prestige_code::kCommanded));
+            }
             Errand e;
             e.person = id;
             e.kind = kind;

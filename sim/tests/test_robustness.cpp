@@ -35,6 +35,7 @@
 #include "galsim/wild_foods.hpp"
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
+#include "galsim/prestige.hpp"
 #include "text_game.hpp"
 
 using namespace galsim;
@@ -403,9 +404,10 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // 0043), off: u32 name length, "construction", u64 size and a u32 0.
     // Then the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
     // Then the way of playing (ADR 0053), El común: u32 name length, "life", u64 size 0.
-    // Last, the zones (ADR 0055), off: u32 name length, "zones", u64 size and a u32 0.
+    // Then the zones (ADR 0055), off: u32 name length, "zones", u64 size and a u32 0.
+    // Last, the command (ADR 0062), off: u32 name length, "prestige", u64 size 0.
     REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -842,7 +844,7 @@ TEST_CASE("Corrupt zone blocks in a save are rejected or still run (ADR 0055)") 
     REQUIRE(setup.zones->has_state());
     const std::vector<std::byte> save = original.save();
 
-    // The zones are the last blob: u32 name length, the name, u64 size, then its block.
+    // The zones blob (the command's, empty, follows): u32 name length, the name, u64 size, then its block.
     const std::string name(setup.zones->name());
     std::vector<std::byte> tag(4 + name.size());
     put_le(tag, 0, name.size(), 4);
@@ -884,6 +886,87 @@ TEST_CASE("Corrupt zone blocks in a save are rejected or still run (ADR 0055)") 
         CHECK(target.days_elapsed() > 0);
     }
     MESSAGE("corrupt zone blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
+TEST_CASE("Corrupt command blocks in a save are rejected or still run (ADR 0062)") {
+    FoundingOptions options;
+    options.prestige = true;
+    FoundingSetup setup = create_founding(98, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.prestige != nullptr);
+    World& original = *setup.world;
+    // A season closed, some errands asked and the refusals commanded.
+    for (int d = 0; d < 100; ++d) {
+        if (d % 3 == 0) {
+            for (const PersonId id : original.people().living()) {
+                const Person& p = original.people().all()[id - 1];
+                if (p.home != setup.founded || People::age_years(p, original.days_elapsed()) < 20) continue;
+                OrderRequest r;
+                r.kind = order_kind::kErrand;
+                r.day = original.days_elapsed() + 1;
+                r.target = id;
+                r.params = {zone_code::kExplore, 4, 1, 0};
+                (void)original.submit_order(r);
+            }
+        }
+        original.step_days(1);
+        for (const Event& e : original.events().between(original.days_elapsed(), original.days_elapsed())) {
+            if (e.kind != event_kind::kErrandAnswer || (e.value & 0xFF) != zone_code::kNo) continue;
+            OrderRequest r;
+            r.kind = order_kind::kCommandErrand;
+            r.day = original.days_elapsed() + 1;
+            r.target = e.subject;
+            r.params = {zone_code::kExplore, 4, 1, 0};
+            (void)original.submit_order(r);
+        }
+    }
+    REQUIRE(setup.prestige->has_state());
+    const std::vector<std::byte> save = original.save();
+
+    // The command is the last blob: u32 name length, the name, u64 size, then its block.
+    const std::string name(setup.prestige->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    REQUIRE(blob < save.size());
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    bad.resize(save.size() - 3);  // cut short
+    CHECK(refused(bad));
+    Rng rng(62);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(100);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt command blocks: " << rejected << " of 200 rejected");
     CHECK(rejected > 0);
 }
 
@@ -1009,7 +1092,8 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
-                                 "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json"};
+                                 "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json",
+                                 "mando.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -1092,6 +1176,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "zonas.json") {
                 const ZonesLoadResult r = zones_from_json(doc, *agenda.data);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "mando.json") {
+                const PrestigeLoadResult r = prestige_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);

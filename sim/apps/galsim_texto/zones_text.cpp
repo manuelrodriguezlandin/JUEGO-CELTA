@@ -821,11 +821,16 @@ std::string TextGame::zone_event_line(const Event& e) const {
                                      days_text(days);
             const bool woman = all[e.subject - 1].sex == Sex::Female;
             if (answer == kYes) return named(e.subject) + " dice que sí: sale a " + what + ".";
+            if (answer == kCommanded) {
+                return named(e.subject) + " sale a " + what + commanded_line(e) + ". Ayer te dijo: «" +
+                       errand_no_words(d, errand, reason, woman) + "».";
+            }
             if (answer == kLater) {
                 return named(e.subject) + " dice «sí, pero después de la siega»: sale a " + what + " dentro de " + days_text(delay) + ".";
             }
             return named(e.subject) + " no va a " + what + ": «" + errand_no_words(d, errand, reason, woman) + "»" +
-                   (reason == kRather ? trust_words(e.subject) : std::string()) + ".";
+                   (reason == kRather ? trust_words(e.subject) : std::string()) + "." +
+                   (e.day == world_.days_elapsed() ? refusal_options(e.subject, errand, place, days, reason) : std::string());
         }
         case event_kind::kErrandBack: {
             if (e.subject == kNobody || e.subject > all.size()) return {};

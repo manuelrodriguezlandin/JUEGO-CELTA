@@ -56,6 +56,7 @@ namespace galsim {
 class DemographySystem;
 class ConstructionSystem;
 class FoodSystem;
+class PrestigeSystem;
 
 namespace assembly_code {
 // Indicators of a house (fixed codes: "indicador" records).
@@ -286,7 +287,8 @@ struct AssemblyHouse {
     std::array<Fixed, assembly_code::kIndicators> indicators{};
     Fixed boldness;
     Fixed generosity;
-    std::int32_t trust = 0;
+    std::int32_t trust = 0;       // what the vote uses: base_trust + the command's offset (ADR 0062), 0-100
+    std::int32_t base_trust = 0;  // the assembly's own trust
     std::int32_t kin_houses = 0;
     Fixed weight;
 };
@@ -347,6 +349,14 @@ public:
     // sin_techo comes from the house's hut (contract §5.2; ADR 0043) instead of
     // the substitute.
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
+    // The command (ADR 0062, may be null): its trust offset is added to the
+    // houses' trust (vote, trust_of) and it allows imposing a lost vote (751).
+    void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // A lost proposal (postponed or declined) of `settlement` that can still be
+    // imposed today: voted this season, not imposed yet. Null if none.
+    const AssemblyDecision* imposable(const World& world, OrderId order) const noexcept;
+    // Share (0-1) of the weight of the houses against in a decision.
+    static Fixed against_share(const AssemblyDecision& decision, Fixed neutral_band) noexcept;
     const AssemblyData& data() const noexcept { return data_; }
 
     std::uint64_t state_hash() const noexcept override;
@@ -377,6 +387,8 @@ private:
     const DemographySystem* demography_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
+    const PrestigeSystem* prestige_ = nullptr;
+    std::int32_t effective_trust(std::int32_t base, PersonId head) const noexcept;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id
     std::vector<AssemblyDecision> decisions_;

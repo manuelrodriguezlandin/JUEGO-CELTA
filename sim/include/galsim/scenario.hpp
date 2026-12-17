@@ -17,6 +17,7 @@
 #include "galsim/life.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/world.hpp"
@@ -34,6 +35,7 @@ struct CastroSetup {
     NeedsSystem* needs = nullptr;            // Owned by the world; on only where enabled (ADR 0047).
     LifeSystem* life = nullptr;              // Owned by the world; El común (no state) unless a founding says (ADR 0053).
     ZonesSystem* zones = nullptr;            // Owned by the world; on from the first zone or errand order (ADR 0055).
+    PrestigeSystem* prestige = nullptr;      // Owned by the world; on only where enabled (ADR 0062).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -125,6 +127,10 @@ struct FoundingOptions {
     // Test option of the criteria tools (P105): force the class of the first
     // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
     // food_code::kAnyYear to draw it; and weather events forced into it (mask).
+    // The command of El común (ADR 0062): prestige, ranks, Mandar and Imponer
+    // from the departure. Off by default so that the hashes of before stay;
+    // the text game and `galsim --agenda` switch it on. Never in "Una vida".
+    bool prestige = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -143,6 +149,7 @@ struct FoundingSetup {
     NeedsSystem* needs = nullptr;            // Owned by the world; on for `founded` unless options.needs is false.
     LifeSystem* life = nullptr;              // Owned by the world; options.mode for `founded`.
     ZonesSystem* zones = nullptr;            // Owned by the world; on for `founded` if options.zones (or from the first zone order).
+    PrestigeSystem* prestige = nullptr;      // Owned by the world; on for `founded` if options.prestige (El común).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

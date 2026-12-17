@@ -71,6 +71,7 @@ class ConstructionSystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
+class PrestigeSystem;
 class SkillsSystem;
 
 using ZoneId = std::uint32_t;
@@ -126,6 +127,7 @@ inline constexpr std::uint8_t kQuotaDone = 3; // "ya está lo de este año": the
 inline constexpr std::uint8_t kYes = 0;
 inline constexpr std::uint8_t kLater = 1;
 inline constexpr std::uint8_t kNo = 2;
+inline constexpr std::uint8_t kCommanded = 3;  // said no, and the player commanded it (order 750, ADR 0062)
 // Reasons of an errand's or an offer's answer (fixed: the text turns them into words).
 inline constexpr std::uint8_t kOk = 0;
 inline constexpr std::uint8_t kTooYoung = 1;
@@ -400,7 +402,7 @@ public:
 
     std::string_view name() const noexcept override { return "zones"; }
     void on_day(World& world) override;
-    // 700-703 (zones) and 710-711 (errands).
+    // 700-703 (zones), 710-711 (errands) and 750 (command an errand, with a prestige system).
     OrderResult on_order(World& world, const Order& order) override;
     bool has_state() const noexcept override { return !castros_.empty(); }
 
@@ -415,6 +417,9 @@ public:
     void set_assembly(const AssemblySystem* assembly) noexcept { assembly_ = assembly; }
     // The construction (P511): the loads its works took from the pile today.
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
+    // The command (ADR 0062): order 750 asks again and, if the "no" can be
+    // commanded, sends the person for the price in prestige.
+    void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
 
     // ---- read by the agenda at the start of the day
     std::span<const Zone> zones() const noexcept { return zones_; }
@@ -538,6 +543,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
+    const PrestigeSystem* prestige_ = nullptr;
     std::vector<CastroZones> castros_;   // sorted by id
     std::vector<Zone> zones_;            // index = id - 1
     std::vector<Errand> errands_;        // active (and waiting), in order of arrival

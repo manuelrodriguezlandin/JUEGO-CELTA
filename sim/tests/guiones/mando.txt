@@ -1,0 +1,25 @@
+# El mando de El común (ADR 0062): prestigio, rangos y el «no» de un encargo con
+# Mandar. Lo usan las pruebas texto_mando y texto_mando_guardar de ctest y la
+# demo docs/demos/mando.md. Las líneas que empiezan por # no se leen.
+#
+# Día 0: la ayuda marca las zonas y pedimos dos encargos.
+zona sugerir
+encargo 43 explorar monte 3
+encargo 91 explorar monte 3
+dia
+# Los dos dicen «No lo veo». A Burnus lo mandamos (paga prestigio); lo de
+# Medamus se lo pedimos a otra casa.
+mandar 43
+encargo 7 explorar monte 3
+dia
+# Hasta el cierre de la primavera: la cuenta de la estación y el rango.
+seguir
+# Mitad del año
+dia
+seguir
+dia
+seguir
+dia
+seguir
+dia
+fin

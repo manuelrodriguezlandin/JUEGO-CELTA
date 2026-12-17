@@ -108,19 +108,25 @@ inline constexpr std::uint32_t kErrand = 710;       // target person; p0 errand,
 inline constexpr std::uint32_t kErrandRecall = 711; // target person: back at the end of today
 inline constexpr std::uint32_t kFirstZone = 700;
 inline constexpr std::uint32_t kLastZone = 719;
+// The command of El común (ADR 0062; 720-749 are left to the mountain, monte.md).
+inline constexpr std::uint32_t kCommandErrand = 750;  // target person; p0 errand, p1 place code, p2 days (as 710): asked again, and commanded if the "no" can be (zones)
+inline constexpr std::uint32_t kImpose = 751;         // target: the order id of a lost proposal of this season (assembly)
+inline constexpr std::uint32_t kFirstCommand = 750;
+inline constexpr std::uint32_t kLastCommand = 759;
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
 constexpr bool is_zone(std::uint32_t kind) noexcept {
     return kind == kZoneMark || kind == kZoneOffer || kind == kZonePeople || kind == kZoneRemove || kind == kErrand ||
            kind == kErrandRecall;
 }
+constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose; }
 constexpr bool is_proposal(std::uint32_t kind) noexcept { return kind >= kFirstProposal && kind <= kLastProposal; }
 constexpr bool is_build(std::uint32_t kind) noexcept { return kind >= kFirstBuild && kind <= kLastBuild; }
 constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDilemma && kind <= kLastDilemma; }
 // Kinds defined by a design contract (whether or not a system handles them yet).
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
-           is_zone(kind);
+           is_zone(kind) || is_command(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

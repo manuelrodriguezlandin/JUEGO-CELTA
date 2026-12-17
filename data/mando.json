@@ -1,0 +1,160 @@
+{
+  "esquema": "mando",
+  "version": 1,
+  "descripcion": "El mando de El común (decisión 0058 §4, la 27a; diseño docs/diseno/modos-de-juego.md §4.10; provisionales P444–P446 y P650; ADR 0062): el prestigio de la voz que guía (0–100), cómo sube y baja al cerrar cada estación, lo que cuesta Mandar un encargo rechazado o imponer una votación perdida, los cuatro rangos por la confianza media de las casas y la voz rival. Todo es equilibrio: se mide con galsim_prestige_criteria (R9 y R11).",
+  "registros": [
+    {
+      "id": "prestigio_inicial",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Prestigio de la voz que guía al fundar Castrolandín (P444, §4.10.2)."
+    },
+    {
+      "id": "prestigio_casa_bien",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Por cada casa bien al cerrar la estación: come sin hambre, duerme bajo techo y no carga con más encargos que la media (P444)."
+    },
+    {
+      "id": "prestigio_casa_mal",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Se resta por cada casa mal al cerrar la estación: hambre, sin techo al cerrar el invierno o la más cargada de encargos (P444)."
+    },
+    {
+      "id": "mandar_min",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Precio mínimo de Mandar un encargo rechazado, con la casa que más confía en ti (P444: 5–15)."
+    },
+    {
+      "id": "mandar_max",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Precio máximo de Mandar un encargo rechazado (P444)."
+    },
+    {
+      "id": "mandar_razon_fuerte",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Se suma al precio si la casa tenía una razón de peso (ya dio bastante esta estación, la siega encima); sin pasar de mandar_max. Provisional de Antía (P650)."
+    },
+    {
+      "id": "imponer_min",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Precio mínimo de imponer una votación perdida, sin casas en contra (P444: 20–40)."
+    },
+    {
+      "id": "imponer_max",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Precio de imponerla con todo el peso de las casas en contra (P444)."
+    },
+    {
+      "id": "rango_te_escuchan",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Confianza media de las casas (ponderada como en la votación) desde la que se pasa de «Te oyen» a «Te escuchan» (P445)."
+    },
+    {
+      "id": "rango_te_siguen",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 55,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Desde aquí, «Te siguen» (P445)."
+    },
+    {
+      "id": "rango_mandas",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Desde aquí, «Mandas» (P445; licencia creativa, §4.10.7)."
+    },
+    {
+      "id": "confianza_casa_bien",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Lo que sube la confianza de una casa bien al cerrar la estación. Provisional de Antía (P650): sin ella el rango no se mueve nunca."
+    },
+    {
+      "id": "confianza_casa_mal",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Lo que baja la confianza de una casa mal al cerrar la estación. Provisional de Antía (P650)."
+    },
+    {
+      "id": "confianza_mandar",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Lo que baja la confianza de la casa a la que mandas un encargo («su casa te escucha menos», §7.6), multiplicado por 1 + los encargos ya mandados a esa casa en la estación (P653). Provisional de Antía (P650): con 6, R11 da voz rival en más de la mitad de las partidas del tirano; con 3, en un tercio."
+    },
+    {
+      "id": "confianza_imponer",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Lo que baja la confianza de cada casa que votó en contra cuando impones. Provisional de Antía (P650)."
+    },
+    {
+      "id": "estaciones_voz_rival",
+      "tipo": "parametro",
+      "unidad": "estaciones",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Estaciones seguidas cerradas en «Te oyen» tras las que surge una voz rival; otras tantas fuera de «Te oyen» y se apaga (P446)."
+    },
+    {
+      "id": "encargos_casa_cargada",
+      "tipo": "parametro",
+      "unidad": "encargos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Encargos aceptados en la estación desde los que la casa más cargada (el doble de la media o más) cuenta como casa mal. Provisional de Antía (P650)."
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+#include <doctest.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/json.hpp"
+#include "galsim/prestige.hpp"
+#include "galsim/scenario.hpp"
+#include "galsim/zones.hpp"
+
+using namespace galsim;
+
+namespace {
+
+const std::string kDataDir = GALSIM_DATA_DIR;
+
+FoundingSetup founding(std::uint64_t seed, bool prestige = true, std::uint8_t mode = play_mode::kCommon) {
+    FoundingOptions options;
+    options.prestige = prestige;
+    options.mode = mode;
+    FoundingSetup setup = create_founding(seed, from_bce(300), kDataDir, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.prestige != nullptr);
+    return setup;
+}
+
+std::vector<PersonId> adults(const World& world, SettlementId castro) {
+    std::vector<PersonId> out;
+    for (const PersonId id : world.people().living()) {
+        const Person& p = world.people().all()[id - 1];
+        const std::int64_t age = People::age_years(p, world.days_elapsed());
+        if (p.home == castro && age >= 16 && age <= 55) out.push_back(id);
+    }
+    return out;
+}
+
+OrderRequest errand(const World& world, PersonId id, std::uint32_t kind = order_kind::kErrand) {
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = kind;
+    r.target = id;
+    r.params = {zone_code::kExplore, 4 /* bosque */, 2, 0};
+    return r;
+}
+
+// The answer events of today.
+std::vector<Event> answers_today(const World& world) {
+    std::vector<Event> out;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind == event_kind::kErrandAnswer) out.push_back(e);
+    }
+    return out;
+}
+
+// Asks every adult an errand each day until someone says «No lo veo»; returns them (kNobody if none in 30 days).
+PersonId find_refusal(FoundingSetup& s) {
+    World& world = *s.world;
+    for (int day = 0; day < 30; ++day) {
+        for (const PersonId id : adults(world, s.founded)) {
+            if (s.zones->foreseen_no(world, id, zone_code::kExplore, 4) == zone_code::kOk) {
+                REQUIRE(world.submit_order(errand(world, id)) != kNoOrder);
+            }
+        }
+        world.step_days(1);
+        for (const Event& e : answers_today(world)) {
+            if ((e.value & 0xFF) == zone_code::kNo && ((e.value >> 8) & 0xFF) == zone_code::kRather) return e.subject;
+        }
+        world.step_days(3);  // everyone back
+    }
+    return kNobody;
+}
+
+// A game where the player asks errands and commands the refusals.
+void play(FoundingSetup& s, std::int64_t days) {
+    World& world = *s.world;
+    for (std::int64_t d = 0; d < days; ++d) {
+        const std::vector<PersonId> pool = adults(world, s.founded);
+        if (d % 5 == 0 && !pool.empty()) {
+            (void)world.submit_order(errand(world, pool[static_cast<std::size_t>(d / 5) % pool.size()]));
+        }
+        world.step_days(1);
+        for (const Event& e : answers_today(world)) {
+            if ((e.value & 0xFF) == zone_code::kNo) (void)world.submit_order(errand(world, e.subject, order_kind::kCommandErrand));
+        }
+    }
+}
+
+}  // namespace
+
+TEST_CASE("Prestige: the data loads and the core mirrors the validator's rules") {
+    const PrestigeLoadResult loaded = load_prestige(kDataDir + "/mando.json");
+    REQUIRE_MESSAGE(loaded, loaded.error);
+    const PrestigeParams& p = loaded.data->params;
+    CHECK(p.initial == 30);
+    CHECK(p.command_min <= p.command_max);
+    CHECK(p.rank_listened < p.rank_followed);
+    CHECK(p.rank_followed < p.rank_command);
+
+    const auto parse = [](const std::string& text) {
+        const json::ParseResult r = json::parse(text);
+        REQUIRE(r);
+        return prestige_from_json(*r.value);
+    };
+    CHECK_FALSE(parse(R"({"esquema": "otro", "registros": []})"));
+    CHECK_FALSE(parse(R"({"esquema": "mando", "registros": []})"));  // every parameter is needed
+    CHECK_FALSE(parse(R"({"esquema": "mando", "registros": [{"id": "nada", "tipo": "parametro", "unidad": "prestigio", "valor": 1}]})"));
+}
+
+TEST_CASE("Prestige: off by default it has no state, and the founding's hash is that of before") {
+    FoundingSetup off = founding(42, false);
+    off.world->step_days(100);
+    CHECK_FALSE(off.prestige->has_state());
+    CHECK_FALSE(off.prestige->enabled_for(off.founded));
+    // Una vida never has the command.
+    FoundingSetup life = founding(42, true, play_mode::kLife);
+    CHECK_FALSE(life.prestige->has_state());
+    // The same world with and without the system registered: the hash of a
+    // founding without command does not see it (its trust offsets are 0).
+    FoundingSetup on = founding(42, true);
+    CHECK(on.prestige->has_state());
+    const CastroPrestige* c = on.prestige->castro(on.founded);
+    REQUIRE(c != nullptr);
+    CHECK(c->prestige == 30);
+    CHECK(c->rank <= prestige_code::kListened);  // nobody starts above «Te escuchan» (P652)
+}
+
+TEST_CASE("Prestige: a refused errand commanded costs its price and the house's trust; without a refusal it is not") {
+    FoundingSetup s = founding(42);
+    World& world = *s.world;
+    // Without a "no" before, order 750 is not possible.
+    const std::vector<PersonId> pool = adults(world, s.founded);
+    REQUIRE(!pool.empty());
+    const OrderId bare = world.submit_order(errand(world, pool[0], order_kind::kCommandErrand));
+    world.step_days(1);
+    REQUIRE(world.orders().find(bare) != nullptr);
+    CHECK(world.orders().find(bare)->status == OrderStatus::kRejected);
+    CHECK(world.orders().find(bare)->reason == order_reason::kNotPossible);
+    world.step_days(3);
+
+    const PersonId who = find_refusal(s);
+    REQUIRE(who != kNobody);
+    const std::int32_t before = s.prestige->castro(s.founded)->prestige;
+    const std::int32_t price = s.prestige->command_price(world, who, zone_code::kRather);
+    CHECK(price >= s.prestige->data().params.command_min);
+    CHECK(price <= s.prestige->data().params.command_max);
+    CHECK(s.prestige->available(world, s.founded) == before);
+    const OrderId order = world.submit_order(errand(world, who, order_kind::kCommandErrand));
+    world.step_days(1);
+    const Order* o = world.orders().find(order);
+    REQUIRE(o != nullptr);
+    if (o->status == OrderStatus::kApplied) {
+        CHECK(s.prestige->castro(s.founded)->prestige == before - price);
+        CHECK(s.prestige->castro(s.founded)->commands == 1);
+        bool commanded = false;
+        bool spent = false;
+        bool trust = false;
+        for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+            commanded = commanded || (e.kind == event_kind::kErrandAnswer && e.subject == who && (e.value & 0xFF) == zone_code::kCommanded);
+            spent = spent || (e.kind == event_kind::kPrestigeSpent && e.object == who &&
+                              event_kind::prestige_amount(e.value) == price &&
+                              event_kind::prestige_cause(e.value) == prestige_code::kCommanded);
+            trust = trust || (e.kind == event_kind::kTrustChange &&
+                              event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kCommanded &&
+                              event_kind::trust_delta(e.value) < 0);
+        }
+        CHECK(commanded);
+        CHECK(spent);
+        CHECK(trust);
+        CHECK(s.zones->errand_today(who, world.days_elapsed()) != nullptr);
+    } else {
+        // Only something that cannot be commanded stops it (in bed, a baby...).
+        CHECK(o->reason == order_reason::kDeclined);
+    }
+    // Never below 0: commanding without enough prestige is refused.
+    CHECK(s.prestige->castro(s.founded)->prestige >= 0);
+    CHECK(s.prestige->can_spend(world, s.founded, 101, prestige_code::kListened) == order_reason::kNotPossible);
+}
+
+TEST_CASE("Prestige: seasons close with the houses' account, and the rank moves one step at most") {
+    FoundingSetup s = founding(42);
+    World& world = *s.world;
+    std::int32_t closes = 0;
+    std::uint8_t rank = s.prestige->castro(s.founded)->rank;
+    const std::int64_t start = world.days_elapsed();
+    std::size_t next = world.events().events().size();
+    for (int d = 0; d < 3 * kDaysPerYear; ++d) {
+        world.step_days(1);
+        const CastroPrestige* c = s.prestige->castro(s.founded);
+        REQUIRE(c != nullptr);
+        CHECK(c->prestige >= 0);
+        CHECK(c->prestige <= 100);
+        CHECK(c->mean_trust >= 0);
+        CHECK(c->mean_trust <= 100);
+        CHECK(std::abs(static_cast<int>(c->rank) - static_cast<int>(rank)) <= 1);
+        if (c->rank > rank) CHECK(world.days_elapsed() - start >= kDaysPerYear);  // not up in the first year (P652)
+        rank = c->rank;
+        for (; next < world.events().events().size(); ++next) {
+            const Event& e = world.events().events()[next];
+            if (e.kind == event_kind::kPrestigeSeason) {
+                CHECK(e.subject == s.founded);
+                ++closes;
+            }
+        }
+    }
+    CHECK(closes >= 8);  // twelve closes, most with a change
+}
+
+TEST_CASE("Prestige: same seed and orders give the same world; save, load and continue is identical") {
+    FoundingSetup a = founding(7);
+    FoundingSetup b = founding(7);
+    play(a, 200);
+    play(b, 200);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    CHECK(a.prestige->state_hash() == b.prestige->state_hash());
+    CHECK(a.prestige->castro(a.founded)->commands > 0);
+
+    const std::vector<std::byte> save = a.world->save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    loaded.step_days(3);  // a world that already ran
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == a.world->state_hash());
+    a.world->step_days(200);
+    loaded.step_days(200);
+    CHECK(loaded.state_hash() == a.world->state_hash());
+    CHECK(systems.prestige->state_hash() == a.prestige->state_hash());
+    CHECK(*systems.prestige->castro(a.founded) == *a.prestige->castro(a.founded));
+}
+
+TEST_CASE("Prestige: imposing needs «Mandas» and a lost vote of this season") {
+    FoundingSetup s = founding(42);
+    World& world = *s.world;
+    // An order 751 aimed at nothing.
+    OrderRequest impose;
+    impose.day = world.days_elapsed() + 1;
+    impose.kind = order_kind::kImpose;
+    impose.target = 12345;
+    const OrderId bad = world.submit_order(impose);
+    world.step_days(1);
+    CHECK(world.orders().find(bad)->status == OrderStatus::kRejected);
+    CHECK(world.orders().find(bad)->reason == order_reason::kInvalidTarget);
+    // The price grows with the weight against.
+    CHECK(s.prestige->impose_price(Fixed::zero()) == s.prestige->data().params.impose_min);
+    CHECK(s.prestige->impose_price(Fixed::one()) == s.prestige->data().params.impose_max);
+    // Without «Mandas», even a lost vote is not imposed: find one by proposing.
+    const std::int64_t next = s.assembly->next_assembly_day(world, world.days_elapsed());
+    REQUIRE(next > world.days_elapsed());
+    world.step_days(next - world.days_elapsed() - 1);
+    std::vector<OrderId> proposed;
+    const Season season = season_of(date_from_days(world.config().start_year, next).day_of_year);
+    for (const Proposal& p : s.assembly->data().proposals) {
+        if (!p.in_season(season)) continue;
+        bool neighbour = false;
+        for (const ProposalParam& q : p.params) neighbour = neighbour || q.neighbour;
+        if (neighbour) continue;
+        for (const ProposalOption& opt : p.options) {
+            if (opt.is_default || !opt.has_params) continue;
+            OrderRequest r;
+            r.day = next;
+            r.kind = p.kind;
+            r.target = s.founded;
+            for (std::size_t i = 0; i < p.params.size(); ++i) r.params[i] = opt.params[i];
+            const OrderId id = world.submit_order(r);
+            if (id != kNoOrder) proposed.push_back(id);
+            break;
+        }
+    }
+    world.step_days(1);
+    for (const OrderId id : proposed) {
+        const Order* o = world.orders().find(id);
+        if (o->status != OrderStatus::kRejected) continue;
+        if (o->reason != order_reason::kPostponed && o->reason != order_reason::kDeclined) continue;
+        REQUIRE(s.assembly->imposable(world, id) != nullptr);
+        impose.day = world.days_elapsed() + 1;
+        impose.target = id;
+        const OrderId tried = world.submit_order(impose);
+        world.step_days(1);
+        CHECK(world.orders().find(tried)->status == OrderStatus::kRejected);
+        CHECK(world.orders().find(tried)->reason == order_reason::kNotPossible);  // «Te escuchan» at most in year 1
+        break;
+    }
+}

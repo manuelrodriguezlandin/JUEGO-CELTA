@@ -2167,6 +2167,42 @@ def check_life(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
 
 
+PRESTIGE_PARAMETERS = {
+    "prestigio_inicial": ("prestigio", 0, 100, "int"), "prestigio_casa_bien": ("prestigio", 0, 20, "int"),
+    "prestigio_casa_mal": ("prestigio", 0, 20, "int"), "mandar_min": ("prestigio", 0, 100, "int"),
+    "mandar_max": ("prestigio", 0, 100, "int"), "mandar_razon_fuerte": ("prestigio", 0, 100, "int"),
+    "imponer_min": ("prestigio", 0, 100, "int"), "imponer_max": ("prestigio", 0, 100, "int"),
+    "rango_te_escuchan": ("confianza", 0, 100, "int"), "rango_te_siguen": ("confianza", 0, 100, "int"),
+    "rango_mandas": ("confianza", 0, 100, "int"), "confianza_casa_bien": ("confianza", 0, 20, "int"),
+    "confianza_casa_mal": ("confianza", 0, 20, "int"), "confianza_mandar": ("confianza", 0, 50, "int"),
+    "confianza_imponer": ("confianza", 0, 50, "int"), "estaciones_voz_rival": ("estaciones", 1, 12, "int"),
+    "encargos_casa_cargada": ("encargos", 1, 100, "int"),
+}
+
+
+def check_prestige(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::prestige_from_json (sim/src/prestige.cpp), file mando.json (ADR 0062)."""
+    seen: dict = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        if rec.get("tipo") != "parametro":
+            errors.append(f"{where}: 'tipo' debe ser 'parametro'")
+            continue
+        check_named_parameters(rel, where, rec, PRESTIGE_PARAMETERS, seen, errors)
+    for rid in PRESTIGE_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    if len(seen) == len(PRESTIGE_PARAMETERS):
+        if seen["mandar_min"] > seen["mandar_max"]:
+            errors.append(f"{rel}: mandar_min no puede ser mayor que mandar_max")
+        if seen["imponer_min"] > seen["imponer_max"]:
+            errors.append(f"{rel}: imponer_min no puede ser mayor que imponer_max")
+        if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
+            errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -2175,7 +2211,7 @@ SCHEMA_CHECKS = {
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
-    "zonas": check_zones,
+    "zonas": check_zones, "mando": check_prestige,
 }
 
 
