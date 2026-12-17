@@ -85,6 +85,7 @@ Objetivo: **un año de juego en menos de 2 s de núcleo** en el PC (el PC del di
 | construcción (0043) | ≤ 150 ns | 103 (fundación, 50 años; 66 a 10 años) |
 | necesidades (0047) | ≤ 100 ns | 36 (fundación, un año; 84 por persona con necesidades) y 44 en un castro de 6 000 con sistemas ; con A2a (0049, mojarse y salud): 59–62 en la fundación, **153 ns por persona con necesidades, objetivo ≤ 150 pendiente** (150 en la última medida, con la máquina cargada), y la agenda pasa de 620 a 645 con la lluvia |
 | zonas y encargos (0055) | ≤ 100 ns | 68 en la fundación con la propuesta de `zona sugerir` (dos años; 0,7 sin zonas marcadas), y la agenda pasa de 608 a 694 (tras la revisión de Roi, P519–P521; con la máquina cargada) |
+| mando: prestigio y rangos (0062) | ≤ 50 ns | 10,5 en la fundación con las zonas sugeridas (diez años; 69 vivas de media contando Alto do Castro, unos 24 por persona del castro), 0,6 sin mando; casi todo es leer el registro del día y el cierre de cada estación |
 | **total del núcleo** | **≤ 2 500 ns** | **1 800** |
 
 - Con 2,5 µs por persona-día, 2 s por año dan para **unas 2 200 personas simuladas al detalle** (hoy, con 1,8 µs, unas 3 000). Más allá, el mundo vivo tiene que ir **por niveles de detalle** (agregado lejos del jugador), como dice la visión.

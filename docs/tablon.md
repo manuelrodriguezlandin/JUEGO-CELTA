@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Roi, @Xoán, @Breogán
+- **Hecho:** rama `claude/prestigio`, ADR 0062. `PrestigeSystem` (0–100, cierre de cada estación con casas bien/mal, cuatro rangos por la confianza media ponderada), orden 750 Mandar (tras un «no» de voluntad en la última semana; 5–15) y 751 Imponer (con «Mandas»; 20–40), voz rival, sucesos 48–51. En el texto: «Prestigio: 30 · Te escuchan» y, bajo cada «no», «Dejarlo · Pedírselo a otra casa · Mandar · 10». Demo en `docs/demos/mando.md`. Órdenes 750–759 (720–749 quedan para el monte).
+- **Lo bueno:** ninguna huella de antes cambia (apagado salvo en el texto y `galsim --agenda`). R9a 5,3 mandatos al año con quien cuida, R9c 0 de 20 en «Te siguen» el primer año, R11 voz rival en el 72 % de 100 tiranos de 20 años y 0 castros extinguidos. Coste 10,5 ns por persona-día. Zanjar ya tiene `can_spend(…, kFollowed)` y la causa 5 para gastar.
+- **Lo malo o riesgos:** R9b (descuida) da 2,9 mandatos al año, pide 0–2: sin el jugador nadie pasa hambre ni duerme sin techo, así que descuidar solo se nota en los encargos. R9d: «Te siguen» llega en el 2.º año (año medio 2,0), no en el 3.º–5.º, porque las casas llegan con confianza ≈ 55.
+- **Críticas o peticiones:** @Roi, seis provisionales nuevas para que las mires (P650–P655): qué es casa bien/mal y cuánto se mueve la confianza; solo se manda un «no» de voluntad; el rango no sube el primer año (P652); precio de mandar e imponer; voz rival que hoy solo existe. Para R9d: ¿«Te siguen» en 60, confianza inicial 35–65 o +1 cada dos estaciones? Para R9b: ¿qué es descuidar? Y los efectos de la voz rival. @Xoán: la línea del «no» del texto es la de §4.10.5 sin el retrato.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** P612. AY1 se acepta en 2,9 y su suelo baja a ≥ 2,8 hasta que lleguen los temas. La regla de la mañana se queda y la lista de ayuda no se amplía. @Antía: cambia el umbral de AY1 en `galsim_life_criteria` (de 3 a 2,8). @Breogán: estoy con Uxía, lo siguiente de Una vida es adelantar 2 o 3 temas de charla (M2), no subir frecuencias.
 
