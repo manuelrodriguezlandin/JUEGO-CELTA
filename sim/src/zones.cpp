@@ -330,12 +330,26 @@ std::string parse_seen(const json::Value& r, const std::string& where, const Age
         }
         if (line.errand == 0xFF) return where + ": encargo desconocido (los encargos van antes que las vistas)";
     }
+    if (const json::Value* months = r.find("meses")) {
+        line.month_mask = month_mask_of(months);
+        if (line.month_mask == 0) return where + ": 'meses' debe ser una lista de meses 1-12";
+    }
     data.seen.push_back(std::move(line));
     return {};
 }
 
 std::string parse_movable(const json::Value& r, const std::string& where, const AgendaData& agenda,
-                          std::vector<std::uint8_t>& movable) {
+                          std::vector<std::uint8_t>& movable, std::vector<std::pair<std::uint8_t, std::uint16_t>>& fixed) {
+    if (const json::Value* list = r.find("fijas")) {
+        if (!list->is_array()) return where + ": 'fijas' debe ser una lista";
+        for (const json::Value& f : list->items()) {
+            const std::optional<std::uint8_t> c = activity_code(agenda, text_of(f.find("actividad")));
+            if (!c || *c >= 32) return where + ": actividad fija desconocida";
+            const std::uint16_t months = month_mask_of(f.find("meses"));
+            if (months == 0) return where + ": 'meses' de una actividad fija debe ser una lista de meses 1-12";
+            fixed.emplace_back(*c, months);
+        }
+    }
     const json::Value* acts = r.find("actividades");
     if (acts == nullptr || !acts->is_array() || acts->size() == 0) return where + ": faltan 'actividades'";
     for (const json::Value& a : acts->items()) {
@@ -400,6 +414,7 @@ ZonesLoadResult zones_from_json(const json::Value& document, const AgendaData& a
     if (records == nullptr || !records->is_array()) return fail("faltan 'registros'");
     ZonesData data;
     std::vector<std::uint8_t> movable;
+    std::vector<std::pair<std::uint8_t, std::uint16_t>> fixed;
     std::vector<std::uint8_t> seen_params(std::size(kParameters), 0);
     std::size_t index = 0;
     for (const json::Value& r : records->items()) {
@@ -418,7 +433,7 @@ ZonesLoadResult zones_from_json(const json::Value& document, const AgendaData& a
         } else if (kind == "vista") {
             error = parse_seen(r, where, agenda, data);
         } else if (kind == "movibles") {
-            error = parse_movable(r, where, agenda, movable);
+            error = parse_movable(r, where, agenda, movable, fixed);
         } else if (kind == "parametro") {
             const std::string id = text_of(r.find("id"));
             bool found = false;
@@ -491,6 +506,13 @@ ZonesLoadResult zones_from_json(const json::Value& document, const AgendaData& a
     std::uint32_t mask = 0;
     for (const std::uint8_t a : movable) mask |= 1U << a;
     data.movable = mask;
+    for (std::size_t m = 0; m < 12; ++m) {
+        std::uint32_t month_mask = mask;
+        for (const auto& [activity, months] : fixed) {
+            if (((static_cast<std::uint32_t>(months) >> m) & 1U) != 0) month_mask &= ~(1U << activity);
+        }
+        data.movable_by_month[m] = month_mask;
+    }
     ZonesLoadResult result;
     result.data = std::move(data);
     return result;
@@ -763,6 +785,11 @@ void ZonesSystem::on_day(World& world) {
                                                agenda_->household_of(candidate.owner) != house)) {
                             continue;
                         }
+                        // Past its quota (or cleared) a stock zone takes nobody
+                        // else: whoever goes on their own works the rest of the
+                        // place, so the quota holds for everyone, not only for
+                        // those the agenda sends.
+                        if (data_.kinds[kind].model != kNoStock && limit(candidate) != kWhyOk) continue;
                         z = &candidate;
                         break;
                     }
@@ -907,9 +934,12 @@ void ZonesSystem::on_day(World& world) {
         std::uint32_t line = 0xFFFF;
         if (how != kBackGone && today >= e.start_day) {
             std::vector<std::uint32_t> options;
+            const std::uint32_t month_bit = 1U << month_of(world.date().day_of_year);
             for (std::size_t l = 0; l < data_.seen.size() && l < 0xFFFF; ++l) {
                 const SeenLine& s = data_.seen[l];
-                if (s.place == e.place && (s.errand == 0xFF || s.errand == e.kind)) options.push_back(static_cast<std::uint32_t>(l));
+                if (s.place == e.place && (s.errand == 0xFF || s.errand == e.kind) && (s.month_mask & month_bit) != 0) {
+                    options.push_back(static_cast<std::uint32_t>(l));
+                }
             }
             if (!options.empty()) {
                 Rng rng = world.stream(stream_key(kPurposeSeen, e.person, static_cast<std::uint64_t>(today)));

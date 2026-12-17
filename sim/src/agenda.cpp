@@ -1662,7 +1662,7 @@ void AgendaSystem::plan_today(const World& world) {
                                           kind.activities.end();
                     std::uint64_t cls = 0;
                     if (!same) {
-                        if (slot.activity < 32 && ((zd.movable >> slot.activity) & 1U) != 0) {
+                        if (slot.activity < 32 && ((zd.movable_by_month[static_cast<std::size_t>(month)] >> slot.activity) & 1U) != 0) {
                             cls = 1;
                         } else {
                             if (slot.activity < 32) ++busy[slot.activity];

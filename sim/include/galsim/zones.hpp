@@ -216,6 +216,7 @@ struct ErrandKind {
 struct SeenLine {
     std::uint8_t place = 0;
     std::uint8_t errand = 0xFF;  // 0xFF: any errand
+    std::uint32_t month_mask = 0x0FFF;  // months it is told in ("meses", optional; bit 0 = January)
     std::string text;
 };
 
@@ -254,6 +255,9 @@ public:
     // rest and the chores that can wait. Field work, building, herding and
     // caring are not taken ("En la siega no sobra nadie").
     std::uint32_t movable = 0;
+    // The same by month (0 = January): "fijas" takes an activity out of the
+    // list in its months (P519: whoever gathers in August-November stays).
+    std::array<std::uint32_t, 12> movable_by_month{};
 
     std::uint8_t kind_for(std::uint8_t activity, std::uint8_t place) const noexcept;
     const ZonePlace* place(std::uint8_t agenda_place) const noexcept;

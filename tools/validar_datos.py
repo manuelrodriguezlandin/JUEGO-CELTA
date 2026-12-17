@@ -2034,6 +2034,8 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
             check_text(where, rec, "texto", errors)
             if "encargo" in rec and rec.get("encargo") not in errands:
                 errors.append(f"{where}: encargo desconocido (los encargos van antes que las vistas)")
+            if "meses" in rec and not months_ok(rec.get("meses")):
+                errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12")
         elif kind == "movibles":
             movable = True
             acts = rec.get("actividades")
@@ -2041,6 +2043,11 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'actividades' debe ser una lista de actividades de actividades.json")
             elif any(activities.index(a) >= 32 for a in acts):
                 errors.append(f"{where}: actividad movible con código >= 32")
+            fijas = rec.get("fijas", [])
+            if not isinstance(fijas, list) or any(
+                    not isinstance(f, dict) or f.get("actividad") not in activities or not months_ok(f.get("meses"))
+                    for f in fijas):
+                errors.append(f"{where}: 'fijas' debe ser una lista de {{actividad, meses 1-12}}")
         elif kind == "parametro":
             check_named_parameters(rel, where, rec, ZONES_PARAMETERS, seen, errors)
         else:

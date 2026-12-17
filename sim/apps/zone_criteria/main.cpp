@@ -102,7 +102,8 @@ void season_of(const ZonesSystem& zones, SettlementId castro, Totals& t) {
 
 enum class Arm { kWithout, kWith, kErrands };
 
-Totals play(std::uint64_t seed, std::int32_t years, Arm arm, double* hunt_share = nullptr) {
+// shares: lowest stock / K at the end of a year of the hunting [0] and fishing [1] zones.
+Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 2>* shares = nullptr) {
     FoundingOptions options;
     options.zones = true;
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
@@ -121,19 +122,19 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, double* hunt_share 
     const std::int64_t days = std::int64_t{years} * kDaysPerYear;
     std::int32_t season = static_cast<std::int32_t>(galsim::season_of(world.date().day_of_year));
     Totals current;
-    // The hunting zone's stock as a share of its K, lowest at the end of each year.
-    const auto hunt_now = [&]() {
+    // A stock zone's stock as a share of its K.
+    const auto share_now = [&](std::uint8_t kind) {
         double share = 2;
         for (const Zone& z : zones.zones()) {
-            if (z.kind != kHunt || !z.open || z.settlement != castro) continue;
+            if (z.kind != kind || !z.open || z.settlement != castro) continue;
             const ZoneSite& site = zones.data().sites[z.site];
-            const ZoneKind& k = zones.data().kinds[kHunt];
+            const ZoneKind& k = zones.data().kinds[kind];
             const double cap = site.hectares.to_double() * k.stock_per_ha.to_double() * site.quality.to_double();
             share = std::min(share, z.stock.to_double() / cap);
         }
         return share;
     };
-    if (hunt_share != nullptr) *hunt_share = 2;
+    if (shares != nullptr) *shares = {2, 2};
     const std::int64_t first_event = static_cast<std::int64_t>(world.events().events().size());
     for (std::int64_t d = 0; d < days; ++d) {
         if (arm == Arm::kErrands && d % 10 == 5) {
@@ -168,7 +169,10 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, double* hunt_share 
             current.add(before);
             season = now;
         }
-        if (hunt_share != nullptr && (d + 1) % kDaysPerYear == 0) *hunt_share = std::min(*hunt_share, hunt_now());
+        if (shares != nullptr && (d + 1) % kDaysPerYear == 0) {
+            (*shares)[0] = std::min((*shares)[0], share_now(kHunt));
+            (*shares)[1] = std::min((*shares)[1], share_now(kFish));
+        }
         // Today.
         for (const Zone& z : zones.zones()) {
             if (!z.open || z.settlement != castro) continue;
@@ -326,14 +330,19 @@ int main(int argc, char** argv) {
     }
     std::printf("\n");
 
-    // R6: the hunting zone with its prudent quota, 20 years.
+    // R6: the hunting and fishing zones with their prudent quotas, 20 years.
     double min_share = 2;
+    double min_fish = 2;
     for (int s = 0; s < longs; ++s) {
-        double share = 0;
-        play(static_cast<std::uint64_t>(5000 + s), 20, Arm::kWith, &share);
-        min_share = std::min(min_share, share);
+        std::array<double, 2> shares{};
+        play(static_cast<std::uint64_t>(5000 + s), 20, Arm::kWith, &shares);
+        min_share = std::min(min_share, shares[0]);
+        min_fish = std::min(min_fish, shares[1]);
     }
-    if (longs > 0) std::printf("  caza con cupo prudente, 20 años: la reserva más baja (a fin de año) queda al %.0f %% de K\n", 100 * min_share);
+    if (longs > 0) {
+        std::printf("  con cupo prudente, 20 años: la reserva más baja (a fin de año) queda al %.0f %% de K en la caza y al %.0f %% en la pesca\n",
+                    100 * min_share, 100 * min_fish);
+    }
 
     struct Criterion {
         const char* id;
@@ -344,14 +353,14 @@ int main(int argc, char** argv) {
         {"Z1", "con zonas, los campos quedan más cerca: al menos un 25 % menos de camino por hora", field_walk_with <= 0.75 * field_walk_without},
         {"Z2", "con zonas, más leña por hora de trabajo y camino (al menos un 10 % más)", wood_hour_with >= 1.1 * wood_hour_without},
         {"Z3", "con zonas, más leña (+20 %) y piedra que sin ellas", wood_with >= 1.2 * wood_without && with.yield[kStone] > without.yield[kStone]},
-        {"Z4", "con zonas, más kcal por hora en caza, pesca y recolección (+5 %), y el total no baja más de un 5 %",
-         per_hour_with >= 1.05 * per_hour_without && kcal_with >= 0.95 * kcal_without},
+        {"Z4", "con zonas, más kcal por hora en caza, pesca y recolección (+5 %), y el total no baja (P519)",
+         per_hour_with >= 1.05 * per_hour_without && kcal_with >= kcal_without},
         {"Z5", "con zonas, el descanso no cae más de 5 puntos", rest_with >= rest_without - 5},
         {"Z6", "con zonas, no hay más hambre (personas-día sin su ración, +1 punto como mucho)", hungry_with <= hungry_without + 1},
         {"Z7", "R4: encargos rechazados entre el 10 y el 30 %", refusals >= 10 && refusals <= 30},
         {"Z8", "cuando falta gente en una zona hay motivo, y la siega, las obras o el ganado se notan", with.busy_days > 0},
-        {"Z9", "R6 (parte 1): la caza con cupo prudente deja la reserva por encima del 60 % de K en 20 años",
-         longs == 0 || min_share >= 0.6},
+        {"Z9", "R6 (parte 1): la caza y la pesca con cupo prudente dejan la reserva por encima del 60 % de K en 20 años",
+         longs == 0 || (min_share >= 0.6 && min_fish >= 0.6)},
     };
     bool all = true;
     std::printf("\nCriterios:\n");

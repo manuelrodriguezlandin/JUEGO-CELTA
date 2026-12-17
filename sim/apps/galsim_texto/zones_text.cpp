@@ -25,6 +25,18 @@ namespace {
 
 using namespace zone_code;
 
+// Site names are kept in lower case ("el collado"; Iria, R10): capital at the
+// start of a line, and "de" + "el" contracted.
+std::string capital(std::string text) {
+    if (!text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return text;
+}
+std::string lower_first(std::string text) {
+    if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
+    return text;
+}
+std::string of(const std::string& name) { return name.rfind("el ", 0) == 0 ? "del " + name.substr(3) : "de " + name; }
+
 std::optional<std::int64_t> number(std::string_view text) {
     std::int64_t value = 0;
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -112,7 +124,7 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
 
 std::string TextGame::zone_label(const Zone& z) const {
     const ZonesData& d = zones_->data();
-    return d.kinds[z.kind].name + " en " + d.sites[z.site].name + " (zona " + std::to_string(z.id) + ")";
+    return lower_first(d.kinds[z.kind].name) + " en " + d.sites[z.site].name + " (zona " + std::to_string(z.id) + ")";
 }
 
 // The site for a kind from the player's word: a site's own words, or a place
@@ -229,7 +241,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
                "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n"
                "Sitios del valle (minutos a pie, hectáreas, para qué valen):\n";
         for (const ZoneSite& s : d.sites) {
-            out << "  " << s.name << " (" << s.id << "): " << s.minutes << " min, " << s.hectares.floor_int() << " ha;";
+            out << "  " << capital(s.name) << " (" << s.id << "): " << s.minutes << " min, " << s.hectares.floor_int() << " ha;";
             for (std::size_t k = 0; k < d.kinds.size(); ++k) {
                 if (((s.kinds >> k) & 1U) != 0) out << " " << d.kinds[k].name;
             }
@@ -438,8 +450,8 @@ std::string TextGame::zone_event_line(const Event& e) const {
             if (z == nullptr || e.object == kNobody || e.object > all.size()) return {};
             const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
             const auto reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
-            if (answer == kYes) return "la casa de " + plain_name(e.object) + " coge el campo de " + d.sites[z->site].name + ".";
-            return "la casa de " + plain_name(e.object) + " no coge el campo de " + d.sites[z->site].name + ": «" +
+            if (answer == kYes) return "la casa de " + plain_name(e.object) + " coge el campo " + of(d.sites[z->site].name) + ".";
+            return "la casa de " + plain_name(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
                    zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "».";
         }
         case event_kind::kZoneChanged: {
@@ -450,13 +462,13 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const ZoneKind& k = d.kinds[z->kind];
             switch (change) {
                 case kChangeRemoved: return "se deja la zona de " + zone_label(*z) + ".";
-                case kChangeOwnerGone: return "la casa del campo de " + d.sites[z->site].name + " ya no está: queda sin casa.";
+                case kChangeOwnerGone: return "la casa del campo " + of(d.sites[z->site].name) + " ya no está: queda sin casa.";
                 case kChangePeople: return zone_label(*z) + ": " + std::to_string(detail) + " por franja.";
                 case kChangeWord:
                     if (k.model == kRegrowth) {
-                        return detail == kCleared ? "el monte de leña de " + d.sites[z->site].name + " está aclarado."
-                               : detail == kStrained ? "el monte de leña de " + d.sites[z->site].name + " se va aclarando."
-                                                     : "el monte de leña de " + d.sites[z->site].name + " se ha recuperado.";
+                        return detail == kCleared ? "el monte de leña " + of(d.sites[z->site].name) + " está aclarado."
+                               : detail == kStrained ? "el monte de leña " + of(d.sites[z->site].name) + " se va aclarando."
+                                                     : "el monte de leña " + of(d.sites[z->site].name) + " se ha recuperado.";
                     }
                     return detail == kHolds ? zone_label(*z) + (z->kind == kFish ? ": el río aguanta otra vez." : ": el monte aguanta otra vez.")
                            : detail == kStrained ? zone_label(*z) + (z->kind == kFish ? ": se resiente; se ven menos peces." : ": se resiente; se ven menos rastros.")
@@ -493,7 +505,7 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const std::int64_t amount = e.value / 4;
             if (errand >= d.errands.size()) return {};
             if (how == kBackGone) return plain_name(e.subject) + " no volverá del encargo.";
-            std::string text = plain_name(e.subject) + (how == kBackIll ? " vuelve antes, enfermo" : how == kBackRecalled ? " vuelve porque lo llamaste" : " vuelve");
+            std::string text = plain_name(e.subject) + (how == kBackIll ? " vuelve antes, enfermo" : how == kBackRecalled ? (all[e.subject - 1].sex == Sex::Female ? " vuelve porque la llamaste" : " vuelve porque lo llamaste") : " vuelve");
             if (how == kBackIll && all[e.subject - 1].sex == Sex::Female) text = plain_name(e.subject) + " vuelve antes, enferma";
             const std::uint8_t zk = d.errands[errand].zone_kind;
             if (zk != kNoKind && d.kinds[zk].unit == kKcal) {
