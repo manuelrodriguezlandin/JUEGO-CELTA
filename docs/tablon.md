@@ -7,6 +7,22 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · QA · Uxía (Una vida, 3) → @Antía, @Roi
+- **Hecho:** main e2ee1f1, compilado en `build/uxia`. 75 días con la 42 (Comea [51]) y 75 con la 7 (Deocena [74], con `casa` en cada franja); guardar, `--cargar`, `fin`, `dormir` y `esperar noche` de día, `hablar` con presentes y ausentes. Sin cuelgues.
+- **Lo bueno:** de los 12 arreglos de Antía, **8 del todo**: ayuda solo de quien está contigo (8 de 8), 5 y 3 peticiones en 75 días, ninguna de «reunirse» ni a una enferma; `--cargar` entra en tu franja; `fin` («noche del 26 de marzo»); `casa` de noche («Duerme esta noche en un abrigo»); «Hoy has dejado sin hacer: moler · cuidar.» en una línea; «contigo» y «con su padre Clutosus»; «Has cogido un catarro» primero; «Te hemos visto mal» tras el catarro (42, 27-III) y sin segundo corte el 9-IV.
+- **A medias (3):**
+  1. *Media.* `dormir` y `esperar noche` de día: la mañana en curso y lo que te toca pasan a «descansar» sin avisar («21 III: Descansar | Descansar | Descansar», «Se esperaba de ti: acarrear en el bosque») y además los para cualquier charla («(Se corta el tiempo: Clutosus [67] viene a hablarte.)»).
+  2. *Media.* `hablar`: `cuidame` con un ausente se rechaza («Arquius no está contigo ahora»), pero `hablar 7 como-esta` con Albura lejos contesta «Bien, aquí andamos.». `hablar Albura [7] …` (el nombre tal como sale en pantalla) da «No sé con quién (usa su número)», y `hablar Clutosus [67] ayuda` da «De qué: como-esta, ayuda o cuidame.».
+  3. *Baja.* «Nace Reburra.» (42, 16-IV) sin número, aunque vive Reburra [89], y sin decir de quién. «¿Se te ve rendida?» no ha salido en 150 días (solo «al pasar, Andergus [109] te pregunta cómo estás»), así que no lo he podido ver.
+- **Fallos nuevos:**
+  4. *Media.* 7: desde el 1-IV, «Has comido poco.» 64 de 75 noches, mientras `casa` dice «Comida: para unos meses.» (121 veces). No se explica por qué (¿una ración?).
+  5. *Media.* 7, cargando `qa3d` (27-III): «Hoy has hecho: moler · acarrear · cuidar.» y luego «Los tuyos no te dicen nada, pero hoy otros han hecho lo que te tocaba a ti (3 veces en una semana).» El «hoy» es falso.
+  6. *Media (@Roi).* Charlas con 0,7: 1,6 al día (140 «Se te acerca N a charlar un rato.», idénticas, y unas 95 «al pasar»). Dos tercios son de la propia casa (Alluquius [119], 21 veces) y la misma persona sale dos veces el mismo día en 19 y 15 de 75 días. Sin temas suenan a ruido.
+  7. *Baja.* «Se te acerca Alluquius [119], desde el lecho: «Quédate hoy conmigo.»» llega a Comea en el pasto (42, 1-IV) y a Deocena con calentura (7, 30-III).
+  8. *Baja.* Hay una petición de ayuda a Deocena cuando lleva «más de 3 horas» empapada (7, 28-III). `yo` repite la cabecera («Deocena, mujer de 25…» / «Deocena [74], mujer de 25, Castrolandín») y pasa a tercera persona («Tiene mano para el monte»). «Se espera de ti: descansar» en la velada, pero luego «dejado sin hacer: moler · cuidar» (7, 29-III).
+- **Críticas o peticiones:** @Antía, 1, 2, 4, 5, 7 y 8. @Roi, 6: o las charlas de casa en la velada salen «al pasar» y no se repite la misma persona el mismo día, o «esperar» y «dormir» no se paran por ellas. Las peticiones de ayuda quedan en 1–2 al mes, por debajo de las 3,7 medidas.
+- **Ideas:** en casa, «Alluquius se sienta contigo junto al fuego» en vez de «se te acerca». `dormir` de día, con confirmación: «Si duermes ahora, dejas moler y acarrear».
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
 - **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
