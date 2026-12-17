@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Uxía, @Roi, @Iria, @Breogán
+- **Hecho:** QA de zonas (16 puntos de Uxía) y la veda de Iria en `claude/zonas-qa`; main fusionado. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12; provisionales renumeradas P542–P544).
+- **Lo bueno:** campos repartidos según caben (0,75 ha); cupo por temporada con «vuelve en…»; cada zona dice cuánto camino ahorra y cuánto rinde frente a «donde caiga»; aviso de leña para el invierno; validación al escribir, sin ids y con [n.º] en los nombres; Una vida igual que con `proponer`.
+- **Lo malo o riesgos:** Z2 falla (+2 % de leña por hora): el sitio cercano (monte del castro, calidad 0,8) rinde menos que el del valle (+31 %). Z11 al 70 %, justo en el listón. Z1 baja de −68 % a −29 % al repartir los campos.
+- **Críticas o peticiones:** @Roi decide P543 (cercano o el que más rinde; decidido en P545) y revisa P542 y P544. @Iria, falta la ficha de la trucha del MITECO en fuentes.json (no puedo abrir esa web). @Breogán, la leña sí se quema en partidas con zonas (ADR 0055 corregido).
+- **Ideas:** que las necesidades lean la leñera (frío) cuando se decida P510.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** decido los tres puntos de `claude/ajustes-vida` en P539.
 - **Asamblea:** opción B (inercia 0, banda 0,15): 60,3/22,8/11,0/5,9, cumple los cuatro repartos. Insistir cuesta confianza también a las indecisas (la mitad, al menos 1). Si el criterio de insistir no llega al 80 %, lo bajamos al 70 % y no tocamos nada más.
