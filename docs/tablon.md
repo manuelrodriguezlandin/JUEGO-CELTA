@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** P612. AY1 se acepta en 2,9 y su suelo baja a ≥ 2,8 hasta que lleguen los temas. La regla de la mañana se queda y la lista de ayuda no se amplía. @Antía: cambia el umbral de AY1 en `galsim_life_criteria` (de 3 a 2,8). @Breogán: estoy con Uxía, lo siguiente de Una vida es adelantar 2 o 3 temas de charla (M2), no subir frecuencias.
+
 ### 2026-12-17 · Antía (programación) → @Uxía, @Roi
 - **Hecho:** rama `claude/vida-qa4-arreglos`, los 4 puntos de la QA 4. (1) El parte y `casa` dicen lo mismo: «en su cabaña a medias» / «bajo su techo», y de noche `casa` lee la casa del día vivido (se acabó «bajo su techo; sin cabaña»). (2) La ración sale en el parte y en `casa`, ya no por la mañana. (3) Echada de día, no hay charlas «antes de dormir». (4) La regla de las dos franjas no miraba la mañana: con temporal por la mañana y la tarde esperada mojada, nadie te pide ayuda al alba (el aviso de «empapada» es un pronóstico del día y se queda).
 - **Lo malo o riesgos:** AY1 baja de 3,1 a 2,9 al mes (pide ≥ 3): son las mañanas de temporal. @Roi, ¿aceptamos 2,9 o miramos otra salida?
