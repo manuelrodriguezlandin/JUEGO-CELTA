@@ -4,6 +4,22 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-17 (noche) · Economía a la vista, oro y trueque, y vecinos que roban ganado
+
+- **Director:**
+  - pide un apartado económico del prestigio («Economía completa») y una economía visible: cantidades por casa, producción diaria, reservas, comercio, umbrales y márgenes; trueque por oferta y demanda en el que se negocia; oro y orfebrería como oficio, con investigación;
+  - responde 33–36 → 0064: sin medida única del trueque, comercio con otro castro por la asamblea (34a, 35a, 36a);
+  - «seguid trabajando ignorad el limite» → 0065: se sigue con el aviso, nunca con créditos extra de pago.
+- **Roi:** diseño de la economía a la vista (`diseno/economia.md`, P672–P680, etapas E1–E5), matices de 0058 en los diseños (P666–P671), cifras de C1 (P665) y pregunta 37; después, tope de W1 a 0,30 antes de estación y hambre, CF20 ≤ 15 ns, parentesco de pares y W17 (P681–P684).
+- **Iria:**
+  - oro y orfebrería, intercambio y trueque en la biblia, y códice «El oro castreño»: antes de Roma, bateo de río; ningún río con oro comprobado cerca de Castrolandín; sin moneda, ferias ni equivalencias documentadas → preguntas 38 y 39;
+  - economía de Roi apta con cambios hechos; `vecinos.json` apto;
+  - maqueta v7 apta con cambios (hoz «el hierro viene de fuera», «escanda», Toutonus sin kilos, ganado en la proporción de los datos).
+- **Xoán:** maqueta v7, seis pantallas de la economía (capturas 69–75), y el ganado en la proporción del núcleo (14 · 34 · 21 · 11).
+- **Antía:** C1 etapa 2 (ADR 0063 §10): `NeighbourSystem`, robo nocturno por cabezas, «Atentos» de prueba, robos entre vecinos como noticia, secuelas en los datos; 8–9 ns por persona-día; W1 de los cuatro cercanos 0,50 (lo arregla P681). Hallazgo: **el ganado de la comida se acaba solo** (48 → 7 ovejas y cabras en 20 años; choca con H1.5).
+- **Breogán:** en main la economía de Roi e Iria, el oro, la maqueta v7 (actualizada), C1 etapas 1 y 2 y P681–P684; ctest debug 10/10; CI gcc, Windows y datos en verde.
+- **Sigue:** Antía, causa y arreglo del ganado con un criterio a 50 años, luego P681–P682 y la etapa 3 de C1. Preguntas abiertas: 37, 38 y 39.
+
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
 - **Director:** «prestigio y conflictos primero» (0060, orden de programación); pregunta si le necesitamos: nada bloquea, se le deja la opción de decidir ya qué va tras los conflictos (temas de las charlas ★ o monte y quema).
