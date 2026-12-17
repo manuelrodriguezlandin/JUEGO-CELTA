@@ -7,6 +7,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Breogán
+- **Hecho (rama `claude/diseno-0060`):** 0060 pasada a `conflictos.md`, `guerra.md`, `monte.md` y `modos-de-juego.md`. Quedan cerrados para programar C1 con G1 (`conflictos.md` §11 y `guerra.md` §9.1) y M1 del monte con el fuego (`monte.md` §5). Ya están los vecinos de Iria (Castrovite pasa a vecino lejano, de escala C). Provisionales P596–P608. Sin preguntas de rumbo nuevas.
+- **Lo bueno:** zanjar es caro y lo pueden rechazar justo las casas que te preocupan. Para quemar hay que esperar un día bueno, y el viento se sabe la víspera: ahí está el dilema. Pedir ir funciona como «ayuda».
+- **Lo malo o riesgos:** todo está sin medir. «Irte» como mudanza jugable queda fuera de la primera entrega de C1 (P600): los sistemas de la persona solo funcionan en el castro del jugador.
+- **→ Antía:** después de 27a: C1 y G1 (órdenes 800–803, 820–834 y la 603 «ir»; asamblea 113; `conflictos.json`, `vecinos.json` y `guerra.json`; CF1–CF21 y W1–W15 en `galsim_conflict_criteria`); M1 con el fuego (orden 720, asamblea 114, `monte.json`, lindes en `zonas.json` y MV1–MV16 en `galsim_monte_criteria`). Los códigos y la sintaxis los fijas tú.
+- **→ Xoán:** la tarjeta con «Zanjar · precio» y una palabra por casa («acata», «puede negarse», «difícil»); los vecinos en el mapa con su ficha; la tarjeta de la quema, con el humo, el suelo negro y la mancha. La mujer que va con la partida, con indumentaria documentada.
+- **→ Iria:** Sebil, como ruina y no como sexto vecino (P601), ¿de acuerdo? Revisa también: las cifras de parentesco de partida, cómo se reparten los robos entre los cuatro grupos de fuera, qué sitios son compartidos y qué lindes tiene cada uno (`monte.md` §5.4), «pedir que te vayas» (§7.1) y las razones del «no» al pedir ir. Y las entradas del códice: mujer en la incursión, zanjar y la quema. Ya he aplicado tus correcciones (Castrovite en `campanas.md` y `guerra.md`, *Germ.* 22, 0,4 ‰, la ventana y las edades).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** P592–P595 sobre la 28b (ADR 0059) y §13 de `construccion.md` (obras de piedra que faltan: zócalo, cercado de piedra seca, despedrega, casa de piedra desde el s. II a. C.).
 - **Lo bueno:** la leñera se nota y se arregla con zonas; la bellota da una decisión clara en otoño (marcar el robledal = almacén lleno).

@@ -1,8 +1,8 @@
 # Conflictos · Entre vecinos, entre castros y entre pueblos, y cómo cambias el desenlace (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana)**, sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana); al día con la ronda [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) el 17-12 por la tarde** (29c zanjar, 30a violencia rara, 31a vecinos simplificados, 32a quemar el monte; §11 cerrado para programar C1), sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»)._
 
-_Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento: el núcleo aún no tiene conflictos. Las preguntas de rumbo son la **29–32** de [`pendientes.md`](../decisiones/pendientes.md); el detalle, **P560–P573** en [`provisionales.md`](../decisiones/provisionales.md)._
+_Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento: el núcleo aún no tiene conflictos. Las preguntas de rumbo **29–32** están respondidas ([0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md)); el detalle, **P560–P573 y P596–P608** en [`provisionales.md`](../decisiones/provisionales.md)._
 
 ---
 
@@ -24,12 +24,14 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 | **Proponer una boda** entre las dos casas | **Vengarte** (robar de vuelta, pelear), con su coste |
 | **Plantarte** ante el otro castro | **Irte** a vivir con parientes de otro castro |
 | **Mandar** a la casa que no acata (prestigio, 27a) | **Llevarlo a la asamblea**, si encabezas tu casa |
+| **Zanjar** desde «Te siguen», pagando 10–25 de prestigio (29c) | |
+| **Pedir a un vecino respetado que medie** (31a) | |
 
-**Nada es seguro:** mediar sale más a menudo cuanto más te siguen las casas, pero puede fallar, y dar la razón a una casa sin testigos enfada a la otra. Intervenir cuesta prestigio, comida o ganado; no intervenir es gratis, pero el conflicto puede acabar mal.
+**Nada es seguro, salvo zanjar, y ni eso del todo:** mediar sale más a menudo cuanto más te siguen las casas, pero puede fallar, y dar la razón a una casa sin testigos enfada a la otra. Intervenir cuesta prestigio, comida o ganado; no intervenir es gratis, pero el conflicto puede acabar mal. **Zanjar** cierra el conflicto con tu arreglo si te lo has ganado (rango «Te siguen») y lo pagas, salvo que una casa que casi no confía en ti se niegue (§6.2).
 
 **Lo que no hay** (base histórica, Iria §9.9): juez con poder de castigar, multas escritas, ordalías, druidas ni pactos escritos antes de Roma. Quien media convence; su arma es la opinión de todos.
 
-**Lo que necesitamos que decidas (29–32):** cuánto puedes cambiar un desenlace (29), hasta dónde llega la violencia entre vecinos (30), si metemos ya a los demás vecinos de la comarca (31) y si se puede quemar el monte (32, del monte que vuelve).
+**Lo que decidiste (0060):** influyes siempre y zanjas si te lo has ganado (29c); violencia realista, rara y con consecuencias, también la venganza de tu persona en Una vida (30a); 3–5 vecinos simplificados de la comarca y «los de fuera» (31a); y el monte se puede quemar, con riesgo de que el fuego se escape a lo ajeno (32a, en [`monte.md`](monte.md) §3.6).
 
 ---
 
@@ -40,6 +42,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **0018 §10:** el gestor ve estas situaciones y puede influir, con su voz en la asamblea, con propuestas, con ayuda o con presión, y con el coste de opinión que tenga; no las decide por decreto.
 - **0057:** conflictos realistas a tres escalas (pueblos, castros, gente de a pie), con desenlaces realistas; el jugador puede intervenir y cambiar el desenlace en los dos modos; sin intervención, sigue su curso. Robo de ganado entre castreños: existe, pero raro.
 - **0058:** guerra realista, rara y pequeña (23a); los robos, persecuciones e incursiones pequeñas, por momentos en tarjetas, y los momentos son también donde se interviene en un conflicto (24c); los robos, la defensa mínima y los agravios entran **ya** en el núcleo y el texto, con los conflictos (26a); prestigio 0–100 y cuatro rangos (27a).
+- **0060 (ronda 25, 29–32):** 29c (influir siempre; zanjar desde «Te siguen» por 10–25 de prestigio, salvo que una casa que casi no confía en ti se niegue; la tarjeta enseña «lo más probable» y el precio), 30a (violencia rara y con consecuencias; 0,4 muertes violentas por mil y año, restadas de la mortalidad de fondo como P403; en Una vida, «un agravio de una vida» guardado en la partida), 31a (3–5 vecinos simplificados más «los de fuera», un registro por castro que cambia una vez al día; roban, median y se casan con los vuestros), 32a (quemar el monte; el fuego que se escapa abre un conflicto). Y 25a para quién sale con la partida ([`guerra.md`](guerra.md) §4.2.1).
 - **Provisionales anteriores que este documento desarrolla:** P13 (el robo sale del sistema de conflictos), P466 (agravios), P506 (incursiones propuestas por quien las encabeza), P443–P448 (mando), P474 y P530–P538 (quién se acerca y temas de charla).
 
 **La base** (Iria, `cooperacion-y-conflicto.md` §9; todo [RECONSTRUCCIÓN] con analogías, ninguna del Noroeste):
@@ -66,8 +69,8 @@ Al jugador se le habla de **«pueblo»** o de **«la gente de [comarca]»**, nun
 | Escala | Quiénes | En Castrolandín hacia el 300 a. C. | Qué está en juego |
 |---|---|---|---|
 | **A. Gente de a pie** | Personas y casas del mismo castro | Las 6–9 casas de Castrolandín (y, con las mismas reglas, las de Alto do Castro, que el jugador conoce por lo que se dice) | Convivir cada día: ayuda, turnos, comida, bodas |
-| **B. Entre castros** | Casas o castros de la misma comarca, a 1–5 km | Alto do Castro (750 m, parientes) y, según la **31**, los demás castros de Cuntis | Lindes, monte compartido, bodas, ayuda en las crisis |
-| **C. Entre pueblos** | Grupos de castros que casi no se casan entre sí | «Los de fuera»: gente de más de 2 h a pie (según la 31) | Ganado, venganzas, pastos lejanos, prestigio de los jóvenes |
+| **B. Entre castros** | Casas o castros de la misma comarca, a 1–5 km | Alto do Castro (750 m, parientes) y los **3–5 vecinos simplificados** de la comarca (31a, §8) | Lindes, monte compartido, bodas, ayuda en las crisis |
+| **C. Entre pueblos** | Grupos de castros que casi no se casan entre sí | **«Los de fuera»**: gente de más de 2 h a pie, un registro más sin nombre propio (31a, §8) | Ganado, venganzas, pastos lejanos, prestigio de los jóvenes |
 
 ## 4. El conflicto: de qué está hecho
 
@@ -95,12 +98,13 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 | Parejas | 10 % | 15 % | 5 % | Dos que quieren a la misma persona, compromisos rotos, viudas (cuando exista el cortejo) | C2 |
 | Herencia | 10 % | 5 % | — | Muerte con ganado y herederos en más de una casa | **C1** |
 | Caza, leña o pesca en lo ajeno | 5 % | 5 % | 5 % | Zona propia en un sitio que también usa el otro castro; cupo pasado | **C1** |
-| Robo de ganado | ≤ 5 % (hurto de un animal) | 10 % | 40 % | Amenaza de [`guerra.md`](guerra.md) §8 (hambre del otro, agravios, jóvenes sin ganado, parentesco) | **C1** (G1) |
+| Fuego que se escapa (32a) | dentro de «lindes» | dentro de «lindes» | — | Una quema que pasa a lo de otra casa, de otro castro o a un tejado ([`monte.md`](monte.md) §3.6) | **C1** (con M1) |
+| Robo de ganado | ≤ 5 % (hurto de un animal) | 10 % | 40 % | Amenaza del registro de cada vecino (§8.2: hambre, cuentas pendientes, parentesco, nuestra fama) | **C1** (G1) |
 | Venganza de un agravio | — | — | 25 % | Un conflicto anterior cerrado con pelea o sin cerrar | **C1** |
 
 - Los porcentajes son el **reparto objetivo** de causas (equilibrio, sin fuente antigua): la simulación dispara las causas con su suceso, y se calibra para que salga ese reparto (CF2).
 - **El hambre** sube los robos y los daños (×2–3) y baja el perdón (Diodoro V 34, 6; Iria §9.6).
-- **Las fiestas** concentran las injurias: es donde se bebe y se compite (Estrabón III 3, 7, lectura del estudio; Tácito, *Germ.* 22, analogía: las riñas de los que beben acaban a menudo en heridas).
+- **Las fiestas** concentran las injurias: es donde se bebe y se compite (Estrabón III 3, 7, lectura del estudio; Tácito, *Germ.* 22, analogía: las riñas de los que beben acaban a menudo en «muertes y heridas»).
 
 ## 5. Cómo sigue su curso solo (sin el jugador)
 
@@ -131,7 +135,7 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 | Desafío o juego de fuerza | — | 2 % | — | Se cierra; prestigio para quien gana |
 
 - **Normalización (P562):** las columnas B y C de Iria suman 97 % y 95 %; lo que falta va a «se apaga solo» (B 25 → 28 %, C 15 → 20 %): lejos y en invierno se deja estar (Iria §9.6, «distancia y estación»). Confirmado por Iria el 17-12 y corregido en su §9.4.
-- **Muertes:** dentro de «pelea o represalia», según la **30**. Las muertes violentas siguen en el 0,4 ‰ al año de la biblia (`crisis-demograficas.md` §4) y H1.4 se sigue cumpliendo.
+- **Muertes:** dentro de «pelea o represalia», con las reglas de §5.6 (30a).
 
 ### 5.3 Qué inclina cada paso (Iria §9.6; P563; pesos de equilibrio)
 
@@ -166,9 +170,28 @@ Con los rebaños de partida (3 vacas, 10 ovejas y cabras y 2 cerdos por casa, `e
 - **Paga la casa** señalada; si no le llega, **sus parientes** (primero las casas de sus hermanos y padres), que lo apuntan como deuda (Tácito, *Germ.* 21; Irlanda, [SIN VERIFICAR]).
 - Lo que se paga **se mueve de verdad** entre las casas (la comida y el ganado del núcleo), así que una compensación grande puede dejar a una casa con hambre: ahí hay otro dilema.
 
+### 5.6 Violencia y muertes (decidido, 30a; detalle P599)
+
+**La regla:** la violencia es rara y cada caso deja huella. Dentro del castro hay golpes y alguna herida; una muerte es del orden de **una en una partida larga**. Con otros castros y con gente de fuera, algo más. Todo junto respeta la tasa de la biblia: **0,4 muertes violentas por mil personas y año** (`crisis-demograficas.md` §4), que es un **margen de calibración**, no un dato medido ([RECONSTRUCCIÓN] débil; Iria, 17-12).
+
+**Qué deja una pelea o un choque** (propuesta P599; equilibrio sin medir, se calibra con CF6 y W3):
+
+| Dónde | Heridos por pelea | Cada herido: golpe · corte · pinchazo · muerte | Por qué |
+|---|---|---|---|
+| **A. Dentro** (pelea de M3, riña de fiesta) | 1 (a veces 2) | 80 % · 17 % · — · **2,5 %** (1–4 %) | A puños, con palo o con lo que hay a mano (Tácito, *Germ.* 22, analogía: las riñas de los que beben acaban a menudo en «muertes y heridas») |
+| **B. Entre castros** (represalia, choque en un robo) | 1–3 | 55 % · 30 % · 12 % · **3 %** (2–5 %) | Ya hay lanzas y puñales ([`guerra.md`](guerra.md) §7.1) |
+| **C. Con los de fuera** | 1–4 | 50 % · 30 % · 15 % · **5 %** (3–7 %) | Sin parentesco que frene |
+
+- **Cuenta a mano** (no es medición): en un castro de 50, 4 conflictos al año × 5 % de peleas × 2,5 % = una muerte dentro cada 200 años; con los robos y choques de B y C, en torno a 0,4 ‰ en total. Ese es el orden que pide 30a.
+- **Quién cae:** sobre todo hombres de 16 a 45 (los que pelean y los que salen); un herido de la otra parte cuenta para su castro (en un vecino simplificado, baja su tamaño y abre su agravio contra nosotros, §8).
+- **En la demografía** (como el mal de pecho, P403): la muerte violenta es una causa más, `death_cause` nueva («violencia»), y se resta de la mortalidad de fondo su parte esperada por edad y sexo, así que H1.4 se sigue cumpliendo (CF6). La muerte la ejecuta la demografía, como las demás.
+- **Golpe, corte y pinchazo** son las heridas de [`guerra.md`](guerra.md) §7.1 (P469): un golpe, rinde menos 3–7 días; un corte, 1–3 semanas, con riesgo de que se ponga malo; un pinchazo, en cama, con riesgo de muerte en días (que cuenta como violenta).
+- **Cómo se cuenta:** con sobriedad. Una línea en la crónica y en las Novedades («Camalus murió de la herida del vado»), el duelo de 0018 y la cuenta que se abre. Nada gráfico (CLAUDE.md, contenido).
+- **Toda muerte violenta abre o agrava un conflicto de peso 4 («una vida»)** entre las casas o los castros, con su compensación (§5.5: 3–6 vacas) o su venganza. En Una vida, si la causa tu persona, es «un agravio de una vida» (§7.1).
+
 ## 6. Cómo interviene el jugador en El común (P566)
 
-**La regla:** cada momento de un conflicto que llega a tu atención trae una **tarjeta** con tres cosas: qué ha pasado, **lo que harán sin ti** (en palabras: «lo más probable: se arreglan con una oveja») y lo que puedes hacer. Tus acciones **cambian los pesos del siguiente paso** (o lo sustituyen), no lo deciden por decreto (0018 §10), salvo «Zanjar», que depende de la **29**.
+**La regla:** cada momento de un conflicto que llega a tu atención trae una **tarjeta** con tres cosas: qué ha pasado, **lo que harán sin ti** (en palabras: «lo más probable: se arreglan con una oveja») y lo que puedes hacer. Tus acciones **cambian los pesos del siguiente paso** (o lo sustituyen), no lo deciden por decreto (0018 §10), salvo **«Zanjar»** (decidido, 29c; §6.2), que cierra con tu arreglo si una casa no se niega.
 
 | Acción | Cuándo | Rango mínimo (27a) | Coste | Efecto | Riesgo |
 |---|---|---|---|---|---|
@@ -176,7 +199,8 @@ Con los rebaños de partida (3 vacas, 10 ovejas y cabras y 2 cerdos por casa, `e
 | **Mediar** | M1 o M2 | Te oyen | Nada si sale (+4 prestigio, P444) | Arreglo o compensación ×1,3 (Te oyen), ×1,6 (Te escuchan), ×2 (Te siguen), ×2,5 (Mandas); pelea y ruptura ×0,5 | Si falla: −3 prestigio |
 | **Dar la razón a una casa** (dentro de mediar) | M2 | Te escuchan | La otra casa te escucha menos (−3 a −6 de confianza; −1 si los testigos te respaldan) | Compensación a favor de quien eliges ×2 | Sin testigos, puedes equivocarte: si luego se sabe, −5 prestigio |
 | **Llevarlo a la asamblea** | M2 (o llamar una fuera de estación: ordenar) | — | Nada si sale; insistir cuesta confianza (0028) | Proponer compensación, deslinde o apartar; si sale, la casa acata según su confianza (≥ 90 % con 50 o más) | Si pierde, sigue a M3 |
-| **Zanjar** (según la **29**) | M2 | Te siguen | 10–25 prestigio | Tu arreglo se acepta | Una casa con confianza en ti < 20 puede no acatar: va a M3 |
+| **Zanjar** (decidido, 29c; §6.2) | M1–M3, escala A | Te siguen | 10 · 15 · 20 · 25 de prestigio según el peso | Tu arreglo se acepta y el conflicto se cierra | Una casa que casi no confía en ti puede negarse: pagas la mitad y sigue (§6.2) |
+| **Pedir a un vecino que medie** (31a; B y C) | M2 | Te escuchan | Un regalo al que media (comida de la reserva o de una casa, encargo) | Compensación o arreglo ×1,5 con mediador de un tercer castro emparentado con los dos | Si el vecino no tiene parentesco con la otra parte, no acepta |
 | **Pagar la compensación** | M2 | — | De la **reserva común** (ordenar, si una norma la creó) o **pedírselo a una casa pariente** (encargar: puede decir que no) | Cierra con compensación; la casa señalada queda en deuda con quien pagó | Vacía la reserva o carga a una casa |
 | **Convidar** (banquete de paz) | M1–M3 | — | Comida de la reserva o de la casa que ofendió (encargo) | Arreglo ×3; cierra sin recelo; +4 a +8 prestigio (P444). Base: Tácito, *Germ.* 22 (en el banquete se trata la reconciliación de los enemigos; analogía) | Comida que no se come en invierno |
 | **Proponer una boda** entre las dos casas | Tras una ruptura o con enemistad heredada | Te escuchan | Nada; la deciden las familias (0018) | Pareja preferida en la demografía si hay candidatos; la boda borra la enemistad y cuenta como parentesco. Base: Tácito, *Germ.* 22 (reconciliar enemigos y unir casas por boda, juntos; analogía) | Lenta (meses o años); puede no haber nadie |
@@ -207,6 +231,39 @@ Son primos: lo más probable, se arreglan entre ellos.
 - **Información imperfecta** (P569): ves lo que se sabe en el castro. Las versiones pueden mentir; sin testigos no hay certeza; «lo más probable» es una palabra (casi seguro · lo más probable · puede · difícil), nunca un porcentaje. Las cifras exactas, solo en la vista de pruebas (`--pruebas`, ADR 0030).
 - **Al cerrarse:** una línea en las Novedades y en la crónica («Clutamus dio una oveja a Burnus; Meiduena lo vio»), y el cambio de prestigio con su causa en la barra (P447).
 
+### 6.2 Zanjar (decidido, 29c; detalle P597 y P598)
+
+**Qué es:** la palabra de alguien muy respetado que las casas aceptan. No es una sentencia ni una ley: nada obliga a la casa, y por eso puede negarse. En el códice, «dar la razón» y «zanjar» se explican como el peso de la opinión de todos (César VI 23, analogía; [RECONSTRUCCIÓN]; entrada de Iria).
+
+**Reglas (P597):**
+- **Quién:** la voz que guía en El común, con rango **«Te siguen»** o **«Mandas»** (27a). En Una vida no se zanja: tu persona media (§7).
+- **Qué:** un conflicto de **escala A** (dos casas de tu castro) que esté abierto, en cualquier momento de M1 a M3. Con otros castros no hay zanjar: allí se media, se pide a un vecino que medie o se planta uno (§8).
+- **Qué arreglo:** eliges una de tres salidas, siempre dentro de lo que se usa (§5.5): **compensación** (quién paga y cuánto, dentro del rango de su peso), **deslinde** (solo si la causa es una linde) o **perdón sin pago** (solo con peso 1–2). No puedes apartar ni echar a nadie zanjando: eso va a la asamblea o a «Mandar».
+- **Precio:** **10 de prestigio por un conflicto leve, 15 por uno medio, 20 por uno grave y 25 por una vida** (rango 10–25, 0060). Con prestigio por debajo del precio, el botón sale apagado con su razón.
+- **Cuándo se niega una casa:** cada una de las dos casas tira con su propio azar (flujo del conflicto, P597) según su **confianza en ti** (la de 0028):
+
+| Confianza de la casa en ti | Probabilidad de que se niegue |
+|---|---|
+| 35 o más | 0 (acata) |
+| 20–34 | 15 % (10–25 %) |
+| Menos de 20 («casi no confía en ti») | 50 % (35–65 %) |
+
+- **Si las dos acatan:** el conflicto se cierra con tu arreglo (desenlace nuevo «zanjado»), con el recelo de una compensación (§5.4), y lo que se paga se mueve de verdad. No da los +4 de mediar: lo has comprado.
+- **Si una se niega:** pagas **la mitad** del precio, la casa que se negó baja su confianza en ti (−3) y el conflicto **salta al siguiente momento** como si no hubiera habido arreglo (de M1 a M2; de M2 a M3; en M3, pelea, ruptura o que alguien se vaya, con sus pesos). Desde ahí puedes **Mandar** (27a) si tienes rango y prestigio.
+- **Una vez por conflicto.** Zanjar dos veces el mismo pleito no tiene sentido: ya se oyó tu palabra.
+- **Por qué no es la jugada ganadora:** cuesta lo que dos o tres mandatos, solo está con «Te siguen», y precisamente las casas que más te preocupan (las que no confían en ti) son las que pueden negarse (CF15).
+
+**Qué enseña la tarjeta (P598; requisitos para Xoán):**
+```
+LA VACA EN EL MIJO · casa de Burnus contra casa de Clutamus · medio
+Lo más probable: se arreglan entre ellos con una oveja.
+  [Escuchar]  [Mediar]  [A la asamblea]  [Zanjar · 15]  [Dejarlo]
+    Zanjar: «Clutamus da una oveja a Burnus.»  ·  Clutamus: acata  ·  Burnus: puede negarse
+```
+- **El precio** en el botón, y debajo, al pasar por él, **el arreglo que darías** y, por cada casa, una palabra: «acata» (35 o más), «puede negarse» (20–34), «difícil» (menos de 20). Nunca porcentajes (P569); las cifras, solo en la vista de pruebas.
+- **Sin rango:** el botón no sale (no se enseña lo que no puedes hacer). Con rango y sin prestigio: sale apagado, «Te falta prestigio (tienes 12)».
+- **Al cerrarse:** «Zanjaste lo de la vaca en el mijo: Clutamus dio una oveja a Burnus» o «Burnus no aceptó tu arreglo: sigue el pleito», con el cambio de prestigio en la barra (P447).
+
 ## 7. Cómo interviene el jugador en Una vida (P567)
 
 Tu persona solo interviene en lo que **sabe** (lo que vio, lo que le contaron, lo que se dice: P533) y donde tiene **sitio**: es de una de las casas o pariente cercano, fue testigo, encabeza su casa o tiene prestigio. Los momentos le llegan como **alguien que se acerca** (P474: «¿Viste tú las vacas de Clutamus en el mijo?») o como tema de charla (P530), y cuentan dentro de los cortes del día (CH5: 1–3).
@@ -220,9 +277,9 @@ Tu persona solo interviene en lo que **sabe** (lo que vio, lo que le contaron, l
 | **Ofrecer pagar** con lo tuyo | M2 | Tus objetos o, si encabezas tu casa, su ganado | Cierra con compensación | Tu casa puede quedarse corta |
 | **Mediar** | Si tienes prestigio o eres pariente de las dos casas | Tiempo (una franja) | Como en El común, con tu prestigio de persona | Si falla, pierdes prestigio |
 | **Llevarlo a la asamblea** | Si encabezas tu casa; si no, pedírselo a quien la encabeza | — | Propuesta en la asamblea | Puede perder |
-| **Vengarte** (robar de vuelta, pelear) | Si es tuyo el agravio | Riesgo de heridas; tu casa entra en el conflicto | Cierra por represalia y abre otro contra ti | Pelea según la **30**; en el texto, por turnos o como relato (`guerra.md` §6.3) |
+| **Vengarte** (robar de vuelta, pelear) | Si es tuyo el agravio | Riesgo de heridas; tu casa entra en el conflicto | Cierra por represalia y abre otro contra ti | Pelea con las reglas de §5.6 (30a); si matas, «un agravio de una vida» (§7.1); en el texto, como relato hasta G2 |
 | **Cortejar** a alguien de la otra casa | Con enemistad entre casas | Lo que cueste el cortejo | Una boda borra la enemistad | Las familias pueden oponerse |
-| **Irte** | Ruptura o casa apartada | Dejar tu casa | Mudanza a parientes de otro castro | Empiezas de nuevo allí |
+| **Irte** | Ruptura, casa apartada o un agravio de una vida | Dejar tu casa | Mudanza a parientes de otro castro (§7.1) | Empiezas de nuevo allí |
 
 **En el texto de Una vida**, la tarjeta del momento llega con las respuestas, como las charlas (P536: tres respuestas, una por defecto que no compromete):
 
@@ -234,13 +291,97 @@ Clutamus se te acerca junto al granero.
   3. «La cerca de Burnus estaba caída.»   (te pones de su parte)
 ```
 
-## 8. Entre castros y entre pueblos (B y C)
+### 7.1 Un agravio de una vida (decidido, 30a; detalle P600)
+
+**Cuándo:** en Una vida, tu persona puede vengarse y llegar a matar. Pasa solo si eliges **Vengarte** (pelear) o si, en una pelea, sigues cuando el otro ya cede ([`guerra.md`](guerra.md) §6.3). La muerte se cuenta con **fundido a negro**, sin detalle, y una línea en la crónica (CLAUDE.md, contenido). Desde ese día hay **un agravio de una vida**: un conflicto de peso 4 con tu persona como quien lo hizo.
+
+**Qué se guarda** (estado del sistema de conflictos, en la partida y en la huella; Antía, posturas de 0060):
+
+| Campo | Qué es |
+|---|---|
+| Conflicto | El id del conflicto de peso 4 que abre (todo lo demás del conflicto, como siempre: partes, causa, momento, recelo) |
+| Quién murió y quién lo hizo | Ids de las dos personas |
+| Casas | La del muerto (cobra) y la tuya (paga); si eres de otra casa al cerrarse, sigue siendo la que era ese día |
+| Precio | Las vacas que pide la otra casa (3–6, §5.5), lo ya pagado y quién lo pagó (tu casa y cada pariente, con su deuda) |
+| Estado | Abierto · compensado · vengado · te fuiste · olvidado |
+| Plazo | Día en que vence el siguiente momento (M2 a los 7–30 días, como todo conflicto) |
+
+**Cuánto paga tu casa** (Tácito, *Germ.* 21, analogía: el homicidio se paga con ganado y lo recibe toda la casa):
+- **El precio:** 3–6 vacas (rango 2–8), según el peso que la otra casa le dé (con testigos de que el muerto empezó, la parte baja; si mataste a quien cedía, sube) y la mediación.
+- **Quién lo paga:** primero tu casa; si no le llega, tus parientes (las casas de tus hermanos y padres), que lo apuntan como deuda (P564). En Una vida tú no decides lo que pone tu casa si no la encabezas: se lo pides a quien la encabeza (como el resto de peticiones, puede decir que no si dejaría a la casa con hambre).
+- **Si se paga y se acepta:** el agravio pasa a «compensado», con recelo grave que se olvida en una generación (§5.4), y la gente lo recuerda en las charlas («su casa pagó cuatro vacas por lo de Camalus»).
+
+**La venganza de la otra casa:**
+- Mientras el agravio está **abierto y sin pagar**, la otra casa puede vengarse. Cada mes, con su propio azar: **5 %** (2–10 %), ×2 si la casa del muerto es audaz o fuerte (§5.3), ×0,5 si hay mediación en marcha o ya se pagó una parte, ×0 una vez pagado.
+- **Contra quién:** contra ti, y si no te encuentran, contra un hombre de 16–45 de tu casa. Es una pelea de escala A o B con las reglas de §5.6 (así la venganza también puede matar, rara vez, y abrir otro agravio: es la cadena de CF8).
+- **En Una vida te llega como aviso** («Dicen que los de Burnus te buscan»), y puedes quedarte en casa, ir acompañada o irte.
+
+**Quizá tengas que irte** (P600; con P439, «que te echen no es derrota»):
+- **Por tu cuenta:** **Irte** a vivir con parientes de otro castro (Alto do Castro o un vecino con parentesco, §8). Cierra la venganza contra ti (no contra tu casa) y deja el agravio abierto a nombre de tu casa, con el peso a la mitad.
+- **Porque te lo piden:** si a los **60 días** (30–90) tu casa no ha pagado ni hay arreglo, la casa del muerto lo lleva a la asamblea y propone **que te vayas** (apartar, 0018 §7). Si sale y no te vas, quedas **apartada** (nadie te ayuda ni comparte trabajo contigo) y la venganza sigue.
+- **Qué pasa con tu partida:** sigues jugando a tu persona en el castro al que vas, como forastera (P439). Cómo se juega en otro castro depende de que allí estén los sistemas de la persona: hoy solo están en el castro del jugador. **Propuesta (P600):** irte a **Alto do Castro**, que se simula persona a persona, y que pase a ser el castro del jugador; si eso es caro en el núcleo (Antía), en C1 «irte» es **una temporada de 1–2 años** fuera, contada en resumen con tiempo comprimido, y vuelves cuando el agravio se cierra o se enfría. Esto no entra en la primera entrega de C1 (§11.6).
+
+**Lo que no hay:** cárcel, juicio ni pena de muerte por la comunidad en el juego (la de Estrabón III 3, 7, solo en el códice, 0018 §7). Matar en Una vida es una decisión de vida, con su precio para los tuyos, no un botón.
+
+## 8. Entre castros y entre pueblos (B y C; con 31a)
 
 - **Con Alto do Castro** (parientes a 750 m): roces de lindes, monte compartido, leña y caza en lo ajeno, parejas y herencias; casi todos se arreglan (×2 por parentesco). El robo entre los dos, **menos de 1 en 20 años**, salvo agravio abierto o hambre (Iria §9.7).
-- **Quién media:** un pariente de los dos castros; si no basta, **una persona respetada de un tercer castro** (César VI 23, analogía; necesita la **31**). Los pactos son **de palabra**, sellados con un banquete, un regalo o una boda; sin téseras antes de Roma (Iria §5.4).
-- **Con gente de fuera** (C): robos de ganado, venganzas, pastos lejanos. Se habla por boca de quien encabeza la partida o de las casas principales de cada lado; hay **rescates** de lo robado y de cautivos ([`guerra.md`](guerra.md) §7.4). La enemistad abierta (ruptura C) sube la amenaza de robo (×2–3) hasta que se paga o se pacta.
-- **Lo que hace el jugador** es lo de §6, con dos piezas más: **plantarse** y **perseguir**. Una compensación entre castros la paga el castro entero o la casa culpable, según lo acuerden (propuesta).
-- **Fama del castro:** si se sabe que persigue y cobra, roban menos (×0,5; Iria §9.7). Si paga siempre sin rechistar, más.
+- **Con los vecinos de la comarca** (31a): lo mismo con menos parentesco, más distancia y más riesgo de robo (§8.2).
+- **Quién media entre castros:** un pariente de los dos; si no basta, **una persona respetada de un tercer castro** (César VI 23, analogía): un vecino emparentado con las dos partes (§8.2). Los pactos son **de palabra**, sellados con un banquete, un regalo o una boda; sin téseras antes de Roma (Iria §5.4).
+- **Con «los de fuera»** (C): robos de ganado, venganzas, pastos lejanos. Se habla por boca de quien encabeza la partida o de las casas principales de cada lado; hay **rescates** de lo robado y de cautivos ([`guerra.md`](guerra.md) §7.4). La enemistad abierta (ruptura C) sube la amenaza de robo (×2–3) hasta que se paga o se pacta.
+- **Lo que hace el jugador** es lo de §6, con tres piezas más: **plantarse**, **perseguir** y **pedir a un vecino que medie**. Una compensación entre castros la paga la casa culpable y, si no le llega, el castro de lo común (reserva) o sus parientes (propuesta).
+- **Fama del castro:** si se sabe que persigue y cobra, roban menos (×0,5; Iria §9.7). Si paga siempre sin rechistar o deja pasar los robos, más (×1,5).
+
+### 8.1 Los vecinos simplificados (decidido, 31a; detalle P601)
+
+**Qué son:** de **3 a 5 castros de la comarca** más **«los de fuera»**. No se simulan persona a persona: cada uno es **un registro** que cambia **una vez al día**. Alto do Castro sigue simulado persona a persona (con un registro igual para lo que es de castro a castro: fama, cuentas, recelo).
+
+**Quiénes** (Iria, [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md); distancias, tamaños, fases y certezas, allí; este documento no inventa ninguno):
+- **Cuatro vecinos cercanos**, ninguno excavado (que existan, [CONSENSO]; que estuvieran habitados hacia el 300 a. C. y su tamaño, [RECONSTRUCCIÓN]): **Meira** («los de abajo», 2,1 km al SO), **Xinzo** («los de más allá del castro viejo», 2,3 km al S), **Montesandeu** («los del otro lado del río», 3,3 km al NO, con un río por medio) y **Castroloureiro** («los del paso», 4,5 km al N, el más grande).
+- **Un vecino lejano: Castrovite** (Orazo, A Estrada; Hierro II [CONSENSO]), a **unos 21 km al ENE, 6–7 h a pie**, «los de más allá del monte»: bodas muy raras, sin lindes, sin que le llegue nuestro fuego; robar allí o que roben de allí es escala C, y una incursión, de dos días.
+- **«Los de fuera»:** cuatro grupos, todos [RECONSTRUCCIÓN] (la costa de Arousa, el valle del Ulla, el valle del Lérez y las tierras altas del este); la gente dice «los de la costa», «los del norte», «los del sur», «los del monte», nunca el nombre de un pueblo. En el núcleo pueden ser un solo registro de escala C o cuatro (Antía decide; propuesta: cuatro, con la misma regla, para que el rastro de un robo tenga dirección). Los **0,2–0,5 robos al año de escala C** (P573) son para todos los de fuera juntos, Castrovite incluido, repartidos entre ellos; los **0,1–0,2 de la comarca**, para cada vecino cercano, pero los cuatro juntos no pasan de 0,4 (propuesta, se mide con CF17).
+- **Sebil, «la peña»** (2,2 km al SE, 545 m): **castro viejo en ruinas** hacia el 300 a. C., visible desde lejos, como propone Iria (castros del Hierro I en alto, Parcero 2000: 83–84; [RECONSTRUCCIÓN]); no es un sexto vecino (P601). Con cuatro cercanos y Castrovite ya son cinco, el máximo de 31a.
+- Los nombres de hoy van **en el mapa y en el códice** («no excavado ni fechado»); en boca de la gente, solo los de arriba (guía de habla §4.5).
+
+**El registro** (P601; datos de partida en `data/vecinos.json`, lo que cambia, en la partida y en la huella):
+
+| Campo | De dónde sale | Cambia | Para qué |
+|---|---|---|---|
+| **Nombre del mapa** y **cómo los llama la gente** | Iria (datos) | No | Mapa, códice, tarjetas y charlas |
+| **Distancia** (minutos a pie) | Iria (datos; del mapa) | No | Robo (más lejos, más robo y menos boda), rastro de la persecución |
+| **Fases** (años en que hay gente, con certeza) | Iria (datos) | No | Fuera de sus fases el vecino no existe en la partida |
+| **Tamaño** (personas) | Iria (datos: valor y rango, con certeza) | Sí: ±1–2 % al año con el hambre; −1 por cada muerto en un choque; ± una persona por boda | Cuántos jóvenes pueden robar (22 % de hombres de 15–45, `guerra.md` §10); fuerza en un choque |
+| **Hambre** (0–100) | Del año agrícola de la comarca (el mismo `YearWeather` que el nuestro) más una variación propia, sorteada al empezar cada año agrícola | Sí: sube en el final del invierno y la primavera de un año malo; baja con la siega | Robos ×2–3 con hambre alta (≥ 60) |
+| **Parentesco con nosotros** (0–100) | Iria (de partida: Alto do Castro muy alto, 90; Meira, Xinzo y Montesandeu, bajo-medio, 25; Castroloureiro, bajo, 15; Castrovite, casi nulo, 3; los de fuera, 0. Las cifras son mi traducción de sus palabras: equilibrio) | Sí: +5 por boda; se pierde despacio sin bodas (−1 cada 5 años) | Robo ×0,5 con ≥ 50; bodas; si puede mediar |
+| **Fama nuestra ante ellos** (0–100) | 50 al empezar | Sí: +10 si perseguimos y recuperamos o cobramos; −10 si dejamos pasar un robo sin perseguir ni reclamar; vuelve hacia 50 un punto al mes | Robo ×0,5 con ≥ 70; ×1,5 con ≤ 30 |
+| **Recelo** (0–100) | 0 | Sí: sube con cada conflicto cerrado mal (§5.4); se olvida como el recelo entre casas | Relación en palabras; bodas paradas con ≥ 50 |
+| **Cuentas pendientes** | — | Sí: los ids de los conflictos abiertos con ellos | Robo ×2–3 con un agravio abierto; tarjetas y ficha |
+| **Último robo** | — | Sí: día | Que no roben dos veces en 60 días |
+
+**Cómo cambia, una vez al día** (con su flujo de azar propio por vecino y día; ningún bucle por persona, 0041):
+1. Hambre del día (función del año y de la estación) y olvido del recelo (solo el primer día de cada mes, como la fama).
+2. **¿Intentan robar?** Probabilidad del día = robos al año de su escala (§9; `guerra.md` §3.1) / 365 × hambre × cuentas pendientes × fama × estación (otoño e invierno ×1,3: noches largas y ganado cerca, propuesta) × postura nuestra («Atentos» ×0,7: les llega que vigilamos). Si sale, se abre el robo de [`guerra.md`](guerra.md) §3.1 esa noche, contra la casa cuyo ganado duerme más lejos o más a mano (P13).
+3. **¿Boda?** Solo el primer día de cada mes, con su probabilidad (§8.2).
+4. Los demás cambios (choques, compensaciones, mediaciones) los hace el sistema de conflictos cuando pasan, no cada día.
+
+### 8.2 Qué hacen (P602; equilibrio sin medir)
+
+| Qué | Cuándo | Cómo | Cuánto |
+|---|---|---|---|
+| **Robar** | El paso 2 de cada día | 2–6 jóvenes, de noche, sobre todo vacas; es un conflicto B o C con su persecución ([`guerra.md`](guerra.md) §3.1, §9.1) | Emparentados < 0,05 al año; comarca 0,1–0,2; fuera 0,2–0,5 (P573) |
+| **Reclamar o vengarse** | Cuando les robamos, herimos o matamos a uno de los suyos | Abren un conflicto contra nosotros (B o C) con su peso; la venganza es un robo o una pelea con ×2–3 | Lo marcan las proporciones de §5.2 |
+| **Mediar** | Un conflicto B entre nosotros y otro castro (Alto do Castro u otro vecino) llega a M2 sin arreglo | Un vecino **cercano** que no sea parte (nunca Castrovite ni los de fuera; Iria §2) y con recelo < 30 con los dos **se ofrece** (Castroloureiro, el más grande, con más peso: ×2 al elegir quién) (sin jugador, con un 30 %; si lo pides tú, siempre que cumpla). Compensación o arreglo ×1,5; quien media recibe un regalo | Unas 0,1–0,3 mediaciones al año (CF19) |
+| **Casarse con los vuestros** | El primer día de cada mes, si recelo < 50 y sin agravio de una vida abierto | Una pareja entre una persona soltera de nuestro castro sin candidatos dentro y alguien del vecino. Quién se muda, con las reglas de residencia de 0012 (la persona que se va sale de la simulación detallada; la que llega entra como forastera, con su origen anotado) | 0,1–0,3 bodas al año entre todos los vecinos (CF18), casi todas con los cercanos; con Castrovite, raras (1–3 % de las bodas; Iria, con Fernández Cortizo 2004: 91); +5 de parentesco; borra una enemistad (§5.4) |
+| **Estar en el mapa** | Siempre | Su nombre, su silueta y su humo; al pasar el ratón, su ficha | — |
+
+- **Ningún vecino ataca el castro en C1**: eso es la incursión grande y la defensa en directo (G3). En C1 roban, reclaman, median y se casan.
+- **El número de vecinos que reclaman a la vez** se limita a dos conflictos abiertos por vecino (CF12 sigue en media ≤ 2).
+
+### 8.3 Cómo se ven (P602; requisitos para Xoán)
+
+- **En el mapa ilustrado:** cada vecino con su nombre de hoy, su silueta y su humo; el color de la relación en el borde (bien · se habla · recelo · no se hablan).
+- **Ficha de vecino:** cómo los llama la gente, a qué distancia están, si son parientes («Hay dos de los nuestros casadas allí»), cómo andan («Dicen que este año pasan hambre»: información imperfecta, de lo que se oye), las cuentas pendientes en palabras («Nos deben dos vacas y una herida») y lo que se sabe de ellos en el códice con su certeza.
+- **En Una vida:** los vecinos son temas de charla («los del otro lado del río andan con hambre») y la persona de otro castro que se casa con uno de los vuestros llega como forastera.
 
 ## 9. Reglas y parámetros
 
@@ -252,12 +393,21 @@ Clutamus se te acerca junto al granero.
 | Incidentes con gente de fuera | 1 cada 2–3 años | 0,2–1 al año | Equilibrio | Iria §9.7–9.8 |
 | Robo de ganado: castros emparentados / comarca sin mucho parentesco / fuera | < 0,05 / 0,1–0,2 / 0,2–0,5 al año | ×2–3 con hambre o agravio; ×0,5 con fama | Equilibrio | Iria §9.7; 0058 (23a) |
 | Fisión por conflicto | ≤ 1 por siglo y castro | 0–2 | Equilibrio | Iria §9.8; Sastre 2004 |
-| Muertes violentas | 0,4 ‰ al año | 0–1,5 ‰ | Fijado | `crisis-demograficas.md` §4; según la 30 |
+| Muertes violentas | 0,4 ‰ al año | 0–1,5 ‰ | Fijado (30a) | `crisis-demograficas.md` §4; 0060 |
+| Muerte por herido: dentro · entre castros · con los de fuera | 2,5 % · 3 % · 5 % | 1–4 · 2–5 · 3–7 % | Equilibrio (P599) | §5.6; se calibra con CF6 y W3 |
 | Plazos M1 / M2 / M3 | 2–7 / 7–30 / 7–60 días | — | Propuesta | Sentido del ritmo (§10) |
 | Olvido de lo leve / lo grave sin compensar | 1–3 años / 20–30 años | — | Equilibrio | Iria §9.4; Tácito, *Germ.* 21 |
 | Mediar: multiplicador por rango | ×1,3 · ×1,6 · ×2 · ×2,5 | — | Propuesta | 27a; Iria §9.6 (prestigio de quien media) |
 | Mediar fallido | −3 prestigio | −2 a −5 | Propuesta | P444 |
-| Zanjar (según la 29) | 10–25 prestigio | — | Propuesta | 27a |
+| Zanjar: precio por peso | 10 · 15 · 20 · 25 de prestigio | 10–25 | Decidido el rango (29c); el reparto, P597 | 0060 |
+| Zanjar: casa que se niega, por su confianza en ti | ≥ 35: 0 · 20–34: 15 % · < 20: 50 % | 10–25 % · 35–65 % | Propuesta (P597) | 0060 («una casa que casi no confía en ti») |
+| Zanjar rechazado | Pagas la mitad; −3 de confianza de la que se niega | — | Propuesta (P597) | — |
+| Venganza de un agravio de una vida sin pagar | 5 % al mes | 2–10 % | Equilibrio (P600) | §7.1; Tácito, *Germ.* 21 |
+| Plazo antes de que pidan que te vayas | 60 días | 30–90 | Propuesta (P600) | §7.1 |
+| Vecinos: robos al año por escala | Los de P573 | — | Equilibrio | §8.2 |
+| Vecinos: bodas al año, entre todos | 0,2 | 0,1–0,3 | Equilibrio (P602) | §8.2; sin fuente |
+| Vecinos: se ofrecen a mediar sin jugador | 30 % de los B que llegan a M2 sin arreglo | 15–50 % | Equilibrio (P602) | César VI 23 (analogía) |
+| Fama: subir / bajar / volver | +10 / −10 / 1 al mes hacia 50 | — | Propuesta (P601) | Iria §9.7 |
 | Compensaciones | §5.5 | — | Equilibrio | Tácito, *Germ.* 12 y 21 (analogía) |
 
 ## 10. Interacción con otros sistemas
@@ -266,36 +416,129 @@ Clutamus se te acerca junto al granero.
 - **Agenda:** dice quién estaba dónde (testigos) y quién pastoreaba; el recelo cambia con quién trabaja cada uno; «apartar» saca a una casa de la ayuda; una pelea deja a alguien en casa unos días.
 - **Comida y ganado:** las compensaciones mueven cabezas y grano entre casas; el hambre sube los robos y los daños; el daño en un campo resta su parte de la cosecha.
 - **Asamblea:** propuestas nuevas (compensar, deslindar, apartar, aceptar a quien llega); la confianza de cada casa en ti decide si acata; el carácter de quien encabeza pesa en M1–M3.
-- **Mando (27a):** el prestigio se gana al mediar y cerrar (+4) y se gasta al mandar y zanjar; el rango abre acciones (§6).
+- **Mando (27a):** el prestigio se gana al mediar y cerrar (+4) y se gasta al mandar y zanjar; el rango abre acciones (§6, §6.2).
+- **Vecinos (31a):** el registro de cada vecino (§8.1) dispara los robos, ofrece mediaciones y bodas; los conflictos B y C apuntan a su vecino.
+- **Monte (32a):** una quema que se escapa abre un conflicto A o B ([`monte.md`](monte.md) §3.6).
 - **Construcción:** la casa que no cumple con la obra común abre un conflicto de trabajo.
 - **Zonas:** lindes entre campos de un sitio; leña, caza o pesca en lo que usa el otro castro; el monte comunal y sus quemas ([`monte.md`](monte.md)).
 - **Demografía:** «proponer una boda» marca una pareja preferida (no la impone: 0018); «alguien se va» usa `move_person` con un motivo nuevo; la fisión de varias casas, `found_settlement`.
-- **Salud y necesidades:** golpes y heridas de [`guerra.md`](guerra.md) §7.1 (P469); el frío y el hambre de una casa apartada.
+- **Salud y necesidades:** golpes, cortes y pinchazos de [`guerra.md`](guerra.md) §7.1 (P469), con su efecto en el rendimiento (`work_factor`) y en cama; el frío y el hambre de una casa apartada.
 - **Una vida:** quién se acerca (P474) con un motivo nuevo, «conflicto»; temas de charla (P530: «lo de Burnus y Clutamus»); lo que sabes (P533).
 - **Guerra:** el robo de ganado y la incursión son conflictos de escala B o C con sus propios momentos ([`guerra.md`](guerra.md) §3.1, §3.2, §6.1).
 
-## 11. Qué entra primero (26a: ya, en el núcleo y el texto)
+## 11. Qué entra primero: C1 con G1, cerrado para programar (26a; P571 y P605)
 
-**C1, con G1 de [`guerra.md`](guerra.md) §9** (P571):
-- **El objeto conflicto**, guardado en la partida y en la huella, con sus momentos y desenlaces (todos menos la fisión de varias casas y el desafío).
-- **Causas de C1:** ganado en lo ajeno, lindes entre campos, obra común eludida, injurias en fiestas, herencia, leña o caza en lo ajeno con Alto do Castro y robo de ganado (con Alto do Castro y con «los de fuera», según la 31).
-- **El común en el texto:** `cuentas` (lista), `cuenta <n>` (versiones, testigos, parentesco y lo más probable), `mediar <n> [casa]`, `asamblea <n> compensar|deslindar|apartar`, `pagar <n> reserva|<casa>`, `convidar <n>`, `plantarse <n>`, `dejar <n>`; «Mandar» en la casa que no acata. La sintaxis la fija Antía.
-- **Una vida en el texto:** los momentos como quien se acerca, con `testificar`, `callar`, `perdon`, `ponerse <casa>`, `pagar` y `vengarse` (resuelto como relato hasta G2).
-- **Golpes:** una pelea deja un golpe (rinde menos unos días) o, rara vez, un corte (P469); la muerte, según la 30.
-- **C2, después:** *roga* y deudas de trabajo (con la ayuda mutua de 0018 §6), parejas rivales y «proponer una boda», enemistad heredada de generación en generación (necesita partidas largas), los demás vecinos y la mediación de un tercer castro (según la 31), fisión de varias casas.
-- **Órdenes y sucesos** (propuesta; Antía fija los códigos): órdenes **820–839** detrás de las de guerra (800–819); sucesos nuevos a continuación del 44.
-- **Rendimiento (0041):** los disparadores se miran por casa y día (o por zona), nunca por persona contra toda la población; los momentos solo cuando vencen. Tope: 100 ns por persona-día.
+Este apartado es lo que Antía necesita para programar sin preguntar. Lo de la guerra (robos, defensa mínima, persecución, choque, pedir ir) está en [`guerra.md`](guerra.md) §9.1, y el fuego, en [`monte.md`](monte.md) §5. Todo lo técnico (estructuras, códigos exactos, flujos de azar, dónde se registra el sistema) lo decide Antía; aquí van las reglas y lo que se ve.
 
-## 12. Métricas para comprobarlo en la simulación (P572; propuesta de herramienta `galsim_conflict_criteria`)
+### 11.1 Qué entra y qué no
+
+**Entra en C1:**
+- **El objeto conflicto** (§4), guardado en la partida y en la huella, con sus momentos M0–M3 (§5.1), sus desenlaces (§5.2, todos menos la fisión de varias casas y el desafío), los factores (§5.3), el recelo y el olvido (§5.4) y las compensaciones que mueven ganado y comida de verdad (§5.5).
+- **Causas:** ganado en lo ajeno, lindes entre campos, obra común eludida (con el dilema 202, `kDilemmaDefaulter`, que ya existe), injurias en fiestas, herencia, leña o caza en lo ajeno, fuego que se escapa (con M1 del monte), robo de ganado y venganza.
+- **Violencia (§5.6):** golpe, corte y pinchazo con sus días; la muerte, como causa nueva de la demografía restada del fondo (P403).
+- **Intervenir en El común (§6):** escuchar, mediar (y dar la razón), llevarlo a la asamblea, pagar, convidar, plantarse, **zanjar** (§6.2), mandar, pedir a un vecino que medie, perseguir (G1) y dejarlo.
+- **Intervenir en Una vida (§7):** ponerse de parte, testificar o callar, pedir perdón, ofrecer pagar, mediar, llevarlo a la asamblea (o pedírselo a quien encabeza tu casa) y vengarse (como relato).
+- **El agravio de una vida (§7.1),** con su estado, su precio, la venganza de la otra casa y la propuesta de que te vayas.
+- **Los vecinos simplificados (§8.1–§8.2)** y «los de fuera», con sus datos de Iria.
+
+**No entra en C1** (va a C2 o con otras piezas): *roga* y deudas de trabajo (con la ayuda mutua de 0018 §6), parejas rivales y «proponer una boda» (con el cortejo), la enemistad que pasa de generación en generación más allá del olvido de §5.4 (necesita partidas largas para medirse), la fisión de varias casas, el desafío entre castros, **«irte» como mudanza jugable** (§7.1: depende de que otro castro tenga los sistemas de la persona; en C1 se registra la propuesta de la asamblea y el apartar, pero no la mudanza de tu persona), y que los vecinos ataquen el castro (G3).
+
+### 11.2 Órdenes (propuesta; Antía fija los códigos)
+
+| Código | Orden | Parámetros (propuesta) | Quién la da |
+|---|---|---|---|
+| 820 | Mediar | conflicto; casa a la que das la razón (0 = ninguna) | El común; y la persona en Una vida si tiene sitio (§7) |
+| 821 | Pagar la compensación | conflicto; de dónde (reserva común o casa a la que se lo pides: encargo que puede decir que no) | El común |
+| 822 | Convidar | conflicto; de dónde sale la comida | El común |
+| 823 | Plantarse | conflicto (B o C) | El común |
+| 824 | Zanjar | conflicto; arreglo (compensación, deslinde o perdón); casa que paga; cabezas | El común, con «Te siguen» |
+| 825 | Mandar acatar | conflicto; casa | El común, con «Te escuchan» (27a) |
+| 826 | Pedir a un vecino que medie | conflicto; vecino | El común |
+| 827 | Dejarlo correr | conflicto (solo quita la tarjeta: no cambia nada) | El común |
+| 830 | Testificar o callar | conflicto; 1 testifica, 0 calla | Una vida |
+| 831 | Ponerse de parte | conflicto; casa | Una vida |
+| 832 | Pedir perdón | conflicto; con regalo (0/1) | Una vida |
+| 833 | Ofrecer pagar con lo tuyo | conflicto; qué | Una vida |
+| 834 | Vengarse | conflicto; robar de vuelta o pelear | Una vida |
+| — | Llevarlo a la asamblea | Propuesta nueva de la asamblea (tipo **113**, «compensar, deslindar o apartar», con el conflicto como parámetro; los tipos de 0028 solo se añaden al final) | El común; en Una vida, la cabeza de casa |
+
+- Las de 820–827 son de organizador: en Una vida las veta el modo (`kNotInMode`), salvo mediar si tu persona tiene sitio. Las de 830–839 son de persona (del día que se vive, como 600–619).
+- Una acción que no vale ese día (el conflicto ya cerrado, sin rango, sin prestigio) se **rechaza con su razón** (`order_reason`), como las demás órdenes.
+
+### 11.3 Comandos del texto (propuesta; la sintaxis final, Antía)
+
+**El común:** `cuentas` (lista de conflictos abiertos, con número, partes, causa, momento y lo más probable) · `cuenta <n>` (escuchar: versiones, testigos, parentesco, lo más probable y, con rango, el precio de zanjar y quién puede negarse) · `mediar <n> [casa]` · `asamblea <n> compensar|deslindar|apartar` · `pagar <n> reserva|<casa>` · `convidar <n>` · `plantarse <n>` · `zanjar <n> compensar <casa> <cabezas>|deslindar|perdon` · `mandar <n> <casa>` · `media <n> <vecino>` · `dejar <n>` · `vecinos` (lista con relación y cuentas) · `vecino <nombre>` (ficha). La vista de pruebas (`--pruebas`) enseña las probabilidades exactas.
+
+**Una vida:** los momentos llegan como **quien se acerca** con un motivo nuevo, «conflicto» (P474; `approach_code` se añade al final), con tres respuestas y una por defecto que no compromete (P536). Además: `testificar <n>`, `callar <n>`, `perdon <n>`, `ponerse <n> <casa>`, `pagar <n>`, `mediar <n>` y `vengarse <n> robar|pelear` (relato hasta G2).
+
+**Qué corta el tiempo** (P568, sin cambios): en El común, peso ≥ 3, paso a M3, un robo o una muerte; en Una vida, dentro de CH5.
+
+### 11.4 Sucesos (propuesta; Antía fija los códigos, detrás del 44 y fuera de los 33–39 de Una vida)
+
+| Suceso | Sujeto · objeto · valor (propuesta) |
+|---|---|
+| Conflicto abierto | casa (cabeza) que se queja · casa o castro señalado · id, causa, peso y suceso de origen |
+| Paso de un conflicto | — · — · id, momento y lo que salió |
+| Conflicto cerrado | — · — · id y desenlace (incluido «zanjado») |
+| Compensación pagada | quien paga · quien cobra · cabezas o kcal |
+| Intervención del jugador | quien la hace · conflicto · acción y resultado (también el «no» de zanjar, con la casa que se negó) |
+| Herida | herido · quien la hizo · tipo y conflicto |
+| Agravio de una vida | quien mató · quien murió · estado (abierto, compensado, vengado, te fuiste, olvidado) |
+| Venganza | quien la intenta · contra quién · resultado |
+| Boda con un vecino | persona nuestra · vecino · quién se muda |
+| Mediación de un vecino | vecino · conflicto · resultado |
+| Robo, persecución, choque, postura | Los de G1 ([`guerra.md`](guerra.md) §9.1) |
+
+- **Muerte:** `record_death` con una causa nueva, `death_cause::kViolence` (la ejecuta la demografía, como el hambre y el mal de pecho).
+- **Mudanzas:** apartar no muda a nadie; la boda con un vecino y «alguien se va» usan `move_person` con motivos nuevos.
+
+### 11.5 Datos propuestos (archivos y campos; cada dato con `certeza` y `fuentes`)
+
+**`data/conflictos.json`** (nuevo; cargador y reglas en `tools/validar_datos.py`):
+- `parametros`: conflictos al año por escala (objetivo), plazos de M1–M3 (`m1_dias`, `m2_dias`, `m3_dias`: mínimo y máximo), olvido (`olvido_leve_anios`, `olvido_grave_anios`), mediar (`mediar_multiplicador` por rango, `mediar_prestigio_bien` 4, `mediar_prestigio_mal` −3), dar la razón (`razon_confianza` −3 a −6), zanjar (`zanjar_precio` por peso [10, 15, 20, 25], `zanjar_negativa` como tabla de tramos de confianza [35 → 0; 20 → 0,15; 0 → 0,5], `zanjar_confianza_negativa` −3, `zanjar_paga_si_niega` 0,5), mandar (`mandar_precio` 5–15), agravio de una vida (`venganza_mes` 0,05, `irse_plazo_dias` 60), vecinos que median (`vecino_media_prob` 0,3, `vecino_media_multiplicador` 1,5).
+- `causa` (un registro por causa): código fijo, reparto objetivo por escala (A, B, C), peso típico, disparador (código fijo: pastoreo y siembra en el mismo sitio, campos en el mismo sitio, obra eludida, fiesta, herencia, zona en lo ajeno, quema que se escapa, robo, venganza), meses en que pesa más.
+- `desenlace`: código fijo, proporción objetivo por escala (§5.2), recelo que deja, si abre otro conflicto.
+- `factor`: código fijo y multiplicadores por desenlace (§5.3).
+- `compensacion`: por peso, rango de cabezas o jornadas (§5.5).
+- `violencia`: por escala, heridos por pelea y reparto golpe · corte · pinchazo · muerte (§5.6).
+
+**`data/vecinos.json`** (nuevo; Iria da los registros de vecino):
+- `vecino` (uno por castro, y uno «los de fuera»): código fijo, `nombre_mapa`, `habla` (cómo los llama la gente), `escala` (B o C), `distancia_minutos`, `tamano` (valor, mínimo, máximo y certeza), `fases` (desde y hasta en años astronómicos, con certeza), `parentesco_inicial`, `documento` y `fuentes`. Alto do Castro también tiene registro (su tamaño se lee de la población simulada).
+- `parametros`: umbral de hambre (60), multiplicadores del robo (hambre, cuentas, fama, estación, postura), `boda_mes`, fama (subir, bajar, volver), olvido del recelo, tope de conflictos abiertos por vecino (2).
+
+**Heridas** (`guerra.json` o `necesidades.json`, Antía decide): días de cada herida, rendimiento y en cama (P469).
+
+### 11.6 Qué depende de 27a (prestigio y rangos)
+
+Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guía (y el de la persona, si 27a lo trae en Una vida) y el **rango**:
+
+| Qué de C1 | Qué necesita de 27a |
+|---|---|
+| Mediar | El multiplicador por rango; +4 o −3 de prestigio |
+| Dar la razón, plantarse, pedir a un vecino que medie | Rango ≥ «Te escuchan» |
+| **Zanjar** | Rango ≥ «Te siguen» y gastar 10–25 de prestigio (o la mitad si se niega una casa) |
+| Mandar acatar | Rango ≥ «Te escuchan» y gastar 5–15 (el mismo «Mandar» de los encargos) |
+| Convidar, defensa ganada, ganado recuperado | Sumar prestigio (P444) |
+| Pedir ir a la partida (G1) y mediar en Una vida | El prestigio de la persona, si existe; si no, el factor vale ×1 |
+
+- **Si 27a no estuviera:** el rango se toma como «Te escuchan» y el prestigio no se gasta; **zanjar no sale**. Así C1 se puede probar por partes, pero no se entrega sin 27a (0060).
+- **La confianza de cada casa** (la de 0028) ya existe: zanjar y dar la razón la leen y la escriben como la asamblea.
+
+### 11.7 Rendimiento (0041)
+
+- Los disparadores se miran **por casa y día** (o por sitio), nunca por persona contra toda la población; los momentos, solo el día que vencen; los vecinos, un registro al día cada uno.
+- Tope: **100 ns por persona-día** para conflictos con guerra (CF14), y los vecinos dentro de ese tope (CF20). Se mide con `galsim_bench --perfil` y se añade a la tabla de 0041.
+
+## 12. Métricas para comprobarlo en la simulación (P572 y P607; herramienta `galsim_conflict_criteria`)
 
 | N.º | Qué | Objetivo | Estado |
 |---|---|---|---|
-| CF1 | Conflictos que se notan por castro y año (A), con Alto do Castro (B), con fuera (C) | 2–8 · 0–3 · 0,2–1 | Sin medir |
+| CF1 | Conflictos que se notan por castro y año (A), con Alto do Castro y los vecinos (B), con fuera (C) | 2–8 · 0–3 · 0,2–1 | Sin medir |
 | CF2 | Reparto de causas | Cada causa a ±5 puntos de §4.1 | Sin medir |
 | CF3 | Desenlaces sin jugador | Cada fila a ±5 puntos de §5.2 | Sin medir |
 | CF4 | Dentro del castro, sin violencia | ≥ 90 % | Sin medir |
 | CF5 | Trazabilidad: conflictos con suceso de origen | 100 % | Sin medir |
-| CF6 | Muertes violentas y H1.4 | 0–1,5 ‰ al año; H1.4 sigue | Sin medir |
+| CF6 | Muertes violentas y H1.4 (100 partidas de 50 años) | Media 0,2–0,8 ‰ al año (0,4 la biblia), ninguna partida por encima de 1,5 ‰; H1.4 sigue | Sin medir |
 | CF7 | Fisiones por conflicto | ≤ 2 por siglo y castro | Sin medir |
 | CF8 | Cadenas de represalia de más de 3 eslabones | < 5 % | Sin medir (= W6) |
 | CF9 | Mediar siempre (jugador automático) frente a no intervenir | Más arreglos y compensaciones (+15 a +30 puntos), pero prestigio medio **no** mayor que «mediar solo lo grave» | Sin medir |
@@ -303,38 +546,48 @@ Clutamus se te acerca junto al granero.
 | CF11 | Cortes de tiempo por conflictos en El común | ≤ 3 al año; R1 sigue en 8–20 | Sin medir |
 | CF12 | Conflictos abiertos a la vez | Media ≤ 2; máximo ≤ 5 | Sin medir |
 | CF13 | Una vida: momentos de conflicto que te llegan | 2–6 al año; CH5 sigue en 1–3 | Sin medir |
-| CF14 | Coste | ≤ 100 ns por persona-día | Sin medir |
+| CF14 | Coste de conflictos y guerra | ≤ 100 ns por persona-día | Sin medir |
+| CF15 | Zanjar (jugador automático que zanja todo lo grave con «Te siguen») | Se acepta ≥ 85 % con casas de confianza ≥ 35; 35–65 % con alguna de < 20; el prestigio medio a 10 años **no** es mayor que el de «mediar solo lo grave» | Sin medir |
+| CF16 | Agravio de una vida sin pagar | A un año, venganza intentada en el 30–60 %; pagado, 0 venganzas | Sin medir |
+| CF17 | Robos por vecino y año | Cada escala dentro de W1 (P573) | Sin medir |
+| CF18 | Bodas con vecinos | 0,1–0,3 al año por castro; H1.4 sigue | Sin medir |
+| CF19 | Mediaciones de un vecino | 0,1–0,3 al año; sin jugador, ≥ 1 en 10 años en el 80 % de las partidas | Sin medir |
+| CF20 | Coste de los vecinos | ≤ 5 ns por persona-día (dentro de CF14) | Sin medir |
+| CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
+
+- **Herramienta:** `galsim_conflict_criteria --semillas 200 --anios 50 --comprobar` (como las demás: `--detalle SEMILLA`, `--solo CF6,CF15`), con jugadores automáticos para CF9, CF10 y CF15 («no intervenir», «mediar siempre», «mediar solo lo grave», «zanjar lo grave»). Las W de la guerra van en la misma herramienta (`--guerra`).
 
 ## 13. Riesgos
 
 - **El pleito continuo:** si salen más de lo previsto, El común se vuelve un juzgado. Por eso el tope de cortes (CF11) y lo leve que se apaga solo.
 - **La causa invisible:** un conflicto sin explicación parece azar. Por eso «sin suceso no hay conflicto» y «Escuchar» siempre disponible.
 - **Mediar como botón mágico:** por eso falla con rango bajo, cuesta prestigio al fallar y dar la razón sin testigos es apostar (CF9, CF10).
-- **El jugador juez:** choca con la historia (nadie juzgaba con fuerza). La **29** decide cuánto se acerca a eso.
+- **El jugador juez:** choca con la historia (nadie juzgaba con fuerza). Con 29c, zanjar es caro, solo con «Te siguen» y las casas pueden negarse (CF15). Si en la demo se usa para todo, se sube el precio antes que quitarlo.
+- **Vecinos que solo roban:** si el registro solo sirve para robar, la comarca parece hostil. Por eso median y se casan (CF18, CF19) y la ficha cuenta que hay parientes allí.
+- **El agravio de una vida que encierra la partida:** si la venganza llega demasiado pronto o demasiado a menudo, Una vida se vuelve huir. Por eso el 5 % al mes, la mediación y el pago (CF16).
 - **Analogías lejanas:** Tácito, César e Irlanda no hablan del Noroeste. El códice lo dice («¿Cómo se arreglaba un pleito en un castro?»).
 - **Temas duros:** venganza, muertes y casas apartadas, con sobriedad y sin detalle (CLAUDE.md, contenido).
 - **Matices del director pendientes (0058):** pueden cambiar el mando (rangos, Mandar) y el peso de los momentos. Lo que dependa de ellos queda provisional.
 
 ## 14. Preguntas para el director
 
-En [`pendientes.md`](../decisiones/pendientes.md): **29** cuánto puedes cambiar un desenlace en El común, **30** hasta dónde llega la violencia entre vecinos, **31** los demás vecinos de la comarca, **32** quemar el monte (de [`monte.md`](monte.md)). Con la **25**, que sigue abierta, son cinco.
+Ninguna abierta. Las 29–32 se respondieron con la ★ en [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) (29c, 30a, 31a, 32a) y ya están en este documento, en [`guerra.md`](guerra.md) y en [`monte.md`](monte.md).
 
-## 15. Provisionales de detalle (P560–P573)
+## 15. Provisionales de detalle (P560–P573 y P596–P608)
 
-En [`provisionales.md`](../decisiones/provisionales.md): un solo objeto para disputas y agravios (P560), palabras y panel (P561), momentos y proporciones (P562), factores (P563), compensaciones (P564), recelo y olvido (P565), intervenciones en El común (P566) y en Una vida (P567), qué corta el tiempo (P568), información imperfecta (P569), causas y frecuencias (P570), primera entrega C1 (P571), métricas (P572) y robo de ganado en `guerra.md` (P573).
+En [`provisionales.md`](../decisiones/provisionales.md): un solo objeto para disputas y agravios (P560), palabras y panel (P561), momentos y proporciones (P562), factores (P563), compensaciones (P564), recelo y olvido (P565), intervenciones en El común (P566) y en Una vida (P567), qué corta el tiempo (P568), información imperfecta (P569), causas y frecuencias (P570), primera entrega C1 (P571), métricas (P572) y robo de ganado en `guerra.md` (P573). De 0060: zanjar (P597) y su tarjeta (P598), violencia y heridas (P599), agravio de una vida (P600), registro de los vecinos (P601) y lo que hacen (P602), C1 con G1 cerrado (P605) y métricas nuevas (P607).
 
 ## 16. Listas
 
 **→ Iria:**
-1. La normalización de B y C (§5.2): ¿vale dar lo que falta a «se apaga solo»?
-2. El nombre del panel, «Cuentas pendientes», y las palabras de las tarjetas («apartar» por «excluir», «zanjar»).
-3. «Dar la razón» desde la voz que guía: ¿cómo se explica en el códice, si nadie juzgaba con fuerza?
-4. Las compensaciones de §5.5 (de una oveja a 3–6 vacas por una vida): ¿algún orden de magnitud con base, o todo equilibrio?
-5. Qué se sabe de pedir perdón o de regalos de reconciliación fuera de Tácito.
-6. Entrada del códice «¿Cómo se arreglaba un pleito en un castro?».
+1. Vecinos: tu ficha [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md) ya está en §8.1. Sebil queda como ruina visible, no como sexto vecino (P601); dime si estás de acuerdo. Y revisa mi traducción a cifras del parentesco de partida (§8.1) y el reparto de los robos entre los cuatro grupos de fuera.
+2. Entrada del códice de **zanjar** (§6.2) y «¿Cómo se arreglaba un pleito en un castro?».
+3. El agravio de una vida (§7.1): ¿vale «pedir que te vayas» por la asamblea como forma de apartar (0018 §7), y el plazo de 60 días?
+4. Las bodas con vecinos (§8.2): quién se muda con las reglas de 0012 cuando la otra parte es de otro castro.
+5. Pendientes de antes: la normalización de B y C (§5.2), el nombre «Cuentas pendientes», las compensaciones de §5.5 y los regalos de reconciliación fuera de Tácito.
 
-**→ Antía:** §4 (objeto y campos), §5 (momentos y pesos), §11 (C1, órdenes 820–839, comandos del texto), §12 (CF1–CF14 en una herramienta propia). Qué piezas del núcleo ya dan los disparadores (pastoreo y campos en el mismo lugar, fiestas, herencias) y cuáles faltan.
+**→ Antía:** §11 entero (C1 cerrado: qué entra, órdenes, comandos, sucesos, datos, lo que depende de 27a, rendimiento) y §12 (CF1–CF21 en `galsim_conflict_criteria`); con [`guerra.md`](guerra.md) §9.1 (G1) y [`monte.md`](monte.md) §5 (M1 con el fuego). Después de 28b, la QA 3 y 27a (0060).
 
-**→ Xoán:** la tarjeta de conflicto (§6.1), el panel «Cuentas pendientes», el icono sobre el sitio de la causa y cómo se ve el recelo en la ficha de una casa.
+**→ Xoán:** la tarjeta con **Zanjar · precio** y las palabras «acata · puede negarse · difícil» (§6.2), el panel «Cuentas pendientes», el icono sobre el sitio de la causa, cómo se ve el recelo en la ficha de una casa, y los vecinos en el mapa ilustrado con su ficha (§8.3).
 
-**→ Uxía:** las voces de una discusión (sin palabras inteligibles de lejos, P3), el ambiente de un banquete de paz y las frases de las tarjetas de Una vida con la guía de habla.
+**→ Uxía:** las voces de una discusión (sin palabras inteligibles de lejos, P3), el ambiente de un banquete de paz y las frases de las tarjetas de Una vida con la guía de habla; el aviso «Dicen que los de Burnus te buscan» (§7.1).

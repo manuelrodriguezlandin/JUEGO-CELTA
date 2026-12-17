@@ -119,7 +119,8 @@ No hay estructura común. Solo esto, que el director decidió para todas:
 | Alto do Castro, activo en los ss. IV–III a. C. | [CONSENSO] (ficha de Alto do Castro) | El vecino y pariente de los cuatro capítulos |
 | Lo más antiguo publicado del castro, probablemente del s. II a. C. | [CONSENSO] (Parcero-Oubiña et al. 2009: 100) | El epílogo: el castro que levantas es una reconstrucción y el códice lo dice |
 | La forma del recinto: un parapeto que desaparece al oeste, «aprovechando la fuerte pendiente», y un pequeño foso al este (corregido por Iria, 16-12) | [CONSENSO] la forma (Ayán coord. 2002: 51); su fecha, desconocida | El obligatorio del capítulo 4 (plantilla documentada de `construccion.md` §5.3). Que se hiciera en los primeros 20 años es [RECONSTRUCCIÓN] con base: Alto do Castro dobló su parapeto norte y cavó un foso nuevo a comienzos del s. IV a. C., y los castros del Hierro II del Lérez se rodean «casi siempre íntegramente» de defensas (Parcero 2000: 88 y 91; `castrolandin.md` §3.3). El códice lo dice |
-| El vecino documentado Castrovite (A Estrada) | Ocupado en el Hierro I, el Hierro II y la época indígeno-romana: [CONSENSO] (Parcero 2000: 90, tabla I, a partir de Carballo 1998, no leído). Que estuviera habitado justo hacia el 300 a. C. es [RECONSTRUCCIÓN] probable: el Hierro II abarca siglos y no tenemos fechas de detalle. Distancia y rumbo, [SIN VERIFICAR] (respuesta de Iria, 16-12) | «Casarse fuera» (capítulo 3): vale como vecino |
+| Los vecinos cercanos: Meira («los de abajo», 2,1 km), Xinzo («los de más allá del castro viejo», 2,3 km), Montesandeu («los del otro lado del río», 3,3 km) y Castroloureiro («los del paso», 4,5 km) | Que existan, [CONSENSO] (Ayán coord. 2002); que estuvieran habitados hacia el 300 a. C. y su tamaño, [RECONSTRUCCIÓN]; ninguno excavado (Iria, [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md), 17-12) | «Casarse fuera» (capítulo 3): el primer candidato es uno de ellos, sobre todo Meira o Xinzo |
+| El vecino lejano Castrovite (Orazo, A Estrada) | Hierro II [CONSENSO] (Parcero 2000: 90, tabla I); justo el 300 a. C., [RECONSTRUCCIÓN] probable. **A unos 21 km al ENE, 6–7 h a pie**: no es de la comarca (Iria, 17-12, corrige lo de antes) | Solo como vecino lejano: bodas muy raras, sin lindes ni fuego; una incursión allí es de dos días (escala C) |
 
 ### 4.1 Capítulo 1 · El cerro nuevo (el primer año), completo
 
@@ -397,7 +398,7 @@ SUCESO · LO QUE PIDE BOUTIUS                                          (primaver
 
 1. **Las estampas** de los capítulos 2–4. Que el recinto en los primeros 20 años se cuente como reconstrucción.
 2. **Los sucesos nuevos o movidos:** El que sabe de lazos, Quien cura, El linaje, Los fundadores y Crecer o partir (fisión).
-3. **«Casarse fuera»:** si Castrovite tiene fase activa hacia el 300 a. C., o si debe ser otro vecino.
+3. **«Casarse fuera»:** respondida (17-12): no es Castrovite (21 km), sino un vecino cercano ([`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md)).
 4. **La cifra de la estampa:** «{Nueve} casas se van» en lugar de «Seis casas suben» (P215 y tu 2.5).
 5. **El plazo del capítulo 4** («cuando los nacidos aquí formen su casa»): que la frase encaje con la guía de habla.
 6. **Aplicado de su revisión de la maqueta** (`maqueta-menus-revision-iria.md`): «se van al cerro de enfrente» (2.5), «las casas por levantar antes de que llegue el invierno» (2.4) y «Nadie pasa hambre hasta la siega» en lugar del calco «hueco» (2.8). Por lo mismo, el capítulo 2 se llama «La segunda siega». Lo de Medama y Camala (2.1), las edades (2.2) y la otra Reburra (2.3) son de la maqueta de Xoán.

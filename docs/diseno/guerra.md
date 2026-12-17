@@ -4,6 +4,8 @@ _Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (madrugada)**, sobre la de
 
 _**Al día con [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (17-12, mañana; Roi):** 23 **a** (guerra realista, rara y pequeña; **sin «Tiempos revueltos»**, que pasa al archivo, §16), 24 **c** (momentos y en directo), 26 **a** (por piezas: G1 ya), 27 **a** (prestigio y rangos). Sigue abierta la **25**. El director añadirá matices a 0058: lo que dependa de ellos sigue provisional. Las frecuencias del robo de ganado, con la investigación de Iria (`cooperacion-y-conflicto.md` §9.7, P573). Los conflictos que no son guerra (entre vecinos, entre castros y entre pueblos) y cómo intervienes en ellos están en [`conflictos.md`](conflictos.md) (0057)._
 
+_**Al día con [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) (17-12, tarde; Roi):** 25 **a** (las incursiones, por defecto hombres de 16 a 45; en la defensa lucha quien puede; una mujer o alguien de 14–15 puede **pedir** ir: §4.2.1), 31 **a** (3–5 vecinos simplificados y «los de fuera»: §3.6 y `conflictos.md` §8) y 30 **a** (violencia rara, `conflictos.md` §5.6). **G1 queda cerrado para programar en §9.1.** Ninguna pregunta abierta en este documento._
+
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = equilibrio sin comprobar en la simulación (todo lo de este documento: el núcleo aún no tiene guerra)._
 
 ---
@@ -31,7 +33,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 **Lo que no hay** (base histórica): ni espadas largas, ni caballería de la gente común, ni armaduras de placas, ni ejército permanente, ni moneda para pagar soldados. Tampoco arcos (propuesta del estudio, pregunta 5 sin responder) ni carros (no hay prueba leída: [SIN VERIFICAR], `guerra-creencias-y-comercio.md` §6).
 
-**Lo decidido en 0058:** guerra realista, rara y pequeña (23a); peleas pequeñas por momentos y lo grande en directo (24c); lo militar por piezas, con robos, defensa mínima y agravios ya (26a); prestigio y rangos (27a). **Queda por decidir:** quién lucha (25).
+**Lo decidido en 0058:** guerra realista, rara y pequeña (23a); peleas pequeñas por momentos y lo grande en directo (24c); lo militar por piezas, con robos, defensa mínima y agravios ya (26a); prestigio y rangos (27a). **En 0060:** quién lucha (25a: realista, con excepciones que se piden), vecinos simplificados (31a) y violencia rara con consecuencias (30a).
 
 ---
 
@@ -46,6 +48,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **CLAUDE.md, contenido:** heridas y sangre con realismo, sin gore; los temas duros (cautivos, sacrificios que citan las fuentes) con su certeza y sin recrearse.
 - **0057:** robo de ganado entre castreños, posible pero raro; conflictos a tres escalas en los que el jugador interviene ([`conflictos.md`](conflictos.md)).
 - **0058:** 23a (realista, rara y pequeña; sin opción «Tiempos revueltos»; las campañas traen su guerra escrita), 24c (por momentos: robos, persecuciones e incursiones pequeñas; en directo con pausa: defensa, incursiones preparadas, coaliciones y Roma; mismas reglas en los dos), 26a (G1 ya en el núcleo y el texto; el combate de la persona en Unreal con la caza; las batallas con la Fase 6), 27a (prestigio 0–100 y cuatro rangos; Dejarlo, Pedírselo a otra casa o Mandar).
+- **0060:** 25a (incursiones de hombres de 16 a 45 por defecto; en la defensa del castro, quien puede; una mujer o alguien de 14–15 puede **pedir** ir, se acepta rara vez según su habilidad, su prestigio y su casa, y la gente lo comenta; en el códice, la regla con base, la mujer en una incursión como **licencia menor** y los 14–15 como [RECONSTRUCCIÓN]; pedir ir usa el mecanismo de la petición de ayuda), 30a (violencia rara; 0,4 ‰ restado de la mortalidad de fondo), 31a (3–5 vecinos simplificados y «los de fuera»).
 - **Pregunta 7 (abierta):** frente a Roma, sobrevivir con pactos, sumisión o desgaste; la independencia armada duradera, solo como licencia.
 
 **La base histórica** (Iria; certezas tal como están en la biblia):
@@ -72,6 +75,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 ### 3.1 Robo de ganado (la más frecuente de las violentas, pero rara)
 
 - **Cuántas veces** (Iria, `cooperacion-y-conflicto.md` §9.7; equilibrio, P573): entre castros **emparentados** (Castrolandín y Alto do Castro), **menos de 1 en 20 años**; con **vecinos de la comarca** sin mucho parentesco, **1 cada 5–10 años** por castro; con **gente de fuera** de la comarca, **1 cada 2–5 años**. Con hambre o un agravio abierto, ×2–3 (así se llega al «alguno al año» de la 23a); si se sabe que el castro persigue y cobra, ×0,5. Es la escala **más frecuente de las violentas**, pero rara en absoluto: lo normal es pasar años sin un robo.
+- **Quién roba:** los vecinos simplificados y «los de fuera» (31a; §3.6): el riesgo de cada noche sale de su registro (hambre, cuentas pendientes, parentesco, nuestra fama).
 - **Dentro del castro** no hay robo de guerra: el hurto de un animal es rarísimo y es una disputa entre casas ([`conflictos.md`](conflictos.md), escala A).
 
 - **Quién y por qué:** 2–6 jóvenes de un castro lejano o enemistado, de noche, a por vacas sobre todo (el vacuno como riqueza y dote) [RECONSTRUCCIÓN]. Raro entre castros emparentados; más con los lejanos y con quien tenga un agravio abierto (P13; `cooperacion-y-conflicto.md` §8).
@@ -83,9 +87,9 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 - **Sufrirla:** un grupo de 3–8 (o 10–20 si el otro castro es grande o va con aliados) entra a por ganado, grano o metal, o a vengar algo. Dura poco: llegan, cogen, huyen. Si los ven venir, se meten todos dentro y la incursión se queda en amenaza.
 - **Hacerla (provisional, P506; revisión de Iria del 17-12):** la incursión **la propone quien la va a encabezar**, en la asamblea (venganza, recuperar lo robado, hambre); **van voluntarios**: se levantan los que quieren seguirle, y **la asamblea da o niega el visto bueno**. Quien se compromete y luego no va pierde prestigio y la gente lo comenta («se quedó en casa»). Base: César cuenta de los germanos que uno de los principales se ofrece en la asamblea para dirigir una expedición, se levantan los que aprueban la causa y al hombre, la multitud los alaba, y quien se compromete y falta queda por desertor y traidor y nadie vuelve a fiarse de él (*BG* VI 23, 6–8, cotejado en latín). Que la asamblea **vote** el visto bueno es adaptación del juego: César solo dice que la multitud aplaude. Para el Noroeste es [RECONSTRUCCIÓN] por analogía, con el aviso de siempre: un romano que habla de otro pueblo (`guerra-creencias-y-comercio.md` §7).
-  - **En El común:** no eliges a dedo quién encabeza. Puedes **sugerir** una incursión (una tarjeta: «¿Hay quien quiera ir a por las vacas de los de Castrovite?») y la propone quien tenga ganas y prestigio para ello, si lo hay; o la propone alguien del castro por su cuenta y tú decides si la apoyas en la asamblea. Con el rango alto del mando, la puedes lanzar sin asamblea pagando prestigio (`modos-de-juego.md` §4.10; **licencia**, §4.5), pero los que van siguen siendo voluntarios: si nadie se levanta, no hay incursión.
+  - **En El común:** no eliges a dedo quién encabeza. Puedes **sugerir** una incursión (una tarjeta: «¿Hay quien quiera ir a por las vacas de los de abajo?», es decir, de Meira, a 2 km; ir contra Castrovite, a 21 km y 6–7 h a pie, sería una incursión de dos días, de escala C) y la propone quien tenga ganas y prestigio para ello, si lo hay; o la propone alguien del castro por su cuenta y tú decides si la apoyas en la asamblea. Con el rango alto del mando, la puedes lanzar sin asamblea pagando prestigio (`modos-de-juego.md` §4.10; **licencia**, §4.5), pero los que van siguen siendo voluntarios: si nadie se levanta, no hay incursión.
   - **En Una vida:** puedes levantarte para ir (§6.4) o, si tienes prestigio, proponerla tú.
-  - **Quién se levanta:** sobre todo hombres jóvenes con poco ganado propio, los de la casa agraviada y los atrevidos (carácter); pesan el prestigio de quien la propone y la confianza en él. Una mujer que pide ir entra como **licencia menor**, no como reconstrucción: ninguna fuente pone mujeres en una incursión, y Justino (44, 3, 7) y Silio Itálico (*Punica* III 344–353) dicen lo contrario, aunque como tópico (Iria; depende de la 25).
+  - **Quién se levanta:** sobre todo hombres jóvenes con poco ganado propio, los de la casa agraviada y los atrevidos (carácter); pesan el prestigio de quien la propone y la confianza en él. Una mujer que pide ir entra como **licencia menor**, no como reconstrucción: ninguna fuente pone mujeres en una incursión, y Justino (44, 3, 7) y Silio Itálico (*Punica* III 344–353) dicen lo contrario, aunque como tópico (Iria). **Decidido (25a):** puede **pedir** ir, con las reglas de §4.2.1.
   - **Coste y premio:** cuesta brazos (los que van no siegan), riesgo de muertes y un agravio nuevo; trae ganado, fama y, si sale mal, vergüenza, sobre todo para quien la propuso.
 - **Objetivos posibles:** recuperar lo robado, ganado, castigar (quemar un pajar, no personas), un **desafío** con el que se cierra un agravio sin sangre (combate de campeones o juego de fuerza entre castros: [RECONSTRUCCIÓN] débil. Hay una analogía peninsular: en 206 a. C., en Cartagena, hispanos que no habían podido zanjar sus pleitos hablando los decidieron con las armas, como los primos Corbis y Orsua, que se disputaban el mando de su ciudad (Livio XXVIII 21, cotejado en latín); es del sureste, contado por un romano y dentro de unos juegos romanos. Para el Noroeste, solo los combates de grupos de Estrabón III 3, 7. En el juego, el desafío acaba cuando uno cede, no a muerte; `guerra-creencias-y-comercio.md` §7).
 
@@ -93,7 +97,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 - **Cuándo:** una incursión grande, una venganza que se ha ido de las manos, una coalición enemiga o Roma.
 - **Qué cuenta:** el recinto (parapeto, foso, la puerta como punto débil), la altura, la vista, la gente dentro a tiempo, el agua y la comida si dura más de un día, y los tejados de paja (el fuego es la amenaza real de una incursión).
-- **Quién lucha:** todos los que pueden (mujeres, jóvenes y mayores: piedras, lanzas, cerrar el paso) [RECONSTRUCCIÓN apoyada en Apiano], según la 25.
+- **Quién lucha (decidido, 25a):** todos los que pueden (mujeres, jóvenes y mayores: piedras, lanzas, cerrar el paso) [RECONSTRUCCIÓN apoyada en Apiano, *Iber.* 71–72]. En la defensa nadie pide permiso: quien tiene un papel en el plan lucha en su puesto.
 - **Cómo se juega:** en directo con pausa (decidido, 24c), con los grupos por casa en sus puestos del plan.
 
 ### 3.4 Coalición (fase final y frente a Roma)
@@ -107,6 +111,12 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **Otro enemigo:** organizado, con campamentos, cercos, ingenieros, logística y paciencia; busca la batalla campal porque la gana (`05-conquista-romana.md`, ficha E2). En el 300 a. C. nadie en Cuntis la conoce (guía de habla §4.6).
 - **Lo que funciona de verdad** (base, ficha E0–E13): no presentar batalla en campo abierto; el monte y el desgaste; la emboscada (24 a. C., la promesa de grano, Dión LIII 29) con represalia segura; rendirse a tiempo (*deditio*: es sin condiciones y Roma decide después; a Talábriga, ciudad lusitana, Bruto le quitó armas, rehenes, caballos, víveres y el dinero común y luego le devolvió la ciudad, Apiano, *Iber.* 73, `05-conquista-romana.md` §3); no concentrarse en un solo monte (Medulio, final trágico en las fuentes, contado con sobriedad); colaborar o mantenerse leal (con premio).
 - **Cómo se juega:** sobre todo estrategia y diplomacia (rendirse, pactar, esconder, el monte) y algunas batallas en directo, con el ejército romano por unidades reales (equipo de `05-roma/roma-material-y-cultural.md`: nada de *lorica segmentata* en la conquista). El detalle es de la Fase 7 y depende de la pregunta 7.
+
+### 3.6 Los vecinos de la comarca (decidido, 31a)
+
+- **Quiénes:** de 3 a 5 castros de la comarca y «los de fuera», cada uno como **un registro** que cambia una vez al día (tamaño, hambre, parentesco con vosotros, fama y cuentas pendientes). Alto do Castro sigue simulado persona a persona. El registro, lo que hace cada día y cómo se ve están en [`conflictos.md`](conflictos.md) §8.1–§8.3; los nombres, tamaños y fases, en la ficha de Iria [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md): cuatro cercanos (Meira, Xinzo, Montesandeu y Castroloureiro, a 2–4,5 km), Castrovite como vecino lejano (21 km, 6–7 h: escala C, una incursión de dos días) y cuatro grupos de «los de fuera».
+- **Para la guerra:** son **quien roba** (§3.1) y **a quien se persigue y se reclama**; su tamaño da cuántos jóvenes pueden salir a robar y su fuerza en un choque; su distancia, lo que tarda el rastro; la **fama** del castro ante ellos baja o sube los robos.
+- **En C1/G1 no atacan el castro:** roban de noche, reclaman, median y se casan con los vuestros. La incursión grande contra el castro y las coaliciones son G3–G4.
 
 ## 4. Organizar el castro para la guerra (El común)
 
@@ -127,11 +137,11 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 
 **En paz** preparas un **plan**: qué hace cada uno si suena el aviso. Es como asignar familias en *Manor Lords*, pero solo se ejecuta cuando hay peligro. Prepararlo es un **encargo** (cada casa acepta su papel o dice que no, con su razón: «Mis hijos son pequeños, no me pongas en la puerta»); cuando suena el aviso, **el plan se cumple solo** y, mientras dure el peligro, mandas tú (jefatura de guerra, §4.5).
 
-**Los papeles** (provisional, P461; según la 25):
+**Los papeles** (provisional, P461; con la 25a decidida):
 
 | Papel | Quién, por defecto | Qué hace | Base |
 |---|---|---|---|
-| **Los que salen** (partida) | Hombres de 16 a 45, sanos | Perseguir, incursiones, salir al encuentro | [RECONSTRUCCIÓN]: Diodoro V 34, 6; Justino 44, 3, 7. Edad mínima: decisión de diseño (16, P461) |
+| **Los que salen** (partida) | Hombres de 16 a 45 (edades: decisión de diseño, sin fuente que las dé), sanos; **una mujer o alguien de 14–15 solo si lo pide y lo aceptan** (§4.2.1) | Perseguir, incursiones, salir al encuentro | [RECONSTRUCCIÓN]: Diodoro V 34, 6; Justino 44, 3, 7. Edad mínima: decisión de diseño (16, P461; 25a) |
 | **La puerta y el parapeto** | Los que salen y, en la defensa extrema, todos los que pueden | Aguantar el paso, lanzar piedras y jabalinas desde arriba | [RECONSTRUCCIÓN] con Apiano (§6 de la biblia) |
 | **Vigías** | Mayores, jóvenes de 12–15, pastores | Mirar desde los sitios con vista, avisar | Visibilidad elegida (Fábrega 2005); el aviso con cuerno o voces, [RECONSTRUCCIÓN] por analogía (`guia-de-habla.md` §8.2) |
 | **Guarda del ganado** | Pastores, con perros | Llevar el ganado dentro, defenderlo de noche | Perros 1–2 por rebaño [CONSENSO presencia, RECONSTRUCCIÓN número] |
@@ -140,7 +150,42 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 | **Quien avisa a los parientes** | Un joven rápido | Correr a Alto do Castro (u otro castro amigo) a pedir ayuda | [RECONSTRUCCIÓN]: no hay prueba de señales entre castros (`territorio-del-castro.md` §2) |
 | **Quien encabeza** | En una incursión, quien la propuso (§3.2, P506); en la defensa, el de más prestigio en la guerra; o tu persona, si eres tú | Dirige la partida o la defensa | [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §7; César, *BG* VI 23, 7–8, por analogía) |
 
+**En la defensa** (25a) los demás papeles no miran sexo ni edad más allá de lo físico: puerta, parapeto, vigías y guarda del ganado son de quien puede.
+
 **Lo que se ve:** una lámina del castro con los puestos marcados y, en cada uno, los retratos de quien va. Un puesto vacío o débil sale en rojo suave con su razón («La puerta: solo dos, y uno es un muchacho»). La ayuda inteligente (`construccion.md` §5) dice lo que pensaría la gente: «Si vienen por el norte, el ganado está lejos de la puerta».
+
+### 4.2.1 Pedir ir a la partida (decidido, 25a; detalle P596)
+
+**La regla:** las partidas que salen (perseguir un robo, y la incursión cuando llegue) son por defecto de **hombres de 16 a 45**. Una **mujer de 16 a 45** o **alguien de 14 o 15 años** puede **pedir ir**. Se acepta **rara vez**, según **su habilidad, su prestigio y su casa**, y **la gente lo comenta**. En el códice: la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa); una mujer en una incursión es **licencia menor** (ninguna fuente la apoya); los 14–15, [RECONSTRUCCIÓN] (entrada de Iria).
+
+**El mecanismo es el de la petición de ayuda** (`hablar <persona> ayuda`, P546; Antía, postura de 0060): una petición a una persona concreta, que contesta **en el momento**, sí o no, **con su razón**, y un sorteo con su propio flujo. Aquí se le pide a **quien encabeza la partida** (§4.2).
+
+**Quién puede pedirlo** (P596):
+- En **Una vida**, tu persona, si es mujer de 16–45 o tiene 14–15 años, cuando se forma una partida (la tarjeta del aviso de un robo, o cuando alguien se levanta para una incursión en la asamblea, P506).
+- En **El común**, poner a una de ellas en el papel «Los que salen» del plan (orden de papel, §9.1) es pedirlo por ella: se hace la misma tirada y, si sale que no, el papel se rechaza con la razón.
+- **Sin jugador**, en el castro también lo pide alguna, rara vez: de las que pueden, **la más audaz** con caza ≥ 5 lo pide con un 5 % (2–10 %) cada vez que sale una partida. Así existe en el mundo aunque nadie la juegue (W12).
+
+**«No» seguros**, sin tirada (se ven en gris, como los «no» seguros de los encargos): menor de 14; enferma, en cama o por debajo de 35 de descanso (como P546); embarazada visible o con una criatura de pecho de menos de 1 año; la partida ya completa (8 en un castro de 30–70); ya se lo pidió a esa misma persona en los últimos 30 días y le dijo que no.
+
+**De qué depende el sí** (propuesta, equilibrio sin medir; tope 60 %: «rara vez»):
+
+| Factor | Efecto |
+|---|---|
+| Base | Mujer de 16–45: **10 %**. Chico de 14–15: **15 %**. Chica de 14–15: 5 % |
+| **Habilidad** (caza, hasta que existan Luchar y Lanzar, P463) | Nivel 5–7: ×2 · 8 o más: ×3 |
+| **Prestigio** de la persona (27a, si lo hay) | 40 o más: ×1,5 · 60 o más: ×2 |
+| **Su casa** | La casa robada o con un herido o muerto en esta cuenta: ×2 · quien encabeza es de su casa o pariente cercano (≤ 3 generaciones sumadas, como P531): ×1,5 · su casa se queda sin otro adulto sano: «no» seguro |
+| Carácter de quien encabeza | Audaz ×1,3 · prudente ×0,7 |
+
+- **Si dice que sí:** va con la partida y es una más (mismas reglas de choque y heridas). Lo vive en Una vida o lo cuenta la crónica.
+- **Si dice que no:** la razón, en palabras de la guía de habla (Uxía e Iria): «Esto no es para ti», «Eres muy joven», «Tu casa te necesita aquí», «Ya vamos bastantes». No cuesta nada más.
+
+**La gente lo comenta** (P596):
+- **El mismo día:** una línea en las Novedades («Meiduena va con los que salen tras las vacas»).
+- **Durante 30 días:** es tema de charla en Una vida (P530; las variantes de P588 pueden mencionarlo) y un rumor en El común. Lo que se dice depende de cómo acabe: si vuelve con el ganado, **+5 de prestigio** como los demás y «se habla de ella»; si vuelve herida o sin nada, «ya se decía».
+- **Si sale que no**, casi nadie lo comenta: una línea pequeña, sin coste.
+
+**En Unreal (Xoán):** la mujer que va lleva **indumentaria documentada**, no «traje de guerrera» (0060).
 
 ### 4.3 Armas y equipo (provisional, P462)
 
@@ -245,6 +290,8 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 ### 6.4 Una vida: la guerra desde abajo
 
 - **No mandas** (salvo en la partida que tú propongas, o si te eligen para encabezar la defensa): te toca un papel del plan, puedes pedir otro o negarte (con coste ante tu casa), y puedes **levantarte** cuando alguien propone una incursión (§3.2). Si te comprometes y no vas, pierdes prestigio.
+- **Si eres mujer o tienes 14–15 años** (25a): para ir con la partida tienes que **pedirlo** a quien la encabeza (`hablar <quien encabeza> ir`; §4.2.1). En la defensa del castro luchas sin pedir nada.
+- **Si matas a alguien** fuera de un choque de guerra (una venganza), abres «un agravio de una vida» ([`conflictos.md`](conflictos.md) §7.1).
 - **La guerra es una oportunidad de ambición:** «Proponer una incursión y que te sigan», «Recuperar las vacas de tu casa», «Ganar la lucha de la fiesta».
 - **Lo que pasa cuando no estás:** si la partida sale sin ti, te enteras por lo que cuentan al volver (rumores, §10 de `modos-de-juego.md`), con su grado de verdad.
 
@@ -308,7 +355,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | **Cuerpo a cuerpo de la persona** | Unreal | Golpes, paradas, físicas; el resultado (heridas dadas y recibidas, quién cede) vuelve al núcleo como orden, como lo vivido en el modo persona (el día se vive por delante en una copia, 0050) |
 | **Texto** | `galsim_texto` | Momentos como tarjetas; el choque como relato; el duelo de la persona por turnos (atacar arriba, al lado o estocada, parar, esquivar, lanzar, huir, rendirse) para probar las reglas antes de Unreal |
 
-- **Órdenes nuevas** (propuesta; Antía fija los códigos): 800–819 para la guerra (postura, plan, papel, perseguir, incursión, orden de grupo, parlamentar, compensar, rescatar).
+- **Órdenes nuevas** (propuesta; Antía fija los códigos): 800–819 para la guerra. Las de G1, en §9.1 (postura, papel, perseguir, encuentro); las demás (incursión, orden de grupo, parlamentar, rescatar), cuando lleguen sus etapas.
 - **Rendimiento** (0041): la amenaza y los agravios se calculan por castro y por casa, no por persona y día; los choques, solo cuando hay choque.
 - **→ Antía:** si el choque de la vista táctica lo resuelve el núcleo por asaltos (determinista y repetible) o Unreal con el núcleo validando; mi recomendación es la primera, por la repetición de partidas (ADR 0022, 0027) y porque sirve igual en el texto. Es técnico: decide Antía con Breogán.
 
@@ -317,13 +364,77 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | Etapa | Qué | Dónde | Depende de |
 |---|---|---|---|
 | **G0** | Este diseño y la ronda 23–27 | Docs | — |
-| **G1** | Robos de ganado y defensa mínima: amenaza, vigías, posturas, plan, persecución por momentos, choque resuelto, heridas, agravios y compensación | Núcleo y texto, **ya** (26a), con C1 de [`conflictos.md`](conflictos.md) §11 | 23a y 24c (decididas); 25 (abierta); 31 (vecinos) |
+| **G1** | Robos de ganado y defensa mínima: amenaza, vigías, posturas, plan, persecución por momentos, choque resuelto, heridas, agravios y compensación; pedir ir (25a) | Núcleo y texto, **ya** (26a), con C1 de [`conflictos.md`](conflictos.md) §11; cerrado en §9.1 | 23a, 24c, 25a, 30a y 31a (decididas); 27a programada antes |
+| **G1b** | La incursión propia: la propone quien la encabeza en la asamblea, voluntarios y visto bueno (P506) | Núcleo y texto, justo después de G1 | G1; un tipo nuevo de la asamblea |
 | **G2** | Combate de la persona (duelo, jabalina, escudo) junto con la caza peligrosa | Unreal | 20 (decidida); animación |
 | **G3** | Vista táctica: defensa del castro e incursiones en directo, tarjetas por casa, bajar y volver | Unreal y núcleo (Fase 6) | 24; G1 y G2 |
 | **G4** | Coaliciones, ayuda de aliados, agravios entre castros a escala de comarca | Núcleo y Unreal (fases 5–6) | Diplomacia |
 | **G5** | Roma: ejército, campamentos, cercos, *deditio*, rehenes, levas | Fase 7 | Pregunta 7 |
 
 **En Castrolandín** (campaña tutorial, sin Roma): el primer robo de ganado en el capítulo 2 o 4 (`campanas.md`; ya previsto en `modos-de-juego.md` §4.9) y la misión de persona «La noche del robo» (`modos-de-juego.md` §10 bis).
+
+### 9.1 G1 cerrado para programar (P605 y P608)
+
+Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md) §11 (el robo es un conflicto de escala B o C: mismo objeto, mismas tarjetas, mismos sucesos de conflicto). Lo técnico es de Antía.
+
+**1. La noche del robo** (por vecino, en el paso 2 de su día, `conflictos.md` §8.1):
+- **Ladrones:** 2–6 jóvenes del vecino (más con más tamaño y más hambre).
+- **A qué casa:** la que tiene el ganado más a mano esa noche: en el monte con el pastor (más fácil), en un cercado junto a las casas o dentro del recinto (P13). Hasta que el ganado tenga sitio de noche en el núcleo, cuenta «junto a las casas» para todas.
+- **Si los oyen** (detección, propuesta): base 30 %; +30 puntos con la postura «Atentos» (vigía al anochecer); +20 si hay un pastor durmiendo con el ganado; ×1,5 con perro (cuando exista); ganado dentro del recinto: 70 % y el robo sale peor (éxito ×0,3). Si los oyen, **aviso de noche** y huyen con menos (la mitad de las cabezas o ninguna). Si no, **al alba** «falta ganado».
+- **Qué se llevan:** 1–4 vacas (o 3–8 ovejas y cabras, si la casa no tiene vacas); lo robado sigue existiendo y se puede reconocer (P467): pasa al vecino, con su dueña anotada para reclamarlo.
+
+**2. Las tarjetas (por momentos, 24c):**
+
+| Momento | Qué decides | Si no dices nada | Corta el tiempo |
+|---|---|---|---|
+| **Aviso** (noche o alba) | **Perseguir ya** con los que haya (2–3 de «los que salen» más a mano) · **Juntar** a N y salir en la franja siguiente · **Dejarlo** y reclamar (el conflicto pasa a M2 con su vecino) | Lo decide quien encabeza: perseguir ya si es audaz o la casa robada es la suya; si no, juntar | Sí (P568) |
+| **Rastro** (cada franja) | Seguir o volverse | Seguir hasta su tierra | No: tarjeta sin pausa |
+| **Encuentro** | **Pelear** · **Hablar** (con Alto do Castro o un vecino cercano: devuelven la mitad o más) · **Asustarlos** (si sois 1,5 veces más: huyen dejando el ganado con un 60 %) · **Dejarlo** | Lo decide quien encabeza, con su carácter | Sí |
+| **Cuentas** | Lo de C1: reclamar, compensación, rescate, fama | El conflicto sigue su curso | Según su peso |
+
+- **Alcanzarlos** (propuesta): 80 % saliendo ya, −20 puntos por cada franja de retraso, −1 punto por cada 3 minutos de distancia del vecino; nunca por debajo del 10 % ni por encima del 90 %. El ganado va despacio: lejos, gana el que tarda.
+- **Quien encabeza la partida:** de los que salen, el de más prestigio de persona (27a); hasta que lo haya, el hombre de 25–45 con más nivel de caza y, a igualdad, el de la casa robada. Si es tu persona, decides tú las tarjetas.
+
+**3. El choque resuelto** (núcleo, determinista, flujo propio; el mismo que usará la vista táctica en G3):
+- **Fuerza de cada lado:** suma por persona de 1 × (1 + nivel de caza / 10, hasta que existan Luchar y Lanzar) × su factor de cansancio de la franja (`work_factor`, 0047) × 1,3 para quien sorprende (la emboscada).
+- **De 1 a 3 asaltos:** en cada uno, el lado más débil pierde ánimo en proporción a la diferencia; hay heridos con el reparto de `conflictos.md` §5.6 (escala B o C).
+- **Ceder:** un lado huye cuando su ánimo cae a la mitad o tiene heridos un tercio de los suyos; quien huye deja el ganado. Lo normal es que se acabe antes de que haya muchos heridos (W10).
+- **Resultado:** recuperan todo, parte o nada; heridos de cada lado; muerte rara (§5.6 de conflictos), que es violenta para la demografía y abre un agravio de una vida entre los dos castros.
+- **En el texto, un relato corto:** «Camalus hirió a uno en el brazo; huyeron por el brezal y dejaron dos vacas».
+
+**4. La defensa mínima:**
+- **Posturas en G1:** Tranquilos, Atentos y En peligro (P459); **Cercados** queda para G3.
+  - **Atentos** (la pones tú): un vigía al anochecer en el sitio con más vista (el encargo «vigilar» que ya existe), el ganado de noche junto a las casas, nadie solo lejos; detección +30 puntos y robos ×0,7 (les llega que vigiláis); cuesta las horas del vigía y −10 % de pasto. Más de 30 días seguidos sin robo ni rumor: −1 de confianza de cada casa por semana («nos tienes de guardia por nada»).
+  - **En peligro** llega sola con el aviso de noche y dura hasta que vuelve la partida: el ganado dentro, los niños pequeños en casa con quien los cuida, los que salen a su puesto; nadie trabaja fuera esa franja.
+- **El plan por papeles en G1:** se reparte **solo**, con las reglas de P461 y la 25a (los que salen: hombres de 16–45 sanos; vigías: mayores y jóvenes de 12–15; guarda del ganado: el pastor de cada casa; refugio: quien cuida a niños pequeños; quien cura; quien avisa a Alto do Castro). Tú puedes cambiar el papel de una persona: es un **encargo** que su casa acepta o no con su razón; con «Te siguen», sin encargo (P445). Poner a una mujer o a alguien de 14–15 en «los que salen» es pedir ir por ella (§4.2.1).
+- **La lámina del plan** (texto: `plan`): cada papel con sus nombres; un puesto vacío o débil, marcado con su razón.
+
+**5. Órdenes (propuesta; Antía fija los códigos):**
+
+| Código | Orden | Parámetros |
+|---|---|---|
+| 800 | Postura | Tranquilos, Atentos o En peligro |
+| 801 | Papel | persona; papel |
+| 802 | Perseguir | conflicto; ya, juntar N o dejarlo |
+| 803 | Encuentro | conflicto; pelear, hablar, asustar o dejarlo |
+| 603 (existente) | Pedir ir | `hablar <quien encabeza> ir`: tema nuevo de la charla de persona, que se contesta al momento como «ayuda» (P546) |
+
+**6. Comandos del texto:** `postura tranquilos|atentos|peligro`, `plan`, `papel <persona> <papel>`, `perseguir ya|juntar <n>|dejar`, `encuentro pelear|hablar|asustar|dejar`; en Una vida, `hablar <quien encabeza> ir` y, si vas, `seguir` con la partida (el choque, como relato hasta G2).
+
+**7. Sucesos (propuesta; detrás de los de conflictos):** robo (vecino, casa, cabezas, si los oyeron), persecución (quién sale, si los alcanzan), choque (fuerzas, heridos de cada lado, quién cede, cabezas recuperadas), cambio de postura; y en la línea de Una vida (33–39), **pedir ir** (quién pide, a quién, sí o no con su razón; también cuando lo pide alguien sin jugador).
+
+**8. Datos (`data/guerra.json`, nuevo; con `certeza` y `fuentes`):**
+- `postura`: código fijo, efectos (detección, robo, pasto, coste de confianza, días hasta el coste).
+- `papel`: código fijo, edad mínima y máxima, sexo por defecto, si se pide (los que salen) y quién por defecto.
+- `robo`: ladrones (mínimo, máximo), cabezas por especie, detección (base y factores), sitio de noche.
+- `persecucion`: alcance (base, por franja de retraso, por minutos de distancia, mínimo, máximo), tamaño máximo de la partida (8).
+- `choque`: asaltos máximos (3), sorpresa (1,3), umbrales de huida (ánimo 0,5; heridos 1/3).
+- `pedir_ir`: base por grupo (mujer 0,10; chico de 14–15 0,15; chica de 14–15 0,05), multiplicadores (habilidad, prestigio, casa, carácter), tope 0,6, días sin repetir a la misma persona (30), probabilidad sin jugador (0,05), días que dura el comentario (30), prestigio al volver bien (5).
+- **Heridas** (días, rendimiento y en cama), donde Antía decida (aquí o en `necesidades.json`).
+
+**9. Depende de 27a:** el prestigio de quien encabeza y de quien pide ir, los +5 a +15 de una defensa ganada o un ganado recuperado, los −5 por muerto por una orden tuya, y «Te siguen» para repartir papeles sin encargo. Sin 27a, esos factores valen ×1 y los papeles siempre van por encargo.
+
+**10. Rendimiento:** la amenaza, por vecino y día; la detección, solo la noche del robo; el choque, solo cuando hay choque. Dentro de los 100 ns por persona-día de CF14.
 
 ## 10. Parámetros con rangos y su fuente
 
@@ -332,7 +443,12 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | Hombres en edad de combatir (15–45) | 22 % de la población | 18–25 % | [RECONSTRUCCIÓN] | `guerra-creencias-y-comercio.md`, tabla |
 | Partida de incursión, castro de 30–70 | 3–8 | 2–10 | [RECONSTRUCCIÓN] | Ídem; `cooperacion-y-conflicto.md` (la partida no vacía el castro) |
 | Partida de incursión, castro grande o con aliados | 10–20 | 5–40 | [RECONSTRUCCIÓN] | Ídem |
-| Edad mínima para salir con la partida | 16 | 14–18 | Decisión de diseño | Ningún texto da cifra (Iria, §6); P461 |
+| Edad mínima para salir con la partida | 16 (14–15 si lo piden y los aceptan) | — | Decidido (25a) | Ningún texto da cifra (Iria, §6); P461; 0060 |
+| Pedir ir: base mujer · chico de 14–15 · chica de 14–15 | 10 % · 15 % · 5 % | 5–20 % | Equilibrio (P596) | 0060 («rara vez») |
+| Pedir ir: tope | 60 % | 40–70 % | Equilibrio (P596) | Ídem |
+| Pedir ir sin jugador (la más audaz con caza ≥ 5) | 5 % por partida | 2–10 % | Equilibrio (P596) | Ídem |
+| Detección de un robo: base · Atentos · pastor con el ganado · dentro del recinto | 30 % · +30 · +20 · 70 % | — | Equilibrio (P608) | Sin fuente |
+| Alcanzar a los ladrones saliendo ya | 80 %, −20 por franja de retraso | 10–90 % | Equilibrio (P608) | Sin fuente |
 | Ladrones en un robo de ganado | 2–6 | 1–8 | Equilibrio | Sin base; menor que una incursión |
 | Intentos de robo por año, castros emparentados | < 0,05 | 0–0,1 | Equilibrio, sin base | `cooperacion-y-conflicto.md` §9.7 (Iria); 23a; P573 |
 | Intentos de robo por año, vecinos de la comarca sin mucho parentesco | 0,1–0,2 | 0,05–0,3 | Equilibrio, sin base | Ídem |
@@ -359,6 +475,13 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | W8 | Tiempo de decisión de un robo por momentos en El común | ≤ 1 min real con 3–4 tarjetas | Sin medir (texto) |
 | W9 | Bajar a luchar y volver | < 1 s en cada sentido (H1.10) | Unreal |
 | W10 | Ánimo: grupos que huyen antes de tener la mitad de heridos | ≥ 80 % de los choques pequeños | Sin medir |
+| W11 | Pedir ir (25a): peticiones aceptadas | Mujer con caza baja y sin casa agraviada: 5–20 %; con caza ≥ 8 y casa agraviada: 30–60 % | Sin medir |
+| W12 | Sin jugador: partidas con una mujer o alguien de 14–15 | Rara pero existe: ≤ 1 cada 10 años por castro, y al menos un caso en 200 partidas de 50 años | Sin medir |
+| W13 | Postura «Atentos» en los meses con robos | Robos con éxito ×0,7 o menos frente a «Tranquilos» | Sin medir |
+| W14 | Persecución inmediata contra un vecino de la comarca | Los alcanza en el 40–70 % | Sin medir |
+| W15 | Cortes de tiempo por robos en El común | ≤ 2 por robo (aviso y encuentro) | Sin medir |
+
+- **Herramienta:** las W van en `galsim_conflict_criteria --guerra` (P607), con los mismos jugadores automáticos («no perseguir nunca», «perseguir siempre ya», «Atentos todo el otoño»).
 
 ## 12. Riesgos
 
@@ -372,11 +495,11 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 ## 13. Preguntas para el director
 
-La ronda 23–27 (con la 28 de las zonas) se respondió en [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md): 23a, 24c, 26a, 27a. Sigue abierta la **25** (quién lucha) en [`pendientes.md`](../decisiones/pendientes.md). Las de los conflictos (29–31) y del monte (32) están en [`conflictos.md`](conflictos.md) §14.
+Ninguna abierta en este documento. La ronda 23–28 se respondió en [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) y la 25 (con las 29–32 de [`conflictos.md`](conflictos.md) y [`monte.md`](monte.md)) en [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md): 25a. Siguen en la cola de [`pendientes.md`](../decisiones/pendientes.md) la 5 (arco) y la 7 (Roma), para más adelante.
 
-## 14. Provisionales de detalle (P448, P458–P472, P506 y P573)
+## 14. Provisionales de detalle (P448, P458–P472, P506, P573, P596 y P608)
 
-Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471), reloj 1:1 (P472) e incursiones propuestas por quien las encabeza, con voluntarios y visto bueno de la asamblea (P506); frecuencias del robo de ganado de Iria (P573).
+Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471), reloj 1:1 (P472) e incursiones propuestas por quien las encabeza, con voluntarios y visto bueno de la asamblea (P506); frecuencias del robo de ganado de Iria (P573). De 0060: pedir ir a la partida (P596) y la defensa mínima de G1 (posturas, plan solo, detección, persecución y choque; P608).
 
 ## 15. Listas
 
@@ -390,9 +513,11 @@ Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura 
 7. La honda en la guerra (P16 la deja en pastores).
 8. Fuego como arma de incursión (tejados de paja): ¿base o reconstrucción?
 
-**→ Antía:** §8 (piezas del núcleo, órdenes 800–819, choque por asaltos), §11 (W1–W10), el duelo por turnos en el texto.
+**→ Iria (nuevo, 0060):** la entrada del códice de la mujer en una incursión (licencia menor) y de los 14–15 ([RECONSTRUCCIÓN]); las razones del «no» al pedir ir (§4.2.1), con la guía de habla; y si la detección y el alcance de la persecución de §9.1 chocan con algo de la biblia.
 
-**→ Xoán:** tarjetas de grupo por casa (§6.1), lámina del plan de defensa (§4.2), la transición de bajar y volver (§6.2), las marcas de las heridas (§7.1), y el coste real de la animación del duelo (G2): qué se puede hacer con paquetes de Fab y qué no.
+**→ Antía:** **§9.1 (G1 cerrado: robo, tarjetas, choque, defensa mínima, órdenes, comandos, sucesos, `guerra.json`, lo que depende de 27a)** y §4.2.1 (pedir ir con el mecanismo de «ayuda»); §11 (W1–W15 en `galsim_conflict_criteria --guerra`). El duelo por turnos del texto, con G2.
+
+**→ Xoán:** la mujer que va con la partida, con indumentaria documentada (§4.2.1); los vecinos en el mapa ilustrado (§3.6); tarjetas de grupo por casa (§6.1), lámina del plan de defensa (§4.2), la transición de bajar y volver (§6.2), las marcas de las heridas (§7.1), y el coste real de la animación del duelo (G2): qué se puede hacer con paquetes de Fab y qué no.
 
 **→ Uxía:** el aviso (cuerno o voces, [RECONSTRUCCIÓN]), las órdenes gritadas (guía de habla, §8 voces), el sonido del choque sin exagerar y la noche del robo (perros, ganado, pasos).
 

@@ -310,6 +310,8 @@ El cuerpo (andar, correr, cargar, trabajar con gesto, luchar), lo que lleva («T
 - **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha: las estatuas de guerreros se fechan entre los ss. V–IV a. C. y el cambio de era según autores, así que llevar su equipo al 300 a. C. es [RECONSTRUCCIÓN] posible, no segura): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
 - **Como *Kingdom Come*, adaptado:** golpes con dirección (pocas: arriba, al lado y estocada), parar con la *caetra* en el momento justo (es pequeña: se para activamente, no se esconde uno detrás), esquivar, lanzar la jabalina. La **resistencia** es la de tu persona (descanso y hambre, 0047): una persona cansada o hambrienta pelea peor. Las **heridas** son las de la salud (cortes, golpes, sangrar, días en cama), con la que cura.
 - **Cuándo se lucha:** robos de ganado, peleas entre personas (a puños o con palo; la asamblea juzga después), caza peligrosa (el jabalí que embiste), y en una batalla como un combatiente más. Si tu persona dirige el grupo, da órdenes sencillas (seguidme, aguantad, retirada), como en *Mount & Blade*.
+- **Quién va a la partida (decidido, 25a; 0060):** las partidas que salen son, por defecto, de hombres de 16 a 45; en la defensa del castro lucha quien puede. Si tu persona es mujer o tiene 14–15 años, para ir con la partida tiene que **pedirlo** a quien la encabeza (`hablar <quien encabeza> ir`), con el mismo mecanismo que la petición de ayuda (P546): contesta al momento, sí o no y su razón; se acepta rara vez, según tu habilidad, tu prestigio y tu casa, y la gente lo comenta. Reglas en [`guerra.md`](guerra.md) §4.2.1 (P596).
+- **Vengarte y matar (decidido, 30a):** tu persona puede llegar a matar en una venganza, siempre con fundido a negro y sin detalle. Abre «un agravio de una vida»: tu casa paga 3–6 vacas, la otra puede vengarse y quizá tengas que irte ([`conflictos.md`](conflictos.md) §7.1, P600).
 - **Juegos de fuerza:** Estrabón describe competiciones de los montañeses: pugilato, carrera, escaramuza y combate por grupos (III 3, 7, cotejado; [DEBATIDO] su alcance, Sastre 2004 las liga a los grandes castros tardíos). En versión modesta ([RECONSTRUCCIÓN]), la lucha y las carreras en las fiestas sirven para entrenar y ganar prestigio sin sangre.
 
 ### 5.8 Cómo se pierde (provisional, P439)
@@ -492,7 +494,7 @@ ZONAS DE CASTROLANDÍN · otoño                         [+ Marcar zona] [Sugeri
 #### 7.5.2 El monte que vuelve (0057 §4; diseño en [`monte.md`](monte.md), P574–P581)
 
 - **Lo que se deja de trabajar se cierra, como en la vida real:** un campo dejado es matorral cerrado de tojo y retama a los 6 años (4–8) y, con bosque cerca, bosquete de abedul y roble a los 25; una senda sin paso se cierra a los 3 (2–5); el monte de leña rebrota (25 % al año, como hoy).
-- **Lo que se usa se mantiene solo:** cultivar, pastar y la gente que va y viene; reabrir lo cerrado es un encargo de rozar (o la norma 111, si ya es bosque). Quemar depende de la pregunta **32**.
+- **Lo que se usa se mantiene solo:** cultivar, pastar y la gente que va y viene; reabrir lo cerrado es un encargo de rozar (o la norma 111, si ya es bosque). **Quemar** un trozo de monte (decidido, 32a): obra de un día a finales de invierno, que ordenas si es comunal o decide la asamblea si es compartido; deja pasto tierno y abre campo, y con viento o sequía puede escaparse a lo ajeno y abrir un conflicto ([`monte.md`](monte.md) §3.6).
 - **En el panel «Zonas»,** una palabra más por fila («se cierra de tojo», «hay que rozar antes de arar»), y en el mapa, la vegetación de cada etapa y la senda que se pierde.
 
 ### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; mando de §4.10)
@@ -807,7 +809,8 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 ## 14. Preguntas para el director
 
 - **Ronda 18–22:** respondida el 17-12 → [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md).
-- **Ronda 23–27** en [`pendientes.md`](../decisiones/pendientes.md): cuánta guerra hay antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y si te convence el equilibrio del mando de §4.10 (27). Las cuatro primeras se explican en [`guerra.md`](guerra.md).
+- **Ronda 23–28:** respondida el 17-12 → [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md).
+- **Ronda 25, 29–32:** respondida el 17-12 → [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) (quién lucha y pedir ir, zanjar, violencia, vecinos y quemar el monte). Ninguna abierta de este documento.
 
 ## 15. Provisionales de detalle (P420–P457)
 
