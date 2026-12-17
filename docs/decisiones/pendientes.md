@@ -24,7 +24,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-Cada ronda lleva 5 como máximo. La siguiente es la **ronda 23–27** (la guerra y el mando, 17-12): la 27 decide cómo se hace el «Mandar» de la etapa M1 de `diseno/modos-de-juego.md`, y la 23, la 24 y la 26, qué se programa primero de lo militar; las demás no bloquean trabajo en curso. La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
+Cada ronda lleva 5 como máximo. La siguiente (mañana del 17-12) lleva **23, 24, 26, 27 y 28**: cuatro de la guerra y el mando y la de las zonas de trabajo (28), que bloquea programar el gasto de leña y piedra; la **25** (quién lucha) espera a la ronda siguiente porque no bloquea nada hasta la fase G2 de `diseno/guerra.md`. De la ronda de la guerra (23–27, 17-12): la 27 decide cómo se hace el «Mandar» de la etapa M1 de `diseno/modos-de-juego.md`, y la 23, la 24 y la 26, qué se programa primero de lo militar; las demás no bloquean trabajo en curso. La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
@@ -161,6 +161,30 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
   - **Antía (programación): a.** El prestigio es un número por castro y los rangos salen de la confianza que ya se guarda: casi no cuesta nada. El riesgo es el equilibrio; pide una herramienta de pruebas propia antes de integrarlo.
   - **Xoán:** a. El prestigio, como cifra fina en la barra, sin medallas; el botón «Mandar · 12» con su precio en la misma tarjeta del «no».
 - **Para el chat:** **a) ★ prestigio que se gana y se gasta, y rangos**; b) solo confianza de cada casa; c) rangos sin gasto.
+
+### 28. Las zonas de trabajo: ¿lo que traen se gasta, y se nota si falta?
+
+- **Por qué es de rumbo:** pediste las zonas «para poder organizar y hacer que sean más eficaces». Ya funcionan (ADR 0055): con las zonas que sugiere el juego, −62 % de camino a los campos, +53 % de leña y 928 cargas de piedra al año. Pero hoy **lo que traen no se gasta en nada**: el jugador no nota que marcar zonas sirva (revisión de Roi). Decidir si la leña y la piedra se consumen cambia el invierno, las obras y lo que vigilas cada día.
+- **Contexto:** 9 casas queman unas 2 100 cargas de leña al año; sin zonas la gente trae unas 1 400 y con las zonas sugeridas unas 2 100 (P510). Las obras podrían tomar piedra y barro del montón (P511). La bellota de otoño se guardaría en el almacén (P512). Encender las zonas desde la fundación cambia las huellas de prueba (lo técnico es de Antía).
+- **Opciones:**
+  - **a) Solo suma.**
+    - **Qué es:** las zonas dan más leña, piedra y bellota; sin ellas no pasa nada.
+    - **Qué verías:** los montones crecen; nadie pasa frío por falta de leña.
+    - **Qué supone:** la partida sin zonas queda como hoy; marcar zonas apenas cambia lo que sientes al jugar. Las zonas se quedan en adorno.
+  - **b) ★ Se gasta, y la gente se apaña sola, pero peor.**
+    - **Qué es:** cada noche se quema leña y las obras gastan piedra. Sin zonas, cuando la leñera queda para menos de 7 días la gente va a por leña por su cuenta, quitando horas a otras cosas; y alguna noche de invierno hay casas sin fuego (4 °C menos de abrigo, no se secan: más catarros). Con las zonas bien puestas, la leñera aguanta y las obras van más rápido.
+    - **Qué verías:** en invierno, «Leña: para unos 12 días» en la barra; avisos como «Falta leña: van a por ella Vecius y Anderca» o «La casa de Boutius pasa la noche sin fuego»; la leñera y el montón de piedra crecen y bajan en el castro.
+    - **Qué supone:** la zona ahorra horas y frío, pero la gente no es tonta y se las apaña sin ti; es lo que pediste («organizar y que sean más eficaces»).
+  - **c) Todo depende de ti.**
+    - **Qué es:** sin zona de leña nadie trae leña.
+    - **Qué verías:** el primer invierno sin zonas es muy duro: catarros y muertes.
+    - **Qué supone:** la leña se vuelve una tarea que hay que vigilar siempre; castiga al jugador que aún no sabe.
+- **★ b, porque** hace que las zonas importen sin convertir la leña en una obligación: tu organización se nota en horas, frío y obras, y la comunidad sigue viva sin ti.
+  - **Roi (jugabilidad):** b. La a deja las zonas en adorno y la c convierte la leña en una tarea que hay que vigilar.
+  - **Iria (historia):** pendiente.
+  - **Antía (programación):** pendiente.
+  - **Xoán (arte):** pendiente.
+- **Para el chat:** a) solo suma; **b) ★ se gasta y la gente se apaña sola, peor**; c) todo depende de ti.
 
 ### 5. Arco en la caza indígena del Hierro
 
