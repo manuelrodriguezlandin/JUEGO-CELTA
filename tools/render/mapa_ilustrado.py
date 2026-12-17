@@ -41,8 +41,9 @@ VIEWS = {
     # name: (x0, x1, y0, y1) in local metres, Castrolandín at 0, 0
     "comarca": (mapa.X0, mapa.X1, mapa.Y0, mapa.Y1),
     "cerca": (-1125.0, 1275.0, -1087.0, 263.0),
-    # the person's own map (Comea, S9 «mapa»): the same land, 3.2 x 1.8 km, with her own fog
-    "persona": (-1500.0, 1700.0, -1350.0, 450.0),
+    # the person's own map (Comea, S9 «mapa»): the same land at her own scale, 2.6 x 1.46 km, just
+    # what she walks (her castro, the old one, the spring, the fields, the wood), with her own fog
+    "persona": (-1000.0, 1600.0, -1080.0, 382.5),
 }
 JUNCO = (1150.0, 180.0)                  # «donde dicen que hay buen junco»: only heard of (example)
 PAPER = np.array([0.90, 0.85, 0.73])
@@ -687,44 +688,59 @@ def render(world, name, seed=0):
     # it; a parapet from west to south by the north and the east (higher on the north); the croa,
     # 50 x 40 m, and two terraces stepping down to the west, of
     # 35 and 20 m, the gentle slope it grew over. Site metres from the middle of the whole, x east.
-    ditch = [L(ax, ay, 71 * math.cos(a), 58 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
+    ditch = [L(ax, ay, 75 * math.cos(a), 61 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
     thick(d, ditch, (7 if near else 4.5) * k, (70, 56, 40, 255))
     thick(d, ditch, (3.4 if near else 2.0) * k, (126, 112, 92, 255))
     # The parapet runs from west to south the long way, by the north and the east (three quarters of
     # the ring), higher and broader on the north, the side that looks to Castrolandin; the south-west is
     # open (terraces to the west, the scarp to the south). Drawn in short runs so its width can grow.
     angs = np.linspace(math.radians(272), math.radians(172 + 360), 64)
-    ring = [L(ax, ay, 66 * math.cos(a), 52 * math.sin(a)) for a in angs]
+    ring = [L(ax, ay, 70 * math.cos(a), 56 * math.sin(a)) for a in angs]
     north = [1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5 for a in angs]
     for base_w, col in (((12 if near else 6) * k, (132, 104, 70, 255)), ((5 if near else 2.6) * k, (170, 146, 104, 255))):
         for i in range(len(ring) - 1):
             thick(d, ring[i:i + 2], base_w * 0.5 * (north[i] + north[i + 1]), col)
     for a in np.linspace(math.radians(276), math.radians(170 + 360), 26 if near else 16):     # hachures down the outer face
         f = 1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5
-        p0 = L(ax, ay, (66 + 1.5 * f) * math.cos(a), (52 + 1.5 * f) * math.sin(a))
-        p1 = L(ax, ay, (66 + 6 * f) * math.cos(a), (52 + 5 * f) * math.sin(a))
+        p0 = L(ax, ay, (70 + 1.5 * f) * math.cos(a), (56 + 1.5 * f) * math.sin(a))
+        p1 = L(ax, ay, (70 + 6 * f) * math.cos(a), (56 + 5 * f) * math.sin(a))
         d.line([p0, p1], fill=INK, width=max(1, int(k)))
 
-    def platform(cx_, cy_, rx, ry, fill):
-        """A level platform: its tread and, on the west (downhill) half, an inked edge with hachures."""
-        poly = [L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48)]
-        d.polygon(poly, fill=fill)
-        arc = [L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a)) for a in np.linspace(math.radians(95), math.radians(265), 30)]
-        d.line(arc, fill=INK, width=max(1, int(1.5 * k)), joint="curve")
-        for a in np.linspace(math.radians(110), math.radians(250), 9 if near else 5):
-            p0 = L(ax, ay, cx_ + rx * math.cos(a), cy_ + ry * math.sin(a))
-            p1 = L(ax, ay, cx_ + (rx + 3.5) * math.cos(a), cy_ + (ry + 3.5) * math.sin(a))
+    # The croa on the east, and two terraces stepping down to the west as crescents wrapped round its
+    # west side (upper 35 m, lower 20 m wide): each one a tread a shade darker than the one above and an
+    # inked scarp with hachures down its outer (west) edge, so they read as steps and not as rings.
+    CX, CRX, CRY = 28.0, 26.0, 21.0                              # croa, 52 x 42 m drawn (50 x 40 m)
+    steps = [(CRX + 35 + 20, CRY + 27, (172, 154, 112)),        # lower terrace, outer edge
+             (CRX + 35, CRY + 17, (184, 164, 122)),             # upper terrace, outer edge
+             (CRX, CRY, (198, 178, 138))]                       # croa
+    def edge(rx, ry, a):                                         # west half; the ends run into the croa
+        w = max(0.0, -math.cos(a)) ** 0.6
+        return L(ax, ay, CX + rx * math.cos(a), math.sin(a) * (CRY + (ry - CRY) * w))
+    for rx, ry, fill in steps:                                   # treads, from the bottom up
+        if rx > CRX:
+            d.polygon([edge(rx, ry, a) for a in np.linspace(math.pi / 2, 1.5 * math.pi, 60)], fill=fill)
+        else:
+            d.polygon([L(ax, ay, CX + rx * math.cos(a), ry * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 60)], fill=fill)
+    for rx, ry, _ in steps[:2]:                                  # scarps on the downhill (west) side
+        d.line([edge(rx, ry, a) for a in np.linspace(math.radians(96), math.radians(264), 50)],
+               fill=INK, width=max(1, int(1.6 * k)), joint="curve")
+        for a in np.linspace(math.radians(112), math.radians(248), 15 if near else 7):
+            f = abs(math.cos(a))                                 # longer hachures facing due west
+            p0 = edge(rx, ry, a)
+            p1 = edge(rx + 2 + 4 * f, ry + 2 + 4 * f, a)
             d.line([p0, p1], fill=INK, width=max(1, int(k)))
-    platform(-54, -1, 11, 12, (176, 158, 116))                   # lower terrace, 20 m
-    platform(-28, 1, 18, 17, (186, 166, 124))                    # upper terrace, 35 m
-    platform(12, 0, 25, 20, (198, 178, 138))                     # the croa, 50 x 40 m
-    croa = [L(ax, ay, 12 + 25 * math.cos(a), 20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
+    for a in np.linspace(math.radians(120), math.radians(240), 9 if near else 5):   # croa's own west edge
+        p0 = L(ax, ay, CX + CRX * math.cos(a), CRY * math.sin(a))
+        p1 = L(ax, ay, CX + (CRX + 4) * math.cos(a), (CRY + 3) * math.sin(a))
+        d.line([p0, p1], fill=INK, width=max(1, int(k)))
+    croa = [L(ax, ay, CX + CRX * math.cos(a), CRY * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]
     d.line(croa + [croa[0]], fill=INK, width=max(1, int(1.1 * k)))
-    huts_A = [(4, 7), (21, 9), (0, -7), (16, -7), (29, 1), (-31, 7), (-25, -7), (-55, 1)]
+    # houses: five on the croa, two on the upper terrace, one on the lower (reconstruction)
+    huts_A = [(20, 8), (37, 10), (16, -8), (33, -7), (46, 1), (-14, 14), (-18, -12), (-46, 2)]
     for hx, hy in sorted(huts_A, key=lambda q: -q[1]):
         X, Y = L(ax, ay, hx, hy)
         hut(d, X, Y, Hs, k=k)
-    for hx, hy in ((4, 7), (16, -7), (-31, 7)):
+    for hx, hy in ((20, 8), (33, -7), (-14, 14)):
         X, Y = L(ax, ay, hx, hy)
         smoke(d, X, Y - Hs * 2.0, Hs * 2.2, k)
     # Castrolandín, year 1: one hut, a second with posts and rafters, three lean-to shelters, a round fold
@@ -770,7 +786,7 @@ def render(world, name, seed=0):
         for ox, oy in ((10, -2), (-10, 12), (0, 8)):
             X, Y = P(ox * E, oy * E)
             person(d, X, Y, 8.5, cloth=[(150, 96, 62), (118, 104, 78), (170, 120, 84)][int(lrng.integers(0, 3))])
-        for ox, oy in ((-22, 0), (12, 2), (-30, -14)):
+        for ox, oy in ((-30, 0), (28, 2), (-12, -24)):
             X, Y = L(ax, ay, ox, oy)
             person(d, X, Y + 14, 8.5, cloth=(140, 100, 70))
 
@@ -804,7 +820,10 @@ def render(world, name, seed=0):
         rio = world.paths[1][1][-1]
         cA = world.paths[0][1]
         return {"vista": "svg 1300 x 680", "castrolandin": V(0, 0), "alto_do_castro": V(*world.A), "fuente": V(*rio),
-                "aqui": V(*cA[int(len(cA) * 0.62)]), "junco": V(*JUNCO), "pasto": V(140, 90), "robles": V(-40, 420)}
+                "aqui": V(*cA[int(len(cA) * 0.62)]), "junco": V(*JUNCO), "pasto": V(140, 90), "robles": V(-40, 420),
+                "andergus": V(*cA[int(len(cA) * 0.55)]), "altos": V(*world.paths[2][1][-1]),
+                "campos_viejo": [V(f[0], f[1]) for f in fields if math.hypot(f[0] - world.A[0], f[1] - world.A[1]) < 420][:6],
+                "campos_nuevo": [V(f[0], f[1]) for f in fields if math.hypot(f[0], f[1]) < 300][:4]}
     return {"castrolandin": S(0, 0), "alto_do_castro": S(*world.A),
             "castros": {k_: S(v[1], v[2]) for k_, v in world.sites.items() if x0 < v[1] < x1 and y0 < v[2] < y1},
             "m_por_px_pantalla": round(mpp * 2, 3)}
