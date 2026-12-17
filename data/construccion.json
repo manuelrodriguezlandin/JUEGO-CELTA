@@ -778,7 +778,8 @@
         "parcero_oubina_2000"
       ],
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "1,6–2,4 m³ para las paredes y unos 0,6 m³ para el suelo; cestos de 25 kg (§7.1 bis). El entorno de 15 minutos, por analogía con Praderrei (Parcero 2000: 80). Volúmenes: cálculo propio [RECONSTRUCCIÓN]; Parcero 2000 solo respalda el entorno de 15 minutos."
+      "nota": "1,6–2,4 m³ para las paredes y unos 0,6 m³ para el suelo; cestos de 25 kg (§7.1 bis). El entorno de 15 minutos, por analogía con Praderrei (Parcero 2000: 80). Volúmenes: cálculo propio [RECONSTRUCCIÓN]; Parcero 2000 solo respalda el entorno de 15 minutos. P511: sale del montón de piedra y barro que juntan las zonas (zonas.json) cuando lo hay; entonces la tarea se salta su parte de acarreo.",
+      "del_monton": true
     },
     {
       "id": "campos",

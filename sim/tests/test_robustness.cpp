@@ -375,6 +375,7 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     no_food.skills = false;  // and an empty skills block
     no_food.construction = false;  // and an empty construction block
     no_food.needs = false;  // and an empty needs block
+    no_food.zones = false;  // and an empty zones block (P510 switches them on in the founding)
     FoundingSetup setup = create_founding(91, from_bce(300), GALSIM_DATA_DIR, no_food);
     REQUIRE_MESSAGE(setup, setup.error);
     World& original = *setup.world;

@@ -25,6 +25,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/needs.hpp"
@@ -60,7 +61,40 @@ struct Totals {
     std::int64_t greyed = 0;         // adults in grey when choosing (P518)
     std::int64_t fields_offered = 0; // fields of the suggestion, first answer (Z11)
     std::int64_t fields_taken = 0;
+    // The woodpile (P510).
+    std::int64_t house_days = 0;      // houses x days
+    std::int64_t poor_nights = 0;     // house-nights of poor fire
+    std::int64_t cold_nights = 0;     // house-nights without fire
+    std::int64_t cold_no_cause = 0;   // ... without a storm nor a house without arms (must be 0)
+    std::int64_t run_minutes = 0;     // minutes of whoever went for wood on their own
+    std::int64_t empty_days = 0;      // days the woodpile ended empty
+    std::int64_t days = 0;
+    double build_hours = 0;           // real hours of building (P511)
+    double pile_saved = 0;            // effective hours the pile of stone and clay saved
+    double pile_loads = 0;
+    // P512: weeks of acorns in the houses' stores on 1 December, by year (all,
+    // and those with a year factor below 0.3), and the day the stores filled.
+    double acorn_weeks = 0;
+    std::int64_t acorn_years = 0;
+    double acorn_weeks_poor = 0;
+    std::int64_t acorn_years_poor = 0;
+    std::int64_t full_before_mid_nov = 0;
     void add(const Totals& o) {
+        acorn_weeks += o.acorn_weeks;
+        acorn_years += o.acorn_years;
+        acorn_weeks_poor += o.acorn_weeks_poor;
+        acorn_years_poor += o.acorn_years_poor;
+        full_before_mid_nov += o.full_before_mid_nov;
+        build_hours += o.build_hours;
+        pile_saved += o.pile_saved;
+        pile_loads += o.pile_loads;
+        house_days += o.house_days;
+        poor_nights += o.poor_nights;
+        cold_nights += o.cold_nights;
+        cold_no_cause += o.cold_no_cause;
+        run_minutes += o.run_minutes;
+        empty_days += o.empty_days;
+        days += o.days;
         greyed += o.greyed;
         fields_offered += o.fields_offered;
         fields_taken += o.fields_taken;
@@ -186,6 +220,36 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
             (*shares)[1] = std::min((*shares)[1], share_now(kFish));
         }
         // Today.
+        // The acorns (P512): the stores on 1 December (day of the year 334), and full by 15 November (318)?
+        const std::int32_t doy = world.date().day_of_year;
+        if (doy == 334 || doy == 318) {
+            std::int64_t acorns = 0;
+            std::int64_t need = 0;
+            for (const HouseFood& h : setup.food->houses(world, castro)) {
+                acorns += h.acorns;
+                need += h.need_day;
+            }
+            const double weeks = need > 0 ? static_cast<double>(acorns) / static_cast<double>(need * 7) : 0;
+            const double cap = zones.data().kinds[kGather].acorn_max_weeks;
+            const CastroZones* cz = zones.castro(castro);
+            if (doy == 318 && weeks >= cap - 0.25) ++total.full_before_mid_nov;
+            if (doy == 334 && cz != nullptr && cz->acorn_year != 0) {
+                total.acorn_weeks += weeks;
+                ++total.acorn_years;
+                if (cz->acorn_factor < Fixed::lit(0.3)) {
+                    total.acorn_weeks_poor += weeks;
+                    ++total.acorn_years_poor;
+                }
+            }
+        }
+        if (setup.construction != nullptr) {
+            for (const ConstructionSystem::Assignment& a : setup.construction->today()) total.build_hours += a.hours.to_double();
+        }
+        if (const CastroZones* cz = zones.castro(castro)) {
+            total.house_days += cz->houses;
+            ++total.days;
+            if (cz->wood <= Fixed::zero()) ++total.empty_days;
+        }
         for (const Zone& z : zones.zones()) {
             if (!z.open || z.settlement != castro) continue;
             for (std::size_t s = 0; s < 2; ++s) {
@@ -212,7 +276,16 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
     }
     season_of(zones, castro, current);
     const CastroZones* c = zones.castro(castro);
-    if (c != nullptr) total.kcal = c->kcal_brought;
+    if (setup.construction != nullptr) {
+        total.pile_saved = setup.construction->stats().pile_hours_saved.to_double();
+        total.pile_loads = setup.construction->stats().pile_loads.to_double();
+    }
+    if (c != nullptr) {
+        total.kcal = c->kcal_brought;
+        total.poor_nights = c->poor_nights;
+        total.cold_nights = c->cold_nights;
+        total.run_minutes = c->run_minutes;
+    }
     const std::span<const Event> events = world.events().events();
     std::vector<std::uint32_t> offered;  // zones whose first offer is counted
     for (std::size_t i = static_cast<std::size_t>(first_event); i < events.size(); ++i) {
@@ -222,6 +295,9 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
             if (p.home != castro) continue;
             ++total.deaths;
             if (e.value == death_cause::kHunger) ++total.hunger_deaths;
+        } else if (e.kind == event_kind::kFirewood && (e.value & 0xFF) == kWoodNone) {
+            const auto cause = (e.value >> 8) & 0xFF;
+            if (cause != kNoFireStorm && cause != kNoFireNoArms) ++total.cold_no_cause;
         } else if (e.kind == event_kind::kZoneOffered) {
             if (std::find(offered.begin(), offered.end(), e.subject) != offered.end()) continue;
             offered.push_back(e.subject);
@@ -352,6 +428,37 @@ int main(int argc, char** argv) {
     }
     std::printf("\n");
 
+    // The woodpile (P510): nights per house and year, and the hours of whoever went on their own.
+    const auto per_house_year = [](const Totals& t, std::int64_t nights) {
+        return t.house_days > 0 ? static_cast<double>(nights) * kDaysPerYear / static_cast<double>(t.house_days) : 0.0;
+    };
+    const double poor_without = per_house_year(without, without.poor_nights);
+    const double poor_with = per_house_year(with, with.poor_nights);
+    const double cold_without = per_house_year(without, without.cold_nights);
+    const double cold_with = per_house_year(with, with.cold_nights);
+    const double run_without = hours(without.run_minutes) * per;
+    const double run_with = hours(with.run_minutes) * per;
+    const double empty_without = without.days > 0 ? 100.0 * static_cast<double>(without.empty_days) / static_cast<double>(without.days) : 0;
+    const double empty_with = with.days > 0 ? 100.0 * static_cast<double>(with.empty_days) / static_cast<double>(with.days) : 0;
+    std::printf("  leñera (P510), por casa y año:  fuego pobre %5.1f → %5.1f noches;  sin fuego %5.2f → %5.2f noches (sin causa: %lld)\n",
+                poor_without, poor_with, cold_without, cold_with, static_cast<long long>(without.cold_no_cause + with.cold_no_cause));
+    std::printf("    horas de quien va a por leña por su cuenta: %6.0f h → %6.0f h al año;  días con la leñera vacía: %4.1f %% → %4.1f %%\n",
+                run_without, run_with, empty_without, empty_with);
+
+    std::printf("  obras (P511): horas ahorradas con el montón de piedra y barro: %5.0f h → %5.0f h al año (%.1f %% → %.1f %% de %5.0f → %5.0f h de obra; %4.0f → %4.0f cargas tomadas)\n",
+                without.pile_saved * per, with.pile_saved * per, 100.0 * without.pile_saved / std::max(1.0, without.build_hours),
+                100.0 * with.pile_saved / std::max(1.0, with.build_hours), without.build_hours * per, with.build_hours * per,
+                without.pile_loads * per, with.pile_loads * per);
+
+    const double acorn_with = with.acorn_years > 0 ? with.acorn_weeks / static_cast<double>(with.acorn_years) : 0;
+    const double acorn_without = without.acorn_years > 0 ? without.acorn_weeks / static_cast<double>(without.acorn_years) : 0;
+    const std::int64_t normal_years = with.acorn_years - with.acorn_years_poor;
+    const double acorn_normal = normal_years > 0 ? (with.acorn_weeks - with.acorn_weeks_poor) / static_cast<double>(normal_years) : 0;
+    const double acorn_poor = with.acorn_years_poor > 0 ? with.acorn_weeks_poor / static_cast<double>(with.acorn_years_poor) : 0;
+    std::printf("  bellota (P512), semanas en el almacén el 1 de diciembre: %4.1f → %4.1f (años normales %4.1f; con factor < 0,3, %4.1f en %lld de %lld años); llenos el 15 de noviembre: %lld\n",
+                acorn_without, acorn_with, acorn_normal, acorn_poor, static_cast<long long>(with.acorn_years_poor),
+                static_cast<long long>(with.acorn_years), static_cast<long long>(with.full_before_mid_nov));
+
     // R6: the hunting and fishing zones with their prudent quotas, 20 years.
     double min_share = 2;
     double min_fish = 2;
@@ -381,6 +488,12 @@ int main(int argc, char** argv) {
         {"Z6", "con zonas, no hay más hambre (personas-día sin su ración, +1 punto como mucho)", hungry_with <= hungry_without + 1},
         {"Z7", "R4: encargos rechazados entre el 10 y el 30 % (sin los que salen en gris, P518)", refusals >= 10 && refusals <= 30},
         {"Z8", "cuando falta gente en una zona hay motivo, y la siega, las obras o el ganado se notan", with.busy_days > 0},
+        {"Z10", "P510: noches sin fuego por casa y año 0-5 (con zonas, 0-1), todas con temporal o sin brazos en casa",
+         cold_without <= 5 && cold_with <= 1 && without.cold_no_cause + with.cold_no_cause == 0},
+        {"Z10b", "P510: noches de fuego pobre por casa y año: sin zonas 3-15, con las zonas sugeridas 0-3",
+         poor_without >= 3 && poor_without <= 15 && poor_with <= 3},
+        {"Z12", "P510: sin zonas, las horas de quien va a por leña por su cuenta no pasan de 500 al año, y con zonas son menos",
+         run_without <= 500 && run_with <= run_without},
         {"Z11", "P514: al menos el 70 % de los campos de la propuesta se cogen a la primera", fields_first >= 70},
         {"Z9", "R6 (parte 1): la caza y la pesca con cupo prudente dejan la reserva por encima del 60 % de K en 20 años",
          longs == 0 || (min_share >= 0.6 && min_fish >= 0.6)},

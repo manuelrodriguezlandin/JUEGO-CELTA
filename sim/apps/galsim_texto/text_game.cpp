@@ -742,6 +742,8 @@ void TextGame::report(std::ostream& out) {
     }
 
     show_food(out);
+    if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
+    if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
     // The houses that sleep with much cold (P382), one line.
@@ -771,6 +773,7 @@ void TextGame::report(std::ostream& out) {
     // The day of each line, to put the news in date order at the end (QA of Uxía:
     // the colds are gathered after the other events).
     std::vector<std::int64_t> line_day;
+    std::vector<const Event*> firewood;  // gathered after the loop (P510)
     std::int64_t line_of = reported_until_ + 1;
     const auto tag_lines = [&](std::int64_t next) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
@@ -948,6 +951,12 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kErrandBack:
                 if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
+            case event_kind::kFirewood:
+                firewood.push_back(&e);
+                break;
+            case event_kind::kAcornYear:
+                if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
+                break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
@@ -976,6 +985,10 @@ void TextGame::report(std::ostream& out) {
             default:
                 break;
         }
+    }
+    for (const auto& [day, line] : firewood_lines(firewood)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);

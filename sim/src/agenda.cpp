@@ -605,6 +605,7 @@ constexpr std::uint64_t kPurposeRain = 4;                         // a slot post
 constexpr std::uint64_t kPurposeTalk = 5;                         // the answers to the led person (ADR 0050)
 constexpr std::uint64_t kPurposeZone = 6;                         // who a zone takes (ADR 0055)
 constexpr std::uint64_t kPurposeMinding = 7;                      // who minds a small child (P505)
+constexpr std::uint64_t kPurposeWood = 8;                         // who goes for wood when the woodpile is short (P510)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -1706,6 +1707,87 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    // ---- the woodpile short (P510): with less than lena_aviso_dias left, one
+    // person every lena_reaccion_casas houses goes for wood in the afternoon
+    // on their own, at most one a house, taken from what can wait (as a zone
+    // takes them); whoever already brings wood that slot counts.
+    wood_runners_.clear();
+    if (zones_ != nullptr) {
+        const ZonesData& zd = zones_->data();
+        const ZoneKind& wood = zd.kinds[zone_code::kWood];
+        std::vector<std::pair<SettlementId, std::int32_t>> short_of;
+        for (const PersonId id : people.living()) {
+            const SettlementId home = all[id - 1].home;
+            if (!facts[id].planned || (!short_of.empty() && short_of.back().first == home)) continue;
+            if (std::any_of(short_of.begin(), short_of.end(), [&](const auto& e) { return e.first == home; })) continue;
+            short_of.emplace_back(home, zones_->enabled_for(home) ? zones_->wood_runners_wanted(home, month) : 0);
+        }
+        std::size_t slot = agenda_code::kSlots;
+        for (std::size_t s = 0; s < 2 && slot == agenda_code::kSlots; ++s) {
+            if (has_slot(wood.slot_mask, s)) slot = s;
+        }
+        std::uint8_t act = kNone;
+        if (slot < agenda_code::kSlots && feast == nullptr && !wood.places.empty()) {
+            for (const std::uint8_t a : wood.activities) {
+                const Activity& activity = data_.activities[a];
+                const bool active = std::any_of(activity.variants.begin(), activity.variants.end(),
+                                                [&](const ActivityVariant& v) { return v.active_in(month); });
+                if (active && activity.allowed_in(slot)) {
+                    act = a;
+                    break;
+                }
+            }
+        }
+        for (const auto& [castro, wanted] : short_of) {
+            if (wanted <= 0 || act == kNone) continue;
+            const Activity& activity = data_.activities[act];
+            const std::int64_t min_age = std::max<std::int64_t>({params.work_age, activity.min_age, wood.min_age});
+            std::vector<PersonId> bringing;  // houses with someone on wood this slot
+            std::int32_t already = 0;
+            std::vector<std::tuple<PersonId, std::uint64_t, PersonId>> pool;  // (house, draw, person)
+            Rng rng = world.stream(stream_key(kPurposeWood, castro, static_cast<std::uint64_t>(today)));
+            for (const PersonId id : people.living()) {
+                const Facts& f = facts[id];
+                if (!f.planned || all[id - 1].home != castro) continue;
+                const SlotPlan& plan = plans_[id - 1][slot];
+                if (zd.kind_for(plan.activity, plan.place) == zone_code::kWood) {
+                    ++already;
+                    bringing.push_back(house_of[id - 1]);
+                    continue;
+                }
+                if (!has_slot(free_[id - 1], slot) || (!zone_tag_.empty() && zone_tag_[id - 1][slot] != 0)) continue;
+                if (f.age < min_age || (f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) continue;
+                if (plan.activity >= 32 || ((zd.movable_by_month[static_cast<std::size_t>(month)] >> plan.activity) & 1U) == 0) continue;
+                if (needs_ != nullptr) {
+                    const std::optional<Fixed> level = needs_->morning_level(id);
+                    if (level && *level < needs_->data().params.level_very) continue;
+                }
+                pool.emplace_back(house_of[id - 1], rng.next_u64(), id);
+            }
+            std::int32_t need = wanted - already;
+            if (need <= 0) continue;
+            std::sort(bringing.begin(), bringing.end());
+            // One a house (the lowest draw), then the houses by draw.
+            std::sort(pool.begin(), pool.end());
+            std::vector<std::pair<std::uint64_t, PersonId>> picks;
+            for (std::size_t i = 0; i < pool.size(); ++i) {
+                const PersonId h = std::get<0>(pool[i]);
+                if (i > 0 && std::get<0>(pool[i - 1]) == h) continue;
+                if (std::binary_search(bringing.begin(), bringing.end(), h)) continue;
+                picks.emplace_back(std::get<1>(pool[i]), std::get<2>(pool[i]));
+            }
+            std::sort(picks.begin(), picks.end());
+            for (std::size_t k = 0; k < picks.size() && need > 0; ++k, --need) {
+                SlotPlan& plan = plans_[picks[k].second - 1][slot];
+                plan.activity = act;
+                plan.place = wood.places[0];
+                plan.secondary = kRest;
+                wood_runners_.push_back(picks[k].second);
+            }
+        }
+        std::sort(wood_runners_.begin(), wood_runners_.end());
+    }
+
     // ---- the weather and the ill (ADR 0049; contract §25, §28.3)
     if (needs_ != nullptr) {
         const NeedsData& nd = needs_->data();
@@ -2375,6 +2457,10 @@ PersonId AgendaSystem::carer_of(PersonId id) const noexcept {
     return id == kNobody || id > carer_.size() ? kNobody : carer_[id - 1];
 }
 
+bool AgendaSystem::wood_runner(PersonId id) const noexcept {
+    return std::binary_search(wood_runners_.begin(), wood_runners_.end(), id);
+}
+
 std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
     return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
 }
@@ -2456,6 +2542,7 @@ bool AgendaSystem::load(Reader& in) {
     minder_.clear();
     zone_tag_.clear();
     zone_day_.clear();
+    wood_runners_.clear();
     return true;
 }
 

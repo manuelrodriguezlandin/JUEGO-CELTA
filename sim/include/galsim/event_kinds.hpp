@@ -144,6 +144,15 @@ inline constexpr std::uint32_t kErrandAnswer = 43;
 // (0xFFFF none), value = amount x 4 + how (zone_code::kBack...); amount in kcal,
 // or hundredths of a load.
 inline constexpr std::uint32_t kErrandBack = 44;
+// kFirewood: the woodpile (P510; zone_code::kWood...). kWoodRun: subject and
+// object = the first two who went for wood on their own today (object 0 if
+// one), value = kWoodRun | people << 8. kWoodPoor and kWoodNone: subject = the
+// house (its lowest member), object = settlement, value = kWoodPoor, or
+// kWoodNone | cause << 8 (zone_code::kNoFire...); for the night after.
+inline constexpr std::uint32_t kFirewood = 45;
+// kAcornYear: the acorns of the year, drawn on 1 September (P512). subject =
+// settlement, value = the year's factor in hundredths (vecería).
+inline constexpr std::uint32_t kAcornYear = 46;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

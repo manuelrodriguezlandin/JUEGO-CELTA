@@ -15,8 +15,9 @@
 //   --perfil     time of each system per simulated day and per person-day.
 //   --sin-obras  with --fundacion: the construction (ADR 0043) off, to measure what it adds.
 //   --sin-necesidades  with --fundacion: the needs (ADR 0047) off, likewise.
-//   --zonas      with --fundacion: the work zones (ADR 0055) on, with the help's
-//                layout (zona sugerir) given on the first day.
+//   --zonas      with --fundacion: the help's layout of work zones (ADR 0055,
+//                zona sugerir) given on the first day. The zones count from
+//                the founding anyway (P510: the woodpile); --sin-zonas, off.
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
@@ -133,6 +134,7 @@ int run(int argc, char** argv) {
     bool no_needs = false;
     bool life = false;
     bool zones = false;
+    bool no_zones = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -166,6 +168,10 @@ int run(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--zonas") == 0) {
             zones = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-zonas") == 0) {
+            no_zones = true;
             continue;
         }
         if (i + 1 >= argc) {
@@ -292,7 +298,7 @@ int run(int argc, char** argv) {
         options.construction = !no_construction;
         options.needs = !no_needs;
         options.mode = life ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
-        options.zones = zones;
+        options.zones = !no_zones;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

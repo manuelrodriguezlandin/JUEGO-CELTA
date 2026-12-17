@@ -709,6 +709,7 @@ int main(int argc, char** argv) {
         }
         FoundingOptions off;
         off.needs = false;
+        off.zones = false;  // P510: the zones, on in the founding since, off as before
         FoundingSetup golden = create_founding(20261211, from_bce(300), data_dir, off);
         golden.world->step_days(10 * kDaysPerYear);
         const bool unchanged = golden.world->state_hash() == kGoldenWithout;

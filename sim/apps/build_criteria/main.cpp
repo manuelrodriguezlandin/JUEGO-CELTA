@@ -559,6 +559,7 @@ int main(int argc, char** argv) {
         FoundingOptions off;
         off.construction = false;
         off.needs = false;  // ADR 0047: the needs add their own state
+        off.zones = false;  // P510: and the zones
         FoundingSetup golden = create_founding(20261211, from_bce(300), data_dir, off);
         golden.world->step_days(10 * kDaysPerYear);
         const bool unchanged = golden.world->state_hash() == kGoldenWithout;

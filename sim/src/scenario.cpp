@@ -148,6 +148,9 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.zones->set_food(setup.food);
     setup.agenda->set_zones(setup.zones);
     setup.food->set_zones(setup.zones);
+    setup.needs->set_zones(setup.zones);
+    setup.construction->set_zones(setup.zones);
+    setup.zones->set_construction(setup.construction);
     return setup;
 }
 

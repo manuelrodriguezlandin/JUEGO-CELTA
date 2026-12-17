@@ -139,6 +139,7 @@ TEST_CASE("The needs data loads and the loader explains what is wrong (ADR 0047)
 TEST_CASE("Without the needs the founding keeps the golden hash of before them (ADR 0047)") {
     FoundingOptions off;
     off.needs = false;
+    off.zones = false;  // P510: the zones, on in the founding since, are off as before them
     FoundingSetup setup = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE_MESSAGE(setup, setup.error);
     CHECK_FALSE(setup.needs->has_state());

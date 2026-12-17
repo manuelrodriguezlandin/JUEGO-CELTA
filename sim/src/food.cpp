@@ -1177,10 +1177,18 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         // What members brought yesterday from the zones (ADR 0055).
         if (zones_ != nullptr) {
+            // P512: the acorns go to the house's store up to bellota_max_semanas
+            // of the house; what does not fit stays in the wood.
+            const std::int64_t acorn_cap = need * 7 * zones_->data().kinds[zone_code::kGather].acorn_max_weeks;
             for (const PersonId id : members) {
                 const std::int64_t kcal = zones_->delivered_kcal(id);
                 t.food += kcal;
                 ledger.wild += kcal;
+                const std::int64_t acorns = zones_->delivered_acorns(id);
+                if (acorns <= 0) continue;
+                const std::int64_t stored = std::clamp<std::int64_t>(acorn_cap - t.acorns, 0, acorns);
+                t.acorns += stored;
+                ledger.acorns_gathered += stored;
             }
         }
         // The meals of each member (P372-P373) and the need of those who eat:
