@@ -221,8 +221,22 @@ std::vector<std::string> lines_with(const std::string& text, std::string_view ne
     return out;
 }
 
-// Times each «phrase» appears in `text`.
-std::size_t most_repeated_phrase(const std::string& text) {
+// Times each «phrase» appears in `text`, leaving out the lines of the
+// undecided houses and the «aunque» of the other side, which say theirs in
+// their own line (P691).
+std::size_t most_repeated_phrase(const std::string& all) {
+    std::string text;
+    std::size_t from = 0;
+    while (from < all.size()) {
+        std::size_t end = all.find('\n', from);
+        if (end == std::string::npos) end = all.size();
+        std::string line = all.substr(from, end - from);
+        if (line.find("no se decide") == std::string::npos) {
+            const std::size_t though = line.find(", aunque: ");
+            text += (though == std::string::npos ? line : line.substr(0, though)) + "\n";
+        }
+        from = end + 1;
+    }
     std::vector<std::pair<std::string, std::size_t>> seen;
     std::size_t at = 0;
     std::size_t most = 0;
