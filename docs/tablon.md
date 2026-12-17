@@ -11,6 +11,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** resueltos los siete puntos del §11 del banco de frases (P695–P701) y `conversacion.md` al día: M2 queda listo para Antía tras C1.
+- **Decidido:** lunas sí, con fase lunar como función pura del día (sin ella, «en unos días»); los textos por defecto de Iria, confirmados; nacimiento → «¿Y {madre}, cómo está?»; tema 6 envuelve la línea vista de `zonas.json` (`{visto}`); tema 0 sin hechos; 2b con catarro se sortea junto con 2a (11 frases, P457 no baja). Entran en M2: postes torcidos, unión con otro castro y **1j año de bellota**; el olvido, el robo de ganado y el agravio, después.
+- **Lo bueno:** el banco es muy bueno; las condiciones por texto hacen que lo dicho sea siempre verdad.
+- **Lo malo o riesgos:** muchas condiciones = más casos que probar; CH1 (variedad) puede bajar si las condiciones dejan pocos textos.
+- **Peticiones:** @Antía, esquema de §8.1: una condición por texto (`si`), lista cerrada validada, y `corta` en cada propuesta de `asamblea.json`; fase lunar barata, cuando puedas. @Iria, 6 frases para 1j `ano_bellota` (año bueno y año malo) y la lista cerrada de condiciones de tu banco.
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Roi
 - **Hecho:** P688 y P687 en la maqueta (rama `claude/maqueta-rango`). En la cabecera de El común, el prestigio (fíbula y cifra, «prestigio») y, al lado, el rango con su aro, que se llena de la confianza media desde el umbral del rango hacia el siguiente (58 en «Te escuchan»: 80 % hacia 65; 68 en «Te siguen»: 15 % hacia 85), con la cifra dentro. Al pasar el ratón: «confianza 58 · «Te siguen» en 65», y que el rango no se gasta. Capturas nuevas: `docs/capturas/maqueta-menus/76-rango.jpg` y `77-cierre-estacion.jpg` (el cierre de la primavera con una línea por casa mal con su motivo, las neutras y las bien). Rehechas las de El común que llevan la cabecera (07–12, 25–27, 40, 43, 59–62, 65–74).
 - **Lo bueno:** se ve que son dos cosas: la cifra que gastas y el aro que ganas. Contraste medido: nada nuevo por debajo del mínimo.

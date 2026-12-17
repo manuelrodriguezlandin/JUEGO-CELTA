@@ -72,14 +72,14 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
 
 ## 5. Cada tema: de dónde sale, quién lo trae, qué se dice y qué se responde
 
-**Banco de frases completo (Iria, 17-12): `conversacion-frases.md`** (al menos 6 por plantilla, con huecos y marcas). Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por plantilla**, P457). Los huecos entre llaves los rellena el texto con lo que diga la simulación: `{persona}`, `{casa}` («la casa de Camalus»), `{cultivo}`, `{lugar}`, `{pariente}` («tu madre»). En las frases no salen números exactos: las cantidades se dicen con las palabras de la guía (§4.2) y los plazos por la faena y las lunas (§4.1).
+**Banco de frases completo (Iria, 17-12): `conversacion-frases.md`** (al menos 6 por plantilla, con huecos y marcas). Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por plantilla**, P457). Los huecos entre llaves los rellena el texto con lo que diga la simulación: `{persona}`, `{casa}` («la casa de Camalus»), `{cultivo}`, `{lugar}`, `{pariente}` («tu madre»). En las frases no salen números exactos: las cantidades se dicen con las palabras de la guía (§4.2) y los plazos por la faena y las lunas (§4.1); la luna solo con la fase lunar del día (P695): sin ella, «en unos días». **Lo que manda es el banco de Iria;** las frases de abajo son muestras. Decisiones del 17-12 sobre su §11: P695–P701.
 
 ### 5.1 La cosecha y el tiempo (tema 1)
 
-- **De qué dato sale:** `kWeather` del año agrícola (temporal, lluvia de otoño…), el tiempo del día (`NeedsSystem::weather_today`: lluvia, helada), `kHarvest` de su casa o de otra en los últimos días y la estación de la agenda (siembra, siega, trilla). **Vigencia:** 3 días (el tiempo del día, solo ese día).
+- **De qué dato sale:** `kWeather` del año agrícola (temporal, lluvia de otoño…), el tiempo del día (`NeedsSystem::weather_today`: lluvia, helada), `kHarvest` de su casa o de otra en los últimos días, `kAcornYear` (año de bellota, 1j, P700) y la estación de la agenda (siembra, siega, trilla). **Vigencia:** 3 días (el tiempo del día, solo ese día).
 - **Quién lo trae:** cualquiera de 12 o más; × 1,5 si tiene 50 años o más (los mayores hablan del tiempo y de antes). Peso del tema: **1,0** (es el de relleno con contenido: siempre hay algo).
 - **Frases:**
-  - «Si sigue así, no se seca la parva.» (lluvia en la siega)
+  - «Si sigue así, no se secan los haces.» (lluvia en la siega; «parva» fuera: no se conoce era de trilla del Hierro en el NO, P695)
   - «La escanda de los de Boutius ya está dentro. Dicen que ha dado bien.» (`kHarvest` de otra casa)
   - «Esta noche hiela. Mañana el campo estará duro como piedra.» (helada)
 - **Respuestas:**
@@ -97,8 +97,8 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
   - «Reburrus no se levanta. Tres días ya.»
 - **Respuestas:**
   1. «Iré a verla» / «Iré a verlo» (según quien esté enfermo) → **compromiso** de visita (esa tarde o la siguiente: hablar «cómo está» con quien está enfermo). Cumplido, confianza +1 con esa casa.
-  2. Solo con hambre: «Algo podemos dar» → si tu persona encabeza su casa, abre el mismo reparto de comida que ya existe para el motivo «comida» (P474); si no, **sabes** y la noticia entra en la charla de tu casa (cuando exista la charla del fuego, §10.2 de modos de juego).
-  3. «Que se cuide» (por defecto) → nada; si quien habla es de tu casa o pariente cercano y está grave (mal de pecho o hambre de días), confianza −1.
+  2. Solo con hambre: si tu persona encabeza su casa, «Algo podemos dar» → abre el mismo reparto de comida que ya existe para el motivo «comida» (P474); si no, «Lo hablaré en casa» (P696) → **sabes** y la noticia entra en la charla de tu casa (cuando exista la charla del fuego, §10.2 de modos de juego).
+  3. «Que haya suerte» (por defecto, P696) → nada; si quien habla es de tu casa o pariente cercano y está grave (mal de pecho o hambre de días), confianza −1.
 
 ### 5.3 Una unión, un nacimiento o una muerte (tema 3)
 
@@ -111,20 +111,22 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
 - **Respuestas:**
   1. «Que crezca fuerte» / «Que os vaya bien juntos» / «Lo siento mucho» → confianza +1 con esa casa (una vez por suceso, aunque te lo cuenten varios).
   2. «Iré a verlos» → **compromiso** de visita; cumplido, confianza +1 más.
-  3. «¿Y dónde vivirán?» / «¿Qué ha pasado?» (por defecto) → **sabes** la mudanza o la causa (la de `causas_muerte.json` si es un niño, ADR 0030).
+  3. Por defecto: «¿Y {madre}, cómo está?» (nacimiento, P697) → **sabes** cómo está la madre («descansa», «está en cama»); «¿Y dónde vivirán?» (unión) → **sabes** la mudanza; «¿Qué ha pasado?» (muerte) → **sabes** la causa (la de `causas_muerte.json` si es un niño, ADR 0030).
+- **Unión con otro castro** (`kNeighbourMarriage`): condición de la plantilla 3b, no tema aparte (P700).
 
 ### 5.4 La obra de la cabaña (tema 4)
 
 - **De qué dato sale:** `ConstructionSystem::plan_view` (obra abierta de su casa y lo que le falta), `kWorkTaskDone`, `kWorkDamage` (temporal), `kWorkCondition` (gotea, sin techo), `kHousing` (ya duermen dentro) y, con P511, el montón de piedra y barro. **Vigencia:** 5 días desde el suceso; la obra abierta sin suceso, peso × 0,3.
 - **Quién lo trae:** alguien de la casa de la obra (× 2) o quien dirige la obra (× 1,5). Peso: **1,2**.
 - **Frases:**
-  - «Ya están los postes. Si el tiempo deja, con la luna nueva ponemos la cubierta.»
+  - «Ya están los postes. Si el tiempo deja, en unos días ponemos la cubierta.» (con la fase lunar, P695, puede decir «con la luna nueva» solo cuando lo sea)
   - «Con el temporal se nos ha ido medio techo. Nos llueve dentro.» *(Iria, 17-12: antes «Dormimos con el cielo encima»; «cielo» es de aviso y la frase nueva es más llana)*
   - «Falta barro. Alguien tendrá que bajar al barrero.»
 - **Respuestas:**
   1. «Mañana te echo una mano» → **compromiso** de obra con esa casa mañana (la franja que la agenda tenga libre).
   2. «¿Cuánto os falta?» → **sabes** cómo va la obra, en palabras («a medias», «falta la cubierta»).
-  3. «Bien va» (por defecto) → nada.
+  3. «Bien va» (por defecto) → nada; tras un daño del temporal, «Mala suerte» (P696).
+- **Postes torcidos** (`kWorkCondition` 3): plantilla 4e de Iria, entra en M2 (P700).
 
 ### 5.5 Lo que viene cuando se juntan las casas (tema 5)
 
@@ -137,17 +139,15 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
 - **Respuestas:**
   1. «Yo también lo veo así» → confianza +1 si su postura y la de tu casa coinciden.
   2. «Yo lo veo de otra manera» → nada en M2 (convencer es P456, después); con audacia alta, confianza −1.
-  3. «Ya veremos» (por defecto) → nada.
+  3. «Ya veremos» (por defecto) → nada. Con una casa indecisa: «Yo diría que sí» / «Yo diría que no», según la postura de tu casa (sin postura, «Ya veremos»), mismo efecto (P696).
+  - `{propuesta}` se dice con la **forma corta** de cada propuesta, que va en `asamblea.json` (campo `corta`: «lo del muro», «lo de guardar grano»), y las razones «Me fío de tu juicio» y «No sé si fiarme de ti» solo cuando propone tu persona.
   - En los tres casos **sabes** qué votará esa casa («lo dijo ella»): en Una vida es la única forma de saberlo antes de la asamblea. En los textos para el jugador se dice «qué dirá esa casa», nunca «votar» (nadie del castro usa esa palabra; revisión de Iria, 17-12).
 
 ### 5.6 Lo que vio alguien en un encargo (tema 6)
 
 - **De qué dato sale:** `kErrandBack` con línea vista (`seen line` ≠ 0xFFFF) y `kZoneChanged` (una zona que «se resiente»; P515). **Vigencia:** 7 días.
 - **Quién lo trae:** quien volvió del encargo (× 2) o alguien de su casa (× 1). Peso: **1,3**. Es el tema que más conviene a M2 («conocimiento y niebla»): es la puerta de lo que se sabe del monte.
-- **Frases:**
-  - «Subiendo a por leña vi rastro de jabalí junto al regato. Fresco, de esta mañana.»
-  - «El monte de la leña ya no da como antes. Cada vez hay que ir más lejos.»
-  - «Río abajo hay un vado que no conocía. Con poca agua se pasa sin mojarse las rodillas.»
+- **Frases (P698):** la plantilla envuelve la **línea vista de `zonas.json`** con el hueco `{visto}` («Mira lo que vi: {visto}», 6a de Iria). Lo que se ve (el jabalí, el regato) se escribe allí, por sitio, no aquí; el vado espera al terreno. La zona que se resiente (`kZoneChanged`) sí tiene frases propias: «El monte de la leña ya no da como antes. Cada vez hay que ir más lejos.»
 - **Respuestas:**
   1. «¿Dónde exactamente?» → el sitio entra en **lo que sabes** (y en el mapa, cuando exista la niebla de M2) con grado «te lo contaron».
   2. «Hay que decírselo a los mayores» → **sabes**; la noticia queda marcada para la casa de tu persona.
@@ -202,7 +202,7 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
 
 ### 5.10 Sin tema (tema 0)
 
-Solo si no hay ningún candidato y sale `p_charla_sin_tema`: una frase de «charlar de…» (guía de habla §4.6: el río, el ganado, el lobo, una canción, un sueño, una broma). Una sola respuesta («Ya ves»), sin efecto. Cuenta en contra de CH1.
+Solo si no hay ningún candidato y sale `p_charla_sin_tema`: una frase de «charlar de…» que **no afirme nada que el núcleo no sepa** (P699; banco de Iria §10: un sueño, una canción, una broma). Ni el lobo, ni el salmón, ni cómo suena el río hasta que haya fauna o caudal del día. Una sola respuesta («Ya ves»), sin efecto. Cuenta en contra de CH1.
 
 ## 6. Qué corta el tiempo (P535, afina P501)
 
@@ -284,7 +284,8 @@ Un archivo propio en vez de crecer `vida.json`: la charla tendrá muchas plantil
       ],
       "plantillas": [
         {"id": "obra_postes", "fuente": "obra_tarea_hecha", "tarea": "postes",
-         "textos": ["Ya están los postes. Si el tiempo deja, con la luna nueva ponemos la cubierta."],
+         "textos": ["Ya están los postes. Si el tiempo deja, en unos días ponemos la cubierta.",
+                    {"texto": "Ya están los postes. Con la luna nueva ponemos la cubierta.", "si": "luna_nueva"}],
          "revisado_iria": false}
       ]
     }
@@ -297,7 +298,10 @@ Un archivo propio en vez de crecer `vida.json`: la charla tendrá muchas plantil
 - **`grave`:** `"nunca"`, `"pariente_en_cama"`, `"pariente_hambre"`, `"pariente_parto_muerte"`, `"para_ya"`.
 - **`quien`:** multiplicadores con nombre (`de_la_casa`, `pariente`, `afectado_pariente_tuyo`, `mayor_50`, `audacia`, `habladora`, `confianza_baja`, `confianza_alta`, `dirige_la_obra`, `volvio_del_encargo`).
 - **Respuestas:** exactamente 3 por tema (o por variante «contigo» del 7), una `por_defecto`. Efectos posibles: `confianza` (entero), `sabe` (qué), `compromiso` (tipo), `comida` (abre el reparto de P474), `perdon`.
-- **Plantillas:** cada una con su `fuente`, sus `textos` (≥ 6 para entrar, P457) y `revisado_iria`. `validar_datos.py` pasa la lista de la guía de habla §3.8 (error y aviso) sobre todos los textos.
+- **Plantillas:** cada una con su `fuente`, sus `textos` (≥ 6 para entrar, P457) y `revisado_iria`.
+- **Una condición por texto:** muchas frases del banco llevan *(solo si…)*; cada texto es `{"texto": …, "si": "<condición>"}` (o una cadena suelta, sin condición). Las condiciones son nombres fijos que el núcleo sabe leer (`kChestIllness`, `cuidando`, `bellota_casa`, `primavera`, `nace_vivo`, `castro_vecino`, `luna_nueva`…; lista en el banco de Iria); uno que no conoce es error de validación. Para el mínimo de P457 cuentan los textos sin condición o con la de la propia plantilla. Excepción, 2b con catarro sin mal de pecho: se sortea con 2a (P701).
+- **Forma corta de la propuesta:** cada propuesta de `asamblea.json` lleva `corta` («lo del muro») para el hueco `{propuesta}` del tema 5.
+- **Plantillas nuevas de M2:** 1j `ano_bellota` (`kAcornYear`, vigencia 14 días; frases de Iria). **Después de M2:** el olvido (`kSkillLevel` que baja) en el chisme, y `kCattleTheft` y `kLifeGrievance` en el tema 7 cuando C1 los registre (P700). `validar_datos.py` pasa la lista de la guía de habla §3.8 (error y aviso) sobre todos los textos.
 
 ### 8.2 Métricas (criterio nuevo `galsim_life_criteria --charla`; 20 semillas × 2 años, decisiones por defecto y al azar)
 
