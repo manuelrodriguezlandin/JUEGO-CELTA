@@ -35,7 +35,9 @@
 #include "galsim/wild_foods.hpp"
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
+#include "galsim/conflict_data.hpp"
 #include "text_game.hpp"
 
 using namespace galsim;
@@ -405,9 +407,10 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the needs (ADR 0047), off: u32 name length, "needs", u64 size and a u8 0.
     // Then the way of playing (ADR 0053), El común: u32 name length, "life", u64 size 0.
     // Then the zones (ADR 0055), off: u32 name length, "zones", u64 size and a u32 0.
-    // Last, the command (ADR 0062), off: u32 name length, "prestige", u64 size 0.
+    // Then the command (ADR 0062), off: u32 name length, "prestige", u64 size 0.
+    // Last, the neighbours (ADR 0063), off: u32 name length, "neighbours", u64 size 0.
     REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 + 4 + 8 + 8 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -970,6 +973,66 @@ TEST_CASE("Corrupt command blocks in a save are rejected or still run (ADR 0062)
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt neighbour blocks in a save are rejected or still run (ADR 0063)") {
+    FoundingOptions options;
+    options.neighbours = true;
+    FoundingSetup setup = create_founding(5, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.neighbours != nullptr);
+    World& original = *setup.world;
+    // Until some cattle has left with a neighbour (or three years).
+    for (int d = 0; d < 3 * 365 && setup.neighbours->stolen().empty(); ++d) original.step_days(1);
+    REQUIRE(setup.neighbours->has_state());
+    CHECK(!setup.neighbours->stolen().empty());
+    (void)setup.neighbours->set_test_stance(original, war_code::kAlert);
+    const std::vector<std::byte> save = original.save();
+
+    // The neighbours are the last blob: u32 name length, the name, u64 size, then its block.
+    const std::string name(setup.neighbours->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    REQUIRE(blob < save.size());
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    bad.resize(save.size() - 3);  // cut short
+    CHECK(refused(bad));
+    Rng rng(63);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(100);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt neighbour blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)") {
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -1093,7 +1156,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
                                  "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json",
-                                 "mando.json"};
+                                 "mando.json", "vecinos.json", "conflictos.json", "guerra.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -1114,6 +1177,8 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     REQUIRE(skills);
     const EpochLoadResult epochs = load_epochs(dir + "/epocas.json");
     REQUIRE(epochs);
+    const SiteLoadResult sites = load_sites(dir);
+    REQUIRE(sites);
 
     Rng rng(4242);
     int rejected = 0;
@@ -1179,6 +1244,15 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "mando.json") {
                 const PrestigeLoadResult r = prestige_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "vecinos.json") {
+                const NeighbourLoadResult r = neighbours_from_json(doc, *sites.table);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "conflictos.json") {
+                const ConflictLoadResult r = conflicts_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "guerra.json") {
+                const WarLoadResult r = war_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "ganado_ciclo.json") {
                 const LifeHistoryLoadResult r = life_history_from_json(doc, *farming.data);

@@ -69,6 +69,7 @@ class AssemblySystem;
 class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
+class NeighbourSystem;
 class SkillsSystem;
 class ZonesSystem;
 
@@ -401,6 +402,11 @@ public:
     // the house's food (ledger "wild"), and whoever is away on an errand eats
     // what they carried (both meals, from the house).
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The neighbours (owned by the same world, may be null; ADR 0063 stage 2):
+    // the heads stolen last night leave the house this morning, taken from
+    // the share of the house's lowest member of yesterday before the day's
+    // departures are settled (the house's total never goes below zero).
+    void set_neighbours(const NeighbourSystem* neighbours) noexcept { neighbours_ = neighbours; }
     // The houses (lowest member) whose acorn store filled today with what the
     // zones brought (P592; derived, read by the zones the same day).
     std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
@@ -476,6 +482,7 @@ private:
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
+    const NeighbourSystem* neighbours_ = nullptr;
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id

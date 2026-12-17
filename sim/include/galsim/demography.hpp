@@ -126,6 +126,7 @@ inline constexpr std::int64_t kBackground = 1;  // life-table mortality
 inline constexpr std::int64_t kChildbirth = 2;  // the mother dies giving birth
 inline constexpr std::int64_t kHunger = 3;      // long hunger (food.hpp, ADR 0031)
 inline constexpr std::int64_t kRespiratory = 4; // mal de pecho (needs.hpp, ADR 0049)
+inline constexpr std::int64_t kViolence = 5;    // reserved: a wound or a fight (C1 + G1, ADR 0063, P599)
 }  // namespace death_cause
 
 class NeedsSystem;

@@ -1,0 +1,531 @@
+#include "galsim/neighbours.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <utility>
+
+#include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
+
+namespace galsim {
+
+namespace {
+
+constexpr std::uint64_t kStreamTag = 0x4E47484200000000ULL;  // "NGHB"
+constexpr std::uint64_t kPurposeDay = 1;     // the attempts of the day, neighbours in code order
+constexpr std::uint64_t kPurposeTheft = 2;   // the theft of one neighbour on one night (P660)
+constexpr std::uint64_t kPurposeHunger = 3;  // the hunger offsets of an agricultural year
+constexpr std::uint64_t kPurposeBetween = 4; // a theft between neighbours (matiz 1a)
+
+constexpr std::int32_t kYearStartDay = 273;  // 1 October (the food's agricultural year)
+constexpr std::int32_t kMaxStolen = 4096;    // stolen herds kept (a save refuses more)
+
+std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
+    return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
+}
+
+std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
+
+// A yearly rate as a daily probability (exact integer division of the raw value).
+Fixed per_day(Fixed rate) { return Fixed::from_raw(rate.raw() / kDaysPerYear); }
+
+bool autumn_winter(std::int32_t month) { return month >= 9 || month <= 2; }  // October to March
+
+// Floor of a Fixed count of heads, never negative.
+std::int32_t whole(Fixed heads) {
+    return static_cast<std::int32_t>(std::clamp<std::int64_t>(heads.floor_int(), 0, 1 << 20));
+}
+
+}  // namespace
+
+NeighbourSystem::NeighbourSystem(NeighbourData neighbours, WarData war, const FoodSystem* food)
+    : data_(std::move(neighbours)), war_(std::move(war)), food_(food) {}
+
+std::int32_t NeighbourSystem::count_living(const World& world, SettlementId s) const {
+    if (s == kNoSettlement) return 0;
+    const std::span<const Person> all = world.people().all();
+    std::int32_t n = 0;
+    for (const PersonId id : world.people().living()) n += all[id - 1].home == s ? 1 : 0;
+    return n;
+}
+
+bool NeighbourSystem::exists(const World& world, std::uint8_t code, std::int32_t year) const noexcept {
+    if (code >= data_.neighbours.size()) return false;
+    const Neighbour& n = data_.neighbours[code];
+    if (n.kind == neighbour_code::kSimulated) {
+        return mother_ != kNoSettlement && world.settlements().contains(mother_);
+    }
+    if (n.phases.empty()) return true;
+    for (const NeighbourPhase& p : n.phases) {
+        if (year >= p.from_year && year <= p.to_year) return true;
+    }
+    return false;
+}
+
+bool NeighbourSystem::enable(World& world, SettlementId settlement, SettlementId mother) {
+    if (enabled_ || !world.settlements().contains(settlement)) return false;
+    if (mother != kNoSettlement && !world.settlements().contains(mother)) return false;
+    enabled_ = true;
+    settlement_ = settlement;
+    mother_ = mother;
+    stance_ = war_code::kCalm;
+    stance_day_ = world.days_elapsed();
+    enabled_day_ = world.days_elapsed();
+    kin_year_ = world.date().year;
+    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+        const Neighbour& n = data_.neighbours[c];
+        NeighbourState& s = state_[c];
+        s = NeighbourState{};
+        s.size = n.kind == neighbour_code::kSimulated ? count_living(world, mother_) : n.size;
+        s.kinship = n.kinship;
+        s.fame = data_.params.fame_initial;
+    }
+    // Kinship and distrust between near castros (P667): no figures from Iria
+    // yet; the kinship of a pair starts at the lower of their kinships with
+    // us (provisional), the distrust at 0.
+    for (std::size_t a = 0; a < neighbour_code::kCount; ++a) {
+        for (std::size_t b = 0; b < neighbour_code::kCount; ++b) {
+            pair_kinship_[a][b] = a == b ? 0 : static_cast<std::uint8_t>(std::min(state_[a].kinship, state_[b].kinship));
+            pair_distrust_[a][b] = 0;
+        }
+    }
+    const Date d = world.date();
+    new_year(world, d.day_of_year >= kYearStartDay ? d.year : d.year - 1, true);
+    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+        state_[c].hunger = hunger_of(static_cast<std::uint8_t>(c), month_of(d.day_of_year));
+    }
+    return true;
+}
+
+bool NeighbourSystem::set_test_stance(World& world, std::uint8_t stance) {
+    if (!enabled_ || stance > war_code::kDanger) return false;
+    if (stance == stance_) return true;
+    world.record_event(event_kind::kStanceChange, settlement_, stance, stance_);
+    stance_ = stance;
+    stance_day_ = world.days_elapsed();
+    return true;
+}
+
+void NeighbourSystem::new_year(World& world, std::int32_t year, bool first) {
+    const NeighbourParams& p = data_.params;
+    // The size of the castros moves with the year that closes (§8.1).
+    if (!first) {
+        for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+            const Neighbour& n = data_.neighbours[c];
+            if (n.kind != neighbour_code::kCastro) continue;
+            NeighbourState& s = state_[c];
+            const std::int32_t step = static_cast<std::int32_t>(
+                std::max<std::int64_t>(1, (Fixed::from_int(s.size) * p.size_change_year).round_int()));
+            if (year_class_ == food_code::kBadYear) s.size -= step;
+            if (year_class_ == food_code::kNormalYear) s.size += step;
+            s.size = std::clamp(s.size, n.size_min, n.size_max);
+        }
+    }
+    agri_year_ = year;
+    year_class_ = food_ != nullptr && food_->enabled_for(settlement_) && food_->weather().year == year
+                      ? food_->weather().year_class
+                      : food_code::kNormalYear;
+    Rng rng = world.stream(stream_key(kPurposeHunger, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)), 0));
+    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+        state_[c].hunger_offset =
+            static_cast<std::int32_t>(rng.uniform_int(-p.hunger_spread, p.hunger_spread));
+    }
+}
+
+std::int32_t NeighbourSystem::hunger_of(std::uint8_t code, std::int32_t month) const noexcept {
+    const NeighbourParams& p = data_.params;
+    std::int32_t base = year_class_ == food_code::kBadYear      ? p.hunger_bad
+                        : year_class_ == food_code::kScarceYear ? p.hunger_scarce
+                                                                : p.hunger_normal;
+    if (month >= 1 && month <= 5) base += p.hunger_spring;  // February to June
+    if (month >= 6 && month <= 8) base = p.hunger_harvest;  // after the harvest
+    return clamp100(static_cast<std::int64_t>(base) + state_[code].hunger_offset);
+}
+
+Fixed NeighbourSystem::theft_chance(const World& world, std::uint8_t code) const noexcept {
+    if (!enabled_ || code >= neighbour_code::kCount) return Fixed::zero();
+    const std::int32_t year = world.date().year;
+    if (!exists(world, code, year)) return Fixed::zero();
+    const NeighbourState& s = state_[code];
+    const NeighbourParams& p = data_.params;
+    if (s.last_theft >= 0 && world.days_elapsed() - s.last_theft < p.theft_gap_days) return Fixed::zero();
+    const Neighbour& n = data_.neighbours[code];
+    Fixed rate;
+    if (n.theft == neighbour_code::kTheftKin) {
+        rate = p.theft_year_kin;
+    } else {
+        // Shared rates: the near ones up to their cap together, «los de
+        // fuera» (Castrovite included) one rate for all of them (§8.1).
+        std::int32_t sharing = 0;
+        for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+            if (data_.neighbours[c].theft == n.theft && exists(world, c, year)) ++sharing;
+        }
+        if (sharing == 0) return Fixed::zero();
+        if (n.theft == neighbour_code::kTheftDistrict) {
+            rate = std::min(p.theft_year_district, Fixed::from_raw(p.theft_year_district_cap.raw() / sharing));
+        } else {
+            rate = Fixed::from_raw(p.theft_year_outside.raw() / sharing);
+        }
+    }
+    if (s.kinship >= p.kinship_high) rate = rate * p.theft_kinship;
+    if (s.hunger >= p.hunger_threshold) rate = rate * p.theft_hunger;
+    if (s.open_conflicts > 0) rate = rate * p.theft_grievance;
+    if (autumn_winter(month_of(world.date().day_of_year))) rate = rate * p.theft_season;
+    if (s.fame >= p.fame_high) rate = rate * p.theft_fame_high;
+    if (s.fame <= p.fame_low) rate = rate * p.theft_fame_low;
+    rate = rate * war_.stances[stance_].theft;
+    return per_day(rate);
+}
+
+void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
+    if (food_ == nullptr || !food_->enabled_for(settlement_)) return;
+    const WarParams& w = war_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<HouseFood> houses = food_->houses(world, settlement_);
+    // P660: the house by its heads (cattle x3, sheep and goats x1).
+    std::int64_t total = 0;
+    for (const HouseFood& h : houses) {
+        total += static_cast<std::int64_t>(w.target_weight_cattle) * whole(h.heads[food_code::kCattle]) +
+                 static_cast<std::int64_t>(w.target_weight_small) *
+                     (whole(h.heads[food_code::kSheep]) + whole(h.heads[food_code::kGoat]));
+    }
+    if (total <= 0) return;  // nothing to take: no theft
+    Rng rng = world.stream(stream_key(kPurposeTheft, code, static_cast<std::uint64_t>(today)));
+    std::int64_t pick = rng.uniform_int(0, total - 1);
+    const HouseFood* target = nullptr;
+    for (const HouseFood& h : houses) {
+        const std::int64_t weight =
+            static_cast<std::int64_t>(w.target_weight_cattle) * whole(h.heads[food_code::kCattle]) +
+            static_cast<std::int64_t>(w.target_weight_small) *
+                (whole(h.heads[food_code::kSheep]) + whole(h.heads[food_code::kGoat]));
+        if (pick < weight) {
+            target = &h;
+            break;
+        }
+        pick -= weight;
+    }
+    if (target == nullptr) return;
+    NeighbourState& s = state_[code];
+    s.last_theft = today;
+    // Thieves: 2-6 young men, never more than the castro has.
+    std::int32_t thieves = static_cast<std::int32_t>(rng.uniform_int(w.thieves_min, w.thieves_max));
+    if (data_.neighbours[code].kind != neighbour_code::kGroup && s.size > 0) {
+        const std::int32_t young = static_cast<std::int32_t>((Fixed::from_int(s.size) * w.young_men_share).floor_int());
+        thieves = std::clamp(young, w.thieves_min, thieves);
+    }
+    const Fixed detect = std::clamp(w.detect_base + Fixed::ratio(war_.stances[stance_].detection, 100),
+                                    Fixed::zero(), Fixed::one());
+    const bool heard = rng.chance(detect);
+    TheftValue v;
+    v.heard = heard;
+    v.thieves = static_cast<std::uint8_t>(std::clamp(thieves, 0, 255));
+    v.victim = 0;
+    const std::int32_t cattle = whole(target->heads[food_code::kCattle]);
+    std::array<std::int32_t, food_code::kSpecies> taken{};
+    if (cattle >= 1) {
+        std::int32_t n = std::min(cattle, static_cast<std::int32_t>(rng.uniform_int(w.stolen_cattle_min, w.stolen_cattle_max)));
+        if (heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+        taken[food_code::kCattle] = n;
+    } else {
+        std::int32_t sheep = whole(target->heads[food_code::kSheep]);
+        std::int32_t goats = whole(target->heads[food_code::kGoat]);
+        std::int32_t n = std::min(sheep + goats,
+                                  static_cast<std::int32_t>(rng.uniform_int(w.stolen_small_min, w.stolen_small_max)));
+        if (heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+        for (std::int32_t i = 0; i < n; ++i) {
+            if (rng.uniform_int(0, sheep + goats - 1) < sheep) {
+                --sheep;
+                ++taken[food_code::kSheep];
+            } else {
+                --goats;
+                ++taken[food_code::kGoat];
+            }
+        }
+    }
+    v.cattle = static_cast<std::uint8_t>(taken[food_code::kCattle]);
+    v.sheep = static_cast<std::uint8_t>(taken[food_code::kSheep]);
+    v.goats = static_cast<std::uint8_t>(taken[food_code::kGoat]);
+    world.record_event(event_kind::kCattleTheft, target->house, code, v.pack());
+    if (v.heads() == 0) return;
+    tonight_.push_back(NightTheft{target->house, code, taken});
+    if (stolen_.size() < static_cast<std::size_t>(kMaxStolen)) stolen_.push_back(StolenHerd{today, target->house, code, taken});
+}
+
+void NeighbourSystem::neighbours_rob(World& world, Rng& rng) {
+    // Matiz 1a of 0058 (P667): every ordered pair of near castros (scale B,
+    // Alto do Castro included) robs with the usual rules: robo_entre_vecinos a
+    // year, x robo_parentesco between kin, x robo_hambre when the thief is
+    // hungry, x robo_estacion in autumn and winter, never twice within
+    // robo_dias_entre on the same victim. No chase: the outcome is stage 3's.
+    const NeighbourParams& p = data_.params;
+    const WarParams& w = war_.params;
+    const std::int32_t year = world.date().year;
+    const std::int64_t today = world.days_elapsed();
+    const bool season = autumn_winter(month_of(world.date().day_of_year));
+    // One draw per victim with the sum of the pairs' rates, then the thief
+    // weighted by its own rate (the same chances as one draw per pair).
+    std::array<bool, neighbour_code::kCount> near{};
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        near[c] = data_.neighbours[c].scale == conflict_scale::kB && exists(world, c, year);
+    }
+    for (std::uint8_t v = 0; v < neighbour_code::kCount; ++v) {
+        if (!near[v]) continue;
+        std::array<std::int64_t, neighbour_code::kCount> rates{};
+        std::int64_t total = 0;
+        for (std::uint8_t t = 0; t < neighbour_code::kCount; ++t) {
+            if (t == v || !near[t]) continue;
+            Fixed rate = p.theft_between;
+            if (pair_kinship_[t][v] >= p.kinship_high) rate = rate * p.theft_kinship;
+            if (state_[t].hunger >= p.hunger_threshold) rate = rate * p.theft_hunger;
+            if (season) rate = rate * p.theft_season;
+            rates[t] = rate.raw();
+            total += rate.raw();
+        }
+        if (total <= 0 || !rng.chance(per_day(Fixed::from_raw(total)))) continue;
+        NeighbourState& vs = state_[v];
+        if (vs.last_robbed >= 0 && today - vs.last_robbed < p.theft_gap_days) continue;
+        Rng theft = world.stream(stream_key(kPurposeBetween, v, static_cast<std::uint64_t>(today)));
+        std::int64_t pick = theft.uniform_int(0, total - 1);
+        std::uint8_t t = v;
+        for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+            if (pick < rates[c]) {
+                t = c;
+                break;
+            }
+            pick -= rates[c];
+        }
+        if (t == v) continue;
+        vs.last_robbed = today;
+        TheftValue tv;
+        tv.heard = theft.chance(w.detect_base);
+        std::int32_t n = static_cast<std::int32_t>(theft.uniform_int(w.stolen_cattle_min, w.stolen_cattle_max));
+        if (tv.heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+        tv.cattle = static_cast<std::uint8_t>(n);
+        tv.thieves = static_cast<std::uint8_t>(theft.uniform_int(w.thieves_min, w.thieves_max));
+        tv.victim = static_cast<std::uint8_t>(v + 1);
+        world.record_event(event_kind::kCattleTheft, 0, t, tv.pack());
+    }
+}
+
+void NeighbourSystem::on_day(World& world) {
+    if (!enabled_) return;
+    const Date date = world.date();
+    const std::int32_t month = month_of(date.day_of_year);
+    const std::int64_t today = world.days_elapsed();
+    const NeighbourParams& p = data_.params;
+    if (date.day_of_year == kYearStartDay) new_year(world, date.year, false);
+    if (day_of_month(date.day_of_year) == 1) {
+        // Fame back towards where it started, and Alto do Castro's size.
+        for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+            NeighbourState& s = state_[c];
+            if (s.fame < p.fame_initial) s.fame = std::min(p.fame_initial, s.fame + p.fame_return_month);
+            if (s.fame > p.fame_initial) s.fame = std::max(p.fame_initial, s.fame - p.fame_return_month);
+            if (data_.neighbours[c].kind == neighbour_code::kSimulated) s.size = count_living(world, mother_);
+        }
+        // Kinship fades without marriages: -1 every parentesco_olvido_anios.
+        if (date.day_of_year == 0 && p.kinship_fade_years > 0 && date.year > kin_year_ &&
+            (date.year - kin_year_) % p.kinship_fade_years == 0) {
+            for (NeighbourState& s : state_) s.kinship = std::max(0, s.kinship - 1);
+        }
+    }
+    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) state_[c].hunger = hunger_of(static_cast<std::uint8_t>(c), month);
+    tonight_.clear();
+    thefts_day_ = today;
+    Rng rng = world.stream(stream_key(kPurposeDay, static_cast<std::uint64_t>(today), 0));
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        const Fixed chance = theft_chance(world, c);
+        if (chance > Fixed::zero() && rng.chance(chance)) try_theft(world, c);
+    }
+    neighbours_rob(world, rng);
+}
+
+// ------------------------------------------------------------------ save
+
+std::uint64_t NeighbourSystem::state_hash() const noexcept {
+    std::uint64_t h = hash_mix(kHashSeed, enabled_ ? 1 : 0);
+    h = hash_mix(h, settlement_);
+    h = hash_mix(h, mother_);
+    h = hash_mix(h, stance_);
+    h = hash_mix(h, static_cast<std::uint64_t>(stance_day_));
+    h = hash_mix(h, static_cast<std::uint64_t>(enabled_day_));
+    h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(agri_year_)));
+    h = hash_mix(h, year_class_);
+    h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(kin_year_)));
+    for (const NeighbourState& s : state_) {
+        for (const std::int64_t v : {std::int64_t{s.size}, std::int64_t{s.hunger}, std::int64_t{s.hunger_offset},
+                                     std::int64_t{s.kinship}, std::int64_t{s.fame}, std::int64_t{s.distrust},
+                                     std::int64_t{s.open_conflicts}, s.last_theft, s.last_robbed}) {
+            h = hash_mix(h, static_cast<std::uint64_t>(v));
+        }
+    }
+    for (std::size_t a = 0; a < neighbour_code::kCount; ++a) {
+        for (std::size_t b = 0; b < neighbour_code::kCount; ++b) {
+            h = hash_mix(h, pair_kinship_[a][b]);
+            h = hash_mix(h, pair_distrust_[a][b]);
+        }
+    }
+    h = hash_mix(h, stolen_.size());
+    for (const StolenHerd& st : stolen_) {
+        h = hash_mix(h, static_cast<std::uint64_t>(st.day));
+        h = hash_mix(h, st.house);
+        h = hash_mix(h, st.neighbour);
+        for (const std::int32_t n : st.heads) h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n)));
+    }
+    h = hash_mix(h, static_cast<std::uint64_t>(thefts_day_));
+    h = hash_mix(h, tonight_.size());
+    for (const NightTheft& t : tonight_) {
+        h = hash_mix(h, t.house);
+        h = hash_mix(h, t.neighbour);
+        for (const std::int32_t n : t.heads) h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n)));
+    }
+    return h;
+}
+
+void NeighbourSystem::save(Writer& out) const {
+    if (!enabled_) return;  // an empty block, as before this system existed
+    out.u64(data_.fingerprint);
+    out.u64(war_.fingerprint);
+    out.u32(settlement_);
+    out.u32(mother_);
+    out.u8(stance_);
+    out.i64(stance_day_);
+    out.i64(enabled_day_);
+    out.i32(agri_year_);
+    out.u8(year_class_);
+    out.i32(kin_year_);
+    for (const NeighbourState& s : state_) {
+        out.i32(s.size);
+        out.i32(s.hunger);
+        out.i32(s.hunger_offset);
+        out.i32(s.kinship);
+        out.i32(s.fame);
+        out.i32(s.distrust);
+        out.i32(s.open_conflicts);
+        out.i64(s.last_theft);
+        out.i64(s.last_robbed);
+    }
+    for (std::size_t a = 0; a < neighbour_code::kCount; ++a) {
+        for (std::size_t b = 0; b < neighbour_code::kCount; ++b) {
+            out.u8(pair_kinship_[a][b]);
+            out.u8(pair_distrust_[a][b]);
+        }
+    }
+    out.u32(static_cast<std::uint32_t>(stolen_.size()));
+    for (const StolenHerd& st : stolen_) {
+        out.i64(st.day);
+        out.u32(st.house);
+        out.u8(st.neighbour);
+        for (const std::int32_t n : st.heads) out.i32(n);
+    }
+    out.i64(thefts_day_);
+    out.u32(static_cast<std::uint32_t>(tonight_.size()));
+    for (const NightTheft& t : tonight_) {
+        out.u32(t.house);
+        out.u8(t.neighbour);
+        for (const std::int32_t n : t.heads) out.i32(n);
+    }
+}
+
+bool NeighbourSystem::load(Reader& in) {
+    if (in.at_end()) {
+        enabled_ = false;
+        settlement_ = kNoSettlement;
+        mother_ = kNoSettlement;
+        stance_ = war_code::kCalm;
+        state_ = {};
+        pair_kinship_ = {};
+        pair_distrust_ = {};
+        stolen_.clear();
+        tonight_.clear();
+        thefts_day_ = -1;
+        return true;
+    }
+    if (in.u64() != data_.fingerprint || in.u64() != war_.fingerprint) return false;
+    const auto in_range = [](std::int64_t v, std::int64_t lo, std::int64_t hi) { return v >= lo && v <= hi; };
+    const SettlementId settlement = in.u32();
+    const SettlementId mother = in.u32();
+    const std::uint8_t stance = in.u8();
+    const std::int64_t stance_day = in.i64();
+    const std::int64_t enabled_day = in.i64();
+    const std::int32_t agri_year = in.i32();
+    const std::uint8_t year_class = in.u8();
+    const std::int32_t kin_year = in.i32();
+    if (!in.ok() || settlement == kNoSettlement || stance > war_code::kDanger || stance_day < 0 || enabled_day < 0 ||
+        year_class > food_code::kBadYear) {
+        return false;
+    }
+    std::array<NeighbourState, neighbour_code::kCount> states{};
+    for (NeighbourState& s : states) {
+        s.size = in.i32();
+        s.hunger = in.i32();
+        s.hunger_offset = in.i32();
+        s.kinship = in.i32();
+        s.fame = in.i32();
+        s.distrust = in.i32();
+        s.open_conflicts = in.i32();
+        s.last_theft = in.i64();
+        s.last_robbed = in.i64();
+        if (!in.ok() || !in_range(s.size, 0, 1000000) || !in_range(s.hunger, 0, 100) ||
+            !in_range(s.hunger_offset, -100, 100) || !in_range(s.kinship, 0, 100) || !in_range(s.fame, 0, 100) ||
+            !in_range(s.distrust, 0, 100) || !in_range(s.open_conflicts, 0, 1000) || s.last_theft < -1 ||
+            s.last_robbed < -1) {
+            return false;
+        }
+    }
+    PairTable kin{};
+    PairTable distrust{};
+    for (std::size_t a = 0; a < neighbour_code::kCount; ++a) {
+        for (std::size_t b = 0; b < neighbour_code::kCount; ++b) {
+            kin[a][b] = in.u8();
+            distrust[a][b] = in.u8();
+            if (!in.ok() || kin[a][b] > 100 || distrust[a][b] > 100 || (a == b && (kin[a][b] | distrust[a][b]) != 0)) {
+                return false;
+            }
+        }
+    }
+    const std::uint32_t herds = in.u32();
+    if (!in.ok() || herds > static_cast<std::uint32_t>(kMaxStolen) || herds > in.remaining() / 29) return false;
+    std::vector<StolenHerd> stolen(herds);
+    for (StolenHerd& st : stolen) {
+        st.day = in.i64();
+        st.house = in.u32();
+        st.neighbour = in.u8();
+        for (std::int32_t& n : st.heads) {
+            n = in.i32();
+            if (!in_range(n, 0, 255)) return false;
+        }
+        if (!in.ok() || st.day < 0 || st.house == kNobody || st.neighbour >= neighbour_code::kCount) return false;
+    }
+    const std::int64_t thefts_day = in.i64();
+    const std::uint32_t tonight = in.u32();
+    if (!in.ok() || thefts_day < -1 || tonight > neighbour_code::kCount) return false;
+    std::vector<NightTheft> night(tonight);
+    for (NightTheft& t : night) {
+        t.house = in.u32();
+        t.neighbour = in.u8();
+        for (std::int32_t& n : t.heads) {
+            n = in.i32();
+            if (!in_range(n, 0, 255)) return false;
+        }
+        if (!in.ok() || t.house == kNobody || t.neighbour >= neighbour_code::kCount) return false;
+    }
+    if (!in.ok() || !in.at_end()) return false;
+    enabled_ = true;
+    settlement_ = settlement;
+    mother_ = mother;
+    stance_ = stance;
+    stance_day_ = stance_day;
+    enabled_day_ = enabled_day;
+    agri_year_ = agri_year;
+    year_class_ = year_class;
+    kin_year_ = kin_year;
+    state_ = states;
+    pair_kinship_ = kin;
+    pair_distrust_ = distrust;
+    stolen_ = std::move(stolen);
+    thefts_day_ = thefts_day;
+    tonight_ = std::move(night);
+    return true;
+}
+
+}  // namespace galsim

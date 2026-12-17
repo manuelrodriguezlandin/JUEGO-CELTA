@@ -490,6 +490,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.life = systems.life;
     setup.zones = systems.zones;
     setup.prestige = systems.prestige;
+    setup.neighbours = systems.neighbours;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;

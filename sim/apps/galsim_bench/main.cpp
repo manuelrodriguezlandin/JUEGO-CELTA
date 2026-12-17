@@ -20,6 +20,7 @@
 //                the founding anyway (P510: the woodpile); --sin-zonas, off.
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --mando      with --fundacion: the command of El común on (prestige, ADR 0062), as the text game.
+//   --conflictos with --fundacion: the neighbours and their thefts on (ADR 0063 stage 2).
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -137,6 +138,7 @@ int run(int argc, char** argv) {
     bool zones = false;
     bool no_zones = false;
     bool command = false;
+    bool conflicts = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -180,6 +182,10 @@ int run(int argc, char** argv) {
             command = true;
             continue;
         }
+        if (std::strcmp(arg, "--conflictos") == 0) {
+            conflicts = true;
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -201,7 +207,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -306,6 +312,7 @@ int run(int argc, char** argv) {
         options.mode = life ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
         options.zones = !no_zones;
         options.prestige = command;
+        options.neighbours = conflicts;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

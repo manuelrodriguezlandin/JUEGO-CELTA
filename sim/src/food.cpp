@@ -8,6 +8,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
@@ -1005,6 +1006,17 @@ void FoodSystem::on_day(World& world) {
         }
     }
     if (shares_.size() < world.people().size()) shares_.resize(world.people().size());
+    // Last night's thefts (ADR 0063 stage 2).
+    if (neighbours_ != nullptr && neighbours_->thefts_day() == world.days_elapsed() - 1) {
+        for (const NeighbourSystem::NightTheft& t : neighbours_->thefts()) {
+            if (t.house == kNobody || t.house > shares_.size() ||
+                !enabled_for(world.people().all()[t.house - 1].home)) {
+                continue;
+            }
+            Share& s = share(t.house);
+            for (std::size_t k = 0; k < kSpecies; ++k) s.heads[k] -= Fixed::from_int(t.heads[k]).raw();
+        }
+    }
     const std::size_t settled = settle_departures(world, 0);
     std::vector<PersonId> deaths;
     for (CastroFood& castro : settlements_) process(world, castro, deaths);

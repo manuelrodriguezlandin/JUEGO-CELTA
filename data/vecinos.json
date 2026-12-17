@@ -1,0 +1,674 @@
+{
+  "esquema": "vecinos",
+  "version": 1,
+  "descripcion": "Los vecinos simplificados de Castrolandín (decisión 0060 §4, la 31a; diseño docs/diseno/conflictos.md §8.1–§8.2; provisionales P601, P602 y P664; ADR 0063): un registro por vecino de la comarca, Castrovite y los cuatro grupos de «los de fuera», con los datos de Iria (docs/historia/castros/vecinos-de-castrolandin.md), Sebil como ruina y los parámetros de equilibrio de los robos, la fama, el parentesco y las bodas. Códigos fijos (neighbour_code).",
+  "registros": [
+    {
+      "id": "alto_do_castro",
+      "tipo": "vecino",
+      "codigo": 0,
+      "nombre_mapa": "Alto do Castro",
+      "habla": "el castro viejo",
+      "clase": "simulado",
+      "escala": "B",
+      "robo": "emparentado",
+      "distancia_m": 800,
+      "rumbo": "SSE",
+      "minutos": [
+        15,
+        15
+      ],
+      "yacimiento": "alto_do_castro",
+      "parentesco_inicial": 90,
+      "lindes": true,
+      "fuego": "si",
+      "peso_mediar": 1,
+      "peso_boda": 0,
+      "certeza": "consenso",
+      "fuentes": [
+        "cobas_parcero_2006",
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Simulado persona a persona: su tamaño es el de su población y sus bodas las lleva la demografía (peso_boda 0); sus fases, las de yacimientos.json. Parentesco 90 = «muy alto» de Iria (P601, equilibrio)."
+    },
+    {
+      "id": "meira",
+      "tipo": "vecino",
+      "codigo": 1,
+      "nombre_mapa": "Meira, «O Castelo»",
+      "habla": "los de abajo",
+      "clase": "castro",
+      "escala": "B",
+      "robo": "comarca",
+      "distancia_m": 2100,
+      "rumbo": "SSO",
+      "rumbo_grados": 210,
+      "minutos": [
+        35,
+        40
+      ],
+      "tamano": {
+        "valor": 40,
+        "minimo": 20,
+        "maximo": 60
+      },
+      "fases": [
+        {
+          "desde": -399,
+          "hasta": 100,
+          "certeza": "reconstruccion",
+          "nota": "No excavado ni fechado: que estuviera habitado hacia el 300 a. C. es [RECONSTRUCCIÓN] (vecinos §2). Se toman las épocas hierro_ii y fase_final de epocas.json hasta que haya fechas."
+        }
+      ],
+      "yacimiento": "meira",
+      "parentesco_inicial": 25,
+      "lindes": true,
+      "fuego": "si",
+      "peso_mediar": 1,
+      "peso_boda": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "El más bajo de Cuntis (199 m), con molinos circulares en las fincas. Tamaño 30–50 (rango 20–60). Lindes solo en sus bordes."
+    },
+    {
+      "id": "xinzo",
+      "tipo": "vecino",
+      "codigo": 2,
+      "nombre_mapa": "Xinzo",
+      "habla": "los de más allá del castro viejo",
+      "clase": "castro",
+      "escala": "B",
+      "robo": "comarca",
+      "distancia_m": 2300,
+      "rumbo": "S",
+      "rumbo_grados": 178,
+      "minutos": [
+        40,
+        45
+      ],
+      "tamano": {
+        "valor": 30,
+        "minimo": 15,
+        "maximo": 50
+      },
+      "fases": [
+        {
+          "desde": -399,
+          "hasta": 100,
+          "certeza": "reconstruccion",
+          "nota": "No excavado ni fechado: que estuviera habitado hacia el 300 a. C. es [RECONSTRUCCIÓN] (vecinos §2). Se toman las épocas hierro_ii y fase_final de epocas.json hasta que haya fechas."
+        }
+      ],
+      "yacimiento": "xinzo",
+      "parentesco_inicial": 25,
+      "lindes": true,
+      "fuego": "si",
+      "peso_mediar": 1,
+      "peso_boda": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Pequeño, con antecastro. Tamaño 20–40 (rango 15–50). Alto do Castro queda en medio."
+    },
+    {
+      "id": "montesandeu",
+      "tipo": "vecino",
+      "codigo": 3,
+      "nombre_mapa": "Montesandeu",
+      "habla": "los del otro lado del río",
+      "clase": "castro",
+      "escala": "B",
+      "robo": "comarca",
+      "distancia_m": 3300,
+      "rumbo": "NO",
+      "rumbo_grados": 306,
+      "minutos": [
+        60,
+        60
+      ],
+      "tamano": {
+        "valor": 30,
+        "minimo": 15,
+        "maximo": 50
+      },
+      "fases": [
+        {
+          "desde": -399,
+          "hasta": 100,
+          "certeza": "reconstruccion",
+          "nota": "No excavado ni fechado: que estuviera habitado hacia el 300 a. C. es [RECONSTRUCCIÓN] (vecinos §2). Se toman las épocas hierro_ii y fase_final de epocas.json hasta que haya fechas."
+        }
+      ],
+      "yacimiento": "montesandeu",
+      "parentesco_inicial": 25,
+      "lindes": false,
+      "fuego": "por_rio",
+      "peso_mediar": 1,
+      "peso_boda": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Pequeño, con foso y muralla al norte; un río de unos 26 km² por medio (el Gallo, [SIN VERIFICAR]). Tamaño 20–40 (rango 15–50)."
+    },
+    {
+      "id": "castroloureiro",
+      "tipo": "vecino",
+      "codigo": 4,
+      "nombre_mapa": "Castroloureiro o A Aurela",
+      "habla": "los del paso",
+      "clase": "castro",
+      "escala": "B",
+      "robo": "comarca",
+      "distancia_m": 4500,
+      "rumbo": "NNE",
+      "rumbo_grados": 21,
+      "minutos": [
+        75,
+        90
+      ],
+      "tamano": {
+        "valor": 70,
+        "minimo": 40,
+        "maximo": 120
+      },
+      "fases": [
+        {
+          "desde": -399,
+          "hasta": 100,
+          "certeza": "reconstruccion",
+          "nota": "No excavado ni fechado: que estuviera habitado hacia el 300 a. C. es [RECONSTRUCCIÓN] (vecinos §2). Se toman las épocas hierro_ii y fase_final de epocas.json hasta que haya fechas."
+        }
+      ],
+      "yacimiento": "castroloureiro",
+      "parentesco_inicial": 15,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 2,
+      "peso_boda": 1,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "«Sen dúbida o máis grande» de Cuntis, en un paso entre dos valles. Tamaño 50–90 (rango 40–120). Media con más peso (×2 al elegir quién, conflictos §8.2)."
+    },
+    {
+      "id": "castrovite",
+      "tipo": "vecino",
+      "codigo": 5,
+      "nombre_mapa": "Castrovite",
+      "habla": "los de más allá del monte",
+      "clase": "castro",
+      "escala": "C",
+      "robo": "fuera",
+      "distancia_m": 21000,
+      "rumbo": "ENE",
+      "rumbo_grados": 56,
+      "minutos": [
+        360,
+        420
+      ],
+      "tamano": {
+        "valor": 60,
+        "minimo": 40,
+        "maximo": 80
+      },
+      "fases": [
+        {
+          "desde": -899,
+          "hasta": 100,
+          "certeza": "consenso",
+          "nota": "Hierro I, Hierro II y época indígeno-romana (Parcero 2000: 90, tabla I); los años, de las épocas hierro_i a fase_final de epocas.json."
+        }
+      ],
+      "parentesco_inicial": 3,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 0,
+      "peso_boda": 0.05,
+      "certeza": "consenso",
+      "fuentes": [
+        "parcero_oubina_2000",
+        "nion_alvarez_2022",
+        "carballo_arceo_1998",
+        "ign_ngbe"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Vecino lejano (Orazo, A Estrada; aún no está en yacimientos.json): rumbo 55–58° (se toma 56), distancia ±1 km. Tamaño 40–80 sin ningún dato ([RECONSTRUCCIÓN]). Bodas raras: peso_boda 0,05 deja 1–2 % de las bodas con vecinos (Iria: 1–3 %)."
+    },
+    {
+      "id": "fuera_costa",
+      "tipo": "vecino",
+      "codigo": 6,
+      "nombre_mapa": "Ría de Arousa y bajo Umia",
+      "habla": "los de la costa",
+      "clase": "grupo",
+      "escala": "C",
+      "robo": "fuera",
+      "distancia_m": 17500,
+      "distancia_rango_m": [
+        15000,
+        20000
+      ],
+      "rumbo": "O",
+      "minutos": [
+        290,
+        390
+      ],
+      "parentesco_inicial": 0,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 0,
+      "peso_boda": 0,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ign_ngbe"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "La costa, a unos 15–20 km al O y SO (Caldas a 8,2 km OSO). Minutos: cuenta propia de vecinos §2 (× 1,3 por el camino a 4 km/h, sin cuestas). Nombres de pueblo romanos, nunca en boca de la gente."
+    },
+    {
+      "id": "fuera_norte",
+      "tipo": "vecino",
+      "codigo": 7,
+      "nombre_mapa": "Valle del Ulla",
+      "habla": "los del norte",
+      "clase": "grupo",
+      "escala": "C",
+      "robo": "fuera",
+      "distancia_m": 14000,
+      "rumbo": "NO",
+      "minutos": [
+        270,
+        300
+      ],
+      "parentesco_inicial": 0,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 0,
+      "peso_boda": 0,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ign_ngbe"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Hacia Iria (Padrón), a unos 14 km al NO. Minutos: cuenta propia de vecinos §2."
+    },
+    {
+      "id": "fuera_sur",
+      "tipo": "vecino",
+      "codigo": 8,
+      "nombre_mapa": "Valle del Lérez",
+      "habla": "los del sur",
+      "clase": "grupo",
+      "escala": "C",
+      "robo": "fuera",
+      "distancia_m": 12500,
+      "distancia_rango_m": [
+        10000,
+        15000
+      ],
+      "rumbo": "S",
+      "minutos": [
+        195,
+        290
+      ],
+      "parentesco_inicial": 0,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 0,
+      "peso_boda": 0,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Campo Lameiro y Pontevedra, a 10–15 km (22 castros en unos 200 km² del Lérez, Parcero 2000: 76 y 84). Minutos: cuenta propia de vecinos §2."
+    },
+    {
+      "id": "fuera_monte",
+      "tipo": "vecino",
+      "codigo": 9,
+      "nombre_mapa": "Tierras altas del este",
+      "habla": "los del monte",
+      "clase": "grupo",
+      "escala": "C",
+      "robo": "fuera",
+      "distancia_m": 22500,
+      "distancia_rango_m": [
+        15000,
+        30000
+      ],
+      "rumbo": "E",
+      "minutos": [
+        290,
+        585
+      ],
+      "parentesco_inicial": 0,
+      "lindes": false,
+      "fuego": "no",
+      "peso_mediar": 0,
+      "peso_boda": 0,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "estrabon_geografia_iii"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "A Estrada y Terra de Montes, a 15–30 km: candidatos a las incursiones de lejos (Estrabón III 3, 5, tópico romano [DEBATIDO su valor]). Minutos: cuenta propia de vecinos §2."
+    },
+    {
+      "id": "sebil",
+      "tipo": "ruina",
+      "nombre_mapa": "Sebil",
+      "habla": "la peña",
+      "distancia_m": 2200,
+      "rumbo": "SSE",
+      "rumbo_grados": 147,
+      "yacimiento": "sebil",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "ayan_coord_2002",
+        "parcero_oubina_2000"
+      ],
+      "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
+      "nota": "Castro viejo en ruinas hacia el 300 a. C., visible desde lejos (P601, P664): no es vecino."
+    },
+    {
+      "id": "hambre_umbral",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Hambre a partir de la cual el vecino roba más (P602, §8.1)."
+    },
+    {
+      "id": "hambre_variacion",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Variación propia del hambre de cada vecino, sorteada al empezar cada año agrícola (§8.1). El diseño no da cifra: provisional de Antía."
+    },
+    {
+      "id": "robo_anio_emparentado",
+      "tipo": "parametro",
+      "unidad": "robos_anio",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Intentos de robo al año de un castro emparentado (< 0,05, P573)."
+    },
+    {
+      "id": "robo_anio_comarca",
+      "tipo": "parametro",
+      "unidad": "robos_anio",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Intentos de robo al año de cada vecino de la comarca (0,1–0,2, P573)."
+    },
+    {
+      "id": "robo_anio_comarca_tope",
+      "tipo": "parametro",
+      "unidad": "robos_anio",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Tope de los vecinos de la comarca juntos (P602)."
+    },
+    {
+      "id": "robo_anio_fuera",
+      "tipo": "parametro",
+      "unidad": "robos_anio",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Intentos al año de todos los de fuera juntos, Castrovite incluido, repartidos entre ellos (0,2–0,5, P573)."
+    },
+    {
+      "id": "robo_hambre",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo con hambre ≥ hambre_umbral (×2–3, P602)."
+    },
+    {
+      "id": "robo_cuentas",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo con un agravio abierto con nosotros (×2–3, P602)."
+    },
+    {
+      "id": "robo_estacion",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo en otoño e invierno: noches largas y ganado cerca (§8.1)."
+    },
+    {
+      "id": "robo_parentesco",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo con parentesco ≥ parentesco_alto (§8.1)."
+    },
+    {
+      "id": "parentesco_alto",
+      "tipo": "parametro",
+      "unidad": "parentesco",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Parentesco desde el que se roba la mitad (§8.1)."
+    },
+    {
+      "id": "robo_fama_alta",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo si nuestra fama es ≥ fama_alta (§8, Iria §9.7)."
+    },
+    {
+      "id": "fama_alta",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 70,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Fama desde la que roban la mitad (§8.1)."
+    },
+    {
+      "id": "robo_fama_baja",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robo si nuestra fama es ≤ fama_baja (§8)."
+    },
+    {
+      "id": "fama_baja",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Fama por debajo de la que roban más (§8.1)."
+    },
+    {
+      "id": "robo_dias_entre",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Un mismo vecino nunca roba dos veces en estos días (P602)."
+    },
+    {
+      "id": "fama_inicial",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Fama nuestra ante cada vecino al empezar (P601)."
+    },
+    {
+      "id": "fama_subir",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si perseguimos y recuperamos o cobramos (P601)."
+    },
+    {
+      "id": "fama_bajar",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si dejamos pasar un robo sin perseguir ni reclamar (P601)."
+    },
+    {
+      "id": "fama_vuelta_mes",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Vuelve hacia fama_inicial cada mes (P601)."
+    },
+    {
+      "id": "parentesco_boda",
+      "tipo": "parametro",
+      "unidad": "parentesco",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Parentesco que suma cada boda con el vecino (P602)."
+    },
+    {
+      "id": "parentesco_olvido_anios",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sin bodas, el parentesco baja 1 cada tantos años (§8.1)."
+    },
+    {
+      "id": "boda_anio",
+      "tipo": "parametro",
+      "unidad": "bodas_anio",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Bodas al año con todos los vecinos juntos (0,1–0,3, P602)."
+    },
+    {
+      "id": "boda_recelo_max",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con recelo ≥ esto no hay bodas con ese vecino (§8.1)."
+    },
+    {
+      "id": "conflictos_abiertos_max",
+      "tipo": "parametro",
+      "unidad": "conflictos",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Conflictos abiertos a la vez con un mismo vecino (§8.2)."
+    },
+    {
+      "id": "tamano_hambre_anio",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.015,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Cuánto cambia el tamaño de un vecino en un año con hambre o con abundancia (±1–2 %, §8.1)."
+    },
+    {
+      "id": "hambre_anio_normal",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 15,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Hambre de un vecino de octubre a enero en un año normal de la comarca (el mismo año agrícola que el nuestro, §8.1). Provisional de Antía (etapa 2), sin fuente: para que Roi lo ajuste."
+    },
+    {
+      "id": "hambre_anio_escaso",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem en un año escaso. Provisional de Antía (etapa 2), sin fuente."
+    },
+    {
+      "id": "hambre_anio_malo",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 45,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem en un año malo: con la primavera pasa del umbral (60) y los robos suben ×2,5. Provisional de Antía (etapa 2), sin fuente."
+    },
+    {
+      "id": "hambre_primavera",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 25,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Lo que la primavera (febrero a junio) suma al hambre: el final del invierno y el hueco antes de la siega (§8.1). Provisional de Antía (etapa 2), sin fuente."
+    },
+    {
+      "id": "hambre_siega",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Hambre de julio a septiembre: tras la siega baja en cualquier año (§8.1). Provisional de Antía (etapa 2), sin fuente."
+    },
+    {
+      "id": "robo_entre_vecinos",
+      "tipo": "parametro",
+      "unidad": "robos_anio",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Robos al año de un castro cercano a otro cercano sin parentesco, aunque el jugador no esté (matiz 1a de 0058; Roi, P667): con las reglas de siempre (×0,5 entre parientes, ×2,5 con hambre, ×1,3 en otoño e invierno), cada par con su parentesco y su recelo. Llega como noticia; CF23: 1–3 noticias al año."
+    }
+  ]
+}
