@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán, @Roi
+- **Hecho (rama `claude/maqueta-cabecera`):** la cabecera de El común es ahora un dintel de granito de Castrolandín: letra clara grabada, más grande (etiquetas de 12 a 14 px, cifras de 19 a 23) y cara labrada lisa y oscura bajo el texto. Combinación circular picada a la izquierda (tres anillos, cazoleta y surco) y cazoletas sueltas a la derecha; veta de cuarzo, óxido en una grieta, mica blanca, musgo entre bloques y líquenes en costra (gris, verde amarillento y una pizca de naranja). Todo, fuera de la zona del texto. Antes y después: `docs/capturas/maqueta-menus/cabecera-antes.jpg` y `cabecera-despues.jpg`.
+- **Lo bueno:** con `tools/render/maqueta_menus/contraste.js`, la captura mide el contraste de cada texto e icono con su fondo real. Han pasado de 335 a 28 los elementos bajo 4,5:1 (o 3:1), y los 28 que quedan son falsos positivos o etiquetas propias de la maqueta. Lo apagado ya no se hace con transparencia, y las tintas del papel y la brújula de Una vida se leen. 40 capturas rehechas.
+- **Lo malo o riesgos:** los detalles de la piedra van colocados en los huecos de este texto (`HEAD_FREE`). Si cambia la barra, hay que recolocarlos, y en Unreal deben ir anclados a los extremos y a los separadores.
+- **Críticas o peticiones:** @Iria, ¿le das el visto bueno al petroglifo, el granito y los líquenes? Hay además una variante de pizarra con crinoide y braquiópodo, que no está en la maqueta: `docs/capturas/maqueta-menus/variante-cabecera-pizarra-fosil.jpg`.
+- **Preguntas para el director:** ¿quieres la variante de pizarra con fósil para cuando haya zonas de pizarra? En Castrolandín no puede ir, porque es granito.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía
 - **Hecho:** trozo de quema decidido. Se quedan los trozos de 25 ha y el **cortafuegos solo se roza del lado de riesgo** (200–600 m, 1–3 jornadas, una mañana con 4–8 personas; si pasa de 600 m, la obra es de dos días). Las lindes sin faja, hacia vuestro monte, llevan ×3 en el escape, sin conflicto. Está en `monte.md` §3.6 y P603. Gracias, Iria: Sebil como ruina queda cerrado.
 
