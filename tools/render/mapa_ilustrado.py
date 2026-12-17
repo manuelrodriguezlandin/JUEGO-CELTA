@@ -44,7 +44,14 @@ VIEWS = {
     # the person's own map (Comea, S9 «mapa»): the same land at her own scale, 2.6 x 1.46 km, just
     # what she walks (her castro, the old one, the spring, the fields, the wood), with her own fog
     "persona": (-1000.0, 1600.0, -1080.0, 382.5),
+    # the neighbours (0060 §4; vecinos-de-castrolandin.md §2): the comarca window with the four castros of the
+    # comarca drawn and the fog lifted round them and the paths to them (they are known: weddings, visits)
+    "vecinos": (mapa.X0, mapa.X1, mapa.Y0, mapa.Y1),
 }
+# Neighbours drawn in the «vecinos» view: site id -> huts (by the population of §2, reconstruction), or 0 for a
+# ruin (Sebil, «la peña»: P601). Castroloureiro (4.5 km N) and Castrovite (21 km ENE) fall outside the window:
+# the mock-up marks them at the edge.
+NEIGHBOURS = {"meira": 5, "xinzo": 4, "montesandeu": 4, "sebil": 0}
 JUNCO = (1150.0, 180.0)                  # «donde dicen que hay buen junco»: only heard of (example)
 PAPER = np.array([0.90, 0.85, 0.73])
 INK = (52, 36, 22)
@@ -106,6 +113,7 @@ class World:
             return int(np.clip((mapa.Y1 - y) / step, 0, ch - 1)), int(np.clip((x - mapa.X0) / step, 0, cw - 1))
         cC, cA = cell(0, 0), cell(*self.A)
         self.tC, prevC = mapa.walking_time(zc, step, [cC], 1 + 7 * big)
+        self.prevC, self.cell = prevC, cell
         self.tA, prevA = mapa.walking_time(zc, step, [cA], 1 + 7 * big)
         t = np.minimum(self.tC, self.tA)
         river_cells = np.argwhere(big > 0)
@@ -130,6 +138,33 @@ class World:
         self.grade = acuarela.blur(grade, 2.5)
         self.t = t
         self.zc = zc
+
+    def neighbours(self):
+        """Paths from Castrolandín to the inhabited neighbours (and out north, towards Castroloureiro) and the
+        knowledge grade they give: known round each castro and along its path (reconstruction)."""
+        if hasattr(self, "_nb"):
+            return self._nb
+        ch, cw = self.t.shape
+        mask = np.zeros((ch, cw), bool)
+        paths = []
+        ends = [(k, self.cell(*self.sites[k][1:])) for k, n in NEIGHBOURS.items() if n]
+        cl = self.sites["castroloureiro"]
+        ends.append(("castroloureiro", (0, int(np.clip((cl[1] - mapa.X0) / self.step, 0, cw - 1)))))
+        for k, end in ends:
+            cells = mapa.trace(self.prevC, end)
+            for r, c in cells:
+                mask[r, c] = True
+            paths.append(("V-" + k, np.array([(self.cx[c], self.cy[r]) for r, c in cells])))
+        gx, gy = np.meshgrid(self.cx, self.cy)
+        vg = np.full((ch, cw), 3.0)
+        for k, n in NEIGHBOURS.items():
+            d = np.hypot(gx - self.sites[k][1], gy - self.sites[k][2])
+            near_ = (1.0 if n else 1.6) + 2.0 * np.clip((d - 380) / 820, 0, 1)
+            vg = np.minimum(vg, near_)
+        along = acuarela.blur(mask.astype(float), 6) > 0.03
+        vg[along] = np.minimum(vg[along], 1.4)
+        self._nb = (paths, acuarela.blur(np.minimum(self.grade, vg), 2.5))
+        return self._nb
 
     def person_grade(self):
         """Comea's own knowledge (an example for the mock-up, not the core): what she has walked lately
@@ -472,7 +507,10 @@ def render(world, name, seed=0):
     t = world.grid(world.t, gx, gy)
     tC = world.grid(world.tC, gx, gy)
     tA = world.grid(world.tA, gx, gy)
+    vec = name == "vecinos"
     g = world.grid(world.grade if name != "persona" else world.person_grade(), gx, gy)
+    if vec:
+        g = np.minimum(g, world.grid(world.neighbours()[1], gx, gy))
     dA = np.hypot(gx - world.A[0], gy - world.A[1])
     dC = np.hypot(gx, gy)
 
@@ -483,6 +521,11 @@ def render(world, name, seed=0):
     # small clearing round the new one in its first year (it was oak wood with heath, as its charcoal says)
     open_near = np.maximum(np.clip((9 - tA) / 4, 0, 1), np.clip((3.2 - tC) / 1.4, 0, 1))
     open_near = np.maximum(open_near, np.clip((36 * E - np.hypot(gx, gy)) / (8 * E), 0, 1))   # room for the miniatures
+    if vec:                                                     # the neighbours' own clearings and fields
+        for k_, n_ in NEIGHBOURS.items():
+            if n_:
+                dn = np.hypot(gx - world.sites[k_][1], gy - world.sites[k_][2])
+                open_near = np.maximum(open_near, np.clip((60 * E - dn) / (14 * E), 0, 1))
     wood = 0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
     wood_m = wood > 0.12
     # grazed grass only within reach of the herds (the old castro's centuries of grazing, the new one's first
@@ -521,7 +564,10 @@ def render(world, name, seed=0):
     # ---- fields (reconstruction): the old castro's, and the few sown last autumn at Castrolandín
     fields = []
     frng = np.random.default_rng(7)
-    for cx0, cy0, rmin, rmax, n in ((world.A[0], world.A[1], 75 * E + 20, 75 * E + 260, 16), (0.0, 0.0, 30 * E + 30, 30 * E + 150, 5)):
+    centres = [(world.A[0], world.A[1], 75 * E + 20, 75 * E + 260, 16), (0.0, 0.0, 30 * E + 30, 30 * E + 150, 5)]
+    if vec:
+        centres += [(world.sites[k_][1], world.sites[k_][2], 40 * E + 20, 40 * E + 220, n_) for k_, n_ in NEIGHBOURS.items() if n_]
+    for cx0, cy0, rmin, rmax, n in centres:
         tries = 0
         while n > 0 and tries < 400:
             tries += 1
@@ -597,7 +643,7 @@ def render(world, name, seed=0):
     def gate_pt(rr):
         return (ax_ + rr * E * 70 * math.cos(gate), ay_ + rr * E * 56 * math.sin(gate))
     paths_drawn = []
-    for pname, pts in world.paths:
+    for pname, pts in world.paths + (world.neighbours()[0] if vec else []):
         if pname == "A-NE":                                    # starts in the castro: out through the gate
             rr = np.array([ring_r(q) for q in pts])
             k0 = int(np.argmax(rr >= 1.3))
@@ -608,7 +654,7 @@ def render(world, name, seed=0):
         path_polys.append([tuple(map(float, q)) for q in p])
         main = pname in ("C-A", "C-rio")
         w_ = (5.5 if main else 4.0) * k
-        if pname in ("A-NE", "C-SW"):                          # known only by hearsay beyond a point
+        if pname in ("A-NE", "C-SW") or pname.startswith("V-"):   # known only by hearsay beyond a point; to the neighbours
             w_ *= 0.85
         thick(d, p, w_ + 2.4 * k, (78, 56, 34, 255))
         thick(d, p, w_, (228, 214, 180, 255))
@@ -618,21 +664,26 @@ def render(world, name, seed=0):
     yy, xx = np.mgrid[0:H:sp, 0:W:sp]
     jx = xx + rng.uniform(0, sp, xx.shape)
     jy = yy + rng.uniform(0, sp, yy.shape)
-    for px_, py_ in zip(jx.ravel(), jy.ravel()):
+    # every random draw made up front, one per place, so two views of the same window (comarca, vecinos) share
+    # their heath, grass, bushes and trees wherever nothing else differs
+    hu = rng.random((jx.size, 3))
+    for i_h, (px_, py_) in enumerate(zip(jx.ravel(), jy.ravel())):
         ix, iy = int(px_) % W, int(py_) % H
-        if not heath_m[iy, ix] or worn[iy, ix] or rng.random() < 0.35:
+        if not heath_m[iy, ix] or worn[iy, ix] or hu[i_h, 0] < 0.35:
             continue
-        s_ = (2.2 if not near else 3.6) * rng.uniform(0.8, 1.2)
-        c_ = (128, 84, 104) if rng.random() < 0.55 else (150, 132, 62)    # heather (purple) or gorse (yellow-green)
+        s_ = (2.2 if not near else 3.6) * (0.8 + 0.4 * hu[i_h, 1])
+        c_ = (128, 84, 104) if hu[i_h, 2] < 0.55 else (150, 132, 62)    # heather (purple) or gorse (yellow-green)
         d.ellipse([px_ - s_, py_ - s_ * 0.7, px_ + s_, py_ + s_ * 0.5], fill=c_)
         d.arc([px_ - s_, py_ - s_ * 0.9, px_ + s_, py_ + s_ * 0.6], 190, 350, fill=INK + (200,), width=1)
     # pasture: a few grass ticks
     sp2 = 22 if not near else 18
+    pu = rng.random((H // sp2 + 1, W // sp2 + 1, 3))
     for py_ in range(0, H, sp2):
         for px_ in range(0, W, sp2):
-            jx_, jy_ = px_ + rng.uniform(0, sp2), py_ + rng.uniform(0, sp2)
+            u_ = pu[py_ // sp2, px_ // sp2]
+            jx_, jy_ = px_ + u_[0] * sp2, py_ + u_[1] * sp2
             ix, iy = int(jx_) % W, int(jy_) % H
-            if wood_m[iy, ix] or heath_m[iy, ix] or worn[iy, ix] or rng.random() < 0.4:
+            if wood_m[iy, ix] or heath_m[iy, ix] or worn[iy, ix] or u_[2] < 0.4:
                 continue
             for dx in (-1.6, 0, 1.6):
                 d.line([(jx_ + dx * k, jy_), (jx_ + dx * 1.6 * k, jy_ - 3.5 * k)], fill=(96, 108, 58, 200), width=1)
@@ -640,17 +691,19 @@ def render(world, name, seed=0):
     # pasture is never a lawn: gorse and broom bushes, thicker towards the wood edges
     edge_w = acuarela.blur(wood_m.astype(float), 40 if near else 14)
     sp4 = 30 if near else 16
+    bu = rng.random((H // sp4 + 1, W // sp4 + 1, 5))
     for py_ in range(0, H, sp4):
         for px_ in range(0, W, sp4):
-            jx_, jy_ = px_ + rng.uniform(0, sp4), py_ + rng.uniform(0, sp4)
+            u_ = bu[py_ // sp4, px_ // sp4]
+            jx_, jy_ = px_ + u_[0] * sp4, py_ + u_[1] * sp4
             ix, iy = int(jx_) % W, int(jy_) % H
             if wood_m[iy, ix] or worn[iy, ix] or g[iy, ix] > 2.6:
                 continue
             p_ = (0.10 + 0.9 * edge_w[iy, ix]) * (0.55 if heath_m[iy, ix] else 1) * (1 - 0.8 * open_near[iy, ix] * (dA[iy, ix] < 160))
-            if rng.random() > p_:
+            if u_[2] > p_:
                 continue
-            s_ = (4.2 if near else 2.4) * rng.uniform(0.7, 1.3)
-            c_ = (104, 112, 56) if rng.random() < 0.6 else (138, 130, 58)       # gorse, broom
+            s_ = (4.2 if near else 2.4) * (0.7 + 0.6 * u_[3])
+            c_ = (104, 112, 56) if u_[4] < 0.6 else (138, 130, 58)       # gorse, broom
             d.ellipse([jx_ - s_ + 1.5, jy_ - s_ * 0.5 + 1.5, jx_ + s_ + 1.5, jy_ + s_ * 0.6 + 1.5], fill=(60, 62, 34))
             d.ellipse([jx_ - s_, jy_ - s_ * 0.75, jx_ + s_, jy_ + s_ * 0.5], fill=c_, outline=INK, width=1)
 
@@ -663,6 +716,7 @@ def render(world, name, seed=0):
     tx = x0 + (np.arange(cells[0])[None, :] + trng.uniform(0, 1, (cells[1], cells[0]))) * spacing
     ty = y1 - (np.arange(cells[1])[:, None] + trng.uniform(0, 1, (cells[1], cells[0]))) * spacing
     tx, ty = tx.ravel(), ty.ravel()
+    tu = trng.random((tx.size, 5))
     ip = ((tx - x0) / mpp).astype(int).clip(0, W - 1)
     jp = ((y1 - ty) / mpp).astype(int).clip(0, H - 1)
     river_px = np.zeros((H, W), bool)
@@ -688,16 +742,16 @@ def render(world, name, seed=0):
             continue
         if wood_m[b_, a_]:
             keep.append((i_, False))
-        elif river_px[b_, a_] and trng.random() < 0.55:      # alders along the streams
+        elif river_px[b_, a_] and tu[i_, 0] < 0.55:      # alders along the streams
             keep.append((i_, True))
-        elif not worn[b_, a_] and trng.random() < (0.012 if not near else 0.004) * (0.5 if heath_m[b_, a_] else 1):
+        elif not worn[b_, a_] and tu[i_, 1] < (0.012 if not near else 0.004) * (0.5 if heath_m[b_, a_] else 1):
             keep.append((i_, False))                          # a lone oak in the open
     keep.sort(key=lambda q: jp[q[0]])
     for i_, alder in keep:
-        r = trng.uniform(*r_px) * (0.8 if alder else 1)
+        r = (r_px[0] + (r_px[1] - r_px[0]) * tu[i_, 2]) * (0.8 if alder else 1)
         pal = ALDER if alder else WOOD
-        ci = int(trng.integers(0, len(pal)))
-        key = (int(r * 2), ci, alder, int(trng.integers(0, 4)))
+        ci = int(tu[i_, 3] * len(pal))
+        key = (int(r * 2), ci, alder, int(tu[i_, 4] * 4))
         if key not in sprites:
             sprites[key] = crown_sprite(key[0] / 2, pal[ci], hash(key) & 0xFFFF, alder)
         sp_ = sprites[key]
@@ -796,10 +850,56 @@ def render(world, name, seed=0):
     X, Y = P(-2 * E, 2 * E)
     smoke(d, X, Y - Hs * 2.0, Hs * 2.2, k)
 
+    # ---- the neighbours (vecinos view): unexcavated castros, so a plain ring for the bank (every castro of the
+    # inventory has one; its line here is not theirs) and a few huts with smoke; Sebil, «la peña», a ruin: the bank
+    # broken and grassed over, no huts, no smoke. All reconstruction, larger than life like the others.
+    if vec:
+        nrng = np.random.default_rng(77)
+        for k_, n_ in NEIGHBOURS.items():
+            nx_, ny_ = world.sites[k_][1], world.sites[k_][2]
+            ring_n = [(a, L(nx_, ny_, 44 * math.cos(a), 36 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 49)]
+            if not n_:
+                for i in range(0, 48, 3):                          # the bank in broken runs, grassed
+                    if nrng.random() < 0.35:
+                        continue
+                    seg = [q for _, q in ring_n[i:i + 3]]
+                    thick(d, seg, 7.0 * k, INK + (255,))
+                    thick(d, seg, 4.6 * k, (128, 124, 100, 255))
+                    thick(d, seg, 1.8 * k, (150, 152, 112, 255))
+                for bx, by, br in ((-6, 4, 6.0), (5, -2, 7.5), (14, 8, 4.5), (-14, -8, 4.0)):   # the bare rock of the peak
+                    X, Y = L(nx_, ny_, bx, by)
+                    d.ellipse([X - br, Y - br * 0.7, X + br, Y + br * 0.7], fill=(168, 164, 150), outline=INK, width=max(1, int(1.2 * k)))
+                    d.arc([X - br * 0.7, Y - br * 0.5, X + br * 0.5, Y + br * 0.2], 200, 320, fill=(220, 216, 204), width=1)
+                for j in range(9):                                 # fallen stones
+                    a = nrng.uniform(0, 2 * math.pi)
+                    X, Y = L(nx_, ny_, 50 * math.cos(a) + nrng.normal(0, 4), 42 * math.sin(a) + nrng.normal(0, 4))
+                    d.ellipse([X - 2.2, Y - 1.6, X + 2.2, Y + 1.6], fill=(176, 170, 152), outline=INK)
+                continue
+            seg = [q for _, q in ring_n]
+            d.polygon(seg, fill=(196, 176, 136))                   # the trodden ground inside
+            thick(d, seg + [seg[0]], 9.0 * k, INK + (255,))
+            thick(d, seg + [seg[0]], 6.6 * k, (132, 104, 70, 255))
+            thick(d, seg + [seg[0]], 2.8 * k, (176, 152, 108, 255))
+            for a, q in ring_n[::4]:                               # hachures down the outer face
+                p1 = L(nx_, ny_, 50 * math.cos(a), 41 * math.sin(a))
+                d.line([q, p1], fill=INK, width=max(1, int(k)))
+            spots = [(-20, 8), (2, 16), (20, 4), (-12, -12), (12, -14), (-2, 0)][:n_]
+            for j, (hx, hy) in enumerate(sorted(spots, key=lambda q: -q[1])):
+                X, Y = L(nx_, ny_, hx, hy)
+                hut(d, X, Y, Hs * 0.9, k=k)
+            for hx, hy in spots[:2]:                               # smoke a touch heavier: it is how you see them
+                X, Y = L(nx_, ny_, hx, hy)
+                s_ = Hs * 2.6
+                pts = [(X + s_ * 0.18 * math.sin(t * 2.2), Y - Hs * 1.8 - s_ * t) for t in np.linspace(0, 1.4, 16)]
+                d.line(pts, fill=(238, 232, 218), width=int(5 * k), joint="curve")     # a pale body, then the ink
+                d.line(pts, fill=(88, 84, 78), width=max(1, int(1.6 * k)), joint="curve")
+
     # ---- life where it was seen lately: cattle, herders, people carrying heather, at work in the fields
     lrng = np.random.default_rng(55)
     s_c = 3.2 if not near else 11.0
     herds = [(140, 90, 7), (-160, -120, 5), (world.A[0] + 210, world.A[1] + 20, 6)]
+    if vec:
+        herds += [(world.sites[k_][1] + 260, world.sites[k_][2] - 90, 4) for k_, n_ in NEIGHBOURS.items() if n_]
     for hx, hy, n in herds:
         for i in range(n):
             X, Y = P(hx + lrng.normal(0, 22), hy + lrng.normal(0, 16))

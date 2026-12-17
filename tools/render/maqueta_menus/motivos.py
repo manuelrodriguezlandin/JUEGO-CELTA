@@ -300,7 +300,7 @@ def triquetra_licencia(size=64):
 HEAD_W, HEAD_H = 1600, 66
 FACE_Y0, FACE_Y1 = 9, 55                  # the dressed face where the text sits
 # x ranges free of text in the header (CSS px of the 1600 px stage), measured with the page laid out:
-HEAD_FREE = [(0, 88), (293, 326), (925, 958), (1130, 1216), (1528, 1600)]
+HEAD_FREE = [(0, 88), (293, 326), (925, 958), (1248, 1276), (1528, 1600)]   # v6: the prestige sits at 1135-1245
 # joints between the three blocks: they take the place of the two separators of the header (.vsep, hidden)
 HEAD_JOINTS = [309, 941]
 
@@ -433,8 +433,8 @@ def granito_cabecera():
     d = "M" + " L".join(f"{px} {py}" for px, py in crack)
     body += (f'<path d="{d}" stroke="#8a4a1c" stroke-width="3.2" fill="none" opacity=".35" filter="url(#soft)"/>'
              f'<path d="{d}" stroke="#0d0a07" stroke-width=".8" fill="none"/>')
-    # A pale quartz-aplite vein across the second block, in the gap between the figures and the speed.
-    vx = 1173
+    # A pale quartz-aplite vein across the third block, in the gap between the prestige and the speed.
+    vx = 1262
     pts_ = [(vx + 5 * math.sin(y / 9.0) + (y - H / 2) * 0.22 + rng.gauss(0, .4), y) for y in range(-2, H + 3, 3)]
     d = "M" + " L".join(f"{px:.1f} {py}" for px, py in pts_)
     body += (f'<path d="{d}" stroke="#2b2722" stroke-width="5" fill="none" opacity=".35" filter="url(#soft)"/>'
@@ -462,7 +462,7 @@ def granito_cabecera():
     # Crustose lichens: grey-white and pale grey-green crusts with dark fruits, a yellow-green map lichen with its black
     # rim, a single small orange spot. Only on the arrises and the free ranges.
     lich = [(14, 57, 6, "crust", .8), (72, 6, 4.5, "green", .75), (1590, 50, 8, "crust", .78),
-            (1584, 13, 5.5, "map", .9), (1536, 58, 4, "green", .7), (1162, 59, 3.5, "crust", .7),
+            (1584, 13, 5.5, "map", .9), (1536, 58, 4, "green", .7), (1262, 60, 3.5, "crust", .7),
             (318, 6, 3, "map", .85), (931, 59, 3, "crust", .7), (1566, 61, 1.6, "orange", .7)]
     for lx, ly, lr, kind, op in lich:
         if kind == "map":            # Rhizocarpon-like: yellow-green areoles on a black rim and black lines

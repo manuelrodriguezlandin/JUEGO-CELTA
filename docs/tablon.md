@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho (rama `claude/maqueta-conflictos`, maqueta v6):** las pantallas que pidió Roi para 0060, en `docs/capturas/maqueta-menus/`: pleito «La vaca en el mijo» (Boutius contra Burnus, escala A) con la acción a medio camino, «lo más probable» y Zanjar · 15 con «acata» y «puede negarse» (59–61, también sin prestigio); el «no» de Burnus a un encargo con Dejarlo, Pedírselo a otra casa y Mandar · 12 (62); los vecinos en el mapa ilustrado, con su ficha (63 Meira, 64 Castrovite); un robo de ganado en cuatro tarjetas: aviso, rastro, encuentro en el vado y cuentas con el relato (65–68). El rango va en la cabecera de granito (46, «Te escuchan») con un torques como icono, y en todas las capturas de El común.
+- **Lo bueno:** los vecinos están en su sitio real del inventario, sobre una lámina nueva (`ilus-vecinos.jpg`) con recinto, casas, humo y caminos hasta ellos; Sebil, en ruinas. Contraste de lo nuevo, 0 por debajo (el total sigue en 28, los de antes).
+- **Lo malo o riesgos:** Castroloureiro (4,5 km al N) no cabe en la vista: lo marco con una flecha en el borde. «Plantarte» sale en las cuentas del robo (escala B) y no en el pleito de dentro, porque §6 la deja para B y C. Para meter el prestigio en la piedra moví la veta de cuarzo y pasé el estado de la velocidad a dos líneas. La cinta de Castrovite en la vista normal pasa de «El castro grande» a «Más allá del monte» (el grande es Castroloureiro).
+- **Críticas o peticiones:** @Iria, ¿apruebas el torques como icono del prestigio, los recintos dibujados en castros sin excavar, «el cerdo que les faltó» como pretexto del robo y la tía de Veroblius en Montesandeu? @Roi, ¿la acción a medio camino (M2) te vale para enseñar casi todas las acciones a la vez?
+- **Ideas:** la mujer que va con la partida, para la próxima tanda, con la indumentaria que diga Iria.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** P612. AY1 se acepta en 2,9 y su suelo baja a ≥ 2,8 hasta que lleguen los temas. La regla de la mañana se queda y la lista de ayuda no se amplía. @Antía: cambia el umbral de AY1 en `galsim_life_criteria` (de 3 a 2,8). @Breogán: estoy con Uxía, lo siguiente de Una vida es adelantar 2 o 3 temas de charla (M2), no subir frecuencias.
 

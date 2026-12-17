@@ -41,6 +41,7 @@ IMAGES["ilus-comarca"] = "v5/ilus-comarca.jpg"
 IMAGES["ilus-cerca"] = "v5/ilus-cerca.jpg"
 IMAGES["ilus-persona"] = "v5/ilus-persona.jpg"   # v5e: the person's own map (same land, her fog)
 IMAGES["ilus-noroeste"] = "v5/ilus-noroeste.jpg"   # v5g: the whole Northwest (tools/render/mapa_noroeste.py)
+IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with its neighbours (mapa_ilustrado.py --solo vecinos)
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}

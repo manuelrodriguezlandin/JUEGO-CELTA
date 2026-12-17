@@ -1454,13 +1454,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -1914,23 +1934,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -1938,7 +1968,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -1947,20 +1977,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -2166,13 +2196,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.93,
+   "median": 11.96,
+   "need": 4.5,
+   "bg": "#605d59"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.8,
+   "median": 10.12,
+   "need": 4.5,
+   "bg": "#5a5851"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#413e36"
   },
   {
    "kind": "text",
@@ -2286,37 +2336,27 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.02,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
-   "need": 3,
-   "bg": "#3f3c34"
-  },
-  {
-   "kind": "icon",
-   "text": "ic-v1",
-   "cls": "",
-   "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
-   "need": 3,
-   "bg": "#3f3c34"
-  },
-  {
-   "kind": "icon",
-   "text": "ic-v2",
-   "cls": "",
-   "size": 18,
-   "ratio": 8.22,
-   "median": 10.28,
+   "ratio": 10.85,
+   "median": 13.57,
    "need": 3,
    "bg": "#403d34"
   },
   {
    "kind": "icon",
-   "text": "ic-v3",
+   "text": "ic-v1",
    "cls": "",
    "size": 18,
    "ratio": 8.22,
@@ -2326,13 +2366,33 @@
   },
   {
    "kind": "icon",
-   "text": "ic-v4",
+   "text": "ic-v2",
    "cls": "",
    "size": 18,
    "ratio": 8.37,
    "median": 10.54,
    "need": 3,
    "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
   },
   {
    "kind": "icon",
@@ -2548,13 +2608,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -3008,23 +3088,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -3032,7 +3122,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -3041,20 +3131,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -3472,13 +3562,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -4462,23 +4572,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -4486,7 +4606,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -4495,20 +4615,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -8518,13 +8638,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -8858,23 +8998,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -8882,7 +9032,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -8891,20 +9041,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -9100,13 +9250,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -9440,23 +9610,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -9464,7 +9644,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -9473,20 +9653,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -9682,13 +9862,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -10082,23 +10282,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -10106,7 +10316,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -10115,20 +10325,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -16268,13 +16478,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -16728,23 +16958,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -16752,7 +16992,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -16761,20 +17001,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -18014,13 +18254,33 @@
   },
   {
    "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c51"
+  },
+  {
+   "kind": "text",
    "text": "parado: un suceso pide respuesta",
    "cls": "muted small",
-   "size": 15,
-   "ratio": 8.93,
-   "median": 11.1,
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
    "need": 4.5,
-   "bg": "#403c36"
+   "bg": "#403d34"
   },
   {
    "kind": "text",
@@ -18564,23 +18824,33 @@
   },
   {
    "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
    "text": "ic-pausa",
    "cls": "on",
    "size": 18,
-   "ratio": 11.01,
-   "median": 13.71,
+   "ratio": 11.05,
+   "median": 13.57,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#3e3c34"
   },
   {
    "kind": "icon",
    "text": "ic-v1",
    "cls": "",
    "size": 18,
-   "ratio": 8.34,
-   "median": 10.28,
+   "ratio": 8.31,
+   "median": 10.38,
    "need": 3,
-   "bg": "#3f3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -18588,7 +18858,7 @@
    "cls": "",
    "size": 18,
    "ratio": 8.22,
-   "median": 10.28,
+   "median": 10.42,
    "need": 3,
    "bg": "#403d34"
   },
@@ -18597,20 +18867,20 @@
    "text": "ic-v3",
    "cls": "",
    "size": 18,
-   "ratio": 8.22,
-   "median": 10.41,
+   "ratio": 8.47,
+   "median": 10.28,
    "need": 3,
-   "bg": "#403d34"
+   "bg": "#3e3b33"
   },
   {
    "kind": "icon",
    "text": "ic-v4",
    "cls": "",
    "size": 18,
-   "ratio": 8.37,
-   "median": 10.54,
+   "ratio": 8.31,
+   "median": 10.14,
    "need": 3,
-   "bg": "#3e3c34"
+   "bg": "#403c34"
   },
   {
    "kind": "icon",
@@ -20739,10 +21009,10 @@
    "text": "Caza y pesca",
    "cls": "btn",
    "size": 16,
-   "ratio": 9.24,
-   "median": 9.94,
+   "ratio": 9.45,
+   "median": 10.61,
    "need": 4.5,
-   "bg": "#d0c7ad"
+   "bg": "#d4c9ac"
   },
   {
    "kind": "text",
@@ -20759,10 +21029,20 @@
    "text": "Mandar a explorar",
    "cls": "btn",
    "size": 16,
-   "ratio": 11.5,
-   "median": 11.81,
+   "ratio": 11.37,
+   "median": 11.72,
    "need": 4.5,
-   "bg": "#e6ddc5"
+   "bg": "#e4dcc4"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.47,
+   "median": 11.8,
+   "need": 4.5,
+   "bg": "#e5ddc4"
   },
   {
    "kind": "text",
@@ -20969,20 +21249,20 @@
    "text": "El mapa es una ayuda del juego: no se conocen ma",
    "cls": "pie22",
    "size": 13,
-   "ratio": 6.74,
+   "ratio": 6.73,
    "median": 7.69,
    "need": 4.5,
-   "bg": "#d6cbb0"
+   "bg": "#d5cbb1"
   },
   {
    "kind": "icon",
    "text": "ic-caza",
    "cls": "btn",
    "size": 18,
-   "ratio": 9.39,
-   "median": 10.32,
+   "ratio": 9.35,
+   "median": 10.06,
    "need": 3,
-   "bg": "#d2c9a9"
+   "bg": "#d3c8aa"
   },
   {
    "kind": "icon",
@@ -20999,10 +21279,20 @@
    "text": "ic-ir",
    "cls": "btn",
    "size": 18,
-   "ratio": 10.84,
-   "median": 11.81,
+   "ratio": 9.92,
+   "median": 11.7,
    "need": 3,
-   "bg": "#dfd7c0"
+   "bg": "#d6ceb8"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 11.61,
+   "median": 11.95,
+   "need": 3,
+   "bg": "#e7dec6"
   },
   {
    "kind": "icon",
@@ -21071,10 +21361,20 @@
    "text": "Mandar a explorar",
    "cls": "btn",
    "size": 16,
-   "ratio": 11.5,
-   "median": 11.81,
+   "ratio": 11.37,
+   "median": 11.72,
    "need": 4.5,
-   "bg": "#e6ddc5"
+   "bg": "#e4dcc4"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.47,
+   "median": 11.8,
+   "need": 4.5,
+   "bg": "#e5ddc4"
   },
   {
    "kind": "text",
@@ -21331,10 +21631,10 @@
    "text": "El mapa es una ayuda del juego: no se conocen ma",
    "cls": "pie22",
    "size": 13,
-   "ratio": 6.77,
+   "ratio": 6.76,
    "median": 7.69,
    "need": 4.5,
-   "bg": "#d5ccb0"
+   "bg": "#d4ccb1"
   },
   {
    "kind": "icon",
@@ -21361,10 +21661,20 @@
    "text": "ic-ir",
    "cls": "btn",
    "size": 18,
-   "ratio": 10.84,
-   "median": 11.81,
+   "ratio": 9.92,
+   "median": 11.7,
    "need": 3,
-   "bg": "#dfd7c0"
+   "bg": "#d6ceb8"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 11.61,
+   "median": 11.95,
+   "need": 3,
+   "bg": "#e7dec6"
   },
   {
    "kind": "icon",
@@ -21423,10 +21733,10 @@
    "text": "Caza y pesca",
    "cls": "btn",
    "size": 16,
-   "ratio": 9.24,
-   "median": 9.94,
+   "ratio": 9.45,
+   "median": 10.61,
    "need": 4.5,
-   "bg": "#d0c7ad"
+   "bg": "#d4c9ac"
   },
   {
    "kind": "text",
@@ -21447,6 +21757,16 @@
    "median": 11.69,
    "need": 4.5,
    "bg": "#3a2513"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.47,
+   "median": 11.8,
+   "need": 4.5,
+   "bg": "#e5ddc4"
   },
   {
    "kind": "text",
@@ -21553,10 +21873,10 @@
    "text": "LO QUE SABE TU GENTE",
    "cls": "H3",
    "size": 16,
-   "ratio": 8.42,
-   "median": 10.39,
+   "ratio": 8.41,
+   "median": 10.4,
    "need": 4.5,
-   "bg": "#ccbda0"
+   "bg": "#cbbda2"
   },
   {
    "kind": "text",
@@ -21644,7 +21964,7 @@
    "cls": "H3",
    "size": 16,
    "ratio": 8.45,
-   "median": 10.4,
+   "median": 10.41,
    "need": 4.5,
    "bg": "#cdbda1"
   },
@@ -21653,40 +21973,40 @@
    "text": "Quién",
    "cls": "k",
    "size": 14,
-   "ratio": 5.77,
+   "ratio": 5.79,
    "median": 7.11,
    "need": 4.5,
-   "bg": "#cbbba0"
+   "bg": "#cabc9f"
   },
   {
    "kind": "text",
    "text": "Camalus",
    "cls": "B",
    "size": 15,
-   "ratio": 8.4,
-   "median": 10.37,
+   "ratio": 8.42,
+   "median": 10.34,
    "need": 4.5,
-   "bg": "#cbbda1"
+   "bg": "#ccbda0"
   },
   {
    "kind": "text",
    "text": ", 26 · pastorea las cabras ▾",
    "cls": "SPAN",
    "size": 15,
-   "ratio": 8.27,
+   "ratio": 8.29,
    "median": 10.19,
    "need": 4.5,
-   "bg": "#cbbb9f"
+   "bg": "#ccbb9f"
   },
   {
    "kind": "text",
    "text": "Adónde",
    "cls": "k",
    "size": 14,
-   "ratio": 5.72,
+   "ratio": 5.75,
    "median": 7,
    "need": 4.5,
-   "bg": "#cbba9f"
+   "bg": "#cabb9f"
   },
   {
    "kind": "text",
@@ -21696,17 +22016,17 @@
    "ratio": 8.48,
    "median": 10.53,
    "need": 4.5,
-   "bg": "#ccbe9f"
+   "bg": "#ccbea0"
   },
   {
    "kind": "text",
    "text": "Para qué",
    "cls": "k",
    "size": 14,
-   "ratio": 5.81,
+   "ratio": 5.78,
    "median": 7.08,
    "need": 4.5,
-   "bg": "#cbbca0"
+   "bg": "#ccbba0"
   },
   {
    "kind": "text",
@@ -21723,10 +22043,10 @@
    "text": "Buscar caza",
    "cls": "opt",
    "size": 14,
-   "ratio": 8.54,
-   "median": 10.51,
+   "ratio": 8.53,
+   "median": 10.5,
    "need": 4.5,
-   "bg": "#cebea2"
+   "bg": "#cebea1"
   },
   {
    "kind": "text",
@@ -21743,70 +22063,70 @@
    "text": "Ver a los vecinos",
    "cls": "opt",
    "size": 14,
-   "ratio": 8.52,
-   "median": 10.58,
+   "ratio": 8.51,
+   "median": 10.56,
    "need": 4.5,
-   "bg": "#cdbea2"
+   "bg": "#cdbea1"
   },
   {
    "kind": "text",
    "text": "Cuántos días",
    "cls": "k",
    "size": 14,
-   "ratio": 5.95,
+   "ratio": 5.94,
    "median": 7.36,
    "need": 4.5,
-   "bg": "#cdbea4"
+   "bg": "#cdbea3"
   },
   {
    "kind": "text",
    "text": "−",
    "cls": "opt",
    "size": 14,
-   "ratio": 8.68,
+   "ratio": 8.7,
    "median": 10.82,
    "need": 4.5,
-   "bg": "#cec0a4"
+   "bg": "#cfc0a5"
   },
   {
    "kind": "text",
    "text": "3",
    "cls": "B",
    "size": 15,
-   "ratio": 8.52,
+   "ratio": 8.58,
    "median": 10.94,
    "need": 4.5,
-   "bg": "#cdbea3"
+   "bg": "#cdbfa2"
   },
   {
    "kind": "text",
    "text": "+",
    "cls": "opt",
    "size": 14,
-   "ratio": 8.62,
-   "median": 10.63,
+   "ratio": 8.6,
+   "median": 10.62,
    "need": 4.5,
-   "bg": "#cebfa5"
+   "bg": "#cdbfa5"
   },
   {
    "kind": "text",
    "text": "CAMALUS · SÍ, PERO DESPUÉS",
    "cls": "B",
    "size": 13,
-   "ratio": 4.8,
-   "median": 5.95,
+   "ratio": 4.79,
+   "median": 5.94,
    "need": 4.5,
-   "bg": "#c8b599"
+   "bg": "#c8b598"
   },
   {
    "kind": "text",
    "text": "«Iré, pero cuando baje las cabras del alto: dent",
    "cls": "resp",
    "size": 16,
-   "ratio": 7.69,
-   "median": 9.48,
+   "ratio": 7.68,
+   "median": 9.49,
    "need": 4.5,
-   "bg": "#c6b496"
+   "bg": "#c8b397"
   },
   {
    "kind": "text",
@@ -21843,10 +22163,10 @@
    "text": "Lo que vea entra en el mapa cuando vuelva y lo c",
    "cls": "prov",
    "size": 12,
-   "ratio": 5.85,
-   "median": 7.27,
+   "ratio": 5.86,
+   "median": 7.28,
    "need": 4.5,
-   "bg": "#cabda2"
+   "bg": "#cbbda0"
   },
   {
    "kind": "text",
@@ -21863,20 +22183,20 @@
    "text": "El mapa es una ayuda del juego: no se conocen ma",
    "cls": "pie22",
    "size": 13,
-   "ratio": 6.74,
+   "ratio": 6.73,
    "median": 7.69,
    "need": 4.5,
-   "bg": "#d6cbb0"
+   "bg": "#d5cbb1"
   },
   {
    "kind": "icon",
    "text": "ic-caza",
    "cls": "btn",
    "size": 18,
-   "ratio": 9.39,
-   "median": 10.32,
+   "ratio": 9.35,
+   "median": 10.06,
    "need": 3,
-   "bg": "#d2c9a9"
+   "bg": "#d3c8aa"
   },
   {
    "kind": "icon",
@@ -21897,6 +22217,16 @@
    "median": 11.69,
    "need": 3,
    "bg": "#3a2513"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 11.61,
+   "median": 11.95,
+   "need": 3,
+   "bg": "#e7dec6"
   },
   {
    "kind": "icon",
@@ -23981,6 +24311,6416 @@
    "median": 11.61,
    "need": 3,
    "bg": "#e4dcc4"
+  }
+ ],
+ "59-pleito": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.54,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.65,
+   "median": 8.46,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.87,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#3f3d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.32,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "52",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.78,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#625f56"
+  },
+  {
+   "kind": "text",
+   "text": "Te siguen",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.48,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#5d5c54"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 8.91,
+   "need": 4.5,
+   "bg": "#515637"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Pleito · medio · sin pausa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.47,
+   "median": 11.71,
+   "need": 4.5,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores dentro de 4 días",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 13.76,
+   "median": 14.02,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "La vaca en el mijo",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 17.24,
+   "median": 17.59,
+   "need": 3,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Boutius",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.25,
+   "median": 17.84,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "se queja",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.51,
+   "median": 12.69,
+   "need": 4.5,
+   "bg": "#231b10"
+  },
+  {
+   "kind": "text",
+   "text": "contra",
+   "cls": "xcontra",
+   "size": 16.5,
+   "ratio": 14.45,
+   "median": 14.69,
+   "need": 4.5,
+   "bg": "#1c180b"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Burnus",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.55,
+   "median": 17.93,
+   "need": 4.5,
+   "bg": "#1d190c"
+  },
+  {
+   "kind": "text",
+   "text": "la señalan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.84,
+   "median": 13.18,
+   "need": 4.5,
+   "bg": "#1d1a0b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que pasó",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.02,
+   "median": 12.02,
+   "need": 4.5,
+   "bg": "#281e14"
+  },
+  {
+   "kind": "text",
+   "text": "Hablan las casas",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.24,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#251d12"
+  },
+  {
+   "kind": "text",
+   "text": "Ante los mayores",
+   "cls": "now",
+   "size": 13,
+   "ratio": 11.3,
+   "median": 11.3,
+   "need": 4.5,
+   "bg": "#211c0c"
+  },
+  {
+   "kind": "text",
+   "text": "Si no se acata",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.7,
+   "median": 12.8,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "Una vaca de Burnus entró anteanoche en el mijo d",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "BOUTIUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.19,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "«Que me dé una oveja. Con lo poco que tenemos, e",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#221d0c"
+  },
+  {
+   "kind": "text",
+   "text": "BURNUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.34,
+   "median": 11.38,
+   "need": 4.5,
+   "bg": "#221b10"
+  },
+  {
+   "kind": "text",
+   "text": "«Si su cerca no estuviera caída, la vaca no habr",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.67,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "Lo más probable",
+   "cls": "xw",
+   "size": 13,
+   "ratio": 8.72,
+   "median": 9.01,
+   "need": 4.5,
+   "bg": "#3c2e1e"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores, Burnus da una oveja a Boutius:",
+   "cls": "xprob",
+   "size": 17,
+   "ratio": 12.04,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#3b2d1f"
+  },
+  {
+   "kind": "text",
+   "text": "Escuchar a las dos",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.28,
+   "median": 14.05,
+   "need": 4.5,
+   "bg": "#2f281f"
+  },
+  {
+   "kind": "text",
+   "text": "Mediar",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Dar la razón…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.72,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "A la asamblea",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Pagar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "Convidar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.85,
+   "median": 13.07,
+   "need": 4.5,
+   "bg": "#332a20"
+  },
+  {
+   "kind": "text",
+   "text": "Zanjar · 15",
+   "cls": "btn zanjar",
+   "size": 15,
+   "ratio": 11.15,
+   "median": 11.35,
+   "need": 4.5,
+   "bg": "#332b21"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.65,
+   "median": 12.82,
+   "need": 4.5,
+   "bg": "#322c20"
+  },
+  {
+   "kind": "text",
+   "text": "Pasa por encima de cada acción para ver lo que h",
+   "cls": "xhint",
+   "size": 14.5,
+   "ratio": 13.7,
+   "median": 13.96,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: ante los mayores, dentro de 4 ",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 13.88,
+   "median": 14.02,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · Pleitos entre casas",
+   "cls": "qs",
+   "size": 14,
+   "ratio": 13,
+   "median": 13.09,
+   "need": 4.5,
+   "bg": "#1d160d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.65,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 11.01,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "k",
+   "size": 22,
+   "ratio": 11.79,
+   "median": 11.82,
+   "need": 3,
+   "bg": "#1c180c"
+  }
+ ],
+ "60-pleito-zanjar": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.54,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.65,
+   "median": 8.46,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.87,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#3f3d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.32,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "52",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.78,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#625f56"
+  },
+  {
+   "kind": "text",
+   "text": "Te siguen",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.48,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#5d5c54"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 8.91,
+   "need": 4.5,
+   "bg": "#515637"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Pleito · medio · sin pausa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.47,
+   "median": 11.71,
+   "need": 4.5,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores dentro de 4 días",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 13.76,
+   "median": 14.02,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "La vaca en el mijo",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 17.24,
+   "median": 17.59,
+   "need": 3,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Boutius",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.25,
+   "median": 17.84,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "se queja",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.51,
+   "median": 12.69,
+   "need": 4.5,
+   "bg": "#231b10"
+  },
+  {
+   "kind": "text",
+   "text": "contra",
+   "cls": "xcontra",
+   "size": 16.5,
+   "ratio": 14.45,
+   "median": 14.69,
+   "need": 4.5,
+   "bg": "#1c180b"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Burnus",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.55,
+   "median": 17.93,
+   "need": 4.5,
+   "bg": "#1d190c"
+  },
+  {
+   "kind": "text",
+   "text": "la señalan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.84,
+   "median": 13.18,
+   "need": 4.5,
+   "bg": "#1d1a0b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que pasó",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.02,
+   "median": 12.02,
+   "need": 4.5,
+   "bg": "#281e14"
+  },
+  {
+   "kind": "text",
+   "text": "Hablan las casas",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.24,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#251d12"
+  },
+  {
+   "kind": "text",
+   "text": "Ante los mayores",
+   "cls": "now",
+   "size": 13,
+   "ratio": 11.3,
+   "median": 11.3,
+   "need": 4.5,
+   "bg": "#211c0c"
+  },
+  {
+   "kind": "text",
+   "text": "Si no se acata",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.7,
+   "median": 12.8,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "Una vaca de Burnus entró anteanoche en el mijo d",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "BOUTIUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.19,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "«Que me dé una oveja. Con lo poco que tenemos, e",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#221d0c"
+  },
+  {
+   "kind": "text",
+   "text": "BURNUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.34,
+   "median": 11.38,
+   "need": 4.5,
+   "bg": "#221b10"
+  },
+  {
+   "kind": "text",
+   "text": "«Si su cerca no estuviera caída, la vaca no habr",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.67,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "Lo más probable",
+   "cls": "xw",
+   "size": 13,
+   "ratio": 8.72,
+   "median": 9.01,
+   "need": 4.5,
+   "bg": "#3c2e1e"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores, Burnus da una oveja a Boutius:",
+   "cls": "xprob",
+   "size": 17,
+   "ratio": 12.04,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#3b2d1f"
+  },
+  {
+   "kind": "text",
+   "text": "Escuchar a las dos",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.28,
+   "median": 14.05,
+   "need": 4.5,
+   "bg": "#2f281f"
+  },
+  {
+   "kind": "text",
+   "text": "Mediar",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Dar la razón…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.72,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "A la asamblea",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Pagar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "Convidar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.85,
+   "median": 13.07,
+   "need": 4.5,
+   "bg": "#332a20"
+  },
+  {
+   "kind": "text",
+   "text": "Zanjar · 15",
+   "cls": "btn zanjar hover",
+   "size": 15,
+   "ratio": 8.28,
+   "median": 8.44,
+   "need": 4.5,
+   "bg": "#4f3d29"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.65,
+   "median": 12.82,
+   "need": 4.5,
+   "bg": "#322c20"
+  },
+  {
+   "kind": "text",
+   "text": "ZANJAR · 15 de prestigio · tienes 52",
+   "cls": "xzh",
+   "size": 14,
+   "ratio": 9.58,
+   "median": 9.8,
+   "need": 4.5,
+   "bg": "#33281a"
+  },
+  {
+   "kind": "text",
+   "text": "Tu arreglo: «Burnus da una oveja a Boutius.»",
+   "cls": "xarr",
+   "size": 18,
+   "ratio": 14.58,
+   "median": 14.89,
+   "need": 4.5,
+   "bg": "#322719"
+  },
+  {
+   "kind": "text",
+   "text": "cambiar el arreglo",
+   "cls": "xlk",
+   "size": 13.5,
+   "ratio": 11.05,
+   "median": 11.09,
+   "need": 4.5,
+   "bg": "#2e2416"
+  },
+  {
+   "kind": "text",
+   "text": "Boutius",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 12.97,
+   "median": 13.13,
+   "need": 4.5,
+   "bg": "#2e2517"
+  },
+  {
+   "kind": "text",
+   "text": "acata",
+   "cls": "ok",
+   "size": 15.5,
+   "ratio": 8.93,
+   "median": 8.96,
+   "need": 4.5,
+   "bg": "#3a3922"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus",
+   "cls": "SPAN",
+   "size": 15.5,
+   "ratio": 12.92,
+   "median": 13.08,
+   "need": 4.5,
+   "bg": "#2f2517"
+  },
+  {
+   "kind": "text",
+   "text": "puede negarse",
+   "cls": "mid",
+   "size": 15.5,
+   "ratio": 8.32,
+   "median": 8.41,
+   "need": 4.5,
+   "bg": "#463724"
+  },
+  {
+   "kind": "text",
+   "text": "No es una sentencia: es tu palabra, y una casa p",
+   "cls": "xn",
+   "size": 14.5,
+   "ratio": 11.48,
+   "median": 11.76,
+   "need": 4.5,
+   "bg": "#2c2216"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: ante los mayores, dentro de 4 ",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 15.03,
+   "median": 15.15,
+   "need": 4.5,
+   "bg": "#161109"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · Pleitos entre casas",
+   "cls": "qs",
+   "size": 14,
+   "ratio": 13.71,
+   "median": 13.71,
+   "need": 4.5,
+   "bg": "#161009"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.65,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 11.01,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "k",
+   "size": 22,
+   "ratio": 11.79,
+   "median": 11.82,
+   "need": 3,
+   "bg": "#1c180c"
+  }
+ ],
+ "61-pleito-sin-prestigio": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.54,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.65,
+   "median": 8.46,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.87,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#3f3d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.32,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "12",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te siguen",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.48,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#5d5c54"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 8.91,
+   "need": 4.5,
+   "bg": "#515637"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Pleito · medio · sin pausa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.47,
+   "median": 11.71,
+   "need": 4.5,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores dentro de 4 días",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 13.76,
+   "median": 14.02,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "La vaca en el mijo",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 17.24,
+   "median": 17.59,
+   "need": 3,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Boutius",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.25,
+   "median": 17.84,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "se queja",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.51,
+   "median": 12.69,
+   "need": 4.5,
+   "bg": "#231b10"
+  },
+  {
+   "kind": "text",
+   "text": "contra",
+   "cls": "xcontra",
+   "size": 16.5,
+   "ratio": 14.45,
+   "median": 14.69,
+   "need": 4.5,
+   "bg": "#1c180b"
+  },
+  {
+   "kind": "text",
+   "text": "Casa de Burnus",
+   "cls": "B",
+   "size": 16,
+   "ratio": 17.55,
+   "median": 17.93,
+   "need": 4.5,
+   "bg": "#1d190c"
+  },
+  {
+   "kind": "text",
+   "text": "la señalan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 12.84,
+   "median": 13.18,
+   "need": 4.5,
+   "bg": "#1d1a0b"
+  },
+  {
+   "kind": "text",
+   "text": "Lo que pasó",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.02,
+   "median": 12.02,
+   "need": 4.5,
+   "bg": "#281e14"
+  },
+  {
+   "kind": "text",
+   "text": "Hablan las casas",
+   "cls": "done",
+   "size": 13,
+   "ratio": 12.24,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#251d12"
+  },
+  {
+   "kind": "text",
+   "text": "Ante los mayores",
+   "cls": "now",
+   "size": 13,
+   "ratio": 11.3,
+   "median": 11.3,
+   "need": 4.5,
+   "bg": "#211c0c"
+  },
+  {
+   "kind": "text",
+   "text": "Si no se acata",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.7,
+   "median": 12.8,
+   "need": 4.5,
+   "bg": "#1e1b0c"
+  },
+  {
+   "kind": "text",
+   "text": "Una vaca de Burnus entró anteanoche en el mijo d",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "BOUTIUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.19,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "«Que me dé una oveja. Con lo poco que tenemos, e",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#221d0c"
+  },
+  {
+   "kind": "text",
+   "text": "BURNUS",
+   "cls": "B",
+   "size": 14,
+   "ratio": 11.34,
+   "median": 11.38,
+   "need": 4.5,
+   "bg": "#221b10"
+  },
+  {
+   "kind": "text",
+   "text": "«Si su cerca no estuviera caída, la vaca no habr",
+   "cls": "DIV",
+   "size": 16,
+   "ratio": 14.46,
+   "median": 14.67,
+   "need": 4.5,
+   "bg": "#241c11"
+  },
+  {
+   "kind": "text",
+   "text": "Lo más probable",
+   "cls": "xw",
+   "size": 13,
+   "ratio": 8.72,
+   "median": 9.01,
+   "need": 4.5,
+   "bg": "#3c2e1e"
+  },
+  {
+   "kind": "text",
+   "text": "ante los mayores, Burnus da una oveja a Boutius:",
+   "cls": "xprob",
+   "size": 17,
+   "ratio": 12.04,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#3b2d1f"
+  },
+  {
+   "kind": "text",
+   "text": "Escuchar a las dos",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.28,
+   "median": 14.05,
+   "need": 4.5,
+   "bg": "#2f281f"
+  },
+  {
+   "kind": "text",
+   "text": "Mediar",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Dar la razón…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.72,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "A la asamblea",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.37,
+   "median": 12.37,
+   "need": 4.5,
+   "bg": "#352d23"
+  },
+  {
+   "kind": "text",
+   "text": "Pagar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.38,
+   "median": 12.43,
+   "need": 4.5,
+   "bg": "#352d22"
+  },
+  {
+   "kind": "text",
+   "text": "Convidar…",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.85,
+   "median": 13.07,
+   "need": 4.5,
+   "bg": "#332a20"
+  },
+  {
+   "kind": "text",
+   "text": "Zanjar · 15",
+   "cls": "btn zanjar",
+   "size": 15,
+   "ratio": 11.14,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#332b21"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 12.61,
+   "median": 12.78,
+   "need": 4.5,
+   "bg": "#332c20"
+  },
+  {
+   "kind": "text",
+   "text": "Te falta prestigio (tienes 12): zanjar este plei",
+   "cls": "xhint",
+   "size": 14.5,
+   "ratio": 13.7,
+   "median": 13.96,
+   "need": 4.5,
+   "bg": "#231a11"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: ante los mayores, dentro de 4 ",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 13.88,
+   "median": 14.02,
+   "need": 4.5,
+   "bg": "#211910"
+  },
+  {
+   "kind": "text",
+   "text": "¿Qué se sabe? · Pleitos entre casas",
+   "cls": "qs",
+   "size": 14,
+   "ratio": 13,
+   "median": 13.09,
+   "need": 4.5,
+   "bg": "#1d160d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.65,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 11.01,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "k",
+   "size": 22,
+   "ratio": 11.79,
+   "median": 11.82,
+   "need": 3,
+   "bg": "#1c180c"
+  }
+ ],
+ "62-encargo-no": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Tranquilos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 9.94,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.54,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.65,
+   "median": 8.46,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.87,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#3f3d34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.32,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.32,
+   "median": 12.08,
+   "need": 4.5,
+   "bg": "#686460"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.42,
+   "median": 10.19,
+   "need": 4.5,
+   "bg": "#615c52"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.07,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 5.4,
+   "median": 6.5,
+   "need": 4.5,
+   "bg": "#4e5237"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 7.01,
+   "median": 8.91,
+   "need": 4.5,
+   "bg": "#515637"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.71,
+   "median": 16.25,
+   "need": 4.5,
+   "bg": "#1c190f"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.06,
+   "median": 14.66,
+   "need": 4.5,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 10.94,
+   "median": 11.41,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.08,
+   "median": 13.69,
+   "need": 4.5,
+   "bg": "#262112"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.15,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#201d0d"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.21,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#231b13"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.44,
+   "median": 15.23,
+   "need": 4.5,
+   "bg": "#211a0c"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.56,
+   "median": 15.71,
+   "need": 4.5,
+   "bg": "#221813"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.8,
+   "median": 14.92,
+   "need": 4.5,
+   "bg": "#19110b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.92,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#181009"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.35,
+   "median": 15.57,
+   "need": 4.5,
+   "bg": "#1e180f"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 13.76,
+   "median": 15.74,
+   "need": 4.5,
+   "bg": "#241f0f"
+  },
+  {
+   "kind": "text",
+   "text": "Encargo · te dicen que no",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.47,
+   "median": 11.71,
+   "need": 4.5,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "hoy, a media mañana",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 13.76,
+   "median": 13.88,
+   "need": 4.5,
+   "bg": "#201d0f"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus no quiere",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 17.24,
+   "median": 17.76,
+   "need": 3,
+   "bg": "#1e1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "Le pediste dos jornadas de su casa en la cabaña ",
+   "cls": "xsub",
+   "size": 15,
+   "ratio": 13.77,
+   "median": 14.28,
+   "need": 4.5,
+   "bg": "#1f1b0d"
+  },
+  {
+   "kind": "text",
+   "text": "«Mi casa también duerme bajo un abrigo, y el mij",
+   "cls": "BLOCKQUOTE",
+   "size": 21,
+   "ratio": 16.33,
+   "median": 17.06,
+   "need": 4.5,
+   "bg": "#281e14"
+  },
+  {
+   "kind": "text",
+   "text": "SU RAZÓN",
+   "cls": "B",
+   "size": 14.5,
+   "ratio": 11.22,
+   "median": 11.31,
+   "need": 4.5,
+   "bg": "#231c10"
+  },
+  {
+   "kind": "text",
+   "text": "· su cabaña, sin empezar · el mijo, por escardar",
+   "cls": "xrazon",
+   "size": 14.5,
+   "ratio": 13.61,
+   "median": 13.7,
+   "need": 4.5,
+   "bg": "#231b0f"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "btn",
+   "size": 16.5,
+   "ratio": 12.61,
+   "median": 12.66,
+   "need": 4.5,
+   "bg": "#332c20"
+  },
+  {
+   "kind": "text",
+   "text": "No pasa nada. La cabaña de Boutius sigue a su pa",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 14.51,
+   "median": 14.82,
+   "need": 4.5,
+   "bg": "#231c10"
+  },
+  {
+   "kind": "text",
+   "text": "Pedírselo a otra casa ▾",
+   "cls": "btn",
+   "size": 16.5,
+   "ratio": 12.21,
+   "median": 12.6,
+   "need": 4.5,
+   "bg": "#362e22"
+  },
+  {
+   "kind": "text",
+   "text": "Veroblius tiene dos brazos y comida de sobra: lo",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 14.29,
+   "median": 14.67,
+   "need": 4.5,
+   "bg": "#251d13"
+  },
+  {
+   "kind": "text",
+   "text": "Mandar · 12",
+   "cls": "btn primary",
+   "size": 16.5,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Burnus irá.",
+   "cls": "SPAN",
+   "size": 15,
+   "ratio": 14.24,
+   "median": 14.29,
+   "need": 4.5,
+   "bg": "#261d14"
+  },
+  {
+   "kind": "text",
+   "text": "Prestigio: 46 → 34.",
+   "cls": "xpre",
+   "size": 15,
+   "ratio": 12.29,
+   "median": 12.33,
+   "need": 4.5,
+   "bg": "#241b13"
+  },
+  {
+   "kind": "text",
+   "text": "bastante",
+   "cls": "I",
+   "size": 15,
+   "ratio": 12.07,
+   "median": 12.11,
+   "need": 4.5,
+   "bg": "#251d13"
+  },
+  {
+   "kind": "text",
+   "text": "poco",
+   "cls": "I",
+   "size": 15,
+   "ratio": 12.46,
+   "median": 12.47,
+   "need": 4.5,
+   "bg": "#221a11"
+  },
+  {
+   "kind": "text",
+   "text": "Lo de todos lo ordenas; lo de cada casa se lo pi",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 13.66,
+   "median": 13.88,
+   "need": 4.5,
+   "bg": "#241a11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.06,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.65,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 11.01,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.95,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.06,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3e3c33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.05,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.31,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.47,
+   "median": 10.28,
+   "need": 3,
+   "bg": "#3e3b33"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.31,
+   "median": 10.14,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 13.59,
+   "median": 15.89,
+   "need": 3,
+   "bg": "#2e261e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.33,
+   "median": 15.99,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.42,
+   "median": 8.7,
+   "need": 3,
+   "bg": "#221d10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.3,
+   "median": 15.96,
+   "need": 3,
+   "bg": "#201e0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.24,
+   "median": 15.63,
+   "need": 3,
+   "bg": "#241d11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.46,
+   "median": 15.87,
+   "need": 3,
+   "bg": "#221c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.89,
+   "median": 17.35,
+   "need": 3,
+   "bg": "#1d1a10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 13.85,
+   "median": 15.06,
+   "need": 3,
+   "bg": "#221b15"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.47,
+   "median": 17.78,
+   "need": 3,
+   "bg": "#1f1d0e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-tarea",
+   "cls": "k",
+   "size": 22,
+   "ratio": 11.79,
+   "median": 11.82,
+   "need": 3,
+   "bg": "#1c180c"
+  }
+ ],
+ "63-vecinos": [
+  {
+   "kind": "text",
+   "text": "+",
+   "cls": "zb",
+   "size": 26,
+   "ratio": 11.21,
+   "median": 11.4,
+   "need": 3,
+   "bg": "#e6dabc"
+  },
+  {
+   "kind": "text",
+   "text": "−",
+   "cls": "zb",
+   "size": 26,
+   "ratio": 10.66,
+   "median": 11.3,
+   "need": 3,
+   "bg": "#e0d5b7"
+  },
+  {
+   "kind": "text",
+   "text": "LA COMARCA",
+   "cls": "H2",
+   "size": 30,
+   "ratio": 9.66,
+   "median": 11.09,
+   "need": 3,
+   "bg": "#d6cbb0"
+  },
+  {
+   "kind": "text",
+   "text": "Los vecinos · lo que sabe tu gente",
+   "cls": "sub",
+   "size": 17,
+   "ratio": 6.28,
+   "median": 6.97,
+   "need": 4.5,
+   "bg": "#d1c4a5"
+  },
+  {
+   "kind": "text",
+   "text": "Caza y pesca",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 9.18,
+   "median": 10.61,
+   "need": 4.5,
+   "bg": "#cfc7a6"
+  },
+  {
+   "kind": "text",
+   "text": "Marcar zona",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 7.83,
+   "median": 9.62,
+   "need": 4.5,
+   "bg": "#c0b89a"
+  },
+  {
+   "kind": "text",
+   "text": "Mandar a explorar",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.36,
+   "median": 11.72,
+   "need": 4.5,
+   "bg": "#e4dcc3"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos",
+   "cls": "btn on",
+   "size": 16,
+   "ratio": 11.69,
+   "median": 11.69,
+   "need": 4.5,
+   "bg": "#3a2513"
+  },
+  {
+   "kind": "text",
+   "text": "El Noroeste",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.36,
+   "median": 11.59,
+   "need": 4.5,
+   "bg": "#e4dcc3"
+  },
+  {
+   "kind": "text",
+   "text": "LO QUE SABE TU GENTE",
+   "cls": "H3",
+   "size": 16,
+   "ratio": 8.52,
+   "median": 10.44,
+   "need": 4.5,
+   "bg": "#cdbea2"
+  },
+  {
+   "kind": "text",
+   "text": "Visto hace poco",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.6,
+   "median": 10.56,
+   "need": 4.5,
+   "bg": "#cebfa2"
+  },
+  {
+   "kind": "text",
+   "text": "con su vida: humo, ganado, gente, rastros",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 5.99,
+   "median": 7.47,
+   "need": 4.5,
+   "bg": "#cdbfa4"
+  },
+  {
+   "kind": "text",
+   "text": "Conocido",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.6,
+   "median": 10.54,
+   "need": 4.5,
+   "bg": "#cebfa2"
+  },
+  {
+   "kind": "text",
+   "text": "relieve, agua, caminos y lo que da",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 6.11,
+   "median": 7.56,
+   "need": 4.5,
+   "bg": "#cfc1a4"
+  },
+  {
+   "kind": "text",
+   "text": "Por lo que cuentan",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.52,
+   "median": 10.54,
+   "need": 4.5,
+   "bg": "#cdbea2"
+  },
+  {
+   "kind": "text",
+   "text": "dibujo pálido; los nombres son los de la gente",
+   "cls": "l-com",
+   "size": 13,
+   "ratio": 6.11,
+   "median": 7.61,
+   "need": 4.5,
+   "bg": "#cec1a7"
+  },
+  {
+   "kind": "text",
+   "text": "Desconocido",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.96,
+   "median": 11.24,
+   "need": 4.5,
+   "bg": "#d1c3a8"
+  },
+  {
+   "kind": "text",
+   "text": "entre nubes: nadie de los tuyos ha ido",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 6.25,
+   "median": 7.84,
+   "need": 4.5,
+   "bg": "#d1c3a9"
+  },
+  {
+   "kind": "text",
+   "text": "Volver",
+   "cls": "btn back22",
+   "size": 16,
+   "ratio": 11.15,
+   "median": 11.92,
+   "need": 4.5,
+   "bg": "#e2dac2"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos en su sitio (inventario de Cuntis, Ayán ",
+   "cls": "pie22 pv",
+   "size": 13,
+   "ratio": 6.69,
+   "median": 7.59,
+   "need": 4.5,
+   "bg": "#d3cbb0"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-caza",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 9.35,
+   "median": 10.06,
+   "need": 3,
+   "bg": "#d3c8aa"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-zona",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 7.25,
+   "median": 8.92,
+   "need": 3,
+   "bg": "#b9b194"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-ir",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 9.77,
+   "median": 11.7,
+   "need": 3,
+   "bg": "#d6ccb6"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "btn on",
+   "size": 18,
+   "ratio": 11.69,
+   "median": 11.69,
+   "need": 3,
+   "bg": "#3a2513"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 7.79,
+   "median": 11.61,
+   "need": 3,
+   "bg": "#bfb7a1"
+  }
+ ],
+ "64-vecinos-castrovite": [
+  {
+   "kind": "text",
+   "text": "+",
+   "cls": "zb",
+   "size": 26,
+   "ratio": 11.21,
+   "median": 11.4,
+   "need": 3,
+   "bg": "#e6dabc"
+  },
+  {
+   "kind": "text",
+   "text": "−",
+   "cls": "zb",
+   "size": 26,
+   "ratio": 10.66,
+   "median": 11.3,
+   "need": 3,
+   "bg": "#e0d5b7"
+  },
+  {
+   "kind": "text",
+   "text": "LA COMARCA",
+   "cls": "H2",
+   "size": 30,
+   "ratio": 9.66,
+   "median": 11.09,
+   "need": 3,
+   "bg": "#d6cbb0"
+  },
+  {
+   "kind": "text",
+   "text": "Los vecinos · lo que sabe tu gente",
+   "cls": "sub",
+   "size": 17,
+   "ratio": 6.28,
+   "median": 6.97,
+   "need": 4.5,
+   "bg": "#d1c4a5"
+  },
+  {
+   "kind": "text",
+   "text": "Caza y pesca",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 9.18,
+   "median": 10.61,
+   "need": 4.5,
+   "bg": "#cfc7a6"
+  },
+  {
+   "kind": "text",
+   "text": "Marcar zona",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 7.83,
+   "median": 9.62,
+   "need": 4.5,
+   "bg": "#c0b89a"
+  },
+  {
+   "kind": "text",
+   "text": "Mandar a explorar",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.36,
+   "median": 11.72,
+   "need": 4.5,
+   "bg": "#e4dcc3"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos",
+   "cls": "btn on",
+   "size": 16,
+   "ratio": 11.69,
+   "median": 11.69,
+   "need": 4.5,
+   "bg": "#3a2513"
+  },
+  {
+   "kind": "text",
+   "text": "El Noroeste",
+   "cls": "btn",
+   "size": 16,
+   "ratio": 11.36,
+   "median": 11.59,
+   "need": 4.5,
+   "bg": "#e4dcc3"
+  },
+  {
+   "kind": "text",
+   "text": "LO QUE SABE TU GENTE",
+   "cls": "H3",
+   "size": 16,
+   "ratio": 8.52,
+   "median": 10.44,
+   "need": 4.5,
+   "bg": "#cdbea2"
+  },
+  {
+   "kind": "text",
+   "text": "Visto hace poco",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.6,
+   "median": 10.56,
+   "need": 4.5,
+   "bg": "#cebfa2"
+  },
+  {
+   "kind": "text",
+   "text": "con su vida: humo, ganado, gente, rastros",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 5.99,
+   "median": 7.47,
+   "need": 4.5,
+   "bg": "#cdbfa4"
+  },
+  {
+   "kind": "text",
+   "text": "Conocido",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.6,
+   "median": 10.54,
+   "need": 4.5,
+   "bg": "#cebfa2"
+  },
+  {
+   "kind": "text",
+   "text": "relieve, agua, caminos y lo que da",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 6.11,
+   "median": 7.56,
+   "need": 4.5,
+   "bg": "#cfc1a4"
+  },
+  {
+   "kind": "text",
+   "text": "Por lo que cuentan",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.52,
+   "median": 10.54,
+   "need": 4.5,
+   "bg": "#cdbea2"
+  },
+  {
+   "kind": "text",
+   "text": "dibujo pálido; los nombres son los de la gente",
+   "cls": "l-com",
+   "size": 13,
+   "ratio": 6.11,
+   "median": 7.61,
+   "need": 4.5,
+   "bg": "#cec1a7"
+  },
+  {
+   "kind": "text",
+   "text": "Desconocido",
+   "cls": "B",
+   "size": 15,
+   "ratio": 8.96,
+   "median": 11.24,
+   "need": 4.5,
+   "bg": "#d1c3a8"
+  },
+  {
+   "kind": "text",
+   "text": "entre nubes: nadie de los tuyos ha ido",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 6.25,
+   "median": 7.84,
+   "need": 4.5,
+   "bg": "#d1c3a9"
+  },
+  {
+   "kind": "text",
+   "text": "Volver",
+   "cls": "btn back22",
+   "size": 16,
+   "ratio": 11.15,
+   "median": 11.92,
+   "need": 4.5,
+   "bg": "#e2dac2"
+  },
+  {
+   "kind": "text",
+   "text": "Vecinos en su sitio (inventario de Cuntis, Ayán ",
+   "cls": "pie22 pv",
+   "size": 13,
+   "ratio": 6.69,
+   "median": 7.59,
+   "need": 4.5,
+   "bg": "#d3cbb0"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-caza",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 9.35,
+   "median": 10.06,
+   "need": 3,
+   "bg": "#d3c8aa"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-zona",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 7.25,
+   "median": 8.92,
+   "need": 3,
+   "bg": "#b9b194"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-ir",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 9.77,
+   "median": 11.7,
+   "need": 3,
+   "bg": "#d6ccb6"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "btn on",
+   "size": 18,
+   "ratio": 11.69,
+   "median": 11.69,
+   "need": 3,
+   "bg": "#3a2513"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "btn",
+   "size": 18,
+   "ratio": 7.79,
+   "median": 11.61,
+   "need": 3,
+   "bg": "#bfb7a1"
+  }
+ ],
+ "65-robo-aviso": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "En peligro",
+   "cls": "B",
+   "size": 23,
+   "ratio": 7.96,
+   "median": 9.86,
+   "need": 4.5,
+   "bg": "#403c35"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.85,
+   "median": 8.58,
+   "need": 4.5,
+   "bg": "#3f3c35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.48,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.35,
+   "median": 11.96,
+   "need": 4.5,
+   "bg": "#67645d"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.34,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#625d52"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 11.19,
+   "median": 11.76,
+   "need": 4.5,
+   "bg": "#1d1d20"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 15.02,
+   "median": 16.19,
+   "need": 4.5,
+   "bg": "#211e25"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.95,
+   "median": 17.46,
+   "need": 4.5,
+   "bg": "#060609"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.74,
+   "median": 16.94,
+   "need": 4.5,
+   "bg": "#08080c"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 12.96,
+   "median": 13.11,
+   "need": 4.5,
+   "bg": "#08080c"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 16.11,
+   "median": 16.3,
+   "need": 4.5,
+   "bg": "#0a0a0e"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.81,
+   "median": 16.91,
+   "need": 4.5,
+   "bg": "#08070c"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.78,
+   "median": 17.47,
+   "need": 4.5,
+   "bg": "#07080a"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.85,
+   "median": 17.14,
+   "need": 4.5,
+   "bg": "#07070a"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.88,
+   "median": 17.27,
+   "need": 4.5,
+   "bg": "#060709"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.86,
+   "median": 15.86,
+   "need": 4.5,
+   "bg": "#0a0808"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.86,
+   "median": 15.93,
+   "need": 4.5,
+   "bg": "#0a0807"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 16.49,
+   "median": 16.89,
+   "need": 4.5,
+   "bg": "#060609"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 16.65,
+   "median": 17.25,
+   "need": 4.5,
+   "bg": "#09090d"
+  },
+  {
+   "kind": "text",
+   "text": "Robo de ganado · el tiempo se ha parado",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.65,
+   "median": 12.68,
+   "need": 4.5,
+   "bg": "#140f0e"
+  },
+  {
+   "kind": "text",
+   "text": "de noche",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 15.38,
+   "median": 15.38,
+   "need": 4.5,
+   "bg": "#15100f"
+  },
+  {
+   "kind": "text",
+   "text": "Aviso",
+   "cls": "now",
+   "size": 13,
+   "ratio": 12.75,
+   "median": 12.75,
+   "need": 4.5,
+   "bg": "#130e0c"
+  },
+  {
+   "kind": "text",
+   "text": "Rastro",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14,
+   "median": 14.04,
+   "need": 4.5,
+   "bg": "#140f0e"
+  },
+  {
+   "kind": "text",
+   "text": "Encuentro",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.01,
+   "median": 14.04,
+   "need": 4.5,
+   "bg": "#140f0d"
+  },
+  {
+   "kind": "text",
+   "text": "Cuentas",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 13.9,
+   "median": 13.9,
+   "need": 4.5,
+   "bg": "#15100f"
+  },
+  {
+   "kind": "text",
+   "text": "Se llevan las vacas de Camalus",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 18.87,
+   "median": 19.16,
+   "need": 3,
+   "bg": "#15100f"
+  },
+  {
+   "kind": "text",
+   "text": "Dovaecia oyó mugir a las vacas junto a las casas",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 16.05,
+   "median": 16.36,
+   "need": 4.5,
+   "bg": "#151210"
+  },
+  {
+   "kind": "text",
+   "text": "El castro pasa a",
+   "cls": "xsmall2",
+   "size": 14.5,
+   "ratio": 15.05,
+   "median": 15.14,
+   "need": 4.5,
+   "bg": "#14110f"
+  },
+  {
+   "kind": "text",
+   "text": "En peligro",
+   "cls": "B",
+   "size": 14.5,
+   "ratio": 15.14,
+   "median": 15.14,
+   "need": 4.5,
+   "bg": "#14100e"
+  },
+  {
+   "kind": "text",
+   "text": "a",
+   "cls": "l",
+   "size": 16,
+   "ratio": 12.51,
+   "median": 12.51,
+   "need": 4.5,
+   "bg": "#14110f"
+  },
+  {
+   "kind": "text",
+   "text": "Perseguirlos ya",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.92,
+   "median": 18.92,
+   "need": 4.5,
+   "bg": "#14100e"
+  },
+  {
+   "kind": "text",
+   "text": "Salen Camalus, Vereus y Veroblius, con lo que te",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 15.02,
+   "median": 15.14,
+   "need": 4.5,
+   "bg": "#15110f"
+  },
+  {
+   "kind": "text",
+   "text": "b",
+   "cls": "l",
+   "size": 16,
+   "ratio": 12.71,
+   "median": 12.71,
+   "need": 4.5,
+   "bg": "#120f0c"
+  },
+  {
+   "kind": "text",
+   "text": "Juntar a seis y salir al alba",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.8,
+   "median": 18.92,
+   "need": 4.5,
+   "bg": "#14110f"
+  },
+  {
+   "kind": "text",
+   "text": "Seréis más, pero ellos tendrán la noche por dela",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 15.02,
+   "median": 15.14,
+   "need": 4.5,
+   "bg": "#15110f"
+  },
+  {
+   "kind": "text",
+   "text": "c",
+   "cls": "l",
+   "size": 16,
+   "ratio": 12.7,
+   "median": 12.71,
+   "need": 4.5,
+   "bg": "#120f0d"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo y reclamar",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.81,
+   "median": 19.21,
+   "need": 4.5,
+   "bg": "#14110e"
+  },
+  {
+   "kind": "text",
+   "text": "Nadie sale de noche. Se reclama a sus mayores; l",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 15.14,
+   "median": 15.18,
+   "need": 4.5,
+   "bg": "#14100e"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: Camalus sale ya, con los que t",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 15.18,
+   "median": 15.28,
+   "need": 4.5,
+   "bg": "#13100d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.22,
+   "median": 10,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.54,
+   "median": 10.72,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.5,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3a3730"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.02,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 17.87,
+   "median": 18.4,
+   "need": 3,
+   "bg": "#0b0c0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.26,
+   "median": 18.48,
+   "need": 3,
+   "bg": "#08080c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 9.82,
+   "median": 9.89,
+   "need": 3,
+   "bg": "#08080c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.24,
+   "median": 18.46,
+   "need": 3,
+   "bg": "#09080c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.26,
+   "median": 18.37,
+   "need": 3,
+   "bg": "#08080c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.29,
+   "median": 18.4,
+   "need": 3,
+   "bg": "#07080c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.41,
+   "median": 18.93,
+   "need": 3,
+   "bg": "#060709"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 16.33,
+   "median": 16.71,
+   "need": 3,
+   "bg": "#07080a"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 18.3,
+   "median": 19.05,
+   "need": 3,
+   "bg": "#07080a"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "k",
+   "size": 22,
+   "ratio": 12.75,
+   "median": 12.75,
+   "need": 3,
+   "bg": "#130e0d"
+  }
+ ],
+ "66-robo-rastro": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "En peligro",
+   "cls": "B",
+   "size": 23,
+   "ratio": 7.96,
+   "median": 9.86,
+   "need": 4.5,
+   "bg": "#403c35"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.85,
+   "median": 8.58,
+   "need": 4.5,
+   "bg": "#3f3c35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.48,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.35,
+   "median": 11.96,
+   "need": 4.5,
+   "bg": "#67645d"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.34,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#625d52"
+  },
+  {
+   "kind": "text",
+   "text": "×1 · sin pausa",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.69,
+   "median": 10.91,
+   "need": 4.5,
+   "bg": "#413e38"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 8.14,
+   "median": 9.12,
+   "need": 4.5,
+   "bg": "#363629"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 10.85,
+   "median": 12.54,
+   "need": 4.5,
+   "bg": "#38382b"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.57,
+   "median": 16.47,
+   "need": 4.5,
+   "bg": "#14130e"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.25,
+   "median": 15.55,
+   "need": 4.5,
+   "bg": "#181510"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.83,
+   "median": 12.06,
+   "need": 4.5,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 14.48,
+   "median": 14.85,
+   "need": 4.5,
+   "bg": "#1a1811"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.28,
+   "median": 15.46,
+   "need": 4.5,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.24,
+   "median": 16.45,
+   "need": 4.5,
+   "bg": "#181511"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.4,
+   "median": 15.92,
+   "need": 4.5,
+   "bg": "#161410"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.47,
+   "median": 16.15,
+   "need": 4.5,
+   "bg": "#17130f"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.11,
+   "median": 15.15,
+   "need": 4.5,
+   "bg": "#140f0b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.15,
+   "median": 15.22,
+   "need": 4.5,
+   "bg": "#130f0a"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 15.18,
+   "median": 15.91,
+   "need": 4.5,
+   "bg": "#16120e"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.02,
+   "median": 16.17,
+   "need": 4.5,
+   "bg": "#19170f"
+  },
+  {
+   "kind": "text",
+   "text": "Robo de ganado · sin pausa",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.1,
+   "median": 12.21,
+   "need": 4.5,
+   "bg": "#19150d"
+  },
+  {
+   "kind": "text",
+   "text": "de madrugada",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 14.7,
+   "median": 14.8,
+   "need": 4.5,
+   "bg": "#1a160e"
+  },
+  {
+   "kind": "text",
+   "text": "Aviso",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.4,
+   "median": 13.52,
+   "need": 4.5,
+   "bg": "#19150c"
+  },
+  {
+   "kind": "text",
+   "text": "Rastro",
+   "cls": "now",
+   "size": 13,
+   "ratio": 12.21,
+   "median": 12.21,
+   "need": 4.5,
+   "bg": "#18140c"
+  },
+  {
+   "kind": "text",
+   "text": "Encuentro",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 13.52,
+   "median": 13.74,
+   "need": 4.5,
+   "bg": "#18140c"
+  },
+  {
+   "kind": "text",
+   "text": "Cuentas",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 13.16,
+   "median": 13.27,
+   "need": 4.5,
+   "bg": "#1b170e"
+  },
+  {
+   "kind": "text",
+   "text": "El rastro baja al vado",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 18.03,
+   "median": 18.51,
+   "need": 3,
+   "bg": "#1a160d"
+  },
+  {
+   "kind": "text",
+   "text": "Huellas frescas de dos vacas y de cuatro o cinco",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 15.43,
+   "median": 15.79,
+   "need": 4.5,
+   "bg": "#1c160f"
+  },
+  {
+   "kind": "text",
+   "text": "Seguir",
+   "cls": "btn primary",
+   "size": 15,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Volverse",
+   "cls": "btn",
+   "size": 15,
+   "ratio": 13.67,
+   "median": 13.73,
+   "need": 4.5,
+   "bg": "#2c261e"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: siguen el rastro hasta su tier",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 14.49,
+   "median": 14.53,
+   "need": 4.5,
+   "bg": "#1b150e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.22,
+   "median": 10,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.54,
+   "median": 10.72,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.5,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3a3730"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.02,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.57,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "on",
+   "size": 18,
+   "ratio": 11.7,
+   "median": 13.77,
+   "need": 3,
+   "bg": "#3b3830"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.73,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3c3931"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.31,
+   "median": 10.28,
+   "need": 3,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.63,
+   "median": 16.92,
+   "need": 3,
+   "bg": "#1f1b17"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.63,
+   "median": 16.96,
+   "need": 3,
+   "bg": "#181510"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 9.07,
+   "median": 9.23,
+   "need": 3,
+   "bg": "#181510"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.57,
+   "median": 16.96,
+   "need": 3,
+   "bg": "#17160f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.52,
+   "median": 16.78,
+   "need": 3,
+   "bg": "#181610"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.64,
+   "median": 16.92,
+   "need": 3,
+   "bg": "#18150f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.92,
+   "median": 17.73,
+   "need": 3,
+   "bg": "#16130f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 14.88,
+   "median": 15.6,
+   "need": 3,
+   "bg": "#17150e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.67,
+   "median": 17.98,
+   "need": 3,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-caza",
+   "cls": "k",
+   "size": 22,
+   "ratio": 12.21,
+   "median": 12.31,
+   "need": 3,
+   "bg": "#18140c"
+  }
+ ],
+ "67-robo-encuentro": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "En peligro",
+   "cls": "B",
+   "size": 23,
+   "ratio": 7.96,
+   "median": 9.86,
+   "need": 4.5,
+   "bg": "#403c35"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.84,
+   "median": 8.57,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.85,
+   "median": 8.58,
+   "need": 4.5,
+   "bg": "#3f3c35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.48,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "46",
+   "cls": "num",
+   "size": 18,
+   "ratio": 5.35,
+   "median": 11.96,
+   "need": 4.5,
+   "bg": "#67645d"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 5.34,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#625d52"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 8.14,
+   "median": 9.12,
+   "need": 4.5,
+   "bg": "#363629"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 10.85,
+   "median": 12.54,
+   "need": 4.5,
+   "bg": "#38382b"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.57,
+   "median": 16.47,
+   "need": 4.5,
+   "bg": "#14130e"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.25,
+   "median": 15.55,
+   "need": 4.5,
+   "bg": "#181510"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.83,
+   "median": 12.06,
+   "need": 4.5,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 14.48,
+   "median": 14.85,
+   "need": 4.5,
+   "bg": "#1a1811"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.28,
+   "median": 15.46,
+   "need": 4.5,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.24,
+   "median": 16.45,
+   "need": 4.5,
+   "bg": "#181511"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.4,
+   "median": 15.92,
+   "need": 4.5,
+   "bg": "#161410"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.47,
+   "median": 16.15,
+   "need": 4.5,
+   "bg": "#17130f"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.11,
+   "median": 15.15,
+   "need": 4.5,
+   "bg": "#140f0b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 15.15,
+   "median": 15.22,
+   "need": 4.5,
+   "bg": "#130f0a"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 15.18,
+   "median": 15.91,
+   "need": 4.5,
+   "bg": "#16120e"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.02,
+   "median": 16.17,
+   "need": 4.5,
+   "bg": "#19170f"
+  },
+  {
+   "kind": "text",
+   "text": "Robo de ganado · el tiempo se ha parado",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 12.1,
+   "median": 12.31,
+   "need": 4.5,
+   "bg": "#19150d"
+  },
+  {
+   "kind": "text",
+   "text": "al alba",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 14.7,
+   "median": 14.7,
+   "need": 4.5,
+   "bg": "#1a160e"
+  },
+  {
+   "kind": "text",
+   "text": "Aviso",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.63,
+   "median": 13.63,
+   "need": 4.5,
+   "bg": "#17130c"
+  },
+  {
+   "kind": "text",
+   "text": "Rastro",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.52,
+   "median": 13.52,
+   "need": 4.5,
+   "bg": "#18140c"
+  },
+  {
+   "kind": "text",
+   "text": "Encuentro",
+   "cls": "now",
+   "size": 13,
+   "ratio": 12.21,
+   "median": 12.31,
+   "need": 4.5,
+   "bg": "#18140c"
+  },
+  {
+   "kind": "text",
+   "text": "Cuentas",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 13.16,
+   "median": 13.28,
+   "need": 4.5,
+   "bg": "#1b170e"
+  },
+  {
+   "kind": "text",
+   "text": "En el vado",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 18.31,
+   "median": 18.51,
+   "need": 3,
+   "bg": "#19140c"
+  },
+  {
+   "kind": "text",
+   "text": "Los alcanzáis con las vacas metidas en el agua. ",
+   "cls": "P",
+   "size": 17.5,
+   "ratio": 15.24,
+   "median": 15.75,
+   "need": 4.5,
+   "bg": "#1e1710"
+  },
+  {
+   "kind": "text",
+   "text": "a",
+   "cls": "l",
+   "size": 16,
+   "ratio": 11.93,
+   "median": 11.93,
+   "need": 4.5,
+   "bg": "#1c160f"
+  },
+  {
+   "kind": "text",
+   "text": "Pelear",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 17.77,
+   "median": 17.94,
+   "need": 4.5,
+   "bg": "#1d170f"
+  },
+  {
+   "kind": "text",
+   "text": "Son más que vosotros: difícil. Puede haber herid",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.49,
+   "median": 14.53,
+   "need": 4.5,
+   "bg": "#1b150e"
+  },
+  {
+   "kind": "text",
+   "text": "b",
+   "cls": "l",
+   "size": 16,
+   "ratio": 11.93,
+   "median": 12.04,
+   "need": 4.5,
+   "bg": "#1c160f"
+  },
+  {
+   "kind": "text",
+   "text": "Hablar",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.11,
+   "median": 18.15,
+   "need": 4.5,
+   "bg": "#1b150d"
+  },
+  {
+   "kind": "text",
+   "text": "Hay bodas entre los dos castros: Veroblius tiene",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.22,
+   "median": 14.49,
+   "need": 4.5,
+   "bg": "#1d170f"
+  },
+  {
+   "kind": "text",
+   "text": "c",
+   "cls": "l",
+   "size": 16,
+   "ratio": 13.56,
+   "median": 13.56,
+   "need": 4.5,
+   "bg": "#19130d"
+  },
+  {
+   "kind": "text",
+   "text": "Asustarlos",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 13.56,
+   "median": 13.81,
+   "need": 4.5,
+   "bg": "#19130d"
+  },
+  {
+   "kind": "text",
+   "text": "Sois menos que ellos: no huirían.",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.22,
+   "median": 15.01,
+   "need": 4.5,
+   "bg": "#1d1710"
+  },
+  {
+   "kind": "text",
+   "text": "d",
+   "cls": "l",
+   "size": 16,
+   "ratio": 12.15,
+   "median": 12.15,
+   "need": 4.5,
+   "bg": "#1a140e"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.42,
+   "median": 18.57,
+   "need": 4.5,
+   "bg": "#19130d"
+  },
+  {
+   "kind": "text",
+   "text": "Volvéis sin las vacas, y se reclama a sus mayore",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.62,
+   "median": 14.71,
+   "need": 4.5,
+   "bg": "#1a140d"
+  },
+  {
+   "kind": "text",
+   "text": "Si no dices nada: encabeza Camalus, y Camalus es",
+   "cls": "SPAN",
+   "size": 14,
+   "ratio": 14.61,
+   "median": 14.74,
+   "need": 4.5,
+   "bg": "#1a140e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.22,
+   "median": 10,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.76,
+   "median": 8.43,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.54,
+   "median": 10.72,
+   "need": 3,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 9.5,
+   "median": 11.03,
+   "need": 3,
+   "bg": "#3a3730"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.02,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.63,
+   "median": 16.92,
+   "need": 3,
+   "bg": "#1f1b17"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.63,
+   "median": 16.96,
+   "need": 3,
+   "bg": "#181510"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 9.07,
+   "median": 9.23,
+   "need": 3,
+   "bg": "#181510"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.57,
+   "median": 16.96,
+   "need": 3,
+   "bg": "#17160f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.52,
+   "median": 16.78,
+   "need": 3,
+   "bg": "#181610"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.64,
+   "median": 16.92,
+   "need": 3,
+   "bg": "#18150f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.92,
+   "median": 17.73,
+   "need": 3,
+   "bg": "#16130f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 14.88,
+   "median": 15.6,
+   "need": 3,
+   "bg": "#17150e"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.67,
+   "median": 17.98,
+   "need": 3,
+   "bg": "#17150f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "k",
+   "size": 22,
+   "ratio": 12.31,
+   "median": 12.32,
+   "need": 3,
+   "bg": "#17130c"
+  }
+ ],
+ "68-robo-cuentas": [
+  {
+   "kind": "text",
+   "text": "Final de primavera",
+   "cls": "B",
+   "size": 19,
+   "ratio": 7.26,
+   "median": 12.13,
+   "need": 4.5,
+   "bg": "#545049"
+  },
+  {
+   "kind": "text",
+   "text": "300 a. C. · mañana · lluvia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.54,
+   "median": 11.03,
+   "need": 4.5,
+   "bg": "#423f3b"
+  },
+  {
+   "kind": "text",
+   "text": "Comida",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.95,
+   "median": 11.21,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "4–24 sem.",
+   "cls": "num",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.99,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Defensa",
+   "cls": "I",
+   "size": 14,
+   "ratio": 8.85,
+   "median": 11.22,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "Atentos",
+   "cls": "B",
+   "size": 23,
+   "ratio": 7.97,
+   "median": 9.86,
+   "need": 4.5,
+   "bg": "#403c34"
+  },
+  {
+   "kind": "text",
+   "text": "Concordia",
+   "cls": "I",
+   "size": 14,
+   "ratio": 6.76,
+   "median": 8.47,
+   "need": 4.5,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "text",
+   "text": "—",
+   "cls": "B",
+   "size": 23,
+   "ratio": 6.73,
+   "median": 8.46,
+   "need": 4.5,
+   "bg": "#413d35"
+  },
+  {
+   "kind": "text",
+   "text": "27",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.83,
+   "median": 12.3,
+   "need": 4.5,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "text",
+   "text": "8 días",
+   "cls": "num",
+   "size": 23,
+   "ratio": 9.98,
+   "median": 12.46,
+   "need": 4.5,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "text",
+   "text": "51",
+   "cls": "num",
+   "size": 18,
+   "ratio": 4.94,
+   "median": 11.78,
+   "need": 4.5,
+   "bg": "#6e6961"
+  },
+  {
+   "kind": "text",
+   "text": "Te escuchan",
+   "cls": "I",
+   "size": 13.5,
+   "ratio": 4.98,
+   "median": 10.31,
+   "need": 4.5,
+   "bg": "#656256"
+  },
+  {
+   "kind": "text",
+   "text": "parado: un suceso pide respuesta",
+   "cls": "muted small",
+   "size": 14,
+   "ratio": 8.7,
+   "median": 11.06,
+   "need": 4.5,
+   "bg": "#413e36"
+  },
+  {
+   "kind": "text",
+   "text": "Historia",
+   "cls": "k",
+   "size": 11,
+   "ratio": 6.77,
+   "median": 7.82,
+   "need": 4.5,
+   "bg": "#44413b"
+  },
+  {
+   "kind": "text",
+   "text": "«Nadie pasa hambre hasta la siega»",
+   "cls": "obj",
+   "size": 16,
+   "ratio": 8.89,
+   "median": 10.77,
+   "need": 4.5,
+   "bg": "#434630"
+  },
+  {
+   "kind": "text",
+   "text": "Castro",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 15.01,
+   "median": 16.17,
+   "need": 4.5,
+   "bg": "#191710"
+  },
+  {
+   "kind": "text",
+   "text": "Asamblea",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.52,
+   "median": 14.96,
+   "need": 4.5,
+   "bg": "#1e1a11"
+  },
+  {
+   "kind": "text",
+   "text": "Obras",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 11.29,
+   "median": 11.64,
+   "need": 4.5,
+   "bg": "#1c1a11"
+  },
+  {
+   "kind": "text",
+   "text": "en la fase 2",
+   "cls": "why",
+   "size": 13,
+   "ratio": 13.59,
+   "median": 14.14,
+   "need": 4.5,
+   "bg": "#211e13"
+  },
+  {
+   "kind": "text",
+   "text": "Crónica",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.61,
+   "median": 14.79,
+   "need": 4.5,
+   "bg": "#1c1a0f"
+  },
+  {
+   "kind": "text",
+   "text": "Mapa",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.61,
+   "median": 16.12,
+   "need": 4.5,
+   "bg": "#1e1913"
+  },
+  {
+   "kind": "text",
+   "text": "Llevar",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.78,
+   "median": 15.41,
+   "need": 4.5,
+   "bg": "#1d180f"
+  },
+  {
+   "kind": "text",
+   "text": "Códice",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.85,
+   "median": 15.79,
+   "need": 4.5,
+   "bg": "#1d1713"
+  },
+  {
+   "kind": "text",
+   "text": "Entera",
+   "cls": "on",
+   "size": 13,
+   "ratio": 16.58,
+   "median": 16.58,
+   "need": 4.5,
+   "bg": "#fbf4e6"
+  },
+  {
+   "kind": "text",
+   "text": "Sin techos",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.94,
+   "median": 14.98,
+   "need": 4.5,
+   "bg": "#17100b"
+  },
+  {
+   "kind": "text",
+   "text": "Sin paredes",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 14.98,
+   "median": 15.01,
+   "need": 4.5,
+   "bg": "#16100b"
+  },
+  {
+   "kind": "text",
+   "text": "Capas",
+   "cls": "lab",
+   "size": 14,
+   "ratio": 14.61,
+   "median": 15.58,
+   "need": 4.5,
+   "bg": "#191710"
+  },
+  {
+   "kind": "text",
+   "text": "Menú",
+   "cls": "lab",
+   "size": 14.5,
+   "ratio": 14.25,
+   "median": 15.78,
+   "need": 4.5,
+   "bg": "#211b17"
+  },
+  {
+   "kind": "text",
+   "text": "Robo de ganado · lo que pasó",
+   "cls": "SPAN",
+   "size": 13,
+   "ratio": 11.81,
+   "median": 12.03,
+   "need": 4.5,
+   "bg": "#1b180d"
+  },
+  {
+   "kind": "text",
+   "text": "a media mañana",
+   "cls": "xwhen",
+   "size": 14,
+   "ratio": 14.3,
+   "median": 14.33,
+   "need": 4.5,
+   "bg": "#1d190e"
+  },
+  {
+   "kind": "text",
+   "text": "Aviso",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.4,
+   "median": 13.41,
+   "need": 4.5,
+   "bg": "#19150c"
+  },
+  {
+   "kind": "text",
+   "text": "Rastro",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.2,
+   "median": 13.29,
+   "need": 4.5,
+   "bg": "#1a170c"
+  },
+  {
+   "kind": "text",
+   "text": "Encuentro",
+   "cls": "done",
+   "size": 13,
+   "ratio": 13.2,
+   "median": 13.32,
+   "need": 4.5,
+   "bg": "#1a170c"
+  },
+  {
+   "kind": "text",
+   "text": "Cuentas",
+   "cls": "now",
+   "size": 13,
+   "ratio": 11.58,
+   "median": 11.67,
+   "need": 4.5,
+   "bg": "#1d1a0e"
+  },
+  {
+   "kind": "text",
+   "text": "Vuelven con una vaca",
+   "cls": "H2",
+   "size": 34,
+   "ratio": 17.88,
+   "median": 18.36,
+   "need": 3,
+   "bg": "#1b170c"
+  },
+  {
+   "kind": "text",
+   "text": "En el vado, Veroblius habló con el mayor de ello",
+   "cls": "xrelato",
+   "size": 20,
+   "ratio": 17.15,
+   "median": 17.72,
+   "need": 4.5,
+   "bg": "#221a12"
+  },
+  {
+   "kind": "text",
+   "text": "Prestigio +5: ganado recuperado, en parte.",
+   "cls": "xpres",
+   "size": 15,
+   "ratio": 13.35,
+   "median": 13.43,
+   "need": 4.5,
+   "bg": "#1f180f"
+  },
+  {
+   "kind": "text",
+   "text": "Lo más probable",
+   "cls": "xw",
+   "size": 13,
+   "ratio": 9.41,
+   "median": 9.54,
+   "need": 4.5,
+   "bg": "#35291b"
+  },
+  {
+   "kind": "text",
+   "text": "si se reclama, piden algo por lo del cerdo y se ",
+   "cls": "xprob",
+   "size": 17,
+   "ratio": 12.82,
+   "median": 13,
+   "need": 4.5,
+   "bg": "#35291b"
+  },
+  {
+   "kind": "text",
+   "text": "a",
+   "cls": "l",
+   "size": 16,
+   "ratio": 11.94,
+   "median": 11.94,
+   "need": 4.5,
+   "bg": "#1c160e"
+  },
+  {
+   "kind": "text",
+   "text": "Reclamar la otra vaca a sus mayores",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 17.21,
+   "median": 17.44,
+   "need": 4.5,
+   "bg": "#211a11"
+  },
+  {
+   "kind": "text",
+   "text": "Hay quien vio el robo, y la vaca se reconoce: es",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 13.91,
+   "median": 14.06,
+   "need": 4.5,
+   "bg": "#201911"
+  },
+  {
+   "kind": "text",
+   "text": "b",
+   "cls": "l",
+   "size": 16,
+   "ratio": 11.94,
+   "median": 12.02,
+   "need": 4.5,
+   "bg": "#1c160e"
+  },
+  {
+   "kind": "text",
+   "text": "Pedir a los del paso que medien",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 17.32,
+   "median": 17.72,
+   "need": 4.5,
+   "bg": "#211912"
+  },
+  {
+   "kind": "text",
+   "text": "Es el castro más grande, con parientes en los do",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 13.91,
+   "median": 14.09,
+   "need": 4.5,
+   "bg": "#201911"
+  },
+  {
+   "kind": "text",
+   "text": "c",
+   "cls": "l",
+   "size": 16,
+   "ratio": 11.76,
+   "median": 11.76,
+   "need": 4.5,
+   "bg": "#1f1710"
+  },
+  {
+   "kind": "text",
+   "text": "Plantarte",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 17.73,
+   "median": 17.85,
+   "need": 4.5,
+   "bg": "#1e170f"
+  },
+  {
+   "kind": "text",
+   "text": "El castro, «Atentos». Si sois más fuertes, es má",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.29,
+   "median": 14.55,
+   "need": 4.5,
+   "bg": "#1e160e"
+  },
+  {
+   "kind": "text",
+   "text": "d",
+   "cls": "l",
+   "size": 16,
+   "ratio": 12.36,
+   "median": 12.4,
+   "need": 4.5,
+   "bg": "#18120b"
+  },
+  {
+   "kind": "text",
+   "text": "Dejarlo",
+   "cls": "c",
+   "size": 18.5,
+   "ratio": 18.31,
+   "median": 18.47,
+   "need": 4.5,
+   "bg": "#19140c"
+  },
+  {
+   "kind": "text",
+   "text": "Queda el recelo con los del otro lado del río, y",
+   "cls": "e",
+   "size": 14.5,
+   "ratio": 14.87,
+   "median": 14.99,
+   "need": 4.5,
+   "bg": "#18120b"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-estacion",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.81,
+   "median": 10.86,
+   "need": 3,
+   "bg": "#3f3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-comida",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.88,
+   "median": 9.86,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-defensa",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.22,
+   "median": 10,
+   "need": 3,
+   "bg": "#3e3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 6.88,
+   "median": 8.58,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-gente",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.69,
+   "median": 11.14,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 8.84,
+   "median": 11.02,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-prestigio",
+   "cls": "tok",
+   "size": 22,
+   "ratio": 7.9,
+   "median": 10.02,
+   "need": 3,
+   "bg": "#403d35"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "on",
+   "size": 18,
+   "ratio": 10.85,
+   "median": 13.57,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v1",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.22,
+   "median": 10.41,
+   "need": 3,
+   "bg": "#403d34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v2",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.37,
+   "median": 10.54,
+   "need": 3,
+   "bg": "#3e3c34"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v3",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.38,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-v4",
+   "cls": "",
+   "size": 18,
+   "ratio": 8.6,
+   "median": 10.42,
+   "need": 3,
+   "bg": "#3d3a32"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-castro",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 14.53,
+   "median": 16.27,
+   "need": 3,
+   "bg": "#27211c"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-asamblea",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.84,
+   "median": 16.32,
+   "need": 3,
+   "bg": "#1e1a11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-obras",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 8.68,
+   "median": 8.88,
+   "need": 3,
+   "bg": "#1e1a11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-cronica",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.81,
+   "median": 16.28,
+   "need": 3,
+   "bg": "#1c1b10"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-mapa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.73,
+   "median": 16.05,
+   "need": 3,
+   "bg": "#201a14"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-llevar",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.84,
+   "median": 16.21,
+   "need": 3,
+   "bg": "#1e1a11"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-codice",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 16.26,
+   "median": 17.36,
+   "need": 3,
+   "bg": "#1c1711"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-capas",
+   "cls": "lab",
+   "size": 17.5,
+   "ratio": 14.21,
+   "median": 15.17,
+   "need": 3,
+   "bg": "#1c1a0f"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-pausa",
+   "cls": "tok",
+   "size": 26,
+   "ratio": 15.91,
+   "median": 17.66,
+   "need": 3,
+   "bg": "#1d1a0d"
+  },
+  {
+   "kind": "icon",
+   "text": "ic-concordia",
+   "cls": "k",
+   "size": 22,
+   "ratio": 12.04,
+   "median": 12.11,
+   "need": 3,
+   "bg": "#19160b"
   }
  ]
 }

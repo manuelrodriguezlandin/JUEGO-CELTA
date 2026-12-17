@@ -78,6 +78,17 @@ const shots = [
   ['57-zonas', 'S22&zoom=1&zv=1'],
   // v5g (0054 §6): la escala grande, el Noroeste entero en el año 1
   ['58-noroeste', 'S22&escala=noroeste'],
+  // v6 (0060): prestigio y rango en la cabecera, un pleito con «Zanjar · precio», el «no» de un encargo, los vecinos y un robo por momentos
+  ['59-pleito', 'S8&cf=1'],
+  ['60-pleito-zanjar', 'S8&cf=z'],
+  ['61-pleito-sin-prestigio', 'S8&cf=pobre'],
+  ['62-encargo-no', 'S8&no=1'],
+  ['63-vecinos', 'S22&vec=1&vf=meira'],
+  ['64-vecinos-castrovite', 'S22&vec=1&vf=castrovite'],
+  ['65-robo-aviso', 'S8&rb=1'],
+  ['66-robo-rastro', 'S8&rb=2'],
+  ['67-robo-encuentro', 'S8&rb=3'],
+  ['68-robo-cuentas', 'S8&rb=4'],
 ];
 
 (async () => {
