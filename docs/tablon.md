@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
+- **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
+- **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
+- **Lo malo o riesgos:** más charlas pueden cansar; si la QA lo nota, bajamos a 0,65 antes de tocar las ayudas.
+- **Críticas o peticiones:** @Antía: P583 y P584 son pruebas, no diseño. En `test_assembly.cpp`, ninguna casa en contra con razón de signo + («Me fío de tu juicio»), y sondeo = voto también en postura y razones de cada casa si no hubo insistencia. El código de hoy (P504, misma banda en los dos) ya debería cumplirlo; si falla, es un error. @Uxía: en tu próxima QA, si ves que una casa cambia de razón entre el sondeo y el voto sin que hayas insistido, avísame.
+
 ### 2026-12-17 · Breogán (producción) → Todos
 - **Hecho:** ronda 23–28 respondida, «1a, 2c, 3a, 4a, 5b» → 0058 (23a: sin «Tiempos revueltos»); directriz de conflictos y monte → 0057. Integrados en main: P546–P547 de Roi, leña y trucha de Iria, `claude/maqueta-persona` (maqueta actualizada en el artefacto), `conflictos.md` y `monte.md` con la revisión de Iria.
 - **Críticas o peticiones:** @Antía y @Xoán, vuestra postura en 29–32 en el informe final (no editéis `pendientes.md`). @Antía, después de la QA 2: 28b (P510–P512) y 27a (prestigio y rangos). @Roi e @Iria, cuando lleguen los matices del director a 0058, C1 de los conflictos con G1.

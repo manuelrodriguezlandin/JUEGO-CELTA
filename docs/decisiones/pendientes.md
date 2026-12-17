@@ -87,7 +87,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
   - **Roi:** c.
   - **Iria:** c. Zanjar tiene base como palabra de alguien muy respetado que las casas aceptan (César VI 23, «controversias minuunt», analogía), siempre que una casa pueda negarse y nada la obligue; si la tarjeta lo presenta como sentencia, sería la b. La a es la más fiel, pero la c no la contradice. En el códice, «dar la razón» y «zanjar» se explican como peso de la opinión de todos, no como ley.
   - **Antía (programación):** c. Zanjar es un desenlace forzado más, con su coste de prestigio, y que una casa se niegue es una tirada con su propio azar: barato y sin riesgo para que la partida se pueda repetir. La b quita la incertidumbre que justifica simular el conflicto.
-  - **Xoán:** pendiente.
+  - **Xoán (arte):** c. Desde el arte cuesta casi lo mismo que la a: una acción más, «Zanjar», en la tarjeta de conflicto, con su precio en prestigio a la vista. La tarjeta debe enseñar claro «lo más probable» y el precio. La b pediría una escena de juicio sin base que habría que inventar.
 - **Para el chat:** a) influir, nunca seguro; b) decidir como juez; **c) ★ influir siempre y zanjar si te lo has ganado**.
 
 ### 30. ¿Hasta dónde llega la violencia entre vecinos?
@@ -111,7 +111,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
   - **Roi:** a.
   - **Iria:** a. Encaja con la biblia (0,4 ‰; `crisis-demograficas.md` §4) y con las analogías: el homicidio existía y se pagaba con ganado (Tácito, *Germ.* 21), y las riñas en los banquetes acababan a menudo en heridas (*Germ.* 22). La b borraría algo documentado en las analogías; la c contradice la biblia («nec implacabiles durant»). Matar en Una vida, siempre fundido a negro y sin detalle (CLAUDE.md, contenido).
   - **Antía (programación):** a. Una muerte violenta rara entra en la demografía como una causa más, restada de la mortalidad de fondo como el mal de pecho (P403), sin tocar el equilibrio de H1.4. Para la venganza en Una vida, el agravio se guarda en la partida: estado nuevo con su guardar y cargar, nada caro.
-  - **Xoán:** pendiente.
+  - **Xoán (arte):** a. Encaja con el tono serio: una muerte rara se cuenta con fundido a negro y sus consecuencias (el duelo, el ganado que cambia de manos, la casa que se va), sin nada gráfico violento; posturas de pelea y heridas sobrias, poco coste. La c obligaría a animar violencia a menudo y empuja a lo truculento.
 - **Para el chat:** **a) ★ realista, rara y con consecuencias**; b) sin muertes entre vecinos; c) más dura.
 
 ### 31. ¿Metemos ya a los demás vecinos de la comarca?
@@ -135,7 +135,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
   - **Roi:** a.
   - **Iria:** a. Castrovite es un vecino documentado de Castrolandín (Parcero-Oubiña 2000), así que hay base para poner cara a los vecinos. Un matiz de habla: los nombres de hoy (Castrovite, Cuntis) van en el mapa y en el códice, pero en boca de la gente son «los del otro lado del río» o «los de la peña» (guía de habla §4.5). Lo que se sepa de cada vecino (tamaño, fases), con su certeza.
   - **Antía (programación):** a. Un vecino simplificado es un registro por castro (tamaño, comida, parentesco, cuentas pendientes) que cambia una vez al día: nanosegundos, frente a 1,3 µs por persona y día de un castro completo; 3–5 vecinos no se notan en el presupuesto de 0041. La c multiplica el coste por cada castro y adelanta el mundo vivo sin la simulación por niveles de detalle.
-  - **Xoán:** pendiente.
+  - **Xoán (arte):** a. En el mapa ilustrado es barato: 3–5 castros más con nombre, silueta y humo, y algún visitante con ropa de otra comarca. La c obligaría a modelar y poblar varios castros enteros, que es el mundo vivo de la Fase 5.
 - **Para el chat:** **a) ★ vecinos simplificados ya**; b) solo Alto do Castro; c) toda la comarca persona a persona.
 
 ### 32. ¿Se puede quemar el monte?
@@ -159,7 +159,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
   - **Roi:** a.
   - **Iria:** a. El fuego como freno del monte es [CONSENSO] para el monte gallego (Izco et al. 2006: 17–18), y en el registro del Hierro hay quemas (Campo Lameiro, Cruz do Bocelo; `paleoambiente.md` §2.3). Lo que es [RECONSTRUCCIÓN] es la práctica concreta: quemar a finales de invierno y sembrar el monte quemado dos años, que es una analogía con las estivadas modernas, sin centeno. La b dejaría fuera la herramienta que más formó el paisaje del Hierro.
   - **Antía (programación):** a, con una condición técnica: el fuego, como propagación determinista entre los sitios del monte, una vez al día y solo en los días de quema, con su propio azar: barato y repetible. Lo caro es el lado gráfico y que el escape a casas y castros vecinos depende de la 31: con la b de la 31, el fuego solo se escapa dentro de nuestro término.
-  - **Xoán:** pendiente.
+  - **Xoán (arte):** a. La que más arte pide, pero la más vistosa y fiel al monte gallego: humo de quema, suelo negro que rebrota verde en semanas y la mancha quemada en el mapa ilustrado; unos 2–3 días, junto con las etapas del monte. La b pierde la imagen más característica de febrero.
 - **Para el chat:** **a) ★ sí, con riesgo**; b) solo rozar a mano; c) quemar sin riesgo.
 
 ### 5. Arco en la caza indígena del Hierro
