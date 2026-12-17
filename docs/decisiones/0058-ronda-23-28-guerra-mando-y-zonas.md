@@ -75,4 +75,5 @@
 3. **Prestigio a la vista → a:** número discreto y rango, como en la maqueta. Preguntó cómo se gana; se le explicó con las cifras de `data/mando.json` y P662.
 4. **Voz rival → a, y según la dificultad también la b:** compite contigo en la asamblea y puede llevarse casas a fundar otro castro; **en las dificultades altas, además puede quitarte el mando si gana la mayoría.** Roi lo diseña con P655 (efectos de la voz rival) y lo engancha a la dificultad cuando exista.
 5. **Avisos → a:** aviso cuando la leñera o la bellota quedan cortas, sin parar el tiempo.
+6. **Prestigio por la economía (director, 17-12, 16:50, literal: «también incluiría un apartado de economía, me parece interesante»).** Tras explicarle cómo se gana el prestigio, pide un apartado económico. Breogán le propone qué incluir (★ a: reservas para el invierno, repartir a las casas en apuros, regalos a vecinos y huéspedes, y perder por acaparar o por hambre por mala gestión; b: solo repartir y regalar; c: un índice de riqueza) y le pregunta si se refería a esto o a un menú de economía general. Departamentos: pendiente. Se concreta con su respuesta.
 
