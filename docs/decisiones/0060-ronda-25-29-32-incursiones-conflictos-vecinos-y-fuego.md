@@ -23,11 +23,11 @@
 ## Qué se decide
 
 1. **25 → a: realista, con excepciones.**
-   - Las incursiones las hacen por defecto hombres de 16 a 45 años.
+   - Las incursiones las hacen por defecto hombres de 16 a 45 años (las edades son decisión de diseño: ningún texto da cifras).
    - En la defensa del castro lucha quien puede: mujeres, jóvenes y mayores.
    - Una mujer, o alguien de 14–15 años, puede **pedir** ir a una incursión. Se acepta rara vez, según su habilidad, su prestigio y su casa, y la gente lo comenta.
    - En el códice:
-     - la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa);
+     - la regla tiene base en textos romanos que son a la vez tópico ([CONSENSO] sobre el texto, [DEBATIDO] su valor: Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa);
      - la excepción de una mujer en una incursión es **licencia menor**, porque ninguna fuente la apoya (Iria);
      - la de 14–15 años es [RECONSTRUCCIÓN].
    - Arte: la mujer que va a una incursión lleva indumentaria documentada, no «traje de guerrera» (Xoán).
@@ -41,24 +41,24 @@
 3. **30 → a: violencia realista, rara y con consecuencias.**
    - Dentro del castro: golpes y alguna herida. Una muerte es muy rara, del orden de una en una partida larga.
    - Con otros castros y con gente de fuera, algo más.
-   - Se respeta la tasa de la biblia: 0,4 muertes violentas por mil personas y año (`crisis-demograficas.md` §4). Se resta de la mortalidad de fondo, como el mal de pecho (P403), sin romper H1.4.
+   - Se respeta la tasa de la biblia: 0,4 muertes violentas por mil personas y año (`crisis-demograficas.md` §4; es un margen de calibración, [RECONSTRUCCIÓN] débil sin dato local, rango 0–1,5). Se resta de la mortalidad de fondo, como el mal de pecho (P403), sin romper H1.4.
    - En Una vida, tu persona puede vengarse y llegar a matar, siempre con fundido a negro y sin detalle (CLAUDE.md, contenido). Eso abre «un agravio de una vida»:
      - tu casa paga;
      - la otra puede vengarse;
      - quizá tengas que irte.
    - El agravio se guarda en la partida.
-   - Base: el homicidio se compensaba con ganado (Tácito, *Germ.* 21, analogía) y las riñas de banquete acababan en heridas (*Germ.* 22).
+   - Base: el homicidio se compensaba con ganado (Tácito, *Germ.* 21, analogía) y las riñas de banquete acababan en muertes y heridas, «caede et vulneribus» (*Germ.* 22, analogía).
 4. **31 → a: vecinos simplificados ya.**
    - De 3 a 5 castros de la comarca, más «los de fuera». No se simulan persona a persona: cada uno es un registro con tamaño, hambre, parentesco con vosotros, fama y cuentas pendientes, que cambia una vez al día.
    - Roban, median, se casan de vez en cuando con los vuestros y aparecen en el mapa con su nombre.
-   - Castrovite es un vecino documentado (Parcero-Oubiña 2000). Los nombres de hoy van en el mapa y en el códice; en boca de la gente se dice «los del otro lado del río» o «los de la peña» (guía de habla §4.5).
+   - Castrovite es un vecino documentado (Parcero-Oubiña 2000), pero **lejano**: está a unos 21 km al ENE (Orazo, en el otro extremo de A Estrada; corrección de Iria, 17-12-2026). Los vecinos cercanos salen del inventario de Cuntis, sin excavar ni fechar (`historia/castros/vecinos-de-castrolandin.md`). Los nombres de hoy van en el mapa y en el códice; en boca de la gente se dice «los del otro lado del río», «los de abajo» o «los del paso» (añadidos a la guía de habla §4.5 el 17-12-2026).
    - Lo que se sepa de cada vecino (tamaño, fases) lleva su certeza.
    - Es la base de la Fase 5, sin adelantarla entera. Alto do Castro sigue simulado persona a persona.
 5. **32 → a: el monte se puede quemar, como en su tiempo y con riesgo.**
    - Quemar un trozo de monte es una obra pequeña, a finales del invierno. La decide la asamblea, o la ordenas tú si es comunal.
    - Deja pasto tierno y abre campo.
    - Con viento o sequía, el fuego puede escaparse a lo de otra casa o de otro castro, lo que abre un conflicto. Muy rara vez llega a un tejado.
-   - El fuego como freno del monte es [CONSENSO] para el monte gallego (Izco et al. 2006). La práctica concreta (quemar a finales de invierno y sembrar dos años el monte quemado) es [RECONSTRUCCIÓN] por analogía con las estivadas modernas, sin centeno.
+   - El fuego como freno del monte es [CONSENSO] para el monte gallego actual (Izco et al. 2006: 17–18), y el uso del fuego en el monte desde el Neolítico, [CONSENSO] por los carbones y el polen (`paleoambiente.md` §2.2). La práctica concreta es [RECONSTRUCCIÓN]: sembrar dos años el monte quemado, por analogía con las estivadas modernas, sin centeno; el mes (finales de invierno) no tiene fuente y es elección del estudio (rebrote para los primeros pastos y menos riesgo que en verano).
    - Técnica: el fuego se propaga de forma determinista entre los sitios del monte, una vez al día y solo los días de quema, con su propio azar (Antía). Con la 31a puede escaparse también a los vecinos.
    - Arte: humo de quema, suelo negro que rebrota verde en semanas y la mancha quemada en el mapa ilustrado (Xoán, unos 2–3 días junto con las etapas del monte).
 

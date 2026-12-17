@@ -47,6 +47,11 @@ Un archivo por tema, con este orden:
 | [`castrenos-galaicos-y-celtas.md`](castrenos-galaicos-y-celtas.md) | Cómo llamamos a la gente del juego (castreños, galaicos y los pueblos, decisión 0024 §2), el debate «celta» y si Castrolandín era de los *Cileni* | v0, pendiente de revisión de Iria en otra instancia |
 | [`la-gaita-y-los-instrumentos-gallegos.md`](la-gaita-y-los-instrumentos-gallegos.md) | Qué se sabe de la música del Hierro, desde cuándo hay noticia de la gaita y de los demás instrumentos gallegos, y la licencia creativa que los hace sonar (0032 §2) | v0, pendiente de revisión de Iria en otra instancia; fechas de Carpintero Arias pendientes |
 | [`fiesta-de-los-primeros-pastos.md`](fiesta-de-los-primeros-pastos.md) | La quinta fiesta, hacia el 20-3: salida del ganado, asamblea y comida (0032 §3), toda [RECONSTRUCCIÓN] | v0, pendiente de revisión de Iria en otra instancia |
+| [`quien-iba-a-una-incursion.md`](quien-iba-a-una-incursion.md) | Quién iba a una incursión y quién defendía el castro; la mujer que pide ir (licencia menor) y los 14–15 años ([RECONSTRUCCIÓN]) (0060 §1) | v0, pendiente de revisión de Iria en otra instancia |
+| [`zanjar-y-dar-la-razon.md`](zanjar-y-dar-la-razon.md) | Quién resolvía las disputas: «dar la razón» y «zanjar» como peso de la opinión de todos, no como ley (César VI 23 y Tácito, *Germ.* 11, analogías) (0060 §2) | v0, pendiente de revisión de Iria en otra instancia |
+| [`muerte-entre-vecinos.md`](muerte-entre-vecinos.md) | La muerte violenta entre vecinos: compensación en ganado y venganza (Tácito, *Germ.* 21–22, analogía), margen de 0,4 ‰ (0060 §3) | v0, pendiente de revisión de Iria en otra instancia |
+| [`los-vecinos-de-castrolandin.md`](los-vecinos-de-castrolandin.md) | Los castros vecinos del juego: qué se sabe de Alto do Castro y Castrovite, y qué se reconstruye de Meira, Xinzo, Montesandeu, Castroloureiro y Sebil (0060 §4) | v0, pendiente de revisión de Iria en otra instancia |
+| [`quemar-el-monte.md`](quemar-el-monte.md) | El fuego en el monte: [CONSENSO] como freno del matorral y en el registro desde el Neolítico; el mes y sembrar dos años, [RECONSTRUCCIÓN] por analogía con las estivadas, sin centeno (0060 §5) | v0, pendiente de revisión de Iria en otra instancia |
 
 ## Entradas previstas
 

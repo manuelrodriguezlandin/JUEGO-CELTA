@@ -124,7 +124,7 @@ Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente 
   - dinero y escritura: dinero, sueldo, salario, mercado, escribir, escrito, firmar, papel, libro, carta;
   - plantas, animales y cosas: patata, maíz, judía, tomate, pimiento, arroz, azúcar, naranja, limón, café, gallina, gato, castaña, hórreo, acero, pólvora, botón, pantalón, infección, microbio, virus, tumor, cáncer, depresión, estrés;
   - pueblos y cargos: celta, galaico, gallego, Galicia, España, Portugal, patria, nación, tribu, clan, rey, príncipe, vasallo, caudillo, jefe, esclavo;
-  - tópicos y nombres: druida, bardo, Samaín, Beltane, trisquel, Lug, Lugus, runa, Bandua, Nabia, Reue, Cosus, Ith, mouro, meiga, Santa Compaña; Alto do Castro, Castrolandín, Cuntis, Umia (§4.5);
+  - tópicos y nombres: druida, bardo, Samaín, Beltane, trisquel, Lug, Lugus, runa, Bandua, Nabia, Reue, Cosus, Ith, mouro, meiga, Santa Compaña; Alto do Castro, Castrolandín, Cuntis, Umia, Meira, Xinzo, Montesandeu, Castroloureiro, A Aurela, Sebil, Castrovite, Orazo, A Estrada, Cileni, Capori (§4.5);
   - registro: vale, ok, guay, empero.
 - **Aviso** (depende del sentido; lo mira una persona): hora (sí «a la hora de comer», no «a las tres»), segundo (ordinal sí), grado, vara (palo sí, medida no), banco (asiento sí: Estrabón III 3, 7 habla de bancos corridos), interés, moneda y Roma (según la época), leer (las huellas sí, un texto no), apuntar, gallo, castaño (color del pelo o de la capa sí; el árbol no), vino (de banquete sí, de diario no), cielo (el de arriba sí, el de los muertos no), cura (remedio sí, el sacerdote no), santo, noble, señor, tío (pariente sí, apelativo no), aldea, cristal, mas, vos.
 
@@ -170,7 +170,15 @@ Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente 
 
 - **Su castro:** «el castro», «arriba», «dentro del muro».
 - **Alto do Castro,** de donde sale el grupo fundador: «el castro viejo» [RECONSTRUCCIÓN, propuesta].
-- **Los nombres de hoy,** como Cuntis, Castrolandín, Alto do Castro o Umia, no salen en boca de nadie.
+- **Los otros castros de la comarca** (0060 §4; `castros/vecinos-de-castrolandin.md`), por el relieve y no por su nombre de hoy [RECONSTRUCCIÓN, propuesta]:
+  - Meira, más abajo, hacia el valle: «los de abajo». Nunca para Alto do Castro, que está más alto que Castrolandín.
+  - Xinzo, detrás de Alto do Castro: «los de más allá del castro viejo».
+  - Montesandeu, al otro lado del río: «los del otro lado del río».
+  - Castroloureiro, en un paso entre dos valles: «los del paso».
+  - Castrovite, a unos 21 km, tras la sierra: «los de más allá del monte».
+  - Sebil, el castro alto (en ruinas o habitado, según la partida): «la peña», «los de la peña».
+  - Los de fuera: «los de la costa», «los del norte», «los del sur», «los del monte».
+- **Los nombres de hoy,** como Cuntis, Castrolandín, Alto do Castro, Umia, Meira, Xinzo, Montesandeu, Castroloureiro, Sebil, Castrovite o A Estrada, no salen en boca de nadie. Tampoco los nombres de pueblos de las fuentes romanas (*Cileni*, *Capori*…).
 - **El paisaje:** monte, río, regato, fuente, peña, brezal, tojal, gándara y prado.
   - *Tojo* es una voz del Noroeste, «seguramente prerromana», y *gándara* «probablemente» también lo es (DCECH). *Brezo* viene de una palabra céltica (DCECH).
 - **Los ríos documentados,** tal como los escribe Mela (III): *Minius* (Miño), *Limia*, *Ulla*, *Sars* (¿el Sar?) y *Tamaris* (Tambre).
