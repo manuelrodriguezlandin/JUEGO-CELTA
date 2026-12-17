@@ -15,6 +15,8 @@
 //   --perfil     time of each system per simulated day and per person-day.
 //   --sin-obras  with --fundacion: the construction (ADR 0043) off, to measure what it adds.
 //   --sin-necesidades  with --fundacion: the needs (ADR 0047) off, likewise.
+//   --zonas      with --fundacion: the work zones (ADR 0055) on, with the help's
+//                layout (zona sugerir) given on the first day.
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
@@ -37,6 +39,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
+#include "galsim/zones.hpp"
 #include "text_game.hpp"
 
 #ifndef GALSIM_DATA_DIR
@@ -125,6 +128,7 @@ int main(int argc, char** argv) {
     bool no_construction = false;
     bool no_needs = false;
     bool life = false;
+    bool zones = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -156,6 +160,10 @@ int main(int argc, char** argv) {
             life = true;  // Una vida (ADR 0053): the first adult of the castro led, with her approaches
             continue;
         }
+        if (std::strcmp(arg, "--zonas") == 0) {
+            zones = true;
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -177,7 +185,7 @@ int main(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -280,6 +288,7 @@ int main(int argc, char** argv) {
         options.construction = !no_construction;
         options.needs = !no_needs;
         options.mode = life ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
+        options.zones = zones;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {
@@ -295,6 +304,12 @@ int main(int argc, char** argv) {
                 lead.target = id;
                 (void)setup.world->submit_order(lead);
                 break;
+            }
+        }
+        if (zones) {
+            for (const galsim::OrderRequest& r :
+                 setup.zones->suggested(*setup.world, setup.founded, setup.world->days_elapsed() + 1)) {
+                setup.world->submit_order(r);
             }
         }
         world.emplace(std::move(*setup.world));

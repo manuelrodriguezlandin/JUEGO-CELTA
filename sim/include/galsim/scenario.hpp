@@ -17,6 +17,7 @@
 #include "galsim/life.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/zones.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/world.hpp"
 
@@ -32,6 +33,7 @@ struct CastroSetup {
     ConstructionSystem* construction = nullptr;  // Owned by the world; on only where enabled (ADR 0043).
     NeedsSystem* needs = nullptr;            // Owned by the world; on only where enabled (ADR 0047).
     LifeSystem* life = nullptr;              // Owned by the world; El común (no state) unless a founding says (ADR 0053).
+    ZonesSystem* zones = nullptr;            // Owned by the world; on from the first zone or errand order (ADR 0055).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -112,6 +114,12 @@ struct FoundingOptions {
     // común", the default: everything as before) or kLife ("Una vida"). Part
     // of the hash and of the save in Una vida only.
     std::uint8_t mode = play_mode::kCommon;
+    // Count the work of the zones (ADR 0055) from the departure, without any
+    // zone marked: the criteria compare "without zones" against "with zones"
+    // with the same counting. Off by default: the zones switch themselves on
+    // with the first zone or errand order, so games without them keep their
+    // hashes.
+    bool zones = false;
     // Test option of the criteria tools (P105): force the class of the first
     // agricultural year (food_code::kNormalYear, kScarceYear, kBadYear) or
     // food_code::kAnyYear to draw it; and weather events forced into it (mask).
@@ -132,6 +140,7 @@ struct FoundingSetup {
     ConstructionSystem* construction = nullptr;  // Owned by the world; on for `founded` unless options.construction is false.
     NeedsSystem* needs = nullptr;            // Owned by the world; on for `founded` unless options.needs is false.
     LifeSystem* life = nullptr;              // Owned by the world; options.mode for `founded`.
+    ZonesSystem* zones = nullptr;            // Owned by the world; on for `founded` if options.zones (or from the first zone order).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

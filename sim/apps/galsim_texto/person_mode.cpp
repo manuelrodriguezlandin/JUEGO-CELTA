@@ -27,17 +27,6 @@
 
 namespace galsim::text {
 
-namespace {
-
-std::string lower(std::string_view text) {
-    std::string out(text);
-    for (char& c : out) {
-        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-        if (c == '-') c = '_';
-    }
-    return out;
-}
-
 // Lower case without accents, spaces and hyphens as '_': "Río y fuente" -> "rio_y_fuente".
 std::string folded(std::string_view text) {
     std::string out;
@@ -60,6 +49,17 @@ std::string folded(std::string_view text) {
         if (c >= 'A' && c <= 'Z') out += static_cast<char>(c - 'A' + 'a');
         else if (c == '-' || c == ' ') out += '_';
         else out += static_cast<char>(c);
+    }
+    return out;
+}
+
+namespace {
+
+std::string lower(std::string_view text) {
+    std::string out(text);
+    for (char& c : out) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        if (c == '-') c = '_';
     }
     return out;
 }

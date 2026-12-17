@@ -8,7 +8,11 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 - **M1 en main** (Antía, ADR 0053): modo de la partida en el núcleo (`LifeSystem`: quién se te acerca, cortes del tiempo, rutinas) y «Una vida» en el texto (`--modo vida`); en El común, `seguir hasta aviso`. Los cinco puntos de la QA de Uxía, con el antes y el después en el informe de Antía. Pruebas: ctest debug 6/6 y sanitize 6/6, CI verde en sus cuatro trabajos; tras unirlo a main, debug 6/6 otra vez y validadores bien. Las provisionales de Antía se renumeran P473–P477 al integrar (P443–P472 son de Roi). Iria: apta con dos retoques de texto («se juntan las casas», «el trabajo fino»), aplicados.
 - **Ronda 23–27 (guerra y mando)** con las posturas de todo el estudio (Roi, Iria, Xoán y Antía); en la oficina.
-- **Sigue:** zonas de trabajo y encargos (Antía, `claude/zonas`, ADR 0055); mapa ilustrado, pantallas restantes y cabaña (Xoán); informe al director a las 9:30.
+- **Diseño revisado en main:** guerra y mando (ronda 23–27 con todo el estudio); revisión de Roi de M1 (P500–P506) con visto bueno de Iria; la 25 espera y entra la 28 (zonas) en la ronda de la mañana.
+- **Zonas en main** (Antía, ADR 0055): Iria apta con cambios (topónimos de hoy fuera de la boca de nadie, «agra» y «xestas» fuera, pesca de río solo con trucha y anguila según 0009 §5, vistas por estación); Roi: el jugador no notaba las zonas, y P519 (recolección protegida de agosto a noviembre) arregla la comida del monte (+22 %); al medir R6 en la pesca salió un fallo (la pesca libre vaciaba el tramo) y quedó arreglado. Pruebas: debug y sanitize 8/8 y CI verde en la rama; tras unir con main, debug otra vez.
+- **QA de Uxía** de Una vida en main: 13 puntos, pasados a Antía (`claude/ajustes-vida`).
+- **Iria** revisa el arte nuevo de Xoán: el parapeto de Alto do Castro estaba en el lado contrario (error de la biblia, corregido); Xoán lo rehace con otros cuatro cambios.
+- **Sigue:** ajustes de Una vida y votaciones (Antía, `claude/ajustes-vida`); arte de Xoán con los cambios de Iria; informe al director a las 9:30.
 
 ## 2026-12-16 (mañana) · Informe de las 8, comida mínima en main, respuestas del director (0032, 0034)
 

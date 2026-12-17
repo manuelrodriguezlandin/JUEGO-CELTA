@@ -30,3 +30,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Mezcla: normalizar la IR de reverberación por energía tras un paso bajo sube los graves ~9 dB y hace saltar tonos estables (cuerno) ±5 dB: normalizar por ganancia media 100 Hz–2 kHz y mezclar seco lo tonal.
 - Cachés de vistas previas decodificadas: scratchpad/wav/<id>.raw (si sobreviven).
 - Pendiente: visto bueno de Iria al cuerno grabado (y si pedir uno corto).
+
+## QA (0052 §9)
+- 16-12: primera ronda QA del modo persona y un_ano.txt; informe en el tablón («QA · Uxía»). Jugar por tubería: `printf 'dia 30\nllevar 28\n...\nsalir\n' | build/uxia/sim/galsim_texto --seed 7` (ejecutar desde el scratchpad: graba ordenes-partida.json y .partida en el cwd).
+- Tareas y lugares del modo persona van por id (`segar_trillar`, `rio_fuente`, `croa`); casos útiles: seed 7 día 36 (lluvia fuerte 26–28-IV), seed 13 día 60 (Comea [67] con bebé).
+- 17-12: QA de «Una vida» (M1). Salir es `fin` (no `salir`). Compilar solo `--target galsim_texto` (1 min). Una vida: `--modo vida --seed 7`, `elegir N`/`llevar N`. Casos: seed 11 Tridia [63] con bebé Condisa [154]; tras `--cargar` en vida, «casa de Sin nombre [0]». P500/P501/P503/P504 estaban sin aplicar ese día.

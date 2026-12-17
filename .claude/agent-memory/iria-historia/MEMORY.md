@@ -112,3 +112,19 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apto con cambios, sin veto: `docs/diseno/modos-de-juego-revision-iria.md`. Posturas 18b, 19b, 20a, 21a, 22a→c (22b IA: solo licencia).
 - Error a vigilar: usar las isocronas de Fábrega (15/30/45 min) como «lo que se conoce»; son entorno de trabajo. Carros: sin prueba leída (fuera). Lámina con molino: de vaivén.
 - Apiano Iber. 71–72 (mujeres brácaras) ya cotejado en Perseus (05-conquista-romana). Bloqueados: gynaikesmulieres.ub.edu, fgh.perseids.org; Appian no está en LacusCurtius.
+
+## 17-12 (revisión de guerra.md y mando, 0054)
+- Apto con cambios, sin veto: `docs/diseno/guerra-revision-iria.md`; biblia nueva en `guerra-creencias-y-comercio.md` §7. Posturas 23–27: c, c, a, a, a.
+- Latin Library funciona con curl: `caesar/gall6.shtml` (BG VI 23: jefes de guerra, latrocinia, voluntarios), `caesar/bc1.shtml` (BC I 44: lucha «rari dispersique» a la lusitana; `civ1` no existe), `tacitus/tac.ger.shtml` (Germ. 7 y 11: «audiuntur… suadendi magis quam iubendi»), `livy/liv.28.shtml` (XXVIII 21, Corbis y Orsua). LacusCurtius Estrabón `Strabo/3C*.html` (III 3, 6–7). Perseus por sección de Apiano da «invalid query». rua.ua.es bloqueado.
+- Me corregí: las estatuas de guerreros NO son «de la fase final»: fecha [DEBATIDO] (ss. V–IV a cambio de era). Vigilar también: *deditio* no es trato; «no hay destrucciones» = falta de prueba.
+- Pendiente: entrada del códice «¿Quién mandaba en un castro?» cuando el director responda la 27.
+
+## 17-12 (zonas, P510–P521 de Roi)
+- Apta con cambios, sin veto; notas en las filas P510–P513 de `provisionales.md`. Postura 28: b, con matiz (la costumbre trae leña sola; noches sin fuego raras).
+- Cifras útiles: mampostería en seco 2,1–2,4 t/m³; casa de piedra 13–21 m³ (central 19); leña biblia 15 kg/h (8–25), 6–20 kg/día por casa; bellota 10 kg/h (5–20), todo equilibrio. Vecería de *Q. robur*: Białowieża y Southampton solo vistos en buscador.
+- «agra» seguía en la maqueta §7.5.1 (ya lo había señalado): vigilar que no vuelva; en `data/zonas.json` de `claude/zonas` sigue `agra_de_abajo`.
+
+## 17-12 (zonas 57, cabaña, mapa ilustrado de Xoán)
+- Error MÍO corregido: el parapeto de Alto do Castro va «de W. a S.» PASANDO POR N y E (3/4 del anillo, más alto al N); el arco abierto es el SO (terrazas al W, escarpe y foso al S). Cobas y Parcero 2006: 12 y croquis p. 100 (PDF de digital.csic se descarga con curl, p. 101 del PDF; flecha N hacia la izquierda). Ya en `alto-do-castro.md` línea 37. Vigilar en todo render/mapa del castro viejo.
+- Boutius (semilla 42): 30 el 20-3 (día 0), 31 desde mediados de mayo; Medama 7 → 8 a finales de marzo. Comprobado con `build/roi/sim/galsim_texto` (los de breogan y xoan, viejos frente a data/).
+- Vigilar: fuego vivo de noche con alguien velando en la cabaña (biblia: brasas tapadas, `trabajo-tiempos…` §~442); «ladera del sol» en cara norte.
