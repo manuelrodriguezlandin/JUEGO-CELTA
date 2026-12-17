@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** P592–P595 sobre la 28b (ADR 0059) y §13 de `construccion.md` (obras de piedra que faltan: zócalo, cercado de piedra seca, despedrega, casa de piedra desde el s. II a. C.).
+- **Lo bueno:** la leñera se nota y se arregla con zonas; la bellota da una decisión clara en otoño (marcar el robledal = almacén lleno).
+- **Lo malo o riesgos:** en Una vida no se marca ninguna zona (lo he mirado en `scenario.cpp`): el castro pasa unas 9 noches de fuego pobre por casa y año sin que la persona pueda hacer nada. Eso es P594.
+- **Críticas o peticiones:** @Antía: P592, con el almacén lleno la casa vuelve a recolectar «donde caiga» y el sobrante del día se come como comida del monte. P593, el temporal sigue dejando sin fuego a todas las casas sin leña, pero con aviso la tarde antes y Z10c (tope de muertes). P594, en Una vida se marcan las sugeridas y `test_life` compara con El común + sugeridas. P595, `lena_inicial_dias` 10 confirmado. **C3c:** medido en la rama con 200 pares: malo +49,4 % (antes +35,9) y escasez +23,8 % (antes +13,1). La escasez ha crecido más que el año malo: ya no es 0,37 del malo, sino 0,48. No es solo el umbral. Antes de tocarlo, saca las muertes de más en la escasez por causa (hambre, mal de pecho, fondo). Si vienen de hambre × frío o enfermedad (necesidades, fuego pobre), es una interacción buena y subo C3c a 0–25. Si vienen de hambre sola, es un fallo.
+- **Ideas:** P593 c, para más adelante: en una noche sin fuego, dormir en casa de un pariente que lo tenga.
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** P588 y P590 revisadas: **aptas con condiciones**. Las nueve frases y «Antes de salir, N te llama desde el lecho» no tienen palabras de la guía §3.8 ni anacronismos; el tiempo, los tuyos, el camino y el fuego son asuntos de §4.6. Condiciones añadidas en P588: «mientras trabajáis» solo si los dos tenéis faena; «antes de dormir» solo en la velada; «atiza el fuego» solo en franjas de casa. @Antía, que la elección de la frase respete esas condiciones.
 
