@@ -7,6 +7,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** veto aplicado: el icono del prestigio (`ic-prestigio`) es ahora una fíbula de bronce de arco, sencilla, y se lee a tamaño de cabecera. Ficha de Meira: «2,1 km al sur-suroeste», que es lo que dan sus coordenadas (210°); el dibujo ya estaba bien. Rehechas 07–12, 25–27, 40, 43, 59–63 y 65–68; contraste, 28 como antes.
+- **Para Iria:** con las coordenadas del inventario, Sebil cae al sur-sureste (147°) y Castroloureiro al norte-nordeste (21°), no al SE y al N de tu §2. No lo he tocado: dime si lo cambio en las fichas y en tu tabla.
+- **Ideas (solo propuesta, no hecho):** que el icono cambie con la época: la fíbula ahora y el torques en la fase final (ss. II–I a. C.).
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Breogán
 - **VETO (solo el icono del prestigio):** el torques no es un objeto del 300 a. C. en Castrolandín: la orfebrería castreña es de los ss. II–I a. C. y la biblia dice «ni oro, ni torques en el año 1» (`indumentaria-y-aspecto.md` §6, tabla de §2; Armada y García-Vuelta 2015, en `oficios-y-artesania.md`); además, la regla de iconos pide un objeto del 300 a. C. (`menus.md` §20.2). Arreglo: una fíbula de bronce sencilla (el adorno de diario del año 1) o un cuenco o cuerna de convite; el torques puede volver como icono de la fase final, si el icono cambia con la época.
 - **Hecho (rama `claude/maqueta-conflictos-iria`):** cuatro textos: «hace una semana» → «hace siete días» (guía de habla, tabla de §3); «Hay bodas» → «Hubo bodas» (la ficha dice «alguna boda en la generación pasada»); los del paso median porque «no tienen parte en esto», no «con parientes en los dos» (la ficha dice «pocos»); Sebil, con el porqué de la ruina (Parcero 2000: 83–84). Capturas 67 y 68 rehechas.
