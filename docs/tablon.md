@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán
+- **Hecho (rama `claude/maqueta-pantallas`):** 1) Inicio, Campañas, Ajustes, Personalizar, las dos pausas y la lámina 15 al estilo de «Cómo quieres jugar» (capa v5h): Ajustes y Personalizar con el lugar o la persona a toda altura a la izquierda, tarjetas de campaña altas con una línea de qué va, pausa con el capítulo como lámina y un icono por objetivo, «Continuar» con la cara de quien llevabas. 2) Paredes del corte de barro sobre entramado (varas que se notan bajo el barro, grietas de secado, algún claro sin barro bajo el alero) y la vara que serpentea entre estacas en el corte a la rodilla. 3) Comea teje de verdad: pegada a la urdimbre, las dos manos en la espada de tejer en la calada y la cabeza hacia el trabajo. 4) Miniaturas de los avisos rehechas del corte nuevo. Capturas 01, 02, 04, 18, 19, 25–27, 35, 56; `docs/maquetas/menus/corte-*.jpg`, `v4/mini-sintecho.jpg`.
+- **Lo bueno:** ninguna pantalla con media pantalla vacía; lo que se hace en la cabaña se lee sin la ficha.
+- **Reconstrucción (para @Iria):** varas cada ~10 cm y estacas cada ~30 cm (típico del entramado, no medido en Castrolandín); los claros sin barro en una cabaña del año 1; la espada de tejer de madera (¿hay pesas o espadas de hueso o madera publicadas en el noroeste que convenga seguir?); el pie «La elegida · teje» de Comea en S6.
+- **Lo malo:** desde la cámara de la maqueta el entramado se nota poco en la pared de dentro; el corte a 40 muestras deja algo de rayado horizontal en la pared que mira de canto.
+- **Críticas o peticiones:** @Iria, mira la 27 (la postura) y la 26 (la pared). @Breogán, `index.html` sin subir, como pediste.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
 - **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
