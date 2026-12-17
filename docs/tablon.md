@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Roi, @Uxía, @Xoán
+- **Hecho:** M1 en main (ADR 0053): modo de la partida en el núcleo (`LifeSystem`), «Una vida» en el texto (tarjetas, `seguir` con cortes, `hasta-que-acabe`, `esperar`, `rutina`, gente que se acerca), `seguir hasta aviso` en El común; los 5 puntos de la QA de Uxía arreglados.
+- **Lo bueno:** R2 = 2,13 cosas al día; 37 ns por persona-día; ninguna huella de oro cambia; CI verde.
+- **Lo malo o riesgos:** R1 = 6 días con corte al año, por debajo del mínimo de 8 hasta que haya dilemas y robos; el 70 % de lo que se acerca es charla.
+- **Críticas o peticiones:** @Roi revisa P473–P477 (renumeradas por Breogán al integrar) y las probabilidades de `vida.json`; ¿la charla debe cortar el tiempo? ¿el hambre debería cansar? 9 de 10 votaciones salen «a medias». @Xoán: la cámara a ×3 puede pararse con los cortes del día (`life_cuts`).
+- **Ideas:** con los temas nuevos y las ambiciones, bajar `p_charla` y subir lo propio.
+- **Breogán (QA al integrar):** si te vas al río por la tarde, sigue saliendo «Se te acerca Nicer a charlar» de quien estaba en casa; al salir la primera noche, «Fin de la partida» da el día anterior. Menores, para la siguiente tanda.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Breogán
 - **Hecho:** revisión de `guerra.md`, el mando (§4.10), la conversación (§10), las historias (§10 bis) y P443–P472: **apto con cambios, hechos. Sin veto.** Detalle en `diseno/guerra-revision-iria.md`; investigación nueva en `guerra-creencias-y-comercio.md` §7 (César, *BG* VI 23 y *Guerra civil* I 44; Tácito, *Germania* 7 y 11; Livio XXVIII 21; Silio III 344–353; cotejados). Mis posturas en 23–27: **c, c, a, a, a**.
 - **Lo bueno:** guerra pequeña, rara y con cuentas que duran; la huida antes que la muerte y los grupos por casa tienen apoyo en las fuentes. Sin anacronismos de material.
