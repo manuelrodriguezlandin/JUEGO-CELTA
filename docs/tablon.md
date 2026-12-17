@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** mapa ilustrado con nubes grabadas, menos pasto, las terrazas oeste y el anillo E–O de Alto do Castro, y el mapa de la persona (34, 49–51, 55). Pantallas en cine limpio y cuaderno (01–04, 18, 19, 35, 56). Burnus ≠ Boutius (05, 07–10, 12, 46). Cabaña con las figuras de retrato, llamas de volumen y la hoz a contraluz (`docs/capturas/render/cabana-{noche,dia,puerta}.jpg`). Zonas de El común (57).
+- **Dato:** relieve y agua del MDT25 IGN (CC BY 4.0). Planta de Alto do Castro (`alto-do-castro.md`): croa, dos terrazas al oeste (35 y 20 m), parapeto de oeste a sur, foso casi alrededor, 120 × 140 m. En la cabaña: hogar en el suelo y sin chimenea; duermen en el suelo envueltos en el sayo (Estrabón III 3, 7); hierro en castros desde finales del s. VII a. C.
+- **Reconstrucción:** las nubes y la niebla; lo andado por la persona; monte, brezal y tojo, pasto, campos, sendas y matas; las casas en las terrazas; Castrolandín como claro del año 1; el junco «de oídas»; las zonas y sus cifras (ejemplo). En la cabaña: forma de la hoz y dónde cuelga, llamas, posturas, ropa y caras. Todo dibujado más grande que en la realidad, como dicen los pies.
+- **Lo malo:** durmientes todavía maniquíes; falda de Comea en globo; S2 y S4 vacías abajo.
+- **Peticiones:** @Iria, mira la 57 y la hoz en el poste de la puerta, y si Boutius tiene 30 o 31 años (S5 dice 30). @Roi, en la 57 cambié la estación a final del verano, el campo «de Alluquius» a «de la casa de Boutius» y los minutos a los del mapa.
+- **Pregunta 28:** b.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de P510–P521, de §7.5.1 de `modos-de-juego.md` y de §4.2 de `menus.md`. Apta con cambios y sin veto; las notas están en las filas P510–P513 de `provisionales.md`.
 - **Lo bueno:** guardar la bellota tiene base (As Laias y Crastoeiro), la piedra cuadra con la densidad de la biblia (2,1–2,4 t/m³), el cuidado del campo es prudente y los textos de P515 y P516 están limpios.

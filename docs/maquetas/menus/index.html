@@ -1623,7 +1623,9 @@ th{color:var(--muted)}
 #S22 .ov-zv,#S22 .zv22,#S22 .zvav{display:none}
 #S22.cerca.zv .ov-zv{display:block}
 #S22.cerca.zv .zv22,#S22.cerca.zv .zvav{display:block}
-#S22.cerca.zv .ley22,#S22.cerca.zv .zoom22,#S22.cerca.zv .tools22,#S22.cerca.zv .ov-cerca .rib:nth-of-type(2){display:none!important}
+#S22.cerca.zv .ley22,#S22.cerca.zv .zoom22,#S22.cerca.zv .tools22,#S22.cerca.zv .ov-cerca .rib{display:none!important}
+#S22 .ov-zv .zbk{fill:var(--zc);fill-opacity:.24;stroke:none}
+#S22 .ov-zv .zbk.off{fill-opacity:.12}
 #S22 .ov-zv .zn{fill-opacity:.9;stroke:var(--zc);stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 0 transparent)}
 #S22 .ov-zv .zn{paint-order:stroke}
 #S22 .ov-zv .zn.hecho{stroke-dasharray:2 6;stroke-linecap:round;stroke-width:3}
@@ -1639,7 +1641,7 @@ th{color:var(--muted)}
 #S22 .ov-zv .zt text.n{font-size:12.5px;font-style:italic;fill:#5a4630}
 #S22 .ov-zv .zt.dim rect{fill:rgba(225,216,196,.82);stroke-dasharray:3 3}
 #S22 .ov-zv .zt.dim text{fill:#6a5a48}
-#S22 .ov-zv .pile .lbl{font-size:13px}
+#S22 .ov-zv .pile .lbl{font-size:13px;paint-order:stroke;stroke:rgba(238,226,200,.9);stroke-width:3.5px}
 #S22 .zv22{right:36px;top:96px;width:560px;padding:16px 20px 14px}
 #S22 .zv22 .zvh{display:flex;align-items:baseline;gap:14px}
 #S22 .zv22 .zvh span{font-style:italic;color:var(--tinta2);font-size:15px}
@@ -2606,7 +2608,7 @@ th{color:var(--muted)}
     <!-- sendas: más marcadas cuanto más se pisan (§9, P431) -->
     <g class="zs">
       <path class="s3" d="M745 186 C700 230 640 262 562 300"/>
-      <path class="s2" d="M770 186 C820 205 880 228 925 240"/>
+      <path class="s2" d="M770 186 C810 205 850 225 880 245"/>
       <path class="s2" d="M770 160 C790 130 800 112 808 104"/>
       <path class="s1" d="M738 190 C700 240 680 270 664 282"/>
       <path class="s2" d="M752 196 C760 250 770 300 782 344"/>
@@ -2616,7 +2618,7 @@ th{color:var(--muted)}
 
     <!-- las zonas: trama y borde por tipo (se distinguen sin color); estado en la propia mancha -->
     <path class="zn" d="M573 328 Q566 337 567 349 Q569 361 558 367 Q546 372 531 370 Q516 368 503 368 Q490 368 477 361 Q465 355 454 347 Q443 339 436 328 Q429 317 437 308 Q445 299 451 292 Q456 285 460 274 Q463 262 478 264 Q493 265 507 265 Q522 264 530 275 Q539 286 551 292 Q563 298 571 308 Q579 319 573 328 Z" fill="url(#zp-lena)" style="--zc:#6b4a2a"/>
-    <path class="zn" d="M1052 227 Q1056 237 1055 248 Q1054 259 1041 266 Q1027 273 1019 279 Q1011 285 1002 295 Q993 304 979 304 Q965 304 953 300 Q941 297 935 289 Q929 280 922 273 Q915 266 916 256 Q916 246 922 237 Q928 227 940 223 Q952 218 962 212 Q973 206 985 206 Q997 205 1011 206 Q1024 206 1035 212 Q1047 217 1052 227 Z" fill="url(#zp-reco)" style="--zc:#6d4a6a"/>
+    <path class="zn" d="M981 240 Q985 249 984 259 Q984 269 972 275 Q961 281 954 287 Q947 293 939 301 Q932 310 920 310 Q908 309 898 306 Q888 302 883 295 Q878 287 871 280 Q865 274 866 265 Q866 256 871 247 Q876 239 886 235 Q896 230 905 225 Q913 220 924 220 Q934 219 946 220 Q957 221 967 226 Q977 231 981 240 Z" fill="url(#zp-reco)" style="--zc:#6d4a6a"/>
     <path class="zn hecho" d="M432 138 Q436 148 436 160 Q436 171 423 178 Q410 185 396 192 Q383 199 364 199 Q346 200 332 191 Q317 183 306 176 Q294 169 275 162 Q256 155 262 143 Q268 132 272 122 Q277 112 279 99 Q282 85 302 84 Q323 84 341 80 Q358 76 375 83 Q392 91 408 97 Q424 104 426 116 Q429 128 432 138 Z" fill="url(#zp-caza)" style="--zc:#8a3412"/>
     <path class="zn" d="M846 96 Q846 105 840 111 Q833 117 824 120 Q815 122 805 117 Q796 113 791 105 Q786 97 786 88 Q785 79 791 71 Q796 63 807 62 Q818 60 828 65 Q838 69 842 78 Q847 87 846 96 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
     <path class="zn libre" d="M672 275 Q674 282 672 289 Q670 295 664 300 Q658 304 650 304 Q642 304 636 300 Q630 295 627 289 Q624 282 628 276 Q632 270 637 266 Q643 261 650 260 Q658 260 664 264 Q670 269 672 275 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
@@ -2624,7 +2626,7 @@ th{color:var(--muted)}
     <path class="zn" d="M701 360 L740 354 L780 359 L820 351 L857 356 L859 338 L820 337 L780 339 L740 338 L699 344 Z" fill="url(#zp-pesca)" style="--zc:#2f5f8a"/>
 
     <!-- la gente que está hoy en cada zona -->
-    <use href="#zfig" x="500" y="322"/><use href="#zfig" x="968" y="258"/><use href="#zfig" x="992" y="246"/>
+    <use href="#zfig" x="500" y="322"/><use href="#zfig" x="910" y="268"/><use href="#zfig" x="934" y="254"/>
     <use href="#zfig" x="818" y="98"/><use href="#zfig" x="800" y="352"/>
 
     <!-- leñera y montón de piedra del castro: crecen y bajan con lo que hay -->
@@ -2641,7 +2643,7 @@ th{color:var(--muted)}
 
     <!-- etiquetas: icono, sitio y gente de hoy -->
     <g class="zt" transform="translate(452 388)"><rect x="0" y="-15" width="196" height="38" rx="2"/><use href="#zi-lena" x="14" y="-2" style="color:#5a3c20"/><text x="28" y="0">El robledal del valle</text><text class="n" x="28" y="16">leña · hoy 1 de 1</text></g>
-    <g class="zt" transform="translate(912 322)"><rect x="0" y="-15" width="212" height="38" rx="2"/><use href="#zi-reco" x="14" y="-2" style="color:#5e3f62"/><text x="28" y="0">El robledal de la vaguada</text><text class="n" x="28" y="16">recolección · hoy 2 de 2</text></g>
+    <g class="zt" transform="translate(818 318)"><rect x="0" y="-15" width="178" height="38" rx="2"/><use href="#zi-reco" x="14" y="-2" style="color:#5e3f62"/><text x="28" y="0">La vaguada</text><text class="n" x="28" y="16">recolección · hoy 2 de 2</text></g>
     <g class="zt dim" transform="translate(262 222)"><rect x="0" y="-15" width="214" height="38" rx="2"/><use href="#ic-caza" x="6" y="-10" width="16" height="16" style="color:#8a3412"/><text x="28" y="0">El collado</text><text class="n" x="28" y="16">caza · ya está lo de este año</text></g>
     <g class="zt" transform="translate(860 64)"><rect x="0" y="-15" width="210" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">La ladera del sol</text><text class="n" x="28" y="16">campo · de Boutius · hoy 1 de 1</text></g>
     <g class="zt dim" transform="translate(526 254)"><rect x="0" y="-15" width="102" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">El agra</text><text class="n" x="28" y="16">sin casa</text></g>
@@ -3379,6 +3381,7 @@ fromHash();
   if(/[#&]zoom=1/.test(location.hash)){s.classList.add('cerca');s.querySelector('.head22 h2').textContent='CASTROLANDÍN Y EL CASTRO VIEJO';}
   if(/[#&]zv=1/.test(location.hash)){s.classList.add('cerca','zv');s.querySelector('.head22 h2').textContent='CASTROLANDÍN';
     s.querySelector('.head22 .sub').textContent='Las zonas de tu gente · final del verano del 300 a. C.';}
+  s.querySelectorAll('.ov-zv .zn').forEach(z=>{const c=z.cloneNode();c.setAttribute('class','zbk'+(z.classList.contains('off')?' off':''));c.removeAttribute('fill');z.parentNode.insertBefore(c,z);});
 })();
 </script>
 </body>

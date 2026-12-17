@@ -1618,6 +1618,53 @@ th{color:var(--muted)}
 #Q15 .cinta{display:none}
 #Q15 .motif{color:#d9ccb3}
 #mapa .pmap .pl text,#mapa .pmap .plh{paint-order:stroke;stroke:rgba(236,224,196,.9);stroke-width:4px;stroke-linejoin:round}
+
+/* v5f: las zonas de El común en la vista cercana (#S22&zoom=1&zv=1; modos-de-juego.md §7.5.1) */
+#S22 .ov-zv,#S22 .zv22,#S22 .zvav{display:none}
+#S22.cerca.zv .ov-zv{display:block}
+#S22.cerca.zv .zv22,#S22.cerca.zv .zvav{display:block}
+#S22.cerca.zv .ley22,#S22.cerca.zv .zoom22,#S22.cerca.zv .tools22,#S22.cerca.zv .ov-cerca .rib{display:none!important}
+#S22 .ov-zv .zbk{fill:var(--zc);fill-opacity:.24;stroke:none}
+#S22 .ov-zv .zbk.off{fill-opacity:.12}
+#S22 .ov-zv .zn{fill-opacity:.9;stroke:var(--zc);stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 0 transparent)}
+#S22 .ov-zv .zn{paint-order:stroke}
+#S22 .ov-zv .zn.hecho{stroke-dasharray:2 6;stroke-linecap:round;stroke-width:3}
+#S22 .ov-zv .zn.off{opacity:.55;stroke-dasharray:10 5}
+#S22 .ov-zv .zn.libre{stroke-dasharray:1 5;stroke-linecap:round;opacity:.8}
+#S22 .ov-zv .zs path{fill:none;stroke:#d9c49a;stroke-linecap:round}
+#S22 .ov-zv .zs .s3{stroke-width:5;stroke:#cdb27c}
+#S22 .ov-zv .zs .s2{stroke-width:3.6}
+#S22 .ov-zv .zs .s1{stroke-width:2.4}
+#S22 .ov-zv .zs .s0{stroke-width:1.6;stroke-dasharray:2 6;stroke:#a89068}
+#S22 .ov-zv .zt rect{fill:rgba(238,226,200,.93);stroke:#2f2114;stroke-width:1.1}
+#S22 .ov-zv .zt text{font-family:'Alegreya',serif;font-size:15px;fill:#2f2114}
+#S22 .ov-zv .zt text.n{font-size:12.5px;font-style:italic;fill:#5a4630}
+#S22 .ov-zv .zt.dim rect{fill:rgba(225,216,196,.82);stroke-dasharray:3 3}
+#S22 .ov-zv .zt.dim text{fill:#6a5a48}
+#S22 .ov-zv .pile .lbl{font-size:13px;paint-order:stroke;stroke:rgba(238,226,200,.9);stroke-width:3.5px}
+#S22 .zv22{right:36px;top:96px;width:560px;padding:16px 20px 14px}
+#S22 .zv22 .zvh{display:flex;align-items:baseline;gap:14px}
+#S22 .zv22 .zvh span{font-style:italic;color:var(--tinta2);font-size:15px}
+#S22 .zv22 .zvb{display:flex;gap:8px;margin:4px 0 10px}
+#S22 .zv22 .zvb .btn{font-size:14px;padding:4px 12px}
+#S22 .zv22 .zvb .btn svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+#S22 .zv22 .zr{display:grid;grid-template-columns:28px 1fr 46px 150px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(60,40,20,.18);font-size:15px;color:var(--tinta)}
+#S22 .zv22 .zr use-i svg{width:22px;height:22px;display:block;overflow:visible}
+#S22 .zv22 .zr use-i{display:block;width:22px;height:22px}
+#S22 .zv22 .zr span{display:block;font-size:13px;font-style:italic;color:var(--tinta2)}
+#S22 .zv22 .zr em{font-style:normal;font-family:'Marcellus SC',serif;font-size:14px;text-align:right}
+#S22 .zv22 .zr i{font-size:13.5px;color:#4b3a26}
+#S22 .zv22 .zr.off{color:#6d5f4e}
+#S22 .zv22 .zr.off i{color:#8a3412}
+#S22 .zv22 .zr .lk{text-decoration:underline;text-decoration-color:#8a3412;font-style:normal}
+#S22 .zv22 .zf{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid rgba(60,40,20,.45);padding-top:9px;margin-top:2px;font-size:14px;color:var(--tinta)}
+#S22 .zv22 .prov{font-size:12px;color:var(--tinta2);font-style:italic;margin-top:8px}
+#S22 .zvav{position:absolute;left:44px;bottom:84px;width:470px;display:none;gap:12px;align-items:center;padding:10px 14px;background:var(--grano),rgba(238,226,200,.95);border:1px solid rgba(60,40,20,.4);border-left:4px solid #8a3412;font-size:15px;color:var(--tinta)}
+#S22.cerca.zv .zvav{display:flex}
+#S22 .zvav .vin{width:46px;height:46px;border-radius:50%;background-size:cover;background-position:center 20%;flex:none;border:1.5px solid #2f2114}
+#S22 .zvav .vin.ico{display:flex;align-items:center;justify-content:center;background:rgba(138,52,18,.08);color:#8a3412}
+#S22 .zvav .vin.ico svg{width:24px;height:24px}
+#S22 .zvav .h{font-family:'Marcellus SC',serif;font-size:13px;letter-spacing:.08em;color:#8a3412}
 </style>
 </head>
 <body>
@@ -2287,6 +2334,68 @@ th{color:var(--muted)}
     <g transform="translate(150 842)"><path d="M0 0 H133 M0 -5 V5 M67 -3 V3 M133 -5 V5" stroke="#3a2513" stroke-width="1.5"/>
       <text class="lbl sm" x="149" y="5">200 m · dos o tres minutos andando</text></g>
   </svg>
+
+  <!-- v5f: las zonas de El común sobre la vista cercana (modos-de-juego.md §7.5.1; #S22&zoom=1&zv=1) -->
+  <svg class="ov ov-zv" viewBox="0 0 1600 900">
+    <defs>
+      <pattern id="zp-lena" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 9 L7 4 M6 11 L11 6" stroke="#5a3c20" stroke-width="1.2" stroke-linecap="round"/></pattern>
+      <pattern id="zp-reco" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="none" stroke="#5e3f62" stroke-width="1"/></pattern>
+      <pattern id="zp-caza" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><path d="M0 0 V8" stroke="#8a3412" stroke-width=".9"/></pattern>
+      <pattern id="zp-campo" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V6" stroke="#8f611a" stroke-width="1.3"/></pattern>
+      <pattern id="zp-piedra" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M1 1 L8 8 M8 1 L1 8" stroke="#5c5852" stroke-width=".9"/></pattern>
+      <pattern id="zp-pesca" width="10" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 q2.5 -2.5 5 0 t5 0" fill="none" stroke="#2f5f8a" stroke-width="1"/></pattern>
+      <g id="zfig"><circle cx="0" cy="-9" r="2.3" fill="#2f2114"/><path d="M-2.6 -5.5 Q0 -7 2.6 -5.5 L3.2 1 H-3.2 Z" fill="#2f2114"/></g>
+      <g id="zi-lena"><path d="M-6 3 L4 -5 M-3 6 L7 -2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 -7 l4 1 l-1 3" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="zi-reco"><path d="M-4 -1 Q0 -6 4 -1 Z" fill="currentColor"/><path d="M-3.4 -1 Q-3 6 0 7 Q3 6 3.4 -1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 -4 V-7" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="zi-piedra"><path d="M-7 5 L-4 -1 L1 -2 L3 5 Z M1 5 L4 -4 L8 -1 L8 5 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></g>
+      <g id="zi-pesca"><path d="M-7 0 Q-1 -6 5 0 Q-1 6 -7 0 Z M5 0 L9 -4 V4 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></g>
+    </defs>
+
+    <!-- sendas: más marcadas cuanto más se pisan (§9, P431) -->
+    <g class="zs">
+      <path class="s3" d="M745 186 C700 230 640 262 562 300"/>
+      <path class="s2" d="M770 186 C810 205 850 225 880 245"/>
+      <path class="s2" d="M770 160 C790 130 800 112 808 104"/>
+      <path class="s1" d="M738 190 C700 240 680 270 664 282"/>
+      <path class="s2" d="M752 196 C760 250 770 300 782 344"/>
+      <path class="s0" d="M732 170 C640 160 520 150 438 148"/>
+      <path class="s0" d="M748 196 C740 230 732 260 728 276"/>
+    </g>
+
+    <!-- las zonas: trama y borde por tipo (se distinguen sin color); estado en la propia mancha -->
+    <path class="zn" d="M573 328 Q566 337 567 349 Q569 361 558 367 Q546 372 531 370 Q516 368 503 368 Q490 368 477 361 Q465 355 454 347 Q443 339 436 328 Q429 317 437 308 Q445 299 451 292 Q456 285 460 274 Q463 262 478 264 Q493 265 507 265 Q522 264 530 275 Q539 286 551 292 Q563 298 571 308 Q579 319 573 328 Z" fill="url(#zp-lena)" style="--zc:#6b4a2a"/>
+    <path class="zn" d="M981 240 Q985 249 984 259 Q984 269 972 275 Q961 281 954 287 Q947 293 939 301 Q932 310 920 310 Q908 309 898 306 Q888 302 883 295 Q878 287 871 280 Q865 274 866 265 Q866 256 871 247 Q876 239 886 235 Q896 230 905 225 Q913 220 924 220 Q934 219 946 220 Q957 221 967 226 Q977 231 981 240 Z" fill="url(#zp-reco)" style="--zc:#6d4a6a"/>
+    <path class="zn hecho" d="M432 138 Q436 148 436 160 Q436 171 423 178 Q410 185 396 192 Q383 199 364 199 Q346 200 332 191 Q317 183 306 176 Q294 169 275 162 Q256 155 262 143 Q268 132 272 122 Q277 112 279 99 Q282 85 302 84 Q323 84 341 80 Q358 76 375 83 Q392 91 408 97 Q424 104 426 116 Q429 128 432 138 Z" fill="url(#zp-caza)" style="--zc:#8a3412"/>
+    <path class="zn" d="M846 96 Q846 105 840 111 Q833 117 824 120 Q815 122 805 117 Q796 113 791 105 Q786 97 786 88 Q785 79 791 71 Q796 63 807 62 Q818 60 828 65 Q838 69 842 78 Q847 87 846 96 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
+    <path class="zn libre" d="M672 275 Q674 282 672 289 Q670 295 664 300 Q658 304 650 304 Q642 304 636 300 Q630 295 627 289 Q624 282 628 276 Q632 270 637 266 Q643 261 650 260 Q658 260 664 264 Q670 269 672 275 Z" fill="url(#zp-campo)" style="--zc:#a8741f"/>
+    <path class="zn off" d="M745 285 Q748 290 745 295 Q743 301 737 303 Q731 306 724 306 Q718 305 713 302 Q708 299 705 294 Q701 290 704 285 Q706 280 712 276 Q717 273 724 274 Q731 274 737 277 Q743 279 745 285 Z" fill="url(#zp-piedra)" style="--zc:#6b6660"/>
+    <path class="zn" d="M701 360 L740 354 L780 359 L820 351 L857 356 L859 338 L820 337 L780 339 L740 338 L699 344 Z" fill="url(#zp-pesca)" style="--zc:#2f5f8a"/>
+
+    <!-- la gente que está hoy en cada zona -->
+    <use href="#zfig" x="500" y="322"/><use href="#zfig" x="910" y="268"/><use href="#zfig" x="934" y="254"/>
+    <use href="#zfig" x="818" y="98"/><use href="#zfig" x="800" y="352"/>
+
+    <!-- leñera y montón de piedra del castro: crecen y bajan con lo que hay -->
+    <g transform="translate(786 214)" class="pile">
+      <path d="M-16 0 H16 V-9 Q0 -13 -16 -9 Z" fill="#c9ad74" stroke="#2f2114" stroke-width="1.1"/>
+      <g fill="#e6d2a6" stroke="#2f2114" stroke-width=".9"><circle cx="-11" cy="-3" r="3"/><circle cx="-4" cy="-3" r="3"/><circle cx="3" cy="-3" r="3"/><circle cx="10" cy="-3" r="3"/><circle cx="-7.5" cy="-8.5" r="3"/><circle cx="-.5" cy="-8.5" r="3"/><circle cx="6.5" cy="-8.5" r="3"/></g>
+      <text class="lbl sm" x="22" y="0">leñera · unos 12 días</text>
+    </g>
+    <g transform="translate(712 214)" class="pile">
+      <path d="M-15 0 L-10 -6 L-4 -9 L2 -11 L8 -8 L13 -4 L16 0 Z" fill="#cfc6b6" stroke="#2f2114" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M-8 -3 l4 -3 M0 -6 l3 3 M6 -4 l3 -2 M-3 -1 l3 -2" stroke="#2f2114" stroke-width=".8"/>
+      <text class="lbl sm" x="-20" y="0" text-anchor="end">piedra · 420 cargas</text>
+    </g>
+
+    <!-- etiquetas: icono, sitio y gente de hoy -->
+    <g class="zt" transform="translate(452 388)"><rect x="0" y="-15" width="196" height="38" rx="2"/><use href="#zi-lena" x="14" y="-2" style="color:#5a3c20"/><text x="28" y="0">El robledal del valle</text><text class="n" x="28" y="16">leña · hoy 1 de 1</text></g>
+    <g class="zt" transform="translate(818 318)"><rect x="0" y="-15" width="178" height="38" rx="2"/><use href="#zi-reco" x="14" y="-2" style="color:#5e3f62"/><text x="28" y="0">La vaguada</text><text class="n" x="28" y="16">recolección · hoy 2 de 2</text></g>
+    <g class="zt dim" transform="translate(262 222)"><rect x="0" y="-15" width="214" height="38" rx="2"/><use href="#ic-caza" x="6" y="-10" width="16" height="16" style="color:#8a3412"/><text x="28" y="0">El collado</text><text class="n" x="28" y="16">caza · ya está lo de este año</text></g>
+    <g class="zt" transform="translate(860 64)"><rect x="0" y="-15" width="210" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">La ladera del sol</text><text class="n" x="28" y="16">campo · de Boutius · hoy 1 de 1</text></g>
+    <g class="zt dim" transform="translate(526 254)"><rect x="0" y="-15" width="102" height="38" rx="2"/><use href="#ob-hoz" x="6" y="-10" width="16" height="16" style="color:#8f611a"/><text x="28" y="0">El agra</text><text class="n" x="28" y="16">sin casa</text></g>
+    <g class="zt dim" transform="translate(626 322)"><rect x="0" y="-15" width="160" height="38" rx="2"/><use href="#zi-piedra" x="14" y="-2" style="color:#5c5852"/><text x="28" y="0">El xabre del cerro</text><text class="n" x="28" y="16">en la siega</text></g>
+    <g class="zt" transform="translate(746 378)"><rect x="0" y="-15" width="190" height="38" rx="2"/><use href="#zi-pesca" x="14" y="-2" style="color:#2f5f8a"/><text x="28" y="0">El tramo del regato</text><text class="n" x="28" y="16">pesca · hoy 1 de 1</text></g>
+  </svg>
   <div class="frame22"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
   <div class="zoom22"><span class="zb" data-zoom="1" title="Acercar">+</span><span class="zl"></span><span class="zb" data-zoom="0" title="Alejar">−</span></div>
   <div class="head22"><h2>LA COMARCA</h2><span class="sub">Lo que sabe tu gente · final de primavera del 300 a. C.</span></div>
@@ -2330,6 +2439,21 @@ th{color:var(--muted)}
     <div class="prov">Lo que vea entra en el mapa cuando vuelva y lo cuente. Respuesta «sí, pero después»: provisional (pregunta 19).</div>
   </div>
 
+
+  <div class="card22 zv22">
+    <div class="zvh"><h3>ZONAS DE CASTROLANDÍN</h3><span>final del verano</span></div>
+    <div class="zvb"><button class="btn on"><svg><use href="#ic-zona"/></svg>Marcar zona</button><button class="btn">Sugerir</button><button class="btn">Encargos</button></div>
+    <div class="zr"><use-i><svg style="color:#5a3c20"><use href="#zi-lena"/></svg></use-i><div><b>Leña · El robledal del valle</b> · 7 min<span>hoy: Vecius · esta estación 31 cargas · rinde 100–200</span></div><em>1 de 1</em><i>el monte da leña</i></div>
+    <div class="zr off"><use-i><svg style="color:#8a3412"><use href="#ic-caza"/></svg></use-i><div><b>Caza · El collado</b> · 9 min<span>hoy: nadie</span></div><em>0 de 2</em><i>ya está lo de este año</i></div>
+    <div class="zr"><use-i><svg style="color:#5e3f62"><use href="#zi-reco"/></svg></use-i><div><b>Recolección · El robledal de la vaguada</b> · 6 min<span>hoy: Deocena, Comea</span></div><em>2 de 2</em><i>bellota: dentro de 3 semanas</i></div>
+    <div class="zr"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · La ladera del sol</b> · 2 min<span>de la casa de Boutius · hoy: Anderca</span></div><em>1 de 1</em><i>bien cuidado</i></div>
+    <div class="zr off"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · El agra de abajo</b> · 3 min<span>sin casa</span></div><em></em><i><span class="lk">Ofrecer a la casa de Burnus</span></i></div>
+    <div class="zr off"><use-i><svg style="color:#5c5852"><use href="#zi-piedra"/></svg></use-i><div><b>Piedra y barro · El xabre del cerro</b> · 2 min<span>hoy: nadie</span></div><em>0 de 1</em><i>en la siega no sobra nadie</i></div>
+    <div class="zr"><use-i><svg style="color:#2f5f8a"><use href="#zi-pesca"/></svg></use-i><div><b>Pesca · El tramo del regato</b> · 4 min<span>hoy: Andergus</span></div><em>1 de 1</em><i>truchas: alguna</i></div>
+    <div class="zf"><span><b>Leñera</b> para unos 12 días</span><span><b>Piedra</b> 420 cargas (un zócalo)</span><span><b>Bellota</b> unas 3 semanas</span></div>
+    <div class="prov">Ejemplo de la maqueta: cifras y nombres de muestra (§7.5.1). Las zonas son del jugador; el núcleo ya las lleva en el texto (ADR 0055).</div>
+  </div>
+  <div class="aviso22 zvav"><span class="vin ico"><svg><use href="#ic-ir"/></svg></span><div><div class="h">Encargo · vuelve</div>Medamus vuelve del monte. Cuenta: «Huellas de jabalí hozando bajo los robles».</div></div>
   <button class="btn back22" data-back>Volver</button>
   <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © IGN, CC BY 4.0. Nombres de castros, los de hoy. Reconstrucción: monte, campos, caminos, niebla, caza y zonas; castros, casas, gente y ganado, dibujados más grandes que en la realidad.</div>
 </section>
@@ -3001,6 +3125,9 @@ fromHash();
   s.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();s.classList.toggle('cerca',z.dataset.zoom==='1');
     s.querySelector('.head22 h2').textContent=s.classList.contains('cerca')?'CASTROLANDÍN Y EL CASTRO VIEJO':'LA COMARCA';}});
   if(/[#&]zoom=1/.test(location.hash)){s.classList.add('cerca');s.querySelector('.head22 h2').textContent='CASTROLANDÍN Y EL CASTRO VIEJO';}
+  if(/[#&]zv=1/.test(location.hash)){s.classList.add('cerca','zv');s.querySelector('.head22 h2').textContent='CASTROLANDÍN';
+    s.querySelector('.head22 .sub').textContent='Las zonas de tu gente · final del verano del 300 a. C.';}
+  s.querySelectorAll('.ov-zv .zn').forEach(z=>{const c=z.cloneNode();c.setAttribute('class','zbk'+(z.classList.contains('off')?' off':''));c.removeAttribute('fill');z.parentNode.insertBefore(c,z);});
 })();
 </script>
 </body>

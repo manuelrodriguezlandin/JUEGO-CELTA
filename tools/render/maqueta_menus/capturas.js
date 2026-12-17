@@ -75,6 +75,7 @@ const shots = [
   ['55-comarca-cerca', 'S22&zoom=1'],
   // v5e (17-12): personalizar al estilo nuevo (inicio, S2-S4, pausa y Q15 rehechos en sus números)
   ['56-personalizar', 'S6'],
+  ['57-zonas', 'S22&zoom=1&zv=1'],
 ];
 
 (async () => {

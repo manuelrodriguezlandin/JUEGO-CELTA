@@ -251,10 +251,10 @@ def sickle(g, peg_tip, deg, rng=None):
     n_hat = -np.array([math.cos(a), math.sin(a), 0.0])        # into the hut
     top = np.asarray(peg_tip) + np.array([0, 0, -0.02])
     hb = top + np.array([0, 0, -0.15])
-    C.pole(g, "logs", top + [0, 0, 0.015], hb + [0, 0, -0.01], 0.021, 8)     # dark, handled wood
+    C.pole(g, "logs", top + [0, 0, 0.015], hb + [0, 0, -0.01], 0.025, 8)     # dark, handled wood
     C.pole(g, "wood_old", top + [0, 0, 0.01], top + [0, 0, 0.03], 0.019, 7)   # the knob it hangs by
     Rb = 0.12
-    th = np.linspace(0, 1.27 * math.pi, 28)
+    th = np.linspace(0, 1.12 * math.pi, 28)
     wall = np.dot(hb, -n_hat)        # keep the blade about 2 cm off the wall
     origin = hb + n_hat * 0.0
     V, F = [], []
@@ -324,10 +324,10 @@ def scene(args):
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
             "logs": mat_wood("logs", (0.08, 0.065, 0.05), 0.9), "cut": mat_wood("cut", (0.42, 0.30, 0.17)),
             "iron": build.mat_simple("iron", (0.03, 0.028, 0.027), 0.45),
-            "blade": build.mat_simple("blade", (0.09, 0.085, 0.08), 0.55),
+            "blade": build.mat_simple("blade", (0.035, 0.032, 0.03), 0.6),
             "fire": mat_fire(), "ember": mat_fire(),
             "grass": build.mat_vertex_color("grassblade", 0.6)}
-    mats["blade"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0   # worn iron catches the door light
+    mats["blade"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.6   # dark worn iron: a silhouette on the daub
     em = mats["ember"].node_tree.nodes["Principled BSDF"]
     em.inputs["Emission Strength"].default_value = 18.0 if not day else 2.0
     if day:   # small flames, orange, not white at the day exposure
@@ -506,7 +506,11 @@ def scene(args):
     pk = peg(DOOR + 40, 1.30)
     C.ellipsoid(g, "hide", pk + P(0.08, DOOR + 40 + 180, -0.20), (0.11, 0.10, 0.19), math.radians(DOOR + 40),
                 cols=np.tile([0.30, 0.25, 0.20], (14 * 9, 1)))
-    sickle(g, peg(DOOR - 27, 1.42), DOOR - 27)    # the iron sickle (bigger and flat to the wall, to read)
+    # The iron sickle on a peg in the inner face of the door post, its blade hanging across the edge
+    # of the doorway: from inside it reads dark against the light (on the daub it was lost in the smoke).
+    d_post = DOOR - math.degrees(0.48 / R) + 4.0
+    C.pole(g, "wood_old", P(R - 0.14, d_post, 1.17), P(R - 0.30, d_post, 1.20), 0.015, 5)
+    sickle(g, P(R - 0.30, d_post, 1.20), d_post)
     pk = peg(DOOR - 46, 1.45)
     sv, sf, scol = [], [], []
     nu, nv = 10, 12
@@ -574,7 +578,8 @@ def scene(args):
     import figura_sentada as FS
     # The same people as the menu portraits (retratos.py: face, hair, clothes), posed.
     if people_on:
-        spot = np.array([hx + 0.98 * math.cos(math.radians(DOOR + 75)), hy + 0.98 * math.sin(math.radians(DOOR + 75))])
+        # (not in front of the heather bundle by the door, which read as hair round her head)
+        spot = np.array([hx + 0.95 * math.cos(math.radians(DOOR + 95)), hy + 0.95 * math.sin(math.radians(DOOR + 95))])
         FS.place("comea", "crouch", (spot[0], spot[1], 0.0), math.atan2(hy - spot[1], hx - spot[0]))
     # Burnus sits on a log by the fire, awake (the night watch of §10.2), his sayo over his back.
     if (day or args.sentado) and people_on:
@@ -722,7 +727,7 @@ def main(argv):
         args.cam = args.cam or list(P(0.95, DOOR + 175, 1.45))
         args.target = args.target or list(P(R - T - 0.3, DOOR - 8, 0.95))
         if args.lens == 17.0:
-            args.lens = 22.0       # closer on the door and the pegs, so the sickle reads
+            args.lens = 26.0       # closer on the door and the pegs, so the sickle reads
     if args.cam is None:
         args.cam = list(P(1.75, DOOR + 292, 1.35))
     if args.target is None:
