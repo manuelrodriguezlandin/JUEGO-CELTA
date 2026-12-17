@@ -1035,10 +1035,10 @@ void TextGame::report(std::ostream& out) {
                 firewood.push_back(&e);
                 break;
             case event_kind::kHerdInherited: {
-                // P692. After a death, joined to its line: «muere Camalus…: sus 2
-                // vacas y 6 ovejas pasan a Medamus, su primo» or «…; no tenía
-                // parientes aquí: el castro da su rebaño a la casa de Tridia, la
-                // que menos tenía». After a move, a line of its own.
+                // P692. After a death, joined to its line: «muere Camalus…: su ganado
+                // (2 vacas y 6 ovejas) pasa a Medamus, su primo» or «…; no tenía
+                // parientes aquí: el castro da su ganado (…) a la casa de Tridia,
+                // la que menos tenía». One verb in the singular for 1 or many heads. After a move, a line of its own.
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
                 const bool kin = herd_value::how(e.value) == herd_value::kToKin;
@@ -1049,8 +1049,8 @@ void TextGame::report(std::ostream& out) {
                 for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
                     if (!it->starts_with(death) || !it->ends_with(".")) continue;
                     it->pop_back();
-                    *it += kin ? ": sus " + heads + " pasan a " + heir + "."
-                               : "; no tenía parientes aquí: el castro da su rebaño a " + heir + ".";
+                    *it += kin ? ": su ganado (" + heads + ") pasa a " + heir + "."
+                               : "; no tenía parientes aquí: el castro da su ganado (" + heads + ") a " + heir + ".";
                     joined = true;
                     break;
                 }
@@ -1121,7 +1121,7 @@ void TextGame::report(std::ostream& out) {
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
     // P694: «La casa de Cloutius guarda las terneras para rehacer sus vacas
-    // (este otoño, menos carne)» / «… pasa falta y sacrifica como siempre».
+    // (este otoño, menos carne)» / «… pasa hambre y sacrifica como siempre».
     for (const auto& [key, houses] : rebuilds) {
         tag_lines(key.first);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
@@ -1138,7 +1138,7 @@ void TextGame::report(std::ostream& out) {
                             " para rehacer " + species_list(kept, kHerdOf) + " (este otoño, menos carne).");
         }
         if (short_of != 0) {
-            lines.push_back(when + subject + (many ? " pasan falta y sacrifican" : " pasa falta y sacrifica") +
+            lines.push_back(when + subject + (many ? " pasan hambre y sacrifican" : " pasa hambre y sacrifica") +
                             " como siempre.");
         }
     }
