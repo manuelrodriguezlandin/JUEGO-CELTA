@@ -1940,6 +1940,160 @@ body:has(#S8.on) #helper{top:74px}
 #S22 .cert{background:none;border:1.5px solid currentColor;border-radius:2px;font-size:11.5px;line-height:17px;padding:0 6px}
 #S22 .cert.recons{color:#1d4163}#S22 .cert.sabe{color:#28491a}#S22 .cert.discute{color:#5e3c00}
 #S22 .pie22.pv{white-space:nowrap}
+/* ================= v7 (0064, 17-12, Breogán y Roi): la economía a la vista, el trueque y la mesa de trato =================
+   economia.md §3.4 y §5.1 (P672–P680). Cristal oscuro como El común; el semáforo de lo justo y el margen se lee también
+   sin color (círculo lleno, medio o vacío). Las cantidades de cada casa, como las cuenta la casa (pregunta 37, opción
+   recomendada: cifras redondeadas que se afinan con la confianza); lo común, exacto. #S8&eco=despensa|celda|casa|trueque|trato,
+   &tr=pide|ofende; #S9&eco=casa. */
+.v7{position:absolute;display:none;z-index:8;color:var(--crema);font-family:var(--serif);
+  background:rgba(18,12,7,.84);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
+  border-radius:16px;padding:18px 26px 14px;box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 0 0 1px var(--gline)}
+.v7::before{content:"";position:absolute;left:38px;right:38px;top:-1px;height:9px;background:var(--sog-crema) repeat-x;background-size:auto 9px;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#S8.eco #ficha,#S8.eco .avisos,#S8.eco .labels{display:none}
+#S8.eco-despensa .v7.desp,#S8.eco-celda .v7.desp,#S8.eco-casa .v7.fcasa,#S8.eco-trueque .v7.trq,#S8.eco-trato .v7.mesa,#S9.eco-casa .v7.vida{display:block}
+#S9.eco-casa .p-look,#S9.eco-casa .p-line,#S9.eco-casa .full-only{display:none}
+.v7 .k7{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar)}
+.v7 .k7 svg{width:22px;height:22px;flex:none}
+.v7 .k7 .sp{flex:1}
+.v7 .k7 .cl{letter-spacing:.04em;text-transform:none;font-size:14px;color:#efe5d2}
+.v7 h2{font-family:var(--title);font-weight:normal;font-size:32px;letter-spacing:.04em;color:#fff;margin:4px 0 6px;line-height:1.05}
+.v7 .sub7{font-family:var(--sans);font-size:15px;color:#efe5d2;margin:0 0 10px}
+.v7 .tabs7{display:flex;gap:22px;font-family:var(--sans);font-size:16px;border-bottom:1px solid var(--gline);margin:2px 0 10px}
+.v7 .tabs7 span{padding:4px 0 7px;color:#e6dccb}
+.v7 .tabs7 span.on{color:#fff;border-bottom:3px solid var(--ambar);font-weight:500}
+/* el semáforo: rojo bajo lo justo (círculo vacío), ámbar hasta el margen (medio), verde por encima (lleno) */
+.v7 .sem{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;flex:none}
+.v7 .sem.g{background:#9fd27f;box-shadow:0 0 0 1.5px #9fd27f}
+.v7 .sem.a{background:linear-gradient(90deg,#ffc274 50%,transparent 50%);box-shadow:0 0 0 1.5px #ffc274}
+.v7 .sem.r{background:transparent;box-shadow:0 0 0 2px #ff8f75}
+.v7 .sem.n{background:transparent;box-shadow:0 0 0 1.5px #b8ad9b;border-radius:2px;width:10px;height:10px}
+.v7 .t-g{color:#cfeab9}.v7 .t-a{color:#ffd59c}.v7 .t-r{color:#ffb9a3}
+/* lo común, arriba: exacto */
+.v7 .comun{display:flex;gap:26px;align-items:center;font-family:var(--sans);font-size:15.5px;padding:8px 14px;margin:0 0 10px;border-radius:10px;background:rgba(255,238,212,.06);border:1px solid var(--gline)}
+.v7 .comun b{font-weight:500;color:#fff}
+.v7 .comun .x{color:#e6dccb;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase}
+.v7 .comun .sp{flex:1}
+/* la tabla de casas por cosas */
+.v7 table.t7{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:15px}
+.v7 table.t7 th{text-align:left;font-weight:normal;font-size:13.5px;letter-spacing:.06em;color:#e6dccb;padding:4px 10px 6px;border-bottom:1px solid var(--gline)}
+.v7 table.t7 td{padding:6px 10px;border-bottom:1px solid rgba(255,238,212,.12);color:#f6eddc;vertical-align:middle}
+.v7 table.t7 td .q{display:block;color:#fff}
+.v7 table.t7 td .d{display:block;font-size:13.5px;color:#e6dccb}
+.v7 table.t7 td.c{cursor:pointer;border-radius:6px}
+.v7 table.t7 td.c:hover,.v7 table.t7 td.c.sel{background:rgba(255,201,138,.12);box-shadow:inset 0 0 0 1.5px rgba(255,213,156,.6)}
+.v7 table.t7 tr.tot td{border-bottom:none;border-top:1px solid var(--gline);color:#fff;font-weight:500}
+.v7 table.t7 td.h{white-space:nowrap}
+.v7 .foot7{display:flex;gap:14px;align-items:baseline;border-top:1px solid var(--gline);padding-top:8px;margin-top:8px;font-family:var(--sans);font-size:13.5px;color:#efe5d2}
+.v7 .foot7 .sp{flex:1}
+.v7 .foot7 .qs{color:#ffd59c;text-decoration:underline}
+.v7 .prov{color:#ffd59c}
+.v7 .cert{font-size:12px}
+.v7 .cert.recons{color:#b5cde6}
+/* la despensa: panel grande en el centro */
+#S8 .v7.desp{left:96px;top:92px;width:1110px}
+#S8.eco-celda .v7.desp{width:860px}
+#S8 .v7.linea{display:none;left:976px;top:176px;width:560px;z-index:9}
+#S8.eco-celda .v7.linea{display:block}
+.v7.linea .ev{font-family:var(--sans);font-size:14.5px;color:#f6eddc;display:grid;grid-template-columns:96px 1fr;gap:3px 10px;margin-top:6px}
+.v7.linea .ev .w{color:#e6dccb}
+.v7.linea svg.graf{display:block;margin:4px 0 2px}
+/* la barra de dos marcas: lo justo y el margen */
+.v7 .bar2{display:grid;grid-template-columns:150px 1fr 210px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,238,212,.12);font-family:var(--sans)}
+.v7 .bar2 .n{font-size:15.5px;color:#fff}
+.v7 .bar2 .n i{display:block;font-style:normal;font-size:13px;color:#e6dccb}
+.v7 .bar2 .tr{position:relative;height:14px;border-radius:7px;background:rgba(255,238,212,.10);box-shadow:inset 0 0 0 1px rgba(255,238,212,.22)}
+.v7 .bar2 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.v7 .bar2 .fill.g{background:#7fb05f}.v7 .bar2 .fill.a{background:#d99a46}.v7 .bar2 .fill.r{background:#c8664c}
+.v7 .bar2 .mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
+.v7 .bar2 .mk.m{background:none;border-left:2px dashed #fff}
+.v7 .bar2 .mk b{position:absolute;top:-17px;left:-30px;width:60px;text-align:center;font-weight:normal;font-size:11.5px;color:#efe5d2;white-space:nowrap}
+.v7 .bar2 .v{font-size:15px;color:#f6eddc;text-align:right}
+.v7 .bar2 .v small{display:block;font-size:13px;color:#e6dccb}
+.v7 .sec{font-family:var(--sans);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ambar);margin:12px 0 4px}
+.v7 .lines{font-family:var(--sans);font-size:15px;line-height:1.45;color:#f6eddc}
+.v7 .lines b{font-weight:500;color:#fff}
+.v7 .lines .in{color:#cfeab9}.v7 .lines .out{color:#ffcdb9}
+.v7 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.v7 .acts7{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.v7 .acts7 .btn{font-size:15px;padding:6px 14px;border-radius:999px;border-color:rgba(255,238,212,.55);color:#fbf4e6;background:rgba(255,245,230,.06)}
+.v7 .acts7 .btn.main{border-color:#ffd59c;color:#ffe2b8;font-weight:500}
+.v7 .head7{display:flex;gap:16px;align-items:center;margin:4px 0 8px}
+.v7 .head7 .retr.big{width:72px;height:72px}
+.v7 .head7 .who b{display:block;font-family:var(--title);font-weight:normal;font-size:28px;letter-spacing:.04em;color:#fff}
+.v7 .head7 .who i{font-family:var(--sans);font-style:normal;font-size:15px;color:#efe5d2}
+.v7 .ini{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;flex:none;
+  background:#3a2a1a;box-shadow:0 0 0 1.5px rgba(255,235,200,.75);font-family:var(--title);font-size:26px;color:#fbf4e6}
+#S8 .v7.fcasa{right:56px;top:92px;width:660px}
+/* el trueque */
+#S8 .v7.trq{left:96px;top:92px;width:1180px}
+.v7.trq td .alt{font-size:13.5px;color:#e6dccb}
+.v7.trq td .up{color:#ffd59c}.v7.trq td .dn{color:#cfeab9}
+.v7 .ap{font-family:var(--sans);font-size:15px;line-height:1.4;padding:8px 12px;border-left:3px solid var(--ambar);background:rgba(255,201,138,.10);border-radius:0 8px 8px 0;color:#fbf3e3;margin:6px 0}
+.v7 .ap b{font-weight:500;color:#fff}
+/* la mesa de trato: dos cestas */
+#S8 .v7.mesa{left:180px;top:92px;width:1240px}
+.v7.mesa .cestas{display:grid;grid-template-columns:1fr 64px 1fr;gap:0;align-items:stretch;margin:6px 0 8px}
+.v7.mesa .cesta{border:1px solid var(--gline);border-radius:12px;padding:10px 14px 8px;background:rgba(255,238,212,.05)}
+.v7.mesa .cesta h4{margin:0 0 6px;font-family:var(--sans);font-weight:500;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ambar);display:flex;align-items:center;gap:8px}
+.v7.mesa .cesta h4 svg{width:22px;height:22px}
+.v7.mesa .it{display:grid;grid-template-columns:34px 1fr 150px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,238,212,.12);font-family:var(--sans)}
+.v7.mesa .it svg{width:28px;height:28px;color:#f3e2c2}
+.v7.mesa .it .nm{font-size:16px;color:#fff}
+.v7.mesa .it .nm i{display:block;font-style:normal;font-size:13px;color:#e6dccb}
+.v7.mesa .it .vl{font-size:14px;color:#efe5d2;text-align:right}
+.v7.mesa .it .vl b{display:block;font-weight:500;font-size:15px;color:#fff}
+.v7.mesa .it.nuevo{background:rgba(255,201,138,.10);border-radius:6px}
+.v7.mesa .it.nuevo .nm::after{content:" · lo que piden";font-size:13px;color:#ffd59c}
+.v7.mesa .sum{display:flex;justify-content:space-between;padding:6px 0 0;border-top:1px solid var(--gline);font-family:var(--sans);font-size:14.5px;color:#efe5d2}
+.v7.mesa .sum b{color:#fff;font-weight:500}
+.v7.mesa .mid{display:flex;align-items:center;justify-content:center;font-size:30px;color:#efe5d2;font-family:var(--serif)}
+.v7.mesa .resp{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:4px 0 6px}
+.v7.mesa .resp blockquote{margin:0;font-size:21px;line-height:1.38;color:#fff;font-style:italic;border-left:2px solid rgba(255,201,138,.6);padding-left:16px}
+.v7.mesa .resp .why{font-family:var(--sans);font-style:normal;font-size:14.5px;color:#efe5d2;display:block;margin-top:4px}
+.v7.mesa .four{display:flex;gap:6px;font-family:var(--sans);font-size:14px;margin:6px 0 2px}
+.v7.mesa .four span{padding:3px 12px;border-radius:999px;border:1px solid rgba(255,238,212,.35);color:#e6dccb}
+.v7.mesa .four span.on{border-color:#ffd59c;color:#1c1209;background:#ffd59c;font-weight:500}
+.v7.mesa .four span.on.of{border-color:#ffb9a3;background:#ffb9a3}
+.v7.mesa .pac{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14.5px;color:#efe5d2}
+.v7.mesa .pac .dots{display:flex;gap:5px}
+.v7.mesa .pac .dots i{width:14px;height:14px;border-radius:50%;background:#ffd59c}
+.v7.mesa .pac .dots i.gone{background:transparent;box-shadow:inset 0 0 0 1.5px #c9bda8}
+.v7.mesa .asam{display:flex;gap:12px;align-items:center;font-family:var(--sans);font-size:15px;line-height:1.35;padding:8px 12px;border-radius:10px;border:1px dashed rgba(255,213,156,.7);color:#fbf3e3;margin:8px 0 4px}
+.v7.mesa .asam svg{width:26px;height:26px;color:#ffd59c;flex:none}
+.v7.mesa .asam b{color:#fff;font-weight:500}
+#S8:not(.tr-ofende) .v7.mesa .r-of{display:none!important}
+#S8.tr-ofende .v7.mesa .r-pide{display:none!important}
+/* Una vida: lo de casa */
+#S9 .v7.vida{right:56px;top:60px;width:640px}
+#S9 .v7.vida .lleva{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--sans);font-size:14.5px;color:#f6eddc}
+#S9 .v7.vida .lleva span{display:flex;align-items:center;gap:6px}
+#S9 .v7.vida .lleva svg{width:24px;height:24px;color:#f3e2c2}
+#S9 .v7.vida .deuda{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-family:var(--sans);font-size:15px;line-height:1.4;color:#f6eddc;padding:6px 0;border-top:1px solid rgba(255,238,212,.12)}
+#S9 .v7.vida .deuda .w{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ambar)}
+#S9 .v7.vida .deuda .w.te{color:#cfeab9}
+#S9 .v7.vida .deuda small{display:block;font-size:13.5px;color:#e6dccb}
+.ind.bad .tok{background:#d9765c;box-shadow:0 0 0 2px #2a170a,0 0 0 4px rgba(217,118,92,.45),0 2px 4px rgba(0,0,0,.6)}
+.ind.bad .v b{color:#ffc2ad}
+#S8.eco .topbar{z-index:12}
+#v7ind:focus{outline:none}
+#S8 .v7.desp h2{display:none}
+#S8 .v7.desp .k7{margin-bottom:4px}
+#S8 .v7.desp table.t7 td{padding:3px 10px}
+#S8 .v7.desp table.t7 td .d{display:inline;margin-left:8px}
+#S8 .v7.desp table.t7 td.c .d{display:block;margin-left:20px}
+#S8 .v7.desp .comun{margin-bottom:6px}
+#S8 .v7.desp .foot7{flex-wrap:wrap;gap:4px 14px}
+#S8.eco-celda .v7.desp th:nth-child(n+4),#S8.eco-celda .v7.desp td:nth-child(n+4){display:none}
+#S8.eco-celda .v7.desp{width:820px}
+#S8.eco-celda .v7.desp .comun{flex-wrap:wrap;gap:4px 18px}
+#S8.eco-celda .v7.desp .comun .x{width:100%}
+#S8.eco-celda .v7.linea{left:944px}
+.v7.trq td .alt{display:block}
+.v7.trq td .up,.v7.trq td .dn{display:block}
+.v7 .bar2 .mk.m b{top:auto;bottom:-18px}
+.v7 .bar2{padding:9px 0 13px}
+#S8.eco-celda .v7.desp .foot7>span:last-child{display:none}
 </style>
 </head>
 <body>
@@ -2205,6 +2359,27 @@ body:has(#S8.on) #helper{top:74px}
   <path d="M32.5 32 H42 V26.5"/>
   <circle cx="42" cy="22" r="3.4"/>
   <path d="M9.5 37.5 H41" stroke-width="2.2"/></g></symbol>
+<!-- v7 (0064): ganado y piel para las cestas del trueque; dibujo propio -->
+<symbol id="ob-oveja" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 22 C10 16 16 12 20 14 C22 10 29 10 31 14 C35 12 40 16 38 21 C41 24 39 30 35 30 C33 33 27 33 25 31 C22 33 16 33 15 29 C11 29 9 25 12 22 Z"/>
+  <path d="M12 22 C9 21 6 22 5 25 C5 28 8 29 10 28"/>
+  <path d="M7 24 L5.5 21.5"/>
+  <path d="M17 31 V39 M22 32 V39 M30 32 V39 M34 30 V39"/></g></symbol>
+<symbol id="ob-cabrito" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 20 H33 C37 20 38 24 37 28 H15 C12 28 12 22 14 20 Z"/>
+  <path d="M14 21 L10 13 C9 11 7 11 6 13 L5 16 L9 18"/>
+  <path d="M9 12 L11 7 M7 11 L7 7"/>
+  <path d="M37 21 L40 18"/>
+  <path d="M17 28 V40 M21 28 V40 M31 28 V40 M35 28 V40"/></g></symbol>
+<symbol id="ob-piel" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 8 C20 11 28 11 32 8 L33 15 C38 14 42 17 41 21 C37 21 35 23 35 27 C35 31 38 34 41 34 C41 38 37 40 33 39 L32 42 C27 40 21 40 16 42 L15 39 C11 40 7 38 7 34 C10 34 13 31 13 27 C13 23 11 21 7 21 C6 17 10 14 15 15 Z"/>
+  <path d="M24 13 V37" stroke-width="1.2" stroke-dasharray="2 3"/></g></symbol>
+<symbol id="ob-grano" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 44 V8"/>
+  <path d="M24 14 C19 13 18 9 19 7 C22 8 24 10 24 14 Z M24 14 C29 13 30 9 29 7 C26 8 24 10 24 14 Z"/>
+  <path d="M24 22 C19 21 18 17 19 15 C22 16 24 18 24 22 Z M24 22 C29 21 30 17 29 15 C26 16 24 18 24 22 Z"/>
+  <path d="M24 30 C19 29 18 25 19 23 C22 24 24 26 24 30 Z M24 30 C29 29 30 25 29 23 C26 24 24 26 24 30 Z"/>
+  <path d="M19 7 L15 2 M29 7 L33 2 M19 15 L14 11 M29 15 L34 11" stroke-width="1.2"/></g></symbol>
 </svg>
 
 <div id="wrap"><div id="stage">
@@ -2596,6 +2771,109 @@ body:has(#S8.on) #helper{top:74px}
     <div class="why" style="margin-top:8px">El mapa grande (caminos, monte, vecinos y tratos) llegará con la fase del mapa. Boceto sin escala exacta.</div>
   </div></div></div>
 
+  <!-- v7 (0064, economia.md §3.4): la despensa, la línea del tiempo de una celda, la ficha de casa, el trueque y la mesa de trato;
+       #S8&eco=despensa | celda | casa | trueque | trato (&tr=ofende). Cantidades de cada casa: provisional, pregunta 37 (★ a). -->
+  <div class="v7 desp" id="v7desp">
+    <div class="k7"><svg><use href="#ic-comida"/></svg><span>Castro · Despensa</span><span class="sp"></span><span class="cl">la siega, a mediados de julio: en unos 32 días</span></div>
+    <h2>LA DESPENSA</h2>
+    <div class="tabs7"><span>Casas</span><span class="on">Despensa</span><span>Lo que se mueve</span><span>Campos y ganado</span><span>Gente</span></div>
+    <div class="comun"><span class="x">Lo común</span>
+      <span><span class="sem g"></span>Leñera: <b>para 11 días</b> · −1 al día</span>
+      <span><span class="sem g"></span>Montón de piedra: <b>38 cargas</b></span>
+      <span><span class="sem n"></span>Reserva apartada: <b>nada</b> · ninguna norma</span><span class="sp"></span></div>
+    <table class="t7">
+      <tr><th>Casa</th><th>Comida, según dicen</th><th>Simiente para el otoño</th><th>Ganado · vacas · ovejas · cabras · cerdos</th><th>Hoy</th></tr>
+      <tr><td class="h">Reburrus · 3</td><td class="c"><span class="sem g"></span>entre 100 y 200 kg<span class="d">unas 8–12 semanas</span></td><td class="c"><span class="sem g"></span>entre 20 y 40 kg</td><td class="c"><span class="sem g"></span>1 · 4 · 2 · 1</td><td><span class="d">leche · −1,6 kg</span></td></tr>
+      <tr><td class="h">Alluquius · 5</td><td class="c"><span class="sem g"></span>entre 200 y 300 kg<span class="d">unas 8–12 semanas</span></td><td class="c"><span class="sem g"></span>entre 30 y 50 kg</td><td class="c"><span class="sem g"></span>1 · 6 · 3 · 2</td><td><span class="d">leche · −2,6 kg</span></td></tr>
+      <tr><td class="h">Vecius · 4</td><td class="c"><span class="sem g"></span>unos 120 kg<span class="d">para 48 días · −2,5 al día</span></td><td class="c"><span class="sem a"></span>unos 20 kg<span class="d">le hacen falta 18</span></td><td class="c"><span class="sem a"></span>0 · 4 · 2 · 1<span class="d">2 ovejas de cría: justas</span></td><td><span class="d">−2,5 kg</span></td></tr>
+      <tr><td class="h"><span class="retr xs" style="background-image:var(--ret-burnus)"></span>Burnus · 4</td><td class="c"><span class="sem g"></span>unos 170 kg<span class="d">para 70 días · −2,4 al día</span></td><td class="c"><span class="sem g"></span>unos 40 kg</td><td class="c"><span class="sem g"></span>2 · 5 · 3 · 1</td><td><span class="d">leche · −2,4 kg</span></td></tr>
+      <tr><td class="h"><span class="retr xs" style="background-image:var(--ret-boutius)"></span>Boutius · 3</td><td class="c sel" id="v7cel"><span class="sem a"></span>unos 50 kg<span class="d">para 34 días · −1,4 al día · racionan</span></td><td class="c"><span class="sem r"></span><span class="t-r">unos 6 kg</span><span class="d">le hacen falta 9</span></td><td class="c"><span class="sem a"></span>0 · 3 · 2 · 0</td><td><span class="d">leche · −1,4 kg</span></td></tr>
+      <tr><td class="h"><span class="retr xs" style="background-image:var(--ret-deocena)"></span>Deocena · 2</td><td class="c"><span class="sem g"></span>unos 90 kg<span class="d">para 75 días</span></td><td class="c"><span class="sem g"></span>unos 15 kg</td><td class="c"><span class="sem g"></span>0 · 2 · 2 · 0</td><td><span class="d">leche · −1,2 kg</span></td></tr>
+      <tr><td class="h">Camalus · 3</td><td class="c"><span class="sem g"></span>unos 150 kg<span class="d">para 95 días</span></td><td class="c"><span class="sem g"></span>unos 30 kg</td><td class="c"><span class="sem g"></span>1 · 8 · 2 · 1<span class="d">le sobran ovejas</span></td><td><span class="d">leche, queso · −1,6 kg</span></td></tr>
+      <tr><td class="h">Veroblius · 2</td><td class="c"><span class="sem g"></span>entre 100 y 200 kg<span class="d">unas 16–24 semanas</span></td><td class="c"><span class="sem a"></span>entre 10 y 30 kg ?<span class="d">puede que no llegue</span></td><td class="c"><span class="sem g"></span>0 · 5 · 0 · 1</td><td><span class="d">−1,2 kg</span></td></tr>
+      <tr><td class="h">Medamus · 1</td><td class="c"><span class="sem g"></span>unos 60 kg<span class="d">para 95 días</span></td><td class="c"><span class="sem g"></span>unos 8 kg</td><td class="c"><span class="sem g"></span>0 · 1 · 1 · 0</td><td><span class="d">−0,6 kg</span></td></tr>
+      <tr class="tot"><td>Castrolandín · 27</td><td>unos 1200 kg · −17 al día<span class="d">todas llegan a la siega</span></td><td>1 casa en rojo</td><td>5 · 38 · 17 · 7</td><td><span class="d">leche: unos 14 l</span></td></tr>
+    </table>
+    <div class="foot7"><span><span class="sem r"></span>bajo lo justo <span class="sem a" style="margin-left:12px"></span>hasta el margen <span class="sem g" style="margin-left:12px"></span>por encima <span class="sem n" style="margin-left:12px"></span>no cuenta</span><span class="sp"></span>
+      <span>Comida en kilos de grano o su equivalente. Lo común, exacto; lo de cada casa, como lo cuenta: más fino cuanto más te escucha. <span class="prov">Provisional: pregunta 37.</span></span></div>
+  </div>
+  <div class="v7 linea" id="v7linea">
+    <div class="k7"><svg><use href="#ic-comida"/></svg><span>Casa de Boutius · comida</span><span class="sp"></span><span class="cl">las últimas 8 semanas</span></div>
+    <svg class="graf" width="518" height="186" viewBox="0 0 518 186"><path d="M40,26 L493,164 L493,164 L40,54Z" fill="rgba(255,194,116,.16)"/><path d="M40,54 L493,164 L40,164Z" fill="rgba(255,143,117,.14)"/><line x1="40" y1="54" x2="493" y2="164" stroke="#fff" stroke-width="1.6"/><line x1="40" y1="26" x2="493" y2="164" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 4"/><polyline points="40,81 76,86 112,92 148,97 184,103 220,108 256,113 292,117 328,122" fill="none" stroke="#ffd59c" stroke-width="3"/><polyline points="328,122 364,130 400,138 436,146 472,154 494,158" fill="none" stroke="#ffd59c" stroke-width="2" stroke-dasharray="2 4"/><circle cx="328" cy="122" r="5" fill="#ffd59c"/><line x1="328" y1="14" x2="328" y2="164" stroke="rgba(255,238,212,.5)"/><line x1="493" y1="14" x2="493" y2="164" stroke="#cfeab9" stroke-dasharray="3 3"/><line x1="256" y1="116" x2="256" y2="124" stroke="#fff"/><line x1="40" y1="164" x2="508" y2="164" stroke="rgba(255,238,212,.4)"/><g font-family="Alegreya Sans,sans-serif" font-size="12.5" fill="#efe5d2"><text x="40" y="180" text-anchor="middle">18 abr</text><text x="184" y="180" text-anchor="middle">16 may</text><text x="328" y="180" text-anchor="middle">hoy</text><text x="493" y="180" text-anchor="middle" fill="#cfeab9">siega</text><text x="34" y="126" text-anchor="end">50</text><text x="34" y="85" text-anchor="end">100</text><text x="34" y="43" text-anchor="end">150</text><text x="256" y="137" text-anchor="middle" fill="#fff">racionan</text><text x="48" y="50" fill="#fff">lo justo</text><text x="48" y="22" fill="#fff">el margen</text><text x="60" y="102" fill="#ffd59c">lo que tienen</text></g></svg>
+    <div class="ev">
+      <span class="w">Ahora</span><span><b>unos 50 kg</b>: para 34 días a ración entera; la siega, en 32. Esta semana ha salido del rojo.</span>
+      <span class="w">Entró</span><span class="t-g">leche de 2 cabras desde mayo, unos 2 l al día · 15 kg de escanda prestados por Burnus (abril)</span>
+      <span class="w">Salió</span><span class="t-r">lo comido: −1,4 kg al día (nueve partes de cada diez) · la bellota, acabada el 31 de mayo</span>
+      <span class="w">31 de mayo</span><span>ven que no llega a la siega: racionan otra vez</span>
+      <span class="w">Si sigue así</span><span>llega a la siega con unos 5 kg. Se espera una cosecha normal: 250–350 kg.</span>
+    </div>
+    <div class="foot7"><span>Lo dice la casa: <span class="prov">cifras redondeadas a la decena (te escucha bastante) · provisional: pregunta 37</span></span></div>
+  </div>
+
+  <div class="v7 fcasa" id="v7casa">
+    <div class="k7"><svg><use href="#ic-castro"/></svg><span>Casa</span><span class="sp"></span><span class="cl">te escucha bastante: cifras a la decena</span></div>
+    <div class="head7"><span class="retr big" style="background-image:var(--ret-boutius)"></span><div class="who"><b>CASA DE BOUTIUS</b><i>Boutius 31 · Anderca 27 · Medama 8 · 2 brazos</i></div></div>
+    <div class="bar2"><span class="n">Comida<i>hasta la siega</i></span><span class="tr"><span class="fill a" style="width:42%"></span><span class="mk" style="left:40%"><b>lo justo</b></span><span class="mk m" style="left:50%"><b>margen</b></span></span><span class="v">unos 50 kg · 34 días<small>lo justo 48 · el margen 60</small></span></div>
+    <div class="bar2"><span class="n">Simiente<i>escanda y cebada</i></span><span class="tr"><span class="fill r" style="width:27%"></span><span class="mk" style="left:40%"><b>lo justo</b></span><span class="mk m" style="left:44%"></span></span><span class="v t-r">unos 6 kg<small>lo justo 9 · el margen 10</small></span></div>
+    <div class="bar2"><span class="n">Ovejas<i>2 de cría</i></span><span class="tr"><span class="fill a" style="width:45%"></span><span class="mk" style="left:30%"><b>lo justo</b></span><span class="mk m" style="left:60%"><b>margen</b></span></span><span class="v">3 cabezas<small>lo justo 2 · el margen 4</small></span></div>
+    <div class="bar2"><span class="n">Cabras<i>2 de cría</i></span><span class="tr"><span class="fill a" style="width:30%"></span><span class="mk" style="left:30%"><b>lo justo</b></span><span class="mk m" style="left:45%"><b>margen</b></span></span><span class="v">2 cabezas<small>lo justo 2 · el margen 3</small></span></div>
+    <div class="two">
+      <div><div class="sec">Hoy · esta semana</div>
+        <div class="lines"><span class="in">+ leche: unos 2 l (≈ 1 kg)</span> · <span class="in">+14 l</span><br><span class="out">− comido: 1,4 kg</span> · <span class="out">−10 kg</span><br>racionan: nueve partes de cada diez</div></div>
+      <div><div class="sec">Deudas y favores</div>
+        <div class="lines">Debe a la casa de <b>Burnus</b>: 15 kg de escanda (abril), para la siega<br>Le debe la casa de <b>Deocena</b>: 2 jornadas, el brezo de su techo</div></div>
+    </div>
+    <div class="sec">Con quién cambia</div>
+    <div class="lines">Hace 9 días: una piel de cabra a la casa de Camalus por un queso. Busca simiente de escanda: le falta.</div>
+    <div class="acts7"><button class="btn main">Encargar un préstamo de simiente…</button><button class="btn">Abrir la despensa</button><button class="btn">Llevar a Boutius</button></div>
+    <div class="foot7"><span>Lo dice la casa. Lo justo: hasta la siega; el margen: un cuarto más, por si el año sale malo. <span class="prov">Provisional: pregunta 37.</span></span></div>
+  </div>
+
+  <div class="v7 trq" id="v7trq">
+    <div class="k7"><svg><use href="#ic-ofrecer"/></svg><span>Trueque</span><span class="sp"></span><span class="cl">sin moneda ni medida única: cada cosa vale lo que hace falta</span></div>
+    <h2>LO QUE SE SUELE DAR</h2>
+    <div class="sub7">En Castrolandín esta semana, y en Meira por lo que se oye. «Días de comida de una casa», solo para leer rápido: nadie trata con ellos.</div>
+    <table class="t7">
+      <tr><th>Por</th><th>Aquí se suele dar</th><th>Va</th><th>En Meira, se oye</th><th>Para leer rápido</th></tr>
+      <tr><td>Una oveja</td><td>unos 25 kg de grano<span class="alt">o 3 cabritos · o 12 jornadas</span></td><td><span class="dn">baja ↓</span><span class="alt">el grano escasea antes de la siega</span></td><td>20–30 kg de grano</td><td>unos 15 días</td></tr>
+      <tr><td>Un cabrito</td><td>unos 8 kg de grano<span class="alt">o 2 quesos</span></td><td><span class="alt">igual</span></td><td>6–10 kg</td><td>unos 5 días</td></tr>
+      <tr><td>Simiente de escanda, 10 kg</td><td>unos 14 kg de grano de comer<span class="alt">o 7 jornadas</span></td><td><span class="up">sube ↑</span><span class="alt">a dos casas les falta</span></td><td>no se sabe</td><td>unos 9 días</td></tr>
+      <tr><td>Una piel de vaca</td><td>unos 12 kg de grano<span class="alt">o un cabrito y algo de grano</span></td><td><span class="alt">igual</span></td><td>10–15 kg</td><td>unos 8 días</td></tr>
+      <tr><td>Un manto de lana</td><td>una oveja y media<span class="alt">o unos 40 kg de grano</span></td><td><span class="alt">igual</span></td><td>no se sabe</td><td>unos 24 días</td></tr>
+      <tr><td>Una hoz</td><td>dos ovejas<span class="alt">el hierro viene de fuera; pocos las hacen bien</span></td><td><span class="up">sube ↑</span><span class="alt">llega la siega</span></td><td>2–3 ovejas</td><td>unos 30 días</td></tr>
+      <tr><td>Una jornada de trabajo</td><td>unos 2 kg de grano<span class="alt">o comer en la casa ese día</span></td><td><span class="up">sube ↑</span><span class="alt">con la siega</span></td><td>—</td><td>poco más de 1 día</td></tr>
+    </table>
+    <div class="sec">Tratos en curso</div>
+    <div class="ap"><b>Apalabrado con Meira:</b> 2 ovejas y un cabrito (de Camalus y Veroblius, que les sobran) y una piel de vaca (de Burnus) por 80 kg de cebada, a entregar en la luna nueva. <b>Espera a la asamblea de verano</b>, en 8 días.</div>
+    <div class="lines" style="font-size:14.5px">Entre casas, esta semana: Camalus dio un queso a Boutius por una piel de cabra · Deocena pidió prestada una jornada de Vereus, para el techo.</div>
+    <div class="acts7"><button class="btn main">Tratar con Meira…</button><button class="btn">Lo que se mueve</button><button class="btn">¿Qué se sabe? · El trueque</button></div>
+    <div class="foot7"><span>Lo que se suele dar sale de lo que tienen y lo que necesitan las casas; con un vecino, de lo que se oye, en horquilla. Equivalencias de equilibrio: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+
+  <div class="v7 mesa" id="v7mesa">
+    <div class="k7"><svg><use href="#ic-ofrecer"/></svg><span>Trato con Meira</span><span class="sp"></span><span class="cl">en Castrolandín, ante la casa de Burnus</span></div>
+    <div class="head7"><span class="ini">T</span><div class="who"><b>TOUTONUS</b><i>habla por Meira, «los de abajo» · se oye que les falta ganado · trata por vosotros Camalus (Palabra: buena)</i></div></div>
+    <div class="cestas">
+      <div class="cesta"><h4><svg><use href="#ob-cesto"/></svg>Lo que dais</h4>
+        <div class="it"><svg><use href="#ob-oveja"/></svg><span class="nm">2 ovejas<i>de Camalus y de Veroblius: les sobran</i></span><span class="vl">para ellos<b>unos 30–40 días</b></span></div>
+        <div class="it"><svg><use href="#ob-piel"/></svg><span class="nm">Una piel de vaca<i>de Burnus</i></span><span class="vl">para ellos<b>unos 5–8 días</b></span></div>
+        <div class="it nuevo r-pide"><svg><use href="#ob-cabrito"/></svg><span class="nm">Un cabrito</span><span class="vl">para ellos<b>unos 4–6 días</b></span></div>
+        <div class="sum"><span>Para Meira, en total</span><b class="r-pide">unos 40–55 días</b><b class="r-of">unos 35–48 días</b></div>
+      </div>
+      <div class="mid">⇄</div>
+      <div class="cesta"><h4><svg><use href="#ob-cesto"/></svg>Lo que pedís</h4>
+        <div class="it"><svg><use href="#ob-grano"/></svg><span class="nm r-pide">80 kg de cebada<i>a entregar en la luna nueva</i></span><span class="nm r-of">120 kg de cebada<i>a entregar en la luna nueva</i></span><span class="vl">para ellos<b class="r-pide">unos 55–60 días</b><b class="r-of">unos 80–90 días</b></span></div>
+        <div class="sum"><span>Para Castrolandín</span><b>las casas que ponen, en verde hasta la siega</b></div>
+      </div>
+    </div>
+    <div class="four"><span>Acepta</span><span class="r-pide on">Pide algo más</span><span class="r-of">Pide algo más</span><span>No le interesa</span><span class="r-pide">Se ofende</span><span class="r-of on of">Se ofende</span></div>
+    <div class="resp r-pide"><span class="ini" style="width:44px;height:44px;font-size:20px">T</span><blockquote>«Por tanta cebada, no. Con un cabrito más, sí; o pedid menos.»<span class="why">Necesitan ganado, pero la cebada les hace falta hasta la siega: lo que dais vale para ellos un poco menos de lo que piden.</span></blockquote></div>
+    <div class="resp r-of"><span class="ini" style="width:44px;height:44px;font-size:20px">T</span><blockquote>«¿Toda esa cebada por una piel y dos ovejas? Eso no se le pide a un vecino.»<span class="why">Lo que dais vale para ellos poco más de la mitad de lo que piden. Baja su paciencia y un punto la confianza de Meira.</span></blockquote></div>
+    <div class="pac"><span>Paciencia de Toutonus</span><span class="dots r-pide"><i></i><i></i><i class="gone"></i></span><span class="dots r-of"><i></i><i class="gone"></i><i class="gone"></i></span><span class="r-pide">le quedan 2 vueltas</span><span class="r-of">le queda 1 vuelta; después, «lo dejamos aquí» hasta la semana que viene</span></div>
+    <div class="asam"><svg><use href="#ic-asamblea"/></svg><span><b>Pasa por la asamblea.</b> Lo que apalabres se vota en la asamblea de verano, en 8 días: las casas que ponen algo votan por lo suyo; las demás, por cómo queda la despensa. Si no sale, se le avisa a Meira antes de la luna nueva.</span></div>
+    <div class="acts7"><button class="btn main r-pide">Añadir el cabrito y apalabrar</button><button class="btn r-pide">Ofrecer 60 kg</button><button class="btn r-of main">Pedir menos…</button><button class="btn">Cambiar las cestas…</button><button class="btn">Dejarlo</button></div>
+    <div class="foot7"><span>«Para ellos»: lo que vale cada cosa para Meira en días de comida de una casa, en horquilla porque se sabe de oídas. Equivalencias de equilibrio: <span class="cert recons">Reconstruido</span></span><span class="sp"></span><span class="qs">¿Qué se sabe? · El trueque</span></div>
+  </div>
   <!-- v6 (0060): un pleito de dentro (escala A) con «Zanjar · precio» (conflictos.md §6, §6.1, §6.2, P598); #S8&cf=1, &cf=z (al pasar por Zanjar), &cf=pobre (sin prestigio) -->
   <div class="v6c conf" id="cfcard">
     <div class="k"><svg><use href="#ic-concordia"/></svg><span>Pleito · medio · sin pausa</span><span class="xsp"></span><span class="xwhen">ante los mayores dentro de 4 días</span></div>
@@ -2715,6 +2993,22 @@ body:has(#S8.on) #helper{top:74px}
 <!-- =========================================================== S9 -->
 <section class="screen" id="S9" data-title="Persona">
   <div class="bg" style="background-image:var(--img-persona)"></div>
+  <!-- v7 (0064, economia.md §3.4, Una vida): lo de casa, exacto, y las deudas en palabras; #S9&eco=casa -->
+  <div class="v7 vida" id="v7vida">
+    <div class="k7"><svg><use href="#tu-saco"/></svg><span>Lo de casa</span><span class="sp"></span><span class="cl">casa de Boutius · la siega, en unos 32 días</span></div>
+    <div class="bar2"><span class="n">Comida<i>hasta la siega</i></span><span class="tr"><span class="fill a" style="width:43%"></span><span class="mk" style="left:40%"><b>lo justo</b></span><span class="mk m" style="left:50%"><b>margen</b></span></span><span class="v">51 kg · 35 días<small>−1,4 al día · racionáis</small></span></div>
+    <div class="bar2"><span class="n">Simiente<i>escanda y cebada</i></span><span class="tr"><span class="fill r" style="width:26%"></span><span class="mk" style="left:40%"><b>lo justo</b></span><span class="mk m" style="left:44%"></span></span><span class="v t-r">6 kg<small>os hacen falta 9</small></span></div>
+    <div class="bar2"><span class="n">Ganado<i>3 ovejas · 2 cabras</i></span><span class="tr"><span class="fill a" style="width:40%"></span><span class="mk" style="left:30%"><b>lo justo</b></span><span class="mk m" style="left:52%"><b>margen</b></span></span><span class="v">5 cabezas<small>4 de cría</small></span></div>
+    <div class="sec">Lo que llevas encima</div>
+    <div class="lleva"><span><svg><use href="#ob-cuchillo"/></svg>cuchillo</span><span><svg><use href="#ob-odre"/></svg>odre, medio</span><span><svg><use href="#ob-torta"/></svg>media torta de bellota</span><span><svg><use href="#ob-alfiler"/></svg>alfiler de hueso</span></div>
+    <div class="sec">Deudas y favores</div>
+    <div class="deuda"><span class="w">Debéis</span><span>A la casa de <b>Burnus</b>, 15 kg de escanda que os prestó en abril, cuando no llegabais.<small>Se devuelve en la siega. Si no, Burnus os escuchará menos.</small></span></div>
+    <div class="deuda"><span class="w te">Os deben</span><span>La casa de <b>Deocena</b>, dos jornadas: Anderca y tú le subisteis el brezo del techo.<small>Puedes pedírselas en la siega.</small></span></div>
+    <div class="sec">Lo que se oye</div>
+    <div class="lines" style="font-size:14.5px">A Camalus le sobran ovejas. La casa de Vecius también anda corta de simiente.</div>
+    <div class="acts7"><button class="btn main">Pedir simiente a Camalus…</button><button class="btn">Pedir las jornadas a Deocena</button><button class="btn">Ofrecer un trato…</button></div>
+    <div class="foot7"><span>Lo de tu casa, exacto; lo de las otras, lo que se oye. Cifras de equilibrio: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
   <div class="s9hint">Llevas a <b>Boutius</b> · <span class="key">Q</span> rueda · <span class="key">I</span> tú · <span class="key">M</span> mapa · <span class="key">Tab</span> subir · <span class="key">Esc</span> pausa</div>
   <div class="p-look" style="left:378px;top:528px"><div class="n">Anderca · tu pareja</div><div class="a"><span class="key">E</span> Hablar</div></div>
   <div class="p-line">Esta mañana descansas en casa. Por la tarde toca acarrear agua del río y de la fuente.</div>
@@ -3911,6 +4205,23 @@ fromHash();
   if(/[#&]vec=1/.test(h)){s.classList.add('vec');s.querySelector('.tools22 [data-s22="vec"]').classList.add('on');
     s.querySelector('.tools22 [data-s22="zonas"]').classList.remove('on');s.querySelector('.head22 .sub').textContent='Los vecinos · lo que sabe tu gente';}
   const m=h.match(/[#&]vf=([a-z]+)/); if(m){fill(m[1]);const c=s.querySelector('.ov-vec .hit[data-nb="'+m[1]+'"]');if(c)c.classList.add('hover');}
+})();
+
+/* v7 (0064, economia.md §3.4): la economía a la vista. #S8&eco=despensa|celda|casa|trueque|trato (&tr=ofende), #S9&eco=casa.
+   En estas vistas el pilar de la comida de la cabecera pasa a ser el indicador de la despensa (el peor semáforo y su frase). */
+(function(){
+  const h=location.hash, eco=(h.match(/[#&]eco=([a-z]+)/)||[])[1]; if(!eco) return;
+  const s9=document.getElementById('S9');
+  if(h.startsWith('#S9')){s9.classList.add('eco','eco-'+eco);return;}
+  const s8=document.getElementById('S8'); s8.classList.add('eco','eco-'+eco);
+  const tr=(h.match(/[#&]tr=([a-z]+)/)||[])[1]; if(tr) s8.classList.add('tr-'+tr);
+  const d=[...s8.querySelectorAll('.ind.pillar')].find(x=>x.textContent.includes('Comida'));
+  if(d){d.id='v7ind';d.classList.remove('warn');d.classList.add('bad');d.dataset.open='C';
+    d.querySelector('.v').innerHTML='<i>Despensa</i><b class="num">1 en rojo</b>';
+    d.dataset.tip='Lo peor: la simiente de escanda de la casa de Boutius (unos 6 kg; le hacen falta 9). La comida llega a la siega en todas las casas; la de Boutius, justa (34 días; la siega, en unos 32). Clic: la despensa.';}
+    if(/[#&]tip=1/.test(h)) setTimeout(()=>d.focus(),50);
+  s8.querySelectorAll('#v7desp td.c').forEach(c=>c.addEventListener('click',()=>{
+    s8.querySelectorAll('#v7desp td.c').forEach(x=>x.classList.toggle('sel',x===c));s8.classList.remove('eco-despensa');s8.classList.add('eco-celda');}));
 })();
 </script>
 </body>

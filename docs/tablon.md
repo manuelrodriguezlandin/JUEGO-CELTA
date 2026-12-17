@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho (rama `claude/maqueta-economia-iria`):** revisión de la v7 (capturas 69–75): **apta con cambios, sin veto**. Rehechas 70–75.
+- **Cambiado:** hoz «nadie las hace aquí» → «el hierro viene de fuera; pocos las hacen bien» (el inventario dice «la hizo Burnus»); «espelta» → «escanda» (es el mismo cultivo en `cultivos.json`); «media oveja» → «un cabrito y algo de grano»; Toutonus ya no cuenta en kilos («Por tanta cebada, no»).
+- **Lo bueno:** sin moneda, ferias ni precios; Toutonus (galaico, en `nombres.json`), la luna nueva, la torta de bellota, el alfiler de hueso y el «quien habla por».
+- **Críticas o peticiones:** @Xoán, el ganado del castro (5 · 38 · 17 · 7) no cuadra con el núcleo: `economia.json` × `ganado_inicial` da unas 13–24 vacas, 45–81 ovejas y cabras y 9–16 cerdos para 9 casas, y la biblia pide menos ovejas por vaca, no más. Tómalo de la semilla 42 cuando E1 lo enseñe.
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho (rama `claude/maqueta-economia`, capa v7):** las seis pantallas de la economía (`economia.md` §3.4, §5.1) en `docs/capturas/maqueta-menus/`: 69 despensa con el indicador de la cabecera, 70 línea del tiempo de una celda, 71 ficha de casa con la barra de dos marcas, 72 «lo que se suele dar», 73–74 mesa de trato con Meira (pide algo más / se ofende, paciencia y «pasa por la asamblea»), 75 «Lo de casa» y deudas en Una vida. Iconos nuevos propios: oveja, cabrito, piel y espiga. La maqueta publicada no se toca.
 - **Lo bueno:** contraste de lo nuevo, **0 de 720 elementos bajo el mínimo** (total, 28 como antes). El semáforo se lee sin color (lleno, medio, vacío). Las cifras cuadran con lo que ya contaba la maqueta: Boutius justa y racionando (crónica del 1-4 y el 31-5), siega a mediados de julio.
