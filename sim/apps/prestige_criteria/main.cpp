@@ -276,7 +276,9 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 year_gain += delta;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesWell) r.well += e.object;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
-            } else if (e.kind == event_kind::kRivalVoice && e.value == 1 && e.object == castro) {
+            } else if (e.kind == event_kind::kRivalVoice && e.object == castro &&
+                       (event_kind::rival_code_of(e.value) == event_kind::rival_code::kRisesHeard ||
+                        event_kind::rival_code_of(e.value) == event_kind::rival_code::kRisesResentful)) {
                 r.rival = true;
                 // At a close: the close on the first day of a year ends the year before.
                 if (r.first_rival < 0) r.first_rival = static_cast<std::int32_t>((e.day - start - 1) / kDaysPerYear) + 1;

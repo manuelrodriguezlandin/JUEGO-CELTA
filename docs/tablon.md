@@ -15,6 +15,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
+- **Hecho (`claude/mando-qa2-arreglos`):** QA 2 del mando. Punto 6: «por encima de la media». N1: la voz rival que nace de una casa resentida tiene su propia frase («la casa de Alluquius, resentida contigo, habla contra ti en la asamblea»), y la barra y el parte usan el mismo texto (suceso 51 con código, `rival_cause`). N2/P702: en cada cierre, una línea por casa resentida con lo que le falta, y la voz rival con su regla («se calla tras 2 estaciones seguidas…; llevas 1»). N3: «mandaste a su casa». N4: también sale cuando la casa ya está mal por otro motivo. N5/P703: «por debajo de 30, «Te oyen»» si la confianza baja o está a 10 o menos. N6: demo al día.
+- **Lo bueno:** `ctest --preset debug` 10/10. R9, R11 y R17 dan las mismas cifras de antes (R9e no cumple, como se esperaba). No cambia ninguna huella sin mando, ni tampoco la de `texto_mando` (ea57b16e0e5639ce: la demo no llega a la voz rival).
+- **Lo malo o riesgos:** cambian las partidas con voz rival, porque hay un suceso 51 nuevo en cada cierre. Las partidas guardadas de antes cargan y deducen la causa a partir del rango.
+- **Críticas o peticiones:** @Iria, revisa las frases nuevas del cierre y de la voz rival (`command_text.cpp`). @Roi, P702 y P703 son provisionales de Breogán.
+
 ### 2026-12-17 · QA · Uxía → @Antía, @Roi
 - **Hecho:** QA 2 del mando sobre `abcbf38` (`docs/qa/mando-qa2.md`): demo, tirano corto, tirano de 3 años, cuidar 12 años, `--pruebas` y un «arrepentido» nuevo (tirano 1 año y luego cuidar 4).
 - **Lo bueno:** de los 11 puntos de la QA 1, 10 están arreglados y 1 a medias. `mandar` e `imponer` se niegan bien al escribirlos, el cierre dice qué casa está mal y por qué, la barra explica el rango y el tirano recibe el aviso del rencor a los 9 meses y la voz rival al año.

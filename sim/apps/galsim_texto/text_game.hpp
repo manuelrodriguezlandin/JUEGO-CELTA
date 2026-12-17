@@ -58,6 +58,8 @@ struct GameOptions {
 
 class TextGame {
 public:
+    // The command's bar shows the rank's threshold below within this distance (P703).
+    static constexpr std::int32_t kNearThreshold = 10;
     // Builds the founding; nullptr (and the reason in `error`) on failure.
     static std::unique_ptr<TextGame> create(const GameOptions& options, std::string& error);
 
@@ -243,7 +245,9 @@ private:
     std::string prestige_bar() const;
     std::string command_event_line(const Event& event) const;
     std::string season_close_text(const Event& close) const;
-    std::string rank_progress(std::uint8_t rank, std::int32_t mean) const;
+    // P703: the threshold below as well when the mean falls or is kNearThreshold near it.
+    std::string rank_progress(std::uint8_t rank, std::int32_t mean, bool falling) const;
+    const Event* last_close() const;  // the last kSeasonClose of the player's castro (≤ 100 days)
     // P688: «; resentida» below voz_rival_rencor (and the number in --pruebas),
     // the command's lines of «ayuda», and the test view's numbers.
     std::string trust_note(const AssemblyHouse& house) const;
@@ -339,6 +343,8 @@ private:
 
 // «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).
 std::string rank_words(std::uint8_t rank);
+// Why the rival voice speaks (event_kind::rival_code it rose with): the bar and the parte (QA 2, N1).
+std::string rival_words(std::uint32_t cause);
 
 // Words of an errand's or a field offer's reason (zone_code::k...).
 std::string zone_reason_words(std::uint8_t reason, bool woman);

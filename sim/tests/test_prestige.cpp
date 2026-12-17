@@ -473,14 +473,17 @@ TEST_CASE("Prestige after QA 1: a resentful house warns at the first close and s
                 if (e.kind == event_kind::kHouseSeason && ((e.value >> 16) & 0xFF) < resentment) resentful.push_back(e.subject);
             }
             for (const Event& e : fresh) {
-                if (e.kind != event_kind::kRivalVoice || e.value == 0) continue;
-                if (e.value == 2) {
+                if (e.kind != event_kind::kRivalVoice) continue;
+                const std::uint32_t code = event_kind::rival_code_of(e.value);
+                if (code == event_kind::rival_code::kFades || code == event_kind::rival_code::kGoesOn) continue;
+                if (code == event_kind::rival_code::kWarning) {
                     ++warnings;
                     CHECK(std::find(resentful.begin(), resentful.end(), e.subject) != resentful.end());
                     warned.push_back(e.subject);
                 } else if (s.prestige->castro(s.founded)->rank != prestige_code::kHeard) {
                     // Out of «Te oyen» a rival comes only from resentment, after a warning.
                     ++rivals;
+                    CHECK(code == event_kind::rival_code::kRisesResentful);
                     CHECK(std::find(resentful.begin(), resentful.end(), e.subject) != resentful.end());
                     CHECK_FALSE(warned.empty());
                 }
@@ -489,4 +492,74 @@ TEST_CASE("Prestige after QA 1: a resentful house warns at the first close and s
     }
     CHECK(warnings > 0);
     MESSAGE("warnings " << warnings << ", rivals out of «Te oyen» " << rivals);
+}
+
+TEST_CASE("Prestige after QA 2: the rival says why it speaks, goes on at every close and survives a save (N1, P702)") {
+    std::int32_t rivals = 0;
+    std::int32_t goes_on = 0;
+    bool saved = false;
+    for (std::uint64_t seed = 1; seed <= 4; ++seed) {
+        FoundingSetup s = founding(seed);
+        World& world = *s.world;
+        std::size_t next = world.events().events().size();
+        PersonId rival_before = kNobody;
+        for (int d = 0; d < 3 * kDaysPerYear; ++d) {
+            play(s, 1);
+            const CastroPrestige& c = *s.prestige->castro(s.founded);
+            CHECK((c.rival == kNobody) == (c.rival_cause == 0));
+            bool closed = false;
+            std::int32_t rival_events = 0;
+            for (; next < world.events().events().size(); ++next) {
+                const Event& e = world.events().events()[next];
+                if (e.kind == event_kind::kSeasonClose && e.subject == s.founded) closed = true;
+                if (e.kind != event_kind::kRivalVoice || e.object != s.founded) continue;
+                const std::uint32_t code = event_kind::rival_code_of(e.value);
+                if (code == event_kind::rival_code::kWarning) continue;
+                ++rival_events;
+                if (code == event_kind::rival_code::kRisesHeard || code == event_kind::rival_code::kRisesResentful) {
+                    ++rivals;
+                    CHECK(e.subject == c.rival);
+                    CHECK(code == c.rival_cause);
+                    // A rival of the rank comes only in «Te oyen»; out of it, it is a resentful house's (N1).
+                    if (code == event_kind::rival_code::kRisesHeard) CHECK(c.rank == prestige_code::kHeard);
+                } else if (code == event_kind::rival_code::kGoesOn) {
+                    ++goes_on;
+                    CHECK(e.subject == c.rival);
+                    CHECK(e.subject == rival_before);
+                    CHECK(event_kind::rival_rose_with(e.value) == c.rival_cause);
+                    CHECK(event_kind::rival_calm_of(e.value) == c.calm_closes);
+                    CHECK(event_kind::rival_calm_of(e.value) < s.prestige->data().params.rival_seasons);
+                } else {
+                    CHECK(code == event_kind::rival_code::kFades);
+                    CHECK(e.subject == rival_before);
+                }
+            }
+            // Every close with a rival before or after says something of it (P702).
+            if (closed && (rival_before != kNobody || c.rival != kNobody)) CHECK(rival_events >= 1);
+            if (!closed) CHECK(rival_events == 0);
+            rival_before = c.rival;
+            if (!saved && c.rival != kNobody) {
+                saved = true;
+                const std::vector<std::byte> save = world.save();
+                WorldConfig config;
+                config.seed = 999;
+                config.start_year = from_bce(250);
+                World loaded(config);
+                const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+                REQUIRE_MESSAGE(systems, systems.error);
+                REQUIRE(loaded.load(save));
+                CHECK(*systems.prestige->castro(s.founded) == c);
+                CHECK(loaded.state_hash() == world.state_hash());
+                world.step_days(100);
+                loaded.step_days(100);
+                CHECK(loaded.state_hash() == world.state_hash());
+                next = world.events().events().size();
+                rival_before = s.prestige->castro(s.founded)->rival;
+            }
+        }
+    }
+    CHECK(rivals > 0);
+    CHECK(goes_on > 0);
+    CHECK(saved);
+    MESSAGE("rivals " << rivals << ", closes where a rival goes on " << goes_on);
 }

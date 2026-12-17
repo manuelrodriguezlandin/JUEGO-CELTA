@@ -66,6 +66,13 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 
 **Criterios** (`galsim_prestige_criteria --comprobar`, release, 39 s): R9a 5,5 mandatos al año · R9b 1,4 · R9c 0 en el 1.er año · R9d 16 de 20 del 3.º al 5.º · R11 (20 × 20 años) voz rival 20 de 20, 0 extinguidos; `--largo` (100 × 20) 100 de 100, 97 caen a «Te oyen», 0 extinguidos. **R17:** voz rival con el tirano en los 3 años **27 de 40 (68 %)** (22 en los 2 primeros; año medio 1,9), alguna casa resentida en los 2 primeros años **25 de 40 (62 %)**, con quien cuida **1 de 20 (5 %)**, con quien descuida **10 de 20 (50 %)**: cumplen los cuatro, dos de ellos justos (R17b con una partida de margen; R17d en el límite). «Antes del 3.er/2.º año» se lee como «en los 3/2 primeros años», contando el cierre del primer día de un año en el año anterior: así salen las cifras de Roi (68 % y 62 %). R9e sigue sin cumplir (se mide en la etapa 5 de C1, P659).
 
+## Tras la QA 2 (Uxía, `qa/mando-qa2.md`): punto 6, N1–N6, P702 y P703 (Antía, 17-12)
+
+- **La voz rival dice por qué habla (N1).** El suceso 51 lleva en su byte bajo un `event_kind::rival_code`: 1 nace porque las casas ya no te escuchan («Te oyen»), 3 nace de una casa resentida, 2 el aviso, 0 se calla y 4 sigue (P702, con los cierres tranquilos que ya cuentan y con qué nació). `CastroPrestige::rival_cause` guarda con qué nació, en la huella solo si hay voz rival y en una tercera parte al final del bloque (uno de antes carga y lo deduce del rango). La barra y el parte usan la misma frase (`rival_words`): «voz rival: Alluquius (resentida, habla contra ti en la asamblea)» y «la casa de Alluquius, resentida contigo, habla contra ti en la asamblea». La frase del rango («las casas ya no te hacen caso») solo sale con «Te oyen».
+- **Cada cierre, las casas resentidas y la voz rival (P702)**, con lo que falta según la regla real; **la barra, el umbral de abajo (P703)**.
+- **Cierre:** «por encima de la media» (punto 6); «mandaste a su casa (dos veces)» (N3, la fórmula de Iria); y la casa mandada sale también cuando ya está mal por otra causa (N4, también en `--pruebas`).
+- **Huellas:** ninguna de oro ni de partidas sin mando cambia; tampoco la de `texto_mando` (la demo no llega a la voz rival). Cambian las partidas con voz rival: sucesos 51 nuevos (4) y el código 3.
+
 ## Coste (ADR 0041)
 
 `galsim_bench --fundacion --zonas --mando --perfil --years 10` (opción nueva `--mando`), tres veces: **10,3–10,5 ns por persona-día** (69 vivas de media contando Alto do Castro; unos 24 por persona del castro), el 0,8 % del núcleo; sin mando, 0,6. Presupuesto en 0041: ≤ 50 ns. Lo que pesa es leer el registro del día y el cierre de cada estación (las casas de la asamblea, una vez cada 91 días).
