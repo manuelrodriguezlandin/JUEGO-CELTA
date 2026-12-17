@@ -288,3 +288,71 @@ TEST_CASE("Zones: what the organiser knows comes true, near fields are taken and
         if (z.word == kStrained) CHECK(z.stock < cap * k.strained_share);
     }
 }
+
+TEST_CASE("Zones: the help spreads fields as they fit, picks near sites with room, and quotas and errands follow the season (QA)") {
+    FoundingSetup setup = founding(5);
+    World& world = *setup.world;
+    const ZonesData& d = setup.zones->data();
+    const auto site_of = [&](const char* id) {
+        for (std::size_t s = 0; s < d.sites.size(); ++s) {
+            if (d.sites[s].id == id) return static_cast<std::int64_t>(s);
+        }
+        FAIL("no site " << id);
+        return std::int64_t{-1};
+    };
+    // Fields: never more on a site than fit (hectareas_campo_casa); the rest go further out.
+    const std::vector<OrderRequest> layout = setup.zones->suggested(world, setup.founded, world.days_elapsed() + 1);
+    std::vector<std::int32_t> fields(d.sites.size(), 0);
+    for (const OrderRequest& r : layout) {
+        if (r.params[0] == kField) ++fields[static_cast<std::size_t>(r.params[1])];
+        if (r.params[0] == kWood) CHECK(r.params[1] == site_of("monte_del_castro"));  // near, with room
+        if (r.params[0] == kHunt) CHECK(r.params[1] == site_of("collado"));           // 15 ha is no hunting ground
+        if (r.params[0] == kFish) CHECK(r.params[1] == site_of("pozo_grande"));
+    }
+    std::int32_t total = 0;
+    for (std::size_t s = 0; s < d.sites.size(); ++s) {
+        CHECK(fields[s] <= setup.zones->fields_fit(static_cast<std::uint8_t>(s)));
+        total += fields[s];
+    }
+    CHECK(total > setup.zones->fields_fit(static_cast<std::uint8_t>(site_of("agra_de_abajo"))));
+    submit_all(world, layout);
+    world.step_days(1);
+    // One more field where none fits is turned down.
+    const auto agra = static_cast<std::uint8_t>(site_of("agra_de_abajo"));
+    REQUIRE(setup.zones->fields_on(setup.founded, agra) == setup.zones->fields_fit(agra));
+    OrderRequest extra;
+    extra.kind = order_kind::kZoneMark;
+    extra.day = world.days_elapsed() + 1;
+    extra.target = setup.founded;
+    extra.params = {kField, agra, 0, 0};
+    const OrderId extra_id = world.submit_order(extra);
+    REQUIRE(extra_id != kNoOrder);
+    world.step_days(1);
+    CHECK(world.orders().find(extra_id)->status == OrderStatus::kRejected);
+    CHECK(setup.zones->fields_on(setup.founded, agra) == setup.zones->fields_fit(agra));
+    // June: nobody goes hunting on an errand (out of its months), but the river is still fished (Iria).
+    while (month_of(world.date().day_of_year) != 5) world.step_days(1);
+    const AgendaData& ad = setup.agenda->data();
+    const auto wood_place = static_cast<std::uint8_t>(ad.find_place("bosque") - ad.places.data());
+    const auto river = static_cast<std::uint8_t>(ad.find_place("rio_fuente") - ad.places.data());
+    bool checked = false;
+    for (const PersonId id : adults(world, setup.founded, 20)) {
+        if (setup.zones->foreseen_no(world, id, kErrandFish, river) != kOk) continue;
+        CHECK(setup.zones->foreseen_no(world, id, kErrandHunt, wood_place) == kOutOfSeason);
+        checked = true;
+        break;
+    }
+    CHECK(checked);
+    // The fishing quota counts its season: what was taken over the summer starts again in November.
+    while (month_of(world.date().day_of_year) != 9 || day_of_month(world.date().day_of_year) != 31) world.step_days(1);
+    const auto fish_taken = [&] {
+        Fixed sum = setup.zones->castro(setup.founded)->year_taken[kFish];
+        for (const Zone& z : setup.zones->zones()) sum += z.open && z.kind == kFish ? z.year_taken : Fixed::zero();
+        return sum;
+    };
+    const Fixed before = fish_taken();
+    world.step_days(1);
+    REQUIRE(month_of(world.date().day_of_year) == 10);
+    CHECK(before > Fixed::zero());
+    CHECK(fish_taken() < before);
+}
