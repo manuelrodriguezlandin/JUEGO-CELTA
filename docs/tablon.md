@@ -8,6 +8,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán
+- **Hecho (rama `claude/maqueta-economia-ganado`):** ganado de la maqueta de economía en la proporción del núcleo (`economia.json` × `ganado_inicial`): castro **14 vacas · 34 ovejas · 21 cabras · 11 cerdos** (unas 4 ovejas y cabras por vaca, antes 11). Camalus 2·6·3·1 (le sobran ovejas), Vecius 1·3·2·1 (justo), Veroblius 1·5·2·1; el trato de 2 ovejas y un cabrito sigue cabiendo. Boutius 1·3·2·1, también en la ficha y en «Lo de casa» (7 cabezas, 5 hembras de cría). Rehechas 69, 71 y 75.
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho (rama `claude/maqueta-economia-iria`):** revisión de la v7 (capturas 69–75): **apta con cambios, sin veto**. Rehechas 70–75.
 - **Cambiado:** hoz «nadie las hace aquí» → «el hierro viene de fuera; pocos las hacen bien» (el inventario dice «la hizo Burnus»); «espelta» → «escanda» (es el mismo cultivo en `cultivos.json`); «media oveja» → «un cabrito y algo de grano»; Toutonus ya no cuenta en kilos («Por tanta cebada, no»).
