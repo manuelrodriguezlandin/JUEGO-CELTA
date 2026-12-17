@@ -328,7 +328,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | Secuela | Efecto (propuesta) | Lo que se ve |
 |---|---|---|
 | **Cojera** | Camina más despacio (los minutos a pie ×1,25); rinde ×0,85 en lo que es de pie y de carga (campo, obra, leña, pastoreo); no va con «los que salen» (sí a la puerta, de vigía o al refugio) | Cojea (Xoán); «desde lo del vado, Camalus cojea» |
-| **Mano torpe** | Rinde ×0,8 y hace peor (calidad un escalón menos) en los oficios de mano (tejer, alfarería, herrería, talla, orfebrería) y en la siega; la agenda le da otras tareas si las hay | Vendaje viejo, la mano recogida |
+| **Mano torpe** | Rinde ×0,8 y hace peor (calidad un escalón menos) en los oficios de mano (tejer, alfarería, herrería, talla, orfebrería) y en la siega; la agenda le da otras tareas si las hay | La mano recogida y la cicatriz (un vendaje no dura años) |
 | **Pecho flojo** | Cansa antes (el descanso baja un 10 % más en las tareas duras, `necesidades`) y el mal de pecho le pega más (×1,5) | Tose; «no ha vuelto a ser el mismo» |
 | **Cicatriz** | Ninguno (siempre tras un corte o un pinchazo) | En el cuerpo; en la charla, el orgullo o la vergüenza según cómo fue |
 

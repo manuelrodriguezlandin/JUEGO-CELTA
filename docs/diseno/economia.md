@@ -61,7 +61,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 | **Leña** | Días de lumbre | Castro (leñera común) | Sí (`CastroZones::wood`) | **7 días** al uso del mes (`lena_aviso_dias`, P510) | **14 días** en invierno, 7 el resto |
 | **Piedra y barro** | Cargas (25 kg) | Castro (montón) | Sí (`stone`) | Lo que piden las obras aprobadas en curso | Lo de la siguiente obra prevista |
 | **Herramientas** | Piezas, con su estado | Casa | No (O1–O2 de `objetos-e-inventario.md`) | Una por tarea que hace la casa | Una de repuesto de la que más se gasta |
-| **Sal** `[→ IRIA: de dónde llega la sal a Castrolandín y en qué forma]` | Kilos | Casa | No | `[→ IRIA]` | `[→ IRIA]` |
+| **Sal** (Iria: solo llega de la costa, por el valle del Umia hacia la ría de Arousa; no se produce en el interior [RECONSTRUCCIÓN]; en qué forma llegaba, [SIN VERIFICAR]; la sal gema de Estrabón, fuera del juego) | Kilos | Casa | No | Lo que pide la matanza de noviembre para curar la carne (equilibrio) | +1 matanza (equilibrio) |
 | **Tejidos, cerámica, metal (bronce, hierro), oro** | Piezas | Casa o persona | No | — (no se comen) | — |
 | **Deudas y favores** | Jornadas, cabezas o cosas, con a quién | Casa | No | — | — |
 
@@ -128,7 +128,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 | Más del doble del margen (le sobra) | ×0,5 |
 | No la usa (no tiene en qué) | ×0,2 |
 
-- **El valor de uso** de partida de cada cosa es un dato de `economia.json` medido en **días de comida de una casa media** (la ayuda de lectura de §4.3): 1 kg de grano ≈ 0,1 días; una oveja ≈ `[→ IRIA: equivalencias documentadas o analogías; si no las hay, equilibrio del estudio marcado como tal]`; una hoz ≈ … Ninguna cifra se pone hasta que Iria diga qué hay.
+- **El valor de uso** de partida de cada cosa es un dato de `economia.json` medido en **días de comida de una casa media** (la ayuda de lectura de §4.3): 1 kg de grano ≈ 0,1 días; una oveja ≈ …; una hoz ≈ …. **Iria (17-12): no hay ninguna equivalencia documentada en el Noroeste** [CONSENSO sobre la ausencia]; todas las cifras serán **equilibrio** marcado como tal. Base para fijarlas: **el tiempo de trabajo** que cuesta conseguir cada cosa (el hierro, el carbón y los días del herrero para una hoz; los días de camino para la sal; las jornadas de bateo y de taller para un adorno) y, para lo grande (dotes, compensaciones), el ganado como cuenta, por analogía (Tácito, *Germ.* 5 y 21; Homero, *Il.* VI 234–236 y XXIII 702–703) (`historia/04-hierro-castreno/intercambio-y-trueque.md` §3).
 - **Tiempo y estación:** el grano vale más en la primavera de un año malo que en agosto (porque el semáforo de todos baja), y la leña más en invierno. No hace falta regla aparte: lo da la necesidad.
 - **La calidad** (herramientas, tejidos, adornos; `habilidades.md`): multiplica el valor de uso (×0,6 una mala, ×1,4 una muy buena; propuesta).
 
@@ -174,7 +174,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 | **Distancia y rutas** | El camino es parte del trato: quien lo lleva pide sus jornadas (2 por día de camino de ida y vuelta, en lo que pide) |
 | **Estación** | Por la necesidad (el grano en primavera) y por el camino (en invierno los caminos y los vados, `monte.md`, `mapa`: un día más de camino) |
 | **Riesgo** | Un camino con robos recientes (`conflictos.md` §8): quien lleva pide más o no va; una cesta grande atrae a los ladrones (W1) |
-| **Un regalo antes** | Un regalo (§6.3) abre la puerta: exigencia −0,1 en el trato siguiente con quien lo recibió (el regalo obliga, `cooperacion-y-conflicto.md` §4) |
+| **Un regalo antes** | Un regalo (§6.3) abre la puerta: exigencia −0,1 en el trato siguiente con quien lo recibió (el regalo entre castros obliga, `cooperacion-y-conflicto.md` §4, [RECONSTRUCCIÓN]) |
 
 ## 6. El comercio con otro castro (decidido, 33; detalle P678)
 
@@ -197,13 +197,13 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 
 - **Regalar a un vecino** (decidido, matiz 6): sale del almacén (la reserva apartada o, por asamblea, de las casas) y cuesta de verdad. Baja el recelo de ese vecino (−5 a −15) y **obliga a corresponder**: en el año siguiente, el vecino devuelve algo de valor parecido o pierde fama (`conflictos.md` §8). Prestigio: causa 13 (`modos-de-juego.md` §4.10.2 bis).
 - **Acoger a un huésped:** quien llega de fuera come de la casa que lo acoge (o de la reserva, si lo acoge el castro) y se va con un regalo pequeño. Prestigio: causa 14. No acogerlo es una ofensa al vecino (+5 de recelo).
-- **Base:** [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §4; Diodoro V 34, 1, celtíberos; Tácito, *Germ.* 21, analogía). Sin téseras antes de Roma (ídem §5.4).
+- **Base:** [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §4; Diodoro V 34, 1, celtíberos; Tácito, *Germ.* 21, analogía). Sin téseras antes de Roma (ídem §5.4). **Matiz de Iria:** Tácito (*Germ.* 21) dice que con el huésped los regalos «ni se cuentan ni obligan» (*nec data imputant nec acceptis obligantur*). Por eso el regalo pequeño al huésped **no** crea deuda: da fama a quien acoge y abre la puerta a tratos y bodas; lo que obliga a corresponder es el regalo de castro a castro (`intercambio-y-trueque.md` §6).
 
 ### 6.4 Lo que no está aún (huecos)
 
-- **Lugares de intercambio** (¿hay sitios o días de encuentro entre castros, ferias, santuarios?): `[→ IRIA]`. Hasta saberlo, el trato se hace en el castro del otro o en el tuyo.
-- **Comercio exterior** (barcos púnicos en la costa, ss. V–II a. C., `guerra-creencias-y-comercio.md` §5.2 y su «implicación 6»): Castrolandín está en el interior (Cuntis); si llega, es por intermediarios. `[→ IRIA: qué llega al interior de la ría de Arousa y por quién]`.
-- **Las láminas de plata** de Estrabón (III 3, 7) como medio de pago en el interior: `[→ IRIA: si vale para el Noroeste del 300 a. C. o es más tardío]`. Si vale, la plata es una cosa más en las cestas, apreciada por todos (necesidad ×1 siempre), no una moneda.
+- **Lugares de intercambio (Iria, 17-12):** no se conoce ningún mercado, feria ni santuario de intercambio antes de Roma [SIN VERIFICAR que no los hubiera]; las ferias son medievales y modernas (anacronismo en el Hierro). Se trata **en las visitas, las bodas, los banquetes y las fiestas**, en el castro del otro o en el tuyo, y por los **pasos entre valles** (Castroloureiro, «los del paso») [RECONSTRUCCIÓN] (`intercambio-y-trueque.md` §5).
+- **Comercio exterior** (barcos púnicos en la costa, ss. V–II a. C., `guerra-creencias-y-comercio.md` §5.2 y su «implicación 6»): Castrolandín está en el interior (Cuntis); si llega, es por intermediarios, «los de la costa». **Iria (17-12):** al interior llegan, por la costa, **sal**, **moluscos** (fase avanzada, [CONSENSO]), **cuentas de vidrio** (hay en Castrolandín; fecha [SIN VERIFICAR]) y metal; la cerámica y los objetos púnicos se quedan casi siempre en la costa. Quién los traía, [RECONSTRUCCIÓN]: los de la costa, en visitas y bodas (`intercambio-y-trueque.md` §4).
+- **Las láminas de plata** de Estrabón (III 3, 7): **Iria (17-12): no valen para el 300 a. C.** Estrabón escribe hacia el cambio de era y los lingotes de plata que se relacionan con el pasaje (Calvos de Randín) son de comienzos de la presencia romana. En una partida del 300 a. C., sin plata en las cestas; desde la **fase final** (finales del s. II a. C.), la plata es una cosa más, apreciada por todos (necesidad ×1 siempre), nunca una moneda (`intercambio-y-trueque.md` §1).
 
 ## 7. Dentro del castro: ayuda, deuda y trueque (decidido, 34a; detalle P680)
 
@@ -230,8 +230,13 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 ## 8. El oro y la orfebrería (decidido, 35a): el sitio que queda
 
 - **Qué será** (decidido): un recurso con su sitio (arenas de ciertos ríos), su método según la época (bateo antes de Roma), un oficio con su aprendizaje (orfebrería: habilidad, maestro y aprendiz, herramientas, calidad) y lo que se hace con él (adornos pequeños al principio; torques, arracadas y diademas hacia los ss. II–I a. C.).
-- **Qué hace en la economía:** es una cosa más en las cestas, con un valor de uso alto para todos (adorno, regalo de prestigio, dote) y poca necesidad práctica (nadie pasa hambre por no tenerlo): sirve para **regalos, dotes y tratos grandes**, no para comer. Un adorno de oro regalado da prestigio a quien lo regala y obliga mucho.
-- **Huecos** `[→ IRIA, en curso]`: ríos auríferos cerca de Castrolandín y su rendimiento; quién bateaba (Estrabón III 2, 9 dice que las mujeres, entre los ártabros, con su fiabilidad debatida); herramientas y talleres del orfebre; cuánto oro y en qué piezas en el 300 a. C.; cómo se aprendía. **Ninguna cifra hasta entonces.**
+- **Qué hace en la economía:** es una cosa más en las cestas, con un valor de uso alto para todos (adorno, regalo de prestigio, dote) y poca necesidad práctica (nadie pasa hambre por no tenerlo): sirve para **regalos, dotes y tratos grandes**, no para comer (las dotes documentadas por analogía son de ganado; el oro en la dote es [RECONSTRUCCIÓN], y solo desde los ss. II–I a. C.). Un adorno de oro regalado da prestigio a quien lo regala y obliga mucho.
+- **Lo que trae Iria (17-12, `historia/04-hierro-castreno/oro-y-orfebreria.md` §8):**
+  - **Ríos con oro cerca de Castrolandín:** ninguno comprobado (Umia, Gallo, Ulla: [SIN VERIFICAR]); las *aureanas* trabajaron en la provincia de Pontevedra hasta los años cuarenta y el tesoro de Caldas está a 8 km, pero sin dato del río. **Pregunta de rumbo para el director** (oro-y-orfebreria §8.4, 1).
+  - **Bateo:** 0,3 g por jornada en un río con oro (0,1–1), solo en verano, de sol a sol; 0 sin oro [RECONSTRUCCIÓN entre las *aureanas* del Sil con mercurio, 2–3 g/día, y la estimación sin mercurio de 12–14 g por verano; Vázquez Varela 1995]. Útiles: pala o azada corta y criba de cestería (Estrabón III 2, 9); sin mercurio antes de Roma. Lo hacían mujeres en las dos fuentes (tendencia, no regla).
+  - **Orfebre:** crisol, lingotera, fuelle o caña, tenazas, martillos, yunque pequeño, punzones, compás, cera y arcilla fina (Armbruster y Perea 2000: 102–103); sin hilera (los hilos se retuercen de una tira). Ninguno residente en un castro pequeño hacia el 300 a. C.
+  - **Oro en el 300 a. C.:** casi ninguno; como mucho un adorno pequeño traído de fuera. Las piezas de oro de Castrolandín (arracada de 0,6 g y placa de oro y plata de 7 g) son de la **fase final**.
+  - **Sin minas antes de Roma.**
 - **Diseño detallado:** en `oro-y-orfebreria.md` (o en `habilidades.md`), cuando llegue la investigación.
 
 ## 9. Interacción con otros sistemas y etapas
