@@ -634,6 +634,15 @@ Fixed NeedsSystem::level_at(const World& world, PersonId id, std::size_t slot) c
                    slot > agenda_code::kAfternoon && weather_today(world).heat);
 }
 
+Fixed NeedsSystem::level_today(const World& world, PersonId id, std::size_t slot) const noexcept {
+    const PersonNeeds* n = person(id);
+    if (n == nullptr) return Fixed::from_int(100);
+    const std::int64_t today = world.days_elapsed();
+    const Fixed dawn = id <= dawn_.size() && dawn_[id - 1].day == today ? dawn_[id - 1].level : n->rest;
+    return run_day(world, id, dawn, slot, day_costs(month_of(world.date().day_of_year)), nullptr,
+                   slot > agenda_code::kAfternoon && weather_today(world).heat);
+}
+
 Fixed NeedsSystem::factor_for(Fixed level) const noexcept {
     const NeedsParams& p = data_.params;
     if (level >= p.level_full_work) return Fixed::one();
@@ -1176,6 +1185,8 @@ void NeedsSystem::on_day(World& world) {
         const Extras extras{rested_enough ? extras_[static_cast<std::size_t>(it - settlements_.begin())] : Fixed::zero(),
                             walk[site_code]};
         const Fixed end = run_day(world, id, n.rest, agenda_code::kSlots, costs, &extras, weather.heat);
+        if (dawn_.size() < id) dawn_.resize(all.size());
+        dawn_[id - 1] = Dawn{today, n.rest};
         // The health reads the morning of today (n.rest) before the night.
         HouseHealth house = house_of(id);
         if (!bedridden(id) && age >= minding_age) --house.able_carers;  // someone else must care

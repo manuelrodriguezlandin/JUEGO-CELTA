@@ -2090,23 +2090,56 @@ LIFE_PARAMETERS = {
     "aviso_comida_dias": ("dias", 0, 120, "int"),
     "aviso_comida_dias_ultimo": ("dias", 0, 120, "int"),
     "aviso_comida_rearme": ("dias", 0, 365, "int"),
+    "ayuda_dias_misma_persona": ("dias", 0, 60, "int"),
+    "ayuda_max_semana": ("peticiones", 0, 7, "int"),
+    "ayuda_parentesco_max": ("generaciones", 0, 4, "int"),
+    "como_esta_rearme": ("dias", 0, 30, "int"),
 }
+LIFE_LISTS = {"ayuda_actividades"}
 
 
 def check_life(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::life_from_json (sim/src/life.cpp), file vida.json (ADR 0053)."""
     seen: dict = {}
+    lists: set = set()
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"}
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
         where = f"{rel}[{i}] ({rec.get('id')})"
+        if rec.get("tipo") == "lista":
+            # ayuda_actividades (P546): known activities of actividades.json, not descansar, not repeated.
+            if rec.get("id") not in LIFE_LISTS:
+                errors.append(f"{where}: lista desconocida")
+                continue
+            if rec.get("id") in lists:
+                errors.append(f"{where}: lista repetida")
+            lists.add(rec.get("id"))
+            values = rec.get("valores")
+            if not isinstance(values, list):
+                errors.append(f"{where}: falta la lista 'valores'")
+                continue
+            names: set = set()
+            for v in values:
+                if v not in activities:
+                    errors.append(f"{where}: actividad desconocida en actividades.json: {v!r}")
+                elif v == "descansar":
+                    errors.append(f"{where}: 'descansar' no es una tarea con la que ayudar")
+                elif v in names:
+                    errors.append(f"{where}: actividad repetida {v!r}")
+                names.add(v)
+            continue
         if rec.get("tipo") != "parametro":
-            errors.append(f"{where}: 'tipo' debe ser 'parametro'")
+            errors.append(f"{where}: 'tipo' debe ser 'parametro' o 'lista'")
             continue
         check_named_parameters(rel, where, rec, LIFE_PARAMETERS, seen, errors)
     for rid in LIFE_PARAMETERS:
         if rid not in seen:
             errors.append(f"{rel}: falta el parámetro {rid}")
+    for rid in LIFE_LISTS - lists:
+        errors.append(f"{rel}: falta la lista {rid}")
     if seen.get("semanas_sobra", 0) < seen.get("semanas_escasez", 0):
         errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
 

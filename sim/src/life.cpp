@@ -11,6 +11,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/orders.hpp"
 
 namespace galsim {
@@ -64,7 +65,12 @@ constexpr ParamSlot kLifeParameters[] = {
     {"aviso_comida_dias", "dias", &LP::food_warn_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
     {"aviso_comida_dias_ultimo", "dias", &LP::food_warn_last_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
     {"aviso_comida_rearme", "dias", &LP::food_warn_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(365)},
+    {"ayuda_dias_misma_persona", "dias", &LP::help_same_person_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
+    {"ayuda_max_semana", "peticiones", &LP::help_max_week, nullptr, -1, Fixed::lit(0), Fixed::lit(7)},
+    {"ayuda_parentesco_max", "generaciones", &LP::help_kinship, nullptr, -1, Fixed::lit(0), Fixed::lit(4)},
+    {"como_esta_rearme", "dias", &LP::how_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
 };
+constexpr std::string_view kHelpList = "ayuda_actividades";
 
 // Stream ids: a fixed tag, the purpose (the motive, or 16 + slot for a chat),
 // the person and the day. Never renumber.
@@ -80,7 +86,7 @@ constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlots
     {2, 1},    // the assembly: in the evening
     {2, 1},    // how are you
     {0, 2},    // food: at home
-    {0, 1},    // help: while working
+    {1, 0},    // help: at the task, the afternoon first (P546)
     {-1, -1},  // chat: any free slot, drawn slot by slot
 }};
 
@@ -91,18 +97,40 @@ bool alive_in(const World& world, PersonId id, SettlementId castro) {
 
 }  // namespace
 
-LifeLoadResult life_from_json(const json::Value& document) {
+LifeLoadResult life_from_json(const json::Value& document, const AgendaData& agenda) {
     if (text_of(document.find("esquema")) != "vida") return fail("vida: expected \"esquema\": \"vida\"");
     const json::Value* records = document.find("registros");
     if (records == nullptr || !records->is_array()) return fail("vida: missing \"registros\" array");
     LifeData data;
     std::array<bool, std::size(kLifeParameters)> seen{};
     std::uint64_t h = kHashSeed;
+    bool list_seen = false;
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& r = records->items()[i];
         const std::string id = text_of(r.find("id"));
         const std::string where = "vida: registros[" + std::to_string(i) + "] (" + id + ")";
-        if (text_of(r.find("tipo")) != "parametro") return fail(where + ": \"tipo\" must be \"parametro\"");
+        if (text_of(r.find("tipo")) == "lista") {
+            // ayuda_actividades (P546): known activities of the agenda, not "descansar", not repeated.
+            if (id != kHelpList) return fail(where + ": unknown list");
+            if (list_seen) return fail(where + ": repeated list");
+            list_seen = true;
+            const json::Value* values = r.find("valores");
+            if (values == nullptr || !values->is_array()) return fail(where + ": missing \"valores\" array");
+            data.help_activities.assign(agenda.activities.size(), false);
+            h = mix_text(h, id);
+            for (std::size_t k = 0; k < values->size(); ++k) {
+                const std::string name = text_of(&values->items()[k]);
+                const Activity* a = agenda.find_activity(name);
+                if (a == nullptr) return fail(where + ": unknown activity \"" + name + "\"");
+                const auto code = static_cast<std::size_t>(a - agenda.activities.data());
+                if (code == agenda_code::kRest) return fail(where + ": \"descansar\" is not a task to help with");
+                if (data.help_activities[code]) return fail(where + ": repeated activity \"" + name + "\"");
+                data.help_activities[code] = true;
+                h = mix_text(h, name);
+            }
+            continue;
+        }
+        if (text_of(r.find("tipo")) != "parametro") return fail(where + ": \"tipo\" must be \"parametro\" or \"lista\"");
         std::size_t slot = std::size(kLifeParameters);
         for (std::size_t p = 0; p < std::size(kLifeParameters); ++p) {
             if (kLifeParameters[p].id == id) slot = p;
@@ -130,6 +158,7 @@ LifeLoadResult life_from_json(const json::Value& document) {
     for (std::size_t p = 0; p < std::size(kLifeParameters); ++p) {
         if (!seen[p]) return fail("vida: missing parameter " + std::string(kLifeParameters[p].id));
     }
+    if (!list_seen) return fail("vida: missing list " + std::string(kHelpList));
     if (data.params.spare_weeks < data.params.short_weeks) return fail("vida: semanas_sobra must be >= semanas_escasez");
     data.fingerprint = h;
     LifeLoadResult result;
@@ -137,13 +166,13 @@ LifeLoadResult life_from_json(const json::Value& document) {
     return result;
 }
 
-LifeLoadResult load_life(const std::string& path) {
+LifeLoadResult load_life(const std::string& path, const AgendaData& agenda) {
     const json::ParseResult parsed = json::parse_file(path);
     if (!parsed) {
         return fail(path + ":" + std::to_string(parsed.error.line) + ":" + std::to_string(parsed.error.column) + ": " +
                     parsed.error.message);
     }
-    LifeLoadResult result = life_from_json(*parsed.value);
+    LifeLoadResult result = life_from_json(*parsed.value, agenda);
     if (!result) result.error = path + ": " + result.error;
     return result;
 }
@@ -286,25 +315,92 @@ void LifeSystem::draw_approaches(World& world) {
             housemates.push_back(id);
         }
     }
+    // Her level at the start of each slot of today, with today's real plan
+    // (the needs already ran: level_today), and whether her body cut today
+    // (fever or mal de pecho at dawn, or very tired or exhausted in a slot:
+    // the same as life_cuts).
+    std::array<Fixed, agenda_code::kSlots> level{};
+    level.fill(Fixed::from_int(100));
+    bool body_cut = outlook_.ill;
+    if (needs_ != nullptr && needs_->person(led_) != nullptr) {
+        for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+            level[s] = needs_->level_today(world, led_, s);
+            body_cut = body_cut || level[s] < needs_->data().params.level_very;
+        }
+    }
+    const auto worn_out = [&](std::size_t slot) {
+        return needs_ != nullptr && level[slot] < needs_->data().params.level_very;
+    };
+    // The approaches of the last days, from the event log (no state of their own).
+    const std::int64_t look_back = std::max<std::int64_t>({p.help_same_person_days, 7, p.how_rearm_days});
+    std::vector<PersonId> recent_helpers;
+    std::int32_t helps_week = 0;
+    std::uint8_t last_how = 0;  // the worst "¿cómo estás?" within como_esta_rearme days
+    for (const Event& e : world.events().between(today - look_back, today - 1)) {
+        if (e.kind != event_kind::kApproach || e.object != led_) continue;
+        const std::uint8_t motive = approach_code::motive_of(e.value);
+        if (motive == approach_code::kHelp) {
+            if (e.day > today - p.help_same_person_days) recent_helpers.push_back(static_cast<PersonId>(e.subject));
+            if (e.day > today - 7) ++helps_week;
+        } else if (motive == approach_code::kHowAreYou && e.day > today - p.how_rearm_days) {
+            last_how = std::max(last_how, approach_code::detail_of(e.value));
+        }
+    }
     std::array<bool, agenda_code::kSlots> taken{};
     std::int32_t count = 0;
-    const auto add = [&](std::uint8_t motive, PersonId who, std::size_t slot) {
+    const auto add = [&](std::uint8_t motive, PersonId who, std::size_t slot, std::uint8_t detail) {
         taken[slot] = true;
         ++count;
-        today_.push_back(Approach{who, motive, static_cast<std::uint8_t>(slot)});
+        today_.push_back(Approach{who, motive, static_cast<std::uint8_t>(slot), true, detail});
     };
     const auto pick = [](const std::vector<PersonId>& from, Rng& rng) {
         return from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
     };
+    const Ancestry mine_kin(world.people(), led_, std::min(p.help_kinship, Ancestry::kMaxDepth));
+    // Who may ask her for a hand in `slot` (P546): someone at her place with a
+    // task of ayuda_actividades (not a combined one), from her house or near
+    // kin, who did not ask her in the last ayuda_dias_misma_persona days;
+    // never to her ill, with a recent catarro or very tired in the slot, never
+    // from someone ill. With `expected`, the plans before her decisions.
+    const auto help_candidates = [&](std::size_t slot, bool expected) {
+        std::vector<PersonId> who;
+        if (outlook_.ill || outlook_.recent || worn_out(slot)) return who;
+        const auto plan_of = [&](PersonId id) { return expected ? agenda_->expected(id, slot) : agenda_->plan(id, slot); };
+        const SlotPlan* here = plan_of(led_);
+        if (here == nullptr) return who;
+        for (const PersonId id : world.people().living()) {
+            if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
+            const SlotPlan* theirs = plan_of(id);
+            if (theirs == nullptr || theirs->place != here->place || theirs->activity == here->activity ||
+                theirs->secondary != agenda_code::kRest || theirs->activity >= data_.help_activities.size() ||
+                !data_.help_activities[theirs->activity]) {
+                continue;
+            }
+            if (std::find(recent_helpers.begin(), recent_helpers.end(), id) != recent_helpers.end()) continue;
+            if (house == kNobody || agenda_->household_of(id) != house) {
+                const std::optional<Kinship> k =
+                    kinship(mine_kin, Ancestry(world.people(), id, std::min(p.help_kinship, Ancestry::kMaxDepth)));
+                if (!k || k->up_a + k->up_b > p.help_kinship) continue;
+            }
+            if (!expected && agenda_->check_slot(world, led_, slot, theirs->activity, theirs->place) != slot_check::kOk) {
+                continue;
+            }
+            who.push_back(id);
+        }
+        return who;
+    };
     // The motives in priority order, each once a day at most (P474).
     for (std::uint8_t motive = approach_code::kCareForMe; motive <= approach_code::kHelp; ++motive) {
         if (count >= p.max_per_day) break;
+        if (motive == approach_code::kHelp && helps_week >= p.help_max_week) continue;  // P546
         Rng rng = world.stream(stream_key(motive, led_, today));
         if (!rng.chance(p.chance[motive])) continue;
         for (const std::int8_t s : kSlotsOf[motive]) {
             const auto slot = static_cast<std::size_t>(s);
             if (taken[slot]) continue;
             std::vector<PersonId> who;
+            std::uint8_t detail = 0;
+            bool slot_done = false;  // no other slot for this motive today
             switch (motive) {
                 case approach_code::kCareForMe:
                     for (const PersonId id : outlook_.bedridden) {
@@ -315,7 +411,13 @@ void LifeSystem::draw_approaches(World& world) {
                     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, today + 1)) who = housemates;
                     break;
                 case approach_code::kHowAreYou:
-                    if (outlook_.ill || outlook_.recent || outlook_.worn_out) who = housemates;
+                    // P547: ill, a recent catarro, or very tired in the slot it is said in;
+                    // not again within como_esta_rearme days unless she got worse.
+                    detail = outlook_.ill ? how_code::kIll
+                             : outlook_.recent ? how_code::kCatarro
+                             : worn_out(slot)  ? how_code::kWornOut
+                                               : 0;
+                    if (detail != 0 && detail > last_how) who = housemates;
                     break;
                 case approach_code::kFood:
                     if (outlook_.food_asker != led_ && alive_in(world, outlook_.food_asker, castro_) &&
@@ -324,29 +426,35 @@ void LifeSystem::draw_approaches(World& world) {
                     }
                     break;
                 case approach_code::kHelp: {
-                    const SlotPlan* mine = agenda_->expected(led_, slot);
-                    for (const PersonId id : housemates) {
-                        const SlotPlan* theirs = agenda_->expected(id, slot);
-                        if (theirs == nullptr || theirs->activity == agenda_code::kRest) continue;
-                        if (mine != nullptr && mine->activity == theirs->activity && mine->place == theirs->place) continue;
-                        if (agenda_->check_slot(world, led_, slot, theirs->activity, theirs->place) != slot_check::kOk) {
-                            continue;
-                        }
-                        who.push_back(id);
+                    // P546: someone at the same place as she really is, now, at a
+                    // task of the list. The afternoon is tried first, but whether
+                    // it falls back to the morning is read from the expected plans
+                    // (before her decisions), so a decision of the afternoon never
+                    // changes the morning already lived.
+                    if (slot == agenda_code::kMorning) {
+                        who = help_candidates(slot, false);
+                    } else if (!help_candidates(slot, true).empty()) {
+                        who = help_candidates(slot, false);
+                        slot_done = true;  // the afternoon or nothing
                     }
                     break;
                 }
                 default: break;
             }
-            if (who.empty()) continue;
-            add(motive, pick(who, rng), slot);
+            if (who.empty()) {
+                if (slot_done) break;
+                continue;
+            }
+            const PersonId chosen = pick(who, rng);
+            if (motive == approach_code::kHelp) detail = agenda_->plan(chosen, slot)->activity;
+            add(motive, chosen, slot, detail);
             break;
         }
     }
     // Whoever comes up to her has to be where she really is (her decisions
-    // and routines of the day included): at dawn everybody is still at home,
-    // and a housemate who asks for a hand comes to fetch her; any other
-    // approach whose person is somewhere else falls (QA of M1: "ir río" in
+    // and routines of the day included): at dawn everybody is still at home;
+    // any approach whose person is somewhere else falls (P546: a hand is only
+    // asked by whoever is with her) (QA of M1: "ir río" in
     // the afternoon and a chat from someone at home). It only reads the plans
     // of its own slot, so a slot already lived never changes.
     const auto same_place = [&](PersonId who, std::size_t slot) {
@@ -355,7 +463,7 @@ void LifeSystem::draw_approaches(World& world) {
         return mine != nullptr && theirs != nullptr && mine->place == theirs->place;
     };
     std::erase_if(today_, [&](const Approach& a) {
-        const bool fall = a.slot != 0 && a.motive != approach_code::kHelp && !same_place(a.who, a.slot);
+        const bool fall = a.slot != 0 && !same_place(a.who, a.slot);
         if (fall) taken[a.slot] = false;
         return fall;
     });
@@ -381,18 +489,20 @@ void LifeSystem::draw_approaches(World& world) {
             }
         }
         if (who.empty()) continue;
-        add(approach_code::kChat, pick(who, rng), slot);
+        add(approach_code::kChat, pick(who, rng), slot, 0);
     }
     std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
-    // Only the first charlas_que_cortan chats of the day stop the time (P501).
+    // Only the first charlas_que_cortan chats of the day stop the time (P501),
+    // and "¿cómo estás?" only on a day her body did not cut already (P547).
     std::int32_t chats = 0;
     for (Approach& a : today_) {
+        if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
         if (a.motive != approach_code::kChat) continue;
         a.cuts = chats < p.chats_that_cut;
         ++chats;
     }
     for (const Approach& a : today_) {
-        world.record_event(event_kind::kApproach, a.who, led_, approach_code::value(a.motive, a.slot));
+        world.record_event(event_kind::kApproach, a.who, led_, approach_code::value(a.motive, a.slot, a.detail));
     }
 }
 

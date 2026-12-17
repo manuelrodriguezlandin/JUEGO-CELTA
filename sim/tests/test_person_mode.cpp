@@ -96,7 +96,14 @@ TEST_CASE("V2 and V3: a led day with decisions repeats from its orders and survi
                                               "hablar " + std::to_string(other) + " ayuda"};
     const std::vector<std::string> rest = {"seguir", "comer-poco", "seguir", "velar", "seguir", "dormir-aqui",
                                            "dias 3", "soltar", "dia 2"};
-    run(*straight, morning, out);
+    std::ostringstream morning_out;
+    run(*straight, morning, morning_out);
+    // «hablar» with someone who is not with her is said before spending anything (QA 2 of Uxía).
+    std::int64_t absent = 0;
+    for (std::size_t at = morning_out.str().find("no está contigo ahora"); at != std::string::npos;
+         at = morning_out.str().find("no está contigo ahora", at + 1)) {
+        ++absent;
+    }
     // V3: the same game cut in the afternoon, saved and loaded.
     std::unique_ptr<text::TextGame> cut = new_game(7);
     run(*cut, {"dia 30"}, out);
@@ -124,7 +131,7 @@ TEST_CASE("V2 and V3: a led day with decisions repeats from its orders and survi
     CHECK(again->world().state_hash() == straight->world().state_hash());
     std::int64_t talks = count_events(straight->world(), event_kind::kConversation, id) +
                          count_events(straight->world(), event_kind::kHelpAsked, id);
-    CHECK(talks == 2);
+    CHECK(talks + absent == 2);
 }
 
 TEST_CASE("V4: a decision never changes what was already lived (everyone's slots)") {

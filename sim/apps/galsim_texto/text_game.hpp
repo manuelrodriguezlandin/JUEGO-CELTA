@@ -171,7 +171,8 @@ private:
     void show_work(std::string_view number, std::ostream& out) const;
     void build_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     void send_build(OrderRequest request, std::ostream& out);
-    std::string sleeps_text(PersonId member) const;       // "bajo su techo", "en un abrigo"...
+    // "bajo su techo", "en un abrigo"... from `from` (the lived copy at night) or the world's construction.
+    std::string sleeps_text(PersonId member, const ConstructionSystem* from = nullptr) const;
     std::string house_state_text(PersonId member) const;
     // The needs worth telling the organizer (P382): "muy cansada", "agotada",
     // "hambrienta", "mucho frío"; empty if none.
@@ -193,7 +194,7 @@ private:
     std::string unique_name(PersonId id) const;
     std::string when_words() const;
     std::string kin_words(PersonId child, PersonId minder) const;
-    std::string approach_words(PersonId who, std::uint8_t motive) const;
+    std::string approach_words(const LifeSystem::Approach& a) const;
     // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P477): slot after
     // slot until a cut, the night or what they wait for.
     enum class Run { kFollow, kUntilDone, kWaitPerson, kWaitRain, kWaitNight };

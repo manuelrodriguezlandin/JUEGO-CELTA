@@ -539,3 +539,54 @@ TEST_CASE("Every catarro and mal de pecho of the castro is told with its cause (
     }
     CHECK(colds > 5);
 }
+
+TEST_CASE("The news of the report go in date order") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(7), error);
+    REQUIRE(game != nullptr);
+    std::ostringstream out;
+    game->intro(out);
+    for (int i = 0; i < 4; ++i) REQUIRE(game->execute("seguir", out));
+    // Every dated line of a «Novedades» block ("  - 3 de abril de 300 a. C.: ...") is not before the one above it.
+    static constexpr std::string_view kMonths[] = {"enero", "febrero", "marzo",      "abril",   "mayo",      "junio",
+                                                   "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre"};
+    const auto day_of = [&](std::string_view line) -> long {
+        // day, month, year (BCE: larger is earlier)
+        const std::size_t colon = line.find(" a. C.: ");
+        if (line.rfind("  - ", 0) != 0 || colon == std::string_view::npos) return -1;
+        const std::string_view date = line.substr(4, colon - 4);
+        const std::size_t de1 = date.find(" de ");
+        const std::size_t de2 = date.find(" de ", de1 + 4);
+        if (de1 == std::string_view::npos || de2 == std::string_view::npos) return -1;
+        const long day = std::stol(std::string(date.substr(0, de1)));
+        const std::string_view month = date.substr(de1 + 4, de2 - de1 - 4);
+        const long year = std::stol(std::string(date.substr(de2 + 4)));
+        long m = -1;
+        for (std::size_t k = 0; k < 12; ++k) {
+            if (kMonths[k] == month) m = static_cast<long>(k);
+        }
+        if (m < 0) return -1;
+        return (100000 - year) * 400 + m * 32 + day;
+    };
+    std::istringstream lines(out.str());
+    std::string line;
+    bool in_news = false;
+    long previous = -1;
+    std::size_t dated = 0;
+    while (std::getline(lines, line)) {
+        if (line == "Novedades:") {
+            in_news = true;
+            previous = -1;
+            continue;
+        }
+        if (in_news && line.rfind("  - ", 0) != 0) in_news = false;
+        if (!in_news) continue;
+        const long when = day_of(line);
+        if (when < 0) continue;
+        CHECK_MESSAGE(when >= previous, line);
+        previous = when;
+        ++dated;
+    }
+    MESSAGE("dated news lines: " << dated);
+    CHECK(dated > 10);
+}

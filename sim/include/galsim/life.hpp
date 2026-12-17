@@ -64,13 +64,21 @@ inline constexpr std::uint8_t kFood = 4;       // a house short of food asks her
 inline constexpr std::uint8_t kHelp = 5;       // a housemate asks for a hand with their task (talk "ayuda")
 inline constexpr std::uint8_t kChat = 6;       // someone working at the same place comes to talk
 inline constexpr std::uint8_t kMotives = 7;
-// kApproach value: motive | slot << 8.
-constexpr std::int64_t value(std::uint8_t motive, std::size_t slot) noexcept {
-    return motive | (static_cast<std::int64_t>(slot) << 8);
+// kApproach value: motive | slot << 8 | detail << 16.
+constexpr std::int64_t value(std::uint8_t motive, std::size_t slot, std::uint8_t detail = 0) noexcept {
+    return motive | (static_cast<std::int64_t>(slot) << 8) | (static_cast<std::int64_t>(detail) << 16);
 }
 constexpr std::uint8_t motive_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>(value & 0xFF); }
 constexpr std::size_t slot_of(std::int64_t value) noexcept { return static_cast<std::size_t>((value >> 8) & 0xFF); }
+constexpr std::uint8_t detail_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>((value >> 16) & 0xFF); }
 }  // namespace approach_code
+// Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
+// mildest: a new one comes before como_esta_rearme days only if it is worse.
+namespace how_code {
+inline constexpr std::uint8_t kWornOut = 1;  // below umbral_muy in the slot: "Se te ve rendida."
+inline constexpr std::uint8_t kCatarro = 2;  // a catarro in the last dias_enfermedad_reciente days: "Te hemos visto mal."
+inline constexpr std::uint8_t kIll = 3;      // fever or mal de pecho: "Te hemos visto mal."
+}  // namespace how_code
 
 // What cuts the time (§7.2). Fixed codes: only append.
 namespace cut_code {
@@ -123,6 +131,10 @@ struct LifeParams {
     std::int32_t food_warn_days = 14;      // aviso_comida_dias: El común stops when a house is left with this (P522)
     std::int32_t food_warn_last_days = 7;  // aviso_comida_dias_ultimo: and again with this
     std::int32_t food_warn_rearm_days = 30;  // aviso_comida_rearme: the same warning, not again before this
+    std::int32_t help_same_person_days = 7;  // ayuda_dias_misma_persona: the same person asks again from this (P546)
+    std::int32_t help_max_week = 2;          // ayuda_max_semana: at most this many in any 7 days in a row (P546)
+    std::int32_t help_kinship = 3;           // ayuda_parentesco_max: kin who may ask, generations summed (P546, P531)
+    std::int32_t how_rearm_days = 3;         // como_esta_rearme: not again before this unless she got worse (P547)
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -130,6 +142,9 @@ struct LifeParams {
 
 struct LifeData {
     LifeParams params;
+    // ayuda_actividades (P546): by agenda activity code, whether one may ask
+    // her for a hand with it. A new activity is never in it by itself.
+    std::vector<bool> help_activities;
     std::uint64_t fingerprint = 0;  // of the file, in the save: another vida.json is refused
 };
 
@@ -139,8 +154,9 @@ struct LifeLoadResult {
     explicit operator bool() const noexcept { return data.has_value(); }
 };
 
-LifeLoadResult life_from_json(const json::Value& document);
-LifeLoadResult load_life(const std::string& path);
+// `agenda` resolves the activities of ayuda_actividades.
+LifeLoadResult life_from_json(const json::Value& document, const AgendaData& agenda);
+LifeLoadResult load_life(const std::string& path, const AgendaData& agenda);
 
 class LifeSystem final : public System {
 public:
@@ -181,8 +197,10 @@ public:
         std::uint8_t motive = 0;
         std::uint8_t slot = 0;
         // Whether it stops the time: a chat after the first charlas_que_cortan
-        // of the day is said in passing (P501). Derived from the others.
+        // of the day is said in passing (P501), and so is a "¿cómo estás?" on
+        // a day her body already cut (P547). Derived from the others.
         bool cuts = true;
+        std::uint8_t detail = 0;  // kHowAreYou: how_code; kHelp: the activity asked (agenda code)
     };
     // The approaches of the last day lived (derived: also in the event log).
     std::span<const Approach> today() const noexcept { return today_; }
@@ -221,7 +239,7 @@ private:
     struct Outlook {
         bool ill = false;         // fever or mal de pecho
         bool recent = false;      // a catarro in the last recent_ill_days days
-        bool worn_out = false;    // rest below umbral_muy
+        bool worn_out = false;    // rest below umbral_muy last evening (kept in the save; P547 reads the slot level)
         PersonId house = kNobody; // her provisional household
         std::vector<PersonId> bedridden;  // housemates in bed (ids)
         PersonId food_asker = kNobody;    // head of the house shortest of food, if hers has to spare

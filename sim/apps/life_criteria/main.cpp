@@ -4,7 +4,17 @@
 //   R2  things that happen to the led person per day in Una vida (her own cuts
 //       plus the people who come up to her, also the chats said in passing): 2-6.
 //   CH5 cuts of the time per day in Una vida (P501: only the first chat cuts): 1-3.
-// Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--datos DIR]
+//   CE1-CE4 "¿cómo estás?" (P547): CE1 said with her level >= umbral_muy in the
+//       slot and neither ill nor a recent catarro: 0; CE2 days with two cuts for
+//       her health (body + "¿cómo estás?", or two of these): 0; CE3 two of them
+//       within como_esta_rearme days without getting worse: 0; CE4 = CH5.
+//   With --ayuda, the requests for a hand (P546): AY1 per month 3-9; AY2 from
+//       someone not at her place: 0; AY3 the same person twice within
+//       ayuda_dias_misma_persona days, or more than ayuda_max_semana in 7 days: 0;
+//       AY4 out of ayuda_actividades: 0; AY5 to her ill, in bed, with a recent
+//       catarro or below umbral_muy in the slot: 0; AY6 no activity above 60 %
+//       of a year's requests (a warning); AY7 = R2.
+// Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
 #include <array>
@@ -16,6 +26,7 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
@@ -67,10 +78,13 @@ int main(int argc, char** argv) {
     int seeds = 20;
     int years = 2;
     bool check = false;
+    bool help = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
             check = true;
+        } else if (std::strcmp(argv[i], "--ayuda") == 0) {
+            help = true;
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
@@ -78,7 +92,7 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--datos DIR]\n");
             return 2;
         }
     }
@@ -124,6 +138,25 @@ int main(int argc, char** argv) {
     std::int64_t max_day = 0;
     std::array<std::int64_t, 10> kinds{};
     std::array<std::int64_t, approach_code::kMotives> motives{};
+    // P546 and P547.
+    std::int64_t helps = 0;
+    double ay1_min = 1e9;
+    double ay1_max = 0;
+    std::int64_t ay2 = 0;
+    std::int64_t ay3 = 0;
+    std::int64_t ay4 = 0;
+    std::int64_t ay5 = 0;
+    std::int64_t ay6 = 0;
+    std::int64_t ay6_years = 0;
+    double ay6_top = 0;
+    std::int64_t ce1 = 0;
+    std::int64_t ce2 = 0;
+    std::int64_t ce3 = 0;
+    std::int64_t hows = 0;
+    std::int64_t hows_cut = 0;
+    std::array<std::int64_t, 4> how_kinds{};
+    int same_days = 0;
+    int max_week = 0;
     FoundingOptions options;
     options.mode = play_mode::kLife;
     for (int seed = 1; seed <= seeds; ++seed) {
@@ -141,6 +174,39 @@ int main(int argc, char** argv) {
         Watch watch(w, *s.needs, needs_index, start);
         w.set_observer(&watch);
         lead_someone(w, *s.life);
+        const LifeParams& lp = s.life->data().params;
+        same_days = lp.help_same_person_days;
+        max_week = lp.help_max_week;
+        const Fixed very = s.needs->data().params.level_very;
+        struct Asked {
+            std::int64_t day;
+            PersonId who;
+            PersonId led;
+        };
+        std::vector<Asked> asked;  // this game's requests for a hand
+        std::int64_t last_how_day = -1000;
+        std::uint8_t last_how = 0;
+        PersonId last_how_led = kNobody;
+        std::int64_t seed_helps = 0;
+        std::int64_t seed_days = 0;
+        std::vector<std::int64_t> by_activity;
+        std::int64_t year_end = w.days_elapsed() + kDaysPerYear;
+        const auto close_year = [&]() {
+            std::int64_t total = 0;
+            std::int64_t top = 0;
+            for (const std::int64_t n : by_activity) {
+                total += n;
+                top = n > top ? n : top;
+            }
+            if (total > 0) {
+                ++ay6_years;
+                const double share = static_cast<double>(top) / static_cast<double>(total);
+                ay6_top = share > ay6_top ? share : ay6_top;
+                ay6 += share > 0.6 ? 1 : 0;
+            }
+            by_activity.assign(by_activity.size(), 0);
+        };
+        by_activity.assign(s.agenda->data().activities.size(), 0);
         for (std::int64_t d = 0; d < years * kDaysPerYear; ++d) {
             const PersonId led = s.life->led() != kNobody ? s.life->led() : w.orders().all().back().target;
             watch.led = led;
@@ -159,12 +225,65 @@ int main(int argc, char** argv) {
             }
             const std::vector<TimeCut> cuts = s.life->life_cuts(w, start);
             ++days;
+            ++seed_days;
+            const std::int64_t today = w.days_elapsed();
+            if (today >= year_end) {
+                close_year();
+                year_end += kDaysPerYear;
+            }
+            // Her state for P546 and P547, from the day start and the event log.
+            const bool ill = start.health == needs_code::kFever || start.health == needs_code::kChest;
+            bool recent = false;
+            for (const Event& e : w.events().between(today - lp.recent_ill_days, today - 1)) {
+                recent = recent || (e.kind == event_kind::kCatarro && e.subject == led);
+            }
+            std::int64_t health_cuts = 0;
+            bool body = false;
+            for (const TimeCut& c : cuts) {
+                if (c.kind == cut_code::kBody &&
+                    (c.detail == cut_body::kIll || c.detail == cut_body::kVeryTired || c.detail == cut_body::kExhausted)) {
+                    body = true;
+                }
+            }
+            health_cuts += body ? 1 : 0;
             std::int64_t said = 0;
             for (const LifeSystem::Approach& a : s.life->today()) {
                 ++approaches;
                 ++motives[a.motive];
                 said += a.cuts ? 0 : 1;
+                if (a.motive == approach_code::kHowAreYou) {
+                    ++hows;
+                    hows_cut += a.cuts ? 1 : 0;
+                    ++how_kinds[a.detail < 4 ? a.detail : 0];
+                    health_cuts += a.cuts ? 1 : 0;
+                    if (!ill && !recent && start.levels[a.slot] >= very) ++ce1;
+                    const std::uint8_t now = ill ? how_code::kIll : recent ? how_code::kCatarro : how_code::kWornOut;
+                    if (led == last_how_led && today - last_how_day < lp.how_rearm_days && now <= last_how) ++ce3;
+                    last_how_day = today;
+                    last_how = now;
+                    last_how_led = led;
+                }
+                if (a.motive == approach_code::kHelp) {
+                    ++helps;
+                    ++seed_helps;
+                    const SlotPlan* mine = s.agenda->plan(led, a.slot);
+                    const SlotPlan* theirs = s.agenda->plan(a.who, a.slot);
+                    if (mine == nullptr || theirs == nullptr || mine->place != theirs->place) ++ay2;
+                    std::int64_t week = 1;
+                    for (const Asked& q : asked) {
+                        if (q.led != led) continue;
+                        if (q.who == a.who && today - q.day < lp.help_same_person_days) ++ay3;
+                        if (today - q.day < 7) ++week;
+                    }
+                    if (week > lp.help_max_week) ++ay3;
+                    asked.push_back(Asked{today, a.who, led});
+                    const auto& list = s.life->data().help_activities;
+                    if (theirs == nullptr || theirs->activity != a.detail || a.detail >= list.size() || !list[a.detail]) ++ay4;
+                    if (ill || recent || start.levels[a.slot] < very) ++ay5;
+                    if (a.detail < by_activity.size()) ++by_activity[a.detail];
+                }
             }
+            ce2 += health_cuts > 1 ? 1 : 0;
             const std::int64_t lived = static_cast<std::int64_t>(cuts.size()) + said;
             things += lived;
             cut_count += static_cast<std::int64_t>(cuts.size());
@@ -174,6 +293,10 @@ int main(int argc, char** argv) {
             for (const TimeCut& c : cuts) ++kinds[c.kind];
         }
         w.set_observer(nullptr);
+        close_year();
+        const double per_month = static_cast<double>(seed_helps) * 30.4 / static_cast<double>(seed_days > 0 ? seed_days : 1);
+        ay1_min = per_month < ay1_min ? per_month : ay1_min;
+        ay1_max = per_month > ay1_max ? per_month : ay1_max;
     }
     const double r2 = static_cast<double>(things) / static_cast<double>(days);
     const auto per_day = [&](std::int64_t n) { return static_cast<double>(n) / static_cast<double>(days); };
@@ -196,8 +319,28 @@ int main(int argc, char** argv) {
     const bool r1_ok = r1 <= 20;
     const bool r2_ok = r2 >= 2 && r2 <= 6;
     const bool ch5_ok = ch5 >= 1 && ch5 <= 3;
-    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5\n",
+    std::printf("CE  «¿Cómo estás?» %.3f/día (rendida %lld · catarro %lld · enferma %lld; cortan %lld de %lld)\n", per_day(hows),
+                static_cast<long long>(how_kinds[how_code::kWornOut]), static_cast<long long>(how_kinds[how_code::kCatarro]),
+                static_cast<long long>(how_kinds[how_code::kIll]), static_cast<long long>(hows_cut), static_cast<long long>(hows));
+    std::printf("    CE1 sin motivo %lld · CE2 días con dos cortes por tu salud %lld · CE3 repetido sin empeorar %lld · CE4 = CH5 %.2f\n",
+                static_cast<long long>(ce1), static_cast<long long>(ce2), static_cast<long long>(ce3), ch5);
+    const bool ce_ok = ce1 == 0 && ce2 == 0 && ce3 == 0 && ch5_ok;
+    bool ay_ok = true;
+    if (help) {
+        const double ay1 = static_cast<double>(helps) * 30.4 / static_cast<double>(days);
+        std::printf("AY1 peticiones de ayuda al mes: media %.1f (de %.1f a %.1f; objetivo 3-9)\n", ay1, ay1_min, ay1_max);
+        std::printf("AY2 de quien no está contigo %lld · AY3 la misma en %d días o más de %d en 7 %lld · AY4 fuera de la lista %lld"
+                    " · AY5 a quien está mal %lld\n",
+                    static_cast<long long>(ay2), same_days, max_week, static_cast<long long>(ay3), static_cast<long long>(ay4),
+                    static_cast<long long>(ay5));
+        std::printf("AY6 años con una tarea > 60 %% de las peticiones: %lld de %lld (la mayor, %.0f %%; aviso, no bloquea)\n",
+                    static_cast<long long>(ay6), static_cast<long long>(ay6_years), 100.0 * ay6_top);
+        std::printf("AY7 = R2 %.2f\n", r2);
+        ay_ok = ay1 >= 3 && ay1 <= 9 && ay2 == 0 && ay3 == 0 && ay4 == 0 && ay5 == 0 && r2_ok;
+        std::printf("%s AY1-AY5, AY7\n", ay_ok ? "CUMPLE" : "NO CUMPLE");
+    }
+    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5 · %s CE1-CE4\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
-                ch5_ok ? "CUMPLE" : "NO CUMPLE");
-    return check && !(r1_ok && r2_ok && ch5_ok) ? 1 : 0;
+                ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE");
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok) ? 1 : 0;
 }

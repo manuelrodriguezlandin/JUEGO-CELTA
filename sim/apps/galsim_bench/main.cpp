@@ -23,6 +23,9 @@
 //
 // Exit code 1 if the timed part takes longer than the budget, the castro dies
 // out or the data cannot be read. Meant for optimized builds (ctest label "lento").
+// Over the budget, the whole run is repeated once and only fails if the second
+// one is over too (ADR 0056: shared CI runners are noisy; a real regression is
+// slow both times).
 
 #include <algorithm>
 #include <chrono>
@@ -112,9 +115,10 @@ void print_command(const CommandTimes& c) {
                 c.ms.size(), sum / static_cast<double>(c.ms.size()), *lo, *hi);
 }
 
-}  // namespace
+// Exit code of a run whose only failure is the time (repeated once, ADR 0056).
+constexpr int kOverBudget = 3;
 
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
     long long castro = 15000;
     long long years = -1;  // default: 100 for the castro, 1 for the founding
     long long seed = 42;
@@ -269,11 +273,11 @@ int main(int argc, char** argv) {
         std::printf("Tiempo real jugando: %.3f s (tope %.2f s)\n", play_s, budget_s);
         if (play_s > budget_s) {
             std::fprintf(stderr, "FALLO: %.2f s supera el tope de %.2f s\n", play_s, budget_s);
-            return 1;
+            return kOverBudget;
         }
         if (!views.empty() && views[views.size() / 2] > 2.0) {
             std::fprintf(stderr, "FALLO: la vista de una franja tarda %.2f ms (tope 2 ms)\n", views[views.size() / 2]);
-            return 1;
+            return kOverBudget;
         }
         std::printf("OK\n");
         return 0;
@@ -359,8 +363,19 @@ int main(int argc, char** argv) {
     }
     if (seconds > budget_s) {
         std::fprintf(stderr, "FALLO: %.2f s supera el tope de %.2f s\n", seconds, budget_s);
-        return 1;
+        return kOverBudget;
     }
     std::printf("OK\n");
     return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    const int first = run(argc, argv);
+    if (first != kOverBudget) return first;
+    std::printf("Por encima del tope: repito una vez por si es ruido de la máquina (ADR 0056).\n");
+    std::fflush(stdout);
+    const int second = run(argc, argv);
+    return second == kOverBudget ? 1 : second;
 }

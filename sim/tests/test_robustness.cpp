@@ -1084,7 +1084,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                     construction_from_json(doc, *agenda.data, *skills.data, *farming.data, *epochs.table);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "vida.json") {
-                const LifeLoadResult r = life_from_json(doc);
+                const LifeLoadResult r = life_from_json(doc, *agenda.data);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "necesidades.json") {
                 const NeedsLoadResult r = needs_from_json(doc, *agenda.data);
