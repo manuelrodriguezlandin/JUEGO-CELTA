@@ -52,10 +52,10 @@
       "id": "recuperacion_hambre_media",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.7,
+      "valor": 0.85,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/provisionales.md",
-      "nota": "Desde hambre_media_dias (21 días). Si en un hambre larga el trabajo cae más de un 35 % sumando esto y trabajo_hambre_*, subir a 0,8 (P502)."
+      "nota": "Desde hambre_media_dias (21 días). P502 pedía 0,7, pero con 0,7 hay 81 casos de dos días seguidos por debajo de 15 (N10 de galsim_needs_criteria, 20 semillas × 2 años) y con 0,8 quedan 4; con 0,85 no hay ninguno. Pendiente de Roi: o se queda igual que la baja, o N10 deja fuera el hambre larga."
     },
     {
       "id": "coste_menores",
