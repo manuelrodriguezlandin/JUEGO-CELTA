@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
-    std::array<std::int64_t, 10> by_kind{};
+    std::array<std::int64_t, 16> by_kind{};
     double r1_min = 1e9;
     double r1_max = 0;
     for (int seed = 1; seed <= seeds; ++seed) {
@@ -109,9 +109,10 @@ int main(int argc, char** argv) {
     }
     const double r1 = static_cast<double>(cut_days) / (static_cast<double>(seeds) * years);
     std::printf("R1  El común, días con corte por año: media %.1f (de %.1f a %.1f; objetivo 8-20)\n", r1, r1_min, r1_max);
-    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld (en %d partidas de %d años)\n",
+    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld · casas con poca comida %lld (P522) (en %d partidas de %d años)\n",
                 static_cast<long long>(by_kind[cut_code::kDeath]), static_cast<long long>(by_kind[cut_code::kChestIll]),
-                static_cast<long long>(by_kind[cut_code::kAssemblyEve]), seeds, years);
+                static_cast<long long>(by_kind[cut_code::kAssemblyEve]), static_cast<long long>(by_kind[cut_code::kFoodLow]),
+                seeds, years);
 
     // ---- R2: Una vida, the led person following her house.
     std::int64_t days = 0;

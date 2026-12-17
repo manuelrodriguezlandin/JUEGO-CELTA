@@ -32,6 +32,8 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <map>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
@@ -81,6 +83,7 @@ inline constexpr std::uint8_t kTaskDone = 6;     // a task of the house's work i
 inline constexpr std::uint8_t kDeath = 7;        // El común: someone of the castro died (who)
 inline constexpr std::uint8_t kChestIll = 8;     // El común: a mal de pecho (who)
 inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the assembly
+inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left with food for detail days (who: the house)
 }  // namespace cut_code
 namespace cut_body {
 inline constexpr std::uint8_t kVeryTired = 1;
@@ -117,6 +120,9 @@ struct LifeParams {
     std::int32_t max_per_day = 3;        // max_abordajes_dia
     std::int32_t recent_ill_days = 3;    // dias_enfermedad_reciente
     std::int32_t chats_that_cut = 1;     // charlas_que_cortan: the rest are said in passing (P501)
+    std::int32_t food_warn_days = 14;      // aviso_comida_dias: El común stops when a house is left with this (P522)
+    std::int32_t food_warn_last_days = 7;  // aviso_comida_dias_ultimo: and again with this
+    std::int32_t food_warn_rearm_days = 30;  // aviso_comida_rearme: the same warning, not again before this
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -200,6 +206,9 @@ private:
     const AgendaSystem* agenda_;
     const AssemblySystem* assembly_;
     const FoodSystem* food_;
+    // P522: last day each (house, mark) was warned in El común. Presentation only:
+    // not saved, not hashed (after loading, a warning may come once more).
+    mutable std::map<std::pair<PersonId, std::int32_t>, std::int64_t> food_warned_;
     const NeedsSystem* needs_;
     const ConstructionSystem* construction_;
     std::uint8_t build_activity_ = agenda_code::kNone;

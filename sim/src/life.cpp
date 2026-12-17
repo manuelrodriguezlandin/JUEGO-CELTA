@@ -61,6 +61,9 @@ constexpr ParamSlot kLifeParameters[] = {
     {"p_ayuda", "probabilidad", nullptr, nullptr, approach_code::kHelp, Fixed::lit(0), Fixed::lit(1)},
     {"p_charla", "probabilidad", nullptr, nullptr, approach_code::kChat, Fixed::lit(0), Fixed::lit(1)},
     {"charlas_que_cortan", "charlas", &LP::chats_that_cut, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
+    {"aviso_comida_dias", "dias", &LP::food_warn_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
+    {"aviso_comida_dias_ultimo", "dias", &LP::food_warn_last_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
+    {"aviso_comida_rearme", "dias", &LP::food_warn_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(365)},
 };
 
 // Stream ids: a fixed tag, the purpose (the motive, or 16 + slot for a chat),
@@ -494,6 +497,25 @@ std::vector<TimeCut> LifeSystem::common_cuts(const World& world, SettlementId ca
     }
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro, today + 1)) {
         cuts.push_back(TimeCut{0, cut_code::kAssemblyEve, 0, 0});
+    }
+    // P522: a house crossed today into food for two weeks or for one: the stores
+    // are at or under the mark and were over it before today's meals.
+    if (food_ != nullptr && food_->enabled_for(castro)) {
+        for (const HouseFood& h : food_->houses(world, castro)) {
+            if (h.need_day <= 0) continue;
+            const std::int64_t stores = h.food + h.acorns + h.reserve;
+            const std::int64_t eaten = h.need_day * std::max<std::int32_t>(h.ration_pct, 1) / 100;
+            for (const std::int32_t mark : {data_.params.food_warn_days, data_.params.food_warn_last_days}) {
+                const std::int64_t line = h.need_day * mark;
+                if (mark > 0 && stores <= line && stores + eaten > line) {
+                    const auto [it, fresh] = food_warned_.try_emplace({h.house, mark}, today);
+                    if (!fresh && it->second != today && today - it->second < data_.params.food_warn_rearm_days) break;
+                    it->second = today;
+                    cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(mark), h.house});
+                    break;
+                }
+            }
+        }
     }
     return cuts;
 }

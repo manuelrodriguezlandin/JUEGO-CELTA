@@ -764,7 +764,16 @@ void TextGame::report(std::ostream& out) {
     std::map<std::pair<SettlementId, SettlementId>, std::size_t> founders;  // (from, to) -> people
     // New catarros, grouped by day and house (§30: a house with two ill or more, one line).
     std::map<std::pair<std::int64_t, PersonId>, std::vector<const Event*>> colds;
+    // The day of each line, to put the news in date order at the end (QA of Uxía:
+    // the colds are gathered after the other events).
+    std::vector<std::int64_t> line_day;
+    std::int64_t line_of = reported_until_ + 1;
+    const auto tag_lines = [&](std::int64_t next) {
+        while (line_day.size() < lines.size()) line_day.push_back(line_of);
+        line_of = next;
+    };
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
+        tag_lines(e.day);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, e.day)) + ": ";
         switch (e.kind) {
             case event_kind::kBirth: {
@@ -965,6 +974,7 @@ void TextGame::report(std::ostream& out) {
         }
     }
     for (const auto& [key, group] : colds) {
+        tag_lines(key.first);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
         const auto cause_of = [&](const Event* e) -> std::string {
             const auto cause = static_cast<std::uint8_t>(e->value % 4);
@@ -1000,6 +1010,7 @@ void TextGame::report(std::ostream& out) {
             lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
         }
     }
+    tag_lines(today);
     for (const auto& [route, count] : founders) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
                         settlement_name(route.second) + ".");
@@ -1018,6 +1029,16 @@ void TextGame::report(std::ostream& out) {
             }
             if (!any) out << "  No llevaste ninguna propuesta: la asamblea sigue con lo de siempre.\n";
         }
+    }
+    tag_lines(today);
+    {
+        std::vector<std::size_t> order(lines.size());
+        for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return line_day[a] < line_day[b]; });
+        std::vector<std::string> sorted;
+        sorted.reserve(lines.size());
+        for (const std::size_t i : order) sorted.push_back(std::move(lines[i]));
+        lines = std::move(sorted);
     }
     reported_until_ = today;
     if (lines.empty()) {

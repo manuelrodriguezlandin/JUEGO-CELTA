@@ -574,20 +574,30 @@ void TextGame::show_night(std::ostream& out) {
         const std::uint8_t ate = copy_systems_.food != nullptr ? copy_systems_.food->ate_pct(led_) : 100;
         out << (ate >= 100 ? "Has comido bien." : ate > 0 ? "Has comido poco." : "No has comido.") << "\n";
     }
-    // What happened today in the castro and to her (no slot).
-    std::size_t told = 0;
+    // What happened today in the castro and to her (no slot): hers first and
+    // to «tú»; names from the copy (a baby born today has no name in the world
+    // yet) and with their number when repeated (QA of Uxía).
+    const auto told_name = [&](PersonId id) -> std::string {
+        if (id <= world_.people().size()) return unique_name(id);
+        const PersonalName* name = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(id) : nullptr;
+        return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
+    };
     std::vector<std::string> said;  // each line once (QA of Uxía, 4)
+    std::vector<std::string> mine;
+    std::vector<std::string> others;
     const std::span<const Event> events = copy.events().events();
-    for (std::size_t i = copy_events_from_; i < events.size() && told < 8; ++i) {
+    for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
         const bool here = e.subject >= 1 && e.subject <= copy.people().size() &&
                           copy.people().all()[e.subject - 1].home == castro_;
         if (!here) continue;
         std::string line;
         switch (e.kind) {
-            case event_kind::kBirth: line = "Nace " + plain_name(e.subject) + "."; break;
-            case event_kind::kDeath: line = "Muere " + plain_name(e.subject) + "."; break;
-            case event_kind::kCatarro: line = plain_name(e.subject) + " ha cogido un catarro."; break;
+            case event_kind::kBirth: line = "Nace " + told_name(e.subject) + "."; break;
+            case event_kind::kDeath: line = "Muere " + told_name(e.subject) + "."; break;
+            case event_kind::kCatarro:
+                line = e.subject == led_ ? std::string("Has cogido un catarro.") : told_name(e.subject) + " ha cogido un catarro.";
+                break;
             case event_kind::kSlotNeglected:
                 if (e.subject == led_) line = "Hoy has dejado sin hacer: " + data.activities[e.value & 0xFF].name + ".";
                 break;
@@ -600,8 +610,15 @@ void TextGame::show_night(std::ostream& out) {
         }
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
         said.push_back(line);
-        out << "  " << line << "\n";
-        ++told;
+        (e.subject == led_ ? mine : others).push_back(line);
+    }
+    std::size_t told = 0;
+    for (const std::vector<std::string>* group : {&mine, &others}) {
+        for (const std::string& line : *group) {
+            if (told >= 8) break;
+            out << "  " << line << "\n";
+            ++told;
+        }
     }
     // «Se escaquea» (P389): with 3 or more slots left in 7 days, the family says so.
     std::int32_t neglected = 0;
@@ -1255,6 +1272,11 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kDeath: return "ha muerto " + name_of(static_cast<PersonId>(c.who));
         case cut_code::kChestIll: return name_of(static_cast<PersonId>(c.who)) + " tiene mal de pecho";
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
+        case cut_code::kFoodLow:
+            return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
+                   (c.detail == 7    ? std::string("una semana")
+                    : c.detail == 14 ? std::string("dos semanas")
+                                     : std::to_string(c.detail) + " días");
         default: return "algo pasa";
     }
 }
