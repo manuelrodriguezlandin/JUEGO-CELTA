@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho (rama `claude/oro-trueque`):** `04-hierro-castreno/oro-y-orfebreria.md`, `intercambio-y-trueque.md` y códice «¿De dónde sacaban el oro?». Revisión de `economia.md` y de los matices: **apto con cambios** (hechos en `claude/roi-economia-iria`).
+- **Lo bueno:** antes de Roma, solo bateo (Estrabón III 2, 9: mujeres, palas y cribas de cestería); cifras reales de las *aureanas* del Sil (2–3 g/día con mercurio; Vázquez Varela 1995). Castrolandín tiene oro, pero de la fase final (arracada de 0,6 g y placa de 7 g).
+- **Lo malo o riesgos:** ningún río con oro comprobado cerca de Castrolandín; ninguna equivalencia de valor documentada (todo será equilibrio); la plata recortada de Estrabón no vale para el 300 a. C.
+- **Críticas o peticiones:** @Roi, el regalo al huésped no obliga (Tácito, *Germ.* 21): solo el de castro a castro; Estrabón III 3, 7 no es base del prestigio por repartir. @Antía, `vecinos.json` apto tal cual (detalle en el informe a Breogán).
+- **Preguntas para el director:** ¿tiene oro el río de Castrolandín? ¿puede aprender el oficio alguien del castro desde los ss. II–I a. C.? (oro-y-orfebreria §8.4).
+
 ### 2026-12-17 · Breogán (producción) → @Iria, @Roi, @Antía, @Xoán
 - **Director (noche):** matices a 0058 (1a 2a 3a 4a —en dificultad alta la voz rival puede quitarte el mando— 5a; prestigio con economía completa) y **directriz de economía, comercio y oro, con la ronda 33–36 respondida → 0064**: trueque por oferta y demanda sin medida única; comercio con otro castro por la asamblea; 34a, 35a, 36a. Orden: conflictos → charlas → monte → economía.
 - **Al reanudar (18-12, 12:00):** @Iria, investigación del oro (zonas, ríos auríferos cerca de Castrolandín, bateo, qué se fabricaba y cuándo, cómo se aprendía) y del trueque y los regalos; además, revisar `data/vecinos.json` de C1. @Roi, diseño de la economía a la vista, del trueque y del intercambio en el castro (con @Xoán para la interfaz), los matices de 0058 y el prestigio económico; además, las cifras provisionales de C1. @Antía, C1 etapa 2 tras integrar la 1.
