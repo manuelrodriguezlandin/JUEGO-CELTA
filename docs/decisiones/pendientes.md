@@ -24,6 +24,27 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### Ronda 33–36 · Economía, comercio y oro (directriz del 17-12 por la noche, [0064](0064-directriz-economia-visible-comercio-y-oro.md))
+
+_Enviada al director el 17-12 por la noche. La ★ es de Breogán; Roi, Iria y Antía no la han visto aún (parada por uso): su postura, **pendiente**._
+
+**33. ¿Con qué se paga?** No había moneda en los castros (biblia, [CONSENSO]; Estrabón III 3, 7: trueque o trozos de plata).
+- a) ★ **Trueque con equivalencias** que suben y bajan con la oferta y la demanda («una vaca = 6 ovejas» este invierno, 8 si sobran vacas), con el ganado como medida para que se lea fácil, y trozos de plata o bronce como pago pequeño más adelante. Fiel y con el mismo juego de precios.
+- b) **Licencia creativa:** un «valor» abstracto tipo moneda. Más fácil de leer, pero falso para la época.
+
+**34. Entre la gente del castro, ¿cómo se intercambia?**
+- a) ★ **Mezcla:** entre parientes y vecinos, sobre todo ayuda y deuda (se da y se devuelve; quien no devuelve pierde confianza), y trueque por oferta y demanda cuando no hay lazo. Es lo que se sabe de sociedades así.
+- b) **Todo trueque de mercado** entre cualquiera.
+
+**35. El oro, ¿según la época?**
+- a) ★ **Según la época:** en el 300 a. C., poco oro, sacado bateando arenas de río, y adornos pequeños; la orfebrería rica (torques, arracadas) llega hacia los ss. II–I a. C.; las grandes minas, con Roma. Como oficio, con su aprendizaje, sus herramientas y su calidad.
+- b) **Licencia:** oro y orfebrería rica desde el principio.
+
+**36. ¿Cuándo se programa?** Orden fijado: conflictos (C1 + G1) → temas de las charlas → monte y quema.
+- a) ★ **Investigación y diseño ya** (Iria y Roi, en paralelo a los conflictos), y **programarlo después del monte**, empezando por la economía a la vista.
+- b) **Adelantar la economía a la vista** justo después de los conflictos, antes de las charlas.
+
+
 Cada ronda lleva 5 como máximo. La ronda 25, 29, 30, 31 y 32 (quién lucha, intervenir en los conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) se respondió el 17-12 a mediodía con «1a, 2c, 3a, 4a, 5a», todas con la ★ → [0060](0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md). La ronda 23, 24, 26, 27 y 28 se respondió esa misma mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con matices que el director añadirá) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). **No hay ninguna ronda enviada sin responder.** En la cola, para más adelante, siguen las 5–9 de abajo; la siguiente pregunta nueva llevará el número 33. La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
