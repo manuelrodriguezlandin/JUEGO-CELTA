@@ -118,7 +118,7 @@ Un campo de casa (0,75 ha, P542) en matorral cerrado: unas **22 jornadas**, lo q
 | Qué se quema | Quién decide | Cómo |
 |---|---|---|
 | **Monte comunal de tu castro** (el monte del castro) | **Tú lo ordenas** (orden de lo común) o lo propones en la asamblea | Ordenarlo no cuesta; si se escapa, la cuenta es de lo común y tuya (prestigio; abajo) |
-| **Monte compartido con otro castro** (los sitios con `compartido_con`; en Castrolandín, la braña alta y el collado con Alto do Castro y, por sus bordes, con Meira o Xinzo: propuesta, revisa Iria) | **La asamblea** (propuesta nueva) | Si sale, se avisa al otro castro (un mensajero; sin coste). Quemarlo sin asamblea no se puede |
+| **Monte compartido con otro castro** (los sitios con `compartido_con`; en Castrolandín, la braña alta y el collado con Alto do Castro; la braña alta linda además con Xinzo, y el robledal del valle y la aliseda del río, con Meira. Tabla por sitio: Iria, [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md) §2.1) | **La asamblea** (propuesta nueva) | Si sale, se avisa al otro castro (un mensajero; sin coste). Quemarlo sin asamblea no se puede |
 | **Lo de una casa** (un campo suyo dejado, en etapa 2 o más) | **La casa** | Se lo pides (encargo «quemar», que puede rechazar) o lo hace sola cuando quiere reabrir ese campo |
 
 **Sin jugador (la costumbre):** cada año, si un trozo comunal que se usa de pasto está en etapa 2 o más, el castro quema uno (el más cerrado) el primer día bueno de la ventana. Una casa que quiere reabrir un campo suyo en etapa 2–3 lo quema en vez de rozarlo, si es invierno. Tú puedes pararlo («no quemar este año») o adelantarlo.

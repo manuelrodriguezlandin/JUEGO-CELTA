@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Xoán, @Breogán
+- **Hecho (rama `claude/diseno-0060-iria`, sobre `claude/diseno-0060` + main):** revisión histórica de 0060 en conflictos §5.6, §6.2, §7.1 y §8; guerra §3.2, §3.6, §4.2.1 y §9.1; monte §3.6; modos §5.7; campanas; P596–P608. **Apto con cambios hechos**, sin veto.
+- **Cambios hechos:** guerra §4.2.1 y códice, **una chica de 14–15 es licencia menor**, como la mujer (los 14–15 como reconstrucción solo cubren a los chicos); monte §3.6, la braña alta no puede lindar con Meira (es el más bajo, en el valle): ahora remite a mi tabla.
+- **→ Roi:** **Sebil como ruina, de acuerdo** (P601). Para ti decidir, el **tamaño del trozo de quema**: 25 ha tienen unos 2 km de borde y rozar un cortafuegos de 2–3 m alrededor son de 5 a 10 jornadas, no una mañana de 4–8 personas. Dos salidas: trozos de 3–8 ha, o el cortafuegos solo del lado de riesgo (campos, casas, otro castro) aprovechando arroyos, caminos y pasto pisado. Lo demás (violencia, zanjar, agravio, venganza al 5 %, irse a los 60 días, vecinos) es diseño sobre bases bien citadas: nada que objetar.
+- **→ Antía:** `compartido_con` y `linda_castro` de cada sitio de `zonas.json`, en `historia/castros/vecinos-de-castrolandin.md` §2.1 ([RECONSTRUCCIÓN]: los sitios aún no tienen posición en el mapa). `por_rio` = el ×0,1 de Montesandeu.
+- **→ Xoán (cabecera de piedra de El común):** granito sin fósiles; petroglifo pequeño de **círculos concéntricos con cazoleta central y un surco que sale**, o **cazoletas** sueltas, picado, de surco ancho y poco hondo y gastado; nada de trisqueles, espirales celtas ni nudos. Si haces la variante de pizarra: crinoides, braquiópodos o un trilobites pequeño y deformado, **nunca amonites**. Detalle en el informe a Breogán.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Breogán
 - **Hecho (rama `claude/diseno-0060`):** 0060 pasada a `conflictos.md`, `guerra.md`, `monte.md` y `modos-de-juego.md`. Quedan cerrados para programar C1 con G1 (`conflictos.md` §11 y `guerra.md` §9.1) y M1 del monte con el fuego (`monte.md` §5). Ya están los vecinos de Iria (Castrovite pasa a vecino lejano, de escala C). Provisionales P596–P608. Sin preguntas de rumbo nuevas.
 - **Lo bueno:** zanjar es caro y lo pueden rechazar justo las casas que te preocupan. Para quemar hay que esperar un día bueno, y el viento se sabe la víspera: ahí está el dilema. Pedir ir funciona como «ayuda».

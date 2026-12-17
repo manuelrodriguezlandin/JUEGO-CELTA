@@ -38,6 +38,30 @@ Distancias y rumbos: cálculo propio desde la croa de Castrolandín con las coor
 | Robo de ganado entre ellos | raro (escala B) | posible (escala B) | posible (escala B) | escala C, raro por la distancia | `cooperacion-y-conflicto.md` §9.2–§9.3 |
 | Puede mediar en un conflicto vuestro | sí | sí | sí, con más peso si es el más grande | no | César VI 23 («principes regionum»), analogía (`cooperacion-y-conflicto.md` §9.1) |
 
+### 2.1 Sitios de Castrolandín que se comparten o lindan con otro castro (para `zonas.json`; petición de Roi, 17-12)
+
+Los sitios de `data/zonas.json` son de equilibrio, sin MDT: no tienen posición real. Esta tabla los coloca con el relieve de §2 para que el fuego y los conflictos sepan con quién lindan. **Toda ella es [RECONSTRUCCIÓN]**: se rehará cuando los sitios tengan su sitio en el mapa.
+
+- `compartido_con`: castros que usan el mismo sitio (pasto, leña, pesca); da conflictos de escala B y que su quema la decida la asamblea.
+- `linda_castro`: castros cuyo monte o campo toca el borde del sitio; es por donde puede escaparse el fuego. Con `por_rio` el fuego tiene que cruzar agua (×0,1 en `monte.md` §3.6).
+
+| Sitio (`zonas.json`) | Dónde lo pongo | `compartido_con` | `linda_castro` | Por qué |
+|---|---|---|---|---|
+| `agra_de_abajo` | Al pie del cerro, hacia el O | — | — | Campos propios, a 5 min |
+| `ladera_del_sol` | Ladera S, hacia el arroyo del sur | — | `alto_do_castro` | El arroyo del SSE separa los dos castros a medio camino (§2) |
+| `veiga_del_rio` | Vega del río, al O (875 m) | — | `meira`; `montesandeu` (por_rio) | Meira queda aguas abajo, hacia la villa; Montesandeu, al otro lado del río |
+| `monte_del_castro` | Alrededor del recinto | — | `alto_do_castro` | A 750 m, los montes inmediatos de los dos se tocan (entornos de 15 min que se pisan, `territorio-del-castro.md`) |
+| `brana_alta` | Alturas del SE, hacia la peña de Sebil (unos 500 m) | `alto_do_castro` | `xinzo` | Xinzo está al pie de esas alturas; Sebil, en ruinas, no cuenta |
+| `collado` | Paso hacia el E/NE, en la sierra que cierra Cuntis (unos 500 m a 2 km) | `alto_do_castro` | — | Más allá solo está Arcos (3,8 km NE), que no es vecino simulado. Castroloureiro (N, 4,5 km) queda fuera de su alcance |
+| `robledal_vaguada` | Vaguada junto al castro | — | — | Propio |
+| `robledal_valle` | Bosque del valle, hacia el río | — | `meira`; `montesandeu` (por_rio) | Mismo valle que la vega |
+| `aliseda_del_rio` | Ribera del río | — | `meira`; `montesandeu` (por_rio) | Ídem |
+| `pozo_grande`, `vado` | En el río | `meira`, `montesandeu` | — (agua: no arde) | Pescan los de las dos orillas |
+| `regato` | Arroyo junto al castro | `alto_do_castro` | — | El arroyo de entre los dos castros |
+| `xabre_del_cerro`, `pena_suelta` | En el cerro y al pie del monte | — | — | Propios |
+
+Coherente con `monte.md` §3.6: el fuego puede llegar a Alto do Castro, Meira y Xinzo; a Montesandeu, solo por el río; nunca a Castroloureiro ni a Castrovite.
+
 ## 3. Desarrollo
 
 ### 3.1 Por qué Castrovite no es vecino de la comarca

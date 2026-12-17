@@ -156,7 +156,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 
 ### 4.2.1 Pedir ir a la partida (decidido, 25a; detalle P596)
 
-**La regla:** las partidas que salen (perseguir un robo, y la incursión cuando llegue) son por defecto de **hombres de 16 a 45**. Una **mujer de 16 a 45** o **alguien de 14 o 15 años** puede **pedir ir**. Se acepta **rara vez**, según **su habilidad, su prestigio y su casa**, y **la gente lo comenta**. En el códice: la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa); una mujer en una incursión es **licencia menor** (ninguna fuente la apoya); los 14–15, [RECONSTRUCCIÓN] (entrada de Iria).
+**La regla:** las partidas que salen (perseguir un robo, y la incursión cuando llegue) son por defecto de **hombres de 16 a 45**. Una **mujer de 16 a 45** o **alguien de 14 o 15 años** puede **pedir ir**. Se acepta **rara vez**, según **su habilidad, su prestigio y su casa**, y **la gente lo comenta**. En el códice: la regla tiene base (Justino 44, 3, 7; Silio III 344–353; Apiano, *Iber.* 71–72 para la defensa); una mujer en una incursión es **licencia menor** (ninguna fuente la apoya); un chico de 14–15, [RECONSTRUCCIÓN]; **una chica de 14–15 es licencia menor**, como la mujer (Iria, 17-12; entrada del códice `quien-iba-a-una-incursion.md`).
 
 **El mecanismo es el de la petición de ayuda** (`hablar <persona> ayuda`, P546; Antía, postura de 0060): una petición a una persona concreta, que contesta **en el momento**, sí o no, **con su razón**, y un sorteo con su propio flujo. Aquí se le pide a **quien encabeza la partida** (§4.2).
 

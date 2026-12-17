@@ -31,7 +31,7 @@
 
 ## Licencias creativas
 
-- **Una mujer que pide ir a una incursión** y es aceptada, rara vez, según su habilidad, su prestigio y su casa, y que la gente lo comenta. **Ninguna fuente lo apoya**: los textos ponen a las mujeres en la defensa, nunca en una salida a robar ganado. El director lo aprobó como **licencia menor** para que una persona del juego pueda elegir otro camino (decisión 0060 §1). Lleva la ropa de diario de la época, no un «traje de guerrera».
+- **Una mujer que pide ir a una incursión** y es aceptada, rara vez, según su habilidad, su prestigio y su casa, y que la gente lo comenta. **Ninguna fuente lo apoya**: los textos ponen a las mujeres en la defensa, nunca en una salida a robar ganado. El director lo aprobó como **licencia menor** para que una persona del juego pueda elegir otro camino (decisión 0060 §1). Lleva la ropa de diario de la época, no un «traje de guerrera». Lo mismo vale para una **chica** de 14 o 15 años: la reconstrucción de los 14–15 años solo cubre a los chicos.
 
 ## Fuentes
 
