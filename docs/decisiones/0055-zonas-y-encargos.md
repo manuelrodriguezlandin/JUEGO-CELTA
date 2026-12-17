@@ -1,6 +1,6 @@
 # 0055 · Zonas de trabajo y encargos en el núcleo y el texto
 
-- **Tipo:** técnica (aplica 0052 §8, 0054 §2, provisionales P465–P467 y la propuesta de `docs/diseno/modos-de-juego.md` §7.5, §7.6, §11.1, §11.2 y §12, P428 y P429). El equilibrio del mando mixto es provisional (Roi) y los nombres, textos, temporadas y cupos esperan la revisión de Iria.
+- **Tipo:** técnica (aplica 0052 §8, 0054 §2, provisionales P478–P480 y la propuesta de `docs/diseno/modos-de-juego.md` §7.5, §7.6, §11.1, §11.2 y §12, P428 y P429). El equilibrio del mando mixto es provisional (Roi) y los nombres, textos, temporadas y cupos esperan la revisión de Iria.
 - **Fecha:** 2026-12-17
 - **Estado:** aceptada en la rama `claude/zonas`, a falta de la QA y la integración de Breogán
 - **Relacionadas:** 0022 (órdenes), 0026 (agenda), 0028 (asamblea, confianza), 0031 (comida), 0037 (habilidades), 0041 (fluidez), 0047 y 0049 (necesidades), 0050 (ayuda, orden 603)
