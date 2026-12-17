@@ -1,16 +1,16 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 11:35",
-  "siguiente": "Ninguna ronda pendiente del director (salvo sus matices a 0058). Antía: cierra 28b (leña, piedra y bellota, con las zonas en Una vida) y después los arreglos de la QA 3 y el prestigio con rangos (27a). Roi: pasa la ronda 0060 a los diseños y cierra los conflictos con robos (C1 + G1) y el monte con el fuego. Iria: los vecinos de la comarca y el códice de esta ronda.",
+  "actualizado": "2026-12-17 12:15",
+  "siguiente": "Director: ¿fósil solo en la pizarra de las zonas del este o también en el granito? Antía: fallos de la QA 3 de Una vida y P585–P591; después, prestigio con rangos (27a) y los conflictos con robos (C1 + G1). Roi e Iria: libres para la siguiente revisión. Xoán: cabecera de granito hecha; siguiente, la tarjeta de conflicto y los vecinos en el mapa.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Ronda 25, 29–32 registrada (0060) y reparto del trabajo",
-      "ultimo_mensaje": "El director eligió todas las ★: «1a, 2c, 3a, 4a, 5a».",
+      "tarea": "Integrar 28b y la cabecera; pregunta del fósil al director",
+      "ultimo_mensaje": "28b y cabecera de granito en main; maqueta actualizada.",
       "entregas": [
         "Ajustes de Una vida y votaciones en main",
         "QA de las zonas en main (P542–P545)",
@@ -23,12 +23,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Leña, piedra y bellota se gastan (28b) y zonas en Una vida (P592–P595)",
-      "ultimo_mensaje": "Con zonas: 0 noches de fuego pobre (antes 9,3) y 5 horas a por leña al año (antes 154).",
+      "tarea": "Fallos de la QA 3 de Una vida y P585–P591 (segunda línea)",
+      "ultimo_mensaje": "28b en main: con zonas, 0 noches de fuego pobre y 5 horas a por leña al año.",
       "entregas": [
+        "28b: leña, piedra y bellota (en main)",
         "P522 y Novedades (en main)",
-        "QA de las zonas y P545 (en main)",
-        "Ajustes de Una vida y P539 (en main)"
+        "QA de las zonas y P545 (en main)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -37,12 +37,12 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "libre",
-      "tarea": "Maqueta al día: telar con varas juntas y pesas",
-      "ultimo_mensaje": "Pantallas al estilo nuevo y telar retocado, con el visto bueno de Iria.",
+      "tarea": "Cabecera de El común en granito, legible",
+      "ultimo_mensaje": "Contraste medido en toda la maqueta: 335 elementos bajo el mínimo → 28.",
       "entregas": [
-        "Telar con pesas (capturas 04 y 56)",
-        "Pantallas al estilo nuevo",
-        "Mapa de la persona y terrazas"
+        "Cabecera de granito con petroglifo",
+        "Legibilidad de 40 pantallas",
+        "Telar con pesas"
       ],
       "actualizado": "2026-12-17"
     },
@@ -64,9 +64,9 @@
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
-      "estado": "trabajando",
-      "tarea": "Pasar 0060 a los diseños: conflictos con robos, vecinos y fuego del monte",
-      "ultimo_mensaje": "P592–P595: bellota, noches sin fuego, zonas en Una vida y leña inicial.",
+      "estado": "libre",
+      "tarea": "0060 en los diseños y umbrales de 28b (P596–P610)",
+      "ultimo_mensaje": "Cortafuegos solo del lado de riesgo; Z10d ≤ 2 y C3c partido.",
       "entregas": [
         "Charlas de Una vida (conversacion.md)",
         "P539: asamblea y hambre",
@@ -78,19 +78,27 @@
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
-      "estado": "trabajando",
-      "tarea": "Vecinos de la comarca de Castrolandín y códice de la ronda 0060",
-      "ultimo_mensaje": "Telar y pantallas de Xoán aptos; frases de P588 con condiciones.",
+      "estado": "libre",
+      "tarea": "Vecinos de la comarca, códice de 0060 y revisiones",
+      "ultimo_mensaje": "Castrovite está a 21 km: vecino lejano. Cabecera de Xoán, apta.",
       "entregas": [
-        "Revisión de El Noroeste (Mela III 7)",
-        "Revisión de las charlas",
-        "Veda de caza y pesca"
+        "Vecinos de Castrolandín",
+        "Cinco entradas del códice",
+        "Revisión de 0060 y de la cabecera"
       ],
       "actualizado": "2026-12-17"
     }
   ],
   "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "28b (leña, piedra y bellota) y cabecera de granito de Xoán en main; umbrales de Roi P609–P610. Antía sigue con la QA 3 de Una vida."
+    },
     {
       "fecha": "2026-12-17",
       "autor": "Breogán",
@@ -122,14 +130,6 @@
         "Todos"
       ],
       "texto": "Todo lo de la noche en main con las pruebas pasadas: zonas con la QA de Uxía, Una vida y votaciones, charlas y El Noroeste. Demos de zonas y de Una vida."
-    },
-    {
-      "fecha": "2026-12-17",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "Zonas y encargos en main (CI verde) y arte de Xoán; QA de Uxía de las zonas a Antía (claude/zonas-qa). Ronda de la mañana: 23, 24, 26, 27 y 28."
     }
   ]
 }
