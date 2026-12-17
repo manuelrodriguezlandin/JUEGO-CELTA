@@ -529,8 +529,10 @@ void TextGame::show_slot(std::ostream& out) {
     if (vida() && copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
         for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
             if (a.slot != slot_) continue;
-            out << (a.cuts ? approach_words(a.who, a.motive)
-                           : "Al pasar, " + name_of(a.who) + " se para a charlar contigo un momento.")
+            out << (a.cuts                                   ? approach_words(a)
+                    : a.motive == approach_code::kHowAreYou ? "Al pasar, " + name_of(a.who) + " te pregunta cómo estás."
+                                                            : "Al pasar, " + name_of(a.who) +
+                                                                  " se para a charlar contigo un momento.")
                 << "\n";
         }
     }
@@ -583,6 +585,7 @@ void TextGame::show_night(std::ostream& out) {
         return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
     };
     std::vector<std::string> said;  // each line once (QA of Uxía, 4)
+    std::vector<std::string> neglected_tasks;
     std::vector<std::string> mine;
     std::vector<std::string> others;
     const std::span<const Event> events = copy.events().events();
@@ -599,7 +602,13 @@ void TextGame::show_night(std::ostream& out) {
                 line = e.subject == led_ ? std::string("Has cogido un catarro.") : told_name(e.subject) + " ha cogido un catarro.";
                 break;
             case event_kind::kSlotNeglected:
-                if (e.subject == led_) line = "Hoy has dejado sin hacer: " + data.activities[e.value & 0xFF].name + ".";
+                // All in one line, in lower case (QA 2 of Uxía): «Hoy has dejado sin hacer: moler · cuidar.»
+                if (e.subject == led_) {
+                    const std::string task = lower_first(data.activities[e.value & 0xFF].name);
+                    if (std::find(neglected_tasks.begin(), neglected_tasks.end(), task) == neglected_tasks.end()) {
+                        neglected_tasks.push_back(task);
+                    }
+                }
                 break;
             case event_kind::kHelpAsked:
                 if (e.subject == led_) {
@@ -611,6 +620,11 @@ void TextGame::show_night(std::ostream& out) {
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
         said.push_back(line);
         (e.subject == led_ ? mine : others).push_back(line);
+    }
+    if (!neglected_tasks.empty()) {
+        std::string line = "Hoy has dejado sin hacer: ";
+        for (std::size_t k = 0; k < neglected_tasks.size(); ++k) line += (k == 0 ? "" : " · ") + neglected_tasks[k];
+        mine.push_back(line + ".");
     }
     std::size_t told = 0;
     for (const std::vector<std::string>* group : {&mine, &others}) {
@@ -672,8 +686,11 @@ void TextGame::show_me(std::ostream& out) {
 }
 
 void TextGame::show_home(std::ostream& out) {
-    out << "Tu casa es la de " << plain_name(house_head(led_)) << ". Duerme " << sleeps_text(led_) << "; " << house_state_text(led_)
-        << ".\n";
+    // At night, where the house sleeps tonight: the lived copy (QA 2 of Uxía, 6: «Alto do Castro» on the
+    // night the shelter was finished).
+    const bool night = slot_ >= agenda_code::kSlots && copy_ != nullptr && copy_systems_.construction != nullptr;
+    out << "Tu casa es la de " << plain_name(house_head(led_)) << ". Duerme " << (night ? "esta noche " : "")
+        << sleeps_text(led_, night ? copy_systems_.construction : nullptr) << "; " << house_state_text(led_) << ".\n";
     // Where each of her children under the working age is now, and with whom (QA of Uxía, 8; P505).
     if (copy_ != nullptr && copy_systems_.agenda != nullptr && slot_ < agenda_code::kSlots) {
         const AgendaSystem& agenda = *copy_systems_.agenda;
@@ -685,7 +702,9 @@ void TextGame::show_home(std::ostream& out) {
             const PersonId minder = agenda.minder_of(id, slot_);
             out << "  " << name_of(id) << " (" << (age == 0 ? std::string("menos de un año") : std::to_string(age) + (age == 1 ? " año" : " años"))
                 << "): " << (plan != nullptr ? place_words(plan->place) : std::string("en casa"));
-            if (minder == led_) {
+            const SlotPlan* mine = agenda.plan(led_, slot_);
+            const bool with_me = minder == kNobody && plan != nullptr && mine != nullptr && plan->place == mine->place;
+            if (minder == led_ || with_me) {  // also «contigo» when nobody minds them but she is there (QA 2 of Uxía)
                 out << ", contigo";
             } else if (minder != kNobody) {
                 out << ", con " << kin_words(id, minder) << unique_name(minder);
@@ -952,6 +971,16 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             return true;
         }
         const PersonId with = found.front();
+        {
+            // Only with someone who is with her now: said before spending the slot (QA 2 of Uxía).
+            const SlotPlan* mine = copy_systems_.agenda->plan(led_, slot_);
+            const SlotPlan* theirs = with != led_ ? copy_systems_.agenda->plan(with, slot_) : nullptr;
+            if (mine == nullptr || theirs == nullptr || mine->place != theirs->place) {
+                out << plain_name(with) << " no está contigo ahora"
+                    << (theirs != nullptr ? " (está " + place_words(theirs->place) + ")" : std::string()) << ".\n";
+                return true;
+            }
+        }
         if (topic == talk_code::kHelp && slot_ + 1 < agenda_code::kSlots) {
             // Already doing the same thing, at the same place, in the slot the help is for (QA of Uxía, 6).
             const SlotPlan* mine = copy_systems_.agenda->plan(led_, slot_ + 1);
@@ -1025,6 +1054,14 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         if (decide(request(order_kind::kPersonWet, static_cast<std::int64_t>(slot_), command == "secarse" ? 0 : 1, 0), out)) {
             out << (command == "secarse" ? "Si llevas la ropa mojada, primero a secarte." : "Aguantas la ropa mojada.") << "\n";
         }
+        return true;
+    }
+    if (command == "dormir" && vida() && slot_ < agenda_code::kSlots) {
+        // In the day, «dormir» lets the day run to the night and stops for
+        // whatever cuts the time, as «esperar noche» (QA 2 of Uxía; diseno/menus.md: «dormir»
+        // speeds up until something happens).
+        out << "Aún es de día: dejas correr el día hasta la noche.\n";
+        run(Run::kWaitNight, kNobody, out);
         return true;
     }
     if (command == "dormir" || command == "dormir-aqui" || command == "velar") {
@@ -1281,23 +1318,30 @@ std::string TextGame::cut_words(const TimeCut& c) const {
     }
 }
 
-std::string TextGame::approach_words(PersonId who, std::uint8_t motive) const {
+std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
     const AgendaData& data = agenda_->data();
+    const PersonId who = a.who;
     std::string text = "Se te acerca " + name_of(who);
-    switch (motive) {
+    switch (a.motive) {
         case approach_code::kCareForMe:
             return text + ", desde el lecho: «Quédate hoy conmigo.» (para quedarte: hacer cuidar en casa)";
         case approach_code::kAssembly: return text + ": «Mañana se juntan las casas; no faltes.»";
-        case approach_code::kHowAreYou: return text + ": «¿Cómo estás? Te hemos visto mal.»";
+        case approach_code::kHowAreYou: {
+            // P547: ill or a recent catarro, or only very tired.
+            if (a.detail != how_code::kWornOut) return text + ": «¿Cómo estás? Te hemos visto mal.»";
+            const bool female = world_.people().all()[led_ - 1].sex == Sex::Female;
+            return text + (female ? ": «¿Cómo estás? Se te ve rendida.»" : ": «¿Cómo estás? Se te ve rendido.»");
+        }
         case approach_code::kFood:
             return text + ", de la casa de " + plain_name(house_head(who)) +
                    ": «Nos queda poca comida. ¿Podéis darnos algo?» (dar comida de casa a casa llegará con el comercio)";
         case approach_code::kHelp: {
-            const SlotPlan* theirs = copy_systems_.agenda->expected(who, slot_);
-            if (theirs == nullptr) return text + ": «¿Me echas una mano?»";
-            return text + ": «¿Me echas una mano con " + lower_first(data.activities[theirs->activity].name) + "?» (hacer " +
-                   typed_word(data.activities[theirs->activity].id, data.activities[theirs->activity].name) + " en " +
-                   typed_word(data.places[theirs->place].id, data.places[theirs->place].name) + ")";
+            // P546: whoever is with her asks her to change to their task here, now.
+            const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);
+            if (theirs == nullptr || a.detail >= data.activities.size()) return text + ": «¿Me echas una mano?»";
+            const Activity& act = data.activities[a.detail];
+            return text + ": «¿Me echas una mano con " + lower_first(act.name) + "?» (hacer " + typed_word(act.id, act.name) +
+                   " en " + typed_word(data.places[theirs->place].id, data.places[theirs->place].name) + ")";
         }
         case approach_code::kChat: return text + " a charlar un rato.";
         default: return text + ".";
@@ -1394,7 +1438,10 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         std::string passing;
         if (copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
             for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
-                if (a.slot == slot_ && !a.cuts) passing = "; al pasar, " + name_of(a.who) + " se para a charlar contigo";
+                if (a.slot == slot_ && !a.cuts) {
+                    passing = "; al pasar, " + name_of(a.who) +
+                              (a.motive == approach_code::kHowAreYou ? " te pregunta cómo estás" : " se para a charlar contigo");
+                }
             }
         }
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};

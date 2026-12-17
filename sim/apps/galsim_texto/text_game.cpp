@@ -674,10 +674,14 @@ void TextGame::intro(std::ostream& out) {
         out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
             << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): " << when_words() << ".\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
-        report(out);
+        // With someone led, straight to the slot being lived: the organiser's
+        // report is of the day before (QA 2 of Uxía, 5).
         if (led_ != kNobody) {
             show_slot(out);
-        } else if (vida()) {
+            return;
+        }
+        report(out);
+        if (vida()) {
             show_cards(out, false);
         }
         return;
@@ -1938,14 +1942,15 @@ std::string TextGame::work_label(WorkId id) const {
     return what + (w->owner != kNobody ? " de " + plain_name(w->owner) : std::string()) + " (obra " + std::to_string(id) + ")";
 }
 
-std::string TextGame::sleeps_text(PersonId member) const {
-    const ConstructionSystem::PersonState* s = construction_ != nullptr ? construction_->person(member) : nullptr;
+std::string TextGame::sleeps_text(PersonId member, const ConstructionSystem* from) const {
+    const ConstructionSystem* construction = from != nullptr ? from : construction_;
+    const ConstructionSystem::PersonState* s = construction != nullptr ? construction->person(member) : nullptr;
     if (s == nullptr) return "-";
     switch (s->housing) {
         case build_code::kOldCastro: return "en " + settlement_name(mother_);
         case build_code::kInShelter: return "en un abrigo";
         case build_code::kWithKin: {
-            const ConstructionSystem::Work* w = construction_->find(s->sleeps_in);
+            const ConstructionSystem::Work* w = construction->find(s->sleeps_in);
             return w != nullptr && w->owner != kNobody ? "con la casa de " + plain_name(w->owner) : "con parientes";
         }
         case build_code::kOwnHabitable:
@@ -2545,6 +2550,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
 void TextGame::finish(std::ostream& out) {
     // Leaving at night: the day she lived is over and counts (QA of M1). Half
     // a day does not: the game ends the night before, and it says so.
+    const bool night_before = led_ != kNobody && slot_ < agenda_code::kSlots;
     if (led_ != kNobody && slot_ == agenda_code::kSlots) {
         close_day(out, true);
     } else if (led_ != kNobody && slot_ > 0) {
@@ -2552,7 +2558,8 @@ void TextGame::finish(std::ostream& out) {
     }
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(world_.state_hash()));
-    out << "\nFin de la partida: " << format_date_es(world_.date()) << "\n"
+    // Someone led and the day not lived: it ends the night before (QA 2 of Uxía, 5).
+    out << "\nFin de la partida: " << (night_before ? "noche del " : "") << format_date_es(world_.date()) << "\n"
         << "Días jugados: " << day() << "\n"
         << "Órdenes dadas: " << recorded_.size() << "\n"
         << "Huella final: " << hex << "\n";
