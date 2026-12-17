@@ -696,23 +696,10 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
     }
 
     // Weights: kin houses (head or partner related to head or partner).
-    const auto pair_of = [&](PersonId head) {
-        const PersonId partner = demography_ != nullptr ? demography_->partner_of(head) : kNobody;
-        return std::array<PersonId, 2>{head, partner};
-    };
     for (std::size_t i = 0; i < session.houses.size(); ++i) {
         AssemblyHouse& house = session.houses[i];
         for (std::size_t j = 0; j < session.houses.size(); ++j) {
-            if (j == i) continue;
-            bool kin = false;
-            for (const PersonId a : pair_of(house.head)) {
-                for (const PersonId b : pair_of(session.houses[j].head)) {
-                    if (kin || a == kNobody || b == kNobody) continue;
-                    const std::optional<Kinship> link = kinship(people, a, b, p.kin_generations);
-                    kin = link && link->up_a + link->up_b <= p.kin_generations;
-                }
-            }
-            if (kin) ++house.kin_houses;
+            if (j != i && related_houses(world, house.head, session.houses[j].head)) ++house.kin_houses;
         }
         const bool elder = People::age_years(all[house.head - 1], day) >= p.age_weight_age;
         const Fixed weight = p.base_weight + (elder ? p.age_weight : Fixed::zero()) +
@@ -1087,6 +1074,22 @@ std::vector<const AssemblyDecision*> AssemblySystem::norms() const {
         if (d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) result.push_back(&d);
     }
     return result;
+}
+
+bool AssemblySystem::related_houses(const World& world, PersonId head_a, PersonId head_b) const {
+    const auto pair_of = [&](PersonId head) {
+        const PersonId partner = demography_ != nullptr ? demography_->partner_of(head) : kNobody;
+        return std::array<PersonId, 2>{head, partner};
+    };
+    const std::int32_t generations = data_.params.kin_generations;
+    for (const PersonId a : pair_of(head_a)) {
+        for (const PersonId b : pair_of(head_b)) {
+            if (a == kNobody || b == kNobody) continue;
+            const std::optional<Kinship> link = kinship(world.people(), a, b, generations);
+            if (link && link->up_a + link->up_b <= generations) return true;
+        }
+    }
+    return false;
 }
 
 std::optional<std::int32_t> AssemblySystem::trust_of(PersonId id) const noexcept {

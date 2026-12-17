@@ -65,6 +65,8 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"confianza_imponer", "confianza", &PP::trust_impose, 0, 50},
     {"estaciones_voz_rival", "estaciones", &PP::rival_seasons, 1, 12},
     {"encargos_casa_cargada", "encargos", &PP::loaded_errands, 1, 100},
+    {"confianza_mandar_parientes", "porcentaje", &PP::trust_command_kin, 0, 100},
+    {"voz_rival_rencor", "confianza", &PP::rival_resentment, 0, 100},
 };
 
 std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
@@ -312,8 +314,19 @@ void PrestigeSystem::apply_today(World& world) {
                 for (std::size_t i = 0; i < houses.size() && i < season_.size(); ++i) {
                     if (houses[i] == h->house) before += season_[i].commanded;
                 }
-                change_house_trust(world, houses, h->house, h->head, h->base_trust,
-                                   -data_.params.trust_command * (1 + before), event_kind::trust_cause::kCommanded);
+                const std::int32_t loss = data_.params.trust_command * (1 + before);
+                change_house_trust(world, houses, h->house, h->head, h->base_trust, -loss,
+                                   event_kind::trust_cause::kCommanded);
+                // Its kin houses hear of it too: a part of that, rounded (P689).
+                const std::int32_t kin_loss = (loss * data_.params.trust_command_kin + 50) / 100;
+                if (kin_loss > 0) {
+                    const AssemblyHouse commanded = *h;
+                    for (const AssemblyHouse& k : votes_houses) {
+                        if (k.house == commanded.house || !assembly_->related_houses(world, commanded.head, k.head)) continue;
+                        change_house_trust(world, houses, k.house, k.head, k.base_trust, -kin_loss,
+                                           event_kind::trust_cause::kCommandedKin);
+                    }
+                }
             }
             PersonSeason& s = person(e.object);
             if (s.commanded < UINT8_MAX) ++s.commanded;
@@ -339,62 +352,95 @@ void PrestigeSystem::apply_today(World& world) {
     for (CastroPrestige& c : castros_) c.spent_day = today;
 }
 
+std::vector<HouseSeasonView> PrestigeSystem::season_houses(const World& world, SettlementId settlement,
+                                                          std::int32_t season) const {
+    std::vector<HouseSeasonView> out;
+    if (assembly_ == nullptr || agenda_ == nullptr || assembly_->player_settlement() != settlement) return out;
+    const PrestigeParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<AssemblyHouse> hs = assembly_->houses(world, today);
+    const std::vector<PersonId> houses = provisional_households(world, agenda_->data().params, demography_, today);
+    const std::span<const Person> all = world.people().all();
+    // Per house: hungry, errands, commanded (from its living members of this castro).
+    std::vector<std::uint8_t> hungry(hs.size(), 0);
+    out.resize(hs.size());
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement || id > houses.size()) continue;
+        const PersonId house = houses[id - 1];
+        for (std::size_t h = 0; h < hs.size(); ++h) {
+            if (hs[h].house != house) continue;
+            if (id <= season_.size()) {
+                hungry[h] = static_cast<std::uint8_t>(hungry[h] | season_[id - 1].hungry);
+                out[h].errands += season_[id - 1].errands;
+                out[h].commanded += season_[id - 1].commanded;
+            }
+            break;
+        }
+    }
+    std::int64_t total = 0;
+    for (const HouseSeasonView& v : out) total += v.errands;
+    const auto n = static_cast<std::int64_t>(hs.size());
+    for (std::size_t h = 0; h < hs.size(); ++h) {
+        const AssemblyHouse& house = hs[h];
+        HouseSeasonView& v = out[h];
+        v.house = house.house;
+        v.head = house.head;
+        v.base_trust = house.base_trust;
+        v.trust = house.trust;
+        v.weight = house.weight;
+        const bool roofless = house.indicators[assembly_code::kRoofless] > Fixed::zero();
+        // A loaded house is badly off: encargos_casa_cargada or more accepted
+        // in the season and above the mean (P657; if every house carries the
+        // same, none complains).
+        if (hungry[h] != 0) v.why |= prestige_code::kWhyHungry;
+        if (roofless && season == static_cast<std::int32_t>(Season::Winter)) v.why |= prestige_code::kWhyRoofWinter;
+        if (v.errands >= p.loaded_errands && v.errands * n > total) v.why |= prestige_code::kWhyLoaded;
+        if (v.commanded >= 2) v.why |= prestige_code::kWhyCommandedTwice;  // P689
+        if (v.why != 0) {
+            v.verdict = prestige_code::kVerdictBad;
+            continue;
+        }
+        // Well: under a roof, "sin cargar con más encargos que la media" (at
+        // most the mean, rounded up) and not commanded this season (P689).
+        if (roofless) v.why |= prestige_code::kWhyRoofless;
+        if (v.errands * n > total + n - 1) v.why |= prestige_code::kWhyAboveMean;
+        if (v.commanded == 1) v.why |= prestige_code::kWhyCommanded;
+        v.verdict = v.why != 0 ? prestige_code::kVerdictNeutral : prestige_code::kVerdictWell;
+    }
+    return out;
+}
+
 void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t closed_season) {
     const std::int64_t today = world.days_elapsed();
     const PrestigeParams& p = data_.params;
     std::int32_t well = 0;
     std::int32_t bad = 0;
-    std::int32_t counted = 0;
-    if (assembly_ != nullptr && agenda_ != nullptr && assembly_->player_settlement() == c.id) {
-        const std::vector<AssemblyHouse> hs = assembly_->houses(world, today);
+    // How each house closed (P687), recorded after the account; the heaviest
+    // resentful house (P689).
+    std::vector<HouseSeasonView> closes = season_houses(world, c.id, closed_season);
+    PersonId resentful = kNobody;
+    if (!closes.empty()) {
         const std::vector<PersonId> houses = provisional_households(world, agenda_->data().params, demography_, today);
-        const std::span<const Person> all = world.people().all();
-        // Per house: hungry, errands (from its living members of this castro).
-        std::vector<std::uint8_t> hungry(hs.size(), 0);
-        std::vector<std::int64_t> errands(hs.size(), 0);
-        for (const PersonId id : world.people().living()) {
-            if (all[id - 1].home != c.id || id > houses.size()) continue;
-            const PersonId house = houses[id - 1];
-            for (std::size_t h = 0; h < hs.size(); ++h) {
-                if (hs[h].house != house) continue;
-                if (id <= season_.size()) {
-                    hungry[h] = static_cast<std::uint8_t>(hungry[h] | season_[id - 1].hungry);
-                    errands[h] += season_[id - 1].errands;
-                }
-                break;
-            }
-        }
-        std::int64_t total = 0;
-        for (std::size_t h = 0; h < hs.size(); ++h) total += errands[h];
-        const auto n = static_cast<std::int64_t>(hs.size());
-        // A loaded house is badly off: encargos_casa_cargada or more accepted
-        // in the season and above the mean (P657; if every house carries the
-        // same, none complains).
-        const auto loaded = [&](std::size_t h) {
-            return errands[h] >= p.loaded_errands && errands[h] * n > total;
-        };
-        const Fixed winter_roof = Fixed::zero();
-        for (std::size_t h = 0; h < hs.size(); ++h) {
-            const AssemblyHouse& house = hs[h];
-            const bool roofless = house.indicators[assembly_code::kRoofless] > winter_roof;
-            const bool is_bad = hungry[h] != 0 || loaded(h) ||
-                                (roofless && closed_season == static_cast<std::int32_t>(Season::Winter));
-            // "Sin cargar con más encargos que la media": at most the mean, rounded up.
-            const bool is_well = !is_bad && !roofless && errands[h] * n <= total + n - 1;
-            ++counted;
-            if (is_bad) {
+        Fixed heaviest;
+        for (HouseSeasonView& house : closes) {
+            if (house.verdict == prestige_code::kVerdictBad) {
                 ++bad;
                 change_house_trust(world, houses, house.house, house.head, house.base_trust, -p.trust_bad,
                                    event_kind::trust_cause::kHouseBad);
-            } else if (is_well) {
+            } else if (house.verdict == prestige_code::kVerdictWell) {
                 ++well;
                 change_house_trust(world, houses, house.house, house.head, house.base_trust, p.trust_well,
                                    event_kind::trust_cause::kHouseWell);
             }
+            house.trust = clamp100(std::int64_t{house.base_trust} + trust_offset(house.head));
+            if (house.trust < p.rival_resentment && (resentful == kNobody || house.weight > heaviest)) {
+                resentful = house.head;
+                heaviest = house.weight;
+            }
         }
         // Every member of a house carries its offset (the head's): newcomers too.
         if (offsets_.size() < houses.size()) offsets_.resize(houses.size(), 0);
-        for (const AssemblyHouse& house : hs) {
+        for (const HouseSeasonView& house : closes) {
             const std::int32_t offset = trust_offset(house.head);
             for (std::size_t i = 0; i < houses.size(); ++i) {
                 if (houses[i] == house.house) offsets_[i] = offset;
@@ -403,6 +449,7 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     }
     const std::int32_t gain = well * p.house_well;
     const std::int32_t loss = bad * p.house_bad;
+    const std::int32_t prestige_before = c.prestige;
     c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss);
     c.account[prestige_code::kHousesWell] += gain;
     c.account[prestige_code::kHousesBad] -= loss;
@@ -416,22 +463,28 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     }
     c.last_well = well;
     c.last_bad = bad;
-    (void)counted;
 
     // The rank: one step a close towards the band of the mean trust, never up
     // in the first year: the houses arrive with the trust of before, the rank
     // is earned by caring for them (P652).
+    const std::int32_t old_trust = c.mean_trust;
     c.mean_trust = mean_trust(world, c.id);
     const std::uint8_t target = rank_of(c.mean_trust);
     const std::uint8_t old = c.rank;
     if (target > c.rank && today - c.enabled_day >= kDaysPerYear) ++c.rank;
     if (target < c.rank) --c.rank;
+    world.record_event(event_kind::kSeasonClose, c.id, static_cast<std::uint32_t>(c.mean_trust),
+                       event_kind::season_close_value(old_trust, prestige_before, c.prestige, c.rank));
+    for (const HouseSeasonView& h : closes) {
+        world.record_event(event_kind::kHouseSeason, h.head, c.id,
+                           event_kind::house_season_value(h.verdict, h.why, h.trust, h.errands, h.commanded));
+    }
     if (c.rank != old) {
         world.record_event(event_kind::kRankChange, c.id, c.rank,
                            static_cast<std::int64_t>(old) | (static_cast<std::int64_t>(c.mean_trust) << 8));
     }
 
-    // The rival voice (P446, P655).
+    // The rival voice (P446, P655, P689).
     if (c.rank == prestige_code::kHeard) {
         ++c.heard_closes;
         c.other_closes = 0;
@@ -439,23 +492,30 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
         ++c.other_closes;
         c.heard_closes = 0;
     }
+    c.resent_closes = resentful != kNobody ? c.resent_closes + 1 : 0;
+    c.calm_closes = resentful == kNobody && c.rank != prestige_code::kHeard ? c.calm_closes + 1 : 0;
     const std::span<const Person> all = world.people().all();
     if (c.rival != kNobody) {
         const bool gone = c.rival > all.size() || all[c.rival - 1].is_dead() || all[c.rival - 1].home != c.id;
-        if (gone || c.other_closes >= p.rival_seasons) {
+        if (gone || c.calm_closes >= p.rival_seasons) {
             world.record_event(event_kind::kRivalVoice, c.rival, c.id, 0);
             c.rival = kNobody;
         }
     }
-    if (c.rival == kNobody && c.heard_closes >= p.rival_seasons && assembly_ != nullptr &&
-        assembly_->player_settlement() == c.id) {
+    if (c.rival == kNobody && assembly_ != nullptr && assembly_->player_settlement() == c.id) {
         PersonId rival = kNobody;
-        Fixed best;
-        for (const AssemblyHouse& h : assembly_->houses(world, today)) {
-            if (rival == kNobody || h.weight > best) {
-                rival = h.head;
-                best = h.weight;
+        if (c.heard_closes >= p.rival_seasons) {
+            Fixed best;
+            for (const AssemblyHouse& h : assembly_->houses(world, today)) {
+                if (rival == kNobody || h.weight > best) {
+                    rival = h.head;
+                    best = h.weight;
+                }
             }
+        } else if (c.resent_closes >= p.rival_seasons) {
+            rival = resentful;
+        } else if (c.resent_closes == 1) {
+            world.record_event(event_kind::kRivalVoice, resentful, c.id, 2);  // the warning
         }
         if (rival != kNobody) {
             c.rival = rival;
@@ -512,6 +572,8 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(c.commands));
         h = hash_mix(h, static_cast<std::uint64_t>(c.impositions));
         h = hash_mix(h, static_cast<std::uint64_t>(c.spent));
+        h = hash_mix(h, static_cast<std::uint64_t>(c.resent_closes));
+        h = hash_mix(h, static_cast<std::uint64_t>(c.calm_closes));
     }
     for (std::size_t i = 0; i < offsets_.size(); ++i) {
         if (offsets_[i] == 0) continue;
@@ -568,6 +630,11 @@ void PrestigeSystem::save(Writer& out) const {
         out.u8(season_[i].hungry);
         out.u16(season_[i].errands);
         out.u8(season_[i].commanded);
+    }
+    // Second part (P689): a block of before ends above and loads with zeros.
+    for (const CastroPrestige& c : castros_) {
+        out.i32(c.resent_closes);
+        out.i32(c.calm_closes);
     }
 }
 
@@ -642,6 +709,14 @@ bool PrestigeSystem::load(Reader& in) {
         last = id;
         if (seasons.size() < id) seasons.resize(id);
         seasons[id - 1] = s;
+    }
+    if (!in.ok()) return false;
+    if (!in.at_end()) {
+        for (CastroPrestige& c : castros) {
+            c.resent_closes = in.i32();
+            c.calm_closes = in.i32();
+            if (!in.ok() || c.resent_closes < 0 || c.calm_closes < 0) return false;
+        }
     }
     if (!in.ok() || !in.at_end()) return false;
     castros_ = std::move(castros);

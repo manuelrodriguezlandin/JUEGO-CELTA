@@ -24,6 +24,12 @@
 // R9e: the careful imposer in K games of W years (--impone K, --anios-impone W):
 // reaches «Mandas» in most, around the 7th-11th year, imposes 1-3 times
 // before falling from it, and no castro dies out.
+// R17 (P689): the tyrant pays soon: in R17 games of 3 years, a rival voice
+// "before the 3rd year" in >= 50 % and a resentful house "before the 2nd" in
+// >= 60 %, read as within the first 3 and 2 years (the close on the first
+// day of a year ends the year before), as Roi measured them (68 % and 62 %);
+// with the R9 players (6 years), a rival voice in <= 10 % (cuida) and <= 50 %
+// (descuida). --r17 N sets the tyrants (40).
 // --largo: R11 with 100 games of 20 years (the design's numbers).
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
@@ -67,6 +73,8 @@ struct Result {
     std::int64_t command_price_sum = 0;
     std::int64_t command_price_n = 0;
     bool rival = false;
+    std::int32_t first_rival = -1;            // year (1 = the first) the rival voice first rises
+    std::int32_t first_resent = -1;           // year of the first close with a resentful house (P689)
     std::int64_t alive_end = 0;
     std::int64_t well = 0;
     std::int64_t bad = 0;
@@ -270,6 +278,13 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
             } else if (e.kind == event_kind::kRivalVoice && e.value == 1 && e.object == castro) {
                 r.rival = true;
+                // At a close: the close on the first day of a year ends the year before.
+                if (r.first_rival < 0) r.first_rival = static_cast<std::int32_t>((e.day - start - 1) / kDaysPerYear) + 1;
+            } else if (e.kind == event_kind::kHouseSeason && e.object == castro) {
+                const auto trust = static_cast<std::int32_t>((e.value >> 16) & 0xFF);
+                if (trust < prestige.data().params.rival_resentment && r.first_resent < 0) {
+                    r.first_resent = static_cast<std::int32_t>((e.day - start - 1) / kDaysPerYear) + 1;
+                }
             } else if (e.kind == event_kind::kProposalResult && (player == Player::kTyrant || player == Player::kCareImpose)) {
                 const std::uint32_t outcome = event_kind::proposal_outcome_of(e.value);
                 const CastroPrestige* now = prestige.castro(castro);
@@ -342,6 +357,7 @@ int main(int argc, char** argv) {
     std::int32_t tyrant_years = 20;
     std::int32_t imposers = 20;
     std::int32_t imposer_years = 15;
+    std::int32_t r17 = 40;
     bool check = false;
     long long detail = -1;
     for (int i = 1; i < argc; ++i) {
@@ -359,6 +375,8 @@ int main(int argc, char** argv) {
             imposers = static_cast<std::int32_t>(next());
         } else if (a == "--anios-impone") {
             imposer_years = static_cast<std::int32_t>(next());
+        } else if (a == "--r17") {
+            r17 = static_cast<std::int32_t>(next());
         } else if (a == "--largo") {
             tyrants = 100;
             tyrant_years = 20;
@@ -369,7 +387,7 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--impone K]\n"
-                         "                              [--anios-impone W] [--largo] [--comprobar] [--detalle SEMILLA]\n");
+                         "                              [--anios-impone W] [--r17 N] [--largo] [--comprobar] [--detalle SEMILLA]\n");
             return 2;
         }
     }
@@ -403,6 +421,8 @@ int main(int argc, char** argv) {
     double neglect_bad = 0;
     std::vector<double> care_prestige;
     std::vector<double> neglect_prestige;
+    std::int32_t care_rival = 0;
+    std::int32_t neglect_rival = 0;
     for (std::int32_t s = 1; s <= seeds; ++s) {
         const Result care = play(static_cast<std::uint64_t>(s), years, Player::kCare, false);
         const Result neglect = play(static_cast<std::uint64_t>(s), years, Player::kNeglect, false);
@@ -423,6 +443,8 @@ int main(int argc, char** argv) {
         neglect_cmds.push_back(per_year(neglect));
         care_prestige.push_back(care.prestige_end.empty() ? 0 : care.prestige_end.back());
         neglect_prestige.push_back(neglect.prestige_end.empty() ? 0 : neglect.prestige_end.back());
+        if (care.rival) ++care_rival;
+        if (neglect.rival) ++neglect_rival;
         if (care.first_followed == 1) ++care_followed_y1;
         if (care.first_followed >= 3 && care.first_followed <= 5) ++care_followed_ok;
         if (care.first_followed < 0) ++care_never;
@@ -520,6 +542,35 @@ int main(int argc, char** argv) {
     }
     std::printf("  Castros extinguidos: %d (pide 0)\n", imposer_extinct);
 
+    // ---- R17
+    std::int32_t t_rival3 = 0;
+    std::int32_t t_rival2 = 0;
+    std::int32_t t_rival1 = 0;
+    std::int32_t t_resent1 = 0;
+    std::int32_t t_resent2 = 0;
+    std::vector<double> t_rival_year;
+    for (std::int32_t s = 1; s <= r17; ++s) {
+        const Result t = play(static_cast<std::uint64_t>(1000 + s), 3, Player::kTyrant, false);
+        if (!t.ok) return 1;
+        if (t.first_rival > 0) {
+            ++t_rival3;
+            t_rival_year.push_back(t.first_rival);
+            if (t.first_rival <= 2) ++t_rival2;
+            if (t.first_rival <= 1) ++t_rival1;
+        }
+        if (t.first_resent > 0 && t.first_resent <= 1) ++t_resent1;
+        if (t.first_resent > 0 && t.first_resent <= 2) ++t_resent2;
+    }
+    const auto pct = [](std::int32_t a, std::int32_t b) { return b > 0 ? 100.0 * a / b : 0.0; };
+    std::printf("R17 · El tirano paga pronto (P689): %d tiranos de 3 años; quien cuida y quien descuida, %d de %d años (los de R9)\n",
+                r17, seeds, years);
+    std::printf("  Voz rival con el tirano: en los 3 años %d (%.0f %%; pide ≥ 50 %%), en los 2 primeros %d, en el 1.º %d; año medio %.1f\n",
+                t_rival3, pct(t_rival3, r17), t_rival2, t_rival1, mean(t_rival_year));
+    std::printf("  Alguna casa resentida con el tirano: en los 2 primeros años %d (%.0f %%; pide ≥ 60 %%), en el 1.º %d\n", t_resent2,
+                pct(t_resent2, r17), t_resent1);
+    std::printf("  Voz rival en %d años: cuida %d de %d (%.0f %%; pide ≤ 10 %%), descuida %d (%.0f %%; pide ≤ 50 %%)\n", years,
+                care_rival, seeds, pct(care_rival, seeds), neglect_rival, pct(neglect_rival, seeds));
+
     if (!check) return 0;
     bool ok = true;
     const auto verdict = [&](const char* name, bool pass) {
@@ -536,5 +587,9 @@ int main(int argc, char** argv) {
                 imposer_extinct == 0);
     verdict("R11a (voz rival en más del 50 %)", rival_share > 0.5);
     verdict("R11b (ningún castro se extingue)", extinct == 0);
+    verdict("R17a (tirano: voz rival en los 3 años en ≥ 50 %)", t_rival3 * 2 >= r17);
+    verdict("R17b (tirano: casa resentida en los 2 primeros años en ≥ 60 %)", t_resent2 * 10 >= r17 * 6);
+    verdict("R17c (cuida: voz rival en ≤ 10 %)", care_rival * 10 <= seeds);
+    verdict("R17d (descuida: voz rival en ≤ 50 %)", neglect_rival * 2 <= seeds);
     return ok ? 0 : 1;
 }

@@ -6,6 +6,7 @@
 // collide and save games stay readable. Values are part of the save format and
 // of the C API: never renumber an existing kind; only append new ones.
 
+#include <algorithm>
 #include <cstdint>
 
 namespace galsim::event_kind {
@@ -201,6 +202,21 @@ inline constexpr std::uint32_t kStanceChange = 65;
 inline constexpr std::uint32_t kAskToGo = 66;
 inline constexpr std::uint32_t kLastConflictEvent = 69;  // 67-69 reserved
 
+// The command of El común after its QA 1 (ADR 0062, P685-P689).
+// kCommandFailed: an order 750 that could not be carried out (P685: it is not
+// a new answer, no kErrandAnswer). subject = the person, object = the order
+// id, value = zone_code reason (kAlreadyOut when on an errand).
+inline constexpr std::uint32_t kCommandFailed = 70;
+// kSeasonClose: every close of a season with command (P687, P688). subject =
+// settlement, object = mean trust after the close, value = season_close_value().
+inline constexpr std::uint32_t kSeasonClose = 71;
+// kHouseSeason: how a house closed the season (P687), one per house, after
+// kPrestigeSeason. subject = head of the house, object = settlement, value =
+// house_season_value(); see prestige_code::kVerdict... and kWhy... .
+inline constexpr std::uint32_t kHouseSeason = 72;
+// kRivalVoice (51) also takes value 2: a warning, the first close with a
+// resentful house (P689); subject = the head of that house.
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
@@ -264,6 +280,7 @@ inline constexpr std::uint32_t kCommanded = 2;  // the player commanded an erran
 inline constexpr std::uint32_t kImposed = 3;    // the player imposed a norm the house voted against
 inline constexpr std::uint32_t kHouseWell = 4;  // the house was well this season
 inline constexpr std::uint32_t kHouseBad = 5;   // the house was badly off this season
+inline constexpr std::uint32_t kCommandedKin = 6;  // the player commanded someone of a kin house (P689)
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {
@@ -300,6 +317,22 @@ constexpr std::uint32_t prestige_cause(std::int64_t value) noexcept {
 constexpr std::int64_t order_value(std::uint32_t kind, std::uint32_t reason) noexcept {
     return static_cast<std::int64_t>((std::uint64_t{reason} << 32) | kind);
 }
+// kSeasonClose: mean trust before the close | prestige before << 8 | after << 16 | rank << 24.
+constexpr std::int64_t season_close_value(std::int32_t old_trust, std::int32_t before, std::int32_t after,
+                                          std::uint8_t rank) noexcept {
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(old_trust & 0xFF) |
+                                     (static_cast<std::uint64_t>(before & 0xFF) << 8) |
+                                     (static_cast<std::uint64_t>(after & 0xFF) << 16) | (std::uint64_t{rank} << 24));
+}
+// kHouseSeason: verdict | reasons << 8 | trust << 16 | errands << 24 (16 bits) | commanded << 40 (8 bits).
+constexpr std::int64_t house_season_value(std::uint32_t verdict, std::uint32_t reasons, std::int32_t trust,
+                                          std::int64_t errands, std::int32_t commanded) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{verdict & 0xFF} | (std::uint64_t{reasons & 0xFF} << 8) |
+                                     (static_cast<std::uint64_t>(trust & 0xFF) << 16) |
+                                     (static_cast<std::uint64_t>(std::min<std::int64_t>(errands, 0xFFFF)) << 24) |
+                                     (static_cast<std::uint64_t>(std::min(commanded, 0xFF)) << 40));
+}
+
 constexpr std::uint32_t order_kind_of(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU);
 }

@@ -341,6 +341,10 @@ public:
     // Trust of the house of a person in the player, if the house already took
     // part in an assembly.
     std::optional<std::int32_t> trust_of(PersonId id) const noexcept;
+    // Whether two houses are kin, as the vote's weight counts them (P659):
+    // their heads (or their partners) related up to parentesco_casa_pariente
+    // generations. The command uses it for the kin of a commanded house (P689).
+    bool related_houses(const World& world, PersonId head_a, PersonId head_b) const;
     // Boldness of the character of a head of house (P103): their own if they
     // already headed a house in an assembly, else the draw the assembly will
     // give them (same stream), so other systems read the same character.

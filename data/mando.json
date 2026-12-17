@@ -145,7 +145,25 @@
       "valor": 2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Estaciones seguidas cerradas en «Te oyen» tras las que surge una voz rival; otras tantas fuera de «Te oyen» y se apaga (P446)."
+      "nota": "Cierres seguidos en «Te oyen», o con alguna casa resentida (por debajo de voz_rival_rencor), tras los que surge una voz rival; se apaga tras otros tantos fuera de «Te oyen» y sin casas resentidas (P446, P689)."
+    },
+    {
+      "id": "confianza_mandar_parientes",
+      "tipo": "parametro",
+      "unidad": "porcentaje",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Parte de lo que mandar resta a la casa mandada que se resta también a cada casa pariente (parentesco_casa_pariente de asamblea.json, 2 generaciones): con 50, la mitad de 3 × (1 + lo ya mandado a la casa en la estación), redondeado (P689)."
+    },
+    {
+      "id": "voz_rival_rencor",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Confianza por debajo de la cual una casa está resentida: si al cerrar estaciones_voz_rival estaciones seguidas hay alguna, la cabeza de la que más pesa se hace voz rival, aunque estés en «Te escuchan» o más; el primer cierre avisa (P689)."
     },
     {
       "id": "encargos_casa_cargada",

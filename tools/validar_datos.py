@@ -2182,6 +2182,7 @@ PRESTIGE_PARAMETERS = {
     "confianza_casa_mal": ("confianza", 0, 20, "int"), "confianza_mandar": ("confianza", 0, 50, "int"),
     "confianza_imponer": ("confianza", 0, 50, "int"), "estaciones_voz_rival": ("estaciones", 1, 12, "int"),
     "encargos_casa_cargada": ("encargos", 1, 100, "int"),
+    "confianza_mandar_parientes": ("porcentaje", 0, 100, "int"), "voz_rival_rencor": ("confianza", 0, 100, "int"),
 }
 
 

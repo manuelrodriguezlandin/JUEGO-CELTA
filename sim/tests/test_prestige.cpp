@@ -382,3 +382,111 @@ TEST_CASE("Prestige: with «Mandas», imposing a lost vote costs 20-40 by the we
     }
     CHECK(imposed == 1);
 }
+
+TEST_CASE("Prestige after QA 1: the open «no» (P685), a failed command is no new answer, kin pay half (P689)") {
+    FoundingSetup s = founding(42);
+    World& world = *s.world;
+    const PersonId who = find_refusal(s);
+    REQUIRE(who != kNobody);
+    const std::int64_t today = world.days_elapsed();
+    const std::optional<ZonesSystem::OpenRefusal> open = s.zones->open_refusal(world, who, today);
+    REQUIRE(open.has_value());
+    CHECK(open->reason == zone_code::kRather);
+    CHECK(open->day == today);
+    // Two commands to the same person the same day: the second finds them out
+    // on the first one's errand and fails without a new "no".
+    const OrderId first = world.submit_order(errand(world, who, order_kind::kCommandErrand));
+    const OrderId second = world.submit_order(errand(world, who, order_kind::kCommandErrand));
+    const std::vector<AssemblyHouse> houses = s.assembly->houses(world, world.days_elapsed());
+    world.step_days(1);
+    const Order* a = world.orders().find(first);
+    const Order* b = world.orders().find(second);
+    REQUIRE(a != nullptr);
+    REQUIRE(b != nullptr);
+    CHECK(b->status == OrderStatus::kRejected);
+    std::int32_t answers = 0;
+    bool failed = false;
+    bool kin_paid = false;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind == event_kind::kErrandAnswer && e.subject == who) ++answers;
+        if (e.kind == event_kind::kCommandFailed && e.subject == who && e.object == second) {
+            failed = true;
+            if (a->status == OrderStatus::kApplied) CHECK(e.value == zone_code::kAlreadyOut);
+        }
+        if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kCommandedKin) {
+            kin_paid = true;
+            CHECK(event_kind::trust_delta(e.value) >= -2);  // half of 3, rounded
+            CHECK(event_kind::trust_delta(e.value) < 0);
+        }
+    }
+    CHECK(failed);
+    CHECK(answers == (a->status == OrderStatus::kApplied ? 1 : 0));
+    if (a->status == OrderStatus::kApplied) {
+        // Commanded: no open "no" any more; its kin houses paid if it has any.
+        CHECK_FALSE(s.zones->open_refusal(world, who, world.days_elapsed()).has_value());
+        PersonId head = kNobody;
+        for (const AssemblyHouse& h : houses) {
+            if (s.agenda->household_of(who) == h.house) head = h.head;
+        }
+        bool has_kin = false;
+        for (const AssemblyHouse& h : houses) {
+            if (h.head != head && head != kNobody && s.assembly->related_houses(world, head, h.head)) has_kin = true;
+        }
+        CHECK(kin_paid == has_kin);
+        // At the close the commanded house is not well (neutral, or bad for another reason).
+        std::size_t next = world.events().events().size();
+        bool closed = false;
+        for (int d = 0; d < 100 && !closed; ++d) {
+            world.step_days(1);
+            std::int32_t house_lines = 0;
+            for (; next < world.events().events().size(); ++next) {
+                const Event& e = world.events().events()[next];
+                if (e.kind == event_kind::kSeasonClose) closed = true;
+                if (e.kind != event_kind::kHouseSeason) continue;
+                ++house_lines;
+                const auto verdict = static_cast<std::uint32_t>(e.value & 0xFF);
+                const auto why = static_cast<std::uint32_t>((e.value >> 8) & 0xFF);
+                CHECK((verdict == prestige_code::kVerdictWell) == (why == 0));
+                if (e.subject == head) CHECK(verdict != prestige_code::kVerdictWell);
+            }
+            if (closed) CHECK(house_lines > 0);
+        }
+        CHECK(closed);
+    }
+}
+
+TEST_CASE("Prestige after QA 1: a resentful house warns at the first close and speaks against you at the second (P689)") {
+    std::int32_t warnings = 0;
+    std::int32_t rivals = 0;
+    for (std::uint64_t seed = 1; seed <= 4; ++seed) {
+        FoundingSetup s = founding(seed);
+        World& world = *s.world;
+        std::size_t next = world.events().events().size();
+        const std::int32_t resentment = s.prestige->data().params.rival_resentment;
+        std::vector<PersonId> warned;
+        for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+            play(s, 1);
+            std::vector<PersonId> resentful;
+            std::vector<Event> fresh;
+            for (; next < world.events().events().size(); ++next) fresh.push_back(world.events().events()[next]);
+            for (const Event& e : fresh) {
+                if (e.kind == event_kind::kHouseSeason && ((e.value >> 16) & 0xFF) < resentment) resentful.push_back(e.subject);
+            }
+            for (const Event& e : fresh) {
+                if (e.kind != event_kind::kRivalVoice || e.value == 0) continue;
+                if (e.value == 2) {
+                    ++warnings;
+                    CHECK(std::find(resentful.begin(), resentful.end(), e.subject) != resentful.end());
+                    warned.push_back(e.subject);
+                } else if (s.prestige->castro(s.founded)->rank != prestige_code::kHeard) {
+                    // Out of «Te oyen» a rival comes only from resentment, after a warning.
+                    ++rivals;
+                    CHECK(std::find(resentful.begin(), resentful.end(), e.subject) != resentful.end());
+                    CHECK_FALSE(warned.empty());
+                }
+            }
+        }
+    }
+    CHECK(warnings > 0);
+    MESSAGE("warnings " << warnings << ", rivals out of «Te oyen» " << rivals);
+}

@@ -427,6 +427,18 @@ public:
     // The errand a person is on today (first day included, last day included), or nullptr.
     const Errand* errand_today(PersonId id, std::int64_t today) const noexcept;
     std::span<const Errand> errands() const noexcept { return errands_; }
+    // The "no" that can still be commanded (P685; one definition for the core
+    // and the text): the last "no" of `person` to an errand in the 7 days up
+    // to `until` (inclusive), if after it the person neither said yes or
+    // "later" nor was commanded to any errand, and is not on (or waiting for)
+    // an errand. The core asks on the day the order applies (until =
+    // yesterday), the text on the day it is written (until = today).
+    struct OpenRefusal {
+        std::int64_t day = 0;
+        std::uint32_t what = 0;   // the kErrandAnswer object: kind | place << 8 | days << 16
+        std::uint8_t reason = 0;  // zone_code reason of that "no"
+    };
+    std::optional<OpenRefusal> open_refusal(const World& world, PersonId person, std::int64_t until) const;
     // Whether the agenda should not send people to a zone today (quota taken,
     // wood cleared): kWhyOk, kWhyQuota or kWhyCleared.
     std::uint8_t limit(const Zone& zone) const noexcept;
