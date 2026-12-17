@@ -147,3 +147,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Bloqueados: www.aestrada.gal, turismo.aestrada.gal, livros.fcsh.unl.pt, revistas.unav.edu, www.wikidata.org, nominatim. El mes de quemar el monte NO tiene fuente.
 - Ojo: Roi y yo compartimos el checkout principal y cambió de rama bajo mis pies; trabajar siempre en un worktree propio.
 - 17-12 revisión de diseño 0060 (Roi): apta con cambios hechos. Chica de 14–15 en incursión = licencia menor (no reconstrucción). Trozo de quema de 25 ha: cortafuegos irreal en una mañana. Tabla `compartido_con`/`linda_castro` en `vecinos-de-castrolandin.md` §2.1. Courel: geoparque UNESCO 2019, fósiles cámbricos–devónicos mal conservados (arqueociátidos, trilobites, crinoides, braquiópodos); en Galicia no hay amonites.
+
+## 17-12 (revisión del mando, ADR 0062, rama claude/prestigio-iria)
+- Apto con cambios hechos. Rangos = verbos de escucha; «Mandar» = insistir con tu crédito; «Mandas»/Imponer = licencia. Pendiente mío: códice «¿Quién mandaba en un castro?».
+- Vigilar: el parte de comida dice «semanas» (interfaz, anterior a esta rama); que «zanjar» nunca suene a juicio (29c: una casa puede negarse).
