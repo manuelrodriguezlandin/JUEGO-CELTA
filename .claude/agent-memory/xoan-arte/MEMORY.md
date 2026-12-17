@@ -71,3 +71,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Cambiar algo de la cabecera de El común exige medir otra vez (Playwright: cajas de `.strap .ind`) y mover `HEAD_FREE` y la veta en `motivos.py`. Texto en dos líneas en la piedra: no más de unos 32 px de alto o pisa las aristas claras (contraste < 4,5).
 - `mapa_ilustrado.py --mdt /tmp/castro-datos --solo comarca,vecinos`: unos 55 s. Posición en pantalla de un sitio = ((x+4800)/6, (2700−y)/6) con x, y locales de `mapa.sites()`.
 - `#S22 .btn` extra en `tools22` pisa la cabecera en la vista cerca: esconderlo allí.
+- Maqueta: contraste.js salta las capturas con acción (clic/foco); para medirlas, abrir el estado por la URL (p. ej. `&tip=1` hace focus). `maqueta_menus.py` reescribe `docs/maquetas/menus/index.html`: si Breogán no quiere publicar, `git checkout` ese archivo antes del commit. La clase `.new` tiene reglas globales (mayúsculas y brillo): usar otro nombre.
