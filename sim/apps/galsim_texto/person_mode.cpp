@@ -1099,7 +1099,7 @@ std::string TextGame::approach_words(PersonId who, std::uint8_t motive) const {
     switch (motive) {
         case approach_code::kCareForMe:
             return text + ", desde el lecho: «Quédate hoy conmigo.» (para quedarte: hacer cuidar en casa)";
-        case approach_code::kAssembly: return text + ": «Mañana hay asamblea; no faltes.»";
+        case approach_code::kAssembly: return text + ": «Mañana se juntan las casas; no faltes.»";
         case approach_code::kHowAreYou: return text + ": «¿Cómo estás? Te hemos visto mal.»";
         case approach_code::kFood:
             return text + ", de la casa de " + plain_name(house_head(who)) +

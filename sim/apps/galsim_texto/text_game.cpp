@@ -1487,7 +1487,7 @@ std::string level_words(std::int32_t level, Sex sex) {
     return woman ? "maestra" : "maestro";
 }
 
-constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino de manos", "el trabajo de fuerza y oficio",
+constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino", "el trabajo de fuerza y oficio",
                                                                 "el monte", "tratar con la gente"};
 
 }  // namespace
@@ -1643,7 +1643,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
             hard.emplace_back(kAptitudeWords[a]);
         }
     }
-    // "Tiene mano para el monte y para tratar con la gente. Le cuesta el trabajo fino de manos." (QA 5)
+    // "Tiene mano para el monte y para tratar con la gente. Le cuesta el trabajo fino." (QA 5)
     const auto joined = [](const std::vector<std::string>& items, std::string_view glue) {
         std::string text;
         for (std::size_t i = 0; i < items.size(); ++i) {
