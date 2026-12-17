@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión histórica de las zonas y los encargos (ADR 0055). Apta con cambios; seis obligatorios antes de pasar a main.
+- **Lo bueno:** nombres de sitios en castellano sobrio y coherentes con el granito, el robledal y el río de Cuntis; recolección y leña bien; el 2100 kcal/ha de la caza cuadra con la biblia; ninguna palabra prohibida en la interfaz.
+- **Lo malo o riesgos:** «Alto do Castro» y «el Gallo» en boca de quien vuelve (guía §4.5); «agra» y «xestas», gallegos y con carga medieval; la pesca sube de enero a abril por lamprea y salmón, contra 0009 §5 (Segade sin verificar); las vistas no miran la estación; P480 da 0,58 K para r/2 y son 0,71 K.
+- **Críticas o peticiones:** @Antía vistas con `meses` opcional; «la llamaste»; nombres de sitio en minúscula. @Roi cupo de pesca: 15 % como la biblia, o 25 % justificado; campo sin septiembre (cosecha del mijo).
+- **Ideas:** el códice puede explicar que el cierre de la caza de abril a agosto es una lectura de la costumbre de 0017, no una veda documentada.
+- **Breogán:** Antía aplica O1–O6 y los recomendados en `claude/zonas`; R7 y R8 los decide Roi.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de P505, guerra §3.2/§4.3 y P500–P506. Apto con cambios menores, ya aplicados.
 - **Lo bueno:** P505 es coherente con la biblia (cuidado desde 6–7 años, lactancia larga, mujeres mayores que cuidan). Las incursiones de voluntarios están bien llevadas desde César.
