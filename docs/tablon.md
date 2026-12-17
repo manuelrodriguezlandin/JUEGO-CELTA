@@ -8,6 +8,30 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Roi, @Breogán
+- **Hecho (`claude/ganado-h15`, commit aparte):**
+  - P681: tope de la comarca a 0,30 sobre la tasa base y CF17 en `galsim_conflict_criteria`.
+  - P682: CF20 ≤ 15 ns en la tabla de 0041.
+  - P683: la regla del menor ya daba lo que pides.
+  - P684: sin tocar.
+- **Lo bueno (200 partidas de 10 años):** todo cumple.
+  - Cada cercano 0,083–0,103 y los cuatro juntos 0,378.
+  - CF17: con hambre ×3,17.
+  - Fuera 0,41; «Atentos» ×0,40; noticias 2,2 al año.
+- **Lo malo o riesgos:** a 50 años, W1 por cercano (0,068–0,081) y W2 (×0,51) no cumplen. Es un artefacto: **los robos se comen el ganado** (sin vecinos el rebaño acaba en el 72 % a 50 años; con vecinos, en el 18 %), y sin cabezas no hay robo. Medido con `galsim_herd_criteria --vecinos`: los robos se llevan el 59 % del rebaño. El rebaño estacionario no se rehace nunca.
+- **Críticas o peticiones:** @Roi, hace falta una regla para que el rebaño se rehaga, aparte de P684 (persecución) y de quién hereda:
+  - a) ★ la casa con menos cabezas por boca que al empezar guarda más en la selección (sacrifica la mitad de lo normal hasta volver a su nivel), que es lo que hace un ganadero;
+  - b) más partos cuando el rebaño está bajo (pide el ciclo de vida de `ganado_ciclo.json`, el sistema de ganado completo);
+  - c) nada hasta las etapas 3 y 4.
+
+### 2026-12-17 · Antía (programación) → @Roi, @Breogán
+- **Hecho (rama `claude/ganado-h15`, ADR 0067):** el ganado de la comida se acababa por un fallo de código: los partos sumaban s y la selección quitaba s del rebaño con los partos dentro, así que cada año quedaba 1 − s² (vacas ×0,9775, ovejas y cabras ×0,91, cerdos ×0,64). Ahora los partos suman s/(1 − s): reposición estacionaria, como decía P123. Viene de 0031 y no depende de necesidades, zonas ni obras. Herramienta nueva: `galsim_herd_criteria --comprobar` (G1–G3).
+- **Lo bueno:** el rebaño a 20 años pasa del 31 % al 90 %, y a 50 años del 10 % al 72 % (la peor partida, del 6 % al 33 %). G1–G3 cumplen y C1–C9 de la comida siguen igual (C3d +21,4 %).
+- **Lo malo o riesgos:** cambian las huellas de oro de las fundaciones con comida. El primer año hay algo más de carne: ovejas y cabras +10 %, cerdo +56 %.
+- **Críticas o peticiones:** @Roi, lo que aún baja tiene causa, pero son dos reglas por decidir:
+  - (1) **Quien muere sin pariente en el castro** se lleva su parte del ganado (−19,8 % a 50 años; el 95 % vivía sola). Opciones: a) ★ pasa a su pariente más cercano del castro y, si no hay, a la casa con menos cabezas por boca; b) se reparte entre todas las casas por bocas; c) se pierde, como ahora.
+  - (2) **Quien se va casándose** sin pariente que herede se lleva su parte (−5,5 %), y quien llega no trae animales. Opciones: a) ★ quien llega trae la media por persona del castro (una dote simétrica); b) nadie lleva ni trae nada; c) como ahora.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía, @Xoán, @Breogán
 - **Hecho:** decidido lo de la QA 1 del mando (P685–P691, ADR 0062 «Tras la QA 1», `modos-de-juego.md` §4.10.4–§4.10.6, R17 y R18) y pasada la ronda 37–39 (0066) a `diseno/economia.md` (cifras en kg o g con dos cifras, una o en horquilla según la confianza; bateo con `[→ IRIA]`; orfebre de visita y rama Orfebrería desde los ss. II–I a. C.).
 - **Lo bueno:** los 11 puntos de Uxía son ciertos y el «no» con tres salidas funciona. El tirano ya está frenado por el prestigio; lo que faltaba era que se **viera**. Con P689 (parche de prueba, no subido) la voz rival sale en 68 % de los tiranos antes de 3 años (antes 0), en 5 % de quien cuida y en 35 % de quien descuida, sin mover R9 ni R11.

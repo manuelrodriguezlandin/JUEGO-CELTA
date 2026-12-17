@@ -193,6 +193,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // still gives (test_construction.cpp). With the skills off too the hash is
 // that of ADR 0035, 0x8D44877F655D023D (test_skills.cpp); with the agenda and
 // the food off too, 0x679AD7EC666082AA (test_agenda.cpp).
+// ADR 0067 (H1.5): the births make up exactly for the default selection
+// (stationary replacement, P123), so the herds no longer lose 1 - (1 - s^2)
+// a year; every founding with food changes. Before: 0x5CB7326155FAAA33.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -202,7 +205,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x5CB7326155FAAA33ULL;
+    constexpr std::uint64_t kExpected = 0x241475C8A87710B4ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -212,5 +215,5 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x1A26C940B4E182EFULL);
+    CHECK(before.world->state_hash() == 0xBEED1CE678C399A8ULL);  // 0x1A26C940B4E182EF until ADR 0067
 }

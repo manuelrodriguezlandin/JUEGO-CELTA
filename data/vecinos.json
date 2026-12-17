@@ -422,10 +422,10 @@
       "id": "robo_anio_comarca_tope",
       "tipo": "parametro",
       "unidad": "robos_anio",
-      "valor": 0.4,
+      "valor": 0.3,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Tope de los vecinos de la comarca juntos (P602)."
+      "nota": "Tope de los robos de los cuatro cercanos juntos sobre la tasa base (0,075 cada uno), antes de la estación, el hambre, las cuentas, la fama y la postura, que multiplican encima (Roi, P681): media esperada ≈ 0,375 (≤ 0,4) y el año de hambre se nota."
     },
     {
       "id": "robo_anio_fuera",

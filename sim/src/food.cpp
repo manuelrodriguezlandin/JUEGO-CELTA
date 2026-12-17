@@ -1265,8 +1265,18 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             ledger.lost_storage += lost;
         }
         // Livestock: replacement, milk, meat.
+        // The births make up for what the default selection takes (P123: a
+        // stationary replacement). The selection kills sacrificio_anual of the
+        // herd it finds in autumn, births included, so the spring adds
+        // s / (1 - s) of the herd: (1 + s / (1 - s)) x (1 - s) = 1. Adding s
+        // (as until ADR 0067) left (1 + s)(1 - s) = 1 - s^2 a year: the sheep
+        // and goats lost 9 % a year, the cattle 2 %, the pigs 64 %.
         if (doy == p.day_births) {
-            for (std::size_t k = 0; k < kSpecies; ++k) t.heads[k] += (heads(k) * data_.species[k].slaughter_share).raw();
+            for (std::size_t k = 0; k < kSpecies; ++k) {
+                const Fixed s = data_.species[k].slaughter_share;
+                if (s >= Fixed::one()) continue;  // a herd slaughtered whole every year is not replaced
+                t.heads[k] += (heads(k) * s / (Fixed::one() - s)).raw();
+            }
         }
         std::int64_t milk_day = 0;
         {

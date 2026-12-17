@@ -123,6 +123,11 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_zone_criteria apps/zone_criteria/main.cpp)
   target_link_libraries(galsim_zone_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_zone_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the herds of the food (H1.5, ADR 0067): galsim_herd_criteria --comprobar.
+  add_executable(galsim_herd_criteria apps/herd_criteria/main.cpp)
+  target_link_libraries(galsim_herd_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_herd_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
   # Criteria of the conflicts and the war (ADR 0063): galsim_conflict_criteria --comprobar.
   add_executable(galsim_conflict_criteria apps/conflict_criteria/main.cpp)
   target_link_libraries(galsim_conflict_criteria PRIVATE galsim::core galsim_build_flags)
