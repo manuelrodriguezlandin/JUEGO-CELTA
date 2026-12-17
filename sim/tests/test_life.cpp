@@ -7,6 +7,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
@@ -548,4 +549,86 @@ TEST_CASE("Una vida in the text: QA 3 of Uxía (dormir and esperar by day, habla
     CHECK(run("casa").find("se come a ración") != std::string::npos);
     CHECK(game->stats().chat_cuts_waiting == 0);  // CH11
     CHECK(game->stats().left_unshown == 0);       // PA1
+}
+
+TEST_CASE("Una vida in the text: QA 4 of Uxía (where she sleeps, the ration once, lying down, help when soaked)") {
+    for (const auto& [seed, who] : {std::pair<std::uint64_t, const char*>{42, "llevar 51"}, {7, "llevar 74"}}) {
+        text::GameOptions o;
+        o.seed = seed;
+        o.data_dir = GALSIM_DATA_DIR;
+        o.founding.mode = play_mode::kLife;
+        std::string error;
+        std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::ostringstream intro;
+        game->intro(intro);
+        const auto run = [&](std::string_view command) {
+            std::ostringstream out;
+            REQUIRE(game->execute(command, out));
+            return out.str();
+        };
+        run(who);
+        // The night's parte and «casa» say the same place (1).
+        static const std::pair<const char*, const char*> kSame[] = {{"Duermes bajo tu techo", "bajo su techo"},
+                                                                    {"Duermes en la cabaña a medias", "en su cabaña a medias"},
+                                                                    {"Duermes en el abrigo", "en un abrigo"},
+                                                                    {"Duermes en el castro viejo", "en Alto do Castro"},
+                                                                    {"Duermes en casa de parientes", "con la casa de"}};
+        int compared = 0;
+        int rations = 0;
+        for (int d = 0; d < 75 && game->led() != kNobody; ++d) {
+            std::string day;
+            if (d % 6 == 5) {
+                day += run("dormir");
+                if (game->living_slot() < agenda_code::kSlots) {
+                    const std::string lying = run("dormir");
+                    CHECK(lying.find("antes de dormir") == std::string::npos);  // 3
+                    day += lying;
+                }
+            } else {
+                for (int k = 0; k < 6 && game->living_slot() < agenda_code::kSlots; ++k) day += run("seguir");
+            }
+            const std::string home = run("casa");
+            CHECK(home.find("bajo su techo; sin cabaña") == std::string::npos);
+            for (const auto& [night, said] : kSame) {
+                if (day.find(night) == std::string::npos) continue;
+                CHECK_MESSAGE(home.find(std::string("Duerme esta noche ") + said) != std::string::npos, day, home);
+                ++compared;
+            }
+            // The ration, once a day: in the parte, not again in the morning (2).
+            const std::string morning = run("dormir");
+            CHECK(morning.find("comiste a ración") == std::string::npos);
+            rations += day.find("Has comido a ración") != std::string::npos ? 1 : 0;
+        }
+        CHECK(compared > 60);
+        MESSAGE("seed " << seed << ": " << compared << " nights compared, " << rations << " with the ration told");
+    }
+}
+
+TEST_CASE("Life: no hand asked in the morning when the morning and the afternoon expected are wet (QA 4 of Uxía, 4)") {
+    std::size_t helps = 0;
+    for (const std::uint64_t seed : {7ULL, 42ULL}) {
+        FoundingSetup s = founding(seed, play_mode::kLife);
+        World& w = *s.world;
+        const PersonId led = first_leadable(s);
+        REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+        for (int d = 0; d < 365 && (d == 0 || s.life->led() == led); ++d) {
+            w.step_days(1);
+            const DayWeather& weather = s.needs->weather_today(w);
+            const auto wet = [&](std::size_t slot, const SlotPlan* p) {
+                return weather.rain[slot] == weather_code::kStorm ||
+                       (weather.rain[slot] >= weather_code::kRain && p != nullptr && p->place != agenda_code::kHome);
+            };
+            for (const LifeSystem::Approach& a : s.life->today()) {
+                if (a.motive != approach_code::kHelp) continue;
+                ++helps;
+                if (a.slot == 0) {
+                    CHECK_FALSE((weather.rain[0] == weather_code::kStorm && wet(1, s.agenda->expected(led, 1))));
+                } else {
+                    CHECK_FALSE((wet(a.slot, s.agenda->plan(led, a.slot)) && wet(a.slot - 1, s.agenda->plan(led, a.slot - 1))));
+                }
+            }
+        }
+    }
+    CHECK(helps > 0);
 }

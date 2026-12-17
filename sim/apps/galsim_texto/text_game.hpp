@@ -180,7 +180,7 @@ private:
     void send_build(OrderRequest request, std::ostream& out);
     // "bajo su techo", "en un abrigo"... from `from` (the lived copy at night) or the world's construction.
     std::string sleeps_text(PersonId member, const ConstructionSystem* from = nullptr) const;
-    std::string house_state_text(PersonId member) const;
+    std::string house_state_text(PersonId member, const ConstructionSystem* from = nullptr) const;
     // The needs worth telling the organizer (P382): "muy cansada", "agotada",
     // "hambrienta", "mucho frío"; empty if none.
     std::string needs_note(PersonId id) const;

@@ -343,13 +343,18 @@ int main(int argc, char** argv) {
                     const auto& list = s.life->data().help_activities;
                     if (theirs == nullptr || theirs->activity != a.detail || a.detail >= list.size() || !list[a.detail]) ++ay4;
                     if (ill || recent || start.levels[a.slot] < very) ++ay5;
-                    // Soaked (QA 3 of Uxía, 8): rained on in the open in the slot and in the one before.
+                    // Soaked (QA 3 and 4 of Uxía): rained on in the open in the slot and the one before (the morning: and the afternoon expected).
                     const auto wet = [&](std::size_t slot) {
                         const SlotPlan* p = s.agenda->plan(led, slot);
                         return weather.rain[slot] == weather_code::kStorm ||
                                (weather.rain[slot] >= weather_code::kRain && p != nullptr && p->place != agenda_code::kHome);
                     };
-                    if (a.slot > 0 && wet(a.slot) && wet(a.slot - 1)) ++soaked_helps;
+                    const auto wet_expected = [&](std::size_t slot) {
+                        const SlotPlan* p = s.agenda->expected(led, slot);
+                        return weather.rain[slot] == weather_code::kStorm ||
+                               (weather.rain[slot] >= weather_code::kRain && p != nullptr && p->place != agenda_code::kHome);
+                    };
+                    if ((a.slot > 0 && wet(a.slot) && wet(a.slot - 1)) || (a.slot == 0 && weather.rain[0] == weather_code::kStorm && wet_expected(1))) ++soaked_helps;
                     if (a.detail < by_activity.size()) ++by_activity[a.detail];
                 }
             }

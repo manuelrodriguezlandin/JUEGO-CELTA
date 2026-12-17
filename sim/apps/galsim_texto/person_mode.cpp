@@ -173,7 +173,8 @@ std::string TextGame::hunger_words(bool female) const {
     if (need != nullptr && need->ate_pct == 0) return "Ayer no comiste";
     if (need != nullptr && need->ate_pct < 100) {
         const std::int32_t ration = house_ration_pct(food_, agenda_, world_, led_);
-        return ration < 100 && need->ate_pct >= ration ? "Ayer comiste a ración, como toda tu casa" : "Ayer comiste poco";
+        // The ration is told once, in the night's parte (and in «casa» if asked; QA 4 of Uxía, 2).
+        return ration < 100 && need->ate_pct >= ration ? std::string() : std::string("Ayer comiste poco");
     }
     return {};
 }
@@ -730,7 +731,8 @@ void TextGame::show_home(std::ostream& out) {
     // night the shelter was finished).
     const bool night = slot_ >= agenda_code::kSlots && copy_ != nullptr && copy_systems_.construction != nullptr;
     out << "Tu casa es la de " << plain_name(house_head(led_)) << ". Duerme " << (night ? "esta noche " : "")
-        << sleeps_text(led_, night ? copy_systems_.construction : nullptr) << "; " << house_state_text(led_) << ".\n";
+        << sleeps_text(led_, night ? copy_systems_.construction : nullptr) << "; "
+        << house_state_text(led_, night ? copy_systems_.construction : nullptr) << ".\n";
     // Where each of her children under the working age is now, and with whom (QA of Uxía, 8; P505).
     if (copy_ != nullptr && copy_systems_.agenda != nullptr && slot_ < agenda_code::kSlots) {
         const AgendaSystem& agenda = *copy_systems_.agenda;
@@ -1583,6 +1585,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         if (copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
             for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
                 if (a.slot != slot_) continue;
+                if (how == Run::kSleep && a.motive == approach_code::kChat) continue;  // she is lying down (QA 4 of Uxía, 3)
                 passing += a.motive == approach_code::kChat      ? "; " + (a.detail <= chat_code::kComes ? lower_first(chat_phrase(a)) : chat_phrase(a))
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"

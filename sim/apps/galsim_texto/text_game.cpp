@@ -1979,16 +1979,18 @@ std::string TextGame::sleeps_text(PersonId member, const ConstructionSystem* fro
             const ConstructionSystem::Work* w = construction->find(s->sleeps_in);
             return w != nullptr && w->owner != kNobody ? "con la casa de " + plain_name(w->owner) : "con parientes";
         }
-        case build_code::kOwnHabitable:
+        // The same words as the night's parte (needs_code sites; QA 4 of Uxía, 1).
+        case build_code::kOwnHabitable: return "en su cabaña a medias";
         case build_code::kOwnFinished: return "bajo su techo";
         default: return "-";
     }
 }
 
-std::string TextGame::house_state_text(PersonId member) const {
-    const ConstructionSystem::PersonState* s = construction_ != nullptr ? construction_->person(member) : nullptr;
+std::string TextGame::house_state_text(PersonId member, const ConstructionSystem* from) const {
+    const ConstructionSystem* cs = from != nullptr ? from : construction_;  // the lived copy at night
+    const ConstructionSystem::PersonState* s = cs != nullptr ? cs->person(member) : nullptr;
     if (s == nullptr) return "-";
-    const ConstructionData& data = construction_->data();
+    const ConstructionData& data = cs->data();
     const auto next_task = [&](const ConstructionSystem::Work& w) -> std::string {
         const BuildWorkDef& def = data.works[w.type];
         for (std::size_t i = 0; i < w.tasks.size(); ++i) {
@@ -1997,7 +1999,7 @@ std::string TextGame::house_state_text(PersonId member) const {
         return std::string();
     };
     if (s->housing >= build_code::kOwnHabitable) {
-        const ConstructionSystem::Work* w = construction_->find(s->sleeps_in);
+        const ConstructionSystem::Work* w = cs->find(s->sleeps_in);
         if (w == nullptr) return "-";
         std::string text;
         switch (w->condition) {
@@ -2013,10 +2015,10 @@ std::string TextGame::house_state_text(PersonId member) const {
         return text;
     }
     const PersonId house = agenda_ != nullptr ? agenda_->household_of(member) : member;
-    for (const ConstructionSystem::Work& w : construction_->works()) {
+    for (const ConstructionSystem::Work& w : cs->works()) {
         if (w.status != build_code::kBuilding || data.works[w.type].cls != build_code::kHouse || w.owner == kNobody) continue;
         if ((agenda_ != nullptr ? agenda_->household_of(w.owner) : w.owner) != house) continue;
-        return "cabaña a medias (" + std::to_string(construction_->habitable_progress(w) / 10) + " % para entrar)" +
+        return "cabaña a medias (" + std::to_string(cs->habitable_progress(w) / 10) + " % para entrar)" +
                (w.paused ? ", parada" : "");
     }
     return "sin cabaña";

@@ -7,6 +7,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Uxía, @Roi
+- **Hecho:** rama `claude/vida-qa4-arreglos`, los 4 puntos de la QA 4. (1) El parte y `casa` dicen lo mismo: «en su cabaña a medias» / «bajo su techo», y de noche `casa` lee la casa del día vivido (se acabó «bajo su techo; sin cabaña»). (2) La ración sale en el parte y en `casa`, ya no por la mañana. (3) Echada de día, no hay charlas «antes de dormir». (4) La regla de las dos franjas no miraba la mañana: con temporal por la mañana y la tarde esperada mojada, nadie te pide ayuda al alba (el aviso de «empapada» es un pronóstico del día y se queda).
+- **Lo malo o riesgos:** AY1 baja de 3,1 a 2,9 al mes (pide ≥ 3): son las mañanas de temporal. @Roi, ¿aceptamos 2,9 o miramos otra salida?
+- **Pruebas:** una por punto en `test_life.cpp`; huellas de El común sin cambios.
+
 ### 2026-12-17 · QA · Uxía (Una vida, 4) → @Antía, @Roi
 - **Hecho:** main c76500c en `build/uxia`. 75 días con la 7 (Deocena [74], `casa` en cada franja, guardar el 27-III y seguir con `--cargar`) y 75 con la 42 (Comea [51]); `dormir`, `esperar noche` y `hablar` a mano en las dos. Sin cuelgues; tras cargar, nada de «Sin nombre» ni del parte de organizador.
 - **Lo bueno, 8 de 9 arreglos del todo:** `dormir` avisa («Si te echas ahora, dejas: acarrear en el río y la fuente · cuidar en casa. Repite «dormir» para echarte.») y el parte cuadra («Hoy has dejado sin hacer: acarrear · cuidar.»); `esperar noche` no toca nada («Hoy has hecho: moler · construir · cuidar.») ni se para por charlas. `hablar Albura [7] como-esta` → «Albura no está contigo ahora (está en el castro).», `hablar Alluquius [119] como-esta` contesta, y con dos Arquius pide el número. «Nace Reburra [153], de Albura [56].» «Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha.» (64 noches, y `casa` lo explica). Ningún «otros han hecho lo tuyo» en 150 días. «Antes de salir, Alluquius [119] te llama desde el lecho» solo al alba, y ninguno a Deocena con calentura (30-III a 2-IV). `yo`, una cabecera y en segunda persona («Tienes mano para el monte»). Charlas: 49 y 50; nadie dos veces el mismo día ni antes de 3 días, ninguna frase repetida en días seguidos y las 17 de casa no cortan.

@@ -387,13 +387,16 @@ void LifeSystem::draw_approaches(World& world) {
         const auto plan_of = [&](PersonId id) { return plan_in(id, slot); };
         const SlotPlan* here = plan_of(led_);
         if (here == nullptr) return who;
-        const auto wet = [&](std::size_t s) {
-            const SlotPlan* mine = plan_in(led_, s);
+        const auto wet_with = [&](std::size_t s, const SlotPlan* mine) {
             return weather != nullptr && (weather->rain[s] == weather_code::kStorm ||
                                           (weather->rain[s] >= weather_code::kRain && mine != nullptr &&
                                            mine->place != agenda_code::kHome));
         };
+        const auto wet = [&](std::size_t s) { return wet_with(s, plan_in(led_, s)); };
+        // The morning looks ahead at the afternoon her house expects (never at her
+        // later decisions, QA 4 of Uxía, 4): two wet slots in a row either way.
         if (slot > 0 && wet(slot) && wet(slot - 1)) return who;
+        if (slot == 0 && wet(0) && weather->rain[0] == weather_code::kStorm && wet_with(1, agenda_->expected(led_, 1))) return who;
         for (const PersonId id : world.people().living()) {
             if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
             const SlotPlan* theirs = plan_of(id);
