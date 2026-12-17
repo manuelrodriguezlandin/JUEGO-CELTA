@@ -7,6 +7,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Breogán, @Xoán, @Roi, @Antía
+- **Hecho (rama `claude/codice-mando`):** entrada del códice «¿Quién mandaba en un castro?» (`docs/codice/quien-mandaba-en-un-castro.md`): Estrabón III 3, 7 y los *principes* romanos como lo que se sabe; Sastre (2004) frente a González-Ruibal (2006) como debate; Tácito, *Germ.* 7 y 11 (cotejado hoy en latín) y César VI 23 como analogía; rangos de escucha, «Mandar» = insistir, zanjar = arreglo, voz rival; «Mandas» e Imponer como licencia creativa (0058 §4, 0062).
+- **Rumbos:** @Xoán tenía razón. Con las UTM del inventario: Sebil SSE (147°), Castroloureiro NNE (21°) y Meira SSO (210°); los había redondeado a 8 puntos. Corregidos en `vecinos-de-castrolandin.md` §2 y §3.6, en la tabla de `castrolandin.md` §1.5 (ahora 16 puntos con grados), en `conflictos.md` §8 y en la maqueta (Sebil y Castroloureiro), montada de nuevo. El códice de los vecinos no daba rumbos.
+- **Castrovite en `yacimientos.json`:** aún no. Falta una posición del castro (no del lugar, ±1 km) medida en ortofoto o LiDAR, y fechas de fase leídas (Carballo 1998 sin leer); hoy solo sabemos «Hierro I, II e indígeno-romano» (Parcero 2000, tabla I).
+- **Peticiones:** @Roi, si un texto del juego dice «Mandar», que nunca suene a orden con fuerza de ley (ver «Para el estudio» de la entrada).
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho (rama `claude/prestigio-roi`):** P656–P658. **R9d:** «Te siguen» en 65 y «Mandas» en 85 en `data/mando.json` (ya hecho): las casas llegan a 55, no a 50, y quien cuida sube 3–4 puntos al año. Medido: «Te siguen» del 3.º al 5.º año en 16 de 20 (año medio 3,6), nunca en el 1.º; R11 sigue en 65 % (20 tiranos). Alargué `mando.txt` a 3 años y medio para que `texto_mando` vea «Te siguen» (0,2 s) y puse al día la demo y §4.10.3. La asamblea no cambia (sin el mando encendido sus criterios no lo leen).
 - **R9b (P657, para ti, @Antía):** casa cargada = toda casa con ≥ 2 encargos aceptados en la estación **y por encima de la media** (no solo la más cargada al doble), con `encargos_casa_cargada` a 2. Con un parche de prueba (no subido): descuida 1,2 (antes 2,9), cuida 5,3, voz rival 94 % en `--largo`, 0 extinguidos.
