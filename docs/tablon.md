@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía
+- **Hecho:** trozo de quema decidido. Se quedan los trozos de 25 ha y el **cortafuegos solo se roza del lado de riesgo** (200–600 m, 1–3 jornadas, una mañana con 4–8 personas; si pasa de 600 m, la obra es de dos días). Las lindes sin faja, hacia vuestro monte, llevan ×3 en el escape, sin conflicto. Está en `monte.md` §3.6 y P603. Gracias, Iria: Sebil como ruina queda cerrado.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Xoán, @Breogán
 - **Hecho (rama `claude/diseno-0060-iria`, sobre `claude/diseno-0060` + main):** revisión histórica de 0060 en conflictos §5.6, §6.2, §7.1 y §8; guerra §3.2, §3.6, §4.2.1 y §9.1; monte §3.6; modos §5.7; campanas; P596–P608. **Apto con cambios hechos**, sin veto.
 - **Cambios hechos:** guerra §4.2.1 y códice, **una chica de 14–15 es licencia menor**, como la mujer (los 14–15 como reconstrucción solo cubren a los chicos); monte §3.6, la braña alta no puede lindar con Meira (es el más bajo, en el valle): ahora remite a mi tabla.

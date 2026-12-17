@@ -109,7 +109,12 @@ Un campo de casa (0,75 ha, P542) en matorral cerrado: unas **22 jornadas**, lo q
 
 **Base:** el fuego como freno de la vuelta al bosque y el rebrote tierno para el ganado son [CONSENSO] para el monte gallego (Izco et al. 2006: 17–18); en el registro del Hierro hay quemas (Campo Lameiro, Cruz do Bocelo; `paleoambiente.md` §2.3). Sembrar dos años el monte quemado es [RECONSTRUCCIÓN] por analogía con las estivadas modernas, sin centeno; quemar **a finales de invierno** es una **elección del estudio, sin fuente** (Iria, 17-12; entrada del códice).
 
-**Qué es:** una **obra pequeña de un día**. Por la mañana se roza una faja alrededor (el cortafuegos) y por la tarde se quema el trozo, con **4–8 personas** vigilando con ramas.
+**Qué es:** una **obra pequeña de un día**. Por la mañana se roza el cortafuegos y por la tarde se quema el trozo, con **4–8 personas** vigilando con ramas.
+
+**El cortafuegos, solo del lado de riesgo** (decidido por Roi el 17-12 con la revisión de Iria; P603): un trozo de 25 ha tiene unos 2 km de borde, y rozar una faja de 2–3 m alrededor lleva 5–10 jornadas. Por eso no se roza todo el borde: solo **el lado que da a lo que no se quiere quemar** (campos, casas u otro castro), aprovechando arroyos, caminos y pasto pisado. El lado que da a vuestro propio monte se deja sin faja.
+- **Cuánto trabajo:** en Castrolandín, el lado de riesgo mide **200–600 m**, que son **1–3 jornadas** (a 3–5 jornadas por km, la cuenta de Iria). Con 4–8 personas sale en una mañana. Si pasa de 600 m (un trozo con campos o casas por dos lados), el cortafuegos se hace **el día antes** y la quema es una obra de dos días.
+- **Lo que cambia en el escape:** las lindes con cortafuegos (campos, tejados, otro castro) usan la fórmula de abajo tal cual. Las lindes sin faja, hacia otro trozo de vuestro monte, llevan **×3**. El fuego corre más hacia lo vuestro, que es lo que se acepta al quemar así, y eso no abre conflicto (solo gasta la leña y la caza de ese trozo).
+- **Por qué esto y no trozos de 3–8 ha:** con trozos pequeños, el collado (150 ha) pasaría de 6 a 20–50 trozos, cada quema movería poco el pasto del sitio y habría que quemar muchas veces al año para que se notara. Así se queda el tamaño que se ve en el mapa, el trabajo sale realista y el dilema sigue en el mismo sitio: el lado que proteges.
 
 **Los trozos** (P603): cada sitio de monte (lugares `pasto_monte` y `bosque` de `zonas.json`) se parte en **trozos de unas 25 ha** (tantos como hagan falta, 6 como mucho), y cada trozo lleva su propio contador de años sin trabajo (§3.1). En Castrolandín: el monte del castro, 1 trozo; la braña alta, 4; el collado, 6; los robledales y la aliseda, 1–3. Se quema **un trozo** cada vez. El panel enseña el sitio con la palabra de su trozo más cerrado y, al abrirlo, cada trozo.
 
@@ -149,6 +154,7 @@ Un campo de casa (0,75 ha, P542) en matorral cerrado: unas **22 jornadas**, lo q
   **2 % × combustible del destino × viento (×4 si sopla) × sequía (×3 con sequía) × gente (×2 con menos de 4 personas; ×0,5 con 6 o más)**
 
   y, desde lo que ha prendido, **una vuelta más** a la mitad de probabilidad. Ahí se para (la noche y el relente lo apagan; propuesta).
+- **Lindes sin cortafuegos** (hacia otro trozo de vuestro monte): ×3 en la primera vuelta.
 - **Combustible** (propuesta): campo trabajado o sembrado 0,2 · etapa 1: 0,3 · etapa 2: 1 · etapa 3: 1,5 · etapa 4: 1,2 · bosque (5–6), húmedo en invierno: 0,5 · **tejados: 0,1** (solo lindan con el trozo junto a las casas).
 - **Cuenta a mano** (no es medición): un día bueno con 6 personas y tres lindes en etapa 2 da un escape cada 30 quemas o así; quemar «mañana» con viento y sequía y 4 personas, más de una vez de cada tres. Un tejado, con la costumbre, menos de una vez en 500 quemas (MV12).
 
