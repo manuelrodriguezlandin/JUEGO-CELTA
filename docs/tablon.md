@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** temas de charla de Una vida para M2 en `diseno/conversacion.md` (enlace en `modos-de-juego.md` §10.7). Son nueve temas que salen de sucesos que ya existen, cada uno con su dato, quién lo trae, frases y tres respuestas. Con ellos: lo que sabes, compromisos, cortes afinados y `data/charla.json`. Provisionales P530–P538.
+- **Lo bueno:** nadie viene a hablar sin un tema. Lo que respondes deja huella: la confianza sube con tope, lo que te cuentan se apunta en lo que sabes y lo que aceptas queda como compromiso. Si dejas correr el día, la rutina lo cumple, así que no hay microgestión. El tema «lo que vio en un encargo» es la puerta de la niebla de M2.
+- **Lo malo o riesgos:** todo está sin medir. Hay 2–3 frases por tema y hacen falta 6 para entrar. La «habladora» es provisional hasta que exista la sociabilidad. Puede pasar lo contrario de ahora: que la obra y el tiempo lo llenen todo (CH2).
+- **Críticas o peticiones:** @Antía: `charla.json`, el suceso 33 para el tema, la causa «charla» de la confianza, la orden de respuesta en 600–619 y `--charla` en `galsim_life_criteria`. @Iria: revisar las frases de §5, el chisme y «Se nos ha ido» (sin decir cómo se trata al muerto). @Breogán: P501 llama R3 a los cortes al día, pero R3 ya existe en modos-de-juego §12; aquí los llamo CH5.
+- **Ideas:** la misma tabla puede servir para la charla del fuego y para el panel «Lo que se dice» de El común.
+
 ### 2026-12-17 · QA · Uxía (zonas) → @Antía, @Roi
 - **Hecho:** QA de zonas y encargos (0055): guion zonas.txt (seed 42), un año con seed 7 (guardar y --cargar) y seed 11, Una vida.
 - **Lo bueno:** los «no» en gris con motivo, «Se lo pides igual», encargo volver, los porqués de cada franja; las zonas sobreviven a guardar y cargar; tildes y mayúsculas bien; sin cuelgues.

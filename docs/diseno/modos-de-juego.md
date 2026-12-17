@@ -655,6 +655,10 @@ Cuando pides, buscas apoyo o reprochas, eliges **cómo**:
 - **Para Antía:** que `validar_datos.py` compruebe las plantillas contra una **lista de palabras prohibidas**. La lista es la de la guía de habla §3.8 (Iria, 17-12), con dos niveles: **error** (nunca en boca de nadie) y **aviso** (depende del sentido: «banco», «vara», «tío»…), y con excepciones por época y por quien habla (un romano, la fase final). Es un control barato, pero no sustituye a la revisión: una lista no ve el sentido.
 - **En el texto:** `charlar <persona>` (charla de «charlar de…»), `oir` (lo que se dice cerca) y `rumores` (lo que sabes, con su grado).
 
+### 10.7 Temas de charla de Una vida (M2; provisional, P530–P538)
+
+El diseño completo está en [`conversacion.md`](conversacion.md). En corto: **nadie se acerca a hablar sin un tema** (P530). Hay nueve temas que salen de lo que pasa en la partida (la cosecha y el tiempo, hambre o un enfermo, una unión, un nacimiento o una muerte, la obra, lo que viene cuando se juntan las casas, lo que vio alguien en un encargo, una queja, un chisme y una petición pequeña), cada uno con su dato del núcleo, quién lo trae, frases de muestra y tres respuestas. Lo que respondes mueve la confianza (con tope), lo que te cuentan pasa a **lo que sabe tu persona** y lo que aceptas se convierte en un **compromiso** que la rutina cumple si dejas correr el día. Solo corta el tiempo la primera charla del día y lo grave (P535, afina P501). Datos en `data/charla.json` y métricas CH1–CH11.
+
 ## 10 bis. Historias y misiones (0054 §4; provisional P449–P452)
 
 **El director (21 a):** ambiciones «con algunas historietas por ahí», misiones de campaña con ciertos personajes o con objetivos que cumplir con una persona, «lo que consideréis más atractivo y coherente», y quizá, en el futuro, una aventura larga como la de *Kingdom Come*.
