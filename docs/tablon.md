@@ -6,6 +6,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-17 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisados los textos de la QA 1 del mando (P685–P691): apto con un cambio. Negativas, cierre por casa, «a rebosar», barra de rango, «resentida», voz rival, ayuda y «aunque» van sobrios, sin palabras de otra época; el mando pesa como palabra («porque lo mandas») y zanjar sale como arreglo.
+- **Cambio:** «las casas que votaron en contra» → «las casas que se opusieron» (command_text.cpp, imponer), para no poner «votar» ni en boca del narrador. Pruebas `texto|galsim_tests` pasan.
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Roi
 - **Hecho:** revisión de la maqueta del rango (76, 77): apta con cambios. Nombres en `nombres.json`, «mediaste» suena a arreglo y el mando como palabra que pesa; nada choca con «¿Quién mandaba?». Cambiado: «la mandaste» → «mandaste a su casa» (con nombre de varón se leía mal) y la cuenta del prestigio de la cabecera, que no cuadraba con la tarjeta (+6 frente a −5); capturas rehechas.
 

@@ -292,7 +292,7 @@ std::string TextGame::command_event_line(const Event& e) const {
             const Proposal* p = o != nullptr && assembly_ != nullptr ? assembly_->data().find(o->kind) : nullptr;
             return "impones «" + (p != nullptr ? p->name : std::string("la propuesta")) + "»: " +
                    signed_text(-event_kind::prestige_amount(e.value)) +
-                   " de prestigio; las casas que votaron en contra te escuchan menos.";
+                   " de prestigio; las casas que se opusieron te escuchan menos.";
         }
         default: return {};
     }
@@ -368,7 +368,7 @@ void TextGame::impose_hint(const AssemblyDecision& d, std::ostream& out) const {
     const std::int32_t price =
         prestige_->impose_price(AssemblySystem::against_share(d, assembly_->data().params.neutral_band));
     out << "  Con «Mandas» puedes imponerla: Imponer · " << price << " («imponer " << d.order
-        << "»); las casas que votaron en contra te escucharán menos.\n";
+        << "»); las casas que se opusieron te escucharán menos.\n";
 }
 
 std::int32_t TextGame::pending_command_spend() const {
