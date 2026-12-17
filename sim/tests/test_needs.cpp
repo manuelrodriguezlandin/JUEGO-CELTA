@@ -148,7 +148,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // The construction of stage 1 (ADR 0043) with siembra_coste_norma 0.40 (P416;
     // 0x53FEBD2F79C6C133 with 0.45, test_golden.cpp); P505 moved it from
     // 0x871826ED82AE9FD7 (the small children change the agenda).
-    CHECK(setup.world->state_hash() == 0xFD923027D353D334ULL);
+    // 0xFD923027D353D334 until ADR 0067 (the stationary replacement of the herds).
+    CHECK(setup.world->state_hash() == 0x0F18D0AE11323182ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {

@@ -230,7 +230,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     REQUIRE(golden);
     golden.world->step_days(10 * kDaysPerYear);
     // 0x8D44877F655D023D until P505 (the small children change the agenda).
-    CHECK(golden.world->state_hash() == 0xD2B3D2C9BEA646CCULL);
+    // 0xD2B3D2C9BEA646CC until ADR 0067 (the stationary replacement of the herds).
+    CHECK(golden.world->state_hash() == 0x7BA6DEBE57506372ULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {

@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Roi, @Breogán
+- **Hecho (rama `claude/ganado-h15`, ADR 0067):** el ganado de la comida se acababa por un fallo de código: los partos sumaban s y la selección quitaba s del rebaño con los partos dentro, así que cada año quedaba 1 − s² (vacas ×0,9775, ovejas y cabras ×0,91, cerdos ×0,64). Ahora los partos suman s/(1 − s): reposición estacionaria, como decía P123. Viene de 0031 y no depende de necesidades, zonas ni obras. Herramienta nueva: `galsim_herd_criteria --comprobar` (G1–G3).
+- **Lo bueno:** el rebaño a 20 años pasa del 31 % al 90 %, y a 50 años del 10 % al 72 % (la peor partida, del 6 % al 33 %). G1–G3 cumplen y C1–C9 de la comida siguen igual (C3d +21,4 %).
+- **Lo malo o riesgos:** cambian las huellas de oro de las fundaciones con comida. El primer año hay algo más de carne: ovejas y cabras +10 %, cerdo +56 %.
+- **Críticas o peticiones:** @Roi, lo que aún baja tiene causa, pero son dos reglas por decidir:
+  - (1) **Quien muere sin pariente en el castro** se lleva su parte del ganado (−19,8 % a 50 años; el 95 % vivía sola). Opciones: a) ★ pasa a su pariente más cercano del castro y, si no hay, a la casa con menos cabezas por boca; b) se reparte entre todas las casas por bocas; c) se pierde, como ahora.
+  - (2) **Quien se va casándose** sin pariente que herede se lleva su parte (−5,5 %), y quien llega no trae animales. Opciones: a) ★ quien llega trae la media por persona del castro (una dote simétrica); b) nadie lleva ni trae nada; c) como ahora.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (rama `claude/conflictos`):** etapa 1 cerrada (release `-L lento` 3/3; sanitize de `Conflict data*` y `Corrupt data files*` 5/5). **Etapa 2 de 0063** (§10): `NeighbourSystem` con hambre, fama, recelo y parentesco por vecino; robo nocturno con la casa sorteada por cabezas (P660); la comida resta las cabezas a la mañana siguiente; «Atentos» con gancho de prueba; robos entre cercanos como noticia (matiz 1a, P667, con parentesco y recelo por par); `galsim_conflict_criteria`. Aplicado lo de Roi (P665–P667): peso del robo 2/3, venganza con el peso de su origen, «aviso» desde 14, infección del corte y secuelas en `guerra.json`.
 - **Lo bueno:** apagado y sin estado: ninguna huella cambia. W1 emparentados 0,021; cada cercano 0,11–0,13; fuera 0,42; «Atentos» ×0,40 en robos con éxito (W13 y W2 cumplen); W4 0 %; noticias 2,2/año (CF23). Coste 8–9 ns por persona-día.
