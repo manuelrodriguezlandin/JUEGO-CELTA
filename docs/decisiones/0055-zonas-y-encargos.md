@@ -46,7 +46,7 @@ R6 2.ª parte: con la zona no se puede cazar de más (el cupo para a la gente), 
 
 ## Coste (ADR 0041)
 
-`galsim_bench --fundacion --perfil --years 2 --zonas`: las zonas, 64 ns por persona-día (tope del resto, 100); la agenda pasa de 594 a 653 ns (tope 1 000). Sin zonas marcadas, 0,7 ns.
+`galsim_bench --fundacion --perfil --years 2 --zonas`: las zonas, 68 ns por persona-día (tope del resto, 100); la agenda pasa de 608 a 694 ns (tope 1 000). Sin zonas marcadas, 0,7 ns.
 
 ## Lo que falta
 
