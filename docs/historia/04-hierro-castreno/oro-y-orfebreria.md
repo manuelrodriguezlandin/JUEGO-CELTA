@@ -22,6 +22,7 @@
 | Rendimiento de una *aureana* del s. XX, con mercurio, en la orilla del Sil | 2,5 g/jornada | 0 (sitio malo) – 5 (día excepcional) | [CONSENSO] sobre el dato etnográfico | Vázquez Varela 1995: 158 y 160 *(leído)* |
 | Rendimiento estimado sin mercurio (sobre los datos de Schulz, 1838) | 12–14 g por verano y persona (≈ 0,2 g/jornada en 60 jornadas) | — | [RECONSTRUCCIÓN] (estimación de Sánchez-Palencia 1983, citada) | Vázquez Varela 1995: 160 *(leído)* |
 | **Propuesta para el juego:** bateo en un río con placer conocido, Edad del Hierro, sin mercurio | **0,3 g/jornada** | 0,1–1 | [RECONSTRUCCIÓN] + equilibrio | Entre las dos cifras anteriores; el autor advierte que sin mercurio se saca menos (p. 160) |
+| **Río de Castrolandín** (decisión 0066, 38b): bateo en verano, sin mercurio | **0,3 g/jornada** | 0,2–0,5; un día de suerte, hasta 1 g (raro) | [RECONSTRUCCIÓN] en el rendimiento; **no comprobado** que el río lleve oro (§1.3) | Dentro de la horquilla de un río con oro sin mercurio (fila anterior): unos 18 g por verano de 60 jornadas, algo más que los 12–14 g de Schulz (Vázquez Varela 1995: 160) |
 | Bateo en un río sin oro conocido | 0 | — | [RECONSTRUCCIÓN] | Ningún río de Cuntis comprobado (§1.3) |
 | Temporada del bateo | verano (aguas bajas) | junio–septiembre | [RECONSTRUCCIÓN] | Las *aureanas* trabajaban «durante los meses de verano» (Vázquez Varela 1995: 158); Estrabón no da estación |
 | Jornada | de la mañana a la noche, con descanso para comer | — | [CONSENSO] sobre el dato etnográfico | Vázquez Varela 1995: 158 |
@@ -64,7 +65,7 @@
 - **[CONSENSO]** Vázquez Varela (1995: 158), citando a García (1974), dice que las *aureanas* trabajaron también «en otros ríos de Galicia» y que «en la provincia de Pontevedra han trabajado hasta los años cuarenta» del s. XX. No nombra los ríos.
 - **[CONSENSO]** El **tesoro de Caldas de Reis** (As Silgadas, a unos 8 km de Castrolandín) es de la Edad del Bronce: unos 13–15 kg de oro conservados (`../03-bronce.md` §4.4). Que su oro sea de río y de la zona es una opinión que solo hemos visto en divulgación **[SIN VERIFICAR]**.
 - **[CONSENSO]** Castrolandín tiene piezas de oro, pero de su **última fase** (s. I a. C. – s. I d. C.; §4.4).
-- **[RECONSTRUCCIÓN]** Con todo esto: es verosímil que algún arroyo de la comarca lleve algo de oro, porque la provincia lo tuvo y el tesoro de Caldas está al lado; pero no se puede afirmar. Decidirlo es una pregunta de rumbo para el director (§8.4).
+- **[RECONSTRUCCIÓN]** Con todo esto: es verosímil que algún arroyo de la comarca lleve algo de oro, porque la provincia lo tuvo y el tesoro de Caldas está al lado; pero no se puede afirmar. El director eligió que lo lleve (decisión 0066, 38b): un poco, solo en verano, con 0,3 g por jornada (0,2–0,5), marcado en el códice como no comprobado (§8.2).
 
 ## 2. Cómo se sacaba antes de Roma: el bateo
 
@@ -174,6 +175,7 @@ Estudio de septiembre de 1994 en **Pumares** (O Barco de Valdeorras), con inform
 ### 8.2 Cifras para el bateo
 
 - **0,3 g por jornada** en un río con oro (0,1–1), solo en **verano**, de sol a sol, con mucha variación entre sitios; 0 en un río sin oro. Un día excepcional, hasta 5 g, raro (§2.1).
+- **Río de Castrolandín (decisión 0066, 38b):** **0,3 g por jornada, entre 0,2 y 0,5**, solo en verano; un día de suerte, hasta 1 g, raro. Es algo más que los 0,1–0,3 g que se propusieron y sigue siendo **[RECONSTRUCCIÓN]**, no licencia: cae dentro de lo que da un río con oro sin mercurio (unos 18 g por verano, frente a 12–14 g en Schulz y 2–3 g al día con mercurio en las *aureanas*; Vázquez Varela 1995: 158–160), y el propio autor advierte que el río antiguo quizá era más rico. Lo que no está comprobado es que este río lleve oro (§1.3), y así lo dice el códice. **Límite:** una media por encima de 0,5 g por jornada, o pepitas frecuentes, ya sería licencia creativa.
 - **Herramientas:** pala o azada corta de madera o de hierro y una **criba de cestería** (el cuenco de madera es del s. XX); se pueden hacer en casa (cestería, `oficios-y-artesania.md` §8).
 - **Habilidad:** poca para empezar, algo más para leer el río (dónde deja el oro la crecida). La diferencia entre una bateadora novata y una hábil está en el sitio que elige y en cuánto oro fino pierde **[RECONSTRUCCIÓN]**.
 - **Coste:** cada jornada de bateo es una jornada que no se siega ni se cuida el ganado; las *aureanas* eran las solteras que la casa podía soltar (Vázquez Varela 1995: 159).
@@ -189,7 +191,7 @@ Estudio de septiembre de 1994 en **Pumares** (O Barco de Valdeorras), con inform
 
 ### 8.4 Preguntas de rumbo para el director
 
-1. **¿Tiene oro el río de Castrolandín?** No hay dato comprobado. a) **No:** el oro llega solo por intercambio (lo más prudente). b) ★ **Un poco, como reconstrucción marcada:** algún arroyo de la comarca da oro en verano, con rendimiento bajo (0,1–0,3 g al día), y el códice dice que no está comprobado. c) Sí, como cualquier río del Sil (licencia).
+1. **¿Tiene oro el río de Castrolandín?** *Respondida: b, algo más generosa (decisión 0066; cifras en §8.2).* No hay dato comprobado. a) **No:** el oro llega solo por intercambio (lo más prudente). b) ★ **Un poco, como reconstrucción marcada:** algún arroyo de la comarca da oro en verano, con rendimiento bajo (0,1–0,3 g al día), y el códice dice que no está comprobado. c) Sí, como cualquier río del Sil (licencia).
 2. **¿Puede haber orfebre en el castro del jugador?** a) Nunca antes de los ss. II–I a. C.; después, solo de visita. b) ★ Visita muy rara en el 300 a. C.; desde los ss. II–I a. C., una persona del castro puede aprender el oficio si hay oro y un maestro que lo enseñe. c) Libre desde el principio (licencia).
 3. **¿Qué valor tiene el oro en el juego?** Es el debate del §7. a) ★ **El que salga de la oferta y la demanda** de cada sitio (decisión 33): barato donde hay río con oro, caro lejos; y además, prestigio para quien lo luce. b) Siempre muy caro (postura de Armbruster y Perea).
 

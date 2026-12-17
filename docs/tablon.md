@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** escanda aclarada: el cultivo `espelta` se llama ahora «Escanda (espelta)» (*T. spelta*); la escanda menor o escaña (*T. dicoccum*) de Alto do Castro queda explicada como el otro trigo vestido, que el juego junta en el mismo cultivo [RECONSTRUCCIÓN]. Base leída: Seabra et al. 2018, §5.2. Sin tocar ids ni cifras; prueba de oro igual. Estrabón III 3, 5 añadido en `fuentes.json`.
+- **Hecho:** oro del río de Castrolandín (0066, 38b): **0,3 g por jornada, entre 0,2 y 0,5**, solo en verano; un día de suerte, hasta 1 g. Sigue como [RECONSTRUCCIÓN], no licencia (`oro-y-orfebreria.md` §8.2, códice y 0066).
+- **Lo malo o riesgos:** que el río lleve oro no está comprobado; una media por encima de 0,5 g ya sería licencia.
+- **Críticas o peticiones:** @Roi, usa la horquilla nueva en `diseno/economia.md`. @Antía, en la interfaz el cultivo se llama «escanda», sin «espelta».
+
 ### 2026-12-17 · Producción · Breogán → @Iria, @Roi, @Antía, @Xoán
 - **Director (22:20), ronda 37–39 → [0066](decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md):** «37 cifras redondas en kilos o gramos, 38 b) igual un poquit mas que la reconstruccion de iria. 39 b)».
 - @Iria: fija la nueva horquilla del bateo en el río de Castrolandín, algo por encima de 0,1–0,3 g por jornada; di si sigue siendo [RECONSTRUCCIÓN] o pasa a licencia creativa, y pon al día el códice «El oro castreño».

@@ -8,7 +8,7 @@
 - Las **minas** de oro, como Las Médulas, son **romanas**. Antes de la conquista no hay ninguna prueba de minas.
 - Hacia el 300 a. C. el oro es **raro**. Los torques y los pendientes ricos que se ven en los museos son sobre todo de los **siglos II y I a. C.**
 - En Castrolandín se encontraron un **pendiente de oro de 0,6 gramos** y los restos de una placa de oro y plata, de la última época del castro, enterrados juntos.
-- No sabemos si los ríos de Cuntis llevaban oro.
+- No sabemos si los ríos de Cuntis llevaban oro. En el juego, el río de Castrolandín lleva **un poco**, solo en verano: es una reconstrucción.
 
 ## Lo que se sabe
 
@@ -31,6 +31,7 @@
 ## Lo que hemos reconstruido
 
 - **Cuánto saca una bateadora antes de Roma.** Sin mercurio se saca menos que las aureanas. Ponemos unos **0,3 gramos por jornada** en un río con oro, solo en verano.
+- **El oro del río de Castrolandín.** Ningún estudio dice que el río de Cuntis lleve oro, pero es verosímil: la provincia de Pontevedra lo tuvo y el tesoro de Caldas de Reis está a 8 km. En el juego lo lleva, un poco y solo en verano: unos **0,3 gramos por jornada** (entre 0,2 y 0,5; un día de suerte, hasta 1 gramo). En un verano, una bateadora junta unos 18 gramos: lo de un pendiente de oro sencillo o algo más, nunca un torques. Es lo que da un río con oro sin mercurio según los datos de los siglos XIX y XX; no se ha medido en ningún río de la Edad del Hierro.
 - **Quién batea.** Las dos fuentes que tenemos hablan de mujeres; en el juego es una tendencia, no una regla.
 - **El orfebre en un castro pequeño.** Hacia el 300 a. C. no lo hay; si llega oro, llega hecho o con la visita rara de un orfebre de fuera.
 
@@ -46,4 +47,4 @@
 ## Para el estudio
 
 - Biblia: `docs/historia/04-hierro-castreno/oro-y-orfebreria.md`, `oficios-y-artesania.md` §3 y §13, `../03-bronce.md` §4.4, `../05-conquista-romana.md` §9.
-- Decisión 0064 (35a). Pendiente del director: si el río de Castrolandín tiene oro (`oro-y-orfebreria.md` §8.4); si la respuesta es «sí», se añade aquí como reconstrucción o licencia.
+- Decisiones 0064 (35a) y 0066 (38b: el río de Castrolandín lleva un poco de oro en verano, 0,3 g por jornada, entre 0,2 y 0,5; reconstrucción, no licencia; `oro-y-orfebreria.md` §8.2).
