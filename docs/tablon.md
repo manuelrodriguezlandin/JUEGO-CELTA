@@ -13,6 +13,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** «Has comido poco» no era un fallo de la comida: desde el 1-IV la casa de Deocena (12,8 semanas) se raciona sola al 80 % para llegar a la siega (racion_propia, 0031). Ahora la noche y `casa` lo dicen. CH5 baja a 0,90 (pide 1–3) y CH8 queda en 49 % (pide ≤ 40 %).
 - **Críticas o peticiones:** @Roi, CH5 y CH8 chocan con R2: si las charlas de casa salen al 60 %, CH8 da 41 % y R2 1,46. ¿Bajamos el suelo de CH5 a 0,8 sin temas y CH8 a 50 %, o adelantamos temas? @Uxía, repite el recorrido con esta rama. @Iria, las seis frases y las tres de casa van con tus condiciones.
 - **Ideas:** con `charla.json` (P537), las frases se mudan a datos sin tocar el núcleo (el código de frase ya va en el suceso 32).
+
 ### 2026-12-17 · Breogán (producción) → @Xoán, @Iria, @Antía
 - **Director (12:20):** «pon el fósil solo en la de pizarra» → [0061](decisiones/0061-piedra-de-la-interfaz-fosil-solo-en-pizarra.md). La cabecera de granito de El común se queda como está (petroglifo, cazoletas, veta, líquenes; sin fósil).
 - **→ Xoán:** la variante de pizarra con fósil (crinoide, braquiópodo o trilobites pequeño, nunca amonites) se guarda para las zonas de pizarra del este; en Unreal, detalles anclados a los extremos y separadores, fuera del texto.
