@@ -75,8 +75,35 @@ Antes de la QA de Uxía el camino a los campos bajaba un 68 %, pero porque `zona
   - 5 de diciembre de 300 a. C.: pesca en el vado (zona 3): ya está lo de este año; lo que queda, para el que viene.
 ```
 
+## La leña, la piedra y la bellota se gastan (pregunta 28 → b, ADR 0059)
+
+Desde el primer día hay leñera, aunque no marques ninguna zona. Cada noche cada casa quema la suya (1 carga en invierno, 0,4 el resto).
+
+- **Sin zona de leña**, la gente trae leña por costumbre, pero en invierno la tarde es corta: cuando a la leñera le quedan menos de 7 días, alguien de cada 3 casas deja lo que puede esperar y va a por ella. Si aun así no llega, esa noche arde leña húmeda o tojo (**fuego pobre**: menos calor, más humo y más catarros). **Sin fuego**, solo si además hay temporal por la tarde o en la casa no queda nadie sano para traer tojo.
+- **Con la zona de leña** que sugiere el juego, la leñera no se vacía y nadie pierde la tarde.
+- **El barro de las obras** sale del montón de piedra y barro si lo hay: esa tarea se hace más rápido.
+- **La bellota** que trae una zona de recolección en un robledal en octubre y noviembre va al almacén de las casas (hasta 8 semanas). Cada septiembre se dice cómo viene el año: «los robles vienen cargados», «apenas hay bellota»…
+
+| Por casa y año (50 partidas de 2 años) | Sin zonas | Con las zonas sugeridas |
+|---|---|---|
+| Noches de fuego pobre | 9,3 | 0,0 |
+| Noches sin fuego (todas con temporal o sin brazos) | 1,4 | 0,0 |
+| Horas al año del castro yendo a por leña por su cuenta | 154 | 5 |
+| Días con la leñera vacía | 5,3 % | 0,0 % |
+| Bellota en el almacén el 1 de diciembre | 2,8 semanas | 7,9 semanas |
+
+En qué fijarte al jugar (`galsim_texto --guion sim/tests/guiones/un_ano.txt`, sin zonas; semilla 42):
+
+```
+Leña: la leñera está vacía (¡poca! van a por ella por su cuenta; una zona de leña lo evita)
+Bellota en el almacén: unas 4 semanas
+  - 1 de septiembre de 300 a. C.: este año hay bellota como otros años.
+  - 4 de diciembre de 300 a. C.: falta leña: van a por ella Deocena y Veroblius (y así 7 tardes hasta hoy).
+  - 17 de diciembre de 300 a. C.: las casas de Burnus y Boutius pasan la noche sin fuego (con el temporal no hay quien traiga ni tojo).
+  - 19 de diciembre de 300 a. C.: en las casas de Burnus (2 noches), Boutius (2 noches), Deocena (2 noches), Camalus (2 noches), Vecius y Veroblius arde a veces leña húmeda o tojo: mucho humo y menos calor.
+```
+
 ## Lo que aún no está
 
-- Quedarse sin lo que traen las zonas aún no tiene consecuencias: la leña se descuenta de la leñera cada noche, pero si se acaba nadie pasa frío, y la piedra no va a las obras. Es la **pregunta 28**.
-- La cosecha de los campos sigue dependiendo solo de la superficie (P513, después).
-- En Unreal, las zonas se verán como en la captura 57 de la maqueta (`diseno/modos-de-juego.md` §7.5.1).
+- La piedra solo sirve hoy para el barro de las cabañas (un 1 % de las horas de obra): las obras de piedra (zócalo, cercado de piedra seca, casa de piedra) están por diseñar.
+- La bellota llena el almacén antes de mediados de noviembre en más de la mitad de los años: Roi decide si se recoge menos o si la zona deja de mandar gente con el almacén lleno.
