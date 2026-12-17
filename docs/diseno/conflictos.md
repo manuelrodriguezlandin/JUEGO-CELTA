@@ -353,7 +353,7 @@ Clutamus se te acerca junto al granero.
 **Quiénes** (Iria, [`vecinos-de-castrolandin.md`](../historia/castros/vecinos-de-castrolandin.md); distancias, tamaños, fases y certezas, allí; este documento no inventa ninguno):
 - **Cuatro vecinos cercanos**, ninguno excavado (que existan, [CONSENSO]; que estuvieran habitados hacia el 300 a. C. y su tamaño, [RECONSTRUCCIÓN]): **Meira** («los de abajo», 2,1 km al SSO), **Xinzo** («los de más allá del castro viejo», 2,3 km al S), **Montesandeu** («los del otro lado del río», 3,3 km al NO, con un río por medio) y **Castroloureiro** («los del paso», 4,5 km al NNE, el más grande).
 - **Un vecino lejano: Castrovite** (Orazo, A Estrada; Hierro II [CONSENSO]), a **unos 21 km al ENE, 6–7 h a pie**, «los de más allá del monte»: bodas muy raras, sin lindes, sin que le llegue nuestro fuego; robar allí o que roben de allí es escala C, y una incursión, de dos días.
-- **«Los de fuera»:** cuatro grupos, todos [RECONSTRUCCIÓN] (la costa de Arousa, el valle del Ulla, el valle del Lérez y las tierras altas del este); la gente dice «los de la costa», «los del norte», «los del sur», «los del monte», nunca el nombre de un pueblo. En el núcleo pueden ser un solo registro de escala C o cuatro (Antía decide; propuesta: cuatro, con la misma regla, para que el rastro de un robo tenga dirección). Los **0,2–0,5 robos al año de escala C** (P573) son para todos los de fuera juntos, Castrovite incluido, repartidos entre ellos; los **0,1–0,2 de la comarca**, para cada vecino cercano, pero los cuatro juntos no pasan de 0,4 (propuesta, se mide con CF17).
+- **«Los de fuera»:** cuatro grupos, todos [RECONSTRUCCIÓN] (la costa de Arousa, el valle del Ulla, el valle del Lérez y las tierras altas del este); la gente dice «los de la costa», «los del norte», «los del sur», «los del monte», nunca el nombre de un pueblo. En el núcleo pueden ser un solo registro de escala C o cuatro (Antía decide; propuesta: cuatro, con la misma regla, para que el rastro de un robo tenga dirección). Los **0,2–0,5 robos al año de escala C** (P573) son para todos los de fuera juntos, Castrovite incluido, repartidos entre ellos; los **0,1–0,2 de la comarca**, para cada vecino cercano, pero los cuatro juntos no pasan de 0,4 **de media** (se mide con CF17). **Regla del tope (P681):** el tope es **0,30 al año para los cuatro juntos sobre la tasa base**, antes de la estación, el hambre, las cuentas, la fama y la postura (0,075 cada uno si son cuatro). Esos multiplicadores van **encima** del tope: un año de hambre **sí** puede pasarlo (con hambre ≥ 60, hasta unos 0,75–0,9), y eso es lo que el jugador tiene que notar. Con el tope repartido, cada cercano queda en 0,08–0,2 (no 0,1–0,2: el 0,1 de la investigación es para un vecino solo).
 - **Sebil, «la peña»** (2,2 km al SSE, 545 m): **castro viejo en ruinas** hacia el 300 a. C., visible desde lejos, como propone Iria (castros del Hierro I en alto, Parcero 2000: 83–84; [RECONSTRUCCIÓN]); no es un sexto vecino (P601). Con cuatro cercanos y Castrovite ya son cinco, el máximo de 31a.
 - Los nombres de hoy van **en el mapa y en el códice** («no excavado ni fechado»); en boca de la gente, solo los de arriba (guía de habla §4.5).
 
@@ -415,6 +415,8 @@ Clutamus se te acerca junto al granero.
 **Por qué importa al jugador:** cambia **con quién conviene aliarse** (Fase 5): el enemigo de tu vecino puede ser tu socio, y un vecino robado y con hambre es peligroso y a la vez busca ayuda. En C1 solo se ve y pesa en los robos y las mediaciones; las alianzas y el «¿venís con nosotros a reclamar?» llegan con la diplomacia.
 
 **Para Antía:** cabe en la etapa 2 de 0063 (el mismo sorteo de robos, sin persecución) y la noticia en la 7. Coste: unos 10 pares al día, dentro de CF20.
+
+**Parentesco de cada par (P683, provisional):** empieza en el **menor** de los dos con nosotros (si uno no es pariente nuestro, el par tampoco lo es de entrada); cambia después con las bodas entre ellos (CF18). Alto do Castro y un vecino: el del vecino con nosotros, porque salimos de Alto do Castro. [→ IRIA] si hay cifras de bodas entre castros de una comarca (distancia, proporción), van a `vecinos.json` por par.
 
 ## 9. Reglas y parámetros
 
@@ -582,10 +584,10 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 | CF14 | Coste de conflictos y guerra | ≤ 100 ns por persona-día | Sin medir |
 | CF15 | Zanjar (jugador automático que zanja todo lo grave con «Te siguen») | Se acepta ≥ 85 % con casas de confianza ≥ 35; 35–65 % con alguna de < 20; el prestigio medio a 10 años **no** es mayor que el de «mediar solo lo grave» | Sin medir |
 | CF16 | Agravio de una vida sin pagar | A un año, venganza intentada en el 30–60 %; pagado, 0 venganzas | Sin medir |
-| CF17 | Robos por vecino y año | Cada escala dentro de W1 (P573) | Sin medir |
+| CF17 | Robos por vecino y año | Cada escala dentro de W1 (P573); los cuatro cercanos juntos ≤ 0,4 de media y cada uno 0,08–0,2 (P681); **en los años agrícolas con hambre ≥ 60 de la comarca, los cuatro juntos ≥ 1,5 × los años sin hambre** (que el año malo se note) | 0,50 juntos (etapa 2, tope antes de P681) |
 | CF18 | Bodas con vecinos | 0,1–0,3 al año por castro; H1.4 sigue | Sin medir |
 | CF19 | Mediaciones de un vecino | 0,1–0,3 al año; sin jugador, ≥ 1 en 10 años en el 80 % de las partidas | Sin medir |
-| CF20 | Coste de los vecinos | ≤ 5 ns por persona-día (dentro de CF14) | Sin medir |
+| CF20 | Coste de los vecinos (con los robos entre cercanos de P667) | ≤ 15 ns por persona-día en la fundación (dentro de CF14; P682) | 8–9 ns (etapa 2) |
 | CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
 | CF22 | Propuestas 113 que se pierden, por rango (P659); con ellas, R9e del mando | «Te escuchan» 30–60 % · «Te siguen» 15–35 % · «Mandas» 5–20 %; R9e: 1–3 imposiciones en 15 años | Sin medir (etapa 5) |
 | CF23 | Noticias de conflictos entre vecinos (matiz 1a, P667) | 1–3 al año; los tamaños de los vecinos, estables ±20 % en 50 años; ningún par de vecinos en ruptura para siempre en más del 30 % de las partidas | Sin medir (etapa 2; la noticia, en la 7) |

@@ -493,7 +493,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 
 | N.º | Qué | Objetivo | Estado |
 |---|---|---|---|
-| W1 | Robos por castro y año: emparentados / comarca / fuera | < 0,05 / 0,1–0,2 / 0,2–0,5 (§10; 23a) | Sin medir (G1) |
+| W1 | Robos por castro y año: emparentados / comarca / fuera | < 0,05 / 0,1–0,2 por vecino solo, 0,08–0,2 con el tope repartido y ≤ 0,4 los cuatro cercanos juntos de media, con el año de hambre por encima (P681) / 0,2–0,5 (§10; 23a) | Etapa 2: 0,021 / 0,11–0,13 (0,50 juntos, antes de P681) / 0,42 |
 | W2 | Robos evitados por preparación (ganado dentro, perros, vigías) frente a sin preparar | Preparar reduce los robos con éxito a menos de la mitad | Sin medir |
 | W3 | Robos que acaban sin muertos | ≥ 85 % | Sin medir |
 | W4 | Muertes por guerra / total en 100 partidas de 50 años sin Roma | ≤ 5 %, y H1.4 se sigue cumpliendo | Sin medir |
@@ -509,6 +509,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | W14 | Persecución inmediata contra un vecino de la comarca | Los alcanza en el 40–70 % | Sin medir |
 | W15 | Cortes de tiempo por robos en El común | ≤ 2 por robo (aviso y encuentro) | Sin medir |
 | W16 | Personas vivas con secuela, castro de 50, 50 años sin incursiones (matiz 2a, P666) | Media 0,5–1,5 a la vez; ninguna partida con más de 5 | Sin medir (etapa 4) |
+| W17 | Ganado tras 20 años con vecinos, persecución y «Atentos» automáticos (P684) | ≥ 70 % del de la misma semilla sin vecinos | Sin medir (etapa 4; en la etapa 2, sin persecución, quedan 2–4 vacas) |
 
 - **Herramienta:** las W van en `galsim_conflict_criteria --guerra` (P607), con los mismos jugadores automáticos («no perseguir nunca», «perseguir siempre ya», «Atentos todo el otoño»).
 
