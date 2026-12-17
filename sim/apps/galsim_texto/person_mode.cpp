@@ -370,7 +370,9 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
         const std::uint32_t reason = o.reason;  // the copy is rebuilt below: o goes with it
         decisions_ = before;
         (void)rebuild_copy();
-        out << "No puede ser: " << order_reason_text(reason) << ".\n";
+        std::string why = order_reason_text(reason);
+        if (!why.empty() && why.back() == '.') why.pop_back();
+        out << "No puede ser: " << why << ".\n";
         return false;
     }
     // A small child she was with goes with her, or stays with someone else;
@@ -1246,7 +1248,10 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                    : c.detail == cut_house::kDeath ? "en tu casa muere " + who()
                                                    : "en tu casa, " + who() + " ha caído con calentura";
         case cut_code::kAssembly: return "hoy es la asamblea: suena el cuerno";
-        case cut_code::kTaskDone: return "se acaba una tarea de " + work_label(static_cast<WorkId>(c.who));
+        case cut_code::kTaskDone: {
+            const std::string work = work_label(static_cast<WorkId>(c.who));
+            return work.rfind("el ", 0) == 0 ? "se acaba una tarea del " + work.substr(3) : "se acaba una tarea de " + work;
+        }
         case cut_code::kDeath: return "ha muerto " + name_of(static_cast<PersonId>(c.who));
         case cut_code::kChestIll: return name_of(static_cast<PersonId>(c.who)) + " tiene mal de pecho";
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
