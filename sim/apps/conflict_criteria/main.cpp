@@ -7,8 +7,9 @@
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
 // 800, P664).
 //  - W1 / CF17: theft attempts on our castro a year, by the thief's class:
-//    kin (Alto do Castro) < 0.05; each near castro 0.1-0.2 and the four
-//    together <= 0.4; «los de fuera» (Castrovite and the four groups
+//    kin (Alto do Castro) < 0.05; each near castro 0.08-0.2 and the four
+//    together <= 0.4 (P681), and a near one with hunger >= 60 robs at least
+//    x1.5 what it robs without; «los de fuera» (Castrovite and the four groups
 //    together) 0.2-0.5. Measured with «Tranquilos».
 //  - W13: successful thefts (not heard) with «Atentos» x0.7 or less against
 //    «Tranquilos»; W2 (P663, G1): less than half.
@@ -16,6 +17,7 @@
 //  - Matiz 1a (0058): thefts between neighbours a year, the news.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -46,7 +48,11 @@ struct Count {
     std::int64_t games = 0;
     std::array<std::int64_t, 6> herd{};  // whole cattle and sheep-goat heads of the castro every 10 years
     std::array<std::int64_t, 6> herd_n{};
-    std::int64_t no_target = 0;          // days a neighbour would have tried with nothing to take
+    // CF17 (P681): the near ones' attempts and neighbour-days with hunger >= 60 and without.
+    std::int64_t hungry_attempts = 0;
+    std::int64_t hungry_days = 0;
+    std::int64_t fed_attempts = 0;
+    std::int64_t fed_days = 0;
 };
 
 std::int64_t castro_heads(const World& world, const FoodSystem& food, SettlementId castro) {
@@ -74,7 +80,28 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
             c.herd[static_cast<std::size_t>(y / 10)] += castro_heads(world, *setup.food, setup.founded);
             ++c.herd_n[static_cast<std::size_t>(y / 10)];
         }
-        if (y < years) world.step_days(kDaysPerYear);
+        if (y == years) break;
+        for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+            world.step_days(1);
+            const NeighbourSystem& n = *setup.neighbours;
+            const std::int32_t threshold = n.neighbours().params.hunger_threshold;
+            std::array<bool, neighbour_code::kCount> tried{};
+            for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+                if (e.kind == event_kind::kCattleTheft && e.subject != 0 && e.object < neighbour_code::kCount) {
+                    tried[e.object] = true;
+                }
+            }
+            for (std::uint8_t k = neighbour_code::kMeira; k <= neighbour_code::kCastroloureiro; ++k) {
+                if (!n.exists(world, k, world.date().year)) continue;
+                if (n.state(k).hunger >= threshold) {
+                    ++c.hungry_days;
+                    c.hungry_attempts += tried[k] ? 1 : 0;
+                } else {
+                    ++c.fed_days;
+                    c.fed_attempts += tried[k] ? 1 : 0;
+                }
+            }
+        }
     }
     const std::span<const Person> all = world.people().all();
     for (const Event& e : world.events().between(start + 1, world.days_elapsed())) {
@@ -157,13 +184,24 @@ int main(int argc, char** argv) {
         near_max = r > near_max ? r : near_max;
         near_min = r < near_min ? r : near_min;
         near_total += calm.attempts[c];
-        std::printf("  %-16s %.3f (objetivo 0,1–0,2)\n", std::string(kNeighbourIds[c]).c_str(), r);
+        std::printf("  %-16s %.3f (objetivo 0,08–0,2)\n", std::string(kNeighbourIds[c]).c_str(), r);
     }
     const double near = per_year(near_total, calm.years);
     std::int64_t outside_total = 0;
     for (std::uint8_t c = neighbour_code::kCastrovite; c < neighbour_code::kCount; ++c) outside_total += calm.attempts[c];
     const double outside = per_year(outside_total, calm.years);
     std::printf("  los cuatro cercanos juntos: %.3f (objetivo <= 0,4)\n", near);
+    const double hungry_rate = calm.hungry_days > 0 ? 365.0 * static_cast<double>(calm.hungry_attempts) /
+                                                          static_cast<double>(calm.hungry_days)
+                                                    : 0.0;
+    const double fed_rate =
+        calm.fed_days > 0 ? 365.0 * static_cast<double>(calm.fed_attempts) / static_cast<double>(calm.fed_days) : 0.0;
+    const double hunger_ratio = fed_rate > 0 ? hungry_rate / fed_rate : 0.0;
+    std::printf("  CF17: un cercano con hambre >= 60 roba %.3f al año, sin hambre %.3f: x%.2f (objetivo >= 1,5); "
+                "días con hambre %.1f %%\n",
+                hungry_rate, fed_rate, hunger_ratio,
+                100.0 * static_cast<double>(calm.hungry_days) /
+                    static_cast<double>(std::max<std::int64_t>(1, calm.hungry_days + calm.fed_days)));
     std::printf("  los de fuera juntos (Castrovite incluido): %.3f (objetivo 0,2–0,5)\n", outside);
     std::printf("  cabezas robadas al año: %.2f; los oyeron en el %.0f %%\n", per_year(calm.heads, calm.years),
                 100.0 * static_cast<double>(calm.heard) /
@@ -193,8 +231,8 @@ int main(int argc, char** argv) {
     };
     std::printf("\n");
     verdict("W1 emparentados", kin < 0.05);
-    verdict("W1 comarca (cada uno 0,1–0,2 con margen de muestra ±0,03; juntos <= 0,4)",
-            near_min >= 0.07 && near_max <= 0.23 && near <= 0.4);
+    verdict("W1 comarca (cada uno 0,08–0,2; juntos <= 0,4; P681)", near_min >= 0.08 && near_max <= 0.2 && near <= 0.4);
+    verdict("CF17 hambre (x1,5 o más; P681)", hunger_ratio >= 1.5);
     verdict("W1 fuera", outside >= 0.2 && outside <= 0.5);
     verdict("W13", ratio <= 0.7);
     verdict("W2", ratio < 0.5);

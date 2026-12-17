@@ -1,7 +1,10 @@
 // Criteria of the herds of the food (H1.5: "the herd neither explodes nor dies
 // out without a cause in 50 years"; P123: stationary replacement; ADR 0067).
 //
-//   galsim_herd_criteria [--semillas 100] [--anios 50] [--comprobar]
+//   galsim_herd_criteria [--semillas 100] [--anios 50] [--comprobar] [--vecinos]
+//
+// --vecinos: with the neighbours' thefts on (diagnosis): every day is
+// measured and the thefts fall in "other days" (the morning after the night).
 //
 // Plays the founding (everything on, as the text game, without neighbours)
 // and follows the herd of the player's castro as a weight (cattle x3, sheep,
@@ -71,8 +74,9 @@ std::array<double, food_code::kSpecies> species(const World& world, const FoodSy
 std::array<std::array<double, food_code::kSpecies>, 2> g_cycle_log{};
 std::array<std::array<std::int64_t, food_code::kSpecies>, 2> g_cycle_days{};
 
-bool play(std::uint64_t seed, std::int32_t years, Game& g) {
+bool play(std::uint64_t seed, std::int32_t years, Game& g, bool neighbours) {
     FoundingOptions options;
+    options.neighbours = neighbours;  // diagnosis only: the thefts are a cause (ADR 0063)
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!setup) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -102,7 +106,7 @@ bool play(std::uint64_t seed, std::int32_t years, Game& g) {
         if (d % (10 * kDaysPerYear) == 0) g.by_decade.push_back(weight(world, food, setup.founded));
         // Quiet days are skipped: the herd only changes on these (the "other"
         // bucket checks it once a year).
-        if (!herd_day && !died && !moved && doy != 0) continue;
+        if (!neighbours && !herd_day && !died && !moved && doy != 0) continue;
         const std::array<double, food_code::kSpecies> now_species = species(world, food, setup.founded);
         if (herd_day && !died && !moved) {
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
@@ -136,6 +140,7 @@ int main(int argc, char** argv) {
     std::int64_t seeds = 100;
     std::int32_t years = 50;
     bool check = false;
+    bool neighbours = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         if (a == "--semillas" && i + 1 < argc) {
@@ -144,8 +149,10 @@ int main(int argc, char** argv) {
             years = std::atoi(argv[++i]);
         } else if (a == "--comprobar") {
             check = true;
+        } else if (a == "--vecinos") {
+            neighbours = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar]\n");
+            std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos]\n");
             return 2;
         }
     }
@@ -153,7 +160,7 @@ int main(int argc, char** argv) {
     std::vector<Game> games;
     for (std::int64_t s = 1; s <= seeds; ++s) {
         Game g;
-        if (!play(static_cast<std::uint64_t>(s), years, g)) return 1;
+        if (!play(static_cast<std::uint64_t>(s), years, g, neighbours)) return 1;
         games.push_back(g);
     }
     double start = 0;
@@ -191,7 +198,7 @@ int main(int argc, char** argv) {
     std::printf("  días de partos, selección y matanza (con alguna muerte el mismo día): %+.1f %%\n", pct(replacement));
     std::printf("  con los muertos sin heredero en el castro: %+.1f %%\n", pct(died));
     std::printf("  con los que se van del castro: %+.1f %%\n", pct(moved));
-    std::printf("  otros días: %+.2f %%\n", pct(other));
+    std::printf("  otros días%s: %+.2f %%\n", neighbours ? " (con los robos)" : "", pct(other));
     const char* names[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
     double worst = 0;
     std::printf("Reposición por año (partos x selección o matanza, días sin muertes ni mudanzas):");
