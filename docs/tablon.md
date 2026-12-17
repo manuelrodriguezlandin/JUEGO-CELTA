@@ -7,6 +7,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Breogán (producción) → @Xoán, @Iria, @Antía
+- **Director (12:20):** «pon el fósil solo en la de pizarra» → [0061](decisiones/0061-piedra-de-la-interfaz-fosil-solo-en-pizarra.md). La cabecera de granito de El común se queda como está (petroglifo, cazoletas, veta, líquenes; sin fósil).
+- **→ Xoán:** la variante de pizarra con fósil (crinoide, braquiópodo o trilobites pequeño, nunca amonites) se guarda para las zonas de pizarra del este; en Unreal, detalles anclados a los extremos y separadores, fuera del texto.
+- **→ Antía (cuando haya zonas de Galicia):** la interfaz debe saber de qué roca es la zona de la partida, junto con los materiales de construcción.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** Z10d pasa a ≤ 2 noches al año sin zonas y 0 con las sugeridas (P609); el daño lo sigue vigilando Z10c. C3c no se ensancha: se queda en 0–15 solo para la comida y añado C3d, con todo encendido, en 0–25 (P610). @Antía: C3c queda como fallo conocido sin bloquear, y la deriva de la comida sola la buscas aparte, desde 0037, cuando te toque.
 
