@@ -567,3 +567,36 @@ TEST_CASE("P403: the mal de pecho comes out of the background mortality, band by
     setup.needs->set_test(off);
     CHECK(needs.respiratory_share(setup.founded, 30) == Fixed::zero());
 }
+
+TEST_CASE("Hunger of days tires slowly: the night recovers x0.85 from day 7 and x0.7 from day 21 (P502)") {
+    const auto night_gain = [](std::int32_t hunger_days) {
+        FoundingSetup setup = create_founding(12, from_bce(300), kDataDir);
+        REQUIRE(setup);
+        World& world = *setup.world;
+        world.step_days(30);
+        NeedsSystem::TestOptions test;
+        test.no_health = true;
+        test.hunger_days = hunger_days;
+        setup.needs->set_test(test);
+        world.step_days(1);
+        Fixed gain;
+        for (const PersonId id : world.people().living()) {
+            const NeedsSystem::PersonNeeds* n = setup.needs->person(id);
+            if (n == nullptr) continue;
+            CHECK(n->rest >= n->evening_level);
+            gain += n->rest - n->evening_level;
+        }
+        return gain;
+    };
+    const Fixed fed = night_gain(0);
+    const Fixed week = night_gain(6);
+    const Fixed low = night_gain(7);
+    const Fixed mid = night_gain(21);
+    REQUIRE(fed > Fixed::from_int(100));
+    CHECK(week == fed);  // the first days of hunger are said, but do not tire
+    // Within a point per person of rounding: x0.85 and x0.7 of the fed night.
+    const auto near = [](Fixed a, Fixed b) { return abs(a - b) < Fixed::from_int(1); };
+    CHECK(near(low, fed * Fixed::lit(0.85)));
+    CHECK(near(mid, fed * Fixed::lit(0.7)));
+    CHECK(mid < low);
+}

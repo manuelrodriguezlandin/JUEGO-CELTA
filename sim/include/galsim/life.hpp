@@ -116,6 +116,7 @@ struct LifeParams {
     std::int32_t approach_min_age = 6;   // edad_minima_abordar
     std::int32_t max_per_day = 3;        // max_abordajes_dia
     std::int32_t recent_ill_days = 3;    // dias_enfermedad_reciente
+    std::int32_t chats_that_cut = 1;     // charlas_que_cortan: the rest are said in passing (P501)
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -173,6 +174,9 @@ public:
         PersonId who = kNobody;
         std::uint8_t motive = 0;
         std::uint8_t slot = 0;
+        // Whether it stops the time: a chat after the first charlas_que_cortan
+        // of the day is said in passing (P501). Derived from the others.
+        bool cuts = true;
     };
     // The approaches of the last day lived (derived: also in the event log).
     std::span<const Approach> today() const noexcept { return today_; }

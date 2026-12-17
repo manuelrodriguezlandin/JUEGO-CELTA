@@ -40,6 +40,24 @@
       "nota": "Parte de lo que falta que recupera cada hora de «descansar» de día (P375)."
     },
     {
+      "id": "recuperacion_hambre_baja",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Con hambre desde hambre_baja_dias (7 días, comida.json), la noche recupera esta parte de lo de siempre: el hambre cansa, pero despacio (P502)."
+    },
+    {
+      "id": "recuperacion_hambre_media",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Desde hambre_media_dias (21 días). Si en un hambre larga el trabajo cae más de un 35 % sumando esto y trabajo_hambre_*, subir a 0,8 (P502)."
+    },
+    {
       "id": "coste_menores",
       "tipo": "parametro",
       "unidad": "factor",

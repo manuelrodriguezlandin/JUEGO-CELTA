@@ -112,6 +112,8 @@ struct NeedsParams {
     Fixed cost_per_hour;     // coste_hora: points per hour of hardness 1
     Fixed night_recovery;    // recuperacion_noche
     Fixed rest_recovery;     // recuperacion_descanso_hora
+    Fixed hunger_low_recovery;  // recuperacion_hambre_baja: night recovery x this from hambre_baja_dias (P502)
+    Fixed hunger_mid_recovery;  // recuperacion_hambre_media: ... from hambre_media_dias
     Fixed minor_cost;        // coste_menores
     std::int32_t full_cost_age = 12;  // edad_coste_completo
     Fixed level_some;        // umbral_algo (words)

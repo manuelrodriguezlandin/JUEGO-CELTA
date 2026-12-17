@@ -150,7 +150,7 @@ std::string TextGame::hunger_words(bool female) const {
     const std::int32_t days = food_->hunger_of(led_);
     const std::int32_t low = food_->data().params.hunger_low_days;
     const std::string n = std::to_string(days);
-    if (days >= low) return "Llevas " + n + " días pasando hambre: ya rindes menos";
+    if (days >= low) return "Llevas " + n + " días pasando hambre: ya rindes menos y el hambre te quita las fuerzas";
     if (days >= 5) return "Llevas " + n + " días pasando hambre y lo notas en el cuerpo";
     if (days >= 2) return "Pasas hambre: llevas " + n + " días comiendo menos de lo que necesitas";
     if (days == 1) return female ? "Tienes hambre: ayer te quedaste corta de comida" : "Tienes hambre: ayer te quedaste corto de comida";
@@ -434,8 +434,14 @@ void TextGame::show_slot(std::ostream& out) {
                     : " («secarse» para volver a secarte antes de seguir).\n");
     }
     // Who comes up to her in this slot (Una vida, P474).
-    for (const TimeCut& c : cuts_in(slot_)) {
-        if (c.kind == cut_code::kApproach) out << approach_words(static_cast<PersonId>(c.who), c.detail) << "\n";
+    // A chat after the first of the day is said in passing, without stopping the time (P501).
+    if (vida() && copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
+        for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
+            if (a.slot != slot_) continue;
+            out << (a.cuts ? approach_words(a.who, a.motive)
+                           : "Al pasar, " + name_of(a.who) + " se para a charlar contigo un momento.")
+                << "\n";
+        }
     }
     if (vida()) {
         out << "> seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
@@ -1197,11 +1203,18 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             show_slot(out);
             return;
         }
+        // A chat that does not cut is said in passing, in the same line (P501).
+        std::string passing;
+        if (copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
+            for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
+                if (a.slot == slot_ && !a.cuts) passing = "; al pasar, " + name_of(a.who) + " se para a charlar contigo";
+            }
+        }
         out << "  " << kSlotTitle[slot_] << ": "
             << (mine != nullptr ? lower_first(data.activities[mine->activity].name) + " en " +
                                       lower_first(data.places[mine->place].name)
                                 : std::string("nada"))
-            << ", sin novedad.\n";
+            << (passing.empty() ? ", sin novedad.\n" : passing + ".\n");
     }
 }
 

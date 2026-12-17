@@ -60,6 +60,7 @@ constexpr ParamSlot kLifeParameters[] = {
     {"p_comida", "probabilidad", nullptr, nullptr, approach_code::kFood, Fixed::lit(0), Fixed::lit(1)},
     {"p_ayuda", "probabilidad", nullptr, nullptr, approach_code::kHelp, Fixed::lit(0), Fixed::lit(1)},
     {"p_charla", "probabilidad", nullptr, nullptr, approach_code::kChat, Fixed::lit(0), Fixed::lit(1)},
+    {"charlas_que_cortan", "charlas", &LP::chats_that_cut, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
 };
 
 // Stream ids: a fixed tag, the purpose (the motive, or 16 + slot for a chat),
@@ -337,23 +338,40 @@ void LifeSystem::draw_approaches(World& world) {
             break;
         }
     }
-    // Chats, slot by slot: someone working at the same place (at home, only the house).
+    // Whoever comes up to her has to be where she really is (her decisions
+    // and routines of the day included): at dawn everybody is still at home,
+    // and a housemate who asks for a hand comes to fetch her; any other
+    // approach whose person is somewhere else falls (QA of M1: "ir río" in
+    // the afternoon and a chat from someone at home). It only reads the plans
+    // of its own slot, so a slot already lived never changes.
+    const auto same_place = [&](PersonId who, std::size_t slot) {
+        const SlotPlan* mine = agenda_->plan(led_, slot);
+        const SlotPlan* theirs = agenda_->plan(who, slot);
+        return mine != nullptr && theirs != nullptr && mine->place == theirs->place;
+    };
+    std::erase_if(today_, [&](const Approach& a) {
+        const bool fall = a.slot != 0 && a.motive != approach_code::kHelp && !same_place(a.who, a.slot);
+        if (fall) taken[a.slot] = false;
+        return fall;
+    });
+    // Chats, slot by slot: someone at the same place as she really is (at
+    // home, only the house).
     for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
         if (taken[slot]) continue;
         Rng rng = world.stream(stream_key(16 + slot, led_, today));
         if (!rng.chance(p.chance[approach_code::kChat])) continue;
-        const SlotPlan* mine = agenda_->expected(led_, slot);
+        const SlotPlan* mine = agenda_->plan(led_, slot);
         if (mine == nullptr) continue;
         std::vector<PersonId> who;
         if (mine->place == agenda_code::kHome) {
             for (const PersonId id : housemates) {
-                const SlotPlan* theirs = agenda_->expected(id, slot);
+                const SlotPlan* theirs = agenda_->plan(id, slot);
                 if (theirs != nullptr && theirs->place == agenda_code::kHome) who.push_back(id);
             }
         } else {
             for (const PersonId id : world.people().living()) {
                 if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
-                const SlotPlan* theirs = agenda_->expected(id, slot);
+                const SlotPlan* theirs = agenda_->plan(id, slot);
                 if (theirs != nullptr && theirs->place == mine->place) who.push_back(id);
             }
         }
@@ -361,6 +379,13 @@ void LifeSystem::draw_approaches(World& world) {
         add(approach_code::kChat, pick(who, rng), slot);
     }
     std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
+    // Only the first charlas_que_cortan chats of the day stop the time (P501).
+    std::int32_t chats = 0;
+    for (Approach& a : today_) {
+        if (a.motive != approach_code::kChat) continue;
+        a.cuts = chats < p.chats_that_cut;
+        ++chats;
+    }
     for (const Approach& a : today_) {
         world.record_event(event_kind::kApproach, a.who, led_, approach_code::value(a.motive, a.slot));
     }
@@ -419,7 +444,7 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
     for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
         if (today_day_ == today) {
             for (const Approach& a : today_) {
-                if (a.slot == s) cut(s, cut_code::kApproach, a.motive, a.who);
+                if (a.slot == s && a.cuts) cut(s, cut_code::kApproach, a.motive, a.who);
             }
         }
         if (w != nullptr && w->rain[s] == weather_code::kStorm && (s == 0 || w->rain[s - 1] != weather_code::kStorm)) {

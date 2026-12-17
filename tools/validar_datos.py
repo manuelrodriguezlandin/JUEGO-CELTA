@@ -765,6 +765,7 @@ ASSEMBLY_PARAMETERS = {
     "peso_parientes_maximo": ("peso", 0, 10, False), "peso_maximo": ("peso", 0, 100, False),
     "edad_minima_cabeza": ("anios", 12, 100, True),
     "voz_fraccion": ("proporcion", 0, 1, False), "umbral_sale": ("proporcion", 0, 1, False),
+    "mayoria": ("proporcion", 0, 1, False), "arrastre_indecisas": ("factor", 0, 10, False),
     "banda_neutral": ("postura", 0, 0.99, False), "insistir_voz": ("factor", 1, 10, False),
     "insistir_coste_minimo": ("confianza", 0, 100, True), "insistir_coste_maximo": ("confianza", 0, 100, True),
     "confianza_inicial_minima": ("confianza", 0, 100, True),
@@ -1668,6 +1669,7 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
 NEEDS_PARAMETERS = {
     "nivel_inicial": ("puntos", 50, 100, "num"), "coste_hora": ("puntos", 1, 6, "num"),
     "recuperacion_noche": ("proporcion", 0.2, 0.9, "num"), "recuperacion_descanso_hora": ("proporcion", 0, 0.1, "num"),
+    "recuperacion_hambre_baja": ("proporcion", 0.3, 1, "num"), "recuperacion_hambre_media": ("proporcion", 0.3, 1, "num"),
     "coste_menores": ("factor", 0, 1, "num"), "edad_coste_completo": ("anios", 6, 16, "int"),
     "umbral_algo": ("puntos", 0, 100, "num"), "umbral_cansada": ("puntos", 0, 100, "num"),
     "umbral_muy": ("puntos", 0, 100, "num"), "umbral_agotada": ("puntos", 0, 100, "num"),
@@ -1879,6 +1881,7 @@ LIFE_PARAMETERS = {
     "p_cuidame": ("probabilidad", 0, 1, "num"), "p_asamblea": ("probabilidad", 0, 1, "num"),
     "p_como_esta": ("probabilidad", 0, 1, "num"), "p_comida": ("probabilidad", 0, 1, "num"),
     "p_ayuda": ("probabilidad", 0, 1, "num"), "p_charla": ("probabilidad", 0, 1, "num"),
+    "charlas_que_cortan": ("charlas", 0, 3, "int"),
 }
 
 

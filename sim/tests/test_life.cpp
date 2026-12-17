@@ -199,7 +199,7 @@ TEST_CASE("Life: a routine applies from the next day, counts as leaving the task
     CHECK(last_order(w).status == OrderStatus::kRejected);
 }
 
-TEST_CASE("Life: the day's decisions never change who comes up to her (V4 of the approaches)") {
+TEST_CASE("Life: who comes up to her is where she is, and a decision never changes a slot already lived") {
     FoundingSetup s = founding(13, play_mode::kLife);
     World& w = *s.world;
     const PersonId led = first_leadable(s);
@@ -210,24 +210,50 @@ TEST_CASE("Life: the day's decisions never change who comes up to her (V4 of the
     REQUIRE(systems);
     Rng rng(5);
     std::size_t seen = 0;
+    std::size_t elsewhere = 0;
+    const auto before = [](const std::vector<Event>& all, std::size_t slot) {
+        std::vector<Event> out;
+        for (const Event& e : all) {
+            if (approach_code::slot_of(e.value) < slot) out.push_back(e);
+        }
+        return out;
+    };
     for (int d = 0; d < 60; ++d) {
         const std::vector<std::byte> bytes = w.save();
         REQUIRE(copy.load(bytes));
         copy.step_days(1);
         const std::vector<Event> plain = approaches(copy, copy.days_elapsed());
         REQUIRE(copy.load(bytes));
-        // Some decisions of the day: another task, a skipped meal, a night at the open.
-        const auto slot = rng.uniform_int(0, 2);
-        (void)copy.submit_order(order(copy, order_kind::kPersonSlot, led, {slot, 0, 0, 0}));
+        // Some decisions of the day: another task (to the river), a skipped meal, a night at the open.
+        const auto slot = static_cast<std::size_t>(rng.uniform_int(0, 2));
+        const AgendaData& data = systems.agenda->data();
+        const std::int64_t carry = data.find_activity("acarrear") - data.activities.data();
+        const std::int64_t river = data.find_place("rio_fuente") - data.places.data();
+        const bool to_river = rng.uniform_int(0, 1) == 1;
+        (void)copy.submit_order(order(copy, order_kind::kPersonSlot, led,
+                                      {static_cast<std::int64_t>(slot), to_river ? carry : 0, to_river ? river : 0, 0}));
         (void)copy.submit_order(order(copy, order_kind::kPersonMeal, led, {rng.uniform_int(0, 1), 0, 0, 0}));
         (void)copy.submit_order(order(copy, order_kind::kPersonNight, led, {1, 0, 0, 0}));
         copy.step_days(1);
         const std::vector<Event> decided = approaches(copy, copy.days_elapsed());
-        CHECK(plain == decided);
+        // The slots before the decision were lived as they were.
+        CHECK(before(plain, slot) == before(decided, slot));
+        // Whoever comes is where she really is (QA of M1: "ir río" and a chat from home).
+        const AgendaSystem& agenda = *systems.agenda;
+        for (const Event& e : decided) {
+            const std::size_t at = approach_code::slot_of(e.value);
+            if (at == 0 || approach_code::motive_of(e.value) == approach_code::kHelp) continue;
+            const SlotPlan* mine = agenda.plan(led, at);
+            const SlotPlan* theirs = agenda.plan(static_cast<PersonId>(e.subject), at);
+            REQUIRE(mine != nullptr);
+            REQUIRE(theirs != nullptr);
+            CHECK(mine->place == theirs->place);
+            elsewhere += mine->place != agenda_code::kHome ? 1U : 0U;
+        }
         seen += plain.size();
         w.step_days(1);
     }
-    MESSAGE("approaches compared: " << seen);
+    MESSAGE("approaches compared: " << seen << ", away from home: " << elsewhere);
     CHECK(seen > 0);
 }
 
@@ -237,6 +263,7 @@ TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El 
     const PersonId led = first_leadable(s);
     REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
     std::size_t matched = 0;
+    std::size_t passing = 0;
     for (int d = 0; d < 40; ++d) {
         w.step_days(1);
         DayStart start;
@@ -245,12 +272,20 @@ TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El 
             const bool found = std::any_of(cuts.begin(), cuts.end(), [&](const TimeCut& c) {
                 return c.kind == cut_code::kApproach && c.who == a.who && c.slot == a.slot;
             });
-            CHECK(found);
+            CHECK(found == a.cuts);
             matched += found ? 1U : 0U;
         }
+        // Only the first chat of the day cuts (P501).
+        std::size_t chat_cuts = 0;
+        std::size_t chats = 0;
+        for (const LifeSystem::Approach& a : s.life->today()) chats += a.motive == approach_code::kChat ? 1U : 0U;
+        for (const TimeCut& c : cuts) chat_cuts += c.kind == cut_code::kApproach && c.detail == approach_code::kChat ? 1U : 0U;
+        CHECK(chat_cuts == std::min<std::size_t>(chats, 1));
+        passing += chats - chat_cuts;
         CHECK(std::is_sorted(cuts.begin(), cuts.end(), [](const TimeCut& x, const TimeCut& y) { return x.slot < y.slot; }));
     }
     CHECK(matched > 0);
+    MESSAGE("chats said in passing: " << passing);
     // El común: the eve of the next assembly cuts.
     FoundingSetup c = founding(42, play_mode::kCommon);
     const std::int64_t next = c.assembly->next_assembly_day(*c.world, c.world->days_elapsed() + 1);

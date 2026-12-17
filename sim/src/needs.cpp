@@ -78,6 +78,8 @@ constexpr ParamSlot kNeedsParameters[] = {
     fp("coste_hora", "puntos", &NP::cost_per_hour, Fixed::lit(1), Fixed::lit(6)),
     fp("recuperacion_noche", "proporcion", &NP::night_recovery, Fixed::lit(0.2), Fixed::lit(0.9)),
     fp("recuperacion_descanso_hora", "proporcion", &NP::rest_recovery, Fixed::lit(0), Fixed::lit(0.1)),
+    fp("recuperacion_hambre_baja", "proporcion", &NP::hunger_low_recovery, Fixed::lit(0.3), Fixed::lit(1)),
+    fp("recuperacion_hambre_media", "proporcion", &NP::hunger_mid_recovery, Fixed::lit(0.3), Fixed::lit(1)),
     fp("coste_menores", "factor", &NP::minor_cost, Fixed::lit(0), Fixed::lit(1)),
     ip("edad_coste_completo", "anios", &NP::full_cost_age, 6, 16),
     fp("umbral_algo", "puntos", &NP::level_some, Fixed::lit(0), Fixed::lit(100)),
@@ -1220,9 +1222,20 @@ void NeedsSystem::on_day(World& world) {
             n.flags = static_cast<std::uint8_t>(n.flags | kDying);
             dying_.push_back(id);
         }
+        // Hunger of days tires, slowly (P502): the night recovers less from
+        // hambre_baja_dias and less again from hambre_media_dias.
+        Fixed recovery = p.night_recovery;
+        if (food_ != nullptr) {
+            const std::int32_t hunger = test_.hunger_days >= 0 ? test_.hunger_days : food_->hunger_of(id);
+            if (hunger >= food_->data().params.hunger_mid_days) {
+                recovery = recovery * p.hunger_mid_recovery;
+            } else if (hunger >= food_->data().params.hunger_low_days) {
+                recovery = recovery * p.hunger_low_recovery;
+            }
+        }
         // A night awake recovers nothing and costs coste_velar (P418).
         n.rest = awake ? std::clamp(end - p.watch_cost, Fixed::zero(), hundred)
-                       : std::clamp(end + p.night_recovery * quality * (hundred - end), Fixed::zero(), hundred);
+                       : std::clamp(end + recovery * quality * (hundred - end), Fixed::zero(), hundred);
         n.weather_mood = mood(n, e, weather, month);
     }
 }

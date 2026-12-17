@@ -1245,7 +1245,21 @@ std::string TextGame::outlook(const AssemblyDecision& d) const {
     const Fixed high = support + swing;
     const Proposal* p = assembly_->data().find(d.kind);
     const bool reducible = p != nullptr && d.option < p->options.size() && p->options[d.option].has_reduction;
-    if (low > d.threshold) return "Saldrá";
+    // The count bounds the outcome (P503): what the houses said against, and
+    // what is surely for (the silent ones may go either way).
+    const AssemblyParams& params = assembly_->data().params;
+    Fixed total;
+    Fixed against;
+    Fixed in_favour;
+    for (const HouseVote& v : d.votes) {
+        total += v.weight;
+        if (heard(v, true) == Heard::kNothing) continue;
+        if (v.posture < -params.neutral_band) against += v.weight;
+        if (v.posture > params.neutral_band) in_favour += v.weight;
+    }
+    if (against >= params.majority * total && against > Fixed::zero()) return "Pinta mal";
+    if (low > d.threshold && in_favour >= params.majority * total) return "Saldrá";
+    if (low > d.threshold) return "Va justo";
     if (high < -d.threshold || (high <= d.threshold && !reducible)) return "Pinta mal";
     return "Va justo";
 }
@@ -2458,6 +2472,13 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
 }
 
 void TextGame::finish(std::ostream& out) {
+    // Leaving at night: the day she lived is over and counts (QA of M1). Half
+    // a day does not: the game ends the night before, and it says so.
+    if (led_ != kNobody && slot_ == agenda_code::kSlots) {
+        close_day(out, true);
+    } else if (led_ != kNobody && slot_ > 0) {
+        out << "\nEl día a medias no cuenta: la partida acaba la noche anterior.\n";
+    }
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(world_.state_hash()));
     out << "\nFin de la partida: " << format_date_es(world_.date()) << "\n"
