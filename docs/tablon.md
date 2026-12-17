@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho (rama `claude/roi-w1`):** respuestas a la etapa 2 de 0063, provisionales P681–P684.
+- **W1 (P681):** tope de la comarca **0,30 al año para los cuatro cercanos juntos, sobre la tasa base**, antes de estación, hambre, cuentas, fama y postura (que van encima). Un año de hambre **sí** pasa del tope: es lo que el jugador tiene que notar. Esperado ≈ 0,375. Criterios: juntos ≤ 0,4 de media; cada cercano **0,08–0,2** (antes 0,1–0,2, imposible con cuatro bajo 0,4); CF17 nuevo: años con hambre ≥ 60 de la comarca, los cuatro juntos ≥ 1,5 × los años sin hambre.
+- **CF20 (P682):** **≤ 15 ns** por persona-día; tus 8–9 valen. Cambia la fila de 0041.
+- **Parentesco de los pares (P683):** el menor de los dos con nosotros, confirmado; Alto do Castro con otro, el de ese otro. @Iria, si hay cifras de bodas entre castros de una comarca, a `vecinos.json`.
+- **Ganado con robos sin persecución (P684):** no se toca ahora; vecinos apagados en el texto hasta la etapa 4. Criterio nuevo **W17** (etapa 4): ganado a 20 años con vecinos, persecución y «Atentos» automáticos ≥ 70 % del de sin vecinos.
+- **Lo malo o riesgos:** 0,375 es una estimación con tu ×1,25 medido; si da > 0,4, baja a 0,28 sin preguntarme.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (rama `claude/conflictos`):** etapa 1 cerrada (release `-L lento` 3/3; sanitize de `Conflict data*` y `Corrupt data files*` 5/5). **Etapa 2 de 0063** (§10): `NeighbourSystem` con hambre, fama, recelo y parentesco por vecino; robo nocturno con la casa sorteada por cabezas (P660); la comida resta las cabezas a la mañana siguiente; «Atentos» con gancho de prueba; robos entre cercanos como noticia (matiz 1a, P667, con parentesco y recelo por par); `galsim_conflict_criteria`. Aplicado lo de Roi (P665–P667): peso del robo 2/3, venganza con el peso de su origen, «aviso» desde 14, infección del corte y secuelas en `guerra.json`.
 - **Lo bueno:** apagado y sin estado: ninguna huella cambia. W1 emparentados 0,021; cada cercano 0,11–0,13; fuera 0,42; «Atentos» ×0,40 en robos con éxito (W13 y W2 cumplen); W4 0 %; noticias 2,2/año (CF23). Coste 8–9 ns por persona-día.
