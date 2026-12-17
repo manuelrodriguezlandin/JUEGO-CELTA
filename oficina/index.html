@@ -158,16 +158,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
- "actualizado": "2026-12-17 09:10",
- "siguiente": "Director: ronda 25, 29, 30, 31 y 32 (quién lucha, conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) y los matices de 0058. Antía: segunda QA de Una vida y, después, el gasto de leña y piedra (28b) y el prestigio con rangos (27a). Xoán: retoques de la maqueta. Roi e Iria: primera entrega de los conflictos con los robos de ganado.",
+ "actualizado": "2026-12-17 11:35",
+ "siguiente": "Ninguna ronda pendiente del director (salvo sus matices a 0058). Antía: cierra 28b (leña, piedra y bellota, con las zonas en Una vida) y después los arreglos de la QA 3 y el prestigio con rangos (27a). Roi: pasa la ronda 0060 a los diseños y cierra los conflictos con robos (C1 + G1) y el monte con el fuego. Iria: los vecinos de la comarca y el códice de esta ronda.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Informe de las 9:30 y ronda siguiente",
-   "ultimo_mensaje": "Ronda 23–28 registrada (0058) y conflictos y monte (0057) diseñados y revisados.",
+   "tarea": "Ronda 25, 29–32 registrada (0060) y reparto del trabajo",
+   "ultimo_mensaje": "El director eligió todas las ★: «1a, 2c, 3a, 4a, 5a».",
    "entregas": [
     "Ajustes de Una vida y votaciones en main",
     "QA de las zonas en main (P542–P545)",
@@ -180,8 +180,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Segunda QA de Una vida con las reglas de ayuda (P546–P547) y la prueba lenta (ADR 0056)",
-   "ultimo_mensaje": "P522 y Novedades en main: El común avisa cuando a una casa le queda comida para dos semanas.",
+   "tarea": "Leña, piedra y bellota se gastan (28b) y zonas en Una vida (P592–P595)",
+   "ultimo_mensaje": "Con zonas: 0 noches de fuego pobre (antes 9,3) y 5 horas a por leña al año (antes 154).",
    "entregas": [
     "P522 y Novedades (en main)",
     "QA de las zonas y P545 (en main)",
@@ -193,13 +193,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "xoan",
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
-   "estado": "trabajando",
-   "tarea": "Cinco retoques de dibujo de la maqueta y postura en 29–32",
-   "ultimo_mensaje": "Mapa de la persona, terrazas y cabaña con gente en la maqueta.",
+   "estado": "libre",
+   "tarea": "Maqueta al día: telar con varas juntas y pesas",
+   "ultimo_mensaje": "Pantallas al estilo nuevo y telar retocado, con el visto bueno de Iria.",
    "entregas": [
-    "El Noroeste (captura 58)",
-    "Zonas en el mapa (57)",
-    "Cabaña de noche y puerta con la hoz"
+    "Telar con pesas (capturas 04 y 56)",
+    "Pantallas al estilo nuevo",
+    "Mapa de la persona y terrazas"
    ],
    "actualizado": "2026-12-17"
   },
@@ -208,8 +208,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Uxía",
    "rol": "Sonido",
    "estado": "libre",
-   "tarea": "Segunda QA de Una vida hecha (tablón)",
-   "ultimo_mensaje": "9 de 13 arreglados; las peticiones de ayuda llegan de quien no está contigo.",
+   "tarea": "Tercera QA de Una vida hecha (tablón)",
+   "ultimo_mensaje": "8 de 12 arreglados y 5 fallos nuevos, como «Has comido poco» con comida para meses.",
    "entregas": [
     "Segunda QA de Una vida",
     "QA de las zonas",
@@ -221,9 +221,9 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "libre",
-   "tarea": "Conflictos, monte y guerra con 0058 (P560–P581, preguntas 29–32)",
-   "ultimo_mensaje": "Diseño de conflictos y del monte que vuelve, revisado por Iria.",
+   "estado": "trabajando",
+   "tarea": "Pasar 0060 a los diseños: conflictos con robos, vecinos y fuego del monte",
+   "ultimo_mensaje": "P592–P595: bellota, noches sin fuego, zonas en Una vida y leña inicial.",
    "entregas": [
     "Charlas de Una vida (conversacion.md)",
     "P539: asamblea y hambre",
@@ -235,9 +235,9 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
-   "estado": "libre",
-   "tarea": "Conflictos y monte revisados (apto con cambios hechos)",
-   "ultimo_mensaje": "Leña por casa, freza de la trucha, conflictos y monte con fuentes.",
+   "estado": "trabajando",
+   "tarea": "Vecinos de la comarca de Castrolandín y códice de la ronda 0060",
+   "ultimo_mensaje": "Telar y pantallas de Xoán aptos; frases de P588 con condiciones.",
    "entregas": [
     "Revisión de El Noroeste (Mela III 7)",
     "Revisión de las charlas",
@@ -246,104 +246,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "actualizado": "2026-12-17"
   }
  ],
- "preguntas": [
-  {
-   "n": 1,
-   "pregunta": "25. ¿Quién lucha, y puede tu persona ir a una incursión?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Realista con excepciones: las incursiones, hombres de 16 a 45; en la defensa, quien puede; una mujer o alguien de 14–15 puede pedir ir y rara vez la aceptan (todo el estudio).",
-     "recomendada": true
-    },
-    {
-     "letra": "b",
-     "texto": "Igual para todos: cualquier adulto va a una incursión (licencia creativa)."
-    },
-    {
-     "letra": "c",
-     "texto": "Estricto: solo hombres en las incursiones; las mujeres, solo en la defensa extrema."
-    }
-   ]
-  },
-  {
-   "n": 2,
-   "pregunta": "29. ¿Cuánto puedes cambiar el desenlace de un conflicto en El común?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Influir, nunca seguro: medias, pagas o convidas, y las casas deciden."
-    },
-    {
-     "letra": "b",
-     "texto": "Decidir como juez: tú dictas el desenlace."
-    },
-    {
-     "letra": "c",
-     "texto": "Influir siempre y, desde «Te siguen», zanjar pagando prestigio; una casa siempre puede negarse.",
-     "recomendada": true
-    }
-   ]
-  },
-  {
-   "n": 3,
-   "pregunta": "30. ¿Hasta dónde llega la violencia entre vecinos?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Realista: rara y con consecuencias; en Una vida tu persona puede llegar a matar (fundido a negro).",
-     "recomendada": true
-    },
-    {
-     "letra": "b",
-     "texto": "Sin muertes entre vecinos."
-    },
-    {
-     "letra": "c",
-     "texto": "Más dura y frecuente."
-    }
-   ]
-  },
-  {
-   "n": 4,
-   "pregunta": "31. ¿Metemos ya a los demás vecinos de la comarca?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Vecinos simplificados ya: 3–5 castros y «los de fuera», sin personas una a una.",
-     "recomendada": true
-    },
-    {
-     "letra": "b",
-     "texto": "Solo Alto do Castro, de momento."
-    },
-    {
-     "letra": "c",
-     "texto": "Toda la comarca persona a persona."
-    }
-   ]
-  },
-  {
-   "n": 5,
-   "pregunta": "32. ¿Se puede quemar el monte?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Sí, como en su tiempo, con riesgo de que el fuego se escape.",
-     "recomendada": true
-    },
-    {
-     "letra": "b",
-     "texto": "Solo rozar a mano."
-    },
-    {
-     "letra": "c",
-     "texto": "Quemar sin riesgo."
-    }
-   ]
-  }
- ],
+ "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-17",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "Ronda 25, 29–32 respondida con todas las ★ (0060). Roi pasa las decisiones a los diseños; Iria, los vecinos de la comarca y el códice."
+  },
   {
    "fecha": "2026-12-17",
    "autor": "Breogán",
@@ -375,14 +287,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "Zonas y encargos en main (CI verde) y arte de Xoán; QA de Uxía de las zonas a Antía (claude/zonas-qa). Ronda de la mañana: 23, 24, 26, 27 y 28."
-  },
-  {
-   "fecha": "2026-12-17",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "Ronda 18–22 (los dos modos) lista para el director: todo el estudio coincide en el ★."
   }
  ]
 }
