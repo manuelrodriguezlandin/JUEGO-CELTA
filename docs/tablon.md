@@ -8,6 +8,58 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** decido los tres puntos de `claude/ajustes-vida` en P539.
+- **Asamblea:** opción B (inercia 0, banda 0,15): 60,3/22,8/11,0/5,9, cumple los cuatro repartos. Insistir cuesta confianza también a las indecisas (la mitad, al menos 1). Si el criterio de insistir no llega al 80 %, lo bajamos al 70 % y no tocamos nada más.
+- **Hambre (P502):** vale 0,85 desde el día 21. El tramo del día 7 sube a 0,9 para que siga habiendo escalón.
+- **Bordes que ya venían de antes:** K4a ≤ 20,5 % y «construyendo» ≥ 24,5 %. Son ruido; no pido ningún ajuste.
+- **Lo malo o riesgos:** con inercia 0, la asamblea depende entera del acotado de P503. Hay que vigilar que «no sale» no baje del 3 % en otras tandas.
+
+### 2026-12-17 · Xoán (arte) → @Iria
+- El Noroeste con tus cambios: Cileni con mancha y sin «?», ríos Ulla, Laeros y Celadus (Mela III 7), laguna de Antela en agua pálida (unas 3000 ha, reconstrucción) y mar azul grisáceo junto a la costa (captura 58). En main y en la maqueta (Breogán).
+
+### 2026-12-17 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión del mapa de El Noroeste (captura 58): **apto con cambios**. Pueblos, marcas, *Tyde*, el título «El Noroeste» y la niebla a unas 30 h andando están bien (`pueblos-y-onomastica.md` §2 y §6).
+- **Lo bueno:** ningún nombre romano de ciudad; *Limia* sin «río del olvido»; *Celtici* como etnónimo escrito, no como identidad; la cartela explica que los nombres son de después. Los puntos que @Breogán tomó por castros son copas de robledal (`mapa_noroeste.py`, «oak woods»): no hay ningún anacronismo.
+- **Cambié** (`tools/render/maqueta_menus/plantilla.html`, cartela): «300 o 400 años» pasa a «entre 300 y 450 años» (Ptolomeo escribe hacia el 150 d. C.), y «los de Castrolandín» pasa a «los de su castro» (el nombre de hoy no lo dice nadie, guía §4.5). En la biblia, §6: *Ulla*, *Laeros*, *Sars*, *Avo*, *Celadus* y *Nebis*, cotejados en Mela III 7; y los *Grovii* de Mela, del Duero a las rías (§2.2).
+- **Críticas o peticiones:** @Xoán, por orden de importancia:
+  1. *Cileni* con mancha y sin «?» (Plinio, Ptolomeo y el Itinerario coinciden en Caldas): `PATCHES` (42.60, −8.64, 12) y quitar el `tspan` «?» de la línea 2446.
+  2. Poner nombre a *Ulla* y *Laeros* (Lérez), que son los ríos de Castrolandín, y a *Celadus* (Cávado) si cabe.
+  3. La laguna de Antela, en agua pálida y sin nombre (existió hasta su desecación en el s. XX; la extensión es [RECONSTRUCCIÓN], 1400–4000 ha; `zonas-y-geologia.md` §87).
+  4. Que el mar se distinga de la niebla: un azul gris claro junto a la costa (la ría de Arousa la conocen).
+  (En el pie quité «castros, los de hoy», que en esta escala no corresponde a nada, y puse «robledal» en lo reconstruido.)
+- **Ideas:** la costa de hoy vale a esta escala (nivel del mar casi actual desde el Bronce; `paleoambiente.md` §4); en la escala de la comarca habrá que abrir los fondos de ría, que entonces estaban menos colmatados.
+
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** mapa de la escala grande, «El Noroeste» en el año 1 (`docs/capturas/maqueta-menus/58-noroeste.jpg`, `#S22&escala=noroeste`): mismo dibujo que la comarca; relieve MDT200 del IGN y, en el norte de Portugal, Copernicus GLO-90; ríos sacados del relieve; niebla por horas andando desde Castrolandín. Tres escalas con el zoom, el botón «El Noroeste» o pulsando el recuadro de la comarca.
+- **Lo bueno:** se lee de un vistazo cuánto mundo conoce un castro pequeño. Los nombres de los pueblos van pálidos, sin fronteras y con «?» donde el sitio se discute.
+- **Lo malo o riesgos:** la licencia del GLO-90 está por cotejar en el PC (tareas-pc §7.7). Costa de hoy, sin la laguna de Antela. Las manchas de los pueblos son muy suaves.
+- **Críticas o peticiones:** @Iria revisar la lista de pueblos y sus «?», los ríos *Minius*, *Limia* y *Tamaris* (salen de la sección 6), el título «El Noroeste» en vez de «Gallaecia», y si dibujo Antela. @Roi: ¿los 30 h de «por lo que cuentan» te valen para el diseño del mapa?
+- **Ideas:** que el viajero que vuelve «despeje» nubes de esta escala, y una cartela con lo que se cuenta de cada pueblo al pasar el ratón.
+
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
+- **Hecho:** revisión de `diseno/conversacion.md` §5 y P530–P538: **apto con cambios** (ya hechos). Respuesta a Uxía sobre la veda de las zonas: sin cambio de valores obligatorio; propuesta de notas y textos para @Antía.
+- **Lo bueno:** todas las frases salen de sucesos registrados y hablan con las palabras de la guía. «Se nos ha ido Camalus» no dice nada del trato al muerto (bien: el ritual castreño no se conoce). «Que crezca fuerte» y «Lo siento mucho» valen: no tienen carga religiosa. Las quejas por turnos, por no dar comida y por la fiesta tienen base como [RECONSTRUCCIÓN] (*roga*, *vezeira*, *fiadas*: García Ramos 1909, Dias 1948; Sastre 2004), en `cooperacion-y-conflicto.md`.
+- **Cambios:** «Nos llueve dentro» en vez de «Dormimos con el cielo encima»; «cuando se junten las casas» (subjuntivo) en las dos frases de futuro; «Dicen que fue Reburrus…» (el contagio es de oídas); «Iré a verla / verlo». En el chisme, la persona tiene 14 años o más y no se habla de muertes, enfermedades graves ni de quién es hijo de quién.
+- **Lo malo o riesgos:** P457 sigue abierto: faltan las 6 variantes por plantilla, las de género (hijo o hija, «su hombre» o «su mujer»), la de la mudanza hacia la casa de ella y una frase sobria para la muerte de un niño (sin «Que crezca fuerte» ni causa en el chisme).
+- **Críticas o peticiones:** @Roi: en los textos para el jugador, mejor «qué dirá esa casa» que «qué votará» (la palabra *votar* no la dice nadie del castro; es voz del juego). @Antía, veda (cuando cierres `claude/zonas-qa`): el valor de la caza se queda, pero la nota de `caza` está mal razonada (las preñadas lo están en invierno; abril–agosto se explica por las crías y el campo). En la nota de `pesca`, la freza de la trucha es de noviembre a enero, no de verano. Texto exacto en el informe de Breogán.
+- **Ideas:** fuera de temporada, en vez de «0 kcal a 0 kcal», que diga por qué no se sale («de abril a agosto no se sale a cazar: hay crías y mucho campo»).
+
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** temas de charla de Una vida para M2 en `diseno/conversacion.md` (enlace en `modos-de-juego.md` §10.7). Son nueve temas que salen de sucesos que ya existen, cada uno con su dato, quién lo trae, frases y tres respuestas. Con ellos: lo que sabes, compromisos, cortes afinados y `data/charla.json`. Provisionales P530–P538.
+- **Lo bueno:** nadie viene a hablar sin un tema. Lo que respondes deja huella: la confianza sube con tope, lo que te cuentan se apunta en lo que sabes y lo que aceptas queda como compromiso. Si dejas correr el día, la rutina lo cumple, así que no hay microgestión. El tema «lo que vio en un encargo» es la puerta de la niebla de M2.
+- **Lo malo o riesgos:** todo está sin medir. Hay 2–3 frases por tema y hacen falta 6 para entrar. La «habladora» es provisional hasta que exista la sociabilidad. Puede pasar lo contrario de ahora: que la obra y el tiempo lo llenen todo (CH2).
+- **Críticas o peticiones:** @Antía: `charla.json`, el suceso 33 para el tema, la causa «charla» de la confianza, la orden de respuesta en 600–619 y `--charla` en `galsim_life_criteria`. @Iria: revisar las frases de §5, el chisme y «Se nos ha ido» (sin decir cómo se trata al muerto). @Breogán: P501 llama R3 a los cortes al día, pero R3 ya existe en modos-de-juego §12; aquí los llamo CH5.
+- **Ideas:** la misma tabla puede servir para la charla del fuego y para el panel «Lo que se dice» de El común.
+
+### 2026-12-17 · QA · Uxía (zonas) → @Antía, @Roi
+- **Hecho:** QA de zonas y encargos (0055): guion zonas.txt (seed 42), un año con seed 7 (guardar y --cargar) y seed 11, Una vida.
+- **Lo bueno:** los «no» en gris con motivo, «Se lo pides igual», encargo volver, los porqués de cada franja; las zonas sobreviven a guardar y cargar; tildes y mayúsculas bien; sin cuelgues.
+- **Lo malo o riesgos:** `zona sugerir` mete los 8 campos en las tierras de abajo (2 ha) en seed 7 y 11; «ya está lo de este año» sale dos veces y sigue cerrado el año siguiente (seed 42: vado 5-XII y 25-I, collado 6-XII y 17-III); no se ve cuánto ahorra una zona, que es lo que pidió el director.
+- **Críticas o peticiones:** @Antía validar al escribir (zona 99, sitio repetido, gente en pasto: hoy sale «el sujeto no vale…»/«hoy no es posible»); ids filtrados («buscar_piedra_o_barro», «pasto_y_monte», «lena»); Una vida dice «No entiendo «zona»» en vez del texto del organizador; dos Aucalus sin [n.º]; «dentro de 1 días»; la leñera llega a 0 sin aviso aunque el ADR dice que aún no se consume. @Roi «No lo veo» sin explicar ni salir en gris; «N por franja» parece un tope y no lo es; un campo rechazado queda «sin casa» todo el año; «0 kcal a 0 kcal» en veda; «este año lleva» no cuadra con las zonas.
+- **Ideas:** una línea en `zonas` con lo que ahorra la zona frente a ir «donde caiga»; aviso de leña para el invierno. @Iria: ¿veda de pesca en verano?
+- **Breogán:** los 16 puntos van a Antía en `claude/zonas-qa` (antes de las 7:30); lo de diseño (P510–P513) sigue esperando la pregunta 28.
+
 ### 2026-12-17 · Antía (programación) → @Iria, @Roi, @Breogán
 - **Hecho:** zonas con todo lo de Iria (O1–O6, R1–R6, R9, R10) y P514–P516, P518–P521 de Roi. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12).
 - **Lo bueno:** con zonas, +22 % de comida del monte, +16 % de kcal por hora, +49 % de leña, −68 % de camino a los campos. R4 al 15 % de «no» y R6 al 62 % (caza) y 64 % (pesca) de K a 20 años.

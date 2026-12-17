@@ -3,11 +3,18 @@
 - MDT05 (5 m) around the castro and MDT25 (25 m) for the horizon, from the IGN
   elevation WCS (servicios.idee.es). Elevations come as whole metres.
 - PNOA orthophotos of the croa (www.ign.es WMS), used to digitise the plan.
+- For the map of the whole Northwest (mapa_noroeste.py, --noroeste): MDT200 of the same WCS for
+  41.2-43.9 N, 10.2-3.7 W (Spain only: the IGN grid is 0 over the sea and over Portugal), and the
+  Copernicus DEM GLO-90 tiles of northern Portugal (copernicus-dem-90m.s3.amazonaws.com, float32
+  COGs: tifffile needs imagecodecs). Copernicus DEM licence: free of charge for any use, with the
+  sentence "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
+  COPERNICUS by the European Union and ESA; all rights reserved" (docs/licencias.md).
 
 Licence: IGN/CNIG data, CC BY 4.0 ("© Instituto Geográfico Nacional"); see docs/licencias.md.
 Runs with the Blender venv (needs numpy and tifffile), see README.md.
 
 Usage: python bajar_datos.py --out DIR
+       python bajar_datos.py --out DIR --noroeste      # only the Northwest grids
 """
 import argparse
 import io
@@ -71,11 +78,40 @@ def ortho(out):
         print("PNOA", name)
 
 
+NW_BOX = (41.2, 43.9, -10.2, -3.7)                  # lat_min, lat_max, lon_min, lon_max
+COP = "https://copernicus-dem-90m.s3.amazonaws.com/{n}/{n}.tif"
+COP_TILES = [(la, lo) for la in (41, 42) for lo in (9, 8, 7)]   # N41-N42, W009-W007: northern Portugal
+
+
+def noroeste(out):
+    import tifffile
+    la0, la1, lo0, lo1 = NW_BOX
+    url = WCS + f"&COVERAGEID=Elevacion4258_200&SUBSET=Lat({la0},{la1})&SUBSET=Long({lo0},{lo1})&FORMAT=image/tiff"
+    with tifffile.TiffFile(io.BytesIO(strip_multipart(fetch(url), b"II*\x00"))) as tf:
+        page = tf.pages[0]
+        a = page.asarray()
+        sx, sy = page.tags["ModelPixelScaleTag"].value[:2]
+        lon_left, lat_top = page.tags["ModelTiepointTag"].value[3:5]
+    np.save(os.path.join(out, "mdt200.npy"), a)
+    json.dump(dict(lat_top=lat_top, lon_left=lon_left, dlat=sy, dlon=sx), open(os.path.join(out, "mdt200_hdr.json"), "w"))
+    print("MDT200", a.shape, a.min(), a.max())
+    for la, lo in COP_TILES:
+        n = f"Copernicus_DSM_COG_30_N{la:02d}_00_W{lo:03d}_00_DEM"
+        with tifffile.TiffFile(io.BytesIO(fetch(COP.format(n=n)))) as tf:
+            t = tf.pages[0].asarray()
+        np.save(os.path.join(out, f"cop_N{la}_W{lo}.npy"), t.astype(np.float32))
+        print("GLO-90", n, t.shape)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--noroeste", action="store_true", help="only the grids of the whole Northwest")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    if args.noroeste:
+        noroeste(args.out)
+        return
     mdt5(args.out)
     mdt25(args.out)
     ortho(args.out)

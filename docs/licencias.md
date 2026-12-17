@@ -114,6 +114,14 @@ Todo **material propio**, sin terceros. Las láminas de acuarela (`tu-acuarela.p
 ### La comarca, mapa de la maqueta (`tools/render/mapa.py`, `docs/maquetas/menus/v5/mapa-*`, bloque «v5c» de `plantilla.html`, 2026-12-16, decisión 0052)
 El relieve y el agua salen del **MDT25 del IGN** (CC BY 4.0, ya en la tabla de arriba; atribución en el pie del mapa); los sitios de los castros, de `data/yacimientos.json`. El resto es **material propio**: tintas hipsométricas, sombreado, curvas, niebla y manchas de caza (numpy y Pillow), caminos de menor tiempo andando (función de Tobler), y las miniaturas de las cabañas, las zonas y los iconos `ic-caza` e `ic-zona`, dibujados a mano en SVG.
 
+### El Noroeste, mapa ilustrado a escala grande (`tools/render/mapa_noroeste.py`, `docs/maquetas/menus/v5/ilus-noroeste.jpg`, bloque «v5g» de `plantilla.html`, 2026-12-17, decisión 0054 §6)
+| Recurso | Fuente | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| IGN **MDT200** (malla de 200 m) | WCS de elevaciones del IGN (`servicios.idee.es/wcs-inspire/mdt`, cobertura `Elevacion4258_200`), 41,2–43,9 N, 10,2–3,7 O | CC BY 4.0 (productos del IGN/CNIG) | Relieve y costa de la parte española del Noroeste (la malla vale 0 sobre el mar y sobre Portugal) | «MDT200 © Instituto Geográfico Nacional, CC BY 4.0» |
+| **Copernicus DEM GLO-90** (90 m), teselas N41–N42 × W009–W007 | `copernicus-dem-90m.s3.amazonaws.com` (AWS Open Data) | Licencia del Copernicus DEM: gratuita para el público y para cualquier uso, con la frase de atribución. **Por cotejar** el texto completo del PDF de la licencia: desde la nube no abren `registry.opendata.aws` ni `documentation.dataspace.copernicus.eu` (`docs/tareas-pc.md` §7.7) | Relieve y costa del norte de Portugal (*Bracari*, Limia baja, Tâmega) | «© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved» (en el pie del mapa, resumida; completa aquí) |
+
+Los ríos salen del propio relieve (relleno de depresiones, D8 y área drenada), no de una capa de hidrografía. Lo demás es **material propio**: tintas, sombreado, normales de grabado, líneas de costa en el mar, copas de roble (`crown_sprite`), manchas de los pueblos y nubes grabadas (`ink_clouds`), numpy y Pillow.
+
 ### Maqueta de los menús v3 (`tools/render/maqueta_menus/`, `docs/maquetas/menus/`, 2026-12-16, decisión 0042)
 
 **Tipos de letra** (bajados de github.com/google/fonts; licencia y texto completo en `tools/render/maqueta_menus/fuentes/OFL-*.txt`; van incrustados en `docs/maquetas/menus/index.html`):

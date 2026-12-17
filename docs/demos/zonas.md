@@ -53,6 +53,6 @@ El descanso y el hambre no empeoran. Los cupos de caza (12 %) y pesca (15 %) dej
 
 ## Lo que aún no está
 
-- Lo que traen las zonas no se gasta todavía (la leña no se quema, la piedra no va a las obras): es la **pregunta 28**.
+- Quedarse sin lo que traen las zonas aún no tiene consecuencias: la leña se descuenta de la leñera cada noche, pero si se acaba nadie pasa frío, y la piedra no va a las obras. Es la **pregunta 28**.
 - La cosecha de los campos sigue dependiendo solo de la superficie (P513, después).
 - En Unreal, las zonas se verán como en la captura 57 de la maqueta (`diseno/modos-de-juego.md` §7.5.1).

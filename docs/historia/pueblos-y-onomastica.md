@@ -68,7 +68,7 @@ Leyenda de las fuentes: **P** = Plinio (III.28; IV.111–112); **Me** = Mela (II
 | Etnónimo | Fuente | Localización aproximada | Certeza |
 |---|---|---|---|
 | *Bracari* | Apiano (*bracari*); P III.28; Pt II.6 | Entorno de Braga | [CONSENSO] |
-| *Grovii* / *Grovi* | Me ("toda la costa es céltica salvo los grovios"); P IV.112 (con *Heleni* y el *castellum Tyde*, "de origen griego"); Pt (*Tude*) | Bajo Miño (Tui) y costa sur de las Rías Baixas | [CONSENSO] en el nombre y en el texto de Plinio (cotejado: *Helleni, Grovi, castellum Tyde, Graecorum subolis omnia*). Luján no puede concluir que no fueran celtas |
+| *Grovii* / *Grovi* | Me ("toda la costa es céltica salvo los grovios"); P IV.112 (con *Heleni* y el *castellum Tyde*, "de origen griego"); Pt (*Tude*) | Bajo Miño (Tui) y costa sur de las Rías Baixas. **Ojo (17-12-2026):** Mela III 7 los pone «*a Durio ad flexum*», del Duero a las rías, con el Ave, el Cávado, el Neiva, el Miño y el Limia (cotejado en The Latin Library); Plinio, al norte del Miño. El bajo Miño es lo que comparten las dos lecturas: [DEBATIDO] la extensión | [CONSENSO] en el nombre y en el texto de Plinio (cotejado: *Helleni, Grovi, castellum Tyde, Graecorum subolis omnia*). Luján no puede concluir que no fueran celtas |
 | *Helleni* | P IV.112 | Junto a los grovios | [CONSENSO] sobre el texto (cotejado) |
 | *Callaeci* (pueblo) | P III.28 | Sur, sin precisar | [CONSENSO] el nombre; [DEBATIDO] el lugar |
 | *Bibali* | P III.28; Ep: *Padrão dos Povos* | Sureste de Ourense o norte de Trás-os-Montes | [CONSENSO] el nombre; [SIN VERIFICAR] el lugar |
@@ -379,6 +379,7 @@ Limitaciones **[CONSENSO]** sobre el método:
 | *Dactonium* | Ptolomeo (lemavos) | [CONSENSO] el nombre (según Smith) |
 | *Burum*, *Olina*, *Libunca*, *Pintia*, *Turuptiana*, *Ocelum* | Ptolomeo, interior lucense | [CONSENSO] los nombres (según Smith); [SIN VERIFICAR] los lugares |
 | Hidrónimos: *Minius* (Miño), *Limia*/*Lethe*/*Oblivio*, *Durius* (Duero), *Navia*, *Tamaris* (Tambre), *Florius* y *Nelo* | Plinio, Estrabón, Mela | [CONSENSO] los nombres; [DEBATIDO] la identificación de *Florius* y *Nelo* |
+| Más hidrónimos de Mela (III 7): *Avo*, *Celadus*, *Nebis* (entre el Duero y el Miño), *Laeros* (acusativo *Laeron*) y *Ulla*, que desembocan en el *flexus* (rías de Pontevedra y Arousa), y *Sars*, junto al *Tamaris* | Mela III 7, texto latino de The Latin Library, cotejado el 17-12-2026: «*Flexus ipse Lambriacam urbem amplexus recipit fluvios Laeron et Ullam*»; «*perque eos Tamaris et Sars flumina non longe orta decurrunt*» | [CONSENSO] los nombres; identificación con el Ave, el Cávado, el Neiva, el Lérez y el Ulla, [CONSENSO] por la forma y el orden; *Sars* = Sar, [DEBATIDO] (guía de habla §4.5) |
 | *Lucus Augusti* | Nombre latino ("bosque sagrado de Augusto"), no prerromano | [CONSENSO] |
 
 ## 7. Lengua y "celtismo": el debate

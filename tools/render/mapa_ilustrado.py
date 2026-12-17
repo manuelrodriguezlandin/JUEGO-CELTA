@@ -252,19 +252,25 @@ def spiral_sprite(r, hand, seed):
     return im.resize((S // k, S // k), Image.LANCZOS)
 
 
-def ink_clouds(img, cloud):
+def ink_clouds(img, cloud, strata=None, wobble=(10, 26), inner=0.0):
     """The fog where nobody has been, as a bank of layered clouds drawn in ink, flat like an engraving:
     a smooth field (the depth inside the bank, wobbled by noise) gives three strata; the edge of each
     stratum is scalloped by flat arcs set along it, some of them rolled into a spiral curl (our own motif,
     after the spirals carved on castro stones); the lower side of each scallop is hatched with horizontal
-    lines, and the bank casts a soft shadow on the map. Flat, not shaded like buns."""
+    lines, and the bank casts a soft shadow on the map. Flat, not shaded like buns.
+    strata: (level px, cell, radius range, tone) of each layer; wobble: noise (px) on the depth field,
+    larger so the inner layers break into islands on a big bank; inner: noise (px) that grows with the
+    depth, so the inner layers are puffs and not lines parallel to the edge (mapa_noroeste.py)."""
     s = 6
     h_, w_ = H // s, W // s
     small = np.asarray(Image.fromarray((cloud * 255).astype(np.uint8)).resize((w_, h_), Image.BILINEAR)) > 127
     f = (_erosion_depth(small, 90) - _erosion_depth(~small, 30)).astype(float)
     f = acuarela.blur(f, 3.5) * s
     f = np.asarray(Image.fromarray(f.astype(np.float32), "F").resize((W, H), Image.BICUBIC)).astype(float)
-    f = f + 10 * acuarela.noise(H, W, 140, 61) + 26 * acuarela.noise(H, W, 460, 62)
+    f = f + wobble[0] * acuarela.noise(H, W, 140, 61) + wobble[1] * acuarela.noise(H, W, 460, 62)
+    if inner:
+        fi = f + inner * np.clip(f / 160, 0, 1) * (0.7 * acuarela.noise(H, W, 320, 63) + 0.3 * acuarela.noise(H, W, 110, 64))
+        f = np.where(f > 40, np.maximum(fi, 40), f)              # puffs inside, never a hole in the bank
     fy, fx = np.gradient(f)
     gm = np.hypot(fx, fy) + 1e-6
     yy = np.arange(H)[:, None] * np.ones((1, W))
@@ -275,8 +281,10 @@ def ink_clouds(img, cloud):
     crng = np.random.default_rng(65)
     curls = []
     first = True
-    for L, cell, rr, tone in ((-18.0, 64, (24, 44), 0.0), (70.0, 80, (20, 36), 0.02), (170.0, 96, (16, 30), 0.035),
-                             (300.0, 110, (16, 28), 0.045)):
+    if strata is None:
+        strata = ((-18.0, 64, (24, 44), 0.0), (70.0, 80, (20, 36), 0.02), (170.0, 96, (16, 30), 0.035),
+                  (300.0, 110, (16, 28), 0.045))
+    for L, cell, rr, tone in strata:
         F = (f - L) / gm                                       # signed distance (px) to the stratum's base line
         # scallops: flat discs set along the line, a little inside, so each bulges out as an arc
         for cy0 in range(0, H, cell):
