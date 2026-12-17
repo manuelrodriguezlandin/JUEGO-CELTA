@@ -14,7 +14,8 @@ so the woods keep their outline when you zoom):
 
 Data: the relief and the water (MDT25 © IGN, CC BY 4.0, via mapa.py and cauce.py), the castro sites
 (data/yacimientos.json) and the old castro's plan (docs/historia/castros/alto-do-castro.md: croa 50 x 40 m,
-140 x 120 m in all, parapet west to south, a ditch round almost all of it, terraces to the west).
+140 x 120 m in all, parapet from west to south by the north and east, high on the north, a ditch round
+almost all of it, terraces to the west).
 Reconstruction: the woods, heath, pastures and fields (a mosaic after the pollen of Alto do Castro and the
 charcoal of Castrolandín), the paths (least walking time), the fog and everything alive.
 
@@ -675,17 +676,25 @@ def render(world, name, seed=0):
         return P(cx0 + dx * E, cy0 + dy * E)
     ax, ay = world.A
     # Alto do Castro (plan of its excavation): 120 x 140 m in all (N-S x E-W); a ditch round almost all of
-    # it; a parapet from west to south; the croa, 50 x 40 m, and two terraces stepping down to the west, of
+    # it; a parapet from west to south by the north and the east (higher on the north); the croa,
+    # 50 x 40 m, and two terraces stepping down to the west, of
     # 35 and 20 m, the gentle slope it grew over. Site metres from the middle of the whole, x east.
     ditch = [L(ax, ay, 71 * math.cos(a), 58 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
     thick(d, ditch, (7 if near else 4.5) * k, (70, 56, 40, 255))
     thick(d, ditch, (3.4 if near else 2.0) * k, (126, 112, 92, 255))
-    bank = [L(ax, ay, 66 * math.cos(a), 52 * math.sin(a)) for a in np.linspace(math.radians(172), math.radians(272), 30)]
-    thick(d, bank, (12 if near else 6) * k, (132, 104, 70, 255))
-    thick(d, bank, (5 if near else 2.6) * k, (170, 146, 104, 255))
-    for a in np.linspace(math.radians(174), math.radians(270), 14 if near else 9):     # hachures down the outer face
-        p0 = L(ax, ay, 67.5 * math.cos(a), 53.5 * math.sin(a))
-        p1 = L(ax, ay, 72 * math.cos(a), 57 * math.sin(a))
+    # The parapet runs from west to south the long way, by the north and the east (three quarters of
+    # the ring), higher and broader on the north, the side that looks to Castrolandin; the south-west is
+    # open (terraces to the west, the scarp to the south). Drawn in short runs so its width can grow.
+    angs = np.linspace(math.radians(272), math.radians(172 + 360), 64)
+    ring = [L(ax, ay, 66 * math.cos(a), 52 * math.sin(a)) for a in angs]
+    north = [1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5 for a in angs]
+    for base_w, col in (((12 if near else 6) * k, (132, 104, 70, 255)), ((5 if near else 2.6) * k, (170, 146, 104, 255))):
+        for i in range(len(ring) - 1):
+            thick(d, ring[i:i + 2], base_w * 0.5 * (north[i] + north[i + 1]), col)
+    for a in np.linspace(math.radians(276), math.radians(170 + 360), 26 if near else 16):     # hachures down the outer face
+        f = 1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5
+        p0 = L(ax, ay, (66 + 1.5 * f) * math.cos(a), (52 + 1.5 * f) * math.sin(a))
+        p1 = L(ax, ay, (66 + 6 * f) * math.cos(a), (52 + 5 * f) * math.sin(a))
         d.line([p0, p1], fill=INK, width=max(1, int(k)))
 
     def platform(cx_, cy_, rx, ry, fill):

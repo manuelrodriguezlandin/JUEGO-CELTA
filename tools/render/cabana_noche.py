@@ -241,40 +241,46 @@ def add_flame(name, base, h, radius, strength, seed):
     return ob
 
 
-def sickle(g, peg_tip, deg, rng=None):
-    """An iron sickle hanging by its handle from a peg, the blade flat to the wall: a wooden
-    handle and a crescent blade (back on the outside, the edge on the inside of the curve),
-    about 30 cm from end to end, as the iron sickles of the castros (RECONSTRUCTION of the
-    exact shape)."""
+def sickle(g, peg_tip, deg, side=1.0):
+    """An iron sickle hanging by its handle from a peg, the blade flat to the wall: a wooden handle
+    of about 14 cm in line with the tang, then the blade curving out to one side (`side`, along the
+    wall) in an open crescent, the edge on the inside, about 30 cm in all, as the iron sickles of
+    the castros (RECONSTRUCTION of the exact shape). The blade is near-black worn iron with a bright
+    honed edge, so it reads on the daub through the smoke."""
     a = math.radians(deg)
-    t_hat = np.array([-math.sin(a), math.cos(a), 0.0])        # along the wall
+    t_hat = side * np.array([-math.sin(a), math.cos(a), 0.0])  # along the wall, away from the door
     n_hat = -np.array([math.cos(a), math.sin(a), 0.0])        # into the hut
     top = np.asarray(peg_tip) + np.array([0, 0, -0.02])
-    hb = top + np.array([0, 0, -0.15])
-    C.pole(g, "logs", top + [0, 0, 0.015], hb + [0, 0, -0.01], 0.025, 8)     # dark, handled wood
-    C.pole(g, "wood_old", top + [0, 0, 0.01], top + [0, 0, 0.03], 0.019, 7)   # the knob it hangs by
-    Rb = 0.12
-    th = np.linspace(0, 1.12 * math.pi, 28)
-    wall = np.dot(hb, -n_hat)        # keep the blade about 2 cm off the wall
-    origin = hb + n_hat * 0.0
-    V, F = [], []
+    hb = top + np.array([0, 0, -0.14])
+    C.pole(g, "cut", top + [0, 0, 0.012], hb, 0.018, 8)                       # the handle
+    C.pole(g, "wood_old", top + [0, 0, 0.006], top + [0, 0, 0.026], 0.020, 7)  # the knob it hangs by
+    C.pole(g, "iron", hb + [0, 0, 0.012], hb + [0, 0, -0.012], 0.020, 8)       # the ferrule on the tang
+    Rx, Ry = 0.13, 0.12
+    th = np.linspace(0, 0.80 * math.pi, 28)
+    V, F, E = [], [], []
     for k, tk in enumerate(th):
-        u, v = Rb * (1 - math.cos(tk)), -Rb * math.sin(tk) * 0.92
-        cu, cv = Rb, 0.0                         # centre of the curve: the edge looks into it
-        dn = np.array([cu - u, cv - v])
+        u, v = Rx * (1 - math.cos(tk)), -Ry * math.sin(tk)
+        dn = np.array([Rx - u, -v])          # the edge looks into the curve
         dn /= max(np.linalg.norm(dn), 1e-9)
-        w = 0.007 + 0.050 * (1 - tk / th[-1]) ** 0.6     # a broad crescent, not a hook
-        back = origin + t_hat * u + np.array([0, 0, v])
+        w = 0.008 + 0.034 * (1 - tk / th[-1]) ** 0.5 * min(1.0, 0.45 + tk * 2.0)
+        back = hb + t_hat * u + np.array([0, 0, v])
         edge = back + t_hat * (dn[0] * w) + np.array([0, 0, dn[1] * w])
-        for side in (-0.0016, 0.0016):
-            V.append(back + n_hat * side)
-            V.append(edge + n_hat * (side * 0.3))
-    del wall
+        hone = back + t_hat * (dn[0] * w * 0.72) + np.array([0, 0, dn[1] * w * 0.72])
+        for sd in (-0.0016, 0.0016):
+            V.append(back + n_hat * sd)
+            V.append(edge + n_hat * (sd * 0.3))
+        E.append(hone + n_hat * 0.0022)
+        E.append(edge + n_hat * 0.0022)
     for k in range(len(th) - 1):
         b = 4 * k
         F += [[b, b + 1, b + 5, b + 4], [b + 2, b + 6, b + 7, b + 3],      # the two faces
               [b, b + 4, b + 6, b + 2], [b + 1, b + 3, b + 7, b + 5]]      # back and edge
     g.add("blade", np.array(V), F)
+    EF = []
+    for k in range(len(th) - 1):
+        b = 2 * k
+        EF += [[b, b + 1, b + 3, b + 2], [b + 2, b + 3, b + 1, b]]
+    g.add("edge", np.array(E), EF)
 
 
 def scene(args):
@@ -324,15 +330,19 @@ def scene(args):
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
             "logs": mat_wood("logs", (0.08, 0.065, 0.05), 0.9), "cut": mat_wood("cut", (0.42, 0.30, 0.17)),
             "iron": build.mat_simple("iron", (0.03, 0.028, 0.027), 0.45),
-            "blade": build.mat_simple("blade", (0.035, 0.032, 0.03), 0.6),
+            "blade": build.mat_simple("blade", (0.018, 0.017, 0.016), 0.7),
+            "edge": build.mat_simple("edge", (0.62, 0.60, 0.57), 0.28),
             "fire": mat_fire(), "ember": mat_fire(),
             "grass": build.mat_vertex_color("grassblade", 0.6)}
-    mats["blade"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.6   # dark worn iron: a silhouette on the daub
+    mats["blade"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.3   # dark worn iron: a silhouette on the daub
+    mats["edge"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0    # the honed edge catches the door light
     em = mats["ember"].node_tree.nodes["Principled BSDF"]
-    em.inputs["Emission Strength"].default_value = 18.0 if not day else 2.0
+    em.inputs["Emission Strength"].default_value = 0.3 if not day else 2.0   # banked: a dull red glow (AgX turns strong red to white; exposure 2.7)
+    if not day:   # charred, not bright orange: lit from just above, an orange base colour read as white
+        em.inputs["Base Color"].default_value = (0.025, 0.012, 0.008, 1)
     if day:   # small flames, orange, not white at the day exposure
         mats["fire"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.45
-    em.inputs["Emission Color"].default_value = (1.0, 0.28, 0.05, 1)
+    em.inputs["Emission Color"].default_value = (1.0, 0.16 if not day else 0.28, 0.025 if not day else 0.05, 1)
     people_mats = [build.mat_vertex_color("skin", 0.55, sss=0.15), build.mat_vertex_color("cloth", 0.95),
                    build.mat_vertex_color("hair", 0.55), build.mat_vertex_color("metal", 0.4)]
 
@@ -451,8 +461,8 @@ def scene(args):
                     arng.uniform(0, 6.28), seg=4 if coal else 6, rings=2 if coal else 3,
                     cols=np.tile(colr, ((4 * 3) if coal else (6 * 4), 1)))
     if day:
-        flames = [(-0.03, -0.04, 0.46, 0.10), (0.07, -0.09, 0.30, 0.07), (-0.10, 0.04, 0.26, 0.06),
-                  (0.05, 0.07, 0.20, 0.05)]
+        flames = [(-0.03, -0.04, 0.28, 0.08), (0.07, -0.09, 0.20, 0.06), (-0.10, 0.04, 0.17, 0.05),
+                  (0.05, 0.07, 0.13, 0.04)]      # a small fire
         for k in range(4):
             aa = 0.6 + k * 1.5
             C.pole(g, "logs", (hx + 0.06 * math.cos(aa), hy + 0.06 * math.sin(aa), 0.09),
@@ -463,7 +473,7 @@ def scene(args):
             C.ellipsoid(g, "ember", np.array([hx + rr * math.cos(aa), hy + rr * math.sin(aa),
                                               ash_h(rr * math.cos(aa), rr * math.sin(aa)) - 0.004]),
                         (0.028, 0.02, 0.014), RNG.uniform(0, 3), seg=6, rings=3)
-        flames = [(0.02, -0.02, 0.21, 0.06), (-0.07, 0.05, 0.14, 0.045), (0.08, 0.06, 0.10, 0.035)]   # the last flames
+        flames = []   # banked: the embers under the ash, a dull red glow and no flames (Iria, 17-12)
         for k in range(2):   # two billets pushed into the ash, for the morning
             aa = 1.0 + k * 2.7
             C.pole(g, "logs", (hx + 0.10 * math.cos(aa), hy + 0.10 * math.sin(aa), 0.07),
@@ -506,11 +516,11 @@ def scene(args):
     pk = peg(DOOR + 40, 1.30)
     C.ellipsoid(g, "hide", pk + P(0.08, DOOR + 40 + 180, -0.20), (0.11, 0.10, 0.19), math.radians(DOOR + 40),
                 cols=np.tile([0.30, 0.25, 0.20], (14 * 9, 1)))
-    # The iron sickle on a peg in the inner face of the door post, its blade hanging across the edge
-    # of the doorway: from inside it reads dark against the light (on the daub it was lost in the smoke).
-    d_post = DOOR - math.degrees(0.48 / R) + 4.0
-    C.pole(g, "wood_old", P(R - 0.14, d_post, 1.17), P(R - 0.30, d_post, 1.20), 0.015, 5)
-    sickle(g, P(R - 0.30, d_post, 1.20), d_post)
+    # The iron sickle on a peg on the wall just beside the door post, out of the doorway, the blade
+    # turned away from the door.
+    d_s = DOOR - math.degrees(0.48 / R) - 7.0
+    C.pole(g, "wood_old", P(R - T + 0.02, d_s, 1.42), P(R - T - 0.07, d_s, 1.45), 0.015, 5)
+    sickle(g, P(R - T - 0.07, d_s, 1.45), d_s, side=-1.0)
     pk = peg(DOOR - 46, 1.45)
     sv, sf, scol = [], [], []
     nu, nv = 10, 12
@@ -629,11 +639,11 @@ def scene(args):
         mo.rotation_euler = (math.radians(55), 0, math.radians(DOOR + 90 + 10))
         glow = bpy.data.lights.new("embers", "POINT")
         glow.energy = 15.0
-        glow.color = (1.0, 0.42, 0.14)
+        glow.color = (1.0, 0.34, 0.10)
         glow.shadow_soft_size = 0.35
         go = bpy.data.objects.new("embers", glow)
         sc.collection.objects.link(go)
-        go.location = (hx, hy, 0.32)      # above the hearth stones, or the beds stay in their shadow
+        go.location = (hx, hy, 0.55)      # above the hearth stones (lower, it burnt the ash white), or the beds stay in their shadow
 
     cam = bpy.data.cameras.new("cam")
     cam.lens = args.lens
@@ -653,8 +663,8 @@ CAPTION_NIGHT = [
     "Dato (Estrabón III 3, 7, que escribe desde Roma con noticias de otros): duermen en el suelo, sobre un lecho, envueltos en sus sayos.",
     "Dato (arqueología de los castros): hogar en el suelo; no hay chimeneas antes de Roma. RECONSTRUCCIÓN, todo lo demás: la cabaña",
     "de postes y barro con techo de brezo y lo que hay dentro; el lecho de helecho y brezo (el primer año no hay paja guardada); las brasas",
-    "tapadas con ceniza para la mañana (costumbre de la etnografía europea); el humo que se queda bajo el tejado y sale entre el brezo;",
-    "quién duerme dónde y quién vela el fuego; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
+    "tapadas con ceniza para la mañana (analogía etnográfica); el humo que se queda bajo el tejado y sale entre el brezo;",
+    "quién duerme dónde; las vasijas, el molino de vaivén y el haz de brezo junto a la pared; la ropa y la gente.",
 ]
 CAPTION_DAY = [
     "Dato (Estrabón III 3, 7, que escribe desde Roma con noticias de otros): duermen en el suelo, sobre un lecho, envueltos en sus sayos.",
@@ -665,8 +675,8 @@ CAPTION_DAY = [
 CAPTION_DOOR = [
     "Dato (arqueología de los castros): no hay chimeneas antes de Roma (el humo sale por el techo); hay hierro en castros gallegos desde",
     "finales del s. VII a. C. (Torroso) y se generaliza en los ss. V–IV a. C. RECONSTRUCCIÓN, todo lo demás: que la hoz sea de hierro; la cabaña",
-    "de postes y barro con techo de brezo; dónde se guardan las cosas: la hoz (forma de la hoja), el zurrón, el odre y un sayo en clavijas junto a la",
-    "puerta (de madera, sin clavos de hierro), el cesto colgado de un cabrio por los ratones, el haz de brezo y las vasijas; la luz de la puerta en el humo.",
+    "de postes y barro con techo de brezo; dónde se guardan las cosas: la hoz (forma de la hoja), el zurrón, el odre y un sayo junto a la puerta,",
+    "en clavijas de madera, sin clavos de hierro; el cesto colgado de un cabrio por los ratones, el haz de brezo y las vasijas; la luz de la puerta en el humo.",
 ]
 
 
