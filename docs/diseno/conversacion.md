@@ -72,7 +72,7 @@ Los motivos que ya existen (cuídame, asamblea mañana, cómo estás, comida, ay
 
 ## 5. Cada tema: de dónde sale, quién lo trae, qué se dice y qué se responde
 
-Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por plantilla**, P457). Los huecos entre llaves los rellena el texto con lo que diga la simulación: `{persona}`, `{casa}` («la casa de Camalus»), `{cultivo}`, `{lugar}`, `{pariente}` («tu madre»). En las frases no salen números exactos: las cantidades se dicen con las palabras de la guía (§4.2) y los plazos por la faena y las lunas (§4.1).
+**Banco de frases completo (Iria, 17-12): `conversacion-frases.md`** (al menos 6 por plantilla, con huecos y marcas). Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por plantilla**, P457). Los huecos entre llaves los rellena el texto con lo que diga la simulación: `{persona}`, `{casa}` («la casa de Camalus»), `{cultivo}`, `{lugar}`, `{pariente}` («tu madre»). En las frases no salen números exactos: las cantidades se dicen con las palabras de la guía (§4.2) y los plazos por la faena y las lunas (§4.1).
 
 ### 5.1 La cosecha y el tiempo (tema 1)
 

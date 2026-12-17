@@ -1,0 +1,641 @@
+# Conversación · Banco de frases de M2 (temas de charla de Una vida)
+
+**Estado:** primera versión de Iria (17-12-2026), escrita para `conversacion.md` §5 (Roi, P530–P538) y P457 (al menos 6 textos por plantilla). Las frases siguen la guía de habla (`historia/guia-de-habla.md`) y no salen de lo que el núcleo registra. Las doy por revisadas como autora; conviene una pasada en modo revisión (otra instancia) antes de marcar `revisado_iria: true` en `data/charla.json`.
+**No toca `data/`:** el esquema lo hace Antía al programar M2 (P537). Las plantillas llevan un `id` propuesto y su `fuente` (los nombres de §8.1 o, si no existen, uno descriptivo que Antía puede renombrar).
+
+## 0. Cómo leer este archivo
+
+**Huecos** (los rellena el texto con lo que diga la simulación; ninguno lleva cifras):
+
+| Hueco | Qué es | Ejemplo |
+|---|---|---|
+| `{persona}` | La persona de la que se habla (tercera persona), con su nombre de `nombres.json` | «Medama» |
+| `{otra_persona}` | Una segunda persona (el contagiado de 8b) | «Reburrus» |
+| `{madre}`, `{pareja}` | La madre de un recién nacido; la pareja en una unión | «Camala» |
+| `{o\|a}`, `{el\|ella}`, `{lo\|la}`, `{el\|la}` | Concordancia con el sexo de `{persona}` (o de `{nino}` en 9a) | «cansad{o\|a}» → «cansada» |
+| `{casa}` | La casa, por su cabeza | «la casa de Camalus» |
+| `{los_de}` | La misma casa como gente | «los de Camalus» |
+| `{fuera}` | Otro castro, con las formas de la guía §4.5 | «los de abajo», «los del otro lado del río» |
+| `{pariente}` | Parentesco con tu persona | «tu madre», «tu primo» |
+| `{pariente_suyo}` | Parentesco con `{persona}`, sin posesivo | «madre», «hija» |
+| `{criatura}` | Sexo del recién nacido | «un niño», «una niña» |
+| `{nino}` | El niño o la niña que hay que cuidar, con artículo o por su nombre | «la pequeña», «Albura» |
+| `{cultivo}` | Cultivo con artículo (los que cosecha el núcleo) | «la escanda», «la cebada», «el mijo», «el panizo», «las habas» |
+| `{como}` | Cómo ha dado la cosecha propia | «bien», «justo», «poco» |
+| `{faena}` | Faena del año que se acerca, con artículo | «la siega», «la siembra del mijo», «la trilla», «la bellota», «la matanza» |
+| `{fiesta}` | La fiesta, con su nombre reconstruido (guía §3.1) | «la fiesta de la siega», «los días más cortos» |
+| `{lugar}` | Sitio de `zonas.json`, tal cual | «el robledal del valle», «el barrero del cerro» |
+| `{visto}` | Texto de una línea vista de `zonas.json` (ya es una frase entera) | «Tierra hozada por los jabalíes bajo los robles.» |
+| `{a_zona}`, `{a_encargo}` | A dónde se va, con preposición | «a por leña», «al pasto», «a cazar», «a explorar el monte» |
+| `{parte}`, `{falta}` | Una tarea de la obra, hecha o por hacer | «los postes», «el armazón», «las paredes», «el barro de las paredes», «la cubierta», «el suelo y el hogar», «la puerta» |
+| `{material}` | Material del montón o de la cubierta | «barro», «piedra», «varas», «brezo», «junco», «retama», «paja» |
+| `{cuanto_techo}` | Lo perdido de la cubierta (de la milésima de `kWorkDamage`) | «un trozo de techo», «medio techo», «casi todo el techo» |
+| `{propuesta}` | Lo que se propone cuando se juntan las casas, en corto | «lo del muro», «lo de guardar grano para todos» |
+| `{razon}` | Una razón de la casa de `asamblea.json` (P504), tal cual | «Somos pocos brazos, y esto nos los quita.» |
+| `{motivo}` | El «no» de una casa a la obra (`work_decline`), tal cual | «Nuestra cubierta aguanta» |
+| `{tarea}` | La faena de una franja, con artículo | «el campo», «la leña», «el ganado», «la obra» |
+| `{compromiso}` | Un compromiso de §7.3, en infinitivo | «echarnos una mano en la obra», «quedarte con la pequeña», «ir a ver a Medama» |
+| `{cuando}` | Día y franja que vienen | «mañana por la mañana», «esta tarde» |
+| `{cuando_dia}`, `{franja_pasada}` | Día o franja pasados | «hoy», «ayer»; «ayer por la tarde» |
+| `{dias}` | Duración en palabras, nunca en cifras | «dos días», «tres días», «unos días», «muchos días» |
+
+**Reglas para Antía al montar las frases:**
+- Si una frase empieza por un hueco, se pone en mayúscula la primera letra («{cultivo}, dentro» → «La escanda, dentro»).
+- Las comillas dentro de una frase van con “ ” (8e).
+- Nada de cifras: `{dias}` pasa de «cinco días» a «unos días» y de diez a «muchos días».
+- Las notas entre paréntesis después de una frase (*callada*, *audaz*, *solo si…*) son condiciones, no texto.
+
+**Carácter** (§3 de `conversacion.md`): las frases marcadas *callada* van a quien tiene `habladora` baja, las *habladora*, a la alta; *audaz* y *tímida* siguen a `boldness_of`. Las demás valen para cualquiera. Ninguna plantilla depende de esas marcas para llegar a 6.
+
+**Marcas.** Todas las frases son **licencia** (el castellano, 0020 §5) y, por lo que dicen, **[RECONSTRUCCIÓN]** de lo que diría alguien del castro (guía §6). Esa es la marca por defecto y no se repite. Solo se marca aparte una frase que lleva un dato o un saber de época: **[C]** consenso, **[R: analogía]** reconstrucción con su analogía. Las que no llevan marca no afirman nada que no venga del núcleo.
+
+**Lo que no dice nadie** (comprobado en todas):
+- palabras de la lista de la guía §3.8 (ni de error ni de aviso: no sale «hora», «semana», «votar», «cielo», «jefe», «vale»…);
+- nada sobre cómo se entierra o se llora a un muerto: el ritual funerario castreño **no se conoce** (biblia, `guerra-creencias-y-comercio.md` §3.4, [CONSENSO]);
+- ninguna fase de la luna como fecha: el núcleo no la tiene (§11, punto 2).
+
+---
+
+## 1. La cosecha y el tiempo (tema 1)
+
+### 1a `tiempo_lluvia` · lluvia del día, fuera de la siega (`weather_today`)
+1. «No para de llover. Hoy no se seca nada.»
+2. «Con esta agua, los caminos estarán hechos barro.»
+3. «Por poniente viene más agua.» [R: el tiempo atlántico de Galicia entra por el oeste; observación física, sin fuente de época]
+4. «Otra vez mojados hasta los huesos.»
+5. «Si sigue así, los regatos se saldrán.»
+6. «Con esta lluvia no hay quien encienda la leña.»
+7. «Agua otra vez.» (*callada*)
+8. «Llueve y llueve. Cuando la niebla no se levanta del valle por la mañana, ya no escampa en todo el día.» (*habladora*) [R: observación local de tipo etnográfico; no tengo fuente de época ni de refranero leída]
+
+### 1b `siega_lluvia` · lluvia en la siega (`weather_today` en la siega, o `kWeather` E)
+1. «Si sigue así, no se secan los haces.»
+2. «Con esta agua, el grano se nos va a echar a perder en la espiga.» [R: el grano mojado en la espiga germina o se pudre; agronomía general]
+3. «Hay que meter lo segado antes de que caiga más.»
+4. «Tanto trabajo para que ahora se moje.»
+5. «Cada día que llueve en la siega es grano que se pierde.»
+6. «Mañana, si escampa, todos al campo. Hasta los pequeños.» [R: en la siega trabajan todos los brazos, biblia `economia-dieta-y-calendario.md`, calendario]
+7. «Mal año para segar.» (*callada*)
+
+### 1c `helada` · helada del día (`weather_today`), `kWeather` B o C
+1. «Esta noche hiela. Mañana el campo estará duro como piedra.»
+2. «Noche clara y sin viento: mañana, escarcha.» [R: las noches despejadas y en calma hielan más; observación física]
+3. «Esta noche, las terneras y los corderos dentro.»
+4. «Con este frío, la leña se va el doble.»
+5. «La helada ha quemado lo tierno del campo.» (*solo `kWeather` C, helada tardía*)
+6. «No siento los dedos. Que no falte fuego esta noche.»
+7. «Hoy la escarcha no se ha ido hasta media mañana.»
+
+### 1d `cosecha_otra` · `kHarvest` de otra casa
+1. «{los_de} ya han metido {cultivo}.»
+2. «He visto a {los_de} recogiendo {cultivo} desde el alba.»
+3. «{los_de} ya tienen {cultivo} en casa.»
+4. «Hoy {los_de} han acabado con {cultivo}.»
+5. «Las tierras de {los_de} ya están limpias de {cultivo}.»
+6. «Pasé junto a las tierras de {los_de}: estaban acabando con {cultivo}.»
+7. «{los_de} ya tienen la escanda dentro, en espiga, como se guarda siempre.» (*solo escanda*) [C: en Crastoeiro la escanda se guardaba en espiguillas, Seabra et al. 2018, biblia `economia-dieta-y-calendario.md` §1.1 y §5; «como siempre», R]
+- Coletilla si la cosecha de esa casa fue buena (frente a lo que esperaba por su campo): «Dicen que les ha dado bien.» · «Vienen bien cargados.» · «Buen año para ellos.»
+- Coletilla si fue mala: «Dicen que ha dado poco.» · «Poco grano para tanto trabajo.» · «Lo suyo ha venido flojo.»
+
+### 1e `cosecha_propia` · `kHarvest` de la casa de quien habla
+1. «Ya tenemos {cultivo} en casa.»
+2. «Hemos acabado con {cultivo}. Me duele toda la espalda.»
+3. «{cultivo}, dentro. Una cosa menos.»
+4. «Hoy hemos recogido lo último de {cultivo}.»
+5. «Con {cultivo} dentro se duerme más tranquilo.»
+6. «Este año {cultivo} nos ha dado {como}.»
+7. «La escanda la guardamos en espiga, que así aguanta.» (*solo escanda*) [C: almacenaje en espiguillas, Seabra et al. 2018; «aguanta», R]
+
+### 1f `verano_seco` · `kWeather` F
+1. «No cae una gota desde hace días. El mijo lo nota.» (*solo en verano, con mijo sembrado*)
+2. «La fuente baja cada día más.»
+3. «El pasto está amarillo. Las vacas tienen que subir más arriba.»
+4. «La tierra se abre de seca.»
+5. «Si no llueve pronto, el panizo se queda en nada.» (*solo con panizo sembrado*)
+6. «Polvo en todo el camino. Hace años que no veía un verano así.»
+7. «Seco. Muy seco.» (*callada*)
+8. «A ver si llueve antes de que se agoste todo.»
+
+### 1g `lluvias_largas` · `kWeather` A, D o G
+1. «Tanta agua pudre la simiente en la tierra.» (*solo tras la siembra*)
+2. «Llevamos días sin ver el sol.»
+3. «Con el campo así no hay quien siembre.» (*solo en la siembra*)
+4. «El río viene crecido y turbio.»
+5. «Se nos moja todo: la leña, la ropa, el grano.»
+6. «Este año el agua no da respiro.»
+
+### 1h `temporal` · `kWeather` T (local)
+1. «Qué noche. Pensé que el viento se llevaba la casa.»
+2. «El temporal ha tumbado ramas por todo el monte.»
+3. «¿Cómo ha aguantado vuestra cubierta?»
+4. «No he pegado ojo con el viento.»
+5. «Así entra el invierno: a golpes.» (*solo en otoño e invierno*)
+6. «Menos mal que ya ha pasado.»
+
+### 1i `faena` · la faena que se acerca (estación de la agenda, sin suceso; peso bajo)
+1. «Ya se acerca {faena}. Habrá que estar todos.»
+2. «Con {faena} encima, no hay día que llegue.»
+3. «Después de {faena} se descansará algo.»
+4. «Con {faena} no se puede esperar.»
+5. «Pronto, {faena}. Hay que tenerlo todo a punto.»
+6. «Cada año {faena} llega antes.»
+
+### Respuestas del jugador (tema 1)
+1. «¿Y la vuestra cómo viene?» → réplica según las reservas de su casa (`FoodSystem`):
+   - va bien: «Bien. Este año llegamos.» · «No nos podemos quejar.» · «Va bien, si no se tuerce.»
+   - va justa: «Justa. Habrá que mirar cada puñado.» · «Llegaremos, pero apretados.» · «Ni bien ni mal.»
+   - no llega a la siega: «No llegamos a la siega.» · «Mal. Ya miramos los cestos con miedo.» · «Antes de la siega nos vamos a ver apurados.»
+2. En la siega con lluvia: «Mañana os ayudo a meterla.» Fuera de la siega: «Habrá que darse prisa.»
+3. «Ya veremos.» (por defecto)
+
+---
+
+## 2. Hambre o un enfermo (tema 2)
+
+### 2a `fiebre` · `kCatarro` con fiebre
+1. «{persona} no para de toser. Esta noche le ardía el cuerpo.»
+2. «{persona} tiene fiebre. Está en un rincón, tapad{o|a} hasta arriba.»
+3. «A {persona} le arde la frente desde ayer.»
+4. «{persona} tose y tiembla, y eso que está junto al fuego.»
+5. «Anoche {persona} no dejó dormir a nadie con la tos.»
+6. «{persona} está con fiebre y no {lo|la} dejan levantarse.»
+7. «{persona}, con fiebre.» (*callada*)
+
+### 2b `en_cama` · `kChestIllness` o alguien en cama
+1. «{persona} tiene el mal del pecho. Le cuesta respirar.» (*solo `kChestIllness`*)
+2. «{persona} no se levanta. Van {dias}.»
+3. «A {persona} le silba el pecho al respirar. No me gusta nada.» (*solo `kChestIllness`*)
+4. «{persona} sigue en cama. Tiene la cara del color de la ceniza.»
+5. «En {casa} alguien se queda siempre con {persona}. No mejora.» (*solo si la agenda pone a alguien a cuidar*)
+6. «{persona} está muy mal. Los suyos no se separan de {el|ella}.»
+7. «{persona} tiene el mal del pecho. Que no {lo|la} coja el frío.» (*solo `kChestIllness`*)
+- Sin `kChestIllness` quedan 4 (2, 4, 5, 6): con el catarro en cama solo, la plantilla no llega a 6. Lo dejo así a propósito: el núcleo no distingue más (ver §11, punto 7).
+
+### 2c `hambre_casa_otra` · `kFoodShortage` de otra casa (habla alguien de fuera de ella)
+1. «En {casa} ya casi no les queda grano. Comen una vez al día.» (*la segunda frase solo si allí se saltan comidas, `ate_pct`*)
+2. «{los_de} andan escasos. Ya se les nota en la cara.»
+3. «A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.»
+4. «He visto a {los_de} rascando el fondo de los cestos.»
+5. «{los_de} ya tiran de la bellota todo el día.» (*solo si esa casa tiene bellota*) [C sobre el texto / DEBATIDO su peso: Estrabón III 3, 7, pan de bellota dos tercios del año; la arqueobotánica la da como complemento constante, biblia `economia-dieta-y-calendario.md`]
+6. «En {casa} ya no les queda ni manteca.» [C sobre el texto: Estrabón III 3, 7, manteca en lugar de aceite]
+7. «A {los_de} se les acaba lo que tenían guardado.»
+8. «Lo peor es antes de la siega, y {los_de} ya están sin nada.» (*solo en primavera*) [R: hambre estacional antes de la siega, biblia `economia-dieta-y-calendario.md` §4]
+
+### 2d `hambre_casa_propia` · `kFoodShortage` de la casa de quien habla
+1. «En casa ya casi no nos queda grano.»
+2. «No llegamos a la siega. Lo veo en los cestos.»
+3. «Comemos una vez al día, y aun así no llega.» (*solo si se saltan comidas*)
+4. «Los pequeños piden y no hay qué darles.» (*solo si hay menores en la casa*)
+5. «Ya estamos tirando de la bellota.» (*solo con bellota*) [C/DEBATIDO, como 2c-5]
+6. «Hemos tenido que echar mano de lo que guardábamos para sembrar.» (*solo tras `kSeedEaten`*)
+7. «No sé cómo vamos a llegar al verano.»
+8. «Este año no nos llega.»
+9. «Hay días que no sé qué poner en la olla.»
+10. «Cada puñado que sacamos lo miramos dos veces.»
+
+### 2e `hambre_persona` · hambre de días (`NeedsSystem`, P473)
+1. «{persona} lleva {dias} comiendo casi nada.»
+2. «{persona} está en los huesos.»
+3. «{persona} apenas se tiene en pie de hambre.»
+4. «A {persona} se le va la fuerza de no comer.»
+5. «{persona} apenas ha comido en {dias}.»
+6. «Hay que hacer algo por {persona}. Así no aguanta.»
+
+### 2f `agotamiento` · `kExhaustion`
+1. «{persona} no puede más. Se ha quedado dormid{o|a} con la comida en la mano.»
+2. «A {persona} le tiemblan las piernas de tanto trabajo.»
+3. «{persona} no para en todo el día. Un día se va a caer.»
+4. «{persona} está rendid{o|a}. Necesita un día sin cargar nada.»
+5. «Mira la cara que trae {persona}. Está agotad{o|a}.»
+6. «{persona} ya no da más de sí.»
+
+### Respuestas del jugador (tema 2)
+1. Enfermo o agotado: «Iré a ver{lo|la}.» Hambre de una casa: «Pasaré por su casa.»
+2. Solo con hambre. Si tu persona encabeza su casa: «Algo podemos dar.» Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
+3. Por defecto. Enfermo: «Que se cuide.» Hambre: «Que haya suerte.» (no «que se cuide», que no pega con una casa sin grano).
+
+---
+
+## 3. Una unión, un nacimiento o una muerte (tema 3)
+
+### 3a `nacimiento` · `kBirth` (la madre vive)
+1. «{madre} ha parido {cuando_dia}. {criatura}, y los dos bien.»
+2. «En {casa} hay una boca más: {madre} ha tenido {criatura}.»
+3. «¿Te has enterado? {madre} ha tenido {criatura}.»
+4. «{madre} ya ha dado a luz. Ahora descansa.»
+5. «Ya ha nacido la criatura de {madre}: {criatura}.»
+6. «{madre} ha tenido {criatura}. Habrá que llevarles algo.» [R: el regalo a la casa del recién nacido, analogía general; sin fuente del Noroeste]
+- «los dos bien» (1) solo si la criatura vive a la mañana siguiente.
+
+### 3b `union` · `kUnion` con la `kMove` que la sigue
+1. «{persona} se va con {los_de}. Ya está hablado entre las dos casas.» [R: la unión acordada entre casas, biblia `sociedad-y-demografia.md` y 0012]
+2. «{persona} y {pareja} ya viven juntos, en {casa}.»
+3. «{persona} se ha ido a vivir a {casa}, con {pareja}.»
+4. «Ya es cosa hecha: {persona} y {pareja}.»
+5. «{persona} ha dejado la casa de los suyos. Ahora vive con {pareja}.»
+6. «{persona} y {pareja} se han juntado. Que les vaya bien.»
+7. «{persona} se va a vivir con {fuera}. Allí tendrá su casa.» (*solo si la unión es con otro castro, `kNeighbourMarriage`*)
+- Las dos personas son siempre adultas (la edad mínima de unión es 18; regla de contenido). Nada del cortejo: el núcleo no lo tiene (§5.3).
+
+### 3c `muerte` · `kDeath` de alguien de 14 años o más
+1. «Se nos ha ido {persona}. Su {pariente_suyo} no ha dicho palabra en todo el día.» (*solo si tiene ese pariente vivo en el castro*)
+2. «{persona} ha muerto {cuando_dia}.»
+3. «Ya no está {persona}. En {casa} nadie habla.»
+4. «{persona} ha muerto. Todavía no me lo creo.»
+5. «Han perdido a {persona} en {casa}. Hay que estar con ellos.»
+6. «Ha muerto {persona}. {casa} está de luto.»
+7. «{persona} ha muerto. Ya era muy mayor.» (*solo con 60 años o más*)
+8. «Hoy ha muerto {persona}. Era de los nuestros.»
+
+### 3d `muerte_criatura` · `kDeath` de un menor de 14
+Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
+1. «{madre} ha perdido a su criatura.»
+2. «La criatura de {casa} no ha salido adelante.» (*solo menores de un año*)
+3. «{persona}, {el|la} pequeñ{o|a} de {madre}, ha muerto.»
+4. «En {casa} están rotos. Han perdido a {persona}.»
+5. «Ha muerto {persona}. Tan pequeñ{o|a}.»
+6. «{madre} no habla con nadie. Ha perdido a {persona}.»
+7. «Ha muerto {persona}. En {casa} no hay consuelo.»
+
+### Respuestas del jugador (tema 3)
+1. Nacimiento: «Que crezca fuerte.» Unión: «Que les vaya bien.» (y si hablas con uno de los dos: «Que os vaya bien juntos.») Muerte: «Lo siento mucho.»
+2. «Iré a verlos.»
+3. Por defecto. Unión: «¿Y dónde vivirán?» Muerte: «¿Qué ha pasado?» Nacimiento (§5.3 no lo trae): «¿Y {madre}, cómo está?» → réplica «Cansada, pero bien.» · «Bien. Ya le ha dado el pecho.» · «Bien, gracias a la que la ayudó.»
+- Réplicas a «¿Qué ha pasado?» por `death_cause`:
+  - fondo, 55 años o más: «Era mayor. Se le acabó la vida.» · «Se fue apagando poco a poco.» · «Ya no tenía fuerzas.»
+  - fondo, menos de 55: «No se sabe. Le dio un mal y no salió de él.» · «Enfermó y en pocos días se fue.» · «Nadie lo esperaba.»
+  - parto: «Murió al parir. La criatura vive.» · «Murió al parir, y la criatura con ella.» (según viva o no)
+  - hambre: «El hambre. No había con qué.» · «No aguantó el hambre.»
+  - mal de pecho: «El mal del pecho se {lo|la} llevó.» · «El pecho. No pudo con él.»
+  - violencia (reservada, 0063): «Una herida que no se cerró.» · «La herida se puso mala.» (guía §3.6)
+  - criatura: el texto de `causas_muerte.json` (ADR 0030), sin añadir nada.
+
+---
+
+## 4. La obra de la cabaña (tema 4)
+
+Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cubierta vegetal (biblia `arquitectura-y-yacimientos.md`: postes y entramado con barro [C]; manteado de barro [C], De la Peña Santos 1992: 379; cubierta cónica vegetal [R, la más aceptada]).
+
+### 4a `obra_tarea_hecha` · `kWorkTaskDone`
+1. «Ya están {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
+2. «Hemos acabado {parte}. Ahora toca {falta}.»
+3. «Acabamos {parte}. Va saliendo.»
+4. «Ya no falta {parte}. Lo siguiente, {falta}.»
+5. «Hoy hemos dejado listo lo de {parte}.»
+6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.»
+
+### 4b `obra_dano` · `kWorkDamage` (temporal)
+1. «Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.»
+2. «El viento nos ha arrancado {cuanto_techo}.»
+3. «Esta noche hemos dormido mojados. El temporal se llevó {cuanto_techo}.»
+4. «Hay que volver a atar la cubierta. El viento se ha llevado {cuanto_techo}.»
+5. «Tanto trabajo, y una noche de viento se lo lleva.»
+6. «Habrá que ir a por {material} otra vez para la cubierta.»
+
+### 4c `obra_gotea` · `kWorkCondition` 1
+1. «La cubierta gotea. Esta noche puse un cuenco debajo.»
+2. «Nos cae agua donde dormimos.»
+3. «Por un lado de la cubierta entra el agua.»
+4. «Hay que arreglar la cubierta antes de que vaya a más.»
+5. «Gotea. Poco, pero gotea.»
+6. «Con cada lluvia gotea un poco más.»
+
+### 4d `obra_sin_techo` · `kWorkCondition` 2
+1. «Nos hemos quedado sin techo.»
+2. «Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.»
+3. «Lo que queda es el armazón y poco más.»
+4. «Dormimos donde podemos hasta tener cubierta otra vez.»
+5. «La casa está abierta por arriba. Con el frío que viene…» (*solo en otoño*)
+6. «Hay que juntar {material} para la cubierta, y deprisa.»
+
+### 4e `obra_postes` · `kWorkCondition` 3 (postes torcidos; §5.4 no lo cita, pero el núcleo lo registra)
+1. «Los postes se han torcido. La casa se nos viene abajo.»
+2. «Un poste se ha movido; todo el armazón cruje.»
+3. «Hay que cambiar los postes antes de que ceda todo.»
+4. «La casa está ladeada. No me fío de dormir dentro.»
+5. «Los postes se han podrido por abajo.» [R: la madera hincada en tierra se pudre por la base]
+6. «O cambiamos los postes o nos quedamos sin casa.»
+
+### 4f `casa_bajo_techo` · `kHousing` 4 o 5
+1. «Ya dormimos en la casa nueva.»
+2. «Por fin bajo nuestro techo.»
+3. «Esta noche, por primera vez, en casa propia.»
+4. «Aún falta {falta}, pero ya dormimos dentro.» (*solo `kHousing` 4*)
+5. «La casa ya está acabada. Ven a verla cuando quieras.» (*solo `kHousing` 5*)
+6. «Se duerme de otra manera bajo techo propio.»
+7. «Ya tenemos casa.»
+8. «Ahora sí: casa propia.»
+
+### 4g `obra_falta_material` · el montón (P511)
+1. «Falta {material}. Alguien tendrá que ir a {lugar}.»
+2. «Se nos ha acabado {material}. Así no se puede seguir.»
+3. «Sin {material} la obra está parada.»
+4. «Mañana hay que traer {material} de {lugar}, o no avanzamos.»
+5. «El montón de {material} se ha quedado en nada.»
+6. «Quien vaya a {lugar}, que traiga {material}.»
+
+### Respuestas del jugador (tema 4)
+1. «Mañana os echo una mano.»
+2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Falta {falta} y algo más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
+3. Por defecto. Si la obra avanza (4a, 4f): «Bien va.» Si es un daño o falta algo (4b–4e, 4g): «Mala suerte.»
+
+---
+
+## 5. Lo que viene cuando se juntan las casas (tema 5)
+
+`{razon}` es una razón de `asamblea.json` de quien habla. **Ojo:** las dos razones de confianza en quien propone («Me fío de tu juicio», «No sé si fiarme de ti») van dirigidas a quien propone: solo valen aquí si la propuesta es de tu persona; si no, se elige otra razón o la frase sin `{razon}`.
+
+### 5a `postura_si`
+1. «Cuando se junten las casas, nosotros diremos que sí a {propuesta}. {razon}»
+2. «Lo de {propuesta} me parece bien. {razon}»
+3. «En casa lo tenemos claro: a {propuesta}, que sí.»
+4. «A nosotros {propuesta} nos viene bien. {razon}»
+5. «Cuando se junten las casas, ya sabes lo que diremos: que sí.»
+6. «Que nadie lo dude: {propuesta} es lo que hace falta.» (*audaz*)
+7. «Creo que diremos que sí a {propuesta}. Aún lo hablaremos en casa.» (*tímida*)
+
+### 5b `postura_no`
+1. «Cuando se junten las casas, nosotros diremos que no a {propuesta}. {razon}»
+2. «Lo de {propuesta}, no. {razon}»
+3. «A nosotros {propuesta} no nos conviene. {razon}»
+4. «En casa nadie quiere {propuesta}.»
+5. «Diremos que no a {propuesta}, y bien alto.» (*audaz*)
+6. «No sé… a nosotros {propuesta} no nos acaba de gustar.» (*tímida*)
+7. «¿{propuesta}? Nosotros, no. {razon}»
+
+### 5c `postura_indecisa`
+1. «¿Tú qué piensas de {propuesta}? Nosotros aún no lo tenemos claro.»
+2. «Con {propuesta} no sabemos qué decir.»
+3. «En casa unos dicen que sí y otros que no a {propuesta}.»
+4. «Lo de {propuesta} tiene su parte buena y su parte mala.»
+5. «Todavía no sabemos qué diremos de {propuesta}. Hay que pensarlo.»
+6. «Lo de {propuesta}… ya veremos cuando se junten las casas.»
+
+### Respuestas del jugador (tema 5)
+1. «Yo también lo veo así.»
+2. «Yo lo veo de otra manera.»
+3. «Ya veremos.» (por defecto)
+- Con la casa indecisa (5c), la 1 y la 2 no tienen sentido tal cual: «Yo diría que sí.» · «Yo diría que no.» (el efecto, el de §5.5).
+
+---
+
+## 6. Lo que vio alguien en un encargo (tema 6)
+
+### 6a `encargo_visto` · `kErrandBack` con línea vista (`{visto}`)
+1. «Mira lo que vi: {visto}»
+2. «Te cuento lo que vi {cuando_dia}. {visto}»
+3. «{visto} Lo vi con mis propios ojos.»
+4. «{visto} Por si te sirve.»
+5. «Antes de que se me olvide: {visto}»
+6. «Vengo de {lugar}. {visto}»
+7. «{visto}» (*callada*)
+8. «No te lo vas a creer. {visto}» (*habladora*)
+- Las frases de muestra de §5.6 (el jabalí del regato, el vado río abajo) no son marcos sino **líneas vistas**: si se quieren, van a `zonas.json` como líneas de su sitio (ver §11, punto 5).
+
+### 6b `zona_resiente` · `kZoneChanged` (P515)
+Generales (valen para cualquier zona):
+1. «{lugar} ya no da como antes. Cada vez hay que ir más lejos.»
+2. «A {lugar} vamos demasiado. Se nota.»
+3. «{lugar} habría que dejarlo descansar un tiempo.»
+4. «En {lugar} ya no se encuentra lo de antes.»
+5. «{lugar} está cansado de tanto ir.»
+6. «Lo de {lugar} se acaba si seguimos así.»
+Según el tipo de zona (se suman a las generales):
+- leña: «En {lugar} ya no queda leña buena a mano.»
+- pasto: «{lugar} está muy pisado. El ganado no encuentra qué comer.»
+- caza: «En {lugar} ya no se ve caza. La hemos espantado.»
+- pesca: «En {lugar} se pesca menos que antes.»
+- recolección: «En {lugar} ya está todo cogido.»
+- piedra y barro: «En {lugar} cada vez cuesta más sacar barro bueno.»
+
+### Respuestas del jugador (tema 6)
+1. «¿Dónde exactamente?» → réplica: «En {lugar}. Te puedo llevar.» · «En {lugar}, no tiene pérdida.» · «En {lugar}, por la parte de abajo.»
+2. «Hay que decírselo a los mayores.»
+3. «Bien visto.» (por defecto). En 6b: «Habrá que mirarlo.»
+
+---
+
+## 7. Una queja o un agravio (tema 7)
+
+### Entre casas
+
+#### 7a `turnos_zona` · turnos de las zonas comunes (P478)
+1. «A por leña siempre vamos los mismos. {los_de} no han ido ni una vez.» (*solo leña; con otra zona, 7a-2 a 7a-6*)
+2. «{los_de} se quedan en casa mientras los demás vamos {a_zona}.»
+3. «¿Has visto a alguien de {los_de} ir {a_zona} esta estación? Yo tampoco.»
+4. «Nosotros no paramos de ir {a_zona}. {los_de}, casi nunca.»
+5. «Ir {a_zona} es cosa de todos, pero unos van y otros no.»
+6. «Esto con {los_de} no puede seguir así.» (*audaz*)
+7. «No quiero hablar mal de nadie, pero {los_de} casi no van {a_zona}.» (*tímida*)
+
+#### 7b `no_comida` · un «no» al pedir comida, o una casa con sobra que no ayudó
+1. «Les pedimos un poco de grano a {los_de} y nos dijeron que no. Con lo que tienen.» (*solo tras un «no»*)
+2. «{los_de} tienen los cestos llenos y no sueltan nada.»
+3. «Pasamos hambre al lado de {los_de}, y ellos como si nada.»
+4. «Cuando les vaya mal a {los_de}, ya se acordarán.»
+5. «Fuimos a {casa} con las manos vacías y volvimos igual.» (*solo tras un «no»*)
+6. «Nadie en {casa} se acordó de nosotros cuando no teníamos nada.»
+7. «{los_de} no nos dieron nada.» (*callada*)
+8. «{los_de} sabían cómo estábamos y no movieron un dedo.»
+
+#### 7c `no_ayuda` · `kHelpAsked` con «no»
+1. «Le pedí a {persona} que me echara una mano y me dijo que no.»
+2. «{persona} no quiso ayudarnos. Tenía cosas mejores que hacer, dice.»
+3. «Para pedir, {persona} es {el|la} primer{o|a}; para ayudar, nunca está.»
+4. «Ya me acordaré de {persona} cuando me pida algo.»
+5. «Le pedimos ayuda a {persona} y pasó de largo.»
+6. «Con {persona} no se puede contar.»
+
+#### 7d `poco_fiesta` · `kFeast` por debajo de su parte
+1. «En {fiesta}, {los_de} trajeron menos que nadie.»
+2. «{los_de} comieron en {fiesta} como todos, pero trajeron poco.»
+3. «Para {fiesta}, {los_de} se quedaron cortos. Y no les falta.» (*solo si esa casa no tiene escasez*)
+4. «Todos pusimos lo nuestro en {fiesta}. {los_de}, casi nada.»
+5. «Que {los_de} den tan poco en {fiesta} dice mucho de ellos.»
+6. «Se notó lo que trajeron {los_de} a {fiesta}: poco.»
+- [C sobre el texto] Estrabón III 3, 7 habla de banquetes con los parientes; que cada casa ponga su parte es [R] (biblia `cooperacion-y-conflicto.md`, ocasiones de banquete).
+
+#### Respuestas del jugador (entre casas)
+1. «Tienes razón.»
+2. «No es para tanto.»
+3. «Eso dilo cuando se junten las casas.» (por defecto)
+
+### Contigo
+
+#### 7e `tarea_dejada` · `kSlotNeglected` (P389)
+1. «{franja_pasada} te esperamos con {tarea} y no viniste.»
+2. «{franja_pasada} faltabas con {tarea}. Lo tuvimos que hacer entre menos.»
+3. «¿Dónde estabas {franja_pasada}? Con {tarea} contábamos contigo.»
+4. «Si no vas a venir, dilo. {franja_pasada} te estuvimos esperando.»
+5. «Nos dejaste solos con {tarea}.»
+6. «Que no vuelva a pasar lo de {franja_pasada}.»
+
+#### 7f `compromiso_roto` · compromiso incumplido (§7.3)
+1. «Quedamos en que ibas a {compromiso}. No apareciste.»
+2. «Dijiste que ibas a {compromiso}. Te esperamos.»
+3. «¿No ibas a {compromiso}? Pues no te vimos.»
+4. «Contábamos contigo para {compromiso}.»
+5. «Si no puedes, se dice. Pero no digas que sí y luego no vengas.»
+6. «Diste tu palabra de {compromiso}.»
+
+#### 7g `no_a_peticion` · un «no» tuyo a una petición (no el «no» suave de no contestar)
+1. «Te pedí una cosa pequeña y me dijiste que no.»
+2. «Cuando tú necesites algo, ya veremos.»
+3. «No pensé que me dirías que no.»
+4. «Me dijiste que no. Lo tendré en cuenta.»
+5. «Para una vez que te pido algo.»
+6. «Pensé que podía contar contigo.»
+
+#### Respuestas del jugador (contigo)
+1. «Tienes razón. No volverá a pasar.»
+2. «Tenía otra cosa.» (por defecto)
+3. «No es asunto tuyo.»
+
+---
+
+## 8. Un chisme (tema 8)
+
+Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de intimidad, embarazos, niños, muertes, enfermedades graves (mal de pecho, hambre de días) ni quién es hijo de quién. Lo incierto va con «dicen» o «por lo visto».
+
+### 8a `chisme_habilidad` · `kSkillLevel` que sube
+`{oficio}` = la habilidad en tercera persona: «teje», «hila», «trabaja el barro», «hace cestos», «trabaja la madera», «trabaja el bronce», «cura», «caza», «pesca», «sabe de ganado», «habla bien delante de todos» (Palabra).
+1. «Dicen que {persona} ya {oficio} mejor que su {pariente_suyo}.» (*solo si ese pariente tiene un nivel menor en la misma habilidad*)
+2. «{persona} {oficio} cada vez mejor. Da gusto ver{lo|la}.»
+3. «{persona} ya {oficio} como pocos en el castro.»
+4. «Quien quiera aprender, que mire cómo {oficio} {persona}.»
+5. «{persona} ha aprendido mucho. Ahora {oficio} muy bien.»
+6. «Dicen que {persona} tiene buenas manos.» (*no con Palabra*)
+7. «A {persona} le sale cada vez mejor. Ya {oficio} como los mayores.»
+8. «Mucho ha mejorado {persona}. Ahora {oficio} de otra manera.»
+
+### 8b `chisme_contagio` · `kCatarro` con quien lo pegó (solo catarro)
+1. «Dicen que fue {persona} quien les pegó la tos a los de su casa.»
+2. «Dicen que la tos de {casa} la trajo {persona}.»
+3. «Dicen que {persona} anduvo tosiendo por ahí, y ahora tose más gente.»
+4. «{persona} no se quedó en casa con la tos, y mira.»
+5. «Dicen que a {otra_persona} se la pegó {persona}.»
+6. «Por lo visto, la tos de {otra_persona} viene de {persona}.»
+7. «{persona} tose y no se cuida. Así pasa.»
+8. «Dicen que {persona} no paraba de toser junto a los demás.»
+- `{otra_persona}` también con 14 años o más; si es menor, solo 1–4, 7 y 8.
+
+### 8c `chisme_simiente` · `kSeedEaten`
+1. «{los_de} ya se están comiendo la simiente. Ya verás en la siembra.»
+2. «Dicen que en {casa} ya echan mano de la simiente.»
+3. «{los_de} se comen lo de sembrar. Mal asunto.»
+4. «Si {los_de} se comen la simiente, ¿qué van a sembrar?»
+5. «En {casa} ya no guardan nada para sembrar, dicen.»
+6. «Dicen que {los_de} han abierto el cesto de la simiente.»
+- Tono de preocupación, no de burla: es una casa que pasa hambre.
+
+### 8d `chisme_agotamiento` · `kExhaustion` repetido
+1. «{persona} trabaja como dos. Un día se nos rompe.»
+2. «Dicen que {persona} no descansa ni de noche.»
+3. «En {casa} cargan a {persona} con todo, dicen.»
+4. «{persona} siempre está agotad{o|a}. Algo no va bien en esa casa.»
+5. «{persona} no sabe decir que no a nada.»
+6. «Cada vez que veo a {persona}, va más cansad{o|a}.»
+
+### 8e `chisme_no_obra` · `kWorkDeclined`
+1. «{los_de} no van a la obra de todos. Dicen: “{motivo}”.»
+2. «A la obra de todos, {los_de} no van. Ellos sabrán.»
+3. «{los_de} se han quedado fuera de la obra de todos.»
+4. «¿Sabías que {los_de} no quieren ir a la obra? Pues así es.»
+5. «Mientras los demás trabajamos en la obra, {los_de} a lo suyo.»
+6. «Dicen que {los_de} no ven la obra con buenos ojos.»
+
+### 8f `chisme_no_encargo` · `kErrandAnswer` con «no»
+1. «Dicen que a {persona} le pidieron ir {a_encargo} y dijo que no.»
+2. «{persona} no quiso ir {a_encargo}.»
+3. «A {persona} no hay quien {lo|la} saque del castro.»
+4. «{persona} dijo que no a ir {a_encargo}. Algo tendría.»
+5. «Por lo visto, {persona} no quiere ir {a_encargo}.»
+6. «Si le pides a {persona} que vaya {a_encargo}, ya sabes lo que te dirá.»
+
+### Respuestas del jugador (tema 8)
+1. «¿Quién te lo ha dicho?» → réplica según el grado: lo vio: «Lo vi yo.» · «Estaba allí.» · se dice: «Se dice por ahí.» · «Me lo contaron.»
+2. «No me gusta hablar de los demás.»
+3. «Algo había oído.» (por defecto)
+
+---
+
+## 9. Una petición pequeña (tema 9)
+
+### 9a `pedir_cuidar` · cuidar de un niño mañana (P505)
+1. «¿Te quedas {cuando} con {nino}? Tengo que ir {a_zona}.»
+2. «{cuando} no tengo con quién dejar a {nino}. ¿Puedes tú?»
+3. «Necesito que alguien mire por {nino} {cuando}. ¿Te quedas?»
+4. «Si {cuando} estás por aquí, ¿le echas un ojo a {nino}?»
+5. «{cuando} me toca ir {a_zona}. ¿Te puedo dejar a {nino}?»
+6. «No sé si podrás… ¿te quedarías con {nino} {cuando}?» (*tímida*)
+7. «{cuando} te quedas con {nino}, que yo tengo que salir.» (*audaz*)
+
+### 9b `pedir_obra` · obra de su casa con pocos brazos
+1. «{cuando} ponemos {falta}. Nos faltan brazos. ¿Vienes?»
+2. «¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.»
+3. «Para {falta} hace falta más gente. ¿Puedes venir {cuando}?»
+4. «Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.»
+5. «{cuando} nos toca {falta}, y somos pocos.»
+6. «Con uno más, {falta} sale antes. ¿Te vienes {cuando}?»
+
+### 9c `pedir_carga` · barro o piedra del montón (P511)
+1. «Si {cuando} vas a {lugar}, tráeme una carga de {material}, que yo no llego.»
+2. «¿Me traes una carga de {material} de {lugar}? Yo no puedo ir.»
+3. «Me falta {material} para la obra. Si pasas por {lugar}…»
+4. «¿Puedes traer {material} {cuando}? Con una carga me basta.»
+5. «Necesito {material}. ¿Te acercas tú {cuando} a {lugar}?»
+6. «Una carga de {material}, nada más. ¿Me la traes?»
+
+### 9d `pedir_lena` · un haz de leña (P510, si entra)
+1. «Se nos acaba la leña. ¿Puedes traer un haz {cuando}?»
+2. «Si vas a {lugar}, tráenos un haz de leña.»
+3. «Esta noche no tenemos para el fuego. ¿Nos traes algo de leña?»
+4. «¿Me ayudas {cuando} a traer leña de {lugar}?»
+5. «Con un haz más pasamos la noche. ¿Te encargas tú?»
+6. «Alguien tiene que ir a por leña {cuando}. ¿Vas tú?»
+
+### 9e `pedir_ayuda_ahora` · el motivo «ayuda» que ya existe
+1. «Echa una mano con este haz, que pesa más que yo.»
+2. «Ayúdame con esto, que no puedo.»
+3. «Agarra de ahí, que lo levantamos entre los dos.»
+4. «¿Me ayudas a cargar esto?»
+5. «Un momento, échame una mano.»
+6. «Coge del otro lado, que se me escurre.»
+7. «Sujeta esto un momento.»
+- La 1 solo si la actividad lleva haz (leña, matorral, cubierta); con piedra o barro, «… con esta carga…».
+
+### Respuestas del jugador (tema 9)
+1. «Sí, cuenta conmigo.» → réplica: «Te lo agradezco.» · «Bien. Así da gusto.» · «Ya sabía yo.»
+2. «{cuando} no puedo: me toca {tarea}.»
+3. «No.» (y, si se prefiere menos seco, «Esta vez no.»)
+
+---
+
+## 10. Sin tema (tema 0)
+
+Solo frases que no afirman nada del mundo que el núcleo no sepa (§11, punto 6). Se suman a las narraciones de P588.
+1. «¿Qué, cómo va el día?»
+2. «Anoche soñé con el castro viejo. Qué cosas.» [R: «el castro viejo», guía §4.5]
+3. «Llevo todo el día con una canción en la cabeza.»
+4. «Qué bien se está aquí un rato.»
+5. «Dicen que los del otro lado del río hacen las cosas de otra manera.»
+6. «Los viejos dicen que antes los inviernos eran más duros.»
+7. «A ver si este año viene bueno.»
+8. «Me comería ahora mismo un buey entero.» (broma)
+Respuesta única: «Ya ves.»
+
+---
+
+## 11. Lo que dejo para Roi y Antía
+
+1. **«Parva» (§5.1, muestra):** la parva es la mies tendida en la era, y no se conoce ninguna era de la Edad del Hierro en el Noroeste [SIN VERIFICAR] (biblia, respuestas a Uxía). Va como «no se secan los haces» (1b-1).
+2. **«Con la luna nueva» (§5.4, muestra):** el núcleo no tiene fase de la luna, así que la frase diría una fecha que no existe. La he cambiado por «en unos días» (4a-1). Si se quiere contar por lunas (guía §4.1), hace falta una fase lunar en función pura del día (Antía); es barato.
+3. **Respuestas por defecto que no pegan** (texto mío, el efecto no cambia): en el hambre, «Que haya suerte» en vez de «Que se cuide»; en la obra dañada, «Mala suerte» en vez de «Bien va»; en la casa indecisa del tema 5, «Yo diría que sí / que no»; si tu persona no encabeza su casa, «Lo hablaré en casa» en vez de «Algo podemos dar».
+4. **Nacimiento sin respuesta por defecto (§5.3):** propongo «¿Y {madre}, cómo está?» (sabes cómo está la madre). Es diseño: lo decide Roi.
+5. **Tema 6:** las muestras de §5.6 son líneas vistas, no frases del tema; si se quieren, van a `zonas.json` en su sitio (regato, río).
+6. **Tema 0 y «charlar de…» (§5.10):** el lobo, el salmón o «el río suena fuerte» afirmarían algo que el núcleo no tiene (no hay fauna ni caudal del día). Hasta que exista, solo frases sin hecho (§10).
+7. **2b con el catarro en cama solo:** sin mal de pecho la plantilla no llega a 6 sin inventar; se usa junto con 2a o no sale.
+8. **Fuentes de datos que el núcleo ya tiene y §5 no usa** (ideas, no cambios): `kAcornYear` para el tema 1 («año de bellota»); `kWorkCondition` 3, los postes torcidos (escrita, 4e); `kNeighbourMarriage` para la unión con otro castro (3b-7); `kSkillLevel` que baja (el olvido, P131) para el chisme; `kCattleTheft` y `kLifeGrievance` (0063) para el tema 7 cuando entren los conflictos.
+9. **@Antía:** cada propuesta de `asamblea.json` necesita una forma corta («lo del muro») para `{propuesta}`, y las razones «Me fío de tu juicio» y «No sé si fiarme de ti» solo valen si propone tu persona (§5).
+10. **@Antía, validador (guía §3.8):** si busca «sin tildes», el aviso «mas» salta en cada «más» (hay más de veinte aquí). Para esa palabra hay que comparar con la tilde: solo «mas» sin tilde es el arcaísmo.
+11. **Condiciones:** las notas *(solo si…)* de cada frase son parte del dato (una condición por texto); cada plantilla tiene al menos 6 textos **sin condición** o con la condición de la propia plantilla, salvo 2b (punto 7).

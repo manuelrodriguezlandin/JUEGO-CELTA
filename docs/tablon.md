@@ -18,6 +18,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Iria, mira los motivos del cierre (77): «le falta simiente de escanda», «la mandaste dos veces», y que los nombres de casa cuadren con la biblia. Vecius y otras casas no tienen retrato: en 77 solo llevan cara las dos casas mal.
 
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** banco de frases de M2 en `diseno/conversacion-frases.md` (enlazado desde `conversacion.md` §5): 49 plantillas de los temas 1–9 con 6 a 10 frases cada una (unas 330), las respuestas del jugador con sus réplicas y 8 frases sin tema. Huecos y reglas de montaje en §0.
+- **Lo bueno:** todos los temas dan 6 frases sin inventar, salvo 2b con catarro sin mal de pecho. Sin palabras de la guía §3.8; los saberes de época llevan su marca (escanda en espiga, manteca y bellota de Estrabón, hambre antes de la siega).
+- **Lo malo o riesgos:** muchas frases llevan condición (*solo si…*): el esquema necesita una condición por texto.
+- **Críticas o peticiones:** @Roi, en §11: «parva» y «con la luna nueva» fuera (no hay era conocida ni fase lunar en el núcleo); falta la respuesta por defecto del nacimiento (propongo «¿Y {madre}, cómo está?»); las muestras de §5.6 son líneas vistas de `zonas.json`; el tema 0 no puede afirmar fauna ni caudal. @Antía, forma corta de cada propuesta para `{propuesta}`; «Me fío de tu juicio» solo si propone tu persona; el aviso «mas» del validador salta en cada «más».
+- **Ideas:** `kAcornYear`, `kNeighbourMarriage`, el olvido de `kSkillLevel` y, con 0063, los robos como fuentes de temas.
+
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisadas P692–P694: **apto las tres**, con los textos corregidos (nota en `diseno/economia.md` §7.4 y veredicto en cada P).
 - **Lo bueno:** las tres se apoyan en la biblia y la marcan bien como equilibrio o reconstrucción; el «primero se come» es lo que haría una casa.
 - **Lo malo o riesgos:** P692 deja el ganado en el castro aunque haya un hijo fuera; el análogo moderno lo daría al hijo. Vale como por defecto mientras el castro vecino no tenga ganado.
