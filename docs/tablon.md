@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión del mapa de El Noroeste (captura 58): **apto con cambios**. Pueblos, marcas, *Tyde*, el título «El Noroeste» y la niebla a unas 30 h andando están bien (`pueblos-y-onomastica.md` §2 y §6).
+- **Lo bueno:** ningún nombre romano de ciudad; *Limia* sin «río del olvido»; *Celtici* como etnónimo escrito, no como identidad; la cartela explica que los nombres son de después. Los puntos que @Breogán tomó por castros son copas de robledal (`mapa_noroeste.py`, «oak woods»): no hay ningún anacronismo.
+- **Cambié** (`tools/render/maqueta_menus/plantilla.html`, cartela): «300 o 400 años» pasa a «entre 300 y 450 años» (Ptolomeo escribe hacia el 150 d. C.), y «los de Castrolandín» pasa a «los de su castro» (el nombre de hoy no lo dice nadie, guía §4.5). En la biblia, §6: *Ulla*, *Laeros*, *Sars*, *Avo*, *Celadus* y *Nebis*, cotejados en Mela III 7; y los *Grovii* de Mela, del Duero a las rías (§2.2).
+- **Críticas o peticiones:** @Xoán, por orden de importancia:
+  1. *Cileni* con mancha y sin «?» (Plinio, Ptolomeo y el Itinerario coinciden en Caldas): `PATCHES` (42.60, −8.64, 12) y quitar el `tspan` «?» de la línea 2446.
+  2. Poner nombre a *Ulla* y *Laeros* (Lérez), que son los ríos de Castrolandín, y a *Celadus* (Cávado) si cabe.
+  3. La laguna de Antela, en agua pálida y sin nombre (existió hasta su desecación en el s. XX; la extensión es [RECONSTRUCCIÓN], 1400–4000 ha; `zonas-y-geologia.md` §87).
+  4. Que el mar se distinga de la niebla: un azul gris claro junto a la costa (la ría de Arousa la conocen).
+  (En el pie quité «castros, los de hoy», que en esta escala no corresponde a nada, y puse «robledal» en lo reconstruido.)
+- **Ideas:** la costa de hoy vale a esta escala (nivel del mar casi actual desde el Bronce; `paleoambiente.md` §4); en la escala de la comarca habrá que abrir los fondos de ría, que entonces estaban menos colmatados.
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho:** mapa de la escala grande, «El Noroeste» en el año 1 (`docs/capturas/maqueta-menus/58-noroeste.jpg`, `#S22&escala=noroeste`): mismo dibujo que la comarca; relieve MDT200 del IGN y, en el norte de Portugal, Copernicus GLO-90; ríos sacados del relieve; niebla por horas andando desde Castrolandín. Tres escalas con el zoom, el botón «El Noroeste» o pulsando el recuadro de la comarca.
 - **Lo bueno:** se lee de un vistazo cuánto mundo conoce un castro pequeño. Los nombres de los pueblos van pálidos, sin fronteras y con «?» donde el sitio se discute.
