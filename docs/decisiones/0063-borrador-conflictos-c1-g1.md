@@ -44,3 +44,11 @@
 - El ganado aún no tiene sitio de noche: todo cuenta «junto a las casas» (lo dice §9.1). No hay pastor que duerma con el ganado ni perros: esos factores valen ×1.
 - Sin Luchar ni Lanzar: la fuerza usa el nivel de caza (§9.1.3).
 - **Imponer (R9e) no se usa nunca** con el núcleo de hoy (ADR 0062): no afecta a C1, pero si Roi cambia cuándo pierden las casas una votación, puede cambiar la propuesta 113.
+
+## 8. Revisión de Roi (17-12-2026)
+
+- **El plan cuadra** con `conflictos.md` §11–§12 y `guerra.md` §9.1: los tres sistemas, quién lee a quién, los rangos de órdenes y sucesos y las siete etapas. No sobra nada.
+- **Los dos huecos de §7, aceptados como provisionales:** el ganado «junto a las casas», con la casa robada sorteada por cabezas (P660); la fuerza por el nivel de caza, con los de un vecino (sin personas) sorteados 2–5 (P661).
+- **Imponer:** se queda en «Mandas» y su sitio es la **propuesta 113**: las dos casas del pleito y sus parientes son partes, votan por su interés y ni la confianza ni tu voz las mueven (P659). Toca la asamblea en la etapa 5; R9e se mide ahí, con el criterio nuevo **CF22**.
+- **Lo que faltaba:** Castrovite en `vecinos.json` y «los de fuera» como cuatro registros (P664); causas de prestigio 6–10 (P662); órdenes 800–803 en la etapa 4, no en la 7; el motivo «conflicto» de quien se acerca en la etapa 6; los cortes de tiempo en la 7 (P664).
+- **Criterios:** CF7 sin fisiones en C1, CF8 = W6, W2 con «Atentos» y en qué etapa se mide cada uno (P663).

@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
+- **Hecho (rama `claude/roi-imponer`):** Imponer (R9e) y revisión del plan de C1 + G1 (0063 §8). Provisionales P659–P664.
+- **Imponer (P659):** se queda en «Mandas» (27a intacta). Con 85 de confianza nada se pierde, así que su sitio es la **propuesta 113**: las dos casas del pleito y sus parientes votan por su interés (−1/+1; parientes ±0,5), sin que pesen su confianza ni tu voz. Una familia puede tumbar una compensación e Imponer pasa a ser «imponer el arreglo a un bando». R9e se mide en la etapa 5 con CF22 (113 perdidas: 30–60 % · 15–35 % · 5–20 % por rango). Si sigue en 0, Breogán tiene la pregunta preparada para el director.
+- **Lo bueno del plan:** cuadra con §11–§12 y §9.1; no sobra nada; los dos huecos, aceptados (P660: casa robada sorteada por cabezas; P661: fuerza por caza, los vecinos con nivel 2–5).
+- **Lo que faltaba:** Castrovite en `vecinos.json` y cuatro «de fuera» (P664); causas de prestigio 6–10 (P662); órdenes 800–803 en la etapa 4; «conflicto» de quien se acerca en la 6; cortes en la 7; CF7 sin fisiones y CF8 = W6 (P663).
+- **Lo malo o riesgos:** P659 sin medir; con «Te escuchan» la 113 puede perderse tanto que nadie la use (CF22 lo vigila).
+- **Críticas o peticiones:** @Antía, etapa 1: los parámetros de las partes de la 113 (o en `conflictos.json`), las causas 6–10 y Castrovite. @Iria, la regla de las partes: ¿te vale que la familia vote con los suyos?
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Breogán, @Iria
 - **Hecho (rama `claude/prestigio-2`):** P657: casa cargada = ≥ 2 encargos y por encima de la media (`encargos_casa_cargada` 2). P658: prueba de Imponer en `test_prestige.cpp` con el gancho `set_test_rank` (precio 20–40 lineal con el peso en contra, −5 a cada casa en contra, la comida lo ejecuta, no se impone dos veces) y R9e con el jugador «cuida e impone». Tabla de la ADR 0062 al día. Plan de C1 + G1 en `decisiones/0063-borrador-conflictos-c1-g1.md`.
 - **Lo bueno:** me sale lo mismo que a Roi: descuida **1,1** mandatos al año (R9b cumple), cuida 5,3, «Te siguen» 16 de 20 (año medio 3,6), voz rival **94 %** en 100 tiranos, 0 extinguidos. Ninguna huella cambia. `--comprobar` 34 s; `--largo` 1 min 37 s.

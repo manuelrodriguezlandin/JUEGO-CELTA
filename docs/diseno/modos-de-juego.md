@@ -223,7 +223,7 @@ El rango sale de la **confianza media de las casas** (la de 0028, ponderada como
 | **Te oyen** | menos de 30 | Ordenar lo común, encargar y proponer. **No puedes mandar.** Los encargos se rechazan a menudo |
 | **Te escuchan** | 30–64 | **Mandar** un encargo rechazado, pagando prestigio |
 | **Te siguen** | 65–84 | El plan de defensa se reparte sin encargo (cada uno a su papel); insistir en la asamblea cuesta la mitad de confianza; los encargos de explorar y vigilar solo se rechazan por una razón fuerte (enfermo en casa, la siega) |
-| **Mandas** | 85 o más | **Imponer** una votación perdida; lanzar una incursión sin asamblea. **Licencia creativa** (§4.10.7) |
+| **Mandas** | 85 o más | **Imponer** una votación perdida (en la práctica, la de un pleito que una familia tumba: con 85 las demás votaciones salen solas; P659); lanzar una incursión sin asamblea. **Licencia creativa** (§4.10.7) |
 
 - **Al empezar Castrolandín** se está en «Te escuchan» (las casas llegan con la confianza de la asamblea, en torno a 55).
 - **Umbrales medidos (P656, provisional):** 65 y 85 en vez de 55 y 75, porque las casas llegan a 55 y quien cuida sube unos 3–4 puntos al año: «Te siguen» llega del 3.º al 5.º año (16 de 20 partidas) y «Mandas» hacia el 7.º–11.º (6 de 8 partidas de 15 años).

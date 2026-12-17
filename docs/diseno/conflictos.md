@@ -198,7 +198,7 @@ Con los rebaños de partida (3 vacas, 10 ovejas y cabras y 2 cerdos por casa, `e
 | **Escuchar a las dos casas** | Cualquier momento | — | Nada | Ves sus versiones, los testigos y quién es pariente de quién | — |
 | **Mediar** | M1 o M2 | Te oyen | Nada si sale (+4 prestigio, P444) | Arreglo o compensación ×1,3 (Te oyen), ×1,6 (Te escuchan), ×2 (Te siguen), ×2,5 (Mandas); pelea y ruptura ×0,5 | Si falla: −3 prestigio |
 | **Dar la razón a una casa** (dentro de mediar) | M2 | Te escuchan | La otra casa te escucha menos (−3 a −6 de confianza; −1 si los testigos te respaldan) | Compensación a favor de quien eliges ×2 | Sin testigos, puedes equivocarte: si luego se sabe, −5 prestigio |
-| **Llevarlo a la asamblea** | M2 (o llamar una fuera de estación: ordenar) | — | Nada si sale; insistir cuesta confianza (0028) | Proponer compensación, deslinde o apartar; si sale, la casa acata según su confianza (≥ 90 % con 50 o más) | Si pierde, sigue a M3 |
+| **Llevarlo a la asamblea** | M2 (o llamar una fuera de estación: ordenar) | — | Nada si sale; insistir cuesta confianza (0028) | Proponer compensación, deslinde o apartar; si sale, la casa acata según su confianza (≥ 90 % con 50 o más). Las dos casas del pleito y sus parientes votan por su interés, sin que pesen su confianza ni tu voz (P659) | Si pierde, sigue a M3; con «Mandas», puedes **imponerla** (27a) |
 | **Zanjar** (decidido, 29c; §6.2) | M1–M3, escala A | Te siguen | 10 · 15 · 20 · 25 de prestigio según el peso | Tu arreglo se acepta y el conflicto se cierra | Una casa que casi no confía en ti puede negarse: pagas la mitad y sigue (§6.2) |
 | **Pedir a un vecino que medie** (31a; B y C) | M2 | Te escuchan | Un regalo al que media (comida de la reserva o de una casa, encargo) | Compensación o arreglo ×1,5 con mediador de un tercer castro emparentado con los dos | Si el vecino no tiene parentesco con la otra parte, no acepta |
 | **Pagar la compensación** | M2 | — | De la **reserva común** (ordenar, si una norma la creó) o **pedírselo a una casa pariente** (encargar: puede decir que no) | Cierra con compensación; la casa señalada queda en deuda con quien pagó | Vacía la reserva o carga a una casa |
@@ -554,6 +554,7 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 | CF19 | Mediaciones de un vecino | 0,1–0,3 al año; sin jugador, ≥ 1 en 10 años en el 80 % de las partidas | Sin medir |
 | CF20 | Coste de los vecinos | ≤ 5 ns por persona-día (dentro de CF14) | Sin medir |
 | CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
+| CF22 | Propuestas 113 que se pierden, por rango (P659); con ellas, R9e del mando | «Te escuchan» 30–60 % · «Te siguen» 15–35 % · «Mandas» 5–20 %; R9e: 1–3 imposiciones en 15 años | Sin medir (etapa 5) |
 
 - **Herramienta:** `galsim_conflict_criteria --semillas 200 --anios 50 --comprobar` (como las demás: `--detalle SEMILLA`, `--solo CF6,CF15`), con jugadores automáticos para CF9, CF10 y CF15 («no intervenir», «mediar siempre», «mediar solo lo grave», «zanjar lo grave»). Las W de la guerra van en la misma herramienta (`--guerra`).
 
