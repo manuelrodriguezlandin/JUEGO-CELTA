@@ -1583,7 +1583,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         if (copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
             for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
                 if (a.slot != slot_) continue;
-                passing += a.motive == approach_code::kChat      ? "; " + lower_first(chat_phrase(a))
+                passing += a.motive == approach_code::kChat      ? "; " + (a.detail <= chat_code::kComes ? lower_first(chat_phrase(a)) : chat_phrase(a))
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"
                                                                 : std::string();

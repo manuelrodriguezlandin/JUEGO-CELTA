@@ -230,6 +230,7 @@ struct Line {
     std::string measured;
     bool measurable = true;
     bool met = true;
+    bool known = false;  // a known failure (P610): shown as such, not counted by --comprobar
 };
 
 double pct(double num, double den) { return den > 0 ? 100.0 * num / den : 0.0; }
@@ -456,10 +457,21 @@ int main(int argc, char** argv) {
                             static_cast<long long>((all[k] - hunger[k] - chest[k]) - (all[0] - hunger[0] - chest[0])));
             }
         }
-        lines.push_back({"C3c", "escasez frente a normal: de 0 a +15 % de muertes", fmt("%+.1f %%", scarce), true,
-                         scarce >= 0 && scarce <= 15});
+        // P610: C3c is the food alone (--sin-necesidades --sin-zonas), 0 to +15 %, a known
+        // failure until the drift since 0037 is found; C3d is everything on, 0 to +25 %
+        // (hunger with tiredness and mal de pecho on top). Other mixes: shown, not checked.
+        if (!g_needs && !g_zones) {
+            lines.push_back({"C3c", "comida sola: escasez frente a normal, de 0 a +15 % de muertes (fallo conocido, P610)",
+                             fmt("%+.1f %%", scarce), true, scarce >= 0 && scarce <= 15, true});
+        } else if (g_needs && g_zones) {
+            lines.push_back({"C3d", "con todo encendido: escasez frente a normal, de 0 a +25 % de muertes (P610)",
+                             fmt("%+.1f %%", scarce), true, scarce >= 0 && scarce <= 25});
+        } else {
+            lines.push_back({"C3c", "escasez frente a normal con necesidades o zonas solo a medias (C3c pide las dos apagadas, C3d las dos encendidas)",
+                             fmt("%+.1f %%", scarce), false});
+        }
         const double more = pct(acorn_more, pairs);
-        lines.push_back({"C3d", "la bellota pesa más en la energía del año malo que en la del normal en ≥ 80 % de los pares",
+        lines.push_back({"C3e", "la bellota pesa más en la energía del año malo que en la del normal en ≥ 80 % de los pares",
                          fmt("%.1f %%", more), true, more >= 80});
         const double work = w_normal > 0 ? 100.0 * (1.0 - w_bad / w_normal) : 0.0;
         lines.push_back({"C4", "año malo: el trabajo de los adultos de abril a julio del año 2 baja un 5–25 %",
@@ -586,9 +598,9 @@ int main(int argc, char** argv) {
     bool all = true;
     std::printf("Criterios de la comida (%d semillas, %d pares)\n", seeds, pairs);
     for (const Line& l : lines) {
-        const char* mark = !l.measurable ? "  ·  " : l.met ? " OK  " : " NO  ";
+        const char* mark = !l.measurable ? "  ·  " : l.met ? " OK  " : l.known ? " NO (fallo conocido) " : " NO  ";
         std::printf("%-4s%s%s: %s\n", l.id.c_str(), mark, l.text.c_str(), l.measured.c_str());
-        if (l.measurable && !l.met) all = false;
+        if (l.measurable && !l.met && !l.known) all = false;
     }
     if (check && !all) {
         std::printf("Hay criterios que no se cumplen.\n");

@@ -524,9 +524,10 @@ int main(int argc, char** argv) {
                 static_cast<long long>(with.acorn_years), static_cast<long long>(with.full_before_mid_nov));
 
     const double mass_per_year = static_cast<double>(without.mass_nights) * per;
+    const double mass_with = static_cast<double>(with.mass_nights) * per;
     const double chest_per_10 = static_cast<double>(without.chest_after) * per * 10;
-    std::printf("  P593 (sin zonas): noches con 4 o más casas sin fuego %.2f al año; muertes por mal de pecho en los 20 días siguientes %.2f cada 10 años\n",
-                mass_per_year, chest_per_10);
+    std::printf("  P593: noches con 4 o más casas sin fuego %.2f al año sin zonas y %.2f con las sugeridas; muertes por mal de pecho en los 20 días siguientes %.2f cada 10 años\n",
+                mass_per_year, mass_with, chest_per_10);
     std::printf("  P592: franjas en el robledal de casas con el almacén lleno: %lld; comida del monte de octubre-noviembre (con la bellota): %7.0f → %7.0f kcal\n",
                 static_cast<long long>(with.full_house_slots), without.autumn_wild * per, with.autumn_wild * per);
 
@@ -567,7 +568,8 @@ int main(int argc, char** argv) {
          run_without <= 500 && run_with <= run_without},
         {"Z10c", "P593 (tope de daño): sin zonas, <= 1 muerto por mal de pecho cada 10 años en los 20 días tras una noche con 4 o más casas sin fuego",
          chest_per_10 <= 1},
-        {"Z10d", "P593: sin zonas, noches con 4 o más casas sin fuego <= 1 al año de media", mass_per_year <= 1},
+        {"Z10d", "P593, P609: noches con 4 o más casas sin fuego, sin zonas <= 2 al año de media y 0 con las zonas sugeridas",
+         mass_per_year <= 2 && with.mass_nights == 0},
         {"Z13", "P592: bellota el 1-XII con zona 6-8 semanas en años normales y 2-5 con factor < 0,3; nadie de una casa llena en el robledal; más comida del monte en otoño",
          acorn_normal >= 6 && acorn_normal <= 8.5 && (with.acorn_years_poor == 0 || (acorn_poor >= 2 && acorn_poor <= 5)) &&
              with.full_house_slots == 0 && with.autumn_wild >= without.autumn_wild},

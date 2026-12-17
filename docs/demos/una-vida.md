@@ -10,18 +10,19 @@ Juegas como una persona de Castrolandín: no mandas en el castro, vives, trabaja
 ```
 
 1. Elige quién eres entre tres tarjetas (`elegir 1|2|3`) o mira a todos con `ver-todos` y coge a quien quieras con `llevar <nombre>`. No se elige su edad, su familia, su salud ni su casa.
-2. `seguir` deja correr el tiempo hasta que pase algo; `hasta-que-acabe` termina la tarea; `esperar noche`, `esperar lluvia` o `esperar <nombre>`.
-3. `hacer <tarea> [en <lugar>]`, `ir <lugar>`, `descansar`, `hablar <persona> como-esta|ayuda|cuidame`, `no-comer`, `comer-poco`, `secarse`, `aguantar`.
+2. `seguir` deja correr el tiempo hasta que pase algo; `hasta-que-acabe` termina la tarea; `esperar noche`, `esperar lluvia` o `esperar <nombre>` dejan pasar el tiempo haciendo lo tuyo (no lo cambian por «descansar») y solo se paran por lo que pide respuesta: «quédate conmigo», una petición de ayuda, la asamblea, tu cuerpo o tu casa (P589).
+3. `hacer <tarea> [en <lugar>]`, `ir <lugar>`, `descansar`, `hablar <persona> como-esta|ayuda|cuidame` (vale el número, el nombre o el nombre como sale en pantalla: `hablar Albura [7] ayuda`), `no-comer`, `comer-poco`, `secarse`, `aguantar`.
 4. `rutina tarde recolectar en bosque` fija lo que haces cada tarde desde mañana; `rutina` las enseña.
 5. `casa` dice dónde está cada uno de los tuyos; `yo`, cómo estás y lo que sabes hacer; `dias 10` vive diez días seguidos.
-6. Por la noche: `dormir`, `dormir-aqui` o `velar`. `guardar <nombre>` y `--cargar` siguen la partida.
+6. Por la noche: `dormir`, `dormir-aqui` o `velar`. De día, `dormir` es echarte hasta mañana: la primera vez te dice qué dejas («Si te echas ahora, dejas: moler en casa · acarrear en el bosque»), y la segunda lo hace (P589). `guardar <nombre>` y `--cargar` siguen la partida.
 
-**En qué fijarse:** solo la primera charla del día corta el tiempo; las demás salen «al pasar». Quien se te acerca está donde estás tú. Un niño pequeño nunca se queda solo. Las órdenes del organizador (`proponer`, `gente`, `zona`, `encargo`) no existen en este modo y te lo dice.
+**En qué fijarse:** solo corta el tiempo la primera charla del día de alguien de fuera de tu casa; las de tu casa salen en una línea («Arquius [92] se sienta contigo junto al fuego»), como mucho una al día (P586). Nadie se te acerca dos veces el mismo día ni vuelve a charlar antes de 3 días (P585), y la frase de la charla cambia de un día a otro (seis de fuera, tres de casa, P588). «Quédate hoy conmigo» llega antes de salir y nunca si estás tú en cama (P590). Quien se te acerca está donde estás tú. Un niño pequeño nunca se queda solo. Las órdenes del organizador (`proponer`, `gente`, `zona`, `encargo`) no existen en este modo y te lo dice.
 
 ## Cifras (20 partidas de 2 años)
 
-- Cosas que te pasan al día: 2,04 (charla 1,02 · alguien te pide ayuda 0,74 · lo tuyo 0,20); días sin nada, 3,4 %.
-- El tiempo se corta 1,76 veces al día (antes 2,13); las charlas al pasar, sin corte, son 0,28 al día.
+- Cosas que te pasan al día: 1,63 (antes de la QA 3, 2,14; el objetivo baja a 1,5 mientras las charlas no tengan tema, P587); días sin nada, 9,2 %.
+- El tiempo se corta 0,90 veces al día (antes 1,29; el objetivo es 1–3: ver «Lo que aún no está»); charlas de tu casa, 49 % (tope 40 %).
+- Peticiones de ayuda: 3,1 al mes (antes 3,2), ninguna a quien lleva dos franjas mojándose a la intemperie.
 - Un niño de menos de 6 años sin nadie de 8 o más en su sitio: 0 de 94 208 franjas, también con decisiones al azar.
 - Coste: 50 ns por persona y día con «Una vida»; un día en el texto, 0,14 ms.
 
@@ -70,7 +71,9 @@ En «Una vida» no hay organizador: solo ves y haces lo que Comea («casa», «y
 
 ## Lo que aún no está
 
-- Las charlas aún no llevan tema: «se te acerca a charlar un rato». El diseño con temas, «lo que sabes» y compromisos ya está (`diseno/conversacion.md`, P530–P538) y es M2.
+- Ya hecho tras la tercera QA (17-12, rama `claude/vida-qa3-arreglos`): lo de arriba (P585–P591); la noche dice «Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha» y `casa` lo explica (desde el 1 de abril una casa con comida para unos meses pero no hasta la siega se raciona sola, al 80 %: no era un fallo de la comida, era que el texto no lo decía); «Nace Reburra [153], de Albura [56].»; «hoy otros han hecho lo que te tocaba» solo si hoy dejaste algo; `yo` sin la cabecera repetida y en segunda persona; `hablar` solo con quien está contigo de verdad (mismo castro, mismo sitio y, en casa, tu casa); el parte solo da por dejado lo que se te enseñó como esperado (en las franjas que pasan solas, «(dejas cuidar)»).
+- Con los topes de P585 y P586 las charlas bajan y el tiempo se corta 0,90 veces al día, por debajo del 1 de CH5, y las de tu casa son el 49 % (CH8 pide ≤ 40 %). Bajar las de casa a ese 40 % deja R2 en 1,46. Lo decide Roi.
+- Las charlas aún no llevan tema. El diseño con temas, «lo que sabes» y compromisos ya está (`diseno/conversacion.md`, P530–P538) y es M2.
 - Ya hecho tras la segunda QA (17-12, rama `claude/vida-qa2`): la ayuda solo la pide quien está contigo en ese momento, con una tarea de la lista (labrar, sembrar y escardar, segar y trillar, moler, hilar y tejer, acarrear, recolectar y construir), la misma persona no repite antes de 7 días y entre todas como mucho 2 por semana (unas 3,7 al mes); nunca a ti enferma, con catarro reciente o muy cansada. «¿Cómo estás?» solo sale si estás enferma, con catarro reciente o muy cansada en ese momento («Te hemos visto mal» o «Se te ve rendida»), no se repite en 3 días salvo que empeores y no corta el tiempo si tu cuerpo ya lo cortó ese día. Tras `--cargar` se va directo a tu franja; `fin` sin vivir el día dice «noche del…»; `casa` de noche dice dónde duerme tu casa esa noche; «Hoy has dejado sin hacer» va en una línea; `hablar` con alguien que no está no gasta la franja; `dormir` de día deja correr el día hasta la noche parándose en lo importante.
 - Con menos peticiones de ayuda había menos cosas al día (1,67 de media, por debajo del objetivo de 2 a 6); Roi subió las charlas a 0,7 (P582) y ahora salen 2,18 al día, con 1,31 cortes (20 semillas × 2 años).
 - Ya hecho tras la demo (17-12, 7:50): las novedades van por fecha, lo tuyo sale primero y en segunda persona («Has cogido un catarro»), el recién nacido sale con su nombre, y en El común «seguir hasta aviso» se corta cuando a una casa le queda comida para dos semanas o una (P522).

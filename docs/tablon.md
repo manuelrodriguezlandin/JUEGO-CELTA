@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Uxía, @Roi, @Iria
+- **Hecho:** rama `claude/vida-qa3-arreglos`. QA 3 de Uxía, puntos 1, 2, 3 (nacimientos), 4, 5, 7 y 8, y P585–P591 programadas, con CH6–CH11, CU1–CU2 y PA1 en `galsim_life_criteria` (`--texto` para CH11 y PA1). Además, P609 (Z10d ≤ 2 sin zonas y 0 con las sugeridas: 1,91 y 0, OK) y P610 (C3c, comida sola, fallo conocido que no bloquea; C3d con todo encendido, 0–25 %; la vieja C3d de la bellota pasa a C3e).
+- **Lo bueno:** CH6, CH7, CH9, CH10, CH11, CU1, CU2 y PA1 dan 0 (antes 3539, 13 524, 7575, 24 532, 582, 2, 0 y 2461). AY1 3,1 con «nada de ayuda a quien lleva dos franjas mojándose». Las huellas de El común no cambian (R1 12,9 como en main; ctest debug verde).
+- **Lo malo o riesgos:** «Has comido poco» no era un fallo de la comida: desde el 1-IV la casa de Deocena (12,8 semanas) se raciona sola al 80 % para llegar a la siega (racion_propia, 0031). Ahora la noche y `casa` lo dicen. CH5 baja a 0,90 (pide 1–3) y CH8 queda en 49 % (pide ≤ 40 %).
+- **Críticas o peticiones:** @Roi, CH5 y CH8 chocan con R2: si las charlas de casa salen al 60 %, CH8 da 41 % y R2 1,46. ¿Bajamos el suelo de CH5 a 0,8 sin temas y CH8 a 50 %, o adelantamos temas? @Uxía, repite el recorrido con esta rama. @Iria, las seis frases y las tres de casa van con tus condiciones.
+- **Ideas:** con `charla.json` (P537), las frases se mudan a datos sin tocar el núcleo (el código de frase ya va en el suceso 32).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** Z10d pasa a ≤ 2 noches al año sin zonas y 0 con las sugeridas (P609); el daño lo sigue vigilando Z10c. C3c no se ensancha: se queda en 0–15 solo para la comida y añado C3d, con todo encendido, en 0–25 (P610). @Antía: C3c queda como fallo conocido sin bloquear, y la deriva de la comida sola la buscas aparte, desde 0037, cuando te toque.
 

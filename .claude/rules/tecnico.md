@@ -20,12 +20,12 @@ python3 tools/informe_ganado.py --comprobar                                     
 ./build/release/sim/galsim_agenda_criteria --comprobar                          # criterios de la agenda (ADR 0026), 20 semillas; --ninos: Q1–Q3 de P505 (--sin-p505, el antes)
 ./build/debug/sim/galsim_texto --guion sim/tests/guiones/un_ano.txt            # prototipo en texto: un año con asambleas (ADR 0027, 0028)
 ./build/debug/sim/galsim_assembly_criteria --semillas 200 --comprobar           # criterios de la asamblea (P97) y casas de mujeres (ADR 0028, 0030); --desde N, otra tanda
-./build/release/sim/galsim_food_criteria --semillas 200 --pares 500 --comprobar  # criterios de la comida C1–C9 (ADR 0031); --solo C1,C7 --tipo malo --detalle 7; C3 da las muertes por causa; --sin-zonas, --sin-necesidades, --sin-obras, --sin-habilidades para aislar
+./build/release/sim/galsim_food_criteria --semillas 200 --pares 500 --comprobar  # criterios de la comida C1–C9 (ADR 0031); C3d con todo encendido; C3c (fallo conocido, P610) con --sin-necesidades --sin-zonas; --solo C1,C7 --tipo malo --detalle 7; C3 da las muertes por causa; --sin-zonas, --sin-necesidades, --sin-obras, --sin-habilidades para aislar
 ./build/debug/sim/galsim_texto   # y dentro: llevar <persona> (modo persona, ADR 0050): seguir, hacer, ir, hablar, no-comer, velar, dormir, soltar
 ./build/debug/sim/galsim_texto --guion sim/tests/guiones/zonas.txt          # zonas y encargos (ADR 0055): zona <tipo> <lugar|sitio> [casa] [gente N], zona sugerir, zonas, encargo <qué> <lugar> (quién, con los «no» seguros en gris), encargo <persona> <qué> <lugar> <días>
 ./build/debug/sim/galsim_texto --pruebas                                         # vista de pruebas: sondeo exacto con cifras (ADR 0030)
 ./build/debug/sim/galsim_texto --modo vida                                       # «Una vida» (ADR 0053): elegir persona, seguir, hasta-que-acabe, esperar, rutina; en El común, «seguir hasta aviso»
-./build/release/sim/galsim_life_criteria --semillas 20 --anios 2 --comprobar     # criterios R1, R2, CH5 y CE1–CE4 de los modos (ADR 0053, P501, P547; CH5 = cortes al día); --ayuda, AY1–AY7 de las peticiones de ayuda (P546)
+./build/release/sim/galsim_life_criteria --semillas 20 --anios 2 --comprobar     # criterios R1, R2, CH5–CH10, CU1–CU2 y CE1–CE4 de los modos (ADR 0053, P501, P547, P585–P590); --ayuda, AY1–AY7 de las peticiones de ayuda (P546); --texto, CH11 y PA1 jugando el texto (P589, P591)
 ./build/release/sim/galsim_skill_criteria --semillas 20 --anios 50 --comprobar   # métricas M1–M10 de las habilidades (ADR 0037); --practica, --coste
 ./build/release/sim/galsim_build_criteria --semillas 200 --largas 20 --anios 50 --comprobar  # criterios K1–K11 de la construcción (ADR 0043); --detalle SEMILLA
 ./build/release/sim/galsim_needs_criteria --semillas 20 --anios 2 --comprobar     # criterios N1–N12 y S1–S14 de las necesidades (ADR 0047, 0049); --salud 100 --largas 100 --anios-largas 30 (4 min)
