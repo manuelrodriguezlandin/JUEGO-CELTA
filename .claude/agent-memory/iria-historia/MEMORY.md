@@ -158,3 +158,6 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - tp.revistas.csic.es: curl falla, WebFetch guarda el PDF (también Dialnet). Latin Library: justin/44.html, florus2.html, tacitus/tac.ger.shtml, caesar/gall5.shtml. Perseus Pliny NH 33 (1999.02.0137 chapter=21) con curl.
 - Bloqueados: um.es, revistas.udc.es, sge.usal.es, revistascientificas.us.es, traianvs.net, ugr.es, ap1.sib.uc.pt, doaj.org, doi.org, elbierzodigital.
 - Vigilar: «el regalo obliga» aplicado al huésped (Tácito Germ. 21 dice lo contrario); Estrabón III 3, 7 citado para redistribución; plata recortada en el 300 a. C.; ferias en el Hierro.
+
+## 17-12 (banco de frases de M2, `diseno/conversacion-frases.md`)
+- Vigilar en frases: fases de la luna como fecha (el núcleo no las tiene), «parva»/era (sin era conocida), ritos funerarios (desconocidos), y que la frase no afirme fauna o caudal que el núcleo no simula. El validador de §3.8 sin tildes confunde «más» con «mas».
