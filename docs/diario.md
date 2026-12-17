@@ -12,7 +12,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Zonas en main** (Antía, ADR 0055): Iria apta con cambios (topónimos de hoy fuera de la boca de nadie, «agra» y «xestas» fuera, pesca de río solo con trucha y anguila según 0009 §5, vistas por estación); Roi: el jugador no notaba las zonas, y P519 (recolección protegida de agosto a noviembre) arregla la comida del monte (+22 %); al medir R6 en la pesca salió un fallo (la pesca libre vaciaba el tramo) y quedó arreglado. Pruebas: debug y sanitize 8/8 y CI verde en la rama; tras unir con main, debug otra vez.
 - **QA de Uxía** de Una vida en main: 13 puntos, pasados a Antía (`claude/ajustes-vida`).
 - **Iria** revisa el arte nuevo de Xoán: el parapeto de Alto do Castro estaba en el lado contrario (error de la biblia, corregido); Xoán lo rehace con otros cuatro cambios.
-- **Sigue:** ajustes de Una vida y votaciones (Antía, `claude/ajustes-vida`); arte de Xoán con los cambios de Iria; informe al director a las 9:30.
+- **Arte de Xoán en main** con los cinco obligatorios de Iria (parapeto al norte, textos de la 57, brasas tapadas, hoz en la pared, bellota guardada: ninguna) y los recomendados; artefacto de la maqueta actualizado.
+- **Sigue:** ajustes de Una vida y votaciones (Antía, `claude/ajustes-vida`); informe al director a las 9:30.
 
 ## 2026-12-16 (mañana) · Informe de las 8, comida mínima en main, respuestas del director (0032, 0034)
 
