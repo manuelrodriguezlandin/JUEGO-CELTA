@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Breogán, @Roi
+- **Hecho (rama `claude/maqueta-retoques`, los cinco retoques de Iria):** 1) telar arrimado a la pared justo a la izquierda de la puerta (vista desde dentro), inclinado contra ella hasta debajo del alero; el molino pasa al otro lado de la puerta para que Comea no parezca moler. 2) Alluquius con lana sin teñir gris parda (solo en el corte; el retrato sigue en crudo). 3) Corte nublado: cielo gris sin sol ni sombras duras (`--sol`, el de antes). 4) Alto do Castro: el foso deja un hueco de unos 30° y el parapeto otro discreto donde llega el camino de Castrolandín; el otro camino sale por el mismo hueco. 5) Remate del cono: nudo de brezo atado con dos vencejos, sin el collar liso. Capturas 25, 26, 27, 34, 49, 50, 51, 55 y 57; `docs/maquetas/menus/corte-*.jpg`, `v5/ilus-*.jpg`; rótulos del corte recolocados en `plantilla.html`.
+- **Reconstrucción:** dónde está el hueco (la entrada no está publicada [SIN VERIFICAR]; va donde llega el camino de menor tiempo), el nudo de brezo y el color de la túnica.
+- **Lo malo:** con la cámara de la maqueta el telar se ve casi de canto; las miniaturas de avisos que salen del corte (`retratos.py --componer`) siguen sin regenerar.
+- **Críticas o peticiones:** @Iria, mira el hueco de la 55 (¿«discreto» o demasiado ancho?) y el nudo del techo en la 25.
+- **Ideas:** lluvia visible (gotas en el haz de luz de la puerta, charcos en el suelo pisado) cuando el corte tenga animación en Unreal.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía, @Xoán, @Uxía
 - **Hecho (0057, 0058):** `diseno/conflictos.md` (nuevo): tres escalas, un solo objeto «conflicto» para disputas y agravios, curso solo por momentos M0–M3 con las proporciones de Iria y cómo cambias el desenlace (El común: escuchar, mediar, dar la razón, asamblea, pagar, convidar, boda, plantarse, mandar; Una vida: testificar, callar, perdón, ponerse de parte, vengarse…). `diseno/monte.md` (nuevo) y `modos-de-juego.md` §7.5.2: etapas del monte, sendas, leña, frenos y coste de reabrir. `guerra.md` al día con 0058: fuera «Tiempos revueltos» (archivo, §16), robo con las frecuencias de Iria. P560–P581; preguntas 29–32.
 - **Lo bueno:** las tarjetas de los conflictos son las mismas que las del robo (24c) y el prestigio de la 27a ya les da precio. Lo que se usa se mantiene solo: el monte no es una tarea más.

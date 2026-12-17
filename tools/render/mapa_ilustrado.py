@@ -578,7 +578,32 @@ def render(world, name, seed=0):
 
     # ---- paths: pale worn earth between inked edges
     path_polys = []
-    for i, (pname, pts) in enumerate(world.paths):
+    # Alto do Castro's gate: where the path from Castrolandín crosses the drawn parapet ring (70 x 56 site
+    # metres, scaled by E). Its entrance is not published [SIN VERIFICAR] (alto-do-castro.md), so the map only
+    # leaves a discreet gap there, in the parapet and the ditch (Iria, 17-12); the other path to the old castro
+    # is led to the same gap instead of crossing the bank.
+    ax_, ay_ = world.A
+
+    def ring_r(q):
+        return math.hypot((q[0] - ax_) / (E * 70), (q[1] - ay_) / (E * 56))
+
+    gate = 0.0
+    for pname, pts in world.paths:
+        if pname == "C-A":
+            rr = np.array([ring_r(q) for q in pts])
+            i_ = next(i for i in range(len(rr) - 1) if (rr[i] - 1) * (rr[i + 1] - 1) <= 0)
+            gate = math.atan2((pts[i_][1] - ay_) / (E * 56), (pts[i_][0] - ax_) / (E * 70))
+
+    def gate_pt(rr):
+        return (ax_ + rr * E * 70 * math.cos(gate), ay_ + rr * E * 56 * math.sin(gate))
+    paths_drawn = []
+    for pname, pts in world.paths:
+        if pname == "A-NE":                                    # starts in the castro: out through the gate
+            rr = np.array([ring_r(q) for q in pts])
+            k0 = int(np.argmax(rr >= 1.3))
+            pts = np.vstack([[gate_pt(0.6), gate_pt(1.0), gate_pt(1.3)], pts[k0:]])
+        paths_drawn.append((pname, pts))
+    for i, (pname, pts) in enumerate(paths_drawn):
         p = mapa.wobble(np.array([P(*q) for q in pts]), 2.0 * k, 40 + i)
         path_polys.append([tuple(map(float, q)) for q in p])
         main = pname in ("C-A", "C-rio")
@@ -688,19 +713,27 @@ def render(world, name, seed=0):
     # it; a parapet from west to south by the north and the east (higher on the north); the croa,
     # 50 x 40 m, and two terraces stepping down to the west, of
     # 35 and 20 m, the gentle slope it grew over. Site metres from the middle of the whole, x east.
-    ditch = [L(ax, ay, 75 * math.cos(a), 61 * math.sin(a)) for a in np.linspace(math.radians(70), math.radians(70 + 320), 60)]
+    # The ditch round almost all of it: a gap of some 30 degrees at the gate (where the path comes in).
+    ditch = [L(ax, ay, 75 * math.cos(a), 61 * math.sin(a)) for a in np.linspace(gate + math.radians(15), gate + math.radians(345), 60)]
     thick(d, ditch, (7 if near else 4.5) * k, (70, 56, 40, 255))
     thick(d, ditch, (3.4 if near else 2.0) * k, (126, 112, 92, 255))
     # The parapet runs from west to south the long way, by the north and the east (three quarters of
     # the ring), higher and broader on the north, the side that looks to Castrolandin; the south-west is
     # open (terraces to the west, the scarp to the south). Drawn in short runs so its width can grow.
     angs = np.linspace(math.radians(272), math.radians(172 + 360), 64)
+
+    def near_gate(a, deg):
+        return abs((a - gate + math.pi) % (2 * math.pi) - math.pi) < math.radians(deg)
     ring = [L(ax, ay, 70 * math.cos(a), 56 * math.sin(a)) for a in angs]
     north = [1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5 for a in angs]
     for base_w, col in (((12 if near else 6) * k, (132, 104, 70, 255)), ((5 if near else 2.6) * k, (170, 146, 104, 255))):
         for i in range(len(ring) - 1):
+            if near_gate(angs[i], 3.0) or near_gate(angs[i + 1], 3.0):   # a discreet gap where the path comes in
+                continue
             thick(d, ring[i:i + 2], base_w * 0.5 * (north[i] + north[i + 1]), col)
     for a in np.linspace(math.radians(276), math.radians(170 + 360), 26 if near else 16):     # hachures down the outer face
+        if near_gate(a, 9.0):
+            continue
         f = 1.0 + 0.8 * max(0.0, math.sin(a)) ** 1.5
         p0 = L(ax, ay, (70 + 1.5 * f) * math.cos(a), (56 + 1.5 * f) * math.sin(a))
         p1 = L(ax, ay, (70 + 6 * f) * math.cos(a), (56 + 5 * f) * math.sin(a))
