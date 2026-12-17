@@ -118,3 +118,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Latin Library funciona con curl: `caesar/gall6.shtml` (BG VI 23: jefes de guerra, latrocinia, voluntarios), `caesar/bc1.shtml` (BC I 44: lucha «rari dispersique» a la lusitana; `civ1` no existe), `tacitus/tac.ger.shtml` (Germ. 7 y 11: «audiuntur… suadendi magis quam iubendi»), `livy/liv.28.shtml` (XXVIII 21, Corbis y Orsua). LacusCurtius Estrabón `Strabo/3C*.html` (III 3, 6–7). Perseus por sección de Apiano da «invalid query». rua.ua.es bloqueado.
 - Me corregí: las estatuas de guerreros NO son «de la fase final»: fecha [DEBATIDO] (ss. V–IV a cambio de era). Vigilar también: *deditio* no es trato; «no hay destrucciones» = falta de prueba.
 - Pendiente: entrada del códice «¿Quién mandaba en un castro?» cuando el director responda la 27.
+
+## 17-12 (zonas, P510–P521 de Roi)
+- Apta con cambios, sin veto; notas en las filas P510–P513 de `provisionales.md`. Postura 28: b, con matiz (la costumbre trae leña sola; noches sin fuego raras).
+- Cifras útiles: mampostería en seco 2,1–2,4 t/m³; casa de piedra 13–21 m³ (central 19); leña biblia 15 kg/h (8–25), 6–20 kg/día por casa; bellota 10 kg/h (5–20), todo equilibrio. Vecería de *Q. robur*: Białowieża y Southampton solo vistos en buscador.
+- «agra» seguía en la maqueta §7.5.1 (ya lo había señalado): vigilar que no vuelva; en `data/zonas.json` de `claude/zonas` sigue `agra_de_abajo`.

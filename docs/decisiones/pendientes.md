@@ -172,8 +172,8 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
     - **Qué verías:** los montones crecen; nadie pasa frío por falta de leña.
     - **Qué supone:** la partida sin zonas queda como hoy; marcar zonas apenas cambia lo que sientes al jugar. Las zonas se quedan en adorno.
   - **b) ★ Se gasta, y la gente se apaña sola, pero peor.**
-    - **Qué es:** cada noche se quema leña y las obras gastan piedra. Sin zonas, cuando la leñera queda para menos de 7 días la gente va a por leña por su cuenta, quitando horas a otras cosas; y alguna noche de invierno hay casas sin fuego (4 °C menos de abrigo, no se secan: más catarros). Con las zonas bien puestas, la leñera aguanta y las obras van más rápido.
-    - **Qué verías:** en invierno, «Leña: para unos 12 días» en la barra; avisos como «Falta leña: van a por ella Vecius y Anderca» o «La casa de Boutius pasa la noche sin fuego»; la leñera y el montón de piedra crecen y bajan en el castro.
+    - **Qué es:** cada noche se quema leña y las obras gastan piedra. Sin zonas, la gente trae leña por costumbre y, cuando la leñera queda para menos de 7 días, va a por ella por su cuenta, quitando horas a otras cosas; en un invierno duro hay noches de «fuego pobre» (leña húmeda o tojo: menos calor y más humo, que agrava los catarros) y, muy rara vez, una casa sin fuego por un temporal, una enfermedad o falta de brazos. Con las zonas bien puestas, la leñera aguanta y las obras van más rápido.
+    - **Qué verías:** en invierno, «Leña: para unos 12 días» en la barra; avisos como «Falta leña: van a por ella Vecius y Anderca» o «En casa de Boutius arde leña húmeda: mucho humo»; la leñera y el montón de piedra crecen y bajan en el castro.
     - **Qué supone:** la zona ahorra horas y frío, pero la gente no es tonta y se las apaña sin ti; es lo que pediste («organizar y que sean más eficaces»).
   - **c) Todo depende de ti.**
     - **Qué es:** sin zona de leña nadie trae leña.
@@ -181,7 +181,7 @@ _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equil
     - **Qué supone:** la leña se vuelve una tarea que hay que vigilar siempre; castiga al jugador que aún no sabe.
 - **★ b, porque** hace que las zonas importen sin convertir la leña en una obligación: tu organización se nota en horas, frío y obras, y la comunidad sigue viva sin ti.
   - **Roi (jugabilidad):** b. La a deja las zonas en adorno y la c convierte la leña en una tarea que hay que vigilar.
-  - **Iria (historia):** pendiente.
+  - **Iria (historia):** b, con un matiz: una comunidad castreña no esperaba órdenes para traer leña ni guardar bellota; lo hacía por costumbre, todo el año. La c sería falsa, y la a también, porque la leña y la piedra se gastan. Sin zonas, el jugador debe notar trabajo perdido y algún invierno duro, no casas sin fuego por descuido (que esas noches sean raras y vengan antes con un «fuego pobre»). Guardar la bellota tiene base (As Laias, Crastoeiro).
   - **Antía (programación):** pendiente.
   - **Xoán (arte):** pendiente.
 - **Para el chat:** a) solo suma; **b) ★ se gasta y la gente se apaña sola, peor**; c) todo depende de ti.

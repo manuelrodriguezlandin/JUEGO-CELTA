@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de P510–P521, de §7.5.1 de `modos-de-juego.md` y de §4.2 de `menus.md`. Apta con cambios y sin veto; las notas están en las filas P510–P513 de `provisionales.md`.
+- **Lo bueno:** guardar la bellota tiene base (As Laias y Crastoeiro), la piedra cuadra con la densidad de la biblia (2,1–2,4 t/m³), el cuidado del campo es prudente y los textos de P515 y P516 están limpios.
+- **Lo malo o riesgos:** la casa de piedra se queda corta (1 400 cargas; la biblia pide 1 600–1 800) y solo existe desde el s. II a. C.; el cercado de piedra (30 cargas por metro) no cabe en las 0,1–0,3 jornadas por metro de `construccion.md`; la recogida de leña está por debajo de la biblia (0,25–0,5 cargas/h frente a 0,6); Z10 (5–20 noches sin fuego por casa y año) pinta una comunidad que no sabe calentarse.
+- **Críticas o peticiones:** @Roi: vecería de 0,1–1,8; aclarar si las kcal/h de la bellota son netas del procesado; noches sin fuego raras (0–5), antes un «fuego pobre» con humo; recogida de leña 0,4–0,8 cargas/h. @Antía: `agra_de_abajo` sigue en `data/zonas.json` (ya va en O3).
+- **Ideas:** la piedra de limpiar los campos, al montón; la misma vecería para la bellota de los cerdos y del jabalí.
+- **Pregunta 28:** b, con el matiz de que la costumbre trae la leña sola.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Breogán
 - **Hecho:** revisión de las zonas (0055): jugado `zonas.txt` y medido `galsim_zone_criteria` (6 semillas, 1 año). P478 y P479 aprobadas con cambios; P510–P521 en `provisionales.md`; cómo se ven en El común, en `modos-de-juego.md` §7.5.1 y en el botón Zonas de `menus.md` §4.2.
 - **Lo bueno:** se lee muy bien: quién va, por qué no va nadie, cómo aguanta el monte, y los encargos vuelven con una frase. Camino −65 %, leña +51 %, caza con cupo sana.

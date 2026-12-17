@@ -479,7 +479,7 @@ ZONAS DE CASTROLANDÍN · otoño                         [+ Marcar zona] [Sugeri
  Caza · El collado · 25 min                   hoy: nadie             0 de 2   ya está lo de este año
  Recolección · El robledal de la vaguada      hoy: Deocena, Comea    2 de 2   bellota: +3 semanas
  Campo · La ladera del sol · de Alluquius     hoy: Meiduena          1 de 1   bien cuidado
- Campo · El agra de abajo · sin casa          [Ofrecer a la casa de Burnus]
+ Campo · Las tierras de abajo · sin casa         [Ofrecer a la casa de Burnus]
  Piedra y barro · El xabre del cerro          hoy: nadie             0 de 1   en la siega no sobra nadie
  ──────────────────────────────────────────────────────────────────────────────────────────
  Leñera: para unos 12 días · Montón de piedra: 420 cargas (un zócalo) · Bellota: unas 3 semanas
