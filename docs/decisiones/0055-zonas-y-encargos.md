@@ -25,19 +25,22 @@ El director pidió poder marcar zonas de pesca, caza, cultivos, leña… «para 
 
 ## Criterios (`galsim_zone_criteria --semillas 50 --anios 2 --largas 20 --comprobar`, 24 s)
 
-«Sin zonas» es la partida de siempre; «con zonas», la propuesta de `zona sugerir` el primer día; los encargos, uno a un adulto al azar cada 10 días.
+«Sin zonas» es la partida de siempre; «con zonas», la propuesta de `zona sugerir` el primer día; los encargos, uno cada 10 días a un adulto al azar de los que no salen en gris (P518). Cifras tras la revisión de Iria y de Roi (P514–P521):
 
 | | Qué | Resultado (por año y castro) |
 |---|---|---|
-| Z1 | Camino a los campos por hora de trabajo | 6,0 → 2,3 min (−62 %) |
+| Z1 | Camino a los campos por hora de trabajo | 6,0 → 1,9 min (−68 %) |
 | Z2 | Leña por hora, camino incluido | 0,229 → 0,301 cargas (+31 %) |
-| Z3 | Leña y piedra | 1 412 → 2 157 cargas (+53 %); piedra 0 → 928 cargas |
-| Z4 | kcal por hora en caza, pesca y recolección; total | 86 → 92 (+7 %); 385 000 → 383 000 kcal (−1 %, dentro del ±5 %) |
-| Z5 | Descanso medio | 88,6 → 87,8 |
-| Z6 | Hambre (personas-día sin su ración) | 12,5 % → 12,5 % |
-| Z7 | R4: encargos rechazados | 27 % (y 10 % «después») |
-| Z8 | Zonas con menos gente de la pedida, con motivo | 36 % de las franjas; la siega, las obras o el ganado explican el 44 % |
-| Z9 | R6 (1.ª parte): caza con cupo, 20 años | la reserva más baja, 62 % de K |
+| Z3 | Leña y piedra | 1 412 → 2 110 cargas (+49 %); piedra 0 → 954 cargas |
+| Z4 | kcal por hora en caza, pesca y recolección; total (P519) | 85 → 99 (+16 %); 382 000 → 466 000 kcal (+22 %) |
+| Z5 | Descanso medio | 88,6 → 87,7 |
+| Z6 | Hambre (personas-día sin su ración) | 12,5 % → 12,4 % |
+| Z7 | R4: encargos rechazados, sin los que salen en gris (P518) | 15 % (y 14 % «después») |
+| Z8 | Zonas con menos gente de la pedida, con motivo | 43 % de las franjas; la siega, las obras o el ganado explican el 44 % |
+| Z9 | R6 (1.ª parte): caza y pesca con cupo, 20 años | la reserva más baja, 62 % de K en la caza y 64 % en la pesca |
+| Z11 | P514: campos de la propuesta cogidos a la primera | 100 % (453 de 453: la propuesta solo usa campos a 15 min o menos) |
+
+Una zona de caza o pesca que ha llegado a su cupo no recibe a quien va por su cuenta: trabaja el resto del lugar. Antes la pesca libre vaciaba el tramo de la zona (0 % de K a 20 años).
 
 R6 2.ª parte: con la zona no se puede cazar de más (el cupo para a la gente), así que queda para H1.5, con poblaciones por especie.
 

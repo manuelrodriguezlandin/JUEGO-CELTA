@@ -1119,16 +1119,16 @@
   {
    "id": "si_mucha_confianza",
    "tipo": "parametro",
-   "valor": 0.95,
+   "valor": 0.9,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
-   "nota": "Probabilidad del sí con mucha confianza de su casa (asamblea).",
+   "nota": "Probabilidad del sí con mucha confianza de su casa (asamblea). Solo cuenta para quien no dirá que no por algo que el organizador sabe (P518), y para los campos a más de minutos_campo_lejos (P514).",
    "certeza": "equilibrio"
   },
   {
    "id": "si_bastante_confianza",
    "tipo": "parametro",
-   "valor": 0.9,
+   "valor": 0.85,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con bastante confianza.",
@@ -1137,7 +1137,7 @@
   {
    "id": "si_poca_confianza",
    "tipo": "parametro",
-   "valor": 0.8,
+   "valor": 0.75,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con poca.",
@@ -1146,7 +1146,7 @@
   {
    "id": "si_sin_confianza",
    "tipo": "parametro",
-   "valor": 0.6,
+   "valor": 0.55,
    "unidad": "proporcion",
    "documento": "docs/diseno/modos-de-juego.md",
    "nota": "Con ninguna, o sin asamblea.",

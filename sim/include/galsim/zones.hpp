@@ -118,6 +118,7 @@ inline constexpr std::uint8_t kWhyNotAsked = 8;   // nobody asked (people = 0)
 inline constexpr std::uint8_t kHolds = 0;     // "el monte aguanta"
 inline constexpr std::uint8_t kStrained = 1;  // "se resiente"
 inline constexpr std::uint8_t kCleared = 2;   // "aclarado" / "agotado"
+inline constexpr std::uint8_t kQuotaDone = 3; // "ya está lo de este año": the quota is taken, the stock is fine (P515)
 // Answers.
 inline constexpr std::uint8_t kYes = 0;
 inline constexpr std::uint8_t kLater = 1;
@@ -386,6 +387,14 @@ public:
     // one zone per common kind on the best site (quality x effective time,
     // enough hectares), and a field for each house on the best free field site.
     std::vector<OrderRequest> suggested(const World& world, SettlementId settlement, std::int64_t day) const;
+    // After a "no" to a field (P514): someone of the house most likely to say
+    // yes (no field, with arms, the most trust), other than the house of
+    // `refused`; kNobody if none.
+    PersonId house_to_offer(const World& world, const Zone& zone, PersonId refused) const;
+    // The reason a person would surely say no to an errand today, for what the
+    // organiser knows (a baby, in bed, already out, no arms...; P518), or
+    // zone_code::kOk if the answer is still open (trust, the harvest).
+    std::uint8_t foreseen_no(const World& world, PersonId id, std::uint8_t errand, std::uint8_t place) const;
 
     const ZonesData& data() const noexcept { return data_; }
 

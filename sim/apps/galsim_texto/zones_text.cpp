@@ -113,7 +113,7 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
             }
         }
         case kWhyNobody: return "no queda nadie libre que pueda";
-        case kWhyQuota: return "el cupo prudente del año está cogido";
+        case kWhyQuota: return "ya está lo de este año";
         case kWhyCleared: return "el monte está aclarado";
         case kWhyNoHouse: return "ninguna casa lo ha cogido";
         case kWhyFeast: return "es día de fiesta";
@@ -189,8 +189,37 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             send_build(r, out);
             return;
         }
+        // «encargo <qué> <lugar>»: who could go, with the sure "no" in grey (P518).
+        if (words.size() == 2) {
+            std::optional<std::uint8_t> errand;
+            for (std::size_t e = 0; e < d.errands.size(); ++e) {
+                if (folded(d.errands[e].id) == folded(words[0]) || has_word(d.errands[e].words, folded(words[0]))) {
+                    errand = static_cast<std::uint8_t>(e);
+                }
+            }
+            const std::optional<std::uint8_t> place = zone_place(words[1]);
+            if (errand && place && ((d.errands[*errand].places >> *place) & 1U) != 0) {
+                out << "Quién podría ir a " << folded(d.errands[*errand].name) << " (entre paréntesis, quien ya sabes que dirá que no):\n";
+                std::string open;
+                std::string grey;
+                for (const PersonId id : world_.people().living()) {
+                    const Person& p = world_.people().all()[id - 1];
+                    const std::int64_t age = People::age_years(p, world_.days_elapsed());
+                    if (p.home != castro_ || age < d.errands[*errand].min_age || age > d.params.errand_max_age) continue;
+                    const std::uint8_t no = zones_->foreseen_no(world_, id, *errand, *place);
+                    if (no == kOk) {
+                        open += (open.empty() ? "  " : ", ") + plain_name(id) + " [" + std::to_string(id) + "]";
+                    } else {
+                        grey += "\n  (" + plain_name(id) + " [" + std::to_string(id) + "]: «" +
+                                zone_reason_words(no, p.sex == Sex::Female) + "»)";
+                    }
+                }
+                out << (open.empty() ? "  nadie" : open) << grey << "\n";
+                return;
+            }
+        }
         if (words.size() < 4) {
-            out << "Escribe «encargo <persona> <qué> <lugar> <días>»: qué es explorar, cazar, pescar, recoger, piedra o\n"
+            out << "Escribe «encargo <qué> <lugar>» para ver quién podría ir, o «encargo <persona> <qué> <lugar> <días>»: qué es explorar, cazar, pescar, recoger, piedra o\n"
                    "vigilar; el lugar, río, monte, bosque, barrero o fuera (o el nombre de un sitio; mira «zona»).\n";
             return;
         }
@@ -230,8 +259,14 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         r.kind = order_kind::kErrand;
         r.target = who[0];
         r.params = {*errand, *place, *days, 0};
+        const std::uint8_t no = zones_->foreseen_no(world_, who[0], *errand, *place);
         send_build(r, out);
-        out << "Mañana te dirá si va (en el parte).\n";
+        if (no != kOk) {
+            out << "Ya sabes lo que dirá: «" << zone_reason_words(no, world_.people().all()[who[0] - 1].sex == Sex::Female)
+                << "». Se lo pides igual.\n";
+        } else {
+            out << "Mañana te dirá si va (en el parte).\n";
+        }
         return;
     }
     // zona ...
@@ -239,9 +274,16 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         out << "Zonas: «zona <tipo> <lugar o sitio> [casa] [gente N]». Tipos: campo, pasto, leña, caza, pesca,\n"
                "recolección, piedra. También: «zona sugerir» (la ayuda pinta una zona de cada y un campo por casa),\n"
                "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n"
-               "Sitios del valle (minutos a pie, hectáreas, para qué valen):\n";
+               "Sitios del valle (minutos a pie, tamaño, para qué valen):\n";
         for (const ZoneSite& s : d.sites) {
-            out << "  " << capital(s.name) << " (" << s.id << "): " << s.minutes << " min, " << s.hectares.floor_int() << " ha;";
+            out << "  " << capital(s.name) << " (" << s.id << "): " << s.minutes << " min, ";
+            if (((s.kinds >> kFish) & 1U) != 0) {
+                // A stretch of river: its water in m2, not "0 ha" (P516).
+                const std::int64_t m2 = (s.hectares * Fixed::from_int(10000)).floor_int();
+                out << "un tramo de unos " << (m2 >= 1000 ? ((m2 + 500) / 1000) * 1000 : ((m2 + 50) / 100) * 100) << " m² de agua;";
+            } else {
+                out << s.hectares.floor_int() << " ha;";
+            }
             for (std::size_t k = 0; k < d.kinds.size(); ++k) {
                 if (((s.kinds >> k) & 1U) != 0) out << " " << d.kinds[k].name;
             }
@@ -334,6 +376,24 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     }
     send_build(r, out);
     if (*kind == kField && r.params[2] != 0) out << "Mañana sabrás si la casa lo coge.\n";
+    // Most adults on a common work: the zone will get few people until it ends (P516).
+    if (*kind != kField && agenda_ != nullptr) {
+        std::size_t adults = 0;
+        std::size_t building = 0;
+        for (const PersonId id : world_.people().living()) {
+            const Person& p = world_.people().all()[id - 1];
+            if (p.home != castro_ || People::age_years(p, world_.days_elapsed()) < 16) continue;
+            ++adults;
+            for (std::size_t s = 0; s < 2; ++s) {
+                const SlotPlan* plan = agenda_->plan(id, s);
+                if (plan != nullptr && agenda_->data().activities[plan->activity].id == "construir") {
+                    ++building;
+                    break;
+                }
+            }
+        }
+        if (adults > 0 && building * 2 > adults) out << "Ahora casi todos están en la obra: aquí irá poca gente hasta que acabe.\n";
+    }
 }
 
 void TextGame::show_zones(std::ostream& out) const {
@@ -372,6 +432,7 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "     hoy: " << (count == 0 ? std::string("nadie") : who + (count > 4 ? " y " + std::to_string(count - 4) + " más" : ""));
         for (std::size_t s = 0; s < 2; ++s) {
             if (((k.slot_mask >> s) & 1U) == 0 || z.why[s] == kWhyOk || z.why[s] == kWhyNotAsked) continue;
+            if (k.command == kDirect && z.people == 0) continue;  // "va quien quiera": nothing asked (P516)
             out << " · " << (s == 0 ? "por la mañana " : "por la tarde ") << std::to_string(z.got[s]) << " de "
                 << std::to_string(z.asked[s]) << ": " << zone_why_words(z.why[s], z.busy[s]);
         }
@@ -380,14 +441,16 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "     esta estación: " << z.season_slots << " medias jornadas, " << hours_text(z.season_minutes)
             << " de trabajo y " << hours_text(z.season_walk) << " de camino";
         if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit);
-        out << "\n     rinde por estación (" << std::max(1, static_cast<int>(z.people)) << " por franja): ";
         if (k.unit == kDays) {
-            out << "unas " << range.first.floor_int() << " horas de trabajo";
+            // Fields and pastures ask for work; they do not yield it (P516).
+            out << "\n     pide unas " << range.first.floor_int() << " horas de trabajo por estación";
         } else {
+            out << "\n     rinde por estación (" << std::max(1, static_cast<int>(z.people)) << " por franja): ";
             out << amount_text(range.first, k.unit) << " a " << amount_text(range.second, k.unit);
         }
         if (k.model != kNoStock) {
             const char* word = z.word == kHolds ? (k.model == kRegrowth ? "el monte da leña" : z.kind == kFish ? "el río aguanta" : "el monte aguanta")
+                               : z.word == kQuotaDone ? "ya está lo de este año"
                                : z.word == kStrained ? (k.model == kRegrowth ? "se va aclarando" : "se resiente")
                                                      : (k.model == kRegrowth ? "aclarado" : "agotado");
             out << " · " << word;
@@ -451,8 +514,17 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
             const auto reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
             if (answer == kYes) return "la casa de " + plain_name(e.object) + " coge el campo " + of(d.sites[z->site].name) + ".";
-            return "la casa de " + plain_name(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
-                   zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "».";
+            std::string line = "la casa de " + plain_name(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
+                               zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "».";
+            // The next house to ask (P514), if the field is still free.
+            if (z->open && z->owner == kNobody) {
+                const PersonId next = zones_->house_to_offer(world_, *z, e.object);
+                if (next != kNobody) {
+                    line += " Ofrécelo a la casa de " + plain_name(next) + ": «zona ofrecer " + std::to_string(z->id) + " " +
+                            std::to_string(next) + "».";
+                }
+            }
+            return line;
         }
         case event_kind::kZoneChanged: {
             const Zone* z = zones_->zone(e.subject);
@@ -471,6 +543,7 @@ std::string TextGame::zone_event_line(const Event& e) const {
                                                      : "el monte de leña " + of(d.sites[z->site].name) + " se ha recuperado.";
                     }
                     return detail == kHolds ? zone_label(*z) + (z->kind == kFish ? ": el río aguanta otra vez." : ": el monte aguanta otra vez.")
+                           : detail == kQuotaDone ? zone_label(*z) + ": ya está lo de este año; lo que queda, para el que viene."
                            : detail == kStrained ? zone_label(*z) + (z->kind == kFish ? ": se resiente; se ven menos peces." : ": se resiente; se ven menos rastros.")
                                                  : zone_label(*z) + ": casi no queda nada.";
                 default: return {};

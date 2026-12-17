@@ -630,8 +630,10 @@ std::uint8_t ZonesSystem::word_of(const ZoneKind& kind, Fixed stock, Fixed cap, 
         return share < kind.strained_share + kind.strained_share ? kStrained : kHolds;
     }
     if (share < Fixed::from_raw(kind.strained_share.raw() / 2)) return kCleared;
-    if (share < kind.strained_share || taken > stock * kind.quota) return kStrained;
-    return kHolds;
+    // "Se resiente" only when the stock really falls (P515); the quota taken
+    // with the stock fine is "ya está lo de este año".
+    if (share < kind.strained_share) return kStrained;
+    return taken >= (stock + taken) * kind.quota && taken > Fixed::zero() ? kQuotaDone : kHolds;
 }
 
 std::uint8_t ZonesSystem::limit(const Zone& zone) const noexcept {
@@ -902,10 +904,15 @@ void ZonesSystem::on_day(World& world) {
         }
         const ZoneKind& k = data_.kinds[z.kind];
         if (k.model != kNoStock) {
-            const std::uint8_t w = word_of(k, z.stock, cap_of(z), z.year_taken);
+            std::uint8_t w = word_of(k, z.stock, cap_of(z), z.year_taken);
+            // The quota taken stays taken until the year ends (the stock regrows
+            // a little every day; the word does not flicker).
+            if (z.word == kQuotaDone && w == kHolds && z.year_taken > Fixed::zero()) w = kQuotaDone;
             if (w != z.word) {
+                // The new year after a quota taken is no news.
+                const bool news = !(z.word == kQuotaDone && w == kHolds);
                 z.word = w;
-                world.record_event(event_kind::kZoneChanged, z.id, 0, kChangeWord | (std::int64_t{w} << 8));
+                if (news) world.record_event(event_kind::kZoneChanged, z.id, 0, kChangeWord | (std::int64_t{w} << 8));
             }
         }
         if (z.owner != kNobody && !same_home_alive(all, z.owner, z.settlement)) {
@@ -983,6 +990,13 @@ Fixed ZonesSystem::yes_chance(PersonId id) const noexcept {
     if (*trust >= ap.trust_enough) return p.yes_enough;
     if (*trust >= ap.trust_little) return p.yes_little;
     return p.yes_none;
+}
+
+std::uint8_t ZonesSystem::foreseen_no(const World& world, PersonId id, std::uint8_t errand, std::uint8_t place) const {
+    if (id == kNobody || id > world.people().size() || errand >= data_.errands.size()) return kOk;
+    const Answer a = errand_answer(world, id, errand, place);
+    // Everything before the harvest and the draw is known to the organiser.
+    return a.answer == kNo && a.reason != kRather && a.reason != kHarvest ? a.reason : kOk;
 }
 
 ZonesSystem::Answer ZonesSystem::errand_answer(const World& world, PersonId id, std::uint8_t errand,
@@ -1113,18 +1127,65 @@ ZonesSystem::Answer ZonesSystem::offer_answer(const World& world, PersonId id, c
         a.reason = kNoArms;
         return a;
     }
-    Rng rng = world.stream(stream_key(kPurposeOffer, id, static_cast<std::uint64_t>(today)));
-    if (data_.sites[zone.site].minutes > data_.params.field_far_minutes && rng.chance(data_.params.field_far_no)) {
-        a.reason = kFar;
-        return a;
-    }
-    if (!rng.chance(yes_chance(id))) {
-        a.reason = kRather;
-        return a;
+    // A field near the castro is not turned down "because" (P514): the far
+    // one may be, for being far or by the house's trust.
+    if (data_.sites[zone.site].minutes > data_.params.field_far_minutes) {
+        Rng rng = world.stream(stream_key(kPurposeOffer, id, static_cast<std::uint64_t>(today)));
+        if (rng.chance(data_.params.field_far_no)) {
+            a.reason = kFar;
+            return a;
+        }
+        if (!rng.chance(yes_chance(id))) {
+            a.reason = kRather;
+            return a;
+        }
     }
     a.answer = kYes;
     a.reason = kOk;
     return a;
+}
+
+PersonId ZonesSystem::house_to_offer(const World& world, const Zone& zone, PersonId refused) const {
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const AgendaParams& ap = agenda_->data().params;
+    const std::vector<PersonId> houses = provisional_households(world, ap, demography_, today);
+    const PersonId refused_house = refused != kNobody && refused <= houses.size() ? houses[refused - 1] : kNobody;
+    // Per house of the castro: its first living member (by id), its arms and whether it has a field.
+    std::vector<std::pair<PersonId, std::int32_t>> candidates;  // (first member, arms)
+    std::vector<PersonId> seen;
+    for (const PersonId m : world.people().living()) {
+        if (m > houses.size() || all[m - 1].home != zone.settlement) continue;
+        const PersonId h = houses[m - 1];
+        if (h == kNobody || h == refused_house) continue;
+        const bool adult = People::age_years(all[m - 1], today) >= ap.adult_age && !(needs_ != nullptr && needs_->bedridden(m));
+        auto it = std::find(seen.begin(), seen.end(), h);
+        if (it == seen.end()) {
+            seen.push_back(h);
+            candidates.emplace_back(m, adult ? 1 : 0);
+        } else {
+            candidates[static_cast<std::size_t>(it - seen.begin())].second += adult ? 1 : 0;
+        }
+    }
+    PersonId best = kNobody;
+    Fixed best_chance = Fixed::zero();
+    for (std::size_t i = 0; i < candidates.size(); ++i) {
+        if (candidates[i].second == 0) continue;
+        bool has_field = false;
+        for (const Zone& z : zones_) {
+            if (z.open && z.kind == kField && z.owner != kNobody && z.owner <= houses.size() && houses[z.owner - 1] == seen[i]) {
+                has_field = true;
+                break;
+            }
+        }
+        if (has_field) continue;
+        const Fixed chance = yes_chance(candidates[i].first);
+        if (best == kNobody || chance > best_chance) {
+            best = candidates[i].first;
+            best_chance = chance;
+        }
+    }
+    return best;
 }
 
 // ------------------------------------------------------------------ orders
@@ -1543,7 +1604,7 @@ bool ZonesSystem::load(Reader& in) {
             }
             if (!in.ok() || z.kind >= kKinds || z.site >= data_.sites.size() ||
                 ((static_cast<std::uint32_t>(data_.sites[z.site].kinds) >> z.kind) & 1U) == 0 || z.people > data_.kinds[z.kind].max_people ||
-                z.word > kCleared || z.marked_day < 0 || z.marked_day > (std::int64_t{1} << 40) ||
+                z.word > kQuotaDone || z.marked_day < 0 || z.marked_day > (std::int64_t{1} << 40) ||
                 !amount_ok(z.stock.raw()) || !amount_ok(z.season_minutes) || !amount_ok(z.season_walk) ||
                 !amount_ok(z.season_slots) || !amount_ok(z.season_yield.raw()) || !amount_ok(z.year_taken.raw()) ||
                 (z.owner != kNobody && z.kind != kField)) {

@@ -22,7 +22,7 @@ python3 tools/informe_ganado.py --comprobar                                     
 ./build/debug/sim/galsim_assembly_criteria --semillas 200 --comprobar           # criterios de la asamblea (P97) y casas de mujeres (ADR 0028, 0030); --desde N, otra tanda
 ./build/release/sim/galsim_food_criteria --semillas 200 --pares 500 --comprobar  # criterios de la comida C1–C9 (ADR 0031); --solo C1,C7 --tipo malo --detalle 7
 ./build/debug/sim/galsim_texto   # y dentro: llevar <persona> (modo persona, ADR 0050): seguir, hacer, ir, hablar, no-comer, velar, dormir, soltar
-./build/debug/sim/galsim_texto --guion sim/tests/guiones/zonas.txt          # zonas y encargos (ADR 0055): zona <tipo> <lugar|sitio> [casa] [gente N], zona sugerir, zonas, encargo <persona> <qué> <lugar> <días>
+./build/debug/sim/galsim_texto --guion sim/tests/guiones/zonas.txt          # zonas y encargos (ADR 0055): zona <tipo> <lugar|sitio> [casa] [gente N], zona sugerir, zonas, encargo <qué> <lugar> (quién, con los «no» seguros en gris), encargo <persona> <qué> <lugar> <días>
 ./build/debug/sim/galsim_texto --pruebas                                         # vista de pruebas: sondeo exacto con cifras (ADR 0030)
 ./build/debug/sim/galsim_texto --modo vida                                       # «Una vida» (ADR 0053): elegir persona, seguir, hasta-que-acabe, esperar, rutina; en El común, «seguir hasta aviso»
 ./build/release/sim/galsim_life_criteria --semillas 20 --anios 2 --comprobar     # criterios R1 y R2 de los modos (ADR 0053)

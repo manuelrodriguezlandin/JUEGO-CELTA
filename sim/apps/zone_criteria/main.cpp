@@ -57,7 +57,13 @@ struct Totals {
     std::int64_t no = 0;
     std::int64_t later = 0;
     std::array<std::int64_t, 16> reasons{};
+    std::int64_t greyed = 0;         // adults in grey when choosing (P518)
+    std::int64_t fields_offered = 0; // fields of the suggestion, first answer (Z11)
+    std::int64_t fields_taken = 0;
     void add(const Totals& o) {
+        greyed += o.greyed;
+        fields_offered += o.fields_offered;
+        fields_taken += o.fields_taken;
         for (std::size_t k = 0; k < kKinds; ++k) {
             minutes[k] += o.minutes[k];
             walk[k] += o.walk[k];
@@ -138,24 +144,30 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
     const std::int64_t first_event = static_cast<std::int64_t>(world.events().events().size());
     for (std::int64_t d = 0; d < days; ++d) {
         if (arm == Arm::kErrands && d % 10 == 5) {
+            const auto kind = static_cast<std::uint8_t>(rng.uniform_int(0, kErrands - 1));
+            std::vector<std::uint8_t> places;
+            for (std::uint8_t p = 0; p < 32; ++p) {
+                if (((zones.data().errands[kind].places >> p) & 1U) != 0) places.push_back(p);
+            }
+            const std::uint8_t place = places[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(places.size()) - 1))];
+            // A sensible player asks adults (16-60) and not those in grey, who
+            // will surely say no for what the organiser knows (P518).
             std::vector<PersonId> pool;
             for (const PersonId id : world.people().living()) {
                 const Person& p = world.people().all()[id - 1];
                 const std::int64_t age = People::age_years(p, world.days_elapsed());
-                // The player asks adults (16-60), not anyone.
-                if (p.home == castro && age >= 16 && age <= 60) pool.push_back(id);
+                if (p.home != castro || age < 16 || age > 60) continue;
+                if (zones.foreseen_no(world, id, kind, place) != kOk) {
+                    ++total.greyed;
+                    continue;
+                }
+                pool.push_back(id);
             }
             if (!pool.empty()) {
                 OrderRequest r;
                 r.kind = order_kind::kErrand;
                 r.day = world.days_elapsed() + 1;
                 r.target = pool[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(pool.size()) - 1))];
-                const auto kind = static_cast<std::uint8_t>(rng.uniform_int(0, kErrands - 1));
-                std::vector<std::uint8_t> places;
-                for (std::uint8_t p = 0; p < 32; ++p) {
-                    if (((zones.data().errands[kind].places >> p) & 1U) != 0) places.push_back(p);
-                }
-                const std::uint8_t place = places[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(places.size()) - 1))];
                 r.params = {kind, place, rng.uniform_int(1, 5), 0};
                 world.submit_order(r);
             }
@@ -202,6 +214,7 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
     const CastroZones* c = zones.castro(castro);
     if (c != nullptr) total.kcal = c->kcal_brought;
     const std::span<const Event> events = world.events().events();
+    std::vector<std::uint32_t> offered;  // zones whose first offer is counted
     for (std::size_t i = static_cast<std::size_t>(first_event); i < events.size(); ++i) {
         const Event& e = events[i];
         if (e.kind == event_kind::kDeath) {
@@ -209,6 +222,11 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
             if (p.home != castro) continue;
             ++total.deaths;
             if (e.value == death_cause::kHunger) ++total.hunger_deaths;
+        } else if (e.kind == event_kind::kZoneOffered) {
+            if (std::find(offered.begin(), offered.end(), e.subject) != offered.end()) continue;
+            offered.push_back(e.subject);
+            ++total.fields_offered;
+            if ((e.value & 0xFF) == kYes) ++total.fields_taken;
         } else if (e.kind == event_kind::kErrandAnswer) {
             ++total.answers;
             const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
@@ -324,6 +342,10 @@ int main(int argc, char** argv) {
     const char* reason_names[] = {"sí", "muy joven", "mayor", "en cama", "agotada/o", "niño pequeño", "enfermo en casa",
                                   "ya fuera", "otro de casa fuera", "ya dimos bastante", "sin brazos", "no lo veo", "siega",
                                   "ya tenemos campo", "lejos", "?"};
+    std::printf("    (en gris al elegir, que no se piden: %lld)\n", static_cast<long long>(errands.greyed));
+    const double fields_first = with.fields_offered > 0 ? 100.0 * static_cast<double>(with.fields_taken) / static_cast<double>(with.fields_offered) : 0;
+    std::printf("  campos de la propuesta cogidos a la primera: %.0f %% (%lld de %lld)\n", fields_first,
+                static_cast<long long>(with.fields_taken), static_cast<long long>(with.fields_offered));
     std::printf("    motivos:");
     for (std::size_t r = 1; r < 15; ++r) {
         if (errands.reasons[r] > 0) std::printf(" %s %lld ·", reason_names[r], static_cast<long long>(errands.reasons[r]));
@@ -357,8 +379,9 @@ int main(int argc, char** argv) {
          per_hour_with >= 1.05 * per_hour_without && kcal_with >= kcal_without},
         {"Z5", "con zonas, el descanso no cae más de 5 puntos", rest_with >= rest_without - 5},
         {"Z6", "con zonas, no hay más hambre (personas-día sin su ración, +1 punto como mucho)", hungry_with <= hungry_without + 1},
-        {"Z7", "R4: encargos rechazados entre el 10 y el 30 %", refusals >= 10 && refusals <= 30},
+        {"Z7", "R4: encargos rechazados entre el 10 y el 30 % (sin los que salen en gris, P518)", refusals >= 10 && refusals <= 30},
         {"Z8", "cuando falta gente en una zona hay motivo, y la siega, las obras o el ganado se notan", with.busy_days > 0},
+        {"Z11", "P514: al menos el 70 % de los campos de la propuesta se cogen a la primera", fields_first >= 70},
         {"Z9", "R6 (parte 1): la caza y la pesca con cupo prudente dejan la reserva por encima del 60 % de K en 20 años",
          longs == 0 || (min_share >= 0.6 && min_fish >= 0.6)},
     };

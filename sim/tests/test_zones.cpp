@@ -237,3 +237,54 @@ TEST_CASE("Zones: bad zone and errand orders are rejected with a reason") {
     }
     CHECK_FALSE(setup.zones->has_state());  // nothing valid: still off
 }
+
+TEST_CASE("Zones: what the organiser knows comes true, near fields are taken and the quota is not 'se resiente' (P514, P515, P518)") {
+    FoundingSetup setup = founding(23);
+    World& world = *setup.world;
+    const AgendaData& ad = setup.agenda->data();
+    const auto wood = static_cast<std::uint8_t>(ad.find_place("bosque") - ad.places.data());
+    // Someone already away: everyone sees it before asking (P518), and the answer agrees.
+    std::optional<PersonId> away;
+    for (const PersonId id : adults(world, setup.founded, 18)) {
+        if (setup.zones->foreseen_no(world, id, kErrandHunt, wood) != kOk) continue;
+        OrderRequest r;
+        r.kind = order_kind::kErrand;
+        r.day = world.days_elapsed() + 1;
+        r.target = id;
+        r.params = {kErrandHunt, wood, 5, 0};
+        REQUIRE(world.submit_order(r) != kNoOrder);
+        world.step_days(1);
+        if (setup.zones->errand_today(id, world.days_elapsed()) != nullptr) {
+            away = id;
+            break;
+        }
+    }
+    REQUIRE(away.has_value());
+    CHECK(setup.zones->foreseen_no(world, *away, kExplore, wood) == kAlreadyOut);
+    // Fields near the castro (at most minutos_campo_lejos) are never turned down by the draw (P514).
+    const std::vector<OrderRequest> layout = setup.zones->suggested(world, setup.founded, world.days_elapsed() + 1);
+    submit_all(world, layout);
+    world.step_days(1);
+    std::size_t offers = 0;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind != event_kind::kZoneOffered) continue;
+        const Zone* z = setup.zones->zone(e.subject);
+        REQUIRE(z != nullptr);
+        ++offers;
+        const std::uint8_t reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+        if (setup.zones->data().sites[z->site].minutes <= setup.zones->data().params.field_far_minutes) {
+            CHECK(reason != kRather);
+            CHECK(reason != kFar);
+        }
+    }
+    CHECK(offers > 0);
+    // A year on: a stock zone that took its quota says so, not "se resiente", while the stock is fine (P515).
+    world.step_days(365);
+    for (const Zone& z : setup.zones->zones()) {
+        const ZoneKind& k = setup.zones->data().kinds[z.kind];
+        if (k.model != kLogistic || !z.open) continue;
+        const ZoneSite& site = setup.zones->data().sites[z.site];
+        const Fixed cap = site.hectares * k.stock_per_ha * site.quality;
+        if (z.word == kStrained) CHECK(z.stock < cap * k.strained_share);
+    }
+}
