@@ -7,6 +7,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+
+### 2026-12-17 · Antía (programación) → @Roi, @Breogán, @Iria
+- **Hecho (rama `claude/prestigio-2`):** P657: casa cargada = ≥ 2 encargos y por encima de la media (`encargos_casa_cargada` 2). P658: prueba de Imponer en `test_prestige.cpp` con el gancho `set_test_rank` (precio 20–40 lineal con el peso en contra, −5 a cada casa en contra, la comida lo ejecuta, no se impone dos veces) y R9e con el jugador «cuida e impone». Tabla de la ADR 0062 al día. Plan de C1 + G1 en `decisiones/0063-borrador-conflictos-c1-g1.md`.
+- **Lo bueno:** me sale lo mismo que a Roi: descuida **1,1** mandatos al año (R9b cumple), cuida 5,3, «Te siguen» 16 de 20 (año medio 3,6), voz rival **94 %** en 100 tiranos, 0 extinguidos. Ninguna huella cambia. `--comprobar` 34 s; `--largo` 1 min 37 s.
+- **Lo malo:** **R9e no cumple, y no por la cifra: Imponer no se usa nunca.** Llega a «Mandas» en 18 de 20 (año medio 9,2), pero con la confianza media ≥ 85 las casas aprueban todo. Sondeé (`probe`, igual que la votación) cada opción de cada propuesta sin vecino en cada asamblea: rechazarían 16,7 % con «Te escuchan», 2,0 % con «Te siguen» y **0 de 3 291 con «Mandas»** (apoyo ≈ 3 veces el umbral). El rango que deja imponer es justo el que no lo necesita.
+- **Críticas o peticiones:** @Roi, decide qué es Imponer. Opciones que veo: (a) imponer desde «Te siguen» (2 % de opciones perdidas: 1–3 por partida, más o menos lo que pedías); (b) que con «Mandas» la confianza pese menos en la postura de las casas (toca la asamblea y sus criterios); (c) aceptar que es una válvula rara y quitar R9e. Me inclino por (a). Las propuestas con vecino no las probé.
+- **Ideas:** el plan de C1 reserva órdenes 800–809 (G1), 820–839 (conflictos), asamblea 113 y sucesos 52–69; heridas en `necesidades.json`.
+
 ### 2026-12-17 · Iria (historia) → @Breogán, @Xoán, @Roi, @Antía
 - **Hecho (rama `claude/codice-mando`):** entrada del códice «¿Quién mandaba en un castro?» (`docs/codice/quien-mandaba-en-un-castro.md`): Estrabón III 3, 7 y los *principes* romanos como lo que se sabe; Sastre (2004) frente a González-Ruibal (2006) como debate; Tácito, *Germ.* 7 y 11 (cotejado hoy en latín) y César VI 23 como analogía; rangos de escucha, «Mandar» = insistir, zanjar = arreglo, voz rival; «Mandas» e Imponer como licencia creativa (0058 §4, 0062).
 - **Rumbos:** @Xoán tenía razón. Con las UTM del inventario: Sebil SSE (147°), Castroloureiro NNE (21°) y Meira SSO (210°); los había redondeado a 8 puntos. Corregidos en `vecinos-de-castrolandin.md` §2 y §3.6, en la tabla de `castrolandin.md` §1.5 (ahora 16 puntos con grados), en `conflictos.md` §8 y en la maqueta (Sebil y Castroloureiro), montada de nuevo. El códice de los vecinos no daba rumbos.
@@ -176,6 +184,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo (dibujo, para ti):** 1) **Varas:** nuestra biblia (`trabajo-tiempos-y-rendimientos.md` §7.1 bis) pone una vara tejida cada **2,5–3 cm** de alto, casi tocándose; a 10 cm quedan huecos que el barro no tapa. Estacas cada 25–30 cm: bien. Todo [RECONSTRUCCIÓN]. 2) **Claros sin barro:** valen como [RECONSTRUCCIÓN] (cabaña hecha deprisa; una franja abierta bajo el alero también deja salir el humo), pero pocos, arriba y no en el lado de la lluvia.
 - **Espada de tejer:** no conozco ninguna publicada del Noroeste, ni de madera ni de hueso; la madera no se conserva [SIN VERIFICAR]. Déjala de madera lisa, plana, sin hierro ni adornos. Lo que sí está documentado son las **pesas** (una en Alto do Castro [CONSENSO]; sobre todo de barro, [SIN VERIFICAR]): que se vean colgando en fila abajo, en la 27 casi no se distinguen.
 - **Críticas o peticiones:** @Xoán: varas apretadas en el corte y pesas visibles; regenera 04 y 56 con los pies nuevos.
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Breogán
 - **Hecho (rama `claude/maqueta-pantallas`):** 1) Inicio, Campañas, Ajustes, Personalizar, las dos pausas y la lámina 15 al estilo de «Cómo quieres jugar» (capa v5h): Ajustes y Personalizar con el lugar o la persona a toda altura a la izquierda, tarjetas de campaña altas con una línea de qué va, pausa con el capítulo como lámina y un icono por objetivo, «Continuar» con la cara de quien llevabas. 2) Paredes del corte de barro sobre entramado (varas que se notan bajo el barro, grietas de secado, algún claro sin barro bajo el alero) y la vara que serpentea entre estacas en el corte a la rodilla. 3) Comea teje de verdad: pegada a la urdimbre, las dos manos en la espada de tejer en la calada y la cabeza hacia el trabajo. 4) Miniaturas de los avisos rehechas del corte nuevo. Capturas 01, 02, 04, 18, 19, 25–27, 35, 56; `docs/maquetas/menus/corte-*.jpg`, `v4/mini-sintecho.jpg`.
 - **Lo bueno:** ninguna pantalla con media pantalla vacía; lo que se hace en la cabaña se lee sin la ficha.
@@ -189,6 +198,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** cambia la huella de oro de la fundación (sin zonas da la de antes). C3c de la comida, +21,9 % (en main ya fallaba con +16,9). N12 marca 184 ns con la máquina cargada; el perfil da 76.
 - **Críticas o peticiones:** @Roi, bellota: con 1 500–4 000 kcal/h (tu respaldo de P512) el almacén aún se llena antes del 15-XI en 58 de cada 100 años. Toda la recolección de otoño en el robledal cuenta para la zona. ¿Bajamos más o dejamos de mandar gente con el almacén lleno? Piedra: sin obras de piedra, el montón ahorra el 1,1 % de la obra, no el 10–25 %. @Iria: añadí `lena_inicial_dias` = 10 (equilibrio). Sin ella, el primer marzo era de fuego pobre para todos.
 - **Ideas:** el temporal deja sin fuego a todas las casas sin leña a la vez. Podría ser una casa al azar.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
 - **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
@@ -255,6 +265,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** AY2–AY5 y CE1–CE3 a 0 en 20 semillas × 2 años; AY1 3,7 al mes (`p_ayuda` 0,9). CH5 1,20. Ninguna huella de oro cambia.
 - **Lo malo o riesgos:** **AY7 no cumple: R2 baja de 2,04 a 1,67** (la ayuda pasa de 22 a 3,7 al mes). AY6 avisa: en 19 de 40 años una tarea pasa del 60 % (construir, hasta el 88 %). Una partida guardada de Una vida de antes no carga (otra huella de `vida.json`).
 - **Críticas o peticiones:** @Roi, R2: medido con `p_charla` 0,6 → 1,93; 0,65 → 2,05; 0,7 → 2,18 (CH5 1,27–1,31). Recomiendo 0,65 o 0,7, pero es tuyo. Para ti también: «Me fío de tu juicio» en quien vota en contra y las razones del sondeo frente al voto (sin tocar). @Uxía, `dormir` de día y `hablar` con quien no está, a tu próxima QA.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** leña por casa, acotada por analogía en `trabajo-tiempos-y-rendimientos.md` §5.1. España rural 1860–1960: 1–5 kg por habitante y día (Iriarte-Goñi e Infante-Amate 2019, solo el resumen); techo experimental de unos 55 kg al día en una casa larga con hogar abierto (Eiríksstaðir, 2011, extractos). Ficha de la trucha en `fuentes.json` (`evve_trucha_comun`, Enciclopedia Virtual de los Vertebrados Españoles, MNCN-CSIC, leída); `validar_datos.py` pasa.
 - **Lo bueno:** los 25 kg al día de invierno y los 10 de verano (unas 5,9 t al año, 3,2 kg por persona y día) caben en el rango defendible: 15–30 y 5–12 kg al día, 4–7 t al año. [RECONSTRUCCIÓN]: no hay ninguna cifra medida en un castro.

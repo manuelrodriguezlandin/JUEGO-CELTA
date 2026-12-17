@@ -3,7 +3,7 @@
 // tyrant pay for it?
 //
 //   galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z]
-//                            [--largo] [--comprobar] [--detalle SEMILLA]
+//                            [--impone K] [--anios-impone W] [--largo] [--comprobar] [--detalle SEMILLA]
 //
 // Three players, all from the same founding (the help's zones marked, except
 // for the careless one):
@@ -11,6 +11,9 @@
 //              errands; never commands. Measures what the prestige allows.
 //  - descuida: no zones marked (the houses work "where it falls") and an
 //              errand every week to a random adult, never commanded.
+//  - cuida e impone (R9e, P658): cares like "cuida" and, from «Mandas», one
+//              proposal at each assembly (as the tyrant) and every lost vote
+//              imposed while «Mandas» lasts.
 //  - tirano:   an errand every week to a random adult, commanded whenever it
 //              can, and every lost vote imposed when "Mandas" allows it (one
 //              proposal of the season at each assembly).
@@ -18,6 +21,9 @@
 // mean price) against the careless one; the first year in «Te siguen».
 // R11: tyrants in M games of Z years: share with a rival voice (or a split,
 // which does not exist yet), and the castro never dies out for it.
+// R9e: the careful imposer in K games of W years (--impone K, --anios-impone W):
+// reaches «Mandas» in most, around the 7th-11th year, imposes 1-3 times
+// before falling from it, and no castro dies out.
 // --largo: R11 with 100 games of 20 years (the design's numbers).
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
@@ -44,7 +50,7 @@ using namespace galsim;
 
 namespace {
 
-enum class Player { kCare, kNeglect, kTyrant };
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose };
 
 struct Result {
     bool ok = false;
@@ -65,6 +71,15 @@ struct Result {
     std::int64_t well = 0;
     std::int64_t bad = 0;
     std::int64_t closes = 0;
+    std::int32_t first_command = -1;          // first year in «Mandas» (1 = the first)
+    std::int32_t command_left = -1;           // first year it fell from «Mandas» after reaching it
+    std::int64_t stint_impositions = 0;       // votes imposed before first falling from «Mandas»
+    std::int64_t proposals = 0;
+    std::int64_t lost = 0;
+    // The careful imposer probes every option at every assembly (from the
+    // first year): how many, and how many the houses would turn down, by rank.
+    std::array<std::int64_t, prestige_code::kRanks> probes{};
+    std::array<std::int64_t, prestige_code::kRanks> probes_lost{};
 };
 
 const char* rank_word(std::uint8_t r) {
@@ -138,7 +153,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         const CastroPrestige* c = prestige.castro(castro);
         const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
-        if (player == Player::kCare && season_day == 10) {
+        if ((player == Player::kCare || player == Player::kCareImpose) && season_day == 10) {
             adults(pool, house_of);
             // The house with the fewest errands asked so far (their lowest id first).
             PersonId pick = kNobody;
@@ -170,31 +185,51 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 send(id, can_command);
             }
         }
-        if (player == Player::kTyrant) {
-            // One proposal at each assembly: its first option that is not the default.
+        if (player == Player::kTyrant || (player == Player::kCareImpose && c != nullptr)) {
+            // One proposal at each assembly. The tyrant: the first option that
+            // is not the default. The careful imposer: the first option the
+            // probe says the houses would turn down (an imposition is only
+            // needed for what they do not want), or none; below «Mandas» it
+            // only probes, to count what could be lost at each rank.
             const std::int64_t tomorrow = world.days_elapsed() + 1;
             if (assembly.is_assembly_day(world, castro, tomorrow)) {
                 const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+                bool done = false;
                 for (const Proposal& p : assembly.data().proposals) {
+                    if (done) break;
                     if (!p.in_season(next)) continue;
                     bool neighbour = false;
                     for (const ProposalParam& q : p.params) neighbour = neighbour || q.neighbour;
                     if (neighbour) continue;
-                    const ProposalOption* pick = nullptr;
-                    for (const ProposalOption& o : p.options) {
-                        if (!o.is_default && o.has_params) {
-                            pick = &o;
-                            break;
+                    for (const ProposalOption& opt : p.options) {
+                        if (opt.is_default || !opt.has_params) continue;
+                        OrderRequest o;
+                        o.day = tomorrow;
+                        o.kind = p.kind;
+                        o.target = castro;
+                        for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                        if (player == Player::kCareImpose) {
+                            const AssemblyProbe probe = assembly.probe(world, o);
+                            const std::uint8_t out = probe.decision.outcome;
+                            if (detail) {
+                                std::printf("    sondeo %u opción: razón %u, resultado %u, apoyo %.2f umbral %.2f\n", p.kind, probe.reason, out,
+                                            probe.decision.support.to_double(), probe.decision.threshold.to_double());
+                            }
+                            const bool lost = out == assembly_outcome::kPostponed || out == assembly_outcome::kDeclined;
+                            // A lost vote is "rejected" with its outcome as the reason; any
+                            // other reason means it would not even be voted.
+                            if (probe.reason != order_reason::kNone && probe.reason != order_reason::kPostponed &&
+                                probe.reason != order_reason::kDeclined) {
+                                continue;
+                            }
+                            ++r.probes[c->rank];
+                            if (lost) ++r.probes_lost[c->rank];
+                            if (!lost || c->rank < prestige_code::kCommand) continue;
                         }
+                        if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                        done = true;
+                        break;
                     }
-                    if (pick == nullptr) continue;
-                    OrderRequest o;
-                    o.day = tomorrow;
-                    o.kind = p.kind;
-                    o.target = castro;
-                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = pick->params[i];
-                    world.submit_order(o);
-                    break;
                 }
             }
         }
@@ -227,6 +262,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                     r.command_price_sum += event_kind::prestige_amount(e.value);
                     ++r.command_price_n;
                 }
+                if (event_kind::prestige_cause(e.value) == prestige_code::kImposed && r.command_left < 0) ++r.stint_impositions;
             } else if (e.kind == event_kind::kPrestigeSeason && e.subject == castro) {
                 const std::int32_t delta = event_kind::prestige_amount(e.value);
                 year_gain += delta;
@@ -234,11 +270,12 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
             } else if (e.kind == event_kind::kRivalVoice && e.value == 1 && e.object == castro) {
                 r.rival = true;
-            } else if (e.kind == event_kind::kProposalResult && player == Player::kTyrant) {
+            } else if (e.kind == event_kind::kProposalResult && (player == Player::kTyrant || player == Player::kCareImpose)) {
                 const std::uint32_t outcome = event_kind::proposal_outcome_of(e.value);
                 const CastroPrestige* now = prestige.castro(castro);
-                if ((outcome == assembly_outcome::kPostponed || outcome == assembly_outcome::kDeclined) && now != nullptr &&
-                    now->rank >= prestige_code::kCommand) {
+                const bool lost = outcome == assembly_outcome::kPostponed || outcome == assembly_outcome::kDeclined;
+                if (lost) ++r.lost;
+                if (lost && now != nullptr && now->rank >= prestige_code::kCommand) {
                     OrderRequest o;
                     o.day = world.days_elapsed() + 1;
                     o.kind = order_kind::kImpose;
@@ -265,6 +302,12 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         if (now != nullptr && now->rank >= prestige_code::kFollowed && r.first_followed < 0) {
             r.first_followed = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
+        }
+        if (now != nullptr && now->rank >= prestige_code::kCommand && r.first_command < 0) {
+            r.first_command = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
+        }
+        if (now != nullptr && r.first_command > 0 && r.command_left < 0 && now->rank < prestige_code::kCommand) {
+            r.command_left = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
         }
         if (now != nullptr && now->rank == prestige_code::kHeard && r.first_heard < 0) {
             r.first_heard = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
@@ -297,6 +340,8 @@ int main(int argc, char** argv) {
     std::int32_t years = 6;
     std::int32_t tyrants = 20;
     std::int32_t tyrant_years = 20;
+    std::int32_t imposers = 20;
+    std::int32_t imposer_years = 15;
     bool check = false;
     long long detail = -1;
     for (int i = 1; i < argc; ++i) {
@@ -310,6 +355,10 @@ int main(int argc, char** argv) {
             tyrants = static_cast<std::int32_t>(next());
         } else if (a == "--anios-tirano") {
             tyrant_years = static_cast<std::int32_t>(next());
+        } else if (a == "--impone") {
+            imposers = static_cast<std::int32_t>(next());
+        } else if (a == "--anios-impone") {
+            imposer_years = static_cast<std::int32_t>(next());
         } else if (a == "--largo") {
             tyrants = 100;
             tyrant_years = 20;
@@ -319,15 +368,18 @@ int main(int argc, char** argv) {
             detail = next();
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--largo]\n"
-                         "                              [--comprobar] [--detalle SEMILLA]\n");
+                         "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--impone K]\n"
+                         "                              [--anios-impone W] [--largo] [--comprobar] [--detalle SEMILLA]\n");
             return 2;
         }
     }
     if (detail >= 0) {
-        for (const Player p : {Player::kCare, Player::kNeglect, Player::kTyrant}) {
-            std::printf("%s, semilla %lld:\n", p == Player::kCare ? "Cuida" : p == Player::kNeglect ? "Descuida" : "Tirano", detail);
-            const Result r = play(static_cast<std::uint64_t>(detail), p == Player::kTyrant ? tyrant_years : years, p, true);
+        for (const Player p : {Player::kCare, Player::kNeglect, Player::kTyrant, Player::kCareImpose}) {
+            std::printf("%s, semilla %lld:\n",
+                        p == Player::kCare ? "Cuida" : p == Player::kNeglect ? "Descuida" : p == Player::kTyrant ? "Tirano" : "Cuida e impone",
+                        detail);
+            const std::int32_t y = p == Player::kTyrant ? tyrant_years : p == Player::kCareImpose ? imposer_years : years;
+            const Result r = play(static_cast<std::uint64_t>(detail), y, p, true);
             std::printf("  pedidos %lld, «no» %lld, mandados %lld (precio medio %.1f), impuestas %lld, gastado %lld; vivos al final %lld\n",
                         static_cast<long long>(r.asked), static_cast<long long>(r.refused), static_cast<long long>(r.commands),
                         r.command_price_n > 0 ? static_cast<double>(r.command_price_sum) / static_cast<double>(r.command_price_n) : 0.0,
@@ -427,6 +479,47 @@ int main(int argc, char** argv) {
     std::printf("  Voz rival (la fisión aún no existe): %d de %d (%.0f %%; pide > 50 %%); castros extinguidos: %d (pide 0)\n", rival,
                 tyrants, 100 * rival_share, extinct);
 
+    // ---- R9e
+    std::int32_t reached = 0;
+    std::int32_t fell = 0;
+    std::int32_t imposer_extinct = 0;
+    std::vector<double> reach_year;
+    std::vector<double> stint;
+    double proposals = 0;
+    double lost_votes = 0;
+    std::array<double, prestige_code::kRanks> probes{};
+    std::array<double, prestige_code::kRanks> probes_lost{};
+    for (std::int32_t s = 1; s <= imposers; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), imposer_years, Player::kCareImpose, false);
+        if (!r.ok) return 1;
+        if (r.alive_end == 0) ++imposer_extinct;
+        proposals += static_cast<double>(r.proposals);
+        lost_votes += static_cast<double>(r.lost);
+        for (std::size_t k = 0; k < prestige_code::kRanks; ++k) {
+            probes[k] += static_cast<double>(r.probes[k]);
+            probes_lost[k] += static_cast<double>(r.probes_lost[k]);
+        }
+        if (r.first_command < 0) continue;
+        ++reached;
+        reach_year.push_back(r.first_command);
+        stint.push_back(static_cast<double>(r.stint_impositions));
+        if (r.command_left > 0) ++fell;
+    }
+    const double reach_mean = mean(reach_year);
+    const double stint_mean = mean(stint);
+    std::printf("R9e · Cuida e impone (desde «Mandas», una propuesta por asamblea e impone lo que pierda) en %d partidas de %d años\n",
+                imposers, imposer_years);
+    std::printf("  Llegan a «Mandas» %d de %d, año medio %.1f (pide 7.º–11.º); pierden el rango después %d\n", reached, imposers,
+                reach_mean, fell);
+    std::printf("  Votaciones impuestas antes de bajar de «Mandas» (o hasta el final): media %.1f (pide 1–3); propuestas %.1f, perdidas %.1f por partida\n",
+                stint_mean, proposals / std::max(1, imposers), lost_votes / std::max(1, imposers));
+    std::printf("  Opciones sondeadas que las casas rechazarían, por rango:");
+    for (std::uint8_t k = prestige_code::kListened; k < prestige_code::kRanks; ++k) {
+        std::printf(" %s %.0f de %.0f (%.1f %%)%s", rank_word(k), probes_lost[k], probes[k],
+                    probes[k] > 0 ? 100 * probes_lost[k] / probes[k] : 0.0, k + 1 < prestige_code::kRanks ? ";" : "\n");
+    }
+    std::printf("  Castros extinguidos: %d (pide 0)\n", imposer_extinct);
+
     if (!check) return 0;
     bool ok = true;
     const auto verdict = [&](const char* name, bool pass) {
@@ -438,6 +531,9 @@ int main(int argc, char** argv) {
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);
     verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);
     verdict("R9d («Te siguen» del 3.º al 5.º año en la mayoría)", care_followed_ok * 2 > seeds);
+    verdict("R9e (cuida e impone: «Mandas» en la mayoría, año 7–11, 1–3 impuestas, 0 extinguidos)",
+            reached * 2 > imposers && reach_mean >= 7 && reach_mean <= 11 && stint_mean >= 1 && stint_mean <= 3 &&
+                imposer_extinct == 0);
     verdict("R11a (voz rival en más del 50 %)", rival_share > 0.5);
     verdict("R11b (ningún castro se extingue)", extinct == 0);
     return ok ? 0 : 1;
