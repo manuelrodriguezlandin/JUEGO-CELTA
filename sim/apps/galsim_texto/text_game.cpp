@@ -99,6 +99,10 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: la persona; p0 encargo (0 explorar ... 5 vigilar), p1 lugar, p2 días"},
     {order_kind::kErrandRecall, "volver", "Llamar de vuelta a quien está de encargo", "cuando quieras",
      "sujeto: la persona"},
+    {order_kind::kCommandErrand, "mandar", "Mandar un encargo rechazado (con prestigio)", "cuando quieras",
+     "sujeto: la persona; p0 encargo, p1 lugar, p2 días (como «encargo»)"},
+    {order_kind::kImpose, "imponer", "Imponer una votación perdida (con «Mandas»)", "hasta la próxima asamblea",
+     "sujeto: el número de la orden de la propuesta perdida"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -485,6 +489,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.needs = systems.needs;
     setup.life = systems.life;
     setup.zones = systems.zones;
+    setup.prestige = systems.prestige;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -632,6 +637,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       needs_(setup.needs),
       life_(setup.life),
       zones_(setup.zones),
+      prestige_(setup.prestige),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -750,6 +756,7 @@ void TextGame::report(std::ostream& out) {
     show_food(out);
     if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
+    if (const std::string bar = prestige_bar(); !bar.empty()) out << bar << "\n";
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
     // The houses that sleep with much cold (P382), one line.
@@ -950,6 +957,12 @@ void TextGame::report(std::ostream& out) {
                                 (e.object != 0 ? "en la casa de " + plain_name(e.object) + " dicen" : std::string("dicen")) +
                                 " «" + decline_phrase(e.value) + "».");
                 break;
+            case event_kind::kPrestigeSeason:
+            case event_kind::kRankChange:
+            case event_kind::kRivalVoice:
+            case event_kind::kPrestigeSpent:
+                if (const std::string line = command_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kZoneMarked:
             case event_kind::kZoneOffered:
             case event_kind::kZoneChanged:
@@ -969,6 +982,7 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
+                if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
@@ -979,7 +993,8 @@ void TextGame::report(std::ostream& out) {
                     break;  // in the assembly block
                 }
                 if ((order_kind::is_build(event_kind::order_kind_of(e.value)) ||
-                     order_kind::is_zone(event_kind::order_kind_of(e.value))) &&
+                     order_kind::is_zone(event_kind::order_kind_of(e.value)) ||
+                     event_kind::order_kind_of(e.value) == order_kind::kCommandErrand) &&
                     event_kind::order_reason_of(e.value) == order_reason::kDeclined) {
                     break;  // the house's own words (kWorkDeclined, kErrandAnswer)
                 }
@@ -1431,6 +1446,7 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
     }
     out << "\n";
     show_votes(d, false, out);
+    impose_hint(d, out);
 }
 
 void TextGame::propose(std::span<const std::string_view> words, bool send, std::ostream& out) {
@@ -2445,6 +2461,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  zona sugerir   la ayuda marca una zona de cada y un campo por casa · zona gente|ofrecer|quitar <n.º> ...\n"
                "  zonas          cómo van las zonas: quién va, por qué no va nadie, lo que rinden y lo que aguanta el monte\n"
                "  encargo <persona> <qué> <lugar> <días>   explorar, cazar, pescar, recoger, piedra o vigilar · encargo volver <persona>\n"
+               "  mandar <persona>   tras un «no» a un encargo (en la última semana), va porque lo mandas, pagando\n"
+               "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
+               "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
                "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
@@ -2541,6 +2560,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "sugerir-obra" || command == "prioridad" || command == "dirige" || command == "pausar" ||
         command == "seguir-obra" || command == "dejar") {
         build_order(command, rest, out);
+        return true;
+    }
+    if (command == "mandar" || command == "imponer") {
+        command_order(command, rest, out);
         return true;
     }
     if (command == "zona" || command == "zonas" || command == "encargo") {

@@ -1,0 +1,444 @@
+// Criteria of the command of El común (ADR 0062; modos-de-juego.md §12, R9
+// and R11): does caring for the houses give freedom to command, and does a
+// tyrant pay for it?
+//
+//   galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z]
+//                            [--largo] [--comprobar] [--detalle SEMILLA]
+//
+// Three players, all from the same founding (the help's zones marked, except
+// for the careless one):
+//  - cuida:    one errand a season (explore, 3 days) to the house with fewest
+//              errands; never commands. Measures what the prestige allows.
+//  - descuida: no zones marked (the houses work "where it falls") and an
+//              errand every week to a random adult, never commanded.
+//  - tirano:   an errand every week to a random adult, commanded whenever it
+//              can, and every lost vote imposed when "Mandas" allows it (one
+//              proposal of the season at each assembly).
+// R9: commands a year the caring player could afford (prestige gained / the
+// mean price) against the careless one; the first year in «Te siguen».
+// R11: tyrants in M games of Z years: share with a rival voice (or a split,
+// which does not exist yet), and the castro never dies out for it.
+// --largo: R11 with 100 games of 20 years (the design's numbers).
+// Output in Spanish; logic integers and Fixed, doubles only for the report.
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/prestige.hpp"
+#include "galsim/random.hpp"
+#include "galsim/scenario.hpp"
+#include "galsim/zones.hpp"
+
+using namespace galsim;
+
+namespace {
+
+enum class Player { kCare, kNeglect, kTyrant };
+
+struct Result {
+    bool ok = false;
+    std::vector<std::int32_t> prestige_end;   // by year
+    std::vector<std::int32_t> trust_end;      // mean trust at the last close of each year
+    std::vector<std::int32_t> gained;         // prestige from the houses, by year
+    std::int32_t first_followed = -1;         // first year (1 = the first) ending a close in «Te siguen» or more
+    std::int32_t first_heard = -1;
+    std::int64_t commands = 0;
+    std::int64_t impositions = 0;
+    std::int64_t spent = 0;
+    std::int64_t asked = 0;
+    std::int64_t refused = 0;
+    std::int64_t command_price_sum = 0;
+    std::int64_t command_price_n = 0;
+    bool rival = false;
+    std::int64_t alive_end = 0;
+    std::int64_t well = 0;
+    std::int64_t bad = 0;
+    std::int64_t closes = 0;
+};
+
+const char* rank_word(std::uint8_t r) {
+    switch (r) {
+        case prestige_code::kHeard: return "Te oyen";
+        case prestige_code::kListened: return "Te escuchan";
+        case prestige_code::kFollowed: return "Te siguen";
+        default: return "Mandas";
+    }
+}
+
+Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) {
+    Result r;
+    FoundingOptions options;
+    options.prestige = true;
+    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    if (!setup || setup.prestige == nullptr) {
+        std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
+        return r;
+    }
+    World& world = *setup.world;
+    const ZonesSystem& zones = *setup.zones;
+    const PrestigeSystem& prestige = *setup.prestige;
+    const AssemblySystem& assembly = *setup.assembly;
+    const SettlementId castro = setup.founded;
+    if (player != Player::kNeglect) {
+        for (const OrderRequest& o : zones.suggested(world, castro, world.days_elapsed() + 1)) world.submit_order(o);
+    }
+    Rng rng(seed ^ 0x4D414E44ULL);  // "MAND"
+    const ZonesData& zd = zones.data();
+    std::uint8_t explore_place = 0;
+    for (std::uint8_t p = 0; p < 32; ++p) {
+        if (((zd.errands[zone_code::kExplore].places >> p) & 1U) != 0) {
+            explore_place = p;
+            break;
+        }
+    }
+    const std::int64_t start = world.days_elapsed();
+    const std::int64_t days = std::int64_t{years} * kDaysPerYear;
+    std::int32_t season = static_cast<std::int32_t>(season_of(world.date().day_of_year));
+    std::int32_t season_day = 0;
+    std::int64_t year_gain = 0;
+    std::size_t next_event = world.events().events().size();
+    const auto adults = [&](std::vector<PersonId>& out, std::vector<PersonId>& house_of) {
+        out.clear();
+        house_of = provisional_households(world, setup.agenda->data().params, setup.demography, world.days_elapsed());
+        for (const PersonId id : world.people().living()) {
+            const Person& p = world.people().all()[id - 1];
+            const std::int64_t age = People::age_years(p, world.days_elapsed());
+            if (p.home == castro && age >= 16 && age <= 55) out.push_back(id);
+        }
+    };
+    std::vector<PersonId> pool;
+    std::vector<PersonId> house_of;
+    std::vector<std::int32_t> errands_by_house;
+    std::vector<PersonId> commanding;  // asked by a player who commands the "no"
+    const auto send = [&](PersonId id, bool command) {
+        OrderRequest o;
+        o.day = world.days_elapsed() + 1;
+        o.kind = order_kind::kErrand;
+        if (command) commanding.push_back(id);
+        o.target = id;
+        o.params = {zone_code::kExplore, explore_place, 3, 0};
+        if (world.submit_order(o) != kNoOrder) ++r.asked;
+    };
+    for (std::int64_t d = 0; d < days; ++d) {
+        const std::int32_t s = static_cast<std::int32_t>(season_of(world.date().day_of_year));
+        if (s != season) {
+            season = s;
+            season_day = 0;
+        }
+        const CastroPrestige* c = prestige.castro(castro);
+        const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
+        if (player == Player::kCare && season_day == 10) {
+            adults(pool, house_of);
+            // The house with the fewest errands asked so far (their lowest id first).
+            PersonId pick = kNobody;
+            std::int32_t fewest = INT32_MAX;
+            for (const PersonId id : pool) {
+                const PersonId h = house_of[id - 1];
+                if (errands_by_house.size() < h) errands_by_house.resize(h, 0);
+                if (zones.foreseen_no(world, id, zone_code::kExplore, explore_place) != zone_code::kOk) continue;
+                if (errands_by_house[h - 1] < fewest) {
+                    fewest = errands_by_house[h - 1];
+                    pick = id;
+                }
+            }
+            if (pick != kNobody) {
+                ++errands_by_house[house_of[pick - 1] - 1];
+                send(pick, false);
+            }
+        } else if (player == Player::kNeglect && d % 7 == 3) {
+            // Asks a lot without looking at whom: an errand a week to a random adult.
+            adults(pool, house_of);
+            if (!pool.empty()) {
+                const PersonId id = pool[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(pool.size()) - 1))];
+                send(id, false);
+            }
+        } else if (player == Player::kTyrant && d % 7 == 3) {
+            adults(pool, house_of);
+            if (!pool.empty()) {
+                const PersonId id = pool[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(pool.size()) - 1))];
+                send(id, can_command);
+            }
+        }
+        if (player == Player::kTyrant) {
+            // One proposal at each assembly: its first option that is not the default.
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            if (assembly.is_assembly_day(world, castro, tomorrow)) {
+                const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+                for (const Proposal& p : assembly.data().proposals) {
+                    if (!p.in_season(next)) continue;
+                    bool neighbour = false;
+                    for (const ProposalParam& q : p.params) neighbour = neighbour || q.neighbour;
+                    if (neighbour) continue;
+                    const ProposalOption* pick = nullptr;
+                    for (const ProposalOption& o : p.options) {
+                        if (!o.is_default && o.has_params) {
+                            pick = &o;
+                            break;
+                        }
+                    }
+                    if (pick == nullptr) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = p.kind;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = pick->params[i];
+                    world.submit_order(o);
+                    break;
+                }
+            }
+        }
+        world.step_days(1);
+        ++season_day;
+        // Read today's events.
+        const std::span<const Event> all = world.events().events();
+        for (; next_event < all.size(); ++next_event) {
+            const Event& e = all[next_event];
+            if (e.kind == event_kind::kErrandAnswer) {
+                const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
+                if (answer == zone_code::kNo) ++r.refused;
+                const auto it = std::find(commanding.begin(), commanding.end(), e.subject);
+                if (it == commanding.end()) continue;
+                commanding.erase(it);
+                const auto reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                const std::int32_t price = prestige.command_price(world, e.subject, reason);
+                if (answer == zone_code::kNo && price >= 0 &&
+                    prestige.can_spend(world, castro, price, prestige_code::kListened) == order_reason::kNone) {
+                    OrderRequest o;
+                    o.day = world.days_elapsed() + 1;
+                    o.kind = order_kind::kCommandErrand;
+                    o.target = e.subject;
+                    o.params = {static_cast<std::int64_t>(e.object & 0xFF), static_cast<std::int64_t>((e.object >> 8) & 0xFF),
+                                static_cast<std::int64_t>(e.object >> 16), 0};
+                    world.submit_order(o);
+                }
+            } else if (e.kind == event_kind::kPrestigeSpent && e.subject == castro) {
+                if (event_kind::prestige_cause(e.value) == prestige_code::kCommanded) {
+                    r.command_price_sum += event_kind::prestige_amount(e.value);
+                    ++r.command_price_n;
+                }
+            } else if (e.kind == event_kind::kPrestigeSeason && e.subject == castro) {
+                const std::int32_t delta = event_kind::prestige_amount(e.value);
+                year_gain += delta;
+                if (event_kind::prestige_cause(e.value) == prestige_code::kHousesWell) r.well += e.object;
+                if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
+            } else if (e.kind == event_kind::kRivalVoice && e.value == 1 && e.object == castro) {
+                r.rival = true;
+            } else if (e.kind == event_kind::kProposalResult && player == Player::kTyrant) {
+                const std::uint32_t outcome = event_kind::proposal_outcome_of(e.value);
+                const CastroPrestige* now = prestige.castro(castro);
+                if ((outcome == assembly_outcome::kPostponed || outcome == assembly_outcome::kDeclined) && now != nullptr &&
+                    now->rank >= prestige_code::kCommand) {
+                    OrderRequest o;
+                    o.day = world.days_elapsed() + 1;
+                    o.kind = order_kind::kImpose;
+                    o.target = e.subject;
+                    world.submit_order(o);
+                }
+            }
+        }
+        const CastroPrestige* now = prestige.castro(castro);
+        if (now != nullptr && now->season != s) {
+            // unreachable: the system closes on the first day of a season
+        }
+        if ((world.days_elapsed() - start) % kDaysPerYear == 0 && now != nullptr) {
+            const auto year = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear);
+            r.prestige_end.push_back(now->prestige);
+            r.trust_end.push_back(now->mean_trust);
+            r.gained.push_back(static_cast<std::int32_t>(year_gain));
+            year_gain = 0;
+            if (detail) {
+                std::printf("  año %2d: prestigio %3d, confianza media %3d, %s; casas bien %d, mal %d (última estación)%s\n", year,
+                            now->prestige, now->mean_trust, rank_word(now->rank), now->last_well, now->last_bad,
+                            now->rival != kNobody ? ", voz rival" : "");
+            }
+        }
+        if (now != nullptr && now->rank >= prestige_code::kFollowed && r.first_followed < 0) {
+            r.first_followed = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
+        }
+        if (now != nullptr && now->rank == prestige_code::kHeard && r.first_heard < 0) {
+            r.first_heard = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
+        }
+    }
+    const CastroPrestige* c = prestige.castro(castro);
+    if (c != nullptr) {
+        r.commands = c->commands;
+        r.impositions = c->impositions;
+        r.spent = c->spent;
+    }
+    for (const PersonId id : world.people().living()) {
+        if (world.people().all()[id - 1].home == castro) ++r.alive_end;
+    }
+    r.ok = true;
+    return r;
+}
+
+double mean(const std::vector<double>& v) {
+    if (v.empty()) return 0;
+    double s = 0;
+    for (const double x : v) s += x;
+    return s / static_cast<double>(v.size());
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::int32_t seeds = 20;
+    std::int32_t years = 6;
+    std::int32_t tyrants = 20;
+    std::int32_t tyrant_years = 20;
+    bool check = false;
+    long long detail = -1;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view a = argv[i];
+        const auto next = [&]() -> long long { return i + 1 < argc ? std::atoll(argv[++i]) : 0; };
+        if (a == "--semillas") {
+            seeds = static_cast<std::int32_t>(next());
+        } else if (a == "--anios") {
+            years = static_cast<std::int32_t>(next());
+        } else if (a == "--tiranos") {
+            tyrants = static_cast<std::int32_t>(next());
+        } else if (a == "--anios-tirano") {
+            tyrant_years = static_cast<std::int32_t>(next());
+        } else if (a == "--largo") {
+            tyrants = 100;
+            tyrant_years = 20;
+        } else if (a == "--comprobar") {
+            check = true;
+        } else if (a == "--detalle") {
+            detail = next();
+        } else {
+            std::fprintf(stderr,
+                         "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--largo]\n"
+                         "                              [--comprobar] [--detalle SEMILLA]\n");
+            return 2;
+        }
+    }
+    if (detail >= 0) {
+        for (const Player p : {Player::kCare, Player::kNeglect, Player::kTyrant}) {
+            std::printf("%s, semilla %lld:\n", p == Player::kCare ? "Cuida" : p == Player::kNeglect ? "Descuida" : "Tirano", detail);
+            const Result r = play(static_cast<std::uint64_t>(detail), p == Player::kTyrant ? tyrant_years : years, p, true);
+            std::printf("  pedidos %lld, «no» %lld, mandados %lld (precio medio %.1f), impuestas %lld, gastado %lld; vivos al final %lld\n",
+                        static_cast<long long>(r.asked), static_cast<long long>(r.refused), static_cast<long long>(r.commands),
+                        r.command_price_n > 0 ? static_cast<double>(r.command_price_sum) / static_cast<double>(r.command_price_n) : 0.0,
+                        static_cast<long long>(r.impositions), static_cast<long long>(r.spent), static_cast<long long>(r.alive_end));
+        }
+        return 0;
+    }
+
+    // ---- R9
+    std::vector<double> care_cmds;
+    std::vector<double> neglect_cmds;
+    std::vector<double> care_followed;
+    std::int32_t care_followed_y1 = 0;
+    std::int32_t care_followed_ok = 0;  // in years 3-5
+    std::int32_t care_never = 0;
+    double price_sum = 0;
+    std::int64_t price_n = 0;
+    double care_well = 0;
+    double care_bad = 0;
+    double neglect_well = 0;
+    double neglect_bad = 0;
+    std::vector<double> care_prestige;
+    std::vector<double> neglect_prestige;
+    for (std::int32_t s = 1; s <= seeds; ++s) {
+        const Result care = play(static_cast<std::uint64_t>(s), years, Player::kCare, false);
+        const Result neglect = play(static_cast<std::uint64_t>(s), years, Player::kNeglect, false);
+        if (!care.ok || !neglect.ok) return 1;
+        price_sum += static_cast<double>(neglect.command_price_sum);
+        price_n += neglect.command_price_n;
+        // Prestige gained a year from the houses, years 2 to the end (the first builds the huts).
+        const auto per_year = [&](const Result& r) {
+            double g = 0;
+            std::int32_t n = 0;
+            for (std::size_t y = 1; y < r.gained.size(); ++y) {
+                g += r.gained[y];
+                ++n;
+            }
+            return n > 0 ? g / n : 0.0;
+        };
+        care_cmds.push_back(per_year(care));
+        neglect_cmds.push_back(per_year(neglect));
+        care_prestige.push_back(care.prestige_end.empty() ? 0 : care.prestige_end.back());
+        neglect_prestige.push_back(neglect.prestige_end.empty() ? 0 : neglect.prestige_end.back());
+        if (care.first_followed == 1) ++care_followed_y1;
+        if (care.first_followed >= 3 && care.first_followed <= 5) ++care_followed_ok;
+        if (care.first_followed < 0) ++care_never;
+        if (care.first_followed > 0) care_followed.push_back(care.first_followed);
+        const double cc = static_cast<double>(std::max<std::int64_t>(1, care.closes));
+        (void)cc;
+        care_well += static_cast<double>(care.well);
+        care_bad += static_cast<double>(care.bad);
+        neglect_well += static_cast<double>(neglect.well);
+        neglect_bad += static_cast<double>(neglect.bad);
+    }
+    // The reference price: a "No lo veo" of a house with trust 50 (mandar_min + 50 % of the range).
+    const double price = 10.0;
+    (void)price_sum;
+    (void)price_n;
+    const double care_y = mean(care_cmds) / price;
+    const double neglect_y = mean(neglect_cmds) / price;
+    const double closes = static_cast<double>(seeds) * years * 4;
+    std::printf("R9 · Prestigio con un jugador que cuida a las casas y con uno que las descuida (%d semillas, %d años)\n", seeds, years);
+    std::printf("  Precio de referencia de mandar: %.0f (una casa con confianza 50 que dice «No lo veo»)\n", price);
+    std::printf("  Prestigio ganado con las casas al año (del 2.º al último): cuida %.1f, descuida %.1f\n", mean(care_cmds),
+                mean(neglect_cmds));
+    std::printf("  Mandatos que permite al año: cuida %.1f (pide 5–8), descuida %.1f (pide 0–2)\n", care_y, neglect_y);
+    std::printf("  Casas bien / mal por estación: cuida %.1f / %.1f, descuida %.1f / %.1f\n", care_well / closes,
+                care_bad / closes, neglect_well / closes, neglect_bad / closes);
+    std::printf("  Prestigio al final: cuida %.1f, descuida %.1f\n", mean(care_prestige), mean(neglect_prestige));
+    std::printf("  «Te siguen» con quien cuida: año medio %.1f; en el 1.º %d de %d (pide 0); del 3.º al 5.º %d; nunca en %d años %d\n",
+                mean(care_followed), care_followed_y1, seeds, care_followed_ok, years, care_never);
+
+    // ---- R11
+    std::int32_t rival = 0;
+    std::int32_t extinct = 0;
+    std::int32_t heard = 0;
+    double commands = 0;
+    double impositions = 0;
+    double t_price_sum = 0;
+    double t_price_n = 0;
+    for (std::int32_t s = 1; s <= tyrants; ++s) {
+        const Result t = play(static_cast<std::uint64_t>(1000 + s), tyrant_years, Player::kTyrant, false);
+        if (!t.ok) return 1;
+        if (t.rival) ++rival;
+        if (t.alive_end == 0) ++extinct;
+        if (t.first_heard > 0) ++heard;
+        commands += static_cast<double>(t.commands);
+        t_price_sum += static_cast<double>(t.command_price_sum);
+        t_price_n += static_cast<double>(t.command_price_n);
+        impositions += static_cast<double>(t.impositions);
+    }
+    const double rival_share = tyrants > 0 ? static_cast<double>(rival) / tyrants : 0;
+    std::printf("R11 · Un jugador tirano (manda siempre que puede) en %d partidas de %d años\n", tyrants, tyrant_years);
+    std::printf("  Mandatos por partida %.1f (precio medio %.1f), votaciones impuestas %.1f; caen a «Te oyen» %d\n",
+                commands / std::max(1, tyrants), t_price_n > 0 ? t_price_sum / t_price_n : 0.0, impositions / std::max(1, tyrants),
+                heard);
+    std::printf("  Voz rival (la fisión aún no existe): %d de %d (%.0f %%; pide > 50 %%); castros extinguidos: %d (pide 0)\n", rival,
+                tyrants, 100 * rival_share, extinct);
+
+    if (!check) return 0;
+    bool ok = true;
+    const auto verdict = [&](const char* name, bool pass) {
+        std::printf("  %s: %s\n", name, pass ? "cumple" : "NO cumple");
+        ok = ok && pass;
+    };
+    std::printf("Comprobación:\n");
+    verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
+    verdict("R9b (descuida: 0–2)", neglect_y <= 2);
+    verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);
+    verdict("R9d («Te siguen» del 3.º al 5.º año en la mayoría)", care_followed_ok * 2 > seeds);
+    verdict("R11a (voz rival en más del 50 %)", rival_share > 0.5);
+    verdict("R11b (ningún castro se extingue)", extinct == 0);
+    return ok ? 0 : 1;
+}

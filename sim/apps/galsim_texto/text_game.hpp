@@ -41,7 +41,13 @@ namespace galsim::text {
 struct GameOptions {
     std::uint64_t seed = 42;
     std::int32_t start_year = from_bce(300);
-    FoundingOptions founding;  // the agenda is on by default
+    // The agenda is on by default; the text game also plays the command of El
+    // común (prestige and ranks, ADR 0062).
+    FoundingOptions founding = [] {
+        FoundingOptions f;
+        f.prestige = true;
+        return f;
+    }();
     std::string data_dir;
     // Where the order script is (re)written after every order; empty = nowhere.
     std::string record_path;
@@ -230,6 +236,17 @@ private:
     std::string acorn_year_line(const Event& event) const;
     std::string acorn_full_line(const Event& event) const;  // P592
     std::vector<std::pair<std::int64_t, std::string>> firewood_lines(std::span<const Event* const> events) const;
+    // The command of El común (command_text.cpp; ADR 0062): «Prestigio: 46 ·
+    // Te escuchan» for the parte, the lines of its events (48-51), the choices
+    // after a "no" to an errand, the hint to impose a lost vote and the orders
+    // «mandar <persona>» and «imponer <n.º>».
+    std::string prestige_bar() const;
+    std::string command_event_line(const Event& event) const;
+    std::string commanded_line(const Event& answer) const;
+    std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
+                                std::uint8_t reason) const;
+    void impose_hint(const AssemblyDecision& decision, std::ostream& out) const;
+    void command_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
 
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
@@ -274,6 +291,7 @@ private:
     const NeedsSystem* needs_ = nullptr;  // on in the player's castro (ADR 0047)
     const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
     const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
+    const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
@@ -307,6 +325,9 @@ private:
     std::int64_t sleep_warned_ = -1;  // day * 4 + slot of the last warning of «dormir» by day (P589)
     Stats stats_;
 };
+
+// «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).
+std::string rank_words(std::uint8_t rank);
 
 // Words of an errand's or a field offer's reason (zone_code::k...).
 std::string zone_reason_words(std::uint8_t reason, bool woman);

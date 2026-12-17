@@ -26,6 +26,7 @@ struct CastroData {
     std::optional<NeedsData> needs;
     std::optional<LifeData> life;
     std::optional<ZonesData> zones;
+    std::optional<PrestigeData> prestige;
     std::string error;
 };
 
@@ -93,6 +94,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = zones.error;
         return data;
     }
+    PrestigeLoadResult prestige = load_prestige(data_dir + "/mando.json");
+    if (!prestige) {
+        data.error = prestige.error;
+        return data;
+    }
+    data.prestige = std::move(prestige.data);
     data.zones = std::move(zones.data);
     data.needs = std::move(needs.data);
     data.construction = std::move(construction.data);
@@ -151,6 +158,12 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.needs->set_zones(setup.zones);
     setup.construction->set_zones(setup.zones);
     setup.zones->set_construction(setup.construction);
+    // The command (ADR 0062), the last: no state until enabled.
+    setup.prestige = static_cast<PrestigeSystem*>(world.add_system(
+        std::make_unique<PrestigeSystem>(*data.prestige, setup.agenda, setup.demography, setup.assembly)));
+    setup.prestige->set_food(setup.food);
+    setup.assembly->set_prestige(setup.prestige);
+    setup.zones->set_prestige(setup.prestige);
     return setup;
 }
 
@@ -366,6 +379,10 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
                 systems.life->allow_community_orders(last);
             }
         }
+        // The command of El común (ADR 0062): never in Una vida.
+        if (options.prestige && options.agenda && options.mode == play_mode::kCommon) {
+            systems.prestige->enable(world, founded);
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -378,6 +395,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.needs = systems.needs;
         result.life = systems.life;
         result.zones = systems.zones;
+        result.prestige = systems.prestige;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

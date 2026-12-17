@@ -12,6 +12,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/prestige.hpp"
 
 namespace galsim {
 
@@ -688,7 +689,8 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
         session.traits[head - 1] = traits;
         house.boldness = traits.boldness;
         house.generosity = traits.generosity;
-        house.trust = traits.trust;
+        house.base_trust = traits.trust;
+        house.trust = effective_trust(traits.trust, head);
         session.houses.push_back(house);
         session.members.push_back(members);
     }
@@ -929,15 +931,90 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             }
             const std::int32_t lost = static_cast<std::int32_t>(std::clamp<std::int64_t>(cost, 0, v.trust));
             v.trust_lost = lost;
-            for (const PersonId id : session.members[h]) session.traits[id - 1].trust = v.trust - lost;
-            session.houses[h].trust = v.trust - lost;
+            // The loss comes off the assembly's own trust; the command's offset
+            // (ADR 0062) stays. Without it, base == v.trust as before.
+            AssemblyHouse& house = session.houses[h];
+            const std::int32_t base = std::max(0, house.base_trust - lost);
+            for (const PersonId id : session.members[h]) session.traits[id - 1].trust = base;
+            house.base_trust = base;
+            house.trust = effective_trust(base, house.head);
         }
     }
     session.kinds.push_back(order.kind);
     return order_reason::kNone;
 }
 
+std::int32_t AssemblySystem::effective_trust(std::int32_t base, PersonId head) const noexcept {
+    if (prestige_ == nullptr) return base;
+    return std::clamp(base + prestige_->trust_offset(head), 0, 100);
+}
+
+Fixed AssemblySystem::against_share(const AssemblyDecision& decision, Fixed neutral_band) noexcept {
+    Fixed total;
+    Fixed against;
+    for (const HouseVote& v : decision.votes) {
+        total += v.weight;
+        if (v.posture < -neutral_band) against += v.weight;
+    }
+    return total > Fixed::zero() ? against / total : Fixed::zero();
+}
+
+const AssemblyDecision* AssemblySystem::imposable(const World& world, OrderId order) const noexcept {
+    const AssemblyDecision* found = nullptr;
+    for (const AssemblyDecision& d : decisions_) {
+        if (d.order == order) found = &d;
+    }
+    if (found == nullptr || found->settlement != player_ ||
+        (found->outcome != assembly_outcome::kPostponed && found->outcome != assembly_outcome::kDeclined)) {
+        return nullptr;
+    }
+    // This season only: no later than the next assembly day after the vote.
+    const std::int64_t today = world.days_elapsed();
+    if (today < found->day || season_of(world.date().day_of_year) != season_of(date_from_days(world.config().start_year, found->day).day_of_year) ||
+        today - found->day >= kDaysPerYear / 4 + 1) {
+        return nullptr;
+    }
+    // Not imposed already: an imposition is a later decision of the same kind
+    // and option whose order is an order 751 aimed at this one.
+    for (const AssemblyDecision& d : decisions_) {
+        if (d.day < found->day || d.kind != found->kind || d.outcome != assembly_outcome::kPassed) continue;
+        const Order* o = world.orders().find(d.order);
+        if (o != nullptr && o->kind == order_kind::kImpose && o->target == order) return nullptr;
+    }
+    return found;
+}
+
 OrderResult AssemblySystem::on_order(World& world, const Order& order) {
+    if (order.kind == order_kind::kImpose) {
+        // Imposing a lost vote (ADR 0062): only with «Mandas» and the price in prestige.
+        if (prestige_ == nullptr) return OrderResult::not_mine();
+        if (order.params != std::array<std::int64_t, kOrderParams>{}) return OrderResult::rejected(order_reason::kInvalidParams);
+        const AssemblyDecision* lost = imposable(world, order.target);
+        if (lost == nullptr) return OrderResult::rejected(order_reason::kInvalidTarget);
+        const Proposal* proposal = data_.find(lost->kind);
+        const Order* original = world.orders().find(lost->order);
+        if (proposal == nullptr || original == nullptr || lost->option >= proposal->options.size() ||
+            !proposal->options[lost->option].has_params) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
+        const std::int32_t price = prestige_->impose_price(against_share(*lost, data_.params.neutral_band));
+        if (prestige_->can_spend(world, lost->settlement, price, prestige_code::kCommand) != order_reason::kNone) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
+        AssemblyDecision imposed = *lost;
+        imposed.day = world.days_elapsed();
+        imposed.order = order.id;
+        imposed.outcome = assembly_outcome::kPassed;
+        imposed.approved = proposal->options[lost->option].params;
+        for (std::size_t i = 0; i < proposal->params.size() && i < kMaxProposalParams; ++i) {
+            if (proposal->params[i].neighbour) imposed.approved[i] = original->params[i];
+        }
+        const SettlementId settlement = imposed.settlement;
+        decisions_.push_back(std::move(imposed));
+        world.record_event(event_kind::kPrestigeSpent, settlement, order.target,
+                           event_kind::prestige_value(price, prestige_code::kImposed));
+        return OrderResult::applied();
+    }
     if (!order_kind::is_proposal(order.kind)) return OrderResult::not_mine();
     Session session = open_session(world, order.day, order.target);
     AssemblyDecision decision;
@@ -1016,7 +1093,7 @@ std::optional<std::int32_t> AssemblySystem::trust_of(PersonId id) const noexcept
     const auto it = std::lower_bound(known_.begin(), known_.end(), id,
                                      [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });
     if (it == known_.end() || it->first != id) return std::nullopt;
-    return it->second.trust;
+    return effective_trust(it->second.trust, id);
 }
 
 Fixed AssemblySystem::boldness_of(const World& world, PersonId head) const {

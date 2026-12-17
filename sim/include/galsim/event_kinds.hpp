@@ -157,6 +157,23 @@ inline constexpr std::uint32_t kAcornYear = 46;
 // the oak zone (P592). subject = the house (its lowest member), object = settlement.
 inline constexpr std::uint32_t kAcornFull = 47;
 
+// The command of El común (ADR 0062; prestige.hpp). kPrestigeSpent: whoever
+// carries out a command spends prestige; subject = settlement, object = the
+// person commanded, the order imposed or the thing settled, value =
+// prestige_value(amount > 0, prestige_code cause). The prestige system
+// subtracts it the same day.
+inline constexpr std::uint32_t kPrestigeSpent = 48;
+// kPrestigeSeason: the account of a closed season, one per cause with a
+// change; subject = settlement, object = houses counted, value =
+// prestige_value(change, cause).
+inline constexpr std::uint32_t kPrestigeSeason = 49;
+// kRankChange: subject = settlement, object = new rank (prestige_code), value
+// = old rank | mean trust << 8.
+inline constexpr std::uint32_t kRankChange = 50;
+// kRivalVoice: subject = the rival (head of a house), object = settlement,
+// value = 1 when it rises, 0 when it fades.
+inline constexpr std::uint32_t kRivalVoice = 51;
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;
@@ -215,6 +232,11 @@ constexpr std::uint32_t move_reason_of(std::int64_t value) noexcept {
 // Why a house's trust changed (high half of a kTrustChange value). Never renumber.
 namespace trust_cause {
 inline constexpr std::uint32_t kInsisted = 1;  // the player insisted on a proposal the house was against
+// The command (ADR 0062): recorded by the prestige system, object = settlement.
+inline constexpr std::uint32_t kCommanded = 2;  // the player commanded an errand to someone of the house
+inline constexpr std::uint32_t kImposed = 3;    // the player imposed a norm the house voted against
+inline constexpr std::uint32_t kHouseWell = 4;  // the house was well this season
+inline constexpr std::uint32_t kHouseBad = 5;   // the house was badly off this season
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {
@@ -237,6 +259,17 @@ constexpr std::uint32_t trust_cause_of(std::int64_t value) noexcept {
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
 }
 
+// kPrestigeSpent and kPrestigeSeason: low half the amount (signed 32 bits),
+// high half the cause (prestige_code).
+constexpr std::int64_t prestige_value(std::int32_t amount, std::uint32_t cause) noexcept {
+    return static_cast<std::int64_t>((std::uint64_t{cause} << 32) | static_cast<std::uint32_t>(amount));
+}
+constexpr std::int32_t prestige_amount(std::int64_t value) noexcept {
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) & 0xFFFFFFFFU));
+}
+constexpr std::uint32_t prestige_cause(std::int64_t value) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
+}
 constexpr std::int64_t order_value(std::uint32_t kind, std::uint32_t reason) noexcept {
     return static_cast<std::int64_t>((std::uint64_t{reason} << 32) | kind);
 }

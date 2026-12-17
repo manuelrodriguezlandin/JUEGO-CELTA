@@ -101,7 +101,8 @@ TEST_CASE("A text game is repeated exactly from its recorded orders") {
     CHECK(script.orders[2].sent == 15);  // given after 1 day and 2 weeks
     CHECK(script.orders[2].day == 18);
 
-    FoundingSetup replay = create_founding(42, from_bce(300), GALSIM_DATA_DIR);
+    // The text game plays with the command of El común (ADR 0062), as `galsim --agenda`.
+    FoundingSetup replay = create_founding(42, from_bce(300), GALSIM_DATA_DIR, options().founding);
     REQUIRE(replay);
     std::string replay_error;
     REQUIRE_MESSAGE(play_order_script(*replay.world, script, game->day(), replay_error), replay_error);
@@ -112,7 +113,7 @@ TEST_CASE("A text game is repeated exactly from its recorded orders") {
     // the start (the old scripts, without "enviada") is another game.
     OrderScript all_at_start = script;
     for (ScriptedOrder& order : all_at_start.orders) order.sent = 0;
-    FoundingSetup other = create_founding(42, from_bce(300), GALSIM_DATA_DIR);
+    FoundingSetup other = create_founding(42, from_bce(300), GALSIM_DATA_DIR, options().founding);
     REQUIRE(other);
     REQUIRE(play_order_script(*other.world, all_at_start, game->day(), replay_error));
     CHECK(other.world->state_hash() != game->world().state_hash());

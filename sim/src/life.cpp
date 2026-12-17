@@ -212,7 +212,7 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
         return order_reason::kNone;  // the community's zones of the first day (P594)
     }
     if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
-        order_kind::is_zone(order.kind)) {
+        order_kind::is_zone(order.kind) || order_kind::is_command(order.kind)) {
         return order_reason::kNotInMode;
     }
     if (order_kind::is_person(order.kind) && order.kind != order_kind::kPersonLead && order.target != led_) {
