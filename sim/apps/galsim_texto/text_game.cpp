@@ -1494,7 +1494,8 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     }
     out << "\n";
     if (!send && insist) {
-        out << "  Insistir baja la confianza de las casas en contra, y eso cuenta ya para tus siguientes propuestas de "
+        out << "  Insistir baja la confianza de las casas en contra y, la mitad, la de las que dudan; eso cuenta ya para tus "
+               "siguientes propuestas de "
                "esta asamblea.\n";
     }
 }
