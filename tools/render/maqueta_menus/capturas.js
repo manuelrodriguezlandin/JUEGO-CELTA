@@ -76,6 +76,8 @@ const shots = [
   // v5e (17-12): personalizar al estilo nuevo (inicio, S2-S4, pausa y Q15 rehechos en sus números)
   ['56-personalizar', 'S6'],
   ['57-zonas', 'S22&zoom=1&zv=1'],
+  // v5g (0054 §6): la escala grande, el Noroeste entero en el año 1
+  ['58-noroeste', 'S22&escala=noroeste'],
 ];
 
 (async () => {

@@ -1665,6 +1665,38 @@ th{color:var(--muted)}
 #S22 .zvav .vin.ico{display:flex;align-items:center;justify-content:center;background:rgba(138,52,18,.08);color:#8a3412}
 #S22 .zvav .vin.ico svg{width:24px;height:24px}
 #S22 .zvav .h{font-family:'Marcellus SC',serif;font-size:13px;letter-spacing:.08em;color:#8a3412}
+
+/* v5g: la escala grande, el Noroeste entero (0054 §6; #S22&escala=noroeste; tools/render/mapa_noroeste.py) */
+#S22.noroeste .l-ilus{background-image:url(@@IMG:ilus-noroeste@@)}
+#S22 .ov-nor,#S22 .nom22,#S22 .pie22.pn{display:none}
+#S22.noroeste .ov-nor{display:block}
+#S22.noroeste .nom22,#S22.noroeste .pie22.pn{display:block}
+#S22.noroeste .ov-com,#S22.noroeste .ov-cerca,#S22.noroeste .ov-zv,#S22.noroeste .l-caza,#S22.noroeste .zonas22,#S22.noroeste .expl22,
+#S22.noroeste .cazaley,#S22.noroeste .tools22 .btn:not([data-escala]),#S22.noroeste .pie22:not(.pn){display:none!important}
+#S22 .zoom22 .zl{height:52px}
+#S22 .zoom22 .zl::after{transform:translateY(23px)}
+#S22.cerca .zoom22 .zl::after{transform:translateY(4px)}
+#S22.noroeste .zoom22 .zl::after{transform:translateY(42px)}
+#S22 .ov-nor .pu{font-family:'Marcellus SC',serif;font-size:17px;letter-spacing:.22em;fill:#5b4129;fill-opacity:.8;
+  paint-order:stroke;stroke:rgba(236,228,206,.7);stroke-width:3.5px;stroke-linejoin:round}
+#S22 .ov-nor .pu.nube{fill:#45474f;fill-opacity:.66;stroke:rgba(222,221,212,.85)}
+#S22 .ov-nor .pu .q{font-family:Alegreya,Georgia,serif;font-style:italic;letter-spacing:0;font-size:18px}
+#S22 .ov-nor .pu .c{font-family:Alegreya,Georgia,serif;font-style:italic;letter-spacing:.04em;font-size:13px}
+#S22 .ov-nor .rio2{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:15px;fill:#2c4a62;letter-spacing:.08em;
+  paint-order:stroke;stroke:rgba(236,228,206,.75);stroke-width:3px;stroke-linejoin:round}
+#S22 .ov-nor .lugar{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:14px;fill:#4a321b;
+  paint-order:stroke;stroke:rgba(236,228,206,.8);stroke-width:3px;stroke-linejoin:round}
+#S22 .ov-nor .comarca{fill:rgba(138,52,18,.06);stroke:#8a3412;stroke-width:1.6;stroke-dasharray:4 3;cursor:pointer}
+#S22 .ov-nor .comarca:hover{fill:rgba(138,52,18,.16)}
+#S22 .ov-nor .cdot{fill:#3a2513}
+#S22 .nom22{left:auto;right:40px;top:104px;width:330px;font-size:14.5px;line-height:1.35;color:var(--tinta)}
+#S22 .nom22 p{margin:0 0 7px}
+#S22 .nom22 .k{font-family:'Marcellus SC',serif;letter-spacing:.14em;color:#5b4129}
+#S22 .nom22 .n{font-size:12.5px;color:var(--tinta2);font-style:italic;margin:0}
+#S22 .pie22.pn{white-space:normal;max-width:1060px;line-height:1.3}
+#S22 .ley22 .l-nor,#S22.noroeste .ley22 .l-com{display:none}
+#S22.noroeste .ley22 .l-nor{display:block}
+#S22.noroeste .back22{bottom:84px}
 </style>
 </head>
 <body>
@@ -2396,6 +2428,51 @@ th{color:var(--muted)}
     <g class="zt dim" transform="translate(548 330)"><rect x="0" y="-15" width="190" height="38" rx="2"/><use href="#zi-piedra" x="14" y="-2" style="color:#5c5852"/><text x="28" y="0">El barrero del cerro</text><text class="n" x="28" y="16">con la cosecha del mijo</text></g>
     <g class="zt" transform="translate(746 378)"><rect x="0" y="-15" width="190" height="38" rx="2"/><use href="#zi-pesca" x="14" y="-2" style="color:#2f5f8a"/><text x="28" y="0">El tramo del regato</text><text class="n" x="28" y="16">pesca · hoy 1 de 1</text></g>
   </svg>
+  <!-- v5g: la escala grande, el Noroeste entero en el año 1 (#S22&escala=noroeste). Pueblos y lugares, solo de
+       pueblos-y-onomastica.md §2 y data/yacimientos.json; ríos, los de §6. Con «?»: el sitio se discute. Mancha
+       pálida en la lámina solo donde las fuentes están de acuerdo; nunca una frontera. -->
+  <svg class="ov ov-nor" viewBox="0 0 1600 900">
+    <!-- ríos con nombre documentado -->
+    <text class="rio2" transform="translate(470 560) rotate(-26.7)" text-anchor="middle">Minius</text>
+    <text class="rio2" transform="translate(402 702) rotate(-21)" text-anchor="middle">Limia</text>
+    <text class="rio2" transform="translate(388 313) rotate(-21)" text-anchor="middle">Tamaris</text>
+
+    <!-- pueblos por lo que cuentan (los que caen en la niebla, en el gris de las nubes) -->
+    <text class="pu" x="493" y="176" text-anchor="middle">Arrotrebae</text>
+    <text class="pu" x="349" y="258" text-anchor="middle">Supertamarci<tspan class="q"> ?</tspan></text>
+    <text class="pu" x="282" y="356" text-anchor="middle"><tspan class="c" x="282" dy="-16">Celtici</tspan><tspan x="282" dy="16">Praestamarci</tspan></text>
+    <text class="pu" x="222" y="306" text-anchor="middle"><tspan class="c" x="222" dy="-16">Celtici</tspan><tspan x="222" dy="16">Neri</tspan><tspan class="q"> ?</tspan></text>
+    <text class="pu" x="392" y="372" text-anchor="middle">Capori<tspan class="q"> ?</tspan></text>
+    <text class="pu" x="336" y="466" text-anchor="middle">Cileni<tspan class="q"> ?</tspan></text>
+    <text class="pu" x="384" y="528" text-anchor="middle">Helleni<tspan class="q"> ?</tspan></text>
+    <text class="pu" x="322" y="652" text-anchor="middle">Grovii</text>
+    <text class="pu" x="560" y="590" text-anchor="middle">Coelerni</text>
+    <text class="pu" x="606" y="634" text-anchor="middle">Limici</text>
+    <text class="pu" x="514" y="676" text-anchor="middle">Querquerni</text>
+    <text class="pu" x="430" y="792" text-anchor="middle">Bracari</text>
+    <text class="pu" x="660" y="462" text-anchor="middle">Lemavi<tspan class="q"> ?</tspan></text>
+    <text class="pu nube" x="812" y="144" text-anchor="middle">Albiones</text>
+    <text class="pu nube" x="786" y="504" text-anchor="middle">Gigurri<tspan class="q"> ?</tspan></text>
+    <text class="pu nube" x="628" y="760" text-anchor="middle">Tamagani<tspan class="q"> ?</tspan></text>
+
+    <!-- un lugar de oídas: el castellum Tyde de Plinio -->
+    <circle cx="369" cy="617" r="3" fill="none" stroke="#4a321b" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <text class="lugar" x="377" y="614">Tyde</text>
+
+    <!-- lo conocido: los castros de data/yacimientos.json y la ventana de la comarca (pulsar para acercar) -->
+    <rect class="comarca" data-escala="comarca" x="376.5" y="408.7" width="29.6" height="16.6" rx="1.5"><title>La comarca</title></rect>
+    <g class="cdot"><circle cx="388.1" cy="422.5" r="1.3"/><circle cx="394.9" cy="422.5" r="1.3"/><circle cx="391.6" cy="424.1" r="1.3"/>
+      <circle cx="383.1" cy="411" r="1.3"/><circle cx="387.1" cy="407.5" r="1.3"/><circle cx="380.3" cy="412.6" r="1.3"/><circle cx="399.5" cy="408.7" r="1.3"/>
+      <circle cx="379.7" cy="420.4" r="1.3"/><circle cx="399.8" cy="426.1" r="1.3"/><circle cx="396.4" cy="404.1" r="1.3"/><circle cx="379.4" cy="427" r="1.3"/>
+      <circle cx="391.8" cy="419.5" r="1.8"/></g>
+    <use href="#mhut" x="391.3" y="418" transform="translate(391.3 418) scale(.8) translate(-391.3 -418)"/>
+    <g class="rib" data-x="540" data-y="404" data-t="Castrolandín" data-s="y el castro viejo, Alto do Castro · lo conocido" data-m="398 414"></g>
+
+    <!-- escala en jornadas y norte -->
+    <g transform="translate(60 712)"><path d="M0 0 H154 M0 -5 V5 M77 -3 V3 M154 -5 V5" stroke="#3a2513" stroke-width="1.5"/>
+      <text class="lbl sm" x="0" y="22">50 km · dos o tres jornadas andando</text></g>
+    <g transform="translate(1000 140)" fill="#3a2513"><path d="M0 -22 L7 4 L0 -1 L-7 4 Z"/><text x="-6" y="24" font-size="16">N</text></g>
+  </svg>
   <div class="frame22"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
   <div class="zoom22"><span class="zb" data-zoom="1" title="Acercar">+</span><span class="zl"></span><span class="zb" data-zoom="0" title="Alejar">−</span></div>
   <div class="head22"><h2>LA COMARCA</h2><span class="sub">Lo que sabe tu gente · final de primavera del 300 a. C.</span></div>
@@ -2403,6 +2480,13 @@ th{color:var(--muted)}
     <button class="btn" data-s22="caza"><svg><use href="#ic-caza"/></svg>Caza y pesca</button>
     <button class="btn on" data-s22="zonas"><svg><use href="#ic-zona"/></svg>Marcar zona</button>
     <button class="btn" data-s22="expl"><svg><use href="#ic-ir"/></svg>Mandar a explorar</button>
+    <button class="btn" data-escala="noroeste"><svg><use href="#ic-mapa"/></svg>El Noroeste</button>
+  </div>
+  <div class="card22 nom22">
+    <h3>DE DÓNDE SALEN LOS NOMBRES</h3>
+    <p>Los pueblos los nombran autores griegos y romanos (Estrabón, Plinio, Ptolomeo) y las inscripciones, <b>300 o 400 años después</b> del año 1. Puede que entonces no se llamaran así, o que aún no existieran como pueblos.</p>
+    <p><span class="k">Nombre con mancha</span> · las fuentes coinciden en la zona. <span class="k">Con «?»</span> · el sitio se discute o no se sabe. No hay fronteras: no se conocen.</p>
+    <p class="n">Tu gente no se llama a sí misma por un pueblo: son «los de Castrolandín».</p>
   </div>
 
   <div class="card22 zonas22">
@@ -2421,7 +2505,7 @@ th{color:var(--muted)}
     <h3>LO QUE SABE TU GENTE</h3>
     <div class="g"><i class="sw s0"></i><div><b>Visto hace poco</b><span>con su vida: humo, ganado, gente, rastros</span></div></div>
     <div class="g"><i class="sw s1"></i><div><b>Conocido</b><span>relieve, agua, caminos y lo que da</span></div></div>
-    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span>dibujo pálido; los nombres son los de la gente</span></div></div>
+    <div class="g"><i class="sw s2"></i><div><b>Por lo que cuentan</b><span class="l-com">dibujo pálido; los nombres son los de la gente</span><span class="l-nor">dibujo pálido; pueblos y ríos, con el nombre que dejaron escrito</span></div></div>
     <div class="g"><i class="sw s3"></i><div><b>Desconocido</b><span>entre nubes: nadie de los tuyos ha ido</span></div></div>
     <div class="cazaley"><h3 style="margin-top:10px">CAZA Y PESCA</h3>
       <div class="crow"><i style="background:rgba(153,87,41,.55)"></i>mucha</div><div class="crow"><i style="background:rgba(173,122,66,.45)"></i>alguna</div><div class="crow"><i style="background:rgba(194,163,107,.4)"></i>poca</div>
@@ -2455,6 +2539,7 @@ th{color:var(--muted)}
   </div>
   <div class="aviso22 zvav"><span class="vin ico"><svg><use href="#ic-ir"/></svg></span><div><div class="h">Encargo · vuelve</div>Medamus vuelve del monte. Cuenta: «Tierra hozada por los jabalíes bajo los robles».</div></div>
   <button class="btn back22" data-back>Volver</button>
+  <div class="pie22 pn">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y costa: MDT200 © IGN, CC BY 4.0; norte de Portugal: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus (UE y ESA). Costa de hoy. Ríos sacados del relieve. Nombres de pueblos y ríos, en su forma escrita; castros, los de hoy. Reconstrucción: monte, niebla y lo que se sabe.</div>
   <div class="pie22">El mapa es una ayuda del juego: no se conocen mapas castreños. Relieve y agua: MDT25 © IGN, CC BY 4.0. Nombres de castros, los de hoy. Reconstrucción: monte, campos, caminos, niebla, caza y zonas; castros, casas, gente y ganado, dibujados más grandes que en la realidad.</div>
 </section>
 
@@ -3122,9 +3207,17 @@ fromHash();
     g.insertBefore(band,t);g.insertBefore(tails,band);
     if(g.dataset.s){const s2=el('text',{class:'s',x:x,y:y+h/2+24,'text-anchor':'middle'},g);s2.textContent=g.dataset.s;}
   });
-  s.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();s.classList.toggle('cerca',z.dataset.zoom==='1');
-    s.querySelector('.head22 h2').textContent=s.classList.contains('cerca')?'CASTROLANDÍN Y EL CASTRO VIEJO':'LA COMARCA';}});
-  if(/[#&]zoom=1/.test(location.hash)){s.classList.add('cerca');s.querySelector('.head22 h2').textContent='CASTROLANDÍN Y EL CASTRO VIEJO';}
+  /* v5g: three scales, 0 the Northwest, 1 the comarca, 2 close; «+» and «−», the button and the comarca box */
+  const sub=s.querySelector('.head22 .sub'),sub0=sub.textContent,eb=s.querySelector('.tools22 [data-escala]');
+  let lv=1;
+  function setLv(i){lv=Math.max(0,Math.min(2,i));s.classList.toggle('cerca',lv===2);s.classList.toggle('noroeste',lv===0);
+    s.querySelector('.head22 h2').textContent=['EL NOROESTE','LA COMARCA','CASTROLANDÍN Y EL CASTRO VIEJO'][lv];
+    sub.textContent=lv===0?'Lo que se sabe en Castrolandín · año 1, 300 a. C.':sub0;
+    eb.dataset.escala=lv===0?'comarca':'noroeste';eb.lastChild.textContent=lv===0?'La comarca':'El Noroeste';}
+  s.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();setLv(lv+(z.dataset.zoom==='1'?1:-1));return;}
+    const b=e.target.closest('[data-escala]');if(b){e.stopPropagation();setLv(b.dataset.escala==='noroeste'?0:1);}});
+  if(/[#&]zoom=1/.test(location.hash))setLv(2);
+  if(/[#&]escala=noroeste/.test(location.hash))setLv(0);
   if(/[#&]zv=1/.test(location.hash)){s.classList.add('cerca','zv');s.querySelector('.head22 h2').textContent='CASTROLANDÍN';
     s.querySelector('.head22 .sub').textContent='Las zonas de tu gente · final del verano del 300 a. C.';}
   s.querySelectorAll('.ov-zv .zn').forEach(z=>{const c=z.cloneNode();c.setAttribute('class','zbk'+(z.classList.contains('off')?' off':''));c.removeAttribute('fill');z.parentNode.insertBefore(c,z);});
