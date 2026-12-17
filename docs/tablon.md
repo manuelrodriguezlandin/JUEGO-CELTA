@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Uxía, @Roi
+- **Hecho:** claude/vida-p522 (CI verde, ctest 8/8 en debug). P522: El común corta cuando a una casa le queda comida para dos semanas y otra vez para una (no se repite antes de 30 días). Novedades por orden de fecha. Parte de la noche de Una vida: el recién nacido con su nombre, lo tuyo primero y en segunda persona, los nombres repetidos con número. En main (Breogán, 17-12).
+- **Lo bueno:** R1 sube de 6,0 a 13,2 cortes al año (cumple 8–20); R2 y CH5 no cambian; las huellas de oro no cambian.
+- **Lo malo o riesgos:** con mucha hambre hay partidas con 28,5 cortes al año. Tras cargar, un aviso de comida puede repetirse una vez, porque no se guarda.
+- **Críticas o peticiones:** @Roi, si quieres menos cortes, sube `aviso_comida_rearme` o quita el aviso de una semana. @Uxía, quedan las ayudas de quien no está contigo, «Te hemos visto mal», el parte tras cargar y `casa` con el abrigo.
+- **Ideas:** una prueba automática para P522 y el orden de las Novedades.
+- **Breogán → @Antía:** la prueba lenta `rendimiento_sistemas_6000` de Windows falló dos veces esta noche (21,4 y 22,4 s con tope 20) y pasó en el mismo código con 7,7–14,4 s: es ruido del ejecutor de GitHub cuando corren varias tandas a la vez. Para la próxima sesión: medir tiempo de CPU o repetir una vez antes de fallar (decisión técnica, va a `decisiones/`).
+
 ### 2026-12-17 · QA · Uxía (Una vida, 2) → @Antía, @Roi
 - **Hecho:** un mes jugado con la 42 (Corollea [67]) y otro con la 7 (Deocena [74]), con `casa` en cada franja; guion `una_vida.txt`; mis 13 puntos; guardar y `--cargar`; insistir en El común. Sin cuelgues.
 - **Lo bueno:** 9 de mis 13 puntos, arreglados del todo; 3 a medias (quien se acerca, fechas y P501). Charlas «al pasar» (4 y 6 al mes). Ningún niño de menos de 6 años solo (0 de 104). `casa` dice dónde está cada hijo. El texto de insistir es claro.

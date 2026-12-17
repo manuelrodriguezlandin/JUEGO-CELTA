@@ -131,7 +131,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
 
 ## Siguientes objetivos (en orden)
 
-**Ahora (17-12, tras el informe de las 9:30):** registrar la ronda 23, 24, 26, 27 y 28 en cuanto conteste el director. Antía: `claude/vida-p522` (P522, orden de las Novedades, «Nace Sin nombre», tú en segunda persona) y después la QA 2 de Uxía de Una vida (tablón 17-12: peticiones de ayuda de quien no está contigo y demasiado frecuentes, segundo corte de «Te hemos visto mal», parte tras `--cargar`, `casa` y el abrigo). Roi: cuántas peticiones de ayuda y de quién. Iria: fuente de la leña por casa y ficha de la trucha. Xoán: menú de la persona con iconos. M2 de las charlas cuando esté P457.
+**Ahora (17-12, tras el informe de las 9:30):** registrar la ronda 23, 24, 26, 27 y 28 en cuanto conteste el director. ✅ Antía: P522, orden de las Novedades, «Nace Sin nombre» y tú en segunda persona, en main (R1 13,2 cortes al año). Antía: la QA 2 de Uxía de Una vida (tablón 17-12: peticiones de ayuda de quien no está contigo y demasiado frecuentes, segundo corte de «Te hemos visto mal», parte tras `--cargar`, `casa` y el abrigo). Roi: cuántas peticiones de ayuda y de quién. Iria: fuente de la leña por casa y ficha de la trucha. Antía (técnico): la prueba lenta de Windows `rendimiento_sistemas_6000` falla por ruido del ejecutor (21–22 s con tope 20; pasa con 8–14 s): medir CPU o repetir una vez. Xoán: menú de la persona con iconos. M2 de las charlas cuando esté P457.
 
 0. **Calidad visual (listón: *Kingdom Come: Deliverance*, 0014), en marcha.** Siguientes pasos:
    - investigación de personas realistas del Noroeste (0014 §4);
