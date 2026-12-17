@@ -75,7 +75,11 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 ### 3.2 Incursión (sufrirla o hacerla)
 
 - **Sufrirla:** un grupo de 3–8 (o 10–20 si el otro castro es grande o va con aliados) entra a por ganado, grano o metal, o a vengar algo. Dura poco: llegan, cogen, huyen. Si los ven venir, se meten todos dentro y la incursión se queda en amenaza.
-- **Hacerla:** la decide la **asamblea** (venganza, recuperar lo robado, hambre), que elige quién la encabeza (el de más prestigio, [RECONSTRUCCIÓN]); con el rango alto del mando, la puedes lanzar tú pagando prestigio (`modos-de-juego.md` §4.10). Cuesta brazos (los que van no siegan), riesgo de muertes y un agravio nuevo; trae ganado, fama y, si sale mal, vergüenza.
+- **Hacerla (provisional, P506; revisión de Iria del 17-12):** la incursión **la propone quien la va a encabezar**, en la asamblea (venganza, recuperar lo robado, hambre); **van voluntarios**: se levantan los que quieren seguirle, y **la asamblea da o niega el visto bueno**. Quien se compromete y luego no va pierde prestigio y la gente lo comenta («se quedó en casa»). Base: César cuenta de los germanos que uno se ofrece en la asamblea para dirigir una expedición, se levantan los que quieren seguirle y quien se compromete y falta queda por desertor y traidor (*BG* VI 23, 7–8); para el Noroeste es [RECONSTRUCCIÓN] por analogía, con el aviso de siempre: un romano que habla de otro pueblo (`guerra-creencias-y-comercio.md` §7).
+  - **En El común:** no eliges a dedo quién encabeza. Puedes **sugerir** una incursión (una tarjeta: «¿Hay quien quiera ir a por las vacas de los de Castrovite?») y la propone quien tenga ganas y prestigio para ello, si lo hay; o la propone alguien del castro por su cuenta y tú decides si la apoyas en la asamblea. Con el rango alto del mando, la puedes lanzar sin asamblea pagando prestigio (`modos-de-juego.md` §4.10; **licencia**, §4.5), pero los que van siguen siendo voluntarios: si nadie se levanta, no hay incursión.
+  - **En Una vida:** puedes levantarte para ir (§6.4) o, si tienes prestigio, proponerla tú.
+  - **Quién se levanta:** sobre todo hombres jóvenes con poco ganado propio, los de la casa agraviada y los atrevidos (carácter); pesan el prestigio de quien la propone y la confianza en él. Una mujer que pide ir entra como **licencia menor**, no como reconstrucción: ninguna fuente pone mujeres en una incursión, y Justino y Silio Itálico (III 344–353) dicen lo contrario, aunque como tópico (Iria; depende de la 25).
+  - **Coste y premio:** cuesta brazos (los que van no siegan), riesgo de muertes y un agravio nuevo; trae ganado, fama y, si sale mal, vergüenza, sobre todo para quien la propuso.
 - **Objetivos posibles:** recuperar lo robado, ganado, castigar (quemar un pajar, no personas), un **desafío** con el que se cierra un agravio sin sangre (combate de campeones o juego de fuerza entre castros: [RECONSTRUCCIÓN] débil. Hay una analogía peninsular: en 206 a. C., en Cartagena, hispanos que no habían podido zanjar sus pleitos hablando los decidieron con las armas, como los primos Corbis y Orsua, que se disputaban el mando de su ciudad (Livio XXVIII 21, cotejado en latín); es del sureste, contado por un romano y dentro de unos juegos romanos. Para el Noroeste, solo los combates de grupos de Estrabón III 3, 7. En el juego, el desafío acaba cuando uno cede, no a muerte; `guerra-creencias-y-comercio.md` §7).
 
 ### 3.3 Defensa del castro
@@ -127,7 +131,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 | **Refugio** | Quien cuida a niños pequeños, los mayores que no pueden | Llevar a los niños y la comida al sitio más fuerte; el agua | Sentido común de una comunidad pequeña [RECONSTRUCCIÓN] |
 | **Quien cura** | La que cura (o el que cura) y su aprendiz | Atender a los heridos detrás | `salud-medicina-y-curacion.md` |
 | **Quien avisa a los parientes** | Un joven rápido | Correr a Alto do Castro (u otro castro amigo) a pedir ayuda | [RECONSTRUCCIÓN]: no hay prueba de señales entre castros (`territorio-del-castro.md` §2) |
-| **Quien encabeza** | El de más prestigio en la guerra, elegido por la asamblea; o tu persona, si eres tú | Dirige la partida o la defensa | [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §7) |
+| **Quien encabeza** | En una incursión, quien la propuso (§3.2, P506); en la defensa, el de más prestigio en la guerra; o tu persona, si eres tú | Dirige la partida o la defensa | [RECONSTRUCCIÓN] (`cooperacion-y-conflicto.md` §7; César, *BG* VI 23, 7–8, por analogía) |
 
 **Lo que se ve:** una lámina del castro con los puestos marcados y, en cada uno, los retratos de quien va. Un puesto vacío o débil sale en rojo suave con su razón («La puerta: solo dos, y uno es un muchacho»). La ayuda inteligente (`construccion.md` §5) dice lo que pensaría la gente: «Si vienen por el norte, el ganado está lejos de la puerta».
 
@@ -137,6 +141,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 - **El puñal de antenas es caro** (hierro y oficio): pocas casas tienen más de uno; es prestigio. La lanza y la jabalina son lo común. Las herramientas de trabajo (hacha, hoz, palo) también sirven, peor.
 - **La honda,** solo de pastores y para caza menor (P16): en la defensa, un pastor puede usarla; no es un arma de partida: no hay base leída de su uso en la guerra en el Noroeste [SIN VERIFICAR], y Estrabón no la nombra en el equipo lusitano (III 3, 6). Desde el parapeto se lanzan piedras a mano [RECONSTRUCCIÓN de sentido común].
 - **Lo que se ve:** en la tarjeta de cada grupo, iconos de lo que llevan («3 lanzas, 1 puñal, 2 escudos»). Pocas cifras.
+- **Para Xoán (revisión de Iria):** antes de luchar, **se atan el pelo a la frente** (Estrabón III 3, 7, de los montañeses); es un gesto con base que dice «van a pelear» sin una palabra. **Sin cascos ni corazas por defecto:** lo de Estrabón III 3, 6 es de los lusitanos y para el Noroeste está [SIN VERIFICAR] (lista de §15, pregunta 6).
 
 ### 4.4 Entrenamiento (provisional, P463)
 
@@ -149,7 +154,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 **Mientras el castro está En peligro o Cercado, mandas como un señor**: mueves grupos, cambias puestos, ordenas salir o retirarse, y nadie te dice que no. Es la respuesta castreña a «mandar como un señor»: en una comunidad sin jefe, el que encabeza una partida o una defensa es obedecido mientras dura el peligro [RECONSTRUCCIÓN por analogía lejana, sin fuente del Noroeste]. César dice de los germanos que en la guerra eligen a quien la dirija, con poder de vida y muerte, y que en paz no hay ningún mando común (*BG* VI 23, 4–5); Tácito, que sus jefes de guerra mandan «más con el ejemplo que con la autoridad» (*Germania* 7). Son autores romanos que hablan de otro pueblo: en el códice va como analogía, con las dos lecturas. En El común la jefatura la tiene la voz que guía sin que nadie la elija: es una abstracción de la interfaz; en Una vida, solo si te eligen (`guerra-creencias-y-comercio.md` §7).
 - **No cuesta prestigio dar órdenes en peligro.** Lo que se juega es el **resultado**: ganar una defensa o recuperar el ganado sube mucho el prestigio; perder gente por una mala orden lo baja, y las casas que perdieron a alguien te lo recuerdan.
 - **Al pasar el peligro**, se vuelve a lo de siempre: encargos y asamblea. Mantener la postura de peligro para seguir mandando es la tentación del tirano: cada semana sin amenaza real cuesta concordia y prestigio.
-- **Licencia:** si el rango alto del mando permite lanzar incursiones sin asamblea (`modos-de-juego.md` §4.10), eso se anota en el códice como licencia creativa.
+- **Licencia:** si el rango alto del mando permite lanzar incursiones sin asamblea (`modos-de-juego.md` §4.10), eso se anota en el códice como licencia creativa. Aun así, nadie va a la fuerza: la partida es de voluntarios (§3.2, P506).
 
 ## 5. Estrategias y tácticas
 
@@ -232,8 +237,8 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 ### 6.4 Una vida: la guerra desde abajo
 
-- **No mandas** (salvo si te eligen para encabezar): te toca un papel del plan, puedes pedir otro o negarte (con coste ante tu casa), y puedes **ofrecerte** para la partida.
-- **La guerra es una oportunidad de ambición:** «Que te elijan para encabezar la partida», «Recuperar las vacas de tu casa», «Ganar la lucha de la fiesta».
+- **No mandas** (salvo en la partida que tú propongas, o si te eligen para encabezar la defensa): te toca un papel del plan, puedes pedir otro o negarte (con coste ante tu casa), y puedes **levantarte** cuando alguien propone una incursión (§3.2). Si te comprometes y no vas, pierdes prestigio.
+- **La guerra es una oportunidad de ambición:** «Proponer una incursión y que te sigan», «Recuperar las vacas de tu casa», «Ganar la lucha de la fiesta».
 - **Lo que pasa cuando no estás:** si la partida sale sin ti, te enteras por lo que cuentan al volver (rumores, §10 de `modos-de-juego.md`), con su grado de verdad.
 
 ## 7. Heridas y consecuencias
@@ -359,9 +364,9 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 Ronda **23–27** en [`pendientes.md`](../decisiones/pendientes.md): cuánta guerra antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y el equilibrio del mando (27).
 
-## 14. Provisionales de detalle (P448 y P458–P472)
+## 14. Provisionales de detalle (P448, P458–P472 y P506)
 
-Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471) y reloj 1:1 (P472).
+Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471), reloj 1:1 (P472) e incursiones propuestas por quien las encabeza, con voluntarios y visto bueno de la asamblea (P506).
 
 ## 15. Listas
 

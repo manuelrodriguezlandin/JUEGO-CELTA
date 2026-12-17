@@ -124,7 +124,7 @@ En campaña, los objetivos los pone el capítulo (`campanas.md`); en mundo libre
 | **Encargos** | A una persona o casa: explorar, cazar, pescar, recoger, visitar, vigilar, en cualquier sitio del mapa (§7.6); si dicen que no, puedes **mandar** pagando prestigio | Nuevo (0052 §8); 0054 §2 |
 | **Asamblea** | Sondear, proponer, insistir; con el rango «Mandas», imponer | 0028; §4.10 |
 | **Obras** | Libro de planos, ayuda inteligente | `construccion.md` §4–§5 |
-| **Defensa y guerra** | Postura del castro, plan de defensa por papeles, vigías, aviso, refugio, ganado dentro; en peligro, mandas tú (jefatura); las incursiones, por la asamblea | `guerra.md` §4 (0054 §3) |
+| **Defensa y guerra** | Postura del castro, plan de defensa por papeles, vigías, aviso, refugio, ganado dentro; en peligro, mandas tú (jefatura); las incursiones las propone quien las encabeza, van voluntarios y la asamblea da el visto bueno (P506) | `guerra.md` §4 (0054 §3) |
 | **Bajar a una persona** | Según la 18 b, también para luchar | `primera-persona.md`; `guerra.md` §6.2 |
 
 **Mandar existe, pero se paga** (§4.10): el encargo sigue siendo una petición con respuesta (§7.6), y cuando la respuesta es «no», el jugador decide si lo deja, se lo pide a otra casa o lo impone con su prestigio.

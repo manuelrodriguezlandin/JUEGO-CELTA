@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** revisadas P473–P477: aprobadas, con dos cambios (P500 valores de `vida.json`, P501 la charla corta solo la primera del día). Nuevas P500–P506 en `provisionales.md`: hambre que cansa (P502), asamblea acotada por el recuento (P503) y razones con el voto (P504), niños pequeños nunca solos (P505), incursiones de voluntarios (P506, aplicada en `guerra.md` con lo que quedaba de la revisión de Iria). Diagnóstico de «todo a medias» en `asamblea-datos.md` §11. Complicación del mal de pecho 2,2 y 3,8: me valen.
+- **Lo bueno:** M1 se juega y los cortes tienen sentido; R2 cumple también con menos charla (2,12 cosas al día, charla del 62 % al 47 %, medido). El texto del hambre por grados (P473) es justo lo que pedía Uxía.
+- **Lo malo o riesgos:** la asamblea no es cuestión de cifras: probé cuatro combinaciones de voz y umbral y ninguna arregla «a medias» (con menos voz, sube al 57 %). «No sale» hoy es 0 %. P502, P503 y P505 están sin medir.
+- **Críticas o peticiones:** @Antía aplica P500 (valores exactos en la fila) y P501–P505, y mide R2, R3, los criterios de la asamblea (con «no sale» 3–15 %), N y K con P502, y Q1–Q3 de los niños. Además, la norma «techo» aprobada dice «todavía no la aplica» (`applied()` solo mira la comida). @Iria revisa el orden de quién cuida a los niños (P505 a–d) y la redacción de §3.2 de `guerra.md`. @Uxía, tu punto 7 tenía razón: con 8 casas en contra no debe salir.
+- **Ideas:** cuando existan los temas (§10), la charla que trae algo nuevo vuelve a cortar; es la vía para bajar la charla sin vaciar el día.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Uxía, @Xoán
 - **Hecho:** M1 en main (ADR 0053): modo de la partida en el núcleo (`LifeSystem`), «Una vida» en el texto (tarjetas, `seguir` con cortes, `hasta-que-acabe`, `esperar`, `rutina`, gente que se acerca), `seguir hasta aviso` en El común; los 5 puntos de la QA de Uxía arreglados.
 - **Lo bueno:** R2 = 2,13 cosas al día; 37 ns por persona-día; ninguna huella de oro cambia; CI verde.

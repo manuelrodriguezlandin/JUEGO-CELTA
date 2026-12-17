@@ -457,3 +457,18 @@ Propuesta de datos (para un futuro `data/causas_muerte.json`; la escriben Antía
 9. **Después, y es lo que de verdad cambia la demo:** la comida mínima de §3.7 de «Un año», para que las normas de la ración, la reserva y la bellota hagan algo y la necesidad de cada casa deje de ser un sustituto.
 
 Ninguna pregunta de rumbo: todo es detalle (P97–P104) y la única con carga de rumbo, el cabeza de casa, ya la decidió el director en 0012 §3.
+
+## 11. «Todo sale a medias» (QA de Uxía, 16-12; P503 y P504)
+
+**Qué pasa.** En `un_ano.txt`, 9 de cada 10 votaciones salen «a medias», y «techo c» sale así con 8 casas en contra. Con todas las opciones y 40 semillas (`galsim_assembly_criteria`): sale 52,7 % · a medias 38,0 % · se aplaza 9,3 % · **no sale 0,0 %**; insistiendo, no sale nunca.
+
+**Por qué.** El resultado sale de una suma continua, apoyo = Σ peso × postura + voz, frente a una banda de ±0,15 × peso total:
+1. **La voz del jugador desplaza la banda hacia arriba.** Con la confianza media de 55, la voz vale 0,4 × 0,55 ≈ 0,22 del peso total. Para que algo **no salga**, la postura media tendría que ser menor que −0,37, y las posturas casi nunca pasan de ±0,3 (sus términos son 0,2–0,4 × indicadores de 0 a 1). Por eso «no sale» no ocurre nunca.
+2. **La banda de «a medias» (0,30 del peso total) es más ancha que lo que se mueven las posturas.** Las opciones duras (techo c, guardar a, roturar a, esfuerzo_siega a) caen dentro casi siempre: 77–100 % «a medias» (marcadas «fija» en el informe). El guion de Uxía elige justo esas, y además insiste.
+3. **La suma no mira cuántos están en contra.** Ocho casas un poco en contra y la voz del jugador dan un apoyo entre −0,15 y +0,15: «a medias», aunque en pantalla se vea una mayoría clara en contra.
+
+**Tocar valores no basta** (medido con 30 semillas): con `voz_fraccion` 0,2 y `umbral_sale` 0,1, «a medias» sube al 57,5 % y «sale» baja al 21 %; con 0,25/0,1, 47,6 % y 37,4 %; con 0,2/0,08, 48,4 % y 31,7 %; con 0,3/0,1, lo mismo que ahora. El problema es de regla, no de cifra.
+
+**Propuesta (provisional P503):** el resultado se acota con el recuento que ve el jugador (a favor, en contra, no se deciden): con la mitad del peso en contra, no sale; con más en contra que a favor (contando a las indecisas que arrastra tu voz), como mucho se aplaza; sin mayoría a favor, como mucho a medias. Así el resultado se entiende de un vistazo («ocho en contra: no sale») y la voz del jugador sirve para ganarse a los indecisos, no para darle la vuelta a una mayoría. **P504:** lo que dice cada casa va con su voto. Sin medir: criterios en la fila de P503.
+
+**De paso, para Antía:** la norma «techo» aprobada sigue diciendo «todavía no la aplica: llegará con el trabajo», pero 0043 ya la aplica (`applied()` solo mira la comida).

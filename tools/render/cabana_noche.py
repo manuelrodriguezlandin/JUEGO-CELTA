@@ -263,7 +263,7 @@ def sickle(g, peg_tip, deg, rng=None):
         cu, cv = Rb, 0.0                         # centre of the curve: the edge looks into it
         dn = np.array([cu - u, cv - v])
         dn /= max(np.linalg.norm(dn), 1e-9)
-        w = 0.005 + 0.040 * (1 - tk / th[-1]) ** 0.8
+        w = 0.007 + 0.050 * (1 - tk / th[-1]) ** 0.6     # a broad crescent, not a hook
         back = origin + t_hat * u + np.array([0, 0, v])
         edge = back + t_hat * (dn[0] * w) + np.array([0, 0, dn[1] * w])
         for side in (-0.0016, 0.0016):
@@ -324,7 +324,7 @@ def scene(args):
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
             "logs": mat_wood("logs", (0.08, 0.065, 0.05), 0.9), "cut": mat_wood("cut", (0.42, 0.30, 0.17)),
             "iron": build.mat_simple("iron", (0.03, 0.028, 0.027), 0.45),
-            "blade": build.mat_simple("blade", (0.22, 0.21, 0.20), 0.38),
+            "blade": build.mat_simple("blade", (0.09, 0.085, 0.08), 0.55),
             "fire": mat_fire(), "ember": mat_fire(),
             "grass": build.mat_vertex_color("grassblade", 0.6)}
     mats["blade"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0   # worn iron catches the door light
