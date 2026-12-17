@@ -9,7 +9,7 @@
 //   +prestigio_casa_bien for every house that is well (no hunger in the
 //   season, under a roof, not loaded with more errands than the mean) and
 //   -prestigio_casa_mal for every house that is badly off (hunger, without a
-//   roof when winter closes, or the most loaded house).
+//   roof when winter closes, or loaded: >= encargos_casa_cargada errands and above the mean, P657).
 // - Spending: whoever carries out the command records a kPrestigeSpent event
 //   (subject = settlement, object = the person, order or thing, value =
 //   prestige_value(amount, cause)) after checking can_spend(); this system
@@ -95,7 +95,7 @@ struct PrestigeParams {
     std::int32_t trust_command = 3;
     std::int32_t trust_impose = 5;
     std::int32_t rival_seasons = 2;
-    std::int32_t loaded_errands = 3;
+    std::int32_t loaded_errands = 2;
 };
 
 struct PrestigeData {
@@ -154,6 +154,10 @@ public:
     bool enable(World& world, SettlementId settlement);
     bool enabled_for(SettlementId settlement) const noexcept { return castro(settlement) != nullptr; }
     const CastroPrestige* castro(SettlementId id) const noexcept;
+    // Test hook (unit tests only, P658): puts an enabled castro in `rank` with
+    // `prestige` (clamped 0-100) until the next close moves the rank again.
+    // It changes saved state like any order would; never used by a game.
+    bool set_test_rank(SettlementId settlement, std::uint8_t rank, std::int32_t prestige) noexcept;
 
     // ---- read by whoever spends (zones, assembly; the conflicts with C1)
     // Prestige that can still be spent today: what there is minus what was

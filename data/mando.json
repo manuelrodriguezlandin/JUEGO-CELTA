@@ -28,7 +28,7 @@
       "valor": 2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Se resta por cada casa mal al cerrar la estación: hambre, sin techo al cerrar el invierno o la más cargada de encargos (P444)."
+      "nota": "Se resta por cada casa mal al cerrar la estación: hambre, sin techo al cerrar el invierno o cargada de encargos: 2 o más y por encima de la media (P444, P657)."
     },
     {
       "id": "mandar_min",
@@ -151,10 +151,10 @@
       "id": "encargos_casa_cargada",
       "tipo": "parametro",
       "unidad": "encargos",
-      "valor": 3,
+      "valor": 2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Encargos aceptados en la estación desde los que la casa más cargada (el doble de la media o más) cuenta como casa mal. Provisional de Antía (P650)."
+      "nota": "Encargos aceptados en la estación desde los que una casa por encima de la media cuenta como casa mal (P657: 2 y por encima de la media; si todas llevan lo mismo, ninguna se queja). Con 2, quien descuida baja a unos 1,2 mandatos al año (R9b)."
     }
   ]
 }

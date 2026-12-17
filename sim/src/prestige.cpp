@@ -168,6 +168,14 @@ std::int32_t PrestigeSystem::mean_trust(const World& world, SettlementId settlem
     return total > Fixed::zero() ? clamp100((weighted / total).round_int()) : 0;
 }
 
+bool PrestigeSystem::set_test_rank(SettlementId settlement, std::uint8_t rank, std::int32_t prestige) noexcept {
+    CastroPrestige* c = castro_mut(settlement);
+    if (c == nullptr || rank >= prestige_code::kRanks) return false;
+    c->rank = rank;
+    c->prestige = clamp100(prestige);
+    return true;
+}
+
 bool PrestigeSystem::enable(World& world, SettlementId settlement) {
     if (!world.settlements().contains(settlement) || castro(settlement) != nullptr) return false;
     CastroPrestige c;
@@ -357,20 +365,19 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
             }
         }
         std::int64_t total = 0;
-        std::size_t loaded = hs.size();
-        for (std::size_t h = 0; h < hs.size(); ++h) {
-            total += errands[h];
-            if (loaded == hs.size() || errands[h] > errands[loaded]) loaded = h;
-        }
+        for (std::size_t h = 0; h < hs.size(); ++h) total += errands[h];
         const auto n = static_cast<std::int64_t>(hs.size());
-        // The most loaded house is badly off with encargos_casa_cargada or
-        // more and at least twice the mean (P650).
-        if (loaded < hs.size() && (errands[loaded] < p.loaded_errands || errands[loaded] * n < 2 * total)) loaded = hs.size();
+        // A loaded house is badly off: encargos_casa_cargada or more accepted
+        // in the season and above the mean (P657; if every house carries the
+        // same, none complains).
+        const auto loaded = [&](std::size_t h) {
+            return errands[h] >= p.loaded_errands && errands[h] * n > total;
+        };
         const Fixed winter_roof = Fixed::zero();
         for (std::size_t h = 0; h < hs.size(); ++h) {
             const AssemblyHouse& house = hs[h];
             const bool roofless = house.indicators[assembly_code::kRoofless] > winter_roof;
-            const bool is_bad = hungry[h] != 0 || h == loaded ||
+            const bool is_bad = hungry[h] != 0 || loaded(h) ||
                                 (roofless && closed_season == static_cast<std::int32_t>(Season::Winter));
             // "Sin cargar con más encargos que la media": at most the mean, rounded up.
             const bool is_well = !is_bad && !roofless && errands[h] * n <= total + n - 1;

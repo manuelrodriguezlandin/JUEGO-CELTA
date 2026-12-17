@@ -1,6 +1,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -11,6 +12,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/scenario.hpp"
@@ -291,4 +293,92 @@ TEST_CASE("Prestige: imposing needs «Mandas» and a lost vote of this season") 
         CHECK(world.orders().find(tried)->reason == order_reason::kNotPossible);  // «Te escuchan» at most in year 1
         break;
     }
+}
+
+TEST_CASE("Prestige: with «Mandas», imposing a lost vote costs 20-40 by the weight against, -5 trust to each house against, and the food carries it out") {
+    FoundingSetup s = founding(42);
+    World& world = *s.world;
+    REQUIRE(s.food != nullptr);
+    const Fixed band = s.assembly->data().params.neutral_band;
+    const PrestigeParams& pp = s.prestige->data().params;
+    std::int32_t imposed = 0;
+    // Food proposals at the next assemblies until one is lost and imposed.
+    for (int round = 0; round < 8 && imposed == 0; ++round) {
+        const std::int64_t next = s.assembly->next_assembly_day(world, world.days_elapsed());
+        REQUIRE(next > world.days_elapsed());
+        world.step_days(next - world.days_elapsed() - 1);
+        std::vector<OrderId> proposed;
+        const Season season = season_of(date_from_days(world.config().start_year, next).day_of_year);
+        for (const Proposal& p : s.assembly->data().proposals) {
+            if (!p.in_season(season) || !FoodSystem::executes(p.kind)) continue;
+            bool neighbour = false;
+            for (const ProposalParam& q : p.params) neighbour = neighbour || q.neighbour;
+            if (neighbour) continue;
+            for (const ProposalOption& opt : p.options) {
+                if (opt.is_default || !opt.has_params) continue;
+                OrderRequest r;
+                r.day = next;
+                r.kind = p.kind;
+                r.target = s.founded;
+                for (std::size_t i = 0; i < p.params.size(); ++i) r.params[i] = opt.params[i];
+                const OrderId id = world.submit_order(r);
+                if (id != kNoOrder) proposed.push_back(id);
+                break;
+            }
+        }
+        world.step_days(1);  // the vote, then the season's close
+        // The hook: «Mandas» with full prestige for the rest of this season.
+        REQUIRE(s.prestige->set_test_rank(s.founded, prestige_code::kCommand, 100));
+        for (const OrderId id : proposed) {
+            const Order* o = world.orders().find(id);
+            if (o->status != OrderStatus::kRejected) continue;
+            if (o->reason != order_reason::kPostponed && o->reason != order_reason::kDeclined) continue;
+            const AssemblyDecision* lost = s.assembly->imposable(world, id);
+            REQUIRE(lost != nullptr);
+            const AssemblyDecision copy = *lost;  // decisions_ grows when imposing
+            const Fixed against = AssemblySystem::against_share(copy, band);
+            const std::int32_t price = s.prestige->impose_price(against);
+            CHECK(price >= pp.impose_min);
+            CHECK(price <= pp.impose_max);
+            // Linear in the weight against: min + share x (max - min).
+            CHECK(price == pp.impose_min + (against * Fixed::from_int(pp.impose_max - pp.impose_min)).round_int());
+            std::vector<PersonId> heads_against;
+            for (const HouseVote& v : copy.votes) {
+                if (v.posture < -band) heads_against.push_back(v.head);
+            }
+            CHECK(!heads_against.empty());  // a lost vote has someone against
+            const Proposal* proposal = s.assembly->data().find(copy.kind);
+            REQUIRE(proposal != nullptr);
+            const std::array<std::int64_t, assembly_code::kMaxProposalParams> wanted = proposal->options[copy.option].params;
+            const std::int32_t before = s.prestige->castro(s.founded)->prestige;
+            OrderRequest impose;
+            impose.day = world.days_elapsed() + 1;
+            impose.kind = order_kind::kImpose;
+            impose.target = id;
+            const OrderId tried = world.submit_order(impose);
+            world.step_days(1);
+            REQUIRE(world.orders().find(tried)->status == OrderStatus::kApplied);
+            ++imposed;
+            CHECK(s.prestige->castro(s.founded)->prestige == before - price);
+            CHECK(s.prestige->castro(s.founded)->impositions == 1);
+            // Every house against loses confianza_imponer (none here is near 0).
+            std::int32_t trust_events = 0;
+            for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+                if (e.kind != event_kind::kTrustChange || event_kind::trust_cause_of(e.value) != event_kind::trust_cause::kImposed) continue;
+                ++trust_events;
+                CHECK(std::find(heads_against.begin(), heads_against.end(), e.subject) != heads_against.end());
+                CHECK(event_kind::trust_delta(e.value) == -pp.trust_impose);
+            }
+            CHECK(trust_events == static_cast<std::int32_t>(heads_against.size()));
+            // The food carries out what was imposed, from today.
+            const std::optional<std::array<std::int64_t, 3>> norm =
+                s.food->norm_in_force(copy.kind, s.founded, world.days_elapsed());
+            REQUIRE(norm.has_value());
+            for (std::size_t i = 0; i < 3 && i < proposal->params.size(); ++i) CHECK((*norm)[i] == wanted[i]);
+            // The same vote cannot be imposed twice.
+            CHECK(s.assembly->imposable(world, id) == nullptr);
+            break;
+        }
+    }
+    CHECK(imposed == 1);
 }
