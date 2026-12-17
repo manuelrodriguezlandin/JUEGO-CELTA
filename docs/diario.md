@@ -18,7 +18,12 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Xoán:** maqueta v7, seis pantallas de la economía (capturas 69–75), y el ganado en la proporción del núcleo (14 · 34 · 21 · 11).
 - **Antía:** C1 etapa 2 (ADR 0063 §10): `NeighbourSystem`, robo nocturno por cabezas, «Atentos» de prueba, robos entre vecinos como noticia, secuelas en los datos; 8–9 ns por persona-día; W1 de los cuatro cercanos 0,50 (lo arregla P681). Hallazgo: **el ganado de la comida se acaba solo** (48 → 7 ovejas y cabras en 20 años; choca con H1.5).
 - **Breogán:** en main la economía de Roi e Iria, el oro, la maqueta v7 (actualizada), C1 etapas 1 y 2 y P681–P684; ctest debug 10/10; CI gcc, Windows y datos en verde.
-- **Sigue:** Antía, causa y arreglo del ganado con un criterio a 50 años, luego P681–P682 y la etapa 3 de C1. Preguntas abiertas: 37, 38 y 39.
+- **Más tarde (22:00–23:15):**
+  - Director: «37 cifras redondas en kilos o gramos, 38 b) igual un poquit mas que la reconstruccion de iria. 39 b)» → 0066. Iria fija el bateo en 0,3 g por jornada (0,2–0,5), aún [RECONSTRUCCIÓN]; la escanda del juego es la espelta, con la escaña de Alto do Castro explicada.
+  - Uxía: QA 1 del mando (11 puntos; prestigio y rango no se entienden, el tirano no paga, arriba aburre) → Roi P685–P691 (R17, R18).
+  - Antía: el ganado se perdía por un fallo de 0031 (quedaba 1 − s² cada año) → ADR 0067, reposición estacionaria, 90 % a 20 años y 72 % a 50; huella de oro 0x241475C8A87710B4; P681–P682 (los cuatro cercanos 0,378). Roi: herencia, dote y rehacer el rebaño (P692–P694); Iria apta (sin datos del Hierro: reconstrucción).
+  - Xoán: aro del rango y cierre de estación en la maqueta (76–77), con Iria. Iria: banco de frases de M2 (330 frases, 62 condiciones); Roi P695–P701.
+- **Sigue:** Antía, arreglos de la QA 1 del mando; después P692–P694 y la etapa 3 de C1. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
