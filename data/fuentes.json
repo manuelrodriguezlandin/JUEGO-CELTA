@@ -505,6 +505,34 @@
       "url": "https://digital.csic.es/bitstream/10261/107793/5/saltru_v3.pdf",
       "verificada": true,
       "nota": "p. 14: se reproduce en otoño o invierno, antes cuanto mayor la latitud y la altitud; fecha media de freza en febrero en Asturias (García y Braña 1988); en el río Dulce, de mediados de noviembre a finales de diciembre. p. 24: en el Porma (León), migración a los frezaderos de octubre a diciembre. Sustituye a la ficha del MITECO, que no se abre desde la nube."
+    },
+    {
+      "id": "tacito_germania",
+      "cita": "Tácito, Germania 12 y 21. Texto latino en The Latin Library (tac.ger.shtml).",
+      "url": "https://www.thelatinlibrary.com/tacitus/tac.ger.shtml",
+      "verificada": true,
+      "nota": "Cotejado el 17-12-2026. 12: delitos leves castigados con un número de caballos y ganado, parte para el rey o la ciudad y parte para el ofendido o sus parientes; los principes elegidos en las asambleas hacen justicia por pagos y aldeas. 21: es obligado asumir las enemistades del padre o del pariente, pero no son implacables: hasta el homicidio se paga con un número fijo de vacas y ganado menor, y lo recibe toda la casa. Analogía lejana (germanos, s. I d. C., visión romana), nunca dato del Noroeste."
+    },
+    {
+      "id": "cesar_bg_vi",
+      "cita": "César, De bello Gallico VI 13, 22 y 23. Texto latino en The Latin Library (gall6.shtml).",
+      "url": "https://www.thelatinlibrary.com/caesar/gall6.shtml",
+      "verificada": true,
+      "nota": "Cotejado el 17-12-2026. VI 13: en la Galia los druidas resuelven casi todas las disputas, también de herencia y de lindes ('de hereditate, de finibus'); a quien no acata su decisión le prohíben los sacrificios y todos le evitan. VI 22-23 (germanos): sin campos fijos; en paz, los principales de cada comarca dicen el derecho y 'controversias minuunt'. Analogía lejana, no dato del Noroeste."
+    },
+    {
+      "id": "cabana_2009",
+      "cita": "Cabana Iglesia, A. (2009). «A cultura do lume e os montes galegos. Aproximación a unha relación histórica». Recursos Rurais 5: 101-106.",
+      "url": "https://revistas.usc.gal/index.php/rr/article/view/5306/5745",
+      "verificada": true,
+      "nota": "Leídas las pp. 101-103. Estivadas: se arrancan terrones con su vegetación, se secan y se queman para abonar con la ceniza; la cosecha se mantenía solo dos años en el mismo sitio; descansos medios en la antigua provincia de Lugo (Antiguo Régimen, según Rey 1995): monte cerrado 21, 28 y 34 años según calidad; monte abierto 27,4, 36,5 y 41 años. Fuego en el monte desde la Prehistoria según el polen (Guitián 1999). Analogía de época moderna (centeno), no del Hierro."
+    },
+    {
+      "id": "rigueiro_2002",
+      "cita": "Rigueiro, A.; Mosquera, M. R.; López, L.; Pastor, J. C.; González Hernández, M. P.; Romero, R.; Villarino Urtiaga, J. J. (2002). «Reducción del riesgo de incendios forestales mediante el pastoreo del caballo gallego de monte». Cuadernos de la Sociedad Española de Ciencias Forestales 14: 115-117.",
+      "url": "https://dialnet.unirioja.es/descarga/articulo/2976134.pdf",
+      "verificada": true,
+      "nota": "Leído entero (17-12-2026). p. 115: bajo pinar y eucalipto, el combustible vivo del sotobosque llega a unas 40-50 t de materia seca por hectárea al cabo de varios años (acumulación anual de 3-5 t/ha); el pastoreo de cabra o caballo reduce el matorral; cargas de una cabra cada 1-2 ha o una yegua cada 2-4 ha. p. 116: el caballo come con ganas el tojo (Ulex europaeus), no la zarza ni el helecho. Monte actual de Lugo (500 m)."
     }
   ]
 }

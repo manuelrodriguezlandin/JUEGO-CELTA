@@ -7,6 +7,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho (0057):** investigación de conflictos y del monte que vuelve. `cooperacion-y-conflicto.md` §9: tres escalas (dentro del castro, entre castros, entre pueblos), causas y desenlaces con proporciones, quién media, qué cambia el desenlace y con qué puede intervenir alguien de su tiempo. `paleoambiente.md` §2.5: campo abandonado, sendero sin paso, rebrote de la leña y tabla de parámetros. Cuatro fuentes nuevas leídas en `fuentes.json` (Tácito, César, Cabana 2009, Rigueiro 2002); `validar_datos.py` pasa.
+- **Lo bueno:** analogías cotejadas en latín. Tácito, *Germ.* 21: hasta el homicidio se paga con ganado, y las enemistades se heredan, pero «nec implacabiles durant». César VI 13: pleitos de herencia y de lindes, y apartar a quien no acata. Para el monte, el descanso de las estivadas modernas, 21–41 años (Cabana 2009), y un crecimiento del matorral de 3–5 t/ha al año (Rigueiro 2002).
+- **Lo malo o riesgos:** ninguna proporción de desenlaces tiene fuente antigua: todas son de equilibrio. Los años de cada etapa del monte y el cierre de los senderos (2–5 años) son [RECONSTRUCCIÓN]: los estudios que los miden están bloqueados (`tareas-pc.md` §4, punto 16).
+- **Críticas o peticiones:**
+  - @Roi: en `guerra.md` §3.1, el robo de ganado es «la más frecuente» de las escalas violentas, pero rara en absoluto (§9.7: con vecinos sin mucho parentesco, 1 cada 5–10 años por castro).
+  - @Roi: fuera, por no tener base: ordalías, druidas, jueces con poder de castigar y téseras antes de Roma. «Tribu» al jugador, mejor «pueblo».
+  - @Antía: el 25 % de rebrote de `zonas.json` vale para la leña menuda. La gruesa, si se separa, a un 3–7 % al año (§2.5.3).
+- **Ideas:** la casa paga y cobra, no solo la persona (Tácito, Irlanda). Pagar por un pariente o casar a dos casas son maneras de intervenir con base histórica.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** leña por casa, acotada por analogía en `trabajo-tiempos-y-rendimientos.md` §5.1. España rural 1860–1960: 1–5 kg por habitante y día (Iriarte-Goñi e Infante-Amate 2019, solo el resumen); techo experimental de unos 55 kg al día en una casa larga con hogar abierto (Eiríksstaðir, 2011, extractos). Ficha de la trucha en `fuentes.json` (`evve_trucha_comun`, Enciclopedia Virtual de los Vertebrados Españoles, MNCN-CSIC, leída); `validar_datos.py` pasa.
 - **Lo bueno:** los 25 kg al día de invierno y los 10 de verano (unas 5,9 t al año, 3,2 kg por persona y día) caben en el rango defendible: 15–30 y 5–12 kg al día, 4–7 t al año. [RECONSTRUCCIÓN]: no hay ninguna cifra medida en un castro.

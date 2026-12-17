@@ -14,6 +14,7 @@
 - **Fauna:** ciervo, corzo y jabalí son la caza de todas las épocas; el **uro** está documentado en el Mesolítico gallego, pero su pervivencia posterior es incierta; el **oso** está en las sierras orientales. El ganado vacuno, ovino, caprino y porcino es el de los castros; el **caballo doméstico** llega a la península hacia el 1850 a. C.; la **gallina** llega a Europa en el I milenio a. C. y no hay datos gallegos; el **gato doméstico** es romano.
 - **Costa:** el mar subió muy deprisa en el Holoceno inicial e inundó los valles fluviales, formando las **rías**. Hacia el 5000 a. C. estaba unos **5–7 m por debajo** del actual y alcanzó un nivel cercano al de hoy hacia el **II milenio a. C.** Desde el Bronce, la costa del juego es casi la actual **sin rellenos ni puertos modernos**, con estuarios menos colmatados y sistemas de barrera, laguna y duna en evolución.
 - **Ríos:** régimen pluvial, con crecidas de octubre a enero y estiaje en julio–agosto. Hay que quitar todos los **embalses** del s. XX. El Limia es el "río del olvido" de las fuentes romanas.
+- **El monte que vuelve (§2.5, directriz 0057):** un campo que se deja sobre suelo ácido se cierra de tojo, xesta y brezo en unos 5–8 años; con bosque cerca, el abedul y el roble asoman a los 8–20 años y forman bosquete a los 15–40. Sin semilla cerca, o con fuego o ganado, se queda en tojal y brezal. Anclas leídas: el fuego como freno de la sucesión (Izco et al. 2006), los 21–41 años de descanso de las estivadas modernas (Cabana 2009) y las 3–5 t de matorral por hectárea y año (Rigueiro et al. 2002). Los años de cada etapa y el cierre de los senderos (2–5 años sin paso) son **[RECONSTRUCCIÓN]**.
 
 ## Parámetros para la simulación
 
@@ -155,6 +156,72 @@ Otros valores comprobados (AEMET):
 - **[SIN VERIFICAR]** No se ha encontrado una curva de castaño de una turbera gallega con fechas por época.
 - **[RECONSTRUCCIÓN]** Para el juego: castaños **raros y silvestres** en valles abrigados antes de Roma (sin aprovechamiento sistemático de la castaña), y **soutos** (castañares cultivados) solo desde la época romana. Coherente con `04-hierro-castreno/economia-dieta-y-calendario.md`, que deja la bellota como fruto silvestre principal.
 
+### 2.5 El monte que vuelve cuando se deja de trabajar (directriz 0057; 17-12-2026)
+
+Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Esta sección da los ritmos para los campos, los caminos y el monte de leña. **Aviso general:** no he podido abrir ningún estudio que mida, año a año, la sucesión en un campo abandonado de Galicia (los que hay están en `www.mdpi.com`, `core.ac.uk`, `revistas.uma.es` y `minerva.usc.gal`, bloqueados: `../tareas-pc.md` §4, punto 16). Las cifras salen de tres anclas leídas y de botánica general, y van marcadas.
+
+**Anclas leídas**
+- **El fuego frena la vuelta al bosque.** «El fuego es a la vez el freno cíclico para la sucesión hacia bosques incipientes»; lleva el brezal «a etapas incipientes de la sucesión», elimina la masa leñosa y da rebrotes tiernos para el pasto. Los brezos con cepa leñosa (*Erica australis*, *E. arborea*) rebrotan igual tras el fuego que tras el pastoreo y las rozas (Izco et al. 2006: 17–18, `izco_brezales_2006`). **[CONSENSO]** para el monte gallego actual.
+- **El monte se rehace en dos o tres decenios.** En las estivadas de la Galicia moderna se arrancaban y quemaban los terrones con su vegetación para abonar con la ceniza, se cosechaba **solo dos años** y luego se dejaba descansar el monte. En la antigua provincia de Lugo, en el Antiguo Régimen, el descanso medio era de **21, 28 y 34 años** en el monte cerrado (de mejor a peor calidad) y de **27,4, 36,5 y 41 años** en el monte abierto (Rey 1995, citado por Cabana 2009: 103, `cabana_2009`). Ese descanso es lo que tardaba el monte en rehacer suelo y matorral suficientes para volver a quemarlo con provecho. **[CONSENSO]** sobre el dato de época moderna; como ritmo para el Hierro, **[RECONSTRUCCIÓN]**. El centeno de las estivadas es anacrónico en el 300 a. C. (`04-hierro-castreno/economia-dieta-y-calendario.md`).
+- **Cuánto matorral crece al año.** En el monte gallego actual, bajo pinar y eucalipto, el combustible vivo del sotobosque (sobre todo tojo) llega a unas **40–50 t de materia seca por hectárea** al cabo de varios años, a razón de **3–5 t por hectárea y año**. El caballo y la cabra lo frenan comiendo tojo, con cargas de una cabra cada 1–2 ha o una yegua cada 2–4 ha (Rigueiro et al. 2002: 115–116, `rigueiro_2002`). **[CONSENSO]** sobre el dato actual; bajo bosque aclarado y sin abonos modernos, **[RECONSTRUCCIÓN]**.
+- **En la escala de los siglos, el matorral avanzaba y retrocedía.** En Campo Lameiro, el brezal y el tojal avanzan y retroceden durante milenios y solo se hacen permanentes en época romana; en Serra da Queixa hubo «fases temporales de abedul» antes de que desapareciera el bosque (§2.2 y §2.3). **[CONSENSO]**. Donde la presión humana bajaba, el bosque volvía.
+
+**Apoyos más débiles**
+- **Unos 8 años para tener un matorral bien desarrollado** tras el fuego, en el Macizo Central Ourensano. Para pasar a bosque hacen falta bosques cerca que den semilla. Lo he visto solo en el resumen del buscador. **[SIN VERIFICAR]**
+- El tojo (*Ulex europaeus*) vive unos 30 años, rebrota del tallo tras el fuego y su semilla dura décadas en el suelo (Wikipedia, «Ulex europaeus», que cita al Servicio Forestal de EE. UU.). **[SIN VERIFICAR]** en una fuente académica. El banco de semillas explica por qué un campo que fue monte vuelve a llenarse de tojo tan deprisa.
+- **Monte bajo para leña:** en Inglaterra, el turno del monte bajo va de 7 a 20 años según la especie y el uso. El abedul se corta cada 3–4 años para haces, y el roble, hasta cada 50 años para postes (Wikipedia, «Coppicing», con Rackham). Hay cortas de este tipo desde el Neolítico (tilo del Sweet Track, 3807–3806 a. C.; Coles 1978, citado allí). Es una **analogía** de otra región y **[SIN VERIFICAR]** en Rackham. No he leído el turno tradicional del carballo para leña en Galicia.
+
+#### 2.5.1 Un campo que se deja (suelo ácido, tierras bajas y medias, sin fuego ni ganado)
+
+| Años desde el último trabajo | Qué se ve | Certeza |
+|---|---|---|
+| 0–1 | Hierba y malas hierbas; helecho y zarza entran por los bordes | [RECONSTRUCCIÓN] (botánica general) |
+| 2–4 | Brotes de tojo, xesta y brezo, por semilla y por rebrote de las cepas de antes; cubren de un cuarto a la mitad | [RECONSTRUCCIÓN] |
+| 5–8 | **Matorral cerrado** de 1–2 m; ya no se pasa sin abrir camino ni se ara sin rozar primero | [RECONSTRUCCIÓN], con el «8 años» [SIN VERIFICAR] |
+| 8–15 | Matorral alto (2–3 m) y viejo; abedules (y algún roble, si hay robles cerca que den bellota) asoman por encima | [RECONSTRUCCIÓN] |
+| 15–30 | Bosquete joven de abedul con roble debajo, si hay bosque cerca. Sin semilla cerca, sigue el tojal viejo | [RECONSTRUCCIÓN]; el orden de magnitud lo da el descanso de 21–41 años de las estivadas |
+| 30–60 y más | Robledal joven, todavía claro, con abedules que van muriendo | [RECONSTRUCCIÓN] |
+
+- **Lo que lo frena:** el **pastoreo** (vacas y ovejas comen la hierba y los brotes tiernos; cabras y caballos, también el tojo; Rigueiro et al. 2002), las **rozas** para cama del ganado y abono (Izco et al. 2006: 19; ya en `04-hierro-castreno/economia-dieta-y-calendario.md`), las **quemas** (Izco et al. 2006: 17) y volver a **cultivarlo**. Un campo que se pastorea o se roza de vez en cuando se queda en matorral bajo o en pasto. Uno que se quema cada pocos años, en brezal y tojal (el paisaje del Hierro, §2.3).
+- **Lo que lo acelera:** los bordes que ya son monte, un bosque cerca que dé semilla y los suelos más húmedos y profundos de las vegas.
+- **Lo que no vuelve:** el suelo que se ha ido. En las laderas quemadas y aradas, la erosión empobrece el suelo (Cruz do Bocelo, §2.3), y ahí el brezal se queda mucho más que en la vega. **[CONSENSO]** sobre el registro; el ritmo, [RECONSTRUCCIÓN].
+
+#### 2.5.2 Un sendero por el que nadie pasa
+
+- **[RECONSTRUCCIÓN]** sin fuente leída: no he encontrado ningún estudio de cuánto tarda en cerrarse un sendero en Galicia.
+  - **Con paso casi diario,** el sendero se mantiene solo.
+  - **Con paso de vez en cuando** (una o dos veces al mes), se estrecha pero sigue abierto.
+  - **Sin paso,** la hierba lo tapa en la primera primavera, aunque se sigue viendo y se puede andar. En terreno de monte, la zarza y el tojo de los bordes lo **cierran a la marcha en 2–5 años**. El surco, en cambio, se distingue durante décadas, y se reabre en poco tiempo con una hoz o una podadera.
+  - **Dentro de un bosque cerrado** se cierra más despacio, porque a la sombra crece menos matorral.
+- Encaja con lo que la biblia ya dice: lo que una comunidad prerromana «construye» en su zona es sobre todo **desbrozar y mantener sendas** (`04-hierro-castreno/territorio-del-castro.md` §5).
+
+#### 2.5.3 El monte cortado para leña
+
+- **Cómo está en los datos:** `data/zonas.json` tiene 100 cargas por hectárea (de unos 25 kg) que rebrotan un 25 % del máximo al año, de forma lineal (`ZonesSystem::grow`). Un monte vaciado del todo se rehace en **4 años**.
+- **Cómo lo veo:**
+  - **en masa, es prudente:** 25 cargas de 25 kg son unas 0,6 t por hectárea y año, por debajo de las 3–5 t por hectárea y año que crece hoy el matorral del sotobosque gallego (Rigueiro et al. 2002);
+  - **en años, vale para la leña menuda** (ramas, rebrotes de cepa, tojo y brezo): de 3 a 5 años, como el abedul inglés (3–4 años) y el «8 años» de un matorral bien desarrollado;
+  - **para la leña gruesa** (troncos de roble), en cambio, sería demasiado rápido: el monte bajo de roble se corta cada 15–30 años como mínimo (analogía inglesa, [SIN VERIFICAR]).
+- **Propuesta para Roi y Antía,** sin tocar los datos: mantener el 25 % para la leña menuda. Si un día hay leña gruesa como recurso aparte, que rebrote un 3–7 % al año (un turno de 15–30 años). Un robledal **talado a matarrasa sin cuidar las cepas** y con ganado dentro no se rehace como robledal: pasa a matorral (§2.5.1).
+
+#### 2.5.4 Parámetros propuestos para el monte que vuelve
+
+| Parámetro | Valor propuesto | Rango | Certeza | Fuente o analogía |
+|---|---|---|---|---|
+| Años hasta que un campo dejado es matorral cerrado (no se ara sin rozar) | 6 | 4–8 | [RECONSTRUCCIÓN] | «8 años» del Macizo Central Ourensano [SIN VERIFICAR]; botánica general |
+| Años hasta que asoman abedul o roble sobre el matorral (con bosque a menos de 100–200 m) | 12 | 8–20 | [RECONSTRUCCIÓN] | Fases de abedul de Serra da Queixa (§2.3); equilibrio |
+| Años hasta un bosquete joven de abedul y roble (con semilla cerca) | 25 | 15–40 | [RECONSTRUCCIÓN] | Descanso de las estivadas: 21–41 años (Cabana 2009: 103) |
+| Años hasta un robledal joven | 50 | 30–80 | [RECONSTRUCCIÓN] | Equilibrio |
+| Sin semilla de árbol cerca, o con fuego o pastoreo | Se queda en tojal y brezal | — | [CONSENSO] (el fuego como freno de la sucesión) | Izco et al. 2006: 17 |
+| Crecimiento del matorral, en masa | 3 t de materia seca por ha y año | 1–5 | [CONSENSO] sobre el dato actual; para el Hierro, [RECONSTRUCCIÓN] | Rigueiro et al. 2002: 115 |
+| Pastoreo que frena el matorral sin quemar | 1 cabra cada 1–2 ha o 1 caballo cada 2–4 ha | — | [CONSENSO] actual; para el Hierro, [RECONSTRUCCIÓN] (caballos raros: `04-hierro-castreno/ganado-rebanos-y-manejo.md`) | Rigueiro et al. 2002: 115 |
+| Cultivo temporal del monte quemado | 2 años de cosecha y luego descanso | Descanso de 20–40 años | [CONSENSO] en la época moderna; en el Hierro, [RECONSTRUCCIÓN] | Cabana 2009: 103 |
+| Sendero sin paso: tapado (se ve y se anda) | 1 año | 0,5–1 | [RECONSTRUCCIÓN] | Sin fuente |
+| Sendero sin paso: cerrado a la marcha (en monte) | 3 años | 2–5 | [RECONSTRUCCIÓN] | Sin fuente |
+| Paso que mantiene abierto un sendero | Una o dos veces al mes | Semanal a mensual | [RECONSTRUCCIÓN] | Sin fuente |
+| Rebrote de la leña menuda (`zonas.json`) | 25 % del máximo al año (rehecho en 4 años) | 15–35 % | Equilibrio razonable | §2.5.3 |
+| Rebrote de la leña gruesa (si se separa) | 5 % al año | 3–7 % | [RECONSTRUCCIÓN] por analogía | Monte bajo inglés (Wikipedia, «Coppicing») [SIN VERIFICAR] |
+
 ## 3. Fauna
 
 ### 3.1 Fauna salvaje
@@ -249,6 +316,13 @@ Otros valores comprobados (AEMET):
 - **Pregunta para el director (cuando toque el sistema de clima):** ¿eventos climáticos con fecha fija, aleatorios dentro de una ventana o desactivables?
 
 ## Fuentes
+
+**Monte que vuelve (§2.5, 17-12-2026):**
+- Cabana Iglesia, A. (2009). «A cultura do lume e os montes galegos. Aproximación a unha relación histórica». *Recursos Rurais* 5: 101–106. https://revistas.usc.gal/index.php/rr/article/view/5306/5745 (leídas las pp. 101–103; cita a Rey 1995 y Bouhier, no leídos). [`cabana_2009`]
+- Rigueiro, A. et al. (2002). «Reducción del riesgo de incendios forestales mediante el pastoreo del caballo gallego de monte». *Cuadernos de la Sociedad Española de Ciencias Forestales* 14: 115–117. https://dialnet.unirioja.es/descarga/articulo/2976134.pdf (leído entero). [`rigueiro_2002`]
+- Izco, J. et al. (2006). «Brezales: biodiversidad, usos y conservación». *Recursos Rurais* 2: 5–24 (pp. 17–19, releídas). [`izco_brezales_2006`]
+- Wikipedia, «Ulex europaeus» y «Coppicing», consultadas el 17-12-2026 (fuente secundaria; [SIN VERIFICAR] en sus fuentes).
+- Vistas solo en el buscador [SIN VERIFICAR]: Vega et al. (2024), *Fire* 7(4): 126 (carga de combustible del tojal por edad); *Remote Sensing* 14(23): 6063 (2022), tojo de 2,5 a 10 años tras el fuego; estudio del Macizo Central Ourensano (core.ac.uk 322909497), «8 años»; Sobrado Correa (2023), *Historia Agraria* 89: 61–94. Pendientes en `../tareas-pc.md` §4, punto 16.
 
 **Autores clásicos** (comprobados solo a través de fuentes secundarias):
 - Estrabón, *Geografía* III 2, 9; III 3, 4–5 y III 3, 7. Traducciones: Gredos, Biblioteca Clásica Gredos 169 (libros III–IV; Meana y Piñero, 1992) y Loeb (H. L. Jones), consultada en LacusCurtius (penelope.uchicago.edu) en la revisión del 9-12-2026.

@@ -31,6 +31,7 @@
 - **Banquetes:** Estrabón (III 3, 7) describe comidas en bancos corridos con los comensales ordenados «por edad y rango», vino escaso consumido «con los parientes», danza y competiciones; se han estudiado casas castreñas con banco corrido (qué yacimientos y fases, **[SIN VERIFICAR]**), y en Neixón se ha documentado un depósito con jarras para bebida alcohólica, metalurgia e importaciones. Sastre (2004: 109) cree que ese ceremonial de rango encaja en los grandes castros tardíos, no en los pequeños. **[DEBATIDO]**
 - **Disputas y violencia:** el robo de ganado y la guerra de pequeña escala son una lectura extendida (Parcero 1995: 131, que la presenta como modelo «general e hipotético»; `guerra-creencias-y-comercio.md` §2), pero **no hay niveles de destrucción** ni restos de víctimas en castros gallegos prerromanos. Los pactos de hospitalidad escritos (téseras) son de época romana. **[DEBATIDO]**
 - **Autoridad en un castro de 30–70 personas** (propuesta): asamblea de cabezas de casa; peso de la edad y del prestigio ganado sirviendo a la comunidad (valor, generosidad, saber hacer, red de parientes; una analogía del estudio, porque Sastre lo atribuye a los grandes castros); sin jefe hereditario; la amenaza de irse (fisión) frena a quien acumula poder. **[RECONSTRUCCIÓN]**
+- **Conflictos a tres escalas (§9, 17-12-2026, directriz 0057):** dentro del castro, entre castros vecinos y entre pueblos, con causas, desenlaces y su proporción, quién media y qué cambia el desenlace. Base: Tácito (*Germania* 12 y 21: compensación en ganado incluso del homicidio, enemistades heredadas «nec implacabiles»), César (VI 13: disputas de herencia y lindes, y apartar al que no acata) y el derecho irlandés temprano, todo como **analogía lejana**; ninguna proporción tiene fuente antigua. El robo de ganado es raro entre castreños emparentados. **[RECONSTRUCCIÓN]**
 
 ## Parámetros para la simulación
 
@@ -54,7 +55,7 @@
 | Ayuda caritativa | Para viudas con hijos pequeños, huérfanos, enfermos y viejos sin brazos en casa, sin devolución | — | [RECONSTRUCCIÓN] | García Ramos (1909), «Auxilios cooperativos» §II; los vecinos hicieron todo el trabajo de una familia con fiebre tifoidea (Dias 1948: 95–96) |
 | Turnos de pastoreo de los rebaños comunes (*vezeira*) | 1 día de pastor por cada 20 cabras o 10 *carneiros* (ovino) de la casa | Equilibrio fuera de esos valores | [RECONSTRUCCIÓN] | Vilarinho da Furna, años cuarenta (Dias 1948: 98, 109, 118) |
 | Ocasiones de banquete | Matanza (el mes, **[SIN VERIFICAR]** en `economia-dieta-y-calendario.md`), fin de cosecha, bodas, fin de una obra común, recibir a un huésped importante y, como pura analogía (no se conoce el ritual funerario castreño), duelo | — | [RECONSTRUCCIÓN] | Estrabón III 3, 7 (banquetes con parientes); *fiadas* con comida y fiesta tras el trabajo (García Ramos 1909) |
-| Causas de disputa (pesos iniciales) | Daños del ganado en cultivos 30 %, lindes y pastos 20 %, robo 15 %, parejas y honra 15 %, herencia 10 %, eludir el trabajo común 10 % | — | Equilibrio | Sin fuente antigua; tipos sacados de las analogías (§5.1) |
+| Causas de disputa (pesos iniciales) | Daños del ganado en cultivos 30 %, lindes y pastos 20 %, robo 15 %, parejas y honra 15 %, herencia 10 %, eludir el trabajo común 10 % | — | Equilibrio | Sin fuente antigua; tipos sacados de las analogías (§5.1). **Sustituida por el desglose por escalas de §9.3** (17-12-2026: el robo baja a ≤ 5 % dentro del castro) |
 | Disputas resueltas sin violencia | Objetivo ≥ 90 % | 80–98 % | Equilibrio | «Tudo se resolve a bem» (Dias 1948: 91), en una aldea con tribunales del Estado; sin dato antiguo |
 | Escala de resolución | Conversación entre casas → mediación de mayores o asamblea → compensación (ganado) → represalia o ruptura → fisión | — | [RECONSTRUCCIÓN] | §5.3 |
 | Sanción máxima interna | Exclusión del trabajo y los bienes comunes; en el extremo, expulsión del castro | — | [RECONSTRUCCIÓN] | «Expulso de vizinho» (Dias 1948: 92). La pena de muerte de Estrabón (III 3, 7: despeñamiento de condenados y lapidación de parricidas, con tópicos) va solo al códice, con su certeza |
@@ -255,6 +256,139 @@ Dias (1948) *(leído en el OCR de archive.org; la paginación puede desviarse un
   - **Robo entre ellos:** raro mientras el parentesco sea denso; puede crecer si la relación se deteriora (disputas sin cerrar, generaciones sin bodas cruzadas).
 - **[RECONSTRUCCIÓN]** Con los **demás vecinos simplificados** de Cuntis (unos 14 castros en el municipio; `../castros/castrolandin.md`): menos parentesco, más distancia y, por tanto, más riesgo de robo y menos ayuda, salvo que se tejan alianzas por bodas, hospitalidad o regalos.
 
+## 9. Conflictos a tres escalas: causas, desenlaces, quién media y qué los cambia (0057; 17-12-2026)
+
+Encargo de la directriz 0057 del director: conflictos realistas en los que el jugador pueda intervenir. Esta sección **completa** §5–§7 sin repetirlos: §5.3 ya da la escala de resolución y §6, la violencia. Aquí van el desglose por escalas, las proporciones de desenlace y lo que inclina cada caso.
+
+**Lo que hay detrás.** No hay ningún texto ni hallazgo que cuente cómo se resolvía un pleito en un castro. Todo es **[RECONSTRUCCIÓN]** con cuatro apoyos, cada uno con su límite:
+- **Etnografía gallega y del Minho** (García Ramos 1909; Dias 1948), ya leída en §3 y §5. Es moderna y tiene tribunales del Estado detrás.
+- **Germania de Tácito** (12 y 21; cotejado en latín el 17-12-2026). Habla de germanos del s. I d. C. vistos por un romano que usa a los bárbaros para criticar a Roma: analogía lejana.
+- **César, *Guerra de las Galias* VI 13 y 22–23** (cotejado en latín el 17-12-2026). Galos y germanos, vistos por el general que los conquista.
+- **Derecho irlandés temprano** (ss. VII–VIII d. C.): analogía todavía más lejana en el tiempo, leída solo a través de Wikipedia («Early Irish law», que resume a Kelly 1988). **[SIN VERIFICAR]** en Kelly, que no he podido abrir (`../../tareas-pc.md` §4, punto 16).
+
+Ninguna de estas fuentes habla del Noroeste. Se usan porque son sociedades sin Estado, con ganado como riqueza y casas emparentadas, que es lo que la biblia supone para los castros pequeños (§2.1).
+
+### 9.1 Lo que dicen las analogías
+
+- **La compensación en ganado cierra hasta lo más grave.** Tácito, *Germania* 21: «luitur enim etiam homicidium certo armentorum ac pecorum numero recipitque satisfactionem universa domus» («hasta el homicidio se paga con un número fijo de vacas y de ganado menor, y la satisfacción la recibe toda la casa»), y añade que es útil para todos, porque las enemistades son más peligrosas donde hay libertad. *Germania* 12: los delitos leves se castigan «equorum pecorumque numero» y se paga una parte a la comunidad y otra al ofendido «o a sus parientes». En la Irlanda temprana, el homicidio se pagaba con un precio fijo (*éraic*) y otro según el rango del ofendido (*lóg n-enech*), y si el culpable no podía pagar, pagaba su parentela (Wikipedia, «Early Irish law», con Kelly 1988: 13–14). **[RECONSTRUCCIÓN]** para el Noroeste: Parcero (1995: 133) ve el vacuno como bien que se atesora; que sirviera para compensar es nuestra analogía (§5.3).
+- **La enemistad se hereda, pero no es para siempre.** Tácito, *Germania* 21: «suscipere tam inimicitias seu patris seu propinqui quam amicitias necesse est; nec implacabiles durant». Es obligado asumir las enemistades del padre o de un pariente, igual que sus amistades, pero no duran sin remedio. **[RECONSTRUCCIÓN]**.
+- **Quien juzga no tiene fuerza: su arma es apartar al que no acata.** César VI 13: en la Galia, los druidas deciden casi todas las disputas, también las de herencia y de lindes («si de hereditate, de finibus controversia est»). A quien no acata, le prohíben los sacrificios, y «todos se apartan de él, huyen de encontrarlo y de hablarle». Es lo mismo que la exclusión de Vilarinho («expulso de vizinho»; Dias 1948: 92). **Ojo:** los druidas son de la Galia y no hay ninguna prueba de que hubiera druidas ni un sacerdocio parecido en el Noroeste (`guerra-creencias-y-comercio.md` §3). Del texto se toma el mecanismo, no la figura.
+- **En paz, los principales de cada comarca «reducen» las disputas.** César VI 23 (germanos; ya en `guerra-creencias-y-comercio.md` §7): «principes regionum atque pagorum inter suos ius dicunt controversiasque minuunt». No mandan: median entre los suyos.
+- **La parentela responde y la parentela cobra.** En la Irlanda temprana, el cabeza de la parentela respondía de las deudas de los suyos. Los fiadores obligaban al deudor a pagar (*naidm*), pagaban por él (*ráth*) o se entregaban como rehenes (*aitire*) (Wikipedia, con Kelly 1988: 13–14, 168–173). **[RECONSTRUCCIÓN]** lejana; para el juego vale la idea general: **la casa entera** paga y cobra, no solo la persona.
+- **La ley de vecindad irlandesa** (*Bretha Comaithchesa*, c. s. VIII) regulaba las multas por el ganado que entraba en lo ajeno. Solo la conozco por su registro y por resúmenes del buscador **[SIN VERIFICAR]**; es la mejor analogía para la causa más previsible de disputa, el ganado en un campo ajeno.
+- **Coaliciones de pueblos, solo frente a un enemigo de fuera.** Orosio V 5, 12 (cotejado en latín): Bruto venció a «60 000 galaicos que habían venido en ayuda de los lusitanos», de los que «se dice» que murieron 50 000 y 6000 fueron capturados. Las cifras son retóricas y la fuente, tardía (s. V d. C.; `../05-conquista-romana.md`). Lo que vale es que gentes del Noroeste se juntaban con otras **frente a Roma**. Para el 300 a. C. no hay ninguna noticia de guerras entre «pueblos» del Noroeste.
+
+### 9.2 Las tres escalas
+
+**Aviso de palabras.** El director dice «tribus». En el juego conviene hablar de **«pueblo»** o de **«la gente de [comarca]»**. Los nombres de pueblos (grovios, célticos, ártabros…) y las *civitates* son de las fuentes romanas, y no se sabe qué unidad política había por encima del castro hacia el 300 a. C. (`territorio-del-castro.md` §7). **[DEBATIDO]**
+
+| Escala | Quiénes son las partes | Cuánto parentesco las une | Qué está en juego | Certeza |
+|---|---|---|---|---|
+| **A. Gente de a pie** | Personas y casas del mismo castro | Casi todos son parientes de las dos partes (Sastre 2004: 102) | Convivir cada día: ayuda (*roga*), turnos, comida | [RECONSTRUCCIÓN] |
+| **B. Entre castros vecinos** | Casas o castros de la misma comarca, a 1–5 km (Castrolandín y Alto do Castro, a 750 m; los otros castros de Cuntis) | Mucho con el castro madre y menos con los demás; crece con las bodas cruzadas (§8) | Lindes y monte compartido, bodas, ayuda en las crisis | [RECONSTRUCCIÓN] |
+| **C. Entre pueblos de la comarca o más lejos** | Grupos de castros que no se casan entre sí, o casi nunca | Poco o ninguno | Ganado, venganzas, pastos lejanos, prestigio de los jóvenes | [RECONSTRUCCIÓN] débil (§6; Diodoro V 34, 6; César VI 23) |
+
+### 9.3 Causas y su peso por escala (equilibrio)
+
+Sustituyen, para la escala A, a la fila «Causas de disputa» de la tabla de parámetros (que daba un 15 % al robo, demasiado para dentro del castro tras la directriz 0057). Ninguna cifra tiene fuente antigua: salen de las analogías y de lo que la simulación ya sabe registrar.
+
+| Causa | A. Dentro del castro | B. Entre castros vecinos | C. Entre pueblos | Base |
+|---|---|---|---|---|
+| Ganado que entra en lo ajeno (campo, huerta, cercado) | 25 % | 25 % | 5 % | Juntas de seguros de ganado (García Ramos 1909); *Bretha Comaithchesa* [SIN VERIFICAR] |
+| Lindes, campos, monte y agua | 15 % | 20 % | 15 % (pastos lejanos, paso) | César VI 13 («de finibus»); pleitos de lindes de la Galia moderna (Castro Redondo, solo visto en el buscador [SIN VERIFICAR]) |
+| Trabajo y deudas (*roga* sin devolver, eludir la obra común, préstamo de ganado) | 15 % | 10 % | — | García Ramos 1909; Dias 1948 (§3) |
+| Injurias, honra y peleas (sobre todo en fiestas y banquetes) | 15 % | 10 % | 5 % | Estrabón III 3, 7 (banquetes y combates de exhibición), lectura del estudio |
+| Parejas (cortejos rivales, compromisos rotos, infidelidad, viudas) | 10 % | 15 % | 5 % | §5.1; `parentesco-y-parejas.md` |
+| Herencia (ganado, casa y campos) | 10 % | 5 % | — | César VI 13 («de hereditate»); `residencia-y-herencia.md` |
+| Caza, leña o pesca en lo ajeno | 5 % | 5 % | 5 % | Lectura del estudio, sin fuente |
+| Robo de ganado | **≤ 5 %** (hurto de un animal, raro) | **10 %** | **40 %** | Directriz 0057 (raro entre castreños); §6; Diodoro V 34, 6 |
+| Venganza de un agravio anterior | — | — | 25 % | Tácito, *Germania* 21; `diseno/guerra.md` §7.2 |
+
+### 9.4 Desenlaces y en qué proporción (equilibrio)
+
+Proporciones **objetivo** para comprobar la simulación en los informes (como el objetivo de §5.3: ≥ 90 % sin violencia dentro del castro). Son el resultado **sin intervención del jugador**; ninguna tiene fuente antigua.
+
+| Desenlace | A. Dentro | B. Entre castros | C. Entre pueblos | Qué deja | Base |
+|---|---|---|---|---|---|
+| **Se apaga solo** (nadie lo empuja; se olvida) | 30 % | 25 % | 15 % | Un poco de recelo que se borra en 1–3 años | Sentido común; «nec implacabiles durant» (Tácito, *Germ.* 21) |
+| **Arreglo entre las casas**, con parientes de las dos de intermediarios | 30 % | 25 % | 5 % | Nada, o una deuda pequeña | Sastre 2004: 102; «tudo se resolve a bem» (Dias 1948: 91) |
+| **Mediación de mayores o de la asamblea**, que acaba en **compensación** (ganado, trabajo, grano o un objeto) o en un deslinde | 25 % | 25 % | 25 % (rescate o pago entre pueblos, con mediador de un tercero) | El pago; la relación se rehace, a menudo con un banquete o un regalo | Tácito, *Germ.* 12 y 21; César VI 23; Irlanda (*éraic*) |
+| **Juramento** ante testigos cuando no hay pruebas (se niega el hecho y se jura) | 3 % | 2 % | — | Se cierra, pero el otro puede seguir sin creerlo | [RECONSTRUCCIÓN] débil: en la Irlanda temprana el juramento pesaba según el rango de quien juraba (Wikipedia, con Kelly 1988, [SIN VERIFICAR]); nada del Noroeste |
+| **Exclusión** de la ayuda, los turnos y los repartos | 2 % | — | — | Una casa aislada; si se alarga, se va | César VI 13; Dias 1948: 92 |
+| **Pelea o represalia** (robo de vuelta, golpes; rara vez una herida grave) | 5 % | 12 % | 35 % (con una muerte en una parte pequeña) | Abre otro agravio | §6; `crisis-demograficas.md` §4 (0,4 ‰ de muertes violentas al año) |
+| **Ruptura entre casas o castros** (no se ayudan, no se casan, no se convidan) | 4 % | 6 % | 15 % (enemistad abierta) | Dura años; puede heredarse | Tácito, *Germ.* 21; `diseno/guerra.md` §7.2 |
+| **Alguien se va** (una persona, una pareja o una casa se muda a otro castro) | 1 % | — | — | Fisión si son varias casas (§2.1) | Sastre 2004: 102, 105 |
+| **Desafío o juego de fuerza** para zanjarlo | — | 2 % | — | Se cierra, con prestigio para quien gana | Livio XXVIII 21 (`guerra-creencias-y-comercio.md` §7), [RECONSTRUCCIÓN] débil |
+
+- **La enemistad heredada no es un desenlace, sino un estado.** Si un agravio **grave** (herida, muerte, robo de varias cabezas o boda rota con deshonra) queda sin compensar cuando muere quien lo sufrió o lo hizo, pasa a sus hijos y a su casa (Tácito, *Germ.* 21). **Propuesta:** los agravios leves se olvidan en 1–3 años y los graves duran una generación (20–30 años) salvo que se compensen. Esto encaja con «con los años, se olvida poco a poco» (`diseno/guerra.md` §7.2). [RECONSTRUCCIÓN] de equilibrio.
+- **Ordalía: fuera.** No hay ningún indicio de ordalías (prueba del agua, del fuego) en el Noroeste ni en los autores clásicos que lo describen. Las ordalías que conocemos son medievales, irlandesas, germánicas o cristianas. Meterlas sería una licencia creativa que tendría que aprobar el director.
+- **Téseras de hospitalidad: no antes de Roma** (§5.4). En el 300 a. C., los pactos son **de palabra**, sellados con un banquete, un regalo o una boda (`territorio-del-castro.md` §7.4 y §7.6, [RECONSTRUCCIÓN]). Los rehenes solo están documentados con Roma (ídem §7.6); entre castros serían analogía con otros pueblos.
+
+### 9.5 Quién media y con qué autoridad
+
+Nadie tiene fuerza para imponer una sentencia; quien media convence, y su arma es la opinión de todos (César VI 13; Vilarinho). **[RECONSTRUCCIÓN]** para todas las filas.
+
+| Quién | Cuándo | Su autoridad | Base |
+|---|---|---|---|
+| **Un pariente de las dos partes** | Lo primero y lo más frecuente, en las escalas A y B | Le escuchan las dos casas; pierde si toma partido | Sastre 2004: 102 (comunidades de base parental) |
+| **Los mayores** (cabezas de casa de la generación mayor) | Si las casas no se arreglan | Edad y experiencia; hablan antes («por edad y rango», Estrabón III 3, 7) | §7 |
+| **La asamblea de cabezas de casa** | Lo que afecta a todos (obra común, monte, turnos), o si se repite | Puede excluir; su decisión pesa en la opinión de todos | §5.3; ADR 0028 |
+| **Una persona respetada de un tercer castro** | Escala B, cuando los dos castros son parte | Neutral; gana prestigio si acierta | César VI 23 («principes regionum… controversias minuunt»), analogía |
+| **Los jefes de las partidas o las casas principales de cada lado** | Escala C: rescates, pagos, paces | Hablan por los suyos; lo pactado obliga a su gente | §6; `territorio-del-castro.md` §7.6 |
+
+- **Quién paga y quién cobra:** la **casa**, no la persona. Si quien debe no puede, pagan sus parientes (Irlanda temprana, Tácito *Germ.* 21: «recibe toda la casa»). Esto da al jugador una manera natural de intervenir: pagar por un pariente.
+
+### 9.6 Qué cambia el desenlace
+
+Factores con su dirección. Los pesos son de equilibrio, para que Roi los ajuste.
+
+| Factor | Efecto | Peso propuesto | Base |
+|---|---|---|---|
+| **Parentesco entre las partes** (y bodas cruzadas recientes) | Más arreglo y mediación; menos represalia y ruptura | Fuerte: ×2 el arreglo entre primos o más cerca | Sastre 2004: 102; §8 |
+| **Prestigio de quien media** | Más compensación aceptada; menos juramento y ruptura | Medio | §7; César VI 23 |
+| **Testigos o pruebas** (huellas, el animal en el campo) | Con testigos: compensación. Sin testigos: niega, jura o se apaga | Fuerte | Sentido común; Irlanda (testigos según el rango) |
+| **Regalo o banquete** de quien ofendió | Cierra el agravio y rehace la relación; sin él, queda recelo | Medio | Tácito, *Germ.* 21 («convictibus et hospitiis…»); §4 |
+| **Amenaza de fuerza** (muchos jóvenes en la casa o el castro, fama de cobrar) | El otro paga más a menudo; pero también sube la represalia si los dos son fuertes | Medio | `diseno/guerra.md` §3.1 (P13); Diodoro V 34, 6 |
+| **Hambre o mal año** | Más robos y daños, menos perdón | Fuerte en los años malos (×2–3 el robo) | Diodoro V 34, 6 (salen a robar los más pobres); `crisis-demograficas.md` |
+| **Reincidencia** (es la segunda o la tercera vez) | Del arreglo a la mediación y de ahí a la exclusión o la ruptura | Fuerte | Vilarinho: multas fijas y, al final, expulsión (Dias 1948: 90–92) |
+| **Carácter de las personas** (orgullo, paciencia) | Cambia quién cede | Medio | Ya en el núcleo (carácter de quien encabeza; ADR 0028) |
+| **Distancia y estación** | Lejos y en invierno se deja estar; en fiestas, más peleas | Bajo | Lectura del estudio |
+
+### 9.7 Robo de ganado entre castreños: qué quiere decir «raro»
+
+- **[RECONSTRUCCIÓN] de equilibrio, para que Roi lo ajuste:**
+  - entre castros **emparentados** (Castrolandín y Alto do Castro): casi nunca, menos de 1 en 20 años, salvo un agravio abierto o un año de hambre;
+  - con **vecinos de la comarca sin mucho parentesco**: 1 cada 5–10 años por castro;
+  - con **gente de fuera de la comarca**: 1 cada 2–5 años por castro, sobre todo de noche y a por vacas (`diseno/guerra.md` §3.1);
+  - ×2–3 en años de hambre o con un agravio abierto; ×0,5 si se sabe que el castro persigue y cobra.
+- **Para Roi:** `diseno/guerra.md` §3.1 lo llama «la más frecuente» de las cinco escalas de la guerra. Es la más frecuente **de las violentas**, pero rara en términos absolutos: en un castro, lo normal es pasar años sin un robo. Dentro del castro, el hurto de un animal es rarísimo y se trata como disputa (escala A), no como robo de guerra.
+
+### 9.8 Frecuencias (equilibrio, para los informes)
+
+| Qué | Propuesta | Rango | Base |
+|---|---|---|---|
+| Disputas que se notan, en un castro de 6–9 casas | 4 al año | 2–8 | Equilibrio, sin fuente. Que el día a día no se vuelva un pleito continuo |
+| Disputas que llegan a mediación o asamblea | 1 al año | 0,5–2 | Vilarinho: asamblea semanal, pero casi todo «a bem» (Dias 1948: 89–91) |
+| Disputas con el castro vecino emparentado | 1–2 al año | 0–3 | Tierras solapadas a 750 m (§8) |
+| Incidentes con gente de fuera (robos, peleas en el monte) | 1 cada 2–3 años | 0,2–1 al año | §6; 9.7 |
+| Fisión por conflicto | 1 por siglo y castro, como mucho | 0–2 | Sastre 2004: 102; `diseno/personas.md` §10 |
+| Muertes violentas | 0,4 ‰ al año (ya fijado) | 0–1,5 ‰ | `crisis-demograficas.md` §4 |
+
+### 9.9 Con qué puede intervenir alguien de su tiempo (para Roi)
+
+Lo que tiene base histórica (o una analogía razonable) para que el jugador cambie el desenlace, sin decidir la mecánica:
+- **mediar** él mismo, si tiene prestigio o parientes en las dos partes;
+- **pagar** la compensación por un pariente, o adelantarla;
+- **convidar** o regalar para cerrar el agravio;
+- **declarar como testigo** (o callar);
+- **llevarlo a la asamblea**, o evitar que llegue;
+- **plantarse**: amenazar con la fuerza de su casa o de su castro, con el riesgo de que acabe en represalia;
+- **perseguir** el ganado robado y negociar en el vado (`diseno/guerra.md` §3.1);
+- **acoger** a quien se va, o ayudarle a irse;
+- **casar** a dos casas o dos castros para cerrar una enemistad a largo plazo (Tácito, *Germ.* 21: amistades y enemistades se heredan; §7.4 de `territorio-del-castro.md`).
+
+Lo que **no** tiene base y sería licencia: un juez con poder de castigar, multas escritas, téseras antes de Roma, ordalías o druidas.
+
 ## Implicaciones para el juego
 
 Lo que sigue son **propuestas**: lo que el jugador notaría se consulta con el director antes de implementarse (`CLAUDE.md`, autonomía).
@@ -304,6 +438,7 @@ Para la ronda del diseño de relaciones (H1.6). No repiten las ya planteadas sob
 
 ## Lagunas y preguntas abiertas
 
+- **Conflictos (§9):** no hay ninguna cifra de disputas ni de desenlaces de ninguna sociedad del Noroeste anterior a la época moderna. Lo más cercano serían los pleitos de lindes, aguas y ganado de la Real Audiencia de Galicia (Castro Redondo; bloqueado) y la ley de vecindad irlandesa (*Bretha Comaithchesa*, Kelly 1997; sin abrir): `../../tareas-pc.md` §4, punto 16.
 - **No hay cifras de trabajo de ninguna muralla del Noroeste.** Las de otras regiones (Dyer, Abrams, Holden) se vieron solo en el buscador. Habría que buscar estudios de arqueología de la arquitectura de murallas castreñas (por ejemplo, los trabajos de Ayán Vila sobre construcción) y medir el parapeto de Castrolandín con el LiDAR del PNOA para cambiar la sección supuesta por una medida.
 - **No hay osteología** que muestre violencia interpersonal (heridas curadas, fracturas de defensa) en el Noroeste prerromano (`sociedad-y-demografia.md` §4.1).
 - **No he encontrado asadores ni morillos** del Hierro del Noroeste; tampoco una síntesis de la vajilla de banquete castreña. Armada Pita (2008) estaba bloqueado (revistaseug.ugr.es).
@@ -320,6 +455,9 @@ Identificadores propuestos para `data/fuentes.json` entre corchetes; «verificad
 **Autores antiguos**
 - Estrabón, *Geografía* III 3, 5–8. Trad. H. L. Jones (Loeb Classical Library), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html (marcas de página del Loeb p75 y p77 en III 3, 7; consultada el 12-12-2026). [`estrabon_geografia_iii`, ya existe; verificada en esos pasajes.]
 - Diodoro de Sicilia, *Biblioteca histórica* V 34, 1–6. Trad. inglesa de la Loeb Classical Library (vol. III, 1939), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/5B*.html (pp. 189–191; consultada el 12-12-2026). [`diodoro_biblioteca_v`, nuevo; verificada.]
+- Tácito, *Germania* 12 y 21. Texto latino en The Latin Library: https://www.thelatinlibrary.com/tacitus/tac.ger.shtml (cotejado el 17-12-2026; §9). [`tacito_germania`, nuevo; verificada.]
+- César, *De bello Gallico* VI 13, 22 y 23. Texto latino en The Latin Library: https://www.thelatinlibrary.com/caesar/gall6.shtml (cotejado el 17-12-2026; §9). [`cesar_bg_vi`, nuevo; verificada.]
+- Orosio, *Historias contra los paganos* V 5, 12. Texto latino en The Latin Library: https://www.thelatinlibrary.com/orosius/orosius5.shtml (cotejado el 17-12-2026; §9.1).
 
 **Arqueología e historia antigua del Noroeste**
 - Sastre Prats, I. (2004). «Los procesos de la complejidad social en el Noroeste peninsular: arqueología y fuentes literarias». *Trabajos de Prehistoria* 61(2): 99–110. doi:10.3989/tp.2004.v61.i2.45. https://tp.revistas.csic.es/index.php/tp/article/view/45 (leídas las pp. 99–109). [`sastre_2004`, nuevo; verificada.]
@@ -343,6 +481,7 @@ Identificadores propuestos para `data/fuentes.json` entre corchetes; «verificad
 - «Coelerni»: https://en.wikipedia.org/wiki/Coelerni (tésera de Castromao, 132 d. C.).
 - «Early Irish law»: https://en.wikipedia.org/wiki/Early_Irish_law (remite a Kelly 1988, no cotejado).
 - «Cattle raiding»: https://en.wikipedia.org/wiki/Cattle_raiding (remite a Lincoln 1976 y Walcot 1979, no cotejados).
+- «Early Irish law», consultada de nuevo el 17-12-2026 (§9.1): *éraic* y *lóg n-enech*, responsabilidad de la parentela y fiadores (*naidm*, *ráth*, *aitire*), con Kelly (1988: 13–14, 168–173), no cotejado.
 
 **Vistas solo en el buscador o en resúmenes** (todo **[SIN VERIFICAR]**; `verificada: false`)
 - Sastre, I. (2008). «Community, identity, and conflict: Iron Age warfare in the Iberian Northwest». *Current Anthropology* 49(6): 1021–1051. doi:10.1086/529423 (solo el resumen; título tomado del buscador).

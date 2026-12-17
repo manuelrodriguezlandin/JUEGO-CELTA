@@ -129,3 +129,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Boutius (semilla 42): 30 el 20-3 (día 0), 31 desde mediados de mayo; Medama 7 → 8 a finales de marzo. Comprobado con `build/roi/sim/galsim_texto` (los de breogan y xoan, viejos frente a data/).
 - Vigilar: fuego vivo de noche con alguien velando en la cabaña (biblia: brasas tapadas, `trabajo-tiempos…` §~442); «ladera del sol» en cara norte.
 - 17-12: charla de Una vida (conversacion.md) apta con cambios. Criterios que aplico a plantillas: subjuntivo en «cuando se junten las casas» con futuro; chisme solo de ≥14 años, sin muertes, enfermedad grave ni paternidad; lo que el núcleo sabe y la gente no (contagio) va con «dicen». Freza de la trucha nov–ene (ficha MITECO, vista en buscador); veda moderna en Galicia: pesca 15-III a 31-VII (2026). La «costumbre de las preñadas» (0017) no justifica una veda por meses: las hembras están preñadas en invierno.
+
+## 17-12 (0057: conflictos y monte que vuelve)
+- Accesibles: revistas.usc.gal (Recursos Rurais: Izco 2006, Cabana 2009), Latin Library (Tácito tac.ger.shtml, César gall6.shtml, Orosio orosius5.shtml), en.wikipedia `?action=raw`. Dialnet 2976134 (Rigueiro 2002) por WebFetch + pdftotext.
+- Bloqueados: www.mdpi.com, revistas.uma.es, publicaciones.unirioja.es, www.usc.gal, minerva.usc.gal, fh.mdp.edu.ar, dspace.unia.es, polired.upm.es, pirineos.revistas.csic.es, api.openalex.org.
+- Vigilar: no meter ordalías, druidas ni téseras prerromanas en conflictos; «tribu» → «pueblo». Estivadas = centeno (anacrónico en el Hierro).
