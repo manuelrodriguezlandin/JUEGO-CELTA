@@ -3,6 +3,7 @@
 // words (río, monte, bosque, campo...) besides the site names. Only orders
 // 700-711 go to the world; everything shown is read from the core.
 
+#include <array>
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -10,6 +11,7 @@
 #include <ostream>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
@@ -36,6 +38,55 @@ std::string lower_first(std::string text) {
     return text;
 }
 std::string of(const std::string& name) { return name.rfind("el ", 0) == 0 ? "del " + name.substr(3) : "de " + name; }
+
+constexpr const char* kMonths[12] = {"enero", "febrero", "marzo", "abril", "mayo", "junio",
+                                     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
+
+// "de abril a agosto": the months a kind is closed, from its mask; empty if open all year.
+std::string closed_months(const ZoneKind& k) {
+    const std::int32_t open = k.opening_month();
+    if (k.in_season((open + 11) % 12)) return {};
+    std::int32_t last = (open + 11) % 12;  // the month before it opens
+    std::int32_t first = last;
+    while (!k.in_season((first + 11) % 12) && first != open) first = (first + 11) % 12;
+    return first == last ? std::string("en ") + kMonths[first] : std::string("de ") + kMonths[first] + " a " + kMonths[last];
+}
+
+// What is not done when a kind is closed ("no se caza").
+const char* closed_verb(std::uint8_t kind) {
+    switch (kind) {
+        case kHunt: return "no se caza";
+        case kFish: return "no se pesca";
+        case kGather: return "no hay qué recoger";
+        case kStone: return "no se saca piedra ni barro";
+        case kWood: return "no se corta leña";
+        default: return "no se trabaja";
+    }
+}
+
+// A kind out of its months, in the player's words (QA 9, Iria's wording); no final stop.
+std::string out_of_season_text(const ZoneKind& k, std::uint8_t kind) {
+    const std::string closed = closed_months(k);
+    const std::string reopens = std::string("vuelve en ") + kMonths[k.opening_month()];
+    switch (kind) {
+        case kHunt:
+            return (closed.empty() ? std::string("Ahora") : capital(closed)) + " no se sale a cazar: hay crías y mucho campo (" + reopens + ")";
+        case kFish:
+            return std::string("Ahora no se manda a nadie al río; pesca quien quiere (se vuelve a mandar gente en ") +
+                   kMonths[k.opening_month()] + ")";
+        default:
+            return (closed.empty() ? std::string("Ahora") : capital(closed)) + " " + closed_verb(kind) + " (" + reopens + ")";
+    }
+}
+
+// Why someone says no to an errand; out of season, in the kind's own words.
+std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman) {
+    const std::uint8_t ek = errand < d.errands.size() ? d.errands[errand].zone_kind : kNoKind;
+    if (reason == kOutOfSeason && ek != kNoKind && ek < d.kinds.size()) return out_of_season_text(d.kinds[ek], ek);
+    return zone_reason_words(reason, woman);
+}
+
+std::string days_text(std::int64_t n) { return std::to_string(n) + (n == 1 ? " día" : " días"); }
 
 std::optional<std::int64_t> number(std::string_view text) {
     std::int64_t value = 0;
@@ -90,6 +141,7 @@ std::string zone_reason_words(std::uint8_t reason, bool woman) {
         case kHarvest: return "Con la siega encima, no";
         case kHasField: return "Ya tenemos campo";
         case kFar: return "Ese campo queda lejos";
+        case kOutOfSeason: return "En esta época no hay nada que traer de allí";
         default: return "";
     }
 }
@@ -113,7 +165,7 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
             }
         }
         case kWhyNobody: return "no queda nadie libre que pueda";
-        case kWhyQuota: return "ya está lo de este año";
+        case kWhyQuota: return "ya está lo de esta temporada";
         case kWhyCleared: return "el monte está aclarado";
         case kWhyNoHouse: return "ninguna casa lo ha cogido";
         case kWhyFeast: return "es día de fiesta";
@@ -137,7 +189,6 @@ std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_v
         if (folded(d.sites[s].id) == w || has_word(d.sites[s].words, w)) return static_cast<std::uint8_t>(s);
     }
     std::optional<std::uint8_t> best;
-    std::int64_t best_score = -1;
     for (std::size_t s = 0; s < d.sites.size(); ++s) {
         const ZoneSite& site = d.sites[s];
         if (((site.kinds >> kind) & 1U) == 0) continue;
@@ -145,11 +196,19 @@ std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_v
         const bool named = (place != nullptr && has_word(place->words, w)) ||
                            (agenda_ != nullptr && folded(agenda_->data().places[site.place].id) == w);
         if (!named) continue;
-        const std::int64_t score = (site.quality * Fixed::from_int(std::max(0, 300 - 2 * site.minutes))).floor_int();
-        if (score > best_score) {
-            best = static_cast<std::uint8_t>(s);
-            best_score = score;
+        // The help's site of that place (Uxía: «zona leña bosque» is the
+        // robledal de la vaguada, not the one 28 minutes away).
+        const std::optional<std::uint8_t> pick = zones_->nearest_site(kind, site.place);
+        if (!pick) continue;
+        if (!best) {
+            best = pick;
+            continue;
         }
+        // The same order as the help (ZonesSystem::nearest_site): room, near, score.
+        const auto key = [&](std::uint8_t x) {
+            return std::tuple(zones_->site_has_room(kind, x), zones_->site_near(x), zones_->site_score(kind, x));
+        };
+        if (key(*pick) > key(*best)) best = pick;
     }
     return best;
 }
@@ -199,7 +258,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             }
             const std::optional<std::uint8_t> place = zone_place(words[1]);
             if (errand && place && ((d.errands[*errand].places >> *place) & 1U) != 0) {
-                out << "Quién podría ir a " << folded(d.errands[*errand].name) << " (entre paréntesis, quien ya sabes que dirá que no):\n";
+                out << "Quién podría ir a " << lower_first(d.errands[*errand].name) << " (entre paréntesis, quien ya sabes que dirá que no):\n";
                 std::string open;
                 std::string grey;
                 for (const PersonId id : world_.people().living()) {
@@ -211,7 +270,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
                         open += (open.empty() ? "  " : ", ") + plain_name(id) + " [" + std::to_string(id) + "]";
                     } else {
                         grey += "\n  (" + plain_name(id) + " [" + std::to_string(id) + "]: «" +
-                                zone_reason_words(no, p.sex == Sex::Female) + "»)";
+                                errand_no_words(d, *errand, no, p.sex == Sex::Female) + "»)";
                     }
                 }
                 out << (open.empty() ? "  nadie" : open) << grey << "\n";
@@ -241,10 +300,12 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         }
         const std::optional<std::uint8_t> place = zone_place(words[2]);
         if (!place || ((d.errands[*errand].places >> *place) & 1U) == 0) {
-            out << "A " << folded(d.errands[*errand].name) << " se va a:";
+            out << "A " << lower_first(d.errands[*errand].name) << " se va a:";
+            bool first = true;
             for (std::uint8_t p = 0; p < 32; ++p) {
                 if (((d.errands[*errand].places >> p) & 1U) != 0 && p < agenda_->data().places.size()) {
-                    out << " " << folded(agenda_->data().places[p].name);
+                    out << (first ? " " : ", ") << lower_first(agenda_->data().places[p].name);
+                    first = false;
                 }
             }
             out << ".\n";
@@ -262,7 +323,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         const std::uint8_t no = zones_->foreseen_no(world_, who[0], *errand, *place);
         send_build(r, out);
         if (no != kOk) {
-            out << "Ya sabes lo que dirá: «" << zone_reason_words(no, world_.people().all()[who[0] - 1].sex == Sex::Female)
+            out << "Ya sabes lo que dirá: «" << errand_no_words(zones_->data(), static_cast<std::uint8_t>(*errand), no, world_.people().all()[who[0] - 1].sex == Sex::Female)
                 << "». Se lo pides igual.\n";
         } else {
             out << "Mañana te dirá si va (en el parte).\n";
@@ -276,7 +337,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
                "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n"
                "Sitios del valle (minutos a pie, tamaño, para qué valen):\n";
         for (const ZoneSite& s : d.sites) {
-            out << "  " << capital(s.name) << " (" << s.id << "): " << s.minutes << " min, ";
+            out << "  " << capital(s.name) << ": " << s.minutes << " min, ";
             if (((s.kinds >> kFish) & 1U) != 0) {
                 // A stretch of river: its water in m2, not "0 ha" (P516).
                 const std::int64_t m2 = (s.hectares * Fixed::from_int(10000)).floor_int();
@@ -284,9 +345,11 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             } else {
                 out << s.hectares.floor_int() << " ha;";
             }
+            std::vector<std::string> uses;
             for (std::size_t k = 0; k < d.kinds.size(); ++k) {
-                if (((s.kinds >> k) & 1U) != 0) out << " " << d.kinds[k].name;
+                if (((s.kinds >> k) & 1U) != 0) uses.push_back(lower_first(d.kinds[k].name));
             }
+            for (std::size_t j = 0; j < uses.size(); ++j) out << (j == 0 ? " " : j + 1 == uses.size() ? " y " : ", ") << uses[j];
             out << ".\n";
         }
         return;
@@ -303,14 +366,36 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             out << "Di el número de la zona (lo ves en «zonas»).\n";
             return;
         }
+        // Checked here, in words (Uxía, QA 5), before the core says it in codes.
+        const Zone* zone = zones_->zone(static_cast<ZoneId>(*n));
+        if (zone == nullptr || !zone->open || zone->settlement != castro_) {
+            bool coming = false;
+            for (const Order& o : world_.orders().all()) {
+                coming = coming || (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.target == castro_);
+            }
+            out << "No hay zona " << *n << (coming ? " todavía: las que has marcado salen mañana; vuelve a pedirlo entonces.\n" : " (mira «zonas»).\n");
+            return;
+        }
+        if (sub == "gente" && zone->kind == kPasture) {
+            out << "El pasto es de quien quiera: ahí no se manda gente.\n";
+            return;
+        }
+        if (sub == "gente" && d.kinds[zone->kind].command == kHouse) {
+            out << "Al campo va la casa que lo tiene; no se manda gente.\n";
+            return;
+        }
+        if (sub == "ofrecer" && zone->kind != kField) {
+            out << "Solo los campos se ofrecen a una casa; " << zone_label(*zone) << " la trabaja quien mande la agenda.\n";
+            return;
+        }
         OrderRequest r;
         r.target = static_cast<std::uint32_t>(*n);
         if (sub == "quitar") {
             r.kind = order_kind::kZoneRemove;
         } else if (sub == "gente") {
             const std::optional<std::int64_t> people = words.size() > 2 ? number(words[2]) : std::nullopt;
-            if (!people || *people < 0) {
-                out << "Di cuánta gente por franja (0 = va quien quiera).\n";
+            if (!people || *people < 0 || *people > d.kinds[zone->kind].max_people) {
+                out << "Di cuánta gente pides por franja: de 0 (va quien quiera) a " << d.kinds[zone->kind].max_people << ".\n";
                 return;
             }
             r.kind = order_kind::kZonePeople;
@@ -339,20 +424,41 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         out << "Di dónde: un lugar (río, monte, bosque, campo, barrero) o un sitio (mira «zona»).\n";
         return;
     }
-    const std::optional<std::uint8_t> site = zone_site(*kind, words[1]);
-    if (!site) {
-        out << "Allí no se puede marcar " << folded(d.kinds[*kind].name) << ". Sitios que valen:";
-        for (const ZoneSite& s : d.sites) {
-            if (((s.kinds >> *kind) & 1U) != 0) out << " " << s.name << " (" << s.id << ");";
+    // A site of several words («tierras de abajo», «la vega del río»): the longest that names one.
+    std::optional<std::uint8_t> site;
+    std::size_t used = 2;
+    for (std::size_t j = std::min<std::size_t>(words.size(), 6); j > 2 && !site; --j) {
+        std::string joined;
+        for (std::size_t w = 1; w < j; ++w) joined += (w > 1 ? " " : "") + std::string(words[w]);
+        const std::string f = folded(joined);
+        for (std::size_t sx = 0; sx < d.sites.size(); ++sx) {
+            if (((d.sites[sx].kinds >> *kind) & 1U) == 0) continue;
+            const std::string name = folded(d.sites[sx].name);
+            const std::size_t space = name.find('_');
+            if (name == f || (space != std::string::npos && name.substr(space + 1) == f)) {
+                site = static_cast<std::uint8_t>(sx);
+                used = j;
+                break;
+            }
         }
-        out << "\n";
+    }
+    if (!site) site = zone_site(*kind, words[1]);
+    if (!site) {
+        out << "Allí no se puede marcar " << lower_first(d.kinds[*kind].name) << ". Sitios que valen:";
+        bool first = true;
+        for (const ZoneSite& s : d.sites) {
+            if (((s.kinds >> *kind) & 1U) == 0) continue;
+            out << (first ? " " : ", ") << s.name;
+            first = false;
+        }
+        out << ".\n";
         return;
     }
     OrderRequest r;
     r.kind = order_kind::kZoneMark;
     r.target = castro_;
     r.params = {*kind, *site, 0, 0};
-    for (std::size_t i = 2; i < words.size(); ++i) {
+    for (std::size_t i = used; i < words.size(); ++i) {
         if (folded(words[i]) == "gente" && i + 1 < words.size()) {
             const std::optional<std::int64_t> people = number(words[i + 1]);
             if (!people || *people < 1 || *people > d.kinds[*kind].max_people) {
@@ -367,12 +473,49 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             out << "Solo un campo se ofrece a una casa; las zonas comunales las trabaja quien mande la agenda.\n";
             return;
         }
-        const std::vector<PersonId> who = find_people(words[i]);
+        // A house by a person's name (QA 15): only the living of this castro count.
+        std::vector<PersonId> who;
+        for (const PersonId id : find_people(words[i])) {
+            const Person& p = world_.people().all()[id - 1];
+            if (p.alive_on(world_.days_elapsed()) && p.home == castro_) who.push_back(id);
+        }
         if (who.size() != 1) {
-            out << "No encuentro la casa de «" << words[i] << "»; usa el número de una persona de ella.\n";
+            if (who.empty()) {
+                out << "No encuentro a «" << words[i] << "» en " << settlement_name(castro_)
+                    << "; usa el número de una persona de la casa (lo ves en «gente»).\n";
+            } else {
+                out << "Hay " << who.size() << " personas llamadas «" << words[i] << "» aquí:";
+                for (std::size_t j = 0; j < who.size(); ++j) {
+                    out << (j == 0 ? " " : j + 1 == who.size() ? " y " : ", ") << plain_name(who[j]) << " [" << who[j] << "]";
+                }
+                out << "; usa el número.\n";
+            }
             return;
         }
         r.params[2] = who[0];
+    }
+    // The same zone again, or a field where no more fit (Uxía, QA 1 and 5).
+    std::int32_t pending_here = 0;
+    for (const Order& o : world_.orders().all()) {
+        if (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.target == castro_ &&
+            o.params[0] == *kind && o.params[1] == *site) {
+            ++pending_here;
+        }
+    }
+    if (*kind != kField) {
+        const Zone* same = nullptr;
+        for (const Zone& z : zones_->zones()) {
+            if (z.open && z.settlement == castro_ && z.kind == *kind && z.site == *site) same = &z;
+        }
+        if (same != nullptr || pending_here > 0) {
+            out << "Ya hay una zona de " << lower_first(d.kinds[*kind].name) << " en " << d.sites[*site].name
+                << (same != nullptr ? " (zona " + std::to_string(same->id) + ")" : std::string(" (sale mañana)")) << ".\n";
+            return;
+        }
+    } else if (zones_->fields_on(castro_, *site) + pending_here >= zones_->fields_fit(*site)) {
+        out << "En " << d.sites[*site].name << " ya no cabe otro campo (caben " << zones_->fields_fit(*site)
+            << "); prueba en otro sitio (mira «zona»).\n";
+        return;
     }
     send_build(r, out);
     if (*kind == kField && r.params[2] != 0) out << "Mañana sabrás si la casa lo coge.\n";
@@ -399,8 +542,14 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
 void TextGame::show_zones(std::ostream& out) const {
     const ZonesData& d = zones_->data();
     const CastroZones* c = zones_->castro(castro_);
+    const auto named = [&](PersonId id) { return plain_name(id) + " [" + std::to_string(id) + "]"; };
     if (c == nullptr) {
-        out << "Todavía no hay zonas: márcalas con «zona» (o «zona sugerir»).\n";
+        bool coming = false;
+        for (const Order& o : world_.orders().all()) {
+            coming = coming || (o.status == OrderStatus::kPending && order_kind::is_zone(o.kind));
+        }
+        out << (coming ? "Las zonas que has marcado empiezan mañana, antes del trabajo (mira «mis-ordenes»).\n"
+                       : "Todavía no hay zonas: márcalas con «zona» (o «zona sugerir»).\n");
         return;
     }
     const std::int32_t month = month_of(world_.date().day_of_year);
@@ -413,26 +562,55 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "  " << z.id << ". " << k.name << " en " << d.sites[z.site].name << " · " << walk << " min a pie"
             << (walk > d.params.far_minutes ? " (lejos)" : "");
         if (k.command == kHouse) {
-            out << " · " << (z.owner != kNobody ? "de la casa de " + plain_name(z.owner) : std::string("sin casa"));
+            out << " · " << (z.owner != kNobody ? "de la casa de " + named(z.owner) : std::string("sin casa"));
+        } else if (z.people == 0 || z.kind == kPasture) {
+            out << " · va quien quiera";
         } else {
-            out << " · " << (z.people > 0 ? std::to_string(z.people) + " por franja" : std::string("va quien quiera"));
+            // What is asked, not a cap (QA 13): who goes on their own comes too.
+            const bool morning = (k.slot_mask & 1U) != 0;
+            const bool afternoon = (k.slot_mask & 2U) != 0;
+            out << " · pides al menos " << std::to_string(z.people)
+                << (morning && afternoon ? " por la mañana y otros tantos por la tarde" : morning ? " por la mañana" : " por la tarde");
         }
         out << "\n";
+        if (k.command == kHouse && z.owner == kNobody) {
+            // A field nobody took (QA 14): offer it again or let it go.
+            // Skip the house that said no last (scanning back the log is cheap: one call per field shown).
+            PersonId last_no = kNobody;
+            const std::span<const Event> log = world_.events().events();
+            for (auto it = log.rbegin(); it != log.rend(); ++it) {
+                if (it->kind == event_kind::kZoneOffered && it->subject == z.id && (it->value & 0xFF) != kYes) {
+                    last_no = it->object;
+                    break;
+                }
+            }
+            const PersonId next = zones_->house_to_offer(world_, z, last_no);
+            out << "     nadie lo ha cogido: ";
+            if (next != kNobody) {
+                out << "ofrécelo a la casa de " << named(next) << " («zona ofrecer " << z.id << " " << next << "») o ";
+            }
+            out << "quítalo («zona quitar " << z.id << "»)\n";
+        }
         // Today: who went, or why not.
         std::string who;
         std::size_t count = 0;
+        std::array<std::int32_t, 2> in_slot{0, 0};  // who worked here in each slot, sent or on their own
         for (const PersonId id : world_.people().living()) {
+            bool listed = false;
             for (std::size_t s = 0; s < 2; ++s) {
                 if (zones_->worked_zone(id, s) != z.id) continue;
-                if (count < 4) who += (count == 0 ? "" : ", ") + plain_name(id);
+                ++in_slot[s];
+                if (listed) continue;
+                listed = true;
+                if (count < 4) who += (count == 0 ? "" : ", ") + named(id);
                 ++count;
-                break;
             }
         }
         out << "     hoy: " << (count == 0 ? std::string("nadie") : who + (count > 4 ? " y " + std::to_string(count - 4) + " más" : ""));
         for (std::size_t s = 0; s < 2; ++s) {
             if (((k.slot_mask >> s) & 1U) == 0 || z.why[s] == kWhyOk || z.why[s] == kWhyNotAsked) continue;
             if (k.command == kDirect && z.people == 0) continue;  // "va quien quiera": nothing asked (P516)
+            if (in_slot[s] >= z.asked[s]) continue;  // those on their own already make what was asked
             out << " · " << (s == 0 ? "por la mañana " : "por la tarde ") << std::to_string(z.got[s]) << " de "
                 << std::to_string(z.asked[s]) << ": " << zone_why_words(z.why[s], z.busy[s]);
         }
@@ -441,22 +619,64 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "     esta estación: " << z.season_slots << " medias jornadas, " << hours_text(z.season_minutes)
             << " de trabajo y " << hours_text(z.season_walk) << " de camino";
         if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit);
+        const std::string reopens = std::string("vuelve en ") + kMonths[k.opening_month()];
         if (k.unit == kDays) {
             // Fields and pastures ask for work; they do not yield it (P516).
             out << "\n     pide unas " << range.first.floor_int() << " horas de trabajo por estación";
+        } else if (!k.in_season(month) || range.second <= Fixed::zero()) {
+            // Out of its time (QA 9), not "0 kcal a 0 kcal".
+            out << "\n     " << out_of_season_text(k, z.kind);
         } else {
-            out << "\n     rinde por estación (" << std::max(1, static_cast<int>(z.people)) << " por franja): ";
+            out << "\n     rinde por estación (con " << std::max(1, static_cast<int>(z.people)) << " por franja): ";
             out << amount_text(range.first, k.unit) << " a " << amount_text(range.second, k.unit);
         }
         if (k.model != kNoStock) {
             const char* word = z.word == kHolds ? (k.model == kRegrowth ? "el monte da leña" : z.kind == kFish ? "el río aguanta" : "el monte aguanta")
-                               : z.word == kQuotaDone ? "ya está lo de este año"
+                               : z.word == kQuotaDone ? "ya está lo de esta temporada"
                                : z.word == kStrained ? (k.model == kRegrowth ? "se va aclarando" : "se resiente")
                                                      : (k.model == kRegrowth ? "aclarado" : "agotado");
             out << " · " << word;
-            if (k.model == kLogistic) out << " (este año lleva " << amount_text(z.year_taken, k.unit) << ")";
+            if (z.word == kQuotaDone) out << " (" << reopens << ")";
+            if (k.model == kLogistic) {
+                // What the quota counts (QA 11): everything taken here this season, not only the zone's turns.
+                out << "\n     esta temporada se ha sacado de aquí " << amount_text(z.year_taken, k.unit)
+                    << " (la zona, quien va por su cuenta y los encargos); el cupo es el "
+                    << (k.quota * Fixed::from_int(100)).floor_int() << " % de lo que hay";
+            }
         }
         out << "\n";
+        // What the zone saved against going where it falls (QA 3, the director's «más eficaces»).
+        if (z.season_slots > 0) {
+            const ZonePlace* zp = d.place(d.sites[z.site].place);
+            const double unzoned_walk = c->slots[z.kind] > 0 ? static_cast<double>(c->walk[z.kind]) / static_cast<double>(c->slots[z.kind])
+                                                            : (zp != nullptr ? 2.0 * zp->minutes : 0.0);
+            const double saved_h = (unzoned_walk * static_cast<double>(z.season_slots) - static_cast<double>(z.season_walk)) / 60.0;
+            char line[200];
+            if (saved_h >= 0.5) {
+                std::snprintf(line, sizeof line, "     esta estación os ha ahorrado %.0f h de camino frente a ir donde caiga", saved_h);
+            } else if (saved_h <= -0.5) {
+                std::snprintf(line, sizeof line, "     esta estación os ha costado %.0f h más de camino que ir donde caiga (queda más lejos)", -saved_h);
+            } else {
+                std::snprintf(line, sizeof line, "     esta estación, el mismo camino que ir donde caiga");
+            }
+            out << line;
+            const double zone_hours = static_cast<double>(z.season_minutes + z.season_walk) / 60.0;
+            const double free_hours = static_cast<double>(c->minutes[z.kind] + c->walk[z.kind]) / 60.0;
+            if (k.unit != kDays && zone_hours > 0 && free_hours > 0 && c->yield[z.kind] > Fixed::zero()) {
+                const double here = z.season_yield.to_double() / zone_hours;
+                const double there = c->yield[z.kind].to_double() / free_hours;
+                const char* unit = k.unit == kKcal ? "kcal" : "cargas";
+                const double diff = here - there;
+                const char* more = diff >= 0 ? "más" : "menos";
+                const char* fmt = k.unit == kKcal ? "; %.0f %s %s por hora que donde caiga (%.0f frente a %.0f)"
+                                                  : "; %.2f %s %s por hora que donde caiga (%.2f frente a %.2f)";
+                std::snprintf(line, sizeof line, fmt, diff >= 0 ? diff : -diff, unit, more, here, there);
+                std::string text = line;
+                if (k.unit != kKcal) std::replace(text.begin(), text.end(), '.', ',');  // Spanish decimals
+                out << text;
+            }
+            out << "\n";
+        }
     }
     // Where it falls: the work without zone.
     out << "  Sin zona (donde caiga), esta estación:";
@@ -477,23 +697,45 @@ void TextGame::show_zones(std::ostream& out) const {
     const ZoneKind& wood = d.kinds[kWood];
     const bool high = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
     const Fixed per_day = (high ? wood.use_high : wood.use_low) * Fixed::from_int(static_cast<std::int32_t>(houses));
-    out << "  Leñera: " << amount_text(c->wood, kLoads);
-    if (per_day > Fixed::zero()) out << " (para unos " << (c->wood / per_day).floor_int() << " días)";
+    // The woodpile burns every day (wood_burnt: use_high/use_low per house, ADR 0055 §2): QA 4 and 16.
+    const std::int64_t wood_days = per_day > Fixed::zero() ? (c->wood / per_day).floor_int() : -1;
+    if (c->wood < Fixed::one()) {
+        out << "  Leñera vacía";
+    } else {
+        out << "  Leñera: " << amount_text(c->wood, kLoads);
+        if (wood_days >= 0) out << " (para unos " << days_text(wood_days) << ")";
+    }
     out << " · montón de piedra y barro: " << amount_text(c->stone, kLoads) << " · comida del monte y del río desde "
         << "que se cuenta: " << amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(c->kcal_brought, 2000000000))), kKcal)
         << "\n";
+    // Winter coming with little wood: say what to do (QA 4).
+    const bool winter_ahead = month >= 8 || month <= 1;  // September to February
+    if (winter_ahead && wood_days >= 0 && wood_days < 30) {
+        const Zone* wood_zone = nullptr;
+        for (const Zone& z : zones_->zones()) {
+            if (z.open && z.settlement == castro_ && z.kind == kWood && wood_zone == nullptr) wood_zone = &z;
+        }
+        out << "  La leña no llega al invierno: ";
+        if (wood_zone != nullptr) {
+            out << "sube la gente de la zona " << wood_zone->id << " («zona gente " << wood_zone->id << " "
+                << std::min<int>(wood.max_people, wood_zone->people + 2) << "»).\n";
+        } else {
+            out << "marca una zona de leña («zona leña monte»).\n";
+        }
+    }
     bool header = false;
     for (const Errand& e : zones_->errands()) {
         if (!header) out << "  Encargos:\n";
         header = true;
         const std::int64_t today = world_.days_elapsed();
         const ZonePlace* zp = d.place(e.place);
-        out << "     " << plain_name(e.person) << ": " << folded(d.errands[e.kind].name) << " "
-            << (zp != nullptr ? zp->in : folded(agenda_->data().places[e.place].name));
+        out << "     " << named(e.person) << ": " << lower_first(d.errands[e.kind].name) << " "
+            << (zp != nullptr ? zp->in : "en " + lower_first(agenda_->data().places[e.place].name));
         if (e.start_day > today) {
-            out << ", sale dentro de " << (e.start_day - today) << " días";
+            out << ", sale dentro de " << days_text(e.start_day - today);
         } else {
-            out << ", vuelve dentro de " << (e.start_day + e.days - 1 - today) << " días";
+            const std::int64_t left = e.start_day + e.days - 1 - today;
+            out << (left <= 0 ? std::string(", vuelve esta noche") : ", vuelve dentro de " + days_text(left));
         }
         out << "\n";
     }
@@ -503,6 +745,19 @@ std::string TextGame::zone_event_line(const Event& e) const {
     if (zones_ == nullptr) return {};
     const ZonesData& d = zones_->data();
     const std::span<const Person> all = world_.people().all();
+    const auto named = [&](PersonId id) { return plain_name(id) + " [" + std::to_string(id) + "]"; };
+    // «No lo veo» says why (QA 8): it is the trust of the house (0055 §4).
+    const auto trust_words = [&](PersonId id) -> std::string {
+        if (assembly_ == nullptr) return {};
+        const std::optional<std::int32_t> trust = assembly_->trust_of(id);
+        // No trust yet (nothing voted): the core counts it as "bastante" (ZonesSystem::yes_chance).
+        if (!trust) return " (aún no sabe si fiarse de ti: no le has llevado nada a la asamblea; esta vez no lo ve claro)";
+        const AssemblyParams& ap = assembly_->data().params;
+        if (*trust >= ap.trust_much) return " (se fía de ti, pero esta vez no lo ve claro)";
+        if (*trust >= ap.trust_enough) return " (se fía de ti, pero no del todo)";
+        if (*trust >= ap.trust_little) return " (te escucha poco y no se fía)";
+        return " (no se fía de ti)";
+    };
     switch (e.kind) {
         case event_kind::kZoneMarked: {
             const Zone* z = zones_->zone(e.subject);
@@ -513,14 +768,15 @@ std::string TextGame::zone_event_line(const Event& e) const {
             if (z == nullptr || e.object == kNobody || e.object > all.size()) return {};
             const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
             const auto reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
-            if (answer == kYes) return "la casa de " + plain_name(e.object) + " coge el campo " + of(d.sites[z->site].name) + ".";
-            std::string line = "la casa de " + plain_name(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
-                               zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "».";
+            if (answer == kYes) return "la casa de " + named(e.object) + " coge el campo " + of(d.sites[z->site].name) + ".";
+            std::string line = "la casa de " + named(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
+                               zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "»" +
+                               (reason == kRather ? trust_words(e.object) : std::string()) + ".";
             // The next house to ask (P514), if the field is still free.
             if (z->open && z->owner == kNobody) {
                 const PersonId next = zones_->house_to_offer(world_, *z, e.object);
                 if (next != kNobody) {
-                    line += " Ofrécelo a la casa de " + plain_name(next) + ": «zona ofrecer " + std::to_string(z->id) + " " +
+                    line += " Ofrécelo a la casa de " + named(next) + ": «zona ofrecer " + std::to_string(z->id) + " " +
                             std::to_string(next) + "».";
                 }
             }
@@ -543,7 +799,8 @@ std::string TextGame::zone_event_line(const Event& e) const {
                                                      : "el monte de leña " + of(d.sites[z->site].name) + " se ha recuperado.";
                     }
                     return detail == kHolds ? zone_label(*z) + (z->kind == kFish ? ": el río aguanta otra vez." : ": el monte aguanta otra vez.")
-                           : detail == kQuotaDone ? zone_label(*z) + ": ya está lo de este año; lo que queda, para el que viene."
+                           : detail == kQuotaDone ? zone_label(*z) + ": ya está lo de esta temporada; lo que queda, para la que viene (vuelve en " +
+                                                        kMonths[k.opening_month()] + ")."
                            : detail == kStrained ? zone_label(*z) + (z->kind == kFish ? ": se resiente; se ven menos peces." : ": se resiente; se ven menos rastros.")
                                                  : zone_label(*z) + ": casi no queda nada.";
                 default: return {};
@@ -559,16 +816,16 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const std::int64_t delay = e.value >> 16;
             if (errand >= d.errands.size() || place >= agenda_->data().places.size()) return {};
             const ZonePlace* zp = d.place(place);
-            const std::string what = folded(d.errands[errand].name) + " " +
-                                     (zp != nullptr ? zp->in : "en " + folded(agenda_->data().places[place].name)) + " " +
-                                     std::to_string(days) + (days == 1 ? " día" : " días");
+            const std::string what = lower_first(d.errands[errand].name) + " " +
+                                     (zp != nullptr ? zp->in : "en " + lower_first(agenda_->data().places[place].name)) + " " +
+                                     days_text(days);
             const bool woman = all[e.subject - 1].sex == Sex::Female;
-            if (answer == kYes) return plain_name(e.subject) + " dice que sí: sale a " + what + ".";
+            if (answer == kYes) return named(e.subject) + " dice que sí: sale a " + what + ".";
             if (answer == kLater) {
-                return plain_name(e.subject) + " dice «sí, pero después de la siega»: sale a " + what + " dentro de " +
-                       std::to_string(delay) + " días.";
+                return named(e.subject) + " dice «sí, pero después de la siega»: sale a " + what + " dentro de " + days_text(delay) + ".";
             }
-            return plain_name(e.subject) + " no va a " + what + ": «" + zone_reason_words(reason, woman) + "».";
+            return named(e.subject) + " no va a " + what + ": «" + errand_no_words(d, errand, reason, woman) + "»" +
+                   (reason == kRather ? trust_words(e.subject) : std::string()) + ".";
         }
         case event_kind::kErrandBack: {
             if (e.subject == kNobody || e.subject > all.size()) return {};
@@ -577,15 +834,16 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const auto how = static_cast<std::uint8_t>(e.value % 4);
             const std::int64_t amount = e.value / 4;
             if (errand >= d.errands.size()) return {};
-            if (how == kBackGone) return plain_name(e.subject) + " no volverá del encargo.";
-            std::string text = plain_name(e.subject) + (how == kBackIll ? " vuelve antes, enfermo" : how == kBackRecalled ? (all[e.subject - 1].sex == Sex::Female ? " vuelve porque la llamaste" : " vuelve porque lo llamaste") : " vuelve");
-            if (how == kBackIll && all[e.subject - 1].sex == Sex::Female) text = plain_name(e.subject) + " vuelve antes, enferma";
+            if (how == kBackGone) return named(e.subject) + " no volverá del encargo.";
+            std::string text = named(e.subject) + (how == kBackIll ? " vuelve antes, enfermo" : how == kBackRecalled ? (all[e.subject - 1].sex == Sex::Female ? " vuelve porque la llamaste" : " vuelve porque lo llamaste") : " vuelve");
+            if (how == kBackIll && all[e.subject - 1].sex == Sex::Female) text = named(e.subject) + " vuelve antes, enferma";
             const std::uint8_t zk = d.errands[errand].zone_kind;
             if (zk != kNoKind && d.kinds[zk].unit == kKcal) {
                 text += amount > 0 ? " con " + amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(amount, 2000000000))), kKcal)
                                    : " sin nada";
             } else if (zk != kNoKind && d.kinds[zk].unit == kLoads) {
-                text += " con " + std::to_string((amount + 50) / 100) + " cargas";
+                const std::int64_t loads = (amount + 50) / 100;
+                text += loads > 0 ? " con " + std::to_string(loads) + (loads == 1 ? " carga" : " cargas") : std::string(" sin cargas");
             }
             if (line < d.seen.size()) {
                 std::string seen = d.seen[line].text;

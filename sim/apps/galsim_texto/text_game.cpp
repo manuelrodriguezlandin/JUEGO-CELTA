@@ -2238,7 +2238,13 @@ void TextGame::show_orders(std::ostream& out) const {
         switch (o.status) {
             case OrderStatus::kPending: out << "pendiente.\n"; break;
             case OrderStatus::kApplied: out << "aplicada.\n"; break;
-            case OrderStatus::kRejected: out << "rechazada; " << order_reason_text(o.reason) << "\n"; break;
+            case OrderStatus::kRejected:
+                // An errand is one person's answer (ADR 0055).
+                out << "rechazada; "
+                    << (o.reason == order_reason::kDeclined && o.kind == order_kind::kErrand ? std::string("dijo que no.")
+                                                                                             : order_reason_text(o.reason))
+                    << "\n";
+                break;
             case OrderStatus::kCancelled: out << "anulada.\n"; break;
         }
     }
@@ -2393,9 +2399,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "Las líneas que empiezan por # no se leen.\n";
         return true;
     }
-    if (command == "dia" || command == "semana") {
+    if (command == "dia" || command == "dias" || command == "semana") {  // «dias N» also in El común
         const std::optional<std::int64_t> n = count(1);
-        const std::int64_t per = command == "dia" ? 1 : 7;
+        const std::int64_t per = command == "semana" ? 7 : 1;
         if (!n || *n < 1 || *n * per > kMaxStep) {
             out << "Di cuántos: de 1 a " << kMaxStep / per << ".\n";
             return true;

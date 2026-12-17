@@ -1059,7 +1059,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         static constexpr const char* kOrganiser[] = {"proponer", "sondear", "orden", "ordenes", "mis-ordenes", "asamblea",
                                                      "gente", "agenda", "oficios", "obras", "obra", "hoy", "parte",
                                                      "sugerir-obra", "prioridad", "dirige", "pausar", "seguir-obra",
-                                                     "dejar", "llevar", "dia", "semana", "estacion"};
+                                                     "dejar", "llevar", "dia", "semana", "estacion", "zona", "zonas", "encargo"};
         for (const char* word : kOrganiser) {
             if (command == word) {
                 out << "En «Una vida» no hay organizador: solo ves y haces lo que " << plain_name(led_)

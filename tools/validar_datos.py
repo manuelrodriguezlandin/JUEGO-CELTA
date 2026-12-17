@@ -1893,6 +1893,7 @@ ZONES_PARAMETERS = {
     "minutos_lejos": ("minutos", 1, 240, "int"),
     "minutos_campo_lejos": ("minutos", 1, 240, "int"),
     "no_campo_lejos": ("proporcion", 0, 1, "num"),
+    "hectareas_campo_casa": ("hectareas", 0, 20, "num"),
     "meses_siega_desde": ("mes", 1, 12, "int"),
     "meses_siega_hasta": ("mes", 1, 12, "int"),
 }
