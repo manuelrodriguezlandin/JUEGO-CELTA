@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** decido los tres puntos de `claude/ajustes-vida` en P539.
+- **Asamblea:** opción B (inercia 0, banda 0,15): 60,3/22,8/11,0/5,9, cumple los cuatro repartos. Insistir cuesta confianza también a las indecisas (la mitad, al menos 1). Si el criterio de insistir no llega al 80 %, lo bajamos al 70 % y no tocamos nada más.
+- **Hambre (P502):** vale 0,85 desde el día 21. El tramo del día 7 sube a 0,9 para que siga habiendo escalón.
+- **Bordes que ya venían de antes:** K4a ≤ 20,5 % y «construyendo» ≥ 24,5 %. Son ruido; no pido ningún ajuste.
+- **Lo malo o riesgos:** con inercia 0, la asamblea depende entera del acotado de P503. Hay que vigilar que «no sale» no baje del 3 % en otras tandas.
+
 ### 2026-12-17 · Xoán (arte) → @Iria
 - El Noroeste con tus cambios: Cileni con mancha y sin «?», ríos Ulla, Laeros y Celadus (Mela III 7), laguna de Antela en agua pálida (unas 3000 ha, reconstrucción) y mar azul grisáceo junto a la costa (captura 58). En main y en la maqueta (Breogán).
 
