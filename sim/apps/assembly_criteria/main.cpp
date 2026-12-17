@@ -11,6 +11,7 @@
 //   galsim_assembly_criteria [--semillas 100] [--desde 1000] [--datos data] [--comprobar]
 
 #include <cstdint>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -156,6 +157,7 @@ int main(int argc, char** argv) {
     std::int64_t against_majority = 0;  // passed or reduced with more weight against than for (P503)
     std::int64_t counted = 0;
     std::int64_t against_bare = 0;  // the same without the undecided the voice pulls (information)
+    std::int64_t insisted_with_loss = 0;  // insisted votes where at least one house loses trust (P539)
     Tally typed[4];          // the typical players
     Tally insisting;         // three proposals per assembly, always insisting
     std::int64_t below_little = 0;
@@ -195,6 +197,10 @@ int main(int argc, char** argv) {
                         const AssemblyProbe insisted =
                             assembly->probe(world, request_for(*assembly, p, o, day, neighbour, true));
                         ++every_insisted.outcomes[insisted.decision.outcome];
+                        insisted_with_loss += std::any_of(insisted.decision.votes.begin(), insisted.decision.votes.end(),
+                                                          [](const HouseVote& v) { return v.trust_lost > 0; })
+                                                  ? 1
+                                                  : 0;
                         against_majority += goes_against_count(*assembly, probe.decision, true) ? 1 : 0;
                         against_majority += goes_against_count(*assembly, insisted.decision, true) ? 1 : 0;
                         against_bare += goes_against_count(*assembly, probe.decision, false) ? 1 : 0;
@@ -282,6 +288,8 @@ int main(int argc, char** argv) {
     std::printf("  Confianza media de las casas: %.1f al empezar y %.1f tras 12 propuestas insistidas\n",
                 mean_trust_start / n, mean_trust_sum / n);
     std::printf("  Partidas con la confianza media por debajo de «poco» al acabar el año: %.1f %%\n", low_trust);
+    const double with_loss = counted > 0 ? 100.0 * static_cast<double>(insisted_with_loss) / static_cast<double>(counted) : 0.0;
+    std::printf("  Insistiendo una: al menos una casa pierde confianza en el %.1f %% de las votaciones\n", with_loss);
 
     // Variety by option (P97): options whose outcome is the same in 90 % or
     // more of the seeds.
@@ -322,6 +330,7 @@ int main(int argc, char** argv) {
         {"ninguna votación sale, ni a medias, con tanto peso en contra como a favor, contando las indecisas que arrastra tu voz (P503)", against_majority == 0,
          static_cast<double>(against_majority), "votaciones"},
         {"insistir siempre deja la confianza por debajo de «poco» en el 80 % o más", low_trust >= 80.0, low_trust, "%"},
+        {"insistir una vez cuesta confianza a alguna casa en el 80 % de las votaciones o más (P539)", with_loss >= 80.0, with_loss, "%"},
         {"casas encabezadas por mujeres entre el 10 y el 30 % (0012 §3)", women >= 10.0 && women <= 30.0, women, "%"},
     };
     bool all_ok = true;

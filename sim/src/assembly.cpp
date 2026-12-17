@@ -917,11 +917,16 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         const Fixed band = p.neutral_band;
         for (std::size_t h = 0; h < out.votes.size(); ++h) {
             HouseVote& v = out.votes[h];
-            if (v.posture >= -band) continue;
-            const Fixed share = (-v.posture - band) / (Fixed::one() - band);
-            const std::int64_t cost =
-                (Fixed::from_int(p.insist_cost_min) + Fixed::from_int(p.insist_cost_max - p.insist_cost_min) * share)
-                    .round_int();
+            if (v.posture > band) continue;  // only the houses in favour do not mind (P539)
+            std::int64_t cost = 0;
+            if (v.posture < -band) {
+                const Fixed share = (-v.posture - band) / (Fixed::one() - band);
+                cost = (Fixed::from_int(p.insist_cost_min) + Fixed::from_int(p.insist_cost_max - p.insist_cost_min) * share)
+                           .round_int();
+            } else {
+                // Undecided: half of what a house against at the band pays, rounded up, at least 1.
+                cost = std::max<std::int64_t>(1, (p.insist_cost_min + 1) / 2);
+            }
             const std::int32_t lost = static_cast<std::int32_t>(std::clamp<std::int64_t>(cost, 0, v.trust));
             v.trust_lost = lost;
             for (const PersonId id : session.members[h]) session.traits[id - 1].trust = v.trust - lost;

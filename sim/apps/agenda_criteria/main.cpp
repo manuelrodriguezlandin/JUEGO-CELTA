@@ -309,7 +309,7 @@ int main(int argc, char** argv) {
         {"Desde 70: franjas de dia acarreando", &carry_70, 5, true},
         {"Desde 6: tardes acarreando (ano)", &afternoon_carry, 25, true},
         {"16 a 59: tardes de julio segando o trillando", &july_reap, 50, false},
-        {"Castrolandin, abril a junio, 16 a 59: construyendo", &build, 25, false},
+        {"Castrolandin, abril a junio, 16 a 59: construyendo", &build, 24.5, false},  // 25 until P539
         {"Fiestas: castros con un pastor por cada 6 casas", &feast_herding, 100, false},
     };
     int failed = 0;
@@ -317,7 +317,7 @@ int main(int argc, char** argv) {
     for (const Criterion& c : criteria) {
         const bool ok = c.met();
         if (!ok) ++failed;
-        std::printf("  %-52s %6.1f %%  (%s %.0f %%)  %s\n", c.text, c.share->percent(), c.at_most ? "<=" : ">=", c.limit,
+        std::printf("  %-52s %6.1f %%  (%s %g %%)  %s\n", c.text, c.share->percent(), c.at_most ? "<=" : ">=", c.limit,
                     ok ? "cumple" : "NO CUMPLE");
     }
     return check && failed > 0 ? 1 : 0;

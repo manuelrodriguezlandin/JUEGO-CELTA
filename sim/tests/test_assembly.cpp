@@ -84,7 +84,7 @@ TEST_CASE("asamblea.json loads with the catalogue of the design") {
     CHECK(data.proposals.size() == 13);
     CHECK(data.phrases.size() == 23);
     CHECK(data.params.proposals_per_assembly == 3);
-    CHECK(data.params.inertia == Fixed::lit(0.03));
+    CHECK(data.params.inertia == Fixed::lit(0.0));
     CHECK(data.params.min_head_age == 16);
     CHECK(data.indicators[assembly_code::kFewArms] == "pocos_brazos");
     const Proposal* roof = data.find(order_kind::kRoofOrField);
@@ -137,8 +137,8 @@ TEST_CASE("asamblea.json: broken catalogues are refused with a reason") {
                          R"("parametros": [85, 15, 100], "rebaja": null, "texto_rebaja": "algo")"));
     refused(replace_once(text, R"("razon": "inercia", "signo": -1)", R"("razon": "inercia", "signo": 1)"));
     // A parameter out of its range, or of another unit.
-    refused(replace_once(text, R"("valor": 0.03, "unidad": "postura")", R"("valor": 2, "unidad": "postura")"));
-    refused(replace_once(text, R"("valor": 0.03, "unidad": "postura")", R"("valor": 0.05, "unidad": "peso")"));
+    refused(replace_once(text, R"("valor": 0, "unidad": "postura")", R"("valor": 2, "unidad": "postura")"));
+    refused(replace_once(text, R"("valor": 0, "unidad": "postura")", R"("valor": 0.05, "unidad": "peso")"));
     // An unknown indicator in a need.
     refused(replace_once(text, R"("necesidad": {"pocos_brazos": 0.5, "poca_comida": 0.2})",
                          R"("necesidad": {"brazos": 0.5})"));
@@ -302,9 +302,15 @@ TEST_CASE("Insisting costs trust in the houses against, and it counts for the ne
         CHECK(probe.decision.voice > quiet.decision.voice);
         std::int32_t lost = 0;
         for (const HouseVote& v : probe.decision.votes) {
-            const bool against = v.posture < -assembly.data().params.neutral_band;
-            CHECK((v.trust_lost > 0) == (against && v.trust > 0));
+            // Every house not in favour pays (P539); an undecided one, half the minimum, at least 1.
+            const AssemblyParams& ap = assembly.data().params;
+            const bool not_for = v.posture <= ap.neutral_band;
+            const bool undecided = not_for && v.posture >= -ap.neutral_band;
+            CHECK((v.trust_lost > 0) == (not_for && v.trust > 0));
             CHECK(v.trust_lost <= 15);
+            if (undecided && v.trust > 0) {
+                CHECK(v.trust_lost == std::min<std::int32_t>(v.trust, std::max(1, (ap.insist_cost_min + 1) / 2)));
+            }
             lost += v.trust_lost;
         }
         if (lost == 0) continue;
