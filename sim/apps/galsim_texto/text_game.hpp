@@ -242,11 +242,22 @@ private:
     // «mandar <persona>» and «imponer <n.º>».
     std::string prestige_bar() const;
     std::string command_event_line(const Event& event) const;
+    std::string season_close_text(const Event& close) const;
+    std::string rank_progress(std::uint8_t rank, std::int32_t mean) const;
+    // P688: «; resentida» below voz_rival_rencor (and the number in --pruebas),
+    // the command's lines of «ayuda», and the test view's numbers.
+    std::string trust_note(const AssemblyHouse& house) const;
+    std::string command_help() const;
+    void command_test_view(std::ostream& out) const;
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;
     void impose_hint(const AssemblyDecision& decision, std::ostream& out) const;
     void command_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    // Prestige the pending orders 750 and 751 of tomorrow will spend, and
+    // whether one of `kind` for `target` is already pending (P686).
+    std::int32_t pending_command_spend() const;
+    bool command_pending(std::uint32_t kind, std::uint32_t target) const;
 
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
@@ -331,6 +342,8 @@ std::string rank_words(std::uint8_t rank);
 
 // Words of an errand's or a field offer's reason (zone_code::k...).
 std::string zone_reason_words(std::uint8_t reason, bool woman);
+// The words of a "no" to an errand as the parte says them (out of season, in the kind's own words).
+std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman);
 
 // Lower case without accents, spaces and hyphens as '_' ("Río y fuente" ->
 // "rio_y_fuente"): how the person mode and the zones match the player's words

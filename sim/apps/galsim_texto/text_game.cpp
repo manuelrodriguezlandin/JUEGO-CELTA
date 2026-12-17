@@ -962,6 +962,8 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kRankChange:
             case event_kind::kRivalVoice:
             case event_kind::kPrestigeSpent:
+            case event_kind::kSeasonClose:
+            case event_kind::kCommandFailed:
                 if (const std::string line = command_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kZoneMarked:
@@ -1094,6 +1096,7 @@ void TextGame::report(std::ostream& out) {
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
     if (assembly_ != nullptr && assembly_->next_assembly_day(world_, today) == today + 1) {
         show_houses(out);
+        if (options_.details) command_test_view(out);
         show_norms(out);
         show_assembly_menu(out);
     }
@@ -1363,7 +1366,16 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     const AssemblyData& data = assembly_->data();
     const Fixed band = data.params.neutral_band;
     // The phrases of each house, and how many houses say each (P98): a phrase
-    // said by three houses or more is said once, above the houses.
+    // said by three houses or more is said once, above the houses, but only
+    // with the houses whose stance goes with it (P691): a house in favour with
+    // the phrases in favour, one against with those against. A phrase of the
+    // other side goes in the house's own line, after «aunque»; the undecided
+    // say theirs in their line.
+    const auto side = [&](const HouseVote& v) { return v.posture > band ? 1 : v.posture < -band ? -1 : 0; };
+    const auto with_stance = [&](std::size_t h, const AssemblyPhrase* phrase) {
+        const int s = side(d.votes[h]);
+        return s != 0 && s == phrase->sign;
+    };
     std::vector<std::vector<const AssemblyPhrase*>> said(d.votes.size());
     std::vector<std::pair<const AssemblyPhrase*, std::vector<std::size_t>>> by_phrase;  // first-said order
     for (std::size_t h = 0; h < d.votes.size(); ++h) {
@@ -1373,6 +1385,7 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
             const AssemblyPhrase* phrase = data.phrase(r.reason, r.which, r.sign);
             if (phrase == nullptr) continue;
             said[h].push_back(phrase);
+            if (!with_stance(h, phrase)) continue;
             auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
                                    [&](const auto& entry) { return entry.first == phrase; });
             if (it == by_phrase.end()) {
@@ -1383,6 +1396,12 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
         }
     }
     constexpr std::size_t kGroup = 3;
+    const auto grouped = [&](std::size_t h, const AssemblyPhrase* phrase) {
+        if (!with_stance(h, phrase)) return false;
+        const auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
+                                     [&](const auto& entry) { return entry.first == phrase; });
+        return it != by_phrase.end() && it->second.size() >= kGroup;
+    };
     for (const auto& [phrase, houses] : by_phrase) {
         if (houses.size() < kGroup) continue;
         if (houses.size() == d.votes.size()) {
@@ -1407,10 +1426,16 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
                                                       : "no se decide";
         out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
             << data.trust_word(v.trust);
+        std::vector<const AssemblyPhrase*> though;
         for (const AssemblyPhrase* phrase : said[h]) {
-            const auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
-                                         [&](const auto& entry) { return entry.first == phrase; });
-            if (it->second.size() < kGroup) out << " «" << phrase->text << "»";
+            if (side(v) != 0 && phrase->sign != side(v)) {
+                though.push_back(phrase);
+            } else if (!grouped(h, phrase)) {
+                out << " «" << phrase->text << "»";
+            }
+        }
+        for (std::size_t i = 0; i < though.size(); ++i) {
+            out << (i == 0 ? ", aunque: " : " ") << "«" << though[i]->text << "»";
         }
         if (v.trust_lost > 0 && level != Heard::kNothing) {
             out << (probe ? " · perdería " : " · pierde ") << v.trust_lost << " de confianza";
@@ -1914,7 +1939,7 @@ void TextGame::show_people(std::ostream& out) const {
                 }
                 if (votes != nullptr) {
                     out << "  Casa de " << name_of(votes->head) << " (vota en la asamblea; te escucha "
-                        << assembly_->data().trust_word(votes->trust) << ")\n";
+                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")\n";
                 } else {
                     out << "  Casa de " << name_of(house) << "\n";
                 }
@@ -1928,6 +1953,7 @@ void TextGame::show_people(std::ostream& out) const {
             out << "\n";
         }
     }
+    if (options_.details) command_test_view(out);
 }
 
 // ------------------------------------------------------------------ construction (ADR 0043, P320)
@@ -2465,7 +2491,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
                "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
                "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
-               "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
+            << command_help()
+            << "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"

@@ -81,13 +81,6 @@ std::string out_of_season_text(const ZoneKind& k, std::uint8_t kind) {
     }
 }
 
-// Why someone says no to an errand; out of season, in the kind's own words.
-std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman) {
-    const std::uint8_t ek = errand < d.errands.size() ? d.errands[errand].zone_kind : kNoKind;
-    if (reason == kOutOfSeason && ek != kNoKind && ek < d.kinds.size()) return out_of_season_text(d.kinds[ek], ek);
-    return zone_reason_words(reason, woman);
-}
-
 std::string days_text(std::int64_t n) { return std::to_string(n) + (n == 1 ? " día" : " días"); }
 
 std::optional<std::int64_t> number(std::string_view text) {
@@ -125,6 +118,13 @@ std::string hours_text(std::int64_t minutes) {
 }
 
 }  // namespace
+
+// Why someone says no to an errand; out of season, in the kind's own words.
+std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman) {
+    const std::uint8_t ek = errand < d.errands.size() ? d.errands[errand].zone_kind : kNoKind;
+    if (reason == kOutOfSeason && ek != kNoKind && ek < d.kinds.size()) return out_of_season_text(d.kinds[ek], ek);
+    return zone_reason_words(reason, woman);
+}
 
 // Words of the answers and of why nobody went (fixed codes of zone_code).
 std::string zone_reason_words(std::uint8_t reason, bool woman) {
