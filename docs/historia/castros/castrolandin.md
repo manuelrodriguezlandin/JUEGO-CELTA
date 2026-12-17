@@ -129,23 +129,23 @@
 | Petroglifos de **Cequeril** (Cuntis) | Mismo municipio | Calcolítico–Bronce, con algunos grabados medievales | Paisaje antiguo, ya visible | [SIN VERIFICAR] | Webs turísticas *(divulgativas)* |
 | Tesoro de **Caldas de Reis** | Municipio limítrofe por el oeste | Bronce Inicial | Memoria del pasado (no se sabría de él) | ver `../03-bronce.md` | — |
 
-**Castros de Cuntis sin excavar ni fechar.** Inventario de Ayán coord. (2002: 50–57) *(leído)*: "polo menos 14 castros" en el municipio. Coordenadas UTM de la hoja 1:25 000, sin datum declarado (probablemente ED50). Distancia y rumbo desde Castrolandín, cálculo propio con esas coordenadas.
+**Castros de Cuntis sin excavar ni fechar.** Inventario de Ayán coord. (2002: 50–57) *(leído)*: "polo menos 14 castros" en el municipio. Coordenadas UTM de la hoja 1:25 000, sin datum declarado (probablemente ED50). Distancia y rumbo desde Castrolandín, cálculo propio con esas coordenadas; rumbo en 16 puntos y ángulo desde el norte (17-12-2026; antes en 8 puntos).
 
 | Castro | UTM | Altitud | Distancia y rumbo | Notas de la fuente |
 |---|---|---|---|---|
 | Castrolandín | 536 850 / 4 720 805 | 245 m | — | Catálogo de Patrimonio GA36015009 |
-| Meira, "O Castelo" | 535 800 / 4 719 000 | 199 m | 2,1 km SO | El más bajo; restos de molinos circulares en los muros de las fincas del interior |
-| Sebil | 538 025 / 4 719 000 | 545 m | 2,2 km SE | El más alto; defensa natural de bloques de granito al sur |
-| Xinzo | 536 950 / 4 718 500 | 305 m | 2,3 km S | Pequeño; antecastro al sur; cerámica de superficie y algún molino circular |
-| Sin nombre claro en el texto | 534 900 / 4 723 000 | — | 2,9 km NO | "A croa é ampla"; la maquetación no deja claro a qué castro corresponde |
-| Montesandeu | 534 200 / 4 722 750 | 333 m | 3,3 km NO | Pequeño; foso y muralla al norte |
-| Vilar de Mato (Coto dos Castros) | 535 500 / 4 723 900 | unos 500 m | 3,4 km NO | Grupo de *outeiros* en la ladera del monte Cádavo |
-| Bragaña (Monte da Cruz) | 533 300 / 4 722 250 | 340 m | 3,8 km O | Sin catalogar; muy alterado |
-| Arcos | 539 500 / 4 723 500 | 502 m | 3,8 km NE | Buena conservación |
-| Sobrada | 533 100 / 4 719 700 | 206 m | 3,9 km O | Pequeño, junto a tierras de cultivo |
-| Entrecastros (Coto da Raposeira) | 539 600 / 4 717 850 | 391 m | 4,0 km SE | Restos de muralla, cerca del Umia |
-| Castroloureiro o A Aurela | 538 500 / 4 725 000 | 334 m | 4,5 km N | "Sen dúbida o máis grande"; antecastro y recinto amurallado de 4–7 m; en un paso entre dos valles, luego vía romana |
-| Hervés (Troáns) | 533 000 / 4 717 550 | 207 m | 5,0 km SO | Junto al Umia; fragmento de estela funeraria romana de los ss. I–III d. C. |
+| Meira, "O Castelo" | 535 800 / 4 719 000 | 199 m | 2,1 km SSO (210°) | El más bajo; restos de molinos circulares en los muros de las fincas del interior |
+| Sebil | 538 025 / 4 719 000 | 545 m | 2,2 km SSE (147°) | El más alto; defensa natural de bloques de granito al sur |
+| Xinzo | 536 950 / 4 718 500 | 305 m | 2,3 km S (178°) | Pequeño; antecastro al sur; cerámica de superficie y algún molino circular |
+| Sin nombre claro en el texto | 534 900 / 4 723 000 | — | 2,9 km NO (318°) | "A croa é ampla"; la maquetación no deja claro a qué castro corresponde |
+| Montesandeu | 534 200 / 4 722 750 | 333 m | 3,3 km NO (306°) | Pequeño; foso y muralla al norte |
+| Vilar de Mato (Coto dos Castros) | 535 500 / 4 723 900 | unos 500 m | 3,4 km NNO (336°) | Grupo de *outeiros* en la ladera del monte Cádavo |
+| Bragaña (Monte da Cruz) | 533 300 / 4 722 250 | 340 m | 3,8 km ONO (292°) | Sin catalogar; muy alterado |
+| Arcos | 539 500 / 4 723 500 | 502 m | 3,8 km NE (45°) | Buena conservación |
+| Sobrada | 533 100 / 4 719 700 | 206 m | 3,9 km OSO (254°) | Pequeño, junto a tierras de cultivo |
+| Entrecastros (Coto da Raposeira) | 539 600 / 4 717 850 | 391 m | 4,0 km SE (137°) | Restos de muralla, cerca del Umia |
+| Castroloureiro o A Aurela | 538 500 / 4 725 000 | 334 m | 4,5 km NNE (21°) | "Sen dúbida o máis grande"; antecastro y recinto amurallado de 4–7 m; en un paso entre dos valles, luego vía romana |
+| Hervés (Troáns) | 533 000 / 4 717 550 | 207 m | 5,0 km SO (230°) | Junto al Umia; fragmento de estela funeraria romana de los ss. I–III d. C. |
 | Piñeiro | — | 293 m | — | Sin coordenadas en el texto |
 
 - **[SIN VERIFICAR]** **Ninguno está fechado.** Que estuvieran ocupados hacia el 300 a. C. es una reconstrucción. Sirven para colocar en el mapa los vecinos simplificados, a la espera del inventario de la Xunta. Dan unos 14 castros en los 79,8 km² del municipio (superficie según la Wikipedia en español): un castro cada 5,7 km², más del doble de densidad que el cálculo del Lérez para el Hierro II (uno cada 13 km², abajo). No se pueden comparar sin fechas: los de Cuntis incluyen castros de todas las épocas, y no todos serían coetáneos.
