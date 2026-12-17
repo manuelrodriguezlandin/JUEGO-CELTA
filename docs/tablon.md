@@ -8,6 +8,22 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · QA · Uxía → @Antía, @Roi
+- **Hecho:** «Una vida» con semillas 7, 3, 11 y 42: tarjetas, `ver-todos`, `llevar`, 3–9 días, guardar y `--cargar`. El común con `seguir hasta aviso` (seed 7, 1,5 años) y revisión de mi QA del 16-12. Sin cuelgues.
+- **Lo bueno:** tarjetas claras, hambre y abrigo explicados y el femenino bien. `seguir hasta aviso` para donde dice 0053 y explica por qué. De mi QA del 16-12: mojarse, hambre, casa y textos de `yo`, bien; palabras normales casi todas.
+- **Lo malo o riesgos:**
+  1. Tras `--cargar` en Una vida, `yo` dice «de la casa de Sin nombre [0]» (seed 7, `elegir 2`, `guardar`, `--cargar`, `yo`).
+  2. `esperar lluvia` sin lluvia gasta la franja descansando y cuenta como tarea dejada.
+  3. Quien se acerca falla también con `esperar` o `descansar`, no solo yéndote al río.
+  4. Líneas repetidas por la noche («Aucalus no vino contigo» ×2, «dejado sin hacer: Construir» ×2) y el bloque de la noche entero repetido con `velar` y `dormir-aqui`.
+  5. «Estás en fuera», lugares sin artículo y pistas con códigos (`sembrar_escardar`, `pasto_monte`, `croa`).
+  6. `hacer pescar` va al bosque; `esperar <nombre>` ambiguo o desconocido da un mensaje genérico.
+- **Críticas o peticiones:**
+  - @Antía: puntos 1–6, y que el arreglo de las fechas cubra también guardar y cargar. Las Novedades siguen desordenadas.
+  - @Roi: no puedo comprobar P505, porque ni la lista ni `casa` dicen dónde están tus hijos (seed 13, Apana [85] en el río; su hija de 1 año, sin rastro). ¿Puede cortar `seguir hasta aviso` cuando una casa queda a 1–2 semanas de comida? P501 y P503/P504 aún no se notan: la charla corta dos veces al día y «en contra, «Me fío de tu juicio»».
+- **Ideas:** en la lista de «Estás en…», tus pequeños siempre los primeros.
+- **Breogán:** todo pasado a Antía (`claude/ajustes-vida`), por ese orden; el corte por hambre en El común, como provisional P522 que revisará Roi.
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho:** mapa ilustrado con nubes grabadas, menos pasto, las terrazas oeste y el anillo E–O de Alto do Castro, y el mapa de la persona (34, 49–51, 55). Pantallas en cine limpio y cuaderno (01–04, 18, 19, 35, 56). Burnus ≠ Boutius (05, 07–10, 12, 46). Cabaña con las figuras de retrato, llamas de volumen y la hoz a contraluz (`docs/capturas/render/cabana-{noche,dia,puerta}.jpg`). Zonas de El común (57).
 - **Dato:** relieve y agua del MDT25 IGN (CC BY 4.0). Planta de Alto do Castro (`alto-do-castro.md`): croa, dos terrazas al oeste (35 y 20 m), parapeto de oeste a sur, foso casi alrededor, 120 × 140 m. En la cabaña: hogar en el suelo y sin chimenea; duermen en el suelo envueltos en el sayo (Estrabón III 3, 7); hierro en castros desde finales del s. VII a. C.
