@@ -1,0 +1,223 @@
+#pragma once
+
+// The two ways of playing (decision 0052 of the director, 0054: question 18b;
+// design docs/diseno/modos-de-juego.md §7, §11.1; ADR 0053, stage M1):
+//
+//  - "El común" (play_mode::kCommon, the default): the player organises the
+//    castro and may go down to one person and back (the text's llevar/soltar,
+//    ADR 0050). The system has no state at all: every common game keeps its
+//    hash and its save, bit for bit.
+//  - "Una vida" (play_mode::kLife): the player is one person of the castro.
+//    The organiser has no voice (the world refuses proposals and build
+//    orders), the person is chosen with order 606 and may keep routines of
+//    their own ("mis tardes", order 605).
+//
+// Every day of "Una vida", the people who come up to the led person (P474):
+// who, in which slot and why, from what the core already knows (an ill
+// housemate, a house short of food, the eve of the assembly, someone who
+// works at the same place...). They are drawn from the start-of-day state
+// (a summary taken at the end of the day before) and the plans the agenda
+// expected before the person's decisions, each with its own stream (tag
+// "LIFE"), so no decision of the day changes them and nobody else's
+// randomness moves. They are recorded as event_kind::kApproach.
+//
+// What cuts the time (§7.2, P425; P475): life_cuts() for the day the led
+// person lived and common_cuts() for "seguir hasta aviso" in El común. Pure
+// functions of a lived day: front-ends (the text, later Unreal) use them to
+// stop the compressed time and say why.
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class AssemblySystem;
+class ConstructionSystem;
+class FoodSystem;
+
+namespace play_mode {
+inline constexpr std::uint8_t kCommon = 0;  // "El común"
+inline constexpr std::uint8_t kLife = 1;    // "Una vida"
+inline constexpr std::uint8_t kModes = 2;
+}  // namespace play_mode
+
+// Why someone comes up to the led person (value of kApproach). Fixed codes:
+// only append.
+namespace approach_code {
+inline constexpr std::uint8_t kCareForMe = 1;  // an ill housemate asks her to stay (talk "cuidame")
+inline constexpr std::uint8_t kAssembly = 2;   // tomorrow is the assembly
+inline constexpr std::uint8_t kHowAreYou = 3;  // she was ill or is worn out: "¿cómo estás?"
+inline constexpr std::uint8_t kFood = 4;       // a house short of food asks hers for some
+inline constexpr std::uint8_t kHelp = 5;       // a housemate asks for a hand with their task (talk "ayuda")
+inline constexpr std::uint8_t kChat = 6;       // someone working at the same place comes to talk
+inline constexpr std::uint8_t kMotives = 7;
+// kApproach value: motive | slot << 8.
+constexpr std::int64_t value(std::uint8_t motive, std::size_t slot) noexcept {
+    return motive | (static_cast<std::int64_t>(slot) << 8);
+}
+constexpr std::uint8_t motive_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>(value & 0xFF); }
+constexpr std::size_t slot_of(std::int64_t value) noexcept { return static_cast<std::size_t>((value >> 8) & 0xFF); }
+}  // namespace approach_code
+
+// What cuts the time (§7.2). Fixed codes: only append.
+namespace cut_code {
+inline constexpr std::uint8_t kApproach = 1;     // someone comes to talk (who)
+inline constexpr std::uint8_t kBody = 2;         // detail: cut_body
+inline constexpr std::uint8_t kStorm = 3;        // it starts to rain hard
+inline constexpr std::uint8_t kHouse = 4;        // detail: cut_house; who
+inline constexpr std::uint8_t kAssembly = 5;     // today is the assembly (the horn)
+inline constexpr std::uint8_t kTaskDone = 6;     // a task of the house's work is done (who: the work)
+inline constexpr std::uint8_t kDeath = 7;        // El común: someone of the castro died (who)
+inline constexpr std::uint8_t kChestIll = 8;     // El común: a mal de pecho (who)
+inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the assembly
+}  // namespace cut_code
+namespace cut_body {
+inline constexpr std::uint8_t kVeryTired = 1;
+inline constexpr std::uint8_t kExhausted = 2;
+inline constexpr std::uint8_t kHungry = 3;   // the first day of hunger, and the day it starts to cost work
+inline constexpr std::uint8_t kSoaked = 4;   // rained on, with more than the tolerance today
+inline constexpr std::uint8_t kIll = 5;      // fever or mal de pecho at dawn
+}  // namespace cut_body
+namespace cut_house {
+inline constexpr std::uint8_t kBirth = 1;
+inline constexpr std::uint8_t kDeath = 2;
+inline constexpr std::uint8_t kIll = 3;  // fell ill (fever or mal de pecho) yesterday
+}  // namespace cut_house
+
+struct TimeCut {
+    std::uint8_t slot = 0;  // 0 morning, 1 afternoon, 2 evening (El común: 0)
+    std::uint8_t kind = 0;  // cut_code
+    std::uint8_t detail = 0;
+    std::uint64_t who = 0;  // person or work, by kind
+};
+
+// What the led person brings to her lived day, read at its start by the front-end.
+struct DayStart {
+    std::array<Fixed, agenda_code::kSlots> levels{};  // rest at the start of each slot (before the needs)
+    NeedsSystem::Exposure exposure;                  // her day under its weather
+    std::int32_t hunger_days = 0;                    // food hunger counter at dawn
+    std::uint8_t health = 0;                         // needs_code health at dawn
+    std::vector<PersonId> housemates;                // her house at dawn (without her)
+};
+
+struct LifeParams {
+    std::int32_t lead_min_age = 12;      // edad_minima_llevar
+    std::int32_t approach_min_age = 6;   // edad_minima_abordar
+    std::int32_t max_per_day = 3;        // max_abordajes_dia
+    std::int32_t recent_ill_days = 3;    // dias_enfermedad_reciente
+    Fixed short_weeks;                   // semanas_escasez: a house below asks for food
+    Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
+    std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
+};
+
+struct LifeData {
+    LifeParams params;
+    std::uint64_t fingerprint = 0;  // of the file, in the save: another vida.json is refused
+};
+
+struct LifeLoadResult {
+    std::optional<LifeData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+LifeLoadResult life_from_json(const json::Value& document);
+LifeLoadResult load_life(const std::string& path);
+
+class LifeSystem final : public System {
+public:
+    // All owned by the same world; any may be null (then the motives that need it never happen).
+    LifeSystem(LifeData data, const AgendaSystem* agenda, const AssemblySystem* assembly, const FoodSystem* food,
+               const NeedsSystem* needs, const ConstructionSystem* construction);
+
+    std::string_view name() const noexcept override { return "life"; }
+    void on_day(World& world) override;
+    OrderResult on_order(World& world, const Order& order) override;
+    std::uint32_t veto(const World& world, const Order& order) const override;
+    bool has_state() const noexcept override { return mode_ != play_mode::kCommon; }
+    std::uint64_t state_hash() const noexcept override;
+    void save(Writer& out) const override;
+    bool load(Reader& in) override;
+
+    // Sets the mode of a game that starts now (create_founding); `castro` is
+    // the player's. False if the mode is unknown or a mode was already set.
+    bool start(World& world, std::uint8_t mode, SettlementId castro);
+    std::uint8_t mode() const noexcept { return mode_; }
+    SettlementId castro() const noexcept { return castro_; }
+    // The person led in "Una vida" (kNobody until order 606, or after her death).
+    PersonId led() const noexcept { return led_; }
+    // Whether `id` may be led: alive, of the castro and old enough.
+    bool can_lead(const World& world, PersonId id) const;
+
+    struct Routine {
+        std::uint8_t activity = agenda_code::kNone;  // kNone: no routine in this slot
+        std::uint8_t place = agenda_code::kHome;
+        std::int64_t since = 0;  // first day it applies: the day after the order (a lived slot never changes)
+    };
+    // The led person's routines (order 605), by slot: the agenda puts them on
+    // top of her plan every day they fit (P427), like an order 600.
+    const std::array<Routine, agenda_code::kSlots>& routines() const noexcept { return routines_; }
+
+    struct Approach {
+        PersonId who = kNobody;
+        std::uint8_t motive = 0;
+        std::uint8_t slot = 0;
+    };
+    // The approaches of the last day lived (derived: also in the event log).
+    std::span<const Approach> today() const noexcept { return today_; }
+    std::int64_t today_day() const noexcept { return today_day_; }
+
+    // The cuts of the day the led person just lived (call after step_days, on
+    // the same world), in slot order.
+    std::vector<TimeCut> life_cuts(const World& world, const DayStart& start) const;
+    // The serious cuts of El común for the day just lived in `castro`.
+    std::vector<TimeCut> common_cuts(const World& world, SettlementId castro) const;
+
+    const LifeData& data() const noexcept { return data_; }
+
+private:
+    // The start-of-day summary for tomorrow (taken at the end of every day,
+    // and when the led person changes).
+    void take_outlook(const World& world, std::int64_t for_day);
+    void draw_approaches(World& world);
+
+    LifeData data_;
+    const AgendaSystem* agenda_;
+    const AssemblySystem* assembly_;
+    const FoodSystem* food_;
+    const NeedsSystem* needs_;
+    const ConstructionSystem* construction_;
+    std::uint8_t build_activity_ = agenda_code::kNone;
+
+    // State (only in "Una vida").
+    std::uint8_t mode_ = play_mode::kCommon;
+    SettlementId castro_ = kNoSettlement;
+    PersonId led_ = kNobody;
+    std::array<Routine, agenda_code::kSlots> routines_{};
+    struct Outlook {
+        bool ill = false;         // fever or mal de pecho
+        bool recent = false;      // a catarro in the last recent_ill_days days
+        bool worn_out = false;    // rest below umbral_muy
+        PersonId house = kNobody; // her provisional household
+        std::vector<PersonId> bedridden;  // housemates in bed (ids)
+        PersonId food_asker = kNobody;    // head of the house shortest of food, if hers has to spare
+    };
+    Outlook outlook_;
+
+    // Derived.
+    std::vector<Approach> today_;
+    std::int64_t today_day_ = -1;
+};
+
+}  // namespace galsim

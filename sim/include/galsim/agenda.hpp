@@ -72,6 +72,7 @@ namespace galsim {
 class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
+class LifeSystem;
 class SkillsSystem;
 class ZonesSystem;
 
@@ -122,6 +123,7 @@ inline constexpr std::uint8_t kAge = 3;       // too young for the activity
 inline constexpr std::uint8_t kSeason = 4;    // not in that place this month
 inline constexpr std::uint8_t kNearHome = 5;  // late pregnancy or a baby: only near home
 inline constexpr std::uint8_t kStrength = 6;  // late pregnancy or just given birth: no strength tasks
+inline constexpr std::uint8_t kPlace = 7;     // never done in that place (kSeason: not this month)
 }  // namespace slot_check
 
 // Conversations (order 603, §14). Fixed codes.
@@ -358,6 +360,10 @@ public:
     // the free choice x descanso_peso_cansada; below umbral_agotada, only the
     // fixed tasks and rest. The agenda reads the level left by last night.
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // The way of playing (owned by the same world, may be null; ADR 0053):
+    // the led person's routines (order 605) go on top of her plan every day
+    // they fit, like an order 600 of that day that does not come.
+    void set_life(const LifeSystem* life) noexcept { life_ = life; }
     // The zones (owned by the same world, may be null; ADR 0055): people on an
     // errand are planned first at its place all day (their house has one pair
     // of arms less); after the free choice, each open common zone in its
@@ -415,6 +421,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const LifeSystem* life_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;

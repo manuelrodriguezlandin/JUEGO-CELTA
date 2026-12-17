@@ -2068,6 +2068,34 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: el encargo no hace el trabajo de su tipo_zona en {p}")
 
 
+LIFE_PARAMETERS = {
+    "edad_minima_llevar": ("anios", 6, 20, "int"), "edad_minima_abordar": ("anios", 3, 20, "int"),
+    "max_abordajes_dia": ("abordajes", 0, 3, "int"), "dias_enfermedad_reciente": ("dias", 0, 30, "int"),
+    "semanas_escasez": ("semanas", 0, 52, "num"), "semanas_sobra": ("semanas", 0, 104, "num"),
+    "p_cuidame": ("probabilidad", 0, 1, "num"), "p_asamblea": ("probabilidad", 0, 1, "num"),
+    "p_como_esta": ("probabilidad", 0, 1, "num"), "p_comida": ("probabilidad", 0, 1, "num"),
+    "p_ayuda": ("probabilidad", 0, 1, "num"), "p_charla": ("probabilidad", 0, 1, "num"),
+}
+
+
+def check_life(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::life_from_json (sim/src/life.cpp), file vida.json (ADR 0053)."""
+    seen: dict = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        if rec.get("tipo") != "parametro":
+            errors.append(f"{where}: 'tipo' debe ser 'parametro'")
+            continue
+        check_named_parameters(rel, where, rec, LIFE_PARAMETERS, seen, errors)
+    for rid in LIFE_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    if seen.get("semanas_sobra", 0) < seen.get("semanas_escasez", 0):
+        errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -2075,7 +2103,7 @@ SCHEMA_CHECKS = {
     "yacimiento": check_sites, "ciclo_ganado": check_life_history, "agenda": check_agenda,
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
-    "construccion": check_construction, "necesidades": check_needs,
+    "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones,
 }
 

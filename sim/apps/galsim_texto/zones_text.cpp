@@ -25,34 +25,6 @@ namespace {
 
 using namespace zone_code;
 
-// Lower case without the Spanish accents (the player may type "río" or "rio").
-std::string plain(std::string_view text) {
-    std::string out;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const auto c = static_cast<unsigned char>(text[i]);
-        if (c == 0xC3 && i + 1 < text.size()) {
-            const auto d = static_cast<unsigned char>(text[i + 1]);
-            const char* map = nullptr;
-            switch (d) {
-                case 0xA1: case 0x81: map = "a"; break;
-                case 0xA9: case 0x89: map = "e"; break;
-                case 0xAD: case 0x8D: map = "i"; break;
-                case 0xB3: case 0x93: map = "o"; break;
-                case 0xBA: case 0x9A: case 0xBC: map = "u"; break;
-                case 0xB1: case 0x91: map = "n"; break;
-                default: break;
-            }
-            if (map != nullptr) {
-                out += map;
-                ++i;
-                continue;
-            }
-        }
-        out += c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c);
-    }
-    return out;
-}
-
 std::optional<std::int64_t> number(std::string_view text) {
     std::int64_t value = 0;
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -61,7 +33,7 @@ std::optional<std::int64_t> number(std::string_view text) {
 }
 
 bool has_word(const std::vector<std::string>& words, std::string_view wanted) {
-    return std::any_of(words.begin(), words.end(), [&](const std::string& w) { return plain(w) == wanted; });
+    return std::any_of(words.begin(), words.end(), [&](const std::string& w) { return folded(w) == wanted; });
 }
 
 std::string amount_text(Fixed value, std::uint8_t unit) {
@@ -122,7 +94,11 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
             if (id == "construir") return "están todos en la obra";
             if (id == "pastorear") return "están con el ganado";
             if (id == "cuidar") return "están cuidando";
-            return "están con " + plain(agenda_->data().activities[busy].name);
+            {
+                std::string name = agenda_->data().activities[busy].name;
+                if (!name.empty() && name[0] >= 'A' && name[0] <= 'Z') name[0] = static_cast<char>(name[0] - 'A' + 'a');
+                return "están con " + name;
+            }
         }
         case kWhyNobody: return "no queda nadie libre que pueda";
         case kWhyQuota: return "el cupo del año está cogido: el monte se resiente";
@@ -143,10 +119,10 @@ std::string TextGame::zone_label(const Zone& z) const {
 // word (río, monte...) and then the help's best site of that place.
 std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_view word) const {
     const ZonesData& d = zones_->data();
-    const std::string w = plain(word);
+    const std::string w = folded(word);
     for (std::size_t s = 0; s < d.sites.size(); ++s) {
         if (((d.sites[s].kinds >> kind) & 1U) == 0) continue;
-        if (plain(d.sites[s].id) == w || has_word(d.sites[s].words, w)) return static_cast<std::uint8_t>(s);
+        if (folded(d.sites[s].id) == w || has_word(d.sites[s].words, w)) return static_cast<std::uint8_t>(s);
     }
     std::optional<std::uint8_t> best;
     std::int64_t best_score = -1;
@@ -155,7 +131,7 @@ std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_v
         if (((site.kinds >> kind) & 1U) == 0) continue;
         const ZonePlace* place = d.place(site.place);
         const bool named = (place != nullptr && has_word(place->words, w)) ||
-                           (agenda_ != nullptr && plain(agenda_->data().places[site.place].id) == w);
+                           (agenda_ != nullptr && folded(agenda_->data().places[site.place].id) == w);
         if (!named) continue;
         const std::int64_t score = (site.quality * Fixed::from_int(std::max(0, 300 - 2 * site.minutes))).floor_int();
         if (score > best_score) {
@@ -168,12 +144,12 @@ std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_v
 
 std::optional<std::uint8_t> TextGame::zone_place(std::string_view word) const {
     const ZonesData& d = zones_->data();
-    const std::string w = plain(word);
+    const std::string w = folded(word);
     for (const ZonePlace& p : d.places) {
-        if (has_word(p.words, w) || plain(agenda_->data().places[p.place].id) == w) return p.place;
+        if (has_word(p.words, w) || folded(agenda_->data().places[p.place].id) == w) return p.place;
     }
     for (const ZoneSite& s : d.sites) {
-        if (plain(s.id) == w || has_word(s.words, w)) return s.place;
+        if (folded(s.id) == w || has_word(s.words, w)) return s.place;
     }
     return std::nullopt;
 }
@@ -189,7 +165,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         return;
     }
     if (command == "encargo") {
-        if (!words.empty() && plain(words[0]) == "volver") {
+        if (!words.empty() && folded(words[0]) == "volver") {
             const std::vector<PersonId> who = words.size() > 1 ? find_people(words[1]) : std::vector<PersonId>{};
             if (who.size() != 1) {
                 out << "Di a quién llamas de vuelta (nombre o número).\n";
@@ -214,7 +190,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         }
         std::optional<std::uint8_t> errand;
         for (std::size_t e = 0; e < d.errands.size(); ++e) {
-            if (plain(d.errands[e].id) == plain(words[1]) || has_word(d.errands[e].words, plain(words[1]))) {
+            if (folded(d.errands[e].id) == folded(words[1]) || has_word(d.errands[e].words, folded(words[1]))) {
                 errand = static_cast<std::uint8_t>(e);
             }
         }
@@ -224,10 +200,10 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         }
         const std::optional<std::uint8_t> place = zone_place(words[2]);
         if (!place || ((d.errands[*errand].places >> *place) & 1U) == 0) {
-            out << "A " << plain(d.errands[*errand].name) << " se va a:";
+            out << "A " << folded(d.errands[*errand].name) << " se va a:";
             for (std::uint8_t p = 0; p < 32; ++p) {
                 if (((d.errands[*errand].places >> p) & 1U) != 0 && p < agenda_->data().places.size()) {
-                    out << " " << plain(agenda_->data().places[p].name);
+                    out << " " << folded(agenda_->data().places[p].name);
                 }
             }
             out << ".\n";
@@ -261,7 +237,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         }
         return;
     }
-    const std::string sub = plain(words[0]);
+    const std::string sub = folded(words[0]);
     if (sub == "sugerir") {
         const std::vector<OrderRequest> orders = zones_->suggested(world_, castro_, world_.days_elapsed() + 1);
         for (const OrderRequest& r : orders) send_build(r, out);
@@ -299,7 +275,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     }
     std::optional<std::uint8_t> kind;
     for (std::size_t k = 0; k < d.kinds.size(); ++k) {
-        if (plain(d.kinds[k].id) == sub || has_word(d.kinds[k].words, sub)) kind = static_cast<std::uint8_t>(k);
+        if (folded(d.kinds[k].id) == sub || has_word(d.kinds[k].words, sub)) kind = static_cast<std::uint8_t>(k);
     }
     if (!kind) {
         out << "No sé qué zona es «" << words[0] << "»: campo, pasto, leña, caza, pesca, recolección o piedra.\n";
@@ -311,7 +287,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     }
     const std::optional<std::uint8_t> site = zone_site(*kind, words[1]);
     if (!site) {
-        out << "Allí no se puede marcar " << plain(d.kinds[*kind].name) << ". Sitios que valen:";
+        out << "Allí no se puede marcar " << folded(d.kinds[*kind].name) << ". Sitios que valen:";
         for (const ZoneSite& s : d.sites) {
             if (((s.kinds >> *kind) & 1U) != 0) out << " " << s.name << " (" << s.id << ");";
         }
@@ -323,7 +299,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     r.target = castro_;
     r.params = {*kind, *site, 0, 0};
     for (std::size_t i = 2; i < words.size(); ++i) {
-        if (plain(words[i]) == "gente" && i + 1 < words.size()) {
+        if (folded(words[i]) == "gente" && i + 1 < words.size()) {
             const std::optional<std::int64_t> people = number(words[i + 1]);
             if (!people || *people < 1 || *people > d.kinds[*kind].max_people) {
                 out << "La gente por franja va de 1 a " << d.kinds[*kind].max_people << ".\n";
@@ -437,8 +413,8 @@ void TextGame::show_zones(std::ostream& out) const {
         header = true;
         const std::int64_t today = world_.days_elapsed();
         const ZonePlace* zp = d.place(e.place);
-        out << "     " << plain_name(e.person) << ": " << plain(d.errands[e.kind].name) << " "
-            << (zp != nullptr ? zp->in : plain(agenda_->data().places[e.place].name));
+        out << "     " << plain_name(e.person) << ": " << folded(d.errands[e.kind].name) << " "
+            << (zp != nullptr ? zp->in : folded(agenda_->data().places[e.place].name));
         if (e.start_day > today) {
             out << ", sale dentro de " << (e.start_day - today) << " días";
         } else {
@@ -498,8 +474,8 @@ std::string TextGame::zone_event_line(const Event& e) const {
             const std::int64_t delay = e.value >> 16;
             if (errand >= d.errands.size() || place >= agenda_->data().places.size()) return {};
             const ZonePlace* zp = d.place(place);
-            const std::string what = plain(d.errands[errand].name) + " " +
-                                     (zp != nullptr ? zp->in : "en " + plain(agenda_->data().places[place].name)) + " " +
+            const std::string what = folded(d.errands[errand].name) + " " +
+                                     (zp != nullptr ? zp->in : "en " + folded(agenda_->data().places[place].name)) + " " +
                                      std::to_string(days) + (days == 1 ? " día" : " días");
             const bool woman = all[e.subject - 1].sex == Sex::Female;
             if (answer == kYes) return plain_name(e.subject) + " dice que sí: sale a " + what + ".";

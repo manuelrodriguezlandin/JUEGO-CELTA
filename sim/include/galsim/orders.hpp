@@ -94,8 +94,11 @@ inline constexpr std::uint32_t kPersonMeal = 601;   // p0 0 lunch / 1 dinner, p1
 inline constexpr std::uint32_t kPersonNight = 602;  // p0 0 where the house sleeps, 1 at the open where she is, 2 stay awake
 inline constexpr std::uint32_t kPersonTalk = 603;   // p0 with whom, p1 topic (1 how are you, 2 help, 5 care for me), p2 slot, p3 tone
 inline constexpr std::uint32_t kPersonWet = 604;    // p0 slot, p1 0 dry first / 1 endure
+// "Una vida" (ADR 0053): a routine of her own ("mis tardes", P427) and who the player is.
+inline constexpr std::uint32_t kPersonRoutine = 605;  // p0 slot, p1 activity, p2 place, p3 0 set / 1 remove
+inline constexpr std::uint32_t kPersonLead = 606;     // target: the person the player is from that day
 inline constexpr std::uint32_t kFirstPerson = kPersonSlot;
-inline constexpr std::uint32_t kLastPerson = kPersonWet;
+inline constexpr std::uint32_t kLastPerson = kPersonLead;
 // Zones and errands of El común (modos-de-juego.md §7.5-§7.6, ADR 0055).
 inline constexpr std::uint32_t kZoneMark = 700;     // target settlement; p0 kind, p1 site, p2 person of the house offered (field; 0 none), p3 people a slot (0 = default)
 inline constexpr std::uint32_t kZoneOffer = 701;    // target zone; p0 person of the house offered (field)
@@ -143,6 +146,9 @@ inline constexpr std::uint32_t kClosed = 8;         // the dilemma or the assemb
 // A kind defined by the design (order_kind::is_designed) that no system of this
 // world handles yet: the mechanic is still to be built (ADR 0027).
 inline constexpr std::uint32_t kNoSystemYet = 9;
+// Not in this way of playing: the organiser in "Una vida", or "Una vida"
+// orders in "El común" (ADR 0053).
+inline constexpr std::uint32_t kNotInMode = 10;
 }  // namespace order_reason
 
 enum class OrderStatus : std::uint8_t { kPending = 0, kApplied = 1, kRejected = 2, kCancelled = 3 };

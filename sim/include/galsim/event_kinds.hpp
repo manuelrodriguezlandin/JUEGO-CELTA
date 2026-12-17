@@ -124,7 +124,11 @@ inline constexpr std::uint32_t kConversation = 30;
 // kHelpAsked: order 603 with topic 2 or 5 (§14, §31). subject = who asks,
 // object = whom, value = 1 yes / 0 no | reason << 8 (talk_code::kNo...).
 inline constexpr std::uint32_t kHelpAsked = 31;
-// 32-39: the modes of play (claude/modos-m1).
+// kApproach: in "Una vida", someone comes up to the led person (ADR 0053,
+// P474). subject = who comes, object = the led person, value =
+// approach_code::value(motive, slot) (life.hpp).
+inline constexpr std::uint32_t kApproach = 32;
+// 33-39: reserved for the modes of play (ADR 0053).
 // Zones and errands (ADR 0055; codes in zone_code). kZoneMarked: subject =
 // zone, object = settlement, value = kind | site << 8 | people << 16.
 inline constexpr std::uint32_t kZoneMarked = 40;

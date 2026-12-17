@@ -24,6 +24,7 @@ struct CastroData {
     std::optional<SkillsData> skills;
     std::optional<ConstructionData> construction;
     std::optional<NeedsData> needs;
+    std::optional<LifeData> life;
     std::optional<ZonesData> zones;
     std::string error;
 };
@@ -81,6 +82,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = needs.error;
         return data;
     }
+    LifeLoadResult life = load_life(data_dir + "/vida.json");
+    if (!life) {
+        data.error = life.error;
+        return data;
+    }
+    data.life = std::move(life.data);
     ZonesLoadResult zones = load_zones(data_dir + "/zonas.json", *agenda.data);
     if (!zones) {
         data.error = zones.error;
@@ -129,6 +136,10 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.construction->set_needs(setup.needs);
     setup.needs->set_skills(setup.skills);
     setup.demography->set_needs(setup.needs);
+    // The way of playing (ADR 0053), the last: no state in El común.
+    setup.life = static_cast<LifeSystem*>(world.add_system(std::make_unique<LifeSystem>(
+        *data.life, setup.agenda, setup.assembly, setup.food, setup.needs, setup.construction)));
+    setup.agenda->set_life(setup.life);
     setup.zones = static_cast<ZonesSystem*>(
         world.add_system(std::make_unique<ZonesSystem>(*data.zones, setup.agenda, setup.demography)));
     setup.zones->set_needs(setup.needs);
@@ -336,6 +347,10 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->enable(world, founded);
         }
         if (options.needs) systems.needs->enable(world, founded);
+        if (!systems.life->start(world, options.mode, founded)) {
+            result.error = "unknown play mode";
+            return result;
+        }
         if (options.zones && options.agenda) systems.zones->enable(world, founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
@@ -347,6 +362,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.skills = systems.skills;
         result.construction = systems.construction;
         result.needs = systems.needs;
+        result.life = systems.life;
         result.zones = systems.zones;
         result.mother = mother;
         result.founded = founded;

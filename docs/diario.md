@@ -4,6 +4,12 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-17 (madrugada) · Noche «a tope»: M1, QA de Uxía, zonas y ronda de guerra
+
+- **M1 en main** (Antía, ADR 0053): modo de la partida en el núcleo (`LifeSystem`: quién se te acerca, cortes del tiempo, rutinas) y «Una vida» en el texto (`--modo vida`); en El común, `seguir hasta aviso`. Los cinco puntos de la QA de Uxía, con el antes y el después en el informe de Antía. Pruebas: ctest debug 6/6 y sanitize 6/6, CI verde en sus cuatro trabajos; tras unirlo a main, debug 6/6 otra vez y validadores bien. Las provisionales de Antía se renumeran P473–P477 al integrar (P443–P472 son de Roi). Iria: apta con dos retoques de texto («se juntan las casas», «el trabajo fino»), aplicados.
+- **Ronda 23–27 (guerra y mando)** con las posturas de todo el estudio (Roi, Iria, Xoán y Antía); en la oficina.
+- **Sigue:** zonas de trabajo y encargos (Antía, `claude/zonas`, ADR 0055); mapa ilustrado, pantallas restantes y cabaña (Xoán); informe al director a las 9:30.
+
 ## 2026-12-16 (mañana) · Informe de las 8, comida mínima en main, respuestas del director (0032, 0034)
 
 - **Informe de las 8** dado a las 7:17 (hora de Madrid).
