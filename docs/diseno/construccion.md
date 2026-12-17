@@ -524,3 +524,15 @@ Lo que puedo responder con fuente o con una analogía declarada; lo demás queda
 | **Lo provisional se eterniza** | Familias que viven años en abrigos | Duración del abrigo, plazo de otoño y dilema de noviembre (§6.4); métrica del 90 % |
 | **Anacronismos por la puerta de atrás** | Plantillas o materiales de otra época mezclados | Lo imposible no está en el menú (§4.2); plantillas de otra época en gris; revisión de Iria |
 | **Coste de producción** | Celdas, fases y piedras individuales para todo | El núcleo sigue celdas, no piedras; Unreal coloca piedras con semilla fija; las perecederas, por fases |
+
+## 13. Lo que falta para la siguiente etapa: obras que lleven piedra (tras 0059)
+
+Con la 28b (ADR 0059) el montón de piedra y barro de las zonas ya se gasta en la obra, pero **solo ahorra el 1,1 % de las horas de obra**, no el 10–25 % que buscaba P511: hoy ninguna obra lleva piedra (las cabañas son de barro y entramado) y el montón solo le quita el acarreo al barro. Para que la piedra cuente hacen falta, por este orden (cargas de P511):
+
+1. **Zócalo de piedra de la cabaña** (350 cargas): la mejora más común y la que más se verá; tarea nueva en la cadena de §7.2, antes de los postes.
+2. **Cercado de piedra seca baja** (30 cargas por metro), distinto del de varas y seto, que no lleva piedra.
+3. **Despedrega del campo**: limpiar el campo de piedras llena el montón y mejora el campo (encaja con el cuidado de P513 y con `monte.md`). Es la fuente de piedra «gratis» y la razón realista de que haya montones.
+4. **Casa circular de piedra** (1 700 cargas; 1 100–2 000), **solo desde el s. II a. C.** (`castrolandin.md` §3.1, §3.3): en la partida del 300 a. C. no sale en el menú.
+5. Defensas (parapeto y muralla) cuando entren en la construcción.
+
+Cada una es diseño y datos nuevos (`construccion.json`, tareas, plantillas) y pasa por Iria. Métrica: con las obras de piedra, horas ahorradas con montón frente a sin montón, 10–25 % en una casa con zócalo.

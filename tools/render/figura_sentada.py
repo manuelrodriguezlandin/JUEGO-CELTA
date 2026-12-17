@@ -47,9 +47,11 @@ def spec_for(posture):
     elif posture == "weave":
         # Standing at the warp-weighted loom: legs straight, a little lean in, both hands up at the
         # height of the shed (chest to chin), beating the weft up with the sword-beater.
-        spec["spine03"] = ("rot", [1, 0, 0], 5)
-        spec["neck01"] = ("rot", [1, 0, 0], -8)
-        _arms(spec, (0.22, -0.55, 0.80), (-0.12, 0.45, 0.88))
+        # (17-12, Iria: she read as standing beside it) The hands meet in front at the fell, a
+        # little below the chest, elbows out, on the beater; the head bent to the work.
+        spec["spine03"] = ("rot", [1, 0, 0], 8)
+        spec["neck01"] = ("rot", [1, 0, 0], 14)
+        _arms(spec, (0.30, -0.62, 0.72), (-0.42, 0.08, 0.90))
     else:
         raise ValueError(posture)
     return spec
