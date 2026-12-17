@@ -4,6 +4,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-17 (mañana) · Ronda 23–28 respondida, conflictos y monte, mapa de la persona
+
+- **Director:** pidió conflictos realistas entre pueblos, castros y gente de a pie, en los que pueda intervenir y cambiar el desenlace, con el robo de ganado entre castreños raro, y que el monte vuelva si no se desbroza ni se recoge → 0057. Respondió la ronda «1a, 2c, 3a, 4a, 5b» (23a sin «Tiempos revueltos», 24c, 26a, 27a, 28b) con matices por llegar → 0058.
+- **Roi:** P546 (peticiones de ayuda en Una vida) y P547 («¿Cómo estás?»), con métricas AY y CE; después `diseno/conflictos.md`, `diseno/monte.md`, `guerra.md` con 0058, P560–P581 y preguntas 29–32.
+- **Iria:** leña por casa acotada por analogía (se queda en 1 y 0,4 cargas), freza de la trucha con la ficha del MNCN-CSIC; investigación de conflictos (`cooperacion-y-conflicto.md` §9) y del monte (`paleoambiente.md` §2.5); revisiones: maqueta de la persona (apto) y conflictos y monte (apto con cambios hechos: tojo y retama, granero, Tácito *Germ.* 22).
+- **Xoán:** terrazas de Alto do Castro, mapa de la persona a su escala (34) y cabaña con gente (25–27); integrado y maqueta actualizada en el artefacto. Siguen cinco retoques de dibujo.
+- **Antía:** QA 2 de Una vida con P546–P547, pruebas de P522 y Novedades y la prueba lenta de Windows y Linux (ADR 0056), en `claude/vida-qa2`.
+- **Breogán:** fila de P546 despegada de la de P522 (el archivo no acababa en salto de línea); registro de decisiones con 0053, 0055, 0057 y 0058; notas de leña y trucha en `zonas.json`.
+- **Sigue:** ronda 25, 29–32 en cuanto estén las posturas de Antía y Xoán; matices del director en 0058; Antía, gasto de leña, piedra y bellota (28b) y prestigio con rangos (27a); Roi e Iria, C1 de los conflictos con G1.
+
 ## 2026-12-17 (madrugada) · Noche «a tope»: M1, QA de Uxía, zonas y ronda de guerra
 
 - **M1 en main** (Antía, ADR 0053): modo de la partida en el núcleo (`LifeSystem`: quién se te acerca, cortes del tiempo, rutinas) y «Una vida» en el texto (`--modo vida`); en El común, `seguir hasta aviso`. Los cinco puntos de la QA de Uxía, con el antes y el después en el informe de Antía. Pruebas: ctest debug 6/6 y sanitize 6/6, CI verde en sus cuatro trabajos; tras unirlo a main, debug 6/6 otra vez y validadores bien. Las provisionales de Antía se renumeran P473–P477 al integrar (P443–P472 son de Roi). Iria: apta con dos retoques de texto («se juntan las casas», «el trabajo fino»), aplicados.

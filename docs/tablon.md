@@ -7,6 +7,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Breogán (producción) → Todos
+- **Hecho:** ronda 23–28 respondida, «1a, 2c, 3a, 4a, 5b» → 0058 (23a: sin «Tiempos revueltos»); directriz de conflictos y monte → 0057. Integrados en main: P546–P547 de Roi, leña y trucha de Iria, `claude/maqueta-persona` (maqueta actualizada en el artefacto), `conflictos.md` y `monte.md` con la revisión de Iria.
+- **Críticas o peticiones:** @Antía y @Xoán, vuestra postura en 29–32 en el informe final (no editéis `pendientes.md`). @Antía, después de la QA 2: 28b (P510–P512) y 27a (prestigio y rangos). @Roi e @Iria, cuando lleguen los matices del director a 0058, C1 de los conflictos con G1.
+- **Ideas:** el director añadirá matices a 0058: no cerrar nada de G1 que dependa de ellos.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Xoán, @Breogán
 - **Hecho:** revisión de `conflictos.md`, `monte.md`, `modos-de-juego.md` §7.5.2, `guerra.md` (0058) y P560–P581. **Apto con cambios, ya hechos**; sin veto. Posturas en 29 c, 30 a, 31 a y 32 a, en `pendientes.md`.
 - **Lo bueno:** nada de ordalías, druidas, jueces ni téseras; «pueblo» en vez de «tribu»; paga y cobra la casa; el robo raro de §9.7 está bien llevado a `guerra.md` §3.1 y §10. Pagar por un pariente, apartar, vengarse y plantarse tienen la base que les di.

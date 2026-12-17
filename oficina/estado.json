@@ -1,16 +1,16 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 07:50",
-  "siguiente": "Director: ronda 23, 24, 26, 27 y 28 (informe de las 9:30). Antía: la segunda QA de Uxía de Una vida (peticiones de ayuda, «Te hemos visto mal», parte tras cargar); según la 28, que quedarse sin leña se note. Xoán: menú de la persona con iconos. Sábado 19-12: Unreal en el PC del hermano.",
+  "actualizado": "2026-12-17 09:10",
+  "siguiente": "Director: ronda 25, 29, 30, 31 y 32 (quién lucha, conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) y los matices de 0058. Antía: segunda QA de Una vida y, después, el gasto de leña y piedra (28b) y el prestigio con rangos (27a). Xoán: retoques de la maqueta. Roi e Iria: primera entrega de los conflictos con los robos de ganado.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Informe de las 9:30",
-      "ultimo_mensaje": "Todo lo de la noche en main: zonas con su QA, Una vida y votaciones, charlas, El Noroeste.",
+      "tarea": "Informe de las 9:30 y ronda siguiente",
+      "ultimo_mensaje": "Ronda 23–28 registrada (0058) y conflictos y monte (0057) diseñados y revisados.",
       "entregas": [
         "Ajustes de Una vida y votaciones en main",
         "QA de las zonas en main (P542–P545)",
@@ -22,8 +22,8 @@
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
-      "estado": "libre",
-      "tarea": "Tres ramas en main esta noche; sigue la segunda QA de Uxía",
+      "estado": "trabajando",
+      "tarea": "Segunda QA de Una vida con las reglas de ayuda (P546–P547) y la prueba lenta (ADR 0056)",
       "ultimo_mensaje": "P522 y Novedades en main: El común avisa cuando a una casa le queda comida para dos semanas.",
       "entregas": [
         "P522 y Novedades (en main)",
@@ -36,9 +36,9 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "El Noroeste en main; sigue el menú de la persona con iconos",
-      "ultimo_mensaje": "El Noroeste con los cambios de Iria: Cileni, ríos de Mela, Antela y el mar.",
+      "estado": "trabajando",
+      "tarea": "Cinco retoques de dibujo de la maqueta y postura en 29–32",
+      "ultimo_mensaje": "Mapa de la persona, terrazas y cabaña con gente en la maqueta.",
       "entregas": [
         "El Noroeste (captura 58)",
         "Zonas en el mapa (57)",
@@ -65,8 +65,8 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Charlas de Una vida (P530–P538) y equilibrio de la noche (P539, P545)",
-      "ultimo_mensaje": "La ayuda propone lo que más rinde a 30 min o menos; la asamblea, con inercia 0.",
+      "tarea": "Conflictos, monte y guerra con 0058 (P560–P581, preguntas 29–32)",
+      "ultimo_mensaje": "Diseño de conflictos y del monte que vuelve, revisado por Iria.",
       "entregas": [
         "Charlas de Una vida (conversacion.md)",
         "P539: asamblea y hambre",
@@ -79,8 +79,8 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Pendiente: fuente de la leña por casa y ficha de la trucha",
-      "ultimo_mensaje": "El Noroeste y las charlas, aptos con cambios; la pesca no para en verano.",
+      "tarea": "Conflictos y monte revisados (apto con cambios hechos)",
+      "ultimo_mensaje": "Leña por casa, freza de la trucha, conflictos y monte con fuentes.",
       "entregas": [
         "Revisión de El Noroeste (Mela III 7)",
         "Revisión de las charlas",
@@ -92,101 +92,109 @@
   "preguntas": [
     {
       "n": 1,
-      "pregunta": "23. ¿Cuánta guerra hay antes de que llegue Roma?",
+      "pregunta": "25. ¿Quién lucha, y puede tu persona ir a una incursión?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Realista: rara y pequeña (robos de ganado, alguna incursión al año en la comarca)."
+          "texto": "Realista con excepciones: las incursiones, hombres de 16 a 45; en la defensa, quien puede; una mujer o alguien de 14–15 puede pedir ir y rara vez la aceptan (todo el estudio).",
+          "recomendada": true
         },
         {
           "letra": "b",
-          "texto": "Frecuente: una amenaza cada año, más acción y menos realismo."
+          "texto": "Igual para todos: cualquier adulto va a una incursión (licencia creativa)."
         },
         {
           "letra": "c",
-          "texto": "Realista por defecto, con un ajuste al empezar la partida («Tiempos revueltos») para quien quiera más guerra (todo el estudio).",
-          "recomendada": true
+          "texto": "Estricto: solo hombres en las incursiones; las mujeres, solo en la defensa extrema."
         }
       ]
     },
     {
       "n": 2,
-      "pregunta": "24. ¿Cómo se juega una pelea en El común?",
+      "pregunta": "29. ¿Cuánto puedes cambiar el desenlace de un conflicto en El común?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Siempre en directo con pausa, como Total War o Manor Lords."
+          "texto": "Influir, nunca seguro: medias, pagas o convidas, y las casas deciden."
         },
         {
           "letra": "b",
-          "texto": "Por momentos: tarjetas con decisiones y el resultado contado."
+          "texto": "Decidir como juez: tú dictas el desenlace."
         },
         {
           "letra": "c",
-          "texto": "Mixta: momentos para las incursiones de cada día y en directo con pausa para defender el castro o una batalla grande (todo el estudio).",
+          "texto": "Influir siempre y, desde «Te siguen», zanjar pagando prestigio; una casa siempre puede negarse.",
           "recomendada": true
         }
       ]
     },
     {
       "n": 3,
-      "pregunta": "26. ¿Cuándo empezamos lo militar?",
+      "pregunta": "30. ¿Hasta dónde llega la violencia entre vecinos?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Por piezas: primero lo pequeño (robos, vigilancia, defensa), dentro de lo que ya hacemos (todo el estudio).",
+          "texto": "Realista: rara y con consecuencias; en Una vida tu persona puede llegar a matar (fundido a negro).",
           "recomendada": true
         },
         {
           "letra": "b",
-          "texto": "Todo junto, en la Fase 6 (el orden actual)."
+          "texto": "Sin muertes entre vecinos."
         },
         {
           "letra": "c",
-          "texto": "Adelantar la Fase 6 entera, justo después de la construcción."
+          "texto": "Más dura y frecuente."
         }
       ]
     },
     {
       "n": 4,
-      "pregunta": "27. El mando en El común: ¿te convence este equilibrio?",
+      "pregunta": "31. ¿Metemos ya a los demás vecinos de la comarca?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Prestigio y rangos: mandar gasta prestigio; «Te oyen», «Te escuchan», «Te siguen», «Mandas» (todo el estudio).",
+          "texto": "Vecinos simplificados ya: 3–5 castros y «los de fuera», sin personas una a una.",
           "recomendada": true
         },
         {
           "letra": "b",
-          "texto": "Sin reserva: solo la confianza de cada casa."
+          "texto": "Solo Alto do Castro, de momento."
         },
         {
           "letra": "c",
-          "texto": "Rangos sin gasto."
+          "texto": "Toda la comarca persona a persona."
         }
       ]
     },
     {
       "n": 5,
-      "pregunta": "28. Las zonas de trabajo: ¿lo que traen se gasta, y se nota si falta?",
+      "pregunta": "32. ¿Se puede quemar el monte?",
       "opciones": [
         {
           "letra": "a",
-          "texto": "Solo suma: más leña, piedra y bellota; sin zonas no pasa nada (las zonas se quedan en adorno)."
-        },
-        {
-          "letra": "b",
-          "texto": "Se gasta, y la gente se apaña sola, pero peor: sin zonas se pierden horas y hay noches de «fuego pobre»; con una zona de leña bien puesta la leñera aguanta con poco margen y las obras van más rápido (todo el estudio).",
+          "texto": "Sí, como en su tiempo, con riesgo de que el fuego se escape.",
           "recomendada": true
         },
         {
+          "letra": "b",
+          "texto": "Solo rozar a mano."
+        },
+        {
           "letra": "c",
-          "texto": "Todo depende de ti: sin zona de leña nadie trae leña; el primer invierno sin zonas es muy duro."
+          "texto": "Quemar sin riesgo."
         }
       ]
     }
   ],
   "tablon": [
+    {
+      "fecha": "2026-12-17",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Ronda 23–28 respondida (0058) y directriz de conflictos y monte (0057). Diseño de Roi revisado por Iria; ronda siguiente: 25, 29–32."
+    },
     {
       "fecha": "2026-12-17",
       "autor": "Breogán",
@@ -218,14 +226,6 @@
         "Todos"
       ],
       "texto": "Ronda 18–22 (los dos modos) lista para el director: todo el estudio coincide en el ★."
-    },
-    {
-      "fecha": "2026-12-16",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "A2a y B1 en main tras la QA (debug 5/5, un año y una partida en modo persona). Pregunta 17 respondida: d (0051)."
     }
   ]
 }
