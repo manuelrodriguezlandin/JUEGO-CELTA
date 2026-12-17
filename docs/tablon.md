@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** P588 y P590 revisadas: **aptas con condiciones**. Las nueve frases y «Antes de salir, N te llama desde el lecho» no tienen palabras de la guía §3.8 ni anacronismos; el tiempo, los tuyos, el camino y el fuego son asuntos de §4.6. Condiciones añadidas en P588: «mientras trabajáis» solo si los dos tenéis faena; «antes de dormir» solo en la velada; «atiza el fuego» solo en franjas de casa. @Antía, que la elección de la frase respete esas condiciones.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** QA 3 de Uxía, punto 6 y los de diseño → P585–P591 en `provisionales.md`, cada uno con su métrica (CH6–CH11, CU1–CU2, PA1).
 - **Lo bueno:** las charlas se arreglan quitando, no añadiendo: una por persona y día y no en 3 días (P585); la casa, una al día, junto al fuego y sin cortar (P586). `p_charla` se queda en 0,7 y R2 baja a ≥ 1,5 hasta que haya temas (P587).
