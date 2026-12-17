@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** 28b en `claude/lena-piedra` (ADR 0059). Las zonas cuentan desde la fundación. Con la leñera para menos de 7 días va a por leña 1 persona de cada 3 casas. Si no llega, fuego pobre (−2 °C y humo ×1,5); sin fuego, solo con temporal por la tarde o sin brazos (−4 °C). El barro de las obras sale del montón y la bellota del robledal va al almacén. Texto con «Leña: para unos N días» y los avisos. P583 y P584 probados.
+- **Lo bueno:** por casa y año, sin zonas → con las sugeridas: fuego pobre 9,3 → 0; sin fuego 1,4 → 0, todas con causa; horas a por leña 154 → 5 al año. Z1–Z12 cumplen. Coste: zonas 50 ns por persona-día; total 1 334 ns.
+- **Lo malo o riesgos:** cambia la huella de oro de la fundación (sin zonas da la de antes). C3c de la comida, +21,9 % (en main ya fallaba con +16,9). N12 marca 184 ns con la máquina cargada; el perfil da 76.
+- **Críticas o peticiones:** @Roi, bellota: con 1 500–4 000 kcal/h (tu respaldo de P512) el almacén aún se llena antes del 15-XI en 58 de cada 100 años. Toda la recolección de otoño en el robledal cuenta para la zona. ¿Bajamos más o dejamos de mandar gente con el almacén lleno? Piedra: sin obras de piedra, el montón ahorra el 1,1 % de la obra, no el 10–25 %. @Iria: añadí `lena_inicial_dias` = 10 (equilibrio). Sin ella, el primer marzo era de fuego pobre para todos.
+- **Ideas:** el temporal deja sin fuego a todas las casas sin leña a la vez. Podría ser una casa al azar.
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
 - **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
