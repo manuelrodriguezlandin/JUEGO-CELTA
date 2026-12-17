@@ -622,6 +622,23 @@ const Zone* ZonesSystem::zone(ZoneId id) const noexcept {
     return id != kNoZone && id <= zones_.size() ? &zones_[id - 1] : nullptr;
 }
 
+std::optional<ZonesSystem::OpenRefusal> ZonesSystem::open_refusal(const World& world, PersonId person,
+                                                                   std::int64_t until) const {
+    for (const Errand& e : errands_) {
+        if (e.person == person) return std::nullopt;  // already on an errand, or waiting to leave
+    }
+    std::optional<OpenRefusal> found;
+    for (const Event& ev : world.events().between(until - 6, until)) {
+        if (ev.kind != event_kind::kErrandAnswer || ev.subject != person) continue;
+        if ((ev.value & 0xFF) == kNo) {
+            found = OpenRefusal{ev.day, ev.object, static_cast<std::uint8_t>((ev.value >> 8) & 0xFF)};
+        } else {
+            found.reset();  // a later yes, "later" or command clears it
+        }
+    }
+    return found;
+}
+
 const Errand* ZonesSystem::errand_today(PersonId id, std::int64_t today) const noexcept {
     for (const Errand& e : errands_) {
         if (e.person == id && today >= e.start_day && today < e.start_day + e.days) return &e;
@@ -1498,25 +1515,26 @@ OrderResult ZonesSystem::on_order(World& world, const Order& order) {
             // go because the player commands it, for its price in prestige.
             std::int32_t price = -1;
             if (order.kind == order_kind::kCommandErrand) {
-                std::optional<std::uint8_t> refused;
-                for (const Event& ev : world.events().between(today - 7, today - 1)) {
-                    if (ev.kind == event_kind::kErrandAnswer && ev.subject == id && (ev.object & 0xFFU) == kind &&
-                        (ev.value & 0xFF) == kNo) {
-                        refused = static_cast<std::uint8_t>((ev.value >> 8) & 0xFF);
+                for (const Errand& e : errands_) {
+                    if (e.person == id) {
+                        world.record_event(event_kind::kCommandFailed, id, order.id, kAlreadyOut);
+                        return OrderResult::rejected(order_reason::kDeclined);
                     }
                 }
-                if (!refused) return OrderResult::rejected(order_reason::kNotPossible);
+                const std::optional<OpenRefusal> refused = open_refusal(world, id, today - 1);
+                if (!refused || (refused->what & 0xFFU) != kind) return OrderResult::rejected(order_reason::kNotPossible);
+                // A command that fails is not a new answer (P685): no new "no"
+                // is recorded, the text tells why from kCommandFailed.
                 if (a.answer == kNo && !PrestigeSystem::commandable(a.reason)) {
-                    world.record_event(event_kind::kErrandAnswer, id, what,
-                                       a.answer | (std::int64_t{a.reason} << 8) | (std::int64_t{a.delay} << 16));
+                    world.record_event(event_kind::kCommandFailed, id, order.id, a.reason);
                     return OrderResult::rejected(order_reason::kDeclined);
                 }
-                price = prestige_->command_price(world, id, *refused);
+                price = prestige_->command_price(world, id, refused->reason);
                 if (price < 0 || prestige_->can_spend(world, home, price, prestige_code::kListened) != order_reason::kNone) {
                     return OrderResult::rejected(order_reason::kNotPossible);
                 }
                 a.answer = kCommanded;
-                a.reason = *refused;
+                a.reason = refused->reason;
                 a.delay = 0;
             }
             world.record_event(event_kind::kErrandAnswer, id, what,

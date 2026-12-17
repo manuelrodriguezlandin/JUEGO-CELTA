@@ -47,7 +47,7 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 - **R9e (P658): Imponer no se usa nunca.** El jugador «cuida e impone» sondea (`AssemblySystem::probe`, idéntico a la votación real) todas las opciones de todas las propuestas sin vecino en cada asamblea, también antes de «Mandas», para contar cuántas perdería: con «Te escuchan» 387 de 2 323 (16,7 %), con «Te siguen» 64 de 3 226 (2,0 %) y con «Mandas» **0 de 3 291**. Con la confianza media ≥ 85 el apoyo triplica el umbral (≈ 4,5 frente a 1,5 en la semilla 3), así que en el rango que permite imponer no hay nada que imponer. Las propuestas con vecino (alianzas…) no se probaron. Es diseño: va a Roi (en el tablón). **Respuesta de Roi (P659):** Imponer se queda en «Mandas» (27a) y vive en la propuesta 113 de los conflictos, donde las casas del pleito y sus parientes votan por su interés y no por su confianza; R9e se mide en la etapa 5 de C1 con CF22. La prueba `test_prestige.cpp` sí ejercita Imponer con el gancho `set_test_rank` (precio 20–40 lineal con el peso en contra, −5 a cada casa en contra, la comida lo ejecuta desde ese día, no se impone dos veces).
 - **R11:** con P657 sube al 94 % (el tirano también carga casas). El tirano agota su prestigio y manda unas 41 veces en 20 años (precio medio ≈ 11); nunca llega a «Mandas», así que no impone.
 
-## Tras la QA 1 (Uxía, `qa/mando-qa1.md`; Roi, 17-12 noche): P685–P691, por programar
+## Tras la QA 1 (Uxía, `qa/mando-qa1.md`; Roi, 17-12 noche): P685–P691, programadas (Antía, 17-12 noche)
 
 - **Mandar (P685, P686):** vale el último «no» de voluntad de la semana **si después no dijo que sí, «después» ni fue mandada** y hoy no está de encargo; un mandato que falla no anota otro «no». El texto comprueba al escribir persona, «no» vigente, rango, razón y prestigio, y cita la frase del parte.
 - **Cierre (P687, P688):** una línea por casa mal y por casa neutra con su motivo; la cuenta dice lo que cambia de verdad en el tope; la barra y el cierre enseñan la confianza media frente al siguiente umbral; `--pruebas` da las cifras.
@@ -55,6 +55,16 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 - **Arriba (P690):** sin tope ni desgaste antes de C1; «a rebosar» en 100; R18 en la etapa 5 de C1.
 - **Criterio nuevo R17 (tirano corto),** en `galsim_prestige_criteria --comprobar`: 40 tiranos de 3 años: voz rival antes del 3.er año en **≥ 50 %** y alguna casa resentida antes del 2.º en **≥ 60 %**; 20 que cuidan, 6 años: voz rival en **≤ 10 %**; 20 que descuidan, 6 años: **≤ 50 %**. R9 y R11 deben seguir cumpliendo. Medido por Roi con un parche de prueba ((2) y (3) de P689, sin (1)): 68 % y 62 %; 5 %; 35 %; R9 y R11 sin cambios (R11a 100 %).
 - **Sondeo (P691):** agrupa las frases por bando; las del otro lado, con «aunque» en la línea de la casa.
+
+**Cómo quedó (rama `claude/mando-qa1-arreglos`):**
+
+- **Una sola definición del «no» vigente:** `ZonesSystem::open_refusal(mundo, persona, hasta)` (el núcleo pregunta el día que aplica la orden con `hasta` = ayer; el texto, el día que se escribe, con `hasta` = hoy). Un mandato que falla anota el **suceso 70 `kCommandFailed`** (persona, orden, razón; `kAlreadyOut` si ya está de encargo) y no otro 43.
+- **El texto lo comprueba todo al escribir** (persona, «no» vigente, rango, razón, prestigio) y descuenta lo que ya gastarán las órdenes 750 y 751 de mañana: el precio que ve es el que cobrará el núcleo, porque la confianza y el prestigio solo cambian en el día del prestigio, después de aplicar las órdenes. Tirano de tres años de Uxía (160 semanas, `mandar` ×4): **0 «hoy no es posible»** (antes 262), 263 «Te falta prestigio: cuesta 10 y tienes 0» al escribir; tirano corto: 0.
+- **Cierre:** **suceso 71 `kSeasonClose`** (confianza media antes y después, prestigio antes y después, rango) y **72 `kHouseSeason`** por casa (veredicto, motivos en bits `prestige_code::kWhy…`, confianza, encargos y mandatos). `PrestigeSystem::season_houses` es la regla única del cierre y de la vista de pruebas. La voz rival lleva valor 2 para el aviso del rencor.
+- **P689:** `AssemblySystem::related_houses` (la misma regla del peso de la asamblea); la resta a las parientes se redondea: −2, −3, −5… (la mitad de −3, −6, −9). Estado nuevo en `CastroPrestige` (`resent_closes`, `calm_closes`), en la huella y en una segunda parte al final del bloque (uno de antes carga con 0).
+- **Huellas:** ninguna huella de oro cambia (el mando sigue apagado fuera del texto); la de `texto_mando` cambia a propósito (sucesos nuevos y P689) y la prueba solo exige que la repetición y la partida cortada den la misma; sus agujas, al día.
+
+**Criterios** (`galsim_prestige_criteria --comprobar`, release, 39 s): R9a 5,5 mandatos al año · R9b 1,4 · R9c 0 en el 1.er año · R9d 16 de 20 del 3.º al 5.º · R11 (20 × 20 años) voz rival 20 de 20, 0 extinguidos; `--largo` (100 × 20) 100 de 100, 97 caen a «Te oyen», 0 extinguidos. **R17:** voz rival con el tirano en los 3 años **27 de 40 (68 %)** (22 en los 2 primeros; año medio 1,9), alguna casa resentida en los 2 primeros años **25 de 40 (62 %)**, con quien cuida **1 de 20 (5 %)**, con quien descuida **10 de 20 (50 %)**: cumplen los cuatro, dos de ellos justos (R17b con una partida de margen; R17d en el límite). «Antes del 3.er/2.º año» se lee como «en los 3/2 primeros años», contando el cierre del primer día de un año en el año anterior: así salen las cifras de Roi (68 % y 62 %). R9e sigue sin cumplir (se mide en la etapa 5 de C1, P659).
 
 ## Coste (ADR 0041)
 
@@ -72,6 +82,6 @@ Tiempos (release, 4 núcleos): `--comprobar` 34 s (R9e, 11 s); `--comprobar --la
 ## Lo que falta
 
 - Las demás causas de prestigio (aciertos de una propuesta, mediar, defensa, banquetes, repartos) con sus sistemas; zanjar con C1 (causa 5, `can_spend(…, kFollowed)`).
-- Los efectos de la voz rival y la fisión (P668, P669) y lo de la QA 1 (P685–P691).
+- Los efectos de la voz rival y la fisión (P668, P669).
 - Mandar en la oferta de un campo (P514 ya tiene «ofrécelo a otra casa»).
 - En Una vida, el prestigio de tu persona (§4.10.2): con las conversaciones (M2).

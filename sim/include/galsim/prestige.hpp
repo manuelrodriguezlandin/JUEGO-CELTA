@@ -27,11 +27,18 @@
 // - Ranks: from the weighted mean trust of the houses (as in the vote), at
 //   each close: Te oyen, Te escuchan (may command), Te siguen (may settle,
 //   P597), Mandas (may impose).
-// - Rival voice (P446): after estaciones_voz_rival closes in a row in "Te
-//   oyen", the head of the house with most weight in the assembly speaks for
-//   the houses (event kRivalVoice); it fades after as many closes out of "Te
-//   oyen" or when that person dies or leaves. Its effects in the assembly and
-//   the errands wait for Roi's design (P655).
+// - Rival voice (P446, P689): after estaciones_voz_rival closes in a row in
+//   "Te oyen", the head of the house with most weight in the assembly speaks
+//   for the houses (event kRivalVoice); also after as many closes in a row
+//   with a resentful house (trust below voz_rival_rencor), the head of the
+//   heaviest of them, whatever the rank, with a warning at the first. It fades
+//   after as many closes out of "Te oyen" and without resentful houses, or
+//   when that person dies or leaves. Its effects in the assembly and the
+//   errands wait for Roi's design (P655, P668).
+// - The tyrant (P689): a house commanded in the season is not well at the
+//   close (neutral; twice or more, badly off), and commanding also takes
+//   confianza_mandar_parientes % of the house's loss from each kin house.
+// - Every close records kSeasonClose and one kHouseSeason per house (P687).
 //
 // Off and stateless until enabled for a castro (FoundingOptions::prestige,
 // on in the text game and in `galsim --agenda`; never in "Una vida"): worlds
@@ -83,6 +90,19 @@ inline constexpr std::uint32_t kEmptyWords = 10;  // empty words, or siding with
 // 11 when stage 5 of ADR 0063 records the new causes, with the account's save
 // section extended at the end.
 inline constexpr std::uint32_t kCauses = 6;
+// How a house closed a season (kHouseSeason, P687, P689). Fixed.
+inline constexpr std::uint32_t kVerdictWell = 0;
+inline constexpr std::uint32_t kVerdictNeutral = 1;
+inline constexpr std::uint32_t kVerdictBad = 2;
+// Why (bits). Badly off: hunger, roofless when winter closes, loaded, commanded twice or more.
+inline constexpr std::uint32_t kWhyHungry = 1U << 0;
+inline constexpr std::uint32_t kWhyRoofWinter = 1U << 1;
+inline constexpr std::uint32_t kWhyLoaded = 1U << 2;
+inline constexpr std::uint32_t kWhyCommandedTwice = 1U << 3;
+// Neither well nor badly off: still roofless, more errands than the mean, commanded once.
+inline constexpr std::uint32_t kWhyRoofless = 1U << 4;
+inline constexpr std::uint32_t kWhyAboveMean = 1U << 5;
+inline constexpr std::uint32_t kWhyCommanded = 1U << 6;
 }  // namespace prestige_code
 
 // Named parameters of data/mando.json ("parametro"; kPrestigeParameters in
@@ -105,6 +125,8 @@ struct PrestigeParams {
     std::int32_t trust_impose = 5;
     std::int32_t rival_seasons = 2;
     std::int32_t loaded_errands = 2;
+    std::int32_t trust_command_kin = 50;  // % of the commanded house's loss for each kin house (P689)
+    std::int32_t rival_resentment = 30;   // a house below this trust is resentful (P689)
 };
 
 struct PrestigeData {
@@ -132,7 +154,9 @@ struct CastroPrestige {
     std::int32_t mean_trust = 0;      // at the last close (or at enabling)
     std::int32_t season = -1;         // year * 4 + season index of the open season
     std::int32_t heard_closes = 0;    // closes in a row in "Te oyen"
-    std::int32_t other_closes = 0;    // closes in a row out of "Te oyen" (the rival fades)
+    std::int32_t other_closes = 0;    // closes in a row out of "Te oyen"
+    std::int32_t resent_closes = 0;   // closes in a row with a resentful house (P689)
+    std::int32_t calm_closes = 0;     // closes in a row out of "Te oyen" and without resentful houses (the rival fades)
     PersonId rival = kNobody;         // the rival voice, if any
     std::int64_t spent_day = -1;      // last day whose spending was subtracted
     std::int64_t enabled_day = 0;     // the rank does not go up in the first year (P652)
@@ -145,6 +169,20 @@ struct CastroPrestige {
     std::int64_t impositions = 0;
     std::int64_t spent = 0;
     friend bool operator==(const CastroPrestige&, const CastroPrestige&) = default;
+};
+
+// How a house stands in a season (P687): what the close counts. trust is the
+// house's trust in the player (the vote's, with the command's offset).
+struct HouseSeasonView {
+    PersonId house = kNobody;
+    PersonId head = kNobody;
+    std::uint32_t verdict = prestige_code::kVerdictWell;
+    std::uint32_t why = 0;  // prestige_code::kWhy... bits
+    std::int32_t trust = 0;
+    std::int32_t base_trust = 0;
+    std::int64_t errands = 0;    // accepted or commanded this season
+    std::int32_t commanded = 0;  // commanded this season
+    Fixed weight;
 };
 
 class PrestigeSystem final : public System {
@@ -192,6 +230,16 @@ public:
     // ---- read by the assembly (its trust is base + this offset, clamped 0-100)
     std::int32_t trust_offset(PersonId id) const noexcept {
         return id >= 1 && id <= offsets_.size() ? offsets_[id - 1] : 0;
+    }
+
+    // The houses of the player's castro as the close of `season` (a Season
+    // index) would count them today: well, neutral or badly off and why (the
+    // close of the open season and the text's test view use it). Read only.
+    std::vector<HouseSeasonView> season_houses(const World& world, SettlementId settlement, std::int32_t season) const;
+    // The open season's index of a castro (-1 without command).
+    std::int32_t open_season(SettlementId settlement) const noexcept {
+        const CastroPrestige* c = castro(settlement);
+        return c != nullptr ? c->season : -1;
     }
 
     // The rank of a mean trust (the thresholds of data).
