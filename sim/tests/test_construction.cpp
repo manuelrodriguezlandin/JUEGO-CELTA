@@ -191,7 +191,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     CHECK_FALSE(setup.construction->has_state());
     setup.world->step_days(10 * kDaysPerYear);
     CHECK_FALSE(setup.construction->has_state());
-    CHECK(setup.world->state_hash() == 0x5B26BCECD43FA54EULL);
+    // 0x5B26BCECD43FA54E until P505 (the small children change the agenda).
+    CHECK(setup.world->state_hash() == 0x8B6F53361FCEB19EULL);
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

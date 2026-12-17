@@ -228,7 +228,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     FoundingSetup golden = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE(golden);
     golden.world->step_days(10 * kDaysPerYear);
-    CHECK(golden.world->state_hash() == 0x8D44877F655D023DULL);
+    // 0x8D44877F655D023D until P505 (the small children change the agenda).
+    CHECK(golden.world->state_hash() == 0xD2B3D2C9BEA646CCULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {

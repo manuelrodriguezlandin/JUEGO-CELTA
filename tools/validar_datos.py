@@ -432,7 +432,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
     "dias_puerperio": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
-    "edad_cuida_ninos": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
+    "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
     "umbral_combinar": "proporcion",
 }

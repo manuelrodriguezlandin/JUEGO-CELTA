@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <span>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -248,11 +249,15 @@ TEST_CASE("The feast of the first pastures: nothing on the arrival, half a day o
             // Whoever may go takes the cattle out in the morning; the rest
             // (young children, nursing mothers) gather near home.
             std::size_t herders = 0;
+            std::set<PersonId> minders;  // ... or someone stays home with a small child (P505)
+            for (const PersonId id : world.people().living()) {
+                minders.insert(setup.agenda->minder_of(id, agenda_code::kMorning));
+            }
             for (const PersonId id : world.people().living()) {
                 const SlotPlan* morning = setup.agenda->plan(id, agenda_code::kMorning);
                 if (morning == nullptr || morning->activity == agenda_code::kRest) continue;
                 herders += morning->activity == herding;
-                CHECK((morning->activity == herding || morning->activity == gathering));
+                CHECK((morning->activity == herding || morning->activity == gathering || minders.count(id) != 0));
             }
             checked_agenda = herders > 0;
         }

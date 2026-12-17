@@ -154,7 +154,13 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food, the skills, the construction or
-// the needs change. Last update: P415-P419 (ADR 0049, 0050): the parts of
+// the needs change. Last update: P505 (small children never alone by day:
+// someone of the house at home, near home, a kinswoman or someone put to
+// "cuidar", morning and afternoon, which moves the slots of a few people
+// every day; without the needs 0x799F1071411C96E9, without the construction
+// 0x8B6F53361FCEB19E, without the skills 0xD2B3D2C9BEA646CC). P502 (hunger
+// that tires) does not move it: nobody is hungry 7 days in these ten years.
+// Before: 0xD7B73226686939C3, P415-P419 (ADR 0049, 0050): the parts of
 // P403 as measured, siembra_coste_norma 0.40 (without the needs:
 // 0x871826ED82AE9FD7), a night awake costs, the mal de pecho drawn on each
 // day of fever, and orphan siblings under age live with their nearest adult
@@ -188,7 +194,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xD7B73226686939C3ULL;
+    constexpr std::uint64_t kExpected = 0xAB6485DBC5943E75ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 }

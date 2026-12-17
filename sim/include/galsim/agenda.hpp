@@ -243,6 +243,7 @@ struct AgendaParams {
     std::int32_t nursing_days = 365;
     std::int32_t elder_with_children_age = 60;  // years
     std::int32_t minding_age = 8;               // years: can mind small children
+    std::int32_t sibling_minding_age = 14;      // years: up to this age a sibling is put to mind first (P505)
     std::int32_t fixed_task_exponent = 2;       // 1..2
     Fixed min_fixed_capacity;                   // 0..1
     std::int32_t new_settlement_days = 365;
@@ -381,6 +382,17 @@ public:
     // pecho (kNobody if nobody, or for the carer themself).
     std::uint8_t rain_moved(PersonId id, std::size_t slot) const noexcept;
     PersonId carer_of(PersonId id) const noexcept;
+    // Who is with a small child in a slot today (P505; derived, not saved):
+    // its mother for a baby, someone of the house, a kinswoman of another
+    // house or whoever was put to "cuidar"; kNobody if nobody (or not a small child).
+    PersonId minder_of(PersonId id, std::size_t slot) const noexcept;
+    // The houses of the planned day after World::load (household_of is
+    // derived and not saved): a front-end that reads them before the next
+    // day calls it once after loading. Changes nothing else.
+    void rebuild_households(const World& world);
+    // Only for galsim_agenda_criteria --ninos (Q2 of P505): false puts small
+    // children with their mother as before P505. Not saved, out of the hash.
+    void set_minding(bool on) noexcept { minding_ = on; }
     // Minutes of a slot in a month (0 = January); 0 for invalid arguments.
     std::int32_t slot_minutes(std::size_t slot, std::int32_t month) const noexcept;
     const AgendaData& data() const noexcept { return data_; }
@@ -408,6 +420,8 @@ private:
     std::vector<BuildPlanView> build_view_;  // scratch of plan_today
     std::vector<std::array<std::uint8_t, agenda_code::kSlots>> rain_moved_;  // derived, not saved
     std::vector<PersonId> carer_;            // derived, not saved; index = PersonId - 1
+    std::vector<std::array<PersonId, agenda_code::kSlots>> minder_;  // derived, not saved (P505)
+    bool minding_ = true;                    // test hook (set_minding)
     std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
     std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"

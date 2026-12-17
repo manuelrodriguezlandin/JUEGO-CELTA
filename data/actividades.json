@@ -613,6 +613,15 @@
       "nota": "Desde esta edad, quien ya está en casa o en la croa por una tarea fija vigila a los niños pequeños de la casa, y no hace falta nadie más para cuidarlos (P73)."
     },
     {
+      "id": "edad_cuida_hermanos_hasta",
+      "tipo": "parametro",
+      "valor": 14,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Cuando nadie de la casa está ya con un niño pequeño ni hay una abuela, tía o hermana mayor en casa, se pone a cuidar primero a una hermana o un hermano de edad_cuida_ninos hasta esta edad (decide la costumbre de «cuidar»), luego al adulto con menos fuerza y a la madre la última (P505; niños de 6–7 que cuidan a los hermanos, trabajo-tiempos-y-rendimientos.md)."
+    },
+    {
       "id": "exponente_tareas_fijas",
       "tipo": "parametro",
       "valor": 2,
