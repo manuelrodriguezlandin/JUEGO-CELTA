@@ -1697,6 +1697,58 @@ th{color:var(--muted)}
 #S22 .ley22 .l-nor,#S22.noroeste .ley22 .l-com{display:none}
 #S22.noroeste .ley22 .l-nor{display:block}
 #S22.noroeste .back22{bottom:84px}
+
+/* ================= v5h (17-12, Breogán: lo pendiente de la maqueta): inicio, campañas, ajustes, personalizar,
+   pausa y lámina 15 como «Cómo quieres jugar» (S21): imagen antes que texto, una cosa manda, nada vacío ================= */
+/* inicio: la última partida con la cara de quien llevabas; resalte al pasar, rápido */
+#S1 .v5h-ret{display:inline-block;width:22px;height:22px;border-radius:50%;background-size:cover;background-position:50% 22%;vertical-align:-6px;margin-right:8px;
+  box-shadow:0 0 0 1px rgba(255,201,138,.7),0 2px 6px rgba(0,0,0,.5)}
+#S1 .mitem{transition:color .1s,transform .1s,text-shadow .1s}
+#S1 .mitem:hover{color:#fff;transform:translateX(4px);text-shadow:0 0 18px rgba(255,201,138,.35),0 2px 14px rgba(0,0,0,.6)}
+/* campañas: tarjetas altas, la imagen manda, una línea de qué va */
+#S2 .cards{top:150px;bottom:120px}
+#S2 .card{display:flex;flex-direction:column}
+#S2 .card .img{height:auto;flex:1 1 auto;min-height:360px}
+#S2 .card .body{flex:0 0 auto;height:270px}
+#S2 .v5h-lede{font-family:var(--serif);font-size:15.5px;line-height:1.45;color:#e8dcc5;margin:-4px 0 16px;max-width:440px}
+#S2 .card.off .body{display:flex;flex-direction:column;align-items:flex-start}
+/* ajustes y personalizar: el lugar o la persona, grande, a la izquierda (como S21), los ajustes a la derecha */
+.v5h-side{position:absolute;left:0;top:0;bottom:0;width:560px;background-size:cover;background-position:50% 50%;z-index:1}
+.v5h-side{-webkit-mask-image:linear-gradient(90deg,#000 74%,transparent);mask-image:linear-gradient(90deg,#000 74%,transparent)}
+.v5h-side::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,5,2,0) 50%,rgba(8,5,2,.85))}
+.v5h-side.fig{background-position:50% 18%;background-size:auto 112%}
+.v5h-sidetxt{position:absolute;left:56px;right:150px;bottom:52px;z-index:2;color:var(--crema)}
+.v5h-sidetxt .k{font-family:var(--sans);text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:var(--ambar)}
+.v5h-sidetxt h3{font-family:var(--title);font-size:48px;letter-spacing:.04em;color:#fff;margin:4px 0 6px;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.v5h-sidetxt p{font-family:var(--serif);font-size:17px;margin:0 0 10px;color:#efe5d2}
+.v5h-sidetxt .cap{font-size:12.5px;color:#c9bba2;border-left:2px solid var(--c-recons);padding-left:9px}
+#S4 .mhead,#S4 .foot{left:620px}
+#S4 .rows{left:620px;right:60px;top:150px}
+#S4 .row{grid-template-columns:130px 430px 1fr;padding:24px 0}
+#S4 div.sel .val{font-size:17.5px;white-space:nowrap}
+#S4 .row .help{font-size:13px;line-height:1.4}
+#S6 .box{left:620px;right:60px;top:50%;width:auto;transform:translateY(-50%);background:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 20px}
+#S6 .box::before{display:none}
+#S6 .box h2{font-size:46px;letter-spacing:.14em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#S6 .box h2::after{content:"";display:block;width:380px;height:10px;margin:10px 0 4px;background:var(--sog-crema) repeat-x;background-size:auto 10px;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
+#S6 .box ul{font-size:20px;line-height:1.9}
+#S6 .box .muted{font-size:17px}
+/* pausa: el juego detrás se reconoce; las dos columnas a media altura; el capítulo con su imagen y un icono por objetivo */
+#S10a .pause-bg{filter:blur(9px) brightness(.55) saturate(.85)}
+#S10a .pause-menu{top:50%;transform:translateY(-50%)}
+#S10a .pause-info{top:50%;transform:translateY(-50%);width:780px;left:720px}
+#S10a .v5h-chap{position:relative;height:150px;margin:22px -38px 4px;background-size:cover;background-position:50% 58%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 38px 14px}
+#S10a .v5h-chap::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,13,7,0) 30%,rgba(20,13,7,.88))}
+#S10a .v5h-chap span{position:relative;font-family:var(--title);font-size:22px;letter-spacing:.06em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#S10a .v5h-chap span.k{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ambar)}
+#S10a .objs li{font-size:17px;padding:7px 0}
+#S10a .objs .m{width:30px;vertical-align:-4px}
+#S10a .objs .m svg{width:20px;height:20px;color:var(--ambar)}
+#S10a .objs .sub{margin-left:30px}
+/* lámina 15: pausas enteras, sin hueco debajo */
+#Q15 .q15col .mini .tela{padding:30px 34px 26px!important}
+#Q15 .pitem{font-size:21px;padding:6px 0 6px 14px}
 </style>
 </head>
 <body>
@@ -1716,7 +1768,7 @@ th{color:var(--muted)}
   <div class="title"><h1>LETHES</h1><div class="sub">TERRA CASTREXA</div><div class="estamp"></div></div>
   <div class="menuframe bastidor cenefa soga"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela">
   <nav class="menu">
-    <div class="mitem" data-go="S7" data-from="continuar"><span class="mk tok sm"><svg class=""><use href="#ic-v1"/></svg></span>Continuar<span class="line">final de primavera del 300 a. C. · Castrolandín · llevabas a Boutius</span></div>
+    <div class="mitem" data-go="S7" data-from="continuar"><span class="mk tok sm"><svg class=""><use href="#ic-v1"/></svg></span>Continuar<span class="line"><span class="v5h-ret" style="background-image:var(--ret-boutius)"></span>final de primavera del 300 a. C. · Castrolandín · llevabas a Boutius</span></div>
     <div class="mitem" data-go="S20" data-next="S2"><span class="mk tok sm"><svg class=""><use href="#ic-castro"/></svg></span>Campaña<span class="new">nuevo</span></div>
     <div class="mitem" data-go="S20" data-next="S21" data-libre="1"><span class="mk tok sm"><svg class=""><use href="#ic-mapa"/></svg></span>Partida libre</div>
     <div class="mitem" data-go="S11"><span class="mk tok sm"><svg class=""><use href="#ic-cronica"/></svg></span>Cargar</div>
@@ -1739,6 +1791,7 @@ th{color:var(--muted)}
         <h3>CASTROLANDÍN</h3>
         <div class="serif" style="font-size:18px">Los del cerro nuevo</div>
         <div class="muted small" style="margin:4px 0 12px">Cuntis · desde el 300 a. C. · para aprender · 4 capítulos · 1 disponible</div>
+        <div class="v5h-lede">Varias casas de Alto do Castro se van al cerro de enfrente a fundar un castro propio, con grano para unas semanas y el invierno por delante.</div>
         <div style="display:flex;gap:8px">
           <button class="btn primary" data-go="S21" data-camp="1">Empezar el capítulo 1</button>
           <button class="btn" data-go="S3">Ver la ficha</button>
@@ -1788,6 +1841,8 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S4 -->
 <section class="screen mscreen" id="S4" data-title="Ajustes de partida">
+  <div class="v5h-side" style="background-image:var(--img-castro)"><div class="v5h-sidetxt"><div class="k">Lugar</div><h3>Castrolandín</h3>
+    <p>Cuntis, valle del Umia · hacia el 300 a. C., el año 1</p><div class="cap">Dato: el relieve (IGN). Reconstrucción: las cabañas, la gente, el monte y el humo.</div></div></div>
   <div class="mhead"><h2>NUEVA PARTIDA · ajustes</h2><span><span id="s4mode" class="muted" style="margin-right:14px">Partida libre</span><span class="code">S4</span></span></div>
   <div class="rows">
     <div class="row"><span class="lab">Época</span><div class="sel" data-sel="epoca"><span class="arr">◄</span><span class="val"></span><span class="arr">►</span></div><span class="help"></span></div>
@@ -1845,6 +1900,8 @@ th{color:var(--muted)}
 
 <!-- =========================================================== S6 -->
 <section class="screen mscreen" id="S6" data-title="Personalizar">
+  <div class="v5h-side fig" style="background-image:var(--tu-frente)"><div class="v5h-sidetxt"><div class="k">La elegida</div><h3>Comea</h3>
+    <p>33 años · casa de Burnus · teje</p><div class="cap">Reconstrucción: la cara, el pelo y la ropa (indumentaria del año 1, revisada por Iria).</div></div></div>
   <div class="box"><span class="code">S6</span><h2>Personalizar</h2>
     <div class="muted">Lo que no se elige: su edad, su familia, su salud y el lugar de su casa.</div>
     <ul><li>Nombre, de la lista documentada (los reconstruidos, marcados <span class="cert recons">Reconstruido</span>)</li>
@@ -2574,12 +2631,12 @@ th{color:var(--muted)}
   <div class="pause-info bastidor fino"><span class="atado tl"></span><span class="atado tr"></span><span class="atado bl"></span><span class="atado br"></span><div class="tela">
     <div class="when">FINAL DE PRIMAVERA DEL 300 a. C. · media mañana</div>
     <div class="muted">Castrolandín · 27 personas · mundo 42 · Realista</div>
-    <div style="margin-top:22px" class="serif">Historia · Capítulo 1: El cerro nuevo</div>
+    <div class="v5h-chap" style="background-image:var(--img-castro)"><span class="k">Historia</span><span>Capítulo 1 · El cerro nuevo</span></div>
     <ul class="objs">
-      <li><span class="m">○</span>Que el cerro sea casa <div class="sub">antes del invierno · las 9 casas siguen aquí</div></li>
-      <li><span class="m">○</span>Nadie pasa hambre hasta la siega <div class="sub">la casa de Boutius va justa: unas 4–6 semanas</div></li>
-      <li><span class="m">○</span>Que te escuchen <div class="sub">6 de 9 casas te escuchan «bastante»</div></li>
-      <li><span class="m">○</span>Simiente para crecer <div class="sub">en otoño</div></li>
+      <li><span class="m"><svg><use href="#ic-castro"/></svg></span>Que el cerro sea casa <div class="sub">antes del invierno · las 9 casas siguen aquí</div></li>
+      <li><span class="m"><svg><use href="#ic-comida"/></svg></span>Nadie pasa hambre hasta la siega <div class="sub">la casa de Boutius va justa: unas 4–6 semanas</div></li>
+      <li><span class="m"><svg><use href="#ic-asamblea"/></svg></span>Que te escuchen <div class="sub">6 de 9 casas te escuchan «bastante»</div></li>
+      <li><span class="m"><svg><use href="#ic-estacion"/></svg></span>Simiente para crecer <div class="sub">en otoño</div></li>
     </ul>
     <div class="persona-block" id="pblock">
       <div class="serif" style="font-size:19px">BOUTIUS · media mañana, en casa</div>
@@ -2760,20 +2817,20 @@ th{color:var(--muted)}
   <div style="position:absolute;left:80px;right:80px;top:96px;color:var(--muted);font-size:15px">La misma pausa en cine limpio en los tres casos (cristal oscuro sobre el juego); solo cambia la cenefa fina de arriba y las esquinas. Dibujo propio en los tres casos.</div>
   <div class="q15col" style="left:80px"><h3>a) Motivos castreños <span class="rec">★ Xoán, Iria, Roi, Breogán</span></h3>
     <div class="mini bastidor cenefa"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela"><h2 style="font-size:28px;letter-spacing:.14em">PAUSA</h2><div class="cinta"></div>
-      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div>
+      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div><div class="pitem">Opciones</div><div class="pitem">Salir al menú de inicio</div>
       <div style="display:flex;gap:8px;margin-top:10px"><span class="tok sm"><svg><use href="#ic-castro"/></svg></span><span class="tok sm"><svg><use href="#ic-asamblea"/></svg></span><span class="tok sm"><svg><use href="#ic-cronica"/></svg></span><span style="width:34px;height:34px;background:var(--medal) center/contain no-repeat"></span></div></div></div>
     <p>Trenzado, sogueado, rosetas y trisquel curvo: el repertorio de la piedra y el oro castreños. Casi todos son de la fase final (ss. II a. C.–I d. C.; la fecha exacta se discute) y del sur: en la interfaz, con su línea en el códice; en el mundo del 300 a. C., ninguno.</p></div>
   <div class="q15col d-b" style="left:574px"><h3>b) Nudo celta (entrelazado)</h3>
     <div class="licband">LICENCIA · SOLO MUESTRA</div>
     <div class="mini bastidor cenefa"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela"><h2 style="font-size:28px;letter-spacing:.14em">PAUSA</h2><div class="cinta"></div>
-      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div>
+      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice <span class="key">L</span></div><div class="pitem">Opciones</div><div class="pitem">Salir al menú de inicio</div>
       <div style="display:flex;gap:8px;margin-top:10px"><span class="tok sm"><svg><use href="#ic-castro"/></svg></span><span class="tok sm"><svg><use href="#ic-asamblea"/></svg></span><span class="tok sm"><svg><use href="#ic-cronica"/></svg></span><span style="width:34px;height:34px;background:var(--medal) center/contain no-repeat"></span></div></div></div>
     <p>Lo que el público reconoce al instante como «celta», pero es arte cristiano de Irlanda y del norte de Britania de los ss. VII–IX d. C.: unos mil años después de Castrolandín. Iría en el códice como licencia creativa.</p></div>
   <div class="q15col" style="left:1068px"><h3>c) Mezcla</h3>
     <div class="d-b" style="position:relative;height:66px;margin-bottom:12px"><div class="bastidor cenefa" style="height:66px;padding:12px 16px"><div class="tela" style="height:100%;display:flex;align-items:center;justify-content:center;gap:12px">
       <span style="width:30px;height:30px;background:var(--medal) center/contain no-repeat"></span><span class="title-f" style="font-size:22px;letter-spacing:.2em">LETHES</span><span style="width:30px;height:30px;background:var(--medal) center/contain no-repeat"></span></div></div></div>
     <div class="mini bastidor cenefa" style="padding-top:20px"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela" style="padding:12px 18px"><h2 style="font-size:24px;letter-spacing:.14em">PAUSA</h2><div class="cinta" style="margin:6px 0 8px"></div>
-      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div></div></div>
+      <div class="pitem">Seguir <span class="key">Esc</span></div><div class="pitem">Guardar <span class="key">F5</span></div><div class="pitem">Códice</div><div class="pitem">Opciones</div></div></div>
     <p>Castreño en todo el juego; el entrelazado, solo en la portada o el logotipo (arriba), rotulado como licencia.</p></div>
   <div class="motifs">
     <div class="motif"><span class="sw" style="background-image:var(--band-h)"></span><span><b>Trenzado</b> · dos cabos sin fin, sin cortes</span></div>
