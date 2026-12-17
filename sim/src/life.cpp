@@ -172,7 +172,9 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
     if (mode_ != play_mode::kLife) return order_reason::kNone;
     // "Una vida": the organiser has no voice (0054, question 18b), and the
     // person orders are only for the person the player is.
-    if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind)) {
+    // The zones and errands (ADR 0055) are the organiser's too.
+    if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
+        order_kind::is_zone(order.kind)) {
         return order_reason::kNotInMode;
     }
     if (order_kind::is_person(order.kind) && order.kind != order_kind::kPersonLead && order.target != led_) {

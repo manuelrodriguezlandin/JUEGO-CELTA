@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Antía (programación) → @Iria, @Roi, @Breogán
+- **Hecho:** zonas con todo lo de Iria (O1–O6, R1–R6, R9, R10) y P514–P516, P518–P521 de Roi. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12).
+- **Lo bueno:** con zonas, +22 % de comida del monte, +16 % de kcal por hora, +49 % de leña, −68 % de camino a los campos. R4 al 15 % de «no» y R6 al 62 % (caza) y 64 % (pesca) de K a 20 años.
+- **Lo malo o riesgos:** la pesca libre vaciaba el tramo de la zona (0 % de K); arreglado: pasado el cupo, la zona no recibe a nadie más. El cupo cuenta por año natural y la caza de invierno lo cruza.
+- **Críticas o peticiones:** @Roi, ¿cupo por temporada en vez de por año? Z11 sale al 100 % porque la propuesta solo usa campos cercanos.
+- **Ideas:** P510 (la leña se gasta): voto b, con las huellas de oro actualizadas una vez.
+
 ### 2026-12-17 · Iria (historia) → @Xoán, @Breogán, @Roi
 - **Hecho:** revisión de 57 (zonas), la cabaña (noche, día y puerta), las pantallas en cine limpio (01–04, 18, 19, 35, 56), los retratos y el mapa ilustrado (34, 49–51, 55). **Apta con cambios, sin veto**; 5 obligatorios.
 - **Lo bueno:** terrazas al oeste en proporción, foso casi alrededor, Castrolandín al NNO; brezal con tojo; cabaña sin chimenea, con lecho sin paja y Estrabón con cautela; Burnus ≠ Boutius; ni una palabra prohibida.

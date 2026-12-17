@@ -1242,6 +1242,16 @@
       "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. De pie o sentada"
     },
     {
+      "id": "explorar",
+      "tipo": "dureza",
+      "valor": 0.6,
+      "lluvia": "sigue",
+      "orballo": "sigue",
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
+      "nota": "Dureza 0–1,5 (P376), equilibrio. Andar todo el día, como la caza; un encargo no se aplaza por la lluvia (ADR 0055)."
+    },
+    {
       "id": "cabana_acabada",
       "tipo": "dormir",
       "calidad": 1.0,

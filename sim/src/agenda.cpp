@@ -19,6 +19,7 @@
 #include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/weather.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim {
 
@@ -601,6 +602,7 @@ constexpr std::uint64_t kPurposePerson = 2;                       // free choice
 constexpr std::uint64_t kPurposeBuildNorm = 3;                    // the norm 100 moves a slot (ADR 0043)
 constexpr std::uint64_t kPurposeRain = 4;                         // a slot postponed by the rain (ADR 0049)
 constexpr std::uint64_t kPurposeTalk = 5;                         // the answers to the led person (ADR 0050)
+constexpr std::uint64_t kPurposeZone = 6;                         // who a zone takes (ADR 0055)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -984,6 +986,14 @@ void AgendaSystem::plan_today(const World& world) {
     rain_moved_.assign(all.size(), {kNone, kNone, kNone});
     carer_.assign(all.size(), kNobody);
     free_.assign(all.size(), 0);
+    const bool with_zones = zones_ != nullptr && !zones_->zones().empty();
+    if (with_zones) {
+        zone_tag_.assign(all.size(), {0, 0});
+        zone_day_.assign(zones_->zones().size(), {ZoneSlotDay{}, ZoneSlotDay{}});
+    } else {
+        zone_tag_.clear();
+        zone_day_.clear();
+    }
     expected_.clear();
     pending_events_.clear();
     planned_day_ = today;
@@ -1349,6 +1359,17 @@ void AgendaSystem::plan_today(const World& world) {
     for (const PersonId id : people.living()) {
         if (facts[id].planned && with_needs(id) && needs_->bedridden(id)) assign(id, 0b111, kRest, kHome);
     }
+    // ---- people on an errand (ADR 0055): all day at its place; the evening
+    // too (they eat what they carried). Their house has one pair of arms less.
+    if (zones_ != nullptr) {
+        for (const Errand& e : zones_->errands()) {
+            if (e.start_day > today || today >= e.start_day + e.days || e.person > all.size()) continue;
+            if (!facts[e.person].planned || plans_[e.person - 1][kMorning].activity != kNone) continue;
+            if (e.kind >= zones_->data().errands.size() || e.place >= data_.places.size()) continue;
+            assign(e.person, 0b011, zones_->data().errands[e.kind].activity, e.place);
+            assign(e.person, 0b100, kRest, e.place);
+        }
+    }
 
     const Feast* feast = nullptr;
     for (const Feast& f : data_.feasts) {
@@ -1559,6 +1580,125 @@ void AgendaSystem::plan_today(const World& world) {
                 if (score(id, secondary) < params.combine_threshold) continue;
                 slot.secondary = c.secondary;
                 break;
+            }
+        }
+    }
+
+    // ---- the zones (ADR 0055): each open zone of a castro, in its season,
+    // takes the people it asks from the free slots of rest and chores that
+    // can wait; those already doing its work there are counted first. Houses
+    // that gave fewer turns this season go first, then a draw of the zone.
+    if (with_zones) {
+        const ZonesData& zd = zones_->data();
+        std::vector<std::int32_t> house_turns(all.size() + 1, 0);
+        std::vector<std::int32_t> house_size(all.size() + 1, 0);
+        for (const PersonId id : people.living()) {
+            if (!facts[id].planned || !zones_->enabled_for(all[id - 1].home)) continue;
+            house_turns[house_of[id - 1]] += zones_->turns(id);
+            ++house_size[house_of[id - 1]];
+        }
+        std::vector<std::pair<std::uint64_t, PersonId>> pool;
+        for (const Zone& z : zones_->zones()) {
+            if (!z.open) continue;
+            const ZoneKind& kind = zd.kinds[z.kind];
+            const ZoneSite& site = zd.sites[z.site];
+            for (std::size_t s = 0; s < 2; ++s) {
+                if (!has_slot(kind.slot_mask, s)) continue;
+                ZoneSlotDay& day = zone_day_[z.id - 1][s];
+                day.asked = z.people;
+                if (feast != nullptr) {
+                    day.why = zone_code::kWhyFeast;
+                    continue;
+                }
+                if (z.people == 0) {
+                    day.why = zone_code::kWhyNotAsked;
+                    continue;
+                }
+                std::uint8_t act = kNone;
+                for (const std::uint8_t a : kind.activities) {
+                    const Activity& activity = data_.activities[a];
+                    const bool active = std::any_of(activity.variants.begin(), activity.variants.end(),
+                                                    [&](const ActivityVariant& v) { return v.active_in(month); });
+                    if (active && activity.allowed_in(s)) {
+                        act = a;
+                        break;
+                    }
+                }
+                if (!kind.in_season(month) || act == kNone) {
+                    day.why = zone_code::kWhySeason;
+                    continue;
+                }
+                if (kind.command == zone_code::kHouse && (z.owner == kNobody || z.owner > all.size())) {
+                    day.why = zone_code::kWhyNoHouse;
+                    continue;
+                }
+                if (const std::uint8_t why = zones_->limit(z); why != zone_code::kWhyOk) {
+                    day.why = why;
+                    continue;
+                }
+                const Activity& activity = data_.activities[act];
+                const PersonId owner_house = kind.command == zone_code::kHouse ? house_of[z.owner - 1] : kNobody;
+                if (kind.command == zone_code::kHouse && owner_house == kNobody) {
+                    day.why = zone_code::kWhyNoHouse;
+                    continue;
+                }
+                const std::int64_t min_age = std::max<std::int64_t>({params.work_age, activity.min_age, kind.min_age});
+                std::array<std::uint16_t, 32> busy{};
+                pool.clear();
+                Rng rng = world.stream(stream_key(kPurposeZone, std::uint64_t{z.id} * 2 + s, static_cast<std::uint64_t>(today)));
+                for (const PersonId id : people.living()) {
+                    const Facts& f = facts[id];
+                    if (!f.planned || all[id - 1].home != z.settlement) continue;
+                    if (owner_house != kNobody && house_of[id - 1] != owner_house) continue;
+                    if (!has_slot(free_[id - 1], s) || zone_tag_[id - 1][s] != 0) continue;
+                    if (f.age < min_age || (f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) continue;
+                    if (needs_ != nullptr) {
+                        const std::optional<Fixed> level = needs_->morning_level(id);
+                        if (level && *level < needs_->data().params.level_very) continue;
+                    }
+                    const SlotPlan& slot = plans_[id - 1][s];
+                    const bool same = slot.place == site.place &&
+                                      std::find(kind.activities.begin(), kind.activities.end(), slot.activity) !=
+                                          kind.activities.end();
+                    std::uint64_t cls = 0;
+                    if (!same) {
+                        if (slot.activity < 32 && ((zd.movable_by_month[static_cast<std::size_t>(month)] >> slot.activity) & 1U) != 0) {
+                            cls = 1;
+                        } else {
+                            if (slot.activity < 32) ++busy[slot.activity];
+                            continue;
+                        }
+                    }
+                    const PersonId h = house_of[id - 1];
+                    const auto per_head = static_cast<std::uint64_t>(
+                        std::min<std::int64_t>((std::int64_t{house_turns[h]} * 16) / std::max(1, house_size[h]), (1 << 29) - 1));
+                    const std::uint64_t draw = rng.next_u64() & 0xFFFFFFFFULL;
+                    pool.emplace_back((cls << 62) | (per_head << 32) | draw, id);
+                }
+                std::sort(pool.begin(), pool.end());
+                for (std::size_t k = 0; k < pool.size() && day.got < day.asked; ++k) {
+                    const PersonId id = pool[k].second;
+                    SlotPlan& slot = plans_[id - 1][s];
+                    if ((pool[k].first >> 62) != 0) {
+                        slot.activity = act;
+                        slot.place = site.place;
+                        slot.secondary = kRest;
+                    }
+                    zone_tag_[id - 1][s] = z.id;
+                    ++day.got;
+                }
+                if (day.got < day.asked) {
+                    std::size_t top = 0;
+                    for (std::size_t a = 1; a < busy.size(); ++a) {
+                        if (busy[a] > busy[top]) top = a;
+                    }
+                    if (busy[top] > 0) {
+                        day.why = zone_code::kWhyBusy;
+                        day.busy = static_cast<std::uint8_t>(top);
+                    } else {
+                        day.why = zone_code::kWhyNobody;
+                    }
+                }
             }
         }
     }
@@ -2018,6 +2158,14 @@ PersonId AgendaSystem::carer_of(PersonId id) const noexcept {
     return id == kNobody || id > carer_.size() ? kNobody : carer_[id - 1];
 }
 
+std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
+}
+
+const ZoneSlotDay* AgendaSystem::zone_day(std::uint32_t zone, std::size_t slot) const noexcept {
+    return zone != 0 && zone <= zone_day_.size() && slot < 2 ? &zone_day_[zone - 1][slot] : nullptr;
+}
+
 std::int32_t AgendaSystem::slot_minutes(std::size_t slot, std::int32_t month) const noexcept {
     if (slot >= data_.slots.size() || month < 0 || month >= 12) return 0;
     return data_.slots[slot].minutes[static_cast<std::size_t>(month)];
@@ -2088,6 +2236,8 @@ bool AgendaSystem::load(Reader& in) {
     host_.clear();
     rain_moved_.clear();
     carer_.clear();
+    zone_tag_.clear();
+    zone_day_.clear();
     return true;
 }
 
