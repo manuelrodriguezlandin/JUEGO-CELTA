@@ -145,6 +145,21 @@ PersonId TextGame::house_head(PersonId member) const {
     return head != kNobody ? head : house;
 }
 
+// The share of its need the house of `member` ate on the last day it lived: the
+// most any of its members ate (someone always eats both meals), 100 if not rationing.
+// When a house rations itself to reach the harvest (racion_propia, ADR 0031), this is
+// why the led person «ha comido poco» with food still for months (QA 3 of Uxía, 4).
+std::int32_t TextGame::house_ration_pct(const FoodSystem* food, const AgendaSystem* agenda, const World& world,
+                                        PersonId member) const {
+    if (food == nullptr || agenda == nullptr || member == kNobody) return 100;
+    const PersonId house = agenda->household_of(member);
+    std::int32_t best = 0;
+    for (const PersonId id : world.people().living()) {
+        if (id == member || (house != kNobody && agenda->household_of(id) == house)) best = std::max<std::int32_t>(best, food->ate_pct(id));
+    }
+    return best;
+}
+
 std::string TextGame::hunger_words(bool female) const {
     if (food_ == nullptr || led_ == kNobody) return {};
     const std::int32_t days = food_->hunger_of(led_);
@@ -156,7 +171,10 @@ std::string TextGame::hunger_words(bool female) const {
     if (days == 1) return female ? "Tienes hambre: ayer te quedaste corta de comida" : "Tienes hambre: ayer te quedaste corto de comida";
     const NeedsSystem::PersonNeeds* need = needs_ != nullptr ? needs_->person(led_) : nullptr;
     if (need != nullptr && need->ate_pct == 0) return "Ayer no comiste";
-    if (need != nullptr && need->ate_pct < 100) return "Ayer comiste poco";
+    if (need != nullptr && need->ate_pct < 100) {
+        const std::int32_t ration = house_ration_pct(food_, agenda_, world_, led_);
+        return ration < 100 && need->ate_pct >= ration ? "Ayer comiste a ración, como toda tu casa" : "Ayer comiste poco";
+    }
     return {};
 }
 
@@ -534,8 +552,8 @@ void TextGame::show_slot(std::ostream& out) {
             if (a.slot != slot_) continue;
             out << (a.cuts                                   ? approach_words(a)
                     : a.motive == approach_code::kHowAreYou ? "Al pasar, " + name_of(a.who) + " te pregunta cómo estás."
-                                                            : "Al pasar, " + name_of(a.who) +
-                                                                  " se para a charlar contigo un momento.")
+                    : a.motive == approach_code::kChat      ? chat_phrase(a) + "."
+                                                            : approach_words(a))
                 << "\n";
         }
     }
@@ -577,7 +595,13 @@ void TextGame::show_night(std::ostream& out) {
             << (n->cold == 0 ? ", sin frío" : n->cold <= 6 ? ", con algo de frío" : n->cold <= 10 ? ", con mucho frío" : ", aterida de frío")
             << ". Acabas el día " << rest_words(n->evening_level, female) << ".\n";
         const std::uint8_t ate = copy_systems_.food != nullptr ? copy_systems_.food->ate_pct(led_) : 100;
-        out << (ate >= 100 ? "Has comido bien." : ate > 0 ? "Has comido poco." : "No has comido.") << "\n";
+        const std::int32_t ration = house_ration_pct(copy_systems_.food, copy_systems_.agenda, copy, led_);
+        out << (ate >= 100 ? "Has comido bien."
+                : ate > 0 && ration < 100 && ate >= ration
+                    ? "Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha."
+                : ate > 0 ? "Has comido poco."
+                          : "No has comido.")
+            << "\n";
     }
     // What happened today in the castro and to her (no slot): hers first and
     // to «tú»; names from the copy (a baby born today has no name in the world
@@ -599,7 +623,14 @@ void TextGame::show_night(std::ostream& out) {
         if (!here) continue;
         std::string line;
         switch (e.kind) {
-            case event_kind::kBirth: line = "Nace " + told_name(e.subject) + "."; break;
+            case event_kind::kBirth: {
+                // With the number and the mother (QA 3 of Uxía, 3): «Nace Reburra [131], de Fulana [40].»
+                std::string baby = told_name(e.subject);
+                if (baby.find('[') == std::string::npos) baby += " [" + std::to_string(e.subject) + "]";
+                const PersonId mother = copy.people().all()[e.subject - 1].mother;
+                line = "Nace " + baby + (mother != kNobody && mother <= world_.people().size() ? ", de " + name_of(mother) : "") + ".";
+                break;
+            }
             case event_kind::kDeath: line = "Muere " + told_name(e.subject) + "."; break;
             case event_kind::kCatarro:
                 line = e.subject == led_ ? std::string("Has cogido un catarro.") : told_name(e.subject) + " ha cogido un catarro.";
@@ -650,7 +681,7 @@ void TextGame::show_night(std::ostream& out) {
         if (e.day + 7 <= copy.days_elapsed()) break;
         neglected += e.kind == event_kind::kSlotNeglected && e.subject == led_ ? 1 : 0;
     }
-    if (neglected >= 3) {
+    if (neglected >= 3 && !neglected_tasks.empty()) {  // «hoy», only if she left something today (QA 3 of Uxía, 5)
         out << "Los tuyos no te dicen nada, pero hoy otros han hecho lo que te tocaba a ti (" << neglected
             << " veces en una semana).\n";
     }
@@ -727,8 +758,14 @@ void TextGame::show_home(std::ostream& out) {
             const std::int64_t weeks = h.weeks_x10();
             out << "Comida: " << (weeks < 20 ? "apenas para un par de semanas" : weeks < 80 ? "para unas semanas"
                                   : weeks < 240                                  ? "para unos meses"
-                                                                                 : "para más de medio año")
-                << ".\n";
+                                                                                 : "para más de medio año");
+            // Why one eats less with food for months (QA 3 of Uxía, 4): the house rations itself to the harvest.
+            const std::int32_t ration = house_ration_pct(food_, agenda_, world_, led_);
+            if (ration < 100) {
+                out << " a ración entera, pero no llega a la cosecha: en tu casa se come a ración (unas "
+                    << (ration + 5) / 10 << " partes de cada 10)";
+            }
+            out << ".\n";
         }
     }
 }
@@ -827,7 +864,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "                         (alguien viene, tu cuerpo, un temporal, tu casa, la asamblea, una tarea acabada)\n"
                "                         o hasta la noche; una línea dice qué cortó el tiempo\n"
                "  hasta-que-acabe        sigues con la tarea que tienes entre manos hasta que acabe, anochezca o pase algo\n"
-               "  esperar <persona>|lluvia|noche   descansas donde estás hasta que llegue, pare de llover o anochezca\n"
+               "  esperar <persona>|lluvia|noche   sigues con lo tuyo hasta que llegue, pare de llover o anochezca;\n"
+               "                         solo te para lo que pide respuesta (cuídame, ayuda, la asamblea, tu cuerpo, tu casa)\n"
                "  rutina <mañana|tarde|velada> <tarea> [en <lugar>]   algo tuyo que haces cada día a esa hora\n"
                "  rutina quitar <franja> · rutina   la quitas, o ves las que tienes\n"
                "  hacer <tarea> [en <lugar>]   cambias de tarea: " << activity_list() << "\n"
@@ -837,6 +875,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  no-comer · comer-poco  te saltas la comida siguiente o comes la mitad\n"
                "  secarse · aguantar     con la ropa mojada: volver a secarte antes de seguir, o aguantar\n"
                "  dormir · dormir-aqui · velar   cierra el día: donde duerme tu casa, al raso donde estás, o en vela\n"
+               "                         (de día, «dormir» es echarte hasta mañana: primero te dice qué dejas)\n"
                "  casa · yo              lo que sabes de tu casa y de ti\n"
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
                "  guardar · cargar · huella · fin\n";
@@ -970,22 +1009,56 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             out << "Di con quién y de qué: hablar <persona> como-esta|ayuda|cuidame.\n";
             return true;
         }
-        const std::vector<PersonId> found = find_people(rest[0]);
-        const std::string topic_word = lower(rest[1]);
+        // The name as the screen shows it is fine too (QA 3 of Uxía, 2): «hablar Albura [7] ayuda», «Albura[7]».
+        std::string who_word(rest[0]);
+        std::size_t topic_at = 1;
+        const auto bracketed = [](std::string_view w) -> std::string {
+            if (w.size() < 3 || w.front() != '[' || w.back() != ']') return {};
+            const std::string_view inside = w.substr(1, w.size() - 2);
+            return std::all_of(inside.begin(), inside.end(), [](char c) { return c >= '0' && c <= '9'; }) ? std::string(inside)
+                                                                                                         : std::string();
+        };
+        if (const std::size_t open = who_word.find('['); open != std::string::npos && open > 0) {
+            const std::string number = bracketed(std::string_view(who_word).substr(open));
+            if (!number.empty()) who_word = number;
+        } else if (rest.size() >= 3 && !bracketed(rest[1]).empty()) {
+            who_word = bracketed(rest[1]);
+            topic_at = 2;
+        }
+        if (rest.size() <= topic_at) {
+            out << "Di con quién y de qué: hablar <persona> como-esta|ayuda|cuidame.\n";
+            return true;
+        }
+        std::vector<PersonId> found = find_people(who_word);
+        std::erase_if(found, [&](PersonId id) { return world_.people().all()[id - 1].home != castro_; });
+        const std::string topic_word = lower(rest[topic_at]);
         const std::int64_t topic = topic_word == "como_esta" ? talk_code::kHowAreYou
                                    : topic_word == "ayuda"   ? talk_code::kHelp
                                    : topic_word == "cuidame" ? talk_code::kCareForMe
                                                              : 0;
-        if (found.size() != 1 || topic == 0) {
-            out << (found.size() != 1 ? "No sé con quién (usa su número).\n" : "De qué: como-esta, ayuda o cuidame.\n");
+        if (found.empty()) {
+            out << "No conozco a nadie que se llame «" << who_word << "» en Castrolandín.\n";
+            return true;
+        }
+        if (found.size() > 1) {
+            out << "Hay " << found.size() << " con ese nombre:";
+            for (const PersonId id : found) out << " " << name_of(id);
+            out << ". Di el número: hablar " << found.front() << " " << rest[topic_at] << ".\n";
+            return true;
+        }
+        if (topic == 0) {
+            out << "De qué: como-esta, ayuda o cuidame.\n";
             return true;
         }
         const PersonId with = found.front();
         {
             // Only with someone who is with her now: said before spending the slot (QA 2 of Uxía).
+            // The same as «Estás … con …»: same castro and place, and at home the same house (QA 3 of Uxía, 2).
             const SlotPlan* mine = copy_systems_.agenda->plan(led_, slot_);
             const SlotPlan* theirs = with != led_ ? copy_systems_.agenda->plan(with, slot_) : nullptr;
-            if (mine == nullptr || theirs == nullptr || mine->place != theirs->place) {
+            const bool other_house = mine != nullptr && mine->place == agenda_code::kHome &&
+                                     copy_systems_.agenda->household_of(with) != copy_systems_.agenda->household_of(led_);
+            if (mine == nullptr || theirs == nullptr || mine->place != theirs->place || other_house) {
                 out << plain_name(with) << " no está contigo ahora"
                     << (theirs != nullptr ? " (está " + place_words(theirs->place) + ")" : std::string()) << ".\n";
                 return true;
@@ -1067,11 +1140,26 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "dormir" && vida() && slot_ < agenda_code::kSlots) {
-        // In the day, «dormir» lets the day run to the night and stops for
-        // whatever cuts the time, as «esperar noche» (QA 2 of Uxía; diseno/menus.md: «dormir»
-        // speeds up until something happens).
-        out << "Aún es de día: dejas correr el día hasta la noche.\n";
-        run(Run::kWaitNight, kNobody, out);
+        // In the day, «dormir» is lying down for the rest of the day (P589): the
+        // first time it says what she leaves, the second it does it; only what
+        // asks for an answer stops it.
+        std::string left;
+        std::vector<std::uint8_t> tasks;
+        for (std::size_t s = slot_; s < agenda_code::kSlots; ++s) {
+            const SlotPlan* p = copy_systems_.agenda->plan(led_, s);
+            if (p == nullptr || p->activity == agenda_code::kRest) continue;
+            left += (left.empty() ? "" : " · ") + lower_first(data.activities[p->activity].name) + " " + place_words(p->place);
+            tasks.push_back(p->activity);
+        }
+        const std::int64_t mark = world_.days_elapsed() * 4 + static_cast<std::int64_t>(slot_);
+        if (!left.empty() && sleep_warned_ != mark) {
+            sleep_warned_ = mark;
+            shown_expected_.insert(shown_expected_.end(), tasks.begin(), tasks.end());
+            out << "Si te echas ahora, dejas: " << left << ". Repite «dormir» para echarte.\n";
+            return true;
+        }
+        out << "Te echas a descansar hasta mañana.\n";
+        run(Run::kSleep, kNobody, out);
         return true;
     }
     if (command == "dormir" || command == "dormir-aqui" || command == "velar") {
@@ -1328,13 +1416,39 @@ std::string TextGame::cut_words(const TimeCut& c) const {
     }
 }
 
+// The words of a chat without a topic (P588; chat_code, drawn by the core), without the final stop.
+std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
+    const std::string n = name_of(a.who);
+    switch (a.detail) {
+        case chat_code::kWorking: return n + " se pone a tu lado y charláis mientras trabajáis";
+        case chat_code::kWeather: return n + " se para contigo a hablar del tiempo";
+        case chat_code::kRoad: return n + " te cuenta lo que ha visto por el camino";
+        case chat_code::kYours: return n + " te pregunta por los tuyos";
+        case chat_code::kStays: return n + " se queda un rato contigo";
+        case chat_code::kHearth: return n + " se sienta contigo junto al fuego";
+        case chat_code::kPokes: return n + " te habla mientras atiza el fuego";
+        case chat_code::kBedtime: return n + " se queda contigo un rato antes de dormir";
+        default: return "Se te acerca " + n + " a charlar un rato";
+    }
+}
+
 std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
     const AgendaData& data = agenda_->data();
     const PersonId who = a.who;
     std::string text = "Se te acerca " + name_of(who);
     switch (a.motive) {
-        case approach_code::kCareForMe:
-            return text + ", desde el lecho: «Quédate hoy conmigo.» (para quedarte: hacer cuidar en casa)";
+        case approach_code::kCareForMe: {
+            // P590: at dawn, before going out; nobody in bed «se te acerca».
+            std::string far;
+            const SlotPlan* expected = copy_systems_.agenda->expected(led_, agenda_code::kMorning);
+            if (expected != nullptr && expected->place < data.places.size() && !data.places[expected->place].near_home) {
+                std::string where = place_words(expected->place);
+                if (where.rfind("en ", 0) == 0) where = where.substr(3);
+                far = "dejarías " + where + "; ";
+            }
+            return "Antes de salir, " + name_of(who) + " te llama desde el lecho: «Quédate hoy conmigo.» (" + far +
+                   "para quedarte: hacer cuidar en casa)";
+        }
         case approach_code::kAssembly: return text + ": «Mañana se juntan las casas; no faltes.»";
         case approach_code::kHowAreYou: {
             // P547: ill or a recent catarro, or only very tired.
@@ -1353,7 +1467,7 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
             return text + ": «¿Me echas una mano con " + lower_first(act.name) + "?» (hacer " + typed_word(act.id, act.name) +
                    " en " + typed_word(data.places[theirs->place].id, data.places[theirs->place].name) + ")";
         }
-        case approach_code::kChat: return text + " a charlar un rato.";
+        case approach_code::kChat: return chat_phrase(a) + ".";
         default: return text + ".";
     }
 }
@@ -1375,7 +1489,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         r.params = {static_cast<std::int64_t>(slot), a, p, 0};
         return r;
     };
-    const bool waiting = how == Run::kWaitPerson || how == Run::kWaitRain || how == Run::kWaitNight;
+    const bool waiting = how == Run::kWaitPerson || how == Run::kWaitRain || how == Run::kWaitNight || how == Run::kSleep;
     stats_.waits += waiting ? 1 : 0;
     if (how == Run::kWaitRain && copy_systems_.needs->weather_today(*copy_).rain[slot_] == weather_code::kDry) {
         out << "Ahora no llueve.\n";  // nothing to wait for: the slot is not spent (QA of Uxía, 2)
@@ -1385,7 +1499,22 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         out << "No tienes ninguna tarea entre manos («seguir» hace lo que espera tu casa).\n";
         return;
     }
-    if (waiting && activity != agenda_code::kRest && !decide(order(slot_, agenda_code::kRest, place), out)) return;
+    // P589: waiting is letting the time pass doing what is yours (nothing turns
+    // into «descansar»); lying down («dormir» by day) is resting at home from now.
+    if (how == Run::kSleep && (activity != agenda_code::kRest || place != agenda_code::kHome) &&
+        !decide(order(slot_, agenda_code::kRest, agenda_code::kHome), out)) {
+        return;
+    }
+    // While waiting or lying down, only what asks for an answer stops the time
+    // (cuídame, ayuda, the assembly, her body, her house); the rest is said in passing.
+    const auto answers = [&](const TimeCut& c) {
+        if (!waiting) return true;
+        if (c.kind == cut_code::kApproach) {
+            return c.detail == approach_code::kCareForMe || c.detail == approach_code::kHelp ||
+                   c.detail == approach_code::kAssembly;
+        }
+        return c.kind == cut_code::kBody || c.kind == cut_code::kHouse || c.kind == cut_code::kAssembly;
+    };
     if (how == Run::kWaitPerson) {
         const SlotPlan* theirs = copy_systems_.agenda->plan(whom, slot_);
         if (theirs != nullptr && theirs->place == place) {
@@ -1416,15 +1545,16 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
                 !decide(order(next, activity, place), out)) {
                 return;
             }
-        } else if (waiting) {
+        } else if (how == Run::kSleep) {
             const SlotPlan* expected = copy_systems_.agenda->plan(led_, next);
-            if ((expected == nullptr || expected->activity != agenda_code::kRest || expected->place != place) &&
-                !decide(order(next, agenda_code::kRest, place), out)) {
+            if ((expected == nullptr || expected->activity != agenda_code::kRest || expected->place != agenda_code::kHome) &&
+                !decide(order(next, agenda_code::kRest, agenda_code::kHome), out)) {
                 return;
             }
         }
         slot_ = next;
-        const std::vector<TimeCut> cuts = cuts_in(slot_);
+        std::vector<TimeCut> cuts = cuts_in(slot_);
+        std::erase_if(cuts, [&](const TimeCut& c) { return !answers(c); });
         if (!cuts.empty()) {
             if (waiting && cuts.front().kind == cut_code::kApproach && cuts.front().detail == approach_code::kChat) {
                 ++stats_.chat_cuts_waiting;
@@ -1448,22 +1578,31 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             show_slot(out);
             return;
         }
-        // A chat that does not cut is said in passing, in the same line (P501).
+        // Whoever does not cut is said in passing, in the same line (P501, P589).
         std::string passing;
         if (copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
             for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
-                if (a.slot == slot_ && !a.cuts) {
-                    passing = "; al pasar, " + name_of(a.who) +
-                              (a.motive == approach_code::kHowAreYou ? " te pregunta cómo estás" : " se para a charlar contigo");
-                }
+                if (a.slot != slot_) continue;
+                passing += a.motive == approach_code::kChat      ? "; " + lower_first(chat_phrase(a))
+                           : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
+                           : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"
+                                                                : std::string();
             }
+        }
+        // What was expected of her in this slot and she leaves (P591): said, so the night's parte is no surprise.
+        std::string leaves;
+        const SlotPlan* expected = copy_systems_.agenda->expected(led_, slot_);
+        if (expected != nullptr && mine != nullptr && expected->activity != agenda_code::kRest &&
+            (expected->activity != mine->activity || expected->place != mine->place)) {
+            leaves = " (dejas " + lower_first(data.activities[expected->activity].name) + ")";
+            shown_expected_.push_back(expected->activity);
         }
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};
         out << "  " << kSlotTitle[slot_] << ": "
             << (mine != nullptr ? lower_first(data.activities[mine->activity].name) + " " +
                                       place_words(mine->place)
                                 : std::string("nada"))
-            << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : passing + ".\n");
+            << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : passing + ".\n");
     }
 }
 

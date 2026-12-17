@@ -2333,7 +2333,10 @@ void AgendaSystem::apply_person_orders(const World& world) {
         };
         const SlotPlan& mine = plans_[t.who - 1][t.slot];
         const SlotPlan& theirs = plans_[t.with - 1][t.slot];
-        const bool present = mine.activity != kNone && theirs.activity != kNone && mine.place == theirs.place;
+        // Together: the same castro and place, and at home the same house (QA 3 of Uxía, 2).
+        const bool present = mine.activity != kNone && theirs.activity != kNone && mine.place == theirs.place &&
+                             all[t.who - 1].home == all[t.with - 1].home &&
+                             (mine.place != kHome || household_of(t.who) == household_of(t.with));
         if (t.topic == talk_code::kHowAreYou) {
             std::uint8_t reaction = talk_code::kFine;
             if (!present) {

@@ -84,7 +84,7 @@ std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t person, std::int64
 // Where each motive may happen, first choice first (P474).
 constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlotsOf = {{
     {-1, -1},  // none
-    {0, 1},    // care for me: before going out
+    {0, -1},   // care for me: at dawn, before going out (P590)
     {2, 1},    // the assembly: in the evening
     {2, 1},    // how are you
     {0, 2},    // food: at home
@@ -337,8 +337,11 @@ void LifeSystem::draw_approaches(World& world) {
         return needs_ != nullptr && level[slot] < needs_->data().params.level_very;
     };
     // The approaches of the last days, from the event log (no state of their own).
-    const std::int64_t look_back = std::max<std::int64_t>({p.help_same_person_days, 7, p.how_rearm_days});
+    const std::int64_t look_back =
+        std::max<std::int64_t>({p.help_same_person_days, 7, p.how_rearm_days, p.chat_same_person_days, 1});
     std::vector<PersonId> recent_helpers;
+    std::vector<PersonId> recent_chatters;   // P585
+    std::vector<std::uint8_t> phrases_used;  // P588: yesterday's chat phrases (and today's, as they come)
     std::int32_t helps_week = 0;
     std::uint8_t last_how = 0;  // the worst "¿cómo estás?" within como_esta_rearme days
     for (const Event& e : world.events().between(today - look_back, today - 1)) {
@@ -349,6 +352,9 @@ void LifeSystem::draw_approaches(World& world) {
             if (e.day > today - 7) ++helps_week;
         } else if (motive == approach_code::kHowAreYou && e.day > today - p.how_rearm_days) {
             last_how = std::max(last_how, approach_code::detail_of(e.value));
+        } else if (motive == approach_code::kChat) {
+            if (e.day > today - p.chat_same_person_days) recent_chatters.push_back(static_cast<PersonId>(e.subject));
+            if (e.day == today - 1) phrases_used.push_back(approach_code::detail_of(e.value));
         }
     }
     std::array<bool, agenda_code::kSlots> taken{};
@@ -358,6 +364,13 @@ void LifeSystem::draw_approaches(World& world) {
         ++count;
         today_.push_back(Approach{who, motive, static_cast<std::uint8_t>(slot), true, detail});
     };
+    // Whoever already came up to her today does not come again (CH6, P585).
+    const auto came_today = [&](PersonId id) {
+        return std::any_of(today_.begin(), today_.end(), [&](const Approach& a) { return a.who == id; });
+    };
+    // Soaked: rained on in the open in the slot and in the one before, more than the
+    // tolerance of wet clothes (QA 3 of Uxía, 8; read from the plans, so no later decision moves it).
+    const DayWeather* weather = needs_ != nullptr ? &needs_->weather_today(world) : nullptr;
     const auto pick = [](const std::vector<PersonId>& from, Rng& rng) {
         return from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
     };
@@ -370,9 +383,17 @@ void LifeSystem::draw_approaches(World& world) {
     const auto help_candidates = [&](std::size_t slot, bool expected) {
         std::vector<PersonId> who;
         if (outlook_.ill || outlook_.recent || worn_out(slot)) return who;
-        const auto plan_of = [&](PersonId id) { return expected ? agenda_->expected(id, slot) : agenda_->plan(id, slot); };
+        const auto plan_in = [&](PersonId id, std::size_t s) { return expected ? agenda_->expected(id, s) : agenda_->plan(id, s); };
+        const auto plan_of = [&](PersonId id) { return plan_in(id, slot); };
         const SlotPlan* here = plan_of(led_);
         if (here == nullptr) return who;
+        const auto wet = [&](std::size_t s) {
+            const SlotPlan* mine = plan_in(led_, s);
+            return weather != nullptr && (weather->rain[s] == weather_code::kStorm ||
+                                          (weather->rain[s] >= weather_code::kRain && mine != nullptr &&
+                                           mine->place != agenda_code::kHome));
+        };
+        if (slot > 0 && wet(slot) && wet(slot - 1)) return who;
         for (const PersonId id : world.people().living()) {
             if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
             const SlotPlan* theirs = plan_of(id);
@@ -381,7 +402,7 @@ void LifeSystem::draw_approaches(World& world) {
                 !data_.help_activities[theirs->activity]) {
                 continue;
             }
-            if (std::find(recent_helpers.begin(), recent_helpers.end(), id) != recent_helpers.end()) continue;
+            if (std::find(recent_helpers.begin(), recent_helpers.end(), id) != recent_helpers.end() || came_today(id)) continue;
             if (house == kNobody || agenda_->household_of(id) != house) {
                 const std::optional<Kinship> k =
                     kinship(mine_kin, Ancestry(world.people(), id, std::min(p.help_kinship, Ancestry::kMaxDepth)));
@@ -401,6 +422,7 @@ void LifeSystem::draw_approaches(World& world) {
         Rng rng = world.stream(stream_key(motive, led_, today));
         if (!rng.chance(p.chance[motive])) continue;
         for (const std::int8_t s : kSlotsOf[motive]) {
+            if (s < 0) break;
             const auto slot = static_cast<std::size_t>(s);
             if (taken[slot]) continue;
             std::vector<PersonId> who;
@@ -408,6 +430,8 @@ void LifeSystem::draw_approaches(World& world) {
             bool slot_done = false;  // no other slot for this motive today
             switch (motive) {
                 case approach_code::kCareForMe:
+                    // P590: not to her if she is in bed herself (fever or mal de pecho; a catarro, yes).
+                    if (outlook_.ill) break;
                     for (const PersonId id : outlook_.bedridden) {
                         if (alive_in(world, id, castro_) && old_enough(id)) who.push_back(id);
                     }
@@ -446,6 +470,7 @@ void LifeSystem::draw_approaches(World& world) {
                 }
                 default: break;
             }
+            std::erase_if(who, came_today);
             if (who.empty()) {
                 if (slot_done) break;
                 continue;
@@ -473,7 +498,11 @@ void LifeSystem::draw_approaches(World& world) {
         return fall;
     });
     // Chats, slot by slot: someone at the same place as she really is (at
-    // home, only the house).
+    // home, only the house). Nobody who came up to her today already or chatted
+    // within charla_dias_misma_persona days (P585), and from her own house at
+    // most charlas_casa_dia a day (P586): if only they are left, no chat.
+    const auto ours = [&](PersonId id) { return house != kNobody && agenda_->household_of(id) == house; };
+    std::int32_t house_chats = 0;
     for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
         if (taken[slot]) continue;
         Rng rng = world.stream(stream_key(16 + slot, led_, today));
@@ -493,16 +522,51 @@ void LifeSystem::draw_approaches(World& world) {
                 if (theirs != nullptr && theirs->place == mine->place) who.push_back(id);
             }
         }
+        std::erase_if(who, [&](PersonId id) {
+            return came_today(id) ||
+                   std::find(recent_chatters.begin(), recent_chatters.end(), id) != recent_chatters.end() ||
+                   (house_chats >= p.house_chats_day && ours(id));
+        });
         if (who.empty()) continue;
-        add(approach_code::kChat, pick(who, rng), slot, 0);
+        const PersonId chosen = pick(who, rng);
+        const bool hearth = mine->place == agenda_code::kHome && ours(chosen);
+        house_chats += ours(chosen) ? 1 : 0;
+        // The words (P588, with Iria's conditions): at home, by the fire (the
+        // bedtime one only in the evening); elsewhere, «mientras trabajáis» only
+        // if both are at a task, «por los tuyos» never from her own house.
+        const SlotPlan* theirs = agenda_->plan(chosen, slot);
+        const bool working = mine->activity != agenda_code::kRest && theirs != nullptr && theirs->activity != agenda_code::kRest;
+        std::vector<std::uint8_t> phrases;
+        if (hearth) {
+            phrases = {chat_code::kHearth, chat_code::kPokes};
+            if (slot == agenda_code::kEvening) phrases.push_back(chat_code::kBedtime);
+        } else {
+            phrases = {chat_code::kComes, chat_code::kWeather, chat_code::kRoad, chat_code::kStays};
+            if (working) phrases.push_back(chat_code::kWorking);
+            if (!ours(chosen)) phrases.push_back(chat_code::kYours);
+        }
+        std::vector<std::uint8_t> fresh = phrases;
+        std::erase_if(fresh, [&](std::uint8_t c) {
+            return std::find(phrases_used.begin(), phrases_used.end(), c) != phrases_used.end();
+        });
+        if (fresh.empty()) fresh = phrases;
+        const std::uint8_t phrase =
+            fresh[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(fresh.size()) - 1))];
+        phrases_used.push_back(phrase);
+        add(approach_code::kChat, chosen, slot, phrase);
     }
     std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
-    // Only the first charlas_que_cortan chats of the day stop the time (P501),
-    // and "¿cómo estás?" only on a day her body did not cut already (P547).
+    // Only the first charlas_que_cortan chats from outside her house stop the
+    // time (P501, P586), and "¿cómo estás?" only on a day her body did not cut
+    // already (P547).
     std::int32_t chats = 0;
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
         if (a.motive != approach_code::kChat) continue;
+        if (ours(a.who)) {
+            a.cuts = false;
+            continue;
+        }
         a.cuts = chats < p.chats_that_cut;
         ++chats;
     }

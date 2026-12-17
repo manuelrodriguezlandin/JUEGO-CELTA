@@ -1653,8 +1653,13 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
     const SkillsData& data = skills_->data();
     const Person& p = world_.people().all()[id - 1];
     const std::int64_t today = world_.days_elapsed();
-    out << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de " << People::age_years(p, today)
-        << ", " << settlement_name(p.home);
+    const bool you = id == led_;  // the person you live speaks of herself as «tú» (QA of Uxía, 9)
+    if (you && !p.is_dead() && skills_->tracked(id)) {
+        out << "Tus oficios:";  // «yo» already said who she is (QA 3 of Uxía, 8)
+    } else {
+        out << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de " << People::age_years(p, today)
+            << ", " << settlement_name(p.home);
+    }
     if (p.is_dead()) {
         out << ": murió.\n";
         return;
@@ -1670,7 +1675,6 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
                      [&](std::size_t a, std::size_t b) { return skills_->level(id, a) > skills_->level(id, b); });
     std::string also;
     int rows = 0;
-    const bool you = id == led_;  // the person you live speaks of herself as «tú» (QA of Uxía, 9)
     for (const std::size_t k : order) {
         const std::int32_t level = skills_->level(id, k);
         if (level <= 0) continue;
@@ -1702,7 +1706,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         }
         out << "\n";
     }
-    if (rows == 0 && also.empty()) out << "  todavía no sabe ningún oficio\n";
+    if (rows == 0 && also.empty()) out << (you ? "  todavía no sabes ningún oficio\n" : "  todavía no sabe ningún oficio\n");
     if (!also.empty()) out << "  y además: " << also << "\n";
     // What they learn or teach today.
     if (skills_->practised_day() == today) {
@@ -1711,14 +1715,14 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         for (const SkillsSystem::Practice& pr : skills_->today()) {
             if (pr.person == id && pr.teacher != kNobody && learns.empty()) {
                 learns = data.skills[pr.skill].name + " con " + name_of(pr.teacher) +
-                         (pr.family ? " (de su familia)" : " (no es de su familia)");
+                         (pr.family ? (you ? " (de tu familia)" : " (de su familia)") : (you ? " (no es de tu familia)" : " (no es de su familia)"));
             }
             if (pr.teacher == id && teaches.find(plain_name(pr.person)) == std::string::npos) {
                 teaches += (teaches.empty() ? "" : ", ") + plain_name(pr.person) + " (" + data.skills[pr.skill].name + ")";
             }
         }
-        if (!learns.empty()) out << "  Hoy aprende " << learns << "\n";
-        if (!teaches.empty()) out << "  Hoy enseña a " << teaches << "\n";
+        if (!learns.empty()) out << (you ? "  Hoy aprendes " : "  Hoy aprende ") << learns << "\n";
+        if (!teaches.empty()) out << (you ? "  Hoy enseñas a " : "  Hoy enseña a ") << teaches << "\n";
     }
     // Talent in words, only for aptitudes of something they already do (P130).
     std::string talent;
@@ -1747,8 +1751,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         }
         return text;
     };
-    if (!good.empty()) talent += "Tiene mano para " + joined(good, "para ") + ".";
-    if (!hard.empty()) talent += std::string(talent.empty() ? "" : " ") + "Le cuesta " + joined(hard, "") + ".";
+    if (!good.empty()) talent += (you ? "Tienes mano para " : "Tiene mano para ") + joined(good, "para ") + ".";
+    if (!hard.empty()) talent += std::string(talent.empty() ? "" : " ") + (you ? "Te cuesta " : "Le cuesta ") + joined(hard, "") + ".";
     if (options_.details) talent += "; constancia " + skills_->constancy(id).to_string(2);
     if (!talent.empty()) out << "  " << (options_.details ? "Talento: " : "") << talent << "\n";
 }

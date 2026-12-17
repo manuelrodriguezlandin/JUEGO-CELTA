@@ -12,7 +12,8 @@
 //       someone not at her place: 0; AY3 the same person twice within
 //       ayuda_dias_misma_persona days, or more than ayuda_max_semana in 7 days: 0;
 //       AY4 out of ayuda_actividades: 0; AY5 to her ill, in bed, with a recent
-//       catarro or below umbral_muy in the slot: 0; AY6 no activity above 60 %
+//       catarro, below umbral_muy in the slot or soaked (rained on in the open in
+//       the slot and the one before; QA 3 of Uxía): 0; AY6 no activity above 60 %
 //       of a year's requests (a warning); AY7 = R2.
 //   The chats (P585-P588): CH6 the same person comes up twice the same day: 0;
 //       CH7 the same person chats again within charla_dias_misma_persona days: 0;
@@ -341,13 +342,13 @@ int main(int argc, char** argv) {
                     const auto& list = s.life->data().help_activities;
                     if (theirs == nullptr || theirs->activity != a.detail || a.detail >= list.size() || !list[a.detail]) ++ay4;
                     if (ill || recent || start.levels[a.slot] < very) ++ay5;
-                    // Soaked (QA 3 of Uxía, 8): it rains where she is, in the slot or the one before.
+                    // Soaked (QA 3 of Uxía, 8): rained on in the open in the slot and in the one before.
                     const auto wet = [&](std::size_t slot) {
                         const SlotPlan* p = s.agenda->plan(led, slot);
                         return weather.rain[slot] == weather_code::kStorm ||
                                (weather.rain[slot] >= weather_code::kRain && p != nullptr && p->place != agenda_code::kHome);
                     };
-                    if (wet(a.slot) || (a.slot > 0 && wet(a.slot - 1))) ++soaked_helps;
+                    if (a.slot > 0 && wet(a.slot) && wet(a.slot - 1)) ++soaked_helps;
                     if (a.detail < by_activity.size()) ++by_activity[a.detail];
                 }
             }

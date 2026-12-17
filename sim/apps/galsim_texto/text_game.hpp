@@ -202,9 +202,11 @@ private:
     std::string when_words() const;
     std::string kin_words(PersonId child, PersonId minder) const;
     std::string approach_words(const LifeSystem::Approach& a) const;
+    std::string chat_phrase(const LifeSystem::Approach& a) const;  // P588
+    std::int32_t house_ration_pct(const FoodSystem* food, const AgendaSystem* agenda, const World& world, PersonId member) const;
     // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P477): slot after
     // slot until a cut, the night or what they wait for.
-    enum class Run { kFollow, kUntilDone, kWaitPerson, kWaitRain, kWaitNight };
+    enum class Run { kFollow, kUntilDone, kWaitPerson, kWaitRain, kWaitNight, kSleep };  // kSleep: «dormir» by day (P589)
     void run(Run how, PersonId whom, std::ostream& out);
     void routine_command(std::span<const std::string_view> rest, std::ostream& out);
     // El común: «seguir hasta aviso» (§7.2): days until something serious.
@@ -302,6 +304,7 @@ private:
     // warning of «dormir», «dejas …»): the night only calls left what is here (P591).
     std::vector<std::uint8_t> shown_expected_;
     std::int64_t night_told_day_ = -1;
+    std::int64_t sleep_warned_ = -1;  // day * 4 + slot of the last warning of «dormir» by day (P589)
     Stats stats_;
 };
 

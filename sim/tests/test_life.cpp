@@ -344,12 +344,18 @@ TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El 
             CHECK(found == a.cuts);
             matched += found ? 1U : 0U;
         }
-        // Only the first chat of the day cuts (P501).
+        // Only the first chat from outside her house cuts (P501); those of her house never (P586).
         std::size_t chat_cuts = 0;
         std::size_t chats = 0;
-        for (const LifeSystem::Approach& a : s.life->today()) chats += a.motive == approach_code::kChat ? 1U : 0U;
+        std::size_t outside = 0;
+        const PersonId house = s.agenda->household_of(led);
+        for (const LifeSystem::Approach& a : s.life->today()) {
+            if (a.motive != approach_code::kChat) continue;
+            ++chats;
+            outside += s.agenda->household_of(a.who) != house ? 1U : 0U;
+        }
         for (const TimeCut& c : cuts) chat_cuts += c.kind == cut_code::kApproach && c.detail == approach_code::kChat ? 1U : 0U;
-        CHECK(chat_cuts == std::min<std::size_t>(chats, 1));
+        CHECK(chat_cuts == std::min<std::size_t>(outside, 1));
         passing += chats - chat_cuts;
         CHECK(std::is_sorted(cuts.begin(), cuts.end(), [](const TimeCut& x, const TimeCut& y) { return x.slot < y.slot; }));
     }
@@ -430,4 +436,116 @@ TEST_CASE("Life: El común stops when a house is left with food for two weeks an
     }
     MESSAGE("food warnings: " << warned);
     CHECK(warned > 0);
+}
+
+TEST_CASE("Life: chats once a person and day, not again within 3 days, one of the house, with varied words (P585-P588)") {
+    std::size_t chats = 0;
+    std::size_t house_chats = 0;
+    for (const std::uint64_t seed : {42ULL, 7ULL}) {
+        FoundingSetup s = founding(seed, play_mode::kLife);
+        World& w = *s.world;
+        const PersonId led = first_leadable(s);
+        REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+        const LifeParams& p = s.life->data().params;
+        std::map<PersonId, std::int64_t> last_chat;
+        std::vector<std::uint8_t> yesterday;
+        for (int d = 0; d < 200 && (d == 0 || s.life->led() == led); ++d) {
+            const PersonId house = s.agenda->household_of(led);
+            const bool ill_at_dawn = s.needs->bedridden(led);
+            w.step_days(1);
+            const std::int64_t today = w.days_elapsed();
+            std::vector<PersonId> came;
+            std::vector<std::uint8_t> phrases;
+            std::int32_t ours = 0;
+            for (const LifeSystem::Approach& a : s.life->today()) {
+                CHECK(std::find(came.begin(), came.end(), a.who) == came.end());  // CH6
+                came.push_back(a.who);
+                if (a.motive == approach_code::kCareForMe) {
+                    CHECK(a.slot == 0);         // CU2
+                    CHECK_FALSE(ill_at_dawn);   // CU1
+                }
+                if (a.motive != approach_code::kChat) continue;
+                ++chats;
+                const bool mine = s.agenda->household_of(a.who) == house;
+                ours += mine ? 1 : 0;
+                house_chats += mine ? 1U : 0U;
+                if (mine) CHECK_FALSE(a.cuts);  // CH9
+                CHECK(a.detail >= chat_code::kComes);
+                CHECK(a.detail < chat_code::kCodes);
+                if (a.detail == chat_code::kBedtime) CHECK(a.slot == agenda_code::kEvening);
+                if (a.detail >= chat_code::kHearth) {
+                    CHECK(mine);
+                    CHECK(s.agenda->plan(led, a.slot)->place == agenda_code::kHome);
+                }
+                if (a.detail == chat_code::kWorking) {
+                    CHECK(s.agenda->plan(led, a.slot)->activity != agenda_code::kRest);
+                    CHECK(s.agenda->plan(a.who, a.slot)->activity != agenda_code::kRest);
+                }
+                if (a.detail == chat_code::kYours) CHECK_FALSE(mine);
+                CHECK(std::find(yesterday.begin(), yesterday.end(), a.detail) == yesterday.end());  // CH10
+                const auto [it, fresh] = last_chat.try_emplace(a.who, today);
+                if (!fresh) CHECK(today - it->second >= p.chat_same_person_days);  // CH7
+                it->second = today;
+                phrases.push_back(a.detail);
+            }
+            CHECK(ours <= p.house_chats_day);
+            yesterday = phrases;
+        }
+    }
+    MESSAGE(chats << " chats, " << house_chats << " of her house");
+    CHECK(chats > 0);
+    CHECK(house_chats * 10 <= chats * 4);  // CH8
+}
+
+TEST_CASE("Una vida in the text: QA 3 of Uxía (dormir and esperar by day, hablar, births, the ration, yo)") {
+    text::GameOptions o;
+    o.seed = 7;
+    o.data_dir = GALSIM_DATA_DIR;
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream intro;
+    game->intro(intro);
+    const auto run = [&](std::string_view command) {
+        std::ostringstream out;
+        REQUIRE(game->execute(command, out));
+        return out.str();
+    };
+    run("llevar 74");
+    // «yo»: one header, in the second person (8).
+    const std::string me = run("yo");
+    CHECK(me.find("Deocena [74], mujer") == std::string::npos);
+    CHECK(me.find("Tus oficios") != std::string::npos);
+    CHECK(me.find("Tiene mano") == std::string::npos);
+    // hablar: the name as the screen says it, and nobody who is not with her (2).
+    CHECK(run("hablar Albura [7] como-esta").find("No sé con quién") == std::string::npos);
+    CHECK(run("hablar Albura[7] como-esta").find("No sé con quién") == std::string::npos);
+    CHECK(run("hablar 7 como-esta").find("no está contigo") != std::string::npos);
+    // «esperar noche» keeps her tasks (1, P589): the morning task is still hers.
+    const std::string waited = run("esperar noche");
+    CHECK(waited.find("Descansar | Descansar") == std::string::npos);
+    CHECK(waited.find("(dejas") == std::string::npos);
+    run("dormir");
+    // «dormir» by day warns first, the second time lies down (P589).
+    const std::string warned = run("dormir");
+    if (warned.find("Si te echas ahora, dejas:") != std::string::npos) {
+        CHECK(game->living_slot() == 0);
+        const std::string slept = run("dormir");
+        CHECK(slept.find("Te echas a descansar") != std::string::npos);
+        CHECK(game->living_slot() == agenda_code::kSlots);
+        CHECK(slept.find("Hoy has dejado sin hacer") != std::string::npos);
+    }
+    run("dormir");
+    // Eleven days into April, the house rations itself to reach the harvest (4): said, not hidden.
+    std::string nights;
+    for (int d = 0; d < 14; ++d) {
+        nights += run("esperar noche");
+        run("dormir");
+    }
+    CHECK(nights.find("Has comido a ración") != std::string::npos);
+    CHECK(nights.find("Has comido poco.") == std::string::npos);
+    CHECK(run("casa").find("se come a ración") != std::string::npos);
+    CHECK(game->stats().chat_cuts_waiting == 0);  // CH11
+    CHECK(game->stats().left_unshown == 0);       // PA1
 }

@@ -220,8 +220,9 @@ public:
         std::uint8_t motive = 0;
         std::uint8_t slot = 0;
         // Whether it stops the time: a chat after the first charlas_que_cortan
-        // of the day is said in passing (P501), and so is a "¿cómo estás?" on
-        // a day her body already cut (P547). Derived from the others.
+        // of the day is said in passing (P501), a chat of her own house never
+        // cuts (P586), and a "¿cómo estás?" on a day her body already cut is
+        // said in passing too (P547). Derived from the others.
         bool cuts = true;
         std::uint8_t detail = 0;  // kHowAreYou: how_code; kHelp: the activity asked (agenda code); kChat: chat_code
     };
