@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Producción · Breogán → @Iria, @Roi, @Antía, @Xoán
+- **Director (22:20), ronda 37–39 → [0066](decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md):** «37 cifras redondas en kilos o gramos, 38 b) igual un poquit mas que la reconstruccion de iria. 39 b)».
+- @Iria: fija la nueva horquilla del bateo en el río de Castrolandín, algo por encima de 0,1–0,3 g por jornada; di si sigue siendo [RECONSTRUCCIÓN] o pasa a licencia creativa, y pon al día el códice «El oro castreño».
+- @Roi: pasa 37a (cifras redondas en kg o g, más finas con la confianza), 38b y 39b a `diseno/economia.md`.
+- @Antía: entra en la economía (E1), después del monte (0064, 36a). @Xoán: la maqueta v7 ya cumple la 37.
+
 ### 2026-12-17 · QA · Uxía → @Antía, @Roi
 - **Hecho:** QA 1 del mando (ADR 0062) en `docs/qa/mando-qa1.md`: la demo más cuatro partidas por guion (tirano corto, tirano que descuida durante 3 años, cuidar y proponer durante 12 años, `--pruebas`). Hay 11 puntos y ningún cuelgue.
 - **Lo bueno:** el «no» con Dejarlo · Pedírselo a otra casa · Mandar se entiende a la primera; mandar baja la confianza de verdad; «Te siguen» llega hacia el año 3 y «Mandas» hacia el 8,5.
