@@ -116,7 +116,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Conventus:** circunscripción administrativa y judicial romana; en Galicia, el *Lucensis* (Lugo) y el *Bracarensis* (Braga).
 - **Cuenta «de ojos»:** cuenta de vidrio de colores con círculos que parecen ojos, llegada por el comercio mediterráneo (ss. V–III a. C.).
 - **Epigrafía:** estudio de las inscripciones antiguas (lápidas, aras, tésseras).
-- **Escanda (trigo vestido):** trigo antiguo cuyo grano sale de la espiga con su cascarilla y hay que descascarillarlo; su paja larga sirve para techar.
+- **Escanda (trigo vestido):** trigo antiguo cuyo grano sale de la espiga con su cascarilla y hay que descascarillarlo; su paja larga sirve para techar. En castellano, *escanda* es la espelta (*Triticum spelta*); la **escanda menor** o **escaña** es otro trigo vestido (*Triticum dicoccum*, en inglés *emmer*). Los dos están en los castros; en el juego, un solo cultivo los representa.
 - **Etnónimo:** nombre de un pueblo (por ejemplo, ártabros, grovios, célticos).
 - **Fíbula:** broche de metal, con resorte y aguja, para sujetar la ropa.
 - **Fusayola:** pieza de barro o piedra con un agujero que da peso y giro al huso para hilar.

@@ -5,7 +5,7 @@
   "registros": [
     {
       "id": "espelta",
-      "nombre": "Escanda o espelta",
+      "nombre": "Escanda (espelta)",
       "cientifico": "Triticum spelta",
       "ciclo": "invierno",
       "epocas": [
@@ -15,9 +15,10 @@
       "certeza": "consenso",
       "fuentes": [
         "seabra_2018",
-        "tereso_2020"
+        "tereso_2020",
+        "cobas_parcero_2006"
       ],
-      "nota": "Cereal dominante en los castros atlánticos (tendencia oeste–este: trigos vestidos al oeste, desnudos al interior; Tereso et al. 2020). Se guardaba en espiguillas, sin descascarillar, en fosas (Crastoeiro, ss. IV–II a. C. según una fuente secundaria). Trigos vestidos ya en el Bronce (Tereso et al. 2016), pero la espelta concreta en Hierro I está sin cotejar.",
+      "nota": "Escanda = espelta (Triticum spelta); no confundir con la escanda menor o escaña (T. dicoccum). La espelta es el trigo dominante en las fosas de Crastoeiro y en As Laias, del Hierro II, y llega al Noroeste en la Edad del Hierro; la escanda menor sale en más yacimientos, pero casi siempre en poca cantidad (Seabra et al. 2018, §5.2). En Penalba (Bronce Final–Hierro I) se guardaba escanda menor en vasijas (ibídem), y es el trigo de Alto do Castro en su fase de los ss. II–I a. C. (Cobas y Parcero 2006). El juego junta los dos trigos vestidos en este cultivo, con las cifras de la espelta [RECONSTRUCCIÓN]. Tendencia oeste–este: trigos vestidos al oeste, desnudos al interior (Tereso et al. 2020). Se guardaba en espiguillas, sin descascarillar (fosas de Crastoeiro; estructuras de As Laias). Trigos vestidos ya en el Bronce (Tereso et al. 2016); la espelta en el Hierro I, sin cotejar.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
     },
     {

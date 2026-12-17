@@ -8,7 +8,7 @@
 
 ## Resumen
 
-- Las comunidades castreñas eran ante todo **agrícolas y ganaderas**. La arqueobotánica muestra **trigos** (sobre todo **escanda o espelta**, un trigo vestido, y también trigos desnudos), **cebada**, **mijo** y **panizo**, y algunas leguminosas. La **bellota** es el único fruto silvestre que aparece de forma constante.
+- Las comunidades castreñas eran ante todo **agrícolas y ganaderas**. La arqueobotánica muestra **trigos** (sobre todo **trigos vestidos**: la **escanda o espelta** y, en menos cantidad, la **escanda menor o escaña**; y también trigos desnudos), **cebada**, **mijo** y **panizo**, y algunas leguminosas. La **bellota** es el único fruto silvestre que aparece de forma constante.
 - Estrabón dice que los montañeses del norte comían **pan de bellota** dos tercios del año, bebían **cerveza** y usaban **manteca**. La arqueología matiza la imagen: el cereal domina y la bellota complementa.
 - El **ganado vacuno** es la principal fuente de carne en el norte peninsular, seguido de ovejas y cabras y del cerdo; el caballo aparece poco. En la costa se suman el **marisqueo** (concheros) y la pesca.
 - El grano se guardaba en **fosas, vasijas y estructuras de almacenamiento**, a veces en gran cantidad (As Laias). Se molía con **molinos de vaivén**, y desde la segunda mitad del s. IV a. C. también con **molinos rotatorios**.
@@ -158,6 +158,12 @@ Para la muestra `docs/audio/castrolandin-verano-siega.ogg` y la fila `segar_tril
 
 - **[CONSENSO]** En los yacimientos de la Edad del Hierro del Noroeste, los **trigos** son los cereales más frecuentes, seguidos de la **cebada**, la avena y los **mijos** (síntesis de Tereso y colaboradores).
   - En **Crastoeiro** (Mondim de Basto, Portugal), la **escanda o espelta** (*Triticum spelta*) predomina en las fosas de almacenamiento; también aparecen panizo (*Setaria italica*) y centeno (Seabra et al. 2018).
+- **Dos trigos vestidos que no hay que confundir.** En castellano, *escanda* es la espelta (*T. spelta*); la **escanda menor** o **escaña** (en inglés, *emmer*) es *T. dicoccum*.
+  - **[CONSENSO]** Hay trigos vestidos en varios yacimientos del Noroeste: espelta, escanda menor y, más rara, escaña menor (*T. monococcum*) (Seabra et al. 2018, §1, *leído*).
+  - **[CONSENSO]** La espelta domina en las fosas de Crastoeiro y en As Laias (Cenlle), y es residual en Castrovite. La escanda menor «is common in NW Iberia»: aparece en más yacimientos que la espelta, pero casi siempre en poca cantidad, en el Hierro y en época romana (Seabra et al. 2018, §5.2, que cita a Tereso 2012 y a Tereso et al. 2013) *(leído)*.
+  - **[CONSENSO]** Con los datos actuales, la espelta **llega al Noroeste en la Edad del Hierro** y pronto se hace importante (ibídem). En Penalba (Campo Lameiro), entre el Bronce Final y el Hierro I, se guardaba escanda menor en vasijas (ibídem, §5.1, que cita a Aira Rodríguez et al. 1990).
+  - **[CONSENSO]** En **Alto do Castro**, fase de los ss. II–I a. C., el trigo hallado es la escanda menor (Cobas y Parcero 2006: 75–76; `../castros/alto-do-castro.md` §4).
+  - **[RECONSTRUCCIÓN]** En el juego, el cultivo `espelta` («Escanda (espelta)») representa a los dos trigos vestidos, con las cifras de la espelta. Si algún día se separan, la escanda menor tendría más peso en el Hierro I y en los castros donde se ha hallado.
   - En **Castelinho** (Torre de Moncorvo, Portugal) predominan los **trigos desnudos**, con cebada y **mijo** (*Panicum miliaceum*) en menor cantidad (Seabra et al. 2020).
   - En **Vila do Touro**, de transición del Bronce Final al Hierro, se almacenaban sobre todo trigo desnudo y mijo, y algo de cebada (Tereso et al. 2020).
 - **[CONSENSO]** La cebada vestida es frecuente y la desnuda, rara (Crastoeiro).
@@ -271,7 +277,7 @@ Valores por 100 g de grano crudo y limpio (sin la cascarilla no comestible) de l
 
 | Cereal del juego | Entrada de la tabla | kcal/100 g | kcal/kg | Agua | Cómo se ha comprobado | Certeza |
 |---|---|---|---|---|---|---|
-| Escanda o espelta (`espelta`) | *Spelt, uncooked* (FDC 169745) | 338 (Wikipedia redondea a 340; 1410 kJ) | ≈ 3380 | 11 g | Ficha nutricional de Wikipedia en inglés («Spelt»), que enlaza la entrada FDC 169745; espejos de la base vistos en el buscador dan 338 | Dato de tabla comprobado en fuente secundaria |
+| Escanda o espelta (`espelta`, *T. spelta*) | *Spelt, uncooked* (FDC 169745) | 338 (Wikipedia redondea a 340; 1410 kJ) | ≈ 3380 | 11 g | Ficha nutricional de Wikipedia en inglés («Spelt»), que enlaza la entrada FDC 169745; espejos de la base vistos en el buscador dan 338 | Dato de tabla comprobado en fuente secundaria |
 | Trigo desnudo (`trigo_desnudo`) | *Wheat, hard red winter* (FDC 168890) | 327 | ≈ 3270 | 13,1 g | Ficha nutricional de Wikipedia en inglés («Wheat»), que enlaza FDC 168890; espejos en el buscador coinciden | Dato de tabla comprobado en fuente secundaria |
 | Cebada vestida, descascarillada (`cebada`) | *Barley, hulled* (FDC 170283) | 354 | ≈ 3540 | — | Solo resúmenes del buscador de espejos de la base; la tabla de Wikipedia «Cereal» da 159 kcal por ración de 45 g para la cebada (≈ 353/100 g), sin decir de qué forma | [SIN VERIFICAR] |
 | Mijo (`mijo`) | *Millet, raw* (FDC 169702), sin especie indicada | 378 | ≈ 3780 | — | Solo resúmenes del buscador de espejos; la tabla de Wikipedia «Cereal» da 170 kcal por 45 g (≈ 378/100 g) | [SIN VERIFICAR] |
