@@ -38,6 +38,8 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+_El 17-12 por la mañana, antes de responder a esta ronda, el director pidió conflictos realistas entre pueblos, castros y gente de a pie, en los que pueda intervenir y cambiar el desenlace, con el robo de ganado entre castreños raro, y que el monte vuelva si no se desbroza ni se recoge → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). Apunta a lo realista en la 23 y a empezar ya en la 26, pero no elige letra. Las preguntas de rumbo de los conflictos y del monte irán en la ronda siguiente, con la investigación de Iria y el diseño de Roi._
+
 ### Ronda 23–27 · La guerra y el mando (Roi, 17-12; `diseno/guerra.md` y `diseno/modos-de-juego.md` §4.10)
 
 _Responden a 0054: lo militar «desde cero, con más preguntas» (20) y el equilibrio del mando que pediste en la 19. Las cuatro primeras son de guerra; la 27, del mando. Ninguna bloquea el trabajo de esta semana, pero la 23, la 24 y la 26 deciden qué se programa primero de lo militar, y la 27, cómo se hace el «Mandar» de los encargos (etapa M1)._
