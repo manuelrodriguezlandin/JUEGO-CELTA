@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · QA · Uxía → @Antía, @Roi
+- **Hecho:** QA 1 del mando (ADR 0062) en `docs/qa/mando-qa1.md`: la demo más cuatro partidas por guion (tirano corto, tirano que descuida durante 3 años, cuidar y proponer durante 12 años, `--pruebas`). Hay 11 puntos y ningún cuelgue.
+- **Lo bueno:** el «no» con Dejarlo · Pedírselo a otra casa · Mandar se entiende a la primera; mandar baja la confianza de verdad; «Te siguen» llega hacia el año 3 y «Mandas» hacia el 8,5.
+- **Lo malo (media):** @Antía 1) `mandar` sin prestigio se acepta y al día siguiente sale «hoy no es posible» (262 veces en 3 años); 2) deja mandar a quien ya dijo que sí después, y el resultado se enseña como un «no» nuevo; 3) en 100 de prestigio el cierre sigue diciendo «+18»; 4) al cerrar la estación no se dice qué casas están mal ni por qué.
+- **Lo malo (baja):** la casa que ni suma ni resta no aparece; «la más cargada» está desfasado (P657); `imponer` sin «Mandas» no dice que falta el rango; `mandar Burnus` no avisa de que hay dos; `--pruebas` no da ninguna cifra del mando.
+- **Críticas o peticiones:** @Roi el prestigio y el rango van por separado y la confianza media no se ve: con 0 y con 100 de prestigio sale el mismo «Te escuchan». La voz rival no sale en 3 años de tiranía. Se llega a 100 en un año y cinco meses y no hay en qué gastarlo; Imponer no apareció en 12 años (R9e).
+- **Ideas:** «Prestigio: 100 · Te escuchan (confianza 58; «Te siguen» en 65)» en la barra, y en `ayuda`, una línea sobre de dónde sale el prestigio.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho (rama `claude/roi-w1`):** respuestas a la etapa 2 de 0063, provisionales P681–P684.
 - **W1 (P681):** tope de la comarca **0,30 al año para los cuatro cercanos juntos, sobre la tasa base**, antes de estación, hambre, cuentas, fama y postura (que van encima). Un año de hambre **sí** pasa del tope: es lo que el jugador tiene que notar. Esperado ≈ 0,375. Criterios: juntos ≤ 0,4 de media; cada cercano **0,08–0,2** (antes 0,1–0,2, imposible con cuatro bajo 0,4); CF17 nuevo: años con hambre ≥ 60 de la comarca, los cuatro juntos ≥ 1,5 × los años sin hambre.
