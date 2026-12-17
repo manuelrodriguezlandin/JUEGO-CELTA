@@ -6,7 +6,7 @@ Lo que elegiste en la 27a: el mando se gana cuidando a las casas y se gasta al i
 
 ```bash
 cmake --preset debug && cmake --build --preset debug
-./build/debug/sim/galsim_texto --guion sim/tests/guiones/mando.txt   # un año con un «no» mandado, ya jugado
+./build/debug/sim/galsim_texto --guion sim/tests/guiones/mando.txt   # tres años y medio con un «no» mandado, ya jugados
 ./build/debug/sim/galsim_texto                                       # jugarlo tú
 ```
 
@@ -35,14 +35,14 @@ Prestigio: 20 · Te escuchan
 Prestigio: 36 · Te escuchan
   - 21 de junio de 300 a. C.: al cerrar la estación, 8 casas están bien (comen, duermen bajo techo, sin cargar de más): +16 de prestigio.
   ...
-  - 20 de marzo de 299 a. C.: las casas confían más en ti (confianza media 56): «Te siguen». Te hacen caso: podrás zanjar las disputas entre casas.
+  - 21 de junio de 297 a. C.: las casas confían más en ti (confianza media 65): «Te siguen». Te hacen caso: podrás zanjar las disputas entre casas.
 ```
 
 ## En qué fijarte
 
 - **El precio depende de la casa:** de 5 (una casa que confía mucho en ti) a 15 (una que no), +3 si su razón era de peso («ya dimos bastante», la siega). A quien está en cama o con un niño de pecho no se le manda.
 - **Cuidar a las casas da libertad:** con las casas bien ganas unos 53 de prestigio al año, para mandar unas 5 veces (R9). Un tirano que manda cada «no» se queda sin prestigio, las casas dejan de escucharle y en 72 de cada 100 partidas de 20 años aparece una **voz rival** que habla por ellas (R11).
-- **El rango no sube el primer año:** las casas llegan con la confianza de antes; el rango se gana.
+- **El rango no sube el primer año:** las casas llegan con la confianza de antes (unos 55); el rango se gana. Cuidándolas, «Te siguen» (65) llega hacia el 3.º–5.º año y «Mandas» (85) hacia el 7.º–11.º (P656, provisional).
 
 ## Lo que aún no está
 

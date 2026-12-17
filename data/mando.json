@@ -88,19 +88,19 @@
       "id": "rango_te_siguen",
       "tipo": "parametro",
       "unidad": "confianza",
-      "valor": 55,
+      "valor": 65,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Desde aquí, «Te siguen» (P445)."
+      "nota": "Desde aquí, «Te siguen» (P445). 65 y no 55 (P656): las casas llegan con confianza ≈ 55 (40–70 de la asamblea) y quien cuida sube unos 3–4 puntos al año, así que «Te siguen» llega del 3.º al 5.º año en 16 de 20 partidas (R9d; con 55, en el 2.º)."
     },
     {
       "id": "rango_mandas",
       "tipo": "parametro",
       "unidad": "confianza",
-      "valor": 75,
+      "valor": 85,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Desde aquí, «Mandas» (P445; licencia creativa, §4.10.7)."
+      "nota": "Desde aquí, «Mandas» (P445; licencia creativa, §4.10.7). 85 y no 75 (P656): conserva el tramo de 20 puntos sobre «Te siguen»; quien cuida llega hacia el 7.º–11.º año (6 de 8 partidas de 15 años, sin medir con más)."
     },
     {
       "id": "confianza_casa_bien",
