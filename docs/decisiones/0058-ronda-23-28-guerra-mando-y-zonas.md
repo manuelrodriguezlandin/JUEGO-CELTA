@@ -1,0 +1,65 @@
+# 0058 · Ronda 23–28: guerra realista, peleas por momentos, lo militar por piezas, prestigio y zonas que se gastan
+
+- **Fecha:** 2026-12-17 (mañana)
+- **Quién decide:** el director
+- **Estado:** Decidida «por ahora». El director va a añadir matices; cuando lleguen, se añaden aquí sin cambiar las letras salvo que él lo diga.
+- **Preguntas:** 23, 24, 26, 27 y 28 de `pendientes.md`. Se presentaron numeradas del 1 al 5 en ese orden. La 25 sigue abierta.
+- **Relacionadas:** 0054 (ronda 18–22), 0055 (zonas y encargos), 0057 (conflictos y monte), `diseno/guerra.md`, `diseno/modos-de-juego.md` §4.10.
+
+## Mensaje literal
+
+> 1a, 2c, 3a, 4a, 5b por ahora esta bien asi pero hay matices que me gustaría añadir
+
+## Equivalencias
+
+| Respuesta | Pregunta | Letra |
+|---|---|---|
+| 1a | 23. ¿Cuánta guerra hay antes de que llegue Roma? | a (el estudio recomendaba la c) |
+| 2c | 24. ¿Cómo se juega una pelea en El común? | c ★ |
+| 3a | 26. ¿Cuándo empezamos lo militar? | a ★ |
+| 4a | 27. El mando en El común | a ★ |
+| 5b | 28. Las zonas de trabajo: ¿lo que traen se gasta? | b ★ |
+
+## Qué se decide
+
+1. **23 → a: guerra realista, rara y pequeña.**
+   - Robos de ganado de vez en cuando: con vecinos parientes, uno cada pocos años; con vecinos lejanos o enemistados, alguno al año.
+   - Incursiones pequeñas cuando hay agravios abiertos.
+   - Ninguna batalla grande hasta las coaliciones tardías y Roma.
+   - **No hay opción «Tiempos revueltos»** al empezar la partida: se queda en el archivo de `guerra.md`.
+   - Las campañas siguen trayendo su guerra escrita cuando toca, como el robo del capítulo 4 de la tutorial.
+   - Coincide con 0057: robo entre castreños, posible pero raro.
+   - Las frecuencias son de equilibrio, porque ningún texto da cifras, y se miden con W1 y W4 de `guerra.md`.
+2. **24 → c: mixta.**
+   - Los robos, las persecuciones y las incursiones pequeñas se juegan **por momentos**: 3–4 decisiones en tarjetas, y la simulación resuelve el choque con un relato corto.
+   - La defensa del castro, las incursiones que preparas, las coaliciones y Roma se juegan **en directo con pausa**.
+   - En cualquier choque se baja a luchar con una persona y se vuelve.
+   - Los dos caminos usan las mismas reglas de ánimo, heridas y terreno.
+   - Con 0057, los momentos son también donde el jugador interviene en un conflicto y cambia su desenlace.
+3. **26 → a: por piezas.**
+   - **Ya, en el núcleo y el texto:** los robos de ganado, la defensa mínima (posturas, plan por papeles, persecución) y los agravios, junto con los conflictos de 0057 (H1.6).
+   - **En Unreal, junto con la caza:** el combate de la persona.
+   - **Con la Fase 6:** las batallas en directo.
+4. **27 → a: prestigio y rangos.**
+   - **Prestigio de 0 a 100.**
+     - Sube cada estación con las casas bien y con los aciertos.
+     - Baja con las casas mal y con los errores.
+     - Se gasta al **Mandar** un encargo rechazado (5–15) o al imponer una votación perdida (20–40).
+   - **Cuatro rangos** según la confianza de las casas: «Te oyen», «Te escuchan», «Te siguen» y «Mandas». «Mandas» va al códice como licencia.
+   - **En cada «no»:** Dejarlo, Pedírselo a otra casa o Mandar, con su precio a la vista.
+   - Antía pide una herramienta de pruebas propia antes de integrarlo (R9 y R11).
+5. **28 → b: se gasta, y la gente se apaña sola, pero peor.**
+   - **La leña:** se quema cada noche. Sin zona, la gente va a por ella cuando la leñera queda para menos de 7 días, con horas perdidas. En un invierno duro hay noches de «fuego pobre», con más humo y catarros, y muy rara vez una casa sin fuego.
+   - **La piedra:** las obras gastan la del montón.
+   - **La bellota:** se guarda en el almacén.
+   - Aplica P510–P512. El gasto de leña por casa lo contrastó Iria el 17-12 y se queda (`trabajo-tiempos-y-rendimientos.md` §5.1).
+
+## Qué hace el estudio
+
+- **Roi:** pone `guerra.md` al día con la 23a (fuera «Tiempos revueltos») y diseña G1 (robos, defensa mínima y agravios) junto con los conflictos de 0057, con la investigación de Iria.
+- **Antía:** el gasto de leña, piedra y bellota de la 28b (P510–P512), y el prestigio con los rangos de la 27a en el «Mandar» de los encargos, con su herramienta de pruebas.
+- **Todos:** recoger los matices del director cuando lleguen y añadirlos aquí.
+
+## Matices del director
+
+_Pendientes: el director ha dicho que quiere añadir algunos._
