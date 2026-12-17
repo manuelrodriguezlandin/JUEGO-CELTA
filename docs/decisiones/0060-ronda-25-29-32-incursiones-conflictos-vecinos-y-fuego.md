@@ -72,3 +72,10 @@
   - redacta las entradas del códice de las tres licencias o reconstrucciones de esta ronda: mujer en una incursión, zanjar y quema del monte.
 - **Antía:** programa C1 con G1 (conflictos, robos y vecinos simplificados) y M1 del monte con el fuego cuando estén los diseños, después de 28b, de los arreglos de la QA 3 y de 27a, de la que depende «zanjar».
 - **Xoán:** la tarjeta de conflicto con «Zanjar» y su precio, los vecinos en el mapa ilustrado y el fuego del monte, cuando estén los diseños.
+
+## Orden de programación (director, 17-12, 13:30)
+
+Preguntado qué programa Antía tras los arreglos de Una vida (prestigio y conflictos, el monte y la quema, o los temas de las charlas), el director respondió: «prestigio y conflictos primero». Orden:
+1. Prestigio y rangos (27a, 0058), con su herramienta de pruebas (R9, R11).
+2. C1 con G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados.
+3. Después se decide entre M1 del monte con la quema y los temas de las charlas (M2).
