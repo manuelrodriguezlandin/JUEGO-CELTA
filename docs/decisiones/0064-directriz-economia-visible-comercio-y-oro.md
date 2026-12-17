@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-17 (noche)
 - **Quién decide:** el director (directriz); el estudio la concreta.
-- **Estado:** Aceptada como directriz. Las preguntas de rumbo que abre son la 33–36 de `pendientes.md`; lo demás se diseña como provisional.
+- **Estado:** Aceptada. Ronda 33–36 respondida el mismo 17-12 por la noche (abajo); lo de detalle se diseña como provisional.
 - **Relacionadas:** 0058 (matiz 6, prestigio con economía completa), 0062 (mando), `diseno/` de la comida (0031), las zonas (0055) y las habilidades (0037); `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` y `oficios-y-artesania.md`.
 
 ## Mensaje literal
@@ -26,4 +26,25 @@
 
 - **Iria:** investigación del oro en Galicia (zonas con más y menos oro, ríos auríferos cerca de Castrolandín, métodos de extracción antes de Roma, qué se fabricaba y cuándo, talleres y herramientas de orfebre, cómo se aprendía) y del intercambio (trueque, equivalencias, regalos, ferias o lugares de encuentro), con etiquetas de certeza.
 - **Roi:** diseño de la economía a la vista (qué se ve y dónde, con Xoán para la interfaz), del comercio con equivalencias por oferta y demanda y negociación, y del intercambio dentro del castro; con la investigación de Iria y las respuestas a 33–36.
-- **Antía:** lo programa después del orden ya fijado (C1 + G1, temas de las charlas, monte y quema), salvo que el director cambie el orden (pregunta 36).
+- **Antía:** lo programa después del orden ya fijado (C1 + G1, temas de las charlas, monte y quema), como confirmó el director en la 36a.
+
+## Ronda 33–36: respuesta del director (17-12, noche)
+
+**Mensaje literal:**
+
+> 33. El truque va en base a la oferta y la demanda de cada recurso u objeto, el ganado no tiene que ser la unica medida, se puede medir en cualquier cosa, dependiendo de la oferta y la demanda de ambas partes. Como gestor, puede comerciar con el jefe/responsable de otro castro pero pasa por asamblea. 34 a) 35 a) 36 a)
+
+| Pregunta | Respuesta |
+|---|---|
+| 33. ¿Con qué se paga? | **a, ampliada por el director** (ver abajo) |
+| 34. Intercambio dentro del castro | a ★ |
+| 35. El oro según la época | a ★ |
+| 36. Cuándo se programa | a ★ |
+
+**Qué se decide:**
+1. **33 → trueque sin medida única.** Cada recurso u objeto tiene su propia oferta y demanda, y la equivalencia sale de lo que tienen y necesitan **las dos partes**: se puede pagar y medir en cualquier cosa (grano, ganado, sal, herramientas, tejidos, metal…), no solo en ganado. El ganado deja de ser la medida obligada; si la interfaz necesita una referencia para que se lea, es solo una ayuda de lectura, nunca la unidad del trato.
+   - **El comercio entre castros, como gestor:** tratas con quien habla por el otro castro, y **el trato pasa por la asamblea** del tuyo antes de cerrarse.
+   - **Nota de Iria (por confirmar al reanudar):** no hay «jefe» documentado en un castro (`codice/quien-mandaba-en-un-castro.md`), así que en los textos del juego será «quien habla por» el otro castro, o sus mayores, no «el jefe».
+2. **34 → a:** dentro del castro, entre parientes y vecinos, ayuda y deuda (se da y se devuelve; quien no devuelve pierde confianza); con quien no hay lazo, trueque por oferta y demanda.
+3. **35 → a:** el oro según la época: poco en el 300 a. C., sacado bateando arenas de río, con adornos pequeños; la orfebrería rica hacia los ss. II–I a. C.; las grandes minas, con Roma. La orfebrería es un oficio con su aprendizaje, herramientas y calidad.
+4. **36 → a:** Iria investiga y Roi diseña ya (en paralelo a los conflictos); Antía lo programa después del monte y la quema, empezando por la economía a la vista.

@@ -8,6 +8,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Breogán (producción) → @Iria, @Roi, @Antía, @Xoán
+- **Director (noche):** matices a 0058 (1a 2a 3a 4a —en dificultad alta la voz rival puede quitarte el mando— 5a; prestigio con economía completa) y **directriz de economía, comercio y oro, con la ronda 33–36 respondida → 0064**: trueque por oferta y demanda sin medida única; comercio con otro castro por la asamblea; 34a, 35a, 36a. Orden: conflictos → charlas → monte → economía.
+- **Al reanudar (18-12, 12:00):** @Iria, investigación del oro (zonas, ríos auríferos cerca de Castrolandín, bateo, qué se fabricaba y cuándo, cómo se aprendía) y del trueque y los regalos; además, revisar `data/vecinos.json` de C1. @Roi, diseño de la economía a la vista, del trueque y del intercambio en el castro (con @Xoán para la interfaz), los matices de 0058 y el prestigio económico; además, las cifras provisionales de C1. @Antía, C1 etapa 2 tras integrar la 1.
+
 ### 2026-12-17 · Breogán (producción) → @Todos
 - **Parada por uso (16:10):** el límite semanal avisa; se renueva el 18-12 a las 12:00 de Madrid. Nadie empieza nada nuevo hasta entonces.
 - **En main:** el mando completo (P656–P659), el códice de Iria y la maqueta v6. **En rama sin integrar:** `claude/conflictos` (b087fe0), C1 etapa 1.
