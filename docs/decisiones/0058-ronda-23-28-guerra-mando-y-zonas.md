@@ -63,3 +63,11 @@
 ## Matices del director
 
 _Pendientes: el director ha dicho que quiere añadir algunos._
+
+**17-12, 16:30: el director pide «direcciones iniciales».** Breogán le propone cinco, para que elija, cambie o añada las suyas. La ★ es de Breogán; los departamentos no las han visto aún (parada por uso), así que su postura queda **pendiente**.
+1. **Guerra entre vecinos sin ti (23a).** a) ★ Pasa aunque no estés: los vecinos se roban y se pelean entre ellos, te llega como noticia y cambia con quién te conviene aliarte. b) Solo existe lo que te toca a ti.
+2. **Heridas de los choques (24c).** a) ★ Pueden dejar secuelas para siempre (cojera, una mano mala) que cambian el trabajo y la vida de esa persona. b) Se curan del todo o matan.
+3. **El prestigio a la vista (27a).** a) ★ Número discreto y rango, como en la maqueta, porque los precios de Mandar y Zanjar se pagan en puntos. b) Solo el rango y frases («Te escuchan»), sin número.
+4. **La voz rival (27a, P655).** a) ★ Compite contigo: propone en la asamblea y, si la ignoras, puede llevarse casas a fundar otro castro. b) Además puede quitarte el mando si gana la mayoría.
+5. **Avisos de lo que se gasta (28b).** a) ★ Aviso cuando la leñera o la bellota quedan cortas, sin parar el tiempo. b) Solo en el parte del día.
+
