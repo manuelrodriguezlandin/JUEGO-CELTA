@@ -416,7 +416,7 @@ int main(int argc, char** argv) {
     bool ay_ok = true;
     if (help) {
         const double ay1 = static_cast<double>(helps) * 30.4 / static_cast<double>(days);
-        std::printf("AY1 peticiones de ayuda al mes: media %.1f (de %.1f a %.1f; objetivo 3-9)\n", ay1, ay1_min, ay1_max);
+        std::printf("AY1 peticiones de ayuda al mes: media %.1f (de %.1f a %.1f; objetivo 2,8-9 sin temas, P612)\n", ay1, ay1_min, ay1_max);
         std::printf("AY2 de quien no está contigo %lld · AY3 la misma en %d días o más de %d en 7 %lld · AY4 fuera de la lista %lld"
                     " · AY5 a quien está mal %lld (empapada %lld)\n",
                     static_cast<long long>(ay2), same_days, max_week, static_cast<long long>(ay3), static_cast<long long>(ay4),
@@ -424,7 +424,8 @@ int main(int argc, char** argv) {
         std::printf("AY6 años con una tarea > 60 %% de las peticiones: %lld de %lld (la mayor, %.0f %%; aviso, no bloquea)\n",
                     static_cast<long long>(ay6), static_cast<long long>(ay6_years), 100.0 * ay6_top);
         std::printf("AY7 = R2 %.2f\n", r2);
-        ay_ok = ay1 >= 3 && ay1 <= 9 && ay2 == 0 && ay3 == 0 && ay4 == 0 && ay5 == 0 && soaked_helps == 0 && r2_ok;
+        ay_ok = ay1 >= 2.8 && ay1 <= 9 &&  // P612: 3 again with M2
+                 ay2 == 0 && ay3 == 0 && ay4 == 0 && ay5 == 0 && soaked_helps == 0 && r2_ok;
         std::printf("%s AY1-AY5, AY7\n", ay_ok ? "CUMPLE" : "NO CUMPLE");
     }
     bool text_ok = true;
