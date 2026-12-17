@@ -125,7 +125,7 @@ inline constexpr std::uint32_t kConversation = 30;
 // object = whom, value = 1 yes / 0 no | reason << 8 (talk_code::kNo...).
 inline constexpr std::uint32_t kHelpAsked = 31;
 // kApproach: in "Una vida", someone comes up to the led person (ADR 0053,
-// P461). subject = who comes, object = the led person, value =
+// P474). subject = who comes, object = the led person, value =
 // approach_code::value(motive, slot) (life.hpp).
 inline constexpr std::uint32_t kApproach = 32;
 

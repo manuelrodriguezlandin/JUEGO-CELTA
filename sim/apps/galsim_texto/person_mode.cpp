@@ -433,7 +433,7 @@ void TextGame::show_slot(std::ostream& out) {
                     ? " (bajo el abrigo no hay dónde secarse con este temporal).\n"
                     : " («secarse» para volver a secarte antes de seguir).\n");
     }
-    // Who comes up to her in this slot (Una vida, P461).
+    // Who comes up to her in this slot (Una vida, P474).
     for (const TimeCut& c : cuts_in(slot_)) {
         if (c.kind == cut_code::kApproach) out << approach_words(static_cast<PersonId>(c.who), c.detail) << "\n";
     }
@@ -914,7 +914,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
 // ---------------------------------------------------------------- Una vida (ADR 0053)
 
 std::vector<PersonId> TextGame::cards() const {
-    // Three people of different houses (P463, provisional): the head of the
+    // Three people of different houses (P476, provisional): the head of the
     // largest house, a grown woman who is not a head, and a youth.
     std::vector<PersonId> pool;
     for (const PersonId id : world_.people().living()) {

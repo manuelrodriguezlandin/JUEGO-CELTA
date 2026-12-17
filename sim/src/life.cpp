@@ -69,7 +69,7 @@ std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t person, std::int64
     return hash_mix(hash_mix(hash_mix(kHashSeed, kLifeStreamTag | purpose), person), static_cast<std::uint64_t>(day));
 }
 
-// Where each motive may happen, first choice first (P461).
+// Where each motive may happen, first choice first (P474).
 constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlotsOf = {{
     {-1, -1},  // none
     {0, 1},    // care for me: before going out
@@ -240,7 +240,7 @@ void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
             }
         }
     }
-    // The house shortest of food asks hers, if hers has to spare (P461). The
+    // The house shortest of food asks hers, if hers has to spare (P474). The
     // houses are only worked out on the days the motive's draw comes up (the
     // same stream draw_approaches will use), so it costs a quarter.
     Rng draw = world.stream(stream_key(approach_code::kFood, led_, for_day));
@@ -290,7 +290,7 @@ void LifeSystem::draw_approaches(World& world) {
     const auto pick = [](const std::vector<PersonId>& from, Rng& rng) {
         return from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
     };
-    // The motives in priority order, each once a day at most (P461).
+    // The motives in priority order, each once a day at most (P474).
     for (std::uint8_t motive = approach_code::kCareForMe; motive <= approach_code::kHelp; ++motive) {
         if (count >= p.max_per_day) break;
         Rng rng = world.stream(stream_key(motive, led_, today));

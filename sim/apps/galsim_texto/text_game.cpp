@@ -675,7 +675,7 @@ void TextGame::intro(std::ostream& out) {
         << " el " << castro_ << ".\n"
         << "Escribe «ayuda» para ver qué puedes hacer.\n";
     if (vida()) {
-        // Una vida: no organiser's report; first, who you are (§3, P463).
+        // Una vida: no organiser's report; first, who you are (§3, P476).
         out << "Juegas «Una vida»: eres una persona de " << settlement_name(castro_)
             << ". No mandas en el castro: vives, trabajas y hablas con los tuyos.\n";
         show_cards(out, false);

@@ -12,7 +12,7 @@
 //    orders), the person is chosen with order 606 and may keep routines of
 //    their own ("mis tardes", order 605).
 //
-// Every day of "Una vida", the people who come up to the led person (P461):
+// Every day of "Una vida", the people who come up to the led person (P474):
 // who, in which slot and why, from what the core already knows (an ill
 // housemate, a house short of food, the eve of the assembly, someone who
 // works at the same place...). They are drawn from the start-of-day state
@@ -21,7 +21,7 @@
 // "LIFE"), so no decision of the day changes them and nobody else's
 // randomness moves. They are recorded as event_kind::kApproach.
 //
-// What cuts the time (§7.2, P425; P462): life_cuts() for the day the led
+// What cuts the time (§7.2, P425; P475): life_cuts() for the day the led
 // person lived and common_cuts() for "seguir hasta aviso" in El común. Pure
 // functions of a lived day: front-ends (the text, later Unreal) use them to
 // stop the compressed time and say why.

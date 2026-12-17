@@ -180,7 +180,7 @@ private:
 
     // "Una vida" (ADR 0053, in person_mode.cpp): the game is one person's.
     bool vida() const noexcept { return life_ != nullptr && life_->mode() == play_mode::kLife; }
-    // The three cards of «¿Quién eres?» (P463) and «ver-todos».
+    // The three cards of «¿Quién eres?» (P476) and «ver-todos».
     std::vector<PersonId> cards() const;
     void show_cards(std::ostream& out, bool all);
     bool execute_choose(const std::string& command, std::span<const std::string_view> rest, std::ostream& out);
@@ -188,7 +188,7 @@ private:
     std::vector<TimeCut> cuts_in(std::size_t slot) const;
     std::string cut_words(const TimeCut& cut) const;
     std::string approach_words(PersonId who, std::uint8_t motive) const;
-    // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P464): slot after
+    // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P477): slot after
     // slot until a cut, the night or what they wait for.
     enum class Run { kFollow, kUntilDone, kWaitPerson, kWaitRain, kWaitNight };
     void run(Run how, PersonId whom, std::ostream& out);
@@ -216,7 +216,7 @@ private:
     std::string rest_words(Fixed level, bool female) const;
     // The head of a person's house as the assembly and «gente» say it (QA 3 of 0050).
     PersonId house_head(PersonId member) const;
-    // The hunger of the led person in words, from the first day (P460, provisional); empty if none.
+    // The hunger of the led person in words, from the first day (P473, provisional); empty if none.
     std::string hunger_words(bool female) const;
     // "Descansar, labrar, …" and "casa, castro, …" for the help and the errors (QA 4).
     std::string activity_list() const;
