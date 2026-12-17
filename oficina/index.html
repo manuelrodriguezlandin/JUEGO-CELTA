@@ -158,20 +158,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín (agenda, asamblea, comida, habilidades, construcción, necesidades, salud, zonas, mando y los dos modos); conflictos con los vecinos (C1) en marcha y la economía a la vista diseñada",
- "actualizado": "2026-12-17 22:40",
- "siguiente": "Antía arregla el ganado que se acaba solo (H1.5), luego P681–P682, los fallos de la QA del mando y la etapa 3 de C1. Roi decide lo de diseño de la QA del mando; Iria, la escanda y la cifra del oro del río (38b). Ninguna pregunta abierta al director.",
+ "actualizado": "2026-12-18 00:10",
+ "siguiente": "Antía programa las reglas del ganado (herencia, dote y rehacer el rebaño, P692–P694); después, la etapa 3 de C1. Uxía repite la QA del mando sobre los arreglos. Ninguna pregunta abierta al director.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar y coordinar (noche del 17-12)",
-   "ultimo_mensaje": "Economía de la maqueta y C1 etapa 2 en main.",
+   "tarea": "Integrar y coordinar (noche del 17 al 18-12)",
+   "ultimo_mensaje": "Mando arreglado, ganado arreglado y M2 preparado, en main.",
    "entregas": [
-    "C1 etapas 1 y 2 en main",
-    "Maqueta v7 de la economía actualizada",
-    "Economía, oro y trueque en main"
+    "Arreglos del mando en main",
+    "Ganado arreglado (ADR 0067) en main",
+    "Maqueta: aro del rango y cierre"
    ],
    "actualizado": "2026-12-17"
   },
@@ -180,12 +180,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Por qué el ganado de la comida se acaba solo (H1.5)",
-   "ultimo_mensaje": "Vecinos y robo de ganado hechos; el rebaño baja solo incluso sin vecinos.",
+   "tarea": "Reglas del ganado: herencia, dote y rehacer el rebaño (P692–P694)",
+   "ultimo_mensaje": "Arreglos de la QA del mando en main: 0 «hoy no es posible» (antes 262); R17 cumple.",
    "entregas": [
-    "C1 etapa 2: vecinos y robo de ganado",
-    "C1 etapa 1: datos y cargadores",
-    "Mando de El común, 27a (en main)"
+    "Arreglos de la QA 1 del mando (P685–P691)",
+    "El ganado ya no se acaba solo (ADR 0067)",
+    "C1 etapa 2: vecinos y robo de ganado"
    ],
    "actualizado": "2026-12-17"
   },
@@ -194,12 +194,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Maqueta v7 de la economía hecha",
-   "ultimo_mensaje": "Seis pantallas de economía; el ganado ya va en la proporción del núcleo.",
+   "tarea": "Aro del rango y cierre de estación en la maqueta",
+   "ultimo_mensaje": "El aro se llena con la confianza media hacia el siguiente rango.",
    "entregas": [
+    "Aro del rango y cierre de estación (76–77)",
     "Maqueta v7: despensa, trueque y trato",
-    "Maqueta v6: pleito, vecinos y robo",
-    "Cabecera de granito con petroglifo"
+    "Maqueta v6: pleito, vecinos y robo"
    ],
    "actualizado": "2026-12-17"
   },
@@ -207,9 +207,9 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "libre",
-   "tarea": "QA 1 del mando hecha",
-   "ultimo_mensaje": "Prestigio y rango van por separado y no se entiende; arriba aburre.",
+   "estado": "trabajando",
+   "tarea": "QA 2 del mando, sobre los arreglos",
+   "ultimo_mensaje": "Repite los tiranos y el «cuidar 12 años».",
    "entregas": [
     "QA 1 del mando (11 puntos)",
     "QA 4 de Una vida",
@@ -222,12 +222,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Decisiones de la QA del mando (P685–P691)",
-   "ultimo_mensaje": "El tirano se nota: rencor de los parientes y voz rival que nace del rencor.",
+   "tarea": "Reglas del ganado y puntos de las charlas",
+   "ultimo_mensaje": "Herencia, dote y rehacer el rebaño (P692–P694); lunas y nacimiento en M2 (P695–P701).",
    "entregas": [
-    "QA del mando: P685–P691 y R17",
-    "Economía con 37–39",
-    "Tope de W1, CF20 y W17 (P681–P684)"
+    "Reglas del ganado (P692–P694)",
+    "Puntos de M2 (P695–P701)",
+    "QA del mando: P685–P691 y R17"
    ],
    "actualizado": "2026-12-17"
   },
@@ -236,18 +236,26 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Escanda y oro del río (38b)",
-   "ultimo_mensaje": "0,3 g por jornada en verano: sigue siendo reconstrucción, sin licencia.",
+   "tarea": "Frases de las charlas (M2) y revisiones",
+   "ultimo_mensaje": "330 frases en 49 plantillas y 62 condiciones; textos del mando aptos.",
    "entregas": [
-    "Oro del río de Castrolandín (38b)",
-    "Escanda: la espelta y la escaña",
-    "Revisión de la maqueta v7"
+    "Banco de frases de M2",
+    "Revisión de los textos del mando",
+    "Reglas del ganado: aptas (P692–P694)"
    ],
    "actualizado": "2026-12-17"
   }
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-18",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "En main: arreglos del mando (P685–P691, R17 cumple), ganado que ya no se acaba solo (ADR 0067), aro del rango en la maqueta y banco de frases de M2."
+  },
   {
    "fecha": "2026-12-17",
    "autor": "Roi",
@@ -281,15 +289,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Breogán"
    ],
    "texto": "El ganado de la comida se acaba solo, sin vecinos: de 48 ovejas y cabras a 7 en 20 años. Lo busco y lo arreglo con un criterio a 50 años."
-  },
-  {
-   "fecha": "2026-12-17",
-   "autor": "Iria",
-   "para": [
-    "Xoán",
-    "Breogán"
-   ],
-   "texto": "Maqueta v7 apta con cambios hechos; el ganado, en la proporción de los datos (lo hizo Xoán)."
   }
  ]
 }
