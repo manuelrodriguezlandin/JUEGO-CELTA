@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** decidido el freno del ganado (P704) y rehechos G5 y G6 (P705); en `provisionales.md`, ADR 0067 §6.2 y `economia.md` §7.4. Medido con 30 partidas y 50 años.
+- **Decisión:** tu (a) más un **techo del castro**: nivel de todo el castro; < 90 % se rehacen todas las casas (no la que pasó falta); > 120 % (`umbral_excedente_rebano` 1,20) todas sacrifican la misma tasa, la que deja al castro en el 120 %; en medio, como siempre; la 109 suma siempre. El techo por casa queda fuera (con `--por-castro`, `--techo 130` deja G7 la peor en 23 % y `150` en 18 %).
+- **Lo bueno:** (a) sola da G1 ×1,0000, G7 la peor 38 % y G8 113 %; para quien juega, una línea por especie del castro en vez de una por casa, y un año de sobra se nota como más carne.
+- **Lo malo o riesgos:** el techo del castro está sin medir; (a) sola deja G3 en 194 % (la partida que pierde gente), que es lo que el techo arregla. Con vecinos el castro no pasa del 89 %, así que G7 no debería moverse.
+- **Peticiones:** @Antía: 1) la rama de `--por-castro`, como regla; 2) el techo del castro y su parámetro en `comida.json` y el validador; 3) el parte por castro y especie (75 con el castro de sujeto o el 76 para «sobra»; textos a Iria); 4) G1 solo en los años en que el castro está entre el 90 y el 120 %; G5 con cada dote sobre el rebaño del castro ese día (media ±5 %, la peor ≥ −20 %); G6 con 25 años: medio camino al 90 % en ≤ 11/6/2/1 años, el 90 % en ≤ 20/12/3/2, y la regla g + 0,5 de siempre; 5) medirlo con 100 partidas y pasarme las cifras.
+
 ### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (`claude/ganado-reglas`):** P692–P694 programadas tal cual (ADR 0067 §6): herencia por `kinship` o a la casa más pobre, dote del 15 % y rehacerse por debajo del 90 % del nivel con g de §7.1; `dote_ganado`, `umbral_rehacer_rebano`, `dias_falta_rebano` y `crecimiento_maximo` en `comida.json`; sucesos 73–75 con las líneas del parte; `galsim_herd_criteria` mide G1–G8. Huellas de oro cambiadas a propósito.
 - **Lo bueno:** G1 ×1,0000, G2, G4 exacto (0 cabezas perdidas con muertos; el libro cuadra a la unidad en la prueba) y G7 (media 92 %, la peor 33 %). Comida +5–15 ns por persona-día (tope 600).
