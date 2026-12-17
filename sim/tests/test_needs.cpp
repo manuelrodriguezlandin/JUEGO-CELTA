@@ -139,6 +139,7 @@ TEST_CASE("The needs data loads and the loader explains what is wrong (ADR 0047)
 TEST_CASE("Without the needs the founding keeps the golden hash of before them (ADR 0047)") {
     FoundingOptions off;
     off.needs = false;
+    off.zones = false;  // P510: the zones, on in the founding since, are off as before them
     FoundingSetup setup = create_founding(20261211, from_bce(300), kDataDir, off);
     REQUIRE_MESSAGE(setup, setup.error);
     CHECK_FALSE(setup.needs->has_state());
@@ -180,6 +181,21 @@ TEST_CASE("The needs are deterministic and survive save, load and continue (N11)
     restored.step_days(200);
     CHECK(restored.state_hash() == a.world->state_hash());
     CHECK(systems.needs->state_hash() == a.needs->state_hash());
+}
+
+TEST_CASE("Tomorrow's weather is the weather of the next day, across the agricultural year (P593)") {
+    FoundingSetup a = create_founding(5, from_bce(300), kDataDir);
+    REQUIRE(a);
+    int storms = 0;
+    for (int d = 0; d < 400; ++d) {
+        const DayWeather tomorrow = a.needs->weather_tomorrow(*a.world);
+        a.world->step_days(1);
+        const DayWeather& today = a.needs->weather_today(*a.world);
+        // The modifiers of the year are drawn on 1 October: the day before, tomorrow has none.
+        if (a.world->date().day_of_year != a.food->data().climate.year_start_day) CHECK(tomorrow == today);
+        if (today.rain[agenda_code::kAfternoon] == weather_code::kStorm) ++storms;
+    }
+    CHECK(storms > 0);
 }
 
 TEST_CASE("Rest goes down with work and up with the night, and the readers see the morning (P375, P379)") {

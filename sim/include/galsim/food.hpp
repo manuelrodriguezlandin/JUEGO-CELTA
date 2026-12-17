@@ -401,6 +401,9 @@ public:
     // the house's food (ledger "wild"), and whoever is away on an errand eats
     // what they carried (both meals, from the house).
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The houses (lowest member) whose acorn store filled today with what the
+    // zones brought (P592; derived, read by the zones the same day).
+    std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
     // Share in % of their need a person ate on the last day processed (derived,
     // not saved): their meals x the house's ration. 100 for someone the food
     // did not process.
@@ -473,6 +476,7 @@ private:
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
+    std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1

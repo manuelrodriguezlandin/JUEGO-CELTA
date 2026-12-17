@@ -17,6 +17,8 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/weather.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/zones.hpp"
 #include "text_game.hpp"
@@ -853,6 +855,130 @@ std::string TextGame::zone_event_line(const Event& e) const {
         default:
             return {};
     }
+}
+
+// ------------------------------------------------------------------ the woodpile (P510, P517)
+
+std::string TextGame::wood_bar() const {
+    if (zones_ == nullptr || !zones_->enabled_for(castro_)) return {};
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    const std::int64_t days = zones_->wood_days(castro_, month);
+    if (days < 0) return {};
+    const ZoneKind& wood = zones_->data().kinds[kWood];
+    const bool winter = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
+    if (!winter && days >= 14) return {};
+    std::string line = days == 0 ? "Leña: la leñera está vacía" : "Leña: para unos " + days_text(days);
+    if (days < 5) line += " (¡poca! van a por ella por su cuenta; una zona de leña lo evita)";
+    // P593: the afternoon before a storm (the world stands at the end of the
+    // day lived) with the woodpile under 2 days: tomorrow night some houses
+    // may have no fire, and an order given now still arrives in time.
+    if (needs_ != nullptr && days < 2 &&
+        needs_->weather_tomorrow(world_).rain[agenda_code::kAfternoon] == weather_code::kStorm) {
+        line += "\nViene temporal y no hay leña seca: mañana por la noche puede haber casas sin fuego (sube la gente de la zona de leña o marca una).";
+    }
+    return line;
+}
+
+std::vector<std::pair<std::int64_t, std::string>> TextGame::firewood_lines(std::span<const Event* const> events) const {
+    std::vector<std::pair<std::int64_t, std::string>> out;
+    if (events.empty()) return out;
+    const auto names = [](const std::vector<std::string>& v) {
+        std::string text;
+        for (std::size_t i = 0; i < v.size(); ++i) text += (i == 0 ? "" : i + 1 == v.size() ? " y " : ", ") + v[i];
+        return text;
+    };
+    // Whoever went for wood: the first day with names, and how many afternoons in all.
+    std::int64_t run_first = -1;
+    std::int64_t run_days = 0;
+    std::string run_names;
+    // Poor fire by house (nights), from its first night; nights without fire, one by one.
+    std::vector<std::pair<PersonId, std::int64_t>> poor;  // house, nights
+    std::int64_t poor_first = -1;
+    struct NoFire {
+        std::int64_t day;
+        std::uint8_t cause;
+        std::vector<std::string> houses;
+    };
+    std::vector<NoFire> none;
+    for (const Event* e : events) {
+        const auto what = static_cast<std::uint8_t>(e->value & 0xFF);
+        if (what == kWoodRun) {
+            ++run_days;
+            if (run_first >= 0) continue;
+            run_first = e->day;
+            std::vector<std::string> who{plain_name(e->subject)};
+            if (e->object != kNobody) who.push_back(plain_name(e->object));
+            const std::int64_t more = (e->value >> 8) - static_cast<std::int64_t>(who.size());
+            if (more > 0) who.push_back(more == 1 ? std::string("otra persona") : std::to_string(more) + " más");
+            run_names = names(who);
+        } else if (what == kWoodPoor) {
+            if (poor_first < 0) poor_first = e->day;
+            auto it = std::find_if(poor.begin(), poor.end(), [&](const auto& p) { return p.first == e->subject; });
+            if (it == poor.end()) {
+                poor.emplace_back(e->subject, 1);
+            } else {
+                ++it->second;
+            }
+        } else if (what == kWoodNone) {
+            const auto cause = static_cast<std::uint8_t>((e->value >> 8) & 0xFF);
+            auto it = std::find_if(none.begin(), none.end(), [&](const auto& n) { return n.day == e->day && n.cause == cause; });
+            if (it == none.end()) {
+                none.push_back({e->day, cause, {}});
+                it = none.end() - 1;
+            }
+            it->houses.push_back(plain_name(e->subject));
+        }
+    }
+    // Nights without fire: one line a day and cause.
+    for (const NoFire& n : none) {
+        const std::string who = std::string(n.houses.size() == 1 ? "la casa de " : "las casas de ") + names(n.houses) +
+                                (n.houses.size() == 1 ? " pasa" : " pasan") + " la noche sin fuego";
+        out.emplace_back(n.day, n.cause == kNoFireStorm ? "el temporal os pilla sin leña seca: " + who + "."
+                                                        : who + " (no queda nadie sano en casa para traer tojo).");
+    }
+    if (run_first >= 0) {
+        out.emplace_back(run_first, "falta leña: van a por ella " + run_names +
+                                        (run_days > 1 ? " (y así " + std::to_string(run_days) + " tardes hasta hoy)" : "") + ".");
+    }
+    if (!poor.empty()) {
+        std::vector<std::string> houses;
+        std::int64_t nights = 0;
+        for (const auto& [house, n] : poor) {
+            houses.push_back(plain_name(house) + (n > 1 ? " (" + std::to_string(n) + " noches)" : ""));
+            nights += n;
+        }
+        out.emplace_back(poor_first, std::string(poor.size() == 1 ? "en casa de " : "en las casas de ") + names(houses) +
+                                         (nights == 1 ? " arde" : " arde a veces") + " leña verde o tojo, que se va en nada: humo y poco calor.");
+    }
+    return out;
+}
+
+std::string TextGame::acorn_bar() const {
+    if (zones_ == nullptr || food_ == nullptr || !zones_->enabled_for(castro_) || !food_->enabled_for(castro_)) return {};
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    if (month > 2 && month < 9) return {};  // October to March
+    std::int64_t acorns = 0;
+    std::int64_t need = 0;
+    for (const HouseFood& h : food_->houses(world_, castro_)) {
+        acorns += h.acorns;
+        need += h.need_day;
+    }
+    if (acorns <= 0 || need <= 0) return {};
+    const std::int64_t weeks = acorns / (need * 7);
+    return weeks < 1 ? std::string("Bellota en el almacén: menos de una semana")
+                     : "Bellota en el almacén: unas " + std::to_string(weeks) + (weeks == 1 ? " semana" : " semanas");
+}
+
+std::string TextGame::acorn_full_line(const Event& e) const {
+    return "el almacén de bellota de la casa de " + plain_name(e.subject) + " está lleno: este otoño ya no vuelven al robledal.";
+}
+
+std::string TextGame::acorn_year_line(const Event& e) const {
+    const std::int64_t f = e.value;  // hundredths
+    if (f >= 130) return "este año los robles vienen cargados de bellota.";
+    if (f < 30) return "este año apenas hay bellota en los robles.";
+    if (f < 70) return "este año hay poca bellota.";
+    return "este año hay bellota como otros años.";
 }
 
 }  // namespace galsim::text

@@ -64,6 +64,7 @@ class ConstructionSystem;
 class DemographySystem;
 class FoodSystem;
 class SkillsSystem;
+class ZonesSystem;
 
 namespace needs_code {
 // Places to sleep ("dormir" records, fixed ids; P377). The first five are the
@@ -180,6 +181,11 @@ struct NeedsParams {
     std::int32_t elder_age = 65;  // edad_vieja
     Fixed cold_mult;  // frio_catarro
     Fixed cold_mult_much;  // frio_catarro_mucho
+    // The hearth of the night (P510): a poor fire (wet wood, gorse) and none.
+    Fixed poor_fire_c;       // fuego_pobre_c: degrees lost
+    Fixed poor_fire_cold;    // fuego_pobre_catarro: catarro and mal de pecho x this
+    Fixed poor_fire_dry;     // fuego_pobre_secar: drying at home takes this times longer
+    Fixed no_fire_c;         // sin_lena_c: degrees lost (and nothing dries at home)
     std::int32_t very_cold_night = 8;  // umbral_noche_muy_fria
     std::int32_t cold_days_min = 5;  // catarro_dias_min
     std::int32_t cold_days_max = 9;  // catarro_dias_max
@@ -360,6 +366,13 @@ public:
     // The skills (owned by the same world, may be null): the curar of whoever
     // cares lowers the daily risk of the mal de pecho (§28.2).
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
+    // The zones (P510, may be null): the hearth each house has tonight, from
+    // the woodpile as the zones left it yesterday (zone_code::kFire...): a
+    // poor fire loses fuego_pobre_c, dries slower and its smoke raises the
+    // catarro; no fire loses sin_lena_c and dries nothing at home.
+    void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The hearth of a person's house tonight (zone_code::kFireFull without zones).
+    std::uint8_t hearth_of(const World& world, PersonId id) const noexcept;
     // Whom the mal de pecho killed at the end of yesterday (ascending ids):
     // the demography records each death first thing today, before the food
     // and the others read the day (death_cause::kRespiratory), so every
@@ -368,6 +381,9 @@ public:
     // Today's weather (weather.hpp), the same for every castro of the district;
     // a dry day without the food. Known before the agenda plans.
     const DayWeather& weather_today(const World& world) const;
+    // Tomorrow's weather (for the text's warnings; the modifiers of the year
+    // as the food has them today). Derived, outside the hash.
+    const DayWeather& weather_tomorrow(const World& world) const;
     // In bed or at home with fever (yesterday's state): the agenda leaves them
     // resting at home, without fixed tasks (§27.1, §28.1).
     bool bedridden(PersonId id) const noexcept;
@@ -439,6 +455,7 @@ private:
         std::int32_t contagious = 0;    // contagious people who sleep in the house (yesterday's state)
         PersonId first = kNobody;       // the lowest of them
         std::int32_t able_carers = 0;   // of the minding age and not in bed
+        std::uint8_t hearth = 0;        // tonight's fire (zone_code::kFire...; P510)
     };
     // Today's orders of a led person (602, 604), or nullptr.
     struct DayOrders {
@@ -466,11 +483,13 @@ private:
     std::uint8_t reap_activity_ = agenda_code::kNone;  // "segar_trillar"
     std::vector<Fixed> extras_;  // scratch of on_day: the norm 104 cost by settlement
     const SkillsSystem* skills_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
     std::uint8_t forest_place_ = agenda_code::kNone;  // "bosque"
     std::array<DayCosts, 12> costs_{};  // by month, from the agenda's slot minutes
     std::array<Fixed, needs_code::kSites> walk_{};  // the cost of the walk from each place to sleep
     TestOptions test_;
     mutable DailyWeather weather_;  // derived cache, never saved
+    mutable DailyWeather tomorrow_;  // the same, for weather_tomorrow
     std::vector<HouseHealth> houses_;  // scratch of on_day
     std::vector<PersonId> locals_;     // scratch of on_day: the living of castros with needs
     struct Dawn {

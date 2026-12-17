@@ -58,6 +58,6 @@ R6 2.ª parte: con la zona no se puede cazar de más (el cupo para a la gente), 
 ## Lo que falta
 
 - La cosecha de los campos sigue saliendo de la superficie: la zona organiza y ahorra camino, pero no siembra más.
-- La leña la queman las casas (punto 3), pero el frío de las necesidades aún no depende de que haya; la piedra se acumula en el montón y la construcción aún no la gasta.
+- ~~La leña la queman las casas (punto 3), pero el frío de las necesidades aún no depende de que haya; la piedra se acumula en el montón y la construcción aún no la gasta.~~ Hecho en ADR 0059 (28b): fuego pobre y sin fuego, la gente va a por leña, el barro sale del montón y la bellota se guarda.
 - La caza da kcal continuas hasta H1.5 (poblaciones θ-logísticas por especie).
 - Revisión de Iria: nombres de sitios, líneas de lo que se ve, temporadas y cupos. Equilibrio del mando mixto: Roi.

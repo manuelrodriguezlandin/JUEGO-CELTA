@@ -229,6 +229,10 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
             return r.where + ": \"carga_kg\" must be in 1..200";
         }
         if (!month_mask(r.value->find("meses"), m.month_mask)) return r.where + ": \"meses\" must be months 1-12";
+        if (const json::Value* pile = r.value->find("del_monton")) {
+            if (!pile->is_bool()) return r.where + ": \"del_monton\" must be true or false";
+            m.from_pile = *pile->as_bool();
+        }
         if (!fixed_in(r.value->find("duracion"), Fixed::lit(0.1), Fixed::from_int(2), m.durability)) {
             return r.where + ": \"duracion\" must be in 0.1..2";
         }

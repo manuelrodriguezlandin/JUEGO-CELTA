@@ -654,3 +654,79 @@ TEST_CASE("The outcome never goes against the count, and each house's reasons go
     CHECK(votes > 50);
     CHECK(declined > 0);
 }
+
+// P583 and P584 (QA of Uxía, Roi): a house against never shows a reason in
+// favour ("Me fío de tu juicio"), an undecided one at most one of each side;
+// and without insisting nor another proposal that day, the vote is the probe
+// of the eve house by house, posture and reasons included.
+TEST_CASE("Houses against give no reason in favour, and the vote repeats the probe house by house (P583, P584)") {
+    std::size_t houses = 0;
+    std::size_t against_houses = 0;
+    std::size_t compared = 0;
+    const auto check_reasons = [&](const AssemblyDecision& d, const AssemblyParams& p) {
+        for (const HouseVote& v : d.votes) {
+            ++houses;
+            const int side = v.posture > p.neutral_band ? 1 : v.posture < -p.neutral_band ? -1 : 0;
+            against_houses += side < 0 ? 1U : 0U;
+            int pros = 0;
+            int cons = 0;
+            for (const ShownReason& r : v.reasons) {
+                if (r.reason == assembly_code::kNoReason) continue;
+                pros += r.sign > 0 ? 1 : 0;
+                cons += r.sign < 0 ? 1 : 0;
+            }
+            if (side < 0) CHECK(pros == 0);
+            if (side > 0) CHECK(cons == 0);
+            if (side == 0) CHECK((pros <= 1 && cons <= 1));
+        }
+    };
+    for (std::uint64_t seed = 100; seed < 130; ++seed) {
+        FoundingSetup setup = founding(seed);
+        World& world = *setup.world;
+        const AssemblySystem& assembly = *setup.assembly;
+        const AssemblyParams& p = assembly.data().params;
+        // Every option of every proposal, probed (P583 on the probe).
+        std::vector<OrderRequest> votable;
+        for (const Proposal& proposal_data : assembly.data().proposals) {
+            for (const ProposalOption& option : proposal_data.options) {
+                if (option.is_default || !option.has_params) continue;
+                std::vector<std::int64_t> params;
+                for (std::size_t i = 0; i < proposal_data.params.size(); ++i) {
+                    params.push_back(proposal_data.params[i].neighbour ? std::int64_t{setup.mother} : option.params[i]);
+                }
+                const OrderRequest r = proposal(world, assembly, proposal_data.kind, params);
+                const AssemblyProbe probe = assembly.probe(world, r);
+                if (probe.reason != order_reason::kNone && probe.reason != order_reason::kPostponed &&
+                    probe.reason != order_reason::kDeclined) {
+                    continue;
+                }
+                check_reasons(probe.decision, p);
+                votable.push_back(r);
+            }
+        }
+        REQUIRE_FALSE(votable.empty());
+        // One of them, voted alone without insisting (P584 and P583 on the real vote).
+        const OrderRequest chosen = votable[seed % votable.size()];
+        const AssemblyProbe probe = assembly.probe(world, chosen);
+        const OrderId id = world.submit_order(chosen);
+        REQUIRE(id != kNoOrder);
+        world.step_days(chosen.day - world.days_elapsed());
+        REQUIRE_FALSE(assembly.decisions().empty());
+        const AssemblyDecision& voted = assembly.decisions().back();
+        REQUIRE(voted.order == id);
+        check_reasons(voted, p);
+        REQUIRE(voted.votes.size() == probe.decision.votes.size());
+        for (std::size_t i = 0; i < voted.votes.size(); ++i) {
+            const HouseVote& a = voted.votes[i];
+            const HouseVote& b = probe.decision.votes[i];
+            CHECK(a.house == b.house);
+            CHECK(a.posture == b.posture);
+            CHECK(a.reasons == b.reasons);
+            ++compared;
+        }
+    }
+    MESSAGE("houses checked: " << houses << " (" << against_houses << " against); voted house by house against the probe: "
+                               << compared);
+    CHECK(against_houses > 0);
+    CHECK(compared > 0);
+}

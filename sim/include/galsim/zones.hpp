@@ -61,11 +61,13 @@
 #include "galsim/json.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/people.hpp"
+#include "galsim/weather.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
 
 class AssemblySystem;
+class ConstructionSystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
@@ -96,6 +98,7 @@ inline constexpr std::size_t kErrands = 6;
 // Units of what a zone yields.
 inline constexpr std::uint8_t kKcal = 0;
 inline constexpr std::uint8_t kLoads = 1;   // cargas (a load on the back, about 25 kg)
+inline constexpr std::int32_t kLoadKg = 25;  // the kg of a load (construction's materials from the pile, P511)
 inline constexpr std::uint8_t kDays = 2;    // only work (fields, pasture)
 // Who orders the work (0054 §2, mixed command; provisional).
 inline constexpr std::uint8_t kDirect = 0;  // the common zones: the agenda sends people
@@ -150,6 +153,17 @@ inline constexpr std::uint8_t kChangeRemoved = 1;
 inline constexpr std::uint8_t kChangeOwnerGone = 2;
 inline constexpr std::uint8_t kChangePeople = 3;  // | people << 8
 inline constexpr std::uint8_t kChangeWord = 4;    // | word << 8
+// The hearth of a house for a night (P510; read by the needs).
+inline constexpr std::uint8_t kFireFull = 0;
+inline constexpr std::uint8_t kFirePoor = 1;   // wet wood, gorse, heather: less warmth, smoke
+inline constexpr std::uint8_t kFireNone = 2;   // no fire: very rare
+// Why a house has no fire (high byte of a kHearth value).
+inline constexpr std::uint8_t kNoFireStorm = 1;   // a storm kept them from bringing gorse
+inline constexpr std::uint8_t kNoFireNoArms = 2;  // nobody of 12 or more and well in the house
+// What a kFirewood event tells (low byte of its value).
+inline constexpr std::uint8_t kWoodRun = 1;    // the woodpile is short: people go for wood (subject, object: the first two)
+inline constexpr std::uint8_t kWoodPoor = 2;   // a house burns poor fire tonight (subject = the house)
+inline constexpr std::uint8_t kWoodNone = 3;   // a house has no fire tonight (subject = the house; | cause << 8)
 }  // namespace zone_code
 
 struct ZoneKind {
@@ -179,6 +193,21 @@ struct ZoneKind {
     std::uint16_t high_use_mask = 0;          // firewood: months of the high use
     Fixed use_high;                           // firewood: loads per house and day
     Fixed use_low;
+    // Gathering (P512): in acorn_month_mask, a zone on an oak wood
+    // (acorn_sites, bit s = site s) brings acorns to the houses' store, net of
+    // all the work, x the year's factor (drawn on 1 September).
+    std::vector<std::string> acorn_site_ids;  // as in the file (resolved into acorn_sites)
+    std::uint32_t acorn_sites = 0;
+    std::uint16_t acorn_month_mask = 0;
+    Fixed acorn_rate_min;                     // kcal per effective hour
+    Fixed acorn_rate_max;
+    Fixed acorn_year_min;                     // the year's factor (vecería)
+    Fixed acorn_year_max;
+    std::int32_t acorn_max_weeks = 0;         // the store's cap, in weeks of the house
+    bool acorns_at(std::uint8_t site, std::int32_t month) const noexcept {
+        return site < 32 && month >= 0 && month < 12 && ((acorn_sites >> site) & 1U) != 0 &&
+               ((static_cast<unsigned>(acorn_month_mask) >> month) & 1U) != 0;
+    }
     bool in_season(std::int32_t month) const noexcept {
         return month >= 0 && month < 12 && ((static_cast<unsigned>(month_mask) >> month) & 1U) != 0;
     }
@@ -251,6 +280,11 @@ struct ZonesParams {
     Fixed field_ha;              // hectareas_campo_casa: what a house field takes (fields that fit a site)
     std::int32_t harvest_from = 6;  // month, 0 = January
     std::int32_t harvest_to = 7;
+    // P510: the woodpile short of lena_aviso_dias days sends one person every
+    // lena_reaccion_casas houses for wood in the afternoon.
+    std::int32_t wood_alert_days = 7;
+    std::int32_t wood_run_houses = 3;
+    std::int32_t wood_start_days = 10;  // lena_inicial_dias: the woodpile when the zones start counting
 };
 
 class ZonesData {
@@ -343,6 +377,20 @@ struct CastroZones {
     Fixed stone;                 // loads of stone and clay
     Fixed wood_burnt;            // this season
     std::int64_t kcal_brought = 0;  // since enabled (wild food handed to the food)
+    // P510 (the block's second part): the houses at the last burn, the houses
+    // without a full fire for the next night (sorted by house; the rest have
+    // it) and the counters since enabled.
+    std::int32_t houses = 0;
+    std::vector<std::pair<PersonId, std::uint8_t>> hearths;  // (house, kFirePoor or kFireNone)
+    std::int64_t run_minutes = 0;   // minutes (work and walk) of whoever went for wood on their own
+    std::int64_t run_slots = 0;
+    std::int64_t poor_nights = 0;   // house-nights of poor fire
+    std::int64_t cold_nights = 0;   // house-nights without fire
+    // P512: the acorn factor of the year (drawn on 1 September; 1 before the first draw).
+    Fixed acorn_factor = Fixed::one();
+    std::int32_t acorn_year = 0;    // year of the draw (0: none yet)
+    std::int64_t acorn_kcal = 0;    // acorns brought for the houses' stores since enabled
+    std::vector<PersonId> acorn_full;  // houses with the store full this autumn (sorted; cleared on 1 September; P592)
     friend bool operator==(const CastroZones&, const CastroZones&) = default;
 };
 
@@ -365,6 +413,8 @@ public:
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
     void set_assembly(const AssemblySystem* assembly) noexcept { assembly_ = assembly; }
+    // The construction (P511): the loads its works took from the pile today.
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
 
     // ---- read by the agenda at the start of the day
     std::span<const Zone> zones() const noexcept { return zones_; }
@@ -382,8 +432,26 @@ public:
     // ---- read by the food (the next day)
     // Kcal a person brought yesterday (worked in a zone or back from an errand).
     std::int64_t delivered_kcal(PersonId id) const noexcept;
+    // Kcal of acorns a person brought yesterday from an oak wood zone, for the
+    // house's acorn store (P512; the food caps it at bellota_max_semanas).
+    std::int64_t delivered_acorns(PersonId id) const noexcept;
+    // Whether a house's acorn store is full this autumn (P592): its members
+    // gather "where it falls", not in an oak zone (the agenda and the zones).
+    bool acorns_full(SettlementId settlement, PersonId house) const noexcept;
     // Whether the person is away on an errand today (eats what they carried).
     bool away(PersonId id, std::int64_t today) const noexcept { return errand_today(id, today) != nullptr; }
+
+    // ---- the woodpile (P510)
+    // The hearth of a house tonight (kFireFull, kFirePoor, kFireNone): decided
+    // at the end of yesterday, when the house set its wood aside. kFireFull
+    // for a castro without zones or a house not in the list.
+    std::uint8_t hearth(SettlementId settlement, PersonId house) const noexcept;
+    // Days the woodpile lasts at the use of `month` for the houses of the
+    // last burn (-1 without zones or houses).
+    std::int64_t wood_days(SettlementId settlement, std::int32_t month) const noexcept;
+    // People who should go for wood today on their own (0 if the woodpile
+    // lasts lena_aviso_dias or more): one every lena_reaccion_casas houses.
+    std::int32_t wood_runners_wanted(SettlementId settlement, std::int32_t month) const noexcept;
 
     // ---- views
     const CastroZones* castro(SettlementId id) const noexcept;
@@ -440,11 +508,14 @@ private:
         std::int64_t pending = 0;        // kcal brought, for the food tomorrow
         std::int32_t turns = 0;          // direct turns this season
         std::int32_t errand_days = 0;    // errand days this season
+        std::int64_t pending_acorns = 0; // kcal of acorns brought, for the store tomorrow (P512)
         friend bool operator==(const PersonZones&, const PersonZones&) = default;
     };
     CastroZones* castro_mut(SettlementId id) noexcept;
     PersonZones& person(PersonId id);
     void new_season(World& world, CastroZones& c, std::int32_t season, std::int32_t year);
+    // Sets the wood of the next night aside for each house (P510).
+    void burn_wood(World& world, CastroZones& c, std::int32_t month);
     void grow(Fixed& stock, const ZoneKind& kind, Fixed cap) const;
     Fixed cap_of(const Zone& zone) const noexcept;
     Fixed unzoned_cap(const CastroZones& c, std::uint8_t kind) const noexcept;
@@ -466,6 +537,7 @@ private:
     const NeedsSystem* needs_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     std::vector<CastroZones> castros_;   // sorted by id
     std::vector<Zone> zones_;            // index = id - 1
     std::vector<Errand> errands_;        // active (and waiting), in order of arrival

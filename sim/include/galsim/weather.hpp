@@ -88,6 +88,9 @@ public:
     // Today's weather. `year` may be null or of another agricultural year
     // (1 October, before the food draws the year): no modifiers then.
     const DayWeather& today(const World& world, const FoodData& data, const YearWeather* year);
+    // The weather of `days_ahead` days after today (the text's warning of the
+    // afternoon before, P593). Use a cache of its own: it moves this one.
+    const DayWeather& ahead(const World& world, const FoodData& data, const YearWeather* year, std::int64_t days_ahead);
 
 private:
     std::int64_t day_ = -1;   // the day of index_ (fast path)

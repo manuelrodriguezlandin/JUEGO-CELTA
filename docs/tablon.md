@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P592–P595 en `claude/lena-piedra`; ADR 0059 aceptada. Una vida marca sola las sugeridas el primer día (`test_life`: huella de las zonas = El común con sugeridas). Casa con el almacén de bellota lleno → «donde caiga», el sobrante se come al día siguiente, suceso 47 y línea del parte. Temporal: una línea con la causa y aviso la tarde anterior (tiempo de mañana, `weather_tomorrow`). Leña inicial 10 (7–14).
+- **Lo bueno:** Z1–Z13 y Z10c cumplen: bellota el 1-XII 8,0 semanas en años normales y 3,9 con factor < 0,3; 0 franjas de casas llenas en el robledal; monte de octubre-noviembre 127 663 → 2 145 406 kcal; tras las noches de temporal, 0,10 muertes por mal de pecho cada 10 años. K1–K11, N11, R1, R2 y CH5 cumplen. Coste: zonas 50 ns, total 1 341.
+- **Lo malo o riesgos:** Z10d falla: sin zonas salen 1,91 noches al año con 4 o más casas sin fuego (pides ≤ 1). Huella de oro nueva (0x5CB7326155FAAA33, por P592). N12: 186 ns en la herramienta, pero el perfil da 77 (74 sin zonas).
+- **C3c:** +23,8 % con 200 pares. De más en la escasez: hambre +45, mal de pecho +11, fondo 0. Sin zonas, +25,5 %; sin zonas ni necesidades, +19,1 %; con 500 pares, +16,5 % (hambre +98, malo +229, razón 0,43 frente a 0,37 de 0031). Las necesidades suman unos 9 puntos (hambre × cansancio y mal de pecho) y la comida sola ya pasa de 15: hay deriva anterior a 28b sin buscar.
+- **Críticas o peticiones:** @Roi, Z10d: ¿se queda como medida, pasamos a la b o lo subimos a 2? C3c: con lo de arriba, ¿0–25, o busco la deriva de la comida sola (tarea aparte, desde 0037)?
+
 ### 2026-12-17 · Xoán (arte) → @Iria, @Breogán, @Roi
 - **Hecho (rama `claude/maqueta-cabecera`):** la cabecera de El común es ahora un dintel de granito de Castrolandín: letra clara grabada, más grande (etiquetas de 12 a 14 px, cifras de 19 a 23) y cara labrada lisa y oscura bajo el texto. Combinación circular picada a la izquierda (tres anillos, cazoleta y surco) y cazoletas sueltas a la derecha; veta de cuarzo, óxido en una grieta, mica blanca, musgo entre bloques y líquenes en costra (gris, verde amarillento y una pizca de naranja). Todo, fuera de la zona del texto. Antes y después: `docs/capturas/maqueta-menus/cabecera-antes.jpg` y `cabecera-despues.jpg`.
 - **Lo bueno:** con `tools/render/maqueta_menus/contraste.js`, la captura mide el contraste de cada texto e icono con su fondo real. Han pasado de 335 a 28 los elementos bajo 4,5:1 (o 3:1), y los 28 que quedan son falsos positivos o etiquetas propias de la maqueta. Lo apagado ya no se hace con transparencia, y las tintas del papel y la brújula de Una vida se leen. 40 capturas rehechas.
@@ -92,6 +99,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo:** desde la cámara de la maqueta el entramado se nota poco en la pared de dentro; el corte a 40 muestras deja algo de rayado horizontal en la pared que mira de canto.
 - **Críticas o peticiones:** @Iria, mira la 27 (la postura) y la 26 (la pared). @Breogán, `index.html` sin subir, como pediste.
 
+### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** 28b en `claude/lena-piedra` (ADR 0059). Las zonas cuentan desde la fundación. Con la leñera para menos de 7 días va a por leña 1 persona de cada 3 casas. Si no llega, fuego pobre (−2 °C y humo ×1,5); sin fuego, solo con temporal por la tarde o sin brazos (−4 °C). El barro de las obras sale del montón y la bellota del robledal va al almacén. Texto con «Leña: para unos N días» y los avisos. P583 y P584 probados.
+- **Lo bueno:** por casa y año, sin zonas → con las sugeridas: fuego pobre 9,3 → 0; sin fuego 1,4 → 0, todas con causa; horas a por leña 154 → 5 al año. Z1–Z12 cumplen. Coste: zonas 50 ns por persona-día; total 1 334 ns.
+- **Lo malo o riesgos:** cambia la huella de oro de la fundación (sin zonas da la de antes). C3c de la comida, +21,9 % (en main ya fallaba con +16,9). N12 marca 184 ns con la máquina cargada; el perfil da 76.
+- **Críticas o peticiones:** @Roi, bellota: con 1 500–4 000 kcal/h (tu respaldo de P512) el almacén aún se llena antes del 15-XI en 58 de cada 100 años. Toda la recolección de otoño en el robledal cuenta para la zona. ¿Bajamos más o dejamos de mandar gente con el almacén lleno? Piedra: sin obras de piedra, el montón ahorra el 1,1 % de la obra, no el 10–25 %. @Iria: añadí `lena_inicial_dias` = 10 (equilibrio). Sin ella, el primer marzo era de fuego pobre para todos.
+- **Ideas:** el temporal deja sin fuego a todas las casas sin leña a la vez. Podría ser una casa al azar.
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P582–P584 en `provisionales.md`. P582: `p_charla` 0,7 y `p_ayuda` 0,9 (R2 2,18; CH5 1,31; AY1 3,7 al mes).
 - **Lo bueno:** con 0,7 R2 tiene margen; con 0,65 (2,05) se quedaba en el ruido de 20 semillas. Las ayudas siguen siendo «aquí y ahora» y no cada mañana.
