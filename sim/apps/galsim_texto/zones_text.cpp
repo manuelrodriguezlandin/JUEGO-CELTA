@@ -196,18 +196,16 @@ std::optional<std::uint8_t> TextGame::zone_site(std::uint8_t kind, std::string_v
         const bool named = (place != nullptr && has_word(place->words, w)) ||
                            (agenda_ != nullptr && folded(agenda_->data().places[site.place].id) == w);
         if (!named) continue;
-        // The help's site of that place (Uxía: «zona leña bosque» is the
-        // robledal de la vaguada, not the one 28 minutes away).
-        const std::optional<std::uint8_t> pick = zones_->nearest_site(kind, site.place);
+        // A site of that place (Uxía: «zona leña bosque» is the robledal de la vaguada).
+        const std::optional<std::uint8_t> pick = static_cast<std::uint8_t>(s);
         if (!pick) continue;
         if (!best) {
             best = pick;
             continue;
         }
-        // The same order as the help (ZonesSystem::nearest_site): room, near, score.
-        const auto key = [&](std::uint8_t x) {
-            return std::tuple(zones_->site_has_room(kind, x), zones_->site_near(x), zones_->site_score(kind, x));
-        };
+        // The player's word: the nearest site that is valid (QA 15), the better one if as near; the
+        // help's own choice (P545) is ZonesSystem::help_site.
+        const auto key = [&](std::uint8_t x) { return std::tuple(-d.sites[x].minutes, d.sites[x].quality); };
         if (key(*pick) > key(*best)) best = pick;
     }
     return best;

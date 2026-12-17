@@ -246,6 +246,7 @@ struct ZonesParams {
     std::int32_t later_max_days = 20;
     std::int32_t far_minutes = 30;
     std::int32_t field_far_minutes = 15;
+    std::int32_t zone_far_minutes = 30;  // the help's zones: at most this far (P545)
     Fixed field_far_no;
     Fixed field_ha;              // hectareas_campo_casa: what a house field takes (fields that fit a site)
     std::int32_t harvest_from = 6;  // month, 0 = January
@@ -418,6 +419,10 @@ public:
     std::optional<std::uint8_t> nearest_site(std::uint8_t kind, std::uint8_t place) const noexcept;
     Fixed site_score(std::uint8_t kind, std::uint8_t site) const noexcept;
     bool site_has_room(std::uint8_t kind, std::uint8_t site) const noexcept;
+    // The help's site (P545): among those with room and at most
+    // minutos_zona_lejos away, the best site_score; with none that near, the
+    // nearest. The player's own word still uses nearest_site.
+    std::optional<std::uint8_t> help_site(std::uint8_t kind) const noexcept;
     bool site_near(std::uint8_t site) const noexcept { return data_.sites[site].minutes <= data_.params.field_far_minutes; }
     // The reason a person would surely say no to an errand today, for what the
     // organiser knows (a baby, in bed, already out, no arms...; P518), or

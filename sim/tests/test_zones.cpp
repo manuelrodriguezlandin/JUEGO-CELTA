@@ -289,7 +289,7 @@ TEST_CASE("Zones: what the organiser knows comes true, near fields are taken and
     }
 }
 
-TEST_CASE("Zones: the help spreads fields as they fit, picks near sites with room, and quotas and errands follow the season (QA)") {
+TEST_CASE("Zones: the help spreads fields as they fit, picks the best site with room within 30 min (P545), and quotas and errands follow the season (QA)") {
     FoundingSetup setup = founding(5);
     World& world = *setup.world;
     const ZonesData& d = setup.zones->data();
@@ -305,9 +305,9 @@ TEST_CASE("Zones: the help spreads fields as they fit, picks near sites with roo
     std::vector<std::int32_t> fields(d.sites.size(), 0);
     for (const OrderRequest& r : layout) {
         if (r.params[0] == kField) ++fields[static_cast<std::size_t>(r.params[1])];
-        if (r.params[0] == kWood) CHECK(r.params[1] == site_of("monte_del_castro"));  // near, with room
+        if (r.params[0] == kWood) CHECK(r.params[1] == site_of("robledal_valle"));  // P545: the best within 30 min
         if (r.params[0] == kHunt) CHECK(r.params[1] == site_of("collado"));           // 15 ha is no hunting ground
-        if (r.params[0] == kFish) CHECK(r.params[1] == site_of("pozo_grande"));
+        if (r.params[0] == kFish) CHECK(r.params[1] == site_of("vado"));
     }
     std::int32_t total = 0;
     for (std::size_t s = 0; s < d.sites.size(); ++s) {

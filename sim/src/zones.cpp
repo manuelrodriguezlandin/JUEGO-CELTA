@@ -110,6 +110,7 @@ const ParamDef kParameters[] = {
     {"dias_despues_max", "dias", false, 0, 90, &ZonesParams::later_max_days, nullptr},
     {"minutos_lejos", "minutos", false, 1, 240, &ZonesParams::far_minutes, nullptr},
     {"minutos_campo_lejos", "minutos", false, 1, 240, &ZonesParams::field_far_minutes, nullptr},
+    {"minutos_zona_lejos", "minutos", false, 1, 240, &ZonesParams::zone_far_minutes, nullptr},
     {"no_campo_lejos", "proporcion", true, 0, 1, nullptr, &ZonesParams::field_far_no},
     {"hectareas_campo_casa", "hectareas", true, 0, 20, nullptr, &ZonesParams::field_ha},
     {"meses_siega_desde", "mes", false, 1, 12, &ZonesParams::harvest_from, nullptr},
@@ -1369,7 +1370,7 @@ std::vector<OrderRequest> ZonesSystem::suggested(const World& world, SettlementI
     for (std::size_t kind = 0; kind < kKinds; ++kind) {
         const ZoneKind& k = data_.kinds[kind];
         if (k.command != kDirect || k.people == 0) continue;
-        const std::optional<std::uint8_t> best = nearest_site(static_cast<std::uint8_t>(kind), kNoPlace);
+        const std::optional<std::uint8_t> best = help_site(static_cast<std::uint8_t>(kind));
         if (!best) continue;
         bool marked = false;
         for (const Zone& z : zones_) marked = marked || (z.open && z.settlement == settlement && z.kind == kind);
@@ -1460,6 +1461,26 @@ std::optional<std::uint8_t> ZonesSystem::nearest_site(std::uint8_t kind, std::ui
         if (a > b || (a == b && site.minutes < data_.sites[*best].minutes)) best = id;
     }
     return best;
+}
+
+std::optional<std::uint8_t> ZonesSystem::help_site(std::uint8_t kind) const noexcept {
+    std::optional<std::uint8_t> best;     // best score among the near sites with room
+    std::optional<std::uint8_t> nearest;  // fallback: the nearest site of the kind
+    for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+        const ZoneSite& site = data_.sites[s];
+        if (((static_cast<std::uint32_t>(site.kinds) >> kind) & 1U) == 0) continue;
+        const auto id = static_cast<std::uint8_t>(s);
+        if (!nearest || site.minutes < data_.sites[*nearest].minutes) nearest = id;
+        if (site.minutes > data_.params.zone_far_minutes || !site_has_room(kind, id)) continue;
+        if (!best) {
+            best = id;
+            continue;
+        }
+        const Fixed a = site_score(kind, id);
+        const Fixed b = site_score(kind, *best);
+        if (a > b || (a == b && site.minutes < data_.sites[*best].minutes)) best = id;
+    }
+    return best ? best : nearest;
 }
 
 bool ZonesSystem::site_has_room(std::uint8_t kind, std::uint8_t site) const noexcept {
