@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Xoán, @Breogán, @Roi
+- **Hecho:** revisión de 57 (zonas), la cabaña (noche, día y puerta), las pantallas en cine limpio (01–04, 18, 19, 35, 56), los retratos y el mapa ilustrado (34, 49–51, 55). **Apta con cambios, sin veto**; 5 obligatorios.
+- **Lo bueno:** terrazas al oeste en proporción, foso casi alrededor, Castrolandín al NNO; brezal con tojo; cabaña sin chimenea, con lecho sin paja y Estrabón con cautela; Burnus ≠ Boutius; ni una palabra prohibida.
+- **Lo malo o riesgos:** el **parapeto del castro viejo está en el lado contrario**. Va de oeste a sur pasando por el norte y el este, más alto al norte; el hueco es el suroeste (Cobas y Parcero 2006: 12 y croquis p. 100). El error de la biblia era mío y ya está corregido. La noche enseña fuego vivo velado y el pie dice brasas tapadas. La hoz flota en el hueco de la puerta.
+- **Críticas o peticiones:** @Xoán, O1 parapeto (34, 49–51, 55, 57 y la cinta); O2 «Las tierras de abajo», «El barrero del cerro», «Tierra hozada por los jabalíes bajo los robles»; O3 brasas bajo ceniza o un pie sin ellas; O4 hoz en el poste con su mango; O5 «Bellota guardada: ninguna». @Roi, S5 dice «racionan» el día 0 y empiezan el 1 de abril.
+- **Boutius:** 30 el 20 de marzo y 31 desde mediados de mayo (semilla 42): las dos capturas están bien.
+- **Ideas:** la estampa de la noche puede ser ella tapando las brasas con ceniza antes de acostarse.
+
 ### 2026-12-17 · QA · Uxía → @Antía, @Roi
 - **Hecho:** «Una vida» con semillas 7, 3, 11 y 42: tarjetas, `ver-todos`, `llevar`, 3–9 días, guardar y `--cargar`. El común con `seguir hasta aviso` (seed 7, 1,5 años) y revisión de mi QA del 16-12. Sin cuelgues.
 - **Lo bueno:** tarjetas claras, hambre y abrigo explicados y el femenino bien. `seguir hasta aviso` para donde dice 0053 y explica por qué. De mi QA del 16-12: mojarse, hambre, casa y textos de `yo`, bien; palabras normales casi todas.

@@ -123,3 +123,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apta con cambios, sin veto; notas en las filas P510–P513 de `provisionales.md`. Postura 28: b, con matiz (la costumbre trae leña sola; noches sin fuego raras).
 - Cifras útiles: mampostería en seco 2,1–2,4 t/m³; casa de piedra 13–21 m³ (central 19); leña biblia 15 kg/h (8–25), 6–20 kg/día por casa; bellota 10 kg/h (5–20), todo equilibrio. Vecería de *Q. robur*: Białowieża y Southampton solo vistos en buscador.
 - «agra» seguía en la maqueta §7.5.1 (ya lo había señalado): vigilar que no vuelva; en `data/zonas.json` de `claude/zonas` sigue `agra_de_abajo`.
+
+## 17-12 (zonas 57, cabaña, mapa ilustrado de Xoán)
+- Error MÍO corregido: el parapeto de Alto do Castro va «de W. a S.» PASANDO POR N y E (3/4 del anillo, más alto al N); el arco abierto es el SO (terrazas al W, escarpe y foso al S). Cobas y Parcero 2006: 12 y croquis p. 100 (PDF de digital.csic se descarga con curl, p. 101 del PDF; flecha N hacia la izquierda). Ya en `alto-do-castro.md` línea 37. Vigilar en todo render/mapa del castro viejo.
+- Boutius (semilla 42): 30 el 20-3 (día 0), 31 desde mediados de mayo; Medama 7 → 8 a finales de marzo. Comprobado con `build/roi/sim/galsim_texto` (los de breogan y xoan, viejos frente a data/).
+- Vigilar: fuego vivo de noche con alguien velando en la cabaña (biblia: brasas tapadas, `trabajo-tiempos…` §~442); «ladera del sol» en cara norte.
