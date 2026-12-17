@@ -145,8 +145,9 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     setup.world->step_days(10 * kDaysPerYear);
     CHECK_FALSE(setup.needs->has_state());
     // The construction of stage 1 (ADR 0043) with siembra_coste_norma 0.40 (P416;
-    // 0x53FEBD2F79C6C133 with 0.45, test_golden.cpp).
-    CHECK(setup.world->state_hash() == 0x871826ED82AE9FD7ULL);
+    // 0x53FEBD2F79C6C133 with 0.45, test_golden.cpp); P505 moved it from
+    // 0x871826ED82AE9FD7 (the small children change the agenda).
+    CHECK(setup.world->state_hash() == 0xFD923027D353D334ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {
@@ -566,4 +567,40 @@ TEST_CASE("P403: the mal de pecho comes out of the background mortality, band by
     off.no_health = true;
     setup.needs->set_test(off);
     CHECK(needs.respiratory_share(setup.founded, 30) == Fixed::zero());
+}
+
+TEST_CASE("Hunger of days tires slowly: the night recovers x0.85 from day 7 and x0.7 from day 21 (P502)") {
+    NeedsParams params;
+    const auto night_gain = [&params](std::int32_t hunger_days) {
+        FoundingSetup setup = create_founding(12, from_bce(300), kDataDir);
+        REQUIRE(setup);
+        World& world = *setup.world;
+        world.step_days(30);
+        NeedsSystem::TestOptions test;
+        test.no_health = true;
+        test.hunger_days = hunger_days;
+        setup.needs->set_test(test);
+        params = setup.needs->data().params;
+        world.step_days(1);
+        Fixed gain;
+        for (const PersonId id : world.people().living()) {
+            const NeedsSystem::PersonNeeds* n = setup.needs->person(id);
+            if (n == nullptr) continue;
+            CHECK(n->rest >= n->evening_level);
+            gain += n->rest - n->evening_level;
+        }
+        return gain;
+    };
+    const Fixed fed = night_gain(0);
+    const Fixed week = night_gain(6);
+    const Fixed low = night_gain(7);
+    const Fixed mid = night_gain(21);
+    REQUIRE(fed > Fixed::from_int(100));
+    CHECK(week == fed);  // the first days of hunger are said, but do not tire
+    // Within a point of rounding: the fed night x recuperacion_hambre_baja and _media.
+    const auto near = [](Fixed a, Fixed b) { return abs(a - b) < Fixed::from_int(1); };
+    CHECK(low < fed);
+    CHECK(mid <= low);
+    CHECK(near(low, fed * params.hunger_low_recovery));
+    CHECK(near(mid, fed * params.hunger_mid_recovery));
 }

@@ -84,7 +84,7 @@ TEST_CASE("asamblea.json loads with the catalogue of the design") {
     CHECK(data.proposals.size() == 13);
     CHECK(data.phrases.size() == 23);
     CHECK(data.params.proposals_per_assembly == 3);
-    CHECK(data.params.inertia == Fixed::lit(0.05));
+    CHECK(data.params.inertia == Fixed::lit(0.0));
     CHECK(data.params.min_head_age == 16);
     CHECK(data.indicators[assembly_code::kFewArms] == "pocos_brazos");
     const Proposal* roof = data.find(order_kind::kRoofOrField);
@@ -137,8 +137,8 @@ TEST_CASE("asamblea.json: broken catalogues are refused with a reason") {
                          R"("parametros": [85, 15, 100], "rebaja": null, "texto_rebaja": "algo")"));
     refused(replace_once(text, R"("razon": "inercia", "signo": -1)", R"("razon": "inercia", "signo": 1)"));
     // A parameter out of its range, or of another unit.
-    refused(replace_once(text, R"("valor": 0.05, "unidad": "postura")", R"("valor": 2, "unidad": "postura")"));
-    refused(replace_once(text, R"("valor": 0.05, "unidad": "postura")", R"("valor": 0.05, "unidad": "peso")"));
+    refused(replace_once(text, R"("valor": 0, "unidad": "postura")", R"("valor": 2, "unidad": "postura")"));
+    refused(replace_once(text, R"("valor": 0, "unidad": "postura")", R"("valor": 0.05, "unidad": "peso")"));
     // An unknown indicator in a need.
     refused(replace_once(text, R"("necesidad": {"pocos_brazos": 0.5, "poca_comida": 0.2})",
                          R"("necesidad": {"brazos": 0.5})"));
@@ -302,9 +302,15 @@ TEST_CASE("Insisting costs trust in the houses against, and it counts for the ne
         CHECK(probe.decision.voice > quiet.decision.voice);
         std::int32_t lost = 0;
         for (const HouseVote& v : probe.decision.votes) {
-            const bool against = v.posture < -assembly.data().params.neutral_band;
-            CHECK((v.trust_lost > 0) == (against && v.trust > 0));
+            // Every house not in favour pays (P539); an undecided one, half the minimum, at least 1.
+            const AssemblyParams& ap = assembly.data().params;
+            const bool not_for = v.posture <= ap.neutral_band;
+            const bool undecided = not_for && v.posture >= -ap.neutral_band;
+            CHECK((v.trust_lost > 0) == (not_for && v.trust > 0));
             CHECK(v.trust_lost <= 15);
+            if (undecided && v.trust > 0) {
+                CHECK(v.trust_lost == std::min<std::int32_t>(v.trust, std::max(1, (ap.insist_cost_min + 1) / 2)));
+            }
             lost += v.trust_lost;
         }
         if (lost == 0) continue;
@@ -573,4 +579,78 @@ TEST_CASE("When the head dies, his widow heads the house with its trust and her 
         CHECK(h.boldness != boldness);     // her own character, not her husband's
     }
     CHECK(seen);
+}
+
+TEST_CASE("The outcome never goes against the count, and each house's reasons go with its vote (P503, P504)") {
+    std::size_t votes = 0;
+    std::size_t declined = 0;
+    for (std::uint64_t seed = 42; seed < 52; ++seed) {
+        FoundingSetup setup = founding(seed);
+        World& world = *setup.world;
+        const AssemblySystem& assembly = *setup.assembly;
+        const AssemblyParams& p = assembly.data().params;
+        for (const Proposal& proposal_data : assembly.data().proposals) {
+            for (const ProposalOption& option : proposal_data.options) {
+                if (option.is_default || !option.has_params) continue;
+                for (std::int64_t insist = 0; insist <= 1; ++insist) {
+                    std::vector<std::int64_t> params;
+                    for (std::size_t i = 0; i < proposal_data.params.size(); ++i) {
+                        params.push_back(proposal_data.params[i].neighbour ? std::int64_t{setup.mother} : option.params[i]);
+                    }
+                    const AssemblyProbe probe =
+                        assembly.probe(world, proposal(world, assembly, proposal_data.kind, params, insist));
+                    // A vote that does not pass carries its reason (postponed, declined).
+                    if (probe.reason != order_reason::kNone && probe.reason != order_reason::kPostponed &&
+                        probe.reason != order_reason::kDeclined) {
+                        continue;
+                    }
+                    const AssemblyDecision& d = probe.decision;
+                    ++votes;
+                    Fixed total;
+                    Fixed in_favour;
+                    Fixed against;
+                    Fixed undecided;
+                    Fixed undecided_trust;
+                    for (const HouseVote& v : d.votes) {
+                        total += v.weight;
+                        const int side = v.posture > p.neutral_band ? 1 : v.posture < -p.neutral_band ? -1 : 0;
+                        if (side > 0) in_favour += v.weight;
+                        if (side < 0) against += v.weight;
+                        if (side == 0) {
+                            undecided += v.weight;
+                            undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
+                        }
+                        // P504: the reasons a house gives go with its vote.
+                        int pros = 0;
+                        int cons = 0;
+                        for (const ShownReason& r : v.reasons) {
+                            if (r.reason == assembly_code::kNoReason) continue;
+                            pros += r.sign > 0 ? 1 : 0;
+                            cons += r.sign < 0 ? 1 : 0;
+                            if (r.reason == assembly_code::kTrust && r.sign > 0) CHECK(side >= 0);  // never "Me fío" against
+                        }
+                        if (side > 0) CHECK(cons == 0);
+                        if (side < 0) CHECK(pros == 0);
+                        if (side == 0) CHECK((pros <= 1 && cons <= 1));
+                    }
+                    Fixed pull;
+                    if (undecided > Fixed::zero()) {
+                        pull = undecided_trust / undecided * p.undecided_pull;
+                        if (d.insisted) pull = pull * p.insist_voice;
+                        pull = std::min(pull, Fixed::one());
+                    }
+                    const Fixed pulled = in_favour + undecided * pull;
+                    const Fixed majority = p.majority * total;
+                    const bool out = d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced;
+                    if (against >= majority && against > Fixed::zero()) CHECK(d.outcome == assembly_outcome::kDeclined);
+                    if (out && against > Fixed::zero()) CHECK(against < pulled);
+                    if (d.outcome == assembly_outcome::kPassed) CHECK(pulled >= majority);
+                    declined += d.outcome == assembly_outcome::kDeclined ? 1U : 0U;
+                }
+            }
+        }
+    }
+    MESSAGE("votes: " << votes << ", declined: " << declined);
+    CHECK(votes > 50);
+    CHECK(declined > 0);
 }

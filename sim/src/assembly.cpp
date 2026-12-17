@@ -70,6 +70,8 @@ constexpr ParameterSlot kParameters[] = {
     fixed_slot("umbral_sale", "proporcion", &AssemblyParams::pass_threshold, Fixed::lit(0.0), Fixed::lit(1.0)),
     fixed_slot("banda_neutral", "postura", &AssemblyParams::neutral_band, Fixed::lit(0.0), Fixed::lit(0.99)),
     fixed_slot("insistir_voz", "factor", &AssemblyParams::insist_voice, Fixed::lit(1.0), Fixed::lit(10.0)),
+    fixed_slot("mayoria", "proporcion", &AssemblyParams::majority, Fixed::lit(0.0), Fixed::lit(1.0)),
+    fixed_slot("arrastre_indecisas", "factor", &AssemblyParams::undecided_pull, Fixed::lit(0.0), Fixed::lit(10.0)),
     int_slot("insistir_coste_minimo", "confianza", &AssemblyParams::insist_cost_min, 0, 100),
     int_slot("insistir_coste_maximo", "confianza", &AssemblyParams::insist_cost_max, 0, 100),
     int_slot("confianza_inicial_minima", "confianza", &AssemblyParams::trust_initial_min, 0, 100),
@@ -802,32 +804,45 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         v.weight = house.weight;
         v.posture = posture;
         v.trust = house.trust;
-        // The two largest terms (inertia only if nothing else counts); ties
-        // go to the earlier reason.
+        // The reasons go with the vote (P504): a house for gives its two
+        // largest reasons for, one against its two largest against, and an
+        // undecided one the largest of each side. Inertia only if nothing
+        // else counts on its side; ties go to the earlier reason.
+        const std::int8_t side = posture > p.neutral_band ? 1 : posture < -p.neutral_band ? -1 : 0;
         std::size_t shown = 0;
         std::array<bool, kReasons> used{};
+        bool shown_for = false;
+        bool shown_against = false;
+        const auto shown_sign = [&](std::uint8_t r) {
+            if (r == kNeed) return sign_of(top_need_value);
+            return sign_of(terms[r]);
+        };
         while (shown < 2) {
             std::uint8_t best = kNoReason;
             for (std::uint8_t r = 0; r < kInertia; ++r) {
                 if (used[r] || terms[r] == Fixed::zero()) continue;
+                const std::int8_t sign = shown_sign(r);
+                if (side != 0 ? sign != side : (sign > 0 ? shown_for : shown_against)) continue;
                 if (best == kNoReason || abs(terms[r]) > abs(terms[best])) best = r;
             }
             if (best == kNoReason) break;
             used[best] = true;
             ShownReason reason;
             reason.reason = best;
-            reason.sign = sign_of(terms[best]);
+            reason.sign = shown_sign(best);
             if (best == kNeed) {
                 reason.which = static_cast<std::int8_t>(top_need);
-                reason.sign = sign_of(top_need_value);
             } else if (best == kRisk) {
                 reason.which = house.boldness >= Fixed::zero() ? kBold : kPrudent;
             } else if (best == kSolidarity) {
                 reason.which = house.generosity >= Fixed::zero() ? kGenerous : kJealous;
             }
+            (reason.sign > 0 ? shown_for : shown_against) = true;
             v.reasons[shown++] = reason;
         }
-        if (shown == 0 && terms[kInertia] != Fixed::zero()) v.reasons[0] = ShownReason{kInertia, kNoWhich, -1};
+        if (side <= 0 && !shown_against && shown < 2 && terms[kInertia] != Fixed::zero()) {
+            v.reasons[shown++] = ShownReason{kInertia, kNoWhich, -1};
+        }
         out.votes.push_back(v);
 
         total_weight += house.weight;
@@ -854,17 +869,64 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     } else {
         out.outcome = assembly_outcome::kDeclined;
     }
+    // ---- the result never goes against the count the player sees (P503):
+    // the houses for (F), against (A) and undecided (U), with the voice
+    // pulling part of the undecided: F' = F + U x min(1, their mean trust /
+    // 100 x arrastre_indecisas), x insistir_voz when insisting.
+    {
+        Fixed for_weight;
+        Fixed against_weight;
+        Fixed undecided_weight;
+        Fixed undecided_trust;
+        for (const HouseVote& v : out.votes) {
+            if (v.posture > p.neutral_band) {
+                for_weight += v.weight;
+            } else if (v.posture < -p.neutral_band) {
+                against_weight += v.weight;
+            } else {
+                undecided_weight += v.weight;
+                undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
+            }
+        }
+        Fixed pull;
+        if (undecided_weight > Fixed::zero()) {
+            pull = undecided_trust / undecided_weight * p.undecided_pull;
+            if (out.insisted) pull = pull * p.insist_voice;
+            pull = std::min(pull, Fixed::one());
+        }
+        const Fixed for_pulled = for_weight + undecided_weight * pull;
+        const Fixed majority = p.majority * total_weight;
+        std::uint8_t cap = assembly_outcome::kPassed;
+        if (against_weight >= majority && against_weight > Fixed::zero()) {
+            cap = assembly_outcome::kDeclined;
+        } else if (against_weight >= for_pulled && against_weight > Fixed::zero()) {
+            cap = assembly_outcome::kPostponed;
+        } else if (for_pulled < majority) {
+            cap = option.has_reduction ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
+        }
+        // Outcomes go from kPassed (best) to kDeclined (worst).
+        if (cap > out.outcome) {
+            out.outcome = cap;
+            out.approved = {};
+            if (cap == assembly_outcome::kReduced) out.approved = with_castro(option.reduction);
+        }
+    }
 
     // ---- insisting costs trust in the houses against (posture taken before).
     if (out.insisted) {
         const Fixed band = p.neutral_band;
         for (std::size_t h = 0; h < out.votes.size(); ++h) {
             HouseVote& v = out.votes[h];
-            if (v.posture >= -band) continue;
-            const Fixed share = (-v.posture - band) / (Fixed::one() - band);
-            const std::int64_t cost =
-                (Fixed::from_int(p.insist_cost_min) + Fixed::from_int(p.insist_cost_max - p.insist_cost_min) * share)
-                    .round_int();
+            if (v.posture > band) continue;  // only the houses in favour do not mind (P539)
+            std::int64_t cost = 0;
+            if (v.posture < -band) {
+                const Fixed share = (-v.posture - band) / (Fixed::one() - band);
+                cost = (Fixed::from_int(p.insist_cost_min) + Fixed::from_int(p.insist_cost_max - p.insist_cost_min) * share)
+                           .round_int();
+            } else {
+                // Undecided: half of what a house against at the band pays, rounded up, at least 1.
+                cost = std::max<std::int64_t>(1, (p.insist_cost_min + 1) / 2);
+            }
             const std::int32_t lost = static_cast<std::int32_t>(std::clamp<std::int64_t>(cost, 0, v.trust));
             v.trust_lost = lost;
             for (const PersonId id : session.members[h]) session.traits[id - 1].trust = v.trust - lost;

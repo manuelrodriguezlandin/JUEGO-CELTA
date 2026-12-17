@@ -85,6 +85,7 @@ constexpr ParameterSlot kParameters[] = {
     {"dias_crianza", "dias", &AgendaParams::nursing_days, nullptr},
     {"edad_vive_con_hijos", "anios", &AgendaParams::elder_with_children_age, nullptr},
     {"edad_cuida_ninos", "anios", &AgendaParams::minding_age, nullptr},
+    {"edad_cuida_hermanos_hasta", "anios", &AgendaParams::sibling_minding_age, nullptr},
     {"exponente_tareas_fijas", "exponente", &AgendaParams::fixed_task_exponent, nullptr},
     {"capacidad_minima_fija", "proporcion", nullptr, &AgendaParams::min_fixed_capacity},
     {"dias_castro_nuevo", "dias", &AgendaParams::new_settlement_days, nullptr},
@@ -603,6 +604,7 @@ constexpr std::uint64_t kPurposeBuildNorm = 3;                    // the norm 10
 constexpr std::uint64_t kPurposeRain = 4;                         // a slot postponed by the rain (ADR 0049)
 constexpr std::uint64_t kPurposeTalk = 5;                         // the answers to the led person (ADR 0050)
 constexpr std::uint64_t kPurposeZone = 6;                         // who a zone takes (ADR 0055)
+constexpr std::uint64_t kPurposeMinding = 7;                      // who minds a small child (P505)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -985,6 +987,7 @@ void AgendaSystem::plan_today(const World& world) {
     moved_.assign(all.size(), {kNone, kNone, kNone});
     rain_moved_.assign(all.size(), {kNone, kNone, kNone});
     carer_.assign(all.size(), kNobody);
+    minder_.assign(all.size(), {kNobody, kNobody, kNobody});
     free_.assign(all.size(), 0);
     const bool with_zones = zones_ != nullptr && !zones_->zones().empty();
     if (with_zones) {
@@ -1854,21 +1857,213 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
-    // ---- small children rest where their mother is, if she is near home
-    for (const PersonId id : people.living()) {
-        const Facts& f = facts[id];
-        if (!f.planned || f.age >= params.work_age) continue;
-        const Person& p = all[id - 1];
-        const bool with_mother = same_home_alive(p.mother, p.home) && !(with_needs(id) && needs_->bedridden(id));
-        for (std::size_t s = 0; s < kSlots; ++s) {
-            SlotPlan& slot = plans_[id - 1][s];
-            slot.activity = kRest;
-            slot.place = kHome;
-            if (!with_mother) continue;
-            const SlotPlan& hers = plans_[p.mother - 1][s];
-            if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+    // ---- small children are never alone by day (P505). A baby under
+    // dias_crianza goes with its mother (in arms or on her back), who only
+    // works near home. From 1 to edad_trabajo, in the morning and the
+    // afternoon, by this order: a) someone of the house of edad_cuida_ninos or
+    // more already at home or in the croa; b) whoever of the house works near
+    // home takes the child along; c) a grandmother, aunt or elder sister of
+    // another house of the castro who is at home (or in the croa: a feast
+    // gathers everyone there) (kinship within 3
+    // generations in total); d) someone of the house is put to "cuidar" at
+    // home: a sibling up to edad_cuida_hermanos_hasta first (drawn by the
+    // custom of "cuidar"), then the adult with the least strength, the mother
+    // last. The evening the child rests where its mother is, as before.
+    // Run once on the plan and again after the led person's orders, which
+    // only redo the slots where she left a child alone (`repair`).
+    std::optional<Descendants> minding_descendants;
+    std::vector<PersonId> minding_kin;
+    const std::uint8_t croa = [&]() -> std::uint8_t {
+        const AgendaPlace* place = data_.find_place("croa");
+        return place != nullptr ? static_cast<std::uint8_t>(place - data_.places.data()) : kHome;
+    }();
+    const auto mind_children = [&](bool repair) {
+        if (!minding_) {
+            // Before P505 (only for galsim_agenda_criteria --ninos, Q2): with the mother if she is near home.
+            for (const PersonId id : people.living()) {
+                const Facts& f = facts[id];
+                if (!f.planned || f.age >= params.work_age) continue;
+                const Person& p = all[id - 1];
+                const bool with_mother = same_home_alive(p.mother, p.home) && !(with_needs(id) && needs_->bedridden(id));
+                for (std::size_t s = 0; s < kSlots; ++s) {
+                    SlotPlan& slot = plans_[id - 1][s];
+                    slot.activity = kRest;
+                    slot.place = kHome;
+                    if (!with_mother) continue;
+                    const SlotPlan& hers = plans_[p.mother - 1][s];
+                    if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+                }
+            }
+            return;
         }
-    }
+        for (const PersonId id : people.living()) {
+            const Facts& f = facts[id];
+            if (!f.planned || f.age >= params.work_age) continue;
+            const Person& p = all[id - 1];
+            const bool bedridden = with_needs(id) && needs_->bedridden(id);
+            const bool with_mother = same_home_alive(p.mother, p.home) && !bedridden;
+            const bool nursing = with_mother && today - p.birth_day < params.nursing_days;
+            for (std::size_t s = 0; s < kSlots; ++s) {
+                SlotPlan& slot = plans_[id - 1][s];
+                PersonId& minder = minder_[id - 1][s];
+                const auto here = [&](PersonId who) {
+                    const SlotPlan& theirs = plans_[who - 1][s];
+                    return theirs.activity != kNone && theirs.place == slot.place;
+                };
+                if (repair && s != kEvening && !nursing && minder != kNobody && here(minder)) continue;
+                slot.activity = kRest;
+                slot.place = kHome;
+                minder = kNobody;
+                if (s == kEvening || nursing) {
+                    if (!with_mother) continue;
+                    const SlotPlan& hers = plans_[p.mother - 1][s];
+                    if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+                    if (nursing && hers.activity != kNone && hers.place == slot.place) minder = p.mother;
+                    if (!nursing || minder != kNobody) continue;
+                }
+                const Family& family = families[f.family];
+                const auto able = [&](PersonId m) {
+                    return m != id && facts[m].planned && facts[m].age >= params.minding_age &&
+                           !(with_needs(m) && needs_->bedridden(m)) && plans_[m - 1][s].activity != kNone;
+                };
+                // a) at home or in the croa, b) near home: who of them minds it
+                // is a grandmother first, then a sibling or cousin up to
+                // edad_cuida_hermanos_hasta, then the others and the mother
+                // last (ties by id): the mother is free to work while someone
+                // else is with the child (P505, Q3).
+                const auto rank_of = [&](PersonId m) {
+                    const bool grandmother = (p.mother != kNobody && all[p.mother - 1].mother == m) ||
+                                             (p.father != kNobody && all[p.father - 1].mother == m);
+                    if (grandmother) return 0;
+                    if (facts[m].age <= params.sibling_minding_age) return 1;
+                    return m == p.mother ? 3 : 2;
+                };
+                const auto first_of_house = [&](auto&& fits) {
+                    PersonId best = kNobody;
+                    for (const PersonId m : family.members) {
+                        if (!able(m) || !fits(plans_[m - 1][s])) continue;
+                        if (best == kNobody || rank_of(m) < rank_of(best)) best = m;
+                    }
+                    return best;
+                };
+                // A child ill in bed stays home: only someone at home is with it.
+                PersonId who = first_of_house(
+                    [&](const SlotPlan& t) { return t.place == kHome || (!bedridden && t.place == croa); });
+                if (who == kNobody && !bedridden) {
+                    who = first_of_house([&](const SlotPlan& t) { return data_.places[t.place].near_home; });
+                }
+                if (who != kNobody) {
+                    slot.place = plans_[who - 1][s].place;
+                    minder = who;
+                    continue;
+                }
+                // c) kin of another house, at home.
+                if (!minding_descendants) minding_descendants.emplace(all);
+                const Ancestry mine(people, id, Ancestry::kMaxDepth);
+                minding_descendants->kin_of(mine, 3, minding_kin);
+                for (const PersonId k : minding_kin) {
+                    const Facts& kf = facts[k];
+                    if (k == id || all[k - 1].sex != Sex::Female || !able(k) || kf.family == f.family ||
+                        all[k - 1].home != p.home ||
+                        (plans_[k - 1][s].place != kHome && (bedridden || plans_[k - 1][s].place != croa))) {
+                        continue;
+                    }
+                    const std::optional<Kinship> link = kinship(mine, Ancestry(people, k, Ancestry::kMaxDepth));
+                    if (!link || link->up_a + link->up_b > 3 || link->up_b > link->up_a) continue;  // elder kin only
+                    who = k;
+                    break;
+                }
+                if (who != kNobody) {
+                    slot.place = plans_[who - 1][s].place;
+                    minder = who;
+                    continue;
+                }
+                // d) someone of the house to "cuidar" at home (never the led person's ordered slot).
+                if (care_activity_ == kNone) continue;
+                const auto ordered = [&](PersonId m) {
+                    return std::any_of(slot_orders_.begin(), slot_orders_.end(),
+                                       [&](const SlotOrder& o) { return o.id == m && o.slot == s; }) &&
+                           orders_day_ == today;
+                };
+                // The herding turn goes on if anyone else can stay (the feast of the first pastures).
+                const Activity& care = data_.activities[care_activity_];
+                const auto choose = [&](bool herders) {
+                    const auto may = [&](PersonId m) {
+                        // Herders and people a zone took (ADR 0055) stay only if nobody else can.
+                        return able(m) && !ordered(m) &&
+                               (herders || (plans_[m - 1][s].activity != herd_activity_ &&
+                                            (zone_tag_.empty() || s == kEvening || zone_tag_[m - 1][s] == 0)));
+                    };
+                    candidates.clear();
+                    candidate_weights.clear();
+                    for (const PersonId m : family.members) {
+                        if (!may(m) || facts[m].age > params.sibling_minding_age) continue;
+                        candidates.push_back(m);
+                        candidate_weights.push_back(std::max(score(m, care), Fixed::lit(0.01)));
+                    }
+                    if (!candidates.empty()) {
+                        Rng rng = world.stream(stream_key(kPurposeMinding, id, static_cast<std::uint64_t>(today) * 4 + s));
+                        const std::size_t i = pick_weighted(candidate_weights, rng);
+                        return candidates[i < candidates.size() ? i : 0];
+                    }
+                    PersonId best = kNobody;
+                    for (const PersonId m : family.members) {
+                        if (!may(m) || m == p.mother) continue;
+                        if (best == kNobody || facts[m].strength < facts[best].strength) best = m;
+                    }
+                    if (best == kNobody && with_mother && may(p.mother)) best = p.mother;
+                    return best;
+                };
+                who = choose(false);
+                if (who == kNobody && feast != nullptr) {
+                    // A feast gathers the castro in the croa: the child stays with the gathering
+                    // rather than keeping a herder of the turn at home (rare: a house whose only
+                    // one of edad_cuida_ninos or more takes the cattle out).
+                    for (const PersonId m : people.living()) {
+                        if (facts[m].planned && all[m - 1].home == p.home && facts[m].age >= params.adult_age &&
+                            able(m) && plans_[m - 1][s].place == croa) {
+                            slot.place = croa;
+                            minder = m;
+                            break;
+                        }
+                    }
+                    if (minder != kNobody) continue;
+                }
+                if (who == kNobody) who = choose(true);
+                if (who == kNobody) {
+                    // e) Nobody able: someone of the house in bed at home is
+                    // still with the child (an ill mother, a grandmother).
+                    for (const PersonId m : family.members) {
+                        if (m != id && facts[m].planned && facts[m].age >= params.minding_age &&
+                            plans_[m - 1][s].activity != kNone && plans_[m - 1][s].place == kHome) {
+                            minder = m;
+                            break;
+                        }
+                    }
+                    continue;
+                }
+                if (repair) remember_expected(who);
+                SlotPlan& theirs = plans_[who - 1][s];
+                if (rain_moved_[who - 1][s] == kNone && theirs.activity != care_activity_) rain_moved_[who - 1][s] = theirs.activity;
+                theirs.activity = care_activity_;
+                theirs.place = kHome;
+                theirs.secondary = kRest;
+                free_[who - 1] = static_cast<std::uint8_t>(free_[who - 1] & ~(1U << s));
+                if (!zone_tag_.empty() && s != kEvening && zone_tag_[who - 1][s] != 0) {
+                    // The zone loses the one who stays to mind the child.
+                    ZoneSlotDay& zd = zone_day_[zone_tag_[who - 1][s] - 1][s];
+                    if (zd.got > 0) --zd.got;
+                    zone_tag_[who - 1][s] = 0;
+                }
+                minder = who;
+                // The children already with them go home with them.
+                for (const PersonId c : family.members) {
+                    if (c != id && minder_[c - 1][s] == who) plans_[c - 1][s].place = kHome;
+                }
+            }
+        }
+    };
+    mind_children(false);
 
     // ---- the led person, on top of everyone's plan (P385); her routines
     // (order 605, ADR 0053) count as orders of the day for the slots without one.
@@ -1888,7 +2083,10 @@ void AgendaSystem::plan_today(const World& world) {
             slot_orders_.push_back(SlotOrder{led, static_cast<std::uint8_t>(s), r.activity, r.place});
         }
     }
-    if (orders_day_ == today && (!slot_orders_.empty() || !talk_orders_.empty())) apply_person_orders(world);
+    if (orders_day_ == today && (!slot_orders_.empty() || !talk_orders_.empty())) {
+        apply_person_orders(world);
+        mind_children(true);
+    }
 }
 
 void AgendaSystem::on_day(World& world) {
@@ -2154,6 +2352,25 @@ std::uint8_t AgendaSystem::rain_moved(PersonId id, std::size_t slot) const noexc
     return id == kNobody || id > rain_moved_.size() || slot >= kSlots ? kNone : rain_moved_[id - 1][slot];
 }
 
+void AgendaSystem::rebuild_households(const World& world) {
+    if (!enabled_ || planned_day_ != world.days_elapsed()) return;
+    // As plan_today: each house is named by its first living member with a home.
+    const std::vector<PersonId> house_of = provisional_households(world, data_.params, demography_, planned_day_);
+    const std::span<const Person> all = world.people().all();
+    household_.assign(all.size(), kNobody);
+    std::vector<PersonId> first(all.size() + 1, kNobody);
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home == kNoSettlement) continue;
+        PersonId& f = first[house_of[id - 1]];
+        if (f == kNobody) f = id;
+        household_[id - 1] = f;
+    }
+}
+
+PersonId AgendaSystem::minder_of(PersonId id, std::size_t slot) const noexcept {
+    return id == kNobody || id > minder_.size() || slot >= kSlots ? kNobody : minder_[id - 1][slot];
+}
+
 PersonId AgendaSystem::carer_of(PersonId id) const noexcept {
     return id == kNobody || id > carer_.size() ? kNobody : carer_[id - 1];
 }
@@ -2236,6 +2453,7 @@ bool AgendaSystem::load(Reader& in) {
     host_.clear();
     rain_moved_.clear();
     carer_.clear();
+    minder_.clear();
     zone_tag_.clear();
     zone_day_.clear();
     return true;

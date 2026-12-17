@@ -188,6 +188,11 @@ private:
     // The cuts of the day lived in the copy (life_cuts) in a slot, and their words.
     std::vector<TimeCut> cuts_in(std::size_t slot) const;
     std::string cut_words(const TimeCut& cut) const;
+    std::string place_words(std::uint8_t place) const;
+    std::string typed_word(std::string_view id, std::string_view name) const;
+    std::string unique_name(PersonId id) const;
+    std::string when_words() const;
+    std::string kin_words(PersonId child, PersonId minder) const;
     std::string approach_words(PersonId who, std::uint8_t motive) const;
     // seguir (Una vida), hasta-que-acabe and esperar (§7.3, P477): slot after
     // slot until a cut, the night or what they wait for.
@@ -264,6 +269,7 @@ private:
     PersonId led_ = kNobody;
     std::size_t slot_ = 0;
     std::vector<OrderRequest> decisions_;
+    bool watched_last_night_ = false;  // the led person stayed awake last night (not saved: only words)
     // The copy of the day (§11 c): a world with the same systems, loaded from
     // the real one, that lives the day ahead with the decisions so far.
     std::unique_ptr<World> copy_;

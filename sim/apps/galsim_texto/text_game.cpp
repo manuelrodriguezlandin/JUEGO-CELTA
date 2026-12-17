@@ -457,6 +457,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         error = "no se puede cargar: el archivo está dañado o se guardó con otros datos del juego (data/)";
         return nullptr;
     }
+    systems.agenda->rebuild_households(world);  // derived, not in the save («de la casa de …» after loading)
     const auto exists = [&](SettlementId id) {
         const auto all = world.settlements().all();
         return std::any_of(all.begin(), all.end(), [&](const Settlement& s) { return s.id == id; });
@@ -588,8 +589,8 @@ void TextGame::save_game(std::span<const std::string_view> words, std::ostream& 
     }
     (void)write_record(out);
     const std::string again = words.empty() ? std::string("cargar") : "cargar " + std::string(words[0]);
-    out << "Partida guardada en " << path << " (" << format_date_es(world_.date()) << ", día " << day()
-        << " de la partida). Para seguirla: «" << again << "» dentro del juego, o galsim_texto --cargar " << path
+    out << "Partida guardada en " << path << " (" << when_words()
+        << "). Para seguirla: «" << again << "» dentro del juego, o galsim_texto --cargar " << path
         << "\n";
 }
 
@@ -606,8 +607,7 @@ void TextGame::load_game(std::span<const std::string_view> words, std::ostream& 
         return;
     }
     *this = std::move(*loaded);
-    out << "Partida cargada de " << path << ": " << format_date_es(world_.date()) << ", día " << day()
-        << " de la partida.\n";
+    out << "Partida cargada de " << path << ": " << when_words() << ".\n";
     (void)write_record(out);
     report(out);
     if (led_ != kNobody) show_slot(out);
@@ -658,11 +658,21 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
     return text;
 }
 
+// The date of a save: a day being lived by the led person is that day, with
+// its slot (QA of Uxía, 7; as «Fin de la partida»).
+std::string TextGame::when_words() const {
+    if (led_ != kNobody && copy_ != nullptr) {
+        static constexpr const char* kWhen[] = {"por la mañana", "por la tarde", "en la velada", "de noche"};
+        return format_date_es(copy_->date()) + ", " + kWhen[std::min<std::size_t>(slot_, agenda_code::kSlots)] + ", día " +
+               std::to_string(day() + 1) + " de la partida";
+    }
+    return format_date_es(world_.date()) + ", día " + std::to_string(day()) + " de la partida";
+}
+
 void TextGame::intro(std::ostream& out) {
     if (!loaded_from_.empty()) {
         out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
-            << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): "
-            << format_date_es(world_.date()) << ", día " << day() << " de la partida.\n"
+            << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): " << when_words() << ".\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
         report(out);
         if (led_ != kNobody) {
@@ -1267,7 +1277,21 @@ std::string TextGame::outlook(const AssemblyDecision& d) const {
     const Fixed high = support + swing;
     const Proposal* p = assembly_->data().find(d.kind);
     const bool reducible = p != nullptr && d.option < p->options.size() && p->options[d.option].has_reduction;
-    if (low > d.threshold) return "Saldrá";
+    // The count bounds the outcome (P503): what the houses said against, and
+    // what is surely for (the silent ones may go either way).
+    const AssemblyParams& params = assembly_->data().params;
+    Fixed total;
+    Fixed against;
+    Fixed in_favour;
+    for (const HouseVote& v : d.votes) {
+        total += v.weight;
+        if (heard(v, true) == Heard::kNothing) continue;
+        if (v.posture < -params.neutral_band) against += v.weight;
+        if (v.posture > params.neutral_band) in_favour += v.weight;
+    }
+    if (against >= params.majority * total && against > Fixed::zero()) return "Pinta mal";
+    if (low > d.threshold && in_favour >= params.majority * total) return "Saldrá";
+    if (low > d.threshold) return "Va justo";
     if (high < -d.threshold || (high <= d.threshold && !reducible)) return "Pinta mal";
     return "Va justo";
 }
@@ -1598,6 +1622,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
                      [&](std::size_t a, std::size_t b) { return skills_->level(id, a) > skills_->level(id, b); });
     std::string also;
     int rows = 0;
+    const bool you = id == led_;  // the person you live speaks of herself as «tú» (QA of Uxía, 9)
     for (const std::size_t k : order) {
         const std::int32_t level = skills_->level(id, k);
         if (level <= 0) continue;
@@ -1611,10 +1636,11 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         if (!data.skills[k].practised) {
             how = "sin práctica en esta versión";
         } else if (data.skills[k].forgets && last >= 0 && today - last > data.curve.grace_days) {
-            how = "oxidándose (no lo practica desde hace " + std::to_string((today - last) / kDaysPerYear) + " años)";
+            how = std::string("oxidándose (no lo ") + (you ? "practicas" : "practica") + " desde hace " +
+                  std::to_string((today - last) / kDaysPerYear) + " años)";
         } else if (level < skill_code::kMaxLevel &&
                    skills_->hours(id, k) * Fixed::from_int(2) >= skills_->hours_to_next(id, k)) {
-            how = "le falta poco para subir";
+            how = you ? "te falta poco para subir" : "le falta poco para subir";
         } else if (last >= today - 30) {
             how = "subiendo";
         } else {
@@ -2495,6 +2521,13 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
 }
 
 void TextGame::finish(std::ostream& out) {
+    // Leaving at night: the day she lived is over and counts (QA of M1). Half
+    // a day does not: the game ends the night before, and it says so.
+    if (led_ != kNobody && slot_ == agenda_code::kSlots) {
+        close_day(out, true);
+    } else if (led_ != kNobody && slot_ > 0) {
+        out << "\nEl día a medias no cuenta: la partida acaba la noche anterior.\n";
+    }
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(world_.state_hash()));
     out << "\nFin de la partida: " << format_date_es(world_.date()) << "\n"

@@ -111,6 +111,8 @@ struct AssemblyParams {
     Fixed pass_threshold;
     Fixed neutral_band;
     Fixed insist_voice;
+    Fixed majority;        // mayoria: share of the weight that decides (P503)
+    Fixed undecided_pull;  // arrastre_indecisas: how much the voice pulls the undecided (P503)
     std::int32_t insist_cost_min = 5;
     std::int32_t insist_cost_max = 15;
     std::int32_t trust_initial_min = 40;

@@ -40,6 +40,24 @@
       "nota": "Parte de lo que falta que recupera cada hora de «descansar» de día (P375)."
     },
     {
+      "id": "recuperacion_hambre_baja",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Con hambre desde hambre_baja_dias (7 días, comida.json), la noche recupera esta parte de lo de siempre: el hambre cansa, pero despacio (P502)."
+    },
+    {
+      "id": "recuperacion_hambre_media",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/provisionales.md",
+      "nota": "Desde hambre_media_dias (21 días). P502 pedía 0,7, pero con 0,7 hay 81 casos de dos días seguidos por debajo de 15 (N10 de galsim_needs_criteria, 20 semillas × 2 años) y con 0,8 quedan 4; con 0,85 no hay ninguno. Roi (P539): 0,9 desde el día 7 y 0,85 desde el 21."
+    },
+    {
       "id": "coste_menores",
       "tipo": "parametro",
       "unidad": "factor",

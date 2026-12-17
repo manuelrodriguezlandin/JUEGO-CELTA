@@ -2,7 +2,8 @@
 //   R1  cuts of the time per year in El común (§7.2, the serious ones): 8-20
 //       (checked: at most 20; the floor waits for the dilemmas and the raids).
 //   R2  things that happen to the led person per day in Una vida (her own cuts
-//       plus the people who come up to her): 2-6.
+//       plus the people who come up to her, also the chats said in passing): 2-6.
+//   CH5 cuts of the time per day in Una vida (P501: only the first chat cuts): 1-3.
 // Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
@@ -115,6 +116,8 @@ int main(int argc, char** argv) {
     // ---- R2: Una vida, the led person following her house.
     std::int64_t days = 0;
     std::int64_t things = 0;
+    std::int64_t cut_count = 0;
+    std::int64_t passing = 0;
     std::int64_t approaches = 0;
     std::int64_t quiet_days = 0;
     std::int64_t max_day = 0;
@@ -155,14 +158,19 @@ int main(int argc, char** argv) {
             }
             const std::vector<TimeCut> cuts = s.life->life_cuts(w, start);
             ++days;
-            things += static_cast<std::int64_t>(cuts.size());
-            quiet_days += cuts.empty() ? 1 : 0;
-            max_day = static_cast<std::int64_t>(cuts.size()) > max_day ? static_cast<std::int64_t>(cuts.size()) : max_day;
-            for (const TimeCut& c : cuts) ++kinds[c.kind];
+            std::int64_t said = 0;
             for (const LifeSystem::Approach& a : s.life->today()) {
                 ++approaches;
                 ++motives[a.motive];
+                said += a.cuts ? 0 : 1;
             }
+            const std::int64_t lived = static_cast<std::int64_t>(cuts.size()) + said;
+            things += lived;
+            cut_count += static_cast<std::int64_t>(cuts.size());
+            passing += said;
+            quiet_days += lived == 0 ? 1 : 0;
+            max_day = lived > max_day ? lived : max_day;
+            for (const TimeCut& c : cuts) ++kinds[c.kind];
         }
         w.set_observer(nullptr);
     }
@@ -175,15 +183,20 @@ int main(int argc, char** argv) {
                 per_day(motives[approach_code::kHowAreYou]), per_day(motives[approach_code::kFood]),
                 per_day(motives[approach_code::kHelp]), per_day(motives[approach_code::kChat]));
     std::printf("    lo propio %.2f/día (cuerpo %.3f · temporal %.3f · su casa %.3f · asamblea %.3f · tarea acabada %.3f)\n",
-                per_day(things - kinds[cut_code::kApproach]), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
+                per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
+    const double ch5 = per_day(cut_count);
+    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 1-3); charlas al pasar, sin corte, %.3f/día\n", ch5,
+                per_day(passing));
     // R1: with what the core has today (assemblies, deaths, males de pecho) the
     // floor of 8 cannot be reached: the dilemmas (P34) and the cattle raids
     // (M5) are missing. Checked: never more than 20 (do not stop for
     // everything, §7.2); the floor is reported, pending those systems (ADR 0053).
     const bool r1_ok = r1 <= 20;
     const bool r2_ok = r2 >= 2 && r2 <= 6;
-    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2\n",
-                r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE");
-    return check && !(r1_ok && r2_ok) ? 1 : 0;
+    const bool ch5_ok = ch5 >= 1 && ch5 <= 3;
+    std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5\n",
+                r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
+                ch5_ok ? "CUMPLE" : "NO CUMPLE");
+    return check && !(r1_ok && r2_ok && ch5_ok) ? 1 : 0;
 }

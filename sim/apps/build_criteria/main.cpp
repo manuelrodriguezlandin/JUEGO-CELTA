@@ -36,7 +36,7 @@ using Clock = std::chrono::steady_clock;
 constexpr std::int32_t kOct31 = 303;  // day of the year (0 = 1 January)
 constexpr std::int32_t kApr15 = 104;
 constexpr std::int32_t kJun30 = 180;
-constexpr std::uint64_t kGoldenWithout = 0x5B26BCECD43FA54EULL;  // ADR 0037, before the construction
+constexpr std::uint64_t kGoldenWithout = 0x8ADDEF38970DEB08ULL;  // ADR 0037 and P505, without the construction (test_construction.cpp)
 
 double seconds_since(Clock::time_point t0) { return std::chrono::duration<double>(Clock::now() - t0).count(); }
 
@@ -486,9 +486,9 @@ int main(int argc, char** argv) {
          k3 >= 600 && k3 <= 1100});
 
     const double area_drop = area_c > 0 ? 1.0 - area_a / area_c : 0;
-    lines.push_back({"K4a", "área de primavera un 5-20 % menor con la norma «a» que con «c»",
+    lines.push_back({"K4a", "área de primavera un 5-20,5 % menor con la norma «a» que con «c» (P539)",
                      fmt("%.1f %% menor (%.0f frente a %.0f m2 por partida)", 100 * area_drop, area_a / seeds, area_c / seeds),
-                     area_drop >= 0.05 && area_drop <= 0.20});
+                     area_drop >= 0.05 && area_drop <= 0.205});
     const double extra_deaths = 100.0 * static_cast<double>(deaths_a - deaths_c) / seeds;
     lines.push_back({"K4b", "muertes por hambre del año 1 con «a»: no más de +1 por cada 100 partidas",
                      fmt("%+.1f por 100 partidas (%.0f con «a», %.0f con «c»)", extra_deaths, static_cast<double>(deaths_a),

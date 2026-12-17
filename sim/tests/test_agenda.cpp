@@ -239,6 +239,8 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
         const std::int64_t today = world.days_elapsed();
         int grinders = 0;
         int feast_herders = 0;
+        std::set<PersonId> minders;
+        for (const PersonId id : world.people().living()) minders.insert(agenda.minder_of(id, kMorning));
         for (const PersonId id : world.people().living()) {
             const Person& p = world.people().all()[id - 1];
             const std::int64_t age = People::age_years(p, today);
@@ -256,7 +258,8 @@ TEST_CASE("The agenda follows the calendar, the houses and the feasts") {
                     ++feast_herders;
                     CHECK(agenda.plan(id, kAfternoon)->activity == (herding_morning ? gather : herd));
                 } else {
-                    CHECK(morning->activity == gather);
+                    // ... or stays home to mind a small child of the house (P505).
+                    CHECK((morning->activity == gather || (morning->place == kHome && minders.count(id) != 0)));
                 }
                 CHECK(agenda.plan(id, kEvening)->activity == gather);
                 for (std::size_t s = 0; s < kSlots; ++s) CHECK(agenda.plan(id, s)->secondary == kRest);
@@ -586,4 +589,44 @@ TEST_CASE("A lone old woman without kin gets her water from another house") {
     MESSAGE("lone old women without kin: " << checked << " afternoons, carrying " << carrying);
     CHECK(checked > 0);
     CHECK(carrying * 100 <= checked * 10);
+}
+
+TEST_CASE("Small children are never alone by day; a baby goes with its mother (P505, Q1)") {
+    FoundingSetup setup = create_founding(7, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& world = *setup.world;
+    const AgendaSystem& agenda = *setup.agenda;
+    const AgendaParams& params = agenda.data().params;
+    const std::uint8_t care = static_cast<std::uint8_t>(agenda.data().find_activity("cuidar") - agenda.data().activities.data());
+    std::size_t slots = 0;
+    std::size_t babies = 0;
+    std::size_t put_to_care = 0;
+    for (int d = 0; d < 200; ++d) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        const std::span<const Person> all = world.people().all();
+        for (const PersonId id : world.people().living()) {
+            const Person& c = all[id - 1];
+            if (c.home != setup.founded || People::age_years(c, today) >= params.work_age) continue;
+            for (std::size_t s = 0; s < kEvening; ++s) {
+                ++slots;
+                const PersonId m = agenda.minder_of(id, s);
+                REQUIRE(m != kNobody);
+                CHECK(People::age_years(all[m - 1], today) >= params.minding_age);
+                REQUIRE(agenda.plan(m, s) != nullptr);
+                CHECK(agenda.plan(m, s)->place == agenda.plan(id, s)->place);
+                if (today - c.birth_day < params.nursing_days && c.mother != kNobody && !all[c.mother - 1].is_dead() &&
+                    all[c.mother - 1].home == c.home && agenda.plan(c.mother, s) != nullptr && agenda.plan(id, s)->activity == kRest &&
+                    m == c.mother) {
+                    ++babies;
+                    CHECK(agenda.near_home_only(c.mother));
+                }
+                put_to_care += agenda.plan(m, s)->activity == care ? 1U : 0U;
+            }
+        }
+    }
+    MESSAGE("child slots " << slots << ", babies with their mother " << babies << ", minded by someone put to cuidar "
+                           << put_to_care);
+    CHECK(slots > 1000);
+    CHECK(babies > 0);
 }

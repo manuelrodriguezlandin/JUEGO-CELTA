@@ -11,6 +11,7 @@
 //   galsim_assembly_criteria [--semillas 100] [--desde 1000] [--datos data] [--comprobar]
 
 #include <cstdint>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -82,6 +83,34 @@ OrderRequest request_for(const AssemblySystem& assembly, const Proposal& p, cons
     return r;
 }
 
+// The count the player sees (P503): a vote that passes, or passes reduced,
+// with more weight against than for goes against it. `pulled`: counting the
+// undecided the player's voice pulls, as the rule does; otherwise the bare count.
+bool goes_against_count(const AssemblySystem& assembly, const AssemblyDecision& d, bool pulled) {
+    if (d.outcome != assembly_outcome::kPassed && d.outcome != assembly_outcome::kReduced) return false;
+    const AssemblyParams& p = assembly.data().params;
+    Fixed for_weight;
+    Fixed against_weight;
+    Fixed undecided;
+    Fixed undecided_trust;
+    for (const HouseVote& v : d.votes) {
+        if (v.posture > p.neutral_band) {
+            for_weight += v.weight;
+        } else if (v.posture < -p.neutral_band) {
+            against_weight += v.weight;
+        } else {
+            undecided += v.weight;
+            undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
+        }
+    }
+    if (pulled && undecided > Fixed::zero()) {
+        Fixed pull = undecided_trust / undecided * p.undecided_pull;
+        if (d.insisted) pull = pull * p.insist_voice;
+        for_weight += undecided * std::min(pull, Fixed::one());
+    }
+    return against_weight >= for_weight && against_weight > Fixed::zero();
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -125,6 +154,10 @@ int main(int argc, char** argv) {
     std::int64_t houses_seen = 0;            // houses at the four assemblies of every seed
     std::int64_t headed_by_women = 0;
     Tally every_insisted;    // the same, insisting (trust not yet lowered by other proposals)
+    std::int64_t against_majority = 0;  // passed or reduced with more weight against than for (P503)
+    std::int64_t counted = 0;
+    std::int64_t against_bare = 0;  // the same without the undecided the voice pulls (information)
+    std::int64_t insisted_with_loss = 0;  // insisted votes where at least one house loses trust (P539)
     Tally typed[4];          // the typical players
     Tally insisting;         // three proposals per assembly, always insisting
     std::int64_t below_little = 0;
@@ -164,6 +197,15 @@ int main(int argc, char** argv) {
                         const AssemblyProbe insisted =
                             assembly->probe(world, request_for(*assembly, p, o, day, neighbour, true));
                         ++every_insisted.outcomes[insisted.decision.outcome];
+                        insisted_with_loss += std::any_of(insisted.decision.votes.begin(), insisted.decision.votes.end(),
+                                                          [](const HouseVote& v) { return v.trust_lost > 0; })
+                                                  ? 1
+                                                  : 0;
+                        against_majority += goes_against_count(*assembly, probe.decision, true) ? 1 : 0;
+                        against_majority += goes_against_count(*assembly, insisted.decision, true) ? 1 : 0;
+                        against_bare += goes_against_count(*assembly, probe.decision, false) ? 1 : 0;
+                        against_bare += goes_against_count(*assembly, insisted.decision, false) ? 1 : 0;
+                        ++counted;
                     }
                 }
                 world.step_days(1);
@@ -246,6 +288,8 @@ int main(int argc, char** argv) {
     std::printf("  Confianza media de las casas: %.1f al empezar y %.1f tras 12 propuestas insistidas\n",
                 mean_trust_start / n, mean_trust_sum / n);
     std::printf("  Partidas con la confianza media por debajo de «poco» al acabar el año: %.1f %%\n", low_trust);
+    const double with_loss = counted > 0 ? 100.0 * static_cast<double>(insisted_with_loss) / static_cast<double>(counted) : 0.0;
+    std::printf("  Insistiendo una: al menos una casa pierde confianza en el %.1f %% de las votaciones\n", with_loss);
 
     // Variety by option (P97): options whose outcome is the same in 90 % or
     // more of the seeds.
@@ -267,6 +311,10 @@ int main(int argc, char** argv) {
 
     const double somehow = sale + every_option.percent(assembly_outcome::kReduced);
     const double not_out = every_option.percent(assembly_outcome::kPostponed) + every_option.percent(assembly_outcome::kDeclined);
+    const double declined = every_option.percent(assembly_outcome::kDeclined);
+    std::printf("  Votaciones comprobadas contra el recuento: %lld (cada opción, sin insistir e insistiendo); salen con"
+                " tanto peso en contra como a favor sin contar las indecisas que arrastra tu voz: %lld\n",
+                static_cast<long long>(2 * counted), static_cast<long long>(against_bare));
     const auto options = static_cast<std::int64_t>(by_option.size());
     struct Criterion {
         std::string text;
@@ -278,7 +326,11 @@ int main(int argc, char** argv) {
         {"«sale tal cual» entre el 40 y el 65 %", sale >= 40.0 && sale <= 65.0, sale, "%"},
         {"«sale de alguna forma» (tal cual o con rebaja) entre el 70 y el 92 %", somehow >= 70.0 && somehow <= 92.0, somehow, "%"},
         {"«se aplaza o no sale» entre el 8 y el 30 %", not_out >= 8.0 && not_out <= 30.0, not_out, "%"},
+        {"«no sale» entre el 3 y el 15 % (P503)", declined >= 3.0 && declined <= 15.0, declined, "%"},
+        {"ninguna votación sale, ni a medias, con tanto peso en contra como a favor, contando las indecisas que arrastra tu voz (P503)", against_majority == 0,
+         static_cast<double>(against_majority), "votaciones"},
         {"insistir siempre deja la confianza por debajo de «poco» en el 80 % o más", low_trust >= 80.0, low_trust, "%"},
+        {"insistir una vez cuesta confianza a alguna casa en el 80 % de las votaciones o más (P539)", with_loss >= 80.0, with_loss, "%"},
         {"casas encabezadas por mujeres entre el 10 y el 30 % (0012 §3)", women >= 10.0 && women <= 30.0, women, "%"},
     };
     bool all_ok = true;

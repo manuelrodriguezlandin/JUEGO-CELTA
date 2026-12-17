@@ -36,7 +36,7 @@ namespace {
 using namespace galsim;
 using Clock = std::chrono::steady_clock;
 
-constexpr std::uint64_t kGoldenWithout = 0x871826ED82AE9FD7ULL;  // ADR 0043 with P416 (0.40), without the needs
+constexpr std::uint64_t kGoldenWithout = 0xFD923027D353D334ULL;  // ADR 0043 with P416 (0.40) and P505, without the needs (test_needs.cpp)
 constexpr std::int32_t kOct31 = 303;
 constexpr std::int32_t kSkipDays = 30;
 
