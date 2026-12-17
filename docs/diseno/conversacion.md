@@ -96,7 +96,7 @@ Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por pla
   - «En casa de Camalus ya casi no les queda grano. Comen una vez al día.»
   - «Reburrus no se levanta. Tres días ya.»
 - **Respuestas:**
-  1. «Iré a verla» → **compromiso** de visita (esa tarde o la siguiente: hablar «cómo está» con quien está enfermo). Cumplido, confianza +1 con esa casa.
+  1. «Iré a verla» / «Iré a verlo» (según quien esté enfermo) → **compromiso** de visita (esa tarde o la siguiente: hablar «cómo está» con quien está enfermo). Cumplido, confianza +1 con esa casa.
   2. Solo con hambre: «Algo podemos dar» → si tu persona encabeza su casa, abre el mismo reparto de comida que ya existe para el motivo «comida» (P474); si no, **sabes** y la noticia entra en la charla de tu casa (cuando exista la charla del fuego, §10.2 de modos de juego).
   3. «Que se cuide» (por defecto) → nada; si quien habla es de tu casa o pariente cercano y está grave (mal de pecho o hambre de días), confianza −1.
 
@@ -119,7 +119,7 @@ Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por pla
 - **Quién lo trae:** alguien de la casa de la obra (× 2) o quien dirige la obra (× 1,5). Peso: **1,2**.
 - **Frases:**
   - «Ya están los postes. Si el tiempo deja, con la luna nueva ponemos la cubierta.»
-  - «Con el temporal se nos ha ido medio techo. Dormimos con el cielo encima.»
+  - «Con el temporal se nos ha ido medio techo. Nos llueve dentro.» *(Iria, 17-12: antes «Dormimos con el cielo encima»; «cielo» es de aviso y la frase nueva es más llana)*
   - «Falta barro. Alguien tendrá que bajar al barrero.»
 - **Respuestas:**
   1. «Mañana te echo una mano» → **compromiso** de obra con esa casa mañana (la franja que la agenda tenga libre).
@@ -131,14 +131,14 @@ Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por pla
 - **De qué dato sale:** propuestas en cola para la próxima asamblea y la postura de su casa con sus razones (`AssemblySystem::probe`, de solo lectura, con las razones de P504). **Vigencia:** los 5 días antes de la asamblea (la víspera ya la cubre el motivo «asamblea», P474).
 - **Quién lo trae:** la cabeza de una casa (× 2) o un adulto de ella; × (1 + audacia) (los atrevidos dicen lo que piensan). Peso: **1,0**; × 0 si no hay propuestas.
 - **Frases:**
-  - «Cuando se juntan las casas, nosotros diremos que no a lo del muro. Somos pocos brazos.»
+  - «Cuando se junten las casas, nosotros diremos que no a lo del muro. Somos pocos brazos.»
   - «Lo de guardar grano para todos me parece bien. El año pasado lo pasamos mal.»
   - «¿Tú qué piensas de lo de la leña? Nosotros aún no lo tenemos claro.» (casa indecisa)
 - **Respuestas:**
   1. «Yo también lo veo así» → confianza +1 si su postura y la de tu casa coinciden.
   2. «Yo lo veo de otra manera» → nada en M2 (convencer es P456, después); con audacia alta, confianza −1.
   3. «Ya veremos» (por defecto) → nada.
-  - En los tres casos **sabes** qué votará esa casa («lo dijo ella»): en Una vida es la única forma de saberlo antes de la asamblea.
+  - En los tres casos **sabes** qué votará esa casa («lo dijo ella»): en Una vida es la única forma de saberlo antes de la asamblea. En los textos para el jugador se dice «qué dirá esa casa», nunca «votar» (nadie del castro usa esa palabra; revisión de Iria, 17-12).
 
 ### 5.6 Lo que vio alguien en un encargo (tema 6)
 
@@ -167,7 +167,7 @@ Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por pla
 - **Respuestas** (entre casas):
   1. «Tienes razón» → confianza +1 con quien habla; **sabes** el agravio.
   2. «No es para tanto» → con audacia alta, confianza −1.
-  3. «Eso dilo cuando se juntan las casas» (por defecto) → nada.
+  3. «Eso dilo cuando se junten las casas» (por defecto) → nada.
 - **Respuestas** (contigo):
   1. «Tienes razón. No volverá a pasar» → recuperas la mitad de lo que perdiste (§7.4).
   2. «Tenía otra cosa» (por defecto) → nada.
@@ -175,11 +175,11 @@ Frases de muestra (2–3 por tema; para entrar hacen falta **6 variantes por pla
 
 ### 5.8 Un chisme (tema 8)
 
-- **De qué dato sale** (sobre una tercera persona, siempre de algo registrado): `kSkillLevel` («ya teje mejor que su madre»), `kCatarro` con quien lo contagió, `kSeedEaten` («ya se comen la simiente»), `kExhaustion` repetido, `kWorkDeclined` (una casa que dijo que no a la obra común), `kErrandAnswer` con «no». **Vigencia:** 10 días. **Nunca** sobre intimidad, embarazos no anunciados ni niños (CLAUDE.md, contenido).
+- **De qué dato sale** (sobre una tercera persona, siempre de algo registrado): `kSkillLevel` («ya teje mejor que su madre»), `kCatarro` con quien lo contagió, `kSeedEaten` («ya se comen la simiente»), `kExhaustion` repetido, `kWorkDeclined` (una casa que dijo que no a la obra común), `kErrandAnswer` con «no». **Vigencia:** 10 días. **Nunca** sobre intimidad, embarazos no anunciados ni niños (CLAUDE.md, contenido). *(Iria, 17-12)* En la práctica: la persona de la que se habla tiene **14 años o más** (como quien lo cuenta; «la hija de Boutius» solo si ya los tiene); **nunca** sobre una muerte ni sobre una enfermedad grave (mal de pecho, hambre de días: eso es el tema 2, con respeto), ni sobre quién es hijo de quién.
 - **Quién lo trae:** cualquiera de 14 o más de otra casa que la del chisme; × (1 + habladora); × 1,5 si la confianza de su casa en ti es alta (≥ 70: a quien te fías le cuentas). Peso: **0,7**.
 - **Frases:**
   - «Dicen que la hija de Boutius ya teje mejor que su madre.»
-  - «Fue Reburrus quien les pegó la tos a todos los de su casa.»
+  - «Dicen que fue Reburrus quien les pegó la tos a los de su casa.» *(Iria: con «dicen», porque nadie sabe de verdad quién contagió a quién; el núcleo sí lo sabe)*
   - «Los de Camalus ya se están comiendo la simiente. Ya verás en la siembra.»
 - **Respuestas:**
   1. «¿Quién te lo ha dicho?» → **sabes** con su grado («lo vio ella» o «se dice»).

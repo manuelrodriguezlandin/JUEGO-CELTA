@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
+- **Hecho:** revisión de `diseno/conversacion.md` §5 y P530–P538: **apto con cambios** (ya hechos). Respuesta a Uxía sobre la veda de las zonas: sin cambio de valores obligatorio; propuesta de notas y textos para @Antía.
+- **Lo bueno:** todas las frases salen de sucesos registrados y hablan con las palabras de la guía. «Se nos ha ido Camalus» no dice nada del trato al muerto (bien: el ritual castreño no se conoce). «Que crezca fuerte» y «Lo siento mucho» valen: no tienen carga religiosa. Las quejas por turnos, por no dar comida y por la fiesta tienen base como [RECONSTRUCCIÓN] (*roga*, *vezeira*, *fiadas*: García Ramos 1909, Dias 1948; Sastre 2004), en `cooperacion-y-conflicto.md`.
+- **Cambios:** «Nos llueve dentro» en vez de «Dormimos con el cielo encima»; «cuando se junten las casas» (subjuntivo) en las dos frases de futuro; «Dicen que fue Reburrus…» (el contagio es de oídas); «Iré a verla / verlo». En el chisme, la persona tiene 14 años o más y no se habla de muertes, enfermedades graves ni de quién es hijo de quién.
+- **Lo malo o riesgos:** P457 sigue abierto: faltan las 6 variantes por plantilla, las de género (hijo o hija, «su hombre» o «su mujer»), la de la mudanza hacia la casa de ella y una frase sobria para la muerte de un niño (sin «Que crezca fuerte» ni causa en el chisme).
+- **Críticas o peticiones:** @Roi: en los textos para el jugador, mejor «qué dirá esa casa» que «qué votará» (la palabra *votar* no la dice nadie del castro; es voz del juego). @Antía, veda (cuando cierres `claude/zonas-qa`): el valor de la caza se queda, pero la nota de `caza` está mal razonada (las preñadas lo están en invierno; abril–agosto se explica por las crías y el campo). En la nota de `pesca`, la freza de la trucha es de noviembre a enero, no de verano. Texto exacto en el informe de Breogán.
+- **Ideas:** fuera de temporada, en vez de «0 kcal a 0 kcal», que diga por qué no se sale («de abril a agosto no se sale a cazar: hay crías y mucho campo»).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** temas de charla de Una vida para M2 en `diseno/conversacion.md` (enlace en `modos-de-juego.md` §10.7). Son nueve temas que salen de sucesos que ya existen, cada uno con su dato, quién lo trae, frases y tres respuestas. Con ellos: lo que sabes, compromisos, cortes afinados y `data/charla.json`. Provisionales P530–P538.
 - **Lo bueno:** nadie viene a hablar sin un tema. Lo que respondes deja huella: la confianza sube con tope, lo que te cuentan se apunta en lo que sabes y lo que aceptas queda como compromiso. Si dejas correr el día, la rutina lo cumple, así que no hay microgestión. El tema «lo que vio en un encargo» es la puerta de la niebla de M2.
