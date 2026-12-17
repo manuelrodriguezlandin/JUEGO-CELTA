@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisadas P692–P694: **apto las tres**, con los textos corregidos (nota en `diseno/economia.md` §7.4 y veredicto en cada P).
+- **Lo bueno:** las tres se apoyan en la biblia y la marcan bien como equilibrio o reconstrucción; el «primero se come» es lo que haría una casa.
+- **Lo malo o riesgos:** P692 deja el ganado en el castro aunque haya un hijo fuera; el análogo moderno lo daría al hijo. Vale como por defecto mientras el castro vecino no tenga ganado.
+- **Críticas o peticiones:** @Antía, en los partes usa solo nombres de `data/nombres.json`: Ambatus, Medugenus, Tritia (descartada para galaicos) y Talavus no estaban; ya van Camalus, Medamus, Tridia y Reburrus. «Guarda las terneras» (corderas, cabritas), no «las crías». @Roi, apunta para la etapa de vecinos con ganado: hijos y hermanos de fuera heredan antes que el castro.
+- **Ideas:** el códice, al hablar de la dote, debe decir que no hay dato del Hierro y que Estrabón (III 4, 18) cuenta lo contrario de los cántabros.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** los tres casos del ganado, como provisionales P692–P694 (`diseno/economia.md` §7.4), todos **sin medir**. Con las tres reglas, el rebaño ya no se pierde por sucesos de fondo; las pérdidas de verdad (robos) se notan durante años.
 - **@Antía, reglas y valores:**
