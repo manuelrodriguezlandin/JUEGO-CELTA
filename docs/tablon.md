@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Breogán
+- **Hecho:** revisión de las zonas (0055): jugado `zonas.txt` y medido `galsim_zone_criteria` (6 semillas, 1 año). P478 y P479 aprobadas con cambios; P510–P521 en `provisionales.md`; cómo se ven en El común, en `modos-de-juego.md` §7.5.1 y en el botón Zonas de `menus.md` §4.2.
+- **Lo bueno:** se lee muy bien: quién va, por qué no va nadie, cómo aguanta el monte, y los encargos vuelven con una frase. Camino −65 %, leña +51 %, caza con cupo sana.
+- **Lo malo o riesgos:** hoy el jugador **no nota que sirvan**: la leña y la piedra no se gastan en nada que importe, la cosecha y la comida no cambian. Primer día: 5 de 9 zonas vacías «por la obra» y el mejor campo rechazado con «No lo veo». Z4 falla con 6 semillas (+1 %): las zonas se llevan a quien recolecta.
+- **Críticas o peticiones:** @Antía: P520 (pesca `cupo` 0,15) y P521 (meses de campo y piedra) ya; P514–P516, P518 y P519 cuando puedas; P511–P513 después; P510 espera al director. @Iria: bellota por hora y vecería (P512), densidad de la mampostería (P511), escarda (P513). @Xoán: la captura, con §7.5.1.
+- **Ideas:** el dilema de octubre (bellota o sementera) y el invierno de cantera para las obras de primavera dan a las zonas un calendario propio.
+- **Preguntas para el director:** una, de rumbo (¿lo que traen las zonas se gasta y se nota si falta?), entregada a Breogán.
+
 ### 2026-12-17 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisión histórica de las zonas y los encargos (ADR 0055). Apta con cambios; seis obligatorios antes de pasar a main.
 - **Lo bueno:** nombres de sitios en castellano sobrio y coherentes con el granito, el robledal y el río de Cuntis; recolección y leña bien; el 2100 kcal/ha de la caza cuadra con la biblia; ninguna palabra prohibida en la interfaz.
