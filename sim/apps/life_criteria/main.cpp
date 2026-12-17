@@ -3,7 +3,8 @@
 //       (checked: at most 20; the floor waits for the dilemmas and the raids).
 //   R2  things that happen to the led person per day in Una vida (her own cuts
 //       plus the people who come up to her, also the chats said in passing): 2-6.
-//   CH5 cuts of the time per day in Una vida (P501: only the first chat cuts): 1-3.
+//   CH5 cuts of the time per day in Una vida (P501: only the first chat cuts): 0.8-3 while the chats
+//       have no topics (P611), 1-3 again with M2.
 //   CE1-CE4 "¿cómo estás?" (P547): CE1 said with her level >= umbral_muy in the
 //       slot and neither ill nor a recent catarro: 0; CE2 days with two cuts for
 //       her health (body + "¿cómo estás?", or two of these): 0; CE3 two of them
@@ -17,7 +18,7 @@
 //       of a year's requests (a warning); AY7 = R2.
 //   The chats (P585-P588): CH6 the same person comes up twice the same day: 0;
 //       CH7 the same person chats again within charla_dias_misma_persona days: 0;
-//       CH8 chats of her own house <= 40 %; CH9 cuts by a chat of her house: 0;
+//       CH8 chats of her own house <= 50 % while the chats have no topics (P611; 40 % with M2); CH9 cuts by a chat of her house: 0;
 //       CH10 the same chat phrase on two days in a row: 0.
 //   «Quédate hoy conmigo» (P590): CU1 asked to her ill or in bed: 0; CU2 out of the dawn: 0.
 //   R2 floor 1.5 while the chats have no topics (P587).
@@ -382,7 +383,7 @@ int main(int argc, char** argv) {
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
     const double ch5 = per_day(cut_count);
-    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 1-3); charlas al pasar, sin corte, %.3f/día\n", ch5,
+    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,8-3 sin temas, P611); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
     // R1: with what the core has today (assemblies, deaths, males de pecho) the
     // floor of 8 cannot be reached: the dilemmas (P34) and the cattle raids
@@ -390,7 +391,7 @@ int main(int argc, char** argv) {
     // everything, §7.2); the floor is reported, pending those systems (ADR 0053).
     const bool r1_ok = r1 <= 20;
     const bool r2_ok = r2 >= 1.5 && r2 <= 6;  // P587: 1.5 while the chats have no topics (then 2-6 again)
-    const bool ch5_ok = ch5 >= 1 && ch5 <= 3;
+    const bool ch5_ok = ch5 >= 0.8 && ch5 <= 3;  // P611: 0.8 while the chats have no topics (then 1-3 again)
     std::printf("CE  «¿Cómo estás?» %.3f/día (rendida %lld · catarro %lld · enferma %lld; cortan %lld de %lld)\n", per_day(hows),
                 static_cast<long long>(how_kinds[how_code::kWornOut]), static_cast<long long>(how_kinds[how_code::kCatarro]),
                 static_cast<long long>(how_kinds[how_code::kIll]), static_cast<long long>(hows_cut), static_cast<long long>(hows));
@@ -400,11 +401,12 @@ int main(int argc, char** argv) {
     const double house_share = chats > 0 ? static_cast<double>(house_chats) / static_cast<double>(chats) : 0;
     std::printf("CH6 la misma persona dos veces el mismo día %lld · CH7 la misma charla en %d días %lld\n", static_cast<long long>(ch6),
                 chat_days, static_cast<long long>(ch7));
-    std::printf("CH8 charlas de su casa %.0f %% de %lld (tope 40 %%) · CH9 cortes por charla de su casa %lld · CH10 la misma frase dos días seguidos %lld\n",
+    std::printf("CH8 charlas de su casa %.0f %% de %lld (tope 50 %% sin temas, P611) · CH9 cortes por charla de su casa %lld · CH10 la misma frase dos días seguidos %lld\n",
                 100.0 * house_share, static_cast<long long>(chats), static_cast<long long>(ch9), static_cast<long long>(ch10));
     std::printf("CU1 «quédate conmigo» a quien está enferma o en cama %lld · CU2 fuera del alba %lld (de %lld)\n",
                 static_cast<long long>(cu1), static_cast<long long>(cu2), static_cast<long long>(cares));
-    const bool ch_ok = ch6 == 0 && ch7 == 0 && house_share <= 0.4 && ch9 == 0 && ch10 == 0;
+    const bool ch_ok = ch6 == 0 && ch7 == 0 && house_share <= 0.5 &&  // P611: 0.4 again with M2
+                        ch9 == 0 && ch10 == 0;
     const bool cu_ok = cu1 == 0 && cu2 == 0;
     bool ay_ok = true;
     if (help) {

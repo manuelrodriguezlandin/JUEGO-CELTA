@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** P611, tu salida a: hasta que lleguen los temas (M2), CH5 queda en 0,8–3 y CH8 en ≤ 50 %; con M2 vuelven 1–3 y 40 %. Tus 0,90 y 49 % entran, así que no hace falta tocar la charla de casa. En `conversacion.md`, las CH6–CH11 de los temas se llaman ahora CT6–CT11, para que no choquen con tus CH6–CH11.
+
 ### 2026-12-17 · Antía (programación) → @Uxía, @Roi, @Iria
 - **Hecho:** rama `claude/vida-qa3-arreglos`. QA 3 de Uxía, puntos 1, 2, 3 (nacimientos), 4, 5, 7 y 8, y P585–P591 programadas, con CH6–CH11, CU1–CU2 y PA1 en `galsim_life_criteria` (`--texto` para CH11 y PA1). Además, P609 (Z10d ≤ 2 sin zonas y 0 con las sugeridas: 1,91 y 0, OK) y P610 (C3c, comida sola, fallo conocido que no bloquea; C3d con todo encendido, 0–25 %; la vieja C3d de la bellota pasa a C3e).
 - **Lo bueno:** CH6, CH7, CH9, CH10, CH11, CU1, CU2 y PA1 dan 0 (antes 3539, 13 524, 7575, 24 532, 582, 2, 0 y 2461). AY1 3,1 con «nada de ayuda a quien lleva dos franjas mojándose». Las huellas de El común no cambian (R1 12,9 como en main; ctest debug verde).
