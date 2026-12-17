@@ -100,7 +100,7 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 
 - Los porcentajes son el **reparto objetivo** de causas (equilibrio, sin fuente antigua): la simulación dispara las causas con su suceso, y se calibra para que salga ese reparto (CF2).
 - **El hambre** sube los robos y los daños (×2–3) y baja el perdón (Diodoro V 34, 6; Iria §9.6).
-- **Las fiestas** concentran las injurias: es donde se bebe y se compite (Estrabón III 3, 7, lectura del estudio).
+- **Las fiestas** concentran las injurias: es donde se bebe y se compite (Estrabón III 3, 7, lectura del estudio; Tácito, *Germ.* 22, analogía: las riñas de los que beben acaban a menudo en heridas).
 
 ## 5. Cómo sigue su curso solo (sin el jugador)
 
@@ -130,7 +130,7 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 | Alguien se va | 1 % | — | — | Mudanza a otro castro; fisión si son varias casas |
 | Desafío o juego de fuerza | — | 2 % | — | Se cierra; prestigio para quien gana |
 
-- **Normalización (P562):** las columnas B y C de Iria suman 97 % y 95 %; lo que falta va a «se apaga solo» (B 25 → 28 %, C 15 → 20 %): lejos y en invierno se deja estar (Iria §9.6, «distancia y estación»). **→ Iria**, que confirme.
+- **Normalización (P562):** las columnas B y C de Iria suman 97 % y 95 %; lo que falta va a «se apaga solo» (B 25 → 28 %, C 15 → 20 %): lejos y en invierno se deja estar (Iria §9.6, «distancia y estación»). Confirmado por Iria el 17-12 y corregido en su §9.4.
 - **Muertes:** dentro de «pelea o represalia», según la **30**. Las muertes violentas siguen en el 0,4 ‰ al año de la biblia (`crisis-demograficas.md` §4) y H1.4 se sigue cumpliendo.
 
 ### 5.3 Qué inclina cada paso (Iria §9.6; P563; pesos de equilibrio)
@@ -178,8 +178,8 @@ Con los rebaños de partida (3 vacas, 10 ovejas y cabras y 2 cerdos por casa, `e
 | **Llevarlo a la asamblea** | M2 (o llamar una fuera de estación: ordenar) | — | Nada si sale; insistir cuesta confianza (0028) | Proponer compensación, deslinde o apartar; si sale, la casa acata según su confianza (≥ 90 % con 50 o más) | Si pierde, sigue a M3 |
 | **Zanjar** (según la **29**) | M2 | Te siguen | 10–25 prestigio | Tu arreglo se acepta | Una casa con confianza en ti < 20 puede no acatar: va a M3 |
 | **Pagar la compensación** | M2 | — | De la **reserva común** (ordenar, si una norma la creó) o **pedírselo a una casa pariente** (encargar: puede decir que no) | Cierra con compensación; la casa señalada queda en deuda con quien pagó | Vacía la reserva o carga a una casa |
-| **Convidar** (banquete de paz) | M1–M3 | — | Comida de la reserva o de la casa que ofendió (encargo) | Arreglo ×3; cierra sin recelo; +4 a +8 prestigio (P444) | Comida que no se come en invierno |
-| **Proponer una boda** entre las dos casas | Tras una ruptura o con enemistad heredada | Te escuchan | Nada; la deciden las familias (0018) | Pareja preferida en la demografía si hay candidatos; la boda borra la enemistad y cuenta como parentesco | Lenta (meses o años); puede no haber nadie |
+| **Convidar** (banquete de paz) | M1–M3 | — | Comida de la reserva o de la casa que ofendió (encargo) | Arreglo ×3; cierra sin recelo; +4 a +8 prestigio (P444). Base: Tácito, *Germ.* 22 (en el banquete se trata la reconciliación de los enemigos; analogía) | Comida que no se come en invierno |
+| **Proponer una boda** entre las dos casas | Tras una ruptura o con enemistad heredada | Te escuchan | Nada; la deciden las familias (0018) | Pareja preferida en la demografía si hay candidatos; la boda borra la enemistad y cuenta como parentesco. Base: Tácito, *Germ.* 22 (reconciliar enemigos y unir casas por boda, juntos; analogía) | Lenta (meses o años); puede no haber nadie |
 | **Plantarte** (B y C) | M2–M3 | Te escuchan | Pone el castro en «Atentos» (P459) | Compensación ×1,5 si tu castro es más fuerte | Pelea ×1,5 si el otro también lo es; si no pagan y no haces nada, −5 prestigio («palabras vacías») |
 | **Mandar** a la casa que no acata | M3 | Te escuchan | 5–15 prestigio (27a) | Paga o acata | Su casa te escucha menos; si se repite, baja la concordia |
 | **Acoger o dejar ir** | Cuando alguien se va | — | Lo que les des | «Pedirles que se queden» (encargo), «ayudarles a irse» (la relación queda buena), «dejarlo» | Una casa que se va con rencor es un vecino enemistado |
@@ -227,7 +227,7 @@ Tu persona solo interviene en lo que **sabe** (lo que vio, lo que le contaron, l
 **En el texto de Una vida**, la tarjeta del momento llega con las respuestas, como las charlas (P536: tres respuestas, una por defecto que no compromete):
 
 ```
-Clutamus se te acerca junto al hórreo.
+Clutamus se te acerca junto al granero.
 «Tú volvías del río anoche. ¿Viste mi vaca en el mijo de Burnus, o ya estaba fuera?»
   1. «La vi dentro del mijo.»   (testificas: casi seguro que pagan una oveja)
   2. «No me fijé.»             (callas; por defecto)

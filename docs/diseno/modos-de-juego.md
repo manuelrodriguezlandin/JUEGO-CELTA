@@ -491,9 +491,9 @@ ZONAS DE CASTROLANDÍN · otoño                         [+ Marcar zona] [Sugeri
 
 #### 7.5.2 El monte que vuelve (0057 §4; diseño en [`monte.md`](monte.md), P574–P581)
 
-- **Lo que se deja de trabajar se cierra, como en la vida real:** un campo dejado es matorral cerrado de toxo y xesta a los 6 años (4–8) y, con bosque cerca, bosquete de abedul y roble a los 25; una senda sin paso se cierra a los 3 (2–5); el monte de leña rebrota (25 % al año, como hoy).
+- **Lo que se deja de trabajar se cierra, como en la vida real:** un campo dejado es matorral cerrado de tojo y retama a los 6 años (4–8) y, con bosque cerca, bosquete de abedul y roble a los 25; una senda sin paso se cierra a los 3 (2–5); el monte de leña rebrota (25 % al año, como hoy).
 - **Lo que se usa se mantiene solo:** cultivar, pastar y la gente que va y viene; reabrir lo cerrado es un encargo de rozar (o la norma 111, si ya es bosque). Quemar depende de la pregunta **32**.
-- **En el panel «Zonas»,** una palabra más por fila («se cierra de toxo», «hay que rozar antes de arar»), y en el mapa, la vegetación de cada etapa y la senda que se pierde.
+- **En el panel «Zonas»,** una palabra más por fila («se cierra de tojo», «hay que rozar antes de arar»), y en el mapa, la vegetación de cada etapa y la senda que se pierde.
 
 ### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; mando de §4.10)
 

@@ -85,7 +85,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
     - **Qué supone:** zanjar es la palabra de alguien muy respetado que todos aceptan (César VI 23: los principales de cada comarca «reducen» las disputas; analogía, [RECONSTRUCCIÓN]); una acción más en la tarjeta. Imponer con «Mandas» ya está decidido (27a).
 - **★ c, porque** cumple lo que pediste (cambiar el desenlace de verdad) sin convertir el castro en un juzgado: zanjar se gana cuidando a las casas y se paga.
   - **Roi:** c.
-  - **Iria:** pendiente.
+  - **Iria:** c. Zanjar tiene base como palabra de alguien muy respetado que las casas aceptan (César VI 23, «controversias minuunt», analogía), siempre que una casa pueda negarse y nada la obligue; si la tarjeta lo presenta como sentencia, sería la b. La a es la más fiel, pero la c no la contradice. En el códice, «dar la razón» y «zanjar» se explican como peso de la opinión de todos, no como ley.
   - **Antía (programación):** pendiente.
   - **Xoán:** pendiente.
 - **Para el chat:** a) influir, nunca seguro; b) decidir como juez; **c) ★ influir siempre y zanjar si te lo has ganado**.
@@ -109,7 +109,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
     - **Qué supone:** contradice la biblia (0,4 ‰) y rompe la demografía equilibrada (H1.4); sería licencia.
 - **★ a, porque** la rareza es lo que da peso a cada muerte, y la venganza en Una vida es una decisión de vida, no un botón.
   - **Roi:** a.
-  - **Iria:** pendiente.
+  - **Iria:** a. Encaja con la biblia (0,4 ‰; `crisis-demograficas.md` §4) y con las analogías: el homicidio existía y se pagaba con ganado (Tácito, *Germ.* 21), y las riñas en los banquetes acababan a menudo en heridas (*Germ.* 22). La b borraría algo documentado en las analogías; la c contradice la biblia («nec implacabiles durant»). Matar en Una vida, siempre fundido a negro y sin detalle (CLAUDE.md, contenido).
   - **Antía (programación):** pendiente.
   - **Xoán:** pendiente.
 - **Para el chat:** **a) ★ realista, rara y con consecuencias**; b) sin muertes entre vecinos; c) más dura.
@@ -133,7 +133,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
     - **Qué supone:** mucho más coste de cálculo y de trabajo; es adelantar la Fase 5 y el mundo vivo.
 - **★ a, porque** da cara y nombre a los conflictos de fuera, que es lo que pediste («entre tribus locales y castros»), sin pagar todavía el mundo vivo entero.
   - **Roi:** a.
-  - **Iria:** pendiente.
+  - **Iria:** a. Castrovite es un vecino documentado de Castrolandín (Parcero-Oubiña 2000), así que hay base para poner cara a los vecinos. Un matiz de habla: los nombres de hoy (Castrovite, Cuntis) van en el mapa y en el códice, pero en boca de la gente son «los del otro lado del río» o «los de la peña» (guía de habla §4.5). Lo que se sepa de cada vecino (tamaño, fases), con su certeza.
   - **Antía (programación):** pendiente.
   - **Xoán:** pendiente.
 - **Para el chat:** **a) ★ vecinos simplificados ya**; b) solo Alto do Castro; c) toda la comarca persona a persona.
@@ -157,7 +157,7 @@ _Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.
     - **Qué supone:** sin dilema y poco realista.
 - **★ a, porque** el fuego es la herramienta real del monte gallego y trae justo lo que hace interesante una decisión: beneficio claro y un riesgo que depende del tiempo.
   - **Roi:** a.
-  - **Iria:** pendiente.
+  - **Iria:** a. El fuego como freno del monte es [CONSENSO] para el monte gallego (Izco et al. 2006: 17–18), y en el registro del Hierro hay quemas (Campo Lameiro, Cruz do Bocelo; `paleoambiente.md` §2.3). Lo que es [RECONSTRUCCIÓN] es la práctica concreta: quemar a finales de invierno y sembrar el monte quemado dos años, que es una analogía con las estivadas modernas, sin centeno. La b dejaría fuera la herramienta que más formó el paisaje del Hierro.
   - **Antía (programación):** pendiente.
   - **Xoán:** pendiente.
 - **Para el chat:** **a) ★ sí, con riesgo**; b) solo rozar a mano; c) quemar sin riesgo.

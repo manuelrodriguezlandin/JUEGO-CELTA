@@ -310,7 +310,7 @@ Proporciones **objetivo** para comprobar la simulación en los informes (como el
 
 | Desenlace | A. Dentro | B. Entre castros | C. Entre pueblos | Qué deja | Base |
 |---|---|---|---|---|---|
-| **Se apaga solo** (nadie lo empuja; se olvida) | 30 % | 25 % | 15 % | Un poco de recelo que se borra en 1–3 años | Sentido común; «nec implacabiles durant» (Tácito, *Germ.* 21) |
+| **Se apaga solo** (nadie lo empuja; se olvida) | 30 % | 28 % | 20 % | Un poco de recelo que se borra en 1–3 años | Sentido común; «nec implacabiles durant» (Tácito, *Germ.* 21) |
 | **Arreglo entre las casas**, con parientes de las dos de intermediarios | 30 % | 25 % | 5 % | Nada, o una deuda pequeña | Sastre 2004: 102; «tudo se resolve a bem» (Dias 1948: 91) |
 | **Mediación de mayores o de la asamblea**, que acaba en **compensación** (ganado, trabajo, grano o un objeto) o en un deslinde | 25 % | 25 % | 25 % (rescate o pago entre pueblos, con mediador de un tercero) | El pago; la relación se rehace, a menudo con un banquete o un regalo | Tácito, *Germ.* 12 y 21; César VI 23; Irlanda (*éraic*) |
 | **Juramento** ante testigos cuando no hay pruebas (se niega el hecho y se jura) | 3 % | 2 % | — | Se cierra, pero el otro puede seguir sin creerlo | [RECONSTRUCCIÓN] débil: en la Irlanda temprana el juramento pesaba según el rango de quien juraba (Wikipedia, con Kelly 1988, [SIN VERIFICAR]); nada del Noroeste |
@@ -320,6 +320,7 @@ Proporciones **objetivo** para comprobar la simulación en los informes (como el
 | **Alguien se va** (una persona, una pareja o una casa se muda a otro castro) | 1 % | — | — | Fisión si son varias casas (§2.1) | Sastre 2004: 102, 105 |
 | **Desafío o juego de fuerza** para zanjarlo | — | 2 % | — | Se cierra, con prestigio para quien gana | Livio XXVIII 21 (`guerra-creencias-y-comercio.md` §7), [RECONSTRUCCIÓN] débil |
 
+- **Corrección del 17-12-2026 (tarde), a petición de Roi:** en la primera versión, las columnas B y C sumaban 97 % y 95 %. Lo que faltaba va a «se apaga solo» (B 25 → 28 %, C 15 → 20 %): entre castros y, más aún, entre pueblos, la distancia y el invierno dejan estar muchas cosas (§9.6, «distancia y estación»). Es equilibrio, como el resto de la tabla.
 - **La enemistad heredada no es un desenlace, sino un estado.** Si un agravio **grave** (herida, muerte, robo de varias cabezas o boda rota con deshonra) queda sin compensar cuando muere quien lo sufrió o lo hizo, pasa a sus hijos y a su casa (Tácito, *Germ.* 21). **Propuesta:** los agravios leves se olvidan en 1–3 años y los graves duran una generación (20–30 años) salvo que se compensen. Esto encaja con «con los años, se olvida poco a poco» (`diseno/guerra.md` §7.2). [RECONSTRUCCIÓN] de equilibrio.
 - **Ordalía: fuera.** No hay ningún indicio de ordalías (prueba del agua, del fuego) en el Noroeste ni en los autores clásicos que lo describen. Las ordalías que conocemos son medievales, irlandesas, germánicas o cristianas. Meterlas sería una licencia creativa que tendría que aprobar el director.
 - **Téseras de hospitalidad: no antes de Roma** (§5.4). En el 300 a. C., los pactos son **de palabra**, sellados con un banquete, un regalo o una boda (`territorio-del-castro.md` §7.4 y §7.6, [RECONSTRUCCIÓN]). Los rehenes solo están documentados con Roma (ídem §7.6); entre castros serían analogía con otros pueblos.
@@ -347,7 +348,7 @@ Factores con su dirección. Los pesos son de equilibrio, para que Roi los ajuste
 | **Parentesco entre las partes** (y bodas cruzadas recientes) | Más arreglo y mediación; menos represalia y ruptura | Fuerte: ×2 el arreglo entre primos o más cerca | Sastre 2004: 102; §8 |
 | **Prestigio de quien media** | Más compensación aceptada; menos juramento y ruptura | Medio | §7; César VI 23 |
 | **Testigos o pruebas** (huellas, el animal en el campo) | Con testigos: compensación. Sin testigos: niega, jura o se apaga | Fuerte | Sentido común; Irlanda (testigos según el rango) |
-| **Regalo o banquete** de quien ofendió | Cierra el agravio y rehace la relación; sin él, queda recelo | Medio | Tácito, *Germ.* 21 («convictibus et hospitiis…»); §4 |
+| **Regalo o banquete** de quien ofendió | Cierra el agravio y rehace la relación; sin él, queda recelo | Medio | Tácito, *Germ.* 21 («convictibus et hospitiis…») y 22 (en los banquetes se trata «de reconciliandis in vicem inimicis et iungendis adfinitatibus»: de reconciliar a los enemigos y de unir casas por boda; cotejado en latín el 17-12-2026); §4 |
 | **Amenaza de fuerza** (muchos jóvenes en la casa o el castro, fama de cobrar) | El otro paga más a menudo; pero también sube la represalia si los dos son fuertes | Medio | `diseno/guerra.md` §3.1 (P13); Diodoro V 34, 6 |
 | **Hambre o mal año** | Más robos y daños, menos perdón | Fuerte en los años malos (×2–3 el robo) | Diodoro V 34, 6 (salen a robar los más pobres); `crisis-demograficas.md` |
 | **Reincidencia** (es la segunda o la tercera vez) | Del arreglo a la mediación y de ahí a la exclusión o la ruptura | Fuerte | Vilarinho: multas fijas y, al final, expulsión (Dias 1948: 90–92) |
@@ -385,9 +386,18 @@ Lo que tiene base histórica (o una analogía razonable) para que el jugador cam
 - **plantarse**: amenazar con la fuerza de su casa o de su castro, con el riesgo de que acabe en represalia;
 - **perseguir** el ganado robado y negociar en el vado (`diseno/guerra.md` §3.1);
 - **acoger** a quien se va, o ayudarle a irse;
-- **casar** a dos casas o dos castros para cerrar una enemistad a largo plazo (Tácito, *Germ.* 21: amistades y enemistades se heredan; §7.4 de `territorio-del-castro.md`).
+- **casar** a dos casas o dos castros para cerrar una enemistad a largo plazo (Tácito, *Germ.* 21: amistades y enemistades se heredan; §7.4 de `territorio-del-castro.md`); *Germ.* 22: la reconciliación y las bodas entre casas se tratan juntas, en el banquete).
 
 Lo que **no** tiene base y sería licencia: un juez con poder de castigar, multas escritas, téseras antes de Roma, ordalías o druidas.
+
+### 9.10 Respuestas a Roi sobre `diseno/conflictos.md` §16 (17-12-2026, tarde)
+
+1. **Normalización de B y C:** confirmada y corregida en §9.4.
+2. **Palabras.** «Cuentas pendientes» vale para el panel: es castellano corriente y no delata época (es interfaz, no habla de nadie). «Apartar» es mejor que «excluir» y «zanjar» vale. En boca de la gente, «lo de Burnus y Clutamus», no «el conflicto».
+3. **«Dar la razón» en el códice.** No es una sentencia: es que alguien con peso dice en voz alta qué casa lleva razón, y la presión de todos hace el resto. Si la casa no acata, nadie la obliga; solo queda apartarla (César VI 13; Vilarinho, Dias 1948: 92). La voz que guía hace eso y nada más. [RECONSTRUCCIÓN]
+4. **Compensaciones de `conflictos.md` §5.5:** todo es equilibrio. Tácito (*Germ.* 21) dice «un número fijo» de cabezas, sin decir cuál. No cito las cifras irlandesas del precio del cuerpo porque no las he leído en Kelly 1988. Lo único con base es la proporción: lo grave cuesta más de lo que tiene una casa, y por eso pagan los parientes. Con 3 vacas por casa, 3–6 vacas por una vida (de una a dos casas enteras) cumple esa proporción.
+5. **Perdón y regalos de reconciliación fuera de Tácito *Germ.* 21:** el mismo Tácito, *Germ.* 22, pone en el banquete la reconciliación entre enemigos y las bodas entre casas. Es la mejor base para «Convidar» y para «Proponer una boda», y en el mismo pasaje dice que las riñas de los que beben acaban a menudo en heridas (base para las injurias en las fiestas, §9.3). No he encontrado nada sobre pedir perdón como gesto: «Pedir perdón» es [RECONSTRUCCIÓN] de sentido común, y lo que cierra es el regalo que lo acompaña.
+6. **Entrada del códice «¿Cómo se arreglaba un pleito en un castro?»:** la escribo cuando el director responda la 29 y la 30, para no tener que rehacerla.
 
 ## Implicaciones para el juego
 

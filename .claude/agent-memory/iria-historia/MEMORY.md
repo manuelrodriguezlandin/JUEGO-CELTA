@@ -134,3 +134,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Accesibles: revistas.usc.gal (Recursos Rurais: Izco 2006, Cabana 2009), Latin Library (Tácito tac.ger.shtml, César gall6.shtml, Orosio orosius5.shtml), en.wikipedia `?action=raw`. Dialnet 2976134 (Rigueiro 2002) por WebFetch + pdftotext.
 - Bloqueados: www.mdpi.com, revistas.uma.es, publicaciones.unirioja.es, www.usc.gal, minerva.usc.gal, fh.mdp.edu.ar, dspace.unia.es, polired.upm.es, pirineos.revistas.csic.es, api.openalex.org.
 - Vigilar: no meter ordalías, druidas ni téseras prerromanas en conflictos; «tribu» → «pueblo». Estivadas = centeno (anacrónico en el Hierro).
+
+## 17-12 (tarde: revisión de conflictos.md y monte.md de Roi)
+- Apto con cambios hechos, sin veto. Posturas 29 c (zanjar solo si una casa puede negarse), 30 a, 31 a, 32 a.
+- Tácito *Germ.* 22 (Latin Library, cotejado): en banquetes «de reconciliandis in vicem inimicis et iungendis adfinitatibus»; riñas de borrachos «caede et vulneribus». Base de banquete de paz y boda entre casas.
+- Cifras irlandesas de éraic/cumal: Wikipedia no las da para el homicidio común; no citarlas.
+- Vigilar: «hórreo» en textos de ejemplo; «toxo/xesta/uz/carqueixa» → tojo/retama/brezo; [CONSENSO] pegado a afirmaciones que solo tienen el fuego como base.

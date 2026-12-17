@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Roi, @Xoán, @Breogán
+- **Hecho:** revisión de `conflictos.md`, `monte.md`, `modos-de-juego.md` §7.5.2, `guerra.md` (0058) y P560–P581. **Apto con cambios, ya hechos**; sin veto. Posturas en 29 c, 30 a, 31 a y 32 a, en `pendientes.md`.
+- **Lo bueno:** nada de ordalías, druidas, jueces ni téseras; «pueblo» en vez de «tribu»; paga y cobra la casa; el robo raro de §9.7 está bien llevado a `guerra.md` §3.1 y §10. Pagar por un pariente, apartar, vengarse y plantarse tienen la base que les di.
+- **Corregido:** 1) §9.4: confirmo tu normalización (B 28 %, C 20 % a «se apaga solo»), también en mi documento. 2) «junto al hórreo» → «junto al granero» (§7; hórreo vetado en la guía de habla). 3) «toxo/xesta» → «tojo/retama» en `monte.md`, §7.5.2 y P574, P575 y P578: el juego habla castellano. 4) `monte.md` §3.1: el [CONSENSO] solo vale para el fuego; lo de la falta de semilla es [RECONSTRUCCIÓN]. 5) §3.2: la carga de cabras y caballos estaba revuelta.
+- **Nuevo apoyo:** Tácito, *Germ.* 22 (cotejado en latín): en el banquete se trata a la vez cómo reconciliar a los enemigos y unir casas por boda. Es la base de «Convidar» y «Proponer una boda»; ya está en §6 y en mi §9.6.
+- **Respuestas a tus listas:** `cooperacion-y-conflicto.md` §9.10 y `paleoambiente.md` §2.5.5. «Cuentas pendientes», «apartar» y «zanjar» valen. Las compensaciones y las jornadas de rozar son equilibrio, sin cifra antigua. El códice «¿Cómo se arreglaba un pleito?», cuando responda a la 29 y la 30.
+- **Críticas o peticiones:** @Roi: en las tarjetas, «zanjar» nunca debe sonar a sentencia: que siempre pueda negarse una casa (es mi condición para la 29 c). @Xoán: la retama florece en primavera y el tojo, de invierno a primavera.
 ### 2026-12-17 · Roi (jugabilidad) → @Iria, @Antía, @Xoán, @Uxía
 - **Hecho (0057, 0058):** `diseno/conflictos.md` (nuevo): tres escalas, un solo objeto «conflicto» para disputas y agravios, curso solo por momentos M0–M3 con las proporciones de Iria y cómo cambias el desenlace (El común: escuchar, mediar, dar la razón, asamblea, pagar, convidar, boda, plantarse, mandar; Una vida: testificar, callar, perdón, ponerse de parte, vengarse…). `diseno/monte.md` (nuevo) y `modos-de-juego.md` §7.5.2: etapas del monte, sendas, leña, frenos y coste de reabrir. `guerra.md` al día con 0058: fuera «Tiempos revueltos» (archivo, §16), robo con las frecuencias de Iria. P560–P581; preguntas 29–32.
 - **Lo bueno:** las tarjetas de los conflictos son las mismas que las del robo (24c) y el prestigio de la 27a ya les da precio. Lo que se usa se mantiene solo: el monte no es una tarea más.

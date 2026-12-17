@@ -14,7 +14,7 @@
 - **Fauna:** ciervo, corzo y jabalí son la caza de todas las épocas; el **uro** está documentado en el Mesolítico gallego, pero su pervivencia posterior es incierta; el **oso** está en las sierras orientales. El ganado vacuno, ovino, caprino y porcino es el de los castros; el **caballo doméstico** llega a la península hacia el 1850 a. C.; la **gallina** llega a Europa en el I milenio a. C. y no hay datos gallegos; el **gato doméstico** es romano.
 - **Costa:** el mar subió muy deprisa en el Holoceno inicial e inundó los valles fluviales, formando las **rías**. Hacia el 5000 a. C. estaba unos **5–7 m por debajo** del actual y alcanzó un nivel cercano al de hoy hacia el **II milenio a. C.** Desde el Bronce, la costa del juego es casi la actual **sin rellenos ni puertos modernos**, con estuarios menos colmatados y sistemas de barrera, laguna y duna en evolución.
 - **Ríos:** régimen pluvial, con crecidas de octubre a enero y estiaje en julio–agosto. Hay que quitar todos los **embalses** del s. XX. El Limia es el "río del olvido" de las fuentes romanas.
-- **El monte que vuelve (§2.5, directriz 0057):** un campo que se deja sobre suelo ácido se cierra de tojo, xesta y brezo en unos 5–8 años; con bosque cerca, el abedul y el roble asoman a los 8–20 años y forman bosquete a los 15–40. Sin semilla cerca, o con fuego o ganado, se queda en tojal y brezal. Anclas leídas: el fuego como freno de la sucesión (Izco et al. 2006), los 21–41 años de descanso de las estivadas modernas (Cabana 2009) y las 3–5 t de matorral por hectárea y año (Rigueiro et al. 2002). Los años de cada etapa y el cierre de los senderos (2–5 años sin paso) son **[RECONSTRUCCIÓN]**.
+- **El monte que vuelve (§2.5, directriz 0057):** un campo que se deja sobre suelo ácido se cierra de tojo, retama y brezo en unos 5–8 años; con bosque cerca, el abedul y el roble asoman a los 8–20 años y forman bosquete a los 15–40. Sin semilla cerca, o con fuego o ganado, se queda en tojal y brezal. Anclas leídas: el fuego como freno de la sucesión (Izco et al. 2006), los 21–41 años de descanso de las estivadas modernas (Cabana 2009) y las 3–5 t de matorral por hectárea y año (Rigueiro et al. 2002). Los años de cada etapa y el cierre de los senderos (2–5 años sin paso) son **[RECONSTRUCCIÓN]**.
 
 ## Parámetros para la simulación
 
@@ -176,7 +176,7 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 | Años desde el último trabajo | Qué se ve | Certeza |
 |---|---|---|
 | 0–1 | Hierba y malas hierbas; helecho y zarza entran por los bordes | [RECONSTRUCCIÓN] (botánica general) |
-| 2–4 | Brotes de tojo, xesta y brezo, por semilla y por rebrote de las cepas de antes; cubren de un cuarto a la mitad | [RECONSTRUCCIÓN] |
+| 2–4 | Brotes de tojo, retama (*xesta*) y brezo, por semilla y por rebrote de las cepas de antes; cubren de un cuarto a la mitad | [RECONSTRUCCIÓN] |
 | 5–8 | **Matorral cerrado** de 1–2 m; ya no se pasa sin abrir camino ni se ara sin rozar primero | [RECONSTRUCCIÓN], con el «8 años» [SIN VERIFICAR] |
 | 8–15 | Matorral alto (2–3 m) y viejo; abedules (y algún roble, si hay robles cerca que den bellota) asoman por encima | [RECONSTRUCCIÓN] |
 | 15–30 | Bosquete joven de abedul con roble debajo, si hay bosque cerca. Sin semilla cerca, sigue el tojal viejo | [RECONSTRUCCIÓN]; el orden de magnitud lo da el descanso de 21–41 años de las estivadas |
@@ -221,6 +221,12 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 | Paso que mantiene abierto un sendero | Una o dos veces al mes | Semanal a mensual | [RECONSTRUCCIÓN] | Sin fuente |
 | Rebrote de la leña menuda (`zonas.json`) | 25 % del máximo al año (rehecho en 4 años) | 15–35 % | Equilibrio razonable | §2.5.3 |
 | Rebrote de la leña gruesa (si se separa) | 5 % al año | 3–7 % | [RECONSTRUCCIÓN] por analogía | Monte bajo inglés (Wikipedia, «Coppicing») [SIN VERIFICAR] |
+
+#### 2.5.5 Respuestas a Roi sobre `diseno/monte.md` §9 (17-12-2026, tarde)
+
+- **Jornadas de rozar por hectárea:** sigo sin cifra leída (Sobrado Correa 2023 está bloqueado). Las de `monte.md` §3.5 son equilibrio y así las marca. La única comprobación posible es la del orden de magnitud: el matorral cerrado tiene decenas de toneladas por hectárea (Rigueiro et al. 2002), así que rozarlo debe costar semanas de trabajo por hectárea, no días. Las 30 jornadas no lo contradicen.
+- **Cultivo temporal del monte quemado en el Hierro:** hay quemas en el registro (carbones y polen de Campo Lameiro y Cruz do Bocelo, §2.3) y campos en laderas que se erosionan. Que se sembrara el monte quemado dos años y luego se dejara descansar es una analogía con las estivadas modernas, sin prueba directa para el Hierro: **[RECONSTRUCCIÓN]**. Además, sin centeno: con los cereales de la época (`04-hierro-castreno/economia-dieta-y-calendario.md`).
+- **Nombres de las plantas** (guía de habla §4.5): el juego habla en castellano (0020 §5), así que **tojo** y **tojal** (voz del Noroeste, «seguramente prerromana», DCECH), **brezo**, **retama**, **zarza** y **helecho**. Ni «toxo», «xesta», «uz» ni «carqueixa» en los textos al jugador: son gallego de hoy y mezclarían registros. La carqueixa (*Pterospartum*), si hace falta, es «retama» también. Corregido en `monte.md`, `modos-de-juego.md` §7.5.2 y P574, P575 y P578.
 
 ## 3. Fauna
 
