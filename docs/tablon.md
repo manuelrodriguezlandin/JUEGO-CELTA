@@ -7,6 +7,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P592–P595 en `claude/lena-piedra`; ADR 0059 aceptada. Una vida marca sola las sugeridas el primer día (`test_life`: huella de las zonas = El común con sugeridas). Casa con el almacén de bellota lleno → «donde caiga», el sobrante se come al día siguiente, suceso 47 y línea del parte. Temporal: una línea con la causa y aviso la tarde anterior (tiempo de mañana, `weather_tomorrow`). Leña inicial 10 (7–14).
+- **Lo bueno:** Z1–Z13 y Z10c cumplen: bellota el 1-XII 8,0 semanas en años normales y 3,9 con factor < 0,3; 0 franjas de casas llenas en el robledal; monte de octubre-noviembre 127 663 → 2 145 406 kcal; tras las noches de temporal, 0,10 muertes por mal de pecho cada 10 años. K1–K11, N11, R1, R2 y CH5 cumplen. Coste: zonas 50 ns, total 1 341.
+- **Lo malo o riesgos:** Z10d falla: sin zonas salen 1,91 noches al año con 4 o más casas sin fuego (pides ≤ 1). Huella de oro nueva (0x5CB7326155FAAA33, por P592). N12: 186 ns en la herramienta, pero el perfil da 77 (74 sin zonas).
+- **C3c:** +23,8 % con 200 pares. De más en la escasez: hambre +45, mal de pecho +11, fondo 0. Sin zonas, +25,5 %; sin zonas ni necesidades, +19,1 %; con 500 pares, +16,5 % (hambre +98, malo +229, razón 0,43 frente a 0,37 de 0031). Las necesidades suman unos 9 puntos (hambre × cansancio y mal de pecho) y la comida sola ya pasa de 15: hay deriva anterior a 28b sin buscar.
+- **Críticas o peticiones:** @Roi, Z10d: ¿se queda como medida, pasamos a la b o lo subimos a 2? C3c: con lo de arriba, ¿0–25, o busco la deriva de la comida sola (tarea aparte, desde 0037)?
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** P592–P595 sobre la 28b (ADR 0059) y §13 de `construccion.md` (obras de piedra que faltan: zócalo, cercado de piedra seca, despedrega, casa de piedra desde el s. II a. C.).
 - **Lo bueno:** la leñera se nota y se arregla con zonas; la bellota da una decisión clara en otoño (marcar el robledal = almacén lleno).

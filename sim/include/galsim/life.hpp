@@ -180,6 +180,8 @@ public:
     // day (create_founding). Zone orders with an id up to `last` are the
     // community's and are not vetoed; the player's later ones still are.
     void allow_community_orders(OrderId last) noexcept { community_last_ = last; }
+    // The orders of the community (ids up to this one), not the player's (P594).
+    bool by_community(OrderId id) const noexcept { return community_last_ != kNoOrder && id <= community_last_; }
     std::uint8_t mode() const noexcept { return mode_; }
     SettlementId castro() const noexcept { return castro_; }
     // The person led in "Una vida" (kNobody until order 606, or after her death).

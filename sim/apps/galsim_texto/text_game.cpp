@@ -496,6 +496,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // accepted by submit_order during play.
     for (const Order& o : game->world_.orders().all()) {
         if (o.submitted_day < start_day) continue;
+        if (game->life_ != nullptr && game->life_->by_community(o.id)) continue;  // P594: not the player's
         ScriptedOrder scripted;
         scripted.kind = o.kind;
         scripted.target = o.target;
@@ -2252,11 +2253,14 @@ void TextGame::show_catalog(std::ostream& out) const {
 }
 
 void TextGame::show_orders(std::ostream& out) const {
-    if (world_.orders().empty()) {
+    const auto mine = [this](const Order& o) { return life_ == nullptr || !life_->by_community(o.id); };  // P594
+    const std::span<const Order> orders = world_.orders().all();
+    if (std::none_of(orders.begin(), orders.end(), mine)) {
         out << "No has dado ninguna orden.\n";
         return;
     }
-    for (const Order& o : world_.orders().all()) {
+    for (const Order& o : orders) {
+        if (!mine(o)) continue;
         const Proposal* proposal = assembly_ != nullptr ? assembly_->data().find(o.kind) : nullptr;
         out << "  " << o.id << ". «" << (proposal != nullptr ? proposal->name : order_kind_name(o.kind)) << "» para el "
             << format_date_es(date_from_days(world_.config().start_year, o.day)) << " (día " << o.day - start_day_

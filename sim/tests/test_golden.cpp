@@ -154,7 +154,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // do Castro, the departure of whole families and ten years of both castros.
 // Update kExpected deliberately when the data, the demography, the naming or the
 // founding rules, the daily agenda, the food, the skills, the construction or
-// the needs or the zones change. Last update: P510-P512 (ADR 0059): the zones
+// the needs or the zones change. Last update: P592 (ADR 0059): a house whose
+// acorn store is full stops going to the oak zone and eats the overflow the
+// next day as wild food (before: 0xD53FC38867F79335). Before: P510-P512: the zones
 // count from the founding (the woodpile burns every night; short of wood,
 // people go for it in the afternoon and some houses burn poor fire, which the
 // needs feel; the works take clay from the pile; the oak zones bring acorns),
@@ -200,7 +202,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xD53FC38867F79335ULL;
+    constexpr std::uint64_t kExpected = 0x5CB7326155FAAA33ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 

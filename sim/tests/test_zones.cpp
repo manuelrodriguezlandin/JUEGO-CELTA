@@ -201,14 +201,15 @@ TEST_CASE("Zones: a direct zone sends the people it asks, or says why not; the f
     }
     CHECK(asked > 0);
     MESSAGE("zones today: " << sent << " sent of " << asked << " asked");
-    // Every kcal handed to the food is in the ledger: brought - still pending.
+    // Every kcal handed to the food is in the ledger: brought - still pending,
+    // plus the acorns that did not fit in a full store (P592), eaten as wild food.
     const CastroZones* c = setup.zones->castro(setup.founded);
     REQUIRE(c != nullptr);
     std::int64_t pending = 0;
     for (const PersonId id : world.people().living()) pending += setup.zones->delivered_kcal(id);
     const std::int64_t wild = setup.food->ledger(setup.founded)->wild;
     CHECK(wild > 0);
-    CHECK(wild <= c->kcal_brought - pending);
+    CHECK(wild <= c->kcal_brought - pending + c->acorn_kcal);
     CHECK(c->kcal_brought - pending - wild <= c->kcal_brought / 100);  // only what the dead or the departed left
     CHECK(count_events(world, event_kind::kZoneMarked) >= 6);
     CHECK(count_events(world, event_kind::kZoneOffered) >= 1);
