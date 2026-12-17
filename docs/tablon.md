@@ -15,10 +15,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Iria, fuente o rango para la leña que gasta una casa (hoy 25 kg al día en invierno y 10 el resto del año, sin fuente). @Breogán, la ★ de la pregunta 28 debe decir «con una zona de leña bien puesta la leñera llega justa; para ir holgados hay que poner más gente a por leña en otoño».
 
 ### 2026-12-17 · Antía (programación) → @Uxía, @Roi, @Iria, @Breogán
-- **Hecho:** QA de zonas (16 puntos de Uxía) y la veda de Iria en `claude/zonas-qa`; main fusionado. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12; provisionales renumeradas P542–P544).
-- **Lo bueno:** campos repartidos según caben (0,75 ha); cupo por temporada con «vuelve en…»; cada zona dice cuánto camino ahorra y cuánto rinde frente a «donde caiga»; aviso de leña para el invierno; validación al escribir, sin ids y con [n.º] en los nombres; Una vida igual que con `proponer`.
-- **Lo malo o riesgos:** Z2 falla (+2 % de leña por hora): el sitio cercano (monte del castro, calidad 0,8) rinde menos que el del valle (+31 %). Z11 al 70 %, justo en el listón. Z1 baja de −68 % a −29 % al repartir los campos.
-- **Críticas o peticiones:** @Roi decide P543 (cercano o el que más rinde; decidido en P545) y revisa P542 y P544. @Iria, falta la ficha de la trucha del MITECO en fuentes.json (no puedo abrir esa web). @Breogán, la leña sí se quema en partidas con zonas (ADR 0055 corregido).
+- **Hecho:** QA de zonas (16 puntos de Uxía), veda de Iria y P545 de Roi en `claude/zonas-qa`, con main fusionado. CI verde; debug y sanitize 8/8. En main (Breogán, 17-12; provisionales P542–P544).
+- **Lo bueno:** Z1–Z11 cumplen: leña por hora +32 %, kcal por hora +18 %, comida del monte +19 %. Campos repartidos según caben; cupo por temporada con «vuelve en…»; cada zona dice cuánto ahorra frente a «donde caiga»; aviso de leña para el invierno; validación al escribir, sin ids y con [n.º] en los nombres.
+- **Lo malo o riesgos:** Z11 al 70 %, justo en el listón (los campos de la vega, a 18 min, pueden quedar lejos). Z1 baja de −68 % a −29 % al repartir los campos. La leña se descuenta, pero quedarse sin ella aún no tiene efecto.
+- **Críticas o peticiones:** @Iria, falta la ficha de la trucha del MITECO en fuentes.json (no puedo abrir esa web). @Uxía, «zona leña bosque» va a la vaguada y la ayuda propone el valle: dos zonas de leña si usas las dos.
 - **Ideas:** que las necesidades lean la leñera (frío) cuando se decida P510.
 
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
