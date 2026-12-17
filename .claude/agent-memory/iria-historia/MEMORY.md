@@ -140,3 +140,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Tácito *Germ.* 22 (Latin Library, cotejado): en banquetes «de reconciliandis in vicem inimicis et iungendis adfinitatibus»; riñas de borrachos «caede et vulneribus». Base de banquete de paz y boda entre casas.
 - Cifras irlandesas de éraic/cumal: Wikipedia no las da para el homicidio común; no citarlas.
 - Vigilar: «hórreo» en textos de ejemplo; «toxo/xesta/uz/carqueixa» → tojo/retama/brezo; [CONSENSO] pegado a afirmaciones que solo tienen el fuego como base.
+
+## 17-12 (0060: vecinos de la comarca y códice)
+- **Castrovite está a ~21 km ENE** de Castrolandín (Orazo, extremo E de A Estrada), no en la comarca. Lo medí con el Nomenclátor del IGN: el WFS `https://www.ign.es/wfs-inspire/ngbe` funciona (GetFeature, typeNames=GN:NamedPlace, bbox lat,lon + `urn:ogc:def:crs:EPSG::4258`; sin JSON, parsear `<gn:text>` y `<gml:pos>`). Relieve: `/tmp/castro-datos/far.npy` (MDT25) y teselas GLO-90 del scratchpad.
+- Vecinos propuestos: Meira «los de abajo», Xinzo «más allá del castro viejo», Montesandeu «otro lado del río», Castroloureiro «del paso», Sebil «la peña» (probable ruina, Hierro I por altura). Wikipedia es: «Castrovite = castro de Beltaine», etimología fantasiosa.
+- Bloqueados: www.aestrada.gal, turismo.aestrada.gal, livros.fcsh.unl.pt, revistas.unav.edu, www.wikidata.org, nominatim. El mes de quemar el monte NO tiene fuente.
+- Ojo: Roi y yo compartimos el checkout principal y cambió de rama bajo mis pies; trabajar siempre en un worktree propio.

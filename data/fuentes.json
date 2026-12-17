@@ -533,6 +533,33 @@
       "url": "https://dialnet.unirioja.es/descarga/articulo/2976134.pdf",
       "verificada": true,
       "nota": "Leído entero (17-12-2026). p. 115: bajo pinar y eucalipto, el combustible vivo del sotobosque llega a unas 40-50 t de materia seca por hectárea al cabo de varios años (acumulación anual de 3-5 t/ha); el pastoreo de cabra o caballo reduce el matorral; cargas de una cabra cada 1-2 ha o una yegua cada 2-4 ha. p. 116: el caballo come con ganas el tojo (Ulex europaeus), no la zarza ni el helecho. Monte actual de Lugo (500 m)."
+    },
+    {
+      "id": "nion_alvarez_2022",
+      "cita": "Nión-Álvarez, S. (2022). «The Metalworker as Social Agent: A longue durée Approach from Northwestern Iberia Atlantic Façade (Ninth–First Centuries BCE)». Cambridge Archaeological Journal 32(3): 489–506. doi:10.1017/S0959774321000615.",
+      "url": "https://doi.org/10.1017/S0959774321000615",
+      "verificada": true,
+      "nota": "Leído (acceso abierto, CC BY 4.0); Castrovite con hierro en fases antiguas, p. 493 (docs/historia/04-hierro-castreno/oficios-y-artesania.md; castros/vecinos-de-castrolandin.md)."
+    },
+    {
+      "id": "carballo_arceo_1998",
+      "cita": "Carballo Arceo, L. X. (1998). «Agricultura en Castrovite (Orazo, A Estrada) durante a Idade do Ferro». A Estrada 1: 9–25.",
+      "verificada": false,
+      "nota": "No leído: citado en Parcero Oubiña 2000 (tabla I, p. 90). Fases de Castrovite (docs/historia/castros/vecinos-de-castrolandin.md)."
+    },
+    {
+      "id": "ign_ngbe",
+      "cita": "Instituto Geográfico Nacional. Nomenclátor Geográfico Básico de España (NGBE), servicio WFS INSPIRE. CC BY 4.0.",
+      "url": "https://www.ign.es/wfs-inspire/ngbe",
+      "verificada": true,
+      "nota": "Consultado el 17-12-2026: posición de los lugares de Castrovite y Orazo (A Estrada) y de Castrolandín, Meira, Xinzo y Sebil (Cuntis) (docs/historia/castros/vecinos-de-castrolandin.md)."
+    },
+    {
+      "id": "copernicus_dem_glo90",
+      "cita": "Copernicus DEM GLO-90 (90 m). © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA.",
+      "url": "https://copernicus-dem-90m.s3.amazonaws.com/",
+      "verificada": true,
+      "nota": "Relieve entre Castrolandín y Castrovite (perfil, cálculo propio, 17-12-2026). Licencia en docs/licencias.md (texto completo por cotejar, tareas-pc §7.7)."
     }
   ]
 }
