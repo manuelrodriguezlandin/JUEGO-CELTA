@@ -187,9 +187,16 @@ inline constexpr std::uint32_t kLifeGrievance = 58;
 inline constexpr std::uint32_t kRevenge = 59;
 inline constexpr std::uint32_t kNeighbourMarriage = 60;
 inline constexpr std::uint32_t kNeighbourMediation = 61;
+// kCattleTheft (stage 2, neighbours.hpp): a theft attempt of a neighbour;
+// subject = the house robbed (its lowest member) or 0 when the victim is
+// another neighbour (news, matiz 1a), object = the thief's neighbour code,
+// value = TheftValue::pack() (heads taken by species, heard, thieves, victim).
 inline constexpr std::uint32_t kCattleTheft = 62;
 inline constexpr std::uint32_t kChase = 63;
 inline constexpr std::uint32_t kClash = 64;
+// kStanceChange (stage 2): subject = settlement, object = new stance
+// (war_code), value = old stance. Today only the test hook sets it (order 800
+// in stage 4).
 inline constexpr std::uint32_t kStanceChange = 65;
 inline constexpr std::uint32_t kAskToGo = 66;
 inline constexpr std::uint32_t kLastConflictEvent = 69;  // 67-69 reserved

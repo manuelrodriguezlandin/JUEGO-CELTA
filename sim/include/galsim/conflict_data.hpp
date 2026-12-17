@@ -137,6 +137,15 @@ struct NeighbourParams {
     std::int32_t marriage_distrust_max = 50;  // boda_recelo_max
     std::int32_t open_conflicts_max = 2;  // conflictos_abiertos_max
     Fixed size_change_year;  // tamano_hambre_anio
+    // Stage 2 (ADR 0063 §10): the hunger of a neighbour by the class of the
+    // district's agricultural year, what spring adds and where the harvest
+    // leaves it; the thefts between neighbours (matiz 1a of 0058).
+    std::int32_t hunger_normal = 15;  // hambre_anio_normal
+    std::int32_t hunger_scarce = 30;  // hambre_anio_escaso
+    std::int32_t hunger_bad = 45;  // hambre_anio_malo
+    std::int32_t hunger_spring = 25;  // hambre_primavera
+    std::int32_t hunger_harvest = 10;  // hambre_siega
+    Fixed theft_between;  // robo_entre_vecinos
 };
 
 struct NeighbourData {
@@ -234,7 +243,9 @@ struct ScaleShares {
 struct ConflictCause {
     std::string id;
     ScaleShares shares;
-    std::uint8_t weight = 1;           // typical weight 1-4
+    std::uint8_t weight = 1;           // typical weight 1-4 (a minimum if weight_from_origin)
+    std::uint8_t weight_small = 0;     // "peso_cabeza_menor": the weight of one small head (P665); 0 = weight
+    bool weight_from_origin = false;   // "peso_del_origen": the weight of the grievance it comes from (P665)
     std::uint8_t trigger = 0;          // kConflictTriggerIds
     std::uint16_t busy_months = 0;     // "meses_mas": bit 0 = January; 0 = no season
     std::uint8_t delivery = conflict_code::kC1;
@@ -412,6 +423,12 @@ struct Wound {
     Fixed work;  // work factor while it lasts
     bool bed = false;
     Fixed infection;
+    Fixed sequel;  // share that leaves a lasting sequel (matiz 2a of 0058, P666; used in stage 4)
+    // P665: an infected wound lasts infection_days x as long, in bed the first
+    // infection_bed_days, and leaves a sequel with sequel_infected.
+    std::int32_t infection_days = 1;
+    std::int32_t infection_bed_days = 0;
+    Fixed sequel_infected;
 };
 
 struct WarParams {

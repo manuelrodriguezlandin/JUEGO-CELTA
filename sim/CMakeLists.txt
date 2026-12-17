@@ -22,6 +22,7 @@ add_library(galsim_core STATIC
   src/zones.cpp
   src/prestige.cpp
   src/conflict_data.cpp
+  src/neighbours.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -122,6 +123,11 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_zone_criteria apps/zone_criteria/main.cpp)
   target_link_libraries(galsim_zone_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_zone_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # Criteria of the conflicts and the war (ADR 0063): galsim_conflict_criteria --comprobar.
+  add_executable(galsim_conflict_criteria apps/conflict_criteria/main.cpp)
+  target_link_libraries(galsim_conflict_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
   # Criteria of the command of El común (ADR 0062): galsim_prestige_criteria --comprobar.
   add_executable(galsim_prestige_criteria apps/prestige_criteria/main.cpp)
   target_link_libraries(galsim_prestige_criteria PRIVATE galsim::core galsim_build_flags)
@@ -150,6 +156,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_zones.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
+    tests/test_neighbours.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

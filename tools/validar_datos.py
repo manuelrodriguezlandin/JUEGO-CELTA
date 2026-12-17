@@ -2250,6 +2250,12 @@ NEIGHBOUR_PARAMETERS = {
     "boda_recelo_max": ("recelo", 0, 100, "int"),
     "conflictos_abiertos_max": ("conflictos", 1, 10, "int"),
     "tamano_hambre_anio": ("parte", 0, 1, "num"),
+    "hambre_anio_normal": ("hambre", 0, 100, "int"),
+    "hambre_anio_escaso": ("hambre", 0, 100, "int"),
+    "hambre_anio_malo": ("hambre", 0, 100, "int"),
+    "hambre_primavera": ("hambre", 0, 100, "int"),
+    "hambre_siega": ("hambre", 0, 100, "int"),
+    "robo_entre_vecinos": ("robos_anio", 0, 20, "num"),
 }
 
 CONFLICT_PARAMETERS = {
@@ -2504,6 +2510,10 @@ def check_conflicts(rel, records: list, errors: list[str]) -> None:
             if tipo == "causa":
                 if not int_between(rec.get("peso"), 1, 4):
                     errors.append(f"{where}: 'peso' debe ser 1-4")
+                if "peso_cabeza_menor" in rec and not int_between(rec["peso_cabeza_menor"], 1, 4):
+                    errors.append(f"{where}: 'peso_cabeza_menor' debe ser 1-4")
+                if "peso_del_origen" in rec and not isinstance(rec["peso_del_origen"], bool):
+                    errors.append(f"{where}: 'peso_del_origen' debe ser true o false")
                 if rec.get("disparador") not in CONFLICT_TRIGGER_IDS:
                     errors.append(f"{where}: 'disparador' desconocido")
                 months = rec.get("meses_mas", [])
@@ -2588,10 +2598,13 @@ def check_war(rel, records: list, errors: list[str]) -> None:
     for rec in check_codes(rel, records, "herida", WOUND_IDS, errors):
         ok = (int_between(rec.get("dias_min"), 1, 365) and int_between(rec.get("dias_max"), 1, 365)
               and rec["dias_min"] <= rec["dias_max"] and number_between(rec.get("rendimiento"), 0, 1)
-              and isinstance(rec.get("cama"), bool) and number_between(rec.get("infeccion"), 0, 1))
+              and isinstance(rec.get("cama"), bool) and number_between(rec.get("infeccion"), 0, 1)
+              and number_between(rec.get("secuela"), 0, 1) and int_between(rec.get("infeccion_dias"), 1, 10)
+              and int_between(rec.get("infeccion_cama_dias"), 0, 365)
+              and number_between(rec.get("secuela_infectada"), 0, 1))
         if not ok:
-            errors.append(f"{rel} ({rec.get('id')}): una herida necesita dias_min <= dias_max, rendimiento, cama e "
-                          "infeccion")
+            errors.append(f"{rel} ({rec.get('id')}): una herida necesita dias_min <= dias_max, rendimiento, cama, "
+                          "infeccion, secuela, infeccion_dias, infeccion_cama_dias y secuela_infectada")
     if len(seen) == len(WAR_PARAMETERS):
         for lo, hi in (("ladrones_min", "ladrones_max"), ("robo_vacas_min", "robo_vacas_max"),
                        ("robo_menores_min", "robo_menores_max"), ("salir_ya_min", "salir_ya_max"),

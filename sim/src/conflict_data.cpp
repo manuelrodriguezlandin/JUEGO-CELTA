@@ -190,6 +190,12 @@ constexpr ParamSlot<NeighbourParams> kNeighbourParameters[] = {
     {"boda_recelo_max", "recelo", &NeighbourParams::marriage_distrust_max, nullptr, 0, 100},
     {"conflictos_abiertos_max", "conflictos", &NeighbourParams::open_conflicts_max, nullptr, 1, 10},
     {"tamano_hambre_anio", "parte", nullptr, &NeighbourParams::size_change_year, 0, 1},
+    {"hambre_anio_normal", "hambre", &NeighbourParams::hunger_normal, nullptr, 0, 100},
+    {"hambre_anio_escaso", "hambre", &NeighbourParams::hunger_scarce, nullptr, 0, 100},
+    {"hambre_anio_malo", "hambre", &NeighbourParams::hunger_bad, nullptr, 0, 100},
+    {"hambre_primavera", "hambre", &NeighbourParams::hunger_spring, nullptr, 0, 100},
+    {"hambre_siega", "hambre", &NeighbourParams::hunger_harvest, nullptr, 0, 100},
+    {"robo_entre_vecinos", "robos_anio", nullptr, &NeighbourParams::theft_between, 0, 20},
 };
 
 constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
@@ -562,6 +568,16 @@ ConflictLoadResult conflicts_from_json(const json::Value& document) {
                 const std::optional<std::int32_t> weight = int_in(r.find("peso"), 1, 4);
                 if (!weight) return fail<R>(where + ": \"peso\" must be 1-4");
                 c.weight = static_cast<std::uint8_t>(*weight);
+                if (const json::Value* small = r.find("peso_cabeza_menor"); small != nullptr) {
+                    const std::optional<std::int32_t> w = int_in(small, 1, 4);
+                    if (!w) return fail<R>(where + ": \"peso_cabeza_menor\" must be 1-4");
+                    c.weight_small = static_cast<std::uint8_t>(*w);
+                }
+                if (const json::Value* origin = r.find("peso_del_origen"); origin != nullptr) {
+                    const std::optional<bool> b = bool_of(origin);
+                    if (!b) return fail<R>(where + ": \"peso_del_origen\" must be true or false");
+                    c.weight_from_origin = *b;
+                }
                 const std::string trigger = text_of(r.find("disparador"));
                 std::size_t t = 0;
                 while (t < kConflictTriggerIds.size() && kConflictTriggerIds[t] != trigger) ++t;
@@ -576,6 +592,8 @@ ConflictLoadResult conflicts_from_json(const json::Value& document) {
                     }
                 }
                 h = mix_int(h, c.weight);
+                h = mix_int(h, c.weight_small);
+                h = mix_int(h, c.weight_from_origin ? 1 : 0);
                 h = mix_int(h, c.trigger);
                 h = mix_int(h, c.busy_months);
             } else {
@@ -797,15 +815,25 @@ WarLoadResult war_from_json(const json::Value& document) {
             const std::optional<Fixed> work = fixed_in(r.find("rendimiento"), 0, 1);
             const std::optional<bool> bed = bool_of(r.find("cama"));
             const std::optional<Fixed> infection = fixed_in(r.find("infeccion"), 0, 1);
-            if (!lo || !hi || *lo > *hi || !work || !bed || !infection) {
-                return fail<R>(where + ": a wound needs dias_min <= dias_max, rendimiento, cama and infeccion");
+            const std::optional<Fixed> sequel = fixed_in(r.find("secuela"), 0, 1);
+            const std::optional<std::int32_t> inf_days = int_in(r.find("infeccion_dias"), 1, 10);
+            const std::optional<std::int32_t> inf_bed = int_in(r.find("infeccion_cama_dias"), 0, 365);
+            const std::optional<Fixed> sequel_inf = fixed_in(r.find("secuela_infectada"), 0, 1);
+            if (!lo || !hi || *lo > *hi || !work || !bed || !infection || !sequel || !inf_days || !inf_bed ||
+                !sequel_inf) {
+                return fail<R>(where + ": a wound needs dias_min <= dias_max, rendimiento, cama, infeccion, secuela, "
+                                       "infeccion_dias, infeccion_cama_dias and secuela_infectada");
             }
-            w = Wound{*lo, *hi, *work, *bed, *infection};
+            w = Wound{*lo, *hi, *work, *bed, *infection, *sequel, *inf_days, *inf_bed, *sequel_inf};
             h = mix_int(h, w.days_min);
             h = mix_int(h, w.days_max);
             h = mix_fixed(h, w.work);
             h = mix_int(h, w.bed ? 1 : 0);
             h = mix_fixed(h, w.infection);
+            h = mix_fixed(h, w.sequel);
+            h = mix_int(h, w.infection_days);
+            h = mix_int(h, w.infection_bed_days);
+            h = mix_fixed(h, w.sequel_infected);
         } else {
             return fail<R>(where + ": unknown \"tipo\"");
         }

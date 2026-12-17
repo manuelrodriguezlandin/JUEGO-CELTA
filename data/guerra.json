@@ -153,14 +153,14 @@
       "id": "aviso",
       "tipo": "papel",
       "codigo": 6,
-      "edad_min": 12,
+      "edad_min": 14,
       "edad_max": 35,
       "sexo": "cualquiera",
       "se_pide": false,
       "entrega": "G1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un joven rápido que corre a Alto do Castro; las edades, provisional de Antía. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+      "nota": "Un joven rápido que corre a Alto do Castro; las edades, provisional de Antía. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461). Edad mínima 14 (Roi, P665): sale de noche y solo por el monte."
     },
     {
       "id": "encabeza",
@@ -184,9 +184,13 @@
       "rendimiento": 0.7,
       "cama": false,
       "infeccion": 0,
+      "secuela": 0,
+      "infeccion_dias": 1,
+      "infeccion_cama_dias": 0,
+      "secuela_infectada": 0,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un golpe: rinde menos 3–7 días. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+      "nota": "Un golpe: rinde menos 3–7 días. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
     },
     {
       "id": "corte",
@@ -197,9 +201,13 @@
       "rendimiento": 0.5,
       "cama": false,
       "infeccion": 0.1,
+      "secuela": 0.05,
+      "infeccion_dias": 2,
+      "infeccion_cama_dias": 7,
+      "secuela_infectada": 0.15,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un corte: 1–3 semanas, con riesgo de que se ponga malo. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+      "nota": "Un corte: 1–3 semanas, con riesgo de que se ponga malo. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
     },
     {
       "id": "pinchazo",
@@ -210,9 +218,13 @@
       "rendimiento": 0,
       "cama": true,
       "infeccion": 0,
+      "secuela": 0.2,
+      "infeccion_dias": 1,
+      "infeccion_cama_dias": 0,
+      "secuela_infectada": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, provisional de Antía."
+      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
     },
     {
       "id": "ladrones_min",

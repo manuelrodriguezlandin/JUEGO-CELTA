@@ -112,6 +112,9 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     CHECK(d.causes[conflict_code::kCauseCouples].delivery == conflict_code::kC2);
     CHECK(d.causes[conflict_code::kCauseStrayCattle].busy_months == 0b0000'1111'1100);  // March-August
     CHECK_FALSE(d.causes[conflict_code::kCauseFire].shares.present[conflict_scale::kA]);
+    CHECK(d.causes[conflict_code::kCauseTheft].weight == 3);  // P665: 2 for one small head
+    CHECK(d.causes[conflict_code::kCauseTheft].weight_small == 2);
+    CHECK(d.causes[conflict_code::kCauseRevenge].weight_from_origin);
     CHECK(d.outcomes[conflict_code::kFight].opens_conflict);
     const ConflictFactor& kin = d.factors[conflict_code::kFactorKinship];
     CHECK(kin.multiplier[conflict_code::kAgreement] == Fixed::from_int(2));
@@ -148,6 +151,15 @@ TEST_CASE("Conflict data: the war of G1 loads with P608, P660 and P661") {
     CHECK(d.roles[war_code::kRoleParty].asked);
     CHECK(d.roles[war_code::kRoleParty].age_min == 16);
     CHECK(d.wounds[war_code::kStab].bed);
+    // Roi's review (P665, P666): «aviso» from 14; the infected cut lasts twice
+    // as long, a week in bed; sequels by wound.
+    CHECK(d.roles[war_code::kRoleRunner].age_min == 14);
+    CHECK(d.wounds[war_code::kCut].infection_days == 2);
+    CHECK(d.wounds[war_code::kCut].infection_bed_days == 7);
+    CHECK(d.wounds[war_code::kCut].sequel == Fixed::ratio(5, 100));
+    CHECK(d.wounds[war_code::kCut].sequel_infected == Fixed::ratio(15, 100));
+    CHECK(d.wounds[war_code::kStab].sequel == Fixed::ratio(20, 100));
+    CHECK(d.wounds[war_code::kBlow].sequel == Fixed::zero());
     CHECK(d.params.target_weight_cattle == 3);
     CHECK(d.params.target_weight_small == 1);
     CHECK(d.params.neighbour_hunting_min == 2);
