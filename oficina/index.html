@@ -158,8 +158,8 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
- "actualizado": "2026-12-17 01:55",
- "siguiente": "Antía: zonas de trabajo y encargos (claude/zonas) y ajustes de Una vida y de las votaciones (claude/ajustes-vida). Xoán: mapa ilustrado, pantallas restantes y cabaña. Director: ronda 23–27 (guerra y mando) e informe a las 9:30. Sábado 19-12: Unreal en el PC del hermano.",
+ "actualizado": "2026-12-17 04:15",
+ "siguiente": "Antía: ajustes de Una vida y votaciones (claude/ajustes-vida) y arreglos de la QA de las zonas (claude/zonas-qa). Xoán: mapa de Gallaecia. Roi: temas de conversación. Director: ronda 23, 24, 26, 27 y 28 e informe a las 9:30. Sábado 19-12: Unreal en el PC del hermano.",
  "equipo": [
   {
    "id": "breogan",
@@ -167,11 +167,11 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
    "tarea": "Integrar lo de la noche y preparar el informe de las 9:30",
-   "ultimo_mensaje": "M1 y el diseño de la guerra en main; ronda 23–27 completa.",
+   "ultimo_mensaje": "Zonas y arte de Xoán en main (CI verde); ronda 23, 24, 26, 27 y 28 completa.",
    "entregas": [
-    "Necesidades A2a y modo persona B1 en main",
-    "Construcción, etapa 1, en main",
-    "Guía de la sesión de Unreal (tareas-pc §2)"
+    "Zonas y encargos en main (ADR 0055)",
+    "Modos M1 en main (ADR 0053)",
+    "Arte de la noche en main"
    ],
    "actualizado": "2026-12-17"
   },
@@ -180,12 +180,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Dos líneas: zonas de trabajo y encargos; ajustes de Una vida y votaciones acotadas por el recuento",
-   "ultimo_mensaje": "M1 en main: Una vida en el texto y los 5 fallos de la QA arreglados.",
+   "tarea": "Dos líneas: arreglos de la QA de las zonas (16 puntos) y ajustes de Una vida y votaciones",
+   "ultimo_mensaje": "Zonas en main: −68 % de camino a los campos, +49 % de leña, 68 ns por persona y día.",
    "entregas": [
-    "Modos M1: Una vida y QA de Uxía (ADR 0053, en main)",
-    "Mojarse y salud A2a (ADR 0049, en main)",
-    "Modo persona en texto B1 (ADR 0050, en main)"
+    "Zonas y encargos (ADR 0055, en main)",
+    "Modos M1: Una vida (ADR 0053, en main)",
+    "Mojarse y salud A2a (ADR 0049, en main)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -194,12 +194,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "trabajando",
-   "tarea": "Mapa ilustrado, pantallas restantes y cabaña",
-   "ultimo_mensaje": "Maqueta 0051/0052 en main: elegir modo y la comarca con niebla.",
+   "tarea": "Mapa de Gallaecia (escala grande) para la maqueta",
+   "ultimo_mensaje": "Mapa de la comarca con el parapeto al norte, zonas (57) y cabaña en main.",
    "entregas": [
-    "Maqueta v3 (en main)",
-    "Corte de la cabaña en Blender",
-    "Vista del año 1 con cubierta de brezo"
+    "Zonas en el mapa (captura 57)",
+    "Cabaña de noche y puerta con la hoz",
+    "Pantallas en el estilo nuevo"
    ],
    "actualizado": "2026-12-17"
   },
@@ -208,12 +208,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Uxía",
    "rol": "Sonido",
    "estado": "libre",
-   "tarea": "QA del modo persona hecha; sus 5 fallos, arreglados por Antía",
-   "ultimo_mensaje": "Nuevo papel de calidad (0052 §9).",
+   "tarea": "QA de las zonas hecha (16 puntos, a Antía)",
+   "ultimo_mensaje": "Zonas: los «no» con motivo funcionan; sugerir amontona los campos y no se ve lo que ahorra cada zona.",
    "entregas": [
-    "Sonidos de interfaz grabados (CC0)",
-    "sonido.md §13–14",
-    "Muestra de niveles de cámara"
+    "QA de las zonas (tablón)",
+    "QA de Una vida (13 puntos)",
+    "Sonidos de interfaz grabados (CC0)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -221,13 +221,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "libre",
-   "tarea": "Revisión de M1 hecha (P500–P506)",
-   "ultimo_mensaje": "Votaciones: manda el recuento; menos charla y más ayuda; el hambre cansa despacio.",
+   "estado": "trabajando",
+   "tarea": "Temas de conversación cotidiana (P530 y siguientes)",
+   "ultimo_mensaje": "Revisión de las zonas: P510–P521; la 28 decide si la leña se gasta.",
    "entregas": [
-    "menus.md §21 (P361–P366)",
-    "P367–P369 de la construcción",
-    "construccion-contrato.md"
+    "Revisión de las zonas (P510–P521)",
+    "Revisión de M1 (P500–P506)",
+    "Diseño de la guerra (guerra.md)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -236,12 +236,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Revisiones de la noche hechas",
-   "ultimo_mensaje": "P505 (quién cuida a los niños) y guerra §3.2: aptas con cambios menores.",
+   "tarea": "Revisará el mapa de Gallaecia y los temas de conversación",
+   "ultimo_mensaje": "Zonas aptas; parapeto de Alto do Castro corregido al norte.",
    "entregas": [
-    "Revisión de la construcción",
-    "Revisión de la maqueta v3",
-    "Pesos de los objetos (§2.7)"
+    "Revisión de las zonas",
+    "Revisión del arte de la noche",
+    "P505 y guerra §3.2"
    ],
    "actualizado": "2026-12-17"
   }
@@ -287,25 +287,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
   },
   {
    "n": 3,
-   "pregunta": "25. ¿Quién lucha, y puede tu persona ir a una incursión?",
-   "opciones": [
-    {
-     "letra": "a",
-     "texto": "Realista, con excepciones: luchan sobre todo hombres jóvenes; tu persona puede ir si su vida lo permite (todo el estudio; Iria, con licencia menor).",
-     "recomendada": true
-    },
-    {
-     "letra": "b",
-     "texto": "Igual para todos: cualquiera puede luchar."
-    },
-    {
-     "letra": "c",
-     "texto": "Estricto: solo quien lo haría según las fuentes."
-    }
-   ]
-  },
-  {
-   "n": 4,
    "pregunta": "26. ¿Cuándo empezamos lo militar?",
    "opciones": [
     {
@@ -324,7 +305,7 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    ]
   },
   {
-   "n": 5,
+   "n": 4,
    "pregunta": "27. El mando en El común: ¿te convence este equilibrio?",
    "opciones": [
     {
@@ -341,9 +322,36 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
      "texto": "Rangos sin gasto."
     }
    ]
+  },
+  {
+   "n": 5,
+   "pregunta": "28. Las zonas de trabajo: ¿lo que traen se gasta, y se nota si falta?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Solo suma: más leña, piedra y bellota; sin zonas no pasa nada (las zonas se quedan en adorno)."
+    },
+    {
+     "letra": "b",
+     "texto": "Se gasta, y la gente se apaña sola, pero peor: sin zonas se pierden horas y hay noches de «fuego pobre»; con ellas la leñera aguanta y las obras van más rápido (todo el estudio).",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Todo depende de ti: sin zona de leña nadie trae leña; el primer invierno sin zonas es muy duro."
+    }
+   ]
   }
  ],
  "tablon": [
+  {
+   "fecha": "2026-12-17",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "Zonas y encargos en main (CI verde) y arte de Xoán; QA de Uxía de las zonas a Antía (claude/zonas-qa). Ronda de la mañana: 23, 24, 26, 27 y 28."
+  },
   {
    "fecha": "2026-12-17",
    "autor": "Breogán",
@@ -375,14 +383,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "Esqueleto de Unreal y contrato de necesidades en main; maqueta v4 (primera tanda) publicada con la revisión de Iria."
-  },
-  {
-   "fecha": "2026-12-16",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "Construcción, etapa 1, en main. Director (0044): menú más visual, marcos castreños, Unreal el fin de semana."
   }
  ]
 }
