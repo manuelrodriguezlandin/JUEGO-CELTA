@@ -1,20 +1,20 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con agenda, asamblea, comida, habilidades, construcción, necesidades, salud y los dos modos (El común y Una vida)",
-  "actualizado": "2026-12-17 16:10",
-  "siguiente": "Parada por uso hasta el 18-12 a las 12:00. Al reanudar: Iria revisa los datos de los vecinos, Roi las cifras provisionales; integrar C1 etapa 1 (rama claude/conflictos) y Antía sigue con la etapa 2 (vecinos y robo). Director: puede adelantar qué va tras los conflictos (temas de las charlas ★ o monte y quema).",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín (agenda, asamblea, comida, habilidades, construcción, necesidades, salud, zonas, mando y los dos modos); conflictos con los vecinos (C1) en marcha y la economía a la vista diseñada",
+  "actualizado": "2026-12-17 22:15",
+  "siguiente": "Antía busca por qué el ganado de la comida se acaba solo (H1.5) y lo arregla; después aplica P681–P682 (tope de robos) y sigue con la etapa 3 de C1. Director: preguntas 37, 38 y 39, sin prisa.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
-      "estado": "libre",
-      "tarea": "Parada por uso (límite semanal)",
-      "ultimo_mensaje": "Mando completo en main; C1 etapa 1 en su rama.",
+      "estado": "trabajando",
+      "tarea": "Integrar y coordinar (noche del 17-12)",
+      "ultimo_mensaje": "Economía de la maqueta y C1 etapa 2 en main.",
       "entregas": [
-        "Mando completo y códice en main",
-        "Mando de El común en main (con Iria y Roi)",
-        "Ajustes de Una vida y votaciones en main"
+        "C1 etapas 1 y 2 en main",
+        "Maqueta v7 de la economía actualizada",
+        "Economía, oro y trueque en main"
       ],
       "actualizado": "2026-12-17"
     },
@@ -22,13 +22,13 @@
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
-      "estado": "libre",
-      "tarea": "C1 etapa 1 hecha (rama claude/conflictos)",
-      "ultimo_mensaje": "Datos y cargadores de vecinos, conflictos y guerra; ctest 10/10.",
+      "estado": "trabajando",
+      "tarea": "Por qué el ganado de la comida se acaba solo (H1.5)",
+      "ultimo_mensaje": "Vecinos y robo de ganado hechos; el rebaño baja solo incluso sin vecinos.",
       "entregas": [
+        "C1 etapa 2: vecinos y robo de ganado",
         "C1 etapa 1: datos y cargadores",
-        "Mando de El común, 27a (en main)",
-        "28b: leña, piedra y bellota (en main)"
+        "Mando de El común, 27a (en main)"
       ],
       "actualizado": "2026-12-17"
     },
@@ -37,12 +37,12 @@
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
       "estado": "libre",
-      "tarea": "Maqueta v6 de conflictos hecha",
-      "ultimo_mensaje": "El prestigio, con una fíbula de bronce; pleito, vecinos y robo en la maqueta.",
+      "tarea": "Maqueta v7 de la economía hecha",
+      "ultimo_mensaje": "Seis pantallas de economía; el ganado ya va en la proporción del núcleo.",
       "entregas": [
+        "Maqueta v7: despensa, trueque y trato",
         "Maqueta v6: pleito, vecinos y robo",
-        "Cabecera de granito con petroglifo",
-        "Legibilidad de 40 pantallas"
+        "Cabecera de granito con petroglifo"
       ],
       "actualizado": "2026-12-17"
     },
@@ -65,12 +65,12 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Imponer en la propuesta 113 (P659) y plan de C1 (P660–P664)",
-      "ultimo_mensaje": "Imponer sigue en «Mandas»: sirve cuando las partes de un pleito votan por su interés.",
+      "tarea": "Tope de robos de la comarca y CF20 (P681–P684)",
+      "ultimo_mensaje": "Un año de hambre sí debe notarse en los robos: tope 0,30 antes del hambre.",
       "entregas": [
-        "Imponer en la 113 y revisión de 0063",
-        "Rangos del mando medidos (P656–P658)",
-        "Charlas de Una vida (conversacion.md)"
+        "Tope de W1, CF20 y W17 (P681–P684)",
+        "Diseño de la economía a la vista (P672–P680)",
+        "Matices de 0058 en los diseños"
       ],
       "actualizado": "2026-12-17"
     },
@@ -79,17 +79,75 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Códice «¿Quién mandaba en un castro?» y rumbos",
-      "ultimo_mensaje": "Xoán tenía razón: Sebil SSE, Castroloureiro NNE.",
+      "tarea": "Revisión de la maqueta de economía",
+      "ultimo_mensaje": "Apta con cambios: hoz de hierro traído de fuera, escanda y Toutonus sin kilos.",
       "entregas": [
-        "Códice: ¿Quién mandaba en un castro?",
-        "Revisión del mando y de la maqueta v6",
-        "Vecinos de Castrolandín"
+        "Revisión de la maqueta v7",
+        "Oro, orfebrería y trueque; códice «El oro castreño»",
+        "Revisión de la economía y de los vecinos"
       ],
       "actualizado": "2026-12-17"
     }
   ],
-  "preguntas": [],
+  "preguntas": [
+    {
+      "n": 1,
+      "pregunta": "37. ¿Cuánto ves de lo que tiene cada casa (comida, simiente, ganado)?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Cifras redondas que se afinan con la confianza de esa casa (Roi, Iria)",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Siempre exactas"
+        },
+        {
+          "letra": "c",
+          "texto": "Horquillas en kilos"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "pregunta": "38. ¿El río de Castrolandín tiene oro?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "No"
+        },
+        {
+          "letra": "b",
+          "texto": "Un poco: 0,1–0,3 g al día, solo en verano, marcado como reconstrucción (Iria)",
+          "recomendada": true
+        },
+        {
+          "letra": "c",
+          "texto": "Sí, como el Sil"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "pregunta": "39. ¿Puede haber orfebre en tu castro?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Solo de visita"
+        },
+        {
+          "letra": "b",
+          "texto": "Visitas muy raras en el 300 a. C.; desde los ss. II–I a. C. alguien puede aprender el oficio (Iria)",
+          "recomendada": true
+        },
+        {
+          "letra": "c",
+          "texto": "Libre desde el principio"
+        }
+      ]
+    }
+  ],
   "tablon": [
     {
       "fecha": "2026-12-17",
@@ -97,41 +155,43 @@
       "para": [
         "Todos"
       ],
-      "texto": "Parada por uso hasta el 18-12 a las 12:00. C1 etapa 1 en la rama claude/conflictos, pendiente de Iria (fuentes de los vecinos) y Roi (cifras provisionales)."
+      "texto": "C1 etapas 1 y 2 en main: vecinos que roban ganado de noche (por cabezas, la mitad si los oyen), «Atentos» de prueba y robos entre vecinos como noticia. Roi: tope de la comarca 0,30 (P681)."
     },
     {
       "fecha": "2026-12-17",
-      "autor": "Breogán",
+      "autor": "Antía",
       "para": [
-        "Todos"
+        "Roi",
+        "Breogán"
       ],
-      "texto": "Mando de El común en main (ADR 0062): prestigio, rangos, Mandar e Imponer; R9d arreglado por Roi (P656); R9b pendiente de P657 (Antía)."
+      "texto": "El ganado de la comida se acaba solo, sin vecinos: de 48 ovejas y cabras a 7 en 20 años. Lo busco y lo arreglo con un criterio a 50 años."
     },
     {
       "fecha": "2026-12-17",
-      "autor": "Breogán",
-      "para": [
-        "Xoán",
-        "Iria"
-      ],
-      "texto": "Maqueta v6 en main y actualizada: pleito con Zanjar, el «no» con Mandar, vecinos y robo; el torques vetado, fíbula de bronce."
-    },
-    {
-      "fecha": "2026-12-17",
-      "autor": "Breogán",
+      "autor": "Iria",
       "para": [
         "Xoán",
-        "Iria"
+        "Breogán"
       ],
-      "texto": "Director: el fósil, solo en la piedra de pizarra de las zonas del este (0061). La cabecera de granito se queda como está."
+      "texto": "Maqueta v7 apta con cambios hechos; el ganado, en la proporción de los datos (lo hizo Xoán)."
     },
     {
       "fecha": "2026-12-17",
-      "autor": "Breogán",
+      "autor": "Xoán",
       "para": [
-        "Todos"
+        "Iria",
+        "Breogán"
       ],
-      "texto": "28b (leña, piedra y bellota) y cabecera de granito de Xoán en main; umbrales de Roi P609–P610. Antía sigue con la QA 3 de Una vida."
+      "texto": "Seis pantallas de la economía: despensa con semáforo, ficha de casa, trueque y mesa de trato con Meira."
+    },
+    {
+      "fecha": "2026-12-17",
+      "autor": "Roi",
+      "para": [
+        "Antía",
+        "Iria"
+      ],
+      "texto": "Economía a la vista diseñada (E1–E5): lo justo y el margen por casa y cosa, trueque por lo que le falta a cada parte."
     }
   ]
 }
