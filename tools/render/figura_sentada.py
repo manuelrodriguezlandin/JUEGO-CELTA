@@ -55,7 +55,7 @@ def spec_for(posture):
     return spec
 
 
-def build(key, posture, seed=None, full=True):
+def build(key, posture, seed=None, full=True, over=None):
     """Build the person at the origin (facing -Y in Blender). Returns the list of new objects."""
     import bpy
 
@@ -66,6 +66,7 @@ def build(key, posture, seed=None, full=True):
             no_hair = False
         R.ARGS = _A()
     p = dict(R.PEOPLE[key])
+    p.update(over or {})                 # per-scene changes (e.g. the clothes), the face stays
     rng = np.random.default_rng(p["seed"] if seed is None else seed)
     spec = spec_for(posture)
     # standing height -> the height of the posed mesh
@@ -101,11 +102,11 @@ def build(key, posture, seed=None, full=True):
     return [o for o in bpy.data.objects if o not in before], fig
 
 
-def place(key, posture, loc, yaw, seed=None, full=True):
+def place(key, posture, loc, yaw, seed=None, full=True, over=None):
     """Build and put the person at `loc` (Blender), turned so that she faces the direction `yaw`
     (radians, 0 = +X). Returns the parent empty."""
     import bpy
-    obs, fig = build(key, posture, seed, full)
+    obs, fig = build(key, posture, seed, full, over)
     root = bpy.data.objects.new(f"{key}_root", None)
     bpy.context.scene.collection.objects.link(root)
     for o in obs:

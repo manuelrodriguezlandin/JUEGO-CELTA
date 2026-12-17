@@ -211,17 +211,21 @@ def loom(g, people_spot):
     """Warp-weighted loom leaning on the wall by the door: two uprights, the cloth beam with the
     woven cloth rolled on it, a heddle rod on brackets, the warp, and clay weights in a row."""
     import math as m
-    ang = DOOR + 52.0            # bearing of its foot along the wall, right of the door from inside
+    # Right beside the door, in its light (Iria, 17-12: the bible puts it "junto a la luz de la
+    # puerta"): the door gap is +-12 degrees, the loom some +-17 at this radius.
+    ang = DOOR - 33.0            # bearing of its middle along the wall, left of the door from inside
+                                 # (the side the camera sees across, so the weaver is not hidden)
     a = m.radians(ang)
     radial = np.array([m.cos(a), m.sin(a), 0.0])
     tang = np.array([-m.sin(a), m.cos(a), 0.0])
-    foot_r = R - T - 0.42
+    foot_r = R - T - 0.56
     width = 1.15
-    lean = 0.30                   # top 0.3 m nearer the wall
+    lean = 0.46                   # leaning on the wall: the top of the uprights rests against it
+    tall = 1.68                   # just under the eave (1.75), so it rests on the daub
     tops = []
     for s in (-1, 1):
         p0 = radial * foot_r + tang * s * width / 2
-        p1 = radial * (foot_r + lean) + tang * s * width / 2 + np.array([0, 0, 1.85])
+        p1 = radial * (foot_r + lean) + tang * s * width / 2 + np.array([0, 0, tall])
         pole(g, "wood_old", p0, p1, 0.04)
         tops.append(p1)
     ctr = (tops[0] + tops[1]) / 2
@@ -250,14 +254,14 @@ def loom(g, people_spot):
     g.add("wool", wv, wf, np.array(wc))
     # Heddle rod on two short brackets, then the warp threads down to the weights.
     hz = 0.95
-    h0 = radial * (foot_r + lean * hz / 1.85) - face * 0.12 + [0, 0, hz]
+    h0 = radial * (foot_r + lean * hz / tall) - face * 0.12 + [0, 0, hz]
     pole(g, "wood_old", h0 - tang * (width / 2 + 0.05), h0 + tang * (width / 2 + 0.05), 0.017, 6)
     top_y = c0 - up * cloth_h
     n_w = 11
     for k in range(n_w):
         x = -width / 2 + 0.12 + (width - 0.24) * k / (n_w - 1)
         wz = 0.32 + 0.03 * (k % 2)
-        weight = radial * (foot_r + 0.02 + 0.03 * (k % 2)) + tang * x + [0, 0, wz]
+        weight = radial * (foot_r + lean * wz / tall - 0.02 + 0.03 * (k % 2)) + tang * x + [0, 0, wz]
         for t in (-0.035, 0.0, 0.035):   # a bundle of warp threads per weight
             start = top_y + tang * (x + t)
             pole(g, "yarn", start, weight + tang * t * 0.3 + [0, 0, 0.08], 0.0035, 4)
@@ -285,6 +289,35 @@ def bench(g, a0, a1):
         f.append([j * 5 + k for k in range(5)][::(1 if j else -1)])
     g.add("daub", v, f, np.array(cols))
     return ri, ro, h
+
+
+# Undyed wool between the portrait's crudo (#b3a68c) and gris (#736e66), in linear RGB.
+DRAB = np.array([0.30, 0.27, 0.215])
+
+
+def overcast_world(strength):
+    """Rain-day sky: no sun, a grey dome brighter at the zenith than at the horizon (about 3 to 1,
+    as the CIE overcast sky), so the light is soft and the shadows are only contact shadows."""
+    import bpy
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("overcast")
+    sc.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(sep.outputs[2], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value = -0.1
+    mr.inputs["From Max"].default_value = 1.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.20, 0.21, 0.22, 1)
+    ramp.color_ramp.elements[1].color = (0.62, 0.65, 0.68, 1)
+    nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    bg = nt.nodes["Background"]
+    bg.inputs["Strength"].default_value = strength
+    nt.links.new(ramp.outputs["Color"], bg.inputs[0])
 
 
 def scene(args):
@@ -333,6 +366,7 @@ def scene(args):
             "basket": mat_wood("basket", (0.20, 0.14, 0.07), 0.9),
             "logs": mat_wood("logs", (0.10, 0.085, 0.07), 0.9), "cut": mat_wood("cut", (0.42, 0.30, 0.17)),
             "fire": mat_fire(), "ember": mat_fire(),
+            "brush": build.mat_vertex_color("brush", 0.9), "rods": mat_wood("rods", (0.17, 0.12, 0.07)),
             "grass": build.mat_vertex_color("grassblade", 0.6), "bark": build.mat_simple("bark", (0.2, 0.18, 0.15), 0.9),
             "leaf": build.mat_vertex_color("leaf", 0.6)}
     mats["ember"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3.0
@@ -468,13 +502,13 @@ def scene(args):
     from ano1 import lathe
     v, f = lathe([(0.0, 0.0), (0.2, 0.0), (0.24, 0.22), (0.22, 0.42), (0.0, 0.46)], seg=16)
     always.add("basket", v + P(R - T - 0.32, DOOR + 299, 0.0), f)
-    pot(always, "pot", P(R - T - 0.75, DOOR + 280, 0.0), 0.11, 19)
+    pot(always, "pot", P(R - T - 0.7, DOOR + 245, 0.0), 0.11, 19)   # off the loom's line of sight
     # Saddle quern near the door, on the floor.
-    quern(always, P(1.15, DOOR - 38, 0.0), math.radians(DOOR - 38))
-    # Wooden spade lying along the wall, left of the door.
-    pole(always, "wood_old", P(R - T - 0.1, DOOR - 18, 0.03), P(R - T - 0.12, DOOR - 47, 0.03), 0.02, 6)
-    ellipsoid(always, "wood_old", P(R - T - 0.12, DOOR - 50.5, 0.03), (0.14, 0.07, 0.015),
-              math.radians(DOOR - 50.5 + 90))
+    quern(always, P(1.2, DOOR + 32, 0.0), math.radians(DOOR + 32))   # right of the door, clear of the loom
+    # Wooden spade lying along the wall, right of the door (the loom is on the left).
+    pole(always, "wood_old", P(R - T - 0.1, DOOR + 18, 0.03), P(R - T - 0.12, DOOR + 47, 0.03), 0.02, 6)
+    ellipsoid(always, "wood_old", P(R - T - 0.12, DOOR + 50.5, 0.03), (0.14, 0.07, 0.015),
+              math.radians(DOOR + 50.5 + 90))
     # Loom by the door, with the weaver.
     weaver = loom(always, None)
 
@@ -491,7 +525,32 @@ def scene(args):
     thatch_coll = build.variant_collection("thatch", [lambda s=s: assets.heather_tuft(s) for s in range(700, 706)],
                                            [mats["straw"]])
     tufts = build.point_cloud("thatch_tufts", *build.thatch_cone(0, 0, R, R, 0, H + 0.02, PEAK, 911), thatch_coll)
-    obs["roof"] += [roof_ob, tufts]
+    # Apex: the heather of the last course folded over the top and tied (ano1.roof_cap), not a bare
+    # cone (Iria, 17-12: "un nudo de brezo o un tepe"). Own stream (4403): nothing else moves.
+    from ano1 import roof_cap
+    cap_parts, cap_tufts = Group("roofcap"), []
+    roof_cap(cap_parts, cap_tufts, 0.0, 0.0, R, H + 0.02, PEAK, (0.065, 0.052, 0.04), 4403)
+    # Seen from above here the smooth collar still read as clay: drop it and lay heather down the top
+    # of the cone instead, under the two withies, so the knot reads as fibre.
+    for dct in (cap_parts.v, cap_parts.f, cap_parts.c, cap_parts.n):
+        dct.pop("brush", None)
+    for arr in cap_parts.v["rods"]:          # the withies tight on the heather, not on the old collar
+        t_z = np.clip((arr[:, 2] - H - 0.02) / PEAK, 0, 1)
+        want = (R + 0.45) * (1 - t_z) + 0.06
+        arr[:, :2] *= (want / np.maximum(np.hypot(arr[:, 0], arr[:, 1]), 1e-6))[:, None]
+    from ano1 import cone_point
+    crng = np.random.default_rng(4404)
+    for k in range(140):
+        t_ = 2 * math.pi * k / 140 + crng.normal(0, 0.04)
+        q = cone_point(0.0, 0.0, R, H + 0.02, PEAK, crng.uniform(0.84, 0.985), t_)
+        dv = np.array([0.6 * math.cos(t_), 0.6 * math.sin(t_), -0.8])
+        dv /= np.linalg.norm(dv)
+        s_ = crng.uniform(0.22, 0.34)
+        cap_tufts.append(([q[0] - 0.03 * math.cos(t_), q[1] - 0.03 * math.sin(t_), q[2] + 0.04],
+                          [crng.normal(0, 0.2), math.asin(-dv[2]), math.atan2(dv[1], dv[0])], [s_, s_ * 1.1, s_ * 0.6]))
+    cap_cloud = build.point_cloud("cap_tufts", [t[0] for t in cap_tufts], [t[1] for t in cap_tufts],
+                                  [t[2] for t in cap_tufts], np.arange(len(cap_tufts)) % 6, thatch_coll)
+    obs["roof"] += [roof_ob, tufts, cap_cloud] + cap_parts.build(mats)
     stone_coll = build.variant_collection("stone", [lambda k=k: (lambda v, f: (v, f, np.zeros(len(f), int),
                                                                                 np.ones((len(v), 3))))(*assets.stone(100 + k))
                                                     for k in range(10)], [mats["granite"]])
@@ -532,8 +591,10 @@ def scene(args):
         people.append(FS.place("comea", "weave", (float(weaver[0]), float(weaver[1]), 0.0),
                                math.atan2(tgt[1] - weaver[1], tgt[0] - weaver[0])))
         spot = P(0.95, DOOR + 205)
+        # Undyed wool, a grubby grey-fawn (Iria, 17-12: in the portrait's crudo it read white here).
         people.append(FS.place("alluquius", "crouch", (float(spot[0]), float(spot[1]), 0.0),
-                               math.atan2(HEARTH[1] - spot[1], HEARTH[0] - spot[0])))
+                               math.atan2(HEARTH[1] - spot[1], HEARTH[0] - spot[0]),
+                               over={"dress": tuple(float(c) for c in DRAB)}))
     else:
         import creatures
         from paleta import col
@@ -572,7 +633,10 @@ def scene(args):
     smoke_roof = smoke_box("smoke_roof", (0, 0, H + PEAK - 0.9), 7.0, 1.5)
     smoke_open = smoke_box("smoke_open", (HEARTH[0], HEARTH[1], 0.15), 7.0, 0.8)
 
-    build.setup_world(args.sun_el, args.sun_az, 0.0)
+    if args.sol:
+        build.setup_world(args.sun_el, args.sun_az, 0.0)
+    else:
+        overcast_world(args.sky)
     cam = bpy.data.cameras.new("cam")
     cam.lens = args.lens
     cam.clip_start = 0.1
@@ -611,6 +675,8 @@ def main(argv):
     ap.add_argument("--lens", type=float, default=20.0)
     ap.add_argument("--cam", type=float, nargs=3, default=[3.3, -6.3, 6.4])
     ap.add_argument("--target", type=float, nargs=3, default=[-1.45, -0.25, 1.45])
+    ap.add_argument("--sol", action="store_true", help="sunny sky (before 17-12); default overcast, as the bar says rain")
+    ap.add_argument("--sky", type=float, default=3.0, help="overcast sky strength")
     ap.add_argument("--maniqui", action="store_true", help="the old low-poly people (before 17-12)")
     ap.add_argument("--only", default="", help="states to render, e.g. 1,3")
     args = ap.parse_args(argv)
