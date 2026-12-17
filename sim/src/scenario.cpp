@@ -82,7 +82,7 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = needs.error;
         return data;
     }
-    LifeLoadResult life = load_life(data_dir + "/vida.json");
+    LifeLoadResult life = load_life(data_dir + "/vida.json", *agenda.data);
     if (!life) {
         data.error = life.error;
         return data;

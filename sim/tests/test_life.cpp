@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -10,6 +11,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/life.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -242,7 +244,7 @@ TEST_CASE("Life: who comes up to her is where she is, and a decision never chang
         const AgendaSystem& agenda = *systems.agenda;
         for (const Event& e : decided) {
             const std::size_t at = approach_code::slot_of(e.value);
-            if (at == 0 || approach_code::motive_of(e.value) == approach_code::kHelp) continue;
+            if (at == 0) continue;  // P546: a hand too, only from whoever is with her
             const SlotPlan* mine = agenda.plan(led, at);
             const SlotPlan* theirs = agenda.plan(static_cast<PersonId>(e.subject), at);
             REQUIRE(mine != nullptr);
@@ -255,6 +257,56 @@ TEST_CASE("Life: who comes up to her is where she is, and a decision never chang
     }
     MESSAGE("approaches compared: " << seen << ", away from home: " << elsewhere);
     CHECK(seen > 0);
+}
+
+TEST_CASE("Life: a hand is asked by whoever is with her, at a task of the list, and not too often (P546, P547)") {
+    for (const std::uint64_t seed : {42ULL, 7ULL}) {
+        FoundingSetup s = founding(seed, play_mode::kLife);
+        World& w = *s.world;
+        const PersonId led = first_leadable(s);
+        REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+        w.step_days(1);
+        REQUIRE(s.life->led() == led);
+        const LifeData& data = s.life->data();
+        const LifeParams& p = data.params;
+        std::vector<std::pair<std::int64_t, PersonId>> helps;
+        std::int64_t last_how = -1000;
+        std::uint8_t last_detail = 0;
+        for (int d = 0; d < 365 && s.life->led() != kNobody; ++d) {
+            const bool ill_at_dawn = s.needs->bedridden(led);
+            w.step_days(1);
+            const std::int64_t today = w.days_elapsed();
+            for (const LifeSystem::Approach& a : s.life->today()) {
+                if (a.motive == approach_code::kHowAreYou) {
+                    // Not again within como_esta_rearme days unless worse.
+                    CHECK((today - last_how >= p.how_rearm_days || a.detail > last_detail));
+                    CHECK(a.detail >= how_code::kWornOut);
+                    CHECK(a.detail <= how_code::kIll);
+                    last_how = today;
+                    last_detail = a.detail;
+                }
+                if (a.motive != approach_code::kHelp) continue;
+                CHECK_FALSE(ill_at_dawn);
+                const SlotPlan* mine = s.agenda->plan(led, a.slot);
+                const SlotPlan* theirs = s.agenda->plan(a.who, a.slot);
+                REQUIRE(mine != nullptr);
+                REQUIRE(theirs != nullptr);
+                CHECK(mine->place == theirs->place);
+                CHECK(theirs->activity == a.detail);
+                REQUIRE(a.detail < data.help_activities.size());
+                CHECK(data.help_activities[a.detail]);
+                std::int32_t week = 1;
+                for (const auto& [day, who] : helps) {
+                    if (who == a.who) CHECK(today - day >= p.help_same_person_days);
+                    week += today - day < 7 ? 1 : 0;
+                }
+                CHECK(week <= p.help_max_week);
+                helps.emplace_back(today, a.who);
+            }
+        }
+        MESSAGE("seed " << seed << ": " << helps.size() << " requests for a hand in a year");
+        CHECK(!helps.empty());
+    }
 }
 
 TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El común") {
@@ -319,10 +371,46 @@ TEST_CASE("Una vida in the text: three cards, no organiser, and the person chose
     REQUIRE(game->execute("seguir", followed));
     CHECK((followed.str().find("Se corta el tiempo") != std::string::npos ||
            followed.str().find("Anochece") != std::string::npos));
-    REQUIRE(game->execute("dormir", out));
+    // In the day, «dormir» runs to the night and stops for what cuts the time (QA 2 of Uxía): a few times closes the day.
+    for (int i = 0; i < 4; ++i) REQUIRE(game->execute("dormir", out));
     bool led = false;
     for (const Order& ord : game->world().orders().all()) {
         led = led || (ord.kind == order_kind::kPersonLead && ord.status == OrderStatus::kApplied);
     }
     CHECK(led);
+}
+
+TEST_CASE("Life: El común stops when a house is left with food for two weeks and for one, not again before the rearm (P522)") {
+    std::int64_t warned = 0;
+    for (std::uint64_t seed = 1; seed <= 8 && warned == 0; ++seed) {
+        FoundingSetup c = founding(seed, play_mode::kCommon);
+        World& w = *c.world;
+        const LifeParams& p = c.life->data().params;
+        std::map<std::pair<std::uint64_t, std::uint8_t>, std::int64_t> last;
+        for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+            w.step_days(1);
+            const std::int64_t today = w.days_elapsed();
+            for (const TimeCut& t : c.life->common_cuts(w, c.founded)) {
+                if (t.kind != cut_code::kFoodLow) continue;
+                ++warned;
+                CHECK((t.detail == p.food_warn_days || t.detail == p.food_warn_last_days));
+                // The house is at or under the mark today and was over it before today's meals.
+                bool found = false;
+                for (const HouseFood& h : c.food->houses(w, c.founded)) {
+                    if (h.house != t.who) continue;
+                    found = true;
+                    const std::int64_t stores = h.food + h.acorns + h.reserve;
+                    const std::int64_t line = h.need_day * t.detail;
+                    CHECK(stores <= line);
+                    CHECK(stores + h.need_day * std::max<std::int32_t>(h.ration_pct, 1) / 100 > line);
+                }
+                CHECK(found);
+                const auto [it, fresh] = last.try_emplace({t.who, t.detail}, today);
+                if (!fresh) CHECK(today - it->second >= p.food_warn_rearm_days);
+                it->second = today;
+            }
+        }
+    }
+    MESSAGE("food warnings: " << warned);
+    CHECK(warned > 0);
 }

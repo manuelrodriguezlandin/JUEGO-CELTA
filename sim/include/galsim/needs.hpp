@@ -340,6 +340,11 @@ public:
     // slots before it in today's agenda (P379). A pure function of yesterday's
     // state and today's plan. 100 for someone without needs.
     Fixed level_at(const World& world, PersonId id, std::size_t slot) const noexcept;
+    // The same, also valid after today's on_day (which leaves tomorrow's
+    // morning in the state): the systems that run after the needs (the
+    // "Una vida" approaches, P546, P547) read it. The dawn level of the day
+    // is kept as derived data (never saved nor hashed).
+    Fixed level_today(const World& world, PersonId id, std::size_t slot) const noexcept;
     // Work factor (1, 0.9, 0.75, 0.5) and quality grades lost (0, 1, 2) by the
     // level at the start of `slot`.
     Fixed work_factor(const World& world, PersonId id, std::size_t slot) const noexcept;
@@ -468,6 +473,11 @@ private:
     mutable DailyWeather weather_;  // derived cache, never saved
     std::vector<HouseHealth> houses_;  // scratch of on_day
     std::vector<PersonId> locals_;     // scratch of on_day: the living of castros with needs
+    struct Dawn {
+        std::int64_t day = -1;
+        Fixed level;
+    };
+    std::vector<Dawn> dawn_;  // derived: the level each one started today with (level_today)
     std::vector<PersonId> dying_;      // derived from the kDying flags (rebuilt after a load)
     std::int64_t orders_day_ = -1;     // the day of day_orders_ (never saved: a world is saved between days)
     std::vector<DayOrders> day_orders_;
