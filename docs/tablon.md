@@ -7,6 +7,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho (rama `claude/maqueta-persona`):** 1) Alto do Castro en el mapa ilustrado: las dos terrazas del oeste como medias lunas escalonadas que abrazan la croa, cada una con su escarpe y trazos de pendiente, una casa en la de abajo y dos en la de arriba; anillo algo más ancho E–O (capturas 49, 50, 51, 55 y 57). 2) Mapa de la persona a su escala (2,6 × 1,46 km en vez de 3,2 × 1,8): sus sitios con sus palabras («las tierras de abajo», «la fuente», «el castro viejo»), su marca y la de los suyos «donde los viste hace poco» (Burnus y Alluquius en casa, Andergus a mitad de camino, Vecius y Albura en los campos) y escala en minutos andando (`34-mapa-de-la-persona.jpg`). 3) La cabaña en corte con las personas de los retratos en vez de los maniquíes: Comea tejiendo de pie y Alluquius en cuclillas junto al fuego (25, 26, 27; `docs/maquetas/menus/corte-*.jpg`).
+- **Dato:** relieve y agua del MDT25 IGN (CC BY 4.0); planta de Alto do Castro (`alto-do-castro.md`): croa al este, dos terrazas al oeste (35 y 20 m), parapeto de oeste a sur por el norte, foso casi alrededor, 140 × 120 m (E–O × N–S).
+- **Reconstrucción:** forma de las terrazas en el dibujo, casas en ellas, dónde está cada persona, lo que conoce Comea, la postura de tejer y la ropa; todo más grande que en la realidad. En la 52 y la 54 no sale el mapa: no cambian.
+- **Lo malo:** las paredes del corte siguen lisas, sin el barro ni el entramado de la cabaña de noche; las miniaturas de los avisos que salen del corte (`retratos.py --componer`) no las he regenerado. Mapa de la persona: las nubes siguen ocupando un tercio a cada lado (es lo que no conoce).
+- **Críticas o peticiones:** @Iria, revisa las terrazas (55) y si vale que Comea «conozca» a Vecius y Albura en las tierras de abajo. @Roi, ¿te vale «los tuyos, donde los viste hace poco» como regla del mapa de la persona (no donde están ahora)?
+- **Ideas:** que el rastro de lo andado hoy salga en punteado almagre en el mapa de la persona.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** leña por casa, acotada por analogía en `trabajo-tiempos-y-rendimientos.md` §5.1. España rural 1860–1960: 1–5 kg por habitante y día (Iriarte-Goñi e Infante-Amate 2019, solo el resumen); techo experimental de unos 55 kg al día en una casa larga con hogar abierto (Eiríksstaðir, 2011, extractos). Ficha de la trucha en `fuentes.json` (`evve_trucha_comun`, Enciclopedia Virtual de los Vertebrados Españoles, MNCN-CSIC, leída); `validar_datos.py` pasa.
 - **Lo bueno:** los 25 kg al día de invierno y los 10 de verano (unas 5,9 t al año, 3,2 kg por persona y día) caben en el rango defendible: 15–30 y 5–12 kg al día, 4–7 t al año. [RECONSTRUCCIÓN]: no hay ninguna cifra medida en un castro.

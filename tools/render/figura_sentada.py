@@ -1,5 +1,5 @@
-"""Portrait people (retratos.py: same face, hair and clothes as the menu portraits) posed sitting
-or crouching, for scenes such as the hut (cabana_noche.py).
+"""Portrait people (retratos.py: same face, hair and clothes as the menu portraits) posed sitting,
+crouching or standing at the loom (weave), for scenes such as the hut (cabana_noche.py).
 
     import figura_sentada as FS
     root = FS.place("burnus", "sit", (x, y, 0), yaw)   # an empty holding all the objects
@@ -44,6 +44,12 @@ def spec_for(posture):
         spec["spine02"] = ("rot", [1, 0, 0], 12)
         spec["neck01"] = ("rot", [1, 0, 0], -6)
         _arms(spec, (0.20, -0.55, 0.85), (-0.05, -0.55, 1.0))
+    elif posture == "weave":
+        # Standing at the warp-weighted loom: legs straight, a little lean in, both hands up at the
+        # height of the shed (chest to chin), beating the weft up with the sword-beater.
+        spec["spine03"] = ("rot", [1, 0, 0], 5)
+        spec["neck01"] = ("rot", [1, 0, 0], -8)
+        _arms(spec, (0.22, -0.55, 0.80), (-0.12, 0.45, 0.88))
     else:
         raise ValueError(posture)
     return spec

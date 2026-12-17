@@ -523,27 +523,37 @@ def scene(args):
         hs.append([s_, s_, s_])
     build.point_cloud("heath", hp, hr_, hs, RNG.integers(0, 3, len(hp)), shrub_coll)
 
-    # People: the weaver at the loom and the boy Alluquius (8) by the fire (year-1 wardrobe, no metal).
-    import creatures
-    from paleta import col
-    from tipos import _types
-    Ty = _types()
+    # People: Comea weaving at the loom and the boy Alluquius (8) crouched by the fire, the same
+    # people as the menu portraits (figura_sentada.py: face, hair and year-1 clothes, no metal).
+    import figura_sentada as FS
     people = []
-    for ti, seed, spot, face in ((2, 311, weaver, None), (1, 312, P(0.95, DOOR + 205), HEARTH)):
-        o = dict(Ty[ti]["trabajo"])
-        o.pop("pose", None)
-        o["props"] = []
-        o["no_basket"] = True
-        o.setdefault("band", tuple(np.asarray(o["tunic"]) * 0.85))
-        if o.get("brooch"):
-            o["brooch_col"] = col("hueso")
-        age = 8 if ti == 1 else Ty[ti]["age"]   # Alluquius is 8 (the type sheet's boy is 10)
-        v, f, mi, cc = creatures.person(seed, Ty[ti]["sex"], age, "stand", outfit=o)
-        pob = build.new_mesh_object(f"person_{ti}", v, f, mats=people_mats, mat_idx=mi, colors=cc)
-        pob.location = (float(spot[0]), float(spot[1]), 0.0)
-        tgt = (spot[:2] * 1.6) if face is None else np.array(face)
-        pob.rotation_euler = (0, 0, math.atan2(tgt[1] - spot[1], tgt[0] - spot[0]))
-        people.append(pob)
+    if not args.maniqui:
+        tgt = weaver[:2] * 1.6
+        people.append(FS.place("comea", "weave", (float(weaver[0]), float(weaver[1]), 0.0),
+                               math.atan2(tgt[1] - weaver[1], tgt[0] - weaver[0])))
+        spot = P(0.95, DOOR + 205)
+        people.append(FS.place("alluquius", "crouch", (float(spot[0]), float(spot[1]), 0.0),
+                               math.atan2(HEARTH[1] - spot[1], HEARTH[0] - spot[0])))
+    else:
+        import creatures
+        from paleta import col
+        from tipos import _types
+        Ty = _types()
+        for ti, seed, spot, face in ((2, 311, weaver, None), (1, 312, P(0.95, DOOR + 205), HEARTH)):
+            o = dict(Ty[ti]["trabajo"])
+            o.pop("pose", None)
+            o["props"] = []
+            o["no_basket"] = True
+            o.setdefault("band", tuple(np.asarray(o["tunic"]) * 0.85))
+            if o.get("brooch"):
+                o["brooch_col"] = col("hueso")
+            age = 8 if ti == 1 else Ty[ti]["age"]   # Alluquius is 8 (the type sheet's boy is 10)
+            v, f, mi, cc = creatures.person(seed, Ty[ti]["sex"], age, "stand", outfit=o)
+            pob = build.new_mesh_object(f"person_{ti}", v, f, mats=people_mats, mat_idx=mi, colors=cc)
+            pob.location = (float(spot[0]), float(spot[1]), 0.0)
+            tgt = (spot[:2] * 1.6) if face is None else np.array(face)
+            pob.rotation_euler = (0, 0, math.atan2(tgt[1] - spot[1], tgt[0] - spot[0]))
+            people.append(pob)
 
     # Smoke: through the thatch with the roof on; a thin column from the hearth without it.
     def smoke_box(name, origin, height, density):
@@ -601,6 +611,7 @@ def main(argv):
     ap.add_argument("--lens", type=float, default=20.0)
     ap.add_argument("--cam", type=float, nargs=3, default=[3.3, -6.3, 6.4])
     ap.add_argument("--target", type=float, nargs=3, default=[-1.45, -0.25, 1.45])
+    ap.add_argument("--maniqui", action="store_true", help="the old low-poly people (before 17-12)")
     ap.add_argument("--only", default="", help="states to render, e.g. 1,3")
     args = ap.parse_args(argv)
     scene(args)
