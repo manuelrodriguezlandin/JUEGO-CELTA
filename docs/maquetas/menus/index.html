@@ -1838,6 +1838,44 @@ body:has(#S8.on) #helper{top:74px}
 #S8 .ind.prest .v i{font-size:13.5px;line-height:1;letter-spacing:.03em;margin-top:2px;text-transform:none;font-variant:normal}
 #S8 .ind.prest .tok{color:#f3d9a8}
 #S8 #speedlab{white-space:normal!important;max-width:118px;line-height:1.08;font-size:14px}
+/* P688 (QA 1 del mando): el prestigio (lo que gastas) y el rango (la confianza media de las casas, que ganas) son dos
+   cosas y se leen a la vez: la fíbula con su cifra, y al lado el aro del rango, que se llena de la confianza media
+   desde el umbral del rango hacia el siguiente (30, 65, 85), con la cifra dentro. */
+#S8 .strap>.ind-row{gap:10px}
+#S8 #speedlab{font-size:13.5px;max-width:112px}
+#S8 .ind.rango{margin-top:3px;gap:7px;align-items:center}
+#S8 .ind.rango .aro{position:relative;width:31px;height:31px;flex:none}
+#S8 .ind.rango .aro svg{position:absolute;inset:0;width:31px;height:31px;transform:rotate(-90deg);filter:drop-shadow(0 -1px 0 rgba(0,0,0,.8))}
+#S8 .ind.rango .aro circle{fill:none}
+#S8 .ind.rango .aro .tr{stroke:rgba(214,203,183,.55);stroke-width:2}
+#S8 .ind.rango .aro .ar{stroke:#ffd59c;stroke-width:3.6;stroke-linecap:round;transition:stroke-dasharray .4s}
+#S8 .ind.rango .aro b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:600;
+  font-size:12.5px;color:#fbf3e3;text-shadow:0 -1px 0 rgba(0,0,0,.85);font-variant-numeric:lining-nums}
+#S8 .ind.rango .v{display:flex;flex-direction:column;line-height:1.05}
+#S8 .strap .ind.rango .v b{color:#fff;font-size:16px;letter-spacing:.02em}
+#S8 .strap .ind.rango .v i{color:#fff;font-size:13.5px;line-height:1;letter-spacing:.03em;margin-top:3px;text-transform:none;font-variant:normal}
+#S8 .ind.prest .v i{font-style:italic}
+#S8 .ind.rango.full .aro .ar{stroke:#fff1d6}
+/* el cierre de la estación (P687, P688): qué casas están mal y por qué, con su nombre; #S8&ci=1 */
+#S8.ci .v6c.cierre{display:block}
+#S8 .v6c .xrg{display:flex;align-items:center;gap:16px;margin:6px 0 12px;padding:10px 14px;border-radius:10px;background:rgba(255,236,210,.06)}
+#S8 .v6c .xrg .aro{position:relative;width:58px;height:58px;flex:none}
+#S8 .v6c .xrg .aro svg{position:absolute;inset:0;width:58px;height:58px;transform:rotate(-90deg)}
+#S8 .v6c .xrg .aro circle{fill:none}
+#S8 .v6c .xrg .aro .tr{stroke:rgba(214,203,183,.5);stroke-width:2}
+#S8 .v6c .xrg .aro .ar{stroke:#ffd59c;stroke-width:3.4;stroke-linecap:round}
+#S8 .v6c .xrg .aro b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:600;font-size:19px;color:#fff}
+#S8 .v6c .xrg .xn2{font-size:17px;line-height:1.35;color:#f6eddc}
+#S8 .v6c .xrg .xn2 b{font-family:var(--sans);font-weight:500;color:#fff}
+#S8 .v6c .xrg .xn2 .xpf{display:block;font-family:var(--sans);font-size:15px;color:#f1e7d4}
+#S8 .v6c .xcasas2{display:grid;gap:7px;margin:4px 0 10px;font-size:16.5px;line-height:1.35;color:#f6eddc}
+#S8 .v6c .xcasas2>div{display:flex;align-items:center;gap:10px}
+#S8 .v6c .xcasas2 .xt{font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;width:84px;flex:none}
+#S8 .v6c .xcasas2 .mal .xt{color:#ffb08a}
+#S8 .v6c .xcasas2 .neu .xt{color:#e6dccb}
+#S8 .v6c .xcasas2 .bien .xt{color:#b9e0a0}
+#S8 .v6c .xcasas2 b{font-family:var(--sans);font-weight:500;color:#fff}
+#S8 .v6c .xcasas2 .dim{color:#e6dccb;font-style:italic}
 /* las tarjetas de v6: cristal oscuro a la derecha, sogueado arriba, como los paneles del gestor */
 #S8 .v6c{position:absolute;right:56px;top:92px;width:640px;display:none;z-index:7;color:var(--crema);font-family:var(--serif);
   background:rgba(18,12,7,.80);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
@@ -2575,7 +2613,8 @@ body:has(#S8.on) #helper{top:74px}
       <span class="vsep"></span>
       <div class="ind" tabindex="0" data-tip="Castrolandín: 27 personas en 9 casas."><span class="tok"><svg><use href="#ic-gente"/></svg></span><span class="v"><b class="num">27</b></span></div>
       <div class="ind" tabindex="0" data-open="J" data-tip="Asamblea de verano en 8 días: puedes llevar hasta 3 propuestas."><span class="tok"><svg><use href="#ic-asamblea"/></svg></span><span class="v"><b class="num">8 días</b></span></div>
-      <div class="ind prest" id="prest" tabindex="0" data-tip="Prestigio: lo que te deben por lo que has hecho por el castro. Te escuchan: puedes mandar un encargo que te rechacen, pagándolo. Esta estación: +12 casas bien · +4 mediaste entre Vecius y Alluquius · −10 mandaste a Camalus."><span class="tok"><svg><use href="#ic-prestigio"/></svg></span><span class="v"><b class="num">46</b><i>Te escuchan</i></span></div>
+      <div class="ind prest" id="prest" tabindex="0" data-tip="Prestigio: lo que te deben por lo que has hecho por el castro. Lo gastas: mandar un encargo que te rechazan (5–15), zanjar un pleito. Esta estación: +12 casas bien · +4 mediaste entre Vecius y Alluquius · −10 mandaste a Camalus."><span class="tok"><svg><use href="#ic-prestigio"/></svg></span><span class="v"><b class="num">46</b><i>prestigio</i></span></div>
+      <div class="ind rango" id="rango" tabindex="0" data-tip="confianza 58 · «Te siguen» en 65. El rango sale de la confianza media de las casas: no se gasta, se gana cuidándolas y se pierde mandándolas. Se cuenta al cerrar la estación."><span class="aro"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="14.5"/><circle class="ar" cx="18" cy="18" r="14.5" pathLength="100" stroke-dasharray="80 100"/></svg><b>58</b></span><span class="v"><b>Te escuchan</b><i>«Te siguen» en 65</i></span></div>
       <span class="sp"></span>
       <div class="speedbox"><div class="speed" id="speed"><span data-sp="0" class="on" title="Espacio"><svg class=""><use href="#ic-pausa"/></svg></span><span data-sp="1" title="1"><svg class=""><use href="#ic-v1"/></svg></span><span data-sp="2" title="2"><svg class=""><use href="#ic-v2"/></svg></span><span data-sp="3" title="3"><svg class=""><use href="#ic-v3"/></svg></span><span data-sp="4" title="4: hasta el próximo aviso"><svg class=""><use href="#ic-v4"/></svg></span></div>
       <span class="muted small" id="speedlab">parado: un suceso pide respuesta</span></div>
@@ -2919,6 +2958,22 @@ body:has(#S8.on) #helper{top:74px}
       <div class="xo"><button class="btn primary">Mandar · 12</button><span>Burnus irá. <span class="xpre">Prestigio: 46 → 34.</span> La casa de Burnus te escuchará de <i>bastante</i> a <i>poco</i>. La concordia baja un poco.</span></div>
     </div>
     <div class="xfoot"><span>Lo de todos lo ordenas; lo de cada casa se lo pides. Mandar es pedirlo con lo que te deben.</span></div>
+  </div>
+
+  <!-- P687, P688 (QA 1 del mando): el cierre de la estación con el rango, la confianza media y una línea por casa; #S8&ci=1 -->
+  <div class="v6c cierre" id="cierre">
+    <div class="k"><svg><use href="#ic-estacion"/></svg><span>Se cierra la primavera</span><span class="xsp"></span><span class="xwhen">300 a. C.</span></div>
+    <h2>Cómo te ven las casas</h2>
+    <div class="xrg"><span class="aro"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"/><circle class="ar" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="80 100"/></svg><b>58</b></span>
+      <div class="xn2"><b>Te escuchan</b> · confianza media 58 (+2 desde el invierno); «Te siguen» en 65.
+        <span class="xpf">Tu prestigio: 46 (+8): +12 casas bien · +4 mediaste entre Vecius y Alluquius · −4 dos casas mal · −4 mandaste.</span></div></div>
+    <div class="xcasas2">
+      <div class="mal"><span class="xt">Mal</span><span class="retr xs" style="background-image:var(--ret-boutius)"></span><span><b>Boutius</b>: le falta simiente de escanda (unos 6 kg de 9)</span></div>
+      <div class="mal"><span class="xt">Mal</span><span class="retr xs" style="background-image:var(--ret-alluquius)"></span><span><b>Alluquius</b>: la mandaste dos veces</span></div>
+      <div class="neu"><span class="xt">Neutras</span><span>ni suman ni restan: <b>Reburrus</b> (aún sin techo), <b>Camalus</b> (la mandaste)</span></div>
+      <div class="bien"><span class="xt">Bien</span><span><b>6 casas</b>: Burnus, Clutamus, Medamus, Tridia, Vecius, Veroblius <span class="dim">(+12)</span></span></div>
+    </div>
+    <div class="xfoot"><span>El prestigio lo gastas al mandar; la confianza la ganas cuidando a las casas. Para subir de rango, cuida a Boutius y a Alluquius.</span></div>
   </div>
 
   <!-- v6 (guerra.md §9.1, 24c): un robo de ganado por momentos; #S8&rb=1 aviso · 2 rastro · 3 encuentro · 4 cuentas -->
@@ -4159,7 +4214,15 @@ fromHash();
 (function(){
   const s8=document.getElementById('S8'); if(!s8) return;
   const h=location.hash, P=document.getElementById('prest');
-  function prest(n,rank){P.querySelector('b').textContent=n;P.querySelector('i').textContent=rank;}
+  const R=document.getElementById('rango'), TH=[[0,'Te oyen'],[30,'Te escuchan'],[65,'Te siguen'],[85,'Mandas']];
+  /* P688: the rank ring fills with the mean trust from this rank's threshold towards the next one */
+  function rango(c){let k=0;TH.forEach((t,j)=>{if(c>=t[0])k=j;});const lo=TH[k][0],nx=TH[k+1];
+    const f=nx?Math.round(100*(c-lo)/(nx[0]-lo)):100;
+    R.querySelector('.ar').setAttribute('stroke-dasharray',f+' 100');R.querySelector('.aro b').textContent=c;
+    R.querySelector('.v b').textContent=TH[k][1];R.querySelector('.v i').textContent=nx?'«'+nx[1]+'» en '+nx[0]:'por debajo de 85 bajas';
+    R.dataset.tip='confianza '+c+' · '+(nx?'«'+nx[1]+'» en '+nx[0]:'por debajo de 85 bajas')+'. El rango sale de la confianza media de las casas: no se gasta, se gana cuidándolas y se pierde mandándolas. Se cuenta al cerrar la estación.';}
+  function prest(n,rank,c){P.querySelector('b').textContent=n;P.querySelector('i').textContent=(n==='100'?'a rebosar':'prestigio');
+    rango(c!==undefined?c:(rank==='Te siguen'?68:58));}
   function defensa(t){const d=[...s8.querySelectorAll('.ind.pillar')].find(x=>x.textContent.includes('Defensa'));if(!d)return;
     d.querySelector('b').textContent=t;d.classList.toggle('warn',t!=='Tranquilos');}
   const cf=(h.match(/[#&]cf=([a-z0-9]+)/)||[])[1], no=/[#&]no=1/.test(h), rb=(h.match(/[#&]rb=([1-4])/)||[])[1];
@@ -4175,6 +4238,8 @@ fromHash();
     if(cf==='pobre'){poor=true;prest('12','Te siguen');zb.disabled=true;zb.title='Te falta prestigio (tienes 12)';
       hint.textContent='Te falta prestigio (tienes 12): zanjar este pleito cuesta 15.';}}
   if(no){s8.classList.add('no');}
+  const ci=/[#&]ci=1/.test(h); if(ci){s8.classList.add('v6','ci');}
+  if(/[#&]tip=rango/.test(h)){s8.classList.add('v6');setTimeout(()=>R.focus(),50);}
   if(rb){s8.classList.add('rb','rb'+rb);defensa(rb==='4'?'Atentos':'En peligro');if(rb==='4')prest('51','Te escuchan');
     const sl=document.getElementById('speedlab');
     if(rb==='2'){sl.textContent='×1 · sin pausa';document.querySelectorAll('#speed span').forEach(x=>x.classList.toggle('on',x.dataset.sp==='1'));}}

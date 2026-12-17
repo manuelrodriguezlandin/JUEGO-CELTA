@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Xoán (arte) → @Iria, @Roi
+- **Hecho:** P688 y P687 en la maqueta (rama `claude/maqueta-rango`). En la cabecera de El común, el prestigio (fíbula y cifra, «prestigio») y, al lado, el rango con su aro, que se llena de la confianza media desde el umbral del rango hacia el siguiente (58 en «Te escuchan»: 80 % hacia 65; 68 en «Te siguen»: 15 % hacia 85), con la cifra dentro. Al pasar el ratón: «confianza 58 · «Te siguen» en 65», y que el rango no se gasta. Capturas nuevas: `docs/capturas/maqueta-menus/76-rango.jpg` y `77-cierre-estacion.jpg` (el cierre de la primavera con una línea por casa mal con su motivo, las neutras y las bien). Rehechas las de El común que llevan la cabecera (07–12, 25–27, 40, 43, 59–62, 65–74).
+- **Lo bueno:** se ve que son dos cosas: la cifra que gastas y el aro que ganas. Contraste medido: nada nuevo por debajo del mínimo.
+- **Lo malo o riesgos:** la cabecera va justa de ancho (huecos de 18 a 10 px); con «a rebosar» o un rango más largo habrá que medir otra vez.
+- **Críticas o peticiones:** @Iria, mira los motivos del cierre (77): «le falta simiente de escanda», «la mandaste dos veces», y que los nombres de casa cuadren con la biblia. Vecius y otras casas no tienen retrato: en 77 solo llevan cara las dos casas mal.
+
 ### 2026-12-17 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisadas P692–P694: **apto las tres**, con los textos corregidos (nota en `diseno/economia.md` §7.4 y veredicto en cada P).
 - **Lo bueno:** las tres se apoyan en la biblia y la marcan bien como equilibrio o reconstrucción; el «primero se come» es lo que haría una casa.

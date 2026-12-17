@@ -97,6 +97,9 @@ const shots = [
   ['73-trato-pide', 'S8&eco=trato'],
   ['74-trato-ofende', 'S8&eco=trato&tr=ofende'],
   ['75-lo-de-casa', 'S9&eco=casa'],
+  // P687, P688 (QA 1 del mando): el aro del rango en la cabecera (con su texto al pasar el ratón) y el cierre de la estación
+  ['76-rango', 'S8&tip=rango'],
+  ['77-cierre-estacion', 'S8&ci=1'],
 ];
 
 (async () => {
