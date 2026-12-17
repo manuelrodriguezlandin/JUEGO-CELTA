@@ -939,7 +939,7 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::firewood_lines(std::
             nights += n;
         }
         out.emplace_back(poor_first, std::string(poor.size() == 1 ? "en casa de " : "en las casas de ") + names(houses) +
-                                         (nights == 1 ? " arde" : " arde a veces") + " leña húmeda o tojo: mucho humo y menos calor.");
+                                         (nights == 1 ? " arde" : " arde a veces") + " leña verde o tojo, que se va en nada: humo y poco calor.");
     }
     return out;
 }
