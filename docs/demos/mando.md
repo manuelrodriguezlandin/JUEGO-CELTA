@@ -35,7 +35,7 @@ Prestigio: 20 · Te escuchan
 Prestigio: 36 · Te escuchan
   - 21 de junio de 300 a. C.: al cerrar la estación, 8 casas están bien (comen, duermen bajo techo, sin cargar de más): +16 de prestigio.
   ...
-  - 20 de marzo de 299 a. C.: las casas confían más en ti (confianza media 56): «Te siguen». Te hacen caso: podrás zanjar las disputas entre casas.
+  - 20 de marzo de 299 a. C.: las casas confían más en ti (confianza media 56): «Te siguen». Tu palabra pesa más: podrás zanjar las disputas entre casas con un arreglo, salvo que una no se fíe de ti.
 ```
 
 ## En qué fijarte
@@ -43,6 +43,12 @@ Prestigio: 36 · Te escuchan
 - **El precio depende de la casa:** de 5 (una casa que confía mucho en ti) a 15 (una que no), +3 si su razón era de peso («ya dimos bastante», la siega). A quien está en cama o con un niño de pecho no se le manda.
 - **Cuidar a las casas da libertad:** con las casas bien ganas unos 53 de prestigio al año, para mandar unas 5 veces (R9). Un tirano que manda cada «no» se queda sin prestigio, las casas dejan de escucharle y en 72 de cada 100 partidas de 20 años aparece una **voz rival** que habla por ellas (R11).
 - **El rango no sube el primer año:** las casas llegan con la confianza de antes; el rango se gana.
+
+## Qué es histórico y qué no
+
+- Que la voz de alguien pese porque sirve a las casas es una **reconstrucción** (Tácito, *Germania* 11, por analogía; Estrabón solo habla de «edad y rango»). «Mandar» es insistir con tu crédito, no una orden con fuerza de ley.
+- Zanjar es un arreglo que las casas aceptan por respeto, no un juicio; una casa que no se fía puede negarse.
+- «Mandas» e Imponer son **licencia creativa**: no hay fuentes de un poder así en un castro hacia el 300 a. C. El códice lo explicará.
 
 ## Lo que aún no está
 

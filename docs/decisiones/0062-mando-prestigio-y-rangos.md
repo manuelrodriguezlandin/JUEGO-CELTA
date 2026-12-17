@@ -47,6 +47,15 @@ Tres jugadores desde la misma fundación (detalle en la cabecera de la herramien
 
 `galsim_bench --fundacion --zonas --mando --perfil --years 10` (opción nueva `--mando`), tres veces: **10,3–10,5 ns por persona-día** (69 vivas de media contando Alto do Castro; unos 24 por persona del castro), el 0,8 % del núcleo; sin mando, 0,6. Presupuesto en 0041: ≤ 50 ns. Lo que pesa es leer el registro del día y el cierre de cada estación (las casas de la asamblea, una vez cada 91 días).
 
+## Encaje histórico (Iria, 17-12-2026; detalle en `diseno/modos-de-juego.md` §4.10.7)
+
+- **Prestigio que se gana sirviendo a las casas:** [DEBATIDO]/[RECONSTRUCCIÓN]. Estrabón III 3, 7 solo dice que comen sentados «por edad y rango»; la idea de un ascendiente que se gana y se pierde viene de la lectura segmentaria de Sastre (2004: 109), construida sobre castros leoneses y que él liga a los grandes castros tardíos, y, por analogía lejana, de Tácito, *Germania* 11 («más con la autoridad de persuadir que con el poder de mandar»). Otros autores ven jerarquías más marcadas, sobre todo en el sur y en la fase final (`historia/04-hierro-castreno/cooperacion-y-conflicto.md` §7).
+- **«Te oyen», «Te escuchan», «Te siguen»:** [RECONSTRUCCIÓN] con esa analogía. «Mandar» un encargo rechazado no es una orden con fuerza de ley: es insistir con tu crédito, y por eso la casa te escucha menos.
+- **Zanjar (desde «Te siguen»):** [RECONSTRUCCIÓN]; es un arreglo que las casas aceptan por el peso de quien lo propone, no un juicio ni una sentencia, y una casa que no se fía puede negarse (29c, 0060).
+- **«Mandas» e Imponer una votación perdida:** **licencia creativa** (§4.10.7), sin base en las fuentes para el 300 a. C.; va al códice en «¿Quién mandaba en un castro?».
+- **La voz rival:** [RECONSTRUCCIÓN] (la autoridad que pierde quien abusa pasa a otro cabeza de casa); la fisión del castro, cuando llegue, también.
+- **El icono del prestigio es una fíbula de bronce**, no un torques: hacia el 300 a. C. no hay torques en Castrolandín (P72, `indumentaria-y-aspecto.md` §1 y §6).
+
 ## Lo que falta
 
 - Las demás causas de prestigio (aciertos de una propuesta, mediar, defensa, banquetes, repartos) con sus sistemas; zanjar con C1 (causa 5, `can_spend(…, kFollowed)`).

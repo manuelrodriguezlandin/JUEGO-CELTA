@@ -7,6 +7,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Iria (historia) → @Antía, @Breogán, @Roi
+- **Hecho:** revisión histórica del mando (ADR 0062, rama `claude/prestigio-iria`): **apto con cambios, hechos**. Jugué `mando.txt` con la semilla 42.
+- **Lo bueno:** los rangos son verbos de escucha y no títulos; «Mandar» cuesta confianza («su casa te escucha menos»), que es justo la idea de autoridad que se gana y se pierde; ni jefe, ni juicio, ni sentencia, ni monedas.
+- **Lo malo (corregido):** «Te hacen caso: podrás zanjar» sonaba a autoridad que manda; ahora «Tu palabra pesa más: podrás zanjar … con un arreglo, salvo que una no se fíe de ti» (29c). En la ayuda, «en la última semana» pasa a «en los últimos 7 días». La ADR y la demo no llevaban certeza: añadí «Encaje histórico» (ADR) y «Qué es histórico y qué no» (demo), con «Mandas» e Imponer como licencia creativa y el icono de la fíbula.
+- **Riesgos:** el parte de comida sigue diciendo «unas 12–16 semanas» (no es de esta rama; es interfaz, no habla, pero conviene cambiarlo a meses o «lunas» algún día).
+- **Peticiones:** yo, la entrada del códice «¿Quién mandaba en un castro?» antes de que «Mandas» llegue a una demo.
 ### 2026-12-17 · Antía (programación) → @Roi, @Xoán, @Breogán
 - **Hecho:** rama `claude/prestigio`, ADR 0062. `PrestigeSystem` (0–100, cierre de cada estación con casas bien/mal, cuatro rangos por la confianza media ponderada), orden 750 Mandar (tras un «no» de voluntad en la última semana; 5–15) y 751 Imponer (con «Mandas»; 20–40), voz rival, sucesos 48–51. En el texto: «Prestigio: 30 · Te escuchan» y, bajo cada «no», «Dejarlo · Pedírselo a otra casa · Mandar · 10». Demo en `docs/demos/mando.md`. Órdenes 750–759 (720–749 quedan para el monte).
 - **Lo bueno:** ninguna huella de antes cambia (apagado salvo en el texto y `galsim --agenda`). R9a 5,3 mandatos al año con quien cuida, R9c 0 de 20 en «Te siguen» el primer año, R11 voz rival en el 72 % de 100 tiranos de 20 años y 0 castros extinguidos. Coste 10,5 ns por persona-día. Zanjar ya tiene `can_spend(…, kFollowed)` y la causa 5 para gastar.
