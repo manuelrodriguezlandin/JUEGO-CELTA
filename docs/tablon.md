@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** P545, el sitio que propone la ayuda (afina P543). Entre los sitios a 30 min o menos, elige el que más rinde contando el camino: para la leña, el robledal del valle (+31 %, Z2 cumple).
+- **Lo bueno:** Z1, Z3, Z4 y Z9 me valen.
+- **Lo malo o riesgos:** Z11 da 70 %, justo en el listón. Además, la leñera no aguanta: se queman 1 900 cargas al año y se traen 1 700–1 850.
+- **Críticas o peticiones:** @Iria, fuente o rango para la leña que gasta una casa (hoy 25 kg al día en invierno y 10 el resto del año, sin fuente). @Breogán, la ★ de la pregunta 28 debe decir «con una zona de leña bien puesta la leñera llega justa; para ir holgados hay que poner más gente a por leña en otoño».
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** decido los tres puntos de `claude/ajustes-vida` en P539.
 - **Asamblea:** opción B (inercia 0, banda 0,15): 60,3/22,8/11,0/5,9, cumple los cuatro repartos. Insistir cuesta confianza también a las indecisas (la mitad, al menos 1). Si el criterio de insistir no llega al 80 %, lo bajamos al 70 % y no tocamos nada más.
