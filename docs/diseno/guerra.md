@@ -1,6 +1,8 @@
 # Guerra · Del robo de ganado a Roma (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (madrugada)**, sobre la decisión del director [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md) §3 («lo militar se diseña entero desde cero, con más preguntas»). Revisado por Iria (historia) el 17-12: apto con cambios, ya hechos (ver [`guerra-revision-iria.md`](guerra-revision-iria.md)); sin revisar por Antía (núcleo) ni Xoán (interfaz y animación). Las preguntas de rumbo son la **ronda 23–27** de [`pendientes.md`](../decisiones/pendientes.md); el detalle va como provisional **P458–P472** en [`provisionales.md`](../decisiones/provisionales.md)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (madrugada)**, sobre la decisión del director [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md) §3 («lo militar se diseña entero desde cero, con más preguntas»). Revisado por Iria (historia) el 17-12: apto con cambios, ya hechos (ver [`guerra-revision-iria.md`](guerra-revision-iria.md)); sin revisar por Antía (núcleo) ni Xoán (interfaz y animación). Las preguntas de rumbo fueron la **ronda 23–27**; el detalle va como provisional **P458–P472** en [`provisionales.md`](../decisiones/provisionales.md)._
+
+_**Al día con [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (17-12, mañana; Roi):** 23 **a** (guerra realista, rara y pequeña; **sin «Tiempos revueltos»**, que pasa al archivo, §16), 24 **c** (momentos y en directo), 26 **a** (por piezas: G1 ya), 27 **a** (prestigio y rangos). Sigue abierta la **25**. El director añadirá matices a 0058: lo que dependa de ellos sigue provisional. Las frecuencias del robo de ganado, con la investigación de Iria (`cooperacion-y-conflicto.md` §9.7, P573). Los conflictos que no son guerra (entre vecinos, entre castros y entre pueblos) y cómo intervienes en ellos están en [`conflictos.md`](conflictos.md) (0057)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = equilibrio sin comprobar en la simulación (todo lo de este documento: el núcleo aún no tiene guerra)._
 
@@ -8,7 +10,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 ## Resumen en una página (para el director)
 
-**La idea:** antes de Roma, la guerra castreña es **pequeña, rara y decisiva**: robos de ganado de noche, incursiones de unos pocos jóvenes, venganzas entre casas y castros, y la defensa del propio castro. No hay ejércitos ni batallas de miles: eso llega con las coaliciones tardías y con Roma (biblia, [RECONSTRUCCIÓN] con base). Lo divertido no es la cantidad de peleas, sino que **cada una tiene nombres, causas y consecuencias que duran años**.
+**La idea** (decidido, 23a): antes de Roma, la guerra castreña es **pequeña, rara y decisiva**: robos de ganado de noche, incursiones de unos pocos jóvenes, venganzas entre casas y castros, y la defensa del propio castro. No hay ejércitos ni batallas de miles: eso llega con las coaliciones tardías y con Roma (biblia, [RECONSTRUCCIÓN] con base). Lo divertido no es la cantidad de peleas, sino que **cada una tiene nombres, causas y consecuencias que duran años**. En un castro lo normal es pasar **años sin un robo** (Iria, §3.1); lo que pasa todos los años son los roces entre vecinos, que no son guerra ([`conflictos.md`](conflictos.md)).
 
 **El bucle:** **ver venir → prepararse → decidir → enfrentarse → cerrar las cuentas.**
 1. **Ver venir:** vigías en los sitios con vista, perros, pastores, rumores. La información es imperfecta: «dicen que hay extraños en el vado» puede ser verdad o no.
@@ -19,9 +21,9 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 **Las cinco escalas:**
 
-| Escala | Cuántos | Cuándo | Cómo se juega (propuesta, según la 24) |
+| Escala | Cuántos | Cuándo | Cómo se juega (decidido, 24c) |
 |---|---|---|---|
-| **Robo de ganado** | 2–6 ladrones, de noche | Toda la Edad del Hierro | Por momentos: aviso, perseguir o no, rastro, encuentro |
+| **Robo de ganado** | 2–6 ladrones, de noche | Toda la Edad del Hierro; con vecinos parientes, menos de 1 en 20 años; con gente de fuera, 1 cada 2–5 años | Por momentos: aviso, perseguir o no, rastro, encuentro |
 | **Incursión** (sufrirla o hacerla) | 3–8 en castros de 30–70; 10–20 en castros grandes o con aliados | Ídem; más si hay agravios | Momentos; el choque, en directo si quieres |
 | **Defensa del castro** | Todo el castro | Rara | En directo con pausa, sobre el terreno real |
 | **Coalición** | Varios castros juntos | Fase final (ss. II–I a. C.) y frente a Roma | En directo, cada castro con sus tarjetas por casa |
@@ -29,7 +31,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 **Lo que no hay** (base histórica): ni espadas largas, ni caballería de la gente común, ni armaduras de placas, ni ejército permanente, ni moneda para pagar soldados. Tampoco arcos (propuesta del estudio, pregunta 5 sin responder) ni carros (no hay prueba leída: [SIN VERIFICAR], `guerra-creencias-y-comercio.md` §6).
 
-**Lo que necesitamos que decidas (ronda 23–27):** cuánta guerra hay antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y si te convence el equilibrio del mando (27, que es la respuesta a tu 19).
+**Lo decidido en 0058:** guerra realista, rara y pequeña (23a); peleas pequeñas por momentos y lo grande en directo (24c); lo militar por piezas, con robos, defensa mínima y agravios ya (26a); prestigio y rangos (27a). **Queda por decidir:** quién lucha (25).
 
 ---
 
@@ -42,6 +44,8 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **0054 §2 (19):** mandar «como un señor» en unas cosas y encargos de casa en otras (el equilibrio está en `modos-de-juego.md` §4.10; la guerra es una de las cosas en que se manda).
 - **0052:** *Manor Lords* para El común (levas, tarjetas de unidad) y *Kingdom Come: Deliverance II* para Una vida (combate de una persona).
 - **CLAUDE.md, contenido:** heridas y sangre con realismo, sin gore; los temas duros (cautivos, sacrificios que citan las fuentes) con su certeza y sin recrearse.
+- **0057:** robo de ganado entre castreños, posible pero raro; conflictos a tres escalas en los que el jugador interviene ([`conflictos.md`](conflictos.md)).
+- **0058:** 23a (realista, rara y pequeña; sin opción «Tiempos revueltos»; las campañas traen su guerra escrita), 24c (por momentos: robos, persecuciones e incursiones pequeñas; en directo con pausa: defensa, incursiones preparadas, coaliciones y Roma; mismas reglas en los dos), 26a (G1 ya en el núcleo y el texto; el combate de la persona en Unreal con la caza; las batallas con la Fase 6), 27a (prestigio 0–100 y cuatro rangos; Dejarlo, Pedírselo a otra casa o Mandar).
 - **Pregunta 7 (abierta):** frente a Roma, sobrevivir con pactos, sumisión o desgaste; la independencia armada duradera, solo como licencia.
 
 **La base histórica** (Iria; certezas tal como están en la biblia):
@@ -65,11 +69,14 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 
 ## 3. Las cinco escalas
 
-### 3.1 Robo de ganado (la más frecuente)
+### 3.1 Robo de ganado (la más frecuente de las violentas, pero rara)
+
+- **Cuántas veces** (Iria, `cooperacion-y-conflicto.md` §9.7; equilibrio, P573): entre castros **emparentados** (Castrolandín y Alto do Castro), **menos de 1 en 20 años**; con **vecinos de la comarca** sin mucho parentesco, **1 cada 5–10 años** por castro; con **gente de fuera** de la comarca, **1 cada 2–5 años**. Con hambre o un agravio abierto, ×2–3 (así se llega al «alguno al año» de la 23a); si se sabe que el castro persigue y cobra, ×0,5. Es la escala **más frecuente de las violentas**, pero rara en absoluto: lo normal es pasar años sin un robo.
+- **Dentro del castro** no hay robo de guerra: el hurto de un animal es rarísimo y es una disputa entre casas ([`conflictos.md`](conflictos.md), escala A).
 
 - **Quién y por qué:** 2–6 jóvenes de un castro lejano o enemistado, de noche, a por vacas sobre todo (el vacuno como riqueza y dote) [RECONSTRUCCIÓN]. Raro entre castros emparentados; más con los lejanos y con quien tenga un agravio abierto (P13; `cooperacion-y-conflicto.md` §8).
 - **Qué decide el riesgo** (P13): dónde duerme el ganado (dentro del recinto, en un cercado junto a las casas o en el monte), perros y guarda, distancia y relación con el vecino, la fama del castro (si se sabe que persigue y cobra, roban menos) y el hambre del otro castro.
-- **Cómo se juega (propuesta, según la 24):** por **momentos** (§6.1): el aviso (un perro ladra, el pastor grita, una vaca no está al alba); la decisión (perseguir ya con los que haya, juntar más gente, dejarlo y reclamar después); el rastro (sobre el mapa, a contrarreloj: el ganado va despacio, pero cada hora los acerca a su tierra); el encuentro (pelear, negociar, asustarlos); y las cuentas.
+- **Cómo se juega (decidido, 24c):** por **momentos** (§6.1): el aviso (un perro ladra, el pastor grita, una vaca no está al alba); la decisión (perseguir ya con los que haya, juntar más gente, dejarlo y reclamar después); el rastro (sobre el mapa, a contrarreloj: el ganado va despacio, pero cada hora los acerca a su tierra); el encuentro (pelear, negociar, asustarlos); y las cuentas.
 - **En Una vida:** si eres pastor o te despiertan, lo vives: correr en la oscuridad, seguir huellas, la pelea en el vado.
 
 ### 3.2 Incursión (sufrirla o hacerla)
@@ -87,7 +94,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = r
 - **Cuándo:** una incursión grande, una venganza que se ha ido de las manos, una coalición enemiga o Roma.
 - **Qué cuenta:** el recinto (parapeto, foso, la puerta como punto débil), la altura, la vista, la gente dentro a tiempo, el agua y la comida si dura más de un día, y los tejados de paja (el fuego es la amenaza real de una incursión).
 - **Quién lucha:** todos los que pueden (mujeres, jóvenes y mayores: piedras, lanzas, cerrar el paso) [RECONSTRUCCIÓN apoyada en Apiano], según la 25.
-- **Cómo se juega:** en directo con pausa (según la 24), con los grupos por casa en sus puestos del plan.
+- **Cómo se juega:** en directo con pausa (decidido, 24c), con los grupos por casa en sus puestos del plan.
 
 ### 3.4 Coalición (fase final y frente a Roma)
 
@@ -203,9 +210,9 @@ En la guerra pequeña casi nadie lucha hasta morir: **se huye antes**. Cada grup
 
 ## 6. Cómo se juega cada modo
 
-### 6.1 El común: por momentos y en directo (según la 24)
+### 6.1 El común: por momentos y en directo (decidido, 24c)
 
-**Por momentos** (robos, persecuciones, incursiones pequeñas; ★ de la 24): una cadena de **tarjetas con plazo**, sin parar el tiempo si no quieres (como las de P426), cada una con «lo que pasará si no dices nada»:
+**Por momentos** (robos, persecuciones, incursiones pequeñas; 24c). Son las mismas tarjetas con las que se interviene en cualquier conflicto ([`conflictos.md`](conflictos.md) §6): un robo es un conflicto de escala B o C con su persecución. una cadena de **tarjetas con plazo**, sin parar el tiempo si no quieres (como las de P426), cada una con «lo que pasará si no dices nada»:
 
 ```
 ALBA · Falta ganado en el cercado de la casa de Burnus (3 vacas)
@@ -259,9 +266,10 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 ### 7.2 Agravios: las cuentas pendientes (provisional, P466)
 
+- **Un agravio es un conflicto** de [`conflictos.md`](conflictos.md) (P560): el mismo objeto, con sus momentos, sus desenlaces en proporción (Iria §9.4) y las maneras de intervenir. Aquí, solo lo propio de la guerra.
 - **Un agravio** es una deuda de honor entre dos casas o dos castros: lo crea un robo, una herida, una muerte o una ofensa, y tiene un peso (de «una vaca» a «una vida»).
 - **Se cierra** de cuatro maneras, de la más pacífica a la más cara (`cooperacion-y-conflicto.md` §5.3, [RECONSTRUCCIÓN]): **hablar** (los parientes de las dos partes median), **compensación** (sobre todo en ganado, según el peso), **un desafío o un juego de fuerza** ([RECONSTRUCCIÓN] débil, con la analogía de Livio XXVIII 21, §3.2) o **venganza** (que suele abrir otro agravio).
-- **Si no se cierra,** pesa: los del otro castro roban más, las bodas entre los dos se paran, la gente lo recuerda en las conversaciones. Con los años, se olvida poco a poco.
+- **Si no se cierra,** pesa: los del otro castro roban más, las bodas entre los dos se paran, la gente lo recuerda en las conversaciones. Con los años, se olvida poco a poco: lo leve en 1–3 años, lo grave sin compensar en una generación, y pasa a la casa si muere quien lo sufrió o lo hizo (Tácito, *Germ.* 21; `conflictos.md` §5.4).
 - **Lo que se ve:** en la ficha de cada vecino (diplomacia, Fase 5; ya asoma en Castrolandín), las cuentas abiertas en palabras («Nos deben dos vacas y una herida»).
 
 ### 7.3 Botín (provisional, P467)
@@ -304,12 +312,12 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 - **Rendimiento** (0041): la amenaza y los agravios se calculan por castro y por casa, no por persona y día; los choques, solo cuando hay choque.
 - **→ Antía:** si el choque de la vista táctica lo resuelve el núcleo por asaltos (determinista y repetible) o Unreal con el núcleo validando; mi recomendación es la primera, por la repetición de partidas (ADR 0022, 0027) y porque sirve igual en el texto. Es técnico: decide Antía con Breogán.
 
-## 9. Fases (según la 26)
+## 9. Fases (decidido, 26a)
 
 | Etapa | Qué | Dónde | Depende de |
 |---|---|---|---|
 | **G0** | Este diseño y la ronda 23–27 | Docs | — |
-| **G1** | Robos de ganado y defensa mínima: amenaza, vigías, posturas, plan, persecución por momentos, choque resuelto, heridas, agravios y compensación | Núcleo y texto (con H1.6, conflictos) | 23, 24, 25 |
+| **G1** | Robos de ganado y defensa mínima: amenaza, vigías, posturas, plan, persecución por momentos, choque resuelto, heridas, agravios y compensación | Núcleo y texto, **ya** (26a), con C1 de [`conflictos.md`](conflictos.md) §11 | 23a y 24c (decididas); 25 (abierta); 31 (vecinos) |
 | **G2** | Combate de la persona (duelo, jabalina, escudo) junto con la caza peligrosa | Unreal | 20 (decidida); animación |
 | **G3** | Vista táctica: defensa del castro e incursiones en directo, tarjetas por casa, bajar y volver | Unreal y núcleo (Fase 6) | 24; G1 y G2 |
 | **G4** | Coaliciones, ayuda de aliados, agravios entre castros a escala de comarca | Núcleo y Unreal (fases 5–6) | Diplomacia |
@@ -326,8 +334,10 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 | Partida de incursión, castro grande o con aliados | 10–20 | 5–40 | [RECONSTRUCCIÓN] | Ídem |
 | Edad mínima para salir con la partida | 16 | 14–18 | Decisión de diseño | Ningún texto da cifra (Iria, §6); P461 |
 | Ladrones en un robo de ganado | 2–6 | 1–8 | Equilibrio | Sin base; menor que una incursión |
-| Intentos de robo por año, castro con vecinos parientes | 0,1–0,3 | 0–0,5 | Equilibrio, sin base | Robo raro entre parientes (`cooperacion-y-conflicto.md` §8); según la 23 |
-| Intentos de robo por año, con vecinos lejanos o con agravio | 0,5–1,5 | 0,3–3 | Equilibrio, sin base | Ídem; según la 23 |
+| Intentos de robo por año, castros emparentados | < 0,05 | 0–0,1 | Equilibrio, sin base | `cooperacion-y-conflicto.md` §9.7 (Iria); 23a; P573 |
+| Intentos de robo por año, vecinos de la comarca sin mucho parentesco | 0,1–0,2 | 0,05–0,3 | Equilibrio, sin base | Ídem |
+| Intentos de robo por año, gente de fuera de la comarca | 0,2–0,5 | 0,1–1 | Equilibrio, sin base | Ídem |
+| Multiplicadores del robo | ×2–3 con hambre o agravio abierto; ×0,5 con fama de perseguir y cobrar | — | Equilibrio | Ídem; Diodoro V 34, 6 |
 | Robos que acaban sin ningún muerto | ≥ 85 % | 75–95 % | Equilibrio | Guerra de baja intensidad; sin cifras locales |
 | Muertes por guerra sobre el total de muertes, 50 años sin Roma | ≤ 5 % | 2–10 % | Equilibrio | Debe seguir cumpliendo H1.4 |
 | Radios de visibilidad | 800 m, 2 km y 20 km | — | Convención del autor | Fábrega 2005 |
@@ -339,7 +349,7 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 | N.º | Qué | Objetivo | Estado |
 |---|---|---|---|
-| W1 | Robos por castro y año, con vecinos parientes / lejanos | Los de §10, según la 23 | Sin medir (G1) |
+| W1 | Robos por castro y año: emparentados / comarca / fuera | < 0,05 / 0,1–0,2 / 0,2–0,5 (§10; 23a) | Sin medir (G1) |
 | W2 | Robos evitados por preparación (ganado dentro, perros, vigías) frente a sin preparar | Preparar reduce los robos con éxito a menos de la mitad | Sin medir |
 | W3 | Robos que acaban sin muertos | ≥ 85 % | Sin medir |
 | W4 | Muertes por guerra / total en 100 partidas de 50 años sin Roma | ≤ 5 %, y H1.4 se sigue cumpliendo | Sin medir |
@@ -353,8 +363,8 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 ## 12. Riesgos
 
 - **El cuerpo a cuerpo de *Kingdom Come* es lo más caro del proyecto** (animación de calidad, captura de movimiento o paquetes con licencia). Hay que empezar por un duelo pequeño y bien hecho (G2), no por batallas.
-- **Guerra rara = aburrimiento para quien la busca**; guerra frecuente = falsear la historia. Por eso la 23 ofrece un ajuste.
-- **La vista táctica con 5 contra 6** puede quedar ridícula. Por eso los momentos para lo pequeño (24).
+- **Guerra rara = aburrimiento para quien la busca**; guerra frecuente = falsear la historia. El director eligió la historia (23a). Quien busque acción la tiene en las campañas (su guerra escrita), en las ambiciones de Una vida (§6.4) y en los conflictos de la gente de a pie, que son más frecuentes y casi nunca violentos ([`conflictos.md`](conflictos.md)).
+- **La vista táctica con 5 contra 6** puede quedar ridícula. Por eso los momentos para lo pequeño (24c).
 - **El tirano:** mantener el castro en peligro para mandar siempre. Por eso cuesta concordia y prestigio (§4.5).
 - **El jugador ladrón:** robar a los vecinos como fuente de crecimiento. Por eso los agravios, la fama y W7.
 - **Temas duros** (cautivos, Medulio, esclavitud romana): sobriedad, certeza en el códice, Iria.
@@ -362,11 +372,11 @@ Después, el rastro avanza por el mapa a ▶ (cada franja, más cerca de su tier
 
 ## 13. Preguntas para el director
 
-Ronda **23–27** en [`pendientes.md`](../decisiones/pendientes.md): cuánta guerra antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y el equilibrio del mando (27).
+La ronda 23–27 (con la 28 de las zonas) se respondió en [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md): 23a, 24c, 26a, 27a. Sigue abierta la **25** (quién lucha) en [`pendientes.md`](../decisiones/pendientes.md). Las de los conflictos (29–31) y del monte (32) están en [`conflictos.md`](conflictos.md) §14.
 
-## 14. Provisionales de detalle (P448, P458–P472 y P506)
+## 14. Provisionales de detalle (P448, P458–P472, P506 y P573)
 
-Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471), reloj 1:1 (P472) e incursiones propuestas por quien las encabeza, con voluntarios y visto bueno de la asamblea (P506).
+Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura de guerra (P448), bucle de la guerra (P458), posturas (P459), plan de defensa (P460), papeles y edad (P461), armas (P462), entrenamiento y habilidades Luchar y Lanzar (P463), órdenes y maneras de ir (P464), ánimo y huida (P465), agravios (P466), botín (P467), cautivos (P468), heridas (P469), combate de la persona (P470), bajar a luchar (P471), reloj 1:1 (P472) e incursiones propuestas por quien las encabeza, con voluntarios y visto bueno de la asamblea (P506); frecuencias del robo de ganado de Iria (P573).
 
 ## 15. Listas
 
@@ -385,3 +395,7 @@ Su fila está en [`provisionales.md`](../decisiones/provisionales.md): jefatura 
 **→ Xoán:** tarjetas de grupo por casa (§6.1), lámina del plan de defensa (§4.2), la transición de bajar y volver (§6.2), las marcas de las heridas (§7.1), y el coste real de la animación del duelo (G2): qué se puede hacer con paquetes de Fab y qué no.
 
 **→ Uxía:** el aviso (cuerno o voces, [RECONSTRUCCIÓN]), las órdenes gritadas (guía de habla, §8 voces), el sonido del choque sin exagerar y la noche del robo (perros, ganado, pasos).
+
+## 16. Archivo
+
+- **«Tiempos revueltos» (descartada el 17-12, 0058, 23a).** Era la ★ c de la pregunta 23: la guerra realista por defecto y una opción al empezar la partida, «Tiempos revueltos», con más robos e incursiones y vecinos más hostiles, como licencia en el códice si pasaba de lo plausible. El director eligió la **a**: no hay esa opción. Las campañas siguen trayendo su guerra escrita (el robo del capítulo 4 de Castrolandín), y los años de hambre o con agravios abiertos ya suben los robos dentro de lo realista (×2–3, §3.1). Si algún día se quiere recuperar, la pieza técnica era un multiplicador de la amenaza en los datos de la partida.

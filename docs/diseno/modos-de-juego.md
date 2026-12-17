@@ -146,7 +146,7 @@ La barra del gestor (`menus.md` §4.1) se ordena en **tres pilares grandes**, co
 - **Desde 0054, el diseño completo está en [`guerra.md`](guerra.md):** las posturas del castro (Tranquilos, Atentos, En peligro, Cercados), el plan de defensa por papeles, la jefatura de guerra, las cinco escalas, la moral, las heridas y los agravios. Las tres palabras de la barra pasan a ser las cuatro posturas (P459).
 
 **3. Concordia (el orden público castreño).**
-- **Qué es:** si las casas se llevan bien. No hay guardias ni cárcel; hay quejas, disputas, impagos, robos dentro del castro, casas que amenazan con irse y, en el extremo, violencia y división (`cooperacion-y-conflicto.md` §5–§6).
+- **Qué es:** si las casas se llevan bien. No hay guardias ni cárcel; hay quejas, disputas, impagos, robos dentro del castro, casas que amenazan con irse y, en el extremo, violencia y división (`cooperacion-y-conflicto.md` §5–§6). Cómo nacen, cómo siguen solos y cómo intervienes: [`conflictos.md`](conflictos.md) (0057).
 - **Lo que la sube:** comer todos, un reparto que se ve justo, devolver la ayuda recibida (la *roga*, palabra de hoy: solo en el códice, Iria), fiestas y banquetes, la obra común compartida, mediar a tiempo.
 - **Lo que la baja:** hambre desigual, encargos que cargan siempre a la misma casa, deudas sin pagar, ofensas y muertes sin compensar, rivalidades, insistir demasiado en la asamblea.
 - **Lo que hace:** con poca concordia, la gente se escaquea más, las casas votan contra el que se queja, estallan disputas y, al final, un grupo se va a fundar otro sitio (ADR 0010). Es el equivalente de la aprobación de *Manor Lords*, que decide si llegan o se van familias.
@@ -489,6 +489,12 @@ ZONAS DE CASTROLANDÍN · otoño                         [+ Marcar zona] [Sugeri
 - **Encargos:** quién está fuera, dónde y cuántos días le quedan; al elegir a quién mandar, en gris con su motivo quien dirá que no por algo sabido (P518).
 - **Para la captura:** Castrolandín en otoño, 6–7 zonas marcadas (una apagada «en la siega» y una con «ya está lo de este año»), el panel abierto a la derecha y un aviso de encargo («Medamus vuelve. Cuenta: “Huellas de jabalí hozando bajo los robles”»).
 
+#### 7.5.2 El monte que vuelve (0057 §4; diseño en [`monte.md`](monte.md), P574–P581)
+
+- **Lo que se deja de trabajar se cierra, como en la vida real:** un campo dejado es matorral cerrado de toxo y xesta a los 6 años (4–8) y, con bosque cerca, bosquete de abedul y roble a los 25; una senda sin paso se cierra a los 3 (2–5); el monte de leña rebrota (25 % al año, como hoy).
+- **Lo que se usa se mantiene solo:** cultivar, pastar y la gente que va y viene; reabrir lo cerrado es un encargo de rozar (o la norma 111, si ya es bosque). Quemar depende de la pregunta **32**.
+- **En el panel «Zonas»,** una palabra más por fila («se cierra de toxo», «hay que rozar antes de arar»), y en el mapa, la vegetación de cada etapa y la senda que se pierde.
+
 ### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; mando de §4.10)
 
 **El encargo:** eliges a una persona (o «alguien de la casa de…»), un sitio en el mapa (también en la niebla) y qué hacer: **explorar, cazar, pescar, recoger, buscar piedra o barro, visitar a otro castro o vigilar**, y cuántos días.
@@ -725,7 +731,7 @@ El diseño completo está en [`conversacion.md`](conversacion.md). En corto: **n
 | **Encargos** | Persona, sitio, qué y días; respuesta con razón; ausencia y vuelta | Nuevo; órdenes 710–719, con la lógica de la ayuda de 603 |
 | **Conocimiento y niebla** | Celdas del territorio con grado y último día visto, por castro y por persona; se actualiza solo cuando alguien sale de sus lugares de siempre | Nuevo; presupuesto de 0041 (≤ 100 ns por persona-día) |
 | **Fauna y pesca** | Poblaciones θ-logísticas por zona (`caza-pesca-metodos-y-poblaciones.md` §4) | H1.5, previsto |
-| **Concordia y disputas** | Quejas, disputas, compensación, división | H1.6, previsto |
+| **Concordia y disputas** | Quejas, disputas, compensación, división | H1.6; diseño en [`conflictos.md`](conflictos.md) (C1) |
 | **Defensa y robos de ganado** | Amenaza, vigía, refugio, partida | Nuevo, antes de la Fase 6; diseño en `guerra.md` §8 (órdenes 800–819) |
 | **Mando** (0054 §2) | Prestigio (reserva con su cuenta por causas), rango por la confianza media, coste de mandar e imponer, voz rival | Nuevo, pequeño: reutiliza la confianza de la asamblea; órdenes de mandar e imponer en 720–729 (propuesta) |
 | **Charla, lo inesperado y rumores** | Plantillas por franja y situación; tabla de situaciones inesperadas; noticias con grado que viajan entre personas | Nuevo, mediano; rumores con presupuesto de 0041 (por conversación, no por persona y día) |

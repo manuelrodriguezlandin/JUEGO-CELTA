@@ -24,7 +24,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-Cada ronda lleva 5 como máximo. La ronda 23, 24, 26, 27 y 28 se respondió el 17-12 por la mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con matices que el director añadirá) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). La siguiente ronda llevará la **25** (quién lucha) y las preguntas de rumbo de los conflictos y del monte (Iria investiga, Roi diseña). La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
+Cada ronda lleva 5 como máximo. La ronda 23, 24, 26, 27 y 28 se respondió el 17-12 por la mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con matices que el director añadirá) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). La siguiente ronda llevará la **25** (quién lucha) y las de los conflictos y del monte: **29** (cuánto puedes cambiar un desenlace), **30** (violencia entre vecinos), **31** (los demás vecinos de la comarca) y **32** (quemar el monte), de Roi el 17-12. La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
 
@@ -63,6 +63,104 @@ _Queda de la ronda de la guerra (Roi, 17-12; `diseno/guerra.md` §4.2):_
   - **Antía (programación): a.** Barato: solo cambian las reglas de quién puede ir y la petición de ir, que se acepta o se rechaza; es el mismo mecanismo que la orden de ayuda que ya existe.
   - **Xoán:** a. Para el arte no cambia nada (las figuras ya distinguen sexo y edad); la mujer que va a una incursión, con indumentaria documentada y no con «traje de guerrera».
 - **Para el chat:** **a) ★ realista con excepciones**; b) igual para todos; c) estricto.
+
+_Conflictos y monte que vuelve (Roi, 17-12; 0057; diseño en `diseno/conflictos.md` y `diseno/monte.md`, con la investigación de Iria del 17-12). Con la 25, son la ronda siguiente:_
+
+### 29. ¿Cuánto puedes cambiar el desenlace de un conflicto en El común?
+
+- **Por qué es de rumbo:** decide si en El común eres alguien que media o alguien que juzga. Pediste poder «intervenir y cambiar el outcome» (0057), y la historia dice que en un castro nadie juzgaba con fuerza: quien mediaba convencía (Iria, `cooperacion-y-conflicto.md` §9.5 y §9.9).
+- **Contexto:** sin ti, de cada 100 conflictos dentro del castro unos 30 se apagan solos, 30 se arreglan entre las casas, 25 acaban en compensación y unos 5 en golpes (Iria §9.4, equilibrio). Tus herramientas (`conflictos.md` §6): escuchar, mediar, dar la razón, llevarlo a la asamblea, pagar, convidar, proponer una boda, plantarte y mandar (27a).
+- **Opciones:**
+  - **a) Influir, nunca seguro.**
+    - **Qué es:** todas tus acciones cambian las probabilidades del siguiente paso; con buen rango casi siempre sale, pero puede fallar.
+    - **Qué verías:** «lo más probable: se arreglan»; medias y a veces no te hacen caso.
+    - **Qué supone:** lo más fiel; puede frustrar cuando te importa mucho un caso.
+  - **b) Decidir como juez.**
+    - **Qué es:** en la tarjeta eliges el desenlace (quién paga y cuánto, o apartar a una casa) y se cumple, pagando prestigio.
+    - **Qué verías:** control total de cada pleito.
+    - **Qué supone:** licencia creativa grande (no hay base para un juez con fuerza; Iria §9.9); el castro se vuelve tu juzgado y los conflictos pierden sorpresa.
+  - **c) ★ Mixta: influyes siempre y, si te lo has ganado, zanjas.**
+    - **Qué es:** lo de la a, y desde el rango «Te siguen» puedes **zanjar** un conflicto pagando 10–25 de prestigio: tu arreglo se acepta, salvo que una casa que casi no confía en ti se niegue (y entonces sigue el conflicto).
+    - **Qué verías:** lo cotidiano lo empujas; lo que te importa mucho lo cierras tú, con su precio a la vista.
+    - **Qué supone:** zanjar es la palabra de alguien muy respetado que todos aceptan (César VI 23: los principales de cada comarca «reducen» las disputas; analogía, [RECONSTRUCCIÓN]); una acción más en la tarjeta. Imponer con «Mandas» ya está decidido (27a).
+- **★ c, porque** cumple lo que pediste (cambiar el desenlace de verdad) sin convertir el castro en un juzgado: zanjar se gana cuidando a las casas y se paga.
+  - **Roi:** c.
+  - **Iria:** pendiente.
+  - **Antía (programación):** pendiente.
+  - **Xoán:** pendiente.
+- **Para el chat:** a) influir, nunca seguro; b) decidir como juez; **c) ★ influir siempre y zanjar si te lo has ganado**.
+
+### 30. ¿Hasta dónde llega la violencia entre vecinos?
+
+- **Por qué es de rumbo:** decide el tono del juego y lo que puede hacer tu persona en Una vida (vengarse, matar).
+- **Contexto:** Iria (`cooperacion-y-conflicto.md` §6 y §9.4): dentro del castro, peleas raras y casi nunca mortales; entre pueblos, represalias con una muerte en una parte pequeña. La biblia fija 0,4 muertes violentas por mil personas y año (`crisis-demograficas.md` §4). En las analogías, hasta el homicidio se pagaba con ganado (Tácito, *Germania* 21). No hay osteología del Noroeste que lo mida.
+- **Opciones:**
+  - **a) ★ Realista: rara, y con consecuencias.**
+    - **Qué es:** dentro del castro, golpes y alguna herida; una muerte muy rara (del orden de una en una partida larga). Con otros castros y con gente de fuera, algo más. En Una vida puedes vengarte y tu persona puede llegar a matar (fundido a negro), y eso abre «un agravio de una vida»: tu casa paga, la otra puede vengarse y quizá tengas que irte.
+    - **Qué verías:** el miedo a que algo acabe mal sin que acabe mal casi nunca; cada muerte, un suceso de años.
+    - **Qué supone:** fiel a la biblia y a H1.4; contado con sobriedad (CLAUDE.md, contenido).
+  - **b) Sin muertes entre vecinos.**
+    - **Qué es:** dentro del castro y con Alto do Castro, solo golpes y heridas; las muertes, solo con gente de fuera y en la guerra. Tu persona no puede matar a un vecino.
+    - **Qué verías:** conflictos más amables.
+    - **Qué supone:** menos fiel (el homicidio existía y se compensaba); más sencillo de contar.
+  - **c) Más dura: venganzas de sangre.**
+    - **Qué es:** las represalias acaban en muerte a menudo y las enemistades se encadenan.
+    - **Qué verías:** un castro con miedo y casas en guerra.
+    - **Qué supone:** contradice la biblia (0,4 ‰) y rompe la demografía equilibrada (H1.4); sería licencia.
+- **★ a, porque** la rareza es lo que da peso a cada muerte, y la venganza en Una vida es una decisión de vida, no un botón.
+  - **Roi:** a.
+  - **Iria:** pendiente.
+  - **Antía (programación):** pendiente.
+  - **Xoán:** pendiente.
+- **Para el chat:** **a) ★ realista, rara y con consecuencias**; b) sin muertes entre vecinos; c) más dura.
+
+### 31. ¿Metemos ya a los demás vecinos de la comarca?
+
+- **Por qué es de rumbo:** cambia el alcance y adelanta parte de la Fase 5 (diplomacia). Sin otros vecinos, los conflictos entre castros solo pueden ser con Alto do Castro, y los robos «de fuera» no tienen cara.
+- **Contexto:** hoy el núcleo solo simula, persona a persona, Castrolandín y Alto do Castro (parientes, a 750 m). En el municipio de Cuntis hay unos 14 castros. Iria propone tratar a los demás como «vecinos simplificados» (`cooperacion-y-conflicto.md` §8): menos parentesco, más distancia, más riesgo de robo. Quien media entre dos castros suele ser alguien respetado de un tercero (César VI 23, analogía).
+- **Opciones:**
+  - **a) ★ Vecinos simplificados ya.**
+    - **Qué es:** 3–5 castros de la comarca y «los de fuera», sin personas una a una: tamaño, hambre, parentesco con vosotros, fama y cuentas pendientes. Roban, median, se casan con los vuestros de vez en cuando y aparecen en el mapa con su nombre.
+    - **Qué verías:** «los de Castrovite» se llevan tres vacas, y sabes a quién reclamar; un mayor de otro castro media entre vosotros y Alto do Castro; alguna boda de fuera.
+    - **Qué supone:** base para la Fase 5 sin adelantarla entera; poco coste en el núcleo; los nombres de los castros, de la arqueología o reconstruidos (Iria).
+  - **b) Solo Alto do Castro hasta la Fase 5.**
+    - **Qué es:** los robos de fuera son un suceso sin cara («unos de fuera»).
+    - **Qué verías:** no puedes reclamar, pactar ni vengarte de nadie concreto.
+    - **Qué supone:** más simple; las escalas B y C quedan cojas hasta la Fase 5.
+  - **c) Todos los castros de la comarca persona a persona.**
+    - **Qué es:** cada castro de Cuntis simulado como Castrolandín.
+    - **Qué verías:** el mundo vivo completo de la comarca.
+    - **Qué supone:** mucho más coste de cálculo y de trabajo; es adelantar la Fase 5 y el mundo vivo.
+- **★ a, porque** da cara y nombre a los conflictos de fuera, que es lo que pediste («entre tribus locales y castros»), sin pagar todavía el mundo vivo entero.
+  - **Roi:** a.
+  - **Iria:** pendiente.
+  - **Antía (programación):** pendiente.
+  - **Xoán:** pendiente.
+- **Para el chat:** **a) ★ vecinos simplificados ya**; b) solo Alto do Castro; c) toda la comarca persona a persona.
+
+### 32. ¿Se puede quemar el monte?
+
+- **Por qué es de rumbo:** es una herramienta nueva del jugador, con peligro (un incendio), y cambia el paisaje del juego.
+- **Contexto:** pediste que el monte vuelva si no se trabaja (0057). Iria (`paleoambiente.md` §2.5): el fuego es el freno cíclico de la vuelta al bosque y deja rebrote tierno para el ganado (Izco et al. 2006, [CONSENSO] para el monte gallego); el brezal y el tojal del Hierro son, en buena parte, fruto de rozas y quemas. El cultivo temporal del monte quemado (dos años y descanso de 20–40) está documentado en la época moderna; en el Hierro sería [RECONSTRUCCIÓN]. Diseño en `diseno/monte.md`.
+- **Opciones:**
+  - **a) ★ Sí, como en su tiempo, con riesgo.**
+    - **Qué es:** quemar un trozo de monte es una obra pequeña (la decide la asamblea, o la ordenas si es comunal) a finales del invierno; deja pasto tierno y abre campo. Con viento o sequía puede escaparse a lo de otra casa o de otro castro (un conflicto) y, muy rara vez, a un tejado.
+    - **Qué verías:** humo en el monte en febrero y un dilema: quemar ahora, o esperar a que calme el viento y perder el momento.
+    - **Qué supone:** fiel; hace falta un fuego sencillo que se extienda por los sitios del mapa (más trabajo para Antía y Xoán).
+  - **b) Solo rozar a mano.**
+    - **Qué es:** el fuego no es herramienta del jugador; el monte se frena con la hoz y el ganado.
+    - **Qué verías:** más jornadas de rozar para el mismo pasto.
+    - **Qué supone:** más simple; menos fiel a cómo se hacía.
+  - **c) Quemar sin riesgo.**
+    - **Qué es:** un botón que limpia el monte.
+    - **Qué verías:** monte limpio sin pensar.
+    - **Qué supone:** sin dilema y poco realista.
+- **★ a, porque** el fuego es la herramienta real del monte gallego y trae justo lo que hace interesante una decisión: beneficio claro y un riesgo que depende del tiempo.
+  - **Roi:** a.
+  - **Iria:** pendiente.
+  - **Antía (programación):** pendiente.
+  - **Xoán:** pendiente.
+- **Para el chat:** **a) ★ sí, con riesgo**; b) solo rozar a mano; c) quemar sin riesgo.
 
 ### 5. Arco en la caza indígena del Hierro
 
