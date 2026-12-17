@@ -80,6 +80,23 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Ambición:** meta personal que el jugador elige en Una vida entre tres que el juego le propone según su situación (aprender un oficio, su cabaña, casarse…).
 - **Temas del momento:** en una conversación, los 2–4 temas que salen de la situación (necesidades, parentesco, estación, lo reciente) y aparecen los primeros.
 
+- **Ordenar, encargar, proponer y mandar:** las maneras de actuar en El común (0054, P443): **ordenar** lo que es de todos (y toda la defensa en peligro), **encargar** a una casa lo suyo (puede decir que no), **proponer** en la asamblea lo grande, y **mandar** (imponer pagando prestigio) lo que te han rechazado.
+- **Prestigio (del mando):** reserva de 0 a 100 que se gana cuando las casas están bien y con los aciertos (mediar, defender, convidar) y se gasta al mandar o imponer (P444). Se apoya en el prestigio por servicio de la biblia (*timé*).
+- **Rango de mando:** cuánto te siguen las casas, según su confianza media: Te oyen, Te escuchan, Te siguen y Mandas; cada rango abre más órdenes directas (P445). El último es licencia creativa.
+- **Voz rival:** si las casas solo «te oyen» durante dos estaciones, la cabeza de casa con más prestigio empieza a proponer por su cuenta (P446).
+- **Jefatura de guerra:** mientras el castro está en peligro, el jugador manda la defensa sin pagar prestigio; se juega el prestigio en el resultado (P448).
+- **Postura del castro:** Tranquilos, Atentos, En peligro o Cercados; cada una cambia lo que hace la gente y lo que cuesta (P459).
+- **Plan de defensa:** quién hace qué si suena el aviso (la puerta, el ganado, el refugio, los vigías…), preparado en paz y cumplido solo al llegar el peligro (P460).
+- **Agravio:** deuda de honor entre dos casas o dos castros por un robo, una herida, una muerte o una ofensa; se cierra hablando, compensando, con un desafío o con venganza (P466).
+- **Ánimo de combate:** lo firme que está un grupo en una pelea («firmes», «dudan», «ceden», «huyen»); decide más que las heridas (P465).
+- **Por momentos / en directo:** dos maneras de jugar una pelea en El común: por momentos, una cadena de decisiones en tarjetas y el choque resuelto por la simulación; en directo, en tiempo real con pausa sobre el terreno (pregunta 24).
+- **Bajar a luchar:** entrar con Tab en una persona durante un combate y volver arriba igual de rápido (P471).
+- **Historieta:** historia corta escrita por el estudio (2–4 escenas) que salta por lo que pasa en la partida y reparte los papeles entre la gente del momento (P450).
+- **Misión de persona:** objetivo de un capítulo de campaña que se cumple llevando a una persona concreta (P451).
+- **Petición:** encargo pequeño que la gente le hace a tu persona, con plazo y recompensa (P452).
+- **Rumor (grado de una noticia):** «lo vi», «me lo contaron» o «se dice»; las noticias viajan de persona en persona y pueden deformarse (P455).
+- **Charla del fuego:** escena corta al anochecer en la casa de tu persona, en la que la familia habla del día (P453).
+
 ## Términos históricos y arqueológicos
 
 - **a. C. / d. C.:** antes / después de Cristo. En el código se usa numeración astronómica (0 = 1 a. C.).
@@ -146,6 +163,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Regla de Chayanov:** observación del economista ruso A. Chayanov sobre las familias campesinas: cuantas más bocas hay por cada persona que trabaja, más trabaja cada una. El juego la usa para decidir cuánto trabaja cada casa.
 - **Homónimos:** personas con el mismo nombre. En el juego se distinguen con el nombre del padre («Camalus, el de Reburrus»), como en las inscripciones del Noroeste.
 - **Aulós:** instrumento de viento griego de lengüeta, que las traducciones suelen llamar «flauta». Es la palabra que usa Estrabón para la música de los banquetes de los pueblos del norte; qué instrumento tocaban en realidad no se sabe.
+- ***Timé*:** palabra griega («honra», «rango») que usa Estrabón (III 3, 7) para el orden de asiento en los banquetes de los montañeses; Sastre (2004) la lee como recompensa por los servicios a la comunidad. Es la base del prestigio del mando ([DEBATIDO]).
+- ***Deditio*:** rendición a Roma «en su fe»: la comunidad se entrega y Roma decide qué le devuelve y qué le exige (armas, rehenes, tributo); por ejemplo, Talábriga ante Bruto.
 - **Caetra:** escudo pequeño y redondo de los guerreros del Noroeste y de Lusitania. Lo llevan las estatuas de guerreros galaicos y, según el poeta Silio Itálico, se hacía sonar al bailar.
 - **Códice:** parte del juego que se puede consultar y que explica, con fuentes, qué se sabe, qué se discute, qué se ha reconstruido y qué licencias se toma el juego (`docs/codice/`).
 - **DCECH:** el *Diccionario crítico etimológico castellano e hispánico* de Corominas y Pascual, la obra de referencia sobre el origen de las palabras castellanas. De ahí salen las etimologías de la guía de habla.

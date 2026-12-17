@@ -15,7 +15,8 @@ Un documento por sistema. Cada sistema sigue el ciclo: **investigación → entr
 
 ## Borradores
 
-- [`modos-de-juego.md`](modos-de-juego.md): **los dos modos que se eligen al empezar** (0052; 16-12-2026, noche): **El común** (gestión, referencia *Manor Lords*: comida, defensa y concordia; zonas y encargos) y **Una vida** (persona, referencia *Kingdom Come: Deliverance II*: ambiciones, combate, conversación); tiempo comprimido, lo que corta el tiempo, mapa con niebla y encaje con el núcleo. Provisionales P420–P442; ronda de rumbo 18–22.
+- [`modos-de-juego.md`](modos-de-juego.md): **los dos modos que se eligen al empezar** (0052; 16-12-2026, noche): **El común** (gestión, referencia *Manor Lords*: comida, defensa y concordia; zonas y encargos) y **Una vida** (persona, referencia *Kingdom Come: Deliverance II*: ambiciones, combate, conversación); tiempo comprimido, lo que corta el tiempo, mapa con niebla y encaje con el núcleo. Provisionales P420–P442; ronda de rumbo 18–22. **17-12 (0054):** el mando (ordenar, encargar, proponer y mandar con prestigio y rangos, §4.10), la conversación cotidiana, lo inesperado y los rumores (§10) y las historias en cinco capas (§10 bis); P443–P457; ronda 27.
+- [`guerra.md`](guerra.md): **lo militar desde cero** (0054 §3; 17-12-2026): del robo de ganado a Roma en cinco escalas; posturas del castro, plan de defensa por papeles, jefatura de guerra, órdenes de grupo y ánimo, combate de la persona y bajar a luchar, heridas, agravios, botín y cautivos; qué va al núcleo y qué a Unreal; fases G0–G5 (propuesta de Roi; P458–P472; ronda 23–26).
 - [`un-ano-en-castrolandin.md`](un-ano-en-castrolandin.md): **«Un año en Castrolandín»**, el prototipo de texto de 0020 §1 (15-12-2026). Contiene:
   - el bucle por estaciones, con asambleas y dilemas;
   - la agenda (franjas, lugares y actividades);

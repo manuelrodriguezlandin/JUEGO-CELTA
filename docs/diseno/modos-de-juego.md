@@ -1,6 +1,6 @@
 # Modos de juego · El común y Una vida (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 16-12-2026 (noche)**, sobre la decisión del director [0052](../decisiones/0052-dos-modos-de-juego-referencias-y-ritmo.md). Sin revisar por Iria (nombres e historia), Xoán (requisitos de interfaz y mapa) ni Antía (núcleo). Las preguntas de rumbo son la **ronda 18–22** de [`pendientes.md`](../decisiones/pendientes.md); el detalle va como provisional **P420–P442** en [`provisionales.md`](../decisiones/provisionales.md)._
+_Estado: **propuesta de Roi (jugabilidad), 16-12-2026 (noche)**, sobre la decisión del director [0052](../decisiones/0052-dos-modos-de-juego-referencias-y-ritmo.md), revisada por Iria (apta con cambios, [`modos-de-juego-revision-iria.md`](modos-de-juego-revision-iria.md)). **Puesta al día del 17-12 (madrugada)** con la respuesta del director a la ronda 18–22 ([0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md)): el mando mixto (§4.10, nuevo), la conversación cotidiana, lo inesperado y los rumores (§10), las historias y misiones (§10 bis, nuevo) y la guerra, que pasa a su propio documento ([`guerra.md`](guerra.md)). Lo nuevo, sin revisar por Iria, Antía ni Xoán. Preguntas nuevas: **ronda 23–27** de [`pendientes.md`](../decisiones/pendientes.md). Provisionales: **P420–P442** (16-12) y **P443–P457** (17-12; la guerra, P458–P472, en `guerra.md`)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi que concreta lo decidido. **Sin medir** = equilibrio sin comprobar en la simulación._
 
@@ -15,7 +15,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 | **Eres…** | La voz que mantiene unida a tu gente: que coma, que esté a salvo y que no se rompa | Una persona del castro, con su cuerpo, su familia, sus deudas y sus ganas |
 | **Referencia** | *Manor Lords* (economía, defensa y orden en la aldea) | *Kingdom Come: Deliverance II* (cuerpo, combate, conversación, ambientación) |
 | **Lo que importa** | **Comida** (la economía), **Defensa** (lo militar) y **Concordia** (el orden público castreño: que las casas se lleven bien) | Comer, dormir, cumplir con los tuyos, tus **ambiciones** (aprender un oficio, tu cabaña, casarte, tu sitio en la asamblea) y tu linaje |
-| **Cómo mandas** | Marcas **zonas de trabajo** (campos, pasto, leña, caza, pesca) y das **encargos** (explorar, ir a cazar a un sitio); las casas los aceptan o dicen que no, con su razón. Lo grande va a la **asamblea** | No mandas a nadie: pides, ofreces, convences, trabajas con tus manos y votas si tienes voz |
+| **Cómo mandas** | **Ordenas** lo común y, en la guerra, todo (jefatura); **encargas** a las casas lo suyo (explorar, cazar, un campo), que aceptan o dicen que no; **propones** lo grande en la asamblea. Con **prestigio**, que se gana cuidando a las casas, puedes **mandar** lo que te rechazan (§4.10) | No mandas a nadie: pides, ofreces, convences, trabajas con tus manos y votas si tienes voz; tu persona también gana prestigio |
 | **Cámara** | Desde arriba, libre, con el paisaje entero | Primera persona; tercera cuando el tiempo corre deprisa |
 | **Tiempo** | Pausa y tres velocidades; se frena solo con lo grave | Ritmo de una vida (1 h de juego = 4 min); al empezar una tarea larga, la cámara sale a tercera persona y el tiempo corre ×3 hasta que pasa algo |
 | **Cómo se pierde** | Si el castro se pierde (se vacía o lo toman) | Si mueres sin nadie de tu sangre con quien seguir |
@@ -27,7 +27,15 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 4. **Conversación** con temas que salen de la situación, «charlar de…» para lo inesperado y gente que viene a hablarte (§10).
 5. **El personaje del jugador** vive con las mismas reglas que todos, pero tiene lo suyo: el tiempo comprimido y las rutinas, ambiciones elegidas, un diario de lo que sabe y la herencia (§8).
 
-**Lo que necesitamos que decidas** (ronda 18–22): si se puede pasar de un modo al otro (18), cuánto manda el jugador en El común (19), el combate en cada modo (20), qué mueve Una vida (21) y cómo de libre es la conversación (22).
+**Lo que decidiste** (0054): 18 b (un modo principal con ventana al otro); 19, mandar como un señor en unas cosas y encargos de casa en otras, con casas bien para progresar; 20, organizas la guerra y puedes luchar como una persona; 21 a con pequeñas historias y misiones; 22 a con charla cotidiana y cosas inesperadas.
+
+**Lo que proponemos ahora** (17-12):
+6. **El mando se gana** (§4.10): tres maneras de actuar (**ordenar** lo común y la emergencia, **encargar** lo de cada casa, **proponer** en la asamblea), un **prestigio** que sube con las casas bien y los aciertos y se gasta al **mandar** lo que te rechazan, y **cuatro rangos** («Te oyen», «Te escuchan», «Te siguen», «Mandas») según la confianza de las casas, que abren más órdenes directas. En la guerra, mientras dura el peligro, mandas como un señor.
+7. **La conversación vive** (§10): charla de cada día (saludos, comentarios, la charla del fuego por la noche), **lo inesperado** (alguien encontró algo, una pelea delante de ti, un forastero en el vado), **rumores** que viajan y se deforman, y **maneras de convencer** como en *Kingdom Come*, sin dados a la vista.
+8. **Historias en cinco capas** (§10 bis): ambiciones, **peticiones** de la gente, **historietas** escritas que saltan por lo que pasa, una **misión de persona** por capítulo de campaña y, más adelante, una aventura larga. Con ejemplos de Castrolandín.
+9. **La guerra, desde cero,** en [`guerra.md`](guerra.md).
+
+**Lo que necesitamos que decidas** (ronda 23–27): cuánta guerra hay antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y si te convence el equilibrio del mando (27).
 
 ---
 
@@ -42,12 +50,13 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 - **0036, 0038–0040:** campañas a medida; Castrolandín es el tutorial; derrota solo si se pierde el castro; al acabar, mundo libre.
 - **0042, 0044, 0051:** interacción física con todo, inventario real, vista por capas; interfaz «cine limpio» para jugar y «cuaderno pintado» para «Tú», el códice y la crónica.
 - **0046, 0048, 0050:** la persona que llevas tiene necesidades como cualquiera; mojarse, enfermar y el clima; el modo persona del texto (`llevar`).
+- **0054 (17-12):** 18 b; 19, mando mixto que equilibra el estudio («adaptarte a que las casas estén bien para progresar, con control para hacer lo que quieras»); 20, El común organiza la guerra (roles y estrategias) y se puede luchar como una persona, entrando y saliendo rápido; 21 a con pequeñas historias y misiones de campaña con personajes; 22 a con conversaciones cotidianas e inesperadas, inspiradas en *Kingdom Come: Deliverance II*.
 
-**Lo que choca:**
-- **Visión frente a 0052:** si el modo se elige al empezar y cambia las reglas, ¿se puede cambiar? → pregunta 18.
-- ***Manor Lords* es un señor que asigna familias a los trabajos.** En un castro no hay señor (`territorio-del-castro.md` §7: modelo segmentario, cabezas de casa sin nadie por encima). → pregunta 19.
-- **La guerra de la visión** (*Mount & Blade* y *Total War*) frente al combate de una persona de *Kingdom Come*. → pregunta 20.
-- ***Kingdom Come* vive de misiones escritas;** nuestro principio es «la simulación manda». → pregunta 21.
+**Lo que chocaba y cómo queda:**
+- **Visión frente a 0052** (cambiar de modo): resuelto con la 18 b.
+- ***Manor Lords* es un señor; en un castro no hay señor** (`territorio-del-castro.md` §7). El director quiere las dos cosas (19). Propuesta: **el mando se gana** (prestigio por servicio, [DEBATIDO/RECONSTRUCCIÓN], `cooperacion-y-conflicto.md` §7) y la jefatura de guerra; lo que siga siendo poder de señor (el rango «Mandas») va al códice como licencia creativa (§4.10.7).
+- **La guerra de la visión frente al combate de una persona:** resuelto con la 20; el diseño, en `guerra.md`.
+- ***Kingdom Come* vive de misiones escritas;** nuestro principio es «la simulación manda»: las historias escritas se reparten por papeles entre la gente de tu partida y nunca contradicen la simulación (§10 bis).
 
 ## 2. Los nombres (provisional, P420; revisa Iria)
 
@@ -73,7 +82,7 @@ Inicio ─► Campaña o Mundo libre ─► ¿Quieres tutorial? (solo la 1.ª ve
 ```
 
 - **S21 · Cómo quieres jugar** (P421): dos láminas grandes, a pantalla partida, con el paisaje vivo detrás. A la izquierda, el castro desde lo alto al atardecer; a la derecha, unas manos que muelen junto al hogar (en molino de vaivén, de rodillas: el rotatorio es raro hacia el 300 a. C., Iria). Debajo de cada una, el nombre, una línea y **tres cosas que harás** («Marcar campos y cotos», «Decidir en la asamblea», «Defender el castro» · «Trabajar con tus manos», «Hablar con los tuyos», «Cumplir tus ambiciones»). Nada más. En una campaña, la lámina lleva además los objetivos del primer capítulo en ese modo.
-- **El común no pide personaje.** No hay «la tuya»: si bajas a alguien (según la 18), eliges en el momento.
+- **El común no pide personaje.** No hay «la tuya»: si bajas a alguien (18 b), eliges en el momento.
 - **S5 · ¿Quién eres? más limpio** (P422):
   - **Tres tarjetas grandes** con la figura de cuerpo entero (la de «Tú», 0044 §5), el nombre, la edad y **una sola línea** que sale de su estado («Su casa sube con menos grano»). Debajo, tres iconos: casa, oficio en que destaca y situación. Se acabó el texto largo de la versión anterior.
   - **«Ver a todos»** abre una cuadrícula de retratos agrupados por casa; los menores de 12, en gris con su razón.
@@ -84,7 +93,7 @@ Inicio ─► Campaña o Mundo libre ─► ¿Quieres tutorial? (solo la 1.ª ve
 
 ### 4.1 La fantasía
 
-Eres quien mantiene unida a la comunidad. No eres un señor: nadie te debe obediencia. Tu fuerza es la **confianza de cada casa** (0028), lo que sabes del territorio y tu tino para proponer a tiempo. *Manor Lords* da la sensación de ver crecer una aldea que funciona sola cuando la has organizado bien; aquí, además, la aldea **discute**.
+Eres quien mantiene unida a la comunidad. No naces señor: **tu mando se gana**. Tu fuerza es la **confianza de cada casa** (0028), tu **prestigio** (§4.10), lo que sabes del territorio y tu tino para proponer a tiempo. Si cuidas a las casas, te siguen y puedes mandar casi como un señor; si las descuidas, solo te oyen. *Manor Lords* da la sensación de ver crecer una aldea que funciona sola cuando la has organizado bien; aquí, además, la aldea **discute**, y en la guerra **te obedece** mientras dura el peligro.
 
 ### 4.2 Objetivos (propuesta)
 
@@ -111,14 +120,14 @@ En campaña, los objetivos los pone el capítulo (`campanas.md`); en mundo libre
 | Control | Cómo | Base |
 |---|---|---|
 | **Cámara** libre | De unos 400 m de altura hasta 2 m del suelo, sin cortes | `menus.md` §4 |
-| **Zonas de trabajo** | Se pintan sobre el terreno; la gente se reparte sola o se ofrecen a una casa (§7.5) | Nuevo (0052 §8); según la 19 |
-| **Encargos** | A una persona o casa: explorar, cazar, pescar, recoger, visitar, vigilar, en cualquier sitio del mapa (§7.6) | Nuevo (0052 §8); según la 19 |
-| **Asamblea** | Sondear, proponer, insistir | 0028 |
+| **Zonas de trabajo** | Se pintan sobre el terreno; la gente se reparte sola o se ofrecen a una casa (§7.5). Pintar las comunales es una orden; ofrecer un campo a una casa, un encargo | Nuevo (0052 §8); 0054 §2 |
+| **Encargos** | A una persona o casa: explorar, cazar, pescar, recoger, visitar, vigilar, en cualquier sitio del mapa (§7.6); si dicen que no, puedes **mandar** pagando prestigio | Nuevo (0052 §8); 0054 §2 |
+| **Asamblea** | Sondear, proponer, insistir; con el rango «Mandas», imponer | 0028; §4.10 |
 | **Obras** | Libro de planos, ayuda inteligente | `construccion.md` §4–§5 |
-| **Defensa** | Vigías, cuerno, refugio, ganado al recinto; la partida de defensa sale sola cuando hay peligro; las incursiones, por la asamblea (§4.5) | Nuevo; según la 20 |
-| **Bajar a una persona** | Según la 18 | `primera-persona.md` |
+| **Defensa y guerra** | Postura del castro, plan de defensa por papeles, vigías, aviso, refugio, ganado dentro; en peligro, mandas tú (jefatura); las incursiones las propone quien las encabeza, van voluntarios y la asamblea da el visto bueno (P506) | `guerra.md` §4 (0054 §3) |
+| **Bajar a una persona** | Según la 18 b, también para luchar | `primera-persona.md`; `guerra.md` §6.2 |
 
-**No hay botón de «mandar» a la fuerza.** El encargo es una petición con respuesta (§7.6).
+**Mandar existe, pero se paga** (§4.10): el encargo sigue siendo una petición con respuesta (§7.6), y cuando la respuesta es «no», el jugador decide si lo deja, se lo pide a otra casa o lo impone con su prestigio.
 
 ### 4.5 Los tres pilares de la barra (provisional, P435–P437)
 
@@ -133,14 +142,15 @@ La barra del gestor (`menus.md` §4.1) se ordena en **tres pilares grandes**, co
 - **Lo que se ve:** «Tranquilos», «Atentos» o «En peligro», con la causa («Han visto extraños por el vado»), cuántos pueden luchar y si hay refugio (recinto, foso, parapeto).
 - **Antes de Roma,** la guerra es de **robos de ganado e incursiones pequeñas** (3–8 personas en castros de 30–70; `guerra-creencias-y-comercio.md`, [RECONSTRUCCIÓN]). Defender es ver venir (vigías y visibilidad, `territorio-del-castro.md` §2), avisar (el cuerno), meter el ganado y a la gente dentro, y plantar cara.
 - **Atacar o vengarse lo decide la asamblea,** que elige quién dirige la partida (el de más prestigio). Ir cuesta brazos en el campo y vidas; no ir cuesta prestigio y anima al ladrón.
-- **Sin ejército permanente:** cada hombre adulto puede luchar; en una incursión salen sobre todo hombres jóvenes; **en la defensa extrema del propio castro, todos los que pueden**, mujeres y jóvenes incluidos ([RECONSTRUCCIÓN] con Apiano, *Iber.* 71–72, episodio de los brácaros; Iria, `guerra-creencias-y-comercio.md` §6). Las tarjetas de grupo (como las de *Manor Lords*) son **por casa**, con el retrato de quien la encabeza, no por regimiento (según la 20).
+- **Sin ejército permanente:** cada hombre adulto puede luchar; en una incursión salen sobre todo hombres jóvenes; **en la defensa extrema del propio castro, todos los que pueden**, mujeres y jóvenes incluidos ([RECONSTRUCCIÓN] con Apiano, *Iber.* 71–72, episodio de los brácaros; Iria, `guerra-creencias-y-comercio.md` §6). Las tarjetas de grupo (como las de *Manor Lords*) son **por casa**, con el retrato de quien la encabeza, no por regimiento.
+- **Desde 0054, el diseño completo está en [`guerra.md`](guerra.md):** las posturas del castro (Tranquilos, Atentos, En peligro, Cercados), el plan de defensa por papeles, la jefatura de guerra, las cinco escalas, la moral, las heridas y los agravios. Las tres palabras de la barra pasan a ser las cuatro posturas (P459).
 
 **3. Concordia (el orden público castreño).**
 - **Qué es:** si las casas se llevan bien. No hay guardias ni cárcel; hay quejas, disputas, impagos, robos dentro del castro, casas que amenazan con irse y, en el extremo, violencia y división (`cooperacion-y-conflicto.md` §5–§6).
 - **Lo que la sube:** comer todos, un reparto que se ve justo, devolver la ayuda recibida (la *roga*, palabra de hoy: solo en el códice, Iria), fiestas y banquetes, la obra común compartida, mediar a tiempo.
 - **Lo que la baja:** hambre desigual, encargos que cargan siempre a la misma casa, deudas sin pagar, ofensas y muertes sin compensar, rivalidades, insistir demasiado en la asamblea.
 - **Lo que hace:** con poca concordia, la gente se escaquea más, las casas votan contra el que se queja, estallan disputas y, al final, un grupo se va a fundar otro sitio (ADR 0010). Es el equivalente de la aprobación de *Manor Lords*, que decide si llegan o se van familias.
-- **Las herramientas del jugador:** proponer en la asamblea una compensación, una fiesta, un reparto o una mediación; repartir mejor los encargos; bajar a hablar (según la 18).
+- **Las herramientas del jugador:** proponer en la asamblea una compensación, una fiesta, un reparto o una mediación; repartir mejor los encargos; bajar a hablar (18 b); mediar y convocar banquetes también dan prestigio (§4.10.2).
 
 ### 4.6 Cámara e interfaz (requisitos para Xoán)
 
@@ -164,7 +174,96 @@ Pausa, ▶, ▶▶, ▶▶▶ y «hasta el próximo aviso» (P191, `menus.md` §
 Es la campaña tutorial tal como está (`campanas.md`, cuatro capítulos). Se añade, sin cambiar sus objetivos:
 - **Capítulo 1:** el primer encargo de exploración («Que dos vayan a ver el monte de enfrente»), para enseñar la niebla y los encargos; las zonas de campo y pasto se pintan al llegar.
 - **Capítulo 2:** la primera zona de caza o de pesca, cuando exista la caza (H1.5).
-- **Capítulo 4:** la primera defensa (un robo de ganado), cuando exista (§11).
+- **Capítulo 4:** la primera defensa (un robo de ganado), cuando exista (`guerra.md` §9).
+- **Cada capítulo:** su misión de persona y sus historietas (§10 bis).
+
+### 4.10 El mando: ordenar, encargar, proponer y mandar (0054 §2; provisional P443–P448; equilibrio sin medir)
+
+**Lo que pide el director:** «en algunas cosas mandar como un señor, en otras que sean más encargos de casa; te tienes que adaptar a que las casas estén bien para que puedas progresar, pero a la vez con control para poder tener tú la libertad de hacer lo que quieras».
+
+**La respuesta en una frase:** **el mando se gana cuidando a las casas y se gasta al imponer.** Cuanto mejor están las casas, más te siguen (rango) y más prestigio tienes para mandar lo que no quieren; si las descuidas, solo te oyen. La guerra es aparte: mientras dura el peligro, mandas.
+
+#### 4.10.1 Tres maneras de actuar (P443)
+
+| | **Ordenar** | **Encargar** | **Proponer** |
+|---|---|---|---|
+| **Qué es** | Lo dices y se hace | Pides a una persona o casa; dice sí, sí pero después, o no, con su razón | La asamblea de la estación vota casa por casa (0028) |
+| **Para qué** | Lo que es de todos y lo que organiza el día común; la emergencia | Lo que usa a la gente o las cosas de una casa | Lo que cambia las reglas o pesa sobre todos |
+| **Ejemplos** | Pintar zonas comunales (pasto, leña, caza, pesca, cantera, barrera); el orden de las tareas de una obra común ya aprobada; poner el castro Atento; llamar a una asamblea fuera de estación; abrir la reserva común si una norma la creó; **toda la defensa mientras hay peligro** (jefatura, `guerra.md` §4.5) | Explorar, cazar o pescar en un sitio, visitar otro castro, vigilar; ofrecer un campo a una casa; jornadas de más en la obra; prestar grano o ganado a otra casa; un papel en el plan de defensa; acoger a un huérfano (0018) | Normas (100–112), obras comunes nuevas, incursiones y venganzas, compensaciones y castigos, repartos, aceptar forasteros, fundar otro castro, alianzas (Fase 5) |
+| **Qué cuesta** | Nada | Los brazos que usa | Nada si sale; insistir cuesta confianza (0028) |
+| **Si no les gusta** | Abusar se nota en la concordia (una zona que pisa lo de una casa, días de guardia sin motivo) | Puedes **mandar** pagando prestigio (§4.10.2) | Con el rango «Mandas», puedes **imponer** lo que perdió, pagando mucho |
+
+**La línea que separa ordenar de encargar** es sencilla de explicar en el juego: **lo de todos lo ordenas; lo de cada casa se lo pides.** El tutorial lo enseña con el primer «no» (capítulo 1: «Que dos vayan a ver el monte de enfrente»).
+
+#### 4.10.2 El prestigio: se gana con las casas bien, se gasta al mandar (P444)
+
+- **Qué es:** una reserva de **0 a 100** que mide cuánto te deben por lo que has hecho por la comunidad. Es la *timé* de Estrabón III 3, 7 leída como «recompensa por los servicios prestados a la comunidad», valor, seguridad y concordia (Sastre 2004: 109) [DEBATIDO; en un castro pequeño, RECONSTRUCCIÓN, `cooperacion-y-conflicto.md` §7]. En El común lo tiene «la voz que guía», que es una abstracción de la interfaz (0052); en Una vida lo tiene tu persona, con las mismas reglas.
+- **El nombre** (P444): **Prestigio** ★ (revisado por Iria: vale como palabra de la interfaz; «Palabra» no, porque ya es una habilidad, `habilidades.md`; «Autoridad» vale, pero suena a cargo). En boca de la gente no se dice «prestigio»: «le hacen caso», «lo respetan», «se le escucha» (guía de habla §4.4).
+- **Al empezar Castrolandín:** 30 (propuesta).
+
+**Cómo se gana y se pierde** (cifras de partida, **sin medir**):
+
+| Se gana | Cuánto | Se pierde | Cuánto |
+|---|---|---|---|
+| Cada casa **bien** al cerrar la estación (come sin hambre, duerme bajo techo, sin cargar con más encargos que la media) | +2 | Cada casa **mal** al cerrar la estación (hambre, sin techo en invierno, la más cargada) | −2 |
+| Una propuesta tuya que salió bien | +3 | Una propuesta tuya que salió mal | −3 |
+| Mediar y cerrar una disputa o un agravio | +4 | **Mandar** un encargo rechazado | −5 a −15, según lo que se oponía la casa |
+| Defensa ganada, ganado recuperado | +5 a +15 | **Imponer** una votación perdida | −20 a −40 |
+| Un banquete o una fiesta que convocas (cuesta comida) | +4 a +8, menos cada vez en el mismo año | Muertos por una orden tuya en la guerra | −5 por persona |
+| Un reparto justo (botín, reserva, ayuda a viudas) | +3 | Tener el castro en peligro sin motivo | −2 por semana |
+
+**Cuenta a mano** (no es medición): con 9 casas bien, +18 por estación, unas 70 al año: da para mandar unas 5–7 veces al año (a 10–15 cada vez). Con 6 bien y 3 mal, +6 por estación: una o dos veces. Así se cumple la regla del director: **cuidar a las casas te da libertad**. Se medirá con la maqueta de la asamblea (R9).
+
+#### 4.10.3 Los rangos: progresar es que te sigan (P445)
+
+El rango sale de la **confianza media de las casas** (la de 0028, ponderada como en la votación) y se recalcula al cerrar cada estación (así no parpadea):
+
+| Rango | Confianza media | Qué puedes hacer (se suma a lo anterior) |
+|---|---|---|
+| **Te oyen** | menos de 30 | Ordenar lo común, encargar y proponer. **No puedes mandar.** Los encargos se rechazan a menudo |
+| **Te escuchan** | 30–54 | **Mandar** un encargo rechazado, pagando prestigio |
+| **Te siguen** | 55–74 | El plan de defensa se reparte sin encargo (cada uno a su papel); insistir en la asamblea cuesta la mitad de confianza; los encargos de explorar y vigilar solo se rechazan por una razón fuerte (enfermo en casa, la siega) |
+| **Mandas** | 75 o más | **Imponer** una votación perdida; lanzar una incursión sin asamblea. **Licencia creativa** (§4.10.7) |
+
+- **Al empezar Castrolandín** se está en «Te escuchan» (confianza inicial de las casas en torno a 50).
+- **Lo que se ve al subir:** una lámina breve («Las casas te siguen») con lo que se abre. Al bajar, lo mismo, con su causa («La casa de Burnus pasó el invierno sin techo»).
+- Es la versión castreña de los niveles de prestigio de *Crusader Kings* y de la aprobación de *Manor Lords*: lo que haces por los demás decide hasta dónde llegas.
+
+#### 4.10.4 Si se agota (P446)
+
+- **Prestigio a 0:** no puedes mandar ni imponer; todo lo demás funciona.
+- **«Te oyen» dos estaciones seguidas:** aparece una **voz rival**: la cabeza de casa con más prestigio propone en la asamblea por su cuenta y algunas casas la siguen en los encargos («Eso que lo diga Boutius»). Es la misma pieza que «el castro se gobierna solo» (§11.1). No es derrota: es política, y sus propuestas pueden ser buenas.
+- **Con la concordia baja además:** un grupo de casas puede irse a fundar otro sitio (ADR 0010).
+- **En la guerra:** la jefatura no depende del prestigio, pero con «Te oyen» una casa puede no cumplir su papel del plan (se queda defendiendo lo suyo).
+- **Derrota** solo si el castro se pierde (P439).
+
+#### 4.10.5 Cómo se ve (P447; requisitos para Xoán)
+
+- **En la barra,** a la izquierda, junto a la fecha: el **prestigio** (cifra y un aro que se llena) y el **rango** en palabras. Al pasar el ratón, la cuenta de la estación por causas: «+12 casas bien · +4 mediaste entre Burnus y Clutamus · −10 mandaste a Camalus».
+- **En cada «no» de un encargo,** la tarjeta con el retrato y la razón, y tres botones: **Dejarlo**, **Pedírselo a otra casa**, **Mandar · 12**. Debajo, lo que costará: «Casa de Burnus: te escucha de *alguna* a *poca*. Concordia: baja un poco».
+- **En la asamblea,** tras perder una votación y solo con «Mandas»: **Imponer · 30**, con el mismo aviso.
+- **Al cerrar la estación,** una línea en el resumen: «Tu prestigio: 46 (+8). Te escuchan».
+- **El icono:** nada de coronas ni tronos (no los hay); un objeto castreño de prestigio que elijan Xoán e Iria.
+
+#### 4.10.6 Por qué es divertido y claro
+
+- **Un dilema en cada «no»:** gastar prestigio ahora (la obra antes del invierno) o guardarlo (para la emergencia, para la asamblea).
+- **La regla del director se lee sola:** casas bien → más prestigio y más rango → más libertad.
+- **Tres verbos, un número, cuatro rangos.** El jugador lo entiende en la primera hora: el tutorial enseña el primer «no» en el capítulo 1 y el primer «Mandar» en el 2.
+- **El tirano tiene precio, no prohibición:** puede mandar mucho, pero cada vez le cuesta más y las casas se le van.
+
+#### 4.10.7 Encaje histórico (→ Iria)
+
+| Pieza | Valoración propuesta |
+|---|---|
+| Prestigio que se gana por servicios (valor, seguridad, concordia, generosidad) | [DEBATIDO]/[RECONSTRUCCIÓN] con base (Estrabón III 3, 7; Sastre 2004: 109) |
+| Encargos que se aceptan o no; asamblea de cabezas de casa | [RECONSTRUCCIÓN] (0018 §10; `cooperacion-y-conflicto.md` §2 y §7) |
+| Jefatura de guerra: se obedece a quien encabeza mientras dura el peligro | [RECONSTRUCCIÓN] por analogía lejana (germanos: César, *BG* VI 23, 4–5; Tácito, *Germania* 7, que matiza: «más con el ejemplo»); que la tenga la voz que guía sin elección es abstracción de la interfaz (`guerra.md` §4.5) |
+| Los rangos «Te oyen», «Te escuchan»: se escucha a cada uno según su edad, su fama en la guerra y su palabra, y convence más que manda | [RECONSTRUCCIÓN] con eco en Tácito (*Germania* 11: «audiuntur, auctoritate suadendi magis quam iubendi potestate»), analogía lejana; Estrabón III 3, 7 solo dice «por edad y rango» |
+| Ordenar zonas comunales sin asamblea | Abstracción de interfaz: en la realidad lo decidirían la costumbre y las casas; se explica en el códice |
+| Rango «Mandas» (imponer una votación, incursión sin asamblea) | **Licencia creativa**, anotada en el códice («¿Quién mandaba en un castro?») |
+
+**En Una vida,** tu persona gana prestigio igual (servir, valor, mediar, convidar) y lo usa de otra manera: que te elijan para encabezar la partida, que tu propuesta salga en la asamblea, pedir un favor grande. Es la ambición «Tu sitio» (§5.9).
 
 ## 5. Una vida
 
@@ -172,7 +271,7 @@ Es la campaña tutorial tal como está (`campanas.md`, cuatro capítulos). Se a�
 
 Eres uno más. Tu cuerpo pesa, tu habilidad es la tuya y los demás te tratan según quién eres: hija de, viudo de, el que debe dos jornadas. *Kingdom Come* hace sentir que eres un don nadie que se gana su sitio; aquí, además, **envejeces, tienes hijos y tu casa sigue cuando tú no estés**.
 
-### 5.2 Objetivos (propuesta; según la 21)
+### 5.2 Objetivos (propuesta; 21 a, 0054 §4)
 
 | Plazo | Qué persigue el jugador | Cómo lo mide la simulación |
 |---|---|---|
@@ -180,7 +279,7 @@ Eres uno más. Tu cuerpo pesa, tu habilidad es la tuya y los demás te tratan se
 | **Medio** (meses–años) | **Ambiciones:** aprender un oficio hasta maestra; levantar tu cabaña; casarte o casar a una hija; ser buena cazadora; que tu casa no deba nada; tener voz en la asamblea | Habilidades, obras, uniones, cuentas de *roga*, cabeza de casa (0012 §3) |
 | **Largo** (décadas) | Tu linaje: hijos vivos, una casa que sigue, tu nombre en la crónica | Demografía, herencia, crónica |
 
-**Ambiciones** (provisional, P440): al empezar y tras cada cambio grande (boda, muerte en la casa, cumplir una), el juego te propone **tres**, salidas de tu situación y tu carácter, y eliges **una o dos**. Cada una tiene pasos visibles («Aprender a curar: que la que cura te acepte · ayudarla en tres enfermos · curar a uno sola») y se puede dejar. Las personas que no llevas también tienen deseos, que salen de la simulación; lo propio del jugador es **elegir** cuáles persigue y verlas en «Tú → Hoy».
+**Ambiciones** (provisional, P440): al empezar y tras cada cambio grande (boda, muerte en la casa, cumplir una), el juego te propone **tres**, salidas de tu situación y tu carácter, y eliges **una o dos**. Cada una tiene pasos visibles («Aprender a curar: que la que cura te acepte · ayudarla en tres enfermos · curar a uno sola») y se puede dejar. Las personas que no llevas también tienen deseos, que salen de la simulación; lo propio del jugador es **elegir** cuáles persigue y verlas en «Tú → Hoy». Desde 0054, las ambiciones son la primera de las cinco capas de historias (§10 bis): encima van las peticiones de la gente, las historietas y las misiones de persona.
 
 ### 5.3 El bucle
 
@@ -206,9 +305,9 @@ El cuerpo (andar, correr, cargar, trabajar con gesto, luchar), lo que lleva («T
 
 1 hora de juego = 4 minutos reales (P50). Tiempo comprimido, rutinas y lo que corta: §7.
 
-### 5.7 Combate (según la 20; provisional en el detalle)
+### 5.7 Combate (decidido en la idea, 0054 §3; el diseño completo, en [`guerra.md`](guerra.md) §6)
 
-- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha; las estatuas de guerreros son de la fase final, así que llevarlas al 300 a. C. es [RECONSTRUCCIÓN]): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
+- **Las armas de la época** (`guerra-creencias-y-comercio.md` §1, [CONSENSO] en la iconografía, [DEBATIDO] en la fecha: las estatuas de guerreros se fechan entre los ss. V–IV a. C. y el cambio de era según autores, así que llevar su equipo al 300 a. C. es [RECONSTRUCCIÓN] posible, no segura): lanza o jabalina, puñal de antenas y escudo pequeño redondo (*caetra*, palabra latina: en boca de la gente, «el escudo»); palo y hacha de trabajo; a mano limpia.
 - **Como *Kingdom Come*, adaptado:** golpes con dirección (pocas: arriba, al lado y estocada), parar con la *caetra* en el momento justo (es pequeña: se para activamente, no se esconde uno detrás), esquivar, lanzar la jabalina. La **resistencia** es la de tu persona (descanso y hambre, 0047): una persona cansada o hambrienta pelea peor. Las **heridas** son las de la salud (cortes, golpes, sangrar, días en cama), con la que cura.
 - **Cuándo se lucha:** robos de ganado, peleas entre personas (a puños o con palo; la asamblea juzga después), caza peligrosa (el jabalí que embiste), y en una batalla como un combatiente más. Si tu persona dirige el grupo, da órdenes sencillas (seguidme, aguantad, retirada), como en *Mount & Blade*.
 - **Juegos de fuerza:** Estrabón describe competiciones de los montañeses: pugilato, carrera, escaramuza y combate por grupos (III 3, 7, cotejado; [DEBATIDO] su alcance, Sastre 2004 las liga a los grandes castros tardíos). En versión modesta ([RECONSTRUCCIÓN]), la lucha y las carreras en las fiestas sirven para entrenar y ganar prestigio sin sangre.
@@ -250,7 +349,7 @@ Las tres maneras de empezar siguen (P189): la casa que sube con menos grano, la 
 | Puesto de comercio y riqueza regional | Tratos con los vecinos sin moneda (excedente, ganado, metal, regalos) | **Falta** (Fase 3) | Moneda y tesoro: no hay moneda indígena ([CONSENSO]) |
 | Puntos de desarrollo y árbol de mejoras | No hay árbol: el saber está en las personas (maestros, 0037) | Habilidades existen | Mejoras abstractas de la comunidad |
 | Impuestos del rey, diezmo | Nada | — | Sin estado ni rey |
-| Paseo en tercera persona con el señor | Bajar a una persona y vivir su día (según la 18) | Modo persona (0050) | El paseo sin interactuar |
+| Paseo en tercera persona con el señor | Bajar a una persona y vivir su día (18 b) | Modo persona (0050) | El paseo sin interactuar |
 
 ### 6.2 *Kingdom Come: Deliverance II* → Una vida
 
@@ -259,13 +358,13 @@ Las tres maneras de empezar siguen (P189): la casa que sube con menos grano, la 
 | Combate cuerpo a cuerpo en primera persona con direcciones, paradas y resistencia | Lanza, jabalina, puñal y *caetra*; pocas direcciones; resistencia = descanso y hambre (§5.7) | Necesidades (0047); **falta** la salud con heridas; el combate en sí es de Unreal y entra en el núcleo como resultado (§11) | Espadas largas, armaduras de placas, ballestas |
 | Hambre, sueño, comida que se estropea | Lo nuestro: comida por persona, descanso, frío, mojarse, enfermar (0046–0049) | Existe | — |
 | Peso, inventario y físicas del cuerpo | Todo ocupa y pesa; cargar cansa y frena; barro y cuestas del relieve real | Objetos (0042 §5, O1 propuesto); **falta** en el núcleo | — |
-| Hablar con habilidad, aspecto que cambia cómo te tratan (ropa, suciedad, sangre) | Conversación por temas (§10); tu estado se nota: mojada, sucia, herida, ropa de fiesta | Conversación (603) existe en mínimo | Tiradas de dados a la vista |
+| Hablar con habilidad, aspecto que cambia cómo te tratan (ropa, suciedad, sangre); rumores; charla de la gente al pasar; encuentros en el camino | Temas, maneras de convencer con la habilidad Palabra, charla cotidiana, lo inesperado y rumores (§10); tu estado se nota: mojada, sucia, herida, ropa de fiesta | Conversación (603) existe en mínimo | Tiradas de dados a la vista; la taberna (aquí, el hogar, la fuente, la era y el banquete) |
 | Reputación por pueblo | Opinión por persona y por casa, y prestigio en el castro | Confianza de casa (0028); **falta** la opinión por persona (0012 §6) | — |
 | Delitos con testigos, guardias, cárcel | Robo o pelea → se sabe por quien lo vio → la asamblea juzga (compensación, multa en ganado, expulsión) | **Falta** (H1.6) | Guardias y cárcel |
 | Aprender haciendo y ventajas | Habilidades con maestría y ventajas a elegir | Existe (0037); ventajas, etapa 2 | — |
 | Minijuegos de oficio (forja, alquimia) | Los gestos de destreza (P70): segar, leña, hilar, la obra | Margen ±5–14 % (P70) | Alquimia: la que cura usa remedios documentados, sin minijuego químico |
 | Dormir y esperar para saltar el tiempo | Tiempo comprimido en tercera persona y rutinas (§7) | El día por delante en una copia (0050) | — |
-| Misiones escritas con ramas | Ambiciones, encargos de la gente y pocas historias escritas por campaña (pregunta 21) | Sucesos de campaña (`campanas-contrato.md`) | Una historia larga escrita a mano (según la 21) |
+| Misiones escritas con ramas | Cinco capas (0054 §4): ambiciones, peticiones de la gente, historietas escritas que saltan por lo que pasa, una misión de persona por capítulo y, más adelante, una aventura larga (§10 bis) | Sucesos de campaña (`campanas-contrato.md`) | Por ahora, la historia larga escrita a mano |
 | Interfaz mínima, brújula | Brújula de lo que conoces y resistencia que aparece sola (P441) | — | Marcadores de misión por defecto |
 | Caza con arco y rastreo | Rastreo, lanza, perros, batidas, lazos y hoyos | **Falta** (H1.5) | Arco en el Hierro (pregunta 5, ★ fuera) |
 | Caballo | Raro y de pocos: ni el jugador ni las casas corrientes tienen caballo de silla por defecto hacia el 300 a. C. (escaso y pequeño en la fauna, [CONSENSO]; Iria) | — | El caballo de viaje |
@@ -338,7 +437,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 
 **En El común (a ▶▶ y ▶▶▶):** **tarjetas sin pausa**. Una petición pequeña aparece abajo con su plazo y **lo que pasará si no dices nada** (lo que harían sin ti). Ejemplos: «La casa de Boutius pide prestada leña a la de Burnus: ¿lo apoyas?», «Los de la zona de leña quieren dejarla una semana para la siega», «Camalus vuelve del monte: ¿marcas el sitio donde vio jabalíes?». Si no contestas, se hace lo de por defecto y la tarjeta se va.
 
-### 7.5 Zonas de trabajo (0052 §8; detalle provisional, P428; alcance según la 19)
+### 7.5 Zonas de trabajo (0052 §8; detalle provisional, P428; mando de §4.10)
 
 **Qué son:** trozos de terreno que el jugador pinta para que se trabajen sin tener que pedirlo cada día. Es lo «medianamente automatizado» que pide el director.
 
@@ -359,7 +458,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 - **El límite es el de la realidad:** la gente es la que es, y una zona lejos (más de 30 minutos a pie) cuesta más ida y vuelta.
 - **Conflictos:** una zona que pisa el territorio de Alto do Castro (están a 750 m) es asunto con los vecinos (fases 3–5).
 
-### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; alcance según la 19)
+### 7.6 Mandar a alguien a explorar o a empezar algo (0052 §8; detalle provisional, P429; mando de §4.10)
 
 **El encargo:** eliges a una persona (o «alguien de la casa de…»), un sitio en el mapa (también en la niebla) y qué hacer: **explorar, cazar, pescar, recoger, buscar piedra o barro, visitar a otro castro o vigilar**, y cuántos días.
 
@@ -368,7 +467,9 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 - **sí, pero después** («cuando acabe la siega»);
 - **no** («Me toca el ganado», «Con el niño enfermo no me voy», «Allí no voy sola»).
 
-**Qué pesa:** lo que tiene que hacer su casa esa estación, la edad, el cansancio y la salud, el riesgo del sitio, la confianza de su casa en ti y cuántos encargos lleva ya su casa. Pedir demasiado a la misma casa baja la concordia; insistir cuesta confianza (como en la asamblea).
+**Qué pesa:** lo que tiene que hacer su casa esa estación, la edad, el cansancio y la salud, el riesgo del sitio, la confianza de su casa en ti, tu rango (§4.10.3) y cuántos encargos lleva ya su casa. Pedir demasiado a la misma casa baja la concordia.
+
+**Si dice que no** (0054 §2; P443–P444): **Dejarlo**, **Pedírselo a otra casa** o, desde el rango «Te escuchan», **Mandar** pagando prestigio (5–15 según lo que se oponía). Mandado, lo hace, pero su casa te escucha menos y, si se repite con la misma casa, baja la concordia.
 
 **Mientras está fuera:** su casa tiene un brazo menos; lleva comida; puede volver antes (mal tiempo, herida, algo que contar). **Al volver**, trae lo que ha visto: la niebla se abre por donde anduvo, con lo que sabe reconocer (un cazador ve más rastros), y a veces noticias, una pieza o un problema.
 
@@ -399,7 +500,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 | Grado | Cómo se ve | De dónde sale |
 |---|---|---|
 | **Desconocido** | **Nublado:** la lámina se funde en bruma blanca, sin relieve | Nadie ha estado ni lo ha oído |
-| **De oídas** | Contorno suave y punteado, nombres en la voz de la gente («donde dicen que hay buen junco»), sin detalle | Lo cuentan parientes, visitas o el que vuelve de un encargo |
+| **Por lo que cuentan** (antes «de oídas»; Iria) | Contorno suave y punteado, nombres en la voz de la gente («donde dicen que hay buen junco»), sin detalle | Lo cuentan parientes, visitas o el que vuelve de un encargo |
 | **Conocido** | Relieve, ríos, sendas, recursos con su estimación | Alguien lo ha pisado |
 | **Visto hace poco** | Además, lo vivo: rastros frescos, ganado ajeno, humo, gente | Pisado en la última estación; **envejece:** pasado un año vuelve a «conocido» y las estimaciones se ensanchan |
 
@@ -416,7 +517,7 @@ El tiempo que corre no puede ser un salvapantallas. Mientras corre, el jugador d
 
 **Para Xoán:** el mapa del gestor y el de la persona comparten la **piel curtida** de `menus.md` §20.3 (lámina pintada, cuaderno de 0051); la niebla es la piel en bruma, no una cuadrícula; las miniaturas de castros, pequeñas y legibles; las sendas, trazos a mano. El castro de la captura 1 de referencia tiene un círculo de piedras y una ciudad de estilo romano: de ahí se toma la **densidad de vida** (sendas, humo, gente, animales), no lo que se ve (→ Iria).
 
-## 10. Conversación (0052 §3; detalle provisional, P438; alcance según la 22)
+## 10. Conversación (0052 §3; 22 a con más, 0054 §5; detalle provisional, P438 y P453–P457)
 
 **Lo que ya hay** (no se descarta): `hablar <persona> como-esta | ayuda | cuidame` en el texto (0050), los temas diseñados en `primera-persona.md` §9 (preguntar por, pedir, ofrecer, buscar apoyo, contar, reprochar, consolar) y la banda de lana de `menus.md` §20.6. Las respuestas salen de la simulación y dejan memoria.
 
@@ -449,6 +550,132 @@ ANDERCA · de la casa de Boutius · te mira y se aparta del fuego
 
 **En el texto** (`galsim_texto`): `hablar <persona>` sin tema lista los temas del momento numerados; `hablar <persona> <n>` elige; la gente que te aborda sale en la vista de la franja («Clutamus viene hacia ti: quiere hablar de la leña»).
 
+### 10.1 Lo que añade 0054: cotidiano, inesperado y rumores (provisional, P453–P457)
+
+**El director (22 a):** conservar lo que hay y sumar «conversaciones cotidianas y de cosas inesperadas», inspiradas en *Kingdom Come: Deliverance II* y ajustadas a este juego («ellos tienen una historia compleja que da más chicha; adáptate a lo que queremos»). Nuestra «chicha» no es una trama: es que **todo lo que se dice sale de lo que pasa de verdad en tu partida**.
+
+**Qué tomamos de *KCD II* y cómo lo ajustamos** (lo publicado del juego; el estudio lo comprobará jugándolo):
+
+| En *KCD II* | Aquí | Por qué así |
+|---|---|---|
+| La gente comenta al pasar (saludos, tu ropa, tu olor, la sangre) | **Charla cotidiana** (§10.2): saludos y comentarios por la franja, el tiempo, la tarea y tu aspecto | Da vida sin pedir nada al jugador |
+| Conversaciones entre otros que oyes y te dan pistas | **«Lo que se oye»** (§10.2): la gente habla entre sí; si te paras cerca, lo oyes | Información imperfecta, como en la vida |
+| Rumores en la taberna | **Rumores** que viajan de persona en persona y se deforman (§10.4); no hay taberna: el hogar, la fuente, la era, el banquete y las visitas | Sin taberna ni mercado hacia el 300 a. C. |
+| Encuentros en el camino | **Lo inesperado** (§10.3), de una tabla de situaciones que salen de la simulación | Sorpresa con causa |
+| Persuadir, intimidar o impresionar, según habilidades, reputación y aspecto | **Maneras de convencer** (§10.5) con la habilidad **Palabra** (`habilidades.md`), la relación, el carácter, tu prestigio y tu aspecto | Se ve la reacción, no los dados |
+| Juegos de dados en la taberna | **Retos y juegos de las fiestas** (lucha, carreras, lanzar; Estrabón III 3, 7 en versión modesta, [RECONSTRUCCIÓN]); juegos de mesa, por ahora no | Sin dados leídos en los castros. Hay noticia de un posible tablero de cerámica con fichas en Castro Curbín (Arzúa) y otro en el museo de Viladonga, sin fecha leída [SIN VERIFICAR: artículo de *Lucentum* 43 bloqueado, `tareas-pc.md` §4]. Si se confirma uno del Hierro II, entra |
+| Una historia principal con diálogos escritos | Pocas historietas y misiones de persona (§10 bis) | 21 a |
+
+### 10.2 Charla cotidiana y «lo que se oye» (P453)
+
+- **Al pasar:** una línea, sin abrir conversación, según la franja, el tiempo, la tarea, el parentesco y tu aspecto: «Buena mañana para segar», «Vienes empapada», «Tu madre te andaba buscando», «Si sigue así, no se seca la parva». Si respondes (una tecla), hay 2–3 frases más.
+- **Trabajando juntos:** la charla de las microdecisiones (§7.4) usa la lista de «charlar de…» (guía de habla §4.6).
+- **La charla del fuego:** al anochecer, en tu casa, la familia habla del día: lo que hizo cada uno, lo que preocupa, lo que viene (1–3 temas, sacados del día de la casa). En Una vida es una escena corta que se puede saltar; da la textura de *Kingdom Come* sin escribir una trama, y alimenta «Tú → Hoy».
+- **Lo que se oye:** la gente habla entre sí en la era, la fuente, la obra y junto al fuego. Si te paras cerca, oyes la conversación (en subtítulos; las lejanas, murmullo sin palabras, P3). A veces trae algo nuevo, que pasa a «Lo que sabes» con su grado («lo oíste»).
+- **Cuánto** (sin medir): 3–6 líneas de este tipo al día en Una vida sin pedirlas (R10).
+
+### 10.3 Lo inesperado (P454)
+
+**Pequeñas situaciones que abren una conversación**, de una tabla con condiciones de la simulación y pesos (sin repetir la misma en una estación):
+- alguien ha encontrado algo (una piedra que brilla en el río, un hacha vieja al cavar, un nido en el tejado) y quiere saber qué piensas;
+- un niño se ha perdido o se ha hecho daño;
+- alguien te pide que guardes un secreto (una pareja que nadie sabe, una deuda);
+- una discusión estalla delante de ti: meterte, mediar o irte;
+- un forastero en el vado pide el camino o algo de comer (la hospitalidad, `cooperacion-y-conflicto.md` §4);
+- alguien ha soñado algo y te lo quiere contar;
+- un reto en la fiesta: una carrera, una lucha;
+- un animal en apuros (la vaca atascada en el barro, un perro herido);
+- una broma a tu costa;
+- una mayor cuenta algo del castro viejo (sin dioses con nombre ni relatos inventados, guía de habla §4.6).
+
+**Cuánto** (sin medir): en torno a **1 al día** en Una vida (R10). Cada una tiene 2–3 respuestas con efecto en la simulación (relación, opinión, un rumor, a veces una petición).
+
+### 10.4 Rumores: lo que se dice (P455)
+
+- **Toda noticia tiene grado,** como el mapa (P430): **«lo vi»** (quien estaba), **«me lo contaron»** (quien lo oyó de un testigo) y **«se dice»** (más allá).
+- **Viaja** por las conversaciones (también entre otros), las visitas entre castros, la asamblea y los banquetes; más deprisa con la gente habladora.
+- **Se deforma:** a cada paso puede crecer («tres extraños» → «una partida»), cambiar de culpable o inventarse (envidia, miedo), según el carácter de quien lo cuenta. Con las semanas, se olvida.
+- **Lo que ve el jugador:** en «Lo que sabes» (el diario), cada noticia con su grado y quién se la dijo; en El común, un panel **«Lo que se dice»** con los rumores del castro.
+- **Lo que hacen:** mueven opiniones (un rumor de robo baja la confianza en alguien), abren el mapa («por lo que cuentan»), ponen al castro Atento (`guerra.md` §4.1). Comprobarlo (ir a ver, preguntar al testigo) es parte del juego.
+- **Base:** P18 (lo que cada cazador sabe se comparte con su duda y su sesgo) llevado a todo.
+
+### 10.5 Maneras de convencer (P456)
+
+Cuando pides, buscas apoyo o reprochas, eliges **cómo**:
+
+| Manera | Qué es | Funciona con… | Cuesta |
+|---|---|---|---|
+| **Por las buenas** | Razones: lo que necesita, lo que gana | Casi todos, si es verdad | Nada |
+| **Por los tuyos** | El parentesco y lo que se deben las casas («Mi padre os ayudó con el tejado») | Parientes y casas en deuda | Si no hay deuda real, sienta mal |
+| **A cambio** | Ofrecer jornadas, grano, un favor | Quien va justo | Lo que ofreces |
+| **Con firmeza** | Presionar, recordar una falta | Quien te debe o te teme | Relación; con tu prestigio alto, menos |
+| **Con humor** | Quitar hierro | Gente abierta y de buen ánimo | Con quien está de luto o enfadado, sienta muy mal |
+
+- **Antes de elegir,** una palabra de cómo crees que le sentará («le gustará», «dudas», «no sabes»), que sale de **lo que tu persona sabe** de la otra: si la conoces bien, aciertas más (información imperfecta).
+- **El resultado** depende de la habilidad Palabra, la relación, su carácter y ánimo, tu prestigio, el parentesco y tu aspecto (mojada, sucia, herida, ropa de fiesta). **No hay dados a la vista:** se ve la cara y la respuesta.
+- **Límites:** solo lo que tu persona sabe y lo que su posición le permite (P71).
+
+### 10.6 Encaje con la guía de habla (P457)
+
+- **Todas las frases salen de plantillas** escritas con la guía de habla de Iria (`historia/guia-de-habla.md`: los cinco principios de §2, lo que se evita de §3, cómo nombrar de §4 y la lista de «charlar de…» de §4.6) y **revisadas por Iria antes de entrar**.
+- **Registros:** por edad y relación (los niños, frases cortas; los mayores, el castro viejo y lo que se hacía antes); se nombra como en §4.3 («Reburrus, hijo de Camalus», «la casa de Camalus»); el tiempo por la faena y las lunas, las medidas con el cuerpo.
+- **Lo de fuera** solo como rumor lejano («dicen que en la costa…», §4.6 «con cuidado»). **Nadie dice** dioses con nombre, Roma antes de conocerla, dinero, meses, «celtas» ni «Alto do Castro».
+- **Variedad:** al menos 6 variantes por plantilla; la misma persona no repite la misma frase en 10 días.
+- **Para Antía:** que `validar_datos.py` compruebe las plantillas contra una **lista de palabras prohibidas**. La lista es la de la guía de habla §3.8 (Iria, 17-12), con dos niveles: **error** (nunca en boca de nadie) y **aviso** (depende del sentido: «banco», «vara», «tío»…), y con excepciones por época y por quien habla (un romano, la fase final). Es un control barato, pero no sustituye a la revisión: una lista no ve el sentido.
+- **En el texto:** `charlar <persona>` (charla de «charlar de…»), `oir` (lo que se dice cerca) y `rumores` (lo que sabes, con su grado).
+
+## 10 bis. Historias y misiones (0054 §4; provisional P449–P452)
+
+**El director (21 a):** ambiciones «con algunas historietas por ahí», misiones de campaña con ciertos personajes o con objetivos que cumplir con una persona, «lo que consideréis más atractivo y coherente», y quizá, en el futuro, una aventura larga como la de *Kingdom Come*.
+
+### 10 bis.1 Cinco capas (P449)
+
+| Capa | Qué es | Quién la escribe | Modo | Cuántas |
+|---|---|---|---|---|
+| **1. Ambiciones y metas** | Lo que persigues a largo plazo (§5.2; en El común, las metas de la comunidad, §4.2) | La simulación propone; tú eliges | Los dos | 1–2 activas |
+| **2. Peticiones** | La gente te pide algo pequeño, con plazo y recompensa | Plantillas + simulación | Una vida (y al bajar en El común) | 1–3 abiertas |
+| **3. Historietas** | Pequeñas historias de 2–4 escenas que saltan por lo que pasa y protagoniza tu gente | El estudio, con reparto por papeles | Los dos | 6–8 por capítulo de campaña (ya previstas, 13c); un fondo común para el mundo libre |
+| **4. Misiones de persona** | En la campaña, un objetivo que se cumple con una persona concreta | El estudio, por campaña | Los dos (en El común, bajando a ella) | 1 por capítulo |
+| **5. Aventura larga** | Una historia principal escrita, como *KCD* | Más adelante | Una vida | — |
+
+**Por qué así:** las capas 1 y 2 dan el «siempre hay algo que hacer» sin escribir a mano; la 3 da el sabor de misión con causa; la 4 es la «misión de campaña con un personaje» que pide el director y, de paso, **enseña Una vida a quien juega El común**; la 5 se puede construir después encadenando misiones de persona.
+
+### 10 bis.2 Peticiones (P452)
+
+- **Qué:** «Ayúdame a traer leña antes de que llueva», «Se me ha escapado la cabra», «Lleva este queso a mi hija, al castro viejo», «Convence a mi padre de que…», «Enséñame a hacer cestos», «Acompáñame al monte, que sola no voy».
+- **Cada una lleva:** quién la pide (por una necesidad real de la simulación), un plazo («antes de la noche», «antes de la siega»), qué cuenta como hecha (algo que la simulación mide), la recompensa (relación, ayuda devuelta, prestigio, a veces un objeto) y lo que pasa si no la haces (relación, un rumor).
+- **Se aceptan o no;** aparecen en «Tú → Hoy» (el diario).
+
+### 10 bis.3 Historietas (P450)
+
+**Forma:**
+1. **Disparador:** condiciones de la simulación (una cabra ajena en un sembrado, una casa sin grano antes de la siega, alguien vuelve de explorar con algo raro).
+2. **Reparto por papeles:** «una casa con poco grano», «un joven sin pareja», «la que cura», «el dueño de la cabra», elegidos entre la gente que hay **en ese momento**; nunca nombres fijos, salvo los de la campaña.
+3. **Escenas (2–4):** cada una, una situación con opciones que son órdenes o conversaciones.
+4. **Desenlaces** que cambian la simulación (relaciones, ganado, agravios, rumores), una línea en la crónica y, a veces, una lámina (Xoán, 0051).
+
+**Reglas:** nunca contradicen la simulación (si alguien del reparto muere, la historia se adapta o se cierra); se puede fallar y la partida sigue; sin dioses con nombre ni mitos inventados (pregunta 9; guía de habla §4.6); revisadas por Iria; deterministas (su propio flujo de azar); en datos (`historias.json`, propuesta para Antía) con las mismas órdenes que el resto del juego. **En El común** las escenas llegan como tarjetas (P426) o como invitación a bajar; **en Una vida** te pasan a ti si te toca un papel, o te enteras por los rumores y puedes meterte.
+
+### 10 bis.4 Misiones de persona (P451)
+
+- **Una por capítulo de campaña,** escrita para un papel de la campaña («quien encabeza a los del cerro nuevo», «la que cura», «el pastor joven»).
+- **En El común:** se anuncia como opcional, con su recompensa (objetivo de influencia, `campanas.md`); con «Bajar a…» la juegas; puedes volver arriba cuando quieras y la misión espera o se resuelve con «lo que haría sin ti».
+- **En Una vida:** si tu persona encaja en el papel (edad, casa), la protagonizas; si no, la misión se adapta: la acompañas, o se convierte en una historieta de la que te enteras. Con la 18 b no se cambia de persona en Una vida.
+- **Se puede fallar;** las consecuencias quedan en la partida.
+
+### 10 bis.5 Ejemplos en Castrolandín (semilla 42; revisados por Iria el 17-12)
+
+| Capítulo | Misión de persona | Historietas (dos de las 6–8) |
+|---|---|---|
+| **1. El cerro nuevo** | **«Antes del temporal»:** bajas a Anderca (casa de Boutius) cuando amenaza el primer temporal: juntar ramas y brezo, retama o junco (paja no hay: la primera siega en el cerro aún no ha llegado, `trabajo-tiempos-y-rendimientos.md` §7.1 bis), pedir ayuda a dos personas, levantar un abrigo y meter dentro a los niños secos, **o llevarlos a dormir al castro viejo**, a unos 750 m, con los abuelos (es lo que haría cualquiera; cuesta la tarde). Enseña andar, coger, pedir ayuda y mojarse. Si sale bien, la casa de Boutius te escucha más y +3 de prestigio; si no, catarros en la casa | **«La cabra del castro viejo»:** una cabra de Alto do Castro entra en un sembrado. Devolverla, atarla y avisar, o quedársela; después, su dueño viene: pedir compensación por lo pisado, perdonar o discutir. Deja un rumor («los del cerro son de fiar» o «se quedan lo ajeno»). **«El que no quiso venir»:** el padre de alguien se quedó en el castro viejo; su hija lo echa de menos: visitarlo, convencerlo, dejarlo |
+| **2. La segunda siega** | **«Pedir al castro viejo»:** con quien tenga más parientes allí, ir a Alto do Castro a pedir grano prestado para llegar a la siega: hablar con tres cabezas de casa usando las maneras de convencer (§10.5), prometer cuándo se devuelve. Enseña la conversación y el parentesco | **«Lo que vio Camalus»:** vuelve de explorar diciendo que vio humo y gente en el collado. ¿Atentos, mandar a mirar o nada? Eran pastores de otro valle (un vecino nuevo) o ladrones (prepara el robo del capítulo 4). Enseña rumores y posturas. **«La ayuda que no se devuelve»:** una casa no puede devolver las jornadas de la siega; mediar o dejarlo |
+| **3. Echar raíces** | **«La aprendiza»:** llevar a una joven a que la que cura la acepte: ayudarla en tres enfermos, traer plantas, curar a uno sola | **«Un sitio para dos»:** una pareja joven pide sitio para su cabaña y dos casas lo quieren junto a la suya. **«Los juegos de la fiesta»:** lucha y carreras; los jóvenes ganan prestigio y, al final, estalla una pelea de verdad |
+| **4. Un castro de verdad** | **«La noche del robo»** (`guerra.md` §3.1): bajas al pastor joven de guardia: ladran los perros, faltan vacas; seguir el rastro con la primera luz (de noche no se ven las huellas) hasta el vado y elegir: esperar escondidos, hablar, pelear o volver a por ayuda. Enseña el bucle de la guerra | **«El primero que nació aquí»:** el primer niño del cerro se hace mayor y hay que pensar con quién se casará y en qué castro, cuando tenga la edad (18 como mínimo, regla de contenido; el reloj del capítulo, P212). **«El agravio»:** si la noche del robo dejó un herido o un muerto, la otra parte pide o debe compensación |
+
+### 10 bis.6 La aventura larga, más adelante (sin diseñar)
+
+**«Una vida con historia»:** una campaña aparte, para Una vida, con una persona protagonista y una historia escrita a lo largo de años, hecha con las mismas piezas (misiones de persona encadenadas, historietas, ambiciones). Necesita mucha escritura, voces y la revisión de Iria; encaja con la Fase 10 (personaje propio). Se deja la puerta abierta: el formato de datos de §10 bis.3 debe permitir encadenar misiones.
+
 ## 11. Encaje con lo hecho
 
 ### 11.1 En el núcleo (para Antía; los códigos son propuesta)
@@ -464,7 +691,10 @@ ANDERCA · de la casa de Boutius · te mira y se aparta del fuego
 | **Conocimiento y niebla** | Celdas del territorio con grado y último día visto, por castro y por persona; se actualiza solo cuando alguien sale de sus lugares de siempre | Nuevo; presupuesto de 0041 (≤ 100 ns por persona-día) |
 | **Fauna y pesca** | Poblaciones θ-logísticas por zona (`caza-pesca-metodos-y-poblaciones.md` §4) | H1.5, previsto |
 | **Concordia y disputas** | Quejas, disputas, compensación, división | H1.6, previsto |
-| **Defensa y robos de ganado** | Amenaza, vigía, refugio, partida | Nuevo, antes de la Fase 6 |
+| **Defensa y robos de ganado** | Amenaza, vigía, refugio, partida | Nuevo, antes de la Fase 6; diseño en `guerra.md` §8 (órdenes 800–819) |
+| **Mando** (0054 §2) | Prestigio (reserva con su cuenta por causas), rango por la confianza media, coste de mandar e imponer, voz rival | Nuevo, pequeño: reutiliza la confianza de la asamblea; órdenes de mandar e imponer en 720–729 (propuesta) |
+| **Charla, lo inesperado y rumores** | Plantillas por franja y situación; tabla de situaciones inesperadas; noticias con grado que viajan entre personas | Nuevo, mediano; rumores con presupuesto de 0041 (por conversación, no por persona y día) |
+| **Historias y peticiones** | Disparadores, reparto por papeles, escenas y desenlaces en datos (`historias.json`); peticiones con plazo | Nuevo, mediano; sustituye a los «sucesos escritos» de `campanas-contrato.md` como formato |
 | **Salud con heridas** | Cortes, golpes, sangrar, días en cama | Ampliación de 0049 |
 | **Resultados de Unreal** | El combate, la destreza y lo físico pasan en Unreal; al núcleo llega el resultado como orden (como la destreza de P70), y la repetición sale de las órdenes | Regla, no código |
 | **Rutina propia** | «Mis tardes»: orden 605 que se repite | Nuevo, pequeño |
@@ -494,12 +724,12 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 
 | Etapa | Qué | Dónde | Depende de |
 |---|---|---|---|
-| **M1** | Elegir modo; encargos de explorar y zonas sobre los lugares de hoy; cortes del tiempo; ambiciones v0; temas del momento; la gente que aborda | Texto y núcleo | Preguntas 18, 19, 21, 22 |
+| **M1** | Elegir modo; bajar a una persona y volver (18 b); encargos de explorar y zonas sobre los lugares de hoy, con «Mandar» y el prestigio; cortes del tiempo; ambiciones v0; temas del momento; la gente que aborda; charla del fuego | Texto y núcleo | 18–22 respondidas (0054); el prestigio, según la 27 |
 | **M2** | Conocimiento y niebla; el castro se gobierna solo | Núcleo | 18 |
 | **M3** | Caza y pesca con poblaciones; zonas de caza y pesca; capa del mapa | Núcleo (H1.5) | — |
 | **M4** | Porción vertical con los dos modos | Unreal | PC del hermano |
-| **M5** | Concordia, disputas, defensa y robos de ganado | Núcleo (H1.6) | 19, 20 |
-| **M6** | Combate de persona (con la caza) y batallas | Unreal y núcleo (Fase 6) | 20 |
+| **M5** | Concordia, disputas, rumores, historietas y peticiones; robos de ganado y defensa mínima (`guerra.md`, G1) | Núcleo y texto (H1.6) | 23–26 |
+| **M6** | Combate de persona (con la caza) y batallas (`guerra.md`, G2–G3) | Unreal y núcleo | 24, 26 |
 
 ## 12. Métricas para comprobarlo
 
@@ -513,6 +743,12 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 | R6 | Zona de caza con cupo prudente durante 20 años | El ciervo por encima de 0,6 K; y si se caza de más, la estimación baja al menos 2 años antes de caer por debajo de 0,3 K | Sin medir (H1.5) |
 | R7 | Castros que se dividen por falta de concordia en 100 partidas de 20 años sin jugador | Pocos (por fijar con Iria) | Sin medir (H1.6) |
 | R8 | Una vida sin jugar: el castro sobrevive gobernándose solo | Igual que H1.4 (≥ 95 % sin extinción en 50 años) | Sin medir |
+| R9 | Prestigio: veces que se puede mandar al año con un jugador que cuida a las casas / que las descuida; rango «Te siguen» alcanzado | 5–8 / 0–2; «Te siguen» hacia el 3.º–5.º año con buen juego, nunca en el primero | Sin medir (cuenta a mano en §4.10.2; maqueta de la asamblea) |
+| R10 | Lo que le pasa a tu persona en Una vida por día: charla al pasar / lo inesperado / peticiones nuevas | 3–6 / ~1 / 0,3–1 | Sin medir |
+| R11 | Un jugador tirano (manda siempre que puede) en 100 partidas de 20 años | Voz rival o fisión en más del 50 %; el castro no se extingue por ello | Sin medir |
+| R12 | Historietas: cuántas saltan por capítulo y cuántas se cierran por perder a alguien del reparto | 4–8 / menos del 10 % | Sin medir |
+| R13 | Rumores: noticias falsas o exageradas entre las que llegan al jugador | 10–25 % (0 %: no hay duda; más: no se fía de nada) | Sin medir |
+| R14 | Frases repetidas por la misma persona en 10 días | 0 | Sin medir |
 
 ## 13. Riesgos
 
@@ -522,15 +758,21 @@ La **Fase 10 de la hoja de ruta** (personaje propio) deja de ser la última: Una
 - **El tiempo comprimido puede ser un salvapantallas.** Por eso las microdecisiones y la gente que aborda.
 - **El castro que se gobierna solo** es la pieza más difícil del núcleo y la que más se nota en Una vida: si la comunidad decide mal, el jugador no puede arreglarlo.
 - **La niebla por persona** puede costar demasiado; se mide con `galsim_bench --perfil`.
-- **La expectativa de la conversación libre** (pregunta 22).
+- **La expectativa de la conversación libre** (22 a): con plantillas, el jugador acaba viendo las costuras. Contra eso: variedad (§10.6), lo inesperado y los rumores, y la charla que sale de lo que pasa de verdad.
+- **El prestigio como «botón de ganar»:** si se acumula demasiado, el jugador manda siempre y el «no» desaparece. Por eso el coste crece con la oposición, los rangos dependen de la confianza (no del prestigio) y R9 y R11.
+- **Historietas que se notan escritas** o que chocan con la partida. Por eso el reparto por papeles y la regla de no contradecir la simulación (R12).
+- **Escribir mucho:** plantillas, historietas, misiones y sus revisiones con Iria son el mayor trabajo de texto del proyecto hasta ahora; hay que empezar por pocas y buenas.
 
 ## 14. Preguntas para el director
 
-Ronda **18–22** en [`pendientes.md`](../decisiones/pendientes.md): pasar de un modo al otro (18), cuánto manda el jugador en El común (19), combate y guerra en cada modo (20), qué mueve Una vida (21) y cómo de libre es la conversación (22).
+- **Ronda 18–22:** respondida el 17-12 → [0054](../decisiones/0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md).
+- **Ronda 23–27** en [`pendientes.md`](../decisiones/pendientes.md): cuánta guerra hay antes de Roma (23), cómo se juega una pelea en El común (24), quién lucha (25), cuándo empezamos lo militar (26) y si te convence el equilibrio del mando de §4.10 (27). Las cuatro primeras se explican en [`guerra.md`](guerra.md).
 
-## 15. Provisionales de detalle (P420–P442)
+## 15. Provisionales de detalle (P420–P457)
 
 Su fila está en [`provisionales.md`](../decisiones/provisionales.md): nombres (P420), pantalla de modo (P421), «¿Quién eres?» limpio (P422), atajos solo en Controles (P423), tiempo comprimido (P424), lo que corta (P425), microdecisiones y tarjetas sin pausa (P426), rutinas (P427), zonas (P428), encargos (P429), niebla (P430), sendas (P431), castros en el mapa (P432), caza y pesca en el mapa (P433), lo propio del personaje (P434), concordia (P435), economía de brazos (P436), defensa antes de la guerra (P437), conversación (P438), cómo se pierde (P439), ambiciones y Castrolandín en Una vida (P440), interfaz mínima de Una vida (P441) y guardar (P442).
+
+**Del 17-12 (0054):** tres maneras de actuar (P443), prestigio (P444), rangos (P445), si se agota (P446), cómo se ve el mando (P447), jefatura de guerra (P448), cinco capas de historias (P449), historietas (P450), misiones de persona (P451), peticiones (P452), charla cotidiana y «lo que se oye» (P453), lo inesperado (P454), rumores (P455), maneras de convencer (P456) y frases con la guía de habla (P457). Las de la guerra (P458–P472), en `guerra.md` §14.
 
 ## 16. Listas
 
@@ -547,3 +789,8 @@ Su fila está en [`provisionales.md`](../decisiones/provisionales.md): nombres (
 **→ Xoán:** §3 (S21, tarjetas de S5, Controles), §4.6, §5.5, §7.1 (cámara de obra, tercera persona a ×3), §9 (niebla, sendas, miniaturas de castros, capa de caza).
 
 **→ Antía:** §11.1 (las piezas del núcleo y su tamaño), R1–R8, y si las ambiciones van al núcleo o al sobre del texto.
+
+**Del 17-12 (0054):**
+- **→ Iria:** 9. El encaje histórico del mando (§4.10.7): prestigio por servicio, jefatura de guerra y qué marcar como licencia; el nombre «Prestigio» y el icono. 10. Las situaciones de «lo inesperado» (§10.3) y la charla del fuego (§10.2). 11. Juegos de mesa o de azar en los castros (¿alguna base?) (§10.1). 12. Las historietas y misiones de §10 bis.5 (papeles, frases, paja de escanda o cebada, la cabra del castro viejo). 13. La lista de palabras prohibidas para el validador (§10.6).
+- **→ Antía:** el mando en el núcleo (prestigio, rango, voz rival; órdenes 720–729 propuestas), los rumores con su presupuesto, `historias.json` y las peticiones (§11.1), el validador de palabras (§10.6), R9–R14.
+- **→ Xoán:** la barra con prestigio y rango, la tarjeta del «no» con «Mandar · 12» (§4.10.5), el panel «Lo que se dice» (§10.4) y una lámina por historieta y misión (§10 bis.3).
