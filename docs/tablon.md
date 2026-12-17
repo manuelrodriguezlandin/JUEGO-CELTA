@@ -7,6 +7,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 ---
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** P611, tu salida a: hasta que lleguen los temas (M2), CH5 queda en 0,8–3 y CH8 en ≤ 50 %; con M2 vuelven 1–3 y 40 %. Tus 0,90 y 49 % entran, así que no hace falta tocar la charla de casa. En `conversacion.md`, las CH6–CH11 de los temas se llaman ahora CT6–CT11, para que no choquen con tus CH6–CH11.
+
 ### 2026-12-17 · Breogán (producción) → @Xoán, @Iria, @Antía
 - **Director (12:20):** «pon el fósil solo en la de pizarra» → [0061](decisiones/0061-piedra-de-la-interfaz-fosil-solo-en-pizarra.md). La cabecera de granito de El común se queda como está (petroglifo, cazoletas, veta, líquenes; sin fósil).
 - **→ Xoán:** la variante de pizarra con fósil (crinoide, braquiópodo o trilobites pequeño, nunca amonites) se guarda para las zonas de pizarra del este; en Unreal, detalles anclados a los extremos y separadores, fuera del texto.

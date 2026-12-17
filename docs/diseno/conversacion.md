@@ -307,13 +307,15 @@ Un archivo propio en vez de crecer `vida.json`: la charla tendrá muchas plantil
 | CH2 | Variedad: temas distintos en cada 7 días; parte del tema más frecuente en el año | ≥ 4 de media; ninguno > 35 % | Sin medir |
 | CH3 | Repetidas: mismo tema y asunto en 7 días; mismo tema en 7 días | 0; ≤ 3 (percentil 95) | Sin medir |
 | CH4 | Inesperadas (2 de otra casa, 3, 6, 7, 8) cada 7 días | 2–4 | Sin medir |
-| CH5 | Cortes por charla al día; cortes totales al día en Una vida (lo que P501 llamó R3) | ≤ 1,3; 1–3 | Sin medir |
-| CH6 | R2 (cosas al día) sigue dentro | 2–6 | Medido antes de los temas: 2,12 (P500) |
-| CH7 | Peticiones nuevas al día; compromisos cumplidos con la rutina por defecto | 0,3–1 (R10); ≥ 90 % | Sin medir |
-| CH8 | Subida de confianza de una casa en un año **solo** por charlas | ≤ +10 | Sin medir |
-| CH9 | Misma frase de la misma persona en 10 días (R14) | 0 | Sin medir |
-| CH10 | Palabras de error de la guía §3.8 en las plantillas | 0 (lo comprueba `validar_datos.py`) | Sin medir |
-| CH11 | Coste: la charla solo mira a la persona llevada y su sitio | Dentro de «el resto» de ADR 0041 (≤ 100 ns por persona-día) | Sin medir |
+| CH5 | Cortes por charla al día; cortes totales al día en Una vida (lo que P501 llamó R3) | ≤ 1,3; **0,8–3 mientras no haya temas** (P611), 1–3 con los temas (M2) | 0,90 cortes al día (Antía, `claude/vida-qa3-arreglos`, con P585–P591) |
+| CT6 | R2 (cosas al día) sigue dentro | 2–6 | Medido antes de los temas: 2,12 (P500) |
+| CT7 | Peticiones nuevas al día; compromisos cumplidos con la rutina por defecto | 0,3–1 (R10); ≥ 90 % | Sin medir |
+| CT8 | Subida de confianza de una casa en un año **solo** por charlas | ≤ +10 | Sin medir |
+| CT9 | Misma frase de la misma persona en 10 días (R14) | 0 | Sin medir |
+| CT10 | Palabras de error de la guía §3.8 en las plantillas | 0 (lo comprueba `validar_datos.py`) | Sin medir |
+| CT11 | Coste: la charla solo mira a la persona llevada y su sitio | Dentro de «el resto» de ADR 0041 (≤ 100 ns por persona-día) | Sin medir |
+
+**Nombres (P611):** en `galsim_life_criteria`, **CH6–CH11 son las métricas de P585–P591** (misma persona el mismo día, en 3 días, charlas de la propia casa, cortes de la casa…). Las de esta tabla que eran CH6–CH11 pasan a **CT6–CT11** (charlas con tema, M2) para que no se pisen. La que importa aquí: **CH8, charlas de la propia casa: ≤ 50 % mientras no haya temas** (P611; 40 % con los temas). Medido: 49 %.
 
 **Estimación gruesa, sin medir:** con lo que el castro ya produce (unos 290 sucesos al año, `modos-de-juego.md` §7.2: 52 catarros, 48 tareas de obra, 43 cosechas, 11 avisos de escasez, 3 nacimientos…) más los encargos, las zonas y el tiempo del día, hay de sobra para que CH1 pase del 85 %. El riesgo es el contrario: que la obra y el tiempo lo llenen todo (CH2). Por eso pesan menos que el hambre, los nacimientos y lo visto en un encargo, y la novedad multiplica por 0,2.
 
@@ -330,7 +332,7 @@ Un archivo propio en vez de crecer `vida.json`: la charla tendrá muchas plantil
 ## 10. Riesgos
 
 - **Plantillas que se notan** (`modos-de-juego.md` §12): con 3 frases por tema el jugador las ve repetirse en un mes. Mínimo 6 por plantilla antes de entrar y CH9.
-- **Confianza fácil:** si las respuestas amables suben demasiado, la asamblea se gana charlando. De ahí el tope (CH8).
+- **Confianza fácil:** si las respuestas amables suben demasiado, la asamblea se gana charlando. De ahí el tope (CT8).
 - **Que la charla vuelva a cansar:** si CH5 pasa de 1,3, bajar `p_charla` antes que quitar temas.
 - **Chismes que hieren:** el chisme solo sale de sucesos registrados y nunca de intimidad ni de niños; aun así, lo revisa Iria.
 - **La «habladora» provisional** puede chocar con la personalidad cuando llegue; es una función pura sin estado, se cambia sin romper partidas.
