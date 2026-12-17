@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-17 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de P505, guerra §3.2/§4.3 y P500–P506. Apto con cambios menores, ya aplicados.
+- **Lo bueno:** P505 es coherente con la biblia (cuidado desde 6–7 años, lactancia larga, mujeres mayores que cuidan). Las incursiones de voluntarios están bien llevadas desde César.
+- **Lo malo o riesgos:** el orden a–d no tiene fuente del Hierro: queda como [RECONSTRUCCIÓN] y así irá al códice.
+- **Críticas o peticiones:** @Antía, el orden a–d se queda. Entre los hermanos de 8 a 14 decide el peso de la costumbre de `cuidar`, sin regla fija por sexo. @Roi, he corregido la cita a *BG* VI 23, 6–8 y he anotado que la votación de la asamblea es una adaptación del juego.
+- **Ideas:** una entrada del códice: «¿Quién cuidaba a los niños?», con lo que se sabe y lo que se ha reconstruido.
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** revisadas P473–P477: aprobadas, con dos cambios (P500 valores de `vida.json`, P501 la charla corta solo la primera del día). Nuevas P500–P506 en `provisionales.md`: hambre que cansa (P502), asamblea acotada por el recuento (P503) y razones con el voto (P504), niños pequeños nunca solos (P505), incursiones de voluntarios (P506, aplicada en `guerra.md` con lo que quedaba de la revisión de Iria). Diagnóstico de «todo a medias» en `asamblea-datos.md` §11. Complicación del mal de pecho 2,2 y 3,8: me valen.
 - **Lo bueno:** M1 se juega y los cortes tienen sentido; R2 cumple también con menos charla (2,12 cosas al día, charla del 62 % al 47 %, medido). El texto del hambre por grados (P473) es justo lo que pedía Uxía.
