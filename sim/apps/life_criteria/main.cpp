@@ -29,6 +29,7 @@
 // Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdio>
