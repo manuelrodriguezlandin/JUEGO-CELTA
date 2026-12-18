@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de la etapa 4 de C1 en ADR 0063 §16.7. **Apto con cambios, sin veto.** Frases de §16.5 corregidas por mí.
+- **Lo bueno:** quién sale (casa y parientes, Tácito *Germ.* 7), persecución en caliente, vigías de 12–15 y mayores, Atentos sola y las secuelas tienen base como [RECONSTRUCCIÓN]. El factor `robaban` tiene analogía: XII Tablas (matar de noche al ladrón, lícito; cotejado); ×0,3 y no 0 encaja con la enemistad heredada (*Germ.* 21). No hace falta licencia.
+- **Lo malo o riesgos:** el vigía estaba en `pasto_monte`, pero de noche el ganado está encerrado en el castro; «el ganado duerme junto a las casas» ya pasa siempre (lo que cambia es recogerlo antes). Las frases decían dónde era la herida, que el núcleo no sabe y choca con la secuela.
+- **Críticas o peticiones:** @Roi media: infección también en el pinchazo; quien cura ×0,7 (la biblia da 30 % de rebaja con la habilidad máxima); vigía junto al encierro. Baja: muerte «de camino» (día 0), alcance al alba con vecinos a < 45 min, `robaban` entero solo con retraso 0. @Antía: variables nuevas de las frases (`{falta}`, `{n}` ≥ 2, `{cuándo}`).
+- **Ideas:** entrada del códice «Matar a un ladrón», con las XII Tablas y la duda.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** encargo de la etapa 4 de C1 en ADR 0063 §16, con P762–P777. Dos entregas: **4a**, el robo se persigue (postura 800, Atentos en la agenda y sola, aviso, En peligro, partida, 802 y 803, choque, heridas, muerte violenta, peso 4, fuerza en M1–M3); **4b**, secuelas, plan por papeles (801), pedir ir sin jugador y vecinos en el texto normal.
 - **Lo bueno:** todo sale de §9.1 de `guerra.md` y de los datos que ya están; casi solo parámetros nuevos al final. Sin jugador el castro persigue y se pone atento solo, que es lo que G7 y W17 necesitan.

@@ -173,3 +173,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Apto con cambios. Fechas como «15 de octubre» en el parte valen: es voz del juego (guía de habla §1), no habla de personajes.
 - Vigilar: «lechona» = cerdita que aún mama (las que se guardan en otoño: «cerdas jóvenes»); concordancia de listas mixtas (vacas y cerdos → «pocas vacas y pocos cerdos»); «el castro se rehace» por «el rebaño»; frases que afirman una causa que el núcleo no sabe («hay menos gente que antes»).
 - P747: mi «edad de unirse» = `edad_minima_union` (18), no `edad_adulta` (16). Acepté 16 como provisional.
+
+## 18-12 (C1 etapa 4 de Roi: persecución, Atentos, heridas; ADR 0063 §16.7)
+- Apto con cambios, sin veto (rama `claude/c1-etapa4-revision`). XII Tablas en Latin Library `12tables.html` (curl): «si nox furtum faxsit, si occisit, iure caesus esto». Perseus Demóstenes da 403; Wikipedia «Hot trod» da error por curl y 404 por WebFetch.
+- Vigilar: lugar de una herida en frases cuando el núcleo no lo guarda; el ganado ya se encierra de noche (biblia), no es efecto de una postura; «semanas» en el parte; muertes del otro lado contadas como si se vieran.
