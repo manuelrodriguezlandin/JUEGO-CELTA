@@ -1010,10 +1010,10 @@
       "id": "vecino_media_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.3,
+      "valor": 0.15,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Un vecino cercano se ofrece a mediar en un B que llega a M2 sin arreglo (15–50 %, P602)."
+      "nota": "Un vecino cercano se ofrece a mediar en un B que llega a M2 sin arreglo (15–50 %, P602; 0,15 desde P752: con 0,3 salían 0,36 mediaciones al año y CF19 pide 0,1–0,3)."
     },
     {
       "id": "vecino_media_mult",
@@ -1104,6 +1104,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Hambre que suma un vecino robado por otro hasta la siega si no le devuelven ni le compensan (P717; §8.4)."
+    },
+    {
+      "id": "venganza_pago_menores",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Cabezas menores (ovejas y, si faltan, cabras) que paga la casa que fue a por lo suyo cuando la venganza acaba en compensación; primero esa casa y luego sus parientes, nunca una vaca (P750; ADR 0063 §14). Solo para la venganza: §5.5 no cambia para lo demás."
     }
   ]
 }

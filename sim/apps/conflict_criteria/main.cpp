@@ -22,9 +22,10 @@
 //    chains of more than 3 links < 5 %; CF12 open conflicts with our castro
 //    at once (mean <= 2, max <= 5, none above conflictos_abiertos_max with a
 //    neighbour); CF24 heads back to their house (cattle x3): B 45-65 %, C
-//    35-55 %, never more than stolen; CF23 games ending with a pair of
-//    neighbours still in a break (its account open, P714) <= 30 % (the games
-//    with a grave break, forgotten in 20-30 years, shown apart).
+//    35-55 %, never more than stolen; CF23 (P751) games ending with a pair
+//    of neighbours still in a break (its account open, P714) <= 30 %, at 10
+//    and at 50 years (the games with a grave break, forgotten in 20-30
+//    years, shown without a limit).
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -369,9 +370,9 @@ int main(int argc, char** argv) {
                     pct(calm.returned[conflict_scale::kB], calm.stolen[conflict_scale::kB]),
                     pct(calm.returned[conflict_scale::kC], calm.stolen[conflict_scale::kC]),
                     static_cast<long long>(calm.returned_too_much));
-        std::printf("  CF23 partidas con un par de vecinos en ruptura grave (20–30 años): %.1f %% (<= 30); con cuenta de "
-                    "ruptura abierta al final: %.1f %%\n",
-                    pct(calm.grave_break_games, calm.games), pct(calm.open_break_games, calm.games));
+        std::printf("  CF23 partidas con un par de vecinos en ruptura al final (cuenta abierta): %.1f %% (<= 30, a 10 y a "
+                    "50 años, P751); con alguna ruptura grave (20–30 años, sin límite): %.1f %%\n",
+                    pct(calm.open_break_games, calm.games), pct(calm.grave_break_games, calm.games));
         std::printf("  mediaciones de un vecino al año: %.2f; venganzas contra nosotros: %.2f al año, pagadas %lld, "
                     "cabezas sin pagar %lld\n",
                     per_year(calm.mediations, calm.years), per_year(calm.revenges, calm.years),
@@ -402,10 +403,10 @@ int main(int argc, char** argv) {
                     calm.open_max <= 5 && calm.over_cap == 0);
         verdict("CF24 devolución (B 45–65 %, C 35–55 %, nunca más de lo robado)",
                 b24 >= 45 && b24 <= 65 && c24 >= 35 && c24 <= 55 && calm.returned_too_much == 0);
-        // «En ruptura para siempre»: nothing lasts for ever in 3a (P713, P714);
-        // checked as a pair still in a break at the end (its account open);
-        // the grave breaks (20-30 years) are shown for Roi.
-        verdict("CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas)",
+        // P751: a pair still in a break at the end (its account open), at 10
+        // and at 50 years (run it with --anios 50); the grave breaks (20-30
+        // years) are shown without a limit (they are the news).
+        verdict("CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
                 pct(calm.open_break_games, calm.games) <= 30.0);
     }
     return ok ? 0 : 1;

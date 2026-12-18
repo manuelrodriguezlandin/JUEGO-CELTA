@@ -256,6 +256,7 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"compensacion_robo_menores", "cabezas", &ConflictParams::offence_small_heads, nullptr, 0, 10},
     {"regalo_mediador_dias", "dias", &ConflictParams::mediator_gift_days, nullptr, 0, 30},
     {"hambre_robado", "hambre", &ConflictParams::robbed_hunger, nullptr, 0, 100},
+    {"venganza_pago_menores", "cabezas", &ConflictParams::revenge_small_heads, nullptr, 0, 10},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {

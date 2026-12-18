@@ -156,8 +156,9 @@ std::string TextGame::conflict_event_line(const Event& e) const {
     if (e.kind == event_kind::kConflictOpened) return capital(fuera) + " reclaman a " + casa + " " + blows + ".";
     switch (conflict_value::outcome_of(e.value)) {
         case conflict_code::kCompensation: {
-            if (count(c->paid) == 0) return capital(casa) + " no tenía con qué pagar " + to(fuera) + " " + blows + ".";
-            return capital(casa) + " dio " + some_heads(c->paid) + " " + to(fuera) + " " + blows +
+            // P750: two small heads, never a cow; the people pay, not the house (Iria's style).
+            if (count(c->paid) == 0) return "Los de " + casa + " no tenían con qué pagar " + to(fuera) + " " + blows + ".";
+            return "Los de " + casa + " dieron " + some_heads(c->paid) + " " + to(fuera) + " " + blows +
                    (c->missing > 0 ? "; no tenían con qué pagarlo todo." : ".");
         }
         // Antía's lines, reviewed by Iria (18-12-2026).

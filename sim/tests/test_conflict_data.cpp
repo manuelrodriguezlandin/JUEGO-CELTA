@@ -127,6 +127,8 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     CHECK(d.params.settle_price_life == 25);
     CHECK(d.params.vote_kin_stance == Fixed::ratio(1, 2));
     CHECK(d.params.vote_party_pull == Fixed::zero());
+    CHECK(d.params.revenge_small_heads == 2);  // P750
+    CHECK(d.params.neighbour_mediates == Fixed::ratio(15, 100));  // P752
 
     const auto parse = [](const std::string& text) { return conflicts_from_json(parsed(text)); };
     CHECK(parse(read_file(kDataDir + "/conflictos.json")).data->fingerprint == d.fingerprint);
@@ -134,6 +136,10 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     CHECK_FALSE(parse(with("conflictos.json", "\"golpe\": 0.55", "\"golpe\": 0.5")));
     CHECK_FALSE(parse(with("conflictos.json", "\"apartar\": 3", "\"nada\": 3")));
     CHECK_FALSE(parse(with("conflictos.json", "\"disparador\": \"fiesta\"", "\"disparador\": \"boda\"")));
+    // P750: the revenge's payment, missing or out of range.
+    CHECK_FALSE(parse(with("conflictos.json", "\"id\": \"venganza_pago_menores\"", "\"id\": \"hambre_robado\"")));
+    CHECK_FALSE(parse(with("conflictos.json", "\"unidad\": \"cabezas\",\n      \"valor\": 2,",
+                           "\"unidad\": \"cabezas\",\n      \"valor\": 11,")));
     CHECK_FALSE(parse(with("conflictos.json", "\"peso\": 4,", "\"peso\": 3,")));  // weight 3 twice
     CHECK_FALSE(parse(with("conflictos.json", "\"valor\": 25,", "\"valor\": 12,")));  // life cheaper than grave
 }

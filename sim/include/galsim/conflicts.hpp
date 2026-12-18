@@ -21,8 +21,8 @@
 //
 // What an outcome moves (P711, P712, P715, P717, P721): the heads that come
 // back (all, all and one small head more, half rounded up, or none), the
-// payment of a revenge (1 cow or 2 small heads from the house that went, then
-// its kin houses), the fame before the neighbour, the distrust of the pair
+// payment of a revenge (venganza_pago_menores small heads, never a cow, P750,
+// from the house that went, then its kin houses), the fame before the neighbour, the distrust of the pair
 // (each part fading in a straight line until its forgetting, P713), the open
 // account after a break (P714), the revenge a fight opens and the theft a
 // revenge's fight brings.

@@ -19,8 +19,6 @@ constexpr std::uint64_t kPurposeOpen = 1;  // the first due day of a conflict
 constexpr std::uint64_t kPurposeStep = 2;  // a moment of a conflict on a day
 constexpr std::uint32_t kMaxConflicts = 1'000'000;  // a save refuses more
 constexpr std::uint32_t kMaxClaims = 64;
-// P715: without cattle, a cow of a revenge is paid with this many small heads.
-constexpr std::int32_t kSmallPerCow = 2;
 // P721: a payment nobody could finish leaves this much more distrust.
 constexpr std::int32_t kUnpaidDistrust = 10;
 
@@ -525,11 +523,9 @@ void ConflictSystem::settle_theft(World& world, Conflict& c, std::uint8_t outcom
 }
 
 void ConflictSystem::pay_revenge(World& world, Conflict& c) {
-    // P715, P721: §5.5 for its weight (3: one cow; without cows, two small
-    // heads each), from the house that went, then its kin houses.
-    const Compensation& comp = data_.compensation[std::clamp<std::size_t>(c.weight, 1, conflict_code::kWeights) - 1];
-    std::int32_t owe_cattle = comp.pays_in == conflict_code::kPayCattle ? comp.typical_min : 0;
-    std::int32_t owe_small = comp.pays_in == conflict_code::kPaySmall ? comp.typical_min : 0;
+    // P750 (was P715): venganza_pago_menores small heads, sheep and then
+    // goats, never a cow; from the house that went, then its kin houses (P721).
+    std::int32_t owe_small = data_.params.revenge_small_heads;
     const std::vector<HouseFood> houses = food_->houses(world, settlement_);
     const PersonId payer = current_house(world, c.house);
     std::vector<const HouseFood*> order;
@@ -567,8 +563,6 @@ void ConflictSystem::pay_revenge(World& world, Conflict& c) {
         }
         it->second[k] += n;
     };
-    for (const HouseFood* h : order) take(*h, food_code::kCattle, owe_cattle);
-    owe_small += owe_cattle * kSmallPerCow;
     for (const HouseFood* h : order) {
         take(*h, food_code::kSheep, owe_small);
         take(*h, food_code::kGoat, owe_small);

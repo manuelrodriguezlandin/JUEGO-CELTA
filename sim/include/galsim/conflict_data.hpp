@@ -348,6 +348,7 @@ struct ConflictParams {
     std::int32_t offence_small_heads = 1;  // compensacion_robo_menores
     std::int32_t mediator_gift_days = 1;  // regalo_mediador_dias
     std::int32_t robbed_hunger = 5;  // hambre_robado
+    std::int32_t revenge_small_heads = 2;  // venganza_pago_menores (P750)
 };
 
 struct ConflictData {

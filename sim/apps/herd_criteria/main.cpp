@@ -41,8 +41,10 @@
 //    galsim_conflict_criteria --anios 50 --comprobar.
 //  - G8 (P694): without neighbours, heads per mouth at the end between 80 %
 //    and 130 % of the level (mean of the games).
-//  - G9 (P708): in no set does a castro go, in a species, from "rebuilds" to
-//    "surplus" in the next autumn (0 cases).
+//  - G9 (P708, P753): in no set does a castro go, in a species, from
+//    "rebuilds" to "surplus" in the next autumn (0 cases); the cases with
+//    heads given back by a conflict since the autumn before go apart (at
+//    most 1 per species in 100 games).
 // Output in Spanish; doubles only for the report.
 
 #include <algorithm>
@@ -56,6 +58,7 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/scenario.hpp"
@@ -107,6 +110,10 @@ struct Game {
     // surplus) and the rebuilt -> surplus cases.
     std::array<int, kS> last_autumn{};
     std::array<std::int64_t, kS> rebounds{};
+    // P753: the cases with heads given back by a conflict (event 55, returned
+    // or the offence's head) since the autumn before, apart.
+    std::array<std::int64_t, kS> rebounds_back{};
+    std::uint8_t back_since_autumn = 0;
 };
 
 double weighted(const HouseFood& h) {
@@ -231,6 +238,16 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                     below.emplace_back(e.subject, herd_value::short_of(e.value));
                 }
             }
+            if (e.kind == event_kind::kCompensationPaid) {
+                const auto what = static_cast<std::uint8_t>((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF);
+                if (what == conflict_value::kReturned || what == conflict_value::kOffence) {
+                    for (std::size_t k = 0; k < kS; ++k) {
+                        if (((static_cast<std::uint64_t>(e.value) >> (8 * k)) & 0xFF) != 0) {
+                            g.back_since_autumn = static_cast<std::uint8_t>(g.back_since_autumn | (1U << k));
+                        }
+                    }
+                }
+            }
             if (e.kind == event_kind::kHerdSurplus && e.object == castro) {
                 for (std::size_t k = 0; k < kS; ++k) g.surplus[k] += (e.value >> k) & 1;
                 castro_mask = static_cast<std::uint8_t>(castro_mask | static_cast<std::uint8_t>(e.value & 0xF));
@@ -245,8 +262,15 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                 const unsigned kept_k = (static_cast<unsigned>(castro_kept) >> k) & 1U;
                 const unsigned thinned = (static_cast<unsigned>(castro_mask & ~castro_kept) >> k) & 1U;
                 const int state = kept_k != 0 ? 1 : (thinned != 0 ? 2 : 0);
-                if (g.last_autumn[k] == 1 && state == 2) ++g.rebounds[k];
+                if (g.last_autumn[k] == 1 && state == 2) {
+                    if (((static_cast<unsigned>(g.back_since_autumn) >> k) & 1U) != 0) {
+                        ++g.rebounds_back[k];
+                    } else {
+                        ++g.rebounds[k];
+                    }
+                }
                 g.last_autumn[k] = state;
+                g.back_since_autumn = static_cast<std::uint8_t>(g.back_since_autumn & ~(1U << k));
             }
         }
         // G5 (P705): each dowry over the castro's herd that day (before it).
@@ -436,18 +460,21 @@ double cycle_worst(const Summary& s, bool print) {
     return worst;
 }
 
-// G9: rebuilt -> surplus in the next autumn, per species, over the games.
-std::array<std::int64_t, kS> rebounds(const std::vector<Game>& games) {
+// G9: rebuilt -> surplus in the next autumn, per species, over the games
+// (with heads given back by a conflict in between, apart: P753).
+std::array<std::int64_t, kS> rebounds(const std::vector<Game>& games, bool back) {
     std::array<std::int64_t, kS> out{};
     for (const Game& g : games) {
-        for (std::size_t k = 0; k < kS; ++k) out[k] += g.rebounds[k];
+        for (std::size_t k = 0; k < kS; ++k) out[k] += back ? g.rebounds_back[k] : g.rebounds[k];
     }
     return out;
 }
 
-void print_rebounds(const std::array<std::int64_t, kS>& r) {
+void print_rebounds(const std::array<std::int64_t, kS>& r, const std::array<std::int64_t, kS>& back) {
     std::printf("  G9, «se rehace» y al otoño siguiente «sobra» (casos):");
     for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %lld", kNames[k], static_cast<long long>(r[k]));
+    std::printf("; aparte, con ganado devuelto por una compensación o una devolución ese año (P753):");
+    for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %lld", kNames[k], static_cast<long long>(back[k]));
     std::printf("\n");
 }
 
@@ -503,10 +530,14 @@ int main(int argc, char** argv) {
     std::vector<std::pair<std::string, bool>> verdicts;
     std::vector<std::string> g7;  // shown only (stage 4)
     std::int64_t total_rebounds = 0;
-    const auto add_rebounds = [&total_rebounds](const std::vector<Game>& games) {
-        const std::array<std::int64_t, kS> r = rebounds(games);
-        print_rebounds(r);
+    bool back_ok = true;  // P753: at most 1 per species in 100 games with a conflict's heads
+    const auto add_rebounds = [&total_rebounds, &back_ok](const std::vector<Game>& games) {
+        const std::array<std::int64_t, kS> r = rebounds(games, false);
+        const std::array<std::int64_t, kS> b = rebounds(games, true);
+        print_rebounds(r, b);
         for (const std::int64_t v : r) total_rebounds += v;
+        const std::int64_t cap = std::max<std::int64_t>(1, static_cast<std::int64_t>(games.size()) / 100);
+        for (const std::int64_t v : b) back_ok = back_ok && v <= cap;
     };
     if (run_base) {
         std::vector<Game> games;
@@ -647,7 +678,9 @@ int main(int argc, char** argv) {
                               "máximo + 0,5 puntos)",
                               in_time && s.growth_excess <= 0.005);
     }
-    verdicts.emplace_back("G9 ningún castro pasa de «se rehace» a «sobra» al otoño siguiente (0 casos)", total_rebounds == 0);
+    verdicts.emplace_back("G9 ningún castro pasa de «se rehace» a «sobra» al otoño siguiente (0 casos; con ganado devuelto "
+                          "por un conflicto, como mucho 1 por especie en 100 partidas, P753)",
+                          total_rebounds == 0 && back_ok);
     if (!check) return 0;
     for (const std::string& line : g7) std::printf("%s\n", line.c_str());
     for (const auto& [name, pass] : verdicts) verdict(name, pass);

@@ -112,7 +112,7 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
     for (const std::int32_t n : open) CHECK(n <= s.neighbours->neighbours().params.open_conflicts_max);
 }
 
-TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721)") {
+TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721, P750)") {
     std::size_t returned = 0;
     std::size_t paid = 0;
     for (std::uint64_t seed = 1; seed <= 6; ++seed) {
@@ -130,9 +130,11 @@ TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721)") {
                 returned += c.returned[0] + c.returned[1] + c.returned[2] > 0 ? 1U : 0U;
             }
             if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain) {
-                const std::int32_t owed = c.outcome == conflict_code::kCompensation ? 2 : 0;  // one cow = two small
-                CHECK(2 * c.paid[food_code::kCattle] + c.paid[food_code::kSheep] + c.paid[food_code::kGoat] + c.missing ==
-                      owed);
+                // P750: venganza_pago_menores small heads (sheep, then goats), never a cow.
+                const std::int32_t owed = c.outcome == conflict_code::kCompensation ? data.params.revenge_small_heads : 0;
+                CHECK(c.paid[food_code::kCattle] == 0);
+                CHECK(c.paid[food_code::kPig] == 0);
+                CHECK(c.paid[food_code::kSheep] + c.paid[food_code::kGoat] + c.missing == owed);
                 paid += c.outcome == conflict_code::kCompensation ? 1U : 0U;
             }
         }

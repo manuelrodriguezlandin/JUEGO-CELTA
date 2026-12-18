@@ -2322,6 +2322,7 @@ CONFLICT_PARAMETERS = {
     "compensacion_robo_menores": ("cabezas", 0, 10, "int"),
     "regalo_mediador_dias": ("dias", 0, 30, "int"),
     "hambre_robado": ("hambre", 0, 100, "int"),
+    "venganza_pago_menores": ("cabezas", 0, 10, "int"),
 }
 
 WAR_PARAMETERS = {
