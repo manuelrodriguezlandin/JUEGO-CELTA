@@ -238,9 +238,15 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                     below.emplace_back(e.subject, herd_value::short_of(e.value));
                 }
             }
+            // 3b: a house that left by a conflict took its herd (and its mouths).
+            if (e.kind == event_kind::kMove && event_kind::move_origin(e.value) == castro &&
+                event_kind::move_reason_of(e.value) == event_kind::move_reason::kConflict) {
+                g.back_since_autumn = static_cast<std::uint8_t>((1U << kS) - 1U);
+            }
             if (e.kind == event_kind::kCompensationPaid) {
                 const auto what = static_cast<std::uint8_t>((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF);
-                if (what == conflict_value::kReturned || what == conflict_value::kOffence || what == conflict_value::kInside) {
+                if (what == conflict_value::kReturned || what == conflict_value::kOffence ||
+                    what == conflict_value::kInside) {
                     for (std::size_t k = 0; k < kS; ++k) {
                         if (((static_cast<std::uint64_t>(e.value) >> (8 * k)) & 0xFF) != 0) {
                             g.back_since_autumn = static_cast<std::uint8_t>(g.back_since_autumn | (1U << k));
@@ -473,7 +479,7 @@ std::array<std::int64_t, kS> rebounds(const std::vector<Game>& games, bool back)
 void print_rebounds(const std::array<std::int64_t, kS>& r, const std::array<std::int64_t, kS>& back) {
     std::printf("  G9, «se rehace» y al otoño siguiente «sobra» (casos):");
     for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %lld", kNames[k], static_cast<long long>(r[k]));
-    std::printf("; aparte, con ganado devuelto por una compensación o una devolución ese año (P753):");
+    std::printf("; aparte, con ganado movido por un conflicto ese año (devolución, compensación o una casa que se va; P753):");
     for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %lld", kNames[k], static_cast<long long>(back[k]));
     std::printf("\n");
 }

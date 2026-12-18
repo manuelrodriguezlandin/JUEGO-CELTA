@@ -2433,15 +2433,6 @@ void AgendaSystem::apply_person_orders(const World& world) {
     for (const PersonId id : touched) recount_carer(world, id);
 }
 
-const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
-    if (id == kNobody || id > plans_.size() || slot >= kSlots) return nullptr;
-    const SlotPlan& entry = plans_[id - 1][slot];
-    return entry.activity == kNone ? nullptr : &entry;
-}
-
-PersonId AgendaSystem::household_of(PersonId id) const noexcept {
-    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
-}
 
 PersonId AgendaSystem::host_of(PersonId id) const noexcept {
     return id == kNobody || id > host_.size() ? kNobody : host_[id - 1];
@@ -2486,9 +2477,6 @@ bool AgendaSystem::wood_runner(PersonId id) const noexcept {
     return std::binary_search(wood_runners_.begin(), wood_runners_.end(), id);
 }
 
-std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
-    return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
-}
 
 const ZoneSlotDay* AgendaSystem::zone_day(std::uint32_t zone, std::size_t slot) const noexcept {
     return zone != 0 && zone <= zone_day_.size() && slot < 2 ? &zone_day_[zone - 1][slot] : nullptr;

@@ -499,4 +499,19 @@ private:
     std::vector<Expected> expected_;            // derived, not saved
 };
 
+// Read per person and day by the systems after the agenda (inline: 0041).
+inline const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
+    if (id == kNobody || id > plans_.size() || slot >= agenda_code::kSlots) return nullptr;
+    const SlotPlan& entry = plans_[id - 1][slot];
+    return entry.activity == agenda_code::kNone ? nullptr : &entry;
+}
+
+inline PersonId AgendaSystem::household_of(PersonId id) const noexcept {
+    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
+}
+
+inline std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
+}
+
 }  // namespace galsim

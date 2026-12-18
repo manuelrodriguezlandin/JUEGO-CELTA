@@ -57,6 +57,7 @@
 // conflicts in id order.
 
 #include <array>
+#include <limits>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -403,8 +404,43 @@ private:
     std::int32_t season_ = -1;                  // season of the counters below
     std::vector<std::uint16_t> zone_slots_;     // by person: slots in a direct zone this season
     std::vector<std::uint16_t> wood_slots_;     // by person: slots bringing wood this season
-    // Scratch of inside_triggers (not saved).
+    // Scratch of inside_triggers (not saved): the house index, and the codes
+    // of the agenda's places and activities it reads (looked up once).
     std::vector<std::int32_t> house_index_;
+    std::array<std::uint8_t, 5> codes_{};
+    bool codes_ready_ = false;
+    std::int32_t alive_year_ = std::numeric_limits<std::int32_t>::min();
+    std::uint16_t alive_ = 0;
+    struct Herder {
+        PersonId id = kNobody;
+        PersonId house = kNobody;
+        std::uint8_t site = conflict_value::kNoSite;
+        std::uint8_t slot = 0;
+    };
+    struct Worker {  // a house in its field today
+        PersonId house = kNobody;
+        std::uint8_t site = conflict_value::kNoSite;
+        std::uint8_t slot = 0;
+    };
+    struct Visitor {  // someone of ours in a site shared with a castro (B)
+        PersonId id = kNobody;
+        PersonId house = kNobody;
+        std::uint8_t site = conflict_value::kNoSite;
+        bool over = false;
+    };
+    struct HouseDay {
+        PersonId house = kNobody;
+        std::int32_t members = 0;
+        std::int32_t adults = 0;
+        std::int64_t zone = 0;
+        std::int64_t wood = 0;
+        std::uint8_t field_site = conflict_value::kNoSite;
+    };
+    std::vector<Herder> scratch_herders_;
+    std::vector<Worker> scratch_workers_;
+    std::vector<Worker> scratch_border_work_;
+    std::vector<Visitor> scratch_visitors_;
+    std::vector<HouseDay> scratch_houses_;
     std::int64_t enabled_day_ = 0;
     std::vector<Conflict> conflicts_;
     std::vector<std::uint32_t> open_;  // ids of the open ones, ascending

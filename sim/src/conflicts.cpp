@@ -1103,6 +1103,11 @@ void ConflictSystem::refresh_aside(World& world) {
             aside_.erase(aside_.begin() + static_cast<std::ptrdiff_t>(i));
             continue;
         }
+        // Its members, once a week (births, weddings and deaths; 0041).
+        if (today % 7 != 0) {
+            ++i;
+            continue;
+        }
         std::vector<PersonId> members = members_of(world, a.house);
         if (members.empty()) {
             for (const PersonId q : a.members) {
@@ -1202,11 +1207,16 @@ void ConflictSystem::inside_triggers(World& world) {
         const Activity* a = ad.find_activity(id);
         return a != nullptr ? static_cast<std::uint8_t>(a - ad.activities.data()) : agenda_code::kNone;
     };
-    const std::uint8_t fields = place_of("campos");
-    const std::uint8_t pasture = place_of("pasto_monte");
-    const std::uint8_t herd = activity_of("pastorear");
-    const std::uint8_t plough = activity_of("labrar");
-    const std::uint8_t sow = activity_of("sembrar_escardar");
+    if (!codes_ready_) {
+        codes_ = {place_of("campos"), place_of("pasto_monte"), activity_of("pastorear"), activity_of("labrar"),
+                  activity_of("sembrar_escardar")};
+        codes_ready_ = true;
+    }
+    const std::uint8_t fields = codes_[0];
+    const std::uint8_t pasture = codes_[1];
+    const std::uint8_t herd = codes_[2];
+    const std::uint8_t plough = codes_[3];
+    const std::uint8_t sow = codes_[4];
     // The site of a place without a zone (§12.2): the first of that place.
     std::array<std::uint8_t, 32> default_site{};
     default_site.fill(conflict_value::kNoSite);
@@ -1215,12 +1225,17 @@ void ConflictSystem::inside_triggers(World& world) {
             if (zd->sites[i].place < default_site.size()) default_site[zd->sites[i].place] = static_cast<std::uint8_t>(i);
         }
     }
-    std::uint16_t alive = 0;
-    if (neighbours_ != nullptr && neighbours_->enabled() && zd != nullptr) {
-        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
-            if (neighbours_->exists(world, n, year)) alive = static_cast<std::uint16_t>(alive | (1U << n));
+    // The castros that exist this year (looked up once a year).
+    if (alive_year_ != year) {
+        alive_year_ = year;
+        alive_ = 0;
+        if (neighbours_ != nullptr && neighbours_->enabled()) {
+            for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+                if (neighbours_->exists(world, n, year)) alive_ = static_cast<std::uint16_t>(alive_ | (1U << n));
+            }
         }
     }
+    const std::uint16_t alive = zd != nullptr ? alive_ : std::uint16_t{0};
     const auto site_of = [&](const ZoneSite*& out, std::uint8_t site) {
         out = zd != nullptr && site < zd->sites.size() ? &zd->sites[site] : nullptr;
     };
@@ -1231,32 +1246,20 @@ void ConflictSystem::inside_triggers(World& world) {
     const auto bump = [](std::uint16_t& n) {
         if (n < 0xFFFF) ++n;
     };
-    // ---- the day's pass: one look at each person of the castro (0041).
-    struct Herder {
-        PersonId id = kNobody;
-        PersonId house = kNobody;
-        std::uint8_t site = conflict_value::kNoSite;
-        std::uint8_t slot = 0;
-    };
-    struct Worker {  // a house in its field today
-        PersonId house = kNobody;
-        std::uint8_t site = conflict_value::kNoSite;
-        std::uint8_t slot = 0;
-    };
-    struct Visitor {  // someone of ours in a site shared with a castro (B)
-        PersonId id = kNobody;
-        PersonId house = kNobody;
-        std::uint8_t site = conflict_value::kNoSite;
-        bool over = false;
-    };
-    std::vector<Herder> herders;
-    std::vector<Worker> workers;
-    std::vector<Worker> border_work;  // B: a field bordering a castro, or a shared pasture
-    std::vector<Visitor> visitors;
+    // ---- the day's pass: one look at each person of the castro (0041). The
+    // lists are members (scratch, not saved) so a day allocates nothing.
+    std::vector<Herder>& herders = scratch_herders_;
+    std::vector<Worker>& workers = scratch_workers_;
+    std::vector<Worker>& border_work = scratch_border_work_;  // B: a field bordering a castro, or a shared pasture
+    std::vector<Visitor>& visitors = scratch_visitors_;
+    herders.clear();
+    workers.clear();
+    border_work.clear();
+    visitors.clear();
     for (const PersonId id : people.living()) {
-        if (all[id - 1].home != settlement_) continue;
+        // The agenda's house first: a flat array, cheaper than the person (0041).
         const PersonId house = agenda_->household_of(id);
-        if (house == kNobody) continue;
+        if (house == kNobody || all[id - 1].home != settlement_) continue;
         bool herding = false;
         bool visiting = false;
         for (std::uint8_t s = 0; s < 2; ++s) {
@@ -1295,18 +1298,15 @@ void ConflictSystem::inside_triggers(World& world) {
                 visitors.push_back(Visitor{id, house, site, z != nullptr && zones_->limit(*z) == zone_code::kWhyQuota});
             }
         }
-        if (with_zones && agenda_->wood_runner(id)) bump(wood_slots_[id - 1]);
+    }
+    if (with_zones) {
+        for (const PersonId id : agenda_->wood_runners()) {
+            if (id >= 1 && id <= all.size() && all[id - 1].home == settlement_) bump(wood_slots_[id - 1]);
+        }
     }
     // ---- built only when a trigger needs them (rare).
-    struct HouseDay {
-        PersonId house = kNobody;
-        std::int32_t members = 0;
-        std::int32_t adults = 0;
-        std::int64_t zone = 0;
-        std::int64_t wood = 0;
-        std::uint8_t field_site = conflict_value::kNoSite;
-    };
-    std::vector<HouseDay> houses;
+    std::vector<HouseDay>& houses = scratch_houses_;
+    houses.clear();
     const auto build_houses = [&]() {
         if (!houses.empty()) return;
         if (house_index_.size() < all.size()) house_index_.resize(all.size(), -1);
@@ -1409,8 +1409,9 @@ void ConflictSystem::inside_triggers(World& world) {
     // in the months with sown fields.
     const ConflictCause& stray = data_.causes[kCauseStrayCattle];
     if (stray.busy_months == 0 || ((static_cast<unsigned>(stray.busy_months) >> month) & 1U) != 0) {
+        // One stream a day for each loop (0041): the lists go in ascending ids.
+        Rng rng = herders.empty() ? Rng(0) : draw(kCauseStrayCattle, 0);
         for (const Herder& h : herders) {
-            Rng rng = draw(kCauseStrayCattle, h.id);
             Fixed chance = p.stray_prob;
             if (People::age_years(all[h.id - 1], today) < p.herder_child_age) chance = chance * p.stray_child;
             if (hungry_castro()) chance = chance * p.hunger_frequency;
@@ -1446,8 +1447,9 @@ void ConflictSystem::inside_triggers(World& world) {
     }
     // ---- the borders (P724): a house that ploughs or sows where another
     // house also has its field; B, a field bordering a castro or a shared pasture.
+    Rng borders_rng = workers.empty() ? Rng(0) : draw(kCauseBorders, 0);
     for (const Worker& w : workers) {
-        Rng rng = draw(kCauseBorders, w.house);
+        Rng& rng = borders_rng;
         if (!rng.chance(p.borders_prob)) continue;
         build_houses();
         std::vector<PersonId> others;
@@ -1465,8 +1467,9 @@ void ConflictSystem::inside_triggers(World& world) {
         });
         grievance(world, std::move(c), rng, 0);
     }
+    Rng border_work_rng = border_work.empty() ? Rng(0) : draw(kCauseBorders, std::uint64_t{1} << 32);
     for (const Worker& w : border_work) {
-        Rng rng = draw(kCauseBorders, std::uint64_t{w.house} | (std::uint64_t{1} << 32));
+        Rng& rng = border_work_rng;
         if (!rng.chance(p.borders_neighbour_prob)) continue;
         const ZoneSite* zs = nullptr;
         site_of(zs, w.site);
@@ -1478,8 +1481,9 @@ void ConflictSystem::inside_triggers(World& world) {
         grievance(world, std::move(c), rng, 0);
     }
     // ---- hunting or fishing in what is shared (B).
+    Rng visitors_rng = visitors.empty() ? Rng(0) : draw(kCauseTrespass, 0);
     for (const Visitor& v : visitors) {
-        Rng rng = draw(kCauseTrespass, v.id);
+        Rng& rng = visitors_rng;
         Fixed chance = p.trespass_prob;
         if (v.over) chance = chance * Fixed::from_int(3);
         if (!rng.chance(chance)) continue;
