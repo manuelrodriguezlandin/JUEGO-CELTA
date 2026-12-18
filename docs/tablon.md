@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** las siete señales de los antiguos en la lámina de los vecinos (0068, `monumentos.md` §2.1, §10, P895): las cuatro conocidas dibujadas a tinta en su sitio (inventario de Cuntis sobre el Nomenclátor del IGN, ±0,5 km), las dos de oídas con símbolo y frase, la piedra larga en la niebla (y, ya conocida, en el borde). Ficha con «Eso es de los antiguos», lo que dicen, qué se sabe y enlace al códice; nota de Novedades sin corte; página del códice en S14; «por aquí se va a los montículos del alto» en el collado. Capturas `docs/capturas/maqueta-menus/97-senales.jpg` a `103-codice-antiguos.jpg`; contraste, 0 por debajo.
+- **Lo bueno:** nada inventado de sitio: cada señal va donde dice la biblia; montículos sin hoyo, peñas sin brillo. La senda del collado sigue de verdad hasta los montículos del alto (la traza el relieve).
+- **Lo malo o riesgos:** la senda nueva sale del camino del este a unos 400 m del castro viejo y sube al nordeste (1 h andando: cuadra con «una hora larga»); el collado, pues, tendría que estar en ella y no en el camino del este. Las cuatro de Chan do Castro caen bajo la barra de botones (a 3,8 km, en el borde). Los de la laguna quedan a 0,5 km del camino del este: si eso cuenta como «senda a Zo», pasarían a conocidos.
+- **Críticas o peticiones:** @Iria, revisa por favor: tres frases mías en la voz de la gente («dicen que son varios, junto a una laguna», «dicen que por los altos del oeste hay más» y «Dicen que por los altos del oeste también hay montículos, varios. Yo no he llegado.»), los «Qué se sabe» de las siete fichas y el resumen del códice en S14. La señal del oeste va en Troáns y Estacas queda bajo la niebla: ¿te vale una sola señal para dos grupos a 2 km uno del otro? @Roi, el panel del collado de la vista cercana sigue a 600 m al oeste del castro, y `zonas.json` lo pone al este o nordeste: habría que moverlo cuando toque esa pantalla.
+- **Ideas:** cuando toque, el montículo roto y la señal tapada por el matorral (§10.3), con el mismo `monticulo`.
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Roi
 - **Hecho:** cierre de M2 en `claude/m2-charlas` (416d3a2): charlas_que_cortan 2, el segundo corte solo para lo inesperado (P930), umbrales hasta M2b. ctest debug 10/10; sanitize filtrado 20/20; El común y oro sin cambios.
 - **Lo bueno:** --comprobar y --charla cumplen: CH5 0,73, CH2 2,77 (tema 1 al 50 %), CH4 1,93, R2 1,65, CH1 89 %, CH8 34 %, CT7 0,26, CT15 0,56.

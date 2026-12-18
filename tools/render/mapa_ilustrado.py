@@ -52,6 +52,29 @@ VIEWS = {
 # ruin (Sebil, «la peña»: P601). Castroloureiro (4.5 km N) and Castrovite (21 km ENE) fall outside the window:
 # the mock-up marks them at the edge.
 NEIGHBOURS = {"meira": 5, "xinzo": 4, "montesandeu": 4, "sebil": 0}
+# The monuments of the ancients in the «vecinos» view (0068; diseno/monumentos.md §2.1, §10, P880, P895): seven signs,
+# placed where the inventory puts them (Ameixeiras y Arca 2002a, 2002b; historia/megalitos-petroglifos-y-monolitos.md §3)
+# on the IGN Nomenclátor places it names (WFS, 18-12-2026), so about ±0.5 km, never on a spot of their own:
+#   circulos  Outeiro de Cartas and do Pereiriño, between Cardecide and Laxos: 1.0 km S
+#   ciervos   Outeiro do Forno da Tella, A Ran station I (A Ran and its industrial estate): 2.0 km SW
+#   ciervos_m the loose mounds of A Ran and Teaño, «not far from the petroglyphs»: 2.1-2.3 km WSW-SW (drawn by the rock)
+#   alto      A Moma, between Chan do Castro and Zo: 3.3 km NE; Chan do Castro, 100 m from the castro of Arcos: 3.8 km NE
+#   laguna    Eira o Lagoa dos Mouros, at the Lagoa de Zo: 3.4 km ENE (heard of: only the fog lifted to a veil)
+#   oeste     Troáns (Pena de Arriba, Santa María): 3.7 km WSW; Estacas lies in the cloud (heard of)
+#   piedra    Lapa de Gargantáns, 8 km SSW, outside the window and in the fog: not drawn
+# known: 1 drawn in ink (P880), 2 only heard of (the mock-up's SVG puts the symbol), 3 in the fog.
+# The mounds are drawn larger than life, like the castros, low and round under heath, one with a slab showing and none
+# with a hole in the middle (that is the treasure hunters' mark, P880); the rocks as granite backs with the grooves.
+SIGNS = {
+    "circulos": {"known": 1, "pena": [(-168.0, -1008.0, "circulos")]},
+    "ciervos": {"known": 1, "pena": [(-1740.0, -1080.0, "ciervos")]},
+    "ciervos_m": {"known": 1, "mounds": [(-1932.0, -888.0, 1.0, False), (-2052.0, -1032.0, 0.8, False),
+                                         (-1956.0, -1212.0, 0.9, True)]},
+    "alto": {"known": 1, "mounds": [(2556.0, 2136.0, 1.15, True), (2592.0, 2616.0, 0.7, False), (2556.0, 2580.0, 0.7, False),
+                                    (2628.0, 2592.0, 0.7, False), (2610.0, 2650.0, 0.65, False)]},
+    "laguna": {"known": 2, "at": (3174.0, 1296.0)},
+    "oeste": {"known": 2, "at": (-3180.0, -1920.0)},
+}
 JUNCO = (1150.0, 180.0)                  # «donde dicen que hay buen junco»: only heard of (example)
 PAPER = np.array([0.90, 0.85, 0.73])
 INK = (52, 36, 22)
@@ -115,6 +138,7 @@ class World:
         self.tC, prevC = mapa.walking_time(zc, step, [cC], 1 + 7 * big)
         self.prevC, self.cell = prevC, cell
         self.tA, prevA = mapa.walking_time(zc, step, [cA], 1 + 7 * big)
+        self.prevA = prevA
         t = np.minimum(self.tC, self.tA)
         river_cells = np.argwhere(big > 0)
         rc = min(map(tuple, river_cells), key=lambda q: self.tC[q]) if len(river_cells) else cC
@@ -155,12 +179,31 @@ class World:
             for r, c in cells:
                 mask[r, c] = True
             paths.append(("V-" + k, np.array([(self.cx[c], self.cy[r]) for r, c in cells])))
+        # the collado's path goes on to the mounds of the high ground (monumentos.md §2.2: «el collado · por aquí se va a
+        # los montículos del alto»): the old castro's way out to the north-east, by least walking time, drawn only from
+        # where it leaves the path it shares (the same tree of walking times, so the shared part is the same cells)
+        ane = next(p for n_, p in self.paths if n_ == "A-NE")
+        mx, my = SIGNS["alto"]["mounds"][0][:2]
+        cells = mapa.trace(self.prevA, self.cell(mx, my))
+        pts = np.array([(self.cx[c], self.cy[r]) for r, c in cells])
+        k0 = 0
+        while k0 + 1 < min(len(pts), len(ane)) and np.allclose(pts[k0 + 1], ane[k0 + 1]):
+            k0 += 1
+        for r, c in cells[k0:]:
+            mask[r, c] = True
+        paths.append(("V-alto", pts[k0:]))
         gx, gy = np.meshgrid(self.cx, self.cy)
         vg = np.full((ch, cw), 3.0)
         for k, n in NEIGHBOURS.items():
             d = np.hypot(gx - self.sites[k][1], gy - self.sites[k][2])
             near_ = (1.0 if n else 1.6) + 2.0 * np.clip((d - 380) / 820, 0, 1)
             vg = np.minimum(vg, near_)
+        for s in SIGNS.values():                               # known signs: the ground round them; heard of: a veil
+            for q in s.get("mounds", []) + s.get("pena", []) + ([s["at"]] if "at" in s else []):
+                d = np.hypot(gx - q[0], gy - q[1])
+                near_ = (1.0 + 2.0 * np.clip((d - 220) / 520, 0, 1)) if s["known"] == 1 else \
+                    (1.85 + 1.15 * np.clip((d - 320) / 520, 0, 1))
+                vg = np.minimum(vg, near_)
         along = acuarela.blur(mask.astype(float), 6) > 0.03
         vg[along] = np.minimum(vg[along], 1.4)
         self._nb = (paths, acuarela.blur(np.minimum(self.grade, vg), 2.5))
@@ -446,6 +489,67 @@ def hut(d, x, y, r, roof=(196, 170, 112), wall=(214, 196, 160), done=True, k=1.0
     d.ellipse([apex[0] - r * 0.18, apex[1] - r * 0.12, apex[0] + r * 0.18, apex[1] + r * 0.14], fill=darker, outline=INK)
 
 
+def monticulo(d, x, y, r, rng, slab=False):
+    """A mound of the ancients (P880): low and round, heath and gorse on it, its foot hachured; with `slab`, the edge
+    of a cover slab showing at the top. Never a hole in the middle (that is the modern treasure hunters' mark)."""
+    h = 0.42 * r
+    top = [(x + t * r, y - h * (1 - t * t) ** 0.7) for t in np.linspace(-1, 1, 17)]
+    foot = [(x + t * r, y + 0.22 * r * math.sqrt(max(0.0, 1 - t * t))) for t in np.linspace(1, -1, 13)]
+    d.ellipse([x - r * 0.9 + 0.25 * r, y - 0.12 * r, x + r * 1.05 + 0.25 * r, y + 0.42 * r], fill=(96, 80, 58))   # its shadow
+    d.polygon(top + foot, fill=(180, 158, 116))
+    d.polygon([q for q in top if q[0] >= x] + [q for q in foot if q[0] >= x], fill=(140, 118, 86))   # away from the light
+    d.line(top + foot + [top[0]], fill=INK, width=2)
+    for t in np.linspace(-0.8, 0.8, 5):                          # hachures down the slope
+        x0_, y0_ = x + t * r, y - h * (1 - t * t) ** 0.7
+        d.line([(x0_, y0_ + 1), (x0_ + t * r * 0.18, y0_ + h * 0.45)], fill=INK, width=1)
+    for _ in range(int(r * 0.9)):                                # heather and gorse tufts
+        t = rng.uniform(-0.75, 0.75)
+        tx, ty = x + t * r, y - h * (1 - t * t) ** 0.7 + rng.uniform(0.5, 0.45 * h)
+        col = (104, 74, 88) if rng.random() < 0.6 else (88, 100, 56)
+        d.line([(tx, ty), (tx + rng.uniform(-1, 1), ty - 1.8)], fill=col, width=1)
+    if slab:
+        sx, sy = x - 0.18 * r, y - h * 0.92
+        d.polygon([(sx - 0.28 * r, sy + 0.5), (sx + 0.22 * r, sy - 0.9), (sx + 0.3 * r, sy + 1.6), (sx - 0.22 * r, sy + 2.4)],
+                  fill=(190, 184, 168), outline=INK)
+
+
+def pena(d, x, y, k, motif, rng):
+    """A granite back with its grooves drawn by hand (P880): círculos, concentric rings with a small hollow in the middle;
+    ciervos, a file of deer, stags and hinds, with a ring beside them (A Ran, station I: about 12 deer and 4 rings)."""
+    w, h = 27 * k, 10 * k
+    pts = []
+    for a in np.linspace(0, 2 * math.pi, 28, endpoint=False):
+        rr = 1 + 0.08 * math.sin(3 * a + 1.3) + 0.05 * math.sin(5 * a)
+        pts.append((x + w * rr * math.cos(a), y + h * rr * math.sin(a) * (0.75 if math.sin(a) > 0 else 1)))
+    d.polygon([(px_ + 2.5 * k, py_ + 2.5 * k) for px_, py_ in pts], fill=(112, 100, 80))      # its shadow on the heath
+    d.polygon(pts, fill=(184, 180, 166))
+    d.polygon([q for q in pts if q[1] > y + 0.2 * h], fill=(160, 156, 140))
+    d.line(pts + [pts[0]], fill=INK, width=max(1, int(1.6 * k)))
+    d.arc([x - w * 0.8, y - h * 0.9, x + w * 0.3, y + h * 0.2], 200, 300, fill=(222, 218, 206), width=1)
+    groove = (64, 56, 46)
+    if motif == "circulos":
+        for cx_, cy_, n in ((-0.5, -0.1, 3), (0.05, 0.15, 4), (0.55, -0.15, 2), (-0.1, -0.45, 2)):
+            X, Y = x + cx_ * w, y + cy_ * h
+            for j in range(1, n + 1):
+                rr = 1.6 * j * k
+                d.ellipse([X - rr, Y - rr * 0.8, X + rr, Y + rr * 0.8], outline=groove, width=1)
+            d.ellipse([X - 0.8, Y - 0.8, X + 0.8, Y + 0.8], fill=groove)
+    else:
+        for i, cx_ in enumerate(np.linspace(-0.62, 0.3, 5)):         # the file of deer, walking right
+            X, Y = x + cx_ * w, y + 0.05 * h + (i % 2) * 0.6
+            s = 2.6 * k
+            d.line([(X - s, Y), (X + s, Y)], fill=groove, width=1)                         # back
+            d.line([(X - s, Y), (X - s - 0.3, Y + 1.8 * s * 0.6), (X - s + 1.2, Y), (X - s + 0.9, Y + 1.8 * s * 0.6)], fill=groove, width=1)
+            d.line([(X + s, Y), (X + s + 0.3, Y + 1.8 * s * 0.6)], fill=groove, width=1)
+            d.line([(X + s, Y), (X + s + 1.2, Y - 1.6 * s * 0.7)], fill=groove, width=1)    # neck and head
+            if i % 2 == 0:                                                                  # a stag: antlers
+                d.line([(X + s + 1.2, Y - 1.1 * s), (X + s - 0.4, Y - 2.0 * s), (X + s + 0.6, Y - 1.5 * s)], fill=groove, width=1)
+        X, Y = x + 0.68 * w, y - 0.05 * h
+        for j in (1, 2):
+            rr = 1.6 * j * k
+            d.ellipse([X - rr, Y - rr * 0.8, X + rr, Y + rr * 0.8], outline=groove, width=1)
+
+
 def smoke(d, x, y, s, k=1.0):
     pts = [(x + s * 0.18 * math.sin(t * 2.2), y - s * t) for t in np.linspace(0, 1.4, 16)]
     d.line(pts, fill=(96, 92, 86), width=max(1, int(1.4 * k)), joint="curve")
@@ -526,7 +630,12 @@ def render(world, name, seed=0):
             if n_:
                 dn = np.hypot(gx - world.sites[k_][1], gy - world.sites[k_][2])
                 open_near = np.maximum(open_near, np.clip((60 * E - dn) / (14 * E), 0, 1))
-    wood = 0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
+        for s in SIGNS.values():                                # the signs stand in open heath, not under the oaks
+            if s["known"] == 1:
+                for q in s.get("mounds", []) + s.get("pena", []):
+                    dn = np.hypot(gx - q[0], gy - q[1])
+                    open_near = np.maximum(open_near, np.clip((26 * E - dn) / (8 * E), 0, 1))
+    wood =0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
     wood_m = wood > 0.12
     # grazed grass only within reach of the herds (the old castro's centuries of grazing, the new one's first
     # year), heath and gorse on the rest of the open ground, as the pollen under the old parapet says
@@ -893,6 +1002,19 @@ def render(world, name, seed=0):
                 pts = [(X + s_ * 0.18 * math.sin(t * 2.2), Y - Hs * 1.8 - s_ * t) for t in np.linspace(0, 1.4, 16)]
                 d.line(pts, fill=(238, 232, 218), width=int(5 * k), joint="curve")     # a pale body, then the ink
                 d.line(pts, fill=(88, 84, 78), width=max(1, int(1.6 * k)), joint="curve")
+
+    # ---- the monuments of the ancients that your people know (SIGNS): ink and wash, no glow, no aura
+    if vec:
+        srng = np.random.default_rng(68)
+        for s in SIGNS.values():
+            if s["known"] != 1:
+                continue
+            for mx_, my_, sc, slab in s.get("mounds", []):
+                X, Y = P(mx_, my_)
+                monticulo(d, X, Y, 16.5 * sc * k, srng, slab)
+            for px0, py0, motif in s.get("pena", []):
+                X, Y = P(px0, py0)
+                pena(d, X, Y, 1.0 * k, motif, srng)
 
     # ---- life where it was seen lately: cattle, herders, people carrying heather, at work in the fields
     lrng = np.random.default_rng(55)
