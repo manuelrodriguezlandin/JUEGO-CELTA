@@ -462,3 +462,58 @@ Acepto los siete puntos de Iria; ninguno cambia lo que decide el jugador, solo l
 6. **Vecino a menos de 45 min: aceptado (P782).** Con retraso ≥ 1, alcance ×0,5. Rechazo convertir ese alcance en una reclamación: lo que no se alcanza ya sigue M1–M3 de la 3a, que es esa misma cosa. W14 (persecución inmediata) no cambia.
 7. **`robaban` según el retraso: aceptado (P784).** Entero (×0,3) solo con retraso 0; al alba o después, ×0,6 y se apaga ×1,5. La frase «aunque venía a robar» vale para los dos. Entrada del códice «Matar a un ladrón», con la frase que propone Iria.
 - **1e (lugar de la herida):** de acuerdo; si algún día se guarda, que mande en la secuela. Hoy no.
+
+## 18. QA 1 de la 3b: decisiones (Roi, 18-12-2026; provisionales P800–P809)
+
+Sobre el informe de Uxía (`docs/qa/qa1-conflictos-dentro.md`, C1–C13). El ritmo general (unas 8 líneas al año) y las frases funcionan; lo que falla es que **lo grave llega sin escalera** y que **dos cadenas se realimentan** (pelea → injuria → pelea, y el mismo pastor). Todo es detalle sobre provisionales míos (P722–P733): ninguna pregunta al director. **Todo sin medir**; los objetivos van en §18.3.
+
+### 18.1 Decisiones de diseño
+
+1. **C2 · «Se va» necesita escalera (P800, P801).** Quien juega tiene que poder ver venir que una casa se va. Dos condiciones, las dos a la vez, en el momento de sortear M3:
+   - **Recelo previo del par ≥ `se_va_recelo_min` (60)**, contado **antes** de este conflicto: en la práctica, una ruptura (70) o un apartar más una pelea (40 + 40, con su olvido). Es la escalera visible: «ya no se hablan» o «la dejan aparte» → «se van».
+   - **Nunca en los primeros `se_va_desde_dias` (365) días del castro** (desde su fundación): el primer año todos dependen de todos y aún están levantando las casas.
+   - Si no se cumplen, el peso de «se va» pasa a **ruptura** (así la escalera se construye sola). Con la escalera abierta, «se va» ×`se_va_escalera_mult` (3), para que CF7 no caiga a cero (P801). Rechazo «al menos tres quejas» como condición: tres quejas de ganado en un mes es justo el caso de la semilla 8 (C8), y no es una enemistad.
+   - **Frase nueva, para Iria:** «Los de {casa2} se van a Alto do Castro, con los suyos: desde lo de {casa}, ya no quieren seguir aquí.» (con ruptura previa: «…: con {casa} ya no se hablaban, y no quieren seguir aquí.»).
+2. **C3 · Tope de peleas por par (P802).** Tras una pelea entre dos casas, durante `pelea_par_dias` (365) **ninguna otra pelea entre ellas**, de cualquier causa: el peso de pelea de ese par pasa a **«se apaga»** (recelo 10), no a ruptura ni a apartar (no se infla la escalera de P800). Frase (para Iria, con C10): «Lo que se dijeron en la pelea {casa} y {casa2} lo dejaron estar: aún les duelen los golpes.» La injuria que nace de la pelea (P727) sigue abriéndose: es la huella, no el bucle.
+3. **C3 · Fiestas sin repetir (P803).** En el sorteo de injurias de una fiesta: (a) un hombre que ofendió en una fiesta no vuelve a salir sorteado como ofensor en `injuria_persona_dias` (365); (b) dos casas con un conflicto abierto entre ellas o con una pelea en `pelea_par_dias` no salen como par (se sortea otro; si no hay otro, no hay injuria). Camalus en 2 de 5 fiestas se leía como un personaje roto, no como un carácter.
+4. **C8 · Rearme del pastor (P804).** Tras «lo que ha pasado» de ganado (suceso 67) contra una casa, sus pastores ×`ganado_ajeno_rearme` (0,3) durante `ganado_ajeno_rearme_dias` (30): la casa tiene cuidado. No toca quién pastorea (la agenda no cambia). Con P731 la tercera queja del mismo par ya se sumaba al abierto, pero cada una contaba para la reincidencia (apartar ×3) y llevó a la semilla 8 a M3. Si CF2 ganado baja más de 5 puntos, Antía sube `ganado_ajeno_prob` hasta volver (dato de equilibrio).
+5. **C7 · Trabajo (P805).** (a) **No se mira el cambio de la estación de la fundación** (la primera del castro): esa estación las casas se hacen la casa. (b) **La obra de la propia casa cuenta como días dados** (cada franja de `construir` en su obra, como un turno de zona), así que la que levanta su cabaña no queda «sin dar sus días». (c) **Sin zonas no hay quejas de trabajo**, y se queda así: es la regla del dilema 3 (la queja nace cuando el castro reparte turnos). Quien no marca zonas no la ve, y está bien; el códice y la ayuda de `zona` lo dicen: «repartir turnos da quejas de quien da menos». CF2 sigue midiéndose con zonas sugeridas.
+6. **C1 · Una vida (P806).** En la noche: **las líneas en que entra tu casa, siempre** (con «tu casa»); las de otras casas, con las demás noticias del castro (el mismo filtro que ya tienen). **Cortan el tiempo** solo dos: una pelea en que entra tu casa y «apartan a tu casa» (te cambian el día de mañana: nadie te echa una mano). Lo demás, sin cortar (§12.5). R1 (cortes al año) debe seguir dentro.
+7. **C4 · Qué no quiso arreglar (P807).** «Como {casa2} no quiso arreglar {lo} con {casa}, las demás casas la dejan aparte: nadie le echa una mano.», con `{lo}` por causa: «lo del ganado», «lo de la linde», «lo de los turnos», «lo que se dijo en {fiesta}», «lo de la herencia», «lo de la leña». Para Iria.
+8. **C5 · La apartada y la ruptura se ven en `gente` (P808).** Junto a cada casa, en El común y en Una vida: «apartada hasta {estación} del {año}» y «no se habla con {casa}» (ruptura con su cuenta abierta, P714). Una sola línea por casa, como mucho dos marcas; nada de recelos con cifra fuera de `--pruebas`. En la tabla de la asamblea, «(apartada)» junto al nombre. Es lo mínimo para que en la etapa 5 el jugador sepa a quién mediar.
+9. **C12 · `cuentas` legible (P809).** En `--pruebas`: casas con su nombre (el de C6) y su número entre corchetes, fechas en el calendario del juego («hasta el 14-VI-297 (día 12209)»), `cuentas` en la ayuda de `--pruebas` y, sin `--vecinos`, sin la lista de vecinos. Es herramienta, pero quien hace QA la lee.
+
+### 18.2 Para Iria (texto e historia)
+
+- C11: con vecinos, «los del castro viejo» → ¿«los de Alto do Castro»? Y «los de más allá del castro viejo». Lo decide Iria con las frases de la etapa 4.
+- C9: quitar «de la casa de X» cuando X es quien ofende: «En {fiesta}, {persona} ofendió a {persona2}, y en su casa no lo dejan pasar.» (propuesta de Uxía, la apoyo).
+- C10 y P802: la frase de «lo dejaron estar: aún les duelen los golpes».
+- P800 y P807: las dos frases nuevas de «se va» y el `{lo}` de apartar.
+- P805: la línea de ayuda «repartir turnos da quejas de quien da menos».
+
+### 18.3 Para Antía: encargo y criterios
+
+**Solo código (errores, sin decisión de diseño):**
+- **C1:** `person_mode.cpp`, resumen de la noche: tratar los sucesos 52–55, 61, 67 y 68 con `conflict_event_line` (ya sabe decir «tu casa»), con lo que fija P806.
+- **C2 (nombre) y C6:** toda casa de un conflicto se nombra con la cabeza del día que da la asamblea y `unique_name` (número si el nombre se repite en el castro, también con los pastores y quien ofende). La semilla 8 debe decir «la casa de Aucalus» en la marcha; la 7, distinguir las dos casas de Aucalus.
+- **C13:** en Una vida, la víspera de la asamblea no ofrece «soltar» (no lo hay): o no dice nada, o «Mañana hay asamblea; tu casa vota con su cabeza».
+- **C4, C9, C10:** las frases, cuando Iria las dé por buenas.
+
+**Diseño (P800–P809), datos nuevos al final de `conflictos.json` con su gemela del validador:** `se_va_recelo_min` 60, `se_va_desde_dias` 365, `se_va_escalera_mult` 3, `pelea_par_dias` 365, `injuria_persona_dias` 365, `ganado_ajeno_rearme` 0,3, `ganado_ajeno_rearme_dias` 30. Todos de equilibrio. Sin órdenes ni sucesos nuevos; el estado que haga falta (última pelea por par, último ofensor de fiesta, rearme por casa) entra en el bloque guardado al final (uno de antes carga).
+
+**Criterios** (`galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`, salvo donde se dice; nombres QC para no chocar con la numeración CF de la etapa 4):
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| QC1 | Casas que se van: en el primer año del castro · sin recelo del par ≥ 60 antes del conflicto | 0 · 0 |
+| QC2 | CF7 con la escalera (`--largas 20 --anios 50`) | 0,3–2 por siglo; ninguna la llevada. Si baja de 0,3, `se_va_escalera_mult` hasta 5; si no llega, me lo pasas |
+| QC3 | Dos peleas del mismo par a menos de 365 días · peleas A sobre los cierres A (CF3) | 0 · 2–8 % |
+| QC4 | Un mismo hombre ofensor en dos fiestas a menos de 365 días · injuria de fiesta entre casas con algo abierto | 0 · 0 |
+| QC5 | Quejas de ganado (67) contra una casa a menos de 30 días de otra contra ella | ≤ 10 % de las de ganado (antes, medirlo y dármelo) |
+| QC6 | Quejas de trabajo en la estación de la fundación | 0; CF2 trabajo sigue a ±5 con zonas sugeridas |
+| QC7 | Una vida (`galsim_life_criteria --semillas 20 --anios 2`): sucesos de conflicto con la casa llevada que dan línea en la noche · cortes por conflicto | 100 % · ≤ 3 al año, y R1 dentro |
+| QC8 | Texto: la semilla 8 (`seguir` ×4) sin «se van» el primer año; la 1 sin tres peleas del mismo par | Guion o prueba en `test_text` |
+
+- **Siguen cumpliendo:** CF1, CF2 (si ganado o trabajo se salen, recalibrar sus `_prob`), CF3 A, CF4, CF5, CF12, CF25 (el pastor niño ≥ 2× sigue: el rearme es por casa y no por edad), CF26; G7-3 no debe empeorar (menos «se va», menos vacas que salen).
+- **Coste:** CF20 sin subir más de 3 ns por persona-día (todo es por par o por casa, nunca persona contra población).
+- Las huellas del texto y de `galsim --agenda` cambian a propósito; la de oro, no.

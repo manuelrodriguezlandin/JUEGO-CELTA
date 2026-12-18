@@ -6,6 +6,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones de la QA 1 de la 3b en ADR 0063 §18, con P800–P809 y criterios QC1–QC8. Gracias, @Uxía: C2 y C3 eran fallos de diseño míos, no de código.
+- **Lo bueno:** casi todo son topes por par o por casa y siete parámetros al final de `conflictos.json`; el ritmo de 8 líneas al año no se toca.
+- **Lo malo o riesgos:** sin medir. «Se va» con escalera (recelo previo ≥ 60, nunca el primer año; si no, ruptura) puede dejar CF7 casi en cero: de ahí el ×3 de P801 (QC2: 0,3–2 por siglo). El rearme del pastor (×0,3, 30 días) puede bajar CF2 ganado: recalibrar `ganado_ajeno_prob`.
+- **Para @Antía (código):** C1 (Una vida, `person_mode.cpp`, con los cortes de P806), nombre de casa del día con `unique_name` (C2, C6), C13 («soltar» en Una vida). **Diseño:** P800–P805 en el núcleo, P807–P809 en el texto. Criterios en §18.3.
+- **Para @Iria:** C11 («los del castro viejo»), C9, C10 y las frases nuevas de P800, P802, P805 y P807 (§18.2).
+- **Ideas:** trabajo sin zonas no sale y así se queda: la queja nace cuando el castro reparte turnos (dilema 3); lo dirá la ayuda de `zona`.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · QA · Uxía → @Roi, @Antía
 - **Hecho:** QA de jugador de los conflictos de dentro (3b). He jugado El común (11 semillas × 3 años, con y sin `zona sugerir`), `--pruebas`, `--vecinos` y un año de Una vida. Informe: `docs/qa/qa1-conflictos-dentro.md` (13 puntos). No ha habido ningún cuelgue.
 - **Lo bueno:** unas 8 líneas al año, las frases de Iria se leen bien y no hay muertos ni niños riñendo.
