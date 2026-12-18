@@ -404,6 +404,32 @@ Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1�
 - **Fuentes al año en Castrolandín** (para comprobar que hay de qué hablar): unos 290 sucesos propios (`modos-de-juego.md` §7.2), 4 asambleas, 1 año de bellota, unos 3,4 «lo que ha pasado» de dentro (0063 §12.2), 1–2 días de matanza con 75 o 76 y alguna dote.
 - **Si no cumple, en este orden:** CH2 (un tema > 35 %) → bajar el peso de ese tema (el 9, de 1,1 a 0,8; el 1, de 1,0 a 0,8); CT6 < 2 → `p_charla` a 0,8; CH5 > 3 → `p_charla` a 0,65 (P582); CT13 fuera → mover el umbral de §13 que falle, no la regla.
 
+### 12.7 Subir la oferta de charlas (Roi, 18-12-2026; P923–P928; sin medir)
+
+**Diagnóstico.** Con M2 en `claude/m2-charlas` salen 0,46 charlas con tema al día (§12.6 esperaba 1,0–1,4); R2 0,93, CH5 0,60, CH1 77 %, tema 1 al 64 %, CH8 45 %, peticiones 0,01 al día. No es un problema de pesos (ni el tema 1 a 0,8 ni `p_charla` a 0,8 lo mueven): es de **oferta**. Tres fugas: 1) cada hecho se cuenta una sola vez a tu persona y quien lo cuenta tiene que estar en tu sitio y franja, y varias fuentes solo las puede contar su casa (obra, encargo); 2) faltan fuentes que §12.3 ya pedía (9a, 4g, 9c); 3) cuando no hay tema, la franja se queda vacía el 90 % de las veces (`p_charla_sin_tema` 0,1), y de ahí cae R2: las líneas de M1 que la sostenían ya no salen. Mi estimación de §8.2 («hay de sobra») era optimista: 290 sucesos al año contados una vez cada uno, y no todos con quien los cuente al lado, no llegan a uno al día.
+
+**Lo que se elige** (las tres de Antía, cada una acotada para que el jugador no vea repeticiones absurdas):
+
+1. **Fuentes que faltan (c, P923).** La 4a ya está cerrada (P917–P921), así que se añaden los tres derivados de §12.3: la demanda de cuidar mañana (9a, P505 d), la obra que hoy no encontró material en el montón (4g, 9c) y `harvested_today` (1d/1e con `cosecha_buena`/`cosecha_mala`; no sube la oferta, pero cierra CT13).
+2. **Quién puede saberlo (P924).** La obra (tema 4) y lo visto en un encargo (tema 6) los puede traer también un **pariente cercano** de esa casa (generaciones sumadas ≤ 3, la regla de `mult_pariente`), con grado «se dice». Las peticiones (9b, 9d) siguen siendo solo de la casa que las necesita: pide quien necesita.
+3. **Segunda voz (a acotada, P925).** Un hecho ya contado a tu persona puede volver **una vez más** (`voces_por_hecho` 2 en `dias_sin_repetir`) solo si: es de los temas 2, 3, 4, 6 o 7; la primera vez te llegó como «se dice» (grado 2) y ahora lo trae quien **lo vio** (grado 1: es de esa casa o es la persona de la que se habla), de otra casa que la primera voz; pesa × `mult_ya_sabido` (0,2), así que solo gana cuando no hay nada nuevo. En la segunda voz no salen los textos con `se_dice` ni los de la condición nueva **`primera_vez`** (verdadera solo si tu persona no lo sabía): **Iria marca con `primera_vez`** los textos que dan la noticia («¿Te has enterado…?», «¿Sabes que…?»). Mientras no estén marcados, la segunda voz queda apagada (`voces_por_hecho` 1). Lo que sabes sube de «se dice» a «lo vio» (§7.2): es información imperfecta que se aclara, no una repetición. Nunca el tiempo (1), el chisme (8), la asamblea (5) ni las peticiones (9).
+4. **Compañía cuando no hay tema (b acotada, P926).** Si no hay candidato: primero `p_charla_sin_tema` (0,1, tema 0 del banco, como ahora); si no sale, vuelve la **línea de M1** (las frases de P588: «se acerca y charláis mientras trabajáis»…) con **`p_compania` 0,5**: una línea al pasar, **nunca corta**, sin respuesta, con los topes de P585 y P586. **No es una charla:** no cuenta en CH1 ni en CH8; sí en R2, como ya contaban las líneas al pasar (P587). En la QA 3 lo que molestaba era la charla vacía que paraba el tiempo; esta no lo para.
+5. **Menos peso de la propia casa (P927).** `mult_casa` 2,0 → **1,3**: fuera de casa, que hable más la gente de otras casas (CH8 y CH5).
+
+**Criterios (P928), con motivo:**
+
+| Código | Antes | Ahora | Por qué |
+|---|---|---|---|
+| CH1 | ≥ 85 % de las charlas | ≥ 85 %, sobre charlas con tema y de tema 0; las líneas de compañía no cuentan | No piden nada ni paran el tiempo: no son charlas |
+| CH5 | 1–3 con temas | **0,8–3** (el de P611 se queda) | Todos los cortes llevan ahora algo que decidir; lo que pidió la QA 3 fue menos cortes vacíos, no más cortes. Seis o siete cortes con contenido a la semana bastan |
+| CT7 | Peticiones nuevas (tema 9) 0,3–1 al día | **Tema 9 + motivo «ayuda» (P546), 0,2–1** | La ayuda de ahora es la petición 9e (§5.9). El 0,3 es anterior a los topes de P546 y P612 (2 ayudas cada 7 días), que se pusieron a propósito |
+| CT15 (nueva) | — | Líneas de compañía ≤ 1 al día de media; que corten: 0 | Que la compañía no vuelva a ser ruido |
+| CH8, R2, CH2 | ≤ 40 %; 2–6; ninguno > 35 % | **Sin cambio** | Si R2 no llega a 2 con el orden de abajo, se queda en ≥ 1,5 (P587) hasta M2b y el monte, y se mira en la QA |
+
+**Cifras que espero (estimación gruesa, sin medir):** charlas con tema 0,75–1,0 al día; CH1 ≥ 88 %; tema 1 ≤ 35–40 %; CH8 36–42 %; CH5 0,8–1,0; R2 1,8–2,3; CT7 0,2–0,35; compañía 0,3–0,5 al día. La expectativa de §12.6 (1,0–1,4) baja a **0,8–1,2**: es lo que da el castro sin inventar hechos.
+
+**Orden para Antía (medir tras cada paso, 20 semillas × 2 años, y parar cuando cumpla):** 0) en `--charla`, un **embudo por fuente** (hechos creados, con alguien que podía contarlo en alguna franja, contados), para ver dónde se pierde; 1) P923 y P924; 2) P927; 3) P926 (si R2 < 2, `p_compania` 0,5 → 0,8; luego `p_charla` 0,7 → 0,8); 4) P925 cuando Iria marque `primera_vez`; 5) si el tema 1 pasa del 35 %, su peso 0,8 → 0,6; si CH8 sigue > 40 %, `mult_casa` 1,3 → 1,0.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
