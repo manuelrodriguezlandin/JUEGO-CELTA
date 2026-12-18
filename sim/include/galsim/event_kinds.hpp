@@ -220,6 +220,29 @@ inline constexpr std::uint32_t kHouseSeason = 72;
 // (P702) the low byte of its value is a rival_code and a rival that goes on
 // speaking is recorded at every close (kRivalGoesOn, rival_value()).
 
+// The herd of the house (P692-P694; food.hpp, herd_value). 73-79 are this line.
+// kHerdInherited: the share of someone who died or left without an heir of
+// the usual chain (partner, parents, children, siblings in the castro).
+// subject = that person, object = the kin who takes it (kToKin) or the house
+// the castro gives it to (its lowest member, kToCastro), value =
+// herd_value::pack(whole heads, how).
+inline constexpr std::uint32_t kHerdInherited = 73;
+// kHerdDowry: subject = the person; object = the partner they go with (kOut)
+// or the castro they come from (kIn); value = herd_value::pack(whole heads, how).
+inline constexpr std::uint32_t kHerdDowry = 74;
+// kHerdRebuild: at the autumn selection or the pig slaughter, the castro
+// below umbral_rehacer_rebano of its level (P694, P704). One event for the
+// castro: subject = kNobody (0), object = settlement, value =
+// herd_value::rebuild(kept, 0), the species its houses keep to rebuild. And
+// one per house that went short of food and slaughters as always: subject =
+// the house (its lowest member), value = herd_value::rebuild(0, short_of_food).
+inline constexpr std::uint32_t kHerdRebuild = 75;
+// kHerdSurplus (P704): the castro above umbral_excedente_rebano of its level;
+// every house slaughters more. subject = kNobody (0), object = settlement,
+// value = the species (bit k).
+inline constexpr std::uint32_t kHerdSurplus = 76;
+inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;

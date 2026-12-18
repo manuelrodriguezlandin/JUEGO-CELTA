@@ -13,6 +13,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -134,6 +135,10 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("ayuda_semanas_minimas", "semanas", &FP::help_min_weeks, 0, 52),
     fslot<FP>("perdida_siega_todos", "factor", &FP::harvest_loss_all_days, Fixed::lit(0), Fixed::lit(3)),
     fslot<FP>("perdida_siega_sin_esfuerzo", "factor", &FP::harvest_loss_no_effort, Fixed::lit(0), Fixed::lit(3)),
+    fslot<FP>("dote_ganado", "proporcion", &FP::dowry_share, Fixed::lit(0.10), Fixed::lit(0.20)),
+    fslot<FP>("umbral_rehacer_rebano", "proporcion", &FP::rebuild_threshold, Fixed::lit(0.5), Fixed::lit(1)),
+    islot<FP>("dias_falta_rebano", "dias", &FP::rebuild_want_days, 0, 365),
+    fslot<FP>("umbral_excedente_rebano", "proporcion", &FP::surplus_threshold, Fixed::lit(1), Fixed::lit(3)),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -275,9 +280,10 @@ std::string parse_food(const json::Value& document, FoodData& data) {
                 !fixed_in(record.find("kcal_por_litro"), Fixed::lit(0), Fixed::lit(3000), s.kcal_per_litre) ||
                 !fixed_in(record.find("sacrificio_anual"), Fixed::lit(0), Fixed::lit(1), s.slaughter_share) ||
                 !fixed_in(record.find("kg_carne_por_cabeza"), Fixed::lit(0), Fixed::lit(1000), s.meat_kg_per_head) ||
-                !fixed_in(record.find("kcal_por_kg_carne"), Fixed::lit(0), Fixed::lit(9000), s.kcal_per_kg_meat)) {
+                !fixed_in(record.find("kcal_por_kg_carne"), Fixed::lit(0), Fixed::lit(9000), s.kcal_per_kg_meat) ||
+                !fixed_in(record.find("crecimiento_maximo"), Fixed::lit(0), Fixed::lit(1), s.max_growth)) {
                 return where + ": every species needs partos_por_cabeza, leche_litros_por_parto, kcal_por_litro, "
-                               "sacrificio_anual, kg_carne_por_cabeza and kcal_por_kg_carne in range";
+                               "sacrificio_anual, kg_carne_por_cabeza, kcal_por_kg_carne and crecimiento_maximo in range";
             }
         } else {
             return where + ": unknown \"tipo\"";
@@ -491,6 +497,31 @@ std::int64_t days_until(std::int32_t from_doy, std::int32_t to_doy) {
 
 bool in_window(std::int32_t doy, std::int32_t from, std::int32_t to) { return doy >= from && doy <= to; }
 
+// Whether `heads_raw` (Fixed raw) for `units_x100` consumption units (x100)
+// is below `threshold` of `level_raw` heads per unit (P694). Never with an
+// unknown level.
+bool below_level(std::int64_t heads_raw, std::int64_t units_x100, std::int64_t level_raw, Fixed threshold) {
+    if (level_raw <= 0 || units_x100 <= 0) return false;
+    return heads_raw * 100 < mul(level_raw * units_x100, threshold);
+}
+
+bool above_level(std::int64_t heads_raw, std::int64_t units_x100, std::int64_t level_raw, Fixed threshold) {
+    if (level_raw <= 0 || units_x100 <= 0) return false;
+    return heads_raw * 100 > mul(level_raw * units_x100, threshold);
+}
+
+// Whole heads of a Fixed raw count, rounded (for the reports of the events).
+std::int64_t whole_heads(std::int64_t raw) { return (raw + (std::int64_t{1} << (Fixed::kFracBits - 1))) >> Fixed::kFracBits; }
+
+// P692: kin inherit up to this many generations summed to the common
+// ancestor (first cousins, great-aunts, grand-nephews).
+constexpr int kMaxInheritanceGenerations = 4;
+
+// Cattle x3, the rest x1 (P692: "cabezas por boca").
+std::int64_t weighted_heads(const std::array<std::int64_t, kSpecies>& heads) {
+    return 3 * heads[kCattle] + heads[kSheep] + heads[kGoat] + heads[kPig];
+}
+
 Fixed default_mix(const AssemblySystem* assembly, std::uint32_t kind, std::size_t param, std::int64_t fallback) {
     const Proposal* proposal = assembly != nullptr ? assembly->data().find(kind) : nullptr;
     if (proposal == nullptr || proposal->options.empty()) return Fixed::ratio(fallback, 100);
@@ -532,6 +563,31 @@ const FoodLedger* FoodSystem::ledger(SettlementId settlement) const noexcept {
         if (c.id == settlement) return &c.ledger;
     }
     return nullptr;
+}
+
+const HerdLedger* FoodSystem::herd_ledger(SettlementId settlement) const noexcept {
+    for (const CastroFood& c : settlements_) {
+        if (c.id == settlement) return &c.herd;
+    }
+    return nullptr;
+}
+
+std::array<Fixed, kSpecies> FoodSystem::herd_level(SettlementId settlement) const noexcept {
+    std::array<Fixed, kSpecies> out{};
+    for (const CastroFood& c : settlements_) {
+        if (c.id != settlement) continue;
+        for (std::size_t k = 0; k < kSpecies; ++k) out[k] = Fixed::from_raw(c.level[k]);
+    }
+    return out;
+}
+
+void FoodSystem::scale_herds_for_test(const World& world, SettlementId settlement, Fixed factor) {
+    if (!enabled_for(settlement)) return;
+    const std::span<const Person> all = world.people().all();
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement || id > shares_.size()) continue;
+        for (std::int64_t& h : shares_[id - 1].heads) h = mul(h, factor);
+    }
 }
 
 std::int64_t FoodSystem::unit_kcal(SettlementId settlement) const noexcept {
@@ -770,6 +826,7 @@ HouseFood FoodSystem::group(const World& world, std::span<const PersonId> member
         if (i == 0) house.ration_pct = s.ration_pct;
         if (world.days_elapsed() - s.last_shortage < data_.params.days_between_shortages) house.shortage = true;
     }
+    for (const std::int64_t u : units) house.units_x100 += u;
     return house;
 }
 
@@ -793,6 +850,26 @@ std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settl
         groups[at].push_back(id);
     }
     for (const std::vector<PersonId>& g : groups) out.push_back(group(world, g, today));
+    // P704: where the castro stands, the same for every house.
+    std::array<std::int64_t, kSpecies> heads{};
+    std::int64_t units = 0;
+    for (const HouseFood& h : out) {
+        units += h.units_x100;
+        for (std::size_t k = 0; k < kSpecies; ++k) heads[k] += h.heads[k].raw();
+    }
+    std::uint8_t below = 0;
+    std::uint8_t above = 0;
+    for (const CastroFood& c : settlements_) {
+        if (c.id != settlement) continue;
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            if (below_level(heads[k], units, c.level[k], data_.params.rebuild_threshold)) below = static_cast<std::uint8_t>(below | (1U << k));
+            if (above_level(heads[k], units, c.level[k], data_.params.surplus_threshold)) above = static_cast<std::uint8_t>(above | (1U << k));
+        }
+    }
+    for (HouseFood& h : out) {
+        h.rebuilding = below;
+        h.surplus = above;
+    }
     return out;
 }
 
@@ -845,6 +922,7 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
     const Fixed spelt = default_mix(assembly_, order_kind::kWinterSowing, 1, 60);
     const Fixed millets = default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
     const Fixed beans = default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
+    std::array<std::int64_t, kSpecies> herd_total{};
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
         const auto n = static_cast<std::int32_t>(members.size());
@@ -876,6 +954,7 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
         total.heads[kSheep] = (e.sheep_goats_per_household.value * herd * p.sheep_share).raw();
         total.heads[kGoat] = (e.sheep_goats_per_household.value * herd * (Fixed::one() - p.sheep_share)).raw();
         total.heads[kPig] = (e.pigs_per_household.value * herd).raw();
+        for (std::size_t k = 0; k < kSpecies; ++k) herd_total[k] += total.heads[k];
         c.ledger.initial += total.food + total.acorns;
         // Split by units.
         const auto put = [&](auto field_of) {
@@ -890,6 +969,11 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
             put([k](Share& s) -> std::int64_t& { return s.area_m2[k]; });
         }
         for (std::size_t k = 0; k < kSpecies; ++k) put([k](Share& s) -> std::int64_t& { return s.heads[k]; });
+        for (const PersonId id : members) share(id).house = ids[g];
+    }
+    // The castro's level (P694): heads per consumption unit today.
+    if (unit_sum > 0) {
+        for (std::size_t k = 0; k < kSpecies; ++k) c.level[k] = herd_total[k] * 100 / unit_sum;
     }
     // The events of this agricultural year already seen (the crops in the field felt them).
     const std::int32_t doy = world.date().day_of_year;
@@ -906,45 +990,161 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
     const std::int64_t today = world.days_elapsed();
     const std::span<const Event> events = world.events().between(today, today);
     if (events.size() <= skip || settlements_.empty()) return events.size();
-    // Copy: transfers record nothing, but keep the span safe anyway. The first
-    // `skip` events of today were already settled (a newcomer brings food once).
+    // Copy: the herd events recorded below may move the log. The first `skip`
+    // events of today were already settled (a newcomer brings food once).
     const std::vector<Event> todays(events.begin() + static_cast<std::ptrdiff_t>(skip), events.end());
+    const People& people = world.people();
+    const std::span<const Person> all = people.all();
+    const FoodParams& p = data_.params;
+    // Today's houses, built on first need (P692: rare, so the O(people)
+    // searches below are fine; they never run on a quiet day).
+    std::vector<PersonId> house_of;
+    const auto houses_today = [&]() -> const std::vector<PersonId>& {
+        if (house_of.empty()) house_of = provisional_households(world, agenda_->data().params, demography_, today);
+        return house_of;
+    };
+    struct HouseWeight {
+        PersonId house = kNobody;
+        std::int64_t weighted = 0;  // cattle x3, the rest x1 (Fixed raw)
+        std::int64_t units = 0;     // x100
+    };
+    // The houses of `castro` with their heads per mouth, in house-id order.
+    const auto weights_of = [&](SettlementId castro) {
+        const std::vector<PersonId>& hof = houses_today();
+        std::vector<PersonId> ids;
+        std::vector<std::vector<PersonId>> groups;
+        for (const PersonId q : people.living()) {
+            const PersonId h = q <= hof.size() ? hof[q - 1] : kNobody;
+            if (h == kNobody || all[q - 1].home != castro) continue;
+            const auto it = std::lower_bound(ids.begin(), ids.end(), h);
+            const auto at = static_cast<std::size_t>(it - ids.begin());
+            if (it == ids.end() || *it != h) {
+                ids.insert(it, h);
+                groups.insert(groups.begin() + static_cast<std::ptrdiff_t>(at), std::vector<PersonId>{});
+            }
+            groups[at].push_back(q);
+        }
+        std::vector<HouseWeight> out(ids.size());
+        for (std::size_t g = 0; g < ids.size(); ++g) {
+            out[g].house = ids[g];
+            const std::vector<std::int64_t> u = member_units(world, data_, demography_, groups[g], today);
+            for (std::size_t i = 0; i < groups[g].size(); ++i) {
+                out[g].units += u[i];
+                if (groups[g][i] <= shares_.size()) out[g].weighted += weighted_heads(shares_[groups[g][i] - 1].heads);
+            }
+        }
+        return out;
+    };
+    // Fewer heads per mouth first; on a tie, the lower house id.
+    const auto poorer = [](const HouseWeight& a, const HouseWeight& b) {
+        const std::int64_t l = a.weighted * std::max<std::int64_t>(1, b.units);
+        const std::int64_t r = b.weighted * std::max<std::int64_t>(1, a.units);
+        return l != r ? l < r : a.house < b.house;
+    };
+    const auto castro_of = [&](SettlementId id) -> CastroFood* {
+        for (CastroFood& c : settlements_) {
+            if (c.id == id) return &c;
+        }
+        return nullptr;
+    };
+    const auto rounded = [](const std::array<std::int64_t, kSpecies>& heads) {
+        std::array<std::int64_t, kSpecies> out{};
+        for (std::size_t k = 0; k < kSpecies; ++k) out[k] = whole_heads(heads[k]);
+        return out;
+    };
+    const auto any_heads = [](const std::array<std::int64_t, kSpecies>& heads) {
+        return std::any_of(heads.begin(), heads.end(), [](std::int64_t h) { return h > 0; });
+    };
+
     for (const Event& e : todays) {
         SettlementId castro = kNoSettlement;
         const PersonId id = e.subject;
-        if (id < 1 || id > world.people().size() || id > shares_.size()) continue;
-        const Person& person = world.people().all()[id - 1];
+        if (id < 1 || id > people.size() || id > shares_.size()) continue;
+        const Person& person = all[id - 1];
+        std::uint32_t reason = 0;
         if (e.kind == event_kind::kDeath) {
             castro = person.home;
         } else if (e.kind == event_kind::kMove) {
             castro = static_cast<SettlementId>(event_kind::move_origin(e.value));
+            reason = event_kind::move_reason_of(e.value);
             // Someone who comes to live here from a castro without food brings
-            // their part (semanas_recien_llegado weeks of their own need).
+            // their part (semanas_recien_llegado weeks of their own need) and,
+            // coming to live with a partner, the dowry of the mean house of
+            // this castro (P693).
             if (!enabled_for(castro) && enabled_for(person.home) && !person.is_dead()) {
-                for (CastroFood& c : settlements_) {
-                    if (c.id != person.home) continue;
-                    const PersonId one[1] = {id};
-                    const std::int64_t need =
-                        member_units(world, data_, demography_, one, today)[0] * c.unit_kcal / 100;
-                    const std::int64_t brought = need * 7 * data_.params.newcomer_weeks;
-                    share(id).food += brought;
-                    c.ledger.arrived += brought;
+                CastroFood& c = *castro_of(person.home);
+                const PersonId one[1] = {id};
+                const std::int64_t need = member_units(world, data_, demography_, one, today)[0] * c.unit_kcal / 100;
+                const std::int64_t brought = need * 7 * p.newcomer_weeks;
+                share(id).food += brought;
+                c.ledger.arrived += brought;
+                if (reason == event_kind::move_reason::kUnion) {
+                    std::array<std::int64_t, kSpecies> herd{};
+                    std::vector<PersonId> houses;
+                    for (const PersonId q : people.living()) {
+                        if (q == id || all[q - 1].home != person.home || q > shares_.size()) continue;
+                        const Share& s = shares_[q - 1];
+                        for (std::size_t k = 0; k < kSpecies; ++k) herd[k] += s.heads[k];
+                        if (s.house != kNobody) houses.push_back(s.house);
+                    }
+                    std::sort(houses.begin(), houses.end());
+                    const auto n = static_cast<std::int64_t>(std::unique(houses.begin(), houses.end()) - houses.begin());
+                    if (n > 0) {
+                        std::array<std::int64_t, kSpecies> dowry{};
+                        for (std::size_t k = 0; k < kSpecies; ++k) {
+                            dowry[k] = mul(herd[k] / n, p.dowry_share);
+                            share(id).heads[k] += dowry[k];
+                            c.herd.dowry_in[k] += dowry[k];
+                        }
+                        if (any_heads(dowry)) {
+                            world.record_event(event_kind::kHerdDowry, id, castro,
+                                               herd_value::pack(rounded(dowry), herd_value::kIn));
+                        }
+                    }
                 }
             }
         } else {
             continue;
         }
-        if (!enabled_for(castro)) continue;
+        CastroFood* from = castro_of(castro);
+        if (from == nullptr) continue;
         Share& s = shares_[id - 1];
         if (s.food == 0 && s.acorns == 0 && s.reserve == 0 && s.seed_g == decltype(s.seed_g){} &&
             s.area_m2 == decltype(s.area_m2){} && s.heads == decltype(s.heads){}) {
             continue;
         }
+        // P693: whoever leaves to live with a partner takes dote_ganado of the
+        // herd of the house they leave, species by species, never more than
+        // their own share.
+        std::array<std::int64_t, kSpecies> dowry{};
+        const bool moved = e.kind == event_kind::kMove;
+        if (moved && reason == event_kind::move_reason::kUnion) {
+            std::array<std::int64_t, kSpecies> herd = s.heads;
+            if (s.house != kNobody) {
+                for (const PersonId q : people.living()) {
+                    if (q == id || all[q - 1].home != castro || q > shares_.size() || shares_[q - 1].house != s.house) {
+                        continue;
+                    }
+                    for (std::size_t k = 0; k < kSpecies; ++k) herd[k] += shares_[q - 1].heads[k];
+                }
+            }
+            for (std::size_t k = 0; k < kSpecies; ++k) {
+                dowry[k] = std::min(s.heads[k], mul(herd[k], p.dowry_share));
+                s.heads[k] -= dowry[k];
+                from->herd.dowry_out[k] += dowry[k];
+            }
+            if (any_heads(dowry)) {
+                PersonId partner = kNobody;
+                if (demography_ != nullptr) {
+                    const std::span<const PersonId> partners = demography_->partners_of(id);
+                    if (!partners.empty()) partner = partners.back();
+                }
+                world.record_event(event_kind::kHerdDowry, id, partner, herd_value::pack(rounded(dowry), herd_value::kOut));
+            }
+        }
         // Heir: the last partner, a parent, a child or a sibling, alive in that castro.
-        const People& people = world.people();
         const auto here = [&](PersonId q) {
-            return q != kNobody && q != id && q <= people.size() && !people.all()[q - 1].is_dead() &&
-                   people.all()[q - 1].home == castro;
+            return q != kNobody && q != id && q <= people.size() && !all[q - 1].is_dead() && all[q - 1].home == castro;
         };
         PersonId heir = kNobody;
         if (demography_ != nullptr) {
@@ -969,11 +1169,58 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
                 }
             }
         }
+        // P692: without that chain, the nearest living kin of the castro
+        // (generations up to the common ancestor summed, at most
+        // herencia: 4; on a tie, the house with fewest heads per mouth); without
+        // kin, the castro gives it to the house with fewest heads per mouth.
+        std::uint8_t how = 0;
         if (heir == kNobody) {
-            for (CastroFood& c : settlements_) {
-                if (c.id == castro) c.ledger.departed += s.food + s.acorns + s.reserve;
+            const std::vector<HouseWeight> weights = weights_of(castro);
+            const std::vector<PersonId>& hof = houses_today();
+            const auto weight_of = [&](PersonId q) -> const HouseWeight* {
+                const PersonId h = q <= hof.size() ? hof[q - 1] : kNobody;
+                const auto it = std::lower_bound(weights.begin(), weights.end(), h,
+                                                 [](const HouseWeight& w, PersonId x) { return w.house < x; });
+                return it != weights.end() && it->house == h ? &*it : nullptr;
+            };
+            const Ancestry mine(people, id, Ancestry::kMaxDepth);
+            int best_sum = kMaxInheritanceGenerations + 1;
+            PersonId best = kNobody;
+            for (const PersonId q : people.living()) {
+                if (!here(q)) continue;
+                const HouseWeight* w = weight_of(q);
+                if (w == nullptr) continue;
+                const std::optional<Kinship> k = kinship(mine, Ancestry(people, q, Ancestry::kMaxDepth));
+                if (!k) continue;
+                const int sum = k->up_a + k->up_b;
+                if (sum > kMaxInheritanceGenerations) continue;
+                const HouseWeight* bw = best != kNobody ? weight_of(best) : nullptr;
+                if (sum < best_sum || (sum == best_sum && bw != nullptr && poorer(*w, *bw))) {
+                    best_sum = sum;
+                    best = q;
+                }
             }
+            if (best != kNobody) {
+                heir = best;
+                how = herd_value::kToKin;
+            } else if (!weights.empty()) {
+                heir = std::min_element(weights.begin(), weights.end(), poorer)->house;
+                how = herd_value::kToCastro;
+            }
+        }
+        if (heir == kNobody) {
+            // Nobody is left in the castro.
+            from->ledger.departed += s.food + s.acorns + s.reserve;
+            for (std::size_t k = 0; k < kSpecies; ++k) (moved ? from->herd.moved_lost : from->herd.died_lost)[k] += s.heads[k];
         } else {
+            if (how != 0) {
+                for (std::size_t k = 0; k < kSpecies; ++k) {
+                    (how == herd_value::kToKin ? from->herd.to_kin : from->herd.to_castro)[k] += s.heads[k];
+                }
+                if (any_heads(s.heads)) {
+                    world.record_event(event_kind::kHerdInherited, id, heir, herd_value::pack(rounded(s.heads), how));
+                }
+            }
             Share& h = share(heir);
             h.food += s.food;
             h.acorns += s.acorns;
@@ -987,10 +1234,19 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
         const std::int32_t hunger = s.hunger;
         const std::int32_t ration = s.ration_pct;
         const std::int64_t last = s.last_shortage;
+        const std::int64_t last_meal = s.last_short_meal;
         s = Share{};
         s.hunger = hunger;  // a moved person keeps their state
         s.ration_pct = ration;
         s.last_shortage = last;
+        s.last_short_meal = last_meal;
+        // The dowry goes with them to a castro with food (none today but the player's).
+        if (moved && any_heads(dowry)) {
+            if (CastroFood* to = castro_of(person.home); to != nullptr && !person.is_dead()) {
+                s.heads = dowry;
+                for (std::size_t k = 0; k < kSpecies; ++k) to->herd.dowry_in[k] += dowry[k];
+            }
+        }
     }
     return events.size();
 }
@@ -1153,6 +1409,51 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // nothing (P149).
     const bool first_pastures = doy == p.day_first_pastures && ledger.person_days > 0;
 
+    // P704: the castro's heads per mouth decide, for all its houses, at the
+    // selection and the pig slaughter: below umbral_rehacer_rebano they
+    // rebuild; above umbral_excedente_rebano they slaughter the same rate,
+    // the one that leaves the castro there; in between, as always.
+    std::array<std::int64_t, kSpecies> castro_heads{};
+    std::int64_t castro_units = 0;
+    std::uint8_t castro_below = 0;
+    std::array<Fixed, kSpecies> surplus_rate{};
+    std::array<Fixed, kSpecies> rebuild_rate{};
+    std::uint8_t castro_above = 0;
+    if (doy == p.day_selection || doy == p.day_pig_slaughter) {
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            const std::vector<std::int64_t> u = member_units(world, data_, demography_, groups[g], today);
+            for (std::size_t i = 0; i < groups[g].size(); ++i) {
+                castro_units += u[i];
+                for (std::size_t k = 0; k < kSpecies; ++k) castro_heads[k] += share(groups[g][i]).heads[k];
+            }
+        }
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            const auto bit = static_cast<std::uint8_t>(1U << k);
+            if (below_level(castro_heads[k], castro_units, castro.level[k], p.rebuild_threshold)) {
+                castro_below = static_cast<std::uint8_t>(castro_below | bit);
+                // P708: up to the level and no further: the greater of the
+                // rate that grows crecimiento_maximo, 1 - (1 + g)(1 - s), and
+                // the one that leaves the castro at 100 % of its level after
+                // the births, 1 - (level / heads)(1 - s).
+                const SpeciesFood& sp = data_.species[k];
+                const Fixed keep = Fixed::one() - sp.slaughter_share;
+                Fixed rate = Fixed::one() - (Fixed::one() + sp.max_growth) * keep;
+                if (castro_heads[k] > 0) {
+                    const std::int64_t at_level = castro.level[k] * castro_units / 100;
+                    rate = std::max(rate, Fixed::one() - Fixed::ratio(at_level, castro_heads[k]) * keep);
+                }
+                rebuild_rate[k] = rate;
+            } else if (above_level(castro_heads[k], castro_units, castro.level[k], p.surplus_threshold)) {
+                // 1 - (top / heads)(1 - s): what leaves the castro at the top after the selection.
+                const std::int64_t top = mul(castro.level[k] * castro_units, p.surplus_threshold) / 100;
+                surplus_rate[k] = Fixed::one() - Fixed::ratio(top, castro_heads[k]) *
+                                                     (Fixed::one() - data_.species[k].slaughter_share);
+                castro_above = static_cast<std::uint8_t>(castro_above | bit);
+            }
+        }
+    }
+    std::uint8_t castro_kept = 0;
+    std::uint8_t castro_surplus = 0;
     std::vector<Fixed> eats;
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -1166,6 +1467,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         Share t;
         std::int64_t last_shortage = INT64_MIN / 2;
+        std::int64_t last_short_meal = INT64_MIN / 2;
         Fixed work_sum;
         std::int32_t workers = 0;
         for (const PersonId id : members) {
@@ -1179,6 +1481,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             }
             for (std::size_t k = 0; k < kSpecies; ++k) t.heads[k] += s.heads[k];
             last_shortage = std::max(last_shortage, s.last_shortage);
+            last_short_meal = std::max(last_short_meal, s.last_short_meal);
             if (People::age_years(all[id - 1], today) >= agenda_->data().params.adult_age) {
                 Fixed f = skills_ != nullptr ? work_factor(id) * skills_->yield_factor(id, skill_code::kField)
                                              : work_factor(id);
@@ -1292,10 +1595,32 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             t.food += milk;
             ledger.milk += milk;
         }
+        // P694, P704: with the castro below umbral_rehacer_rebano of its level
+        // of a species, every house slaughters only what lets that species
+        // grow, this year, its crecimiento_maximo: 1 - (1 + g)(1 - s) (the
+        // births of the spring added s / (1 - s)), or more if that would
+        // take the castro past its level (P708); unless it went short of
+        // food in the last dias_falta_rebano days: first it eats. Above
+        // umbral_excedente_rebano, every house the castro's surplus rate. The
+        // norm 109 adds as always.
+        std::uint8_t short_of_food = 0;
         const auto slaughter = [&](std::size_t k) {
             const SpeciesFood& s = data_.species[k];
             const std::int64_t delta = n109.found ? n109.params[0] : 0;
-            const Fixed rate = std::clamp(s.slaughter_share + Fixed::ratio(delta, 100), Fixed::zero(), Fixed::one());
+            Fixed base = s.slaughter_share;
+            const auto bit = static_cast<std::uint8_t>(1U << k);
+            if ((castro_below & bit) != 0) {
+                if (today - last_short_meal < p.rebuild_want_days) {
+                    short_of_food = static_cast<std::uint8_t>(short_of_food | bit);
+                } else {
+                    castro_kept = static_cast<std::uint8_t>(castro_kept | bit);
+                    base = rebuild_rate[k];
+                }
+            } else if ((castro_above & bit) != 0) {
+                castro_surplus = static_cast<std::uint8_t>(castro_surplus | bit);
+                base = surplus_rate[k];
+            }
+            const Fixed rate = std::clamp(base + Fixed::ratio(delta, 100), Fixed::zero(), Fixed::one());
             const Fixed killed = heads(k) * rate;
             t.heads[k] -= killed.raw();
             const std::int64_t meat = (killed * s.meat_kg_per_head * s.kcal_per_kg_meat).floor_int();
@@ -1306,6 +1631,9 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             for (const std::size_t k : {kCattle, kSheep, kGoat}) slaughter(k);
         }
         if (doy == p.day_pig_slaughter) slaughter(kPig);
+        if (short_of_food != 0) {
+            world.record_event(event_kind::kHerdRebuild, house, sid, herd_value::rebuild(0, short_of_food));
+        }
 
         // Sowing: the seed kept; short seed out of the food, spare seed back to it.
         const auto sow = [&](std::size_t crop, Fixed hectares) {
@@ -1499,6 +1827,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             }
             if (eaten_g > 0) world.record_event(event_kind::kSeedEaten, house, sid, eaten_g);
         }
+        // P694: the house went short today (it ate less than its need).
+        if (eaten + seed_kcal < need_eaten) last_short_meal = today;
         ledger.eaten += eaten;
         ledger.eaten_acorns += eaten_acorns;
         ledger.eaten_seed += seed_kcal;
@@ -1522,6 +1852,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             s.ration_pct = static_cast<std::int32_t>(mul(100, own + Fixed::from_raw(1)));
             ate_[id - 1] = static_cast<std::uint8_t>(std::clamp<std::int64_t>(mul(100, own + Fixed::from_raw(1)), 0, 100));
             s.last_shortage = last_shortage;
+            s.last_short_meal = last_short_meal;
+            s.house = house;
             if (s.hunger < p.hunger_long_days || demography_ == nullptr) continue;
             const std::int64_t age = People::age_years(all[id - 1], today);
             const Fixed q = demography_->params().annual_q(age);
@@ -1543,6 +1875,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         for (std::size_t k = 0; k < kSpecies; ++k) put([k](Share& s) -> std::int64_t& { return s.heads[k]; });
     }
+    // P704: one line for the castro per species (the houses that went short
+    // have their own, above).
+    if (castro_kept != 0) world.record_event(event_kind::kHerdRebuild, kNobody, sid, herd_value::rebuild(castro_kept, 0));
+    if (castro_surplus != 0) world.record_event(event_kind::kHerdSurplus, kNobody, sid, castro_surplus);
 }
 
 std::uint64_t FoodSystem::state_hash() const noexcept {
@@ -1559,6 +1895,12 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         }
         // Only when there is some (ADR 0055): worlds without zones keep their hashes.
         if (l.wild != 0) h = hash_mix(h, static_cast<std::uint64_t>(l.wild));
+        // The herd of the house (P692-P694).
+        for (const std::int64_t v : c.level) h = hash_mix(h, static_cast<std::uint64_t>(v));
+        for (const HerdLedger::Heads* a : {&c.herd.died_lost, &c.herd.moved_lost, &c.herd.to_kin, &c.herd.to_castro,
+                                           &c.herd.dowry_out, &c.herd.dowry_in}) {
+            for (const std::int64_t v : *a) h = hash_mix(h, static_cast<std::uint64_t>(v));
+        }
     }
     h = hash_mix(h, has_weather_ ? 1U : 0U);
     h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(weather_.year)));
@@ -1579,6 +1921,8 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(s.hunger)));
         h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(s.ration_pct)));
         h = hash_mix(h, static_cast<std::uint64_t>(s.last_shortage));
+        h = hash_mix(h, static_cast<std::uint64_t>(s.last_short_meal));
+        h = hash_mix(h, s.house);
     }
     h = hash_mix(h, forced_.size());
     for (const ForcedNorm& f : forced_) {
@@ -1630,13 +1974,21 @@ void FoodSystem::save(Writer& out) const {
         out.u32(f.kind);
         for (const std::int64_t v : f.params) out.i64(v);
     }
-    // The wild food of the zones (ADR 0055), at the end and only if any: a
-    // block without it is the block of before.
-    const bool wild = std::any_of(settlements_.begin(), settlements_.end(),
-                                  [](const CastroFood& c) { return c.ledger.wild != 0; });
-    if (wild) {
-        out.u8(1);
-        for (const CastroFood& c : settlements_) out.i64(c.ledger.wild);
+    // At the end (a block of before ends earlier or with section 1, the wild
+    // food of the zones, ADR 0055): section 2 = the wild food and the herd of
+    // the house (P692-P694).
+    out.u8(2);
+    for (const CastroFood& c : settlements_) {
+        out.i64(c.ledger.wild);
+        for (const std::int64_t v : c.level) out.i64(v);
+        for (const HerdLedger::Heads* a : {&c.herd.died_lost, &c.herd.moved_lost, &c.herd.to_kin, &c.herd.to_castro,
+                                           &c.herd.dowry_out, &c.herd.dowry_in}) {
+            for (const std::int64_t v : *a) out.i64(v);
+        }
+    }
+    for (const Share& s : shares_) {
+        out.i64(s.last_short_meal);
+        out.u32(s.house);
     }
 }
 
@@ -1730,11 +2082,35 @@ bool FoodSystem::load(Reader& in) {
             }
         }
         if (!in.at_end()) {
-            if (in.u8() != 1) return false;
+            const std::uint8_t section = in.u8();
+            if (section != 1 && section != 2) return false;
             for (CastroFood& c : castros) {
                 c.ledger.wild = in.i64();
                 if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
+                if (section < 2) continue;
+                for (std::int64_t& v : c.level) {
+                    v = in.i64();
+                    if (v < 0 || v > kMaxHeads) return false;
+                }
+                for (HerdLedger::Heads* a : {&c.herd.died_lost, &c.herd.moved_lost, &c.herd.to_kin, &c.herd.to_castro,
+                                             &c.herd.dowry_out, &c.herd.dowry_in}) {
+                    for (std::int64_t& v : *a) {
+                        v = in.i64();
+                        if (v < 0 || v > kMaxLedger) return false;
+                    }
+                }
             }
+            if (section == 2) {
+                for (Share& s : shares) {
+                    s.last_short_meal = in.i64();
+                    s.house = in.u32();
+                    if (!in.ok() || s.last_short_meal < INT64_MIN / 2 || s.last_short_meal > (std::int64_t{1} << 40) ||
+                        s.house > shares.size()) {
+                        return false;
+                    }
+                }
+            }
+            if (!in.at_end()) return false;
         }
     }
     if (!in.ok()) return false;
