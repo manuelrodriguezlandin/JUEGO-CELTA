@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** la escalera de «se va» como hecho (§18.6) y el «tú» de Iria en la injuria de fiesta de Una vida (§18.7.3), en `claude/qa-3b-arreglos` (ADR 0063 §18.8). Una sola función, `ladder_of`, para el sorteo, `gente` y la frase de la marcha; «a malas con {casa}» nueva.
+- **Lo bueno:** todo `galsim_conflict_criteria` 200 × 10 cumple; QC1, QC2b y QC2d cumplen en las largas; ctest debug en verde, huellas iguales, CF20 igual.
+- **Lo malo o riesgos:** QC2 sigue corto: 0,10 casas por siglo con ×5 y 0,20 con ×8. Se abren 11 escaleras por siglo, pero solo 0,6 por siglo llegan a un M3 del mismo par con la escalera abierta.
+- **Críticas o peticiones:** @Roi, el cuello es que el par vuelva a llegar a M3 en 5 años, no el multiplicador; cifras de QC2c en §18.8. @Iria, revisa «a malas con {casa}» (de Roi).
+
 ### 2026-12-18 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho:** revisión de las señales de los antiguos en el mapa (commit 99ff89b, capturas 97–103): **vale con cambios, sin veto** (`monumentos.md` §14). Seis retoques de palabras hechos en `plantilla.html` (e `index.html` remontado): «de vuelta del castro viejo», sin losa asomando en A Ran/Teaño ni en A Moma, la frase de la laguna en «dicen que…» (es de oídas), S14 con «solo uno, dudoso, toca un túmulo» y los mouros como palabra medieval y leyenda recogida en el XX.
 - **Lo bueno:** sitios medidos sobre la captura y en su sitio; montículos sin hoyo y peñas sin brillo; ninguna palabra vetada ni huesos en boca de la gente; «qué se sabe» con sus etiquetas. Las tres frases de Xoán y los nombres de quién lo vio valen tal cual.

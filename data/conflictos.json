@@ -1412,15 +1412,6 @@
       "nota": "Ídem del resto."
     },
     {
-      "id": "se_va_recelo_min",
-      "tipo": "parametro",
-      "unidad": "recelo",
-      "valor": 60,
-      "certeza": "equilibrio",
-      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
-      "nota": "«Se va» solo si el recelo del par, contado sin este conflicto, llega a esto: la escalera visible, una ruptura (70) o apartar y una pelea (P800, ADR 0063 §18.1)."
-    },
-    {
       "id": "se_va_desde_dias",
       "tipo": "parametro",
       "unidad": "dias",
@@ -1433,10 +1424,10 @@
       "id": "se_va_escalera_mult",
       "tipo": "parametro",
       "unidad": "multiplicador",
-      "valor": 3,
+      "valor": 5,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
-      "nota": "Con la escalera abierta, el peso de «se va» por esto, para que CF7 no caiga a cero (P801)."
+      "nota": "Con la escalera abierta, el peso de «se va» por esto (P801, P937, ADR 0063 §18.6): calibrado para 0,3–2 casas por siglo (QC2), entre 3 y 8."
     },
     {
       "id": "pelea_par_dias",
@@ -1473,6 +1464,24 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Días que dura ese cuidado (P804)."
+    },
+    {
+      "id": "se_va_escalera_anios",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "La escalera de «se va» es un hecho entre las dos casas: una ruptura o dos pasos graves (pelea o apartar) de conflictos distintos, cerrados como mucho hace estos años y sin paces después (P934–P936, ADR 0063 §18.6)."
+    },
+    {
+      "id": "se_va_escalera_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Cada paso de la escalera cuenta para la marcha solo si se cerró hace al menos estos días: ni en caliente, y quien juega ve antes la marca en «gente» (P935, ADR 0063 §18.6)."
     }
   ]
 }

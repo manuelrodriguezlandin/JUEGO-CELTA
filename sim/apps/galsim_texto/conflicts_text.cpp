@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <ostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
@@ -261,7 +262,18 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
                 }
                 // C9 (Iria §18.4.2): who offends heads {casa2}, or has its name.
                 const PersonId head = house_head(c.accused);
-                if (head == c.who || (head != kNobody && plain_name(head) == plain_name(c.who))) {
+                const bool heads = head == c.who || (head != kNobody && plain_name(head) == plain_name(c.who));
+                // Iria §18.7.3: in Una vida, «tú» when the led person offends or is offended.
+                const PersonId led = vida() ? life_->led() : kNobody;
+                if (led != kNobody && c.who == led) {
+                    return "En " + feast_name(c.site) + ", ofendiste a " + unique_name(c.whom) + "; " + casa +
+                           " no lo deja pasar.";
+                }
+                if (led != kNobody && c.whom == led) {
+                    return "En " + feast_name(c.site) + ", " + unique_name(c.who) +
+                           (heads ? std::string() : ", " + de(casa2) + ",") + " te ofendió; tu casa no lo deja pasar.";
+                }
+                if (heads) {
                     return "En " + feast_name(c.site) + ", " + unique_name(c.who) + " ofendió a " + unique_name(c.whom) + "; " +
                            casa + " no lo deja pasar.";
                 }
@@ -358,13 +370,11 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
                 if (h != kNobody) head = h;
             }
             const std::string gone_name = "la casa de " + unique_name(head);
-            // P800 (Iria §18.4.4): with a break of the pair before, or after the ladder.
-            bool broke = false;
-            for (const Conflict& o : source.conflicts()) {
-                if (o.id == c.id || !o.inside() || o.open() || o.outcome != kBreak || o.closed > c.closed) continue;
-                if ((o.house == c.house && o.accused == c.accused) || (o.house == c.accused && o.accused == c.house)) broke = true;
-            }
-            if (broke) {
+            // P800, P938 (Iria §18.4.4): the ladder, read from the same
+            // definition as the core: a break before, or the two steps (all
+            // that counts on that day, also what the draw did not wait for).
+            const Ladder ladder = source.ladder_of(c.house, c.accused, c.closed, false, c.id);
+            if (ladder.kind == ladder_kind::kBreak) {
                 return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: con " + house_name(stays) +
                        " ya no se hablaban, y no quieren seguir aquí.";
             }
@@ -375,9 +385,9 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
     }
 }
 
-// C5 (P808): «apartada hasta la primavera del 297 a. C.» and «no se habla con
-// la casa de X» (a break of the pair whose distrust still lasts); the short
-// form for the assembly's table is «(apartada)».
+// C5 (P808, P938): «apartada hasta la primavera del 297 a. C.», and «no se
+// habla con la casa de X» or «a malas con la casa de X» (the ladder of «se
+// va»); the short form for the assembly's table is «(apartada)».
 std::string TextGame::house_conflict_marks(PersonId house, bool short_form) const {
     if (conflicts_ == nullptr || !conflicts_->enabled() || house == kNobody) return {};
     std::string marks;
@@ -391,21 +401,32 @@ std::string TextGame::house_conflict_marks(PersonId house, bool short_form) cons
         break;
     }
     if (short_form) return {};
+    // P938: «no se habla con {casa}» while a break counts in the ladder,
+    // «a malas con {casa}» while two steps do (Roi's words, for Iria); from
+    // the day of the step, one of the two at most, the break first.
     const std::int64_t today = world_.days_elapsed();
-    const auto lasting = [&](std::uint32_t id) {
-        for (const HouseGrudge& g : conflicts_->house_grudges()) {
-            if (g.conflict == id && g.until > today) return true;
-        }
-        return false;
+    const auto ours = [&](PersonId h) {
+        return h == house || (agenda_ != nullptr && agenda_->household_of(h) == house);
     };
+    std::vector<std::pair<PersonId, PersonId>> pairs;  // (ours, other) as the conflicts name them
     for (const Conflict& c : conflicts_->conflicts()) {
-        if (!c.inside() || c.open() || c.outcome != conflict_code::kBreak) continue;
-        PersonId other = kNobody;
-        if (c.house == house || (agenda_ != nullptr && agenda_->household_of(c.house) == house)) other = c.accused;
-        if (c.accused == house || (agenda_ != nullptr && agenda_->household_of(c.accused) == house)) other = c.house;
-        if (other == kNobody || !lasting(c.id)) continue;
-        marks += std::string(marks.empty() ? "" : " · ") + "no se habla con " + conflict_house(other);
-        break;
+        if (!c.inside() || c.open()) continue;
+        if (ours(c.house)) pairs.emplace_back(c.house, c.accused);
+        else if (ours(c.accused)) pairs.emplace_back(c.accused, c.house);
+    }
+    std::sort(pairs.begin(), pairs.end());
+    pairs.erase(std::unique(pairs.begin(), pairs.end()), pairs.end());
+    PersonId broken = kNobody;
+    PersonId at_odds = kNobody;
+    for (const auto& [mine, other] : pairs) {
+        const Ladder ladder = conflicts_->ladder_of(mine, other, today, false);
+        if (ladder.kind == ladder_kind::kBreak && broken == kNobody) broken = other;
+        if (ladder.kind == ladder_kind::kTwoSteps && at_odds == kNobody) at_odds = other;
+    }
+    if (broken != kNobody) {
+        marks += std::string(marks.empty() ? "" : " · ") + "no se habla con " + conflict_house(broken);
+    } else if (at_odds != kNobody) {
+        marks += std::string(marks.empty() ? "" : " · ") + "a malas con " + conflict_house(at_odds);
     }
     return marks;
 }

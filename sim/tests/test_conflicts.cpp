@@ -474,39 +474,72 @@ TEST_CASE("Conflicts 3b: in Una vida the led person's house never leaves") {
 
 // ---- QA 1 of 3b (ADR 0063 §18) ----
 
-TEST_CASE("Conflicts QA 3b: «se va» needs the ladder, never in the castro's first year (P800)") {
+TEST_CASE("Conflicts QA 3b: «se va» needs the ladder, a fact between the two houses (P800, P934-P936)") {
     FoundingSetup s = founding(32, true, false);
     World& world = *s.world;
     world.step_days(1);
     const auto [house, accused] = two_houses(s);
     const ConflictParams& p = s.conflicts->data().params;
-    // The first year: neither without distrust nor with it.
-    const std::uint32_t first = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseInsults, house, accused, 3, true);
-    REQUIRE(first >= 1);
+    const auto ladder = [&](std::int64_t day, bool ripe) { return s.conflicts->ladder_of(house, accused, day, ripe).kind; };
+    const auto open = [&](std::uint8_t cause, PersonId a, PersonId b) {
+        const std::uint32_t id = s.conflicts->open_test_house_conflict(world, cause, a, b, 3, true);
+        REQUIRE(id >= 1);
+        return id;
+    };
+    const std::int64_t d = world.days_elapsed();
+    const std::int64_t window = static_cast<std::int64_t>(p.ladder_years) * kDaysPerYear;
+    // The first year: no «se va», whatever the pair has behind it.
+    const std::uint32_t first = open(conflict_code::kCauseInsults, house, accused);
     CHECK_FALSE(s.conflicts->leave_ladder(world, *s.conflicts->get(first)));
     CHECK(s.conflicts->step_weights(world, *s.conflicts->get(first))[conflict_code::kLeaves] == Fixed::zero());
-    REQUIRE(s.conflicts->close_test_conflict(world, first, conflict_code::kBreak));  // grave: 20-30 years to forget
-    const std::uint32_t second = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseBorders, house, accused, 3, true);
-    REQUIRE(second >= 1);
-    CHECK(s.conflicts->distrust_houses_before(house, accused, world.days_elapsed(), second) >= p.leave_distrust_min);
-    CHECK_FALSE(s.conflicts->leave_ladder(world, *s.conflicts->get(second)));  // still the first year
-    // After the first year, with the break behind: the ladder is open (a
-    // conflict between the pair as the step would see it).
-    world.step_days(p.leave_from_days);
+    // One fight is the quarrel of a day: no ladder.
+    REQUIRE(s.conflicts->close_test_conflict(world, first, conflict_code::kFight));
+    CHECK(ladder(d, false) == ladder_kind::kNone);
+    CHECK(ladder(d + 400, true) == ladder_kind::kNone);
+    // A set-aside of another conflict, in the other sense: two steps, shown at
+    // once, counted for the leaving only from se_va_escalera_dias_min on and
+    // up to se_va_escalera_anios.
+    const std::uint32_t second = open(conflict_code::kCauseBorders, accused, house);
+    REQUIRE(s.conflicts->close_test_conflict(world, second, conflict_code::kShunning));
+    CHECK(ladder(d, false) == ladder_kind::kTwoSteps);
+    CHECK(ladder(d + p.ladder_min_days - 1, true) == ladder_kind::kNone);
+    CHECK(ladder(d + p.ladder_min_days, true) == ladder_kind::kTwoSteps);
+    CHECK(s.conflicts->ladder_of(house, accused, d + p.ladder_min_days, true).last_step == d);
+    CHECK(ladder(d + window, true) == ladder_kind::kTwoSteps);
+    CHECK(ladder(d + window + 1, true) == ladder_kind::kNone);
+    CHECK(s.conflicts->ladder_of(house, accused, d + 100, true, second).kind == ladder_kind::kNone);  // not itself
+    // A break wins; still the first year of the castro, so no «se va».
+    const std::uint32_t third = open(conflict_code::kCauseWork, house, accused);
+    REQUIRE(s.conflicts->close_test_conflict(world, third, conflict_code::kBreak));
+    CHECK(ladder(d, false) == ladder_kind::kBreak);
     Conflict probe;
     probe.id = 0xFFFFFF;
     probe.scale = conflict_scale::kA;
     probe.cause = conflict_code::kCauseTrespass;
     probe.house = house;
     probe.accused = accused;
+    CHECK_FALSE(s.conflicts->leave_ladder(world, probe));
+    // Making peace closes the ladder: the steps before it no longer count.
+    const std::uint32_t fourth = open(conflict_code::kCauseTrespass, house, accused);
+    REQUIRE(s.conflicts->close_test_conflict(world, fourth, conflict_code::kAgreement));
+    CHECK(ladder(d, false) == ladder_kind::kNone);
+    CHECK(ladder(d + 100, true) == ladder_kind::kNone);
+    CHECK(s.conflicts->ladder_of(house, accused, d, false, fourth).kind == ladder_kind::kBreak);
+    // After the first year, a break and se_va_escalera_dias_min: «se va» can be drawn.
+    world.step_days(p.leave_from_days);
+    const std::uint32_t fifth = open(conflict_code::kCauseInsults, house, accused);
+    REQUIRE(s.conflicts->close_test_conflict(world, fifth, conflict_code::kBreak));
+    CHECK_FALSE(s.conflicts->leave_ladder(world, probe));  // still hot
+    world.step_days(p.ladder_min_days);
+    REQUIRE(s.conflicts->ladder_of(house, accused, world.days_elapsed(), true).kind == ladder_kind::kBreak);
     CHECK(s.conflicts->leave_ladder(world, probe));
-    // A pair without distrust never leaves, even after the first year.
+    // A pair without the ladder never leaves, even after the first year.
     const std::vector<HouseFood> houses = s.food->houses(world, s.founded);
     REQUIRE(houses.size() >= 3);
     bool found = false;
     for (const HouseFood& h : houses) {
         for (const HouseFood& o : houses) {
-            if (found || h.house >= o.house || s.conflicts->distrust_houses(h.house, o.house, world.days_elapsed()) > 0) continue;
+            if (found || h.house >= o.house || s.conflicts->ladder_of(h.house, o.house, world.days_elapsed(), true).open()) continue;
             probe.house = h.house;
             probe.accused = o.house;
             found = true;

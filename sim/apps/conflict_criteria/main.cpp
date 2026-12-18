@@ -57,8 +57,11 @@
 //  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %.
 //  - QA 1 of 3b (ADR 0063 §18.3; P800-P805), with and without the neighbours
 //    (and the long games): QC1 no house leaves in the castro's first year or
-//    without the pair's distrust before >= se_va_recelo_min; QC2 (--largas)
-//    CF7 with the ladder 0.3-2 a century; QC3 no two fights of a pair within
+//    without the ladder (ConflictSystem::ladder_of, P934-P936); QC2 (--largas
+//    40 --anios-largas 50) CF7 with the ladder 0.3-2 a century, QC2b no
+//    leaving within se_va_escalera_dias_min of the last step (the median and
+//    break / two steps shown), QC2c ladders opened and closed by a peace a
+//    century (shown), QC2d CF3 A of the long games in tolerance; QC3 no two fights of a pair within
 //    pelea_par_dias and fights 2-8 % of the A closed; QC4 no man offends at two
 //    feasts within injuria_persona_dias, and no feast insult between houses
 //    with something open or a fight within pelea_par_dias; QC5 cattle
@@ -186,7 +189,7 @@ struct Count {
     std::int64_t untraced = 0;                // CF5: shown with --detalle
     // QA 1 of 3b (ADR 0063 §18.3).
     std::int64_t qc1_first_year = 0;          // houses gone in the castro's first se_va_desde_dias
-    std::int64_t qc1_no_ladder = 0;           // gone without the pair's distrust before >= se_va_recelo_min
+    std::int64_t qc1_no_ladder = 0;           // gone without the ladder (P934-P936)
     std::int64_t qc3_pair_fights = 0;         // two fights of a pair within pelea_par_dias
     std::int64_t qc4_offender = 0;            // a man offending at two feasts within injuria_persona_dias
     std::int64_t qc4_open_pair = 0;           // a feast insult between houses with something open, or a fight
@@ -196,7 +199,13 @@ struct Count {
     std::int64_t qc6_found_work = 0;          // work complaints at the end of the castro's first season
     std::int64_t quelled = 0;                 // faded away by the fight cap (shown)
     std::int64_t m3_closed = 0;               // A closed in M3 (apartar, pelea, ruptura, se va; shown for QC2)
-    std::int64_t m3_ladder = 0;               // of them, with the ladder of P800 open
+    std::int64_t m3_ladder = 0;               // of them, with the ladder open (QC2c)
+    std::vector<std::int64_t> qc2b_gaps;      // days from the last step of the ladder to the leaving
+    std::int64_t qc2b_break = 0;              // leavings after a break, after two steps
+    std::int64_t qc2b_steps = 0;
+    std::int64_t qc2c_opened = 0;             // ladders opened (as `gente` shows them) and closed by a peace
+    std::int64_t qc2c_peace = 0;
+    std::int32_t ladder_min_days = 0;         // se_va_escalera_dias_min, from the data
 };
 
 // Stage 4a: the chase, the clash and the deaths, read from the log.
@@ -395,16 +404,9 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         const ConflictParams& p = cs.data().params;
         const Settlement* castro = world.settlements().find(cs.settlement());
         const std::int64_t founded = castro != nullptr ? castro->founded_day : start;
-        const auto prior = [&](const Conflict& k) {  // the pair's distrust before k, on its closing day
-            std::int64_t sum = 0;
-            const PersonId lo = std::min(k.house, k.accused);
-            const PersonId hi = std::max(k.house, k.accused);
-            for (const HouseGrudge& g : cs.house_grudges()) {
-                if (g.a != lo || g.b != hi || g.conflict == k.id || g.from > k.closed || g.until <= k.closed) continue;
-                sum += static_cast<std::int64_t>(g.amount) * std::min(g.until - k.closed, g.until - g.from) / (g.until - g.from);
-            }
-            return std::min<std::int64_t>(100, sum);
-        };
+        // The ladder the draw saw on the closing day, without the conflict itself (P934).
+        c.ladder_min_days = p.ladder_min_days;
+        const auto ladder = [&](const Conflict& k) { return cs.ladder_of(k.house, k.accused, k.closed, true, k.id); };
         std::vector<std::pair<std::pair<PersonId, PersonId>, std::int64_t>> fights;
         for (const Conflict& k : cs.conflicts()) {
             if (!k.inside() || k.open()) continue;
@@ -412,11 +414,27 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
             if (k.outcome == conflict_code::kShunning || k.outcome == conflict_code::kFight ||
                 k.outcome == conflict_code::kBreak || k.outcome == conflict_code::kLeaves) {
                 ++c.m3_closed;
-                c.m3_ladder += k.closed - founded >= p.leave_from_days && prior(k) >= p.leave_distrust_min ? 1 : 0;
+                c.m3_ladder += k.closed - founded >= p.leave_from_days && ladder(k).open() ? 1 : 0;
             }
             if (k.outcome == conflict_code::kLeaves) {
+                const Ladder l = ladder(k);
                 c.qc1_first_year += k.closed - founded < p.leave_from_days ? 1 : 0;
-                c.qc1_no_ladder += prior(k) < p.leave_distrust_min ? 1 : 0;
+                c.qc1_no_ladder += l.open() ? 0 : 1;
+                if (l.open()) {
+                    c.qc2b_gaps.push_back(k.closed - l.last_step);
+                    (l.kind == ladder_kind::kBreak ? c.qc2b_break : c.qc2b_steps) += 1;
+                }
+            }
+            // QC2c: a step that opens the ladder (as `gente` shows it), a peace that closes it.
+            const bool step = k.outcome == conflict_code::kShunning || k.outcome == conflict_code::kFight ||
+                              k.outcome == conflict_code::kBreak;
+            const bool peace = k.outcome == conflict_code::kAgreement || k.outcome == conflict_code::kCompensation ||
+                               k.outcome == conflict_code::kOath || k.outcome == conflict_code::kSettled;
+            if (step || peace) {
+                const bool before = cs.ladder_of(k.house, k.accused, k.closed, false, k.id).open();
+                const bool after = cs.ladder_of(k.house, k.accused, k.closed, false).open();
+                c.qc2c_opened += step && !before && after ? 1 : 0;
+                c.qc2c_peace += peace && before && !after ? 1 : 0;
             }
             if (k.outcome == conflict_code::kFight) {
                 fights.push_back({{std::min(k.house, k.accused), std::max(k.house, k.accused)}, k.closed});
@@ -902,6 +920,8 @@ int main(int argc, char** argv) {
                                                      conflict_code::kBreak, conflict_code::kLeaves};
     constexpr std::array<double, 8> kTargetA = {30.5, 30, 25, 3, 2, 5, 4, 0.5};
     bool cf1 = true, cf2 = true, cf3a = true;
+    bool qc2d = true;           // QC2d: CF3 A of the long games
+    std::int64_t qc2b_early = 0;  // QC2b: leavings within se_va_escalera_dias_min of the last step
     double a_year = 0, a_alone = 0, b_year = 0, c_year = 0, no_fight = 0, med_year = 0, med_games = 0;
     double child_rate = 0, adult_rate = 0, hunger_rate3b = 0, fed_rate3b = 0, leaves_century = 0, all_mean = 0;
     double qc3_fights = 0, qc5 = 0;  // QA 1 of 3b
@@ -990,6 +1010,28 @@ int main(int argc, char** argv) {
                         static_cast<long long>(long_seeds), long_years, static_cast<long long>(longer.leaves), leaves_century,
                         static_cast<long long>(longer.leaves_led), static_cast<long long>(longer.m3_closed),
                         static_cast<long long>(longer.m3_ladder));
+            // QC2b-QC2d (ADR 0063 §18.6).
+            std::vector<std::int64_t> gaps = longer.qc2b_gaps;
+            std::sort(gaps.begin(), gaps.end());
+            qc2b_early = std::count_if(gaps.begin(), gaps.end(), [&](std::int64_t g) { return g < longer.ladder_min_days; });
+            const double centuries = longer.years > 0 ? static_cast<double>(longer.years) / 100.0 : 1.0;
+            std::printf("  QC2b días del último paso a la marcha: menos de %d %lld (0); mediana %lld; tras ruptura %lld, tras dos "
+                        "pasos %lld · QC2c escaleras abiertas %.2f por siglo, cerradas por paces %.2f por siglo (se enseña)\n",
+                        longer.ladder_min_days, static_cast<long long>(qc2b_early),
+                        static_cast<long long>(gaps.empty() ? 0 : gaps[gaps.size() / 2]), static_cast<long long>(longer.qc2b_break),
+                        static_cast<long long>(longer.qc2b_steps), static_cast<double>(longer.qc2c_opened) / centuries,
+                        static_cast<double>(longer.qc2c_peace) / centuries);
+            std::printf("  QC2d CF3 A de las largas (%lld cerrados): ", static_cast<long long>(longer.a_closed));
+            for (std::size_t i = 0; i < kShownA.size(); ++i) {
+                const double v = pct(longer.a_out[kShownA[i]], longer.a_closed);
+                const bool fine = v >= kTargetA[i] - 5 && v <= kTargetA[i] + 5;
+                qc2d = qc2d && fine;
+                std::printf("%s %.1f (%.1f)%s · ", std::string(kConflictOutcomeIds[kShownA[i]]).c_str(), v, kTargetA[i], fine ? "" : " ✗");
+            }
+            const double shun_long = pct(longer.a_out[conflict_code::kShunning], longer.a_closed);
+            const double gone_long = pct(longer.a_out[conflict_code::kLeaves], longer.a_closed);
+            qc2d = qc2d && shun_long >= 1 && shun_long <= 4 && gone_long <= 1;
+            std::printf("\n");
         }
     }
     // Stage 4a (ADR 0063 §16.6).
@@ -1097,9 +1139,13 @@ int main(int argc, char** argv) {
         if (long_seeds > 0) verdict("CF7 casas que se van (<= 2 por siglo; nunca la llevada)", leaves_century <= 2.0 && longer.leaves_led == 0);
         // QA 1 of 3b (ADR 0063 §18.3).
         const auto both = [&](std::int64_t Count::*field) { return calm.*field + alone.*field + longer.*field; };
-        verdict("QC1 se va: nunca el primer año ni sin escalera (P800)", both(&Count::qc1_first_year) == 0 && both(&Count::qc1_no_ladder) == 0);
-        if (long_seeds > 0) verdict("QC2 CF7 con la escalera (0,3–2 por siglo; nunca la llevada, P801)",
-                                    leaves_century >= 0.3 && leaves_century <= 2.0 && longer.leaves_led == 0);
+        verdict("QC1 se va: nunca el primer año ni sin escalera (P800, P934)", both(&Count::qc1_first_year) == 0 && both(&Count::qc1_no_ladder) == 0);
+        if (long_seeds > 0) {
+            verdict("QC2 CF7 con la escalera (0,3–2 por siglo; nunca la llevada, P934–P937)",
+                    leaves_century >= 0.3 && leaves_century <= 2.0 && longer.leaves_led == 0);
+            verdict("QC2b ninguna marcha a menos de se_va_escalera_dias_min del último paso (P935)", qc2b_early == 0);
+            verdict("QC2d CF3 A de las largas (se va <= 1 %; el resto en su tolerancia)", qc2d);
+        }
         verdict("QC3 tope de peleas por par (ninguna a menos de un año; peleas A 2–8 %, P802)",
                 both(&Count::qc3_pair_fights) == 0 && qc3_fights >= 2.0 && qc3_fights <= 8.0);
         verdict("QC4 fiestas sin repetir (ofensor y par, P803)", both(&Count::qc4_offender) == 0 && both(&Count::qc4_open_pair) == 0);
