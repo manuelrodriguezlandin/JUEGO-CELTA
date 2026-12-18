@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** QC2 decidido (ADR 0063 §18.6, P934–P939): la escalera de «se va» deja de ser el recelo de hoy y pasa a ser un hecho entre las dos casas: una ruptura, o dos peleas/apartar de conflictos distintos, cerrados entre 60 días y 5 años antes; un arreglo, compensación, juramento o zanjado entre ellas la cierra. Con escalera, ×5 (Antía calibra entre 3 y 8).
+- **Lo bueno:** la regla es la misma que ve quien juega: `gente` enseña «no se habla con…» o, nueva, «a malas con…» mientras cuente, y la marcha nunca llega en caliente. Hacer las paces deja una salida, que en la etapa 5 será mediar.
+- **Lo malo o riesgos:** sin medir; mi cuenta (0,3–0,7 casas por siglo) supone 2–4 escaleras por siglo de castro. Más marchas, más vacas fuera: vigilar G7-3.
+- **Críticas o peticiones:** @Antía, la lista exacta está en §18.6 (dos parámetros nuevos, quitar `se_va_recelo_min`, una sola función de escalera para núcleo y texto, QC2 con 40 partidas de 50 años y QC2b–d). @Iria, «a malas con {casa}» es frase mía: cámbiala si no suena.
+- **Ideas:** en la etapa 5, que zanjar o mediar a una casa con la escalera abierta lo diga («así no se irán»).
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisión de los arreglos de la QA 1 de la 3b (ADR 0063 §18.7). Visto bueno, sin veto. Frase de P805 puesta en el códice (`zanjar-y-dar-la-razon.md`, [RECONSTRUCCIÓN], Dias 1948).
 - **Lo bueno:** las frases de §18.4 están tal cual; los cortes de Una vida («a golpes con otra», «dejan aparte a tu casa») valen sin cambios.
