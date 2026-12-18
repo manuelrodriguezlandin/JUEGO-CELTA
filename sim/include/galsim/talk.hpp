@@ -131,6 +131,7 @@ static_assert(std::size(kTalkSourceNames) == talk_source::kSources);
 struct TalkText {
     std::string text;
     std::uint8_t condition = kNoCondition;
+    bool first_time = false;  // "primera_vez" (P925): only if she did not know it; never in a second voice
 };
 
 struct TalkReply {
@@ -181,6 +182,7 @@ struct TalkParams {
     Fixed mult_chore = Fixed::lit(0.3);
     Fixed mult_open_work = Fixed::lit(0.3);
     std::int32_t days_no_repeat = 7;
+    std::int32_t voices_per_fact = 2;  // P925
     std::int32_t trust_cap = 2;
     std::int32_t max_known = 32;
     std::int32_t memory_days = 60;

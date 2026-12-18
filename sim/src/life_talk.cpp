@@ -123,7 +123,7 @@ void LifeSystem::collect_facts(World& world) {
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
     std::erase_if(facts_, [&](const TalkFact& f) { return f.until < today; });
-    std::erase_if(said_, [&](const auto& s) { return s.first <= today - p.days_no_repeat; });
+    std::erase_if(said_, [&](const Said& s) { return s.day <= today - p.days_no_repeat; });
     std::erase_if(known_, [&](const Known& k) {
         const bool with_you = k.topic == talk_topic::kGrievance && k.grade == 0;
         return k.day <= today - (with_you ? p.grievance_memory_days : p.memory_days);
@@ -427,6 +427,31 @@ std::uint8_t LifeSystem::template_for(const World& world, const TalkFact& fact, 
     return fact.tmpl;
 }
 
+// Whether the speaker can bring this fact now (P925): kFirstVoice if nobody told it to her
+// within dias_sin_repetir; kSecondVoice if it came once as «se dice» and now comes from
+// someone who saw it, of another house than the first voice (topics 2, 3, 4, 6 and 7, up
+// to voces_por_hecho); kNoVoice otherwise.
+std::uint8_t LifeSystem::second_voice(const TalkFact& fact, PersonId speaker, std::uint8_t topic) const {
+    const Said* first = nullptr;
+    std::int32_t voices = 0;
+    for (const Said& s : said_) {
+        if (s.key != fact.key) continue;
+        if (first == nullptr) first = &s;
+        ++voices;
+    }
+    if (voices == 0) return kFirstVoice;
+    const TalkParams& p = data_.talk->params;
+    if (voices >= p.voices_per_fact) return kNoVoice;
+    if (topic != talk_topic::kIllHungry && topic != talk_topic::kLifeEvent && topic != talk_topic::kWork &&
+        topic != talk_topic::kErrand && topic != talk_topic::kGrievance) {
+        return kNoVoice;
+    }
+    const bool saw = (fact.house != kNobody && same_house(speaker, fact.house)) || speaker == fact.about;
+    const PersonId house = agenda_ != nullptr ? agenda_->household_of(speaker) : kNobody;
+    if (first->grade != 2 || !saw || house == first->house) return kNoVoice;
+    return kSecondVoice;
+}
+
 // The weight of the pair (speaker, fact), or 0 if she cannot bring it (§3, §5).
 // What depends only on who speaks (§4): her house × mult_casa, a close kin × mult_pariente,
 // and her talkativeness; once per speaker and draw.
@@ -510,8 +535,11 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
     if (t.topic == talk_topic::kHarvest && age >= kElderAge) w = w * p.mult_elder;
     w = w * factor;
     // Novelty: she knows it already (× mult_ya_sabido); talked about within dias_sin_repetir (× 0).
-    if (std::any_of(said_.begin(), said_.end(), [&](const auto& s) { return s.second == fact.key; })) return Fixed::zero();
-    if (std::any_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == fact.key; })) w = w * p.mult_known;
+    const std::uint8_t voice = second_voice(fact, speaker, t.topic);
+    if (voice == kNoVoice) return Fixed::zero();
+    if (voice == kSecondVoice || std::any_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == fact.key; })) {
+        w = w * p.mult_known;
+    }
     return std::max(w, Fixed::zero());
 }
 
@@ -750,6 +778,8 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
     line.fact = *facts[chosen_pair.fact];
     // Grade (§7.2): she saw it if she is of the house or is who it is about; otherwise "se dice".
     line.grade = (line.fact.house != kNobody && same_house(line.who, line.fact.house)) || line.who == line.fact.about ? 1 : 2;
+    line.second = second_voice(line.fact, line.who, line.topic) == kSecondVoice;
+    const bool knew = std::any_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == line.fact.key; });
     // The text: those whose condition holds; a character one weighs peso_texto_caracter; never the
     // same phrase of the same person within dias_misma_frase days (CT9).
     const TalkTemplate& t = talk.templates[line.tmpl];
@@ -765,6 +795,9 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         const std::uint8_t c = t.texts[i].condition;
         if (c != kNoCondition && c != t.own_condition && !talk_holds(world, c, line)) continue;
         if (std::find(used.begin(), used.end(), i) != used.end()) continue;
+        // P925: «primera_vez» only if she did not know it; in a second voice neither those nor «se dice».
+        if (t.texts[i].first_time && (knew || line.second)) continue;
+        if (line.second && c == talk_condition_code("se_dice")) continue;
         const Fixed w = c != kNoCondition && c <= talk_cond::kCharacterLast ? p.character_text_weight : Fixed::one();
         texts.emplace_back(static_cast<std::uint8_t>(i), w);
         sum += w;
@@ -779,7 +812,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         }
         y -= w;
     }
-    said_.emplace_back(today, line.fact.key);
+    said_.push_back(Said{today, line.fact.key, agenda_ != nullptr ? agenda_->household_of(line.who) : kNobody, line.grade});
     funnel(2, line.fact);
     talks_.push_back(line);
     chosen_topic = true;
@@ -842,6 +875,10 @@ void LifeSystem::settle_talks(World& world) {
         line.answer = given ? answer : 0;
         std::uint8_t effect = talk_effect::kNothing;
         const auto knows = [&] {
+            // P925: what she knew as «se dice» rises to «lo vio» when someone who saw it tells it.
+            for (Known& k : known_) {
+                if (k.key == line.fact.key && k.grade == 2 && line.grade == 1) k.grade = 1;
+            }
             if (std::none_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == line.fact.key; })) {
                 if (known_.size() >= static_cast<std::size_t>(p.max_known)) known_.erase(known_.begin());
                 known_.push_back(Known{today, line.fact.key, line.topic, line.tmpl,

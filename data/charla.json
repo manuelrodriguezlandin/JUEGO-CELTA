@@ -89,6 +89,13 @@
    "nota": "Mismo tema y asunto en estos días: peso 0 (§3)."
   },
   {
+   "id": "voces_por_hecho",
+   "valor": 2,
+   "unidad": "voces",
+   "certeza": "equilibrio",
+   "nota": "Veces que un hecho puede llegar a tu persona en dias_sin_repetir: la segunda, solo de quien lo vio (P925)."
+  },
+  {
    "id": "tope_confianza_charla",
    "valor": 2,
    "unidad": "puntos",
@@ -335,7 +342,7 @@
   {
    "id": "cosecha_tiempo",
    "codigo": 1,
-   "peso": 0.8,
+   "peso": 0.6,
    "vigencia_dias": 3,
    "respuestas": [
     {
@@ -1134,7 +1141,10 @@
      "si": "criatura_vive"
     },
     "En {casa} hay una boca más: {madre} ha tenido {criatura}.",
-    "¿Te has enterado? {madre} ha tenido {criatura}.",
+    {
+     "texto": "¿Te has enterado? {madre} ha tenido {criatura}.",
+     "primera_vez": true
+    },
     "{madre} ya ha dado a luz. Ahora descansa.",
     "Ya ha nacido la criatura de {madre}: {criatura}.",
     "{madre} ha tenido {criatura}. Habrá que llevarles algo.",
@@ -1385,11 +1395,20 @@
    "tema": 6,
    "fuente": "encargo_visto",
    "textos": [
-    "Mira lo que vi: {visto}",
-    "Te cuento lo que vi {cuando_dia}. {visto}",
+    {
+     "texto": "Mira lo que vi: {visto}",
+     "primera_vez": true
+    },
+    {
+     "texto": "Te cuento lo que vi {cuando_dia}. {visto}",
+     "primera_vez": true
+    },
     "{visto} Lo vi con mis propios ojos.",
     "{visto} Por si te sirve.",
-    "Antes de que se me olvide: {visto}",
+    {
+     "texto": "Antes de que se me olvide: {visto}",
+     "primera_vez": true
+    },
     "Vengo de {lugar}. {visto}",
     {
      "texto": "{visto}",
@@ -1397,7 +1416,8 @@
     },
     {
      "texto": "No te lo vas a creer. {visto}",
-     "si": "habladora"
+     "si": "habladora",
+     "primera_vez": true
     }
    ],
    "revisado_iria": false

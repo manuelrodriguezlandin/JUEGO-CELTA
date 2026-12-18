@@ -288,6 +288,7 @@ public:
         bool cuts = false;
         bool grave = false;        // cuts after the first (§6)
         std::uint8_t grade = 0;    // 1 she saw it ("lo vio"), 2 she was told ("se dice")
+        bool second = false;       // second voice of a fact (P925)
         std::uint8_t answer = 0;   // 1-3 given (0: the default at night)
         TalkFact fact;
     };
@@ -362,6 +363,8 @@ private:
     void change_trust(World& world, PersonId who, std::int32_t delta, std::uint32_t cause, PersonId object);
     std::uint8_t template_for(const World& world, const TalkFact& fact, PersonId speaker) const;
     Fixed speaker_factor(const World& world, PersonId speaker) const;
+    static constexpr std::uint8_t kNoVoice = 0, kFirstVoice = 1, kSecondVoice = 2;
+    std::uint8_t second_voice(const TalkFact& fact, PersonId speaker, std::uint8_t topic) const;
     Fixed speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl, Fixed factor) const;
     bool same_house(PersonId a, PersonId b) const noexcept;
     bool grave_talk(const World& world, const TalkLine& line) const;
@@ -397,7 +400,14 @@ private:
     std::vector<TalkFact> facts_;       // live topics from the log
     std::vector<Known> known_;          // what she knows (§7.2)
     std::vector<Promise> promises_;     // open promises (§7.3)
-    std::vector<std::pair<std::int64_t, std::uint64_t>> said_;  // (day, key) talked about within dias_sin_repetir
+    // Talked about within dias_sin_repetir (P925: by fact, with the house and grade of each voice).
+    struct Said {
+        std::int64_t day = 0;
+        std::uint64_t key = 0;
+        PersonId house = kNobody;  // household of who said it
+        std::uint8_t grade = 0;
+    };
+    std::vector<Said> said_;
     std::vector<std::int32_t> trust_;   // trust added by her chats, by person (§7.1)
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;

@@ -39,6 +39,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
     double ch2_top = 0;
+    std::size_t ch2_top_topic = 0;
     std::int32_t ct8_max = 0;
     std::array<std::int64_t, talk_topic::kTopics> by_topic{};
     std::array<std::int64_t, kTalkConditionCount> holds{};
@@ -48,7 +49,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     std::array<std::int64_t, 4> character{};
     std::int64_t people = 0;
     std::map<std::string, std::int64_t> by_template;
-    std::int64_t helps = 0, company = 0, company_cuts = 0;
+    std::int64_t helps = 0, company = 0, company_cuts = 0, seconds = 0;
     std::array<std::int64_t, talk_source::kSources> funnel_created{}, funnel_tellable{}, funnel_told{};
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -119,8 +120,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 if ((l.topic == 2 && other_house) || l.topic == 3 || l.topic == 6 || l.topic == 7 || l.topic == 8) ++unexpected;
                 requests += l.topic == talk_topic::kRequest ? 1 : 0;
                 for (const auto& [day, kt] : recent) {
-                    if (day > today - 7 && kt.first == l.fact.key) ++ch3_matter;
+                    if (day > today - 7 && kt.first == l.fact.key && !l.second) ++ch3_matter;  // P925: a second voice is not a repeat
                 }
+                seconds += l.second ? 1 : 0;
                 std::int64_t same = 0;
                 for (const auto& [day, kt] : recent) same += day > today - 7 && kt.second == l.topic ? 1 : 0;
                 same_topic_week.push_back(same);
@@ -178,8 +180,12 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 week_topics.clear();
             }
             if ((today - first) % kDaysPerYear == 0) {
-                for (const std::int64_t n : year_topics) {
-                    if (year_total > 50) ch2_top = std::max(ch2_top, static_cast<double>(n) / static_cast<double>(year_total));
+                for (std::size_t k = 0; k < year_topics.size(); ++k) {
+                    const double share = year_total > 50 ? static_cast<double>(year_topics[k]) / static_cast<double>(year_total) : 0.0;
+                    if (share > ch2_top) {
+                        ch2_top = share;
+                        ch2_top_topic = k;
+                    }
                 }
                 year_topics = {};
                 year_total = 0;
@@ -217,6 +223,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     for (std::size_t t = 1; t < talk_topic::kTopics; ++t) std::printf(" %zu:%.0f%%", t, pct(by_topic[t], topic_talks));
     std::printf("\nPlantillas:");
     for (const auto& [k, n] : by_template) std::printf(" %s:%lld", k.c_str(), static_cast<long long>(n));
+    std::printf("\nSegundas voces (P925): %lld", static_cast<long long>(seconds));
     std::printf("\nEmbudo por fuente (hechos creados / con quien podía contarlo / contados):");
     for (std::size_t k = 0; k < talk_source::kSources; ++k) {
         if (funnel_created[k] == 0 && funnel_told[k] == 0) continue;
@@ -232,7 +239,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
     const bool ct8_ok = ct8_max <= 10;
     std::printf("CH1 con tema %.1f %% (>= 85) %s\n", ch1, ch1_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH2 temas distintos cada 7 días %.2f (>= 4); el más frecuente de un año %.0f %% (<= 35) %s\n", ch2, 100 * ch2_top,
+    std::printf("CH2 temas distintos cada 7 días %.2f (>= 4); el más frecuente de un año %.0f %% (tema %zu; <= 35) %s\n", ch2, 100 * ch2_top, ch2_top_topic,
                 ch2_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
                 static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");

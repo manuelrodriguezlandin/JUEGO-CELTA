@@ -825,7 +825,9 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
             h = hash_mix(h, v);
         }
     }
-    for (const auto& [day, key] : said_) h = hash_mix(hash_mix(h, static_cast<std::uint64_t>(day)), key);
+    for (const Said& s : said_) {
+        h = hash_mix(hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(s.day)), s.key), std::uint64_t{s.house}), std::uint64_t{s.grade});
+    }
     for (std::size_t i = 0; i < trust_.size(); ++i) {
         if (trust_[i] != 0) h = hash_mix(hash_mix(h, i), static_cast<std::uint64_t>(static_cast<std::int64_t>(trust_[i])));
     }
@@ -887,9 +889,11 @@ void LifeSystem::save(Writer& out) const {
         out.u64(pr.key);
     }
     out.u32(static_cast<std::uint32_t>(said_.size()));
-    for (const auto& [day, key] : said_) {
-        out.i64(day);
-        out.u64(key);
+    for (const Said& s : said_) {
+        out.i64(s.day);
+        out.u64(s.key);
+        out.u32(s.house);
+        out.u8(s.grade);
     }
     out.u32(static_cast<std::uint32_t>(trust_.size()));
     for (const std::int32_t t : trust_) out.i32(t);
@@ -1001,10 +1005,15 @@ bool LifeSystem::load(Reader& in) {
             promises_.push_back(pr);
         }
         n = in.u32();
-        if (!count_ok(n, 4096, 16)) return false;
+        if (!count_ok(n, 4096, 21)) return false;
         for (std::uint32_t i = 0; i < n; ++i) {
-            const std::int64_t day = in.i64();
-            said_.emplace_back(day, in.u64());
+            Said s;
+            s.day = in.i64();
+            s.key = in.u64();
+            s.house = in.u32();
+            s.grade = in.u8();
+            if (s.grade > 2) return false;
+            said_.push_back(s);
         }
         n = in.u32();
         if (!count_ok(n, 1U << 24, 4)) return false;

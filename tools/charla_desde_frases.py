@@ -122,7 +122,17 @@ def parse_bank(text):
         if m:
             n, body, rest = int(m.group(1)), m.group(2), m.group(3)
             note = re.search(r"\(\*(.*?)\*\)", rest)
-            cond = note_cond(note.group(1)) if note else EXTRA.get((cur["key"], n))
+            first = False
+            cond = EXTRA.get((cur["key"], n))
+            if note:
+                body_note = note.group(1)
+                if "si: primera_vez" in body_note:  # P925: a mark next to the condition, if any
+                    first = True
+                    body_note = body_note.replace("si: primera_vez", "").strip("*; ")
+                if body_note:
+                    cond = note_cond(body_note)
+            if first:
+                cond = (cond, "primera_vez")
             if cur["key"] == "2c" and n == 1:  # the second sentence only if they skip meals
                 cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond))
                 cur["texts"].append((body, "se_saltan_comidas", sub_cond))
@@ -136,7 +146,17 @@ def parse_bank(text):
 
 
 def text_entry(body, cond):
-    return {"texto": body, "si": cond} if cond else body
+    first = isinstance(cond, tuple)
+    if first:
+        cond = cond[0]
+    if not cond and not first:
+        return body
+    entry = {"texto": body}
+    if cond:
+        entry["si"] = cond
+    if first:
+        entry["primera_vez"] = True
+    return entry
 
 
 def build_templates(parsed):
@@ -174,6 +194,7 @@ PARAMS = [
     P("mult_faena", 0.3, "factor", "Peso del tema 1 en la plantilla 1i (§13.2)."),
     P("mult_obra_sin_suceso", 0.3, "factor", "Obra abierta sin suceso (§5.4)."),
     P("dias_sin_repetir", 7, "dias", "Mismo tema y asunto en estos días: peso 0 (§3)."),
+    P("voces_por_hecho", 2, "voces", "Veces que un hecho puede llegar a tu persona en dias_sin_repetir: la segunda, solo de quien lo vio (P925)."),
     P("tope_confianza_charla", 2, "puntos", "Subida máxima por charlas, por casa, cada dias_sin_repetir (§7.1)."),
     P("max_sabido", 32, "cosas", "Lo que sabe tu persona, como mucho (§7.2)."),
     P("dias_memoria", 60, "dias", "Se olvida a los (§7.2)."),
@@ -223,7 +244,7 @@ def rep(si, textos):
 TOPICS = [
     {"id": "sin_tema", "codigo": 0, "peso": 0.0, "vigencia_dias": 1, "respuestas": [
         R("ya_ves", ["Ya ves."], True), R("ya_ves_2", ["Ya ves."]), R("ya_ves_3", ["Ya ves."])]},
-    {"id": "cosecha_tiempo", "codigo": 1, "peso": 0.8, "vigencia_dias": 3, "respuestas": [
+    {"id": "cosecha_tiempo", "codigo": 1, "peso": 0.6, "vigencia_dias": 3, "respuestas": [
         R("y_la_vuestra", ["¿Y la vuestra cómo viene?"], replicas=[
             rep("comida_va_bien", ["Bien. Este año llegamos.", "No nos podemos quejar.", "Va bien, si no se tuerce."]),
             rep("comida_va_justa", ["Justa. Habrá que mirar cada puñado.", "Llegaremos, pero apretados.", "Ni bien ni mal."]),

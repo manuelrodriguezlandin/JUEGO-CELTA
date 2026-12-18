@@ -2199,7 +2199,7 @@ TALK_PARAMETERS = {
     "mult_ya_sabido": ("factor", 0, 1, "num"), "mult_mayor": ("factor", 0, 10, "num"),
     "mult_afectado": ("factor", 0, 10, "num"), "mult_confianza": ("factor", 0, 10, "num"),
     "mult_faena": ("factor", 0, 1, "num"), "mult_obra_sin_suceso": ("factor", 0, 1, "num"),
-    "dias_sin_repetir": ("dias", 1, 60, "int"), "tope_confianza_charla": ("puntos", 0, 20, "int"),
+    "dias_sin_repetir": ("dias", 1, 60, "int"), "voces_por_hecho": ("voces", 1, 3, "int"), "tope_confianza_charla": ("puntos", 0, 20, "int"),
     "max_sabido": ("cosas", 1, 256, "int"), "dias_memoria": ("dias", 1, 3650, "int"),
     "dias_memoria_agravio": ("dias", 1, 3650, "int"), "max_compromisos": ("compromisos", 0, 10, "int"),
     "confianza_cumplir": ("puntos", 0, 20, "int"), "confianza_incumplir": ("puntos", -20, 0, "int"),
@@ -2319,6 +2319,8 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: condición desconocida {cond!r}")
         if re.search(r"\d", body):
             errors.append(f"{where}: un texto no lleva cifras: {body!r}")
+        if isinstance(t, dict) and "primera_vez" in t and t["primera_vez"] is not True:
+            errors.append(f"{where}: 'primera_vez' solo puede ser true")
         texts_to_check.append((where, body))
         return cond
 
@@ -2369,6 +2371,12 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: condición desconocida {own!r}")
         texts = tpl.get("textos") or []
         conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
+        # P925: «primera_vez» only in topics 2, 3, 4, 6 and 7, and never on every text.
+        firsts = sum(1 for t in texts if isinstance(t, dict) and t.get("primera_vez") is True)
+        if firsts and tpl.get("tema") not in (2, 3, 4, 6, 7):
+            errors.append(f"{where}: 'primera_vez' solo en los temas 2, 3, 4, 6 y 7 (P925)")
+        if firsts and firsts == len(texts):
+            errors.append(f"{where}: con 'primera_vez' en todos los textos, la segunda voz no tendría qué decir (P925)")
         # P457: 6 texts to enter. Counted as Iria counts them (all the texts of the
         # template); the stricter count of conversacion.md §12.2 (without condition,
         # of character or the template's own) only warns.

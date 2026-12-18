@@ -56,6 +56,7 @@ constexpr ParamSlot kTalkParameters[] = {
     {"mult_faena", "factor", nullptr, &TP::mult_chore, Fixed::lit(0), Fixed::lit(1)},
     {"mult_obra_sin_suceso", "factor", nullptr, &TP::mult_open_work, Fixed::lit(0), Fixed::lit(1)},
     {"dias_sin_repetir", "dias", &TP::days_no_repeat, nullptr, Fixed::lit(1), Fixed::lit(60)},
+    {"voces_por_hecho", "voces", &TP::voices_per_fact, nullptr, Fixed::lit(1), Fixed::lit(3)},
     {"tope_confianza_charla", "puntos", &TP::trust_cap, nullptr, Fixed::lit(0), Fixed::lit(20)},
     {"max_sabido", "cosas", &TP::max_known, nullptr, Fixed::lit(1), Fixed::lit(256)},
     {"dias_memoria", "dias", &TP::memory_days, nullptr, Fixed::lit(1), Fixed::lit(3650)},
@@ -104,6 +105,14 @@ std::optional<TalkText> read_text(const json::Value& v, std::string& error) {
                 error = "unknown condition \"" + cond + "\"";
                 return std::nullopt;
             }
+        }
+        if (const json::Value* first = v.find("primera_vez")) {
+            const std::optional<bool> b = first->as_bool();
+            if (!b || !*b) {
+                error = "primera_vez must be true";
+                return std::nullopt;
+            }
+            t.first_time = true;
         }
     }
     if (t.text.empty()) {
