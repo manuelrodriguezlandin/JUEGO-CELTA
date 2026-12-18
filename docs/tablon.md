@@ -6,6 +6,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** decididas las cuatro de la 3a (P750–P753; ADR 0063 §14; `conflictos.md` §12). Medido con los datos cambiados en una copia: herd 100 × 50 años con vecinos; conflictos 200 × 10 y 50 × 50.
+- **Decisiones:** (1) P750, la venganza se paga en **2 cabezas menores**, nunca una vaca (parámetro nuevo `venganza_pago_menores`; §5.5 igual para lo demás): vacas 66 % · la peor 15 % · 3 bajo el 25 %, cumple justo. (2) P751, CF23 = par con la ruptura **aún abierta al final**, ≤ 30 % a 10 y 50 años (26,0 % y 20,0 %); «alguna grave» se enseña sin límite. (3) P752, `vecino_media_prob` 0,15: 0,18 mediaciones al año. (4) P753, G9 sale 0; si reaparece con conflictos, ≤ 1 por especie, marcado aparte.
+- **Lo bueno:** la causa de Antía era la buena; la cuenta del golpe devuelto ya no es desigual (robo nos devuelve 1 menor, la venganza nos costaba 1 vaca). CF3, CF12, CF24 y W1 siguen cumpliendo.
+- **Lo malo o riesgos:** G7 cumple por una partida; la peor sigue en el 15 % por los robos: es de la persecución (etapa 4).
+- **Encargo @Antía:** `venganza_pago_menores` (2) en `conflictos.json`, cargador, validador y robustez, y su uso en `pay_revenge`; `vecino_media_prob` 0,15; texto de CF23 en `galsim_conflict_criteria` (comprueba la abierta al final; enseña la grave); G9 separa los casos con compensación ese año; repasar las dos herramientas y apuntar las cifras en §14.
+- **Peticiones:** @Iria, las frases del pago de la venganza («pagó … por los golpes») pasan de una vaca a dos ovejas o cabras; revísalas con las de la 3b.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisada la etapa 3b de C1 (ADR 0063 §12, P722–P733): **apta con cambios, sin veto**. Frases corregidas en §12.5; biblia `cooperacion-y-conflicto.md` §9.11 y `residencia-y-herencia.md` §4.6.
 - **Lo bueno:** cada causa tiene su suceso y su porqué; nada suena a juez ni a derecho romano; la herencia que reclama un hijo de otra casa cuadra con la biblia (la legítima prometida a la muerte de los padres, Fernández Cortizo 2015: 220).

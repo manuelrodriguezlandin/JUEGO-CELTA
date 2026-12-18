@@ -288,3 +288,15 @@
 - **G7-3** (`galsim_herd_criteria --vecinos`, 100 partidas de 50 años): **vacas por boca 59 % de media, la peor 15 %, 6 partidas < 25 % (no cumple: pide ≤ 3)**; ovejas 98 %, la peor 67 % (cumple); cabras 101 %, cerdos 106 %. Sin la reclamación (`--sin-conflictos`): vacas 30 % · 9 % · 38; ovejas 79 % · 20 % · 3. **Diagnóstico:** con una copia de los datos sin el pago de la venganza (`compensacion_3` a 0), vacas 68 % · 19 % · 1, lo mismo que la maqueta de Roi: la diferencia es **la vaca que se paga por los golpes** (P715). G9: 1 caso en cabras y 1 en cerdos con conflictos (0 sin ellos): lo que vuelve empuja algún otoño por encima del 120 % (→ Roi).
 - **Coste** (`galsim_bench --fundacion --perfil --conflictos --mando --zonas --years 10`): conflictos 2,7–2,8 ns por persona-día, vecinos 8,7–8,9; juntos ≈ 11,5 (CF20 ≤ 25). Fila en la tabla de 0041.
 
+
+## 14. Tras la 3a (Roi, 18-12-2026; provisionales P750–P753)
+
+Medido con los dos cambios de datos puestos a mano en una copia (sin tocar el núcleo): `galsim_herd_criteria --semillas 100 --anios 50 --vecinos --solo vecinos` y `galsim_conflict_criteria --comprobar` con 200 partidas de 10 años y 50 de 50 años.
+
+1. **G7-3, la venganza (P750).** La venganza pagada son **2 cabezas menores** (ovejas, luego cabras; casa que fue y sus parientes), nunca una vaca: parámetro nuevo `venganza_pago_menores` (2), solo para `pay_revenge`; §5.5 no cambia para lo demás. La cuenta era desigual: un robo nos devolvía una cabeza menor y devolver el golpe nos costaba una vaca. Vacas por boca 66 % · la peor 15 % · **3 partidas < 25 % (cumple, justo)**; ovejas 97 · 80 · 0; cabras 102 · 82 · 0; cerdos 106 · 89 · 0. La peor partida sigue en el 15 %: lo que queda es de los robos, para la persecución (etapa 4).
+2. **CF23 (P751).** Mide **un par de vecinos con la cuenta de ruptura aún abierta al acabar**: ≤ 30 % de las partidas, a 10 y a 50 años. «Alguna ruptura grave» se enseña sin límite (es la noticia). Medido: 26,0 % a 10 años, 20,0 % a 50; alguna grave, 79,5 % y 100 %.
+3. **Mediaciones (P752).** `vecino_media_prob` a 0,15 ya en la 3a: 0,18 al año a 10 años y 0,20 a 50 (CF19, 0,1–0,3). El «≥ 1 en 10 años en el 80 %» se mide en la 3b.
+4. **G9 (P753).** Con 1 y 3, **0 casos** en las cuatro especies. Sigue pidiendo 0; si reaparece con conflictos, como mucho 1 por especie en 100 partidas, marcado aparte (ganado que vuelve por compensación, no el rehacerse).
+5. **Lo demás, sin cambios:** CF3 B 30,0 · 25,4 · 24,5 · 2,0 · 12,5 · 5,6 y C 19,8 · 8,0 · 24,1 · 0 · 33,0 · 15,2; CF12 media 0,07; CF24 B 59,6 %, C 49,8 % (a 50 años 57,2 y 50,1); W1, W13 y CF17 cumplen; venganzas contra nosotros 0,17 al año, 2 cabezas sin pagar en 200 partidas.
+
+**Encargo para Antía:** el parámetro y su uso en `pay_revenge` (con validador y robustez), `vecino_media_prob` 0,15, el texto de CF23 en la herramienta (lo que comprueba y lo que enseña) y la marca de G9 con compensación; volver a pasar las dos herramientas. Las frases del pago de la venganza pasan de «una vaca» a las cabezas que sean (Iria las revisa con las de la 3b).
