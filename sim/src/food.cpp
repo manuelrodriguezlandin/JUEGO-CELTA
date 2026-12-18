@@ -1264,6 +1264,9 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
         // P747: the herd is the house's. A child under the adult age that leaves
         // today with this parent goes with the parent's part and its rule.
         const bool minor = People::age_years(person, today) < child_age;
+        // P760: the dowry is capped by this person's own part, counted before
+        // the parts of their minors are joined to it (those stay with the heir).
+        const std::array<std::int64_t, kSpecies> own = s.heads;
         if (e.kind == event_kind::kMove) {
             for (std::size_t later = ei + 1; later < todays.size(); ++later) {
                 const Event& f = todays[later];
@@ -1287,7 +1290,8 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
         }
         // P693: whoever leaves to live with a partner takes dote_ganado of the
         // herd of the house they leave, species by species, never more than
-        // their own share.
+        // their own share (P760: without the parts of their minors, which go
+        // to the heir with the rest of theirs, in one line).
         std::array<std::int64_t, kSpecies> dowry{};
         const bool moved = e.kind == event_kind::kMove;
         if (moved && reason == event_kind::move_reason::kConflict) {
@@ -1310,7 +1314,7 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
                 }
             }
             for (std::size_t k = 0; k < kSpecies; ++k) {
-                dowry[k] = std::min(s.heads[k], mul(herd[k], p.dowry_share));
+                dowry[k] = std::min(own[k], mul(herd[k], p.dowry_share));
                 s.heads[k] -= dowry[k];
                 from->herd.dowry_out[k] += dowry[k];
             }
