@@ -270,7 +270,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
         };
         TalkRhythm& r = data.rhythm;
         if (!list("velada_entrada", r.evening_intro) || !list("reproche_motivo", r.reason_reproach) || !list("cumplido", r.kept) ||
-            !list("gracias", r.thanks)) {
+            !list("gracias", r.thanks) || !list("velada_obra", r.evening_work)) {
             return fail("ritmo: each list must be an array of non-empty strings");
         }
         if (const json::Value* w = rhythm->find("aviso_dejaras"); w != nullptr) {

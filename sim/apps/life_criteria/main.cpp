@@ -17,7 +17,7 @@
 //       the slot and the one before; QA 3 of Uxía): 0; AY6 no activity above 60 %
 //       of a year's requests (a warning); AY7 = R2.
 //   The chats (P585-P588): CH6 the same person comes up twice the same day: 0;
-//       CH7 the same person chats again within charla_dias_misma_persona days: 0;
+//       CH7 the same person chats again within charla_dias_misma_persona days: 0 (not the evening, P958);
 //       CH8 chats of her own house <= 50 % while the chats have no topics (P611; 40 % with M2); CH9 cuts by a chat of her house: 0;
 //       CH10 the same chat phrase on two days in a row: 0.
 //   «Quédate hoy conmigo» (P590): CU1 asked to her ill or in bed: 0; CU2 out of the dawn: 0.
@@ -324,9 +324,12 @@ int main(int argc, char** argv) {
                         house_chats += ours ? 1 : 0;
                     }
                     ch9 += ours && a.cuts && !evening && (line == nullptr || !line->house_cut) ? 1 : 0;
-                    const auto [it, fresh] = last_chat.try_emplace({led, a.who}, today);
-                    if (!fresh && today - it->second < lp.chat_same_person_days) ++ch7;
-                    it->second = today;
+                    // P958: the evening of an empty day does not count in CH7 (her house sleeps with her).
+                    if (!evening) {
+                        const auto [it, fresh] = last_chat.try_emplace({led, a.who}, today);
+                        if (!fresh && today - it->second < lp.chat_same_person_days) ++ch7;
+                        it->second = today;
+                    }
                     // A chat with a topic (M2) has its own words; CT9 (--charla) measures those.
                     if (a.detail != chat_code::kTopic && led == phrases_led && phrases_day == today - 1 &&
                         std::find(phrases_yesterday.begin(), phrases_yesterday.end(), a.detail) != phrases_yesterday.end()) {

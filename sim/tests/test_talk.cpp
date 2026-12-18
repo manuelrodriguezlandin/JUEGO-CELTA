@@ -208,6 +208,7 @@ TEST_CASE("Talk: saving and loading every day with every kind of promise and lon
     std::array<std::size_t, promise_kind::kLast + 1> kinds{};
     std::size_t most_facts = 0;
     std::size_t most_known = 0;
+    std::size_t warned = 0;
     for (int d = 0; d < 300; ++d) {
         for (int n = 0; n < 3; ++n) {
             OrderRequest r;
@@ -221,6 +222,7 @@ TEST_CASE("Talk: saving and loading every day with every kind of promise and lon
         for (const LifeSystem::Promise& p : a.life->promises()) {
             REQUIRE(p.kind <= promise_kind::kLast);
             ++kinds[p.kind];
+            warned += p.warned != agenda_code::kNone ? 1U : 0U;
         }
         most_facts = std::max(most_facts, a.life->facts().size());
         most_known = std::max(most_known, a.life->known().size());
@@ -235,6 +237,7 @@ TEST_CASE("Talk: saving and loading every day with every kind of promise and lon
     CHECK(kinds[promise_kind::kMind] > 0);
     CHECK(kinds[promise_kind::kLoad] > 0);
     CHECK(most_facts >= 20);
+    CHECK(warned > 0U);  // P961: the warning kept in the promise goes through the save
     // Going on from the last load: the same days, the same hash.
     for (int d = 0; d < 30; ++d) {
         a.world->step_days(1);
@@ -314,7 +317,7 @@ TEST_CASE("Talk: the rhythm of Una vida (P948-P955)") {
                     CHECK((l.topic == talk_topic::kIllHungry || l.topic == talk_topic::kLifeEvent || l.topic == talk_topic::kWork ||
                            l.topic == talk_topic::kErrand || l.topic == talk_topic::kGossip));
                     const bool own = s.agenda->household_of(l.fact.house) == house;
-                    CHECK(l.grade == (own ? 1 : 2));
+                    CHECK(l.grade == (own || l.helped ? 1 : 2));  // P957: who lent a hand saw it
                     if (own) CHECK((l.topic == talk_topic::kWork || l.topic == talk_topic::kErrand));
                 } else if (l.topic != talk_topic::kNone) {
                     ++other_topics;
@@ -400,4 +403,76 @@ TEST_CASE("Talk: deciding in the slot keeps the chat said at its start (Q15)") {
                               o.reason == order_reason::kInvalidParams);
     }
     CHECK(refused);
+}
+
+// P957: a task done or a pile short of a work is told also by who worked on it that
+// day, of any house, as «lo vio» and only with the words of who lent a hand (rare: the
+// huts are built by their own house; seeds 20 and 33 have it within 300 days, and the
+// witnesses go through a save). P961: her house reproaches a slot she spent on a
+// promise only for the task the warning named.
+TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only for what was warned (P961)") {
+    std::size_t helped = 0;
+    std::size_t reproaches = 0;
+    std::size_t kept_unwarned = 0;
+    const std::uint8_t helped_cond = talk_condition_code("echo_una_mano");
+    REQUIRE(helped_cond != kNoCondition);
+    std::size_t saved_witnesses = 0;
+    for (const std::uint64_t seed : {20ULL, 33ULL, 7ULL, 11ULL}) {
+        FoundingSetup s = life_game(seed);
+        FoundingSetup copy = life_game(seed + 100);
+        Rng rng(seed);
+        const TalkData& talk = *s.life->data().talk;
+        struct Kept {
+            std::int64_t day;
+            std::int64_t slot;
+            std::int64_t warned;
+        };
+        std::vector<Kept> kept;
+        for (int d = 0; d < 300; ++d) {
+            answer_tomorrow(*s.world, *s.life, rng);
+            s.world->step_days(1);
+            const std::int64_t today = s.world->days_elapsed();
+            const PersonId led = s.life->led();
+            if (s.life->witness_count() > 0 && saved_witnesses < 3) {
+                ++saved_witnesses;
+                REQUIRE(copy.world->load(s.world->save()));
+                CHECK(copy.world->state_hash() == s.world->state_hash());
+            }
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                INFO("seed " << seed << ", day " << today << ", source " << int{l.fact.source});
+                const std::uint8_t c = talk.templates[l.tmpl].texts[l.text].condition;
+                if (l.helped) {
+                    ++helped;
+                    CHECK(l.topic == talk_topic::kWork);
+                    CHECK((l.fact.source == talk_source::kTaskDone || l.fact.source == talk_source::kNoMaterial));
+                    CHECK(s.agenda->household_of(l.who) != s.agenda->household_of(l.fact.house));
+                    CHECK(l.grade == 1);
+                    CHECK(c == helped_cond);
+                } else {
+                    CHECK(c != helped_cond);
+                }
+                if (l.fact.source == talk_source::kNeglected) {
+                    ++reproaches;
+                    const auto slot = static_cast<std::int64_t>(static_cast<std::uint64_t>(l.fact.value) >> 32);
+                    for (const Kept& k : kept) {
+                        if (k.day == l.fact.day && k.slot == slot) {
+                            CHECK(k.warned != agenda_code::kNone);
+                            CHECK(k.warned == (l.fact.value & 0xFF));
+                        }
+                    }
+                }
+            }
+            for (const Event& e : s.world->events().between(today, today)) {
+                if (e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led &&
+                    ((e.value >> 8) & 0xFF) == promise_state::kKept) {
+                    kept.push_back(Kept{today, (e.value >> 16) & 0xFF, promise_warned_of(e.value)});
+                    kept_unwarned += promise_warned_of(e.value) == agenda_code::kNone ? 1U : 0U;
+                }
+            }
+        }
+    }
+    MESSAGE("lines of who lent a hand " << helped << ", reproaches " << reproaches << ", promises kept without a warning " << kept_unwarned);
+    CHECK(helped > 0U);
+    CHECK(saved_witnesses > 0U);
+    CHECK(kept_unwarned > 0U);
 }

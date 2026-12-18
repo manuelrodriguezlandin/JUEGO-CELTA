@@ -23,6 +23,7 @@ M2B = {"1k", "1l", "7h", "7i", "7j", "7k", "7l", "8g"}
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
+    ("echó una mano", "echo_una_mano"),  # P957
     ("helada tardía", "helada_tardia"),
     ("solo escanda", "cultivo_escanda"),
     ("mijo sembrado", "mijo_sembrado"),
@@ -229,7 +230,7 @@ PARAMS = [
 ]
 
 
-RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias")
+RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra")
 
 
 def parse_rhythm(text):

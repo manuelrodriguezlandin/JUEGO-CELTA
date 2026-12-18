@@ -21,7 +21,7 @@
 
 namespace galsim {
 
-struct AgendaData;
+class AgendaData;
 
 // Topic codes (conversacion.md §4; fixed, only append).
 namespace talk_topic {
@@ -62,6 +62,8 @@ inline constexpr std::string_view kTalkConditions[] = {
     "apartada_con_ninos", "lado_propio", "sin_lado",
     // the replies of the topic 3 default answer: the mother after a birth
     "nace_vivo",
+    // P957: who speaks is not of the house and worked on that work that day
+    "echo_una_mano",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;
@@ -220,6 +222,7 @@ struct TalkParams {
 // phrases in conversacion-frases.md §14): only for the front-end.
 struct TalkRhythm {
     std::vector<std::string> evening_intro;   // P949: how the evening's news begins («Se dice por el castro que…»)
+    std::vector<std::string> evening_work;    // P957: the evening's news of who worked on that work («Hoy he estado en…»)
     std::string leave_warning;                // P950: after the answer that promises («(dejarás {tarea})»)
     std::vector<std::string> reason_reproach; // P950: the house's reproach that names the promise ({persona}, {tarea})
     std::vector<std::string> kept;            // P952: the line of a promise kept ({persona})

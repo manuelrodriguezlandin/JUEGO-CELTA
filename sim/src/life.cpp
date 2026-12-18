@@ -739,7 +739,7 @@ void LifeSystem::draw_approaches(World& world) {
     }
     // P949: a day with nothing to decide so far ends with the evening's news.
     if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !day_has_something(world, body_cut)) {
-        draw_evening(world, *start[agenda_code::kEvening], housemates, recent_chatters);
+        draw_evening(world, *start[agenda_code::kEvening], housemates);
     }
     for (const Approach& a : today_) {
         world.record_event(event_kind::kApproach, a.who, led_, approach_code::value(a.motive, a.slot, a.detail));
@@ -928,6 +928,10 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
                                       std::uint64_t{pr.activity}, std::uint64_t{pr.place}, std::uint64_t{pr.with}, pr.key}) {
             h = hash_mix(h, v);
         }
+        if (pr.warned != agenda_code::kNone) h = hash_mix(h, std::uint64_t{pr.warned});  // P961
+    }
+    for (const Witness& x : witnesses_) {  // P957
+        h = hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(x.day)), x.key), std::uint64_t{x.person});
     }
     for (const Said& s : said_) {
         h = hash_mix(hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(s.day)), s.key), std::uint64_t{s.house}), std::uint64_t{s.grade});
@@ -949,6 +953,7 @@ constexpr std::size_t kKnownBytes = 8 + 8 + 1 + 1 + 1 + 4 + 4;             // 27
 constexpr std::size_t kPromiseBytes = 8 + 1 + 1 + 1 + 1 + 4 + 8;           // 24
 constexpr std::size_t kSaidBytes = 8 + 8 + 4 + 1;                          // 21
 constexpr std::size_t kGossipBytes = 8 + 4 + 8;                            // 20
+constexpr std::size_t kWitnessBytes = 8 + 8 + 4;                           // 20
 }  // namespace
 
 void LifeSystem::save(Writer& out) const {
@@ -970,7 +975,10 @@ void LifeSystem::save(Writer& out) const {
     out.u32(community_last_);  // P594; a block of before ends above
     // M2 (conversacion.md §12.3): only if there is something, so an M1 block stays as it was.
     const bool any_trust = std::any_of(trust_.begin(), trust_.end(), [](std::int32_t t) { return t != 0; });
-    if (facts_.empty() && known_.empty() && promises_.empty() && said_.empty() && !any_trust && gossip_.empty()) return;
+    if (facts_.empty() && known_.empty() && promises_.empty() && said_.empty() && !any_trust && gossip_.empty() &&
+        witnesses_.empty()) {
+        return;
+    }
     out.u64(data_.talk ? data_.talk->fingerprint : 0);
     out.u32(static_cast<std::uint32_t>(facts_.size()));
     for (const TalkFact& f : facts_) {
@@ -1014,13 +1022,23 @@ void LifeSystem::save(Writer& out) const {
     }
     out.u32(static_cast<std::uint32_t>(trust_.size()));
     for (const std::int32_t t : trust_) out.i32(t);
-    // P953, only if any (a block of before ends above).
-    if (gossip_.empty()) return;
+    // P953, and P957 and P961 after it, only if any (a block of before ends above).
+    const bool warned = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) { return pr.warned != agenda_code::kNone; });
+    if (gossip_.empty() && witnesses_.empty() && !warned) return;
     out.u32(static_cast<std::uint32_t>(gossip_.size()));
     for (const Gossip& g : gossip_) {
         out.i64(g.day);
         out.u32(g.about);
         out.i64(g.value);
+    }
+    if (witnesses_.empty() && !warned) return;
+    out.u32(static_cast<std::uint32_t>(promises_.size()));
+    for (const Promise& pr : promises_) out.u8(pr.warned);
+    out.u32(static_cast<std::uint32_t>(witnesses_.size()));
+    for (const Witness& x : witnesses_) {
+        out.i64(x.day);
+        out.u64(x.key);
+        out.u32(x.person);
     }
 }
 
@@ -1037,6 +1055,7 @@ bool LifeSystem::load(Reader& in) {
     said_.clear();
     trust_.clear();
     gossip_.clear();
+    witnesses_.clear();
     if (in.at_end()) {
         mode_ = play_mode::kCommon;
         castro_ = kNoSettlement;
@@ -1155,6 +1174,24 @@ bool LifeSystem::load(Reader& in) {
                 g.about = in.u32();
                 g.value = in.i64();
                 gossip_.push_back(g);
+            }
+        }
+        if (in.ok() && !in.at_end()) {
+            // P961: the task each promise's warning named; P957: who worked on a work.
+            n = in.u32();
+            if (!in.ok() || n != promises_.size() || n > in.remaining()) return false;
+            for (Promise& pr : promises_) {
+                pr.warned = in.u8();
+                if (pr.warned != agenda_code::kNone && pr.warned >= activities) return false;
+            }
+            n = in.u32();
+            if (!count_ok(n, 4096, kWitnessBytes)) return false;
+            for (std::uint32_t i = 0; i < n; ++i) {
+                Witness x;
+                x.day = in.i64();
+                x.key = in.u64();
+                x.person = in.u32();
+                witnesses_.push_back(x);
             }
         }
         if (!in.ok() || !in.at_end()) return false;

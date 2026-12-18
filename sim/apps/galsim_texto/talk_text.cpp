@@ -208,6 +208,11 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
         replace_all(text, "{faena}", std::string(kChores[static_cast<std::size_t>(f.value)]));
     }
     const std::int64_t days = w.days_elapsed() - f.day;
+    // P957: who lent a hand says «hoy» (Iria); told a day or more later, «ayer» or «el otro día».
+    if (line.helped && days >= 1) {
+        replace_all(text, "Hoy he estado", days == 1 ? "Ayer estuve" : "El otro día estuve");
+        replace_all(text, "Hoy ", days == 1 ? "Ayer " : "El otro día ");
+    }
     replace_all(text, "{cuando_dia}", days <= 0 ? "hoy" : days == 1 ? "ayer" : "hace unos días");
     replace_all(text, "{cuando}", "mañana");
     replace_all(text, "{dias}", days <= 2 ? "dos días" : days == 3 ? "tres días" : days <= 7 ? "unos días" : "muchos días");
@@ -420,6 +425,11 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         }
         if (!intros.empty()) said = intros[turn % intros.size()] + " " + said;
     }
+    // P957: the evening of who worked on that work («Hoy he estado en la obra de los de …»),
+    // unless the phrase already says she went to lend a hand.
+    if (line.evening && line.helped && !rhythm.evening_work.empty() && said.find("echa") == std::string::npos) {
+        said = talk_fill(line, rhythm.evening_work[turn % rhythm.evening_work.size()]) + " " + said;
+    }
     std::string out;
     if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
     if (cuts) {
@@ -437,6 +447,7 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         if (c != kNoCondition) out += ", si " + std::string(kTalkConditions[c]);
         out += line.grade == 1 ? ", lo vio" : ", se dice";
         if (line.evening) out += ", velada (día vacío)";
+        if (line.helped) out += ", echó una mano en esa obra";
         if (line.house_cut) out += ", lo inesperado de tu casa";
         out += "]";
     }

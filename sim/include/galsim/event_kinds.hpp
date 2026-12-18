@@ -138,7 +138,8 @@ inline constexpr std::uint32_t kPromise = 35;
 // kTalkAnswer: subject = the led person, object = who spoke, value = answer
 // (1-3) | effect << 8 (talk_effect) | number of the chat of the day << 16.
 // kPromise: subject = the led person, object = with whom, value = what
-// (promise_kind) | state << 8 (1 open, 2 kept, 3 broken, 4 void) | slot << 16.
+// (promise_kind) | state << 8 (1 open, 2 kept, 3 broken, 4 void) | slot << 16 |
+// the task the warning named << 24 (P961; agenda_code::kNone, 0xFF, without a warning).
 // 36-39: reserved for the modes of play (ADR 0053).
 // Zones and errands (ADR 0055; codes in zone_code). kZoneMarked: subject =
 // zone, object = settlement, value = kind | site << 8 | people << 16.

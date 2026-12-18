@@ -2235,6 +2235,8 @@ TALK_CONDITIONS = [
     "arreglo_herencia", "se_apaga", "juramento", "ruptura", "herencia_pariente", "herencia_castro",
     "apartada_con_ninos", "lado_propio", "sin_lado",
     "nace_vivo",
+    # P957: who speaks is not of the house and worked on that work that day
+    "echo_una_mano",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.
@@ -2303,13 +2305,13 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
         if not isinstance(rhythm, dict):
             errors.append(f"{rel}: 'ritmo' debe ser un objeto")
         else:
-            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias"):
+            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra"):
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
                     errors.append(f"{rel}: ritmo.{key} debe ser una lista de frases")
             if "aviso_dejaras" in rhythm and not isinstance(rhythm["aviso_dejaras"], str):
                 errors.append(f"{rel}: ritmo.aviso_dejaras debe ser una frase")
-            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias"}
+            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra"}
             if unknown:
                 errors.append(f"{rel}: ritmo con claves desconocidas {sorted(unknown)}")
     agenda = load(DATA / "actividades.json", [])

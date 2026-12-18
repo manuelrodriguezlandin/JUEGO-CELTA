@@ -325,6 +325,9 @@
    "Por ahí andan diciendo que…",
    "Me lo dijeron en la fuente:…"
   ],
+  "velada_obra": [
+   "Hoy he estado en la obra de {los_de}."
+  ],
   "aviso_dejaras": " (dejarás {tarea})",
   "reproche_motivo": [
    "Ya sé que estabas con {persona}. Pero {tarea} no se hace sola.",
@@ -1254,7 +1257,19 @@
     "Acabamos {parte}. Va saliendo.",
     "Eso de {parte} ya está. Lo siguiente, {falta}.",
     "Hoy hemos dejado listo lo de {parte}.",
-    "Poco a poco. Ya tenemos {parte}; nos queda {falta}."
+    "Poco a poco. Ya tenemos {parte}; nos queda {falta}.",
+    {
+     "texto": "He estado echando una mano a {los_de}: ya tienen {parte}.",
+     "si": "echo_una_mano"
+    },
+    {
+     "texto": "{los_de} ya tienen {parte}. Les queda {falta}.",
+     "si": "echo_una_mano"
+    },
+    {
+     "texto": "La obra de {los_de} va saliendo. Hoy se acabó con {parte}.",
+     "si": "echo_una_mano"
+    }
    ],
    "revisado_iria": false
   },
@@ -1356,7 +1371,15 @@
     "Sin {material} la obra está parada.",
     "Mañana hay que traer {material} de {lugar}, o no avanzamos.",
     "El montón de {material} se ha quedado en nada.",
-    "Quien vaya a {lugar}, que traiga {material}."
+    "Quien vaya a {lugar}, que traiga {material}.",
+    {
+     "texto": "Fui a echar una mano a {los_de}, pero no se pudo hacer nada: no había {material}.",
+     "si": "echo_una_mano"
+    },
+    {
+     "texto": "Hoy en la obra de {los_de} no había {material}. Así no avanzan.",
+     "si": "echo_una_mano"
+    }
    ],
    "revisado_iria": false
   },

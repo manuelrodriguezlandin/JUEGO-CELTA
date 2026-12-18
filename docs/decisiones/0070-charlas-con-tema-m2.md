@@ -74,3 +74,26 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   La velada sale en el 7 % de los días vacíos: casi siempre hay alguien de su casa en casa, pero la mitad lo quitan CH6/P585 y solo uno de cada cinco días con hablante queda un hecho de otra casa que no sepa; falta materia, no hablantes. CH4 baja por diseño: el reproche por racha (P955, líneas 7e de 714 a 247) y el chisme cada 30 días (P953, 8a de 734 a 488). CT16: el aviso se calcula con el plan esperado de hoy y la tarea dejada con el de mañana (sobre todo obras que cambian de día). P948 corta 0,023 veces al día. CH1 89,9 %, CH3 0, CT7 0,26, CT9 0, CT14 0, CT15 0,51; CH6, CH7, CH9 y CH10 siguen en 0. **Obra (tema 4):** el 7 % de las charlas con tema; se pierde entre creado y contable (obra_tarea_hecha 1 879 → 771 → 471 contados; obra_sin_material 2 009 → 394 → 141), porque solo la cuenta su casa o un pariente cercano en su sitio.
 - **Coste:** la vida, 204,7–205,2 ns por persona-día antes y 205,2–206,3 después (mejor de 5 y 4 pases intercalados, con otra compilación en la máquina); +1 a 2 ns, dentro de ±5. Las huellas de oro no cambian (ctest debug 10/10).
+
+### Tras §12.10 (Antía, 18-12-2026; P957–P961)
+
+- **P961:** `Promise::warned` guarda al aceptar la tarea que nombró el aviso (`promise_leaves` en ese momento; `agenda_code::kNone` si no hubo aviso) y va en el suceso 35 (`kPromise`, bits 24–31, `promise_warned_of`). El reproche 7e de su casa por una franja de compromiso cumplido con otra casa solo sale si hubo aviso y la tarea dejada es la avisada; si no, ni reproche ni coste. Una franja dejada sin compromiso (orden 600 propia) se riñe como antes. CT16 mide ahora los 7e por una franja de compromiso sin aviso guardado.
+- **P957:** quien trabajó en una obra del castro el día de una tarea acabada o de un montón vacío (`ConstructionSystem::today()`, mismas franjas que `task_of`) y no es de su casa queda como testigo de ese hecho (`witnesses_`: día, clave del hecho, persona; se guarda mientras dura la vigencia del tema 4, hasta 256). Ese testigo puede contarlo de día y en la velada, con «lo vio» (`TalkLine::helped`) y solo con las frases de Iria (condición `echo_una_mano`, la 81 de `kTalkConditions` y de su gemela del validador). Si lo cuenta un día después, el texto cambia «Hoy» por «Ayer» o «El otro día», y la velada empieza por `velada_obra` («Hoy he estado en la obra de {los_de}.», nueva clave de `"ritmo"`), salvo si la frase ya dice que fue a echar una mano. Coste: una pasada por las asignaciones del día; el registro solo se lee si alguien trabajó en la obra de otra casa.
+- **P958:** la velada ya no mira `charla_dias_misma_persona`, y CH7 no la cuenta (el núcleo la sigue apuntando como charla reciente para el día).
+- **Partida guardada:** detrás de la sección de los chismes (que ahora se escribe, aunque esté vacía, si hay algo nuevo detrás), una sección con el aviso de cada compromiso y los testigos, solo si hay algo. Un bloque de antes carga (prueba en `test_robustness.cpp` con la semilla 20, que tiene testigo el día 52: mutaciones en esa sección y el bloque recortado). En 40 semillas × 2 años, solo 8 tienen algún testigo (13, 17, 20, 24, 25, 26, 33 y 35).
+- **Cifras** (release, 20 semillas × 2 años; «antes» = 79e4711; entre corchetes, 40 semillas):
+
+  | Criterio | Antes | Después | Umbral |
+  |---|---|---|---|
+  | CH2 temas/semana · más frecuente | 2,69 · 43 % [2,70 · 55 %] | 2,70 · 41 % [2,71 · 53 %] | ≥ 2,5 · ≤ 50 % |
+  | CH4 inesperados/semana | 1,60 [1,64] | 1,57 [1,60] | ≥ 1,5 (P960) |
+  | CH5 (`--comprobar`) | 0,76 | 0,80 | ≥ 0,7 |
+  | CH7 (sin la velada) | 0 | 0 | 0 |
+  | CH12 días vacíos/semana (verano · invierno) | 2,32 (2,99 · 2,63) [2,28 (2,84 · 2,69)] | **2,10 (2,82 · 2,50)** [2,12 (2,73 · 2,60)] | ≤ 2,2 (≤ 2,8) hasta M2b (P959) |
+  | CT16 | 27 tareas dejadas sin aviso | 0 reproches sin aviso guardado | 0 |
+  | 7e dichos | 247 | 107 | |
+  | CT21 veladas/día (de los días vacíos) | 0,027 (7 %) | 0,073 (20 %) | ≤ 0,45 |
+  | R2 (`--comprobar`) | 1,56 | 1,59 | ≥ 1,5 |
+
+  CT17–CT20 siguen a 0 y CT18 al 100 %; CH1 90,1 %, CH3 0, CT7 0,26, CT9 0, CT14 0. **La velada** sale en el 20 % de los días vacíos (P958) y es la que baja CH12; cuenta sobre todo obra (666 de unas 1 070 veladas). **P957 casi no da nada:** 4 líneas de día y 3 en la velada en 40 años de partida. En el núcleo las cabañas las hace su propia casa: en 4 semillas × 300 días, de 3 713 franjas de obra ninguna fue de alguien de otra casa salvo la persona llevada (que no se cuenta a sí misma). La ayuda a la cabaña de un pariente sin techo existe en la construcción, pero apenas coincide con una tarea acabada. Embudo: obra_tarea_hecha 1 879 / 733 / 721 contados (antes 771 / 471; lo que sube son las veladas), obra_sin_material 2 008 / 396 / 174 (antes 394 / 141). **P961 quita más reproches de lo que se esperaba:** de las 345 franjas dejadas con aviso, en 191 la tarea dejada no es la avisada (el aviso se calcula con el plan de hoy y la franja es mañana), y ahí no hay reproche; de ahí que los 7e bajen de 247 a 107. CH12 a 20 semillas pasa en verano del tope de P959 por 0,02 (2,82); a 40 semillas queda en 2,73.
+- **Coste:** la vida, 209,7 ns por persona-día antes y 209,3 después (mejor de 6 pases intercalados; medianas 210,6 y 213,0). Las huellas de oro no cambian.

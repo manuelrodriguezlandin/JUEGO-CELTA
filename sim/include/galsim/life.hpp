@@ -182,6 +182,9 @@ inline constexpr std::uint8_t kKept = 2;
 inline constexpr std::uint8_t kBroken = 3;
 inline constexpr std::uint8_t kVoid = 4;  // she could not (ill, the activity is not possible): no cost
 }  // namespace promise_state
+// P961: the task the warning named, in the kPromise value (bits 24-31; agenda_code::kNone
+// if there was no warning).
+constexpr std::int64_t promise_warned_of(std::int64_t value) noexcept { return (value >> 24) & 0xFF; }
 // M2: the effect of an answer (kTalkAnswer value >> 8). Fixed codes: only append.
 namespace talk_effect {
 inline constexpr std::uint8_t kNothing = 0;
@@ -298,6 +301,7 @@ public:
         bool second = false;       // second voice of a fact (P925)
         bool evening = false;      // P949: the evening of an empty day (someone of her house tells news of others)
         bool house_cut = false;    // P948: the unexpected of her house (topics 2 and 3) that cuts, once a day
+        bool helped = false;       // P957: who tells the work is not of the house and worked on it that day («lo vio»)
         std::uint8_t answer = 0;   // 1-3 given (0: the default at night)
         TalkFact fact;
     };
@@ -318,12 +322,18 @@ public:
         std::uint8_t place = agenda_code::kHome;
         PersonId with = kNobody;  // who asked (a member of the house)
         std::uint64_t key = 0;
+        // P961: the task of her house the warning named when she accepted («(dejarás
+        // {tarea})», promise_leaves then); agenda_code::kNone: no warning. Her house
+        // reproaches the slot (7e) only for that task.
+        std::uint8_t warned = agenda_code::kNone;
     };
     // The chats of the last day lived (derived), in slot order.
     std::span<const TalkLine> talks() const noexcept { return talks_; }
     std::span<const Known> known() const noexcept { return known_; }
     std::span<const TalkFact> facts() const noexcept { return facts_; }  // live topics (saved)
     std::span<const Promise> promises() const noexcept { return promises_; }
+    // P957: how many (fact, person) witnesses of the works are kept (tests).
+    std::size_t witness_count() const noexcept { return witnesses_.size(); }
     // The promise due in `slot` of `day`, if any (the agenda puts it on her plan like a routine).
     const Promise* promise_in(std::int64_t day, std::size_t slot) const noexcept;
     // The promise answer `answer` (1-3) to a chat of today would make, if any (§7.3,
@@ -392,8 +402,7 @@ private:
     bool pick_text(const World& world, TalkLine& line, Rng& rng) const;
     // P949: whether the day planned so far brings something to decide (CH12), and the evening.
     bool day_has_something(const World& world, bool body_cut) const;
-    void draw_evening(World& world, const SlotPlan& evening, std::span<const PersonId> housemates,
-                      std::span<const PersonId> recent_chatters);
+    void draw_evening(World& world, const SlotPlan& evening, std::span<const PersonId> housemates);
     // P953: a gossip of the same person and trade within dias_chisme_persona days.
     bool gossip_said(std::int64_t today, PersonId about, std::int64_t value) const noexcept;
     bool grave_talk(const World& world, const TalkLine& line) const;
@@ -446,6 +455,16 @@ private:
         std::int64_t value = 0;
     };
     std::vector<Gossip> gossip_;
+    // P957: who worked on a work of the castro on the day of a fact of it (obra_tarea_hecha,
+    // obra_sin_material), not of its house: they saw it. By the fact's key; kept while the
+    // fact may be told (saved after the gossip, only if any; a block of before loads).
+    struct Witness {
+        std::int64_t day = 0;
+        std::uint64_t key = 0;
+        PersonId person = kNobody;
+    };
+    std::vector<Witness> witnesses_;
+    bool worked_on(PersonId speaker, const TalkFact& fact) const noexcept;
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
     bool talk_on_ = true;

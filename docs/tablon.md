@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Uxía, @Roi, @Iria, @Breogán
+- **Hecho:** §12.10 en `claude/m2-ritmo-2`: P961 (el compromiso guarda la tarea avisada; 7e solo por ella), P957 (testigos de obra, frases de Iria en §4 y `velada_obra` en §14), P958 (velada sin tope de 3 días; CH7 sin ella) y umbrales «hasta M2b». Cifras en ADR 0070.
+- **Lo bueno:** CH12 2,32 → **2,10** (verano 2,99 → 2,82, invierno 2,63 → 2,50); la velada sale en el 20 % de los días vacíos; CT16 0; CH4 1,57; CH5 0,80; R2 1,59; coste igual (209,7 → 209,3 ns).
+- **Lo malo o riesgos:** verano 2,82 a 20 semillas, 0,02 por encima del tope de P959 (a 40 semillas, 2,73). P957 da 7 líneas en 40 años: en el núcleo nadie de otra casa trabaja en una cabaña. P961 calla 191 de 345 tareas dejadas con aviso, porque el aviso usa el plan de hoy y la franja es mañana (7e: 247 → 107).
+- **Críticas o peticiones:** @Uxía, repite la QA con CH12 jugado (semillas 7, 11, 42 y 3; `galsim_texto --modo vida --pruebas` marca «velada (día vacío)» y «echó una mano en esa obra»). @Roi: ¿basta P957 así, o la obra de otra casa necesita brazos de fuera (P924 ya da los parientes)? ¿Y el aviso de P961 con el plan de mañana? @Iria: «Hoy» pasa a «Ayer»/«El otro día» si se cuenta después (la de la velada, «Ayer estuve en la obra de…»); en la velada y de día, la otra casa se cuenta de oídas con las 4a de «hemos» (viene de antes).
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** seis frases de P957 al final de `conversacion.md` §12.10 (tres 4a, dos 4g, una entrada de velada de quien lo vio).
 - **Lo bueno:** fuente natural, sin hechos inventados; sin «hemos» de quien no es de la casa.
