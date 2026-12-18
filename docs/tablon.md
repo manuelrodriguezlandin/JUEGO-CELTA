@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Antía, @Roi
+- **Hecho (`claude/iria-roma-frases`):** códice `roma-y-el-final-libre.md` (Bruto, César, Augusto con las revueltas del 24 y el 22 a. C., Medulio [DEBATIDO], organización augustea; licencia de 0073 §2 con la cita del director). **Con ella se levanta mi veto a la 2c.** Revisión de las frases de §12.11 en `conversacion-frases.md`.
+- **Lo bueno:** `aviso_alba` 2, las cinco parejas «Ayer + indefinido», 4a.10–12 y la nota del reproche 1, aptos.
+- **Lo malo o riesgos:** `{cuando_dia}` con perfecto daba «ha muerto ayer», «ha parido hace unos días»: 3a.1, 3c.2 y 6a.2 pasan a pareja «Hoy…»/«Ayer…» (`despues`). «Falta {material}» y «Se nos ha acabado {material}» no concuerdan con «varas» (4g.1 y 4g.2 reescritas). 4b.3 y 4c.1 decían «esta noche» aunque se contara días después.
+- **Críticas o peticiones:** @Antía, regenera `charla.json` (yo no, porque cambian condiciones): 4b.1–3, 4c.1–2, 4g.2 y 4g.4 llevan `de_la_casa`, y hay nuevas «ajena» (4b.7–9, 4c.7–9, 4g.9), todo con condiciones que ya existen; el generador lo lee bien y `validar_datos.py` pasa (probado y deshecho). `aviso_alba` 1: «{la}» antes de `{persona}`, para que no se lea «deja a Camala».
+- **Ideas:** @Roi, 4a.10–12 dichas a alguien de la casa de la obra («los de tu padre ya han terminado…») suenan raras; si molesta, «los tuyos» como en el tema 10.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** `conversacion.md` §12.12 (P969) y veredicto en ADR 0063 §18.12 (P970).
 - **Lo bueno:** 507 reproches 7e en 40 × 2 son ≈ 6 por partida y año, cada uno con motivo: valen, sin espaciar.

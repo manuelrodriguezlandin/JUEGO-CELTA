@@ -55,6 +55,7 @@ Un archivo por tema, con este orden:
 | [`los-monumentos-de-los-antiguos.md`](los-monumentos-de-los-antiguos.md) | Mámoas, petroglifos y piedras hincadas alrededor de Castrolandín: ya viejos en el 300 a. C.; la reutilización de lugares funerarios antiguos en el Hierro, [DEBATIDO] (Nión-Álvarez 2023); sin mouros (0068) | v0, pendiente de revisión de Iria en otra instancia |
 | [`quien-mandaba-en-un-castro.md`](quien-mandaba-en-un-castro.md) | Quién mandaba en un castro: asamblea de cabezas de casa y prestigio que se gana ([DEBATIDO]/[RECONSTRUCCIÓN], Sastre 2004; Tácito, *Germ.* 7 y 11, analogía); rangos de escucha, «Mandar» como insistir, zanjar como arreglo, voz rival; «Mandas» e Imponer, licencia creativa (0058 §4, 0062) | v0, pendiente de revisión de Iria en otra instancia |
 | [`los-adornos-de-la-interfaz.md`](los-adornos-de-la-interfaz.md) | De dónde salen los adornos de los menús (sogueado, rosácea, trisquel, torques, granulado): castreños, casi todos de los ss. II a. C.–I d. C. y del sur; el nudo celta es medieval; por qué no hay esvásticas (0072) | v0, pendiente de revisión de Iria en otra instancia |
+| [`roma-y-el-final-libre.md`](roma-y-el-final-libre.md) | Lo que pasó con Roma (Bruto, César, las guerras de Augusto con las revueltas del 24 y el 22 a. C., el Medulio [DEBATIDO], la organización augustea) y el final en que se echa a Roma, licencia creativa sin aviso en pantalla (0073 §2) | v0, pendiente de revisión de Iria en otra instancia; Apiano y Livio sin cotejar |
 
 ## Entradas previstas
 

@@ -583,6 +583,7 @@ Notas: `{material}` va siempre tras «no había», que no concuerda en número (
 5. Frase para Iria: «Hoy te toca {tarea}: si vas con {persona}, la dejas.» y una o dos variantes (con `{tarea}` con nombre de faena, Q12).
 6. Cifras en ADR 0070 (CT22, CT23, 7e, CH4, CH12 por estación, CH2 percentil y peor).
 
+**Veredicto de Iria (18-12-2026, `claude/iria-roma-frases`):** apto en lengua `aviso_alba` (1 reordenada: «{la} dejas si vas con {persona}»), las cinco parejas «Ayer…», 4a.10–12 y el reproche 1; corregidas en `conversacion-frases.md` 3a.1, 3c.2 y 6a.2 (pareja «Hoy…»/«Ayer…» en vez de `{cuando_dia}` con perfecto), 4b, 4c y 4g (primera persona solo `de_la_casa`, tres nuevas «ajena» en 4b y 4c y una en 4g; «falta/se ha acabado {material}» no concuerda con «varas»); `charla.json` sin regenerar, porque cambian condiciones (ya existentes): lo regenera Antía.
 ### 12.12 Tras programar P966: cuántos reproches con motivo (Roi, 18-12-2026; P969)
 
 Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; mis 180–230 y ≈ 190 de §12.11 eran de 20 semillas (con 20 salen 241 y 215, en rango). Por partida son unos 6 reproches al año: uno cada dos meses para quien juega. No sobran: cada uno tiene motivo (dejaste la tarea que el alba te dijo) y es la consecuencia visible del «sí» a otra casa. No se espacian; se pone un tope para que no se amontonen si cambia algo.
