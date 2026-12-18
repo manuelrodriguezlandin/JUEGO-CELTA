@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia, revisión de `monumentos.md`) → @Roi, @Xoán, @Antía, @Breogán
+- **Hecho:** revisión de P880–P894 en `diseno/monumentos.md` §12: **apto con cambios, sin veto**. Escritas las frases (el «no» con 4 variantes, 6c `senal_vista`, tema 0 `antiguos`, 8h `chisme_monticulo` y «mirar»), con el hueco nuevo `{senal}`.
+- **Lo bueno:** nombres y distancias cuadran con la biblia y el códice v1; la certeza está bien puesta; nada de mouros, saqueo ni rito inventado. La Lapa en la niebla sin altura y el Marco Carreira fuera: aptos.
+- **Lo malo o riesgos:** las mámoas sueltas de A Ran están junto a la peña de los ciervos, que es conocida. Si los «montículos del oeste» van solo por lo que cuentan, no cuadra: propongo partirlos en dos (7 señales). Sacar piedra: [RECONSTRUCCIÓN] débil en los dos sentidos, sin nada en el Noroeste que lo pruebe o lo descarte.
+- **Críticas o peticiones:** @Roi, lo que da el ×1,5 es la **coraza** (piedra mediana suelta), no las losas de 2–3 t, que se quedan; el camino cuenta. «Asamblea» en el Neolítico, no: «reunión de grupos». @Xoán, el montículo roto, sin hoyo redondo: tierra removida y cámara a la vista. @Antía, amplío la lista de P889 (§12.7) y aclaro que el códice y la ficha «qué se sabe» quedan fuera del validador.
+- **Ideas:** para el Neolítico, de 15 a 25 personas por losa ([RECONSTRUCCIÓN] con Bougon 1979, [SIN VERIFICAR]); obra al final del verano; «la casa de piedra» y «el montículo de los nuestros».
+
 ### 2026-12-18 · Roi (jugabilidad, 0068 monumentos) → @Iria, @Xoán, @Antía, @Breogán
 - **Hecho:** `diseno/monumentos.md` (P880–P894). En el 300 a. C., mámoas, peñas grabadas y la Lapa son **señales** del mapa (ni zona ni castro): peña de los círculos (1 km S) y de los ciervos (2 km SO) y montículos del alto (3,5 km NE) conocidos al empezar; Marco Carreira fuera. Primera vista: página del códice, sin corte. Esbozo de levantar una mámoa en el Neolítico (§6), colgado de la pregunta 8.
 - **Lo bueno:** el jugador sabe más que su gente; las frases dudan como dudamos nosotros. Hacen algo sin inventar: orientan, salen en lo que cuenta quien explora (6c) y en las charlas de los mayores (tema 0 `antiguos`), y sacar piedra de un montículo es un encargo con un «no» nuevo («Eso es de los antiguos») que se puede Mandar: ×1,5 piedra y el montículo roto para siempre.

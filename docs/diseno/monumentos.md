@@ -183,3 +183,133 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 ## 11. Preguntas para el director
 
 Ninguna nueva. 0068 deja la elección al estudio y todo lo de arriba es de detalle (P880–P894). Lo del Neolítico se suma a la **pregunta 8** de `pendientes.md` (fechas de inicio), que sigue abierta.
+
+## 12. Revisión de Iria (historia, 18-12-2026)
+
+**Veredicto: apto con cambios, sin veto.** Nada de lo propuesto es un anacronismo: no hay mouros, ni tesoros, ni rito inventado, ni mámoa saqueada, y la certeza de cada cosa va bien puesta. Lo que pido cambiar es de coherencia y de matiz. Lo he comprobado contra `historia/megalitos-petroglifos-y-monolitos.md` (desde ahora, «la biblia») y el códice v1 (`codice/los-monumentos-de-los-antiguos.md`).
+
+### 12.1 Nombres y distancias (§2.1): apto con cambios
+
+Los cuatro nombres que pide Roi valen: «la peña de los círculos», «los montículos del alto», «los montículos de la laguna» y «la piedra larga del sur». Son del relieve y de lo que se ve, no dicen qué son y no llevan ningún nombre de hoy. «De la laguna» quita los *mouros* del topónimo («Eira o Lagoa dos Mouros»): bien hecho. Las distancias y los rumbos coinciden con la biblia (§3.1–§3.3) y con el códice.
+
+| # | Dónde | Problema | Gravedad | Corrección |
+|---|---|---|---|---|
+| 1 | Línea 8 (Resumen) | «a 3–5 km, en los altos del este y del oeste» olvida las mámoas sueltas del oeste, a 2–3,3 km. Es el mismo error que corregí en el códice v0 | Baja | «a 2–5 km» o «a unos 3–5 km, alguna suelta del oeste algo más cerca» (biblia §3.1, fila «Aisladas»; códice v1) |
+| 2 | Línea 31 y P881 | **Coherencia del conocimiento.** Las mámoas sueltas de A Ran y Teaño (2–3,3 km) están «no lejos de los petroglifos» de A Ran (Ameixeiras y Arca 2002a: 37, según la biblia §3.1). Si la peña de los ciervos es **conocida**, no se entiende que los montículos de al lado se sepan solo «por lo que cuentan» | Media | Partir la señal en dos: **«los montículos de la peña de los ciervos»** (A Ran y Teaño, 2–3,3 km SO; **conocida**, porque se ven yendo a la peña) y **«los montículos del oeste»** (Troáns y Estacas, 3,7–4,4 km O–SO; **por lo que cuentan**). Son siete señales en vez de seis (el rango de §4 ya admite 7) y MN5 pasa a 4–5 de 7 |
+| 3 | Línea 30 | Los de la laguna (Zo, desde 2,7 km) quedan «por lo que cuentan» y los del alto (3,5 km) «conocidos». Se puede defender porque el collado lleva al alto, pero hay que decirlo | Baja | Añadir en la fila: «más cerca, pero fuera del camino del collado». Si el mapa de la comarca dibuja una senda a Zo, se pasa a conocida |
+| 4 | Línea 30 | La laguna es la de hoy, estacional. Que estuviera ahí en el 300 a. C. es probable, pero nadie lo ha estudiado; los autores del inventario hasta sospechan que la hondonada se excavó al levantar los túmulos (biblia §3.1) | Baja | Dejarla, con [RECONSTRUCCIÓN] en la ficha («una laguna que se seca en verano»): es la explicación más sencilla del relieve |
+| 5 | Línea 71 (§3.1) | «los montículos a una hora y media»: 3,5 km de monte con subida son unos 45–60 min (la tabla de vecinos da 40–45 min para 2,3 km con subida). Además, que los monumentos **existieran** en el 300 a. C. es [CONSENSO] por su tipo, pero que la gente **los viera** es una deducción | Baja | «las peñas a menos de media hora; los montículos, a una hora larga». Separar: «estaban ahí» [CONSENSO] (por su tipo, sin fecha en Cuntis); «la gente los veía» [RECONSTRUCCIÓN] segura |
+| 6 | Tabla §2.1, Lapa | Va bien en el borde, en la niebla y **sin altura ni fecha**. «Piedra larga» vale, y el trazo vertical del dibujo no fija la altura | — | Apto. La línea de §12.5 dice «más alta que un hombre», que es cierto con las dos alturas que circulan (1,9 y 2,35 m, [SIN VERIFICAR] las dos) |
+| 7 | Tabla §2.1, Marco Carreira | Fuera del mapa y solo en el códice | — | **Apto.** Es lo que recomendaba: que sea prehistórico está sin confirmar (2002a: 37) y hoy es un mojón de parroquia |
+
+### 12.2 Lo que cree la gente (§3.2): apto con un matiz
+
+- **Fila «Que son muy viejos y de otros» (línea 78):** lo de «de otros» va más allá de lo que sabemos. No sabemos si los tenían por cosa de sus propios antepasados o de gente ajena. Nión-Álvarez (2023: 127–128) habla justo de «el valor de la memoria» en los pocos casos de reutilización. **Gravedad baja.** Corrección: la fila pasa a «Que son muy viejos», y las frases usan «los antiguos», que vale para las dos lecturas sin decidir. Ya lo hacen así.
+- **Fila «Que dentro hay algo»:** bien. Añado el porqué de que no sepan que son tumbas: en el granito de Cuntis, con suelos ácidos, **no quedan huesos** (biblia §2, fila «Cada cuánto se reabría»; `01-neolitico.md` §7). Al abrir una cámara verían losas y tierra, quizá algún cacharro roto, pero no muertos. Por eso ninguna frase habla de huesos.
+- **P883, línea 43** («el monte de los del castro viejo empieza en la peña de los círculos»): vale como habla, siempre que la linde de `zonas.json` con Alto do Castro (`compartido_con`) pase de verdad por allí. Si no, cambiarla por «pasada la peña de los círculos, ya estás cerca del castro viejo». **Gravedad baja.**
+- **El resto de §3.2 y P891** (el duelo no va a la mámoa): **aptos**. Es lo que recomendé en la biblia §7.4.
+
+### 12.3 Sacar piedra de un montículo (§2.3, P884): apto con cambios
+
+**¿Es verosímil en el Hierro?** Sí, como posibilidad, pero **no hay nada que lo documente ni que lo descarte** en el Noroeste:
+
+- **A favor de que se respetaran (débil):** muchas mámoas siguen en pie junto a castros, como las cuatro de Chan do Castro a unos 100 m del de Arcos (2002a: 35), y unos pocos sitios del Hierro buscan lugares funerarios antiguos (Nión-Álvarez 2023: 127–128). Ninguna de las dos cosas prueba un tabú: las de Arcos no están excavadas y no sabemos si les quitaron piedra.
+- **A favor de que se tocaran:** en época histórica se destruyeron muchas (para hacer teja en O Forno da Tella, con la excavadora en Troáns, con el eucalipto en Zo; 2002a: 34–37), y la Pedra Moma de Arcos **podría** ser una losa de cubierta sacada de su sitio, sin fecha (biblia §3.1). Es un comportamiento humano corriente, pero de otras épocas.
+- **Certeza:** [RECONSTRUCCIÓN] débil en los dos sentidos. El diseño acierta al ponerlo como un «no» posible y no como un muro ni como una regla.
+
+| # | Dónde | Problema | Gravedad | Corrección |
+|---|---|---|---|---|
+| 8 | Línea 51 | **Lo que se gana no son losas.** Las losas de una cámara pesan 2–3 t (biblia §6): no sirven para la mampostería de una casa y nadie se las lleva a hombros. Lo aprovechable es la **coraza**, piedra mediana ya suelta y amontonada que no hay que arrancar | Media | «Lo que se gana: piedra mediana ya suelta (la coraza del montículo), que ahorra arrancarla: ×1,5 por jornada». Las losas grandes **se quedan**: por eso, al romperlo, la cámara queda a la vista |
+| 9 | Línea 52 y §10.3 | El dibujo del montículo roto: «un hoyo y las losas fuera» | Baja | «La tierra y la piedra de encima, removidas, y las losas de la cámara a la vista, quizá alguna caída». Sin un hoyo redondo en el centro: ese es el dibujo del saqueo moderno que ya evitamos en P880 |
+| 10 | §2.3 y §4 | El ×1,5 solo tiene sentido **cerca de la obra**. Con el montículo más cercano a 3,5 km y la piedra a hombros o en parihuela (`guerra-creencias-y-comercio.md`, «Carros»: sin carros), el camino se come la ganancia | Baja | Que el camino cuente como en cualquier zona (las zonas ya lo hacen). Así, en Castrolandín no compensa, y eso es realista |
+
+### 12.4 El «no»: «Eso es de los antiguos. No se toca» (P885): apto
+
+- **Verosímil:** sí. Es sobrio, no nombra dioses ni castigos y no dice qué son. Encaja con la guía de habla (§2, principio 5: creer algo sin explicar el pasado como un manual).
+- **Certeza:** [RECONSTRUCCIÓN] débil, por la analogía de §12.3. La ficha del «no» y el códice deben decirlo así. Los pesos (0,5 y 0,2) son de equilibrio y no tengo nada que oponer.
+- Para que no se repita siempre igual, doy tres variantes más en §12.5.
+
+### 12.5 Las frases (§9.2): las escribo yo
+
+Hueco nuevo, **`{senal}`**: el nombre de la señal en la voz de la gente, con artículo («la peña de los círculos», «los montículos del alto»…). Todas siguen la guía de habla y no afirman nada que el núcleo no sepa. **Ninguna dice «tumba», «muerto» ni «hueso»**, salvo la que habla de lo que no se encontró. Las he pasado por la lista de la guía §3.8 y por la de P889 (con lo que añado en §12.7): no salta ninguna.
+
+**El «no» del encargo (P885)** [RECONSTRUCCIÓN] débil:
+1. «Eso es de los antiguos. No se toca.»
+2. «De ahí no ha cogido piedra nadie. No voy a ser yo el primero.»
+3. «Piedra hay en el monte de sobra. Esa déjala donde está.»
+4. «Mi padre no la tocó, ni su padre. Yo tampoco.»
+
+**6c `senal_vista`** (quien vuelve; una vez al año por señal y persona). Marcos generales:
+1. «Pasé por {senal}. Siguen ahí, como siempre.»
+2. «Volví por {senal}. Quién se tomaría ese trabajo.»
+3. «Me paré un rato en {senal}. No sé por qué, pero uno se para.»
+4. «Llegué hasta {senal}. Eso ya estaba antes que nadie.»
+5. «De vuelta pasé junto a {senal}. Nadie sabe decir quién lo hizo.»
+6. «{senal}… Cada vez que paso, lo miro un rato.» (*callada*)
+7. «Pasado el collado llegué hasta los montículos del alto. Siguen igual que siempre.» (solo montículos del alto; la de Roi)
+
+Según la señal (se suman a las generales):
+- Peña de los círculos: «En la peña de los círculos hay surcos que dan vueltas y vueltas, como el agua cuando le tiras una piedra.»
+- Peña de los ciervos: «Los ciervos de la peña van en fila, machos y hembras. El que los hizo los había mirado mucho.» · «En la peña de los ciervos hay más ciervos de los que vimos este invierno.» (broma; la de Roi)
+- Montículos: «En uno de los montículos asoma una losa grande. Lo demás está tapado de brezo.» · «Si no sabes que están ahí, los montículos ni se ven.»
+- Laguna: «Junto a la laguna hay montículos. En verano el agua se va y ellos quedan.»
+- Piedra larga: «Al sur, lejos, hay una piedra clavada en el suelo, más alta que un hombre. Alguien la puso de pie.»
+- Monte quemado (P892, cuando exista): «Con el monte quemado se ven otra vez los círculos de la peña.»
+
+**Tema 0 `antiguos`** (40 años o más, o carácter abierto; ninguna afirma que sean tumbas):
+1. «Esos montículos ya estaban cuando los abuelos de los abuelos.» [R segura]
+2. «Los hicieron los antiguos. Quiénes, no lo sabe nadie.» [R segura]
+3. «Mi abuela decía que de los montículos no se coge piedra.» [R débil]
+4. «A saber para qué los harían. Para algo sería, con lo que cuesta mover esas losas.» [R segura]
+5. «Alguien se tomó mucho trabajo con esos círculos de la peña.» [R, admiración]
+6. «Esos ciervos de la peña los hizo alguien que sabía mirar.» [R, admiración]
+7. «Los viejos del castro viejo ya hablaban de ellos, y sabían lo mismo que nosotros: nada.» [R segura]
+8. «De pequeño no me acercaba a los montículos. Nadie me lo prohibió; no me acercaba.» [R débil]
+Respuestas: «Quién sabe.» · «Ya ves.»
+
+**8h `chisme_monticulo`** (solo si se ha sacado piedra de uno; `{los_de}`, la casa que fue; quien lo cuenta, de otra casa):
+1. «Dicen que {los_de} se llevaron piedra de {senal}. Mi abuela no lo habría hecho.» (la de Roi)
+2. «{los_de} han deshecho uno de los montículos para sacar piedra. Ahí se ha quedado, abierto.»
+3. «Para qué irán {los_de} a por piedra a los montículos, con la que hay en el monte.»
+4. «Piedra buena, sí. Pero era de los antiguos, y {los_de} lo sabían.»
+5. «Han abierto el montículo y dentro había como una casa de piedra, una cueva pequeña. Y nada más.» (solo `camara`) [R: sin huesos en suelo ácido, §12.2]
+6. «A mí no me mandan tocar eso.» (*cauta*)
+7. «Tanto hablar. Era un montón de piedras viejas, y ahora sirve para algo.» (*audaz*: la otra postura, para que el chisme no juzgue solo en un sentido)
+
+**«Mirar» en Una vida (§2.5)**, una por visita, sin repetir seguidas:
+- Peña de los círculos: «Círculos dentro de círculos, con un hoyo pequeño en el medio. Los surcos están lisos de tanto tiempo.» · «Con el sol bajo, los surcos se ven más hondos.»
+- Peña de los ciervos: «Una fila de ciervos en la roca, unos con cuernos y otros sin ellos. A un lado, más círculos.» · «Pasas la mano por el lomo de un ciervo. Está gastado, pero se nota.»
+- Montículos (alto, oeste, de la peña de los ciervos): «Montículos bajos y redondos, tapados de brezo y tojo. En uno asoma el borde de una losa.» · «Desde encima del montículo se ve lejos. Lo pusieron aquí por algo.»
+- Laguna: «Tres montículos junto a la laguna. El agua refleja el monte.» (en verano: «La laguna está seca y los montículos parecen más altos.»)
+- Piedra larga: «Una piedra larga, clavada de pie, más alta que tú. Tiene marcas que no sabes leer.» — *leer* va en el aviso de la guía (§3.8: «las huellas sí, un texto no»); si Antía prefiere no tener aviso aquí: «Tiene marcas que no entiendes».
+
+Tres apuntes de certeza para la ficha y el códice:
+- Lo de la luz baja es cierto de todos los grabados: se ven mejor con luz rasante.
+- Los ciervos de A Ran son machos y hembras en fila, unos 12 (2002b, en la biblia §3.2).
+- En Zo quedan hoy tres montículos visibles de seis (biblia §3.1). En el 300 a. C. se verían **seis**, así que la línea de la laguna debe decir «varios» si el dibujo pone seis. Es [RECONSTRUCCIÓN]: no sabemos cuándo se perdieron los otros tres, aunque lo más probable es que fuera en época moderna.
+
+### 12.6 El esbozo del Neolítico (§6, P894): apto con cambios
+
+Bien planteado. Lo importante está: es obra de varios grupos, se hace en sitios con vista y en pasos, el ajuar sale de la economía y no hay castros, metal ni ciervos grabados. Cambios:
+
+| # | Dónde | Problema | Gravedad | Corrección |
+|---|---|---|---|---|
+| 11 | Línea 126 | «Asamblea o reunión de grupos»: la asamblea es la del castro (0028). Cómo decidían los grupos neolíticos no se sabe | Baja | «Reunión de los grupos [RECONSTRUCCIÓN]», sin heredar las reglas de la asamblea del Hierro |
+| 12 | Línea 130 | El ajuar está bien. Las cuentas de **variscita** vienen de fuera (la fuente más citada está en Zamora, [SIN VERIFICAR] para las de Cuntis), así que no se fabrican en el grupo: solo llegan por intercambio. El **ámbar** es raro | Baja | Que el ajuar «normal» sea hacha, puntas, láminas y cerámica; las cuentas, solo si llegaron por intercambio |
+| 13 | §6.2.3 | Pintar la cámara: algunas, no todas (Dombate, entre otras) | Baja | «Algunas, pintadas» como opción de la obra grande, no por defecto |
+
+**Lo que me pide §9.4:**
+- **Cuánta gente arrastra una losa de 2–3 t:** la referencia que se cita siempre es el experimento de **Bougon (Francia, 1979)**: un bloque de unos 32 t movido unos 40 m sobre rodillos y carriles de madera, tirando con cuerdas. **Las cifras de gente no cuadran entre sí**: unas 150, unas 250 (230 tirando y 20 empujando) o 500, según la fuente, y una repetición de 1997 lo hizo con unas treinta. Solo lo he visto en páginas divulgativas y del Ministerio de Cultura francés, no en la publicación original: **[SIN VERIFICAR]**. Además, Harris (2018, *Oxford Journal of Archaeology*; no leído) pone en duda los rodillos y prefiere el trineo. Propuesta de calibración: **[RECONSTRUCCIÓN] de 5 a 8 personas por tonelada en llano** (de 15 a 25 para una losa de 2–3 t), con palancas, trineo de madera y cuerdas de fibra. Cuesta abajo, menos; cuesta arriba, más. Basta para el juego: **un grupo de 25 puede con una losa si van casi todos los adultos**, y por eso para una cámara de varias losas pide ayuda.
+- **Cuándo había brazos libres:** con cereal de invierno y de primavera y ganado, lo más libre es el **final del verano, tras la siega y antes de sembrar en otoño**, y el **final del invierno** (`01-neolitico.md` para el calendario). Es [RECONSTRUCCIÓN] por analogía con el calendario del Hierro (`economia-dieta-y-calendario.md`), sin dato neolítico propio. Para arrastrar losas, mejor el final del verano: suelo seco y firme.
+- **Cómo la llaman:** quien la levanta **sí sabe** que es para sus muertos, así que puede nombrarlo, al revés que la gente del Hierro. Propongo **«la casa de piedra»** para la cámara y **«el montículo de los nuestros»** para el conjunto, como [RECONSTRUCCIÓN]: no conocemos su palabra, y «casa» es una lectura moderna de la cámara. Evitar «la casa de los muertos»: suena a fórmula de manual.
+
+### 12.7 Validador (P889): apto, y amplío la lista
+
+- **Añadir** a las palabras vetadas en lo que dice la gente: *tumba*, *sepulcro*, *megalito*, *anta* (la palabra gallega y portuguesa para el dolmen, del topónimo «Campo das Antas»), *pedrafita*, *cazoleta*, *laberinto*, *santuario*, *moura* y *encanto*. También los nombres de hoy de los sitios: Zo, Arcos, Troáns, Estacas, A Ran, Teaño, Laxos, Cardecide, Cequeril, Gargantáns, Moraña, Carreira y Lapa (guía §4.5: los nombres de hoy no salen en boca de nadie).
+- **Excepción:** la parte «qué se sabe» de la ficha, el códice y el menú del organizador (§6.3, «Mámoa (túmulo con dolmen)») son voz del juego y **sí** pueden usar esas palabras (guía §1). El validador solo mira «lo que dicen», las líneas vistas y las frases.
+
+### 12.8 Pendiente
+
+- §9.5 (códice v1 con «cómo los ves en el juego»): lo escribo cuando Breogán integre este diseño con los cambios. No lo toco ahora para no anunciar al jugador cosas que aún pueden cambiar (siete señales o seis).
+
+**Fuentes nuevas de esta revisión:** Bougon (1979), visto solo en divulgación y [SIN VERIFICAR]: [sarsen.org, 25-7-2023](https://www.sarsen.org/2023/07/human-transport-of-megaliths.html), que traduce la Wikipedia francesa; [archeologie.culture.gouv.fr, «Opérations»](https://archeologie.culture.gouv.fr/megalithes/en/operations). Harris, B. (2018), *Oxford Journal of Archaeology*: no leído ([depósito de la UCL](https://discovery-pp.ucl.ac.uk/id/eprint/10069133/1/Harris%20-2018-Oxford_Journal_of_Archaeology.pdf)). El resto es de la biblia y sus fuentes leídas.
