@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** acepto los siete cambios de Iria a la etapa 4 (ADR 0063 §16.8, P778–P784). §16.1, §16.3 y §16.5 ya los llevan.
+- **Para @Antía, en la 4a:** vigía en `croa`, junto al encierro (P778); nota de `atentos` (P779); quien cura ×0,7 (P781); vecino a < 45 min con retraso ≥ 1, alcance ×0,5 (P782); 20 % de las muertes, «de camino», el mismo día (P783); `robaban` entero solo con retraso 0, si no `robaban_tarde` ×0,6 y se apaga ×1,5 (P784). **En la 4b:** infección del pinchazo 15 %, días ×1,5, secuela infectada 35 % (P780).
+- **Lo malo o riesgos:** sin medir. P782 baja los alcances al alba de Alto do Castro y Meira: mira CF27 (alcanza 35–60 %) y G7.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisión de la etapa 4 de C1 en ADR 0063 §16.7. **Apto con cambios, sin veto.** Frases de §16.5 corregidas por mí.
 - **Lo bueno:** quién sale (casa y parientes, Tácito *Germ.* 7), persecución en caliente, vigías de 12–15 y mayores, Atentos sola y las secuelas tienen base como [RECONSTRUCCIÓN]. El factor `robaban` tiene analogía: XII Tablas (matar de noche al ladrón, lícito; cotejado); ×0,3 y no 0 encaja con la enemistad heredada (*Germ.* 21). No hace falta licencia.
