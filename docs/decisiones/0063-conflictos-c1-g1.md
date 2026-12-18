@@ -1,6 +1,6 @@
 # 0063 · Plan técnico de C1 + G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados
 
-- **Estado:** aceptado (17-12-2026) con la revisión de Roi (§8, P659–P664). Etapas 1 (§9) y 2 (§10) hechas; las demás, pendientes.
+- **Estado:** aceptado (17-12-2026) con la revisión de Roi (§8, P659–P664). Etapas 1 (§9) y 2 (§10) hechas; la 3, encargada (§11, Roi, 18-12); las demás, pendientes.
 - **Base:** `diseno/conflictos.md` §11–§12, `diseno/guerra.md` §9.1 y sus W, decisión 0060 (orden de programación: tras el mando), `historia/castros/vecinos-de-castrolandin.md` §2 y §2.1, ADR 0062 (mando).
 
 ## 1. Sistemas (todos registrados detrás de `PrestigeSystem`, apagados y sin estado hasta encenderse: ninguna huella de antes cambia)
@@ -72,3 +72,101 @@
 - **Medido** (`galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`): W1 emparentados 0,021; cada cercano 0,11–0,13; los de fuera juntos 0,42; W13/W2 «Atentos» ×0,40 en robos con éxito; W4 0 de 2 440 muertes (sin choques aún); noticias 2,2 al año (CF23 1–3). **No cumple:** los cuatro cercanos juntos dan 0,50 (≤ 0,4): el tope se aplica a la tasa base y la estación (×1,15 de media) y el hambre lo suben; arreglo propuesto a Roi, tope 0,32 o aplicar el tope después de los multiplicadores. Con partidas de 50 años las tasas bajan (0,17 los cercanos) porque **el ganado de la comida se acaba**: sin vecinos, de 48 ovejas y cabras a 7 en 20 años (las vacas, −40 %), y con robos sin persecución ni reclamación, las vacas caen a 2–4. Lo primero es de la comida (H1.5) y no de esta etapa; lo segundo se corrige con la persecución (etapa 4) y la reclamación (etapa 3).
 - **Coste:** 8–9 ns por persona-día en la fundación (10 años, 69 vivas con Alto do Castro; `galsim_bench --fundacion --perfil --conflictos --mando --zonas --years 10`): dentro de CF14 (≤ 100), por encima de CF20 (≤ 5, solo vecinos).
 - **Revisión de Roi (P681–P684):** tope de la comarca 0,30 sobre la tasa base (0,075 cada cercano), antes de los multiplicadores; CF20 ≤ 15 ns; el parentesco de un par se queda con la regla del menor (el de Alto do Castro con otro vecino es el de ese vecino con nosotros: con Alto en 90 da lo mismo); los robos sin persecución no se tocan (W17, etapa 4). Medido con el tope nuevo (200 partidas de 10 años): cada cercano 0,083–0,103, los cuatro juntos 0,378, **CF17** un cercano con hambre ≥ 60 roba ×3,17 lo de sin hambre (pide ≥ 1,5), fuera 0,41, W13/W2 ×0,40, noticias 2,2; todo cumple.
+
+## 11. Etapa 3: encargo (Roi, 18-12-2026; provisionales P709–P721)
+
+**Para qué:** que un robo tenga consecuencias sin el jugador: la casa robada reclama, el vecino devuelve, paga, jura, se pelea o deja de hablarse, y eso cambia su fama, el recelo y los robos siguientes. Es también el primer freno al vaciado de las vacas con vecinos (0067 §6.5: hoy, 31 % por boca a 50 años). **Sin órdenes nuevas:** intervenir es de la etapa 5, y perseguir, de la 4.
+
+**Dos entregas (P720),** cada una compila, pasa sus pruebas y se integra:
+- **3a, el robo y la reclamación** (esta sección): el objeto conflicto con sus momentos, los conflictos de robo (con nosotros y entre vecinos), la venganza que abre una represalia, la mediación de un vecino, la fama, el recelo y el olvido.
+- **3b, las causas de dentro** (después): ganado en lo ajeno, lindes, obra eludida (dilema 202), injurias en fiestas, herencia y leña o caza en lo ajeno, con los disparadores de `conflictos.md` §4.1, escala A y B con Alto do Castro, y los desenlaces de A (apartar y «se va», con `move_person` y un motivo nuevo). Usa el mismo objeto sin cambiarlo. Criterios: CF1, CF2, CF3 (columna A), CF4, CF7 y CF19.
+
+### 11.1 Qué programa la 3a
+
+1. **`ConflictSystem`** (`conflicts.hpp`), registrado **el último**, detrás de `NeighbourSystem`. Apagado y sin estado salvo con `FoundingOptions::conflicts`, que por defecto es `false` y necesita los vecinos: ninguna huella cambia. Usa el flujo `CNFL`. Objeto conflicto con id denso y en la huella: partes (casa nuestra o código de vecino; o dos vecinos), escala, causa, peso, suceso de origen, momento, día del vencimiento (agenda de vencimientos, 0029), testigos, cabezas en juego por especie y desenlace.
+2. **M0, la mañana después de un suceso 62 con cabezas.** Con sujeto ≠ 0, la casa robada reclama al vecino. La escala es la del vecino (B: los cercanos y Alto do Castro; C: Castrovite y los de fuera). El peso sigue P665: 2 si es una sola cabeza menor; 3 si hay alguna vaca o dos cabezas o más. Con sujeto 0, el conflicto es entre los dos vecinos (P667). Un robo con 0 cabezas no abre nada. Tope: `conflictos_abiertos_max` (2) por vecino; un tercer robo se suma al conflicto abierto más antiguo con ese vecino, con el peso mayor (P714).
+3. **M1–M3** con los plazos de `conflictos.json`. Sale lo de `conflictos.md` §5.1: en M1, se apaga, arreglo o sigue; en M2, compensación, juramento, mediación de un vecino o sigue; en M3, pelea (represalia) o ruptura. **Los pesos base de cada paso se calibran** para que el total, con los factores encendidos, dé §5.2 (CF3), con el desafío (C2) sumado a «se apaga» (P709). Factores de la 3a:
+   - parentesco (≥ `parentesco_alto`);
+   - testigos (P710);
+   - hambre del vecino ≥ `hambre_umbral`;
+   - reincidencia (`reincidencia_anios`);
+   - audaz o prudente: el carácter de quien encabeza la casa robada;
+   - invierno y lejos.
+   
+   La fuerza espera a la etapa 4.
+4. **Qué mueve cada desenlace de un robo** (P711; lo robado sigue en `stolen()` con su casa dueña hasta el cierre):
+
+| Desenlace | Cabezas | Fama ante ese vecino (P712) | Además |
+|---|---|---|---|
+| Se apaga | No vuelve nada; lo robado pasa a ser suyo | −10 | Recelo 10 |
+| Arreglo | **Vuelve todo** lo robado | +10 | — |
+| Compensación | **Vuelve todo** y **1 cabeza menor más** (`compensacion_robo_menores`, nueva, 1) | +10 | Recelo 5 |
+| Juramento | No vuelve nada | 0 (reclamamos) | Recelo 15 |
+| Pelea (represalia) | **Vuelve la mitad**, redondeando hacia arriba (`devolucion_pelea`, nueva, 0,5) | +10 | Recelo 40; abre la venganza del vecino (P715) |
+| Ruptura | No vuelve nada | −10 | Recelo 70; su cuenta sigue abierta 1–3 años, con el robo ×`robo_cuentas` (P714) |
+
+5. **La venganza** (P715). La pelea de un robo es una represalia: los de la casa robada y sus parientes van a por lo suyo. Abre un conflicto del vecino contra nosotros, de causa venganza y peso máx.(3, el del origen), con los mismos momentos y proporciones. Si acaba en **compensación**, pagamos lo de §5.5 (peso 3: 1 vaca; sin vacas, 2 cabezas menores). Paga la casa que fue; si no le llega, sus casas parientes (`parentesco_casa_pariente`); lo que falte queda sin pagar, con el suceso 55 que lo dice y +10 de recelo (P721). Si acaba en **pelea**, el vecino hace un intento de robo fuera del sorteo diario (suceso 62, que respeta `robo_dias_entre`), y ese robo abre otro conflicto (cadena, CF8). Las heridas de las peleas llegan en la etapa 4; en la 3a, una pelea no hiere a nadie.
+6. **La mediación de un vecino** (suceso 61; `conflictos.md` §8.2). La ofrece un cercano que no sea parte, con recelo < `vecino_media_recelo_max` con las dos partes, con `vecino_media_prob` (0,3) en los B que llegan a M2 sin arreglo; Castroloureiro cuenta ×2 al elegir. Su efecto: compensación y arreglo ×`vecino_media_mult` (1,5). El regalo al que media es un día de comida de la casa que se queja, que sale del castro (P716).
+7. **Entre vecinos** (P667, P717). Es el mismo objeto con dos partes vecinas, la escala B y sin persecución. No mueve cabezas, porque los vecinos no llevan rebaño. Si no hay devolución ni compensación, el hambre del robado sube 5 hasta la siega (`hambre_robado`, nuevo). El recelo del par se suma. Su pelea abre la venganza del par, con el robo entre esos dos ×`robo_cuentas` mientras esté abierta. Como mediador vale un tercer cercano.
+8. **Recelo y olvido** (P713). El recelo de cada aporte se suma con tope 100 por par: casa con vecino (en el registro del vecino), par de vecinos o, en la 3b, par de casas. Cada aporte baja en línea recta hasta 0 en su olvido, sorteado al cerrar (`olvido_leve_anios` 1–3; `olvido_grave_anios` 20–30 si el peso es ≥ 3 y no volvió nada ni se compensó), y se recalcula el día 1 de cada mes, como la fama.
+9. **Nadie escribe en otro sistema.** La comida lee `transfers(día)` a la mañana siguiente: cabezas que vuelven a una casa o salen de ella, y la comida del regalo. Las suma o las resta en la persona que da nombre a la casa, como el robo de la etapa 2. Si la casa ya no existe, van a su heredero por la cadena de P692. Los vecinos leen `open_with(vecino)` (cuentas abiertas y cuentas de ruptura) y `fame_delta`/`distrust` del día, en vez de llevar ellos esos contadores. Lo técnico es de Antía.
+
+### 11.2 Datos
+
+- **`conflictos.json` (ya están):**
+  - plazos: `m1_dias_*`, `m2_dias_*` y `m3_dias_*`;
+  - olvido: `olvido_leve_anios_*` y `olvido_grave_anios_*`;
+  - `reincidencia_anios`;
+  - `desenlace` (`reparto` B y C, `recelo`, `abre_conflicto`);
+  - `factor`: parentesco, testigos, sin_testigos, hambre, reincidencia, audaz, prudente e invierno_lejos;
+  - `compensacion_2` y `compensacion_3`;
+  - `causa` robo y venganza (peso);
+  - mediación de vecino: `vecino_media_prob`, `vecino_media_mult` y `vecino_media_recelo_max`.
+- **`vecinos.json` (ya están):** `robo_cuentas`, `conflictos_abiertos_max`, `fama_*` y `robo_fama_*`, `parentesco_alto`, `hambre_umbral` y `robo_dias_entre`.
+- **`guerra.json`:** nada nuevo en la 3a.
+- **Nuevos, al final de `conflictos.json` y con su gemela del validador:** `devolucion_pelea` 0,5, `compensacion_robo_menores` 1, `regalo_mediador_dias` 1 y `hambre_robado` 5 (todos de equilibrio).
+- **Sin uso en la 3a:** violencia, zanjar, mediar, asamblea, `venganza_mes` e `irse_plazo_dias` (etapas 4–6) y las causas de dentro (3b).
+
+### 11.3 Órdenes y sucesos
+
+- **Órdenes:** ninguna. Las 800–809 y 820–839 siguen reservadas. Para las pruebas y los criterios hay un gancho de prueba, `open_test_conflict` (causa, partes, peso), como `set_test_stance`.
+- **Sucesos:**
+  - **52**, conflicto abierto: sujeto, la casa que se queja (0 si es un vecino); objeto, el vecino o la casa señalada; valor, id, causa, peso y escala;
+  - **53**, paso de momento;
+  - **54**, conflicto cerrado, con su desenlace;
+  - **55**, compensación o devolución: quien da y quien recibe; valor, cabezas por especie, si es devolución o pago y lo que faltó;
+  - **61**, mediación de un vecino.
+  
+  Los demás (56–60 y 62–66 salvo el 62 de la venganza) quedan para las etapas 4–6. Ningún motivo de mudanza ni causa de muerte nuevos en la 3a.
+
+### 11.4 Qué ve quien juega (P718)
+
+- **Los vecinos siguen apagados en el texto normal hasta la etapa 4** (P684): que te roben sin poder perseguir ni intervenir no es un juego. La 3a se ve con `galsim_texto --pruebas` y los vecinos encendidos (la opción que elija Antía), y en la guía de demostración interna.
+- **El parte**, sin cortar el tiempo (los cortes son de la etapa 7), da una línea al abrirse un conflicto y otra al cerrarse. Las frases van a Iria, con la guía de habla: solo «los de abajo», «los del paso»… y nunca los nombres del mapa.
+  - Al abrirse: «La casa de Burnus reclama a los de abajo las dos vacas que se llevaron».
+  - Se apaga: «Lo de las vacas de Burnus se queda así: no han vuelto».
+  - Arreglo: «Los de abajo devolvieron a Burnus sus dos vacas; lo hablaron los parientes».
+  - Compensación: «Los de abajo devolvieron las dos vacas a Burnus y dieron una oveja por la ofensa» (+ «… con los del paso de por medio», si medió un vecino).
+  - Juramento: «Los de abajo juraron que no fueron ellos; las vacas no han vuelto».
+  - Pelea: «Los mozos de Burnus fueron a por ellas y trajeron una de las dos. Los de abajo no lo olvidarán».
+  - Ruptura: «Con los de abajo ya no se habla: no devolvieron las vacas».
+  - Venganza pagada: «La casa de Burnus dio una vaca a los de abajo por lo de la represalia».
+- **`--pruebas`:** un bloque «cuentas» con id, partes, causa, peso, momento, día del vencimiento y los pesos exactos del paso siguiente; y, por vecino, fama, recelo y cuentas abiertas.
+
+### 11.5 Criterios de la 3a (`galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`, salvo donde se dice)
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| CF3 (B, C) | Desenlaces de todos los conflictos B y C (robos, venganzas y entre vecinos) | Cada fila a ±5 puntos de: B 30 · 25 · 25 · 2 · 12 · 6; C 20 · 5 · 25 · 0 · 35 · 15 (se apaga · arreglo · compensación · juramento · pelea · ruptura; P709) |
+| CF5 | Conflictos con suceso de origen válido (62, o 54 de una pelea para la venganza) | 100 % |
+| CF8 = W6 | Cadenas de represalia de más de 3 eslabones | < 5 % |
+| CF12 | Conflictos abiertos a la vez con nuestro castro | Media ≤ 2; máximo ≤ 5; ninguno con un vecino por encima de `conflictos_abiertos_max` |
+| **CF24** (nuevo) | Devolución: cabezas robadas que vuelven a su casa (vacas ×3), por escala | B 45–65 %; C 35–55 %; nunca vuelve más de lo robado (cuenta exacta) |
+| CF17 / W1 | Los robos siguen en su sitio con fama y cuentas | Los cuatro cercanos juntos ≤ 0,4 de media; cada uno 0,08–0,2; fuera 0,2–0,5 |
+| CF23 | Pares de vecinos en ruptura para siempre | ≤ 30 % de las partidas |
+| CF20 | Coste de vecinos más conflictos (3a) | ≤ 25 ns por persona-día en la fundación (dentro de CF14) |
+| **G7-3** (nuevo; `galsim_herd_criteria --vecinos`, con los conflictos encendidos, 100 partidas de 50 años, por especie y por boca) | Lo que arregla la etapa 3 sola | **Vacas: media ≥ 55 % y ≤ 3 partidas de 100 por debajo del 25 %** (hoy, 31 % y 34). Ovejas: media ≥ 80 % y ninguna < 25 %. Cabras y cerdos, como hoy |
+
+- **Lo que queda para la etapa 4:** G7 entero (cada especie con media ≥ 50 % y **ninguna partida < 25 %**) y W17 (≥ 70 % del ganado sin vecinos a 20 años). Se miden con persecución, «Atentos» y quien encabeza decidiendo sin jugador.
+- **Medido con una maqueta** (parche local de `neighbours.cpp` que sortea el desenlace en la noche del robo con las proporciones de §5.2, aplica P711 y P712, y añade la cuenta abierta de la pelea y de la ruptura y la vaca de la venganza pagada; no se subió). Resultado, con 100 partidas de 50 años: **vacas por boca, media 68 %, la peor 17 %, 1 partida < 25 %** (sin la 3a: 31 %, 12 % y 34); ovejas, media 99 % y la peor 85 %. La cifra que se pide (55 %) deja margen para lo que la maqueta no tiene: el retraso de 1–3 meses, la venganza que roba y los factores. **Con la 3a sola, G7 ya cumpliría la media en vacas, pero no «ninguna < 25 %»**: eso necesita perseguir.
+- Determinismo, guardar → cargar → seguir idéntico, robustez (`test_robustness.cpp`) y la huella de oro sin cambios con los conflictos apagados, como en cada sistema.

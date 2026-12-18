@@ -136,6 +136,7 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 
 - **Normalización (P562):** las columnas B y C de Iria suman 97 % y 95 %; lo que falta va a «se apaga solo» (B 25 → 28 %, C 15 → 20 %): lejos y en invierno se deja estar (Iria §9.6, «distancia y estación»). Confirmado por Iria el 17-12 y corregido en su §9.4.
 - **Muertes:** dentro de «pelea o represalia», con las reglas de §5.6 (30a).
+- **Tras un robo (P709–P711, ADR 0063 §11):** sin el desafío en C1 (su 2 % de B va a «se apaga»). Arreglo devuelve todo lo robado; compensación, todo y una cabeza menor más; pelea (represalia), la mitad y abre la venganza del vecino; se apaga, juramento y ruptura no devuelven nada. La fama ante ese vecino sube 10 si vuelve algo y baja 10 si se apaga o se rompe.
 
 ### 5.3 Qué inclina cada paso (Iria §9.6; P563; pesos de equilibrio)
 
@@ -591,6 +592,7 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 | CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
 | CF22 | Propuestas 113 que se pierden, por rango (P659); con ellas, R9e del mando | «Te escuchan» 30–60 % · «Te siguen» 15–35 % · «Mandas» 5–20 %; R9e: 1–3 imposiciones en 15 años | Sin medir (etapa 5) |
 | CF23 | Noticias de conflictos entre vecinos (matiz 1a, P667) | 1–3 al año; los tamaños de los vecinos, estables ±20 % en 50 años; ningún par de vecinos en ruptura para siempre en más del 30 % de las partidas | Sin medir (etapa 2; la noticia, en la 7) |
+| CF24 | Devolución tras un robo (P719): cabezas robadas que vuelven a su casa (vacas ×3) | B 45–65 % · C 35–55 %; nunca más de lo robado | Sin medir (etapa 3; maqueta: vacas por boca a 50 años con vecinos del 31 % al 68 %) |
 
 - **Herramienta:** `galsim_conflict_criteria --semillas 200 --anios 50 --comprobar` (como las demás: `--detalle SEMILLA`, `--solo CF6,CF15`), con jugadores automáticos para CF9, CF10 y CF15 («no intervenir», «mediar siempre», «mediar solo lo grave», «zanjar lo grave»). Las W de la guerra van en la misma herramienta (`--guerra`).
 

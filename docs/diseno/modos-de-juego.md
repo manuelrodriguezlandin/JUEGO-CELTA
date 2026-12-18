@@ -205,7 +205,7 @@ Es la campaña tutorial tal como está (`campanas.md`, cuatro capítulos). Se a�
 
 | Se gana | Cuánto | Se pierde | Cuánto |
 |---|---|---|---|
-| Cada casa **bien** al cerrar la estación (come sin hambre, duerme bajo techo, sin cargar con más encargos que la media) | +2 | Cada casa **mal** al cerrar la estación (hambre, sin techo en invierno, la más cargada) | −2 |
+| Cada casa **bien** al cerrar la estación (come sin hambre, duerme bajo techo, sin cargar con más encargos que la media) | +2 | Cada casa **mal** al cerrar la estación (hambre, sin techo en invierno, 2 o más encargos y por encima de la media, P657) | −2 |
 | Una propuesta tuya que salió bien | +3 | Una propuesta tuya que salió mal | −3 |
 | Mediar y cerrar una disputa o un agravio | +4 | **Mandar** un encargo rechazado | −5 a −15, según lo que se oponía la casa |
 | Defensa ganada, ganado recuperado | +5 a +15 | **Imponer** una votación perdida | −20 a −40 |
