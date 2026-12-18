@@ -38,7 +38,11 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
-### Ronda preparada para enviar (18-12): 5, 7 y 8 · arco, Roma y fechas de inicio
+### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
+
+**Sigue abierta solo la 7:** el director eligió la c (independencia como un final más, sin aviso). Choca con la historia y con el veto de Iria sin página del códice; se le explica y, si la mantiene, va como licencia creativa con su página del códice. El texto de la ronda queda debajo como referencia.
+
+#### (Texto enviado) Ronda 5, 7 y 8 · arco, Roma y fechas de inicio
 
 _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en [`historia/postura-preguntas-5-7-8.md`](../historia/postura-preguntas-5-7-8.md). Formato de 0032 §6. La 8 va partida en tres (8a, 8b y 8c) para responder más rápido: son 5 respuestas, por ejemplo «5a, 7a, 8a, 8b, 8c». Las cuatro posturas que hay coinciden con la ★ en las cinco; nadie ha escrito aún el coste técnico, de arte ni de sonido._
 
