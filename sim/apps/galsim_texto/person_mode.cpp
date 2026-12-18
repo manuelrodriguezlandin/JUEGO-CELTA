@@ -617,6 +617,29 @@ void TextGame::show_night(std::ostream& out) {
     std::vector<std::string> mine;
     std::vector<std::string> others;
     const std::span<const Event> events = copy.events().events();
+    // C1 (QA 1 of 3b, P806): the conflicts of the day. Those of her house
+    // always and first (with «tu casa»); the others like the castro's news.
+    std::vector<std::string> house_lines;
+    const auto conflict_kind = [](std::uint32_t kind) {
+        return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
+               kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
+               kind == event_kind::kGrievance || kind == event_kind::kSetAside;
+    };
+    for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
+        const Event& e = events[i];
+        if (!conflict_kind(e.kind) || copy_systems_.conflicts == nullptr) continue;
+        const std::string line = conflict_event_line(e, copy_systems_.conflicts, &copy);
+        if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
+        // Her house is a party when the line says «tu casa» (conflict_house).
+        const bool ours = line.find("tu casa") != std::string::npos;
+        const bool here = (e.subject >= 1 && e.subject <= copy.people().size() &&
+                           copy.people().all()[e.subject - 1].home == castro_) ||
+                          (e.object >= 1 && e.object <= copy.people().size() &&
+                           copy.people().all()[e.object - 1].home == castro_);
+        if (!ours && !here) continue;
+        said.push_back(line);
+        (ours ? house_lines : others).push_back(line);
+    }
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
         const bool here = e.subject >= 1 && e.subject <= copy.people().size() &&
@@ -668,7 +691,7 @@ void TextGame::show_night(std::ostream& out) {
         mine.push_back(line + ".");
     }
     std::size_t told = 0;
-    for (const std::vector<std::string>* group : {&mine, &others}) {
+    for (const std::vector<std::string>* group : {&mine, &house_lines, &others}) {
         for (const std::string& line : *group) {
             if (told >= 8) break;
             out << "  " << line << "\n";
@@ -687,7 +710,8 @@ void TextGame::show_night(std::ostream& out) {
             << " veces en una semana).\n";
     }
     if (assembly_ != nullptr && assembly_->next_assembly_day(copy, copy.days_elapsed()) == copy.days_elapsed() + 1) {
-        out << "Mañana hay asamblea: si quieres proponer algo, «soltar».\n";
+        // C13: in Una vida there is no «soltar»; her house votes with its head.
+        out << (vida() ? "Mañana hay asamblea; tu casa vota con su cabeza.\n" : "Mañana hay asamblea: si quieres proponer algo, «soltar».\n");
     }
     out << (vida() ? "> dormir · dormir-aqui · velar · casa · yo\n" : "> dormir · dormir-aqui · velar · casa · yo · soltar\n");
 }
@@ -1409,6 +1433,10 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kDeath: return "ha muerto " + name_of(static_cast<PersonId>(c.who));
         case cut_code::kChestIll: return name_of(static_cast<PersonId>(c.who)) + " tiene mal de pecho";
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
+        // P806 (Antía's words, for Iria): a fight of her house, her house set aside.
+        case cut_code::kConflict:
+            return c.detail == cut_conflict::kFight ? "tu casa ha acabado a golpes con otra"
+                                                    : "las demás casas dejan aparte a tu casa";
         case cut_code::kFoodLow:
             return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
                    (c.detail == 7    ? std::string("una semana")
@@ -1515,7 +1543,8 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             return c.detail == approach_code::kCareForMe || c.detail == approach_code::kHelp ||
                    c.detail == approach_code::kAssembly;
         }
-        return c.kind == cut_code::kBody || c.kind == cut_code::kHouse || c.kind == cut_code::kAssembly;
+        return c.kind == cut_code::kBody || c.kind == cut_code::kHouse || c.kind == cut_code::kAssembly ||
+               c.kind == cut_code::kConflict;
     };
     if (how == Run::kWaitPerson) {
         const SlotPlan* theirs = copy_systems_.agenda->plan(whom, slot_);

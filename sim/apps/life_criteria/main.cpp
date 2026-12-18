@@ -26,6 +26,10 @@
 //       esperar noche, dormir by day and hasta-que-acabe: CH11 cuts by a chat
 //       while waiting or sleeping: 0; PA1 a task left that was never shown as
 //       expected: 0.
+//   QC7 (ADR 0063 §18.3, P806), the text in Una vida with the conflicts on (as
+//       the game): every conflict event of the led person's house (52, 54, 68)
+//       that has a line in the parte is told that night: 100 %; the cuts by a
+//       conflict (a fight of her house, her house set aside) <= 3 a year.
 // Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
@@ -43,6 +47,7 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
@@ -158,7 +163,7 @@ int main(int argc, char** argv) {
     std::int64_t approaches = 0;
     std::int64_t quiet_days = 0;
     std::int64_t max_day = 0;
-    std::array<std::int64_t, 10> kinds{};
+    std::array<std::int64_t, 16> kinds{};
     std::array<std::int64_t, approach_code::kMotives> motives{};
     // P546 and P547.
     std::int64_t helps = 0;
@@ -470,9 +475,74 @@ int main(int argc, char** argv) {
                     static_cast<long long>(text_days));
         text_ok = ch11 == 0 && pa1 == 0;
     }
+    // ---- QC7 (ADR 0063 §18.3): the conflicts of her house in the night, in the text.
+    std::int64_t qc7_events = 0;
+    std::int64_t qc7_told = 0;
+    std::int64_t qc7_cuts = 0;
+    std::int64_t qc7_days = 0;
+    for (int seed = 1; seed <= seeds; ++seed) {
+        text::GameOptions o;
+        o.seed = static_cast<std::uint64_t>(seed);
+        o.data_dir = data_dir;
+        o.founding.mode = play_mode::kLife;
+        std::string error;
+        std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        if (game == nullptr) {
+            std::fprintf(stderr, "%s\n", error.c_str());
+            return 1;
+        }
+        std::ostringstream out;
+        game->intro(out);
+        (void)game->execute("elegir 1", out);
+        for (std::int64_t d = 0; d < years * kDaysPerYear; ++d) {
+            if (game->led() == kNobody) (void)game->execute("elegir 1", out);
+            if (game->led() == kNobody) break;
+            out.str({});
+            const std::size_t from = game->world().events().size();
+            for (int k = 0; k < 8 && game->led() != kNobody && game->living_slot() < agenda_code::kSlots; ++k) {
+                (void)game->execute("seguir", out);
+            }
+            const std::string night = out.str();
+            (void)game->execute("dormir", out);
+            ++qc7_days;
+            for (const char* cut : {"(Se corta el tiempo: tu casa ha acabado a golpes con otra.)",
+                                    "(Se corta el tiempo: las demás casas dejan aparte a tu casa.)"}) {
+                for (std::size_t at = night.find(cut); at != std::string::npos; at = night.find(cut, at + 1)) ++qc7_cuts;
+            }
+            // The day just lived is in the real world now: its conflicts with her house.
+            const std::span<const Event> log = game->world().events().events();
+            const AgendaSystem* agenda = game->agenda();
+            const PersonId mine = agenda != nullptr && game->led() != kNobody ? agenda->household_of(game->led()) : kNobody;
+            const auto ours = [&](std::uint64_t q) {
+                return mine != kNobody && q >= 1 && q <= game->world().people().size() &&
+                       agenda->household_of(static_cast<PersonId>(q)) == mine;
+            };
+            for (std::size_t i = from; i < log.size(); ++i) {
+                const Event& e = log[i];
+                if (e.kind != event_kind::kConflictOpened && e.kind != event_kind::kConflictClosed && e.kind != event_kind::kSetAside) {
+                    continue;
+                }
+                // The object is a house of ours in scale A, or when a neighbour complains.
+                const auto v = static_cast<std::uint64_t>(e.value);
+                const bool object_house = e.kind != event_kind::kSetAside &&
+                                          (((v >> 44) & 0xF) == conflict_scale::kA || ((v >> 48) & 0xFF) != 0);
+                if (!ours(e.subject) && !(object_house && ours(e.object))) continue;
+                const std::string line = game->conflict_line_for_test(e);
+                if (line.empty()) continue;
+                ++qc7_events;
+                qc7_told += night.find(line) != std::string::npos || out.str().find(line) != std::string::npos ? 1 : 0;
+            }
+        }
+    }
+    const double qc7_year = qc7_days > 0 ? static_cast<double>(qc7_cuts) * kDaysPerYear / static_cast<double>(qc7_days) : 0;
+    const bool qc7_ok = qc7_told == qc7_events && qc7_year <= 3.0;
+    std::printf("QC7 Una vida, sucesos de conflicto de su casa contados esa noche: %lld de %lld · cortes por conflicto %.2f al año "
+                "(<= 3; %lld días) · %s\n",
+                static_cast<long long>(qc7_told), static_cast<long long>(qc7_events), qc7_year, static_cast<long long>(qc7_days),
+                qc7_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5 · %s CE1-CE4 · %s CH6-CH10 · %s CU1-CU2%s\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
                 cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1" : " · NO CUMPLE CH11, PA1") : "");
-    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok) ? 1 : 0;
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok) ? 1 : 0;
 }

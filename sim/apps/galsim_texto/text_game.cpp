@@ -1394,6 +1394,7 @@ void TextGame::show_houses(std::ostream& out) const {
     for (const AssemblyHouse& h : houses) {
         const Person& head = world_.people().all()[h.head - 1];
         std::string who = name_of(h.head) + ", " + std::to_string(People::age_years(head, tomorrow));
+        if (const std::string aside = house_conflict_marks(h.house, true); !aside.empty()) who += " " + aside;  // P808
         if (who.size() < 26) who.resize(26, ' ');
         out << "  " << who << " " << h.members << " (" << h.arms << ")" << std::string(h.members < 10 ? 13U : 12U, ' ')
             << decimal(h.weight) << "    " << padded(assembly_->data().trust_word(h.trust), 16);
@@ -2146,11 +2147,14 @@ void TextGame::show_people(std::ostream& out) const {
                 }
                 const std::string herd = s.id == castro_ ? herd_house_heads(house) : std::string();
                 const std::string herd_note = herd.empty() ? std::string() : " · ganado: " + herd;
+                // C5 (P808): set aside, or not speaking with another house.
+                const std::string marks = s.id == castro_ ? house_conflict_marks(house, false) : std::string();
+                const std::string mark_note = marks.empty() ? std::string() : " · " + marks;
                 if (votes != nullptr) {
                     out << "  Casa de " << name_of(votes->head) << " (vota en la asamblea; te escucha "
-                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")" << herd_note << "\n";
+                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")" << herd_note << mark_note << "\n";
                 } else {
-                    out << "  Casa de " << name_of(house) << herd_note << "\n";
+                    out << "  Casa de " << name_of(house) << herd_note << mark_note << "\n";
                 }
             }
             out << "    " << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de "
@@ -2700,6 +2704,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  zona <tipo> <lugar> [casa] [gente N]   marca una zona de trabajo: campo, pasto, leña, caza, pesca,\n"
                "                 recolección o piedra, en río, monte, bosque, campo, barrero o un sitio (con «zona», la lista)\n"
                "  zona sugerir   la ayuda marca una zona de cada y un campo por casa · zona gente|ofrecer|quitar <n.º> ...\n"
+               "                 Repartir turnos trae quejas: alguna casa dirá que otra no ha dado sus días.\n"
                "  zonas          cómo van las zonas: quién va, por qué no va nadie, lo que rinden y lo que aguanta el monte\n"
                "  encargo <persona> <qué> <lugar> <días>   explorar, cazar, pescar, recoger, piedra o vigilar · encargo volver <persona>\n"
                "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
@@ -2712,7 +2717,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
                "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
                "  huella         la huella del estado (para comprobar que una repetición sale igual)\n"
-               "  guardar [nombre]   guarda la partida en nombre.partida (sin nombre, castrolandin.partida)\n"
+            << (options_.details && conflicts_ != nullptr && conflicts_->enabled()
+                    ? "  cuentas        (pruebas) los roces abiertos con sus pesos, el recelo entre casas y las casas apartadas\n"
+                    : "")
+            << "  guardar [nombre]   guarda la partida en nombre.partida (sin nombre, castrolandin.partida)\n"
                "  cargar [nombre]    carga una partida guardada y sigue desde ella\n"
                "  fin            termina la partida\n"
                "Las líneas que empiezan por # no se leen.\n";

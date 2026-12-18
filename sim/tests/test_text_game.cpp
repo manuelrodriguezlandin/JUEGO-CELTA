@@ -12,10 +12,13 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/scenario.hpp"
@@ -793,4 +796,168 @@ TEST_CASE("The text tells the conflicts of the thefts with Iria's words (ADR 006
     REQUIRE(plain != nullptr);
     const std::string quiet = play(*plain, std::vector<std::string_view>(8, "semana"));
     CHECK(quiet.find(" reclama a ") == std::string::npos);
+}
+
+// ---- QA 1 of the conflicts inside (ADR 0063 §18; Uxía's C1-C13) ----
+
+namespace {
+
+// The closing line of conflict `id` (its event 54) in the parte.
+std::string closing_line(const text::TextGame& game, std::uint32_t id) {
+    for (const Event& e : game.world().events().events()) {
+        if (e.kind == event_kind::kConflictClosed && conflict_value::id_of(e.value) == id) return game.conflict_line_for_test(e);
+    }
+    return {};
+}
+
+}  // namespace
+
+TEST_CASE("QA 1 of 3b: the houses by their head, and Iria's phrases of §18.4 (C2, C4, C5, C10, C12, P800, P802, P807)") {
+    text::GameOptions o = options(32);
+    o.details = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    REQUIRE(game->execute("dia", out));
+    World& world = game->world_for_test();
+    ConflictSystem& cs = *game->conflicts_for_test();
+    REQUIRE(cs.enabled());
+    const std::vector<HouseFood> houses = game->food()->houses(world, cs.settlement());
+    REQUIRE(houses.size() >= 4);
+    const PersonId h0 = houses[0].house;
+    const PersonId h1 = houses[1].house;
+    const PersonId h2 = houses[2].house;
+    const PersonId h3 = houses[3].house;
+    using namespace conflict_code;
+    // P807: what the house set aside would not settle, and with whom.
+    const std::uint32_t shun = cs.open_test_house_conflict(world, kCauseWork, h0, h1, 2, true);
+    REQUIRE(cs.close_test_conflict(world, shun, kShunning));
+    const std::string shunned = closing_line(*game, shun);
+    CHECK_MESSAGE(shunned.find("no quiso arreglar lo de los días que no dio con la casa de ") != std::string::npos, shunned);
+    CHECK(shunned.find(", las demás casas la dejan aparte: nadie le echa una mano.") != std::string::npos);
+    // P802 and C10: what fades away after a fight.
+    const std::uint32_t fight = cs.open_test_house_conflict(world, kCauseStrayCattle, h2, h3, 2, true);
+    REQUIRE(cs.close_test_conflict(world, fight, kFight));
+    std::uint32_t insult = 0;
+    for (const Conflict& c : cs.conflicts()) insult = c.parent == fight ? c.id : insult;
+    REQUIRE(insult != 0);
+    REQUIRE(cs.close_test_conflict(world, insult, kFadeAway, true));
+    const std::string calmed = closing_line(*game, insult);
+    CHECK_MESSAGE(calmed.find(" dejaron estar lo que se dijeron en la pelea: nadie quiere más golpes.") != std::string::npos, calmed);
+    const std::uint32_t other = cs.open_test_house_conflict(world, kCauseTrespass, h2, h3, 2, true);
+    REQUIRE(cs.close_test_conflict(world, other, kFadeAway, true));
+    const std::string wood = closing_line(*game, other);
+    CHECK_MESSAGE(wood.find(" dejaron estar lo de la leña: después de la pelea, nadie quiere más golpes.") != std::string::npos, wood);
+    const std::uint32_t fight2 = cs.open_test_house_conflict(world, kCauseBorders, h0, h3, 2, true);
+    REQUIRE(cs.close_test_conflict(world, fight2, kFight));
+    std::uint32_t insult2 = 0;
+    for (const Conflict& c : cs.conflicts()) insult2 = c.parent == fight2 ? c.id : insult2;
+    REQUIRE(insult2 != 0);
+    REQUIRE(cs.close_test_conflict(world, insult2, kFadeAway));
+    const std::string faded = closing_line(*game, insult2);
+    CHECK_MESSAGE(faded.rfind("Lo que se dijeron la casa de ", 0) == 0, faded);
+    CHECK(faded.find(" en la pelea se ha quedado en nada.") != std::string::npos);
+    // P800 with a break of the pair before, and C2: the house that goes is
+    // named as the break named it (its head), not by its lowest member.
+    const std::uint32_t broke = cs.open_test_house_conflict(world, kCauseInsults, h1, h2, 3, true);
+    REQUIRE(cs.close_test_conflict(world, broke, kBreak));
+    const std::string broken = closing_line(*game, broke);
+    REQUIRE_MESSAGE(broken.find(" ya no se hablan.") != std::string::npos, broken);
+    const std::uint32_t leave = cs.open_test_house_conflict(world, kCauseBorders, h1, h2, 3, true);
+    REQUIRE(leave != 0);
+    REQUIRE(cs.close_test_conflict(world, leave, kLeaves));
+    if (cs.get(leave)->outcome == kLeaves) {
+        const std::string gone = closing_line(*game, leave);
+        CHECK_MESSAGE(gone.find(" se van a Alto do Castro, con los suyos: con la casa de ") != std::string::npos, gone);
+        CHECK(gone.find(" ya no se hablaban, y no quieren seguir aquí.") != std::string::npos);
+        // «La casa de A y la casa de B ya no se hablan.»: the one that went is A or B.
+        const std::string a = broken.substr(3, broken.find(" y la casa de ") - 3);
+        const std::string b = broken.substr(broken.find(" y la casa de ") + 3, broken.find(" ya no se hablan") - broken.find(" y la casa de ") - 3);
+        CHECK_MESSAGE((gone.rfind("Los de " + a + " se van", 0) == 0 || gone.rfind("Los de " + b + " se van", 0) == 0),
+                      gone << " / " << broken);
+    }
+    // C5 and C12: the house set aside and the break in «gente», the assembly and «cuentas».
+    std::ostringstream view;
+    REQUIRE(game->execute("gente", view));
+    REQUIRE(game->execute("seguir", view));  // to the eve of the assembly: its table of houses
+    REQUIRE(game->execute("cuentas", view));
+    REQUIRE(game->execute("ayuda", view));
+    const std::string shown = view.str();
+    CHECK(shown.find(" · apartada hasta ") != std::string::npos);
+    CHECK(shown.find("(apartada)") != std::string::npos);
+    CHECK(shown.find(" apartada (conflicto ") != std::string::npos);
+    CHECK(shown.find(" (día ") != std::string::npos);
+    CHECK(shown.find(" contra casa ") == std::string::npos);  // no «casa 30 contra casa 59»
+    CHECK(shown.find("  cuentas ") != std::string::npos);
+    CHECK(shown.find("fama 50") == std::string::npos);  // without the neighbours, not their list
+    CHECK(shown.find("Repartir turnos trae quejas: alguna casa dirá que otra no ha dado sus días.") != std::string::npos);
+    for (const char* word : {"pleito", "juicio", "multa", "sentencia", "conflicto 0", "de el ", " a el "}) {
+        CHECK_MESSAGE(shunned.find(word) == std::string::npos, word);
+    }
+}
+
+TEST_CASE("QA 1 of 3b (QC8): seed 8 keeps its house the first year; seed 1 without three fights of a pair") {
+    std::string error;
+    {
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(8), error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string output = play(*game, std::vector<std::string_view>(4, "seguir"));
+        CHECK(output.find(" se van a ") == std::string::npos);
+    }
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(1), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::string output = play(*game, std::vector<std::string_view>(12, "seguir"));
+    // «Lo de la casa de A y la casa de B acabó a golpes»: by pair, either order.
+    std::vector<std::pair<std::string, std::string>> fights;
+    for (std::size_t at = output.find(" acabó a golpes"); at != std::string::npos; at = output.find(" acabó a golpes", at + 1)) {
+        const std::size_t start = output.rfind("Lo de ", at);
+        if (start == std::string::npos) continue;
+        const std::string pair = output.substr(start + 6, at - start - 6);
+        const std::size_t y = pair.find(" y ");
+        if (y == std::string::npos) continue;
+        std::string a = pair.substr(0, y);
+        std::string b = pair.substr(y + 3);
+        if (b < a) std::swap(a, b);
+        fights.emplace_back(a, b);
+    }
+    for (const auto& f : fights) CHECK_MESSAGE(std::count(fights.begin(), fights.end(), f) < 3, f.first << " y " << f.second);
+    // C9: whoever heads the house that offends is not «X, de la casa de X».
+    for (std::size_t at = output.find(" ofendió a "); at != std::string::npos; at = output.find(" ofendió a ", at + 1)) {
+        const std::size_t start = output.rfind("En ", at);
+        if (start == std::string::npos) continue;
+        std::vector<std::string> parts;
+        const std::string seg = output.substr(start, at - start);
+        for (std::size_t from = 0;;) {
+            const std::size_t comma = seg.find(", ", from);
+            parts.push_back(seg.substr(from, comma == std::string::npos ? std::string::npos : comma - from));
+            if (comma == std::string::npos) break;
+            from = comma + 2;
+        }
+        if (parts.size() == 3 && parts[2].rfind("de la casa de ", 0) == 0) CHECK(parts[2].substr(14) != parts[1]);
+    }
+}
+
+TEST_CASE("QA 1 of 3b (C1, C13): Una vida tells the conflicts of her house at night, and the assembly without «soltar»") {
+    text::GameOptions o = options(1);
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::vector<std::string_view> commands = {"elegir 1"};  // Camalus, Uxía's C1
+    for (int d = 0; d < 200; ++d) commands.insert(commands.end(), {"seguir", "seguir", "seguir", "seguir", "dormir", "dormir"});
+    const std::string output = play(*game, commands);
+    // A line of a conflict of her house, with «tu casa».
+    bool ours = false;
+    for (const char* line : {"Tu casa se queja a ", " a tu casa: ", " y tu casa ", "Tu casa no deja pasar", " a tu casa, y quedaron en paz"}) {
+        ours = ours || output.find(line) != std::string::npos;
+    }
+    CHECK(ours);
+    // A fight of her house cuts the time (P806).
+    if (output.find(" y tu casa acabó a golpes") != std::string::npos) {
+        CHECK(output.find("(Se corta el tiempo: tu casa ha acabado a golpes con otra.)") != std::string::npos);
+    }
+    CHECK(output.find("Mañana hay asamblea; tu casa vota con su cabeza.") != std::string::npos);
+    CHECK(output.find("si quieres proponer algo, «soltar»") == std::string::npos);
 }

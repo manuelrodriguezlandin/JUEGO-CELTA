@@ -55,6 +55,15 @@
 //    «Atentos sola» never costs.
 //  With --anios above 10 (P920), CF2, CF25, CF27 and W10 are shown without a
 //  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %.
+//  - QA 1 of 3b (ADR 0063 §18.3; P800-P805), with and without the neighbours
+//    (and the long games): QC1 no house leaves in the castro's first year or
+//    without the pair's distrust before >= se_va_recelo_min; QC2 (--largas)
+//    CF7 with the ladder 0.3-2 a century; QC3 no two fights of a pair within
+//    pelea_par_dias and fights 2-8 % of the A closed; QC4 no man offends at two
+//    feasts within injuria_persona_dias, and no feast insult between houses
+//    with something open or a fight within pelea_par_dias; QC5 cattle
+//    grievances against a house within 30 days of another <= 10 %; QC6 no
+//    work complaint when the founding season ends.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -175,6 +184,19 @@ struct Count {
     std::int64_t dead_fight = 0;
     std::int64_t dead_background = 0;
     std::int64_t untraced = 0;                // CF5: shown with --detalle
+    // QA 1 of 3b (ADR 0063 §18.3).
+    std::int64_t qc1_first_year = 0;          // houses gone in the castro's first se_va_desde_dias
+    std::int64_t qc1_no_ladder = 0;           // gone without the pair's distrust before >= se_va_recelo_min
+    std::int64_t qc3_pair_fights = 0;         // two fights of a pair within pelea_par_dias
+    std::int64_t qc4_offender = 0;            // a man offending at two feasts within injuria_persona_dias
+    std::int64_t qc4_open_pair = 0;           // a feast insult between houses with something open, or a fight
+    std::int64_t qc4_feasts = 0;
+    std::int64_t qc5_cattle = 0;              // «lo que ha pasado» of cattle
+    std::int64_t qc5_close = 0;               // of them, within ganado_ajeno_rearme_dias of another against the house
+    std::int64_t qc6_found_work = 0;          // work complaints at the end of the castro's first season
+    std::int64_t quelled = 0;                 // faded away by the fight cap (shown)
+    std::int64_t m3_closed = 0;               // A closed in M3 (apartar, pelea, ruptura, se va; shown for QC2)
+    std::int64_t m3_ladder = 0;               // of them, with the ladder of P800 open
 };
 
 // Stage 4a: the chase, the clash and the deaths, read from the log.
@@ -368,6 +390,81 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
     bool mediated = false;
     for (const Conflict& k : cs.conflicts()) mediated = mediated || k.mediator != conflict_value::kNoNeighbour;
     c.mediation_games += mediated ? 1 : 0;
+    // QA 1 of 3b (ADR 0063 §18.3): QC1, QC3, QC4, QC5 and QC6.
+    {
+        const ConflictParams& p = cs.data().params;
+        const Settlement* castro = world.settlements().find(cs.settlement());
+        const std::int64_t founded = castro != nullptr ? castro->founded_day : start;
+        const auto prior = [&](const Conflict& k) {  // the pair's distrust before k, on its closing day
+            std::int64_t sum = 0;
+            const PersonId lo = std::min(k.house, k.accused);
+            const PersonId hi = std::max(k.house, k.accused);
+            for (const HouseGrudge& g : cs.house_grudges()) {
+                if (g.a != lo || g.b != hi || g.conflict == k.id || g.from > k.closed || g.until <= k.closed) continue;
+                sum += static_cast<std::int64_t>(g.amount) * std::min(g.until - k.closed, g.until - g.from) / (g.until - g.from);
+            }
+            return std::min<std::int64_t>(100, sum);
+        };
+        std::vector<std::pair<std::pair<PersonId, PersonId>, std::int64_t>> fights;
+        for (const Conflict& k : cs.conflicts()) {
+            if (!k.inside() || k.open()) continue;
+            c.quelled += k.quelled ? 1 : 0;
+            if (k.outcome == conflict_code::kShunning || k.outcome == conflict_code::kFight ||
+                k.outcome == conflict_code::kBreak || k.outcome == conflict_code::kLeaves) {
+                ++c.m3_closed;
+                c.m3_ladder += k.closed - founded >= p.leave_from_days && prior(k) >= p.leave_distrust_min ? 1 : 0;
+            }
+            if (k.outcome == conflict_code::kLeaves) {
+                c.qc1_first_year += k.closed - founded < p.leave_from_days ? 1 : 0;
+                c.qc1_no_ladder += prior(k) < p.leave_distrust_min ? 1 : 0;
+            }
+            if (k.outcome == conflict_code::kFight) {
+                fights.push_back({{std::min(k.house, k.accused), std::max(k.house, k.accused)}, k.closed});
+            }
+        }
+        std::sort(fights.begin(), fights.end());
+        for (std::size_t i = 1; i < fights.size(); ++i) {
+            c.qc3_pair_fights += fights[i].first == fights[i - 1].first && fights[i].second - fights[i - 1].second < p.pair_fight_days;
+        }
+        // The first change of season after the founding: the work of the first season is judged that day.
+        std::int64_t first_change = founded + 1;
+        const std::int32_t sy = world.config().start_year;
+        while (first_change < founded + 200 &&
+               season_of(date_from_days(sy, first_change).day_of_year) == season_of(date_from_days(sy, founded).day_of_year)) {
+            ++first_change;
+        }
+        std::vector<std::pair<PersonId, std::int64_t>> offenders;
+        std::vector<std::pair<PersonId, std::int64_t>> cattle;  // (house pointed at, day)
+        for (const Event& e : world.events().between(start, end)) {
+            if (e.kind != event_kind::kGrievance) continue;
+            const std::uint8_t cause = conflict_value::grievance_cause(e.value);
+            const bool inside = conflict_value::grievance_neighbour_plus_one(e.value) == 0;
+            if (cause == conflict_code::kCauseWork && e.day == first_change) ++c.qc6_found_work;
+            if (cause == conflict_code::kCauseStrayCattle) {
+                const PersonId house = static_cast<PersonId>(e.object);  // A: the house pointed at; B: ours
+                ++c.qc5_cattle;
+                for (const auto& [h, d] : cattle) c.qc5_close += h == house && e.day - d < p.stray_rearm_days ? 1 : 0;
+                cattle.emplace_back(house, e.day);
+            }
+            if (cause == conflict_code::kCauseInsults && inside && conflict_value::grievance_who(e.value) != 0) {
+                ++c.qc4_feasts;
+                const PersonId who = conflict_value::grievance_who(e.value);
+                for (const auto& [w, d] : offenders) c.qc4_offender += w == who && e.day - d < p.offender_days ? 1 : 0;
+                offenders.emplace_back(who, e.day);
+                const PersonId a = static_cast<PersonId>(e.subject);
+                const PersonId b = static_cast<PersonId>(e.object);
+                bool blocked = false;
+                for (const Conflict& k : cs.conflicts()) {
+                    if (!k.inside() || !((k.house == a && k.accused == b) || (k.house == b && k.accused == a))) continue;
+                    if (k.opened < e.day && (k.open() || k.closed >= e.day)) blocked = true;
+                    if (!k.open() && k.outcome == conflict_code::kFight && k.closed < e.day && e.day - k.closed < p.pair_fight_days) {
+                        blocked = true;
+                    }
+                }
+                c.qc4_open_pair += blocked ? 1 : 0;
+            }
+        }
+    }
     // CF26: each house set aside comes back on its day; not again within 10 years.
     std::vector<std::pair<PersonId, std::int64_t>> starts;
     for (const Event& e : world.events().between(start, end)) {
@@ -807,6 +904,7 @@ int main(int argc, char** argv) {
     bool cf1 = true, cf2 = true, cf3a = true;
     double a_year = 0, a_alone = 0, b_year = 0, c_year = 0, no_fight = 0, med_year = 0, med_games = 0;
     double child_rate = 0, adult_rate = 0, hunger_rate3b = 0, fed_rate3b = 0, leaves_century = 0, all_mean = 0;
+    double qc3_fights = 0, qc5 = 0;  // QA 1 of 3b
     if (g_conflicts) {
         a_year = per_year(calm.opened[conflict_scale::kA], calm.years);
         a_alone = per_year(alone.opened[conflict_scale::kA], alone.years);
@@ -871,12 +969,27 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.aside_due),
                     calm.house_years > 0 ? static_cast<double>(calm.aside_started) / static_cast<double>(calm.house_years) : 0.0,
                     static_cast<long long>(calm.aside_repeat));
+        // QA 1 of 3b (ADR 0063 §18.3), with and without the neighbours.
+        const auto both = [&](std::int64_t Count::*field) { return calm.*field + alone.*field; };
+        qc3_fights = pct(calm.a_out[conflict_code::kFight] + alone.a_out[conflict_code::kFight], calm.a_closed + alone.a_closed);
+        qc5 = pct(both(&Count::qc5_close), both(&Count::qc5_cattle));
+        std::printf("  QA 1 de la 3b: QC1 se van el primer año %lld, sin escalera %lld (0 · 0) · QC3 dos peleas del mismo par en "
+                    "un año %lld (0), peleas A %.1f %% de los cierres A (2–8) · QC4 el mismo ofensor en dos fiestas en un año %lld, "
+                    "injurias entre casas con algo abierto o una pelea %lld de %lld (0 · 0) · QC5 ganado contra la misma casa a menos "
+                    "de 30 días %.1f %% de %lld (<= 10) · QC6 trabajo al acabar la primera estación %lld (0) · se apagan por el "
+                    "tope de peleas (se enseña) %lld\n",
+                    static_cast<long long>(both(&Count::qc1_first_year)), static_cast<long long>(both(&Count::qc1_no_ladder)),
+                    static_cast<long long>(both(&Count::qc3_pair_fights)), qc3_fights,
+                    static_cast<long long>(both(&Count::qc4_offender)), static_cast<long long>(both(&Count::qc4_open_pair)),
+                    static_cast<long long>(both(&Count::qc4_feasts)), qc5, static_cast<long long>(both(&Count::qc5_cattle)),
+                    static_cast<long long>(both(&Count::qc6_found_work)), static_cast<long long>(both(&Count::quelled)));
         if (long_seeds > 0) {
             leaves_century = longer.years > 0 ? 100.0 * static_cast<double>(longer.leaves) / static_cast<double>(longer.years) : 0;
             std::printf("  CF7 casas que se van (%lld partidas de %d años): %lld, %.2f por siglo (<= 2); la de la persona "
-                        "llevada: %lld\n",
+                        "llevada: %lld; cerrados en M3 %lld, con la escalera abierta %lld (QC2, se enseña)\n",
                         static_cast<long long>(long_seeds), long_years, static_cast<long long>(longer.leaves), leaves_century,
-                        static_cast<long long>(longer.leaves_led));
+                        static_cast<long long>(longer.leaves_led), static_cast<long long>(longer.m3_closed),
+                        static_cast<long long>(longer.m3_ladder));
         }
     }
     // Stage 4a (ADR 0063 §16.6).
@@ -982,6 +1095,16 @@ int main(int argc, char** argv) {
                 calm.aside_back == calm.aside_due && alone.aside_back == alone.aside_due &&
                     calm.aside_started * 10 <= calm.house_years && alone.aside_started * 10 <= alone.house_years);
         if (long_seeds > 0) verdict("CF7 casas que se van (<= 2 por siglo; nunca la llevada)", leaves_century <= 2.0 && longer.leaves_led == 0);
+        // QA 1 of 3b (ADR 0063 §18.3).
+        const auto both = [&](std::int64_t Count::*field) { return calm.*field + alone.*field + longer.*field; };
+        verdict("QC1 se va: nunca el primer año ni sin escalera (P800)", both(&Count::qc1_first_year) == 0 && both(&Count::qc1_no_ladder) == 0);
+        if (long_seeds > 0) verdict("QC2 CF7 con la escalera (0,3–2 por siglo; nunca la llevada, P801)",
+                                    leaves_century >= 0.3 && leaves_century <= 2.0 && longer.leaves_led == 0);
+        verdict("QC3 tope de peleas por par (ninguna a menos de un año; peleas A 2–8 %, P802)",
+                both(&Count::qc3_pair_fights) == 0 && qc3_fights >= 2.0 && qc3_fights <= 8.0);
+        verdict("QC4 fiestas sin repetir (ofensor y par, P803)", both(&Count::qc4_offender) == 0 && both(&Count::qc4_open_pair) == 0);
+        verdict("QC5 ganado contra la misma casa a menos de 30 días (<= 10 %, P804)", qc5 <= 10.0);
+        verdict("QC6 trabajo al acabar la primera estación (0, P805)", both(&Count::qc6_found_work) == 0);
         verdict("W3 robos sin muertos (>= 85 %)", w3 >= 85.0);
         verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
                 rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);

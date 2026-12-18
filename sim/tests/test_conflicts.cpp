@@ -471,3 +471,164 @@ TEST_CASE("Conflicts 3b: in Una vida the led person's house never leaves") {
         CHECK(world.people().find(led)->home == s.founded);
     }
 }
+
+// ---- QA 1 of 3b (ADR 0063 §18) ----
+
+TEST_CASE("Conflicts QA 3b: «se va» needs the ladder, never in the castro's first year (P800)") {
+    FoundingSetup s = founding(32, true, false);
+    World& world = *s.world;
+    world.step_days(1);
+    const auto [house, accused] = two_houses(s);
+    const ConflictParams& p = s.conflicts->data().params;
+    // The first year: neither without distrust nor with it.
+    const std::uint32_t first = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseInsults, house, accused, 3, true);
+    REQUIRE(first >= 1);
+    CHECK_FALSE(s.conflicts->leave_ladder(world, *s.conflicts->get(first)));
+    CHECK(s.conflicts->step_weights(world, *s.conflicts->get(first))[conflict_code::kLeaves] == Fixed::zero());
+    REQUIRE(s.conflicts->close_test_conflict(world, first, conflict_code::kBreak));  // grave: 20-30 years to forget
+    const std::uint32_t second = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseBorders, house, accused, 3, true);
+    REQUIRE(second >= 1);
+    CHECK(s.conflicts->distrust_houses_before(house, accused, world.days_elapsed(), second) >= p.leave_distrust_min);
+    CHECK_FALSE(s.conflicts->leave_ladder(world, *s.conflicts->get(second)));  // still the first year
+    // After the first year, with the break behind: the ladder is open (a
+    // conflict between the pair as the step would see it).
+    world.step_days(p.leave_from_days);
+    Conflict probe;
+    probe.id = 0xFFFFFF;
+    probe.scale = conflict_scale::kA;
+    probe.cause = conflict_code::kCauseTrespass;
+    probe.house = house;
+    probe.accused = accused;
+    CHECK(s.conflicts->leave_ladder(world, probe));
+    // A pair without distrust never leaves, even after the first year.
+    const std::vector<HouseFood> houses = s.food->houses(world, s.founded);
+    REQUIRE(houses.size() >= 3);
+    bool found = false;
+    for (const HouseFood& h : houses) {
+        for (const HouseFood& o : houses) {
+            if (found || h.house >= o.house || s.conflicts->distrust_houses(h.house, o.house, world.days_elapsed()) > 0) continue;
+            probe.house = h.house;
+            probe.accused = o.house;
+            found = true;
+        }
+    }
+    REQUIRE(found);
+    CHECK_FALSE(s.conflicts->leave_ladder(world, probe));
+}
+
+TEST_CASE("Conflicts QA 3b: no second fight between two houses within a year (P802); saved and loaded") {
+    FoundingSetup s = founding(33, true, false);
+    World& world = *s.world;
+    world.step_days(1);
+    const auto [house, accused] = two_houses(s);
+    const ConflictParams& p = s.conflicts->data().params;
+    const std::uint32_t id = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseStrayCattle, house, accused, 2, true);
+    REQUIRE(id >= 1);
+    const Fixed before = s.conflicts->step_weights(world, *s.conflicts->get(id))[conflict_code::kFight];
+    CHECK(before > Fixed::zero());
+    REQUIRE(s.conflicts->close_test_conflict(world, id, conflict_code::kFight));
+    const std::int64_t fought = world.days_elapsed();
+    CHECK(s.conflicts->pair_fought(house, accused, world.days_elapsed()));
+    CHECK(s.conflicts->pair_fought(accused, house, world.days_elapsed()));
+    REQUIRE(s.conflicts->pair_fights().size() == 1);
+    // The insult it opens (P727) still opens: it is the trace, not the loop;
+    // its fight weight fades away instead.
+    const Conflict* insult = nullptr;
+    for (const Conflict& c : s.conflicts->conflicts()) {
+        if (c.parent == id) insult = &c;
+    }
+    REQUIRE(insult != nullptr);
+    CHECK(insult->cause == conflict_code::kCauseInsults);
+    const auto w = s.conflicts->step_weights(world, *insult);
+    CHECK(w[conflict_code::kFight] == Fixed::zero());
+    CHECK(w[conflict_code::kFadeAway] > Fixed::zero());
+    // Saved and loaded with the fourth part, it goes on the same.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 7;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(systems.conflicts->pair_fought(house, accused, loaded.days_elapsed()));
+    world.step_days(p.pair_fight_days);
+    loaded.step_days(p.pair_fight_days);
+    CHECK(loaded.state_hash() == world.state_hash());
+    // A year later, they may fight again (unless they fought once more meanwhile).
+    for (const PairFight& f : s.conflicts->pair_fights()) {
+        if (f.a == std::min(house, accused) && f.b == std::max(house, accused) && f.day == fought) {
+            CHECK_FALSE(s.conflicts->pair_fought(house, accused, world.days_elapsed()));
+        }
+    }
+    // A «se apaga» of the fight's weight is kept apart (the text tells it).
+    const std::uint32_t again = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseWork, house, accused, 2, true);
+    if (again >= 1) {
+        REQUIRE(s.conflicts->close_test_conflict(world, again, conflict_code::kFadeAway, true));
+        CHECK(s.conflicts->get(again)->quelled);
+        const std::vector<std::byte> save2 = world.save();
+        World loaded2(config);
+        const CastroSetup systems2 = setup_castro(loaded2, 0, kDataDir);
+        REQUIRE(loaded2.load(save2));
+        CHECK(systems2.conflicts->get(again)->quelled);
+        CHECK(loaded2.state_hash() == world.state_hash());
+    }
+}
+
+TEST_CASE("Conflicts QA 3b: feasts without repeats, the careful herders, no work in the first season (P803-P805)") {
+    FoundingSetup s = founding(1, true, false);
+    World& world = *s.world;
+    // With the zones the help suggests (as the criteria tool), so there is work to give.
+    for (const OrderRequest& r : s.zones->suggested(world, s.founded, world.days_elapsed() + 1)) (void)world.submit_order(r);
+    const ConflictParams& p = s.conflicts->data().params;
+    const std::int64_t start = world.days_elapsed();
+    std::size_t seen = world.events().size();
+    std::int64_t cattle = 0;
+    for (int d = 0; d < 3 * 365; ++d) {
+        world.step_days(1);
+        const std::span<const Event> log = world.events().events();
+        for (std::size_t i = seen; i < log.size(); ++i) {
+            const Event& e = log[i];
+            if (e.kind != event_kind::kGrievance || conflict_value::grievance_cause(e.value) != conflict_code::kCauseStrayCattle) continue;
+            // P804: the house pointed at is careful for ganado_ajeno_rearme_dias.
+            ++cattle;
+            const PersonId house = static_cast<PersonId>(e.object);
+            bool careful = false;
+            for (const DayMark& m : s.conflicts->careful_houses()) careful = careful || (m.who == house && m.until == e.day + p.stray_rearm_days);
+            CHECK(careful);
+        }
+        seen = log.size();
+    }
+    CHECK(cattle > 0);
+    // P803: nobody offends at two feasts within injuria_persona_dias; P805 (a):
+    // no complaint about the days given when the founding season ends.
+    std::vector<std::pair<PersonId, std::int64_t>> offenders;
+    const Settlement* castro = world.settlements().find(s.founded);
+    REQUIRE(castro != nullptr);
+    const std::int32_t sy = world.config().start_year;
+    std::int64_t first_change = castro->founded_day + 1;
+    while (season_of(date_from_days(sy, first_change).day_of_year) == season_of(date_from_days(sy, castro->founded_day).day_of_year)) {
+        ++first_change;
+    }
+    for (const Event& e : world.events().between(start, world.days_elapsed())) {
+        if (e.kind != event_kind::kGrievance) continue;
+        const std::uint8_t cause = conflict_value::grievance_cause(e.value);
+        CHECK_FALSE((cause == conflict_code::kCauseWork && e.day == first_change));
+        if (cause != conflict_code::kCauseInsults || conflict_value::grievance_who(e.value) == 0) continue;
+        const PersonId who = conflict_value::grievance_who(e.value);
+        for (const auto& [w, day] : offenders) CHECK_FALSE((w == who && e.day - day < p.offender_days));
+        offenders.emplace_back(who, e.day);
+    }
+    // P802 over the game: never two fights of a pair within pelea_par_dias.
+    std::vector<std::pair<std::pair<PersonId, PersonId>, std::int64_t>> fights;
+    for (const Conflict& c : s.conflicts->conflicts()) {
+        if (c.inside() && !c.open() && c.outcome == conflict_code::kFight) {
+            fights.push_back({{std::min(c.house, c.accused), std::max(c.house, c.accused)}, c.closed});
+        }
+    }
+    std::sort(fights.begin(), fights.end());
+    for (std::size_t i = 1; i < fights.size(); ++i) {
+        CHECK_FALSE((fights[i].first == fights[i - 1].first && fights[i].second - fights[i - 1].second < p.pair_fight_days));
+    }
+}

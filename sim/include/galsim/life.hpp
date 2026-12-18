@@ -107,7 +107,12 @@ inline constexpr std::uint8_t kDeath = 7;        // El común: someone of the ca
 inline constexpr std::uint8_t kChestIll = 8;     // El común: a mal de pecho (who)
 inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the assembly
 inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left with food for detail days (who: the house)
+inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
 }  // namespace cut_code
+namespace cut_conflict {
+inline constexpr std::uint8_t kFight = 1;     // a conflict of her house ended in a fight (who: the conflict)
+inline constexpr std::uint8_t kSetAside = 2;  // the other houses set hers aside (who: the conflict)
+}  // namespace cut_conflict
 namespace cut_body {
 inline constexpr std::uint8_t kVeryTired = 1;
 inline constexpr std::uint8_t kExhausted = 2;

@@ -1059,6 +1059,11 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
                                                                          houses[0].house, houses[2].house, 2, true);
         REQUIRE(setup.conflicts->close_test_conflict(original, b, conflict_code::kCompensation));
         REQUIRE(!setup.conflicts->set_aside_houses().empty());
+        // QA 1 of 3b (ADR 0063 §18): a fight of a pair, so the block has its fourth part.
+        const std::uint32_t f = setup.conflicts->open_test_house_conflict(original, conflict_code::kCauseStrayCattle,
+                                                                         houses[1].house, houses[2].house, 2, true);
+        REQUIRE(setup.conflicts->close_test_conflict(original, f, conflict_code::kFight));
+        REQUIRE(!setup.conflicts->pair_fights().empty());
     }
     // Until a conflict is open with a few behind it (or eight years).
     const auto open = [&]() {

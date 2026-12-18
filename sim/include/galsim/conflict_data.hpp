@@ -383,6 +383,14 @@ struct ConflictParams {
     Fixed strong_bc;  // fuerza_fuerte_bc
     Fixed violence_men;  // violencia_fondo_hombres (a year)
     Fixed violence_rest;  // violencia_fondo_resto (a year)
+    // QA 1 of 3b (ADR 0063 §18.1; P800-P804).
+    std::int32_t leave_distrust_min = 60;  // se_va_recelo_min
+    std::int32_t leave_from_days = 365;    // se_va_desde_dias
+    Fixed leave_ladder_mult;               // se_va_escalera_mult
+    std::int32_t pair_fight_days = 365;    // pelea_par_dias
+    std::int32_t offender_days = 365;      // injuria_persona_dias
+    Fixed stray_rearm;                     // ganado_ajeno_rearme
+    std::int32_t stray_rearm_days = 30;    // ganado_ajeno_rearme_dias
 };
 
 struct ConflictData {

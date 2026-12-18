@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "galsim/assembly.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -624,6 +625,21 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
         }
     }
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, today)) cut(0, cut_code::kAssembly, 0, 0);
+    // P806 (QA 1 of 3b): a fight in which her house is a party, or her house
+    // set aside, cuts the evening (the conflicts run at the end of the day).
+    for (const Event& e : world.events().between(today, today)) {
+        if (e.kind == event_kind::kSetAside && e.value == 1 && housemate(static_cast<PersonId>(e.subject))) {
+            cut(agenda_code::kSlots - 1, cut_code::kConflict, cut_conflict::kSetAside, static_cast<std::uint64_t>(e.object));
+        }
+        if (e.kind != event_kind::kConflictClosed || conflict_value::outcome_of(e.value) != conflict_code::kFight) continue;
+        // The object is a house of ours in scale A, or when a neighbour complains (bits 44-55 of the value).
+        const auto v = static_cast<std::uint64_t>(e.value);
+        const bool object_house = ((v >> 44) & 0xF) == conflict_scale::kA || ((v >> 48) & 0xFF) != 0;
+        if ((e.subject != 0 && housemate(static_cast<PersonId>(e.subject))) ||
+            (object_house && housemate(static_cast<PersonId>(e.object)))) {
+            cut(agenda_code::kSlots - 1, cut_code::kConflict, cut_conflict::kFight, conflict_value::id_of(e.value));
+        }
+    }
     // Slot by slot: who comes, the storm, the body.
     const DayWeather* w = needs_ != nullptr ? &needs_->weather_today(world) : nullptr;
     const NeedsParams* np = needs_ != nullptr ? &needs_->data().params : nullptr;
