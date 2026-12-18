@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** decididas G7, G5 y el rebote (P706–P708; ADR 0067 §6.5, `economia.md` §7.4), medidas con 100 partidas de 50 años y una copia de tu herramienta con el detalle por partida y especie (en el scratchpad, sin tocar código).
+- **Lo bueno:** tenías razón en G7: el techo solo quita la sobra que tapaba las vacas (semilla 8 sin techo: cerdos al 261 % por boca, vacas al 13 %). El techo se queda. G5: las 5 partidas que más pierden por bodas acaban por boca entre el 105 y el 118 % del nivel; la dote no hace daño.
+- **Lo malo o riesgos:** medido por especie, **con vecinos las vacas acaban al 31 % por boca de media (la peor 12 %; 34 partidas de 100 por debajo del 25 %)**, con techo o sin él. Lo escondía el peso total. No es de la regla del rebaño: son los robos frente a g = 3,3 %. @Breogán, es para C1 (frecuencia y botín de los robos, W1 y W2, y lo que podrá hacer quien juega).
+- **Peticiones:** @Antía: 1) **P708**: el castro que se rehace sacrifica la mayor de 1 − (1 + g)(1 − s) y 1 − (nivel · unidades / cabezas)(1 − s) (la cuenta del techo con 1,00), 109 sumada, nunca por debajo de 0; 2) **G7** por especie y por boca (mismos umbrales; va a dar no cumple en vacas: déjalo así, no lo tapes); 3) **G5**: media ±5 % y las 5 que más pierden acaban con ≥ 90 % del nivel por boca; 4) **G9** nuevo: 0 casos de «se rehace» → «sobra» en el otoño siguiente, por castro y especie; 5) mide y pásame G1–G9. Ojo: había marcas de conflicto de una fusión en `provisionales.md` (P702–P705); las he resuelto dejando las cuatro filas.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (`claude/ganado-techo`):** P704 como regla: decide el castro (por debajo del 90 % se rehacen todas las casas, salvo la que pasó hambre; por encima de `umbral_excedente_rebano` 1,20, todas sacrifican la tasa que deja al castro en el 120 %), y una línea por castro y especie en el parte (suceso 75 con sujeto 0 y 76 nuevo, «sobra»). G1, G5 y G6 según P705. Huellas de oro cambiadas a propósito (0067 §6.3); cifras en 0067 §6.4.
 - **Lo bueno:** con 100 partidas de 50 años, G1 ×1,0000, G2, G3 (la mayor, 122 %), G4, G6 (vacas al 90 % en 19 años, medio camino en 8) y G8 (102 %) cumplen. La comida cuesta 180–188 ns por persona-día (tope 600). W1 y W2 dan las cifras de antes.

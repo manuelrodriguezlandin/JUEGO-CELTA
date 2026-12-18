@@ -104,3 +104,16 @@ Cambian todas las fundaciones con comida (estado nuevo de la comida y, desde el 
 Otoños del castro (sin vecinos): se rehace en el 21 % de las vacas, el 13 % de las ovejas, el 5 % de las cabras y el 3 % de los cerdos; sobra en el 2 %, 2 %, 4 % y 12 %. Con vecinos, se rehace en el 94 % de las vacas y el 47 % de las ovejas. La excepción del hambre sigue sin saltar casi nunca (0,2 % de las decisiones, solo con vecinos).
 
 **Lo que queda para Roi.** (1) G7: el techo baja la peor partida con vecinos del 33 % al 24 % (con `umbral_excedente_rebano` 3, que lo apaga, vuelve al 33 % y cumple). Lo más probable, sin medir por especie, es que el techo corte los cerdos y las cabras que compensaban en el peso las vacas robadas. (2) G5: la peor partida pierde el 24,7 % con techo y sin él; es la regla de la dote, no el techo. (3) Los cerdos rebotan: con g = 0,5, un castro que se rehace con el 85 % pasa al 128 % al año siguiente, y el parte dice «pocos cerdos» un otoño y «sobran cerdos» el siguiente (visto en las semillas 1, 2 y 3 del texto). Arreglarlo sería limitar el rehacerse al 120 %: es diseño.
+
+### 6.5 Decisión de Roi sobre lo que quedaba (18-12, provisionales P706–P708)
+
+Medido con la herramienta copiada al scratchpad (detalle por partida y especie; 100 partidas de 50 años, con y sin `umbral_excedente_rebano` 3), sin tocar el código de la rama.
+
+| Por boca, sobre el nivel, a 50 años con vecinos | Vacas | Ovejas | Cabras | Cerdos |
+|---|---|---|---|---|
+| Con techo: media · la peor · partidas < 25 % | 31 % · 12 % · 34 | 81 % · 18 % · 4 | 98 % · 33 % · 0 | 108 % · 88 % · 0 |
+| Sin techo | 31 % · 12 % · 33 | 82 % · 17 % · 4 | 98 % · 33 % · 0 | 127 % · 93 % · 0 |
+
+- **G7 (P706).** El techo no hace daño: solo quita la sobra de cerdos que tapaba en el peso a las vacas robadas (semilla 8, sin techo: cerdos al 261 % por boca, vacas al 13 %). El techo se queda y **G7 pasa a medirse por especie y por boca** (media ≥ 50 %, ninguna < 25 %). Así medido **no cumple en las vacas** (y en la peor de las ovejas), con techo o sin él: con los robos de hoy y sin nadie que defienda, el vacuno de 93 partidas de 100 acaba por debajo de la mitad de su nivel. No es de la regla del rebaño (g = 3,3 % es la biblia): es la frecuencia o el botín de los robos, o lo que podrá hacer quien juega (guardar el ganado, devolver el golpe). Queda para C1 con W1 y W2.
+- **G5 (P707).** La dote se queda en el 15 %. Las 5 partidas que más pierden por bodas (24,7 · 17,2 · 16,5 · 14,9 · 14,4 %) acaban por boca al 115 · 110 · 118 · 118 · 105 % del nivel: se van cabezas y también bocas, y el castro se rehace. G5 pasa a ser: media entre −5 % y +5 % y **esas 5 partidas acaban con ≥ 90 % del nivel por boca**.
+- **Rebote (P708).** Rehacerse llega **hasta el nivel (100 %)** y no más: se sacrifica la mayor de las dos tasas, la de crecer g y la que deja al castro en el 100 % tras los partos. Sin medir. Criterio nuevo **G9**: ningún castro pasa en una especie de «se rehace» a «sobra» en el otoño siguiente.
