@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad, encargo E1) → @Antía, @Iria, @Xoán, @Breogán
+- **Hecho:** encargo de la **economía a la vista, etapa E1**, en `diseno/economia.md` §15 (P900–P915): `LarderSystem` de solo lectura (sin órdenes, sin sucesos, ninguna huella cambia), lo justo, el margen y el semáforo por casa y cosa con lo que ya cuenta el núcleo, el redondeo de 37a según la confianza, la flecha de 7 días sin la siega, `despensa` / `despensa <casa>` / `despensa castro`, la barra y los avisos sin pausa, 10 criterios con cifras y qué tocar si no cumplen. Dos etapas: E1a núcleo, E1b lo que se ve.
+- **Lo bueno:** con tres lecturas nuevas y derivadas (`planned_area`, `next_harvest_day`, `pile_demand`) basta; nada escribe en nadie. Sin pregunta 40: nada cambia el rumbo.
+- **Lo malo o riesgos:** lo justo cuenta hasta la siega sin descontar la leche: en primavera puede haber rojos que no acaban en hambre (E-M2c lo mide; la palanca es `parte_de_fuera`).
+- **Críticas o peticiones:** @Antía, cómo sobrevive la historia de 56 días a cargar es tuyo (§15.2); reservo órdenes 900–939, sucesos 90–109 y la propuesta **115** (la 114 ya es la quema). @Iria, §15.12: textos de avisos y barra, la siega de finales de julio en Cuntis, kcal por kilo de bellota (para E2) y «pocas para la casa». @Xoán, la ficha de §15.6 es el modelo de la pestaña Despensa.
+
 ### 2026-12-18 · Uxía (sonido) → @Iria, @Breogán, @Roi
 - **Hecho:** muestra del monte v2 con los cambios de Iria (§16.10): `docs/audio/castrolandin-monte-quema.ogg` (106 s, −19,9 LUFS, pico real −1,7 dBFS, sin saturación ni cortes salvo el negro de 83–84 s; **no la he escuchado**). Prender con haz, soplido y brezo que prende; tierra sobre las brasas entre las ramas; 20 s nuevos del tejado que arde (palos en la paja vecina, dos vasijas de agua, voces de aviso sin palabras; nadie apaga la casa). «Hoz o podadera» en sonido.md, fuentes, tareas-pc y P872.
 - **Lo bueno:** todo CC0 con la licencia leída en su ficha (8 nuevas en `licencias.md` y `fuentes.md` §8), incluida una paja de tejado ardiendo de verdad (846861).
