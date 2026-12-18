@@ -2191,6 +2191,32 @@ body:has(#S8.on) #helper{top:74px}
 #S22 .cert{background:none;border:1.5px solid currentColor;border-radius:2px;font-size:11.5px;line-height:17px;padding:0 6px}
 #S22 .cert.recons{color:#1d4163}#S22 .cert.sabe{color:#28491a}#S22 .cert.discute{color:#5e3c00}
 #S22 .pie22.pv{white-space:nowrap}
+/* v10 (0068, monumentos.md §2.1, §10, P880–P898): las señales de los antiguos sobre la lámina de los vecinos (#S22&vec=1);
+   la ficha al tocar una (&sf=circulos|ciervos|ciervos_m|alto|laguna|oeste|piedra), la nota de Novedades (&nov=1) y la
+   piedra larga del sur cuando ya se conoce (&sf=piedra). Dibujadas en la lámina las conocidas; símbolo las de oídas. */
+#S22 .ov-vec .sn{font-family:Alegreya,Georgia,serif;font-size:15.5px;font-style:italic;fill:#2f2114;paint-order:stroke;stroke:rgba(240,230,205,.92);stroke-width:4.5px;stroke-linejoin:round}
+#S22 .ov-vec .sn.oi{fill:#4a321b}
+#S22 .ov-vec .snq{font-family:'Alegreya Sans',sans-serif;font-size:13px;font-style:italic;fill:#4b3a27;paint-order:stroke;stroke:rgba(240,230,205,.92);stroke-width:4px;stroke-linejoin:round}
+#S22 .ov-vec .snsym circle{fill:rgba(239,228,198,.78);stroke:#3a2513;stroke-width:1.3;stroke-dasharray:3 2.5}
+#S22 .ov-vec .snsym path{fill:none;stroke:#3a2513;stroke-width:1.3;stroke-linecap:round}
+#S22 .ov-vec .snp,#S22 .vf22.sn .lc-piedra{display:none}
+#S22.snp .ov-vec .snp{display:block}
+#S22 .vf22.sn{top:236px;width:476px}
+#S22 .vf22.sn.der{left:auto;right:40px;top:110px}
+#S22.snder .ley22,#S22.snder .zoom22{display:none}
+#S22 .vf22.sn .llaman{margin-bottom:6px}
+#S22 .vf22.sn .kv{grid-template-columns:92px 1fr}
+#S22 .vf22 .dicen{margin-top:6px;font-family:Alegreya,Georgia,serif;font-style:italic;font-size:15px;line-height:1.3;color:#3b2a18}
+#S22 .vf22 .dicen p{margin:2px 0}
+#S22 .vf22 .h5{font-family:'Marcellus SC',serif;font-size:12.5px;letter-spacing:.08em;color:#7a2c0e;margin-top:10px;display:block;font-style:normal}
+#S22 .vf22 .sabe{font-size:13.5px;line-height:1.32;margin-top:2px}
+#S22 .vf22 .cod{margin-top:8px;font-size:14px;color:#7a2c0e;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(122,44,14,.5)}
+#S22 .senav{position:absolute;right:40px;bottom:345px;width:440px;display:none;gap:12px;align-items:center;padding:10px 14px;background:var(--grano),rgba(238,226,200,.95);border:1px solid rgba(60,40,20,.4);border-left:4px solid #7a2c0e;font-size:15px;color:var(--tinta);font-family:'Alegreya Sans',sans-serif}
+#S22.vec.nov .senav{display:flex}
+#S22 .senav .vin{width:42px;height:42px;border-radius:50%;flex:none;border:1.5px solid #2f2114;display:flex;align-items:center;justify-content:center;background:rgba(138,52,18,.08);color:#7a2c0e}
+#S22 .senav .vin svg{width:22px;height:22px}
+#S22 .senav .h{font-family:'Marcellus SC',serif;font-size:13px;letter-spacing:.08em;color:#7a2c0e}
+#S22 .senav .t{font-size:13px;color:var(--tinta2)}
 /* ================= v7 (0064, 17-12, Breogán y Roi): la economía a la vista, el trueque y la mesa de trato =================
    economia.md §3.4 y §5.1 (P672–P680). Cristal oscuro como El común; el semáforo de lo justo y el margen se lee también
    sin color (círculo lleno, medio o vacío). Las cantidades de cada casa, como las cuenta la casa (pregunta 37, opción
@@ -3681,8 +3707,30 @@ body:has(#S8.on) #helper{top:74px}
     <circle class="hit" data-nb="meira" cx="625" cy="748" r="26"/><circle class="hit" data-nb="xinzo" cx="817" cy="830" r="26"/>
     <circle class="hit" data-nb="montesandeu" cx="358" cy="122" r="26"/><circle class="hit" data-nb="sebil" cx="996" cy="750" r="24"/>
     <circle class="hit" data-nb="castroloureiro" cx="986" cy="102" r="24"/><circle class="hit" data-nb="castrovite" cx="1560" cy="200" r="30"/>
+    <!-- v10 (0068): las señales de los antiguos (monumentos.md §2.1, P895). Las cuatro conocidas van dibujadas en la lámina
+         (mapa_ilustrado.py, SIGNS: sitio del inventario de Cuntis sobre el Nomenclátor del IGN, ±0,5 km); aquí solo su
+         nombre en la voz de la gente. Las dos de oídas, un símbolo con el nombre y lo que se dice. La piedra larga del sur
+         (8 km SSO) está en la niebla: no sale; con &sf=piedra, como sería ya conocida, en el borde. -->
+    <text class="sn" x="776" y="645" text-anchor="middle">la peña de los círculos</text>
+    <text class="sn" x="530" y="637">la peña de los ciervos</text>
+    <text class="sn" x="446" y="630" text-anchor="end">los montículos de la peña de los ciervos</text>
+    <text class="sn" x="1246" y="99">los montículos del alto</text>
+    <g class="snsym" transform="translate(1329 234)"><circle r="11"/><path d="M-6 3 Q0 -5 6 3 M-7.5 3.4 H7.5"/></g>
+    <text class="sn oi" x="1312" y="232" text-anchor="end">los montículos de la laguna</text>
+    <text class="snq" x="1312" y="248" text-anchor="end">«dicen que son varios, junto a una laguna»</text>
+    <g class="snsym" transform="translate(270 770)"><circle r="11"/><path d="M-6 3 Q0 -5 6 3 M-7.5 3.4 H7.5"/></g>
+    <text class="sn oi" x="288" y="768">los montículos del oeste</text>
+    <text class="snq" x="288" y="784">«dicen que por los altos del oeste hay más»</text>
+    <g class="snp"><path class="edge" d="M620 800 L604 832 M603 820 L603 833 L615 830"/>
+      <text class="sn" x="596" y="806" text-anchor="end">la piedra larga del sur</text>
+      <text class="snq" x="596" y="822" text-anchor="end">8 km al sur-suroeste · fuera de la vista</text></g>
+    <circle class="hit" data-sn="circulos" cx="772" cy="620" r="18"/><circle class="hit" data-sn="ciervos" cx="510" cy="630" r="18"/>
+    <circle class="hit" data-sn="ciervos_m" cx="468" cy="626" r="22"/><circle class="hit" data-sn="alto" cx="1228" cy="92" r="18"/>
+    <circle class="hit" data-sn="laguna" cx="1329" cy="234" r="16"/><circle class="hit" data-sn="oeste" cx="270" cy="770" r="16"/>
+    <circle class="hit snp" data-sn="piedra" cx="610" cy="818" r="16"/>
   </svg>
   <div class="card22 vf22" id="vf22"></div>
+  <div class="senav" data-codex="antiguos"><span class="vin"><svg><use href="#ic-codice"/></svg></span><div><div class="h">Novedades · nueva página del códice</div>Los montículos de los antiguos<div class="t">Camalus llegó hasta los montículos del alto, pasado el collado. El tiempo sigue.</div></div></div>
   <div class="frame22"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
   <div class="zoom22"><span class="zb" data-zoom="1" title="Acercar">+</span><span class="zl"></span><span class="zb" data-zoom="0" title="Alejar">−</span></div>
   <div class="head22"><h2>LA COMARCA</h2><span class="sub">Lo que sabe tu gente · final de primavera del 300 a. C.</span></div>
@@ -3739,7 +3787,7 @@ body:has(#S8.on) #helper{top:74px}
     <div class="zvh"><h3>ZONAS DE CASTROLANDÍN</h3><span>final del verano</span></div>
     <div class="zvb"><button class="btn on"><svg><use href="#ic-zona"/></svg>Marcar zona</button><button class="btn">Sugerir</button><button class="btn">Encargos</button></div>
     <div class="zr"><use-i><svg style="color:#5a3c20"><use href="#zi-lena"/></svg></use-i><div><b>Leña · El robledal del valle</b> · 7 min<span>hoy: Vecius · esta estación 31 cargas · rinde 100–200</span></div><em>1 de 1</em><i>el monte da leña</i></div>
-    <div class="zr off"><use-i><svg style="color:#8a3412"><use href="#ic-caza"/></svg></use-i><div><b>Caza · El collado</b> · 9 min<span>hoy: nadie</span></div><em>0 de 2</em><i>ya está lo de este año</i></div>
+    <div class="zr off"><use-i><svg style="color:#8a3412"><use href="#ic-caza"/></svg></use-i><div><b>Caza · El collado</b> · 9 min<span>hoy: nadie · por aquí se va a los montículos del alto</span></div><em>0 de 2</em><i>ya está lo de este año</i></div>
     <div class="zr"><use-i><svg style="color:#5e3f62"><use href="#zi-reco"/></svg></use-i><div><b>Recolección · El robledal de la vaguada</b> · 6 min<span>hoy: Deocena, Comea</span></div><em>2 de 2</em><i>bellota: dentro de 3 semanas</i></div>
     <div class="zr"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · La ladera de arriba</b> · 2 min<span>de la casa de Boutius · hoy: Anderca</span></div><em>1 de 1</em><i>bien cuidado</i></div>
     <div class="zr off"><use-i><svg style="color:#8f611a"><use href="#ob-hoz"/></svg></use-i><div><b>Campo · Las tierras de abajo</b> · 3 min<span>sin casa</span></div><em></em><i><span class="lk">Ofrecer a la casa de Burnus</span></i></div>
@@ -3850,6 +3898,7 @@ body:has(#S8.on) #helper{top:74px}
     <div class="citem" data-entry="fiesta">La fiesta de los primeros pastos <span class="cert recons">Reconstruido</span></div>
     <div class="citem" data-entry="lengua">¿Qué lengua hablaban? <span class="cert licencia">Licencia creativa</span></div>
     <div class="citem" data-entry="gaita">La gaita <span class="cert licencia">Licencia creativa</span></div>
+    <div class="citem" data-entry="antiguos">Los montículos de los antiguos <span class="cert discute">Se discute</span></div>
     <h4>Temas</h4>
     <div class="citem" data-entry="lengua">La gente</div>
     <div class="citem" data-entry="grano">La casa y la comida</div>
@@ -3894,6 +3943,21 @@ body:has(#S8.on) #helper{top:74px}
       <h5>Licencias creativas <span class="cert licencia">Licencia creativa</span></h5>
       <p>Las personas hablan castellano, que nació del latín muchos siglos después. Sus nombres, en cambio, son nombres indígenas reales, copiados en inscripciones de época romana, siglos después; los usamos para la Edad del Hierro (y cuatro los hemos reconstruido).</p>
       <h5>Fuentes</h5><p class="fuentes">Vallejo 2021, <i>Palaeohispanica</i> 21 (leído). Albertos Firmat, <i>Onomástica personal primitiva de la Península Ibérica</i> (leído por tramos). Pereira Menaut 1982, <i>Zephyrus</i> XXXIV–XXXV (leído). Luján 2006 y 2009; Prósper 2002 (citados).</p></div>
+    <!-- v10 (0068): resumen de docs/codice/los-monumentos-de-los-antiguos.md (v2, Iria); el texto bueno es el del códice -->
+    <div class="entry" data-e="antiguos"><h3>¿Qué eran los montículos y las piedras grabadas que veía la gente del castro?</h3>
+      <h5>En pocas palabras</h5><p>En los montes de alrededor de Castrolandín hay <b>túmulos</b> (en gallego, <i>mámoas</i>): montículos de tierra y piedra que solían guardar una cámara de grandes losas, como una pequeña cueva hecha a mano. Y hay <b>rocas grabadas</b> (<i>petroglifos</i>) con círculos a un kilómetro y, a dos, una fila de ciervos. Para la gente del castro, hacia el 300 a. C., todo eso ya era muy viejo: ellos no hacían túmulos ni grababan ciervos.</p>
+      <h5>Lo que se sabe <span class="cert sabe">Se sabe</span></h5>
+      <ul><li>Los túmulos de Galicia se levantan desde hacia el 4300 a. C. y durante unos dos milenios. En Cuntis hay unos 25–30 inventariados, a 2–5 km del castro; ninguno se ha excavado ni fechado.</li>
+        <li>A 1 km al sur hay rocas con decenas de círculos concéntricos y cazoletas; en A Ran, a 2 km, una laja de 15 m con una docena de ciervos, la única con animales de la comarca.</li>
+        <li>La piedra hincada (menhir) más cercana reconocida es la Lapa de Gargantáns, a unos 8 km.</li></ul>
+      <h5>Lo que se discute <span class="cert discute">Se discute</span></h5>
+      <ul><li>De cuándo son los grabados: la mayoría los pone entre el Calcolítico y el Bronce; otros alargan algunos motivos.</li>
+        <li>Qué hacían con los túmulos los castreños: en toda Galicia hay tres casos en que se volvió a usar un lugar de muertos antiguos. No prueban una costumbre.</li></ul>
+      <h5>Lo que hemos reconstruido <span class="cert recons">Reconstruido</span></h5>
+      <p>Que la gente del castro les tuviera cierto reparo y no sacara piedra de ellos sin más (una suposición débil), y los nombres que les da: «la peña de los círculos», «los montículos del alto»… En el juego nadie dice que sean tumbas: no sabemos si lo sabían, y en el granito de Cuntis no quedan huesos que se lo dijeran.</p>
+      <h5>Cómo los ves en el juego</h5>
+      <p>Siete señales en el mapa de la comarca: cuatro que tu gente ya conoce, dos por lo que cuentan y una en la niebla. No dan nada ni se gastan. Si mandas sacar piedra de un montículo, algunas casas dirán «Eso es de los antiguos. No se toca»: es un «no» posible, nunca una prohibición, y no pasa nada sobrenatural. Sin mouros ni tesoros: esas leyendas son de la Edad Media en adelante.</p>
+      <h5>Fuentes</h5><p class="fuentes">Ameixeiras Sánchez y Arca Caldas 2002, en Ayán (coord.), <i>Pasado e futuro de Castrolandín</i>, TAPA 29: 33–48 (leído). Nión-Álvarez 2023, <i>Complutum</i> 34(1) (leído). García Quintela y Santos Estévez 2004, <i>Complutum</i> 15 (leído en parte).</p></div>
     <div class="entry" data-e="gaita"><h3>La gaita y los instrumentos gallegos</h3>
       <div class="lc-note"><span class="cert licencia">Licencia creativa</span>&nbsp; El juego se aparta a sabiendas de lo que se sabe; lo decidió el director.</div>
       <h5>En pocas palabras</h5><p>De la música de los castros sabemos muy poco. <b>No hay ninguna prueba de que hubiera gaita en la Edad del Hierro gallega:</b> la palabra se escribe desde mediados del siglo XII y las primeras imágenes gallegas son de los siglos XII–XIII. Aun así, en el juego suena, porque lo decidió el director, para que sientas que estás en Galicia. Junto a ella suena siempre lo que cuentan las fuentes antiguas o se deduce de ellas: un caramillo, un cuerno, los cantos, las pisadas y los escudos.</p>
@@ -4498,6 +4562,51 @@ fromHash();
   if(/[#&]vec=1/.test(h)){s.classList.add('vec');s.querySelector('.tools22 [data-s22="vec"]').classList.add('on');
     s.querySelector('.tools22 [data-s22="zonas"]').classList.remove('on');s.querySelector('.head22 .sub').textContent='Los vecinos · lo que sabe tu gente';}
   const m=h.match(/[#&]vf=([a-z]+)/); if(m){fill(m[1]);const c=s.querySelector('.ov-vec .hit[data-nb="'+m[1]+'"]');if(c)c.classList.add('hover');}
+  /* v10 (0068, monumentos.md §2.1, §3.2, §12): the signs of the ancients. Voice of the people («La gente dice», «Lo que
+     dicen»): no mámoa, tumba, mouros, tesoro… nor a name of today (P889, P898); «Qué se sabe» is the game's voice. */
+  const D='<span class="cert discute">Se discute</span>';
+  const CO='Lo que dice y cree tu gente es reconstrucción: no sabemos qué pensaban de ellos ni cómo los llamaban. '+R;
+  const SN={
+    circulos:['LA PEÑA DE LOS CÍRCULOS','una peña con surcos · la conocéis',[['Dónde','1 km al sur, junto a la senda del castro viejo · un cuarto de hora'],['Qué se ve','surcos en redondo, unos dentro de otros, con un hoyo pequeño en el medio']],
+      ['«En la peña de los círculos hay surcos que dan vueltas y vueltas, como el agua cuando le tiras una piedra.»','«Alguien se tomó mucho trabajo con esos círculos de la peña.»'],
+      'La conocéis: pasabais junto a ella cuando vivíais en el castro viejo. La vio hace 6 días Medama, de vuelta de allí.',
+      'Rocas grabadas (petroglifos): una con unas 35 combinaciones de círculos concéntricos con una cazoleta en el centro, y otra casi solo con cazoletas (hoy, Outeiro de Cartas y Outeiro do Pereiriño, entre Laxos y Cardecide). '+S+' Sin fecha propia: la mayoría de los especialistas ponen estos grabados entre el Calcolítico y el Bronce, así que hacia el 300 a. C. ya tendrían muchos siglos. '+D],
+    ciervos:['LA PEÑA DE LOS CIERVOS','una peña con surcos · la conocéis',[['Dónde','2 km al suroeste · media hora'],['Qué se ve','una laja larga con una fila de ciervos, unos con cuernos y otros sin ellos, y círculos a un lado']],
+      ['«Los ciervos de la peña van en fila, machos y hembras. El que los hizo los había mirado mucho.»','«En la peña de los ciervos hay más ciervos de los que vimos este invierno.»'],
+      'La conocéis: se pasa por allí yendo de caza al suroeste. La vio hace 9 días Vereus, cazando.',
+      'Una laja de unos 15 m con unos 12 ciervos en fila, machos y hembras, y 4 combinaciones de círculos (hoy, Outeiro do Forno da Tella, en A Ran): el único conjunto con animales de la comarca. '+S+' Por los ciervos se suele llevar a la Edad del Bronce: hacia el 300 a. C. ya sería muy viejo. '+D],
+    ciervos_m:['LOS MONTÍCULOS DE LA PEÑA DE LOS CIERVOS','montículos de los antiguos · los conocéis',[['Dónde','2–3 km al suroeste, junto a la peña de los ciervos · media hora larga'],['Qué se ve','montículos sueltos, bajos y redondos, tapados de brezo y tojo; en uno asoma el borde de una losa'],['Si mandas','sacar piedra de uno, algunas casas dirán que no']],
+      ['«Si no sabes que están ahí, los montículos ni se ven.»','«Mi abuela decía que de los montículos no se coge piedra.»'],
+      'Los conocéis: se ven yendo a la peña. Los vio hace 9 días Vereus, cazando.',
+      'Túmulos (en gallego, mámoas) sueltos de A Ran y Teaño, «no lejos de los petroglifos», según el inventario de Cuntis. Ninguno está excavado ni fechado. En Galicia se levantaron desde hacia el 4300 a. C. y suelen guardar una cámara de grandes losas (el dolmen). '+S+' Que la gente del castro supiera qué eran, no lo sabemos. '+R],
+    alto:['LOS MONTÍCULOS DEL ALTO','montículos de los antiguos · los conocéis',[['Dónde','3,5 km al nordeste, pasado el collado · una hora larga'],['Qué se ve','uno solo en el alto, con una losa que asoma, y más arriba otros cuatro, pequeños'],['Si mandas','sacar piedra de uno, algunas casas dirán que no']],
+      ['«Pasado el collado llegué hasta los montículos del alto. Siguen igual que siempre.»','«Esos montículos ya estaban cuando los abuelos de los abuelos.»'],
+      'Los conocéis: el collado es su paso. Los vio hace 12 días Camalus, con las cabras.',
+      'A Moma, un túmulo solo en un alto, y las cuatro mámoas pequeñas de Chan do Castro (unos 12 m de ancho y medio metro de alto), a unos 100 m del castro de Arcos, mucho más moderno que ellas. Sin excavar ni fechar. '+S],
+    laguna:['LOS MONTÍCULOS DE LA LAGUNA','montículos de los antiguos · por lo que cuentan',[['Dónde','3–3,5 km al este-nordeste · cerca de una hora, fuera del camino del collado'],['Se cuenta','varios montículos junto a una laguna que se seca en verano'],['Para verlos','manda a alguien a explorar, cazar o pasar por allí']],
+      ['«Junto a la laguna hay montículos. En verano el agua se va y ellos quedan.»'],
+      'Lo contó Alluquius, que lo oyó en el castro viejo. Nadie de los vuestros ha ido.',
+      'La Eira o Lagoa dos Mouros, en Zo: tres túmulos que se ven hoy y otros tres desaparecidos, junto a una laguna que se seca en verano; algunos con losas a la vista. '+S+' Que la laguna estuviera ya en el 300 a. C. es lo más sencillo, pero nadie lo ha estudiado. '+R+' «Dos Mouros» es un nombre medieval o moderno: tu gente no lo usa.'],
+    oeste:['LOS MONTÍCULOS DEL OESTE','montículos de los antiguos · por lo que cuentan',[['Dónde','unos 4 km al oeste y suroeste · más de una hora'],['Se cuenta','montículos en los altos del oeste, unos cuantos'],['Para verlos','manda a alguien a explorar, cazar o pasar por allí']],
+      ['«Dicen que por los altos del oeste también hay montículos, varios. Yo no he llegado.»'],
+      'Lo contó Boutius, que lo oyó de su padre. Nadie de los vuestros ha ido.',
+      'Dos grupos de túmulos en los altos del oeste: en Troáns, hasta seis bien visibles (3,7–4 km al suroeste), y As Piñeiras y O Casal, en Estacas (3,9–4,4 km al oeste). Sin excavar. '+S+' En el mapa, la señal va en los de Troáns; los de Estacas quedan bajo la niebla.'],
+    piedra:['LA PIEDRA LARGA DEL SUR','una piedra clavada de pie · fuera de esta vista',[['Dónde','8 km al sur-suroeste · dos horas largas a pie'],['Qué se ve','una piedra larga, clavada de pie, más alta que un hombre, con marcas']],
+      ['«Al sur, lejos, hay una piedra clavada en el suelo, más alta que un hombre. Alguien la puso de pie.»'],
+      'La conocéis desde que Medama llegó hasta allí. Al empezar estaba en la niebla: así sale cuando alguien llega.',
+      'La Lapa de Gargantáns (Moraña), un menhir con grabados conocido desde los años cincuenta. '+S+' Las piedras hincadas son raras en Galicia. Su altura y su fecha, las que circulan, no están comprobadas: el juego no las da.']
+  };
+  function fillSn(k){const v=SN[k];if(!v)return;
+    card.innerHTML='<h3>'+v[0]+'</h3><div class="sub">'+v[1]+'</div><div class="llaman">«Eso es de los antiguos.»</div><div class="kv">'+
+      v[2].map(([a,b])=>'<span class="k">'+a+'</span><span>'+b+'</span>').join('')+'</div><div class="dicen"><span class="h5">Lo que dicen</span>'+
+      v[3].map(x=>'<p>'+x+'</p>').join('')+'</div><div class="last">'+v[4]+'</div><span class="h5">Qué se sabe</span><div class="sabe">'+v[5]+
+      '</div><div class="cst">'+CO+'</div><div class="cod" data-codex="antiguos">En el códice: los montículos y las piedras de los antiguos ›</div>';
+    card.classList.add('on','sn');const w=/^(ciervos|ciervos_m|oeste)$/.test(k);card.classList.toggle('der',w);s.classList.toggle('snder',w);}
+  s.querySelectorAll('.ov-vec .hit[data-nb]').forEach(c=>c.addEventListener('mouseenter',()=>{card.classList.remove('sn','der');s.classList.remove('snder');}));
+  s.querySelectorAll('.ov-vec .hit[data-sn]').forEach(c=>{c.addEventListener('mouseenter',()=>{s.querySelectorAll('.ov-vec .hit').forEach(x=>x.classList.toggle('hover',x===c));fillSn(c.dataset.sn);});});
+  const sf=(h.match(/[#&]sf=([a-z_]+)/)||[])[1];
+  if(sf){if(sf==='piedra')s.classList.add('snp');fillSn(sf);const c=s.querySelector('.ov-vec .hit[data-sn="'+sf+'"]');if(c)c.classList.add('hover');}
+  if(/[#&]nov=1/.test(h))s.classList.add('nov');
 })();
 
 /* v7 (0064, economia.md §3.4): la economía a la vista. #S8&eco=despensa|celda|casa|trueque|trato (&tr=ofende), #S9&eco=casa.

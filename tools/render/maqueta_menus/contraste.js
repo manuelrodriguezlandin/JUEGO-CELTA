@@ -20,7 +20,7 @@ const outdir = path.join(root, 'docs', 'capturas', 'maqueta-menus');
 
 // The shots of capturas.js, read from its source so both lists never drift apart.
 const src = fs.readFileSync(path.join(__dirname, 'capturas.js'), 'utf8');
-const shots = [...src.matchAll(/\['(\d\d-[a-z0-9-]+)', '([^']+)'(, async)?/g)].map(m => [m[1], m[2], !!m[3]]);
+const shots = [...src.matchAll(/\['(\d{2,3}-[a-z0-9-]+)', '([^']+)'(, async)?/g)].map(m => [m[1], m[2], !!m[3]]);
 
 // Runs in the page: tags every visible text run and icon of the active screen and returns their boxes.
 function collect() {
@@ -112,7 +112,7 @@ async function sample({ png, items }) {
   const all = {};
   let bad = 0;
   for (const [name, hash, act] of shots) {
-    if (solo.length && !solo.includes(name.slice(0, 2))) continue;
+    if (solo.length && !solo.includes(name.split('-')[0])) continue;
     if (act) { console.log(name, '(skipped: needs a click)'); continue; }
     await page.goto(page_url + '#' + hash + '&cap=1');
     await page.reload();

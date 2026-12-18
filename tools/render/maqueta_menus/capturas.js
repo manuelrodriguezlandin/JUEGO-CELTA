@@ -1,7 +1,7 @@
 // Screenshots of the menu mock-up (v5) (docs/maquetas/menus/index.html) for the director and for
 // Iria's review: 1600x900 at deviceScaleFactor 2, into docs/capturas/maqueta-menus/.
 //   python3 tools/render/maqueta_menus.py && node tools/render/maqueta_menus/capturas.js
-//   SOLO=07,32,38 node tools/render/maqueta_menus/capturas.js   (only the shots with those numbers)
+//   SOLO=07,32,101 node tools/render/maqueta_menus/capturas.js   (only the shots with those numbers)
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -122,6 +122,15 @@ const shots = [
   ['94-charla-entre-casas', 'S9&ch=pleito'],
   ['95-charla-en-confianza', 'S9&ch=sembrado'],
   ['96-charla-matanza', 'S9&ch=matanza'],
+  // v10 (0068, monumentos.md §2.1, §10): las siete señales de los antiguos en la lámina de los vecinos, con la nota de Novedades;
+  // la ficha de una conocida, de una de oídas, la piedra larga del sur ya conocida (en el borde) y su página del códice
+  ['97-senales', 'S22&vec=1&nov=1'],
+  ['98-senal-pena-circulos', 'S22&vec=1&sf=circulos'],
+  ['99-senal-monticulos-alto', 'S22&vec=1&sf=alto'],
+  ['100-senal-laguna', 'S22&vec=1&sf=laguna'],
+  ['101-senal-piedra-larga', 'S22&vec=1&sf=piedra'],
+  ['102-senal-monticulos-ciervos', 'S22&vec=1&sf=ciervos_m'],
+  ['103-codice-antiguos', 'S14&e=antiguos'],
 ];
 
 (async () => {
@@ -131,7 +140,7 @@ const shots = [
   const page = await ctx.newPage();
   const solo = (process.env.SOLO || '').split(',').filter(Boolean);
   for (const [name, hash, act] of shots) {
-    if (solo.length && !solo.includes(name.slice(0, 2))) continue;
+    if (solo.length && !solo.includes(name.split('-')[0])) continue;
     await page.goto(page_url + '#' + hash + '&cap=1');
     await page.reload();
     await page.waitForLoadState('load');
