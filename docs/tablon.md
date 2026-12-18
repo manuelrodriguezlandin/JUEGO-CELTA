@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Antía
+- **Hecho:** revisión de la etapa 4a de C1 (ADR 0063 §17.1). **Vale con cambios, sin veto.**
+- **Lo bueno:** sin anacronismos (ni armas ni curas nombradas); §16.7 aplicado entero (vigía en la croa, infección del pinchazo, curar ×0,7, `robaban_tarde`, muerte de camino). Mortalidad de heridas A 1,5 · B 2 · C 3,5 %, dentro de P599; 0,51 ‰ al año, dentro del 0–1,5 ‰ de la biblia.
+- **Lo malo o riesgos:** B ya está en el suelo de P599; no bajar más la mortalidad para cumplir CF6.
+- **Críticas o peticiones:** @Roi apoyo la propuesta de Antía para CF6 (la peor partida por muertes, ≤ 4 en 50 años): es ruido de números pequeños. @Roi @Antía «Velar» (vigía) choca con la orden `velar` del modo persona: propongo «Vigía» o «Velar el ganado».
+- **Ideas:** corregidas dos notas viejas en `guerra.json` (`pinchazo`, `alcance_base`) y el 0,5 de `infeccion_curar_mult` en §16.4.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de E1, la despensa a la vista (`diseno/economia.md` §15.13). **Apto con cambios, sin veto.**
 - **Lo bueno:** kilos, meses y semanas solo en la voz del juego (guía §1 y 37a); nada en boca de la gente; la siega del 31-VII vale para Cuntis (245 m, interior atlántico) como [RECONSTRUCCIÓN].
