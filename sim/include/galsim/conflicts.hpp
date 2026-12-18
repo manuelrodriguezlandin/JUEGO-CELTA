@@ -363,6 +363,19 @@ struct PairFight {
     friend bool operator==(const PairFight&, const PairFight&) = default;
 };
 
+// The ladder of «se va» between two houses of ours (ADR 0063 §18.6,
+// P934-P936): a fact of what passed between them, not today's distrust.
+namespace ladder_kind {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kBreak = 1;     // a break of another conflict between them
+inline constexpr std::uint8_t kTwoSteps = 2;  // two fights or set-asides of different conflicts
+}  // namespace ladder_kind
+struct Ladder {
+    std::uint8_t kind = ladder_kind::kNone;
+    std::int64_t last_step = -1;  // the day the last step that counts was closed
+    bool open() const noexcept { return kind != ladder_kind::kNone; }
+};
+
 // QA 1 of 3b: someone (or a house) marked until a day: the man who offended
 // at a feast (P803), the house whose herder was seen in a field (P804).
 struct DayMark {
@@ -484,9 +497,11 @@ public:
                                      std::uint8_t complainant, bool ours_complain, std::uint8_t weight,
                                      const std::array<std::int32_t, food_code::kSpecies>& heads, bool witnesses);
     // The same between two houses of ours (scale A, 3b): `house` complains
-    // about `accused` for a cause inside (not theft, revenge or fire).
+    // about `accused` for a cause inside (not theft, revenge or fire);
+    // `who` and `whom` as in Conflict (the insult at a feast: who offended whom).
     std::uint32_t open_test_house_conflict(World& world, std::uint8_t cause, PersonId house, PersonId accused,
-                                           std::uint8_t weight, bool witnesses);
+                                           std::uint8_t weight, bool witnesses, PersonId who = kNobody,
+                                           PersonId whom = kNobody);
     // Test hook: closes an open conflict today with `outcome` (as if drawn;
     // «se va» that cannot happen breaks). False if it is not open. `quelled`:
     // a «se apaga» inside drawn from a fight's weight (P802).
@@ -500,10 +515,16 @@ public:
     // The weights of every outcome for `c` in its next moment, as it would be
     // drawn today (0 for the outcomes of other moments). Read-only.
     std::array<Fixed, conflict_code::kOutcomes> step_weights(const World& world, const Conflict& c) const;
-    // QA 1 of 3b (P800): whether «se va» can be drawn for `c` today: the
-    // castro is older than se_va_desde_dias and the pair's distrust before
-    // this conflict reaches se_va_recelo_min.
+    // QA 1 of 3b (P800, P934): whether «se va» can be drawn for `c` today:
+    // the castro is older than se_va_desde_dias and the pair has its ladder.
     bool leave_ladder(const World& world, const Conflict& c) const;
+    // The ladder between houses `a` and `b` as of `today` (P934-P936; one
+    // definition for the draw, `gente` and the line of the leaving): the
+    // closed conflicts between them other than `except`, each step closed at
+    // most se_va_escalera_anios ago and, if `ripe`, at least
+    // se_va_escalera_dias_min ago; a peace (agreement, compensation, oath or
+    // settled) wipes the steps closed before it or on its day. Read-only.
+    Ladder ladder_of(PersonId a, PersonId b, std::int64_t today, bool ripe, std::uint32_t except = 0) const noexcept;
 
     // What the neighbours read (yesterday's, computed when this system ran).
     // Open conflicts with our castro plus open accounts after a break.
@@ -524,9 +545,6 @@ public:
     std::span<const Grudge> grudges() const noexcept { return grudges_; }
     // 3b: the distrust between two houses of ours today (0-100), the parts.
     std::int32_t distrust_houses(PersonId a, PersonId b, std::int64_t today) const noexcept;
-    // The same without the parts of conflict `except` (P800: the distrust
-    // before a conflict, the ladder of «se va»).
-    std::int32_t distrust_houses_before(PersonId a, PersonId b, std::int64_t today, std::uint32_t except) const noexcept;
     // QA 1 of 3b (ADR 0063 §18.1): the last fight of each pair of houses
     // (P802), the men who offended at a feast (P803) and the houses careful
     // with their herders (P804).

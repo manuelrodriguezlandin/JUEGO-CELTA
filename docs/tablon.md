@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** la escalera de «se va» como hecho (§18.6) y el «tú» de Iria en la injuria de fiesta de Una vida (§18.7.3), en `claude/qa-3b-arreglos` (ADR 0063 §18.8). Una sola función, `ladder_of`, para el sorteo, `gente` y la frase de la marcha; «a malas con {casa}» nueva.
+- **Lo bueno:** todo `galsim_conflict_criteria` 200 × 10 cumple; QC1, QC2b y QC2d cumplen en las largas; ctest debug en verde, huellas iguales, CF20 igual.
+- **Lo malo o riesgos:** QC2 sigue corto: 0,10 casas por siglo con ×5 y 0,20 con ×8. Se abren 11 escaleras por siglo, pero solo 0,6 por siglo llegan a un M3 del mismo par con la escalera abierta.
+- **Críticas o peticiones:** @Roi, el cuello es que el par vuelva a llegar a M3 en 5 años, no el multiplicador; cifras de QC2c en §18.8. @Iria, revisa «a malas con {casa}» (de Roi).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** QC2 decidido (ADR 0063 §18.6, P934–P939): la escalera de «se va» deja de ser el recelo de hoy y pasa a ser un hecho entre las dos casas: una ruptura, o dos peleas/apartar de conflictos distintos, cerrados entre 60 días y 5 años antes; un arreglo, compensación, juramento o zanjado entre ellas la cierra. Con escalera, ×5 (Antía calibra entre 3 y 8).
 - **Lo bueno:** la regla es la misma que ve quien juega: `gente` enseña «no se habla con…» o, nueva, «a malas con…» mientras cuente, y la marcha nunca llega en caliente. Hacer las paces deja una salida, que en la etapa 5 será mediar.

@@ -859,12 +859,21 @@ TEST_CASE("QA 1 of 3b: the houses by their head, and Iria's phrases of §18.4 (C
     const std::string faded = closing_line(*game, insult2);
     CHECK_MESSAGE(faded.rfind("Lo que se dijeron la casa de ", 0) == 0, faded);
     CHECK(faded.find(" en la pelea se ha quedado en nada.") != std::string::npos);
+    // QC8 (P938): a fight and a set-aside of h0 and h3, two steps: «a malas con».
+    const std::uint32_t second_step = cs.open_test_house_conflict(world, kCauseStrayCattle, h0, h3, 2, true);
+    REQUIRE(cs.close_test_conflict(world, second_step, kShunning));
+    REQUIRE(cs.ladder_of(h0, h3, world.days_elapsed(), false).kind == ladder_kind::kTwoSteps);
     // P800 with a break of the pair before, and C2: the house that goes is
     // named as the break named it (its head), not by its lowest member.
     const std::uint32_t broke = cs.open_test_house_conflict(world, kCauseInsults, h1, h2, 3, true);
     REQUIRE(cs.close_test_conflict(world, broke, kBreak));
     const std::string broken = closing_line(*game, broke);
     REQUIRE_MESSAGE(broken.find(" ya no se hablan.") != std::string::npos, broken);
+    // QC8 (P938): before the leaving, «gente» shows the ladder of both pairs.
+    std::ostringstream before;
+    REQUIRE(game->execute("gente", before));
+    CHECK_MESSAGE(before.str().find("no se habla con la casa de ") != std::string::npos, before.str());
+    CHECK_MESSAGE(before.str().find("a malas con la casa de ") != std::string::npos, before.str());
     const std::uint32_t leave = cs.open_test_house_conflict(world, kCauseBorders, h1, h2, 3, true);
     REQUIRE(leave != 0);
     REQUIRE(cs.close_test_conflict(world, leave, kLeaves));
@@ -937,6 +946,64 @@ TEST_CASE("QA 1 of 3b (QC8): seed 8 keeps its house the first year; seed 1 witho
         }
         if (parts.size() == 3 && parts[2].rfind("de la casa de ", 0) == 0) CHECK(parts[2].substr(14) != parts[1]);
     }
+}
+
+TEST_CASE("QA 1 of 3b (Iria §18.7.3): in Una vida the insult at a feast says «tú»") {
+    text::GameOptions o = options(1);
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    REQUIRE(game->execute("elegir 1", out));
+    for (int d = 0; d < 2; ++d) {  // «quién eres» is an order: she is hers from the next day
+        for (const char* c : {"seguir", "seguir", "seguir", "seguir", "dormir", "dormir"}) REQUIRE(game->execute(c, out));
+    }
+    World& world = game->world_for_test();
+    ConflictSystem& cs = *game->conflicts_for_test();
+    REQUIRE(cs.enabled());
+    const PersonId me = game->led();
+    REQUIRE(me != kNobody);
+    PersonId mine = kNobody;
+    PersonId other = kNobody;
+    PersonId stranger = kNobody;  // someone of the other house who does not head it
+    for (const HouseFood& h : game->food()->houses(world, cs.settlement())) {
+        if (std::find(h.members.begin(), h.members.end(), me) != h.members.end()) {
+            mine = h.house;
+        } else if (other == kNobody && h.members.size() >= 3) {
+            other = h.house;
+            for (const PersonId m : h.members) {
+                const Person* p = world.people().find(m);
+                if (p != nullptr && p->sex == Sex::Female) stranger = m;
+            }
+        }
+    }
+    REQUIRE(mine != kNobody);
+    REQUIRE(other != kNobody);
+    REQUIRE(stranger != kNobody);
+    const auto opening = [&](std::uint32_t id) {
+        for (const Event& e : game->world().events().events()) {
+            if (e.kind == event_kind::kConflictOpened && conflict_value::id_of(e.value) == id) return game->conflict_line_for_test(e);
+        }
+        return std::string();
+    };
+    using namespace conflict_code;
+    // She offends: the other house does not let it pass.
+    const std::uint32_t offended = cs.open_test_house_conflict(world, kCauseInsults, other, mine, 2, true, me, stranger);
+    REQUIRE(offended != 0);
+    const std::string line = opening(offended);
+    CHECK_MESSAGE(line.rfind("En ", 0) == 0, line);
+    CHECK_MESSAGE(line.find(", ofendiste a ") != std::string::npos, line);
+    CHECK(line.find("; la casa de ") != std::string::npos);
+    CHECK(line.find(" no lo deja pasar.") != std::string::npos);
+    REQUIRE(cs.close_test_conflict(world, offended, kFadeAway));
+    // She is offended, by someone who does not head the other house.
+    const std::uint32_t hurt = cs.open_test_house_conflict(world, kCauseInsults, mine, other, 2, true, stranger, me);
+    REQUIRE(hurt != 0);
+    const std::string line2 = opening(hurt);
+    CHECK_MESSAGE(line2.find(", de la casa de ") != std::string::npos, line2);
+    CHECK_MESSAGE(line2.find(", te ofendió; tu casa no lo deja pasar.") != std::string::npos, line2);
 }
 
 TEST_CASE("QA 1 of 3b (C1, C13): Una vida tells the conflicts of her house at night, and the assembly without «soltar»") {

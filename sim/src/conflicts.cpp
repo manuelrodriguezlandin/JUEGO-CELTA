@@ -221,7 +221,45 @@ bool ConflictSystem::leave_ladder(const World& world, const Conflict& c) const {
     const std::int64_t today = world.days_elapsed();
     const Settlement* castro = world.settlements().find(settlement_);
     if (castro != nullptr && today - castro->founded_day < p.leave_from_days) return false;
-    return distrust_houses_before(c.house, c.accused, today, c.id) >= p.leave_distrust_min;
+    return ladder_of(c.house, c.accused, today, true, c.id).open();
+}
+
+Ladder ConflictSystem::ladder_of(PersonId a, PersonId b, std::int64_t today, bool ripe, std::uint32_t except) const noexcept {
+    using namespace conflict_code;
+    const ConflictParams& p = data_.params;
+    const std::int64_t window = static_cast<std::int64_t>(p.ladder_years) * kDaysPerYear;
+    const auto pair = [&](const Conflict& c) {
+        return c.inside() && !c.open() && c.id != except && c.closed <= today &&
+               ((c.house == a && c.accused == b) || (c.house == b && c.accused == a));
+    };
+    // The last peace between them up to today (P936).
+    std::int64_t peace = -1;
+    for (const Conflict& c : conflicts_) {
+        if (!pair(c)) continue;
+        if (c.outcome == kAgreement || c.outcome == kCompensation || c.outcome == kOath || c.outcome == kSettled) {
+            peace = std::max(peace, c.closed);
+        }
+    }
+    Ladder breaks;
+    Ladder steps;
+    std::int32_t grave = 0;
+    for (const Conflict& c : conflicts_) {
+        if (!pair(c) || c.closed <= peace || today - c.closed > window) continue;
+        if (ripe && today - c.closed < p.ladder_min_days) continue;
+        if (c.outcome == kBreak) {
+            breaks.kind = ladder_kind::kBreak;
+            breaks.last_step = std::max(breaks.last_step, c.closed);
+        } else if (c.outcome == kFight || c.outcome == kShunning) {
+            ++grave;
+            steps.last_step = std::max(steps.last_step, c.closed);
+        }
+    }
+    if (breaks.open()) {
+        breaks.last_step = std::max(breaks.last_step, steps.last_step);
+        return breaks;
+    }
+    if (grave >= 2) steps.kind = ladder_kind::kTwoSteps;
+    return steps.open() ? steps : Ladder{};
 }
 
 bool ConflictSystem::pair_fought(PersonId a, PersonId b, std::int64_t today) const noexcept {
@@ -513,7 +551,8 @@ std::uint32_t ConflictSystem::open_test_conflict(World& world, std::uint8_t caus
 }
 
 std::uint32_t ConflictSystem::open_test_house_conflict(World& world, std::uint8_t cause, PersonId house,
-                                                       PersonId accused, std::uint8_t weight, bool witnesses) {
+                                                       PersonId accused, std::uint8_t weight, bool witnesses,
+                                                       PersonId who, PersonId whom) {
     if (!enabled_ || cause >= conflict_code::kCauses || cause == conflict_code::kCauseTheft ||
         cause == conflict_code::kCauseRevenge || cause == conflict_code::kCauseFire || weight < 1 ||
         weight > conflict_code::kWeights || house == kNobody || accused == kNobody || house == accused) {
@@ -527,6 +566,8 @@ std::uint32_t ConflictSystem::open_test_house_conflict(World& world, std::uint8_
     c.neighbour = 0;
     c.weight = weight;
     c.witnesses = witnesses;
+    c.who = who;
+    c.whom = whom;
     const std::uint32_t id = open_conflict(world, std::move(c));
     refresh_open(world.days_elapsed());
     return id;
@@ -1257,19 +1298,6 @@ std::int32_t ConflictSystem::distrust_houses(PersonId a, PersonId b, std::int64_
     std::int64_t sum = 0;
     for (const HouseGrudge& g : house_grudges_) {
         if (g.a != lo || g.b != hi || g.until <= today) continue;
-        const std::int64_t left = std::min(g.until - today, g.until - g.from);
-        sum += static_cast<std::int64_t>(g.amount) * left / (g.until - g.from);
-    }
-    return static_cast<std::int32_t>(std::min<std::int64_t>(100, sum));
-}
-
-std::int32_t ConflictSystem::distrust_houses_before(PersonId a, PersonId b, std::int64_t today,
-                                                   std::uint32_t except) const noexcept {
-    const PersonId lo = std::min(a, b);
-    const PersonId hi = std::max(a, b);
-    std::int64_t sum = 0;
-    for (const HouseGrudge& g : house_grudges_) {
-        if (g.a != lo || g.b != hi || g.until <= today || g.conflict == except) continue;
         const std::int64_t left = std::min(g.until - today, g.until - g.from);
         sum += static_cast<std::int64_t>(g.amount) * left / (g.until - g.from);
     }
