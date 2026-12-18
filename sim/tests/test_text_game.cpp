@@ -653,7 +653,7 @@ TEST_CASE("The command after its QA 2: the rival's own words, every close while 
             const auto verdict = static_cast<std::uint32_t>(e.value & 0xFF);
             const auto why = static_cast<std::uint32_t>((e.value >> 8) & 0xFF);
             const std::int64_t times = (e.value >> 40) & 0xFF;
-            if (((e.value >> 16) & 0xFF) < static_cast<std::uint64_t>(p.rival_resentment)) ++resentful;
+            if (((e.value >> 16) & 0xFF) < static_cast<std::int64_t>(p.rival_resentment)) ++resentful;
             if (verdict != prestige_code::kVerdictWell && times >= 1) ++commanded;
             if (verdict == prestige_code::kVerdictBad && times == 1) ++commanded_and_bad_otherwise;
             CHECK(((why & prestige_code::kWhyCommanded) == 0 || times == 1));
