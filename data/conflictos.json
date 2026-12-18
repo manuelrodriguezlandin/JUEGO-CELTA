@@ -201,7 +201,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Arreglo entre las casas. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
-        "A": 1.1,
+        "A": 1.15,
         "B": 1.4,
         "C": 2.2
       }
@@ -222,7 +222,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Mediación y compensación (o deslinde). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
-        "A": 0.8,
+        "A": 0.75,
         "B": 1.23,
         "C": 1.19
       }
@@ -1152,7 +1152,7 @@
       "id": "ganado_ajeno_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.00325,
+      "valor": 0.0038,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por pastor y día de turno de pastoreo con sembrados (meses_mas de la causa): el rebaño entra en el sembrado de otra casa (P724; cuenta a mano de Roi, ≈ 1 al año)."
@@ -1188,7 +1188,7 @@
       "id": "lindes_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.0006,
+      "valor": 0.0005,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por casa y día que labra o siembra en un sitio donde otra casa también tiene campo: riñen por la linde (P724)."
@@ -1224,7 +1224,7 @@
       "id": "trabajo_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.09,
+      "valor": 0.08,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por casa que no llega a trabajo_parte_min, al cambiar de estación (P724)."
@@ -1300,6 +1300,15 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Días que una casa queda apartada (P728)."
+    },
+    {
+      "id": "abiertos_castro_max",
+      "tipo": "parametro",
+      "unidad": "conflictos",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Tope de conflictos abiertos a la vez con el castro (A, B y C, CF12): una causa de dentro que llega con el tope lleno queda en lo que ha pasado (suceso 67) sin abrir (provisional técnico de la 3b)."
     }
   ]
 }

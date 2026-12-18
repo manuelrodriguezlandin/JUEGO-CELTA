@@ -296,6 +296,11 @@ std::uint32_t ConflictSystem::open_conflict(World& world, Conflict c) {
             old.repeat = static_cast<std::uint8_t>(std::min(2, old.repeat + 1));
             return 0;
         }
+        // CF12: a cause inside does not open beyond abiertos_castro_max open
+        // with the castro (the few open ones; thefts and revenges still open).
+        std::int32_t ours = 0;
+        for (const std::uint32_t id : open_) ours += conflicts_[id - 1].house != kNobody ? 1 : 0;
+        if (ours >= p.inside_open_max) return 0;
     }
     // P714: at most conflictos_abiertos_max open between the same parties; one
     // more joins the oldest of a theft or revenge (its heads and the higher

@@ -204,6 +204,7 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
     // houses for one cause.
     std::vector<std::int64_t> all_at(open_at.size(), 0);
     for (const Conflict& k : cs.conflicts()) {
+        if (k.house == kNobody) continue;  // with us (between neighbours is news)
         const std::int64_t from = std::max<std::int64_t>(0, k.opened - start);
         const std::int64_t to = std::min<std::int64_t>((k.open() ? end + 1 : k.closed) - start, static_cast<std::int64_t>(all_at.size()));
         for (std::int64_t d = from; d < to; ++d) ++all_at[static_cast<std::size_t>(d)];
@@ -605,7 +606,7 @@ int main(int argc, char** argv) {
         no_fight = 100.0 - pct(calm.a_out[conflict_code::kFight], calm.a_closed);
         std::printf("\n  CF4 A sin pelea: %.1f %% (>= 90)\n", no_fight);
         all_mean = calm.days > 0 ? static_cast<double>(calm.all_open_days) / static_cast<double>(calm.days) : 0.0;
-        std::printf("  CF12 abiertos a la vez (A, B y C): media %.2f, máximo %lld; días con dos entre las mismas casas por la "
+        std::printf("  CF12 abiertos a la vez con nosotros (A, B y C): media %.2f, máximo %lld; días con dos entre las mismas casas por la "
                     "misma causa: %lld\n",
                     all_mean, static_cast<long long>(calm.all_open_max), static_cast<long long>(calm.dup_days));
         med_year = per_year(calm.mediations, calm.years);

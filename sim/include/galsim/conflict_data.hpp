@@ -370,6 +370,7 @@ struct ConflictParams {
     std::int32_t light_gift_days = 0;  // regalo_leve_dias
     std::int32_t compensation_2_days = 0;  // compensacion_2_dias
     std::int32_t shunning_days = 0;  // apartar_dias
+    std::int32_t inside_open_max = 0;  // abiertos_castro_max (CF12)
 };
 
 struct ConflictData {

@@ -240,7 +240,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
             }
             if (e.kind == event_kind::kCompensationPaid) {
                 const auto what = static_cast<std::uint8_t>((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF);
-                if (what == conflict_value::kReturned || what == conflict_value::kOffence) {
+                if (what == conflict_value::kReturned || what == conflict_value::kOffence || what == conflict_value::kInside) {
                     for (std::size_t k = 0; k < kS; ++k) {
                         if (((static_cast<std::uint64_t>(e.value) >> (8 * k)) & 0xFF) != 0) {
                             g.back_since_autumn = static_cast<std::uint8_t>(g.back_since_autumn | (1U << k));

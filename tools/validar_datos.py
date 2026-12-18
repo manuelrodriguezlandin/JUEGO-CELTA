@@ -2355,6 +2355,7 @@ CONFLICT_PARAMETERS = {
     "regalo_leve_dias": ("dias", 0, 365, "int"),
     "compensacion_2_dias": ("dias", 0, 365, "int"),
     "apartar_dias": ("dias", 1, 3650, "int"),
+    "abiertos_castro_max": ("conflictos", 1, 20, "int"),
 }
 
 WAR_PARAMETERS = {

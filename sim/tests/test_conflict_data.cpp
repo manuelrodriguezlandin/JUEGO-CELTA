@@ -127,7 +127,9 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     CHECK(d.params.settle_price_life == 25);
     CHECK(d.params.vote_kin_stance == Fixed::ratio(1, 2));
     CHECK(d.params.vote_party_pull == Fixed::zero());
-    CHECK(d.params.revenge_small_heads == 2);  // P750
+    CHECK(d.params.revenge_small_heads == 2);
+    CHECK(d.params.inside_open_max == 5);
+    CHECK(d.params.shunning_days == 365);
     CHECK(d.params.neighbour_mediates == Fixed::ratio(15, 100));  // P752
 
     const auto parse = [](const std::string& text) { return conflicts_from_json(parsed(text)); };

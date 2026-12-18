@@ -277,6 +277,7 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"regalo_leve_dias", "dias", &ConflictParams::light_gift_days, nullptr, 0, 365},
     {"compensacion_2_dias", "dias", &ConflictParams::compensation_2_days, nullptr, 0, 365},
     {"apartar_dias", "dias", &ConflictParams::shunning_days, nullptr, 1, 3650},
+    {"abiertos_castro_max", "conflictos", &ConflictParams::inside_open_max, nullptr, 1, 20},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
