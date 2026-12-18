@@ -168,3 +168,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## 18-12 (C1 3b de Roi y G9 del ganado)
 - 3b apta con cambios (rama `claude/c1-etapa3b-iria`); biblia coop. §9.11 y residencia §4.6. Vigilar: `{sitio}` lleva artículo (concordancia y «de el»); vezeira del Hierro [SIN VERIFICAR]; *termini* romanos; legítima/mejora solo en diseño.
 - G9: el rebaño es de la casa; la parte de un menor no es herencia (vuelve a su casa o sigue al progenitor). «Hermana de padre/de madre» para medio hermanos. Memoria por encima de 150 líneas: resumir lo del 16–17-12 en la próxima sesión.
+
+## 18-12 (frases de la QA 1 del ganado, rama claude/ganado-qa1-iria)
+- Apto con cambios. Fechas como «15 de octubre» en el parte valen: es voz del juego (guía de habla §1), no habla de personajes.
+- Vigilar: «lechona» = cerdita que aún mama (las que se guardan en otoño: «cerdas jóvenes»); concordancia de listas mixtas (vacas y cerdos → «pocas vacas y pocos cerdos»); «el castro se rehace» por «el rebaño»; frases que afirman una causa que el núcleo no sabe («hay menos gente que antes»).
+- P747: mi «edad de unirse» = `edad_minima_union` (18), no `edad_adulta` (16). Acepté 16 como provisional.

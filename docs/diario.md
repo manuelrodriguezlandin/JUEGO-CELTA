@@ -36,7 +36,13 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **Roi prepara la etapa 3 de C1** (P709–P721) y la mide con un parche de prueba: las vacas pasan al 68 %.
   - **Iria:** la cabeza menor «por la ofensa» queda como reconstrucción por analogía con Tácito (*Germ.* 12), siempre una sola cabeza y nunca un múltiplo de lo robado. También reescribe las frases.
   - Todo en main (27a8ab8, ctest 10/10).
-- **Sigue:** Antía programa la etapa 3a de C1. Ninguna pregunta abierta al director.
+- **Mañana temprano del 18 (3:15–6:10):**
+  - **Antía, etapa 3a de C1, en main:** las vacas con vecinos pasan del 30 % al 59 % por boca. Roi ajusta la venganza (P750: 2 cabezas menores, nunca una vaca), CF23, la mediación y G9 (P750–P753). Iria corrige tres concordancias.
+  - **Uxía, QA 1 del ganado:** «el ganado habla sin enseñar nada». Roi decide P740–P747 y Antía lo programa (orden `ganado`, parte que cuadra con la norma 109, herencia con número).
+  - **Iria:** el ganado es de la casa (P747); nueve correcciones de texto, «cerdas jóvenes» en lugar de «lechonas».
+  - **Roi:** «al límite» para G10 (P754) y menor = menos de 18 años (P756).
+  - **Roi prepara la 3b** (P722–P733), revisada por Iria.
+- **Sigue:** Antía, ajustes de la 3a y la 3b en `conflictos-e3b`, y el cierre de los arreglos del ganado en `ganado-qa1-final`. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 

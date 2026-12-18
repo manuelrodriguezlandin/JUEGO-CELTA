@@ -93,6 +93,8 @@ TEST_CASE("Herd ledger: deaths, moves and weddings balance to the raw unit; no h
     std::int64_t inherited = 0;
     std::int64_t dowries_out = 0;
     std::int64_t dowries_in = 0;
+    std::int64_t family = 0;
+    const std::int32_t adult_age = s.agenda->data().params.adult_age;
     for (std::int64_t d = 0; d < 12 * kDaysPerYear; ++d) {
         world.step_days(1);
         const std::int32_t doy = world.date().day_of_year;
@@ -109,6 +111,17 @@ TEST_CASE("Herd ledger: deaths, moves and weddings balance to the raw unit; no h
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) CHECK(l.died_lost[k] == 0);  // the castro is never empty here
         for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
             if (e.kind == event_kind::kHerdInherited) {
+                // P747: a child's part is never told; P742: the usual chain, from a whole head.
+                const Person& who = world.people().all()[e.subject - 1];
+                CHECK(People::age_years(who, e.day) >= adult_age);
+                if (herd_value::how(e.value) == herd_value::kToFamily) {
+                    ++family;
+                    std::int64_t whole = 0;
+                    for (std::size_t k = 0; k < food_code::kSpecies; ++k) whole += herd_value::heads(e.value, k);
+                    CHECK(whole > 0);
+                    CHECK(world.people().all()[e.object - 1].home == s.founded);
+                    continue;
+                }
                 ++inherited;
                 // The kin is at most a first cousin, a great-aunt or a grand-nephew away.
                 if (herd_value::how(e.value) == herd_value::kToKin) {
@@ -126,7 +139,8 @@ TEST_CASE("Herd ledger: deaths, moves and weddings balance to the raw unit; no h
         last = l;
     }
     MESSAGE("12 years: " << inherited << " shares to kin or the castro, " << dowries_out << " dowries out, "
-                         << dowries_in << " in");
+                         << dowries_in << " in, " << family << " to the family (P742)");
+    CHECK(family > 0);
     CHECK(inherited > 0);
     CHECK(dowries_out > 0);
     CHECK(dowries_in > 0);
@@ -147,9 +161,24 @@ TEST_CASE("Rebuilding (P694, P704): below the level every house of the castro ke
     // (slaughtered later): the same mark in every house.
     constexpr std::uint8_t kSelected = (1U << food_code::kCattle) | (1U << food_code::kSheep) | (1U << food_code::kGoat);
     for (const HouseFood& h : before) CHECK((h.rebuilding & kSelected) == kSelected);
+    // P740: the view says the same, and what tomorrow will do.
+    const HerdView view = food.herd_view(world, s.founded);
+    REQUIRE(view.on);
+    CHECK((view.rebuilding & kSelected) == kSelected);
+    CHECK(view.surplus == 0);
+    CHECK(view.norm109 == 0);
+    CHECK(view.next_day[food_code::kCattle] == world.days_elapsed() + 1);
+    CHECK(view.next_day[food_code::kPig] > world.days_elapsed() + 1);
+    CHECK(view.houses.size() == before.size());
+    CHECK((view.above_usual & kSelected) == 0);  // rebuilding without the 109 is below s
+    for (const std::size_t k : {food_code::kCattle, food_code::kSheep, food_code::kGoat}) {
+        CHECK(view.per_mille[k] < 900);
+        CHECK(view.rate[k] < view.usual[k]);
+    }
     world.step_days(1);
     REQUIRE(world.date().day_of_year == data.params.day_selection);
     const std::vector<HouseFood> after = food.houses(world, s.founded);
+    const std::array<std::int64_t, food_code::kSpecies> left = heads_of(after);
     std::int64_t castro_lines = 0;
     for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
         if (e.kind == event_kind::kHerdSurplus) FAIL("no surplus after the cut");
@@ -158,6 +187,13 @@ TEST_CASE("Rebuilding (P694, P704): below the level every house of the castro ke
         CHECK(e.subject == kNobody);  // one line for the castro, no house went short
         CHECK(herd_value::short_of(e.value) == 0);
         CHECK(herd_value::kept_of(e.value) == kSelected);
+        // P741, P744: no 109, no rate above s, and the heads left.
+        CHECK(herd_value::has_detail(e.value));
+        CHECK(herd_value::norm_of(e.value) == 0);
+        CHECK(herd_value::above_usual_of(e.value) == 0);
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+            CHECK(herd_value::left_of(e.value, k) == Fixed::from_raw(left[k]).round_int());
+        }
         ++castro_lines;
     }
     CHECK(castro_lines == 1);
@@ -201,7 +237,8 @@ TEST_CASE("Surplus (P704): above 120 % of the level every house slaughters the r
         if (e.kind != event_kind::kHerdSurplus) continue;
         CHECK(e.subject == kNobody);
         CHECK(e.object == s.founded);
-        CHECK(e.value == kSelected);
+        CHECK(herd_value::species_of(e.value) == kSelected);
+        CHECK(herd_value::above_usual_of(e.value) == kSelected);  // a surplus slaughters above s
         ++lines;
     }
     CHECK(lines == 1);
@@ -287,4 +324,44 @@ TEST_CASE("The herd of the house is deterministic and survives save, load and co
     c.world->step_days(3 * kDaysPerYear);
     CHECK(c.world->state_hash() == a.world->state_hash());
     CHECK(*c.food->herd_ledger(c.founded) == *a.food->herd_ledger(a.founded));
+}
+
+TEST_CASE("Norm 109 (P741): «Sacrificar más» while the castro rebuilds; the view and the event agree") {
+    FoundingSetup s = founding(11);
+    World& world = *s.world;
+    FoodSystem& food = *s.food;
+    const FoodData& data = food.data();
+    world.step_days(200);
+    step_to_eve_of(world, data.params.day_selection);
+    OrderRequest req;
+    req.kind = kTestFoodNorm;
+    req.target = s.founded;
+    req.params = {order_kind::kWinteringStock, 10, 0, 0};
+    req.day = world.days_elapsed() + 1;
+    REQUIRE(world.submit_test_order(req) != kNoOrder);
+    food.scale_herds_for_test(world, s.founded, Fixed::ratio(2, 3));
+    const HerdView view = food.herd_view(world, s.founded);
+    constexpr std::uint8_t kSelected = (1U << food_code::kCattle) | (1U << food_code::kSheep) | (1U << food_code::kGoat);
+    CHECK((view.rebuilding & kSelected) == kSelected);
+    world.step_days(1);
+    REQUIRE(world.date().day_of_year == data.params.day_selection);
+    // After the selection, the next slaughter is the pigs', with the norm still in force.
+    const HerdView today = food.herd_view(world, s.founded);
+    CHECK(today.norm109 == 10);
+    CHECK(today.next_day[food_code::kPig] < today.next_day[food_code::kCattle]);
+    bool found = false;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind != event_kind::kHerdRebuild || e.subject != kNobody) continue;
+        found = true;
+        CHECK(herd_value::norm_of(e.value) == 10);
+        // Cattle: 1 - (1 + 0.033)(1 - 0.15) + 0.10 = 0.222 > 0.15.
+        CHECK((herd_value::above_usual_of(e.value) & (1U << food_code::kCattle)) != 0);
+        for (const std::size_t k : {food_code::kCattle, food_code::kSheep, food_code::kGoat}) {
+            const SpeciesFood& sp = data.species[k];
+            const Fixed rate = Fixed::one() - (Fixed::one() + sp.max_growth) * (Fixed::one() - sp.slaughter_share) +
+                               Fixed::ratio(10, 100);
+            CHECK(((static_cast<unsigned>(herd_value::above_usual_of(e.value)) >> k) & 1U) == (rate > sp.slaughter_share ? 1U : 0U));
+        }
+    }
+    CHECK(found);
 }

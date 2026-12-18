@@ -202,6 +202,7 @@ struct FoodParams {
     Fixed rebuild_threshold;        // umbral_rehacer_rebano
     std::int32_t rebuild_want_days = 30;  // dias_falta_rebano
     Fixed surplus_threshold;        // umbral_excedente_rebano (P704)
+    Fixed limit_margin;             // margen_limite_rebano (P754)
 };
 
 struct ClimateParams {
@@ -353,6 +354,11 @@ inline constexpr std::uint8_t kToCastro = 2;  // kHerdInherited: the castro give
 inline constexpr std::uint8_t kOut = 1;       // kHerdDowry: taken out
 inline constexpr std::uint8_t kIn = 2;        // kHerdDowry: brought in
 inline constexpr std::uint8_t kLeft = 3;      // kHerdDowry: a house that left by a conflict took it all (ADR 0063 §12.1.7)
+// kHerdInherited (P742): the usual chain (partner, parents, children,
+// siblings), only for an adult with a whole head or more.
+inline constexpr std::uint8_t kToFamily = 3;
+// kHerdInherited with kToFamily: the heir lived in the same house (P742).
+inline constexpr std::int64_t kSameHouse = std::int64_t{1} << 56;
 constexpr std::int64_t pack(const std::array<std::int64_t, food_code::kSpecies>& whole, std::uint8_t how) noexcept {
     std::uint64_t v = std::uint64_t{how} << 48;
     for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
@@ -374,6 +380,34 @@ constexpr std::int64_t rebuild(std::uint8_t kept, std::uint8_t short_of_food) no
 }
 constexpr std::uint8_t kept_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>(value & 0xF); }
 constexpr std::uint8_t short_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>((value >> 8) & 0xF); }
+// The castro's events of a slaughter day (kHerdRebuild and kHerdSurplus with
+// subject 0; P741, P744): bits 0-3 the species (kept or surplus), bits 4-7
+// those whose rate, with the norm 109 in force, is above the usual share s,
+// bit 12 set (the fields below exist), bits 16-23 the norm 109 in points +
+// 128, bits 24-63 the whole heads of each species left after the slaughter
+// (10 bits each, capped at 1023). Events recorded before P741 have only the
+// species: has_detail() is false.
+inline constexpr std::int64_t kDetail = std::int64_t{1} << 12;
+constexpr std::int64_t castro_day(std::uint8_t species, std::uint8_t above_usual, std::int64_t norm109,
+                                  const std::array<std::int64_t, food_code::kSpecies>& whole_left) noexcept {
+    const std::int64_t n = norm109 < -128 ? -128 : norm109 > 127 ? 127 : norm109;
+    std::uint64_t v = static_cast<std::uint64_t>(species & 0xFU) | (static_cast<std::uint64_t>(above_usual & 0xFU) << 4) |
+                      static_cast<std::uint64_t>(kDetail) | (static_cast<std::uint64_t>(n + 128) << 16);
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+        const std::int64_t h = whole_left[k] < 0 ? 0 : whole_left[k] > 1023 ? 1023 : whole_left[k];
+        v |= static_cast<std::uint64_t>(h) << (24 + 10 * k);
+    }
+    return static_cast<std::int64_t>(v);
+}
+constexpr std::uint8_t species_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>(value & 0xF); }
+constexpr std::uint8_t above_usual_of(std::int64_t value) noexcept { return static_cast<std::uint8_t>((value >> 4) & 0xF); }
+constexpr bool has_detail(std::int64_t value) noexcept { return (value & kDetail) != 0; }
+constexpr std::int64_t norm_of(std::int64_t value) noexcept {
+    return has_detail(value) ? static_cast<std::int64_t>((static_cast<std::uint64_t>(value) >> 16) & 0xFFU) - 128 : 0;
+}
+constexpr std::int64_t left_of(std::int64_t value, std::size_t species) noexcept {
+    return static_cast<std::int64_t>((static_cast<std::uint64_t>(value) >> (24 + 10 * species)) & 0x3FFU);
+}
 }  // namespace herd_value
 
 // A house as the food sees it (the last day processed).
@@ -400,6 +434,46 @@ struct HouseFood {
     std::int64_t units_x100 = 0;  // consumption units of the house x 100
     // Weeks of food (P109): stores without seed / weekly need at full ration, in tenths.
     std::int64_t weeks_x10() const noexcept;
+};
+
+// The herd of a castro as the food would decide it at its next slaughter day
+// (P740, P745; FoodSystem::herd_view): the same reckoning as the selection
+// and the pig slaughter, read-only, for the text's card, `gente`, the
+// assembly and the test view.
+struct HerdView {
+    bool on = false;
+    std::int64_t units_x100 = 0;                // consumption units of the castro x 100
+    std::array<Fixed, food_code::kSpecies> heads{};  // the castro's heads
+    std::array<Fixed, food_code::kSpecies> level{};  // heads per consumption unit (P694)
+    // Heads per unit over the level, in tenths of a percent (-1: unknown level).
+    std::array<std::int64_t, food_code::kSpecies> per_mille{};
+    std::uint8_t rebuilding = 0;   // bit k: below umbral_rehacer_rebano (P704)
+    std::uint8_t surplus = 0;      // bit k: above umbral_excedente_rebano
+    std::uint8_t above_usual = 0;  // bit k: the next rate, 109 summed, above s (P741)
+    // P754: bit k within margen_limite_rebano of umbral_rehacer_rebano
+    // (near_rebuild) or of umbral_excedente_rebano (near_surplus), both ends
+    // included. The autumn assembly calls these «al límite» and announces
+    // neither «pocas» nor «sobran» for them: a birth, a wedding or a death
+    // before the slaughter day may tip them either way.
+    std::uint8_t near_rebuild = 0;
+    std::uint8_t near_surplus = 0;
+    std::uint8_t at_limit() const noexcept { return static_cast<std::uint8_t>(near_rebuild | near_surplus); }
+    // What the assembly announces (P745, P754): the plan without the species at the limit.
+    std::uint8_t said_rebuilding() const noexcept { return static_cast<std::uint8_t>(rebuilding & ~at_limit()); }
+    std::uint8_t said_surplus() const noexcept { return static_cast<std::uint8_t>(surplus & ~at_limit()); }
+    std::int64_t norm109 = 0;      // points of the norm 109 in force (0 without it)
+    std::array<Fixed, food_code::kSpecies> base{};   // next rate of a house that did not go short, before the 109
+    std::array<Fixed, food_code::kSpecies> rate{};   // the same, 109 summed and kept in [0, 1]
+    std::array<Fixed, food_code::kSpecies> usual{};  // s of comida.json
+    std::array<std::int64_t, food_code::kSpecies> next_day{};  // world day of the next slaughter of each species
+    struct House {
+        PersonId house = kNobody;  // lowest member
+        std::vector<PersonId> members;
+        std::array<Fixed, food_code::kSpecies> heads{};
+        std::int64_t units_x100 = 0;
+        bool short_of_food = false;  // went short in dias_falta_rebano: slaughters as always
+    };
+    std::vector<House> houses;  // in house-id order
 };
 
 class FoodSystem final : public System {
@@ -504,6 +578,9 @@ public:
     // the day the food was switched on (zero: unknown, a game saved before
     // P694; the houses then never rebuild).
     std::array<Fixed, food_code::kSpecies> herd_level(SettlementId settlement) const noexcept;
+    // P740: the castro's herd and what its next slaughter day would do (empty
+    // `on` if the food is off there). Only on demand: O(people).
+    HerdView herd_view(const World& world, SettlementId settlement) const;
     // Test hook (G6 of galsim_herd_criteria): every share of `settlement`
     // keeps `factor` of its heads of every species (the rest just vanishes).
     void scale_herds_for_test(const World& world, SettlementId settlement, Fixed factor);
