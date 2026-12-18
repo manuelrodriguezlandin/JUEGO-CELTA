@@ -235,7 +235,13 @@ inline constexpr std::uint32_t kGrievance = 67;
 // 68 a house set aside (P728): subject = the house (its lowest member that
 // day), object = conflict id, value = 1 when it starts, 0 when it ends.
 inline constexpr std::uint32_t kSetAside = 68;
-inline constexpr std::uint32_t kLastConflictEvent = 69;  // 69 reserved
+// 69 the leaving announced (ADR 0063 §18.9, P942-P946): subject = the house
+// that talks of leaving, object = the other house (both as the conflicts
+// name them), value = conflict_value::warning (phase: warned, left, dropped,
+// cut by a peace or gone; the ladder's kind, the warning's number and the
+// days from the ladder's last step).
+inline constexpr std::uint32_t kLeaveWarning = 69;
+inline constexpr std::uint32_t kLastConflictEvent = 69;  // the line is full
 
 // The command of El común after its QA 1 (ADR 0062, P685-P689).
 // kCommandFailed: an order 750 that could not be carried out (P685: it is not

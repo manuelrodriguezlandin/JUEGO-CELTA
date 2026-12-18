@@ -153,6 +153,7 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         if (e.value != 0 || e.subject < 1) return {};
         return capital(conflict_house(static_cast<PersonId>(e.subject))) + " vuelve a contar para todos.";
     }
+    if (e.kind == event_kind::kLeaveWarning) return warning_line(e, *source, lived != nullptr ? *lived : world_);
     const Conflict* c = source->get(id);
     if (c == nullptr) return {};
     if (c->cause != conflict_code::kCauseTheft && c->cause != conflict_code::kCauseRevenge) {
@@ -352,37 +353,66 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
             // The one of the two that went (P729): the house whose people live elsewhere now.
             const Person* first = lived.people().find(c.house);
             const bool house_left = first != nullptr && first->home != castro_;
-            const PersonId gone = house_left ? c.house : c.accused;
-            const PersonId stays = house_left ? c.accused : c.house;
-            const Person* g = lived.people().find(gone);
-            const std::string where = g != nullptr ? settlement_name(g->home) : std::string("Alto do Castro");
-            // The house that went is no longer a house of ours: named by the head
-            // the assembly gave it that day (C2), among those who went with it.
-            std::vector<PersonId> went;
-            for (const Event& m : lived.events().between(e.day, e.day)) {
-                if (m.kind == event_kind::kMove && event_kind::move_reason_of(m.value) == event_kind::move_reason::kConflict) {
-                    went.push_back(static_cast<PersonId>(m.subject));
-                }
-            }
-            PersonId head = gone;
-            if (assembly_ != nullptr && !went.empty()) {
-                const PersonId h = assembly_->head_of(lived, went, e.day);
-                if (h != kNobody) head = h;
-            }
-            const std::string gone_name = "la casa de " + unique_name(head);
             // P800, P938 (Iria §18.4.4): the ladder, read from the same
             // definition as the core: a break before, or the two steps (all
             // that counts on that day, also what the draw did not wait for).
             const Ladder ladder = source.ladder_of(c.house, c.accused, c.closed, false, c.id);
-            if (ladder.kind == ladder_kind::kBreak) {
-                return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: con " + house_name(stays) +
-                       " ya no se hablaban, y no quieren seguir aquí.";
-            }
-            return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: después de todo lo de " +
-                   house_name(stays) + ", ya no quieren seguir aquí.";
+            return leaving_line(e.day, house_left ? c.house : c.accused, house_left ? c.accused : c.house, ladder.kind, lived);
         }
         default: return {};
     }
+}
+
+// The line of a house of ours that leaves (Iria §18.4.4), by «se va» of M3 or
+// after its warning (§18.9): `gone` and `stays` as the conflicts name them,
+// `kind` the ladder of that day.
+std::string TextGame::leaving_line(std::int64_t day, PersonId gone, PersonId stays, std::uint8_t kind, const World& lived) const {
+    // The house that went is no longer a house of ours: named by the head
+    // the assembly gave it that day (C2), among those who went with it.
+    std::vector<PersonId> went;
+    for (const Event& m : lived.events().between(day, day)) {
+        if (m.kind == event_kind::kMove && event_kind::move_reason_of(m.value) == event_kind::move_reason::kConflict) {
+            went.push_back(static_cast<PersonId>(m.subject));
+        }
+    }
+    const Person* g = lived.people().find(went.empty() ? gone : went.front());
+    const std::string where = g != nullptr && g->home != castro_ ? settlement_name(g->home) : std::string("Alto do Castro");
+    PersonId head = gone;
+    if (assembly_ != nullptr && !went.empty()) {
+        const PersonId h = assembly_->head_of(lived, went, day);
+        if (h != kNobody) head = h;
+    }
+    const std::string gone_name = "la casa de " + unique_name(head);
+    if (kind == ladder_kind::kBreak) {
+        return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: con " + conflict_house(stays) +
+               " ya no se hablaban, y no quieren seguir aquí.";
+    }
+    return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: después de todo lo de " + conflict_house(stays) +
+           ", ya no quieren seguir aquí.";
+}
+
+// Event 69 (ADR 0063 §18.9, P946; Iria §18.10): the news of the warning and,
+// if it ends in a leaving, the line of «se va». Nothing when it ends without
+// one (it would be noise) or a peace cuts it (the peace has its own line).
+std::string TextGame::warning_line(const Event& e, const ConflictSystem& source, const World& lived) const {
+    const std::uint8_t phase = conflict_value::warning_phase(e.value);
+    const auto gone = static_cast<PersonId>(e.subject);
+    const auto stays = static_cast<PersonId>(e.object);
+    if (phase == conflict_value::kWarnLeft) return leaving_line(e.day, gone, stays, conflict_value::warning_kind(e.value), lived);
+    if (phase != conflict_value::kWarned) return {};
+    // Named by today's members while the warning lives (who named the pair may be gone).
+    PersonId house = gone;
+    PersonId other = stays;
+    for (const LeaveWarning& w : source.leave_warnings()) {
+        if ((w.number & 0xFFFFU) != conflict_value::warning_number(e.value) || w.house != gone) continue;
+        house = w.members.front();
+        other = w.others.front();
+    }
+    const std::string where =
+        source.old_castro() != kNoSettlement ? settlement_name(source.old_castro()) : std::string("Alto do Castro");
+    // «En la casa de X», never «En casa de la casa de X» (Iria §18.10).
+    return "En " + conflict_house(house) + " hablan de irse " + to(where) + ": con " + conflict_house(other) +
+           " ya no hay quien viva.";
 }
 
 // C5 (P808, P938): «apartada hasta la primavera del 297 a. C.», and «no se
@@ -391,16 +421,24 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
 std::string TextGame::house_conflict_marks(PersonId house, bool short_form) const {
     if (conflicts_ == nullptr || !conflicts_->enabled() || house == kNobody) return {};
     std::string marks;
+    bool aside = false;
     for (const SetAside& a : conflicts_->set_aside_houses()) {
         if (!std::binary_search(a.members.begin(), a.members.end(), house) && a.house != house) continue;
-        if (short_form) return "(apartada)";
+        aside = true;
         const Date until = date_from_days(world_.config().start_year, a.until);
         const Season season = season_of(until.day_of_year);
         marks = std::string("apartada hasta ") + (season == Season::Spring ? "la " : "el ") + season_name_es(season) + " del " +
                 format_year_es(until.year);
         break;
     }
-    if (short_form) return {};
+    // P946: a house that talks of leaving, from the same definition as the
+    // core (leave_warning_of); it takes the place of the ladder's mark.
+    const bool warned = conflicts_->leave_warning_of(world_, house) != nullptr;
+    if (short_form) {
+        if (aside && warned) return "(apartada, habla de irse)";
+        return aside ? "(apartada)" : warned ? "(habla de irse)" : std::string();
+    }
+    if (warned) return marks + (marks.empty() ? "" : " · ") + "habla de irse";
     // P938: «no se habla con {casa}» while a break counts in the ladder,
     // «a malas con {casa}» while two steps do (Roi's words, for Iria); from
     // the day of the step, one of the two at most, the break first.

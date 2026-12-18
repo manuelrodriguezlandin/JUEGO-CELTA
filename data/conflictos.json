@@ -1482,6 +1482,24 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Cada paso de la escalera cuenta para la marcha solo si se cerró hace al menos estos días: ni en caliente, y quien juega ve antes la marca en «gente» (P935, ADR 0063 §18.6)."
+    },
+    {
+      "id": "se_va_aviso_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.005,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "El primer día de cada estación, por cada par de casas con la escalera madura, probabilidad de que la casa que se iría (P729) «hable de irse»: la marcha se anuncia una estación antes (P942–P943, ADR 0063 §18.9). Roi propuso 0,01; con 0,01 QC2 da 0,85 casas por siglo pero las vacas de G7-3 bajan 3,6 puntos (el tope es 2), así que queda en 0,005: QC2 0,50, avisos 1,0 por siglo y vacas −1,6 (ADR 0063 §18.11). Calibrable entre 0,005 y 0,03 para QC2."
+    },
+    {
+      "id": "se_va_aviso_marcha",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "El primer día de la estación siguiente al aviso, si la escalera sigue abierta (sin paces) y nada lo impide, probabilidad de que la casa se vaya a Alto do Castro; si no, el aviso se acaba sin más (P942–P943, ADR 0063 §18.9)."
     }
   ]
 }

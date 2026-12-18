@@ -910,6 +910,90 @@ TEST_CASE("QA 1 of 3b: the houses by their head, and Iria's phrases of §18.4 (C
     }
 }
 
+// QC8 of §18.9 (P946, Iria §18.10): a house that talks of leaving, in the
+// news, «gente» and the eve of the assembly; a peace cuts it; the leaving.
+TEST_CASE("QA 1 of 3b (QC8): the leaving announced in the news, «gente» and the assembly; a peace cuts it") {
+    text::GameOptions o = options(32);
+    o.details = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    REQUIRE(game->execute("dia", out));
+    World& world = game->world_for_test();
+    ConflictSystem& cs = *game->conflicts_for_test();
+    REQUIRE(cs.enabled());
+    const std::vector<HouseFood> houses = game->food()->houses(world, cs.settlement());
+    REQUIRE(houses.size() >= 4);
+    const PersonId h0 = houses[0].house;
+    const PersonId h1 = houses[1].house;
+    const PersonId h2 = houses[2].house;
+    const PersonId h3 = houses[3].house;
+    using namespace conflict_code;
+    const auto close_as = [&](std::uint8_t cause, PersonId a, PersonId b, std::uint8_t outcome) {
+        const std::uint32_t id = cs.open_test_house_conflict(world, cause, a, b, 3, true);
+        REQUIRE(id != 0);
+        REQUIRE(cs.close_test_conflict(world, id, outcome));
+    };
+    close_as(kCauseInsults, h1, h2, kBreak);
+    close_as(kCauseWork, h0, h3, kShunning);
+    close_as(kCauseBorders, h3, h0, kShunning);
+    REQUIRE(cs.warn_test(world, h1, h2));
+    REQUIRE(cs.warn_test(world, h0, h3));
+    const auto count = [](const std::string& text, const std::string& what) {
+        std::size_t n = 0;
+        for (std::size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1)) ++n;
+        return n;
+    };
+    std::vector<std::string> news;
+    for (const Event& e : game->world().events().events()) {
+        if (e.kind == event_kind::kLeaveWarning) news.push_back(game->conflict_line_for_test(e));
+    }
+    REQUIRE(news.size() == 2);
+    for (const std::string& line : news) {
+        CHECK_MESSAGE(line.rfind("En la casa de ", 0) == 0, line);  // never «En casa de la casa de» (Iria §18.10)
+        CHECK_MESSAGE(line.find(" hablan de irse a Alto do Castro: con la casa de ") != std::string::npos, line);
+        CHECK_MESSAGE(line.find(" ya no hay quien viva.") != std::string::npos, line);
+    }
+    std::ostringstream before;
+    REQUIRE(game->execute("gente", before));
+    CHECK_MESSAGE(count(before.str(), "habla de irse") == 2, before.str());
+    // P944: a peace of h0 and h3 cuts theirs; nothing is said of it but the peace.
+    close_as(kCauseTrespass, h3, h0, kAgreement);
+    REQUIRE(cs.leave_warnings().size() == 1);
+    std::string cut_line = "none";
+    for (const Event& e : game->world().events().events()) {
+        if (e.kind == event_kind::kLeaveWarning && conflict_value::warning_phase(e.value) == conflict_value::kWarnPeace) {
+            cut_line = game->conflict_line_for_test(e);
+        }
+    }
+    CHECK(cut_line.empty());
+    std::ostringstream after;
+    REQUIRE(game->execute("gente", after));
+    CHECK_MESSAGE(count(after.str(), "habla de irse") == 1, after.str());
+    // The eve of the assembly: «(habla de irse)» in its table, as «(apartada)».
+    std::ostringstream eve;
+    REQUIRE(game->execute("seguir", eve));
+    REQUIRE(cs.leave_warnings().size() == 1);  // «seguir» stops on the eve, before the season ends it
+    CHECK_MESSAGE(eve.str().find("(habla de irse)") != std::string::npos, eve.str());
+    // The leaving at the end of the warning, with the line of «se va» (§18.4.4).
+    {
+        const LeaveWarning w = cs.leave_warnings().front();
+        REQUIRE(cs.end_warning_test(world, w.members.front(), true));
+        const Event& left = game->world().events().events().back();
+        REQUIRE(left.kind != event_kind::kLeaveWarning);  // the moves come after it
+        std::string line;
+        for (const Event& e : game->world().events().events()) {
+            if (e.kind == event_kind::kLeaveWarning && conflict_value::warning_phase(e.value) == conflict_value::kWarnLeft) {
+                line = game->conflict_line_for_test(e);
+            }
+        }
+        CHECK_MESSAGE(line.find(" se van a Alto do Castro, con los suyos: con la casa de ") != std::string::npos, line);
+        CHECK_MESSAGE(line.find(" ya no se hablaban, y no quieren seguir aquí.") != std::string::npos, line);
+    }
+}
+
 TEST_CASE("QA 1 of 3b (QC8): seed 8 keeps its house the first year; seed 1 without three fights of a pair") {
     std::string error;
     {

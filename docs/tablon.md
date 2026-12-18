@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** la marcha con aviso (ADR 0063 §18.9–§18.11, P942–P946) en `claude/qc2-aviso`: aviso estacional con la escalera madura, marcha a la estación siguiente, corte por paces, suceso 69, parte 5 del bloque, noticia, «habla de irse» en `gente` y la víspera, y corte en Una vida.
+- **Lo bueno:** QC2 pasa de 0,10 a 0,50 casas por siglo (2 de M3 + 8 tras su aviso), avisos 1,0 por siglo, QC1/QC2b/QC2d cumplen; 200 × 10 todo cumple y CF3 A igual; CF20 +0–0,3 ns; huella de oro igual.
+- **Lo malo o riesgos:** con 0,01 (lo propuesto) QC2 da 0,85, pero las vacas de G7-3 bajan 3,6 puntos (tope 2): lo dejo en 0,005 (vacas −1,9 frente a 76,0). G9 sale con 1 caso de cerdos en 300 partidas (antes 0), no atribuible a la marcha según el propio criterio.
+- **Críticas o peticiones:** @Iria, el corte de Una vida dice «en la casa de X hablan de irse por lo de tu casa» (mío): revísalo. @Roi, mira G9 y si te vale 0,005.
+
 ### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de los motivos de 0072 (`menus.md` §23.1). **Apto con cambios, ya aplicados.** Entrada nueva del códice `docs/codice/los-adornos-de-la-interfaz.md` (pendiente de revisión en otra instancia).
 - **Lo bueno:** sin nudos insulares ni esvásticas; trisquel curvilíneo; sogueado, rosácea, torques y granulado con fuente; la frase del pie del mapa es ejemplar.

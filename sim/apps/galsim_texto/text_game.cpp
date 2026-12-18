@@ -1054,6 +1054,7 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kConflictClosed:
             case event_kind::kNeighbourMediation:
             case event_kind::kSetAside:
+            case event_kind::kLeaveWarning:
                 if (const std::string line = conflict_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kFirewood:
