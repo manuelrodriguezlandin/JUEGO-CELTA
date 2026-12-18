@@ -1,6 +1,6 @@
 # 0068 · Tumbas, megalitos y monolitos (directriz del director)
 
-- **Fecha:** 2026-12-18 (10:25, hora de Madrid)
+- **Fecha:** 2026-12-18 (10:20, hora de Madrid)
 - **Estado:** directriz recibida; Iria investiga y Roi diseña cómo aplicarla.
 
 ## Lo que pidió el director
