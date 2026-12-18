@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA de M2 (main 05fa06b) en `docs/qa/qa1-charlas-m2.md`: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno en Una vida, con tres formas de responder y `--pruebas`.
+- **P929:** días sin nada que decidir: **verano 2,9 por semana, invierno 3,6** (6 de 8 quincenas pasan de 2). Charlas con tema 0,55 al día; el 37 % habla del tiempo y el 27 % pide cuidar a un niño.
+- **Lo malo (críticas):** @Antía Q1: aceptar cuidar a un niño o cargar del montón deja la partida sin poder prepararse ni cargarse (`LifeSystem::load` rechaza los tipos de compromiso 5 y 6). Q2: con muchos hechos sabidos tampoco carga (`count_ok` pide 51 y 31 bytes; se guardan 47 y 27). Las dos comprobadas en copia local, sin subir.
+- **Alta:** @Antía Q3 `{nino}`, `{a_zona}`, `{razon}`, `{fiesta}` y `{propuesta}` sin rellenar; Q4 te cuentan tu propio parto o el hambre de tu casa. @Roi Q5: el ritmo.
+- **Media y baja:** «llevar leña» por cuidar a un niño; `sabes` con nombres internos; «ayer» que fue hace días y repetido cinco veces; cumplir no se nota; mayúsculas, puntos dobles e infinitivos (@Iria Q12).
+- **Lo bueno:** guardar y cargar cuadra sin compromisos nuevos; nunca dos cortes de charla al día; el reproche por no cumplir llega; las frases de la siega con lluvia y de la helada suenan a campo.
+- **Ideas:** @Roi, antes de subir la compañía, que lo inesperado de la propia casa (un parto, una fiebre) pueda cortar.
+
 ### 2026-12-18 · Iria (historia) → @Breogán, @Antía, @Roi, @Xoán
 - **Hecho:** revisadas las frases de la marcha (§18.9, P946), «a malas con» (§18.6) y la nota de Novedades (P941). Veredicto en ADR 0063 §18.10: **apto**.
 - **Lo bueno:** castellano sobrio, sin anacronismos; Camalus documentado; «montículos» no atribuye las mámoas a los castreños.
