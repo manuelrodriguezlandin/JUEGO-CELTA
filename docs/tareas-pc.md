@@ -132,6 +132,26 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 3. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets*, para automatizar el editor.
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
+### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
+El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto.
+
+1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
+2. Modo **Landscape** (Shift+2) → **Manage → New → Import from File** → *Heightmap File*: el PNG de arriba.
+3. Rellenar **exactamente**:
+   | Campo | Valor |
+   |---|---|
+   | Location | X **−92000**, Y **−60000**, Z **24500** |
+   | Rotation | 0, 0, 0 |
+   | Scale | X **200**, Y **200**, Z **100** |
+   | Section Size | **63×63 Quads** |
+   | Sections Per Component | **2×2 Sections** |
+   | Number of Components | **8 × 8** (Overall Resolution 1009 × 1009) |
+   Material: ninguno de momento (sale la cuadrícula gris). Pulsar **Import**.
+4. Output Log → caja *Cmd* → `py "C:/Users/javie/Desktop/Lethes/tools/unreal/landscape_castrolandin.py"`. Reajusta posición y escala por si acaso, pone dos marcadores con letrero (Castrolandín, Alto do Castro) y comprueba la altura con un rayo vertical.
+5. **Qué debe salir:** «Castrolandin terrain: OK», con Castrolandín a unos **24 255 cm** (242,5 m) en X 0, Y 0, y Alto do Castro a unos **26 984 cm** (269,8 m) en X 17 800, Y 81 800 (178 m al este y 818 m al sur). Mirando desde arriba, el norte es −Y (Unreal: +X este, +Y sur): Castrolandín es el cerro pequeño de cima plana del norte y Alto do Castro está 0,8 km al sur. Comparar con `docs/capturas/terreno-unreal-castrolandin.png` (sombreado de la nube con los dos puntos en rojo).
+
+Escala: 1 unidad = 1 cm; 2 m entre vértices; altura = altitud real en cm (rango representable −11 a 501 m, paso de 7,8 mm; el recorte va de 151 a 451 m). Si el script da error en el rayo, quizá falta construir la colisión: guardar el nivel y repetir. **Por comprobar en el PC:** que 5.9 acepta el PNG de 16 bits (si no, usar el `.r16` que da el script con `--out`), los nombres de los campos del asistente y que el script corre sin errores (`HorizTextAligment` y `HitResult.to_tuple()` son de 5.4–5.6).
+
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.

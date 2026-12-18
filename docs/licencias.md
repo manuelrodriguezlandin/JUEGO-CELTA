@@ -137,6 +137,9 @@ Todo lo demás es **material propio**: las caras se deforman con reglas nuestras
 ### Fondos de otoño e invierno (`tools/render/estaciones.py`, `docs/maquetas/menus/estaciones/`, 2026-12-18)
 Relieve del **MDT05 y MDT25 del IGN** (CC BY 4.0, ya en la tabla de arriba). Todo lo demás es **material propio**: la misma escena procedural de `ano1.py` e `inicio.py` (plantas, suelo, cielo, humo y gente) con colores de estación, monte quemado y tallos carbonizados generados en Blender. Sin texturas ni modelos de terceros.
 
+### Relieve de Castrolandín para el Landscape de Unreal (`tools/unreal/heightmap_castrolandin.py`, `game/Content/Terreno/castrolandin_1009.png`, 2026-12-18)
+Mapa de alturas de 16 bits sacado del **MDT05 del IGN** (CC BY 4.0, ya en la tabla de arriba), remuestreado y suavizado con un filtro propio (numpy). Atribución en los créditos del juego: «MDT05 © Instituto Geográfico Nacional, CC BY 4.0; modificado (remuestreado a 2 m y suavizado)». Los marcadores del script del editor son material propio.
+
 ### Maqueta de los menús v5 (`tools/render/acuarela.py`, `docs/maquetas/menus/v5/`, bloque «v5» de `plantilla.html`, 2026-12-16, decisión 0051)
 Todo **material propio**, sin terceros. Las láminas de acuarela (`tu-acuarela.png`, `tu-acuarela-espalda.png`, `castro-acuarela.png`) son nuestros renders de «Tú» y del cerro en el año 1 pasados por un filtro propio (numpy y Pillow). El grano del papel y la mancha de la transición son filtros SVG `feTurbulence` escritos en la plantilla, y el sogueado y la roseta a línea, dibujos propios del mismo repertorio castreño. Las capturas de *Manor Lords* y *Kingdom Come* que mandó el director (0052) solo se miraron como referencia: no están en el repositorio y no se copia nada de ellas.
 
