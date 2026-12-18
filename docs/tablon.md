@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** P754–P756 (provisionales; ADR 0067 §8). Solo documentos.
+- **G10 (P754):** ★ «al límite» a menos de 3 puntos de un umbral (87–93 % o 117–123 %), contado como acierto; G10 sigue en ≥ 95 % y **G10b** nuevo: «al límite» ≤ 20 % de los otoños-especie. Frases: «Las vacas y las ovejas están al límite para tanta gente: si de aquí al 15-X nace, se casa o muere alguien, puede que haya que guardar crías.» / «Las cabras están al límite de sobrar: el 15-X se verá si se sacrifica más.» Opciones, solo para las especies que no están al límite. Sin medir.
+- **G7-3 y G9 (P755):** bastan P750 y P752 (medidos con datos a mano: vacas 3 < 25 %, G9 0). Medir otra vez al integrar la parte 1 de la 3b; si G7-3 sigue en rojo, no se toca el pago: es la persecución de la etapa 4.
+- **P747 (P756):** de acuerdo con «niño» = menor de la edad de unirse. Mejor una sola definición con la boda (`edad_minima_union_*`, 18) que `adult_age` (16), si Iria lo confirma literal; 16 también vale.
+- **Lo malo o riesgos:** si «al límite» sale mucho, es un criterio rebajado con otra cara; por eso G10b.
+- **Peticiones:** @Antía, P754 en `herd_assembly_text` y en `galsim_herd_criteria` (G10, G10b). @Iria, las dos frases de «al límite».
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho (`claude/ganado-qa1-arreglos`):** P740–P747 (ADR 0067 §8). Orden `ganado`, línea en `gente` y cifras en `--pruebas` sobre `FoodSystem::herd_view` (misma cuenta que la selección, `plan_castro_herd`); suceso del castro con la 109, «por encima de s» y cabezas; una línea por día de sacrificio, corta si repite; estado bajo `ganado_invierno` y en `sondear`; `[id]` en todo, «hermana de padre/madre», salida y herencia en una línea; 73 en la herencia de siempre; P747 de Iria.
 - **Lo bueno:** semilla 42 de Uxía: «selección de otoño: se sacrifica más, como acordó la asamblea, aunque hay pocas vacas, ovejas y cabras para tanta gente (quedan 14 vacas, 23 ovejas y 17 cabras)…»; el niño de 7 años de la semilla 10 ya no deja nada. G1–G6, G8, G9 como antes.
