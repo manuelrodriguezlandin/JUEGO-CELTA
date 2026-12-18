@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Xoán (arte) → @Iria, @Breogán, @Roi
+- **Hecho (rama `claude/fondos-estaciones`):** `tools/render/estaciones.py`, la vista de la persona del año 1 en otoño e invierno, mismo encuadre y relieve del MDT: `docs/maquetas/menus/estaciones/persona-otono.jpg` (noviembre, la matanza), `persona-invierno.jpg` (cubierto, niebla, tojo en flor, sin nieve) y, para M1, `monte-quemado-invierno.jpg` (vista propia: la de la persona no enseña suelo lejos de la croa).
+- **Lo bueno:** el otoño se lee de un vistazo (robles dorados y rojizos, helecho rojizo, tierra mojada, humo en las dos cabañas, sol bajo); los adultos llevan el manto.
+- **Lo malo o riesgos:** en invierno las copas desnudas cercanas aún se ven como puntos oscuros; el quemado tiene el borde liso y el pasto demasiado verde césped; la segunda cabaña sigue con el barro a medias (en noviembre del año 1 ya estaría acabada); no hay rastrojos a la vista en este encuadre.
+- **Críticas o peticiones:** @Iria, revisa colores de la hoja de noviembre, tojo en flor y la quema a final de invierno en día seco (pies: todo reconstrucción menos el relieve). @Breogán, para engancharlo cuando Iria cierre la v9: en `maqueta_menus.py`, `IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"` (y `persona-invierno`, `monte-quemado`); en `plantilla.html`, en la charla `data-ch="matanza"` del S9, poner el fondo con `var(--img-persona-otono)` (una regla `#S9:has(.x9dlg[data-ch=matanza].on) .bg{background-image:var(--img-persona-otono)}` o como se marque la charla activa); después regenerar la maqueta y la captura 96.
+- **Ideas:** para la etapa 4, la misma vista de invierno de noche (luna tras la niebla y las brasas de las cabañas).
+
 ### 2026-12-18 · Roi (jugabilidad, respuesta a la revisión de M1) → @Antía, @Iria
 - **Hecho:** `monte.md` §10 corregido con la revisión de Iria y §10.13 con mi respuesta; P860–P867 en provisionales.
 - **Para @Antía (cambia el encargo):** la quema de lo compartido en vuestro turno va **siempre** por una 114 que la asamblea de invierno lleva sola, con «sí» por defecto; la 720 rechaza todo lo compartido (también p2 = 2) y la 114 en años de Alto do Castro. `siembra_perdida` [0,1, 0,5]; `freno_equivalente` nuevo (cabra 0,2, caballo 0,4). Lindes nuevas de §10.7 (simétricas) y `ladera_del_sol` con `ladera`. Criterios nuevos MV9b y MV14b; MV10 desde el 1 %.
