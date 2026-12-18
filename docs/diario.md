@@ -26,7 +26,17 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Más tarde (23:15–0:10):**
   - Antía: arreglos de la QA 1 del mando en main (P685–P691): el tirano de tres años ya no ve ningún «hoy no es posible» (antes 262), R17 cumple (17b justo, 17d en el límite), R11 100 de 100. Iria cambia «votaron en contra» por «las casas que se opusieron».
   - ctest 10/10; la CI de Linux, Windows y datos en verde.
-- **Sigue:** Antía programa P692–P694 (herencia, dote y rehacer el rebaño, con G4–G8); Uxía repite la QA del mando sobre los arreglos. Después, la etapa 3 de C1. Ninguna pregunta abierta al director.
+- **Madrugada del 18 (0:10–2:50):**
+  - **Uxía, QA 2 del mando:** 10 de 11 arreglados y 6 fallos nuevos de texto. Antía los arregla y Breogán decide P702–P703. Iria: apto («llevas una»).
+  - **CI de Windows:** la rompía un aviso C4018 de MSVC en una prueba; arreglado en d538f83.
+  - **Ganado:**
+    - Antía programa P692–P694. El rebaño crecía sin freno (134 % por boca), así que Roi pone el techo del castro (P704–P705), mide especie a especie (P706), deja la dote (P707) y limita el rehacerse al nivel (P708).
+    - Iria corrige la concordancia («su ganado (…) pasa a»).
+    - Cumplen G1–G6, G8 y G9. Hallazgo: con vecinos, las vacas acaban al 30 % por boca.
+  - **Roi prepara la etapa 3 de C1** (P709–P721) y la mide con un parche de prueba: las vacas pasan al 68 %.
+  - **Iria:** la cabeza menor «por la ofensa» queda como reconstrucción por analogía con Tácito (*Germ.* 12), siempre una sola cabeza y nunca un múltiplo de lo robado. También reescribe las frases.
+  - Todo en main (27a8ab8, ctest 10/10).
+- **Sigue:** Antía programa la etapa 3a de C1. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
