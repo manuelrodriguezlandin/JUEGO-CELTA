@@ -131,6 +131,13 @@ const shots = [
   ['101-senal-piedra-larga', 'S22&vec=1&sf=piedra'],
   ['102-senal-monticulos-ciervos', 'S22&vec=1&sf=ciervos_m'],
   ['103-codice-antiguos', 'S14&e=antiguos'],
+  // v12 (0072, 2nd round): three frames for the start plate (the default is a) and the map's layers
+  ['104-marco-a-dintel', 'S1&marco=a'],
+  ['105-marco-b-lamina', 'S1&marco=b'],
+  ['106-marco-c-torques', 'S1&marco=c'],
+  ['107-capas-lista', 'S22&capas=1'],
+  ['108-capas-quitadas-vecinos', 'S22&vec=1&capas=1,-caminos,-rios,-cuentan,-senales'],
+  ['109-capas-solo-terreno', 'S22&capas=-castros,-zonas,-rastros,-cuentan,-leyenda'],
 ];
 
 (async () => {

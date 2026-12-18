@@ -46,9 +46,13 @@ IMAGES["ilus-noroeste"] = "v5/ilus-noroeste.jpg"   # v5g: the whole Northwest (t
 IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"
 IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with its neighbours (mapa_ilustrado.py --solo vecinos)
 IMAGES["ilus-laguna"] = "v5/ilus-laguna-conocida.jpg"   # v10 (P941): the laguna once seen, a patch (mapa_ilustrado.py --laguna)
-# v11 (0072): the menus in the style of the map; ink cloud banks round their plates (tools/render/menus_mapa.py)
-for _n in ("inicio", "pausa", "ajustes"):
-    IMAGES[f"nubes-{_n}"] = f"v11/nubes-{_n}.png"
+# v11 (0072): the cloud banks round the plates (menus_mapa.py) are out since the second round (the director did not
+# like them): the plates have frames drawn in the page (&marco=a|b|c). docs/maquetas/menus/v11/ stays as it was.
+# v12 (0072, 2nd round): the map's layer filter; what is drawn into the sheet comes off with patches (mapa_capas.py)
+for _v in ("comarca", "vecinos", "cerca"):
+    for _c in ("caminos", "rios", "ambos"):
+        IMAGES[f"ilus-{_v}-sin-{_c}"] = f"v5/ilus-{_v}-sin-{_c}.webp"
+IMAGES["ilus-vecinos-sin-senales"] = "v5/ilus-vecinos-sin-senales.webp"
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}
@@ -62,7 +66,7 @@ def main():
     html = open(TEMPLATE, encoding="utf-8").read()
     for key, name in IMAGES.items():
         data = base64.b64encode(open(os.path.join(OUTDIR, name), "rb").read()).decode("ascii")
-        mime = "image/png" if name.endswith(".png") else "image/jpeg"
+        mime = {"png": "image/png", "webp": "image/webp"}.get(name.rsplit(".", 1)[-1], "image/jpeg")
         html = html.replace(f"@@IMG:{key}@@", f"data:{mime};base64,{data}")
     for key, name in FONTS.items():
         html = html.replace(f"@@FONT:{key}@@", "data:font/ttf;base64," + b64(os.path.join(KIT, "fuentes", name)))
