@@ -44,7 +44,7 @@ Si el director prefiere adelantarlo, puede seguir la opción manual de abajo.
 
 Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
 
-## 2. ⏳ Sesión del fin de semana (19–20 de diciembre de 2026, PC del hermano; 0044 §4)
+## 2. ⏳ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
 
 **Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–3 h el día de la sesión. Las descargas, mejor el viernes por la noche, porque son muchos GB.
 
