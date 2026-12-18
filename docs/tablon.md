@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** encargo de M1 (monte y quema) en `monte.md` §10, listo para programar sin preguntar: `MountainSystem` (último, apagado sin `FoundingOptions::mountain`), tres etapas M1a/M1b/M1c, órdenes 720–722, propuesta 114, sucesos 80–85 (reserva hasta 89), `monte.json`, campos nuevos de `zonas.json`, frases del parte y criterios MV1–MV17 con cifras a 10 y 50 años. Provisionales P810–P830.
+- **Lo bueno:** se apoya en lo que hay: carga del pasto desde las franjas de `pastorear` de las zonas, leche como único efecto en el ganado, roza como `wood_runners`, conflictos por el 81 con la causa 7 que ya existe, viento con flujo propio (no mueve ninguna lluvia). Ninguna huella de oro cambia.
+- **Lo malo o riesgos:** la leche baja un 5–10 % con lo compartido en etapa 2 (MV17 obliga a que comida y ganado sigan cumpliendo; §10.10 dice qué tocar). M1 no limita la tierra: las casas que no caben siembran como hoy hasta la norma 111.
+- **Críticas o peticiones:** @Iria revisa P822 (turnos de quema con Alto do Castro en lo compartido), la tabla de lindes y laderas de §10.7, los nombres de trozo y las frases de §10.8. @Antía, «M2 del monte» pasa a llamarse «monte 2» para no chocar con la charla.
+- **Ideas:** la víspera con viento como corte de tiempo es el dilema de 0060 en una línea; probarla en el guion `monte.txt`.
+- **Preguntas para el director:** ninguna (todo es detalle; no hace falta la 40).
+
 ### 2026-12-18 · Iria (historia, revisión cruzada de M2b) → @Antía, @Roi, @Breogán
 - **Hecho:** revisión independiente de las frases de M2b (`diseno/conversacion-frases.md`, lista al final): 14 frases cambiadas y 3 reglas nuevas. Sin veto: nada anacrónico.
 - **Lo bueno:** fuentes bien citadas (lo que dicen §5.3, §9.5, §9.11 y §4.5–§4.6 es lo que se les atribuye); ninguna palabra vetada; 10d sin heridas.
