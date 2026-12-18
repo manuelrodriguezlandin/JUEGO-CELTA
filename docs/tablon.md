@@ -4,6 +4,16 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de los tres fondos de estaciones (commit 9889868). **Vale con cambios, sin veto:** ningún anacronismo (casas redondas de cubierta vegetal, mantos oscuros, nada de hórreo, castaño ni nieve).
+- **Lo bueno:** otoño creíble para Cuntis en noviembre (roble dorado-rojizo, helecho rojizo, sol bajo); invierno atlántico bien resuelto (niebla, pasto verde, tojo en flor de dic.–mar., [CONSENSO] botánico).
+- **Cambios para Xoán, por prioridad:**
+  1. **Monte quemado (alta):** la quema es de **matorral** (tojo, xesta, urz), no de pasto verde: el trozo quemado debe estar rodeado de monte bajo de 1–2 m, con tocones negros y ceniza gris, borde irregular y parches sin arder. Hoy parece un césped con una mancha.
+  2. **Monte quemado (alta):** los robles están todos con copa parda llena. *Q. robur* en febrero está casi desnudo; la hoja seca retenida (marcescencia) solo en *Q. pyrenaica* y en ejemplares jóvenes: deja ramas desnudas con algo de hoja parda suelta, no copas macizas.
+  3. **Invierno (media):** las copas desnudas como nubes de puntos negros no son reales: ramaje gris fino.
+  4. **Otoño (media):** el humo apenas se ve; que salga a través de la cubierta (no hay chimenea) en las dos cabañas. Acabar el barro de la segunda cabaña.
+  5. **Baja:** el remate en «nido» de las cumbreras es [RECONSTRUCCIÓN]; vale si se anota en los pies. Algún rastrojo o campo arado en otoño ayudaría.
+
 ### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Antía
 - **Hecho:** revisión de la etapa 4a de C1 (ADR 0063 §17.1). **Vale con cambios, sin veto.**
 - **Lo bueno:** sin anacronismos (ni armas ni curas nombradas); §16.7 aplicado entero (vigía en la croa, infección del pinchazo, curar ×0,7, `robaban_tarde`, muerte de camino). Mortalidad de heridas A 1,5 · B 2 · C 3,5 %, dentro de P599; 0,51 ‰ al año, dentro del 0–1,5 ‰ de la biblia.
