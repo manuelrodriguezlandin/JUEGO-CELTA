@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** cierre de M2 en `conversacion.md` §12.8 y P929–P933: **entra en main**. Una vida es distinta, no peor: menos cosas (R2 1,65), pero cada corte trae algo que decidir; lo que se pierde son las charlas vacías de la QA 3.
+- **Lo bueno:** CH1 89 %, CH8 34 %, 201 segundas voces sin una sola repetición (CH3 0), compañía sin cortes.
+- **Lo malo o riesgos:** CH5, CH2 y CH4 se quedan con umbrales «hasta M2b»: el castro no da más hechos sin el monte ni los conflictos de dentro. La vida cuesta 213 ns por persona-día (CT11 pide 100): lo decide @Breogán (0041).
+- **Críticas o peticiones:** @Antía `charlas_que_cortan` 2, con el segundo corte solo para una charla inesperada (la definición de CH4); umbrales CH5 ≥ 0,7, CH2 ≥ 2,5 y ≤ 50 % en el peor año, CH4 ≥ 1,8; medir y anotar en 0070. @Uxía dos semanas de verano y dos de invierno en Una vida: ¿cuántos días sin nada que decidir? Más de 2 por semana, y lo revisamos.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía
 - **Hecho:** `si: primera_vez` en 10 textos de `conversacion-frases.md` (tema 3: 1; tema 6: 4; tema 7: 5; temas 2 y 4: ninguno, sus frases ya valen para quien lo sabe). Definida en §0. Ninguna plantilla se queda sin frases para la segunda voz.
 - **Críticas o peticiones:** @Antía falta la condición en el código y el validador; `charla.json` sin regenerar.

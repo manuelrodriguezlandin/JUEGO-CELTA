@@ -430,6 +430,28 @@ Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1�
 
 **Orden para Antía (medir tras cada paso, 20 semillas × 2 años, y parar cuando cumpla):** 0) en `--charla`, un **embudo por fuente** (hechos creados, con alguien que podía contarlo en alguna franja, contados), para ver dónde se pierde; 1) P923 y P924; 2) P927; 3) P926 (si R2 < 2, `p_compania` 0,5 → 0,8; luego `p_charla` 0,7 → 0,8); 4) P925 cuando Iria marque `primera_vez`; 5) si el tema 1 pasa del 35 %, su peso 0,8 → 0,6; si CH8 sigue > 40 %, `mult_casa` 1,3 → 1,0.
 
+### 12.8 Cierre de M2: entra en main (Roi, 18-12-2026; P929–P933)
+
+**Medido por Antía con todo §12.7** (761f2ef, 20 semillas × 2 años; `p_compania` 0,8, `p_charla` 0,8, peso del tema 1 0,6): con tema 0,66 al día; CH1 89 %, CH3 0, CH8 34 %, CT7 0,26, CT9 0, CT14 0, CT15 0,56 sin cortes, R2 1,65, R1 12,7, 201 segundas voces. No cumplen CH5 0,72, CH2 (2,8 temas por semana; tema 1 al 50 % en el peor año) y CH4 1,93.
+
+**¿Peor o distinta? Distinta, y mejor en lo que importa (P929).** Sin M2, R2 2,18 y CH5 1,31 se hacían con charlas vacías: casi un corte al día era «X se acerca a charlar» sin nada que responder, justo el ruido de la QA 3. Con M2 pasan menos cosas (1,65), pero **cada corte trae algo que decidir** (responder, comprometerse, ayudar), lo que se oye deja huella (lo que sabes, compromisos, confianza) y la compañía rellena el día sin pararlo. Es una vida más tranquila. El riesgo es que haya demasiados días sin nada, así que lo vigila la QA. **M2 entra en main** con el ajuste de P930. Si el ajuste no cumple, entra igual, con los umbrales de abajo.
+
+| Criterio | Decisión | Motivo |
+|---|---|---|
+| CH5 0,72 (0,8–3) | **P930:** `charlas_que_cortan` 1 → **2**, pero la segunda charla de fuera de casa solo corta si es **inesperada** (los temas de CH4: 2 de otra casa, 3, 6, 7, 8). Suelo **≥ 0,7 hasta M2b** | Un segundo corte por el tiempo o la obra sería ruido; una noticia inesperada merece parar. Espero CH5 0,75–0,8: si no llega a 0,8, vale 0,7 |
+| CH2 2,8 temas por semana (≥ 4); tema 1 al 50 % | **P931:** hasta M2b, **≥ 2,5 temas por semana** y el tema más frecuente **≤ 50 % en el peor año**. No se toca más el peso del tema 1 | Con unas 4,6 charlas a la semana, 4 temas distintos no es posible. El tiempo muchas veces es el único tema posible: quitarle peso quita charlas, no monotonía. Lo arreglan M2b y el monte, que traen temas nuevos |
+| CH4 1,93 (2–4) | **P932:** **≥ 1,8 hasta M2b** | Con 20 semillas es ruido: falta una inesperada cada 14 semanas, y el jugador no lo nota |
+| R2 1,65 (suelo 1,5, P928) | Cumple. **No se sube** `p_compania` ni `p_charla` | Más compañía sube R2 con ruido; lo que falta son hechos, no líneas |
+| Coste: 213 ns por persona-día (CT11 pide ≤ 100) | **P933:** no es decisión mía (técnica, ADR 0041). Mi propuesta: que entre si el total del núcleo sigue ≤ 2,5 µs por persona-día y la cifra queda anotada en la tabla de 0041, con la optimización pendiente | La charla solo sigue a una persona; no debe frenar la integración si el total cabe |
+
+**Para Antía:**
+1. En `data/vida.json`, `charlas_que_cortan` 2.
+2. En `life.cpp` (el bucle de cortes de §6), la segunda charla de fuera de casa corta solo si su tema es inesperado; usa la misma definición que CH4 en `talk_criteria.cpp`.
+3. En `talk_criteria.cpp` y el pase principal, los umbrales: CH5 ≥ 0,7, CH2 ≥ 2,5 y ≤ 50 % en el peor año, CH4 ≥ 1,8, cada uno con la nota «hasta M2b».
+4. Medir otra vez con 20 semillas × 2 años y anotar las cifras en ADR 0070.
+
+**Para Uxía (QA):** jugar dos semanas de Una vida en verano y dos en invierno con `seguir hasta aviso` y contar los días en que no pasa nada que pida decidir. Si pasan de 2 por semana, se vuelve aquí antes de M2b.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
