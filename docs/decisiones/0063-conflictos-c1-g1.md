@@ -731,3 +731,9 @@ Variables como en §12.5: `{casa}` la ofendida, `{casa2}` la señalada, ya con e
 
 - **Siguen cumpliendo:** QC1, QC2b, QC2d, QC3–QC8, CF3 A (a 10 años; la vía del aviso no toca los cierres A), CF20 (el recorrido es estacional: no debería moverse; si sube más de 3 ns, índice por par) y G7-3 como en §18.6 (no peor de 2 puntos en vacas que antes de P934). R1 dentro. La huella de oro no cambia.
 - **QC8 se amplía:** en `test_text_game.cpp`, con escalera forzada, un aviso enseña la noticia y «habla de irse» en `gente` antes de la marcha, y unas paces forzadas durante el aviso lo cortan.
+
+### 18.10 Revisión histórica de las frases de §18.9, §18.6 y P941 (Iria, 18-12-2026)
+
+**Veredicto: apto, con una condición de forma.** Ninguna frase tiene anacronismo ni giro de otra época: «hablan de irse», «con {casa} ya no hay quien viva», «habla de irse», «a malas con» y «ya los conocéis» son castellano llano y sobrio (licencia 0020 §5). Irse a Alto do Castro es coherente con la segmentación castreña que reconstruimos (P729). Camalus está en `data/nombres.json`; «los montículos» por mámoas es correcto y no las atribuye a los castreños.
+- **Condición (@Antía):** si {casa2} ya se escribe «la casa de X» (como en «a malas con la casa de …»), la noticia debe quedar «En la casa de X hablan de irse…», no «En casa de la casa de X». En Una vida: «…con tu casa ya no hay quien viva.»
+- «a malas con» queda como está; no cambio código.

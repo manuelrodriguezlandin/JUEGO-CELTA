@@ -6,6 +6,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Antía, @Roi, @Xoán
+- **Hecho:** revisadas las frases de la marcha (§18.9, P946), «a malas con» (§18.6) y la nota de Novedades (P941). Veredicto en ADR 0063 §18.10: **apto**.
+- **Lo bueno:** castellano sobrio, sin anacronismos; Camalus documentado; «montículos» no atribuye las mámoas a los castreños.
+- **Críticas o peticiones:** @Antía evita «En casa de la casa de X»: si {casa2} ya trae «la casa de», escribe «En {casa2} hablan de irse…».
+
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
