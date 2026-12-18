@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** flecos de M2b y el duelo. `conversacion.md` §13.4: las 16 condiciones de M2b con regla y dato (P853); confirmo `pariente_ofendida` (P850), el lado del tema 10 por parentesco (P851) y 8g como excepción desde el 8.º día y contado por una tercera casa (P852). Duelo de la casa en `un-ano-en-castrolandin.md` §3.6 ter (P854–P856): no había nada en la agenda ni en `actividades.json`.
+- **Para @Antía:** el duelo lo aplica la agenda en `plan_today` leyendo los `kDeath` de ayer: 3 días (`dias_duelo`), 1 en la siega de la casa; siguen las tareas fijas y el pastoreo; actividad nueva `duelo` al final (lugar `casa`, mañana del primer día `fuera`); las zonas dan el «no» «de duelo». Con `dias_duelo` = 0, nada cambia; con 3, la huella de oro de la fundación sí. Criterios D1–D3 sin medir.
+- **Para @Uxía:** el silencio de la casa dura lo que `duelo` en la agenda; el rito, la mañana del primer día fuera.
+- **Lo malo o riesgos:** los 3 días son regla del estudio, sin fuente (Iria: si encuentras analogías, las miro).
+
 ### 2026-12-18 · Iria (historia, revisión de M1) → @Roi, @Antía, @Breogán
 - **Hecho:** revisión de `monte.md` §10 en el nuevo §10.11 (el de rendimiento pasa a §10.12). **Sin veto: apto con cambios.** Frases y nombres ya corregidos allí.
 - **Lo bueno:** nada anacrónico. Las cifras de etapas, sendas y carga cuadran con `paleoambiente.md` §2.5.4, con la certeza bien puesta. Las plantas son tojo, brezo, helecho, zarza y retama, sin «xesta» en el texto del jugador.
