@@ -36,16 +36,22 @@
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
 
+namespace galsim {
+struct Conflict;
+}
+
 namespace galsim::text {
 
 struct GameOptions {
     std::uint64_t seed = 42;
     std::int32_t start_year = from_bce(300);
     // The agenda is on by default; the text game also plays the command of El
-    // común (prestige and ranks, ADR 0062).
+    // común (prestige and ranks, ADR 0062) and, from stage 3b, the conflicts
+    // inside the castro (ADR 0063 §12.5, P722; the neighbours stay off, P684).
     FoundingOptions founding = [] {
         FoundingOptions f;
         f.prestige = true;
+        f.conflicts = true;
         return f;
     }();
     std::string data_dir;
@@ -256,6 +262,9 @@ private:
     // The conflicts of the thefts (conflicts_text.cpp; ADR 0063 §11.4): the
     // parte's line of events 52, 54 and 61, and the «cuentas» block of --pruebas.
     std::string conflict_event_line(const Event& event) const;
+    // The causes inside (3b, ADR 0063 §12.5): Iria's phrases.
+    std::string inside_conflict_line(const Event& event, const Conflict& conflict) const;
+    std::string feast_name(std::uint8_t index) const;
     void conflict_test_view(std::ostream& out) const;
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,

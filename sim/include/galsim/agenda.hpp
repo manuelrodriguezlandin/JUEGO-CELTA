@@ -69,6 +69,7 @@
 
 namespace galsim {
 
+class ConflictSystem;
 class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
@@ -373,6 +374,11 @@ public:
     // stream), and a field zone takes one of its house. The agenda reads the
     // zones as they were at the start of the day and still writes nothing.
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The conflicts (owned by the same world, may be null; ADR 0063 §12.1.6,
+    // P728): a house set aside gets no kin of another house to mind its small
+    // children unless nobody of the house can (Iria), and its people go last
+    // to the turns of the zones. Read as they were at the end of yesterday.
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
     // Derived from the day's planning like moved_from (not saved): the zone a
     // day slot (0 morning, 1 afternoon) was sent to (0 if none), and what the
     // agenda counted for a zone in a slot (nullptr if no such zone today).
@@ -439,6 +445,7 @@ private:
     const NeedsSystem* needs_ = nullptr;
     const LifeSystem* life_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
@@ -491,5 +498,20 @@ private:
     std::vector<PendingEvent> pending_events_;  // recorded by on_day after the plan
     std::vector<Expected> expected_;            // derived, not saved
 };
+
+// Read per person and day by the systems after the agenda (inline: 0041).
+inline const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
+    if (id == kNobody || id > plans_.size() || slot >= agenda_code::kSlots) return nullptr;
+    const SlotPlan& entry = plans_[id - 1][slot];
+    return entry.activity == agenda_code::kNone ? nullptr : &entry;
+}
+
+inline PersonId AgendaSystem::household_of(PersonId id) const noexcept {
+    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
+}
+
+inline std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
+}
 
 }  // namespace galsim

@@ -199,6 +199,14 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
         *data.conflicts, setup.food, setup.neighbours, setup.assembly, setup.demography)));
     setup.neighbours->set_conflicts(setup.conflicts);
     setup.food->set_conflicts(setup.conflicts);
+    // 3b (ADR 0063 §12): the causes inside read the day's plan, the zones,
+    // Una vida and the beds; the agenda and the construction read who is set aside.
+    setup.conflicts->set_agenda(setup.agenda);
+    setup.conflicts->set_zones(setup.zones);
+    setup.conflicts->set_life(setup.life);
+    setup.conflicts->set_needs(setup.needs);
+    setup.agenda->set_conflicts(setup.conflicts);
+    setup.construction->set_conflicts(setup.conflicts);
     return setup;
 }
 
@@ -420,8 +428,11 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         }
         // The neighbours (ADR 0063 stage 2): they need the food to steal from.
         if (options.neighbours && options.food) systems.neighbours->enable(world, founded, mother);
-        // The conflicts (ADR 0063 stage 3a): they need the neighbours.
-        if (options.conflicts && systems.neighbours->enabled()) systems.conflicts->enable(world, founded);
+        // The conflicts (ADR 0063 stage 3a; since 3b, P722, without the
+        // neighbours too: only scale A). A house that leaves goes to the mother castro.
+        if (options.conflicts && options.food && (options.agenda || systems.neighbours->enabled())) {
+            systems.conflicts->enable(world, founded, mother);
+        }
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;

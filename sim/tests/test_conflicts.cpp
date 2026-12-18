@@ -1,15 +1,19 @@
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/life.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/scenario.hpp"
 
@@ -60,9 +64,14 @@ TEST_CASE("Conflicts: off by default, without state; the neighbours as before") 
     for (const Event& e : off.world->events().events()) {
         CHECK(e.kind != event_kind::kConflictOpened);
     }
-    // Without the neighbours they cannot be switched on.
+    // Without the neighbours only the causes inside (3b, ADR 0063 §12).
     FoundingSetup none = founding(11, true, false);
-    CHECK_FALSE(none.conflicts->enabled());
+    REQUIRE(none.conflicts->enabled());
+    none.world->step_days(3 * 365);
+    for (const Conflict& c : none.conflicts->conflicts()) {
+        CHECK(c.cause != conflict_code::kCauseTheft);
+        CHECK(c.cause != conflict_code::kCauseRevenge);
+    }
 }
 
 TEST_CASE("Conflicts: every theft opens one the morning after, traced to its event (CF5, P665)") {
@@ -84,8 +93,13 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
             CHECK(origin.object == c.neighbour);
             const TheftValue v = TheftValue::unpack(origin.value);
             CHECK(c.weight == (v.heads() == 1 && v.cattle == 0 ? 2 : 3));
+        } else if (c.cause != conflict_code::kCauseRevenge) {
+            // 3b: a cause inside, from its grievance (67) or, the insults,
+            // from the fight that closed another (54).
+            CHECK((origin.kind == event_kind::kGrievance ||
+                   (c.cause == conflict_code::kCauseInsults && origin.kind == event_kind::kConflictClosed)));
+            CHECK(c.opened >= origin.day);
         } else {
-            CHECK(c.cause == conflict_code::kCauseRevenge);
             CHECK(origin.kind == event_kind::kConflictClosed);
             CHECK(conflict_value::outcome_of(origin.value) == conflict_code::kFight);
             CHECK(c.weight >= 3);
@@ -95,9 +109,11 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
         if (!c.open()) {
             CHECK(c.closed >= c.opened);
             CHECK(c.outcome < conflict_code::kOutcomes);
-            // Only the outcomes of B and C in 3a.
-            CHECK(c.outcome != conflict_code::kShunning);
-            CHECK(c.outcome != conflict_code::kLeaves);
+            // Setting aside and leaving only in A (3b).
+            if (!c.inside()) {
+                CHECK(c.outcome != conflict_code::kShunning);
+                CHECK(c.outcome != conflict_code::kLeaves);
+            }
             CHECK(c.outcome != conflict_code::kChallenge);
             CHECK(c.outcome != conflict_code::kSettled);
             if (c.scale == conflict_scale::kC) CHECK(c.outcome != conflict_code::kOath);
@@ -107,12 +123,12 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
     // At most conflictos_abiertos_max open at once between the same parties (P714, CF12).
     std::array<std::int32_t, neighbour_code::kCount> open{};
     for (const Conflict& c : cs.conflicts()) {
-        if (c.open() && c.house != kNobody) ++open[c.neighbour];
+        if (c.open() && c.house != kNobody && !c.inside()) ++open[c.neighbour];
     }
     for (const std::int32_t n : open) CHECK(n <= s.neighbours->neighbours().params.open_conflicts_max);
 }
 
-TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721)") {
+TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721, P750)") {
     std::size_t returned = 0;
     std::size_t paid = 0;
     for (std::uint64_t seed = 1; seed <= 6; ++seed) {
@@ -130,9 +146,11 @@ TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721)") {
                 returned += c.returned[0] + c.returned[1] + c.returned[2] > 0 ? 1U : 0U;
             }
             if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain) {
-                const std::int32_t owed = c.outcome == conflict_code::kCompensation ? 2 : 0;  // one cow = two small
-                CHECK(2 * c.paid[food_code::kCattle] + c.paid[food_code::kSheep] + c.paid[food_code::kGoat] + c.missing ==
-                      owed);
+                // P750: venganza_pago_menores small heads (sheep, then goats), never a cow.
+                const std::int32_t owed = c.outcome == conflict_code::kCompensation ? data.params.revenge_small_heads : 0;
+                CHECK(c.paid[food_code::kCattle] == 0);
+                CHECK(c.paid[food_code::kPig] == 0);
+                CHECK(c.paid[food_code::kSheep] + c.paid[food_code::kGoat] + c.missing == owed);
                 paid += c.outcome == conflict_code::kCompensation ? 1U : 0U;
             }
         }
@@ -274,5 +292,168 @@ TEST_CASE("Conflicts: distrust fades in a straight line and adds up to 100 (P713
     for (const Grudge& g : s.conflicts->grudges()) {
         CHECK(g.until > s.world->days_elapsed() - 31);
         CHECK(g.amount > 0);
+    }
+}
+
+// ---- 3b, the causes inside (ADR 0063 §12) ----
+
+namespace {
+
+// Two houses of the founded castro (lowest member each), the first two.
+std::pair<PersonId, PersonId> two_houses(const FoundingSetup& s) {
+    const std::vector<HouseFood> houses = s.food->houses(*s.world, s.founded);
+    REQUIRE(houses.size() >= 2);
+    return {houses[0].house, houses[1].house};
+}
+
+}  // namespace
+
+TEST_CASE("Conflicts 3b: the causes inside open from their grievance, the same with the same seed") {
+    FoundingSetup a = founding(21, true, false);
+    FoundingSetup b = founding(21, true, false);
+    a.world->step_days(4 * 365);
+    b.world->step_days(4 * 365);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    CHECK(a.conflicts->state_hash() == b.conflicts->state_hash());
+    const std::span<const Event> log = a.world->events().events();
+    std::size_t inside = 0;
+    for (const Conflict& c : a.conflicts->conflicts()) {
+        REQUIRE(c.origin >= 0);
+        const Event& origin = log[static_cast<std::size_t>(c.origin)];
+        if (origin.kind == event_kind::kGrievance) ++inside;
+        if (c.inside()) {
+            CHECK(c.house != kNobody);
+            CHECK(c.accused != kNobody);
+            CHECK(c.house != c.accused);
+        }
+    }
+    CHECK(inside > 0);
+}
+
+TEST_CASE("Conflicts 3b: set aside a year, and back (P728)") {
+    FoundingSetup s = founding(22, true, false);
+    World& world = *s.world;
+    world.step_days(1);
+    const auto [house, accused] = two_houses(s);
+    const std::uint32_t id =
+        s.conflicts->open_test_house_conflict(world, conflict_code::kCauseWork, house, accused, 2, true);
+    REQUIRE(id >= 1);
+    REQUIRE(s.conflicts->close_test_conflict(world, id, conflict_code::kShunning));
+    CHECK(s.conflicts->set_aside(accused));
+    CHECK_FALSE(s.conflicts->set_aside(house));
+    REQUIRE(s.conflicts->set_aside_houses().size() == 1);
+    const std::int64_t until = s.conflicts->set_aside_houses().front().until;
+    CHECK(until == world.days_elapsed() + s.conflicts->data().params.shunning_days);
+    bool set = false;
+    for (const Event& e : world.events().events()) {
+        if (e.kind == event_kind::kSetAside && e.value == 1 && e.object == id) set = true;
+    }
+    CHECK(set);
+    // Saved and loaded while set aside, it goes on the same.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 7;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(systems.conflicts->set_aside(accused));
+    world.step_days(400);
+    loaded.step_days(400);
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK_FALSE(s.conflicts->set_aside(accused));
+    bool back = false;
+    for (const Event& e : world.events().events()) {
+        if (e.kind == event_kind::kSetAside && e.value == 0 && e.object == id) {
+            back = true;
+            CHECK(e.day == until);
+        }
+    }
+    CHECK(back);
+}
+
+TEST_CASE("Conflicts 3b: a house that leaves goes to Alto do Castro with its herd (P729)") {
+    bool seen = false;
+    for (std::uint64_t seed = 30; seed < 40 && !seen; ++seed) {
+        FoundingSetup s = founding(seed, true, false);
+        World& world = *s.world;
+        world.step_days(1);
+        const auto [house, accused] = two_houses(s);
+        const std::uint32_t id =
+            s.conflicts->open_test_house_conflict(world, conflict_code::kCauseInsults, house, accused, 3, true);
+        REQUIRE(id >= 1);
+        REQUIRE(s.conflicts->close_test_conflict(world, id, conflict_code::kLeaves));
+        const Conflict c = *s.conflicts->get(id);
+        if (c.outcome != conflict_code::kLeaves) {
+            CHECK(c.outcome == conflict_code::kBreak);  // could not: a break
+            continue;
+        }
+        seen = true;
+        std::vector<PersonId> moved;
+        for (const Event& e : world.events().events()) {
+            if (e.kind != event_kind::kMove || e.day != world.days_elapsed()) continue;
+            if (event_kind::move_reason_of(e.value) != event_kind::move_reason::kConflict) continue;
+            CHECK(e.object == s.mother);
+            CHECK(world.people().find(e.subject)->home == s.mother);
+            moved.push_back(e.subject);
+        }
+        REQUIRE(!moved.empty());
+        const std::int64_t day = world.days_elapsed();
+        world.step_days(2);
+        // The food takes their herd out with them the next morning.
+        for (const Event& e : world.events().events()) {
+            if (e.kind == event_kind::kHerdDowry && e.day > day) {
+                CHECK(std::find(moved.begin(), moved.end(), e.subject) != moved.end());
+                CHECK(herd_value::how(e.value) == herd_value::kLeft);
+            }
+        }
+        for (const HouseFood& h : s.food->houses(world, s.founded)) {
+            for (const PersonId m : h.members) CHECK(std::find(moved.begin(), moved.end(), m) == moved.end());
+        }
+    }
+    CHECK(seen);
+}
+
+TEST_CASE("Conflicts 3b: in Una vida the led person's house never leaves") {
+    FoundingOptions options;
+    options.conflicts = true;
+    options.mode = play_mode::kLife;
+    FoundingSetup s = create_founding(31, from_bce(300), kDataDir, options);
+    REQUIRE_MESSAGE(s, s.error);
+    World& world = *s.world;
+    PersonId led = kNobody;
+    for (const PersonId id : world.people().living()) {
+        if (world.people().find(id)->home == s.founded && s.life->can_lead(world, id)) {
+            led = id;
+            break;
+        }
+    }
+    REQUIRE(led != kNobody);
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = order_kind::kPersonLead;
+    r.target = led;
+    REQUIRE(world.submit_order(r) != kNoOrder);
+    world.step_days(1);
+    REQUIRE(s.life->led() == led);
+    const std::vector<HouseFood> houses = s.food->houses(world, s.founded);
+    PersonId mine = kNobody;
+    PersonId other = kNobody;
+    for (const HouseFood& h : houses) {
+        if (std::find(h.members.begin(), h.members.end(), led) != h.members.end()) {
+            mine = h.house;
+        } else if (other == kNobody) {
+            other = h.house;
+        }
+    }
+    REQUIRE(mine != kNobody);
+    REQUIRE(other != kNobody);
+    for (const auto& [a, b] : {std::pair{mine, other}, std::pair{other, mine}}) {
+        const std::uint32_t id = s.conflicts->open_test_house_conflict(world, conflict_code::kCauseInsults, a, b, 3, true);
+        REQUIRE(id >= 1);
+        REQUIRE(s.conflicts->close_test_conflict(world, id, conflict_code::kLeaves));
+        CHECK(world.people().find(led)->home == s.founded);
     }
 }

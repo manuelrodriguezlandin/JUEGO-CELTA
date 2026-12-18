@@ -348,6 +348,29 @@ struct ConflictParams {
     std::int32_t offence_small_heads = 1;  // compensacion_robo_menores
     std::int32_t mediator_gift_days = 1;  // regalo_mediador_dias
     std::int32_t robbed_hunger = 5;  // hambre_robado
+    std::int32_t revenge_small_heads = 2;  // venganza_pago_menores (P750)
+    // Stage 3b, the causes inside (ADR 0063 §12.3).
+    Fixed light_complaint_base;  // queja_leve_base
+    Fixed light_complaint_boldness;  // queja_leve_audacia
+    std::int32_t herder_child_age = 0;  // pastor_nino_edad
+    Fixed stray_prob;  // ganado_ajeno_prob
+    Fixed stray_child;  // ganado_ajeno_nino
+    Fixed stray_border;  // ganado_ajeno_linde
+    std::int32_t stray_damage_days = 0;  // dano_ganado_dias
+    Fixed borders_prob;  // lindes_prob
+    Fixed borders_neighbour_prob;  // lindes_vecino_prob
+    std::int32_t boundary_years = 0;  // deslinde_anios
+    Fixed work_share_min;  // trabajo_parte_min
+    Fixed work_prob;  // trabajo_prob
+    Fixed insults_feast_prob;  // injurias_fiesta_prob
+    Fixed inheritance_prob;  // herencia_prob
+    Fixed wood_excess;  // lena_exceso
+    Fixed wood_prob;  // lena_prob
+    Fixed trespass_prob;  // caza_vecino_prob
+    std::int32_t light_gift_days = 0;  // regalo_leve_dias
+    std::int32_t compensation_2_days = 0;  // compensacion_2_dias
+    std::int32_t shunning_days = 0;  // apartar_dias
+    std::int32_t inside_open_max = 0;  // abiertos_castro_max (CF12)
 };
 
 struct ConflictData {

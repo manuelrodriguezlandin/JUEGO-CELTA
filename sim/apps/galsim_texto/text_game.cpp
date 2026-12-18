@@ -1051,6 +1051,7 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kConflictOpened:
             case event_kind::kConflictClosed:
             case event_kind::kNeighbourMediation:
+            case event_kind::kSetAside:
                 if (const std::string line = conflict_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kFirewood:
@@ -1125,7 +1126,10 @@ void TextGame::report(std::ostream& out) {
                                     heads + ".");
                     break;
                 }
-                const std::string with = e.object != 0 ? " con " + name_of(e.object) : std::string();
+                // kLeft (ADR 0063 §12.1.7): object is the castro it goes to, not a partner.
+                const std::string with = e.object != 0 && herd_value::how(e.value) != herd_value::kLeft
+                                             ? " con " + name_of(e.object)
+                                             : std::string();
                 const auto move = moves.find({e.day, e.subject});
                 if (move != moves.end() && move->second.line < lines.size()) {
                     lines[move->second.line] = when + name_of(e.subject) + " se va a " + settlement_name(move->second.to) +

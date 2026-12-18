@@ -214,7 +214,18 @@ inline constexpr std::uint32_t kClash = 64;
 // in stage 4).
 inline constexpr std::uint32_t kStanceChange = 65;
 inline constexpr std::uint32_t kAskToGo = 66;
-inline constexpr std::uint32_t kLastConflictEvent = 69;  // 67-69 reserved
+// Stage 3b (ADR 0063 §12): 67 «lo que ha pasado», recorded whenever a
+// trigger of the causes inside fires, even if nobody complains: subject = the
+// house offended (0 if a neighbour), object = the house pointed at,
+// value = conflict_value::grievance (cause, site or feast, who did it,
+// complained, neighbour). A conflict of scale A or B inside has it as origin.
+// In 3b, 52 and 54 of scale A have object = the house pointed at, and 55 of
+// scale A subject = the house that gives, object = the house that receives.
+inline constexpr std::uint32_t kGrievance = 67;
+// 68 a house set aside (P728): subject = the house (its lowest member that
+// day), object = conflict id, value = 1 when it starts, 0 when it ends.
+inline constexpr std::uint32_t kSetAside = 68;
+inline constexpr std::uint32_t kLastConflictEvent = 69;  // 69 reserved
 
 // The command of El común after its QA 1 (ADR 0062, P685-P689).
 // kCommandFailed: an order 750 that could not be carried out (P685: it is not
@@ -244,7 +255,8 @@ inline constexpr std::uint32_t kHouseSeason = 72;
 // recorded.
 inline constexpr std::uint32_t kHerdInherited = 73;
 // kHerdDowry: subject = the person; object = the partner they go with (kOut)
-// or the castro they come from (kIn); value = herd_value::pack(whole heads, how).
+// or the castro they come from (kIn) or go to (kLeft: a house that left by a
+// conflict, its minors' parts inside, ADR 0063 §12.1.7); value = herd_value::pack(whole heads, how).
 inline constexpr std::uint32_t kHerdDowry = 74;
 // kHerdRebuild: at the autumn selection or the pig slaughter, the castro
 // below umbral_rehacer_rebano of its level (P694, P704). One event for the
@@ -304,6 +316,7 @@ namespace move_reason {
 inline constexpr std::uint32_t kUnion = 1;          // goes to live with a new partner
 inline constexpr std::uint32_t kFollowsParent = 2;  // a dependent child goes with a parent
 inline constexpr std::uint32_t kFounding = 3;       // joins the founders of a new settlement
+inline constexpr std::uint32_t kConflict = 4;       // its house leaves after a conflict (ADR 0063 §12.1.7)
 }  // namespace move_reason
 
 constexpr std::int64_t move_value(std::uint32_t origin, std::uint32_t reason) noexcept {

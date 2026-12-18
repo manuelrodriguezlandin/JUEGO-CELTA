@@ -2038,6 +2038,18 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
                         errors.append(f"{where}: tipo de zona desconocido '{t}' (los tipos van antes que los sitios)")
                     elif rec.get("lugar") not in kind_places[t]:
                         errors.append(f"{where}: el tipo {t} no se hace en ese lugar")
+            # ADR 0063 §12.3: with whom the site is shared or borders (codes of vecinos.json).
+            for key in ("compartido_con", "linda_castro", "por_rio"):
+                lst = rec.get(key)
+                if not isinstance(lst, list) or len(set(map(str, lst))) != len(lst if isinstance(lst, list) else []):
+                    errors.append(f"{where}: '{key}' debe ser una lista de vecinos sin repetir")
+                    continue
+                for n in lst:
+                    if n not in NEIGHBOUR_IDS:
+                        errors.append(f"{where}: vecino desconocido '{n}' en '{key}'")
+            if isinstance(rec.get("por_rio"), list) and isinstance(rec.get("linda_castro"), list):
+                if not set(rec["por_rio"]) <= set(rec["linda_castro"]):
+                    errors.append(f"{where}: 'por_rio' solo con vecinos de 'linda_castro'")
         elif kind == "lugar_zona":
             place = rec.get("lugar")
             if place not in places or place in zone_places:
@@ -2323,6 +2335,28 @@ CONFLICT_PARAMETERS = {
     "compensacion_robo_menores": ("cabezas", 0, 10, "int"),
     "regalo_mediador_dias": ("dias", 0, 30, "int"),
     "hambre_robado": ("hambre", 0, 100, "int"),
+    "venganza_pago_menores": ("cabezas", 0, 10, "int"),
+    "queja_leve_base": ("parte", 0, 1, "num"),
+    "queja_leve_audacia": ("parte", 0, 1, "num"),
+    "pastor_nino_edad": ("anios", 0, 100, "int"),
+    "ganado_ajeno_prob": ("parte", 0, 1, "num"),
+    "ganado_ajeno_nino": ("multiplicador", 0, 10, "num"),
+    "ganado_ajeno_linde": ("parte", 0, 1, "num"),
+    "dano_ganado_dias": ("dias", 0, 365, "int"),
+    "lindes_prob": ("parte", 0, 1, "num"),
+    "lindes_vecino_prob": ("parte", 0, 1, "num"),
+    "deslinde_anios": ("anios", 0, 100, "int"),
+    "trabajo_parte_min": ("parte", 0, 1, "num"),
+    "trabajo_prob": ("parte", 0, 1, "num"),
+    "injurias_fiesta_prob": ("parte", 0, 1, "num"),
+    "herencia_prob": ("parte", 0, 1, "num"),
+    "lena_exceso": ("multiplicador", 0, 10, "num"),
+    "lena_prob": ("parte", 0, 1, "num"),
+    "caza_vecino_prob": ("parte", 0, 1, "num"),
+    "regalo_leve_dias": ("dias", 0, 365, "int"),
+    "compensacion_2_dias": ("dias", 0, 365, "int"),
+    "apartar_dias": ("dias", 1, 3650, "int"),
+    "abiertos_castro_max": ("conflictos", 1, 20, "int"),
 }
 
 WAR_PARAMETERS = {

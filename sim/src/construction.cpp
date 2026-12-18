@@ -10,6 +10,7 @@
 
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -464,6 +465,7 @@ void ConstructionSystem::plan_view(const World& world, std::int64_t day, std::sp
             for (const auto& [id, owner_house] : huts) {
                 if (owner_house == h) continue;
                 const Work& w = works_[id - 1];
+                if (conflicts_ != nullptr && conflicts_->set_aside(w.owner)) continue;  // P728
                 const std::optional<std::int32_t> g = kin_gens(people, houses[h].ref, w.owner);
                 if (!g || *g >= best) continue;
                 best = *g;

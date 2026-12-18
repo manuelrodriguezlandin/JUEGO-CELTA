@@ -7,6 +7,7 @@
 
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflict_data.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -281,6 +282,25 @@ std::string parse_site(const json::Value& r, const std::string& where, const Age
         }
         if (!found) return where + ": tipo de zona desconocido (los tipos van antes que los sitios)";
     }
+    // ADR 0063 §12.3: neighbour codes of vecinos.json, all three lists required.
+    const auto neighbours = [&](const char* key, std::uint16_t& mask) -> std::string {
+        const json::Value* list = r.find(key);
+        if (list == nullptr || !list->is_array()) return where + ": falta '" + key + "' (lista de vecinos)";
+        for (const json::Value& v : list->items()) {
+            const std::string_view id = v.as_string().value_or("");
+            const auto it = std::find(kNeighbourIds.begin(), kNeighbourIds.end(), id);
+            if (it == kNeighbourIds.end()) return where + ": vecino desconocido en '" + key + "'";
+            const auto bit = static_cast<std::uint16_t>(1U << static_cast<unsigned>(it - kNeighbourIds.begin()));
+            if ((mask & bit) != 0) return where + ": vecino repetido en '" + key + "'";
+            mask = static_cast<std::uint16_t>(mask | bit);
+        }
+        return {};
+    };
+    for (const auto& [key, mask] : {std::pair<const char*, std::uint16_t*>{"compartido_con", &s.shared_with},
+                                    {"linda_castro", &s.borders}, {"por_rio", &s.across_river}}) {
+        if (std::string e = neighbours(key, *mask); !e.empty()) return e;
+    }
+    if ((s.across_river & ~s.borders) != 0) return where + ": 'por_rio' solo con vecinos de 'linda_castro'";
     data.sites.push_back(std::move(s));
     return {};
 }

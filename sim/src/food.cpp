@@ -1097,9 +1097,9 @@ bool FoodSystem::enable(World& world, SettlementId settlement) {
     return true;
 }
 
-std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
+std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::int64_t day, bool conflict_only) {
     const std::int64_t today = world.days_elapsed();
-    const std::span<const Event> events = world.events().between(today, today);
+    const std::span<const Event> events = world.events().between(day < 0 ? today : day, day < 0 ? today : day);
     if (events.size() <= skip || settlements_.empty()) return events.size();
     // Copy: the herd events recorded below may move the log. The first `skip`
     // events of today were already settled (a newcomer brings food once).
@@ -1180,8 +1180,35 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
         const std::int64_t whole = union_age.floor_int();
         child_age = static_cast<std::int32_t>(Fixed::from_int(static_cast<std::int32_t>(whole)) < union_age ? whole + 1 : whole);
     }
+    const auto by_conflict = [](const Event& f) {
+        return f.kind == event_kind::kMove && event_kind::move_reason_of(f.value) == event_kind::move_reason::kConflict;
+    };
+    // P729 with P747: a house that leaves by a conflict takes its herd with
+    // the parts of its minors inside: each minor's part goes first to a parent
+    // who leaves with it (mother, else father) and is told only in theirs.
+    for (const Event& f : todays) {
+        if (!by_conflict(f)) continue;
+        const PersonId child = f.subject;
+        if (child < 1 || child > people.size() || child > shares_.size()) continue;
+        const Person& c = all[child - 1];
+        if (People::age_years(c, today) >= child_age) continue;
+        const auto origin = event_kind::move_origin(f.value);
+        for (const PersonId parent : {c.mother, c.father}) {
+            if (parent == kNobody || parent > shares_.size()) continue;
+            const bool leaves = std::any_of(todays.begin(), todays.end(), [&](const Event& g) {
+                return by_conflict(g) && g.subject == parent && event_kind::move_origin(g.value) == origin;
+            });
+            if (!leaves) continue;
+            for (std::size_t k = 0; k < kSpecies; ++k) {
+                shares_[parent - 1].heads[k] += shares_[child - 1].heads[k];
+                shares_[child - 1].heads[k] = 0;
+            }
+            break;
+        }
+    }
     for (std::size_t ei = 0; ei < todays.size(); ++ei) {
         const Event& e = todays[ei];
+        if (conflict_only && !by_conflict(e)) continue;
         SettlementId castro = kNoSettlement;
         const PersonId id = e.subject;
         if (id < 1 || id > people.size() || id > shares_.size()) continue;
@@ -1263,6 +1290,15 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
         // their own share.
         std::array<std::int64_t, kSpecies> dowry{};
         const bool moved = e.kind == event_kind::kMove;
+        if (moved && reason == event_kind::move_reason::kConflict) {
+            // ADR 0063 §12.1.7: a house that leaves by a conflict takes its
+            // herd (counted as a dowry out, G4); the rest goes as always.
+            for (std::size_t k = 0; k < kSpecies; ++k) from->herd.dowry_out[k] += s.heads[k];
+            if (!minor && any_heads(rounded(s.heads))) {
+                world.record_event(event_kind::kHerdDowry, id, person.home, herd_value::pack(rounded(s.heads), herd_value::kLeft));
+            }
+            s.heads = {};
+        }
         if (moved && reason == event_kind::move_reason::kUnion) {
             std::array<std::int64_t, kSpecies> herd = s.heads;
             if (s.house != kNobody) {
@@ -1391,6 +1427,14 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
                 h.area_m2[k] += s.area_m2[k];
             }
             for (std::size_t k = 0; k < kSpecies; ++k) h.heads[k] += s.heads[k];
+            // At least one whole head in all (ADR 0063 §12.2, the inheritance).
+            std::int64_t total = 0;
+            for (const std::int64_t n : s.heads) total += std::max<std::int64_t>(0, n);
+            // P747: never a child's part.
+            if (e.kind == event_kind::kDeath && !minor && total >= Fixed::one().raw()) {
+                inherited_.push_back(Inherited{id, heir, rounded(s.heads)});
+                inherited_day_ = today;
+            }
         }
         const std::int32_t hunger = s.hunger;
         const std::int32_t ration = s.ration_pct;
@@ -1414,6 +1458,8 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
 
 void FoodSystem::on_day(World& world) {
     acorns_filled_.clear();
+    inherited_.clear();
+    inherited_day_ = -1;
     if (settlements_.empty()) return;
     const Date date = world.date();
     if (date.day_of_year == data_.climate.year_start_day) draw_year(world, date.year);
@@ -1434,34 +1480,45 @@ void FoodSystem::on_day(World& world) {
             for (std::size_t k = 0; k < kSpecies; ++k) s.heads[k] -= Fixed::from_int(t.heads[k]).raw();
         }
     }
-    // What the conflicts moved yesterday (ADR 0063 §11.1).
+    // What the conflicts moved yesterday (ADR 0063 §11.1, §12.1.5).
     if (conflicts_ != nullptr && conflicts_->outputs_day() == world.days_elapsed() - 1) {
         const std::span<const Person> all = world.people().all();
-        for (const ConflictSystem::Transfer& t : conflicts_->transfers()) {
-            PersonId holder = kNobody;
-            if (t.house != kNobody && t.house <= shares_.size() && !all[t.house - 1].is_dead() &&
-                enabled_for(all[t.house - 1].home)) {
-                holder = t.house;
-            } else {
-                for (const PersonId q : world.people().living()) {
-                    if (q <= shares_.size() && shares_[q - 1].house == t.house && enabled_for(all[q - 1].home)) {
-                        holder = q;
-                        break;
-                    }
-                }
+        const auto holder_of = [&](PersonId house) {
+            if (house != kNobody && house <= shares_.size() && !all[house - 1].is_dead() && enabled_for(all[house - 1].home)) {
+                return house;
             }
+            for (const PersonId q : world.people().living()) {
+                if (q <= shares_.size() && shares_[q - 1].house == house && enabled_for(all[q - 1].home)) return q;
+            }
+            return kNobody;
+        };
+        for (const ConflictSystem::Transfer& t : conflicts_->transfers()) {
+            const PersonId holder = holder_of(t.house);
             if (holder == kNobody) continue;
             Share& s = share(holder);
             for (std::size_t k = 0; k < kSpecies; ++k) s.heads[k] += Fixed::from_int(t.heads[k]).raw();
             if (t.kcal < 0) {
                 const std::int64_t gift = std::min(-t.kcal, s.food);
                 if (gift <= 0) continue;
+                // Between two houses of the castro (`to`, a compensation inside):
+                // it changes hands; else it leaves (the mediator's gift).
+                const PersonId receiver = t.to != kNobody ? holder_of(t.to) : kNobody;
                 s.food -= gift;
+                if (receiver != kNobody && all[receiver - 1].home == all[holder - 1].home) {
+                    share(receiver).food += gift;
+                    continue;
+                }
+                // A sown field trampled by cattle (ADR 0063 §12.2) is a loss, not a gift.
                 for (CastroFood& c : settlements_) {
-                    if (c.id == all[holder - 1].home) c.ledger.feasts += gift;
+                    if (c.id == all[holder - 1].home) (t.damage ? c.ledger.lost_storage : c.ledger.feasts) += gift;
                 }
             }
         }
+    }
+    // The houses that left by a conflict yesterday, after the food ran
+    // (ADR 0063 §12.1.7): their herd goes with them, the rest as always.
+    if (conflicts_ != nullptr && conflicts_->enabled()) {
+        (void)settle_departures(world, 0, world.days_elapsed() - 1, true);
     }
     const std::size_t settled = settle_departures(world, 0);
     std::vector<PersonId> deaths;

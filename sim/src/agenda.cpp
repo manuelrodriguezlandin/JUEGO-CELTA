@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -1677,8 +1678,12 @@ void AgendaSystem::plan_today(const World& world) {
                         }
                     }
                     const PersonId h = house_of[id - 1];
+                    // P728: a house set aside goes last (it still goes if nobody else does).
+                    const bool aside = conflicts_ != nullptr && conflicts_->set_aside(id);
                     const auto per_head = static_cast<std::uint64_t>(
-                        std::min<std::int64_t>((std::int64_t{house_turns[h]} * 16) / std::max(1, house_size[h]), (1 << 29) - 1));
+                        aside ? (1 << 29) - 1
+                              : std::min<std::int64_t>((std::int64_t{house_turns[h]} * 16) / std::max(1, house_size[h]),
+                                                       (1 << 29) - 1));
                     const std::uint64_t draw = rng.next_u64() & 0xFFFFFFFFULL;
                     pool.emplace_back((cls << 62) | (per_head << 32) | draw, id);
                 }
@@ -2043,21 +2048,27 @@ void AgendaSystem::plan_today(const World& world) {
                     continue;
                 }
                 // c) kin of another house, at home.
-                if (!minding_descendants) minding_descendants.emplace(all);
-                const Ancestry mine(people, id, Ancestry::kMaxDepth);
-                minding_descendants->kin_of(mine, 3, minding_kin);
-                for (const PersonId k : minding_kin) {
-                    const Facts& kf = facts[k];
-                    if (k == id || all[k - 1].sex != Sex::Female || !able(k) || kf.family == f.family ||
-                        all[k - 1].home != p.home ||
-                        (plans_[k - 1][s].place != kHome && (bedridden || plans_[k - 1][s].place != croa))) {
-                        continue;
+                const auto kin_minder = [&]() {
+                    if (!minding_descendants) minding_descendants.emplace(all);
+                    const Ancestry mine(people, id, Ancestry::kMaxDepth);
+                    minding_descendants->kin_of(mine, 3, minding_kin);
+                    for (const PersonId k : minding_kin) {
+                        const Facts& kf = facts[k];
+                        if (k == id || all[k - 1].sex != Sex::Female || !able(k) || kf.family == f.family ||
+                            all[k - 1].home != p.home ||
+                            (plans_[k - 1][s].place != kHome && (bedridden || plans_[k - 1][s].place != croa))) {
+                            continue;
+                        }
+                        const std::optional<Kinship> link = kinship(mine, Ancestry(people, k, Ancestry::kMaxDepth));
+                        if (!link || link->up_a + link->up_b > 3 || link->up_b > link->up_a) continue;  // elder kin only
+                        return k;
                     }
-                    const std::optional<Kinship> link = kinship(mine, Ancestry(people, k, Ancestry::kMaxDepth));
-                    if (!link || link->up_a + link->up_b > 3 || link->up_b > link->up_a) continue;  // elder kin only
-                    who = k;
-                    break;
-                }
+                    return kNobody;
+                };
+                // P728: nobody of another house minds the children of a house set
+                // aside, unless nobody of the house can (then c) goes last; Iria, 18-12).
+                const bool aside = conflicts_ != nullptr && conflicts_->set_aside(id);
+                if (!aside) who = kin_minder();
                 if (who != kNobody) {
                     slot.place = plans_[who - 1][s].place;
                     minder = who;
@@ -2115,6 +2126,14 @@ void AgendaSystem::plan_today(const World& world) {
                     if (minder != kNobody) continue;
                 }
                 if (who == kNobody) who = choose(true);
+                if (who == kNobody && aside) {
+                    who = kin_minder();
+                    if (who != kNobody) {
+                        slot.place = plans_[who - 1][s].place;
+                        minder = who;
+                        continue;
+                    }
+                }
                 if (who == kNobody) {
                     // e) Nobody able: someone of the house in bed at home is
                     // still with the child (an ill mother, a grandmother).
@@ -2414,15 +2433,6 @@ void AgendaSystem::apply_person_orders(const World& world) {
     for (const PersonId id : touched) recount_carer(world, id);
 }
 
-const SlotPlan* AgendaSystem::plan(PersonId id, std::size_t slot) const noexcept {
-    if (id == kNobody || id > plans_.size() || slot >= kSlots) return nullptr;
-    const SlotPlan& entry = plans_[id - 1][slot];
-    return entry.activity == kNone ? nullptr : &entry;
-}
-
-PersonId AgendaSystem::household_of(PersonId id) const noexcept {
-    return id == kNobody || id > household_.size() ? kNobody : household_[id - 1];
-}
 
 PersonId AgendaSystem::host_of(PersonId id) const noexcept {
     return id == kNobody || id > host_.size() ? kNobody : host_[id - 1];
@@ -2467,9 +2477,6 @@ bool AgendaSystem::wood_runner(PersonId id) const noexcept {
     return std::binary_search(wood_runners_.begin(), wood_runners_.end(), id);
 }
 
-std::uint32_t AgendaSystem::zone_tag(PersonId id, std::size_t slot) const noexcept {
-    return id != kNobody && id <= zone_tag_.size() && slot < 2 ? zone_tag_[id - 1][slot] : 0;
-}
 
 const ZoneSlotDay* AgendaSystem::zone_day(std::uint32_t zone, std::size_t slot) const noexcept {
     return zone != 0 && zone <= zone_day_.size() && slot < 2 ? &zone_day_[zone - 1][slot] : nullptr;

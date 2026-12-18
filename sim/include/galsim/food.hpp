@@ -353,6 +353,7 @@ inline constexpr std::uint8_t kToKin = 1;     // kHerdInherited: the nearest kin
 inline constexpr std::uint8_t kToCastro = 2;  // kHerdInherited: the castro gives it to the poorest house
 inline constexpr std::uint8_t kOut = 1;       // kHerdDowry: taken out
 inline constexpr std::uint8_t kIn = 2;        // kHerdDowry: brought in
+inline constexpr std::uint8_t kLeft = 3;      // kHerdDowry: a house that left by a conflict took it all (ADR 0063 §12.1.7)
 // kHerdInherited (P742): the usual chain (partner, parents, children,
 // siblings), only for an adult with a whole head or more.
 inline constexpr std::uint8_t kToFamily = 3;
@@ -551,6 +552,17 @@ public:
     // The houses (lowest member) whose acorn store filled today with what the
     // zones brought (P592; derived, read by the zones the same day).
     std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
+    // The herds of today's dead that went to an heir of the castro (ADR 0063
+    // §12.2, the inheritance; derived, not saved, empty after loading): read
+    // the same day by the conflicts, which run later. Whole heads.
+    struct Inherited {
+        PersonId dead = kNobody;
+        PersonId heir = kNobody;
+        std::array<std::int64_t, food_code::kSpecies> heads{};
+    };
+    std::span<const Inherited> inherited(std::int64_t day) const noexcept {
+        return day == inherited_day_ ? std::span<const Inherited>(inherited_) : std::span<const Inherited>();
+    }
     // Share in % of their need a person ate on the last day processed (derived,
     // not saved): their meals x the house's ration. 100 for someone the food
     // did not process.
@@ -632,7 +644,9 @@ private:
     // Hands the shares of today's dead and departed to an heir; returns the
     // number of today's events read. Deaths and moves are settled on the day
     // they are recorded by a system (front-ends only send orders, ADR 0022).
-    std::size_t settle_departures(World& world, std::size_t skip);
+    // `day` and `conflict_only` (ADR 0063 §12.1.7): the next morning, the
+    // houses that left by a conflict the day before, after the food had run.
+    std::size_t settle_departures(World& world, std::size_t skip, std::int64_t day = -1, bool conflict_only = false);
     std::int64_t need_of(const World& world, PersonId id, std::int64_t day, std::int64_t unit) const;
     std::int64_t units_x100(const World& world, PersonId id, std::int64_t day) const;
     Share& share(PersonId id);
@@ -648,6 +662,8 @@ private:
     const NeighbourSystem* neighbours_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
+    std::vector<Inherited> inherited_;     // derived: today's herds of the dead (ADR 0063 §12.2)
+    std::int64_t inherited_day_ = -1;
     std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id
     std::vector<Share> shares_;            // index = PersonId - 1
