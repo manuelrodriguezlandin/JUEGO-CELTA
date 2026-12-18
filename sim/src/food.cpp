@@ -8,6 +8,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/assembly.hpp"
@@ -1413,6 +1414,35 @@ void FoodSystem::on_day(World& world) {
             }
             Share& s = share(t.house);
             for (std::size_t k = 0; k < kSpecies; ++k) s.heads[k] -= Fixed::from_int(t.heads[k]).raw();
+        }
+    }
+    // What the conflicts moved yesterday (ADR 0063 §11.1).
+    if (conflicts_ != nullptr && conflicts_->outputs_day() == world.days_elapsed() - 1) {
+        const std::span<const Person> all = world.people().all();
+        for (const ConflictSystem::Transfer& t : conflicts_->transfers()) {
+            PersonId holder = kNobody;
+            if (t.house != kNobody && t.house <= shares_.size() && !all[t.house - 1].is_dead() &&
+                enabled_for(all[t.house - 1].home)) {
+                holder = t.house;
+            } else {
+                for (const PersonId q : world.people().living()) {
+                    if (q <= shares_.size() && shares_[q - 1].house == t.house && enabled_for(all[q - 1].home)) {
+                        holder = q;
+                        break;
+                    }
+                }
+            }
+            if (holder == kNobody) continue;
+            Share& s = share(holder);
+            for (std::size_t k = 0; k < kSpecies; ++k) s.heads[k] += Fixed::from_int(t.heads[k]).raw();
+            if (t.kcal < 0) {
+                const std::int64_t gift = std::min(-t.kcal, s.food);
+                if (gift <= 0) continue;
+                s.food -= gift;
+                for (CastroFood& c : settlements_) {
+                    if (c.id == all[holder - 1].home) c.ledger.feasts += gift;
+                }
+            }
         }
     }
     const std::size_t settled = settle_departures(world, 0);

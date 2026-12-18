@@ -253,6 +253,10 @@ private:
     std::string trust_note(const AssemblyHouse& house) const;
     std::string command_help() const;
     void command_test_view(std::ostream& out) const;
+    // The conflicts of the thefts (conflicts_text.cpp; ADR 0063 §11.4): the
+    // parte's line of events 52, 54 and 61, and the «cuentas» block of --pruebas.
+    std::string conflict_event_line(const Event& event) const;
+    void conflict_test_view(std::ostream& out) const;
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;
@@ -320,6 +324,8 @@ private:
     const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
     const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
+    const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
+    const ConflictSystem* conflicts_ = nullptr;    // with the neighbours (ADR 0063 §11)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

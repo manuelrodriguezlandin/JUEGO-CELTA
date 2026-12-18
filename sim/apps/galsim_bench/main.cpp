@@ -20,7 +20,7 @@
 //                the founding anyway (P510: the woodpile); --sin-zonas, off.
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --mando      with --fundacion: the command of El común on (prestige, ADR 0062), as the text game.
-//   --conflictos with --fundacion: the neighbours and their thefts on (ADR 0063 stage 2).
+//   --conflictos with --fundacion: the neighbours, their thefts and the conflicts on (ADR 0063 stages 2 and 3a).
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -313,6 +313,7 @@ int run(int argc, char** argv) {
         options.zones = !no_zones;
         options.prestige = command;
         options.neighbours = conflicts;
+        options.conflicts = conflicts;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

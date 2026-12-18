@@ -764,3 +764,28 @@ TEST_CASE("The herd after its QA 1: ganado, gente, the assembly, one line per sl
     }
     CHECK(herd_lines > 0);
 }
+
+TEST_CASE("The text tells the conflicts of the thefts with Iria's words (ADR 0063 §11.4, P718)") {
+    text::GameOptions o = options(5);
+    o.founding.neighbours = true;
+    o.founding.conflicts = true;
+    o.details = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::vector<std::string_view> commands(52 * 4, "semana");
+    commands.push_back("cuentas");
+    const std::string output = play(*game, commands);
+    CHECK(output.find(" reclama a ") != std::string::npos);
+    CHECK(output.find("Dicen que ") != std::string::npos);
+    CHECK(output.find("Cuentas (pruebas") != std::string::npos);
+    CHECK(output.find("ganado de el ") == std::string::npos);
+    for (const char* word : {"multa", "pleito", "juicio", "sentencia", "indemniz", "represalia"}) {
+        CHECK_MESSAGE(output.find(word) == std::string::npos, word);
+    }
+    // Without the neighbours, nothing of this.
+    const std::unique_ptr<text::TextGame> plain = text::TextGame::create(options(5), error);
+    REQUIRE(plain != nullptr);
+    const std::string quiet = play(*plain, std::vector<std::string_view>(8, "semana"));
+    CHECK(quiet.find(" reclama a ") == std::string::npos);
+}

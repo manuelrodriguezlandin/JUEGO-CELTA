@@ -252,6 +252,10 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"herido_edad_min", "anios", &ConflictParams::wounded_age_min, nullptr, 0, 100},
     {"herido_edad_max", "anios", &ConflictParams::wounded_age_max, nullptr, 0, 100},
     {"muertes_violentas_permil", "por_mil_anio", nullptr, &ConflictParams::violent_deaths_permille, 0, 10},
+    {"devolucion_pelea", "parte", nullptr, &ConflictParams::fight_returned, 0, 1},
+    {"compensacion_robo_menores", "cabezas", &ConflictParams::offence_small_heads, nullptr, 0, 10},
+    {"regalo_mediador_dias", "dias", &ConflictParams::mediator_gift_days, nullptr, 0, 30},
+    {"hambre_robado", "hambre", &ConflictParams::robbed_hunger, nullptr, 0, 100},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -608,6 +612,16 @@ ConflictLoadResult conflicts_from_json(const json::Value& document) {
                 o.opens_conflict = *opens;
                 h = mix_int(h, o.distrust);
                 h = mix_int(h, o.opens_conflict ? 1 : 0);
+                if (const json::Value* adjust = r.find("ajuste"); adjust != nullptr) {
+                    if (!adjust->is_object()) return fail<R>(where + ": \"ajuste\" must be {A, B, C} multipliers 0-10");
+                    for (const json::Value::Member& m : adjust->members()) {
+                        const std::optional<std::uint8_t> scale = scale_of(m.first);
+                        const std::optional<Fixed> f = fixed_in(&m.second, 0, 10);
+                        if (!scale || !f) return fail<R>(where + ": \"ajuste\" must be {A, B, C} multipliers 0-10");
+                        o.adjust[*scale] = *f;
+                    }
+                    for (const Fixed f : o.adjust) h = mix_fixed(h, f);
+                }
             }
         } else if (kind == "factor") {
             const std::optional<std::uint8_t> code = code_of(r, kConflictFactorIds, factors);

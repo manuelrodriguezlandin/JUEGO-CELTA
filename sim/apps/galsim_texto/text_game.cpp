@@ -540,6 +540,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.zones = systems.zones;
     setup.prestige = systems.prestige;
     setup.neighbours = systems.neighbours;
+    setup.conflicts = systems.conflicts;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -688,6 +689,8 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       life_(setup.life),
       zones_(setup.zones),
       prestige_(setup.prestige),
+      neighbours_(setup.neighbours),
+      conflicts_(setup.conflicts),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1044,6 +1047,11 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kErrandAnswer:
             case event_kind::kErrandBack:
                 if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kConflictOpened:
+            case event_kind::kConflictClosed:
+            case event_kind::kNeighbourMediation:
+                if (const std::string line = conflict_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kFirewood:
                 firewood.push_back(&e);
@@ -2152,6 +2160,7 @@ void TextGame::show_people(std::ostream& out) const {
     }
     if (options_.details) {
         command_test_view(out);
+        conflict_test_view(out);
         herd_test_view(out);
     }
 }
@@ -2776,6 +2785,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "ganado") {
         show_herd(out);
+        return true;
+    }
+    if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {
+        conflict_test_view(out);
         return true;
     }
     if (command == "obras") {

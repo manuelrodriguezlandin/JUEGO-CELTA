@@ -49,6 +49,8 @@
 
 namespace galsim {
 
+class ConflictSystem;
+
 // Payload of event_kind::kCattleTheft. subject = the house robbed (its lowest
 // member) or 0 when the victim is another neighbour, object = the thief's
 // neighbour code, value = pack().
@@ -144,6 +146,14 @@ public:
     const std::vector<NightTheft>& thefts() const noexcept { return tonight_; }
     const std::vector<StolenHerd>& stolen() const noexcept { return stolen_; }
 
+    // The conflicts (owned by the same world, may be null; ADR 0063 §11):
+    // the neighbours read what they left yesterday instead of keeping their
+    // own counters: the open accounts (robo_cuentas, with us and between
+    // pairs), the fame changes, the hunger of a robbed neighbour and the
+    // thefts a revenge's fight brings (out of the daily draw, respecting
+    // robo_dias_entre). Without conflicts everything is as before.
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+
     const NeighbourData& neighbours() const noexcept { return data_; }
     const WarData& war() const noexcept { return war_; }
 
@@ -157,10 +167,13 @@ private:
     std::int32_t hunger_of(std::uint8_t code, std::int32_t month) const noexcept;
     void try_theft(World& world, std::uint8_t code);
     void neighbours_rob(World& world, Rng& rng);
+    void rob_between(World& world, std::uint8_t thief, std::uint8_t victim);
+    bool grievance(std::uint8_t code) const noexcept;
 
     NeighbourData data_;
     WarData war_;
     const FoodSystem* food_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
     bool enabled_ = false;
     SettlementId settlement_ = kNoSettlement;
     SettlementId mother_ = kNoSettlement;

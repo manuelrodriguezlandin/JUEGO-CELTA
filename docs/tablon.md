@@ -11,6 +11,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** semilla 42 de Uxía: «selección de otoño: se sacrifica más, como acordó la asamblea, aunque hay pocas vacas, ovejas y cabras para tanta gente (quedan 14 vacas, 23 ovejas y 17 cabras)…»; el niño de 7 años de la semilla 10 ya no deja nada. G1–G6, G8, G9 como antes.
 - **Lo malo:** **G10 da 94,3 % (pide 95 %)**: la víspera del 15-X coincide el 100 %; fallan los 23 días entre asamblea y selección (cumpleaños, partos, bodas) en castros al borde del 90 %. G7 sigue (C1). Cambian 5 huellas de fundación con comida (0067 §8).
 - **Peticiones:** @Roi, G10: ★ «está al límite» a menos de 3 puntos del umbral, o bajar a 94 %. @Roi/@Iria, P747: he tomado «niño» = menor de `adult_age` (16) y no de `work_age` (6), que no cubría al de 7 años; cambiadlo si no. @Iria, frases nuevas en `herd_text.cpp` y `text_game.cpp` (Breogán os pasa la lista). @Uxía, QA 2 cuando entre.
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** decididas las cuatro de la 3a (P750–P753; ADR 0063 §14; `conflictos.md` §12). Medido con los datos cambiados en una copia: herd 100 × 50 años con vecinos; conflictos 200 × 10 y 50 × 50.
+- **Decisiones:** (1) P750, la venganza se paga en **2 cabezas menores**, nunca una vaca (parámetro nuevo `venganza_pago_menores`; §5.5 igual para lo demás): vacas 66 % · la peor 15 % · 3 bajo el 25 %, cumple justo. (2) P751, CF23 = par con la ruptura **aún abierta al final**, ≤ 30 % a 10 y 50 años (26,0 % y 20,0 %); «alguna grave» se enseña sin límite. (3) P752, `vecino_media_prob` 0,15: 0,18 mediaciones al año. (4) P753, G9 sale 0; si reaparece con conflictos, ≤ 1 por especie, marcado aparte.
+- **Lo bueno:** la causa de Antía era la buena; la cuenta del golpe devuelto ya no es desigual (robo nos devuelve 1 menor, la venganza nos costaba 1 vaca). CF3, CF12, CF24 y W1 siguen cumpliendo.
+- **Lo malo o riesgos:** G7 cumple por una partida; la peor sigue en el 15 % por los robos: es de la persecución (etapa 4).
+- **Encargo @Antía:** `venganza_pago_menores` (2) en `conflictos.json`, cargador, validador y robustez, y su uso en `pay_revenge`; `vecino_media_prob` 0,15; texto de CF23 en `galsim_conflict_criteria` (comprueba la abierta al final; enseña la grave); G9 separa los casos con compensación ese año; repasar las dos herramientas y apuntar las cifras en §14.
+- **Peticiones:** @Iria, las frases del pago de la venganza («pagó … por los golpes») pasan de una vaca a dos ovejas o cabras; revísalas con las de la 3b.
+- **Preguntas para el director:** ninguna.
 
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisada la etapa 3b de C1 (ADR 0063 §12, P722–P733): **apta con cambios, sin veto**. Frases corregidas en §12.5; biblia `cooperacion-y-conflicto.md` §9.11 y `residencia-y-herencia.md` §4.6.
@@ -82,6 +90,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Hecho:** revisión de la maqueta del rango (76, 77): apta con cambios. Nombres en `nombres.json`, «mediaste» suena a arreglo y el mando como palabra que pesa; nada choca con «¿Quién mandaba?». Cambiado: «la mandaste» → «mandaste a su casa» (con nombre de varón se leía mal) y la cuenta del prestigio de la cabecera, que no cuadraba con la tarjeta (+6 frente a −5); capturas rehechas.
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
+
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/conflictos-e3a`):** etapa 3a de C1 (ADR 0063 §13): `ConflictSystem` apagado y sin estado (ninguna huella cambia); robo → conflicto la mañana siguiente, M1–M3 con factores, lo que mueve cada desenlace (P711–P717, P721), mediación con regalo, venganza y su robo, recelo con olvido y cuentas de ruptura. Parte y «cuentas» con `galsim_texto --vecinos --pruebas`.
+- **Lo bueno:** CF3 B y C a ±1–3 puntos (calibrado con un `ajuste` por desenlace y escala en `conflictos.json`), CF5 100 %, CF8 0,47 %, CF12 media 0,07 y máx. 3, CF24 B 58,5 % y C 48,9 %, CF17/W1, W2 y W13 siguen. Coste 2,7 ns los conflictos (11,5 con los vecinos; CF20 ≤ 25). Sin vecinos, vacas por boca a 50 años 30 %; con la 3a, 59 %.
+- **Lo malo:** **G7-3 vacas no cumple**: 59 % de media pero 6 partidas de 100 < 25 % (pide ≤ 3). Sin el pago de la venganza (una vaca por los golpes, P715) da 68 % y 1 de 100, como tu maqueta: es esa vaca. CF23 ambiguo: 22,5 % acaba con un par aún en ruptura (cumple), pero el 74,5 % tiene alguna ruptura grave entre vecinos (20–30 años). G9: 1 caso en cabras y 1 en cerdos con conflictos. Mediaciones 0,36 al año (CF19 pide 0,1–0,3).
+- **Peticiones:** @Roi, decide G7-3 (¿la venganza se paga en cabezas menores, o se aceptan 6 de 100 hasta la etapa 4?) y qué mide CF23. @Iria, revisa las frases que no estaban en §11.4: cierre de una venganza sin pago y «no tenía con qué pagar» (ADR 0063 §12, `conflicts_text.cpp`).
 
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisada la etapa 3a de C1 (ADR 0063 §11, P709–P721): **apta con cambios, sin veto**.

@@ -1,7 +1,8 @@
 // Criteria of the conflicts and the war of C1 + G1 (ADR 0063; conflictos.md
-// §12, guerra.md §11). Stage 2: the neighbours' cattle thefts.
+// §12, guerra.md §11). Stage 2: the neighbours' cattle thefts; stage 3a: the
+// claim (the conflicts of the thefts, on unless --sin-conflictos).
 //
-//   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA]
+//   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos]
 //
 // Every seed is played twice from the same founding with the neighbours on:
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
@@ -15,6 +16,15 @@
 //    «Tranquilos»; W2 (P663, G1): less than half.
 //  - W4: violent deaths over all deaths (stage 4 brings the clash; today 0).
 //  - Matiz 1a (0058): thefts between neighbours a year, the news.
+//  - Stage 3a (ADR 0063 §11.5), measured with «Tranquilos»: CF3 the outcomes
+//    of every B and C conflict at ±5 points of §5.2 with P709; CF5 every
+//    conflict traced to its origin (62, or the 54 of a fight); CF8 revenge
+//    chains of more than 3 links < 5 %; CF12 open conflicts with our castro
+//    at once (mean <= 2, max <= 5, none above conflictos_abiertos_max with a
+//    neighbour); CF24 heads back to their house (cattle x3): B 45-65 %, C
+//    35-55 %, never more than stolen; CF23 games ending with a pair of
+//    neighbours still in a break (its account open, P714) <= 30 % (the games
+//    with a grave break, forgotten in 20-30 years, shown apart).
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -24,8 +34,10 @@
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -53,7 +65,90 @@ struct Count {
     std::int64_t hungry_days = 0;
     std::int64_t fed_attempts = 0;
     std::int64_t fed_days = 0;
+    // Stage 3a.
+    std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes{};
+    std::int64_t conflicts = 0;
+    std::int64_t traced = 0;
+    std::int64_t roots = 0;
+    std::int64_t long_chains = 0;
+    std::int64_t open_days = 0;     // sum over days of the open conflicts with us
+    std::int64_t days = 0;
+    std::int64_t open_max = 0;
+    std::int64_t over_cap = 0;      // days with more than the cap with one neighbour
+    std::array<std::int64_t, conflict_scale::kCount> stolen{};    // cattle x3
+    std::array<std::int64_t, conflict_scale::kCount> returned{};
+    std::int64_t returned_too_much = 0;
+    std::int64_t grave_break_games = 0;
+    std::int64_t open_break_games = 0;
+    std::int64_t mediations = 0;
+    std::int64_t revenges = 0;
+    std::int64_t revenge_paid = 0;
+    std::int64_t unpaid = 0;
 };
+
+void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t cap, std::int64_t start, Count& c) {
+    const std::span<const Event> log = world.events().events();
+    const std::int64_t end = world.days_elapsed();
+    std::vector<std::int64_t> open_at(static_cast<std::size_t>(end - start + 2), 0);
+    std::vector<std::array<std::int16_t, neighbour_code::kCount>> per(static_cast<std::size_t>(end - start + 2));
+    bool grave_break = false;
+    for (const Conflict& k : cs.conflicts()) {
+        ++c.conflicts;
+        if (k.origin >= 0 && static_cast<std::size_t>(k.origin) < log.size()) {
+            const Event& o = log[static_cast<std::size_t>(k.origin)];
+            const bool ok = (k.cause == conflict_code::kCauseTheft && o.kind == event_kind::kCattleTheft) ||
+                            (k.cause == conflict_code::kCauseRevenge && o.kind == event_kind::kConflictClosed &&
+                             conflict_value::outcome_of(o.value) == conflict_code::kFight);
+            c.traced += ok ? 1 : 0;
+        }
+        if (k.parent == 0) {
+            ++c.roots;
+            std::uint8_t longest = k.chain;
+            for (const Conflict& d : cs.conflicts()) {
+                if (d.root == k.id) longest = std::max(longest, d.chain);
+            }
+            c.long_chains += longest > 3 ? 1 : 0;
+        }
+        if (k.mediator != conflict_value::kNoNeighbour) ++c.mediations;
+        if (k.cause == conflict_code::kCauseRevenge && k.house != kNobody) {
+            ++c.revenges;
+            if (!k.open() && k.outcome == conflict_code::kCompensation) ++c.revenge_paid;
+            c.unpaid += k.missing;
+        }
+        if (k.house != kNobody) {
+            const std::int64_t from = k.opened - start;
+            const std::int64_t to = (k.open() ? end + 1 : k.closed) - start;
+            for (std::int64_t d = std::max<std::int64_t>(0, from); d < to && d < static_cast<std::int64_t>(open_at.size()); ++d) {
+                ++open_at[static_cast<std::size_t>(d)];
+                ++per[static_cast<std::size_t>(d)][k.neighbour];
+            }
+        }
+        if (k.open()) continue;
+        if (k.scale < conflict_scale::kCount) ++c.outcomes[k.scale][k.outcome];
+        if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
+            for (const Grudge& g : cs.grudges()) {
+                if (g.conflict == k.id && g.until - g.from >= std::int64_t{20} * kDaysPerYear) grave_break = true;
+            }
+        }
+        if (k.cause == conflict_code::kCauseTheft && k.house != kNobody) {
+            const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
+            c.stolen[k.scale] += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
+            c.returned[k.scale] += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] +
+                                   k.returned[food_code::kGoat];
+            for (std::size_t s = 0; s < st.size(); ++s) c.returned_too_much += k.returned[s] > st[s] ? 1 : 0;
+        }
+    }
+    for (std::size_t d = 0; d < open_at.size(); ++d) {
+        c.open_days += open_at[d];
+        c.open_max = std::max(c.open_max, open_at[d]);
+        for (const std::int16_t n : per[d]) c.over_cap += n > cap ? 1 : 0;
+    }
+    c.days += static_cast<std::int64_t>(open_at.size());
+    c.grave_break_games += grave_break ? 1 : 0;
+    bool open_break = false;
+    for (const OpenAccount& a : cs.accounts()) open_break = open_break || a.a != conflict_value::kNoNeighbour;
+    c.open_break_games += open_break ? 1 : 0;
+}
 
 std::int64_t castro_heads(const World& world, const FoodSystem& food, SettlementId castro) {
     std::int64_t n = 0;
@@ -64,9 +159,12 @@ std::int64_t castro_heads(const World& world, const FoodSystem& food, Settlement
     return n;
 }
 
+bool g_conflicts = true;
+
 bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool detail) {
     FoundingOptions options;
     options.neighbours = true;
+    options.conflicts = g_conflicts;
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!setup || setup.neighbours == nullptr || !setup.neighbours->enabled()) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -127,6 +225,20 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
                         e.subject, v.cattle, v.sheep, v.goats, v.heard ? ", los oyeron" : "", v.thieves);
         }
     }
+    if (setup.conflicts != nullptr && setup.conflicts->enabled()) {
+        count_conflicts(world, *setup.conflicts, setup.neighbours->neighbours().params.open_conflicts_max, start, c);
+        if (detail) {
+            for (const Conflict& k : setup.conflicts->conflicts()) {
+                const Date d = date_from_days(world.config().start_year, k.opened);
+                std::printf("  %s: conflicto %u (%s, %s, peso %d, eslabón %d) %s %s\n", format_date_es(d).c_str(), k.id,
+                            std::string(kConflictCauseIds[k.cause]).c_str(), k.scale == conflict_scale::kB ? "B" : "C",
+                            k.weight, k.chain,
+                            k.house != kNobody ? setup.neighbours->neighbours().neighbours[k.neighbour].speech.c_str()
+                                               : "entre vecinos",
+                            k.open() ? "abierto" : std::string(kConflictOutcomeIds[k.outcome]).c_str());
+            }
+        }
+    }
     c.years += years;
     ++c.games;
     return true;
@@ -154,8 +266,10 @@ int main(int argc, char** argv) {
             check = true;
         } else if (a == "--detalle" && more) {
             detail = std::atoll(argv[++i]);
+        } else if (a == "--sin-conflictos") {
+            g_conflicts = false;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos]\n");
             return 2;
         }
     }
@@ -223,6 +337,46 @@ int main(int argc, char** argv) {
                     static_cast<double>(calm.herd[i]) / static_cast<double>(calm.herd_n[i]));
     }
     std::printf("\n");
+    // Stage 3a (ADR 0063 §11.5).
+    const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    constexpr std::array<std::uint8_t, 6> kShown = {conflict_code::kFadeAway, conflict_code::kAgreement,
+                                                    conflict_code::kCompensation, conflict_code::kOath,
+                                                    conflict_code::kFight, conflict_code::kBreak};
+    constexpr std::array<std::array<double, 6>, 2> kTarget = {{{30, 25, 25, 2, 12, 6}, {20, 5, 25, 0, 35, 15}}};
+    bool cf3 = true;
+    if (g_conflicts) {
+        std::printf("\nEtapa 3a · reclamación (%lld conflictos, «Tranquilos»):\n", static_cast<long long>(calm.conflicts));
+        for (std::uint8_t sc = conflict_scale::kB; sc <= conflict_scale::kC; ++sc) {
+            std::int64_t n = 0;
+            for (const std::int64_t v : calm.outcomes[sc]) n += v;
+            std::printf("  CF3 %s (%lld cerrados): ", sc == conflict_scale::kB ? "B" : "C", static_cast<long long>(n));
+            for (std::size_t i = 0; i < kShown.size(); ++i) {
+                const double v = pct(calm.outcomes[sc][kShown[i]], n);
+                const double t = kTarget[sc - 1][i];
+                const bool ok = v >= t - 5.0 && v <= t + 5.0;
+                cf3 = cf3 && ok && n > 0;
+                std::printf("%s %.1f (%.0f)%s · ", std::string(kConflictOutcomeIds[kShown[i]]).c_str(), v, t, ok ? "" : " ✗");
+            }
+            std::printf("\n");
+        }
+        std::printf("  CF5 con suceso de origen válido: %.1f %%\n", pct(calm.traced, calm.conflicts));
+        std::printf("  CF8 cadenas de más de 3 eslabones: %lld de %lld (%.2f %%)\n", static_cast<long long>(calm.long_chains),
+                    static_cast<long long>(calm.roots), pct(calm.long_chains, calm.roots));
+        std::printf("  CF12 abiertos a la vez con nosotros: media %.2f, máximo %lld; días con más de 2 con un vecino: %lld\n",
+                    calm.days > 0 ? static_cast<double>(calm.open_days) / static_cast<double>(calm.days) : 0.0,
+                    static_cast<long long>(calm.open_max), static_cast<long long>(calm.over_cap));
+        std::printf("  CF24 vuelve a su casa (vacas ×3): B %.1f %% (45–65), C %.1f %% (35–55); más de lo robado: %lld\n",
+                    pct(calm.returned[conflict_scale::kB], calm.stolen[conflict_scale::kB]),
+                    pct(calm.returned[conflict_scale::kC], calm.stolen[conflict_scale::kC]),
+                    static_cast<long long>(calm.returned_too_much));
+        std::printf("  CF23 partidas con un par de vecinos en ruptura grave (20–30 años): %.1f %% (<= 30); con cuenta de "
+                    "ruptura abierta al final: %.1f %%\n",
+                    pct(calm.grave_break_games, calm.games), pct(calm.open_break_games, calm.games));
+        std::printf("  mediaciones de un vecino al año: %.2f; venganzas contra nosotros: %.2f al año, pagadas %lld, "
+                    "cabezas sin pagar %lld\n",
+                    per_year(calm.mediations, calm.years), per_year(calm.revenges, calm.years),
+                    static_cast<long long>(calm.revenge_paid), static_cast<long long>(calm.unpaid));
+    }
     if (!check) return 0;
     bool ok = true;
     const auto verdict = [&ok](const char* name, bool pass) {
@@ -237,5 +391,22 @@ int main(int argc, char** argv) {
     verdict("W13", ratio <= 0.7);
     verdict("W2", ratio < 0.5);
     verdict("W4", w4 <= 0.05);
+    if (g_conflicts) {
+        const double b24 = pct(calm.returned[conflict_scale::kB], calm.stolen[conflict_scale::kB]);
+        const double c24 = pct(calm.returned[conflict_scale::kC], calm.stolen[conflict_scale::kC]);
+        verdict("CF3 desenlaces B y C (±5 puntos)", cf3);
+        verdict("CF5 trazabilidad (100 %)", calm.traced == calm.conflicts);
+        verdict("CF8 cadenas de más de 3 eslabones (< 5 %)", pct(calm.long_chains, calm.roots) < 5.0);
+        verdict("CF12 abiertos a la vez (media <= 2, máximo <= 5, ninguno por encima del tope)",
+                calm.days > 0 && static_cast<double>(calm.open_days) / static_cast<double>(calm.days) <= 2.0 &&
+                    calm.open_max <= 5 && calm.over_cap == 0);
+        verdict("CF24 devolución (B 45–65 %, C 35–55 %, nunca más de lo robado)",
+                b24 >= 45 && b24 <= 65 && c24 >= 35 && c24 <= 55 && calm.returned_too_much == 0);
+        // «En ruptura para siempre»: nothing lasts for ever in 3a (P713, P714);
+        // checked as a pair still in a break at the end (its account open);
+        // the grave breaks (20-30 years) are shown for Roi.
+        verdict("CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas)",
+                pct(calm.open_break_games, calm.games) <= 30.0);
+    }
     return ok ? 0 : 1;
 }

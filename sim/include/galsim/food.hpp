@@ -70,6 +70,7 @@ class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
 class NeighbourSystem;
+class ConflictSystem;
 class SkillsSystem;
 class ZonesSystem;
 
@@ -528,6 +529,13 @@ public:
     // the share of the house's lowest member of yesterday before the day's
     // departures are settled (the house's total never goes below zero).
     void set_neighbours(const NeighbourSystem* neighbours) noexcept { neighbours_ = neighbours; }
+    // The conflicts (owned by the same world, may be null; ADR 0063 §11.1):
+    // what they moved yesterday arrives this morning, after the thefts: heads
+    // back to a house or paid out of it, and the food of the gift to a
+    // mediator (it leaves the castro: counted with the feasts). To the share
+    // of the house's lowest member of that day; if it is gone, to a member of
+    // its house; heads out are what the house had the day they were decided.
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
     // The houses (lowest member) whose acorn store filled today with what the
     // zones brought (P592; derived, read by the zones the same day).
     std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
@@ -626,6 +634,7 @@ private:
     const NeedsSystem* needs_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<std::uint8_t> ate_;        // derived (not saved): index = PersonId - 1
     std::vector<CastroFood> settlements_;  // sorted by id

@@ -572,29 +572,30 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 |---|---|---|---|
 | CF1 | Conflictos que se notan por castro y año (A), con Alto do Castro y los vecinos (B), con fuera (C) | 2–8 · 0–3 · 0,2–1 | Sin medir |
 | CF2 | Reparto de causas | Cada causa a ±5 puntos de §4.1 | Sin medir |
-| CF3 | Desenlaces sin jugador | Cada fila a ±5 puntos de §5.2 | Sin medir |
+| CF3 | Desenlaces sin jugador | Cada fila a ±5 puntos de §5.2 | B y C cumplen (etapa 3a, 0063 §13); A en la 3b |
 | CF4 | Dentro del castro, sin violencia | ≥ 90 % | Sin medir |
-| CF5 | Trazabilidad: conflictos con suceso de origen | 100 % | Sin medir |
+| CF5 | Trazabilidad: conflictos con suceso de origen | 100 % | 100 % (etapa 3a) |
 | CF6 | Muertes violentas y H1.4 (100 partidas de 50 años) | Media 0,2–0,8 ‰ al año (0,4 la biblia), ninguna partida por encima de 1,5 ‰; H1.4 sigue | Sin medir |
 | CF7 | Fisiones por conflicto | ≤ 2 por siglo y castro | Sin medir |
-| CF8 | Cadenas de represalia de más de 3 eslabones | < 5 % | Sin medir (= W6) |
+| CF8 | Cadenas de represalia de más de 3 eslabones | < 5 % | 0,47 % (etapa 3a; = W6) |
 | CF9 | Mediar siempre (jugador automático) frente a no intervenir | Más arreglos y compensaciones (+15 a +30 puntos), pero prestigio medio **no** mayor que «mediar solo lo grave» | Sin medir |
 | CF10 | Dar la razón sin testigos | Se equivoca en un 25–40 % de las veces | Sin medir |
 | CF11 | Cortes de tiempo por conflictos en El común | ≤ 3 al año; R1 sigue en 8–20 | Sin medir |
-| CF12 | Conflictos abiertos a la vez | Media ≤ 2; máximo ≤ 5 | Sin medir |
+| CF12 | Conflictos abiertos a la vez | Media ≤ 2; máximo ≤ 5 | Con nuestro castro, media 0,07 y máximo 3 (etapa 3a, sin las causas de dentro) |
 | CF13 | Una vida: momentos de conflicto que te llegan | 2–6 al año; CH5 sigue en 1–3 | Sin medir |
 | CF14 | Coste de conflictos y guerra | ≤ 100 ns por persona-día | Sin medir |
 | CF15 | Zanjar (jugador automático que zanja todo lo grave con «Te siguen») | Se acepta ≥ 85 % con casas de confianza ≥ 35; 35–65 % con alguna de < 20; el prestigio medio a 10 años **no** es mayor que el de «mediar solo lo grave» | Sin medir |
 | CF16 | Agravio de una vida sin pagar | A un año, venganza intentada en el 30–60 %; pagado, 0 venganzas | Sin medir |
 | CF17 | Robos por vecino y año | Cada escala dentro de W1 (P573); los cuatro cercanos juntos ≤ 0,4 de media y cada uno 0,08–0,2 (P681); **en los años agrícolas con hambre ≥ 60 de la comarca, los cuatro juntos ≥ 1,5 × los años sin hambre** (que el año malo se note) | 0,50 juntos (etapa 2, tope antes de P681) |
 | CF18 | Bodas con vecinos | 0,1–0,3 al año por castro; H1.4 sigue | Sin medir |
-| CF19 | Mediaciones de un vecino | 0,1–0,3 al año; sin jugador, ≥ 1 en 10 años en el 80 % de las partidas | Sin medir |
-| CF20 | Coste de los vecinos (con los robos entre cercanos de P667) | ≤ 15 ns por persona-día en la fundación (dentro de CF14; P682) | 8–9 ns (etapa 2) |
+| CF19 | Mediaciones de un vecino | 0,1–0,3 al año; sin jugador, ≥ 1 en 10 años en el 80 % de las partidas | 0,36 al año con `vecino_media_prob` 0,3; con 0,15 (P752), 0,18 a 10 años y 0,20 a 50; lo del 80 %, en la 3b |
+| CF20 | Coste de los vecinos (con los robos entre cercanos de P667) | ≤ 15 ns por persona-día en la fundación (dentro de CF14; P682); con los conflictos de la 3a, ≤ 25 (P719) | 8–9 ns (etapa 2); 11,5 con los conflictos (etapa 3a) |
 | CF21 | Muertes violentas dentro del castro | 0,2–1 por siglo en un castro de 50 («una en una partida larga») | Sin medir |
 | CF22 | Propuestas 113 que se pierden, por rango (P659); con ellas, R9e del mando | «Te escuchan» 30–60 % · «Te siguen» 15–35 % · «Mandas» 5–20 %; R9e: 1–3 imposiciones en 15 años | Sin medir (etapa 5) |
-| CF23 | Noticias de conflictos entre vecinos (matiz 1a, P667) | 1–3 al año; los tamaños de los vecinos, estables ±20 % en 50 años; ningún par de vecinos en ruptura para siempre en más del 30 % de las partidas | Sin medir (etapa 2; la noticia, en la 7) |
-| CF24 | Devolución tras un robo (P719): cabezas robadas que vuelven a su casa (vacas ×3) | B 45–65 % · C 35–55 %; nunca más de lo robado | Sin medir (etapa 3; maqueta: vacas por boca a 50 años con vecinos del 31 % al 68 %) |
+| CF23 | Noticias de conflictos entre vecinos (matiz 1a, P667) | 1–3 al año; los tamaños de los vecinos, estables ±20 % en 50 años; **un par de vecinos con la ruptura aún abierta al acabar** en ≤ 30 % de las partidas, a 10 y a 50 años (P751: con el olvido de P713 nada es «para siempre»; «alguna ruptura grave» se enseña sin límite) | Noticias 2,3–2,4 al año; ruptura abierta al final 26,0 % (10 años) y 20,0 % (50); alguna grave, 79,5 % y 100 % (con P750 y P752) |
+| CF24 | Devolución tras un robo (P719): cabezas robadas que vuelven a su casa (vacas ×3) | B 45–65 % · C 35–55 %; nunca más de lo robado | B 58,5 %, C 48,9 %, nunca más de lo robado (etapa 3a); vacas por boca a 50 años con vecinos 59 % (G7-3, 6 partidas < 25 %) |
 
+- **Tras la 3a (P750–P753, ADR 0063 §14):** la venganza pagada son 2 cabezas menores y no una vaca (si no, G7 no cumple en las vacas: 6 partidas de 100 bajo el 25 %; con el cambio, 3); que medie un vecino, al 15 %; CF23 como arriba; G9 sigue en 0 (con conflictos, como mucho 1 por especie, marcado aparte).
 - **Herramienta:** `galsim_conflict_criteria --semillas 200 --anios 50 --comprobar` (como las demás: `--detalle SEMILLA`, `--solo CF6,CF15`), con jugadores automáticos para CF9, CF10 y CF15 («no intervenir», «mediar siempre», «mediar solo lo grave», «zanjar lo grave»). Las W de la guerra van en la misma herramienta (`--guerra`).
 
 ## 13. Riesgos

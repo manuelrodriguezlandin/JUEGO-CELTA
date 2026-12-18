@@ -52,6 +52,8 @@ void print_usage() {
                  "  --modo M         comun (El común: organizas el castro; por defecto) o vida (Una vida:\n"
                  "                   eres una persona del castro y eliges quién al empezar)\n"
                  "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
+                 "  --vecinos        enciende los vecinos, sus robos y las reclamaciones (pruebas hasta la\n"
+                 "                   etapa 4; con --pruebas, «cuentas» da las cifras)\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
 }
@@ -89,6 +91,13 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--pruebas") == 0) {
             options.details = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--vecinos") == 0) {
+            // ADR 0063 §11.4 (P718): the neighbours and their conflicts, for
+            // the tests and the internal demo until stage 4.
+            options.founding.neighbours = true;
+            options.founding.conflicts = true;
             continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {
