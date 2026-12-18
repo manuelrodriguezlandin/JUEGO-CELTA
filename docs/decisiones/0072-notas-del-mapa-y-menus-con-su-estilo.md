@@ -24,3 +24,11 @@ Lo que hoy se tiene por «estilo celta» (los nudos entrelazados) es arte irland
 
 - Xoán: arreglos del mapa (1–3) en la maqueta y menús nuevos (5); Iria revisa los motivos.
 - Se enseña en la siguiente versión de la maqueta (artefacto de la maqueta).
+
+## Segunda ronda (18-12, tarde, tras ver la v11)
+
+> «no me acabaste de hacer caso con lo del mapa. Tienes que encontrar la forma de que se vea más centrado. Por ejemplo, Meira está entre Castro Viejo y lo que es realmente el Castro. Debería estar el nombre debajo y tiene que haber una opción como de filtro en el que le puedas quitar los nombres, quitar cosas que no te interesen. Luego, en cuanto a la menú de la portada, me gusta mucho más. El problema es que las nubes que están alrededor de la foto del Castro son muy feas. Me gusta la idea de poner así un marquito o algo, pero no lo que se te ha ocurrido. O sea que dale vueltas a ver si se te ocurre algo mejor.»
+
+6. **El nombre de cada castro, centrado justo debajo de su dibujo** (no desplazado con una línea de puntos): que nunca quede un nombre entre dos castros.
+7. **Filtro del mapa:** una opción para quitar y poner capas (nombres de los castros, señales de los antiguos, rótulos de «dicen que…», rastros, zonas, caminos…), para ver solo lo que interese.
+8. **Portada:** se queda el estilo nuevo, pero **fuera las nubes alrededor de la lámina**; un marco, sí, pero otro. El estudio prepara varias propuestas de marco para que elija.

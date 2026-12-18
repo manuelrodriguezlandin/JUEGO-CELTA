@@ -21,7 +21,7 @@
 
 namespace galsim {
 
-struct AgendaData;
+class AgendaData;
 
 // Topic codes (conversacion.md §4; fixed, only append).
 namespace talk_topic {
