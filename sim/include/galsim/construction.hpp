@@ -85,6 +85,7 @@
 namespace galsim {
 
 class AssemblySystem;
+class ConflictSystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
@@ -404,6 +405,9 @@ public:
     // zones take today's loads out of the pile at the end of the day
     // (pile_taken). Nothing is written in the zones.
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The conflicts (may be null; ADR 0063 §12.1.6, P728): the hut of a house
+    // set aside gets no help of its kin houses.
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
     // Loads taken from a settlement's pile today (derived, not saved).
     Fixed pile_taken(SettlementId settlement) const noexcept;
 
@@ -508,6 +512,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
     // Loads taken from the pile today, by settlement (derived, cleared each day).
     std::vector<std::pair<SettlementId, Fixed>> pile_today_;
     std::vector<SettlementId> settlements_;  // sorted

@@ -526,13 +526,16 @@
    "tipos": [
     "campo"
    ],
+   "compartido_con": [],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "tierras",
     "abajo",
     "agra"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Tierra honda al pie del castro: cerca y buena (reconstrucción del terreno, sin MDT).",
+   "nota": "Tierra honda al pie del castro: cerca y buena (reconstrucción del terreno, sin MDT). compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -547,12 +550,15 @@
    "tipos": [
     "campo"
    ],
+   "compartido_con": [],
+   "linda_castro": ["alto_do_castro"],
+   "por_rio": [],
    "palabras": [
     "ladera",
     "sol"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Ladera al mediodía: algo más lejos, tierra corriente.",
+   "nota": "Ladera al mediodía: algo más lejos, tierra corriente. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -568,12 +574,15 @@
     "campo",
     "pasto"
    ],
+   "compartido_con": [],
+   "linda_castro": ["meira", "montesandeu"],
+   "por_rio": ["montesandeu"],
    "palabras": [
     "vega",
     "veiga"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "La tierra más rica, junto al Gallo: lejos y se encharca.",
+   "nota": "La tierra más rica, junto al Gallo: lejos y se encharca. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -590,12 +599,15 @@
     "lena",
     "recoleccion"
    ],
+   "compartido_con": [],
+   "linda_castro": ["alto_do_castro"],
+   "por_rio": [],
    "palabras": [
     "monte",
     "toxal"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Toxos y xestas alrededor del castro: a mano, pero ya muy pisado.",
+   "nota": "Toxos y xestas alrededor del castro: a mano, pero ya muy pisado. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -612,12 +624,15 @@
     "caza",
     "recoleccion"
    ],
+   "compartido_con": ["alto_do_castro"],
+   "linda_castro": ["xinzo"],
+   "por_rio": [],
    "palabras": [
     "brana",
     "alta"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Pasto húmedo de altura: lejos, bueno para el ganado y con ciervo.",
+   "nota": "Pasto húmedo de altura: lejos, bueno para el ganado y con ciervo. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -633,12 +648,15 @@
     "caza",
     "pasto"
    ],
+   "compartido_con": ["alto_do_castro"],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "collado",
     "paso"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Paso del monte hacia el valle vecino: buena caza, en el camino de los de Alto do Castro.",
+   "nota": "Paso del monte hacia el valle vecino: buena caza, en el camino de los de Alto do Castro. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -655,12 +673,15 @@
     "recoleccion",
     "caza"
    ],
+   "compartido_con": [],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "vaguada",
     "carballeira"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Mancha de robles cerca del castro: leña a mano, pero poca.",
+   "nota": "Mancha de robles cerca del castro: leña a mano, pero poca. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -677,12 +698,15 @@
     "caza",
     "recoleccion"
    ],
+   "compartido_con": [],
+   "linda_castro": ["meira", "montesandeu"],
+   "por_rio": ["montesandeu"],
    "palabras": [
     "robledal",
     "valle"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "El bosque grande del valle: más lejos, mucha leña y caza.",
+   "nota": "El bosque grande del valle: más lejos, mucha leña y caza. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -698,12 +722,15 @@
     "lena",
     "recoleccion"
    ],
+   "compartido_con": [],
+   "linda_castro": ["meira", "montesandeu"],
+   "por_rio": ["montesandeu"],
    "palabras": [
     "aliseda",
     "ribera"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Alisos, sauces y avellanos de la ribera: frutos y leña blanda.",
+   "nota": "Alisos, sauces y avellanos de la ribera: frutos y leña blanda. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -718,11 +745,14 @@
    "tipos": [
     "pesca"
    ],
+   "compartido_con": ["meira", "montesandeu"],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "pozo"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Pozo hondo del Gallo con truchas y anguilas.",
+   "nota": "Pozo hondo del Gallo con truchas y anguilas. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -737,11 +767,14 @@
    "tipos": [
     "pesca"
    ],
+   "compartido_con": ["meira", "montesandeu"],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "vado"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Tramo de corriente y piedras: el mejor sitio para las nasas.",
+   "nota": "Tramo de corriente y piedras: el mejor sitio para las nasas. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -756,12 +789,15 @@
    "tipos": [
     "pesca"
    ],
+   "compartido_con": ["alto_do_castro"],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "regato",
     "arroyo"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Arroyo junto al castro: a mano, pero da poco.",
+   "nota": "Arroyo junto al castro: a mano, pero da poco. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -776,13 +812,16 @@
    "tipos": [
     "piedra_barro"
    ],
+   "compartido_con": [],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "barrero",
     "xabre",
     "cerro"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Granito descompuesto y barro del propio cerro (construccion.md §7).",
+   "nota": "Granito descompuesto y barro del propio cerro (construccion.md §7). compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {
@@ -797,13 +836,16 @@
    "tipos": [
     "piedra_barro"
    ],
+   "compartido_con": [],
+   "linda_castro": [],
+   "por_rio": [],
    "palabras": [
     "pena",
     "peña",
     "lajas"
    ],
    "documento": "docs/historia/castros/castrolandin.md",
-   "nota": "Bolos y lajas de granito sueltos al pie del monte: buena piedra, más lejos.",
+   "nota": "Bolos y lajas de granito sueltos al pie del monte: buena piedra, más lejos. compartido_con, linda_castro y por_rio: vecinos-de-castrolandin.md §2.1 [RECONSTRUCCIÓN] (ADR 0063 §12.3).",
    "certeza": "equilibrio"
   },
   {

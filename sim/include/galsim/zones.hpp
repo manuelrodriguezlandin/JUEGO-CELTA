@@ -233,6 +233,12 @@ struct ZoneSite {
     Fixed hectares;
     Fixed quality;
     std::uint32_t kinds = 0;    // bit k = kind k may be marked here
+    // With whom it is shared or borders (ADR 0063 §12.3; Iria's table, a
+    // reconstruction): bit n = neighbour code n of vecinos.json. "por_rio":
+    // the border is across water (a subset of the borders).
+    std::uint16_t shared_with = 0;
+    std::uint16_t borders = 0;
+    std::uint16_t across_river = 0;
 };
 
 // Where people go without a zone (by agenda place).

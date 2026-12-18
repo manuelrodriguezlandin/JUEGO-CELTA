@@ -170,7 +170,7 @@
       "tipo": "desenlace",
       "codigo": 0,
       "reparto": {
-        "A": 0.3,
+        "A": 0.305,
         "B": 0.28,
         "C": 0.2
       },
@@ -302,7 +302,7 @@
       "tipo": "desenlace",
       "codigo": 7,
       "reparto": {
-        "A": 0.01
+        "A": 0.005
       },
       "recelo": 30,
       "abre_conflicto": false,
@@ -1113,6 +1113,186 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Cabezas menores (ovejas y, si faltan, cabras) que paga la casa que fue a por lo suyo cuando la venganza acaba en compensación; primero esa casa y luego sus parientes, nunca una vaca (P750; ADR 0063 §14). Solo para la venganza: §5.5 no cambia para lo demás."
+    },
+    {
+      "id": "queja_leve_base",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Probabilidad base de que una casa se queje de algo de peso 1 (P725): queja_leve_base + queja_leve_audacia × (0,5 + 0,5 × audacia de quien la encabeza)."
+    },
+    {
+      "id": "queja_leve_audacia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Lo que suma la audacia de quien encabeza la casa ofendida a la queja de peso 1 (P725)."
+    },
+    {
+      "id": "pastor_nino_edad",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 12,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Un pastor por debajo de esta edad deja entrar el ganado en lo ajeno más a menudo (×ganado_ajeno_nino; P724)."
+    },
+    {
+      "id": "ganado_ajeno_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.00325,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por pastor y día de turno de pastoreo con sembrados (meses_mas de la causa): el rebaño entra en el sembrado de otra casa (P724; cuenta a mano de Roi, ≈ 1 al año)."
+    },
+    {
+      "id": "ganado_ajeno_nino",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Con un pastor menor de pastor_nino_edad (P724)."
+    },
+    {
+      "id": "ganado_ajeno_linde",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Si el pasto linda con un castro (linda_castro de zonas.json), parte de las veces que el sembrado es suyo (escala B; P724)."
+    },
+    {
+      "id": "dano_ganado_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Días de comida de la casa ofendida que pierde el sembrado pisado (P724)."
+    },
+    {
+      "id": "lindes_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.0006,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por casa y día que labra o siembra en un sitio donde otra casa también tiene campo: riñen por la linde (P724)."
+    },
+    {
+      "id": "lindes_vecino_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.0016,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por casa y día de trabajo en un campo que linda con un castro o en un pasto compartido: el vecino reclama el sitio (escala B; P724)."
+    },
+    {
+      "id": "deslinde_anios",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Años que un par de casas no vuelve a reñir por lindes en el mismo sitio tras el deslinde (P726)."
+    },
+    {
+      "id": "trabajo_parte_min",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Al cambiar de estación, una casa que dio menos de esta parte de lo que le tocaba en los turnos de las zonas directas, por adultos sanos (P724; dilema 3)."
+    },
+    {
+      "id": "trabajo_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por casa que no llega a trabajo_parte_min, al cambiar de estación (P724)."
+    },
+    {
+      "id": "injurias_fiesta_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por día de fiesta de la agenda: una riña entre dos casas, sorteadas por sus hombres de 16–45 × (1 + audacia) (P724)."
+    },
+    {
+      "id": "herencia_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por muerte de alguien con ganado que va a una casa mientras un hijo, hija, hermano o hermana suyo vive en otra (P724)."
+    },
+    {
+      "id": "lena_exceso",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Al cambiar de estación, una casa que quemó más de estas veces la leña media por boca del castro (P724)."
+    },
+    {
+      "id": "lena_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.08,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por casa que pasa de lena_exceso, al cambiar de estación (P724)."
+    },
+    {
+      "id": "caza_vecino_prob",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.00015,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Por persona y día en un sitio compartido con un castro (compartido_con de zonas.json); ×3 si la zona pasa de su cupo (escala B; P724)."
+    },
+    {
+      "id": "regalo_leve_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Compensación de peso 1 dentro: días de comida de la casa ofendida que le da la señalada (§5.5; P726)."
+    },
+    {
+      "id": "compensacion_2_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Compensación de peso 2 dentro sin ninguna cabeza menor: días de comida de la casa ofendida (§5.5; P726)."
+    },
+    {
+      "id": "apartar_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Días que una casa queda apartada (P728)."
     }
   ]
 }
