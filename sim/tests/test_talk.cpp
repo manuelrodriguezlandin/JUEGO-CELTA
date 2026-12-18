@@ -1,4 +1,4 @@
-// The topics of the chats of "Una vida" (M2; conversacion.md §12, ADR 0069).
+// The topics of the chats of "Una vida" (M2; conversacion.md §12, ADR 0070).
 
 #include <doctest.h>
 

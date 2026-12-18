@@ -1,5 +1,5 @@
 // M2: the topics of the chats of "Una vida" (conversacion.md §3-§7, §12, §13;
-// ADR 0069). Part of LifeSystem: it reads the other systems and the log, and
+// ADR 0070). Part of LifeSystem: it reads the other systems and the log, and
 // only writes its own state and events (kTalk, kTalkAnswer, kPromise,
 // kTrustChange with the causes 7-10).
 

@@ -1,4 +1,4 @@
-# 0069 · Charlas con tema de Una vida (M2): cómo está hecho
+# 0070 · Charlas con tema de Una vida (M2): cómo está hecho
 
 - **Fecha:** 2026-12-18 · **Quién:** Antía (programación) · **Estado:** aceptada (técnica); el equilibrio, provisional hasta que Roi vea las cifras.
 - **Diseño:** `docs/diseno/conversacion.md` §12–§13; frases en `docs/diseno/conversacion-frases.md` (revisión de Iria).

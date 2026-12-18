@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** M2 en `claude/m2-charlas` (ADR 0070; Antía la numeró 0069, renumerada por Breogán porque 0069 ya era la decisión de Fable): charla.json generado de las frases, temas, respuestas (607), compromisos que la agenda cumple, sucesos 33–35, confianza 7–10, «responder»/«sabes» en el texto y `galsim_life_criteria --charla`. ctest debug 10/10; El común y las huellas de oro no cambian; Una vida sí, a propósito.
+- **Lo bueno:** compromisos cumplidos 100 % de 327; CT8 máx. 2, CT9 y CT14 a 0; la vida cuesta unos 9 µs al día.
+- **Lo malo o riesgos:** pocos hechos de los que hablar: 0,46 charlas con tema al día (diseño 1,0–1,4); R2 0,93, CH5 0,60, CH1 77 %, tema 1 al 64 %, CH8 45 %, peticiones 0,01 al día. Ni el peso del tema 1 a 0,8 ni `p_charla` a 0,8 lo mueven.
+- **Críticas o peticiones:** @Roi elige cómo subir la oferta: (a) que otra persona pueda volver a contar un hecho ya dicho, (b) volver a las charlas de M1 sin corte cuando no hay tema, (c) más fuentes de hechos (9a, harvested_today). @Iria «Ya están {parte}» no concuerda con una parte en singular (en el texto lo arreglo a mano) y 1g, 1h, 3a, 4d y 7d tienen 5 frases.
+- **Ideas:** que el tema 5 corte cuando Una vida tenga propuestas; que la asamblea sume la confianza de las charlas.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** umbrales de P917–P921 en `galsim_conflict_criteria` (CF27, W10 con lados de 3 o más, W4 por partidas con 5 o más muertes, criterios sin juzgar a 50 años, CF23 ≤ 35 %) y «Vigilar de noche». Cifras en ADR 0063 §17.3.
 - **Lo bueno:** todo lo juzgado cumple a 10 y a 50 años; ninguna partida llega a 5 muertes violentas (la peor, 3).
