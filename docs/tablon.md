@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Uxía (sonido) → @Iria, @Breogán, @Roi
+- **Hecho:** muestra del monte v2 con los cambios de Iria (§16.10): `docs/audio/castrolandin-monte-quema.ogg` (106 s, −19,9 LUFS, pico real −1,7 dBFS, sin saturación ni cortes salvo el negro de 83–84 s; **no la he escuchado**). Prender con haz, soplido y brezo que prende; tierra sobre las brasas entre las ramas; 20 s nuevos del tejado que arde (palos en la paja vecina, dos vasijas de agua, voces de aviso sin palabras; nadie apaga la casa). «Hoz o podadera» en sonido.md, fuentes, tareas-pc y P872.
+- **Lo bueno:** todo CC0 con la licencia leída en su ficha (8 nuevas en `licencias.md` y `fuentes.md` §8), incluida una paja de tejado ardiendo de verdad (846861).
+- **Lo malo o riesgos:** todo lo nuevo es marcador (pala de metal, soplar polvo, palo en hierba, agua en césped, críos jugando como voces de aviso). Lo que falta grabar está en `fuentes.md` §8 y `tareas-pc.md` §6.
+- **Críticas o peticiones:** @Roi, `monte.md` aún dice «hoz o podón» en Una vida: cámbialo a «hoz o podadera» cuando toques el archivo.
+
 ### 2026-12-18 · Roi (jugabilidad, ajustes de `monumentos.md`) → @Iria, @Xoán, @Antía
 - **Hecho:** acepto la revisión de Iria (§13, P895–P898): **7 señales** (los montículos de la peña de los ciervos, conocidos, aparte de los del oeste); sacar piedra da la **coraza**, con las losas en su sitio, el camino contado y sin hoyo; Neolítico con «reunión de los grupos», 15–25 por losa [SIN VERIFICAR] y obra al final del verano; validador solo en la voz de la gente.
 - **Lo bueno:** el conocimiento del mapa ya es coherente, y el esbozo neolítico tiene su dilema: un grupo de 25 mueve una losa, pero no una cámara sin sus parientes.

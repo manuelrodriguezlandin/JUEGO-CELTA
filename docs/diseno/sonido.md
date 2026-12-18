@@ -669,7 +669,7 @@ El coro del alba de siempre (§3.2), y en el encierro: **menos pezuñas** (el le
 | Respiración de esfuerzo | 321669 (CC0, candidato) y 512741 (ya en §6 de fuentes) |
 | Ganado de noche en el encierro (rumia, resoplidos), vaca que llama sola, gritos sin palabras al aire libre, cuenco de cerámica con agua, lino que se rasga, golpes en una *caetra*, quejido corto, llanto contenido | **Faltan**: grabación propia (`tareas-pc.md` §6). No he encontrado CC0 de llanto contenido que no suene a actuación |
 
-**Crítica de la muestra:** las pezuñas salen de un solo trozo de 9 s y se nota en el arreo; el murmullo es de interior; el cuerno, de sala; el castro que despierta suena a pocas personas (dos carreras repetidas con otro corte). El paso de la noche al alba es un corte a negro de 3 s, que en el juego será el avance del tiempo. Rango de sonoridad 21 LU, **a propósito** (la noche casi muda frente al aviso), pero habrá que comprobar en Unreal que la noche no queda por debajo del ruido de una habitación normal.
+**Crítica de la muestra (v1):** las pezuñas salen de un solo trozo de 9 s y se nota en el arreo; el murmullo es de interior; el cuerno, de sala; el castro que despierta suena a pocas personas (dos carreras repetidas con otro corte). El paso de la noche al alba es un corte a negro de 3 s, que en el juego será el avance del tiempo. Rango de sonoridad 21 LU, **a propósito** (la noche casi muda frente al aviso), pero habrá que comprobar en Unreal que la noche no queda por debajo del ruido de una habitación normal.
 
 ### 15.10 Revisión de Iria (18-12): apto con cambios menores, sin veto
 
@@ -778,9 +778,14 @@ Solo si el oyente está en el castro o cerca (§14); desde la quema, se oyen voc
 | Rama que se agita (golpes al fuego) | 254866 (CC0, nuevo): una ramita, no una rama verde contra el suelo; marcador |
 | Tarabilla | 850408 (CC0, nuevo; Morbihan, Bretaña; una sola especie de cerca) |
 | Alondra | 387426 (CC0, candidato, sin usar; dunas de Dinamarca) |
-| Tojo y brezo que arden, golpes de rama verde, hoz o podón en tojo, pasos en ceniza, paja de cubierta que arde y cae, curruca rabilarga | **Faltan**: grabación propia (`tareas-pc.md` §6). Para la paja, una quema controlada de un haz de paja larga, y nunca un incendio de casa grabado de la tele |
+| Prender: roce del haz, soplido, brezo que prende (v2) | 770112 (helechos), 432170 (soplos de boca), 483309 (astillas que prenden), todos CC0: marcadores |
+| Tierra echada sobre brasas (v2) | 384362 (CC0): solo las caídas de tierra en un hoyo; la pala de la grabación será de metal y su raspado no se usa |
+| Tejado que arde, palos en la paja, vasija vaciada, voces de aviso (v2) | 846861 (CC0, «Hay or Straw Roof on Fire», muy baja y con retumbo: paso alto), 319208 (palo en hierba alta seca), 763461 (agua sobre césped), 454062 (críos lejos, filtrados y ralentizados: sin palabras) |
+| Tojo y brezo que arden, golpes de rama verde, hoz o podadera en tojo, pasos en ceniza, paja de cubierta que arde y cae, curruca rabilarga; tierra con pala de madera sobre brasas, soplido sobre la brasa en una vasija, palo contra paja de cubierta, agua de vasija de barro sobre paja, voces de aviso adultas | **Faltan**: grabación propia (`tareas-pc.md` §6). Para la paja, una quema controlada de un haz de paja larga, y nunca un incendio de casa grabado de la tele |
 
 **Crítica de la muestra:** el fuego es de pino y suena algo más «resinoso» y agudo que un tojal. La hoz es de hierba, así que falta el chasquido leñoso. Los golpes de rama son un zumbido de ramita sin el golpe blando contra el suelo. La gente vigilando suena a pocas personas: sale del mismo murmullo de interior filtrado que en §15. El paso de la mañana a la tarde es un fundido de 2 s y el de la tarde al día siguiente, un corte a negro: en el juego será el avance del tiempo. Rango de sonoridad 17 LU, a propósito (el monte quemado casi vacío frente al escape).
+
+**Muestra v2 (18-12, tras §16.10):** 106 s, −19,9 LUFS, pico real −1,7 dBFS, 16 LU; **no la he escuchado**. Añade el gesto de prender (tres personas a lo largo de la faja), tierra echada sobre las brasas entre los golpes de rama (dos en la quema y una en el escape) y 20 s del tejado que arde en el castro: la paja que sisea y ruge delante a la derecha, los vecinos que golpean con palos la cubierta de al lado y le echan dos vasijas de agua, voces de aviso lejanas y carreras; nadie apaga la casa que arde. Crítica: la tierra casi se pierde bajo el fuego en el escape (es lo esperable, pero en el juego conviene darle prioridad cuando la cámara esté cerca); el soplido es de soplar polvo, más corto y seco que el de quien aviva una brasa; las voces de aviso salen de críos jugando, filtrados y más lentos: se nota que no avisan de nada si se escucha con atención. Todo marcador hasta grabar.
 
 ### 16.10 Para Iria (revisión)
 

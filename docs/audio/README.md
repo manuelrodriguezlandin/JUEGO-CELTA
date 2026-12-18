@@ -181,17 +181,20 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 
 ## `castrolandin-monte-quema.ogg`
 
-**M1 en sonido** (`sonido.md` §16): la mañana del cortafuegos, la quema de invierno que se lleva bien, el viento que cambia y el fuego que salta al trozo de al lado, y el monte quemado al día siguiente. Oyente: uno de la cuadrilla, en la faja.
+**M1 en sonido** (`sonido.md` §16), **v2 tras la revisión de Iria** (§16.10, 18-12): la mañana del cortafuegos con hoz o podadera, la quema de invierno que se prende con brasas del hogar y haces de brezo, el viento que cambia y el fuego que salta, un tejado que arde en el castro y el monte quemado al día siguiente. Oyente: uno de la cuadrilla, en la faja; en el tejado, junto a la casa de al lado.
 
 | Segundos | Qué suena |
 |---|---|
-| 0–17 | **La mañana:** viento flojo, el río lejos, dos personas rozando con hoz (una cerca a la izquierda, otra más lejos a la derecha), la tarabilla (2,5 y 9), cornejas lejos (12), voces bajas sin palabras |
+| 0–17 | **La mañana:** viento flojo, el río lejos, dos personas rozando con hoz o podadera (una cerca a la izquierda, otra más lejos a la derecha), la tarabilla (2,5 y 9), cornejas lejos (12), voces bajas sin palabras |
 | 16–19 | Fundido (en el juego, la mañana pasa a la tarde) |
-| 19–44 | **La quema que se lleva bien:** el fuego prende y crece delante (rumor grave y crepitar), la cuadrilla con voces tranquilas, golpes de rama en los bordes (27, 33,5, 39), la tarabilla más lejos |
-| 44–58 | **El viento cambia:** sube una racha desde la derecha, el fuego ruge y gira a la derecha (salta al trozo de al lado), voces más altas, carreras por el borde y golpes de rama a la vez; el fuego se aleja a la derecha |
-| 58,5–63 | Corte a negro (en el juego, la noche pasa) |
-| 63–84 | **El monte quemado:** un soplo grave sin roce de matas, el río, brasas que crepitan muy bajo, cornejas que bajan (68), la tarabilla (73 y 79), pasos lentos de alguien que va a mirar (76) |
+| 18–24 | **Prender (nuevo):** tres personas a lo largo de la faja, una tras otra (18, 20, 21; cada vez más lejos y a la derecha): el roce del haz, dos soplidos sobre la brasa y el primer crepitar que prende |
+| 22–44 | **La quema que se lleva bien:** el fuego crece delante (rumor grave y crepitar), la cuadrilla con voces tranquilas, golpes de rama en los bordes (27, 33,5, 39) y **tierra echada sobre las brasas** (30,5 y 41, nuevo), la tarabilla más lejos |
+| 44–59 | **El viento cambia:** sube una racha desde la derecha, el fuego ruge y gira a la derecha (salta al trozo de al lado), voces más altas, carreras por el borde, golpes de rama a la vez y otra palada de tierra (53,5) |
+| 59–62,5 | Fundido corto (la misma tarde, en el castro) |
+| 61–81 | **El tejado que arde (nuevo, §16.6):** delante a la derecha, el siseo seco de la paja que crece deprisa y un rugido corto que luego baja; a la izquierda, cerca, los vecinos **golpean con palos la paja** de la cubierta de al lado, en tandas; **dos vasijas de agua** echadas sobre ella (70 y 77); **voces de aviso** lejanas sin palabras y carreras entre las casas. Nadie intenta apagar la casa que arde |
+| 81–84 | Corte a negro (en el juego, la noche pasa) |
+| 85–106 | **El monte quemado:** un soplo grave sin roce de matas, el río, brasas que crepitan muy bajo, cornejas que bajan (90), la tarabilla (95 y 101), pasos lentos de alguien que va a mirar (98) |
 
-- **Duración:** 84 s · Ogg Vorbis, 44,1 kHz, estéreo (1,2 MB). **Nivel:** −20,2 LUFS integrados, pico real −1,5 dBFS, rango de sonoridad 17 LU (a propósito), sin saturación (factor plano 0) ni NaN (`ebur128`, `astats`). **No la he escuchado**: medida y cribada por análisis.
-- **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §8). El fuego es de pino y la hoz, de hierba: marcadores.
-- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_quema.py <dir> quema.raw` y codificar con `volume=13.6dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el fuego se va a la derecha al escaparse.
+- **Duración:** 106 s · Ogg Vorbis, 44,1 kHz, estéreo (1,5 MB). **Nivel:** −19,9 LUFS integrados, pico real −1,7 dBFS, rango de sonoridad 16 LU (a propósito), sin saturación (factor plano 0) ni NaN, y sin más silencio que el corte de 83–84 (`ebur128`, `astats`, `silencedetect` de ffmpeg). **No la he escuchado**: medida y cribada por análisis.
+- **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §8). El fuego es de pino, la hoz es de hierba, la tierra cae de una pala (probablemente de metal: solo se usa la caída), el soplido es de soplar polvo de una lente, los golpes son de palo en hierba alta y el agua cae sobre césped: todo marcadores hasta la grabación propia.
+- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_quema.py <dir> quema.raw` y codificar con `volume=13.6dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el fuego se va a la derecha al escaparse, y en el tejado los palos y el agua están a la izquierda.

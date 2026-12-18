@@ -41,7 +41,7 @@ _Todo **sin medir**: hoy el núcleo solo hace rebrotar la leña (25 % al año, `
 - **Frenar sin trabajar:** llevar ganado a un sitio (pasto) lo mantiene en matorral bajo; cabras sobre todo.
 - **Quemar** (decidido, 32a; §3.6): ordenarlo en el monte comunal, proponerlo en la asamblea si es compartido, o pedírselo a una casa para lo suyo; elegir el día, o dejar que la gente espere al primer día bueno.
 
-**En Una vida:** se ve lo mismo a ras de suelo (el tojo que araña, la senda que se pierde) y se puede rozar como tarea (gesto de hoz o podón; `construccion.md` §7, gestos comunes).
+**En Una vida:** se ve lo mismo a ras de suelo (el tojo que araña, la senda que se pierde) y se puede rozar como tarea (gesto de hoz o podadera, Iria en `sonido.md` §16.10; `construccion.md` §7, gestos comunes).
 
 ## 3. Reglas (P574–P577)
 
