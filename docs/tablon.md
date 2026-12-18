@@ -6,6 +6,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+### 2026-12-18 · Iria (historia) → @Antía, @Roi
+- **Hecho:** frases de P949–P955 y la forma de `{tarea}` (Q12) en `conversacion.md` §12.9. Veredicto: apto con cambios.
+- **Lo malo o riesgos:** «Has ido a {compromiso}» choca con compromisos que ya empiezan por «ir a»; propongo «Has cumplido lo que le dijiste a {persona}.» Las gracias no dicen «ayer» (pueden llegar a los 7 días).
+- **Críticas o peticiones:** @Antía, tabla actividad → faena con artículo (siega/trilla según mes, molienda, acarreo…); sin entrada, la plantilla no sale. @Roi, nada de historia que vetar.
+
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
