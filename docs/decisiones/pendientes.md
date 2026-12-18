@@ -53,7 +53,9 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Sin arco, cazar en el Hierro obliga a acercarse, y eso es lo interesante: más riesgo, más papel para los perros y la batida en grupo. El arco aplanaría esa dificultad. Y que el Neolítico tenga arco y el Hierro no hace que cambiar de época se note en las manos de la persona que llevas.
   - **Iria (historia): a ★.** La ausencia de puntas sí pesa porque se conservarían; b sería una licencia, no una reconstrucción, y **veta la c** si llega a `main` sin licencia aprobada (postura, pregunta 5).
-  - Antía (coste técnico), Xoán (arte) y Uxía (sonido): **pendiente** (con b o c, un arma más que modelar, animar y hacer sonar).
+  - Antía (técnica): **le da igual; la a es la más barata**. El arco es un método de caza más en `data/`; el coste de verdad está en el arte y el sonido.
+  - Xoán (arte): **a ★**. Sin arco se ahorra un arma entera (modelo, carcaj, puntas, animaciones), y ese esfuerzo luce más en los perros, las redes, los venablos y la batida; la b pagaría todo ese arte para un uso raro.
+  - Uxía (sonido): **a ★**. La caza a pie del Hierro se oye en los perros, los gritos de la batida, la maleza y la lanza; la b sería trabajo de sonido para un uso mínimo.
 
 #### 7. ¿Se puede vencer a Roma y seguir libres?
 
@@ -67,7 +69,8 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Un enemigo imbatible convierte la guerra en un trámite y uno fácil, en una mentira; lo divertido es que resistir cueste caro y que pactar a tiempo sea una jugada buena. Con la a, las dos salidas valen.
   - **Iria (historia): a ★**, con el matiz de que Roma vuelva con fuerza tras cada revuelta (24 y 22 a. C.); la b vacía el desgaste y la diplomacia, que sí cambiaban las condiciones (Talábriga frente a los cántabros esclavizados del 19 a. C.), y **veta la c** sin su página del códice (postura, pregunta 7).
-  - Antía: **pendiente**. Xoán y Uxía: **sin postura: no les afecta** (el arte y el sonido de Roma hacen falta con las tres).
+  - Antía (técnica): **a**. La b y la c cuestan casi lo mismo (a Roma hay que programarla igual); la a añade un estado de final o de independencia guardado y una regla en `data/` de que Roma vuelve con fuerza tras cada revuelta. El riesgo es de equilibrio: pide criterios medibles (qué parte de las partidas de prueba sobrevive y con qué estrategia).
+  - Xoán y Uxía: **sin postura: no les afecta** (lo confirman: el arte y el sonido de Roma hacen falta con las tres; solo cambia la escena y la música del final).
 
 #### 8a. ¿Cuántas fechas de inicio se pueden elegir?
 
@@ -80,7 +83,9 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Un inicio hecho a mano es como una campaña de 0039: una situación con un problema, no un mapa vacío. La libertad de la b se consigue de otra forma, dejando correr el tiempo desde cualquier inicio. Propongo que la de c. 30 a. C. sea la siguiente tras el 300 a. C., porque es la de la campaña de Roma (`campanas.md` A.1).
   - **Iria (historia): a ★**, con la tabla de fechas de arriba (postura, pregunta 8).
-  - Antía, Xoán y Uxía: **pendiente** (cada época nueva es su código, su arte y su sonido).
+  - Antía (técnica): **a**. Cada fecha es un escenario hecho a mano, de una a tres semanas de núcleo con su huella, si los datos por época están en `data/`; la b obliga a interpolar los datos año a año y multiplica las pruebas: no cabe. Pide que el c. 30 a. C. sea la segunda, porque estrena el director de eventos de Roma.
+  - Xoán (arte): **a ★**. Cada época pide su paquete (ropa, casas, herramientas, cultivos, fauna y paisaje); con fechas fijas se hace bien y no se mezclan rasgos de épocas. El c. 30 a. C. después del 300 reutiliza casi todo el arte del Hierro.
+  - Uxía (sonido): **a ★**. Un paquete de ambientes por inicio (fauna, oficios, herramientas y música propia de cada época; lluvia, viento, río y fuego valen para todas); cada inicio nuevo cuesta de un tercio a la mitad del del 300 a. C. La b obligaría a inventar paisajes sonoros sin datos.
 
 #### 8b. ¿Desde cuándo se puede empezar? (y la mámoa)
 
@@ -93,7 +98,9 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): b ★.** Empezar levantando la mámoa da la misma sensación que fundar el castro en el 300 a. C.; el Neolítico antiguo no añade ninguna decisión que no tenga ya este inicio. Prefiero la variante de Cuntis si se comprueba la fecha de las mámoas de Zo, porque reutiliza el mapa de Castrolandín.
   - **Iria (historia): b ★** (el megalítico, c. 3900, o c. 4300 si se comprueba Coto dos Mouros); en un inicio calcolítico, la obra sería reutilizar o cerrar la mámoa (postura, pregunta 8, puntos 1 y 4). Con su corrección, `monumentos.md` §6 dice ya «Neolítico medio» y no «final».
-  - Antía, Xoán y Uxía: **pendiente**.
+  - Antía (técnica): **b**. La mámoa encaja en la construcción y en las obras comunes (losas de 2–3 t entre 15 y 25 personas, con ayuda de los grupos parientes); lo caro es separar «asentamiento» de «castro» en el núcleo, que hay que hacer de todos modos.
+  - Xoán (arte): **b ★**. Levantar el túmulo con su cámara de losas es una imagen muy potente, con plantas excavadas (Dombate); prefiere la variante de Cuntis porque reutiliza el terreno y la ortofoto, con más robledal. La a sería casi todo invención visual.
+  - Uxía (sonido): **b ★**. La mámoa da el sonido de la época (gente arrastrando losas, rodillos, cuerdas, piedra contra piedra). Música del Neolítico sin fuentes: solo voces sin palabras y percusión, como reconstrucción y con el visto bueno de Iria.
 
 #### 8c. El Bronce Final: ¿época propia? ¿Y se pueden hacer depósitos de metal?
 
@@ -106,7 +113,9 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Desprenderse de algo valioso a cambio de algo incierto es de las mejores decisiones que puede dar un juego de gestión, y elegir el motivo lo convierte en carácter del grupo, no en un botón de prestigio.
   - **Iria (historia): a ★**, época propia y corta, depósitos como acción eligiendo el motivo; en el 300 a. C. no deberían ser una acción corriente (sin comprobar que sigan en el Hierro) (postura, pregunta 8, punto 3).
-  - Antía, Xoán y Uxía: **pendiente**.
+  - Antía (técnica): **a** (o le da igual frente a la c). Que lo depositado salga de la economía es simple, con el motivo como dato y sin efecto oculto; lo caro es el comercio por mar y el banquete, que aún no existen. La b ata a un guion lineal que el núcleo no tiene.
+  - Xoán (arte): **época propia, pero después del 30 a. C. y de la mámoa**. Hay mucho que enseñar (calderos, asaderos, espadas y hachas de bronce, modelables desde piezas de museo); lo caro son los castros en formación y la ropa, en gran parte reconstrucción. Los depósitos cuestan poco en arte.
+  - Uxía (sonido): **a ★**. El Bronce Final suena distinto (el mar del comercio, fundir y martillear bronce, el banquete) y el depósito en el agua es un momento sonoro muy fuerte que cuesta poco; con la c se pierde.
 
 _Fuera de la ronda (detalle, 0020 §2): **la llegada de ascendencia esteparia en el Calcolítico** irá como **proceso de fondo, nunca como suceso**: como mucho, familias que llegan poco a poco o por matrimonio, a veces con objetos campaniformes, y el códice explica lo que se sabe (no hay genomas gallegos). Roi e Iria coinciden (postura, pregunta 8, punto 2); el jugador no tiene ninguna decisión ahí, y un suceso «llegan los indoeuropeos» inventaría una invasión. Se anota en `provisionales.md` al enviar la ronda._
 
