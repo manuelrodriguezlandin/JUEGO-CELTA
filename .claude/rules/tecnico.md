@@ -54,7 +54,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - `third_party/` dependencias incluidas en el repo (anotadas en `docs/licencias.md`).
 - `docs/` memoria del proyecto (castellano); `docs/tablon.md` y `docs/estudio.md` para el trabajo del estudio. `oficina/` página de la oficina (`estado.json` + `index.html` autónomo, publicada como artefacto privado; enlace en ESTADO.md).
 - `.claude/agents/` fichas de los departamentos (Antía, Xoán, Uxía, Roi, Iria).
-- `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC.
+- `.github/workflows/ci.yml` CI Linux GCC/Clang+sanitize y Windows MSVC, solo al subir a `main`, en peticiones de cambios y a mano en una rama (`workflow_dispatch`; ADR 0071).
 - `game/` proyecto de Unreal (ADR 0045; fuera del CMake del núcleo y de la CI, que solo pasa `tools/validar_unreal.py`): `Lethes.uproject`, módulo de juego `Source/Lethes` (actor de prueba y modo de juego) y plugin `Plugins/GalSim` con `GalSimCore` (externo: `sim/include` y `galsim_core.lib` del preset `unreal`, o del `windows`; copia `data/*.json` a `Binaries/Win64/GalSimData`) y `GalSimRuntime` (`UGalSimSubsystem`, hilo `FGalSimWorker`). Pasos del PC: `docs/tareas-pc.md` §3.
 
 ## Unreal (ADR 0045)

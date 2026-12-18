@@ -2,8 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Only main runs on push (ADR 0071): agent branches are tested locally and
+# integrated by fast-forward, so running every claude/** push queued dozens of
+# runs. A newer push to the same ref cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   core:
