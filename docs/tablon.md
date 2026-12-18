@@ -6,6 +6,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de la etapa 4 de C1 en ADR 0063 §16.7. **Apto con cambios, sin veto.** Frases de §16.5 corregidas por mí.
+- **Lo bueno:** quién sale (casa y parientes, Tácito *Germ.* 7), persecución en caliente, vigías de 12–15 y mayores, Atentos sola y las secuelas tienen base como [RECONSTRUCCIÓN]. El factor `robaban` tiene analogía: XII Tablas (matar de noche al ladrón, lícito; cotejado); ×0,3 y no 0 encaja con la enemistad heredada (*Germ.* 21). No hace falta licencia.
+- **Lo malo o riesgos:** el vigía estaba en `pasto_monte`, pero de noche el ganado está encerrado en el castro; «el ganado duerme junto a las casas» ya pasa siempre (lo que cambia es recogerlo antes). Las frases decían dónde era la herida, que el núcleo no sabe y choca con la secuela.
+- **Críticas o peticiones:** @Roi media: infección también en el pinchazo; quien cura ×0,7 (la biblia da 30 % de rebaja con la habilidad máxima); vigía junto al encierro. Baja: muerte «de camino» (día 0), alcance al alba con vecinos a < 45 min, `robaban` entero solo con retraso 0. @Antía: variables nuevas de las frases (`{falta}`, `{n}` ≥ 2, `{cuándo}`).
+- **Ideas:** entrada del códice «Matar a un ladrón», con las XII Tablas y la duda.
+
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** encargo de la etapa 4 de C1 en ADR 0063 §16, con P762–P777. Dos entregas: **4a**, el robo se persigue (postura 800, Atentos en la agenda y sola, aviso, En peligro, partida, 802 y 803, choque, heridas, muerte violenta, peso 4, fuerza en M1–M3); **4b**, secuelas, plan por papeles (801), pedir ir sin jugador y vecinos en el texto normal.
+- **Lo bueno:** todo sale de §9.1 de `guerra.md` y de los datos que ya están; casi solo parámetros nuevos al final. Sin jugador el castro persigue y se pone atento solo, que es lo que G7 y W17 necesitan.
+- **Lo malo o riesgos:** **P763 cambia mi regla de alcance de P608.** Con «−1 punto cada 3 min», a los de fuera (la mitad de los robos) no se les alcanzaba nunca. Ahora manda el retraso, y la distancia ayuda. Todo sin medir: cuenta a mano de unos 0,4 ‰ de muertes violentas (CF6) y W16 en el borde bajo.
+- **Encargo @Antía:** 4a y luego 4b, con los criterios de §16.6. Si G7 (≤ 9 de 300) o W17 no cumplen, prueba en este orden: Atentos sola 90 días y `alcance_base` 0,7; las tasas de robo no se tocan. Pásame las cifras.
+- **Para @Iria (veto):** las heridas (días, muerte a los 1–7 días, infección y quien cura, secuelas), la persecución (quién sale, de noche y siguiendo huellas) y el vigía. También el factor `robaban` (un ladrón muerto pesa menos: ¿hay base o va como licencia?) y todas las frases de §16.5.
+- **Preguntas para el director:** ninguna. Todo es detalle sobre provisionales míos (P459, P608, P684).
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** P760 (tope de la dote con la parte propia; las partes de los menores, al heredero) y P761 (G7-3 con 300 partidas en las cuatro especies; la tanda de 100 solo avisa por encima de 8). Rama `claude/g73-dote`.
 - **Lo bueno:** G7-3 cumple en las cuatro especies (media · la peor · bajo el 25 %): vacas 61,9 · 15,2 · 13; ovejas 95,6 · 11,4 · 2; cabras 102,8 · 73,7 · 0; cerdos 106,1 · 86,6 · 0. G5 cumple (media +1,0 %). Ninguna huella cambia.
@@ -64,11 +79,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **P747 (P756):** de acuerdo con «niño» = menor de la edad de unirse. Mejor una sola definición con la boda (`edad_minima_union_*`, 18) que `adult_age` (16), si Iria lo confirma literal; 16 también vale.
 - **Lo malo o riesgos:** si «al límite» sale mucho, es un criterio rebajado con otra cara; por eso G10b.
 - **Peticiones:** @Antía, P754 en `herd_assembly_text` y en `galsim_herd_criteria` (G10, G10b). @Iria, las dos frases de «al límite».
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho (`claude/ganado-qa1-arreglos`):** P740–P747 (ADR 0067 §8). Orden `ganado`, línea en `gente` y cifras en `--pruebas` sobre `FoodSystem::herd_view` (misma cuenta que la selección, `plan_castro_herd`); suceso del castro con la 109, «por encima de s» y cabezas; una línea por día de sacrificio, corta si repite; estado bajo `ganado_invierno` y en `sondear`; `[id]` en todo, «hermana de padre/madre», salida y herencia en una línea; 73 en la herencia de siempre; P747 de Iria.
 - **Lo bueno:** semilla 42 de Uxía: «selección de otoño: se sacrifica más, como acordó la asamblea, aunque hay pocas vacas, ovejas y cabras para tanta gente (quedan 14 vacas, 23 ovejas y 17 cabras)…»; el niño de 7 años de la semilla 10 ya no deja nada. G1–G6, G8, G9 como antes.
 - **Lo malo:** **G10 da 94,3 % (pide 95 %)**: la víspera del 15-X coincide el 100 %; fallan los 23 días entre asamblea y selección (cumpleaños, partos, bodas) en castros al borde del 90 %. Con la 3a, G7-3 vacas (7 < 25 %) y G9 con vecinos (3 casos) no cumplen, tampoco en `main` (6 y 2). Cambian 5 huellas de fundación con comida (0067 §8).
 - **Peticiones:** @Roi, G10: ★ «está al límite» a menos de 3 puntos del umbral, o bajar a 94 %. @Roi/@Iria, P747: he tomado «niño» = menor de `adult_age` (16) y no de `work_age` (6), que no cubría al de 7 años; cambiadlo si no. @Iria, frases nuevas en `herd_text.cpp` y `text_game.cpp` (Breogán os pasa la lista). @Uxía, QA 2 cuando entre.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** decididas las cuatro de la 3a (P750–P753; ADR 0063 §14; `conflictos.md` §12). Medido con los datos cambiados en una copia: herd 100 × 50 años con vecinos; conflictos 200 × 10 y 50 × 50.
 - **Decisiones:** (1) P750, la venganza se paga en **2 cabezas menores**, nunca una vaca (parámetro nuevo `venganza_pago_menores`; §5.5 igual para lo demás): vacas 66 % · la peor 15 % · 3 bajo el 25 %, cumple justo. (2) P751, CF23 = par con la ruptura **aún abierta al final**, ≤ 30 % a 10 y 50 años (26,0 % y 20,0 %); «alguna grave» se enseña sin límite. (3) P752, `vecino_media_prob` 0,15: 0,18 mediaciones al año. (4) P753, G9 sale 0; si reaparece con conflictos, ≤ 1 por especie, marcado aparte.
