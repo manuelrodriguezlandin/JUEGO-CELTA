@@ -172,3 +172,23 @@ TEST_CASE("Talk: an answer for a chat of El común is refused, and a bad one too
     a.world->step_days(1);
     CHECK(a.world->orders().all().back().status == OrderStatus::kRejected);
 }
+
+TEST_CASE("Talk: after the first cut, a chat cuts only if it is grave or its topic is unexpected (P930)") {
+    FoundingSetup s = life_game(23);
+    std::size_t seconds = 0;
+    for (int d = 0; d < 200; ++d) {
+        s.world->step_days(1);
+        std::size_t cut = 0;
+        for (const LifeSystem::TalkLine& l : s.life->talks()) {
+            if (!l.cuts) continue;
+            ++cut;
+            if (cut < 2 || l.grave) continue;
+            ++seconds;
+            const bool other = l.fact.house == kNobody || s.agenda->household_of(l.fact.house) != s.agenda->household_of(s.life->led());
+            CHECK(((l.topic == talk_topic::kIllHungry && other) || l.topic == talk_topic::kLifeEvent || l.topic == talk_topic::kErrand ||
+                   l.topic == talk_topic::kGrievance || l.topic == talk_topic::kGossip));
+        }
+        CHECK(cut <= static_cast<std::size_t>(s.life->data().params.chats_that_cut) + 3U);
+    }
+    MESSAGE("second cuts by an unexpected topic: " << seconds);
+}

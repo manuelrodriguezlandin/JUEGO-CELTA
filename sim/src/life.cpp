@@ -640,7 +640,13 @@ void LifeSystem::draw_approaches(World& world) {
                 continue;
             }
             line->grave = grave_talk(world, *line);
-            a.cuts = (!ours(a.who) && chats < p.chats_that_cut) || line->grave;
+            // P930: after the first, a chat from outside cuts only if its topic is unexpected
+            // (2 of another house, 3, 6, 7 or 8: the same definition as CH4).
+            const bool other_house = line->fact.house == kNobody || !ours(line->fact.house);
+            const bool unexpected = (line->topic == talk_topic::kIllHungry && other_house) || line->topic == talk_topic::kLifeEvent ||
+                                    line->topic == talk_topic::kErrand || line->topic == talk_topic::kGrievance ||
+                                    line->topic == talk_topic::kGossip;
+            a.cuts = (!ours(a.who) && chats < p.chats_that_cut && (chats == 0 || unexpected)) || line->grave;
             line->cuts = a.cuts;
             chats += ours(a.who) ? 0 : 1;
             continue;

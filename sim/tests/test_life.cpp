@@ -349,7 +349,7 @@ TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El 
             CHECK(found == a.cuts);
             matched += found ? 1U : 0U;
         }
-        // Only the first chat from outside her house cuts (P501); those of her house never (P586).
+        // Only the first charlas_que_cortan chats from outside her house cut (P501, P929); those of her house never (P586).
         std::size_t chat_cuts = 0;
         std::size_t chats = 0;
         std::size_t outside = 0;
@@ -360,7 +360,7 @@ TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El 
             outside += s.agenda->household_of(a.who) != house ? 1U : 0U;
         }
         for (const TimeCut& c : cuts) chat_cuts += c.kind == cut_code::kApproach && c.detail == approach_code::kChat ? 1U : 0U;
-        CHECK(chat_cuts == std::min<std::size_t>(outside, 1));
+        CHECK(chat_cuts == std::min<std::size_t>(outside, static_cast<std::size_t>(s.life->data().params.chats_that_cut)));
         passing += chats - chat_cuts;
         CHECK(std::is_sorted(cuts.begin(), cuts.end(), [](const TimeCut& x, const TimeCut& y) { return x.slot < y.slot; }));
     }

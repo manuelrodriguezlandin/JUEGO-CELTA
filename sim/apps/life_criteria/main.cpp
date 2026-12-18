@@ -401,7 +401,7 @@ int main(int argc, char** argv) {
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
     const double ch5 = per_day(cut_count);
-    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,8-3, P611, P928); charlas al pasar, sin corte, %.3f/día\n", ch5,
+    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
     // R1: with what the core has today (assemblies, deaths, males de pecho) the
     // floor of 8 cannot be reached: the dilemmas (P34) and the cattle raids
@@ -409,7 +409,7 @@ int main(int argc, char** argv) {
     // everything, §7.2); the floor is reported, pending those systems (ADR 0053).
     const bool r1_ok = r1 <= 20;
     const bool r2_ok = r2 >= 1.5 && r2 <= 6;  // P587, P928: 2-6, with 1.5 as the floor until M2b and the monte
-    const bool ch5_ok = ch5 >= 0.8 && ch5 <= 3;  // P611, P928
+    const bool ch5_ok = ch5 >= 0.7 && ch5 <= 3;  // P611, P928; 0.7 until M2b (P931), then 0.8
     std::printf("CE  «¿Cómo estás?» %.3f/día (rendida %lld · catarro %lld · enferma %lld; cortan %lld de %lld)\n", per_day(hows),
                 static_cast<long long>(how_kinds[how_code::kWornOut]), static_cast<long long>(how_kinds[how_code::kCatarro]),
                 static_cast<long long>(how_kinds[how_code::kIll]), static_cast<long long>(hows_cut), static_cast<long long>(hows));

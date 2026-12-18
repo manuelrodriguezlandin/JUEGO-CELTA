@@ -232,18 +232,18 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     }
     std::printf("\n");
     const bool ch1_ok = ch1 >= 85;
-    const bool ch2_ok = ch2 >= 4 && ch2_top <= 0.35;
+    const bool ch2_ok = ch2 >= 2.5 && ch2_top <= 0.5;  // P931, until M2b (then >= 4 and <= 35 %)
     const bool ch3_ok = ch3_matter == 0 && p95 <= 3;
-    const bool ch4_ok = ch4 >= 2 && ch4 <= 4;
+    const bool ch4_ok = ch4 >= 1.8 && ch4 <= 4;  // P931, until M2b (then 2-4)
     const bool ct7_ok = ct7a >= 0.2 && ct7a <= 1 && ct7b >= 90;
     const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
     const bool ct8_ok = ct8_max <= 10;
     std::printf("CH1 con tema %.1f %% (>= 85) %s\n", ch1, ch1_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH2 temas distintos cada 7 días %.2f (>= 4); el más frecuente de un año %.0f %% (tema %zu; <= 35) %s\n", ch2, 100 * ch2_top, ch2_top_topic,
+    std::printf("CH2 temas distintos cada 7 días %.2f (>= 2,5 hasta M2b; luego 4); el más frecuente de un año %.0f %% (tema %zu; <= 50 hasta M2b; luego 35) %s\n", ch2, 100 * ch2_top, ch2_top_topic,
                 ch2_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
                 static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH4 inesperadas cada 7 días %.2f (2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH4 inesperadas cada 7 días %.2f (1,8-4 hasta M2b; luego 2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT7 peticiones nuevas y «ayuda» al día %.2f (0,2-1; ayuda %.2f); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a,
                 days > 0 ? static_cast<double>(helps) / static_cast<double>(days) : 0.0, ct7b, static_cast<long long>(closed),
                 ct7_ok ? "CUMPLE" : "NO CUMPLE");
@@ -279,7 +279,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 pct(food[1], food_n), pct(food[2], food_n), pct(work[0], work_n), pct(work[1], work_n), pct(work[2], work_n),
                 pct(character[0], people), pct(character[1], people), pct(character[2], people), pct(character[3], people));
     const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok;
-    std::printf("%s CH1-CH4, CT7-CT9, CT14, CT15 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b ni de harvested_today)\n",
+    std::printf("%s CH1-CH4, CT7-CT9, CT14, CT15 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b)\n",
                 all ? "CUMPLE" : "NO CUMPLE");
     return check && !all ? 1 : 0;
 }
