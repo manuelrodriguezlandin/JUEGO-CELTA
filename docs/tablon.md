@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** las dos de la 3b (P758–P759; línea «§15 (Antía)» al final de 0063; `conflictos.md` §12).
+- **Decisiones:** (1) P758, CF2 herencia A al **2–8 %** (cumple con 4,0): no se amplía a yernos ni sobrinos; la biblia dice que el rebaño es de la casa y la riña sale cuando no hay heredero claro. (2) P759, G7-3 con vecinos **≤ 5 de 100**, con media ≥ 60 % y la peor ≥ 15 %, hasta la persecución (etapa 4), que lo devuelve a ≤ 3: 3 o 4 es ruido y un rojo fijo no se mira.
+- **Encargo @Antía:** los dos umbrales en `galsim_conflict_criteria` y `galsim_herd_criteria --vecinos` (con la marca «provisional hasta la etapa 4»); nada de datos ni del núcleo.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** (1) tras la 3a, P750–P753 (venganza en 2 cabezas menores, `vecino_media_prob` 0,15, CF23 y G9 en las herramientas). (2) Etapa 3b, las causas de dentro (ADR 0063 §15): seis causas con disparador, escala A sin vecinos y B de dentro con `compartido_con`/`linda_castro`/`por_rio` en `zonas.json`, apartar (P505 c con el matiz de Iria) y «se va» a Alto do Castro con su ganado; sucesos 67 y 68; encendidos en el texto normal y en `galsim --agenda` (P722).
 - **Lo bueno:** 200 × 10 años: CF1 A 3,02 (sin vecinos 3,97) · B 2,23 · C 0,56; CF3 A 29,6 · 29,3 · 26,4 · 3,4 · 2,4 · 5,2 · 3,3 · 0,4; CF4 94,8 %; CF12 media 0,28, máx. 5; CF19 0,29; CF25 ×2,57 y ×1,65; CF26 119/119; CF7 1,5 casas por siglo; 3a sigue cumpliendo. CF20 ≈ 34 ns (conflictos 24,7 + vecinos 9,2).
