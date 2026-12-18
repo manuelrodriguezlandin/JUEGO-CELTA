@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** las dos de la 3b (P758–P759; línea «§15 (Antía)» al final de 0063; `conflictos.md` §12).
+- **Decisiones:** (1) P758, CF2 herencia A al **2–8 %** (cumple con 4,0): no se amplía a yernos ni sobrinos; la biblia dice que el rebaño es de la casa y la riña sale cuando no hay heredero claro. (2) P759, G7-3 con vecinos **≤ 5 de 100**, con media ≥ 60 % y la peor ≥ 15 %, hasta la persecución (etapa 4), que lo devuelve a ≤ 3: 3 o 4 es ruido y un rojo fijo no se mira.
+- **Encargo @Antía:** los dos umbrales en `galsim_conflict_criteria` y `galsim_herd_criteria --vecinos` (con la marca «provisional hasta la etapa 4»); nada de datos ni del núcleo.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P754 («al límite» en la asamblea de otoño y `sondear`, margen en `comida.json`: `margen_limite_rebano`) y P756 («niño» = menor de la edad mínima de unirse, 18). Rama `claude/ganado-qa1-final`; 0067 §8.
 - **Lo bueno:** G10 99,8 % (2995 de 3000). Ninguna huella fijada cambia. `galsim_food_criteria` y `ctest` debug en verde.

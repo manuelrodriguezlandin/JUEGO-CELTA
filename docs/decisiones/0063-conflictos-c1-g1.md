@@ -300,3 +300,5 @@ Medido con los dos cambios de datos puestos a mano en una copia (sin tocar el n�
 5. **Lo demás, sin cambios:** CF3 B 30,0 · 25,4 · 24,5 · 2,0 · 12,5 · 5,6 y C 19,8 · 8,0 · 24,1 · 0 · 33,0 · 15,2; CF12 media 0,07; CF24 B 59,6 %, C 49,8 % (a 50 años 57,2 y 50,1); W1, W13 y CF17 cumplen; venganzas contra nosotros 0,17 al año, 2 cabezas sin pagar en 200 partidas.
 
 **Encargo para Antía:** el parámetro y su uso en `pay_revenge` (con validador y robustez), `vecino_media_prob` 0,15, el texto de CF23 en la herramienta (lo que comprueba y lo que enseña) y la marca de G9 con compensación; volver a pasar las dos herramientas. Las frases del pago de la venganza pasan de «una vaca» a las cabezas que sean (Iria las revisa con las de la 3b).
+
+**§15 (Antía) · Ajustes de Roi (P758–P759):** CF2, herencia A al 2–8 % (medido 4,0 %; no se amplía quién reclama: el rebaño es de la casa); G7-3 con vecinos, ≤ 5 de 100 bajo el 25 % con media ≥ 60 % y la peor ≥ 15 %, provisional hasta la etapa 4, que lo devuelve a ≤ 3 (medido 63 · 17 · 4). Cambia solo las herramientas (`galsim_conflict_criteria`, `galsim_herd_criteria`).
