@@ -492,7 +492,82 @@ MV2 (abedules) es de «monte 2».
 - **Z (leña) falla con el monte encendido** → la quema de un trozo solo quita la leña de ese trozo si la zona de leña estaba en él (con un trozo, toda); si aún falla, la costumbre de las casas no quema en noviembre–marzo junto a la leña.
 - **MV5 falla** → revisar la carga (`cabeza_equivalente`): no tocar la regla.
 
-### 10.11 Rendimiento
+### 10.11 Revisión de Iria (18-12-2026; sin veto)
+
+**Veredicto:** **apto con cambios**. Nada anacrónico: ni plantas, ni técnicas, ni palabras de otra época. Los cambios de abajo son de coherencia del mapa, de certeza y de redacción. Las frases y los nombres ya van corregidos aquí; las reglas se las paso a Roi.
+
+**1. Base histórica de M1** (contra `paleoambiente.md` §2.3 y §2.5): **apto.**
+- La quema como freno del monte y el rebrote tierno para el ganado son [CONSENSO] para el monte gallego actual (Izco et al. 2006: 17–18).
+- En el Hierro hay fuego en el registro: presión ganadera y fuego intensos en Campo Lameiro hasta c. 550 a. C. y quemas en Cruz do Bocelo, [CONSENSO].
+- Son [RECONSTRUCCIÓN] el ritmo de las etapas, rozar para reabrir y el campo de monte (estivadas, sin centeno).
+- Son **elección del estudio, sin fuente** la ventana de febrero y marzo, la cuadrilla y la fórmula del escape.
+- El códice tiene que decir las tres cosas por separado. Que el fuego se escape es de sentido común: no lo presentéis como dato.
+
+**2. Cifras** (§10.3–§10.6 frente a §2.5.4): **apto, con dos cambios.**
+- Cuadran con la biblia y tienen bien puesta la certeza (`equilibrio`):
+  - etapas de 240 días, 2 años y 4–8 años (biblia: 0–1, 2–4 y 5–8 años, rango 4–8);
+  - sendas tapadas a los 270 días y cerradas a los 3 años (biblia: «la primera primavera» y 2–5 años);
+  - `carga_freno_cabras` 0,1 por hectárea con la cabra a 0,2, que da 1 cabra cada 2 ha: es el borde de Rigueiro et al. 2002: 115 (1 cada 1–2 ha);
+  - `jornadas_ha`, sin fuente, como ya dice §3.5.
+- **(baja, regla → Roi) Caballos.** Rigueiro et al. 2002: 115–116 dice que la yegua también frena el tojo (1 cada 2–4 ha), y §3.2 lo recoge, pero §10.3 solo cuenta las cabras para el freno de la etapa 1. Propongo que el caballo cuente en `carga_freno_cabras` con peso 0,4, que da 1 caballo cada 4 ha (el borde prudente). Los caballos eran raros, así que casi no se notará.
+- **(media, dato → Roi) `siembra_perdida` [0,3, 1] es demasiado.** En febrero y marzo, el cereal de invierno (sembrado en octubre y noviembre, `economia-dieta-y-calendario.md`) es una hierba verde y húmeda. Un fuego de monte lo chamusca por el borde, pero no lo arrasa, y la planta rebrota desde la base. Propongo [0,1, 0,5]. Es [RECONSTRUCCIÓN] por agronomía general, **[SIN VERIFICAR]** en una fuente: no tengo ninguna cifra leída. Si MV10 o el conflicto A pierden peso con esto, que suba el peso del conflicto, no la pérdida.
+
+**3. Turnos con Alto do Castro (P822):** **apto con cambios** (media, regla → Roi).
+- **Fuentes.** No hay ninguna fuente del Hierro sobre cómo se repartían dos castros la quema de un monte compartido. Los turnos de años pares e impares son **[RECONSTRUCCIÓN] sin analogía directa**: valen como abstracción y así deben ir al códice. Que dos comunidades se pongan de acuerdo es lo más verosímil. Que una queme sola, a su aire, es lo que da pleitos, y eso ya lo recoge el conflicto B.
+- **Choca con §3.6 y con 0060.** Allí se dice «lo compartido lo decide la asamblea; quemarlo sin asamblea no se puede». Con P822, en cambio, la costumbre lo quema sin pasar por la asamblea, y la 720 p2 = 2 quita el turno sin votar.
+- **Propuesta:** el año que os toca, la asamblea del primer día del invierno lleva **sola** la propuesta 114 del trozo que elegiría la costumbre, con «sí, el primer día bueno» **por defecto** (es la costumbre). El jugador la puede votar en contra o hablar a las casas. Así lo compartido pasa siempre por la asamblea, como dice 0060, y MV9 no cambia si nadie se opone. La 720 p2 = 2 sobre lo compartido sobra; se rechaza con «eso se lleva a la asamblea», como las demás.
+- **Alto do Castro**, a 0,5 los años impares y sin escape: apto como simplificación de M1. Que su humo llegue como noticia (suceso 84) es justo lo que ve un castro vecino.
+- **Riesgo para MV14 (Roi):** el monte del castro tiene `lena`. Si hay una zona de leña abierta allí todo el año, la costumbre no lo quema nunca y puede llegar a la etapa 3.
+
+**4. Tabla de lindes y laderas de §10.7:** **apto con cambios** (media, datos → Roi y Antía). La comparo con la colocación de `vecinos-de-castrolandin.md` §2.1, que es [RECONSTRUCCIÓN] sin MDT:
+- **`ladera_del_sol` — `collado`: quitarla.** La ladera está al S, hacia el arroyo del SSE; el collado, al E/NE, en la sierra. Entre los dos está el monte del castro, que ya los une. Queda `ladera_del_sol`: `monte_del_castro`.
+- **`robledal_valle` — `collado`: quitarla.** El robledal del valle baja hacia el río, al O (con la vega y la aliseda), y el collado queda en el lado contrario. En su lugar, **`robledal_valle` — `agra_de_abajo`**: las tierras de abajo están al pie del cerro, hacia el O, y son el paso natural entre el cerro y el valle. Quedan:
+  - `collado`: `monte_del_castro`, `brana_alta`;
+  - `robledal_valle`: `agra_de_abajo`, `veiga_del_rio`, `aliseda_del_rio`;
+  - `agra_de_abajo`: `monte_del_castro`, `robledal_valle`.
+- **`ladera_del_sol`, `ladera`: sí** (baja). Es un campo en pendiente, así que por coherencia se marca. En M1 no cambia nada, porque solo pierden suelo los trozos, pero servirá el día que arar en ladera erosione (Cruz do Bocelo).
+- **El resto, apto:**
+  - `junto_casas` solo en el monte del castro, que rodea el recinto;
+  - `ladera` en el monte del castro y en el collado;
+  - la braña alta sin ladera, porque una braña es pasto de altura en terreno suave;
+  - `acelera` en la vega y la aliseda, que son húmedas (en la aliseda no hace nada en M1, porque es bosque fijo);
+  - los cortafuegos de 300–500 m.
+- Con esto, el fuego sigue llegando solo a Alto do Castro, Meira y Xinzo, y a Montesandeu por el río, como dice §2.1.
+
+**5. Nombres de los trozos (P830):** **apto con un cambio** (baja).
+- Son castellano llano de la toponimia menor («de abajo», «de arriba», «la fuente», «la solana»).
+- **Cambio:** «de la umbría» pasa a **«de las peñas»**. Los trozos van en fila (el *i* linda con el *i* ± 1), y la solana y la umbría son las dos caras opuestas de un cerro: ponerlas una al lado de la otra en la fila confunde. Además, Castrolandín está sobre granito (`castrolandin.md`, MAGNA 152), así que es un monte con peñas.
+- **Lista para 4–6 trozos:** «de abajo», «de la fuente», «del medio», «de la solana», «de las peñas», «de arriba».
+- **Con un solo trozo** (el monte del castro) no hay nombre, y las frases llevan su variante sin trozo (abajo).
+- En `zonas.json`, `toxal` y `xabre` pueden quedarse como palabras que entiende el intérprete, pero nunca en un texto que se le muestra al jugador (§2.5.5: ni «toxo» ni «xesta»). La mención a *xesta* de §2 es una nota de arte y vale.
+
+**6. Frases de §10.8:** **apto con cambios.** Dos reglas de forma para @Antía:
+- **Contracciones.** Los sitios llevan artículo («el monte del castro», «el collado»), así que «de {sitio}» y «a {sitio}» tienen que dar **«del»** y **«al»**. Hace falta un `{de_sitio}` o una función que contraiga; si no, sale «la senda de el collado».
+- **Mayúscula.** `{casa}` es «la casa de Camalus» (`conversacion-frases.md` §0), con minúscula. Cuando abre la frase, va con mayúscula, y nunca «la casa de {casa}».
+
+| Caso | Era | Queda | Por qué |
+|---|---|---|---|
+| Etapa, campo a 2 | «El campo que dejó {casa} se cierra de tojo.» | Igual. Campo libre: «El campo libre de {sitio} se cierra de tojo.» | Hay campos que nadie ha dejado (los libres de la fundación) |
+| Etapa, a 3 | «En {sitio} el matorral ya está cerrado: hay que rozar antes de arar.» | Campo: «El campo de {casa} ya es matorral cerrado: hay que rozarlo antes de arar.» · Trozo: «En {sitio}, el trozo {trozo} ya es matorral cerrado: el ganado apenas encuentra pasto.» (sin trozo: «{Sitio} ya es matorral cerrado: …») | En M1 los trozos no se aran; el suceso 82 sale para los dos |
+| Senda | «La senda de {sitio} está tapada de hierba.» · «… se ha cerrado; se pasa mal.» | Iguales, con «del» | — |
+| Roza | «{casa} acabó de rozar su campo: ya se puede arar.» · «Ya está abierta la senda de {sitio}.» | Iguales | — |
+| Víspera | «Mañana sopla viento: no es día de quemar.» | «Mañana viene viento: no es día de quemar.» | Es lo que se lee en el cielo; «sopla» suena a algo ya sabido |
+| Víspera | las otras dos | Iguales | — |
+| Quema | «Se quemó el trozo {trozo} de {sitio}. El humo se vio desde todo el valle.» | Igual (sin trozo: «Se quemó {sitio}. …») | — |
+| No prende | «…pero la tierra estaba húmeda y no prendió.» | «Fueron a quemar {sitio}, pero el monte estaba mojado y no prendió.» | Lo que no arde es la mata, no la tierra |
+| Ventana, gente | las dos | Iguales | — |
+| Escape, campo | «…se quemó parte de lo sembrado.» | «El fuego saltó al campo de {casa} y chamuscó parte de lo sembrado.» | Cereal verde en febrero (punto 2) |
+| Escape, vecino | «El fuego pasó a lo de {fuera} en {sitio}. Lo van a reclamar.» | Monte: «Desde {sitio}, el fuego pasó al monte de {fuera}. Lo van a reclamar.» · Campo: «… pasó a las tierras de {fuera}. …» | «Lo de los de Meira» no se entiende bien |
+| Escape, tejado | «Una chispa prendió la cubierta de la casa de {casa}. …» | «Una chispa prendió la cubierta de {casa}. Salieron todos a tiempo, pero se quedan sin techo.» | Con `{casa}` saldría «la casa de la casa de…». Cubierta vegetal: [CONSENSO] (`arquitectura-y-yacimientos.md`) |
+| Vecinos | «{fuera} queman en {sitio}; se ve el humo desde aquí.» | Igual; con Alto do Castro, «Los del castro viejo queman…» | El nombre que ya usan las frases de M2b |
+| Suelo | «Tanto fuego en {sitio}: la tierra se queda pobre y el brezo no deja volver el pasto.» | «Tanto fuego en {sitio}: la tierra se ha quedado pobre y ya solo medra el brezo.» | Más corta. Base: brezal que se queda en suelo erosionado, [CONSENSO] sobre el registro (§2.5.1) |
+
+- Las palabras del panel (abierta, estrecha, tapada de hierba, cerrada) son aptas.
+- «Cortafuegos» vale en la interfaz y en la tarjeta. En boca de una persona, mejor «la faja rozada» (guía de habla §1).
+
+**Lo que queda para el códice (mío):** una entrada «Quemar el monte» con las tres certezas del punto 1, los turnos como reconstrucción (punto 3) y la ventana como elección del estudio. La escribo cuando Antía integre M1b.
+
+### 10.12 Rendimiento
 
 - Una pasada al día por los nodos del castro (unos 45 en Castrolandín: 13 trozos, 8 campos, 14 sendas y los de fuego); nada por persona salvo lo que ya cuenta la agenda (los rozadores, como `wood_runners`). La carga, una vez al mes. El fuego, solo los días de quema (MV16).
 - Fila nueva en 0041, medida con `galsim_bench --fundacion --perfil --monte`.
