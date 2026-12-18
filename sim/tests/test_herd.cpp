@@ -60,20 +60,20 @@ TEST_CASE("Herd rules: the data and the castro's level (P693, P694)") {
     CHECK(data.params.dowry_share == Fixed::lit(0.15));
     CHECK(data.params.rebuild_threshold == Fixed::lit(0.9));
     CHECK(data.params.rebuild_want_days == 30);
+    CHECK(data.params.surplus_threshold == Fixed::lit(1.2));
     CHECK(data.species[food_code::kCattle].max_growth == Fixed::lit(0.033));
     CHECK(data.species[food_code::kPig].max_growth == Fixed::lit(0.5));
     // The level: the heads of the castro per consumption unit on the founding day.
     const std::array<Fixed, food_code::kSpecies> level = s.food->herd_level(s.founded);
     const std::vector<HouseFood> houses = s.food->houses(*s.world, s.founded);
     std::int64_t units_x100 = 0;
-    std::int64_t at_level = 0;
     for (const HouseFood& h : houses) {
         units_x100 += h.need_day * 100 / s.food->unit_kcal(s.founded);
-        // The level is the castro's: the houses got their herds by house, not
-        // by mouth (ganado_inicial), so the big ones start below it.
-        if (h.rebuilding == 0) ++at_level;
+        // P704: on the founding day the castro is at its level.
+        CHECK(h.rebuilding == 0);
+        CHECK(h.surplus == 0);
+        CHECK(h.units_x100 > 0);
     }
-    CHECK(at_level > 0);
     const std::array<std::int64_t, food_code::kSpecies> heads = heads_of(houses);
     for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
         REQUIRE(level[k] > Fixed::zero());
@@ -132,7 +132,7 @@ TEST_CASE("Herd ledger: deaths, moves and weddings balance to the raw unit; no h
     CHECK(dowries_in > 0);
 }
 
-TEST_CASE("Rebuilding (P694): below the level a house keeps its young females") {
+TEST_CASE("Rebuilding (P694, P704): below the level every house of the castro keeps its young females") {
     FoundingSetup s = founding(11);
     World& world = *s.world;
     FoodSystem& food = *s.food;
@@ -142,23 +142,26 @@ TEST_CASE("Rebuilding (P694): below the level a house keeps its young females") 
     step_to_eve_of(world, data.params.day_selection);
     food.scale_herds_for_test(world, s.founded, Fixed::ratio(2, 3));
     const std::vector<HouseFood> before = food.houses(world, s.founded);
-    std::int64_t below = 0;
-    for (const HouseFood& h : before) below += h.rebuilding != 0 ? 1 : 0;
-    CHECK(below > 0);
+    REQUIRE(!before.empty());
+    // The castro is below 90 % of its level of every species but the pigs
+    // (slaughtered later): the same mark in every house.
+    constexpr std::uint8_t kSelected = (1U << food_code::kCattle) | (1U << food_code::kSheep) | (1U << food_code::kGoat);
+    for (const HouseFood& h : before) CHECK((h.rebuilding & kSelected) == kSelected);
     world.step_days(1);
     REQUIRE(world.date().day_of_year == data.params.day_selection);
     const std::vector<HouseFood> after = food.houses(world, s.founded);
-    std::int64_t events = 0;
+    std::int64_t castro_lines = 0;
     for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind == event_kind::kHerdSurplus) FAIL("no surplus after the cut");
         if (e.kind != event_kind::kHerdRebuild) continue;
-        ++events;
         CHECK(e.object == s.founded);
+        CHECK(e.subject == kNobody);  // one line for the castro, no house went short
         CHECK(herd_value::short_of(e.value) == 0);
-        CHECK(herd_value::kept_of(e.value) != 0);
+        CHECK(herd_value::kept_of(e.value) == kSelected);
+        ++castro_lines;
     }
-    CHECK(events == below);
-    // A house below its level kept (1 + g)(1 - s) of that species at the
-    // selection; the others, 1 - s.
+    CHECK(castro_lines == 1);
+    // Every house kept (1 + g)(1 - s) of each species at the selection.
     std::int64_t checked = 0;
     for (const HouseFood& h : after) {
         const HouseFood* old = find(before, h.house);
@@ -168,15 +171,63 @@ TEST_CASE("Rebuilding (P694): below the level a house keeps its young females") 
             const SpeciesFood& sp = data.species[k];
             const double kept = h.heads[k].to_double() / old->heads[k].to_double();
             const Fixed rebuilt = (Fixed::one() + sp.max_growth) * (Fixed::one() - sp.slaughter_share);
-            const Fixed as_always = Fixed::one() - sp.slaughter_share;
-            CHECK(kept == doctest::Approx((((static_cast<unsigned>(old->rebuilding) >> k) & 1U) != 0 ? rebuilt : as_always).to_double()).epsilon(1e-6));
+            CHECK(kept == doctest::Approx(rebuilt.to_double()).epsilon(1e-6));
             ++checked;
         }
     }
     CHECK(checked > 0);
 }
 
-TEST_CASE("Rebuilding (P694): a house that went short slaughters as always") {
+TEST_CASE("Surplus (P704): above 120 % of the level every house slaughters the rate that leaves the castro at 120 %") {
+    FoundingSetup s = founding(12);
+    World& world = *s.world;
+    FoodSystem& food = *s.food;
+    const FoodData& data = food.data();
+    world.step_days(200);
+    step_to_eve_of(world, data.params.day_selection);
+    food.scale_herds_for_test(world, s.founded, Fixed::from_int(2));
+    const std::vector<HouseFood> before = food.houses(world, s.founded);
+    REQUIRE(!before.empty());
+    constexpr std::uint8_t kSelected = (1U << food_code::kCattle) | (1U << food_code::kSheep) | (1U << food_code::kGoat);
+    for (const HouseFood& h : before) {
+        CHECK((h.surplus & kSelected) == kSelected);
+        CHECK(h.rebuilding == 0);
+    }
+    world.step_days(1);
+    const std::vector<HouseFood> after = food.houses(world, s.founded);
+    std::int64_t lines = 0;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind == event_kind::kHerdRebuild) FAIL("no rebuilding with a surplus");
+        if (e.kind != event_kind::kHerdSurplus) continue;
+        CHECK(e.subject == kNobody);
+        CHECK(e.object == s.founded);
+        CHECK(e.value == kSelected);
+        ++lines;
+    }
+    CHECK(lines == 1);
+    // The castro ends the selection at 120 % x (1 - s) of its level per mouth
+    // (the people did not change today): the spring births bring it back to
+    // 120 % (the level is measured after them). Every house kept the same share.
+    const std::array<Fixed, food_code::kSpecies> level = food.herd_level(s.founded);
+    std::int64_t units = 0;
+    for (const HouseFood& h : after) units += h.units_x100;
+    const std::array<std::int64_t, food_code::kSpecies> heads = heads_of(after);
+    for (const std::size_t k : {food_code::kCattle, food_code::kSheep, food_code::kGoat}) {
+        const double per_mouth = Fixed::from_raw(heads[k]).to_double() * 100.0 / static_cast<double>(units);
+        const double s_k = data.species[k].slaughter_share.to_double();
+        CHECK(per_mouth / level[k].to_double() == doctest::Approx(1.2 * (1.0 - s_k)).epsilon(1e-4));
+        double share = -1;
+        for (const HouseFood& h : after) {
+            const HouseFood* old = find(before, h.house);
+            if (old == nullptr || old->members != h.members || old->heads[k] <= Fixed::zero()) continue;
+            const double kept = h.heads[k].to_double() / old->heads[k].to_double();
+            if (share < 0) share = kept;
+            CHECK(kept == doctest::Approx(share).epsilon(1e-6));
+        }
+    }
+}
+
+TEST_CASE("Rebuilding (P694, P704): a house that went short slaughters as always") {
     FoundingSetup s = founding(11);
     World& world = *s.world;
     FoodSystem& food = *s.food;

@@ -3,7 +3,6 @@
 // the herd of the house, P692-P694, economia.md §7.4).
 //
 //   galsim_herd_criteria [--semillas 100] [--anios 50] [--comprobar] [--vecinos] [--solo base|vecinos|corte]
-//                        [--techo PCT] [--por-castro]
 //
 // Plays the founding (everything on, as the text game) and follows the herd
 // of the player's castro as a weight (cattle x3, sheep, goats and pigs x1,
@@ -11,27 +10,27 @@
 //  - base (without neighbours, --anios years): G1-G5 and G8;
 //  - vecinos (with the neighbours' thefts, --anios years): G7 (with --vecinos
 //    alone, only this set, as the diagnosis of before);
-//  - corte (without neighbours, 16 years; a third of every species taken
+//  - corte (without neighbours, 25 years; a third of every species taken
 //    from every house on 1 January of the 5th year): G6.
-// --solo runs one set. --techo PCT (a proposal for Roi, not a rule): a house
-// above PCT % of the level per mouth slaughters the surplus at the selection.
-// --por-castro (a proposal for Roi): the castro's heads per mouth, not the
-// house's, decide who rebuilds.
+// --solo runs one set. The castro decides who rebuilds and when it
+// slaughters its surplus (P704).
 //  - G1: replacement without cause: on the herd days without a death or a
 //    move, births x selection (or slaughter) is x1 a year for every species
-//    in the houses at their level (within 0.5 %), and nothing changes on the
-//    other days.
+//    in the autumns the castro is between umbral_rehacer_rebano and
+//    umbral_excedente_rebano of its level (within 0.5 %; P705), and nothing
+//    changes on the other days.
 //  - G2: no extinction: no game ends below 25 % of its starting herd, and the
 //    mean ends >= 50 %.
 //  - G3: no explosion: no game ends above 200 % of its level per mouth (the
 //    herd follows the people since P694: what is measured is per mouth).
 //  - G4 (P692): no head leaves the castro with a death unless the castro is
 //    left empty (exact count of the food's herd ledger).
-//  - G5 (P693): what leaves with weddings minus what comes, in the mean of
-//    the games, between -5 % and +5 % of the starting herd, and no game loses
-//    more than 15 % by weddings.
-//  - G6 (P694): after the cut, the mean is back at 90 % of the level per mouth
-//    in <= 10 years the cattle, <= 6 the sheep, <= 2 the goats and pigs; no
+//  - G5 (P693, P705): every dowry that leaves or comes over the castro's
+//    herd that day, summed over the game: the mean of the games between -5 %
+//    and +5 %, and no game loses more than 20 %.
+//  - G6 (P694, P705): after the cut, the mean per mouth is half way from what
+//    was left to 90 % of the level in <= 11 years the cattle, <= 6 the sheep,
+//    <= 2 the goats and <= 1 the pigs, and at 90 % in <= 20, 12, 3 and 2; no
 //    house grows in a year more than its crecimiento_maximo + 0.5 points.
 //  - G7 (P694): with the neighbours, mean >= 50 % and no game < 25 % at the
 //    end. W1 and W2 are galsim_conflict_criteria --anios 50 --comprobar.
@@ -60,7 +59,7 @@ namespace {
 constexpr std::size_t kS = food_code::kSpecies;
 constexpr double kWeight[kS] = {3.0, 1.0, 1.0, 1.0};
 const char* const kNames[kS] = {"vacas", "ovejas", "cabras", "cerdos"};
-constexpr std::int32_t kCutYears = 20;
+constexpr std::int32_t kCutYears = 25;
 constexpr std::int32_t kCutAt = 5;  // 1 January of the 5th year
 
 enum class Mode { kBase, kNeighbours, kCut };
@@ -84,12 +83,17 @@ struct Game {
     // G6.
     std::vector<std::array<double, kS>> after_cut;  // per mouth over the level, every 1 March after the cut
     std::array<double, kS> before_cut{};
+    std::array<double, kS> left_by_cut{};  // per mouth over the level just after the cut
     double max_growth_excess = -1.0;  // worst (growth of a house in a year - crecimiento_maximo), points / 100
-    // P694 decisions: house-species at the selection or slaughter, kept to
-    // rebuild, below the level but short of food.
-    std::array<std::int64_t, kS> decisions{};
+    // P704 decisions: autumns of the castro (selection or slaughter), those
+    // it rebuilt and those it slaughtered its surplus; house-species below
+    // the level but short of food, over the house decisions.
+    std::array<std::int64_t, kS> autumns{};
     std::array<std::int64_t, kS> kept{};
+    std::array<std::int64_t, kS> surplus{};
+    std::array<std::int64_t, kS> decisions{};
     std::array<std::int64_t, kS> short_of_food{};
+    double wed_net = 0;  // G5: sum of (dowries out - in) / castro's herd that day
 };
 
 double weighted(const HouseFood& h) {
@@ -149,9 +153,6 @@ double ledger_weight(const HerdLedger::Heads& a) {
     return w;
 }
 
-Fixed g_ceiling;            // --techo
-bool g_castro_level = false;  // --por-castro
-
 bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     FoundingOptions options;
     options.neighbours = mode == Mode::kNeighbours;  // the thefts are a cause (ADR 0063)
@@ -162,8 +163,6 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     }
     World& world = *setup.world;
     FoodSystem& food = *setup.food;
-    food.set_herd_ceiling_for_test(g_ceiling);
-    food.set_herd_castro_level_for_test(g_castro_level);
     const FoodData& data = food.data();
     const FoodParams& p = data.params;
     const SettlementId castro = setup.founded;
@@ -174,6 +173,8 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     const std::int64_t start_day = world.days_elapsed();
     const std::int64_t days = static_cast<std::int64_t>(years) * kDaysPerYear;
     bool cut_done = false;
+    double dowry_out = 0;
+    double dowry_in = 0;
     for (std::int64_t d = 1; d <= days; ++d) {
         const std::int32_t next_doy = (world.date().day_of_year + 1) % kDaysPerYear;
         const bool herd_day = next_doy == p.day_births || next_doy == p.day_selection || next_doy == p.day_pig_slaughter;
@@ -184,6 +185,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
             cut_done = true;
             const std::vector<HouseFood> now = food.houses(world, castro);
             prev = weight(now);
+            g.left_by_cut = to_level(now, food, castro);
         }
         if (herd_day) before = food.houses(world, castro);
         world.step_days(1);
@@ -191,7 +193,8 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
         bool died = false;
         bool moved = false;
         bool arrived = false;
-        std::vector<std::pair<PersonId, std::uint8_t>> below;  // houses below their level today, by species
+        std::vector<std::pair<PersonId, std::uint8_t>> below;  // houses short of food today, by species
+        std::uint8_t castro_mask = 0;                          // species the castro rebuilt or thinned today
         for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
             if (e.kind == event_kind::kDeath && e.subject >= 1 && e.subject <= world.people().size() &&
                 world.people().all()[e.subject - 1].home == castro) {
@@ -204,15 +207,32 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                     g.kept[k] += (static_cast<unsigned>(herd_value::kept_of(e.value)) >> k) & 1U;
                     g.short_of_food[k] += (static_cast<unsigned>(herd_value::short_of(e.value)) >> k) & 1U;
                 }
-                below.emplace_back(e.subject,
-                                   static_cast<std::uint8_t>(herd_value::kept_of(e.value) | herd_value::short_of(e.value)));
+                if (e.subject == kNobody) {
+                    castro_mask = static_cast<std::uint8_t>(castro_mask | herd_value::kept_of(e.value));
+                } else {
+                    below.emplace_back(e.subject, herd_value::short_of(e.value));
+                }
+            }
+            if (e.kind == event_kind::kHerdSurplus && e.object == castro) {
+                for (std::size_t k = 0; k < kS; ++k) g.surplus[k] += (e.value >> k) & 1;
+                castro_mask = static_cast<std::uint8_t>(castro_mask | static_cast<std::uint8_t>(e.value & 0xF));
             }
         }
         if (doy == p.day_selection || doy == p.day_pig_slaughter) {
             const std::size_t houses = food.houses(world, castro).size();
             for (std::size_t k = 0; k < kS; ++k) {
-                if ((k == food_code::kPig) == (doy == p.day_pig_slaughter)) g.decisions[k] += static_cast<std::int64_t>(houses);
+                if ((k == food_code::kPig) != (doy == p.day_pig_slaughter)) continue;
+                g.decisions[k] += static_cast<std::int64_t>(houses);
+                ++g.autumns[k];
             }
+        }
+        // G5 (P705): each dowry over the castro's herd that day (before it).
+        if (const HerdLedger* l = food.herd_ledger(castro); l != nullptr && prev > 0) {
+            const double out = ledger_weight(l->dowry_out);
+            const double in = ledger_weight(l->dowry_in);
+            g.wed_net += (out - dowry_out - (in - dowry_in)) / prev;
+            dowry_out = out;
+            dowry_in = in;
         }
         if (d % (10 * kDaysPerYear) == 0) g.by_decade.push_back(weight(food.houses(world, castro)));
         if (mode == Mode::kCut && doy == p.day_births) {
@@ -248,7 +268,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                         const double growth = ha / hb / (1.0 - s) - 1.0;
                         g.max_growth_excess = std::max(g.max_growth_excess, growth - data.species[k].max_growth.to_double());
                     }
-                    if (which == 1 && ((static_cast<unsigned>(mask) >> k) & 1U) != 0) continue;
+                    if (which == 1 && ((static_cast<unsigned>(mask | castro_mask) >> k) & 1U) != 0) continue;
                     b[k] += hb;
                     a[k] += ha;
                 }
@@ -295,7 +315,7 @@ struct Summary {
     std::array<std::array<double, kS>, 2> cycle_log{};
     std::array<std::array<std::int64_t, kS>, 2> cycle_days{};
     double growth_excess = -1.0;
-    std::array<std::int64_t, kS> decisions{}, kept{}, short_of_food{};
+    std::array<std::int64_t, kS> autumns{}, kept{}, surplus{}, decisions{}, short_of_food{};
     std::size_t n = 0;
 };
 
@@ -326,9 +346,8 @@ Summary summarize(const std::vector<Game>& games) {
             s.dowry_in[k] += g.ledger.dowry_in[k];
         }
         if (!g.empty) s.died_lost_not_empty += ledger_weight(g.ledger.died_lost);
-        const double net = g.start > 0 ? (ledger_weight(g.ledger.dowry_out) - ledger_weight(g.ledger.dowry_in)) / g.start : 0;
-        s.wed_net_mean += net;
-        s.wed_net_worst = std::max(s.wed_net_worst, net);
+        s.wed_net_mean += g.wed_net;
+        s.wed_net_worst = std::max(s.wed_net_worst, g.wed_net);
         for (std::size_t w = 0; w < 2; ++w) {
             for (std::size_t k = 0; k < kS; ++k) {
                 s.cycle_log[w][k] += g.cycle_log[w][k];
@@ -337,8 +356,10 @@ Summary summarize(const std::vector<Game>& games) {
         }
         s.growth_excess = std::max(s.growth_excess, g.max_growth_excess);
         for (std::size_t k = 0; k < kS; ++k) {
-            s.decisions[k] += g.decisions[k];
+            s.autumns[k] += g.autumns[k];
             s.kept[k] += g.kept[k];
+            s.surplus[k] += g.surplus[k];
+            s.decisions[k] += g.decisions[k];
             s.short_of_food[k] += g.short_of_food[k];
         }
     }
@@ -365,18 +386,20 @@ void report(const Summary& s, std::int32_t years, const char* title) {
                 "entran %.1f · perdido con muertos %.2f · con los que se van %.2f\n",
                 pct(ledger_weight(s.to_kin)), pct(ledger_weight(s.to_castro)), pct(ledger_weight(s.dowry_out)),
                 pct(ledger_weight(s.dowry_in)), pct(ledger_weight(s.died_lost)), pct(ledger_weight(s.moved_lost)));
-    std::printf("  selección y matanza, casas que rehacen / bajo el nivel pero con falta (%% de las decisiones):");
+    std::printf("  otoños del castro que se rehace / con sobra (%%); casas con hambre que sacrifican como siempre (%% de "
+                "las decisiones):");
     for (std::size_t k = 0; k < kS; ++k) {
+        const double a = static_cast<double>(std::max<std::int64_t>(1, s.autumns[k]));
         const double n = static_cast<double>(std::max<std::int64_t>(1, s.decisions[k]));
-        std::printf(" %s %.0f / %.0f", kNames[k], 100.0 * static_cast<double>(s.kept[k]) / n,
-                    100.0 * static_cast<double>(s.short_of_food[k]) / n);
+        std::printf(" %s %.0f / %.0f · %.1f", kNames[k], 100.0 * static_cast<double>(s.kept[k]) / a,
+                    100.0 * static_cast<double>(s.surplus[k]) / a, 100.0 * static_cast<double>(s.short_of_food[k]) / n);
     }
     std::printf("\n");
 }
 
 double cycle_worst(const Summary& s, bool print) {
     double worst = 0;
-    if (print) std::printf("  reposición por año en las casas en su nivel (partos x selección o matanza):");
+    if (print) std::printf("  reposición por año con el castro entre el 90 y el 120 %% (partos x selección o matanza):");
     for (std::size_t k = 0; k < kS; ++k) {
         const auto mean = [&](std::size_t w) {
             return s.cycle_log[w][k] / static_cast<double>(std::max<std::int64_t>(1, s.cycle_days[w][k]));
@@ -407,16 +430,11 @@ int main(int argc, char** argv) {
             check = true;
         } else if (a == "--vecinos") {
             only_neighbours = true;
-        } else if (a == "--techo" && i + 1 < argc) {
-            // A proposal for Roi (not a rule): parts per hundred of the level.
-            g_ceiling = Fixed::ratio(std::atoi(argv[++i]), 100);
-        } else if (a == "--por-castro") {
-            g_castro_level = true;  // a proposal for Roi (not a rule)
         } else if (a == "--solo" && i + 1 < argc) {
             only = argv[++i];
         } else {
             std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos] "
-                                 "[--solo base|vecinos|corte] [--techo PCT] [--por-castro]\n");
+                                 "[--solo base|vecinos|corte]\n");
             return 2;
         }
     }
@@ -450,19 +468,19 @@ int main(int argc, char** argv) {
         const double worst = cycle_worst(s, true);
         const double other = s.start > 0 ? 100.0 * s.other / s.start : 0.0;
         const double died = s.start > 0 ? 100.0 * s.died / s.start : 0.0;
-        std::printf("  bodas, lo que sale menos lo que entra: media %+.1f %% del de partida, la partida que más pierde "
-                    "%+.1f %%\n",
+        std::printf("  bodas, cada dote sobre el rebaño del castro ese día, lo que sale menos lo que entra: media %+.1f %%, "
+                    "la partida que más pierde %+.1f %%\n",
                     100.0 * s.wed_net_mean, 100.0 * s.wed_net_worst);
         std::printf("  la casa que más crece en un año, sobre su crecimiento máximo: %+.2f puntos\n\n", 100.0 * s.growth_excess);
-        verdicts.emplace_back("G1 reposición sin causa (casas en su nivel, cada especie x1 ± 0,5 % al año; otros días 0)",
+        verdicts.emplace_back("G1 reposición sin causa (castro entre el 90 y el 120 %, cada especie x1 ± 0,5 % al año; otros días 0)",
                               worst <= 0.005 && std::abs(other) <= 0.1);
         verdicts.emplace_back("G2 sin extinción (ninguna < 25 %, media >= 50 %)",
                               s.low >= 0.25 && s.start > 0 && s.end / s.start >= 0.5);
         verdicts.emplace_back("G3 sin explosión (ninguna > 200 % del nivel por boca)", s.mouth_high <= 2.0);
         verdicts.emplace_back("G4 ninguna cabeza sale con un muerto (salvo castro vacío)",
                               s.died_lost_not_empty == 0.0 && std::abs(died) < 1e-6);
-        verdicts.emplace_back("G5 bodas (media entre -5 % y +5 %; ninguna pierde más del 15 %)",
-                              std::abs(s.wed_net_mean) <= 0.05 && s.wed_net_worst <= 0.15);
+        verdicts.emplace_back("G5 bodas sobre el rebaño del día (media entre -5 % y +5 %; ninguna pierde más del 20 %)",
+                              std::abs(s.wed_net_mean) <= 0.05 && s.wed_net_worst <= 0.20);
         verdicts.emplace_back("G8 por boca a los años pedidos (media entre 80 % y 130 % del nivel)",
                               s.mouth >= 0.8 && s.mouth <= 1.3);
     }
@@ -489,7 +507,17 @@ int main(int argc, char** argv) {
         std::printf("  por boca, %% del nivel (media), el 1 de marzo antes del corte:");
         for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %.0f", kNames[k], 100.0 * before[k] / static_cast<double>(s.n));
         std::printf("\n");
-        constexpr std::int32_t kLimit[kS] = {10, 6, 2, 2};
+        // P705: half way from what was left to 90 %, and 90 %.
+        constexpr std::int32_t kHalfLimit[kS] = {11, 6, 2, 1};
+        constexpr std::int32_t kLimit[kS] = {20, 12, 3, 2};
+        std::array<double, kS> left{};
+        for (const Game& g : games) {
+            for (std::size_t k = 0; k < kS; ++k) left[k] += g.left_by_cut[k] / static_cast<double>(s.n);
+        }
+        std::printf("  por boca, %% del nivel (media), justo después del corte:");
+        for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %.0f", kNames[k], 100.0 * left[k]);
+        std::printf("\n");
+        std::array<std::int32_t, kS> half{-1, -1, -1, -1};
         std::array<std::int32_t, kS> back{-1, -1, -1, -1};
         for (std::size_t y = 0; y < rows; ++y) {
             std::printf("  1 de marzo, %zu años y 2 meses tras el corte:", y);
@@ -497,19 +525,26 @@ int main(int argc, char** argv) {
                 double m = 0;
                 for (const Game& g : games) m += g.after_cut[y][k];
                 m /= static_cast<double>(s.n);
+                if (half[k] < 0 && m >= (left[k] + 0.9) / 2) half[k] = static_cast<std::int32_t>(y);
                 if (back[k] < 0 && m >= 0.9) back[k] = static_cast<std::int32_t>(y);
                 std::printf(" %s %.0f", kNames[k], 100.0 * m);
             }
             std::printf("\n");
         }
         bool in_time = true;
-        std::printf("  años hasta el 90 %%:");
+        std::printf("  años hasta medio camino:");
+        for (std::size_t k = 0; k < kS; ++k) {
+            std::printf(" %s %d (<= %d)", kNames[k], half[k], kHalfLimit[k]);
+            in_time = in_time && half[k] >= 0 && half[k] <= kHalfLimit[k];
+        }
+        std::printf("\n  años hasta el 90 %%:");
         for (std::size_t k = 0; k < kS; ++k) {
             std::printf(" %s %d (<= %d)", kNames[k], back[k], kLimit[k]);
             in_time = in_time && back[k] >= 0 && back[k] <= kLimit[k];
         }
         std::printf("\n  la casa que más crece en un año, sobre su crecimiento máximo: %+.2f puntos\n\n", 100.0 * s.growth_excess);
-        verdicts.emplace_back("G6 se rehace (al 90 % en 10, 6, 2 y 2 años; ninguna casa > máximo + 0,5 puntos)",
+        verdicts.emplace_back("G6 se rehace (medio camino en 11, 6, 2 y 1 años; al 90 % en 20, 12, 3 y 2; ninguna casa > "
+                              "máximo + 0,5 puntos)",
                               in_time && s.growth_excess <= 0.005);
     }
     if (!check) return 0;

@@ -200,6 +200,7 @@ struct FoodParams {
     Fixed dowry_share;              // dote_ganado
     Fixed rebuild_threshold;        // umbral_rehacer_rebano
     std::int32_t rebuild_want_days = 30;  // dias_falta_rebano
+    Fixed surplus_threshold;        // umbral_excedente_rebano (P704)
 };
 
 struct ClimateParams {
@@ -388,9 +389,13 @@ struct HouseFood {
     std::int32_t ration_pct = 100;  // share of the need eaten on the last day
     std::int32_t max_hunger = 0;
     bool shortage = false;          // in the spring gap (dilemma 1 trigger) within the last 60 days
-    // Bit k: species k below umbral_rehacer_rebano of the castro's level per
-    // consumption unit (P694, "rehaciéndose" in the house's card).
+    // Bit k: the castro below umbral_rehacer_rebano of its level of species k
+    // per consumption unit (P694, P704: "rehaciéndose" in the house's card;
+    // the same for every house of the castro). Only in houses().
     std::uint8_t rebuilding = 0;
+    // Bit k: the castro above umbral_excedente_rebano ("sobra", P704).
+    std::uint8_t surplus = 0;
+    std::int64_t units_x100 = 0;  // consumption units of the house x 100
     // Weeks of food (P109): stores without seed / weekly need at full ration, in tenths.
     std::int64_t weeks_x10() const noexcept;
 };
@@ -482,13 +487,6 @@ public:
     // Test hook (G6 of galsim_herd_criteria): every share of `settlement`
     // keeps `factor` of its heads of every species (the rest just vanishes).
     void scale_herds_for_test(const World& world, SettlementId settlement, Fixed factor);
-    // Test hook (galsim_herd_criteria --techo, a proposal for Roi, not a
-    // rule): a house above `ceiling` of the level per mouth slaughters the
-    // surplus at the selection. 0 = off. Not part of the state: tools only.
-    void set_herd_ceiling_for_test(Fixed ceiling) noexcept { test_ceiling_ = ceiling; }
-    // Test hook (galsim_herd_criteria --por-castro, a proposal for Roi): the
-    // castro's heads per mouth, not the house's, decide who rebuilds.
-    void set_herd_castro_level_for_test(bool on) noexcept { test_castro_level_ = on; }
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }
@@ -581,8 +579,6 @@ private:
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;
     std::uint32_t forced_events_ = 0;
-    Fixed test_ceiling_;             // tools only, never saved (set_herd_ceiling_for_test)
-    bool test_castro_level_ = false;  // tools only, never saved (set_herd_castro_level_for_test)
 };
 
 }  // namespace galsim

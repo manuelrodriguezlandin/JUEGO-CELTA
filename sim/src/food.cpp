@@ -138,6 +138,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("dote_ganado", "proporcion", &FP::dowry_share, Fixed::lit(0.10), Fixed::lit(0.20)),
     fslot<FP>("umbral_rehacer_rebano", "proporcion", &FP::rebuild_threshold, Fixed::lit(0.5), Fixed::lit(1)),
     islot<FP>("dias_falta_rebano", "dias", &FP::rebuild_want_days, 0, 365),
+    fslot<FP>("umbral_excedente_rebano", "proporcion", &FP::surplus_threshold, Fixed::lit(1), Fixed::lit(3)),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -504,6 +505,11 @@ bool below_level(std::int64_t heads_raw, std::int64_t units_x100, std::int64_t l
     return heads_raw * 100 < mul(level_raw * units_x100, threshold);
 }
 
+bool above_level(std::int64_t heads_raw, std::int64_t units_x100, std::int64_t level_raw, Fixed threshold) {
+    if (level_raw <= 0 || units_x100 <= 0) return false;
+    return heads_raw * 100 > mul(level_raw * units_x100, threshold);
+}
+
 // Whole heads of a Fixed raw count, rounded (for the reports of the events).
 std::int64_t whole_heads(std::int64_t raw) { return (raw + (std::int64_t{1} << (Fixed::kFracBits - 1))) >> Fixed::kFracBits; }
 
@@ -820,16 +826,7 @@ HouseFood FoodSystem::group(const World& world, std::span<const PersonId> member
         if (i == 0) house.ration_pct = s.ration_pct;
         if (world.days_elapsed() - s.last_shortage < data_.params.days_between_shortages) house.shortage = true;
     }
-    std::int64_t units_sum = 0;
-    for (const std::int64_t u : units) units_sum += u;
-    for (const CastroFood& c : settlements_) {
-        if (c.id != house.settlement) continue;
-        for (std::size_t k = 0; k < kSpecies; ++k) {
-            if (below_level(house.heads[k].raw(), units_sum, c.level[k], data_.params.rebuild_threshold)) {
-                house.rebuilding = static_cast<std::uint8_t>(house.rebuilding | (1U << k));
-            }
-        }
-    }
+    for (const std::int64_t u : units) house.units_x100 += u;
     return house;
 }
 
@@ -853,6 +850,26 @@ std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settl
         groups[at].push_back(id);
     }
     for (const std::vector<PersonId>& g : groups) out.push_back(group(world, g, today));
+    // P704: where the castro stands, the same for every house.
+    std::array<std::int64_t, kSpecies> heads{};
+    std::int64_t units = 0;
+    for (const HouseFood& h : out) {
+        units += h.units_x100;
+        for (std::size_t k = 0; k < kSpecies; ++k) heads[k] += h.heads[k].raw();
+    }
+    std::uint8_t below = 0;
+    std::uint8_t above = 0;
+    for (const CastroFood& c : settlements_) {
+        if (c.id != settlement) continue;
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            if (below_level(heads[k], units, c.level[k], data_.params.rebuild_threshold)) below = static_cast<std::uint8_t>(below | (1U << k));
+            if (above_level(heads[k], units, c.level[k], data_.params.surplus_threshold)) above = static_cast<std::uint8_t>(above | (1U << k));
+        }
+    }
+    for (HouseFood& h : out) {
+        h.rebuilding = below;
+        h.surplus = above;
+    }
     return out;
 }
 
@@ -1392,11 +1409,16 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // nothing (P149).
     const bool first_pastures = doy == p.day_first_pastures && ledger.person_days > 0;
 
-    // Test only (a proposal for Roi, not a rule): the castro's heads per mouth
-    // instead of the house's decide who rebuilds.
+    // P704: the castro's heads per mouth decide, for all its houses, at the
+    // selection and the pig slaughter: below umbral_rehacer_rebano they
+    // rebuild; above umbral_excedente_rebano they slaughter the same rate,
+    // the one that leaves the castro there; in between, as always.
     std::array<std::int64_t, kSpecies> castro_heads{};
     std::int64_t castro_units = 0;
-    if (test_castro_level_ && (doy == p.day_selection || doy == p.day_pig_slaughter)) {
+    std::uint8_t castro_below = 0;
+    std::array<Fixed, kSpecies> surplus_rate{};
+    std::uint8_t castro_above = 0;
+    if (doy == p.day_selection || doy == p.day_pig_slaughter) {
         for (std::size_t g = 0; g < groups.size(); ++g) {
             const std::vector<std::int64_t> u = member_units(world, data_, demography_, groups[g], today);
             for (std::size_t i = 0; i < groups[g].size(); ++i) {
@@ -1404,7 +1426,21 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                 for (std::size_t k = 0; k < kSpecies; ++k) castro_heads[k] += share(groups[g][i]).heads[k];
             }
         }
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            const auto bit = static_cast<std::uint8_t>(1U << k);
+            if (below_level(castro_heads[k], castro_units, castro.level[k], p.rebuild_threshold)) {
+                castro_below = static_cast<std::uint8_t>(castro_below | bit);
+            } else if (above_level(castro_heads[k], castro_units, castro.level[k], p.surplus_threshold)) {
+                // 1 - (top / heads)(1 - s): what leaves the castro at the top after the selection.
+                const std::int64_t top = mul(castro.level[k] * castro_units, p.surplus_threshold) / 100;
+                surplus_rate[k] = Fixed::one() - Fixed::ratio(top, castro_heads[k]) *
+                                                     (Fixed::one() - data_.species[k].slaughter_share);
+                castro_above = static_cast<std::uint8_t>(castro_above | bit);
+            }
+        }
     }
+    std::uint8_t castro_kept = 0;
+    std::uint8_t castro_surplus = 0;
     std::vector<Fixed> eats;
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -1546,32 +1582,29 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             t.food += milk;
             ledger.milk += milk;
         }
-        // P694: a house below umbral_rehacer_rebano of the castro's level of
-        // a species slaughters only what lets that species grow, this year,
-        // its crecimiento_maximo: 1 - (1 + g)(1 - s) (the births of the
-        // spring added s / (1 - s)). Unless it went short of food in the last
-        // dias_falta_rebano days: first it eats. The norm 109 adds as always.
-        std::uint8_t kept = 0;
+        // P694, P704: with the castro below umbral_rehacer_rebano of its level
+        // of a species, every house slaughters only what lets that species
+        // grow, this year, its crecimiento_maximo: 1 - (1 + g)(1 - s) (the
+        // births of the spring added s / (1 - s)); unless it went short of
+        // food in the last dias_falta_rebano days: first it eats. Above
+        // umbral_excedente_rebano, every house the castro's surplus rate. The
+        // norm 109 adds as always.
         std::uint8_t short_of_food = 0;
         const auto slaughter = [&](std::size_t k) {
             const SpeciesFood& s = data_.species[k];
             const std::int64_t delta = n109.found ? n109.params[0] : 0;
             Fixed base = s.slaughter_share;
-            if (test_castro_level_ ? below_level(castro_heads[k], castro_units, castro.level[k], p.rebuild_threshold)
-                                   : below_level(t.heads[k], weight_sum, castro.level[k], p.rebuild_threshold)) {
-                const auto bit = static_cast<std::uint8_t>(1U << k);
+            const auto bit = static_cast<std::uint8_t>(1U << k);
+            if ((castro_below & bit) != 0) {
                 if (today - last_short_meal < p.rebuild_want_days) {
                     short_of_food = static_cast<std::uint8_t>(short_of_food | bit);
                 } else {
-                    kept = static_cast<std::uint8_t>(kept | bit);
+                    castro_kept = static_cast<std::uint8_t>(castro_kept | bit);
                     base = Fixed::one() - (Fixed::one() + s.max_growth) * (Fixed::one() - s.slaughter_share);
                 }
-            } else if (test_ceiling_ > Fixed::zero() && castro.level[k] > 0) {
-                // Test only (not decided): the surplus above the ceiling is eaten.
-                const std::int64_t top = mul(castro.level[k] * weight_sum / 100, test_ceiling_);
-                if (top > 0 && t.heads[k] > top) {
-                    base = Fixed::one() - Fixed::ratio(top, t.heads[k]) * (Fixed::one() - s.slaughter_share);
-                }
+            } else if ((castro_above & bit) != 0) {
+                castro_surplus = static_cast<std::uint8_t>(castro_surplus | bit);
+                base = surplus_rate[k];
             }
             const Fixed rate = std::clamp(base + Fixed::ratio(delta, 100), Fixed::zero(), Fixed::one());
             const Fixed killed = heads(k) * rate;
@@ -1584,8 +1617,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             for (const std::size_t k : {kCattle, kSheep, kGoat}) slaughter(k);
         }
         if (doy == p.day_pig_slaughter) slaughter(kPig);
-        if ((kept | short_of_food) != 0) {
-            world.record_event(event_kind::kHerdRebuild, house, sid, herd_value::rebuild(kept, short_of_food));
+        if (short_of_food != 0) {
+            world.record_event(event_kind::kHerdRebuild, house, sid, herd_value::rebuild(0, short_of_food));
         }
 
         // Sowing: the seed kept; short seed out of the food, spare seed back to it.
@@ -1828,6 +1861,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         for (std::size_t k = 0; k < kSpecies; ++k) put([k](Share& s) -> std::int64_t& { return s.heads[k]; });
     }
+    // P704: one line for the castro per species (the houses that went short
+    // have their own, above).
+    if (castro_kept != 0) world.record_event(event_kind::kHerdRebuild, kNobody, sid, herd_value::rebuild(castro_kept, 0));
+    if (castro_surplus != 0) world.record_event(event_kind::kHerdSurplus, kNobody, sid, castro_surplus);
 }
 
 std::uint64_t FoodSystem::state_hash() const noexcept {

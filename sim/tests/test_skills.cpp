@@ -232,7 +232,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     // 0x8D44877F655D023D until P505 (the small children change the agenda).
     // 0xD2B3D2C9BEA646CC until ADR 0067 (the stationary replacement of the herds).
     // 0x7BA6DEBE57506372 until P692-P694 (the herd of the house, ADR 0067 §6).
-    CHECK(golden.world->state_hash() == 0x7F3950D0F2DE2CFEULL);
+    // 0x7F3950D0F2DE2CFE until P704 (the castro decides, ADR 0067 §6.3).
+    CHECK(golden.world->state_hash() == 0xB2438BF7F90B26ABULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {

@@ -624,6 +624,15 @@
       "nota": "P694: si la casa comió menos de lo que necesita algún día de estos últimos, sacrifica como siempre (primero se come)."
     },
     {
+      "id": "umbral_excedente_rebano",
+      "tipo": "parametro",
+      "valor": 1.2,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P704: techo del castro. Si el castro tiene más cabezas de una especie por unidad de consumo que esta parte de su nivel, todas las casas sacrifican la misma tasa, la que lo deja aquí tras la selección (o la matanza del cerdo); la norma 109 se suma."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,

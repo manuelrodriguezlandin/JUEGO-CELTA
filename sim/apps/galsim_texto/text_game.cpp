@@ -71,17 +71,9 @@ std::string kin_word(const People& people, PersonId dead, PersonId heir) {
 // The young females a house keeps to rebuild a species (P694, Iria's words;
 // the pigs', ours: to check).
 constexpr const char* kYoung[food_code::kSpecies] = {"las terneras", "las corderas", "las cabritas", "las lechonas"};
-constexpr const char* kHerdOf[food_code::kSpecies] = {"sus vacas", "sus ovejas", "sus cabras", "sus cerdos"};
-
-std::string species_list(std::uint8_t mask, const char* const* words) {
-    std::vector<std::string> parts;
-    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-        if (((static_cast<unsigned>(mask) >> k) & 1U) != 0) parts.emplace_back(words[k]);
-    }
-    std::string out;
-    for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " y " : ", ") + parts[i];
-    return out;
-}
+// P704: the castro's line per species (Roi's words; Iria to check).
+constexpr const char* kFew[food_code::kSpecies] = {"pocas vacas", "pocas ovejas", "pocas cabras", "pocos cerdos"};
+constexpr const char* kPlural[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
 
 // What the player can send: the contract of un-ano-en-castrolandin.md §4.1.
 // Presentation only (words and help); the meaning lives in orders.hpp.
@@ -1077,7 +1069,25 @@ void TextGame::report(std::ostream& out) {
                 break;
             }
             case event_kind::kHerdRebuild:
-                if (static_cast<SettlementId>(e.object) == castro_) rebuilds[{e.day, e.value}].push_back(e.subject);
+                if (static_cast<SettlementId>(e.object) != castro_) break;
+                if (e.subject == kNobody) {
+                    // P704: «Este otoño el castro guarda las terneras: hay pocas vacas para tanta gente».
+                    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                        if (((static_cast<unsigned>(herd_value::kept_of(e.value)) >> k) & 1U) == 0) continue;
+                        lines.push_back(when + "este otoño el castro guarda " + kYoung[k] + ": hay " + kFew[k] +
+                                        " para tanta gente.");
+                    }
+                } else {
+                    rebuilds[{e.day, e.value}].push_back(e.subject);
+                }
+                break;
+            case event_kind::kHerdSurplus:
+                // P704: «Sobran ovejas: este otoño se sacrifica más, habrá más carne».
+                if (static_cast<SettlementId>(e.object) != castro_) break;
+                for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                    if (((static_cast<unsigned>(e.value) >> k) & 1U) == 0) continue;
+                    lines.push_back(when + "sobran " + kPlural[k] + ": este otoño se sacrifica más, habrá más carne.");
+                }
                 break;
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
@@ -1120,8 +1130,8 @@ void TextGame::report(std::ostream& out) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
-    // P694: «La casa de Cloutius guarda las terneras para rehacer sus vacas
-    // (este otoño, menos carne)» / «… pasa hambre y sacrifica como siempre».
+    // P694, P704: the houses that went short while the castro rebuilds: «La
+    // casa de Cloutius pasa hambre y sacrifica como siempre».
     for (const auto& [key, houses] : rebuilds) {
         tag_lines(key.first);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
@@ -1131,13 +1141,7 @@ void TextGame::report(std::ostream& out) {
         }
         const bool many = houses.size() > 1;
         const std::string subject = (many ? "las casas de " : "la casa de ") + names;
-        const std::uint8_t kept = herd_value::kept_of(key.second);
-        const std::uint8_t short_of = herd_value::short_of(key.second);
-        if (kept != 0) {
-            lines.push_back(when + subject + (many ? " guardan " : " guarda ") + species_list(kept, kYoung) +
-                            " para rehacer " + species_list(kept, kHerdOf) + " (este otoño, menos carne).");
-        }
-        if (short_of != 0) {
+        if (herd_value::short_of(key.second) != 0) {
             lines.push_back(when + subject + (many ? " pasan hambre y sacrifican" : " pasa hambre y sacrifica") +
                             " como siempre.");
         }
