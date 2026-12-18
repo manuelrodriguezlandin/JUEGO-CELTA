@@ -98,6 +98,14 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 | [676420](https://freesound.org/people/arduenn/sounds/676420/) «Little Wooden Box Opening And Closing» | arduenn | CC0 1.0 | Tapa de caja de madera (guardar) | — |
 | [512741](https://freesound.org/people/exe2be/sounds/512741/) «Man breathing regularly then faster» | exe2be | CC0 1.0 | Respiración en primera persona (muestra de cámara) | — |
 
+
+**Muestra de la etapa 4 de C1: noche en «Atentos», robo y alba** (`docs/audio/castrolandin-atentos-robo-alba.ogg`, 2026-12-18; `docs/audio/mezcla_atentos.py`; `sonido.md` §15): solo grabaciones CC0, sin síntesis. Reutiliza 276294, 446019, 414767, 688869, 177253, 163727, 231317, 440865, 465699, 346853, 418425 y 835316 (ya arriba). Nuevas, con la licencia leída en su página el 2026-12-18:
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [438152](https://freesound.org/people/craigsmith/sounds/438152/) «G17-06-Cattle Roundup.wav» | craigsmith | CC0 1.0 | Pezuñas de vacuno (solo 47–56 s, filtrado) | — |
+| [770097](https://freesound.org/people/Vrymaa/sounds/770097/) «Footsteps Mud - Walk & run» | Vrymaa | CC0 1.0 | Carreras en barro (vigía, partida) | — |
+
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
 
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)

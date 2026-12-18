@@ -157,3 +157,24 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 - **Duración:** 56 s · Ogg Vorbis, 44,1 kHz, estéreo (790 KB). **Nivel:** −20,2 LUFS integrados, pico −1,3 dBFS, rango de sonoridad 13 LU a propósito (la comarca, muy baja; la primera persona, cerca). Sin saturación ni NaN.
 - **Solo grabaciones** (CC0), sin síntesis: `docs/licencias.md`.
 - **Cómo rehacerla:** `python3 -I camara_lod.py <dir> lod.raw` y codificar como se dice en `sonido.md` §14.7. Con auriculares: la cantería a la izquierda, el mazo a la derecha y la conversación a tu derecha en primera persona.
+
+## `castrolandin-atentos-robo-alba.ogg`
+
+**La etapa 4 de C1 en sonido** (`sonido.md` §15): una noche de primavera en «Atentos» junto al encierro, el robo con aviso, la partida que sale «ya» y el alba con el encierro medio vacío. Oyente: el vigía.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–23 | La noche: viento en el robledal, el río abajo, los fuegos tapados tras una pared (derecha), el cárabo (izquierda, 3 y 16,5), el ganado que se mueve en el encierro y un mugido bajo (11), los pasos del vigía (7,5) |
+| 23 | **El silencio se rompe:** el perro, lejos a la derecha, por donde vienen |
+| 25,5–40 | Una vaca muge alto y cerca; pezuñas que se alejan a la derecha perdiendo agudos; el perro sigue; una vaca robada llama desde lejos (31) |
+| 29 | El vigía corre al hueco del cercado |
+| 32,5 | **El aviso:** el cuerno, dos toques, desde el encierro (→ Iria, `sonido.md` §15.1 regla 6) |
+| 35,5–41 | El castro despierta: voces sin palabras, gente que corre |
+| 42–47 | **La partida sale «ya»:** tres que corren hacia la derecha y se pierden; el perro va con ellos |
+| 48,5 | Una vaca que queda en el encierro llama; nadie responde |
+| 51–56 | Corte a negro (en el juego, la noche pasa) |
+| 56–82 | **El alba:** mirlo y petirrojo, pocas pezuñas, la misma vaca que llama (58,5; 67; 75,5) sin respuesta, un fuego que se reaviva cerca, voces bajas sin palabras |
+
+- **Duración:** 82 s · Ogg Vorbis, 44,1 kHz, estéreo (1 MB). **Nivel:** −19,9 LUFS integrados (la noche, a propósito más baja que las de día), pico real −4,8 dBFS, rango de sonoridad 21 LU (a propósito), sin saturación ni NaN (`ebur128`, `astats`).
+- **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §7).
+- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` y `interfaz/mundo_cuerno_asamblea.ogg` a `cuerno.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_atentos.py <dir> atentos.raw` y codificar con `volume=5.3dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el perro y el arreo a la derecha, el cárabo a la izquierda.

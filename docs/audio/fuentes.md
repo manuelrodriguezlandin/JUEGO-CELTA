@@ -171,3 +171,21 @@ Licencia **leída en la página de cada sonido** el 16-12 (enlace a `creativecom
 **Reutilizados** en la muestra de cámara (`castrolandin-camara-niveles.ogg`), ya en §1: 446019 (río), 276294 (viento), 440865 (perro), 753925 (hacha), 56234 (cornejas), 465699 (murmullo, sin palabras), 179365 (cantería), 535629 (mazo), 371377 (niños), 210511 (ovejas), 163727 (vaca, procesada), 414767 (fuego), 418425 (petirrojo) y 231317 (pasos en barro). **Sin síntesis** en esa muestra.
 
 **Pendiente de una grabación mejor** (originales sin comprimir con cuenta, `tareas-pc.md` §6, o grabación propia): cuero sobre un aro de madera, tapa de caja con bisagra de madera o cuero, canto pequeño sobre losa de granito (la 700537 es losa contra losa), cuerno corto de vaca pequeña tocado al aire libre, y pasos con ropa de lana grabados juntos.
+
+## 7. Robo, partida, choque y heridas (Uxía, 18-12; `sonido.md` §15)
+
+Licencia **leída en la página de cada sonido** el 18-12 (enlace a `creativecommons.org/publicdomain/zero/1.0/`). Buscador sin cuenta con filtro CC0.
+
+| Id | Título | Autor | Licencia | Uso | Notas |
+|---|---|---|---|---|---|
+| [438152](https://freesound.org/people/craigsmith/sounds/438152/) | G17-06-Cattle Roundup.wav | craigsmith | CC0 1.0 | **Pezuñas de vacuno arreado** (muestra de Atentos) | «Mostly hooves. Some whistling and calls». Por análisis (planitud espectral), 3–14 s llevan un tono fijo de ~560 Hz y 19–35 s un zumbido de ~200 Hz: solo uso 47–56 s, con paso alto a 250 Hz. **Escucharla entera** antes del juego: las llamadas pueden tener palabras |
+| [770097](https://freesound.org/people/Vrymaa/sounds/770097/) | Footsteps Mud - Walk & run | Vrymaa | CC0 1.0 | **Carrera en barro** (vigía, partida) | «Wet shoes on muddy ground in a swamp», de cerca y sin sala. Calzado moderno: se nota poco en barro |
+| [574444](https://freesound.org/people/thecrow_br/sounds/574444/) | Staff.mp3 | thecrow_br | CC0 1.0 | Candidato: golpe de vara (choque, §15.5) | 1,9 s; sin escuchar ni usar |
+| [321669](https://freesound.org/people/darranambler/sounds/321669/) | Heavy Breathing Man/Boy.WAV | darranambler | CC0 1.0 | Candidato: respiración de esfuerzo o de herido | 11,6 s; sin usar |
+| [813363](https://freesound.org/people/NickTayloe/sounds/813363/) | Restless Cattle Mooing | NickTayloe | CC0 1.0 | **Descartado por fauna** | Ozarks (EE. UU.), con aves y ranas americanas de fondo |
+| [655349](https://freesound.org/people/jadevelloza/sounds/655349/) | Cows walk OWI.wav | jadevelloza | CC0 1.0 | Descartado | Tonos de ~990 Hz y agudos de 4–6 kHz en 4–6 y 13–17 s: posibles **cencerros** (§1), sin lugar en la ficha |
+| [204920](https://freesound.org/people/lennartgreen/sounds/204920/) | Cow&Walk | lennartgreen | CC0 1.0 | Descartado | Casi todo por debajo de 150 Hz (viento o manejo del micrófono) |
+| [518475](https://freesound.org/people/phonoflora/sounds/518475/) | wringing wet cloth into water.WAV | phonoflora | CC0 1.0 | Descartado por fauna | India, con pájaros de fondo |
+| [431119](https://freesound.org/people/BillyPalmer/sounds/431119/) | Pouring Water In Bowl.wav | BillyPalmer | CC0 1.0 | Descartado | Cuenco de vidrio (pyrex): queremos cerámica |
+
+**Falta (grabación propia, `tareas-pc.md` §6):** ganado de noche en un encierro (rumia, resoplidos), una vaca que llama sola, gritos sin palabras al aire libre, agua en cuenco de cerámica, lino que se rasga y se escurre, golpes en un escudo pequeño de madera o cuero (*caetra*, material → Iria), quejido corto y llanto contenido (sin actuación).
