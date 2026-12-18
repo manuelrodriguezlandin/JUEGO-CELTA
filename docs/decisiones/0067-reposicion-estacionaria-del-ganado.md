@@ -80,3 +80,27 @@ G5 y G6 piden además ajustar el criterio: el neto de bodas se mide sobre el reb
 ### 6.3 Huellas de oro
 
 Cambian todas las fundaciones con comida (estado nuevo de la comida y, desde el primer otoño, las casas que se rehacen comen menos carne): la de oro 0x241475C8A87710B4 → 0x1A5620B325932EBB; sin zonas 0xBEED1CE678C399A8 → 0xD7E0A0E22FCC5C82; sin construcción 0x06BAEB463B469BA7 → 0x5301D865E33046F3; sin necesidades 0x0F18D0AE11323182 → 0xE2B512D1A881634A; sin habilidades 0x7BA6DEBE57506372 → 0x7F3950D0F2DE2CFE. La de sin agenda ni comida no cambia.
+
+**P704 (17-12).** Vuelven a cambiar todas las fundaciones con comida: ahora decide el castro (todas sus casas se rehacen a la vez, o sacrifican la sobra por encima del 120 %), así que cambian la carne y los rebaños desde el primer otoño, y el parte lleva una línea por castro y especie (sucesos 75 con sujeto 0 y 76 nuevo). La de oro 0x1A5620B325932EBB → 0xB93807FB362F36D5; sin zonas 0xD7E0A0E22FCC5C82 → 0x058583772C68FBE4; sin construcción 0x5301D865E33046F3 → 0x98DA564D590617B8; sin necesidades 0xE2B512D1A881634A → 0x26E09CCDF74F1560; sin habilidades 0x7F3950D0F2DE2CFE → 0xB2438BF7F90B26AB. La de sin agenda ni comida no cambia.
+
+### 6.4 P704 y P705 programadas (18-12)
+
+- **Regla.** En la selección de otoño y la matanza del cerdo, la comida suma las cabezas y las unidades de consumo de todas las casas del castro. Por debajo de `umbral_rehacer_rebano` (0,9) del nivel, todas las casas sacrifican 1 − (1 + g)(1 − s), salvo la que pasó hambre en los últimos 30 días. Por encima de `umbral_excedente_rebano` (1,20, parámetro nuevo en `comida.json` y en el validador), todas sacrifican 1 − (1,20 · nivel · unidades / cabezas)(1 − s): el castro queda en el 120 % × (1 − s) tras la selección y vuelve al 120 % con los partos de la primavera, porque el nivel se mide después de ellos. Entre medias, como siempre. La norma 109 se suma en los tres casos. Las pruebas `--techo` y `--por-castro` desaparecen de la herramienta.
+- **Lo que se ve.** Suceso 75 con sujeto 0 (el castro; las especies que guarda) y 76 `kHerdSurplus` nuevo (sujeto 0; las especies que sobran); la casa con hambre sigue con su propia línea 75. El parte: «este otoño el castro guarda las terneras: hay pocas vacas para tanta gente» y «sobran cerdos: este otoño se sacrifica más, habrá más carne», una por especie. `HouseFood::rebuilding` y `surplus` son del castro (iguales en todas sus casas) para la ficha.
+- **Coste.** La comida mide 180–188 ns por persona-día (171–184 antes; tope 600). La suma del castro solo se hace los dos días de sacrificio del año.
+
+| (`galsim_herd_criteria --semillas 100 --anios 50`) | Cifra | |
+|---|---|---|
+| G1, en los otoños con el castro entre el 90 y el 120 % | ×1,0000 las cuatro especies | cumple |
+| G2 | media 142 % del de partida; la peor 56 % | cumple |
+| G3, por boca | la mayor 122 % (218 % con las reglas de la casa) | cumple |
+| G4 | 0 cabezas | cumple |
+| G5, cada dote sobre el rebaño del castro ese día | media +0,5 %; la partida que más pierde +24,7 % | **no cumple** (la peor; igual sin techo) |
+| G6, 25 años | medio camino: vacas 8, ovejas 2, cabras 1, cerdos 0 años; al 90 %: 19, 10, 2 y 1; ninguna casa por encima de g | cumple (vacas con un año de margen) |
+| G7, con vecinos | media 92 %; la peor 24 % | **no cumple** (la peor; sin techo, 33 %) |
+| G8, por boca | 102 % del nivel | cumple |
+| W1 y W2 a 50 años | cercanos juntos 0,358, Castroloureiro 0,078; W2 ×0,40 | W1 comarca no cumple, como antes (las mismas cifras) |
+
+Otoños del castro (sin vecinos): se rehace en el 21 % de las vacas, el 13 % de las ovejas, el 5 % de las cabras y el 3 % de los cerdos; sobra en el 2 %, 2 %, 4 % y 12 %. Con vecinos, se rehace en el 94 % de las vacas y el 47 % de las ovejas. La excepción del hambre sigue sin saltar casi nunca (0,2 % de las decisiones, solo con vecinos).
+
+**Lo que queda para Roi.** (1) G7: el techo baja la peor partida con vecinos del 33 % al 24 % (con `umbral_excedente_rebano` 3, que lo apaga, vuelve al 33 % y cumple). Lo más probable, sin medir por especie, es que el techo corte los cerdos y las cabras que compensaban en el peso las vacas robadas. (2) G5: la peor partida pierde el 24,7 % con techo y sin él; es la regla de la dote, no el techo. (3) Los cerdos rebotan: con g = 0,5, un castro que se rehace con el 85 % pasa al 128 % al año siguiente, y el parte dice «pocos cerdos» un otoño y «sobran cerdos» el siguiente (visto en las semillas 1, 2 y 3 del texto). Arreglarlo sería limitar el rehacerse al 120 %: es diseño.

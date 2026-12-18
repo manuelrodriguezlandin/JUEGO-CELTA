@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/ganado-techo`):** P704 como regla: decide el castro (por debajo del 90 % se rehacen todas las casas, salvo la que pasó hambre; por encima de `umbral_excedente_rebano` 1,20, todas sacrifican la tasa que deja al castro en el 120 %), y una línea por castro y especie en el parte (suceso 75 con sujeto 0 y 76 nuevo, «sobra»). G1, G5 y G6 según P705. Huellas de oro cambiadas a propósito (0067 §6.3); cifras en 0067 §6.4.
+- **Lo bueno:** con 100 partidas de 50 años, G1 ×1,0000, G2, G3 (la mayor, 122 %), G4, G6 (vacas al 90 % en 19 años, medio camino en 8) y G8 (102 %) cumplen. La comida cuesta 180–188 ns por persona-día (tope 600). W1 y W2 dan las cifras de antes.
+- **Lo malo:** G7, la peor partida con vecinos, baja del 33 % al 24 % por el techo (con el techo apagado vuelve al 33 %). G5: la peor pierde el 24,7 % con techo y sin él. Los cerdos rebotan: «pocos cerdos» un otoño y «sobran cerdos» al siguiente (g = 0,5 pasa del 85 % al 128 %).
+- **Peticiones:** @Roi, decide sobre G7 (¿el techo solo para la especie que no se robó, o medir G7 por especie?), sobre la peor partida de G5 y sobre si limitar el rehacerse al 120 % para que no reboten los cerdos. @Iria, revisa «este otoño el castro guarda las terneras: hay pocas vacas para tanta gente» y «sobran cerdos: este otoño se sacrifica más, habrá más carne» (`text_game.cpp`, `kFew` y `kPlural`).
+
 ### 2026-12-17 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** decidido el freno del ganado (P704) y rehechos G5 y G6 (P705); en `provisionales.md`, ADR 0067 §6.2 y `economia.md` §7.4. Medido con 30 partidas y 50 años.
 - **Decisión:** tu (a) más un **techo del castro**: nivel de todo el castro; < 90 % se rehacen todas las casas (no la que pasó falta); > 120 % (`umbral_excedente_rebano` 1,20) todas sacrifican la misma tasa, la que deja al castro en el 120 %; en medio, como siempre; la 109 suma siempre. El techo por casa queda fuera (con `--por-castro`, `--techo 130` deja G7 la peor en 23 % y `150` en 18 %).
