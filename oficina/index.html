@@ -158,20 +158,20 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín (agenda, asamblea, comida, habilidades, construcción, necesidades, salud, zonas, mando y los dos modos); conflictos con los vecinos (C1) en marcha y la economía a la vista diseñada",
- "actualizado": "2026-12-18 00:10",
- "siguiente": "Antía programa las reglas del ganado (herencia, dote y rehacer el rebaño, P692–P694); después, la etapa 3 de C1. Uxía repite la QA del mando sobre los arreglos. Ninguna pregunta abierta al director.",
+ "actualizado": "2026-12-18 03:15",
+ "siguiente": "Antía programa la etapa 3a de los conflictos: qué pasa después de un robo y la reclamación (P709–P721). Debería devolver las vacas que hoy se pierden con los vecinos. Ninguna pregunta abierta al director.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar y coordinar (noche del 17 al 18-12)",
-   "ultimo_mensaje": "Mando arreglado, ganado arreglado y M2 preparado, en main.",
+   "tarea": "Integrar y coordinar (madrugada del 18-12)",
+   "ultimo_mensaje": "Mando y ganado en main; CI de Windows reparada.",
    "entregas": [
-    "Arreglos del mando en main",
-    "Ganado arreglado (ADR 0067) en main",
-    "Maqueta: aro del rango y cierre"
+    "Ganado completo en main",
+    "CI de Windows reparada",
+    "Arreglos de la QA 2 del mando en main"
    ],
    "actualizado": "2026-12-17"
   },
@@ -180,12 +180,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Reglas del ganado: herencia, dote y rehacer el rebaño (P692–P694)",
-   "ultimo_mensaje": "Arreglos de la QA del mando en main: 0 «hoy no es posible» (antes 262); R17 cumple.",
+   "tarea": "Conflictos, etapa 3a: robo, reclamación y desenlaces (P709–P721)",
+   "ultimo_mensaje": "Ganado terminado: herencia, dote, techo del castro y rehacerse hasta el nivel; G1–G6, G8 y G9 cumplen.",
    "entregas": [
-    "Arreglos de la QA 1 del mando (P685–P691)",
-    "El ganado ya no se acaba solo (ADR 0067)",
-    "C1 etapa 2: vecinos y robo de ganado"
+    "Ganado completo (P692–P708)",
+    "Arreglos de la QA 2 del mando",
+    "Arreglos de la QA 1 del mando"
    ],
    "actualizado": "2026-12-17"
   },
@@ -207,13 +207,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "trabajando",
-   "tarea": "QA 2 del mando, sobre los arreglos",
-   "ultimo_mensaje": "Repite los tiranos y el «cuidar 12 años».",
+   "estado": "libre",
+   "tarea": "QA 2 del mando entregada",
+   "ultimo_mensaje": "10 de 11 arreglados; 6 fallos nuevos de texto, ya arreglados.",
    "entregas": [
+    "QA 2 del mando",
     "QA 1 del mando (11 puntos)",
-    "QA 4 de Una vida",
-    "QA de las zonas"
+    "QA 4 de Una vida"
    ],
    "actualizado": "2026-12-17"
   },
@@ -222,12 +222,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Reglas del ganado y puntos de las charlas",
-   "ultimo_mensaje": "Herencia, dote y rehacer el rebaño (P692–P694); lunas y nacimiento en M2 (P695–P701).",
+   "tarea": "Ganado y encargo de la etapa 3 de los conflictos",
+   "ultimo_mensaje": "Con vecinos las vacas acaban al 30 % por boca; la etapa 3 las sube al 68 % en la maqueta.",
    "entregas": [
-    "Reglas del ganado (P692–P694)",
-    "Puntos de M2 (P695–P701)",
-    "QA del mando: P685–P691 y R17"
+    "Encargo de la etapa 3 de C1 (P709–P721)",
+    "Techo y rebote del rebaño (P704–P708)",
+    "Reglas del ganado (P692–P694)"
    ],
    "actualizado": "2026-12-17"
   },
@@ -236,18 +236,26 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Frases de las charlas (M2) y revisiones",
-   "ultimo_mensaje": "330 frases en 49 plantillas y 62 condiciones; textos del mando aptos.",
+   "tarea": "Revisiones: ganado, mando y etapa 3 de los conflictos",
+   "ultimo_mensaje": "La cabeza «por la ofensa» es reconstrucción por analogía (Tácito); siempre una, nunca un múltiplo.",
    "entregas": [
-    "Banco de frases de M2",
-    "Revisión de los textos del mando",
-    "Reglas del ganado: aptas (P692–P694)"
+    "Etapa 3 de C1: apta con cambios",
+    "Textos del ganado: aptos",
+    "Textos de la QA 2 del mando: aptos"
    ],
    "actualizado": "2026-12-17"
   }
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-18",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "En main: ganado completo (P692–P708) y arreglos de la QA 2 del mando. Fallo conocido G7 (vacas con vecinos), que arregla la etapa 3 de C1, en marcha."
+  },
   {
    "fecha": "2026-12-18",
    "autor": "Breogán",
@@ -280,15 +288,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "C1 etapas 1 y 2 en main: vecinos que roban ganado de noche (por cabezas, la mitad si los oyen), «Atentos» de prueba y robos entre vecinos como noticia. Roi: tope de la comarca 0,30 (P681)."
-  },
-  {
-   "fecha": "2026-12-17",
-   "autor": "Antía",
-   "para": [
-    "Roi",
-    "Breogán"
-   ],
-   "texto": "El ganado de la comida se acaba solo, sin vecinos: de 48 ovejas y cabras a 7 en 20 años. Lo busco y lo arreglo con un criterio a 50 años."
   }
  ]
 }

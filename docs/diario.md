@@ -26,7 +26,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Más tarde (23:15–0:10):**
   - Antía: arreglos de la QA 1 del mando en main (P685–P691): el tirano de tres años ya no ve ningún «hoy no es posible» (antes 262), R17 cumple (17b justo, 17d en el límite), R11 100 de 100. Iria cambia «votaron en contra» por «las casas que se opusieron».
   - ctest 10/10; la CI de Linux, Windows y datos en verde.
-- **Madrugada del 18 (0:10–2:50):**
+- **Madrugada del 18 (0:10–3:15):**
   - **Uxía, QA 2 del mando:** 10 de 11 arreglados y 6 fallos nuevos de texto. Antía los arregla y Breogán decide P702–P703. Iria: apto («llevas una»).
   - **CI de Windows:** la rompía un aviso C4018 de MSVC en una prueba; arreglado en d538f83.
   - **Ganado:**
