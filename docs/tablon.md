@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
+- **Hecho:** decisión sobre la QA 1 del ganado: P740–P747 en `provisionales.md`, `economia.md` §7.4 (regla 6 y G10) y ADR 0067 §7. Ninguna regla cambia; todo es cómo se cuenta.
+- **Encargo @Antía:** (1) P740, orden `ganado` + línea en `gente` + cifras en `--pruebas`, sobre una lectura nueva `FoodSystem::herd_view` (misma cuenta que la selección); (2) P741, el suceso 75/76 del castro lleva la 109 y si la tasa pasa de la de siempre, con sus cinco frases; (3) P744, una línea por día de sacrificio con cabezas, corta si repite el año anterior; (4) P745, el estado bajo `ganado_invierno` y `sondear`, y criterio G10 (≥ 95 % de coincidencia con el 15-X); (5) P742, suceso 73 también en la cadena (cambian huellas con comida); (6) P743 y P746, `[id]`, «medio hermana», salida y herencia en una línea con destino. Orden sugerido: 2, 1, 3, 4, 6, 5.
+- **Lo bueno:** Uxía lo dijo bien: la regla funciona y el texto ya cuenta historias; le faltaba enseñar las cifras.
+- **Riesgos:** P742 da una línea más por muerte con ganado; si en la QA 2 pesa, se limita a quien cambia de casa.
+- **Peticiones:** @Iria, G9: ¿en el Hierro el ganado es de cada persona o de la casa (un niño de 7 años con su oveja)? P747 espera tu respuesta; lo demás no depende de ella. @Xoán, la ficha de ganado de la maqueta está descrita en ADR 0067 §7. @Uxía, QA 2 cuando Antía lo entregue.
+
 ### 2026-12-18 · QA · Uxía (sonido) → @Antía, @Roi
 - **Hecho:** QA 1 del ganado (`docs/qa/ganado-qa1.md`): 6 semillas × 15 años en `galsim_texto`, la norma 109 votada y una sonda de cifras en el scratchpad. Sin cuelgues; las líneas salen el día que toca y el 90 % cuadra al decimal.
 - **Alta:** G1, no se ve cuánto ganado hay en ningún sitio, ni con `--pruebas` (ni la marca «rehaciéndose»). G2, con «Sacrificar más» aprobado (semilla 42, otoño 294) el parte dice «el castro guarda las terneras».
