@@ -45,6 +45,7 @@ IMAGES["ilus-noroeste"] = "v5/ilus-noroeste.jpg"   # v5g: the whole Northwest (t
 # (#S9&ch=matanza). The winter and burnt-heath ones wait for their screens (M1, stage 4).
 IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"
 IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with its neighbours (mapa_ilustrado.py --solo vecinos)
+IMAGES["ilus-laguna"] = "v5/ilus-laguna-conocida.jpg"   # v10 (P941): the laguna once seen, a patch (mapa_ilustrado.py --laguna)
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}

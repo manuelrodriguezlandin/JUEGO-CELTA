@@ -63,18 +63,27 @@ NEIGHBOURS = {"meira": 5, "xinzo": 4, "montesandeu": 4, "sebil": 0}
 #   oeste     Troáns (Pena de Arriba, Santa María): 3.7 km WSW; Estacas lies in the cloud (heard of)
 #   piedra    Lapa de Gargantáns, 8 km SSW, outside the window and in the fog: not drawn
 # known: 1 drawn in ink (P880), 2 only heard of (the mock-up's SVG puts the symbol), 3 in the fog.
+# Slabs showing: only where the inventory says so, at the laguna (2002a: «algunos con losas a la vista»; Iria, §14.2).
 # The mounds are drawn larger than life, like the castros, low and round under heath, one with a slab showing and none
 # with a hole in the middle (that is the treasure hunters' mark, P880); the rocks as granite backs with the grooves.
 SIGNS = {
     "circulos": {"known": 1, "pena": [(-168.0, -1008.0, "circulos")]},
     "ciervos": {"known": 1, "pena": [(-1740.0, -1080.0, "ciervos")]},
     "ciervos_m": {"known": 1, "mounds": [(-1932.0, -888.0, 1.0, False), (-2052.0, -1032.0, 0.8, False),
-                                         (-1956.0, -1212.0, 0.9, True)]},
-    "alto": {"known": 1, "mounds": [(2556.0, 2136.0, 1.15, True), (2592.0, 2616.0, 0.7, False), (2556.0, 2580.0, 0.7, False),
+                                         (-1956.0, -1212.0, 0.9, False)]},
+    "alto": {"known": 1, "mounds": [(2556.0, 2136.0, 1.15, False), (2592.0, 2616.0, 0.7, False), (2556.0, 2580.0, 0.7, False),
                                     (2628.0, 2592.0, 0.7, False), (2610.0, 2650.0, 0.65, False)]},
     "laguna": {"known": 2, "at": (3174.0, 1296.0)},
     "oeste": {"known": 2, "at": (-3180.0, -1920.0)},
 }
+# The laguna once someone has been there (`--laguna`, the sample of the Novedades note, P941): six mounds round a pond
+# in the hollow, two with a slab showing; the pond and where each mound stands round it are reconstruction (the
+# inventory gives three visible and three lost, next to a seasonal lake). Only a patch of that render goes to the mock-up.
+LAGUNA_KNOWN = {"known": 1, "pond": (3174.0, 1296.0),
+                "mounds": [(3174.0 + 150 * math.cos(a), 1296.0 + 115 * math.sin(a), sc, slab) for a, sc, slab in
+                           ((0.3, 0.8, True), (1.25, 0.7, False), (2.2, 0.75, False), (3.1, 0.85, True), (4.1, 0.65, False),
+                            (5.15, 0.7, False))]}
+LAGUNA_PATCH = (1329 - 190, 234 - 150, 380, 300)     # screen x, y, w, h of the patch (1600 x 900)
 JUNCO = (1150.0, 180.0)                  # «donde dicen que hay buen junco»: only heard of (example)
 PAPER = np.array([0.90, 0.85, 0.73])
 INK = (52, 36, 22)
@@ -181,7 +190,9 @@ class World:
             paths.append(("V-" + k, np.array([(self.cx[c], self.cy[r]) for r, c in cells])))
         # the collado's path goes on to the mounds of the high ground (monumentos.md §2.2: «el collado · por aquí se va a
         # los montículos del alto»): the old castro's way out to the north-east, by least walking time, drawn only from
-        # where it leaves the path it shares (the same tree of walking times, so the shared part is the same cells)
+        # where it leaves the path it shares (the same tree of walking times, so the shared part is the same cells).
+        # The collado itself is on this path, 1.5-2 km ENE-NE of Castrolandín (P940): it leaves A-NE about 400 m from the
+        # old castro and goes out of the «cerca» view by its east edge, 1.3 km E (the mock-up marks it there)
         ane = next(p for n_, p in self.paths if n_ == "A-NE")
         mx, my = SIGNS["alto"]["mounds"][0][:2]
         cells = mapa.trace(self.prevA, self.cell(mx, my))
@@ -584,7 +595,7 @@ def person(d, x, y, s, cloth=(150, 92, 60), load=None, tool=None):
 
 
 # ---------------------------------------------------------------- one view
-def render(world, name, seed=0):
+def render(world, name, seed=0, patch=False):
     x0, x1, y0, y1 = VIEWS[name]
     mpp = (x1 - x0) / W                                         # metres per pixel
     near = name in ("cerca", "persona")
@@ -615,6 +626,9 @@ def render(world, name, seed=0):
     g = world.grid(world.grade if name != "persona" else world.person_grade(), gx, gy)
     if vec:
         g = np.minimum(g, world.grid(world.neighbours()[1], gx, gy))
+        if patch:                                               # the clouds stay exactly as in the base view: only the
+            gb = np.minimum(world.grid(world.grade, gx, gy), world.grid(world.nb_base, gx, gy))   # veil lifts
+            g = np.where(gb + fbm(gx, gy, 600, 41) * 0.35 > 2.35, gb, g)
     dA = np.hypot(gx - world.A[0], gy - world.A[1])
     dC = np.hypot(gx, gy)
 
@@ -632,7 +646,7 @@ def render(world, name, seed=0):
                 open_near = np.maximum(open_near, np.clip((60 * E - dn) / (14 * E), 0, 1))
         for s in SIGNS.values():                                # the signs stand in open heath, not under the oaks
             if s["known"] == 1:
-                for q in s.get("mounds", []) + s.get("pena", []):
+                for q in s.get("mounds", []) + s.get("pena", []) + ([s["pond"]] if "pond" in s else []):
                     dn = np.hypot(gx - q[0], gy - q[1])
                     open_near = np.maximum(open_near, np.clip((26 * E - dn) / (8 * E), 0, 1))
     wood =0.18 + 0.55 * n1 + 0.30 * n2 - 0.012 * np.clip(rel, 0, 60) + 0.6 * np.clip(slope - 0.12, 0, 0.3) - 1.1 * open_near
@@ -1009,6 +1023,16 @@ def render(world, name, seed=0):
         for s in SIGNS.values():
             if s["known"] != 1:
                 continue
+            if "pond" in s:                                       # a pond in the hollow, its water still there in spring
+                X, Y = P(*s["pond"])
+                rx, ry = 30 * k, 19 * k
+                d.ellipse([X - rx - 3, Y - ry - 3, X + rx + 3, Y + ry + 3], fill=(150, 140, 96))      # wet margin, rushes
+                d.ellipse([X - rx, Y - ry, X + rx, Y + ry], fill=(118, 150, 160), outline=INK, width=2)
+                d.arc([X - rx * 0.6, Y - ry * 0.5, X + rx * 0.5, Y + ry * 0.3], 200, 330, fill=(176, 198, 200), width=1)
+                for j in range(14):
+                    a = srng.uniform(0, 2 * math.pi)
+                    tx, ty = X + (rx + 2) * math.cos(a), Y + (ry + 2) * math.sin(a)
+                    d.line([(tx, ty), (tx + srng.uniform(-1, 1), ty - 4)], fill=(72, 86, 46), width=1)
             for mx_, my_, sc, slab in s.get("mounds", []):
                 X, Y = P(mx_, my_)
                 monticulo(d, X, Y, 16.5 * sc * k, srng, slab)
@@ -1062,6 +1086,10 @@ def render(world, name, seed=0):
     out = Image.fromarray((np.clip(arr[..., :3], 0, 1) * 255).astype(np.uint8))
     out = out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
     path = os.path.join(DEST, f"ilus-{name}.jpg")
+    if patch:                                                 # only the patch round the laguna (P941 sample)
+        x_, y_, w_, h_ = LAGUNA_PATCH
+        path = os.path.join(DEST, "ilus-laguna-conocida.jpg")
+        out = out.crop((2 * x_, 2 * y_, 2 * (x_ + w_), 2 * (y_ + h_)))
     out.save(path, quality=86)
     print(path, f"{len(keep)} trees, {len(fields)} fields, woods {wood_m.mean():.0%}, heath {heath_m.mean():.0%}")
 
@@ -1088,11 +1116,17 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mdt", required=True, help="folder with far.npy (MDT25 grid, as cauce.py)")
     ap.add_argument("--solo", default="comarca,cerca")
+    ap.add_argument("--laguna", action="store_true", help="also the patch of the vecinos view with the laguna known (P941)")
     a = ap.parse_args(argv)
     world = World(a.mdt)
     out = {}
     for name in a.solo.split(","):
         out[name] = render(world, name)
+    if a.laguna:
+        world.nb_base = world.neighbours()[1]
+        SIGNS["laguna"] = LAGUNA_KNOWN
+        world.__dict__.pop("_nb", None)
+        render(world, "vecinos", patch=True)
     p = os.path.join(DEST, "ilus.json")
     old = json.load(open(p)) if os.path.exists(p) else {}
     old.update(out)
