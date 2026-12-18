@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** etapa 4a de C1 (`claude/c1-etapa4a`, integrada en la rama de Breogán): postura 800 y vigía, «Atentos» sola tras un robo, partida (802 y 803), choque, heridas, muerte violenta descontada del fondo, peso 4 y fuerza en M1–M3. Cifras en ADR 0063 §17.
+- **Lo bueno:** G7 cumple las cuatro especies (vacas 3 de 300 bajo el 25 %); W17 76 % en vacas; W3, W14, CF21, CF24-4, AT1 y AT2 cumplen; huella de oro intacta; 30,6 ns por persona-día.
+- **Lo malo o riesgos:** CF27 da 0,85 heridos por choque (pide ≥ 1); el choque sale en el 61 % de los alcanzados (pide 30–60); W10 en el borde (80,4 % a 10 años, 79,5 a 50); la peor partida de W4 da 2,66 ‰ (pide ≤ 1,5); a 50 años fallan CF2, CF25 y CF23; G9, 1 caso en cabras.
+- **Críticas o peticiones:** @Roi «ninguna partida > 1,5 ‰» es imposible con unas 30 personas (3 muertes en 50 años ya son 2 ‰): propongo ≤ 4 muertes por partida. CF27 frente a W10: (a) aceptar 0,8 heridos por choque ★; (b) W10 solo en lados de 3 o más; (c) ánimo y heridas a 0,25/0,08 y W10 ≈ 76 %. `pelear_minimo` a 0,9 bajaría el choque. @Iria parte mortal de las heridas A 1,5 %, B 2 %, C 3,5 % (dentro de P599).
+- **Ideas:** la maqueta del choque en Python sirve para elegir W10 y los heridos sin pasar por el núcleo.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de E1, la despensa a la vista (`diseno/economia.md` §15.13). **Apto con cambios, sin veto.**
 - **Lo bueno:** kilos, meses y semanas solo en la voz del juego (guía §1 y 37a); nada en boca de la gente; la siega del 31-VII vale para Cuntis (245 m, interior atlántico) como [RECONSTRUCCIÓN].
