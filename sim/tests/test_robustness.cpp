@@ -1035,14 +1035,30 @@ TEST_CASE("Corrupt neighbour blocks in a save are rejected or still run (ADR 006
     CHECK(rejected > 0);
 }
 
-TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063 §11)") {
+namespace {
+
+// With the neighbours (B and C, and A) or only the causes inside (3b), the
+// last with a house set aside and a boundary marked.
+void corrupt_conflict_blocks(bool neighbours) {
     FoundingOptions options;
-    options.neighbours = true;
+    options.neighbours = neighbours;
     options.conflicts = true;
     FoundingSetup setup = create_founding(9, from_bce(300), GALSIM_DATA_DIR, options);
     REQUIRE_MESSAGE(setup, setup.error);
     REQUIRE(setup.conflicts != nullptr);
     World& original = *setup.world;
+    if (!neighbours) {
+        original.step_days(1);
+        const std::vector<HouseFood> houses = setup.food->houses(original, setup.founded);
+        REQUIRE(houses.size() >= 3);
+        const std::uint32_t a = setup.conflicts->open_test_house_conflict(original, conflict_code::kCauseWork,
+                                                                         houses[0].house, houses[1].house, 2, true);
+        REQUIRE(setup.conflicts->close_test_conflict(original, a, conflict_code::kShunning));
+        const std::uint32_t b = setup.conflicts->open_test_house_conflict(original, conflict_code::kCauseBorders,
+                                                                         houses[0].house, houses[2].house, 2, true);
+        REQUIRE(setup.conflicts->close_test_conflict(original, b, conflict_code::kCompensation));
+        REQUIRE(!setup.conflicts->set_aside_houses().empty());
+    }
     // Until a conflict is open with a few behind it (or eight years).
     const auto open = [&]() {
         for (const Conflict& c : setup.conflicts->conflicts()) {
@@ -1099,6 +1115,16 @@ TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063
     }
     MESSAGE("corrupt conflict blocks: " << rejected << " of 200 rejected");
     CHECK(rejected > 0);
+}
+
+}  // namespace
+
+TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063 §11)") {
+    corrupt_conflict_blocks(true);
+}
+
+TEST_CASE("Corrupt conflict blocks with the causes inside are rejected or still run (ADR 0063 §12)") {
+    corrupt_conflict_blocks(false);
 }
 
 TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)") {

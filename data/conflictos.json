@@ -201,6 +201,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Arreglo entre las casas. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
+        "A": 1.1,
         "B": 1.4,
         "C": 2.2
       }
@@ -221,6 +222,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Mediación y compensación (o deslinde). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
+        "A": 0.8,
         "B": 1.23,
         "C": 1.19
       }
@@ -240,6 +242,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Juramento ante testigos: cerrado, con recelo. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
+        "A": 10,
         "B": 0.5
       }
     },
@@ -255,7 +258,10 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Apartar a la casa de la ayuda y los repartos. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Apartar a la casa de la ayuda y los repartos. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4.",
+      "ajuste": {
+        "A": 1.2
+      }
     },
     {
       "id": "pelea",
@@ -293,6 +299,7 @@
       "documento": "docs/diseno/conflictos.md",
       "nota": "Ruptura: no se ayudan ni se casan. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
       "ajuste": {
+        "A": 0.9,
         "B": 1.02,
         "C": 1.12
       }
@@ -1217,7 +1224,7 @@
       "id": "trabajo_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.4,
+      "valor": 0.09,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por casa que no llega a trabajo_parte_min, al cambiar de estación (P724)."
@@ -1235,7 +1242,7 @@
       "id": "herencia_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.5,
+      "valor": 1.0,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por muerte de alguien con ganado que va a una casa mientras un hijo, hija, hermano o hermana suyo vive en otra (P724)."
