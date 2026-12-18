@@ -40,6 +40,7 @@
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/conflict_data.hpp"
+#include "galsim/talk.hpp"
 #include "text_game.hpp"
 
 using namespace galsim;
@@ -1268,7 +1269,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
-                                 "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json",
+                                 "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json", "charla.json",
                                  "mando.json", "vecinos.json", "conflictos.json", "guerra.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
@@ -1348,6 +1349,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "vida.json") {
                 const LifeLoadResult r = life_from_json(doc, *agenda.data);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "charla.json") {
+                const TalkLoadResult r = talk_from_json(doc, *agenda.data);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "necesidades.json") {
                 const NeedsLoadResult r = needs_from_json(doc, *agenda.data);

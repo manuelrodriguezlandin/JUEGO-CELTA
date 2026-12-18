@@ -2292,7 +2292,11 @@ void AgendaSystem::plan_today(const World& world) {
         }
         const PersonId led = life_->led();
         for (std::size_t s = 0; s < kSlots; ++s) {
-            const LifeSystem::Routine& r = life_->routines()[s];
+            // A promise of a chat (M2, conversacion.md §7.3) is what the routine does that slot.
+            LifeSystem::Routine r = life_->routines()[s];
+            if (const LifeSystem::Promise* pr = life_->promise_in(today, s); pr != nullptr) {
+                r = LifeSystem::Routine{pr->activity, pr->place, today};
+            }
             if (r.activity == kNone || r.since > today || plans_[led - 1][s].activity == kNone) continue;
             const bool ordered = std::any_of(slot_orders_.begin(), slot_orders_.end(),
                                              [&](const SlotOrder& o) { return o.id == led && o.slot == s; });

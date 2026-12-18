@@ -552,6 +552,14 @@ public:
     // The houses (lowest member) whose acorn store filled today with what the
     // zones brought (P592; derived, read by the zones the same day).
     std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
+    // Today's harvests (derived, not saved nor hashed; conversacion.md §12.3, P923): the house,
+    // the crop and r = kg / (hectares x yield per hectare), the weather and the noise of that field.
+    struct Harvested {
+        PersonId house = kNobody;
+        std::uint8_t crop = 0;
+        Fixed ratio;
+    };
+    std::span<const Harvested> harvested_today() const noexcept { return harvested_today_; }
     // The herds of today's dead that went to an heir of the castro (ADR 0063
     // §12.2, the inheritance; derived, not saved, empty after loading): read
     // the same day by the conflicts, which run later. Whole heads.
@@ -661,6 +669,7 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    std::vector<Harvested> harvested_today_;  // derived: today's harvests (P923)
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<Inherited> inherited_;     // derived: today's herds of the dead (ADR 0063 §12.2)
     std::int64_t inherited_day_ = -1;

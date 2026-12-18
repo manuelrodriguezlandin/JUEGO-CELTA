@@ -84,6 +84,10 @@ private:
     DayStart& start_;
 };
 
+}  // namespace
+namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check); }
+namespace {
+
 void lead_someone(World& world, const LifeSystem& life) {
     for (const PersonId id : world.people().living()) {
         if (!life.can_lead(world, id)) continue;
@@ -104,6 +108,7 @@ int main(int argc, char** argv) {
     bool check = false;
     bool help = false;
     bool text = false;
+    bool talk = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -112,6 +117,8 @@ int main(int argc, char** argv) {
             help = true;
         } else if (std::strcmp(argv[i], "--texto") == 0) {
             text = true;
+        } else if (std::strcmp(argv[i], "--charla") == 0) {
+            talk = true;
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
@@ -119,11 +126,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check);  // M2 (conversacion.md §12.5)
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -299,14 +307,18 @@ int main(int argc, char** argv) {
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {
-                    ++chats;
                     const bool ours = std::find(start.housemates.begin(), start.housemates.end(), a.who) != start.housemates.end();
-                    house_chats += ours ? 1 : 0;
+                    // P926: the company lines (no topic) are not chats for CH8.
+                    if (a.detail == chat_code::kTopic) {
+                        ++chats;
+                        house_chats += ours ? 1 : 0;
+                    }
                     ch9 += ours && a.cuts ? 1 : 0;
                     const auto [it, fresh] = last_chat.try_emplace({led, a.who}, today);
                     if (!fresh && today - it->second < lp.chat_same_person_days) ++ch7;
                     it->second = today;
-                    if (led == phrases_led && phrases_day == today - 1 &&
+                    // A chat with a topic (M2) has its own words; CT9 (--charla) measures those.
+                    if (a.detail != chat_code::kTopic && led == phrases_led && phrases_day == today - 1 &&
                         std::find(phrases_yesterday.begin(), phrases_yesterday.end(), a.detail) != phrases_yesterday.end()) {
                         ++ch10;
                     }
@@ -384,7 +396,7 @@ int main(int argc, char** argv) {
     }
     const double r2 = static_cast<double>(things) / static_cast<double>(days);
     const auto per_day = [&](std::int64_t n) { return static_cast<double>(n) / static_cast<double>(days); };
-    std::printf("R2  Una vida, cosas que le pasan al día: media %.2f (objetivo 1,5-6 sin temas, P587); días sin nada %.1f %%; como mucho %lld en un día\n",
+    std::printf("R2  Una vida, cosas que le pasan al día: media %.2f (objetivo 2-6; suelo 1,5 hasta M2b, P587, P928); días sin nada %.1f %%; como mucho %lld en un día\n",
                 r2, 100.0 * per_day(quiet_days), static_cast<long long>(max_day));
     std::printf("    gente que se acerca %.2f/día (cuídame %.3f · asamblea %.3f · cómo estás %.3f · comida %.3f · ayuda %.3f · charla %.3f)\n",
                 per_day(approaches), per_day(motives[approach_code::kCareForMe]), per_day(motives[approach_code::kAssembly]),
@@ -394,15 +406,15 @@ int main(int argc, char** argv) {
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
     const double ch5 = per_day(cut_count);
-    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,8-3 sin temas, P611); charlas al pasar, sin corte, %.3f/día\n", ch5,
+    std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
     // R1: with what the core has today (assemblies, deaths, males de pecho) the
     // floor of 8 cannot be reached: the dilemmas (P34) and the cattle raids
     // (M5) are missing. Checked: never more than 20 (do not stop for
     // everything, §7.2); the floor is reported, pending those systems (ADR 0053).
     const bool r1_ok = r1 <= 20;
-    const bool r2_ok = r2 >= 1.5 && r2 <= 6;  // P587: 1.5 while the chats have no topics (then 2-6 again)
-    const bool ch5_ok = ch5 >= 0.8 && ch5 <= 3;  // P611: 0.8 while the chats have no topics (then 1-3 again)
+    const bool r2_ok = r2 >= 1.5 && r2 <= 6;  // P587, P928: 2-6, with 1.5 as the floor until M2b and the monte
+    const bool ch5_ok = ch5 >= 0.7 && ch5 <= 3;  // P611, P928; 0.7 until M2b (P931), then 0.8
     std::printf("CE  «¿Cómo estás?» %.3f/día (rendida %lld · catarro %lld · enferma %lld; cortan %lld de %lld)\n", per_day(hows),
                 static_cast<long long>(how_kinds[how_code::kWornOut]), static_cast<long long>(how_kinds[how_code::kCatarro]),
                 static_cast<long long>(how_kinds[how_code::kIll]), static_cast<long long>(hows_cut), static_cast<long long>(hows));
@@ -412,11 +424,11 @@ int main(int argc, char** argv) {
     const double house_share = chats > 0 ? static_cast<double>(house_chats) / static_cast<double>(chats) : 0;
     std::printf("CH6 la misma persona dos veces el mismo día %lld · CH7 la misma charla en %d días %lld\n", static_cast<long long>(ch6),
                 chat_days, static_cast<long long>(ch7));
-    std::printf("CH8 charlas de su casa %.0f %% de %lld (tope 50 %% sin temas, P611) · CH9 cortes por charla de su casa %lld · CH10 la misma frase dos días seguidos %lld\n",
+    std::printf("CH8 charlas de su casa %.0f %% de %lld (tope 40 %%, P611; sin las líneas de compañía, P926) · CH9 cortes por charla de su casa %lld · CH10 la misma frase dos días seguidos %lld\n",
                 100.0 * house_share, static_cast<long long>(chats), static_cast<long long>(ch9), static_cast<long long>(ch10));
     std::printf("CU1 «quédate conmigo» a quien está enferma o en cama %lld · CU2 fuera del alba %lld (de %lld)\n",
                 static_cast<long long>(cu1), static_cast<long long>(cu2), static_cast<long long>(cares));
-    const bool ch_ok = ch6 == 0 && ch7 == 0 && house_share <= 0.5 &&  // P611: 0.4 again with M2
+    const bool ch_ok = ch6 == 0 && ch7 == 0 && house_share <= 0.4 &&  // P611, P928
                         ch9 == 0 && ch10 == 0;
     const bool cu_ok = cu1 == 0 && cu2 == 0;
     bool ay_ok = true;

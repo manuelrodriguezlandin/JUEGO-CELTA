@@ -331,6 +331,14 @@ private:
     std::string activity_list() const;
     std::string place_list() const;
 
+    // M2 (talk_text.cpp): the chats with a topic in words, the answers and replies,
+    // «responder» and «sabes».
+    std::string talk_fill(const LifeSystem::TalkLine& line, std::string text) const;
+    std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const;
+    std::string talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const;
+    std::string talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const;
+    bool talk_command(std::span<const std::string_view> rest, std::ostream& out);
+    void show_known(std::ostream& out) const;
     std::string name_of(PersonId id) const;
     std::string plain_name(PersonId id) const;  // without the id
     std::string settlement_name(SettlementId id) const;

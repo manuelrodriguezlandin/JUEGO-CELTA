@@ -1462,6 +1462,7 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
 
 void FoodSystem::on_day(World& world) {
     acorns_filled_.clear();
+    harvested_today_.clear();
     inherited_.clear();
     inherited_day_ = -1;
     if (settlements_.empty()) return;
@@ -1955,6 +1956,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             t.food += kcal;
             ledger.harvested += kcal;
             world.record_event(event_kind::kHarvest, house, static_cast<std::uint32_t>(crop), kg.floor_int());
+            harvested_today_.push_back(Harvested{house, static_cast<std::uint8_t>(crop), m * noise});
         };
         if (doy == p.day_harvest_winter) {
             const Fixed extra = Fixed::one() + pct(n106, 1, 0);

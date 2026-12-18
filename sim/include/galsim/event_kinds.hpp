@@ -129,7 +129,17 @@ inline constexpr std::uint32_t kHelpAsked = 31;
 // P474). subject = who comes, object = the led person, value =
 // approach_code::value(motive, slot) (life.hpp).
 inline constexpr std::uint32_t kApproach = 32;
-// 33-39: reserved for the modes of play (ADR 0053).
+inline constexpr std::uint32_t kTalk = 33;
+inline constexpr std::uint32_t kTalkAnswer = 34;
+inline constexpr std::uint32_t kPromise = 35;
+// The chats of "Una vida" (M2, conversacion.md §12.3; life.hpp, talk.hpp).
+// kTalk: a chat with a topic. subject = who speaks, object = the person (or the
+// reference of the house) it is about, value = talk_value(topic, template, text, slot).
+// kTalkAnswer: subject = the led person, object = who spoke, value = answer
+// (1-3) | effect << 8 (talk_effect) | number of the chat of the day << 16.
+// kPromise: subject = the led person, object = with whom, value = what
+// (promise_kind) | state << 8 (1 open, 2 kept, 3 broken, 4 void) | slot << 16.
+// 36-39: reserved for the modes of play (ADR 0053).
 // Zones and errands (ADR 0055; codes in zone_code). kZoneMarked: subject =
 // zone, object = settlement, value = kind | site << 8 | people << 16.
 inline constexpr std::uint32_t kZoneMarked = 40;
@@ -338,6 +348,12 @@ inline constexpr std::uint32_t kImposed = 3;    // the player imposed a norm the
 inline constexpr std::uint32_t kHouseWell = 4;  // the house was well this season
 inline constexpr std::uint32_t kHouseBad = 5;   // the house was badly off this season
 inline constexpr std::uint32_t kCommandedKin = 6;  // the player commanded someone of a kin house (P689)
+// The chats of "Una vida" (M2, conversacion.md §7.1; recorded by the life
+// system, object = who spoke or with whom the promise was).
+inline constexpr std::uint32_t kTalk = 7;           // an answer in a chat (capped, §7.1)
+inline constexpr std::uint32_t kPromiseKept = 8;
+inline constexpr std::uint32_t kPromiseBroken = 9;
+inline constexpr std::uint32_t kPardon = 10;
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

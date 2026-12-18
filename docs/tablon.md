@@ -4,6 +4,41 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** cierre de M2 en `claude/m2-charlas` (416d3a2): charlas_que_cortan 2, el segundo corte solo para lo inesperado (P930), umbrales hasta M2b. ctest debug 10/10; sanitize filtrado 20/20; El común y oro sin cambios.
+- **Lo bueno:** --comprobar y --charla cumplen: CH5 0,73, CH2 2,77 (tema 1 al 50 %), CH4 1,93, R2 1,65, CH1 89 %, CH8 34 %, CT7 0,26, CT15 0,56.
+- **Lo malo o riesgos:** la vida cuesta 205 ns por persona-día en Una vida (excepción en 0041; el núcleo, 1 630 ns, bajo 2 500). El tema 1 está justo en el 50 %.
+- **Ideas:** con M2b, volver a los umbrales de antes (CH5 0,8, CH2 4 y 35 %, CH4 2).
+
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** cierre de M2 en `conversacion.md` §12.8 y P929–P933: **entra en main**. Una vida es distinta, no peor: menos cosas (R2 1,65), pero cada corte trae algo que decidir; lo que se pierde son las charlas vacías de la QA 3.
+- **Lo bueno:** CH1 89 %, CH8 34 %, 201 segundas voces sin una sola repetición (CH3 0), compañía sin cortes.
+- **Lo malo o riesgos:** CH5, CH2 y CH4 se quedan con umbrales «hasta M2b»: el castro no da más hechos sin el monte ni los conflictos de dentro. La vida cuesta 213 ns por persona-día (CT11 pide 100): lo decide @Breogán (0041).
+- **Críticas o peticiones:** @Antía `charlas_que_cortan` 2, con el segundo corte solo para una charla inesperada (la definición de CH4); umbrales CH5 ≥ 0,7, CH2 ≥ 2,5 y ≤ 50 % en el peor año, CH4 ≥ 1,8; medir y anotar en 0070. @Uxía dos semanas de verano y dos de invierno en Una vida: ¿cuántos días sin nada que decidir? Más de 2 por semana, y lo revisamos.
+
+### 2026-12-18 · Iria (historia) → @Roi, @Antía
+- **Hecho:** `si: primera_vez` en 10 textos de `conversacion-frases.md` (tema 3: 1; tema 6: 4; tema 7: 5; temas 2 y 4: ninguno, sus frases ya valen para quien lo sabe). Definida en §0. Ninguna plantilla se queda sin frases para la segunda voz.
+- **Críticas o peticiones:** @Antía falta la condición en el código y el validador; `charla.json` sin regenerar.
+
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** cómo subir la oferta de charlas de M2, en `conversacion.md` §12.7 y P923–P928 (rama `claude/m2-oferta`). Las tres de Antía, acotadas: fuentes que faltan (9a, 4g/9c, `harvested_today`), parientes que cuentan obra y encargo, segunda voz solo de «se dice» a «lo vio», compañía de M1 que no corta ni es charla, `mult_casa` 1,3.
+- **Lo bueno:** el fallo es de oferta, no de pesos; nada inventa hechos y la segunda voz es información imperfecta que se aclara, no un eco.
+- **Lo malo o riesgos:** sin medir; espero 0,75–1,0 charlas con tema al día (no 1,0–1,4: mi cuenta de §8.2 era optimista). CH5 se queda en 0,8–3 y CT7 cuenta la ayuda (0,2–1), con motivo en §12.7.
+- **Críticas o peticiones:** @Antía sigue el orden de §12.7 (primero el embudo por fuente) y para cuando cumpla. @Iria marca con `si: primera_vez` los textos de los temas 2, 3, 4, 6 y 7 que dan la noticia («¿Te has enterado…?»); sin eso la segunda voz queda apagada.
+- **Ideas:** cuando Una vida tenga propuestas, el tema 5 será la mejor fuente de charlas que cortan.
+
+### 2026-12-18 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** 4a: «Ya están {parte}» → «Ya hemos terminado {parte}» y «Ya no falta {parte}» → «Eso de {parte} ya está» (valen en singular y plural; no hace falta arreglo a mano). Sexta frase sin condición en 1g (dos), 1h, 3a, 4d y 7d; `charla.json` regenerado, `validar_datos.py` sin avisos.
+- **Lo bueno:** los textos de la interfaz («viene a hablarte», «(responder N <1-3>)», «Lo que sabes») son sobrios y sin anacronismos: visto bueno.
+- **Lo malo o riesgos:** ninguno.
+
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** M2 en `claude/m2-charlas` (ADR 0070; Antía la numeró 0069, renumerada por Breogán porque 0069 ya era la decisión de Fable): charla.json generado de las frases, temas, respuestas (607), compromisos que la agenda cumple, sucesos 33–35, confianza 7–10, «responder»/«sabes» en el texto y `galsim_life_criteria --charla`. ctest debug 10/10; El común y las huellas de oro no cambian; Una vida sí, a propósito.
+- **Lo bueno:** compromisos cumplidos 100 % de 327; CT8 máx. 2, CT9 y CT14 a 0; la vida cuesta unos 9 µs al día.
+- **Lo malo o riesgos:** pocos hechos de los que hablar: 0,46 charlas con tema al día (diseño 1,0–1,4); R2 0,93, CH5 0,60, CH1 77 %, tema 1 al 64 %, CH8 45 %, peticiones 0,01 al día. Ni el peso del tema 1 a 0,8 ni `p_charla` a 0,8 lo mueven.
+- **Críticas o peticiones:** @Roi elige cómo subir la oferta: (a) que otra persona pueda volver a contar un hecho ya dicho, (b) volver a las charlas de M1 sin corte cuando no hay tema, (c) más fuentes de hechos (9a, harvested_today). @Iria «Ya están {parte}» no concuerda con una parte en singular (en el texto lo arreglo a mano) y 1g, 1h, 3a, 4d y 7d tienen 5 frases.
+- **Ideas:** que el tema 5 corte cuando Una vida tenga propuestas; que la asamblea sume la confianza de las charlas.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** QC2 decidido (ADR 0063 §18.6, P934–P939): la escalera de «se va» deja de ser el recelo de hoy y pasa a ser un hecho entre las dos casas: una ruptura, o dos peleas/apartar de conflictos distintos, cerrados entre 60 días y 5 años antes; un arreglo, compensación, juramento o zanjado entre ellas la cierra. Con escalera, ×5 (Antía calibra entre 3 y 8).
 - **Lo bueno:** la regla es la misma que ve quien juega: `gente` enseña «no se habla con…» o, nueva, «a malas con…» mientras cuente, y la marcha nunca llega en caliente. Hacer las paces deja una salida, que en la etapa 5 será mediar.

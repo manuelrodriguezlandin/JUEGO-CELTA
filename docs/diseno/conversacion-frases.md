@@ -54,6 +54,7 @@
 - Las comillas dentro de una frase van con “ ” (8e).
 - Nada de cifras: `{dias}` pasa de «cinco días» a «unos días» y de diez a «muchos días».
 - Las notas entre paréntesis después de una frase (*callada*, *audaz*, *solo si…*) son condiciones, no texto.
+- **`si: primera_vez`** (Iria, P925): el texto da la noticia como nueva («¿Te has enterado…?», «Entre tú y yo…»); solo sale si tu persona no lo sabía. En la segunda voz (§12.7 de `conversacion.md`) no sale. Cada plantilla de los temas 2, 3, 4, 6 y 7 conserva frases sin esta marca.
 - **Tema 10 y «los nuestros»:** si una de las dos casas es la de quien habla, `{los_de}` o `{los_de2}` se dice «los nuestros»; si es la de tu persona y quien habla no vive en ella, «los tuyos». Todas las frases del tema 10 van en plural para que eso concuerde.
 
 **Carácter** (§3 de `conversacion.md`): las frases marcadas *callada* van a quien tiene `habladora` baja, las *habladora*, a la alta; *audaz* y *tímida* siguen a `boldness_of`. Las demás valen para cualquiera. Ninguna plantilla depende de esas marcas para llegar a 6.
@@ -134,6 +135,8 @@
 4. «El río viene crecido y turbio.»
 5. «Se nos moja todo: la leña, la ropa, el grano.»
 6. «Este año el agua no da respiro.»
+7. «No hay manera de secar nada junto al fuego.»
+8. «Los caminos están hechos un barrizal.»
 
 ### 1h `temporal` · `kWeather` T (local)
 1. «Qué noche. Pensé que el viento se llevaba la casa.»
@@ -142,6 +145,7 @@
 4. «No he pegado ojo con el viento.»
 5. «Así entra el invierno: a golpes.» (*solo en otoño e invierno*)
 6. «Menos mal que ya ha pasado.»
+7. «Hoy toca recoger lo que tiró el viento.»
 
 ### 1i `faena` · la faena que se acerca (estación de la agenda, sin suceso; peso bajo)
 1. «Ya se acerca {faena}. Habrá que estar todos.»
@@ -275,10 +279,11 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 ### 3a `nacimiento` · `kBirth` (la madre vive)
 1. «{madre} ha parido {cuando_dia}. {criatura}, y los dos bien.»
 2. «En {casa} hay una boca más: {madre} ha tenido {criatura}.»
-3. «¿Te has enterado? {madre} ha tenido {criatura}.»
+3. «¿Te has enterado? {madre} ha tenido {criatura}.» (*si: primera_vez*)
 4. «{madre} ya ha dado a luz. Ahora descansa.»
 5. «Ya ha nacido la criatura de {madre}: {criatura}.»
 6. «{madre} ha tenido {criatura}. Habrá que llevarles algo.» [R: el regalo a la casa del recién nacido, analogía general; sin fuente del Noroeste]
+7. «En casa de {madre} ya se oye llorar a {criatura}.»
 - «los dos bien» (1) solo si la criatura vive a la mañana siguiente.
 
 ### 3b `union` · `kUnion` con la `kMove` que la sigue
@@ -336,10 +341,10 @@ Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
 Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cubierta vegetal (biblia `arquitectura-y-yacimientos.md`: postes y entramado con barro [C]; manteado de barro [C], De la Peña Santos 1992: 379; cubierta cónica vegetal [R, la más aceptada]).
 
 ### 4a `obra_tarea_hecha` · `kWorkTaskDone`
-1. «Ya están {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
+1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
 2. «Hemos acabado {parte}. Ahora toca {falta}.»
 3. «Acabamos {parte}. Va saliendo.»
-4. «Ya no falta {parte}. Lo siguiente, {falta}.»
+4. «Eso de {parte} ya está. Lo siguiente, {falta}.»
 5. «Hoy hemos dejado listo lo de {parte}.»
 6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.»
 
@@ -366,6 +371,7 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 4. «Dormimos donde podemos hasta tener cubierta otra vez.»
 5. «La casa está abierta por arriba. Con el frío que viene…» (*solo en otoño*)
 6. «Hay que juntar {material} para la cubierta, y deprisa.»
+7. «Ahora toca empezar otra vez por arriba.»
 
 ### 4e `obra_postes` · `kWorkCondition` 3 (postes torcidos; §5.4 no lo cita, pero el núcleo lo registra)
 1. «Los postes se han torcido. La casa se nos viene abajo.»
@@ -441,14 +447,14 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 ## 6. Lo que vio alguien en un encargo (tema 6)
 
 ### 6a `encargo_visto` · `kErrandBack` con línea vista (`{visto}`)
-1. «Mira lo que vi: {visto}»
-2. «Te cuento lo que vi {cuando_dia}. {visto}»
+1. «Mira lo que vi: {visto}» (*si: primera_vez*)
+2. «Te cuento lo que vi {cuando_dia}. {visto}» (*si: primera_vez*)
 3. «{visto} Lo vi con mis propios ojos.»
 4. «{visto} Por si te sirve.»
-5. «Antes de que se me olvide: {visto}»
+5. «Antes de que se me olvide: {visto}» (*si: primera_vez*)
 6. «Vengo de {lugar}. {visto}»
 7. «{visto}» (*callada*)
-8. «No te lo vas a creer. {visto}» (*habladora*)
+8. «No te lo vas a creer. {visto}» (*si: primera_vez*; *habladora*)
 - Las frases de muestra de §5.6 (el jabalí del regato, el vado río abajo) no son marcos sino **líneas vistas**: si se quieren, van a `zonas.json` como líneas de su sitio (ver §11, punto 5).
 
 ### 6b `zona_resiente` · `kZoneChanged` (P515)
@@ -512,6 +518,7 @@ Según el tipo de zona (se suman a las generales):
 4. «Todos pusimos lo nuestro en {fiesta}. {los_de}, casi nada.»
 5. «Que {los_de} den tan poco en {fiesta} dice mucho de ellos.»
 6. «Se notó lo que trajeron {los_de} a {fiesta}: poco.»
+7. «Si todos dieran como {los_de}, no habría habido {fiesta}.»
 - [C sobre el texto] Estrabón III 3, 7 habla de banquetes con los parientes; que cada casa ponga su parte es [R] (biblia `cooperacion-y-conflicto.md`, ocasiones de banquete).
 
 #### 7h–7l · «Lo que ha pasado» (67) de los conflictos de dentro (P792–P794; vigencia 14 días)
@@ -527,7 +534,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.» (*con_queja*) [R: responde la casa del pastor, biblia §9.5]
 7. «El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.» (*sin_queja*)
 8. «No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.» (*sin_queja*)
-9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*sin_queja*)
+9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*si: primera_vez*; *sin_queja*)
 10. «El ganado de {los_de} se metió en el sembrado de {los_de_ofendida}. Con razón se quejan.» (*pariente_ofendida*)
 11. «{los_de_ofendida} se han quejado a {los_de}, y hacen bien: les pisaron el sembrado.» (*pariente_ofendida*)
 12. «Si fuera mi sembrado, yo también me quejaría.» (*pariente_ofendida*)
@@ -543,7 +550,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Nos hemos quejado a {los_de}: nos comen la tierra de {sitio} poco a poco.» (*con_queja*)
 7. «{los_de} se han metido en lo nuestro en {sitio}. En casa dicen que lo dejemos estar.» (*sin_queja*)
 8. «No queremos reñir por la linde, pero {los_de} se pasan.» (*sin_queja*)
-9. «No lo vayas contando: la linde de {sitio} la han movido {los_de}.» (*sin_queja*)
+9. «No lo vayas contando: la linde de {sitio} la han movido {los_de}.» (*si: primera_vez*; *sin_queja*)
 10. «{los_de_ofendida} y {los_de} andan mal por la linde de {sitio}.» (*pariente_ofendida*)
 11. «{los_de_ofendida} dicen que {los_de} les quitan tierra en {sitio}. Yo los creo.» (*pariente_ofendida*)
 12. «Lo de la linde de {sitio} lo sabe todo el castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
@@ -559,7 +566,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Ya les hemos dicho a {los_de} que lo de {fiesta} no lo dejamos pasar.» (*con_queja*)
 7. «Lo que dijo {persona} en {fiesta}… En casa dicen que fue la cerveza y que lo dejemos.» (*sin_queja*) [C sobre el texto: Estrabón III 3, 7, la cerveza (*zythos*) / DEBATIDO su alcance]
 8. «No vamos a ir a {casa} por unas palabras. Pero dolieron.» (*sin_queja*)
-9. «Entre tú y yo: {persona} se pasó en {fiesta}.» (*sin_queja*)
+9. «Entre tú y yo: {persona} se pasó en {fiesta}.» (*si: primera_vez*; *sin_queja*)
 10. «En {fiesta}, {persona} les faltó a {los_de_ofendida}. Hacen bien en no dejarlo pasar.» (*pariente_ofendida*)
 11. «{los_de_ofendida} están dolidos con {los_de} por lo de {fiesta}.» (*pariente_ofendida*)
 12. «En {fiesta} lo oyó medio castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
@@ -575,7 +582,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Se lo hemos dicho a {los_de}: no es justo quedarse con todo lo de {muerto}.» (*con_queja*)
 7. «Del ganado de {muerto} no hemos visto nada. En casa dicen que lo dejemos, que bastante pena hay.» (*sin_queja*)
 8. «No es momento de reñir con {los_de}. Pero algo de lo de {muerto} nos tocaba.» (*sin_queja*)
-9. «No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.» (*sin_queja*)
+9. «No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.» (*si: primera_vez*; *sin_queja*)
 10. «{los_de_ofendida} esperaban algo del ganado de {muerto}, y {los_de} no les han dado nada.» (*pariente_ofendida*)
 11. «{los_de_ofendida} tienen razón: {muerto} también era de los suyos.» (*pariente_ofendida*)
 12. «Lo del ganado de {muerto} va a traer cola entre {los_de_ofendida} y {los_de}.» (*pariente_ofendida*)
@@ -589,7 +596,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Hemos ido a {casa} por lo de la leña. A ver si cambian.» (*con_queja*)
 7. «{los_de} gastan mucha leña y traen poca. En casa dicen que por leña no se riñe.» (*sin_queja*)
 8. «No lo vamos a decir en voz alta, pero la leña que traemos nosotros la queman {los_de}.» (*sin_queja*)
-9. «Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.» (*sin_queja*)
+9. «Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.» (*si: primera_vez*; *sin_queja*)
 10. «{los_de_ofendida} no paran de ir a por leña, y {los_de} la queman.» (*pariente_ofendida*)
 11. «Con razón se quejan {los_de_ofendida}: {los_de} queman lo que traen otros.» (*pariente_ofendida*)
 12. «Lo de la leña de {los_de} lo sabe todo el castro. {los_de_ofendida} se han cansado.» (*pariente_ofendida*)

@@ -410,6 +410,15 @@ public:
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
     // Loads taken from a settlement's pile today (derived, not saved).
     Fixed pile_taken(SettlementId settlement) const noexcept;
+    // The works that needed loads of the pile today and did not find them (derived, not
+    // saved nor hashed; conversacion.md §12.3, P923): the work, its task (index in
+    // ConstructionData::tasks) and the first material of the pile it needed.
+    struct PileShort {
+        WorkId work = kNoWork;
+        std::uint8_t task = 0;
+        std::uint8_t material = 0;
+    };
+    std::span<const PileShort> pile_short() const noexcept { return pile_short_; }
 
     // Switches the construction on for `settlement` today: every house opens its
     // hut with part of it done (P37) and sleeps as P314 says. Call it after the
@@ -515,6 +524,7 @@ private:
     const ConflictSystem* conflicts_ = nullptr;
     // Loads taken from the pile today, by settlement (derived, cleared each day).
     std::vector<std::pair<SettlementId, Fixed>> pile_today_;
+    std::vector<PileShort> pile_short_;
     std::vector<SettlementId> settlements_;  // sorted
     std::vector<Work> works_;                // index = id - 1
     std::vector<PersonState> people_;        // index = PersonId - 1

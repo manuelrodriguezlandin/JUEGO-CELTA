@@ -92,6 +92,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         return data;
     }
     data.life = std::move(life.data);
+    TalkLoadResult talk = load_talk(data_dir + "/charla.json", *agenda.data);
+    if (!talk) {
+        data.error = talk.error;
+        return data;
+    }
+    data.life->talk = std::move(talk.data);
     ZonesLoadResult zones = load_zones(data_dir + "/zonas.json", *agenda.data);
     if (!zones) {
         data.error = zones.error;
@@ -176,6 +182,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.zones = static_cast<ZonesSystem*>(
         world.add_system(std::make_unique<ZonesSystem>(*data.zones, setup.agenda, setup.demography)));
     setup.zones->set_needs(setup.needs);
+    setup.life->set_zones(setup.zones);
     setup.zones->set_skills(setup.skills);
     setup.zones->set_assembly(setup.assembly);
     setup.zones->set_food(setup.food);

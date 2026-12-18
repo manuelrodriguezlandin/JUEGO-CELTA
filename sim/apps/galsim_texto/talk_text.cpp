@@ -1,0 +1,364 @@
+// The chats with a topic of "Una vida" in words (M2, conversacion.md §2, §12.4):
+// the phrase of the bank with its gaps filled from the simulation, the three
+// answers, the replies, and what the led person knows and has promised.
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <ostream>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/life.hpp"
+#include "galsim/skills.hpp"
+#include "galsim/talk.hpp"
+#include "galsim/zones.hpp"
+#include "text_game.hpp"
+
+namespace galsim::text {
+namespace {
+
+void replace_all(std::string& text, std::string_view from, std::string_view to) {
+    for (std::size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) {
+        text.replace(at, from.size(), to);
+    }
+}
+
+// {parte} and {falta} are nouns («el armazón»), not the task's verb (conversacion-frases.md §0).
+std::string task_noun(std::string_view id, const std::string& name) {
+    struct Noun {
+        std::string_view id;
+        std::string_view noun;
+    };
+    static constexpr Noun kNouns[] = {
+        {"replanteo", "el replanteo"}, {"desbroce", "el desbroce"}, {"agujeros_zanja", "los agujeros de los postes"},
+        {"cortar_postes", "los postes"}, {"levantar_armazon", "el armazón"}, {"recoger_cubierta", "el brezo de la cubierta"},
+        {"atar_cubierta", "la cubierta"}, {"cortar_varas", "las varas"}, {"tejer_paredes", "las paredes"},
+        {"sacar_barro", "el barro"}, {"mantear", "el barro de las paredes"}, {"suelo_hogar", "el suelo y el hogar"},
+        {"puerta", "la puerta"}, {"abrigo_ramas", "las ramas"}, {"abrigo_armar", "el armazón del abrigo"},
+        {"abrigo_cubrir", "la cubierta del abrigo"},
+    };
+    for (const Noun& n : kNouns)
+        if (n.id == id) return std::string(n.noun);
+    return name.empty() ? std::string("una parte") : name;
+}
+
+std::string lower1(std::string text) {
+    if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
+    return text;
+}
+
+std::string upper_first(std::string text) {
+    if (text.empty()) return text;
+    // The phrases are UTF-8: the accented capitals the bank can start with.
+    static const std::pair<std::string_view, std::string_view> kAccents[] = {
+        {"á", "Á"}, {"é", "É"}, {"í", "Í"}, {"ó", "Ó"}, {"ú", "Ú"}, {"¿", "¿"}};
+    for (const auto& [lo, up] : kAccents) {
+        if (text.rfind(lo, 0) == 0) return std::string(up) + text.substr(lo.size());
+    }
+    if (text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    if (text.rfind("¿", 0) == 0 && text.size() > 2 && text[2] >= 'a' && text[2] <= 'z') {
+        text[2] = static_cast<char>(text[2] - 'a' + 'A');
+    }
+    return text;
+}
+
+constexpr std::string_view kCrops[] = {"la escanda", "la cebada", "el mijo", "el panizo", "las habas"};
+constexpr std::string_view kChores[] = {"", "la siembra", "la siembra del mijo", "la siega", "la cosecha del mijo",
+                                        "la bellota", "la matanza"};
+
+}  // namespace
+
+std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string text) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::span<const Person> all = w.people().all();
+    const LifeSystem::TalkFact& f = line.fact;
+    const auto person = [&](PersonId id) -> const Person* { return id != kNobody && id <= all.size() ? &all[id - 1] : nullptr; };
+    const Person* about = person(f.about);
+    const bool female = about != nullptr && about->sex == Sex::Female;
+    const auto house_words = [&](PersonId member) {
+        const PersonId head = member != kNobody ? house_head(member) : kNobody;
+        return head != kNobody ? plain_name(head) : std::string("otra casa");
+    };
+    const PersonId house = f.house != kNobody ? f.house : f.about;
+    replace_all(text, "{los_de}", "los de " + house_words(house));
+    replace_all(text, "{casa}", "la casa de " + house_words(house));
+    replace_all(text, "{persona}", about != nullptr ? plain_name(f.about) : std::string("alguien"));
+    replace_all(text, "{otra_persona}", f.other != kNobody ? plain_name(f.other) : std::string("otra persona"));
+    replace_all(text, "{madre}", f.other != kNobody ? plain_name(f.other) : std::string("la madre"));
+    replace_all(text, "{pareja}", f.other != kNobody ? plain_name(f.other) : std::string("su pareja"));
+    replace_all(text, "{o|a}", female ? "a" : "o");
+    replace_all(text, "{el|ella}", female ? "ella" : "él");
+    replace_all(text, "{lo|la}", female ? "la" : "lo");
+    replace_all(text, "{el|la}", female ? "la" : "el");
+    replace_all(text, "{criatura}", female ? "una niña" : "un niño");
+    replace_all(text, "{fuera}", "los de otro castro");
+    if (text.find("{pariente_suyo}") != std::string::npos && about != nullptr) {
+        const Person* mother = person(about->mother);
+        const bool m = mother != nullptr && !mother->is_dead();
+        replace_all(text, "{pariente_suyo}", m ? "madre" : "padre");
+    }
+    replace_all(text, "{pariente}", "tu pariente");
+    if (f.source == talk_source::kHarvest && f.value >= 0 && (f.value & 0xFF) < static_cast<std::int64_t>(std::size(kCrops))) {
+        replace_all(text, "{cultivo}", std::string(kCrops[static_cast<std::size_t>(f.value & 0xFF)]));
+        // {como}: r in permille (P923), with the thresholds of cosecha_buena / cosecha_mala.
+        if (copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
+            const TalkParams& tp = copy_systems_.life->data().talk->params;
+            const std::int64_t permille = f.value >> 8;
+            replace_all(text, "{como}", permille >= (tp.harvest_good * Fixed::from_int(1000)).floor_int() ? "bien" : permille <= (tp.harvest_bad * Fixed::from_int(1000)).floor_int() ? "poco" : "justo");
+        }
+    }
+    replace_all(text, "{como}", "lo suyo");
+    if (f.source == talk_source::kChore && f.value > 0 && f.value < static_cast<std::int64_t>(std::size(kChores))) {
+        replace_all(text, "{faena}", std::string(kChores[static_cast<std::size_t>(f.value)]));
+    }
+    const std::int64_t days = w.days_elapsed() - f.day;
+    replace_all(text, "{cuando_dia}", days <= 0 ? "hoy" : days == 1 ? "ayer" : "hace unos días");
+    replace_all(text, "{cuando}", "mañana");
+    replace_all(text, "{dias}", days <= 2 ? "dos días" : days == 3 ? "tres días" : days <= 7 ? "unos días" : "muchos días");
+    // Zones: the place and the seen line.
+    const ZonesSystem* zones = copy_systems_.zones;
+    if (zones != nullptr) {
+        const ZonesData& zd = zones->data();
+        if (f.source == talk_source::kErrandSeen) {
+            const auto line_code = static_cast<std::size_t>((static_cast<std::uint64_t>(f.value) >> 16) & 0xFFFFU);
+            if (line_code < zd.seen.size()) replace_all(text, "{visto}", zd.seen[line_code].text);
+            const auto place = static_cast<std::size_t>((static_cast<std::uint64_t>(f.value) >> 8) & 0xFFU);
+            if (place < agenda_->data().places.size()) replace_all(text, "{lugar}", lower1(agenda_->data().places[place].name));
+        }
+        if (f.source == talk_source::kZoneChanged) {
+            const Zone* z = zones->zone(static_cast<ZoneId>(f.value & 0xFFFFFFFF));
+            if (z != nullptr && z->site < zd.sites.size()) replace_all(text, "{lugar}", lower1(zd.sites[z->site].name));
+        }
+        if (f.source == talk_source::kErrandNo) {
+            const auto errand = static_cast<std::size_t>(f.value & 0xFF);
+            replace_all(text, "{a_encargo}", errand < zd.errands.size() ? "a " + lower1(zd.errands[errand].name) : std::string("al encargo"));
+        }
+    }
+    replace_all(text, "{lugar}", "el monte");
+    replace_all(text, "{visto}", "algo en el monte.");
+    replace_all(text, "{a_encargo}", "al encargo");
+    // The work: what was done and what is missing; the roof lost.
+    if (copy_systems_.construction != nullptr) {
+        const ConstructionData& cd = copy_systems_.construction->data();
+        // Event 18 and 9b carry the task index + 1.
+        if (f.source == talk_source::kAskWork && f.value >= 1 && static_cast<std::size_t>(f.value) <= cd.tasks.size()) {
+            const auto open = static_cast<std::size_t>(f.value - 1);
+            replace_all(text, "{falta}", task_noun(cd.tasks[open].id, cd.tasks[open].name));
+        }
+        if (f.source == talk_source::kTaskDone && f.value >= 1 && static_cast<std::size_t>(f.value) <= cd.tasks.size()) {
+            const auto done = static_cast<std::size_t>(f.value - 1);
+            const std::string part = task_noun(cd.tasks[done].id, cd.tasks[done].name);
+            // «Ya están {parte}» agrees with a singular part.
+            if (part.rfind("el ", 0) == 0 || part.rfind("la ", 0) == 0) replace_all(text, "están {parte}", "está {parte}");
+            replace_all(text, "{parte}", part);
+            // What is missing: the first later task that needs this one (same building).
+            std::string missing = "lo último";
+            for (std::size_t j = done + 1; j < cd.tasks.size(); ++j) {
+                const std::vector<std::uint8_t>& needs = cd.tasks[j].needs;
+                if (std::find(needs.begin(), needs.end(), static_cast<std::uint8_t>(done)) != needs.end()) {
+                    missing = task_noun(cd.tasks[j].id, cd.tasks[j].name);
+                    break;
+                }
+            }
+            replace_all(text, "{falta}", missing);
+        }
+    }
+    replace_all(text, "{parte}", "una parte");
+    replace_all(text, "{falta}", "lo que queda");
+    if (f.source == talk_source::kDamage) {
+        const std::int64_t pm = f.value & 0xFFFFFFFF;
+        replace_all(text, "{cuanto_techo}", pm < 300 ? "un trozo de techo" : pm < 700 ? "medio techo" : "casi todo el techo");
+    }
+    replace_all(text, "{material}", "brezo");
+    if (f.source == talk_source::kSkill && skills_ != nullptr) {
+        static const std::pair<std::uint8_t, std::string_view> kTrades[] = {
+            {skill_code::kSpeech, "habla bien delante de todos"}};
+        std::string trade = "trabaja";
+        for (const auto& [code, words] : kTrades) {
+            if (f.value == code) trade = std::string(words);
+        }
+        if (trade == "trabaja") {
+            const std::vector<SkillDef>& defs = skills_->data().skills;
+            if (f.value >= 0 && static_cast<std::size_t>(f.value) < defs.size()) {
+                trade = "sabe de " + lower1(defs[static_cast<std::size_t>(f.value)].name);
+            }
+        }
+        replace_all(text, "{oficio}", trade);
+    }
+    if (f.source == talk_source::kWorkDeclined) {
+        static constexpr std::string_view kWhy[] = {"", "Ya tenemos casa", "Ya estamos con la nuestra", "Nuestra cubierta aguanta",
+                                                    "No vemos la prisa", "No sabe lo bastante",
+                                                    "Sin techo y con el invierno encima, no paramos", "Ya dormimos bajo techo"};
+        const auto why = static_cast<std::size_t>(f.value);
+        replace_all(text, "{motivo}", why < std::size(kWhy) ? std::string(kWhy[why]) : std::string("No podemos"));
+    }
+    if (f.source == talk_source::kNeglected) {
+        const auto slot = static_cast<std::size_t>(static_cast<std::uint64_t>(f.value) >> 32);
+        replace_all(text, "{franja_pasada}", slot == 0 ? "ayer por la mañana" : slot == 1 ? "ayer por la tarde" : "ayer por la noche");
+        const auto act = static_cast<std::size_t>(f.value & 0xFF);
+        const AgendaData& ad = agenda_->data();
+        replace_all(text, "{tarea}", act < ad.activities.size() ? lower1(ad.activities[act].name) : std::string("la faena"));
+    }
+    if (f.source == talk_source::kBrokenPromise) {
+        replace_all(text, "{compromiso}", f.value == promise_kind::kVisit  ? "venir a verlos"
+                                          : f.value == promise_kind::kWork ? "echarnos una mano en la obra"
+                                          : f.value == promise_kind::kReap ? "ayudarnos a segar"
+                                                                           : "traernos leña");
+    }
+    replace_all(text, "{tarea}", "la faena");
+    return upper_first(text);
+}
+
+// The answer words of a chat (§2), by its context: the topic's three, with
+// the variant each template needs (conversacion-frases.md, «Respuestas»).
+std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || answer >= 3) return {};
+    const TalkData& talk = *life->data().talk;
+    const TalkTopicData& topic = talk.topics[line.topic];
+    const TalkAnswer& a = line.fact.with_you ? topic.with_you_answers[answer] : topic.answers[answer];
+    const std::string& key = talk.templates[line.tmpl].key;
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    std::size_t pick = 0;
+    const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
+    switch (line.topic) {
+        case talk_topic::kHarvest: pick = answer == 1 && key != "1b" ? 1 : 0; break;
+        case talk_topic::kIllHungry: {
+            const bool hunger = line.fact.source == talk_source::kShortage || line.fact.source == talk_source::kHungerDays;
+            pick = answer == 0 ? (hunger ? 1 : 0) : answer == 1 ? (holds("tu_casa_encabezas") ? 0 : 1) : (hunger ? 1 : 0);
+            break;
+        }
+        case talk_topic::kLifeEvent:
+            if (answer == 0) pick = key == "3a" ? 0 : key == "3b" ? (holds("hablas_con_la_pareja") ? 2 : 1) : 3;
+            if (answer == 2) pick = key == "3a" ? 0 : key == "3b" ? 1 : 2;
+            break;
+        case talk_topic::kWork: pick = answer == 2 && key != "4a" && key != "4f" ? 1 : 0; break;
+        case talk_topic::kErrand: pick = answer == 2 && key == "6b" ? 1 : 0; break;
+        default: break;
+    }
+    pick = std::min(pick, a.texts.size() - 1);
+    return talk_fill(line, a.texts[pick].text);
+}
+
+// The reply to an answer, if it has one (the first whose condition holds).
+std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || answer >= 3 || line.fact.with_you) return {};
+    const TalkAnswer& a = life->data().talk->topics[line.topic].answers[answer];
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    for (const TalkReply& r : a.replies) {
+        if (r.texts.empty() || !life->talk_holds(w, r.condition, line)) continue;
+        // The death of a child: the told cause of causas_muerte.json (ADR 0030) goes elsewhere; the replies are for adults.
+        return talk_fill(line, r.texts[(static_cast<std::size_t>(w.days_elapsed()) + line.who) % r.texts.size()]);
+    }
+    return {};
+}
+
+std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || line.tmpl >= life->data().talk->templates.size()) return {};
+    const TalkTemplate& t = life->data().talk->templates[line.tmpl];
+    if (line.text >= t.texts.size()) return {};
+    std::string said = talk_fill(line, t.texts[line.text].text);
+    std::string out;
+    if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
+    if (cuts) {
+        out = name_of(line.who) + ": «" + said + "»\n ";
+        for (std::size_t a = 0; a < 3; ++a) out += "  " + std::to_string(a + 1) + " " + talk_answer_words(line, a);
+        out += "   (responder " + std::to_string(number + 1) + " <1-3>)";
+    } else {
+        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "» (responder " + std::to_string(number + 1) +
+              " <1-3>, antes de dormir)";
+    }
+    if (options_.details) {
+        out += "\n  [pruebas: tema " + std::to_string(line.topic) + ", plantilla " + t.key + " " + t.id + ", texto " +
+               std::to_string(line.text + 1);
+        const std::uint8_t c = t.texts[line.text].condition;
+        if (c != kNoCondition) out += ", si " + std::string(kTalkConditions[c]);
+        out += line.grade == 1 ? ", lo vio" : ", se dice";
+        out += "]";
+    }
+    return out;
+}
+
+bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream& out) {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !vida()) {
+        out << "Solo en Una vida.\n";
+        return true;
+    }
+    const std::span<const LifeSystem::TalkLine> talks = life->talks();
+    std::size_t number = 0;
+    std::size_t answer = 0;
+    if (rest.size() == 1 && rest[0].size() == 1 && rest[0][0] >= '1' && rest[0][0] <= '3') {
+        // Only the answer: the last chat of this slot or before.
+        bool found = false;
+        for (std::size_t i = 0; i < talks.size(); ++i) {
+            if (talks[i].slot <= slot_ && talks[i].topic != talk_topic::kNone) {
+                number = i;
+                found = true;
+            }
+        }
+        if (!found) {
+            out << "Nadie te ha hablado de nada hoy.\n";
+            return true;
+        }
+        answer = static_cast<std::size_t>(rest[0][0] - '1');
+    } else if (rest.size() == 2 && !rest[0].empty() && rest[0][0] >= '1' && rest[0][0] <= '9' && rest[1].size() == 1 &&
+               rest[1][0] >= '1' && rest[1][0] <= '3') {
+        number = static_cast<std::size_t>(rest[0][0] - '1');
+        answer = static_cast<std::size_t>(rest[1][0] - '1');
+    } else {
+        out << "Así: responder [<n.º de la charla>] <1-3>.\n";
+        return true;
+    }
+    if (number >= talks.size() || talks[number].topic == talk_topic::kNone || talks[number].slot > slot_) {
+        out << "No hay esa charla todavía.\n";
+        return true;
+    }
+    OrderRequest r;
+    r.day = world_.days_elapsed() + 1;
+    r.kind = order_kind::kTalkAnswer;
+    r.target = led_;
+    r.params = {static_cast<std::int64_t>(number), static_cast<std::int64_t>(answer + 1), 0, 0};
+    const LifeSystem::TalkLine line = talks[number];
+    if (!decide(r, out)) return true;
+    out << "Le dices: «" << talk_answer_words(line, answer) << "»\n";
+    const std::string reply = talk_reply(line, answer);
+    if (!reply.empty()) out << plain_name(line.who) << ": «" << reply << "»\n";
+    return true;
+}
+
+void TextGame::show_known(std::ostream& out) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk) {
+        out << "Solo en Una vida.\n";
+        return;
+    }
+    const TalkData& talk = *life->data().talk;
+    out << "Lo que sabes:\n";
+    if (life->known().empty()) out << "  (nada todavía)\n";
+    for (const LifeSystem::Known& k : life->known()) {
+        if (k.tmpl >= talk.templates.size()) continue;
+        out << "  - " << talk.templates[k.tmpl].id << " (" << (k.about != kNobody ? plain_name(k.about) : std::string("el castro"))
+            << "): " << (k.grade == 1 ? "te lo contó quien lo vio, " : k.grade == 2 ? "se dice, " : "contigo, ")
+            << plain_name(k.teller) << "\n";
+    }
+    out << "Lo que has prometido:\n";
+    if (life->promises().empty()) out << "  (nada)\n";
+    for (const LifeSystem::Promise& p : life->promises()) {
+        out << "  - " << (p.kind == promise_kind::kVisit ? "ir a verlos" : p.kind == promise_kind::kWork ? "echar una mano en la obra"
+                          : p.kind == promise_kind::kReap ? "ayudar a segar" : "llevar leña")
+            << ", con " << plain_name(p.with) << (p.day == world_.days_elapsed() + 1 ? ", hoy" : ", mañana")
+            << (p.slot == 0 ? " por la mañana" : p.slot == 1 ? " por la tarde" : " por la noche") << "\n";
+    }
+}
+
+}  // namespace galsim::text
