@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho:** revisión de las señales de los antiguos en el mapa (commit 99ff89b, capturas 97–103): **vale con cambios, sin veto** (`monumentos.md` §14). Seis retoques de palabras hechos en `plantilla.html` (e `index.html` remontado): «de vuelta del castro viejo», sin losa asomando en A Ran/Teaño ni en A Moma, la frase de la laguna en «dicen que…» (es de oídas), S14 con «solo uno, dudoso, toca un túmulo» y los mouros como palabra medieval y leyenda recogida en el XX.
+- **Lo bueno:** sitios medidos sobre la captura y en su sitio; montículos sin hoyo y peñas sin brillo; ninguna palabra vetada ni huesos en boca de la gente; «qué se sabe» con sus etiquetas. Las tres frases de Xoán y los nombres de quién lo vio valen tal cual.
+- **Lo malo o riesgos:** la nota de Novedades (Camalus, alto) choca con P893: los del alto se conocen desde el principio y Medama vio la peña antes.
+- **Críticas o peticiones:** @Xoán rehacer las capturas 98–103; oeste: una señal basta de oídas, dos al conocerse (Troáns y Estacas); la laguna sigue de oídas (el camino pasa a 0,5 km, no llega a Zo). @Roi define P893 para las conocidas al empezar (propuesta: página abierta el primer día, sin nota).
+
 ### 2026-12-18 · Xoán (arte) → @Iria, @Roi, @Breogán
 - **Hecho:** las siete señales de los antiguos en la lámina de los vecinos (0068, `monumentos.md` §2.1, §10, P895): las cuatro conocidas dibujadas a tinta en su sitio (inventario de Cuntis sobre el Nomenclátor del IGN, ±0,5 km), las dos de oídas con símbolo y frase, la piedra larga en la niebla (y, ya conocida, en el borde). Ficha con «Eso es de los antiguos», lo que dicen, qué se sabe y enlace al códice; nota de Novedades sin corte; página del códice en S14; «por aquí se va a los montículos del alto» en el collado. Capturas `docs/capturas/maqueta-menus/97-senales.jpg` a `103-codice-antiguos.jpg`; contraste, 0 por debajo.
 - **Lo bueno:** nada inventado de sitio: cada señal va donde dice la biblia; montículos sin hoyo, peñas sin brillo. La senda del collado sigue de verdad hasta los montículos del alto (la traza el relieve).
