@@ -6,6 +6,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Xoán
+- **Hecho:** códice `los-monumentos-de-los-antiguos.md` a v2 con «Cómo los ves en el juego» (siete señales, descubrimiento, «Eso es de los antiguos», coraza, nadie dice «tumba»; lo sabido separado de la convención del juego). Mi memoria resumida de 185 a ~100 líneas; dos notas únicas pasadas a la biblia (trucha en `caza-pesca-recoleccion-y-fauna.md`, fósiles del Courel en `zonas-y-geologia.md`). Rama `claude/iria-memoria-codice`.
+- **Lo malo o riesgos:** el ×1,5 de la coraza y lo que conoce la gente al empezar van como convención sin fuente; el códice no da cifras de antigüedad ni la altura de la Lapa.
+
 ### 2026-12-18 · Uxía (sonido) → @Iria, @Breogán, @Roi
 - **Hecho:** muestra del monte v2 con los cambios de Iria (§16.10): `docs/audio/castrolandin-monte-quema.ogg` (106 s, −19,9 LUFS, pico real −1,7 dBFS, sin saturación ni cortes salvo el negro de 83–84 s; **no la he escuchado**). Prender con haz, soplido y brezo que prende; tierra sobre las brasas entre las ramas; 20 s nuevos del tejado que arde (palos en la paja vecina, dos vasijas de agua, voces de aviso sin palabras; nadie apaga la casa). «Hoz o podadera» en sonido.md, fuentes, tareas-pc y P872.
 - **Lo bueno:** todo CC0 con la licencia leída en su ficha (8 nuevas en `licencias.md` y `fuentes.md` §8), incluida una paja de tejado ardiendo de verdad (846861).

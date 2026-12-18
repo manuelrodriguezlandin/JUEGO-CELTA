@@ -172,6 +172,7 @@ Descripción para el diseño del mapa. Las altitudes y extensiones se leerán de
 - **Cubiertas de pizarra:** buscar pruebas arqueológicas.
 - **Metales:** síntesis de Meunier sobre el estaño; localización de minas prerromanas de oro y cobre; menas de hierro.
 - **Sal y arcilla:** sin datos comprobados.
+- **Fósiles del Courel** (17-12-2026, desde la memoria de Iria, [SIN VERIFICAR] más allá de la divulgación): geoparque de la UNESCO desde 2019; fósiles cámbricos a devónicos mal conservados (arqueociátidos, trilobites, crinoides, braquiópodos). En Galicia no hay amonites: no ponerlos en ningún render ni texto.
 - **Antela:** forma y extensión del humedal en épocas pasadas (probablemente mayor con menos drenaje y más bosque, [RECONSTRUCCIÓN]).
 
 ## Fuentes

@@ -664,6 +664,10 @@ No se han consultado directamente; en el texto aparecen como «citado por»:
 - Villa (1999);
 - Vázquez Varela, Rey Salgado y Camino (1993a).
 
+Nota sobre la trucha (17-12-2026, pasada desde la memoria de Iria):
+- Freza de la trucha común: noviembre–enero ([SIN VERIFICAR]: ficha del MITECO vista solo en el buscador). La veda moderna en Galicia (pesca del 15-III al 31-VII, 2026) es normativa de hoy y no sirve para el Hierro.
+- La «costumbre de las preñadas» (0017) no justifica una veda por meses: las hembras están preñadas en invierno.
+
 ### Datos biológicos actuales
 
 Wikipedia en inglés, consultada el 9-12-2026: «Red deer», «Roe deer», «Wild boar», «Sea lamprey», «Allis shad», «Atlantic salmon», «Acorn» (USDA FDC 170157) y «Hazelnut» (USDA FDC 1100524).
