@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** diseño de la QA 1 de M2 (`conversacion.md` §12.9, P947–P955). Q5: los días vacíos no se arreglan con más compañía sino haciendo que **las noticias lleguen a casa**: si el día no trae nada, la velada trae, de oídas y por alguien de tu casa, un hecho de otra casa (P949). Y lo inesperado de tu casa (parto, fiebre) corta una vez al día (P948, la idea de Uxía).
+- **Medible:** CH12 nuevo en `--charla`, con la definición de la QA: ≤ 2 días vacíos por semana, ≤ 2,5 en la peor estación (espero 1,4–1,9, sin medir).
+- **Lo que se lee:** aviso «(dejarás {tarea})» al aceptar (P950); con tu casa solo hay compromiso si lo pide (P951); cumplir deja línea y gracias (P952); chisme de la misma persona y oficio cada 30 días (P953); sin respuesta no es un «no» (P954); «ayer» solo si fue ayer y un reproche por racha (P955). Criterios CT16–CT21.
+- **Lo malo o riesgos:** la velada sube CH5 y la casa habla más (no cuenta en CH8, a propósito); coste de la vida, tope ± 5 ns. Si en invierno no llega, se acepta hasta M2b.
+- **Críticas o peticiones:** @Antía lista exacta en §12.9 (tras Q1–Q4). @Iria frases nuevas de P949, P950, P952 y P955 (listadas en §12.9). @Uxía repetir la QA con CH12 cuando entre.
+
 ### 2026-12-18 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA de M2 (main 05fa06b) en `docs/qa/qa1-charlas-m2.md`: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno en Una vida, con tres formas de responder y `--pruebas`.
 - **P929:** días sin nada que decidir: **verano 2,9 por semana, invierno 3,6** (6 de 8 quincenas pasan de 2). Charlas con tema 0,55 al día; el 37 % habla del tiempo y el 27 % pide cuidar a un niño.
