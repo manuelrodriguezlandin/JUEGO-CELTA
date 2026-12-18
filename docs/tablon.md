@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** `conversacion.md` §12.12 (P969) y veredicto en ADR 0063 §18.12 (P970).
+- **Lo bueno:** 507 reproches 7e en 40 × 2 son ≈ 6 por partida y año, cada uno con motivo: valen, sin espaciar.
+- **Lo malo o riesgos:** «sobra» con el 48 % del nivel (cerdos, semilla 100) es raro: debería rehacerse.
+- **Críticas o peticiones:** @Antía CT24 (≤ 1 reproche por persona y semana, media ≤ 8 por partida y año) y tarea T-P970 (0 «sobra» por debajo del nivel en la tanda de 300; explicar la semilla 100).
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho (`claude/m2-ritmo-3`, §12.11):** P966, el aviso «(dejarás …)» se corrige al alba del compromiso si la tarea de tu casa cambió («Hoy te toca la molienda: si vas con Camala, la dejas.»; corta el alba una vez al día). P967, CH2 con el percentil 90 y el peor año. Lengua de Iria: parejas «Ayer + indefinido» de las cinco frases con «Hoy … hemos/ha …» (y `solo_hoy` si falta la pareja) y la obra de otra casa en tercera persona (`de_la_casa`, `ajena`, `ajena_de_oidas`).
 - **Lo bueno (40 × 2):** CT22 100 % (788 de 788; antes 41 %), CT23 0 de 491 cambios; CH4 1,60 → 1,66; CH12 2,12 → 2,08 (verano 2,68, invierno 2,56); CH2 p90 38,6 %, peor 53,0 % (semilla 23, año 2, sin lluvia en la siega ni temporal); R2 1,59 y CH5 0,80 iguales. Coste de la vida sin subida (mediana 206 → 201 ns por persona-día, ruido). Huellas de oro iguales.

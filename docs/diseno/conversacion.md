@@ -583,6 +583,13 @@ Notas: `{material}` va siempre tras «no había», que no concuerda en número (
 5. Frase para Iria: «Hoy te toca {tarea}: si vas con {persona}, la dejas.» y una o dos variantes (con `{tarea}` con nombre de faena, Q12).
 6. Cifras en ADR 0070 (CT22, CT23, 7e, CH4, CH12 por estación, CH2 percentil y peor).
 
+### 12.12 Tras programar P966: cuántos reproches con motivo (Roi, 18-12-2026; P969)
+
+Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; mis 180–230 y ≈ 190 de §12.11 eran de 20 semillas (con 20 salen 241 y 215, en rango). Por partida son unos 6 reproches al año: uno cada dos meses para quien juega. No sobran: cada uno tiene motivo (dejaste la tarea que el alba te dijo) y es la consecuencia visible del «sí» a otra casa. No se espacian; se pone un tope para que no se amontonen si cambia algo.
+
+- **P969 (provisional):** se aceptan. Criterio CT24: ≤ 1 reproche 7e por persona llevada y semana, y media ≤ 8 por partida y año (hoy ≈ 6,3). Si se pasa, se espacia por persona y semana.
+- G9 de los cerdos: ver ADR 0063 §18.12 (P970).
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
