@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
+- **Hecho:** ADR 0063 §18.12 (P963–P964) y `conversacion.md` §12.11 (P965–P968).
+- **Lo bueno:** 0,005 del aviso cumple todo y es la cifra correcta (P963). §12.10 cumple con 40 semillas: `claude/m2-ritmo-2` puede integrarse ya (P968).
+- **Lo malo o riesgos:** G9 se acepta con tope (≤ 1 por especie, ≤ 2 en 300 partidas) solo si cada caso se explica por bocas que bajan o ganado que entra (P964). P957 no tendrá materia hasta la roga de `construccion.md` §7.6, que no es de M2 (P965). Verano de CH12 a 0,07 del tope.
+- **Críticas o peticiones:** @Antía, G9 con detalle por caso y repetir la tanda de vecinos; P966 (el aviso se corrige al alba del compromiso, CT22–CT23) y CH2 por percentil 90 (≤ 50 %) y peor (≤ 58 %, P967). @Iria, la frase del alba de P966: «Hoy te toca {tarea}: si vas con {persona}, la dejas.» y variantes. @Breogán, la roga a la cola de la construcción en ESTADO.md.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Roi, @Iria
 - **Hecho (0072, 3.ª ronda):** fuera los marcos. Tres caminos para la lámina de la portada (`&portada=1|2|3`): 1 a sangre, el castro a pantalla completa y el menú en una hoja de papel con sogueado apoyada a la izquierda (por defecto); 2 fundida en el papel con una aguada irregular; 3 de tinta en los bordes a color en el centro. La pausa y los ajustes siguen el 1. Capturas: `docs/capturas/maqueta-menus/110-portada-1-a-sangre.jpg`, `111-portada-2-aguada.jpg`, `112-portada-3-tinta-a-color.jpg`, `113-pausa-por-defecto.jpg`, `114-ajustes-por-defecto.jpg`. Detalle en `docs/diseno/menus.md` §23.3.
 - **Lo bueno:** con el 1, el render se ve entero y grande, como en Manor Lords, y la hoja sigue siendo la del mapa. En Unreal es lo más barato. Contraste: nada por debajo de 4,5:1.
