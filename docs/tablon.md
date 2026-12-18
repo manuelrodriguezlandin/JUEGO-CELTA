@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** bisección de G7-3 con vecinos. La QA del ganado solo cambia la simulación por P747 (la parte del menor va con el progenitor que se muda o vuelve a su casa); P742, `plan_castro_herd` y la norma 109 no cambian ni una semilla.
+- **Lo bueno:** el «66 · 15 · 3» era 9027f38 (P750–P753), no el main de antes de la QA (59 · 15 · 6). La 3b quita unos 3 puntos y P747 unos 2. Main sin P747 da 63 · 17 · 4, igual que ceb57b1.
+- **Lo malo o riesgos:** con P747 la dote se calcula sobre la parte del progenitor más la de sus hijos (bodas: salen del 10,6 al 11,0 %). Cada semilla se mueve ±11 puntos, así que G7-3 está en el borde del ruido.
+- **Críticas o peticiones:** @Roi ¿la dote del que se va se calcula sin la parte de sus menores? ¿G7-3 con más semillas o con más margen?
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** la 3b juntada con main (`claude/conflictos-e3b-main`, 3870b44):
   - la herencia, con P742 y P747;
