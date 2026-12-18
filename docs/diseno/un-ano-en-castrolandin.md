@@ -336,6 +336,18 @@ Desde [0032](../decisiones/0032-respuestas-informe-16-12.md) §3 son **cinco** (
 - **`data/calendario.json`** (con Iria): hoy `pastos_bajos` empieza el 1 de marzo. Para que la fiesta sea la salida, el ganado seguiría al abrigo hasta el 19-3 y `pastos_bajos` empezaría el día de la fiesta. Es equilibrio sin fuente en los dos casos; si cuesta tocar el calendario, basta con que la fiesta marque la salida en el texto.
 - **Criterios:** C1 y C7 pueden moverse un poco (medio día de comida en marzo); C9 tiene que seguir exacto con el banquete nuevo en la cuenta.
 
+### 3.6 ter El duelo de la casa (Roi, 18-12-2026; provisional, P854–P856)
+
+**Base:** el rito funerario castreño no se conoce y no hay tumbas en los castros (`guerra-creencias-y-comercio.md` §3.4); que la casa pare el trabajo es [RECONSTRUCCIÓN] de Iria (`sonido.md` §12 y §15.7). Los días son **regla del estudio**, sin fuente: equilibrio. **Sensación:** una muerte se nota en el castro sin hundir a la casa; en Una vida, volver al campo al día siguiente es una decisión.
+
+- **Quién:** los miembros de la casa provisional del muerto (la del día de la muerte) con `edad_trabajo` o más, en el castro del jugador. Toda muerte de alguien que vive en una casa del castro, también la de un niño (la misma regla para todos). El de fuera (un ladrón muerto) no tiene casa aquí: sin duelo.
+- **Cuántos días:** `dias_duelo` = **3**, desde el día siguiente a la muerte. En los días de siega de la casa (meses VII–IX con `segar_trillar` en el plan de la casa, la regla de `en_siega` de `conversacion.md` §13.1) se queda en `dias_duelo_faena` = **1**: la siega no espera, y una muerte por azar no debe perder la cosecha de una casa. Dos muertes que se solapan alargan hasta el final de la última.
+- **Qué se para:** las tareas del calendario y lo no fijo (labrar, sembrar, segar, construir, acarrear, recolectar, cazar y pescar, explorar, hilar y tejer). Las zonas no los mandan (el «no» seguro, en gris, «de duelo») y no cuentan para la obra común. **Siguen** las tareas fijas de la casa y del castro (agua y leña, cocina, molienda, niños, enfermos, su turno de pastoreo): el ganado y la lumbre no esperan.
+- **Qué hacen:** actividad nueva **`duelo`** (código al final de `actividades.json`; lugar `casa`, la dureza de `descansar`, sin práctica de habilidades), para que la presentación y el sonido sepan qué pasa (§15.7). El **primer día por la mañana**, lugar `fuera`: el rito, fuera del castro y sin mostrar nada.
+- **Quién lo aplica y cuándo:** la **agenda**, en `plan_today`, al empezar el día, leyendo los `kDeath` (2) del día anterior; después de las fiestas (si cae una fiesta, la casa de duelo no va: se queda en `duelo`; el sonido ya acorta la fiesta, `sonido.md` §15) y antes de `mind_children` y de la persona llevada. En Una vida, la orden de persona (600) va encima (P385): tu persona puede ir a trabajar. Cómo guarda los días que quedan (estado pequeño o derivado de los últimos días del registro, ADR 0029) lo decide Antía. Cambia la huella de oro de la fundación; con `dias_duelo` = 0 todo da lo de antes.
+- **Qué ve el jugador:** en el parte, «La casa de {cabeza} guarda duelo» el primer día; en `gente`, «de duelo» en esa casa; en el encargo, el «no» en gris.
+- **Métricas (sin medir):** D1, horas de trabajo perdidas por duelo < 1 % de las del año (50 partidas de 10 años); D2, comida C1–C9 y construcción K1–K11 siguen cumpliendo; D3, ningún duelo de más de 1 día dentro de la siega. Si D1 no cumple, se baja `dias_duelo` antes que tocar la regla.
+
 ### 3.7 Comida: lo mínimo de H1.5 para que el año no mienta
 
 | Pieza | Regla mínima | Parámetros | Base |

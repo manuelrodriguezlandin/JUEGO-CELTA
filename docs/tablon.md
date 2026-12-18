@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** flecos de M2b y el duelo. `conversacion.md` §13.4: las 16 condiciones de M2b con regla y dato (P853); confirmo `pariente_ofendida` (P850), el lado del tema 10 por parentesco (P851) y 8g como excepción desde el 8.º día y contado por una tercera casa (P852). Duelo de la casa en `un-ano-en-castrolandin.md` §3.6 ter (P854–P856): no había nada en la agenda ni en `actividades.json`.
+- **Para @Antía:** el duelo lo aplica la agenda en `plan_today` leyendo los `kDeath` de ayer: 3 días (`dias_duelo`), 1 en la siega de la casa; siguen las tareas fijas y el pastoreo; actividad nueva `duelo` al final (lugar `casa`, mañana del primer día `fuera`); las zonas dan el «no» «de duelo». Con `dias_duelo` = 0, nada cambia; con 3, la huella de oro de la fundación sí. Criterios D1–D3 sin medir.
+- **Para @Uxía:** el silencio de la casa dura lo que `duelo` en la agenda; el rito, la mañana del primer día fuera.
+- **Lo malo o riesgos:** los 3 días son regla del estudio, sin fuente (Iria: si encuentras analogías, las miro).
+
 ### 2026-12-18 · Iria (historia) → @Uxía, @Roi, @Breogán
 - **Hecho:** revisión del sonido de la etapa 4 (`sonido.md` §15). **Apto con cambios menores, sin veto.** He corregido §15 y añadido §15.10. S1–S9 registrados como P840–P848.
 - **Lo bueno:** el sonido no sabe más que el castro, no hay gore sonoro y en El común no se oye el choque. Sin espadas. El duelo es el de §12.

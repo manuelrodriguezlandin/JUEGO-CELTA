@@ -472,8 +472,32 @@ Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1�
 
 **Por qué:** los conflictos de dentro (3b) anotan «lo que ha pasado» aunque nadie se queje (0063 §12.1.2). Lo que nadie dice en voz alta **solo se puede saber charlando**: es justo lo que la charla debe aportar (información imperfecta) y prepara la etapa 5 (ponerse de parte, 831). Y el ganado de la casa (P692–P694, P741, P747) da noticias del otoño que hoy nadie comenta.
 
-**Tema 7 desde «lo que ha pasado» (67).** Una plantilla por causa de dentro: 7a turnos (causa trabajo, con las frases que ya hay), **7h `ganado_en_sembrado`** (ganado en lo ajeno), **7i `lindes`**, **7j `rina_fiesta`** (injurias), **7k `herencia_reclamada`** y **7l `lena_de_mas`** (leña en lo ajeno). Condiciones nuevas **`con_queja` / `sin_queja`** (`grievance_complained`). Sin queja, solo lo trae alguien de la casa ofendida (lo cuenta en confianza: «Mi padre dice que lo dejemos estar»); con queja, también sus parientes. Vigencia 14 días. Respuestas, las de «entre casas».
+**Tema 7 desde «lo que ha pasado» (67).** Una plantilla por causa de dentro: 7a turnos (causa trabajo, con las frases que ya hay), **7h `ganado_en_sembrado`** (ganado en lo ajeno), **7i `lindes`**, **7j `rina_fiesta`** (injurias), **7k `herencia_reclamada`** y **7l `lena_de_mas`** (leña en lo ajeno). Condiciones nuevas **`con_queja` / `sin_queja` / `pariente_ofendida`** (`grievance_complained` y quién habla; §13.4, P850). Sin queja, solo lo trae alguien de la casa ofendida (lo cuenta en confianza: «Mi padre dice que lo dejemos estar»); con queja, también sus parientes, con sus propias frases («les», no «nos»). Vigencia 14 días. Respuestas, las de «entre casas».
 
 **Tema 10 `pleito`, «Un pleito entre casas» (código 10, al final).** De los sucesos 52, 54, 55 y 68 de escala A (y, con los vecinos, 61 y 62). Plantillas: **10a `pleito_abierto`**, **10b `pleito_arreglado`** (arreglo, compensación, deslinde), **10c `pleito_sin_arreglo`** (se apaga, juramento, ruptura), **10d `pleito_a_golpes`** (pelea, sin detalles de heridas), **10e `casa_apartada`** (68 al empezar), **10f `casa_se_va`** (se va); y, cuando los vecinos estén en el texto (etapa 4), **10g `robo_ganado`** (62 a una casa nuestra) y **10h `robo_vecinos`** (62 con sujeto 0, noticia). Inesperado; **corta si tu casa es una de las dos**. Quién: de una de las dos casas × 2, pariente de una × 1,5. Peso 1,3; vigencia: abierto, mientras dure y 7 días; cerrado, 14. Respuestas: 1 «¿Y vosotros de parte de quién estáis?» → **sabes** de qué lado está su casa; 2 «Que lo arreglen entre parientes» → confianza +1 si su casa es parte (dentro del tope); 3 «No me meto» (por defecto) → nada. Nada de esto mueve el conflicto en M2.
 
 **Ganado de la casa.** **1k `matanza_corta`** (75 del castro: se rehace el rebaño, se mata menos) y **1l `matanza_larga`** (76: sobran cabezas), vigencia 7 días desde el día de la selección o la matanza; coletilla de 3b **`con_dote`** (74 de salida el día de la unión: «se lleva unas cabras»; sin cifras, la especie con palabras); **8g `chisme_herencia`** (73 con `kToKin` o `kToCastro`: el ganado de un muerto fue a una casa que no es la de siempre; nunca la parte de un menor, P747).
+
+### 13.4 Las 16 condiciones de M2b (Roi, 18-12-2026; P850–P853)
+
+Mismo formato que §13.1. «Casa» es la casa provisional de quien habla el día de la charla (`provisional_households`); la casa de un suceso es la de su miembro anotado ese día. Todas leen el suceso fuente que la vida apuntó en su lista corta (§12.3), copiado el día del suceso: nada recorre a la población.
+
+| Condición | Regla exacta (umbral) | Dato del núcleo | Estado |
+|---|---|---|---|
+| `con_queja` | El 67 tiene `grievance_complained` **y** quien habla vive en la casa ofendida (sujeto del 67) | suceso 67, `conflict_value::grievance_complained` | Hay |
+| `sin_queja` | El 67 sin queja; la plantilla solo la trae alguien que vive en la casa ofendida (con otro, el par no es candidato) | ídem | Hay |
+| `pariente_ofendida` | El 67 con queja y quien habla **no** vive en la casa ofendida pero es pariente de algún miembro con `kinship` ≤ 4 (suma de generaciones, como la herencia de P692) | suceso 67, `kinship` (solo los miembros de esa casa) | Hay |
+| `pastor_nino` | `{pastor}` (`grievance_who` de la causa ganado) tiene menos de `pastor_nino_edad` el día del suceso | `ConflictParams::herder_child_age`, `People` | Hay |
+| `con_dote` | Hay un 74 con `kOut` de esa persona el mismo día de su unión (`kUnion`) | suceso 74 | Hay |
+| `con_pago` | 54 con desenlace `kCompensation` y causa que no es lindes | `conflict_value::outcome_of`, causa del 52/54 | Hay |
+| `deslinde` | 54 con `kCompensation` y causa `kCauseBorders` | ídem | Hay |
+| `arreglo_herencia` | 54 con `kAgreement` o `kCompensation`, causa `kCauseInheritance` **y** un 55 de escala A de ese conflicto (mueve una cabeza) | sucesos 54 y 55 | Hay |
+| `se_apaga` / `juramento` / `ruptura` | 54 con `kFadeAway` / `kOath` / `kBreak` | `outcome_of` | Hay |
+| `herencia_pariente` / `herencia_castro` | 73 con `kToKin` / `kToCastro` (nunca la parte de un menor, P747: el núcleo no la anota) | suceso 73, `herd_value` | Hay |
+| `apartada_con_ninos` | La casa apartada (sujeto del 68 con valor 1) tiene hoy algún miembro de menos de `edad_trabajo` | suceso 68, casa provisional | Hay |
+| `lado_propio` | Quien habla vive en una de las dos casas del conflicto (sujeto u objeto del 52) | suceso 52 | Hay |
+| `sin_lado` | Ni `lado_propio` ni una casa con más parentesco que la otra (regla del lado, abajo) | suceso 52, `kinship` | Hay |
+
+**El lado de la respuesta 1 del tema 10 (P851).** Si quien habla no es de ninguna de las dos casas, su casa «está con» la de las dos que tiene el parentesco más cercano con ella: para cada una, la menor suma de generaciones de `kinship` entre un adulto de la casa de quien habla y un miembro de esa casa (≤ 4). Gana la de menor suma; si empatan, o ninguna llega a 4, `sin_lado`. Se calcula una vez, al salir la réplica (unas 5 × 5 llamadas a `kinship`). `{lado}` es «los de {cabeza}» de esa casa. Es lo que se **sabe** (§7.2) y lo que leerá ponerse de parte (831) en la etapa 5.
+
+**8g y §5.8 (P852).** 8g es la única excepción a «nunca sobre una muerte»: no sale hasta el 8.º día desde la muerte (la vigencia de 10 días cuenta desde ahí) y nunca lo cuenta nadie de la casa del muerto ni de la que recibe. Sin una palabra de cómo murió.
