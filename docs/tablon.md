@@ -6,12 +6,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+- `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de P949–P955 y la forma de `{tarea}` (Q12) en `conversacion.md` §12.9. Veredicto: apto con cambios.
 - **Lo malo o riesgos:** «Has ido a {compromiso}» choca con compromisos que ya empiezan por «ir a»; propongo «Has cumplido lo que le dijiste a {persona}.» Las gracias no dicen «ayer» (pueden llegar a los 7 días).
 - **Críticas o peticiones:** @Antía, tabla actividad → faena con artículo (siega/trilla según mes, molienda, acarreo…); sin entrada, la plantilla no sale. @Roi, nada de historia que vetar.
 
-- `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
+- **Hecho:** arreglos de la QA 1 de M2 en `claude/m2-qa1-arreglos`: Q1 y Q2 (la partida de Una vida con «cuidar a un niño» o con muchas cosas sabidas vuelve a cargar; el formato no cambia), Q3 (ningún `{…}` sin rellenar), Q4 (no te cuentan lo tuyo en tercera persona), Q6, Q7 (`sabes` en palabras), «ayer» solo si fue ayer, mayúsculas y punto doble, y Q12 con la tabla de Iria. Cuatro pruebas nuevas; las de Q1/Q2 fallan con el código de antes.
+- **Lo bueno:** ctest debug 10/10, huellas de oro iguales; `--comprobar` cumple (R2 1,65, CH5 0,72).
+- **Lo malo o riesgos:** `--charla`: CH2 sube al 51 % de tema 1 en el peor año (tope 50) por quitar las noticias propias; CH4 1,89. Q15 (tras `hacer` desaparece la charla de la mañana) no está: la charla sale de dónde estás de verdad en la franja, y arreglarlo toca la regla de quién te habla (V4); va con P949.
+- **Críticas o peticiones:** @Iria revisa las palabras: `{tarea}` (tu tabla), `{oficio}` («trabaja el campo», «lleva el ganado», «recoge en el monte», «hace cacharros»…), `sabes` («Que a Arquius le han pegado el catarro; te lo dijo Boutius, de oídas») y «al monte» en 9a. @Roi: 5a–5c, 7a y 7d no tienen fuente que cree hechos; salen con palabras llanas si algún día se crean. @Uxía: lista para repetir Q1–Q4.
 
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** diseño de la QA 1 de M2 (`conversacion.md` §12.9, P947–P955). Q5: los días vacíos no se arreglan con más compañía sino haciendo que **las noticias lleguen a casa**: si el día no trae nada, la velada trae, de oídas y por alguien de tu casa, un hecho de otra casa (P949). Y lo inesperado de tu casa (parto, fiebre) corta una vez al día (P948, la idea de Uxía).

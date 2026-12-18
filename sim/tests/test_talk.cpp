@@ -2,6 +2,8 @@
 
 #include <doctest.h>
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -191,4 +193,83 @@ TEST_CASE("Talk: after the first cut, a chat cuts only if it is grave or its top
         CHECK(cut <= static_cast<std::size_t>(s.life->data().params.chats_that_cut) + 3U);
     }
     MESSAGE("second cuts by an unexpected topic: " << seconds);
+}
+
+// QA 1 of M2 (Q1, Q2): the old load refused the promises of M2 (kLoad, kMind) and
+// asked 4 bytes more per fact and per thing known than save() writes, so a game
+// with those promises, or with a long list of facts, could not be loaded (and the
+// text, which rebuilds the day from a save, could not prepare it). The test above
+// saves once, on a day without either, so it never saw it. Here she says yes to
+// everything and the game is saved and loaded every day.
+TEST_CASE("Talk: saving and loading every day with every kind of promise and long lists goes on identical") {
+    FoundingSetup a = life_game(7);
+    FoundingSetup b = life_game(77);
+    std::array<std::size_t, promise_kind::kLast + 1> kinds{};
+    std::size_t most_facts = 0;
+    std::size_t most_known = 0;
+    for (int d = 0; d < 300; ++d) {
+        for (int n = 0; n < 3; ++n) {
+            OrderRequest r;
+            r.day = a.world->days_elapsed() + 1;
+            r.kind = order_kind::kTalkAnswer;
+            r.target = a.life->led();
+            r.params = {n, 1, 0, 0};
+            (void)a.world->submit_order(r);
+        }
+        a.world->step_days(1);
+        for (const LifeSystem::Promise& p : a.life->promises()) {
+            REQUIRE(p.kind <= promise_kind::kLast);
+            ++kinds[p.kind];
+        }
+        most_facts = std::max(most_facts, a.life->facts().size());
+        most_known = std::max(most_known, a.life->known().size());
+        const std::vector<std::byte> bytes = a.world->save();
+        INFO("day " << a.world->days_elapsed() << ", facts " << a.life->facts().size() << ", known "
+                    << a.life->known().size() << ", promises " << a.life->promises().size());
+        REQUIRE(b.world->load(bytes));
+        REQUIRE(b.world->state_hash() == a.world->state_hash());
+    }
+    MESSAGE("open promises by kind (day-count): load " << kinds[promise_kind::kLoad] << ", mind " << kinds[promise_kind::kMind]
+                                                       << "; most facts " << most_facts << ", most known " << most_known);
+    CHECK(kinds[promise_kind::kMind] > 0);
+    CHECK(kinds[promise_kind::kLoad] > 0);
+    CHECK(most_facts >= 20);
+    // Going on from the last load: the same days, the same hash.
+    for (int d = 0; d < 30; ++d) {
+        a.world->step_days(1);
+        b.world->step_days(1);
+    }
+    CHECK(b.world->state_hash() == a.world->state_hash());
+}
+
+// QA 1 of M2 (Q4): nobody tells her her own news in the third person («Reburra ha
+// parido» to Reburra), and another house does not tell her of her own house's
+// illness, hunger or gossip as of «los de <her house>».
+TEST_CASE("Talk: her own news and her house's are not told to her as someone else's") {
+    std::size_t lines = 0;
+    for (const std::uint64_t seed : {7ULL, 42ULL}) {
+        FoundingSetup s = life_game(seed);
+        for (int d = 0; d < 300; ++d) {
+            s.world->step_days(1);
+            const PersonId led = s.life->led();
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                if (l.topic == talk_topic::kNone || l.fact.with_you) continue;
+                ++lines;
+                const std::uint8_t src = l.fact.source;
+                const bool personal = src == talk_source::kCatarro || src == talk_source::kInBed || src == talk_source::kHungerDays ||
+                                      src == talk_source::kExhaustion || src == talk_source::kExhaustedAgain ||
+                                      src == talk_source::kBirth || src == talk_source::kUnion || src == talk_source::kDeath ||
+                                      src == talk_source::kContagion || src == talk_source::kSkill ||
+                                      src == talk_source::kErrandNo || src == talk_source::kErrandSeen || src == talk_source::kNoHelp;
+                INFO("seed " << seed << ", day " << s.world->days_elapsed() << ", source " << int{src});
+                if (personal) CHECK((l.fact.about != led && l.fact.other != led));
+                if ((l.topic == talk_topic::kIllHungry || l.topic == talk_topic::kGossip) && l.fact.house != kNobody &&
+                    s.agenda->household_of(l.fact.house) == s.agenda->household_of(led)) {
+                    CHECK(s.agenda->household_of(l.who) == s.agenda->household_of(led));
+                }
+            }
+        }
+    }
+    MESSAGE("chats with a topic checked: " << lines);
+    CHECK(lines > 100);
 }

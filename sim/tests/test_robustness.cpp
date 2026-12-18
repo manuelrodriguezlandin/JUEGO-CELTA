@@ -1167,8 +1167,21 @@ TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)"
     routine.kind = order_kind::kPersonRoutine;
     routine.params = {1, 0, 0, 0};
     REQUIRE(original.submit_order(routine) != kNoOrder);
-    original.step_days(40);
+    // QA 1 of M2: saying yes to every chat, so the block carries M2's facts, things
+    // known and promises (kLoad and kMind among them) for the mutations to hit.
+    for (int d = 0; d < 120; ++d) {
+        for (int n = 0; n < 3; ++n) {
+            OrderRequest answer;
+            answer.day = original.days_elapsed() + 1;
+            answer.kind = order_kind::kTalkAnswer;
+            answer.target = led;
+            answer.params = {n, 1, 0, 0};
+            (void)original.submit_order(answer);
+        }
+        original.step_days(1);
+    }
     REQUIRE(setup.life->has_state());
+    CHECK_FALSE(setup.life->facts().empty());
     const std::vector<std::byte> save = original.save();
     // The life block is the last blob.
     const std::string name(setup.life->name());

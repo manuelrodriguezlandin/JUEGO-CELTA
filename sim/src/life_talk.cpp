@@ -452,6 +452,30 @@ std::uint8_t LifeSystem::second_voice(const TalkFact& fact, PersonId speaker, st
     return kSecondVoice;
 }
 
+namespace {
+// Sources whose fact is about a person (`about`, and `other` the second one): told
+// to that person, they would be her own news in the third person (QA 1 of M2, Q4).
+// The rest use `about` as the reference of a house (harvest, shortage, work...).
+bool is_personal_source(std::uint8_t source) {
+    switch (source) {
+        case talk_source::kCatarro:
+        case talk_source::kInBed:
+        case talk_source::kHungerDays:
+        case talk_source::kExhaustion:
+        case talk_source::kExhaustedAgain:
+        case talk_source::kBirth:
+        case talk_source::kUnion:
+        case talk_source::kDeath:
+        case talk_source::kContagion:
+        case talk_source::kSkill:
+        case talk_source::kErrandNo:
+        case talk_source::kErrandSeen:
+        case talk_source::kNoHelp: return true;
+        default: return false;
+    }
+}
+}  // namespace
+
 // The weight of the pair (speaker, fact), or 0 if she cannot bring it (§3, §5).
 // What depends only on who speaks (§4): her house × mult_casa, a close kin × mult_pariente,
 // and her talkativeness; once per speaker and draw.
@@ -477,6 +501,17 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
     const std::int64_t age = age_of(world, speaker, today);
     if (age < (t.topic == talk_topic::kGossip ? kChildAge : kTellAge)) return Fixed::zero();
     if (speaker == fact.about && t.topic != talk_topic::kErrand && t.topic != talk_topic::kHarvest) return Fixed::zero();
+    // QA 1 of M2 (Q4): nobody tells her her own news in the third person («Reburra ha
+    // parido» to Reburra): a fact about her (or with her as the second person) only
+    // comes as «contigo»; and her own house's illness, hunger or gossip is not told to
+    // her by another house as news of «los de <her house>».
+    if (!fact.with_you) {
+        if (is_personal_source(fact.source) && (fact.about == led_ || fact.other == led_)) return Fixed::zero();
+        if ((t.topic == talk_topic::kIllHungry || t.topic == talk_topic::kGossip) && fact.house != kNobody &&
+            same_house(fact.house, led_) && !same_house(speaker, led_)) {
+            return Fixed::zero();
+        }
+    }
     const TalkTopicData& topic = talk.topics[t.topic];
     Fixed w = fact.with_you ? topic.with_you_weight : topic.weight;
     const std::int64_t span = fact.with_you ? topic.with_you_validity_days : topic.validity_days;

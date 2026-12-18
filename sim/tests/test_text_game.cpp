@@ -12,12 +12,15 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
+#include "galsim/talk.hpp"
 #include "galsim/food.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
@@ -1027,4 +1030,87 @@ TEST_CASE("QA 1 of 3b (C1, C13): Una vida tells the conflicts of her house at ni
     }
     CHECK(output.find("Mañana hay asamblea; tu casa vota con su cabeza.") != std::string::npos);
     CHECK(output.find("si quieres proponer algo, «soltar»") == std::string::npos);
+}
+
+// QA 1 of M2 (Q3): every phrase of charla.json (the chats, the answers and the
+// replies), filled as the player reads it, keeps no «{…}» gap, whatever the
+// fact carries (a value of 0, small values, «contigo» or not).
+TEST_CASE("QA 1 of M2 (Q3): no phrase of the chats keeps a gap after filling it") {
+    text::GameOptions o = options(7);
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    REQUIRE(game->execute("elegir 1", out));
+    for (const char* c : {"seguir", "seguir", "seguir", "seguir", "dormir", "dormir"}) REQUIRE(game->execute(c, out));
+    const LifeSystem* life = game->life_for_test();
+    REQUIRE(life != nullptr);
+    REQUIRE(life->data().talk);
+    const TalkData& talk = *life->data().talk;
+    std::vector<PersonId> people;
+    for (const PersonId id : game->world().people().living()) {
+        if (id != game->led()) people.push_back(id);
+    }
+    REQUIRE(people.size() >= 2);
+    std::size_t phrases = 0;
+    const auto check = [&](const LifeSystem::TalkLine& line, const std::string& text) {
+        const std::string filled = game->talk_fill_for_test(line, text);
+        ++phrases;
+        CHECK_MESSAGE(filled.find('{') == std::string::npos, text << " -> " << filled);
+        CHECK_MESSAGE(filled.find('}') == std::string::npos, text << " -> " << filled);
+    };
+    for (std::size_t t = 0; t < talk.templates.size(); ++t) {
+        const TalkTemplate& tm = talk.templates[t];
+        for (const std::int64_t value : {std::int64_t{0}, std::int64_t{1}, std::int64_t{3}}) {
+            for (const bool with_you : {false, true}) {
+                LifeSystem::TalkLine line;
+                line.who = people[0];
+                line.topic = tm.topic;
+                line.tmpl = static_cast<std::uint8_t>(t);
+                line.fact.source = tm.source;
+                line.fact.tmpl = static_cast<std::uint8_t>(t);
+                line.fact.with_you = with_you;
+                line.fact.about = people[1];
+                line.fact.house = people[1];
+                line.fact.other = people[0];
+                line.fact.value = value;
+                line.fact.day = game->world().days_elapsed() - 1;
+                for (const TalkText& x : tm.texts) check(line, x.text);
+                const TalkTopicData& topic = talk.topics[tm.topic];
+                for (const TalkAnswer& a : with_you ? topic.with_you_answers : topic.answers) {
+                    for (const TalkText& x : a.texts) check(line, x.text);
+                    for (const TalkReply& r : a.replies) {
+                        for (const std::string& x : r.texts) check(line, x);
+                    }
+                }
+            }
+        }
+    }
+    MESSAGE("phrases filled: " << phrases);
+    CHECK(phrases > 1000);
+}
+
+// QA 1 of M2 (Q1, Q2), as Uxía played them: saying yes to mind a child, and a
+// long list of facts, must let the day be prepared and the game be saved and loaded.
+TEST_CASE("QA 1 of M2 (Q1, Q2): a promise to mind a child and long lists still prepare the day and load") {
+    for (const auto& [seed, card, days] : {std::tuple{7, "elegir 1", "dias 105"}, std::tuple{42, "elegir 3", "dias 103"}}) {
+        text::GameOptions o = options(static_cast<std::uint64_t>(seed));
+        o.founding.mode = play_mode::kLife;
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::ostringstream out;
+        game->intro(out);
+        for (const char* c : {card, days, "seguir", "dormir", "responder 1 1", "seguir", "dormir", "seguir", "dormir"}) {
+            REQUIRE(game->execute(c, out));
+        }
+        INFO("seed " << seed);
+        CHECK(out.str().find("No puedo preparar el día") == std::string::npos);
+        const std::vector<std::byte> bytes = game->save();
+        const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(o, bytes, error);
+        REQUIRE_MESSAGE(loaded != nullptr, error);
+        CHECK(loaded->world().state_hash() == game->world().state_hash());
+    }
 }
