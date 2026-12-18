@@ -125,6 +125,9 @@ struct Game {
     // or the offence's head) since the autumn before, apart.
     std::array<std::int64_t, kS> rebounds_back{};
     std::uint8_t back_since_autumn = 0;
+    std::uint64_t seed = 0;
+    // P729: whole heads taken out by the houses that left by a conflict.
+    std::array<std::int64_t, kS> left_by_conflict{};
 };
 
 double weighted(const HouseFood& h) {
@@ -236,6 +239,9 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                 died = true;
             }
             if (e.kind == event_kind::kMove && event_kind::move_origin(e.value) == castro) moved = true;
+            if (e.kind == event_kind::kHerdDowry && herd_value::how(e.value) == herd_value::kLeft) {
+                for (std::size_t k = 0; k < kS; ++k) g.left_by_conflict[k] += herd_value::heads(e.value, k);
+            }
             if (e.kind == event_kind::kMove && e.object == castro && event_kind::move_origin(e.value) != castro) arrived = true;
             if (e.kind == event_kind::kHerdRebuild && e.object == castro) {
                 for (std::size_t k = 0; k < kS; ++k) {
@@ -415,7 +421,7 @@ bool announce(std::uint64_t seed, std::int32_t years, Announced& a) {
         ++a.autumns;
         const auto told = static_cast<std::uint8_t>(kSelected & ~said_limit);
         a.matched += (kept & told) == said_rebuild && (surplus & told) == said_surplus ? 1 : 0;
-        for (std::size_t k = 0; k < kS; ++k) a.at_limit[k] += (said_limit >> k) & 1U;
+        for (std::size_t k = 0; k < kS; ++k) a.at_limit[k] += (static_cast<unsigned>(said_limit) >> k) & 1U;
         pending = false;
     }
     return true;
@@ -589,6 +595,7 @@ int main(int argc, char** argv) {
     const auto play_all = [&](Mode mode, std::int32_t y, std::vector<Game>& out) {
         for (std::int64_t s = 1; s <= seeds; ++s) {
             Game g;
+            g.seed = static_cast<std::uint64_t>(s);
             if (!play(static_cast<std::uint64_t>(s), y, mode, g)) return false;
             out.push_back(std::move(g));
         }
@@ -700,6 +707,23 @@ int main(int argc, char** argv) {
                                       n > 0 && mean >= 0.8 && under == 0);
             }
         }
+        std::printf("\n");
+        // The games below 25 % (seed, species) and what the houses that left
+        // by a conflict took out (P729), to tell the thefts from the exits.
+        std::printf("  partidas < 25 %% (semilla: especie y cabezas sacadas por casas que se fueron por un conflicto):");
+        std::array<std::int64_t, kS> left_all{};
+        for (const Game& g : games) {
+            for (std::size_t k = 0; k < kS; ++k) left_all[k] += g.left_by_conflict[k];
+            if (g.empty) continue;
+            for (std::size_t k = 0; k < kS; ++k) {
+                if (g.species_per_mouth[k] < 0.25) {
+                    std::printf(" %llu: %s (%lld);", static_cast<unsigned long long>(g.seed), kNames[k],
+                                static_cast<long long>(g.left_by_conflict[k]));
+                }
+            }
+        }
+        std::printf("\n  cabezas sacadas por casas que se fueron por un conflicto, en todas las partidas:");
+        for (std::size_t k = 0; k < kS; ++k) std::printf(" %s %lld", kNames[k], static_cast<long long>(left_all[k]));
         std::printf("\n");
         add_rebounds(games);
         std::printf("\n");

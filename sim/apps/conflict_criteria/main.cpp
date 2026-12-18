@@ -670,7 +670,7 @@ int main(int argc, char** argv) {
         verdict("CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
                 pct(calm.open_break_games, calm.games) <= 30.0);
         verdict("CF1 conflictos al año (A 2,7–4,1 con y sin vecinos; B <= 3; C 0,2–1)", cf1);
-        verdict("CF2 reparto de causas (A y B a ±5 puntos)", cf2);
+        verdict("CF2 reparto de causas (A y B a ±5 puntos; herencia A 2–8 %, P758)", cf2);
         verdict("CF3 A desenlaces (±5 puntos; apartar 1–4 %, se va <= 1 %)", cf3a);
         verdict("CF4 A sin pelea (>= 90 %)", no_fight >= 90.0);
         verdict("CF5 con suceso de origen (67, 62 o 54 de una pelea)", calm.traced == calm.conflicts && alone.traced == alone.conflicts);
