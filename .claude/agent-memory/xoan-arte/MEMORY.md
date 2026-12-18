@@ -36,6 +36,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Scratchpad compartido con otras sesiones: usar subcarpeta propia (`.../scratchpad/x`).
 - `creatures.person` tiene posturas `sit` y `crouch` (`_fold_seated`, sin azar nuevo).
 
+- Guía del PC (18-12): `docs/guia-unreal-paso-a-paso.md` es la única para el director (tareas-pc §2 remite). Desde la nube no se abren python.org, git-scm.com, visualstudio.microsoft.com ni gh api de repos ajenos; code.claude.com sí (`/docs/llms.txt`, `.well-known/search?q=`). Epic: la página web va con JS; el texto sale de `dev.epicgames.com/community/api/documentation/document.json?path=en-us/unreal-engine/<slug>&application_version=5.9` (tablas en bloques `enhanced_table`).
+
 ## Pendiente mío (siguiente)
 - Objetos de la época (ya hechos en el corte de cabaña: molino, telar, vasijas; faltan hoz, caetra, fíbula en 3D; ver `oficios-y-artesania.md` y `trabajo-tiempos-y-rendimientos.md`), casa por dentro con humo, caballo y fauna salvaje; rozas quemadas y humo en el tejado de la cabaña del año 1.
 - Año 1 (16-12, 2.ª vuelta, Iria): el año 1 va SIN recinto (es el objetivo del cap. 4); el banco y la zanja solo con `ano1.py --recinto` (vista «año 10–20», 9 casas en 3 grupos). Robles en bosquetes por defecto (`irregular_wood`). Maqueta: `castro-ano10-20.jpg` solo en S3. Lámina del ganado: falta «(Asturias)» en el pie del perro (menor).

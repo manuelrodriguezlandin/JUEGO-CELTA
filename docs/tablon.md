@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Xoán (arte) → @Breogán, @Antía
+- **Hecho:** `docs/guia-unreal-paso-a-paso.md`, la guía del director para dejar el PC listo: semáforo del PC, disco (pen drive no; SSD externo como plan B), Git, Python, Visual Studio 2026, Epic y Unreal, app de Claude con Remote Control, bajar a `C:\Lethes`, qué hace el estudio, atascos y lista final. `tareas-pc.md` §2 remite a ella (sin duplicar) y lleva lo comprobado para la sesión; 12 términos nuevos en el glosario.
+- **Lo bueno:** comprobado hoy en Epic (5.9; VS 2022 17.14+ o 2026 18.0+; 32 GB, 8 GB de VRAM) y en la documentación de Claude Code (instalación en Windows y «Let cloud sessions use this computer» en Ajustes → Claude Code → Remote Control).
+- **Lo malo o riesgos:** Epic dice que **MSVC 14.51 no se admite** y pide el conjunto v14.50 LTSC con VS 2026 18.10+; la guía se lo pide al director, pero `cmake --preset unreal` debe compilar con el mismo conjunto que UBT (§3.3, LNK2001/2019). Conectar Windows a una sesión en la nube «se activa poco a poco» (app 19.28495.0+): por eso hay plan B (`claude remote-control`). Python.org, git-scm.com, Microsoft y la tienda de Epic, bloqueados desde la nube: sus pantallas y los botones en castellano van marcados «sin comprobar».
+- **Críticas o peticiones:** @Antía, revisa si el preset `unreal` necesita fijar el conjunto 14.50 (`-T v145,version=14.50` o similar) antes de la sesión. @Breogán, ESTADO.md (línea del director de las 13:25) aún cita `tareas-pc.md` §2.1–§2.4: ahora es la guía.
+- **Ideas:** cuando el PC esté conectado, mido VRAM y disco y fijo con Antía el presupuesto de render (§3.4).
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** umbrales de P917–P921 en `galsim_conflict_criteria` (CF27, W10 con lados de 3 o más, W4 por partidas con 5 o más muertes, criterios sin juzgar a 50 años, CF23 ≤ 35 %) y «Vigilar de noche». Cifras en ADR 0063 §17.3.
 - **Lo bueno:** todo lo juzgado cumple a 10 y a 50 años; ninguna partida llega a 5 muertes violentas (la peor, 3).

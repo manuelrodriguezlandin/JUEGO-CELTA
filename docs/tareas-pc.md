@@ -46,45 +46,18 @@ Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-eng
 
 ## 2. ⏳ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
 
-**Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–3 h el día de la sesión. Las descargas, mejor el viernes por la noche, porque son muchos GB.
+**Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–4 h de instalaciones (casi todo esperar descargas) y 2–3 h de sesión del estudio.
 
-**Comprobado el 16-12-2026** en las páginas oficiales de Epic: [requisitos](https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine) y [Visual Studio](https://dev.epicgames.com/documentation/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine). La última versión con tabla de compatibilidad es la **5.8**; la documentación ya lleva el rótulo 5.9. Ese día se instala la más nueva que el lanzador dé como estable.
+**Pasos para ti: [`guia-unreal-paso-a-paso.md`](guia-unreal-paso-a-paso.md)** (Xoán, 18-12-2026). Es la guía completa y la única que se mantiene: qué PC sirve (semáforo), el disco (unos 300 GB en SSD; un pen drive no sirve), los cinco programas en orden con «cómo sé que ha ido bien» y «si falla», bajar el proyecto a `C:\Lethes`, conectar la carpeta por Remote Control, qué hace el estudio después y qué hacer si te atascas. Aquí solo queda lo que necesita la sesión del estudio.
 
-### 2.1 Antes de empezar (5 minutos)
-1. **Espacio:** unos **300 GB libres** en un disco SSD. Unreal ocupa del orden de 100–150 GB y Visual Studio unos 40–60 GB; son estimaciones del estudio, porque Epic no da la cifra. Si hay dos discos, usad el más rápido.
-2. **Cuentas** (las creáis vosotros; el estudio no crea cuentas):
-   - una cuenta de **Epic Games**, gratis, para descargar Unreal;
-   - tu cuenta de **Claude**, para abrir Claude Code en ese PC;
-   - tu cuenta de **GitHub** (ya la tienes), solo si el estudio tiene que subir cambios desde ese PC. Para descargar el proyecto no hace falta, porque es público.
-3. **Windows 11** al día (Windows Update) y el controlador de la tarjeta gráfica al día (NVIDIA App o AMD Software).
+**Para la sesión del estudio en el PC (comprobado el 18-12-2026 en Epic y en la documentación de Claude Code):**
+- Unreal: la documentación ya es de la **5.9**; Visual Studio 2022 17.14+ o **2026 18.0+** para 5.8 y 5.9. MSVC mínimo 14.44.35211, recomendado **14.50.35723+**; **14.51 no se admite**: con VS 2026 18.10 o posterior hay que añadir el conjunto de herramientas v14.50 LTSC (`Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`; la guía se lo pide al director). Windows SDK 10.0.22621 mínimo, 10.0.26100 recomendado. Ojo con §3.3 (LNK2001/LNK2019): el preset `unreal` debe compilar con el mismo conjunto de herramientas que use UBT; si la versión por defecto es la 14.51, forzar la 14.50 también en CMake.
+- Epic recomienda 32 GB de RAM, 8 GB de VRAM y 4 núcleos (12–16 para compilar con soltura); no da cifra de disco. La caché local de datos derivados va por defecto a la carpeta de usuario de C: desde 5.4.
+- Python: python.org recomienda ahora el *Python install manager* (`py`, `python`, `pymanager`); el instalador clásico deja de publicarse con la 3.16. `tools/*.py` vale con `python` o `py`.
+- Conectar un Windows a una sesión en la nube (Remote Control, «Let cloud sessions use this computer») pide Claude Desktop 19.28495.0+ en x64 y **se está activando poco a poco**; si no sale, plan B `claude remote-control` en `C:\Lethes` (guía §5.3). En Windows los comandos van sin sandbox.
 
-### 2.2 Instalar, en este orden (sobre todo esperar descargas)
-1. **Git para Windows**: https://git-scm.com/download/win. Siguiente, siguiente… dejando las opciones por defecto; ya trae Git LFS.
-2. **Python 3**: https://www.python.org/downloads/. En la primera pantalla, marca **«Add python.exe to PATH»**.
-3. **Visual Studio 2026 Community** (gratis): https://visualstudio.microsoft.com/. Epic lo recomienda para el desarrollo general; con la 5.8 vale también la 2022 versión 17.14 o posterior. En el instalador marca estas cargas de trabajo:
-   - **Desarrollo de juegos con C++**, y en su lista de la derecha, **Unreal Engine installer** y **Windows 11 SDK** (el más nuevo);
-   - **Desarrollo para el escritorio con C++** (trae CMake);
-   - **Desarrollo de escritorio de .NET**.
-4. **Epic Games Launcher**: https://store.epicgames.com/download. Entra con la cuenta de Epic, ve a **Unreal Engine → Biblioteca → +** y elige la versión estable más nueva (5.8 o posterior). En **Opciones**, deja marcados *Core Components*, *Starter Content* y *Templates and Feature Packs*. *Editor symbols for debugging* es opcional y ocupa mucho.
-5. **Claude Code**: sigue la guía oficial de instalación para Windows de la documentación de Claude Code. Para trabajar con el estudio, lo más cómodo es instalar también la **app de escritorio de Claude**.
-
-### 2.3 Bajar el proyecto (2 minutos)
-Abre **PowerShell** (botón de Inicio, escribe «PowerShell») y copia estas dos líneas. Una ruta corta como `C:\Lethes` evita problemas de Unreal con las rutas largas.
-
-```powershell
-git clone https://github.com/manuelrodriguezlandin/JUEGO-CELTA.git C:\Lethes
-cd C:\Lethes
-```
-
-### 2.4 El día de la sesión: dos formas de trabajar
-- **a ★ El estudio trabaja desde aquí en ese PC.** En la app de escritorio de Claude, añade la carpeta `C:\Lethes` en *Ajustes → Claude Code → Remote Control*, o ejecuta `claude remote-control` en PowerShell dentro de `C:\Lethes`. Después escribe aquí «el PC está listo»: el estudio pide permiso para usar esa carpeta (lo apruebas tú) y sigue con la misma memoria y el mismo equipo.
-- **b Una sesión nueva en ese PC:** en PowerShell, dentro de `C:\Lethes`, escribe `claude`, entra con tu cuenta y dile: «Empieza por docs/tareas-pc.md».
-
-### 2.5 Lo que hará el estudio esa tarde (no tienes que hacer nada)
-1. Medir el PC (§1) y fijar los objetivos de fotogramas por segundo.
-2. Compilar el núcleo con Visual Studio y pasar sus pruebas (`cmake --preset unreal`, `ctest --preset unreal`), y medir su coste (§3.1).
-3. Crear el proyecto de Unreal en `game/`, conectar el núcleo (§3) y abrir una primera escena: el cerro de Castrolandín con el relieve real (§5) y gente simulada moviéndose.
-4. Apuntar aquí lo que haya salido y lo que falte.
+### 2.5 Lo que hará el estudio esa tarde
+Medir el PC (§1), compilar el núcleo y sus pruebas con el preset `unreal` y medir su coste (§3.1), compilar y abrir el editor (primera compilación de sombreadores, 20–60 min), primera escena de Castrolandín con gente simulada (§3.2) y apuntar aquí lo que salga. Lo que tiene que hacer el director mientras tanto está en la guía, §6.
 
 ### 2.6 También en tu PC, aunque sea menos potente (17-12, a raíz de 0052)
 - **Se puede.** En tu PC el estudio puede:
@@ -94,7 +67,7 @@ cd C:\Lethes
 
   Todo con la calidad gráfica en «baja». En el PC de tu hermano se quedan el aspecto final y la medición de la fluidez. Lo que se haga en uno llega al otro por GitHub.
 - **Antes de nada**, mira los datos de tu PC con los pasos del §1 (procesador, memoria, gráfica con su VRAM y disco libre) y pásaselos al estudio. Con menos de 16 GB de RAM o 4 GB de VRAM, Unreal irá muy justo.
-- **Después**, los mismos pasos del §2.1 al §2.4 en tu PC. La carpeta puede ser `C:\Lethes` o la que tengas sitio para ella, en un disco con al menos 150 GB libres (Unreal y Visual Studio ocupan mucho).
+- **Después**, los mismos pasos de [`guia-unreal-paso-a-paso.md`](guia-unreal-paso-a-paso.md) en tu PC. La carpeta puede ser `C:\Lethes` o la que tengas sitio para ella, en un disco con al menos 150 GB libres (Unreal y Visual Studio ocupan mucho).
 
 ## 3. ⏳ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
 

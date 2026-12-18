@@ -48,6 +48,18 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Quixel Megascans / Poly Haven:** bibliotecas de rocas, suelos, plantas y objetos escaneados de la realidad con fotografía. Megascans se distribuye en Fab, la tienda de Epic; Poly Haven es CC0, libre del todo.
 - **Mapa (o árbol) de habilidades:** esquema de las ventajas que una persona puede ir eligiendo a medida que sube de nivel en un oficio o habilidad; cada elección abre unas y cierra otras.
 - **Modelo epidemiológico SEIR:** forma clásica de simular una epidemia contando a cada persona como susceptible (puede enfermar), expuesta (contagiada, aún sin síntomas), infectada (enferma y contagiosa) o recuperada (curada, con o sin inmunidad). En *Lethes* se aplicará persona a persona, con los contactos reales de la simulación.
+- **SSD, NVMe y HDD:** un SSD es un disco sin piezas móviles, muy rápido leyendo y escribiendo muchos archivos pequeños; NVMe es el tipo de SSD más rápido, que va pinchado en la placa. HDD es el disco duro mecánico de siempre, con un plato que gira: funciona, pero Unreal va muy lento en él. Un pen drive no sirve para Unreal (`guia-unreal-paso-a-paso.md` §2).
+- **RAM y VRAM:** la RAM es la memoria de trabajo del PC; la VRAM, la memoria propia de la tarjeta gráfica, donde caben las texturas y el terreno. Son las dos cifras que más limitan a Unreal.
+- **Controlador (driver):** el programa que hace funcionar una pieza del PC, como la tarjeta gráfica. Unreal pide tenerlo al día.
+- **PowerShell:** la ventana de Windows en la que se escriben órdenes (fondo oscuro, línea que empieza por `PS C:\…>`). *Developer PowerShell for VS* es la misma ventana con el compilador de Visual Studio ya preparado.
+- **PATH:** lista de carpetas en las que Windows busca los programas que se escriben en PowerShell. Si un programa no está en ella, sale «no se reconoce como nombre de un cmdlet».
+- **Git y Git LFS:** Git es el programa que baja el proyecto y guarda su historial de cambios; Git LFS es su extensión para archivos grandes (modelos, texturas).
+- **Python:** lenguaje de programación en el que están las herramientas del estudio (`tools/`).
+- **Visual Studio, carga de trabajo y conjunto de herramientas:** Visual Studio es el programa de Microsoft con el que se compila el C++ del juego y de Unreal (la edición Community es gratis para particulares). Una carga de trabajo (*workload*) es un paquete de piezas que se marca con una casilla al instalarlo; el conjunto de herramientas (*toolset*, p. ej. MSVC v14.50) es la versión concreta del compilador, que debe ser una que admita Unreal.
+- **SDK (kit de desarrollo):** conjunto de piezas que hace falta para construir programas de una plataforma; el SDK de Windows 11, para Windows.
+- **Caché de sombreadores y de datos derivados (DDC):** Unreal «precocina» cómo se dibuja cada material en esta tarjeta gráfica y lo guarda para no repetirlo. La primera vez tarda mucho (20–60 min) y luego lee y escribe miles de archivos pequeños; por eso pide un SSD.
+- **Epic Games Launcher:** el programa de Epic con el que se baja e instala Unreal Engine; también avisa de sus actualizaciones.
+- **Remote Control (Claude):** forma de que una conversación de Claude (en la web, el móvil o en la nube) use una carpeta de un ordenador concreto. Así el estudio trabaja en el PC de Unreal desde la conversación de siempre; el director aprueba la carpeta.
 
 ## Términos del estudio y de diseño
 
