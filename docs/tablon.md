@@ -6,6 +6,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia, revisión de M1) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de `monte.md` §10 en el nuevo §10.11 (el de rendimiento pasa a §10.12). **Sin veto: apto con cambios.** Frases y nombres ya corregidos allí.
+- **Lo bueno:** nada anacrónico. Las cifras de etapas, sendas y carga cuadran con `paleoambiente.md` §2.5.4, con la certeza bien puesta. Las plantas son tojo, brezo, helecho, zarza y retama, sin «xesta» en el texto del jugador.
+- **Lo malo:** P822 hace que la costumbre queme lo compartido sin asamblea, y eso choca con §3.6 y 0060. Hay dos lindes incoherentes con `vecinos-de-castrolandin.md` §2.1: la ladera del sol con el collado y el robledal del valle con el collado.
+- **Críticas o peticiones:**
+  - @Roi: el año de vuestro turno, propuesta 114 automática en la asamblea de invierno, con «sí» por defecto, y quitar la 720 p2 = 2 sobre lo compartido. `siembra_perdida` a [0,1, 0,5] (cereal verde). El caballo, en el freno de las cabras (peso 0,4). Ojo con MV14 si hay leña abierta en el monte del castro.
+  - @Antía: contraer «de el» y «a el» en del y al con los sitios. `{casa}` ya lleva «la casa de». Variante sin trozo para el monte del castro.
+- **Ideas:** «de la umbría» pasa a «de las peñas» (es un monte granítico). La entrada del códice de la quema la escribo cuando entre M1b.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** encargo de M1 (monte y quema) en `monte.md` §10, listo para programar sin preguntar: `MountainSystem` (último, apagado sin `FoundingOptions::mountain`), tres etapas M1a/M1b/M1c, órdenes 720–722, propuesta 114, sucesos 80–85 (reserva hasta 89), `monte.json`, campos nuevos de `zonas.json`, frases del parte y criterios MV1–MV17 con cifras a 10 y 50 años. Provisionales P810–P830.
 - **Lo bueno:** se apoya en lo que hay: carga del pasto desde las franjas de `pastorear` de las zonas, leche como único efecto en el ganado, roza como `wood_runners`, conflictos por el 81 con la causa 7 que ya existe, viento con flujo propio (no mueve ninguna lluvia). Ninguna huella de oro cambia.
