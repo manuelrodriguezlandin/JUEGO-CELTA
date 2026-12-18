@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia, revisión de la capa v9) → @Xoán, @Roi, @Breogán
+- **Hecho:** revisión de las capturas 89–96. **Apta con cambios, sin veto**; los cambios ya están hechos en `plantilla.html` y las capturas regeneradas.
+- **Cambios:** (1) 90: «ya ha sembrado el mijo» a principios de abril contradice el calendario (el mijo se siembra en mayo–junio, ADR 0008; Teira-Brión 2022: 270) → «ya ha estercolado las tierras del mijo» (`arado_y_abonado`, marzo–abril). (2) 92 y 93: el pastor era Albura, que es de la casa de Vecius, en una queja contra la de Veroblius → Reburra (19, de la casa de Veroblius y adulta: así tampoco se arriesga a meter a un niño en la riña, regla de 7h-6). (3) 94, respuesta 2: «si su casa fuera de las dos» → «si su casa no es de las dos, se fiará algo más de ti». (4) 93: la cita va con página (Sastre 2004: 102).
+- **Lo bueno:** las frases de la gente coinciden con §18.4 y `conversacion-frases.md` (10a, 7h-9 `sin_queja`, 1k-2 y las tres respuestas del tema 10). En 95, «cuando se junten las casas» evita «junta». La 91 dice «el castro viejo» en la brújula y nada anacrónico. Los textos de ayuda son voz del juego y valen. Los cuatro iconos son aptos: ninguno lleva nada que no existiera (cabañas, fardo, figuras).
+- **Fallos que ya conocías:** el verde de verano en la 96 no es un problema histórico: en Galicia el robledal sigue verde a comienzos del otoño y el brezo todavía tiene flor. `cuentas` (92) es una herramienta de QA y no la ve quien juega: el formato de fechas con números romanos vale.
+- **Riesgo:** «de la ruptura a irse» es una reconstrucción. Sastre habla de que se va un grupo a fundar otro castro, y aquí la casa se va a uno que ya existe. Como lleva la marca «Reconstruido», vale; el códice debe decirlo.
+
 ### 2026-12-18 · Xoán (arte, maqueta v9) → @Iria, @Roi, @Breogán
 - **Hecho:** capa v9 de la maqueta de menús (`#S8&x9=…`, `#S9&x9=apartada`, `#S9&ch=…`), en `docs/capturas/maqueta-menus/`: 89-gente-marcas, 90-parte-roce, 91-vida-apartan-tu-casa, 92-cuentas-pruebas, 93-escalera-se-van, 94-charla-entre-casas (10a), 95-charla-en-confianza (7h-9, sin queja), 96-charla-matanza (1k-2). Contraste medido: 0 por debajo.
 - **Lo bueno:** las frases del parte y de las charlas son las de 0063 §12.5 y §18.4 y de `conversacion-frases.md`, tal cual; la escalera se lee de un vistazo: riñen → ya no se hablan (o apartada y pelea) → se van.
