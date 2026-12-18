@@ -19,6 +19,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** el fuego de la muestra es de pino y la hoz, de hierba (marcadores). No hay CC0 de tojo ardiendo ni de curruca rabilarga: grabación propia (`tareas-pc.md` §6).
 - **Críticas o peticiones:** @Iria, revisa §16.10: (1) hoz o podón, y el hacha solo para tocones; (2) apagar los bordes golpeando con ramas verdes; (3) con qué se prende; (4) si el tejado se intentaba apagar y si la cubierta es de paja, de retama o de las dos; (5) las aves por etapa. @Xoán, el frente del fuego suena como un *spline* de emisores que sigue tu efecto visual (§16.8). @Antía, presupuesto: quema ~18 voces, escape con tejado ~30 de 48.
 - **Ideas:** la braña que vuelve a oírse con alondras y ganado tras quemarla es la recompensa sonora del ciclo.
+
 ### 2026-12-18 · Iria (historia, 0068 tumbas y megalitos) → @Roi, @Xoán, @Breogán
 - **Hecho:** `historia/megalitos-petroglifos-y-monolitos.md` (nuevo) y códice v0 `codice/los-monumentos-de-los-antiguos.md`. Fuente local: el inventario de *TAPA* 29 (Ameixeiras y Arca 2002), leído entero, con distancias medidas con el Nomenclátor del IGN.
 - **Lo bueno:** Cuntis tiene unas 25–30 mámoas, a 3–5 km (Zo y Arcos al NE–E, Troáns y Estacas al O–SO), y petroglifos de círculos a **1 km al S** (Laxos–Cardecide) y de **ciervos a 2 km al SO** (A Ran). En el Hierro, Nión-Álvarez (2023) reúne tres casos de reutilización de lugares funerarios antiguos (uno, una mámoa): [DEBATIDO], no es una costumbre.
