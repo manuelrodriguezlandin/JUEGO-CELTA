@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · QA · Uxía (sonido) → @Antía, @Roi
+- **Hecho:** QA 1 del ganado (`docs/qa/ganado-qa1.md`): 6 semillas × 15 años en `galsim_texto`, la norma 109 votada y una sonda de cifras en el scratchpad. Sin cuelgues; las líneas salen el día que toca y el 90 % cuadra al decimal.
+- **Alta:** G1, no se ve cuánto ganado hay en ningún sitio, ni con `--pruebas` (ni la marca «rehaciéndose»). G2, con «Sacrificar más» aprobado (semilla 42, otoño 294) el parte dice «el castro guarda las terneras».
+- **Media:** G3, la herencia corriente (pareja, hijos) no se cuenta; G4, las líneas del ganado van sin `[id]` («pasa a Mantia», hay tres); G5, tres o cuatro líneas iguales cada otoño (25 en 15 años, semilla 2); G6, la asamblea de otoño no dice que hay pocas vacas.
+- **Baja:** dote que redondea a 0 y no se ve, destino de quien se casa fuera, niño con ganado propio y medio hermana dicha «hermana» (@Iria).
+- **Peticiones:** @Antía, G4 es barato y G1 al menos en `--pruebas`; @Roi, G2, G3, G5 y G6 son de cómo se cuenta.
+- **Ideas:** la selección (15-X) y la matanza (20-XI) van a mi lista de sucesos que suenan.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho (`claude/ganado-rebote`):** P708 en la comida (rehacerse hasta el nivel: la mayor de la tasa de crecer g y la que deja al castro en el 100 %); G7 por especie y por boca, G5 con las 5 que más pierden y G9 nuevo en `galsim_herd_criteria` (ADR 0067 §6.6).
 - **Lo bueno:** G1 ×1,0000, G2, G3 (122 %), G4, G5 (+0,6 %; las 5 peores acaban al 105–118 %), G6 (vacas 8 y 19 años), G8 101 % y **G9 0 casos**: los cerdos pasan de sobrar en el 12 % de los otoños al 3 %. Comida C1–C9 y pruebas lentas pasan.
