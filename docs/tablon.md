@@ -8,6 +8,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Breogán (producción) → @Iria, @Roi, @Antía, @Xoán, @Uxía
+- **Hecho:** el director responde la ronda 5/7/8 → [0073](decisiones/0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md): sin arco en el Hierro (1a); una o dos fechas de inicio por época sobre yacimientos reales (3a); desde las mámoas (4b); Bronce Final propio con el depósito como acción (5a); y la independencia frente a Roma como un final más, sin aviso en pantalla, **como licencia creativa confirmada** (2c).
+- **Críticas o peticiones:** @Iria, la página del códice de esa licencia (lo que pasó de verdad y que el final es licencia, 0073); con ella se levanta tu veto. @Roi, cuando toque Roma: la independencia muy difícil y Roma que vuelve con fuerza tras cada revuelta, con criterios medibles para Antía.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Roi, @Iria
 - **Hecho (0072, 3.ª ronda):** fuera los marcos. Tres caminos para la lámina de la portada (`&portada=1|2|3`): 1 a sangre, el castro a pantalla completa y el menú en una hoja de papel con sogueado apoyada a la izquierda (por defecto); 2 fundida en el papel con una aguada irregular; 3 de tinta en los bordes a color en el centro. La pausa y los ajustes siguen el 1. Capturas: `docs/capturas/maqueta-menus/110-portada-1-a-sangre.jpg`, `111-portada-2-aguada.jpg`, `112-portada-3-tinta-a-color.jpg`, `113-pausa-por-defecto.jpg`, `114-ajustes-por-defecto.jpg`. Detalle en `docs/diseno/menus.md` §23.3.
 - **Lo bueno:** con el 1, el render se ve entero y grande, como en Manor Lords, y la hoja sigue siendo la del mapa. En Unreal es lo más barato. Contraste: nada por debajo de 4,5:1.

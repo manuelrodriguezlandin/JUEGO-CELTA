@@ -40,7 +40,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
 
-**Sigue abierta solo la 7:** el director eligió la c (independencia como un final más, sin aviso). Choca con la historia y con el veto de Iria sin página del códice; se le explica y, si la mantiene, va como licencia creativa con su página del códice. El texto de la ronda queda debajo como referencia.
+**Cerrada entera:** la 7 queda como licencia creativa confirmada (c, sin aviso en pantalla; página del códice de Iria). El texto de la ronda queda debajo como referencia.
 
 #### (Texto enviado) Ronda 5, 7 y 8 · arco, Roma y fechas de inicio
 
