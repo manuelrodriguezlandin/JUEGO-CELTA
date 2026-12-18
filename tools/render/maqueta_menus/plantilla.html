@@ -2061,6 +2061,110 @@ body:has(#S8.on) #helper{top:74px}
 #S8 .x8dec b{font-family:var(--sans);font-weight:500;color:#fff}
 #S8 .x8dec small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:2px}
 #S8 .x8dec .alt{color:#e6dccb;font-style:italic}
+/* ================= v9 (0063 §18, P800, P806–P809; conversacion.md §12–§13, 18-12, encargo de Breogán) =================
+   Las riñas de dentro del castro tras la QA y las charlas con temas (M2).
+   #S8&x9=gente · parte · cuentas · escalera ; #S9&x9=apartada ; #S9&ch=pleito · sembrado · matanza.
+   Mismo cristal oscuro que v6–v8; piezas nuevas con prefijo x9. Frases del parte y de las charlas, las de Iria tal cual
+   (0063 §12.5 y §18.4; conversacion-frases.md 1k, 7h, 10a); textos de ayuda nuevos, en la lista para Iria del tablón. */
+.x9card{position:absolute;right:56px;top:92px;width:660px;display:none;z-index:7;color:var(--crema);font-family:var(--serif);
+  background:rgba(18,12,7,.82);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
+  border-radius:16px;padding:20px 26px 16px;box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 0 0 1px var(--gline)}
+.x9card::before{content:"";position:absolute;left:38px;right:38px;top:-1px;height:9px;background:var(--sog-crema) repeat-x;background-size:auto 9px;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.x9card.on{display:block}
+.x9card.wide{width:820px}
+.x9card .k{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar)}
+.x9card .k svg{width:22px;height:22px;flex:none}
+.x9card .k .xsp{flex:1}
+.x9card .k .xwhen{letter-spacing:.06em;text-transform:none;font-size:14px;color:#f1e7d4;font-style:italic}
+.x9card h2{font-family:var(--title);font-weight:normal;font-size:34px;letter-spacing:.04em;color:#fff;margin:6px 0 8px;line-height:1.05}
+.x9card p{font-size:17.5px;line-height:1.4;margin:6px 0 8px;color:#f6eddc}
+.x9card .xacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
+.x9card .xacts .btn{font-size:15px;padding:6px 14px}
+.x9card .xacts .qs{font-family:var(--sans);font-size:15px;color:#ffd59c;text-decoration:underline;text-underline-offset:3px;margin-left:8px}
+.x9card .xfoot{display:flex;gap:12px;align-items:baseline;border-top:1px solid var(--gline);padding-top:8px;margin-top:8px;font-family:var(--sans);font-size:14px;line-height:1.4;color:#efe5d2}
+.x9card .x9grp{font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ambar);margin:10px 0 4px}
+/* la gente, por casas, con sus marcas (P808): una línea por casa, como mucho dos marcas */
+.x9casas{display:grid;margin:4px 0 6px}
+.x9casas>div{display:grid;grid-template-columns:40px 215px 50px 1fr;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--gline)}
+.x9casas .x9ini{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:17px;color:#fff;
+  background:rgba(255,236,210,.10);box-shadow:0 0 0 1.5px rgba(255,213,156,.6)}
+.x9casas .retr.sm{width:34px;height:34px}
+.x9casas b{font-family:var(--sans);font-weight:500;font-size:16.5px;color:#fff}
+.x9casas .n{font-family:var(--sans);font-size:14.5px;color:#efe5d2}
+.x9casas .mks{display:flex;flex-wrap:nowrap;gap:6px}
+.x9casas .h{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ambar);border-top:none;padding-bottom:2px}
+.x9casas>div.sel{background:rgba(255,236,210,.06)}
+.x9mk{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:13px;font-family:var(--sans);font-size:14px;white-space:nowrap;line-height:1.25;color:#fff;
+  border:1px solid rgba(255,236,210,.5)}
+.x9mk svg{width:19px;height:19px;flex:none;color:#ffd59c}
+.x9mk.ap{border:1.5px solid #ffb9a3;background:rgba(255,160,130,.12)}
+.x9mk.ap svg{color:#ffb9a3}
+.x9mk.nh{border-style:dashed}
+.x9tip{position:absolute;z-index:8;left:200px;top:512px;width:390px;padding:10px 14px;border-radius:10px;background:rgba(14,10,6,.92);border:1px solid rgba(255,213,156,.65);
+  font-family:var(--sans);font-size:14.5px;line-height:1.4;color:#f6eddc;display:none}
+.x9tip b{color:#fff;font-weight:500}
+#S8.x9-gente .x9tip{display:block}
+.x9tip::after{content:"";position:absolute;left:100%;top:50%;width:34px;height:1px;background:rgba(255,226,184,.8)}
+/* el parte del día (P806, §12.5): los roces salen sin parar el tiempo */
+.x9parte{display:grid;margin:4px 0 8px}
+.x9parte>div{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--gline);align-items:start}
+.x9parte svg{width:24px;height:24px;color:#e6dccb;margin-top:2px}
+.x9parte .l{font-size:18px;line-height:1.42;color:#f6eddc}
+.x9parte .l small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:3px}
+.x9parte .roce svg{color:#ffd59c}
+.x9parte .roce .l{color:#fff}
+.x9parte .tuya{background:rgba(255,201,138,.10);border-left:3px solid #ffd59c;padding-left:10px;margin-left:-13px;border-radius:0 8px 8px 0}
+.x9parte .tuya svg{color:#ffd59c}
+.x9parte .tuya .l{color:#fff;font-size:19.5px}
+.x9parte .tag{display:inline-block;font-family:var(--sans);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ambar);margin-right:6px}
+/* lo que cambia (Una vida) y la escalera (P800) */
+.x9kv{display:grid;grid-template-columns:30px 1fr;gap:8px 12px;margin:6px 0 8px;align-items:start}
+.x9kv svg{width:26px;height:26px;color:var(--ambar);margin-top:1px}
+.x9kv div{font-size:16.5px;line-height:1.38;color:#f6eddc}
+.x9kv div b{font-family:var(--sans);font-weight:500;color:#fff}
+.x9kv div small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:1px}
+.x9esc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.x9esc>div{position:relative;padding:8px 10px 8px 12px;border-radius:10px;border:1px solid rgba(255,236,210,.38);font-family:var(--sans);font-size:14px;line-height:1.35;color:#efe5d2}
+.x9esc>div b{display:flex;align-items:center;gap:7px;font-family:var(--title);font-weight:normal;font-size:19px;color:#fff;letter-spacing:.03em;margin-bottom:2px}
+.x9esc>div b svg{width:22px;height:22px;color:#ffd59c}
+.x9esc>div.done{border-color:#e6dccb}
+.x9esc>div.now{border:2px solid #ffb9a3;background:rgba(255,160,130,.12)}
+.x9esc>div.now b svg{color:#ffb9a3}
+.x9esc>div:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:22px;color:#ffd59c}
+.x9log{display:grid;margin:4px 0 8px}
+.x9log>div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--gline);align-items:baseline}
+.x9log .t{font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ambar)}
+.x9log .l{font-size:17px;line-height:1.4;color:#fff}
+.x9log .l small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:2px}
+.x9log .l i.st{font-style:normal;font-family:var(--sans);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffd59c;margin-right:6px}
+.x9log .fin .l{color:#ffe2cf}
+/* las cuentas de la vista de pruebas (P809): la herramienta, no el juego */
+.x9mono{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:14px;line-height:1.55;color:#f3ead9;white-space:pre;background:rgba(0,0,0,.35);
+  border-radius:8px;padding:12px 14px;margin:6px 0 8px;border:1px solid rgba(255,236,210,.18)}
+.x9mono b{color:#ffd59c;font-weight:600}
+.x9mono i{color:#d9cdb8;font-style:normal}
+#S8.x9 .bg{filter:brightness(.62) saturate(.7) sepia(.2)}
+/* Una vida: la noche en que apartan a tu casa (P806: corta) */
+#S9.x9n .bg{filter:brightness(.40) saturate(.5) hue-rotate(195deg) contrast(1.05)}
+#S9.x9 .p-look,#S9.x9 .p-line,#S9.x9 .full-only,#S9.x9 .s9hint{display:none}
+#S9 .x9card{top:60px}
+/* las charlas con tema (M2): la banda del diálogo, con sus tres respuestas */
+#S9 .dlg.x9dlg{height:430px}
+#S9 .x9dlg .in{display:block}
+#S9 .x9dlg .say{margin:8px 0 10px}
+.x9resp{display:grid;gap:6px;max-width:1150px}
+.x9resp>div{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.30);border:1px solid rgba(255,236,210,.30);cursor:pointer}
+.x9resp>div.def{border-color:#ffd59c;background:rgba(255,201,138,.12)}
+.x9resp .n{font-family:var(--sans);font-size:15px;color:#ffd59c;text-align:center}
+.x9resp .t{font-family:var(--serif);font-size:20px;color:#fff}
+.x9resp .fx{font-family:var(--sans);font-size:14.5px;color:#efe5d2;font-style:italic;text-align:right}
+.x9resp .fx b{font-style:normal;font-weight:500;color:#ffe2b8}
+.x9sabe{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:15px;color:#f6eddc;margin:0 0 10px;padding:4px 12px 4px 8px;border-radius:13px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,213,156,.55);text-shadow:0 1px 3px #000}
+.x9sabe svg{width:20px;height:20px;color:#ffd59c}
+#S9 .x9dlg .who i{color:#f7ecd6}
+#S9 .x9dlg .meta span{color:#efe5d2;text-shadow:0 1px 3px #000}
 /* los vecinos en el mapa ilustrado (#S22&vec=1) */
 #S22.vec .l-ilus{background-image:url(@@IMG:ilus-vecinos@@)}
 #S22 .ov-vec,#S22 .vf22,#S22 .pie22.pv{display:none}
@@ -3000,6 +3104,85 @@ body:has(#S8.on) #helper{top:74px}
     <div class="xfoot"><span>Su carácter es el mismo que enseña la asamblea: audaz, prudente o ni una cosa ni otra.</span></div>
   </div>
 
+  <!-- v9 (0063 §18, P800, P806–P809): la gente con sus marcas, el parte con un roce, las cuentas de pruebas y la escalera hasta «se van»; #S8&x9=… (capa CSS v9) -->
+  <div class="x9tip"><b>Apartada hasta el otoño del 298.</b> Como la casa de Veroblius no quiso arreglar lo del ganado con la casa de Camalus, las demás casas la dejan aparte: nadie le echa una mano. En la asamblea sale «(apartada)» junto a su nombre.</div>
+  <div class="x9card wide" data-x9="gente" style="width:870px">
+    <div class="k"><svg><use href="#ic-gente"/></svg><span>El castro · la gente</span><span class="xsp"></span><span class="xwhen">inicio de primavera del 298 a. C.</span></div>
+    <h2>Las casas</h2>
+    <div class="x9casas">
+      <div class="h"><span></span><span>Casa</span><span>gente</span><span>entre las casas</span></div>
+      <div><span class="x9ini">R</span><b>La casa de Reburrus, 39</b><span class="n">3</span><span class="mks"></span></div>
+      <div><span class="retr sm" style="background-image:var(--ret-alluquius)"></span><b>La casa de Alluquius, 33</b><span class="n">6</span><span class="mks"></span></div>
+      <div><span class="x9ini">V</span><b>La casa de Vecius, 36</b><span class="n">4</span><span class="mks"></span></div>
+      <div><span class="retr sm" style="background-image:var(--ret-burnus)"></span><b>La casa de Burnus, 50</b><span class="n">4</span><span class="mks"></span></div>
+      <div><span class="retr sm" style="background-image:var(--ret-boutius)"></span><b>La casa de Boutius, 33</b><span class="n">4</span><span class="mks"></span></div>
+      <div><span class="retr sm" style="background-image:var(--ret-deocena)"></span><b>La casa de Deocena, 29</b><span class="n">3</span><span class="mks"></span></div>
+      <div><span class="x9ini">C</span><b>La casa de Camalus, 28</b><span class="n">4</span><span class="mks"><span class="x9mk nh"><svg><use href="#ic-nohabla"/></svg>no se habla con la casa de Veroblius</span></span></div>
+      <div class="sel"><span class="x9ini">V</span><b>La casa de Veroblius, 25</b><span class="n">3</span><span class="mks"><span class="x9mk ap"><svg><use href="#ic-aparte"/></svg>apartada hasta el otoño del 298</span><span class="x9mk nh"><svg><use href="#ic-nohabla"/></svg>no se habla con la casa de Camalus</span></span></div>
+      <div><span class="x9ini">M</span><b>La casa de Medamus, 21</b><span class="n">2</span><span class="mks"></span></div>
+    </div>
+    <div class="xacts"><button class="btn">Ver la casa de Veroblius</button><span class="qs">¿Qué se sabe? · Dejar aparte a una casa</span></div>
+    <div class="xfoot"><span>Lo mismo en El común y en Una vida: una línea por casa y, como mucho, dos marcas. Cuánto se guardan unas casas a otras no se ve con cifras. <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="x9card" data-x9="parte">
+    <div class="k"><svg><use href="#ic-cronica"/></svg><span>El parte · lo de hoy</span><span class="xsp"></span><span class="xwhen">al caer la tarde</span></div>
+    <h2>Lo de hoy</h2>
+    <div class="x9parte">
+      <div class="roce"><svg><use href="#ic-concordia"/></svg><span class="l">La casa de Alluquius se queja de que la casa de Vecius quema más leña de la que trae.</span></div>
+      <div class="roce"><svg><use href="#ic-concordia"/></svg><span class="l">Lo de la casa de Boutius y la casa de Reburrus se ha quedado en nada.</span></div>
+      <div><svg><use href="#ic-comida"/></svg><span class="l">La casa de Medamus ya ha sembrado el mijo.<small>(línea de muestra de otros sistemas)</small></span></div>
+    </div>
+    <div class="x9kv">
+      <svg><use href="#ic-v1"/></svg><div><b>No para el tiempo.</b> Un roce entre casas sale en el parte cuando alguien se queja, y otra línea cuando se cierra.<small>Lo que nadie dice en voz alta no sale aquí: se sabe charlando, en Una vida.</small></div>
+    </div>
+    <div class="xacts"><button class="btn primary">Seguir</button><button class="btn">Ver la gente</button></div>
+    <div class="xfoot"><span>Causas, desenlaces y frases: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="x9card wide" data-x9="cuentas">
+    <div class="k"><svg><use href="#ic-codice"/></svg><span>Vista de pruebas · cuentas</span><span class="xsp"></span><span class="xwhen">galsim_texto --pruebas · no la ve quien juega</span></div>
+    <h2>Cuentas</h2>
+<div class="x9mono"><b>cuentas</b>  día 11842 · 3-IV-298
+
+<b>abiertas</b>
+  la casa de Alluquius [2] ← la casa de Vecius [3] · leña
+      <i>desde el 3-IV-298 (día 11842) · M1 hasta el 17-IV-298 (día 11856)</i>
+
+<b>cerradas hace poco</b>
+  la casa de Camalus [7] ← la casa de Veroblius [8] · ganado (Albura) · la vega del río
+      <i>del 20-I-298 (día 11769) al 1-IV-298 (día 11840) · apartar</i>
+  la casa de Boutius [5] ← la casa de Reburrus [1] · lindes · la ladera del sol
+      <i>del 12-III-298 (día 11820) al 3-IV-298 (día 11842) · se apaga</i>
+
+<b>recelo entre casas</b>
+  la casa de Camalus [7] · la casa de Veroblius [8]   <b>78</b>   ruptura del 2-X-299, abierta
+  la casa de Boutius [5] · la casa de Reburrus [1]     10   se apagó el 3-IV-298
+  la casa de Alluquius [2] · la casa de Vecius [3]       0
+
+<b>apartadas</b>
+  la casa de Veroblius [8]   hasta el 1-X-298 (día 12023)</div>
+    <div class="x9kv">
+      <svg><use href="#ic-tarea"/></svg><div><b>Lo que cambia (P809):</b> cada casa con su nombre y su número entre corchetes; fechas en el calendario del juego y el día detrás; «cuentas» sale en la ayuda de <i>--pruebas</i>; sin <i>--vecinos</i>, no hay lista de vecinos.<small>Es herramienta para quien hace QA. Cifras y formato de muestra: los da el núcleo.</small></div>
+    </div>
+  </div>
+  <div class="x9card wide" data-x9="escalera">
+    <div class="k"><svg><use href="#ic-cronica"/></svg><span>Crónica · la casa de Camalus y la casa de Veroblius</span><span class="xsp"></span><span class="xwhen">del verano del 299 a hoy</span></div>
+    <h2>Hasta que se van</h2>
+    <div class="x9esc">
+      <div class="done"><b><svg><use href="#ic-concordia"/></svg>Riñen</b>Se quejan, discuten. Casi todo se apaga o se arregla.</div>
+      <div class="done"><b><svg><use href="#ic-nohabla"/></svg>Ya no se hablan</b>O la dejan aparte y además llegan a las manos.</div>
+      <div class="now"><b><svg><use href="#ic-seva"/></svg>Se van</b>Solo después de lo anterior, y nunca el primer año del castro.</div>
+    </div>
+    <div class="x9log">
+      <div><span class="t">Verano del 299</span><span class="l">La casa de Camalus y la casa de Veroblius discuten por la linde de sus campos de la vega del río.</span></div>
+      <div><span class="t">Otoño del 299</span><span class="l"><i class="st">ya no se hablan</i>La casa de Camalus y la casa de Veroblius ya no se hablan.<small>Desde hoy, en la gente: «no se habla con…» junto a las dos.</small></span></div>
+      <div><span class="t">Invierno del 298</span><span class="l">La casa de Camalus se queja a la casa de Veroblius: el ganado que llevaba Albura se les metió en el sembrado.</span></div>
+      <div><span class="t">Primavera del 298</span><span class="l"><i class="st">apartada</i>Como la casa de Veroblius no quiso arreglar lo del ganado con la casa de Camalus, las demás casas la dejan aparte: nadie le echa una mano.</span></div>
+      <div><span class="t">Verano del 298</span><span class="l">La casa de Camalus se queja de que la casa de Veroblius quema más leña de la que trae.</span></div>
+      <div class="fin"><span class="t">Final del verano del 298</span><span class="l"><i class="st">se van</i>Los de la casa de Veroblius se van a Alto do Castro, con los suyos: con la casa de Camalus ya no se hablaban, y no quieren seguir aquí.<small>Sin «ya no se hablan» antes, la misma frase dice «después de todo lo de la casa de Camalus».</small></span></div>
+    </div>
+    <div class="xfoot"><span>Una casa que se va se ve venir: primero las marcas en la gente. De la ruptura a irse, como en la biblia (Sastre 2004). <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+
   <!-- suceso -->
   <div class="modal-back" id="mSuceso">
     <div class="suceso"><div class="bastidor cenefa soga"><span class="esq tl"></span><span class="esq tr"></span><span class="esq bl"></span><span class="esq br"></span><div class="tela">
@@ -3081,6 +3264,70 @@ body:has(#S8.on) #helper{top:74px}
         <div class="tone"><span class="n">3</span><span class="tok xs"><svg><use href="#ic-tono-evasivo"/></svg></span><span>«Eso lo dirán las casas cuando se junten.»</span><span class="fx">evasivo</span></div>
         <div class="tone"><span class="n">4</span><span class="tok xs"><svg><use href="#ic-tono-humor"/></svg></span><span>«Con lo que come Medama, a vosotros os tocaría ración doble.»</span><span class="fx">con humor</span></div>
       </div>
+    </div>
+  </div>
+  <!-- v9 (P806): Una vida, la noche en que dejan aparte a tu casa (corta el tiempo); #S9&x9=apartada -->
+  <div class="x9card" data-x9="apartada">
+    <div class="k"><svg><use href="#ic-aparte"/></svg><span>La noche · el tiempo se ha parado</span><span class="xsp"></span><span class="xwhen">al acostarte</span></div>
+    <h2>Dejan aparte a tu casa</h2>
+    <div class="x9parte">
+      <div class="tuya"><svg><use href="#ic-aparte"/></svg><span class="l">Como tu casa no quiso arreglar lo de la linde de la ladera del sol con la casa de Reburrus, las demás casas la dejan aparte: nadie le echa una mano.</span></div>
+      <div class="roce"><svg><use href="#ic-concordia"/></svg><span class="l"><span class="tag">en el castro</span>La casa de Alluquius se queja de que la casa de Vecius quema más leña de la que trae.</span></div>
+    </div>
+    <div class="x9grp">Lo que cambia desde mañana</div>
+    <div class="x9kv">
+      <svg><use href="#ic-tarea"/></svg><div><b>Nadie de otra casa os echa una mano.</b> Si pides ayuda fuera de tu casa, te dirán que no.</div>
+      <svg><use href="#ic-gente"/></svg><div><b>Con los niños nadie se aparta:</b> si hace falta, se les cuida igual.</div>
+      <svg><use href="#ic-estacion"/></svg><div><b>Hasta el otoño.</b> Al acabar, el parte dirá: «Tu casa vuelve a contar para todos.»</div>
+      <svg><use href="#ic-nohabla"/></svg><div><b>Si con la casa de Reburrus va a peor</b>, una pelea o que dejéis de hablaros, una de las dos casas podría acabar yéndose.</div>
+    </div>
+    <div class="xacts"><button class="btn primary">Seguir</button><span class="qs">¿Qué se sabe? · Dejar aparte a una casa</span></div>
+    <div class="xfoot"><span>En Una vida salen siempre las líneas de tu casa. Solo paran el tiempo una pelea en que entra tu casa y que la dejen aparte. Apartar: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <!-- v9 (conversacion.md §13.3, M2b): charlas con tema; #S9&ch=pleito · sembrado · matanza -->
+  <div class="dlg x9dlg" data-ch="pleito">
+    <div class="band"></div>
+    <div class="dlgface" style="background-image:var(--ret-deocena)" title="Deocena"></div>
+    <div class="in">
+      <div class="who"><b>DEOCENA</b><span>de la casa de Deocena · prima de Camalus</span><i>se te acerca en la fuente</i></div>
+      <div class="say">«Los de Camalus y los de Veroblius andan a malas por la linde de la vega del río.»</div>
+      <div class="x9sabe"><svg><use href="#ic-v1"/></svg>Tu casa no es de las dos: la charla no para el tiempo.</div>
+      <div class="x9resp">
+        <div><span class="n">1</span><span class="t">«¿Y vosotros de parte de quién estáis?»</span><span class="fx">sabrás con quién está <b>su casa</b></span></div>
+        <div><span class="n">2</span><span class="t">«Que lo arreglen entre parientes.»</span><span class="fx">si su casa fuera de las dos, se fiaría algo más de ti</span></div>
+        <div class="def"><span class="n">3</span><span class="t">«No me meto.»</span><span class="fx">si no dices nada · no cambia nada</span></div>
+      </div>
+      <div class="meta"><span>Llevas a Comea, de la casa de Burnus · en la fuente · el tiempo va a la cuarta parte</span><span></span></div>
+    </div>
+  </div>
+  <div class="dlg x9dlg" data-ch="sembrado">
+    <div class="band"></div>
+    <div class="dlgface" style="background-image:var(--ret-anderca)" title="Anderca"></div>
+    <div class="in">
+      <div class="who"><b>ANDERCA</b><span>de la casa de Boutius</span><i>baja la voz</i></div>
+      <div class="say">«Que quede entre nosotros: el ganado de los de Alluquius nos pisó el sembrado.»</div>
+      <div class="x9sabe"><svg><use href="#ic-confianza"/></svg>Nadie se ha quejado: no sale en el parte. Esto solo lo sabes charlando.</div>
+      <div class="x9resp">
+        <div><span class="n">1</span><span class="t">«Tienes razón.»</span><span class="fx">se fía algo más de ti · <b>lo sabrás</b> (las tierras de abajo)</span></div>
+        <div><span class="n">2</span><span class="t">«No es para tanto.»</span><span class="fx">a alguien audaz le sienta mal</span></div>
+        <div class="def"><span class="n">3</span><span class="t">«Eso dilo cuando se junten las casas.»</span><span class="fx">si no dices nada · no cambia nada</span></div>
+      </div>
+      <div class="meta"><span>Llevas a Comea, de la casa de Burnus · en el campo · el tiempo va a la cuarta parte</span><span></span></div>
+    </div>
+  </div>
+  <div class="dlg x9dlg" data-ch="matanza">
+    <div class="band"></div>
+    <div class="dlgface" style="background-image:var(--ret-alluquius)" title="Alluquius"></div>
+    <div class="in">
+      <div class="who"><b>ALLUQUIUS</b><span>de la casa de Alluquius</span><i>vuelve del encierro</i></div>
+      <div class="say">«Este año las ovejas y las cabras se quedan para criar.»</div>
+      <div class="x9sabe"><svg><use href="#ob-oveja"/></svg>Este otoño el castro mata poco: hay que rehacer el rebaño.</div>
+      <div class="x9resp">
+        <div><span class="n">1</span><span class="t">«¿Y la vuestra cómo viene?»</span><span class="fx">sabrás cómo va <b>su casa</b> de comida</span></div>
+        <div><span class="n">2</span><span class="t">«Habrá que darse prisa.»</span><span class="fx">no cambia nada</span></div>
+        <div class="def"><span class="n">3</span><span class="t">«Ya veremos.»</span><span class="fx">si no dices nada · no cambia nada</span></div>
+      </div>
+      <div class="meta"><span>Llevas a Comea, de la casa de Burnus · junto al encierro · el tiempo va a la cuarta parte</span><span></span></div>
     </div>
   </div>
   <div class="hideback" id="tu"><div class="v5flood"></div>
@@ -4283,6 +4530,21 @@ fromHash();
   card.querySelectorAll('.x8sel span').forEach(o=>o.addEventListener('click',e=>{e.stopPropagation();o.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===o));}));
   card.querySelectorAll('.choice:not(.off)').forEach(c=>c.addEventListener('click',()=>card.querySelectorAll('.choice').forEach(x=>x.classList.toggle('sel',x===c))));
   card.querySelectorAll('.x8adv span:not(.no)').forEach(o=>o.addEventListener('click',()=>o.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===o))));
+})();
+/* v9 (0063 §18; conversacion.md §13.3): #S8&x9=gente|parte|cuentas|escalera · #S9&x9=apartada · #S9&ch=pleito|sembrado|matanza */
+(function(){
+  const h=location.hash, k=(h.match(/[#&]x9=([a-z]+)/)||[])[1], ch=(h.match(/[#&]ch=([a-z]+)/)||[])[1];
+  const scr=k==='apartada'||ch?document.getElementById('S9'):document.getElementById('S8');
+  if(!scr||!(k||ch)) return;
+  if(k){const card=scr.querySelector('.x9card[data-x9="'+k+'"]'); if(!card) return;
+    scr.classList.add('x9','x9-'+k); if(scr.id==='S8') scr.classList.add('v6'); card.classList.add('on');
+    if(k==='apartada') scr.classList.add('x9n');}
+  if(ch){const d=scr.querySelector('.x9dlg[data-ch="'+ch+'"]'); if(!d) return; scr.classList.add('x9'); d.classList.add('on');}
+  const when={gente:['Inicio de primavera','298 a. C. · mañana'],parte:['Inicio de primavera','298 a. C. · tarde'],
+    cuentas:['Inicio de primavera','298 a. C. · mañana'],escalera:['Final de verano','298 a. C. · tarde']}[k];
+  if(k==='parte'){const sl=document.getElementById('speedlab'); if(sl) sl.textContent='sigue el tiempo';}
+  const di=scr.querySelector('.ind.date .v'); if(di&&when){di.querySelector('b').textContent=when[0];di.querySelector('i').textContent=when[1];}
+  scr.querySelectorAll('.x9resp>div').forEach(r=>r.addEventListener('click',()=>r.parentNode.querySelectorAll('div').forEach(x=>x.classList.toggle('def',x===r))));
 })();
 </script>
 </body>

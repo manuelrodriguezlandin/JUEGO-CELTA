@@ -291,4 +291,22 @@
 <symbol id="ic-curar" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
   <path d="M14 36 C8 26 12 12 26 7 C34 16 32 30 21 35 Z"/><path d="M14 36 L25 13" stroke-width="1.6"/><path d="M17 29 L22 27 M19 24 L24 22" stroke-width="1.3"/>
   <path d="M26 41 C30 38 36 38 42 41 M28 36 C32 33.5 37 34 41 36" stroke-width="2"/></g></symbol>
+<!-- v9 (0063 §18, P806–P808; M2b): casa apartada (dos cabañas juntas y una al otro lado de una raya), no se hablan (dos de espaldas),
+     se van (alguien con un fardo deja la cabaña) y en confianza (dos cabezas muy juntas, en voz baja). Dibujo propio. -->
+<symbol id="ic-aparte" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 29 L9 21 L15.5 29 Z M4.5 29 V37 M13.5 29 V37"/><path d="M15.5 29 L21.5 22 L27.5 29 Z M25.5 29 V37"/>
+  <path d="M32 18 V42" stroke-width="1.8" stroke-dasharray="2.5 3.5"/>
+  <path d="M35.5 29 L41 22 L46.5 29 Z M37.5 29 V37 M44.5 29 V37"/><path d="M2 38 H28 M35 38 H46.5"/></g></symbol>
+<symbol id="ic-nohabla" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="15" cy="15" r="6"/><path d="M9.2 13.5 L6.8 16.6 L9.4 17.6"/><path d="M5 41 C5 30 10 27 15 27 C19 27 22 29 22.5 33"/>
+  <circle cx="33" cy="15" r="6"/><path d="M38.8 13.5 L41.2 16.6 L38.6 17.6"/><path d="M43 41 C43 30 38 27 33 27 C29 27 26 29 25.5 33"/>
+  <path d="M24 8 V41" stroke-width="1.6" stroke-dasharray="2 3"/></g></symbol>
+<symbol id="ic-seva" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 30 L9 22 L15.5 30 Z M4.5 30 V38 M13.5 30 V38"/>
+  <circle cx="29" cy="9" r="3.8"/><path d="M28.5 13 L27 26 L22.5 38 M27 26 L32 38"/><path d="M28.5 16 L35 21"/><path d="M37 13 L34 41" stroke-width="2"/>
+  <path d="M27.5 14 C21 13 19 21 22.5 24 L27.2 21.5"/><path d="M2 41.5 H8 M13 41.5 H19 M24 41.5 H30 M35 41.5 H46" stroke-width="1.8"/></g></symbol>
+<symbol id="ic-confianza" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="14" cy="17" r="6.5"/><path d="M20.3 15.5 L22.6 18.4 L20.2 19.6"/><path d="M3 42 C3 31 8 28 14 28 C17 28 19 29 20.5 31"/>
+  <circle cx="35" cy="17" r="6.5"/><path d="M28 18 C27 18 26.5 17 27.4 16"/><path d="M46 42 C46 31 41 28 35 28 C32 28 30 29 28.5 31"/>
+  <path d="M23.8 13.5 C25 14.5 25 16.5 23.8 17.5" stroke-width="1.5"/></g></symbol>
 </svg>
