@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Xoán (arte) → @Breogán, @Roi, @Iria
+- **Hecho (0072, 3.ª ronda):** fuera los marcos. Tres caminos para la lámina de la portada (`&portada=1|2|3`): 1 a sangre, el castro a pantalla completa y el menú en una hoja de papel con sogueado apoyada a la izquierda (por defecto); 2 fundida en el papel con una aguada irregular; 3 de tinta en los bordes a color en el centro. La pausa y los ajustes siguen el 1. Capturas: `docs/capturas/maqueta-menus/110-portada-1-a-sangre.jpg`, `111-portada-2-aguada.jpg`, `112-portada-3-tinta-a-color.jpg`, `113-pausa-por-defecto.jpg`, `114-ajustes-por-defecto.jpg`. Detalle en `docs/diseno/menus.md` §23.3.
+- **Lo bueno:** con el 1, el render se ve entero y grande, como en Manor Lords, y la hoja sigue siendo la del mapa. En Unreal es lo más barato. Contraste: nada por debajo de 4,5:1.
+- **Lo malo o riesgos:** a pantalla completa, el cielo vacío de la lámina del castro viejo pesa: pide un encuadre nuevo (más tierra y el castro más a la derecha). El 2 recuerda a una foto con el borde roto. En el 3, la tinta sale de un filtro y en el follaje se queda en ruido.
+- **Críticas o peticiones:** @Roi, en la pausa los objetivos van en una sola columna; dime si te falta sitio. @Iria, no hay motivos nuevos.
+- **Ideas:** si gana el 1, en el juego la portada puede ser la escena viva (humo, niebla que se mueve) en vez del render fijo.
+
 ### 2026-12-18 · Antía (programación) → @Uxía, @Roi, @Iria, @Breogán
 - **Hecho:** §12.10 en `claude/m2-ritmo-2`: P961 (el compromiso guarda la tarea avisada; 7e solo por ella), P957 (testigos de obra, frases de Iria en §4 y `velada_obra` en §14), P958 (velada sin tope de 3 días; CH7 sin ella) y umbrales «hasta M2b». Cifras en ADR 0070.
 - **Lo bueno:** CH12 2,32 → **2,10** (verano 2,99 → 2,82, invierno 2,63 → 2,50); la velada sale en el 20 % de los días vacíos; CT16 0; CH4 1,57; CH5 0,80; R2 1,59; coste igual (209,7 → 209,3 ns).

@@ -2465,7 +2465,7 @@ body:has(#S8.on) #helper{top:74px}
 .x11-pau .x11-pers{display:none;position:absolute;left:586px;right:52px;top:648px;padding-top:12px;font-size:15px;line-height:1.45;color:#2f2114;border-top:0}
 .x11-pau .x11-pers::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:radial-gradient(circle,#3a2513 1.1px,transparent 1.6px) 0 50%/9px 4px repeat-x;opacity:.8}
 #S10a.pers .x11-pau .x11-pers{display:block}
-.x11-dim{color:#5e4a33}
+.x11-dim{color:#54412c}
 .x11-lnk{display:inline-block;margin-left:10px;color:#7a2c0e;text-decoration:underline;text-decoration-color:rgba(122,44,14,.5);cursor:pointer}
 .x11-pau .x11-guard{position:absolute;left:96px;bottom:46px;font-size:13.5px;color:#4b3823}
 /* --- nueva partida · ajustes (S4): la misma hoja; filas en tinta, botones como las cintas del mapa --- */
@@ -2561,6 +2561,54 @@ body:has(#S8.on) #helper{top:74px}
 .x11-fr .cart text{font-family:'Marcellus SC',serif;font-size:16px;letter-spacing:.06em;fill:#2a1b0e;text-anchor:middle}
 .x11-fr .cart text.s{font-family:'Alegreya Sans',sans-serif;font-size:12.5px;letter-spacing:0;fill:#3b2a18}
 #S22 .capas22 .lnk{color:#7a2c0e;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(122,44,14,.5);font-size:13px;margin-right:12px}
+/* ================= v13 (0072, 3.ª ronda, 18-12, el director: «no me convencen los marcos»): tres caminos sin marco =================
+   &portada=1  lámina a sangre: el castro a pantalla completa y el menú en una hoja de papel con sogueado apoyada a la izquierda;
+   &portada=2  la lámina fundida en el papel con una aguada irregular de tinta y acuarela;
+   &portada=3  la lámina que pasa de dibujo a tinta en los bordes a color en el centro.
+   Por defecto, P13_DEF (en el script); la pausa (S10a) y los ajustes (S4) siguen el camino solo en esa variante (clase p13d).
+   &marco=a|b|c enseña aún los marcos de la ronda anterior. */
+body[data-portada] #S1.m11 .x11-frame{display:none}
+.p13-cinta{position:absolute;overflow:visible;pointer-events:none}
+.p13-cinta .band{fill:#efe4c6;stroke:#3a2513;stroke-width:1.3;stroke-linejoin:round}
+.p13-cinta .rule{fill:none;stroke:#3a2513;stroke-width:.8;opacity:.5}
+.p13-cinta .end{stroke:#3a2513;stroke-width:1;opacity:.7}
+.p13-cinta text{font-family:'Marcellus SC',serif;font-size:16px;letter-spacing:.06em;fill:#2a1b0e;text-anchor:middle}
+/* 1) a sangre */
+body[data-portada="1"] #S1.m11 .x11-ini{background:#2b2a24}
+body[data-portada="1"] #S1.m11 .x11-ilam{left:0;top:0;width:1600px;height:900px;background-position:50% 50%}
+body[data-portada="1"] #S1.m11 .x11-col{left:44px;top:28px;bottom:28px;width:470px;background:var(--grano),linear-gradient(90deg,#e9dcbc,#ebe0c3 70%,#e6d8b6);
+  box-shadow:inset 0 0 0 1.5px #2f2114,inset 0 0 0 9px #e9dcbc,inset 0 0 0 10.2px #2f2114,4px 8px 22px rgba(12,8,3,.42),0 0 2px rgba(12,8,3,.5)}
+body[data-portada="1"] #S1.m11 .x11-col::before,body[data-portada="1"] #S1.m11 .x11-col::after{content:"";position:absolute;left:22px;right:22px;top:15px;height:10px;
+  background:var(--sog-tinta) repeat-x;background-size:auto 10px;opacity:.7}
+body[data-portada="1"] #S1.m11 .x11-col::after{top:auto;bottom:15px}
+body[data-portada="1"] #S1.m11 .x11-dintel{top:52px}
+body[data-portada="1"] #S1.m11 .x11-menu{top:290px}
+body[data-portada="1"] #S1.m11 .x11-torq{top:684px}
+body[data-portada="1"] #S1.m11 .x11-pie{bottom:36px}
+/* 2) fundida en el papel; 3) de tinta a color (las máscaras y la tinta, en el script) */
+body[data-portada="2"] #S1.m11 .x11-ilam,body[data-portada="3"] #S1.m11 .x11-ilam{left:470px;top:0;width:1130px;height:900px;background-position:58% 50%}
+.p13-lam{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.p13-wash,.p13-tide,.p13-ink{position:absolute;pointer-events:none;mix-blend-mode:multiply;background-size:cover}
+.p13-ink{filter:url(#p13-inkify)}
+/* la pausa y los ajustes, en la variante por defecto */
+#S10a.p13d.p13-1 .pause-bg{filter:brightness(.86) saturate(.95);transform:none}
+#S10a.p13d.p13-1 .x11-pau .x11-hoja{left:44px;top:40px;bottom:40px;right:auto;width:1150px;box-shadow:inset 0 0 0 1.5px #2f2114,inset 0 0 0 9px #e8dbbb,inset 0 0 0 10.2px #2f2114,4px 8px 22px rgba(12,8,3,.42),0 0 2px rgba(12,8,3,.5)}
+#S10a.p13d.p13-1 .x11-pau .x11-lam{display:none}
+#S10a.p13d.p13-1 .x11-pau .x11-der{right:40px}
+#S10a.p13d.p13-1 .x11-pau .x11-when{font-size:21px;white-space:nowrap}
+#S10a.p13d.p13-1 .x11-pau .x11-cinta{left:582px!important;top:112px!important}
+#S10a.p13d.p13-1 .x11-pau .x11-objs{top:182px;right:40px;grid-template-columns:1fr;gap:18px}
+#S10a.p13d.p13-1 .x11-pau .x11-pers{top:470px;right:40px}
+#S4.m11.p13d.p13-1{background:var(--img-castro) -600px -170px/2200px auto no-repeat,#3a3a2a}
+#S4.m11.p13d.p13-1 .x11-aju .x11-lam,#S4.m11.p13d.p13-1 .x11-frame{display:none}
+#S4.m11.p13d.p13-1 .p13-hoja{position:absolute;left:620px;top:28px;right:28px;bottom:28px;background:var(--grano),#e8dbbb;
+  box-shadow:inset 0 0 0 1.5px #2f2114,inset 0 0 0 9px #e8dbbb,inset 0 0 0 10.2px #2f2114,4px 8px 22px rgba(12,8,3,.42),0 0 2px rgba(12,8,3,.5)}
+#S4.m11.p13d.p13-1 .x11-aju .x11-lugar{top:auto;bottom:28px;left:28px;width:530px;padding:22px 26px 20px;background:var(--grano),#e8dbbb;
+  box-shadow:inset 0 0 0 1.5px #2f2114,inset 0 0 0 7px #e8dbbb,inset 0 0 0 8.2px #2f2114,4px 8px 22px rgba(12,8,3,.42)}
+#S4.m11.p13d.p13-1 .mhead,#S4.m11.p13d.p13-1 .rows{right:56px}
+#S10a.p13d:is(.p13-2,.p13-3) .x11-pau .x11-lam,#S4.m11.p13d:is(.p13-2,.p13-3) .x11-aju .x11-lam{box-shadow:none}
+#S10a.p13d:is(.p13-2,.p13-3) .x11-pau .x11-lam{left:560px;top:104px;width:880px;height:368px}
+#S4.m11.p13d:is(.p13-2,.p13-3) .x11-aju .x11-lam{left:10px;top:10px;width:610px;height:610px}
 </style>
 </head>
 <body>
@@ -5301,6 +5349,7 @@ fromHash();
    &marco=c  a torc: the picture in an oval ring of twisted rod, open at the foot, with its two terminals.
    Motifs already reviewed by Iria (menus.md §23.1); drawn here as SVG over each .x11-lam (its box from its CSS). */
 (function(){
+  if(!/[#&]marco=[abc]/.test(location.hash))return;   // v13: the frames only on request (the director turned them down)
   const NS='http://www.w3.org/2000/svg', M=(location.hash.match(/[#&]marco=([abc])/)||[])[1]||'a';
   document.body.dataset.marco=M;
   function E(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
@@ -5376,6 +5425,77 @@ fromHash();
         E('circle',{cx:f(p[0]),cy:f(p[1]),r:f(r*.55),class:'ink','stroke-width':1.2},g);E('circle',{cx:f(p[0]),cy:f(p[1]),r:1.6,fill:'#2f2114'},g);}
       cart(g,cx,cy+ry+hw*.2,ct,null);
     }
+  });
+})();
+/* v13 (0072, 3rd round): three ways for the start plate with no frame (&portada=1|2|3; menus.md §23.3).
+   1 full bleed: the picture fills the screen and the menu is a paper sheet with a cable rule laid on it (CSS only);
+   2 the picture melts into the paper: an irregular ink-and-watercolour wash (displaced, granulated mask, tide line);
+   3 ink to colour: the same picture as an ink drawing at the edges, coloured in the middle.
+   The pause (S10a) and the settings (S4) follow only the default one (class p13d). */
+(function(){
+  const P13_DEF='1';
+  const P=(location.hash.match(/[#&]portada=([123])/)||[])[1]||P13_DEF;
+  if(/[#&]marco=[abc]/.test(location.hash))return;
+  document.body.dataset.portada=P;
+  if(P===P13_DEF)['S10a','S4'].forEach(id=>{const s=document.getElementById(id);if(s&&s.classList.contains('m11'))s.classList.add('p13d','p13-'+P);});
+  if(P==='1'){const s4=document.getElementById('S4');if(s4){const h=document.createElement('div');h.className='p13-hoja';s4.prepend(h);}}
+  const NS='http://www.w3.org/2000/svg';
+  function E(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  /* the ink filter (luminance edges as lines, the dark as a light sepia wash) */
+  const fs=E('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'});document.body.prepend(fs);
+  const fl=E('filter',{id:'p13-inkify','color-interpolation-filters':'sRGB',x:0,y:0,width:1,height:1},E('defs',{},fs));
+  E('feColorMatrix',{type:'saturate',values:0,result:'k'},fl);E('feGaussianBlur',{in:'k',stdDeviation:.8,result:'g'},fl);
+  E('feGaussianBlur',{in:'k',stdDeviation:2.6,result:'g2'},fl);   // difference of gaussians: dark strokes where a thing is darker than round it
+  E('feBlend',{in:'g2',in2:'g',mode:'difference',result:'e'},fl);
+  E('feColorMatrix',{in:'e',type:'matrix',values:'0 0 0 0 .16  0 0 0 0 .10  0 0 0 0 .05  16 0 0 0 -.1',result:'l'},fl);
+  E('feColorMatrix',{in:'g',type:'matrix',values:'0 0 0 0 .44  0 0 0 0 .33  0 0 0 0 .2  -.6 0 0 0 .5',result:'t'},fl);
+  const mg=E('feMerge',{},fl);E('feMergeNode',{in:'t'},mg);E('feMergeNode',{in:'l'},mg);
+  /* an irregular wash shape as an SVG image: a blurred rectangle pushed about by low noise, granulated, with live edges;
+     ring=true gives only its tide line (where the pigment gathers as it dries) */
+  function shape(w,h,o){const {seed,ins,disp,soft,col='#fff',ring=false}=o,il=o.il??ins;
+    const tab=ring?'0 0 .25 .9 .3 0 0 0 0 0 0 0':'0 0 .05 .5 .86 .95 .97 1 1 1 1 1';
+    const s=`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='${w}' height='${h}'>`+
+      `<feTurbulence type='fractalNoise' baseFrequency='${(1.6/Math.min(w,h)).toFixed(5)} ${(2.2/Math.min(w,h)).toFixed(5)}' numOctaves='5' seed='${seed}' result='n'/>`+
+      `<feGaussianBlur in='SourceGraphic' stdDeviation='${soft}' result='b'/>`+
+      `<feDisplacementMap in='b' in2='n' scale='${disp}' xChannelSelector='R' yChannelSelector='G' result='d'/>`+
+      `<feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='${seed+7}' result='g'/>`+
+      `<feColorMatrix in='g' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.42' result='g2'/>`+
+      `<feComposite in='d' in2='g2' operator='arithmetic' k1='1' k2='0' k3='0' k4='0' result='dg'/>`+
+      `<feComponentTransfer in='dg'><feFuncA type='table' tableValues='${tab}'/></feComponentTransfer></filter>`+
+      `<rect x='${il}' y='${ins}' width='${w-il-ins}' height='${h-2*ins}' fill='${col}' filter='url(#f)'/></svg>`;
+    return `url("data:image/svg+xml;base64,${btoa(s)}")`;}
+  function cinta(parent,cx,cy,t){if(!t)return;const w=Math.max(150,t.length*11+40);
+    const s=E('svg',{class:'p13-cinta',viewBox:`0 0 ${w+8} 34`,width:w+8,height:34});s.style.left=(cx-w/2-4)+'px';s.style.top=(cy-17)+'px';
+    E('path',{class:'band',d:`M4 4H${w+4}L${w-5} 17L${w+4} 30H4L13 17Z`},s);E('rect',{class:'rule',x:19,y:7.5,width:w-30,height:19},s);
+    E('path',{class:'end',d:`M16 4V30M${w-8} 4V30`},s);E('text',{x:w/2+4,y:22.5},s).textContent=t;parent.append(s);}
+  let k=0;
+  document.querySelectorAll('.m11 .x11-lam').forEach(lam=>{
+    const scr=lam.closest('.screen'),isS1=scr.id==='S1';
+    if(!isS1&&!scr.classList.contains('p13d'))return;
+    const cs=getComputedStyle(lam),x=parseFloat(cs.left),y=parseFloat(cs.top),w=Math.round(parseFloat(cs.width)),h=Math.round(parseFloat(cs.height));
+    const ct=(lam.dataset.cart||'').split('|')[0],big=h>700,seed=11+17*(k++);
+    if(P==='1'){if(isS1)cinta(lam.parentNode,1600-44-110,900-40,ct);return;}
+    const ins=Math.round((big?46:28)),disp=Math.round((big?170:110)),soft=Math.round(big?16:10);
+    const box=(c)=>{const d=document.createElement('div');d.className=c;Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',
+      backgroundImage:cs.backgroundImage,backgroundPosition:cs.backgroundPosition});lam.before(d);return d;};
+    const setMask=(el,m)=>{el.style.webkitMaskImage=m;el.style.maskImage=m;el.style.webkitMaskSize='100% 100%';el.style.maskSize='100% 100%';};
+    lam.classList.add('p13-lam');
+    if(P==='2'){
+      const wo={seed:seed+3,ins:Math.round(ins*.4),il:Math.round(ins*.9),disp:Math.round(disp*1.1),soft:4};   // the first, paler wash
+      const wa=box('p13-wash');wa.style.filter='blur(2px) saturate(.7) brightness(1.3)';wa.style.opacity='.42';setMask(wa,shape(w,h,wo));
+      const wt=box('p13-tide');wt.style.backgroundImage=shape(w,h,{...wo,col:'#6b4a26',ring:true});wt.style.backgroundSize='100% 100%';wt.style.opacity='.22';
+      setMask(lam,shape(w,h,{seed,ins,il:ins*2,disp,soft:Math.round(soft*.7)}));
+    } else {
+      const ink=box('p13-ink'),q=40,sc=Math.max(w/1600,h/900),bp=cs.backgroundPosition.split(' ').map(v=>parseFloat(v)/100);
+      Object.assign(ink.style,{left:(x-q)+'px',top:(y-q)+'px',width:(w+2*q)+'px',height:(h+2*q)+'px',backgroundSize:`${1600*sc}px ${900*sc}px`,
+        backgroundPosition:`${q+(w-1600*sc)*bp[0]}px ${q+(h-900*sc)*bp[1]}px`,clipPath:`inset(${q+10}px)`});   // off: the line the filter draws at the picture's own edge
+      setMask(ink,shape(w+2*q,h+2*q,{seed:seed+3,ins:Math.round(ins*.3)+q,il:Math.round(ins*.8)+q,disp:Math.round(disp*1.2),soft:soft+6}));
+      setMask(lam,shape(w,h,{seed,ins:Math.round(ins*2.4),il:Math.round(ins*3.4),disp:Math.round(disp*1.4),soft:soft+4}));
+    }
+    const td=document.createElement('div');td.className='p13-tide';Object.assign(td.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',
+      backgroundImage:shape(w,h,P==='2'?{seed,ins,il:ins*2,disp,soft:Math.round(soft*.7),col:'#6b4a26',ring:true}:{seed,ins:Math.round(ins*2.4),il:Math.round(ins*3.4),disp:Math.round(disp*1.4),soft:soft+4,col:'#6b4a26',ring:true}),
+      backgroundSize:'100% 100%',opacity:P==='2'?'.2':'.14'});lam.after(td);
+    if(isS1)cinta(lam.parentNode,x+w/2,y+h-40,ct);
   });
 })();
 /* v11 (0072): &v10=1 shows the menus as they were before (to compare) */
