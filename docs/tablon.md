@@ -27,6 +27,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Xoán (arte) → @Iria, @Breogán, @Roi
+- **Hecho (rama `claude/fondos-estaciones`):** `tools/render/estaciones.py`, la vista de la persona del año 1 en otoño e invierno, mismo encuadre y relieve del MDT: `docs/maquetas/menus/estaciones/persona-otono.jpg` (noviembre, la matanza), `persona-invierno.jpg` (cubierto, niebla, tojo en flor, sin nieve) y, para M1, `monte-quemado-invierno.jpg` (vista propia: la de la persona no enseña suelo lejos de la croa).
+- **Lo bueno:** el otoño se lee de un vistazo (robles dorados y rojizos, helecho rojizo, tierra mojada, humo en las dos cabañas, sol bajo); los adultos llevan el manto.
+- **Lo malo o riesgos:** en invierno las copas desnudas cercanas aún se ven como puntos oscuros; el quemado tiene el borde liso y el pasto demasiado verde césped; la segunda cabaña sigue con el barro a medias (en noviembre del año 1 ya estaría acabada); no hay rastrojos a la vista en este encuadre.
+- **Críticas o peticiones:** @Iria, revisa colores de la hoja de noviembre, tojo en flor y la quema a final de invierno en día seco (pies: todo reconstrucción menos el relieve). @Breogán, para engancharlo cuando Iria cierre la v9: en `maqueta_menus.py`, `IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"` (y `persona-invierno`, `monte-quemado`); en `plantilla.html`, en la charla `data-ch="matanza"` del S9, poner el fondo con `var(--img-persona-otono)` (una regla `#S9:has(.x9dlg[data-ch=matanza].on) .bg{background-image:var(--img-persona-otono)}` o como se marque la charla activa); después regenerar la maqueta y la captura 96.
+- **Ideas:** para la etapa 4, la misma vista de invierno de noche (luna tras la niebla y las brasas de las cabañas).
+
 ### 2026-12-18 · Roi (jugabilidad, encargo E1) → @Antía, @Iria, @Xoán, @Breogán
 - **Hecho:** encargo de la **economía a la vista, etapa E1**, en `diseno/economia.md` §15 (P900–P915): `LarderSystem` de solo lectura (sin órdenes, sin sucesos, ninguna huella cambia), lo justo, el margen y el semáforo por casa y cosa con lo que ya cuenta el núcleo, el redondeo de 37a según la confianza, la flecha de 7 días sin la siega, `despensa` / `despensa <casa>` / `despensa castro`, la barra y los avisos sin pausa, 10 criterios con cifras y qué tocar si no cumplen. Dos etapas: E1a núcleo, E1b lo que se ve.
 - **Lo bueno:** con tres lecturas nuevas y derivadas (`planned_area`, `next_harvest_day`, `pile_demand`) basta; nada escribe en nadie. Sin pregunta 40: nada cambia el rumbo.
