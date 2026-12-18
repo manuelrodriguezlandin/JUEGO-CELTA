@@ -96,13 +96,13 @@
 4. «Con este frío, la leña se va el doble.»
 5. «La helada ha quemado lo tierno del campo.» (*solo `kWeather` C, helada tardía*)
 6. «No siento los dedos. Que no falte fuego esta noche.»
-7. «Hoy la escarcha no se ha ido hasta media mañana.»
+7. «Hoy la escarcha no se ha ido hasta media mañana.» (*contada más tarde: «Ayer la escarcha no se fue hasta media mañana.»*)
 
 ### 1d `cosecha_otra` · `kHarvest` de otra casa
 1. «{los_de} ya han metido {cultivo}.»
 2. «He visto a {los_de} recogiendo {cultivo} desde el alba.»
 3. «{los_de} ya tienen {cultivo} en casa.»
-4. «Hoy {los_de} han acabado con {cultivo}.»
+4. «Hoy {los_de} han acabado con {cultivo}.» (*contada más tarde: «Ayer {los_de} acabaron con {cultivo}.»*)
 5. «Las tierras de {los_de} ya están limpias de {cultivo}.»
 6. «Pasé junto a las tierras de {los_de}: estaban acabando con {cultivo}.»
 7. «{los_de} ya tienen la escanda dentro, en espiga, como se guarda siempre.» (*solo escanda*) [C: en Crastoeiro la escanda se guardaba en espiguillas, Seabra et al. 2018, biblia `economia-dieta-y-calendario.md` §1.1 y §5; «como siempre», R]
@@ -113,7 +113,7 @@
 1. «Ya tenemos {cultivo} en casa.»
 2. «Hemos acabado con {cultivo}. Me duele toda la espalda.»
 3. «{cultivo}, dentro. Una cosa menos.»
-4. «Hoy hemos recogido lo último de {cultivo}.»
+4. «Hoy hemos recogido lo último de {cultivo}.» (*contada más tarde: «Ayer recogimos lo último de {cultivo}.»*)
 5. «Con {cultivo} dentro se duerme más tranquilo.»
 6. «Este año {cultivo} nos ha dado {como}.»
 7. «La escanda la guardamos en espiga, que así aguanta.» (*solo escanda*) [C: almacenaje en espiguillas, Seabra et al. 2018; «aguanta», R]
@@ -309,7 +309,7 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 5. «Han perdido a {persona} en {casa}. Hay que estar con ellos.»
 6. «Ha muerto {persona}. {casa} está de luto.»
 7. «{persona} ha muerto. Ya era muy mayor.» (*solo con 60 años o más*)
-8. «Hoy ha muerto {persona}. Era de los nuestros.»
+8. «Hoy ha muerto {persona}. Era de los nuestros.» (*contada más tarde: «Ayer murió {persona}. Era de los nuestros.»*)
 
 ### 3d `muerte_criatura` · `kDeath` de un menor de 14
 Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
@@ -341,17 +341,22 @@ Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
 Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cubierta vegetal (biblia `arquitectura-y-yacimientos.md`: postes y entramado con barro [C]; manteado de barro [C], De la Peña Santos 1992: 379; cubierta cónica vegetal [R, la más aceptada]).
 
 ### 4a `obra_tarea_hecha` · `kWorkTaskDone`
-1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
-2. «Hemos acabado {parte}. Ahora toca {falta}.»
-3. «Acabamos {parte}. Va saliendo.»
+1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.» (*solo si quien habla es de la casa*)
+2. «Hemos acabado {parte}. Ahora toca {falta}.» (*solo si quien habla es de la casa*)
+3. «Acabamos {parte}. Va saliendo.» (*solo si quien habla es de la casa*)
 4. «Eso de {parte} ya está. Lo siguiente, {falta}.»
-5. «Hoy hemos dejado listo lo de {parte}.»
-6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.»
+5. «Hoy hemos dejado listo lo de {parte}.» (*solo si quien habla es de la casa; contada más tarde: «Ayer dejamos listo lo de {parte}.»*)
+6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.» (*solo si quien habla es de la casa*)
 
 Dicho por quien echó una mano en la obra de otra casa (Iria, 18-12-2026, P957; `conversacion.md` §12.10). Quien habla no es de la casa: nada de «hemos»; si lo cuenta un día después, el texto cambia «Hoy» por «Ayer» o «El otro día».
 7. «He estado echando una mano a {los_de}: ya tienen {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 8. «{los_de} ya tienen {parte}. Les queda {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 9. «La obra de {los_de} va saliendo. Hoy se acabó con {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+
+De otra casa, contado por quien no es de ella y no echó una mano (Iria, 18-12-2026, tablón; `conversacion.md` §12.11; marca «ajena»). Las 1, 2, 3, 5 y 6 hablan en primera persona y solo las dice alguien de la casa; la 4 vale para todos. `{los_de}` en vez de «los de {casa}», que daría «los de la casa de…».
+10. «{los_de} ya han terminado {parte}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+11. «En {casa} han acabado {parte}; les queda {falta}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+12. «Dicen que {los_de} ya tienen {parte}.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4b `obra_dano` · `kWorkDamage` (temporal)
 1. «Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.»
@@ -988,7 +993,7 @@ Revisión cruzada: **14 frases cambiadas** y 3 reglas añadidas. Las citas de la
 - **10e y 10f:** quien habla no puede ser de la casa apartada o que se va («los nuestros se van» no casa).
 
 
-## 14. El ritmo de Una vida (`conversacion.md` §12.9; P949–P952)
+## 14. El ritmo de Una vida (`conversacion.md` §12.9–§12.11; P949–P952, P957, P966)
 
 Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aquí por Antía para que el generador las lleve a `charla.json` (`"ritmo"`). Son del texto: el núcleo no las lee. Mismas reglas de §0.
 
@@ -1005,7 +1010,7 @@ Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aq
 1. « (dejarás {tarea})»
 
 ### `reproche_motivo` · el reproche de tu casa que nombra el compromiso (P950)
-1. «Ya sé que estabas con {persona}. Pero {tarea} no se hace sola.»
+1. «Ya sé que estabas con {persona}. Pero {tarea} no se hace sola.» (*solo si `{tarea}` es femenina; Antía, §12.11: con «el acarreo» salía «no se hace sola»*)
 2. «Bien está ayudar a {persona}, pero {tarea} era nuestra.» (*solo si `{tarea}` es femenina: «la siega», no «el ganado»*)
 3. «{persona} tendrá su casa. Aquí {franja_pasada} faltaban manos.»
 
@@ -1017,3 +1022,8 @@ Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aq
 2. «Me hiciste un favor.»
 3. «Ya te lo devolveré.»
 4. «Bien hiciste en venir.»
+
+### `aviso_alba` · al alba del compromiso, la tarea de tu casa ya no es la avisada (P966, `conversacion.md` §12.11)
+La 1 es de Roi; la 2 es de Antía. **Pendientes de Iria.** `{tarea}` con nombre de faena (Q12; sin nombre en la tabla, «lo tuyo»); `{la}` es el pronombre de `{tarea}` (la siega → «la», el ganado → «lo», los pequeños → «los»).
+1. «Hoy te toca {tarea}: si vas con {persona}, {la} dejas.»
+2. «Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás.»

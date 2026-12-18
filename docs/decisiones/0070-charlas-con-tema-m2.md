@@ -97,3 +97,28 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   CT17–CT20 siguen a 0 y CT18 al 100 %; CH1 90,1 %, CH3 0, CT7 0,26, CT9 0, CT14 0. **La velada** sale en el 20 % de los días vacíos (P958) y es la que baja CH12; cuenta sobre todo obra (666 de unas 1 070 veladas). **P957 casi no da nada:** 4 líneas de día y 3 en la velada en 40 años de partida. En el núcleo las cabañas las hace su propia casa: en 4 semillas × 300 días, de 3 713 franjas de obra ninguna fue de alguien de otra casa salvo la persona llevada (que no se cuenta a sí misma). La ayuda a la cabaña de un pariente sin techo existe en la construcción, pero apenas coincide con una tarea acabada. Embudo: obra_tarea_hecha 1 879 / 733 / 721 contados (antes 771 / 471; lo que sube son las veladas), obra_sin_material 2 008 / 396 / 174 (antes 394 / 141). **P961 quita más reproches de lo que se esperaba:** de las 345 franjas dejadas con aviso, en 191 la tarea dejada no es la avisada (el aviso se calcula con el plan de hoy y la franja es mañana), y ahí no hay reproche; de ahí que los 7e bajen de 247 a 107. CH12 a 20 semillas pasa en verano del tope de P959 por 0,02 (2,82); a 40 semillas queda en 2,73.
 - **Coste:** la vida, 209,7 ns por persona-día antes y 209,3 después (mejor de 6 pases intercalados; medianas 210,6 y 213,0). Las huellas de oro no cambian.
+
+### Tras §12.11 (Antía, 18-12-2026; P966, P967 y la lengua de Iria)
+
+- **P966:** al empezar el día del compromiso, con el plan que la agenda acaba de hacer, `LifeSystem::rewarn_promises` mira para cada compromiso de hoy qué tarea de su casa deja ahora (`promise_leaves`, la misma definición que el aviso de la respuesta). Si no es la avisada, el compromiso guarda la nueva y queda el suceso 35 con el estado nuevo 5 (`promise_state::kRewarned`, la tarea en los bits 24–31). Si la franja ya no tiene tarea de su casa, el aviso se quita sin línea. `life_cuts` corta el alba una vez al día (`cut_code::kPromiseTask`, 12) y `day_has_something` lo cuenta como algo que decidir (CH12). El texto pone la línea al alba (`TextGame::dawn_lines`, frases `aviso_alba` del banco §14, `{la}` es el pronombre de la tarea). P961 no cambia: el reproche lee el aviso del suceso de cierre, que ya lleva la tarea corregida. No hay estado nuevo ni cambia la partida guardada: el aviso ya se guardaba, y la línea y el corte salen del registro.
+- **P967:** CH2 enseña el más frecuente de cada año de partida (más de 50 charlas): percentil 90 (≤ 50 %) y el peor (≤ 58 %), con su semilla, el año y si hubo lluvia en la siega (`kWeather` E) o temporal (T), hasta M2b.
+- **Lengua (Iria, tablón 18-12-2026):** (a) una frase con «Hoy» y «he/hemos + participio» lleva su pareja en indefinido (`"despues"`, «Ayer dejamos listo…»; el texto dice «El otro día» desde dos días); sin pareja sería `"solo_hoy"` y no se elige contada más tarde. Lo comprueban el generador y el validador; las cinco del banco tienen pareja (1c.7, 1d.4, 1e.4, 3c.8 y 4a.5), escritas por mí y pendientes de Iria. (b) En 4a, las frases en primera persona llevan `de_la_casa` y las tres de Iria en tercera persona, `ajena` y `ajena_de_oidas` (condiciones 82–84; la de oídas no sale en la velada, que ya dice «Se dice…»). La cosecha ya iba bien: `template_for` elige 1d o 1e según la casa de quien habla.
+- **Arreglos vistos al jugar el texto:** «lo de el brezo» → «lo del brezo» (contracción general de «de el») y «el acarreo no se hace sola»: el reproche 1 de `reproche_motivo` solo con tarea femenina, como el 2.
+- **Cifras** (release, 40 semillas × 2 años, P962; «antes» = main 64a4883):
+
+  | Criterio | Antes | Después | Umbral |
+  |---|---|---|---|
+  | CH2 temas/semana · más frecuente de un año | 2,71 · peor 53 % | 2,73 · p90 38,6 %, peor 53,0 % (semilla 23, año 2, sin lluvia en la siega ni temporal) | ≥ 2,5 · p90 ≤ 50 %, peor ≤ 58 % (P967) |
+  | CH4 inesperados/semana | 1,60 | 1,66 | ≥ 1,5 (P960) |
+  | CH5 (`--comprobar`, 20 semillas) | 0,80 | 0,80 | ≥ 0,7 |
+  | CH12 días vacíos/semana (verano · invierno) | 2,12 (2,73 · 2,60) | 2,08 (2,68 · 2,56) | ≤ 2,2 (≤ 2,8) hasta M2b |
+  | CT16 | 0 | 0 | 0 |
+  | CT21 veladas/día | 0,054 | 0,050 | ≤ 0,45 |
+  | CT22 tarea dejada = avisada | 303 de 736 (41 %) | 788 de 788 (100 %) | ≥ 95 % |
+  | CT23 cambios sin línea del alba | todos (no había línea) | 0 de 491 | 0 |
+  | Correcciones del alba · avisos quitados sin línea | — | 491 · 113 (cortes del alba en 490 días) | |
+  | 7e dichos | 208 | 507 | |
+  | R2 (`--comprobar`, 20 semillas) | 1,59 | 1,59 | ≥ 1,5 |
+
+  Las estimaciones de Roi (7e 180–230, ≈ 190 correcciones) estaban hechas sobre 20 semillas: sus «hoy» (107 reproches, 345 franjas, 191 con otra tarea) son las cifras de 20 semillas. Con 20 semillas salen 241 7e y 215 correcciones, y con 40, el doble. CT22 da el 100 % y no el 95 %: la agenda no cambia el plan de la persona llevada después de que la vida lo lea. CT12 sigue sin juzgar, con las mismas siete condiciones de antes.
+- **Coste:** la vida, mediana de 5 pases intercalados de 10 años: 206,1 ns por persona-día antes y 201,3 después (otra tanda: 195,5 y 194,4; la diferencia es ruido de la máquina, no sube; tope de P966: +5 ns). Es una comparación por compromiso que vence hoy. Las huellas de oro no cambian.

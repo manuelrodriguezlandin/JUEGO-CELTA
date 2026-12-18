@@ -2217,6 +2217,12 @@ TALK_PARAMETERS = {
     "pocos_brazos": ("personas", 0, 10, "int"),
     "dias_chisme_persona": ("dias", 0, 365, "int"),
 }
+# Iria (§12.11): a «Hoy» with a perfect («hemos dejado», «ha muerto»); twin of the generator's.
+def TODAY_PERFECT(body):
+    return bool(re.search(r"\bHoy\b", body)) and bool(
+        re.search(r"\b(he|has|ha|hemos|habéis|han)\s+[a-záéíóúñ]+(ado|ido|to|cho|sto)\b", body))
+
+
 # Twin of kTalkConditions in sim/include/galsim/talk.hpp (conversacion-frases.md §12): only append.
 TALK_CONDITIONS = [
     "callada", "habladora", "audaz", "timida", "en_siega", "en_siembra", "tras_siembra", "en_primavera",
@@ -2237,6 +2243,9 @@ TALK_CONDITIONS = [
     "nace_vivo",
     # P957: who speaks is not of the house and worked on that work that day
     "echo_una_mano",
+    "de_la_casa",
+    "ajena",
+    "ajena_de_oidas",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.
@@ -2299,19 +2308,19 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: falta el parámetro {rid}")
     if seen.get("obra_casi", 0) < seen.get("obra_a_medias", 0):
         errors.append(f"{rel}: obra_casi no puede ser menor que obra_a_medias")
-    # The words of the rhythm (§12.9, P949-P952): optional; lists of non-empty strings.
+    # The words of the rhythm (§12.9, P949-P952, P957, P966): optional; lists of non-empty strings.
     rhythm = doc.get("ritmo")
     if rhythm is not None:
         if not isinstance(rhythm, dict):
             errors.append(f"{rel}: 'ritmo' debe ser un objeto")
         else:
-            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra"):
+            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba"):
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
                     errors.append(f"{rel}: ritmo.{key} debe ser una lista de frases")
             if "aviso_dejaras" in rhythm and not isinstance(rhythm["aviso_dejaras"], str):
                 errors.append(f"{rel}: ritmo.aviso_dejaras debe ser una frase")
-            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra"}
+            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba"}
             if unknown:
                 errors.append(f"{rel}: ritmo con claves desconocidas {sorted(unknown)}")
     agenda = load(DATA / "actividades.json", [])
@@ -2339,6 +2348,16 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: un texto no lleva cifras: {body!r}")
         if isinstance(t, dict) and "primera_vez" in t and t["primera_vez"] is not True:
             errors.append(f"{where}: 'primera_vez' solo puede ser true")
+        # Iria (§12.11): «Hoy» with «he/hemos + participio» needs its pair told later
+        # («despues», with «Ayer» and the preterite) or «solo_hoy».
+        later = t.get("despues") if isinstance(t, dict) else None
+        only = t.get("solo_hoy") if isinstance(t, dict) else None
+        if later is not None and (not isinstance(later, str) or not later.startswith("Ayer ")):
+            errors.append(f"{where}: 'despues' es una frase que empieza por «Ayer »")
+        if only is not None and only is not True:
+            errors.append(f"{where}: 'solo_hoy' solo puede ser true")
+        if TODAY_PERFECT(body) and later is None and only is None:
+            errors.append(f"{where}: «Hoy» con «he/hemos + participio» sin su pareja «despues» ni «solo_hoy»: {body!r}")
         texts_to_check.append((where, body))
         return cond
 
@@ -2400,7 +2419,9 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
         # of character or the template's own) only warns.
         if len(texts) < 6:
             errors.append(f"{where}: necesita al menos 6 textos (P457), tiene {len(texts)}")
-        strict = sum(1 for c in conds if c is None or c == own or c in CHARACTER_CONDITIONS)
+        # Iria (§12.11): «de_la_casa» splits by who speaks (the house's 6 in the first person;
+        # the others, «ajena» and the 4th); it counts as without condition.
+        strict = sum(1 for c in conds if c is None or c == own or c in CHARACTER_CONDITIONS or c == "de_la_casa")
         if strict < 6 and tpl.get("clave") != "2b":
             print(f"  aviso: {where}: {strict} textos sin condición (o de carácter o propia); §12.2 pide 6")
     for where, body in texts_to_check:

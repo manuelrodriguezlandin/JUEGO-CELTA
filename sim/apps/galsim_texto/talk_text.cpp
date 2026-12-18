@@ -323,7 +323,7 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     replace_all(text, "{franja_pasada}", "el otro día");
     replace_all(text, "{compromiso}", "lo que dijiste");
     replace_all(text, "{pariente_suyo}", "madre");
-    replace_all(text, " de el otro día", " del otro día");  // §12.9 (P955): «lo del otro día»
+    replace_all(text, " de el ", " del ");  // §12.9 (P955): «lo del otro día»; «lo del brezo» (4a told later)
     replace_all(text, " a el ", " al ");
     return upper_first(sentence_case(text));
 }
@@ -375,6 +375,33 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     return words;
 }
 
+// P966: the task of her house in the slot of a promise of today is not the one the answer
+// warned of; the dawn says it (kRewarned of the day lived, in the copy). `{la}` is the
+// pronoun of the task («la siega» → «la», «el ganado» → «lo», «los pequeños» → «los»).
+std::vector<std::string> TextGame::dawn_lines() const {
+    std::vector<std::string> lines;
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return lines;
+    const std::vector<std::string>& texts = life->data().talk->rhythm.dawn_warning;
+    if (texts.empty()) return lines;
+    const World& w = *copy_;
+    const std::int64_t today = w.days_elapsed();
+    const std::int32_t month = month_of(date_from_days(w.config().start_year, today).day_of_year);
+    for (const Event& e : w.events().between(today, today)) {
+        if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_ ||
+            ((e.value >> 8) & 0xFF) != promise_state::kRewarned || promise_warned_of(e.value) == agenda_code::kNone) {
+            continue;
+        }
+        const std::string task = chore_of(agenda_->data(), static_cast<std::size_t>(promise_warned_of(e.value)), month);
+        std::string line = texts[(static_cast<std::size_t>(today) + static_cast<std::size_t>(e.object)) % texts.size()];
+        replace_all(line, "{tarea}", task);
+        replace_all(line, "{la}", task.starts_with("las ") ? "las" : task.starts_with("los ") ? "los" : task.starts_with("la ") ? "la" : "lo");
+        replace_all(line, "{persona}", plain_name(static_cast<PersonId>(e.object)));
+        lines.push_back(line);
+    }
+    return lines;
+}
+
 // The reply to an answer, if it has one (the first whose condition holds).
 std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const {
     const LifeSystem* life = copy_systems_.life;
@@ -398,13 +425,22 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const std::size_t turn = static_cast<std::size_t>(w.days_elapsed()) + line.who;
     std::string phrase = t.texts[line.text].text;
+    // Iria (§12.11): a «Hoy … hemos …» told a day or more later takes its pair in the preterite
+    // («Ayer dejamos listo…»; «El otro día…» from two days on).
+    if (const std::int64_t days = w.days_elapsed() - line.fact.day; days >= 1 && !t.texts[line.text].later.empty()) {
+        phrase = t.texts[line.text].later;
+        if (days >= 2 && phrase.starts_with("Ayer ")) phrase = "El otro día " + phrase.substr(5);
+    }
     // P950: her house's reproach names the promise she kept elsewhere (Iria's three; the
     // second only with a feminine task: «la siega … era nuestra»).
     if (line.fact.source == talk_source::kNeglected && line.fact.other != kNobody && !rhythm.reason_reproach.empty()) {
         const std::string probe = talk_fill(line, "{tarea}");
         std::vector<std::string> fit;
         for (const std::string& r : rhythm.reason_reproach) {
-            if (r.find("era nuestra") != std::string::npos && probe.rfind("La ", 0) != 0) continue;
+            // «era nuestra» and «no se hace sola» agree with a feminine task only («el acarreo no se hace sola»).
+            if ((r.find("era nuestra") != std::string::npos || r.find(" sola.") != std::string::npos) && probe.rfind("La ", 0) != 0) {
+                continue;
+            }
             fit.push_back(r);
         }
         if (!fit.empty()) phrase = fit[turn % fit.size()];

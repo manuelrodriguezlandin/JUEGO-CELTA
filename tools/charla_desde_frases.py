@@ -24,6 +24,9 @@ M2B = {"1k", "1l", "7h", "7i", "7j", "7k", "7l", "8g"}
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
     ("echó una mano", "echo_una_mano"),  # P957
+    ("ajena, de oídas", "ajena_de_oidas"),  # Iria, §12.11: third person, told as heard
+    ("ajena:", "ajena"),                    # Iria, §12.11: who speaks is not of the house
+    ("quien habla es de la casa", "de_la_casa"),  # Iria, §12.11: «hemos» only from the house
     ("helada tardía", "helada_tardia"),
     ("solo escanda", "cultivo_escanda"),
     ("mijo sembrado", "mijo_sembrado"),
@@ -83,6 +86,12 @@ SOURCE = {
 }
 
 
+# Iria (§12.11): a «Hoy» with a perfect («hemos dejado», «ha muerto»); twin of validar_datos.py.
+def today_perfect(body):
+    return bool(re.search(r"\bHoy\b", body)) and bool(
+        re.search(r"\b(he|has|ha|hemos|habéis|han)\s+[a-záéíóúñ]+(ado|ido|to|cho|sto)\b", body))
+
+
 def note_cond(note):
     for frag, cond in NOTE_TO_COND:
         if frag in note:
@@ -124,9 +133,14 @@ def parse_bank(text):
             n, body, rest = int(m.group(1)), m.group(2), m.group(3)
             note = re.search(r"\(\*(.*?)\*\)", rest)
             first = False
+            later = None
             cond = EXTRA.get((cur["key"], n))
             if note:
                 body_note = note.group(1)
+                lm = re.search(r"contada más tarde: «(.*?)»", body_note)  # Iria, §12.11: the pair told later
+                if lm:
+                    later = lm.group(1)
+                    body_note = body_note.replace(lm.group(0), "").strip("*; ")
                 if "si: primera_vez" in body_note:  # P925: a mark next to the condition, if any
                     first = True
                     body_note = body_note.replace("si: primera_vez", "").strip("*; ")
@@ -134,6 +148,8 @@ def parse_bank(text):
                     cond = note_cond(body_note)
             if first:
                 cond = (cond, "primera_vez")
+            if later:
+                cond = {"cond": cond, "despues": later}
             if cur["key"] == "2c" and n == 1:  # the second sentence only if they skip meals
                 cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond))
                 cur["texts"].append((body, "se_saltan_comidas", sub_cond))
@@ -147,16 +163,25 @@ def parse_bank(text):
 
 
 def text_entry(body, cond):
+    later = None
+    if isinstance(cond, dict):
+        cond, later = cond["cond"], cond["despues"]
     first = isinstance(cond, tuple)
     if first:
         cond = cond[0]
-    if not cond and not first:
+    # Iria (§12.11): «Hoy … hemos …» without its pair is never told a day later.
+    only_today = later is None and today_perfect(body)
+    if not cond and not first and not later and not only_today:
         return body
     entry = {"texto": body}
     if cond:
         entry["si"] = cond
     if first:
         entry["primera_vez"] = True
+    if later:
+        entry["despues"] = later
+    if only_today:
+        entry["solo_hoy"] = True
     return entry
 
 
@@ -230,11 +255,11 @@ PARAMS = [
 ]
 
 
-RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra")
+RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba")
 
 
 def parse_rhythm(text):
-    """§14 of the bank (P949-P952): the words of the rhythm, by key; notes are not text."""
+    """§14 of the bank (P949-P952, P957, P966): the words of the rhythm, by key; notes are not text."""
     out, cur, inside = {}, None, False
     for line in text.splitlines():
         if line.startswith("## "):

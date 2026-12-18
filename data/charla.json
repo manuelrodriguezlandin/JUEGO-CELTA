@@ -342,6 +342,10 @@
    "Me hiciste un favor.",
    "Ya te lo devolveré.",
    "Bien hiciste en venir."
+  ],
+  "aviso_alba": [
+   "Hoy te toca {tarea}: si vas con {persona}, {la} dejas.",
+   "Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás."
   ]
  },
  "temas": [
@@ -866,7 +870,10 @@
      "si": "helada_tardia"
     },
     "No siento los dedos. Que no falte fuego esta noche.",
-    "Hoy la escarcha no se ha ido hasta media mañana."
+    {
+     "texto": "Hoy la escarcha no se ha ido hasta media mañana.",
+     "despues": "Ayer la escarcha no se fue hasta media mañana."
+    }
    ],
    "revisado_iria": false
   },
@@ -879,7 +886,10 @@
     "{los_de} ya han metido {cultivo}.",
     "He visto a {los_de} recogiendo {cultivo} desde el alba.",
     "{los_de} ya tienen {cultivo} en casa.",
-    "Hoy {los_de} han acabado con {cultivo}.",
+    {
+     "texto": "Hoy {los_de} han acabado con {cultivo}.",
+     "despues": "Ayer {los_de} acabaron con {cultivo}."
+    },
     "Las tierras de {los_de} ya están limpias de {cultivo}.",
     "Pasé junto a las tierras de {los_de}: estaban acabando con {cultivo}.",
     {
@@ -898,7 +908,10 @@
     "Ya tenemos {cultivo} en casa.",
     "Hemos acabado con {cultivo}. Me duele toda la espalda.",
     "{cultivo}, dentro. Una cosa menos.",
-    "Hoy hemos recogido lo último de {cultivo}.",
+    {
+     "texto": "Hoy hemos recogido lo último de {cultivo}.",
+     "despues": "Ayer recogimos lo último de {cultivo}."
+    },
     "Con {cultivo} dentro se duerme más tranquilo.",
     "Este año {cultivo} nos ha dado {como}.",
     {
@@ -1223,7 +1236,10 @@
      "texto": "{persona} ha muerto. Ya era muy mayor.",
      "si": "mayor_60"
     },
-    "Hoy ha muerto {persona}. Era de los nuestros."
+    {
+     "texto": "Hoy ha muerto {persona}. Era de los nuestros.",
+     "despues": "Ayer murió {persona}. Era de los nuestros."
+    }
    ],
    "revisado_iria": false
   },
@@ -1252,12 +1268,28 @@
    "tema": 4,
    "fuente": "obra_tarea_hecha",
    "textos": [
-    "Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
-    "Hemos acabado {parte}. Ahora toca {falta}.",
-    "Acabamos {parte}. Va saliendo.",
+    {
+     "texto": "Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Hemos acabado {parte}. Ahora toca {falta}.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Acabamos {parte}. Va saliendo.",
+     "si": "de_la_casa"
+    },
     "Eso de {parte} ya está. Lo siguiente, {falta}.",
-    "Hoy hemos dejado listo lo de {parte}.",
-    "Poco a poco. Ya tenemos {parte}; nos queda {falta}.",
+    {
+     "texto": "Hoy hemos dejado listo lo de {parte}.",
+     "si": "de_la_casa",
+     "despues": "Ayer dejamos listo lo de {parte}."
+    },
+    {
+     "texto": "Poco a poco. Ya tenemos {parte}; nos queda {falta}.",
+     "si": "de_la_casa"
+    },
     {
      "texto": "He estado echando una mano a {los_de}: ya tienen {parte}.",
      "si": "echo_una_mano"
@@ -1269,6 +1301,18 @@
     {
      "texto": "La obra de {los_de} va saliendo. Hoy se acabó con {parte}.",
      "si": "echo_una_mano"
+    },
+    {
+     "texto": "{los_de} ya han terminado {parte}.",
+     "si": "ajena"
+    },
+    {
+     "texto": "En {casa} han acabado {parte}; les queda {falta}.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Dicen que {los_de} ya tienen {parte}.",
+     "si": "ajena_de_oidas"
     }
    ],
    "revisado_iria": false

@@ -506,6 +506,10 @@ void TextGame::show_slot(std::ostream& out) {
         out << "Se espera de ti: " << lower_first(data.activities[mine->activity].name) << ".\n";
         shown_expected_.push_back(mine->activity);
     }
+    // P966: at dawn, a promise of today whose task of her house changed since she said yes.
+    if (slot_ == agenda_code::kMorning && vida()) {
+        for (const std::string& line : dawn_lines()) out << line << "\n";
+    }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
     std::string state = rest_words(copy_levels_[slot_], female);
@@ -1473,6 +1477,8 @@ std::string TextGame::cut_words(const TimeCut& c) const {
             }
             return c.detail == cut_conflict::kFight ? "tu casa ha acabado a golpes con otra"
                                                     : "las demás casas dejan aparte a tu casa";
+        // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
+        case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
         case cut_code::kFoodLow:
             return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
                    (c.detail == 7    ? std::string("una semana")

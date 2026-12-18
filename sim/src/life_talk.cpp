@@ -850,6 +850,10 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
     if (name == "contagiado_adulto") return f.source == talk_source::kContagion && age_of(world, f.other, today) >= kChildAge;
     if (name == "lo_vio") return line.grade == 1;
     if (name == "echo_una_mano") return line.helped;  // P957
+    // Iria (§12.11): «hemos» only from the house of the fact; the others, in the third person.
+    if (name == "de_la_casa") return same_house(who, f.house);
+    if (name == "ajena") return f.house != kNobody && !same_house(who, f.house);
+    if (name == "ajena_de_oidas") return f.house != kNobody && !same_house(who, f.house) && line.grade == 2;
     if (name == "se_dice") return line.grade == 2;
     if (name == "luna_nueva") return moon_day(today) <= 2;
     if (name == "luna_llena") return moon_day(today) >= 14 && moon_day(today) <= 16;
@@ -869,6 +873,7 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
     const bool knew = std::any_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == line.fact.key; });
     const TalkTemplate& t = talk.templates[line.tmpl];
     const std::uint8_t helped = talk_condition_code("echo_una_mano");
+    const std::uint8_t heard = talk_condition_code("ajena_de_oidas");
     std::vector<std::size_t> used;  // texts of this template this speaker said lately (one pass)
     for (const Event& e : world.events().between(today - p.same_phrase_days + 1, today)) {
         if (e.kind == event_kind::kTalk && static_cast<PersonId>(e.subject) == line.who && talk_template_of(e.value) == line.tmpl) {
@@ -881,6 +886,8 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
         const std::uint8_t c = t.texts[i].condition;
         if (c != kNoCondition && c != t.own_condition && !talk_holds(world, c, line)) continue;
         if (line.helped && c != helped) continue;  // P957: who lent a hand says only what she saw («les», not «hemos»)
+        if (t.texts[i].today_only && line.fact.day < today) continue;  // Iria (§12.11): «Hoy … hemos» without its pair
+        if (line.evening && c == heard) continue;  // the evening already says it was heard («Se dice… Dicen que…»)
         if (std::find(used.begin(), used.end(), i) != used.end()) continue;
         if (t.texts[i].first_time && (knew || line.second)) continue;
         if (line.second && c == talk_condition_code("se_dice")) continue;
@@ -975,8 +982,8 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
 // P949 (§12.9): whether the day planned so far brings something to decide, as CH12
 // counts it: an approach that is not a chat (cuídame, the assembly, ¿cómo estás?, food,
 // a hand), a chat with a topic, her body (ill at dawn, very tired in a slot), a storm,
-// the assembly, or her house (a birth or a death today, a fever or a mal de pecho
-// yesterday). Not counted here: the hunger and the soaking of her body (the front-end
+// the assembly, her house (a birth or a death today, a fever or a mal de pecho
+// yesterday) or the dawn line of a promise whose task changed (P966). Not counted here: the hunger and the soaking of her body (the front-end
 // reads them from the day start) and the conflicts (they run after this system).
 bool LifeSystem::day_has_something(const World& world, bool body_cut) const {
     if (body_cut) return true;
@@ -1004,6 +1011,11 @@ bool LifeSystem::day_has_something(const World& world, bool body_cut) const {
         }
         if (e.day == today - 1 && housemate(e.subject) &&
             (e.kind == event_kind::kChestIllness || (e.kind == event_kind::kCatarro && e.value >= 4))) {
+            return true;
+        }
+        // P966: the dawn line of a promise whose task changed (go or stay).
+        if (e.day == today && e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led_ &&
+            ((e.value >> 8) & 0xFF) == promise_state::kRewarned && promise_warned_of(e.value) != agenda_code::kNone) {
             return true;
         }
     }
@@ -1331,6 +1343,23 @@ void LifeSystem::settle_talks(World& world) {
 }
 
 // The promises due today: kept if her real plan did it (the default routine), broken if not (§7.3).
+// P966 (§12.11): the warning at the answer read the plan of that day; the morning of the
+// promise, with the plan the agenda has just made, the task of her house in that slot may be
+// another. Then the promise keeps the new task (the one her house will reproach, P961) and a
+// kRewarned event says it at dawn (life_cuts, the text's line). One comparison per promise due
+// today; no task of her house any more: the warning is dropped without a line.
+void LifeSystem::rewarn_promises(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    if (agenda_ == nullptr || agenda_->planned_day() != today) return;
+    for (Promise& pr : promises_) {
+        if (pr.day != today) continue;
+        const std::uint8_t now = promise_leaves(world, pr);
+        if (now == pr.warned) continue;
+        pr.warned = now;
+        world.record_event(event_kind::kPromise, led_, pr.with, promise_value(pr, promise_state::kRewarned));
+    }
+}
+
 void LifeSystem::settle_promises(World& world) {
     const TalkParams& p = data_.talk->params;
     const std::int64_t today = world.days_elapsed();
