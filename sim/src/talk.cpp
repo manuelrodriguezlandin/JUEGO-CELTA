@@ -87,6 +87,7 @@ constexpr ParamSlot kTalkParameters[] = {
     {"escasez_sin_ayuda_dias", "dias", &TP::shortage_no_help_days, nullptr, Fixed::lit(0), Fixed::lit(365)},
     {"fiesta_parte_min", "proporcion", nullptr, &TP::feast_share_min, Fixed::lit(0), Fixed::lit(1)},
     {"pocos_brazos", "personas", &TP::few_hands, nullptr, Fixed::lit(0), Fixed::lit(10)},
+    {"dias_chisme_persona", "dias", &TP::days_gossip_person, nullptr, Fixed::lit(0), Fixed::lit(365)},
 };
 
 constexpr std::uint64_t kTalkStreamTag = 0x54414C4BULL << 32;  // "TALK"
@@ -251,6 +252,31 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             if (a == nullptr) return fail("con_haz: unknown activity \"" + name + "\"");
             data.with_bundle[static_cast<std::size_t>(a - agenda.activities.data())] = true;
             h = mix_text(h, name);
+        }
+    }
+    // The words of the rhythm (§12.9): all optional, strings only.
+    if (const json::Value* rhythm = document.find("ritmo"); rhythm != nullptr) {
+        if (!rhythm->is_object()) return fail("\"ritmo\" must be an object");
+        const auto list = [&](std::string_view key, std::vector<std::string>& into) -> bool {
+            const json::Value* v = rhythm->find(key);
+            if (v == nullptr) return true;
+            if (!v->is_array()) return false;
+            for (const json::Value& t : v->items()) {
+                if (!t.as_string() || text_of(&t).empty()) return false;
+                into.push_back(text_of(&t));
+                h = mix_text(h, into.back());
+            }
+            return true;
+        };
+        TalkRhythm& r = data.rhythm;
+        if (!list("velada_entrada", r.evening_intro) || !list("reproche_motivo", r.reason_reproach) || !list("cumplido", r.kept) ||
+            !list("gracias", r.thanks) || !list("velada_obra", r.evening_work)) {
+            return fail("ritmo: each list must be an array of non-empty strings");
+        }
+        if (const json::Value* w = rhythm->find("aviso_dejaras"); w != nullptr) {
+            if (!w->as_string()) return fail("ritmo.aviso_dejaras must be a string");
+            r.leave_warning = text_of(w);
+            h = mix_text(h, r.leave_warning);
         }
     }
     // Topics: the ten codes, once each.

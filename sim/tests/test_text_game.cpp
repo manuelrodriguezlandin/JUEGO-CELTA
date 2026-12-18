@@ -1088,6 +1088,23 @@ TEST_CASE("QA 1 of M2 (Q3): no phrase of the chats keeps a gap after filling it"
             }
         }
     }
+    // P957: the evening of who lent a hand, told the day after: «Ayer estuve…», with no gap.
+    for (const std::string& x : talk.rhythm.evening_work) {
+        LifeSystem::TalkLine line;
+        line.who = people[0];
+        line.topic = talk_topic::kWork;
+        line.helped = true;
+        line.evening = true;
+        line.fact.source = talk_source::kTaskDone;
+        line.fact.about = people[1];
+        line.fact.house = people[1];
+        line.fact.value = 1;
+        line.fact.day = game->world().days_elapsed() - 1;
+        check(line, x);
+        const std::string filled = game->talk_fill_for_test(line, x);
+        CHECK_MESSAGE((filled.rfind("Ayer estuve en la obra de ", 0) == 0 || filled.rfind("El otro día estuve en la obra de ", 0) == 0), filled);
+    }
+    CHECK_FALSE(talk.rhythm.evening_work.empty());
     MESSAGE("phrases filled: " << phrases);
     CHECK(phrases > 1000);
 }

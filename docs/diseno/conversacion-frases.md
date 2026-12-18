@@ -348,6 +348,11 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 5. «Hoy hemos dejado listo lo de {parte}.»
 6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.»
 
+Dicho por quien echó una mano en la obra de otra casa (Iria, 18-12-2026, P957; `conversacion.md` §12.10). Quien habla no es de la casa: nada de «hemos»; si lo cuenta un día después, el texto cambia «Hoy» por «Ayer» o «El otro día».
+7. «He estado echando una mano a {los_de}: ya tienen {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+8. «{los_de} ya tienen {parte}. Les queda {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+9. «La obra de {los_de} va saliendo. Hoy se acabó con {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+
 ### 4b `obra_dano` · `kWorkDamage` (temporal)
 1. «Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.»
 2. «El viento nos ha arrancado {cuanto_techo}.»
@@ -398,6 +403,10 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 4. «Mañana hay que traer {material} de {lugar}, o no avanzamos.»
 5. «El montón de {material} se ha quedado en nada.»
 6. «Quien vaya a {lugar}, que traiga {material}.»
+
+Dicho por quien estuvo allí (Iria, 18-12-2026, P957). `{material}` va siempre tras «no había», que no concuerda en número.
+7. «Fui a echar una mano a {los_de}, pero no se pudo hacer nada: no había {material}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+8. «Hoy en la obra de {los_de} no había {material}. Así no avanzan.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 
 ### Respuestas del jugador (tema 4)
 1. «Mañana os echo una mano.»
@@ -978,3 +987,33 @@ Revisión cruzada: **14 frases cambiadas** y 3 reglas añadidas. Las citas de la
 - **10e-7:** «los mayores» se leía como «los ancianos» (§9.5) y salía aunque la casa no tuviera niños: condición nueva `apartada_con_ninos` (§12).
 - **10e y 10f:** quien habla no puede ser de la casa apartada o que se va («los nuestros se van» no casa).
 
+
+## 14. El ritmo de Una vida (`conversacion.md` §12.9; P949–P952)
+
+Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aquí por Antía para que el generador las lleve a `charla.json` (`"ritmo"`). Son del texto: el núcleo no las lee. Mismas reglas de §0.
+
+### `velada_entrada` · cómo empieza la noticia de oídas de la velada (P949)
+1. «Hoy me han contado que…»
+2. «Se dice por el castro que…»
+3. «Por ahí andan diciendo que…»
+4. «Me lo dijeron en la fuente:…» (*solo si quien habla tuvo `agua_y_lena` ese día*)
+
+### `velada_obra` · cómo empieza la velada de quien trabajó ese día en la obra de otra casa (P957; lo vio, no es de oídas)
+1. «Hoy he estado en la obra de {los_de}.»
+
+### `aviso_dejaras` · lo que deja tu casa si dices que sí (P950)
+1. « (dejarás {tarea})»
+
+### `reproche_motivo` · el reproche de tu casa que nombra el compromiso (P950)
+1. «Ya sé que estabas con {persona}. Pero {tarea} no se hace sola.»
+2. «Bien está ayudar a {persona}, pero {tarea} era nuestra.» (*solo si `{tarea}` es femenina: «la siega», no «el ganado»*)
+3. «{persona} tendrá su casa. Aquí {franja_pasada} faltaban manos.»
+
+### `cumplido` · has cumplido un compromiso (P952)
+1. «Has cumplido lo que le dijiste a {persona}.»
+
+### `gracias` · quien te pidió algo te da las gracias, en los 7 días siguientes (P952)
+1. «Lo del otro día te lo agradezco.»
+2. «Me hiciste un favor.»
+3. «Ya te lo devolveré.»
+4. «Bien hiciste en venir.»

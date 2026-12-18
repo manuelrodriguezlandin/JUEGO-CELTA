@@ -62,6 +62,8 @@ inline constexpr std::string_view kTalkConditions[] = {
     "apartada_con_ninos", "lado_propio", "sin_lado",
     // the replies of the topic 3 default answer: the mother after a birth
     "nace_vivo",
+    // P957: who speaks is not of the house and worked on that work that day
+    "echo_una_mano",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;
@@ -213,6 +215,18 @@ struct TalkParams {
     std::int32_t shortage_no_help_days = 14;
     Fixed feast_share_min = Fixed::lit(0.6);
     std::int32_t few_hands = 1;
+    std::int32_t days_gossip_person = 30;  // P953: the same person and trade, once in these days
+};
+
+// The words of the rhythm of Una vida (conversacion.md §12.9, P949-P952; Iria's
+// phrases in conversacion-frases.md §14): only for the front-end.
+struct TalkRhythm {
+    std::vector<std::string> evening_intro;   // P949: how the evening's news begins («Se dice por el castro que…»)
+    std::vector<std::string> evening_work;    // P957: the evening's news of who worked on that work («Hoy he estado en…»)
+    std::string leave_warning;                // P950: after the answer that promises («(dejarás {tarea})»)
+    std::vector<std::string> reason_reproach; // P950: the house's reproach that names the promise ({persona}, {tarea})
+    std::vector<std::string> kept;            // P952: the line of a promise kept ({persona})
+    std::vector<std::string> thanks;          // P952: the thanks, a company line
 };
 
 struct TalkData {
@@ -220,6 +234,7 @@ struct TalkData {
     std::array<TalkTopicData, talk_topic::kTopics> topics;
     std::vector<TalkTemplate> templates;  // code = index (only append)
     std::vector<bool> with_bundle;        // con_haz, by agenda activity code
+    TalkRhythm rhythm;                    // "ritmo" (optional: without it, those lines do not come)
     // Templates of each source, in code order (derived at load).
     std::array<std::vector<std::uint8_t>, talk_source::kSources> by_source;
     std::uint64_t fingerprint = 0;

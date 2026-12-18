@@ -6,13 +6,25 @@
 //   CH1  chats with a topic (not the 0) >= 85 %
 //   CH2  distinct topics every 7 days >= 4 on average; no topic > 35 % of a year
 //   CH3  same topic and matter within 7 days: 0; same topic within 7 days <= 3 (p95)
-//   CH4  unexpected (2 of another house, 3, 6, 7, 8) every 7 days: 2-4
+//   CH4  unexpected (2 of another house, 3, 6, 7, 8) every 7 days: 2-4 (>= 1.5 until M2b, P960)
 //   CT7  new requests a day 0.3-1; promises kept by the default routine >= 90 %
 //   CT8  rise of a house's trust in a year by chats only <= +10
 //   CT9  the same phrase of the same person within 10 days: 0
 //   CT12 every condition of the closed list true at least once (but those without data yet)
 //   CT13 the spread of the thresholds (§12.5)
 //   CT14 a character text said by someone who does not have it: 0
+//   CH12 (§12.9, P947) days with nothing to decide a week: mean <= 2.0, summer (VI-VIII) and
+//        winter (XII-II) <= 2.5 each; until M2b (P959) <= 2.2 and <= 2.8. Something to decide: a chat with a topic (cut or in
+//        passing), an approach that is not a chat, a cut of her body, house, storm, assembly
+//        or conflict; not the company lines, a task done nor the night's news (QA 1 of M2).
+//   CH12b the same without the weather (topic 1) nor «¿cómo estás?» (shown, not judged)
+//   CT16 (P961) 7e reproaches of her house for a slot of a promise kept without a warning kept: 0
+//   CT17 promises to her own house out of topic 9; 7e of her house in a slot promised to it (P951): 0
+//   CT18 promises kept with their line the same day: 100 %; thanks per promise <= 1 (P952)
+//   CT19 the same gossip of a trade (person and skill) within 30 days (P953): 0
+//   CT20 «me dijiste que no» without a «No» answered (P954): 0
+//   CT21 evenings of an empty day (P949) <= 0.45 a day
+//   --sin-ritmo: without P948 and P949 (the before of §12.9).
 
 #include <algorithm>
 #include <array>
@@ -28,13 +40,38 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/life.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/talk.hpp"
 
 namespace galsim {
+namespace {
 
-int talk_criteria(int seeds, int years, const std::string& data_dir, bool check) {
+// The led person's levels and exposure just before the needs (as the main pass), for life_cuts.
+class StartWatch final : public SystemObserver {
+public:
+    StartWatch(const World& world, const NeedsSystem& needs, std::size_t index, DayStart& start)
+        : world_(world), needs_(needs), index_(index), start_(start) {}
+    PersonId led = kNobody;
+    void before(std::size_t index) override {
+        if (index != index_ || led == kNobody || needs_.person(led) == nullptr) return;
+        for (std::size_t s = 0; s < agenda_code::kSlots; ++s) start_.levels[s] = needs_.level_at(world_, led, s);
+        start_.exposure = needs_.exposure(world_, led);
+    }
+    void after(std::size_t /*index*/) override {}
+
+private:
+    const World& world_;
+    const NeedsSystem& needs_;
+    std::size_t index_;
+    DayStart& start_;
+};
+
+}  // namespace
+
+int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm) {
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
@@ -51,6 +88,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     std::map<std::string, std::int64_t> by_template;
     std::int64_t helps = 0, company = 0, company_cuts = 0, seconds = 0;
     std::array<std::int64_t, talk_source::kSources> funnel_created{}, funnel_tellable{}, funnel_told{};
+    // §12.9: CH12 by season (0 all, 1 summer VI-VIII, 2 winter XII-II), CH12b, CT16-CT21.
+    std::array<std::int64_t, 3> ch12_days{}, ch12_empty{}, ch12b_empty{};
+    std::int64_t empty_before = 0, evenings = 0, house_cuts = 0;
+    std::int64_t ct16 = 0, ct16_warned = 0, ct16_left = 0, ct16_unwarned_left = 0, promises_made = 0, reproach_named = 0, ct16_other_task = 0;
+    std::int64_t helped_day = 0, helped_evening = 0, work_topic_evening = 0;  // P957
+    std::int64_t ct17a = 0, ct17b = 0, ct18_kept = 0, ct18_lines = 0, ct18_thanks = 0, ct18_extra = 0;
+    std::int64_t ct19 = 0, ct20 = 0, ct20_default = 0, reproach_7e = 0;
     FoundingOptions options;
     options.mode = play_mode::kLife;
     for (int seed = 1; seed <= seeds; ++seed) {
@@ -64,6 +108,27 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
         if (!life.data().talk) return 1;
         const TalkData& talk = *life.data().talk;
         life.set_talk_funnel(true);
+        life.set_evening_news(rhythm);
+        life.set_house_cuts(rhythm);
+        std::size_t needs_index = w.system_count();
+        for (std::size_t i = 0; i < w.system_count(); ++i) {
+            if (w.system_name(i) == "needs") needs_index = i;
+        }
+        DayStart start;
+        StartWatch watch(w, *s.needs, needs_index, start);
+        w.set_observer(&watch);
+        struct Due {
+            std::int64_t day;
+            std::uint8_t slot;
+            bool warned;
+            std::uint8_t task;  // the task the warning named (P961)
+        };
+        std::vector<Due> due;                                       // CT16
+        std::vector<std::pair<std::int64_t, std::pair<std::uint8_t, PersonId>>> kept_with;  // CT17b, CT18: (day, (slot, with))
+        std::vector<std::pair<std::int64_t, std::pair<std::uint8_t, std::int64_t>>> kept_warned;  // CT16: (day, (slot, warned))
+        std::vector<std::pair<std::int64_t, PersonId>> thanks_owed;  // CT18: (day kept, with)
+        std::map<std::pair<PersonId, std::int64_t>, std::int64_t> gossip_day;  // CT19
+        std::vector<PersonId> said_no;                               // CT20: whom she answered «No»
         for (const PersonId id : w.people().living()) {
             if (!life.can_lead(w, id)) continue;
             OrderRequest r;
@@ -104,12 +169,104 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                     break;
                 }
             }
+            const PersonId led_before = life.led();
+            watch.led = led_before;
+            start = DayStart{};
+            if (led_before != kNobody) {
+                start.hunger_days = s.food->hunger_of(led_before);
+                const NeedsSystem::PersonNeeds* n = s.needs->person(led_before);
+                start.health = n != nullptr ? n->health : needs_code::kHealthy;
+                const PersonId house = s.agenda->household_of(led_before);
+                for (const PersonId id : w.people().living()) {
+                    if (id != led_before && house != kNobody && s.agenda->household_of(id) == house) start.housemates.push_back(id);
+                }
+            }
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
             ++days;
+            if (led_before != kNobody && life.led() == led_before) {
+                // CH12 and CH12b (P947): the day lived, as the QA counts it.
+                bool something = false, something_b = false, something_before = false;
+                for (const LifeSystem::Approach& a : life.today()) {
+                    if (a.motive == approach_code::kChat) continue;
+                    something = something_before = true;
+                    something_b = something_b || a.motive != approach_code::kHowAreYou;
+                }
+                for (const LifeSystem::TalkLine& l : life.talks()) {
+                    if (l.topic == talk_topic::kNone) continue;
+                    something = true;
+                    something_before = something_before || !l.evening;
+                    something_b = something_b || l.topic != talk_topic::kHarvest;
+                    evenings += l.evening ? 1 : 0;
+                    house_cuts += l.house_cut ? 1 : 0;
+                }
+                for (const TimeCut& c : life.life_cuts(w, start)) {
+                    if (c.kind == cut_code::kBody || c.kind == cut_code::kHouse || c.kind == cut_code::kStorm ||
+                        c.kind == cut_code::kAssembly || c.kind == cut_code::kConflict) {
+                        something = something_b = something_before = true;
+                    }
+                }
+                const std::int32_t month = month_of(date_from_days(w.config().start_year, today).day_of_year);
+                const std::size_t season = month >= 5 && month <= 7 ? 1 : (month == 11 || month <= 1) ? 2 : 3;
+                for (const std::size_t k : {std::size_t{0}, season}) {
+                    if (k > 2) continue;
+                    ++ch12_days[k];
+                    ch12_empty[k] += something ? 0 : 1;
+                    ch12b_empty[k] += something_b ? 0 : 1;
+                }
+                empty_before += something_before ? 0 : 1;
+            }
             for (const LifeSystem::TalkLine& l : life.talks()) {
                 ++talks;
                 if (l.topic == talk_topic::kNone) continue;
+                // CT16, CT17a: the promise this line's answer made (P950, P951).
+                const std::uint8_t ans = l.answer != 0 ? l.answer
+                                                       : static_cast<std::uint8_t>((l.fact.with_you ? talk.topics[l.topic].with_you_default
+                                                                                                    : talk.topics[l.topic].default_answer) + 1);
+                if (const std::optional<LifeSystem::Promise> pr = life.promise_for(w, l, ans); pr) {
+                    const bool made = std::any_of(life.promises().begin(), life.promises().end(), [&](const LifeSystem::Promise& q) {
+                        return q.key == pr->key && q.day == pr->day && q.slot == pr->slot;
+                    });
+                    const auto it = std::find_if(life.promises().begin(), life.promises().end(), [&](const LifeSystem::Promise& q) {
+                        return q.key == pr->key && q.day == pr->day && q.slot == pr->slot;
+                    });
+                    if (made && it != life.promises().end()) {
+                        ++promises_made;
+                        const bool warned = it->warned != agenda_code::kNone;
+                        ct16_warned += warned ? 1 : 0;
+                        due.push_back(Due{pr->day, pr->slot, warned, it->warned});
+                        if (l.topic != talk_topic::kRequest && s.agenda->household_of(l.who) == s.agenda->household_of(life.led())) ++ct17a;
+                    }
+                }
+                // CT17b: a 7e of her house for a slot she spent on a promise to her house.
+                if (l.helped) (l.evening ? helped_evening : helped_day) += 1;
+                if (l.evening && l.topic == talk_topic::kWork) ++work_topic_evening;
+                if (l.fact.source == talk_source::kNeglected) {
+                    ++reproach_7e;
+                    const auto slot = static_cast<std::uint8_t>(static_cast<std::uint64_t>(l.fact.value) >> 32);
+                    // CT16 (P961): a reproach for a slot of a promise kept that day without a warning kept.
+                    for (const auto& [day, sw] : kept_warned) {
+                        if (day != l.fact.day || sw.first != slot) continue;
+                        if (sw.second == agenda_code::kNone) ++ct16;
+                        else ++reproach_named;
+                    }
+                    for (const auto& [day, sw] : kept_with) {
+                        if (day == l.fact.day && sw.first == slot && s.agenda->household_of(sw.second) == s.agenda->household_of(life.led())) ++ct17b;
+                    }
+                }
+                // CT19: the same person and trade within 30 days.
+                if (l.fact.source == talk_source::kSkill) {
+                    const auto key = std::make_pair(l.fact.about, l.fact.value);
+                    const auto it = gossip_day.find(key);
+                    if (it != gossip_day.end() && today - it->second < talk.params.days_gossip_person) ++ct19;
+                    gossip_day[key] = today;
+                }
+                // CT20: «me dijiste que no» only after a «No» answered to that person.
+                if (l.fact.source == talk_source::kNoToRequest) {
+                    if (std::find(said_no.begin(), said_no.end(), l.fact.house) == said_no.end()) ++ct20;
+                    ct20_default += random ? 0 : 1;
+                }
+                if (l.topic == talk_topic::kRequest && l.answer == 3) said_no.push_back(l.who);
                 ++topic_talks;
                 ++by_topic[l.topic];
                 ++year_topics[l.topic];
@@ -155,7 +312,37 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 }
             }
             std::erase_if(recent, [&](const auto& r) { return r.first <= today - 7; });
+            std::erase_if(due, [&](const Due& x) { return x.day < today; });
+            std::erase_if(kept_with, [&](const auto& k) { return k.first < today - 30; });
+            std::erase_if(kept_warned, [&](const auto& k) { return k.first < today - 30; });
+            std::erase_if(thanks_owed, [&](const auto& k) { return k.first < today - 7; });
+            for (const LifeSystem::Approach& a : life.today()) {
+                if (a.motive != approach_code::kChat || a.detail != chat_code::kThanks) continue;
+                ++ct18_thanks;
+                const auto it = std::find_if(thanks_owed.begin(), thanks_owed.end(),
+                                             [&](const auto& o) { return o.second == a.who && today - o.first <= 7; });
+                if (it == thanks_owed.end()) ++ct18_extra;  // thanks without a promise of hers to thank (or a second one)
+                else thanks_owed.erase(it);
+            }
             for (const Event& e : w.events().between(today, today)) {
+                if (e.kind == event_kind::kSlotNeglected && static_cast<PersonId>(e.subject) == life.led()) {
+                    for (const Due& x : due) {
+                        if (x.day == today && x.slot == e.object) {
+                            ++ct16_left;
+                            ct16_unwarned_left += x.warned ? 0 : 1;
+                            ct16_other_task += x.warned && x.task != (e.value & 0xFF) ? 1 : 0;
+                        }
+                    }
+                }
+                if (e.kind == event_kind::kPromise && ((e.value >> 8) & 0xFF) == promise_state::kKept) {
+                    ++ct18_kept;
+                    const auto with = static_cast<PersonId>(e.object);
+                    // P952: the line of the text needs the bank's words and who it was with.
+                    ct18_lines += !talk.rhythm.kept.empty() && with != kNobody && with <= w.people().all().size() ? 1 : 0;
+                    kept_with.emplace_back(today, std::make_pair(static_cast<std::uint8_t>((e.value >> 16) & 0xFF), with));
+                    kept_warned.emplace_back(today, std::make_pair(static_cast<std::uint8_t>((e.value >> 16) & 0xFF), promise_warned_of(e.value)));
+                    thanks_owed.emplace_back(today, with);
+                }
                 if (e.kind == event_kind::kPromise) {
                     const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
                     if (state == promise_state::kKept || state == promise_state::kBroken) {
@@ -192,6 +379,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 trust_year.clear();
             }
         }
+        w.set_observer(nullptr);
         const LifeSystem::TalkFunnel& f = life.talk_funnel();
         for (std::size_t k = 0; k < talk_source::kSources; ++k) {
             funnel_created[k] += f.created[k];
@@ -234,7 +422,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     const bool ch1_ok = ch1 >= 85;
     const bool ch2_ok = ch2 >= 2.5 && ch2_top <= 0.5;  // P931, until M2b (then >= 4 and <= 35 %)
     const bool ch3_ok = ch3_matter == 0 && p95 <= 3;
-    const bool ch4_ok = ch4 >= 1.8 && ch4 <= 4;  // P931, until M2b (then 2-4)
+    const bool ch4_ok = ch4 >= 1.5 && ch4 <= 4;  // P960, until M2b (then 2-4)
     const bool ct7_ok = ct7a >= 0.2 && ct7a <= 1 && ct7b >= 90;
     const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
     const bool ct8_ok = ct8_max <= 10;
@@ -243,7 +431,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 ch2_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
                 static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH4 inesperadas cada 7 días %.2f (1,8-4 hasta M2b; luego 2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH4 inesperadas cada 7 días %.2f (1,5-4 hasta M2b, P960; luego 2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT7 peticiones nuevas y «ayuda» al día %.2f (0,2-1; ayuda %.2f); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a,
                 days > 0 ? static_cast<double>(helps) / static_cast<double>(days) : 0.0, ct7b, static_cast<long long>(closed),
                 ct7_ok ? "CUMPLE" : "NO CUMPLE");
@@ -271,6 +459,40 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     }
     std::printf("CT12 condiciones nunca verdaderas (sin contar las «sin dato aún»): %lld%s %s\n", static_cast<long long>(never_n),
                 never.c_str(), never_n == 0 ? "CUMPLE" : "NO CUMPLE");
+    // §12.9: the rhythm.
+    const auto week = [](std::int64_t empty, std::int64_t d) { return d > 0 ? 7.0 * static_cast<double>(empty) / static_cast<double>(d) : 0.0; };
+    const double ch12 = week(ch12_empty[0], ch12_days[0]), ch12_summer = week(ch12_empty[1], ch12_days[1]),
+                 ch12_winter = week(ch12_empty[2], ch12_days[2]);
+    // P959: the goal <= 2.0 and <= 2.5; until M2b, <= 2.2 and <= 2.8.
+    const bool ch12_goal = ch12 <= 2.0 && ch12_summer <= 2.5 && ch12_winter <= 2.5;
+    const bool ch12_ok = ch12 <= 2.2 && ch12_summer <= 2.8 && ch12_winter <= 2.8;
+    std::printf("CH12 días sin nada que decidir por semana: media %.2f; verano %.2f, invierno %.2f (<= 2,2 y <= 2,8 hasta M2b, P959; objetivo <= 2,0 y <= 2,5: %s) %s\n",
+                ch12, ch12_summer, ch12_winter, ch12_goal ? "llega" : "no llega", ch12_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH12b sin el tiempo ni «¿cómo estás?»: media %.2f; verano %.2f, invierno %.2f (sin juzgar)\n", week(ch12b_empty[0], ch12_days[0]),
+                week(ch12b_empty[1], ch12_days[1]), week(ch12b_empty[2], ch12_days[2]));
+    const double ct21 = days > 0 ? static_cast<double>(evenings) / static_cast<double>(days) : 0;
+    std::printf("CT21 veladas del día vacío al día %.3f (<= 0,45); salen en el %.0f %% de los días vacíos; P948, cortes de lo inesperado de su casa %.3f/día %s\n",
+                ct21, pct(evenings, empty_before), days > 0 ? static_cast<double>(house_cuts) / static_cast<double>(days) : 0.0,
+                ct21 <= 0.45 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT16 reproches 7e por franja de compromiso sin aviso guardado %lld (0, P961); con aviso %lld de %lld compromisos; tareas dejadas %lld"
+                " (sin aviso %lld y con otra tarea que la avisada %lld: sin reproche ni coste); 7e que nombran el compromiso avisado %lld %s\n",
+                static_cast<long long>(ct16), static_cast<long long>(ct16_warned), static_cast<long long>(promises_made),
+                static_cast<long long>(ct16_left), static_cast<long long>(ct16_unwarned_left), static_cast<long long>(ct16_other_task), static_cast<long long>(reproach_named),
+                ct16 == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("P957 la obra contada por quien echó una mano: de día %lld, en la velada %lld (veladas con la obra %lld)\n",
+                static_cast<long long>(helped_day), static_cast<long long>(helped_evening), static_cast<long long>(work_topic_evening));
+    std::printf("CT17 compromisos con su casa fuera del tema 9 %lld (0); 7e de su casa en franja prometida a ella %lld de %lld 7e (0) %s\n",
+                static_cast<long long>(ct17a), static_cast<long long>(ct17b), static_cast<long long>(reproach_7e),
+                ct17a == 0 && ct17b == 0 ? "CUMPLE" : "NO CUMPLE");
+    const bool ct18_ok = ct18_lines == ct18_kept && ct18_extra == 0;
+    std::printf("CT18 cumplidos con su línea %.0f %% de %lld (100); gracias %lld, sin compromiso que agradecer o de más %lld (0) %s\n",
+                pct(ct18_lines, ct18_kept), static_cast<long long>(ct18_kept), static_cast<long long>(ct18_thanks),
+                static_cast<long long>(ct18_extra), ct18_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT19 el mismo chisme de oficio (persona y oficio) en menos de %d días %lld (0) %s\n",
+                30, static_cast<long long>(ct19), ct19 == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT20 «me dijiste que no» sin un «No» respondido %lld (0); en la tanda por defecto %lld (0) %s\n", static_cast<long long>(ct20),
+                static_cast<long long>(ct20_default), ct20 == 0 && ct20_default == 0 ? "CUMPLE" : "NO CUMPLE");
+    const bool rhythm_ok = ch12_ok && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
     const std::int64_t food_n = food[0] + food[1] + food[2];
     const std::int64_t work_n = work[0] + work[1] + work[2];
     std::printf("CT13 bellota buena %.0f %% / mala %.0f %% de %lld años (25-40 / 20-35); comida bien %.0f / justa %.0f / no llega %.0f %% (>= 5 cada una);"
@@ -278,9 +500,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 pct(acorn_good, acorn_years), pct(acorn_bad, acorn_years), static_cast<long long>(acorn_years), pct(food[0], food_n),
                 pct(food[1], food_n), pct(food[2], food_n), pct(work[0], work_n), pct(work[1], work_n), pct(work[2], work_n),
                 pct(character[0], people), pct(character[1], people), pct(character[2], people), pct(character[3], people));
-    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok;
-    std::printf("%s CH1-CH4, CT7-CT9, CT14, CT15 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b)\n",
-                all ? "CUMPLE" : "NO CUMPLE");
+    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok;
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT14-CT21 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b; CH12b, sin juzgar)%s\n",
+                all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }
 

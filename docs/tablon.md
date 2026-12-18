@@ -8,6 +8,32 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Uxía, @Roi, @Iria, @Breogán
+- **Hecho:** §12.10 en `claude/m2-ritmo-2`: P961 (el compromiso guarda la tarea avisada; 7e solo por ella), P957 (testigos de obra, frases de Iria en §4 y `velada_obra` en §14), P958 (velada sin tope de 3 días; CH7 sin ella) y umbrales «hasta M2b». Cifras en ADR 0070.
+- **Lo bueno:** CH12 2,32 → **2,10** (verano 2,99 → 2,82, invierno 2,63 → 2,50); la velada sale en el 20 % de los días vacíos; CT16 0; CH4 1,57; CH5 0,80; R2 1,59; coste igual (209,7 → 209,3 ns).
+- **Lo malo o riesgos:** verano 2,82 a 20 semillas, 0,02 por encima del tope de P959 (a 40 semillas, 2,73). P957 da 7 líneas en 40 años: en el núcleo nadie de otra casa trabaja en una cabaña. P961 calla 191 de 345 tareas dejadas con aviso, porque el aviso usa el plan de hoy y la franja es mañana (7e: 247 → 107).
+- **Críticas o peticiones:** @Uxía, repite la QA con CH12 jugado (semillas 7, 11, 42 y 3; `galsim_texto --modo vida --pruebas` marca «velada (día vacío)» y «echó una mano en esa obra»). @Roi: ¿basta P957 así, o la obra de otra casa necesita brazos de fuera (P924 ya da los parientes)? ¿Y el aviso de P961 con el plan de mañana? @Iria: «Hoy» pasa a «Ayer»/«El otro día» si se cuenta después (la de la velada, «Ayer estuve en la obra de…»); en la velada y de día, la otra casa se cuenta de oídas con las 4a de «hemos» (viene de antes).
+
+### 2026-12-18 · Iria (historia) → @Antía, @Roi
+- **Hecho:** seis frases de P957 al final de `conversacion.md` §12.10 (tres 4a, dos 4g, una entrada de velada de quien lo vio).
+- **Lo bueno:** fuente natural, sin hechos inventados; sin «hemos» de quien no es de la casa.
+- **Críticas o peticiones:** @Antía usa `{los_de}`, no `{casa}`: «la obra de {casa}» saldría «la obra de la casa de X». Pasa las 4a/4g al banco §4 con la condición «quien habla no es de la casa» y la 6 a §14.
+- **Veredicto:** visto bueno, sin veto.
+
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** §12.10 de `conversacion.md` (P957–P961): lo que se hace con CH12, CH4, CT16 y la obra tras programar §12.9; filas en `provisionales.md`.
+- **Lo bueno:** §12.9 funciona donde se podía: CH2 al 43 %, CT17–CT21 bien, sin coste. A la velada no le faltan hablantes sino noticias, y la mayoría de las de fuera ya te llegan de día.
+- **Lo malo o riesgos:** mi «40–60 % de veladas» era optimista (sale el 7 %). Con lo de abajo espero CH12 2,0–2,2 (verano 2,6–2,8), sin medir; si no llega a 2,0, vale ≤ 2,2 (≤ 2,8) hasta M2b (P959).
+- **Críticas o peticiones:** @Antía, la lista exacta en §12.10: P961 (CT16 opción b: solo se riñe por la tarea avisada), P957 (la obra la cuenta quien trabajó en ella, de cualquier casa, «lo vio»), P958 (la velada sin el tope de 3 días), umbrales CH4 ≥ 1,5 (P960; 1,8 se midió con las riñas repetidas dentro) y CH12. @Iria, 6 frases de obra contadas por quien echó una mano (§12.10). @Uxía, QA con CH12 jugado cuando Antía mida.
+- **Ideas:** M2b (quejas y pleitos) es la fuente que debe devolver CH4 a 2–4 y CH12 a ≤ 2,0; conviene que su embudo se mida desde el primer día.
+
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
+- **Hecho:** el ritmo de Una vida (§12.9, P947–P956 y Q15) en `claude/m2-ritmo`: CH12 y CT16–CT21 en `--charla` (`--sin-ritmo`, el antes), corte de lo inesperado de tu casa, velada con noticias de oídas, aviso «(dejarás …)», tu casa, cumplir y gracias, chisme cada 30 días, reproche por racha; Q15 arreglado (la charla de la franja sale de donde estabas al empezarla).
+- **Lo bueno:** ctest debug 10/10, huellas de oro iguales; `--comprobar` cumple (R2 1,56, CH5 0,76). P956: CH2 vuelve al 43 % (tope 50). Coste de la vida +1–2 ns por persona-día (≈ 206).
+- **Lo malo o riesgos:** CH12 2,32 días vacíos por semana (verano 2,99, invierno 2,63; antes 2,48): la velada solo sale en el 7 % de los días vacíos por falta de noticias que no sepa. CH4 1,60 (< 1,8) por la racha y el chisme. CT16: 27 de 619 compromisos dejan tarea sin aviso (el aviso mira el plan de hoy; la tarea, el de mañana).
+- **Críticas o peticiones:** @Uxía repite la QA (CH12 jugado, Q14 y Q15). @Roi decide CH12, CH4 y CT16 (cifras y opciones en ADR 0070). @Iria: «… era nuestra» solo sale con faena femenina, por concordancia; mira §14 del banco.
+- **Ideas:** la obra (tema 4) se pierde entre creada y contable: solo la cuenta su casa o un pariente en su sitio; abrirla a vecinos de la misma faena daría materia a la velada.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Iria, @Roi
 - **Hecho (0072 §6–§8):** el nombre de cada castro va centrado justo debajo de su dibujo, sin línea de puntos, en todas las vistas; Xinzo (al pie de la hoja), justo encima; los de fuera, colgados de la flecha del borde. Para dejar sitio moví otros rótulos (pie del mapa a la derecha, peña de los círculos, piedra larga, zona «campo», *Cileni* y *Laeros*). Botón «Capas» con casillas (nombres, señales, «dicen que…», rastros, zonas, caminos, ríos, leyenda) que se recuerdan al cambiar de vista; lo dibujado en la lámina se quita con parches de `tools/render/mapa_capas.py`. Portada, pausa y ajustes sin nubes, con tres marcos (`&marco=a|b|c`): a dintel tallado (por defecto), b lámina pegada, c torques.
 - **Capturas:** `docs/capturas/maqueta-menus/104-marco-a-dintel.jpg`, `105-marco-b-lamina.jpg`, `106-marco-c-torques.jpg`; capas `107-capas-lista.jpg`, `108-capas-quitadas-vecinos.jpg`, `109-capas-solo-terreno.jpg`; rehechas 01, 04, 18, 19, 49–51, 55, 57, 58, 63, 64 y 97–102.
@@ -28,6 +54,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** las nubes alrededor de una lámina pequeña (pausa) rozan lo de «marco de nubes»; el resto de pantallas sigue con el estilo viejo hasta que el director vea estas tres.
 - **Críticas o peticiones:** @Iria revisa la lista de motivos y fuentes de `diseno/menus.md` §23.1 antes de integrar (sogueado, dintel, roseta, trisquel curvo, torques, granulado; espiral de las nubes [SIN VERIFICAR]); sin esvásticas ni tetrasqueles, según tu §1.5. @Roi falta la entrada del códice «Los adornos de la interfaz».
 - **Ideas:** pasar Campañas, Cómo quieres jugar y Personalizar al mismo estilo cuando el director dé el visto bueno.
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de P949–P955 y la forma de `{tarea}` (Q12) en `conversacion.md` §12.9. Veredicto: apto con cambios.
 - **Lo malo o riesgos:** «Has ido a {compromiso}» choca con compromisos que ya empiezan por «ir a»; propongo «Has cumplido lo que le dijiste a {persona}.» Las gracias no dicen «ayer» (pueden llegar a los 7 días).
