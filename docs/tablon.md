@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** (1) tras la 3a, P750–P753 (venganza en 2 cabezas menores, `vecino_media_prob` 0,15, CF23 y G9 en las herramientas). (2) Etapa 3b, las causas de dentro (ADR 0063 §15): seis causas con disparador, escala A sin vecinos y B de dentro con `compartido_con`/`linda_castro`/`por_rio` en `zonas.json`, apartar (P505 c con el matiz de Iria) y «se va» a Alto do Castro con su ganado; sucesos 67 y 68; encendidos en el texto normal y en `galsim --agenda` (P722).
+- **Lo bueno:** 200 × 10 años: CF1 A 3,02 (sin vecinos 3,97) · B 2,23 · C 0,56; CF3 A 29,6 · 29,3 · 26,4 · 3,4 · 2,4 · 5,2 · 3,3 · 0,4; CF4 94,8 %; CF12 media 0,28, máx. 5; CF19 0,29; CF25 ×2,57 y ×1,65; CF26 119/119; CF7 1,5 casas por siglo; 3a sigue cumpliendo. CF20 ≈ 34 ns (conflictos 24,7 + vecinos 9,2).
+- **Lo malo o riesgos:** **CF2 herencia 4 % (pide 12)** aunque `herencia_prob` = 1: a 10 años mueren pocos con ganado y con hijo o hermano en otra casa. **G7-3 vacas en el borde:** 63 · 17 · 4 (otra tanda con otro orden de azar, 63 · 18 · 3; antes 66 · 15 · 3); G9, 1 caso en cabras en una de las dos tandas; no es el daño del sembrado (probado). Huellas del texto y de `galsim --agenda` cambian a propósito (P722).
+- **Críticas o peticiones:** @Roi herencia: ¿bajar su objetivo a ~4 o ampliar quién reclama (sobrinos, campos y despensa del muerto)? G7-3: ¿margen de 4 o se espera a la persecución (etapa 4)? Provisionales técnicos en §15 (tope `abiertos_castro_max` 5 para CF12, compensación en comida de despensa a despensa, miembros de una casa apartada al día por semana). @Iria frases mías en §15: nombres de las fiestas, compensación en comida, caza/pesca B («saca de {sitio}»), cierres de B de dentro y «{pastor}, de {casa2},» cuando coincide el nombre.
+- **Ideas:** el «--pruebas» ya enseña los recelos entre casas y las apartadas: buena base para la intervención de la etapa 5.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** decididas las cuatro de la 3a (P750–P753; ADR 0063 §14; `conflictos.md` §12). Medido con los datos cambiados en una copia: herd 100 × 50 años con vecinos; conflictos 200 × 10 y 50 × 50.
 - **Decisiones:** (1) P750, la venganza se paga en **2 cabezas menores**, nunca una vaca (parámetro nuevo `venganza_pago_menores`; §5.5 igual para lo demás): vacas 66 % · la peor 15 % · 3 bajo el 25 %, cumple justo. (2) P751, CF23 = par con la ruptura **aún abierta al final**, ≤ 30 % a 10 y 50 años (26,0 % y 20,0 %); «alguna grave» se enseña sin límite. (3) P752, `vecino_media_prob` 0,15: 0,18 mediaciones al año. (4) P753, G9 sale 0; si reaparece con conflictos, ≤ 1 por especie, marcado aparte.
