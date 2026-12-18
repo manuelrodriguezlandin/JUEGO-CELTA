@@ -25,9 +25,11 @@ constexpr std::size_t kS = food_code::kSpecies;
 constexpr const char* kOne[kS] = {"vaca", "oveja", "cabra", "cerdo"};
 constexpr const char* kMany[kS] = {"vacas", "ovejas", "cabras", "cerdos"};
 constexpr const char* kTitle[kS] = {"Vacas", "Ovejas", "Cabras", "Cerdos"};
-// The young females kept to rebuild (P694, Iria's words; the pigs', ours).
-constexpr const char* kYoung[kS] = {"las terneras", "las corderas", "las cabritas", "las lechonas"};
-constexpr const char* kYoungBare[kS] = {"terneras", "corderas", "cabritas", "lechonas"};
+// The young females kept to rebuild (P694, Iria's words). Not «lechonas»: a
+// lechona is still suckling, and the gilts kept in autumn are months old (Iria, 18-12).
+constexpr const char* kYoung[kS] = {"las terneras", "las corderas", "las cabritas", "las cerdas jóvenes"};
+constexpr const char* kYoungBare[kS] = {"terneras", "corderas", "cabritas", "cerdas jóvenes"};
+constexpr const char* kManyThe[kS] = {"las vacas", "las ovejas", "las cabras", "los cerdos"};
 
 bool has(std::uint8_t mask, std::size_t k) { return ((static_cast<unsigned>(mask) >> k) & 1U) != 0; }
 
@@ -143,7 +145,7 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
                                   " para tanta gente " + left);
             } else {
                 clauses.push_back("otro otoño guardando crías de " + words(km, kMany) +
-                                  ", y más aún, como acordó la asamblea " + left);
+                                  " y sacrificando aún menos, como acordó la asamblea " + left);
             }
         } else if (d == 0) {
             clauses.push_back("el castro guarda " + words(km, kYoung) + ", porque hay " + few(km) + " para tanta gente " +
@@ -159,12 +161,12 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
             }
             if (below != 0) {
                 clauses.push_back("el castro guarda menos " + words(below, kYoungBare) +
-                                  " de las que querría, como acordó la asamblea: el rebaño se rehará más despacio (quedan " +
+                                  " de las que haría falta, como acordó la asamblea: el rebaño se rehará más despacio (quedan " +
                                   left_text(kept, below) + ")");
             }
         } else {
             // P741 (c).
-            clauses.push_back("el castro guarda " + words(km, kYoung) + ", y más aún, como acordó la asamblea: hay " +
+            clauses.push_back("el castro guarda " + words(km, kYoung) + " y sacrifica aún menos, como acordó la asamblea: hay " +
                               few(km) + " para tanta gente " + left);
         }
     }
@@ -173,7 +175,7 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
         const std::string left = "(quedan " + left_numbers(surplus, sm) + (repeated ? "; más en «ganado»)" : ")");
         if (repeated) {
             clauses.push_back("otra vez sobran " + words(sm, kMany) +
-                              (d == 0  ? ": hay menos gente que antes "
+                              (d == 0  ? " para la gente que hay "
                                : d < 0 ? ", y la asamblea sigue guardando más "
                                        : ", y la asamblea sigue sacrificando más ") +
                               left);
@@ -210,13 +212,13 @@ void TextGame::show_herd(std::ostream& out) const {
         std::string plan;
         if (has(v.rebuilding, k)) {
             if (d == 0) {
-                plan = "el castro se rehace (guarda " + std::string(kYoung[k]) + " " + when + ")";
+                plan = "el rebaño se rehace (guarda " + std::string(kYoung[k]) + " " + when + ")";
             } else if (d > 0 && has(v.above_usual, k)) {
                 plan = "se sacrifica más, como acordó la asamblea, y no se rehace este año (" + when + ")";
             } else if (d > 0) {
-                plan = "guarda menos " + std::string(kYoungBare[k]) + " de las que querría, como acordó la asamblea (" + when + ")";
+                plan = "guarda menos " + std::string(kYoungBare[k]) + " de las que haría falta, como acordó la asamblea (" + when + ")";
             } else {
-                plan = "guarda " + std::string(kYoung[k]) + ", y más aún, como acordó la asamblea (" + when + ")";
+                plan = "guarda " + std::string(kYoung[k]) + " y sacrifica aún menos, como acordó la asamblea (" + when + ")";
             }
         } else if (has(v.surplus, k)) {
             plan = d == 0  ? when + " se sacrifica más: habrá más carne"
@@ -233,7 +235,7 @@ void TextGame::show_herd(std::ostream& out) const {
     for (const HerdView::House& h : v.houses) {
         const PersonId head = assembly_ != nullptr ? assembly_->head_of(world_, h.members, world_.days_elapsed()) : kNobody;
         out << "  Casa de " << name_of(head != kNobody ? head : h.house) << ": " << whole_heads(h.heads, false);
-        if (h.short_of_food && v.rebuilding != 0) out << " · pasa falta: este otoño sacrifica como siempre";
+        if (h.short_of_food && v.rebuilding != 0) out << " · pasa hambre: este otoño sacrifica como siempre";
         out << "\n";
     }
     if (options_.details) herd_test_view(out);
@@ -243,7 +245,8 @@ std::string TextGame::herd_people_line() const {
     const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
     if (!v.on) return {};
     std::string line = "Ganado: " + whole_heads(v.heads, true);
-    if (v.rebuilding != 0) line += "; " + words(v.rebuilding, kMany) + ", " + (v.rebuilding == (1U << food_code::kPig) ? "pocos" : "pocas") + " para tanta gente";
+    // «pocas vacas y pocos cerdos»: a mixed list never takes «pocas» for the pigs (Iria, 18-12).
+    if (v.rebuilding != 0) line += "; " + few(v.rebuilding) + " para tanta gente";
     if (v.surplus != 0) line += "; sobran " + words(v.surplus, kMany);
     return line + "; más en «ganado»";
 }
@@ -274,7 +277,7 @@ void TextGame::herd_test_view(std::ostream& out) const {
     for (const HerdView::House& h : v.houses) {
         out << "[pruebas]   casa " << h.house << ": ";
         for (std::size_t k = 0; k < kS; ++k) out << (k == 0 ? "" : " · ") << tenths(h.heads[k]) << " " << kMany[k];
-        out << " · " << tenths(Fixed::ratio(h.units_x100, 100)) << " unidades" << (h.short_of_food ? " · pasa falta" : "")
+        out << " · " << tenths(Fixed::ratio(h.units_x100, 100)) << " unidades" << (h.short_of_food ? " · pasa hambre" : "")
             << "\n";
     }
 }
@@ -307,7 +310,7 @@ std::string TextGame::herd_assembly_text() const {
                 sentences.push_back(name + "más carne este invierno, y " +
                                     (slower == 0  ? std::string("el rebaño no se rehace este año.")
                                      : stops == 0 ? std::string("el rebaño se rehace más despacio.")
-                                                  : words(stops, kMany) + " no se rehacen este año; " + words(slower, kMany) +
+                                                  : words(stops, kManyThe) + " no se rehacen este año; " + words(slower, kManyThe) +
                                                         ", más despacio."));
             }
         }

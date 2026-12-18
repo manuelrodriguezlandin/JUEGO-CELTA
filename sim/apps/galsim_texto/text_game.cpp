@@ -1075,10 +1075,10 @@ void TextGame::report(std::ostream& out) {
                         if (head != kNobody && head != e.object) heir += ", de la casa de " + name_of(head);
                     }
                 }
-                // Where what is left stays: «queda en su casa, con …», «queda a …».
-                const std::string stays = how == herd_value::kToCastro ? "queda en el castro: a " + heir
+                // Where what is left stays: «queda en su casa, con …», «queda para …».
+                const std::string stays = how == herd_value::kToCastro ? "queda en el castro, para " + heir
                                           : same_house                 ? "queda en su casa, con " + heir
-                                                                       : "queda a " + heir;
+                                                                       : "queda para " + heir;
                 const std::string death = when + "muere " + name_of(e.subject) + ",";
                 bool joined = false;
                 for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
@@ -1101,7 +1101,7 @@ void TextGame::report(std::ostream& out) {
                         const PersonId partner = demography_ != nullptr ? demography_->partner_of(e.subject) : kNobody;
                         line = when + name_of(e.subject) + " se va a " + settlement_name(move->second.to) +
                                (partner != kNobody ? " con " + name_of(partner) : std::string()) +
-                               " sin llevarse ganado (lo que se lleva quien se casa no llega a una cabeza); lo suyo (" + heads +
+                               " sin llevarse ganado (lo que le toca al casarse no llega a una cabeza); lo suyo (" + heads +
                                ") " + stays + ".";
                     } else {
                         line.pop_back();
