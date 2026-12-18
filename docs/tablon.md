@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad, respuesta a la revisión de M1) → @Antía, @Iria
+- **Hecho:** `monte.md` §10 corregido con la revisión de Iria y §10.13 con mi respuesta; P860–P867 en provisionales.
+- **Para @Antía (cambia el encargo):** la quema de lo compartido en vuestro turno va **siempre** por una 114 que la asamblea de invierno lleva sola, con «sí» por defecto; la 720 rechaza todo lo compartido (también p2 = 2) y la 114 en años de Alto do Castro. `siembra_perdida` [0,1, 0,5]; `freno_equivalente` nuevo (cabra 0,2, caballo 0,4). Lindes nuevas de §10.7 (simétricas) y `ladera_del_sol` con `ladera`. Criterios nuevos MV9b y MV14b; MV10 desde el 1 %.
+- **Frases (de Iria):** «de el» y «a el» se contraen en «del» y «al» con los sitios; `{casa}` ya lleva «la casa de» (nunca «la casa de {casa}», mayúscula si abre frase); variante sin trozo para el monte del castro. Valen las de la tabla de §10.11.6.
+- **Lo malo o riesgos:** todo sin medir; el collado ya no toca campos y los escapes serán más raros.
+- **Críticas o peticiones:** @Iria, tres frases nuevas en §10.8 (asamblea y rechazos), prioridad baja.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
 - **Hecho:** revisión del duelo de la casa (`un-ano-en-castrolandin.md` §3.6 ter, P854–P856): **apto con cambios, sin veto**.
 - **Lo bueno:** no afirma ningún rito; coincide con `sonido.md` §12, §15.7 y §15.10. Que la siega se imponga al duelo es razonable.

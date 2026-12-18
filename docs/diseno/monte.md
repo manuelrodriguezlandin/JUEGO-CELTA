@@ -334,7 +334,7 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 
 - En M1 **no hay etapa 4**: el contador sigue contando, pero la etapa se queda en 3.
 - **Lo que vuelve el contador a 0** (P813): en un campo, la siembra o la siega de la casa que lo tiene, o acabar de rozarlo; en un trozo, quemarlo (o que lo quemen los vecinos, si es compartido); en una senda, no hay contador: va por días pisados (§10.5).
-- **Pastar** (P814): el primer día de cada mes, la carga de cada sitio de pasto es la del mes anterior: cabezas del castro (vaca 1, oveja 0,2, cabra 0,2, caballo 1; cerdo 0, que va al robledal) × la parte de las franjas de `pastorear` del castro que fueron a ese sitio ÷ hectáreas del sitio; en los sitios compartidos se suma `carga_vecino` 0,1 por hectárea (el ganado de Alto do Castro). Con carga ≥ `carga_freno` (0,2 por hectárea), el contador de sus trozos **no pasa del último día de la etapa 2**; si además las cabras solas dan ≥ `carga_freno_cabras` (0,1 por hectárea), **no pasa del último día de la etapa 1**. Rigueiro et al. 2002: 115 da 1 cabra cada 1–2 ha para el monte de hoy; la conversión a cabezas es equilibrio.
+- **Pastar** (P814): el primer día de cada mes, la carga de cada sitio de pasto es la del mes anterior: cabezas del castro (vaca 1, oveja 0,2, cabra 0,2, caballo 1; cerdo 0, que va al robledal) × la parte de las franjas de `pastorear` del castro que fueron a ese sitio ÷ hectáreas del sitio; en los sitios compartidos se suma `carga_vecino` 0,1 por hectárea (el ganado de Alto do Castro). Con carga ≥ `carga_freno` (0,2 por hectárea), el contador de sus trozos **no pasa del último día de la etapa 2**; si además las cabras y los caballos dan ≥ `carga_freno_cabras` (0,1 por hectárea; con su propio peso `freno_equivalente`: cabra 0,2, caballo 0,4), **no pasa del último día de la etapa 1**. Rigueiro et al. 2002: 115–116 da 1 cabra cada 1–2 ha y 1 yegua cada 2–4 ha para el monte de hoy (aquí, 1 cabra cada 2 ha y 1 caballo cada 4: el borde prudente, P864); la conversión a cabezas es equilibrio.
 - **Al fundar** (P816): los campos de las casas fundadoras, a 0 (se rozaron con la historia previa); los campos libres, a 3 años (etapa 2: monte por abrir); cada trozo, con `anios_sin_trabajo` de su sitio en `zonas.json`.
 
 **El campo de cada casa** (P815):
@@ -379,15 +379,18 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 **La cuadrilla** (P823): pide `gente_buena` 6, como mucho 8, de las casas con más brazos libres (como las zonas). Con menos de 2, se aplaza al siguiente día que valga. En la quema de una casa, sus adultos y los de sus casas parientes (dos generaciones, `Descendants`), hasta 6. El cortafuegos (`cortafuegos_m` del sitio, ≤ 600 m en M1, así que **no hay quemas de dos días**; el validador lo exige) va dentro de la mañana.
 
 **Quién quema** (P822, P824):
-- **Orden 720 `kBurn`** (objetivo castro; p0 sitio, p1 trozo (0 = el más cerrado; 1–6 = ese), p2 cuándo: 0 el primer día bueno, 1 mañana, 2 no quemar este año). Solo en sitios **sin** `compartido_con`; en uno compartido, rechazada con `kNotPossible` (el texto dice «eso se lleva a la asamblea»), salvo p2 = 2, que quita **vuestro turno** de la costumbre de ese año. Fuera de la ventana se acepta y espera al 1 de febrero. Solo El común (`is_mountain`, 720–749; Una vida la veta).
+- **Orden 720 `kBurn`** (objetivo castro; p0 sitio, p1 trozo (0 = el más cerrado; 1–6 = ese), p2 cuándo: 0 el primer día bueno, 1 mañana, 2 no quemar este año). Solo en sitios **sin** `compartido_con`; en uno compartido, rechazada con `kNotPossible` (el texto dice «eso se lleva a la asamblea»), **también con p2 = 2** (P861): vuestro turno solo se quita votando «no» a la 114. Fuera de la ventana se acepta y espera al 1 de febrero. Solo El común (`is_mountain`, 720–749; Una vida la veta).
 - **Orden 721 `kAskHouseField`** (objetivo una persona de la casa; p0: 0 quemar su campo en la ventana, 1 rozar ya). Responde como la oferta de un campo (sí, luego, no y razón, con `ZonesSystem::open_refusal`, así que vale Mandar con la 750). Solo si el campo de esa casa está en etapa ≥ 2.
 - **Orden 722 `kOpenPath`** (objetivo castro; p0 sitio). 723–749 libres para «monte 2».
-- **Propuesta 114 `kBurnShared`** (p0 sitio, p1 trozo; `asamblea.json`, estación invierno; opciones «sí, el primer día bueno» y «no» por defecto; `necesidad` ganado +0,5, `riesgo` −0,3, `esfuerzo` 0,1). Aprobada, cuenta como una 720 «el primer día bueno» en el sitio compartido. Entra en `is_proposal` cuando entre la 113 (etapa 5 de C1); hasta entonces, comprobación explícita.
+- **Propuesta 114 `kBurnShared`** (p0 sitio, p1 trozo; `asamblea.json`, estación invierno; opciones «sí, el primer día bueno» y «no, este año no»; `necesidad` ganado +0,5, `riesgo` −0,3, `esfuerzo` 0,1). Aprobada, cuenta como una 720 «el primer día bueno» en el sitio compartido. Entra en `is_proposal` cuando entre la 113 (etapa 5 de C1); hasta entonces, comprobación explícita.
+  - **Vuestro turno pasa por la asamblea** (P860, revisión de Iria §10.11.3; §3.6 y 0060): la asamblea de invierno (21-XII) anterior a una ventana de vuestro turno lleva **sola** una 114 por cada sitio compartido con el trozo que elegiría la costumbre (si ninguno cumple, no hay 114), con **«sí» por defecto**: es la costumbre, y sale si nadie la tumba. El jugador la tumba proponiendo «no» y ganando el voto (o hablando a las casas). En Una vida la vota la asamblea sin ti.
+  - **Una 114 del jugador** (otro trozo) sustituye a la de la costumbre, con «no» por defecto. **En los años de Alto do Castro**, rechazada con `kNotPossible` («este año les toca a los del castro viejo»; P862).
 - **La costumbre** (sin órdenes): cada año, en la ventana,
   - **lo comunal:** un trozo por sitio sin `compartido_con`, si está en etapa ≥ 2, se pasta (carga > 0 en el último año) y hace ≥ `costumbre_anios_min` **5** años de su última quema; el más cerrado; **nunca en un sitio con una zona de leña abierta** (la gente no quema su propia leña; tú sí puedes, con la 720, y la tarjeta lo avisa: «Aquí cortáis la leña: se quema con el monte»);
-  - **lo compartido, por turnos con Alto do Castro** (P822): vuestro castro, los años pares (año astronómico); Alto do Castro, los impares, con `vecino_quema_prob` 0,5 cada año que le toca y la misma elección de trozo (suceso 84, noticia; su quema resetea el trozo y **nunca se escapa** en M1);
+  - **lo compartido, por turnos con Alto do Castro** (P822, P860): vuestro castro, los años pares (año astronómico de la ventana), **siempre por la 114 de la asamblea de invierno** (arriba), nunca sin ella; Alto do Castro, los impares, con `vecino_quema_prob` 0,5 cada año que le toca y la misma elección de trozo (suceso 84, noticia; su quema resetea el trozo y **nunca se escapa** en M1);
   - **cada casa** con su campo en etapa ≥ 2 sin acabar de rozar lo quema en la ventana (con la cuadrilla de su casa y parientes) y roza lo que quede;
-  - el jugador lo para con la 720 p2 = 2 o lo adelanta con p2 = 1.
+  - el jugador para o adelanta lo comunal y lo de las casas con la 720 (p2 = 2 o 1) y la 721; lo compartido, solo en la asamblea (P861).
+  - **Leña en el monte del castro** (riesgo de Iria para MV14): la costumbre no quema un sitio con leña abierta, así que el monte del castro solo lo frena el pasto (MV5). Si con la leña abierta todo el año llega a etapa 3, lo mide MV14b y se corrige con §10.10.
 - **Lo que deja** (§3.6, P603): el trozo a 0; `burnt_day` (20 días negro; desde el 20, pasto ×1,5 hasta el 30-IX); caza del sitio ×0,5 60 días; leña de las zonas del sitio, §10.2; **suelo**: si es la 3.ª quema de ese trozo en menos de 3 650 días y el sitio tiene `ladera`, −0,1 a su pasto para siempre (tope −0,3; suceso 85). Guardado por trozo: últimos 3 días de quema y pérdida de suelo.
 
 **El fuego que se escapa** (P825, M1c), una vez, al final del día de la quema, en orden fijo de nodos:
@@ -397,7 +400,7 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 - **Qué pasa** (P826):
   - **trozo vuestro:** quemado como si se quemara (con sus efectos y su suelo); sin conflicto;
   - **trozo de bosque:** las zonas de leña del sitio −30 % y la caza ×0,5 60 días; sin cambio de etapa;
-  - **campo de otra casa:** si tiene siembra de invierno, pierde una parte de esa siembra sorteada en [0,3, 1] (`burnt_sown`, la comida la quita al día siguiente); si no, nada;
+  - **campo de otra casa:** si tiene siembra de invierno, pierde una parte de esa siembra sorteada en [0,1, 0,5] (en febrero el cereal está verde: se chamusca y rebrota; [RECONSTRUCCIÓN] [SIN VERIFICAR], §10.11.2; P863) (`burnt_sown`, la comida la quita al día siguiente); si no, nada;
   - **tejado:** la casa sorteada (flujo `MONT`) entre las que duermen en casa propia; la construcción le quita la cubierta (§10.2); **nadie muere**;
   - **vecino:** suceso 81 con su código y peso.
 - **Quién responde:** quien quemó. Si fue **una casa** (costumbre o 721), conflicto **A** con la casa dañada (campo: peso 2 con siembra, 1 sin ella; tejado: 3). Si fue **lo común** (720, costumbre comunal o 114), **no hay conflicto A** (no hay a quién reclamar hasta que exista la reserva del castro; P826); si lo ordenaste con la 720, **−5 de prestigio** (causa 20) y **−5 de confianza** de la casa dañada (causa 11), y nada si fue costumbre o asamblea. Con un **vecino**, conflicto **B** en todo caso (peso 1 monte o bosque; 2 si el sitio es de campo), y lo pagan las reglas de C1.
@@ -405,21 +408,21 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 
 ### 10.7 Datos, órdenes y sucesos
 
-**`data/monte.json`** (nuevo; todo `certeza: "equilibrio"` salvo donde se dice, con sus fuentes de §3): parámetros `etapa1_dias` 240, `etapa2_dias` 730, `etapa3_anios` [4, 8], `acelera_factor` 0,8, `trozo_ha` 25, `trozos_max` 6, `carga_freno` 0,2, `carga_freno_cabras` 0,1, `carga_vecino` 0,1, `cabeza_equivalente` (vaca 1, oveja 0,2, cabra 0,2, caballo 1, cerdo 0), `jornadas_ha` [3, 10, 30, 60], `rozadores` 2, `rozadores_orden` 3, `meses_rozar` [11, 12, 1, 2, 3], `pasto_etapa` [1, 1, 0,75, 0,4], `pasto_castro` [0,5, 1,25], `senda_abierta_dias` 12, `senda_tapada_dias` 270, `senda_cerrada_dias` 1 095, `senda_bosque_factor` 2, `senda_factor` [1, 1,10, 1,25, 1,60], `senda_jornadas_10min` 1,5, `meses_quema` [2, 3], `dias_secos_min` 2, `sequia_dias` 10, `gente_min` 2, `gente_poca` 4, `gente_buena` 6, `gente_max` 8, `pasto_quemado` 1,5, `pasto_desde_dia` 20, `pasto_hasta` (30-IX), `negro_dias` 20, `caza_factor` 0,5, `caza_dias` 60, `bosque_lena_perdida` 0,3, `campo_monte_reabrir` 0,25, `suelo_quemas` 3, `suelo_dias` 3 650, `suelo_perdida` 0,1, `suelo_tope` 0,3, `costumbre_anios_min` 5, `vecino_quema_prob` 0,5, `escape` (`base` 0,02, `combustible` [0,2, 0,3, 1, 1,5], `bosque` 0,5, `tejado` 0,1, `vecino` 1, `viento` 4, `sequia` 3, `poca_gente` 2, `mucha_gente` 0,5, `sin_cortafuegos` 3, `segunda_vuelta` 0,5, `siembra_perdida` [0,3, 1]), `nombres_trozo` (ver abajo), `prestigio_escape` −5, `confianza_escape` −5.
-- **Nombres de los trozos** [→ IRIA] (por número de trozos del sitio): 1: ninguno · 2: «de abajo», «de arriba» · 3: «de abajo», «del medio», «de arriba» · 4–6: «de abajo», «de la fuente», «del medio», «de la solana», «de la umbría», «de arriba» (los que hagan falta, en ese orden, «de arriba» siempre el último).
+**`data/monte.json`** (nuevo; todo `certeza: "equilibrio"` salvo donde se dice, con sus fuentes de §3): parámetros `etapa1_dias` 240, `etapa2_dias` 730, `etapa3_anios` [4, 8], `acelera_factor` 0,8, `trozo_ha` 25, `trozos_max` 6, `carga_freno` 0,2, `carga_freno_cabras` 0,1, `carga_vecino` 0,1, `freno_equivalente` (cabra 0,2, caballo 0,4; el resto 0), `cabeza_equivalente` (vaca 1, oveja 0,2, cabra 0,2, caballo 1, cerdo 0), `jornadas_ha` [3, 10, 30, 60], `rozadores` 2, `rozadores_orden` 3, `meses_rozar` [11, 12, 1, 2, 3], `pasto_etapa` [1, 1, 0,75, 0,4], `pasto_castro` [0,5, 1,25], `senda_abierta_dias` 12, `senda_tapada_dias` 270, `senda_cerrada_dias` 1 095, `senda_bosque_factor` 2, `senda_factor` [1, 1,10, 1,25, 1,60], `senda_jornadas_10min` 1,5, `meses_quema` [2, 3], `dias_secos_min` 2, `sequia_dias` 10, `gente_min` 2, `gente_poca` 4, `gente_buena` 6, `gente_max` 8, `pasto_quemado` 1,5, `pasto_desde_dia` 20, `pasto_hasta` (30-IX), `negro_dias` 20, `caza_factor` 0,5, `caza_dias` 60, `bosque_lena_perdida` 0,3, `campo_monte_reabrir` 0,25, `suelo_quemas` 3, `suelo_dias` 3 650, `suelo_perdida` 0,1, `suelo_tope` 0,3, `costumbre_anios_min` 5, `vecino_quema_prob` 0,5, `escape` (`base` 0,02, `combustible` [0,2, 0,3, 1, 1,5], `bosque` 0,5, `tejado` 0,1, `vecino` 1, `viento` 4, `sequia` 3, `poca_gente` 2, `mucha_gente` 0,5, `sin_cortafuegos` 3, `segunda_vuelta` 0,5, `siembra_perdida` [0,1, 0,5]), `nombres_trozo` (ver abajo), `prestigio_escape` −5, `confianza_escape` −5.
+- **Nombres de los trozos** (revisados por Iria, §10.11.5) (por número de trozos del sitio): 1: ninguno · 2: «de abajo», «de arriba» · 3: «de abajo», «del medio», «de arriba» · 4–6: «de abajo», «de la fuente», «del medio», «de la solana», «de las peñas», «de arriba» (los que hagan falta, en ese orden, «de arriba» siempre el último).
 
-**`data/zonas.json`**, campos nuevos por sitio (propuesta mía, [→ IRIA] contra `vecinos-de-castrolandin.md` y el mapa de Castrolandín):
+**`data/zonas.json`**, campos nuevos por sitio (corregidos con la revisión de Iria, §10.11.4; P865; simétricos):
 
 | Sitio | `linda_con` | `junto_casas` | `ladera` | `acelera` | `cortafuegos_m` | `anios_sin_trabajo` |
 |---|---|---|---|---|---|---|
-| agra_de_abajo | monte_del_castro | no | no | no | — | — |
-| ladera_del_sol | monte_del_castro, collado | no | no | no | — | — |
+| agra_de_abajo | monte_del_castro, robledal_valle | no | no | no | — | — |
+| ladera_del_sol | monte_del_castro | no | **sí** | no | — | — |
 | veiga_del_rio | aliseda_del_rio, robledal_valle | no | no | sí | — | — |
 | monte_del_castro | agra_de_abajo, ladera_del_sol, robledal_vaguada, collado | **sí** | sí | no | 400 | 1 |
 | brana_alta | collado | no | no | no | 300 | 3 |
-| collado | monte_del_castro, ladera_del_sol, brana_alta, robledal_valle | no | sí | no | 500 | 4 |
+| collado | monte_del_castro, brana_alta | no | sí | no | 500 | 4 |
 | robledal_vaguada | monte_del_castro | no | no | no | — | — |
-| robledal_valle | collado, veiga_del_rio, aliseda_del_rio | no | no | no | — | — |
+| robledal_valle | agra_de_abajo, veiga_del_rio, aliseda_del_rio | no | no | no | — | — |
 | aliseda_del_rio | veiga_del_rio, robledal_valle | no | no | sí | — | — |
 
 `compartido_con`, `linda_castro` y `por_rio` ya existen y no cambian.
@@ -441,7 +444,9 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 
 Causas nuevas: prestigio **20** `kBurnEscaped`, confianza **11** `kFireOnYours`, `work_damage::kFire` = 2.
 
-### 10.8 Texto y parte (frases [→ IRIA]; sin cifras ni porcentajes, P569)
+### 10.8 Texto y parte (sin cifras ni porcentajes, P569)
+
+**Las frases que valen son las de la tabla de §10.11.6** (con «del» y «al», `{casa}` que ya lleva «la casa de» y la variante sin trozo); lo de abajo es el borrador que corrigió Iria. Nuevas por P860–P862: asamblea, «Este año os toca quemar el trozo {trozo} de {sitio} con los del castro viejo: si nadie dice lo contrario, se quema el primer día bueno.» · rechazo, «Eso se lleva a la asamblea.» · «Este año les toca quemar a los del castro viejo.» (→ Iria, baja)
 
 **Comandos:** `monte` (cada sitio con su palabra y, debajo, sus trozos con etapa, «quemado» y desde cuándo, y si toca quemarlo por la costumbre; los campos con su casa y lo que falta de rozar; las sendas) · `quemar <sitio> [trozo] [mañana]` · `no-quemar <sitio>` · `encargo <persona> quemar|rozar` (orden 721) · `abrir-senda <sitio>` (722). La línea del tiempo del día añade el viento de mañana. `--pruebas` da contadores, umbrales, carga de cada sitio, factor del pasto y las probabilidades de escape de cada linde.
 
@@ -459,7 +464,7 @@ Causas nuevas: prestigio **20** `kBurnEscaped`, confianza **11** `kFireOnYours`,
 
 ### 10.9 Criterios (`galsim_monte_criteria --comprobar`; P829)
 
-Dos tandas: **corta**, 100 semillas × 10 años, y **larga**, 20 × 50; la fundación con todo encendido. Jugadores automáticos: **costumbre** (sin órdenes), **nunca** (720 p2 = 2 en todo cada año), **mañana con viento** (720 p1 el primer día con viento de la ventana, con la cuadrilla forzada a 3) y **cada año** (720 en el monte del castro todos los años). Opciones `--detalle SEMILLA`, `--solo`, `--crisis` (a los 5 años muere un tercio del castro, gancho de prueba).
+Dos tandas: **corta**, 100 semillas × 10 años, y **larga**, 20 × 50; la fundación con todo encendido. Jugadores automáticos: **costumbre** (sin órdenes; la 114 de vuestro turno sale por defecto), **nunca** (720 p2 = 2 en lo comunal y en lo compartido propone «no» a la 114 cada turno), **mañana con viento** (720 p1 el primer día con viento de la ventana, con la cuadrilla forzada a 3) y **cada año** (720 en el monte del castro todos los años). Opciones `--detalle SEMILLA`, `--solo`, `--crisis` (a los 5 años muere un tercio del castro, gancho de prueba).
 
 | N.º | Qué | Objetivo | A 10 años (esperado, sin medir) | A 50 años |
 |---|---|---|---|---|
@@ -470,12 +475,14 @@ Dos tandas: **corta**, 100 semillas × 10 años, y **larga**, 20 × 50; la funda
 | MV6 | `--crisis` | A los 10 años de la crisis, ≥ 1 campo en etapa 3 y ≥ 1 senda tapada o cerrada en el 90 % de las partidas | — | (se mide en la tanda corta con la crisis) |
 | MV7 | Jornadas de rozar campos y sendas ÷ jornadas del año del castro | < 3 % en todos los años; media < 1 % | 0,3–1 % (las casas nuevas cogen campos en etapa 2–3) | < 0,5 % |
 | MV8 | Coste del monte sin quema | ≤ 20 ns por persona-día (`galsim_bench --perfil --monte`) | — | — |
+| MV9b | La 114 de vuestro turno, con la costumbre | Aprobada ≥ 90 % de los turnos con trozo que cumple; con «nunca», se mide y se informa (no hay objetivo: que las casas a veces os ganen es el juego) | — | — |
 | MV9 | Quemas al año de vuestro castro, con la costumbre | 0,5–2 | ≈ 1,1 (0,2 del monte del castro, ≈ 0,8 de lo compartido, 0,1 de campos) | ≈ 1,0 |
-| MV10 | Escapes a lo que no es vuestro monte (campos, tejados, vecinos), con la costumbre | 2–8 % de las quemas | ≈ 3–5 %; 0–1 por partida | ≈ 2–3 por partida |
+| MV10 | Escapes a lo que no es vuestro monte (campos, tejados, vecinos), con la costumbre | **1**–8 % de las quemas (P866: con las lindes corregidas el collado ya no toca campos) | ≈ 2–4 %; 0–1 por partida | ≈ 2–3 por partida |
 | MV10b | Escapes a otro trozo vuestro, con la costumbre | 3–15 % | ≈ 8 % | Igual |
 | MV11 | Escapes a lo que no es vuestro monte, «mañana con viento» | 20–45 % | ≈ 35–40 % | — |
 | MV12 | Tejados quemados | Costumbre ≤ 1 cada 500 quemas del monte del castro; «mañana con viento», > 0 | 0 en casi todas | Costumbre: 0–1 en las 20 |
 | MV13 | Pasto de un trozo quemado, de mayo a septiembre, frente al mismo sin quemar | +30 a +60 % | +50 % (la regla) | Igual |
+| MV14b | Monte del castro con una zona de leña abierta todo el año (no lo quema la costumbre) | Nunca en etapa 3 (lo frena el pasto, MV5) | Se mide | Se mide |
 | MV14 | Monte del castro con la costumbre | Nunca en etapa 3; **sin pérdida de suelo**; con «cada año», −0,1 a los 3 años y −0,3 antes de los 8 | Costumbre: etapa 1–2, suelo intacto | Ídem; ≈ 10 quemas en 50 años |
 | MV15 | Conflictos por fuego (causa 7) | ≤ 0,3 al año por castro; 0 con Castroloureiro, Castrovite y los de fuera | ≈ 0,05 al año | Igual |
 | MV16 | Coste del fuego | 0 los días sin quema; ≤ 2 µs por quema; MV8 sigue | — | — |
@@ -490,6 +497,10 @@ MV2 (abedules) es de «monte 2».
 - **MV10 alto** → `base` de 0,02 a 0,015. **MV11 bajo** → `viento` de 4 a 5. **MV12 alto** → `tejado` de 0,1 a 0,05.
 - **MV7 alto** → `jornadas_ha[3]` de 30 a 20 (P577 ya es equilibrio sin fuente).
 - **Z (leña) falla con el monte encendido** → la quema de un trozo solo quita la leña de ese trozo si la zona de leña estaba en él (con un trozo, toda); si aún falla, la costumbre de las casas no quema en noviembre–marzo junto a la leña.
+- **MV9b bajo** → `necesidad` ganado de la 114 de +0,5 a +0,7; no tocar el «sí» por defecto.
+- **MV10 por debajo de 1 %** → se acepta (el rango no tiene fuente); no subir `base`, que movería MV11 y MV12.
+- **MV14b falla** → la costumbre quema el trozo del monte del castro aunque haya leña abierta cuando llega a etapa 3 (la leña perdida es el coste; la tarjeta ya lo avisa).
+- **El conflicto A pesa poco con la siembra chamuscada** → sube su peso (2 → 3), no `siembra_perdida` (Iria, §10.11.2).
 - **MV5 falla** → revisar la carga (`cabeza_equivalente`): no tocar la regla.
 
 ### 10.11 Revisión de Iria (18-12-2026; sin veto)
@@ -571,3 +582,10 @@ MV2 (abedules) es de «monte 2».
 
 - Una pasada al día por los nodos del castro (unos 45 en Castrolandín: 13 trozos, 8 campos, 14 sendas y los de fuego); nada por persona salvo lo que ya cuenta la agenda (los rozadores, como `wood_runners`). La carga, una vez al mes. El fuego, solo los días de quema (MV16).
 - Fila nueva en 0041, medida con `galsim_bench --fundacion --perfil --monte`.
+
+### 10.13 Respuesta de Roi (18-12-2026; P860–P867)
+
+1. **Turnos (P860–P862):** acepto la propuesta de Iria. La 114 de vuestro turno la lleva sola la asamblea del 21-XII con «sí» por defecto; la 720 ya no toca lo compartido (ni p2 = 2), y en los años de Alto do Castro no hay 114. MV9 no cambia si nadie la tumba; MV9b lo vigila. Gana el juego: el jugador ve la quema compartida en la asamblea y puede pelearla.
+2. **Cifras (P863, P864):** `siembra_perdida` a [0,1, 0,5] y el caballo con 0,4 en el freno de la etapa 1. MV1–MV17: no cambia ningún recuento (MV10–MV12 y MV15 cuentan escapes, no la pérdida); la comida pierde menos (MV17 y C1–C9, mejor o igual). El caballo puede frenar algún trozo más en la etapa 1: más pasto (MV17 ↑) y, si acaso, alguna quema comunal menos (MV9 ↓, despreciable: hay pocos caballos).
+3. **Lindes y «de las peñas» (P865–P867):** tabla de §10.7 corregida y simétrica (comprobado a mano), `ladera_del_sol` con `ladera`. El collado (compartido) ya no toca campos: MV10 baja a ≈ 2–4 % y su suelo pasa a 1 % (P866); MV11, MV12 y MV15 siguen en rango (tejados y vecinos llegan por el monte del castro y la braña). Riesgo de la leña en el monte del castro: MV14b y su arreglo en §10.10 (P867). Nombres y frases, los de §10.11; todo sin medir.
+
