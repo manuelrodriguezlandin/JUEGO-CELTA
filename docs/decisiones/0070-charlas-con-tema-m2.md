@@ -24,3 +24,7 @@
 ## Coste
 
 `galsim_bench --fundacion --vida --perfil`: la vida pasa a unos 9 µs por día (130 ns por persona-día de media del castro), con la máquina compartida.
+
+## Oferta de charlas (Roi, 18-12-2026; P923–P928)
+
+Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de detalle, provisional, en `docs/diseno/conversacion.md` §12.7: las fuentes que faltan (9a, 4g/9c, `harvested_today`), los parientes cercanos pueden contar la obra y lo visto en un encargo, una segunda voz acotada (de «se dice» a «lo vio», con la condición `primera_vez` que marca Iria), la línea de compañía de M1 cuando no hay tema (no corta y no es charla) y `mult_casa` 1,3. Criterios: CH1 sin las líneas de compañía, CH5 0,8–3, CT7 con la ayuda (0,2–1) y CT15 nueva. Orden de medida y cifras esperadas, en §12.7.

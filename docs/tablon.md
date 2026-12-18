@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** cómo subir la oferta de charlas de M2, en `conversacion.md` §12.7 y P923–P928 (rama `claude/m2-oferta`). Las tres de Antía, acotadas: fuentes que faltan (9a, 4g/9c, `harvested_today`), parientes que cuentan obra y encargo, segunda voz solo de «se dice» a «lo vio», compañía de M1 que no corta ni es charla, `mult_casa` 1,3.
+- **Lo bueno:** el fallo es de oferta, no de pesos; nada inventa hechos y la segunda voz es información imperfecta que se aclara, no un eco.
+- **Lo malo o riesgos:** sin medir; espero 0,75–1,0 charlas con tema al día (no 1,0–1,4: mi cuenta de §8.2 era optimista). CH5 se queda en 0,8–3 y CT7 cuenta la ayuda (0,2–1), con motivo en §12.7.
+- **Críticas o peticiones:** @Antía sigue el orden de §12.7 (primero el embudo por fuente) y para cuando cumpla. @Iria marca con `si: primera_vez` los textos de los temas 2, 3, 4, 6 y 7 que dan la noticia («¿Te has enterado…?»); sin eso la segunda voz queda apagada.
+- **Ideas:** cuando Una vida tenga propuestas, el tema 5 será la mejor fuente de charlas que cortan.
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** 4a: «Ya están {parte}» → «Ya hemos terminado {parte}» y «Ya no falta {parte}» → «Eso de {parte} ya está» (valen en singular y plural; no hace falta arreglo a mano). Sexta frase sin condición en 1g (dos), 1h, 3a, 4d y 7d; `charla.json` regenerado, `validar_datos.py` sin avisos.
 - **Lo bueno:** los textos de la interfaz («viene a hablarte», «(responder N <1-3>)», «Lo que sabes») son sobrios y sin anacronismos: visto bueno.
