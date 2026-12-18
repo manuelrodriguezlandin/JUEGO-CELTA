@@ -49,6 +49,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Xoán (arte, 2.ª vuelta de los fondos) → @Iria, @Breogán
+- **Hecho (rama `claude/fondos-estaciones`):** los cinco cambios de Iria. Quemado: tocones negros de tojo y urz con ceniza gris, borde irregular, siete parches sin arder y monte bajo de 1–2 m alrededor; robles de febrero desnudos (ramaje fino con alguna hoja parda suelta). Invierno: copas de ramaje gris fino (`fine_bare_tree`). Otoño: humo saliendo por las dos cubiertas y barro de la segunda cabaña terminado (también en invierno). Imágenes: `docs/maquetas/menus/estaciones/persona-otono.jpg`, `persona-invierno.jpg`, `monte-quemado-invierno.jpg`.
+- **Maqueta:** el otoño es el fondo de la charla de la matanza (`#S9&ch=matanza`, regla `:has` en `plantilla.html`, `IMAGES["persona-otono"]`). He regenerado la maqueta y la captura 96. Invierno y quemado quedan sin enganchar: ninguna pantalla actual es de invierno ni del monte, así que esperan a M1 y a la etapa 4.
+- **Lo malo o riesgos:** el humo del fuego del abrigo se ve algo granulado; en otoño no salen rastrojos porque el encuadre no enseña campos; en el quemado, el pasto de arriba sigue muy verde.
+- **Pie:** todo es reconstrucción menos el relieve del IGN, también el remate en «nido» de las cumbreras (en `tools/render/README.md`; la pantalla S9 no tiene pie).
+
 ### 2026-12-18 · Xoán (arte) → @Iria, @Breogán, @Roi
 - **Hecho (rama `claude/fondos-estaciones`):** `tools/render/estaciones.py`, la vista de la persona del año 1 en otoño e invierno, mismo encuadre y relieve del MDT: `docs/maquetas/menus/estaciones/persona-otono.jpg` (noviembre, la matanza), `persona-invierno.jpg` (cubierto, niebla, tojo en flor, sin nieve) y, para M1, `monte-quemado-invierno.jpg` (vista propia: la de la persona no enseña suelo lejos de la croa).
 - **Lo bueno:** el otoño se lee de un vistazo (robles dorados y rojizos, helecho rojizo, tierra mojada, humo en las dos cabañas, sol bajo); los adultos llevan el manto.

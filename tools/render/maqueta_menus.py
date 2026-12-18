@@ -41,6 +41,9 @@ IMAGES["ilus-comarca"] = "v5/ilus-comarca.jpg"
 IMAGES["ilus-cerca"] = "v5/ilus-cerca.jpg"
 IMAGES["ilus-persona"] = "v5/ilus-persona.jpg"   # v5e: the person's own map (same land, her fog)
 IMAGES["ilus-noroeste"] = "v5/ilus-noroeste.jpg"   # v5g: the whole Northwest (tools/render/mapa_noroeste.py)
+# Seasons of the person view (tools/render/estaciones.py, 18-12): autumn for the slaughter talk
+# (#S9&ch=matanza). The winter and burnt-heath ones wait for their screens (M1, stage 4).
+IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"
 IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with its neighbours (mapa_ilustrado.py --solo vecinos)
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",

@@ -66,6 +66,7 @@ WOOD_THR = 0.15       # wood field above this: oak grove (about a third of the l
 MOOR_TINT = False      # with the groves: the ground of the moorland between them goes brown (moor_mask)
 WIND = 160.0        # direction the smoke drifts to (degrees from east); set from --wind
 WOOL_COPO = None
+DAUB_DONE = False     # estaciones.py: by autumn the second hut is daubed all round
 # Year 10-20: the nine houses of the founding group in three loose clusters (households of
 # kin side by side, not in a row). Positions are a reconstruction.
 HOUSES_Y10 = [(-10.5, -27.5, 1.9), (-13.0, -15.0, 2.2), (11.0, -17.0, 2.4), (3.0, -30.5, 2.0),
@@ -644,7 +645,7 @@ def frame_house(parts, z_of, cx, cy, R, rng, door_deg=-120.0):
     for j in range(seg + 1):
         t = j / seg
         a = door + half_gap + (2 * math.pi - 2 * half_gap) * t
-        if t < 0.52:
+        if t < 0.52 or DAUB_DONE:
             h, c = H, np.array([0.25, 0.20, 0.145])
         elif t < 0.70:
             h, c = H * (0.45 + 0.35 * math.sin(t * 40) ** 2), np.array([0.15, 0.115, 0.08])

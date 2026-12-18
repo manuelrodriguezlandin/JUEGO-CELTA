@@ -35,7 +35,7 @@ import numpy as np  # noqa: E402
 
 # From above the north edge of the croa down the slope to the north, where the heath was burnt
 # (own view: the close view sees almost no ground beyond the croa).
-BURN_VIEW = ["--cam", "5", "40", "20.0", "--target", "430", "700", "0.0", "--lens", "45"]
+BURN_VIEW = ["--cam", "5", "40", "20.0", "--target", "470", "735", "0.0", "--lens", "60"]
 PERSONA_VIEW = ["--cam", "10", "-36", "3.8", "--target", "-4", "-9", "1.0", "--lens", "26"]
 
 # Autumn leaf palettes (linear), by eye from oak woods in November: (colour, weight).
@@ -144,27 +144,85 @@ def charred_shrub(seed):
     import assets
     rng = np.random.default_rng(seed)
     buf = assets.MeshBuf()
-    h = rng.uniform(0.35, 0.9)
-    for _ in range(int(rng.integers(9, 16))):
+    h = rng.uniform(0.3, 0.8)
+    for _ in range(int(rng.integers(7, 14))):
         a = rng.uniform(0, 2 * math.pi)
         lean = rng.uniform(0.1, 0.6)
         base = np.array([rng.normal(0, 0.15), rng.normal(0, 0.15), -0.05])
         tip = base + np.array([math.cos(a) * lean * h, math.sin(a) * lean * h, h * rng.uniform(0.5, 1.0)])
         c = np.array([0.018, 0.016, 0.015]) if rng.uniform() < 0.8 else np.array([0.20, 0.19, 0.18])
-        assets._tube(buf, base, tip, 0.014, 0.004, 4, 0, c)
+        assets._tube(buf, base, tip, 0.022, 0.006, 4, 0, c)
     return buf.arrays()
 
 
-def dense_crown(orig):
-    """inicio._winter_crown for a close view: about twice the twig sprays and larger, so a bare
-    crown seen from 20-150 m reads as the grey-brown haze of fine twigs it is, not as black
-    pepper against the mist."""
-    def crown(buf, rng, assets, centre, radius, count, brown_share, squash=0.8):
-        import inicio
-        old = inicio.TWIG
-        orig(buf, rng, assets, centre, radius, int(count * 2.2), brown_share, squash)
-        inicio.TWIG = old
-    return crown
+def _grow(buf, assets, rng, p0, d, length, radius, depth, bark, twig, leaves):
+    """Recursive bare branching down to twigs of a few millimetres: seen from 20-150 m the fine
+    twigs fall below a pixel and render as the grey haze of a bare crown (no leaf cards)."""
+    p1 = p0 + d * length
+    col = tuple(np.array(bark if depth >= 3 else twig) * BARK_SCALE[0])
+    assets._tube(buf, p0, p1, radius, radius * 0.7, 5 if depth >= 3 else 3, 0, col)
+    if depth == 0:
+        if rng.uniform() < leaves:     # a few dry leaves left (Q. robur is almost bare in winter)
+            n = rng.normal(size=3)
+            n /= np.linalg.norm(n)
+            u = np.cross(n, [0.0, 0.0, 1.0])
+            u /= max(1e-6, np.linalg.norm(u))
+            w = np.cross(n, u)
+            s = 0.05
+            c = np.array(DRY_LEAF) * rng.uniform(0.75, 1.2)
+            buf.add([p1, p1 + u * s, p1 + w * s * 1.4, p1 - u * s], [[0, 1, 2], [0, 2, 3]], 1, c)
+        return
+    for _ in range(3 if depth > 1 else 4):
+        d2 = d + rng.normal(0, 0.55, 3)
+        d2[2] = d2[2] * 0.7 + 0.35
+        d2 /= np.linalg.norm(d2)
+        start = p0 + (p1 - p0) * rng.uniform(0.55, 1.0)
+        _grow(buf, assets, rng, start, d2, length * rng.uniform(0.55, 0.72), max(0.0035, radius * 0.55), depth - 1,
+              bark, twig, leaves)
+
+
+DRY_LEAF = (0.20, 0.10, 0.035)
+BARK_SCALE = [1.0]    # the sunny burn view darkens the bark (in low sun the grey reads beige)
+
+
+def fine_bare_tree(seed, kind="oak", spring=False):
+    """Winter tree for the close views: trunk, limbs and fine twigs, grey-brown, with a few dry
+    leaves on the oaks (marcescence is of Q. pyrenaica and young robur: here only a sprinkle)."""
+    import assets
+    rng = np.random.default_rng(seed)
+    buf = assets.MeshBuf()
+    if kind == "hazel":
+        height = rng.uniform(4, 7)
+        bark, twig = (0.25, 0.21, 0.18), (0.21, 0.18, 0.16)
+        for _ in range(int(rng.integers(6, 10))):
+            ang = rng.uniform(0, 2 * math.pi)
+            tilt = rng.uniform(0.15, 0.5)
+            d = np.array([math.cos(ang) * tilt, math.sin(ang) * tilt, 1.0])
+            d /= np.linalg.norm(d)
+            _grow(buf, assets, rng, np.array([*rng.normal(0, 0.25, 2), -0.2]), d, height * 0.5, 0.05, 4, bark, twig, 0.0)
+        return buf.arrays()
+    if kind == "oak":
+        height, trunk_r, n_main, spread = rng.uniform(9, 14), rng.uniform(0.25, 0.38), int(rng.integers(5, 8)), 0.75
+        bark, twig, leaves = (0.20, 0.19, 0.17), (0.17, 0.155, 0.145), 0.05
+    elif kind == "ash":
+        height, trunk_r, n_main, spread = rng.uniform(12, 17), rng.uniform(0.2, 0.3), int(rng.integers(5, 7)), 0.5
+        bark, twig, leaves = (0.30, 0.29, 0.27), (0.24, 0.23, 0.21), 0.0
+    else:
+        height, trunk_r, n_main, spread = rng.uniform(7, 11), rng.uniform(0.15, 0.22), int(rng.integers(6, 9)), 0.45
+        bark, twig, leaves = (0.19, 0.18, 0.17), (0.16, 0.14, 0.14), 0.0
+    split = height * rng.uniform(0.3, 0.42)
+    lean = rng.normal(0, 0.06, 2)
+    top = np.array([lean[0] * split, lean[1] * split, split])
+    assets._tube(buf, np.zeros(3) - [0, 0, 0.4], top, trunk_r * 1.15, trunk_r * 0.8, 8, 0,
+                 tuple(np.array(bark) * BARK_SCALE[0]))
+    for k in range(n_main):
+        ang = 2 * math.pi * k / n_main + rng.uniform(-0.4, 0.4)
+        out = spread * rng.uniform(0.6, 1.1)
+        d = np.array([math.cos(ang) * out, math.sin(ang) * out, 1.0])
+        d /= np.linalg.norm(d)
+        _grow(buf, assets, rng, top + [0, 0, rng.uniform(-0.3, 0.8)], d, (height - split) * 0.45, trunk_r * 0.5, 5,
+              bark, twig, leaves)
+    return buf.arrays()
 
 
 def ground_season(bpy, season):
@@ -209,21 +267,66 @@ def cloaked(person):
 BURN = (470.0, 740.0, 115.0, 0.5, 0.5)   # burnt slope: centre x, y (local m), radius, squash, heading
 
 
-def burn_patch(x, y):
+def _ell(x, y):
+    """Normalised distance to the centre of the burn (1 = its edge), ragged at several scales."""
     cx, cy, R, e, th = BURN
     x, y = np.asarray(x, float), np.asarray(y, float)
     dx, dy = x - cx, y - cy
     u = dx * math.cos(th) + dy * math.sin(th)
     v = (-dx * math.sin(th) + dy * math.cos(th)) / e
     a = np.arctan2(v, u)
-    wob = 0.2 * np.sin(a * 3 + 1.0) + 0.1 * np.sin(a * 7 + 2.0) + 0.05 * np.sin(a * 13)
-    d = np.hypot(u, v) / (R * (1 + wob))
-    return np.clip((1 - d) / 0.12, 0, 1)
+    wob = (0.2 * np.sin(a * 3 + 1.0) + 0.1 * np.sin(a * 7 + 2.0) + 0.07 * np.sin(a * 13 + 0.4)
+           + 0.05 * np.sin(a * 23 + 1.7) + 0.04 * np.sin(x * 0.21 + y * 0.17) + 0.03 * np.sin(x * 0.53 - y * 0.47))
+    return np.hypot(u, v) / (R * (1 + wob))
 
 
-def scorch_vegetation(bpy, build):
-    """Hide the plants inside the burnt patch and put charred stems in their place."""
-    pts_all = []
+_ISLANDS = None
+
+
+def _islands(x, y):
+    """Patches the fire skipped (damper hollows, a rock, the wind turning): True inside one."""
+    global _ISLANDS
+    cx, cy, R, e, th = BURN
+    if _ISLANDS is None:
+        rng = np.random.default_rng(9600)
+        pts = []
+        while len(pts) < 7:
+            px, py = cx + rng.uniform(-R, R), cy + rng.uniform(-R, R)
+            if _ell(px, py) < 0.8:
+                pts.append((px, py, rng.uniform(5.0, 13.0)))
+        _ISLANDS = pts
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    hit = np.zeros(np.broadcast(x, y).shape, bool)
+    for px, py, r in _ISLANDS:
+        a = np.arctan2(y - py, x - px)
+        hit |= np.hypot(x - px, y - py) < r * (1 + 0.3 * np.sin(a * 3 + px) + 0.15 * np.sin(a * 5 + py))
+    return hit
+
+
+def burn_patch(x, y):
+    """0..1: burnt ground (the heath and gorse burnt at the end of winter), minus the skipped patches."""
+    b = np.clip((1 - _ell(x, y)) / 0.06, 0, 1)
+    return np.where(_islands(x, y), 0.0, b)
+
+
+def scrub_mask(x, y):
+    """Where the tall scrub stands round the burn (gorse, broom and heath of 1-2 m: what was
+    burnt was the same monte), and in the skipped patches inside it."""
+    d = _ell(x, y)
+    ring = (d > 0.97) & (d < 2.1 + 0.25 * np.sin(np.asarray(x) * 0.05 + np.asarray(y) * 0.031))
+    return ring | ((d <= 1.0) & _islands(x, y))
+
+
+def tall_scrub(seed, kind):
+    """Gorse or broom of 1-2 m (winter: gorse in flower, broom without)."""
+    import inicio
+    v, f, mi, col = inicio.winter_broom(seed) if kind == "broom" else inicio.winter_shrub(seed, kind)
+    return v, f, mi, col
+
+
+def scorch_vegetation(bpy, build, heights):
+    """Hide the plants inside the burnt patch, put charred stumps of gorse and heather and grey
+    ash in their place, and stand the unburnt monte bajo round it and in the skipped patches."""
     for name in ("moorland", "shrubs", "grass", "slope_scrub", "heath"):
         ob = bpy.data.objects.get(name)
         if ob is None or "scl" not in ob.data.attributes:
@@ -233,27 +336,79 @@ def scorch_vegetation(bpy, build):
         co = np.zeros(n * 3, np.float32)
         me.vertices.foreach_get("co", co)
         co = co.reshape(-1, 3)
-        b = burn_patch(co[:, 0], co[:, 1])
-        hide = b > 0.35
+        hide = (burn_patch(co[:, 0], co[:, 1]) > 0.3) | scrub_mask(co[:, 0], co[:, 1])
         scl = np.zeros(n * 3, np.float32)
         me.attributes["scl"].data.foreach_get("vector", scl)
         scl = scl.reshape(-1, 3)
-        pts_all.append(co[hide & (scl[:, 0] > 0)])
         scl[hide] = 0.0
         me.attributes["scl"].data.foreach_set("vector", scl.ravel())
-        print(name, "burnt", int(hide.sum()))
-    if not pts_all:
-        return
-    P = np.concatenate(pts_all)
+        print(name, "cleared for the burn", int(hide.sum()))
+    cx, cy, R, e, th = BURN
     rng = np.random.default_rng(9400)
-    P = P[rng.uniform(size=len(P)) < 0.8]
-    n = len(P)
-    coll = build.variant_collection("charred", [lambda s=s: charred_shrub(9410 + s) for s in range(5)],
-                                    [bpy.data.materials.get("bark"), bpy.data.materials.get("leaf")])
-    s_ = rng.uniform(0.8, 1.6, n)
-    build.point_cloud("charred", P, np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
+    sp = 1.3
+    g = np.arange(-2.4 * R, 2.4 * R, sp)
+    GX, GY = np.meshgrid(g + cx, g + cy)
+    xs = (GX + rng.uniform(-sp / 2, sp / 2, GX.shape)).ravel()
+    ys = (GY + rng.uniform(-sp / 2, sp / 2, GY.shape)).ravel()
+    keep = np.ones(len(xs), bool)
+    # no tall scrub under the oaks of the groves (field of ano1.natural_wood)
+    import ano1
+    if ano1.WOOD[0] is not None:
+        keep &= ano1.WOOD[0](xs, ys) < ano1.WOOD_THR
+    burnt = (burn_patch(xs, ys) > 0.5) & keep & (rng.uniform(size=len(xs)) < 0.75)
+    scrub = scrub_mask(xs, ys) & keep & (rng.uniform(size=len(xs)) < 0.85)
+    mats = [bpy.data.materials.get("bark"), bpy.data.materials.get("leaf")]
+    coll = build.variant_collection("charred", [lambda s=s: charred_shrub(9410 + s) for s in range(5)], mats)
+    n = int(burnt.sum())
+    s_ = rng.uniform(0.8, 1.5, n)
+    build.point_cloud("charred", np.stack([xs[burnt], ys[burnt], heights(xs[burnt], ys[burnt]) - 0.03], 1),
+                      np.stack([np.zeros(n), np.zeros(n), rng.uniform(0, 6.28, n)], 1),
                       np.stack([s_, s_, s_], 1), rng.integers(0, 5, n), coll)
-    print("charred stems", n)
+    coll2 = build.variant_collection("monte_bajo", [lambda: tall_scrub(9501, "gorse"), lambda: tall_scrub(9502, "gorse"),
+                                                    lambda: tall_scrub(9503, "gorse"), lambda: tall_scrub(9504, "broom"),
+                                                    lambda: tall_scrub(9505, "broom"), lambda: tall_scrub(9506, "heather")],
+                                     mats)
+    m = int(scrub.sum())
+    u = rng.uniform(size=m)
+    var = np.where(u < 0.55, rng.integers(0, 3, m), np.where(u < 0.85, rng.integers(3, 5, m), 5))
+    # gorse 0.8-1.5 m in the shrub -> x1.3-1.6 for 1-2 m; broom already 1.2-2 m; heather knee-high
+    sc_ = np.where(var < 3, rng.uniform(1.3, 1.6, m), np.where(var < 5, rng.uniform(0.85, 1.1, m), rng.uniform(1.4, 2.0, m)))
+    build.point_cloud("monte_bajo", np.stack([xs[scrub], ys[scrub], heights(xs[scrub], ys[scrub]) - 0.05], 1),
+                      np.stack([np.zeros(m), np.zeros(m), rng.uniform(0, 6.28, m)], 1),
+                      np.stack([sc_, sc_, sc_ * rng.uniform(0.85, 1.15, m)], 1), var, coll2)
+    print("charred stumps", n, "monte bajo", m)
+    # the ground of the scrub: dark heath earth, not grazed grass
+    for ob in bpy.data.objects:
+        if not ob.name.startswith("terrain_") or "heath" not in ob.data.attributes:
+            continue
+        me = ob.data
+        nv = len(me.vertices)
+        co = np.zeros(nv * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        hv = np.zeros(nv, np.float32)
+        me.attributes["heath"].data.foreach_get("value", hv)
+        hv = np.maximum(hv, scrub_mask(co[:, 0], co[:, 1]) * 0.9).astype(np.float32)
+        me.attributes["heath"].data.foreach_set("value", hv)
+
+
+def ash_ground(bpy, build):
+    """The burnt colour of build.mat_ground as black char with grey-white ash in drifts, and
+    hardly any green coming through yet (a burn of a few days)."""
+    m = bpy.data.materials.get("ground")
+    if m is None:
+        return
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        if nd.type == "MAP_RANGE" and abs(nd.inputs["To Max"].default_value - 0.35) < 1e-6 \
+                and abs(nd.inputs["To Min"].default_value - 1.0) < 1e-6:
+            nd.inputs["To Max"].default_value = 0.92
+        if nd.bl_idname == "ShaderNodeMix" and getattr(nd, "data_type", "") == "RGBA" and not nd.inputs[7].is_linked \
+                and abs(nd.inputs[7].default_value[0] - 0.032) < 1e-4:
+            tc = nt.nodes.new("ShaderNodeTexCoord")
+            nz = build.noise(nt, 0.9, 6, 0.65, tc.outputs["Object"])
+            ash = build.ramp(nt, nz.outputs["Fac"], [(0.52, (0.018, 0.016, 0.015)), (0.70, (0.15, 0.145, 0.14))])
+            nt.links.new(ash.outputs["Color"], nd.inputs[7])
 
 
 def smoulder(bpy, sc, ano1, z_of):
@@ -277,18 +432,6 @@ def smoulder(bpy, sc, ano1, z_of):
         ob = bpy.data.objects[f"roofsmoke_{950 + k}"]
         ob.data.materials[0] = mat
         ob.scale = (5.0, 4.0, 3.5)
-
-
-def fresh_burn(bpy):
-    """A burn of a few days: hardly any green coming through yet (build.mat_ground lets the
-    regrowth show over a third of the patch; here a tenth)."""
-    m = bpy.data.materials.get("ground")
-    if m is None:
-        return
-    for nd in m.node_tree.nodes:
-        if nd.type == "MAP_RANGE" and abs(nd.inputs["To Max"].default_value - 0.35) < 1e-6 \
-                and abs(nd.inputs["To Min"].default_value - 1.0) < 1e-6:
-            nd.inputs["To Max"].default_value = 0.9
 
 
 def main(argv):
@@ -316,11 +459,9 @@ def main(argv):
     ORIG = {"tree": assets.tree, "hazel": assets.hazel, "shrub": assets.shrub, "grass": assets.grass_clump}
     winter = a.estacion == "invierno"
     if winter:
-        assets.tree = inicio.winter_tree
-        # Twigs seen from 20-100 m in mist read grey-brown, not as black dots.
-        inicio.TWIG = (0.11, 0.095, 0.09) if a.quemado else (0.16, 0.14, 0.13)   # in sun, darker
-        inicio._winter_crown = dense_crown(inicio._winter_crown)
-        assets.hazel = inicio.winter_hazel
+        # Bare crowns as fine grey twigs (Iria 18-12: not clouds of black dots, not brown masses).
+        assets.tree = fine_bare_tree
+        assets.hazel = lambda seed: fine_bare_tree(seed, "hazel")
         assets.shrub = inicio.winter_shrub
         assets.grass_clump = winter_grass
         ano1.broom = inicio.winter_broom
@@ -331,6 +472,9 @@ def main(argv):
         assets.grass_clump = autumn_grass
         ano1.broom = inicio.winter_broom          # no flowers after June
     creatures.person = cloaked(creatures.person)
+    if a.quemado:
+        BARK_SCALE[0] = 0.65
+    ano1.DAUB_DONE = True      # Iria 18-12: by autumn the second hut is finished
     orig_mist = build.setup_mist
 
     def season_air(start, depth, color):
@@ -347,8 +491,9 @@ def main(argv):
             if os.environ.get("SCAN_BURN"):
                 scan_ground(bpy, sc, z_of)
                 sys.exit(0)
-            scorch_vegetation(bpy, build)
-            fresh_burn(bpy)
+            scorch_vegetation(bpy, build, lambda xs, ys: build.terrain_height(near, far, np.asarray(xs, float),
+                                                                              np.asarray(ys, float)))
+            ash_ground(bpy, build)
             smoulder(bpy, sc, ano1, z_of)
             # the burning is done on a dry, clear day: cold low sun, light haze
             orig_mist(140.0, 2600.0, (0.66, 0.70, 0.76))
@@ -356,7 +501,7 @@ def main(argv):
         # The second hut is lived in by autumn: smoke through its heather roof too.
         fx, fy, fr = ano1.FRAME
         zf = min(z_of(fx + fr * math.cos(t), fy + fr * math.sin(t)) for t in np.linspace(0, 6.28, 16))
-        ano1.roof_smoke(bpy, sc, fx, fy, zf + 1.75 + 0.02 + 3.0, 2.0 * 0.32, 200.0 if winter else 160.0, 940)
+        ano1.roof_smoke(bpy, sc, fx, fy, zf + 1.75 + 0.02 + 3.0, 10.0 if not winter else 8.0, 200.0 if winter else 30.0, 940)
         if winter:
             import cabana_corte
             cabana_corte.overcast_world(a.sky)
@@ -380,9 +525,10 @@ def main(argv):
     if a.quemado:
         argv2 += ["--wind", "200", "--smoke", "2.6", "--sun-el", "15", "--sun-az", "200"]
     elif winter:
-        argv2 += ["--wind", "200", "--smoke", "2.6"]
+        argv2 += ["--wind", "200", "--smoke", "22"]
     else:
-        argv2 += ["--sun-el", "11", "--sun-az", "225", "--smoke", "2.6"]
+        # smoke drifting to the right of the frame, across the dark scrub where it shows
+        argv2 += ["--sun-el", "11", "--sun-az", "225", "--smoke", "28", "--wind", "30"]
     if a.check:
         argv2.append("--check")
     ano1.main(argv2)
