@@ -3,8 +3,10 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
+#include "CollisionQueryParams.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -182,10 +184,31 @@ void AGalSimTestActor::RebuildWorks()
 		const double Height = 30.0 + 270.0 * static_cast<double>(Work.Progress);
 		const double Side = static_cast<double>(Work.DiameterCm) / 100.0;
 		const FTransform Box(FRotator(0.0, static_cast<double>(Work.DoorDegrees), 0.0),
-			FVector(Work.PositionCm.X, Work.PositionCm.Y, Height * 0.5), FVector(Side, Side, Height / 100.0));
+			FVector(Work.PositionCm.X, Work.PositionCm.Y, GroundZ(FVector(Work.PositionCm.X, Work.PositionCm.Y, 0.0)) + Height * 0.5),
+			FVector(Side, Side, Height / 100.0));
 		const bool bDwelling = Work.Status == EGalSimWorkStatus::Habitable || Work.Status == EGalSimWorkStatus::Finished;
 		(bDwelling ? WorksDwelling : WorksBuilding)->AddInstance(Box);
 	}
+}
+
+double AGalSimTestActor::GroundZ(const FVector& Local) const
+{
+	const UWorld* World = GetWorld();
+	if (!bSnapToGround || World == nullptr)
+	{
+		return 0.0;
+	}
+	const FTransform& Frame = GetActorTransform();
+	const FVector Point = Frame.TransformPosition(FVector(Local.X, Local.Y, 0.0));
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(GalSimGround), true, this);
+	FHitResult Hit;
+	// From 200 m above to 400 m below the actor: the relief of Primera spans 151-451 m.
+	if (World->LineTraceSingleByObjectType(Hit, Point + FVector(0.0, 0.0, 20000.0), Point - FVector(0.0, 0.0, 40000.0),
+			FCollisionObjectQueryParams(ECC_WorldStatic), Params))
+	{
+		return Frame.InverseTransformPosition(Hit.ImpactPoint).Z;
+	}
+	return 0.0;
 }
 
 FVector AGalSimTestActor::TargetOf(const FGalSimPerson& Person, int32 Slot) const
@@ -257,7 +280,7 @@ void AGalSimTestActor::UpdatePeople(float DeltaSeconds)
 
 		// The engine cylinder is 100 cm tall and 100 cm wide, pivot in the centre.
 		const double Height = FMath::Clamp(75.0 + 6.0 * Person.AgeYears, 75.0, Person.bMale ? 163.0 : 155.0);
-		const FTransform Body(FRotator::ZeroRotator, Where + FVector(0.0, 0.0, Height * 0.5),
+		const FTransform Body(FRotator::ZeroRotator, Where + FVector(0.0, 0.0, GroundZ(Where) + Height * 0.5),
 			FVector(0.45, 0.45, Height / 100.0));
 		const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 		UInstancedStaticMeshComponent* Layer = PeopleAway;

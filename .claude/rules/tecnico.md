@@ -39,6 +39,7 @@ cmake --preset release && cmake --build --preset release && ctest --preset relea
 ./build/release/sim/galsim_bench --fundacion --perfil                           # tiempo de cada sistema por día y persona-día (ADR 0041); --castro N --sistemas, --texto (dia/semana/seguir), --sin-obras, --sin-necesidades, --vida, --zonas, --sin-zonas
 python3 tools/validar_datos.py                                                 # validar data/
 python3 tools/validar_unreal.py                                                # validar game/ sin Unreal (ADR 0045)
+python3 tools/unreal/relieve_castrolandin.py --obj /tmp/relieve.obj --comprobar  # malla del relieve de Castrolandín (OBJ) y su comprobación
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 python3 tools/oficina.py                                                       # validar oficina/estado.json y copiarlo en oficina/index.html (--comprobar: solo verificar)
 ```
@@ -62,6 +63,7 @@ En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset 
 - Solo `GalSimRuntime` incluye la interfaz C, en privado y entre `THIRD_PARTY_INCLUDES_START/END`; el juego depende de `GalSimRuntime`. Solo el hilo `FGalSimWorker` toca el `galsim_world`: avanza días enteros y publica una foto inmutable (`FGalSimSnapshot`) por día; el hilo del juego nunca llama al núcleo (0041).
 - `sim/include/galsim/c_frontend.h` (C11 y C++, `static inline`) es la secuencia de lectura que comparten Unreal y la prueba `c_frontend_sequence`: cambiar una exige cambiar la otra.
 - La biblioteca para Unreal: `cmake --preset unreal && cmake --build --preset unreal` (Release, `/MD`, el Visual Studio más nuevo); el mismo Visual Studio que UBT.
+- Nivel `/Game/Maps/Primera` (mapa por defecto): lo genera en el PC `tools/unreal/primera.ps1` (Python del editor sin ventana, `primera_nivel.py`; `docs/tareas-pc.md` §3.6); el `.umap` y `Content/Terreno/Relieve/` no se suben. Los plugins de motor del `.uproject` van en `ENGINE_PLUGINS` de `validar_unreal.py`; los `.ps1`, solo ASCII (PowerShell 5.1).
 - En el C++ de Unreal: la cabecera propia primero, `.generated.h` el último y nada no ASCII dentro de `TEXT()` (lo comprueba `validar_unreal.py`).
 
 ## Convenciones

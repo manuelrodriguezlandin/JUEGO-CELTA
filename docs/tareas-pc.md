@@ -135,7 +135,7 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
 ### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
-El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto.
+El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto. **Para el nivel `Primera` automático, ver §3.6** (malla en vez de Landscape); este Landscape a mano sigue siendo el camino del terreno definitivo.
 
 1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
 2. Modo **Landscape** (Shift+2) → **Manage → New → Import from File** → *Heightmap File*: el PNG de arriba.
@@ -153,6 +153,41 @@ El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/cas
 5. **Qué debe salir:** «Castrolandin terrain: OK», con Castrolandín a unos **24 255 cm** (242,5 m) en X 0, Y 0, y Alto do Castro a unos **26 984 cm** (269,8 m) en X 17 800, Y 81 800 (178 m al este y 818 m al sur). Mirando desde arriba, el norte es −Y (Unreal: +X este, +Y sur): Castrolandín es el cerro pequeño de cima plana del norte y Alto do Castro está 0,8 km al sur. Comparar con `docs/capturas/terreno-unreal-castrolandin.png` (sombreado de la nube con los dos puntos en rojo).
 
 Escala: 1 unidad = 1 cm; 2 m entre vértices; altura = altitud real en cm (rango representable −11 a 501 m, paso de 7,8 mm; el recorte va de 151 a 451 m). Si el script da error en el rayo, quizá falta construir la colisión: guardar el nivel y repetir. **Por comprobar en el PC:** que 5.9 acepta el PNG de 16 bits (si no, usar el `.r16` que da el script con `--out`), los nombres de los campos del asistente y que el script corre sin errores (`HorizTextAligment` y `HitResult.to_tuple()` son de 5.4–5.6).
+
+### 3.6 ⏳ Nivel `Primera` con el relieve y la simulación, sin abrir el editor (Antía, 18-12-2026; 15–25 minutos)
+Rama `claude/unreal-primera`. Un solo script deja hecho el nivel `/Game/Maps/Primera`: sol, cielo (SkyAtmosphere y SkyLight), niebla, el relieve real de Castrolandín y el `GalSimTestActor` en la croa, con la cámara al noroeste mirando al castro. El relieve va como **malla** (StaticMesh de 505 × 505 vértices cada 4 m, 510 048 triángulos) y no como Landscape, porque el Python del editor no crea Landscapes desde un archivo (§3.5); misma escala y mismas coordenadas que el Landscape de §3.5 (1 uu = 1 cm, Z = altitud real, origen en el centro de la croa, +X este, +Y sur), así que se puede cambiar por él más adelante. Los cilindros y las cajas se apoyan en el suelo (un rayo vertical por persona). El nivel y la malla **no se suben** al repositorio (`game/.gitignore`): cada PC los genera con este paso.
+
+**Comandos, en este orden** (PowerShell normal; si Unreal no está en `C:\Program Files\Epic Games\UE_5.9`, añade `-Motor "<carpeta>"` al paso 1):
+```powershell
+cd C:\Users\javie\Desktop\Lethes
+# 1. Compila LethesEditor (cambian GalSimTestActor y los plugins) y crea el nivel sin ventana.
+#    Primero como commandlet; si no acaba en OK, repite solo como editor sin pantalla (-nullrhi).
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1
+# 2. El juego en el nivel nuevo (ya es el mapa por defecto) y la medida de 1 800 fotogramas
+& "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" game\Lethes.uproject -game -windowed -ResX=1600 -ResY=900 -log -ExecCmds="stat fps,stat unit,CsvProfile Frames=1800"
+```
+Opciones del paso 1: `-SinCompilar` (si ya compilaste), `-Modo commandlet` o `-Modo editor` (forzar uno), `-Minutos 40` (tope por intento; al pasarlo cierra Unreal a la fuerza).
+
+**Qué buscar:**
+- Paso 1: acaba en verde con `PRIMERA: OK nivel /Game/Maps/Primera guardado; relieve 505 x 505 vertices cada 4 m (…); caras comprobadas; colision compleja; GalSimTestActor en Z 24476 cm (croa 24255 cm); rayos: castrolandin ≈24255 cm, alto_do_castro ≈26980 cm` y código de salida 0. Mientras trabaja enseña las líneas `LogPython: Primera: …`. Registro completo: `game\Saved\Logs\Primera_commandlet.log` (o `Primera_editor.log`). Lo normal es que importe la malla una o dos veces: la primera mide cómo lee el OBJ el importador de Unreal (ejes, unidades, cara visible) y, si no es lo supuesto, la segunda la corrige; lo aprendido queda en `game\Saved\Terreno\importador.json` y las siguientes veces importa una sola.
+- Paso 2: en `game\Saved\Logs\Lethes.log`, `LoadMap` con `/Game/Maps/Primera` y `LogGalSim: galsim: founding created in … ms`, sin `LogGalSim: Error`. En pantalla: cielo con sol, el cerro de Castrolandín en verde con las laderas pardas, los cilindros de pie sobre la croa (ni enterrados ni flotando) y Alto do Castro al fondo, al sur. El CSV queda en `game\Saved\Profiling\CSV\`: apunta fotograma medio y p95, hilo de juego, render y GPU, para compararlos con los 5,10 ms del mapa de plantilla (§3).
+
+**Si falla:**
+| Paso | Síntoma | Qué hacer |
+|---|---|---|
+| 1 | `PRIMERA: ERROR Build.bat salio con …` | Copia el primer `error C…` del compilador. Si es en `GalSimTestActor.cpp` (`GroundZ`, el rayo al suelo), lo arreglo en la nube. Si dice que no encuentra un plugin (`PythonScriptPlugin`, `EditorScriptingUtilities`, `ProceduralMeshComponent`), quítalo de `game\Lethes.uproject` y avísame |
+| 1 | `no existe …UnrealEditor-Cmd.exe` | Unreal en otra carpeta: `-Motor "D:\Epic\UE_5.9"` |
+| 1 | `GalSimTestActor not found` | Se saltó la compilación: repite sin `-SinCompilar` |
+| 1 | El modo commandlet acaba en ERROR o sin línea PRIMERA y el editor sí en OK | Nada: vale el del editor. Apunta cuál funcionó |
+| 1 | `the bounds of the import fit no axis convention` o `still wrong after 3 imports` | El importador movió el pivote o recortó la malla. Mándame las líneas `import N: … bounds` del registro |
+| 1 | `the import … produced no StaticMesh` | El importador de OBJ no está o importa en segundo plano. Mándame el registro; alternativa: §3.5 a mano |
+| 1 | `caras SIN COMPROBAR` | Sale OK igualmente (el material es de dos caras). Si en el juego el relieve se ve oscuro como iluminado desde abajo, cambia el signo de `"kappa"` en `game\Saved\Terreno\importador.json` y repite con `-SinCompilar` |
+| 1 | `colision NINGUNA` o `rayos: … sin impacto` | Sale OK; los cilindros se quedan a la altura de la croa (24 476 cm) en vez de pegarse al suelo. Apúntalo |
+| 1 | No acaba nunca | A los 40 min por intento lo corta solo. Mira la última línea de `Primera_*.log` |
+| 2 | Arranca en el mapa de plantilla o vacío | Pasa el mapa a mano: `UnrealEditor.exe game\Lethes.uproject /Game/Maps/Primera -game …` |
+| 2 | Todo negro o quemado | Exposición automática: espera 2 o 3 s. Si sigue, en la consola `` ` `` escribe `show fog` y `show atmosphere` para ver cuál falla y apúntalo |
+| 2 | Cilindros flotando o enterrados | Apunta dónde (croa, anillo de lugares, Alto do Castro) y la línea `rayos:` del paso 1 |
+
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
