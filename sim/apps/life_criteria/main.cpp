@@ -85,7 +85,7 @@ private:
 };
 
 }  // namespace
-namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check); }
+namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm); }
 namespace {
 
 void lead_someone(World& world, const LifeSystem& life) {
@@ -109,6 +109,7 @@ int main(int argc, char** argv) {
     bool help = false;
     bool text = false;
     bool talk = false;
+    bool rhythm = true;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -119,6 +120,8 @@ int main(int argc, char** argv) {
             text = true;
         } else if (std::strcmp(argv[i], "--charla") == 0) {
             talk = true;
+        } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
+            rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
@@ -126,12 +129,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
-    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check);  // M2 (conversacion.md §12.5)
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm);  // M2 (conversacion.md §12.5)
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -308,12 +311,19 @@ int main(int argc, char** argv) {
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {
                     const bool ours = std::find(start.housemates.begin(), start.housemates.end(), a.who) != start.housemates.end();
-                    // P926: the company lines (no topic) are not chats for CH8.
-                    if (a.detail == chat_code::kTopic) {
+                    // P926: the company lines (no topic) are not chats for CH8; nor the evening of an
+                    // empty day (P949), which is always of her house. P948: the unexpected of her
+                    // house cuts on purpose (once a day), so CH9 leaves it out, and the evening too.
+                    const LifeSystem::TalkLine* line = nullptr;
+                    for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                        if (l.slot == a.slot) line = &l;
+                    }
+                    const bool evening = line != nullptr && line->evening;
+                    if (a.detail == chat_code::kTopic && !evening) {
                         ++chats;
                         house_chats += ours ? 1 : 0;
                     }
-                    ch9 += ours && a.cuts ? 1 : 0;
+                    ch9 += ours && a.cuts && !evening && (line == nullptr || !line->house_cut) ? 1 : 0;
                     const auto [it, fresh] = last_chat.try_emplace({led, a.who}, today);
                     if (!fresh && today - it->second < lp.chat_same_person_days) ++ch7;
                     it->second = today;

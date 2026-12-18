@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
+- **Hecho:** el ritmo de Una vida (§12.9, P947–P956 y Q15) en `claude/m2-ritmo`: CH12 y CT16–CT21 en `--charla` (`--sin-ritmo`, el antes), corte de lo inesperado de tu casa, velada con noticias de oídas, aviso «(dejarás …)», tu casa, cumplir y gracias, chisme cada 30 días, reproche por racha; Q15 arreglado (la charla de la franja sale de donde estabas al empezarla).
+- **Lo bueno:** ctest debug 10/10, huellas de oro iguales; `--comprobar` cumple (R2 1,56, CH5 0,76). P956: CH2 vuelve al 43 % (tope 50). Coste de la vida +1–2 ns por persona-día (≈ 206).
+- **Lo malo o riesgos:** CH12 2,32 días vacíos por semana (verano 2,99, invierno 2,63; antes 2,48): la velada solo sale en el 7 % de los días vacíos por falta de noticias que no sepa. CH4 1,60 (< 1,8) por la racha y el chisme. CT16: 27 de 619 compromisos dejan tarea sin aviso (el aviso mira el plan de hoy; la tarea, el de mañana).
+- **Críticas o peticiones:** @Uxía repite la QA (CH12 jugado, Q14 y Q15). @Roi decide CH12, CH4 y CT16 (cifras y opciones en ADR 0070). @Iria: «… era nuestra» solo sale con faena femenina, por concordancia; mira §14 del banco.
+- **Ideas:** la obra (tema 4) se pierde entre creada y contable: solo la cuenta su casa o un pariente en su sitio; abrirla a vecinos de la misma faena daría materia a la velada.
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de P949–P955 y la forma de `{tarea}` (Q12) en `conversacion.md` §12.9. Veredicto: apto con cambios.
 - **Lo malo o riesgos:** «Has ido a {compromiso}» choca con compromisos que ya empiezan por «ir a»; propongo «Has cumplido lo que le dijiste a {persona}.» Las gracias no dicen «ayer» (pueden llegar a los 7 días).

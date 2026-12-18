@@ -678,6 +678,16 @@ void TextGame::show_night(std::ostream& out) {
                     line = unique_name(e.object) + ((e.value & 1) != 0 ? " vino contigo." : " no vino contigo.");
                 }
                 break;
+            case event_kind::kPromise:
+                // P952: a promise kept is said («Has cumplido lo que le dijiste a …»).
+                if (e.subject == led_ && ((e.value >> 8) & 0xFF) == promise_state::kKept && copy_systems_.life != nullptr &&
+                    copy_systems_.life->data().talk && !copy_systems_.life->data().talk->rhythm.kept.empty()) {
+                    const std::vector<std::string>& kept = copy_systems_.life->data().talk->rhythm.kept;
+                    line = kept[(static_cast<std::size_t>(e.day) + e.object) % kept.size()];
+                    const std::size_t at = line.find("{persona}");
+                    if (at != std::string::npos) line.replace(at, 9, plain_name(static_cast<PersonId>(e.object)));
+                }
+                break;
             default: break;
         }
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
@@ -881,7 +891,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             activity != agenda_code::kRest) {
             out << "Sales con calentura: hoy rindes la mitad y la calentura te durará más.\n";
         }
-        if (decide(request(order_kind::kPersonSlot, static_cast<std::int64_t>(slot_), activity, place), out)) show_slot(out);
+        // Decided while living this slot (Q15): what came at its start stays.
+        OrderRequest r = request(order_kind::kPersonSlot, static_cast<std::int64_t>(slot_), activity, place);
+        r.params[3] = order_kind::kPersonSlotInSlot;
+        if (decide(r, out)) show_slot(out);
     };
 
     if ((command == "ayuda" || command == "?") && vida()) {
@@ -1465,6 +1478,13 @@ std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
             }
         }
     }
+    if (a.detail == chat_code::kThanks && copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
+        // P952: the thanks for a promise kept, a company line.
+        const std::vector<std::string>& thanks = copy_systems_.life->data().talk->rhythm.thanks;
+        if (!thanks.empty()) {
+            return "Al pasar, " + n + " te dice: «" + thanks[(static_cast<std::size_t>(copy_->days_elapsed()) + a.who) % thanks.size()] + "»";
+        }
+    }
     switch (a.detail) {
         case chat_code::kWorking: return n + " se pone a tu lado y charláis mientras trabajáis";
         case chat_code::kWeather: return n + " se para contigo a hablar del tiempo";
@@ -1551,9 +1571,10 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
     }
     // P589: waiting is letting the time pass doing what is yours (nothing turns
     // into «descansar»); lying down («dormir» by day) is resting at home from now.
-    if (how == Run::kSleep && (activity != agenda_code::kRest || place != agenda_code::kHome) &&
-        !decide(order(slot_, agenda_code::kRest, agenda_code::kHome), out)) {
-        return;
+    if (how == Run::kSleep && (activity != agenda_code::kRest || place != agenda_code::kHome)) {
+        OrderRequest lie = order(slot_, agenda_code::kRest, agenda_code::kHome);
+        lie.params[3] = order_kind::kPersonSlotInSlot;  // Q15: this slot is being lived
+        if (!decide(lie, out)) return;
     }
     // While waiting or lying down, only what asks for an answer stops the time
     // (cuídame, ayuda, the assembly, her body, her house); the rest is said in passing.

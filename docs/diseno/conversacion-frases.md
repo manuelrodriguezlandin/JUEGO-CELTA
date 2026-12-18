@@ -978,3 +978,30 @@ Revisión cruzada: **14 frases cambiadas** y 3 reglas añadidas. Las citas de la
 - **10e-7:** «los mayores» se leía como «los ancianos» (§9.5) y salía aunque la casa no tuviera niños: condición nueva `apartada_con_ninos` (§12).
 - **10e y 10f:** quien habla no puede ser de la casa apartada o que se va («los nuestros se van» no casa).
 
+
+## 14. El ritmo de Una vida (`conversacion.md` §12.9; P949–P952)
+
+Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aquí por Antía para que el generador las lleve a `charla.json` (`"ritmo"`). Son del texto: el núcleo no las lee. Mismas reglas de §0.
+
+### `velada_entrada` · cómo empieza la noticia de oídas de la velada (P949)
+1. «Hoy me han contado que…»
+2. «Se dice por el castro que…»
+3. «Por ahí andan diciendo que…»
+4. «Me lo dijeron en la fuente:…» (*solo si quien habla tuvo `agua_y_lena` ese día*)
+
+### `aviso_dejaras` · lo que deja tu casa si dices que sí (P950)
+1. « (dejarás {tarea})»
+
+### `reproche_motivo` · el reproche de tu casa que nombra el compromiso (P950)
+1. «Ya sé que estabas con {persona}. Pero {tarea} no se hace sola.»
+2. «Bien está ayudar a {persona}, pero {tarea} era nuestra.» (*solo si `{tarea}` es femenina: «la siega», no «el ganado»*)
+3. «{persona} tendrá su casa. Aquí {franja_pasada} faltaban manos.»
+
+### `cumplido` · has cumplido un compromiso (P952)
+1. «Has cumplido lo que le dijiste a {persona}.»
+
+### `gracias` · quien te pidió algo te da las gracias, en los 7 días siguientes (P952)
+1. «Lo del otro día te lo agradezco.»
+2. «Me hiciste un favor.»
+3. «Ya te lo devolveré.»
+4. «Bien hiciste en venir.»

@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
@@ -184,7 +185,7 @@ TEST_CASE("Talk: after the first cut, a chat cuts only if it is grave or its top
         for (const LifeSystem::TalkLine& l : s.life->talks()) {
             if (!l.cuts) continue;
             ++cut;
-            if (cut < 2 || l.grave) continue;
+            if (cut < 2 || l.grave || l.house_cut || l.evening) continue;  // P948, P949: their own rules (below)
             ++seconds;
             const bool other = l.fact.house == kNobody || s.agenda->household_of(l.fact.house) != s.agenda->household_of(s.life->led());
             CHECK(((l.topic == talk_topic::kIllHungry && other) || l.topic == talk_topic::kLifeEvent || l.topic == talk_topic::kErrand ||
@@ -272,4 +273,131 @@ TEST_CASE("Talk: her own news and her house's are not told to her as someone els
     }
     MESSAGE("chats with a topic checked: " << lines);
     CHECK(lines > 100);
+}
+
+// §12.9 (P948-P955): the rhythm of Una vida. The unexpected of her house cuts once a
+// day; an empty day ends with the evening's news from her house; no promise is offered
+// to her own house but a request; the same gossip of a trade not within 30 days; a
+// reproach for a task left only up to 6 days after.
+TEST_CASE("Talk: the rhythm of Una vida (P948-P955)") {
+    std::size_t evenings = 0;
+    std::size_t house_cuts = 0;
+    std::size_t reproaches = 0;
+    for (const std::uint64_t seed : {7ULL, 42ULL, 11ULL}) {
+        FoundingSetup s = life_game(seed);
+        Rng rng(seed);
+        std::vector<std::pair<std::int64_t, std::pair<PersonId, std::int64_t>>> gossip;
+        for (int d = 0; d < 300; ++d) {
+            answer_tomorrow(*s.world, *s.life, rng);
+            s.world->step_days(1);
+            const std::int64_t today = s.world->days_elapsed();
+            const PersonId led = s.life->led();
+            const PersonId house = s.agenda->household_of(led);
+            std::size_t cuts_of_house = 0;
+            std::size_t evening_lines = 0;
+            std::size_t other_topics = 0;
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                INFO("seed " << seed << ", day " << today << ", topic " << int{l.topic});
+                if (l.house_cut) {
+                    ++cuts_of_house;
+                    ++house_cuts;
+                    CHECK(l.cuts);
+                    CHECK(s.agenda->household_of(l.who) == house);
+                    CHECK((l.topic == talk_topic::kIllHungry || l.topic == talk_topic::kLifeEvent));
+                }
+                if (l.evening) {
+                    ++evening_lines;
+                    ++evenings;
+                    CHECK(l.cuts);
+                    CHECK(l.slot == agenda_code::kEvening);
+                    CHECK(s.agenda->household_of(l.who) == house);
+                    CHECK((l.topic == talk_topic::kIllHungry || l.topic == talk_topic::kLifeEvent || l.topic == talk_topic::kWork ||
+                           l.topic == talk_topic::kErrand || l.topic == talk_topic::kGossip));
+                    const bool own = s.agenda->household_of(l.fact.house) == house;
+                    CHECK(l.grade == (own ? 1 : 2));
+                    if (own) CHECK((l.topic == talk_topic::kWork || l.topic == talk_topic::kErrand));
+                } else if (l.topic != talk_topic::kNone) {
+                    ++other_topics;
+                }
+                // P951: an offer to her own house is no promise.
+                if (l.topic != talk_topic::kRequest && l.topic != talk_topic::kNone && s.agenda->household_of(l.who) == house) {
+                    for (std::uint8_t a = 1; a <= 3; ++a) CHECK_FALSE(s.life->promise_for(*s.world, l, a).has_value());
+                }
+                // P953 and P955.
+                if (l.fact.source == talk_source::kSkill) {
+                    for (const auto& [day, g] : gossip) {
+                        CHECK_FALSE((g.first == l.fact.about && g.second == l.fact.value && today - day < 30));
+                    }
+                    gossip.emplace_back(today, std::make_pair(l.fact.about, l.fact.value));
+                }
+                if (l.fact.source == talk_source::kNeglected) {
+                    ++reproaches;
+                    CHECK(today - l.fact.day <= 6);
+                }
+            }
+            CHECK(cuts_of_house <= 1U);
+            CHECK(evening_lines <= 1U);
+            if (evening_lines == 1) {
+                // Only on a day without anything else to decide.
+                CHECK(other_topics == 0U);
+                for (const LifeSystem::Approach& a : s.life->today()) CHECK(a.motive == approach_code::kChat);
+            }
+        }
+    }
+    MESSAGE("evenings " << evenings << ", cuts of her house " << house_cuts << ", reproaches of a task left " << reproaches);
+    CHECK(evenings > 0U);
+    CHECK(house_cuts > 0U);
+}
+
+// QA 1 of M2 (Q15): a decision taken while living a slot (order 600 with
+// kPersonSlotInSlot) does not take away the chat that came at its start; one taken
+// before the slot (without the mark) moves her, and the chat with her.
+TEST_CASE("Talk: deciding in the slot keeps the chat said at its start (Q15)") {
+    FoundingSetup a = life_game(11);
+    FoundingSetup b = life_game(11);
+    bool checked = false;
+    for (int d = 0; d < 300 && !checked; ++d) {
+        const std::vector<std::byte> before = a.world->save();
+        a.world->step_days(1);
+        const LifeSystem::TalkLine* morning = nullptr;
+        for (const LifeSystem::TalkLine& l : a.life->talks()) {
+            if (l.slot == agenda_code::kMorning && l.topic != talk_topic::kNone) morning = &l;
+        }
+        const SlotPlan* where = a.agenda->plan(a.life->led(), agenda_code::kMorning);
+        if (morning == nullptr || where == nullptr || where->place == agenda_code::kHome) continue;
+        // The same day again, now staying at home in the morning, decided in the slot.
+        REQUIRE(b.world->load(before));
+        OrderRequest r;
+        r.day = b.world->days_elapsed() + 1;
+        r.kind = order_kind::kPersonSlot;
+        r.target = a.life->led();
+        r.params = {0, agenda_code::kRest, agenda_code::kHome, order_kind::kPersonSlotInSlot};
+        REQUIRE(b.world->submit_order(r) != kNoOrder);
+        b.world->step_days(1);
+        REQUIRE(b.agenda->plan(b.life->led(), agenda_code::kMorning)->place == agenda_code::kHome);
+        const LifeSystem::TalkLine* again = nullptr;
+        for (const LifeSystem::TalkLine& l : b.life->talks()) {
+            if (l.slot == agenda_code::kMorning && l.topic != talk_topic::kNone) again = &l;
+        }
+        REQUIRE(again != nullptr);
+        CHECK(again->who == morning->who);
+        CHECK(again->tmpl == morning->tmpl);
+        CHECK(again->fact.key == morning->fact.key);
+        checked = true;
+    }
+    CHECK(checked);
+    // The mark is the only extra bit p3 of 600 takes.
+    OrderRequest bad;
+    bad.day = a.world->days_elapsed() + 1;
+    bad.kind = order_kind::kPersonSlot;
+    bad.target = a.life->led();
+    bad.params = {0, agenda_code::kRest, agenda_code::kHome, order_kind::kPersonSlotInSlot << 1};
+    REQUIRE(a.world->submit_order(bad) != kNoOrder);
+    a.world->step_days(1);
+    bool refused = false;
+    for (const Order& o : a.world->orders().all()) {
+        refused = refused || (o.kind == order_kind::kPersonSlot && o.status == OrderStatus::kRejected &&
+                              o.reason == order_reason::kInvalidParams);
+    }
+    CHECK(refused);
 }

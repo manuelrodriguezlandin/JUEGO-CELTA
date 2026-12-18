@@ -225,7 +225,40 @@ PARAMS = [
     P("escasez_sin_ayuda_dias", 14, "dias", "7b sin un «no» (§13.2)."),
     P("fiesta_parte_min", 0.6, "proporcion", "7d (§13.2)."),
     P("pocos_brazos", 1, "personas", "9b: en la obra de su casa ayer (§13.2)."),
+    P("dias_chisme_persona", 30, "dias", "El chisme de la misma persona y el mismo oficio, como mucho una vez en estos días (P953)."),
 ]
+
+
+RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias")
+
+
+def parse_rhythm(text):
+    """§14 of the bank (P949-P952): the words of the rhythm, by key; notes are not text."""
+    out, cur, inside = {}, None, False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line.startswith("## 14.")
+            cur = None
+            continue
+        if not inside:
+            continue
+        m = re.match(r"^### `([a-z_]+)`", line)
+        if m:
+            cur = m.group(1)
+            if cur not in RHYTHM_KEYS:
+                raise SystemExit(f"§14: clave desconocida {cur!r}")
+            out[cur] = []
+            continue
+        m = re.match(r"^\d+\. «(.*?)»", line)
+        if m and cur:
+            out[cur].append(m.group(1))
+    missing = [k for k in RHYTHM_KEYS if not out.get(k)]
+    if missing:
+        raise SystemExit(f"§14: faltan {missing}")
+    if len(out["aviso_dejaras"]) != 1:
+        raise SystemExit("§14: aviso_dejaras lleva una sola frase")
+    out["aviso_dejaras"] = out["aviso_dejaras"][0]
+    return out
 
 # Topics: code, weight, validity days, answers (3; one default), replies.
 def R(rid, textos, defecto=False, replicas=None):
@@ -306,7 +339,8 @@ TOPICS = [
 
 
 def main():
-    parsed = parse_bank(BANK.read_text(encoding="utf-8"))
+    bank = BANK.read_text(encoding="utf-8")
+    parsed = parse_bank(bank)
     doc = {
         "esquema": "charla",
         "version": 1,
@@ -317,6 +351,7 @@ def main():
         "fuentes_textos": "docs/diseno/conversacion-frases.md",
         "registros": PARAMS,
         "con_haz": ["acarrear", "recolectar", "construir"],
+        "ritmo": parse_rhythm(bank),
         "temas": TOPICS,
         "plantillas": build_templates(parsed),
     }

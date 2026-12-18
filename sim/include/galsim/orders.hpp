@@ -92,7 +92,10 @@ inline constexpr std::uint32_t kFirstBuild = kSuggestWork;
 inline constexpr std::uint32_t kLastBuild = kWorkPause;
 // The person mode (contract §12, §31, B1; ADR 0050): target = the led person
 // (or, in 603, who speaks); all for the day being lived.
-inline constexpr std::uint32_t kPersonSlot = 600;   // p0 slot, p1 activity code, p2 place code, p3 minutes (0 = all)
+inline constexpr std::uint32_t kPersonSlot = 600;   // p0 slot, p1 activity code, p2 place code, p3 minutes (0 = all) | kPersonSlotInSlot
+// p3 of 600 (QA 1 of M2, Q15): decided while living that same slot, after what came
+// at its start was said: the chat of that slot comes from where she was (Una vida).
+inline constexpr std::int64_t kPersonSlotInSlot = std::int64_t{1} << 16;
 inline constexpr std::uint32_t kPersonMeal = 601;   // p0 0 lunch / 1 dinner, p1 % eaten (0, 50, 100)
 inline constexpr std::uint32_t kPersonNight = 602;  // p0 0 where the house sleeps, 1 at the open where she is, 2 stay awake
 inline constexpr std::uint32_t kPersonTalk = 603;   // p0 with whom, p1 topic (1 how are you, 2 help, 5 care for me), p2 slot, p3 tone

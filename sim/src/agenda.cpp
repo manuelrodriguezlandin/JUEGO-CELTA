@@ -2339,7 +2339,8 @@ OrderResult AgendaSystem::on_order(World& world, const Order& order) {
     if (order.kind == order_kind::kPersonSlot) {
         if (q[0] < 0 || q[0] >= static_cast<std::int64_t>(kSlots) || q[1] < 0 ||
             q[1] >= static_cast<std::int64_t>(data_.activities.size()) || q[2] < 0 ||
-            q[2] >= static_cast<std::int64_t>(data_.places.size()) || q[3] < 0 || q[3] > 24 * 60) {
+            q[2] >= static_cast<std::int64_t>(data_.places.size()) || q[3] < 0 ||
+            (q[3] & ~order_kind::kPersonSlotInSlot) > 24 * 60) {
             return OrderResult::rejected(order_reason::kInvalidParams);
         }
         const auto slot = static_cast<std::uint8_t>(q[0]);

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <ostream>
 #include <span>
 #include <string>
@@ -141,6 +142,13 @@ std::string_view skill_words(std::string_view id) {
     return {};
 }
 
+// The words of a task (agenda code) on a day, for P950: the table of Q12, or «lo tuyo».
+std::string chore_of(const AgendaData& ad, std::size_t act, std::int32_t month) {
+    if (act >= ad.activities.size()) return "lo tuyo";
+    const std::string words = chore_words(ad.activities[act].id, month);
+    return words.empty() ? std::string("lo tuyo") : words;
+}
+
 constexpr std::string_view kCrops[] = {"la escanda", "la cebada", "el mijo", "el panizo", "las habas"};
 constexpr std::string_view kChores[] = {"", "la siembra", "la siembra del mijo", "la siega", "la cosecha del mijo",
                                         "la bellota", "la matanza"};
@@ -169,6 +177,7 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     }
     replace_all(text, "{los_de}", "los de " + house_words(house));
     replace_all(text, "{casa}", "la casa de " + house_words(house));
+    if (f.source == talk_source::kNeglected && f.other != kNobody) replace_all(text, "{persona}", plain_name(f.other));
     replace_all(text, "{persona}", about != nullptr ? plain_name(f.about) : std::string("alguien"));
     replace_all(text, "{otra_persona}", f.other != kNobody ? plain_name(f.other) : std::string("otra persona"));
     replace_all(text, "{madre}", f.other != kNobody ? plain_name(f.other) : std::string("la madre"));
@@ -326,8 +335,10 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     const World& w = copy_ != nullptr ? *copy_ : world_;
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
+    // P951: an offer to her own house is not a promise («Mañana os ayudo» would say one).
+    const bool own = led_ != kNobody && house_head(line.who) == house_head(led_);
     switch (line.topic) {
-        case talk_topic::kHarvest: pick = answer == 1 && key != "1b" ? 1 : 0; break;
+        case talk_topic::kHarvest: pick = answer == 1 && (key != "1b" || own) ? 1 : 0; break;
         case talk_topic::kIllHungry: {
             const bool hunger = line.fact.source == talk_source::kShortage || line.fact.source == talk_source::kHungerDays;
             pick = answer == 0 ? (hunger ? 1 : 0) : answer == 1 ? (holds("tu_casa_encabezas") ? 0 : 1) : (hunger ? 1 : 0);
@@ -342,7 +353,21 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
         default: break;
     }
     pick = std::min(pick, a.texts.size() - 1);
-    return talk_fill(line, a.texts[pick].text);
+    std::string words = talk_fill(line, a.texts[pick].text);
+    // P950: the answer that promises says what of her house it leaves («(dejarás la siega)»).
+    const TalkRhythm& r = talk.rhythm;
+    if (const std::optional<LifeSystem::Promise> pr = life->promise_for(w, line, static_cast<std::uint8_t>(answer + 1));
+        pr && !r.leave_warning.empty()) {
+        const std::uint8_t left = life->promise_leaves(w, *pr);
+        if (left != agenda_code::kNone) {
+            std::string warning = r.leave_warning;
+            replace_all(warning, "{tarea}",
+                        chore_of(agenda_->data(), left, month_of(date_from_days(w.config().start_year, w.days_elapsed() + 1).day_of_year)));
+            if (!words.empty() && words.back() == '.') words.pop_back();
+            words += warning;
+        }
+    }
+    return words;
 }
 
 // The reply to an answer, if it has one (the first whose condition holds).
@@ -364,11 +389,41 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     if (life == nullptr || !life->data().talk || line.tmpl >= life->data().talk->templates.size()) return {};
     const TalkTemplate& t = life->data().talk->templates[line.tmpl];
     if (line.text >= t.texts.size()) return {};
-    std::string said = talk_fill(line, t.texts[line.text].text);
+    const TalkRhythm& rhythm = life->data().talk->rhythm;
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::size_t turn = static_cast<std::size_t>(w.days_elapsed()) + line.who;
+    std::string phrase = t.texts[line.text].text;
+    // P950: her house's reproach names the promise she kept elsewhere (Iria's three; the
+    // second only with a feminine task: «la siega … era nuestra»).
+    if (line.fact.source == talk_source::kNeglected && line.fact.other != kNobody && !rhythm.reason_reproach.empty()) {
+        const std::string probe = talk_fill(line, "{tarea}");
+        std::vector<std::string> fit;
+        for (const std::string& r : rhythm.reason_reproach) {
+            if (r.find("era nuestra") != std::string::npos && probe.rfind("La ", 0) != 0) continue;
+            fit.push_back(r);
+        }
+        if (!fit.empty()) phrase = fit[turn % fit.size()];
+    }
+    std::string said = talk_fill(line, phrase);
+    // P949: the evening's news, as heard («Se dice por el castro que… …»); «la fuente» only
+    // if who tells it went for water and wood today.
+    if (line.evening && line.grade == 2 && !rhythm.evening_intro.empty()) {
+        bool water = false;
+        for (std::size_t s = 0; s < agenda_code::kSlots && copy_systems_.agenda != nullptr; ++s) {
+            const SlotPlan* p = copy_systems_.agenda->plan(line.who, s);
+            water = water || (p != nullptr && p->activity < agenda_->data().activities.size() &&
+                              agenda_->data().activities[p->activity].id == "agua_y_lena");
+        }
+        std::vector<std::string> intros;
+        for (const std::string& i : rhythm.evening_intro) {
+            if (i.find("fuente") == std::string::npos || water) intros.push_back(i);
+        }
+        if (!intros.empty()) said = intros[turn % intros.size()] + " " + said;
+    }
     std::string out;
     if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
     if (cuts) {
-        out = name_of(line.who) + ": «" + said + "»\n ";
+        out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»\n ";
         for (std::size_t a = 0; a < 3; ++a) out += "  " + std::to_string(a + 1) + " " + talk_answer_words(line, a);
         out += "   (responder " + std::to_string(number + 1) + " <1-3>)";
     } else {
@@ -381,6 +436,8 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         const std::uint8_t c = t.texts[line.text].condition;
         if (c != kNoCondition) out += ", si " + std::string(kTalkConditions[c]);
         out += line.grade == 1 ? ", lo vio" : ", se dice";
+        if (line.evening) out += ", velada (día vacío)";
+        if (line.house_cut) out += ", lo inesperado de tu casa";
         out += "]";
     }
     return out;
@@ -396,16 +453,17 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
     std::size_t number = 0;
     std::size_t answer = 0;
     if (rest.size() == 1 && rest[0].size() == 1 && rest[0][0] >= '1' && rest[0][0] <= '3') {
-        // Only the answer: the last chat of this slot or before.
+        // Only the answer: the chat of this slot (P954: an earlier one said in passing needs
+        // its number, so a «No» never goes to a request she did not see).
         bool found = false;
         for (std::size_t i = 0; i < talks.size(); ++i) {
-            if (talks[i].slot <= slot_ && talks[i].topic != talk_topic::kNone) {
+            if (talks[i].slot == slot_ && talks[i].topic != talk_topic::kNone) {
                 number = i;
                 found = true;
             }
         }
         if (!found) {
-            out << "Nadie te ha hablado de nada hoy.\n";
+            out << "Nadie te ha hablado de nada ahora. Para una charla de antes: responder <n.º de la charla> <1-3>.\n";
             return true;
         }
         answer = static_cast<std::size_t>(rest[0][0] - '1');

@@ -2215,6 +2215,7 @@ TALK_PARAMETERS = {
     "hambre_baja_dias": ("dias", 1, 120, "int"), "hambre_media_dias": ("dias", 1, 365, "int"),
     "escasez_sin_ayuda_dias": ("dias", 0, 365, "int"), "fiesta_parte_min": ("proporcion", 0, 1, "num"),
     "pocos_brazos": ("personas", 0, 10, "int"),
+    "dias_chisme_persona": ("dias", 0, 365, "int"),
 }
 # Twin of kTalkConditions in sim/include/galsim/talk.hpp (conversacion-frases.md §12): only append.
 TALK_CONDITIONS = [
@@ -2296,6 +2297,21 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: falta el parámetro {rid}")
     if seen.get("obra_casi", 0) < seen.get("obra_a_medias", 0):
         errors.append(f"{rel}: obra_casi no puede ser menor que obra_a_medias")
+    # The words of the rhythm (§12.9, P949-P952): optional; lists of non-empty strings.
+    rhythm = doc.get("ritmo")
+    if rhythm is not None:
+        if not isinstance(rhythm, dict):
+            errors.append(f"{rel}: 'ritmo' debe ser un objeto")
+        else:
+            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias"):
+                v = rhythm.get(key, [])
+                if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
+                    errors.append(f"{rel}: ritmo.{key} debe ser una lista de frases")
+            if "aviso_dejaras" in rhythm and not isinstance(rhythm["aviso_dejaras"], str):
+                errors.append(f"{rel}: ritmo.aviso_dejaras debe ser una frase")
+            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias"}
+            if unknown:
+                errors.append(f"{rel}: ritmo con claves desconocidas {sorted(unknown)}")
     agenda = load(DATA / "actividades.json", [])
     agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
     activities = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"}
