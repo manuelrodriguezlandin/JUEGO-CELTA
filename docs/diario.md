@@ -4,6 +4,18 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-18 (tarde y noche) · Unreal funciona en el PC del hermano; mapa, portada y ronda 5/7/8
+
+- **Director:**
+  - responde la ronda 5/7/8 → [0073](decisiones/0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md): 1a, 2c (independencia frente a Roma como un final más, **licencia creativa** con su página del códice, confirmada), 3a, 4b, 5a;
+  - notas del mapa y los menús → [0072](decisiones/0072-notas-del-mapa-y-menus-con-su-estilo.md): nombres bajo cada castro, botón «Capas», fuera la cabecera; menús con el estilo del mapa y motivos castreños (licencia de la piedra y el oro aprobada); portada a sangre sin cinta;
+  - compra un SSD NVMe para el PC del hermano; da permiso para quitar la tarea programada (bloqueaba conectar el PC; copia en `docs/estudio/tarea-programada.md`) y para todo lo del proyecto hasta la mañana del 19.
+- **Unreal en el PC del hermano** (Breogán, conectado por Remote Control): Git, Python, Visual Studio 2026 con MSVC 14.50; núcleo compilado (2,7 min) y probado (ctest 10/10; 1 569 ns por persona-día); Unreal 5.9 instalado por el director; `LethesEditor` compilado a la primera; **primera escena en marcha** («se ven cilindros»; fundación en 344 ms dentro de Unreal; 5,1 ms por fotograma, ≈ 196 FPS sin arte).
+- **Núcleo en main:** la marcha de una casa con aviso (P942–P946, P963–P964), el ritmo de Una vida (§12.9–§12.11, P947–P968) con la QA 1 de M2 arreglada (partidas que no cargaban), la CI de Windows reparada (`class AgendaData`).
+- **Arte:** maqueta v11–v13 (mapa, capas, portada); relieve real de Castrolandín para Unreal (MDT05, 1009², 2 m).
+- **Historia:** códice «Roma y el final libre» (Iria levanta su veto), «Los adornos de la interfaz» y revisiones de frases.
+- **Sigue:** nivel `Primera` con el relieve (Antía, `claude/unreal-primera`); T-P970, CT24 y `charla.json` (Antía); QA 2 de M2 (Uxía); rehacer la tarea programada al soltar el PC.
+
 ## 2026-12-17 (noche) · Economía a la vista, oro y trueque, y vecinos que roban ganado
 
 - **Director:**

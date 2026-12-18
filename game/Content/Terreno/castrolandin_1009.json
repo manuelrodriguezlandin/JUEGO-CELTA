@@ -1,0 +1,73 @@
+{
+  "source": "IGN MDT05 (CC BY 4.0, (c) Instituto Geografico Nacional), Gaussian sigma 1.8 cells",
+  "frame": "tools/render/geo.py local metres; heightmap rows north->south; Unreal +X east, +Y south",
+  "size": 1009,
+  "metres_per_pixel": 2.0,
+  "extent_m": 2016.0,
+  "bbox": {
+    "lat_n": 42.642219,
+    "lat_s": 42.624078,
+    "lon_w": -8.563574,
+    "lon_e": -8.538957
+  },
+  "height_min_m": 151.29,
+  "height_max_m": 451.28,
+  "unreal": {
+    "scale": [
+      200.0,
+      200.0,
+      100.0
+    ],
+    "location_cm": [
+      -92000.0,
+      -60000.0,
+      24500.0
+    ],
+    "section_quads": 63,
+    "sections_per_component": "2x2",
+    "components": "8x8",
+    "formula": "world_z_cm = loc_z + (v - 32768) * z_scale / 128"
+  },
+  "sites": {
+    "castrolandin": {
+      "lat": 42.63682,
+      "lon": -8.55234,
+      "local_m": [
+        0.0,
+        0.0
+      ],
+      "pixel": [
+        460.0,
+        300.0
+      ],
+      "unreal_cm": [
+        0,
+        0,
+        24255
+      ],
+      "z_heightmap_m": 242.55,
+      "z_mdt05_m": 242.4,
+      "z_max_40m_m": 244.66
+    },
+    "alto_do_castro": {
+      "lat": 42.629459,
+      "lon": -8.550166,
+      "local_m": [
+        178.0,
+        -818.0
+      ],
+      "pixel": [
+        549.0,
+        709.0
+      ],
+      "unreal_cm": [
+        17800,
+        81800,
+        26984
+      ],
+      "z_heightmap_m": 269.84,
+      "z_mdt05_m": 270.41,
+      "z_max_40m_m": 270.14
+    }
+  }
+}

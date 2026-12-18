@@ -77,6 +77,8 @@ Para la sesión de Claude Code en el PC, no para el director. Todo está escrito
 
 > **18-12, primera sesión en el PC del hermano (Breogán, conectado con Remote Control a `C:\Users\javie\Desktop\Lethes`):** Windows 11 Pro (compilación 26300); un solo disco, SSD SATA ADATA SU650 de 447 GB (las dos ranuras M.2 libres para el NVMe nuevo); Git 2.56 y Python 3.13 instalados con winget; **Visual Studio Community 2026 18.13** con las tres cargas de trabajo y **MSVC 14.50** añadido (18.13 trae el 14.52, que Unreal no admite; componente `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`, instalado con `setup.exe modify … --passive` **elevado**). Proyecto bajado en la versión 1913bdf (visto bueno del director). **Núcleo:** `cmake --preset unreal -T version=14.50` (CMake 4.3.1 de Visual Studio, generador «Visual Studio 18 2026») y `cmake --build --preset unreal` en 2,7 min, sin avisos; `ctest --preset unreal -LE lento` 10/10 (galsim_tests 87 s); `galsim_bench --fundacion --perfil`: **1 569 ns por persona-día** (tope 2 500; agenda 920, comida 221, habilidades 187); `validar_unreal.py` y `validar_datos.py` correctos. **Falta:** instalar Unreal desde el lanzador de Epic (lo hace el director con su sesión) y los pasos 3–4.
 
+> **18-12, noche (23:30–23:55), Unreal en el PC del hermano:** Unreal Engine **5.9.0** instalado por el director (Core Components, plantillas, código fuente del motor y MetaHuman; ≈ 37 GB; sin símbolos ni plataformas). Proyecto en la versión 2fafa43 (visto bueno del director: 45 archivos; de los que obedece Claude Code, solo `.claude/rules/tecnico.md` y la memoria de Antía). Núcleo recompilado. **`Build.bat LethesEditor Win64 Development` a la primera:** 14 acciones, 218 s, sin avisos; UBT elige solo **MSVC 14.50.35717** y el SDK 10.0.26100 (con 14.52 también instalado). `game/Binaries/Win64/GalSimData` no se crea en el editor (`$(TargetOutputDir)` es el del motor): el subsistema lee `../data` del proyecto, como estaba previsto. Editor abierto por primera vez (compila sombreadores). **Primera escena en marcha** como juego aparte, sin crear nivel: `UnrealEditor.exe game\Lethes.uproject /Engine/Maps/Templates/Template_Default -game -windowed -ResX=1600 -ResY=900 -log -ExecCmds="stat fps,stat unit"`; en el registro, `LogGalSim: galsim: founding created in 344 ms (seed 42, data …/Lethes/data)`, sin errores de GalSim. El director lo confirma: «se ven cilindros». **Medida** (19-12, 0:01; juego solo, sin el editor abierto; 1600 × 900; `-ExecCmds="CsvProfile Frames=1800"`, CSV en `game/Saved/Profiling/CSV/`): fotograma medio **5,10 ms (≈ 196 FPS)**, p95 5,71 ms; hilo de juego 3,08 ms, de render 5,87 ms (p95 5,68), GPU 3,85 ms (p95 4,57), RHI 1,35 ms. Es la base sin arte: cilindros y cajas sobre el mapa de plantilla. **Sigue:** nivel propio `Primera` con el relieve (§3.2, §3.5) y fijar con el director el objetivo de FPS.
+
 ### 3.1 Comandos, en este orden
 
 Todo desde **Developer PowerShell for VS 2026** (menú Inicio), porque trae el CMake y el compilador del mismo Visual Studio que usará Unreal. Las rutas suponen `C:\Lethes` y Unreal 5.8 en la ruta por defecto. Si el lanzador instaló otra versión, cambia `UE_5.8`.
@@ -131,6 +133,26 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 2. Medir el coste por fotograma con 28 personas y con un castro grande (`galsim_world_create_castro` con 1 500), y fijar los presupuestos de render con Xoán (§7.4).
 3. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets*, para automatizar el editor.
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
+
+### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
+El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto.
+
+1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
+2. Modo **Landscape** (Shift+2) → **Manage → New → Import from File** → *Heightmap File*: el PNG de arriba.
+3. Rellenar **exactamente**:
+   | Campo | Valor |
+   |---|---|
+   | Location | X **−92000**, Y **−60000**, Z **24500** |
+   | Rotation | 0, 0, 0 |
+   | Scale | X **200**, Y **200**, Z **100** |
+   | Section Size | **63×63 Quads** |
+   | Sections Per Component | **2×2 Sections** |
+   | Number of Components | **8 × 8** (Overall Resolution 1009 × 1009) |
+   Material: ninguno de momento (sale la cuadrícula gris). Pulsar **Import**.
+4. Output Log → caja *Cmd* → `py "C:/Users/javie/Desktop/Lethes/tools/unreal/landscape_castrolandin.py"`. Reajusta posición y escala por si acaso, pone dos marcadores con letrero (Castrolandín, Alto do Castro) y comprueba la altura con un rayo vertical.
+5. **Qué debe salir:** «Castrolandin terrain: OK», con Castrolandín a unos **24 255 cm** (242,5 m) en X 0, Y 0, y Alto do Castro a unos **26 984 cm** (269,8 m) en X 17 800, Y 81 800 (178 m al este y 818 m al sur). Mirando desde arriba, el norte es −Y (Unreal: +X este, +Y sur): Castrolandín es el cerro pequeño de cima plana del norte y Alto do Castro está 0,8 km al sur. Comparar con `docs/capturas/terreno-unreal-castrolandin.png` (sombreado de la nube con los dos puntos en rojo).
+
+Escala: 1 unidad = 1 cm; 2 m entre vértices; altura = altitud real en cm (rango representable −11 a 501 m, paso de 7,8 mm; el recorte va de 151 a 451 m). Si el script da error en el rayo, quizá falta construir la colisión: guardar el nivel y repetir. **Por comprobar en el PC:** que 5.9 acepta el PNG de 16 bits (si no, usar el `.r16` que da el script con `--out`), los nombres de los campos del asistente y que el script corre sin errores (`HorizTextAligment` y `HitResult.to_tuple()` son de 5.4–5.6).
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
