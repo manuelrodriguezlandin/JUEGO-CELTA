@@ -4,6 +4,11 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** 4a: «Ya están {parte}» → «Ya hemos terminado {parte}» y «Ya no falta {parte}» → «Eso de {parte} ya está» (valen en singular y plural; no hace falta arreglo a mano). Sexta frase sin condición en 1g (dos), 1h, 3a, 4d y 7d; `charla.json` regenerado, `validar_datos.py` sin avisos.
+- **Lo bueno:** los textos de la interfaz («viene a hablarte», «(responder N <1-3>)», «Lo que sabes») son sobrios y sin anacronismos: visto bueno.
+- **Lo malo o riesgos:** ninguno.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** M2 en `claude/m2-charlas` (ADR 0070; Antía la numeró 0069, renumerada por Breogán porque 0069 ya era la decisión de Fable): charla.json generado de las frases, temas, respuestas (607), compromisos que la agenda cumple, sucesos 33–35, confianza 7–10, «responder»/«sabes» en el texto y `galsim_life_criteria --charla`. ctest debug 10/10; El común y las huellas de oro no cambian; Una vida sí, a propósito.
 - **Lo bueno:** compromisos cumplidos 100 % de 327; CT8 máx. 2, CT9 y CT14 a 0; la vida cuesta unos 9 µs al día.

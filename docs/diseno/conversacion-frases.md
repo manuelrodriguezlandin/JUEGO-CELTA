@@ -134,6 +134,8 @@
 4. «El río viene crecido y turbio.»
 5. «Se nos moja todo: la leña, la ropa, el grano.»
 6. «Este año el agua no da respiro.»
+7. «No hay manera de secar nada junto al fuego.»
+8. «Los caminos están hechos un barrizal.»
 
 ### 1h `temporal` · `kWeather` T (local)
 1. «Qué noche. Pensé que el viento se llevaba la casa.»
@@ -142,6 +144,7 @@
 4. «No he pegado ojo con el viento.»
 5. «Así entra el invierno: a golpes.» (*solo en otoño e invierno*)
 6. «Menos mal que ya ha pasado.»
+7. «Hoy toca recoger lo que tiró el viento.»
 
 ### 1i `faena` · la faena que se acerca (estación de la agenda, sin suceso; peso bajo)
 1. «Ya se acerca {faena}. Habrá que estar todos.»
@@ -279,6 +282,7 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 4. «{madre} ya ha dado a luz. Ahora descansa.»
 5. «Ya ha nacido la criatura de {madre}: {criatura}.»
 6. «{madre} ha tenido {criatura}. Habrá que llevarles algo.» [R: el regalo a la casa del recién nacido, analogía general; sin fuente del Noroeste]
+7. «En casa de {madre} ya se oye llorar a {criatura}.»
 - «los dos bien» (1) solo si la criatura vive a la mañana siguiente.
 
 ### 3b `union` · `kUnion` con la `kMove` que la sigue
@@ -336,10 +340,10 @@ Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
 Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cubierta vegetal (biblia `arquitectura-y-yacimientos.md`: postes y entramado con barro [C]; manteado de barro [C], De la Peña Santos 1992: 379; cubierta cónica vegetal [R, la más aceptada]).
 
 ### 4a `obra_tarea_hecha` · `kWorkTaskDone`
-1. «Ya están {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
+1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.»
 2. «Hemos acabado {parte}. Ahora toca {falta}.»
 3. «Acabamos {parte}. Va saliendo.»
-4. «Ya no falta {parte}. Lo siguiente, {falta}.»
+4. «Eso de {parte} ya está. Lo siguiente, {falta}.»
 5. «Hoy hemos dejado listo lo de {parte}.»
 6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.»
 
@@ -366,6 +370,7 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 4. «Dormimos donde podemos hasta tener cubierta otra vez.»
 5. «La casa está abierta por arriba. Con el frío que viene…» (*solo en otoño*)
 6. «Hay que juntar {material} para la cubierta, y deprisa.»
+7. «Ahora toca empezar otra vez por arriba.»
 
 ### 4e `obra_postes` · `kWorkCondition` 3 (postes torcidos; §5.4 no lo cita, pero el núcleo lo registra)
 1. «Los postes se han torcido. La casa se nos viene abajo.»
@@ -512,6 +517,7 @@ Según el tipo de zona (se suman a las generales):
 4. «Todos pusimos lo nuestro en {fiesta}. {los_de}, casi nada.»
 5. «Que {los_de} den tan poco en {fiesta} dice mucho de ellos.»
 6. «Se notó lo que trajeron {los_de} a {fiesta}: poco.»
+7. «Si todos dieran como {los_de}, no habría habido {fiesta}.»
 - [C sobre el texto] Estrabón III 3, 7 habla de banquetes con los parientes; que cada casa ponga su parte es [R] (biblia `cooperacion-y-conflicto.md`, ocasiones de banquete).
 
 #### 7h–7l · «Lo que ha pasado» (67) de los conflictos de dentro (P792–P794; vigencia 14 días)

@@ -904,7 +904,9 @@
     },
     "El río viene crecido y turbio.",
     "Se nos moja todo: la leña, la ropa, el grano.",
-    "Este año el agua no da respiro."
+    "Este año el agua no da respiro.",
+    "No hay manera de secar nada junto al fuego.",
+    "Los caminos están hechos un barrizal."
    ],
    "revisado_iria": false
   },
@@ -922,7 +924,8 @@
      "texto": "Así entra el invierno: a golpes.",
      "si": "otono_invierno"
     },
-    "Menos mal que ya ha pasado."
+    "Menos mal que ya ha pasado.",
+    "Hoy toca recoger lo que tiró el viento."
    ],
    "revisado_iria": false
   },
@@ -1127,7 +1130,8 @@
     "¿Te has enterado? {madre} ha tenido {criatura}.",
     "{madre} ya ha dado a luz. Ahora descansa.",
     "Ya ha nacido la criatura de {madre}: {criatura}.",
-    "{madre} ha tenido {criatura}. Habrá que llevarles algo."
+    "{madre} ha tenido {criatura}. Habrá que llevarles algo.",
+    "En casa de {madre} ya se oye llorar a {criatura}."
    ],
    "revisado_iria": false
   },
@@ -1198,10 +1202,10 @@
    "tema": 4,
    "fuente": "obra_tarea_hecha",
    "textos": [
-    "Ya están {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
+    "Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
     "Hemos acabado {parte}. Ahora toca {falta}.",
     "Acabamos {parte}. Va saliendo.",
-    "Ya no falta {parte}. Lo siguiente, {falta}.",
+    "Eso de {parte} ya está. Lo siguiente, {falta}.",
     "Hoy hemos dejado listo lo de {parte}.",
     "Poco a poco. Ya tenemos {parte}; nos queda {falta}."
    ],
@@ -1251,7 +1255,8 @@
      "texto": "La casa está abierta por arriba. Con el frío que viene…",
      "si": "en_otono"
     },
-    "Hay que juntar {material} para la cubierta, y deprisa."
+    "Hay que juntar {material} para la cubierta, y deprisa.",
+    "Ahora toca empezar otra vez por arriba."
    ],
    "revisado_iria": false
   },
@@ -1509,7 +1514,8 @@
     },
     "Todos pusimos lo nuestro en {fiesta}. {los_de}, casi nada.",
     "Que {los_de} den tan poco en {fiesta} dice mucho de ellos.",
-    "Se notó lo que trajeron {los_de} a {fiesta}: poco."
+    "Se notó lo que trajeron {los_de} a {fiesta}: poco.",
+    "Si todos dieran como {los_de}, no habría habido {fiesta}."
    ],
    "revisado_iria": false
   },
