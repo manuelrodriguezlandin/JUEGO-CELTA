@@ -50,6 +50,25 @@
 // next morning). The distrust between two houses is kept like the
 // neighbours' (P713).
 //
+// Stage 4a, the theft is chased (ADR 0063 §16.1; P762-P784), only with the
+// neighbours on (defence_on()). The theft of the night of day D (event 62 of
+// the neighbours, who run before) is read the same day: the party of D+1 is
+// prepared (chases(): who goes, who leads, «ya», «juntar» or «dejar», the
+// delay and the slots out), which an order 802 of D+1 may change and an
+// order 803 completes (what to do if they are caught). The agenda reads it
+// the morning of D+1 (perseguir, «En peligro» with the warning) and so do the
+// needs (a night out); the chase is resolved at the end of D+1, after the
+// theft's conflict opens: whether they are caught (P763), the encounter
+// (P765) and the clash (P766), with the conflict's stream. Everything back
+// closes the conflict with «recuperado»; talking returns half and marks it
+// «hablado»; the rest follows M1-M3. The wounds of the day (wounds(), also
+// those of the fights of M3, §16.1.8) go to the needs the next morning; a
+// mortal one dies 1-7 days later (or the same day, «de camino», P783) by the
+// demography (dying_today(), NeedsSystem::violent_dying()), and every violent
+// death opens a conflict of weight 4 (P771; «robaban» for a thief caught at
+// night, «robaban_tarde» later, P784). The strength of the parties weighs M1-M3
+// (P772).
+//
 // Off and stateless until enabled (FoundingOptions::conflicts; the
 // neighbours are optional since 3b): worlds without conflicts keep their
 // hashes. Registered the last, behind the neighbours. Determinism: integers
@@ -75,7 +94,83 @@ class DemographySystem;
 class LifeSystem;
 class NeedsSystem;
 class NeighbourSystem;
+class SkillsSystem;
 class ZonesSystem;
+
+// Stage 4a (ADR 0063 §16.1): the chase, the encounter and the clash.
+namespace chase_code {
+// What the party does (order 802 p0).
+inline constexpr std::uint8_t kNow = 0;     // «ya»
+inline constexpr std::uint8_t kGather = 1;  // «juntar» (p1: how many; 0 = juntar_defecto)
+inline constexpr std::uint8_t kLeave = 2;   // «dejar»: the house claims (M1-M3)
+// What to do when they are caught (order 803 p0).
+inline constexpr std::uint8_t kFight = 0;
+inline constexpr std::uint8_t kTalk = 1;
+inline constexpr std::uint8_t kScare = 2;
+inline constexpr std::uint8_t kLetGo = 3;
+inline constexpr std::uint8_t kUnsaid = 4;  // what the leader decides (§16.1.6)
+// Who gave way in a clash.
+inline constexpr std::uint8_t kOursYield = 1;
+inline constexpr std::uint8_t kTheirsYield = 2;
+// Phases of a wound (event 57).
+inline constexpr std::uint8_t kPhaseWound = 0;
+inline constexpr std::uint8_t kPhaseInfected = 1;
+inline constexpr std::uint8_t kPhaseCured = 2;
+inline constexpr std::uint8_t kPhaseSequel = 3;  // 4b
+inline constexpr std::uint8_t kPhaseMortal = 4;
+inline constexpr std::uint8_t kPhaseDead = 5;    // died of it (recorded with the death)
+// Event 57 value: wound type (bits 0-7), phase (8-15), sequel (16-23; 4b),
+// on the way (24), conflict id (32-63).
+constexpr std::int64_t wound_value(std::uint8_t type, std::uint8_t phase, std::uint32_t conflict,
+                                   bool on_way = false) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{type} | std::uint64_t{phase} << 8 |
+                                     std::uint64_t{on_way ? 1U : 0U} << 24 | std::uint64_t{conflict} << 32);
+}
+constexpr std::uint8_t wound_type_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::uint8_t wound_phase_of(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 8) & 0xFF);
+}
+constexpr std::uint32_t wound_conflict_of(std::int64_t v) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(v) >> 32);
+}
+// Event 63 value: what the party did (bits 0-7), delay (8-15), how many went
+// (16-23), caught (24), heard (25), ordered (26), encounter (28-31), conflict
+// id (32-63). Subject the leader (0 if nobody went), object the neighbour.
+constexpr std::int64_t chase_value(std::uint8_t mode, std::uint8_t delay, std::uint8_t went, bool caught, bool heard,
+                                   bool ordered, std::uint8_t encounter, std::uint32_t conflict) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{mode} | std::uint64_t{delay} << 8 | std::uint64_t{went} << 16 |
+                                     std::uint64_t{caught ? 1U : 0U} << 24 | std::uint64_t{heard ? 1U : 0U} << 25 |
+                                     std::uint64_t{ordered ? 1U : 0U} << 26 | std::uint64_t{encounter & 0xFU} << 28 |
+                                     std::uint64_t{conflict} << 32);
+}
+constexpr std::uint8_t chase_mode_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::uint8_t chase_delay_of(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 8) & 0xFF);
+}
+constexpr std::uint8_t chase_went_of(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 16) & 0xFF);
+}
+constexpr bool chase_caught_of(std::int64_t v) noexcept { return ((static_cast<std::uint64_t>(v) >> 24) & 1U) != 0; }
+constexpr bool chase_heard_of(std::int64_t v) noexcept { return ((static_cast<std::uint64_t>(v) >> 25) & 1U) != 0; }
+constexpr bool chase_ordered_of(std::int64_t v) noexcept { return ((static_cast<std::uint64_t>(v) >> 26) & 1U) != 0; }
+constexpr std::uint8_t chase_encounter_of(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 28) & 0xF);
+}
+// Event 64 value: rounds (bits 0-3), who gave way (4-5), our wounded (8-15),
+// theirs (16-23), heads back (24-31), our strength x10 (32-47), theirs x10
+// (48-63). Subject the leader, object the neighbour.
+constexpr std::int64_t clash_value(std::int32_t rounds, std::uint8_t yielded, std::int32_t ours, std::int32_t theirs,
+                                   std::int32_t back, std::int32_t our_strength10, std::int32_t their_strength10) noexcept {
+    const auto c = [](std::int32_t v, std::int32_t hi) { return static_cast<std::uint64_t>(v < 0 ? 0 : v > hi ? hi : v); };
+    return static_cast<std::int64_t>(c(rounds, 15) | c(yielded, 3) << 4 | c(ours, 255) << 8 | c(theirs, 255) << 16 |
+                                     c(back, 255) << 24 | c(our_strength10, 0xFFFF) << 32 |
+                                     c(their_strength10, 0xFFFF) << 48);
+}
+constexpr std::int32_t clash_rounds_of(std::int64_t v) noexcept { return static_cast<std::int32_t>(v & 0xF); }
+constexpr std::uint8_t clash_yielded_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0x3); }
+constexpr std::int32_t clash_ours_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 8) & 0xFF); }
+constexpr std::int32_t clash_theirs_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 16) & 0xFF); }
+}  // namespace chase_code
 
 namespace conflict_value {
 inline constexpr std::uint8_t kNoNeighbour = 0xFF;
@@ -185,8 +280,14 @@ struct Conflict {
     std::array<std::int32_t, food_code::kSpecies> offence{};   // the small head of a compensation
     std::array<std::int32_t, food_code::kSpecies> paid{};      // a revenge's payment
     std::int32_t missing = 0;     // heads of the payment nobody could pay (P721)
+    // Stage 4a (the block's third part).
+    std::array<std::int32_t, food_code::kSpecies> chased{};  // heads back with the chase (out of the claims)
+    bool talked = false;          // factor «hablado» (P765)
+    std::uint8_t thieves = 0;     // a thief's death: 1 caught at night («robaban»), 2 later («robaban_tarde», P784)
+    bool life = false;            // the account of a life (weight 4, P771)
+    // Heads stolen: those still claimed and those the chase brought back.
     std::array<std::int32_t, food_code::kSpecies> stolen() const noexcept {
-        std::array<std::int32_t, food_code::kSpecies> out{};
+        std::array<std::int32_t, food_code::kSpecies> out = chased;
         for (const ConflictClaim& c : claims) {
             for (std::size_t k = 0; k < out.size(); ++k) out[k] += c.heads[k];
         }
@@ -249,6 +350,49 @@ struct OpenAccount {
     friend bool operator==(const OpenAccount&, const OpenAccount&) = default;
 };
 
+// A party prepared for the day after a theft against us (stage 4a, §16.1.3).
+struct Chase {
+    std::int64_t theft_day = 0;       // the night of the theft (D); the party is out on D+1
+    std::int64_t origin = -1;         // index of the event 62
+    PersonId house = kNobody;         // the house robbed
+    std::uint8_t neighbour = 0;
+    std::array<std::int32_t, food_code::kSpecies> heads{};
+    std::uint8_t thieves = 2;
+    bool heard = false;
+    std::uint8_t mode = chase_code::kLeave;
+    std::uint8_t encounter = chase_code::kUnsaid;  // the order 803, or kUnsaid
+    std::uint8_t gather = 0;          // the N of an order 802 (0: juntar_defecto)
+    bool ordered = false;             // the mode came from an order 802
+    bool can = false;                 // at least two could go
+    PersonId leader = kNobody;
+    std::vector<PersonId> members;    // who goes, in the order they were chosen
+    std::uint8_t delay = 0;           // slots of advantage (0 at night)
+    std::uint8_t slots = 0;           // slots of D+1 out (bit 0 morning, 1 afternoon)
+    friend bool operator==(const Chase&, const Chase&) = default;
+};
+
+// A wound of today (stage 4a): the needs take it the next morning.
+struct WoundOut {
+    PersonId person = kNobody;
+    std::uint8_t type = 0;            // war_code::kBlow...
+    std::int32_t days = 0;            // until healed (or until death)
+    std::int32_t bed_days = 0;        // in bed the first days
+    bool infected = false;
+    std::int64_t die_day = -1;        // the morning the demography records the death; -1 none
+    std::uint32_t conflict = 0;
+    friend bool operator==(const WoundOut&, const WoundOut&) = default;
+};
+
+// A mortal wound still waiting for its death (stage 4a): who opens the account.
+struct MortalWound {
+    PersonId person = kNobody;
+    std::uint8_t neighbour = conflict_value::kNoNeighbour;  // who wounded them (kNoNeighbour: a house of ours)
+    PersonId other = kNobody;         // the house of ours on the other side (scale A)
+    std::int64_t die_day = 0;
+    std::uint32_t conflict = 0;       // where it happened
+    friend bool operator==(const MortalWound&, const MortalWound&) = default;
+};
+
 class ConflictSystem final : public System {
 public:
     ConflictSystem(ConflictData data, const FoodSystem* food, const NeighbourSystem* neighbours,
@@ -269,7 +413,44 @@ public:
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
     void set_life(const LifeSystem* life) noexcept { life_ = life; }
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
     bool enabled() const noexcept { return enabled_; }
+    SettlementId settlement() const noexcept { return settlement_; }
+
+    // ---- stage 4a (ADR 0063 §16.1), only with the neighbours on.
+    bool defence_on() const noexcept;
+    // The war data of the neighbours (nullptr without them): the needs read the wounds' work.
+    const WarData* war() const noexcept;
+    // Orders 802 (target the house robbed or 0; p0 chase_code::kNow, kGather or
+    // kLeave, p1 how many for kGather) and 803 (target the house or 0; p0
+    // kFight, kTalk, kScare or kLetGo), of the day after the theft.
+    OrderResult on_order(World& world, const Order& order) override;
+    // The parties prepared: those with theft_day == today - 1 are out today.
+    std::span<const Chase> chases() const noexcept { return chases_; }
+    // The slots of `day` the castro is «En peligro» (bit 0 morning, 1
+    // afternoon): the stance, or the party out after a warning at night.
+    std::uint8_t danger_mask(std::int64_t day) const noexcept;
+    // Whether the agenda puts a night watch today («Atentos», P778).
+    bool lookout() const noexcept;
+    // The slots of `day` `id` is out with a party (0 none).
+    std::uint8_t party_slots(PersonId id, std::int64_t day) const noexcept;
+    // Whether `id` went out at night with a party out on `day` (the needs).
+    bool night_out(PersonId id, std::int64_t day) const noexcept;
+    // The wounds of outputs_day() (the needs take them the next morning).
+    std::span<const WoundOut> wounds() const noexcept { return wounds_; }
+    // Whom the demography records dead of a wound this morning: those of
+    // yesterday's clash who died on the way or the next day.
+    void dying_today(std::int64_t today, std::vector<PersonId>& out) const;
+    // Theirs dead of a wound on outputs_day(), by neighbour (their size, §16.1.8).
+    std::span<const std::int32_t> neighbour_deaths() const noexcept { return neighbour_deaths_; }
+    // P767: an open revenge against us or an open account of a break with us.
+    bool motive_open() const noexcept { return motive_open_; }
+    // P768: a revenge against us opened on `day` (read from its events 52).
+    bool revenge_against_us_on(const World& world, std::int64_t day) const;
+    std::span<const MortalWound> mortal() const noexcept { return mortal_; }
+    // The strength of each party of `c` as M1-M3 weigh it (P772): the one that
+    // complains first. Read-only.
+    std::pair<Fixed, Fixed> strengths(const World& world, const Conflict& c) const;
 
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
@@ -349,6 +530,30 @@ public:
     bool load(Reader& in) override;
 
 private:
+    // Stage 4a.
+    void plan_chases(World& world);
+    void pick_party(const World& world, Chase& chase) const;
+    void resolve_chases(World& world);
+    void resolve(World& world, Chase& chase);
+    std::uint8_t clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
+                       const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back);
+    void wound_person(World& world, PersonId id, std::uint8_t scale, std::uint8_t neighbour, PersonId other,
+                      std::uint32_t conflict, Rng& rng);
+    void wound_theirs(World& world, std::uint8_t scale, std::uint8_t neighbour, PersonId house, std::uint32_t conflict,
+                      std::uint8_t thieves, std::int64_t origin, Rng& rng);
+    void fight_wounds(World& world, Conflict& c, Rng& rng);
+    void read_deaths(World& world);
+    void open_life(World& world, Conflict c);
+    void flush_life(World& world);
+    void settle_life(World& world, Conflict& c, std::uint8_t outcome);
+    void return_heads(World& world, Conflict* c, PersonId house, std::uint8_t neighbour,
+                      const std::array<std::int32_t, food_code::kSpecies>& heads);
+    bool healer_in_castro(const World& world) const;
+    bool defence_state() const noexcept;
+    bool wounded(PersonId id) const noexcept;
+    Fixed hunting_strength(PersonId id) const noexcept;
+    std::int32_t men_of(const World& world, const std::vector<PersonId>& houses) const;
+
     struct Link {  // a forced theft that, if it happens, continues a chain
         std::uint8_t thief = 0;
         std::uint8_t victim = conflict_value::kNoNeighbour;
@@ -394,7 +599,16 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const LifeSystem* life_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
     bool enabled_ = false;
+    // Stage 4a (the block's third part).
+    std::vector<Chase> chases_;          // prepared for tomorrow, and those out today until resolved
+    std::vector<WoundOut> wounds_;       // of outputs_day_
+    std::array<std::int32_t, neighbour_code::kCount> neighbour_deaths_{};  // of outputs_day_
+    std::vector<MortalWound> mortal_;
+    bool motive_open_ = false;           // derived (refresh_open)
+    bool after_clash_ = false;           // scratch: close() after a clash (the distrust of a fight)
+    std::vector<Conflict> life_spawn_;   // scratch: accounts of a life opened at the end of the day (never saved)
     SettlementId settlement_ = kNoSettlement;
     SettlementId old_castro_ = kNoSettlement;
     // 3b (the block's second part).

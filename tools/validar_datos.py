@@ -542,8 +542,9 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
         activities[aid] = own
         evening = rec.get("peso_velada")
         if "velada" in own:
-            if not (is_number(evening) and 0 < evening <= 1000):
-                errors.append(f"{where}: una actividad de la velada necesita 'peso_velada' mayor que 0")
+            # 0: only by assignment (the night watch, ADR 0063 §16.1.1), never chosen freely.
+            if not (is_number(evening) and 0 <= evening <= 1000):
+                errors.append(f"{where}: una actividad de la velada necesita 'peso_velada' entre 0 y 1000")
         elif evening is not None:
             errors.append(f"{where}: 'peso_velada' solo en actividades de la velada")
         variants = rec.get("variantes")
@@ -2234,9 +2235,10 @@ CONFLICT_CAUSE_IDS = ["ganado_ajeno", "lindes", "trabajo", "injurias", "parejas"
 CONFLICT_TRIGGER_IDS = {"pastoreo_sembrado", "campos_mismo_sitio", "obra_eludida", "fiesta", "cortejo", "herencia",
                         "zona_ajena", "quema_escapada", "robo_vecino", "conflicto_previo"}
 CONFLICT_OUTCOME_IDS = ["apagarse", "arreglo", "compensacion", "juramento", "apartar", "pelea", "ruptura", "se_va",
-                        "desafio", "zanjado"]
+                        "desafio", "zanjado", "recuperado"]
 CONFLICT_FACTOR_IDS = ["parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre",
-                       "reincidencia", "reincidencia_tercera", "audaz", "prudente", "invierno_lejos"]
+                       "reincidencia", "reincidencia_tercera", "audaz", "prudente", "invierno_lejos", "hablado",
+                       "robaban", "robaban_tarde"]
 STANCE_IDS = ["tranquilos", "atentos", "en_peligro", "cercados"]
 ROLE_IDS = ["los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"]
 WOUND_IDS = ["golpe", "corte", "pinchazo"]
@@ -2357,6 +2359,13 @@ CONFLICT_PARAMETERS = {
     "compensacion_2_dias": ("dias", 0, 365, "int"),
     "apartar_dias": ("dias", 1, 3650, "int"),
     "abiertos_castro_max": ("conflictos", 1, 20, "int"),
+    # Stage 4a (ADR 0063 §16.3).
+    "fama_fuerza": ("multiplicador", 0, 5, "num"),
+    "fuerza_ventaja": ("multiplicador", 1, 10, "num"),
+    "fuerza_fuerte_a": ("personas", 0, 100, "num"),
+    "fuerza_fuerte_bc": ("personas", 0, 1000, "num"),
+    "violencia_fondo_hombres": ("parte", 0, 1, "num"),
+    "violencia_fondo_resto": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {
@@ -2422,6 +2431,25 @@ WAR_PARAMETERS = {
     "pedir_sin_jugador_caza": ("nivel", 0, 10, "int"),
     "pedir_comentario_dias": ("dias", 0, 3650, "int"),
     "pedir_prestigio_vuelta": ("prestigio", 0, 100, "int"),
+    # Stage 4a (ADR 0063 §16.3).
+    "alcance_lejos": ("parte", 0, 1, "num"),
+    "alcance_lejos_minutos": ("minutos", 1, 1440, "int"),
+    "juntar_retraso": ("franjas", 0, 3, "int"),
+    "juntar_defecto": ("personas", 2, 50, "int"),
+    "peligro_lejos_minutos": ("minutos", 0, 1440, "int"),
+    "pelear_minimo": ("multiplicador", 0, 10, "num"),
+    "animo_asalto": ("parte", 0, 1, "num"),
+    "animo_azar": ("parte", 0, 1, "num"),
+    "herida_asalto": ("parte", 0, 1, "num"),
+    "herida_asalto_tope": ("multiplicador", 0, 10, "num"),
+    "atentos_auto_dias": ("dias", 0, 3650, "int"),
+    "infeccion_curar_nivel": ("nivel", 0, 10, "int"),
+    "infeccion_curar_mult": ("multiplicador", 0, 1, "num"),
+    "muerte_dias_min": ("dias", 1, 365, "int"),
+    "muerte_dias_max": ("dias", 1, 365, "int"),
+    "muerte_camino": ("parte", 0, 1, "num"),
+    "alcance_cerca_minutos": ("minutos", 0, 1440, "int"),
+    "alcance_cerca_mult": ("multiplicador", 0, 1, "num"),
 }
 
 
@@ -2648,7 +2676,7 @@ def check_war(rel, records: list, errors: list[str]) -> None:
         ok = (int_between(rec.get("dias_min"), 1, 365) and int_between(rec.get("dias_max"), 1, 365)
               and rec["dias_min"] <= rec["dias_max"] and number_between(rec.get("rendimiento"), 0, 1)
               and isinstance(rec.get("cama"), bool) and number_between(rec.get("infeccion"), 0, 1)
-              and number_between(rec.get("secuela"), 0, 1) and int_between(rec.get("infeccion_dias"), 1, 10)
+              and number_between(rec.get("secuela"), 0, 1) and number_between(rec.get("infeccion_dias"), 1, 10)
               and int_between(rec.get("infeccion_cama_dias"), 0, 365)
               and number_between(rec.get("secuela_infectada"), 0, 1))
         if not ok:
@@ -2658,6 +2686,7 @@ def check_war(rel, records: list, errors: list[str]) -> None:
         for lo, hi in (("ladrones_min", "ladrones_max"), ("robo_vacas_min", "robo_vacas_max"),
                        ("robo_menores_min", "robo_menores_max"), ("salir_ya_min", "salir_ya_max"),
                        ("caza_vecino_min", "caza_vecino_max"), ("defensa_prestigio_min", "defensa_prestigio_max"),
+                       ("muerte_dias_min", "muerte_dias_max"),
                        ("pedir_caza_media", "pedir_caza_alta"), ("pedir_prestigio_medio", "pedir_prestigio_alto"),
                        ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max")):
             if seen[lo] > seen[hi]:

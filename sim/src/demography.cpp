@@ -1,5 +1,6 @@
 #include "galsim/demography.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/conflicts.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -183,6 +184,7 @@ constexpr std::uint64_t kTagCouple = 6;      // first birth of a new couple
 constexpr std::uint64_t kTagInfant = 7;      // interval after an infant death
 constexpr std::uint64_t kTagResidence = 8;   // where a couple from two settlements lives
 constexpr std::uint64_t kTagRespiratory = 9; // P403: a background death let off (ADR 0049)
+constexpr std::uint64_t kTagViolence = 10;   // stage 4a of C1: a background death let off (P770)
 
 constexpr std::int64_t kYear = kDaysPerYear;
 constexpr std::int64_t kPregnancyDays = 270;
@@ -392,6 +394,19 @@ void DemographySystem::on_day(World& world) {
     if (needs_ != nullptr) {
         for (const PersonId id : needs_->dying()) (void)kill(world, id, death_cause::kRespiratory);
     }
+    // Stage 4a of C1 (P783): a mortal wound dies on its day (of yesterday's
+    // clash «de camino», or 1-7 days later).
+    if (conflicts_ != nullptr && conflicts_->defence_on() && !conflicts_->mortal().empty()) {
+        std::vector<PersonId> mortal;
+        for (const MortalWound& m : conflicts_->mortal()) {
+            if (m.die_day == today) mortal.push_back(m.person);
+        }
+        for (const PersonId id : mortal) {
+            if (id <= world.people().size() && !world.people().all()[id - 1].is_dead()) {
+                (void)kill(world, id, death_cause::kViolence);
+            }
+        }
+    }
     const auto is_due = [&](PersonId id, Due kind) {
         if (id > tracks_.size() || world.people().all()[id - 1].is_dead()) return false;
         const Track& track = tracks_[id - 1];
@@ -433,6 +448,25 @@ void DemographySystem::on_day(World& world) {
                 if (rng.chance(share)) {
                     redraw_death(world, id);
                     continue;
+                }
+            }
+        }
+        // Stage 4a of C1 (P770): the violence the conflicts now kill with is
+        // let off the background mortality, by age and sex, as P403
+        // (violencia_fondo_*, a year, over annual_q), in the castro with the defence.
+        if (conflicts_ != nullptr && conflicts_->defence_on()) {
+            const Person& person = world.people().all()[id - 1];
+            if (person.home == conflicts_->settlement()) {
+                const std::int64_t age = (today - person.birth_day) / kYear;
+                const ConflictParams& cp = conflicts_->data().params;
+                const Fixed rate = person.sex == Sex::Male && age >= 16 && age <= 45 ? cp.violence_men : cp.violence_rest;
+                const Fixed q = params_.annual_q(age);
+                if (rate > Fixed::zero() && q > Fixed::zero()) {
+                    Rng rng = world.stream(stream_key(kTagViolence, id, static_cast<std::uint64_t>(today)));
+                    if (rng.chance(std::min(Fixed::one(), rate / q))) {
+                        redraw_death(world, id);
+                        continue;
+                    }
                 }
             }
         }

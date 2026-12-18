@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -507,6 +508,8 @@ NeedsSystem::NeedsSystem(NeedsData data, const AgendaSystem* agenda, const FoodS
     if (agenda_ != nullptr) {
         const Activity* reap = agenda_->data().find_activity(kReapActivity);
         if (reap != nullptr) reap_activity_ = static_cast<std::uint8_t>(reap - agenda_->data().activities.data());
+        const Activity* watch = agenda_->data().find_activity("vigilar_noche");
+        if (watch != nullptr) watch_activity_ = static_cast<std::uint8_t>(watch - agenda_->data().activities.data());
         const AgendaPlace* forest = agenda_->data().find_place(kForestPlace);
         if (forest != nullptr) forest_place_ = static_cast<std::uint8_t>(forest - agenda_->data().places.data());
     }
@@ -577,7 +580,90 @@ bool NeedsSystem::out_of_bed(PersonId id) const noexcept {
 
 bool NeedsSystem::bedridden(PersonId id) const noexcept {
     const PersonNeeds* n = person(id);
-    return n != nullptr && (n->health == kFever || n->health == kChest);
+    if (n == nullptr) return false;
+    if (n->health == kFever || n->health == kChest) return true;
+    return wound_in_bed(id);
+}
+
+const NeedsSystem::WoundState* NeedsSystem::wound(PersonId id) const noexcept {
+    const auto it = std::lower_bound(wounds_.begin(), wounds_.end(), id,
+                                     [](const WoundState& w, PersonId p) { return w.person < p; });
+    return it != wounds_.end() && it->person == id ? &*it : nullptr;
+}
+
+bool NeedsSystem::wounded(PersonId id) const noexcept {
+    if (wound(id) != nullptr) return true;
+    if (conflicts_ == nullptr) return false;
+    for (const WoundOut& w : conflicts_->wounds()) {
+        if (w.person == id) return true;
+    }
+    for (const MortalWound& m : conflicts_->mortal()) {
+        if (m.person == id) return true;
+    }
+    return false;
+}
+
+bool NeedsSystem::wound_in_bed(PersonId id) const noexcept {
+    if (const WoundState* w = wound(id); w != nullptr && w->bed_days > 0) return true;
+    if (conflicts_ == nullptr) return false;
+    for (const WoundOut& w : conflicts_->wounds()) {
+        if (w.person == id && (w.bed_days > 0 || w.die_day >= 0)) return true;
+    }
+    for (const MortalWound& m : conflicts_->mortal()) {
+        if (m.person == id) return true;
+    }
+    return false;
+}
+
+Fixed NeedsSystem::wound_factor(PersonId id) const noexcept {
+    const WoundState* w = wound(id);
+    if (w == nullptr || conflicts_ == nullptr || conflicts_->war() == nullptr) return Fixed::one();
+    return conflicts_->war()->wounds[w->type].work;
+}
+
+Fixed NeedsSystem::work_factor_today(const World& world, PersonId id, std::size_t slot) const noexcept {
+    if (person(id) == nullptr) return wound_factor(id);
+    return factor_for(level_today(world, id, slot)) * wound_factor(id);
+}
+
+// The wounds of yesterday (the conflicts ran after us) are taken this morning;
+// those being healed count one day down (P780-P782).
+void NeedsSystem::take_wounds(World& world) {
+    if (wounds_.empty() && (conflicts_ == nullptr || conflicts_->wounds().empty())) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    for (WoundState& w : wounds_) {
+        --w.days;
+        w.bed_days = std::max(0, w.bed_days - 1);
+        if (w.days <= 0 && !all[w.person - 1].is_dead()) {
+            world.record_event(event_kind::kWound, w.person, 0,
+                               chase_code::wound_value(w.type, chase_code::kPhaseCured, w.conflict, false));
+        }
+    }
+    std::erase_if(wounds_, [&](const WoundState& w) { return w.days <= 0 || all[w.person - 1].is_dead(); });
+    if (conflicts_ == nullptr || conflicts_->outputs_day() != today - 1) return;
+    for (const WoundOut& o : conflicts_->wounds()) {
+        if (o.die_day >= 0 || o.person == kNobody || o.person > all.size() || all[o.person - 1].is_dead()) continue;
+        if (!enabled_for(all[o.person - 1].home)) continue;
+        WoundState in;
+        in.person = o.person;
+        in.type = o.type;
+        in.days = o.days;
+        in.bed_days = o.bed_days;
+        in.infected = o.infected;
+        in.conflict = o.conflict;
+        auto it = std::lower_bound(wounds_.begin(), wounds_.end(), o.person,
+                                   [](const WoundState& w, PersonId p) { return w.person < p; });
+        if (it != wounds_.end() && it->person == o.person) {
+            // Two wounds: the worse type, the longer healing and bed.
+            it->type = std::max(it->type, in.type);
+            it->days = std::max(it->days, in.days);
+            it->bed_days = std::max(it->bed_days, in.bed_days);
+            it->infected = it->infected || in.infected;
+        } else {
+            wounds_.insert(it, in);
+        }
+    }
 }
 
 const DayWeather& NeedsSystem::weather_today(const World& world) const {
@@ -869,6 +955,7 @@ Fixed NeedsSystem::work_factor(const World& world, PersonId id, std::size_t slot
     }
     if (n->health == kCough) f = f * data_.params.cough_factor;
     if (n->health == kConvalescent) f = f * data_.params.convalescent_factor;
+    if (!wounds_.empty()) f = f * wound_factor(id);
     // Out with fever or the mal de pecho, against the advice (§31): half.
     if (slot < agenda_code::kSlots && bedridden(id) && out_of_bed(id)) f = f * Fixed::lit(0.5);
     return f;
@@ -1115,6 +1202,7 @@ void NeedsSystem::on_day(World& world) {
     const NeedsParams& p = data_.params;
     const Fixed hundred = Fixed::from_int(100);
     if (people_.size() < all.size()) people_.resize(all.size());
+    take_wounds(world);
 
     // The cold spell (event B of the food's weather) from its date for ola_frio_dias.
     Fixed night = data_.night_c(month);
@@ -1223,7 +1311,15 @@ void NeedsSystem::on_day(World& world) {
         if (house.first == id) house.first = kNobody;
         // The night (awake with the order 602 p0 = 2: no rest at all).
         const std::size_t wet_night = e.wet_night ? 1 : 0;
-        const bool awake = orders != nullptr && orders->night == 2;
+        bool awake = orders != nullptr && orders->night == 2;
+        // Stage 4a: out at night with a party (the night before its day,
+        // counted the day it is out) is a night awake; the watch is half.
+        bool half = false;
+        if (conflicts_ != nullptr && conflicts_->defence_on()) {
+            awake = awake || conflicts_->night_out(id, today);
+            const SlotPlan* evening = planned ? agenda_->plan(id, agenda_code::kEvening) : nullptr;
+            half = !awake && evening != nullptr && evening->activity == watch_activity_;
+        }
         // The house's hearth, unless sleeping out (602 p0 = 1: the open air or away).
         const std::size_t fire = night_code == site_code ? house.hearth : zone_code::kFireFull;
         const Fixed quality = awake ? Fixed::zero() : night_quality[fire][wet_night][night_code];
@@ -1279,6 +1375,10 @@ void NeedsSystem::on_day(World& world) {
         // A night awake recovers nothing and costs coste_velar (P418).
         n.rest = awake ? std::clamp(end - p.watch_cost, Fixed::zero(), hundred)
                        : std::clamp(end + recovery * quality * (hundred - end), Fixed::zero(), hundred);
+        if (half) {
+            const Fixed watched = std::clamp(end - p.watch_cost, Fixed::zero(), hundred);
+            n.rest = Fixed::from_raw((n.rest.raw() + watched.raw()) / 2);
+        }
         n.weather_mood = mood(n, e, weather, month);
     }
 }
@@ -1312,6 +1412,17 @@ std::uint64_t NeedsSystem::state_hash() const noexcept {
         h = hash_mix(h, n.source);
         h = hash_mix(h, n.cared);
         h = hash_mix(h, i64(n.weather_mood));
+    }
+    if (!wounds_.empty()) {
+        h = hash_mix(h, wounds_.size());
+        for (const WoundState& w : wounds_) {
+            h = hash_mix(h, w.person);
+            h = hash_mix(h, w.type);
+            h = hash_mix(h, i64(w.days));
+            h = hash_mix(h, i64(w.bed_days));
+            h = hash_mix(h, w.infected ? 1U : 0U);
+            h = hash_mix(h, w.conflict);
+        }
     }
     return h;
 }
@@ -1350,6 +1461,17 @@ void NeedsSystem::save(Writer& out) const {
         out.u8(n.cared);
         out.i32(n.weather_mood);
     }
+    // Stage 4a: the wounds, only when there are (a block of before ends here).
+    if (wounds_.empty()) return;
+    out.u32(static_cast<std::uint32_t>(wounds_.size()));
+    for (const WoundState& w : wounds_) {
+        out.u32(w.person);
+        out.u8(w.type);
+        out.i32(w.days);
+        out.i32(w.bed_days);
+        out.boolean(w.infected);
+        out.u32(w.conflict);
+    }
 }
 
 bool NeedsSystem::load(Reader& in) {
@@ -1365,6 +1487,7 @@ bool NeedsSystem::load(Reader& in) {
         settlements_.clear();
         people_.clear();
         dying_.clear();
+        wounds_.clear();
         return true;
     }
     const std::uint8_t version = in.u8();
@@ -1431,8 +1554,29 @@ bool NeedsSystem::load(Reader& in) {
         }
     }
     if (!in.ok()) return false;
+    std::vector<WoundState> wounds;
+    if (!in.at_end()) {
+        const std::uint32_t n_wounds = in.u32();
+        if (!in.ok() || n_wounds == 0 || n_wounds > size || n_wounds > in.remaining() / 18) return false;
+        wounds.resize(n_wounds);
+        for (WoundState& w : wounds) {
+            w.person = in.u32();
+            w.type = in.u8();
+            w.days = in.i32();
+            w.bed_days = in.i32();
+            w.infected = in.boolean();
+            w.conflict = in.u32();
+            if (!in.ok() || w.person == kNobody || w.person > size || (!wounds.empty() && &w != &wounds.front() &&
+                (&w - 1)->person >= w.person) || w.type >= war_code::kWounds || w.days <= 0 || w.days > 3650 || w.bed_days < 0 ||
+                w.bed_days > w.days) {
+                return false;
+            }
+        }
+        if (!in.at_end()) return false;
+    }
     settlements_ = std::move(settlements);
     people_ = std::move(people);
+    wounds_ = std::move(wounds);
     dying_.clear();
     for (std::size_t i = 0; i < people_.size(); ++i) {
         if ((people_[i].flags & kDying) != 0) dying_.push_back(static_cast<PersonId>(i + 1));

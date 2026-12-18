@@ -1306,6 +1306,26 @@
       "nota": "Dureza 0–1,5 (P376), equilibrio. Andar todo el día, como la caza; un encargo no se aplaza por la lluvia (ADR 0055)."
     },
     {
+      "id": "vigilar_noche",
+      "tipo": "dureza",
+      "valor": 0.3,
+      "lluvia": "sigue",
+      "orballo": "sigue",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Dureza baja: velar al anochecer junto al encierro (P778). Con lluvia sigue: el vigía no se va a casa (se moja y lo cuentan las necesidades)."
+    },
+    {
+      "id": "perseguir",
+      "tipo": "dureza",
+      "valor": 1.3,
+      "lluvia": "sigue",
+      "orballo": "sigue",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Dureza alta: andar deprisa tras el ganado, a veces con golpes (ADR 0063 §16.1.3)."
+    },
+    {
       "id": "cabana_acabada",
       "tipo": "dormir",
       "calidad": 1.0,

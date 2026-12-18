@@ -51,6 +51,19 @@ namespace galsim {
 
 class ConflictSystem;
 
+// Why the stance changed (event 65 value: old stance | reason << 8; stage 4a,
+// ADR 0063 §16.1). Never renumber.
+namespace stance_reason {
+inline constexpr std::uint8_t kTest = 0;     // the test hook
+inline constexpr std::uint8_t kOrder = 1;    // order 800
+inline constexpr std::uint8_t kAuto = 2;     // «Atentos» on its own after a theft or a revenge (P768)
+inline constexpr std::uint8_t kWarning = 3;  // «En peligro» with the warning at night (P769; recorded by the conflicts)
+inline constexpr std::uint8_t kEnd = 4;      // the term of «Atentos sola» is over, or the party is back
+inline constexpr std::int64_t value(std::uint8_t old_stance, std::uint8_t reason) noexcept {
+    return static_cast<std::int64_t>(old_stance) | static_cast<std::int64_t>(reason) << 8;
+}
+}  // namespace stance_reason
+
 // Payload of event_kind::kCattleTheft. subject = the house robbed (its lowest
 // member) or 0 when the victim is another neighbour, object = the thief's
 // neighbour code, value = pack().
@@ -124,6 +137,24 @@ public:
     // kStanceChange; changes saved state like an order would.
     bool set_test_stance(World& world, std::uint8_t stance);
     std::uint8_t stance() const noexcept { return stance_; }
+    // Stage 4a (ADR 0063 §16.1, P767, P768). Order 800 (target the castro or
+    // 0; p0 the stance, war_code::kCalm..kDanger): from today, the player's.
+    // «Atentos sola»: a theft against us (event 62 with a subject) or a
+    // revenge opened against us puts the castro «Atentos» from the next day
+    // for atentos_auto_dias (each motive lengthens it), and back to
+    // «Tranquilos» on its own; set by the people, it costs no trust.
+    OrderResult on_order(World& world, const Order& order) override;
+    bool stance_by_player() const noexcept { return by_player_; }
+    std::int64_t alert_until() const noexcept { return auto_until_; }
+    // The last day with a motive (a theft against us, an open revenge against
+    // us or an open account of a break with a neighbour); -1 none.
+    std::int64_t last_motive() const noexcept { return last_motive_; }
+    // The trust each house loses today for a stance the player set without a
+    // motive (P767): confianza_semana per week from dias_sin_motivo days
+    // after the last motive (or after setting it); 0 for one set by the people.
+    std::int32_t stance_trust_cost(std::int64_t today) const noexcept;
+    // The pasture of the stance (the food's milk, P779): 1 calm.
+    Fixed pasture() const noexcept;
 
     // Whether a neighbour exists in `year` (its phases; Alto do Castro while
     // its settlement does; the groups always).
@@ -169,6 +200,8 @@ private:
     void neighbours_rob(World& world, Rng& rng);
     void rob_between(World& world, std::uint8_t thief, std::uint8_t victim);
     bool grievance(std::uint8_t code) const noexcept;
+    void change_stance(World& world, std::uint8_t stance, std::uint8_t reason);
+    void auto_alert(World& world, std::int64_t today);
 
     NeighbourData data_;
     WarData war_;
@@ -179,6 +212,10 @@ private:
     SettlementId mother_ = kNoSettlement;
     std::uint8_t stance_ = war_code::kCalm;
     std::int64_t stance_day_ = 0;
+    // Stage 4a (the block's second part; a block of stage 2 or 3 ends before it).
+    bool by_player_ = false;
+    std::int64_t auto_until_ = -1;  // «Atentos sola» until this day (excluded); -1 none
+    std::int64_t last_motive_ = -1;
     std::int64_t enabled_day_ = 0;
     std::int32_t agri_year_ = 0;       // agricultural year of the offsets
     std::uint8_t year_class_ = food_code::kNormalYear;  // of that year

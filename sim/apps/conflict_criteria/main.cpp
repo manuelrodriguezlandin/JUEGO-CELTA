@@ -36,6 +36,21 @@
 //    (cattle per herder-day under 12 vs adult >= x2; cattle and wood in
 //    years with hunger vs without >= x1.5) and CF26 the houses set aside
 //    (all back on their day; none more than once in 10 years).
+//  - Stage 4a (ADR 0063 §16.6), measured with «Tranquilos» (the castro puts
+//    «Atentos» on its own after a theft): W3 thefts without any death (the
+//    chase, the clash and its conflicts) >= 85 %; W4 / CF6 violent deaths
+//    <= 5 % of all, 0.2-0.8 per mille a year on average and no game above 1.5
+//    (run with --anios 50); CF21 violent deaths of the fights inside 0.2-1 a
+//    century in a castro of 50; W10 clashes where a side gives way before half
+//    of it is wounded >= 80 %; W14 an immediate chase with the warning against
+//    a near castro catches them 40-70 %; CF27 chased >= 70 % of the thefts,
+//    caught 35-60 % of the chased, a clash in 30-60 % of the caught, 1-3
+//    wounded a clash; CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
+//    and C without «recuperado» (counted apart); AT1 days «Atentos» a year
+//    20-70, slots «En peligro» <= 3 a year, milk lost <= 1.5 %; AT2 an
+//    automated player keeps «Atentos» all the game (order 800): -1 a house and
+//    week from day 31 without a motive, back to 0 with each motive, and
+//    «Atentos sola» never costs.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -55,6 +70,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/life.hpp"
 #include "galsim/neighbours.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
 
@@ -125,7 +141,114 @@ struct Count {
     std::int64_t house_years = 0;
     std::int64_t grievances = 0;
     std::int64_t complained = 0;
+    // Stage 4a.
+    std::int64_t recovered = 0;               // B and C closed with «recuperado» (apart from CF3)
+    std::int64_t thefts = 0;                  // against us with heads
+    std::int64_t thefts_no_death = 0;         // W3 (of the theft conflicts)
+    std::int64_t theft_conflicts = 0;
+    std::int64_t chased = 0;                  // a party went out (CF27)
+    std::int64_t caught = 0;
+    std::int64_t clashes = 0;
+    std::int64_t clash_wounded = 0;           // both sides
+    std::int64_t yield_early = 0;             // W10
+    std::int64_t w14_tries = 0;
+    std::int64_t w14_caught = 0;
+    std::int64_t person_years = 0;            // of the castro, sampled each year
+    std::int64_t inside_violent = 0;          // CF21: deaths of the fights of A
+    double worst_rate = 0.0;                  // per mille a year, the worst game
+    std::int64_t alert_days = 0;              // AT1
+    std::int64_t danger_slots = 0;
+    std::int64_t milk_days = 0;
+    double milk_lost_days = 0.0;              // milk days x (1 - pasto)
+    std::int64_t auto_cost_days = 0;          // AT2: «Atentos sola» with a trust cost (never)
+    // Where the violent deaths come from (shown): a clash with a party, a
+    // fight of M3 with a neighbour, a fight inside, the background.
+    std::int64_t dead_clash = 0;
+    std::int64_t dead_fight = 0;
+    std::int64_t dead_background = 0;
+    std::int64_t untraced = 0;                // CF5: shown with --detalle
 };
+
+// Stage 4a: the chase, the clash and the deaths, read from the log.
+std::int64_t count_defence(const World& world, const ConflictSystem& cs, SettlementId castro, std::int64_t start, Count& c) {
+    const std::span<const Event> log = world.events().events();
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t end = world.days_elapsed();
+    // The root of each conflict, and the roots with a death.
+    std::vector<std::uint8_t> dead_root(cs.conflicts().size() + 1, 0);
+    const auto root_of = [&](std::uint32_t id) -> std::uint32_t {
+        const Conflict* k = cs.get(id);
+        return k == nullptr ? 0 : k->root != 0 ? k->root : k->id;
+    };
+    std::int64_t violent = 0;
+    std::vector<std::pair<PersonId, bool>> mortal;  // who, of a clash
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind == event_kind::kWound && e.subject != 0 && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal) {
+            bool clash = false;
+            for (const Event& o : world.events().between(e.day, e.day)) clash = clash || o.kind == event_kind::kClash;
+            mortal.emplace_back(e.subject, clash);
+        }
+    }
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind == event_kind::kWound && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal) {
+            const std::uint32_t r = root_of(chase_code::wound_conflict_of(e.value));
+            if (r != 0 && r < dead_root.size()) dead_root[r] = 1;
+            const Conflict* k = cs.get(chase_code::wound_conflict_of(e.value));
+            if (e.subject != 0 && k != nullptr && k->inside()) ++c.inside_violent;
+        }
+        if (e.kind == event_kind::kDeath && e.subject >= 1 && e.subject <= all.size() && all[e.subject - 1].home == castro &&
+            static_cast<std::uint32_t>(e.value) == death_cause::kViolence) {
+            ++violent;
+            const auto it = std::find_if(mortal.begin(), mortal.end(), [&](const auto& m) { return m.first == e.subject; });
+            if (it == mortal.end()) {
+                ++c.dead_background;
+            } else {
+                (it->second ? c.dead_clash : c.dead_fight) += 1;
+            }
+        }
+        if (e.kind == event_kind::kCattleTheft && e.subject != 0 && TheftValue::unpack(e.value).heads() > 0) ++c.thefts;
+        if (e.kind == event_kind::kChase && e.subject != kNobody) {
+            ++c.chased;
+            const bool caught = chase_code::chase_caught_of(e.value);
+            c.caught += caught ? 1 : 0;
+            if (chase_code::chase_heard_of(e.value) && chase_code::chase_mode_of(e.value) == chase_code::kNow &&
+                e.object >= neighbour_code::kMeira && e.object <= neighbour_code::kCastroloureiro) {
+                ++c.w14_tries;
+                c.w14_caught += caught ? 1 : 0;
+            }
+        }
+        if (e.kind == event_kind::kClash) {
+            ++c.clashes;
+            const std::int32_t ours = chase_code::clash_ours_of(e.value);
+            const std::int32_t theirs = chase_code::clash_theirs_of(e.value);
+            c.clash_wounded += ours + theirs;
+            // The sizes: the party (the 63 of the same leader and day) and the thieves.
+            std::int32_t n_ours = 0;
+            std::int32_t n_theirs = 0;
+            for (const Event& o : world.events().between(e.day, e.day)) {
+                if (o.kind != event_kind::kChase || o.subject != e.subject) continue;
+                n_ours = chase_code::chase_went_of(o.value);
+                const Conflict* k = cs.get(static_cast<std::uint32_t>(static_cast<std::uint64_t>(o.value) >> 32));
+                if (k != nullptr && k->origin >= 0 && static_cast<std::size_t>(k->origin) < log.size() &&
+                    log[static_cast<std::size_t>(k->origin)].kind == event_kind::kCattleTheft) {
+                    n_theirs = TheftValue::unpack(log[static_cast<std::size_t>(k->origin)].value).thieves;
+                }
+            }
+            const std::uint8_t y = chase_code::clash_yielded_of(e.value);
+            const std::int32_t hurt = y == chase_code::kOursYield ? ours : theirs;
+            const std::int32_t size = y == chase_code::kOursYield ? n_ours : n_theirs;
+            c.yield_early += size > 0 && 2 * hurt < size ? 1 : 0;
+        }
+    }
+    for (const Conflict& k : cs.conflicts()) {
+        if (k.cause != conflict_code::kCauseTheft || k.house == kNobody || k.inside() || k.parent != 0) continue;
+        if (k.opened <= start) continue;
+        ++c.theft_conflicts;
+        c.thefts_no_death += dead_root[k.id] == 0 ? 1 : 0;
+        if (!k.open() && k.outcome == conflict_code::kRecovered) ++c.recovered;
+    }
+    return violent;
+}
 
 void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t cap, std::int64_t start, Count& c,
                      std::size_t houses_at_end) {
@@ -141,9 +264,18 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
             const bool fight = o.kind == event_kind::kConflictClosed && conflict_value::outcome_of(o.value) == conflict_code::kFight;
             const bool ok = (k.cause == conflict_code::kCauseTheft && o.kind == event_kind::kCattleTheft) ||
                             (k.cause == conflict_code::kCauseRevenge && fight) ||
+                            // 4a: their wounded in a clash (64) and a life (a violent death, P771).
+                            (k.cause == conflict_code::kCauseRevenge && !k.life && o.kind == event_kind::kClash) ||
+                            // a life: our dead (kDeath), or theirs (the clash, or the wound of a fight)
+                            (k.life && (o.kind == event_kind::kDeath || o.kind == event_kind::kClash ||
+                                        o.kind == event_kind::kWound)) ||
                             (k.cause != conflict_code::kCauseTheft && k.cause != conflict_code::kCauseRevenge &&
                              (o.kind == event_kind::kGrievance || (fight && k.cause == conflict_code::kCauseInsults)));
             c.traced += ok ? 1 : 0;
+            if (!ok && c.untraced++ < 5) {
+                std::fprintf(stderr, "  CF5: conflicto %u causa %d escala %d vida %d origen suceso %u valor %lld\n", k.id, k.cause,
+                             k.scale, k.life ? 1 : 0, o.kind, static_cast<long long>(o.value));
+            }
         }
         if (k.parent == 0) {
             ++c.roots;
@@ -284,16 +416,42 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     const Activity* herd_act = ad != nullptr ? ad->find_activity("pastorear") : nullptr;
     const std::uint8_t herd = herd_act != nullptr ? static_cast<std::uint8_t>(herd_act - ad->activities.data()) : 0xFF;
     const bool inside = setup.conflicts != nullptr && setup.conflicts->enabled();
+    const bool defence = setup.conflicts != nullptr && setup.conflicts->defence_on();
+    std::int64_t person_years = 0;
+    const FoodParams& fp = setup.food->data().params;
     for (std::int32_t y = 0; y <= years; ++y) {
         bool hungry_year = false;
         const std::int64_t year_start = world.days_elapsed();
+        if (y < years) {
+            for (const PersonId id : world.people().living()) person_years += world.people().all()[id - 1].home == setup.founded ? 1 : 0;
+        }
         if (y % 10 == 0 && y / 10 < static_cast<std::int32_t>(c.herd.size())) {
             c.herd[static_cast<std::size_t>(y / 10)] += castro_heads(world, *setup.food, setup.founded);
             ++c.herd_n[static_cast<std::size_t>(y / 10)];
         }
         if (y == years) break;
         for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+            // AT1: the slots «En peligro» of tomorrow (the party is resolved and
+            // forgotten at the end of its day, so read them the evening before).
+            if (defence && !alert) {
+                const std::uint8_t danger = setup.conflicts->danger_mask(world.days_elapsed() + 1);
+                c.danger_slots += (danger & 1U) + ((danger >> 1) & 1U);
+            }
             world.step_days(1);
+            if (defence && !alert) {
+                // AT1: the days «Atentos» (or more), the slots «En peligro», the milk lost.
+                const NeighbourSystem& n = *setup.neighbours;
+                const std::int64_t today = world.days_elapsed();
+                const bool on = n.stance() != war_code::kCalm;
+                c.alert_days += on ? 1 : 0;
+                const std::int32_t doy = world.date().day_of_year;
+                if (doy >= fp.day_milk_from && doy <= fp.day_milk_to) {
+                    ++c.milk_days;
+                    if (on) c.milk_lost_days += 1.0 - n.pasture().to_double();
+                }
+                // AT2: «Atentos sola» never costs.
+                if (!n.stance_by_player() && n.stance_trust_cost(today) != 0) ++c.auto_cost_days;
+            }
             if (inside && setup.agenda->planned_day() == world.days_elapsed()) {
                 // CF25: herder-days by age; the years with hunger.
                 for (const PersonId id : world.people().living()) {
@@ -376,6 +534,13 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
                         e.subject, v.cattle, v.sheep, v.goats, v.heard ? ", los oyeron" : "", v.thieves);
         }
     }
+    if (defence) {
+        const std::int64_t violent = count_defence(world, *setup.conflicts, setup.founded, start, c);
+        c.person_years += person_years;
+        if (!alert && person_years > 0) {
+            c.worst_rate = std::max(c.worst_rate, 1000.0 * static_cast<double>(violent) / static_cast<double>(person_years));
+        }
+    }
     if (setup.conflicts != nullptr && setup.conflicts->enabled()) {
         count_conflicts(world, *setup.conflicts, setup.neighbours->neighbours().params.open_conflicts_max, start, c,
                         setup.food->houses(world, setup.founded).size());
@@ -401,6 +566,57 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     }
     c.years += years;
     ++c.games;
+    return true;
+}
+
+// AT2: an automated player puts «Atentos» (order 800) the first day and keeps
+// it all the game. The cost is 0 on a day with a motive, never goes down
+// between motives, and 70 days after day 30 without a motive it is 10.
+struct At2 {
+    std::int64_t days = 0;
+    std::int64_t motive_days = 0;
+    std::int64_t wrong = 0;      // a cost on a motive day, or a cost that went down without one
+    std::int64_t windows = 0;    // stretches of 100 days without a motive
+    std::int64_t at_ten = 0;     // of them, the cost on day 100 is 10 weeks' worth
+    std::int32_t max_cost = 0;
+};
+
+bool play_at2(std::uint64_t seed, std::int32_t years, At2& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    if (!setup || !setup.neighbours->enabled()) return false;
+    World& world = *setup.world;
+    OrderRequest o;
+    o.day = world.days_elapsed() + 1;
+    o.kind = order_kind::kStance;
+    o.params[0] = war_code::kAlert;
+    (void)world.submit_order(o);
+    world.step_days(1);
+    const NeighbourSystem& n = *setup.neighbours;
+    const Stance& st = n.war().stances[war_code::kAlert];
+    std::int64_t quiet_from = world.days_elapsed();
+    std::int32_t last = 0;
+    for (std::int64_t d = 0; d < std::int64_t{years} * kDaysPerYear; ++d) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        const std::int32_t cost = n.stance_trust_cost(today);
+        ++r.days;
+        r.max_cost = std::max(r.max_cost, cost);
+        if (n.last_motive() == today) {
+            ++r.motive_days;
+            r.wrong += cost != 0 ? 1 : 0;
+            quiet_from = today;
+        } else {
+            r.wrong += cost < last ? 1 : 0;
+            if (today - quiet_from == st.idle_days + 70) {
+                ++r.windows;
+                r.at_ten += cost == 10 * st.trust_week ? 1 : 0;
+            }
+        }
+        last = cost;
+    }
     return true;
 }
 
@@ -457,6 +673,10 @@ int main(int argc, char** argv) {
     for (std::int64_t s = 1; s <= long_seeds; ++s) {
         if (!play(static_cast<std::uint64_t>(1000 + s), long_years, false, longer, false)) return 1;
     }
+    At2 at2;
+    for (std::int64_t s = 1; g_conflicts && s <= std::min<std::int64_t>(seeds, 20); ++s) {
+        if (!play_at2(static_cast<std::uint64_t>(s), years, at2)) return 1;
+    }
     std::printf("Criterios de los vecinos y el robo (ADR 0063, etapa 2): %lld partidas de %d años por postura\n\n",
                 static_cast<long long>(seeds), years);
     const double kin = per_year(calm.attempts[neighbour_code::kAltoDoCastro], calm.years);
@@ -499,7 +719,7 @@ int main(int argc, char** argv) {
                 "(W13 <= 0,7; W2 < 0,5)\n",
                 ok_calm, ok_alert, ratio);
     const double w4 = calm.deaths > 0 ? static_cast<double>(calm.violent) / static_cast<double>(calm.deaths) : 0.0;
-    std::printf("W4 · muertes violentas / todas: %lld de %lld (%.1f %%; objetivo <= 5 %%; sin choques hasta la etapa 4)\n",
+    std::printf("W4 · muertes violentas / todas: %lld de %lld (%.1f %%; objetivo <= 5 %%)\n",
                 static_cast<long long>(calm.violent), static_cast<long long>(calm.deaths), 100.0 * w4);
     std::printf("Matiz 1a · robos entre vecinos (noticias) al año: %.2f (CF23: 1–3)\n", per_year(calm.news, calm.years));
     std::printf("Ganado del castro (vacas, ovejas y cabras enteras, media): ");
@@ -521,6 +741,7 @@ int main(int argc, char** argv) {
         for (std::uint8_t sc = conflict_scale::kB; sc <= conflict_scale::kC; ++sc) {
             std::int64_t n = 0;
             for (const std::int64_t v : calm.outcomes[sc]) n += v;
+            n -= calm.outcomes[sc][conflict_code::kRecovered];  // 4a: counted apart
             std::printf("  CF3 %s (%lld cerrados): ", sc == conflict_scale::kB ? "B" : "C", static_cast<long long>(n));
             for (std::size_t i = 0; i < kShown.size(); ++i) {
                 const double v = pct(calm.outcomes[sc][kShown[i]], n);
@@ -531,13 +752,16 @@ int main(int argc, char** argv) {
             }
             std::printf("\n");
         }
+        std::printf("  recuperado (aparte de CF3): B %lld, C %lld\n",
+                    static_cast<long long>(calm.outcomes[conflict_scale::kB][conflict_code::kRecovered]),
+                    static_cast<long long>(calm.outcomes[conflict_scale::kC][conflict_code::kRecovered]));
         std::printf("  CF5 con suceso de origen válido: %.1f %%\n", pct(calm.traced, calm.conflicts));
         std::printf("  CF8 cadenas de más de 3 eslabones: %lld de %lld (%.2f %%)\n", static_cast<long long>(calm.long_chains),
                     static_cast<long long>(calm.roots), pct(calm.long_chains, calm.roots));
         std::printf("  CF12 abiertos a la vez con nosotros: media %.2f, máximo %lld; días con más de 2 con un vecino: %lld\n",
                     calm.days > 0 ? static_cast<double>(calm.open_days) / static_cast<double>(calm.days) : 0.0,
                     static_cast<long long>(calm.open_max), static_cast<long long>(calm.over_cap));
-        std::printf("  CF24 vuelve a su casa (vacas ×3): B %.1f %% (45–65), C %.1f %% (35–55); más de lo robado: %lld\n",
+        std::printf("  CF24-4 vuelve a su casa (vacas ×3): B %.1f %% (>= 60), C %.1f %% (>= 45); más de lo robado: %lld\n",
                     pct(calm.returned[conflict_scale::kB], calm.stolen[conflict_scale::kB]),
                     pct(calm.returned[conflict_scale::kC], calm.stolen[conflict_scale::kC]),
                     static_cast<long long>(calm.returned_too_much));
@@ -639,6 +863,48 @@ int main(int argc, char** argv) {
                         static_cast<long long>(longer.leaves_led));
         }
     }
+    // Stage 4a (ADR 0063 §16.6).
+    double w3 = 0, rate = 0, cf21 = 0, w10 = 0, w14 = 0, chased = 0, caught = 0, clash = 0, per_clash = 0;
+    double at1_days = 0, at1_danger = 0, at1_milk = 0;
+    if (g_conflicts) {
+        w3 = pct(calm.thefts_no_death, calm.theft_conflicts);
+        rate = calm.person_years > 0 ? 1000.0 * static_cast<double>(calm.violent) / static_cast<double>(calm.person_years) : 0.0;
+        // CF21 a century in a castro of 50: deaths per person-year x 50 x 100.
+        cf21 = calm.person_years > 0 ? 5000.0 * static_cast<double>(calm.inside_violent) / static_cast<double>(calm.person_years) : 0.0;
+        w10 = pct(calm.yield_early, calm.clashes);
+        w14 = pct(calm.w14_caught, calm.w14_tries);
+        chased = pct(calm.chased, calm.thefts);
+        caught = pct(calm.caught, calm.chased);
+        clash = pct(calm.clashes, calm.caught);
+        per_clash = calm.clashes > 0 ? static_cast<double>(calm.clash_wounded) / static_cast<double>(calm.clashes) : 0.0;
+        at1_days = per_year(calm.alert_days, calm.years);
+        at1_danger = per_year(calm.danger_slots, calm.years);
+        at1_milk = calm.milk_days > 0 ? 100.0 * calm.milk_lost_days / static_cast<double>(calm.milk_days) : 0.0;
+        std::printf("\nEtapa 4a · el robo se persigue («Tranquilos» de partida; %lld robos con cabezas):\n",
+                    static_cast<long long>(calm.thefts));
+        std::printf("  W3 robos sin ningún muerto: %.1f %% (>= 85)\n", w3);
+        std::printf("  W4 / CF6 muertes violentas: %lld de %lld (%.1f %%; <= 5); %.2f ‰ al año (0,2–0,8), la peor partida %.2f ‰ (<= 1,5)\n",
+                    static_cast<long long>(calm.violent), static_cast<long long>(calm.deaths), 100.0 * w4, rate, calm.worst_rate);
+        std::printf("  de dónde vienen: choque con una partida %lld, pelea (M3) %lld, de fondo %lld\n",
+                    static_cast<long long>(calm.dead_clash), static_cast<long long>(calm.dead_fight),
+                    static_cast<long long>(calm.dead_background));
+        std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
+                    static_cast<long long>(calm.inside_violent), cf21);
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (35–60); choque %.1f %% de los alcanzados (30–60); "
+                    "heridos por choque %.2f (1–3)\n",
+                    chased, caught, clash, per_clash);
+        std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 80)\n", w10,
+                    static_cast<long long>(calm.clashes));
+        std::printf("  W14 «ya» con aviso contra uno de la comarca: alcanzados %.1f %% de %lld (40–70)\n", w14,
+                    static_cast<long long>(calm.w14_tries));
+        std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
+                    at1_days, at1_danger, at1_milk);
+        std::printf("  AT2 Atentos todo el juego por orden (%lld días, %lld con motivo): coste máximo %d; tramos de 100 días sin motivo "
+                    "%lld, con -10 a las 10 semanas %lld; fallos %lld; Atentos sola con coste: %lld días\n",
+                    static_cast<long long>(at2.days), static_cast<long long>(at2.motive_days), at2.max_cost,
+                    static_cast<long long>(at2.windows), static_cast<long long>(at2.at_ten), static_cast<long long>(at2.wrong),
+                    static_cast<long long>(calm.auto_cost_days));
+    }
     if (!check) return 0;
     bool ok = true;
     const auto verdict = [&ok](const char* name, bool pass) {
@@ -662,8 +928,8 @@ int main(int argc, char** argv) {
         verdict("CF12 abiertos a la vez (media <= 2, máximo <= 5, ninguno por encima del tope)",
                 calm.days > 0 && static_cast<double>(calm.open_days) / static_cast<double>(calm.days) <= 2.0 &&
                     calm.open_max <= 5 && calm.over_cap == 0);
-        verdict("CF24 devolución (B 45–65 %, C 35–55 %, nunca más de lo robado)",
-                b24 >= 45 && b24 <= 65 && c24 >= 35 && c24 <= 55 && calm.returned_too_much == 0);
+        verdict("CF24-4 devolución con persecución (B >= 60 %, C >= 45 %, nunca más de lo robado)",
+                b24 >= 60 && c24 >= 45 && calm.returned_too_much == 0);
         // P751: a pair still in a break at the end (its account open), at 10
         // and at 50 years (run it with --anios 50); the grave breaks (20-30
         // years) are shown without a limit (they are the news).
@@ -684,6 +950,17 @@ int main(int argc, char** argv) {
                 calm.aside_back == calm.aside_due && alone.aside_back == alone.aside_due &&
                     calm.aside_started * 10 <= calm.house_years && alone.aside_started * 10 <= alone.house_years);
         if (long_seeds > 0) verdict("CF7 casas que se van (<= 2 por siglo; nunca la llevada)", leaves_century <= 2.0 && longer.leaves_led == 0);
+        verdict("W3 robos sin muertos (>= 85 %)", w3 >= 85.0);
+        verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; ninguna partida > 1,5 ‰)",
+                rate >= 0.2 && rate <= 0.8 && calm.worst_rate <= 1.5);
+        verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
+        verdict("CF27 la persecución sin jugador", chased >= 70 && caught >= 35 && caught <= 60 && clash >= 30 && clash <= 60 &&
+                                                       per_clash >= 1 && per_clash <= 3);
+        verdict("W10 se cede antes de la mitad (>= 80 %)", w10 >= 80.0);
+        verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
+        verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
+        verdict("AT2 coste de confianza de Atentos sin motivo", at2.wrong == 0 && at2.windows > 0 && at2.at_ten == at2.windows &&
+                                                                 calm.auto_cost_days == 0);
     }
     return ok ? 0 : 1;
 }

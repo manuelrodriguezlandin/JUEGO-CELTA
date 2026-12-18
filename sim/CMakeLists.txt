@@ -24,6 +24,7 @@ add_library(galsim_core STATIC
   src/conflict_data.cpp
   src/neighbours.cpp
   src/conflicts.cpp
+  src/conflicts_defence.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -166,6 +167,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
     tests/test_conflicts.cpp
+    tests/test_defence.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

@@ -50,6 +50,11 @@ bool any(const std::array<std::int32_t, food_code::kSpecies>& heads) {
     return std::any_of(heads.begin(), heads.end(), [](std::int32_t n) { return n > 0; });
 }
 
+// Stage 4a: whether a conflict carries something of the block's third part.
+bool marked(const Conflict& c) {
+    return any(c.chased) || c.talked || c.thieves != 0 || c.life;
+}
+
 }  // namespace
 
 ConflictSystem::ConflictSystem(ConflictData data, const FoodSystem* food, const NeighbourSystem* neighbours,
@@ -84,6 +89,10 @@ bool ConflictSystem::enable(World& world, SettlementId settlement, SettlementId 
     transfers_.clear();
     fame_.fill(0);
     forced_.clear();
+    chases_.clear();
+    wounds_.clear();
+    neighbour_deaths_.fill(0);
+    mortal_.clear();
     recompute_distrust(world.days_elapsed());
     refresh_open(world.days_elapsed());
     return true;
@@ -256,6 +265,18 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::step_weights(const W
         if (character == 2) apply(kFactorCautious);
     }
     if (c.scale != conflict_scale::kA && winter(month_of(world.date().day_of_year))) apply(kFactorWinterFar);
+    // Stage 4a (P765, P772, P784): talked in the encounter, a thief's death,
+    // and the strength of the parties (only with the neighbours on).
+    if (c.talked) apply(kFactorTalked);
+    if (c.thieves == 1) apply(kFactorThieves);
+    if (c.thieves == 2) apply(kFactorThievesLate);
+    if (defence_on() && c.house != kNobody) {
+        const auto [complains, other] = strengths(world, c);
+        const ConflictParams& p = data_.params;
+        if (complains > Fixed::zero() && complains >= other * p.strength_advantage) apply(kFactorStrongerComplainant);
+        const Fixed strong = c.inside() ? p.strong_a : p.strong_bc;
+        if (complains >= strong && other >= strong) apply(kFactorBothStrong);
+    }
     if (c.mediator != conflict_value::kNoNeighbour) {
         w[kCompensation] = w[kCompensation] * data_.params.neighbour_mediation;
         w[kAgreement] = w[kAgreement] * data_.params.neighbour_mediation;
@@ -473,6 +494,7 @@ bool ConflictSystem::close_test_conflict(World& world, std::uint32_t id, std::ui
     std::vector<Conflict> spawned = std::move(spawn_);
     spawn_.clear();
     for (Conflict& c : spawned) open_conflict(world, std::move(c));
+    flush_life(world);
     refresh_open(world.days_elapsed());
     refresh_aside(world);
     return true;
@@ -575,7 +597,7 @@ void ConflictSystem::step(World& world, Conflict& c) {
 void ConflictSystem::settle_theft(World& world, Conflict& c, std::uint8_t outcome, Rng& rng) {
     using namespace conflict_code;
     const ConflictParams& p = data_.params;
-    const bool all = outcome == kAgreement || outcome == kCompensation;
+    const bool all = outcome == kAgreement || outcome == kCompensation || outcome == kRecovered;
     const bool half = outcome == kFight;
     for (const ConflictClaim& claim : c.claims) {
         std::array<std::int32_t, food_code::kSpecies> back{};
@@ -626,7 +648,9 @@ void ConflictSystem::settle_theft(World& world, Conflict& c, std::uint8_t outcom
     }
     // P712: the fame before that neighbour.
     const NeighbourParams& np = neighbours_->neighbours().params;
-    if (outcome == kAgreement || outcome == kCompensation || outcome == kFight) fame_[c.neighbour] += np.fame_up;
+    if (outcome == kAgreement || outcome == kCompensation || outcome == kFight || outcome == kRecovered) {
+        fame_[c.neighbour] += np.fame_up;
+    }
     if (outcome == kFadeAway || outcome == kBreak) fame_[c.neighbour] -= np.fame_down;
 }
 
@@ -722,7 +746,10 @@ void ConflictSystem::close(World& world, Conflict& c, std::uint8_t outcome) {
     const bool ours = c.house != kNobody;
     const bool stolen = c.cause == kCauseTheft || c.cause == kCauseRevenge;
     if (ours && c.ours_complain && c.cause == kCauseTheft) settle_theft(world, c, outcome, rng);
-    if (ours && !c.ours_complain && c.cause == kCauseRevenge && outcome == kCompensation) pay_revenge(world, c);
+    if (ours && c.life) settle_life(world, c, outcome);
+    if (ours && !c.life && !c.ours_complain && c.cause == kCauseRevenge && outcome == kCompensation) pay_revenge(world, c);
+    // Stage 4a: a fight of M3 brings wounds (§16.1.8).
+    if (outcome == kFight) fight_wounds(world, c, rng);
     if (ours && !stolen) settle_inside(world, c, outcome);
     if (outcome == kLeaves) leave(world, c, leaver);
     if (!ours && c.cause == kCauseTheft && (outcome == kFadeAway || outcome == kOath || outcome == kBreak)) {
@@ -739,7 +766,7 @@ void ConflictSystem::close(World& world, Conflict& c, std::uint8_t outcome) {
         return static_cast<std::int32_t>(g ? rng.uniform_int(p.forget_grave_years_min, p.forget_grave_years_max)
                                            : rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max));
     };
-    const std::int32_t distrust = data_.outcomes[outcome].distrust;
+    const std::int32_t distrust = data_.outcomes[after_clash_ && outcome == kRecovered ? kFight : outcome].distrust;
     if (c.inside()) {
         if (distrust > 0) add_house_grudge(c.house, c.accused, distrust, today, years(grave), c.id);
     } else {
@@ -750,7 +777,7 @@ void ConflictSystem::close(World& world, Conflict& c, std::uint8_t outcome) {
         // P714: the account stays open for the light forgetting.
         accounts_.push_back(OpenAccount{a, b, today + static_cast<std::int64_t>(years(false)) * kDaysPerYear});
     }
-    if (outcome == kFight && !stolen) {
+    if (outcome == kFight && (!stolen || c.inside())) {
         // P727: the other party opens one against the first, for insults,
         // honour and fights, with the same weight.
         Conflict r;
@@ -856,12 +883,18 @@ void ConflictSystem::refresh_open(std::int64_t today) {
             open_pair_[b][a] = true;
         }
     };
+    motive_open_ = false;
     for (const std::uint32_t id : open_) {
-        if (conflicts_[id - 1].inside()) continue;
-        const auto [a, b] = pair_of(conflicts_[id - 1]);
+        const Conflict& c = conflicts_[id - 1];
+        if (c.inside()) continue;
+        const auto [a, b] = pair_of(c);
         mark(a, b);
+        if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain) motive_open_ = true;
     }
-    for (const OpenAccount& acc : accounts_) mark(acc.a, acc.b);
+    for (const OpenAccount& acc : accounts_) {
+        mark(acc.a, acc.b);
+        if (acc.a == conflict_value::kNoNeighbour) motive_open_ = true;
+    }
 }
 
 // ------------------------------------------------------------------ the day
@@ -872,10 +905,17 @@ void ConflictSystem::on_day(World& world) {
     transfers_.clear();
     fame_.fill(0);
     forced_.clear();
+    wounds_.clear();
+    neighbour_deaths_.fill(0);
     outputs_day_ = today;
     if (day_of_month(world.date().day_of_year) == 1) recompute_distrust(today);
     std::erase_if(links_, [today](const Link& l) { return l.day < today - 1; });
     if (neighbours_ != nullptr && neighbours_->enabled()) read_thefts(world);
+    // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
+    if (defence_on()) {
+        resolve_chases(world);
+        read_deaths(world);
+    }
     inside_triggers(world);
     std::vector<std::uint32_t> due;
     for (const std::uint32_t id : open_) {
@@ -886,6 +926,9 @@ void ConflictSystem::on_day(World& world) {
     std::vector<Conflict> spawned = std::move(spawn_);
     spawn_.clear();
     for (Conflict& c : spawned) open_conflict(world, std::move(c));
+    flush_life(world);
+    // Stage 4a: tonight's thefts against us, the party of tomorrow.
+    if (defence_on()) plan_chases(world);
     refresh_open(today);
     refresh_aside(world);
 }
@@ -1738,6 +1781,47 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
         h = hash_mix(h, zone_slots_[i]);
         h = hash_mix(h, wood_slots_[i]);
     }
+    // Stage 4a, only when there is something (the hashes without it do not change).
+    if (defence_state()) {
+        const auto i64 = [](std::int64_t v) { return static_cast<std::uint64_t>(v); };
+        for (const Conflict& c : conflicts_) {
+            if (!marked(c)) continue;
+            h = hash_mix(h, c.id);
+            for (const std::int32_t n : c.chased) h = hash_mix(h, i64(n));
+            h = hash_mix(h, c.talked ? 1U : 0U);
+            h = hash_mix(h, c.thieves);
+            h = hash_mix(h, c.life ? 1U : 0U);
+        }
+        h = hash_mix(h, chases_.size());
+        for (const Chase& c : chases_) {
+            for (const std::int64_t v : {c.theft_day, c.origin, std::int64_t{c.house}, std::int64_t{c.neighbour},
+                                         std::int64_t{c.thieves}, std::int64_t{c.heard}, std::int64_t{c.mode},
+                                         std::int64_t{c.encounter}, std::int64_t{c.gather}, std::int64_t{c.ordered},
+                                         std::int64_t{c.can}, std::int64_t{c.leader}, std::int64_t{c.delay},
+                                         std::int64_t{c.slots}}) {
+                h = hash_mix(h, i64(v));
+            }
+            for (const std::int32_t n : c.heads) h = hash_mix(h, i64(n));
+            h = hash_mix(h, c.members.size());
+            for (const PersonId q : c.members) h = hash_mix(h, q);
+        }
+        h = hash_mix(h, wounds_.size());
+        for (const WoundOut& w : wounds_) {
+            for (const std::int64_t v : {std::int64_t{w.person}, std::int64_t{w.type}, std::int64_t{w.days},
+                                         std::int64_t{w.bed_days}, std::int64_t{w.infected}, w.die_day,
+                                         std::int64_t{w.conflict}}) {
+                h = hash_mix(h, i64(v));
+            }
+        }
+        for (const std::int32_t n : neighbour_deaths_) h = hash_mix(h, i64(n));
+        h = hash_mix(h, mortal_.size());
+        for (const MortalWound& m : mortal_) {
+            for (const std::int64_t v : {std::int64_t{m.person}, std::int64_t{m.neighbour}, std::int64_t{m.other}, m.die_day,
+                                         std::int64_t{m.conflict}}) {
+                h = hash_mix(h, i64(v));
+            }
+        }
+    }
     return h;
 }
 
@@ -1861,6 +1945,64 @@ void ConflictSystem::save(Writer& out) const {
         out.u16(zone_slots_[i]);
         out.u16(wood_slots_[i]);
     }
+    // The third part (stage 4a, ADR 0063 §16): only when it says something.
+    if (!defence_state()) return;
+    std::uint32_t n_marked = 0;
+    for (const Conflict& c : conflicts_) n_marked += marked(c) ? 1U : 0U;
+    out.u32(n_marked);
+    for (const Conflict& c : conflicts_) {
+        if (!marked(c)) continue;
+        out.u32(c.id);
+        for (const std::int32_t n : c.chased) out.i32(n);
+        out.boolean(c.talked);
+        out.u8(c.thieves);
+        out.boolean(c.life);
+    }
+    out.u32(static_cast<std::uint32_t>(chases_.size()));
+    for (const Chase& c : chases_) {
+        out.i64(c.theft_day);
+        out.i64(c.origin);
+        out.u32(c.house);
+        out.u8(c.neighbour);
+        for (const std::int32_t n : c.heads) out.i32(n);
+        out.u8(c.thieves);
+        out.boolean(c.heard);
+        out.u8(c.mode);
+        out.u8(c.encounter);
+        out.u8(c.gather);
+        out.boolean(c.ordered);
+        out.boolean(c.can);
+        out.u32(c.leader);
+        out.u32(static_cast<std::uint32_t>(c.members.size()));
+        for (const PersonId q : c.members) out.u32(q);
+        out.u8(c.delay);
+        out.u8(c.slots);
+    }
+    out.u32(static_cast<std::uint32_t>(wounds_.size()));
+    for (const WoundOut& w : wounds_) {
+        out.u32(w.person);
+        out.u8(w.type);
+        out.i32(w.days);
+        out.i32(w.bed_days);
+        out.boolean(w.infected);
+        out.i64(w.die_day);
+        out.u32(w.conflict);
+    }
+    for (const std::int32_t n : neighbour_deaths_) out.i32(n);
+    out.u32(static_cast<std::uint32_t>(mortal_.size()));
+    for (const MortalWound& m : mortal_) {
+        out.u32(m.person);
+        out.u8(m.neighbour);
+        out.u32(m.other);
+        out.i64(m.die_day);
+        out.u32(m.conflict);
+    }
+}
+
+bool ConflictSystem::defence_state() const noexcept {
+    return !chases_.empty() || !wounds_.empty() || !mortal_.empty() ||
+           std::any_of(neighbour_deaths_.begin(), neighbour_deaths_.end(), [](std::int32_t n) { return n != 0; }) ||
+           std::any_of(conflicts_.begin(), conflicts_.end(), [](const Conflict& c) { return marked(c); });
 }
 
 bool ConflictSystem::load(Reader& in) {
@@ -1885,6 +2027,11 @@ bool ConflictSystem::load(Reader& in) {
         transfers_.clear();
         fame_.fill(0);
         forced_.clear();
+        chases_.clear();
+        wounds_.clear();
+        neighbour_deaths_.fill(0);
+        mortal_.clear();
+        life_spawn_.clear();
         distrust_day_ = -1;
         recompute_distrust(0);
         refresh_open(0);
@@ -2114,7 +2261,106 @@ bool ConflictSystem::load(Reader& in) {
             wood_slots[id - 1] = w;
         }
     }
+    // The third part (stage 4a); a 3b block ends before it.
+    std::vector<Chase> chases;
+    std::vector<WoundOut> wounds;
+    std::array<std::int32_t, neighbour_code::kCount> deaths{};
+    std::vector<MortalWound> mortal;
+    if (!in.at_end()) {
+        const std::uint32_t n_marked = in.u32();
+        if (!in.ok() || n_marked > count || n_marked > in.remaining() / 24) return false;
+        std::uint32_t last = 0;
+        for (std::uint32_t i = 0; i < n_marked; ++i) {
+            const std::uint32_t id = in.u32();
+            if (!in.ok() || id <= last || id > count) return false;
+            last = id;
+            Conflict& c = conflicts[id - 1];
+            for (std::int32_t& n : c.chased) {
+                n = in.i32();
+                if (!in.ok() || n < 0 || !heads_ok(n)) return false;
+            }
+            c.talked = in.boolean();
+            c.thieves = in.u8();
+            c.life = in.boolean();
+            if (!in.ok() || c.thieves > 2 || (c.life && c.weight != conflict_code::kWeights)) return false;
+        }
+        const std::uint32_t n_chases = in.u32();
+        if (!in.ok() || n_chases > 64 || n_chases > in.remaining() / 40) return false;
+        chases.resize(n_chases);
+        for (Chase& c : chases) {
+            c.theft_day = in.i64();
+            c.origin = in.i64();
+            c.house = in.u32();
+            c.neighbour = in.u8();
+            for (std::int32_t& n : c.heads) {
+                n = in.i32();
+                if (!in.ok() || n < 0 || n > 255) return false;
+            }
+            c.thieves = in.u8();
+            c.heard = in.boolean();
+            c.mode = in.u8();
+            c.encounter = in.u8();
+            c.gather = in.u8();
+            c.ordered = in.boolean();
+            c.can = in.boolean();
+            c.leader = in.u32();
+            const std::uint32_t members = in.u32();
+            if (!in.ok() || c.theft_day < 0 || c.theft_day > kMaxDay || c.origin < 0 || c.house == kNobody ||
+                c.house > kMaxPeople || c.neighbour >= neighbour_code::kCount || c.mode > chase_code::kLeave ||
+                c.encounter > chase_code::kUnsaid || c.leader > kMaxPeople || members > 64 || members > in.remaining() / 4) {
+                return false;
+            }
+            c.members.resize(members);
+            for (PersonId& q : c.members) {
+                q = in.u32();
+                if (!in.ok() || q == kNobody || q > kMaxPeople) return false;
+            }
+            c.delay = in.u8();
+            c.slots = in.u8();
+            if (!in.ok() || c.delay > 8 || c.slots > 3) return false;
+        }
+        const std::uint32_t n_wounds = in.u32();
+        if (!in.ok() || n_wounds > 4096 || n_wounds > in.remaining() / 26) return false;
+        wounds.resize(n_wounds);
+        for (WoundOut& w : wounds) {
+            w.person = in.u32();
+            w.type = in.u8();
+            w.days = in.i32();
+            w.bed_days = in.i32();
+            w.infected = in.boolean();
+            w.die_day = in.i64();
+            w.conflict = in.u32();
+            if (!in.ok() || w.person == kNobody || w.person > kMaxPeople || w.type >= war_code::kWounds || w.days < 0 ||
+                w.days > 3650 || w.bed_days < 0 || w.bed_days > w.days || w.die_day < -1 || w.die_day > kMaxDay ||
+                w.conflict > count) {
+                return false;
+            }
+        }
+        for (std::int32_t& n : deaths) {
+            n = in.i32();
+            if (!in.ok() || n < 0 || n > 255) return false;
+        }
+        const std::uint32_t n_mortal = in.u32();
+        if (!in.ok() || n_mortal > 4096 || n_mortal > in.remaining() / 21) return false;
+        mortal.resize(n_mortal);
+        for (MortalWound& m : mortal) {
+            m.person = in.u32();
+            m.neighbour = in.u8();
+            m.other = in.u32();
+            m.die_day = in.i64();
+            m.conflict = in.u32();
+            if (!in.ok() || m.person == kNobody || m.person > kMaxPeople || !code_or_none(m.neighbour) ||
+                m.other > kMaxPeople || m.die_day < 0 || m.die_day > kMaxDay || m.conflict > count) {
+                return false;
+            }
+        }
+    }
     if (!in.ok() || !in.at_end()) return false;
+    chases_ = std::move(chases);
+    wounds_ = std::move(wounds);
+    neighbour_deaths_ = deaths;
+    mortal_ = std::move(mortal);
+    life_spawn_.clear();
     enabled_ = true;
     settlement_ = settlement;
     enabled_day_ = enabled_day;

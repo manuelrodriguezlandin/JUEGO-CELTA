@@ -207,6 +207,12 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.conflicts->set_needs(setup.needs);
     setup.agenda->set_conflicts(setup.conflicts);
     setup.construction->set_conflicts(setup.conflicts);
+    // 4a (ADR 0063 §16): the party's hunting, the wounds, the violent deaths
+    // and the trust cost of «Atentos».
+    setup.conflicts->set_skills(setup.skills);
+    setup.needs->set_conflicts(setup.conflicts);
+    setup.demography->set_conflicts(setup.conflicts);
+    setup.assembly->set_neighbours(setup.neighbours);
     return setup;
 }
 

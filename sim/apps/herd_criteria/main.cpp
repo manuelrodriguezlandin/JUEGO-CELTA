@@ -123,6 +123,7 @@ struct Game {
     std::array<std::int64_t, kS> short_of_food{};
     double wed_net = 0;  // G5: sum of (dowries out - in) / castro's herd that day
     std::array<double, kS> species_per_mouth{};  // G7: per mouth over the level at the end
+    std::array<double, kS> end_species{};        // W17: expected heads at the end
     // G9: the castro's last autumn per species (0 as always, 1 rebuilt, 2
     // surplus) and the rebuilt -> surplus cases.
     std::array<int, kS> last_autumn{};
@@ -375,6 +376,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     }
     const std::vector<HouseFood> last = food.houses(world, castro);
     g.end = weight(last);
+    g.end_species = species(last);
     g.per_mouth = weighted_to_level(last, food, castro);
     g.species_per_mouth = to_level(last, food, castro);
     g.empty = last.empty();
@@ -579,6 +581,7 @@ int main(int argc, char** argv) {
     std::string_view only;
     std::int64_t g10_games = 200;
     std::int64_t neighbour_seeds = -1;  // P761: 300 unless given
+    bool w17 = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         if (a == "--semillas" && i + 1 < argc) {
@@ -595,11 +598,13 @@ int main(int argc, char** argv) {
             only = argv[++i];
         } else if (a == "--g10" && i + 1 < argc) {
             g10_games = std::atoll(argv[++i]);
+        } else if (a == "--w17") {
+            w17 = true;
         } else if (a == "--semillas-vecinos" && i + 1 < argc) {
             neighbour_seeds = std::atoll(argv[++i]);
         } else {
             std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos] [--sin-conflictos] "
-                                 "[--solo base|vecinos|corte|anuncio] [--g10 N] [--semillas-vecinos N]\n");
+                                 "[--solo base|vecinos|corte|anuncio] [--g10 N] [--semillas-vecinos N] [--w17]\n");
             return 2;
         }
     }
@@ -711,23 +716,21 @@ int main(int argc, char** argv) {
             if (n == 0) low = 0.0;
             std::printf(" %s %.1f · %.1f (semilla %llu) · %lld;", kNames[k], 100.0 * mean, 100.0 * low,
                         static_cast<unsigned long long>(low_seed), static_cast<long long>(under));
-            // G7 whole waits for stage 4 (P719): shown, not checked.
-            g7.push_back(std::string("G7 con vecinos, ") + kNames[k] + " por boca (media >= 50 %, ninguna < 25 %): " +
-                         (n > 0 && mean >= 0.5 && low >= 0.25 ? "cumple" : "no cumple aún (etapa 4)"));
+
             // G7-3 (P719): what the claim of stage 3a fixes alone.
             if (!g_no_conflicts) {
-                // P761: with the conflicts of stage 3b, until the pursuit
-                // (stage 4) brings it back to <= 9 of 300; judged on 300 games,
-                // a smaller set only warns.
+                // Stage 4a (P761, ADR 0063 §16.6): G7 whole, with the chase and
+                // «Atentos»: <= 9 of 300 below 25 %, mean >= 60 %, none < 10 %;
+                // judged on 300 games, a smaller set only warns.
                 if (n >= 300) {
-                    verdicts.emplace_back(std::string("G7-3 ") + kNames[k] +
-                                              " por boca con conflictos (<= 5 % de las partidas < 25 %, media >= 60 %, "
-                                              "ninguna < 10 %; provisional hasta la persecución, etapa 4)",
+                    verdicts.emplace_back(std::string("G7 ") + kNames[k] +
+                                              " por boca con vecinos y persecución (<= 9 de 300 partidas < 25 %, media >= 60 %, "
+                                              "ninguna < 10 %)",
                                           mean >= 0.60 && low >= 0.10 &&
-                                              static_cast<double>(under) <= 0.05 * static_cast<double>(n));
-                } else if (static_cast<double>(under) > 0.08 * static_cast<double>(n)) {
-                    g7.push_back(std::string("AVISO G7-3 ") + kNames[k] + ": " + std::to_string(under) + " de " +
-                                 std::to_string(n) + " partidas < 25 % (más de 8 de 100; se juzga con 300, P761)");
+                                              static_cast<double>(under) <= 0.03 * static_cast<double>(n));
+                } else if (static_cast<double>(under) > 0.03 * static_cast<double>(n)) {
+                    g7.push_back(std::string("AVISO G7 ") + kNames[k] + ": " + std::to_string(under) + " de " +
+                                 std::to_string(n) + " partidas < 25 % (más de 3 de 100; se juzga con 300, P761)");
                 }
             } else if (k == food_code::kCattle) {
                 verdicts.emplace_back("G7-3 vacas por boca con reclamación (media >= 55 %, <= 3 partidas de 100 < 25 %)",
@@ -758,6 +761,31 @@ int main(int argc, char** argv) {
         std::printf("\n");
         add_rebounds(games);
         std::printf("\n");
+        if (w17) {
+            // W17 (ADR 0063 §16.6): the same seeds without neighbours, the
+            // same years; heads at the end with / without, summed.
+            std::vector<Game> bare;
+            for (std::int64_t i = 1; i <= neighbour_seeds; ++i) {
+                Game g;
+                g.seed = static_cast<std::uint64_t>(i);
+                if (!play(static_cast<std::uint64_t>(i), years, Mode::kBase, g)) return 1;
+                bare.push_back(std::move(g));
+            }
+            double with_cattle = 0, without_cattle = 0, with_all = 0, without_all = 0;
+            for (std::size_t i = 0; i < games.size() && i < bare.size(); ++i) {
+                with_cattle += games[i].end_species[food_code::kCattle];
+                without_cattle += bare[i].end_species[food_code::kCattle];
+                with_all += games[i].end;
+                without_all += bare[i].end;
+            }
+            const double cattle = without_cattle > 0 ? 100.0 * with_cattle / without_cattle : 0.0;
+            const double all = without_all > 0 ? 100.0 * with_all / without_all : 0.0;
+            std::printf("  W17 a %d años, con vecinos frente a la misma semilla sin ellos: vacas %.1f %%, cabezas (vacas x3) %.1f %% "
+                        "(>= 70)\n\n",
+                        years, cattle, all);
+            verdicts.emplace_back("W17 ganado con vecinos y persecución frente a sin vecinos (>= 70 % vacas y cabezas)",
+                                  cattle >= 70.0 && all >= 70.0);
+        }
     }
     if (run_cut) {
         std::vector<Game> games;

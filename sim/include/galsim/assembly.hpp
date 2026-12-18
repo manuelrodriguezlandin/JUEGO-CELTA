@@ -56,6 +56,7 @@ namespace galsim {
 class DemographySystem;
 class ConstructionSystem;
 class FoodSystem;
+class NeighbourSystem;
 class PrestigeSystem;
 
 namespace assembly_code {
@@ -356,6 +357,9 @@ public:
     // The command (ADR 0062, may be null): its trust offset is added to the
     // houses' trust (vote, trust_of) and it allows imposing a lost vote (751).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // Stage 4a of C1 (may be null): «Atentos» set by the player costs trust
+    // after its idle days without a motive (P767, AT2).
+    void set_neighbours(const NeighbourSystem* neighbours) noexcept { neighbours_ = neighbours; }
     // A lost proposal (postponed or declined) of `settlement` that can still be
     // imposed today: voted this season, not imposed yet. Null if none.
     const AssemblyDecision* imposable(const World& world, OrderId order) const noexcept;
@@ -392,6 +396,7 @@ private:
     const FoodSystem* food_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const PrestigeSystem* prestige_ = nullptr;
+    const NeighbourSystem* neighbours_ = nullptr;
     std::int32_t effective_trust(std::int32_t base, PersonId head) const noexcept;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id

@@ -36,6 +36,7 @@
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/conflicts.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/conflict_data.hpp"
@@ -1039,7 +1040,7 @@ namespace {
 
 // With the neighbours (B and C, and A) or only the causes inside (3b), the
 // last with a house set aside and a boundary marked.
-void corrupt_conflict_blocks(bool neighbours) {
+void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = true;
@@ -1067,12 +1068,21 @@ void corrupt_conflict_blocks(bool neighbours) {
         return false;
     };
     for (int d = 0; d < 8 * 365 && !(open() && setup.conflicts->conflicts().size() >= 3); ++d) original.step_days(1);
+    // Stage 4a: until somebody is healing a wound (the needs' new part) and a
+    // party has been out (or ten years more).
+    bool chased = false;
+    for (int d = 0; defence && d < 10 * 365 && (setup.needs->wounds().empty() || !chased); ++d) {
+        original.step_days(1);
+        chased = chased || !setup.conflicts->chases().empty();
+    }
+    if (defence) REQUIRE(!setup.needs->wounds().empty());
     REQUIRE(setup.conflicts->has_state());
     CHECK(open());
     const std::vector<std::byte> save = original.save();
 
-    // The conflicts are the last blob: u32 name length, the name, u64 size, then its block.
-    const std::string name(setup.conflicts->name());
+    // The conflicts are the last blob: u32 name length, the name, u64 size,
+    // then its block (with the defence, from the needs' blob on).
+    const std::string name(defence ? setup.needs->name() : setup.conflicts->name());
     std::vector<std::byte> tag(4 + name.size());
     put_le(tag, 0, name.size(), 4);
     for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
@@ -1125,6 +1135,10 @@ TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063
 
 TEST_CASE("Corrupt conflict blocks with the causes inside are rejected or still run (ADR 0063 §12)") {
     corrupt_conflict_blocks(false);
+}
+
+TEST_CASE("Corrupt wounds and chases of stage 4a are rejected or still run (ADR 0063 §16)") {
+    corrupt_conflict_blocks(true, true);
 }
 
 TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)") {

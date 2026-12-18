@@ -35,7 +35,7 @@
       "entrega": "G1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Vigía al anochecer, ganado de noche junto a las casas, nadie solo lejos (P608): detección +30 puntos, robos ×0,7, −10 % de pasto; tras 30 días sin motivo, −1 de confianza por casa y semana. guerra.md §4.1 y §9.1.4 (P459, P608)."
+      "nota": "Vigía al anochecer junto al encierro del ganado (croa, con vista; P778); el ganado se recoge antes y sale más tarde, y no se queda en el monte (pasto 0,9, P779); nadie solo lejos (P608): detección +30 puntos, robos ×0,7. Coste de confianza solo si la pone el jugador sin motivo (ADR 0063 §16.1)."
     },
     {
       "id": "en_peligro",
@@ -217,11 +217,11 @@
       "dias_max": 42,
       "rendimiento": 0,
       "cama": true,
-      "infeccion": 0,
+      "infeccion": 0.15,
       "secuela": 0.2,
-      "infeccion_dias": 1,
+      "infeccion_dias": 1.5,
       "infeccion_cama_dias": 0,
-      "secuela_infectada": 0.2,
+      "secuela_infectada": 0.35,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
       "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
@@ -365,7 +365,7 @@
       "id": "alcance_base",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.8,
+      "valor": 0.6,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
       "nota": "Alcanzar a los ladrones saliendo ya (80 %, P608)."
@@ -374,7 +374,7 @@
       "id": "alcance_franja",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.2,
+      "valor": 0.25,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
       "nota": "Se resta por cada franja de retraso."
@@ -783,6 +783,168 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
       "nota": "Prestigio si vuelve bien."
+    },
+    {
+      "id": "alcance_lejos",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Alcance que suma la distancia de su tierra: cuanto más lejos, más tiempo para alcanzarlos (P763). Etapa 4a: 0,25 → 0,15 por W14 (con 0,25, «ya» con aviso contra la comarca los alcanzaba el 73 %)."
+    },
+    {
+      "id": "alcance_lejos_minutos",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 120,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Minutos a pie desde los que alcance_lejos cuenta entero (P763)."
+    },
+    {
+      "id": "juntar_retraso",
+      "tipo": "parametro",
+      "unidad": "franjas",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Franjas que suma juntar gente antes de salir (P764)."
+    },
+    {
+      "id": "juntar_defecto",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Los que salen al juntar si nadie dice otra cosa (P764)."
+    },
+    {
+      "id": "peligro_lejos_minutos",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 90,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Con el vecino más lejos, la partida está fuera también por la tarde (P764)."
+    },
+    {
+      "id": "pelear_minimo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Quien encabeza, ni audaz ni prudente, pelea si nuestra fuerza llega a esto por la suya (P765)."
+    },
+    {
+      "id": "animo_asalto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ánimo que pierde un lado en cada asalto, por la fuerza del otro entre la suya (P766)."
+    },
+    {
+      "id": "animo_azar",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Azar del ánimo perdido en un asalto: ×(1 ± esto) (P766)."
+    },
+    {
+      "id": "herida_asalto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.06,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Probabilidad de quedar herido en un asalto, por la fuerza del otro entre la suya (P766)."
+    },
+    {
+      "id": "herida_asalto_tope",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Tope de la razón de fuerzas para las heridas de un asalto (P766)."
+    },
+    {
+      "id": "atentos_auto_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 45,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Días de «Atentos» sola tras un robo o una venganza contra nosotros; cada motivo nuevo alarga el plazo (P768)."
+    },
+    {
+      "id": "infeccion_curar_nivel",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Nivel de curar de alguien del castro desde el que la infección baja (P781)."
+    },
+    {
+      "id": "infeccion_curar_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "La infección con alguien que sabe curar: la biblia da un 30 % de rebaja con la habilidad máxima (P781; Iria, §16.7)."
+    },
+    {
+      "id": "muerte_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Una herida mortal mata a los días (P770)."
+    },
+    {
+      "id": "muerte_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem."
+    },
+    {
+      "id": "muerte_camino",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Parte de las heridas mortales que matan el mismo día, «de camino» (P783)."
+    },
+    {
+      "id": "alcance_cerca_minutos",
+      "tipo": "parametro",
+      "unidad": "minutos",
+      "valor": 45,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Vecino muy cerca: con retraso, ya están en su tierra (P782)."
+    },
+    {
+      "id": "alcance_cerca_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Alcance con retraso y vecino a menos de alcance_cerca_minutos (P782)."
     }
   ]
 }

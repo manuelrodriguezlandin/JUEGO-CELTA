@@ -129,6 +129,7 @@ inline constexpr std::int64_t kRespiratory = 4; // mal de pecho (needs.hpp, ADR 
 inline constexpr std::int64_t kViolence = 5;    // reserved: a wound or a fight (C1 + G1, ADR 0063, P599)
 }  // namespace death_cause
 
+class ConflictSystem;
 class NeedsSystem;
 
 class DemographySystem final : public System {
@@ -167,6 +168,9 @@ public:
     // the person gets a new day from the life table, conditional on being
     // alive today. The background mortality of each band is then x (1 - share).
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // Stage 4a of C1 (may be null): the mortal wounds die on their day, and
+    // their expected share is let off the background (P770).
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
 
     static constexpr std::int64_t kNever = INT64_MAX;
 
@@ -195,6 +199,7 @@ private:
     std::int64_t spread_days(World& world, std::uint64_t tag, PersonId id, Fixed months) const;
     void redraw_death(World& world, PersonId id);
     const NeedsSystem* needs_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
 
     struct Union {
         PersonId woman = kNobody;

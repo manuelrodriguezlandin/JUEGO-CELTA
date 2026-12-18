@@ -60,6 +60,7 @@
 
 namespace galsim {
 
+class ConflictSystem;
 class ConstructionSystem;
 class DemographySystem;
 class FoodSystem;
@@ -427,6 +428,34 @@ public:
     // that the mal de pecho already gives in a castro with health, 0 elsewhere.
     Fixed respiratory_share(SettlementId settlement, std::int64_t age_years) const noexcept;
 
+    // ---- stage 4a of C1 (ADR 0063 §16.1.8, P780-P783)
+    // The conflicts (may be null): the wounds of yesterday's clash or fight
+    // are taken this morning; a wound lowers the work (war_code wounds'
+    // trabajo) and keeps in bed its first days; a mortal one keeps in bed
+    // until the demography records the death (ConflictSystem::mortal()).
+    // «vigilar_noche» costs half a night; whoever went out at night with a
+    // party has their night as awake (the night before the party's day).
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    struct WoundState {
+        PersonId person = kNobody;
+        std::uint8_t type = 0;       // war_code::kBlow...
+        std::int32_t days = 0;       // left until healed
+        std::int32_t bed_days = 0;   // left in bed
+        bool infected = false;
+        std::uint32_t conflict = 0;
+        friend bool operator==(const WoundState&, const WoundState&) = default;
+    };
+    // The wounds being healed (ascending persons).
+    std::span<const WoundState> wounds() const noexcept { return wounds_; }
+    const WoundState* wound(PersonId id) const noexcept;
+    // Wounded (healing, or taken this morning, or mortal).
+    bool wounded(PersonId id) const noexcept;
+    // In bed by a wound (the agenda puts someone to care, like the mal de pecho).
+    bool wound_in_bed(PersonId id) const noexcept;
+    // The work factor of the level at `slot` of today, also after today's
+    // on_day (level_today), times the wound's: the strength of a party.
+    Fixed work_factor_today(const World& world, PersonId id, std::size_t slot) const noexcept;
+
     std::uint64_t state_hash() const noexcept override;
     void save(Writer& out) const override;
     bool load(Reader& in) override;
@@ -500,6 +529,12 @@ private:
     std::vector<PersonId> dying_;      // derived from the kDying flags (rebuilt after a load)
     std::int64_t orders_day_ = -1;     // the day of day_orders_ (never saved: a world is saved between days)
     std::vector<DayOrders> day_orders_;
+    // Stage 4a.
+    Fixed wound_factor(PersonId id) const noexcept;
+    void take_wounds(World& world);
+    const ConflictSystem* conflicts_ = nullptr;
+    std::vector<WoundState> wounds_;  // ascending persons; saved after the people only if not empty
+    std::uint8_t watch_activity_ = agenda_code::kNone;  // "vigilar_noche"
 };
 
 }  // namespace galsim
