@@ -55,7 +55,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **M2** (umbrales, encargo, 115 frases y revisión cruzada) y **M1** (encargo, revisión y respuesta) listos para programar; duelo de 3 días (P854–P856).
   - **0068:** Iria encuentra 25–30 mámoas a 3–5 km, petroglifos a 1 y 2 km y un menhir a 8 km; reutilización en el Hierro [DEBATIDO]; Roi diseña siete señales en el mapa y el «no» de «Eso es de los antiguos»; Iria apta con cambios.
   - **Sonido** de la etapa 4 y del monte, con dos muestras enviadas al director; **maqueta v8 y v9**, artefacto actualizado.
-- **Sigue:** integrar la 4a de Antía cuando pase las pruebas; Xoán, fondos de otoño e invierno y las señales en la maqueta; Uxía, retoques de la muestra de la quema. Ninguna pregunta abierta al director.
+- **Mediodía y primera tarde del 18 (10:40–14:30):**
+  - **Director:** pregunta si se puede tirar de Fable sin créditos normales → 0069 (sí, solo si no cuesta dinero; la tarea programada lo aplica). Pide las preguntas que tengamos → ronda 5/7/8 enviada, abierta. Anuncia que hoy empieza Unreal y pide una guía muy detallada; un pendrive no sirve en lugar del SSD.
+  - **Etapa 4a de C1 en main** (el robo se persigue): CF27 0,85 heridos por choque, W10 80,4 %, W4 0 de 200 partidas con 5 o más muertes, G7 de las cuatro especies; ctest debug 10/10 dos veces.
+  - **M2, charlas con tema de Una vida, en main** (ADR 0070, renumerada desde la 0069 de Antía): la primera mezcla empeoraba R2 y CH5 y no entró; la segunda cumple `--comprobar` y `--charla` (R2 1,65, CH5 0,73, CH1 89,3 %, QC7 73 de 73). La vida cuesta unos 205 ns por persona-día, anotado como excepción en 0041.
+  - **CI solo en main** (ADR 0071): la cola tenía 20 trabajos corriendo y 34 esperando; se cancelan 48.
+  - **Arreglos de la QA 1 de la 3b en main**; la escalera de «se va» como hecho (P934–P939) programada por Antía, pero QC2 sigue corto (0,10–0,20 casas por siglo; pide 0,3–2): vuelve a Roi.
+  - **Monumentos:** Iria revisa el mapa (§14) y P941; Xoán mueve el collado al ENE (P940) y pone la nota de Novedades; maqueta v10 actualizada.
+  - **Xoán:** `docs/guia-unreal-paso-a-paso.md` (458 líneas) y 12 términos nuevos en el glosario; enviada al director.
+  - **Breogán:** archiva el tablón (253 mensajes a `docs/tablon/archivo-2026-12.md`).
+- **Sigue:** QC2 (Roi, luego Antía) y la 4b; QA de M2 (Uxía) y M2b; monte M1; monumentos; E1. Abiertas al director: la ronda 5/7/8 y el arranque de Unreal en su PC.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
