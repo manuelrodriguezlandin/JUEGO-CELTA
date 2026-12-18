@@ -105,6 +105,7 @@ Un **conflicto** es un solo objeto para todas las escalas: la disputa entre dos 
 - Los porcentajes son el **reparto objetivo** de causas (equilibrio, sin fuente antigua): la simulación dispara las causas con su suceso, y se calibra para que salga ese reparto (CF2).
 - **El hambre** sube los robos y los daños (×2–3) y baja el perdón (Diodoro V 34, 6; Iria §9.6).
 - **Las fiestas** concentran las injurias: es donde se bebe y se compite (Estrabón III 3, 7, lectura del estudio; Tácito, *Germ.* 22, analogía: las riñas de los que beben acaban a menudo en «muertes y heridas»).
+- **Cómo se disparan en C1 (etapa 3b, P722–P733; ADR 0063 §12):** cada causa de dentro tiene su disparador concreto (el pastor del turno, el día de labrar, la fiesta, la muerte con ganado, la estación de turnos o de leña) y sus ritmos de partida; en la 3b no salen el hurto dentro, las parejas ni las causas C que no son robo, y el reparto A de «se va» baja al 0,5 % para cumplir CF7.
 
 ## 5. Cómo sigue su curso solo (sin el jugador)
 

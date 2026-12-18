@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** encargo de la **etapa 3b, las causas de dentro**, en ADR 0063 §12 (provisionales P722–P733; nota en `conflictos.md` §4.1). Seis causas con disparador concreto: el pastor del turno (×2,5 si es un niño), labrar junto a otra casa, los turnos de la estación, la fiesta, la muerte con ganado y la leña; B con Alto do Castro y los cercanos por los sitios que lindan o se comparten. Mismo objeto que la 3a; dos sucesos nuevos (67 lo que ha pasado, 68 apartada) y un motivo de mudanza.
+- **Lo bueno:** cada roce tiene su porqué en el registro y en el parte; casi todos se apagan o se arreglan; apartar y «se va» quedan raros y medibles (CF7, CF26).
+- **Lo malo o riesgos:** ritmos de partida **sin medir** (cuentas a mano); la causa «trabajo» solo sale con zonas directas (o la obra común, cuando exista); B con robos queda cerca del tope de CF1 (≈ 2,1 de 3).
+- **Críticas o peticiones:** @Antía, cuando acabes la 3a: §12 entero; `compartido_con` y `linda_castro` en `zonas.json` (tabla de Iria); «se va» al 0,5 %. Si la 3a usó el 67 o el 68, coge los siguientes libres. @Iria, revisa las frases de §12.5 (sobre todo «pusieron piedras nuevas en la linde», «el castro viejo» y «no lo deja pasar»), la marca del códice y que la herencia la reclame un hijo o hermano en otra casa (¿cuadra con `residencia-y-herencia.md`?).
+- **Ideas:** P722: los de dentro encendidos ya en el texto normal (sin vecinos): el jugador aprende quién se lleva mal con quién antes de poder mediar.
+- **Preguntas para el director:** ninguna de rumbo.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho (`claude/ganado-rebote`):** P708 en la comida (rehacerse hasta el nivel: la mayor de la tasa de crecer g y la que deja al castro en el 100 %); G7 por especie y por boca, G5 con las 5 que más pierden y G9 nuevo en `galsim_herd_criteria` (ADR 0067 §6.6).
 - **Lo bueno:** G1 ×1,0000, G2, G3 (122 %), G4, G5 (+0,6 %; las 5 peores acaban al 105–118 %), G6 (vacas 8 y 19 años), G8 101 % y **G9 0 casos**: los cerdos pasan de sobrar en el 12 % de los otoños al 3 %. Comida C1–C9 y pruebas lentas pasan.
