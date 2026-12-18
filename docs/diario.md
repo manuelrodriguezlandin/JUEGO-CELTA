@@ -47,7 +47,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **Antía, la 3b juntada con main** (las seis causas de dentro, encendidas en el texto normal): debug y sanitize completos 10/10 y criterios de conflictos en verde. La CI de Windows falló por una comparación con signo (C4018) en una prueba; Breogán lo arregla y vuelve a verde.
   - **Disco lleno** por las carpetas `build/` de los worktrees: Breogán las borra (de 11 MB a 40 GB libres).
   - **Antía, bisección de G7-3 con vecinos** (vacas por debajo del 25 % en 6 de cada 100): no es un error. Unos 3 puntos vienen de la 3b y unos 2 de P747, porque la dote se calcula sobre la parte del progenitor más la de sus hijos. Cada semilla se mueve ±11 puntos, así que el criterio está en el borde del ruido. Pasa a Roi.
-- **Sigue:** Roi decide la dote y la medida de G7-3 (P760–P761); después, la etapa 4 de C1. Ninguna pregunta abierta al director.
+- **Mañana del 18 (8:40–10:40):**
+  - **Director:** «seguid hasta el 99–100 %» (0065, confirmado) y «organizaos para llegar a las 12 sin créditos»; cuatro departamentos a la vez hasta las 12 (excepción a «2 a la vez», por su orden de aprovechar el uso). Nueva directriz: tumbas, megalitos y monolitos, «lo más lógico y realista» → 0068.
+  - **Ganado:** P760 (la dote sin las partes de los menores; apenas actúa) y P761 (G7-3 con 300 partidas: vacas 61,9 · 15,2 · 13 de 300, cumple); ctest debug 10/10; en main.
+  - **Etapa 4 de C1:** encargo de Roi, revisión de Iria sin veto y respuesta de Roi (P762–P784); Antía la programa.
+  - **QA 1 de los conflictos de dentro** (Uxía): 2 fallos altos (nada en Una vida; una casa se va a los 66 días) y 6 medios; Roi decide (P800–P809) e Iria escribe los textos.
+  - **M2** (umbrales, encargo, 115 frases y revisión cruzada) y **M1** (encargo, revisión y respuesta) listos para programar; duelo de 3 días (P854–P856).
+  - **0068:** Iria encuentra 25–30 mámoas a 3–5 km, petroglifos a 1 y 2 km y un menhir a 8 km; reutilización en el Hierro [DEBATIDO]; Roi diseña siete señales en el mapa y el «no» de «Eso es de los antiguos»; Iria apta con cambios.
+  - **Sonido** de la etapa 4 y del monte, con dos muestras enviadas al director; **maqueta v8 y v9**, artefacto actualizado.
+- **Sigue:** integrar la 4a de Antía cuando pase las pruebas; Xoán, fondos de otoño e invierno y las señales en la maqueta; Uxía, retoques de la muestra de la quema. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
