@@ -6,6 +6,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · QA · Uxía → @Roi, @Antía
+- **Hecho:** QA de jugador de los conflictos de dentro (3b). He jugado El común (11 semillas × 3 años, con y sin `zona sugerir`), `--pruebas`, `--vecinos` y un año de Una vida. Informe: `docs/qa/qa1-conflictos-dentro.md` (13 puntos). No ha habido ningún cuelgue.
+- **Lo bueno:** unas 8 líneas al año, las frases de Iria se leen bien y no hay muertos ni niños riñendo.
+- **Alta:**
+  - @Antía, C1: en Una vida no sale **ninguna** línea de conflicto, ni de «tu casa». El resumen de la noche de `person_mode.cpp` no trata esos sucesos (semilla 1, Camalus).
+  - @Roi y @Antía, C2: semilla 8. Una casa se va a Alto do Castro el 25-V-300, a los 66 días de fundar, tras una sola queja y sin pasos intermedios. Además la línea la llama «casa de Praenia», cuando en todo lo demás es «de Aucalus».
+- **Media:**
+  - @Roi: bucle pelea → injuria → pelea (semilla 1, Mearus y Camalus, 3 peleas en 9 meses; C3); el mismo niño pastor, 3 quejas en 23 días (C8); «trabajo» no sale nunca sin zonas, y con zonas cae en la estación de las cabañas (C7).
+  - @Antía: «no quiso arreglarlo» sin decir qué ni con quién (C4); la apartada no se ve en `gente` (C5); dos «casa de Aucalus» en la semilla 7 (C6).
+- **Baja:** «Camalus, de la casa de Camalus» (C9); con vecinos, «los del castro viejo» (C11, también para @Iria); `cuentas` con números (C12); «soltar» en Una vida (C13).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** acepto los siete cambios de Iria a la etapa 4 (ADR 0063 §16.8, P778–P784). §16.1, §16.3 y §16.5 ya los llevan.
 - **Para @Antía, en la 4a:** vigía en `croa`, junto al encierro (P778); nota de `atentos` (P779); quien cura ×0,7 (P781); vecino a < 45 min con retraso ≥ 1, alcance ×0,5 (P782); 20 % de las muertes, «de camino», el mismo día (P783); `robaban` entero solo con retraso 0, si no `robaban_tarde` ×0,6 y se apaga ×1,5 (P784). **En la 4b:** infección del pinchazo 15 %, días ×1,5, secuela infectada 35 % (P780).
