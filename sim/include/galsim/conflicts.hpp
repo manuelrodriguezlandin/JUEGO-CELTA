@@ -69,6 +69,14 @@
 // night, «robaban_tarde» later, P784). The strength of the parties weighs M1-M3
 // (P772).
 //
+// The leaving announced (ADR 0063 §18.9; P942-P946). On the first day of each
+// season, for each pair of houses of ours with a conflict closed within the
+// ladder's window and its ladder ripe, the house that would leave (P729)
+// talks of leaving with se_va_aviso_prob (event 69); on the first day of the
+// next season it leaves with se_va_aviso_marcha if the ladder is still open
+// and nothing stops it. A peace of the pair meanwhile cuts it. «Se va» of M3
+// stays as the other way.
+//
 // Off and stateless until enabled (FoundingOptions::conflicts; the
 // neighbours are optional since 3b): worlds without conflicts keep their
 // hashes. Registered the last, behind the neighbours. Determinism: integers
@@ -236,6 +244,28 @@ constexpr std::int64_t pack_heads(const std::array<std::int32_t, food_code::kSpe
     return static_cast<std::int64_t>(v | std::uint64_t{what} << 32 | static_cast<std::uint64_t>(m) << 40 |
                                      std::uint64_t{id & 0xFFFF} << 48);
 }
+// Event 69 (ADR 0063 §18.9): what happened to a warning (bits 0-7), the
+// ladder's kind (8-15; when warned, or when it ended), the warning's number
+// (16-31, low 16 bits) and the days from the ladder's last step (32-63; to
+// the warning or to the leaving).
+inline constexpr std::uint8_t kWarned = 0;   // the house talks of leaving
+inline constexpr std::uint8_t kWarnLeft = 1;  // and leaves (the second way of «se va», P943)
+inline constexpr std::uint8_t kWarnDropped = 2;  // the next season it stays: the draw, the ladder gone or an exclusion
+inline constexpr std::uint8_t kWarnPeace = 3;    // a peace between the two houses cut it (P944)
+inline constexpr std::uint8_t kWarnGone = 4;     // one of the two houses is no longer in the castro
+constexpr std::int64_t warning(std::uint8_t phase, std::uint8_t kind, std::uint32_t number, std::int64_t days) noexcept {
+    const std::uint64_t d = days < 0 ? 0 : days > 0x7FFFFFFF ? 0x7FFFFFFFULL : static_cast<std::uint64_t>(days);
+    return static_cast<std::int64_t>(std::uint64_t{phase} | std::uint64_t{kind} << 8 | std::uint64_t{number & 0xFFFFU} << 16 |
+                                     d << 32);
+}
+constexpr std::uint8_t warning_phase(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::uint8_t warning_kind(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 8) & 0xFF);
+}
+constexpr std::uint32_t warning_number(std::int64_t v) noexcept {
+    return static_cast<std::uint32_t>((static_cast<std::uint64_t>(v) >> 16) & 0xFFFF);
+}
+constexpr std::int64_t warning_days(std::int64_t v) noexcept { return static_cast<std::int64_t>(static_cast<std::uint64_t>(v) >> 32); }
 }  // namespace conflict_value
 
 // A house of ours and the heads at stake that belong to it (P467).
@@ -376,6 +406,23 @@ struct Ladder {
     bool open() const noexcept { return kind != ladder_kind::kNone; }
 };
 
+// The leaving announced (ADR 0063 §18.9, P942-P946): the house `house`
+// talks of leaving because of `other` (both as the conflicts name them),
+// since `day`, with the ladder's `last_step` (ripe) of that day. `members`
+// and `others`, the two houses that day (ascending), find them if the people
+// who name them die or move. At most one a house; the block's fifth part.
+struct LeaveWarning {
+    std::uint32_t number = 0;          // 1, 2, ... in the game (never reused)
+    PersonId house = kNobody;
+    PersonId other = kNobody;
+    std::int64_t day = 0;
+    std::int64_t last_step = 0;
+    std::uint8_t kind = ladder_kind::kNone;
+    std::vector<PersonId> members;
+    std::vector<PersonId> others;
+    friend bool operator==(const LeaveWarning&, const LeaveWarning&) = default;
+};
+
 // QA 1 of 3b: someone (or a house) marked until a day: the man who offended
 // at a feast (P803), the house whose herder was seen in a field (P804).
 struct DayMark {
@@ -452,6 +499,8 @@ public:
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
     bool enabled() const noexcept { return enabled_; }
     SettlementId settlement() const noexcept { return settlement_; }
+    // Where a house goes when it leaves (P729; kNoSettlement: nobody leaves).
+    SettlementId old_castro() const noexcept { return old_castro_; }
 
     // ---- stage 4a (ADR 0063 §16.1), only with the neighbours on.
     bool defence_on() const noexcept;
@@ -525,6 +574,18 @@ public:
     // se_va_escalera_dias_min ago; a peace (agreement, compensation, oath or
     // settled) wipes the steps closed before it or on its day. Read-only.
     Ladder ladder_of(PersonId a, PersonId b, std::int64_t today, bool ripe, std::uint32_t except = 0) const noexcept;
+    // The leaving announced (ADR 0063 §18.9, P942-P946). The live warnings,
+    // by number; and the one of the house of `person` (any member, as of
+    // today's houses; nullptr if none): one definition for `gente`, the
+    // assembly's eve and the news (P685). Read-only.
+    std::span<const LeaveWarning> leave_warnings() const noexcept { return warnings_; }
+    const LeaveWarning* leave_warning_of(const World& world, PersonId person) const;
+    // Test hooks: a warning of the pair today without the draw (the ladder
+    // open, not ripe; the exclusions of P942 still hold), and the end of the
+    // warning of `house` today, leaving or not, without the draw (it leaves
+    // only if the ladder is still open and nothing stops it). True if done.
+    bool warn_test(World& world, PersonId a, PersonId b);
+    bool end_warning_test(World& world, PersonId house, bool leave);
 
     // What the neighbours read (yesterday's, computed when this system ran).
     // Open conflicts with our castro plus open accounts after a break.
@@ -629,6 +690,18 @@ private:
     void grievance(World& world, Conflict c, Rng& rng, std::int64_t damage_kcal);
     void settle_inside(World& world, Conflict& c, std::uint8_t outcome);
     std::uint8_t can_leave(const World& world, const Conflict& c, PersonId& leaver) const;
+    // P729's exclusions for the house `goes` (the led one, someone in bed).
+    bool leave_blocked(const std::vector<PersonId>& goes) const;
+    bool old_castro_alive(const World& world) const;
+    // The leaving announced (§18.9): the season's draws and endings, a peace
+    // that cuts one, and today's members of a house named by `id` or, if it
+    // is gone, by someone of `members` still in the castro.
+    void season_warnings(World& world);
+    bool start_warning(World& world, PersonId a, PersonId b, bool draw);
+    void end_warning(World& world, std::size_t index, std::uint8_t phase, std::uint8_t kind, std::int64_t days);
+    void resolve_warning(World& world, std::size_t index, const std::uint8_t* forced);
+    void peace_cuts_warning(World& world, const Conflict& c);
+    std::vector<PersonId> house_here(const World& world, PersonId id, const std::vector<PersonId>& members) const;
     void leave(World& world, const Conflict& c, PersonId leaver);
     void refresh_aside(World& world);
     void add_house_grudge(PersonId a, PersonId b, std::int32_t amount, std::int64_t today, std::int32_t years,
@@ -685,6 +758,9 @@ private:
     std::vector<PairFight> pair_fights_;        // ascending (a, b)
     std::vector<DayMark> offenders_;            // ascending who
     std::vector<DayMark> rearm_;                // ascending who (the house)
+    // The leaving announced (the block's fifth part, only when there is one).
+    std::vector<LeaveWarning> warnings_;        // ascending number
+    std::uint32_t warning_count_ = 0;           // warnings given in the game
     // Scratch of inside_triggers (not saved): the house index, and the codes
     // of the agenda's places and activities it reads (looked up once).
     std::vector<std::int32_t> house_index_;

@@ -623,7 +623,7 @@ void TextGame::show_night(std::ostream& out) {
     const auto conflict_kind = [](std::uint32_t kind) {
         return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
                kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
-               kind == event_kind::kGrievance || kind == event_kind::kSetAside;
+               kind == event_kind::kGrievance || kind == event_kind::kSetAside || kind == event_kind::kLeaveWarning;
     };
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -1421,6 +1421,21 @@ std::vector<TimeCut> TextGame::cuts_in(std::size_t slot) const {
     for (const TimeCut& c : copy_systems_.life->life_cuts(*copy_, start)) {
         if (c.slot == slot) cuts.push_back(c);
     }
+    // P946 (ADR 0063 §18.9): a house that talks of leaving because of hers
+    // cuts the night, like a fight of her house (P806).
+    if (slot == agenda_code::kSlots - 1 && copy_systems_.conflicts != nullptr) {
+        for (const LeaveWarning& w : copy_systems_.conflicts->leave_warnings()) {
+            if (w.day != copy_->days_elapsed()) continue;
+            bool hers = std::binary_search(w.others.begin(), w.others.end(), led_);
+            for (const PersonId q : start.housemates) hers = hers || std::binary_search(w.others.begin(), w.others.end(), q);
+            if (!hers) continue;
+            TimeCut& t = cuts.emplace_back();
+            t.slot = static_cast<std::uint8_t>(slot);
+            t.kind = cut_code::kConflict;
+            t.detail = cut_conflict::kLeaveWarning;
+            t.who = w.members.front();
+        }
+    }
     return cuts;
 }
 
@@ -1453,6 +1468,9 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
         // P806 (Antía's words, for Iria): a fight of her house, her house set aside.
         case cut_code::kConflict:
+            if (c.detail == cut_conflict::kLeaveWarning) {  // P946 (Antía's words, for Iria)
+                return "en " + conflict_house(static_cast<PersonId>(c.who)) + " hablan de irse por lo de tu casa";
+            }
             return c.detail == cut_conflict::kFight ? "tu casa ha acabado a golpes con otra"
                                                     : "las demás casas dejan aparte a tu casa";
         case cut_code::kFoodLow:

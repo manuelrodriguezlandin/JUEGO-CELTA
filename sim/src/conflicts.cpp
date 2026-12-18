@@ -24,6 +24,9 @@ constexpr std::uint64_t kStreamTag = 0x434E464C00000000ULL;  // "CNFL"
 constexpr std::uint64_t kPurposeOpen = 1;  // the first due day of a conflict
 constexpr std::uint64_t kPurposeStep = 2;  // a moment of a conflict on a day
 constexpr std::uint64_t kPurposeInside = 3;  // a trigger of 3b: (cause, who, day)
+// 4-6: stage 4a (conflicts_defence.cpp).
+constexpr std::uint64_t kPurposeWarning = 7;  // a warning of a pair: (pair, the season's first day)
+constexpr std::uint64_t kPurposeWarnLeave = 8;  // its end: (warning number, the next season's first day)
 constexpr std::uint32_t kMaxConflicts = 1'000'000;  // a save refuses more
 constexpr std::uint32_t kMaxClaims = 64;
 // P721: a payment nobody could finish leaves this much more distrust.
@@ -845,6 +848,11 @@ void ConflictSystem::close(World& world, Conflict& c, std::uint8_t outcome) {
     if (outcome == kFight) fight_wounds(world, c, rng);
     if (ours && !stolen) settle_inside(world, c, outcome);
     if (outcome == kLeaves) leave(world, c, leaver);
+    // P944: a peace between two houses of ours cuts the warning of the pair.
+    if (c.inside() && !warnings_.empty() &&
+        (outcome == kAgreement || outcome == kCompensation || outcome == kOath || outcome == kSettled)) {
+        peace_cuts_warning(world, c);
+    }
     if (!ours && c.cause == kCauseTheft && (outcome == kFadeAway || outcome == kOath || outcome == kBreak)) {
         // P717: the robbed neighbour, without anything back, hungrier until the harvest.
         const std::int32_t doy = world.date().day_of_year;
@@ -1034,6 +1042,8 @@ void ConflictSystem::on_day(World& world) {
     spawn_.clear();
     for (Conflict& c : spawned) open_conflict(world, std::move(c));
     flush_life(world);
+    // §18.9: the leaving announced, on the first day of a season (after M3).
+    season_warnings(world);
     // Stage 4a: tonight's thefts against us, the party of tomorrow.
     if (defence_on()) plan_chases(world);
     refresh_open(today);
@@ -1194,18 +1204,28 @@ void ConflictSystem::settle_inside(World& world, Conflict& c, std::uint8_t outco
 }
 
 // 1 if a house can leave by this conflict (P729), with the one that leaves.
+bool ConflictSystem::old_castro_alive(const World& world) const {
+    if (old_castro_ == kNoSettlement) return false;
+    const std::span<const Person> all = world.people().all();
+    for (const PersonId q : world.people().living()) {
+        if (all[q - 1].home == old_castro_) return true;
+    }
+    return false;
+}
+
+bool ConflictSystem::leave_blocked(const std::vector<PersonId>& goes) const {
+    // Never the house of the person led in Una vida, nor one with someone in bed.
+    if (life_ != nullptr && life_->mode() == play_mode::kLife && life_->led() != kNobody &&
+        std::find(goes.begin(), goes.end(), life_->led()) != goes.end()) {
+        return true;
+    }
+    return needs_ != nullptr && std::any_of(goes.begin(), goes.end(), [&](PersonId q) { return needs_->bedridden(q); });
+}
+
 std::uint8_t ConflictSystem::can_leave(const World& world, const Conflict& c, PersonId& leaver) const {
     leaver = kNobody;
     if (!c.inside() || old_castro_ == kNoSettlement || assembly_ == nullptr) return 0;
-    const std::span<const Person> all = world.people().all();
-    bool there = false;
-    for (const PersonId q : world.people().living()) {
-        if (all[q - 1].home == old_castro_) {
-            there = true;
-            break;
-        }
-    }
-    if (!there) return 0;
+    if (!old_castro_alive(world)) return 0;
     const std::int64_t today = world.days_elapsed();
     const std::vector<PersonId> a = members_of(world, c.house);
     const std::vector<PersonId> b = members_of(world, c.accused);
@@ -1224,14 +1244,7 @@ std::uint8_t ConflictSystem::can_leave(const World& world, const Conflict& c, Pe
         return n;
     };
     const std::vector<PersonId>& goes = kin_houses(a) < kin_houses(b) ? a : b;
-    // Never the house of the person led in Una vida, nor one with someone in bed.
-    if (life_ != nullptr && life_->mode() == play_mode::kLife && life_->led() != kNobody &&
-        std::find(goes.begin(), goes.end(), life_->led()) != goes.end()) {
-        return 0;
-    }
-    if (needs_ != nullptr && std::any_of(goes.begin(), goes.end(), [&](PersonId q) { return needs_->bedridden(q); })) {
-        return 0;
-    }
+    if (leave_blocked(goes)) return 0;
     leaver = goes.front();
     return 1;
 }
@@ -1242,6 +1255,197 @@ void ConflictSystem::leave(World& world, const Conflict& c, PersonId leaver) {
     for (const PersonId q : members_of(world, leaver)) {
         (void)world.move_person(q, old_castro_, event_kind::move_reason::kConflict);
     }
+}
+
+// ------------------------------------------------------------------ §18.9: the leaving announced
+
+namespace {
+
+// The first day of a season (the assembly's): its season differs from yesterday's.
+bool season_starts(std::int32_t day_of_year) {
+    const std::int32_t before = day_of_year > 0 ? day_of_year - 1 : kDaysPerYear - 1;
+    return season_of(day_of_year) != season_of(before);
+}
+
+bool contains(const std::vector<PersonId>& v, PersonId q) { return std::find(v.begin(), v.end(), q) != v.end(); }
+
+}  // namespace
+
+std::vector<PersonId> ConflictSystem::house_here(const World& world, PersonId id, const std::vector<PersonId>& members) const {
+    const std::span<const Person> all = world.people().all();
+    const auto here = [&](PersonId q) {
+        return q >= 1 && q <= all.size() && !all[q - 1].is_dead() && all[q - 1].home == settlement_;
+    };
+    if (here(id)) return members_of(world, id);
+    for (const PersonId q : members) {
+        if (here(q)) return members_of(world, q);
+    }
+    return {};
+}
+
+const LeaveWarning* ConflictSystem::leave_warning_of(const World& world, PersonId person) const {
+    if (person == kNobody) return nullptr;
+    for (const LeaveWarning& w : warnings_) {
+        if (w.house == person || contains(house_here(world, w.house, w.members), person)) return &w;
+    }
+    return nullptr;
+}
+
+bool ConflictSystem::start_warning(World& world, PersonId a, PersonId b, bool draw) {
+    using namespace conflict_code;
+    const ConflictParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    if (a == b || a == kNobody || b == kNobody) return false;
+    // P942: never in the castro's first se_va_desde_dias (the test hook skips it).
+    const Settlement* castro = world.settlements().find(settlement_);
+    if (draw && castro != nullptr && today - castro->founded_day < p.leave_from_days) return false;
+    const Ladder ladder = ladder_of(a, b, today, draw);
+    if (!ladder.open()) return false;
+    if (draw) {
+        const std::uint64_t pair = std::uint64_t{std::min(a, b)} << 32 | std::max(a, b);
+        Rng rng = world.stream(stream_key(kPurposeWarning, pair, static_cast<std::uint64_t>(today)));
+        if (!rng.chance(p.warning_prob)) return false;
+    }
+    // Who would go (P729): the house with fewer kin houses; on a tie, the one
+    // pointed at by the pair's last conflict. The same exclusions as M3.
+    Conflict like;
+    like.scale = conflict_scale::kA;
+    like.house = a;
+    like.accused = b;
+    for (const Conflict& c : conflicts_) {
+        if (!c.inside() || c.open()) continue;
+        if ((c.house == a && c.accused == b) || (c.house == b && c.accused == a)) {
+            like.house = c.house;
+            like.accused = c.accused;
+        }
+    }
+    PersonId leaver = kNobody;
+    if (can_leave(world, like, leaver) == 0) return false;
+    std::vector<PersonId> goes = members_of(world, leaver);
+    const bool a_goes = contains(members_of(world, a), leaver);
+    const PersonId house = a_goes ? a : b;
+    const PersonId other = a_goes ? b : a;
+    std::vector<PersonId> stays = members_of(world, other);
+    if (goes.empty() || stays.empty() || contains(goes, stays.front())) return false;
+    // At most one warning a house (either side of it).
+    for (const LeaveWarning& w : warnings_) {
+        const std::vector<PersonId> m = house_here(world, w.house, w.members);
+        if (contains(m, leaver)) return false;
+    }
+    std::sort(goes.begin(), goes.end());
+    std::sort(stays.begin(), stays.end());
+    LeaveWarning w;
+    w.number = ++warning_count_;
+    w.house = house;
+    w.other = other;
+    w.day = today;
+    w.last_step = ladder.last_step;
+    w.kind = ladder.kind;
+    w.members = std::move(goes);
+    w.others = std::move(stays);
+    world.record_event(event_kind::kLeaveWarning, house, other,
+                       conflict_value::warning(conflict_value::kWarned, ladder.kind, w.number, today - ladder.last_step));
+    warnings_.push_back(std::move(w));
+    return true;
+}
+
+void ConflictSystem::end_warning(World& world, std::size_t index, std::uint8_t phase, std::uint8_t kind, std::int64_t days) {
+    const LeaveWarning& w = warnings_[index];
+    world.record_event(event_kind::kLeaveWarning, w.house, w.other, conflict_value::warning(phase, kind, w.number, days));
+    warnings_.erase(warnings_.begin() + static_cast<std::ptrdiff_t>(index));
+}
+
+void ConflictSystem::resolve_warning(World& world, std::size_t index, const std::uint8_t* forced) {
+    const std::int64_t today = world.days_elapsed();
+    const LeaveWarning& w = warnings_[index];
+    const std::int64_t days = today - w.last_step;
+    const std::vector<PersonId> goes = house_here(world, w.house, w.members);
+    const std::vector<PersonId> stays = house_here(world, w.other, w.others);
+    if (goes.empty() || stays.empty() || contains(goes, stays.front())) {
+        end_warning(world, index, conflict_value::kWarnGone, ladder_kind::kNone, days);
+        return;
+    }
+    // P943: the ladder still open (ripe; the test hook, as it is) and nothing stops it.
+    const Ladder ladder = ladder_of(w.house, w.other, today, forced == nullptr);
+    if (!ladder.open() || !old_castro_alive(world) || leave_blocked(goes)) {
+        end_warning(world, index, conflict_value::kWarnDropped, ladder.kind, days);
+        return;
+    }
+    bool leave = false;
+    if (forced != nullptr) {
+        leave = *forced != 0;
+    } else {
+        Rng rng = world.stream(stream_key(kPurposeWarnLeave, w.number, static_cast<std::uint64_t>(today)));
+        leave = rng.chance(data_.params.warning_leave);
+    }
+    if (!leave) {
+        end_warning(world, index, conflict_value::kWarnDropped, ladder.kind, days);
+        return;
+    }
+    // The same leaving as «se va» of M3 (P729): the whole house, to Alto do
+    // Castro, with move_reason::kConflict; the phrase reads the ladder of today.
+    const std::uint8_t kind = ladder_of(w.house, w.other, today, false).kind;
+    end_warning(world, index, conflict_value::kWarnLeft, kind, days);
+    for (const PersonId q : goes) (void)world.move_person(q, old_castro_, event_kind::move_reason::kConflict);
+}
+
+void ConflictSystem::peace_cuts_warning(World& world, const Conflict& c) {
+    const std::int64_t today = world.days_elapsed();
+    for (std::size_t i = 0; i < warnings_.size();) {
+        const LeaveWarning& w = warnings_[i];
+        if ((w.house == c.house && w.other == c.accused) || (w.house == c.accused && w.other == c.house)) {
+            end_warning(world, i, conflict_value::kWarnPeace, ladder_kind::kNone, today - w.last_step);
+            continue;
+        }
+        ++i;
+    }
+}
+
+void ConflictSystem::season_warnings(World& world) {
+    if (!season_starts(world.date().day_of_year)) return;
+    const std::int64_t today = world.days_elapsed();
+    // P943: the warnings of an earlier season end today (leaving or not).
+    std::vector<std::pair<PersonId, PersonId>> ended;
+    for (std::size_t i = 0; i < warnings_.size();) {
+        if (warnings_[i].day >= today) {
+            ++i;
+            continue;
+        }
+        ended.emplace_back(std::min(warnings_[i].house, warnings_[i].other), std::max(warnings_[i].house, warnings_[i].other));
+        resolve_warning(world, i, nullptr);  // always removes it
+    }
+    if (data_.params.warning_prob <= Fixed::zero()) return;
+    // P942: the pairs with a conflict closed within se_va_escalera_anios (the
+    // ladder's window), not the population; ascending.
+    const std::int64_t window = static_cast<std::int64_t>(data_.params.ladder_years) * kDaysPerYear;
+    std::vector<std::pair<PersonId, PersonId>> pairs;
+    for (const Conflict& c : conflicts_) {
+        if (!c.inside() || c.open() || today - c.closed > window || c.house == c.accused) continue;
+        pairs.emplace_back(std::min(c.house, c.accused), std::max(c.house, c.accused));
+    }
+    std::sort(pairs.begin(), pairs.end());
+    pairs.erase(std::unique(pairs.begin(), pairs.end()), pairs.end());
+    for (const auto& [a, b] : pairs) {
+        if (std::find(ended.begin(), ended.end(), std::pair{a, b}) != ended.end()) continue;
+        (void)start_warning(world, a, b, true);
+    }
+}
+
+bool ConflictSystem::warn_test(World& world, PersonId a, PersonId b) {
+    if (!enabled_) return false;
+    return start_warning(world, a, b, false);
+}
+
+bool ConflictSystem::end_warning_test(World& world, PersonId house, bool leave) {
+    if (!enabled_) return false;
+    for (std::size_t i = 0; i < warnings_.size(); ++i) {
+        const LeaveWarning& w = warnings_[i];
+        if (w.house != house && !contains(house_here(world, w.house, w.members), house)) continue;
+        const std::uint8_t forced = leave ? 1 : 0;
+        resolve_warning(world, i, &forced);
+        return true;
+    }
+    return false;
 }
 
 void ConflictSystem::refresh_aside(World& world) {
@@ -2027,6 +2231,23 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
             }
         }
     }
+    // §18.9, only once there was a warning (the hashes without one do not change).
+    if (warning_count_ > 0) {
+        h = hash_mix(h, 0xA715ULL);
+        h = hash_mix(h, warning_count_);
+        h = hash_mix(h, warnings_.size());
+        for (const LeaveWarning& w : warnings_) {
+            for (const std::uint64_t v : {std::uint64_t{w.number}, std::uint64_t{w.house}, std::uint64_t{w.other},
+                                          static_cast<std::uint64_t>(w.day), static_cast<std::uint64_t>(w.last_step),
+                                          std::uint64_t{w.kind}}) {
+                h = hash_mix(h, v);
+            }
+            h = hash_mix(h, w.members.size());
+            for (const PersonId q : w.members) h = hash_mix(h, q);
+            h = hash_mix(h, w.others.size());
+            for (const PersonId q : w.others) h = hash_mix(h, q);
+        }
+    }
     return h;
 }
 
@@ -2158,7 +2379,8 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The third part (stage 4a, ADR 0063 §16): only when it says something
     // (or the fourth follows it).
-    const bool qa = qa_state();
+    const bool warned = warning_count_ > 0;  // the fifth part follows the third and the fourth
+    const bool qa = qa_state() || warned;
     if (!defence_state() && !qa) return;
     std::uint32_t n_marked = 0;
     for (const Conflict& c : conflicts_) n_marked += marked(c) ? 1U : 0U;
@@ -2239,6 +2461,22 @@ void ConflictSystem::save(Writer& out) const {
             out.i64(m.until);
         }
     }
+    // The fifth part (the leaving announced, ADR 0063 §18.9): once there was a warning.
+    if (!warned) return;
+    out.u32(warning_count_);
+    out.u32(static_cast<std::uint32_t>(warnings_.size()));
+    for (const LeaveWarning& w : warnings_) {
+        out.u32(w.number);
+        out.u32(w.house);
+        out.u32(w.other);
+        out.i64(w.day);
+        out.i64(w.last_step);
+        out.u8(w.kind);
+        for (const auto* list : {&w.members, &w.others}) {
+            out.u32(static_cast<std::uint32_t>(list->size()));
+            for (const PersonId q : *list) out.u32(q);
+        }
+    }
 }
 
 bool ConflictSystem::defence_state() const noexcept {
@@ -2263,6 +2501,8 @@ bool ConflictSystem::load(Reader& in) {
         pair_fights_.clear();
         offenders_.clear();
         rearm_.clear();
+        warnings_.clear();
+        warning_count_ = 0;
         conflicts_.clear();
         open_.clear();
         grudges_.clear();
@@ -2653,7 +2893,44 @@ bool ConflictSystem::load(Reader& in) {
             }
         }
     }
+    // The fifth part (§18.9); a block of before ends before it.
+    std::vector<LeaveWarning> warnings;
+    std::uint32_t warning_count = 0;
+    if (!in.at_end()) {
+        warning_count = in.u32();
+        const std::uint32_t n = in.u32();
+        if (!in.ok() || warning_count == 0 || n > warning_count || n > 4096 || n > in.remaining() / 37) return false;
+        warnings.resize(n);
+        std::uint32_t last = 0;
+        for (LeaveWarning& w : warnings) {
+            w.number = in.u32();
+            w.house = in.u32();
+            w.other = in.u32();
+            w.day = in.i64();
+            w.last_step = in.i64();
+            w.kind = in.u8();
+            if (!in.ok() || w.number <= last || w.number > warning_count || w.house == kNobody || w.house > kMaxPeople ||
+                w.other == kNobody || w.other > kMaxPeople || w.house == w.other || w.day < 0 || w.day > kMaxDay ||
+                w.last_step < 0 || w.last_step > w.day || w.kind == ladder_kind::kNone || w.kind > ladder_kind::kTwoSteps) {
+                return false;
+            }
+            last = w.number;
+            for (std::vector<PersonId>* list : {&w.members, &w.others}) {
+                const std::uint32_t m = in.u32();
+                if (!in.ok() || m == 0 || m > 4096 || m > in.remaining() / 4) return false;
+                list->resize(m);
+                for (std::size_t i = 0; i < list->size(); ++i) {
+                    (*list)[i] = in.u32();
+                    if (!in.ok() || (*list)[i] == kNobody || (*list)[i] > kMaxPeople || (i > 0 && (*list)[i - 1] >= (*list)[i])) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
     if (!in.ok() || !in.at_end()) return false;
+    warnings_ = std::move(warnings);
+    warning_count_ = warning_count;
     build_slots_ = std::move(build_slots);
     pair_fights_ = std::move(pair_fights);
     offenders_ = std::move(marks[0]);

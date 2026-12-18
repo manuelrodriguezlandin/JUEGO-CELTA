@@ -393,6 +393,9 @@ struct ConflictParams {
     // The ladder as a fact (ADR 0063 §18.6; P934-P937).
     std::int32_t ladder_years = 5;         // se_va_escalera_anios
     std::int32_t ladder_min_days = 60;     // se_va_escalera_dias_min
+    // The leaving announced (ADR 0063 §18.9; P942-P943).
+    Fixed warning_prob;                    // se_va_aviso_prob (a season and ripe ladder)
+    Fixed warning_leave;                   // se_va_aviso_marcha
 };
 
 struct ConflictData {

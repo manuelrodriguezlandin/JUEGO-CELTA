@@ -287,6 +287,9 @@ private:
     // C5 (P808): the marks of a house in «gente» and the assembly («apartada
     // hasta …», «no se habla con …»); empty if none.
     std::string house_conflict_marks(PersonId house, bool short_form) const;
+    // ADR 0063 §18.9: the line of a house that leaves, and of event 69.
+    std::string leaving_line(std::int64_t day, PersonId gone, PersonId stays, std::uint8_t kind, const World& lived) const;
+    std::string warning_line(const Event& e, const ConflictSystem& source, const World& lived) const;
     std::string feast_name(std::uint8_t index) const;
     void conflict_test_view(std::ostream& out) const;
     std::string commanded_line(const Event& answer) const;
