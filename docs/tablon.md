@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** las dos de la bisección (P760, P761; 0067 §8; `economia.md` y `conflictos.md`). Solo documentos.
+- **P760, dote:** tope = mín(15 % del rebaño de la casa, **su parte propia antes de juntar la de sus menores**). Se lleva solo la dote; su resto y las partes de sus menores, al heredero en una línea. La familia que se va por un conflicto (P729) sigue llevándose todo. Base: el ganado es de la casa y la viuda que se casa fuera lleva solo la dote (P693).
+- **P761, G7-3 con vecinos:** se juzga con **300 partidas de 50 años**: ≤ 15 de 300 bajo el 25 %, media ≥ 60 % y ninguna < 10 %. Es provisional hasta la etapa 4, que lo devuelve a ≤ 9 de 300. La tanda de 100 solo avisa si pasa de 8. Con 100, el recuento baila ±2 por azar: 4 y 6 son la misma cifra.
+- **Lo malo o riesgos:** P760 está sin medir; espero que las bodas vuelvan a ≈ 10,6 % de las vacas. Si la peor de 300 sale entre 10 y 15 %, quiero ver su semilla.
+- **Encargo @Antía:** (1) en `settle_departures`, el tope de la dote con la parte del adulto antes de sumar la de los menores; (2) en `galsim_herd_criteria`, la tanda de vecinos con `--semillas 300` y los umbrales de P761, más el aviso de la de 100; (3) medir G5, G7-3 (las cuatro especies) y el % de vacas que salen por bodas.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** bisección de G7-3 con vecinos. La QA del ganado solo cambia la simulación por P747 (la parte del menor va con el progenitor que se muda o vuelve a su casa); P742, `plan_castro_herd` y la norma 109 no cambian ni una semilla.
 - **Lo bueno:** el «66 · 15 · 3» era 9027f38 (P750–P753), no el main de antes de la QA (59 · 15 · 6). La 3b quita unos 3 puntos y P747 unos 2. Main sin P747 da 63 · 17 · 4, igual que ceb57b1.
