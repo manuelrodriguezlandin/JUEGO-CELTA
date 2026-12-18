@@ -42,7 +42,12 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **Iria:** el ganado es de la casa (P747); nueve correcciones de texto, «cerdas jóvenes» en lugar de «lechonas».
   - **Roi:** «al límite» para G10 (P754) y menor = menos de 18 años (P756).
   - **Roi prepara la 3b** (P722–P733), revisada por Iria.
-- **Sigue:** Antía, ajustes de la 3a y la 3b en `conflictos-e3b`, y el cierre de los arreglos del ganado en `ganado-qa1-final`. Ninguna pregunta abierta al director.
+- **Mañana del 18 (6:10–8:40):**
+  - **Arreglos del ganado (QA 1) cerrados en main:** P757, «al límite» con un margen de 1 punto (G10 97,5 %); P758, objetivo de herencias de CF2 entre el 2 y el 8 %; P759, umbral de G7-3 provisional hasta la etapa 4.
+  - **Antía, la 3b juntada con main** (las seis causas de dentro, encendidas en el texto normal): debug y sanitize completos 10/10 y criterios de conflictos en verde. La CI de Windows falló por una comparación con signo (C4018) en una prueba; Breogán lo arregla y vuelve a verde.
+  - **Disco lleno** por las carpetas `build/` de los worktrees: Breogán las borra (de 11 MB a 40 GB libres).
+  - **Antía, bisección de G7-3 con vecinos** (vacas por debajo del 25 % en 6 de cada 100): no es un error. Unos 3 puntos vienen de la 3b y unos 2 de P747, porque la dote se calcula sobre la parte del progenitor más la de sus hijos. Cada semilla se mueve ±11 puntos, así que el criterio está en el borde del ruido. Pasa a Roi.
+- **Sigue:** Roi decide la dote y la medida de G7-3 (P760–P761); después, la etapa 4 de C1. Ninguna pregunta abierta al director.
 
 ## 2026-12-17 (tarde) · Mando de El común, maqueta de conflictos y veto al torques
 
